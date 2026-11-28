@@ -85,7 +85,7 @@ PR #1391 후보 commit `3f23118747b9d6779a03f2d18924535132ff90f3`에서 RuntimeS
 
 행렬 이후 격리 후보에서 테스트·제품 빌드 경고 정리와 last-row selector 조건식의 동치식 변경을 적용했다. 전체 행렬 결과는 `3f231`에 귀속하며 이후 PR head 전체를 실행한 것처럼 표시하지 않는다. 최종 후보 소스에서 기본 `spinon-layout --lib` check와 rustfmt가 경고 없이 통과했고, 집중 LayoutUnit 4/4, feature `line_name_groups` 3/3, feature last-row RuntimeSession selector 1/1, feature library Clippy도 통과했다. 기본 및 feature `spinon-layout --lib`는 각각 571/1, 624/1이었고 C15 text-order 테스트 하나가 실패했다. 같은 테스트의 assertion 실패를 격리한 `origin/main` (`31f30bbf`) 소스에서도 재현해 PR #1391이 만든 회귀가 아님을 확인했다. 첫 feature all-target Clippy는 PR 변경 `line_names.rs` 두 진단과 기존 UA 두 진단을 포함해 실패했다. `line_names` test initializer와 변경한 `full_matrix.rs` 산술 경고를 수정한 뒤 다시 실행한 결과 남은 것은 변경하지 않은 UA 테스트 두 곳의 `too_many_arguments`뿐이다. 실행 명령·로그·종료 코드와 baseline 원본은 pass05 근거에 연결했다. GitHub CI check는 보고되지 않았다.
 
-C11.4/C11은 미완료이며 공식 집계 `78/214`, 내부 숫자 계약 `0.1.0`을 유지한다. 최종 PR diff 적대 검증을 마치기 전에는 병합하지 않는다.
+C11.4/C11은 미완료이며 공식 집계 `78/214`, 내부 숫자 계약 `0.1.0`을 유지한다. 2026-11-29 pass05 검증 기록 시점에는 최종 PR diff 적대 검증을 마치지 않아 병합 전 상태였다.
 
 
 ## 2026-11-29 pass06 최종 PR 코드 검증
