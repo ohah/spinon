@@ -5,10 +5,10 @@ use super::repeated_text_row_track_stages;
 mod fit_content_span_distribution;
 #[path = "rounding/fit_content_span_sizing.rs"]
 mod fit_content_span_sizing;
-#[path = "rounding/mixed_minimum.rs"]
-mod mixed_minimum;
 #[path = "rounding/layout_unit_total.rs"]
 mod layout_unit_total;
+#[path = "rounding/mixed_minimum.rs"]
+mod mixed_minimum;
 #[cfg(test)]
 #[path = "rounding/three_fit_sibling.rs"]
 mod three_fit_sibling;
@@ -359,8 +359,10 @@ fn blink_layout_unit_distribute_rows_result(
     match fit_content_span_rows {
         Some(Some(rows)) => {
             let rows = if one_fit_mixed_minimum {
-                let target_total =
-                    blink_layout_unit_round_total_from_rows(&pre_alignment_sizes, residual_rounding)?;
+                let target_total = blink_layout_unit_round_total_from_rows(
+                    &pre_alignment_sizes,
+                    residual_rounding,
+                )?;
                 let fallback_units = blink_layout_unit_distribute_rows_from_stages(
                     container,
                     grid_frame,
@@ -418,8 +420,10 @@ fn blink_layout_unit_distribute_rows_result(
                     return None;
                 }
             } else if four_fit_mixed_minimum || five_fit_span_auto_minimum {
-                let target_total =
-                    blink_layout_unit_round_total_from_rows(&pre_alignment_sizes, residual_rounding)?;
+                let target_total = blink_layout_unit_round_total_from_rows(
+                    &pre_alignment_sizes,
+                    residual_rounding,
+                )?;
                 let simulated_total = sum_nonnegative_layout_units(&rows)?;
                 if simulated_total < target_total {
                     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -881,7 +885,6 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
         trace,
     })
 }
-
 
 #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
 fn restore_missing_residual_units(
