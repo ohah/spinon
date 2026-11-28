@@ -1,0 +1,52 @@
+{
+  "CARGO_TARGET_DIR": "/Users/yoonhb/Documents/workspace/spinon/target/c11-4-pr-candidate-pass05",
+  "toolchain": "mise.toml rust 1.96.1; rustc 1.96.1; cargo 1.96.1",
+  "commands": [
+    {
+      "name": "rustfmt",
+      "command": "mise exec -- cargo fmt --all -- --check",
+      "exit_code": 0
+    },
+    {
+      "name": "focused layout units",
+      "command": "mise exec -- cargo test --locked -p spinon-layout --lib layout_unit",
+      "exit_code": 0,
+      "result": "4 passed"
+    },
+    {
+      "name": "default library check",
+      "command": "mise exec -- cargo check --locked -p spinon-layout --lib",
+      "exit_code": 0,
+      "result": "Finished without warnings"
+    },
+    {
+      "name": "default layout suite",
+      "command": "mise exec -- cargo test --locked -p spinon-layout --lib",
+      "exit_code": 101,
+      "result": "571 passed; 1 failed: C15 host_document_collects_direct_text_and_inherited_spans_in_source_order"
+    },
+    {
+      "name": "feature layout suite",
+      "command": "mise exec -- cargo test --locked -p spinon-layout --lib --features c11-4-grid-track-sizing-fixture-test",
+      "exit_code": 101,
+      "result": "624 passed; same 1 C15 failure"
+    },
+    {
+      "name": "feature library clippy",
+      "command": "mise exec -- cargo clippy --locked -p spinon-layout -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "name": "feature all-targets clippy",
+      "command": "mise exec -- cargo clippy --locked -p spinon-layout -p spinon-runtime --all-targets --features c11-4-grid-track-sizing-fixture-test -- -D warnings",
+      "exit_code": 101,
+      "result": "changed int_plus_one lint fixed; 2 too_many_arguments lints remain in unchanged UA test files"
+    },
+    {
+      "name": "RuntimeSession last-row selector",
+      "command": "mise exec -- cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test parsed_root_html_five_fit_auto_minimum_selects_last_row_tie_mode_only_when_covered",
+      "exit_code": 0,
+      "result": "1 passed"
+    }
+  ]
+}

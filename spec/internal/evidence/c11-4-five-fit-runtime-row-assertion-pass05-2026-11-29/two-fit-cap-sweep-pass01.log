@@ -1,0 +1,32 @@
+   Compiling spinon-runtime v0.1.0 (/private/tmp/spinon-c11-4-exact-candidate-pass05/crates/spinon-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.75s
+     Running unittests src/lib.rs (/Users/yoonhb/Documents/workspace/spinon/target/c11-4-pr-candidate-pass05/debug/deps/spinon_runtime-4ed80451294b08e2)
+
+running 1 test
+temporary 10.001 row sizes=[10.0, 10.0001, 10.0001, 40.0, 20.0, 30.0, 0.0]
+two-fit cap sweep 10.0001px: state=Ready, error=None
+two-fit cap sweep 10.0001px rows=10px 10.000099px 10.000099px 40px 20px 30px 0px mode=Up target=7681 units=[640, 640, 641, 2560, 1280, 1920, 0]
+temporary 10.001 row sizes=[10.0, 10.001, 10.001, 40.0, 20.0, 30.0, 0.0]
+two-fit cap sweep 10.001px: state=Ready, error=None
+two-fit cap sweep 10.001px rows=10px 10.000999px 10.000999px 40px 20px 30px 0px mode=Up target=7681 units=[640, 640, 641, 2560, 1280, 1920, 0]
+temporary 10.001 row sizes=[10.0, 10.005, 10.005, 40.0, 20.0, 30.0, 0.0]
+two-fit cap sweep 10.005px: state=Ready, error=None
+two-fit cap sweep 10.005px rows=10px 10.005001px 10.005001px 40px 20px 30px 0px mode=Up target=7681 units=[640, 640, 641, 2560, 1280, 1920, 0]
+temporary 10.001 row sizes=[10.0, 10.007, 10.007, 40.0, 20.0, 30.0, 0.0]
+two-fit cap sweep 10.007px: state=Ready, error=None
+two-fit cap sweep 10.007px rows=10px 10.007px 10.007px 40px 20px 30px 0px mode=Up target=7681 units=[640, 640, 641, 2560, 1280, 1920, 0]
+temporary 10.001 row sizes=[10.0, 10.008, 10.008, 40.0, 20.0, 30.0, 0.0]
+two-fit cap sweep 10.008px: state=Ready, error=None
+two-fit cap sweep 10.008px rows=10px 10.007999px 10.007999px 40px 20px 30px 0px mode=Up target=7682 units=[640, 641, 641, 2560, 1280, 1920, 0]
+temporary 10.001 row sizes=[10.0, 10.009, 10.009, 40.0, 20.0, 30.0, 0.0]
+two-fit cap sweep 10.009px: state=Ready, error=None
+two-fit cap sweep 10.009px rows=10px 10.008999px 10.008999px 40px 20px 30px 0px mode=Up target=7682 units=[640, 641, 641, 2560, 1280, 1920, 0]
+temporary 10.001 row sizes=[10.0, 10.01, 10.01, 40.0, 20.0, 30.0, 0.0]
+two-fit cap sweep 10.01px: state=Ready, error=None
+two-fit cap sweep 10.01px rows=10px 10.01px 10.01px 40.000004px 20px 30px 0px mode=Up target=7682 units=[640, 641, 641, 2560, 1280, 1920, 0]
+temporary 10.001 row sizes=[10.0, 10.015, 10.015, 40.0, 20.0, 30.0, 0.0]
+two-fit cap sweep 10.015px: state=Ready, error=None
+two-fit cap sweep 10.015px rows=10px 10.014999px 10.014999px 40px 20px 30px 0px mode=Up target=7682 units=[640, 641, 641, 2560, 1280, 1920, 0]
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::three_fit_auto_minimum::temporary_two_fit_fractional_cap_sweep ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 731 filtered out; finished in 5.48s

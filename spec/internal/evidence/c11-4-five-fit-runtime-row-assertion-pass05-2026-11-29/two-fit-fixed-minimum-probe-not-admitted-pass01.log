@@ -1,0 +1,39 @@
+warning: unused import: `blink_layout_unit_ceil_units`
+  --> crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding.rs:20:59
+   |
+20 |     VisibleSpanMinimumMode, auto_minimum_covers_last_row, blink_layout_unit_ceil_units,
+   |                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `blink_layout_unit_ceil_units` is never used
+ --> crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/mixed_minimum.rs:6:15
+  |
+6 | pub(super) fn blink_layout_unit_ceil_units(value: f64) -> Option<i64> {
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `spinon-layout` (lib) generated 2 warnings (run `cargo fix --lib -p spinon-layout` to apply 1 suggestion)
+   Compiling spinon-runtime v0.1.0 (/private/tmp/spinon-c11-4-exact-candidate-pass05/crates/spinon-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.64s
+     Running unittests src/lib.rs (/Users/yoonhb/Documents/workspace/spinon/target/c11-4-pr-candidate-pass05/debug/deps/spinon_runtime-4ed80451294b08e2)
+
+running 1 test
+two-fit exact-cap probe: state=Failed, layout_error=Some(RuntimeLayoutFailure { code: "unsupported_computed_value", node_id: Some(10), property: Some("grid-auto-rows") }), cascade_error=None
+
+thread 'session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::three_fit_auto_minimum::temporary_two_fit_exact_fractional_cap_runtime_probe' (327193763) panicked at crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum.rs:297:5:
+assertion `left == right` failed
+  left: Failed
+ right: Ready
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::three_fit_auto_minimum::temporary_two_fit_exact_fractional_cap_runtime_probe ... FAILED
+
+failures:
+
+failures:
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::three_fit_auto_minimum::temporary_two_fit_exact_fractional_cap_runtime_probe
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 731 filtered out; finished in 0.82s
+
+error: test failed, to rerun pass `-p spinon-runtime --lib`

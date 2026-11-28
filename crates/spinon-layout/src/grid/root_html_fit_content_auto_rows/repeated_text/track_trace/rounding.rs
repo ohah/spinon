@@ -16,11 +16,12 @@ mod three_fit_sibling;
 use layout_unit_total::{
     blink_layout_unit_round_total_from_parts, blink_layout_unit_round_total_from_rows,
 };
+#[cfg(test)]
+use mixed_minimum::blink_layout_unit_ceil_units;
 use mixed_minimum::{
-    VisibleSpanMinimumMode, auto_minimum_covers_last_row, blink_layout_unit_ceil_units,
-    blink_layout_unit_growth_potential_units, compare_layout_unit_potential,
-    has_mixed_span_minimum_modes, max_layout_unit_potential, snapped_rows_match_final_tracks,
-    visible_span_minimum_mode,
+    VisibleSpanMinimumMode, auto_minimum_covers_last_row, blink_layout_unit_growth_potential_units,
+    compare_layout_unit_potential, has_mixed_span_minimum_modes, max_layout_unit_potential,
+    snapped_rows_match_final_tracks, visible_span_minimum_mode,
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -681,6 +682,7 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
     let _ = capture;
     let mut quantized = Vec::with_capacity(raw_row_sizes.len());
     let mut growth_potentials = Vec::new();
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let mut raw_total = 0.0_f64;
     let mut floor_total = 0_i64;
     let mut fractional_total_units = 0.0_f64;
@@ -706,7 +708,10 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
         if !fractional_total_units.is_finite() {
             return None;
         }
-        raw_total += f64::from(raw_size);
+        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+        {
+            raw_total += f64::from(raw_size);
+        }
 
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         let mut row_trace =
