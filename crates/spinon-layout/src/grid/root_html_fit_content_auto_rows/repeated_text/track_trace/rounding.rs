@@ -7,10 +7,15 @@ mod fit_content_span_distribution;
 mod fit_content_span_sizing;
 #[path = "rounding/mixed_minimum.rs"]
 mod mixed_minimum;
+#[path = "rounding/layout_unit_total.rs"]
+mod layout_unit_total;
 #[cfg(test)]
 #[path = "rounding/three_fit_sibling.rs"]
 mod three_fit_sibling;
 
+use layout_unit_total::{
+    blink_layout_unit_round_total_from_parts, blink_layout_unit_round_total_from_rows,
+};
 use mixed_minimum::{
     VisibleSpanMinimumMode, auto_minimum_covers_last_row, blink_layout_unit_ceil_units,
     blink_layout_unit_growth_potential_units, compare_layout_unit_potential,
@@ -322,13 +327,8 @@ fn blink_layout_unit_distribute_rows_result(
             }
         });
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    let target_total_for_trace = blink_layout_unit_round_total(
-        pre_alignment_sizes
-            .iter()
-            .map(|size| f64::from(*size))
-            .sum(),
-        residual_rounding,
-    )?;
+    let target_total_for_trace =
+        blink_layout_unit_round_total_from_rows(&pre_alignment_sizes, residual_rounding)?;
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let replay_units_for_trace = fit_content_span_rows.clone().flatten();
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -359,13 +359,8 @@ fn blink_layout_unit_distribute_rows_result(
     match fit_content_span_rows {
         Some(Some(rows)) => {
             let rows = if one_fit_mixed_minimum {
-                let target_total = blink_layout_unit_round_total(
-                    pre_alignment_sizes
-                        .iter()
-                        .map(|size| f64::from(*size))
-                        .sum(),
-                    residual_rounding,
-                )?;
+                let target_total =
+                    blink_layout_unit_round_total_from_rows(&pre_alignment_sizes, residual_rounding)?;
                 let fallback_units = blink_layout_unit_distribute_rows_from_stages(
                     container,
                     grid_frame,
@@ -423,13 +418,8 @@ fn blink_layout_unit_distribute_rows_result(
                     return None;
                 }
             } else if four_fit_mixed_minimum || five_fit_span_auto_minimum {
-                let target_total = blink_layout_unit_round_total(
-                    pre_alignment_sizes
-                        .iter()
-                        .map(|size| f64::from(*size))
-                        .sum(),
-                    residual_rounding,
-                )?;
+                let target_total =
+                    blink_layout_unit_round_total_from_rows(&pre_alignment_sizes, residual_rounding)?;
                 let simulated_total = sum_nonnegative_layout_units(&rows)?;
                 if simulated_total < target_total {
                     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -689,6 +679,7 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
     let mut growth_potentials = Vec::new();
     let mut raw_total = 0.0_f64;
     let mut floor_total = 0_i64;
+    let mut fractional_total_units = 0.0_f64;
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let mut row_traces = capture.then(|| Vec::with_capacity(raw_row_sizes.len()));
     for (row, &raw_size) in raw_row_sizes.iter().enumerate() {
@@ -703,6 +694,14 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
         let is_fractional = blink_layout_unit_is_fractional(raw_size);
         quantized.push(floor_units);
         floor_total = floor_total.checked_add(floor_units)?;
+        let fractional_units = f64::from(raw_size) * 64.0 - floor_units as f64;
+        if !(0.0..1.0).contains(&fractional_units) {
+            return None;
+        }
+        fractional_total_units += fractional_units;
+        if !fractional_total_units.is_finite() {
+            return None;
+        }
         raw_total += f64::from(raw_size);
 
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -824,12 +823,17 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
 
     // 이 Spinon row-level fallback은 원시 f32 행 합을 LayoutUnit 총합에 맞춘다.
     // Blink는 per-range GridSet을 정렬하며 동률 순서가 고정되지 않으므로 이 선택은 Blink 관측이 아니다.
-    let target_total = blink_layout_unit_round_total(raw_total, residual_rounding)?;
+    // 큰 행 뒤의 작은 행 잔여가 f64 원시 합계에서 사라지지 않도록 소수 LayoutUnit을 따로 합산한다.
+    let target_total = blink_layout_unit_round_total_from_parts(
+        floor_total,
+        fractional_total_units,
+        residual_rounding,
+    )?;
     let leftover_units = target_total.checked_sub(floor_total)?;
     if leftover_units < 0 || leftover_units as usize > growth_potentials.len() {
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         eprintln!(
-            "C11.4 residual allocation unavailable: mode={residual_rounding:?} raw_total={raw_total:?} target={target_total} floor={floor_total} leftover={leftover_units} candidates={growth_potentials:?} raw_rows={raw_row_sizes:?}"
+            "C11.4 residual allocation unavailable: mode={residual_rounding:?} raw_total={raw_total:?} fractional_total={fractional_total_units:?} target={target_total} floor={floor_total} leftover={leftover_units} candidates={growth_potentials:?} raw_rows={raw_row_sizes:?}"
         );
         return None;
     }
@@ -878,27 +882,6 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
     })
 }
 
-fn blink_layout_unit_round_total(
-    raw_total: f64,
-    residual_rounding: ResidualRounding,
-) -> Option<i64> {
-    if !raw_total.is_finite() || raw_total < 0.0 {
-        return None;
-    }
-    match residual_rounding {
-        ResidualRounding::Nearest
-        | ResidualRounding::NearestAutoLaterTrack
-        | ResidualRounding::NearestFiveFitAutoLaterTrack
-        | ResidualRounding::NearestAutoMinimumFitCapFirst
-        | ResidualRounding::NearestAutoMinimumLaterTie => {
-            checked_layout_unit_cast((raw_total * 64.0).round())
-        }
-        ResidualRounding::Up
-        | ResidualRounding::UpAutoLaterTrack
-        | ResidualRounding::UpLaterTrack
-        | ResidualRounding::UpFiveFitAutoLaterTrack => blink_layout_unit_ceil_units(raw_total),
-    }
-}
 
 #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
 fn restore_missing_residual_units(

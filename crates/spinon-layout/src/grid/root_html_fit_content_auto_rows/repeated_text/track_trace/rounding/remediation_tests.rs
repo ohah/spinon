@@ -1,7 +1,8 @@
 use super::{
     ResidualRounding, blink_layout_unit_ceil_units, blink_layout_unit_distribute_rows_from_stages,
     blink_layout_unit_floor_units, blink_layout_unit_growth_potential_units,
-    blink_layout_unit_round_total, blink_layout_unit_stretch_auto_rows, checked_layout_unit_cast,
+    blink_layout_unit_round_total_from_rows, blink_layout_unit_stretch_auto_rows,
+    checked_layout_unit_cast,
     checked_layout_unit_prefix_sums, restore_missing_residual_units_inner,
     sum_nonnegative_layout_units,
 };
@@ -55,7 +56,7 @@ fn layout_unit_float_conversions_reject_saturating_i64_casts() {
     assert!(blink_layout_unit_floor_units(in_range).is_some());
     assert!(blink_layout_unit_floor_units(out_of_range).is_none());
     assert!(
-        blink_layout_unit_round_total(f64::from(out_of_range), ResidualRounding::Nearest).is_none()
+        blink_layout_unit_round_total_from_rows(&[out_of_range], ResidualRounding::Nearest).is_none()
     );
     assert!(blink_layout_unit_ceil_units(f64::from(out_of_range)).is_none());
     assert!(super::fit_content_span_sizing::layout_unit_from_px(out_of_range).is_none());
@@ -66,11 +67,17 @@ fn layout_unit_float_conversions_reject_saturating_i64_casts() {
 fn layout_unit_rounding_does_not_drift_at_large_exact_boundaries() {
     const EXACT_UNITS: i64 = 2_097_152;
     let exact = 32_768.0_f32;
+    let just_below = f32::from_bits(exact.to_bits() - 1);
     let just_above = f32::from_bits(exact.to_bits() + 1);
 
     assert_eq!(f64::from(just_above) * 64.0, EXACT_UNITS as f64 + 0.25);
+    assert_eq!(blink_layout_unit_floor_units(just_below), Some(EXACT_UNITS - 1));
     assert_eq!(blink_layout_unit_floor_units(exact), Some(EXACT_UNITS));
     assert_eq!(blink_layout_unit_floor_units(just_above), Some(EXACT_UNITS));
+    assert_eq!(
+        blink_layout_unit_ceil_units(f64::from(just_below)),
+        Some(EXACT_UNITS)
+    );
     assert_eq!(
         blink_layout_unit_ceil_units(f64::from(exact)),
         Some(EXACT_UNITS)
@@ -80,11 +87,41 @@ fn layout_unit_rounding_does_not_drift_at_large_exact_boundaries() {
         Some(EXACT_UNITS + 1)
     );
     assert_eq!(
-        blink_layout_unit_round_total(f64::from(exact), ResidualRounding::Up),
+        blink_layout_unit_round_total_from_rows(&[exact], ResidualRounding::Up),
         Some(EXACT_UNITS)
     );
+    assert!(super::blink_layout_unit_is_fractional(just_below));
     assert!(!super::blink_layout_unit_is_fractional(exact));
     assert!(super::blink_layout_unit_is_fractional(just_above));
+}
+
+#[test]
+fn row_total_rounding_keeps_small_layout_units_after_a_large_row() {
+    let large = 2.0_f32.powi(56);
+    let small = 1.0_f32 / 64.0;
+    let row_sizes = [large, small];
+    let expected_total = (1_i64 << 62) + 1;
+
+    assert_eq!(
+        row_sizes.iter().map(|row| f64::from(*row)).sum::<f64>(),
+        f64::from(large),
+        "the naive pixel sum loses the small row at this magnitude"
+    );
+    assert_eq!(
+        blink_layout_unit_round_total_from_rows(&row_sizes, ResidualRounding::Nearest),
+        Some(expected_total)
+    );
+    assert_eq!(
+        blink_layout_unit_round_total_from_rows(&row_sizes, ResidualRounding::Up),
+        Some(expected_total)
+    );
+
+    let fractional_rows = [0.4_f32 / 64.0, 0.4_f32 / 64.0];
+    assert_eq!(
+        blink_layout_unit_round_total_from_rows(&fractional_rows, ResidualRounding::Nearest),
+        Some(1),
+        "fractional units are combined before the total is rounded"
+    );
 }
 
 #[test]
@@ -94,8 +131,12 @@ fn layout_unit_conversions_reject_negative_and_non_finite_inputs() {
         assert!(super::fit_content_span_sizing::layout_unit_from_px(invalid).is_none());
         assert!(blink_layout_unit_growth_potential_units(invalid, 2.0).is_none());
     }
-    for invalid in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(blink_layout_unit_round_total(invalid, ResidualRounding::Nearest).is_none());
+    for invalid in [-1.0_f32, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        assert!(
+            blink_layout_unit_round_total_from_rows(&[invalid], ResidualRounding::Nearest).is_none()
+        );
+    }
+    for invalid in [-1.0_f64, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         assert!(blink_layout_unit_ceil_units(invalid).is_none());
     }
     assert_eq!(
