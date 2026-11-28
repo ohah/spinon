@@ -42,3 +42,21 @@
 - `spinon-layout` 및 `spinon-runtime`의 feature library Clippy는 `-D warnings`로 통과했다.
 - 첫 all-target Clippy 실행에는 네 진단이 있었다. 변경한 `line_names.rs`의 `field_reassign_with_default` 두 건과 변경하지 않은 UA 테스트의 `too_many_arguments` 두 건이다. 별도 수정에서 `full_matrix.rs`의 `int_plus_one`도 고쳤고, `line_names` 초기화는 struct-update로 바꿨다. 후속 pass02 실행에서 남은 진단은 변경하지 않은 UA 테스트 `anonymous_text_hyphens.rs:117`, `anonymous_text_text_transform.rs:507`의 `too_many_arguments` 두 건뿐이다. 두 번째 실행 로그는 [feature-all-targets-clippy-pass02.log](feature-all-targets-clippy-pass02.log), 종료 코드는 [feature-all-targets-clippy-pass02-exit-code.txt](feature-all-targets-clippy-pass02-exit-code.txt)에 있고, 명령은 [pass02 결과](verification-commands-results-pass02.json)에 있다. 첫 실행도 [pass01 log](feature-all-targets-clippy-pass01.log)에 보존했다.
 - 정확한 명령, 종료 코드, 전체 출력은 이 디렉터리에 보존했다. GitHub CI check는 보고되지 않았으며 이 근거는 로컬 실행 결과다.
+
+## 최종 PR 코드 후보 matrix 및 rejection/recovery (pass06)
+
+최종 코드 후보 534d4f0a7ef4e7ca4c352a8997e1deb77addcdeb (tree 959927d099a36bacb8ad964fdc5bafa8a02cacf2)에서 RuntimeSession/Chrome 전체 matrix를 다시 실행했다. 414,720 scenes, 12/12 chunks 통과, 실패 0, 무시 0, 필터 718, 종료 코드 0, 실행 시간 3,962.81초(66분 02.81초)다. 따라서 matrix pass01의 역사 결과와 별도로 최종 PR 코드에 대한 전체 행렬 근거가 있다.
+
+- 정확한 명령: [matrix-command-pass06.txt](matrix-command-pass06.txt)
+- 전체 출력: [full-matrix-pass06.log](full-matrix-pass06.log)
+- 종료 코드: [matrix-exit-code-pass06.txt](matrix-exit-code-pass06.txt)
+- 결과와 source/tree 식별: [matrix-result-pass06.json](matrix-result-pass06.json)
+- 최종 후보 소스 검증: [candidate-source-tree-validation-pass06.json](candidate-source-tree-validation-pass06.json)
+
+최종 커밋 tree의 tracked 항목 50,244개를 격리 후보 스냅샷과 비교했다. 누락은 없고 불일치 하나는 platforms/android/gradlew.bat의 CRLF/LF 줄바꿈 차이다. 이는 Windows Gradle launcher이며 Rust/Cargo matrix가 읽지 않는다. 후보의 ignored target/ 산출물은 Git source tree에 포함되지 않는다.
+
+같은 최종 코드에서 explicit-row control의 지원 불가 min-height:auto 입력에 대한 실패 원자성과 같은 RuntimeSession 복구도 확인했다. 테스트는 partial snapshot 없이 Failed를 반환하고 유효한 환경으로 돌아온 뒤 Ready와 completed snapshot을 복구했으며 1/1 통과했다. [명령](rejection-recovery-command-pass06.txt) · [로그](rejection-recovery-pass06.log) · [결과](rejection-recovery-result-pass06.json).
+
+최종 코드의 구현/runtime 실패 관점 20개 검토는 18 PASS / 2 PARTIAL / 0 BLOCKER이며, 별도 PR diff 30개 검토에서도 BLOCKER와 새 지원 입력 반례가 없었다. 두 검토 결과와 남은 한계는 [implementation/runtime review](implementation-runtime-review-final-20-pass06.md), [PR diff review](pr-diff-review-final-30-pass06.md)에 기록했다. 남은 PARTIAL은 일반 Blink tie-order 동등성, default/fixture compiled artifact 비교, 변경하지 않은 UA 테스트의 all-target Clippy 진단, main에서도 재현된 단일 C15 suite 실패, Chrome fixture HTML과 RuntimeSession 생성 입력의 비바이트 동일성, 제한 profile 밖 calc() 입력 범위다.
+
+이 bounded slice는 C11.4/C11 완료가 아니다. 공식 78/214, 내부 contract 0.1.0, 미보고 GitHub CI 상태와 simulator/surface 검증 한계는 그대로 유지한다.
