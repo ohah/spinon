@@ -1,4 +1,4 @@
-# C11.4 five-fit runtime row assertion — pass05
+# C11.4 five-fit runtime row assertion — pass05 archive with pass06 final-candidate addendum
 
 이 증거는 PR #1391 후보의 five-fit mixed automatic-minimum RuntimeSession/Chrome 전수 매트릭스를 기록한다.
 

@@ -4,7 +4,7 @@ Reviewed commit: 534d4f0a7ef4e7ca4c352a8997e1deb77addcdeb
 Base commit: 31f30bbf63ab6852e4a368519a822e66a137ae69
 Candidate source tree: /private/tmp/spinon-c11-4-exact-candidate-pass05
 
-Three reviewers completed ten distinct read-only perspectives each. No tests, builds, browser sessions, source edits, or PR edits were performed as part of these reviews. At review time the latest full matrix was pass05 on 3f231; subsequent pass06 evidence and documentation sync are tracked below.
+Three reviewers completed ten distinct read-only perspectives each. They did not run code tests or builds or make source/PR edits. One reviewer used Agent Browser to load the two existing screenshot links; this checked image loading only, not product geometry. At review time the latest full matrix was pass05 on 3f231; subsequent pass06 evidence and documentation sync are tracked below.
 
 ## Perspectives 01–10
 
@@ -44,6 +44,10 @@ Three reviewers completed ten distinct read-only perspectives each. No tests, bu
 28. PASS — The C15 baseline fixes exact origin/main SHA 31f30bbf and reproduces the same UnsupportedTextParagraph assertion in one isolated test.
 29. PASS — Agent Browser loaded both PR simulator images. Their source evidence is adjacent scene smoke, not the five-fit matrix or pixel parity; the raw links depend on the branch remaining available.
 30. PARTIAL at review time; RESOLVED by documentation sync — STATUS and public roadmap were still at pass04. Pass06 evidence and the 78/214 incomplete status are now recorded in both documents.
+
+## Agent Browser screenshot check and session cleanup
+
+The reviewer loaded the Android and iOS simulator screenshots with Agent Browser; the images were 1080×2400 and 1206×2622. This confirms that the links loaded, not five-fit behavior or pixel parity. Afterward, the reviewer intended to close its isolated session but invoked the broad `close --all` command, unintentionally closing four pre-existing local Agent Browser sessions. This was an operational review error unrelated to the product check. The parent made no further browser session or process changes.
 
 ## Consolidated result and limits
 
