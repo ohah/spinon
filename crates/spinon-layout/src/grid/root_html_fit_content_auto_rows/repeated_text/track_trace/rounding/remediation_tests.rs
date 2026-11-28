@@ -1,0 +1,154 @@
+use super::{
+    ResidualRounding, blink_layout_unit_ceil_units, blink_layout_unit_distribute_rows_from_stages,
+    blink_layout_unit_floor_units, blink_layout_unit_growth_potential_units,
+    blink_layout_unit_round_total, blink_layout_unit_stretch_auto_rows, checked_layout_unit_cast,
+    checked_layout_unit_prefix_sums, restore_missing_residual_units_inner,
+    sum_nonnegative_layout_units,
+};
+use crate::{
+    GridAutoRows, GridContainerInput, GridTrackSize, LayoutFrame, LayoutGridTrackSizingTrackState,
+};
+
+fn tracks(base_sizes: &[f32]) -> Vec<LayoutGridTrackSizingTrackState> {
+    base_sizes
+        .iter()
+        .enumerate()
+        .map(|(index, base_size)| LayoutGridTrackSizingTrackState {
+            internal_index: (index as u16) * 2 + 1,
+            is_gutter: false,
+            is_collapsed: false,
+            base_size: *base_size,
+            growth_limit: Some(*base_size),
+            infinitely_growable: false,
+        })
+        .collect()
+}
+
+fn auto_container() -> GridContainerInput {
+    GridContainerInput {
+        auto_rows: GridAutoRows::TrackList(vec![GridTrackSize::Auto]),
+        ..GridContainerInput::default()
+    }
+}
+
+fn frame() -> LayoutFrame {
+    LayoutFrame {
+        x: 0.0,
+        y: 0.0,
+        width: 40.0,
+        height: 220.0,
+    }
+}
+
+#[test]
+fn row_unit_sum_rejects_negative_values_and_i64_overflow() {
+    assert_eq!(sum_nonnegative_layout_units(&[640, 1280]), Some(1920));
+    assert_eq!(sum_nonnegative_layout_units(&[-1]), None);
+    assert_eq!(sum_nonnegative_layout_units(&[i64::MAX, 1]), None);
+}
+
+#[test]
+fn layout_unit_float_conversions_reject_saturating_i64_casts() {
+    let in_range = 2.0_f32.powi(56);
+    let out_of_range = 2.0_f32.powi(57);
+    assert!(checked_layout_unit_cast(f64::from(in_range) * 64.0).is_some());
+    assert!(blink_layout_unit_floor_units(in_range).is_some());
+    assert!(blink_layout_unit_floor_units(out_of_range).is_none());
+    assert!(
+        blink_layout_unit_round_total(f64::from(out_of_range), ResidualRounding::Nearest).is_none()
+    );
+    assert!(blink_layout_unit_ceil_units(f64::from(out_of_range)).is_none());
+    assert!(super::fit_content_span_sizing::layout_unit_from_px(out_of_range).is_none());
+    assert!(blink_layout_unit_growth_potential_units(1.0, out_of_range).is_none());
+}
+
+#[test]
+fn layout_unit_conversions_reject_negative_and_non_finite_inputs() {
+    for invalid in [-1.0, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        assert!(blink_layout_unit_floor_units(invalid).is_none());
+        assert!(super::fit_content_span_sizing::layout_unit_from_px(invalid).is_none());
+        assert!(blink_layout_unit_growth_potential_units(invalid, 2.0).is_none());
+    }
+    for invalid in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(blink_layout_unit_round_total(invalid, ResidualRounding::Nearest).is_none());
+        assert!(blink_layout_unit_ceil_units(invalid).is_none());
+    }
+    assert_eq!(
+        blink_layout_unit_growth_potential_units(1.0, f32::INFINITY),
+        Some(None),
+        "positive infinity remains the unbounded-growth sentinel"
+    );
+}
+
+#[test]
+fn row_unit_prefix_offsets_reject_negative_values_and_overflow() {
+    assert_eq!(
+        checked_layout_unit_prefix_sums(&[320, 640]),
+        Some(vec![0, 320, 960])
+    );
+    assert_eq!(checked_layout_unit_prefix_sums(&[i64::MAX, 1]), None);
+    assert_eq!(checked_layout_unit_prefix_sums(&[1, -1]), None);
+}
+
+#[test]
+fn row_distribution_fails_closed_when_representable_floors_overflow_the_total() {
+    let huge_row = 2.0_f32.powi(56);
+    assert!(huge_row.is_finite());
+    let row_floor_units = blink_layout_unit_floor_units(huge_row).unwrap();
+    assert_eq!(
+        sum_nonnegative_layout_units(&[row_floor_units, row_floor_units]),
+        None,
+        "each row is representable but their checked total is not"
+    );
+    let row_sizes = [huge_row, huge_row];
+    let row_tracks = tracks(&row_sizes);
+
+    assert_eq!(
+        blink_layout_unit_distribute_rows_from_stages(
+            &auto_container(),
+            frame(),
+            &row_sizes,
+            &row_tracks,
+            &row_tracks,
+            ResidualRounding::Nearest,
+        ),
+        None,
+        "individually representable rows that overflow the LayoutUnit total are rejected"
+    );
+}
+
+#[test]
+fn row_distribution_rejects_a_single_out_of_range_finite_row() {
+    let single_huge_row = [2.0_f32.powi(57)];
+    let single_huge_track = tracks(&single_huge_row);
+    assert_eq!(
+        blink_layout_unit_distribute_rows_from_stages(
+            &auto_container(),
+            frame(),
+            &single_huge_row,
+            &single_huge_track,
+            &single_huge_track,
+            ResidualRounding::Nearest,
+        ),
+        None,
+        "one finite row beyond the representable LayoutUnit range is rejected"
+    );
+}
+
+#[test]
+fn restoration_and_auto_stretch_reject_overflowing_row_unit_vectors() {
+    assert!(
+        restore_missing_residual_units_inner(vec![i64::MAX, 1], &[i64::MAX, 1], i64::MIN, false,)
+            .is_none(),
+        "overflowing vectors cannot be made to match a wrapped negative total"
+    );
+    assert!(
+        restore_missing_residual_units_inner(vec![3, 0], &[1, 1], 2, false).is_none(),
+        "restoration rejects a simulated total that already exceeds the target"
+    );
+    assert_eq!(
+        blink_layout_unit_stretch_auto_rows(&auto_container(), 220.0, vec![i64::MAX, 1]),
+        None,
+        "auto stretch rejects a row-unit total that cannot be represented"
+    );
+}

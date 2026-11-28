@@ -1,0 +1,36 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 29 tests
+test session::ua_cascade::runtime_layout::fixtures::c11_4_anonymous_text::tests::anonymous_grid_fixture_rejects_typography_and_track_profile_mutations ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_line_height::anonymous_grid_computed_line_height_mismatch_fails_before_layout_publication ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_letter_spacing::anonymous_grid_letter_spacing_mismatch_fails_before_layout_publication ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_overflow_wrap::anonymous_grid_overflow_wrap_rejects_scene_value_mismatch ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_hyphens::anonymous_grid_hyphens_rejects_auto_source_soft_hyphen_and_invalid_value ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_line_break::anonymous_grid_line_break_rejects_unlisted_scenes_and_stale_revisions ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_line_break::anonymous_grid_line_break_loose_rejects_locale_mode_and_text_mismatches ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_text_indent::anonymous_grid_text_indent_unlisted_negative_scene_fails_before_layout_publication ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_text_transform::anonymous_grid_text_transform_rejects_wrong_value_or_missing_direct_language ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_word_break_overflow_wrap::anonymous_grid_combined_word_break_rejects_computed_value_mismatches ... ok
+test session::tests::root_html_grid_anonymous_text::c11_1_root_html_default_runtime_renders_one_anonymous_grid_text_item ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_word_break_overflow_wrap::anonymous_grid_combined_word_break_rejects_duplicate_direct_text_and_unlisted_scene ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_word_break::anonymous_grid_word_break_rejects_missing_or_xml_language_and_mismatched_style ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_word_break_overflow_wrap::anonymous_grid_combined_word_break_uses_the_cascaded_important_declaration ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_hyphens::anonymous_grid_hyphens_scenes_use_cascaded_style_and_grid_intrinsics ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_text_indent::anonymous_grid_text_indent_out_of_profile_and_mismatch_fail_before_layout_publication ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_word_spacing::anonymous_grid_word_spacing_mismatch_fails_before_layout_publication ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_line_break::anonymous_grid_line_break_rejects_language_property_text_and_child_mismatches ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_overflow_wrap::anonymous_grid_overflow_wrap_reaches_style_paragraph_intrinsics_and_tracks ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_word_break_overflow_wrap::anonymous_grid_combined_word_break_rejects_wrong_owner_language_and_track ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_text_transform::anonymous_grid_unicode_text_transform_reaches_tracks_and_keeps_utf16_provenance ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_line_height::anonymous_grid_computed_line_height_matrix_reaches_text_and_auto_row_sizing ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_letter_spacing::anonymous_grid_computed_letter_spacing_reaches_intrinsic_tracks_and_text_layout ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_word_break::anonymous_grid_word_break_reaches_computed_style_paragraph_intrinsics_and_tracks ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_text_indent::anonymous_grid_text_indent_flags_reach_intrinsic_tracks_and_line_origins ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_word_break_overflow_wrap::anonymous_grid_combined_word_break_overflow_wrap_reaches_style_intrinsics_and_tracks ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_word_spacing::anonymous_grid_computed_word_spacing_reaches_intrinsic_tracks_and_text_layout ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_text_indent::anonymous_grid_computed_text_indent_reaches_intrinsic_tracks_and_first_line_position ... ok
+test session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_text_transform::anonymous_grid_computed_text_transform_reaches_intrinsic_tracks_and_keeps_dom_text ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 732 filtered out; finished in 0.28s
+

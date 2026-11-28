@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_layout::{
-    GlyphBitmapContent, InlineRunStyle, LayoutTextSnapshot, ParagraphStyle,
+    GlyphBitmapContent, InlineRunStyle, LayoutFrame, LayoutTextSnapshot, ParagraphStyle,
     TextGlyphRasterSnapshot, TextLayoutEngine, TextLayoutSnapshot, TextSourceRange,
 };
 use spinon_render::{
@@ -161,6 +161,7 @@ pub(super) fn attach(
     root: HostNodeHandle,
     output: &spinon_style_to_layout::StyleLayoutOutput,
     input: &Input,
+    detached_frames: Option<&BTreeMap<NodeId, LayoutFrame>>,
     mut scene: RuntimeRenderSnapshot,
 ) -> Result<RuntimeRenderSnapshot, RuntimeLayoutFailure> {
     let expected_key = scene.key();
@@ -201,13 +202,19 @@ pub(super) fn attach(
             .get(&paragraph_owner)
             .copied()
             .unwrap_or(paragraph_owner);
-        let frame = *output.layout.frames.get(&paragraph_owner).ok_or_else(|| {
-            layout_failure(
-                "root_html_default_render_owner_frame_missing",
-                Some(paragraph_owner.get()),
-                None,
-            )
-        })?;
+        let frame = output
+            .layout
+            .frames
+            .get(&paragraph_owner)
+            .copied()
+            .or_else(|| detached_frames.and_then(|frames| frames.get(&paragraph_owner).copied()))
+            .ok_or_else(|| {
+                layout_failure(
+                    "root_html_default_render_owner_frame_missing",
+                    Some(paragraph_owner.get()),
+                    None,
+                )
+            })?;
         let owner_layouts = owner_text.entry(render_owner).or_default();
         if owner_layouts
             .frame
@@ -227,13 +234,19 @@ pub(super) fn attach(
     for (&owner, segments) in &output.layout.text_flow_layouts {
         let owner_segments = owner_text.entry(owner).or_default();
         if owner_segments.frame.is_none() {
-            let frame = *output.layout.frames.get(&owner).ok_or_else(|| {
-                layout_failure(
-                    "root_html_default_render_owner_frame_missing",
-                    Some(owner.get()),
-                    None,
-                )
-            })?;
+            let frame = output
+                .layout
+                .frames
+                .get(&owner)
+                .copied()
+                .or_else(|| detached_frames.and_then(|frames| frames.get(&owner).copied()))
+                .ok_or_else(|| {
+                    layout_failure(
+                        "root_html_default_render_owner_frame_missing",
+                        Some(owner.get()),
+                        None,
+                    )
+                })?;
             owner_segments.frame = Some((owner, frame));
         }
         for segment in segments {

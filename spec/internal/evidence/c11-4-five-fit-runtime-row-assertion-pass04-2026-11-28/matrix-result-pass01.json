@@ -1,0 +1,22 @@
+{
+  "schema": "spinon.c11-4-five-fit-runtime-matrix-result/v1",
+  "attempt": "pass04 current source matrix pass01",
+  "command": "cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk -- --test-threads=12",
+  "head": "a4207f9ecac9010a86030fc7e4cd0188aef8153a",
+  "sourceManifestPath": "current-source-manifest-pass04.json",
+  "sourceManifestSha256": "64c84ddbf6381c46d3cc976cdcdf6ffe8c1a58c61b9d77c0a84a72c6ea5c0390",
+  "preRunSourceClosure": "source-hash-closure-prerun-pass01.json",
+  "postRunSourceClosure": "source-hash-closure-postrun-final-pass01.json",
+  "chunks": {
+    "passed": 12,
+    "total": 12
+  },
+  "scenes": 414720,
+  "failures": 0,
+  "runtimeSeconds": 4310.22,
+  "exitCode": 0,
+  "logPath": "full-matrix-current-row-units-pass01.log",
+  "logBytes": 5572,
+  "logSha256": "f47e1b0529e08c469ee918dce7d29b3c3ffa65766f6496bab0842334a87eeb85",
+  "result": "PASS"
+}

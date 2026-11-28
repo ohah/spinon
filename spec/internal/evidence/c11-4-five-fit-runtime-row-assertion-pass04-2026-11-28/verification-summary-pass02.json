@@ -1,0 +1,69 @@
+[
+  {
+    "name": "layout-package-test-pass02",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "spinon-layout"
+    ],
+    "exitCode": 101
+  },
+  {
+    "name": "layout-feature-clippy-pass01",
+    "command": [
+      "cargo",
+      "clippy",
+      "--locked",
+      "-p",
+      "spinon-layout",
+      "--lib",
+      "--features",
+      "c11-4-grid-track-sizing-fixture-test",
+      "--no-deps",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "runtime-feature-clippy-pass01",
+    "command": [
+      "cargo",
+      "clippy",
+      "--locked",
+      "-p",
+      "spinon-runtime",
+      "--lib",
+      "--features",
+      "c11-4-grid-track-sizing-fixture-test",
+      "--no-deps",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "format-check-pass02",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "diff-check-pass02",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exitCode": 0
+  }
+]

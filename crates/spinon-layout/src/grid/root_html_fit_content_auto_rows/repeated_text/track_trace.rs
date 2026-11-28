@@ -2,13 +2,17 @@ use super::*;
 
 #[path = "track_trace/rounding.rs"]
 mod rounding;
+#[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
+pub(super) use rounding::blink_layout_unit_distribute_rows;
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+pub(super) use rounding::blink_layout_unit_distribute_rows_with_diagnostic;
 #[cfg(test)]
 use rounding::{
     ResidualRounding, blink_layout_unit_distribute_rows_from_stages,
     blink_layout_unit_stretch_auto_rows,
 };
 pub(super) use rounding::{
-    blink_layout_unit_distribute_rows, blink_layout_unit_to_px,
+    blink_layout_unit_to_px, checked_layout_unit_prefix_sums,
     repeated_text_blink_layout_unit_distribute_rows,
 };
 
@@ -87,6 +91,9 @@ fn repeated_text_row_track_stages(
     if final_passes.next().is_some() {
         return None;
     }
+    if !has_supported_repeated_text_stage_sequence(&pass.stages, expected_track_count) {
+        return None;
+    }
     let mut intrinsic_stages = pass.stages.iter().filter(|stage| {
         stage.stage == crate::LayoutGridTrackSizingStageKind::IntrinsicSizingComplete
     });
@@ -94,6 +101,9 @@ fn repeated_text_row_track_stages(
     if intrinsic_stages.next().is_some() {
         return None;
     }
+    let intrinsic_stage_index = pass.stages.iter().position(|stage| {
+        stage.stage == crate::LayoutGridTrackSizingStageKind::IntrinsicSizingComplete
+    })?;
     let mut pre_alignment_stages = pass
         .stages
         .iter()
@@ -102,7 +112,32 @@ fn repeated_text_row_track_stages(
     if pre_alignment_stages.next().is_some() {
         return None;
     }
+    let pre_alignment_stage_index = pass
+        .stages
+        .iter()
+        .position(|stage| stage.stage == crate::LayoutGridTrackSizingStageKind::MaximizeTracks)?;
     let final_stage = pass.stages.last()?;
+    let stretch_stage_indices = pass
+        .stages
+        .iter()
+        .enumerate()
+        .filter_map(|(index, stage)| {
+            matches!(
+                stage.stage,
+                crate::LayoutGridTrackSizingStageKind::StretchAutoTracks { .. }
+            )
+            .then_some(index)
+        })
+        .collect::<Vec<_>>();
+    let [stretch_stage_index] = stretch_stage_indices.as_slice() else {
+        return None;
+    };
+    if intrinsic_stage_index >= pre_alignment_stage_index
+        || pre_alignment_stage_index >= *stretch_stage_index
+        || *stretch_stage_index + 1 != pass.stages.len()
+    {
+        return None;
+    }
     let has_span_auto_minimum = pass.contributions.iter().any(|contribution| {
         contribution.kind == crate::LayoutGridTrackSizingContributionKind::Minimum
             && matches!(
@@ -203,6 +238,45 @@ fn repeated_text_row_track_stages(
         has_spanning_item,
         stretch_applied: stretched_auto_tracks,
     })
+}
+
+fn has_supported_repeated_text_stage_sequence(
+    stages: &[crate::LayoutGridTrackSizingStageTrace],
+    expected_track_count: usize,
+) -> bool {
+    // Taffy 0.15는 `fr` track이 없어도 intrinsic track sizing에서 flexible expansion을 기록한다.
+    // 이 profile은 intrinsic track을 포함하므로 fixed-track early-return을 탈 수 없다.
+    let mut stages = stages.iter().map(|stage| stage.stage).peekable();
+    if stages.next() != Some(crate::LayoutGridTrackSizingStageKind::Initialize) {
+        return false;
+    }
+    let mut previous_batch_span = 0_u16;
+    while let Some(crate::LayoutGridTrackSizingStageKind::IntrinsicItemBatch {
+        span,
+        crosses_flexible_track,
+    }) = stages.peek()
+    {
+        if *span == 0
+            || usize::from(*span) > expected_track_count
+            || *span <= previous_batch_span
+            || *crosses_flexible_track
+        {
+            return false;
+        }
+        previous_batch_span = *span;
+        stages.next();
+    }
+    if stages.next() != Some(crate::LayoutGridTrackSizingStageKind::IntrinsicSizingComplete)
+        || stages.next() != Some(crate::LayoutGridTrackSizingStageKind::MaximizeTracks)
+        || stages.next() != Some(crate::LayoutGridTrackSizingStageKind::ExpandFlexibleTracks)
+        || !matches!(
+            stages.next(),
+            Some(crate::LayoutGridTrackSizingStageKind::StretchAutoTracks { .. })
+        )
+    {
+        return false;
+    }
+    stages.next().is_none()
 }
 
 fn validate_auto_track_alignment(

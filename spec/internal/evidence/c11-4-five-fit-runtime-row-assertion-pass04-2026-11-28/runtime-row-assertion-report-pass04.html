@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C11.4 five-fit RuntimeSession row assertion · pass04</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.65 system-ui, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { max-width: 1040px; margin: 2rem auto; padding: 0 1.25rem 3rem; }
+    h1, h2 { line-height: 1.25; }
+    .state { padding: 1rem; border-left: 4px solid #5588cc; background: color-mix(in srgb, CanvasText 6%, Canvas); }
+    table { border-collapse: collapse; table-layout: fixed; width: 100%; margin: 1rem 0; }
+    th, td { text-align: left; vertical-align: top; border: 1px solid color-mix(in srgb, CanvasText 24%, Canvas); padding: .55rem .7rem; overflow-wrap: anywhere; }
+    th { width: 15rem; }
+    .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 1rem; }
+    figure { margin: 0; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid color-mix(in srgb, CanvasText 24%, Canvas); }
+    figcaption { margin-top: .35rem; color: GrayText; font-size: .9rem; }
+    code { overflow-wrap: anywhere; }
+    a { color: LinkText; }
+    @media (max-width: 600px) {
+      body { margin: 1rem auto; padding: 0 1rem 2rem; }
+      table, tbody { display: block; width: 100%; }
+      thead { display: none; }
+      tr { display: block; width: 100%; margin-bottom: .75rem; }
+      th, td { display: block; width: 100%; }
+      th { border-bottom: 0; }
+      td { border-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>C11.4 · five-fit RuntimeSession 행 크기 검증 · pass04</h1>
+  <p class="state"><strong>상태:</strong> 현재 소스의 bounded matrix와 구현 적대 검토가 통과했습니다. 후보는 미병합이며 C11.4/C11은 미완료, 공식 완료 수는 <strong>78/214</strong>입니다. 구현 검토 20관점은 PR diff의 별도 30관점 검토를 대신하지 않습니다.</p>
+
+  <h2>현재 소스 실행 결과</h2>
+  <table>
+    <tbody>
+      <tr><th>RuntimeSession full matrix</th><td>12/12 청크 · Chrome 157 oracle 414,720 scenes · 0 failures · 4,310.22초</td></tr>
+      <tr><th>입력 고정</th><td>68/68 source/build inputs의 실행 전후 SHA-256이 일치합니다.</td></tr>
+      <tr><th>집중 검증</th><td>layout 80/80 · RuntimeSession selector 1/1 · 인접 profiles 6/6 · feature-scoped Clippy · fmt · diff check 통과</td></tr>
+      <tr><th>기본 layout package suite</th><td>569 통과 / 1 실패. 유일한 실패는 변경하지 않은 C15 <code>host_document_collects_direct_text_and_inherited_spans_in_source_order</code>입니다.</td></tr>
+      <tr id="review"><th>독립 구현 적대 검토</th><td><strong>20 PASS / 0 PARTIAL / 0 BLOCKER</strong> · <a href="implementation-review-final-20-pass04.md">20개 관점 상세 검토 원문</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="simulator">Android · iOS simulator smoke</h2>
+  <p>두 simulator는 기존 <code>fit-content-spanning-wpt</code> 인접 scene을 실행했습니다. 이 follow-up의 five-fit mixed profile은 앱 harness에 없어서 직접 실행하지 않았습니다. 결과는 화면·layout smoke이며 Android PixelCopy나 iOS Metal pixel readback은 수행하지 않았습니다.</p>
+  <table>
+    <thead><tr><th>플랫폼</th><th>결과</th><th>실행 근거</th></tr></thead>
+    <tbody>
+      <tr><th>Android API 37 ARM64 AVD</th><td>layout ready · 3 boxes · 60×300 root · 60×80 item · 60×200 child · environment/presentation match</td><td><a href="android-api37-logcat-pass01.log">logcat</a> · <a href="android-simulator-build-pass03.log">APK build</a></td></tr>
+      <tr><th>iPhone 17 Pro / iOS 26.2 Simulator</th><td>layout ready · 같은 expected geometry · environment/presentation match</td><td><a href="ios-iphone17pro-log-pass01.log">scene log</a> · <a href="ios-simulator-build-pass01.log">Xcode build</a></td></tr>
+    </tbody>
+  </table>
+  <div class="screens">
+    <figure><a href="android-api37-fit-content-spanning-pass01.png"><img src="android-api37-fit-content-spanning-pass01.png" alt="Android API 37 simulator의 fit-content spanning scene"></a><figcaption>Android API 37 ARM64 AVD · adjacent scene</figcaption></figure>
+    <figure><a href="ios-iphone17pro-fit-content-spanning-pass01.png"><img src="ios-iphone17pro-fit-content-spanning-pass01.png" alt="iPhone 17 Pro simulator의 fit-content spanning scene"></a><figcaption>iPhone 17 Pro / iOS 26.2 Simulator · adjacent scene</figcaption></figure>
+  </div>
+
+  <h2>전체 실행 자료</h2>
+  <ul>
+    <li><a href="README.md">pass04 검증 요약</a></li>
+    <li><a href="full-matrix-current-row-units-pass01.log">12-chunk RuntimeSession matrix log</a> · <a href="matrix-result-pass01.json">matrix result</a></li>
+    <li><a href="simulator-smoke-pass01.md">simulator smoke 범위와 상세 결과</a></li>
+    <li><a href="../../../../plan/c11-4-root-html-repeated-text-row-span-five-fit-mixed-auto-minimum.html">C11.4 implementation plan</a></li>
+  </ul>
+</body>
+</html>

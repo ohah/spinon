@@ -1,0 +1,49 @@
+{
+  "schema": "spinon.c11-4-five-fit-artifact-boundary/v1",
+  "source": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding.rs",
+  "cases": {
+    "default": {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--message-format=json",
+        "-p",
+        "spinon-layout",
+        "--lib"
+      ],
+      "features": [],
+      "artifactPath": "target/debug/libspinon_layout.rlib",
+      "artifactBytes": 125682296,
+      "artifactSha256": "99488d8575d2f0072f3dbbc7349456290360127f17e13daabc24b6af7f648782",
+      "fixtureOnlyMarkerPresence": {
+        "C11.4 residual allocation unavailable": false,
+        "C11.4 residual rejection": false
+      }
+    },
+    "fixtureFeature": {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--message-format=json",
+        "-p",
+        "spinon-layout",
+        "--lib",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test"
+      ],
+      "features": [
+        "c11-4-grid-track-sizing-fixture-test"
+      ],
+      "artifactPath": "target/debug/libspinon_layout.rlib",
+      "artifactBytes": 129337408,
+      "artifactSha256": "e144c08f1607f8294cae3c424f411fd113044b630ba5465afcc6438a523ce2db",
+      "fixtureOnlyMarkerPresence": {
+        "C11.4 residual allocation unavailable": true,
+        "C11.4 residual rejection": true
+      }
+    }
+  },
+  "result": "PASS"
+}

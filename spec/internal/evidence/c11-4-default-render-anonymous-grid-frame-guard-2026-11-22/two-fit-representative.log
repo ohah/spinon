@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 1 test
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::representative::parsed_root_html_two_fit_mixed_minimum_payload_origin_and_relative_line_geometry_match_chrome ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 760 filtered out; finished in 6.11s
+

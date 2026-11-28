@@ -1,0 +1,15 @@
+{
+  "schema": "spinon.c11-4-five-fit-source-hash-closure/v1",
+  "capturedAt": "2026-11-28T22:46:21.345862+09:00",
+  "phase": "postrun",
+  "manifestPath": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/current-source-manifest-pass04.json",
+  "manifestSha256": "64c84ddbf6381c46d3cc976cdcdf6ffe8c1a58c61b9d77c0a84a72c6ea5c0390",
+  "expectedHead": "a4207f9ecac9010a86030fc7e4cd0188aef8153a",
+  "actualHead": "a4207f9ecac9010a86030fc7e4cd0188aef8153a",
+  "headMatches": true,
+  "fileCount": 68,
+  "matches": 68,
+  "mismatches": [],
+  "unpinnedDirtySources": [],
+  "result": "PASS"
+}

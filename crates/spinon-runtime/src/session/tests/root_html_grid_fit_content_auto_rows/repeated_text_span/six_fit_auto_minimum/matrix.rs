@@ -112,7 +112,7 @@ fn run_matrix_chunk(start: usize, end: usize) {
         batches.iter().enumerate().skip(start).take(end - start)
     {
         assert_eq!(scenes.len(), 16, "{track_list}: complete scene batch");
-        for pair in scenes.chunks_exact(2) {
+        for pair in scenes.as_chunks::<2>().0 {
             let baseline = &pair[0]["scene"];
             let candidate = &pair[1]["scene"];
             assert_eq!(baseline["minimum"], "zero");
@@ -182,10 +182,11 @@ fn run_matrix_chunk(start: usize, end: usize) {
             scene_index += 1;
         }
 
-        for (pair_index, (pair, observed)) in scenes
-            .chunks_exact(2)
-            .zip(results.chunks_exact(2))
-            .enumerate()
+        let scene_pairs = scenes.as_chunks::<2>().0;
+        let result_pairs = results.as_chunks::<2>().0;
+        assert_eq!(scene_pairs.len(), result_pairs.len());
+        for (pair_index, (pair, observed)) in
+            scene_pairs.iter().zip(result_pairs.iter()).enumerate()
         {
             assert_eq!(pair[0]["scene"]["minimum"], "zero");
             assert_eq!(pair[1]["scene"]["minimum"], "auto");
@@ -249,7 +250,7 @@ fn parsed_root_html_six_fit_row_span_matrix_metadata_covers_all_11520_scenes() {
     let mut scene_count = 0;
     for (track_list, scenes) in batches {
         assert_eq!(scenes.len(), 16, "{track_list}: complete scene batch");
-        for pair in scenes.chunks_exact(2) {
+        for pair in scenes.as_chunks::<2>().0 {
             let baseline = &pair[0]["scene"];
             let candidate = &pair[1]["scene"];
             assert_eq!(baseline["minimum"], "zero");

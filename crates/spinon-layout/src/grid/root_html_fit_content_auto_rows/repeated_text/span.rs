@@ -126,8 +126,24 @@ pub(super) fn normalize_layout_frames(
     if row_sizes.len() != expected_track_count {
         return Err(unsupported_trace());
     }
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+    let Some((snapped_row_size_units, row_normalization_trace)) =
+        blink_layout_unit_distribute_rows_with_diagnostic(
+            input,
+            index,
+            container,
+            output,
+            grid_id,
+            content_frame,
+            &row_sizes,
+        )
+    else {
+        return Err(unsupported_trace());
+    };
+    #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
     let Some(snapped_row_size_units) = blink_layout_unit_distribute_rows(
         input,
+        index,
         container,
         output,
         grid_id,
@@ -139,6 +155,15 @@ pub(super) fn normalize_layout_frames(
     if snapped_row_size_units.len() != row_sizes.len() {
         return Err(unsupported_trace());
     }
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+    {
+        let trace = output
+            .grid_track_sizing_traces
+            .iter_mut()
+            .find(|trace| trace.node == grid_id)
+            .ok_or_else(unsupported_trace)?;
+        trace.row_normalization_trace = Some(row_normalization_trace);
+    }
 
     let mut raw_row_offsets = Vec::with_capacity(row_sizes.len() + 1);
     raw_row_offsets.push(0.0_f32);
@@ -146,13 +171,11 @@ pub(super) fn normalize_layout_frames(
         let next = raw_row_offsets.last().copied().unwrap_or_default() + row_size;
         raw_row_offsets.push(next);
     }
-    let mut snapped_row_offsets = Vec::with_capacity(snapped_row_size_units.len() + 1);
-    snapped_row_offsets.push(0_i64);
-    for &row_size in &snapped_row_size_units {
-        let next = snapped_row_offsets.last().copied().unwrap_or_default() + row_size;
-        snapped_row_offsets.push(next);
-    }
+    let snapped_row_offsets =
+        super::track_trace::checked_layout_unit_prefix_sums(&snapped_row_size_units)
+            .ok_or_else(unsupported_trace)?;
 
+    let mut adjustments = Vec::with_capacity(items.len());
     for item_id in items.iter().copied() {
         let placement = input
             .grid_items
@@ -191,8 +214,19 @@ pub(super) fn normalize_layout_frames(
             blink_layout_unit_to_px(snapped_row_offsets[row_end] - snapped_row_offsets[row_start]);
         let delta_y = snapped_top - frame.y;
 
+        let mut descendants = Vec::new();
         let mut pending = vec![item_id];
         while let Some(node_id) = pending.pop() {
+            descendants.push(node_id);
+            if let Some(&node_index) = index.get(&node_id) {
+                pending.extend(input.nodes()[node_index].children.iter().copied());
+            }
+        }
+        adjustments.push((item_id, delta_y, snapped_height, descendants));
+    }
+
+    for (item_id, delta_y, snapped_height, descendants) in adjustments {
+        for node_id in descendants {
             if let Some(frame) = output.frames.get_mut(&node_id) {
                 frame.y += delta_y;
                 if node_id == item_id {
@@ -204,9 +238,6 @@ pub(super) fn normalize_layout_frames(
                 if node_id == item_id {
                     frame.height = snapped_height;
                 }
-            }
-            if let Some(&node_index) = index.get(&node_id) {
-                pending.extend(input.nodes()[node_index].children.iter().copied());
             }
         }
     }
@@ -259,9 +290,11 @@ fn final_row_track_sizes(
 mod tests {
     use super::*;
     use crate::{
-        GridContainerInput, LayoutGridTrackSizingPassTrace, LayoutGridTrackSizingResolvedAxis,
-        LayoutGridTrackSizingStageTrace, LayoutGridTrackSizingTrackState, LayoutInputRevision,
-        LayoutNode, LayoutSourceRevision, LayoutStyle, RootSizingPolicy, Viewport,
+        GridAutoRows, GridContainerInput, GridItemInput, GridPlacementInput, GridPlacementMode,
+        GridTrackLengthPercentage, GridTrackSize, LayoutGridTrackSizingPassTrace,
+        LayoutGridTrackSizingResolvedAxis, LayoutGridTrackSizingStageTrace,
+        LayoutGridTrackSizingTrackState, LayoutInputRevision, LayoutNode, LayoutSourceRevision,
+        LayoutStyle, RootSizingPolicy, Viewport,
     };
     use spinon_core::{EnvironmentRevision, NodeId, Revision, StyleRevision};
     use std::collections::BTreeMap;
@@ -303,6 +336,74 @@ mod tests {
         }
     }
 
+    fn row_span_input(grid: NodeId, item: NodeId) -> LayoutInput {
+        let mut input = input(grid, item);
+        input.grid_items.insert(
+            item,
+            GridItemInput {
+                row_start: GridPlacementInput::Line(2),
+                row_end: GridPlacementInput::Span(2),
+                column_start: GridPlacementInput::Line(1),
+                column_end: GridPlacementInput::Line(2),
+            },
+        );
+        input
+    }
+
+    fn node_index(input: &LayoutInput) -> BTreeMap<NodeId, usize> {
+        input
+            .nodes
+            .iter()
+            .enumerate()
+            .map(|(index, node)| (node.id, index))
+            .collect()
+    }
+
+    fn row_span_container() -> GridContainerInput {
+        GridContainerInput {
+            rows: vec![GridTrackSize::LengthPx(10.0)],
+            auto_rows: GridAutoRows::TrackList(vec![
+                GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(0.0)),
+                GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(0.0)),
+                GridTrackSize::MinContent,
+                GridTrackSize::MinContent,
+                GridTrackSize::MaxContent,
+                GridTrackSize::Auto,
+            ]),
+            placement_mode: GridPlacementMode::RootHtmlFitContentAutoRowsV1,
+            ..GridContainerInput::default()
+        }
+    }
+
+    fn output(
+        grid: NodeId,
+        item: NodeId,
+        traces: Vec<LayoutGridTrackSizingTrace>,
+    ) -> crate::LayoutOutput {
+        let mut output = crate::LayoutOutput::default();
+        output.frames.insert(
+            grid,
+            crate::LayoutFrame {
+                x: 0.0,
+                y: 0.0,
+                width: 40.0,
+                height: 220.0,
+            },
+        );
+        output.frames.insert(
+            item,
+            crate::LayoutFrame {
+                x: 0.0,
+                y: 10.0,
+                width: 40.0,
+                height: 20.0,
+            },
+        );
+        output.flow_frames = output.frames.clone();
+        output.grid_track_sizing_traces = traces;
+        output
+    }
+
     fn trace(grid: NodeId, row_sizes: &[f32]) -> LayoutGridTrackSizingTrace {
         let tracks = row_sizes
             .iter()
@@ -323,7 +424,19 @@ mod tests {
                 axis: crate::LayoutGridTrackSizingAxis::Rows,
                 stages: vec![
                     LayoutGridTrackSizingStageTrace {
+                        stage: crate::LayoutGridTrackSizingStageKind::Initialize,
+                        tracks: tracks.clone(),
+                    },
+                    LayoutGridTrackSizingStageTrace {
                         stage: crate::LayoutGridTrackSizingStageKind::IntrinsicSizingComplete,
+                        tracks: tracks.clone(),
+                    },
+                    LayoutGridTrackSizingStageTrace {
+                        stage: crate::LayoutGridTrackSizingStageKind::MaximizeTracks,
+                        tracks: tracks.clone(),
+                    },
+                    LayoutGridTrackSizingStageTrace {
+                        stage: crate::LayoutGridTrackSizingStageKind::ExpandFlexibleTracks,
                         tracks: tracks.clone(),
                     },
                     LayoutGridTrackSizingStageTrace {
@@ -355,47 +468,29 @@ mod tests {
                 positive_implicit_track_count: u16::try_from(row_sizes.len() - 1).unwrap(),
                 collapsed_track_indices: Vec::new(),
             },
+            #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+            row_normalization_trace: None,
         }
     }
 
     fn assert_trace_error_is_atomic(
-        trace: Option<LayoutGridTrackSizingTrace>,
+        traces: Vec<LayoutGridTrackSizingTrace>,
         positive_implicit_rows: usize,
     ) {
         let grid = id(1);
         let item = id(2);
-        let mut output = crate::LayoutOutput::default();
-        output.frames.insert(
-            grid,
-            crate::LayoutFrame {
-                x: 0.0,
-                y: 0.0,
-                width: 40.0,
-                height: 220.0,
-            },
-        );
-        output.frames.insert(
-            item,
-            crate::LayoutFrame {
-                x: 0.0,
-                y: 10.0,
-                width: 40.0,
-                height: 20.0,
-            },
-        );
-        output.flow_frames = output.frames.clone();
-        if let Some(trace) = trace {
-            output.grid_track_sizing_traces.push(trace);
-        }
+        let input = row_span_input(grid, item);
+        let index = node_index(&input);
+        let mut output = output(grid, item, traces);
         let frames_before = output.frames.clone();
         let flow_frames_before = output.flow_frames.clone();
         let error = normalize_layout_frames(
-            &input(grid, item),
+            &input,
             &mut output,
             grid,
-            &GridContainerInput::default(),
+            &row_span_container(),
             &[item],
-            &BTreeMap::new(),
+            &index,
             positive_implicit_rows,
         )
         .expect_err("missing or inconsistent row trace must fail closed");
@@ -415,16 +510,202 @@ mod tests {
 
     #[test]
     fn repeated_text_row_span_missing_or_stale_owner_trace_rejects_atomically() {
-        assert_trace_error_is_atomic(None, 3);
-        assert_trace_error_is_atomic(Some(trace(id(99), &[10.0, 0.0, 20.0, 15.0])), 3);
+        assert_trace_error_is_atomic(Vec::new(), 3);
+        assert_trace_error_is_atomic(vec![trace(id(99), &[10.0, 0.0, 20.0, 15.0])], 3);
     }
 
     #[test]
     fn repeated_text_row_span_wrong_track_count_or_internal_index_rejects_atomically() {
-        assert_trace_error_is_atomic(Some(trace(id(1), &[10.0, 0.0, 20.0])), 3);
+        assert_trace_error_is_atomic(vec![trace(id(1), &[10.0, 0.0, 20.0])], 3);
         let mut mismatched = trace(id(1), &[10.0, 0.0, 20.0, 15.0]);
         mismatched.passes[0].stages[1].tracks[2].internal_index = 17;
-        assert_trace_error_is_atomic(Some(mismatched), 3);
+        assert_trace_error_is_atomic(vec![mismatched], 3);
+    }
+
+    fn assert_row_span_trace_rejects_atomically(trace: LayoutGridTrackSizingTrace) {
+        let grid = id(1);
+        let item = id(2);
+        let input = row_span_input(grid, item);
+        let index = node_index(&input);
+        let mut output = output(grid, item, vec![trace]);
+        let frames_before = output.frames.clone();
+        let flow_frames_before = output.flow_frames.clone();
+        let error = super::normalize_layout_frames(
+            &input,
+            &mut output,
+            grid,
+            &row_span_container(),
+            &[item],
+            &index,
+            3,
+        )
+        .expect_err("malformed row-span stages must fail before frame normalization");
+        assert!(matches!(
+            error,
+            LayoutError::UnsupportedGridContainerStyle {
+                property: "C11.4 repeated text row-span track trace",
+                ..
+            }
+        ));
+        assert_eq!(output.frames, frames_before, "frames remain unpublished");
+        assert_eq!(
+            output.flow_frames, flow_frames_before,
+            "flow frames remain unpublished"
+        );
+    }
+
+    #[test]
+    fn repeated_text_row_span_duplicate_same_owner_trace_rejects_atomically() {
+        let trace = trace(id(1), &[10.0, 0.0, 20.0, 15.0]);
+        assert_trace_error_is_atomic(vec![trace.clone(), trace], 3);
+    }
+
+    #[test]
+    fn repeated_text_row_span_missing_required_stage_rejects_atomically() {
+        let mut trace = trace(id(1), &[10.0, 0.0, 20.0, 15.0]);
+        trace.passes[0]
+            .stages
+            .retain(|stage| stage.stage != crate::LayoutGridTrackSizingStageKind::MaximizeTracks);
+        assert_row_span_trace_rejects_atomically(trace);
+    }
+
+    #[test]
+    fn repeated_text_row_span_duplicate_intrinsic_stage_rejects_atomically() {
+        let mut trace = trace(id(1), &[10.0, 0.0, 20.0, 15.0]);
+        let intrinsic_stage = trace.passes[0].stages[1].clone();
+        trace.passes[0].stages.insert(2, intrinsic_stage);
+        assert_row_span_trace_rejects_atomically(trace);
+    }
+
+    #[test]
+    fn repeated_text_row_span_reordered_final_stage_rejects_atomically() {
+        let mut trace = trace(id(1), &[10.0, 0.0, 20.0, 15.0]);
+        trace.passes[0].stages.swap(3, 4);
+        assert_row_span_trace_rejects_atomically(trace);
+    }
+
+    #[test]
+    fn repeated_text_row_span_stale_output_revision_rejects_atomically() {
+        let grid = id(1);
+        let item = id(2);
+        let mut input = input(grid, item);
+        input.revision = LayoutInputRevision::new(
+            LayoutSourceRevision::Tree(Revision::default()),
+            StyleRevision::INITIAL.checked_next().unwrap(),
+            EnvironmentRevision::default(),
+        );
+        input.grid_containers.insert(grid, row_span_container());
+        let mut output = output(grid, item, Vec::new());
+        let frames_before = output.frames.clone();
+        let flow_frames_before = output.flow_frames.clone();
+        let error = super::super::normalize_layout_frames(&input, &mut output)
+            .expect_err("stale trace revision must fail before row-span frames are published");
+        assert!(matches!(
+            error,
+            LayoutError::UnsupportedGridContainerStyle {
+                property: "C11.4 repeated text track trace",
+                ..
+            }
+        ));
+        assert_eq!(output.frames, frames_before, "frames remain unpublished");
+        assert_eq!(
+            output.flow_frames, flow_frames_before,
+            "flow frames remain unpublished"
+        );
+    }
+
+    #[test]
+    fn repeated_text_row_span_later_item_error_does_not_partially_adjust_earlier_frames() {
+        let grid = id(1);
+        let first_item = id(2);
+        let second_item = id(3);
+        let row_sizes = [10.0, 0.503, 20.0, 15.0];
+        let mut container = row_span_container();
+        let GridAutoRows::TrackList(auto_rows) = &mut container.auto_rows else {
+            unreachable!("row-span test container uses a repeated track list");
+        };
+        auto_rows[0] = GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(100.0));
+        auto_rows[1] = GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(100.0));
+        let mut input = row_span_input(grid, first_item);
+        input.nodes[0].children.push(second_item);
+        input.nodes.push(LayoutNode {
+            id: second_item,
+            children: Vec::new(),
+            style: LayoutStyle::default(),
+        });
+        input.grid_items.insert(
+            second_item,
+            GridItemInput {
+                row_start: GridPlacementInput::Line(3),
+                row_end: GridPlacementInput::Span(2),
+                column_start: GridPlacementInput::Line(1),
+                column_end: GridPlacementInput::Line(2),
+            },
+        );
+        let index = node_index(&input);
+        let mut trace = trace(grid, &row_sizes);
+        for stage in &mut trace.passes[0].stages {
+            for track in &mut stage.tracks {
+                track.growth_limit = Some(100.0);
+            }
+        }
+        let mut output = output(grid, first_item, vec![trace]);
+        output.frames.insert(
+            first_item,
+            crate::LayoutFrame {
+                x: 0.0,
+                y: 10.0,
+                width: 40.0,
+                height: 20.503,
+            },
+        );
+        output.flow_frames = output.frames.clone();
+        output.frames.insert(
+            second_item,
+            crate::LayoutFrame {
+                x: 0.0,
+                y: 100.0,
+                width: 40.0,
+                height: 35.0,
+            },
+        );
+        output.flow_frames = output.frames.clone();
+
+        let mut first_only_output = output.clone();
+        normalize_layout_frames(
+            &input,
+            &mut first_only_output,
+            grid,
+            &container,
+            &[first_item],
+            &index,
+            3,
+        )
+        .expect("first item has a valid raw frame and trace");
+        assert_ne!(
+            first_only_output.frames[&first_item], output.frames[&first_item],
+            "the first item would receive a snapped adjustment before the later error"
+        );
+
+        let frames_before = output.frames.clone();
+        let flow_frames_before = output.flow_frames.clone();
+        assert!(
+            normalize_layout_frames(
+                &input,
+                &mut output,
+                grid,
+                &container,
+                &[first_item, second_item],
+                &index,
+                3,
+            )
+            .is_err()
+        );
+        assert_eq!(output.frames, frames_before, "frames remain unpublished");
+        assert_eq!(
+            output.flow_frames, flow_frames_before,
+            "flow frames remain unpublished"
+        );
     }
 
     #[test]

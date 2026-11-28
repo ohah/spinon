@@ -40,8 +40,6 @@ pub const MAX_LAYOUT_TREE_DEPTH: usize = 1_024;
 
 pub use css_math::{LayoutCalcId, LayoutCssMath, LayoutCssMathProperty, LayoutCssMathValue};
 pub use error::LayoutError;
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-pub use grid::LayoutGridTrackSizingFixturePhase;
 pub use grid::{
     GRID_MAX_TRACKS, GridAutoColumns, GridAutoFlow, GridAutoRepeat, GridAutoRepeatMode,
     GridAutoRows, GridAutoTrackSize, GridContainerInput, GridPlacementMode, GridTemplateAreaInput,
@@ -51,6 +49,16 @@ pub use grid::{
     LayoutGridTrackSizingMinimumContributionSource, LayoutGridTrackSizingPassTrace,
     LayoutGridTrackSizingResolvedAxis, LayoutGridTrackSizingStageKind,
     LayoutGridTrackSizingStageTrace, LayoutGridTrackSizingTrace, LayoutGridTrackSizingTrackState,
+};
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+pub use grid::{
+    LayoutGridTrackSizingAttemptFailureTrace, LayoutGridTrackSizingFixturePhase,
+    LayoutGridTrackSizingPhaseContributionTrace, LayoutGridTrackSizingPhaseReplayTrace,
+    LayoutGridTrackSizingPhaseTrackTrace, LayoutGridTrackSizingResidualAllocationRowTrace,
+    LayoutGridTrackSizingResidualAllocationTrace,
+    LayoutGridTrackSizingResidualRestorationStepTrace,
+    LayoutGridTrackSizingResidualRestorationTrace, LayoutGridTrackSizingRowNormalizationTrace,
+    LayoutGridTrackSizingShareStepTrace, with_c11_phase_replay_capture,
 };
 pub use grid_placement::{GridItemInput, GridPlacementInput};
 pub use host_document::HostTextStyleProfile;

@@ -679,6 +679,8 @@ impl CalcLayoutTree {
                 passes,
                 used_columns,
                 used_rows,
+                #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+                row_normalization_trace: None,
             });
         }
         Ok(traces)

@@ -305,4 +305,27 @@ fn root_html_fit_content_implicit_row_rejects_out_of_profile_inputs() {
     ));
 }
 
+#[test]
+fn root_html_fit_content_auto_rows_validate_raw_line_name_groups() {
+    let mut canonical = input(24.0, 0.0);
+    let container = canonical.grid_containers.get_mut(&id(1)).unwrap();
+    container.columns_line_names = vec![Vec::new(), Vec::new()];
+    container.rows_line_names = vec![Vec::new(), Vec::new()];
+    assert!(TaffyLayoutEngine.compute(&canonical).is_ok());
+
+    for column_axis in [true, false] {
+        let mut malformed = input(24.0, 0.0);
+        let container = malformed.grid_containers.get_mut(&id(1)).unwrap();
+        if column_axis {
+            container.columns_line_names = vec![Vec::new(), vec![String::new()]];
+        } else {
+            container.rows_line_names = vec![Vec::new(), vec![String::new()]];
+        }
+        assert!(matches!(
+            TaffyLayoutEngine.compute(&malformed),
+            Err(crate::LayoutError::UnsupportedGridContainerStyle { node, .. }) if node == id(1)
+        ));
+    }
+}
+
 mod track_lists;

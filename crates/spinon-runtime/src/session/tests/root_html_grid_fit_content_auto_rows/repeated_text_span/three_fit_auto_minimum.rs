@@ -12,7 +12,10 @@ mod mixed_rejections;
 #[path = "three_fit_auto_minimum/mixed_representative.rs"]
 mod mixed_representative;
 pub(super) use dynamic::{
-    configure_scene, configure_six_fit_mixed_minimum_scene, observe_current,
+    assert_phase_replay_capture_revision, assert_phase_replay_complete,
+    assert_residual_allocation_matches_diagnostic, configure_scene,
+    configure_six_fit_mixed_minimum_scene, observe_current, phase_replay_capture_revision,
+    phase_replay_json, residual_allocation_json, row_sizing_diagnostic_current,
     source_for_six_fit_mixed_minimum_track_list, source_for_track_list,
 };
 #[path = "three_fit_auto_minimum/five_fit.rs"]
@@ -32,8 +35,12 @@ const OBSERVATIONS: &str = include_str!(
 
 #[derive(Clone)]
 pub(super) struct SceneResult {
-    /// Chrome oracle의 used-row 값. 런타임 행 추적은 별도 trace assertion이 검증한다.
+    /// Chrome oracle의 used-row 값. 기존 회귀 집계에서 기대 span을 계산하는 데 쓴다.
     pub(super) rows: Vec<f32>,
+    /// RuntimeSession이 실제 적용한 LayoutUnit 행 크기.
+    pub(super) runtime_row_units: Vec<i64>,
+    /// 완료된 layout이 사용한 환경 revision.
+    pub(super) runtime_environment_revision: u64,
     pub(super) item_frames: BTreeMap<String, [f32; 4]>,
     pub(super) payload_frames: BTreeMap<String, [f32; 4]>,
 }

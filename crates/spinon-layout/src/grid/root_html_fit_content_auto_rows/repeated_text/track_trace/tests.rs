@@ -278,7 +278,37 @@ fn blink_row_distribution_prefers_an_auto_track_for_an_equal_growth_remainder() 
 }
 
 #[test]
-fn blink_auto_minimum_rounding_keeps_fit_cap_out_of_base_growth_priority() {
+fn blink_auto_minimum_rounding_breaks_equal_quantized_potential_toward_auto_track() {
+    use crate::{GridAutoRows, GridTrackLengthPercentage, GridTrackSize};
+
+    let row_sizes = [10.01, 10.01];
+    let mut row_tracks = tracks(&row_sizes);
+    row_tracks[0].growth_limit = Some(20.015);
+    row_tracks[1].growth_limit = Some(20.015);
+    let container = crate::GridContainerInput {
+        auto_rows: GridAutoRows::TrackList(vec![
+            GridTrackSize::Auto,
+            GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(20.015)),
+        ]),
+        ..crate::GridContainerInput::default()
+    };
+
+    assert_eq!(
+        blink_layout_unit_distribute_rows_from_stages(
+            &container,
+            frame(),
+            &row_sizes,
+            &row_tracks,
+            &row_tracks,
+            ResidualRounding::NearestAutoMinimumFitCapFirst,
+        ),
+        Some(vec![641, 640]),
+        "Spinon's fallback tie policy prefers the auto row; this does not claim Blink tie order"
+    );
+}
+
+#[test]
+fn blink_auto_minimum_rounding_prefers_the_largest_fit_cap_residual() {
     use crate::{GridAutoRows, GridTrackLengthPercentage, GridTrackSize};
 
     let row_sizes = [10.0, 30.0, 30.0, 20.0, 13.333333, 13.333333, 13.333333];
@@ -302,9 +332,9 @@ fn blink_auto_minimum_rounding_keeps_fit_cap_out_of_base_growth_priority() {
             &row_sizes,
             &tracks,
             &tracks,
-            ResidualRounding::UpAutoMinimumLaterTrack,
+            ResidualRounding::NearestAutoMinimumFitCapFirst,
         ),
-        Some(vec![640, 1920, 1920, 1280, 853, 853, 854])
+        Some(vec![640, 1920, 1920, 1280, 854, 853, 853])
     );
 }
 
@@ -336,6 +366,43 @@ fn blink_five_fit_rounding_prefers_a_fractional_auto_track_over_fit_caps() {
             ResidualRounding::UpFiveFitAutoLaterTrack,
         ),
         Some(vec![640, 0, 640, 1920, 854, 853, 853])
+    );
+}
+
+#[test]
+fn blink_five_fit_auto_minimum_residual_compares_quantized_limits_and_bases() {
+    use crate::{GridAutoRows, GridTrackLengthPercentage, GridTrackSize};
+
+    let row_sizes = [0.0, 10.0, 10.003, 30.0, 40.0, 0.0, 10.0, 10.01];
+    let mut row_tracks = tracks(&row_sizes);
+    row_tracks[2].growth_limit = Some(row_sizes[2]);
+    row_tracks[7].growth_limit = Some(row_sizes[7]);
+    let container = crate::GridContainerInput {
+        auto_rows: GridAutoRows::TrackList(vec![
+            GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(0.0)),
+            GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(10.0)),
+            GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(0.2)),
+            GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(30.0)),
+            GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(40.0)),
+        ]),
+        ..crate::GridContainerInput::default()
+    };
+    let grid_frame = crate::LayoutFrame {
+        height: 50.1,
+        ..frame()
+    };
+
+    assert_eq!(
+        blink_layout_unit_distribute_rows_from_stages(
+            &container,
+            grid_frame,
+            &row_sizes,
+            &row_tracks,
+            &row_tracks,
+            ResidualRounding::NearestAutoMinimumFitCapFirst,
+        ),
+        Some(vec![0, 640, 641, 1920, 2560, 0, 640, 640]),
+        "Blink compares LayoutUnit(fit cap) - LayoutUnit(base), not LayoutUnit(fit cap - base)"
     );
 }
 
@@ -379,11 +446,19 @@ fn two_fit_trace(grid: NodeId, row_sizes: &[f32]) -> crate::LayoutGridTrackSizin
             axis: LayoutGridTrackSizingAxis::Rows,
             stages: vec![
                 LayoutGridTrackSizingStageTrace {
+                    stage: LayoutGridTrackSizingStageKind::Initialize,
+                    tracks: tracks.clone(),
+                },
+                LayoutGridTrackSizingStageTrace {
                     stage: LayoutGridTrackSizingStageKind::IntrinsicSizingComplete,
                     tracks: tracks.clone(),
                 },
                 LayoutGridTrackSizingStageTrace {
                     stage: LayoutGridTrackSizingStageKind::MaximizeTracks,
+                    tracks: tracks.clone(),
+                },
+                LayoutGridTrackSizingStageTrace {
+                    stage: LayoutGridTrackSizingStageKind::ExpandFlexibleTracks,
                     tracks: tracks.clone(),
                 },
                 LayoutGridTrackSizingStageTrace {
@@ -413,6 +488,8 @@ fn two_fit_trace(grid: NodeId, row_sizes: &[f32]) -> crate::LayoutGridTrackSizin
             positive_implicit_track_count: u16::try_from(row_sizes.len() - 1).unwrap(),
             collapsed_track_indices: Vec::new(),
         },
+        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+        row_normalization_trace: None,
     }
 }
 
@@ -427,7 +504,17 @@ fn two_fit_output(traces: Vec<crate::LayoutGridTrackSizingTrace>) -> crate::Layo
 fn repeated_text_two_fit_auto_placement_accepts_a_complete_ordered_trace() {
     let grid = NodeId::new(1).unwrap();
     let row_sizes = [10.0, 0.0, 20.0, 20.0, 30.0, 20.0, 20.0, 0.0, 10.0];
-    let trace = two_fit_trace(grid, &row_sizes);
+    let mut trace = two_fit_trace(grid, &row_sizes);
+    trace.passes[0].stages.insert(
+        1,
+        crate::LayoutGridTrackSizingStageTrace {
+            stage: crate::LayoutGridTrackSizingStageKind::IntrinsicItemBatch {
+                span: 2,
+                crosses_flexible_track: false,
+            },
+            tracks: tracks(&row_sizes),
+        },
+    );
     let output = two_fit_output(vec![trace]);
     assert_eq!(
         repeated_text_final_row_track_sizes(
@@ -480,7 +567,7 @@ fn repeated_text_two_fit_auto_placement_rejects_out_of_order_and_incomplete_trac
     let mut out_of_order_track = two_fit_trace(grid, &row_sizes);
     out_of_order_track.passes[0].stages[2].tracks[3].internal_index = 1;
     let mut missing_stage = two_fit_trace(grid, &row_sizes);
-    missing_stage.passes[0].stages.remove(0);
+    missing_stage.passes[0].stages.remove(1);
     let mut duplicate_stage = two_fit_trace(grid, &row_sizes);
     let repeated_stage = duplicate_stage.passes[0].stages[1].clone();
     duplicate_stage.passes[0].stages.insert(2, repeated_stage);
@@ -491,6 +578,166 @@ fn repeated_text_two_fit_auto_placement_rejects_out_of_order_and_incomplete_trac
         ("missing intrinsic stage", missing_stage),
         ("duplicate maximize stage", duplicate_stage),
         ("used row count mismatch", mismatched_used_rows),
+    ] {
+        assert_eq!(
+            repeated_text_final_row_track_sizes(
+                &two_fit_output(vec![trace]),
+                grid,
+                row_sizes.len(),
+                220.0,
+                &container,
+            ),
+            None,
+            "{label} must fail closed"
+        );
+    }
+}
+
+#[test]
+fn repeated_text_two_fit_trace_rejects_intrinsic_and_maximize_stage_reordering() {
+    let grid = NodeId::new(1).unwrap();
+    let row_sizes = [10.0, 0.0, 20.0, 20.0, 30.0, 20.0, 20.0, 0.0, 10.0];
+    let mut reordered = two_fit_trace(grid, &row_sizes);
+    reordered.passes[0].stages.swap(1, 2);
+
+    assert_eq!(
+        repeated_text_final_row_track_sizes(
+            &two_fit_output(vec![reordered]),
+            grid,
+            row_sizes.len(),
+            220.0,
+            &two_fit_container(),
+        ),
+        None,
+        "intrinsic completion must precede maximizing tracks while stretch remains final"
+    );
+}
+
+#[test]
+fn repeated_text_two_fit_trace_rejects_unsupported_stage_order_and_early_return() {
+    use crate::LayoutGridTrackSizingStageKind;
+
+    let grid = NodeId::new(1).unwrap();
+    let row_sizes = [10.0, 0.0, 20.0, 20.0, 30.0, 20.0, 20.0, 0.0, 10.0];
+    let container = two_fit_container();
+
+    let mut missing_initialize = two_fit_trace(grid, &row_sizes);
+    missing_initialize.passes[0].stages.remove(0);
+
+    let mut missing_expand_flexible = two_fit_trace(grid, &row_sizes);
+    missing_expand_flexible.passes[0].stages.remove(3);
+
+    let mut late_intrinsic_batch = two_fit_trace(grid, &row_sizes);
+    late_intrinsic_batch.passes[0].stages.insert(
+        2,
+        crate::LayoutGridTrackSizingStageTrace {
+            stage: LayoutGridTrackSizingStageKind::IntrinsicItemBatch {
+                span: 2,
+                crosses_flexible_track: false,
+            },
+            tracks: tracks(&row_sizes),
+        },
+    );
+
+    let mut zero_span_batch = two_fit_trace(grid, &row_sizes);
+    zero_span_batch.passes[0].stages.insert(
+        1,
+        crate::LayoutGridTrackSizingStageTrace {
+            stage: LayoutGridTrackSizingStageKind::IntrinsicItemBatch {
+                span: 0,
+                crosses_flexible_track: false,
+            },
+            tracks: tracks(&row_sizes),
+        },
+    );
+
+    let mut overlong_span_batch = two_fit_trace(grid, &row_sizes);
+    overlong_span_batch.passes[0].stages.insert(
+        1,
+        crate::LayoutGridTrackSizingStageTrace {
+            stage: LayoutGridTrackSizingStageKind::IntrinsicItemBatch {
+                span: u16::try_from(row_sizes.len() + 1).unwrap(),
+                crosses_flexible_track: false,
+            },
+            tracks: tracks(&row_sizes),
+        },
+    );
+
+    let mut flexible_batch = two_fit_trace(grid, &row_sizes);
+    flexible_batch.passes[0].stages.insert(
+        1,
+        crate::LayoutGridTrackSizingStageTrace {
+            stage: LayoutGridTrackSizingStageKind::IntrinsicItemBatch {
+                span: 2,
+                crosses_flexible_track: true,
+            },
+            tracks: tracks(&row_sizes),
+        },
+    );
+
+    let mut descending_batches = two_fit_trace(grid, &row_sizes);
+    descending_batches.passes[0].stages.insert(
+        1,
+        crate::LayoutGridTrackSizingStageTrace {
+            stage: LayoutGridTrackSizingStageKind::IntrinsicItemBatch {
+                span: 3,
+                crosses_flexible_track: false,
+            },
+            tracks: tracks(&row_sizes),
+        },
+    );
+    descending_batches.passes[0].stages.insert(
+        2,
+        crate::LayoutGridTrackSizingStageTrace {
+            stage: LayoutGridTrackSizingStageKind::IntrinsicItemBatch {
+                span: 2,
+                crosses_flexible_track: false,
+            },
+            tracks: tracks(&row_sizes),
+        },
+    );
+
+    let mut duplicate_batches = two_fit_trace(grid, &row_sizes);
+    let batch = crate::LayoutGridTrackSizingStageTrace {
+        stage: LayoutGridTrackSizingStageKind::IntrinsicItemBatch {
+            span: 2,
+            crosses_flexible_track: false,
+        },
+        tracks: tracks(&row_sizes),
+    };
+    duplicate_batches.passes[0].stages.insert(1, batch.clone());
+    duplicate_batches.passes[0].stages.insert(2, batch);
+
+    let mut fixed_track_early_return = two_fit_trace(grid, &row_sizes);
+    fixed_track_early_return.passes[0].stages.insert(
+        3,
+        crate::LayoutGridTrackSizingStageTrace {
+            stage: LayoutGridTrackSizingStageKind::FixedTrackEarlyReturn,
+            tracks: tracks(&row_sizes),
+        },
+    );
+
+    let mut duplicate_stretch = two_fit_trace(grid, &row_sizes);
+    let stretch = duplicate_stretch.passes[0].stages[4].clone();
+    duplicate_stretch.passes[0].stages.push(stretch);
+
+    for (label, trace) in [
+        ("missing initialize stage", missing_initialize),
+        ("missing flexible expansion stage", missing_expand_flexible),
+        (
+            "intrinsic item batch after intrinsic completion",
+            late_intrinsic_batch,
+        ),
+        ("zero-span intrinsic item batch", zero_span_batch),
+        ("oversized intrinsic item batch", overlong_span_batch),
+        ("unexpected flexible intrinsic batch", flexible_batch),
+        ("descending intrinsic item batches", descending_batches),
+        ("duplicate intrinsic item batches", duplicate_batches),
+        (
+            "fixed-track early return in intrinsic profile",
+            fixed_track_early_return,
+        ),
+        ("duplicate terminal stretch stage", duplicate_stretch),
     ] {
         assert_eq!(
             repeated_text_final_row_track_sizes(

@@ -106,6 +106,7 @@ pub struct RuntimeGridTrackSizingDiagnostics {
     pub intrinsic_measurements: Arc<[spinon_layout::LayoutIntrinsicMeasurement]>,
     pub item_inputs: Arc<[spinon_layout::LayoutGridItemIntrinsicInput]>,
     pub item_text_layouts: Arc<[LayoutTextSnapshot]>,
+    pub text_layout_snapshots: Arc<[LayoutTextSnapshot]>,
     pub item_frames: Arc<[(spinon_core::NodeId, LayoutFrame)]>,
     pub traces: Arc<[spinon_layout::LayoutGridTrackSizingTrace]>,
     pub fit_content_auto_neighbor: Option<RuntimeC11_4FitContentAutoNeighborObservation>,
@@ -303,11 +304,22 @@ impl RuntimeGridTrackSizingDiagnostics {
             })
             .collect::<Vec<_>>()
             .into();
+        let text_layout_snapshots = self
+            .text_layout_snapshots
+            .iter()
+            .cloned()
+            .map(|mut text_layout| {
+                text_layout.revision = revision;
+                text_layout
+            })
+            .collect::<Vec<_>>()
+            .into();
         Self {
             revision,
             intrinsic_measurements,
             item_inputs,
             item_text_layouts,
+            text_layout_snapshots,
             item_frames: Arc::clone(&self.item_frames),
             traces: Arc::clone(&self.traces),
             fit_content_auto_neighbor: self.fit_content_auto_neighbor.clone(),
@@ -1393,6 +1405,10 @@ where
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let anonymous_grid_text_item_frames =
         detach_anonymous_grid_text_item_frames(&styles, &mut output.layout)?;
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+    let detached_anonymous_grid_text_item_frames = Some(&anonymous_grid_text_item_frames);
+    #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
+    let detached_anonymous_grid_text_item_frames = None;
     if styles.profile == spinon_style::ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
         let (document_nodes, document_text_nodes) =
             host_document_node_ids(&request.snapshot, root)?;
@@ -1473,7 +1489,14 @@ where
             scene
         };
         let scene = if let Some(text_input) = &root_html_default_render_input {
-            root_html_default_render::attach(&request.snapshot, root, &output, text_input, scene)?
+            root_html_default_render::attach(
+                &request.snapshot,
+                root,
+                &output,
+                text_input,
+                detached_anonymous_grid_text_item_frames,
+                scene,
+            )?
         } else {
             scene
         };
@@ -1482,13 +1505,27 @@ where
             feature = "c11-3-3-grid-implicit-named-lines-fixture-test"
         ))]
         let scene = if let Some(text_input) = &c11_3_3_fit_content_area_cap_render_input {
-            root_html_default_render::attach(&request.snapshot, root, &output, text_input, scene)?
+            root_html_default_render::attach(
+                &request.snapshot,
+                root,
+                &output,
+                text_input,
+                detached_anonymous_grid_text_item_frames,
+                scene,
+            )?
         } else {
             scene
         };
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         let scene = if let Some(text_input) = &c11_4_fit_content_calc_render_input {
-            root_html_default_render::attach(&request.snapshot, root, &output, text_input, scene)?
+            root_html_default_render::attach(
+                &request.snapshot,
+                root,
+                &output,
+                text_input,
+                detached_anonymous_grid_text_item_frames,
+                scene,
+            )?
         } else {
             scene
         };
@@ -1527,11 +1564,18 @@ where
                 .iter()
                 .filter_map(|input| output.layout.text_layouts.get(&input.node).cloned())
                 .collect::<Vec<_>>();
+            let text_layout_snapshots = output
+                .layout
+                .text_layouts
+                .values()
+                .cloned()
+                .collect::<Vec<_>>();
             Some(Arc::new(RuntimeGridTrackSizingDiagnostics {
                 revision: output.layout.revision,
                 intrinsic_measurements: intrinsic_measurements.into(),
                 item_inputs: item_inputs.into(),
                 item_text_layouts: item_text_layouts.into(),
+                text_layout_snapshots: text_layout_snapshots.into(),
                 item_frames: item_frames.into(),
                 traces: traces.into(),
                 fit_content_auto_neighbor: fit_content_auto_neighbor_observation,
@@ -2180,6 +2224,7 @@ mod tests {
             intrinsic_measurements: Arc::from([]),
             item_inputs: Arc::from([]),
             item_text_layouts: Arc::from([]),
+            text_layout_snapshots: Arc::from([]),
             item_frames: Arc::from([]),
             traces: Arc::from([]),
             fit_content_auto_neighbor: Some(RuntimeC11_4FitContentAutoNeighborObservation {

@@ -1,6 +1,9 @@
 use super::three_fit_auto_minimum::{
-    SceneResult, configure_six_fit_mixed_minimum_scene, eligible_for_auto_minimum, observe_current,
-    row_values, source_for_six_fit_mixed_minimum_track_list,
+    SceneResult, assert_phase_replay_capture_revision, assert_phase_replay_complete,
+    assert_residual_allocation_matches_diagnostic, configure_six_fit_mixed_minimum_scene,
+    eligible_for_auto_minimum, observe_current, phase_replay_capture_revision, phase_replay_json,
+    residual_allocation_json, row_sizing_diagnostic_current, row_values,
+    source_for_six_fit_mixed_minimum_track_list,
 };
 use super::*;
 use flate2::read::GzDecoder;
@@ -103,6 +106,8 @@ pub(super) fn assert_frame_maps_equal(
     }
 }
 
+#[path = "five_fit_mixed_auto_minimum/full_matrix.rs"]
+mod full_matrix;
 #[path = "five_fit_mixed_auto_minimum/matrix.rs"]
 mod matrix;
 #[path = "five_fit_mixed_auto_minimum/rounding_cases.rs"]

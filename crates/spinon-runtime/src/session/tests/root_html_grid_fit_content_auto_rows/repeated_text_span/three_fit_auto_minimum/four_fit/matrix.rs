@@ -76,7 +76,7 @@ fn parsed_root_html_four_fit_row_span_matches_all_11520_chrome_scenes() {
 
     for (track_list, scenes) in batches {
         assert_eq!(scenes.len(), 16, "{track_list}: complete scene batch");
-        for (pair_index, pair) in scenes.chunks_exact(2).enumerate() {
+        for (pair_index, pair) in scenes.as_chunks::<2>().0.iter().enumerate() {
             let baseline_scene = &pair[0]["scene"];
             let candidate_scene = &pair[1]["scene"];
             assert_eq!(baseline_scene["minimum"], "zero");

@@ -17,47 +17,95 @@ pub(super) struct UnitTrack {
     pub(super) functions: TrackFunctions,
 }
 
+#[derive(Clone, Copy)]
+pub(super) struct RowSizingContext<'a> {
+    pub(super) input: &'a crate::LayoutInput,
+    pub(super) index: &'a std::collections::BTreeMap<spinon_core::NodeId, usize>,
+    pub(super) container: &'a crate::GridContainerInput,
+    pub(super) output: &'a crate::LayoutOutput,
+    pub(super) grid_id: crate::NodeId,
+    pub(super) grid_height: f32,
+    pub(super) pre_alignment_tracks: &'a [crate::LayoutGridTrackSizingTrackState],
+}
+
 /// 제한된 auto/fit-content 행 크기 profile을 Blink의 1/64px 단위로 재생한다.
 /// 각 span 묶음 뒤에 Taffy trace와 대조해 수용 여부를 결정한다.
 pub(super) fn simulate_blink_row_sizes(
-    input: &crate::LayoutInput,
-    container: &crate::GridContainerInput,
-    output: &crate::LayoutOutput,
-    grid_id: crate::NodeId,
-    grid_height: f32,
-    pre_alignment_tracks: &[crate::LayoutGridTrackSizingTrackState],
+    context: RowSizingContext<'_>,
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")] phase_replay: &mut Vec<
+        crate::LayoutGridTrackSizingPhaseReplayTrace,
+    >,
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")] capture_phase_replay: bool,
 ) -> Option<Vec<i64>> {
-    simulate_blink_row_sizes_with_growth_limit_trace(
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+    {
+        let first_phase = phase_replay.len();
+        let mut first_failure = None;
+        let first = simulate_blink_row_sizes_with_growth_limit_trace(
+            context,
+            false,
+            phase_replay,
+            capture_phase_replay,
+            &mut first_failure,
+        );
+        for phase in phase_replay.iter_mut().skip(first_phase) {
+            phase.attempt_succeeded = first.is_some();
+        }
+        if let Some(failure) = first_failure
+            && let Some(last_phase) = phase_replay.iter_mut().skip(first_phase).last()
+        {
+            last_phase.attempt_failure = Some(failure);
+        }
+        if first.is_some() {
+            return first;
+        }
+
+        let second_phase = phase_replay.len();
+        let mut second_failure = None;
+        let second = simulate_blink_row_sizes_with_growth_limit_trace(
+            context,
+            true,
+            phase_replay,
+            capture_phase_replay,
+            &mut second_failure,
+        );
+        for phase in phase_replay.iter_mut().skip(second_phase) {
+            phase.attempt_succeeded = second.is_some();
+        }
+        if let Some(failure) = second_failure
+            && let Some(last_phase) = phase_replay.iter_mut().skip(second_phase).last()
+        {
+            last_phase.attempt_failure = Some(failure);
+        }
+        second
+    }
+    #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
+    {
+        simulate_blink_row_sizes_with_growth_limit_trace(context, false)
+            .or_else(|| simulate_blink_row_sizes_with_growth_limit_trace(context, true))
+    }
+}
+
+fn simulate_blink_row_sizes_with_growth_limit_trace(
+    context: RowSizingContext<'_>,
+    sync_growth_limits: bool,
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")] phase_replay: &mut Vec<
+        crate::LayoutGridTrackSizingPhaseReplayTrace,
+    >,
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")] capture_phase_replay: bool,
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")] attempt_failure: &mut Option<
+        crate::LayoutGridTrackSizingAttemptFailureTrace,
+    >,
+) -> Option<Vec<i64>> {
+    let RowSizingContext {
         input,
+        index,
         container,
         output,
         grid_id,
         grid_height,
         pre_alignment_tracks,
-        false,
-    )
-    .or_else(|| {
-        simulate_blink_row_sizes_with_growth_limit_trace(
-            input,
-            container,
-            output,
-            grid_id,
-            grid_height,
-            pre_alignment_tracks,
-            true,
-        )
-    })
-}
-
-fn simulate_blink_row_sizes_with_growth_limit_trace(
-    input: &crate::LayoutInput,
-    container: &crate::GridContainerInput,
-    output: &crate::LayoutOutput,
-    grid_id: crate::NodeId,
-    grid_height: f32,
-    pre_alignment_tracks: &[crate::LayoutGridTrackSizingTrackState],
-    sync_growth_limits: bool,
-) -> Option<Vec<i64>> {
+    } = context;
     let crate::GridAutoRows::TrackList(auto_rows) = &container.auto_rows else {
         return None;
     };
@@ -150,6 +198,12 @@ fn simulate_blink_row_sizes_with_growth_limit_trace(
                 }),
                 span,
                 phase,
+                #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+                super::fit_content_span_distribution::PhaseReplayCapture {
+                    sync_growth_limits,
+                    phase_replay,
+                    enabled: capture_phase_replay,
+                },
             )?;
         }
 
@@ -163,14 +217,60 @@ fn simulate_blink_row_sizes_with_growth_limit_trace(
         }
         let stage_matches = tracks_match_stage_base_sizes(&tracks, stage);
         if stage_matches != Some(true) {
+            #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+            if capture_phase_replay {
+                let taffy_track_base_units = visible_track_states(stage).and_then(|values| {
+                    values
+                        .into_iter()
+                        .map(|track| layout_unit_from_px(track.base_size))
+                        .collect::<Option<Vec<_>>>()
+                });
+                *attempt_failure = Some(crate::LayoutGridTrackSizingAttemptFailureTrace {
+                    boundary: "intrinsic-item-batch-stage-match".to_owned(),
+                    span: Some(span),
+                    reason: match stage_matches {
+                        Some(false) => "track_base_size_mismatch",
+                        None => "invalid_or_nonzero_gutter_stage",
+                        Some(true) => unreachable!(),
+                    }
+                    .to_owned(),
+                    replay_track_base_units: tracks.iter().map(|track| track.base_size).collect(),
+                    taffy_track_base_units,
+                });
+            }
             return None;
         }
         if sync_growth_limits {
-            sync_growth_limits_from_stage(&mut tracks, stage)?;
+            match sync_growth_limits_from_stage(&mut tracks, stage) {
+                Some(()) => {}
+                None => {
+                    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+                    if capture_phase_replay {
+                        let taffy_track_base_units =
+                            visible_track_states(stage).and_then(|values| {
+                                values
+                                    .into_iter()
+                                    .map(|track| layout_unit_from_px(track.base_size))
+                                    .collect::<Option<Vec<_>>>()
+                            });
+                        *attempt_failure = Some(crate::LayoutGridTrackSizingAttemptFailureTrace {
+                            boundary: "intrinsic-item-batch-growth-limit-sync".to_owned(),
+                            span: Some(span),
+                            reason: "stage_track_count_or_growth_limit_not_convertible".to_owned(),
+                            replay_track_base_units: tracks
+                                .iter()
+                                .map(|track| track.base_size)
+                                .collect(),
+                            taffy_track_base_units,
+                        });
+                    }
+                    return None;
+                }
+            }
         }
     }
 
-    if fit_count == 1 && super::has_mixed_span_minimum_modes(input, grid_id) {
+    if fit_count == 1 && super::has_mixed_span_minimum_modes(input, grid_id, index) {
         let values_match = tracks_match_values(&tracks, pre_alignment_tracks);
         if values_match == Some(true) {
             // 이 one-fit mixed profile에서는 trace에 맞는 intrinsic base size를 반환한다.
@@ -189,6 +289,26 @@ fn simulate_blink_row_sizes_with_growth_limit_trace(
     }
     let values_match = tracks_match_values(&tracks, pre_alignment_tracks);
     if values_match != Some(true) {
+        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+        if capture_phase_replay {
+            let taffy_track_base_units = pre_alignment_tracks
+                .iter()
+                .filter(|track| !track.is_gutter)
+                .map(|track| layout_unit_from_px(track.base_size))
+                .collect::<Option<Vec<_>>>();
+            *attempt_failure = Some(crate::LayoutGridTrackSizingAttemptFailureTrace {
+                boundary: "pre-alignment-track-match".to_owned(),
+                span: None,
+                reason: match values_match {
+                    Some(false) => "final_track_base_size_mismatch",
+                    None => "invalid_pre_alignment_track_values",
+                    Some(true) => unreachable!(),
+                }
+                .to_owned(),
+                replay_track_base_units: tracks.iter().map(|track| track.base_size).collect(),
+                taffy_track_base_units,
+            });
+        }
         return None;
     }
     Some(tracks.into_iter().map(|track| track.base_size).collect())
@@ -328,7 +448,7 @@ pub(super) fn layout_unit_from_px(value: f32) -> Option<i64> {
     if !value.is_finite() || value < 0.0 {
         return None;
     }
-    Some((f64::from(value) * 64.0).round() as i64)
+    super::checked_layout_unit_cast((f64::from(value) * 64.0).round())
 }
 
 fn units_to_px(value: i64) -> f32 {

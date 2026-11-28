@@ -85,7 +85,7 @@ fn run_matrix_chunk(start: usize, end: usize) {
         batches.iter().enumerate().skip(start).take(end - start)
     {
         assert_eq!(scenes.len(), 16, "{track_list}: complete scene batch");
-        for (pair_index, pair) in scenes.chunks_exact(2).enumerate() {
+        for (pair_index, pair) in scenes.as_chunks::<2>().0.iter().enumerate() {
             let baseline_scene = &pair[0]["scene"];
             let candidate_scene = &pair[1]["scene"];
             assert_eq!(baseline_scene["minimum"], "zero");
@@ -107,7 +107,7 @@ fn run_matrix_chunk(start: usize, end: usize) {
             }
         }
 
-        let (session, initial) = run(&source_for_track_list(&track_list));
+        let (session, initial) = run(&source_for_track_list(track_list));
         assert_eq!(
             initial.state,
             crate::session::RuntimeLayoutState::Ready,
@@ -118,12 +118,12 @@ fn run_matrix_chunk(start: usize, end: usize) {
         for &record in scenes {
             let scene = &record["scene"];
             let label = format!("five-fit scene {scene_index}: {scene}");
-            configure_scene(&session, &record);
-            let result = observe_current(&session, &record, &label);
+            configure_scene(&session, record);
+            let result = observe_current(&session, record, &label);
 
             for item in record["items"].as_array().unwrap() {
                 let id = item["id"].as_str().unwrap();
-                if id == "empty" || !eligible_for_auto_minimum(&record, id) {
+                if id == "empty" || !eligible_for_auto_minimum(record, id) {
                     continue;
                 }
                 let item_height = result.item_frames[id][3];
@@ -222,7 +222,7 @@ fn parsed_root_html_five_fit_row_span_matrix_metadata_covers_all_34560_scenes() 
     let mut scene_count = 0;
     for (track_list, scenes) in batches {
         assert_eq!(scenes.len(), 16, "{track_list}: complete scene batch");
-        for pair in scenes.chunks_exact(2) {
+        for pair in scenes.as_chunks::<2>().0 {
             let baseline = &pair[0]["scene"];
             let candidate = &pair[1]["scene"];
             assert_eq!(baseline["minimum"], "zero");
