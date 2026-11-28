@@ -40,13 +40,19 @@
       "name": "feature all-targets clippy",
       "command": "mise exec -- cargo clippy --locked -p spinon-layout -p spinon-runtime --all-targets --features c11-4-grid-track-sizing-fixture-test -- -D warnings",
       "exit_code": 101,
-      "result": "changed int_plus_one lint fixed; 2 too_many_arguments lints remain in unchanged UA test files"
+      "result": "exit 101; four diagnostics: two field_reassign_with_default in PR-added line_names.rs and two too_many_arguments in unchanged UA tests. The separate changed full_matrix int_plus_one lint had already been fixed."
     },
     {
       "name": "RuntimeSession last-row selector",
       "command": "mise exec -- cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test parsed_root_html_five_fit_auto_minimum_selects_last_row_tie_mode_only_when_covered",
       "exit_code": 0,
       "result": "1 passed"
+    },
+    {
+      "name": "origin/main C15 baseline test (isolated minimal workspace; Cargo lock pruned offline from origin/main lock)",
+      "command": "mise exec -- cargo test --offline -p spinon-layout --lib host_document_collects_direct_text_and_inherited_spans_in_source_order",
+      "exit_code": 101,
+      "result": "same test and same UnsupportedTextParagraph assertion failed on origin/main 31f30bbf63ab6852e4a368519a822e66a137ae69; single-test baseline only"
     }
   ]
 }
