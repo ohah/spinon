@@ -98,4 +98,4 @@ final-code implementation/runtime 검토 20개 관점은 18 PASS / 2 PARTIAL / 0
 
 최종 default/feature spinon-layout suite는 동일한 C15 text-order 테스트 하나만 실패했고, 그 assertion은 정확한 origin/main baseline에서도 재현됐다. all-target Clippy는 diff 밖 UA 테스트 두 곳의 too_many_arguments 진단만 남아 종료 코드 101이다. GitHub CI check는 보고되지 않았다. Android/iOS 그림은 인접 scene smoke이며 five-fit scene 또는 surface pixel parity가 아니다.
 
-이 bounded PR은 C11.4/C11의 완료 판정이 아니다. 체크박스와 내부 contract 0.1.0을 바꾸지 않으며 공식 집계는 78/214로 유지한다. 다음 계획 후보는 별도 two-fit mixed-minimum RuntimeSession slice이며 이 PR 병합 뒤 순차적으로 시작한다.
+이 bounded PR은 C11.4/C11의 완료 판정이 아니다. 체크박스와 내부 contract 0.1.0을 바꾸지 않으며 공식 집계는 78/214로 유지한다. 검증 시점에 다음 계획 후보로 별도 two-fit mixed-minimum RuntimeSession slice를 지정했다. 이후 계획은 PR 병합 상태를 반영해 갱신한다.
