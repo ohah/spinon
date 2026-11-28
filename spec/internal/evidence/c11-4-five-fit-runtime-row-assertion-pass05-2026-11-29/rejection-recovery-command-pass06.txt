@@ -1,0 +1,3 @@
+cwd=/private/tmp/spinon-c11-4-exact-candidate-pass05
+CARGO_TARGET_DIR=/Users/yoonhb/Documents/workspace/spinon/target/c11-4-pr-candidate-pass05
+mise exec -- cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test parsed_root_html_five_fit_mixed_minimum_rejects_auto_on_explicit_row_control_atomically -- --nocapture

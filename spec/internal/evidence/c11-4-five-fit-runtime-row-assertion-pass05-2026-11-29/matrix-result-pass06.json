@@ -1,0 +1,18 @@
+{
+  "candidate_commit": "534d4f0a7ef4e7ca4c352a8997e1deb77addcdeb",
+  "candidate_tree": "959927d099a36bacb8ad964fdc5bafa8a02cacf2",
+  "command_exit_code": 0,
+  "test_filter": "parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk",
+  "tests_passed": 12,
+  "tests_failed": 0,
+  "tests_ignored": 0,
+  "tests_filtered_out": 718,
+  "completed_chunk_lines": 12,
+  "duration_seconds": 3962.81,
+  "duration_human": "66m 02.81s",
+  "toolchain": "Rust/Cargo 1.96.1",
+  "source_validation": "candidate-source-tree-validation-pass06.json",
+  "note": "This full RuntimeSession matrix ran on the exact PR code commit. The candidate source snapshot matched all tracked blobs except the unrelated CRLF/LF difference in platforms/android/gradlew.bat, which Cargo did not use.",
+  "committed_log_sha256": "0f005a396c9d071418fabb89e49fb4fd720a1583f4791ee35c350bdee90c4532",
+  "capture_normalization": "terminal blank lines removed; all output lines preserved"
+}

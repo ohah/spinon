@@ -1,0 +1,21 @@
+{
+  "snapshot_commit": "534d4f0a7ef4e7ca4c352a8997e1deb77addcdeb",
+  "snapshot_tree": "959927d099a36bacb8ad964fdc5bafa8a02cacf2",
+  "tracked_entry_count": 50244,
+  "blob_count": 50244,
+  "missing_count": 0,
+  "mismatch_count": 1,
+  "non_blob_entries": [],
+  "missing": [],
+  "mismatches": [
+    {
+      "path": "platforms/android/gradlew.bat",
+      "expected": "24c62d56f2d4a91975bd1aa72103d2ec628e449f",
+      "actual": "aa5f10b069f900bc9fd9db60245e8f18403bb7a0",
+      "mode_mismatch": false,
+      "expected_size": 2764,
+      "actual_size": 2846
+    }
+  ],
+  "validation": "tracked snapshot files compared against Git blob IDs; ignored target and files created after this commit are outside this commit snapshot"
+}
