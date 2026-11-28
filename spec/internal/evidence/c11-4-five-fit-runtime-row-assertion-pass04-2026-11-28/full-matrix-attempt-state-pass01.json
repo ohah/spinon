@@ -1,0 +1,23 @@
+{
+  "schema": "spinon.c11-4-five-fit-matrix-attempt/v1",
+  "startedAt": "2026-11-28T21:34:13.881135+09:00",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "spinon-runtime",
+    "--lib",
+    "--features",
+    "c11-4-grid-track-sizing-fixture-test",
+    "parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk",
+    "--",
+    "--test-threads=12"
+  ],
+  "wrapperPid": 45860,
+  "cargoPid": 45866,
+  "state": "completed",
+  "expectedChunks": 12,
+  "finishedAt": "2026-11-28T22:46:08.273731+09:00",
+  "exitCode": 0
+}

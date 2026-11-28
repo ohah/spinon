@@ -74,7 +74,8 @@ pub(super) fn verify_scene(
     let expected_auto_items = mask_ids
         .iter()
         .enumerate()
-        .filter_map(|(bit, id)| (mask & (1 << bit) != 0).then(|| id.as_str().unwrap().to_owned()))
+        .filter(|(bit, _)| mask & (1 << bit) != 0)
+        .map(|(_, id)| id.as_str().unwrap().to_owned())
         .collect::<Vec<_>>();
     let actual_auto_items = scene["autoItems"]
         .as_array()

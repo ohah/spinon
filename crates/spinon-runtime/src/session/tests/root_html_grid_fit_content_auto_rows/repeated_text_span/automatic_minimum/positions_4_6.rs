@@ -217,7 +217,7 @@ fn parsed_root_html_six_row_one_fit_auto_minimum_matches_all_4320_chrome_pairs()
     let mut source_order_groups = BTreeMap::<String, Vec<(String, SceneResult)>>::new();
     let mut alignment_groups = BTreeMap::<String, Vec<(String, SceneResult)>>::new();
 
-    for (pair_index, pair) in records.chunks_exact(2).enumerate() {
+    for (pair_index, pair) in records.as_chunks::<2>().0.iter().enumerate() {
         let baseline = &pair[0];
         let candidate = &pair[1];
         let baseline_scene = &baseline["scene"];

@@ -1,0 +1,497 @@
+{
+  "schema": "spinon.c11-4-five-fit-current-source/v1",
+  "capturedAtLocal": "2026-11-28T21:33:37.698375+09:00",
+  "head": "a4207f9ecac9010a86030fc7e4cd0188aef8153a",
+  "workingTree": "shared dirty checkout; unrelated WIP preserved; all dirty Rust source and Cargo build manifests are hash-pinned below",
+  "purpose": "current-source five-fit RuntimeSession row-unit matrix after pass04 remediation",
+  "matrix": {
+    "command": "cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk -- --test-threads=12",
+    "expectedChunks": 12,
+    "oracleSceneCount": 414720,
+    "state": "pending"
+  },
+  "oracle": {
+    "browser": "Chrome 157.0.8103.79",
+    "chromiumRevision": "6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f",
+    "sceneCount": 414720,
+    "oracleSha256": "e774096b9eb656a51cafe3ccd5eff5cf12b5b7188a106afb89c7c626ac60c703",
+    "fixtureSha256": "33ce9cdc4b25949d2ba0b4342b98146931e6265c22b7869d7673961a17b5c96e"
+  },
+  "externalChromiumSources": [
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/third_party/blink/renderer/core/layout/grid/grid_track_sizing_algorithm.cc?format=TEXT",
+      "decodedSha256": "9d95355093ceaf4410ccb86f9eb37d520efbf3236975b0ab83f4bcba06574965"
+    },
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/third_party/blink/renderer/platform/geometry/layout_unit.h?format=TEXT",
+      "decodedSha256": "fdc4e8d9386923943ec92a6868dcf59b34c741d52b19d0ee41c255092ff23624"
+    }
+  ],
+  "toolchain": {
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5"
+  },
+  "dirtyRustAndBuildInputCount": 68,
+  "files": [
+    {
+      "path": "Cargo.lock",
+      "bytes": 70473,
+      "sha256": "b3930d195221d8bcb10df0914f10e14261bc53ba4fb8a7080d6edbc9829136d9",
+      "gitStatus": "M Cargo.lock"
+    },
+    {
+      "path": "Cargo.toml",
+      "bytes": 397,
+      "sha256": "e267908825488c2f03ea48382ebb5f560bb390a45470cb79a11c8f39245f298a",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "crates/spinon-core/Cargo.toml",
+      "bytes": 119,
+      "sha256": "e91136da7b3c53d3f872b0b640c57e3aaad270e0cf73e463fb38c6c5761253a5",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "crates/spinon-ffi/Cargo.toml",
+      "bytes": 5135,
+      "sha256": "abb93d2302a1f19ee5be2c8b0bae76ec4df7d7fd0e984e1866cbff727a0c0e39",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "crates/spinon-image/Cargo.toml",
+      "bytes": 249,
+      "sha256": "aac370e124bba358c93510c44e90babd32672bbd1148417c5a5b0175e256fff1",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "crates/spinon-image/src/decode.rs",
+      "bytes": 11991,
+      "sha256": "626ef9d53723261ae66b374069283a9514d5e31246045537732ec268f0348a41",
+      "gitStatus": "M crates/spinon-image/src/decode.rs"
+    },
+    {
+      "path": "crates/spinon-layout/Cargo.toml",
+      "bytes": 606,
+      "sha256": "03c08656a826b46e10cc5caa9b35dfbce008e1e6717330fc6f98cb925f2e17de",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "crates/spinon-layout/src/calc_tree.rs",
+      "bytes": 47772,
+      "sha256": "786db0ad0273dd5be36c65d28d87a9eaffb8758a26a5ac8b44be2777d19deaa0",
+      "gitStatus": "M crates/spinon-layout/src/calc_tree.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid.rs",
+      "bytes": 166795,
+      "sha256": "fcfff74e32aaf0ad64bb1b7e3fb2032d17734ff4190d78808d45107300ccacb9",
+      "gitStatus": "M crates/spinon-layout/src/grid.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows.rs",
+      "bytes": 28240,
+      "sha256": "8f50c5234803c486a94c671ebf43885c5fcda019f197fdfdc786a2795f0d9fc5",
+      "gitStatus": "M crates/spinon-layout/src/grid/root_html_fit_content_auto_rows.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/line_names.rs",
+      "bytes": 1175,
+      "sha256": "2ec7d711a66828bae2bb365a7d5c2e6d94080ae00a4002a95f667f21ddb9d1cb",
+      "gitStatus": "?? crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/line_names.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text.rs",
+      "bytes": 12759,
+      "sha256": "a752e98549ed230f548f7e646645edf686dba16ed7b1a2f1b6e38157664b0f74",
+      "gitStatus": "M crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/span.rs",
+      "bytes": 26989,
+      "sha256": "1fe8ea62499179706a7419af4998483a6df62401a4df8b1aa64f653e403d6d9f",
+      "gitStatus": "M crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/span.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace.rs",
+      "bytes": 11763,
+      "sha256": "9cd550b19eac229c869f010672b0f86a01b20a138176c27522718dc8ff628708",
+      "gitStatus": "M crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding.rs",
+      "bytes": 43464,
+      "sha256": "be96581b34ab4bab83b3f18de62517ce302bcea7fd3efb57a15730558efe88d3",
+      "gitStatus": "M crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/fit_content_span_distribution.rs",
+      "bytes": 30764,
+      "sha256": "0207c483d1395814eb108e55fd28569c2dbf63b5ffb3cbca44b8b38e7ea61af8",
+      "gitStatus": "M crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/fit_content_span_distribution.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/fit_content_span_sizing.rs",
+      "bytes": 16708,
+      "sha256": "51750e611120d9400385b18e3f233a25cf1d5f57c75779caab6f088fa9aa33c5",
+      "gitStatus": "M crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/fit_content_span_sizing.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/mixed_minimum.rs",
+      "bytes": 15279,
+      "sha256": "08c9b1285054cd436bfafeb6369d7c20a0f0655f16c3eb1e979067796606effb",
+      "gitStatus": "M crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/mixed_minimum.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/remediation_tests.rs",
+      "bytes": 5534,
+      "sha256": "1117ac2052e53c3bfedb0d1cf3e5d313ec7d366f82b165be5ccf509a833cbb26",
+      "gitStatus": "?? crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/remediation_tests.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/three_fit_sibling.rs",
+      "bytes": 6894,
+      "sha256": "b165faf22563ca7efb826650351457de097e93ff3f064ffe0c1959b59bbcab55",
+      "gitStatus": "?? crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/three_fit_sibling.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/three_fit_sibling/layout_case.rs",
+      "bytes": 13389,
+      "sha256": "ae88006786e73ec25b9654e7d5df89b73e835207a2456405bde6dbb119447267",
+      "gitStatus": "?? crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/three_fit_sibling/layout_case.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/tests.rs",
+      "bytes": 29005,
+      "sha256": "395b63854564d31d9e65593e535c2b3f1ae508327ab434a51f0b31e250cfd122",
+      "gitStatus": "M crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/tests.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid_root_html_fit_content_auto_rows_tests.rs",
+      "bytes": 12122,
+      "sha256": "024defef962d7fc5f7b4ed57fcdfa168458fec5773ad0c0db4c6a3b2f0b2a2ec",
+      "gitStatus": "M crates/spinon-layout/src/grid_root_html_fit_content_auto_rows_tests.rs"
+    },
+    {
+      "path": "crates/spinon-layout/src/lib.rs",
+      "bytes": 24578,
+      "sha256": "4a4af59213e0d2446eb0bba8d57e7e547c62f7f7f506483860fae4266ca7ac64",
+      "gitStatus": "M crates/spinon-layout/src/lib.rs"
+    },
+    {
+      "path": "crates/spinon-render-wgpu/Cargo.toml",
+      "bytes": 701,
+      "sha256": "74656b1f490f28f2a467086ad8efe2188b53295dbc137992dd6a2ea956fea131",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "crates/spinon-render/Cargo.toml",
+      "bytes": 252,
+      "sha256": "636004e7ffef57382245a1324530d3540ef56e6a9ec41060e4bebc221fdff2a5",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "crates/spinon-runtime/Cargo.toml",
+      "bytes": 1939,
+      "sha256": "5994b64c1b07cda36978424ebb9365ff270c21067ab816208667c4fe4b3ad89f",
+      "gitStatus": "M crates/spinon-runtime/Cargo.toml"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span.rs",
+      "bytes": 21374,
+      "sha256": "7a0f9400bb68898b622754923a15ef7cbc133b683e3ccf3f735e78f1dad7f70d",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum.rs",
+      "bytes": 17473,
+      "sha256": "6847ff80514f81de32c35c810ae0bf68e14444b29f95a5320b06dcbe1ea32d5a",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum/mixed_minimum/scene.rs",
+      "bytes": 9418,
+      "sha256": "1f31e05e35a3734e0e79792c2e617d20de63ef7e4eca4fa598ed7bfb4e26ce00",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum/mixed_minimum/scene.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum/positions_4_6.rs",
+      "bytes": 15671,
+      "sha256": "d5e580c384a25a8386061c4ce1d8c89ea62eee12f1f576a87fd0729153b25ce5",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum/positions_4_6.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/five_fit_mixed_auto_minimum.rs",
+      "bytes": 4139,
+      "sha256": "c4a1373aa5f66a5d06df3f2d61bba24b441dbe7e5e41ec80739b7a694679206f",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/five_fit_mixed_auto_minimum.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/five_fit_mixed_auto_minimum/full_matrix.rs",
+      "bytes": 29650,
+      "sha256": "3080ea1b9881ae27466c9da6aecfe5666406e40eb6c0d0cf89649981c1ec16be",
+      "gitStatus": "?? crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/five_fit_mixed_auto_minimum/full_matrix.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum.rs",
+      "bytes": 4005,
+      "sha256": "60db903e025a10bcdc5279fde13c478c6d91e3d7f86e6abfcd9af97740aafaeb",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/full_matrix.rs",
+      "bytes": 22603,
+      "sha256": "6d8913d5f4d63cfdce61a22fd30cbacbf2e6aaa54d36b48f8be88f0cdc40286c",
+      "gitStatus": "?? crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/full_matrix.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/six_fit_auto_minimum/matrix.rs",
+      "bytes": 11504,
+      "sha256": "ab57a9022e8c4fc51f45f44961d53eca3dea000fbc262089c0ba4351f54f91ea",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/six_fit_auto_minimum/matrix.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum.rs",
+      "bytes": 10141,
+      "sha256": "49ec5c05dfa77fc818434fa2febd6f613b26d89bad9baaff6f051b2e0dfddb0d",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/dynamic.rs",
+      "bytes": 54566,
+      "sha256": "0d425169f0fc7cd8a99aa3a2ae4ae59f134aa5a61df09fbab5c58d642de5cbfc",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/dynamic.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/five_fit/matrix.rs",
+      "bytes": 10662,
+      "sha256": "46dfcdc57d5df3108d8cfc71861881392c559812d1fc689d878879c3666a7fb7",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/five_fit/matrix.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/four_fit/matrix.rs",
+      "bytes": 7180,
+      "sha256": "f279080cc1d84f96e082c17482b0dc0d0a3f0801816c19c7838204d43659c1c2",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/four_fit/matrix.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/matrix.rs",
+      "bytes": 7247,
+      "sha256": "c5bb091261374ea679b500a0b8db07e0a6022fb34bd560896dcc6525653dd8d0",
+      "gitStatus": "M crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/matrix.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum.rs",
+      "bytes": 283,
+      "sha256": "ba828daa7c40254801652aa159a45ef5b0ee1fe276f743fc9070272943bb9f24",
+      "gitStatus": "?? crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/chunks.rs",
+      "bytes": 12837,
+      "sha256": "3de7cf9ddbaf5f9099aff1cdb3d939b0c69de608378e1959761971b463abee50",
+      "gitStatus": "?? crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/chunks.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/matrix.rs",
+      "bytes": 24870,
+      "sha256": "1d32dbd31df21fcd582f6cb95dd319ff567ff15c54a847785db6eb0e7c84be96",
+      "gitStatus": "?? crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/matrix.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/rejections.rs",
+      "bytes": 19151,
+      "sha256": "646f0c46835c8e89f4b31f6c05c1eb3461b6feed0e9c4265d46734868ec3f413",
+      "gitStatus": "?? crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/rejections.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/representative.rs",
+      "bytes": 12078,
+      "sha256": "80aa80905fc5092b011410cacc4d0ef4457132f1ead0f0cff009d9436bd210dc",
+      "gitStatus": "?? crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/representative.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/source.rs",
+      "bytes": 9290,
+      "sha256": "d1bc3c0c57d698e5d8c2af6c1ad500140bde1633a15f69f4dc6963c7872ff0c1",
+      "gitStatus": "?? crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/source.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/ua_cascade/invalidation_runtime_tests.rs",
+      "bytes": 18193,
+      "sha256": "5a5e53bbf918b37cd613e81739abda4c545c7832835ca4e89539f3c2d42ed511",
+      "gitStatus": "M crates/spinon-runtime/src/session/ua_cascade/invalidation_runtime_tests.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/ua_cascade/runtime_layout.rs",
+      "bytes": 98462,
+      "sha256": "edeb85987b425642b66c4fb475ee6af2843ff7028918a1b8fd95851613728027",
+      "gitStatus": "M crates/spinon-runtime/src/session/ua_cascade/runtime_layout.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render.rs",
+      "bytes": 20191,
+      "sha256": "a75135eff2166ba4f0179919336a145d65c732dc089a966eed771325b3c9029f",
+      "gitStatus": "M crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/ua_cascade/runtime_layout_tests/c11_grid_tests/anonymous_text_hyphens.rs",
+      "bytes": 11491,
+      "sha256": "293147e945e2c44ec17eb26ab13031897907084459aee76c27692fc4712a55a3",
+      "gitStatus": "M crates/spinon-runtime/src/session/ua_cascade/runtime_layout_tests/c11_grid_tests/anonymous_text_hyphens.rs"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/ua_cascade/runtime_layout_tests/c11_grid_tests/anonymous_text_text_transform.rs",
+      "bytes": 39516,
+      "sha256": "49289e88b00c782a0ac7c2226a8f7bb8f037008049edd257d0acea6dd8b6e261",
+      "gitStatus": "M crates/spinon-runtime/src/session/ua_cascade/runtime_layout_tests/c11_grid_tests/anonymous_text_text_transform.rs"
+    },
+    {
+      "path": "crates/spinon-style-to-layout/Cargo.toml",
+      "bytes": 685,
+      "sha256": "02b4a5184db27835ca7483c07355b38855eb4ceb2970b0deafb10ba48ea96b49",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "crates/spinon-style-to-layout/src/projection/style_values/grid_placement_values/named_line/implicit.rs",
+      "bytes": 13014,
+      "sha256": "53fe87b273fe1031299b32925feccab4896f97b6ff67434c5a937aeef498e7f4",
+      "gitStatus": "M crates/spinon-style-to-layout/src/projection/style_values/grid_placement_values/named_line/implicit.rs"
+    },
+    {
+      "path": "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows.rs",
+      "bytes": 25795,
+      "sha256": "024a619fc981e3d76a19186a10a9d3ee5216b2783beca4e533d9e54a2acaa2f1",
+      "gitStatus": "M crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows.rs"
+    },
+    {
+      "path": "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/repeated_text.rs",
+      "bytes": 11624,
+      "sha256": "9da5265b2c76e415b74c4f796b0931070fc23cab4042d1a0de4ef34dc911c7c0",
+      "gitStatus": "M crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/repeated_text.rs"
+    },
+    {
+      "path": "crates/spinon-style-to-render/Cargo.toml",
+      "bytes": 788,
+      "sha256": "424d314dbdf1e295ed57b335ae0bc697920cbfb14287d101674bfb0927d35380",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "crates/spinon-style/Cargo.toml",
+      "bytes": 525,
+      "sha256": "080b2355582218679aa713409daac2d471c18185a3cd4ebe830ceb0d629c6684",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "crates/spinon-style/src/stylesheet_registry/raw_style.rs",
+      "bytes": 11966,
+      "sha256": "82f080b814bb835e2e1c61d6c243e5abe2f68611675aa307b60571e9653fdf9c",
+      "gitStatus": "M crates/spinon-style/src/stylesheet_registry/raw_style.rs"
+    },
+    {
+      "path": "crates/spinon-style/src/stylo_dom/cascade/incremental.rs",
+      "bytes": 12030,
+      "sha256": "d45563d5c2901bf91e2880d17a8e0357e5121b6c1f6a40e88d339aff09d74163",
+      "gitStatus": "M crates/spinon-style/src/stylo_dom/cascade/incremental.rs"
+    },
+    {
+      "path": "crates/spinon-style/src/stylo_dom/cascade/incremental_tests.rs",
+      "bytes": 13486,
+      "sha256": "dc566fe0501a11e7b8c2e21f3d5aed854ed876180b82fffa44b8734e26ac1d74",
+      "gitStatus": "M crates/spinon-style/src/stylo_dom/cascade/incremental_tests.rs"
+    },
+    {
+      "path": "crates/spinon-style/src/stylo_dom/cascade/incremental_tests/c19_revision_guard.rs",
+      "bytes": 9326,
+      "sha256": "599c83f65c2ae41ff19be04d3ddd7a1764fedaf4aac98534707407ef8b796924",
+      "gitStatus": "?? crates/spinon-style/src/stylo_dom/cascade/incremental_tests/c19_revision_guard.rs"
+    },
+    {
+      "path": "crates/spinon-text-layout/Cargo.toml",
+      "bytes": 1280,
+      "sha256": "c5a910adaabac9552fc7290dbbbec362f282c532e6dc1ec84f33408d99f29550",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "mise.toml",
+      "bytes": 84,
+      "sha256": "640efecd01fc2f513d041a8a94a8572516179a221e19535e84a40bafcc51f861",
+      "gitStatus": "M mise.toml"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/verify-artifact-boundary.py",
+      "bytes": 3027,
+      "sha256": "1b4073e7f4fe1e1f8c6db16d5dfe7730989ff003495140cee301725ef3321e0e",
+      "gitStatus": "?? spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/verify-artifact-boundary.py"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-five-fit-mixed-auto-minimum-precomparison-2026-11-12/capture-chrome.mjs",
+      "bytes": 8779,
+      "sha256": "420cb1211a1b7209fe69bfdbc6973b8bb2206e94b11e160291a58d2416061497",
+      "gitStatus": "clean at pinned HEAD"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-five-fit-mixed-auto-minimum-precomparison-2026-11-12/exact-binary-pass01/chrome157-five-fit-mixed-observation.ndjson.gz",
+      "bytes": 14508579,
+      "sha256": "e774096b9eb656a51cafe3ccd5eff5cf12b5b7188a106afb89c7c626ac60c703",
+      "gitStatus": "?? spec/internal/evidence/c11-4-root-html-repeated-text-row-span-five-fit-mixed-auto-minimum-precomparison-2026-11-12/exact-binary-pass01/chrome157-five-fit-mixed-observation.ndjson.gz"
+    },
+    {
+      "path": "tests/fixtures/css/c11/root-html-grid-repeated-text-row-span-five-fit-mixed-auto-minimum-precomparison.html",
+      "bytes": 10548,
+      "sha256": "33ce9cdc4b25949d2ba0b4342b98146931e6265c22b7869d7673961a17b5c96e",
+      "gitStatus": "clean at pinned HEAD"
+    }
+  ],
+  "focusedEvidence": [
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/layout-focused-pass02.log",
+      "bytes": 12957,
+      "sha256": "efe01f25bbcecea2186bf8fbf52c4686bffe06db33872264cadc3c9a382e1732"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/layout-focused-pass02-exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/runtime-last-row-selector-pass02.log",
+      "bytes": 1047,
+      "sha256": "a967ba7d941fba52dfcf97a2aef4e71df7f3918db745f6a7c2053b89fdb3ed6f"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/runtime-last-row-selector-pass02-exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/layout-package-test-pass01.log",
+      "bytes": 70333,
+      "sha256": "d7fbe1cb34ca98d04e821a1ac1628c4b6d60efa4b69cbaa38bdb34a9dce601bd"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/layout-package-test-pass01-exit-code.txt",
+      "bytes": 4,
+      "sha256": "39b8dc3fc8b44765c8e6f1adee04c5b465e555ab791cc42d0d9e810d5b64297c"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/artifact-boundary-verification.json",
+      "bytes": 1432,
+      "sha256": "61c51962e81871a7b28c7d2ebbe0c72173507813dced4d89fe7dfce2145bc071"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/artifact-boundary-run-pass01-exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/format-check-pass01.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/diff-check-pass01.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

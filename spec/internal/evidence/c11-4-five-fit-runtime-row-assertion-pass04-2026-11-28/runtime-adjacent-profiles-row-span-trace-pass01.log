@@ -1,0 +1,13 @@
+
+running 6 tests
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::trace::parsed_root_html_one_fit_row_span_trace_keeps_both_span_auto_minimums_above_zero_cap ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::three_fit_auto_minimum::trace::parsed_root_html_three_fit_row_span_trace_preserves_caps_owner_and_auto_minimums ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::three_fit_auto_minimum::four_fit::trace::parsed_root_html_four_fit_row_span_trace_matches_auto_minimum_contributions ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::six_fit_auto_minimum::trace::parsed_root_html_six_fit_row_span_trace_resolves_percentage_cap_against_definite_basis ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::six_fit_auto_minimum::trace::parsed_root_html_six_fit_row_span_trace_keeps_percentage_cap_basis_and_owned_rows ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::three_fit_auto_minimum::five_fit::trace::parsed_root_html_five_fit_row_span_trace_preserves_owner_rows_and_auto_minimum ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 757 filtered out; finished in 2.17s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)

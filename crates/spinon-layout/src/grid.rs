@@ -1,6 +1,54 @@
 use std::collections::{BTreeMap, BTreeSet};
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+use std::sync::Mutex;
 
 use spinon_core::NodeId;
+
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct C11PhaseReplayCaptureKey(crate::LayoutInputRevision);
+
+// The full HostDocument revision contains a process-wide unique generation, so an unrelated
+// RuntimeSession cannot match a fixture scope merely because its local revision counters agree.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+static C11_PHASE_REPLAY_CAPTURE_KEYS: Mutex<Vec<C11PhaseReplayCaptureKey>> = Mutex::new(Vec::new());
+
+/// 지정한 fixture의 전체 layout input revision에서만 Root HTML Grid phase replay 계측을 켭니다.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+pub fn with_c11_phase_replay_capture<T>(
+    revision: crate::LayoutInputRevision,
+    run: impl FnOnce() -> T,
+) -> T {
+    struct RemoveCaptureKey(C11PhaseReplayCaptureKey);
+
+    impl Drop for RemoveCaptureKey {
+        fn drop(&mut self) {
+            let mut keys = C11_PHASE_REPLAY_CAPTURE_KEYS
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if let Some(index) = keys.iter().rposition(|key| *key == self.0) {
+                keys.remove(index);
+            }
+        }
+    }
+
+    let key = C11PhaseReplayCaptureKey(revision);
+    C11_PHASE_REPLAY_CAPTURE_KEYS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .push(key);
+    let _remove = RemoveCaptureKey(key);
+    run()
+}
+
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+pub(crate) fn c11_phase_replay_capture_enabled(revision: crate::LayoutInputRevision) -> bool {
+    C11_PHASE_REPLAY_CAPTURE_KEYS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .any(|key| key.0 == revision)
+}
 
 #[path = "grid/c1133_negative_named_line_pair.rs"]
 mod c1133_negative_named_line_pair;
@@ -305,6 +353,168 @@ pub struct LayoutGridTrackSizingTrace {
     pub passes: Vec<LayoutGridTrackSizingPassTrace>,
     pub used_columns: LayoutGridTrackSizingResolvedAxis,
     pub used_rows: LayoutGridTrackSizingResolvedAxis,
+    /// Fixture 전용 Root HTML Blink LayoutUnit 잔여 배분 기록입니다.
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+    pub row_normalization_trace: Option<LayoutGridTrackSizingRowNormalizationTrace>,
+}
+
+/// Fixture-only breakdown of the residual allocation used to normalize repeated Root HTML rows.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutGridTrackSizingRowNormalizationTrace {
+    pub residual_rounding: String,
+    /// Raw row total before auto-track stretch, rounded to LayoutUnits.
+    pub target_total_units: i64,
+    pub path: String,
+    pub replay_units: Option<Vec<i64>>,
+    pub fallback_units: Option<Vec<i64>>,
+    pub residual_allocation: Option<LayoutGridTrackSizingResidualAllocationTrace>,
+    pub residual_restoration: Option<LayoutGridTrackSizingResidualRestorationTrace>,
+    /// Normalized row sizes before optional auto-track stretch.
+    pub pre_stretch_units: Vec<i64>,
+    /// Final row sizes after optional auto-track stretch; this sum may differ from the target.
+    pub final_units: Vec<i64>,
+    pub phase_replay: Vec<LayoutGridTrackSizingPhaseReplayTrace>,
+}
+
+/// Fixture-only inputs and decisions from Spinon's final LayoutUnit residual allocator.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutGridTrackSizingResidualAllocationTrace {
+    pub raw_total_bits: u64,
+    pub floor_total_units: i64,
+    /// Pre-stretch row total used by the residual allocator.
+    pub target_total_units: i64,
+    pub leftover_units: i64,
+    pub rows: Vec<LayoutGridTrackSizingResidualAllocationRowTrace>,
+    pub candidate_order: Vec<usize>,
+    pub selected_rows: Vec<usize>,
+    pub resulting_units: Vec<i64>,
+}
+
+/// Fixture-only per-row values used by Spinon's residual eligibility and sort decisions.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutGridTrackSizingResidualAllocationRowTrace {
+    pub row: usize,
+    pub raw_size_bits: u32,
+    pub floor_units: i64,
+    pub fractional: bool,
+    pub base_size_bits: Option<u32>,
+    pub growth_limit_bits: Option<u32>,
+    pub fit_content_limit_bits: Option<u32>,
+    /// 진단에만 보존하는 원시 `f32` 성장 잠재량입니다.
+    /// 정렬 키는 한도와 base를 각각 양자화한 `growth_potential_units`입니다.
+    pub growth_potential_bits: Option<u32>,
+    /// 잔여 후보 정렬에 사용하는 양자화된 LayoutUnit 키입니다.
+    pub growth_potential_units: Option<i64>,
+    pub auto_track: bool,
+    pub eligible: bool,
+    pub eligibility_reason: String,
+}
+
+/// Fixture-only record of the counterfactual fallback units restored over a replay.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutGridTrackSizingResidualRestorationTrace {
+    pub missing_units_before: i64,
+    pub steps: Vec<LayoutGridTrackSizingResidualRestorationStepTrace>,
+    pub result_units: Vec<i64>,
+}
+
+/// Fixture-only row decision made while restoring replay residuals from fallback output.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutGridTrackSizingResidualRestorationStepTrace {
+    pub row: usize,
+    pub replay_units_before: i64,
+    pub fallback_units: i64,
+    pub available_units: i64,
+    pub restored_units: i64,
+    pub missing_units_after: i64,
+}
+
+/// Fixture 전용 span 묶음의 5개 intrinsic contribution phase 재실행 기록입니다.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutGridTrackSizingPhaseReplayTrace {
+    pub attempt_succeeded: bool,
+    pub attempt_failure: Option<LayoutGridTrackSizingAttemptFailureTrace>,
+    pub sync_growth_limits: bool,
+    pub phase_succeeded: bool,
+    pub failure_reason: Option<String>,
+    pub failure_item: Option<NodeId>,
+    pub span: u16,
+    pub phase: String,
+    pub tracks_before: Vec<LayoutGridTrackSizingPhaseTrackTrace>,
+    pub contributions: Vec<LayoutGridTrackSizingPhaseContributionTrace>,
+    pub tracks_after: Vec<LayoutGridTrackSizingPhaseTrackTrace>,
+}
+
+/// Fixture 전용 simulator attempt의 종료 경계와 비교한 1/64px 행 벡터입니다.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutGridTrackSizingAttemptFailureTrace {
+    pub boundary: String,
+    pub span: Option<u16>,
+    pub reason: String,
+    pub replay_track_base_units: Vec<i64>,
+    pub taffy_track_base_units: Option<Vec<i64>>,
+}
+
+/// Fixture 전용 phase 재실행에서 track 하나의 정확한 LayoutUnit 상태입니다.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutGridTrackSizingPhaseTrackTrace {
+    pub index: usize,
+    pub base_units: i64,
+    pub growth_limit_units: Option<i64>,
+    pub infinitely_growable: bool,
+    pub intrinsic_minimum: bool,
+    pub min_content_minimum: bool,
+    pub max_content_minimum: bool,
+    pub intrinsic_maximum: bool,
+    pub max_content_alike_maximum: bool,
+    pub fit_content_limit_units: Option<i64>,
+}
+
+/// 한 phase에서 item별 후보 순서, 배분량, 잔여 공간입니다.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutGridTrackSizingPhaseContributionTrace {
+    pub item: NodeId,
+    pub value_units: Option<i64>,
+    pub covered_rows: Vec<usize>,
+    pub affected_rows: Vec<usize>,
+    pub skip_reason: Option<String>,
+    pub spanned_units: i64,
+    pub remaining_before_shares: i64,
+    pub initial_candidate_order: Vec<(usize, Option<i64>)>,
+    pub initial_share_potentials: Vec<(usize, Option<i64>)>,
+    pub initial_share_steps: Vec<LayoutGridTrackSizingShareStepTrace>,
+    pub initial_shares: Vec<i64>,
+    pub remaining_after_initial_shares: i64,
+    pub beyond_candidate_order: Vec<(usize, Option<i64>)>,
+    pub beyond_share_potentials: Vec<(usize, Option<i64>)>,
+    pub beyond_share_steps: Vec<LayoutGridTrackSizingShareStepTrace>,
+    pub beyond_shares: Vec<i64>,
+    pub remaining_after_beyond_shares: i64,
+}
+
+/// Fixture 전용 greedy share loop의 한 track별 판정과 잔여량 snapshot입니다.
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayoutGridTrackSizingShareStepTrace {
+    pub order_position: usize,
+    pub track_index: usize,
+    pub potential_units: Option<i64>,
+    pub eligible: bool,
+    pub eligible_count_before: usize,
+    pub share_ratio_sum_before: usize,
+    pub remaining_before_units: i64,
+    pub share_units: i64,
+    pub remaining_after_units: i64,
+    pub disposition: String,
 }
 
 /// Layout 완료 후의 resolved track list와 explicit/implicit track 경계입니다.

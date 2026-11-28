@@ -1,4 +1,6 @@
 use super::*;
+#[path = "root_html_fit_content_auto_rows/line_names.rs"]
+mod line_names;
 #[path = "root_html_fit_content_auto_rows/profiles.rs"]
 mod profiles;
 #[path = "root_html_fit_content_auto_rows/repeated_text.rs"]
@@ -59,12 +61,7 @@ pub(super) fn validate_root_html_fit_content_auto_rows_contract(
         container.rows.as_slice(),
         [GridTrackSize::LengthPx(value)] if *value == 10.0
     );
-    let line_names_are_empty = container
-        .columns_line_names
-        .iter()
-        .chain(&container.rows_line_names)
-        .flatten()
-        .all(String::is_empty);
+    let line_names_are_empty = line_names::are_empty(container);
     let grid_node = &input.nodes[index[&node]];
     let hidden = crate::grid_placement::hidden_subtrees(input, index);
     let visible_children = grid_node

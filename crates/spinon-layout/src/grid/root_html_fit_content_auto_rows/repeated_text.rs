@@ -4,6 +4,8 @@ use super::*;
 mod span;
 #[path = "repeated_text/track_trace.rs"]
 mod track_trace;
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+use track_trace::blink_layout_unit_distribute_rows_with_diagnostic;
 use track_trace::{
     repeated_text_blink_layout_unit_distribute_rows, repeated_text_final_row_track_sizes,
     repeated_text_track_trace_error,
@@ -13,8 +15,10 @@ pub(super) fn blink_layout_unit_to_px(units: i64) -> f32 {
     track_trace::blink_layout_unit_to_px(units)
 }
 
+#[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
 pub(super) fn blink_layout_unit_distribute_rows(
     input: &LayoutInput,
+    index: &std::collections::BTreeMap<spinon_core::NodeId, usize>,
     container: &crate::GridContainerInput,
     output: &crate::LayoutOutput,
     grid_id: NodeId,
@@ -23,6 +27,7 @@ pub(super) fn blink_layout_unit_distribute_rows(
 ) -> Option<Vec<i64>> {
     track_trace::blink_layout_unit_distribute_rows(
         input,
+        index,
         container,
         output,
         grid_id,
@@ -184,16 +189,22 @@ pub(super) fn normalize_layout_frames(
             &raw_row_sizes,
         )
         .ok_or_else(|| repeated_text_track_trace_error(grid_id))?;
-        let mut snapped_top_units = 0_i64;
+        let snapped_row_offsets =
+            track_trace::checked_layout_unit_prefix_sums(&snapped_row_size_units)
+                .ok_or_else(|| repeated_text_track_trace_error(grid_id))?;
         let mut adjustments = Vec::with_capacity(item_frames.len());
         for (position, (item_id, item_frame)) in item_frames.iter().copied().enumerate() {
+            let snapped_top_units = *snapped_row_offsets
+                .get(position)
+                .ok_or_else(|| repeated_text_track_trace_error(grid_id))?;
             let local_top = item_frame.y - grid_frame.y;
             let snapped_top = blink_layout_unit_to_px(snapped_top_units);
             let delta_y = snapped_top - local_top;
-            let row_size_units = snapped_row_size_units[position];
+            let row_size_units = *snapped_row_size_units
+                .get(position)
+                .ok_or_else(|| repeated_text_track_trace_error(grid_id))?;
             let snapped_height = blink_layout_unit_to_px(row_size_units);
             adjustments.push((item_id, delta_y, snapped_height));
-            snapped_top_units += row_size_units;
         }
 
         for (item_id, delta_y, snapped_height) in adjustments {

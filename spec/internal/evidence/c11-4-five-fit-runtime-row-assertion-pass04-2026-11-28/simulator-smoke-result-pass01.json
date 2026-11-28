@@ -1,0 +1,66 @@
+{
+  "schema": "spinon-c11-4-simulator-smoke-v1",
+  "date": "2026-11-28",
+  "source_head": "a4207f9ecac9010a86030fc7e4cd0188aef8153a",
+  "v8_revision": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "scope": {
+    "scene_id": "fit-content-spanning-wpt",
+    "run_ids": [
+      "c114_android_pass04_20261128",
+      "c114_ios_pass04_20261128"
+    ],
+    "direct_five_fit_mixed_profile": false,
+    "pixel_readback": false,
+    "limitation": "The app fixture does not expose the current five-fit mixed RuntimeSession profile; this is an adjacent C11.4 spanning-scene smoke only."
+  },
+  "android": {
+    "avd": "spinon_api37_0_applied_txn",
+    "sdk": 37,
+    "abi": "arm64-v8a",
+    "graphics": "lavapipe/swangle software rendering",
+    "app_build": "pass; opt-in C04.10 runtime GPU fixture-test",
+    "summary_line": "11-28 23:20:48.008  3552  3571 I SpinonBootstrap: SPINON_C114_GRID_SUMMARY run_id=c114_android_pass04_20261128 scene_id=fit-content-spanning-wpt expected_root_frame=width=60,height=300 expected_item_frame=width=60,height=80 status=0 layout=ready boxes=3 generation=1 document_revision=15 environment_revision=0",
+    "environment_line": "11-28 23:20:48.084  3552  3571 I SpinonBootstrap: SPINON_C114_GRID_ENVIRONMENT_RESULT run_id=c114_android_pass04_20261128 scene_id=fit-content-spanning-wpt strict_matches=true surface_generation=2 sequence=4 identity=60x300/320x240/1/15/2/0/0",
+    "presentation_line": "11-28 23:20:48.624  3552  3580 I SpinonBootstrap: SPINON_C114_GRID_PRESENTATION_MATCH run_id=c114_android_pass04_20261128 matched=true surface_generation=2 sequence=4 expected_identity=60x300/320x240/1/15/2/0/0 actual_identity=60x300/320x240/1/15/2/0/0",
+    "screenshot": {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/android-api37-fit-content-spanning-pass01.png",
+      "sha256": "3b4d31d2bdd28d2ee90ea6723ad559d30e52c77a3a121df7bc4e8f99675f91f9",
+      "pixels": "1080x2400"
+    },
+    "log": {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/android-api37-logcat-pass01.log",
+      "sha256": "a5cd047cfafa7218cdb281d1941bcb6717c9cc91d6d2ee8810bc85807671d50a"
+    },
+    "apk_sha256": "a2ecf3f5342a78bcb41fe09131ad3d8926dcb8b9801ebc157303d659fc49218e",
+    "build_log_sha256": "479c0747f858689b3ca0c8827a3550a826ce79e2e4bfc7e4b449824d29ee95ed",
+    "simulator_shutdown": true
+  },
+  "ios": {
+    "simulator": "iPhone 17 Pro",
+    "runtime": "iOS 26.2",
+    "app_build": "pass; opt-in C04.10 runtime GPU fixture-test",
+    "summary_line": "2026-11-28 23:37:59.034 Df SpinonBootstrap[66220:135be896] (Foundation) SPINON_C114_GRID_SUMMARY run_id=c114_ios_pass04_20261128 scene_id=fit-content-spanning-wpt expected_root_frame=width=60,height=300 expected_item_frame=width=60,height=80 status=0 layout=ready boxes=3 generation=1 document_revision=15 environment_revision=0",
+    "environment_lines": [
+      "2026-11-28 23:37:59.052 Df SpinonBootstrap[66220:135be896] (Foundation) SPINON_C114_GRID_ENVIRONMENT_RESULT run_id=c114_ios_pass04_20261128 scene_id=fit-content-spanning-wpt strict_matches=true surface_generation=1 sequence=3 identity=60x300/320x240/1/15/2/0/1",
+      "2026-11-28 23:37:59.067 Df SpinonBootstrap[66220:135be896] (Foundation) SPINON_C114_GRID_ENVIRONMENT_RESULT run_id=c114_ios_pass04_20261128 scene_id=fit-content-spanning-wpt strict_matches=true surface_generation=1 sequence=5 identity=60x300/320x240/1/15/2/0/1"
+    ],
+    "presentation_line": "2026-11-28 23:37:59.069 Df SpinonBootstrap[66220:135be891] (Foundation) SPINON_C114_GRID_PRESENTATION_MATCH run_id=c114_ios_pass04_20261128 matched=true surface_generation=1 sequence=5 expected_identity=60x300/320x240/1/15/2/0/1 actual_identity=60x300/320x240/1/15/2/0/1",
+    "screenshot": {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/ios-iphone17pro-fit-content-spanning-pass01.png",
+      "sha256": "f215db760b888560117aa8bcc9ba38cce365a2b40181644edc4aca612ee7f9cc",
+      "pixels": "1206x2622"
+    },
+    "log": {
+      "path": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/ios-iphone17pro-log-pass01.log",
+      "sha256": "a1def7bd5b7baf58fc41dd8624baf59a8e0edaf485ba1a9d51407b17a8807610"
+    },
+    "app_binary_sha256": "1c7f3a48087a702a90180ac540850c08e8312c1971625e9e5c659f53f3120acd",
+    "build_log_sha256": "bbf1063248a594626bb4ff7e4ccfefa165de8cd7216ab10f5e544b800dec0507",
+    "simulator_shutdown": true
+  },
+  "cleanup": {
+    "android_adb_devices_empty": true,
+    "ios_simulator_shutdown": true,
+    "agent_browser_started": false
+  }
+}

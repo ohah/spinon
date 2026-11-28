@@ -4,6 +4,8 @@ use std::collections::BTreeMap;
 use std::io::Read;
 use std::sync::OnceLock;
 
+#[path = "four_fit_mixed_auto_minimum/full_matrix.rs"]
+mod full_matrix;
 #[path = "four_fit_mixed_auto_minimum/matrix.rs"]
 mod matrix;
 #[path = "four_fit_mixed_auto_minimum/rejections.rs"]

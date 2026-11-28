@@ -1,0 +1,31 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 12 tests
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_01_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_02_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_03_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_04_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_05_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_06_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_07_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_08_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_09_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_10_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_11_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_12_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_02_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_06_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_12_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_11_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_04_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_05_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_03_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_01_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_10_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_07_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_09_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_08_matches_chrome ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 751 filtered out; finished in 4310.22s
+

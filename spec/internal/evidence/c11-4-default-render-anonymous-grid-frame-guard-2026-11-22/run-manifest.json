@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-22",
+  "repository": "/Users/yoonhb/Documents/workspace/spinon",
+  "branch": "codex/c15-3-flex-intrinsic-layout-test-2026-11-16",
+  "head": "a4207f9ecac9010a86030fc7e4cd0188aef8153a",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+  "reproduction_before_fix": {
+    "feature_on": {
+      "command": "cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test session::tests::root_html_grid_anonymous_text::c11_1_root_html_default_runtime_renders_one_anonymous_grid_text_item",
+      "result": "0 passed, 1 failed; root_html_default_render_owner_frame_missing node 17",
+      "log": "../c11-4-rust-1-100-clippy-follow-up-2026-11-22/unrelated-default-render-test.log"
+    }
+  },
+  "verification_after_fix": [
+    {
+      "command": "cargo test --locked -p spinon-runtime --lib --no-default-features session::tests::root_html_grid_anonymous_text::c11_1_root_html_default_runtime_renders_one_anonymous_grid_text_item",
+      "exit_code": 0,
+      "log": "feature-off-regression.log"
+    },
+    {
+      "command": "cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test session::tests::root_html_grid_anonymous_text::c11_1_root_html_default_runtime_renders_one_anonymous_grid_text_item",
+      "exit_code": 0,
+      "log": "feature-on-regression.log"
+    },
+    {
+      "command": "cargo test --locked -p spinon-runtime --lib --features 'c11-4-grid-track-sizing-fixture-test c11-3-3-grid-implicit-named-lines-fixture-test' session::tests::root_html_grid_anonymous_text::c11_1_root_html_default_runtime_renders_one_anonymous_grid_text_item",
+      "exit_code": 0,
+      "log": "combined-features-regression.log"
+    },
+    {
+      "command": "cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test anonymous_grid",
+      "exit_code": 0,
+      "result": "29 passed",
+      "log": "anonymous-grid-suite.log"
+    },
+    {
+      "command": "cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test parsed_root_html_two_fit_mixed_minimum_payload_origin_and_relative_line_geometry_match_chrome",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "two-fit-representative.log"
+    },
+    {
+      "command": "cargo clippy --locked -p spinon-layout -p spinon-runtime --all-targets --features c11-4-grid-track-sizing-fixture-test -- -D warnings",
+      "exit_code": 0,
+      "log": "package-clippy.log"
+    },
+    {
+      "command": "cargo fmt --all -- --check",
+      "exit_code": 0,
+      "log": "rustfmt-check.log"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "log": "git-diff-check.log"
+    }
+  ],
+  "source_hashes_after_verification": {
+    "crates/spinon-runtime/src/session/ua_cascade/runtime_layout.rs": "edeb85987b425642b66c4fb475ee6af2843ff7028918a1b8fd95851613728027",
+    "crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render.rs": "a75135eff2166ba4f0179919336a145d65c732dc089a966eed771325b3c9029f"
+  },
+  "scope_limits": [
+    "No 92,160-scene full matrix rerun after this fix",
+    "No Android or iOS Simulator run",
+    "No full workspace test run",
+    "No PR created or merged"
+  ]
+}
