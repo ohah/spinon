@@ -645,7 +645,7 @@ fn parsed_root_html_five_fit_auto_minimum_selects_last_row_tie_mode_only_when_co
             })
             .max()
             .expect("the pinned scene has visible items");
-        let auto_item_last_row_coverage = row_start_line - 1 + row_span - 1 >= final_row_index;
+        let auto_item_last_row_coverage = row_start_line - 1 + row_span > final_row_index;
         assert_eq!(
             auto_item_last_row_coverage, expected_last_row_coverage,
             "scene {index}: {auto_item} placement determines final-row coverage"

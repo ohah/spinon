@@ -1,0 +1,11 @@
+   Compiling spinon-layout v0.1.0 (/private/tmp/spinon-c11-4-exact-candidate-pass05/crates/spinon-layout)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.49s
+     Running unittests src/lib.rs (/Users/yoonhb/Documents/workspace/spinon/target/c11-4-pr-candidate-pass05/debug/deps/spinon_layout-eafe5a551a3bbde3)
+
+running 4 tests
+test grid::root_html_fit_content_auto_rows::repeated_text::track_trace::rounding::remediation_tests::layout_unit_float_conversions_reject_saturating_i64_casts ... ok
+test grid::root_html_fit_content_auto_rows::repeated_text::track_trace::rounding::remediation_tests::layout_unit_rounding_does_not_drift_at_large_exact_boundaries ... ok
+test grid::root_html_fit_content_auto_rows::repeated_text::track_trace::rounding::remediation_tests::layout_unit_conversions_reject_negative_and_non_finite_inputs ... ok
+test grid::root_html_fit_content_auto_rows::repeated_text::track_trace::rounding::remediation_tests::row_total_rounding_keeps_small_layout_units_after_a_large_row ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 568 filtered out; finished in 0.00s

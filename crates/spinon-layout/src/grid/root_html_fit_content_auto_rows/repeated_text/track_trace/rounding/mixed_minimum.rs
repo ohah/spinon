@@ -3,6 +3,7 @@ use super::{
     sum_nonnegative_layout_units,
 };
 
+#[cfg(test)]
 pub(super) fn blink_layout_unit_ceil_units(value: f64) -> Option<i64> {
     if !value.is_finite() || value < 0.0 {
         return None;

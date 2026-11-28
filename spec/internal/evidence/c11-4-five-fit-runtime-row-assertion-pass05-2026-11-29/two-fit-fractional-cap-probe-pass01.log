@@ -1,0 +1,30 @@
+warning: unused import: `blink_layout_unit_ceil_units`
+  --> crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding.rs:20:59
+   |
+20 |     VisibleSpanMinimumMode, auto_minimum_covers_last_row, blink_layout_unit_ceil_units,
+   |                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `blink_layout_unit_ceil_units` is never used
+ --> crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/mixed_minimum.rs:6:15
+  |
+6 | pub(super) fn blink_layout_unit_ceil_units(value: f64) -> Option<i64> {
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `spinon-layout` (lib) generated 2 warnings (run `cargo fix --lib -p spinon-layout` to apply 1 suggestion)
+   Compiling spinon-runtime v0.1.0 (/private/tmp/spinon-c11-4-exact-candidate-pass05/crates/spinon-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.15s
+     Running unittests src/lib.rs (/Users/yoonhb/Documents/workspace/spinon/target/c11-4-pr-candidate-pass05/debug/deps/spinon_runtime-4ed80451294b08e2)
+
+running 1 test
+temporary c11.4 row sizes=[10.0, 10.01, 10.01, 40.0, 20.0, 30.0, 0.0] auto_rows=TrackList([FitContent(LengthPx(10.01)), FitContent(LengthPx(10.01)), MinContent, MinContent, MaxContent, Auto])
+temporary c11.4 round rows=[10.0, 10.01, 10.01, 40.0, 20.0, 30.0, 0.0] fit_count=2 stages_auto=false stages_span=true
+two-fit zero-cap probe: state=Ready, layout_error=None, cascade_error=None
+two-fit zero-cap probe rows=10px 10.01px 10.01px 40.000004px 20px 30px 0px mode=Up target=7682 path=generic stage residual allocation pre_stretch=[640, 641, 641, 2560, 1280, 1920, 0] final=[640, 641, 641, 2560, 1280, 1920, 0]
+two-fit zero-cap residual allocation=None
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::three_fit_auto_minimum::temporary_two_fit_zero_fractional_cap_runtime_probe ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 733 filtered out; finished in 0.77s

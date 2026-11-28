@@ -1,0 +1,6 @@
+    Checking spinon-layout v0.1.0 (/private/tmp/spinon-c11-4-exact-candidate-pass05/crates/spinon-layout)
+    Checking spinon-style-to-layout v0.1.0 (/private/tmp/spinon-c11-4-exact-candidate-pass05/crates/spinon-style-to-layout)
+    Checking spinon-image v0.1.0 (/private/tmp/spinon-c11-4-exact-candidate-pass05/crates/spinon-image)
+    Checking spinon-style-to-render v0.1.0 (/private/tmp/spinon-c11-4-exact-candidate-pass05/crates/spinon-style-to-render)
+    Checking spinon-runtime v0.1.0 (/private/tmp/spinon-c11-4-exact-candidate-pass05/crates/spinon-runtime)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.71s

@@ -1,0 +1,23 @@
+{
+  "matrix_tested_commit": "3f23118747b9d6779a03f2d18924535132ff90f3",
+  "files": [
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding.rs",
+      "tested_commit_blob_sha1": "346307258eb524a8e5ff1dfe6222f95504b359ce",
+      "final_source_sha256": "309bd1fba34021632d7db46642dcf4e1a685e32d4fe0d148801a66b351c8ccea",
+      "final_source_bytes": 43070
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/mixed_minimum.rs",
+      "tested_commit_blob_sha1": "c90159cfaca3108fcb3a72ce35c5b52388b57820",
+      "final_source_sha256": "072ffac376b698b9fdc9d908153a982fd9184c2dbb6e188ba2e19d84ceda2c53",
+      "final_source_bytes": 15175
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/five_fit_mixed_auto_minimum/full_matrix.rs",
+      "tested_commit_blob_sha1": "cc95ee3e3b7386815ae43cf20f75230fb3f6a9b2",
+      "final_source_sha256": "5d98b4feec58d3784b0ed0fd54b20807d3f1ec8b519d5694fa96dcbc1566cf2c",
+      "final_source_bytes": 29645
+    }
+  ]
+}
