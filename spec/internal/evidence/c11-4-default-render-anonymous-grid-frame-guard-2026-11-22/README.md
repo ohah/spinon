@@ -25,6 +25,6 @@
 
 ## 남은 검증 경계
 
-이번 수정 뒤 current-source two-fit full matrix를 별도 pass04로 실행해 92,160/92,160 scene·8/8 chunk가 통과했고, 실행 전후 26개 입력 hash가 일치했다([pass04 manifest와 원본 로그](../c11-4-two-fit-mixed-runtime-current-source-pass04-2026-11-22/README.md)). pass01은 argument bundling·revision assertion·이 fallback 수정 전의 역사 실행이다. Android/iOS Simulator, hardware device, full workspace tests, PR diff 30관점 검토, PR 생성/병합은 여전히 이 evidence 범위 밖이다. C11.4/C11 미완료, 공식 완료 `78/214`, internal contract `0.1.0` 유지.
+이번 fallback 수정의 증거 묶음에는 two-fit representative run(`two-fit-representative.log`)만 포함하며, two-fit full-matrix 별도 pass04 보고서는 이 변경에서 직접 링크할 수 없다. pass01은 argument bundling·revision assertion·이 fallback 수정 전의 역사 실행이다. Android/iOS Simulator, hardware device, full workspace tests, PR diff 30관점 검토, PR 생성/병합은 여전히 이 evidence 범위 밖이다. C11.4/C11 미완료, 공식 완료 `78/214`, internal contract `0.1.0` 유지.
 
 검증 시점은 `run-manifest.json`에 기록했다. source hash는 검증 후 파일 상태이며 실행 전 hash closure를 주장하지 않는다.

@@ -9,8 +9,7 @@ pub(super) fn blink_layout_unit_ceil_units(value: f64) -> Option<i64> {
     }
     let scaled = value * 64.0;
     checked_layout_unit_cast(scaled)?;
-    let rounding_error_bound = f64::from(f32::EPSILON) * value.abs().max(1.0) * 4.0 * 64.0;
-    checked_layout_unit_cast((scaled - rounding_error_bound).ceil())
+    checked_layout_unit_cast(scaled.ceil())
 }
 
 pub(super) fn blink_layout_unit_growth_potential_units(

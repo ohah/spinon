@@ -45,16 +45,12 @@ fn blink_layout_unit_floor_units(value: f32) -> Option<i64> {
     if !value.is_finite() || value < 0.0 {
         return None;
     }
-    let rounding_error_bound = f64::from(f32::EPSILON) * value.abs().max(1.0) * 4.0 * 64.0;
-    checked_layout_unit_cast((value * 64.0 + rounding_error_bound).floor())
+    checked_layout_unit_cast((value * 64.0).floor())
 }
 
 fn blink_layout_unit_is_fractional(value: f32) -> bool {
     let scaled = f64::from(value) * 64.0;
-    let nearest_units = scaled.round();
-    let rounding_error_bound =
-        f64::from(f32::EPSILON) * f64::from(value).abs().max(1.0) * 4.0 * 64.0;
-    (scaled - nearest_units).abs() > rounding_error_bound
+    scaled.is_finite() && scaled != scaled.round()
 }
 
 fn sum_nonnegative_layout_units(units: &[i64]) -> Option<i64> {
