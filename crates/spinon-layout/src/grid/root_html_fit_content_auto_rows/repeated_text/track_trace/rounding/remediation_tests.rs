@@ -122,6 +122,24 @@ fn row_total_rounding_keeps_small_layout_units_after_a_large_row() {
         Some(1),
         "fractional units are combined before the total is rounded"
     );
+
+    let row_tracks = tracks(&row_sizes);
+    let enclosing_frame = LayoutFrame {
+        height: f32::from_bits(large.to_bits() + 1),
+        ..frame()
+    };
+    assert_eq!(
+        blink_layout_unit_distribute_rows_from_stages(
+            &auto_container(),
+            enclosing_frame,
+            &row_sizes,
+            &row_tracks,
+            &row_tracks,
+            ResidualRounding::Nearest,
+        ),
+        Some(vec![1_i64 << 62, 1]),
+        "the production residual allocator preserves both representable rows"
+    );
 }
 
 #[test]
