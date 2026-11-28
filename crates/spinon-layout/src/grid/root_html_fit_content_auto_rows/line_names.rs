@@ -15,23 +15,29 @@ mod tests {
 
     #[test]
     fn accepts_canonical_empty_line_name_groups() {
-        let mut container = GridContainerInput::default();
-        container.columns = vec![crate::GridTrackSize::LengthPx(40.0)];
-        container.rows = vec![crate::GridTrackSize::LengthPx(10.0)];
-        container.columns_line_names = vec![Vec::new(), Vec::new()];
-        container.rows_line_names = vec![Vec::new(), Vec::new()];
+        let container = GridContainerInput {
+            columns: vec![crate::GridTrackSize::LengthPx(40.0)],
+            rows: vec![crate::GridTrackSize::LengthPx(10.0)],
+            columns_line_names: vec![Vec::new(), Vec::new()],
+            rows_line_names: vec![Vec::new(), Vec::new()],
+            ..GridContainerInput::default()
+        };
 
         assert!(are_empty(&container));
     }
 
     #[test]
     fn rejects_empty_string_members_in_column_or_row_line_name_groups() {
-        let mut container = GridContainerInput::default();
-        container.columns_line_names = vec![vec![String::new()]];
-        assert!(!are_empty(&container));
+        let columns_container = GridContainerInput {
+            columns_line_names: vec![vec![String::new()]],
+            ..GridContainerInput::default()
+        };
+        assert!(!are_empty(&columns_container));
 
-        container.columns_line_names.clear();
-        container.rows_line_names = vec![vec![String::new()]];
-        assert!(!are_empty(&container));
+        let rows_container = GridContainerInput {
+            rows_line_names: vec![vec![String::new()]],
+            ..GridContainerInput::default()
+        };
+        assert!(!are_empty(&rows_container));
     }
 }

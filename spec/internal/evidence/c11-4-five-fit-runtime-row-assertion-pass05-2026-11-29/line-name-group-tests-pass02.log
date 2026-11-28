@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (/Users/yoonhb/Documents/workspace/spinon/target/c11-4-pr-candidate-pass05/debug/deps/spinon_layout-466af74e1171adde)
+
+running 3 tests
+test grid::root_html_fit_content_auto_rows::line_names::tests::accepts_canonical_empty_line_name_groups ... ok
+test grid::root_html_fit_content_auto_rows::line_names::tests::rejects_empty_string_members_in_column_or_row_line_name_groups ... ok
+test grid_root_html_fit_content_auto_rows_tests::root_html_fit_content_auto_rows_validate_raw_line_name_groups ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 622 filtered out; finished in 0.00s

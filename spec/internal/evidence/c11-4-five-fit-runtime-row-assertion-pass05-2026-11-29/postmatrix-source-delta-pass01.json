@@ -18,6 +18,12 @@
       "tested_commit_blob_sha1": "cc95ee3e3b7386815ae43cf20f75230fb3f6a9b2",
       "final_source_sha256": "5d98b4feec58d3784b0ed0fd54b20807d3f1ec8b519d5694fa96dcbc1566cf2c",
       "final_source_bytes": 29645
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/line_names.rs",
+      "tested_commit_blob_sha1": "39b18c4bb0c0fd333842f91f302a521015c858c5",
+      "final_source_sha256": "49b44458cc7aa21d3f9971a910bfbe2b7b4ae7da6193f119f988c73fed49c431",
+      "final_source_bytes": 1295
     }
   ]
 }
