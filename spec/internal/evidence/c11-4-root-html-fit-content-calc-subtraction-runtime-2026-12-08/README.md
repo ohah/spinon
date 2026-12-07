@@ -1,6 +1,6 @@
 # C11.4 parsed Root HTML `fit-content(calc(% - px))` 구현·실행 근거
 
-**상태:** `feat/c11-4-root-html-fit-content-calc-subtraction` 작업 트리에서 제한 구현과 시뮬레이터 검증을 진행했다. PR은 아직 열지 않았다. 상위 C11.4/C11은 미완료이고 공식 완료 수 `78/214`, 내부 숫자 계약 `0.1.0`은 유지한다.
+**상태:** 제한 구현과 시뮬레이터 검증을 feature branch에서 수행했고 [PR #1399](https://github.com/ohah/spinon/pull/1399)가 `2026-12-07T22:09:29Z` Rebase and merge됐다. merge SHA는 `0e51985153e0279f7ea1b8e405cccb9a6a7c2d18`이다. 이 기록은 해당 bounded slice의 근거이며 상위 C11.4/C11은 미완료다. 공식 완료 수 `78/214`와 내부 숫자 계약 `0.1.0`을 유지한다.
 
 ## 고정 입력과 비교 모델
 
