@@ -47,6 +47,8 @@ pub(crate) use fixtures::c11_4::c11_4_grid_track_sizing_runtime_source;
 #[cfg(feature = "c04-runtime-gpu-fixture-test")]
 pub(crate) use fixtures::c11_4::c11_4_is_visibility_collapse_scene;
 #[cfg(feature = "c04-runtime-gpu-fixture-test")]
+pub(crate) use fixtures::c11_4::verify_root_html_fit_content_calc_recovery;
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
 pub(crate) use fixtures::data::*;
 
 const ERR_ARGUMENT: i32 = -1;

@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/13b0639597c75eeb/out/spinon_style_to_layout-13b0639597c75eeb)
+
+running 1 test
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::admits_calc_track_with_one_positive_fixed_opposite_axis ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 488 filtered out; finished in 0.01s

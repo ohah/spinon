@@ -8,6 +8,8 @@ use spinon_core::{
 
 use crate::{ComputedBackgroundPaint, ComputedCssColor, CssParseDiagnostic, OpaqueCssSrgb};
 
+mod computed_css_math;
+
 /// CSS 계산에 적용할 viewport와 플랫폼 환경 snapshot 출처입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CssViewport {

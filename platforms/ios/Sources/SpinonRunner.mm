@@ -1512,6 +1512,21 @@ NSUInteger C131LogHitTestSamples(NSString *report, NSUInteger expectedCount,
 #endif
 }
 
+#if defined(SPINON_ENABLE_C04_RUNTIME_GPU) && SPINON_ENABLE_C04_RUNTIME_GPU && \
+    defined(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST) && \
+    SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST
++ (NSString *)verifyC11_4FitContentCalcRecovery {
+  std::array<char, 16 * 1024> output{};
+  const int32_t status =
+      spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery(
+          output.data(), output.size());
+  NSString *report = C0410Report(status, output);
+  C0410LogReport(status == 0 ? OS_LOG_TYPE_INFO : OS_LOG_TYPE_ERROR,
+                 "SPINON_C114_FIT_CONTENT_CALC_RECOVERY", report);
+  return report;
+}
+#endif
+
 + (uint64_t)createRuntimeGpuHostWithC11_1GridSurfacePixelReadbackFixture {
 #if defined(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST) && \
     SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST && \

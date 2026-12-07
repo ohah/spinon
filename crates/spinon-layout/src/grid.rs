@@ -74,6 +74,8 @@ pub(crate) mod root_html_column;
 mod root_html_direct_text_aspect_ratio;
 #[path = "grid/root_html_fit_content_auto_rows.rs"]
 mod root_html_fit_content_auto_rows;
+#[path = "grid/root_html_fit_content_calc.rs"]
+pub(crate) mod root_html_fit_content_calc;
 pub(super) fn normalize_repeated_text_layout_frames(
     input: &LayoutInput,
     output: &mut crate::LayoutOutput,
@@ -688,6 +690,7 @@ pub(super) fn validate_grid_layout(
                     .is_some_and(|node| {
                         matches!(node.style.gap.row, crate::LayoutLengthPercentage::Calc(_))
                     }))
+            || root_html_fit_content_calc::has_calc_tracks(&container.columns, &container.rows)
     }) {
         root_html_column::index_css_math(&input.css_math)?
     } else {
@@ -708,6 +711,15 @@ pub(super) fn validate_grid_layout(
     }
 
     for (&id, container) in &input.grid_containers {
+        if root_html_fit_content_calc::has_calc_tracks(&container.columns, &container.rows) {
+            root_html_fit_content_calc::validate_scene(
+                input,
+                index,
+                id,
+                container,
+                &css_math_by_id,
+            )?;
+        }
         if container.placement_mode == GridPlacementMode::RootHtmlGridItemSelfAlignmentV1
             && !root_html_auto_stretch_grid_is_supported(input, &input.nodes[index[&id]], container)
         {
@@ -1142,6 +1154,9 @@ pub(super) fn validate_grid_layout(
         ) || template_area_track_sizing;
         let allow_root_html_auto_repeat_tracks =
             container.placement_mode == GridPlacementMode::RootHtmlAutoRepeatV1;
+        let allow_root_html_fit_content = container.placement_mode
+            == GridPlacementMode::RootHtmlFitContentV1
+            || root_html_fit_content_calc::is_intrinsic_column_auto_row_shape(container);
         let allow_template_area_auto_track = container.placement_mode
             == GridPlacementMode::TemplateGrid
             && container.template_areas.is_some();
@@ -1153,7 +1168,7 @@ pub(super) fn validate_grid_layout(
             allow_template_area_auto_track,
             container.placement_mode == GridPlacementMode::RootHtmlImplicitRowsV1
                 || allow_root_html_auto_repeat_tracks,
-            container.placement_mode == GridPlacementMode::RootHtmlFitContentV1,
+            allow_root_html_fit_content,
         )?;
         validate_tracks(
             node.id,
@@ -1163,7 +1178,7 @@ pub(super) fn validate_grid_layout(
             allow_template_area_auto_track,
             container.placement_mode == GridPlacementMode::RootHtmlImplicitRowsV1
                 || allow_root_html_auto_repeat_tracks,
-            container.placement_mode == GridPlacementMode::RootHtmlFitContentV1,
+            allow_root_html_fit_content,
         )?;
         if container.columns_auto_repeat.is_some() || container.rows_auto_repeat.is_some() {
             if !matches!(
@@ -1467,6 +1482,14 @@ pub(super) fn validate_grid_layout(
                         | GridPlacementMode::RootHtmlAutoRowStretchV1 => {
                             valid_root_html_intrinsic_dimension(size)
                         }
+                        GridPlacementMode::RootHtmlFitContentV1
+                            if root_html_fit_content_calc::is_supported_calc_shape(container) =>
+                        {
+                            matches!(
+                                size,
+                                crate::LayoutDimension::Auto | crate::LayoutDimension::Fixed(_)
+                            )
+                        }
                         GridPlacementMode::RootHtmlFitContentAutoRowsV1
                             if matches!(&container.auto_rows, GridAutoRows::TrackList(_)) =>
                         {
@@ -1584,6 +1607,11 @@ pub(super) fn validate_grid_layout(
                     .is_root_html_intrinsic_track_sizing()
                     && matches!(property, "min-width" | "min-height")
                     && value == crate::LayoutDimension::Fixed(0.0);
+                let root_html_fit_content_calc_zero_minimum = container.placement_mode
+                    == GridPlacementMode::RootHtmlFitContentV1
+                    && root_html_fit_content_calc::is_supported_calc_shape(container)
+                    && matches!(property, "min-width" | "min-height")
+                    && value == crate::LayoutDimension::Fixed(0.0);
                 let root_html_auto_repeat_zero_minimum = container.placement_mode
                     == GridPlacementMode::RootHtmlAutoRepeatV1
                     && matches!(property, "min-width" | "min-height")
@@ -1639,6 +1667,7 @@ pub(super) fn validate_grid_layout(
                     && !zero_minimum_on_definite_area
                     && !track_sizing_constraint
                     && !root_html_intrinsic_zero_minimum
+                    && !root_html_fit_content_calc_zero_minimum
                     && !root_html_auto_repeat_zero_minimum
                     && !root_html_fit_content_minimum
                     && !root_html_direct_text_ratio_target_constraint
@@ -1865,6 +1894,8 @@ fn validate_root_html_intrinsic_tracks_contract(
     container: &crate::GridContainerInput,
     css_math_by_id: &root_html_column::CssMathIndex<'_>,
 ) -> Result<(), LayoutError> {
+    let intrinsic_fit_content_calc =
+        root_html_fit_content_calc::is_intrinsic_column_auto_row_shape(container);
     for (property, tracks, line_names, auto_repeat) in [
         (
             "grid-template-columns",
@@ -1892,9 +1923,14 @@ fn validate_root_html_intrinsic_tracks_contract(
         }
         if auto_repeat.is_some()
             || line_names.iter().flatten().any(|name| !name.is_empty())
-            || tracks
-                .iter()
-                .any(|track| !root_html_intrinsic_track_is_supported(track))
+            || tracks.iter().any(|track| {
+                !root_html_intrinsic_track_is_supported(track)
+                    && !(intrinsic_fit_content_calc
+                        && matches!(
+                            track,
+                            GridTrackSize::FitContent(GridTrackLengthPercentage::Calc(_))
+                        ))
+            })
         {
             return Err(LayoutError::InvalidGridTrackList { node, property });
         }
@@ -2006,7 +2042,9 @@ fn validate_root_html_intrinsic_tracks_contract(
     let unsupported_property = if !matches!(
         style.width,
         LayoutDimension::Fixed(value) if value.is_finite() && value > 0.0
-    ) {
+    ) && !(intrinsic_fit_content_calc
+        && style.width == LayoutDimension::MaxContent)
+    {
         Some("width")
     } else if !matches!(
         style.height,
@@ -3317,6 +3355,8 @@ fn validate_tracks(
                                 | GridTrackLengthPercentage::Percentage(limit)
                                 if limit.is_finite() && *limit >= 0.0
                         ))
+                    || (allow_root_html_fit_content
+                        && matches!(value, GridTrackLengthPercentage::Calc(_)))
             }
         };
         if !valid {

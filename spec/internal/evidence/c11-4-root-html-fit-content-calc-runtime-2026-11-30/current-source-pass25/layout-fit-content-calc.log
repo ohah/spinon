@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/78e9dfe5fef4ddb7/out/spinon_layout-78e9dfe5fef4ddb7)
+
+running 9 tests
+test grid::root_html_fit_content_calc::tests::fit_content_calc_detection_does_not_match_other_track_kinds ... ok
+test grid::root_html_fit_content_calc::tests::root_html_calc_profile_rejects_grid_item_self_alignment_and_order ... ok
+test grid::root_html_fit_content_calc::tests::root_html_calc_profile_rejects_content_constraints_and_nonstatic_positioning ... ok
+test grid::root_html_fit_content_calc::tests::root_html_calc_profile_accepts_only_unqualified_start_container_alignment ... ok
+test grid::root_html_fit_content_calc::tests::fixed_opposite_axis_admission_requires_one_calc_track_and_one_fixed_track ... ok
+test grid::root_html_fit_content_calc::tests::intrinsic_calc_admission_requires_one_fit_content_column_and_one_auto_row ... ok
+test grid::root_html_fit_content_calc::tests::validates_fit_content_calc_for_each_grid_axis_and_rejects_wrong_shapes ... ok
+test grid::root_html_fit_content_calc::tests::rejects_missing_owner_and_axis_mismatched_fit_content_calc_bindings ... ok
+test grid::root_html_fit_content_calc::tests::rejects_negative_nested_nonfinite_and_extra_calc_terms ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 579 filtered out; finished in 0.01s

@@ -1,0 +1,2 @@
+apk=211940854022b0f5a952db46d3b98a9f070bf885dce189720961de5321f379a4  platforms/android/app/build/outputs/apk/debug/app-debug.apk
+FAIL: classes2.dex contains nativeVerifyC114FitContentCalcRecovery

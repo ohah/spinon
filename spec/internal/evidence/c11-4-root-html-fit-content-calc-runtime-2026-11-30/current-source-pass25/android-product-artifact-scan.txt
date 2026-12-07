@@ -1,0 +1,9 @@
+apk=f9cf2e6bdd4bd91f66a1d86d87978ea380c9a63aba9a5543b8df3e9b8d1040f5  platforms/android/app/build/outputs/apk/debug/app-debug.apk
+PASS absent=nativeVerifyC114FitContentCalcRecovery
+PASS absent=spinon_c114_fit_content_calc_recovery
+PASS absent=C114FitContentCalcRecoveryFixture
+PASS absent=SPINON_C114_FIT_CONTENT_CALC_RECOVERY
+PASS absent=C11.4 Root HTML fit-content(calc()) 복구
+PASS absent=root_html_fit_content_calc_recovery
+result=pass
+boundary=Android debug product APK with C04 fixture-test disabled; this is not a release artifact claim

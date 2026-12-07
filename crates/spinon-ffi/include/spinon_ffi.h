@@ -493,6 +493,9 @@ SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_c11_3_3_grid_template_areas_fi
 /* C11.4 고정 track-sizing scene host는 앱 fixture-test 빌드 전용입니다. */
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_c11_4_grid_track_sizing_fixture(
     char *output, size_t output_capacity);
+/* 기본 Root HTML fit-content(calc()) 성공·실패·동일 세션 복구 검증입니다. */
+int32_t spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery(
+    char *output, size_t output_capacity);
 #endif
 #if defined(SPINON_ENABLE_C11_GRID_METAL_SURFACE_PIXELS_TEST) && \
     SPINON_ENABLE_C11_GRID_METAL_SURFACE_PIXELS_TEST

@@ -1,0 +1,4 @@
+Starting: Intent { cmp=dev.spinon.bootstrap/.MainActivity (has extras) }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+
+초기 캡처는 현재 최상위 Activity로 intent를 전달했고 C11.4 route marker가 없어 무효로 판정했다. 재실행은 `am start -S -W`로 이전 Activity를 종료한 뒤 새 process를 시작하도록 수정했다.

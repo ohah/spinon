@@ -2101,3 +2101,37 @@ Android API 37 ARM64 AVD와 iPhone 17 Pro/iOS 26.2 Simulator에서 동일 fixed 
 Chrome 157 사전 oracle과 같은 범위의 RuntimeSession matrix는 480개 track list × 192개 scene = 92,160개를 실행해 8/8 chunk에서 통과했다. 가장 큰 raw row trace delta는 0.020835876 CSS px다. Android API 37 ARM64 AVD와 iPhone 17 Pro/iOS 26.2 Simulator의 좁은 폭 mixed-minimum 및 zero-cap overflow fixture 화면 smoke는 새 launch marker 4/4를 기록했다. 캡처는 전체 모바일 matrix, 실제 기기, PixelCopy/Metal surface readback 또는 pixel parity 증거가 아니다. strict Clippy는 변경 밖의 기존 lint 경고로 비통과했고, 해당 세 종류만 허용한 scoped Clippy와 rustfmt/diff check는 통과했다.
 
 이 bounded slice로 일반 CSS Grid admission, CSS WPT 적합성 또는 C11.4/C11 완료를 주장하지 않는다. 공식 완료 78/214, C11.4/C11 미완료 및 internal numeric contract 0.1.0을 유지한다. [계획](../../plan/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum.md) · [사전 계획 검토 20개](../../plan/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-plan-review-pass03-20.md) · [상태 동기화 검토 20개](../../plan/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-plan-review-pass04-20.md) · [실행·한계·캡처](./evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/README.md) · [구현/runtime 검토 20개](./evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/implementation-runtime-review-20.md).
+
+
+## C11.4 parsed Root HTML `fit-content(calc())` 제한 구현
+
+**상태:** 구현과 네 고정 scene의 RuntimeSession 검증은 feature branch에서 끝났고 PR/main 병합 전이다. 이 절은 내부 numeric contract `0.1.0`의 제한 profile이며 일반 CSS author admission이나 C11.4 전체 완료가 아니다.
+
+### 지원 profile
+
+기본 parsed Root HTML Grid 경로에서 다음 입력 모양만 허용한다.
+
+- `fit-content(calc(<percentage> + <length>))`의 `calc()`는 두 직접 항인 `Sum`이어야 한다. 유한하고 0 이상인 percentage 하나와 유한하고 0 이상인 px length 하나를 허용한다. 중첩·추가/중복 항·음수·곱셈·`min()`·`max()`·`clamp()`는 이 profile에서 거부한다.
+- 한 Grid container에서 계산 track은 한 축에 정확히 하나만 둔다. cyclic column에서는 반대 축의 단일 `auto` row를 허용하고, cyclic row에서는 반대 축의 단일 fixed-px column을 사용한다. definite controls는 해당 축의 고정 content-box basis를 사용한다.
+- Root HTML container는 정확한 fixture profile의 크기·정렬·gap·box edge·overflow 조건을 만족해야 한다. 직접 Grid item 하나와 그 아래 양수 fixed-px 크기의 직접 content child 하나만 둔다. 추가 item/child, 중첩 Grid, 장식·position·margin/padding/border 및 다른 intrinsic track은 거부한다.
+- 두 container 정렬 속성은 `align-content: Position(Start, safety=None)`와 `justify-content: Position(Start, safety=None)` typed 값만 허용한다. CSS `normal` 또는 `flex-start`의 유사 배치 결과를 직접 LayoutInput에서 받아들이지 않는다. Grid item도 `order:0`, `align-self:auto`, `justify-self:auto`만 허용한다. 고정 크기 content child는 min/max `auto`, aspect ratio 없음, 중첩 Grid 없음만 허용하며 root/item/content의 positioning은 기본 `static` 및 inset `auto`여야 한다.
+- 이 계산식과 track profile은 cascade typed value, style-to-layout projection, `LayoutInput` 경계에서 각각 검사한다. calc track을 Taffy maximum으로 투영할 수 없거나 owner/property/axis/AST가 어긋나면 요청은 Ready가 되지 않는다.
+
+### Chrome 기준과 허용 오차
+
+Chrome 158의 viewport `1280×633`, DPR 1 기준에서 네 scene의 root/item/content frame은 모두 `0.02 CSS px` 이내로 비교한다.
+
+| Scene | Root | Item | Content |
+| --- | --- | --- | --- |
+| cyclic column | `[0,0,50,20]` | `[0,0,29,20]` | `[0,0,50,20]` |
+| cyclic row | `[0,20,20,40]` | `[0,20,20,22]` | `[0,20,20,40]` |
+| definite column | `[0,60,40,20]` | `[0,60,24,20]` | `[0,60,50,20]` |
+| definite small cap | `[0,80,10,20]` | `[0,80,9,20]` | `[0,80,20,20]` |
+
+동일 RuntimeSession에서 초기 Ready revision 1, invalid neighbor 거부 revision 2, 후속 네 scene 회복 revision 3을 확인한다. 실패 요청의 stale/partial layout을 Ready로 게시하지 않는다. 실패 직전 화면 보존은 보장 계약이 아니다.
+
+### 근거와 제외 범위
+
+[전용 계획](../../plan/c11-4-cyclic-fit-content-calc-root-html-runtime.md) · [계획 검토 20개 pass08](../../plan/c11-4-cyclic-fit-content-calc-root-html-runtime-plan-review-20-pass08.md) · [current-source-pass25 실행·artifact 근거](./evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.md) · [구현/runtime 검토 20개 pass26](./evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/implementation-runtime-review-20-pass26.md) · [PR diff 검토 30개](./evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/pr-diff-review-30.md).
+
+Android API 37 ARM64 AVD와 iOS 26.2 Simulator 결과는 해당 실행 환경의 runtime/frame 근거다. AVD software renderer, iOS screenshot/log는 hardware GPU·surface pixel parity 또는 실기기 증거가 아니다. 전체 WPT, arbitrary CSS math, 임의 Grid topology, 전체 C11.4/C11, 공개 CSS 지원과 공개 FFI/JS API는 이 profile에 포함하지 않는다. 공식 완료 `78/214`와 C11.4/C11 미완료 상태를 유지한다.

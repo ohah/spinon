@@ -1,0 +1,4 @@
+profile=fixture-test
+app_binary_sha256=f7a31e529f91f98c2f9e21989c1fa6ad4448e9aad2754082860fa3e30282dd29
+present=root_html_fit_content_calc_recovery=pass
+missing=C114FitContentCalcRecovery

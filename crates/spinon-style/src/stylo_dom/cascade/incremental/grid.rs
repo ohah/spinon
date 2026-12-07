@@ -1166,15 +1166,17 @@ fn track_size_with_root_html_bounded_minmax(
                 return None;
             };
             let track = ComputedCssGridTrackSize::FitContent(track_length_percentage(value)?);
-            if allow_root_html_fit_content
-                && !matches!(
-                    track,
-                    ComputedCssGridTrackSize::FitContent(
-                        ComputedCssGridTrackLengthPercentage::LengthPx(value)
-                            | ComputedCssGridTrackLengthPercentage::Percentage(value)
-                    ) if value.is_finite() && value >= 0.0
-                )
-            {
+            let root_html_fit_content_is_supported = match &track {
+                ComputedCssGridTrackSize::FitContent(
+                    ComputedCssGridTrackLengthPercentage::LengthPx(value)
+                    | ComputedCssGridTrackLengthPercentage::Percentage(value),
+                ) => value.is_finite() && *value >= 0.0,
+                ComputedCssGridTrackSize::FitContent(
+                    ComputedCssGridTrackLengthPercentage::Calc(expression),
+                ) => expression.is_root_html_supported_length_percentage_calc(),
+                _ => false,
+            };
+            if allow_root_html_fit_content && !root_html_fit_content_is_supported {
                 return None;
             }
             track
@@ -1296,7 +1298,9 @@ fn root_html_explicit_track_is_supported(track: &ComputedCssGridTrackSize) -> bo
         ComputedCssGridTrackSize::FitContent(value) => match value {
             ComputedCssGridTrackLengthPercentage::LengthPx(value)
             | ComputedCssGridTrackLengthPercentage::Percentage(value) => finite_nonnegative(*value),
-            ComputedCssGridTrackLengthPercentage::Calc(_) => false,
+            ComputedCssGridTrackLengthPercentage::Calc(expression) => {
+                expression.is_root_html_supported_length_percentage_calc()
+            }
         },
         ComputedCssGridTrackSize::Calc(_) => false,
     }

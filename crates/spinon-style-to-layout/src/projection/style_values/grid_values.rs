@@ -190,6 +190,14 @@ fn validate_root_html_grid_tracks(
     let fixed_px_placement_flow = column_flow || dense_flow;
     let has_intrinsic_tracks = root_html_has_intrinsic_explicit_tracks(grid);
     let fit_content_auto_rows = root_html_has_fit_content_auto_rows(grid);
+    let fit_content_calc_candidate = root_html_fit_content_calc_candidate(grid);
+    let has_fit_content_calc = root_html_has_fit_content_calc_tracks(grid);
+    if has_fit_content_calc && !fit_content_calc_candidate {
+        return Err(unsupported(
+            "grid-template-columns",
+            "Root HTML fit-content(calc()) requires one exact supported calc track and the bounded C11.4 track shape",
+        ));
+    }
     let intrinsic_auto_rows = !root_html_direct_text_aspect_ratio
         && root_html_has_supported_intrinsic_implicit_rows(grid);
     let direct_text_aspect_ratio_has_only_its_auto_row = root_html_direct_text_aspect_ratio
@@ -256,7 +264,8 @@ fn validate_root_html_grid_tracks(
         && (root_html_direct_text_aspect_ratio
             || (!matches!(grid.auto_rows, ComputedCssGridAutoRows::Auto) && !intrinsic_auto_rows)
             || !matches!(grid.auto_columns, ComputedCssGridAutoColumns::Auto)
-            || root_html_has_fit_content_tracks(grid)
+            || (root_html_has_fit_content_tracks(grid)
+                && !root_html_fit_content_calc_intrinsic_candidate(grid))
             || fixed_px_placement_flow)
     {
         return Err(unsupported(
@@ -300,9 +309,11 @@ fn validate_root_html_grid_tracks(
             || (auto_repeat.is_some() && !root_html_auto_repeat)
             || line_names.iter().any(|group| !group.is_empty())
             || (!single_auto_row
-                && tracks
-                    .iter()
-                    .any(|track| !is_supported_root_html_explicit_track(track)))
+                && tracks.iter().any(|track| {
+                    !is_supported_root_html_explicit_track(track)
+                        && !(fit_content_calc_candidate
+                            && root_html_fit_content_calc_track_is_supported(track))
+                }))
             || (implicit_rows && has_auto_minimum_track)
         {
             return Err(unsupported(
@@ -2097,7 +2108,8 @@ fn project_grid_layout_with_route_reservations(
             ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                 if !root_html_direct_text_aspect_ratio
                     && (root_html_has_intrinsic_explicit_tracks(grid)
-                        || root_html_intrinsic_auto_rows) =>
+                        || root_html_intrinsic_auto_rows
+                        || root_html_fit_content_calc_intrinsic_candidate(grid)) =>
             {
                 GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
             }
@@ -2144,6 +2156,111 @@ fn root_html_has_fit_content_tracks(grid: &ComputedCssGridLayout) -> bool {
         .iter()
         .chain(&grid.rows)
         .any(|track| matches!(track, ComputedCssGridTrackSize::FitContent(_)))
+}
+
+pub(super) fn root_html_has_fit_content_calc_tracks(grid: &ComputedCssGridLayout) -> bool {
+    root_html_fit_content_calc_property(grid).is_some()
+}
+
+pub(super) fn root_html_fit_content_calc_property(
+    grid: &ComputedCssGridLayout,
+) -> Option<&'static str> {
+    if grid
+        .columns
+        .iter()
+        .any(root_html_fit_content_calc_track_is_supported_or_present)
+    {
+        Some("grid-template-columns")
+    } else if grid
+        .rows
+        .iter()
+        .any(root_html_fit_content_calc_track_is_supported_or_present)
+    {
+        Some("grid-template-rows")
+    } else {
+        None
+    }
+}
+
+fn root_html_fit_content_calc_track_is_supported_or_present(
+    track: &ComputedCssGridTrackSize,
+) -> bool {
+    matches!(
+        track,
+        ComputedCssGridTrackSize::FitContent(ComputedCssGridTrackLengthPercentage::Calc(_))
+    )
+}
+
+fn root_html_fit_content_calc_track_is_supported(track: &ComputedCssGridTrackSize) -> bool {
+    matches!(
+        track,
+        ComputedCssGridTrackSize::FitContent(
+            ComputedCssGridTrackLengthPercentage::Calc(expression)
+        ) if expression.is_root_html_supported_length_percentage_calc()
+    )
+}
+
+pub(super) fn root_html_fit_content_calc_candidate(grid: &ComputedCssGridLayout) -> bool {
+    root_html_fit_content_calc_intrinsic_candidate(grid)
+        || root_html_fit_content_calc_fixed_candidate(grid)
+}
+
+pub(super) fn root_html_fit_content_calc_intrinsic_candidate(grid: &ComputedCssGridLayout) -> bool {
+    matches!(
+        grid.columns.as_slice(),
+        [ComputedCssGridTrackSize::FitContent(
+            ComputedCssGridTrackLengthPercentage::Calc(expression)
+        )] if expression.is_root_html_supported_length_percentage_calc()
+    ) && grid.rows.as_slice() == [ComputedCssGridTrackSize::Auto]
+        && root_html_fit_content_calc_base_shape(grid)
+}
+
+pub(super) fn root_html_fit_content_calc_cyclic_row_candidate(
+    grid: &ComputedCssGridLayout,
+) -> bool {
+    matches!(
+        grid.columns.as_slice(),
+        [ComputedCssGridTrackSize::LengthPx(value)] if value.is_finite() && *value == 20.0
+    ) && matches!(
+        grid.rows.as_slice(),
+        [ComputedCssGridTrackSize::FitContent(
+            ComputedCssGridTrackLengthPercentage::Calc(expression)
+        )] if expression.is_root_html_supported_length_percentage_calc()
+    ) && root_html_fit_content_calc_base_shape(grid)
+}
+
+fn root_html_fit_content_calc_fixed_candidate(grid: &ComputedCssGridLayout) -> bool {
+    let supported_calc = |tracks: &[ComputedCssGridTrackSize]| {
+        matches!(
+            tracks,
+            [ComputedCssGridTrackSize::FitContent(
+                ComputedCssGridTrackLengthPercentage::Calc(expression)
+            )] if expression.is_root_html_supported_length_percentage_calc()
+        )
+    };
+    let fixed_fixture_track = |tracks: &[ComputedCssGridTrackSize]| {
+        matches!(
+            tracks,
+            [ComputedCssGridTrackSize::LengthPx(value)]
+                if value.is_finite() && *value == 20.0
+        )
+    };
+    ((supported_calc(&grid.columns) && fixed_fixture_track(&grid.rows))
+        || (fixed_fixture_track(&grid.columns) && supported_calc(&grid.rows)))
+        && root_html_fit_content_calc_base_shape(grid)
+}
+
+fn root_html_fit_content_calc_base_shape(grid: &ComputedCssGridLayout) -> bool {
+    grid.auto_flow == ComputedCssGridAutoFlow::Row
+        && matches!(grid.auto_rows, ComputedCssGridAutoRows::Auto)
+        && matches!(grid.auto_columns, ComputedCssGridAutoColumns::Auto)
+        && grid.columns_fixed_repeat_group_count == 0
+        && grid.rows_fixed_repeat_group_count == 0
+        && grid.columns_auto_repeat.is_none()
+        && grid.rows_auto_repeat.is_none()
+        && grid.template_areas.is_none()
+        && grid.columns_line_names.iter().all(Vec::is_empty)
+        && grid.rows_line_names.iter().all(Vec::is_empty)
 }
 
 struct TemplateAreaTrackExpansion {
@@ -2840,6 +2957,10 @@ mod tests;
 #[cfg(test)]
 #[path = "grid_values/root_html_grid_track_tests.rs"]
 mod root_html_grid_track_tests;
+
+#[cfg(test)]
+#[path = "grid_values/root_html_fit_content_calc_tests.rs"]
+mod root_html_fit_content_calc_tests;
 
 #[cfg(test)]
 #[path = "grid_values/auto_row_stretch_tests.rs"]
