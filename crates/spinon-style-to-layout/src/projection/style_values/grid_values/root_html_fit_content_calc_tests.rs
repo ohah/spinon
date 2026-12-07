@@ -1,7 +1,13 @@
 use super::{
-    root_html_fit_content_calc_candidate, root_html_fit_content_calc_cyclic_row_candidate,
-    root_html_fit_content_calc_fixed_candidate, root_html_fit_content_calc_intrinsic_candidate,
-    root_html_fit_content_calc_property, root_html_has_fit_content_calc_tracks,
+    project_grid_layout_with_math, root_html_fit_content_calc_candidate,
+    root_html_fit_content_calc_cyclic_row_candidate, root_html_fit_content_calc_fixed_candidate,
+    root_html_fit_content_calc_intrinsic_candidate, root_html_fit_content_calc_property,
+    root_html_has_fit_content_calc_tracks,
+};
+use spinon_core::NodeId;
+use spinon_layout::{
+    GridPlacementMode, GridTrackLengthPercentage, GridTrackSize, LayoutCalcId, LayoutCssMath,
+    LayoutCssMathProperty,
 };
 use spinon_style::{
     ComputedCssGridAutoColumns, ComputedCssGridAutoFlow, ComputedCssGridAutoRows,
@@ -14,6 +20,15 @@ fn calc_track(length_px: f32) -> ComputedCssGridTrackSize {
         ComputedCssMath::Sum(vec![
             ComputedCssMath::Percentage(0.5),
             ComputedCssMath::LengthPx(length_px),
+        ]),
+    ))
+}
+
+fn subtraction_track() -> ComputedCssGridTrackSize {
+    ComputedCssGridTrackSize::FitContent(ComputedCssGridTrackLengthPercentage::Calc(
+        ComputedCssMath::Sum(vec![
+            ComputedCssMath::Percentage(0.5),
+            ComputedCssMath::Negate(Box::new(ComputedCssMath::LengthPx(4.0))),
         ]),
     ))
 }
@@ -47,6 +62,46 @@ fn admits_only_the_single_cyclic_column_calc_track_with_auto_row() {
     grid.columns.push(ComputedCssGridTrackSize::LengthPx(8.0));
     assert!(!root_html_fit_content_calc_intrinsic_candidate(&grid));
     assert!(!root_html_fit_content_calc_candidate(&grid));
+}
+
+#[test]
+fn accepts_and_projects_canonical_percentage_minus_length_calc() {
+    let mut grid = base_grid();
+    grid.columns = vec![subtraction_track()];
+    grid.rows = vec![ComputedCssGridTrackSize::LengthPx(20.0)];
+    assert!(root_html_fit_content_calc_candidate(&grid));
+
+    let node = NodeId::new(11_404).unwrap();
+    let mut math = super::CssMathProjector::default();
+    let projected = project_grid_layout_with_math(
+        node,
+        &grid,
+        spinon_style::ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
+        &mut math,
+    )
+    .expect("bounded Root HTML fit-content subtraction must project");
+    assert_eq!(
+        projected.columns,
+        [GridTrackSize::FitContent(GridTrackLengthPercentage::Calc(
+            LayoutCalcId(0)
+        ))]
+    );
+    assert_eq!(
+        projected.placement_mode,
+        GridPlacementMode::RootHtmlFitContentV1
+    );
+    assert_eq!(
+        math.into_values(),
+        [spinon_layout::LayoutCssMathValue {
+            id: LayoutCalcId(0),
+            node_id: node,
+            property: LayoutCssMathProperty::GridTemplateColumns,
+            expression: LayoutCssMath::Sum(vec![
+                LayoutCssMath::Percentage(0.5),
+                LayoutCssMath::Negate(Box::new(LayoutCssMath::LengthPx(4.0))),
+            ]),
+        }]
+    );
 }
 
 #[test]

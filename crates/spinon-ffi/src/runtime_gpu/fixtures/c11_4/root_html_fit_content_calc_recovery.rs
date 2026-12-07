@@ -8,13 +8,13 @@ use spinon_style::{
 use std::time::Duration;
 
 const SOURCE: &str = include_str!(
-    "../../../../../../tests/fixtures/css/c11/root-html-cyclic-fit-content-calc-runtime.html"
+    "../../../../../../tests/fixtures/css/c11/root-html-fit-content-calc-subtraction-runtime.html"
 );
 
-const INVALID_STYLE: &str = "width:max-content;height:20px;grid-template-columns:fit-content(calc(50% + 4px)) 8px;grid-template-rows:auto;background-color:#101820";
-const RESTORED_STYLE: &str = "width:max-content;height:20px;grid-template-columns:fit-content(calc(50% + 4px));grid-template-rows:auto;background-color:#101820";
-const INVALID_SCRIPT: &str = r#"(()=>{let n=document.body.firstChild;while(n&&n.nodeType!==1)n=n.nextSibling;if(!n)throw new Error("missing grid root");n.setAttribute("style","width:max-content;height:20px;grid-template-columns:fit-content(calc(50% + 4px)) 8px;grid-template-rows:auto;background-color:#101820")})()"#;
-const RESTORE_SCRIPT: &str = r#"(()=>{let n=document.body.firstChild;while(n&&n.nodeType!==1)n=n.nextSibling;if(!n)throw new Error("missing grid root");n.setAttribute("style","width:max-content;height:20px;grid-template-columns:fit-content(calc(50% + 4px));grid-template-rows:auto;background-color:#101820")})()"#;
+const INVALID_STYLE: &str = "width:max-content;height:20px;grid-template-columns:fit-content(calc(50% - 4px)) 8px;grid-template-rows:auto;background-color:#101820";
+const RESTORED_STYLE: &str = "width:max-content;height:20px;grid-template-columns:fit-content(calc(50% - 4px));grid-template-rows:auto;background-color:#101820";
+const INVALID_SCRIPT: &str = r#"(()=>{let n=document.body.firstChild;while(n&&!(n.nodeType===1&&n.id==="cyclic-column"))n=n.nextSibling;if(!n)throw new Error("missing cyclic-column root");n.setAttribute("style","width:max-content;height:20px;grid-template-columns:fit-content(calc(50% - 4px)) 8px;grid-template-rows:auto;background-color:#101820")})()"#;
+const RESTORE_SCRIPT: &str = r#"(()=>{let n=document.body.firstChild;while(n&&!(n.nodeType===1&&n.id==="cyclic-column"))n=n.nextSibling;if(!n)throw new Error("missing cyclic-column root");n.setAttribute("style","width:max-content;height:20px;grid-template-columns:fit-content(calc(50% - 4px));grid-template-rows:auto;background-color:#101820")})()"#;
 
 struct Scene {
     id: &'static str,
@@ -25,19 +25,21 @@ struct Scene {
     item_frame: [f32; 4],
     content_frame: [f32; 4],
     calc_in_columns: bool,
+    percentage: f32,
     calc_length_px: f32,
 }
 
-const SCENES: [Scene; 4] = [
+const SCENES: [Scene; 7] = [
     Scene {
         id: "cyclic-column",
         root_color: [16, 24, 32],
         item_color: [229, 72, 77],
         content_color: [249, 115, 22],
         root_frame: [0.0, 0.0, 50.0, 20.0],
-        item_frame: [0.0, 0.0, 29.0, 20.0],
+        item_frame: [0.0, 0.0, 21.0, 20.0],
         content_frame: [0.0, 0.0, 50.0, 20.0],
         calc_in_columns: true,
+        percentage: 0.5,
         calc_length_px: 4.0,
     },
     Scene {
@@ -46,9 +48,10 @@ const SCENES: [Scene; 4] = [
         item_color: [6, 182, 212],
         content_color: [34, 197, 94],
         root_frame: [0.0, 20.0, 20.0, 40.0],
-        item_frame: [0.0, 20.0, 20.0, 22.0],
+        item_frame: [0.0, 20.0, 20.0, 18.0],
         content_frame: [0.0, 20.0, 20.0, 40.0],
         calc_in_columns: false,
+        percentage: 0.5,
         calc_length_px: 2.0,
     },
     Scene {
@@ -57,9 +60,10 @@ const SCENES: [Scene; 4] = [
         item_color: [168, 85, 247],
         content_color: [236, 72, 153],
         root_frame: [0.0, 60.0, 40.0, 20.0],
-        item_frame: [0.0, 60.0, 24.0, 20.0],
+        item_frame: [0.0, 60.0, 16.0, 20.0],
         content_frame: [0.0, 60.0, 50.0, 20.0],
         calc_in_columns: true,
+        percentage: 0.5,
         calc_length_px: 4.0,
     },
     Scene {
@@ -68,9 +72,46 @@ const SCENES: [Scene; 4] = [
         item_color: [250, 204, 21],
         content_color: [132, 204, 22],
         root_frame: [0.0, 80.0, 10.0, 20.0],
-        item_frame: [0.0, 80.0, 9.0, 20.0],
+        item_frame: [0.0, 80.0, 1.0, 20.0],
         content_frame: [0.0, 80.0, 20.0, 20.0],
         calc_in_columns: true,
+        percentage: 0.5,
+        calc_length_px: 4.0,
+    },
+    Scene {
+        id: "zero-cap",
+        root_color: [17, 24, 39],
+        item_color: [59, 130, 246],
+        content_color: [244, 63, 94],
+        root_frame: [0.0, 100.0, 10.0, 20.0],
+        item_frame: [0.0, 100.0, 0.0, 20.0],
+        content_frame: [0.0, 100.0, 20.0, 20.0],
+        calc_in_columns: true,
+        percentage: 0.4,
+        calc_length_px: 4.0,
+    },
+    Scene {
+        id: "negative-cap",
+        root_color: [30, 41, 59],
+        item_color: [16, 185, 129],
+        content_color: [234, 179, 8],
+        root_frame: [0.0, 120.0, 10.0, 20.0],
+        item_frame: [0.0, 120.0, 0.0, 20.0],
+        content_frame: [0.0, 120.0, 20.0, 20.0],
+        calc_in_columns: true,
+        percentage: 0.2,
+        calc_length_px: 4.0,
+    },
+    Scene {
+        id: "equivalent-author-order",
+        root_color: [55, 48, 163],
+        item_color: [192, 132, 252],
+        content_color: [249, 168, 212],
+        root_frame: [0.0, 140.0, 40.0, 20.0],
+        item_frame: [0.0, 140.0, 16.0, 20.0],
+        content_frame: [0.0, 140.0, 50.0, 20.0],
+        calc_in_columns: true,
+        percentage: 0.5,
         calc_length_px: 4.0,
     },
 ];
@@ -237,6 +278,7 @@ fn assert_ready_matches_chrome(
             SCENES.len()
         ),
     )?;
+    let node_ids = node_ids_by_html_id(session)?;
 
     let mut scene_results = Vec::with_capacity(SCENES.len());
     for (index, scene) in SCENES.iter().enumerate() {
@@ -250,23 +292,24 @@ fn assert_ready_matches_chrome(
             tracks.len() == 1,
             format!("{} calc track 수가 다름: {}", scene.id, tracks.len()),
         )?;
-        let expected_terms = [
-            ComputedCssMath::Percentage(0.5),
-            ComputedCssMath::LengthPx(scene.calc_length_px),
-        ];
+        let expected_expression = ComputedCssMath::Sum(vec![
+            ComputedCssMath::Percentage(scene.percentage),
+            ComputedCssMath::Negate(Box::new(ComputedCssMath::LengthPx(scene.calc_length_px))),
+        ]);
         require(
             matches!(
                 &tracks[0],
                 ComputedCssGridTrackSize::FitContent(
-                    ComputedCssGridTrackLengthPercentage::Calc(ComputedCssMath::Sum(terms))
-                ) if terms.as_ref() == expected_terms
+                    ComputedCssGridTrackLengthPercentage::Calc(expression)
+                ) if expression == &expected_expression
             ),
             format!("{} typed calc track 보존 실패: {tracks:?}", scene.id),
         )?;
 
-        let root_frame = frame_for_color(render, scene.root_color)?;
-        let item_frame = frame_for_color(render, scene.item_color)?;
-        let content_frame = frame_for_color(render, scene.content_color)?;
+        let root_frame = frame_for_html_id(completed, &node_ids, scene.id)?;
+        let item_frame = frame_for_html_id(completed, &node_ids, &format!("{}-item", scene.id))?;
+        let content_frame =
+            frame_for_html_id(completed, &node_ids, &format!("{}-content", scene.id))?;
         assert_frame(root_frame, scene.root_frame, scene.id, "root")?;
         assert_frame(item_frame, scene.item_frame, scene.id, "grid item")?;
         assert_frame(
@@ -274,6 +317,26 @@ fn assert_ready_matches_chrome(
             scene.content_frame,
             scene.id,
             "fixed content",
+        )?;
+        assert_frame(
+            frame_for_color(render, scene.root_color)?,
+            scene.root_frame,
+            scene.id,
+            "root paint",
+        )?;
+        if scene.item_frame[2] > 0.0 && scene.item_frame[3] > 0.0 {
+            assert_frame(
+                frame_for_color(render, scene.item_color)?,
+                scene.item_frame,
+                scene.id,
+                "grid item paint",
+            )?;
+        }
+        assert_frame(
+            frame_for_color(render, scene.content_color)?,
+            scene.content_frame,
+            scene.id,
+            "fixed content paint",
         )?;
         scene_results.push(format!(
             "{}:track={:?};root={};item={};content={}",
@@ -292,6 +355,52 @@ fn format_frame(frame: [f32; 4]) -> String {
         "({:.2},{:.2},{:.2},{:.2})",
         frame[0], frame[1], frame[2], frame[3]
     )
+}
+
+fn node_ids_by_html_id(
+    session: &RuntimeSession,
+) -> Result<std::collections::BTreeMap<String, u64>, String> {
+    let document = session
+        .snapshot_document_for_runtime_fixture()
+        .map_err(|error| format!("HostDocument snapshot 실패: {error}"))?;
+    let id_attribute =
+        AttributeName::new(None, "id").ok_or_else(|| "id attribute 이름 생성 실패".to_owned())?;
+    let mut pending = document.root_children().collect::<Vec<_>>();
+    let mut ids = std::collections::BTreeMap::new();
+    while let Some(handle) = pending.pop() {
+        let node = document
+            .node(handle)
+            .ok_or_else(|| "HostDocument에 stale node handle이 있음".to_owned())?;
+        if let HostNodeKind::Element(element) = node.kind()
+            && let Some(id) = element.attribute(&id_attribute)
+        {
+            let id = id.to_string_lossy();
+            require(
+                ids.insert(id.clone(), handle.id().get()).is_none(),
+                format!("중복 HTML id: {id}"),
+            )?;
+        }
+        if let Some(children) = document.children(handle) {
+            pending.extend(children);
+        }
+    }
+    Ok(ids)
+}
+
+fn frame_for_html_id(
+    completed: &spinon_runtime::RuntimeLayoutCompleted,
+    node_ids: &std::collections::BTreeMap<String, u64>,
+    html_id: &str,
+) -> Result<[f32; 4], String> {
+    let node_id = node_ids
+        .get(html_id)
+        .ok_or_else(|| format!("HostDocument에 {html_id} id가 없음"))?;
+    let frame = completed
+        .frames
+        .iter()
+        .find(|frame| frame.node_id == *node_id)
+        .ok_or_else(|| format!("{html_id} layout frame이 없음"))?;
+    Ok([frame.x, frame.y, frame.width, frame.height])
 }
 
 fn frame_for_color(scene: &RuntimeRenderSnapshot, rgb: [u8; 3]) -> Result<[f32; 4], String> {

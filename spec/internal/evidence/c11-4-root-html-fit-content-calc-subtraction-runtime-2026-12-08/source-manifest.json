@@ -1,0 +1,85 @@
+{
+  "branch": "feat/c11-4-root-html-fit-content-calc-subtraction",
+  "base_head": "8569ff04af3418614ce759fb98bce9519298f1b7",
+  "scope": "C11.4 fit-content(calc(% - px)) 구현 입력 source tree",
+  "source_tree_sha256": "32a2bb1b7bc28355b49110052fe7cf8168c5ddc97543ba16421a7f1b5cef6605",
+  "plan_sha256": "59cfe43f712a632dc1772f44ed6a02c6c4f88b939b9c9506bc0ae4953878614d",
+  "files": [
+    {
+      "path": "crates/spinon-ffi/src/runtime_gpu/fixtures/c11_4/root_html_fit_content_calc_recovery.rs",
+      "sha256": "5d22e4cf47fffc141a208082ef34916a9d9e814e4d817c1da951728ee4e0a99a"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_calc.rs",
+      "sha256": "21bf22278e34a670133173a6a1885ce75947b1934e8e64cffb684ff6a97c6854"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_calc_tests.rs",
+      "sha256": "87068bc3cdfeda0147336b39dec46176d123a92879a22593fa6e88354d87fc3e"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session.rs",
+      "sha256": "b227af8c7a3207298e53c48c87ec55d8e3a35db15b9e69ad761d26b75161b4c9"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/actor.rs",
+      "sha256": "067a4448ee2b275bcd2045a39fd79729131d6fa5100bb65667608ed4b1bb240b"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/fixtures.rs",
+      "sha256": "0b35f94dbae001b351b4163d8d6437956c370a89575a6bc34f093060fd761ce1"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/scheduler.rs",
+      "sha256": "e285e7f7a6859bddad74acbd8c35171bbc9b18cd7d24a96ec90ac9ab6a72e95c"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests.rs",
+      "sha256": "389f1d594323f8f2c5fbca287622f0684f3b17fe1c94788644389fe8a543736f"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid.rs",
+      "sha256": "4f55c55fe18df32d54ad8b978085d932046bbbd66678df0cf2e127642805bd2f"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_calc_subtraction.rs",
+      "sha256": "7361b412a552ec084c7bd99fac547e56861fe7feb952a7638b0bad27ea21fe09"
+    },
+    {
+      "path": "crates/spinon-style-to-layout/src/projection/style_values/grid_values.rs",
+      "sha256": "43b7a6752f5750e68c6cee97618f7f187e6d7366c0bbe8439aec5c58073120b6"
+    },
+    {
+      "path": "crates/spinon-style-to-layout/src/projection/style_values/grid_values/root_html_fit_content_calc_tests.rs",
+      "sha256": "87266ad6a13ca940ce4c8b7a55dd4d05a4df707a99955749373f45ea9c7086ba"
+    },
+    {
+      "path": "crates/spinon-style/src/stylo_dom/cascade/incremental/grid.rs",
+      "sha256": "5eba030e964d6659ee571fd9b1a06bbf246a8ed0102b7a63b8fef57759f90a28"
+    },
+    {
+      "path": "crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests.rs",
+      "sha256": "a0dc47ae6ede083396ea65a43dceac7dbde339cf9c358ead69b6f5ae494a2cfb"
+    },
+    {
+      "path": "crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests/fit_content_calc_subtraction.rs",
+      "sha256": "88901dfbe217ce0d58fea05b6a3231a182a583b98bbee97aca067681aa3a7174"
+    },
+    {
+      "path": "crates/spinon-style/src/stylo_dom/cascade/snapshot/computed_css_math.rs",
+      "sha256": "6702d7e56945d7402d36f42fd4da3884767b76b44757306a23e60b587da165a3"
+    },
+    {
+      "path": "platforms/android/app/src/c11_4_fit_content_calc_fixture_test/java/dev/spinon/bootstrap/C114FitContentCalcRecoveryFixture.java",
+      "sha256": "aa1eb705aa87d260a2e2045bdca5adc9c0cd20ade25fcb7d23b0135c1ef3adaf"
+    },
+    {
+      "path": "platforms/ios/Sources/AppDelegate.swift",
+      "sha256": "055186142619d9f0193f137390eba8f56dc853933b3ad78a24f13110f10d8035"
+    },
+    {
+      "path": "tests/fixtures/css/c11/root-html-fit-content-calc-subtraction-runtime.html",
+      "sha256": "f4e4b2f8362b1d14a8fb554985e2cbd20b237f59cc839c0d14432b0256e8d70c"
+    }
+  ]
+}

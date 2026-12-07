@@ -1173,7 +1173,7 @@ fn track_size_with_root_html_bounded_minmax(
                 ) => value.is_finite() && *value >= 0.0,
                 ComputedCssGridTrackSize::FitContent(
                     ComputedCssGridTrackLengthPercentage::Calc(expression),
-                ) => expression.is_root_html_supported_length_percentage_calc(),
+                ) => root_html_fit_content_calc_is_supported(expression),
                 _ => false,
             };
             if allow_root_html_fit_content && !root_html_fit_content_is_supported {
@@ -1299,11 +1299,16 @@ fn root_html_explicit_track_is_supported(track: &ComputedCssGridTrackSize) -> bo
             ComputedCssGridTrackLengthPercentage::LengthPx(value)
             | ComputedCssGridTrackLengthPercentage::Percentage(value) => finite_nonnegative(*value),
             ComputedCssGridTrackLengthPercentage::Calc(expression) => {
-                expression.is_root_html_supported_length_percentage_calc()
+                root_html_fit_content_calc_is_supported(expression)
             }
         },
         ComputedCssGridTrackSize::Calc(_) => false,
     }
+}
+
+fn root_html_fit_content_calc_is_supported(expression: &ComputedCssMath) -> bool {
+    expression.is_root_html_supported_length_percentage_calc()
+        || expression.is_root_html_supported_fit_content_subtraction_calc()
 }
 
 fn auto_repeat_track_has_supported_fixed_size(track: &ComputedCssGridTrackSize) -> bool {

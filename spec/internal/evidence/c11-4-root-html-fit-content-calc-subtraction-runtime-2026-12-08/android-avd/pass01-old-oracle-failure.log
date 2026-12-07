@@ -1,0 +1,2 @@
+--------- beginning of main
+12-08 05:36:32.394 10270 10289 E SpinonBootstrap: SPINON_C114_FIT_CONTENT_CALC_RECOVERY status=-11 cyclic-column grid item frame component 2: actual=21.0, expected=29.0 ± 0.02 CSS px

@@ -1,0 +1,53 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/build/spinon-style/1923a12503a4715c/out/spinon_style-1923a12503a4715c)
+
+running 2 tests
+test stylo_dom::cascade::runtime_grid_tests::fit_content_calc_subtraction::root_html_text_paint_profile_preserves_canonical_fit_content_subtraction ... ok
+test stylo_dom::cascade::runtime_grid_tests::fit_content_calc_subtraction::fit_content_calc_subtraction_normalizes_equivalent_terms ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 291 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/13b0639597c75eeb/out/spinon_style_to_layout-13b0639597c75eeb)
+
+running 5 tests
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::admits_only_the_single_cyclic_column_calc_track_with_auto_row ... ok
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::accepts_and_projects_canonical_percentage_minus_length_calc ... ok
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::admits_calc_track_with_one_positive_fixed_opposite_axis ... ok
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::reports_the_axis_that_contains_fit_content_calc ... ok
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::rejects_negative_calc_and_grid_neighbors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 486 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/78e9dfe5fef4ddb7/out/spinon_layout-78e9dfe5fef4ddb7)
+
+running 9 tests
+test grid::root_html_fit_content_calc::tests::root_html_calc_profile_rejects_grid_item_self_alignment_and_order ... ok
+test grid::root_html_fit_content_calc::tests::root_html_calc_profile_rejects_content_constraints_and_nonstatic_positioning ... ok
+test grid::root_html_fit_content_calc::tests::fit_content_calc_detection_does_not_match_other_track_kinds ... ok
+test grid::root_html_fit_content_calc::tests::root_html_calc_profile_accepts_only_unqualified_start_container_alignment ... ok
+test grid::root_html_fit_content_calc::tests::fixed_opposite_axis_admission_requires_one_calc_track_and_one_fixed_track ... ok
+test grid::root_html_fit_content_calc::tests::intrinsic_calc_admission_requires_one_fit_content_column_and_one_auto_row ... ok
+test grid::root_html_fit_content_calc::tests::rejects_missing_owner_and_axis_mismatched_fit_content_calc_bindings ... ok
+test grid::root_html_fit_content_calc::tests::validates_fit_content_calc_for_each_grid_axis_and_rejects_wrong_shapes ... ok
+test grid::root_html_fit_content_calc::tests::rejects_negative_nested_nonfinite_and_extra_calc_terms ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 579 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/78e9dfe5fef4ddb7/out/spinon_layout-78e9dfe5fef4ddb7)
+
+running 1 test
+test grid_fit_content_auto_min_floor_oracle_tests::fit_content_auto_minimum_floor_uses_contribution_above_argument ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 587 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 1 test
+test session::tests::root_html_grid_fit_content_calc_subtraction::parsed_root_html_fit_content_calc_subtraction_matches_chrome_geometry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 751 filtered out; finished in 0.24s
+

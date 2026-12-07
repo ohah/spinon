@@ -1,0 +1,22 @@
+{
+  "observed_on": "2026-12-08",
+  "tool": "agent-browser",
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "scope": "Supplementary browser observation of Chromium's maximum CSS layout value; not a Spinon runtime or supported-scene result.",
+  "input": {
+    "grid_template_columns": "fit-content(calc(3e38% - 4px))",
+    "grid_width_css_px": 40,
+    "content_width_css_px": 40000000,
+    "content_min_width_css_px": 0
+  },
+  "observed": {
+    "computed_grid_template_columns": "3.35544e+07px",
+    "grid_frame_css_px": [0, 0, 40, 20],
+    "item_frame_css_px": [0, 0, 33554428, 20]
+  },
+  "limitations": [
+    "The browser identifies as HeadlessChrome/158.0.0.0; this is not the pinned Google Chrome 158.0.8127.108 executable used for the primary oracle.",
+    "This is not included in the seven accepted RuntimeSession scenes or the eight primary Chrome oracle rows.",
+    "The bounded Spinon content fixture has a 50px fixed content child, so a cap at the CSS layout ceiling cannot become its used track size."
+  ]
+}
