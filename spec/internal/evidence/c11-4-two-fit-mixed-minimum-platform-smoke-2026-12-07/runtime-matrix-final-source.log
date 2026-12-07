@@ -1,0 +1,124 @@
+   Compiling spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+   Compiling spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+   Compiling spinon-image v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-image)
+   Compiling spinon-style-to-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-render)
+   Compiling spinon-runtime v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-runtime)
+    Finished `release` profile [optimized] target(s) in 23.75s
+     Running unittests src/lib.rs (target/release/build/spinon-runtime/2cbda88db51a4d75/out/spinon_runtime-2cbda88db51a4d75)
+
+running 8 tests
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_01_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_02_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_03_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_04_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_01_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_02_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_03_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_04_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_05_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_06_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_07_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_08_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_05_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_07_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_08_matches_chrome ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_06_matches_chrome ... ok
+
+successes:
+
+---- session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_01_matches_chrome stdout ----
+two-fit mixed RuntimeSession track lists: 10 / 60; scenes=1920; max raw trace delta=0.012178421 CSS px
+two-fit mixed RuntimeSession track lists: 20 / 60; scenes=3840; max raw trace delta=0.012178421 CSS px
+two-fit mixed RuntimeSession track lists: 30 / 60; scenes=5760; max raw trace delta=0.012178421 CSS px
+two-fit mixed RuntimeSession track lists: 40 / 60; scenes=7680; max raw trace delta=0.012178421 CSS px
+two-fit mixed RuntimeSession track lists: 50 / 60; scenes=9600; max raw trace delta=0.012178421 CSS px
+two-fit mixed RuntimeSession track lists: 60 / 60; scenes=11520; max raw trace delta=0.012178421 CSS px
+
+---- session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_02_matches_chrome stdout ----
+two-fit mixed RuntimeSession track lists: 70 / 120; scenes=1920; max raw trace delta=0.010673523 CSS px
+two-fit mixed RuntimeSession track lists: 80 / 120; scenes=3840; max raw trace delta=0.010673523 CSS px
+two-fit mixed RuntimeSession track lists: 90 / 120; scenes=5760; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 100 / 120; scenes=7680; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 110 / 120; scenes=9600; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 120 / 120; scenes=11520; max raw trace delta=0.01599884 CSS px
+
+---- session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_03_matches_chrome stdout ----
+two-fit mixed RuntimeSession track lists: 130 / 180; scenes=1920; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 140 / 180; scenes=3840; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 150 / 180; scenes=5760; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 160 / 180; scenes=7680; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 170 / 180; scenes=9600; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 180 / 180; scenes=11520; max raw trace delta=0.01599884 CSS px
+
+---- session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_04_matches_chrome stdout ----
+two-fit mixed RuntimeSession track lists: 190 / 240; scenes=1920; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 200 / 240; scenes=3840; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 210 / 240; scenes=5760; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 220 / 240; scenes=7680; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 230 / 240; scenes=9600; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 240 / 240; scenes=11520; max raw trace delta=0.01599884 CSS px
+
+---- session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_05_matches_chrome stdout ----
+two-fit mixed RuntimeSession track lists: 250 / 300; scenes=1920; max raw trace delta=0.010673523 CSS px
+two-fit mixed RuntimeSession track lists: 260 / 300; scenes=3840; max raw trace delta=0.015602112 CSS px
+two-fit mixed RuntimeSession track lists: 270 / 300; scenes=5760; max raw trace delta=0.015602112 CSS px
+two-fit mixed RuntimeSession track lists: 280 / 300; scenes=7680; max raw trace delta=0.015602112 CSS px
+two-fit mixed RuntimeSession track lists: 290 / 300; scenes=9600; max raw trace delta=0.01599884 CSS px
+two-fit mixed RuntimeSession track lists: 300 / 300; scenes=11520; max raw trace delta=0.01599884 CSS px
+
+---- session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_07_matches_chrome stdout ----
+two-fit mixed RuntimeSession track lists: 370 / 420; scenes=1920; max raw trace delta=0.015991211 CSS px
+two-fit mixed RuntimeSession track lists: 380 / 420; scenes=3840; max raw trace delta=0.015991211 CSS px
+two-fit mixed RuntimeSession track lists: 390 / 420; scenes=5760; max raw trace delta=0.015991211 CSS px
+two-fit mixed RuntimeSession track lists: 400 / 420; scenes=7680; max raw trace delta=0.015991211 CSS px
+two-fit mixed RuntimeSession track lists: 410 / 420; scenes=9600; max raw trace delta=0.015991211 CSS px
+two-fit mixed RuntimeSession track lists: 420 / 420; scenes=11520; max raw trace delta=0.015991211 CSS px
+
+---- session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_08_matches_chrome stdout ----
+two-fit mixed RuntimeSession track lists: 430 / 480; scenes=1920; max raw trace delta=0.010665894 CSS px
+two-fit mixed RuntimeSession track lists: 440 / 480; scenes=3840; max raw trace delta=0.015594482 CSS px
+two-fit mixed RuntimeSession track lists: 450 / 480; scenes=5760; max raw trace delta=0.015594482 CSS px
+two-fit mixed RuntimeSession track lists: 460 / 480; scenes=7680; max raw trace delta=0.015594482 CSS px
+two-fit mixed RuntimeSession track lists: 470 / 480; scenes=9600; max raw trace delta=0.015594482 CSS px
+two-fit mixed RuntimeSession track lists: 480 / 480; scenes=11520; max raw trace delta=0.015594482 CSS px
+
+---- session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_06_matches_chrome stdout ----
+two-fit mixed RuntimeSession track lists: 310 / 360; scenes=1920; max raw trace delta=0.020835876 CSS px
+two-fit mixed RuntimeSession track lists: 320 / 360; scenes=3840; max raw trace delta=0.020835876 CSS px
+two-fit mixed RuntimeSession track lists: 330 / 360; scenes=5760; max raw trace delta=0.020835876 CSS px
+two-fit mixed RuntimeSession track lists: 340 / 360; scenes=7680; max raw trace delta=0.020835876 CSS px
+two-fit mixed RuntimeSession track lists: 350 / 360; scenes=9600; max raw trace delta=0.020835876 CSS px
+two-fit mixed RuntimeSession track lists: 360 / 360; scenes=11520; max raw trace delta=0.020835876 CSS px
+
+
+successes:
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_01_matches_chrome
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_02_matches_chrome
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_03_matches_chrome
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_04_matches_chrome
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_05_matches_chrome
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_06_matches_chrome
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_07_matches_chrome
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::chunks::parsed_root_html_two_fit_mixed_minimum_chunk_08_matches_chrome
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 741 filtered out; finished in 672.61s
+
+     Running tests/priority_policy_comparison.rs (target/release/build/spinon-runtime/af7c378757b00a5a/out/priority_policy_comparison-af7c378757b00a5a)
+
+running 0 tests
+
+successes:
+
+successes:
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/s03_node_lifecycle_contract.rs (target/release/build/spinon-runtime/c796c479ee7673e8/out/s03_node_lifecycle_contract-c796c479ee7673e8)
+
+running 0 tests
+
+successes:
+
+successes:
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s

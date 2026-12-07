@@ -1,6 +1,8 @@
 use super::*;
 #[path = "root_html_fit_content_auto_rows/line_names.rs"]
 mod line_names;
+#[path = "root_html_fit_content_auto_rows/mixed_auto_minimum.rs"]
+mod mixed_auto_minimum;
 #[path = "root_html_fit_content_auto_rows/profiles.rs"]
 mod profiles;
 #[path = "root_html_fit_content_auto_rows/repeated_text.rs"]
@@ -105,6 +107,17 @@ pub(super) fn validate_root_html_fit_content_auto_rows_contract(
         .flatten();
     let repeated_text_span_profile = repeated_text_span_rows
         .is_some_and(|rows| supports_repeated_span_fit_positions(tracks, rows));
+    let two_fit_zero_minimum_candidate = two_fit_span_track_list
+        && repeated_text_span_profile
+        && mixed_auto_minimum::span_items_include_zero_minimum(input, index, &visible_children);
+    if two_fit_zero_minimum_candidate
+        && !mixed_auto_minimum::supports_mixed_minimum_cap_pair(tracks)
+    {
+        return Err(LayoutError::UnsupportedGridContainerStyle {
+            node,
+            property: "C11.4 two-fit mixed-minimum cap pair",
+        });
+    }
     let three_fit_mixed_minimum_track_list =
         profiles::supports_three_fit_mixed_minimum_row_span_track_list(tracks);
     let three_fit_mixed_border_box = three_fit_mixed_minimum_track_list
@@ -335,7 +348,8 @@ pub(super) fn validate_root_html_fit_content_auto_rows_contract(
     let first_id = visible_children[0];
     let first = &input.nodes[index[&first_id]];
     // Control item의 0px 조건은 uniform/mixed auto-minimum 후보에만 적용한다.
-    let first_span_minimum_is_supported = !repeated_text_span_auto_minimum_candidate
+    let first_span_minimum_is_supported = !two_fit_zero_minimum_candidate
+        && !repeated_text_span_auto_minimum_candidate
         || first.style.min_height == LayoutDimension::Fixed(0.0);
     let fixed_item_is_supported = |item: &crate::LayoutNode, height, allow_zero_min_height| {
         item.style.display == LayoutDisplay::Block

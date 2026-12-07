@@ -22,6 +22,8 @@ mod five_fit_span;
 pub(super) mod root_html_auto_repeat;
 #[path = "grid_values/six_fit_span.rs"]
 mod six_fit_span;
+#[path = "grid_values/two_fit_mixed_minimum_caps.rs"]
+mod two_fit_mixed_minimum_caps;
 
 pub(super) const MAX_GRID_TEMPLATE_AREAS_METADATA_BYTES: usize = 1024 * 1024;
 const MAX_COMBINED_GRID_LINE_AREA_METADATA_BYTES: usize = 1024 * 1024;
@@ -893,6 +895,16 @@ pub(super) fn root_html_fit_content_auto_rows_with_six_member_span_intrinsic_tra
         &grid.auto_rows,
         ComputedCssGridAutoRows::TrackList(tracks)
             if root_html_fit_content_repeated_min_max_content_auto_span_track_list(tracks)
+    )
+}
+
+pub(super) fn root_html_fit_content_auto_rows_with_two_fit_mixed_minimum_caps(
+    grid: &ComputedCssGridLayout,
+) -> bool {
+    matches!(
+        &grid.auto_rows,
+        ComputedCssGridAutoRows::TrackList(tracks)
+            if two_fit_mixed_minimum_caps::supports_only_precompared_pairs(tracks)
     )
 }
 
