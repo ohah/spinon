@@ -656,7 +656,7 @@ fn c11_1_root_html_default_runtime_rejects_out_of_scope_author_grid_inputs() {
         assert_eq!(
             result.error.as_ref().map(|error| error.code),
             Some(expected_code),
-            "out-of-scope case={name} should keep the expected rejection code"
+            "out-of-scope case={name} should keep the expected rejection code; result={result:?}"
         );
         assert!(
             result.completed.is_none(),

@@ -1,0 +1,14 @@
+Android 기본 Debug APK DEX/native fixture 경계 검사
+apk=platforms/android/app/build/outputs/apk/debug/app-debug.apk
+apk_sha256=cb94cdadb08003a0daf952be049ff6927db8299fa087d9fd562d46a9e9aca409
+native_path=lib/arm64-v8a/libspinon_bootstrap.so
+native_sha256=8d5a2ad935a856280657b0757cf5f5309a5e1bdefd6400383e3da462e7422226
+native_marker_count[spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery]=0
+native_marker_count[root_html_fit_content_calc_recovery=pass]=0
+native_marker_count[equivalent-author-order]=0
+classes.dex_sha256=1f92211693e2c048106f48a778d600aa412f19e805f64ae4d3620d177dac312a
+classes.dex_fixture_class_or_route_descriptor_hits=0
+classes.dex_dexdump_exit=0
+classes2.dex_sha256=43c1eff8b384a4e5bb88b4c5076e86d71048481231dcb5a3305df1e9d393af97
+classes2.dex_fixture_class_or_route_descriptor_hits=0
+classes2.dex_dexdump_exit=0

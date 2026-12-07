@@ -328,25 +328,28 @@ fn is_supported_expression(expression: &LayoutCssMath) -> bool {
     let LayoutCssMath::Sum(terms) = expression else {
         return false;
     };
-    if terms.len() != 2 {
-        return false;
-    }
-    let mut has_length = false;
-    let mut has_percentage = false;
-    for term in terms {
-        match term {
-            LayoutCssMath::LengthPx(value) if value.is_finite() && *value >= 0.0 && !has_length => {
-                has_length = true;
-            }
-            LayoutCssMath::Percentage(value)
-                if value.is_finite() && *value >= 0.0 && !has_percentage =>
-            {
-                has_percentage = true;
-            }
-            _ => return false,
+    match terms.as_slice() {
+        [
+            LayoutCssMath::LengthPx(length),
+            LayoutCssMath::Percentage(percentage),
+        ]
+        | [
+            LayoutCssMath::Percentage(percentage),
+            LayoutCssMath::LengthPx(length),
+        ] => finite_nonnegative(*length) && finite_nonnegative(*percentage),
+        [
+            LayoutCssMath::Percentage(percentage),
+            LayoutCssMath::Negate(length),
+        ] => {
+            finite_nonnegative(*percentage)
+                && matches!(length.as_ref(), LayoutCssMath::LengthPx(value) if finite_nonnegative(*value))
         }
+        _ => false,
     }
-    has_length && has_percentage
+}
+
+fn finite_nonnegative(value: f32) -> bool {
+    value.is_finite() && value >= 0.0
 }
 
 fn has_text_content(input: &crate::LayoutInput, node: NodeId) -> bool {

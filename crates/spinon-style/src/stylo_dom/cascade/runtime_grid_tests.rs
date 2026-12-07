@@ -173,6 +173,8 @@ mod auto_repeat_calc_neighbor;
 mod auto_repeat_fixed_maximum;
 #[path = "runtime_grid_tests/auto_repeat_percentage_maximum.rs"]
 mod auto_repeat_percentage_maximum;
+#[path = "runtime_grid_tests/fit_content_calc_subtraction.rs"]
+mod fit_content_calc_subtraction;
 #[path = "runtime_grid_tests/fixed_repeat_auto_repeat.rs"]
 mod fixed_repeat_auto_repeat;
 #[path = "runtime_grid_tests/fixed_repeat_line_names.rs"]

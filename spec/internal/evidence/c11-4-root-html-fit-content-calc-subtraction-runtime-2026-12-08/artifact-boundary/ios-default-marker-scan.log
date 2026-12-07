@@ -1,0 +1,14 @@
+iOS 기본 build fixture 경계 검사
+path=build/spinon/iphonesimulator/libspinon_ffi.a
+sha256=c7849436f0699cb0a683214d5ed5d8084ca166c4d9498390136f17b36cef96ca
+marker_count[spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery]=0
+marker_count[root_html_fit_content_calc_recovery=pass]=0
+marker_count[equivalent-author-order]=0
+marker_count[SPINON_C114_FIT_CONTENT_CALC_RECOVERY]=0
+
+path=build/spinon/DerivedData/Build/Products/Debug-iphonesimulator/SpinonBootstrap.app/SpinonBootstrap
+sha256=c2d06ff5ef573ad8d5915efefe36b058075fefddb8ffb024c88b36e6bf5e13a2
+marker_count[spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery]=0
+marker_count[root_html_fit_content_calc_recovery=pass]=0
+marker_count[equivalent-author-order]=0
+marker_count[SPINON_C114_FIT_CONTENT_CALC_RECOVERY]=0

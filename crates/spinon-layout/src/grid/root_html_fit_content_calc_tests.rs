@@ -24,18 +24,32 @@ fn supported_value(id: u32, node: NodeId, property: LayoutCssMathProperty) -> La
     }
 }
 
+fn supported_subtraction_value(
+    id: u32,
+    node: NodeId,
+    property: LayoutCssMathProperty,
+) -> LayoutCssMathValue {
+    LayoutCssMathValue {
+        expression: LayoutCssMath::Sum(vec![
+            LayoutCssMath::Percentage(0.5),
+            LayoutCssMath::Negate(Box::new(LayoutCssMath::LengthPx(4.0))),
+        ]),
+        ..supported_value(id, node, property)
+    }
+}
+
 #[test]
 fn validates_fit_content_calc_for_each_grid_axis_and_rejects_wrong_shapes() {
     let columns = [calc_track(1)];
     let rows = [calc_track(2)];
     let values = [
         supported_value(1, node(), LayoutCssMathProperty::GridTemplateColumns),
-        supported_value(2, node(), LayoutCssMathProperty::GridTemplateRows),
+        supported_subtraction_value(2, node(), LayoutCssMathProperty::GridTemplateRows),
     ];
     let css_math = root_html_column::index_css_math(&values).unwrap();
 
     validate_tracks(node(), &columns, &rows, &css_math)
-        .expect("each calc must match its grid axis and contain one length plus percentage");
+        .expect("calc tracks must match their axes and use an allowed length-percentage sum");
 
     let invalid = LayoutCssMathValue {
         expression: LayoutCssMath::Sum(vec![
@@ -114,6 +128,28 @@ fn rejects_negative_nested_nonfinite_and_extra_calc_terms() {
             crate::LayoutCssMath::LengthPx(-1.0),
         ]),
         crate::LayoutCssMath::Sum(vec![
+            crate::LayoutCssMath::Negate(Box::new(crate::LayoutCssMath::LengthPx(1.0))),
+            crate::LayoutCssMath::Percentage(0.5),
+        ]),
+        crate::LayoutCssMath::Sum(vec![
+            crate::LayoutCssMath::Percentage(0.5),
+            crate::LayoutCssMath::Negate(Box::new(crate::LayoutCssMath::LengthPx(-1.0))),
+        ]),
+        crate::LayoutCssMath::Sum(vec![
+            crate::LayoutCssMath::Percentage(0.5),
+            crate::LayoutCssMath::Negate(Box::new(crate::LayoutCssMath::Percentage(0.1))),
+        ]),
+        crate::LayoutCssMath::Sum(vec![
+            crate::LayoutCssMath::Percentage(0.5),
+            crate::LayoutCssMath::Negate(Box::new(crate::LayoutCssMath::LengthPx(f32::INFINITY))),
+        ]),
+        crate::LayoutCssMath::Sum(vec![
+            crate::LayoutCssMath::Percentage(0.5),
+            crate::LayoutCssMath::Negate(Box::new(crate::LayoutCssMath::Negate(Box::new(
+                crate::LayoutCssMath::LengthPx(1.0),
+            )))),
+        ]),
+        crate::LayoutCssMath::Sum(vec![
             crate::LayoutCssMath::Percentage(-0.5),
             crate::LayoutCssMath::LengthPx(1.0),
         ]),
@@ -129,10 +165,6 @@ fn rejects_negative_nested_nonfinite_and_extra_calc_terms() {
             crate::LayoutCssMath::Percentage(0.5),
             crate::LayoutCssMath::LengthPx(1.0),
             crate::LayoutCssMath::Number(1.0),
-        ]),
-        crate::LayoutCssMath::Sum(vec![
-            crate::LayoutCssMath::Percentage(0.5),
-            crate::LayoutCssMath::Negate(Box::new(crate::LayoutCssMath::LengthPx(1.0))),
         ]),
     ] {
         let values = [LayoutCssMathValue {

@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html, body { margin: 0; padding: 0; }
+.scene { display: grid; margin: 0; padding: 0; gap: 0; align-content: start; justify-content: start; }
+.item { min-width: 0; min-height: 0; margin: 0; padding: 0; }
+.content { margin: 0; padding: 0; }
+</style>
+<div id="cyclic-column" class="scene" style="width:max-content;height:20px;grid-template-columns:fit-content(calc(50% - 4px));grid-template-rows:auto;background-color:#101820"><div id="cyclic-column-item" class="item" style="background-color:#e5484d"><div id="cyclic-column-content" class="content" style="width:50px;height:20px;background-color:#f97316"></div></div></div>
+<div id="cyclic-row" class="scene" style="width:20px;height:max-content;grid-template-columns:20px;grid-template-rows:fit-content(calc(50% - 2px));background-color:#1f2937"><div id="cyclic-row-item" class="item" style="background-color:#06b6d4"><div id="cyclic-row-content" class="content" style="width:20px;height:40px;background-color:#22c55e"></div></div></div>
+<div id="definite-column" class="scene" style="width:40px;height:20px;grid-template-columns:fit-content(calc(50% - 4px));grid-template-rows:20px;background-color:#334155"><div id="definite-column-item" class="item" style="background-color:#a855f7"><div id="definite-column-content" class="content" style="width:50px;height:20px;background-color:#ec4899"></div></div></div>
+<div id="definite-small" class="scene" style="width:10px;height:20px;grid-template-columns:fit-content(calc(50% - 4px));grid-template-rows:20px;background-color:#475569"><div id="definite-small-item" class="item" style="background-color:#facc15"><div id="definite-small-content" class="content" style="width:20px;height:20px;background-color:#84cc16"></div></div></div>
+<div id="zero-cap" class="scene" style="width:10px;height:20px;grid-template-columns:fit-content(calc(40% - 4px));grid-template-rows:20px;background-color:#111827"><div id="zero-cap-item" class="item" style="background-color:#3b82f6"><div id="zero-cap-content" class="content" style="width:20px;height:20px;background-color:#f43f5e"></div></div></div>
+<div id="negative-cap" class="scene" style="width:10px;height:20px;grid-template-columns:fit-content(calc(20% - 4px));grid-template-rows:20px;background-color:#1e293b"><div id="negative-cap-item" class="item" style="background-color:#10b981"><div id="negative-cap-content" class="content" style="width:20px;height:20px;background-color:#eab308"></div></div></div>
+<div id="equivalent-author-order" class="scene" style="width:40px;height:20px;grid-template-columns:fit-content(calc(-4px + 50%));grid-template-rows:20px;background-color:#3730a3"><div id="equivalent-author-order-item" class="item" style="background-color:#c084fc"><div id="equivalent-author-order-content" class="content" style="width:50px;height:20px;background-color:#f9a8d4"></div></div></div>

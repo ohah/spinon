@@ -2196,8 +2196,13 @@ fn root_html_fit_content_calc_track_is_supported(track: &ComputedCssGridTrackSiz
         track,
         ComputedCssGridTrackSize::FitContent(
             ComputedCssGridTrackLengthPercentage::Calc(expression)
-        ) if expression.is_root_html_supported_length_percentage_calc()
+        ) if is_supported_root_html_fit_content_calc(expression)
     )
+}
+
+fn is_supported_root_html_fit_content_calc(expression: &ComputedCssMath) -> bool {
+    expression.is_root_html_supported_length_percentage_calc()
+        || expression.is_root_html_supported_fit_content_subtraction_calc()
 }
 
 pub(super) fn root_html_fit_content_calc_candidate(grid: &ComputedCssGridLayout) -> bool {
@@ -2210,7 +2215,7 @@ pub(super) fn root_html_fit_content_calc_intrinsic_candidate(grid: &ComputedCssG
         grid.columns.as_slice(),
         [ComputedCssGridTrackSize::FitContent(
             ComputedCssGridTrackLengthPercentage::Calc(expression)
-        )] if expression.is_root_html_supported_length_percentage_calc()
+        )] if is_supported_root_html_fit_content_calc(expression)
     ) && grid.rows.as_slice() == [ComputedCssGridTrackSize::Auto]
         && root_html_fit_content_calc_base_shape(grid)
 }
@@ -2225,7 +2230,7 @@ pub(super) fn root_html_fit_content_calc_cyclic_row_candidate(
         grid.rows.as_slice(),
         [ComputedCssGridTrackSize::FitContent(
             ComputedCssGridTrackLengthPercentage::Calc(expression)
-        )] if expression.is_root_html_supported_length_percentage_calc()
+        )] if is_supported_root_html_fit_content_calc(expression)
     ) && root_html_fit_content_calc_base_shape(grid)
 }
 
@@ -2235,7 +2240,7 @@ fn root_html_fit_content_calc_fixed_candidate(grid: &ComputedCssGridLayout) -> b
             tracks,
             [ComputedCssGridTrackSize::FitContent(
                 ComputedCssGridTrackLengthPercentage::Calc(expression)
-            )] if expression.is_root_html_supported_length_percentage_calc()
+            )] if is_supported_root_html_fit_content_calc(expression)
         )
     };
     let fixed_fixture_track = |tracks: &[ComputedCssGridTrackSize]| {

@@ -37,14 +37,14 @@ public final class C114FitContentCalcRecoveryFixture {
                     : new String(bytes, StandardCharsets.UTF_8);
             boolean passed = report.contains("status=0")
                     && report.contains("root_html_fit_content_calc_recovery=pass")
-                    && report.contains("scenes=4")
+                    && report.contains("scenes=7")
                     && report.contains("same_runtime_session=1");
             Log.i(TAG, "SPINON_C114_FIT_CONTENT_CALC_RECOVERY status="
                     + (passed ? "pass " : "fail ") + report);
             activity.runOnUiThread(() -> {
                 if (!activity.isFinishing() && !activity.isDestroyed()) {
                     String visibleReport = passed
-                            ? "PASS\n\n4개 장면을 같은 RuntimeSession에서 확인했습니다.\n"
+                            ? "PASS\n\n7개 장면을 같은 RuntimeSession에서 확인했습니다.\n"
                                     + "잘못된 revision 2 뒤 revision 3으로 복구했습니다.\n"
                                     + "전체 geometry는 Logcat 로그에 기록했습니다."
                             : "FAIL\n\n" + report;

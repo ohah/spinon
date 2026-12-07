@@ -11,7 +11,8 @@ use crate::v8::{
 #[cfg(any(
     feature = "c14-1-live-v8-fixture-test",
     feature = "c11-1-grid-column-flow-mixed-cross-axis-fixture-test",
-    feature = "c11-1-grid-intrinsic-tracks-fixture-test"
+    feature = "c11-1-grid-intrinsic-tracks-fixture-test",
+    feature = "c11-4-grid-track-sizing-fixture-test"
 ))]
 use spinon_core::HostDocumentSnapshot;
 pub use spinon_core::TaskPriority;
@@ -196,7 +197,8 @@ enum Command {
     #[cfg(any(
         feature = "c14-1-live-v8-fixture-test",
         feature = "c11-1-grid-column-flow-mixed-cross-axis-fixture-test",
-        feature = "c11-1-grid-intrinsic-tracks-fixture-test"
+        feature = "c11-1-grid-intrinsic-tracks-fixture-test",
+        feature = "c11-4-grid-track-sizing-fixture-test"
     ))]
     SnapshotDocumentForFixture {
         reply: SyncSender<Result<HostDocumentSnapshot, String>>,
@@ -664,7 +666,8 @@ impl RuntimeSession {
     #[cfg(any(
         feature = "c14-1-live-v8-fixture-test",
         feature = "c11-1-grid-column-flow-mixed-cross-axis-fixture-test",
-        feature = "c11-1-grid-intrinsic-tracks-fixture-test"
+        feature = "c11-1-grid-intrinsic-tracks-fixture-test",
+        feature = "c11-4-grid-track-sizing-fixture-test"
     ))]
     pub fn snapshot_document_for_runtime_fixture(&self) -> Result<HostDocumentSnapshot, String> {
         let receiver = {

@@ -8,9 +8,11 @@
 
 구현 PR [#1394](https://github.com/ohah/spinon/pull/1394)은 `2026-12-07T07:36:15Z` Rebase and merge됐고 merge SHA는 `48e0c2830ad97a17568d13107ef017d1a6f5dfcb`다. Chrome 157 RuntimeSession matrix 92,160/92,160 scene·480/480 track list·8/8 chunk가 실패 0으로 끝났고, 최대 raw row trace delta는 0.020835876 CSS px다. Android API 37 ARM64 AVD와 iPhone 17 Pro/iOS 26.2 Simulator의 고정 fixture app smoke는 새 launch marker 4/4다. 전체 C11.4/C11 완료, 전체 CSS Grid, WPT 적합성이나 모바일 surface pixel parity는 뜻하지 않는다. GitHub checks는 0개이며 CI green으로 기록하지 않는다. 공식 `78/214`, C11.4/C11 미완료, 내부 계약 `0.1.0`은 유지한다. [구현 계획과 범위](./c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum.md) · [실행·시각 근거](../spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/README.md) · [merge PR](https://github.com/ohah/spinon/pull/1394).
 
-## 다음 계획 후보 · parsed Root HTML `fit-content(calc(% - px))`
+## 진행 중인 제한 후보 · parsed Root HTML `fit-content(calc(% - px))`
 
-Chrome 158은 `% - px` CSS `calc()` 입력을 cyclic column·row와 definite column에서 각각 계산하고, 0/음수 cap은 used track 0px로 둔다. 별도 fixed-minimum control은 `16px` cap보다 큰 `50px` minimum contribution을 유지한다. Stylo는 `calc(50% - 4px)`와 동등한 `calc(-4px + 50%)`를 같은 canonical `Sum(Percentage, Negate(LengthPx))` AST로 정규화한다. 따라서 두 source 표기 모두 허용하고 다른 AST shape는 거부하도록 계획을 수정했다. 계획 hash와 수정 뒤 20개 검토를 고정했으며 product layout 구현은 시작하지 않았다. [계획](./c11-4-root-html-fit-content-calc-subtraction.md) · [계획 검토 pass02 20개](./c11-4-root-html-fit-content-calc-subtraction-plan-review-pass02-20.md) · [Chrome 158 사전 비교](../spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/README.md) · [Stylo AST 관측](../spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/stylo-typed-ast-observation.md). 상위 C11.4/C11은 미완료이며 공식 `78/214`, 내부 계약 `0.1.0`을 유지한다.
+Chrome 158은 `% - px` CSS `calc()` 입력을 cyclic column·row와 definite column에서 각각 계산하고, 0/음수 cap은 used track 0px로 둔다. 별도 fixed-minimum control은 `16px` cap보다 큰 `50px` minimum contribution을 유지한다. Stylo는 `calc(50% - 4px)`와 동등한 `calc(-4px + 50%)`를 같은 canonical `Sum(Percentage, Negate(LengthPx))` AST로 정규화한다. 두 source 표기를 허용하고 다른 AST shape는 거부하도록 계획을 수정했다.
+
+제품 구현을 시작해 일곱 accepted input scene을 기본 `RuntimeSession`에 연결하고, Android API 37 ARM64 AVD와 iPhone 17 Pro/iOS 26.2 Simulator의 opt-in 앱 route에서 같은 세션 revision `1 → 2(거부) → 3(복구)`를 확인했다. Rust focused tests와 기본/fixture artifact 경계도 검사 중이다. 상세 계획, 구현·runtime 검토와 증거는 [C11.4 subtraction 계획](./c11-4-root-html-fit-content-calc-subtraction.md) 및 [실행 evidence](../spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/README.md)에 둔다. 상위 C11.4/C11은 미완료이며 공식 `78/214`, 내부 계약 `0.1.0`을 유지한다.
 
 ## 2026-11-14 병합 bounded feature · one-fit row-span item별 mixed automatic minimum
 

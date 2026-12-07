@@ -1,11 +1,20 @@
 # C11.4 · parsed Root HTML `fit-content(calc(% - px))` 제한 구현 계획
 
-**상태:** 계획 후보. Chrome 158 oracle와 Stylo typed-AST 정규화 관측을 고정했다. 제품 layout·RuntimeSession·Android/iOS 검증은 아직 시작하지 않았다. 기존 양의 `% + px` profile에 정규화된 두 항 `% - px` calc AST만 추가한다. Stylo가 `calc(50% - 4px)`와 `calc(-4px + 50%)`를 같은 AST로 정규화하므로 두 author 표기를 모두 지원 입력으로 취급한다. 일반 author CSS admission, 전체 CSS Grid, WPT 또는 C11.4 완료를 선언하지 않는다. 공식 `78/214`, C11.4/C11 미완료 및 내부 숫자 계약 `0.1.0`을 유지한다.
+**상태:** 제한 구현과 시뮬레이터 검증을 진행했다. 고정된 일곱 입력 장면의 기본 `RuntimeSession` geometry/render 검사, 같은 세션의 잘못된 revision 거부 후 복구, Android API 37 ARM64 AVD와 iPhone 17 Pro/iOS 26.2 Simulator의 opt-in 앱 경로가 통과했다. Android 기본 APK와 iOS 기본 build에서 fixture 전용 payload·진입점이 빠지는 경계도 확인 중이다. 이 slice를 전체 CSS Grid·WPT 또는 C11.4 완료로 취급하지 않는다. 공식 `78/214`, C11.4/C11 미완료 및 내부 숫자 계약 `0.1.0`을 유지한다.
 
 - **기준 profile:** [Root HTML `fit-content(calc())` 제한 구현](./c11-4-cyclic-fit-content-calc-root-html-runtime.md), PR [#1396](https://github.com/ohah/spinon/pull/1396)
 - **비교 모델:** [Chrome 158 여덟 oracle case·음수 cap·minimum floor 근거](../spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/README.md) · [Stylo typed-AST 정규화 관측](../spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/stylo-typed-ast-observation.md)
-- **계획 검토:** 이 파일의 SHA-256에 고정한 [계획 수정 후 실패 관점 검토 20개](./c11-4-root-html-fit-content-calc-subtraction-plan-review-pass02-20.md)
+- **계획 검토:** 이 파일의 SHA-256에 고정한 [구현 증거 반영 후 실패 관점 검토 20개](./c11-4-root-html-fit-content-calc-subtraction-plan-review-pass04-20.md)
+- **구현 검토:** 소스 tree hash에 고정한 [구현·runtime 실패 관점 검토 20개](../spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/implementation-runtime-review-20-pass01.md)
 - **후속 순서:** [C11.4 Grid 순차 계획](./c11-4-grid-track-sizing.md)
+
+## 2026-12-08 구현 진행과 증거
+
+- 기본 parsed `RuntimeSession`에서 일곱 accepted input scene의 canonical calc AST, root/item/content frame, paint bounds와 cascade/layout/render revision key를 Chrome 158 사전 비교값과 대조했다. Chrome의 별도 minimum-contribution floor control은 독립 layout regression으로 유지한다.
+- Android API 37 ARM64 AVD의 opt-in V8 fixture route와 iPhone 17 Pro/iOS 26.2 Simulator의 opt-in V8 fixture route에서 일곱 장면, 같은 세션의 revision `1 → 2(잘못된 두-track 변경 거부) → 3(복구)`를 확인했다. Android 그래픽은 가상 장치 렌더러이며 하드웨어 GPU 측정이 아니다.
+- `spinon-style` 2/2, `spinon-style-to-layout` 5/5, `spinon-layout` 9/9, fixed-minimum floor 1/1, fixture-enabled `spinon-runtime` 1/1 focused tests와 `cargo fmt --all -- --check`를 다시 실행해 통과했다. 변경 밖 기존 Clippy 경고와 허용 범위를 둔 scoped 결과는 evidence에 구분해 기록한다.
+- Android 기본 APK의 DEX와 기본 native library, iOS 기본 build의 archive/app에서 fixture marker 부재를 검사하고 opt-in build를 positive control로 대조한다. 화면 캡처는 앱의 실행 결과 화면이며, iOS Metal surface pixel readback·compositor 이후 pixels·실기기 GPU 결과는 아니다.
+- 실행 로그, 대상 source hash, artifact hash, 20관점 계획·구현 검토는 [실행 evidence와 검토 기록](../spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/README.md)에 연결한다. 이 제한 작업의 PR은 아직 열지 않았다.
 
 ## 목표와 지원 모양
 

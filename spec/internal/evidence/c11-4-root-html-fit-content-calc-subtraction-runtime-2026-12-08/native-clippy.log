@@ -1,0 +1,182 @@
+    Checking spinon-core v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-core)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+error: this `if` guard returns a bool literal and is followed by another
+  --> crates/spinon-style/src/stylesheet_registry/raw_style.rs:75:13
+   |
+75 | /             if !matches!(
+76 | |                 id,
+77 | |                 LonghandId::BorderTopWidth
+78 | |                     | LonghandId::BorderRightWidth
+...  |
+84 | |             true
+   | |________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_bool
+   = note: `-D clippy::needless-bool` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_bool)]`
+help: you can reduce it to
+   |
+75 ~             matches!(
+76 +                 id,
+77 +                 LonghandId::BorderTopWidth
+78 +                     | LonghandId::BorderRightWidth
+79 +                     | LonghandId::BorderBottomWidth
+80 +                     | LonghandId::BorderLeftWidth
+81 +             )
+   |
+
+error: could not compile `spinon-style` (lib) due to 1 previous error
+    Checking spinon-core v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-core)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.79s
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+error: this pattern is unneeded as the `..` pattern can match that element
+  --> crates/spinon-style-to-layout/src/projection/style_values/grid_placement_values/named_line/implicit.rs:59:36
+   |
+59 |             Placement::SpanNamed { name: _, .. },
+   |                                    ^^^^^^^^^ help: remove it
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unneeded_wildcard_pattern
+   = note: `-D clippy::unneeded-wildcard-pattern` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::unneeded_wildcard_pattern)]`
+
+error: could not compile `spinon-style-to-layout` (lib) due to 1 previous error
+    Checking spinon-core v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-core)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.78s
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.73s
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.28s
+    Checking spinon-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-render)
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Checking spinon-image v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-image)
+error: using `chunks_exact` with a constant chunk size
+   --> crates/spinon-image/src/decode.rs:240:29
+    |
+240 |             for pair in row.chunks_exact(2) {
+    |                             ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<2>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+    = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
+
+error: using `chunks_exact` with a constant chunk size
+   --> crates/spinon-image/src/decode.rs:245:30
+    |
+245 |             for pixel in row.chunks_exact(3) {
+    |                              ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<3>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+error: could not compile `spinon-image` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+    Checking spinon-core v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-core)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.78s
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.73s
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.15s
+    Checking spinon-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-render)
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Checking spinon-image v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-image)
+    Checking spinon-style-to-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-render)
+    Checking spinon-runtime v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-runtime)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.77s
+    Checking spinon-core v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-core)
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-render)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-render-wgpu v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-render-wgpu)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+warning: this `if` guard returns a bool literal and is followed by another
+  --> crates/spinon-style/src/stylesheet_registry/raw_style.rs:75:13
+   |
+75 | /             if !matches!(
+76 | |                 id,
+77 | |                 LonghandId::BorderTopWidth
+78 | |                     | LonghandId::BorderRightWidth
+...  |
+84 | |             true
+   | |________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_bool
+   = note: `#[warn(clippy::needless_bool)]` on by default
+help: you can reduce it to
+   |
+75 ~             matches!(
+76 +                 id,
+77 +                 LonghandId::BorderTopWidth
+78 +                     | LonghandId::BorderRightWidth
+79 +                     | LonghandId::BorderBottomWidth
+80 +                     | LonghandId::BorderLeftWidth
+81 +             )
+   |
+
+warning: `spinon-style` (lib) generated 1 warning (run `cargo clippy --fix --lib -p spinon-style -- ` to apply 1 suggestion)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Checking spinon-image v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-image)
+warning: this pattern is unneeded as the `..` pattern can match that element
+  --> crates/spinon-style-to-layout/src/projection/style_values/grid_placement_values/named_line/implicit.rs:59:36
+   |
+59 |             Placement::SpanNamed { name: _, .. },
+   |                                    ^^^^^^^^^ help: remove it
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unneeded_wildcard_pattern
+   = note: `#[warn(clippy::unneeded_wildcard_pattern)]` on by default
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates/spinon-image/src/decode.rs:240:29
+    |
+240 |             for pair in row.chunks_exact(2) {
+    |                             ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<2>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+    = note: `#[warn(clippy::chunks_exact_to_as_chunks)]` on by default
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates/spinon-image/src/decode.rs:245:30
+    |
+245 |             for pixel in row.chunks_exact(3) {
+    |                              ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<3>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+warning: `spinon-image` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p spinon-image -- ` to apply 2 suggestions)
+warning: `spinon-style-to-layout` (lib) generated 1 warning (run `cargo clippy --fix --lib -p spinon-style-to-layout -- ` to apply 1 suggestion)
+    Checking spinon-style-to-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-render)
+    Checking spinon-runtime v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-runtime)
+    Checking spinon-ffi v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-ffi)
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/spinon-ffi/src/runtime_gpu/presentation.rs:27:14
+   |
+27 |             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+27 +             .try_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |
+
+warning: `spinon-ffi` (lib) generated 1 warning (run `cargo clippy --fix --lib -p spinon-ffi -- ` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.04s
