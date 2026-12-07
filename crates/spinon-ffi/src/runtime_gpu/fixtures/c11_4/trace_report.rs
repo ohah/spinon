@@ -911,6 +911,7 @@ mod tests {
                 intrinsic_measurements: vec![measurement].into(),
                 item_inputs: vec![item_input].into(),
                 item_text_layouts: Arc::from([]),
+                text_layout_snapshots: Arc::from([]),
                 item_frames: Arc::from([]),
                 traces: Arc::from([]),
                 fit_content_auto_neighbor: None,
@@ -1024,6 +1025,7 @@ mod tests {
                 auto_repeat_count: Some(2),
                 fixture_percentage_basis: Some(24.0),
             }],
+            row_normalization_trace: None,
             used_columns: Default::default(),
             used_rows: Default::default(),
         };
@@ -1083,10 +1085,12 @@ mod tests {
             intrinsic_measurements: Arc::from([]),
             item_inputs: Arc::from([]),
             item_text_layouts: Arc::from([]),
+            text_layout_snapshots: Arc::from([]),
             item_frames: Arc::from([]),
             traces: vec![LayoutGridTrackSizingTrace {
                 node: NodeId::new(7).unwrap(),
                 passes: Vec::new(),
+                row_normalization_trace: None,
                 used_columns: Default::default(),
                 used_rows: Default::default(),
             }]

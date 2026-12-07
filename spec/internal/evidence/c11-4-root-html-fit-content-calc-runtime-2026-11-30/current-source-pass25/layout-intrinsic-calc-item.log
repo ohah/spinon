@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/78e9dfe5fef4ddb7/out/spinon_layout-78e9dfe5fef4ddb7)
+
+running 5 tests
+test grid_placement::root_html_one_axis_placement::tests::intrinsic_calc_item_rejects_multiple_content_children ... ok
+test grid_placement::root_html_one_axis_placement::tests::intrinsic_calc_item_rejects_nonfixed_content_dimensions ... ok
+test grid_placement::root_html_one_axis_placement::tests::intrinsic_calc_item_rejects_nested_or_decorated_content ... ok
+test grid_placement::root_html_one_axis_placement::tests::intrinsic_calc_item_accepts_one_fixed_block_content_child ... ok
+test grid_placement::root_html_one_axis_placement::tests::intrinsic_calc_item_rejects_nonblock_and_positioned_content ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 583 filtered out; finished in 0.01s

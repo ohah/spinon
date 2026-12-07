@@ -102,6 +102,10 @@ mod cyclic_percentage_auto_repeat;
 mod cyclic_percentage_auto_repeat_rows;
 
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+#[path = "c11_grid_tests/fit_content_calc_profile_scope.rs"]
+mod fit_content_calc_profile_scope;
+
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 #[path = "c11_grid_tests/grid_change_intrinsic_auto_repeat.rs"]
 mod grid_change_intrinsic_auto_repeat;
 

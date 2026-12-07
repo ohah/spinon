@@ -47,6 +47,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         let runUaCascadeProbe = arguments.contains("--spinon-c048-ua-cascade")
         let runC0412RootHtmlFixture = arguments.contains("--spinon-c0412-root-html")
         let runC0412RootHtmlAssetFixture = arguments.contains("--spinon-c0412-root-html-asset")
+#if SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST_1
+        let runC114FitContentCalcRecovery =
+            arguments.contains("--spinon-c114-fit-content-calc-recovery")
+#endif
         let runC124SessionStackCostProbe = arguments.contains("--spinon-c124-session-stack-cost")
         let runC124RuntimeMatrixProbe = arguments.contains("--spinon-c124-runtime-matrix")
         let c124RuntimeMatrixRunID = arguments.first {
@@ -282,6 +286,48 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             window.makeKeyAndVisible()
             self.window = window
             logger.error("SPINON_C0410_DISABLED fixture-test feature is off")
+            return true
+        }
+#endif
+#if SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST_1
+        if runC114FitContentCalcRecovery {
+            let window = UIWindow(frame: UIScreen.main.bounds)
+            let controller = UIViewController()
+            controller.view.backgroundColor = UIColor(
+                red: 0.055, green: 0.075, blue: 0.12, alpha: 1
+            )
+            let status = UILabel()
+            status.translatesAutoresizingMaskIntoConstraints = false
+            status.text = "C11.4 Root HTML fit-content(calc()) 복구 확인 중…"
+            status.textColor = .white
+            status.textAlignment = .center
+            status.numberOfLines = 0
+            status.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
+            controller.view.addSubview(status)
+            NSLayoutConstraint.activate([
+                status.leadingAnchor.constraint(equalTo: controller.view.leadingAnchor, constant: 24),
+                status.trailingAnchor.constraint(equalTo: controller.view.trailingAnchor, constant: -24),
+                status.centerYAnchor.constraint(equalTo: controller.view.centerYAnchor),
+            ])
+            window.rootViewController = controller
+            window.makeKeyAndVisible()
+            self.window = window
+            DispatchQueue.global(qos: .userInitiated).async { [logger] in
+                let report = SpinonRunner.verifyC11_4FitContentCalcRecovery()
+                    ?? "네이티브 fixture 보고서가 비었습니다"
+                let passed = report.contains("status=0")
+                    && report.contains("root_html_fit_content_calc_recovery=pass")
+                    && report.contains("scenes=4")
+                    && report.contains("same_runtime_session=1")
+                logger.notice(
+                    "SPINON_C114_FIT_CONTENT_CALC_RECOVERY status=\(passed ? "pass" : "fail", privacy: .public) report=\(report, privacy: .public)"
+                )
+                DispatchQueue.main.async {
+                    status.text = passed
+                        ? "PASS\n\n4개 장면을 같은 RuntimeSession에서 확인했습니다.\n잘못된 revision 2 뒤 revision 3으로 복구했습니다.\n전체 geometry는 Console 로그에 기록했습니다."
+                        : "FAIL\n\n\(report)"
+                }
+            }
             return true
         }
 #endif

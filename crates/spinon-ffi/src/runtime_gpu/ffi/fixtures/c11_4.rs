@@ -1,6 +1,8 @@
+use super::super::super::ERR_LAYOUT;
 use super::super::super::{
     RuntimeGpuHost, SpinonRuntimeGpuHost, c11_4_grid_auto_fit_columns_wpt_expected_report,
     c11_4_grid_track_sizing_runtime_source, c11_4_is_visibility_collapse_scene, raw_host,
+    verify_root_html_fit_content_calc_recovery,
 };
 use super::super::{ERR_ARGUMENT, write_host_status};
 use std::ffi::{CStr, c_char};
@@ -29,6 +31,24 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_new_c11_4_grid_track_sizing_fix
         return ptr::null_mut();
     }
     Box::into_raw(Box::new(host)).cast::<SpinonRuntimeGpuHost>()
+}
+
+#[unsafe(no_mangle)]
+/// 기본 Root HTML `fit-content(calc())` 복구 fixture를 실제 V8·Stylo·Taffy 경로에서 실행합니다.
+///
+/// # Safety
+/// `output`은 `output_capacity` 바이트를 쓸 수 있어야 합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery(
+    output: *mut c_char,
+    output_capacity: usize,
+) -> i32 {
+    if output.is_null() || output_capacity == 0 {
+        return ERR_ARGUMENT;
+    }
+    match verify_root_html_fit_content_calc_recovery() {
+        Ok(report) => write_host_status(0, report, output, output_capacity),
+        Err(error) => write_host_status(ERR_LAYOUT, error, output, output_capacity),
+    }
 }
 
 #[unsafe(no_mangle)]
@@ -164,7 +184,10 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_request_c11_4_grid_surface_pixe
 
 #[cfg(test)]
 mod tests {
-    use super::spinon_runtime_gpu_host_eval_c11_4_grid_track_sizing_fixture;
+    use super::{
+        spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery,
+        spinon_runtime_gpu_host_eval_c11_4_grid_track_sizing_fixture,
+    };
     use std::ffi::CString;
 
     #[test]
@@ -223,5 +246,30 @@ mod tests {
             };
             assert_eq!(status, -1);
         }
+    }
+
+    #[test]
+    fn c11_4_root_html_fit_content_calc_recovery_rejects_invalid_output() {
+        let mut output = [0_i8; 16];
+        // SAFETY: null output은 버퍼에 접근하기 전에 거부된다.
+        assert_eq!(
+            unsafe {
+                spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery(
+                    std::ptr::null_mut(),
+                    output.len(),
+                )
+            },
+            -1
+        );
+        // SAFETY: 유효한 output 포인터와 빈 용량은 버퍼에 접근하기 전에 거부된다.
+        assert_eq!(
+            unsafe {
+                spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery(
+                    output.as_mut_ptr(),
+                    0,
+                )
+            },
+            -1
+        );
     }
 }

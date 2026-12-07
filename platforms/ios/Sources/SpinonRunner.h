@@ -243,6 +243,10 @@
                                                     sceneID:(NSString *)sceneID
                                                       runID:(NSString *)runID;
 + (uint64_t)createRuntimeGpuHostWithC11_4GridTrackSizingFixture;
+#if defined(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST) && \
+    SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST
++ (NSString *)verifyC11_4FitContentCalcRecovery;
+#endif
 + (NSString *)evalRuntimeGpuC11_4GridTrackSizingFixture:(uint64_t)handle
                                                    sceneID:(NSString *)sceneID
                                                      runID:(NSString *)runID;

@@ -4,10 +4,17 @@ use spinon_core::NodeId;
 
 use crate::{
     GridAutoFlow, GridAutoRows, GridContainerInput, GridItemInput, GridPlacementInput,
-    GridPlacementMode, GridTrackSize, LayoutAlignContent, LayoutAlignItems, LayoutDimension,
-    LayoutDisplay, LayoutError, LayoutInput, LayoutJustifyContent, LayoutOverflow, LayoutPosition,
-    LayoutStyle, TextDirection,
+    GridPlacementMode, GridTrackLengthPercentage, GridTrackSize, LayoutAlignContent,
+    LayoutAlignItems, LayoutDimension, LayoutError, LayoutInput, LayoutJustifyContent,
+    LayoutOverflow, LayoutPosition, LayoutStyle, TextDirection,
 };
+
+#[path = "root_html_one_axis_placement/item.rs"]
+mod item;
+
+#[cfg(test)]
+#[path = "root_html_one_axis_placement_tests.rs"]
+mod tests;
 
 pub(super) fn validate_items(
     input: &LayoutInput,
@@ -28,6 +35,8 @@ pub(super) fn validate_items(
     let intrinsic_track_sizing = container
         .placement_mode
         .is_root_html_intrinsic_track_sizing();
+    let intrinsic_fit_content_calc =
+        crate::grid::root_html_fit_content_calc::is_intrinsic_column_auto_row_shape(container);
     let intrinsic_template_areas = intrinsic_track_sizing && container.template_areas.is_some();
     if container.placement_mode != GridPlacementMode::RootHtmlOneAxisAutoPlacementV1
         && !mixed_explicit
@@ -85,7 +94,14 @@ pub(super) fn validate_items(
         {
             return Err(LayoutError::UnsupportedGridPositionedItem(child));
         }
-        if !supported_item(input, item, container_node.id, intrinsic_track_sizing) {
+        if !item::supported_item(
+            input,
+            index,
+            item,
+            container_node.id,
+            intrinsic_track_sizing,
+            intrinsic_fit_content_calc,
+        ) {
             return Err(LayoutError::UnsupportedGridItemSize(child));
         }
 
@@ -272,6 +288,8 @@ fn validate_container(
     {
         return Err(LayoutError::UnsupportedGridAutoFlow(node));
     }
+    let intrinsic_fit_content_calc =
+        crate::grid::root_html_fit_content_calc::is_intrinsic_column_auto_row_shape(container);
     for (property, tracks) in [
         ("grid-template-columns", container.columns.as_slice()),
         ("grid-template-rows", container.rows.as_slice()),
@@ -290,6 +308,11 @@ fn validate_container(
         if tracks.iter().any(|track| {
             if intrinsic_track_sizing {
                 !crate::grid::root_html_intrinsic_track_is_supported(track)
+                    && !(intrinsic_fit_content_calc
+                        && matches!(
+                            track,
+                            GridTrackSize::FitContent(GridTrackLengthPercentage::Calc(_))
+                        ))
             } else {
                 !is_nonnegative_px(track)
             }
@@ -347,7 +370,9 @@ fn validate_container(
         } else {
             supported_gap(style.gap.row, container.rows.len(), style.height)
         };
-    let unsupported_property = if !fixed_dimension(style.width) {
+    let supported_width = fixed_dimension(style.width)
+        || (intrinsic_fit_content_calc && style.width == LayoutDimension::MaxContent);
+    let unsupported_property = if !supported_width {
         Some("width")
     } else if !fixed_dimension(style.height) {
         Some("height")
@@ -434,55 +459,6 @@ fn validate_auto_track(
             reason: "Root HTML one-axis placement modes require no implicit tracks",
         }),
     }
-}
-
-fn supported_item(
-    input: &LayoutInput,
-    item: &crate::LayoutNode,
-    grid_container: NodeId,
-    intrinsic_track_sizing: bool,
-) -> bool {
-    let auto_or_fixed = |dimension| match dimension {
-        LayoutDimension::Auto => true,
-        LayoutDimension::Fixed(value) => value.is_finite() && value >= 0.0,
-        _ => false,
-    };
-    let has_text_content = input
-        .text_paragraphs
-        .get(&item.id)
-        .is_some_and(crate::TextParagraphInput::has_content);
-    let root_html_default_grid_text_item = intrinsic_track_sizing
-        && matches!(
-            input.text_paragraphs.get(&item.id),
-            Some(crate::TextParagraphInput::AnonymousGridText {
-                grid_container: owner,
-                root_html_default: true,
-                ..
-            }) if *owner == grid_container
-        );
-    let min_constraint_is_supported = |dimension| {
-        dimension == LayoutDimension::Auto
-            || (intrinsic_track_sizing && dimension == LayoutDimension::Fixed(0.0))
-    };
-    item.style.display == LayoutDisplay::Block
-        && item.children.is_empty()
-        && !input.grid_containers.contains_key(&item.id)
-        && (!has_text_content || intrinsic_track_sizing || root_html_default_grid_text_item)
-        && auto_or_fixed(item.style.width)
-        && auto_or_fixed(item.style.height)
-        && min_constraint_is_supported(item.style.min_width)
-        && item.style.max_width == LayoutDimension::Auto
-        && min_constraint_is_supported(item.style.min_height)
-        && item.style.max_height == LayoutDimension::Auto
-        && item.style.aspect_ratio.is_none()
-        && item.style.order == 0
-        && item.style.align_self == crate::LayoutAlignSelf::Auto
-        && item.style.justify_self == crate::LayoutAlignSelf::Auto
-        && item.style.margin == crate::LayoutEdges::default()
-        && item.style.padding == crate::LayoutEdges::default()
-        && item.style.border == crate::LayoutBorder::default()
-        && item.style.overflow_x == LayoutOverflow::Visible
-        && item.style.overflow_y == LayoutOverflow::Visible
 }
 
 fn is_nonnegative_px(track: &GridTrackSize) -> bool {

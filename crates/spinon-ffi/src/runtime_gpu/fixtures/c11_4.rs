@@ -172,6 +172,8 @@ mod orthogonal_direct_text_image_intrinsic_rows;
 mod orthogonal_text_intrinsic;
 #[path = "c11_4/overflow_auto_minimum.rs"]
 mod overflow_auto_minimum;
+#[path = "c11_4/root_html_fit_content_calc_recovery.rs"]
+mod root_html_fit_content_calc_recovery;
 #[path = "c11_4/row_axis_overlapping_spans.rs"]
 mod row_axis_overlapping_spans;
 #[path = "c11_4/text_multispan.rs"]
@@ -1518,6 +1520,10 @@ pub(crate) fn c11_4_grid_track_sizing_runtime_source(
         )));
     }
     Err(format!("알 수 없는 C11.4 scene ID: {scene_id}"))
+}
+
+pub(crate) fn verify_root_html_fit_content_calc_recovery() -> Result<String, String> {
+    root_html_fit_content_calc_recovery::verify()
 }
 
 pub(crate) fn c11_4_is_visibility_collapse_scene(scene_id: &str) -> bool {

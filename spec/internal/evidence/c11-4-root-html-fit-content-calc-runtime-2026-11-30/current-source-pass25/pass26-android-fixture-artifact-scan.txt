@@ -1,0 +1,7 @@
+apk=52061bca66d0783529b4303e50d10dcebf6c9edfc9c038cccf053c13912c769b  /Users/yoonhb/Documents/workspace/spinon/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+PASS marker=nativeVerifyC114FitContentCalcRecovery
+PASS marker=spinon_c114_fit_content_calc_recovery
+PASS marker=C114FitContentCalcRecoveryFixture
+PASS marker=SPINON_C114_FIT_CONTENT_CALC_RECOVERY
+PASS marker=C11.4 Root HTML fit-content(calc()) 복구
+PASS marker=root_html_fit_content_calc_recovery

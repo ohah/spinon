@@ -23,6 +23,7 @@ mod root_html_grid_column_flow;
 #[cfg(feature = "c11-1-grid-column-flow-mixed-cross-axis-fixture-test")]
 mod root_html_grid_column_flow_mixed_cross_axis;
 mod root_html_grid_content_alignment;
+mod root_html_grid_cyclic_fit_content_calc;
 #[cfg(feature = "c14-1-live-v8-fixture-test")]
 mod root_html_grid_dense_auto_placement;
 mod root_html_grid_explicit_placement;

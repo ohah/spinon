@@ -588,6 +588,9 @@ android {
         if (spinonC115RootHtmlGridItemSelfAlignmentFixtureTestValue == "1") {
             java.srcDir("src/c11_5_root_html_grid_item_self_alignment_fixture_test/java")
         }
+        if (spinonC04RuntimeGpuFixtureTestValue == "1") {
+            java.srcDir("src/c11_4_fit_content_calc_fixture_test/java")
+        }
         if (spinonC11GridMetalSurfacePixelsTestValue == "1") {
             java.srcDir("src/c11_grid_metal_surface_pixels_fixture_test/java")
             resources.srcDir("src/c11_grid_metal_surface_pixels_fixture_test/resources")

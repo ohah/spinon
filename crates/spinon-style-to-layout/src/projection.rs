@@ -1493,13 +1493,22 @@ fn compute_layout_from_styles_with_text_and_grid_options(
         };
         container.track_sizing_trace_enabled = true;
     }
+    let root_html_fit_content_calc_intrinsic_nodes = computed_styles
+        .elements
+        .iter()
+        .filter(|element| style_values::root_html_fit_content_calc_intrinsic_scene(element))
+        .map(|element| element.node_id)
+        .collect::<BTreeSet<_>>();
+    let allow_root_grid_intrinsic_content =
+        computed_styles.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1;
     validate_intrinsic_image_inputs(
         snapshot,
         root,
         &mut projected.styles,
         intrinsic_sizes.as_ref(),
-        computed_styles.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1,
+        allow_root_grid_intrinsic_content,
         options.allow_c11_4_nested_grid_two_axis_intrinsics,
+        &root_html_fit_content_calc_intrinsic_nodes,
     )?;
     let styles = projected.styles;
     let positioning = projected.positioning;
@@ -1763,6 +1772,7 @@ fn validate_intrinsic_image_inputs(
     intrinsic_sizes: Option<&LayoutIntrinsicSizeSnapshot>,
     allow_root_grid_intrinsic_content: bool,
     allow_c11_4_nested_grid_two_axis_intrinsics: bool,
+    root_html_fit_content_calc_intrinsic_nodes: &BTreeSet<NodeId>,
 ) -> Result<(), StyleLayoutError> {
     let expected_source = LayoutSourceRevision::HostDocument {
         generation: snapshot.generation(),
@@ -1807,8 +1817,8 @@ fn validate_intrinsic_image_inputs(
                 | spinon_layout::LayoutDimension::MaxContent
                 | spinon_layout::LayoutDimension::FitContent
         );
-        // C11.4 track-sizing profile은 Grid의 inline min/max-content width를 허용한다.
-        // intrinsic block size, non-Grid, 다른 profile은 기존 fail-closed 경계를 유지한다.
+        // C11.4 track sizing과 정확히 admission된 Root HTML calc 장면만
+        // Grid의 inline intrinsic width를 허용한다. 다른 profile은 fail-closed다.
         let c11_4_grid_intrinsic_width = allow_root_grid_intrinsic_content
             && style.display == spinon_layout::LayoutDisplay::Grid
             && matches!(
@@ -1822,8 +1832,12 @@ fn validate_intrinsic_image_inputs(
                     | spinon_layout::LayoutDimension::MaxContent
                     | spinon_layout::LayoutDimension::FitContent
             );
-        let root_grid_max_content = allow_root_grid_intrinsic_content
-            && handle == root
+        let root_html_calc_intrinsic_grid = root_html_fit_content_calc_intrinsic_nodes
+            .contains(&node.id())
+            && (style.width == spinon_layout::LayoutDimension::MaxContent
+                || style.height == spinon_layout::LayoutDimension::MaxContent);
+        let root_grid_max_content = (allow_root_grid_intrinsic_content && handle == root
+            || root_html_calc_intrinsic_grid)
             && style.display == spinon_layout::LayoutDisplay::Grid
             && (style.width == spinon_layout::LayoutDimension::MaxContent
                 || style.height == spinon_layout::LayoutDimension::MaxContent)

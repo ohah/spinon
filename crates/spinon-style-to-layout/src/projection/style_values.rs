@@ -24,6 +24,7 @@ mod root_html_column_math;
 mod root_html_direct_text_aspect_ratio;
 mod root_html_explicit_placement;
 mod root_html_fit_content_auto_rows;
+mod root_html_fit_content_calc;
 mod root_html_fit_content_named_area;
 mod root_html_grid_alignment;
 mod root_html_grid_gap;
@@ -70,6 +71,45 @@ pub(super) struct ProjectedStyles {
     pub grid_containers: BTreeMap<NodeId, GridContainerInput>,
     pub grid_items: BTreeMap<NodeId, GridItemInput>,
     pub css_math: Vec<spinon_layout::LayoutCssMathValue>,
+}
+
+fn validate_root_html_fit_content_calc(
+    snapshot: &ComputedStyleSnapshot,
+) -> Result<(), StyleLayoutError> {
+    if snapshot.profile != ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+        return Ok(());
+    }
+    for element in snapshot.elements.iter() {
+        let Some(grid) = element.grid_layout.as_ref() else {
+            continue;
+        };
+        let Some(property) = grid_values::root_html_fit_content_calc_property(grid) else {
+            continue;
+        };
+        if !root_html_fit_content_calc::element_is_supported_scene(element) {
+            return Err(StyleLayoutError::UnsupportedComputedValue {
+                node: element.node_id,
+                property,
+                value:
+                    "fit-content(calc()) requires one of the exact bounded Root HTML C11.4 scenes"
+                        .to_owned(),
+            });
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn root_html_fit_content_calc_intrinsic_scene(element: &ComputedElementStyle) -> bool {
+    if !root_html_fit_content_calc::element_is_supported_scene(element) {
+        return false;
+    }
+    let Some(grid) = element.grid_layout.as_ref() else {
+        return false;
+    };
+    (grid_values::root_html_fit_content_calc_intrinsic_candidate(grid)
+        && element.layout_dimensions.width == ComputedCssDimension::MaxContent)
+        || (grid_values::root_html_fit_content_calc_cyclic_row_candidate(grid)
+            && element.layout_dimensions.height == ComputedCssDimension::MaxContent)
 }
 
 fn validate_content_box_ratio_gate(
@@ -256,6 +296,7 @@ pub(super) fn project_styles(
     validate_content_box_ratio_gate(snapshot, content_box_ratio_node)?;
     validate_aspect_ratio_minmax_gate(snapshot, options.aspect_ratio_minmax_node)?;
     validate_fixed_ancestor_effects(tree, root, snapshot)?;
+    validate_root_html_fit_content_calc(snapshot)?;
     let mut output = BTreeMap::new();
     let mut positioning = BTreeMap::new();
     let mut grid_containers = BTreeMap::new();
@@ -442,7 +483,27 @@ pub(super) fn project_styles(
                             root_html_has_intrinsic_explicit_tracks(grid)
                                 || root_html_has_supported_intrinsic_implicit_rows(grid)
                                 || root_html_fit_content_implicit_rows_candidate(grid)
+                                || (root_html_fit_content_calc::element_is_supported_scene(element)
+                                    && grid_values::root_html_fit_content_calc_intrinsic_candidate(
+                                        grid,
+                                    ))
                         }) || root_html_auto_row_stretch_nodes.contains(&element.node_id))
+                })
+                .map(|element| element.node_id)
+                .collect::<BTreeSet<_>>()
+        } else {
+            BTreeSet::new()
+        };
+    let root_html_fit_content_calc_alignment_nodes =
+        if snapshot.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+            snapshot
+                .elements
+                .iter()
+                .filter(|element| {
+                    grid_nodes
+                        .as_ref()
+                        .is_some_and(|nodes| nodes.grid_containers.contains(&element.node_id))
+                        && root_html_fit_content_calc::element_is_supported_scene(element)
                 })
                 .map(|element| element.node_id)
                 .collect::<BTreeSet<_>>()
@@ -517,6 +578,7 @@ pub(super) fn project_styles(
                 root_html_grid_alignment_enabled,
                 root_html_grid_item_alignment_enabled,
                 root_html_intrinsic_track_sizing_nodes.contains(&node),
+                root_html_fit_content_calc_alignment_nodes.contains(&node),
                 root_html_auto_row_stretch_nodes.contains(&node),
                 root_html_fit_content_min_content_auto_stretch_nodes.contains(&node),
             )?;
@@ -871,6 +933,7 @@ pub(super) fn project_styles(
             align_content: if supports_runtime_flex
                 || root_html_grid_alignment_enabled
                 || root_html_intrinsic_track_sizing_nodes.contains(&node)
+                || root_html_fit_content_calc_alignment_nodes.contains(&node)
             {
                 Some(parse_runtime_align_content(
                     node,
@@ -887,7 +950,8 @@ pub(super) fn project_styles(
                 }
                 ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                     if root_html_grid_alignment_enabled
-                        || root_html_intrinsic_track_sizing_nodes.contains(&node) =>
+                        || root_html_intrinsic_track_sizing_nodes.contains(&node)
+                        || root_html_fit_content_calc_alignment_nodes.contains(&node) =>
                 {
                     parse_runtime_justify_content(node, required(element, "justify-content")?)?
                 }
@@ -1121,6 +1185,8 @@ pub(super) fn project_styles(
                             .contains(&node),
                         allow_root_html_intrinsic_content_alignment:
                             root_html_intrinsic_track_sizing_nodes.contains(&node),
+                        allow_root_html_fit_content_calc_alignment:
+                            root_html_fit_content_calc_alignment_nodes.contains(&node),
                         allow_root_html_auto_row_stretch_alignment:
                             root_html_auto_row_stretch_nodes.contains(&node),
                         allow_root_html_fit_content_min_content_auto_stretch_alignment:
@@ -2643,6 +2709,7 @@ struct GridAlignmentChecks {
     is_replaced_grid_item: bool,
     allow_root_html_grid_alignment: bool,
     allow_root_html_intrinsic_content_alignment: bool,
+    allow_root_html_fit_content_calc_alignment: bool,
     allow_root_html_auto_row_stretch_alignment: bool,
     allow_root_html_fit_content_min_content_auto_stretch_alignment: bool,
     allow_c11_4_overflow_auto_minimum_fixture: bool,
@@ -2713,6 +2780,11 @@ fn reject_grid_alignment(
                 && matches!(property, "align-content" | "justify-content")
                 && value == "start")
             && !(checks.is_grid_container
+                && checks.allow_root_html_fit_content_calc_alignment
+                && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+                && matches!(property, "align-content" | "justify-content")
+                && value == "start")
+            && !(checks.is_grid_container
                 && checks.allow_root_html_auto_row_stretch_alignment
                 && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                 && property == "align-content"
@@ -2747,6 +2819,7 @@ fn reject_root_html_grid_alignment_scope(
     allow_grid_alignment: bool,
     allow_grid_item_self_alignment: bool,
     allow_intrinsic_content_alignment: bool,
+    allow_fit_content_calc_alignment: bool,
     allow_auto_row_stretch_alignment: bool,
     allow_fit_content_min_content_auto_stretch_alignment: bool,
 ) -> Result<(), StyleLayoutError> {
@@ -2760,6 +2833,9 @@ fn reject_root_html_grid_alignment_scope(
             if let Some(value) = element.properties.get(property)
                 && value != "normal"
                 && !(allow_intrinsic_content_alignment
+                    && matches!(property, "align-content" | "justify-content")
+                    && value == "start")
+                && !(allow_fit_content_calc_alignment
                     && matches!(property, "align-content" | "justify-content")
                     && value == "start")
                 && !(allow_auto_row_stretch_alignment

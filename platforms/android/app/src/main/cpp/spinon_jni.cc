@@ -969,6 +969,24 @@ Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeCreateC114GridTrackSizingHos
 #endif
 }
 
+#if defined(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST) && \
+    SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_dev_spinon_bootstrap_C114FitContentCalcRecoveryFixture_nativeVerifyC114FitContentCalcRecovery(
+    JNIEnv *env, jclass) {
+  std::array<char, 16 * 1024> output{};
+  const int32_t status =
+      spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery(
+          output.data(), output.size());
+  const std::string report =
+      "status=" + std::to_string(status) + " " + output.data();
+  __android_log_print(status == 0 ? ANDROID_LOG_INFO : ANDROID_LOG_ERROR,
+                      kTag, "SPINON_C114_FIT_CONTENT_CALC_RECOVERY %s",
+                      report.c_str());
+  return ToByteArray(env, report);
+}
+#endif
+
 #if defined(SPINON_ENABLE_C124_WORKER_STACK_RESIDENCY_TEST) && \
     SPINON_ENABLE_C124_WORKER_STACK_RESIDENCY_TEST
 extern "C" JNIEXPORT jbyteArray JNICALL

@@ -1,0 +1,8 @@
+bundle=build/spinon/DerivedData/Build/Products/Debug-iphonesimulator/SpinonBootstrap.app
+executable=a831f2e3ab050c6abbb3abccbc7179623ec22bcf57ca404ac0ce51f26965e92a  build/spinon/DerivedData/Build/Products/Debug-iphonesimulator/SpinonBootstrap.app/SpinonBootstrap
+PASS absent=root_html_fit_content_calc_recovery=pass
+PASS absent=--spinon-c114-fit-content-calc-recovery
+PASS absent=SPINON_C114_FIT_CONTENT_CALC_RECOVERY
+PASS absent=same_runtime_session=1
+result=pass
+boundary=Debug iOS Simulator app bundle only; this is not a Release IPA claim

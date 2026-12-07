@@ -279,6 +279,17 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (BuildConfig.SPINON_C04_RUNTIME_GPU_FIXTURE_TEST
+                && getIntent().getBooleanExtra("spinon_c114_fit_content_calc_recovery", false)) {
+            try {
+                Class.forName("dev.spinon.bootstrap.C114FitContentCalcRecoveryFixture")
+                        .getMethod("show", Activity.class)
+                        .invoke(null, this);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("C11.4 fixture-test adapter를 불러오지 못했습니다.", error);
+            }
+            return;
+        }
         if (getIntent().getBooleanExtra("spinon_c0412_root_html_asset", false)) {
             if (!BuildConfig.SPINON_C04_12_ROOT_HTML_FIXTURE_TEST) {
                 showC0412RootHtmlFixtureUnavailable();

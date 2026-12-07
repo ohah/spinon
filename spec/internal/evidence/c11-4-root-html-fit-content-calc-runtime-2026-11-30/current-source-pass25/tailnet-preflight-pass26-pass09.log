@@ -1,0 +1,14 @@
+{
+  "server": {
+    "backendState": "Running",
+    "pid": 20961,
+    "command": "/Users/yoonhb/.local/share/mise/installs/node/24.19.0/bin/node /Users/yoonhb/Library/Application Support/SpinonPreview/tailnet-preview-server.mjs"
+  },
+  "preview": "/Users/yoonhb/Library/Application Support/SpinonPreview",
+  "backup": "/Users/yoonhb/Library/Application Support/SpinonPreview/backup/c11-4-fit-content-calc-pass26-pass09-2026-12-08",
+  "routeCount": 199,
+  "changedRouteCount": 42,
+  "changedBytes": 4121994,
+  "noDeletes": true,
+  "openHandles": []
+}

@@ -1,0 +1,849 @@
+{
+  "server": {
+    "backendState": "Running",
+    "pid": 20961,
+    "command": "/Users/yoonhb/.local/share/mise/installs/node/24.19.0/bin/node /Users/yoonhb/Library/Application Support/SpinonPreview/tailnet-preview-server.mjs"
+  },
+  "preview": "/Users/yoonhb/Library/Application Support/SpinonPreview",
+  "backup": "/Users/yoonhb/Library/Application Support/SpinonPreview/backup/c11-4-fit-content-calc-pass25-2026-12-08",
+  "routeCount": 87,
+  "changedRouteCount": 74,
+  "changedBytes": 8221106,
+  "noDeletes": true,
+  "openHandles": [],
+  "routes": [
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/0008-css-compatibility.html",
+      "route": "0008-css-compatibility.html",
+      "sourceBytes": 48010,
+      "sourceSha256": "e99e1cc1454243da19a599f2b8103faec4a63bb19c76010e84ad6326a5962355",
+      "target": {
+        "exists": true,
+        "bytes": 108511,
+        "sha256": "30cfa53d31f64f68474450469fb7012a3eaa78aba8310e5e5ee4d80eb9e41452"
+      }
+    },
+    {
+      "sourcePath": "spec/0008-css-compatibility.md",
+      "route": "0008-css-compatibility.md",
+      "sourceBytes": 22348,
+      "sourceSha256": "10e829375de4df4bb56dd968d75b7fe176d08b4cda1a83d614a16e6bf22910bb",
+      "target": {
+        "exists": true,
+        "bytes": 20520,
+        "sha256": "021191729504179b63faa36e32cff80274003ff08b3909aeebac7544e7e8d7f3"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/404.html",
+      "route": "404.html",
+      "sourceBytes": 8512,
+      "sourceSha256": "38e18e08b60ebd9e40b003a9c05321290f39a76bb5eb3bec111c565ee853081a",
+      "target": {
+        "exists": true,
+        "bytes": 8512,
+        "sha256": "5cf07740d9ce9465b3011eb55cb618ce758576f2a73c4b2071f0cdd324ae3432"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/icon.svg",
+      "route": "icon.svg",
+      "sourceBytes": 638,
+      "sourceSha256": "157bca1c0f7737285f850a5879932513679bfd4d615c44f38367c895b2da99d9",
+      "target": {
+        "exists": true,
+        "bytes": 638,
+        "sha256": "157bca1c0f7737285f850a5879932513679bfd4d615c44f38367c895b2da99d9"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/index.html",
+      "route": "index.html",
+      "sourceBytes": 18577,
+      "sourceSha256": "6eab8305f13ec41559752e200f9907d37332270e01c5900c228ba6001f4e4762",
+      "target": {
+        "exists": true,
+        "bytes": 25271,
+        "sha256": "f4cc68bc6b6ad5bd22ca0b7e62770e309397fe99fab05a585ccfff28e35725ca"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/internal/0059-c11-grid-layout.html",
+      "route": "internal/0059-c11-grid-layout.html",
+      "sourceBytes": 885855,
+      "sourceSha256": "9429ba549e7fab5c18b339d95aa105b9a523ba98e618b9f4f40ebc1d4b8bcc21",
+      "target": {
+        "exists": true,
+        "bytes": 893710,
+        "sha256": "97894c2c90e6d10342e86942e844095331a71adfec60bec3fe221a3bd632018f"
+      }
+    },
+    {
+      "sourcePath": "spec/internal/0059-c11-grid-layout.md",
+      "route": "internal/0059-c11-grid-layout.md",
+      "sourceBytes": 627994,
+      "sourceSha256": "ac5c37a3a9cdf8dad61b4a6717b82bc876b9338541129a00745841605c2ba692",
+      "target": {
+        "exists": true,
+        "bytes": 627994,
+        "sha256": "9738b272357e40da04f4f998e88e4bdd99e3119fb806690a36b37ef911c0a889"
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/chrome-capture.json",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/chrome-capture.json",
+      "sourceBytes": 2379,
+      "sourceSha256": "48b9274d3b3684d9e306431f6e615cada2091fb5b64a0ab74a0f1d3586053cd5",
+      "target": {
+        "exists": true,
+        "bytes": 2379,
+        "sha256": "48b9274d3b3684d9e306431f6e615cada2091fb5b64a0ab74a0f1d3586053cd5"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/chrome-reference.html",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/chrome-reference.html",
+      "sourceBytes": 21300,
+      "sourceSha256": "ca37487e3fb2c0574d4f4e5acba2f49f512db0c1021b4d2f729fbd67780aa902",
+      "target": {
+        "exists": true,
+        "bytes": 29179,
+        "sha256": "e8f2c45e75984620b90cf3628a414294b101ad6362b998360562359b2d51cf02"
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/chrome-reference.md",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/chrome-reference.md",
+      "sourceBytes": 1791,
+      "sourceSha256": "36b7ac5a10736e3e9ce3929d45bc522e81fda60c2dda6242f192ff1b138bdb3e",
+      "target": {
+        "exists": true,
+        "bytes": 1791,
+        "sha256": "36b7ac5a10736e3e9ce3929d45bc522e81fda60c2dda6242f192ff1b138bdb3e"
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-app-fresh.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-app-fresh.log",
+      "sourceBytes": 2218,
+      "sourceSha256": "c7ff01e03cc32c5a1c6dcc9bb2e215ae0878e6c19234b5a2787ba1facbb81814",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-app.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-app.log",
+      "sourceBytes": 2215,
+      "sourceSha256": "d9d7ba5e2218d37d9bc6c11cb25770d7e72de355032c216e159d9c1cf193378b",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-app.png",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-app.png",
+      "sourceBytes": 76535,
+      "sourceSha256": "98ec85e2ea3db8d01571fe763814a0045c282be5ef0360758d8bea7ee0280d0c",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-device.txt",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-device.txt",
+      "sourceBytes": 140,
+      "sourceSha256": "a3c4939bbaaba4cd047d944105c30de429f6e64a9d8cd8cb3e0c0eb6bee3a2a3",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-fixture-artifact-positive-scan-initial-wrong-negative-scanner.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-fixture-artifact-positive-scan-initial-wrong-negative-scanner.log",
+      "sourceBytes": 197,
+      "sourceSha256": "565c461f1ad495d30585441828433fd2940149aa0868bea47557aa5ecd133d7a",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-fixture-artifact-positive-scan.txt",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-fixture-artifact-positive-scan.txt",
+      "sourceBytes": 430,
+      "sourceSha256": "5042edd5bb0c68023149d241e338e9f7ed5436522f34a116d30b340e7e6b18f2",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-fixture-build.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-fixture-build.log",
+      "sourceBytes": 5592,
+      "sourceSha256": "4ac944ab2d1c1ba9d66b3b0e34617dcb2f66d57a70a539cb0cd93bb8a25edad3",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-install.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-install.log",
+      "sourceBytes": 36,
+      "sourceSha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-launch.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-launch.log",
+      "sourceBytes": 73,
+      "sourceSha256": "53fda793e6f61cec7500a64a373966a1995acfa29b1c8078a83fe514824e6e94",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-product-artifact-scan.txt",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-product-artifact-scan.txt",
+      "sourceBytes": 546,
+      "sourceSha256": "d87d4aa98b22b3b3ae09a2096eba9dded9bbcee0e04c2fbf34e916d7b13b813d",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-product-build.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/android-product-build.log",
+      "sourceBytes": 5502,
+      "sourceSha256": "f7113e2cc5a3592faa69682ee7e7b99909a938a1b0fa70e89cb2773d4ce56a59",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/clippy-changed-crates-no-deps.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/clippy-changed-crates-no-deps.log",
+      "sourceBytes": 1545,
+      "sourceSha256": "7cbe3a5d9167cc7ee68301d0cc5d4a51499be34a6a6c37a8586c4cc956fe7487",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/clippy-changed-crates.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/clippy-changed-crates.log",
+      "sourceBytes": 2223,
+      "sourceSha256": "f79027935c9cc5a19d5338b892e20f39eaeb720bb90c236bb260777d81192f0a",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/clippy-layout-runtime.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/clippy-layout-runtime.log",
+      "sourceBytes": 528,
+      "sourceSha256": "abb81bf400d9626e5b175026b151878c40b5703bd04e13fd4ec5c5257afadc4e",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/clippy.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/clippy.log",
+      "sourceBytes": 2379,
+      "sourceSha256": "8a986e70817ee958932f45f6cafeee9944a47ed50a0b1feab5040c0597bce25c",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/diff-check.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/diff-check.log",
+      "sourceBytes": 0,
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/fmt.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/fmt.log",
+      "sourceBytes": 0,
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/implementation-runtime-review-20.html",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/implementation-runtime-review-20.html",
+      "sourceBytes": 27191,
+      "sourceSha256": "466808f898eb4cebdd664dea6f207cd2797db0642aa01e323cf8c9cf03893454",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/implementation-runtime-review-20.md",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/implementation-runtime-review-20.md",
+      "sourceBytes": 6297,
+      "sourceSha256": "b996fb9b1e716ef6e22d1275cd28f3cea896fcbb9463f0e364c49f3185517258",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-app.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-app.log",
+      "sourceBytes": 1200,
+      "sourceSha256": "3456ad4272e3ff519dfbcc1e2132980908b2d6daa79cdeefd7afbb320738d68a",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-app.png",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-app.png",
+      "sourceBytes": 122202,
+      "sourceSha256": "0e43cdaa03ba87b13db20ada9a345f268cc8b92e7911c35ef1aee7b6813fb154",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-device.txt",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-device.txt",
+      "sourceBytes": 74,
+      "sourceSha256": "b2ba520178b22d32bd9bf9b441bb0e30393c9c2e350a205afb9bcdd0b5a497d1",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-fixture-artifact-positive-scan-initial-wrong-marker-set.txt",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-fixture-artifact-positive-scan-initial-wrong-marker-set.txt",
+      "sourceBytes": 188,
+      "sourceSha256": "0f0e3da7359c0c7fc118d3723303c4e896dfcbb3d111fa70942bcb77dc4fdbca",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-fixture-artifact-positive-scan.txt",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-fixture-artifact-positive-scan.txt",
+      "sourceBytes": 548,
+      "sourceSha256": "811a182d9ef77b1fc2c9e4c70cc0bf5272d90a7bde4b373260ef0b8ceb5d8a64",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-fixture-build.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-fixture-build.log",
+      "sourceBytes": 113671,
+      "sourceSha256": "c6bd89363d323127096eb643850b6311035ac44352e789e80d78058082ba7dd6",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-install.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-install.log",
+      "sourceBytes": 0,
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-launch.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-launch.log",
+      "sourceBytes": 28,
+      "sourceSha256": "5162e67adf528799449af62aafec260bfe0f3af168bd398660f940c68e1581ba",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-product-artifact-scan.txt",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-product-artifact-scan.txt",
+      "sourceBytes": 544,
+      "sourceSha256": "7a4f3bbfc368aefe9482a4eecec0f59132c2f18e0cb6a55dc8746564809a4008",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-product-build.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-product-build.log",
+      "sourceBytes": 66905,
+      "sourceSha256": "a7a7b40be525c1a4d559051d0cf8e6a2a9918316a325d360763a8e497b3a0cef",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-screenshot.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/ios-screenshot.log",
+      "sourceBytes": 170,
+      "sourceSha256": "4636edf71d932c588bb7b8cbe8d5ec3cb8d14938b2d49aba3d6835a7f5a0c5dd",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/layout-fit-content-calc.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/layout-fit-content-calc.log",
+      "sourceBytes": 1405,
+      "sourceSha256": "8d54634f0a21786fe6072d3dc0a1b0c833811d12c9f47d372b901e3c18b983fa",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/layout-fixed-axis-admission.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/layout-fixed-axis-admission.log",
+      "sourceBytes": 435,
+      "sourceSha256": "f5ee4094997d1dab7e3ed1eb6f2f21ded1b9c9015911f8368a31313ecb1b10b0",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/layout-intrinsic-calc-item.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/layout-intrinsic-calc-item.log",
+      "sourceBytes": 918,
+      "sourceSha256": "b28ea3d6e32fc23cc30515e7011126bf3ad84d612d2b397fe1621eebd7c564cf",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/projection-fit-content-calc.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/projection-fit-content-calc.log",
+      "sourceBytes": 741,
+      "sourceSha256": "42a8f288de404a5a2eb58458bf2b5bbd24f4d5c9c6b453b6a7a2e5fbcea02911",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/projection-fixed-axis-admission.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/projection-fixed-axis-admission.log",
+      "sourceBytes": 467,
+      "sourceSha256": "04aea53965c70ec36912b4f167c15d6a927e1f573dc0c0f0586302a733da648a",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.html",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.html",
+      "sourceBytes": 27406,
+      "sourceSha256": "91b9248e3afb214329222e0757e9ed1e467c8770a4200af54ae7040328f5ee1d",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.md",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.md",
+      "sourceBytes": 5413,
+      "sourceSha256": "a0784cab961e4541193b3a22dd7c99d54860a622c45f1ee8f59b6e2504af86d7",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/record-source-manifest.sh",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/record-source-manifest.sh",
+      "sourceBytes": 2631,
+      "sourceSha256": "07a26cc751668b8826ba9161ec243423203aa677317d288e4d5a1b283e2a0af2",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/run-focused-tests.sh",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/run-focused-tests.sh",
+      "sourceBytes": 2185,
+      "sourceSha256": "40120afb2c0c477f2e4d3a2045159c32f5546a22fe85255cfbbe0e728921c051",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/runtime-chrome-geometry.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/runtime-chrome-geometry.log",
+      "sourceBytes": 972,
+      "sourceSha256": "9ee2316bdf5fc405e81407282ad9677312630219d5909edf42b9edb03016a25a",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/runtime-profile-negative.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/runtime-profile-negative.log",
+      "sourceBytes": 1009,
+      "sourceSha256": "d512ecd3ac3a2d5c391d5306e675ff535806f67495a9b7ff0219ddc3f81ac4e6",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/scan-android-fixture-artifact.sh",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/scan-android-fixture-artifact.sh",
+      "sourceBytes": 1017,
+      "sourceSha256": "10a0582183d1c8b9fc0bdd15f54ed80bb35bb78c5000f8b13d7c40acc96cbe22",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/scan-android-product-artifact.sh",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/scan-android-product-artifact.sh",
+      "sourceBytes": 1146,
+      "sourceSha256": "013a229429470c4f87f481dad21ddbce70d1469fb2d8b40bc589baa53ad3db81",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/scan-ios-app-artifact.sh",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/scan-ios-app-artifact.sh",
+      "sourceBytes": 1446,
+      "sourceSha256": "a9f27f42065e98ec4a7a72f57ec1de43cc06df5e794d32292230d61045baa3b9",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/source-manifest.txt",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/source-manifest.txt",
+      "sourceBytes": 4323,
+      "sourceSha256": "642c4fb611eec11142094eaa9d0840210dfedd83091c306925053db8f9a91439",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/style-fit-content-calc.log",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/style-fit-content-calc.log",
+      "sourceBytes": 439,
+      "sourceSha256": "1f98e7ba6c9eea1ddb755401efe0a551b8491560f2242d691b458facc9e7df67",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/sync-tailnet-pass25.mjs",
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/sync-tailnet-pass25.mjs",
+      "sourceBytes": 12370,
+      "sourceSha256": "c8fe8423348093eff775783ee7aef85b5a901a97a9374b5f9727b84b2d221fbe",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/logo.svg",
+      "route": "logo.svg",
+      "sourceBytes": 568,
+      "sourceSha256": "9b9c051c9b800b929b97c46f03516b442da02a4e5d678aac0a13dab5094e4927",
+      "target": {
+        "exists": true,
+        "bytes": 568,
+        "sha256": "9b9c051c9b800b929b97c46f03516b442da02a4e5d678aac0a13dab5094e4927"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/plan/c11-4-cyclic-fit-content-calc-root-html-runtime-plan-review-20-pass06.html",
+      "route": "plan/c11-4-cyclic-fit-content-calc-root-html-runtime-plan-review-20-pass06.html",
+      "sourceBytes": 25089,
+      "sourceSha256": "9c93a1e1e1fe8ee8d8d18f8655b1a50e2d38941077fea7ee96e93486b63f0045",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "plan/c11-4-cyclic-fit-content-calc-root-html-runtime-plan-review-20-pass06.md",
+      "route": "plan/c11-4-cyclic-fit-content-calc-root-html-runtime-plan-review-20-pass06.md",
+      "sourceBytes": 4724,
+      "sourceSha256": "e48873f857709949a4c5ca2c3922c137be560bdf15a10a55e4578d9ffaf34bd1",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/plan/c11-4-cyclic-fit-content-calc-root-html-runtime.html",
+      "route": "plan/c11-4-cyclic-fit-content-calc-root-html-runtime.html",
+      "sourceBytes": 39453,
+      "sourceSha256": "d71425236d46e47145a1c0965a99b8048f2c827577d8125075f5592a345efb4a",
+      "target": {
+        "exists": true,
+        "bytes": 47013,
+        "sha256": "5284a72a8a1d2a680d9f16255d1d76018fd1502f9bc34d87027ea830bff4fc4f"
+      }
+    },
+    {
+      "sourcePath": "plan/c11-4-cyclic-fit-content-calc-root-html-runtime.md",
+      "route": "plan/c11-4-cyclic-fit-content-calc-root-html-runtime.md",
+      "sourceBytes": 14861,
+      "sourceSha256": "fdaab0348050518d6888e49af5f653f41e92da38d9c34ef6cc03b5e55e704fdd",
+      "target": {
+        "exists": true,
+        "bytes": 14740,
+        "sha256": "d946aac15074c5f21bed480cc2a2a8dd07a5821d15a98360ad502a8306c84376"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/roadmap.html",
+      "route": "roadmap.html",
+      "sourceBytes": 690678,
+      "sourceSha256": "f3fd5cf7796e4da5fcf302b1848683ed0c8cca8e5e1a7e6acfc18d4df696e11a",
+      "target": {
+        "exists": true,
+        "bytes": 690477,
+        "sha256": "7275af631804da289e617f59bce4864e91424b02e356a26f441c91fcec6ac8ac"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/css/styles.8d918fd78e.css",
+      "route": "static/css/styles.8d918fd78e.css",
+      "sourceBytes": 73952,
+      "sourceSha256": "c9f4490a59d882f143d64ac0902904e6a0489dfb6dadefa5317dc904e82662b3",
+      "target": {
+        "exists": true,
+        "bytes": 73952,
+        "sha256": "c9f4490a59d882f143d64ac0902904e6a0489dfb6dadefa5317dc904e82662b3"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/image/android-app.f60722041a.png",
+      "route": "static/image/android-app.f60722041a.png",
+      "sourceBytes": 76535,
+      "sourceSha256": "98ec85e2ea3db8d01571fe763814a0045c282be5ef0360758d8bea7ee0280d0c",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/image/ios-app.cd5a0b9f35.png",
+      "route": "static/image/ios-app.cd5a0b9f35.png",
+      "sourceBytes": 122202,
+      "sourceSha256": "0e43cdaa03ba87b13db20ada9a345f268cc8b92e7911c35ef1aee7b6813fb154",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/3.d8b550a68d.js",
+      "route": "static/js/3.d8b550a68d.js",
+      "sourceBytes": 217061,
+      "sourceSha256": "9fb783bceb22c323ac5aa6944bc3093fda5d3024a0a568149a5257797f2fd0b2",
+      "target": {
+        "exists": true,
+        "bytes": 217061,
+        "sha256": "9fb783bceb22c323ac5aa6944bc3093fda5d3024a0a568149a5257797f2fd0b2"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/3.d8b550a68d.js.LICENSE.txt",
+      "route": "static/js/3.d8b550a68d.js.LICENSE.txt",
+      "sourceBytes": 384,
+      "sourceSha256": "8d9dbf026ed987f49a794cd5a50f31540b6e7f66db11e76305e8d37e2ca965af",
+      "target": {
+        "exists": true,
+        "bytes": 384,
+        "sha256": "8d9dbf026ed987f49a794cd5a50f31540b6e7f66db11e76305e8d37e2ca965af"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/async/l.76b60f2b87.js",
+      "route": "static/js/async/l.76b60f2b87.js",
+      "sourceBytes": 98,
+      "sourceSha256": "03f4616099953c2e3b94b48ced846acf3b42c365e062520e986e33b0be7b08ee",
+      "target": {
+        "exists": true,
+        "bytes": 98,
+        "sha256": "03f4616099953c2e3b94b48ced846acf3b42c365e062520e986e33b0be7b08ee"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/async/route-25880aada28a.c4fdb5bb7f.js",
+      "route": "static/js/async/route-25880aada28a.c4fdb5bb7f.js",
+      "sourceBytes": 10765,
+      "sourceSha256": "ebcc3392ae82b30ace9ac383b8f3af02696b6069fe495fa4043b43ac8e2208e8",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/async/route-27551496cc96.efc7b53549.js",
+      "route": "static/js/async/route-27551496cc96.efc7b53549.js",
+      "sourceBytes": 9729,
+      "sourceSha256": "3bc4ec8481123fce833c31864ff2eb5dd58f148c0fee804a534c8af4e4cbec99",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/async/route-57c2bb6a29b6.f1db18c9e7.js",
+      "route": "static/js/async/route-57c2bb6a29b6.f1db18c9e7.js",
+      "sourceBytes": 24128,
+      "sourceSha256": "5d7a151efdfd748bfb7724af3d376030878b000e7c323c85a5d4d4624a3e48fe",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/async/route-5828ba0d9b09.f0ecc11433.js",
+      "route": "static/js/async/route-5828ba0d9b09.f0ecc11433.js",
+      "sourceBytes": 11806,
+      "sourceSha256": "e8e94ca70cfa490f0917ef33314641637b64f7d1661a9d529459ddd5d8efffc4",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/async/route-6c33a3943990.9977e5194e.js",
+      "route": "static/js/async/route-6c33a3943990.9977e5194e.js",
+      "sourceBytes": 1038765,
+      "sourceSha256": "76721e89f80acefa2a6bee424570daef734e9f693affbb83cf9352c96019161b",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/async/route-a48746cae70c.e5c091bc99.js",
+      "route": "static/js/async/route-a48746cae70c.e5c091bc99.js",
+      "sourceBytes": 2129,
+      "sourceSha256": "876e976603d89cf6215949dac6c35ac8fd580ff4e5bd666eea76bdc37a75426e",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/async/route-c4dae6800800.0f2b6d92e2.js",
+      "route": "static/js/async/route-c4dae6800800.0f2b6d92e2.js",
+      "sourceBytes": 933012,
+      "sourceSha256": "ac9c3fb7557db34003a2bc64a6c60a769e94def5a5a742a4c4ef6dd9235fb1fc",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/async/route-d58780c304b3.d63e1c44b5.js",
+      "route": "static/js/async/route-d58780c304b3.d63e1c44b5.js",
+      "sourceBytes": 5742,
+      "sourceSha256": "d8ef33180d9ebc7be6245465fe9536c366103e41321152adf2591981aa06ea21",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/async/route-e92f758de6f7.d6854dd09a.js",
+      "route": "static/js/async/route-e92f758de6f7.d6854dd09a.js",
+      "sourceBytes": 33673,
+      "sourceSha256": "c74c269779559e71cb46c48d329a774c7193fe54ba21536ddb3fff80a6094112",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/index.272f83fd5e.js",
+      "route": "static/js/index.272f83fd5e.js",
+      "sourceBytes": 72138,
+      "sourceSha256": "a13a47af37baeba2f0d031b0eb75cfb639378e07fab6ba1e319b3f654dede476",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/lib-react.801d719c4f.js",
+      "route": "static/js/lib-react.801d719c4f.js",
+      "sourceBytes": 218366,
+      "sourceSha256": "36f3527d114464d820bbcc9f1c79c934ec803037aa14b240150c1d297b404bcb",
+      "target": {
+        "exists": true,
+        "bytes": 218366,
+        "sha256": "36f3527d114464d820bbcc9f1c79c934ec803037aa14b240150c1d297b404bcb"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/lib-react.801d719c4f.js.LICENSE.txt",
+      "route": "static/js/lib-react.801d719c4f.js.LICENSE.txt",
+      "sourceBytes": 1209,
+      "sourceSha256": "e47a413b62a5bf023d2b81a25d0ef4213ff1bb756df7f3c31ba57f88334e1e0f",
+      "target": {
+        "exists": true,
+        "bytes": 1209,
+        "sha256": "e47a413b62a5bf023d2b81a25d0ef4213ff1bb756df7f3c31ba57f88334e1e0f"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/lib-router.d3b08da66f.js",
+      "route": "static/js/lib-router.d3b08da66f.js",
+      "sourceBytes": 35366,
+      "sourceSha256": "310bd2bb558df47b34805463ba4067ca27cc854487314b543b9f7dc29eeca255",
+      "target": {
+        "exists": true,
+        "bytes": 35366,
+        "sha256": "310bd2bb558df47b34805463ba4067ca27cc854487314b543b9f7dc29eeca255"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/lib-router.d3b08da66f.js.LICENSE.txt",
+      "route": "static/js/lib-router.d3b08da66f.js.LICENSE.txt",
+      "sourceBytes": 222,
+      "sourceSha256": "506496322dd55b22298947c7177921cc1950731be7ea976ad49f37a83d15972d",
+      "target": {
+        "exists": true,
+        "bytes": 222,
+        "sha256": "506496322dd55b22298947c7177921cc1950731be7ea976ad49f37a83d15972d"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/js/styles.b5d9a69293.js",
+      "route": "static/js/styles.b5d9a69293.js",
+      "sourceBytes": 471,
+      "sourceSha256": "8d921669e708bb5b030d925d8ccb27e77e76727c98338c4f29e27e8a5aeaa7c6",
+      "target": {
+        "exists": true,
+        "bytes": 471,
+        "sha256": "8d921669e708bb5b030d925d8ccb27e77e76727c98338c4f29e27e8a5aeaa7c6"
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/static/search_index.ko.1335ac69.json",
+      "route": "static/search_index.ko.1335ac69.json",
+      "sourceBytes": 1222401,
+      "sourceSha256": "1335ac691975f6c70af060e8d50e4ce3c30395518d360856d9fea0b6702af40b",
+      "target": {
+        "exists": false
+      }
+    },
+    {
+      "sourcePath": "build/spinon/tailnet-curated-site-pass25-2026-12-08-pass02/STATUS.html",
+      "route": "STATUS.html",
+      "sourceBytes": 956673,
+      "sourceSha256": "fcbe98e4e6d59d8e28307894b2d1417f0e7b0eeab0823e0beafc2af0413d6f19",
+      "target": {
+        "exists": true,
+        "bytes": 964747,
+        "sha256": "c104253be07b8cb414afef56a6440be64a80361d0f607be08076964e0d686f35"
+      }
+    },
+    {
+      "sourcePath": "spec/STATUS.md",
+      "route": "STATUS.md",
+      "sourceBytes": 790507,
+      "sourceSha256": "bc5fd5fba8597b9e77d719cc46d044e3a3189bbfe77a518f293404901db1a787",
+      "target": {
+        "exists": true,
+        "bytes": 790757,
+        "sha256": "e8cbdb1bf0866e1cf065c9351641953cb9d6e566d36da223fc4569b23b1e39ab"
+      }
+    }
+  ]
+}
