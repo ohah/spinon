@@ -20,7 +20,7 @@
 | definite small | `50% - 4px` | `1px` | `1×20px` | `20×20px` |
 | zero cap | `40% - 4px` | `0px` | `0×20px` | `20×20px` |
 | negative resolved cap | `20% - 4px` | `0px` | `0×20px` | `20×20px` |
-| equivalent reversed order | `-4px + 50%` | `16px` | `16×20px` | `50×20px` |
+| equivalent reversed-order alias | `-4px + 50%` | `16px` | `16×20px` | `50×20px` |
 | fixed minimum floor | `50% - 4px` | first track `50px`, second starts at `x=50px` | first item `50×20px` | second item `10×20px` |
 
-장면 frame의 원시 viewport 좌표·computed track은 `chrome-observation.json`에 보존했다. 관측한 음수 cap은 사용 track에서 0px로 제한되고, 별도 fixed-minimum 장면에서는 `16px` cap보다 큰 `50px` minimum contribution이 track을 50px로 유지한다. `calc(-4px + 50%)`도 같은 결과 16px를 내는 유효한 CSS 입력임을 관찰했다. 계획은 첫 `% - px` slice와 문법·구현 범위를 분리하기 위해 reversed order를 거부 범위로 명시한다. 이 비교는 Chrome DOM geometry만 다룬다. Spinon layout 결과, Android/iOS 표면, WPT 적합성 또는 전체 CSS Grid 동작을 증명하지 않는다.
+이 fixture에는 총 여덟 oracle case가 있다: 기본 geometry 여섯, equivalent reversed-order alias 하나, fixed-minimum floor 하나. 장면 frame의 원시 viewport 좌표·computed track은 `chrome-observation.json`에 보존했다. 관측한 음수 cap은 used track에서 0px로 제한되고, 별도 fixed-minimum 장면에서는 `16px` cap보다 큰 `50px` minimum contribution이 track을 50px로 유지한다. `calc(-4px + 50%)`도 같은 결과 16px를 내는 유효한 CSS 입력이다. [Stylo typed-AST 관측](./stylo-typed-ast-observation.md)은 두 author 표기가 같은 canonical AST로 정규화되는 것을 보였으므로, 계획은 두 표기를 모두 지원 입력으로 다룬다. 이 비교는 Chrome DOM geometry와 cascade typed-AST 관측만 다룬다. Spinon layout 결과, Android/iOS 표면, WPT 적합성 또는 전체 CSS Grid 동작을 증명하지 않는다.
