@@ -1,0 +1,208 @@
+{
+  "device_pixel_ratio": 1,
+  "scenes": [
+    {
+      "computed_columns": "21px",
+      "computed_height": "20px",
+      "computed_rows": "20px",
+      "computed_width": "50px",
+      "content": [
+        0,
+        0,
+        50,
+        20
+      ],
+      "id": "cyclic-column",
+      "item": [
+        0,
+        0,
+        21,
+        20
+      ],
+      "root": [
+        0,
+        0,
+        50,
+        20
+      ]
+    },
+    {
+      "computed_columns": "20px",
+      "computed_height": "40px",
+      "computed_rows": "18px",
+      "computed_width": "20px",
+      "content": [
+        0,
+        24,
+        20,
+        40
+      ],
+      "id": "cyclic-row",
+      "item": [
+        0,
+        24,
+        20,
+        18
+      ],
+      "root": [
+        0,
+        24,
+        20,
+        40
+      ]
+    },
+    {
+      "computed_columns": "16px",
+      "computed_height": "20px",
+      "computed_rows": "20px",
+      "computed_width": "40px",
+      "content": [
+        0,
+        68,
+        50,
+        20
+      ],
+      "id": "definite-column",
+      "item": [
+        0,
+        68,
+        16,
+        20
+      ],
+      "root": [
+        0,
+        68,
+        40,
+        20
+      ]
+    },
+    {
+      "computed_columns": "1px",
+      "computed_height": "20px",
+      "computed_rows": "20px",
+      "computed_width": "10px",
+      "content": [
+        0,
+        92,
+        20,
+        20
+      ],
+      "id": "definite-small",
+      "item": [
+        0,
+        92,
+        1,
+        20
+      ],
+      "root": [
+        0,
+        92,
+        10,
+        20
+      ]
+    },
+    {
+      "computed_columns": "0px",
+      "computed_height": "20px",
+      "computed_rows": "20px",
+      "computed_width": "10px",
+      "content": [
+        0,
+        116,
+        20,
+        20
+      ],
+      "id": "zero-cap",
+      "item": [
+        0,
+        116,
+        0,
+        20
+      ],
+      "root": [
+        0,
+        116,
+        10,
+        20
+      ]
+    },
+    {
+      "computed_columns": "0px",
+      "computed_height": "20px",
+      "computed_rows": "20px",
+      "computed_width": "10px",
+      "content": [
+        0,
+        140,
+        20,
+        20
+      ],
+      "id": "negative-cap",
+      "item": [
+        0,
+        140,
+        0,
+        20
+      ],
+      "root": [
+        0,
+        140,
+        10,
+        20
+      ]
+    },
+    {
+      "computed_columns": "16px",
+      "computed_height": "20px",
+      "computed_rows": "20px",
+      "computed_width": "40px",
+      "content": [
+        0,
+        164,
+        50,
+        20
+      ],
+      "id": "reversed-term-order",
+      "item": [
+        0,
+        164,
+        16,
+        20
+      ],
+      "root": [
+        0,
+        164,
+        40,
+        20
+      ]
+    },
+    {
+      "computed_columns": "50px 10px",
+      "computed_rows": "20px",
+      "first_item": [
+        0,
+        188,
+        50,
+        20
+      ],
+      "id": "fixed-min-floor",
+      "root": [
+        0,
+        188,
+        40,
+        20
+      ],
+      "second_item": [
+        50,
+        188,
+        10,
+        20
+      ]
+    }
+  ],
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "viewport_css_px": [
+    1280,
+    633
+  ]
+}

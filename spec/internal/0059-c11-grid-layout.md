@@ -2105,7 +2105,7 @@ Chrome 157 사전 oracle과 같은 범위의 RuntimeSession matrix는 480개 tra
 
 ## C11.4 parsed Root HTML `fit-content(calc())` 제한 구현
 
-**상태:** 구현과 네 고정 scene의 RuntimeSession 검증은 feature branch에서 끝났고 PR/main 병합 전이다. 이 절은 내부 numeric contract `0.1.0`의 제한 profile이며 일반 CSS author admission이나 C11.4 전체 완료가 아니다.
+**상태:** PR [#1396](https://github.com/ohah/spinon/pull/1396)이 `2026-12-07T18:09:29Z` Rebase and merge로 병합됐다(merge SHA `7712e4a99d7e9701c7b252a1b0596fc67b3a7109`). Chrome 158 네 고정 scene과 기본 RuntimeSession, Android API 37 ARM64 AVD·iOS 26.2 Simulator의 opt-in Debug route를 확인했다. PR checks는 0개다. 이 절은 내부 numeric contract `0.1.0`의 제한 profile이며 일반 CSS author admission이나 C11.4 전체 완료가 아니다.
 
 ### 지원 profile
 
@@ -2132,6 +2132,8 @@ Chrome 158의 viewport `1280×633`, DPR 1 기준에서 네 scene의 root/item/co
 
 ### 근거와 제외 범위
 
-[전용 계획](../../plan/c11-4-cyclic-fit-content-calc-root-html-runtime.md) · [계획 검토 20개 pass08](../../plan/c11-4-cyclic-fit-content-calc-root-html-runtime-plan-review-20-pass08.md) · [current-source-pass25 실행·artifact 근거](./evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.md) · [구현/runtime 검토 20개 pass26](./evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/implementation-runtime-review-20-pass26.md) · [PR diff 검토 30개](./evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/pr-diff-review-30.md).
+[전용 계획](../../plan/c11-4-cyclic-fit-content-calc-root-html-runtime.md) · [계획 검토](../../plan/c11-4-cyclic-fit-content-calc-root-html-runtime-plan-review-20-pass08.md) · [구현·artifact 근거](./evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.md) · [구현/runtime 검토](./evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/implementation-runtime-review-20-pass26.md) · [PR diff 검토](./evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/pr-diff-review-30.md).
+
+다음 제한 후보는 [직접 `% - px` 항을 사용하는 Root HTML `fit-content(calc())` 계획](../../plan/c11-4-root-html-fit-content-calc-subtraction.md)이다. Chrome 158 precomparison 및 valid-negative/zero, reversed term, fixed-minimum 관측은 [원본 근거](./evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/README.md)에 고정했다. 후보는 계획 검토 단계이며 현재 지원 profile을 확장한 구현은 아직 없다.
 
 Android API 37 ARM64 AVD와 iOS 26.2 Simulator 결과는 해당 실행 환경의 runtime/frame 근거다. AVD software renderer, iOS screenshot/log는 hardware GPU·surface pixel parity 또는 실기기 증거가 아니다. 전체 WPT, arbitrary CSS math, 임의 Grid topology, 전체 C11.4/C11, 공개 CSS 지원과 공개 FFI/JS API는 이 profile에 포함하지 않는다. 공식 완료 `78/214`와 C11.4/C11 미완료 상태를 유지한다.

@@ -64,9 +64,11 @@ C11.3.3 `grid-template-areas` 제한 구현 후보는 Stylo typed value를 spars
 
 2026-10-21 후속 후보는 C11.3.3 전용 opt-in 경로에서 missing area bare-ident와 named-span shortage가 만드는 양의 trailing implicit named line, 그리고 양 축 고정 px `grid-auto-*` subset만 처리한다. 일반 numeric extent와 leading/negative implicit placement, `auto`/intrinsic track은 계속 거부한다. Android API 37 ARM64 AVD, Android 16/API 36 Samsung SM-S731N 실기기, iPhone 17 Pro/iOS 26.2 Simulator에서 고정 26-scene geometry matrix 26/26을 확인했다. 별도 root-overflow scene에서는 각 실행에서 3/3 surface sample이 exact였고, 실기기 renderer는 ANGLE/Xclipse 940/Vulkan 1.3.279로 기록했다. 이는 공개 CSS 지원이나 전체 C11.3.3 완료가 아니다. [계획](../plan/c11-3-3-unknown-named-area-implicit-lines.md) · [후속 실행 근거](internal/evidence/c11-3-3-unknown-area-implicit-lines-followup-2026-10-21/README.md) · [후보 PR #393](https://github.com/ohah/spinon/pull/393).
 
-### C11.4 Root HTML `fit-content(calc())` 제한 구현 후보
+### C11.4 Root HTML `fit-content(calc())` 제한 구현 · PR #1396 병합
 
-기본 parsed Root HTML runtime에는 양수 유한 `%` 항과 `px` 항을 각각 하나씩 더한 `fit-content(calc(...))`의 네 고정 Grid scene 후보가 연결돼 있다. 지원 모양은 [내부 계약 0059](internal/0059-c11-grid-layout.md#c114-root-html-fit-contentcalc-제한-구현)에 한정하고, 현재 구현/검증 상태는 [공식 상태 대장](STATUS.md#css-구현-체크리스트)에서 확인한다. 이 후보는 일반 author CSS admission, 임의 `calc()` AST, 전체 C11.4/CSS 지원 또는 WPT 적합성을 선언하지 않는다. Chrome 158 비교, Android/iOS 실행과 기본·fixture artifact 경계의 범위는 [current-source-pass25 evidence](internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.md)에 기록한다.
+PR [#1396](https://github.com/ohah/spinon/pull/1396)은 직접 항 `% + px`를 더하는 parsed Root HTML profile로 네 고정 Grid scene을 구현했다. 지원 AST와 Root HTML topology는 [내부 계약 0059](internal/0059-c11-grid-layout.md#c114-root-html-fit-contentcalc-제한-구현)에 한정한다. 이는 임의 `calc()` AST, 일반 author CSS admission, 전체 C11.4/CSS Grid 지원 또는 WPT 적합성이 아니다. Chrome 158 비교, Android/iOS Debug app route 및 기본·fixture artifact 경계의 범위는 [실행 근거](internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.md)에 기록한다. C11.4/C11은 미완료이며 공식 `78/214`, 내부 계약 `0.1.0`을 유지한다.
+
+다음 제한 후보는 직접 AST `Percentage - LengthPx`를 쓰는 [Root HTML `fit-content(calc(% - px))` 계획](../plan/c11-4-root-html-fit-content-calc-subtraction.md)이다. Chrome 158의 양수·0·음수 resolved cap, reversed-term 거부 후보, fixed-minimum floor 관측은 [사전 비교 기록](internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/README.md)에 있다. 계획 검토가 끝났으며 구현은 별도 작업이다.
 
 ## 범위별 목표 목록
 
