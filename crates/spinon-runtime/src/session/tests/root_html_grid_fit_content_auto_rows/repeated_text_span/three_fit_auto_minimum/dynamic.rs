@@ -427,15 +427,15 @@ pub fn observe_current(
         .render_snapshot
         .as_ref()
         .expect("render output is published");
-    let runtime_row_units = completed
+    let track_diagnostics = completed
         .grid_track_sizing_diagnostics
         .as_ref()
-        .and_then(|diagnostics| {
-            diagnostics
-                .traces
-                .iter()
-                .find_map(|trace| trace.row_normalization_trace.as_ref())
-        })
+        .expect("completed layout publishes Grid track diagnostics");
+    let runtime_layout_revision = track_diagnostics.revision;
+    let runtime_row_units = track_diagnostics
+        .traces
+        .iter()
+        .find_map(|trace| trace.row_normalization_trace.as_ref())
         .unwrap_or_else(|| panic!("{label}: runtime row normalization trace is recorded"))
         .final_units
         .clone();
@@ -638,6 +638,7 @@ pub fn observe_current(
         rows,
         runtime_row_units,
         runtime_environment_revision,
+        runtime_layout_revision,
         item_frames,
         payload_frames,
     }

@@ -24,6 +24,9 @@ mod six_fit_auto_minimum;
 #[cfg(all(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
 #[path = "repeated_text_span/three_fit_auto_minimum.rs"]
 mod three_fit_auto_minimum;
+#[cfg(all(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
+#[path = "repeated_text_span/two_fit_mixed_auto_minimum.rs"]
+mod two_fit_mixed_auto_minimum;
 
 const SOURCE: &str = include_str!(
     "../../../../../../tests/fixtures/css/c11/root-html-grid-repeated-text-row-span-precomparison.html"

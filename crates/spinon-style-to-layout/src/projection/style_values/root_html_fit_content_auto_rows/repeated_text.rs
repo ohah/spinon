@@ -33,6 +33,24 @@ pub(super) fn span_auto_minimum_profile(
             })
 }
 
+pub(super) fn span_items_include_zero_minimum(
+    items: &[HostNodeHandle],
+    styles: &std::collections::BTreeMap<spinon_core::NodeId, &ComputedElementStyle>,
+) -> bool {
+    let mut has_zero = false;
+    for item in items.iter().copied().skip(1) {
+        let Some(style) = styles.get(&item.id()).copied() else {
+            return false;
+        };
+        match style.layout_dimensions.min_height {
+            ComputedCssDimension::LengthPx(0.0) => has_zero = true,
+            ComputedCssDimension::Auto => {}
+            _ => return false,
+        }
+    }
+    has_zero
+}
+
 pub(super) fn span_six_fit_minimum_mask_profile(
     items: &[HostNodeHandle],
     styles: &std::collections::BTreeMap<spinon_core::NodeId, &ComputedElementStyle>,

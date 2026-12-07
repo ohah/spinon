@@ -271,6 +271,27 @@ pub(super) fn validate(
                     repeated_span_fit_positions_are_supported(implicit_rows, &span_fit_positions)
                 })
         };
+    let two_fit_span_candidate = two_fit_span_track_list && repeated_text_span_profile;
+    let two_fit_zero_minimum_candidate =
+        two_fit_span_candidate && repeated_text::span_items_include_zero_minimum(&items, &styles);
+    if two_fit_zero_minimum_candidate
+        && !grid_values::root_html_fit_content_auto_rows_with_two_fit_mixed_minimum_caps(grid)
+    {
+        return Err(unsupported(
+            node,
+            "grid-auto-rows",
+            "두 fit-content 혼합 최소 크기는 사전 비교한 네 cap 쌍과 그 역순만 지원합니다",
+        ));
+    }
+    if two_fit_zero_minimum_candidate
+        && grid_style.layout_math_values.contains_key("grid-auto-rows")
+    {
+        return Err(unsupported(
+            node,
+            "grid-auto-rows",
+            "두 fit-content 행 span에 최소 높이 0인 항목이 있으면 cap을 직접 px 또는 %로 지정해야 합니다",
+        ));
+    }
     let repeated_text_span_six_fit_minimum_mask_profile =
         repeated_text::span_six_fit_minimum_mask_profile(
             &items,
@@ -381,7 +402,8 @@ pub(super) fn validate(
         auto_placement(first)
     };
     // Control item의 0px 조건은 uniform/mixed auto-minimum 후보에만 적용한다.
-    let first_span_minimum_is_supported = !repeated_text_span_auto_minimum_candidate
+    let first_span_minimum_is_supported = !two_fit_zero_minimum_candidate
+        && !repeated_text_span_auto_minimum_candidate
         || first.layout_dimensions.min_height == ComputedCssDimension::LengthPx(0.0);
     if !fixed_item(
         first,

@@ -1,0 +1,261 @@
+{
+  "schema": "spinon.c11-4.two-fit-mixed-minimum.source-manifest/v2",
+  "phase": "final-source-runtime-and-platform-smoke",
+  "capturedAtUtc": "2026-12-07T07:13:57.320381+00:00",
+  "repositoryHeadBeforeCandidateCommit": "cdc724d21e7a4d7524c553dc0867b2ad8f77c258",
+  "planSha256": "81eaf9c664eff1f32f4a20d0566559296d6e3fbcae2967f95b9c3617de8ce947",
+  "commands": {
+    "runtimeMatrix": "mise exec -- cargo test --locked --release -p spinon-runtime --features c11-4-grid-track-sizing-fixture-test parsed_root_html_two_fit_mixed_minimum_chunk_ -- --test-threads=4 --show-output",
+    "layoutStyleFocused": "mise exec -- cargo test --locked -p spinon-layout -p spinon-style-to-layout mixed_minimum -- --test-threads=1",
+    "runtimeRejections": "mise exec -- cargo test --locked -p spinon-runtime --features c11-4-grid-track-sizing-fixture-test parsed_root_html_two_fit_mixed_minimum_rejects_ -- --test-threads=1",
+    "allAutoControl": "mise exec -- cargo test --locked -p spinon-runtime --features c11-4-grid-track-sizing-fixture-test parsed_root_html_two_fit_all_auto_keeps_unlisted_direct_cap_pair -- --test-threads=1"
+  },
+  "runtimeMatrix": {
+    "mode": "release",
+    "testThreads": 4,
+    "chunksPassed": 8,
+    "chunksTotal": 8,
+    "scenesPassed": 92160,
+    "scenesTotal": 92160,
+    "trackListsPassed": 480,
+    "trackListsTotal": 480,
+    "failures": 0,
+    "ignored": 0,
+    "elapsedSeconds": 672.61,
+    "maximumRawRowTraceDeltaCssPx": 0.020835876,
+    "toleranceCssPx": 0.03225
+  },
+  "platformSmoke": {
+    "android": {
+      "device": "Android API 37 ARM64 AVD",
+      "serial": "emulator-5554",
+      "hardware": "ranchu"
+    },
+    "ios": {
+      "device": "iPhone 17 Pro Simulator",
+      "runtime": "iOS 26.2",
+      "udid": "ACA7BF91-E2D5-4CF7-909A-08D1AD95FF3D"
+    },
+    "markersPassed": 4,
+    "markersTotal": 4,
+    "scopeLimit": "fixture app smoke only; no full mobile matrix or surface pixel readback"
+  },
+  "files": {
+    "Cargo.lock": {
+      "bytes": 70473,
+      "sha256": "b3930d195221d8bcb10df0914f10e14261bc53ba4fb8a7080d6edbc9829136d9"
+    },
+    "crates/spinon-runtime/Cargo.toml": {
+      "bytes": 1939,
+      "sha256": "5994b64c1b07cda36978424ebb9365ff270c21067ab816208667c4fe4b3ad89f"
+    },
+    "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows.rs": {
+      "bytes": 28804,
+      "sha256": "5c76559387f82109e5cb6a60104a32141135602e32670d6a4f53e602c700566f"
+    },
+    "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/mixed_auto_minimum.rs": {
+      "bytes": 3693,
+      "sha256": "854117a7ee3d40703f2b1b397e378df759e18723c979cac6e145e31e368319b1"
+    },
+    "crates/spinon-style-to-layout/src/projection/style_values/grid_values.rs": {
+      "bytes": 109918,
+      "sha256": "643e5f132c610830fb9ced2cfee6ff79a52998c9c6be736c52396ad9aad07e24"
+    },
+    "crates/spinon-style-to-layout/src/projection/style_values/grid_values/two_fit_mixed_minimum_caps.rs": {
+      "bytes": 3631,
+      "sha256": "93dcd98c0e4f855269cdad1eb756aca82994e9c8edf52e40d9b156a4925e7d2c"
+    },
+    "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows.rs": {
+      "bytes": 26288,
+      "sha256": "1a4f4fd8ca47916bb188d2d945ee07c45c22c89c321883af3b26598463d2dd79"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span.rs": {
+      "bytes": 21374,
+      "sha256": "7a0f9400bb68898b622754923a15ef7cbc133b683e3ccf3f735e78f1dad7f70d"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum.rs": {
+      "bytes": 283,
+      "sha256": "ba828daa7c40254801652aa159a45ef5b0ee1fe276f743fc9070272943bb9f24"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/chunks.rs": {
+      "bytes": 12837,
+      "sha256": "3de7cf9ddbaf5f9099aff1cdb3d939b0c69de608378e1959761971b463abee50"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/matrix.rs": {
+      "bytes": 13000,
+      "sha256": "43fa40e61863d2083b661fd633e7671a834def742eb629f858c0f3ac88c63939"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/matrix/scene.rs": {
+      "bytes": 14877,
+      "sha256": "6e3ec4ba2511505580d27ffe3e3705813c999c42ab6c9770e84226e8be93a654"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/rejections.rs": {
+      "bytes": 16850,
+      "sha256": "91101862377a93a24413773704ed02165ef6c1ddd8f197319694d29168025b03"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/rejections/cases.rs": {
+      "bytes": 7579,
+      "sha256": "44c357ff135357a89423c3e570f033120deb76f616e46273dca2090861fc42a1"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/representative.rs": {
+      "bytes": 17414,
+      "sha256": "c516e15bba5024b42c930317156c6062f159dcf79439dd40a70f22e3130dd7ad"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/source.rs": {
+      "bytes": 9290,
+      "sha256": "d1bc3c0c57d698e5d8c2af6c1ad500140bde1633a15f69f4dc6963c7872ff0c1"
+    },
+    "plan/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum.md": {
+      "bytes": 12767,
+      "sha256": "81eaf9c664eff1f32f4a20d0566559296d6e3fbcae2967f95b9c3617de8ce947"
+    },
+    "plan/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-plan-review-pass03-20.md": {
+      "bytes": 5357,
+      "sha256": "06bf490655607a7af3618e59b010fa2dd934096647e165a578551596785d0e95"
+    },
+    "tests/fixtures/css/c11/root-html-grid-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison.html": {
+      "bytes": 9926,
+      "sha256": "e85e475a36fcc518955b0a81e88ed258b6d6e101cc8a4590f0546235ef9847c8"
+    },
+    "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/chrome-observation.ndjson.gz": {
+      "bytes": 3062997,
+      "sha256": "c128e3f56f27a23c1e6f08f0f07cc7c33f5ebb53a35c49deb97e582136044fe2"
+    },
+    "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/capture.json": {
+      "bytes": 1607,
+      "sha256": "7ee3c2257912084aa1b649e320d31fadfdd4945ae18629c683802c7f0e102720"
+    },
+    "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/capture-chrome.mjs": {
+      "bytes": 10900,
+      "sha256": "7694a6850f14c79710f54be984c80e02074febe3d9affe5de7742291984dd17a"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/capture-platform-smoke.sh": {
+      "bytes": 4764,
+      "sha256": "96654bb1a8c09c9d96be5bfa87a46e0317b059f1fc6690d170fad42f91f4575f"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/runtime-matrix-final-source.log": {
+      "bytes": 12851,
+      "sha256": "83544e5a94c4dbcbaffcaee55642f319fa4560295597932b66d50e05cccc3c91"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/focused-layout-style-tests.log": {
+      "bytes": 1645,
+      "sha256": "d2546e1b6eba9cc95ebee00382b633f2bec0ab35a9d3c858fb87d11f8a102bab"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/focused-runtime-rejections.log": {
+      "bytes": 1272,
+      "sha256": "53405acf5512b420bc1361e95b33671470a2ff64d3ee5dac78b05624cc00efa0"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/focused-runtime-all-auto-regression.log": {
+      "bytes": 1036,
+      "sha256": "76a700b3a327de7add4846b58a72f7dcbc9e4038f6311883e98e7ac583018ee3"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/clippy-layout-style-strict.log": {
+      "bytes": 2317,
+      "sha256": "cab5ad2be5b118d1c479be2173729cd9dc15959b0192bf7c365bbd26bf7a8e4e"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/clippy-runtime-strict.log": {
+      "bytes": 2211,
+      "sha256": "f05cbae768896926026385e607612ee1b6eea9a1c079be01234e0407fadaeeb5"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/clippy-scoped-known-baseline-lints-allowed.log": {
+      "bytes": 994,
+      "sha256": "a49b1381f723d56e8c36cf795d863962978978b0e46570cccca925db06f3d58b"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/implementation-runtime-review-20.md": {
+      "bytes": 4419,
+      "sha256": "4a866c324879b28cefaba665cf231189f8c37f6e6972d01e37dbd8412c4b58a5"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/README.md": {
+      "bytes": 6809,
+      "sha256": "8ac7849184d8fd97da5e234c8aad3aa87b4a78391c1c94a2794265833fef7e0e"
+    },
+    "spec/STATUS.md": {
+      "bytes": 788641,
+      "sha256": "4151d1b996bab2e0aba74089cac63ca372427a247882457fa6dd9610325d05ce"
+    },
+    "spec/public/roadmap.html": {
+      "bytes": 689006,
+      "sha256": "1781add5dabc61fffc9d1f43cfe10952685bd089cff74b7f151c12729eb7f89f"
+    },
+    "spec/internal/0059-c11-grid-layout.md": {
+      "bytes": 624043,
+      "sha256": "5b46890b5cf3189224a7e98d1b22ebabba2a7dab6ab00eae2d96e354fc2c7a90"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/mixed-minimum/index.html": {
+      "bytes": 2736,
+      "sha256": "7ab75583e2642e186bf6b33caad32df175c0e589831be1b611eadbf2b0222327"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/mixed-minimum/root-app.js": {
+      "bytes": 865,
+      "sha256": "abeb662f73cc60ad4acb355092e5df7a15e4eb84a413980eb43153d14c1f5388"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/mixed-minimum-android-status.txt": {
+      "bytes": 5,
+      "sha256": "9f56e761d79bfdb34304a012586cb04d16b435ef6130091a97702e559260a2f2"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/mixed-minimum-android-markers.log": {
+      "bytes": 2071,
+      "sha256": "68acc9c5653418af2eec9fcaa49c2a3b9a29cfa7a64f03ee3a289465d8db77fe"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/mixed-minimum-android.png": {
+      "bytes": 49843,
+      "sha256": "4e2a2c541bbc4a93e2e6448b25ac4a36b8d5f13beb647b65540fe73f19757d93"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/mixed-minimum-ios-status.txt": {
+      "bytes": 5,
+      "sha256": "9f56e761d79bfdb34304a012586cb04d16b435ef6130091a97702e559260a2f2"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/mixed-minimum-ios-markers.log": {
+      "bytes": 2366,
+      "sha256": "54cb24a97299bc92df1313ad50771f75d36bd99e3878164d774111221b6c6273"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/mixed-minimum-ios.png": {
+      "bytes": 92908,
+      "sha256": "08f2f9d2f415877f25ac5e4aeb0f202761b7d2a562dd9df11dcdc254b5274734"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/zero-cap-overflow/index.html": {
+      "bytes": 2661,
+      "sha256": "3269a71101d2737f9ac01f205b6d33865ddb9ed3a98c9967363aa26bf77f1ba7"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/zero-cap-overflow/root-app.js": {
+      "bytes": 868,
+      "sha256": "3a2aa7ff3e1ab20fb85f2e30d62290ace8347ab3d2f15b76d6092b9f38e649ca"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/zero-cap-overflow-android-status.txt": {
+      "bytes": 5,
+      "sha256": "9f56e761d79bfdb34304a012586cb04d16b435ef6130091a97702e559260a2f2"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/zero-cap-overflow-android-markers.log": {
+      "bytes": 2070,
+      "sha256": "61808b96767a8144bc445a0ed416d9aa5477e23f239ea6b4b974ea9dcda9913e"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/zero-cap-overflow-android.png": {
+      "bytes": 57798,
+      "sha256": "28e30ff02cb9408ca93d2477c310cece30f1ca06c56289dd1df3bea0376aee37"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/zero-cap-overflow-ios-status.txt": {
+      "bytes": 5,
+      "sha256": "9f56e761d79bfdb34304a012586cb04d16b435ef6130091a97702e559260a2f2"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/zero-cap-overflow-ios-markers.log": {
+      "bytes": 2366,
+      "sha256": "96caeaa17d88ffe8948adaa21ece2bffe1d8c3d4fd0c8af5a71372a5e69a63c4"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/corrected-capture-pass02/zero-cap-overflow-ios.png": {
+      "bytes": 98888,
+      "sha256": "b38c529596bf62697ab59b4cac7c927067d782a17bbddc51234e627ed3b5530c"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/quality-checks.md": {
+      "bytes": 1278,
+      "sha256": "d0da1b3c9a55c7b1ce7b653d8d91cc2fff1681d1d875ce44c85c6f8c748deaf3"
+    },
+    "plan/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-plan-review-pass04-20.md": {
+      "bytes": 3960,
+      "sha256": "9529b8fbe935245c3df003f5691a70cd450721f8a3da1afa557cfe4e349654f2"
+    },
+    "spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/implementation-pr-diff-review-30.md": {
+      "bytes": 6988,
+      "sha256": "ca4ae06453660caf8139cdb4d488565d39651e494b8f0dce4142730b03746c43"
+    }
+  }
+}

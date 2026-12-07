@@ -41,6 +41,8 @@ pub(super) struct SceneResult {
     pub(super) runtime_row_units: Vec<i64>,
     /// 완료된 layout이 사용한 환경 revision.
     pub(super) runtime_environment_revision: u64,
+    /// Grid 진단, 행 값, 프레임이 함께 산출된 입력 revision.
+    pub(super) runtime_layout_revision: spinon_layout::LayoutInputRevision,
     pub(super) item_frames: BTreeMap<String, [f32; 4]>,
     pub(super) payload_frames: BTreeMap<String, [f32; 4]>,
 }

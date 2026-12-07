@@ -1,0 +1,19 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/b8646edc88f50faa/out/spinon_layout-b8646edc88f50faa)
+
+running 4 tests
+test grid::root_html_fit_content_auto_rows::mixed_auto_minimum::tests::mixed_minimum_cap_pair_allows_only_the_four_precompared_pairs_in_both_orders ... ok
+test grid::root_html_fit_content_auto_rows::mixed_auto_minimum::tests::mixed_minimum_cap_pair_rejects_uncompared_values_and_fit_counts ... ok
+test grid::root_html_fit_content_auto_rows::repeated_text::track_trace::rounding::mixed_minimum::tests::two_fit_mixed_minimum_selector_ignores_display_none_children ... ok
+test grid::root_html_fit_content_auto_rows::repeated_text::track_trace::rounding::three_fit_sibling::three_fit_mixed_minimum_replay_matches_chrome_sample_76_and_ignores_hidden_controls ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 570 filtered out; finished in 0.16s
+
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/13b0639597c75eeb/out/spinon_style_to_layout-13b0639597c75eeb)
+
+running 3 tests
+test projection::style_values::grid_values::three_fit_span_tests::three_fit_mixed_minimum_profile_accepts_exact_caps_tails_and_positions_only ... ok
+test projection::style_values::grid_values::two_fit_mixed_minimum_caps::tests::accepts_each_precompared_cap_pair_in_both_track_orders ... ok
+test projection::style_values::grid_values::two_fit_mixed_minimum_caps::tests::rejects_uncompared_values_and_calculated_caps ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 483 filtered out; finished in 0.01s
