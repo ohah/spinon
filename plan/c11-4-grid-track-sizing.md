@@ -10,7 +10,7 @@
 
 ## 다음 계획 후보 · parsed Root HTML `fit-content(calc(% - px))`
 
-Chrome 158은 `% - px` CSS `calc()` 입력을 cyclic column·row와 definite column에서 각각 계산하고, 0/음수 cap은 used track 0px로 둔다. 별도 fixed-minimum control은 `16px` cap보다 큰 `50px` minimum contribution을 유지한다. 다음 계획은 기존 Root HTML `fit-content(calc(% + px))` profile에 ordered `% - px` AST shape만 추가하며, CSS-equivalent reversed term은 명시 거부한다. 계획 hash와 20개 적대 검토가 고정됐고 기능 구현은 시작하지 않았다. [계획](./c11-4-root-html-fit-content-calc-subtraction.md) · [계획 검토 20개](./c11-4-root-html-fit-content-calc-subtraction-plan-review-20.md) · [Chrome 158 사전 비교](../spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/README.md). 상위 C11.4/C11은 미완료이며 공식 `78/214`, 내부 계약 `0.1.0`을 유지한다.
+Chrome 158은 `% - px` CSS `calc()` 입력을 cyclic column·row와 definite column에서 각각 계산하고, 0/음수 cap은 used track 0px로 둔다. 별도 fixed-minimum control은 `16px` cap보다 큰 `50px` minimum contribution을 유지한다. Stylo는 `calc(50% - 4px)`와 동등한 `calc(-4px + 50%)`를 같은 canonical `Sum(Percentage, Negate(LengthPx))` AST로 정규화한다. 따라서 두 source 표기 모두 허용하고 다른 AST shape는 거부하도록 계획을 수정했다. 계획 hash와 수정 뒤 20개 검토를 고정했으며 product layout 구현은 시작하지 않았다. [계획](./c11-4-root-html-fit-content-calc-subtraction.md) · [계획 검토 pass02 20개](./c11-4-root-html-fit-content-calc-subtraction-plan-review-pass02-20.md) · [Chrome 158 사전 비교](../spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/README.md) · [Stylo AST 관측](../spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/stylo-typed-ast-observation.md). 상위 C11.4/C11은 미완료이며 공식 `78/214`, 내부 계약 `0.1.0`을 유지한다.
 
 ## 2026-11-14 병합 bounded feature · one-fit row-span item별 mixed automatic minimum
 

@@ -68,7 +68,7 @@ C11.3.3 `grid-template-areas` 제한 구현 후보는 Stylo typed value를 spars
 
 PR [#1396](https://github.com/ohah/spinon/pull/1396)은 직접 항 `% + px`를 더하는 parsed Root HTML profile로 네 고정 Grid scene을 구현했다. 지원 AST와 Root HTML topology는 [내부 계약 0059](internal/0059-c11-grid-layout.md#c114-root-html-fit-contentcalc-제한-구현)에 한정한다. 이는 임의 `calc()` AST, 일반 author CSS admission, 전체 C11.4/CSS Grid 지원 또는 WPT 적합성이 아니다. Chrome 158 비교, Android/iOS Debug app route 및 기본·fixture artifact 경계의 범위는 [실행 근거](internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.md)에 기록한다. C11.4/C11은 미완료이며 공식 `78/214`, 내부 계약 `0.1.0`을 유지한다.
 
-다음 제한 후보는 직접 AST `Percentage - LengthPx`를 쓰는 [Root HTML `fit-content(calc(% - px))` 계획](../plan/c11-4-root-html-fit-content-calc-subtraction.md)이다. Chrome 158의 양수·0·음수 resolved cap, reversed-term 거부 후보, fixed-minimum floor 관측은 [사전 비교 기록](internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/README.md)에 있다. 계획 검토가 끝났으며 구현은 별도 작업이다.
+다음 제한 후보는 typed AST `Sum(Percentage, Negate(LengthPx))`를 쓰는 [Root HTML `fit-content(calc(% - px))` 계획](../plan/c11-4-root-html-fit-content-calc-subtraction.md)이다. Chrome 158의 양수·0·음수 resolved cap과 fixed-minimum floor, Stylo가 동등한 reversed operand 표기를 같은 AST로 정규화한 관측은 [사전 비교 기록](internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/README.md)에 있다. AST 관측에 맞춰 계획과 20관점 검토를 갱신했으며 제품 구현은 별도 작업이다.
 
 ## 범위별 목표 목록
 
