@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html, body { margin: 0; padding: 0; }
+.scene { display: grid; margin: 0 0 4px; padding: 0; gap: 0; align-content: start; justify-content: start; outline: 1px solid #334155; background: #e5e7eb; }
+.item { min-width: 0; min-height: 0; margin: 0; padding: 0; background: #2563eb; }
+.content { margin: 0; padding: 0; background: #f97316; }
+#fixed-min-floor .first { min-width: auto; width: 50px; height: 20px; background: #ef4444; }
+#fixed-min-floor .second { grid-column: 2; width: 10px; height: 20px; background: #22c55e; }
+</style>
+<div id="cyclic-column" class="scene" style="width:max-content;height:20px;grid-template-columns:fit-content(calc(50% - 4px));grid-template-rows:auto"><div class="item"><div class="content" style="width:50px;height:20px"></div></div></div>
+<div id="cyclic-row" class="scene" style="width:20px;height:max-content;grid-template-columns:20px;grid-template-rows:fit-content(calc(50% - 2px))"><div class="item"><div class="content" style="width:20px;height:40px"></div></div></div>
+<div id="definite-column" class="scene" style="width:40px;height:20px;grid-template-columns:fit-content(calc(50% - 4px));grid-template-rows:20px"><div class="item"><div class="content" style="width:50px;height:20px"></div></div></div>
+<div id="definite-small" class="scene" style="width:10px;height:20px;grid-template-columns:fit-content(calc(50% - 4px));grid-template-rows:20px"><div class="item"><div class="content" style="width:20px;height:20px"></div></div></div>
+<div id="zero-cap" class="scene" style="width:10px;height:20px;grid-template-columns:fit-content(calc(40% - 4px));grid-template-rows:20px"><div class="item"><div class="content" style="width:20px;height:20px"></div></div></div>
+<div id="negative-cap" class="scene" style="width:10px;height:20px;grid-template-columns:fit-content(calc(20% - 4px));grid-template-rows:20px"><div class="item"><div class="content" style="width:20px;height:20px"></div></div></div>
+<div id="reversed-term-order" class="scene" style="width:40px;height:20px;grid-template-columns:fit-content(calc(-4px + 50%));grid-template-rows:20px"><div class="item"><div class="content" style="width:50px;height:20px"></div></div></div>
+<div id="fixed-min-floor" class="scene" style="width:40px;height:20px;grid-template-columns:fit-content(calc(50% - 4px)) 10px;grid-template-rows:20px"><div class="first"></div><div class="second"></div></div>
