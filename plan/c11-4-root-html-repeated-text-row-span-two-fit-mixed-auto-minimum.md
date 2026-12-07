@@ -5,7 +5,7 @@
 - **기준 profile:** [두 `fit-content()` row-span 제한 구현](./c11-4-root-html-repeated-text-row-span-two-fit-content.md), PR #1311
 - **구현 전 비교:** [92,160-scene Chrome 157 matrix와 overflow 기록](../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/README.md)
 - **Chrome fixture:** [`two-fit mixed minimum fixture`](../tests/fixtures/css/c11/root-html-grid-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison.html)
-- **계획 실패 관점 검토:** [서로 다른 20개, 범위 호환성 갱신본](./c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-plan-review-pass02-20.md)
+- **계획 실패 관점 검토:** [구현 전 계획 검토 pass03, 서로 다른 20개](./c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-plan-review-pass03-20.md)
 - **계획 PR diff 검토:** [서로 다른 30개](../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/plan-pr-diff-review-30.md)
 - **다음 후보 index:** [C11.4 track sizing 순차 계획](./c11-4-grid-track-sizing.md)
 

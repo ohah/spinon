@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html, body { margin: 0; padding: 0; }
+.scene { display: grid; margin: 0; padding: 0; gap: 0; align-content: start; justify-content: start; }
+.item { min-width: 0; min-height: 0; margin: 0; padding: 0; }
+.content { margin: 0; padding: 0; }
+</style>
+<div id="cyclic-column" class="scene" style="width:max-content;height:20px;grid-template-columns:fit-content(calc(50% + 4px));grid-template-rows:auto;background-color:#101820"><div class="item" style="background-color:#e5484d"><div class="content" style="width:50px;height:20px;background-color:#f97316"></div></div></div>
+<div id="cyclic-row" class="scene" style="width:20px;height:max-content;grid-template-columns:20px;grid-template-rows:fit-content(calc(50% + 2px));background-color:#1f2937"><div class="item" style="background-color:#06b6d4"><div class="content" style="width:20px;height:40px;background-color:#22c55e"></div></div></div>
+<div id="definite-column" class="scene" style="width:40px;height:20px;grid-template-columns:fit-content(calc(50% + 4px));grid-template-rows:20px;background-color:#334155"><div class="item" style="background-color:#a855f7"><div class="content" style="width:50px;height:20px;background-color:#ec4899"></div></div></div>
+<div id="definite-small" class="scene" style="width:10px;height:20px;grid-template-columns:fit-content(calc(50% + 4px));grid-template-rows:20px;background-color:#475569"><div class="item" style="background-color:#facc15"><div class="content" style="width:20px;height:20px;background-color:#84cc16"></div></div></div>

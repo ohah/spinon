@@ -1,8 +1,12 @@
 # C11.4 · CSS Grid track sizing 계획
 
-## 다음 bounded C11.4 검증 후보 · two-fit row-span item별 mixed minimum
+## 2026-12-07 병합 bounded C11.4 slice · two-fit row-span item별 mixed minimum
 
-기존 두-fit explicit row-span projection은 각 span item의 `min-height:0|auto` 조합을 이미 허용하지만, 그 입력을 비교하는 RuntimeSession mixed-mask matrix는 없다. 다음 bounded 후보는 style admission을 새로 넓히는 것으로 가정하지 않고 이 기존 경계를 전부 검증한다. Chrome 157 Agent Browser 92,160/92,160 scene 사전 비교를 마쳤다. Text payload/line rect가 zero cap pair에서 320 scene, 최대 30px Grid edge 밖으로 보였으며 Grid item frame과 track 합은 넘지 않았다. 제품 RuntimeSession은 아직 실행하지 않았다. [집중 계획](./c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum.md) · [계획 검토 20개](./c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-plan-review-20.md) · [계획 PR diff 검토 30개](../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/plan-pr-diff-review-30.md) · [Chrome 사전 비교·경계 넘침 화면](../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/README.md). 공식 `78/214`, C11.4/C11 미완료, internal contract `0.1.0`을 유지한다.
+구현 PR [#1394](https://github.com/ohah/spinon/pull/1394)은 `2026-12-07T07:36:15Z` Rebase and merge됐고 merge SHA는 `48e0c2830ad97a17568d13107ef017d1a6f5dfcb`다. Chrome 157 RuntimeSession matrix 92,160/92,160 scene·480/480 track list·8/8 chunk가 실패 0으로 끝났고, 최대 raw row trace delta는 0.020835876 CSS px다. Android API 37 ARM64 AVD와 iPhone 17 Pro/iOS 26.2 Simulator의 고정 fixture app smoke는 새 launch marker 4/4다. 전체 C11.4/C11 완료, 전체 CSS Grid, WPT 적합성이나 모바일 surface pixel parity는 뜻하지 않는다. GitHub checks는 0개이며 CI green으로 기록하지 않는다. 공식 `78/214`, C11.4/C11 미완료, 내부 계약 `0.1.0`은 유지한다. [구현 계획과 범위](./c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum.md) · [실행·시각 근거](../spec/internal/evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/README.md) · [merge PR](https://github.com/ohah/spinon/pull/1394).
+
+## 다음 계획 후보 · 기본 Root HTML `fit-content(calc())`
+
+Chrome 158에서 cyclic column/row와 definite column/소형 cap 네 scene을 관측했다. 다음 계획은 기본 `RuntimeSession::new_runtime_gpu_with_root_html()` 경로의 cascade부터 render snapshot까지 제한된 calc track을 검증한다. 현재 main은 제품 지원을 포함하지 않는다. 로컬 source spike의 pass04 로그는 `RuntimeSession` 1/1과 focused 17/17 통과를 보여 주지만 source/test 파일이 main에 없어 제품 병합 근거로 세지 않는다. 계획 PR은 고정 fixture/oracle만 확정하고, feature 구현은 계획 병합 후 테스트를 포함한 새 feature-only diff에서 시작한다. [집중 계획](./c11-4-cyclic-fit-content-calc-root-html-runtime.md) · [계획 검토 20개 pass04](./c11-4-cyclic-fit-content-calc-root-html-runtime-plan-review-20-pass04.md) · [Chrome 관찰](../spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/chrome-reference.md). 상위 C11.4/C11은 미완료이며 공식 `78/214`와 내부 계약 `0.1.0`을 유지한다.
 
 ## 2026-11-14 병합 bounded feature · one-fit row-span item별 mixed automatic minimum
 
