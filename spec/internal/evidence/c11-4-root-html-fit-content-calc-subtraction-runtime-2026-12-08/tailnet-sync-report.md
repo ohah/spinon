@@ -29,3 +29,15 @@
 ![Tailnet 계획 검토 pass04 캡처](./tailnet-plan-review-pass04.png)
 
 캡처는 문서 페이지가 브라우저에서 렌더링되는 증거이며 레이아웃 픽셀 동등성 검증은 아니다.
+
+## PR #1399 병합 뒤 선택 문서 동기화
+
+- 동기화 기준은 main의 PR [#1399](https://github.com/ohah/spinon/pull/1399), merge SHA `0e51985153e0279f7ea1b8e405cccb9a6a7c2d18`이다. 상태 대장, 내부 구현 인덱스, 실행 근거와 로드맵을 병합 상태로 고쳤다. C11.4/C11 미완료, `78/214`, 계약 `0.1.0`은 유지한다.
+- 일반 저장소 전체 RSPress 빌드는 다른 내부 근거의 JSON·로그 dead link와 근거 디렉터리의 설정 TypeScript route 오류로 실패했다. 이 실패를 이번 문서의 통과나 저장소 전체 링크 검증으로 보지 않는다. 선택한 문서 입력만 만든 RSPress 2.0.22 빌드는 성공했으며 dead-link 검사는 끈 상태다. 별도 JSON에 기록한 URL·해시는 선택 경로만 확인한 결과다.
+- 로드맵 HTML은 원본 정적 파일로 복사하고 Markdown 문서는 RSPress 빌드 결과를 복사했다. 별도 JSON에 기재한 Tailnet 응답은 HTTP `200`이며 원본·미리보기 파일·응답 본문 SHA-256이 일치한다. `tailnet-sync-report.html`도 HTTP `200`과 본문 해시를 확인했으나 자기 보고서 안에서 해시를 참조하지 않는다.
+- 에이전트 브라우저에서 로드맵의 최근 병합 카드와 칸반 상태를 확인했다. GitHub Pages는 배포하지 않았다.
+- 상태 목록의 들여쓰기를 바로잡아 `STATUS.html`과 `spec/STATUS.html`을 포함한 선택 경로 13개를 RSPress 2.0.22로 다시 빌드하고 동기화했다. 저장소 전체 빌드·링크 검증은 아니다.
+
+정확한 Tailnet 경로별 원본·미리보기·HTTPS 응답 SHA-256과 HTTP 상태는 [별도 해시 manifest](./tailnet-postmerge-route-hashes.json)에 기록한다. 이 별도 JSON은 보고서가 기록하는 해시에 영향을 주지 않도록 선택 RSPress 입력에서 제외하고 Tailnet에 원본 파일로 복사한다. 보고서 HTML 자체도 HTTP `200`과 원본 빌드·미리보기·Tailnet 응답 간 해시 일치를 확인했다.
+
+![PR #1399 병합 후 로드맵 캡처](./tailnet-roadmap-postmerge-pass01.png)

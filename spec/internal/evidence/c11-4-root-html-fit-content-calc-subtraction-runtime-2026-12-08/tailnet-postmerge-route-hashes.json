@@ -1,0 +1,129 @@
+{
+  "verifiedAtUtc": "2026-12-07T23:25:05+00:00",
+  "sourceMainMergeSha": "0e51985153e0279f7ea1b8e405cccb9a6a7c2d18",
+  "rspressVersion": "2.0.22",
+  "fullRepositoryLinkAudit": false,
+  "githubPagesDeployed": false,
+  "verifiedRouteCount": 13,
+  "method": "선택 문서 RSPress 산출물 또는 원본 정적 HTML의 SHA-256을 로컬 Tailnet 미리보기 파일 및 HTTPS 응답 본문과 대조했다.",
+  "routes": [
+    {
+      "path": "roadmap.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/roadmap.html",
+      "httpStatus": 200,
+      "bytes": 691507,
+      "sourceSha256": "f90a13595828defb5cbf5ebfb5b21df234f5788819ab735c6fd59948ab346116",
+      "previewSha256": "f90a13595828defb5cbf5ebfb5b21df234f5788819ab735c6fd59948ab346116",
+      "responseSha256": "f90a13595828defb5cbf5ebfb5b21df234f5788819ab735c6fd59948ab346116"
+    },
+    {
+      "path": "STATUS.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/STATUS.html",
+      "httpStatus": 200,
+      "bytes": 955544,
+      "sourceSha256": "377304c178f705a424d7307cd7bb67dd066fad65d01da58be411531603a741d1",
+      "previewSha256": "377304c178f705a424d7307cd7bb67dd066fad65d01da58be411531603a741d1",
+      "responseSha256": "377304c178f705a424d7307cd7bb67dd066fad65d01da58be411531603a741d1"
+    },
+    {
+      "path": "spec/STATUS.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/STATUS.html",
+      "httpStatus": 200,
+      "bytes": 955931,
+      "sourceSha256": "f849285a2943969949f86280893c039c8fe53d22d186400b0d857d6ca4aee1d2",
+      "previewSha256": "f849285a2943969949f86280893c039c8fe53d22d186400b0d857d6ca4aee1d2",
+      "responseSha256": "f849285a2943969949f86280893c039c8fe53d22d186400b0d857d6ca4aee1d2"
+    },
+    {
+      "path": "internal/README.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/internal/README.html",
+      "httpStatus": 200,
+      "bytes": 200840,
+      "sourceSha256": "5b98f44940ad5619346fde71a9b5d5d5dd7163e4f87db2e654aec4ead74a601d",
+      "previewSha256": "5b98f44940ad5619346fde71a9b5d5d5dd7163e4f87db2e654aec4ead74a601d",
+      "responseSha256": "5b98f44940ad5619346fde71a9b5d5d5dd7163e4f87db2e654aec4ead74a601d"
+    },
+    {
+      "path": "plan/c11-4-root-html-fit-content-calc-subtraction.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/plan/c11-4-root-html-fit-content-calc-subtraction.html",
+      "httpStatus": 200,
+      "bytes": 37233,
+      "sourceSha256": "74b19caca1ba872772e73765fe74e0247c555d785a9c9dafa972fb2e29d3c2f9",
+      "previewSha256": "74b19caca1ba872772e73765fe74e0247c555d785a9c9dafa972fb2e29d3c2f9",
+      "responseSha256": "74b19caca1ba872772e73765fe74e0247c555d785a9c9dafa972fb2e29d3c2f9"
+    },
+    {
+      "path": "plan/c11-4-root-html-fit-content-calc-subtraction-plan-review-pass04-20.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/plan/c11-4-root-html-fit-content-calc-subtraction-plan-review-pass04-20.html",
+      "httpStatus": 200,
+      "bytes": 26616,
+      "sourceSha256": "44c33c377c9b952587382594899a8efcc31762daac05d71d760c13ca8605c7af",
+      "previewSha256": "44c33c377c9b952587382594899a8efcc31762daac05d71d760c13ca8605c7af",
+      "responseSha256": "44c33c377c9b952587382594899a8efcc31762daac05d71d760c13ca8605c7af"
+    },
+    {
+      "path": "spec/internal/README.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/README.html",
+      "httpStatus": 200,
+      "bytes": 200829,
+      "sourceSha256": "173d6e6a618fc6c9689c4905270eb259b460d20573fefdf67df6ee51db0c30f2",
+      "previewSha256": "173d6e6a618fc6c9689c4905270eb259b460d20573fefdf67df6ee51db0c30f2",
+      "responseSha256": "173d6e6a618fc6c9689c4905270eb259b460d20573fefdf67df6ee51db0c30f2"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/README.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-precomparison-2026-12-08/README.html",
+      "httpStatus": 200,
+      "bytes": 23251,
+      "sourceSha256": "0629c2f4016aeed38d1d535f96898e80a25eaff263f8102e682f88fe111aff67",
+      "previewSha256": "0629c2f4016aeed38d1d535f96898e80a25eaff263f8102e682f88fe111aff67",
+      "responseSha256": "0629c2f4016aeed38d1d535f96898e80a25eaff263f8102e682f88fe111aff67"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/README.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/README.html",
+      "httpStatus": 200,
+      "bytes": 30761,
+      "sourceSha256": "3ed95f8de9ab450a09b870fd7fc6f1ab707d12712d472a92141d7125c02e4dfd",
+      "previewSha256": "3ed95f8de9ab450a09b870fd7fc6f1ab707d12712d472a92141d7125c02e4dfd",
+      "responseSha256": "3ed95f8de9ab450a09b870fd7fc6f1ab707d12712d472a92141d7125c02e4dfd"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/implementation-runtime-review-20-pass01.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/implementation-runtime-review-20-pass01.html",
+      "httpStatus": 200,
+      "bytes": 28116,
+      "sourceSha256": "e4dce5fa6b3d289db90091cfe50b349f453c538d4028ede51ff3983d0830b419",
+      "previewSha256": "e4dce5fa6b3d289db90091cfe50b349f453c538d4028ede51ff3983d0830b419",
+      "responseSha256": "e4dce5fa6b3d289db90091cfe50b349f453c538d4028ede51ff3983d0830b419"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/pr-diff-review-30.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/pr-diff-review-30.html",
+      "httpStatus": 200,
+      "bytes": 29109,
+      "sourceSha256": "71135e30d8ea4f359b93cafa2353816a4a8f17eac37d7214e8e7db8b1948a2a7",
+      "previewSha256": "71135e30d8ea4f359b93cafa2353816a4a8f17eac37d7214e8e7db8b1948a2a7",
+      "responseSha256": "71135e30d8ea4f359b93cafa2353816a4a8f17eac37d7214e8e7db8b1948a2a7"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/tailnet-sync-report.html",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-subtraction-runtime-2026-12-08/tailnet-sync-report.html",
+      "httpStatus": 200,
+      "bytes": 25046,
+      "sourceSha256": "19de7e81f0abf519903c1766fce48793d86a5738daf8ce098bfd3075f26e1d45",
+      "previewSha256": "19de7e81f0abf519903c1766fce48793d86a5738daf8ce098bfd3075f26e1d45",
+      "responseSha256": "19de7e81f0abf519903c1766fce48793d86a5738daf8ce098bfd3075f26e1d45"
+    },
+    {
+      "path": "static/image/tailnet-roadmap-postmerge-pass01.4ea1741827.png",
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/image/tailnet-roadmap-postmerge-pass01.4ea1741827.png",
+      "httpStatus": 200,
+      "bytes": 107685,
+      "sourceSha256": "dbf32da51c7627d3301a5ee0397cc6561737476730e71d6b04d2e66b75865329",
+      "previewSha256": "dbf32da51c7627d3301a5ee0397cc6561737476730e71d6b04d2e66b75865329",
+      "responseSha256": "dbf32da51c7627d3301a5ee0397cc6561737476730e71d6b04d2e66b75865329"
+    }
+  ],
+  "preview": "로컬 SpinonPreview Tailnet 미리보기 루트"
+}
