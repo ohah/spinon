@@ -1,0 +1,27 @@
+   Compiling stylo_traits v0.22.0
+   Compiling spinon-text-layout v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-text-layout)
+   Compiling stylo v0.22.0
+   Compiling spinon-layout v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-layout)
+   Compiling spinon-style v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-style)
+   Compiling spinon-style-to-layout v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-style-to-layout)
+   Compiling spinon-style-to-render v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-style-to-render)
+   Compiling spinon-runtime v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.63s
+     Running unittests src/lib.rs (/tmp/spinon-c114-target-8de0074ffef/debug/build/spinon-runtime/27ab6ac65f955413/out/spinon_runtime-27ab6ac65f955413)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 412 filtered out; finished in 0.00s
+
+     Running tests/priority_policy_comparison.rs (/tmp/spinon-c114-target-8de0074ffef/debug/build/spinon-runtime/5275aa118329bf80/out/priority_policy_comparison-5275aa118329bf80)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/s03_node_lifecycle_contract.rs (/tmp/spinon-c114-target-8de0074ffef/debug/build/spinon-runtime/7a01c17c88d4e39a/out/s03_node_lifecycle_contract-7a01c17c88d4e39a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+

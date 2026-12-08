@@ -1,0 +1,51 @@
+   Compiling icu_casemap_data v2.3.0
+   Compiling simd-adler32 v0.3.10
+   Compiling icu_collections v2.3.0
+   Compiling crc32fast v1.5.2
+   Compiling hypher v0.1.8
+   Compiling taffy v0.15.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/vendor/taffy)
+   Compiling miniz_oxide v0.9.1
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling icu_properties v2.3.0
+   Compiling icu_normalizer v2.3.0
+   Compiling icu_segmenter v2.3.0
+   Compiling idna_adapter v1.2.2
+   Compiling parley_data v0.12.0
+   Compiling idna v1.1.0
+   Compiling parley_engine v0.12.0
+   Compiling icu_casemap v2.3.0
+   Compiling url v2.5.8
+   Compiling parley v0.12.0
+   Compiling stylo_traits v0.22.0
+   Compiling flate2 v1.1.10
+   Compiling stylo v0.22.0
+   Compiling png v0.18.1
+   Compiling spinon-text-layout v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-text-layout)
+   Compiling spinon-layout v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-layout)
+   Compiling spinon-image v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-image)
+   Compiling spinon-style v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-style)
+   Compiling spinon-style-to-layout v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-style-to-layout)
+   Compiling spinon-style-to-render v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-style-to-render)
+   Compiling spinon-runtime v0.1.0 (/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-runtime)
+error: couldn't read `/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-runtime/../../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/overflow-screenshot-correction.json`: No such file or directory (os error 2)
+  --> crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/matrix.rs:23:37
+   |
+23 |   const SCREENSHOT_CORRECTION: &str = include_str!(concat!(
+   |  _____________________________________^
+24 | |     env!("CARGO_MANIFEST_DIR"),
+25 | |     "/../../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/over...
+26 | | ));
+   | |__^
+
+error: couldn't read `/private/tmp/spinon-c114-current-source-8de0074ffef/crates/spinon-runtime/../../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/chrome157-two-fit-mixed-overflow-scene-86112.png`: No such file or directory (os error 2)
+  --> crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/matrix.rs:39:46
+   |
+39 |   const CORRECTED_OVERFLOW_SCREENSHOT: &[u8] = include_bytes!(concat!(
+   |  ______________________________________________^
+40 | |     env!("CARGO_MANIFEST_DIR"),
+41 | |     "/../../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/chro...
+42 | | ));
+   | |__^
+
+error: could not compile `spinon-runtime` (lib test) due to 2 previous errors

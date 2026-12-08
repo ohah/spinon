@@ -8,7 +8,7 @@
 
 **사전 비교:** [Chrome 157 120,960-scene matrix](../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/README.md) · 고정 fixture `tests/fixtures/css/c11/root-html-grid-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison.html`
 
-**계획 검토:** [PR #1407 반영 후 계획 상태 재검토 20개 · pass02](./c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-plan-review-pass02-20.md) · [원래 계획 검토 20개](./c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-plan-review-20.md) · [PR #1381 계획 변경분 검토 30개](../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/plan-pr-diff-review-30.md) · [이번 상태 갱신 PR diff 검토 30개](../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/plan-state-sync-pr-diff-review-30.md)
+**계획 검토:** [PR #1407 반영 후 계획 재검토 20개 · pass05](./c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-plan-review-pass05-20.md) · [compile fixture 검사 추가 검토 20개 · pass04](./c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-plan-review-pass04-20.md) · [feature gate 보완 검토 20개 · pass03](./c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-plan-review-pass03-20.md) · [이전 상태 검토 20개 · pass02](./c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-plan-review-pass02-20.md) · [원래 계획 검토 20개](./c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-plan-review-20.md) · [PR #1381 계획 변경분 검토 30개](../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/plan-pr-diff-review-30.md) · [계획 상태 변경 PR diff 검토 30개](../spec/internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/plan-state-sync-pr-diff-review-30.md)
 
 **기존 입력 호환성 후속:** [all-zero span/control-auto 복구 계획](./c11-4-root-html-one-fit-row-span-legacy-zero-control-auto.md) · [계획 검토 20개 · pass03](./c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-plan-review-pass03-20.md) · [PR #1407 실행 근거](../spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/README.md)
 
@@ -18,11 +18,36 @@ PR #1381은 one-fit mixed-minimum 120,960 scene을 통과했다. 뒤이어 PR #1
 
 이 후속은 기존 기능을 다시 구현하지 않는 회귀 재검증이다. 제품 코드 수정은 결과가 현재 계약과 다를 때에만 별도 범위로 제안한다.
 
-1. 검증 source는 PR #1407 구현 commit `cc1ad7123`을 포함한 현재 `main`에서 고정한다. 실행 직전 HEAD, tracked/untracked 상태, Cargo feature, lockfile, Rust toolchain 및 test fixture hash를 기록한다. 사용자의 dirty main을 직접 시험하지 않도록 고정 HEAD의 tracked source snapshot에서 별도 `CARGO_TARGET_DIR`로 실행한다. Git metadata가 필요한 build step 때문에 snapshot 실행이 불가능하면 그 blocker를 기록하고 결과를 main 검증으로 표시하지 않는다.
-2. `cargo test --locked -p spinon-runtime parsed_root_html_one_fit_row_span_itemwise_mixed_minimum_matches_all_120960_chrome_scenes -- --nocapture --test-threads=1`로 기본 test target을 실행해 120,960/120,960 scene 및 900/900 track-list batch를 확인한다. 실행 근거에는 함께 재실행한 legacy·adjacent·rejection/recovery test의 정확한 Rust test 이름과 각각의 분모도 적는다. 기대 분모, 실제 통과·실패·미실행 수를 각각 기록하며 chunk 일부나 이전 PR 로그로 전체 실행을 대체하지 않는다.
+1. 검증 source는 PR #1407 구현 commit `cc1ad7123`을 포함한 현재 `main`에서 고정한다. 실행 직전 HEAD, index tree, tracked/untracked 상태, Cargo feature, lockfile, Rust toolchain 및 test fixture hash를 기록한다. index tree가 HEAD tree와 같은지 확인한 뒤 `git checkout-index --all --prefix=<snapshot>/`로 사용자의 dirty main에서 분리한 tracked source snapshot을 만든다. 별도 `CARGO_TARGET_DIR`로 실행한다. snapshot에 있어야 할 추적 fixture가 빠지거나 Git metadata가 필요한 build step 때문에 실행이 불가능하면 blocker를 기록하고 결과를 main 검증으로 표시하지 않는다.
+2. 이 test module은 `c11-4-grid-track-sizing-fixture-test` feature에 의해 gate된다. feature가 빠지면 Cargo가 성공 코드로 `0 tests`를 반환할 수 있으므로 `--lib`와 feature를 반드시 지정한다. 먼저 아래 목록 명령에서 정확한 test가 한 번만 검색되는지 확인한다.
+
+   ```sh
+   cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test parsed_root_html_one_fit_row_span_itemwise_mixed_minimum_matches_all_120960_chrome_scenes -- --list
+   ```
+
+   그 뒤 다음 명령으로 전체 matrix를 실행한다.
+
+   ```sh
+   cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test parsed_root_html_one_fit_row_span_itemwise_mixed_minimum_matches_all_120960_chrome_scenes -- --nocapture --test-threads=1
+   ```
+
+   정확한 test 이름의 `running 1 test`, 최종 `1 passed`, 120,960/120,960 scene 및 900/900 track-list batch를 확인한다. 필터가 0개를 선택하거나 `0 tests`를 실행한 Cargo exit 0은 무효 실행으로 기록하며 통과로 세지 않는다. 기대 분모와 실제 통과·실패·미실행 수를 각각 기록하고, chunk 일부나 이전 PR 로그로 전체 실행을 대체하지 않는다. 함께 재실행하는 legacy·adjacent·rejection/recovery test의 정확한 이름과 분모는 다음 항목에 둔다.
 3. 같은 pinned Chrome 157 observation과 비교해 item별 computed minimum·eligibility, track order/contribution trace, row/span/item/payload frame, source order, alignment, visible overflow와 text-line 관계를 보존한다. 기존 허용 오차를 변경해 mismatch를 통과시키지 않는다.
-4. 같은 최신 source에서 legacy 1,920/1,920, adjacent automatic-minimum 2,880/2,880, six-row position 4–6 4,320/4,320 및 rejection/same-session recovery의 PR #1407 결과를 다시 확인한다. 새 legacy endpoint와 one-fit mixed 경로를 같은 fixture family로 병합해 분모가 중복되거나 빠지지 않았는지 기록한다.
-5. test target이 untracked·modified fixture/module, 환경변수, 또는 공유 build cache를 입력으로 끌어오는지 실행 전 확인한다. 소스 snapshot 및 별도 target directory로 이를 배제한다. 다른 source input이 compile에 들어가거나 manifest hash가 달라지면 결과를 현재 `main` 기준으로 표시하지 않는다. 이 matrix의 직전 실행은 약 2,633초가 걸렸으므로 더 짧은 외부 timeout에 의한 중단은 통과가 아니며, 원인 미상 실패 artifact는 base failure와 섞지 않고 보존한다.
+4. 위와 같은 `--lib --features c11-4-grid-track-sizing-fixture-test` 조건에서 아래 test를 각각 정확히 한 건만 먼저 목록화한 뒤 실행한다.
+   - Legacy 1,920: `parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes`
+   - Adjacent automatic-minimum 2,880: `parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs`
+   - Six-row positions 4–6 4,320: `parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes`
+   - Control-auto + mixed span rejection: `parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums`
+   - Six-row all-zero/control-auto rejection: `parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected`
+   - Legacy same-session recovery: `parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session`
+   - Mixed same-session recovery: `parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session`
+   - Unsupported minimum and position 4 rejection: `parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_and_position_four`
+   - Mixed positive control: `parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum`
+
+   각 실행은 정확히 한 test가 선택·실행됐는지 확인하고, matrix 분모와 개별 rejection/recovery 결과를 나눠 기록한다. 새 legacy endpoint와 one-fit mixed 경로의 분모가 중복되거나 빠지지 않았는지 확인한다.
+5. test target이 untracked·modified fixture/module, 환경변수 또는 공유 build cache를 입력으로 끌어오는지 실행 전에 확인한다. 활성 feature 아래 test target의 `include_str!`·`include_bytes!` 의존을 따라 모든 입력이 snapshot에 있고 HEAD blob과 byte-identical인지 확인한다. 별도 two-fit mixed module도 컴파일되므로 해당 compile-time fixture도 확인한다.
+
+   입력이 main에서 추적되지 않았거나 snapshot에 없으면 무시하거나 untracked 파일을 복사하지 않는다. blocker로 분류하고 입력 복구 PR을 병합한 뒤 source snapshot과 검증을 다시 만든다. 별도 snapshot과 `CARGO_TARGET_DIR`로 사용자 WIP와 공유 cache를 배제한다. 다른 source input이 compile에 들어가거나 manifest hash가 달라지면 현재 `main` 검증으로 표시하지 않는다. 이전 matrix 실행은 약 2,633초가 걸렸으므로 더 짧은 외부 timeout으로 중단된 실행은 통과가 아니다. 원인 미상 실패 artifact는 base failure와 섞지 않고 보존한다.
 6. 이 작업은 RuntimeSession 회귀 판정이다. Android/iOS 앱 실행, GPU surface pixels, hardware GPU, 실기기, WPT, Release, 전체 CSS Grid 적합성을 증명하지 않는다. 플랫폼 app smoke를 추가하면 source revision과 evidence scope를 별도 기록한다.
 7. 결과에 따라 이 계획, `spec/STATUS.md`, 내부 계약 0059와 public roadmap의 범위·분모·남은 한계를 함께 갱신하고, 사용자가 정한 Tailnet preview에 선택 경로만 백업·hash 검증 후 반영한다. C11.4/C11 상태, 공식 `78/214`, 내부 contract `0.1.0`은 유지한다.
 

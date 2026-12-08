@@ -1,0 +1,101 @@
+{
+  "recordedAt": "2026-12-08T14:10:04.398Z",
+  "backupRoot": "/Users/yoonhb/Library/Application Support/SpinonPreviewBackups/roadmap-tailnet-sync-c11-4-plan-pr1409-2026-12-08",
+  "copiedFileCount": 43,
+  "unchangedFileCount": 76,
+  "backups": [
+    {
+      "route": "0008-css-compatibility.html",
+      "bytes": 52878,
+      "sha256": "e39883abdf34c0a0aeee0968b7a1a27a94d5f7d7eddeb4bd3753584ca34ee9ee"
+    },
+    {
+      "route": "STATUS.html",
+      "bytes": 969221,
+      "sha256": "1a90ebcb370c91869a851362f59f1522299d65e8f3608f5a5917ece555304951"
+    },
+    {
+      "route": "internal/0059-c11-grid-layout.html",
+      "bytes": 901570,
+      "sha256": "751e1a9ce4fbf7ad14c84da6440b0a437ba3b2ef0400469486cb52114819ae6f"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/README.html",
+      "bytes": 30129,
+      "sha256": "fcd37600223c32264f4a160993eacd46fe302dca64e3843e53ee5c8ab525f59d"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/implementation-runtime-review-20.html",
+      "bytes": 30883,
+      "sha256": "8dde4910b81327816939c8ee171050cc43de76ff19b41c0e2e095daebf5ae864"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/pr-diff-review-30.html",
+      "bytes": 31444,
+      "sha256": "9ff5e693610f37a678cf8b62bcdb7c16b0e77c9921d0609fd858d08bcf5b6d92"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/README.html",
+      "bytes": 68014,
+      "sha256": "c8d687ed9e07064f5fad9b770edb4a8f18185404584c5c52cc88b9c568a43cbb"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/plan-pr-diff-review-30.html",
+      "bytes": 72594,
+      "sha256": "596e1ea61e8516ded0b671fa660866be2c7c9fb747f163bbb9937b11185aec3c"
+    },
+    {
+      "route": "plan/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-plan-review-pass03-20.html",
+      "bytes": 29713,
+      "sha256": "12bf0e53875e25a231bdcfb91843ef5aa702a18df66bab073a3a44de05269ab2"
+    },
+    {
+      "route": "plan/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto.html",
+      "bytes": 30397,
+      "sha256": "16023f640765f347d88570a5732188849810558a75712cf462d662c41f802df9"
+    },
+    {
+      "route": "plan/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-plan-review-20.html",
+      "bytes": 71483,
+      "sha256": "7efa63b08c4cfe8f61a42fd628b9812ef1438637ed20fedd01b46c2f496a5852"
+    },
+    {
+      "route": "plan/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum.html",
+      "bytes": 78843,
+      "sha256": "29a994f8dc3baa4d1932455388668474da4789e0d7c2222e62b7f90bd3b355fa"
+    },
+    {
+      "route": "spec/internal/0059-c11-grid-layout.html",
+      "bytes": 901670,
+      "sha256": "57e8b68f2d7173c72a89cfbeebf9b47514baf3b6d6b6ab078eb43c826ef83a4a"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/README.html",
+      "bytes": 30016,
+      "sha256": "ecc21d39030ead6a721afe385d2f2b690c941800df76f3a64ea79d53ba05a890"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/implementation-runtime-review-20.html",
+      "bytes": 30893,
+      "sha256": "43259d4270a139307cd55eb7e7103fe8ce956de39f229e48733c3ebca3349523"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/pr-diff-review-30.html",
+      "bytes": 31454,
+      "sha256": "0f74377cd9037bb278b8300582b995d545a503772c8c7776c9aa5f7cbb148056"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/README.html",
+      "bytes": 71030,
+      "sha256": "2816a47201eb6f1a090d566cac0958e286d2ece58477145a2af97e242c197ead"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/plan-pr-diff-review-30.html",
+      "bytes": 72604,
+      "sha256": "f98a753af932c23bdfda99a083ba7066bf6f69f6d69b6c31bde3c1a8fc2c7e10"
+    }
+  ],
+  "replacement": "same-directory temp file, fsync, atomic rename",
+  "serverRestarted": false,
+  "pagesDeployment": "not requested; unchanged"
+}
