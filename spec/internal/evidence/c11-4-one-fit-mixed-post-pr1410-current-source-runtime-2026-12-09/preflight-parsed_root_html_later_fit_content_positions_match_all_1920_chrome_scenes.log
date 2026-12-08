@@ -1,0 +1,5 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/tmp/spinon-c114-pr1410-main-target-2026-12-09/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::matrix::parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes: test
+
+1 test, 0 benchmarks

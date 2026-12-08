@@ -1,0 +1,382 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (/tmp/spinon-c114-pr1410-main-target-2026-12-09/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 1 test
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::mixed_minimum::matrix::parsed_root_html_one_fit_row_span_itemwise_mixed_minimum_matches_all_120960_chrome_scenes ... one-fit mixed RuntimeSession batches: 1/900 (fit-content(20px) auto max-content max-content min-content min-content)
+one-fit mixed RuntimeSession batches: 5/900 (fit-content(20px) auto max-content min-content max-content min-content)
+one-fit mixed RuntimeSession batches: 10/900 (fit-content(20%) auto max-content min-content min-content max-content)
+one-fit mixed RuntimeSession batches: 15/900 (fit-content(0%) auto min-content max-content max-content min-content)
+one-fit mixed RuntimeSession batches: 20/900 (fit-content(120%) auto min-content max-content min-content max-content)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 25/900 (fit-content(20px) max-content auto max-content min-content min-content)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 30/900 (fit-content(20%) max-content auto min-content max-content min-content)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 35/900 (fit-content(0%) max-content auto min-content min-content max-content)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 40/900 (fit-content(120%) max-content max-content auto min-content min-content)
+one-fit mixed RuntimeSession batches: 45/900 (fit-content(20px) max-content max-content min-content min-content auto)
+one-fit mixed RuntimeSession batches: 50/900 (fit-content(20%) max-content min-content auto max-content min-content)
+one-fit mixed RuntimeSession batches: 55/900 (fit-content(0%) max-content min-content auto min-content max-content)
+one-fit mixed RuntimeSession batches: 60/900 (fit-content(120%) max-content min-content max-content auto min-content)
+one-fit mixed RuntimeSession batches: 65/900 (fit-content(20px) max-content min-content min-content auto max-content)
+one-fit mixed RuntimeSession batches: 70/900 (fit-content(20%) max-content min-content min-content max-content auto)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 75/900 (fit-content(0%) min-content auto max-content max-content min-content)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 80/900 (fit-content(120%) min-content auto max-content min-content max-content)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 85/900 (fit-content(20px) min-content max-content auto max-content min-content)
+one-fit mixed RuntimeSession batches: 90/900 (fit-content(20%) min-content max-content auto min-content max-content)
+one-fit mixed RuntimeSession batches: 95/900 (fit-content(0%) min-content max-content max-content auto min-content)
+one-fit mixed RuntimeSession batches: 100/900 (fit-content(120%) min-content max-content max-content min-content auto)
+one-fit mixed RuntimeSession batches: 105/900 (fit-content(20px) min-content max-content min-content max-content auto)
+one-fit mixed RuntimeSession batches: 110/900 (fit-content(20%) min-content min-content auto max-content max-content)
+one-fit mixed RuntimeSession batches: 115/900 (fit-content(0%) min-content min-content max-content auto max-content)
+one-fit mixed RuntimeSession batches: 120/900 (fit-content(120%) min-content min-content max-content max-content auto)
+one-fit mixed RuntimeSession batches: 125/900 (auto fit-content(20px) max-content min-content max-content min-content)
+one-fit mixed RuntimeSession batches: 130/900 (auto fit-content(20%) max-content min-content min-content max-content)
+one-fit mixed RuntimeSession batches: 135/900 (auto fit-content(0%) min-content max-content max-content min-content)
+one-fit mixed RuntimeSession batches: 140/900 (auto fit-content(120%) min-content max-content min-content max-content)
+one-fit mixed RuntimeSession batches: 145/900 (max-content fit-content(20px) auto max-content min-content min-content)
+one-fit mixed RuntimeSession batches: 150/900 (max-content fit-content(20%) auto min-content max-content min-content)
+one-fit mixed RuntimeSession batches: 155/900 (max-content fit-content(0%) auto min-content min-content max-content)
+one-fit mixed RuntimeSession batches: 160/900 (max-content fit-content(120%) max-content auto min-content min-content)
+one-fit mixed RuntimeSession batches: 165/900 (max-content fit-content(20px) max-content min-content min-content auto)
+one-fit mixed RuntimeSession batches: 170/900 (max-content fit-content(20%) min-content auto max-content min-content)
+one-fit mixed RuntimeSession batches: 175/900 (max-content fit-content(0%) min-content auto min-content max-content)
+one-fit mixed RuntimeSession batches: 180/900 (max-content fit-content(120%) min-content max-content auto min-content)
+one-fit mixed RuntimeSession batches: 185/900 (max-content fit-content(20px) min-content min-content auto max-content)
+one-fit mixed RuntimeSession batches: 190/900 (max-content fit-content(20%) min-content min-content max-content auto)
+one-fit mixed RuntimeSession batches: 195/900 (min-content fit-content(0%) auto max-content max-content min-content)
+one-fit mixed RuntimeSession batches: 200/900 (min-content fit-content(120%) auto max-content min-content max-content)
+one-fit mixed RuntimeSession batches: 205/900 (min-content fit-content(20px) max-content auto max-content min-content)
+one-fit mixed RuntimeSession batches: 210/900 (min-content fit-content(20%) max-content auto min-content max-content)
+one-fit mixed RuntimeSession batches: 215/900 (min-content fit-content(0%) max-content max-content auto min-content)
+one-fit mixed RuntimeSession batches: 220/900 (min-content fit-content(120%) max-content max-content min-content auto)
+one-fit mixed RuntimeSession batches: 225/900 (min-content fit-content(20px) max-content min-content max-content auto)
+one-fit mixed RuntimeSession batches: 230/900 (min-content fit-content(20%) min-content auto max-content max-content)
+one-fit mixed RuntimeSession batches: 235/900 (min-content fit-content(0%) min-content max-content auto max-content)
+one-fit mixed RuntimeSession batches: 240/900 (min-content fit-content(120%) min-content max-content max-content auto)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 245/900 (auto max-content fit-content(20px) min-content max-content min-content)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 250/900 (auto max-content fit-content(20%) min-content min-content max-content)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 255/900 (auto min-content fit-content(0%) max-content max-content min-content)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 260/900 (auto min-content fit-content(120%) max-content min-content max-content)
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+C11.4 residual allocation unavailable: mode=Nearest raw_total=49.999998569488525 fractional_total=0.999908447265625 target=3200 floor=3199 leftover=1 candidates=[] raw_rows=[10.0, 3.3333333, 33.333332, 3.3333333]
+one-fit mixed RuntimeSession batches: 265/900 (max-content auto fit-content(20px) max-content min-content min-content)
+one-fit mixed RuntimeSession batches: 270/900 (max-content auto fit-content(20%) min-content max-content min-content)
+one-fit mixed RuntimeSession batches: 275/900 (max-content auto fit-content(0%) min-content min-content max-content)
+one-fit mixed RuntimeSession batches: 280/900 (max-content max-content fit-content(120%) auto min-content min-content)
+one-fit mixed RuntimeSession batches: 285/900 (max-content max-content fit-content(20px) min-content min-content auto)
+one-fit mixed RuntimeSession batches: 290/900 (max-content min-content fit-content(20%) auto max-content min-content)
+one-fit mixed RuntimeSession batches: 295/900 (max-content min-content fit-content(0%) auto min-content max-content)
+one-fit mixed RuntimeSession batches: 300/900 (max-content min-content fit-content(120%) max-content auto min-content)
+one-fit mixed RuntimeSession batches: 305/900 (max-content min-content fit-content(20px) min-content auto max-content)
+one-fit mixed RuntimeSession batches: 310/900 (max-content min-content fit-content(20%) min-content max-content auto)
+one-fit mixed RuntimeSession batches: 315/900 (min-content auto fit-content(0%) max-content max-content min-content)
+one-fit mixed RuntimeSession batches: 320/900 (min-content auto fit-content(120%) max-content min-content max-content)
+one-fit mixed RuntimeSession batches: 325/900 (min-content max-content fit-content(20px) auto max-content min-content)
+one-fit mixed RuntimeSession batches: 330/900 (min-content max-content fit-content(20%) auto min-content max-content)
+one-fit mixed RuntimeSession batches: 335/900 (min-content max-content fit-content(0%) max-content auto min-content)
+one-fit mixed RuntimeSession batches: 340/900 (min-content max-content fit-content(120%) max-content min-content auto)
+one-fit mixed RuntimeSession batches: 345/900 (min-content max-content fit-content(20px) min-content max-content auto)
+one-fit mixed RuntimeSession batches: 350/900 (min-content min-content fit-content(20%) auto max-content max-content)
+one-fit mixed RuntimeSession batches: 355/900 (min-content min-content fit-content(0%) max-content auto max-content)
+one-fit mixed RuntimeSession batches: 360/900 (min-content min-content fit-content(120%) max-content max-content auto)
+one-fit mixed RuntimeSession batches: 365/900 (auto max-content max-content fit-content(20%) min-content min-content)
+one-fit mixed RuntimeSession batches: 370/900 (auto max-content min-content fit-content(20px) max-content min-content)
+one-fit mixed RuntimeSession batches: 375/900 (auto max-content min-content fit-content(10px) min-content max-content)
+one-fit mixed RuntimeSession batches: 380/900 (auto min-content max-content fit-content(0%) max-content min-content)
+one-fit mixed RuntimeSession batches: 385/900 (auto min-content max-content fit-content(0px) min-content max-content)
+one-fit mixed RuntimeSession batches: 390/900 (auto min-content max-content fit-content(120%) min-content max-content)
+one-fit mixed RuntimeSession batches: 395/900 (auto min-content min-content fit-content(20%) max-content max-content)
+one-fit mixed RuntimeSession batches: 400/900 (max-content auto max-content fit-content(20px) min-content min-content)
+one-fit mixed RuntimeSession batches: 405/900 (max-content auto min-content fit-content(10px) max-content min-content)
+one-fit mixed RuntimeSession batches: 410/900 (max-content auto min-content fit-content(0%) min-content max-content)
+one-fit mixed RuntimeSession batches: 415/900 (max-content max-content auto fit-content(0px) min-content min-content)
+one-fit mixed RuntimeSession batches: 420/900 (max-content max-content auto fit-content(120%) min-content min-content)
+one-fit mixed RuntimeSession batches: 425/900 (max-content max-content min-content fit-content(20%) auto min-content)
+one-fit mixed RuntimeSession batches: 430/900 (max-content max-content min-content fit-content(20px) min-content auto)
+one-fit mixed RuntimeSession batches: 435/900 (max-content min-content auto fit-content(10px) max-content min-content)
+one-fit mixed RuntimeSession batches: 440/900 (max-content min-content auto fit-content(0%) min-content max-content)
+one-fit mixed RuntimeSession batches: 445/900 (max-content min-content max-content fit-content(0px) auto min-content)
+one-fit mixed RuntimeSession batches: 450/900 (max-content min-content max-content fit-content(120%) auto min-content)
+one-fit mixed RuntimeSession batches: 455/900 (max-content min-content max-content fit-content(20%) min-content auto)
+one-fit mixed RuntimeSession batches: 460/900 (max-content min-content min-content fit-content(20px) auto max-content)
+one-fit mixed RuntimeSession batches: 465/900 (max-content min-content min-content fit-content(10px) max-content auto)
+one-fit mixed RuntimeSession batches: 470/900 (min-content auto max-content fit-content(0%) max-content min-content)
+one-fit mixed RuntimeSession batches: 475/900 (min-content auto max-content fit-content(0px) min-content max-content)
+one-fit mixed RuntimeSession batches: 480/900 (min-content auto max-content fit-content(120%) min-content max-content)
+one-fit mixed RuntimeSession batches: 485/900 (min-content auto min-content fit-content(20%) max-content max-content)
+one-fit mixed RuntimeSession batches: 490/900 (min-content max-content auto fit-content(20px) max-content min-content)
+one-fit mixed RuntimeSession batches: 495/900 (min-content max-content auto fit-content(10px) min-content max-content)
+one-fit mixed RuntimeSession batches: 500/900 (min-content max-content max-content fit-content(0%) auto min-content)
+one-fit mixed RuntimeSession batches: 505/900 (min-content max-content max-content fit-content(0px) min-content auto)
+one-fit mixed RuntimeSession batches: 510/900 (min-content max-content max-content fit-content(120%) min-content auto)
+one-fit mixed RuntimeSession batches: 515/900 (min-content max-content min-content fit-content(20%) auto max-content)
+one-fit mixed RuntimeSession batches: 520/900 (min-content max-content min-content fit-content(20px) max-content auto)
+one-fit mixed RuntimeSession batches: 525/900 (min-content min-content auto fit-content(10px) max-content max-content)
+one-fit mixed RuntimeSession batches: 530/900 (min-content min-content max-content fit-content(0%) auto max-content)
+one-fit mixed RuntimeSession batches: 535/900 (min-content min-content max-content fit-content(0px) max-content auto)
+one-fit mixed RuntimeSession batches: 540/900 (min-content min-content max-content fit-content(120%) max-content auto)
+one-fit mixed RuntimeSession batches: 545/900 (auto max-content max-content min-content fit-content(20%) min-content)
+one-fit mixed RuntimeSession batches: 550/900 (auto max-content min-content max-content fit-content(20px) min-content)
+one-fit mixed RuntimeSession batches: 555/900 (auto max-content min-content min-content fit-content(10px) max-content)
+one-fit mixed RuntimeSession batches: 560/900 (auto min-content max-content max-content fit-content(0%) min-content)
+one-fit mixed RuntimeSession batches: 565/900 (auto min-content max-content min-content fit-content(0px) max-content)
+one-fit mixed RuntimeSession batches: 570/900 (auto min-content max-content min-content fit-content(120%) max-content)
+one-fit mixed RuntimeSession batches: 575/900 (auto min-content min-content max-content fit-content(20%) max-content)
+one-fit mixed RuntimeSession batches: 580/900 (max-content auto max-content min-content fit-content(20px) min-content)
+one-fit mixed RuntimeSession batches: 585/900 (max-content auto min-content max-content fit-content(10px) min-content)
+one-fit mixed RuntimeSession batches: 590/900 (max-content auto min-content min-content fit-content(0%) max-content)
+one-fit mixed RuntimeSession batches: 595/900 (max-content max-content auto min-content fit-content(0px) min-content)
+one-fit mixed RuntimeSession batches: 600/900 (max-content max-content auto min-content fit-content(120%) min-content)
+one-fit mixed RuntimeSession batches: 605/900 (max-content max-content min-content auto fit-content(20%) min-content)
+one-fit mixed RuntimeSession batches: 610/900 (max-content max-content min-content min-content fit-content(20px) auto)
+one-fit mixed RuntimeSession batches: 615/900 (max-content min-content auto max-content fit-content(10px) min-content)
+one-fit mixed RuntimeSession batches: 620/900 (max-content min-content auto min-content fit-content(0%) max-content)
+one-fit mixed RuntimeSession batches: 625/900 (max-content min-content max-content auto fit-content(0px) min-content)
+one-fit mixed RuntimeSession batches: 630/900 (max-content min-content max-content auto fit-content(120%) min-content)
+one-fit mixed RuntimeSession batches: 635/900 (max-content min-content max-content min-content fit-content(20%) auto)
+one-fit mixed RuntimeSession batches: 640/900 (max-content min-content min-content auto fit-content(20px) max-content)
+one-fit mixed RuntimeSession batches: 645/900 (max-content min-content min-content max-content fit-content(10px) auto)
+one-fit mixed RuntimeSession batches: 650/900 (min-content auto max-content max-content fit-content(0%) min-content)
+one-fit mixed RuntimeSession batches: 655/900 (min-content auto max-content min-content fit-content(0px) max-content)
+one-fit mixed RuntimeSession batches: 660/900 (min-content auto max-content min-content fit-content(120%) max-content)
+one-fit mixed RuntimeSession batches: 665/900 (min-content auto min-content max-content fit-content(20%) max-content)
+one-fit mixed RuntimeSession batches: 670/900 (min-content max-content auto max-content fit-content(20px) min-content)
+one-fit mixed RuntimeSession batches: 675/900 (min-content max-content auto min-content fit-content(10px) max-content)
+one-fit mixed RuntimeSession batches: 680/900 (min-content max-content max-content auto fit-content(0%) min-content)
+one-fit mixed RuntimeSession batches: 685/900 (min-content max-content max-content min-content fit-content(0px) auto)
+one-fit mixed RuntimeSession batches: 690/900 (min-content max-content max-content min-content fit-content(120%) auto)
+one-fit mixed RuntimeSession batches: 695/900 (min-content max-content min-content auto fit-content(20%) max-content)
+one-fit mixed RuntimeSession batches: 700/900 (min-content max-content min-content max-content fit-content(20px) auto)
+one-fit mixed RuntimeSession batches: 705/900 (min-content min-content auto max-content fit-content(10px) max-content)
+one-fit mixed RuntimeSession batches: 710/900 (min-content min-content max-content auto fit-content(0%) max-content)
+one-fit mixed RuntimeSession batches: 715/900 (min-content min-content max-content max-content fit-content(0px) auto)
+one-fit mixed RuntimeSession batches: 720/900 (min-content min-content max-content max-content fit-content(120%) auto)
+one-fit mixed RuntimeSession batches: 725/900 (auto max-content max-content min-content min-content fit-content(20%))
+one-fit mixed RuntimeSession batches: 730/900 (auto max-content min-content max-content min-content fit-content(20px))
+one-fit mixed RuntimeSession batches: 735/900 (auto max-content min-content min-content max-content fit-content(10px))
+one-fit mixed RuntimeSession batches: 740/900 (auto min-content max-content max-content min-content fit-content(0%))
+one-fit mixed RuntimeSession batches: 745/900 (auto min-content max-content min-content max-content fit-content(0px))
+one-fit mixed RuntimeSession batches: 750/900 (auto min-content max-content min-content max-content fit-content(120%))
+one-fit mixed RuntimeSession batches: 755/900 (auto min-content min-content max-content max-content fit-content(20%))
+one-fit mixed RuntimeSession batches: 760/900 (max-content auto max-content min-content min-content fit-content(20px))
+one-fit mixed RuntimeSession batches: 765/900 (max-content auto min-content max-content min-content fit-content(10px))
+one-fit mixed RuntimeSession batches: 770/900 (max-content auto min-content min-content max-content fit-content(0%))
+one-fit mixed RuntimeSession batches: 775/900 (max-content max-content auto min-content min-content fit-content(0px))
+one-fit mixed RuntimeSession batches: 780/900 (max-content max-content auto min-content min-content fit-content(120%))
+one-fit mixed RuntimeSession batches: 785/900 (max-content max-content min-content auto min-content fit-content(20%))
+one-fit mixed RuntimeSession batches: 790/900 (max-content max-content min-content min-content auto fit-content(20px))
+one-fit mixed RuntimeSession batches: 795/900 (max-content min-content auto max-content min-content fit-content(10px))
+one-fit mixed RuntimeSession batches: 800/900 (max-content min-content auto min-content max-content fit-content(0%))
+one-fit mixed RuntimeSession batches: 805/900 (max-content min-content max-content auto min-content fit-content(0px))
+one-fit mixed RuntimeSession batches: 810/900 (max-content min-content max-content auto min-content fit-content(120%))
+one-fit mixed RuntimeSession batches: 815/900 (max-content min-content max-content min-content auto fit-content(20%))
+one-fit mixed RuntimeSession batches: 820/900 (max-content min-content min-content auto max-content fit-content(20px))
+one-fit mixed RuntimeSession batches: 825/900 (max-content min-content min-content max-content auto fit-content(10px))
+one-fit mixed RuntimeSession batches: 830/900 (min-content auto max-content max-content min-content fit-content(0%))
+one-fit mixed RuntimeSession batches: 835/900 (min-content auto max-content min-content max-content fit-content(0px))
+one-fit mixed RuntimeSession batches: 840/900 (min-content auto max-content min-content max-content fit-content(120%))
+one-fit mixed RuntimeSession batches: 845/900 (min-content auto min-content max-content max-content fit-content(20%))
+one-fit mixed RuntimeSession batches: 850/900 (min-content max-content auto max-content min-content fit-content(20px))
+one-fit mixed RuntimeSession batches: 855/900 (min-content max-content auto min-content max-content fit-content(10px))
+one-fit mixed RuntimeSession batches: 860/900 (min-content max-content max-content auto min-content fit-content(0%))
+one-fit mixed RuntimeSession batches: 865/900 (min-content max-content max-content min-content auto fit-content(0px))
+one-fit mixed RuntimeSession batches: 870/900 (min-content max-content max-content min-content auto fit-content(120%))
+one-fit mixed RuntimeSession batches: 875/900 (min-content max-content min-content auto max-content fit-content(20%))
+one-fit mixed RuntimeSession batches: 880/900 (min-content max-content min-content max-content auto fit-content(20px))
+one-fit mixed RuntimeSession batches: 885/900 (min-content min-content auto max-content max-content fit-content(10px))
+one-fit mixed RuntimeSession batches: 890/900 (min-content min-content max-content auto max-content fit-content(0%))
+one-fit mixed RuntimeSession batches: 895/900 (min-content min-content max-content max-content auto fit-content(0px))
+one-fit mixed RuntimeSession batches: 900/900 (min-content min-content max-content max-content auto fit-content(120%))
+verified 120960 RuntimeSession scenes across 900 track lists; eligible automatic-minimum item occurrences 169344
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 755 filtered out; finished in 12170.32s
+

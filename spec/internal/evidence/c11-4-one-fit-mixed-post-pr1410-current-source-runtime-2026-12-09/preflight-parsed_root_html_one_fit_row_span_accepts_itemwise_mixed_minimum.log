@@ -1,0 +1,5 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/tmp/spinon-c114-pr1410-main-target-2026-12-09/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::mixed_minimum::matrix::parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum: test
+
+1 test, 0 benchmarks

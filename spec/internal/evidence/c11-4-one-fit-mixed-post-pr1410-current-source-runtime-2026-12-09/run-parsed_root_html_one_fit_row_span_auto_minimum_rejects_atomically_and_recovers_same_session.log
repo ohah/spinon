@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/tmp/spinon-c114-pr1410-main-target-2026-12-09/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 1 test
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::rejections::parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 755 filtered out; finished in 0.42s
+
