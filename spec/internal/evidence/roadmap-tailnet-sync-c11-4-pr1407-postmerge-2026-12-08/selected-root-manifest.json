@@ -1,0 +1,366 @@
+{
+  "repositoryHead": "0fc1b085854bba620b32d9b3db91c223c6f51f09",
+  "selectedRoot": "/Users/yoonhb/Documents/workspace/spinon/build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/root",
+  "sources": [
+    {
+      "source": "spec/STATUS.md",
+      "destination": "STATUS.md",
+      "bytes": 797859,
+      "sha256": "a5f53ea9fd34e159fcf821d7684f2d11e870fdaf17235f51e6b52e16c9a1b71e"
+    },
+    {
+      "source": "spec/0008-css-compatibility.md",
+      "destination": "0008-css-compatibility.md",
+      "bytes": 23569,
+      "sha256": "51541c4a9a2d545a7c38bc737a83caedbc96d2d33443cf58adede8df5fb3de9a"
+    },
+    {
+      "source": "spec/internal/0059-c11-grid-layout.md",
+      "destination": "internal/0059-c11-grid-layout.md",
+      "bytes": 636531,
+      "sha256": "ec43aca5da38cb2eefc246e64788c4ce3698b12acdaa723e48d5bfcc1c8cd96b"
+    },
+    {
+      "source": "spec/internal/0059-c11-grid-layout.md",
+      "destination": "spec/internal/0059-c11-grid-layout.md",
+      "bytes": 636531,
+      "sha256": "ec43aca5da38cb2eefc246e64788c4ce3698b12acdaa723e48d5bfcc1c8cd96b"
+    },
+    {
+      "source": "plan/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto.md",
+      "destination": "plan/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto.md",
+      "bytes": 5780,
+      "sha256": "2418a85a942ba1f4d61746bc7bfe761b72d3840481c0618bbd406a8cbc9e758f"
+    },
+    {
+      "source": "plan/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-plan-review-pass03-20.md",
+      "destination": "plan/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-plan-review-pass03-20.md",
+      "bytes": 4895,
+      "sha256": "c58a8d6737e91bcc352011072bdb476d7faaeb88cf15c61fa18d47d5e7b06e05"
+    },
+    {
+      "source": "plan/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum.md",
+      "destination": "plan/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum.md",
+      "bytes": 11143,
+      "sha256": "79c2e974c2a3bca28c2230a2d30f7672fbd041edb477c0ce2724f7fe0d43e9d9"
+    },
+    {
+      "source": "spec/public/icon.svg",
+      "destination": "public/icon.svg",
+      "bytes": 638,
+      "sha256": "157bca1c0f7737285f850a5879932513679bfd4d615c44f38367c895b2da99d9"
+    },
+    {
+      "source": "spec/public/logo.svg",
+      "destination": "public/logo.svg",
+      "bytes": 568,
+      "sha256": "9b9c051c9b800b929b97c46f03516b442da02a4e5d678aac0a13dab5094e4927"
+    },
+    {
+      "source": "spec/public/roadmap.svg",
+      "destination": "public/roadmap.svg",
+      "bytes": 4835,
+      "sha256": "825a0a1bda6aa73ca0b36c096bc7ae3d2620f91255d50e46c11d3bbfc80a72ca"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/README.md",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/README.md",
+      "bytes": 4993,
+      "sha256": "376dd6dff92b434f1845585f390a21dcc6bcfb44eb2cebea8652a78b070bec51"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/android-fixture-rust-check.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/android-fixture-rust-check.log",
+      "bytes": 1598,
+      "sha256": "7ab21c6bffa421f53c77763fe48d2495c14f8feb53a262a495eb32111f1f086f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/android-rust-check.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/android-rust-check.log",
+      "bytes": 5920,
+      "sha256": "406f7edce8a8166bd751d736b7444d775069724cb1245c5046cce5d97dc04b60"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/auto-minimum-rejection.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/auto-minimum-rejection.log",
+      "bytes": 1048,
+      "sha256": "58685fd13790f918ccc05ec1ab8dabad78891782e6104180625d9b1bd43c812e"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/automatic-minimum-2880-runtime.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/automatic-minimum-2880-runtime.log",
+      "bytes": 1760,
+      "sha256": "e17554c9747b236e6756ea5dccbfb2cb3342383f109b7cb884d0872f0eeb0aff"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-default.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-default.log",
+      "bytes": 994,
+      "sha256": "94a236968ba916132c853dbe7bbc3790bf2404eb3ae7fb07f0bb9875042643d6"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-fixture-baseline-exception.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-fixture-baseline-exception.log",
+      "bytes": 994,
+      "sha256": "e7b7af3651159061c5b1d87c6d050182b655477afadb45d13d00adfd8634541a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-fixture.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-fixture.log",
+      "bytes": 2073,
+      "sha256": "2995ff9bfb504b45fed029b4b68da4669f7c2954bd1f131218af7236e9ce23d7"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/control-auto-mixed-rejection.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/control-auto-mixed-rejection.log",
+      "bytes": 1035,
+      "sha256": "c60018c81634a7946a8182a8a482e98768e7dc612c5af11c484ea7143af05a4d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/implementation-runtime-review-20.md",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/implementation-runtime-review-20.md",
+      "bytes": 5832,
+      "sha256": "438e0eb5cbadf59c952deac1553aa51c47d324c8233230322e7d490d8c779ef4"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/ios-fixture-rust-check.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/ios-fixture-rust-check.log",
+      "bytes": 1598,
+      "sha256": "7ad918a191e42dd3228a496341f186f9c305a1e720c65bcc902b2579f8990919"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/ios-simulator-rust-check.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/ios-simulator-rust-check.log",
+      "bytes": 4654,
+      "sha256": "7fc43e74b2e0cb273048a4daeac634561554dd4aa2c2f97c30d0fbb6564f5829"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/layout-minimum-mask.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/layout-minimum-mask.log",
+      "bytes": 612,
+      "sha256": "bcd70326711ac15658a4f31b4f371b7b48ee5ea383f70232e3dca149f7572e36"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/layout-position-boundary.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/layout-position-boundary.log",
+      "bytes": 571,
+      "sha256": "a349943a2b3bb6993d922a883fca2c3feaab9e1c10fa150527f7c2bc31f57d2f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/legacy-1920-runtime.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/legacy-1920-runtime.log",
+      "bytes": 1651,
+      "sha256": "f73db5cd9c6ddf24794503e2a52026f0f4fdd7f9e9e01cab9a49ea6b5e4ecb2d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/legacy-same-session-recovery.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/legacy-same-session-recovery.log",
+      "bytes": 1018,
+      "sha256": "baa2aa45703c8eeb40f183ae11a098dffad22e1fede98dbe8730cce6bbb80183"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/mixed-positive.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/mixed-positive.log",
+      "bytes": 1031,
+      "sha256": "334fe394abe1474cd73c19c7e61761e3c04d231887597536564541a9b37ffc71"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/mixed-same-session-recovery.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/mixed-same-session-recovery.log",
+      "bytes": 1047,
+      "sha256": "3013888f3291d2b6c4ddc64402445cab5145f3fe0962cff224d05dc58d15ebf8"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/positions-4-6-4320-runtime.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/positions-4-6-4320-runtime.log",
+      "bytes": 1286,
+      "sha256": "f3f44dfe5bd1c845899cd9c8dd165c7ea2947e6ead998470df76a66bc18844d3"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/pr-diff-review-30.md",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/pr-diff-review-30.md",
+      "bytes": 6541,
+      "sha256": "6f228d830cad65a49cb9d7ac21cb8951519a7bc4a38a4f9901027b24123ae10a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/projection-focused.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/projection-focused.log",
+      "bytes": 1311,
+      "sha256": "e62e16690d06430d52ea633dac0fdcc65e8ab299a653365e668bbde4a3e04fb9"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/rustfmt-final.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/rustfmt-final.log",
+      "bytes": 34,
+      "sha256": "2d83f49d649a666b5676e639bc6a44ed4a3f422bfa73b658139e7ab6ce22e5e9"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/six-row-all-zero-rejection.log",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/six-row-all-zero-rejection.log",
+      "bytes": 1035,
+      "sha256": "a5c80a56e48bee575d6ba93181d3e486b37a18650515bf94681eeaefd7fd49bf"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/source-revision.json",
+      "destination": "internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/source-revision.json",
+      "bytes": 2625,
+      "sha256": "db4fad85ffec505a83f17cfd6b3e3b46118800f2c482dc7408da3ad239814c4a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/README.md",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/README.md",
+      "bytes": 4993,
+      "sha256": "376dd6dff92b434f1845585f390a21dcc6bcfb44eb2cebea8652a78b070bec51"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/android-fixture-rust-check.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/android-fixture-rust-check.log",
+      "bytes": 1598,
+      "sha256": "7ab21c6bffa421f53c77763fe48d2495c14f8feb53a262a495eb32111f1f086f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/android-rust-check.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/android-rust-check.log",
+      "bytes": 5920,
+      "sha256": "406f7edce8a8166bd751d736b7444d775069724cb1245c5046cce5d97dc04b60"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/auto-minimum-rejection.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/auto-minimum-rejection.log",
+      "bytes": 1048,
+      "sha256": "58685fd13790f918ccc05ec1ab8dabad78891782e6104180625d9b1bd43c812e"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/automatic-minimum-2880-runtime.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/automatic-minimum-2880-runtime.log",
+      "bytes": 1760,
+      "sha256": "e17554c9747b236e6756ea5dccbfb2cb3342383f109b7cb884d0872f0eeb0aff"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-default.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-default.log",
+      "bytes": 994,
+      "sha256": "94a236968ba916132c853dbe7bbc3790bf2404eb3ae7fb07f0bb9875042643d6"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-fixture-baseline-exception.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-fixture-baseline-exception.log",
+      "bytes": 994,
+      "sha256": "e7b7af3651159061c5b1d87c6d050182b655477afadb45d13d00adfd8634541a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-fixture.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/clippy-fixture.log",
+      "bytes": 2073,
+      "sha256": "2995ff9bfb504b45fed029b4b68da4669f7c2954bd1f131218af7236e9ce23d7"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/control-auto-mixed-rejection.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/control-auto-mixed-rejection.log",
+      "bytes": 1035,
+      "sha256": "c60018c81634a7946a8182a8a482e98768e7dc612c5af11c484ea7143af05a4d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/implementation-runtime-review-20.md",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/implementation-runtime-review-20.md",
+      "bytes": 5832,
+      "sha256": "438e0eb5cbadf59c952deac1553aa51c47d324c8233230322e7d490d8c779ef4"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/ios-fixture-rust-check.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/ios-fixture-rust-check.log",
+      "bytes": 1598,
+      "sha256": "7ad918a191e42dd3228a496341f186f9c305a1e720c65bcc902b2579f8990919"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/ios-simulator-rust-check.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/ios-simulator-rust-check.log",
+      "bytes": 4654,
+      "sha256": "7fc43e74b2e0cb273048a4daeac634561554dd4aa2c2f97c30d0fbb6564f5829"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/layout-minimum-mask.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/layout-minimum-mask.log",
+      "bytes": 612,
+      "sha256": "bcd70326711ac15658a4f31b4f371b7b48ee5ea383f70232e3dca149f7572e36"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/layout-position-boundary.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/layout-position-boundary.log",
+      "bytes": 571,
+      "sha256": "a349943a2b3bb6993d922a883fca2c3feaab9e1c10fa150527f7c2bc31f57d2f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/legacy-1920-runtime.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/legacy-1920-runtime.log",
+      "bytes": 1651,
+      "sha256": "f73db5cd9c6ddf24794503e2a52026f0f4fdd7f9e9e01cab9a49ea6b5e4ecb2d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/legacy-same-session-recovery.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/legacy-same-session-recovery.log",
+      "bytes": 1018,
+      "sha256": "baa2aa45703c8eeb40f183ae11a098dffad22e1fede98dbe8730cce6bbb80183"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/mixed-positive.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/mixed-positive.log",
+      "bytes": 1031,
+      "sha256": "334fe394abe1474cd73c19c7e61761e3c04d231887597536564541a9b37ffc71"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/mixed-same-session-recovery.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/mixed-same-session-recovery.log",
+      "bytes": 1047,
+      "sha256": "3013888f3291d2b6c4ddc64402445cab5145f3fe0962cff224d05dc58d15ebf8"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/positions-4-6-4320-runtime.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/positions-4-6-4320-runtime.log",
+      "bytes": 1286,
+      "sha256": "f3f44dfe5bd1c845899cd9c8dd165c7ea2947e6ead998470df76a66bc18844d3"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/pr-diff-review-30.md",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/pr-diff-review-30.md",
+      "bytes": 6541,
+      "sha256": "6f228d830cad65a49cb9d7ac21cb8951519a7bc4a38a4f9901027b24123ae10a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/projection-focused.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/projection-focused.log",
+      "bytes": 1311,
+      "sha256": "e62e16690d06430d52ea633dac0fdcc65e8ab299a653365e668bbde4a3e04fb9"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/rustfmt-final.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/rustfmt-final.log",
+      "bytes": 34,
+      "sha256": "2d83f49d649a666b5676e639bc6a44ed4a3f422bfa73b658139e7ab6ce22e5e9"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/six-row-all-zero-rejection.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/six-row-all-zero-rejection.log",
+      "bytes": 1035,
+      "sha256": "a5c80a56e48bee575d6ba93181d3e486b37a18650515bf94681eeaefd7fd49bf"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/source-revision.json",
+      "destination": "spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/source-revision.json",
+      "bytes": 2625,
+      "sha256": "db4fad85ffec505a83f17cfd6b3e3b46118800f2c482dc7408da3ad239814c4a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-minmax-calc-minimum-runtime-2026-12-08/isolated-fit-content-regressions.log",
+      "destination": "internal/evidence/c11-4-root-html-minmax-calc-minimum-runtime-2026-12-08/isolated-fit-content-regressions.log",
+      "bytes": 2659,
+      "sha256": "f568cc1b073886009b3108bfbf17d9043e1ddfd2a32de41cab7efff154b25784"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-minmax-calc-minimum-runtime-2026-12-08/isolated-fit-content-regressions.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-minmax-calc-minimum-runtime-2026-12-08/isolated-fit-content-regressions.log",
+      "bytes": 2659,
+      "sha256": "f568cc1b073886009b3108bfbf17d9043e1ddfd2a32de41cab7efff154b25784"
+    }
+  ]
+}
