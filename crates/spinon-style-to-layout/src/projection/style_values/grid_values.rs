@@ -2203,6 +2203,7 @@ fn root_html_fit_content_calc_track_is_supported(track: &ComputedCssGridTrackSiz
 fn is_supported_root_html_fit_content_calc(expression: &ComputedCssMath) -> bool {
     expression.is_root_html_supported_length_percentage_calc()
         || expression.is_root_html_supported_fit_content_subtraction_calc()
+        || expression.is_root_html_supported_fit_content_length_minus_percentage_calc()
 }
 
 pub(super) fn root_html_fit_content_calc_candidate(grid: &ComputedCssGridLayout) -> bool {

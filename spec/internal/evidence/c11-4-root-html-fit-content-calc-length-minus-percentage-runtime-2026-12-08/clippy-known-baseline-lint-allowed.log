@@ -1,0 +1,39 @@
+    Checking spinon-core v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-core)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.45s
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-image v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-image)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+error: this pattern is unneeded as the `..` pattern can match that element
+  --> crates/spinon-style-to-layout/src/projection/style_values/grid_placement_values/named_line/implicit.rs:59:36
+   |
+59 |             Placement::SpanNamed { name: _, .. },
+   |                                    ^^^^^^^^^ help: remove it
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unneeded_wildcard_pattern
+   = note: `-D clippy::unneeded-wildcard-pattern` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::unneeded_wildcard_pattern)]`
+
+error: using `chunks_exact` with a constant chunk size
+   --> crates/spinon-image/src/decode.rs:240:29
+    |
+240 |             for pair in row.chunks_exact(2) {
+    |                             ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<2>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+    = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
+
+error: using `chunks_exact` with a constant chunk size
+   --> crates/spinon-image/src/decode.rs:245:30
+    |
+245 |             for pixel in row.chunks_exact(3) {
+    |                              ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<3>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+error: could not compile `spinon-image` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `spinon-style-to-layout` (lib) due to 1 previous error

@@ -332,11 +332,11 @@ fn is_supported_expression(expression: &LayoutCssMath) -> bool {
         [
             LayoutCssMath::LengthPx(length),
             LayoutCssMath::Percentage(percentage),
-        ]
-        | [
+        ] => finite_nonnegative(*length) && finite_nonnegative(*percentage),
+        [
             LayoutCssMath::Percentage(percentage),
             LayoutCssMath::LengthPx(length),
-        ] => finite_nonnegative(*length) && finite_nonnegative(*percentage),
+        ] if finite_nonnegative(*percentage) => finite_nonnegative(*length),
         [
             LayoutCssMath::Percentage(percentage),
             LayoutCssMath::Negate(length),
@@ -344,12 +344,20 @@ fn is_supported_expression(expression: &LayoutCssMath) -> bool {
             finite_nonnegative(*percentage)
                 && matches!(length.as_ref(), LayoutCssMath::LengthPx(value) if finite_nonnegative(*value))
         }
+        [
+            LayoutCssMath::Percentage(percentage),
+            LayoutCssMath::LengthPx(length),
+        ] => finite_nonpositive(*percentage) && finite_nonnegative(*length),
         _ => false,
     }
 }
 
 fn finite_nonnegative(value: f32) -> bool {
     value.is_finite() && value >= 0.0
+}
+
+fn finite_nonpositive(value: f32) -> bool {
+    value.is_finite() && value <= 0.0
 }
 
 fn has_text_content(input: &crate::LayoutInput, node: NodeId) -> bool {

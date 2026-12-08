@@ -19,11 +19,12 @@ struct Scene {
     item_frame: [f32; 4],
     content_frame: [f32; 4],
     calc_in_columns: bool,
+    length_minus_percentage: bool,
     percentage: f32,
     length_px: f32,
 }
 
-const SCENES: [Scene; 7] = [
+const SCENES: [Scene; 14] = [
     Scene {
         id: "cyclic-column",
         root_color: [16, 24, 32],
@@ -33,6 +34,7 @@ const SCENES: [Scene; 7] = [
         item_frame: [0.0, 0.0, 21.0, 20.0],
         content_frame: [0.0, 0.0, 50.0, 20.0],
         calc_in_columns: true,
+        length_minus_percentage: false,
         percentage: 0.5,
         length_px: 4.0,
     },
@@ -45,6 +47,7 @@ const SCENES: [Scene; 7] = [
         item_frame: [0.0, 20.0, 20.0, 18.0],
         content_frame: [0.0, 20.0, 20.0, 40.0],
         calc_in_columns: false,
+        length_minus_percentage: false,
         percentage: 0.5,
         length_px: 2.0,
     },
@@ -57,6 +60,7 @@ const SCENES: [Scene; 7] = [
         item_frame: [0.0, 60.0, 16.0, 20.0],
         content_frame: [0.0, 60.0, 50.0, 20.0],
         calc_in_columns: true,
+        length_minus_percentage: false,
         percentage: 0.5,
         length_px: 4.0,
     },
@@ -69,6 +73,7 @@ const SCENES: [Scene; 7] = [
         item_frame: [0.0, 80.0, 1.0, 20.0],
         content_frame: [0.0, 80.0, 20.0, 20.0],
         calc_in_columns: true,
+        length_minus_percentage: false,
         percentage: 0.5,
         length_px: 4.0,
     },
@@ -81,6 +86,7 @@ const SCENES: [Scene; 7] = [
         item_frame: [0.0, 100.0, 0.0, 20.0],
         content_frame: [0.0, 100.0, 20.0, 20.0],
         calc_in_columns: true,
+        length_minus_percentage: false,
         percentage: 0.4,
         length_px: 4.0,
     },
@@ -93,6 +99,7 @@ const SCENES: [Scene; 7] = [
         item_frame: [0.0, 120.0, 0.0, 20.0],
         content_frame: [0.0, 120.0, 20.0, 20.0],
         calc_in_columns: true,
+        length_minus_percentage: false,
         percentage: 0.2,
         length_px: 4.0,
     },
@@ -105,8 +112,100 @@ const SCENES: [Scene; 7] = [
         item_frame: [0.0, 140.0, 16.0, 20.0],
         content_frame: [0.0, 140.0, 50.0, 20.0],
         calc_in_columns: true,
+        length_minus_percentage: false,
         percentage: 0.5,
         length_px: 4.0,
+    },
+    Scene {
+        id: "length-minus-percent-cyclic-column",
+        root_color: [15, 118, 110],
+        item_color: [7, 89, 133],
+        content_color: [217, 70, 239],
+        root_frame: [0.0, 160.0, 50.0, 20.0],
+        item_frame: [0.0, 160.0, 10.0, 20.0],
+        content_frame: [0.0, 160.0, 50.0, 20.0],
+        calc_in_columns: true,
+        length_minus_percentage: true,
+        percentage: -0.2,
+        length_px: 20.0,
+    },
+    Scene {
+        id: "length-minus-percent-cyclic-row",
+        root_color: [22, 101, 52],
+        item_color: [101, 163, 13],
+        content_color: [14, 116, 144],
+        root_frame: [0.0, 180.0, 20.0, 40.0],
+        item_frame: [0.0, 180.0, 20.0, 20.0],
+        content_frame: [0.0, 180.0, 20.0, 40.0],
+        calc_in_columns: false,
+        length_minus_percentage: true,
+        percentage: -0.5,
+        length_px: 40.0,
+    },
+    Scene {
+        id: "length-minus-percent-definite-column",
+        root_color: [124, 45, 18],
+        item_color: [194, 65, 12],
+        content_color: [56, 189, 248],
+        root_frame: [0.0, 220.0, 40.0, 20.0],
+        item_frame: [0.0, 220.0, 40.0, 20.0],
+        content_frame: [0.0, 220.0, 50.0, 20.0],
+        calc_in_columns: true,
+        length_minus_percentage: true,
+        percentage: -0.25,
+        length_px: 50.0,
+    },
+    Scene {
+        id: "length-minus-percent-definite-small",
+        root_color: [76, 29, 149],
+        item_color: [30, 64, 175],
+        content_color: [251, 113, 133],
+        root_frame: [0.0, 240.0, 10.0, 20.0],
+        item_frame: [0.0, 240.0, 5.0, 20.0],
+        content_frame: [0.0, 240.0, 20.0, 20.0],
+        calc_in_columns: true,
+        length_minus_percentage: true,
+        percentage: -0.5,
+        length_px: 10.0,
+    },
+    Scene {
+        id: "length-minus-percent-zero-cap",
+        root_color: [30, 58, 138],
+        item_color: [20, 184, 166],
+        content_color: [77, 124, 15],
+        root_frame: [0.0, 260.0, 10.0, 20.0],
+        item_frame: [0.0, 260.0, 0.0, 20.0],
+        content_frame: [0.0, 260.0, 20.0, 20.0],
+        calc_in_columns: true,
+        length_minus_percentage: true,
+        percentage: -0.5,
+        length_px: 5.0,
+    },
+    Scene {
+        id: "length-minus-percent-negative-cap",
+        root_color: [131, 24, 67],
+        item_color: [202, 138, 4],
+        content_color: [244, 114, 182],
+        root_frame: [0.0, 280.0, 10.0, 20.0],
+        item_frame: [0.0, 280.0, 0.0, 20.0],
+        content_frame: [0.0, 280.0, 20.0, 20.0],
+        calc_in_columns: true,
+        length_minus_percentage: true,
+        percentage: -0.5,
+        length_px: 2.0,
+    },
+    Scene {
+        id: "length-minus-percent-reversed-term-order",
+        root_color: [49, 46, 129],
+        item_color: [245, 158, 11],
+        content_color: [45, 212, 191],
+        root_frame: [0.0, 300.0, 40.0, 20.0],
+        item_frame: [0.0, 300.0, 40.0, 20.0],
+        content_frame: [0.0, 300.0, 50.0, 20.0],
+        calc_in_columns: true,
+        length_minus_percentage: true,
+        percentage: -0.25,
+        length_px: 50.0,
     },
 ];
 
@@ -205,12 +304,19 @@ fn assert_ready_matches_chrome(
         else {
             panic!("{} calc term was not retained: {tracks:?}", scene.id);
         };
-        assert_eq!(
-            expression,
-            &ComputedCssMath::Sum(vec![
+        let expected_expression = if scene.length_minus_percentage {
+            ComputedCssMath::Sum(vec![
+                ComputedCssMath::Percentage(scene.percentage),
+                ComputedCssMath::LengthPx(scene.length_px),
+            ])
+        } else {
+            ComputedCssMath::Sum(vec![
                 ComputedCssMath::Percentage(scene.percentage),
                 ComputedCssMath::Negate(Box::new(ComputedCssMath::LengthPx(scene.length_px))),
-            ]),
+            ])
+        };
+        assert_eq!(
+            expression, &expected_expression,
             "{} canonical typed calc terms",
             scene.id
         );

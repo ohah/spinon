@@ -1,0 +1,18 @@
+   Compiling spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.00s
+     Running unittests src/lib.rs (target/debug/build/spinon-style/1923a12503a4715c/out/spinon_style-1923a12503a4715c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 294 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/build/spinon-style/1923a12503a4715c/out/spinon_style-1923a12503a4715c)
+
+running 1 test
+calc(20px - 20%): FitContent(Calc(Sum([Percentage(-0.2), LengthPx(20.0)])))
+calc(-20% + 20px): FitContent(Calc(Sum([Percentage(-0.2), LengthPx(20.0)])))
+test stylo_dom::cascade::runtime_grid_tests::fit_content_calc_subtraction::probe_root_html_fit_content_calc_length_minus_percentage_ast ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 293 filtered out; finished in 0.01s
+

@@ -1,0 +1,27 @@
+{
+  "capturedDateLocal": "2026-12-08",
+  "oracle": "Google Chrome",
+  "browserVersion": "158.0.8127.108",
+  "browserBinary": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "browserBinarySha256": "ba5c0957218608175ae9a97f6641b9ba6228cda4c32145e79b07a4a511ba3065",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "v8Version": "15.8.62.84",
+  "webkitRevision": "5ff9b21a37fbc784561076fb23670ae4694bb605",
+  "platform": "macOS 26.5.1 arm64",
+  "viewportCssPx": {
+    "width": 1280,
+    "height": 633
+  },
+  "devicePixelRatio": 1,
+  "captureMethod": "Agent Browser CLI",
+  "spinonSourceHead": "2723be2a83b38dc1afc0dd2978aa2c413dd75b8d",
+  "fixtureSha256": "152e43d02d88a3ae271af386ae964a7e5f129bc379a517bbb6abfd6569a90ad1",
+  "observationSha256": "83e8605ef46c2f8c6c812cb1e86b709766ca0cc044103da227146f230bb3931e",
+  "screenshot": {
+    "path": "chrome.png",
+    "width": 1280,
+    "height": 633,
+    "sha256": "2513668480082be05285a979e433260a7ea12fe550f43ef773b573ae8d284a07"
+  },
+  "styloProbeLogSha256": "6954356ea6bb79d47bd47bd7908fcb104e3320232b5be760e33e43df0412fc5a"
+}

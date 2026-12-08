@@ -1,0 +1,594 @@
+{
+  "recordedAt": "2026-12-08T02:17:18.260Z",
+  "routeCount": 49,
+  "responses": [
+    {
+      "url": "http://127.0.0.1:8768/spinon/roadmap.html",
+      "status": 200,
+      "bytes": 693273,
+      "sha256": "17bcc7192fd2a91a5b48e3cdf5ea4c3c1f61c7adf0a0ea4f3a5875cf602efa2d"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/roadmap.html",
+      "status": 200,
+      "bytes": 693273,
+      "sha256": "17bcc7192fd2a91a5b48e3cdf5ea4c3c1f61c7adf0a0ea4f3a5875cf602efa2d"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/0008-css-compatibility.html",
+      "status": 200,
+      "bytes": 56601,
+      "sha256": "6576c96bb89d88ccb014012d28049313cb52dcba713adaedb9e252ef39f16378"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/0008-css-compatibility.html",
+      "status": 200,
+      "bytes": 56601,
+      "sha256": "6576c96bb89d88ccb014012d28049313cb52dcba713adaedb9e252ef39f16378"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/STATUS.html",
+      "status": 200,
+      "bytes": 968737,
+      "sha256": "4f48918ceb5e340656db13d6fb488dd2de5130a59f30d9067c4fa0db6a48626e"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/STATUS.html",
+      "status": 200,
+      "bytes": 968737,
+      "sha256": "4f48918ceb5e340656db13d6fb488dd2de5130a59f30d9067c4fa0db6a48626e"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/icon.svg",
+      "status": 200,
+      "bytes": 638,
+      "sha256": "157bca1c0f7737285f850a5879932513679bfd4d615c44f38367c895b2da99d9"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/icon.svg",
+      "status": 200,
+      "bytes": 638,
+      "sha256": "157bca1c0f7737285f850a5879932513679bfd4d615c44f38367c895b2da99d9"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/internal/0059-c11-grid-layout.html",
+      "status": 200,
+      "bytes": 898025,
+      "sha256": "0f7a8b3c2d44e00d91ca35a7560066289a1e6a210df04b9cec55405162f3a7fa"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/internal/0059-c11-grid-layout.html",
+      "status": 200,
+      "bytes": 898025,
+      "sha256": "0f7a8b3c2d44e00d91ca35a7560066289a1e6a210df04b9cec55405162f3a7fa"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.html",
+      "status": 200,
+      "bytes": 39983,
+      "sha256": "9ef229438383c8e3076946b30414154236e4b01cdfab2911a2e3dc99be5b9341"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.html",
+      "status": 200,
+      "bytes": 39983,
+      "sha256": "9ef229438383c8e3076946b30414154236e4b01cdfab2911a2e3dc99be5b9341"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.html",
+      "status": 200,
+      "bytes": 29357,
+      "sha256": "171c6854aa3621bff9763ca8c7a5cf351c9202a44460ebe4451202a7225884ec"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.html",
+      "status": 200,
+      "bytes": 29357,
+      "sha256": "171c6854aa3621bff9763ca8c7a5cf351c9202a44460ebe4451202a7225884ec"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.html",
+      "status": 200,
+      "bytes": 33585,
+      "sha256": "6513a9fbe07ece550decb686cc17534da7a4dc7df196d3cc79b97983dbf28f29"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.html",
+      "status": 200,
+      "bytes": 33585,
+      "sha256": "6513a9fbe07ece550decb686cc17534da7a4dc7df196d3cc79b97983dbf28f29"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.html",
+      "status": 200,
+      "bytes": 35360,
+      "sha256": "0cec3ad91f87aff1cc4ab59a463224d9cd7b634f62d358ff9865b1d61788ff85"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.html",
+      "status": 200,
+      "bytes": 35360,
+      "sha256": "0cec3ad91f87aff1cc4ab59a463224d9cd7b634f62d358ff9865b1d61788ff85"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.html",
+      "status": 200,
+      "bytes": 34077,
+      "sha256": "308f5d8e183eaa2db8f789a609ee6fb3149fd4a336e3441a588f9b15e6bd795a"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.html",
+      "status": 200,
+      "bytes": 34077,
+      "sha256": "308f5d8e183eaa2db8f789a609ee6fb3149fd4a336e3441a588f9b15e6bd795a"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/plan/c11-4-grid-track-sizing-plan-review-pass03-20.html",
+      "status": 200,
+      "bytes": 31958,
+      "sha256": "563c124dddf1da2c15ab501daa7b2973dc833bb35a94654de612fabe2bc78d59"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/plan/c11-4-grid-track-sizing-plan-review-pass03-20.html",
+      "status": 200,
+      "bytes": 31958,
+      "sha256": "563c124dddf1da2c15ab501daa7b2973dc833bb35a94654de612fabe2bc78d59"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/plan/c11-4-grid-track-sizing.html",
+      "status": 200,
+      "bytes": 423923,
+      "sha256": "2e60afb4ed628aca08ba404ae02c38004fa73cecea5ba466b967df6162fd23ac"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/plan/c11-4-grid-track-sizing.html",
+      "status": 200,
+      "bytes": 423923,
+      "sha256": "2e60afb4ed628aca08ba404ae02c38004fa73cecea5ba466b967df6162fd23ac"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/plan/c11-4-root-html-fit-content-calc-length-minus-percentage-plan-review-pass03-20.html",
+      "status": 200,
+      "bytes": 32965,
+      "sha256": "9724b1baf111f625aae5919f30e5366b5be50edebca9f5e57e2751130142f895"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/plan/c11-4-root-html-fit-content-calc-length-minus-percentage-plan-review-pass03-20.html",
+      "status": 200,
+      "bytes": 32965,
+      "sha256": "9724b1baf111f625aae5919f30e5366b5be50edebca9f5e57e2751130142f895"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/plan/c11-4-root-html-fit-content-calc-length-minus-percentage.html",
+      "status": 200,
+      "bytes": 49670,
+      "sha256": "bf1487558f3c57bf7326d3933e4436fed3a0f9cce374f5935f504a651f56d35f"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/plan/c11-4-root-html-fit-content-calc-length-minus-percentage.html",
+      "status": 200,
+      "bytes": 49670,
+      "sha256": "bf1487558f3c57bf7326d3933e4436fed3a0f9cce374f5935f504a651f56d35f"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/spec/internal/0059-c11-grid-layout.html",
+      "status": 200,
+      "bytes": 898121,
+      "sha256": "4c99c03ee19a162ff76c0421a2a5be9a6308c5bac357256b443f4da230e4a56c"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/0059-c11-grid-layout.html",
+      "status": 200,
+      "bytes": 898121,
+      "sha256": "4c99c03ee19a162ff76c0421a2a5be9a6308c5bac357256b443f4da230e4a56c"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.html",
+      "status": 200,
+      "bytes": 39998,
+      "sha256": "7e7d3b4195b92a0f9d0cc39c0d8ddfcb37f67e5437ba3ee3ee85e334d6ad1280"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.html",
+      "status": 200,
+      "bytes": 39998,
+      "sha256": "7e7d3b4195b92a0f9d0cc39c0d8ddfcb37f67e5437ba3ee3ee85e334d6ad1280"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.html",
+      "status": 200,
+      "bytes": 29357,
+      "sha256": "339ce655be11e62d17bef7752e8dcbd99222bfda9265c0c2426000b368c06d9a"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.html",
+      "status": 200,
+      "bytes": 29357,
+      "sha256": "339ce655be11e62d17bef7752e8dcbd99222bfda9265c0c2426000b368c06d9a"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.html",
+      "status": 200,
+      "bytes": 33521,
+      "sha256": "5e8335bb0de5d15b82e18fb9fa8bc048de68508cf451042fb8da38746f1df873"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.html",
+      "status": 200,
+      "bytes": 33521,
+      "sha256": "5e8335bb0de5d15b82e18fb9fa8bc048de68508cf451042fb8da38746f1df873"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.html",
+      "status": 200,
+      "bytes": 35370,
+      "sha256": "d5d53187ad94718dd8eaf9c0664ed9d2eabc56a99e5282c0a48afd64a7988517"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.html",
+      "status": 200,
+      "bytes": 35370,
+      "sha256": "d5d53187ad94718dd8eaf9c0664ed9d2eabc56a99e5282c0a48afd64a7988517"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.html",
+      "status": 200,
+      "bytes": 34092,
+      "sha256": "e1a588a2275064d4f4dfbcad7761f09d2697dedee89e6cac6ce3aeb6d46055b6"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.html",
+      "status": 200,
+      "bytes": 34092,
+      "sha256": "e1a588a2275064d4f4dfbcad7761f09d2697dedee89e6cac6ce3aeb6d46055b6"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/css/styles.8d918fd78e.css",
+      "status": 200,
+      "bytes": 73952,
+      "sha256": "c9f4490a59d882f143d64ac0902904e6a0489dfb6dadefa5317dc904e82662b3"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/css/styles.8d918fd78e.css",
+      "status": 200,
+      "bytes": 73952,
+      "sha256": "c9f4490a59d882f143d64ac0902904e6a0489dfb6dadefa5317dc904e82662b3"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/3.d8b550a68d.js",
+      "status": 200,
+      "bytes": 217061,
+      "sha256": "9fb783bceb22c323ac5aa6944bc3093fda5d3024a0a568149a5257797f2fd0b2"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/3.d8b550a68d.js",
+      "status": 200,
+      "bytes": 217061,
+      "sha256": "9fb783bceb22c323ac5aa6944bc3093fda5d3024a0a568149a5257797f2fd0b2"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/3.d8b550a68d.js.LICENSE.txt",
+      "status": 200,
+      "bytes": 384,
+      "sha256": "8d9dbf026ed987f49a794cd5a50f31540b6e7f66db11e76305e8d37e2ca965af"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/3.d8b550a68d.js.LICENSE.txt",
+      "status": 200,
+      "bytes": 384,
+      "sha256": "8d9dbf026ed987f49a794cd5a50f31540b6e7f66db11e76305e8d37e2ca965af"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/l.76b60f2b87.js",
+      "status": 200,
+      "bytes": 98,
+      "sha256": "03f4616099953c2e3b94b48ced846acf3b42c365e062520e986e33b0be7b08ee"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/l.76b60f2b87.js",
+      "status": 200,
+      "bytes": 98,
+      "sha256": "03f4616099953c2e3b94b48ced846acf3b42c365e062520e986e33b0be7b08ee"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-04cbcabea10a.63e608dff0.js",
+      "status": 200,
+      "bytes": 411975,
+      "sha256": "82af7366bccbc572c61b51b60479d4e8662138e916632a3a55edb99b64c04a63"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-04cbcabea10a.63e608dff0.js",
+      "status": 200,
+      "bytes": 411975,
+      "sha256": "82af7366bccbc572c61b51b60479d4e8662138e916632a3a55edb99b64c04a63"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-2059a0c49f7f.362d486745.js",
+      "status": 200,
+      "bytes": 15487,
+      "sha256": "7df181d86cb97527c9360e29f1c59704fce7777a11c1c5bdb81587e7b626f812"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-2059a0c49f7f.362d486745.js",
+      "status": 200,
+      "bytes": 15487,
+      "sha256": "7df181d86cb97527c9360e29f1c59704fce7777a11c1c5bdb81587e7b626f812"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-2e0928363c2d.bd52ca56fb.js",
+      "status": 200,
+      "bytes": 8740,
+      "sha256": "643983badbd829bf35519896ea8dfa1cc0b459756995978dbfdb4fc1ff1f3ce5"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-2e0928363c2d.bd52ca56fb.js",
+      "status": 200,
+      "bytes": 8740,
+      "sha256": "643983badbd829bf35519896ea8dfa1cc0b459756995978dbfdb4fc1ff1f3ce5"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-305f85411713.f9677f71e3.js",
+      "status": 200,
+      "bytes": 4112,
+      "sha256": "8b913dd060d265157b40297d2d9914c20cc13f6a5aa069a222a1472fc268d301"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-305f85411713.f9677f71e3.js",
+      "status": 200,
+      "bytes": 4112,
+      "sha256": "8b913dd060d265157b40297d2d9914c20cc13f6a5aa069a222a1472fc268d301"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-3ad10695b8c4.92b897367c.js",
+      "status": 200,
+      "bytes": 9285,
+      "sha256": "dc2bb9b29e529d6f753d9888dfc1fefd19a537d488fb4494cb22fdd5321f85a1"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-3ad10695b8c4.92b897367c.js",
+      "status": 200,
+      "bytes": 9285,
+      "sha256": "dc2bb9b29e529d6f753d9888dfc1fefd19a537d488fb4494cb22fdd5321f85a1"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-3e4e19695e2f.f59cfa17f1.js",
+      "status": 200,
+      "bytes": 11101,
+      "sha256": "8b391426b31d8c6fa2526f99d3e4b1d405523d2b0a86f45c0f0e66b5d01da5c7"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-3e4e19695e2f.f59cfa17f1.js",
+      "status": 200,
+      "bytes": 11101,
+      "sha256": "8b391426b31d8c6fa2526f99d3e4b1d405523d2b0a86f45c0f0e66b5d01da5c7"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-42495f4f5283.f256e86041.js",
+      "status": 200,
+      "bytes": 11061,
+      "sha256": "ff16cf5d2b76afc01d94c7a4a8b0b6e81e2524f7cef12208de8e5a2bd44a9fd8"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-42495f4f5283.f256e86041.js",
+      "status": 200,
+      "bytes": 11061,
+      "sha256": "ff16cf5d2b76afc01d94c7a4a8b0b6e81e2524f7cef12208de8e5a2bd44a9fd8"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-43dbd1088f38.2ea3c4acf1.js",
+      "status": 200,
+      "bytes": 9267,
+      "sha256": "f572b5a7772459dbdadefd0e98295b8b14fd7691a61fc65da6bb946c5ebffe4c"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-43dbd1088f38.2ea3c4acf1.js",
+      "status": 200,
+      "bytes": 9267,
+      "sha256": "f572b5a7772459dbdadefd0e98295b8b14fd7691a61fc65da6bb946c5ebffe4c"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-5c2aba0b1d0b.e7d174823d.js",
+      "status": 200,
+      "bytes": 15476,
+      "sha256": "1575e0badb3c817ffa30df5d60fa4df0692ab1be4c249a5bf2f008d64c3e8099"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-5c2aba0b1d0b.e7d174823d.js",
+      "status": 200,
+      "bytes": 15476,
+      "sha256": "1575e0badb3c817ffa30df5d60fa4df0692ab1be4c249a5bf2f008d64c3e8099"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-66f6fe7920fa.9b407743c8.js",
+      "status": 200,
+      "bytes": 11094,
+      "sha256": "43516cb4d87317d6940d0b01e9f4e18a4ec266624c54ff44413a5613fa01f15d"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-66f6fe7920fa.9b407743c8.js",
+      "status": 200,
+      "bytes": 11094,
+      "sha256": "43516cb4d87317d6940d0b01e9f4e18a4ec266624c54ff44413a5613fa01f15d"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-6c33a3943990.294fa18e25.js",
+      "status": 200,
+      "bytes": 1043623,
+      "sha256": "2ae46272001bfbb43491755539c549c5516ebf9489f1df71ea4de3d28b20f3a8"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-6c33a3943990.294fa18e25.js",
+      "status": 200,
+      "bytes": 1043623,
+      "sha256": "2ae46272001bfbb43491755539c549c5516ebf9489f1df71ea4de3d28b20f3a8"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-739571cd2ae5.a1c772d71f.js",
+      "status": 200,
+      "bytes": 937806,
+      "sha256": "3620cb52e4ae434e2ab4ad9799c65d152e1264d721e090d2723995db762f467c"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-739571cd2ae5.a1c772d71f.js",
+      "status": 200,
+      "bytes": 937806,
+      "sha256": "3620cb52e4ae434e2ab4ad9799c65d152e1264d721e090d2723995db762f467c"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-800f540be9ed.c1a4148a96.js",
+      "status": 200,
+      "bytes": 4106,
+      "sha256": "c7659101f66da1173e8478a3145b336d26211e518106407108b2ea746b4cf211"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-800f540be9ed.c1a4148a96.js",
+      "status": 200,
+      "bytes": 4106,
+      "sha256": "c7659101f66da1173e8478a3145b336d26211e518106407108b2ea746b4cf211"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-9ccdd4edb219.884fe999f8.js",
+      "status": 200,
+      "bytes": 11050,
+      "sha256": "7a8a4772a8bbf239f2489fb6df96848b716075b419c860d1a5c7bd8e9c6bf866"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-9ccdd4edb219.884fe999f8.js",
+      "status": 200,
+      "bytes": 11050,
+      "sha256": "7a8a4772a8bbf239f2489fb6df96848b716075b419c860d1a5c7bd8e9c6bf866"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-bd0a49e2629d.e3280d6c2d.js",
+      "status": 200,
+      "bytes": 24054,
+      "sha256": "503ee19d99dd2e607bd73d911ca977ba0cce88be4e7a3b67940ea6b2a544f6bb"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-bd0a49e2629d.e3280d6c2d.js",
+      "status": 200,
+      "bytes": 24054,
+      "sha256": "503ee19d99dd2e607bd73d911ca977ba0cce88be4e7a3b67940ea6b2a544f6bb"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-c4dae6800800.abd5e1a30d.js",
+      "status": 200,
+      "bytes": 937788,
+      "sha256": "8e465c92936df4c2667bca7c0493aed957fab935afeff2c199a9b5e8ba7170c5"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-c4dae6800800.abd5e1a30d.js",
+      "status": 200,
+      "bytes": 937788,
+      "sha256": "8e465c92936df4c2667bca7c0493aed957fab935afeff2c199a9b5e8ba7170c5"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-c6e2d1ed4e1b.ced89c0ce0.js",
+      "status": 200,
+      "bytes": 9685,
+      "sha256": "5f27ff88f8dd17ddafa84deeb23c8fce1533ffba926d02da0342c7ba1a9fb39f"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-c6e2d1ed4e1b.ced89c0ce0.js",
+      "status": 200,
+      "bytes": 9685,
+      "sha256": "5f27ff88f8dd17ddafa84deeb23c8fce1533ffba926d02da0342c7ba1a9fb39f"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/async/route-e92f758de6f7.48d3f9709f.js",
+      "status": 200,
+      "bytes": 35195,
+      "sha256": "629664076046debebbf3a72228014284eb7cbf92d90857c9bb1bd6b5c35c57d3"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/async/route-e92f758de6f7.48d3f9709f.js",
+      "status": 200,
+      "bytes": 35195,
+      "sha256": "629664076046debebbf3a72228014284eb7cbf92d90857c9bb1bd6b5c35c57d3"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/index.ec80dbae05.js",
+      "status": 200,
+      "bytes": 163667,
+      "sha256": "cec421ce81107a2d9a9d1847bef80858cd858f50975b27562b60553e733857ca"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/index.ec80dbae05.js",
+      "status": 200,
+      "bytes": 163667,
+      "sha256": "cec421ce81107a2d9a9d1847bef80858cd858f50975b27562b60553e733857ca"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/lib-react.801d719c4f.js",
+      "status": 200,
+      "bytes": 218366,
+      "sha256": "36f3527d114464d820bbcc9f1c79c934ec803037aa14b240150c1d297b404bcb"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/lib-react.801d719c4f.js",
+      "status": 200,
+      "bytes": 218366,
+      "sha256": "36f3527d114464d820bbcc9f1c79c934ec803037aa14b240150c1d297b404bcb"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/lib-react.801d719c4f.js.LICENSE.txt",
+      "status": 200,
+      "bytes": 1209,
+      "sha256": "e47a413b62a5bf023d2b81a25d0ef4213ff1bb756df7f3c31ba57f88334e1e0f"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/lib-react.801d719c4f.js.LICENSE.txt",
+      "status": 200,
+      "bytes": 1209,
+      "sha256": "e47a413b62a5bf023d2b81a25d0ef4213ff1bb756df7f3c31ba57f88334e1e0f"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/lib-router.d3b08da66f.js",
+      "status": 200,
+      "bytes": 35366,
+      "sha256": "310bd2bb558df47b34805463ba4067ca27cc854487314b543b9f7dc29eeca255"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/lib-router.d3b08da66f.js",
+      "status": 200,
+      "bytes": 35366,
+      "sha256": "310bd2bb558df47b34805463ba4067ca27cc854487314b543b9f7dc29eeca255"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/lib-router.d3b08da66f.js.LICENSE.txt",
+      "status": 200,
+      "bytes": 222,
+      "sha256": "506496322dd55b22298947c7177921cc1950731be7ea976ad49f37a83d15972d"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/lib-router.d3b08da66f.js.LICENSE.txt",
+      "status": 200,
+      "bytes": 222,
+      "sha256": "506496322dd55b22298947c7177921cc1950731be7ea976ad49f37a83d15972d"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/js/styles.b5d9a69293.js",
+      "status": 200,
+      "bytes": 471,
+      "sha256": "8d921669e708bb5b030d925d8ccb27e77e76727c98338c4f29e27e8a5aeaa7c6"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/js/styles.b5d9a69293.js",
+      "status": 200,
+      "bytes": 471,
+      "sha256": "8d921669e708bb5b030d925d8ccb27e77e76727c98338c4f29e27e8a5aeaa7c6"
+    },
+    {
+      "url": "http://127.0.0.1:8768/spinon/static/search_index.ko.b104350f.json",
+      "status": 200,
+      "bytes": 2073651,
+      "sha256": "b104350f9174530e1baec3f2caaa1d2d895b3d0dea1f3063fb6a58dee41d1525"
+    },
+    {
+      "url": "https://macstudio.tailed42f2.ts.net/spinon/static/search_index.ko.b104350f.json",
+      "status": 200,
+      "bytes": 2073651,
+      "sha256": "b104350f9174530e1baec3f2caaa1d2d895b3d0dea1f3063fb6a58dee41d1525"
+    }
+  ]
+}

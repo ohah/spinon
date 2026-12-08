@@ -1,0 +1,41 @@
+{
+  "recordedAt": "2026-12-08T02:17:18.260Z",
+  "backupRoot": "/Users/yoonhb/Library/Application Support/SpinonPreviewBackups/roadmap-tailnet-sync-c11-4-fit-content-calc-px-minus-percent-2026-12-08",
+  "copiedFileCount": 39,
+  "unchangedFileCount": 10,
+  "backups": [
+    {
+      "route": "roadmap.html",
+      "bytes": 691507,
+      "sha256": "f90a13595828defb5cbf5ebfb5b21df234f5788819ab735c6fd59948ab346116"
+    },
+    {
+      "route": "0008-css-compatibility.html",
+      "bytes": 51769,
+      "sha256": "88c7e6c089f1839426d25a54cb9a3ee68fb763938090c6a7beec441c6be6f7bf"
+    },
+    {
+      "route": "STATUS.html",
+      "bytes": 955544,
+      "sha256": "377304c178f705a424d7307cd7bb67dd066fad65d01da58be411531603a741d1"
+    },
+    {
+      "route": "internal/0059-c11-grid-layout.html",
+      "bytes": 810176,
+      "sha256": "ee96e8be3b831c64680dabc1f732cab8cfd152f8c57dbb2ceaddb1192e7e637a"
+    },
+    {
+      "route": "plan/c11-4-grid-track-sizing.html",
+      "bytes": 368113,
+      "sha256": "0f355ddd02526ea51b4b6196a6098acc7a1862c159ceb6b6dee59efd3c231b03"
+    },
+    {
+      "route": "spec/internal/0059-c11-grid-layout.html",
+      "bytes": 810284,
+      "sha256": "877cd05d86c379f4e5ca178309a5157c166437117af6fe3b3361c06430048ba2"
+    }
+  ],
+  "replacement": "same-directory temp file, fsync, atomic rename",
+  "serverRestarted": false,
+  "pagesDeployment": "not requested; unchanged"
+}

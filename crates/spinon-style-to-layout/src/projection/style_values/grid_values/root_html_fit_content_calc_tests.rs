@@ -33,6 +33,15 @@ fn subtraction_track() -> ComputedCssGridTrackSize {
     ))
 }
 
+fn length_minus_percentage_track() -> ComputedCssGridTrackSize {
+    ComputedCssGridTrackSize::FitContent(ComputedCssGridTrackLengthPercentage::Calc(
+        ComputedCssMath::Sum(vec![
+            ComputedCssMath::Percentage(-0.2),
+            ComputedCssMath::LengthPx(20.0),
+        ]),
+    ))
+}
+
 fn base_grid() -> ComputedCssGridLayout {
     ComputedCssGridLayout {
         columns: Vec::new(),
@@ -105,6 +114,42 @@ fn accepts_and_projects_canonical_percentage_minus_length_calc() {
 }
 
 #[test]
+fn accepts_and_projects_canonical_length_minus_percentage_calc() {
+    let mut grid = base_grid();
+    grid.columns = vec![length_minus_percentage_track()];
+    grid.rows = vec![ComputedCssGridTrackSize::LengthPx(20.0)];
+    assert!(root_html_fit_content_calc_candidate(&grid));
+
+    let node = NodeId::new(11_405).unwrap();
+    let mut math = super::CssMathProjector::default();
+    let projected = project_grid_layout_with_math(
+        node,
+        &grid,
+        spinon_style::ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
+        &mut math,
+    )
+    .expect("canonical Root HTML px minus percentage must project");
+    assert_eq!(
+        projected.columns,
+        [GridTrackSize::FitContent(GridTrackLengthPercentage::Calc(
+            LayoutCalcId(0)
+        ))]
+    );
+    assert_eq!(
+        math.into_values(),
+        [spinon_layout::LayoutCssMathValue {
+            id: LayoutCalcId(0),
+            node_id: node,
+            property: LayoutCssMathProperty::GridTemplateColumns,
+            expression: LayoutCssMath::Sum(vec![
+                LayoutCssMath::Percentage(-0.2),
+                LayoutCssMath::LengthPx(20.0),
+            ]),
+        }]
+    );
+}
+
+#[test]
 fn admits_calc_track_with_one_positive_fixed_opposite_axis() {
     let mut column = base_grid();
     column.columns = vec![calc_track(4.0)];
@@ -143,6 +188,15 @@ fn rejects_negative_calc_and_grid_neighbors() {
     negative.rows = vec![ComputedCssGridTrackSize::Auto];
     assert!(!root_html_fit_content_calc_candidate(&negative));
     assert!(root_html_has_fit_content_calc_tracks(&negative));
+
+    let noncanonical_negative_percentage = ComputedCssGridTrackSize::FitContent(
+        ComputedCssGridTrackLengthPercentage::Calc(ComputedCssMath::Sum(vec![
+            ComputedCssMath::LengthPx(20.0),
+            ComputedCssMath::Percentage(-0.2),
+        ])),
+    );
+    negative.columns = vec![noncanonical_negative_percentage];
+    assert!(!root_html_fit_content_calc_candidate(&negative));
 
     let mut fixed_zero = base_grid();
     fixed_zero.columns = vec![calc_track(4.0)];

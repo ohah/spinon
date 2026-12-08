@@ -1,0 +1,101 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (target/debug/build/spinon-style/1923a12503a4715c/out/spinon_style-1923a12503a4715c)
+
+running 4 tests
+test stylo_dom::cascade::snapshot::computed_css_math::tests::root_html_fit_content_calc_requires_two_direct_nonnegative_terms ... ok
+test stylo_dom::cascade::runtime_grid_tests::fit_content_calc_subtraction::fit_content_calc_subtraction_normalizes_equivalent_terms ... ok
+test stylo_dom::cascade::runtime_grid_tests::fit_content_calc_subtraction::fit_content_calc_length_minus_percentage_normalizes_equivalent_author_order ... ok
+test stylo_dom::cascade::runtime_grid_tests::fit_content_calc_subtraction::root_html_text_paint_profile_preserves_canonical_fit_content_subtraction ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 291 filtered out; finished in 0.03s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/build/spinon-style/1923a12503a4715c/out/spinon_style-1923a12503a4715c)
+
+running 1 test
+test stylo_dom::cascade::snapshot::computed_css_math::tests::fit_content_length_minus_percentage_admits_only_canonical_shape ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 294 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/78e9dfe5fef4ddb7/out/spinon_layout-78e9dfe5fef4ddb7)
+
+running 10 tests
+test grid::root_html_fit_content_calc::tests::root_html_calc_profile_rejects_grid_item_self_alignment_and_order ... ok
+test grid::root_html_fit_content_calc::tests::fit_content_calc_detection_does_not_match_other_track_kinds ... ok
+test grid::root_html_fit_content_calc::tests::root_html_calc_profile_rejects_content_constraints_and_nonstatic_positioning ... ok
+test grid::root_html_fit_content_calc::tests::root_html_calc_profile_accepts_only_unqualified_start_container_alignment ... ok
+test grid::root_html_fit_content_calc::tests::fixed_opposite_axis_admission_requires_one_calc_track_and_one_fixed_track ... ok
+test grid::root_html_fit_content_calc::tests::intrinsic_calc_admission_requires_one_fit_content_column_and_one_auto_row ... ok
+test grid::root_html_fit_content_calc::tests::validates_canonical_length_minus_percentage_for_each_grid_axis ... ok
+test grid::root_html_fit_content_calc::tests::rejects_missing_owner_and_axis_mismatched_fit_content_calc_bindings ... ok
+test grid::root_html_fit_content_calc::tests::validates_fit_content_calc_for_each_grid_axis_and_rejects_wrong_shapes ... ok
+test grid::root_html_fit_content_calc::tests::rejects_negative_nested_nonfinite_and_extra_calc_terms ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 580 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/78e9dfe5fef4ddb7/out/spinon_layout-78e9dfe5fef4ddb7)
+
+running 3 tests
+test grid_fit_content_auto_min_floor_oracle_tests::fit_content_auto_minimum_floor_uses_contribution_above_argument ... ok
+test grid_fit_content_auto_min_floor_oracle_tests::fit_content_auto_minimum_zero_control_applies_argument_and_keeps_overflow ... ok
+test grid_fit_content_auto_min_floor_oracle_tests::fit_content_calc_cap_preserves_auto_minimum_above_resolved_limit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 587 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/13b0639597c75eeb/out/spinon_style_to_layout-13b0639597c75eeb)
+
+running 6 tests
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::reports_the_axis_that_contains_fit_content_calc ... ok
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::rejects_negative_calc_and_grid_neighbors ... ok
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::admits_calc_track_with_one_positive_fixed_opposite_axis ... ok
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::admits_only_the_single_cyclic_column_calc_track_with_auto_row ... ok
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::accepts_and_projects_canonical_length_minus_percentage_calc ... ok
+test projection::style_values::grid_values::root_html_fit_content_calc_tests::accepts_and_projects_canonical_percentage_minus_length_calc ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 486 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 1 test
+test session::tests::root_html_grid_fit_content_calc_subtraction::parsed_root_html_fit_content_calc_subtraction_matches_chrome_geometry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 751 filtered out; finished in 0.41s
+
+     Running tests/priority_policy_comparison.rs (target/debug/build/spinon-runtime/ee1b2870f1512e31/out/priority_policy_comparison-ee1b2870f1512e31)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/s03_node_lifecycle_contract.rs (target/debug/build/spinon-runtime/c425562a6114342b/out/s03_node_lifecycle_contract-c425562a6114342b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/spinon-ffi/src/runtime_gpu/presentation.rs:27:14
+   |
+27 |             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+27 +             .try_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |
+
+warning: `spinon-ffi` (lib test) generated 1 warning (run `cargo fix --lib -p spinon-ffi --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (target/debug/build/spinon-ffi/35bf2c3a392ae98a/out/spinon_ffi-35bf2c3a392ae98a)
+
+running 1 test
+test runtime_gpu::ffi::fixtures::c11_4::tests::c11_4_root_html_fit_content_calc_recovery_rejects_invalid_output ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 191 filtered out; finished in 0.00s
+

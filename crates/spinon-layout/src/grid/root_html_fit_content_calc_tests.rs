@@ -38,6 +38,20 @@ fn supported_subtraction_value(
     }
 }
 
+fn supported_length_minus_percentage_value(
+    id: u32,
+    node: NodeId,
+    property: LayoutCssMathProperty,
+) -> LayoutCssMathValue {
+    LayoutCssMathValue {
+        expression: LayoutCssMath::Sum(vec![
+            LayoutCssMath::Percentage(-0.2),
+            LayoutCssMath::LengthPx(20.0),
+        ]),
+        ..supported_value(id, node, property)
+    }
+}
+
 #[test]
 fn validates_fit_content_calc_for_each_grid_axis_and_rejects_wrong_shapes() {
     let columns = [calc_track(1)];
@@ -67,6 +81,25 @@ fn validates_fit_content_calc_for_each_grid_axis_and_rejects_wrong_shapes() {
             property: "grid-template-columns",
         }) if error_node == node()
     ));
+}
+
+#[test]
+fn validates_canonical_length_minus_percentage_for_each_grid_axis() {
+    for (id, track, property) in [
+        (1, calc_track(1), LayoutCssMathProperty::GridTemplateColumns),
+        (2, calc_track(2), LayoutCssMathProperty::GridTemplateRows),
+    ] {
+        let (columns, rows) = if property == LayoutCssMathProperty::GridTemplateColumns {
+            (vec![track], Vec::new())
+        } else {
+            (Vec::new(), vec![track])
+        };
+        let value = supported_length_minus_percentage_value(id, node(), property);
+        let values = [value];
+        let css_math = root_html_column::index_css_math(&values).unwrap();
+        validate_tracks(node(), &columns, &rows, &css_math)
+            .expect("canonical px minus percentage AST must be admitted on its owner axis");
+    }
 }
 
 #[test]
@@ -150,8 +183,16 @@ fn rejects_negative_nested_nonfinite_and_extra_calc_terms() {
             )))),
         ]),
         crate::LayoutCssMath::Sum(vec![
-            crate::LayoutCssMath::Percentage(-0.5),
             crate::LayoutCssMath::LengthPx(1.0),
+            crate::LayoutCssMath::Percentage(-0.5),
+        ]),
+        crate::LayoutCssMath::Sum(vec![
+            crate::LayoutCssMath::Percentage(f32::NEG_INFINITY),
+            crate::LayoutCssMath::LengthPx(1.0),
+        ]),
+        crate::LayoutCssMath::Sum(vec![
+            crate::LayoutCssMath::Percentage(-0.5),
+            crate::LayoutCssMath::LengthPx(f32::NAN),
         ]),
         crate::LayoutCssMath::Sum(vec![
             crate::LayoutCssMath::Percentage(0.5),
