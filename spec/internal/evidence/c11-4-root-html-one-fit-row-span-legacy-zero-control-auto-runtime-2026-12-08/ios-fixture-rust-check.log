@@ -1,0 +1,32 @@
+   Compiling icu_casemap_data v2.3.0
+    Checking icu_collections v2.3.0
+    Checking simd-adler32 v0.3.10
+    Checking adler2 v2.0.1
+    Checking hypher v0.1.8
+   Compiling crc32fast v1.5.2
+    Checking taffy v0.15.0 (/Users/yoonhb/Documents/workspace/spinon/vendor/taffy)
+    Checking miniz_oxide v0.9.1
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking icu_properties v2.3.0
+    Checking icu_normalizer v2.3.0
+    Checking icu_segmenter v2.3.0
+    Checking flate2 v1.1.10
+    Checking png v0.18.1
+    Checking idna_adapter v1.2.2
+    Checking parley_data v0.12.0
+    Checking icu_casemap v2.3.0
+    Checking idna v1.1.0
+    Checking parley_engine v0.12.0
+    Checking url v2.5.8
+    Checking stylo_traits v0.22.0
+    Checking parley v0.12.0
+    Checking stylo v0.22.0
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-image v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-image)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Checking spinon-style-to-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-render)
+    Checking spinon-runtime v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-runtime)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.52s

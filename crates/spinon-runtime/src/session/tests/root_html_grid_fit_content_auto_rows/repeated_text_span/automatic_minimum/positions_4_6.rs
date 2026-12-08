@@ -25,6 +25,29 @@ fn candidate_record() -> Value {
 }
 
 #[test]
+fn parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected() {
+    let record = candidate_record();
+    let source = source_for(&record);
+    let source = replace_once(&source, ".item {", ".item { min-height:0;");
+    let source = replace_once(
+        &source,
+        "<div class=\"item empty\" data-item=\"empty\" style=\"grid-row:1 / 2\"></div>",
+        "<div class=\"item empty\" data-item=\"empty\" style=\"min-height:auto; grid-row:1 / 2\"></div>",
+    );
+    let (_, layout) = run(&source);
+
+    assert_eq!(layout.state, crate::session::RuntimeLayoutState::Failed);
+    assert_eq!(
+        layout
+            .error
+            .as_ref()
+            .and_then(|failure| failure.property.as_deref()),
+        Some("grid-auto-rows")
+    );
+    assert!(layout.completed.is_none());
+}
+
+#[test]
 fn parsed_root_html_six_row_auto_minimum_preserves_forced_fit_cap_rounding() {
     let record = records_4_6()
         .into_iter()

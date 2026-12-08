@@ -191,9 +191,26 @@ pub(super) fn validate_root_html_fit_content_auto_rows_contract(
                 LayoutDimension::Auto | LayoutDimension::Fixed(0.0)
             )
         });
+    let span_fit_positions = tracks
+        .iter()
+        .enumerate()
+        .filter_map(|(position, track)| {
+            matches!(track, GridTrackSize::FitContent(_)).then_some(position + 1)
+        })
+        .collect::<Vec<_>>();
+    let repeated_text_span_one_fit_item_minimums_supported = one_fit_span_track_list
+        && repeated_text_span_profile
+        && repeated_text_span_rows.is_some_and(|positive_implicit_rows| {
+            repeated_text::supports_one_fit_item_minimum_profile(
+                input,
+                &visible_children,
+                positive_implicit_rows,
+                &span_fit_positions,
+            )
+        });
     if one_fit_span_track_list
         && repeated_text_span_profile
-        && !repeated_text_span_one_fit_minimum_mask_profile
+        && !repeated_text_span_one_fit_item_minimums_supported
     {
         return Err(LayoutError::UnsupportedGridContainerStyle {
             node,

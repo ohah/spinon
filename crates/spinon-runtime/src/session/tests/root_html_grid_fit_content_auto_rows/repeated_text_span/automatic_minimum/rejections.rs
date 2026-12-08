@@ -73,6 +73,24 @@ fn parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_an
 }
 
 #[test]
+fn parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums() {
+    let record = first_candidate();
+    let source = source_for(&record);
+    let source = replace_once(
+        &source,
+        ".empty { min-height:0; height: 10px;",
+        ".empty { min-height:auto; height: 10px;",
+    );
+    let source = replace_once(
+        &source,
+        "data-item=\"B\" style=\"grid-row:3 / span 2\"",
+        "data-item=\"B\" style=\"grid-row:3 / span 2; min-height:0\"",
+    );
+
+    assert_rejected_atomically("explicit-row control auto with a mixed span mask", &source);
+}
+
+#[test]
 #[should_panic(expected = "fit position should be an unsigned integer")]
 fn malformed_fit_position_in_fixture_fails_closed() {
     let mut record = first_candidate();

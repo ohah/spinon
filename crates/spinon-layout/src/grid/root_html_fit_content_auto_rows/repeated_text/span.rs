@@ -1,31 +1,24 @@
 use super::*;
 
-pub(super) fn supports_topology(input: &LayoutInput, items: &[NodeId]) -> bool {
-    implicit_row_count(input, items).is_some()
+#[path = "span/minimums.rs"]
+mod minimums;
+
+pub(super) fn supports_one_fit_item_minimum_profile(
+    input: &LayoutInput,
+    items: &[NodeId],
+    positive_implicit_rows: usize,
+    fit_positions: &[usize],
+) -> bool {
+    minimums::supports_one_fit_item_minimum_profile(
+        input,
+        items,
+        positive_implicit_rows,
+        fit_positions,
+    )
 }
 
-pub(super) fn supports_one_fit_item_minimums(input: &LayoutInput, items: &[NodeId]) -> bool {
-    let Some(control_id) = items.first() else {
-        return false;
-    };
-    let Some(control) = input.nodes().iter().find(|node| node.id == *control_id) else {
-        return false;
-    };
-    if control.style.min_height != LayoutDimension::Fixed(0.0) {
-        return false;
-    }
-    items.iter().copied().skip(1).all(|item_id| {
-        input
-            .nodes()
-            .iter()
-            .find(|node| node.id == item_id)
-            .is_some_and(|item| {
-                matches!(
-                    item.style.min_height,
-                    LayoutDimension::Fixed(0.0) | LayoutDimension::Auto
-                )
-            })
-    })
+pub(super) fn supports_topology(input: &LayoutInput, items: &[NodeId]) -> bool {
+    implicit_row_count(input, items).is_some()
 }
 
 pub(super) fn implicit_row_count(input: &LayoutInput, items: &[NodeId]) -> Option<usize> {

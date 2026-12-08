@@ -1,0 +1,51 @@
+{
+  "recorded_at": "2026-12-08T13:07:16.616604+00:00",
+  "base_commit": "c6f8ce06a47bf2c0ac345ad884f3019300af2a30",
+  "base_tree": "26f7b8c28b3d718b5d6154f5f9e10558b096a406",
+  "source_tracked_diff_sha256": "dcf5f1eee39681d167e43913af9e086584e1e0fde4ad167a64b10aad2308475e",
+  "source_files": [
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows.rs",
+      "sha256": "f81db1b8e6205a3afefa8c277942e5fbb68f0e3784034f3b59368b71679f72d8"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text.rs",
+      "sha256": "71f8a93bedee54acd5fbe13ab1c53a1adcd5ebfaf1c439850a5d0d2d5020c357"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/span.rs",
+      "sha256": "a164cbc929dc8af323a37b26169e09d8108f087bb4195e99440b231aea2ed028"
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/span/minimums.rs",
+      "sha256": "d101d8927e7da9436aa9739ae79e1be55111866bfb614a9593c77baecd134b60"
+    },
+    {
+      "path": "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows.rs",
+      "sha256": "42baa405d24abdc5f731977e2472c2f29184901ff81e3e0837d1c7045659ee8a"
+    },
+    {
+      "path": "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/repeated_text.rs",
+      "sha256": "6c5c57d0aaa657a8c08dfe5feab84f30903e1c29d1688b1bd8f062e41542e829"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum/positions_4_6.rs",
+      "sha256": "7157a7eb28337ee355d71b0a4f49137c013cf703870b6b75c6cb89268ee7174a"
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum/rejections.rs",
+      "sha256": "eff1bcd2c83cd801600027eb49be6ca9a2c40c18b5a2c70d27469f2d9b659ab0"
+    }
+  ],
+  "comparison_inputs": [
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-repeated-text-later-fit-content-row-span-precomparison-2026-11-09/chrome157-matrix-observation.ndjson",
+      "sha256": "12fa49a03436604477e121335335d1bc14b3afded957a921206addfaba0f3d90"
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/chrome157-one-fit-mixed-observation.ndjson.gz",
+      "sha256": "1f2d46320fea6c530261f6ee041988cd9d567d87437c0a40040447f2f5c5abc7"
+    }
+  ],
+  "plan_sha256": "2418a85a942ba1f4d61746bc7bfe761b72d3840481c0618bbd406a8cbc9e758f"
+}

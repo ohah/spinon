@@ -328,9 +328,18 @@ pub(super) fn validate(
             one_fit_span_row_track_list,
             repeated_text_span_profile,
         );
+    let repeated_text_span_one_fit_legacy_zero_control_auto_profile =
+        repeated_text::span_one_fit_legacy_zero_control_auto_profile(
+            &items,
+            &styles,
+            one_fit_span_row_track_list,
+            &span_fit_positions,
+            repeated_text_span_profile,
+        );
     if one_fit_span_row_track_list
         && repeated_text_span_profile
         && !repeated_text_span_one_fit_minimum_mask_profile
+        && !repeated_text_span_one_fit_legacy_zero_control_auto_profile
     {
         return Err(unsupported(
             node,
