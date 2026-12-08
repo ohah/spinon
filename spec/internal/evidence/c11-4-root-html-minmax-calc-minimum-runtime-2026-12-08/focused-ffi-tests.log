@@ -1,0 +1,36 @@
+   Compiling spinon-ffi v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-ffi)
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/spinon-ffi/src/runtime_gpu/presentation.rs:27:14
+   |
+27 |             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+27 +             .try_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |
+
+warning: `spinon-ffi` (lib test) generated 1 warning (run `cargo fix --lib -p spinon-ffi --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.23s
+     Running unittests src/lib.rs (target/debug/build/spinon-ffi/35bf2c3a392ae98a/out/spinon_ffi-35bf2c3a392ae98a)
+
+running 1 test
+test runtime_gpu::fixtures::c11_4::root_html_minmax_calc_minimum::reports_final_used_tracks_and_same_session_recovery ... FAILED
+
+failures:
+
+---- runtime_gpu::fixtures::c11_4::root_html_minmax_calc_minimum::reports_final_used_tracks_and_same_session_recovery stdout ----
+
+thread 'runtime_gpu::fixtures::c11_4::root_html_minmax_calc_minimum::reports_final_used_tracks_and_same_session_recovery' (19791651) panicked at crates/spinon-ffi/src/runtime_gpu/fixtures/c11_4/root_html_minmax_calc_minimum.rs:549:27:
+bounded Root HTML minmax fixture should pass: "Root HTML runtime 생성 실패: V8 Isolate를 만들지 못했습니다"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    runtime_gpu::fixtures::c11_4::root_html_minmax_calc_minimum::reports_final_used_tracks_and_same_session_recovery
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p spinon-ffi --lib`

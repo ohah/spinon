@@ -532,6 +532,13 @@ if [[ "${SPINON_ENABLE_C04_12_ROOT_HTML_FIXTURE_TEST:-0}" == "1" ]]; then
 else
   rm -f "$bootstrap_assets/c04-12-root-html-asset.html"
 fi
+root_html_minmax_calc_minimum_fixture="$repo_root/tests/fixtures/css/c11/root-html-grid-minmax-calc-minimum-runtime.html"
+if [[ "$runtime_gpu_fixture_test_enabled" == "1" ]]; then
+  cp "$root_html_minmax_calc_minimum_fixture" \
+    "$bootstrap_assets/root-html-grid-minmax-calc-minimum-runtime.html"
+else
+  rm -f "$bootstrap_assets/root-html-grid-minmax-calc-minimum-runtime.html"
+fi
 if [[ "$runtime_gpu_fixture_test_enabled" == "1" ]]; then
   if command -v mise >/dev/null 2>&1; then
     mise exec -- bun run tools/css-reference/build-c12-4-runtime-matrix.mjs

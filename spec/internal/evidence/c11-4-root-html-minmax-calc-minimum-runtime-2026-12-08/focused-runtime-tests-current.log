@@ -1,0 +1,24 @@
+   Compiling spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+   Compiling spinon-style-to-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-render)
+   Compiling spinon-runtime v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.26s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 2 tests
+test session::tests::root_html_grid_minmax_calc_minimum::parsed_root_html_minmax_calc_minimum_matches_all_four_fixed_scenes ... ok
+test session::tests::root_html_grid_minmax_calc_minimum::parsed_root_html_minmax_calc_minimum_rejects_and_recovers_in_the_same_session ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 752 filtered out; finished in 0.24s
+
+     Running tests/priority_policy_comparison.rs (target/debug/build/spinon-runtime/ee1b2870f1512e31/out/priority_policy_comparison-ee1b2870f1512e31)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/s03_node_lifecycle_contract.rs (target/debug/build/spinon-runtime/c425562a6114342b/out/s03_node_lifecycle_contract-c425562a6114342b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+

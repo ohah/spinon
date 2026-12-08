@@ -112,6 +112,21 @@ pub(super) fn root_html_fit_content_calc_intrinsic_scene(element: &ComputedEleme
             && element.layout_dimensions.height == ComputedCssDimension::MaxContent)
 }
 
+pub(super) fn root_html_minmax_calc_minimum_candidate(element: &ComputedElementStyle) -> bool {
+    let Some(grid) = element.grid_layout.as_ref() else {
+        return false;
+    };
+    grid_values::root_html_minmax_calc_minimum::candidate(grid)
+}
+
+pub(super) fn root_html_minmax_calc_minimum_intrinsic_scene(
+    element: &ComputedElementStyle,
+) -> bool {
+    root_html_minmax_calc_minimum_candidate(element)
+        && (element.layout_dimensions.width == ComputedCssDimension::MaxContent
+            || element.layout_dimensions.height == ComputedCssDimension::MaxContent)
+}
+
 fn validate_content_box_ratio_gate(
     snapshot: &ComputedStyleSnapshot,
     requested_node: Option<NodeId>,
@@ -483,6 +498,7 @@ pub(super) fn project_styles(
                             root_html_has_intrinsic_explicit_tracks(grid)
                                 || root_html_has_supported_intrinsic_implicit_rows(grid)
                                 || root_html_fit_content_implicit_rows_candidate(grid)
+                                || grid_values::root_html_minmax_calc_minimum::candidate(grid)
                                 || (root_html_fit_content_calc::element_is_supported_scene(element)
                                     && grid_values::root_html_fit_content_calc_intrinsic_candidate(
                                         grid,
@@ -504,6 +520,21 @@ pub(super) fn project_styles(
                         .as_ref()
                         .is_some_and(|nodes| nodes.grid_containers.contains(&element.node_id))
                         && root_html_fit_content_calc::element_is_supported_scene(element)
+                })
+                .map(|element| element.node_id)
+                .collect::<BTreeSet<_>>()
+        } else {
+            BTreeSet::new()
+        };
+    let root_html_minmax_calc_minimum_alignment_nodes =
+        if snapshot.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+            snapshot
+                .elements
+                .iter()
+                .filter(|element| {
+                    element.grid_layout.as_ref().is_some_and(|grid| {
+                        grid_values::root_html_minmax_calc_minimum::candidate(grid)
+                    })
                 })
                 .map(|element| element.node_id)
                 .collect::<BTreeSet<_>>()
@@ -575,12 +606,21 @@ pub(super) fn project_styles(
         {
             reject_root_html_grid_alignment_scope(
                 element,
-                root_html_grid_alignment_enabled,
-                root_html_grid_item_alignment_enabled,
-                root_html_intrinsic_track_sizing_nodes.contains(&node),
-                root_html_fit_content_calc_alignment_nodes.contains(&node),
-                root_html_auto_row_stretch_nodes.contains(&node),
-                root_html_fit_content_min_content_auto_stretch_nodes.contains(&node),
+                GridAlignmentChecks {
+                    allow_root_html_grid_alignment: root_html_grid_alignment_enabled,
+                    allow_root_html_grid_item_self_alignment: root_html_grid_item_alignment_enabled,
+                    allow_root_html_intrinsic_content_alignment:
+                        root_html_intrinsic_track_sizing_nodes.contains(&node),
+                    allow_root_html_fit_content_calc_alignment:
+                        root_html_fit_content_calc_alignment_nodes.contains(&node),
+                    allow_root_html_minmax_calc_minimum_alignment:
+                        root_html_minmax_calc_minimum_alignment_nodes.contains(&node),
+                    allow_root_html_auto_row_stretch_alignment: root_html_auto_row_stretch_nodes
+                        .contains(&node),
+                    allow_root_html_fit_content_min_content_auto_stretch_alignment:
+                        root_html_fit_content_min_content_auto_stretch_nodes.contains(&node),
+                    ..GridAlignmentChecks::default()
+                },
             )?;
         }
         if matches!(
@@ -905,7 +945,8 @@ pub(super) fn project_styles(
                     parse_runtime_align_items(node, required(element, "align-items")?, true)?
                 }
                 ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-                    if root_html_grid_alignment_enabled =>
+                    if root_html_grid_alignment_enabled
+                        || root_html_minmax_calc_minimum_alignment_nodes.contains(&node) =>
                 {
                     parse_runtime_align_items(node, required(element, "align-items")?, true)?
                 }
@@ -1187,6 +1228,8 @@ pub(super) fn project_styles(
                             root_html_intrinsic_track_sizing_nodes.contains(&node),
                         allow_root_html_fit_content_calc_alignment:
                             root_html_fit_content_calc_alignment_nodes.contains(&node),
+                        allow_root_html_minmax_calc_minimum_alignment:
+                            root_html_minmax_calc_minimum_alignment_nodes.contains(&node),
                         allow_root_html_auto_row_stretch_alignment:
                             root_html_auto_row_stretch_nodes.contains(&node),
                         allow_root_html_fit_content_min_content_auto_stretch_alignment:
@@ -2458,6 +2501,13 @@ fn validate_root_html_grid_box_inputs(
         }
     }
     let is_zero = |value: ComputedCssSpacingValue| matches!(value, ComputedCssSpacingValue::LengthPx(value) if value == 0.0);
+    let allow_minmax_calc_minimum_margin_bottom = is_grid_container
+        && element
+            .grid_layout
+            .as_ref()
+            .is_some_and(grid_values::root_html_minmax_calc_minimum::candidate)
+        && element.layout_spacing.margin.bottom == ComputedCssSpacingValue::LengthPx(8.0)
+        && !element.layout_math_values.contains_key("margin-bottom");
     for (property, value) in [
         ("margin-top", element.layout_spacing.margin.top),
         ("margin-right", element.layout_spacing.margin.right),
@@ -2468,7 +2518,10 @@ fn validate_root_html_grid_box_inputs(
         ("padding-bottom", element.layout_spacing.padding.bottom),
         ("padding-left", element.layout_spacing.padding.left),
     ] {
-        if !is_zero(value) || element.layout_math_values.contains_key(property) {
+        if (!is_zero(value)
+            && !(property == "margin-bottom" && allow_minmax_calc_minimum_margin_bottom))
+            || element.layout_math_values.contains_key(property)
+        {
             return Err(StyleLayoutError::UnsupportedComputedValue {
                 node,
                 property,
@@ -2708,8 +2761,10 @@ struct GridAlignmentChecks {
     is_grid_item: bool,
     is_replaced_grid_item: bool,
     allow_root_html_grid_alignment: bool,
+    allow_root_html_grid_item_self_alignment: bool,
     allow_root_html_intrinsic_content_alignment: bool,
     allow_root_html_fit_content_calc_alignment: bool,
+    allow_root_html_minmax_calc_minimum_alignment: bool,
     allow_root_html_auto_row_stretch_alignment: bool,
     allow_root_html_fit_content_min_content_auto_stretch_alignment: bool,
     allow_c11_4_overflow_auto_minimum_fixture: bool,
@@ -2785,6 +2840,11 @@ fn reject_grid_alignment(
                 && matches!(property, "align-content" | "justify-content")
                 && value == "start")
             && !(checks.is_grid_container
+                && checks.allow_root_html_minmax_calc_minimum_alignment
+                && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+                && property == "align-items"
+                && value == "stretch")
+            && !(checks.is_grid_container
                 && checks.allow_root_html_auto_row_stretch_alignment
                 && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                 && property == "align-content"
@@ -2816,14 +2876,9 @@ fn reject_grid_alignment(
 
 fn reject_root_html_grid_alignment_scope(
     element: &ComputedElementStyle,
-    allow_grid_alignment: bool,
-    allow_grid_item_self_alignment: bool,
-    allow_intrinsic_content_alignment: bool,
-    allow_fit_content_calc_alignment: bool,
-    allow_auto_row_stretch_alignment: bool,
-    allow_fit_content_min_content_auto_stretch_alignment: bool,
+    checks: GridAlignmentChecks,
 ) -> Result<(), StyleLayoutError> {
-    if !allow_grid_alignment {
+    if !checks.allow_root_html_grid_alignment {
         for property in [
             "align-content",
             "justify-content",
@@ -2832,16 +2887,19 @@ fn reject_root_html_grid_alignment_scope(
         ] {
             if let Some(value) = element.properties.get(property)
                 && value != "normal"
-                && !(allow_intrinsic_content_alignment
+                && !(checks.allow_root_html_intrinsic_content_alignment
                     && matches!(property, "align-content" | "justify-content")
                     && value == "start")
-                && !(allow_fit_content_calc_alignment
+                && !(checks.allow_root_html_fit_content_calc_alignment
                     && matches!(property, "align-content" | "justify-content")
                     && value == "start")
-                && !(allow_auto_row_stretch_alignment
+                && !(checks.allow_root_html_minmax_calc_minimum_alignment
+                    && property == "align-items"
+                    && value == "stretch")
+                && !(checks.allow_root_html_auto_row_stretch_alignment
                     && property == "align-content"
                     && root_html_auto_row_content_alignment_is_supported(Some(value)))
-                && !(allow_fit_content_min_content_auto_stretch_alignment
+                && !(checks.allow_root_html_fit_content_min_content_auto_stretch_alignment
                     && property == "align-content"
                     && value == "stretch")
             {
@@ -2853,7 +2911,7 @@ fn reject_root_html_grid_alignment_scope(
             }
         }
     }
-    if !allow_grid_item_self_alignment {
+    if !checks.allow_root_html_grid_item_self_alignment {
         for property in ["align-self", "justify-self"] {
             if let Some(value) = element.properties.get(property)
                 && value != "auto"

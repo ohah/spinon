@@ -1,0 +1,11 @@
+   Compiling spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.87s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/13b0639597c75eeb/out/spinon_style_to_layout-13b0639597c75eeb)
+
+running 3 tests
+test projection::style_values::grid_values::root_html_minmax_calc_minimum_tests::rejects_non_finite_and_signed_calc_terms ... ok
+test projection::style_values::grid_values::root_html_minmax_calc_minimum_tests::rejects_nearby_calc_values_maxima_and_topology_changes ... ok
+test projection::style_values::grid_values::root_html_minmax_calc_minimum_tests::admits_and_projects_only_the_exact_single_axis_minmax_calc_scenes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 492 filtered out; finished in 0.00s
+

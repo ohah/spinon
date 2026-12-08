@@ -174,6 +174,8 @@ mod orthogonal_text_intrinsic;
 mod overflow_auto_minimum;
 #[path = "c11_4/root_html_fit_content_calc_recovery.rs"]
 mod root_html_fit_content_calc_recovery;
+#[path = "c11_4/root_html_minmax_calc_minimum.rs"]
+mod root_html_minmax_calc_minimum;
 #[path = "c11_4/row_axis_overlapping_spans.rs"]
 mod row_axis_overlapping_spans;
 #[path = "c11_4/text_multispan.rs"]
@@ -1523,7 +1525,9 @@ pub(crate) fn c11_4_grid_track_sizing_runtime_source(
 }
 
 pub(crate) fn verify_root_html_fit_content_calc_recovery() -> Result<String, String> {
-    root_html_fit_content_calc_recovery::verify()
+    let fit_content_report = root_html_fit_content_calc_recovery::verify()?;
+    let minmax_report = root_html_minmax_calc_minimum::verify()?;
+    Ok(format!("{fit_content_report} {minmax_report}"))
 }
 
 pub(crate) fn c11_4_is_visibility_collapse_scene(scene_id: &str) -> bool {

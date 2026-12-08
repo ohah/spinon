@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/build/spinon-style/1923a12503a4715c/out/spinon_style-1923a12503a4715c)
+
+running 2 tests
+test stylo_dom::cascade::runtime_layout_tests::c11_4_minmax_calc_minimum::root_html_minmax_calc_minimum_rejects_adjacent_values_and_calc_maxima ... ok
+test stylo_dom::cascade::runtime_layout_tests::c11_4_minmax_calc_minimum::root_html_minmax_calc_minimum_preserves_only_fixed_typed_expressions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 297 filtered out; finished in 0.03s
+

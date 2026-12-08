@@ -1,0 +1,11 @@
+   Compiling spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.25s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/495adc1f4ed5dfab/out/spinon_style_to_layout-495adc1f4ed5dfab)
+
+running 3 tests
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_minimum_two_axis::cyclic_minimum_calc_resolves_both_axes_against_separate_intrinsic_content_bases ... ok
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_minimum_span::cyclic_minmax_calc_minimum_distributes_span_then_resolves_two_tracks_and_overflow ... ok
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_minimum::cyclic_minimum_calc_resolves_against_ten_pixel_content_box_after_intrinsic_sizing ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 512 filtered out; finished in 0.03s
+

@@ -1,5 +1,6 @@
 import UIKit
 import OSLog
+import CryptoKit
 
 #if SPINON_ENABLE_S03_DOM_GC_FIXTURE_1
 let spinonS03DomGcFixtureEnabled = true
@@ -50,6 +51,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 #if SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST_1
         let runC114FitContentCalcRecovery =
             arguments.contains("--spinon-c114-fit-content-calc-recovery")
+        let runC114RootHtmlMinmaxCalcRender =
+            arguments.contains("--spinon-c114-root-html-minmax-calc-render")
 #endif
         let runC124SessionStackCostProbe = arguments.contains("--spinon-c124-session-stack-cost")
         let runC124RuntimeMatrixProbe = arguments.contains("--spinon-c124-runtime-matrix")
@@ -264,7 +267,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             logger.error("SPINON_DOM_GC_FIXTURE_DISABLED · 검증 전용 빌드로 다시 빌드하세요")
         }
 #if !SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST_1
-        if runRuntimeGpu && !arguments.contains("--spinon-c0412-root-html-default-render") {
+        if runRuntimeGpu
+            && !arguments.contains("--spinon-c0412-root-html-default-render") {
             let window = UIWindow(frame: UIScreen.main.bounds)
             let controller = UIViewController()
             controller.view.backgroundColor = UIColor(
@@ -286,6 +290,51 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             window.makeKeyAndVisible()
             self.window = window
             logger.error("SPINON_C0410_DISABLED fixture-test feature is off")
+            return true
+        }
+#endif
+#if SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST_1
+        if runC114RootHtmlMinmaxCalcRender {
+            guard let url = Bundle.main.url(
+                forResource: "root-html-grid-minmax-calc-minimum-runtime",
+                withExtension: "html"
+            ), let html = try? String(contentsOf: url, encoding: .utf8) else {
+                let window = UIWindow(frame: UIScreen.main.bounds)
+                let controller = UIViewController()
+                controller.view.backgroundColor = UIColor(
+                    red: 0.055, green: 0.075, blue: 0.12, alpha: 1
+                )
+                let label = UILabel()
+                label.translatesAutoresizingMaskIntoConstraints = false
+                label.text = "C11.4 Root HTML fixture를 읽지 못했습니다."
+                label.textColor = .white
+                label.textAlignment = .center
+                label.numberOfLines = 0
+                controller.view.addSubview(label)
+                NSLayoutConstraint.activate([
+                    label.leadingAnchor.constraint(equalTo: controller.view.leadingAnchor, constant: 24),
+                    label.trailingAnchor.constraint(equalTo: controller.view.trailingAnchor, constant: -24),
+                    label.centerYAnchor.constraint(equalTo: controller.view.centerYAnchor),
+                ])
+                window.rootViewController = controller
+                window.makeKeyAndVisible()
+                self.window = window
+                logger.error("SPINON_C114_ROOT_HTML_MINMAX_CALC_RENDER status=asset-error")
+                return true
+            }
+            let digest = SHA256.hash(data: Data(html.utf8))
+                .map { String(format: "%02x", $0) }
+                .joined()
+            logger.notice(
+                "SPINON_C114_ROOT_HTML_MINMAX_CALC_SOURCE bytes=\(html.utf8.count, privacy: .public) sha256=\(digest, privacy: .public)"
+            )
+            let window = UIWindow(frame: UIScreen.main.bounds)
+            let controller = C0410RuntimeGpuDemoViewController()
+            controller.defaultRootHtmlApplicationRequested = true
+            controller.setRootHtmlApplicationSources(html: html, script: "void 0;")
+            window.rootViewController = controller
+            window.makeKeyAndVisible()
+            self.window = window
             return true
         }
 #endif
@@ -320,6 +369,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
                     && report.contains("scenes=14")
                     && report.contains("candidate_scenes=7")
                     && report.contains("same_runtime_session=1")
+                    && report.contains(
+                        "root_html_minmax_calc_minimum=pass scenes=4 same_runtime_session=1"
+                    )
                 let reportCharacters = Array(report)
                 let logChunkSize = 600
                 let logChunkCount = max(
@@ -336,7 +388,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
                 }
                 DispatchQueue.main.async {
                     status.text = passed
-                        ? "PASS\n\n신규 7개 장면과 기존 회귀 7개를 같은 RuntimeSession에서 확인했습니다.\n잘못된 revision 뒤 새 revision으로 복구했습니다.\n전체 geometry는 Console 로그에 기록했습니다."
+                        ? "PASS\n\nfit-content(calc()) 14개 장면과 minmax(calc()) 4개 장면을 확인했습니다.\n두 경로 모두 잘못된 revision을 거부하고 같은 RuntimeSession에서 복구했습니다.\n전체 geometry는 Console 로그에 기록했습니다."
                         : "FAIL\n\n\(report)"
                 }
             }

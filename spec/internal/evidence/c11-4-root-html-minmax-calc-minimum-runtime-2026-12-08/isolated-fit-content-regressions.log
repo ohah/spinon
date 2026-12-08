@@ -1,0 +1,44 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/27ab6ac65f955413/out/spinon_runtime-27ab6ac65f955413)
+
+running 1 test
+
+thread 'session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::matrix::parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes' (19688838) panicked at crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/later_fit_content_row_span/matrix.rs:78:9:
+assertion `left == right` failed: scene 0 position 2 span2-forward 20px start: layout=Some(RuntimeLayoutFailure { code: "unsupported_computed_value", node_id: Some(8), property: Some("grid-auto-rows") }); diagnostics=[]; cascade=None
+  left: Failed
+ right: Ready
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::matrix::parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes ... FAILED
+
+failures:
+
+failures:
+    session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::matrix::parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 411 filtered out; finished in 0.15s
+
+error: test failed, to rerun pass `-p spinon-runtime --lib`
+
+[MATRIX_EXIT=101]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/27ab6ac65f955413/out/spinon_runtime-27ab6ac65f955413)
+
+running 1 test
+
+thread 'session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::rejections::parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session' (19688937) panicked at crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/later_fit_content_row_span/rejections.rs:99:5:
+assertion `left == right` failed
+  left: Failed
+ right: Ready
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::rejections::parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session ... FAILED
+
+failures:
+
+failures:
+    session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::rejections::parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 411 filtered out; finished in 0.15s
+
+error: test failed, to rerun pass `-p spinon-runtime --lib`
+
+[RECOVERY_EXIT=101]

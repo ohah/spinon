@@ -1,0 +1,11 @@
+   Compiling spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.08s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/78e9dfe5fef4ddb7/out/spinon_layout-78e9dfe5fef4ddb7)
+
+running 3 tests
+test grid::root_html_minmax_calc_minimum::tests::only_calc_axis_may_use_max_content_dimension_and_fixture_margin ... ok
+test grid::root_html_minmax_calc_minimum::tests::validates_calc_owner_axis_and_exact_expression ... ok
+test grid::root_html_minmax_calc_minimum::tests::admits_only_the_exact_single_calc_minimum_shape_per_axis ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 590 filtered out; finished in 0.00s
+

@@ -1,0 +1,12 @@
+검사 시점: 2026-12-08, Android API 37 ARM64 AVD용 Debug 기본 build.
+빌드 시점 소스 manifest SHA-256: 15b4e113db708fe23a01f93bb293aeb3d52835a47c209ef4ef85dd4554f646bf
+기준 commit: e371e083de8a12d6e2cabf89b660a11ea48c858b
+명령: SPINON_ENABLE_C04_RUNTIME_GPU=1 SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST=0 mise exec -- bash tools/build-android-app.sh
+APK SHA-256: 072464c2c0241d3574d861c7d879e50c557d52aaf05260731021c603d7c56bf8
+APK 크기: 149178364 bytes
+APK packaged lib SHA-256: f5f45fa09c3496bdf407f7f55b60fb727de97ab89a3bd221de5de7d18dad6ada
+merged unstripped lib SHA-256: 497f11b427825ce914a47314c73fd9d7d1e5a26d80ccb6a3ef602a8214bae70e
+Build flags: c04-runtime-gpu=1, c04-runtime-gpu-fixture-test=0
+fixture asset: absent
+C114FitContentCalcRecoveryFixture DEX class and route/report markers: absent
+검증: 현재 manifest로 Android 기본 Debug build 성공; opt-in asset·DEX route marker 부재 확인.

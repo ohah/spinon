@@ -76,6 +76,8 @@ mod root_html_direct_text_aspect_ratio;
 mod root_html_fit_content_auto_rows;
 #[path = "grid/root_html_fit_content_calc.rs"]
 pub(crate) mod root_html_fit_content_calc;
+#[path = "grid/root_html_minmax_calc_minimum.rs"]
+pub(crate) mod root_html_minmax_calc_minimum;
 pub(super) fn normalize_repeated_text_layout_frames(
     input: &LayoutInput,
     output: &mut crate::LayoutOutput,
@@ -691,6 +693,10 @@ pub(super) fn validate_grid_layout(
                         matches!(node.style.gap.row, crate::LayoutLengthPercentage::Calc(_))
                     }))
             || root_html_fit_content_calc::has_calc_tracks(&container.columns, &container.rows)
+            || root_html_minmax_calc_minimum::has_calc_minimum_tracks(
+                &container.columns,
+                &container.rows,
+            )
     }) {
         root_html_column::index_css_math(&input.css_math)?
     } else {
@@ -713,6 +719,20 @@ pub(super) fn validate_grid_layout(
     for (&id, container) in &input.grid_containers {
         if root_html_fit_content_calc::has_calc_tracks(&container.columns, &container.rows) {
             root_html_fit_content_calc::validate_scene(
+                input,
+                index,
+                id,
+                container,
+                &css_math_by_id,
+            )?;
+        }
+        if container.placement_mode == GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
+            && root_html_minmax_calc_minimum::has_calc_minimum_tracks(
+                &container.columns,
+                &container.rows,
+            )
+        {
+            root_html_minmax_calc_minimum::validate_scene(
                 input,
                 index,
                 id,
@@ -1896,6 +1916,8 @@ fn validate_root_html_intrinsic_tracks_contract(
 ) -> Result<(), LayoutError> {
     let intrinsic_fit_content_calc =
         root_html_fit_content_calc::is_intrinsic_column_auto_row_shape(container);
+    let intrinsic_minmax_calc_minimum =
+        root_html_minmax_calc_minimum::is_supported_shape(container);
     for (property, tracks, line_names, auto_repeat) in [
         (
             "grid-template-columns",
@@ -1930,6 +1952,8 @@ fn validate_root_html_intrinsic_tracks_contract(
                             track,
                             GridTrackSize::FitContent(GridTrackLengthPercentage::Calc(_))
                         ))
+                    && !(intrinsic_minmax_calc_minimum
+                        && root_html_minmax_calc_minimum::is_calc_minimum_track(track))
             })
         {
             return Err(LayoutError::InvalidGridTrackList { node, property });
@@ -2039,17 +2063,23 @@ fn validate_root_html_intrinsic_tracks_contract(
             reason: "Root HTML intrinsic explicit tracks require auto grid-auto-columns",
         });
     }
-    let unsupported_property = if !matches!(
+    let width_supported = matches!(
         style.width,
         LayoutDimension::Fixed(value) if value.is_finite() && value > 0.0
-    ) && !(intrinsic_fit_content_calc
+    ) || (intrinsic_fit_content_calc
         && style.width == LayoutDimension::MaxContent)
-    {
-        Some("width")
-    } else if !matches!(
+        || (intrinsic_minmax_calc_minimum
+            && root_html_minmax_calc_minimum::allows_max_content_width(style, container));
+    let height_supported = matches!(
         style.height,
         LayoutDimension::Fixed(value) if value.is_finite() && value > 0.0
-    ) {
+    ) || (intrinsic_minmax_calc_minimum
+        && root_html_minmax_calc_minimum::allows_max_content_height(style, container));
+    let minmax_calc_margin = intrinsic_minmax_calc_minimum
+        && root_html_minmax_calc_minimum::has_supported_margin(style.margin);
+    let unsupported_property = if !width_supported {
+        Some("width")
+    } else if !height_supported {
         Some("height")
     } else if style.min_width != LayoutDimension::Auto {
         Some("min-width")
@@ -2071,13 +2101,15 @@ fn validate_root_html_intrinsic_tracks_contract(
         Some("row-gap")
     } else if !column_gap_supported {
         Some("column-gap")
-    } else if style.margin != crate::LayoutEdges::default() {
+    } else if style.margin != crate::LayoutEdges::default() && !minmax_calc_margin {
         Some("margin")
     } else if style.padding != crate::LayoutEdges::default() {
         Some("padding")
     } else if style.border != crate::LayoutBorder::default() {
         Some("border")
-    } else if style.align_items != crate::LayoutAlignItems::Normal {
+    } else if style.align_items != crate::LayoutAlignItems::Normal
+        && !(intrinsic_minmax_calc_minimum && style.align_items == crate::LayoutAlignItems::Stretch)
+    {
         Some("align-items")
     } else if style.align_content.is_some_and(|value| {
         !root_html_intrinsic_align_content_is_supported(value, container.placement_mode)

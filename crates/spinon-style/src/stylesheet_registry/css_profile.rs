@@ -21,6 +21,8 @@ struct AuthorFeaturePolicy {
     allow_background_color: bool,
     allow_property_registration: bool,
     allow_border_image_initial_resets: bool,
+    allow_border_color_currentcolor_resets: bool,
+    allow_background_shorthand_initial_resets: bool,
     allow_visibility_collapse: bool,
 }
 
@@ -116,6 +118,8 @@ pub(super) fn first_unsupported_author_feature_with_media(
             allow_background_color: false,
             allow_property_registration: false,
             allow_border_image_initial_resets: false,
+            allow_border_color_currentcolor_resets: false,
+            allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
         },
     )
@@ -137,6 +141,31 @@ pub(super) fn first_unsupported_runtime_author_feature_with_media(
             allow_background_color: false,
             allow_property_registration: false,
             allow_border_image_initial_resets: true,
+            allow_border_color_currentcolor_resets: false,
+            allow_background_shorthand_initial_resets: false,
+            allow_visibility_collapse: false,
+        },
+    )
+}
+
+pub(super) fn first_unsupported_runtime_root_html_text_paint_author_feature_with_media(
+    registry: &StylesheetRegistry,
+    allowed_properties: &[&str],
+) -> Option<(String, String)> {
+    first_unsupported_author_feature_with_rules(
+        registry,
+        allowed_properties,
+        AuthorFeaturePolicy {
+            allow_layers: false,
+            allow_media: true,
+            allow_viewport_dimensions: true,
+            allow_custom_properties: true,
+            custom_property_allowlist: None,
+            allow_background_color: false,
+            allow_property_registration: false,
+            allow_border_image_initial_resets: true,
+            allow_border_color_currentcolor_resets: true,
+            allow_background_shorthand_initial_resets: true,
             allow_visibility_collapse: false,
         },
     )
@@ -319,6 +348,8 @@ pub(super) fn first_unsupported_runtime_author_feature(
             allow_background_color,
             allow_property_registration: false,
             allow_border_image_initial_resets: true,
+            allow_border_color_currentcolor_resets: false,
+            allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
         },
     )
@@ -341,6 +372,8 @@ pub(super) fn first_unsupported_runtime_hyphens_author_feature(
             allow_background_color: false,
             allow_property_registration: false,
             allow_border_image_initial_resets: true,
+            allow_border_color_currentcolor_resets: false,
+            allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
         },
     )
@@ -363,6 +396,8 @@ pub(super) fn first_unsupported_runtime_registered_properties_author_feature(
             allow_background_color,
             allow_property_registration: true,
             allow_border_image_initial_resets: true,
+            allow_border_color_currentcolor_resets: false,
+            allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
         },
     )
@@ -385,6 +420,8 @@ pub(super) fn first_unsupported_runtime_layered_registered_properties_author_fea
             allow_background_color,
             allow_property_registration: true,
             allow_border_image_initial_resets: true,
+            allow_border_color_currentcolor_resets: false,
+            allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
         },
     )
@@ -408,6 +445,8 @@ fn first_unsupported_author_feature_with_layer_rules(
             allow_background_color: false,
             allow_property_registration: false,
             allow_border_image_initial_resets: false,
+            allow_border_color_currentcolor_resets: false,
+            allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse,
         },
     )
@@ -730,7 +769,11 @@ fn unsupported_rule_feature(
                         && supports_runtime_visibility_collapse_value(declaration));
                 if !(allowed
                     || (policy.allow_border_image_initial_resets
-                        && is_border_image_initial(declaration, &name)))
+                        && is_border_image_initial(declaration, &name))
+                    || (policy.allow_border_color_currentcolor_resets
+                        && is_border_color_currentcolor_reset(declaration, &name))
+                    || (policy.allow_background_shorthand_initial_resets
+                        && is_background_shorthand_initial_reset(declaration, &name)))
                     || unsupported_visibility_value
                 {
                     if unsupported_visibility_value {
@@ -758,6 +801,35 @@ pub(crate) fn is_border_image_initial(declaration: &PropertyDeclaration, name: &
     let mut serialized = String::new();
     declaration.to_css(&mut serialized).unwrap();
     serialized == initial
+}
+
+fn is_border_color_currentcolor_reset(declaration: &PropertyDeclaration, name: &str) -> bool {
+    if !matches!(
+        name,
+        "border-top-color" | "border-right-color" | "border-bottom-color" | "border-left-color"
+    ) {
+        return false;
+    }
+    let mut serialized = String::new();
+    declaration.to_css(&mut serialized).unwrap();
+    serialized.trim().eq_ignore_ascii_case("currentcolor")
+}
+
+fn is_background_shorthand_initial_reset(declaration: &PropertyDeclaration, name: &str) -> bool {
+    let initial = match name {
+        "background-attachment" => "scroll",
+        "background-clip" => "border-box",
+        "background-image" => "none",
+        "background-origin" => "padding-box",
+        "background-position-x" | "background-position-y" => "0%",
+        "background-repeat" => "repeat",
+        "background-repeat-x" | "background-repeat-y" => "repeat",
+        "background-size" => "auto",
+        _ => return false,
+    };
+    let mut serialized = String::new();
+    declaration.to_css(&mut serialized).unwrap();
+    serialized.trim().eq_ignore_ascii_case(initial)
 }
 
 fn supported_media_query_surface(source: &str) -> bool {

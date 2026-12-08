@@ -1,0 +1,8 @@
+Stopping: dev.spinon.bootstrap
+Starting: Intent { cmp=dev.spinon.bootstrap/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: dev.spinon.bootstrap/.MainActivity
+TotalTime: 1037
+WaitTime: 1039
+Complete

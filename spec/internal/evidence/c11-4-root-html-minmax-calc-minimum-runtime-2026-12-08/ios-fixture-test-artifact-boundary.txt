@@ -1,0 +1,15 @@
+검사 시점: 2026-12-08, iPhone 17 Pro / iOS 26.2 Simulator용 Debug opt-in build.
+빌드 시점 소스 manifest SHA-256: 15b4e113db708fe23a01f93bb293aeb3d52835a47c209ef4ef85dd4554f646bf
+기준 commit: e371e083de8a12d6e2cabf89b660a11ea48c858b
+명령: SPINON_ENABLE_C04_RUNTIME_GPU=1 SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST=1 mise exec -- bash tools/build-ios-sim.sh
+App 경로: build/spinon/DerivedData/Build/Products/Debug-iphonesimulator/SpinonBootstrap.app
+실행 파일 SHA-256: d9eb24cbed363dc3a7881b9adea8ecc13dad1abba358242a9eb5a0dbb7f01aa0
+실행 파일 크기: 54,673,120 bytes
+Build flags: c04-runtime-gpu=1, c04-runtime-gpu-fixture-test=1
+fixture asset: present, root-html-grid-minmax-calc-minimum-runtime.html
+fixture SHA-256: b6f5d6e18d5f051acd44fd46dc991292f4348fe69ab7b1d489aadef4e868a34b
+SPINON_C114_ROOT_HTML_MINMAX_CALC marker: present
+--spinon-c114-root-html-minmax-calc-render route: present in executable strings
+Runtime result: opt-in Root HTML route logged layout-ready boxes=14 and draw status=0 presented boxes=14.
+검증: opt-in Debug build 성공; fixture asset·route marker·current route 로그 확인.
+한계: Debug app만 검사했다. Simulator Metal은 실기기 GPU나 raw drawable pixel readback 증거가 아니다.

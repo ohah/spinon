@@ -1,0 +1,14 @@
+검사 시점: 2026-12-08, Android API 37 ARM64 AVD용 Debug opt-in build.
+빌드 시점 소스 manifest SHA-256: 15b4e113db708fe23a01f93bb293aeb3d52835a47c209ef4ef85dd4554f646bf
+기준 commit: e371e083de8a12d6e2cabf89b660a11ea48c858b
+명령: SPINON_ENABLE_C04_RUNTIME_GPU=1 SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST=1 mise exec -- bash tools/build-android-app.sh
+APK SHA-256: e21bb93772eacc1a136ec25b316be3b2c2dfced4f92378b3fcde25e436b3490b
+APK 크기: 163530926 bytes
+APK packaged lib SHA-256: 201c40354a4bfeea9250b305e1499808cf513e6c45c85228e080968745b2ad0a
+merged unstripped lib SHA-256: a1e0dafb9e49a9537e426bdf60766b1093007664c5c58d302852e71b7014bdf9
+Build flags: c04-runtime-gpu=1, c04-runtime-gpu-fixture-test=1
+fixture asset SHA-256: b6f5d6e18d5f051acd44fd46dc991292f4348fe69ab7b1d489aadef4e868a34b
+DEX route markers: present; see android-fixture-route-strings.txt
+검증: 현재 manifest로 Android Debug opt-in build 성공.
+Renderer: Android API 37 ARM64 AVD, ANGLE over Vulkan/SwiftShader software renderer. hardware GPU나 실기기 증거가 아니다.
+한계: Release APK는 검사하지 않았다.

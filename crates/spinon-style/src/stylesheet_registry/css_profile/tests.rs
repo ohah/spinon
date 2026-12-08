@@ -251,6 +251,131 @@ fn color_scheme_is_admitted_only_by_the_root_html_runtime_profile() {
 }
 
 #[test]
+fn root_html_text_paint_allows_only_currentcolor_border_shorthand_resets() {
+    let mut registry = StylesheetRegistry::new();
+    registry
+        .append(StylesheetSource {
+            id: "root-html-zero-border".to_owned(),
+            base_url: "https://spinon.invalid/index.html".to_owned(),
+            origin: CssOrigin::Author,
+            css: ".grid { border: 0; }".to_owned(),
+        })
+        .unwrap();
+
+    assert!(
+        registry
+            .first_unsupported_runtime_author_feature_with_media(&[
+                "border",
+                "border-width",
+                "border-style",
+                "border-top-width",
+                "border-right-width",
+                "border-bottom-width",
+                "border-left-width",
+                "border-top-style",
+                "border-right-style",
+                "border-bottom-style",
+                "border-left-style",
+            ])
+            .is_some()
+    );
+    assert_eq!(
+        registry.first_unsupported_runtime_root_html_text_paint_author_feature_with_media(&[
+            "border",
+            "border-width",
+            "border-style",
+            "border-top-width",
+            "border-right-width",
+            "border-bottom-width",
+            "border-left-width",
+            "border-top-style",
+            "border-right-style",
+            "border-bottom-style",
+            "border-left-style",
+        ]),
+        None,
+        "border: 0의 생략 색상은 currentcolor 초기값이어야 한다"
+    );
+
+    for css in [
+        ".grid { border-color: red; }",
+        ".grid { border: 1px solid red; }",
+    ] {
+        let mut registry = StylesheetRegistry::new();
+        registry
+            .append(StylesheetSource {
+                id: "root-html-explicit-border-color".to_owned(),
+                base_url: "https://spinon.invalid/index.html".to_owned(),
+                origin: CssOrigin::Author,
+                css: css.to_owned(),
+            })
+            .unwrap();
+        assert!(
+            registry
+                .first_unsupported_runtime_root_html_text_paint_author_feature_with_media(&[
+                    "border",
+                    "border-width",
+                    "border-style",
+                    "border-top-width",
+                    "border-right-width",
+                    "border-bottom-width",
+                    "border-left-width",
+                    "border-top-style",
+                    "border-right-style",
+                    "border-bottom-style",
+                    "border-left-style",
+                ])
+                .is_some(),
+            "명시적인 border color는 계속 거부해야 한다: {css}"
+        );
+    }
+}
+
+#[test]
+fn root_html_text_paint_allows_only_initial_background_shorthand_resets() {
+    let mut registry = StylesheetRegistry::new();
+    registry
+        .append(StylesheetSource {
+            id: "root-html-background-shorthand".to_owned(),
+            base_url: "https://spinon.invalid/index.html".to_owned(),
+            origin: CssOrigin::Author,
+            css: ".grid { background: #101820; }".to_owned(),
+        })
+        .unwrap();
+
+    assert_eq!(
+        registry.first_unsupported_runtime_root_html_text_paint_author_feature_with_media(&[
+            "background-color",
+        ]),
+        None,
+        "단색 background shorthand의 다른 항은 CSS 초기값이어야 한다"
+    );
+
+    for css in [
+        ".grid { background-image: url(image.png); }",
+        ".grid { background-position: center; }",
+    ] {
+        let mut registry = StylesheetRegistry::new();
+        registry
+            .append(StylesheetSource {
+                id: "root-html-background-negative".to_owned(),
+                base_url: "https://spinon.invalid/index.html".to_owned(),
+                origin: CssOrigin::Author,
+                css: css.to_owned(),
+            })
+            .unwrap();
+        assert!(
+            registry
+                .first_unsupported_runtime_root_html_text_paint_author_feature_with_media(&[
+                    "background-color",
+                ])
+                .is_some(),
+            "비초기 background 값은 계속 거부해야 한다: {css}"
+        );
+    }
+}
+
+#[test]
 fn root_html_canvas_profile_rejects_system_colors_and_their_custom_properties() {
     for css in [
         "body { background-color: Canvas; }",

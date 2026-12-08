@@ -80,7 +80,8 @@ fn intrinsic_calc_item_accepts_one_fixed_block_content_child() {
         item,
         id(1),
         true,
-        true
+        true,
+        false
     ));
     assert!(!super::item::supported_item(
         &input,
@@ -88,6 +89,7 @@ fn intrinsic_calc_item_accepts_one_fixed_block_content_child() {
         item,
         id(1),
         true,
+        false,
         false
     ));
 }

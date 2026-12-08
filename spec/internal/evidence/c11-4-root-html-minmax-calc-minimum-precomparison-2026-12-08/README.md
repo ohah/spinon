@@ -11,13 +11,13 @@
 - 기준 구현: HeadlessChrome `158.0.0.0`, `agent-browser 0.31.1`
 - 사용자 에이전트: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36`
 - viewport: `1280×633` CSS px, DPR 1
-- 입력 SHA-256: `bb8e1f3af167449f234eef80ff21b72440c33507175d0a4759758c1b0e51c4c3`
+- 입력 SHA-256: `b6f5d6e18d5f051acd44fd46dc991292f4348fe69ab7b1d489aadef4e868a34b`
 - 화면 SHA-256: `4b58d3a1e5058feccc629934a9f27ab44207d1f85e3fbaa7d83782966cd13ab3`
 - 브라우저 관측 원본: [chrome-158-observation.json](./chrome-158-observation.json)
 - 규범 기반 독립 기대값: [spec-derived-expectations.json](./spec-derived-expectations.json)
 - 화면: [chrome-158.png](./chrome-158.png)
 
-실행은 이 파일을 `file://` URL로 열고 DOMRect, computed `grid-template-columns/rows`, scroll 크기를 읽었다. 브라우저 화면 캡처는 시각 확인 자료이며 CSSOM/DOM 측정값은 JSON에 따로 보존했다.
+2026-12-08에 현재 fixture 해시를 다시 고정하고 같은 Chrome 158 환경에서 재실행했다. 이번 재실행의 DOMRect·computed `grid-template-columns/rows`·scroll 크기는 아래 JSON에 기록했다. 이전 fixture ID 추가 전 화면과 현재 화면의 PNG SHA-256은 모두 `4b58d3a1e5058feccc629934a9f27ab44207d1f85e3fbaa7d83782966cd13ab3`로 같으며, 현재 fixture를 연 새 캡처도 [chrome-158.png](./chrome-158.png)로 보존했다. 브라우저 화면 캡처는 시각 확인 자료이며 CSSOM/DOM 측정값은 JSON에 따로 보존했다.
 
 ## 독립 계산
 
