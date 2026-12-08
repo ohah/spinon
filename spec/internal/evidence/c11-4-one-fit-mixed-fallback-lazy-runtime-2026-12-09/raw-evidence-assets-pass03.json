@@ -1,0 +1,271 @@
+{
+  "recordedAt": "2026-12-08T23:52:31.648Z",
+  "buildRoot": "/Users/yoonhb/Documents/workspace/spinon/build/spinon-tailnet-c11-4-one-fit-lazy-fallback-2026-12-09-pass03",
+  "copiedCount": 44,
+  "files": [
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/SHA256SUMS.txt",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/SHA256SUMS.txt",
+      "bytes": 3001,
+      "sha256": "3c4aa599cf86eed7309fd2c8cd39184e9bb5a4f7208e3b0054d5a6ce7425e06f"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/matrix-120960.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/matrix-120960.log",
+      "bytes": 62972,
+      "sha256": "9b382de48c581caa35619241151510a4e92a5578c59011823e750184f1f6148b"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-list.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-list.log",
+      "bytes": 7372,
+      "sha256": "d4f0bb72c54e7a961565b21751e3b50090465bde71e429120e4c4b55f6392071"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes.log",
+      "bytes": 460,
+      "sha256": "217dfe79d3e0c334000fbd95a087397d83cfc562b9f0ba4ba3685313f9dffcd3"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes.log",
+      "bytes": 428,
+      "sha256": "1509670aca86b7aff4b985f2d2cf53f19e0b09b2dce418f64123e2621cf4784f"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session.log",
+      "bytes": 432,
+      "sha256": "ae025997c9e46fe8b3ae179e88fa61444ab993863582616794584634d07003b8"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum.log",
+      "bytes": 445,
+      "sha256": "01318a6a1a8a129bcaffe0a2aea618bb9752202be4ea073575d62a786292043d"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs.log",
+      "bytes": 434,
+      "sha256": "f3349555b595646e6c96c0c703b59e2d574f96e67fe981299a8a4cdb26731814"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session.log",
+      "bytes": 461,
+      "sha256": "fdd1b5c378bdcbb2af0f6266130653ad58184c75b82ea3ceb35f9731a20a73d8"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_and_position_four.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_and_position_four.log",
+      "bytes": 462,
+      "sha256": "ee5ee04907e0f0c15185280690e61a2f82ab0ed1a96aa9c468b30ba45eca2afc"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums.log",
+      "bytes": 449,
+      "sha256": "ce121f9050cf8a2f8907df12512abb4aeb8fa86960293d7a1ea5d305cfe4d285"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected.log",
+      "bytes": 449,
+      "sha256": "142390ca142c60526dfa2bbbe99890c9bfed715b89c38cfaa2972f7c5398ede1"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes.log",
+      "bytes": 560,
+      "sha256": "96f7b4b045a23d226611b27c821c4911b5d0aab54a09fee083ee5a9d1cc45524"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes.log",
+      "bytes": 527,
+      "sha256": "fe73d3cb34262de0d7498af6bc68ddd7324d580218bf85f14de2ab181115909e"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session.log",
+      "bytes": 530,
+      "sha256": "07f445aebce27c9518f6dd9520ddc793713016eca7dff694ccfda6232be0677e"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum.log",
+      "bytes": 543,
+      "sha256": "38be72dfe6770ca26fcac00ad558a26de3f3c3b22c5b03316966bf1a36d9c476"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs.log",
+      "bytes": 534,
+      "sha256": "033cce8e2bc92035d3c1317955d45beffc6b8563503fef81827f90fa41862471"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session.log",
+      "bytes": 559,
+      "sha256": "8ce3ddd7bec10ddf30d3d5ff861004bf559f994996b8792a7e16abcd267ff1d8"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_and_position_four.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_and_position_four.log",
+      "bytes": 560,
+      "sha256": "b4a7794239ba3884b0e0c60c837b94e450f0d4ed368c2038b08833d48a0756f6"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums.log",
+      "bytes": 547,
+      "sha256": "f08163c187ba4c4b7cfaf063f68f1e7da6af8f1a41f23ade341f78827df495d9"
+    },
+    {
+      "source": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected.log",
+      "bytes": 547,
+      "sha256": "d0a466c92bcb41f3ebd19843cdbe70b9fa11aa7460a215ea9e34260500fceeec"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/SHA256SUMS.txt",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/SHA256SUMS.txt",
+      "bytes": 3001,
+      "sha256": "3c4aa599cf86eed7309fd2c8cd39184e9bb5a4f7208e3b0054d5a6ce7425e06f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/matrix-120960.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/matrix-120960.log",
+      "bytes": 62972,
+      "sha256": "9b382de48c581caa35619241151510a4e92a5578c59011823e750184f1f6148b"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-list.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-list.log",
+      "bytes": 7372,
+      "sha256": "d4f0bb72c54e7a961565b21751e3b50090465bde71e429120e4c4b55f6392071"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes.log",
+      "bytes": 460,
+      "sha256": "217dfe79d3e0c334000fbd95a087397d83cfc562b9f0ba4ba3685313f9dffcd3"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes.log",
+      "bytes": 428,
+      "sha256": "1509670aca86b7aff4b985f2d2cf53f19e0b09b2dce418f64123e2621cf4784f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session.log",
+      "bytes": 432,
+      "sha256": "ae025997c9e46fe8b3ae179e88fa61444ab993863582616794584634d07003b8"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum.log",
+      "bytes": 445,
+      "sha256": "01318a6a1a8a129bcaffe0a2aea618bb9752202be4ea073575d62a786292043d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs.log",
+      "bytes": 434,
+      "sha256": "f3349555b595646e6c96c0c703b59e2d574f96e67fe981299a8a4cdb26731814"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session.log",
+      "bytes": 461,
+      "sha256": "fdd1b5c378bdcbb2af0f6266130653ad58184c75b82ea3ceb35f9731a20a73d8"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_and_position_four.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_and_position_four.log",
+      "bytes": 462,
+      "sha256": "ee5ee04907e0f0c15185280690e61a2f82ab0ed1a96aa9c468b30ba45eca2afc"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums.log",
+      "bytes": 449,
+      "sha256": "ce121f9050cf8a2f8907df12512abb4aeb8fa86960293d7a1ea5d305cfe4d285"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/preflight-parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected.log",
+      "bytes": 449,
+      "sha256": "142390ca142c60526dfa2bbbe99890c9bfed715b89c38cfaa2972f7c5398ede1"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes.log",
+      "bytes": 560,
+      "sha256": "96f7b4b045a23d226611b27c821c4911b5d0aab54a09fee083ee5a9d1cc45524"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes.log",
+      "bytes": 527,
+      "sha256": "fe73d3cb34262de0d7498af6bc68ddd7324d580218bf85f14de2ab181115909e"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session.log",
+      "bytes": 530,
+      "sha256": "07f445aebce27c9518f6dd9520ddc793713016eca7dff694ccfda6232be0677e"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum.log",
+      "bytes": 543,
+      "sha256": "38be72dfe6770ca26fcac00ad558a26de3f3c3b22c5b03316966bf1a36d9c476"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs.log",
+      "bytes": 534,
+      "sha256": "033cce8e2bc92035d3c1317955d45beffc6b8563503fef81827f90fa41862471"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session.log",
+      "bytes": 559,
+      "sha256": "8ce3ddd7bec10ddf30d3d5ff861004bf559f994996b8792a7e16abcd267ff1d8"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_and_position_four.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_and_position_four.log",
+      "bytes": 560,
+      "sha256": "b4a7794239ba3884b0e0c60c837b94e450f0d4ed368c2038b08833d48a0756f6"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums.log",
+      "bytes": 547,
+      "sha256": "f08163c187ba4c4b7cfaf063f68f1e7da6af8f1a41f23ade341f78827df495d9"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/run-parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected.log",
+      "bytes": 547,
+      "sha256": "d0a466c92bcb41f3ebd19843cdbe70b9fa11aa7460a215ea9e34260500fceeec"
+    },
+    {
+      "source": "working:spec/internal/evidence/c11-4-one-fit-mixed-fallback-lazy-runtime-2026-12-09/one-fit-mixed-matrix-candidate.log",
+      "destination": "spec/internal/evidence/c11-4-one-fit-mixed-fallback-lazy-runtime-2026-12-09/one-fit-mixed-matrix-candidate.log",
+      "bytes": 21491,
+      "sha256": "62e519857638a6a9025744d91b257b77c39bd736ae7b861e3ea22e3e126425b7"
+    },
+    {
+      "source": "working:spec/internal/evidence/c11-4-one-fit-mixed-fallback-lazy-runtime-2026-12-09/one-fit-mixed-matrix-candidate.log",
+      "destination": "internal/evidence/c11-4-one-fit-mixed-fallback-lazy-runtime-2026-12-09/one-fit-mixed-matrix-candidate.log",
+      "bytes": 21491,
+      "sha256": "62e519857638a6a9025744d91b257b77c39bd736ae7b861e3ea22e3e126425b7"
+    }
+  ]
+}

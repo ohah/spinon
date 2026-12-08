@@ -1,0 +1,91 @@
+{
+  "recordedAt": "2026-12-08T23:52:40.041Z",
+  "backupRoot": "/Users/yoonhb/Library/Application Support/SpinonPreviewBackups/c11-4-one-fit-lazy-fallback-2026-12-09-pass03",
+  "copiedFileCount": 34,
+  "unchangedFileCount": 55,
+  "backups": [
+    {
+      "route": "0008-css-compatibility.html",
+      "bytes": 55293,
+      "sha256": "090fc889b4a8a33e7ecf793d6dca572215c20db58600bb89e4ff14f746e4d737"
+    },
+    {
+      "route": "STATUS.html",
+      "bytes": 973963,
+      "sha256": "35b75d5c6656fa763a2aa5b2efd65214f3416220bf8f845fc27b8cc20913e4b5"
+    },
+    {
+      "route": "internal/0059-c11-grid-layout.html",
+      "bytes": 906103,
+      "sha256": "2a41fcba31deb1014e65169711d3a57c432f9c90aeb231ffb10592edc09985dc"
+    },
+    {
+      "route": "internal/evidence/c11-4-one-fit-mixed-fallback-lazy-runtime-2026-12-09/README.html",
+      "bytes": 34155,
+      "sha256": "6f5e7c8bd6bb384567b4bcb805f6ada778a46fdb4ee2c5b8d4f7a33cfb483181"
+    },
+    {
+      "route": "internal/evidence/c11-4-one-fit-mixed-fallback-lazy-runtime-2026-12-09/implementation-runtime-review-20.html",
+      "bytes": 32668,
+      "sha256": "9911ff034c5f2c4c66ef6207121cca6b6e5257936fa10df95cf0d30076ee2ae7"
+    },
+    {
+      "route": "internal/evidence/c11-4-one-fit-mixed-fallback-lazy-runtime-2026-12-09/pr-diff-review-30.html",
+      "bytes": 32966,
+      "sha256": "681007e4b70053aca4158c079a696bf404315c026eaeb24547b5e296f8b363d2"
+    },
+    {
+      "route": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/README.html",
+      "bytes": 35093,
+      "sha256": "c16504e89dca5573d9b06d5bc2df1f3e3e77b515f3fc28abc69485c2f6d9192e"
+    },
+    {
+      "route": "internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/pr-diff-review-30.html",
+      "bytes": 33213,
+      "sha256": "e8d326cc4184efad73dbe9237a21c54f7a349368ee69447860d56e3036a64217"
+    },
+    {
+      "route": "plan/c11-4-one-fit-mixed-fallback-lazy-evaluation-plan-review-20.html",
+      "bytes": 30232,
+      "sha256": "ce8e37e5fcb715cc02d8bb91542b6505183108e567028a8d5b06fb6a878ab0e7"
+    },
+    {
+      "route": "plan/c11-4-one-fit-mixed-fallback-lazy-evaluation.html",
+      "bytes": 31527,
+      "sha256": "488882e7d9c66fd8e7d859d1ecc92e5abddd07dbb2042fcc4dfc08fbba7299d6"
+    },
+    {
+      "route": "spec/internal/0059-c11-grid-layout.html",
+      "bytes": 906139,
+      "sha256": "5481d04c0968c357be24609dccaa4bb68a9804f9622fe3aea9051659e6173e11"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-one-fit-mixed-fallback-lazy-runtime-2026-12-09/README.html",
+      "bytes": 34175,
+      "sha256": "2277a73e40e4b1b0f32ea3cf3d704044d990d5b36289ff226b8eadea057575ea"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-one-fit-mixed-fallback-lazy-runtime-2026-12-09/implementation-runtime-review-20.html",
+      "bytes": 32678,
+      "sha256": "08c6ac78ddc520d5154c211c5f06e68d7d0f0f5e547a285722669ba38ed0e8ca"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-one-fit-mixed-fallback-lazy-runtime-2026-12-09/pr-diff-review-30.html",
+      "bytes": 32976,
+      "sha256": "9a76113b4eefc4e1240c5b9c50abd398b9972a30df43df3c3e53c5ca928a13c1"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/README.html",
+      "bytes": 35022,
+      "sha256": "5b3d46f84ef26b6d0d09925d09fc500cc3b38eb365274b9709ba1ee9354b42c6"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-one-fit-mixed-post-pr1410-current-source-runtime-2026-12-09/pr-diff-review-30.html",
+      "bytes": 33223,
+      "sha256": "6780b3a15acc921b0634a6889f96594e3b3289a3aeb784cd5a1256cd6764687e"
+    }
+  ],
+  "replacement": "같은 디렉터리 임시 파일, fsync, 원자 rename",
+  "serverRestarted": false,
+  "pagesDeployment": "실행하지 않음"
+}
