@@ -1,0 +1,116 @@
+{
+  "recordedAt": "2026-12-08T03:18:16.458Z",
+  "backupRoot": "/Users/yoonhb/Library/Application Support/SpinonPreviewBackups/roadmap-tailnet-sync-c11-4-fit-content-calc-px-minus-percent-pass04-2026-12-08",
+  "copiedFileCount": 47,
+  "unchangedFileCount": 10,
+  "backups": [
+    {
+      "route": "roadmap.html",
+      "bytes": 693300,
+      "sha256": "1068c7bcad102fa599381dea1e76d45b6a8df93d70ad2510fee3ef5fb59581b0"
+    },
+    {
+      "route": "0008-css-compatibility.html",
+      "bytes": 57657,
+      "sha256": "733c465dce007c878eaa4b7750ef82fa876c9b8b06b8b479218f0644e0185c9f"
+    },
+    {
+      "route": "STATUS.html",
+      "bytes": 969936,
+      "sha256": "8c711b4239edb8e44d075129c8d7523f99a0bd603563d2d0b10c5a9671cbf5b6"
+    },
+    {
+      "route": "internal/0059-c11-grid-layout.html",
+      "bytes": 899268,
+      "sha256": "4ec4c38dcaa25681bacce15ea82449bd6c1a641182f7e53d3ec2c27651726789"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.html",
+      "bytes": 40850,
+      "sha256": "09295b527d0b2115ca8b174bba94bb4a1c112bef06136f2913ef6070da1d04a8"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.html",
+      "bytes": 30224,
+      "sha256": "f8780d4d1d44d2656d91eaa887c500176a39d1609b3ea7eb9d8899cfd68da65e"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.html",
+      "bytes": 34434,
+      "sha256": "fd63bf3882ad6710f3769de756819fb49bb0f1bad22cfe20787b19d0183794de"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.html",
+      "bytes": 36227,
+      "sha256": "e11db471378bc5294c4c459d674ae79f1988a07d74335b6ddfd0bf91cff8564e"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.html",
+      "bytes": 34962,
+      "sha256": "dff7a7c964757ed6c8011900953d819286c0081d1a90fe57d7597f8301352ac2"
+    },
+    {
+      "route": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/pr-diff-review-30.html",
+      "bytes": 39019,
+      "sha256": "3426e8ea3825fbc286e758012e5f0e84949982f380b7a3b67a3cdf0afee57b0c"
+    },
+    {
+      "route": "plan/c11-4-grid-track-sizing-plan-review-pass04-20.html",
+      "bytes": 32223,
+      "sha256": "84ab69bce97ad23fb59607a313c836a7a0bbd94996d33f2575e6dbfe5158557c"
+    },
+    {
+      "route": "plan/c11-4-grid-track-sizing.html",
+      "bytes": 425221,
+      "sha256": "f26a9c33d47b129d786c333b5bf59a24f07fd689ede7245b707622447931c2f7"
+    },
+    {
+      "route": "plan/c11-4-root-html-fit-content-calc-length-minus-percentage-plan-review-pass04-20.html",
+      "bytes": 32238,
+      "sha256": "281153047ee86ba5bcde4492264bd916ca10819d076da4248aae498e8dbd4d55"
+    },
+    {
+      "route": "plan/c11-4-root-html-fit-content-calc-length-minus-percentage.html",
+      "bytes": 51208,
+      "sha256": "8c64d2c235ba8e8640dd8505a5ef5b674064c44eff0aa4c0f7b1984566e94734"
+    },
+    {
+      "route": "spec/internal/0059-c11-grid-layout.html",
+      "bytes": 899365,
+      "sha256": "793ad841258bd7d92974909f0e66d488af0d9815fb8ede18d75b8a3591854a96"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.html",
+      "bytes": 40865,
+      "sha256": "6de136304d8ff79ef6486449b54c727b585b200a683bc1bc505d143b88f128bb"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.html",
+      "bytes": 30224,
+      "sha256": "b82bcac81c8a6c921e3ff662e1fd5a4cbf981772b15cbe16ed71a8f3291ab1ce"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.html",
+      "bytes": 34370,
+      "sha256": "bcc7ac24edf7619f2396cb7e657689b334415bf95ce821cced7e4276c5ed3e50"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.html",
+      "bytes": 36237,
+      "sha256": "231a70922afef3d2db2d51f75c3ef370a3fb52a44feed72f6f75c435068d2d20"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.html",
+      "bytes": 34975,
+      "sha256": "cdb7c609cb737c5873dd71cf9d627fca067ac222d37a5ceafdfbe3de1195d4e8"
+    },
+    {
+      "route": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/pr-diff-review-30.html",
+      "bytes": 39034,
+      "sha256": "765386c7f796e0124c61b25c24036f2facc46bb3bdd3465fbd0ddf57a1e6954c"
+    }
+  ],
+  "replacement": "same-directory temp file, fsync, atomic rename",
+  "serverRestarted": false,
+  "pagesDeployment": "not requested; unchanged"
+}

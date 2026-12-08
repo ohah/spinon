@@ -1,0 +1,503 @@
+{
+  "selectedRoot": "/Users/yoonhb/Documents/workspace/spinon/build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/root",
+  "sources": [
+    {
+      "source": "spec/STATUS.md",
+      "destination": "STATUS.md",
+      "bytes": 794428,
+      "sha256": "f2fe728371a38615d1bdae443262c125b0b4969280a8d8b1c4613c674ae2d3f4"
+    },
+    {
+      "source": "spec/0008-css-compatibility.md",
+      "destination": "0008-css-compatibility.md",
+      "bytes": 23569,
+      "sha256": "51541c4a9a2d545a7c38bc737a83caedbc96d2d33443cf58adede8df5fb3de9a"
+    },
+    {
+      "source": "spec/internal/0059-c11-grid-layout.md",
+      "destination": "internal/0059-c11-grid-layout.md",
+      "bytes": 631567,
+      "sha256": "4bf7860a27f7460d2ca30af4059a3e461403920f3a1e5069cf3c402a9a5702e4"
+    },
+    {
+      "source": "spec/internal/0059-c11-grid-layout.md",
+      "destination": "spec/internal/0059-c11-grid-layout.md",
+      "bytes": 631567,
+      "sha256": "4bf7860a27f7460d2ca30af4059a3e461403920f3a1e5069cf3c402a9a5702e4"
+    },
+    {
+      "source": "plan/c11-4-grid-track-sizing.md",
+      "destination": "plan/c11-4-grid-track-sizing.md",
+      "bytes": 257477,
+      "sha256": "018e7bf2980d48b3c176197a357eab739d2ed1eff986bea927363131acd7c928"
+    },
+    {
+      "source": "plan/c11-4-grid-track-sizing-plan-review-pass04-20.md",
+      "destination": "plan/c11-4-grid-track-sizing-plan-review-pass04-20.md",
+      "bytes": 3694,
+      "sha256": "358a4ef2c192beceeae8d7c98c3dacf8d13d8d55132ccbb13e8b3bf17b549b3d"
+    },
+    {
+      "source": "plan/c11-4-root-html-fit-content-calc-length-minus-percentage.md",
+      "destination": "plan/c11-4-root-html-fit-content-calc-length-minus-percentage.md",
+      "bytes": 12962,
+      "sha256": "8e2cfb020afaf1d9de0d1bbf9289dede08ccf8fc326b1e6e4a4270d563c60e73"
+    },
+    {
+      "source": "plan/c11-4-root-html-fit-content-calc-length-minus-percentage-plan-review-pass04-20.md",
+      "destination": "plan/c11-4-root-html-fit-content-calc-length-minus-percentage-plan-review-pass04-20.md",
+      "bytes": 3810,
+      "sha256": "9ad63a762bdcfc1bb8d6f3a71cdde924e1d68554ba52ef14a64b9bcdbbd44717"
+    },
+    {
+      "source": "spec/public/icon.svg",
+      "destination": "public/icon.svg",
+      "bytes": 638,
+      "sha256": "157bca1c0f7737285f850a5879932513679bfd4d615c44f38367c895b2da99d9"
+    },
+    {
+      "source": "spec/public/logo.svg",
+      "destination": "public/logo.svg",
+      "bytes": 568,
+      "sha256": "9b9c051c9b800b929b97c46f03516b442da02a4e5d678aac0a13dab5094e4927"
+    },
+    {
+      "source": "spec/public/roadmap.svg",
+      "destination": "public/roadmap.svg",
+      "bytes": 4835,
+      "sha256": "825a0a1bda6aa73ca0b36c096bc7ae3d2620f91255d50e46c11d3bbfc80a72ca"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.md",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.md",
+      "bytes": 5242,
+      "sha256": "77139dacf4ac565a0fec7043cb0542483f301bc3fa5857b2ed4e1a6e970ce088"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/SHA256SUMS.txt",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/SHA256SUMS.txt",
+      "bytes": 604,
+      "sha256": "fe76bc989a90ecefb042f9603cedb8b8cac71e7f30a89551a971061b8b819c36"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/chrome-observation.json",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/chrome-observation.json",
+      "bytes": 2844,
+      "sha256": "83e8605ef46c2f8c6c812cb1e86b709766ca0cc044103da227146f230bb3931e"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/chrome.png",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/chrome.png",
+      "bytes": 65719,
+      "sha256": "2513668480082be05285a979e433260a7ea12fe550f43ef773b573ae8d284a07"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/fixture.html",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/fixture.html",
+      "bytes": 7010,
+      "sha256": "152e43d02d88a3ae271af386ae964a7e5f129bc379a517bbb6abfd6569a90ad1"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/oracle-metadata.json",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/oracle-metadata.json",
+      "bytes": 1189,
+      "sha256": "5ea1c9c01b99545f3050b4d077d3bfa843be49d3e69c2358730817fd29d5191a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.log",
+      "bytes": 1005,
+      "sha256": "6954356ea6bb79d47bd47bd7908fcb104e3320232b5be760e33e43df0412fc5a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.md",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.md",
+      "bytes": 1412,
+      "sha256": "04fa9bccfa2a4c391be22b7e19e0234c4851a6f56b2bf78d6bb17ed3389e6203"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.md",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.md",
+      "bytes": 5242,
+      "sha256": "77139dacf4ac565a0fec7043cb0542483f301bc3fa5857b2ed4e1a6e970ce088"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/SHA256SUMS.txt",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/SHA256SUMS.txt",
+      "bytes": 604,
+      "sha256": "fe76bc989a90ecefb042f9603cedb8b8cac71e7f30a89551a971061b8b819c36"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/chrome-observation.json",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/chrome-observation.json",
+      "bytes": 2844,
+      "sha256": "83e8605ef46c2f8c6c812cb1e86b709766ca0cc044103da227146f230bb3931e"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/chrome.png",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/chrome.png",
+      "bytes": 65719,
+      "sha256": "2513668480082be05285a979e433260a7ea12fe550f43ef773b573ae8d284a07"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/fixture.html",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/fixture.html",
+      "bytes": 7010,
+      "sha256": "152e43d02d88a3ae271af386ae964a7e5f129bc379a517bbb6abfd6569a90ad1"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/oracle-metadata.json",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/oracle-metadata.json",
+      "bytes": 1189,
+      "sha256": "5ea1c9c01b99545f3050b4d077d3bfa843be49d3e69c2358730817fd29d5191a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.log",
+      "bytes": 1005,
+      "sha256": "6954356ea6bb79d47bd47bd7908fcb104e3320232b5be760e33e43df0412fc5a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.md",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.md",
+      "bytes": 1412,
+      "sha256": "04fa9bccfa2a4c391be22b7e19e0234c4851a6f56b2bf78d6bb17ed3389e6203"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.md",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.md",
+      "bytes": 5059,
+      "sha256": "8d708735fd6a4abab112935a305f9a3ed3fd7ce874e7afce8936180bc4a51fe8"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/app-build.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/app-build.log",
+      "bytes": 5714,
+      "sha256": "efcd235641028b4c1e8f99c7f8fdd7c53e18b03f9eb1db8706d72640d2b16dbb"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/native-build.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/native-build.log",
+      "bytes": 3179,
+      "sha256": "a101284dbb8f7d0af77c120c5a85f492b5abd9761d4f84e17e8cf678093bf61e"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime-before-copy-fix.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime-before-copy-fix.log",
+      "bytes": 8156,
+      "sha256": "2b0605501738f8230e5cb33e8f20d05eb33b5f91bac9700a4d0a6574d946c3fe"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime-screen.png",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime-screen.png",
+      "bytes": 85052,
+      "sha256": "ccf7088e5704db9df40cb2e3552e7e1744a267811508664f42a6cc9812584290"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime.log",
+      "bytes": 8156,
+      "sha256": "b63e7e727f1096711a0ab2dd2c936d5acc557961f85e938ee353db0c6e7e7927"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/superseded/runtime-screen-before-copy-fix.png",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/superseded/runtime-screen-before-copy-fix.png",
+      "bytes": 82440,
+      "sha256": "5f8e6676ae2e158af999920512a3a834bd6139878e2788c66a2b5300f566592f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.md",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.md",
+      "bytes": 3890,
+      "sha256": "392bc2e8f9f531a1ba9eb9865d83a660216049e5c5a7de97e2713637e8f2320f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-off-after-ui-fix.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-off-after-ui-fix.log",
+      "bytes": 5077,
+      "sha256": "f732a73cf916b0d7c5230164436c6ff11fd7485d743332dc757f536ede75cf70"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-off-build.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-off-build.log",
+      "bytes": 5077,
+      "sha256": "f732a73cf916b0d7c5230164436c6ff11fd7485d743332dc757f536ede75cf70"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-on-after-ui-fix.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-on-after-ui-fix.log",
+      "bytes": 5403,
+      "sha256": "ae3af3477bffce38fd650400aadee919a6ce0b3e6c39a3a73539b810397119e6"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-on-build.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-on-build.log",
+      "bytes": 5167,
+      "sha256": "4982b95948dcf2ec7522b67d973e402bd13caf6a53976a0ad29f326240fd8b6b"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-off-after-ui-fix.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-off-after-ui-fix.log",
+      "bytes": 2373,
+      "sha256": "26130a50a0aac1ba439dc17766e27c4c1235fd6c6c9aef749d398384394692a2"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-off-build.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-off-build.log",
+      "bytes": 2374,
+      "sha256": "69e0c1d6f5500a213bd24b64d00b8a9b1a202e2dffca81a2a46cd0f23ee3c621"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-on-after-ui-fix.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-on-after-ui-fix.log",
+      "bytes": 2463,
+      "sha256": "d8e1067d315f35c6514a333c785826a3eabf1f558cc928b35b3c0919d0706b15"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-on-build.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-on-build.log",
+      "bytes": 2464,
+      "sha256": "42991d90c26a00035584ad6fd65c1b91b29113d8cad996a0d6e3df4443227e0f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/ios-simulator-fixture-off-build.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/ios-simulator-fixture-off-build.log",
+      "bytes": 113219,
+      "sha256": "feb3dc29d48064bbbec1b683462400dbdb33afbf762c12583b5f062ecac5df4d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/ios-simulator-fixture-on-build.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/ios-simulator-fixture-on-build.log",
+      "bytes": 113248,
+      "sha256": "565e5a3c4ac014e35c5634239641f57e8bea6e5e7e29f8a964b2c693073541f6"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-ffi-known-baseline-deprecation-allowed.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-ffi-known-baseline-deprecation-allowed.log",
+      "bytes": 1194,
+      "sha256": "ee2384c0b417221918aa942f7702c03d4be4800fa77dcb3340385528eef82aae"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-known-baseline-lint-allowed.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-known-baseline-lint-allowed.log",
+      "bytes": 2593,
+      "sha256": "e9acecafe9ee5186ddb1f50bd0a2a8af1f02f3bfd1949063727fb2a5b82ff87d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-known-baseline-lints-allowed.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-known-baseline-lints-allowed.log",
+      "bytes": 3787,
+      "sha256": "dbf20d9528c888ed70565ab9a5234061c37a7da1018602fd24cd5bd77b5fcb5c"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy.log",
+      "bytes": 1351,
+      "sha256": "043439f54afcb211330f920ced76b1d8478679afcbfb00a36d6688fc5bfdb9dc"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.md",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.md",
+      "bytes": 5717,
+      "sha256": "d6aa88a8c1459ee545ccafc041039863de546544c5cd0eb90dfee3f439dfd27d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/build.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/build.log",
+      "bytes": 113966,
+      "sha256": "5cd1f72f33d6610a2decc83910a939d3e592afeb93115e1d85c0b5014eb5f54a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/runtime-screen.png",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/runtime-screen.png",
+      "bytes": 126298,
+      "sha256": "c87aaf7838c3938ac41e1d121f4fdb5aec0c01dd4fce894e06b664c7f5a8d598"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/runtime.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/runtime.log",
+      "bytes": 3867,
+      "sha256": "4e65499ab4abb5aaa15f3545e93f92a16e0330d244be5123982249a4e3809923"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/pr-diff-review-30.md",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/pr-diff-review-30.md",
+      "bytes": 8500,
+      "sha256": "ac78283b6b8d0c1df3566a1bf0d3409b54c6c21e34e14a57f366f10fc3d6ec32"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/rust-focused-tests.log",
+      "destination": "internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/rust-focused-tests.log",
+      "bytes": 6791,
+      "sha256": "4fc3c945aa6568c2646c62f9dcf1fb38fea981b1d59995381a078f4bcf1c02a0"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.md",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.md",
+      "bytes": 5059,
+      "sha256": "8d708735fd6a4abab112935a305f9a3ed3fd7ce874e7afce8936180bc4a51fe8"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/app-build.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/app-build.log",
+      "bytes": 5714,
+      "sha256": "efcd235641028b4c1e8f99c7f8fdd7c53e18b03f9eb1db8706d72640d2b16dbb"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/native-build.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/native-build.log",
+      "bytes": 3179,
+      "sha256": "a101284dbb8f7d0af77c120c5a85f492b5abd9761d4f84e17e8cf678093bf61e"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime-before-copy-fix.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime-before-copy-fix.log",
+      "bytes": 8156,
+      "sha256": "2b0605501738f8230e5cb33e8f20d05eb33b5f91bac9700a4d0a6574d946c3fe"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime-screen.png",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime-screen.png",
+      "bytes": 85052,
+      "sha256": "ccf7088e5704db9df40cb2e3552e7e1744a267811508664f42a6cc9812584290"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/runtime.log",
+      "bytes": 8156,
+      "sha256": "b63e7e727f1096711a0ab2dd2c936d5acc557961f85e938ee353db0c6e7e7927"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/superseded/runtime-screen-before-copy-fix.png",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/android-avd/superseded/runtime-screen-before-copy-fix.png",
+      "bytes": 82440,
+      "sha256": "5f8e6676ae2e158af999920512a3a834bd6139878e2788c66a2b5300f566592f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.md",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.md",
+      "bytes": 3890,
+      "sha256": "392bc2e8f9f531a1ba9eb9865d83a660216049e5c5a7de97e2713637e8f2320f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-off-after-ui-fix.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-off-after-ui-fix.log",
+      "bytes": 5077,
+      "sha256": "f732a73cf916b0d7c5230164436c6ff11fd7485d743332dc757f536ede75cf70"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-off-build.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-off-build.log",
+      "bytes": 5077,
+      "sha256": "f732a73cf916b0d7c5230164436c6ff11fd7485d743332dc757f536ede75cf70"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-on-after-ui-fix.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-on-after-ui-fix.log",
+      "bytes": 5403,
+      "sha256": "ae3af3477bffce38fd650400aadee919a6ce0b3e6c39a3a73539b810397119e6"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-on-build.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-app-fixture-on-build.log",
+      "bytes": 5167,
+      "sha256": "4982b95948dcf2ec7522b67d973e402bd13caf6a53976a0ad29f326240fd8b6b"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-off-after-ui-fix.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-off-after-ui-fix.log",
+      "bytes": 2373,
+      "sha256": "26130a50a0aac1ba439dc17766e27c4c1235fd6c6c9aef749d398384394692a2"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-off-build.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-off-build.log",
+      "bytes": 2374,
+      "sha256": "69e0c1d6f5500a213bd24b64d00b8a9b1a202e2dffca81a2a46cd0f23ee3c621"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-on-after-ui-fix.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-on-after-ui-fix.log",
+      "bytes": 2463,
+      "sha256": "d8e1067d315f35c6514a333c785826a3eabf1f558cc928b35b3c0919d0706b15"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-on-build.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/android-native-fixture-on-build.log",
+      "bytes": 2464,
+      "sha256": "42991d90c26a00035584ad6fd65c1b91b29113d8cad996a0d6e3df4443227e0f"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/ios-simulator-fixture-off-build.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/ios-simulator-fixture-off-build.log",
+      "bytes": 113219,
+      "sha256": "feb3dc29d48064bbbec1b683462400dbdb33afbf762c12583b5f062ecac5df4d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/ios-simulator-fixture-on-build.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/ios-simulator-fixture-on-build.log",
+      "bytes": 113248,
+      "sha256": "565e5a3c4ac014e35c5634239641f57e8bea6e5e7e29f8a964b2c693073541f6"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-ffi-known-baseline-deprecation-allowed.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-ffi-known-baseline-deprecation-allowed.log",
+      "bytes": 1194,
+      "sha256": "ee2384c0b417221918aa942f7702c03d4be4800fa77dcb3340385528eef82aae"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-known-baseline-lint-allowed.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-known-baseline-lint-allowed.log",
+      "bytes": 2593,
+      "sha256": "e9acecafe9ee5186ddb1f50bd0a2a8af1f02f3bfd1949063727fb2a5b82ff87d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-known-baseline-lints-allowed.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy-known-baseline-lints-allowed.log",
+      "bytes": 3787,
+      "sha256": "dbf20d9528c888ed70565ab9a5234061c37a7da1018602fd24cd5bd77b5fcb5c"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/clippy.log",
+      "bytes": 1351,
+      "sha256": "043439f54afcb211330f920ced76b1d8478679afcbfb00a36d6688fc5bfdb9dc"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.md",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.md",
+      "bytes": 5717,
+      "sha256": "d6aa88a8c1459ee545ccafc041039863de546544c5cd0eb90dfee3f439dfd27d"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/build.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/build.log",
+      "bytes": 113966,
+      "sha256": "5cd1f72f33d6610a2decc83910a939d3e592afeb93115e1d85c0b5014eb5f54a"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/runtime-screen.png",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/runtime-screen.png",
+      "bytes": 126298,
+      "sha256": "c87aaf7838c3938ac41e1d121f4fdb5aec0c01dd4fce894e06b664c7f5a8d598"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/runtime.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/ios-simulator/runtime.log",
+      "bytes": 3867,
+      "sha256": "4e65499ab4abb5aaa15f3545e93f92a16e0330d244be5123982249a4e3809923"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/pr-diff-review-30.md",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/pr-diff-review-30.md",
+      "bytes": 8500,
+      "sha256": "ac78283b6b8d0c1df3566a1bf0d3409b54c6c21e34e14a57f366f10fc3d6ec32"
+    },
+    {
+      "source": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/rust-focused-tests.log",
+      "destination": "spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/rust-focused-tests.log",
+      "bytes": 6791,
+      "sha256": "4fc3c945aa6568c2646c62f9dcf1fb38fea981b1d59995381a078f4bcf1c02a0"
+    }
+  ]
+}

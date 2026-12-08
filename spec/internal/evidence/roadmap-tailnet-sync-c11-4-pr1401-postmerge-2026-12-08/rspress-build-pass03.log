@@ -1,0 +1,66 @@
+🔥 Rspress v2.0.22
+
+info    build started...
+info    Rendering pages...
+success Pages rendered in 203 ms.
+ready   built in 1.77s (web)
+ready   built in 1.78s (node)
+
+File (web)                                                                                                            Size        Gzip   
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/l.76b60f2b87.js                    0.10 kB     0.09 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/styles.b5d9a69293.js                     0.47 kB     0.23 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/icon.svg                                           0.64 kB     0.42 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-800f540be9ed.9af69a9354.js   4.1 kB      1.7 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-305f85411713.db9e987b46.js   4.1 kB      1.7 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-1426dc1e3b74.56e967ea37.js   8.4 kB      2.7 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-a2ceaaec850e.2a7fba2b0e.js   8.5 kB      2.8 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-43dbd1088f38.182c15ce4a.js   9.3 kB      3.6 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-3ad10695b8c4.cdf159ea0c.js   9.3 kB      3.6 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-9ccdd4edb219.c4889dc57f.js   11.1 kB     3.9 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-42495f4f5283.f3ce0dc580.js   11.1 kB     3.9 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-66f6fe7920fa.6fe67d1041.js   11.1 kB     3.1 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-3e4e19695e2f.14787a3228.js   11.1 kB     3.1 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-5c2aba0b1d0b.0991074b92.js   15.5 kB     3.9 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-2059a0c49f7f.73786ba7f7.js   15.5 kB     3.9 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-8a95b10f3bca.1bb41dcd1f.js   15.6 kB     5.2 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-7cb6ab56b1c7.79c1e85822.js   15.6 kB     5.2 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-bd0a49e2629d.4ae155e3c6.js   25.2 kB     6.9 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/lib-router.d3b08da66f.js                 35.4 kB     12.7 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-e92f758de6f7.7cba513b17.js   35.4 kB     11.4 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/css/styles.8d918fd78e.css                   74.0 kB     14.2 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/index.d403c57d3b.js                      167.1 kB    35.6 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/3.d8b550a68d.js                          217.1 kB    72.0 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/lib-react.801d719c4f.js                  218.4 kB    68.8 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-04cbcabea10a.985dd7f1c3.js   412.5 kB    81.8 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-c4dae6800800.aa287b312e.js   938.2 kB    195.2 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-739571cd2ae5.317dbe770f.js   938.2 kB    195.2 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/js/async/route-6c33a3943990.235e775071.js   1044.0 kB   211.4 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/static/search_index.ko.58b3d240.json               2091.0 kB   594.3 kB
+
+                                                                                                             Total:   6347.6 kB   1548.4 kB
+
+File (node)                                                                                                                                                                                                    Size        Gzip   
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/404.html                                                                                                                                    8.5 kB      2.6 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.html        30.2 kB     5.6 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/stylo-typed-ast-observation.html   30.2 kB     5.6 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/plan/c11-4-grid-track-sizing-plan-review-pass04-20.html                                                                                     32.2 kB     6.1 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/plan/c11-4-root-html-fit-content-calc-length-minus-percentage-plan-review-pass04-20.html                                                    32.2 kB     6.3 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.html                              34.4 kB     7.1 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.html                                   34.4 kB     7.1 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.html         35.0 kB     7.3 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.html    35.0 kB     7.3 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.html                 36.2 kB     7.0 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.html            36.2 kB     7.0 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/pr-diff-review-30.html                        39.0 kB     8.6 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/pr-diff-review-30.html                   39.0 kB     8.6 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.html                             40.9 kB     7.8 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-precomparison-2026-12-08/README.html                        40.9 kB     7.7 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/plan/c11-4-root-html-fit-content-calc-length-minus-percentage.html                                                                          51.2 kB     10.8 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/0008-css-compatibility.html                                                                                                                 57.7 kB     14.8 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/plan/c11-4-grid-track-sizing.html                                                                                                           425.2 kB    85.5 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/internal/0059-c11-grid-layout.html                                                                                                          899.3 kB    196.0 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/spec/internal/0059-c11-grid-layout.html                                                                                                     899.4 kB    196.0 kB
+build/spinon-tailnet-c11-4-px-minus-percent-pass03-2026-12-08/site/STATUS.html                                                                                                                                 969.9 kB    211.5 kB
+
+                                                                                                                                                                                                      Total:   3807.0 kB   816.3 kB
+

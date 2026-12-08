@@ -1,6 +1,6 @@
 # C11.4 · parsed Root HTML `fit-content(calc(px - %))` 제한 구현 계획
 
-**상태:** 제한 기능 구현·런타임 검증 완료. Chrome 158의 8개 고정 장면과 Stylo의 canonical typed AST를 사전 관찰했고, 계획 실패 관점 20개 검토를 마친 뒤 구현했다. cascade부터 RuntimeSession까지 후보 경로와 Android/iOS Simulator fixture route를 연결했다. 기본·fixture 활성 산출물 경계, focused Rust 테스트와 코드·런타임 실패 관점 20개 검토를 확인했다. Tailnet 로드맵은 선택 문서 동기화로 갱신했다. 실제 PR 변경분은 별도의 30관점 검토를 거쳐야 merge gate를 통과한다. 이 상태는 CSS 일반 지원이나 C11.4/C11 완료가 아니다.
+**상태:** 제한 구현 slice PR [#1401](https://github.com/ohah/spinon/pull/1401)이 `2026-12-08T03:01:54Z` Rebase and merge됐고 merge SHA는 `2889eae70440f0a36e05b142376be51868b3155f`다. Chrome 158의 8개 고정 장면과 Stylo canonical typed AST를 사전 관찰했고, 구현·runtime·PR 변경분 검토를 각각 기록했다. 병합 후 상태 계획 변경은 [별도 계획 검토](./c11-4-root-html-fit-content-calc-length-minus-percentage-plan-review-pass05-20.md)에서 다룬다. cascade부터 RuntimeSession, Android/iOS Simulator fixture route, 기본·fixture 활성 산출물 경계를 확인했다. PR checks rollup은 비어 있어 CI 통과로 세지 않는다. 이 상태는 CSS 일반 지원이나 C11.4/C11 완료가 아니다.
 
 - **상위 순서:** [C11.4 Grid track sizing 순차 계획](./c11-4-grid-track-sizing.md)
 - **직전 slice:** `% - px` 제한 구현 PR [#1399](https://github.com/ohah/spinon/pull/1399), merge SHA `0e51985153e0279f7ea1b8e405cccb9a6a7c2d18`
@@ -86,8 +86,10 @@ Chrome 158.0.8127.108 observation의 typed used track 및 root-relative item/con
 - Android API 37 ARM64 AVD와 iPhone 17 Pro/iOS 26.2 Simulator opt-in route에서 7개 후보와 7개 선행 회귀 장면이 같은 RuntimeSession에서 통과했다. 화면은 simulator smoke이며 GPU surface readback이 아니다.
 - Android DEX·JNI `.so`·Rust `.a`, iOS Simulator executable·Rust `.a`를 fixture 활성/비활성으로 각각 빌드했다. 활성 artifact에서 verifier·payload가 발견되고 비활성 artifact에서는 검사 marker가 없었다. 상세 해시와 build log는 [artifact 경계 근거](../spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/artifact-boundary/README.md)에 둔다.
 - focused Rust tests와 rustfmt는 통과했다. strict scoped Clippy는 변경하지 않은 기존 lint에서 실패하며, 해당 lint를 명령 수준에서 제외한 scoped 실행에서는 변경 크레이트가 통과했다. 실행 로그와 정확한 예외는 [runtime evidence](../spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.md)에 기록한다.
-- 코드·런타임 실패 관점 검토 20개는 현재 구현 diff SHA-256 `ed22fb34585192f6e009ee88977d53ab620b83f4f36a08d5d21fedf6c75d1054`를 대상으로 완료했다([검토 기록](../spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.md)). 이 검토는 아직 작성하지 않은 PR diff 30개 검토를 대체하지 않는다.
+- 코드·런타임 실패 관점 검토 기록은 구현 diff SHA-256 `ed22fb34585192f6e009ee88977d53ab620b83f4f36a08d5d21fedf6c75d1054`를 대상으로 한다([검토 기록](../spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/implementation-runtime-review-20.md)). 별도 PR diff 검토는 [변경분 검토와 판정](../spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/pr-diff-review-30.md)에 기록했다.
+
+- PR [#1401](https://github.com/ohah/spinon/pull/1401)의 79개 경로 변경분은 별도 검토에서 blocker가 없었고 Rebase and merge됐다. [PR 변경분 검토](../spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/pr-diff-review-30.md)와 [병합된 실행 근거](../spec/internal/evidence/c11-4-root-html-fit-content-calc-length-minus-percentage-runtime-2026-12-08/README.md)를 참조한다.
 
 ## 완료 판정
 
-Chrome 8-case comparison, Stylo canonical AST, RuntimeSession 7-scene frame/track/revision results, separate floor control, same-session failure/recovery, 기존 calc 회귀, Android·iOS Simulator opt-in route, artifact boundary, required focused tests/lint/format 및 별도 implementation/runtime 20관점과 PR diff 30관점 증거가 모두 기록되어야 이 제한 slice를 완료로 적는다. 이 구현도 C11.4/C11 전체 완료가 아니며 공식 `78/214`, 상위 checkbox 미완료 및 내부 계약 숫자 `0.1.0`을 유지한다.
+Chrome 8-case comparison, Stylo canonical AST, RuntimeSession 7-scene frame/track/revision results, separate floor control, same-session failure/recovery, 기존 calc 회귀, Android·iOS Simulator opt-in route, artifact boundary, focused tests/lint/format 결과와 분리된 계획·구현/runtime·PR diff 검토 증거를 기록했고 PR #1401을 병합했다. 이 제한 slice는 C11.4/C11 전체 완료가 아니며 공식 `78/214`, 상위 checkbox 미완료 및 내부 계약 숫자 `0.1.0`을 유지한다.
