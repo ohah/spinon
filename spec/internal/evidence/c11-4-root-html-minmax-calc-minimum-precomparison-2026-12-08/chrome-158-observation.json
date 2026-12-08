@@ -1,0 +1,56 @@
+{
+  "fixture": "tests/fixtures/css/c11/root-html-grid-minmax-calc-minimum-runtime.html",
+  "fixtureSha256": "bb8e1f3af167449f234eef80ff21b72440c33507175d0a4759758c1b0e51c4c3",
+  "browser": {
+    "agentBrowser": "0.31.1",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "viewportCssPx": {
+      "width": 1280,
+      "height": 633
+    },
+    "devicePixelRatio": 1
+  },
+  "scenes": [
+    {
+      "id": "cyclic-minmax-calc-min-column",
+      "root": { "x": 0, "y": 0, "width": 10, "height": 10 },
+      "content": { "width": "10px", "height": "10px" },
+      "usedTracks": { "columns": "24px", "rows": "10px" },
+      "item": { "x": 0, "y": 0, "width": 24, "height": 10 },
+      "payload": { "x": 0, "y": 0, "width": 10, "height": 10 },
+      "overflow": { "scrollWidth": 24, "scrollHeight": 10 }
+    },
+    {
+      "id": "cyclic-minmax-calc-min-row",
+      "root": { "x": 0, "y": 18, "width": 10, "height": 10 },
+      "content": { "width": "10px", "height": "10px" },
+      "usedTracks": { "columns": "10px", "rows": "22px" },
+      "item": { "x": 0, "y": 18, "width": 10, "height": 22 },
+      "payload": { "x": 0, "y": 18, "width": 10, "height": 10 },
+      "overflow": { "scrollWidth": 10, "scrollHeight": 22 }
+    },
+    {
+      "id": "definite-minmax-calc-min-column",
+      "root": { "x": 0, "y": 36, "width": 10, "height": 10 },
+      "content": { "width": "10px", "height": "10px" },
+      "usedTracks": { "columns": "24px", "rows": "10px" },
+      "item": { "x": 0, "y": 36, "width": 24, "height": 10 },
+      "payload": { "x": 0, "y": 36, "width": 10, "height": 10 },
+      "overflow": { "scrollWidth": 24, "scrollHeight": 10 }
+    },
+    {
+      "id": "definite-minmax-calc-min-row",
+      "root": { "x": 0, "y": 54, "width": 10, "height": 10 },
+      "content": { "width": "10px", "height": "10px" },
+      "usedTracks": { "columns": "10px", "rows": "22px" },
+      "item": { "x": 0, "y": 54, "width": 10, "height": 22 },
+      "payload": { "x": 0, "y": 54, "width": 10, "height": 10 },
+      "overflow": { "scrollWidth": 10, "scrollHeight": 22 }
+    }
+  ],
+  "screen": {
+    "path": "chrome-158.png",
+    "sha256": "4b58d3a1e5058feccc629934a9f27ab44207d1f85e3fbaa7d83782966cd13ab3",
+    "pixels": "1280x633 RGB"
+  }
+}

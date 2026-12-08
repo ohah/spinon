@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+      }
+
+      .grid {
+        display: grid;
+        margin: 0 0 8px;
+        padding: 0;
+        border: 0;
+        gap: 0;
+        align-items: stretch;
+        align-content: start;
+        justify-content: start;
+        background: #101820;
+      }
+
+      .item {
+        min-width: 0;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: #e5484d;
+      }
+
+      .payload {
+        width: 10px;
+        height: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cyclic-minmax-calc-min-column" class="grid" style="width:max-content;height:10px;grid-template-columns:minmax(calc(200% + 4px),max-content);grid-template-rows:10px"><div class="item"><div class="payload"></div></div></div>
+    <div id="cyclic-minmax-calc-min-row" class="grid" style="width:10px;height:max-content;grid-template-columns:10px;grid-template-rows:minmax(calc(200% + 2px),max-content)"><div class="item"><div class="payload"></div></div></div>
+    <div id="definite-minmax-calc-min-column" class="grid" style="width:10px;height:10px;grid-template-columns:minmax(calc(200% + 4px),max-content);grid-template-rows:10px"><div class="item"><div class="payload"></div></div></div>
+    <div id="definite-minmax-calc-min-row" class="grid" style="width:10px;height:10px;grid-template-columns:10px;grid-template-rows:minmax(calc(200% + 2px),max-content)"><div class="item"><div class="payload"></div></div></div>
+  </body>
+</html>
