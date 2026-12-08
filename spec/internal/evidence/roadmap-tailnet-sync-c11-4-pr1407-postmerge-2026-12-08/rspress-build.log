@@ -1,0 +1,51 @@
+🔥 Rspress v2.0.22
+
+info    build started...
+info    Rendering pages...
+success Pages rendered in 149 ms.
+ready   built in 1.48s (node)
+ready   built in 1.48s (web)
+
+File (web)                                                                                                           Size        Gzip
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/i.25208e7c92.js                    0.10 kB     0.09 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/styles.2da0941fcb.js                     0.47 kB     0.23 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/icon.svg                                           0.64 kB     0.41 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-432f180076fb.c3a684a144.js   10.0 kB     3.4 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-a0f4a3271ad3.0b4b68883b.js   10.4 kB     3.1 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-abe2f3aee85c.080a5e33f7.js   11.4 kB     3.0 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-c95abbcf4cd1.d8f4285b92.js   11.4 kB     3.0 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-27c2cc6556d6.8c591f3411.js   11.9 kB     3.7 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-2c701f296e19.ddadb2d98c.js   11.9 kB     3.7 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-642bf0f9ba01.404dc71e41.js   13.9 kB     4.0 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-f02f276aa536.b7c69c919d.js   13.9 kB     4.0 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-565f91567bdf.0773c589fe.js   16.2 kB     5.6 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/lib-router.1e14e568cb.js                 35.4 kB     12.7 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-e92f758de6f7.ee1c69dafd.js   35.4 kB     11.2 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/css/styles.8d918fd78e.css                   74.0 kB     14.2 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/index.52a297d679.js                      130.7 kB    28.9 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/a.877e354479.js                          217.1 kB    71.7 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/lib-react.9cdf8f49ce.js                  218.4 kB    68.9 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-c4dae6800800.f16fd977f7.js   945.7 kB    195.7 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-739571cd2ae5.3066f94cac.js   945.7 kB    195.7 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/js/async/route-6c33a3943990.1ba040c530.js   1048.5 kB   210.9 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/static/search_index.ko.bfa238b2.json               1853.7 kB   519.9 kB
+
+                                                                                                            Total:   5616.7 kB   1363.9 kB
+
+File (node)                                                                                                                                                                                                   Size        Gzip
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/404.html                                                                                                                                    8.5 kB      2.5 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/plan/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-plan-review-pass03-20.html                                                   29.7 kB     6.3 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/README.html                             30.0 kB     6.2 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/README.html                                  30.1 kB     6.2 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/plan/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto.html                                                                         30.4 kB     6.6 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/implementation-runtime-review-20.html        30.9 kB     7.0 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/implementation-runtime-review-20.html   30.9 kB     7.0 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/pr-diff-review-30.html                       31.4 kB     7.2 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/spec/internal/evidence/c11-4-root-html-one-fit-row-span-legacy-zero-control-auto-runtime-2026-12-08/pr-diff-review-30.html                  31.5 kB     7.2 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/plan/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum.html                                                                 37.5 kB     9.0 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/0008-css-compatibility.html                                                                                                                 52.9 kB     14.4 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/internal/0059-c11-grid-layout.html                                                                                                          901.6 kB    196.1 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/spec/internal/0059-c11-grid-layout.html                                                                                                     901.7 kB    196.1 kB
+../../build/spinon-tailnet-c11-4-pr1407-postmerge-2026-12-08/site/STATUS.html                                                                                                                                 969.2 kB    210.7 kB
+
+                                                                                                                                                                                                     Total:   3116.3 kB   682.5 kB

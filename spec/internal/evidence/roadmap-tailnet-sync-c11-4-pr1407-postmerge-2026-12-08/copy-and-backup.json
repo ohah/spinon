@@ -1,0 +1,36 @@
+{
+  "recordedAt": "2026-12-08T13:29:51.573Z",
+  "backupRoot": "/Users/yoonhb/Library/Application Support/SpinonPreviewBackups/roadmap-tailnet-sync-c11-4-pr1407-postmerge-2026-12-08",
+  "copiedFileCount": 70,
+  "unchangedFileCount": 11,
+  "backups": [
+    {
+      "route": "roadmap.html",
+      "bytes": 695810,
+      "sha256": "b3b92ed0e0d83d6bbbadbc9d3939729ef74b503f4394f3545fe1ae4cbf0a0b73"
+    },
+    {
+      "route": "0008-css-compatibility.html",
+      "bytes": 58468,
+      "sha256": "67c22f931ad6ff15e3354adb9650f2f8a4e1ea993bef20740a3177ca54fea380"
+    },
+    {
+      "route": "STATUS.html",
+      "bytes": 974507,
+      "sha256": "7bceda3811e356aa929af18bac801add82f9b5ecdd823dbd32c45629b56ff2f6"
+    },
+    {
+      "route": "internal/0059-c11-grid-layout.html",
+      "bytes": 905010,
+      "sha256": "e8d6db107966c16303efa9fca4675c985c2ed636833aef0b03b75a6b953bce87"
+    },
+    {
+      "route": "spec/internal/0059-c11-grid-layout.html",
+      "bytes": 904988,
+      "sha256": "d177aa09377270f635dc1cf38e783144a696415455a03135e7565d82c0fdf0eb"
+    }
+  ],
+  "replacement": "same-directory temp file, fsync, atomic rename",
+  "serverRestarted": false,
+  "pagesDeployment": "not requested; unchanged"
+}
