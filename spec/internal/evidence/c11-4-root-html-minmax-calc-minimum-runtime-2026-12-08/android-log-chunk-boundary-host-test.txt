@@ -1,0 +1,5 @@
+대상: `C114FitContentCalcRecoveryFixture.logRecoveryReport`의 production Java 소스
+확인 입력: 599 ASCII code unit + supplementary character U+1F600 + 1,201 ASCII code unit
+실행: 임시 Android API stub을 사용해 production Java 파일을 `javac`로 컴파일하고 private logger를 reflection으로 호출했다.
+결과: PASS, 4 chunk, 최대 chunk 길이 600 UTF-16 code unit, 원문 재구성 일치, surrogate pair가 chunk 경계를 넘지 않음.
+범위: host JVM의 logger 분할 함수 검사다. Android Logcat 실행이나 OS UI 검증으로 확대하지 않는다.

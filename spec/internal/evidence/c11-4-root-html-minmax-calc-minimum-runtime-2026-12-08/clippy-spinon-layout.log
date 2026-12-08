@@ -1,0 +1,23 @@
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+error: this `if` guard returns a bool literal and is followed by another
+   --> crates/spinon-text-layout/src/normalize.rs:285:13
+    |
+285 | /             if characters
+286 | |                 .iter()
+287 | |                 .all(|source| source.character.is_ascii_alphabetic() || source.character == ' ')
+...   |
+299 | |                 false
+300 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_bool
+    = note: `-D clippy::needless-bool` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_bool)]`
+help: you can reduce it to
+    |
+285 ~             characters
+286 +                 .iter()
+287 +                 .all(|source| source.character.is_ascii_alphabetic() || source.character == ' ')
+    |
+
+error: could not compile `spinon-text-layout` (lib) due to 1 previous error

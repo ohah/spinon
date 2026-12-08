@@ -1,0 +1,30 @@
+    Checking spinon-core v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-core)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+error: this `if` guard returns a bool literal and is followed by another
+  --> crates/spinon-style/src/stylesheet_registry/raw_style.rs:75:13
+   |
+75 | /             if !matches!(
+76 | |                 id,
+77 | |                 LonghandId::BorderTopWidth
+78 | |                     | LonghandId::BorderRightWidth
+...  |
+84 | |             true
+   | |________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_bool
+   = note: `-D clippy::needless-bool` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_bool)]`
+help: you can reduce it to
+   |
+75 ~             matches!(
+76 +                 id,
+77 +                 LonghandId::BorderTopWidth
+78 +                     | LonghandId::BorderRightWidth
+79 +                     | LonghandId::BorderBottomWidth
+80 +                     | LonghandId::BorderLeftWidth
+81 +             )
+   |
+
+error: could not compile `spinon-style` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `spinon-style` (lib test) due to 1 previous error

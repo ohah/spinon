@@ -37,6 +37,8 @@ pub(super) fn validate_items(
         .is_root_html_intrinsic_track_sizing();
     let intrinsic_fit_content_calc =
         crate::grid::root_html_fit_content_calc::is_intrinsic_column_auto_row_shape(container);
+    let intrinsic_minmax_calc_minimum =
+        crate::grid::root_html_minmax_calc_minimum::is_supported_shape(container);
     let intrinsic_template_areas = intrinsic_track_sizing && container.template_areas.is_some();
     if container.placement_mode != GridPlacementMode::RootHtmlOneAxisAutoPlacementV1
         && !mixed_explicit
@@ -101,6 +103,7 @@ pub(super) fn validate_items(
             container_node.id,
             intrinsic_track_sizing,
             intrinsic_fit_content_calc,
+            intrinsic_minmax_calc_minimum,
         ) {
             return Err(LayoutError::UnsupportedGridItemSize(child));
         }
@@ -290,6 +293,8 @@ fn validate_container(
     }
     let intrinsic_fit_content_calc =
         crate::grid::root_html_fit_content_calc::is_intrinsic_column_auto_row_shape(container);
+    let intrinsic_minmax_calc_minimum =
+        crate::grid::root_html_minmax_calc_minimum::is_supported_shape(container);
     for (property, tracks) in [
         ("grid-template-columns", container.columns.as_slice()),
         ("grid-template-rows", container.rows.as_slice()),
@@ -313,6 +318,8 @@ fn validate_container(
                             track,
                             GridTrackSize::FitContent(GridTrackLengthPercentage::Calc(_))
                         ))
+                    && !(intrinsic_minmax_calc_minimum
+                        && crate::grid::root_html_minmax_calc_minimum::is_calc_minimum_track(track))
             } else {
                 !is_nonnegative_px(track)
             }
@@ -371,10 +378,19 @@ fn validate_container(
             supported_gap(style.gap.row, container.rows.len(), style.height)
         };
     let supported_width = fixed_dimension(style.width)
-        || (intrinsic_fit_content_calc && style.width == LayoutDimension::MaxContent);
+        || (intrinsic_fit_content_calc && style.width == LayoutDimension::MaxContent)
+        || (intrinsic_minmax_calc_minimum
+            && crate::grid::root_html_minmax_calc_minimum::allows_max_content_width(
+                style, container,
+            ));
+    let supported_height = fixed_dimension(style.height)
+        || (intrinsic_minmax_calc_minimum
+            && crate::grid::root_html_minmax_calc_minimum::allows_max_content_height(
+                style, container,
+            ));
     let unsupported_property = if !supported_width {
         Some("width")
-    } else if !fixed_dimension(style.height) {
+    } else if !supported_height {
         Some("height")
     } else if style.min_width != LayoutDimension::Auto {
         Some("min-width")
@@ -396,13 +412,18 @@ fn validate_container(
         Some("row-gap")
     } else if !supported_gap(style.gap.column, container.columns.len(), style.width) {
         Some("column-gap")
-    } else if style.margin != crate::LayoutEdges::default() {
+    } else if style.margin != crate::LayoutEdges::default()
+        && !(intrinsic_minmax_calc_minimum
+            && crate::grid::root_html_minmax_calc_minimum::has_supported_margin(style.margin))
+    {
         Some("margin")
     } else if style.padding != crate::LayoutEdges::default() {
         Some("padding")
     } else if style.border != crate::LayoutBorder::default() {
         Some("border")
-    } else if style.align_items != LayoutAlignItems::Normal {
+    } else if style.align_items != LayoutAlignItems::Normal
+        && !(intrinsic_minmax_calc_minimum && style.align_items == LayoutAlignItems::Stretch)
+    {
         Some("align-items")
     } else if style.align_content.is_some_and(|value| {
         if intrinsic_track_sizing {

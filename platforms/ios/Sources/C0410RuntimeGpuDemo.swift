@@ -14691,6 +14691,16 @@ private func c11GridMetalPixelSceneID(arguments: [String]) -> String? {
 final class C0410RuntimeGpuDemoViewController: UIViewController {
     var defaultRootHtmlApplicationRequested = false
     private var rootHtmlApplicationScript: String?
+    private var rootHtmlApplicationSource: String?
+
+    func setRootHtmlApplicationSources(html: String, script: String) {
+        guard defaultRootHtmlApplicationRequested, !html.isEmpty, !script.isEmpty else {
+            assertionFailure("기본 Root HTML source는 호스트 초기화 전에 설정해야 합니다")
+            return
+        }
+        rootHtmlApplicationSource = html
+        rootHtmlApplicationScript = script
+    }
 #if SPINON_ENABLE_C18_IMAGE_PAINT_FIXTURE_TEST_1
     private struct C18MetalPixelSample {
         let id: String
@@ -17582,6 +17592,11 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
     }
 
     private func createRootHtmlApplicationHost() -> UInt64 {
+        if let html = rootHtmlApplicationSource,
+           let appSource = rootHtmlApplicationScript {
+            log("SPINON_ROOT_HTML_DEFAULT_APP_SOURCE html_bytes=\(html.utf8.count) script_bytes=\(appSource.utf8.count)")
+            return SpinonRunner.createRuntimeGpuHost(withRootHTML: html)
+        }
         guard let htmlURL = Bundle.main.url(forResource: "index", withExtension: "html"),
               let appURL = Bundle.main.url(forResource: "root-app", withExtension: "js") else {
             log("SPINON_ROOT_HTML_DEFAULT_APP_ASSET_ERROR missing=index.html-or-root-app.js")

@@ -304,6 +304,16 @@ impl StylesheetRegistry {
         css_profile::first_unsupported_runtime_author_feature_with_media(self, allowed_properties)
     }
 
+    pub(crate) fn first_unsupported_runtime_root_html_text_paint_author_feature_with_media(
+        &self,
+        allowed_properties: &[&str],
+    ) -> Option<(String, String)> {
+        css_profile::first_unsupported_runtime_root_html_text_paint_author_feature_with_media(
+            self,
+            allowed_properties,
+        )
+    }
+
     pub(crate) fn first_unsupported_runtime_root_html_system_color(
         &self,
     ) -> Option<(String, String)> {

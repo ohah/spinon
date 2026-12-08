@@ -1,0 +1,13 @@
+검사 시점: 2026-12-08, iPhone 17 Pro / iOS 26.2 Simulator용 Debug 기본 build.
+빌드 시점 소스 manifest SHA-256: 15b4e113db708fe23a01f93bb293aeb3d52835a47c209ef4ef85dd4554f646bf
+기준 commit: e371e083de8a12d6e2cabf89b660a11ea48c858b
+명령: SPINON_ENABLE_C04_RUNTIME_GPU=1 SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST=0 mise exec -- bash tools/build-ios-sim.sh
+App 경로: build/spinon/DerivedData/Build/Products/Debug-iphonesimulator/SpinonBootstrap.app
+실행 파일 SHA-256: 973b2a3cd5e5e6e9888151e0fd02cd0791840bf78ce36f4870c98fe86ed1f0cc
+실행 파일 크기: 39920336 bytes
+Build flags: c04-runtime-gpu=1, c04-runtime-gpu-fixture-test=0
+fixture asset: 없음
+SPINON_C114_ROOT_HTML_MINMAX_CALC marker: 없음
+--spinon-c114-root-html-minmax-calc-render route: 없음
+검증: 기본 Debug build 성공; fixture asset과 두 route marker 부재 확인.
+한계: Debug app만 검사했다. Release IPA는 검사하지 않았다. 이후 opt-in build가 같은 DerivedData 경로의 파일을 덮어썼다.

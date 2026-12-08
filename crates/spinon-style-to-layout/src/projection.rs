@@ -1493,12 +1493,31 @@ fn compute_layout_from_styles_with_text_and_grid_options(
         };
         container.track_sizing_trace_enabled = true;
     }
-    let root_html_fit_content_calc_intrinsic_nodes = computed_styles
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+    for element in computed_styles.elements.iter() {
+        if !style_values::root_html_minmax_calc_minimum_candidate(element) {
+            continue;
+        }
+        let Some(container) = projected.grid_containers.get_mut(&element.node_id) else {
+            return Err(StyleLayoutError::SnapshotMismatch {
+                field: "C11.4 minmax calc minimum trace container",
+            });
+        };
+        container.track_sizing_trace_enabled = true;
+    }
+    let mut root_html_calc_intrinsic_nodes = computed_styles
         .elements
         .iter()
         .filter(|element| style_values::root_html_fit_content_calc_intrinsic_scene(element))
         .map(|element| element.node_id)
         .collect::<BTreeSet<_>>();
+    root_html_calc_intrinsic_nodes.extend(
+        computed_styles
+            .elements
+            .iter()
+            .filter(|element| style_values::root_html_minmax_calc_minimum_intrinsic_scene(element))
+            .map(|element| element.node_id),
+    );
     let allow_root_grid_intrinsic_content =
         computed_styles.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1;
     validate_intrinsic_image_inputs(
@@ -1508,7 +1527,7 @@ fn compute_layout_from_styles_with_text_and_grid_options(
         intrinsic_sizes.as_ref(),
         allow_root_grid_intrinsic_content,
         options.allow_c11_4_nested_grid_two_axis_intrinsics,
-        &root_html_fit_content_calc_intrinsic_nodes,
+        &root_html_calc_intrinsic_nodes,
     )?;
     let styles = projected.styles;
     let positioning = projected.positioning;
@@ -1772,7 +1791,7 @@ fn validate_intrinsic_image_inputs(
     intrinsic_sizes: Option<&LayoutIntrinsicSizeSnapshot>,
     allow_root_grid_intrinsic_content: bool,
     allow_c11_4_nested_grid_two_axis_intrinsics: bool,
-    root_html_fit_content_calc_intrinsic_nodes: &BTreeSet<NodeId>,
+    root_html_calc_intrinsic_nodes: &BTreeSet<NodeId>,
 ) -> Result<(), StyleLayoutError> {
     let expected_source = LayoutSourceRevision::HostDocument {
         generation: snapshot.generation(),
@@ -1832,8 +1851,7 @@ fn validate_intrinsic_image_inputs(
                     | spinon_layout::LayoutDimension::MaxContent
                     | spinon_layout::LayoutDimension::FitContent
             );
-        let root_html_calc_intrinsic_grid = root_html_fit_content_calc_intrinsic_nodes
-            .contains(&node.id())
+        let root_html_calc_intrinsic_grid = root_html_calc_intrinsic_nodes.contains(&node.id())
             && (style.width == spinon_layout::LayoutDimension::MaxContent
                 || style.height == spinon_layout::LayoutDimension::MaxContent);
         let root_grid_max_content = (allow_root_grid_intrinsic_content && handle == root

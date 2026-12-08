@@ -1,6 +1,6 @@
 {
   "fixture": "tests/fixtures/css/c11/root-html-grid-minmax-calc-minimum-runtime.html",
-  "fixtureSha256": "bb8e1f3af167449f234eef80ff21b72440c33507175d0a4759758c1b0e51c4c3",
+  "fixtureSha256": "b6f5d6e18d5f051acd44fd46dc991292f4348fe69ab7b1d489aadef4e868a34b",
   "normativeBasis": [
     "https://www.w3.org/TR/2025/CRD-css-grid-1-20250326/#track-sizes",
     "https://www.w3.org/TR/2025/CRD-css-grid-1-20250326/#algo-grid-sizing"

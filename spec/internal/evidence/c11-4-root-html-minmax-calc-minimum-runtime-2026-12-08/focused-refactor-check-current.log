@@ -1,0 +1,49 @@
+SOURCE_MANIFEST_SHA256=5fff2037bb40acf2b851fc14ae7cec61a41c0228de3bad7506b06bcae5113f26
+COMMAND=mise exec -- cargo test -p spinon-runtime --features c11-4-grid-track-sizing-fixture-test root_html_grid_minmax_calc_minimum
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 2 tests
+test session::tests::root_html_grid_minmax_calc_minimum::parsed_root_html_minmax_calc_minimum_matches_all_four_fixed_scenes ... ok
+test session::tests::root_html_grid_minmax_calc_minimum::parsed_root_html_minmax_calc_minimum_rejects_and_recovers_in_the_same_session ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 752 filtered out; finished in 0.48s
+
+     Running tests/priority_policy_comparison.rs (target/debug/build/spinon-runtime/ee1b2870f1512e31/out/priority_policy_comparison-ee1b2870f1512e31)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/s03_node_lifecycle_contract.rs (target/debug/build/spinon-runtime/c425562a6114342b/out/s03_node_lifecycle_contract-c425562a6114342b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+
+COMMAND=mise exec -- cargo check -p spinon-ffi --features c04-runtime-gpu-fixture-test
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Checking spinon-image v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-image)
+    Checking spinon-style-to-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-render)
+    Checking spinon-runtime v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-runtime)
+    Checking spinon-ffi v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-ffi)
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/spinon-ffi/src/runtime_gpu/presentation.rs:27:14
+   |
+27 |             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+27 +             .try_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |
+
+warning: `spinon-ffi` (lib) generated 1 warning (run `cargo fix --lib -p spinon-ffi` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.13s
+
+COMMAND=mise exec -- cargo fmt --all -- --check

@@ -1,0 +1,21 @@
+   Compiling spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+   Compiling spinon-style-to-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-render)
+   Compiling spinon-runtime v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-runtime)
+   Compiling spinon-ffi v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-ffi)
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/spinon-ffi/src/runtime_gpu/presentation.rs:27:14
+   |
+27 |             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+27 +             .try_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |
+
+warning: `spinon-ffi` (lib test) generated 1 warning (1 duplicate)
+warning: `spinon-ffi` (lib) generated 1 warning (run `cargo fix --lib -p spinon-ffi` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.85s
+  Executable unittests src/lib.rs (target/debug/build/spinon-ffi/35bf2c3a392ae98a/out/spinon_ffi-35bf2c3a392ae98a)

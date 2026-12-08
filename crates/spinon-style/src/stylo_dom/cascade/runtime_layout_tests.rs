@@ -20,6 +20,8 @@ mod c11_1_root_html_content_alignment;
 mod c11_1_root_html_fit_content;
 #[path = "runtime_layout_tests/c11_1_root_html_integer_repeat.rs"]
 mod c11_1_root_html_integer_repeat;
+#[path = "runtime_layout_tests/c11_4_minmax_calc_minimum.rs"]
+mod c11_4_minmax_calc_minimum;
 #[path = "runtime_layout_tests/c12_absolute.rs"]
 mod c12_absolute;
 #[path = "runtime_layout_tests/c12_fixed.rs"]

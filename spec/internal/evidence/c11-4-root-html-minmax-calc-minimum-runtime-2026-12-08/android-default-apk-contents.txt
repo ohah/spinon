@@ -1,0 +1,3 @@
+classes.dex
+classes2.dex
+lib/arm64-v8a/libspinon_bootstrap.so

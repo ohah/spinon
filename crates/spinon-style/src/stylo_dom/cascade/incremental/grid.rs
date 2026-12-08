@@ -1292,9 +1292,13 @@ fn root_html_explicit_track_is_supported(track: &ComputedCssGridTrackSize) -> bo
         ComputedCssGridTrackSize::Auto
         | ComputedCssGridTrackSize::MinContent
         | ComputedCssGridTrackSize::MaxContent => true,
-        ComputedCssGridTrackSize::MinMax { min, max } => {
-            minimum_is_supported(min) && maximum_is_supported(max)
-        }
+        ComputedCssGridTrackSize::MinMax { min, max } => match (min, max) {
+            (
+                ComputedCssGridTrackBreadth::Calc(expression),
+                ComputedCssGridTrackBreadth::MaxContent,
+            ) => root_html_minmax_calc_minimum_is_supported(expression),
+            _ => minimum_is_supported(min) && maximum_is_supported(max),
+        },
         ComputedCssGridTrackSize::FitContent(value) => match value {
             ComputedCssGridTrackLengthPercentage::LengthPx(value)
             | ComputedCssGridTrackLengthPercentage::Percentage(value) => finite_nonnegative(*value),
@@ -1310,6 +1314,28 @@ fn root_html_fit_content_calc_is_supported(expression: &ComputedCssMath) -> bool
     expression.is_root_html_supported_length_percentage_calc()
         || expression.is_root_html_supported_fit_content_subtraction_calc()
         || expression.is_root_html_supported_fit_content_length_minus_percentage_calc()
+}
+
+fn root_html_minmax_calc_minimum_is_supported(expression: &ComputedCssMath) -> bool {
+    let ComputedCssMath::Sum(terms) = expression else {
+        return false;
+    };
+    let [left, right] = terms.as_slice() else {
+        return false;
+    };
+    matches!(
+        (left, right),
+        (
+            ComputedCssMath::Percentage(percentage),
+            ComputedCssMath::LengthPx(length)
+        ) if *percentage == 2.0 && (*length == 2.0 || *length == 4.0)
+    ) || matches!(
+        (left, right),
+        (
+            ComputedCssMath::LengthPx(length),
+            ComputedCssMath::Percentage(percentage)
+        ) if *percentage == 2.0 && (*length == 2.0 || *length == 4.0)
+    )
 }
 
 fn auto_repeat_track_has_supported_fixed_size(track: &ComputedCssGridTrackSize) -> bool {

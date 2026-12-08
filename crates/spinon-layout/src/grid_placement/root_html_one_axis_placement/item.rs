@@ -11,6 +11,7 @@ pub(super) fn supported_item(
     grid_container: NodeId,
     intrinsic_track_sizing: bool,
     intrinsic_fit_content_calc: bool,
+    intrinsic_minmax_calc_minimum: bool,
 ) -> bool {
     let auto_or_fixed = |dimension| match dimension {
         LayoutDimension::Auto => true,
@@ -36,7 +37,8 @@ pub(super) fn supported_item(
     };
     item.style.display == LayoutDisplay::Block
         && (item.children.is_empty()
-            || (intrinsic_fit_content_calc && supported_fixed_content_child(input, index, item)))
+            || ((intrinsic_fit_content_calc || intrinsic_minmax_calc_minimum)
+                && supported_fixed_content_child(input, index, item)))
         && !input.grid_containers.contains_key(&item.id)
         && (!has_text_content || intrinsic_track_sizing || root_html_default_grid_text_item)
         && auto_or_fixed(item.style.width)

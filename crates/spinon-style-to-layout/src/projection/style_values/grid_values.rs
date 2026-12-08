@@ -20,6 +20,8 @@ use crate::StyleLayoutError;
 mod five_fit_span;
 #[path = "grid_values/root_html_auto_repeat.rs"]
 pub(super) mod root_html_auto_repeat;
+#[path = "grid_values/root_html_minmax_calc_minimum.rs"]
+pub(super) mod root_html_minmax_calc_minimum;
 #[path = "grid_values/six_fit_span.rs"]
 mod six_fit_span;
 #[path = "grid_values/two_fit_mixed_minimum_caps.rs"]
@@ -192,10 +194,18 @@ fn validate_root_html_grid_tracks(
     let fit_content_auto_rows = root_html_has_fit_content_auto_rows(grid);
     let fit_content_calc_candidate = root_html_fit_content_calc_candidate(grid);
     let has_fit_content_calc = root_html_has_fit_content_calc_tracks(grid);
+    let minmax_calc_minimum_candidate = root_html_minmax_calc_minimum::candidate(grid);
+    let has_minmax_calc_minimum = root_html_minmax_calc_minimum::has_calc_minimum_tracks(grid);
     if has_fit_content_calc && !fit_content_calc_candidate {
         return Err(unsupported(
             "grid-template-columns",
             "Root HTML fit-content(calc()) requires one exact supported calc track and the bounded C11.4 track shape",
+        ));
+    }
+    if has_minmax_calc_minimum && !minmax_calc_minimum_candidate {
+        return Err(unsupported(
+            root_html_minmax_calc_minimum::property(grid),
+            "Root HTML minmax(calc(), max-content) 최소값은 고정된 C11.4 네 장면만 허용합니다",
         ));
     }
     let intrinsic_auto_rows = !root_html_direct_text_aspect_ratio
@@ -265,7 +275,8 @@ fn validate_root_html_grid_tracks(
             || (!matches!(grid.auto_rows, ComputedCssGridAutoRows::Auto) && !intrinsic_auto_rows)
             || !matches!(grid.auto_columns, ComputedCssGridAutoColumns::Auto)
             || (root_html_has_fit_content_tracks(grid)
-                && !root_html_fit_content_calc_intrinsic_candidate(grid))
+                && !root_html_fit_content_calc_intrinsic_candidate(grid)
+                && !minmax_calc_minimum_candidate)
             || fixed_px_placement_flow)
     {
         return Err(unsupported(
@@ -313,6 +324,7 @@ fn validate_root_html_grid_tracks(
                     !is_supported_root_html_explicit_track(track)
                         && !(fit_content_calc_candidate
                             && root_html_fit_content_calc_track_is_supported(track))
+                        && !minmax_calc_minimum_candidate
                 }))
             || (implicit_rows && has_auto_minimum_track)
         {
@@ -2109,7 +2121,8 @@ fn project_grid_layout_with_route_reservations(
                 if !root_html_direct_text_aspect_ratio
                     && (root_html_has_intrinsic_explicit_tracks(grid)
                         || root_html_intrinsic_auto_rows
-                        || root_html_fit_content_calc_intrinsic_candidate(grid)) =>
+                        || root_html_fit_content_calc_intrinsic_candidate(grid)
+                        || root_html_minmax_calc_minimum::candidate(grid)) =>
             {
                 GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
             }
@@ -2967,6 +2980,10 @@ mod root_html_grid_track_tests;
 #[cfg(test)]
 #[path = "grid_values/root_html_fit_content_calc_tests.rs"]
 mod root_html_fit_content_calc_tests;
+
+#[cfg(test)]
+#[path = "grid_values/root_html_minmax_calc_minimum_tests.rs"]
+mod root_html_minmax_calc_minimum_tests;
 
 #[cfg(test)]
 #[path = "grid_values/auto_row_stretch_tests.rs"]

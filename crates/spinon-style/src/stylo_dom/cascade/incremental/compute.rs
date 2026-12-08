@@ -327,7 +327,9 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
         }
         ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
             allowed_author_properties.and_then(|allowed| {
-                registry.first_unsupported_runtime_author_feature_with_media(allowed)
+                registry.first_unsupported_runtime_root_html_text_paint_author_feature_with_media(
+                    allowed,
+                )
             })
         }
         ComputedStyleProfile::RuntimeFlexRegisteredPropertiesV1
