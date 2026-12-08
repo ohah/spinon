@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C11.4 fit-content calc length minus percentage</title>
+<style>
+:root { color-scheme: dark; font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; background: #0b1220; color: #e2e8f0; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 18px; }
+h1 { margin: 0 0 6px; font-size: 21px; }
+.intro { margin: 0 0 14px; color: #94a3b8; }
+.legend { display: flex; gap: 16px; margin-bottom: 14px; color: #cbd5e1; }
+.swatch { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -2px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { min-height: 112px; padding: 10px 12px; border: 1px solid #26354b; border-radius: 8px; background: #111c2d; }
+.card h2 { margin: 0 0 3px; font-size: 13px; color: #f8fafc; }
+.formula { margin: 0 0 9px; color: #94a3b8; font: 11px/1.4 ui-monospace, monospace; }
+.sample { min-height: 28px; display: flex; align-items: center; gap: 12px; overflow: visible; }
+.scene { flex: none; display: grid; margin: 0; padding: 0; gap: 0; align-content: start; justify-content: start; outline: 1px solid #64748b; background: #e5e7eb; }
+.item { min-width: 0; min-height: 0; margin: 0; padding: 0; background: #2563eb; }
+.content { margin: 0; padding: 0; background: #f97316; }
+#fixed-min-floor .first { min-width: auto; width: 50px; height: 20px; background: #ef4444; }
+#fixed-min-floor .second { grid-column: 2; width: 10px; height: 20px; background: #22c55e; }
+.metrics { margin: 7px 0 0; color: #cbd5e1; font: 10px/1.35 ui-monospace, monospace; white-space: pre-wrap; }
+</style>
+<h1>C11.4 · fit-content(calc(px − %)) · Chrome 158</h1>
+<p class="intro">고정 Root HTML Grid 사례 · 계산 트랙은 파랑, intrinsic 콘텐츠는 주황 · 음수 계산 결과는 별도 확인</p>
+<div class="legend"><span><i class="swatch" style="background:#2563eb"></i>used track / item</span><span><i class="swatch" style="background:#f97316"></i>fixed-size content</span><span><i class="swatch" style="background:#ef4444"></i>minimum-floor control</span></div>
+<main class="cards">
+  <section class="card"><h2>cyclic-column</h2><p class="formula">fit-content(calc(20px - 20%)) · max-content basis</p><div class="sample"><div id="cyclic-column" class="scene" style="width:max-content;height:20px;grid-template-columns:fit-content(calc(20px - 20%));grid-template-rows:auto"><div class="item"><div class="content" style="width:50px;height:20px"></div></div></div><output class="metrics"></output></div></section>
+  <section class="card"><h2>cyclic-row</h2><p class="formula">fit-content(calc(40px - 50%)) · max-content basis</p><div class="sample"><div id="cyclic-row" class="scene" style="width:20px;height:max-content;grid-template-columns:20px;grid-template-rows:fit-content(calc(40px - 50%))"><div class="item"><div class="content" style="width:20px;height:40px"></div></div></div><output class="metrics"></output></div></section>
+  <section class="card"><h2>definite-column</h2><p class="formula">fit-content(calc(50px - 25%)) · 40px basis</p><div class="sample"><div id="definite-column" class="scene" style="width:40px;height:20px;grid-template-columns:fit-content(calc(50px - 25%));grid-template-rows:20px"><div class="item"><div class="content" style="width:50px;height:20px"></div></div></div><output class="metrics"></output></div></section>
+  <section class="card"><h2>definite-small</h2><p class="formula">fit-content(calc(10px - 50%)) · 10px basis</p><div class="sample"><div id="definite-small" class="scene" style="width:10px;height:20px;grid-template-columns:fit-content(calc(10px - 50%));grid-template-rows:20px"><div class="item"><div class="content" style="width:20px;height:20px"></div></div></div><output class="metrics"></output></div></section>
+  <section class="card"><h2>zero-cap</h2><p class="formula">fit-content(calc(5px - 50%)) · exact zero</p><div class="sample"><div id="zero-cap" class="scene" style="width:10px;height:20px;grid-template-columns:fit-content(calc(5px - 50%));grid-template-rows:20px"><div class="item"><div class="content" style="width:20px;height:20px"></div></div></div><output class="metrics"></output></div></section>
+  <section class="card"><h2>negative-cap</h2><p class="formula">fit-content(calc(2px - 50%)) · negative result</p><div class="sample"><div id="negative-cap" class="scene" style="width:10px;height:20px;grid-template-columns:fit-content(calc(2px - 50%));grid-template-rows:20px"><div class="item"><div class="content" style="width:20px;height:20px"></div></div></div><output class="metrics"></output></div></section>
+  <section class="card"><h2>reversed-term-order</h2><p class="formula">fit-content(calc(-25% + 50px)) · equivalent spelling</p><div class="sample"><div id="reversed-term-order" class="scene" style="width:40px;height:20px;grid-template-columns:fit-content(calc(-25% + 50px));grid-template-rows:20px"><div class="item"><div class="content" style="width:50px;height:20px"></div></div></div><output class="metrics"></output></div></section>
+  <section class="card"><h2>fixed-min-floor</h2><p class="formula">20px cap vs. 50px automatic minimum contribution</p><div class="sample"><div id="fixed-min-floor" class="scene" style="width:40px;height:20px;grid-template-columns:fit-content(calc(30px - 25%)) 10px;grid-template-rows:20px"><div class="first"></div><div class="second"></div></div><output class="metrics"></output></div></section>
+</main>
+<script>
+(() => {
+  const rect = (root, element) => {
+    const value = element.getBoundingClientRect();
+    const origin = root.getBoundingClientRect();
+    return { x: value.x - origin.x, y: value.y - origin.y, width: value.width, height: value.height };
+  };
+  const ids = [
+    'cyclic-column', 'cyclic-row', 'definite-column', 'definite-small',
+    'zero-cap', 'negative-cap', 'reversed-term-order', 'fixed-min-floor',
+  ];
+  const observations = ids.map((id) => {
+    const root = document.getElementById(id);
+    const style = getComputedStyle(root);
+    const children = Array.from(root.children, (child) => ({
+      className: child.className,
+      rect: rect(root, child),
+      children: Array.from(child.children, (nested) => ({
+        className: nested.className,
+        rect: rect(root, nested),
+      })),
+    }));
+    const record = {
+      id,
+      authoredColumns: root.style.gridTemplateColumns,
+      authoredRows: root.style.gridTemplateRows,
+      computedColumns: style.gridTemplateColumns,
+      computedRows: style.gridTemplateRows,
+      root: { width: root.getBoundingClientRect().width, height: root.getBoundingClientRect().height },
+      children,
+    };
+    root.parentElement.parentElement.querySelector('.metrics').textContent = `${style.gridTemplateColumns} / ${style.gridTemplateRows} · item ${children[0].rect.width}×${children[0].rect.height}px`;
+    return record;
+  });
+  window.__sceneObservation = observations;
+})();
+</script>

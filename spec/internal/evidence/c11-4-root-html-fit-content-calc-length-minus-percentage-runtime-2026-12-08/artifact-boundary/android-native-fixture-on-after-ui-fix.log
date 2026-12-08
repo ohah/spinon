@@ -1,0 +1,30 @@
+ANDROID_NDK_HOME/ROOT가 고정 버전과 달라 무시하고 SDK의 NDK 27.1.12297006 을 사용합니다.
+SPINON_ANDROID_BUILD_FLAGS c04_runtime_gpu=1 c04_runtime_gpu_fixture_test=1 c11_1_root_html_percent_columns_fixture_test=0 c11_1_root_html_dense_placement_fixture_test=0 c11_1_root_html_column_flow_mixed_cross_axis_fixture_test=0 c04_12_root_html_fixture_test=0 c04_12_root_html_block_paint_fixture_test=0 c13_1_overflow_clip_fixture_test=0 c13_2_scroll_fixture_test=0 c12_5_sticky_fixture_test=0 c13_3_gesture_fixture_test=0 c14_1_app_fixture_test=0 c14_2_app_fixture_test=0 c14_3_app_fixture_test=0 c18_1_image_paint_fixture_test=0 c18_2_alpha_image_fixture_test=0 c18_3_object_fit_position_fixture_test=0 c18_4_async_image_fixture_test=0 c19_2_box_paint_opacity_fixture_test=0 c15_3_wgpu_glyph_paint_fixture_test=0
+$ mkdir -p build/spinon/bootstrap && bun build examples/bootstrap/app.js --target=browser --outfile build/spinon/bootstrap/app.js && bun build examples/bootstrap/root-app.js --target=browser --outfile build/spinon/bootstrap/root-app.js && cp examples/bootstrap/index.html build/spinon/bootstrap/index.html
+Bundled 1 module in 2ms
+
+  app.js  17.59 KB  (entry point)
+
+Bundled 1 module in 2ms
+
+  root-app.js  1.65 KB  (entry point)
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<u64>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/spinon-ffi/src/runtime_gpu/presentation.rs:27:14
+   |
+27 |             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+27 -             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+27 +             .try_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+   |
+
+warning: `spinon-ffi` (lib) generated 1 warning (run `cargo fix --lib -p spinon-ffi` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 0.23s
+    Finished `release` profile [optimized] target(s) in 0.07s
+C12.4 Android runtime matrix: 26 cases, 77 nodes, 21 expected ready, 5 expected rejection
+Android ARM64 unwind runtime: /Users/yoonhb/Library/Android/sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/darwin-x86_64/lib/clang/18/lib/linux/aarch64/libunwind.a
+Android ARM64 V8 smoke 라이브러리 준비 완료: /Users/yoonhb/Documents/workspace/spinon/build/spinon/android/jniLibs/arm64-v8a/libspinon_bootstrap.so

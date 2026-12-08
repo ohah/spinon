@@ -1309,6 +1309,7 @@ fn root_html_explicit_track_is_supported(track: &ComputedCssGridTrackSize) -> bo
 fn root_html_fit_content_calc_is_supported(expression: &ComputedCssMath) -> bool {
     expression.is_root_html_supported_length_percentage_calc()
         || expression.is_root_html_supported_fit_content_subtraction_calc()
+        || expression.is_root_html_supported_fit_content_length_minus_percentage_calc()
 }
 
 fn auto_repeat_track_has_supported_fixed_size(track: &ComputedCssGridTrackSize) -> bool {

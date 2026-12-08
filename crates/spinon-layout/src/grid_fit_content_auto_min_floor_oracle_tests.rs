@@ -4,9 +4,10 @@ use spinon_core::{EnvironmentRevision, NodeId, Revision, StyleRevision};
 
 use crate::{
     GridAutoFlow, GridAutoRows, GridContainerInput, GridPlacementMode, GridTrackLengthPercentage,
-    GridTrackSize, LayoutAlignContent, LayoutDimension, LayoutDisplay, LayoutEngine, LayoutGap,
-    LayoutGridTrackSizingAxis, LayoutGridTrackSizingPassTrace, LayoutGridTrackSizingStageKind,
-    LayoutInput, LayoutInputRevision, LayoutJustifyContent, LayoutLengthPercentage, LayoutNode,
+    GridTrackSize, LayoutAlignContent, LayoutCssMath, LayoutCssMathProperty, LayoutDimension,
+    LayoutDisplay, LayoutEngine, LayoutGap, LayoutGridTrackSizingAxis,
+    LayoutGridTrackSizingPassTrace, LayoutGridTrackSizingStageKind, LayoutInput,
+    LayoutInputRevision, LayoutJustifyContent, LayoutLengthPercentage, LayoutNode,
     LayoutSourceRevision, LayoutStyle, RootSizingPolicy, TaffyLayoutEngine, Viewport,
 };
 
@@ -19,7 +20,11 @@ fn id(value: u64) -> NodeId {
     NodeId::new(value).unwrap()
 }
 
-fn input(minimize_second_item: bool) -> LayoutInput {
+fn input(
+    minimize_second_item: bool,
+    fit_content_limit: f32,
+    second_content_height: f32,
+) -> LayoutInput {
     let root = id(1);
     let first_item = id(2);
     let first_child = id(3);
@@ -58,7 +63,7 @@ fn input(minimize_second_item: bool) -> LayoutInput {
             grid_item(first_item, first_child, false),
             fixed_child(first_child, 10.0),
             grid_item(second_item, second_child, minimize_second_item),
-            fixed_child(second_child, 100.0),
+            fixed_child(second_child, second_content_height),
         ],
         css_math: Vec::new(),
         positioning: BTreeMap::new(),
@@ -68,7 +73,7 @@ fn input(minimize_second_item: bool) -> LayoutInput {
                 columns: vec![GridTrackSize::LengthPx(ROOT_WIDTH)],
                 rows: Vec::new(),
                 auto_rows: GridAutoRows::TrackList(vec![GridTrackSize::FitContent(
-                    GridTrackLengthPercentage::LengthPx(FIT_CONTENT_LIMIT),
+                    GridTrackLengthPercentage::LengthPx(fit_content_limit),
                 )]),
                 auto_flow: GridAutoFlow::Row,
                 placement_mode: GridPlacementMode::TrackSizing,
@@ -196,7 +201,9 @@ fn assert_frame(output: &crate::LayoutOutput, node: NodeId, expected: (f32, f32,
 
 #[test]
 fn fit_content_auto_minimum_floor_uses_contribution_above_argument() {
-    let output = TaffyLayoutEngine.compute(&input(false)).unwrap();
+    let output = TaffyLayoutEngine
+        .compute(&input(false, FIT_CONTENT_LIMIT, 100.0))
+        .unwrap();
     assert_rows(rows_pass(&output), [10.0, 100.0]);
     assert_frame(&output, id(1), (0.0, 0.0, 60.0, 300.0));
     assert_frame(&output, id(2), (0.0, 0.0, 60.0, 10.0));
@@ -207,11 +214,37 @@ fn fit_content_auto_minimum_floor_uses_contribution_above_argument() {
 
 #[test]
 fn fit_content_auto_minimum_zero_control_applies_argument_and_keeps_overflow() {
-    let output = TaffyLayoutEngine.compute(&input(true)).unwrap();
+    let output = TaffyLayoutEngine
+        .compute(&input(true, FIT_CONTENT_LIMIT, 100.0))
+        .unwrap();
     assert_rows(rows_pass(&output), [10.0, 40.0]);
     assert_frame(&output, id(1), (0.0, 0.0, 60.0, 300.0));
     assert_frame(&output, id(2), (0.0, 0.0, 60.0, 10.0));
     assert_frame(&output, id(3), (0.0, 0.0, 60.0, 10.0));
     assert_frame(&output, id(4), (0.0, 10.0, 60.0, 40.0));
     assert_frame(&output, id(5), (0.0, 10.0, 60.0, 100.0));
+}
+
+#[test]
+fn fit_content_calc_cap_preserves_auto_minimum_above_resolved_limit() {
+    // This isolated Taffy control resolves the candidate calc cap first. The
+    // multi-item automatic-minimum scene stays outside the C11.4 Root HTML
+    // admission profile, which deliberately accepts one item only.
+    let limit = LayoutCssMath::Sum(vec![
+        LayoutCssMath::Percentage(-0.25),
+        LayoutCssMath::LengthPx(30.0),
+    ])
+    .resolve(40.0, LayoutCssMathProperty::GridTemplateRows)
+    .unwrap();
+    close(limit, 20.0, "resolved calc fit-content limit");
+
+    let output = TaffyLayoutEngine
+        .compute(&input(false, limit, 50.0))
+        .unwrap();
+    assert_rows(rows_pass(&output), [10.0, 50.0]);
+    assert_frame(&output, id(1), (0.0, 0.0, 60.0, 300.0));
+    assert_frame(&output, id(2), (0.0, 0.0, 60.0, 10.0));
+    assert_frame(&output, id(3), (0.0, 0.0, 60.0, 10.0));
+    assert_frame(&output, id(4), (0.0, 10.0, 60.0, 50.0));
+    assert_frame(&output, id(5), (0.0, 10.0, 60.0, 50.0));
 }
