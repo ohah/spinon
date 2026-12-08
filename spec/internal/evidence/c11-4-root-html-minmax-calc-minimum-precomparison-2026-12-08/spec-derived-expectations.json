@@ -1,0 +1,59 @@
+{
+  "fixture": "tests/fixtures/css/c11/root-html-grid-minmax-calc-minimum-runtime.html",
+  "fixtureSha256": "bb8e1f3af167449f234eef80ff21b72440c33507175d0a4759758c1b0e51c4c3",
+  "normativeBasis": [
+    "https://www.w3.org/TR/2025/CRD-css-grid-1-20250326/#track-sizes",
+    "https://www.w3.org/TR/2025/CRD-css-grid-1-20250326/#algo-grid-sizing"
+  ],
+  "assumptions": {
+    "gridContentBoxCssPx": { "width": 10, "height": 10 },
+    "payloadMaxContentContributionCssPx": { "width": 10, "height": 10 },
+    "intrinsicPhase": "cyclic percentage minimum is treated as auto",
+    "finalPhase": "percentage resolves against the resulting 10px content box",
+    "maxLessThanMin": "max-content maximum is floored to the calc minimum",
+    "overflow": "visible"
+  },
+  "scenes": [
+    {
+      "id": "cyclic-minmax-calc-min-column",
+      "formula": "minmax(calc(200% + 4px), max-content)",
+      "intrinsicRootAxis": "width",
+      "expectedRoot": { "x": 0, "y": 0, "width": 10, "height": 10 },
+      "expectedUsedTracksCssPx": { "columns": [24], "rows": [10] },
+      "expectedItem": { "x": 0, "y": 0, "width": 24, "height": 10 },
+      "expectedPayload": { "x": 0, "y": 0, "width": 10, "height": 10 },
+      "expectedOverflow": { "scrollWidth": 24, "scrollHeight": 10 }
+    },
+    {
+      "id": "cyclic-minmax-calc-min-row",
+      "formula": "minmax(calc(200% + 2px), max-content)",
+      "intrinsicRootAxis": "height",
+      "expectedRoot": { "x": 0, "y": 18, "width": 10, "height": 10 },
+      "expectedUsedTracksCssPx": { "columns": [10], "rows": [22] },
+      "expectedItem": { "x": 0, "y": 18, "width": 10, "height": 22 },
+      "expectedPayload": { "x": 0, "y": 18, "width": 10, "height": 10 },
+      "expectedOverflow": { "scrollWidth": 10, "scrollHeight": 22 }
+    },
+    {
+      "id": "definite-minmax-calc-min-column",
+      "formula": "minmax(calc(200% + 4px), max-content)",
+      "intrinsicRootAxis": null,
+      "expectedRoot": { "x": 0, "y": 36, "width": 10, "height": 10 },
+      "expectedUsedTracksCssPx": { "columns": [24], "rows": [10] },
+      "expectedItem": { "x": 0, "y": 36, "width": 24, "height": 10 },
+      "expectedPayload": { "x": 0, "y": 36, "width": 10, "height": 10 },
+      "expectedOverflow": { "scrollWidth": 24, "scrollHeight": 10 }
+    },
+    {
+      "id": "definite-minmax-calc-min-row",
+      "formula": "minmax(calc(200% + 2px), max-content)",
+      "intrinsicRootAxis": null,
+      "expectedRoot": { "x": 0, "y": 54, "width": 10, "height": 10 },
+      "expectedUsedTracksCssPx": { "columns": [10], "rows": [22] },
+      "expectedItem": { "x": 0, "y": 54, "width": 10, "height": 22 },
+      "expectedPayload": { "x": 0, "y": 54, "width": 10, "height": 10 },
+      "expectedOverflow": { "scrollWidth": 10, "scrollHeight": 22 }
+    }
+  ],
+  "toleranceCssPx": 0.02
+}
