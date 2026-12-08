@@ -40,6 +40,15 @@ pub(super) fn supports_span_topology(input: &LayoutInput, items: &[NodeId]) -> b
     span::supports_topology(input, items)
 }
 
+pub(super) fn supports_one_fit_item_minimum_profile(
+    input: &LayoutInput,
+    items: &[NodeId],
+    positive_implicit_rows: usize,
+    fit_positions: &[usize],
+) -> bool {
+    span::supports_one_fit_item_minimum_profile(input, items, positive_implicit_rows, fit_positions)
+}
+
 pub(super) fn span_implicit_row_count(input: &LayoutInput, items: &[NodeId]) -> Option<usize> {
     span::implicit_row_count(input, items)
 }
@@ -114,7 +123,20 @@ pub(super) fn normalize_layout_frames(
                 .iter()
                 .filter(|track| matches!(track, GridTrackSize::FitContent(_)))
                 .count();
-            if fit_content_count == 1 && !span::supports_one_fit_item_minimums(input, &items) {
+            let fit_positions = tracks
+                .iter()
+                .enumerate()
+                .filter_map(|(position, track)| {
+                    matches!(track, GridTrackSize::FitContent(_)).then_some(position + 1)
+                })
+                .collect::<Vec<_>>();
+            let one_fit_minimums_supported = span::supports_one_fit_item_minimum_profile(
+                input,
+                &items,
+                positive_implicit_rows,
+                &fit_positions,
+            );
+            if fit_content_count == 1 && !one_fit_minimums_supported {
                 return Err(repeated_text_track_trace_error(grid_id));
             }
             span::normalize_layout_frames(

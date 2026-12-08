@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/27ab6ac65f955413/out/spinon_runtime-27ab6ac65f955413)
+
+running 1 test
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::positions_4_6::matrix::parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::positions_4_6::matrix::parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 411 filtered out; finished in 255.70s
+
+     Running tests/priority_policy_comparison.rs (target/debug/build/spinon-runtime/5275aa118329bf80/out/priority_policy_comparison-5275aa118329bf80)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/s03_node_lifecycle_contract.rs (target/debug/build/spinon-runtime/7a01c17c88d4e39a/out/s03_node_lifecycle_contract-7a01c17c88d4e39a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s

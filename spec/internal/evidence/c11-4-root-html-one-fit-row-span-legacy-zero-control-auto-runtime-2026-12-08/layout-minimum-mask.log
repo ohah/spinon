@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/78e9dfe5fef4ddb7/out/spinon_layout-78e9dfe5fef4ddb7)
+
+running 2 tests
+test grid::root_html_fit_content_auto_rows::repeated_text::span::minimums::tests::one_fit_item_minimums_reject_missing_control_or_span_nodes ... ok
+test grid::root_html_fit_content_auto_rows::repeated_text::span::minimums::tests::one_fit_item_minimums_accept_only_the_two_bounded_control_profiles ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 594 filtered out; finished in 0.00s
