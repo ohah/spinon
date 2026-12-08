@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (/tmp/spinon-c114-target-fixture-candidate-8de0074ffef/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 1 test
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::two_fit_mixed_auto_minimum::matrix::parsed_root_html_two_fit_mixed_minimum_oracle_metadata_covers_all_92160_scenes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 755 filtered out; finished in 8.40s
+

@@ -1,0 +1,41 @@
+{
+  "schema": "spinon.c11-4.root-html-row-span-two-fit-mixed.overflow-screenshot-correction/v1",
+  "capturedAtUtc": "2026-11-14T06:06:06Z",
+  "session": "spinon-c114-overflow-corrected-20261114",
+  "fixture": "tests/fixtures/css/c11/root-html-grid-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison.html",
+  "viewport": [1280, 900],
+  "sceneIndex": 86112,
+  "scene": {
+    "trackList": "min-content min-content max-content auto fit-content(0px) fit-content(0%)",
+    "fitPositions": [5, 6],
+    "fitCaps": ["0px", "0%"],
+    "alignContent": "stretch",
+    "topology": "span2Six-forward",
+    "minimumMask": 0
+  },
+  "gridFrameCssPx": [0, 0, 40, 220],
+  "overflowItem": "E",
+  "overflowItemFrameCssPx": [0, 220, 40, 0],
+  "overflowPayloadFrameCssPx": [0, 220, 40, 30],
+  "lastTextLineBottomCssPx": 250,
+  "visibleTextOverflowCssPx": 30,
+  "screenshot": {
+    "path": "chrome157-two-fit-mixed-overflow-scene-86112.png",
+    "sha256": "8c76678875da46ddebc72ffeeb4aa3e12039a98a32921febfacd63f8e2bcd5c8"
+  },
+  "supersededScreenshot": {
+    "previousPath": "chrome157-two-fit-mixed-overflow-wrong-scene-73824.png",
+    "sha256": "53829254186a7162de4c8d5c5e6c65bd6d13598cf1a064a9aad6c1cbd6a32ee3",
+    "selectedSceneIndex": 73824,
+    "retained": false,
+    "reason": "The previous selector used fit positions [4,5], which did not select the pinned zero-cap visible-overflow scene. The invalid screenshot copy was removed after confirming no active file handle or future script use; its hash and scene metadata remain here."
+  },
+  "browserLifecycle": {
+    "opened": true,
+    "closed": true,
+    "closeError": null,
+    "activeSessionsAfterClose": 0,
+    "matchingProcessesAfterClose": 0,
+    "taskSessionConfigRemoved": true
+  }
+}

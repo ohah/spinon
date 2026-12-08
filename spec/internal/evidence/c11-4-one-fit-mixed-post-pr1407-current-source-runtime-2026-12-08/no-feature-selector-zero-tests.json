@@ -1,0 +1,12 @@
+{
+  "recordedAtUtc": "2026-12-08T14:15:00Z",
+  "command": "cargo test --locked -p spinon-runtime parsed_root_html_one_fit_row_span_itemwise_mixed_minimum_matches_all_120960_chrome_scenes -- --nocapture --test-threads=1",
+  "exitCode": 0,
+  "selectedTarget": "spinon-runtime unit test binary",
+  "selectedTestCount": 0,
+  "testBinaryOutput": "running 0 tests; 0 passed; 0 failed; 412 filtered out",
+  "cause": "repeated_text_span::automatic_minimum is compiled only under cfg(all(test, feature = c11-4-grid-track-sizing-fixture-test)); the command omitted that feature",
+  "classification": "invalid execution; not a pass and not part of the matrix denominator",
+  "correctedCommand": "cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test parsed_root_html_one_fit_row_span_itemwise_mixed_minimum_matches_all_120960_chrome_scenes -- --nocapture --test-threads=1",
+  "rawOutput": "no-feature-selector-zero-tests.log"
+}

@@ -1,0 +1,35 @@
+{
+  "recordedAtUtc": "2026-12-08T14:20:00Z",
+  "repositoryHead": "8de0074ffef12ceb9928baf72729003f58655050",
+  "repositoryTree": "406dce40a6bc6bd9e15b879045d7ae76f52ec4c7",
+  "featureSourceCommit": "48e0c2830ad97a17568d13107ef017d1a6f5dfcb",
+  "featureSourcePath": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/two_fit_mixed_auto_minimum/matrix.rs",
+  "featureSourceSha256": "43fa40e61863d2083b661fd633e7671a834def742eb629f858c0f3ac88c63939",
+  "requiredFiles": [
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/overflow-screenshot-correction.json",
+      "bytes": 1741,
+      "sha256": "05e72867fbf3846990a7a94e9f3ab49fcd2430a2d6de06e61e70fa712ee54f8a",
+      "trackedAtBaseHead": false
+    },
+    {
+      "path": "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-precomparison-2026-11-14/chrome157-two-fit-mixed-overflow-scene-86112.png",
+      "bytes": 9022,
+      "dimensions": "1280x900",
+      "sha256": "8c76678875da46ddebc72ffeeb4aa3e12039a98a32921febfacd63f8f2bcd5c8",
+      "trackedAtBaseHead": false
+    }
+  ],
+  "cargoFeature": "c11-4-grid-track-sizing-fixture-test",
+  "observedCompileFailure": "The feature-gated spinon-runtime lib test target cannot compile because both required files above are absent from the main tree.",
+  "candidateSnapshot": {
+    "method": "git checkout-index of base HEAD plus only the two proposed fixture files",
+    "cargoTargetDir": "/tmp/spinon-c114-target-fixture-candidate-8de0074ffef",
+    "selectorListCount": 1,
+    "metadataFixtureTest": "parsed_root_html_two_fit_mixed_minimum_oracle_metadata_covers_all_92160_scenes",
+    "result": "1 passed; 0 failed; 92,160 oracle scenes and 480 track-list batches validated; 8.40 seconds",
+    "runtimeSessionMatrixExecuted": false,
+    "log": "candidate-metadata-fixture-test.log"
+  },
+  "productRustChanged": false
+}

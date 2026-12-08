@@ -12,16 +12,20 @@ Chrome 157 Agent Browser에서 기존 six-member repeated-text row-span의 두 `
 - 계획 PR diff 검토: [서로 다른 30개 관점](./plan-pr-diff-review-30.md)
 - 전체 장면: [`chrome-observation.ndjson.gz`](./chrome-observation.ndjson.gz)
 - mixed mask 화면: [`chrome157-two-fit-mixed-sample.png`](./chrome157-two-fit-mixed-sample.png)
-- 경계 넘침 control 화면: [`chrome157-two-fit-mixed-overflow-sample.png`](./chrome157-two-fit-mixed-overflow-sample.png)
+- 이전 scene 선택 화면: [`chrome157-two-fit-mixed-overflow-sample.png`](./chrome157-two-fit-mixed-overflow-sample.png)
+- zero-cap visible-overflow scene `86112`의 정정 화면: [`chrome157-two-fit-mixed-overflow-scene-86112.png`](./chrome157-two-fit-mixed-overflow-scene-86112.png)
+- 선택 오류와 교정 metadata: [`overflow-screenshot-correction.json`](./overflow-screenshot-correction.json)
 - 브라우저 종료 기록: [`agent-browser-lifecycle.json`](./agent-browser-lifecycle.json)
 
 ### Mixed item minimum sample
 
 ![Chrome 157 mixed per-item minimum sample](./chrome157-two-fit-mixed-sample.png)
 
-### Visible text overflow control
+### 이전 scene 선택과 corrected visible text overflow control
 
-![Chrome 157 zero-cap text overflow sample](./chrome157-two-fit-mixed-overflow-sample.png)
+기존 capture metadata가 선택한 scene `73824`는 pinned zero-cap visible-overflow 입력의 fit positions `[5,6]`과 일치하지 않았다. 수정 근거는 all-zero mask, fit positions `[5,6]`, cap pair `["0px","0%"]`, Grid frame `[0,0,40,220]`, payload overflow `30 CSS px`인 scene `86112`를 지정한다. 원래 캡처와 교정 캡처를 따로 보존한다.
+
+![Chrome 157 zero-cap text overflow scene 86112](./chrome157-two-fit-mixed-overflow-scene-86112.png)
 
 Chrome은 `/opt/homebrew/bin/agent-browser` 0.31.1의 HeadlessChrome 157.0.0.0을 사용했다. Viewport는 `1280×900`, DPR은 1이다. Terminal Browser는 사용하지 않았다. 수집은 `92,160/92,160` scene에서 끝났고 전용 Agent Browser session은 close 뒤 session 목록에서 사라졌다.
 

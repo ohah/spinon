@@ -1,0 +1,107 @@
+{
+  "recordedAtUtc": "2026-12-08T14:13:54.547538+00:00",
+  "repositoryHead": "8de0074ffef12ceb9928baf72729003f58655050",
+  "repositoryTree": "406dce40a6bc6bd9e15b879045d7ae76f52ec4c7",
+  "repositoryBranch": "docs/c11-4-plan-tailnet-sync-pr1409",
+  "workingTreeStatus": {
+    "entryCount": 29960,
+    "sha256": "8e4da76f1f99f3e0e1e7e2f260d1bb7c49839117491858a35eefb3b921c1fa0b",
+    "counts": {
+      "modified": 3,
+      "added_or_untracked": 29931,
+      "deleted": 26,
+      "renamed_or_other": 0
+    },
+    "snapshotInput": "excluded; git archive of committed HEAD only"
+  },
+  "sourceSnapshot": {
+    "path": "/tmp/spinon-c114-current-source-8de0074ffef",
+    "method": "git archive --format=tar HEAD; no .git directory; user worktree changes excluded",
+    "commit": "8de0074ffef12ceb9928baf72729003f58655050",
+    "tree": "406dce40a6bc6bd9e15b879045d7ae76f52ec4c7"
+  },
+  "rust": {
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5",
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "activeToolchain": "1.100.0-aarch64-apple-darwin (overridden by environment variable RUSTUP_TOOLCHAIN)",
+    "target": "aarch64-apple-darwin"
+  },
+  "test": {
+    "package": "spinon-runtime",
+    "selector": "parsed_root_html_one_fit_row_span_itemwise_mixed_minimum_matches_all_120960_chrome_scenes",
+    "command": "cargo test --locked -p spinon-runtime --lib --features c11-4-grid-track-sizing-fixture-test parsed_root_html_one_fit_row_span_itemwise_mixed_minimum_matches_all_120960_chrome_scenes -- --nocapture --test-threads=1",
+    "cargoFeatures": "explicit c11-4-grid-track-sizing-fixture-test",
+    "packageFeatureDefinitions": {
+      "c04-12-root-html-block-paint-fixture-test": [],
+      "c04-12-root-html-text-paint-fixture-test": [
+        "c04-12-root-html-block-paint-fixture-test",
+        "spinon-style-to-layout/c04-12-root-html-text-paint-fixture-test"
+      ],
+      "c11-1-grid-column-flow-mixed-cross-axis-fixture-test": [],
+      "c11-1-grid-intrinsic-tracks-fixture-test": [],
+      "c11-3-3-grid-implicit-named-lines-fixture-test": [
+        "spinon-style-to-render/c11-3-3-grid-implicit-named-lines-fixture-test"
+      ],
+      "c11-4-grid-track-sizing-fixture-test": [
+        "dep:spinon-image",
+        "spinon-text-layout/c11-4-hyphens-auto-fixture-test",
+        "spinon-text-layout/c11-4-text-transform-unicode-fixture-test",
+        "spinon-style-to-layout/c11-4-grid-track-sizing-fixture-test",
+        "spinon-style-to-render/c11-4-grid-track-sizing-fixture-test"
+      ],
+      "c12-4-worker-stack-residency-test": [],
+      "c12-5-sticky-fixture-test": [
+        "spinon-render/c12-5-sticky-fixture-test",
+        "spinon-style-to-layout/c12-5-sticky-fixture-test",
+        "spinon-style-to-render/c12-5-sticky-fixture-test"
+      ],
+      "c13-1-overflow-clip-worker-test": [
+        "spinon-style-to-render/c13-1-overflow-clip-worker-test"
+      ],
+      "c13-3-gesture-fixture-test": [
+        "spinon-style-to-render/c13-3-gesture-fixture-test"
+      ],
+      "c14-1-live-v8-fixture-test": [],
+      "c19-2-box-paint-opacity-fixture-test": []
+    },
+    "cargoTargetDir": "/tmp/spinon-c114-target-8de0074ffef",
+    "selectorPreflight": "run the same --lib and feature combination with the test harness --list; require exactly one matching test before the full run",
+    "invalidAttempt": "the no-feature invocation exited 0 but selected 0 tests; retained separately and excluded from validation",
+    "featureCompileAttempt": "failed before selector listing because main-tracked test source includes two absent, untracked evidence files; no WIP file was copied into the snapshot"
+  },
+  "inputs": {
+    "Cargo.toml": {
+      "bytes": 397,
+      "sha256": "e267908825488c2f03ea48382ebb5f560bb390a45470cb79a11c8f39245f298a"
+    },
+    "Cargo.lock": {
+      "bytes": 70473,
+      "sha256": "b3930d195221d8bcb10df0914f10e14261bc53ba4fb8a7080d6edbc9829136d9"
+    },
+    "crates/spinon-runtime/Cargo.toml": {
+      "bytes": 1939,
+      "sha256": "5994b64c1b07cda36978424ebb9365ff270c21067ab816208667c4fe4b3ad89f"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum/mixed_minimum/matrix.rs": {
+      "bytes": 9938,
+      "sha256": "d3bcfc89337de9283f7c8da194339e13d9af54aa11e3aa4fa60495e48201d30b"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum/mixed_minimum/source.rs": {
+      "bytes": 10253,
+      "sha256": "8daa7efbc0a19c756e4d3b6875bd56501a5e4b6b82f64f35a80cd952a917b168"
+    },
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum/mixed_minimum/scene.rs": {
+      "bytes": 9418,
+      "sha256": "1f31e05e35a3734e0e79792c2e617d20de63ef7e4eca4fa598ed7bfb4e26ce00"
+    },
+    "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison-2026-11-14/chrome157-one-fit-mixed-observation.ndjson.gz": {
+      "bytes": 4158251,
+      "sha256": "1f2d46320fea6c530261f6ee041988cd9d567d87437c0a40040447f2f5c5abc7"
+    },
+    "tests/fixtures/css/c11/root-html-grid-repeated-text-row-span-one-fit-mixed-auto-minimum-precomparison.html": {
+      "bytes": 11597,
+      "sha256": "62c7b45a23492316cfc351a2679bb09c2cb4aaac56bb879e27999979522fbc4c"
+    }
+  },
+  "executionResult": "no matrix test executed; default-feature command selected 0 tests, and feature-enabled compile failed on missing test inputs"
+}

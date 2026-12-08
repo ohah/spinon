@@ -1,0 +1,30 @@
+{
+  "recordedAtUtc": "2026-12-08T14:12:00Z",
+  "tool": "agent-browser 0.31.1",
+  "url": "https://macstudio.tailed42f2.ts.net/spinon/plan/c11-4-root-html-repeated-text-row-span-one-fit-mixed-auto-minimum.html",
+  "title": "C11.4 · one-fit repeated-text row-span item별 mixed min-height:0|auto - 스피논 문서",
+  "mainHeading": "C11.4 · one-fit repeated-text row-span item별 mixed min-height:0|auto",
+  "mainStatusExcerpt": "상태: bounded 구현 PR #1381 Rebase and merge · 2026-11-14T00:42:53Z · merge SHA 416bd54519269851f07192bfc15a8c539154d866 · RuntimeSession 120,960/120,960 scene · C11.4/C11 미완료 · 공식 완료 78/214 유지",
+  "viewports": [
+    {
+      "name": "desktop",
+      "viewport": { "width": 1440, "height": 900 },
+      "document": { "width": 1440, "height": 6120 },
+      "horizontalOverflow": false,
+      "screenshot": "tailnet-plan-desktop.png",
+      "screenshotPixels": { "width": 1440, "height": 6120 },
+      "sha256": "c5bc6695f55de45d9567b1273a21b3acdc9d5d26d1d0f53c831b1c13315f2510"
+    },
+    {
+      "name": "mobile",
+      "viewport": { "width": 390, "height": 844 },
+      "document": { "width": 390, "height": 10636 },
+      "horizontalOverflow": false,
+      "screenshot": "tailnet-plan-mobile.png",
+      "screenshotPixels": { "width": 390, "height": 10636 },
+      "sha256": "1a5923d6eb0347b4eb8ff0bf7333b9cf5c0ae14c3e4303e28b096529c0cc6fe9"
+    }
+  ],
+  "browserSessionClosed": true,
+  "servedVerification": "served-verification.json"
+}
