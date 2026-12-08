@@ -9,6 +9,11 @@ mod fit_content_span_sizing;
 mod layout_unit_total;
 #[path = "rounding/mixed_minimum.rs"]
 mod mixed_minimum;
+#[path = "rounding/selection.rs"]
+mod selection;
+#[cfg(test)]
+#[path = "rounding/selection_tests.rs"]
+mod selection_tests;
 #[cfg(test)]
 #[path = "rounding/three_fit_sibling.rs"]
 mod three_fit_sibling;
@@ -364,18 +369,6 @@ fn blink_layout_unit_distribute_rows_result(
                     &pre_alignment_sizes,
                     residual_rounding,
                 )?;
-                let fallback_units = blink_layout_unit_distribute_rows_from_stages(
-                    container,
-                    grid_frame,
-                    &pre_alignment_sizes,
-                    &stages.intrinsic_tracks,
-                    &stages.pre_alignment_tracks,
-                    residual_rounding,
-                );
-                #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-                {
-                    fallback_units_for_trace = fallback_units.clone();
-                }
                 let rows_match_trace = |units: &[i64]| {
                     if sum_nonnegative_layout_units(units) != Some(target_total) {
                         return false;
@@ -400,6 +393,28 @@ fn blink_layout_unit_distribute_rows_result(
                     })
                 };
                 let simulation_matches_trace = rows_match_trace(&rows);
+                #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+                let capture_fallback = capture_residual_allocation;
+                #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
+                let capture_fallback = false;
+                let fallback_units = selection::one_fit_fallback_if_needed(
+                    simulation_matches_trace,
+                    capture_fallback,
+                    || {
+                        blink_layout_unit_distribute_rows_from_stages(
+                            container,
+                            grid_frame,
+                            &pre_alignment_sizes,
+                            &stages.intrinsic_tracks,
+                            &stages.pre_alignment_tracks,
+                            residual_rounding,
+                        )
+                    },
+                );
+                #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+                {
+                    fallback_units_for_trace = fallback_units.clone();
+                }
                 let fallback_matches_trace = fallback_units
                     .as_ref()
                     .is_some_and(|units| rows_match_trace(units));
