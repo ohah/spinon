@@ -2158,6 +2158,8 @@ Chrome 158/CRD 독립 기대값, 현재 fixture hash, Rust focused test, Android
 
 ## C11.4 parsed Root HTML one-fit row-span · legacy all-zero/control-auto 회귀 복구
 
+**구현 PR:** [#1407](https://github.com/ohah/spinon/pull/1407) 검토 중.
+
 PR #1381의 one-fit item별 mixed-minimum admission이 기존 PR #1299의 all-zero endpoint를 거부하던 회귀를 제한적으로 복구한다. 기존 1,920 Chrome 157 scene 중 세 implicit-row topology의 authored fit-content 위치 2 또는 3에서만 empty explicit-row control의 computed `min-height:auto`와 모든 span text item의 computed `min-height:0` 조합을 허용한다. Style projection과 direct `LayoutInput` admission이 모두 topology·fit 위치·각 item minimum을 검사한다.
 
 control이 `auto`인 상태에서 span item에 `auto`가 하나라도 있거나 mixed mask인 입력, nonzero/intrinsic/calculated minimum, position 1, six-row position 4–6의 all-zero/control-auto 조합, 다른 fit count/topology는 계속 거부한다. 복구된 endpoint는 신규 automatic-minimum candidate/profile이 아니다. existing sizing calculation, public CSS/JS API, FFI 및 numeric contract `0.1.0`은 바꾸지 않는다.
