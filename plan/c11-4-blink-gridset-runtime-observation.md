@@ -18,11 +18,29 @@
 
 ## 현재 실행 전제와 resource gate
 
-2026-12-09 10:14 KST의 read-only host 표본은 arm64, Xcode 26.2 build 17C52, `/System/Volumes/Data` 가용 `75,367,492 KiB`(약 `71.91 GiB`), APFS container free `77,176,311,808 bytes`(약 `77.18 GB`)다. repo-local `build/depot_tools`는 revision `41c9bd890277c2f551499d171d215dfdf5dab97d`에서 clean이고 `fetch --help`는 exit 0이다. `fetch`, `autoninja`, `gn`, `ninja` launcher는 repo-local에 있으나 PATH에서는 찾지 못했다. 상세 표본은 [host resource snapshot](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass02.md)에 둔다.
+2026-12-09 13:36 KST의 read-only host 표본은 arm64, Xcode 26.2 build 17C52, `/System/Volumes/Data` 가용 `76,337,696 KiB`(약 `72.80 GiB`), APFS container free `78,169,800,704 bytes`(약 `78.17 GB`)다. repo-local `build/depot_tools`는 revision `41c9bd890277c2f551499d171d215dfdf5dab97d`에서 clean이다. 상세 표본은 [host resource snapshot](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass03.md)에 둔다.
 
 이 free-space 표본은 Chromium source fetch 또는 빌드 허가가 아니다. 고정 macOS·arm64·GN args·target에 대한 source/DEPS 크기, `content_shell` peak intermediate/output, 보존할 baseline·계측 binary와 trace 크기 및 별도 reserve가 측정되지 않았다. 이 값을 같은 target의 재현 가능한 근거로 계산하지 못하면 fetch·GN generation·build를 시작하지 않는다. 저장 공간 확보를 위해 Spinon source/evidence, V8, simulator 또는 다른 프로젝트 데이터를 지우지 않는다.
 
 고정 revision의 [macOS Chromium 빌드 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac_build_instructions.md)는 Xcode·SDK와 build setup을 설명하지만 이 target의 peak 공간을 보증하지 않는다. [Content Shell 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/testing/web_tests_in_content_shell.md)는 실행과 CDP 연결을, 같은 revision의 [GN target 정의](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/content/shell/BUILD.gn)는 macOS target을 설명한다. WPT 실행에 필요한 `blink_tests`는 이 계획의 단순 Content Shell 진단 target과 구분한다. Content Shell은 Chrome oracle를 대체하지 않는다.
+
+### 고정 진단 빌드 프로필
+
+resource 산정과 실행 결과가 서로 다른 빌드 구성을 가리키지 않도록 Chromium revision `6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f`에서 다음 프로필을 고정한다.
+
+```gn
+target_os = "mac"
+target_cpu = "arm64"
+is_debug = true
+is_component_build = true
+symbol_level = 1
+is_official_build = false
+is_chrome_branded = false
+```
+
+대상은 `//content/shell:content_shell`이다. GN 출력 경로는 `out/C11BlinkObserve`로 고정한다. `symbol_level = 1`은 최소 backtrace 심볼을 남기며, trace에는 진단할 상태값을 별도로 기록한다. 공식 macOS 안내가 명시한 기본 Debug/component 구성을 기준으로 하고, host의 기본값에 기대던 OS·CPU도 명시한다. 이 GN 프로필은 공간 예산이나 빌드 허가가 아니다. 각 인자는 pinned [macOS 빌드 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac_build_instructions.md), [macOS 디버깅 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac/debugging.md), [GN 기본 설정](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/build/config/BUILDCONFIG.gn), [Content Shell target](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/content/shell/BUILD.gn)에 고정한다.
+
+현재 공개된 pinned 안내에서 이 프로필의 source/DEPS checkout bytes나 clean `content_shell` build peak은 찾지 못했다. 특히 다른 OS·다른 GN args·다른 revision의 Chromium 수치를 이 Mac target 예산으로 대입하지 않는다. 동일 프로필의 재현 가능한 byte 측정과 보존 binary·trace 크기 및 별도 reserve가 확보될 때까지 fetch·GN generation·build는 닫혀 있다.
 
 ## 고정 source 조사와 계측 준비
 
@@ -68,7 +86,7 @@ Chrome oracle와 pinned Content Shell은 별도 실행물로 기록한다. 먼�
 ## 실행 절차
 
 1. read-only host snapshot을 갱신하고 main fixture hash를 확인한다. Chrome oracle의 실제 binary를 식별한 뒤 scene 후보·입력·geometry manifest를 새로 생성한다. mismatch subset과 positive control이 재현되지 않으면 여기서 멈춘다.
-2. `content_shell` 후보의 source/DEPS, 정확한 GN args, target peak, 보존 artifacts와 local reserve를 각각 바이트 단위 근거로 예산화한다. 근거가 없거나 현재 가용 공간이 peak와 reserve보다 작으면 source fetch를 시작하지 않는다.
+2. 고정한 `out/C11BlinkObserve` GN args와 `//content/shell:content_shell` target을 기준으로 source/DEPS bytes, target peak, 보존 artifacts와 local reserve를 각각 바이트 단위 근거로 예산화한다. 근거가 없거나 현재 가용 공간이 peak와 reserve보다 작으면 source fetch를 시작하지 않는다.
 3. gate 통과 뒤 Spinon checkout 바깥의 고유 경로에 pinned Chromium source를 가져온다. source·DEPS·toolchain manifest 및 clean state를 기록한다.
 4. pinned source에서 정적 source-site inventory를 만들고 scene fixture와 연결한다. 계측하지 않은 Content Shell baseline을 빌드해 Chrome oracle의 모든 manifest scene과 geometry parity를 확인한다. 하나라도 다르면 관측을 멈춘다.
 5. inventory와 runtime event schema를 고정한 다음 필요한 지점만 임시 계측한다. patch hash를 기록하고 동일 revision의 계측 binary를 만든다. Inventory 밖 sizing mutation을 발견하면 build 전에 계획과 20관점 검토를 갱신한다.
@@ -108,3 +126,4 @@ Android/iOS, GPU pixel readback, WPT, 전체 Grid 적합성은 이 진단의 완
 - [2026-12-02 target/resource 20관점 검토](c11-4-blink-gridset-runtime-observation-plan-review-pass03-20.md)
 - [2026-12-09 main 근거·실행 입력 정합성 20관점 검토](c11-4-blink-gridset-runtime-observation-plan-review-pass04-20.md)
 - [2026-12-09 pass01 결과·다음 gate 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass05-20.md)
+- [2026-12-09 고정 GN 프로필·resource gate 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass06-20.md)
