@@ -1,0 +1,332 @@
+{
+  "schema": "spinon.tailnet.selected-doc-build/v1",
+  "status": "passed",
+  "rspressVersion": "2.0.22",
+  "command": "mise exec -- ./packages/docs/node_modules/.bin/rspress build --config build/spinon-tailnet-c11-4-blink-observation-pass01/rspress.config.ts",
+  "selectedRoot": "build/spinon-tailnet-c11-4-blink-observation-pass01/root",
+  "selectedRootFileCount": 39,
+  "renderedMarkdownHtmlRouteCount": 20,
+  "requiredRenderedRoutes": [
+    "STATUS.html",
+    "plan/c11-4-blink-gridset-runtime-observation.html",
+    "plan/c11-4-blink-gridset-runtime-observation-plan-review-pass05-20.html",
+    "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/README.html",
+    "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/runtime-evidence-review-pass01-20.html",
+    "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/pr-diff-review-30.html"
+  ],
+  "handAuthoredRoadmap": {
+    "source": "spec/public/roadmap.html",
+    "copiedAfterBuild": true,
+    "route": "roadmap.html",
+    "bytes": 702462,
+    "sha256": "ef02c2449794d8de804b86ee60efbbfe9e76e52379cdc9c15d2d5663516c40a9"
+  },
+  "fullWorkspaceBuild": {
+    "status": "failed",
+    "reason": "RSPress dead-link validation reported broken links in other workspace evidence documents; this does not establish a full-site build pass."
+  },
+  "rootFiles": [
+    {
+      "path": "0008-css-compatibility.md",
+      "bytes": 23569,
+      "sha256": "51541c4a9a2d545a7c38bc737a83caedbc96d2d33443cf58adede8df5fb3de9a"
+    },
+    {
+      "path": "STATUS.md",
+      "bytes": 802847,
+      "sha256": "2011cc014f59f9993e658d70a82696f03c7d295e10b38e3a72bbdcd05451e1a4"
+    },
+    {
+      "path": "icon.svg",
+      "bytes": 638,
+      "sha256": "157bca1c0f7737285f850a5879932513679bfd4d615c44f38367c895b2da99d9"
+    },
+    {
+      "path": "internal/0059-c11-grid-layout.md",
+      "bytes": 637946,
+      "sha256": "986a2a9c1d02fcdaa10b115d39e2622e822cfbc06e44d4cefa27d046d214429c"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/README.md",
+      "bytes": 6106,
+      "sha256": "d3e2aa764aa978c39dca851c470cf49f060606b1f5aaf2b43d3a181bc3a8f8c8"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/agent-browser-lifecycle.json",
+      "bytes": 161,
+      "sha256": "8b380b500ee81c3de7fb5326bbadf2f60b1649327e5435fbfd85988d2c06528c"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/build-runtime-sample.py",
+      "bytes": 5365,
+      "sha256": "f8922e3a973f48a58872a51fa08d00a9af37dc7fbbcc36fbf81b048ab349f079"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/capture-chrome.mjs",
+      "bytes": 10305,
+      "sha256": "b68ee2eec8a14ad2e68050507e2a10429e5cc20bfb9985cfbe73b8c0619b381a"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/capture-manifest.json",
+      "bytes": 3079,
+      "sha256": "15311d6a14e8887771bc67814afb9decd6bb53ba5c903aca5411d6161d41e491"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/chrome157-four-fit-mixed-observation.ndjson.gz",
+      "bytes": 4964272,
+      "sha256": "b9a575b1ab672942f2a1e0a42e4dff69a377473d4deecb9c434d4b0af8b4d068"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/chrome157-four-fit-mixed-sample.png",
+      "bytes": 19173,
+      "sha256": "047691fbe860edb197abe6c57aac921f7cef533774e27aa81ac84b43f5618919"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/pr-diff-review-30.md",
+      "bytes": 6097,
+      "sha256": "5fa4a744e4d1dd1ca68bf2054eb43270ea0799c95a30ef8967c1904394dacc9f"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/runtime-candidate-diff-pass01.json",
+      "bytes": 23764,
+      "sha256": "5b4dab4f09c700ca97d298398cc725b8c75e360ab75d4a0fca5546ef3fae037f"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/runtime-candidate-verification-pass01.json",
+      "bytes": 865,
+      "sha256": "a3d6e3976170db7741f8ee0a539ff44474c63481199a2e80909351efd156ad42"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/runtime-evidence-review-pass01-20.md",
+      "bytes": 4380,
+      "sha256": "366691308bb04daef3fbeedbd2b7cad216791bbc76c3db0a05e9e7c18fd82c2a"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/runtime-matrix-3840.ndjson.gz",
+      "bytes": 156191,
+      "sha256": "d449a24e62e7495aea2ecc5fe169dd0af547991872b177c1336d37d452ae410c"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/verification.json",
+      "bytes": 4016,
+      "sha256": "d03007fd4fb1a2fef03139d682a44c0396e4028fe116073dd590325e64a0471f"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/verify-chrome-matrix.py",
+      "bytes": 25489,
+      "sha256": "122c9b9e03ea4326d260a2fb4d196a26183a92b96e2cf37842af35f55a2e5782"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/verify-runtime-candidates.py",
+      "bytes": 7384,
+      "sha256": "9a3f78f51bfd414b9c2a806369759c7769e88434534342c889dca265d2129845"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/verify-runtime-sample.py",
+      "bytes": 6455,
+      "sha256": "7762c5d4f5e68d080e40defd1c5dbabba4caf0ec3a65ebd03a6801c45cfad9b7"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass02.md",
+      "bytes": 1026,
+      "sha256": "9a62655e85fd42a81cd10601ba1d35e1e71acd06c5113f48db10a431770ea6a4"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/pr-diff-review-30-pass02.md",
+      "bytes": 5313,
+      "sha256": "7bf82e6be000c024afa63e9ca5fe937a5a6c48a793055dabd9e2a5782f1dc610"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/pr-diff-review-30.md",
+      "bytes": 5086,
+      "sha256": "36e0d003e168eb8b0265e0eee61a8e3cd58bf1841dcbb4f749261373f5620648"
+    },
+    {
+      "path": "logo.svg",
+      "bytes": 568,
+      "sha256": "9b9c051c9b800b929b97c46f03516b442da02a4e5d678aac0a13dab5094e4927"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-20.md",
+      "bytes": 8138,
+      "sha256": "0fffe7c2ce0ee25f06d2f56fc148f0dee443e4295e1e2aa9aacd5b8d679b29c3"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-2026-12-09-20.md",
+      "bytes": 5285,
+      "sha256": "bc3928501eddf7d7f877cbe1b5894e7e79d5b8d0255ecf1c715d8100007902e8"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-pass02-20.md",
+      "bytes": 5688,
+      "sha256": "f0ca21f13e6619a7fd0084a10dbf73c5b5848a03e473c542e0d205198f5fc8b5"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-pass03-20.md",
+      "bytes": 6264,
+      "sha256": "3279e53a3b67a80196c8965664d9875b90d4d439d7cb5f9afcde0ac346e13109"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-pass04-20.md",
+      "bytes": 3968,
+      "sha256": "ccd51d7948431fac33d0bc61b79afb4d45091b6c4c53fa1665abcdbafda01ee8"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-pass05-20.md",
+      "bytes": 4054,
+      "sha256": "dba662b6ce15975aad764ef37cf723c55306db4a05cb86424b7341932cd4f49e"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation.md",
+      "bytes": 14425,
+      "sha256": "83c16c657940172f80bb47f33b444d6c4ab6e23d5e2cded96f176cfc0923e54b"
+    },
+    {
+      "path": "plan/c11-4-root-html-repeated-text-row-span-four-fit-mixed-auto-minimum.md",
+      "bytes": 12863,
+      "sha256": "f34a8d821841e6834331518eba760172a9ecb9888a67f56bda5f18db7bf0df4a"
+    },
+    {
+      "path": "public/icon.svg",
+      "bytes": 638,
+      "sha256": "157bca1c0f7737285f850a5879932513679bfd4d615c44f38367c895b2da99d9"
+    },
+    {
+      "path": "public/logo.svg",
+      "bytes": 568,
+      "sha256": "9b9c051c9b800b929b97c46f03516b442da02a4e5d678aac0a13dab5094e4927"
+    },
+    {
+      "path": "public/roadmap.html",
+      "bytes": 702462,
+      "sha256": "ef02c2449794d8de804b86ee60efbbfe9e76e52379cdc9c15d2d5663516c40a9"
+    },
+    {
+      "path": "public/roadmap.svg",
+      "bytes": 4835,
+      "sha256": "825a0a1bda6aa73ca0b36c096bc7ae3d2620f91255d50e46c11d3bbfc80a72ca"
+    },
+    {
+      "path": "roadmap.svg",
+      "bytes": 4835,
+      "sha256": "825a0a1bda6aa73ca0b36c096bc7ae3d2620f91255d50e46c11d3bbfc80a72ca"
+    },
+    {
+      "path": "spec/STATUS.md",
+      "bytes": 802847,
+      "sha256": "2011cc014f59f9993e658d70a82696f03c7d295e10b38e3a72bbdcd05451e1a4"
+    },
+    {
+      "path": "spec/internal/0059-c11-grid-layout.md",
+      "bytes": 637946,
+      "sha256": "986a2a9c1d02fcdaa10b115d39e2622e822cfbc06e44d4cefa27d046d214429c"
+    }
+  ],
+  "htmlRoutes": [
+    {
+      "path": "0008-css-compatibility.html",
+      "bytes": 54342,
+      "sha256": "6fa9fdffa2fd78ff30d66afba6615b2881537f175b45edd538fb63582f3bcb63"
+    },
+    {
+      "path": "404.html",
+      "bytes": 8512,
+      "sha256": "cab4e481c16bf9cce58e49f049c497b63bf50662d509db02ab072bc33d3de3fd"
+    },
+    {
+      "path": "STATUS.html",
+      "bytes": 976059,
+      "sha256": "c07b74a72fe991dc51525b628411d5af1168476439b8ba067633a2b1ce3e2755"
+    },
+    {
+      "path": "internal/0059-c11-grid-layout.html",
+      "bytes": 905099,
+      "sha256": "9f9b695dd6445f3a35ce85448f34d5b7dcfce2ad94f0c0c4533a10c640cd559c"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/README.html",
+      "bytes": 32342,
+      "sha256": "86b1727c356c22c413cdf26f01925ff2416b5af0b5d23a5f94500565ab8f9a36"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/pr-diff-review-30.html",
+      "bytes": 32498,
+      "sha256": "ad15a3a7a5356bd028959316e56fc77419c02be0e5060ba08b31bfdafdad892a"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/runtime-evidence-review-pass01-20.html",
+      "bytes": 29726,
+      "sha256": "5845b0e802030d6e895dd9c8b7694d7766eba16b51e102820e4ea52ee96cf266"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass02.html",
+      "bytes": 25398,
+      "sha256": "4e49e091c2aa690ce328901eef25be531e03dcb09da89d4f17b91601408286d4"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/pr-diff-review-30-pass02.html",
+      "bytes": 32117,
+      "sha256": "d214397676d831079e7200ef62bdb9fdf63214dddb762bd093f6f3ba6b276b74"
+    },
+    {
+      "path": "internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/pr-diff-review-30.html",
+      "bytes": 31004,
+      "sha256": "e98e2e243c6739361502130fc097ef8572b5beb08bf793cdfc28f6d057900aee"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-20.html",
+      "bytes": 35654,
+      "sha256": "fa66b89ba7f5d6bba001745687f1e0dfa6287d89346248ea0f07d3ea6cb5947e"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-2026-12-09-20.html",
+      "bytes": 31414,
+      "sha256": "be5e965d09312bb6c19ee9d482c02dec626a0cbe35b98f9b5f255937d9fecd7d"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-pass02-20.html",
+      "bytes": 31851,
+      "sha256": "1edb12e562517723149477e8131c0f09e56f61f685cf43525855162fa0d2a914"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-pass03-20.html",
+      "bytes": 32447,
+      "sha256": "d042ddc453102b5c1b1b41e70e5f39d6bb549d352d172a4757a90ea0054eb47b"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-pass04-20.html",
+      "bytes": 29717,
+      "sha256": "529b9937f9fbbad88933d1d403e7fd93e883bb02c7690ce9f239274639d4b441"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation-plan-review-pass05-20.html",
+      "bytes": 29144,
+      "sha256": "84eef26f39bb31f5e161a867649acb7b1c5b2c02c04a851a3b0def73141b3a75"
+    },
+    {
+      "path": "plan/c11-4-blink-gridset-runtime-observation.html",
+      "bytes": 43705,
+      "sha256": "7264c0447687188e6cca667afbc1679b0de116313a5c1f82d6aa9897341a22ca"
+    },
+    {
+      "path": "plan/c11-4-root-html-repeated-text-row-span-four-fit-mixed-auto-minimum.html",
+      "bytes": 42599,
+      "sha256": "28125e833f3bbed23b3e3f49dae2b242c509ca2f77f79bc73b426d3299cd76b3"
+    },
+    {
+      "path": "roadmap.html",
+      "bytes": 702462,
+      "sha256": "ef02c2449794d8de804b86ee60efbbfe9e76e52379cdc9c15d2d5663516c40a9"
+    },
+    {
+      "path": "spec/STATUS.html",
+      "bytes": 976744,
+      "sha256": "000f6a8f94765277baf52f8c061971ecb866c7049869aeda4807f4b7319b9888"
+    },
+    {
+      "path": "spec/internal/0059-c11-grid-layout.html",
+      "bytes": 905114,
+      "sha256": "c461c0d92ede7d5690d2cfa37b7eb14f53ed962ef7a7a2c571297c176aa2e0a9"
+    }
+  ]
+}

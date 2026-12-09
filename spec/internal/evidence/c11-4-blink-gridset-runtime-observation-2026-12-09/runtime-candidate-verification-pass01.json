@@ -1,0 +1,17 @@
+{
+  "schema": "spinon.c11-4.blink-gridset-runtime-candidate-verification/v1",
+  "status": "candidate-artifact-consistency-verified",
+  "oracleSha256": "b9a575b1ab672942f2a1e0a42e4dff69a377473d4deecb9c434d4b0af8b4d068",
+  "runtimeSampleSha256": "d449a24e62e7495aea2ecc5fe169dd0af547991872b177c1336d37d452ae410c",
+  "testSourceSha256": "5144312c8b703748d3a5181f0b022cb911d112b6313f1c27e9e5dc27ceeaf35c",
+  "oracleScenes": 138240,
+  "runtimeInputSampleScenes": 3840,
+  "candidateRecordsValidated": 20,
+  "candidateDeltaLayoutUnits": {
+    "1": 14,
+    "-1": 6
+  },
+  "rawRuntimeDiagnosticOutputPreserved": false,
+  "runtimeMismatchIndependentReproduction": false,
+  "interpretation": "Chrome expected geometry, scene mapping, hashes and candidate arithmetic are valid. This check does not rerun RuntimeSession or independently reproduce the recorded actual values."
+}
