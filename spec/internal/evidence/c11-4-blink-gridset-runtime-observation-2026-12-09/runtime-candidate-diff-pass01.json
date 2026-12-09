@@ -1,0 +1,1035 @@
+{
+  "schema": "spinon.c11-4.blink-gridset-observation-runtime-candidates/v1",
+  "capturedAtUtc": "2026-12-09",
+  "status": "diagnostic-candidates-only",
+  "baseline": {
+    "originMain": "c5e81c17537e15e7fb94e2e290ae015744b24660",
+    "fixturePath": "tests/fixtures/css/c11/root-html-grid-repeated-text-row-span-four-fit-mixed-auto-minimum-precomparison.html",
+    "fixtureSha256": "66593c91c6861a227afec578f4d9b3cde2d27d87e396462c6ca63a7b374f0e6b",
+    "chromeVersion": "Google Chrome for Testing 157.0.8103.79",
+    "chromeBinarySha256": "daea712798310e5618a067d1d0de7cb22ec2e4a20e5cbbd8ce0a31b3dc89c96a",
+    "fullOraclePath": "chrome157-four-fit-mixed-observation.ndjson.gz",
+    "fullOracleSha256": "b9a575b1ab672942f2a1e0a42e4dff69a377473d4deecb9c434d4b0af8b4d068",
+    "runtimeSamplePath": "runtime-matrix-3840.ndjson.gz",
+    "runtimeSampleSha256": "d449a24e62e7495aea2ecc5fe169dd0af547991872b177c1336d37d452ae410c",
+    "runtimeSampleCount": 3840
+  },
+  "runtimeComparison": {
+    "testSourcePath": "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/matrix.rs",
+    "testSourceSha256BeforeAndAfterTemporaryDiagnostic": "5144312c8b703748d3a5181f0b022cb911d112b6313f1c27e9e5dc27ceeaf35c",
+    "feature": "c11-4-grid-track-sizing-fixture-test",
+    "temporaryDiagnostic": {
+      "sampledScenes": 3840,
+      "matched": 3820,
+      "mismatched": 20,
+      "elapsedSeconds": 408.6,
+      "rawStdoutRedirectedToFile": false
+    },
+    "mismatchDeltaCountsLayoutUnits": {
+      "1": 14,
+      "-1": 6
+    },
+    "mismatches": [
+      {
+        "sampleIndex": 68,
+        "sceneIndex": 68,
+        "item": "C",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 70.015625,
+        "chromeExpectedCssPx": 70,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(0px) fit-content(10px) fit-content(20%) fit-content(30px) min-content auto",
+        "topology": "span2Span3Six-forward",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "start",
+        "fitPositions": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "fitCaps": [
+          "0px",
+          "10px",
+          "20%",
+          "30px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          0,
+          10,
+          30,
+          13.3281,
+          26.6719,
+          0
+        ],
+        "chromeItemFrame": [
+          0,
+          20,
+          40,
+          70
+        ]
+      },
+      {
+        "sampleIndex": 84,
+        "sceneIndex": 84,
+        "item": "D",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 40.015625,
+        "chromeExpectedCssPx": 40,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(0px) fit-content(10px) fit-content(20%) fit-content(30px) min-content auto",
+        "topology": "span2Span3Six-reverse",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "start",
+        "fitPositions": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "fitCaps": [
+          "0px",
+          "10px",
+          "20%",
+          "30px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          0,
+          10,
+          30,
+          13.3281,
+          26.6719,
+          0
+        ],
+        "chromeItemFrame": [
+          0,
+          50,
+          40,
+          40
+        ]
+      },
+      {
+        "sampleIndex": 164,
+        "sceneIndex": 164,
+        "item": "C",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 70.015625,
+        "chromeExpectedCssPx": 70,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(0px) fit-content(10px) fit-content(20%) fit-content(30px) min-content auto",
+        "topology": "span2Span3Six-forward",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "stretch",
+        "fitPositions": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "fitCaps": [
+          "0px",
+          "10px",
+          "20%",
+          "30px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          0,
+          10,
+          30,
+          13.3281,
+          26.6719,
+          130
+        ],
+        "chromeItemFrame": [
+          0,
+          20,
+          40,
+          70
+        ]
+      },
+      {
+        "sampleIndex": 180,
+        "sceneIndex": 180,
+        "item": "C",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 70.015625,
+        "chromeExpectedCssPx": 70,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(0px) fit-content(10px) fit-content(20%) fit-content(30px) min-content auto",
+        "topology": "span2Span3Six-reverse",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "stretch",
+        "fitPositions": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "fitCaps": [
+          "0px",
+          "10px",
+          "20%",
+          "30px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          0,
+          10,
+          30,
+          13.3281,
+          26.6719,
+          130
+        ],
+        "chromeItemFrame": [
+          0,
+          20,
+          40,
+          70
+        ]
+      },
+      {
+        "sampleIndex": 837,
+        "sceneIndex": 30021,
+        "item": "C",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 46.671875,
+        "chromeExpectedCssPx": 46.65625,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(10px) fit-content(0px) min-content fit-content(20%) fit-content(30px) auto",
+        "topology": "span2Span3Six-forward",
+        "minimumMask": 5,
+        "autoItems": [
+          "A",
+          "C"
+        ],
+        "alignContent": "start",
+        "fitPositions": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "fitCaps": [
+          "10px",
+          "0px",
+          "20%",
+          "30px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          30,
+          30,
+          10,
+          18.3281,
+          18.3281,
+          3.34375
+        ],
+        "chromeItemFrame": [
+          0,
+          70,
+          40,
+          46.65625
+        ]
+      },
+      {
+        "sampleIndex": 853,
+        "sceneIndex": 30037,
+        "item": "D",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 40.015625,
+        "chromeExpectedCssPx": 40,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(10px) fit-content(0px) min-content fit-content(20%) fit-content(30px) auto",
+        "topology": "span2Span3Six-reverse",
+        "minimumMask": 5,
+        "autoItems": [
+          "A",
+          "C"
+        ],
+        "alignContent": "start",
+        "fitPositions": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "fitCaps": [
+          "10px",
+          "0px",
+          "20%",
+          "30px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          30,
+          30,
+          10,
+          18.3281,
+          18.3281,
+          3.34375
+        ],
+        "chromeItemFrame": [
+          0,
+          80,
+          40,
+          40
+        ]
+      },
+      {
+        "sampleIndex": 933,
+        "sceneIndex": 30117,
+        "item": "C",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 46.671875,
+        "chromeExpectedCssPx": 46.65625,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(10px) fit-content(0px) min-content fit-content(20%) fit-content(30px) auto",
+        "topology": "span2Span3Six-forward",
+        "minimumMask": 5,
+        "autoItems": [
+          "A",
+          "C"
+        ],
+        "alignContent": "stretch",
+        "fitPositions": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "fitCaps": [
+          "10px",
+          "0px",
+          "20%",
+          "30px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          30,
+          30,
+          10,
+          18.3281,
+          18.3281,
+          103.344
+        ],
+        "chromeItemFrame": [
+          0,
+          70,
+          40,
+          46.65625
+        ]
+      },
+      {
+        "sampleIndex": 949,
+        "sceneIndex": 30133,
+        "item": "C",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 46.671875,
+        "chromeExpectedCssPx": 46.65625,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(10px) fit-content(0px) min-content fit-content(20%) fit-content(30px) auto",
+        "topology": "span2Span3Six-reverse",
+        "minimumMask": 5,
+        "autoItems": [
+          "A",
+          "C"
+        ],
+        "alignContent": "stretch",
+        "fitPositions": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "fitCaps": [
+          "10px",
+          "0px",
+          "20%",
+          "30px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          30,
+          30,
+          10,
+          18.3281,
+          18.3281,
+          103.344
+        ],
+        "chromeItemFrame": [
+          0,
+          70,
+          40,
+          46.65625
+        ]
+      },
+      {
+        "sampleIndex": 1221,
+        "sceneIndex": 38469,
+        "item": "D",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 40.015625,
+        "chromeExpectedCssPx": 40,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(0px) fit-content(30px) min-content fit-content(20%) auto fit-content(10px)",
+        "topology": "span2Span3Six-forward",
+        "minimumMask": 5,
+        "autoItems": [
+          "A",
+          "C"
+        ],
+        "alignContent": "start",
+        "fitPositions": [
+          1,
+          2,
+          4,
+          6
+        ],
+        "fitCaps": [
+          "0px",
+          "30px",
+          "20%",
+          "10px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          30,
+          30,
+          10,
+          18.3281,
+          18.3438,
+          3.32812
+        ],
+        "chromeItemFrame": [
+          0,
+          80,
+          40,
+          40
+        ]
+      },
+      {
+        "sampleIndex": 1237,
+        "sceneIndex": 38485,
+        "item": "D",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 40.015625,
+        "chromeExpectedCssPx": 40,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(0px) fit-content(30px) min-content fit-content(20%) auto fit-content(10px)",
+        "topology": "span2Span3Six-reverse",
+        "minimumMask": 5,
+        "autoItems": [
+          "A",
+          "C"
+        ],
+        "alignContent": "start",
+        "fitPositions": [
+          1,
+          2,
+          4,
+          6
+        ],
+        "fitCaps": [
+          "0px",
+          "30px",
+          "20%",
+          "10px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          30,
+          30,
+          10,
+          18.3281,
+          18.3438,
+          3.32812
+        ],
+        "chromeItemFrame": [
+          0,
+          80,
+          40,
+          40
+        ]
+      },
+      {
+        "sampleIndex": 1317,
+        "sceneIndex": 38565,
+        "item": "C",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 146.65625,
+        "chromeExpectedCssPx": 146.671875,
+        "deltaCssPx": -0.015625,
+        "deltaLayoutUnits": -1,
+        "trackList": "fit-content(0px) fit-content(30px) min-content fit-content(20%) auto fit-content(10px)",
+        "topology": "span2Span3Six-forward",
+        "minimumMask": 5,
+        "autoItems": [
+          "A",
+          "C"
+        ],
+        "alignContent": "stretch",
+        "fitPositions": [
+          1,
+          2,
+          4,
+          6
+        ],
+        "fitCaps": [
+          "0px",
+          "30px",
+          "20%",
+          "10px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          30,
+          30,
+          10,
+          18.3281,
+          118.344,
+          3.32812
+        ],
+        "chromeItemFrame": [
+          0,
+          70,
+          40,
+          146.671875
+        ]
+      },
+      {
+        "sampleIndex": 1333,
+        "sceneIndex": 38581,
+        "item": "C",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 146.65625,
+        "chromeExpectedCssPx": 146.671875,
+        "deltaCssPx": -0.015625,
+        "deltaLayoutUnits": -1,
+        "trackList": "fit-content(0px) fit-content(30px) min-content fit-content(20%) auto fit-content(10px)",
+        "topology": "span2Span3Six-reverse",
+        "minimumMask": 5,
+        "autoItems": [
+          "A",
+          "C"
+        ],
+        "alignContent": "stretch",
+        "fitPositions": [
+          1,
+          2,
+          4,
+          6
+        ],
+        "fitCaps": [
+          "0px",
+          "30px",
+          "20%",
+          "10px"
+        ],
+        "tail": [
+          "min-content",
+          "auto"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          30,
+          30,
+          10,
+          18.3281,
+          118.344,
+          3.32812
+        ],
+        "chromeItemFrame": [
+          0,
+          70,
+          40,
+          146.671875
+        ]
+      },
+      {
+        "sampleIndex": 1412,
+        "sceneIndex": 50564,
+        "item": "C",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 60.015625,
+        "chromeExpectedCssPx": 60,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(10px) fit-content(30px) auto min-content fit-content(0px) fit-content(20%)",
+        "topology": "span2Span3Six-forward",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "start",
+        "fitPositions": [
+          1,
+          2,
+          5,
+          6
+        ],
+        "fitCaps": [
+          "10px",
+          "30px",
+          "0px",
+          "20%"
+        ],
+        "tail": [
+          "auto",
+          "min-content"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          10,
+          30,
+          20,
+          26.6562,
+          13.3438,
+          0
+        ],
+        "chromeItemFrame": [
+          0,
+          50,
+          40,
+          60
+        ]
+      },
+      {
+        "sampleIndex": 1428,
+        "sceneIndex": 50580,
+        "item": "D",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 40.015625,
+        "chromeExpectedCssPx": 40,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "fit-content(10px) fit-content(30px) auto min-content fit-content(0px) fit-content(20%)",
+        "topology": "span2Span3Six-reverse",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "start",
+        "fitPositions": [
+          1,
+          2,
+          5,
+          6
+        ],
+        "fitCaps": [
+          "10px",
+          "30px",
+          "0px",
+          "20%"
+        ],
+        "tail": [
+          "auto",
+          "min-content"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          10,
+          30,
+          20,
+          26.6562,
+          13.3438,
+          0
+        ],
+        "chromeItemFrame": [
+          0,
+          70,
+          40,
+          40
+        ]
+      },
+      {
+        "sampleIndex": 1508,
+        "sceneIndex": 50660,
+        "item": "B",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 159.984375,
+        "chromeExpectedCssPx": 160,
+        "deltaCssPx": -0.015625,
+        "deltaLayoutUnits": -1,
+        "trackList": "fit-content(10px) fit-content(30px) auto min-content fit-content(0px) fit-content(20%)",
+        "topology": "span2Span3Six-forward",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "stretch",
+        "fitPositions": [
+          1,
+          2,
+          5,
+          6
+        ],
+        "fitCaps": [
+          "10px",
+          "30px",
+          "0px",
+          "20%"
+        ],
+        "tail": [
+          "auto",
+          "min-content"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          10,
+          30,
+          130,
+          26.6562,
+          13.3438,
+          0
+        ],
+        "chromeItemFrame": [
+          0,
+          20,
+          40,
+          160
+        ]
+      },
+      {
+        "sampleIndex": 1524,
+        "sceneIndex": 50676,
+        "item": "D",
+        "componentIndex": 1,
+        "component": "y",
+        "actualCssPx": 179.984375,
+        "chromeExpectedCssPx": 180,
+        "deltaCssPx": -0.015625,
+        "deltaLayoutUnits": -1,
+        "trackList": "fit-content(10px) fit-content(30px) auto min-content fit-content(0px) fit-content(20%)",
+        "topology": "span2Span3Six-reverse",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "stretch",
+        "fitPositions": [
+          1,
+          2,
+          5,
+          6
+        ],
+        "fitCaps": [
+          "10px",
+          "30px",
+          "0px",
+          "20%"
+        ],
+        "tail": [
+          "auto",
+          "min-content"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          10,
+          30,
+          130,
+          26.6562,
+          13.3438,
+          0
+        ],
+        "chromeItemFrame": [
+          0,
+          180,
+          40,
+          40
+        ]
+      },
+      {
+        "sampleIndex": 2948,
+        "sceneIndex": 103556,
+        "item": "C",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 70.015625,
+        "chromeExpectedCssPx": 70,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "auto fit-content(0px) fit-content(30px) fit-content(10px) min-content fit-content(20%)",
+        "topology": "span2Span3Six-forward",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "start",
+        "fitPositions": [
+          2,
+          3,
+          4,
+          6
+        ],
+        "fitCaps": [
+          "0px",
+          "30px",
+          "10px",
+          "20%"
+        ],
+        "tail": [
+          "auto",
+          "min-content"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          60,
+          0,
+          30,
+          13.3281,
+          26.6719,
+          0
+        ],
+        "chromeItemFrame": [
+          0,
+          70,
+          40,
+          70
+        ]
+      },
+      {
+        "sampleIndex": 2964,
+        "sceneIndex": 103572,
+        "item": "D",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 40.015625,
+        "chromeExpectedCssPx": 40,
+        "deltaCssPx": 0.015625,
+        "deltaLayoutUnits": 1,
+        "trackList": "auto fit-content(0px) fit-content(30px) fit-content(10px) min-content fit-content(20%)",
+        "topology": "span2Span3Six-reverse",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "start",
+        "fitPositions": [
+          2,
+          3,
+          4,
+          6
+        ],
+        "fitCaps": [
+          "0px",
+          "30px",
+          "10px",
+          "20%"
+        ],
+        "tail": [
+          "auto",
+          "min-content"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          60,
+          0,
+          30,
+          13.3281,
+          26.6719,
+          0
+        ],
+        "chromeItemFrame": [
+          0,
+          100,
+          40,
+          40
+        ]
+      },
+      {
+        "sampleIndex": 3044,
+        "sceneIndex": 103652,
+        "item": "A",
+        "componentIndex": 3,
+        "component": "height",
+        "actualCssPx": 139.984375,
+        "chromeExpectedCssPx": 140,
+        "deltaCssPx": -0.015625,
+        "deltaLayoutUnits": -1,
+        "trackList": "auto fit-content(0px) fit-content(30px) fit-content(10px) min-content fit-content(20%)",
+        "topology": "span2Span3Six-forward",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "stretch",
+        "fitPositions": [
+          2,
+          3,
+          4,
+          6
+        ],
+        "fitCaps": [
+          "0px",
+          "30px",
+          "10px",
+          "20%"
+        ],
+        "tail": [
+          "auto",
+          "min-content"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          140,
+          0,
+          30,
+          13.3281,
+          26.6719,
+          0
+        ],
+        "chromeItemFrame": [
+          0,
+          10,
+          40,
+          140
+        ]
+      },
+      {
+        "sampleIndex": 3060,
+        "sceneIndex": 103668,
+        "item": "D",
+        "componentIndex": 1,
+        "component": "y",
+        "actualCssPx": 179.984375,
+        "chromeExpectedCssPx": 180,
+        "deltaCssPx": -0.015625,
+        "deltaLayoutUnits": -1,
+        "trackList": "auto fit-content(0px) fit-content(30px) fit-content(10px) min-content fit-content(20%)",
+        "topology": "span2Span3Six-reverse",
+        "minimumMask": 4,
+        "autoItems": [
+          "C"
+        ],
+        "alignContent": "stretch",
+        "fitPositions": [
+          2,
+          3,
+          4,
+          6
+        ],
+        "fitCaps": [
+          "0px",
+          "30px",
+          "10px",
+          "20%"
+        ],
+        "tail": [
+          "auto",
+          "min-content"
+        ],
+        "chromeRowsCssPx": [
+          10,
+          140,
+          0,
+          30,
+          13.3281,
+          26.6719,
+          0
+        ],
+        "chromeItemFrame": [
+          0,
+          180,
+          40,
+          40
+        ]
+      }
+    ]
+  },
+  "positiveControl": {
+    "command": "cargo test --locked -p spinon-runtime --features c11-4-grid-track-sizing-fixture-test parsed_root_html_four_fit_row_span_matches_all_11520_chrome_scenes -- --nocapture",
+    "result": "passed",
+    "scenes": 11520,
+    "elapsedSeconds": 776.31,
+    "note": "Fresh Chrome 157 oracle scene records matched the previously main-owned oracle scene stream exactly; the existing RuntimeSession positive-control test reads the equivalent pinned sample."
+  },
+  "interpretation": [
+    "The 3,840-scene RuntimeSession sample has 20 observed item-frame component differences, each exactly one 1/64 CSS px LayoutUnit from the fresh Chrome oracle.",
+    "This is not a comparison of all 138,240 candidate scenes in Spinon RuntimeSession.",
+    "These observations localize candidate outputs but do not identify the responsible Blink or Spinon algorithm stage."
+  ]
+}

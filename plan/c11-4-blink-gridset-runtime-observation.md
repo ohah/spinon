@@ -2,7 +2,7 @@
 
 ## 상태와 범위
 
-**상태:** 실행 전 계획. Chromium checkout·수정·빌드·장면 실행은 시작하지 않았다.
+**상태:** pass01에서 main-owned Chrome 기준선과 3,840 RuntimeSession 표본을 재생성했다. 20개 1 LayoutUnit 후보 차이는 기록했으나 원인 단계는 미확정이다. 동일 target의 Content Shell 자원 예산과 source instrumentation은 다음 gate로 남아 있다.
 
 **공식 상태:** C11.4/C11 미완료 · 공식 완료 `78/214` · 내부 계약 `0.1.0` 유지. [공식 구현 상태](../spec/STATUS.md)
 
@@ -97,9 +97,14 @@ Android/iOS, GPU pixel readback, WPT, 전체 Grid 적합성은 이 진단의 완
 
 현재 host와 resource 수치는 [read-only snapshot](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass02.md)에 고정했다. 71.91 GiB `df` 가용량과 77.18 GB APFS container free는 서로 다른 계층의 현재 표본이며 Chromium target의 source/DEPS 또는 build peak 추정치가 아니다. 동일 target 예산을 재현하지 못하면 fetch·GN generation·build gate는 닫혀 있다.
 
+## 2026-12-09 pass01 기준선·RuntimeSession 결과
+
+병합된 fixture SHA-256을 확인하고 pinned Chrome 157.0.8103.79에서 138,240 scene을 새로 수집했다. verifier는 138,240/138,240 scene을 통과했으며 main-owned 이전 scene stream과도 138,240/138,240 byte-identical하다. 새 RuntimeSession 표본은 3,840 scenes이며 current source 비교에서 20개 item-frame component가 ±1 LayoutUnit 차이를 보였다. Uniform endpoint positive control 11,520 scenes는 통과했다. 상세 hash·실행 범위·후보 목록·한계는 [pass01 evidence](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/README.md)와 [mismatch candidates](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/runtime-candidate-diff-pass01.json)에 기록한다. 이 차이는 Blink 또는 Spinon의 원인을 확정하지 않는다. Chromium source/DEPS 및 같은 Content Shell target의 peak/reserve byte 예산은 아직 산출하지 않았으므로 fetch·GN·build gate는 닫혀 있다. C11.4/C11 미완료, 공식 78/214, 계약 0.1.0 유지.
+
 ## 계획 검토 기록
 
 - [초기 20관점 검토](c11-4-blink-gridset-runtime-observation-plan-review-20.md)
 - [2026-12-01 host/storage 20관점 검토](c11-4-blink-gridset-runtime-observation-plan-review-pass02-20.md)
 - [2026-12-02 target/resource 20관점 검토](c11-4-blink-gridset-runtime-observation-plan-review-pass03-20.md)
 - [2026-12-09 main 근거·실행 입력 정합성 20관점 검토](c11-4-blink-gridset-runtime-observation-plan-review-pass04-20.md)
+- [2026-12-09 pass01 결과·다음 gate 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass05-20.md)

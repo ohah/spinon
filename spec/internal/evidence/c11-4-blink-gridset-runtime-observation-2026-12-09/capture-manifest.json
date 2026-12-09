@@ -1,0 +1,104 @@
+{
+  "record": "metadata",
+  "schema": "spinon.c11-4.repeated-text-row-span-four-fit-mixed-auto-min-precomparison/v1",
+  "capturedAtUtc": "2026-12-09T02:09:40.527Z",
+  "browserCli": "agent-browser 0.31.1",
+  "collector": {
+    "path": "spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/capture-chrome.mjs",
+    "sha256": "b68ee2eec8a14ad2e68050507e2a10429e5cc20bfb9985cfbe73b8c0619b381a"
+  },
+  "chromeBinary": {
+    "path": "/Users/yoonhb/Documents/workspace/spinon/build/spinon/c11-4-chrome-for-testing-157.0.8103.79/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "version": "Google Chrome for Testing 157.0.8103.79",
+    "sha256": "daea712798310e5618a067d1d0de7cb22ec2e4a20e5cbbd8ce0a31b3dc89c96a"
+  },
+  "chromeForTestingArchive": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/157.0.8103.79/mac-arm64/chrome-mac-arm64.zip",
+    "bytes": 196632905,
+    "md5": "aeb0d2b8944607383ef097d9c39070bc"
+  },
+  "environment": {
+    "macOS": "26.5.1",
+    "architecture": "arm64",
+    "node": "v24.19.0"
+  },
+  "namespace": "spinonC114main20261209",
+  "session": "baseline01",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "platform": "MacIntel",
+  "devicePixelRatio": 1,
+  "viewportCssPx": [
+    1280,
+    900
+  ],
+  "fixturePath": "tests/fixtures/css/c11/root-html-grid-repeated-text-row-span-four-fit-mixed-auto-minimum-precomparison.html",
+  "fixtureBytes": 10574,
+  "fixtureSha256": "66593c91c6861a227afec578f4d9b3cde2d27d87e396462c6ca63a7b374f0e6b",
+  "sceneCount": 138240,
+  "uniqueTrackListCount": 720,
+  "fitPositionSets": 15,
+  "orderedCapAssignments": 24,
+  "tailOrders": [
+    [
+      "min-content",
+      "auto"
+    ],
+    [
+      "auto",
+      "min-content"
+    ]
+  ],
+  "capValues": [
+    "0px",
+    "10px",
+    "20%",
+    "30px"
+  ],
+  "alignments": [
+    "start",
+    "stretch"
+  ],
+  "topologies": [
+    "span2Six-forward",
+    "span2Six-reverse",
+    "span2Span3Six-forward",
+    "span2Span3Six-reverse"
+  ],
+  "minimumAssignments": {
+    "span2Six": 32,
+    "span2Span3Six": 16
+  },
+  "minimumMaskBitOrder": {
+    "span2Six": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "span2Span3Six": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  "observationPath": "chrome157-four-fit-mixed-observation.ndjson.gz",
+  "sampleScreenshot": "chrome157-four-fit-mixed-sample.png",
+  "observationBytes": 4964272,
+  "observationSha256": "b9a575b1ab672942f2a1e0a42e4dff69a377473d4deecb9c434d4b0af8b4d068",
+  "sampleScreenshotBytes": 19173,
+  "sampleScreenshotSha256": "047691fbe860edb197abe6c57aac921f7cef533774e27aa81ac84b43f5618919",
+  "topologySceneCounts": {
+    "span2Six-forward": 46080,
+    "span2Six-reverse": 46080,
+    "span2Span3Six-forward": 23040,
+    "span2Span3Six-reverse": 23040
+  },
+  "distinctMasksObserved": {
+    "span2Six-forward": 32,
+    "span2Six-reverse": 32,
+    "span2Span3Six-forward": 16,
+    "span2Span3Six-reverse": 16
+  }
+}
