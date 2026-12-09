@@ -42,6 +42,8 @@ is_chrome_branded = false
 
 현재 공개된 pinned 안내에서 이 프로필의 source/DEPS checkout bytes나 clean `content_shell` build peak은 찾지 못했다. 특히 다른 OS·다른 GN args·다른 revision의 Chromium 수치를 이 Mac target 예산으로 대입하지 않는다. 동일 프로필의 재현 가능한 byte 측정과 보존 binary·trace 크기 및 별도 reserve가 확보될 때까지 fetch·GN generation·build는 닫혀 있다.
 
+같은 revision의 macOS 빌드 안내는 선택형 `fetch --git-cache`가 가져오는 모든 저장소를 공유 Git object mirror에 두며 Chromium의 경우 약 30 GB라고 설명한다. 이 값은 Git cache의 대략치이지 작업 트리·DEPS checkout·CIPD/hook 도구·`out/C11BlinkObserve` clean build peak·보존 artifact·reserve를 합한 크기가 아니다. 이 진단은 전체 Git 이력이 필요하지 않으므로 resource gate가 열린 뒤 `fetch --no-history --nohooks chromium`으로 checkout을 만들고, `gclient sync --revision src@6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f --no-history --nohooks`로 source와 DEPS를 고정한다. `gclient runhooks`의 도구 용량도 별도로 예산화한 뒤 실행한다. shared `--git-cache`는 선택하지 않는다. 이 fetch 경로도 정확한 source/DEPS bytes나 build peak을 보증하지 않으므로 현재 host free-space 표본만으로 gate를 열지 않는다. [고정 revision의 macOS 빌드 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac_build_instructions.md)
+
 ## 고정 source 조사와 계측 준비
 
 Pinned revision은 Chromium `6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f`로 고정한다. 이전 작업 폴더에 있던 source-site inventory와 source audit는 `origin/main`에 없으므로 기존 16개 관측 지점, line hash, event 도달성 주장을 재사용하지 않는다. source checkout이 resource gate를 통과한 뒤, instrumentation 전에 main-owned 정적 inventory를 새로 만든다.
@@ -86,8 +88,8 @@ Chrome oracle와 pinned Content Shell은 별도 실행물로 기록한다. 먼�
 ## 실행 절차
 
 1. read-only host snapshot을 갱신하고 main fixture hash를 확인한다. Chrome oracle의 실제 binary를 식별한 뒤 scene 후보·입력·geometry manifest를 새로 생성한다. mismatch subset과 positive control이 재현되지 않으면 여기서 멈춘다.
-2. 고정한 `out/C11BlinkObserve` GN args와 `//content/shell:content_shell` target을 기준으로 source/DEPS bytes, target peak, 보존 artifacts와 local reserve를 각각 바이트 단위 근거로 예산화한다. 근거가 없거나 현재 가용 공간이 peak와 reserve보다 작으면 source fetch를 시작하지 않는다.
-3. gate 통과 뒤 Spinon checkout 바깥의 고유 경로에 pinned Chromium source를 가져온다. source·DEPS·toolchain manifest 및 clean state를 기록한다.
+2. 고정한 `out/C11BlinkObserve` GN args와 `//content/shell:content_shell` target을 기준으로 source/DEPS checkout bytes, `gclient runhooks`의 CIPD/toolchain bytes, target peak, 보존 artifacts와 local reserve를 각각 바이트 단위 근거로 예산화한다. 근거가 없거나 현재 가용 공간이 peak와 reserve보다 작으면 source fetch를 시작하지 않는다.
+3. gate 통과 뒤 Spinon checkout 바깥의 고유 경로에서 `fetch --no-history --nohooks chromium`으로 checkout을 만들고, `gclient sync --revision src@6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f --no-history --nohooks`로 pinned Chromium source와 DEPS를 맞춘다. toolchain hooks는 별도 footprint gate 뒤에 실행한다. shared `--git-cache` mirror는 사용하지 않는다. source·DEPS·toolchain manifest 및 clean state를 기록한다.
 4. pinned source에서 정적 source-site inventory를 만들고 scene fixture와 연결한다. 계측하지 않은 Content Shell baseline을 빌드해 Chrome oracle의 모든 manifest scene과 geometry parity를 확인한다. 하나라도 다르면 관측을 멈춘다.
 5. inventory와 runtime event schema를 고정한 다음 필요한 지점만 임시 계측한다. patch hash를 기록하고 동일 revision의 계측 binary를 만든다. Inventory 밖 sizing mutation을 발견하면 build 전에 계획과 20관점 검토를 갱신한다.
 6. 각 manifest scene을 baseline binary, 계측 binary/category-off, 동일 binary/category-on에서 fresh process로 실행한다. geometry는 세 조건 모두 비교한다.
