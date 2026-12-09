@@ -111,9 +111,9 @@ Android/iOS, GPU pixel readback, WPT, 전체 Grid 적합성은 이 진단의 완
 
 새롭고 비어 있는 `spec/internal/evidence/c11-4-blink-gridset-runtime-observation-YYYY-MM-DD/`에 README, host/toolchain/source/binary/patch/input manifests, Chrome scene manifest, 정적·runtime source inventory, trace schema·원본 trace·parser, scene별 geometry, category off/on 비교, 반복 결과, 실패·제외 목록을 보존한다. 이전 미병합 작업 폴더 자료를 증거로 복사하거나 기존 evidence를 수정·덮어쓰지 않는다. Chromium checkout·build artifacts는 evidence 디렉터리에 복사하지 않는다.
 
-## 2026-12-09 host resource refresh
+## 2026-12-09 pass02 호스트 자원 표본 (과거 기록)
 
-현재 host와 resource 수치는 [read-only snapshot](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass02.md)에 고정했다. 71.91 GiB `df` 가용량과 77.18 GB APFS container free는 서로 다른 계층의 현재 표본이며 Chromium target의 source/DEPS 또는 build peak 추정치가 아니다. 동일 target 예산을 재현하지 못하면 fetch·GN generation·build gate는 닫혀 있다.
+pass02 당시의 호스트·저장 공간 표본은 [기록](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass02.md)에 보존한다. 그 표본의 `df` 가용량 71.91 GiB와 APFS 컨테이너 여유 77.18 GB는 서로 다른 계층의 과거 측정값이다. 현재 표본은 [pass03 읽기 전용 기록](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass03.md)이며, 두 기록 모두 Chromium source/DEPS 크기나 빌드 peak의 추정치가 아니다. 같은 타깃의 재현 가능한 자원 예산이 없으므로 fetch·GN 생성·build gate는 계속 닫혀 있다.
 
 ## 2026-12-09 pass01 기준선·RuntimeSession 결과
 
@@ -127,3 +127,4 @@ Android/iOS, GPU pixel readback, WPT, 전체 Grid 적합성은 이 진단의 완
 - [2026-12-09 main 근거·실행 입력 정합성 20관점 검토](c11-4-blink-gridset-runtime-observation-plan-review-pass04-20.md)
 - [2026-12-09 pass01 결과·다음 gate 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass05-20.md)
 - [2026-12-09 고정 GN 프로필·resource gate 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass06-20.md)
+- [2026-12-09 최신 호스트 표본과 이전 기록 구분 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass07-20.md)
