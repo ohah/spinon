@@ -1,0 +1,32 @@
+{
+  "sandboxProfileSha256": "3e8eadfd2fdf35aaca80efbda037a91aacfcccb6bc05b8ab954ba3e5cc82cdda",
+  "networkOutboundAllowed": false,
+  "trackedAtCleanup": [
+    {
+      "pid": 45007,
+      "ppid": 45000,
+      "pgid": 45007,
+      "started": "Thu Dec 10 23:51:29 2026",
+      "command": "(sandbox-exec)"
+    }
+  ],
+  "groupTermSent": false,
+  "leaderReapedAfterTerm": true,
+  "finalSurvivors": [],
+  "noTrackedOrGroupProcessesRemain": true,
+  "stopReason": null,
+  "returnCode": 6,
+  "samples": [
+    {
+      "atUtc": "2026-12-10T14:51:29.190209+00:00",
+      "hostDataAvailableBytes": 89648553984,
+      "hostContainerReference": "disk3",
+      "hostContainerFreeBytes": 89648553984,
+      "hostFreeMinimumBytes": 89648553984,
+      "imageTotalBytes": 67067904,
+      "imageUsedBytes": 1163264,
+      "imageAvailableBytes": 65105920,
+      "trackedProcessCount": 0
+    }
+  ]
+}

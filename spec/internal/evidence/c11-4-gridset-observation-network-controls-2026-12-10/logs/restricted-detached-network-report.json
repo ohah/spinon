@@ -1,0 +1,53 @@
+{
+  "sandboxProfileSha256": "6487b4b1c5e37cd2e01462a6c0103bbc3fc9fdc36135629d2e50daf31cef3597",
+  "networkOutboundAllowed": true,
+  "trackedAtCleanup": [
+    {
+      "pid": 45025,
+      "ppid": 45018,
+      "pgid": 45025,
+      "started": "Thu Dec 10 23:51:29 2026",
+      "command": "(Python)"
+    },
+    {
+      "pid": 45027,
+      "ppid": 45025,
+      "pgid": 45027,
+      "started": "Thu Dec 10 23:51:29 2026",
+      "command": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python /private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/guardtest/parent-exit-probe.py /private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/detached-marker-restricted-network.json"
+    }
+  ],
+  "groupTermSent": false,
+  "leaderReapedAfterTerm": true,
+  "exactPidTermSent": [
+    45027
+  ],
+  "finalSurvivors": [],
+  "noTrackedOrGroupProcessesRemain": true,
+  "stopReason": null,
+  "returnCode": 0,
+  "samples": [
+    {
+      "atUtc": "2026-12-10T14:51:29.735034+00:00",
+      "hostDataAvailableBytes": 89648553984,
+      "hostContainerReference": "disk3",
+      "hostContainerFreeBytes": 89648553984,
+      "hostFreeMinimumBytes": 89648553984,
+      "imageTotalBytes": 67067904,
+      "imageUsedBytes": 1163264,
+      "imageAvailableBytes": 65105920,
+      "trackedProcessCount": 0
+    },
+    {
+      "atUtc": "2026-12-10T14:51:30.889548+00:00",
+      "hostDataAvailableBytes": 89648553984,
+      "hostContainerReference": "disk3",
+      "hostContainerFreeBytes": 89648553984,
+      "hostFreeMinimumBytes": 89648553984,
+      "imageTotalBytes": 67067904,
+      "imageUsedBytes": 1167360,
+      "imageAvailableBytes": 65101824,
+      "trackedProcessCount": 2
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "processReturnCode": 1,
+  "summaryReturnCode": 1,
+  "reportFileExists": false,
+  "reportPathIsDirectory": true,
+  "reportWriteError": "IsADirectoryError(21, 'Is a directory')",
+  "noTrackedOrGroupProcessesRemain": true,
+  "finalSurvivors": []
+}

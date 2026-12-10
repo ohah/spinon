@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "network": {
+    "returnCode": 0,
+    "stdout": "HOME_READ_BLOCKED\nPHYSICAL_USER_READ_BLOCKED\nOUTSIDE_TMP_READ_BLOCKED\nOTHER_VOLUME_READ_BLOCKED\nIMAGE_WRITE_ALLOWED\nOUTSIDE_WRITE_BLOCKED\nHTTP:200",
+    "stderr": ""
+  },
+  "writeOnly": {
+    "returnCode": 6,
+    "stdout": "HOME_READ_BLOCKED\nPHYSICAL_USER_READ_BLOCKED\nOUTSIDE_TMP_READ_BLOCKED\nOTHER_VOLUME_READ_BLOCKED\nIMAGE_WRITE_ALLOWED\nOUTSIDE_WRITE_BLOCKED\nHTTP:000",
+    "stderr": "curl: (6) Could not resolve host: chromium.googlesource.com\n"
+  }
+}
