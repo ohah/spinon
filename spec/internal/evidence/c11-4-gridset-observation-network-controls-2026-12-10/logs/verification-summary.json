@@ -1,0 +1,27 @@
+{
+  "status": "pass",
+  "networkControls": {
+    "explicitOutboundProfile": "6487b4b1c5e37cd2e01462a6c0103bbc3fc9fdc36135629d2e50daf31cef3597",
+    "writeOnlyProfile": "3e8eadfd2fdf35aaca80efbda037a91aacfcccb6bc05b8ab954ba3e5cc82cdda",
+    "httpsAllowed": true,
+    "dnsDeniedWithoutOutbound": true,
+    "networkInboundAllowRulePresent": false,
+    "detachedChildControls": 2,
+    "profileMismatchControls": 2,
+    "sanitizedEnvironment": true,
+    "reportWriteFailureFailsClosed": true,
+    "noResidualProcesses": true
+  },
+  "runtimeCandidateReplay": {
+    "candidateCount": 20,
+    "positiveDeltaCount": 14,
+    "negativeDeltaCount": 6,
+    "full3840RuntimeMatrixReplayed": false,
+    "causeEstablished": false
+  },
+  "restoredSourceHashes": {
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span.rs": "7a0f9400bb68898b622754923a15ef7cbc133b683e3ccf3f735e78f1dad7f70d",
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/matrix.rs": "5144312c8b703748d3a5181f0b022cb911d112b6313f1c27e9e5dc27ceeaf35c",
+    "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/dynamic.rs": "26f9e08b1143a773feb9f06463e806cb3559b39c1e67cccd4784b3229696dba8"
+  }
+}

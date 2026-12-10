@@ -1,0 +1,7 @@
+{
+  "processReturnCode": 1,
+  "summaryReturnCode": 1,
+  "reportWriteError": "PermissionError(13, 'Permission denied')",
+  "reportExists": false,
+  "noTrackedOrGroupProcessesRemain": true
+}

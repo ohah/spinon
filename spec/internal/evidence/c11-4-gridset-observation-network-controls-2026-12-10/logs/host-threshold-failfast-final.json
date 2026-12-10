@@ -1,0 +1,8 @@
+{
+  "preflightRejected": true,
+  "reason": "host reserve is already at or below the 32 GiB stop threshold",
+  "targetRan": false,
+  "reportExists": false,
+  "profileAccepted": true,
+  "thresholdInjectionBytes": 1152921504606846976
+}

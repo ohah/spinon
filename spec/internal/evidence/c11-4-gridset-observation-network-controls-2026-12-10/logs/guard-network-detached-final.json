@@ -1,0 +1,53 @@
+{
+  "sandboxProfileSha256": "4aaaf835d678b7810718fca6695627afefbb8b5b8dd4ad79a5c78039626864da",
+  "networkOutboundAllowed": true,
+  "trackedAtCleanup": [
+    {
+      "pid": 37049,
+      "ppid": 37027,
+      "pgid": 37049,
+      "started": "Thu Dec 10 23:17:53 2026",
+      "command": "/opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python /private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/guardtest/parent-exit-probe.py /private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/detached-marker-network-final.json"
+    },
+    {
+      "pid": 37051,
+      "ppid": 37049,
+      "pgid": 37051,
+      "started": "Thu Dec 10 23:17:53 2026",
+      "command": "/opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python /private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/guardtest/parent-exit-probe.py /private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/detached-marker-network-final.json"
+    }
+  ],
+  "groupTermSent": false,
+  "leaderReapedAfterTerm": true,
+  "exactPidTermSent": [
+    37051
+  ],
+  "finalSurvivors": [],
+  "noTrackedOrGroupProcessesRemain": true,
+  "stopReason": null,
+  "returnCode": 0,
+  "samples": [
+    {
+      "atUtc": "2026-12-10T14:17:53.071179+00:00",
+      "hostDataAvailableBytes": 89656631296,
+      "hostContainerReference": "disk3",
+      "hostContainerFreeBytes": 89656631296,
+      "hostFreeMinimumBytes": 89656631296,
+      "imageTotalBytes": 67067904,
+      "imageUsedBytes": 176128,
+      "imageAvailableBytes": 66093056,
+      "trackedProcessCount": 0
+    },
+    {
+      "atUtc": "2026-12-10T14:17:54.205839+00:00",
+      "hostDataAvailableBytes": 89656819712,
+      "hostContainerReference": "disk3",
+      "hostContainerFreeBytes": 89656631296,
+      "hostFreeMinimumBytes": 89656631296,
+      "imageTotalBytes": 67067904,
+      "imageUsedBytes": 184320,
+      "imageAvailableBytes": 66084864,
+      "trackedProcessCount": 2
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+mise exec -- cargo test --locked --offline -p spinon-runtime --features c11-4-grid-track-sizing-fixture-test diagnostic_replay_main_runtime_candidate_actuals -- --nocapture --test-threads=1

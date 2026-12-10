@@ -2,7 +2,7 @@
 
 ## 상태와 범위
 
-**상태:** pass01에서 main-owned Chrome 기준선과 3,840 RuntimeSession 표본을 재생성했다. 20개 1 LayoutUnit 후보 차이는 기록했으나 원인 단계는 미확정이다. 64 MiB APFS image 시험은 용량 상한만 확인했고 Chromium 자원 크기는 여전히 미측정이다. 상한 실행 절차가 검토·병합되고 process 감시 사전 확인을 마치기 전에는 fetch·GN·build를 시작하지 않는다.
+**상태:** pass01에서 main-owned Chrome 기준선 138,240 scene과 RuntimeSession 표본 3,840 scene을 재생성했다. 그중 ±1 LayoutUnit 후보 20개는 2026-12-10 candidate-replay pass01에서 임시 진단으로 actual 값을 다시 관측했고 원본 stdout과 20/20 대조를 보존했다. 이는 후보 subset 결과이며 3,840 표본 전체 재실행·전체 RuntimeSession matrix·원인 확정은 아니다. 64 MiB APFS image의 통제 경로에서 파일·process·network 경계를 확인했지만, 52 GiB image와 Chromium 도구 자체는 실행하지 않았다. 새 mount의 host reserve/profile/hash/process 확인과 outbound risk 재검토가 끝나기 전에는 fetch·GN·build를 시작하지 않는다.
 
 **공식 상태:** C11.4/C11 미완료 · 공식 완료 `78/214` · 내부 계약 `0.1.0` 유지. [공식 구현 상태](../spec/STATUS.md)
 
@@ -32,11 +32,15 @@
 
 checkout, 고정 `depot_tools` export, `out/C11BlinkObserveBaseline`, `out/C11BlinkObserveInstrumented`, 로그, 임시 디렉터리와 사용자별 캐시는 image 내부에 둔다. 두 GN output tree를 함께 보존해 baseline binary가 계측 build에 의해 덮이지 않게 하고, 두 tree의 동시 사용량도 image 상한에 포함한다. image bundle의 저장 경로와 mount 경로를 별도로 기록한다. 작업 원본 `build/depot_tools`는 수정하지 않고 확인한 commit `41c9bd890277c2f551499d171d215dfdf5dab97d`를 image 안으로 export한다. `HOME`, `TMPDIR`, `XDG_CACHE_HOME`도 image 내부 경로로 지정하고, `DEPOT_TOOLS_UPDATE=0`으로 도구 자동 갱신을 끈다. 로컬 `depot_tools`의 macOS cache 경로가 `~/Library/Caches/depot_tools`임을 확인했으므로 `HOME`도 image 내부여야 한다. `fetch`에는 `--git-cache`를 주지 않고 `GIT_CACHE_PATH`를 명시적으로 unset한다. 로컬 `fetch` 구현은 `--git-cache`일 때만 cache 경로를 설정한다. 각 단계에서 생성된 `.gclient`를 검사해 `cache_dir`가 지정되지 않았는지 확인한다.
 
-process group은 디스크 쓰기 경계를 만들지 않는다. macOS host에는 `sandbox-exec`가 있지만 OS man page는 deprecated로 표시하며, 현재 확인은 명령 존재 여부만이다. 따라서 도구 실행 전 별도 소형 positive/negative control로 sandbox profile이 image 내부 쓰기는 허용하고 image 밖 쓰기는 거부하는지, fork와 새 session을 만든 자식에게도 제한이 이어지는지 검증한다. 이 격리에서 실패하거나 필요한 파일 경로를 image 내부로 옮길 수 없으면 Chromium fetch·GN·build를 시작하지 않는다. 감독기는 각 단계에 고유 process group을 만들고 중단 시 그룹 종료와 잔존 자식 부재를 확인한다. group을 벗어난 자식을 확실히 탐지·종료하지 못하는 경우도 gate 실패다. 이 제한된 host 진단의 쓰기 격리 근거는 제품용 sandbox 보장으로 해석하지 않는다.
+process group은 디스크 쓰기 경계를 만들지 않는다. macOS `sandbox-exec`는 deprecated이며 host 진단 도구로만 쓴다. 2026-12-10의 64 MiB 통제 image에서는 exact profile allowlist, image 안/밖 쓰기, 사용자 경로 읽기 차단, outbound on/off 차이, 새 session 자식 종료와 잔존 process 부재를 확인했다. 새 52 GiB image 경로는 아직 만들지 않았으므로 같은 확인을 새 mount에서 다시 해야 한다. 통제 결과는 [network·격리 evidence](../spec/internal/evidence/c11-4-gridset-observation-network-controls-2026-12-10/README.md)에 있다.
+
+profile은 기본 deny에 image 밖 쓰기 거부를 둔다. 사용자 데이터 노출을 줄이기 위해 `/Users`, `/System/Volumes/Data/Users`, `/Volumes`, Homebrew/local 경로, 알려진 임시 경로를 읽기 거부 목록에 둔다. profile에 `(allow file-read*)`가 남아 있어 이 목록에 포함되지 않은 host 경로 읽기까지 막지는 못한다. 이 점과 deprecated `sandbox-exec` 때문에 이를 완전한 보안 격리로 보지 않는다. network acquisition 전용 profile은 write-only profile에 `(allow network-outbound)`만 추가하며, host/destination allowlist는 지원하지 않는다. inbound allow 규칙은 없지만 별도 inbound packet test는 하지 않았다. 이 넓은 egress 한계를 승인된 고정 도구의 제한 실행으로 관리하고, user home·다른 volume·host 임시 디렉터리·Homebrew/local 경로·secret 환경 변수를 subprocess 입력에서 배제한다. 예상하지 못한 추가 egress나 파일 접근이 요구되면 중단하고 계획과 20관점 검토를 갱신한다.
+
+supervisor는 process table을 약 100 ms 간격으로 읽고 host 여유 공간을 1초, APFS container 여유를 5초 간격으로 표본화한다. 매우 짧은 process나 표본 사이의 급격한 공간 감소를 놓칠 수 있고, PID를 다시 확인·종료하는 사이의 재사용 경쟁도 절대 배제하지 않는다. 통제는 관측한 자식이 이 제한된 방식으로 정리되는지 확인한 결과이지, 모든 daemon·새 session·외부 process를 추적한다는 보장은 아니다. 새 mount control에서 잔존 process가 있거나 감독기가 정확히 추적하지 못하면 Chromium 실행을 시작하지 않는다.
 
 image 사용량과 단계별 산출물은 같은 시점의 원본 `df`·`diskutil` 출력 및 checkout/output 경로의 allocated-byte 측정으로 기록한다. 1초 표본에서 확인한 사용량은 sampled high-water mark이며 짧은 transient peak의 절대 최댓값이라고 부르지 않는다. image 용량 자체는 가능한 최대 사용량 상한으로 별도 기록한다. `du` 경로 합계, image volume 사용량 변화, host free 변화는 서로 다른 값으로 보존하며 하나를 다른 값의 대체치로 쓰지 않는다. `ENOSPC`가 발생하면 image와 로그를 보존하고 더 큰 image로 자동 재시도하지 않는다.
 
-2026-12-10 pass04 표본에 위 계산을 적용하면 image 최대 가상 용량은 52 GiB이고 운영상 host 중단 기준은 32 GiB다. 이 상한은 정확한 Chromium 크기 추정치나 host의 절대 reserve 보장을 대신하지 않는다. 계획의 변경이 20관점 검토와 PR 변경 검토를 거쳐 병합되고, image 생성 직전 host 재측정·쓰기 격리·process 감시가 준비되기 전에는 Chromium fetch·GN generation·build를 실행하지 않는다.
+2026-12-10 pass04 표본에 위 계산을 적용하면 image 최대 가상 용량은 52 GiB이고 운영상 host 중단 기준은 32 GiB다. 이 상한은 정확한 Chromium 크기 추정치나 host의 절대 reserve 보장을 대신하지 않는다. 64 MiB profile control은 52 GiB image·Chromium 크기·build peak을 측정하지 않았다. pass10 계획 변경과 20관점 검토가 검토·병합되고, image 생성 직전 host 재측정 및 **새 mount 경로**의 profile hash·write/read/network·process control을 확인하기 전에는 Chromium fetch·GN generation·build를 실행하지 않는다.
 
 고정 revision의 [macOS Chromium 빌드 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac_build_instructions.md)는 Xcode·SDK와 build setup을 설명하지만 이 target의 peak 공간을 보증하지 않는다. [Content Shell 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/testing/web_tests_in_content_shell.md)는 실행과 CDP 연결을, 같은 revision의 [GN target 정의](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/content/shell/BUILD.gn)는 macOS target을 설명한다. WPT 실행에 필요한 `blink_tests`는 이 계획의 단순 Content Shell 진단 target과 구분한다. Content Shell은 Chrome oracle를 대체하지 않는다.
 
@@ -105,10 +109,10 @@ Chrome oracle와 pinned Content Shell은 별도 실행물로 기록한다. 먼�
 
 1. read-only host snapshot을 갱신하고 main fixture hash를 확인한다. Chrome oracle의 실제 binary를 식별한 뒤 scene 후보·입력·geometry manifest를 새로 생성한다. mismatch subset과 positive control이 재현되지 않으면 여기서 멈춘다.
 2. host 재측정으로 image 상한과 32 GiB 중단 기준을 bytes 단위로 계산한다. image bundle과 mount가 `/System/Volumes/Data`의 같은 APFS container에 있는지 확인한다. image 용량은 단계 사이에 바꾸지 않는다.
-3. 별도 소형 positive/negative control로 sandbox write boundary, 새 session child의 제한 상속, process-group 종료 및 잔존 process 부재를 검증한다. 어느 하나라도 통과하지 않으면 중단한다. 이 확인은 Chromium 도구와 동일한 쓰기 동작 또는 자원 peak을 입증하지 않는다.
-4. 감시와 쓰기 격리가 준비되면 image 내부 고유 경로에서 `fetch --no-history --nohooks chromium`과 pinned `gclient sync --revision src@6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f --no-history --nohooks`를 실행해 source·DEPS bytes를 측정한다. `GIT_CACHE_PATH`를 unset했고 생성된 `.gclient`에 `cache_dir`가 없는지 검사한다. `ENOSPC`, host 여유 기준 도달, sandbox 거부 또는 image 밖 쓰기 관측이 있으면 해당 단계에서 멈추고 산출물과 한계를 보존한다. shared `--git-cache` mirror는 사용하지 않는다.
-5. 성공한 source·DEPS 단계와 clean 상태를 기록한 뒤 `gclient runhooks`를 실행해 CIPD/toolchain footprint를 별도로 측정한다. 실패·중단 결과는 보존하고 후속 단계를 진행하지 않는다.
-6. hook 단계가 끝난 경우에만 `out/C11BlinkObserveBaseline`에 `gn gen`과 계측 전 `//content/shell:content_shell` build를 각각 실행한다. source·generated files·baseline output의 footprint를 단계별로 기록하고 baseline binary identity를 보존한다. 어느 한 단계라도 guard가 실패하거나 image cap에 닿으면 Blink runtime 관측을 중단한다.
+3. 새 mount에 맞춰 write-only/network profile을 생성하고 hash를 기록한다. supervisor가 각 profile/flag 조합을 exact allowlist로 검사하는지, image 안/밖 write, user-data 경로 차단, DNS/HTTPS on/off, process group 밖의 새 session child 종료, report 실패를 positive/negative control로 확인한다. profile mismatch는 대상 시작 전에 실패해야 한다. control 하나라도 실패하거나 잔존 process가 있으면 중단한다. 기존 64 MiB 결과를 새 mount 결과로 재사용하지 않는다.
+4. 네트워크가 필요한 source acquisition에만 `--network-outbound`와 network profile을 함께 적용해 image 내부 고유 경로에서 `fetch --no-history --nohooks chromium` 및 pinned `gclient sync --revision src@6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f --no-history --nohooks`를 단계별로 실행하고 source·DEPS bytes를 측정한다. 두 명령은 URL allowlist가 없는 broad outbound를 가진다. `GIT_CACHE_PATH`는 subprocess 환경에서 제외하고 생성된 `.gclient`에 `cache_dir`가 없는지 검사한다. `ENOSPC`, host 여유 기준 도달, profile 위반 또는 image 밖 쓰기 관측이면 즉시 중단하고 산출물과 한계를 보존한다. shared `--git-cache` mirror는 사용하지 않는다.
+5. source·DEPS를 성공적으로 동기화하면 `.gclient`, pinned `DEPS`, hook 명령과 CIPD package 선언을 hash와 함께 inventory하고, 실행될 command 및 필요한 network 단계가 검토 가능한지 확인한다. command를 검토할 수 없거나 입력이 pinned revision 밖에서 바뀌었으면 hook을 실행하지 않는다. 검토 가능한 clean 상태에서 `gclient runhooks`가 CIPD를 내려받아야 하는 경우에만 같은 outbound 예외를 명시적으로 사용해 실행하고 footprint를 별도 측정한다. 예상하지 않은 목적지·파일 접근, 실패 또는 중단이 있으면 결과를 보존하고 후속 단계를 진행하지 않는다. 실제 hook/tool 동작은 사전 curl control로 증명된 것이 아니다.
+6. hook 단계가 끝난 경우에만 write-only profile로 `out/C11BlinkObserveBaseline`의 `gn gen`과 계측 전 `//content/shell:content_shell` build를 각각 실행한다. network가 필요한 동작이 발견되면 허용 범위를 즉시 넓히지 말고 중단해 계획과 20관점 검토를 갱신한다. source·generated files·baseline output footprint와 binary identity를 단계별로 보존하고, guard 실패나 image cap 도달 시 관측을 중단한다.
 7. pinned source에서 정적 source-site inventory를 만들고 scene fixture와 연결한다. inventory와 runtime event schema를 고정한 다음 필요한 지점만 임시 계측한다. patch hash를 기록한 뒤 동일 args의 `out/C11BlinkObserveInstrumented`에 `gn gen`과 계측 `content_shell` build를 실행해 별도 footprint와 binary identity를 보존한다. Inventory 밖 sizing mutation을 발견하면 build 전에 계획과 20관점 검토를 갱신한다.
 8. 각 manifest scene을 baseline binary, 계측 binary/category-off, 동일 binary/category-on에서 fresh process로 실행한다. geometry는 세 조건 모두 비교한다.
 9. parser가 inventory의 모든 필수 event와 buffer 상태를 검증한 뒤 동일 scene을 새 process에서 반복한다. event/value 순서가 불안정하면 root cause를 보류한다.
@@ -137,11 +141,17 @@ pass02 당시의 호스트·저장 공간 표본은 [기록](../spec/internal/ev
 
 ## 2026-12-10 pass04 APFS image 상한 사전 확인
 
-새 host 및 64 MiB APFS sparsebundle 시험은 [pass04 근거](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-resource-recheck-pass04-2026-12-10/README.md)에 보존한다. 시험은 초과 기록이 `ENOSPC`로 끝나는지와 임시 image 제거 후 host 여유가 복원되는지만 확인했다. pinned Chromium checkout·hooks·`content_shell`을 아직 실행하지 않았으므로 해당 자원 크기는 미측정이다. 상한 실행 절차는 이 계획의 pass09 20관점 검토와 PR 변경 검토가 병합된 뒤 시작한다.
+새 host 및 64 MiB APFS sparsebundle 시험은 [pass04 근거](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-resource-recheck-pass04-2026-12-10/README.md)에 있다. 64 MiB 용량 상한·`ENOSPC` control과 2026-12-10의 sandbox/network control은 [별도 evidence](../spec/internal/evidence/c11-4-gridset-observation-network-controls-2026-12-10/README.md)에 보존한다. 후보 20개 actual 재생도 확인했지만 전체 3,840 sample·전체 138,240 scene RuntimeSession은 미실행이다. Chromium checkout·hooks·`content_shell`은 실행하지 않았고 source/DEPS·peak은 미측정이다. pass10 계획 검토와 변경 PR이 병합되어도 새 mount 재검증 및 최신 자원 gate가 통과하기 전에는 대형 image나 Chromium 도구를 시작하지 않는다.
 
 ## 2026-12-09 pass01 기준선·RuntimeSession 결과
 
-병합된 fixture SHA-256을 확인하고 pinned Chrome 157.0.8103.79에서 138,240 scene을 새로 수집했다. verifier는 138,240/138,240 scene을 통과했으며 main-owned 이전 scene stream과도 138,240/138,240 byte-identical하다. 새 RuntimeSession 표본은 3,840 scenes이며 current source 비교에서 20개 item-frame component가 ±1 LayoutUnit 차이를 보였다. Uniform endpoint positive control 11,520 scenes는 통과했다. 상세 hash·실행 범위·후보 목록·한계는 [pass01 evidence](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/README.md)와 [mismatch candidates](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/runtime-candidate-diff-pass01.json)에 기록한다. 이 차이는 Blink 또는 Spinon의 원인을 확정하지 않는다. Chromium source/DEPS 및 같은 Content Shell target의 peak/reserve byte 예산은 아직 산출하지 않았으므로 fetch·GN·build gate는 닫혀 있다. C11.4/C11 미완료, 공식 78/214, 계약 0.1.0 유지.
+병합된 fixture SHA-256을 확인하고 pinned Chrome 157.0.8103.79에서 138,240 scene을 새로 수집했다. verifier는 138,240/138,240 scene을 통과했으며 main-owned 이전 scene stream과도 138,240/138,240 byte-identical하다. RuntimeSession 표본 3,840 scene에서 20개 ±1 LayoutUnit 후보가 나왔다. 별도 2026-12-10 candidate-replay pass01 stdout으로 이 후보 actual 20/20을 다시 대조했고 14개 `+1 LU`, 6개 `-1 LU`를 확인했다. 전체 3,840 표본·전체 RuntimeSession matrix는 재실행하지 않았고 원인은 미확정이다. Uniform endpoint positive control 11,520 scene은 통과했다. 원본·후보 목록은 [pass01 evidence](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/README.md), [candidate JSON](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/runtime-candidate-diff-pass01.json), [2026-12-10 control/replay evidence](../spec/internal/evidence/c11-4-gridset-observation-network-controls-2026-12-10/README.md)에 있다. Chromium source/DEPS와 Content Shell peak/reserve는 미측정이라 fetch·GN·build gate는 계속 닫혀 있다. C11.4/C11 미완료, 공식 78/214, 계약 0.1.0 유지.
+
+## 2026-12-10 pass10 network·candidate replay gate 보정
+
+쓰기 전용 sandbox는 DNS/HTTPS를 허용하지 않아 Chromium acquisition에 사용할 수 없다. 별도 network mode는 기본 deny와 동일한 파일 write boundary를 두고 `network-outbound`만 추가한다. 이 권한은 모든 host로 나가는 연결을 허용하므로 목적지 allowlist가 아니다. profile/flag 불일치는 target 실행 전에 거부하며, 외부 파일 읽기·쓰기 경계, 알려진 사용자/volume/temp 경로 거부, HTTPS on/off, 새 session child 회수와 report/preflight 실패를 작은 control로 검사했다. `sandbox-exec`의 deprecated 상태와 `file-read*` broad allow의 잔여 한계는 남는다. 세부 원본·해시·범위는 [network/격리 및 RuntimeSession 후보 replay 근거](../spec/internal/evidence/c11-4-gridset-observation-network-controls-2026-12-10/README.md)와 그 [독립 evidence verifier](../spec/internal/evidence/c11-4-gridset-observation-network-controls-2026-12-10/verify_evidence.py)에 기록한다.
+
+이 변경은 다음 단계의 network 예외와 control 절차를 구체화한 계획 수정이다. HTTPS control은 Chromium fetch 성공을 뜻하지 않는다. 현재 source fetch, `gclient sync`, CIPD hooks, GN, Content Shell 빌드, 전체 RuntimeSession matrix는 미실행이다. C11.4/C11 미완료 · 공식 완료 `78/214` · 내부 계약 `0.1.0` 유지.
 
 ## 계획 검토 기록
 
@@ -154,3 +164,4 @@ pass02 당시의 호스트·저장 공간 표본은 [기록](../spec/internal/ev
 - [2026-12-09 최신 호스트 표본과 이전 기록 구분 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass07-20.md)
 - [2026-12-09 pinned fetch·자원 해석 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass08-20.md)
 - [2026-12-10 APFS 상한·호스트 reserve 경로 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass09-20.md)
+- [2026-12-10 outbound network·host data 경계·candidate replay 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass10-20.md)

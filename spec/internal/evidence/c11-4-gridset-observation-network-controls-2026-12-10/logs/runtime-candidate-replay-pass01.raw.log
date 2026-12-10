@@ -1,0 +1,132 @@
+   Compiling spinon-runtime v0.1.0 ($WORKSPACE/crates/spinon-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.30s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a)
+
+running 1 test
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::four_fit_mixed_auto_minimum::matrix::diagnostic_replay_main_runtime_candidate_actuals ... C11_4_RUNTIME_FRAME_DELTA	component=3	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 2948: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 2948: item C
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 2948: item D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 2948: item D
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":70.0,"component":"height","item":"C","recordedRuntimeCssPx":70.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":70.015625,"sampleIndex":2948,"sceneIndex":103556}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 2964: item D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 2964: item D
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 2964: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 2964: item C
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":40.0,"component":"height","item":"D","recordedRuntimeCssPx":40.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":40.015625,"sampleIndex":2964,"sceneIndex":103572}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=139.98437500	expected=140.00000000	delta=0.01562500	label=candidate actual replay sample 3044: item A
+C11_4_RUNTIME_SPAN_DELTA	actual=139.98437500	expected=140.00000000	delta=0.01562500	label=candidate actual replay sample 3044: item A
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=149.98437500	expected=150.00000000	delta=0.01562500	label=candidate actual replay sample 3044: item B
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=149.98437500	expected=150.00000000	delta=0.01562500	label=candidate actual replay sample 3044: payload B
+C11_4_RUNTIME_TEXT_ORIGIN_DELTA	actual=[0.00000000,149.98437500]	expected=[0.00000000,150.00000000]	delta=[0.00000000,0.01562500]	label=candidate actual replay sample 3044: text B
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=149.98437500	expected=150.00000000	delta=0.01562500	label=candidate actual replay sample 3044: item C
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 3044: item C
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=149.98437500	expected=150.00000000	delta=0.01562500	label=candidate actual replay sample 3044: payload C
+C11_4_RUNTIME_TEXT_ORIGIN_DELTA	actual=[0.00000000,149.98437500]	expected=[0.00000000,150.00000000]	delta=[0.00000000,0.01562500]	label=candidate actual replay sample 3044: text C
+C11_4_RUNTIME_SPAN_DELTA	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 3044: item C
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=179.98437500	expected=180.00000000	delta=0.01562500	label=candidate actual replay sample 3044: item D
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 3044: item D
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=179.98437500	expected=180.00000000	delta=0.01562500	label=candidate actual replay sample 3044: payload D
+C11_4_RUNTIME_TEXT_ORIGIN_DELTA	actual=[0.00000000,179.98437500]	expected=[0.00000000,180.00000000]	delta=[0.00000000,0.01562500]	label=candidate actual replay sample 3044: text D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 3044: item D
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":140.0,"component":"height","item":"A","recordedRuntimeCssPx":139.984375,"rerunDeltaLayoutUnits":-1.0,"rerunRuntimeCssPx":139.984375,"sampleIndex":3044,"sceneIndex":103652}
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=179.98437500	expected=180.00000000	delta=0.01562500	label=candidate actual replay sample 3060: item D
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 3060: item D
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=179.98437500	expected=180.00000000	delta=0.01562500	label=candidate actual replay sample 3060: payload D
+C11_4_RUNTIME_TEXT_ORIGIN_DELTA	actual=[0.00000000,179.98437500]	expected=[0.00000000,180.00000000]	delta=[0.00000000,0.01562500]	label=candidate actual replay sample 3060: text D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 3060: item D
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=149.98437500	expected=150.00000000	delta=0.01562500	label=candidate actual replay sample 3060: item C
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 3060: item C
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=149.98437500	expected=150.00000000	delta=0.01562500	label=candidate actual replay sample 3060: payload C
+C11_4_RUNTIME_TEXT_ORIGIN_DELTA	actual=[0.00000000,149.98437500]	expected=[0.00000000,150.00000000]	delta=[0.00000000,0.01562500]	label=candidate actual replay sample 3060: text C
+C11_4_RUNTIME_SPAN_DELTA	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 3060: item C
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=149.98437500	expected=150.00000000	delta=0.01562500	label=candidate actual replay sample 3060: item B
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=149.98437500	expected=150.00000000	delta=0.01562500	label=candidate actual replay sample 3060: payload B
+C11_4_RUNTIME_TEXT_ORIGIN_DELTA	actual=[0.00000000,149.98437500]	expected=[0.00000000,150.00000000]	delta=[0.00000000,0.01562500]	label=candidate actual replay sample 3060: text B
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=139.98437500	expected=140.00000000	delta=0.01562500	label=candidate actual replay sample 3060: item A
+C11_4_RUNTIME_SPAN_DELTA	actual=139.98437500	expected=140.00000000	delta=0.01562500	label=candidate actual replay sample 3060: item A
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":180.0,"component":"y","item":"D","recordedRuntimeCssPx":179.984375,"rerunDeltaLayoutUnits":-1.0,"rerunRuntimeCssPx":179.984375,"sampleIndex":3060,"sceneIndex":103668}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 68: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 68: item C
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 68: item D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 68: item D
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":70.0,"component":"height","item":"C","recordedRuntimeCssPx":70.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":70.015625,"sampleIndex":68,"sceneIndex":68}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 84: item D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 84: item D
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 84: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 84: item C
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":40.0,"component":"height","item":"D","recordedRuntimeCssPx":40.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":40.015625,"sampleIndex":84,"sceneIndex":84}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 164: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 164: item C
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":70.0,"component":"height","item":"C","recordedRuntimeCssPx":70.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":70.015625,"sampleIndex":164,"sceneIndex":164}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 180: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=70.01562500	expected=70.00000000	delta=0.01562500	label=candidate actual replay sample 180: item C
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":70.0,"component":"height","item":"C","recordedRuntimeCssPx":70.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":70.015625,"sampleIndex":180,"sceneIndex":180}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 1221: item D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00001907	delta=0.01560593	label=candidate actual replay sample 1221: item D
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":40.0,"component":"height","item":"D","recordedRuntimeCssPx":40.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":40.015625,"sampleIndex":1221,"sceneIndex":38469}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 1237: item D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00001907	delta=0.01560593	label=candidate actual replay sample 1237: item D
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":40.0,"component":"height","item":"D","recordedRuntimeCssPx":40.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":40.015625,"sampleIndex":1237,"sceneIndex":38485}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=146.65625000	expected=146.67187500	delta=0.01562500	label=candidate actual replay sample 1317: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=146.65625000	expected=146.67210388	delta=0.01585388	label=candidate actual replay sample 1317: item C
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":146.671875,"component":"height","item":"C","recordedRuntimeCssPx":146.65625,"rerunDeltaLayoutUnits":-1.0,"rerunRuntimeCssPx":146.65625,"sampleIndex":1317,"sceneIndex":38565}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=146.65625000	expected=146.67187500	delta=0.01562500	label=candidate actual replay sample 1333: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=146.65625000	expected=146.67210388	delta=0.01585388	label=candidate actual replay sample 1333: item C
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":146.671875,"component":"height","item":"C","recordedRuntimeCssPx":146.65625,"rerunDeltaLayoutUnits":-1.0,"rerunRuntimeCssPx":146.65625,"sampleIndex":1333,"sceneIndex":38581}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=46.67187500	expected=46.65625000	delta=0.01562500	label=candidate actual replay sample 837: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=46.67187500	expected=46.65620041	delta=0.01567459	label=candidate actual replay sample 837: item C
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 837: item D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=39.99995041	delta=0.01567459	label=candidate actual replay sample 837: item D
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":46.65625,"component":"height","item":"C","recordedRuntimeCssPx":46.671875,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":46.671875,"sampleIndex":837,"sceneIndex":30021}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 853: item D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=39.99995041	delta=0.01567459	label=candidate actual replay sample 853: item D
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=46.67187500	expected=46.65625000	delta=0.01562500	label=candidate actual replay sample 853: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=46.67187500	expected=46.65620041	delta=0.01567459	label=candidate actual replay sample 853: item C
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":40.0,"component":"height","item":"D","recordedRuntimeCssPx":40.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":40.015625,"sampleIndex":853,"sceneIndex":30037}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=46.67187500	expected=46.65625000	delta=0.01562500	label=candidate actual replay sample 933: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=46.67187500	expected=46.65620041	delta=0.01567459	label=candidate actual replay sample 933: item C
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":46.65625,"component":"height","item":"C","recordedRuntimeCssPx":46.671875,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":46.671875,"sampleIndex":933,"sceneIndex":30117}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=46.67187500	expected=46.65625000	delta=0.01562500	label=candidate actual replay sample 949: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=46.67187500	expected=46.65620041	delta=0.01567459	label=candidate actual replay sample 949: item C
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":46.65625,"component":"height","item":"C","recordedRuntimeCssPx":46.671875,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":46.671875,"sampleIndex":949,"sceneIndex":30133}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=60.01562500	expected=60.00000000	delta=0.01562500	label=candidate actual replay sample 1412: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=60.01562500	expected=60.00000000	delta=0.01562500	label=candidate actual replay sample 1412: item C
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 1412: item D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 1412: item D
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":60.0,"component":"height","item":"C","recordedRuntimeCssPx":60.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":60.015625,"sampleIndex":1412,"sceneIndex":50564}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 1428: item D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 1428: item D
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=60.01562500	expected=60.00000000	delta=0.01562500	label=candidate actual replay sample 1428: item C
+C11_4_RUNTIME_SPAN_DELTA	actual=60.01562500	expected=60.00000000	delta=0.01562500	label=candidate actual replay sample 1428: item C
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":40.0,"component":"height","item":"D","recordedRuntimeCssPx":40.015625,"rerunDeltaLayoutUnits":1.0,"rerunRuntimeCssPx":40.015625,"sampleIndex":1428,"sceneIndex":50580}
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=159.98437500	expected=160.00000000	delta=0.01562500	label=candidate actual replay sample 1508: item B
+C11_4_RUNTIME_SPAN_DELTA	actual=159.98437500	expected=160.00000000	delta=0.01562500	label=candidate actual replay sample 1508: item B
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=179.98437500	expected=180.00000000	delta=0.01562500	label=candidate actual replay sample 1508: item D
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 1508: item D
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=179.98437500	expected=180.00000000	delta=0.01562500	label=candidate actual replay sample 1508: payload D
+C11_4_RUNTIME_TEXT_ORIGIN_DELTA	actual=[0.00000000,179.98437500]	expected=[0.00000000,180.00000000]	delta=[0.00000000,0.01562500]	label=candidate actual replay sample 1508: text D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 1508: item D
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":160.0,"component":"height","item":"B","recordedRuntimeCssPx":159.984375,"rerunDeltaLayoutUnits":-1.0,"rerunRuntimeCssPx":159.984375,"sampleIndex":1508,"sceneIndex":50660}
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=179.98437500	expected=180.00000000	delta=0.01562500	label=candidate actual replay sample 1524: item D
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 1524: item D
+C11_4_RUNTIME_FRAME_DELTA	component=1	actual=179.98437500	expected=180.00000000	delta=0.01562500	label=candidate actual replay sample 1524: payload D
+C11_4_RUNTIME_TEXT_ORIGIN_DELTA	actual=[0.00000000,179.98437500]	expected=[0.00000000,180.00000000]	delta=[0.00000000,0.01562500]	label=candidate actual replay sample 1524: text D
+C11_4_RUNTIME_SPAN_DELTA	actual=40.01562500	expected=40.00000000	delta=0.01562500	label=candidate actual replay sample 1524: item D
+C11_4_RUNTIME_FRAME_DELTA	component=3	actual=159.98437500	expected=160.00000000	delta=0.01562500	label=candidate actual replay sample 1524: item B
+C11_4_RUNTIME_SPAN_DELTA	actual=159.98437500	expected=160.00000000	delta=0.01562500	label=candidate actual replay sample 1524: item B
+C11_4_RUNTIME_CANDIDATE_REPRO	{"chromeExpectedCssPx":180.0,"component":"y","item":"D","recordedRuntimeCssPx":179.984375,"rerunDeltaLayoutUnits":-1.0,"rerunRuntimeCssPx":179.984375,"sampleIndex":1524,"sceneIndex":50676}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 756 filtered out; finished in 3.01s
+
+     Running tests/priority_policy_comparison.rs (target/debug/build/spinon-runtime/ee1b2870f1512e31/out/priority_policy_comparison-ee1b2870f1512e31)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/s03_node_lifecycle_contract.rs (target/debug/build/spinon-runtime/c425562a6114342b/out/s03_node_lifecycle_contract-c425562a6114342b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s

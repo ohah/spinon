@@ -1,0 +1,10 @@
+PATH=/private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/depot_tools:/usr/bin:/bin:/usr/sbin:/sbin
+LANG=en_US.UTF-8
+LC_ALL=C
+USER=spinon-build
+LOGNAME=spinon-build
+HOME=/private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/home
+TMPDIR=/private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/tmp
+XDG_CACHE_HOME=/private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/xdg-cache
+DEPOT_TOOLS_UPDATE=0
+GIT_TERMINAL_PROMPT=0

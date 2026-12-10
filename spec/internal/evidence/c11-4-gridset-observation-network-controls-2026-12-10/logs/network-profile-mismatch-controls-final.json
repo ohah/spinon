@@ -1,0 +1,16 @@
+[
+  {
+    "case": "flag-without-rule",
+    "returnCode": 2,
+    "targetRan": false,
+    "reportExists": false,
+    "profileError": true
+  },
+  {
+    "case": "rule-without-flag",
+    "returnCode": 2,
+    "targetRan": false,
+    "reportExists": false,
+    "profileError": true
+  }
+]

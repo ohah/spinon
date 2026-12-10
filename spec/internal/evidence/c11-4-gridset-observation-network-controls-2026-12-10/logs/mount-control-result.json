@@ -1,0 +1,33 @@
+{
+  "supervisor_pid": 26461,
+  "supervisor_pgid": 26454,
+  "sandbox_process_pid": 26463,
+  "sandbox_process_group": 26463,
+  "sandbox_process_session": 26463,
+  "child": {
+    "pid": 26464,
+    "ppid": 26463,
+    "sid": 26464,
+    "pgid": 26464,
+    "outside_write_blocked": true,
+    "outside_errno": 1
+  },
+  "child_seen_before_stop": true,
+  "child_new_session": true,
+  "processes_in_parent_group_before_stop": [
+    {
+      "pid": 26463,
+      "ppid": 26461,
+      "pgid": 26463,
+      "command": "/opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python /private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/detached_probe.py /private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount/detached-child.json /private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/outside-write.txt"
+    }
+  ],
+  "group_shutdown": true,
+  "escaped_child_detected_after_group_shutdown": true,
+  "group_processes_remain": [],
+  "escaped_child_terminated": true,
+  "outside_file_absent": true,
+  "no_matching_processes_remain": true,
+  "pass": true,
+  "final_residual_processes": []
+}

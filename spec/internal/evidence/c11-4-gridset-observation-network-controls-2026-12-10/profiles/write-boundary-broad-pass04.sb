@@ -1,0 +1,7 @@
+(version 1)
+(deny default)
+(allow process*)
+(allow file-read*)
+(allow file-write* (subpath "/private/tmp/spinon-c11-4-sandbox-gate-pass01-2026-12-10/pass07/mount"))
+(allow file-write* (literal "/dev/null"))
+(allow sysctl-read)
