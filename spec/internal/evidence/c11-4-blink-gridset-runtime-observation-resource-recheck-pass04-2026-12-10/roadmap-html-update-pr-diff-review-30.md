@@ -1,6 +1,6 @@
 # C11.4 GridSet 공개 로드맵 HTML 갱신 검토
 
-**검토 대상:** `spec/public/roadmap.html`의 2026-12-10 C11.4 관측 상태 문단  
+**검토 대상:** `spec/public/roadmap.html`의 2026-12-10 C11.4 관측 상태 문단
 **대상 파일 SHA-256:** `4c1e381189fbc2dddab08ab5d580312ba8726d97bf49be8ff7040a5a2a2e1610`
 
 | # | 독립 검토 관점 | 판정 |
