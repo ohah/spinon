@@ -2,7 +2,7 @@
 
 ## 상태와 범위
 
-**상태:** pass01에서 main-owned Chrome 기준선과 3,840 RuntimeSession 표본을 재생성했다. 20개 1 LayoutUnit 후보 차이는 기록했으나 원인 단계는 미확정이다. 동일 target의 Content Shell 자원 예산과 source instrumentation은 다음 gate로 남아 있다.
+**상태:** pass01에서 main-owned Chrome 기준선과 3,840 RuntimeSession 표본을 재생성했다. 20개 1 LayoutUnit 후보 차이는 기록했으나 원인 단계는 미확정이다. 64 MiB APFS image 시험은 용량 상한만 확인했고 Chromium 자원 크기는 여전히 미측정이다. 상한 실행 절차가 검토·병합되고 process 감시 사전 확인을 마치기 전에는 fetch·GN·build를 시작하지 않는다.
 
 **공식 상태:** C11.4/C11 미완료 · 공식 완료 `78/214` · 내부 계약 `0.1.0` 유지. [공식 구현 상태](../spec/STATUS.md)
 
@@ -18,9 +18,25 @@
 
 ## 현재 실행 전제와 resource gate
 
-2026-12-09 13:36 KST의 read-only host 표본은 arm64, Xcode 26.2 build 17C52, `/System/Volumes/Data` 가용 `76,337,696 KiB`(약 `72.80 GiB`), APFS container free `78,169,800,704 bytes`(약 `78.17 GB`)다. repo-local `build/depot_tools`는 revision `41c9bd890277c2f551499d171d215dfdf5dab97d`에서 clean이다. 상세 표본은 [host resource snapshot](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass03.md)에 둔다.
+2026-12-09 13:36 KST의 과거 read-only host 표본은 arm64, Xcode 26.2 build 17C52, `/System/Volumes/Data` 가용 `76,337,696 KiB`(약 `72.80 GiB`), APFS container free `78,169,800,704 bytes`(약 `72.80 GiB`)다. repo-local `build/depot_tools`는 revision `41c9bd890277c2f551499d171d215dfdf5dab97d`에서 clean이다. 상세 표본은 [host resource snapshot](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass03.md)에 둔다.
 
-이 free-space 표본은 Chromium source fetch 또는 빌드 허가가 아니다. 고정 macOS·arm64·GN args·target에 대한 source/DEPS 크기, `content_shell` peak intermediate/output, 보존할 baseline·계측 binary와 trace 크기 및 별도 reserve가 측정되지 않았다. 이 값을 같은 target의 재현 가능한 근거로 계산하지 못하면 fetch·GN generation·build를 시작하지 않는다. 저장 공간 확보를 위해 Spinon source/evidence, V8, simulator 또는 다른 프로젝트 데이터를 지우지 않는다.
+2026-12-10 pass04 read-only 표본은 arm64, Xcode 26.2 build 17C52, `/System/Volumes/Data` 가용 `88,364,796 KiB`(약 `84.27 GiB`), 같은 APFS container free `90,485,538,816 bytes`(약 `84.27 GiB`)다. 두 수치는 같은 계층의 중복값이 아니므로 계산에는 bytes로 환산한 작은 값을 쓴다. 측정값과 도구 조사는 [pass04 자원 재확인](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-resource-recheck-pass04-2026-12-10/README.md)에 보존한다.
+
+이 free-space 표본은 Chromium source fetch 또는 빌드 허가가 아니다. 고정 macOS·arm64·GN args·target에 대한 source/DEPS 크기, `content_shell` peak intermediate/output, 보존할 baseline·계측 binary와 trace 크기 및 별도 reserve가 측정되지 않았다. 저장 공간 확보를 위해 Spinon source/evidence, V8, simulator 또는 다른 프로젝트 데이터를 지우지 않는다.
+
+### 2026-12-10 상한이 있는 자원 측정 경로
+
+64 MiB APFS sparsebundle을 임시로 만들어 용량 상한을 확인했다. 32 MiB 쓰기는 성공했고, 이어서 요청한 48 MiB 쓰기는 `No space left on device`와 exit code 1로 중단되어 29 MiB만 기록됐다. 볼륨은 97% 사용 상태에서 멈췄다. detach 후 임시 image를 제거했고 테스트 mount와 경로가 남지 않았으며, 호스트 여유 공간은 시험 전후 약 100 KiB 차이였다. 이 결과는 APFS image의 크기 상한만 검증한다. Chromium checkout 크기·도구 캐시의 실제 위치·동일 target 빌드 peak을 측정한 결과는 아니다.
+
+동일 target의 자원 측정은 binary GiB(`1 GiB = 1,073,741,824 bytes`) 단위 상한을 사용한다. image를 만들기 직전에 `/System/Volumes/Data`의 `df -Pk` 가용 블록을 bytes로 환산하고 같은 host APFS container의 free bytes를 다시 읽어 작은 값을 `free_min_bytes`로 둔다. `free_min_bytes <= 32 GiB`이면 중단한다. 아니면 image 가상 용량을 `floor_to_GiB(min(52 GiB, free_min_bytes - 32 GiB))`로 계산한다. 결과가 1 GiB 미만이면 image를 만들지 않는다. image bundle은 `/System/Volumes/Data`와 같은 APFS container에 있는 저장 경로에 만들고, 생성 직후 `df`와 `diskutil`로 실제 volume 용량이 계산한 상한을 넘지 않는지 확인한다. 단계 사이에 image 크기를 늘리거나 줄이지 않는다. 각 단계 시작 전에 host 여유량과 image 사용량을 다시 읽는다. 작업 중 `/System/Volumes/Data`의 `df`는 1초, APFS container free는 5초 간격으로 확인하고 어느 한쪽이 32 GiB 이하가 되면 해당 작업의 감독 프로세스를 중단한다. 32 GiB는 OS 요구량이나 측정한 peak이 아니라 24 GiB 작업상 reserve, 4 GiB headroom, 4 GiB 추가 완충을 합한 운영 중단 기준이다. 이 감시는 외부 앱·OS의 독립 쓰기를 막지 못하며 1초 사이의 급격한 host 공간 감소도 완전히 방지하지 못한다. 외부 사용량이 줄면 원인과 무관하게 해당 단계와 후속 단계를 멈춘다. 64 MiB 검증을 실제 52 GiB image 또는 host 감시 검증으로 확대 해석하지 않는다.
+
+checkout, 고정 `depot_tools` export, `out/C11BlinkObserveBaseline`, `out/C11BlinkObserveInstrumented`, 로그, 임시 디렉터리와 사용자별 캐시는 image 내부에 둔다. 두 GN output tree를 함께 보존해 baseline binary가 계측 build에 의해 덮이지 않게 하고, 두 tree의 동시 사용량도 image 상한에 포함한다. image bundle의 저장 경로와 mount 경로를 별도로 기록한다. 작업 원본 `build/depot_tools`는 수정하지 않고 확인한 commit `41c9bd890277c2f551499d171d215dfdf5dab97d`를 image 안으로 export한다. `HOME`, `TMPDIR`, `XDG_CACHE_HOME`도 image 내부 경로로 지정하고, `DEPOT_TOOLS_UPDATE=0`으로 도구 자동 갱신을 끈다. 로컬 `depot_tools`의 macOS cache 경로가 `~/Library/Caches/depot_tools`임을 확인했으므로 `HOME`도 image 내부여야 한다. `fetch`에는 `--git-cache`를 주지 않고 `GIT_CACHE_PATH`를 명시적으로 unset한다. 로컬 `fetch` 구현은 `--git-cache`일 때만 cache 경로를 설정한다. 각 단계에서 생성된 `.gclient`를 검사해 `cache_dir`가 지정되지 않았는지 확인한다.
+
+process group은 디스크 쓰기 경계를 만들지 않는다. macOS host에는 `sandbox-exec`가 있지만 OS man page는 deprecated로 표시하며, 현재 확인은 명령 존재 여부만이다. 따라서 도구 실행 전 별도 소형 positive/negative control로 sandbox profile이 image 내부 쓰기는 허용하고 image 밖 쓰기는 거부하는지, fork와 새 session을 만든 자식에게도 제한이 이어지는지 검증한다. 이 격리에서 실패하거나 필요한 파일 경로를 image 내부로 옮길 수 없으면 Chromium fetch·GN·build를 시작하지 않는다. 감독기는 각 단계에 고유 process group을 만들고 중단 시 그룹 종료와 잔존 자식 부재를 확인한다. group을 벗어난 자식을 확실히 탐지·종료하지 못하는 경우도 gate 실패다. 이 제한된 host 진단의 쓰기 격리 근거는 제품용 sandbox 보장으로 해석하지 않는다.
+
+image 사용량과 단계별 산출물은 같은 시점의 원본 `df`·`diskutil` 출력 및 checkout/output 경로의 allocated-byte 측정으로 기록한다. 1초 표본에서 확인한 사용량은 sampled high-water mark이며 짧은 transient peak의 절대 최댓값이라고 부르지 않는다. image 용량 자체는 가능한 최대 사용량 상한으로 별도 기록한다. `du` 경로 합계, image volume 사용량 변화, host free 변화는 서로 다른 값으로 보존하며 하나를 다른 값의 대체치로 쓰지 않는다. `ENOSPC`가 발생하면 image와 로그를 보존하고 더 큰 image로 자동 재시도하지 않는다.
+
+2026-12-10 pass04 표본에 위 계산을 적용하면 image 최대 가상 용량은 52 GiB이고 운영상 host 중단 기준은 32 GiB다. 이 상한은 정확한 Chromium 크기 추정치나 host의 절대 reserve 보장을 대신하지 않는다. 계획의 변경이 20관점 검토와 PR 변경 검토를 거쳐 병합되고, image 생성 직전 host 재측정·쓰기 격리·process 감시가 준비되기 전에는 Chromium fetch·GN generation·build를 실행하지 않는다.
 
 고정 revision의 [macOS Chromium 빌드 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac_build_instructions.md)는 Xcode·SDK와 build setup을 설명하지만 이 target의 peak 공간을 보증하지 않는다. [Content Shell 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/testing/web_tests_in_content_shell.md)는 실행과 CDP 연결을, 같은 revision의 [GN target 정의](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/content/shell/BUILD.gn)는 macOS target을 설명한다. WPT 실행에 필요한 `blink_tests`는 이 계획의 단순 Content Shell 진단 target과 구분한다. Content Shell은 Chrome oracle를 대체하지 않는다.
 
@@ -38,11 +54,11 @@ is_official_build = false
 is_chrome_branded = false
 ```
 
-대상은 `//content/shell:content_shell`이다. GN 출력 경로는 `out/C11BlinkObserve`로 고정한다. `symbol_level = 1`은 최소 backtrace 심볼을 남기며, trace에는 진단할 상태값을 별도로 기록한다. 공식 macOS 안내가 명시한 기본 Debug/component 구성을 기준으로 하고, host의 기본값에 기대던 OS·CPU도 명시한다. 이 GN 프로필은 공간 예산이나 빌드 허가가 아니다. 각 인자는 pinned [macOS 빌드 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac_build_instructions.md), [macOS 디버깅 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac/debugging.md), [GN 기본 설정](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/build/config/BUILDCONFIG.gn), [Content Shell target](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/content/shell/BUILD.gn)에 고정한다.
+대상은 `//content/shell:content_shell`이다. 기준 빌드 GN output은 `out/C11BlinkObserveBaseline`, 계측 빌드는 `out/C11BlinkObserveInstrumented`로 분리하며 args는 동일하게 유지한다. `symbol_level = 1`은 최소 backtrace 심볼을 남기며, trace에는 진단할 상태값을 별도로 기록한다. 공식 macOS 안내가 명시한 기본 Debug/component 구성을 기준으로 하고, host의 기본값에 기대던 OS·CPU도 명시한다. 이 GN 프로필은 공간 예산이나 빌드 허가가 아니다. 각 인자는 pinned [macOS 빌드 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac_build_instructions.md), [macOS 디버깅 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac/debugging.md), [GN 기본 설정](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/build/config/BUILDCONFIG.gn), [Content Shell target](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/content/shell/BUILD.gn)에 고정한다.
 
-현재 공개된 pinned 안내에서 이 프로필의 source/DEPS checkout bytes나 clean `content_shell` build peak은 찾지 못했다. 특히 다른 OS·다른 GN args·다른 revision의 Chromium 수치를 이 Mac target 예산으로 대입하지 않는다. 동일 프로필의 재현 가능한 byte 측정과 보존 binary·trace 크기 및 별도 reserve가 확보될 때까지 fetch·GN generation·build는 닫혀 있다.
+현재 공개된 pinned 안내에서 이 프로필의 source/DEPS checkout bytes나 clean `content_shell` build peak은 찾지 못했다. 특히 다른 OS·다른 GN args·다른 revision의 Chromium 수치를 이 Mac target 예산으로 대입하지 않는다. 상한 image는 해당 미측정 크기를 안전하게 관찰하기 위한 실행 경계일 뿐, target이 상한 안에 들어온다고 보증하지 않는다. 상한에 닿으면 해당 단계의 측정은 불완전으로 남기고 다음 단계를 진행하지 않는다.
 
-같은 revision의 macOS 빌드 안내는 선택형 `fetch --git-cache`가 가져오는 모든 저장소를 공유 Git object mirror에 두며 Chromium의 경우 약 30 GB라고 설명한다. 이 값은 Git cache의 대략치이지 작업 트리·DEPS checkout·CIPD/hook 도구·`out/C11BlinkObserve` clean build peak·보존 artifact·reserve를 합한 크기가 아니다. 이 진단은 전체 Git 이력이 필요하지 않으므로 resource gate가 열린 뒤 `fetch --no-history --nohooks chromium`으로 checkout을 만들고, `gclient sync --revision src@6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f --no-history --nohooks`로 source와 DEPS를 고정한다. `gclient runhooks`의 도구 용량도 별도로 예산화한 뒤 실행한다. shared `--git-cache`는 선택하지 않는다. 이 fetch 경로도 정확한 source/DEPS bytes나 build peak을 보증하지 않으므로 현재 host free-space 표본만으로 gate를 열지 않는다. [고정 revision의 macOS 빌드 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac_build_instructions.md)
+같은 revision의 macOS 빌드 안내는 선택형 `fetch --git-cache`가 가져오는 모든 저장소를 공유 Git object mirror에 두며 Chromium의 경우 약 30 GB라고 설명한다. 이 값은 Git cache의 대략치이지 작업 트리·DEPS checkout·CIPD/hook 도구·동시 보존할 `out/C11BlinkObserveBaseline`·`out/C11BlinkObserveInstrumented` build peak·보존 artifact·reserve를 합한 크기가 아니다. 이 진단은 전체 Git 이력이 필요하지 않으므로 image 안에서 `fetch --no-history --nohooks chromium`으로 checkout을 만들고, `gclient sync --revision src@6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f --no-history --nohooks`로 source와 DEPS를 고정한다. `fetch`의 `--git-cache` 옵션과 `GIT_CACHE_PATH`는 사용하지 않고 `.gclient`의 cache 설정도 확인한다. `gclient runhooks`, `gn gen`, baseline 및 계측 target build를 각각 별도 단계로 실행하며 같은 image 상한과 host 감시 아래 둔다. 이 절차는 정확한 크기를 사전 보증하지 않는다. [고정 revision의 macOS 빌드 안내](https://chromium.googlesource.com/chromium/src/+/6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f/docs/mac_build_instructions.md)
 
 ## 고정 source 조사와 계측 준비
 
@@ -88,13 +104,15 @@ Chrome oracle와 pinned Content Shell은 별도 실행물로 기록한다. 먼�
 ## 실행 절차
 
 1. read-only host snapshot을 갱신하고 main fixture hash를 확인한다. Chrome oracle의 실제 binary를 식별한 뒤 scene 후보·입력·geometry manifest를 새로 생성한다. mismatch subset과 positive control이 재현되지 않으면 여기서 멈춘다.
-2. 고정한 `out/C11BlinkObserve` GN args와 `//content/shell:content_shell` target을 기준으로 source/DEPS checkout bytes, `gclient runhooks`의 CIPD/toolchain bytes, target peak, 보존 artifacts와 local reserve를 각각 바이트 단위 근거로 예산화한다. 근거가 없거나 현재 가용 공간이 peak와 reserve보다 작으면 source fetch를 시작하지 않는다.
-3. gate 통과 뒤 Spinon checkout 바깥의 고유 경로에서 `fetch --no-history --nohooks chromium`으로 checkout을 만들고, `gclient sync --revision src@6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f --no-history --nohooks`로 pinned Chromium source와 DEPS를 맞춘다. toolchain hooks는 별도 footprint gate 뒤에 실행한다. shared `--git-cache` mirror는 사용하지 않는다. source·DEPS·toolchain manifest 및 clean state를 기록한다.
-4. pinned source에서 정적 source-site inventory를 만들고 scene fixture와 연결한다. 계측하지 않은 Content Shell baseline을 빌드해 Chrome oracle의 모든 manifest scene과 geometry parity를 확인한다. 하나라도 다르면 관측을 멈춘다.
-5. inventory와 runtime event schema를 고정한 다음 필요한 지점만 임시 계측한다. patch hash를 기록하고 동일 revision의 계측 binary를 만든다. Inventory 밖 sizing mutation을 발견하면 build 전에 계획과 20관점 검토를 갱신한다.
-6. 각 manifest scene을 baseline binary, 계측 binary/category-off, 동일 binary/category-on에서 fresh process로 실행한다. geometry는 세 조건 모두 비교한다.
-7. parser가 inventory의 모든 필수 event와 buffer 상태를 검증한 뒤 동일 scene을 새 process에서 반복한다. event/value 순서가 불안정하면 root cause를 보류한다.
-8. pinned Blink의 최종 set placement와 main-owned Spinon comparison evidence를 단계별로 대조한다. 비교 입력이나 Spinon trace가 main에서 확인되지 않으면 그 경계를 추가 evidence로 먼저 고정하고 원인을 단정하지 않는다.
+2. host 재측정으로 image 상한과 32 GiB 중단 기준을 bytes 단위로 계산한다. image bundle과 mount가 `/System/Volumes/Data`의 같은 APFS container에 있는지 확인한다. image 용량은 단계 사이에 바꾸지 않는다.
+3. 별도 소형 positive/negative control로 sandbox write boundary, 새 session child의 제한 상속, process-group 종료 및 잔존 process 부재를 검증한다. 어느 하나라도 통과하지 않으면 중단한다. 이 확인은 Chromium 도구와 동일한 쓰기 동작 또는 자원 peak을 입증하지 않는다.
+4. 감시와 쓰기 격리가 준비되면 image 내부 고유 경로에서 `fetch --no-history --nohooks chromium`과 pinned `gclient sync --revision src@6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f --no-history --nohooks`를 실행해 source·DEPS bytes를 측정한다. `GIT_CACHE_PATH`를 unset했고 생성된 `.gclient`에 `cache_dir`가 없는지 검사한다. `ENOSPC`, host 여유 기준 도달, sandbox 거부 또는 image 밖 쓰기 관측이 있으면 해당 단계에서 멈추고 산출물과 한계를 보존한다. shared `--git-cache` mirror는 사용하지 않는다.
+5. 성공한 source·DEPS 단계와 clean 상태를 기록한 뒤 `gclient runhooks`를 실행해 CIPD/toolchain footprint를 별도로 측정한다. 실패·중단 결과는 보존하고 후속 단계를 진행하지 않는다.
+6. hook 단계가 끝난 경우에만 `out/C11BlinkObserveBaseline`에 `gn gen`과 계측 전 `//content/shell:content_shell` build를 각각 실행한다. source·generated files·baseline output의 footprint를 단계별로 기록하고 baseline binary identity를 보존한다. 어느 한 단계라도 guard가 실패하거나 image cap에 닿으면 Blink runtime 관측을 중단한다.
+7. pinned source에서 정적 source-site inventory를 만들고 scene fixture와 연결한다. inventory와 runtime event schema를 고정한 다음 필요한 지점만 임시 계측한다. patch hash를 기록한 뒤 동일 args의 `out/C11BlinkObserveInstrumented`에 `gn gen`과 계측 `content_shell` build를 실행해 별도 footprint와 binary identity를 보존한다. Inventory 밖 sizing mutation을 발견하면 build 전에 계획과 20관점 검토를 갱신한다.
+8. 각 manifest scene을 baseline binary, 계측 binary/category-off, 동일 binary/category-on에서 fresh process로 실행한다. geometry는 세 조건 모두 비교한다.
+9. parser가 inventory의 모든 필수 event와 buffer 상태를 검증한 뒤 동일 scene을 새 process에서 반복한다. event/value 순서가 불안정하면 root cause를 보류한다.
+10. pinned Blink의 최종 set placement와 main-owned Spinon comparison evidence를 단계별로 대조한다. 비교 입력이나 Spinon trace가 main에서 확인되지 않으면 그 경계를 추가 evidence로 먼저 고정하고 원인을 단정하지 않는다.
 
 ## 완료 판정
 
@@ -117,6 +135,10 @@ Android/iOS, GPU pixel readback, WPT, 전체 Grid 적합성은 이 진단의 완
 
 pass02 당시의 호스트·저장 공간 표본은 [기록](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass02.md)에 보존한다. 그 표본의 `df` 가용량 71.91 GiB와 APFS 컨테이너 여유 77.18 GB는 서로 다른 계층의 과거 측정값이다. 현재 표본은 [pass03 읽기 전용 기록](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-plan-2026-12-09/host-resource-snapshot-pass03.md)이며, 두 기록 모두 Chromium source/DEPS 크기나 빌드 peak의 추정치가 아니다. 같은 타깃의 재현 가능한 자원 예산이 없으므로 fetch·GN 생성·build gate는 계속 닫혀 있다.
 
+## 2026-12-10 pass04 APFS image 상한 사전 확인
+
+새 host 및 64 MiB APFS sparsebundle 시험은 [pass04 근거](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-resource-recheck-pass04-2026-12-10/README.md)에 보존한다. 시험은 초과 기록이 `ENOSPC`로 끝나는지와 임시 image 제거 후 host 여유가 복원되는지만 확인했다. pinned Chromium checkout·hooks·`content_shell`을 아직 실행하지 않았으므로 해당 자원 크기는 미측정이다. 상한 실행 절차는 이 계획의 pass09 20관점 검토와 PR 변경 검토가 병합된 뒤 시작한다.
+
 ## 2026-12-09 pass01 기준선·RuntimeSession 결과
 
 병합된 fixture SHA-256을 확인하고 pinned Chrome 157.0.8103.79에서 138,240 scene을 새로 수집했다. verifier는 138,240/138,240 scene을 통과했으며 main-owned 이전 scene stream과도 138,240/138,240 byte-identical하다. 새 RuntimeSession 표본은 3,840 scenes이며 current source 비교에서 20개 item-frame component가 ±1 LayoutUnit 차이를 보였다. Uniform endpoint positive control 11,520 scenes는 통과했다. 상세 hash·실행 범위·후보 목록·한계는 [pass01 evidence](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/README.md)와 [mismatch candidates](../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-09/runtime-candidate-diff-pass01.json)에 기록한다. 이 차이는 Blink 또는 Spinon의 원인을 확정하지 않는다. Chromium source/DEPS 및 같은 Content Shell target의 peak/reserve byte 예산은 아직 산출하지 않았으므로 fetch·GN·build gate는 닫혀 있다. C11.4/C11 미완료, 공식 78/214, 계약 0.1.0 유지.
@@ -130,3 +152,5 @@ pass02 당시의 호스트·저장 공간 표본은 [기록](../spec/internal/ev
 - [2026-12-09 pass01 결과·다음 gate 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass05-20.md)
 - [2026-12-09 고정 GN 프로필·resource gate 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass06-20.md)
 - [2026-12-09 최신 호스트 표본과 이전 기록 구분 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass07-20.md)
+- [2026-12-09 pinned fetch·자원 해석 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass08-20.md)
+- [2026-12-10 APFS 상한·호스트 reserve 경로 검토 20관점](c11-4-blink-gridset-runtime-observation-plan-review-pass09-20.md)
