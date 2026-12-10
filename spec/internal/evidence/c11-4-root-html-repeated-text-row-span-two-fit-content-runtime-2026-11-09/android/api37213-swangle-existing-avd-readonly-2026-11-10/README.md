@@ -10,7 +10,7 @@
 | 2471 | adjacent `[3,4]`, cap `20% / 10px`, `align-content:stretch`, `span2Span3Six-reverse` | `layout=ready`, 12 boxes, root `411.42856×220 CSS px`, 4 text draws, draw presented |
 | 1222 | separated `[1,6]`, cap `20% / 120%`, `align-content:stretch`, `span2Span3Six-forward` | `layout=ready`, 12 boxes, root `411.42856×220 CSS px`, 4 text draws, draw presented |
 
-각 항목에는 [Chrome 관측 JSON](scenes), `SPINON_ROOT_HTML_DEFAULT_APP_ROUTE source=index.html`, layout/draw 로그와 화면이 있다:
+각 항목에는 [Chrome 관측 JSON 목록](scenes/), `SPINON_ROOT_HTML_DEFAULT_APP_ROUTE source=index.html`, layout/draw 로그와 화면이 있다:
 
 - [early/start/forward 로그](scenes/early-start-span2-six-forward/android-runtime.log) · [화면](scenes/early-start-span2-six-forward/screenshot.png) · [관측](scenes/early-start-span2-six-forward/chrome-observation.json)
 - [adjacent/stretch/reverse 로그](scenes/adjacent-stretch-span2-span3-six-reverse/android-runtime.log) · [화면](scenes/adjacent-stretch-span2-span3-six-reverse/screenshot.png) · [관측](scenes/adjacent-stretch-span2-span3-six-reverse/chrome-observation.json)
