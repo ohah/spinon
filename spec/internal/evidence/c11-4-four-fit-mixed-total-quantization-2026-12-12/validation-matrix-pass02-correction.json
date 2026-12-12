@@ -1,0 +1,61 @@
+{
+  "schema": "spinon.c11-4.validation-matrix-pass-correction/v1",
+  "run": "validation-matrix-pass02.json",
+  "runSha256": "1bc8372c3e3473b06023ae4db4c074c1ec87690bdd6b1e12a3b569227e5d524f",
+  "plan": "plan/c11-4-four-fit-mixed-total-quantization.md",
+  "planSha256": "9a170ad4dc74983796bde37974d9a6fbf46d136e481f45c3304f9bdc1ff1c11c",
+  "classification": "전체 matrix는 통과하지 않았다. partial successes는 개별 test count와 실행 revision에 한정해 근거로 쓴다.",
+  "validIndividualResults": [
+    {
+      "name": "four-fit-sample-metadata",
+      "passedTests": 1,
+      "elapsedSeconds": 0.417,
+      "stdoutSha256": "f33a243233d09274e391cc94712a3bc13d443e3bb53afa89637ea7ff41539bd7"
+    },
+    {
+      "name": "four-fit-sample-3840",
+      "passedTests": 1,
+      "elapsedSeconds": 409.711,
+      "stdoutSha256": "c0dc1d3fad004652b94ea684350f15472b92d6cde65002288bb5f8648d3e6128"
+    },
+    {
+      "name": "four-fit-rejection-recovery",
+      "passedTests": 1,
+      "elapsedSeconds": 1.029,
+      "stdoutSha256": "cc36449ff24e11dff19fd0ebba455fe76c5dd7860a098e16530dbffddd7b5e7b"
+    },
+    {
+      "name": "adjacent-three-fit-6912",
+      "passedTests": 1,
+      "elapsedSeconds": 732.796,
+      "stdoutSha256": "a88e5eed0bc4aa36dfb4b1d30a5b10565ecbd77052963be3f08431e3f1d69d30"
+    },
+    {
+      "name": "adjacent-five-fit-residual",
+      "passedTests": 1,
+      "elapsedSeconds": 0.758,
+      "stdoutSha256": "a5a9f041a7c289676e2010ed5d60131ee347fead756d5d7397779cea961141c1"
+    }
+  ],
+  "invalidOrInterruptedResults": [
+    {
+      "name": "four-fit-known-scene-36929",
+      "cargoExitCode": 0,
+      "passedTests": 0,
+      "reason": "full_matrix.rs가 모듈로 연결되지 않아 test function이 binary에 없었다."
+    },
+    {
+      "name": "four-fit-full-12-chunks",
+      "cargoExitCode": 0,
+      "passedTests": 0,
+      "reason": "full_matrix.rs가 모듈로 연결되지 않아 chunk test function이 binary에 없었다."
+    },
+    {
+      "name": "adjacent-one-fit-120960",
+      "cargoExitCode": 101,
+      "elapsedSeconds": 2022.093,
+      "reason": "전체 재실행이 12,170.32초 걸린 기존 로그와 현재 실행의 33분 진행 증거를 확인한 뒤 per-feature scope 변경에 따라 SIGINT로 중단했다. 통과로 세지 않는다."
+    }
+  ],
+  "nextRun": "plan correction pass03에서 승인한 current-source 2880 pair test와 연결된 full-matrix chunk 01만 실행한다. 전체 C11.4 완료 전 chunk 02-12와 one-fit 120960 full matrix는 미완료로 둔다."
+}

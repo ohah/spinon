@@ -1,0 +1,48 @@
+{
+  "schema": "spinon.c11-4.fixture-test-binary/v1",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "--features",
+    "c11-4-grid-track-sizing-fixture-test",
+    "--no-run"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.113,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/feature-on-no-run-pass04.stdout.log",
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/feature-on-no-run-pass04.stderr.log",
+  "stderrSha256": "a00776db8a40e2191e71ac7c29e52a5164d065cb82e5330f3579375bd116bb26",
+  "testBinaries": [
+    {
+      "target": "unittests src/lib.rs",
+      "path": "target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a",
+      "sha256": "4dc4f8f07d16271af44377d087ea72749d48dd31a13aa0383d669ee99c74ab0a",
+      "bytes": 319660256
+    },
+    {
+      "target": "tests/priority_policy_comparison.rs",
+      "path": "target/debug/build/spinon-runtime/ee1b2870f1512e31/out/priority_policy_comparison-ee1b2870f1512e31",
+      "sha256": "9a717b876d522122faf889692ff52e60199981ecef226234a401f2da1f199344",
+      "bytes": 1149016
+    },
+    {
+      "target": "tests/s03_node_lifecycle_contract.rs",
+      "path": "target/debug/build/spinon-runtime/c425562a6114342b/out/s03_node_lifecycle_contract-c425562a6114342b",
+      "sha256": "33bb2db1c83bd0c11fc6a353bcb30e04d8fa72f7c89dd742f9c3b20696456fd8",
+      "bytes": 2065488
+    }
+  ],
+  "runtimeTestBinary": {
+    "target": "unittests src/lib.rs",
+    "path": "target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a",
+    "sha256": "4dc4f8f07d16271af44377d087ea72749d48dd31a13aa0383d669ee99c74ab0a",
+    "bytes": 319660256
+  },
+  "passed": true
+}

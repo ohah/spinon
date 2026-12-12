@@ -1,0 +1,39 @@
+{
+  "schema": "spinon.c11-4.fixture-test-binary/v1",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "--features",
+    "c11-4-grid-track-sizing-fixture-test",
+    "--no-run"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.123,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/feature-on-no-run-pass01.stdout.log",
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/feature-on-no-run-pass01.stderr.log",
+  "stderrSha256": "2c13f84d49207e679316c90419f98667bac395b9623ba23aa6da357912744e38",
+  "testBinaries": [
+    {
+      "path": "target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a",
+      "sha256": "5d46b7d8834ec2e8ca70f8c97d590b4ba5142adb0430c258dbb38a724904cb7c",
+      "bytes": 309458288
+    },
+    {
+      "path": "target/debug/build/spinon-runtime/ee1b2870f1512e31/out/priority_policy_comparison-ee1b2870f1512e31",
+      "sha256": "ac74c7c105fa92641a68adc376c8872973c5166993ebd45263b9753be566b600",
+      "bytes": 1149016
+    },
+    {
+      "path": "target/debug/build/spinon-runtime/c425562a6114342b/out/s03_node_lifecycle_contract-c425562a6114342b",
+      "sha256": "fa22f43c75313a282e2344a175eaef68f8ae3de900bf9a21a7bc7b115a54fc01",
+      "bytes": 2065488
+    }
+  ],
+  "passed": true
+}

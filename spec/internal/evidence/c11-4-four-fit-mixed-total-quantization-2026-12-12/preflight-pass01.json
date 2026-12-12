@@ -1,0 +1,63 @@
+{
+  "schema": "spinon.c11-4-total-quantization-preflight/v1",
+  "plan": {
+    "path": "plan/c11-4-four-fit-mixed-total-quantization.md",
+    "sha256": "c79f432c758a75ee73d4320b22c6312d2d5e43a1c4c5ed47f0e59fb6113f16bf"
+  },
+  "planReview": {
+    "path": "plan/c11-4-four-fit-mixed-total-quantization-review-20.md",
+    "sha256": "1cd4aa6f9a407408be014f8450b42daf1136a4bdaaddcdcc58058ba32d58a5b2"
+  },
+  "checkout": {
+    "branch": "docs/c11-4-apfs-budget-pass09",
+    "head": "912a7e4cd5544d8c060c93642d270f2e676ffd2e",
+    "dirtyPathCount": 31130,
+    "dirtyStatusCounts": {
+      " M": 7,
+      " D": 26,
+      "??": 31097
+    },
+    "dirtyStatusSha256": "9816706f4d2f311da38a9efde1a4331f0482ff12924edaa41214db5af7eed01d",
+    "preservedStatusSnapshot": "preexisting-git-status-before.txt"
+  },
+  "storage": {
+    "dfOutput": "Filesystem   1024-blocks      Used Available Capacity  iused      ifree %iused  Mounted on\n/dev/disk3s5   971350180 821850660 102587624    89% 18515518 1025876240    2%   /System/Volumes/Data",
+    "dfExitCode": 0,
+    "targetSize": "40G\ttarget"
+  },
+  "cargoFeatureGraphs": {
+    "cargo-tree-default": {
+      "argv": [
+        "cargo",
+        "tree",
+        "--locked",
+        "--offline",
+        "-e",
+        "features",
+        "-p",
+        "spinon-runtime"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "8d13c7a6fbe4e2c49188b72bec9f84e723bd952611c21e834b9148d191d37051",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cargo-tree-c11-fixture": {
+      "argv": [
+        "cargo",
+        "tree",
+        "--locked",
+        "--offline",
+        "-e",
+        "features",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "10308a55f30aea8551d652f1faf3e1b4f564179526a0e1cfdc4b8140a2e0d0d9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "newEvidencePathWasAbsent": true
+}

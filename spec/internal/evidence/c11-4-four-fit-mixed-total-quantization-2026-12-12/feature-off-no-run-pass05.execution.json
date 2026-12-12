@@ -1,0 +1,20 @@
+{
+  "schema": "spinon.c11-4.fixture-test-binary/v1",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "--no-run"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.134,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/feature-off-no-run-pass05.stdout.log",
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/feature-off-no-run-pass05.stderr.log",
+  "stderrSha256": "ffb65ed226a63c51c596d18b5ac84d20397be540b06b58dd723a9650596669e7",
+  "passed": true
+}

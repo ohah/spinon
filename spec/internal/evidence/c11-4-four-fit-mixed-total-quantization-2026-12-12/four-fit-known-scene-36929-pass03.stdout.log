@@ -1,0 +1,20 @@
+
+running 1 test
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::four_fit_mixed_auto_minimum::full_matrix::parsed_root_html_four_fit_mixed_scene_36929_runtime_rows_match_chrome ... FAILED
+
+failures:
+
+---- session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::four_fit_mixed_auto_minimum::full_matrix::parsed_root_html_four_fit_mixed_scene_36929_runtime_rows_match_chrome stdout ----
+
+thread 'session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::four_fit_mixed_auto_minimum::full_matrix::parsed_root_html_four_fit_mixed_scene_36929_runtime_rows_match_chrome' (30223152) panicked at crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/full_matrix.rs:587:5:
+assertion `left == right` failed: scene 36929: RuntimeSession LayoutUnit rows match Chrome 157
+  left: [640, 1920, 1920, 2560, 853, 853, 854]
+ right: [640, 1920, 1920, 2560, 853, 854, 853]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::four_fit_mixed_auto_minimum::full_matrix::parsed_root_html_four_fit_mixed_scene_36929_runtime_rows_match_chrome
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 810 filtered out; finished in 10.08s
+

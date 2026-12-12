@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "--features",
+    "c11-4-grid-track-sizing-fixture-test",
+    "cft_four_fit_mixed_minimum_current_source",
+    "--",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "stdoutBytes": 2365798,
+  "stderrBytes": 1025,
+  "stdoutSha256": "ff33f94ec1840c71eb9fbf1bd67e6e1b01923c791d6eb4eb47aefc16eda4a1b6",
+  "stderrSha256": "31e85f0d15a21762417ce27d347a4202ca83a10e7246ee61a2c8ccc432a7a317"
+}

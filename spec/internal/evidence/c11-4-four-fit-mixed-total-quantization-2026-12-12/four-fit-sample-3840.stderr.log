@@ -1,0 +1,4 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/27ab6ac65f955413/out/spinon_runtime-27ab6ac65f955413)
+     Running tests/priority_policy_comparison.rs (target/debug/build/spinon-runtime/5275aa118329bf80/out/priority_policy_comparison-5275aa118329bf80)
+     Running tests/s03_node_lifecycle_contract.rs (target/debug/build/spinon-runtime/7a01c17c88d4e39a/out/s03_node_lifecycle_contract-7a01c17c88d4e39a)

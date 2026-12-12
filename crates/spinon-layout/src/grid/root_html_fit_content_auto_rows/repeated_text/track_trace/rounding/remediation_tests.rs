@@ -1,6 +1,7 @@
 use super::{
-    ResidualRounding, blink_layout_unit_ceil_units, blink_layout_unit_distribute_rows_from_stages,
-    blink_layout_unit_floor_units, blink_layout_unit_growth_potential_units,
+    ResidualRounding, RowRoundingPolicy, TotalRounding, blink_layout_unit_ceil_units,
+    blink_layout_unit_distribute_rows_from_stages, blink_layout_unit_floor_units,
+    blink_layout_unit_growth_potential_units, blink_layout_unit_round_total_from_parts,
     blink_layout_unit_round_total_from_rows, blink_layout_unit_stretch_auto_rows,
     checked_layout_unit_cast, checked_layout_unit_prefix_sums,
     restore_missing_residual_units_inner, sum_nonnegative_layout_units,
@@ -41,6 +42,185 @@ fn frame() -> LayoutFrame {
 }
 
 #[test]
+fn total_rounding_policy_matches_four_fit_observation_and_preserves_legacy_mapping() {
+    const FRACTIONAL_TOTAL_UNITS: f64 = 1.000_061_035_156_25;
+    assert_eq!(
+        blink_layout_unit_round_total_from_parts(
+            5759,
+            FRACTIONAL_TOTAL_UNITS,
+            TotalRounding::Nearest,
+        ),
+        Some(5760)
+    );
+    assert_eq!(
+        blink_layout_unit_round_total_from_parts(5759, FRACTIONAL_TOTAL_UNITS, TotalRounding::Up),
+        Some(5761)
+    );
+
+    let observed_rows = [
+        10.0,
+        0.0,
+        10.0,
+        30.0,
+        f32::from_bits(1_096_111_445),
+        f32::from_bits(1_104_500_054),
+        0.0,
+    ];
+    assert_eq!(
+        blink_layout_unit_round_total_from_rows(&observed_rows, TotalRounding::Nearest),
+        Some(5760)
+    );
+    assert_eq!(
+        blink_layout_unit_round_total_from_rows(&observed_rows, TotalRounding::Up),
+        Some(5761)
+    );
+
+    for (residual, expected) in [
+        (ResidualRounding::Nearest, TotalRounding::Nearest),
+        (ResidualRounding::Up, TotalRounding::Up),
+        (ResidualRounding::UpAutoLaterTrack, TotalRounding::Up),
+        (ResidualRounding::UpLaterTrack, TotalRounding::Up),
+        (
+            ResidualRounding::NearestAutoMinimumFitCapFirst,
+            TotalRounding::Nearest,
+        ),
+        (
+            ResidualRounding::NearestAutoMinimumLaterTie,
+            TotalRounding::Nearest,
+        ),
+        (ResidualRounding::UpFiveFitAutoLaterTrack, TotalRounding::Up),
+        (
+            ResidualRounding::NearestFiveFitAutoLaterTrack,
+            TotalRounding::Nearest,
+        ),
+        (
+            ResidualRounding::NearestAutoLaterTrack,
+            TotalRounding::Nearest,
+        ),
+    ] {
+        assert_eq!(residual.default_total_rounding(), expected);
+    }
+}
+
+#[test]
+fn total_rounding_policy_keeps_up_later_track_residual_order() {
+    let row_sizes = [0.4_f32 / 64.0; 3];
+    let row_tracks = tracks(&row_sizes);
+    let container = auto_container();
+    let nearest = super::blink_layout_unit_distribute_rows_from_stages_inner(
+        &container,
+        frame(),
+        &row_sizes,
+        &row_tracks,
+        &row_tracks,
+        RowRoundingPolicy::new(ResidualRounding::UpLaterTrack, TotalRounding::Nearest),
+        false,
+    )
+    .expect("nearest total policy allocates one residual unit");
+    let up = super::blink_layout_unit_distribute_rows_from_stages_inner(
+        &container,
+        frame(),
+        &row_sizes,
+        &row_tracks,
+        &row_tracks,
+        RowRoundingPolicy::new(ResidualRounding::UpLaterTrack, TotalRounding::Up),
+        false,
+    )
+    .expect("up total policy allocates two residual units");
+
+    assert_eq!(nearest.units, vec![0, 0, 1]);
+    assert_eq!(up.units, vec![0, 1, 1]);
+}
+
+#[test]
+fn auto_track_residual_policy_prefers_auto_only_after_growth_potential_ties() {
+    let mut equal_potentials = [
+        (6, Some(853), false),
+        (5, Some(853), true),
+        (4, Some(853), false),
+    ];
+    super::sort_residual_growth_potentials(
+        &mut equal_potentials,
+        ResidualRounding::UpAutoLaterTrack,
+    );
+    assert_eq!(
+        equal_potentials
+            .iter()
+            .map(|candidate| candidate.0)
+            .collect::<Vec<_>>(),
+        vec![4, 6, 5],
+        "an auto row sorts after non-auto rows when growth potential ties"
+    );
+    assert_eq!(
+        equal_potentials
+            .iter()
+            .rev()
+            .take(1)
+            .map(|candidate| candidate.0)
+            .collect::<Vec<_>>(),
+        vec![5],
+        "the tied auto row receives the residual unit"
+    );
+
+    let mut differing_potentials = [
+        (5, Some(853), true),
+        (4, Some(854), false),
+        (6, Some(853), false),
+    ];
+    super::sort_residual_growth_potentials(
+        &mut differing_potentials,
+        ResidualRounding::UpAutoLaterTrack,
+    );
+    assert_eq!(
+        differing_potentials
+            .iter()
+            .rev()
+            .take(1)
+            .map(|candidate| candidate.0)
+            .collect::<Vec<_>>(),
+        vec![4],
+        "a larger non-auto growth potential outranks an auto row"
+    );
+
+    let mut same_kind_tie = [(6, Some(853), false), (4, Some(853), false)];
+    super::sort_residual_growth_potentials(&mut same_kind_tie, ResidualRounding::UpAutoLaterTrack);
+    assert_eq!(
+        same_kind_tie
+            .iter()
+            .rev()
+            .take(1)
+            .map(|candidate| candidate.0)
+            .collect::<Vec<_>>(),
+        vec![6],
+        "row-index ordering remains the tie-break for rows of the same kind"
+    );
+}
+
+#[test]
+fn total_rounding_policy_handles_exact_half_and_adjacent_values() {
+    let below_half = f64::from_bits(0.5_f64.to_bits() - 1);
+    let above_half = f64::from_bits(0.5_f64.to_bits() + 1);
+
+    assert_eq!(
+        blink_layout_unit_round_total_from_parts(10, below_half, TotalRounding::Nearest),
+        Some(10)
+    );
+    assert_eq!(
+        blink_layout_unit_round_total_from_parts(10, 0.5, TotalRounding::Nearest),
+        Some(11),
+        "Rust nearest rounding keeps its existing half-away-from-zero behavior"
+    );
+    assert_eq!(
+        blink_layout_unit_round_total_from_parts(10, above_half, TotalRounding::Nearest),
+        Some(11)
+    );
+    assert_eq!(
+        blink_layout_unit_round_total_from_parts(10, 0.5, TotalRounding::Up),
+        Some(11)
+    );
+}
+
+#[test]
 fn row_unit_sum_rejects_negative_values_and_i64_overflow() {
     assert_eq!(sum_nonnegative_layout_units(&[640, 1280]), Some(1920));
     assert_eq!(sum_nonnegative_layout_units(&[-1]), None);
@@ -55,8 +235,7 @@ fn layout_unit_float_conversions_reject_saturating_i64_casts() {
     assert!(blink_layout_unit_floor_units(in_range).is_some());
     assert!(blink_layout_unit_floor_units(out_of_range).is_none());
     assert!(
-        blink_layout_unit_round_total_from_rows(&[out_of_range], ResidualRounding::Nearest)
-            .is_none()
+        blink_layout_unit_round_total_from_rows(&[out_of_range], TotalRounding::Nearest).is_none()
     );
     assert!(blink_layout_unit_ceil_units(f64::from(out_of_range)).is_none());
     assert!(super::fit_content_span_sizing::layout_unit_from_px(out_of_range).is_none());
@@ -90,7 +269,7 @@ fn layout_unit_rounding_does_not_drift_at_large_exact_boundaries() {
         Some(EXACT_UNITS + 1)
     );
     assert_eq!(
-        blink_layout_unit_round_total_from_rows(&[exact], ResidualRounding::Up),
+        blink_layout_unit_round_total_from_rows(&[exact], TotalRounding::Up),
         Some(EXACT_UNITS)
     );
     assert!(super::blink_layout_unit_is_fractional(just_below));
@@ -111,17 +290,17 @@ fn row_total_rounding_keeps_small_layout_units_after_a_large_row() {
         "the naive pixel sum loses the small row at this magnitude"
     );
     assert_eq!(
-        blink_layout_unit_round_total_from_rows(&row_sizes, ResidualRounding::Nearest),
+        blink_layout_unit_round_total_from_rows(&row_sizes, TotalRounding::Nearest),
         Some(expected_total)
     );
     assert_eq!(
-        blink_layout_unit_round_total_from_rows(&row_sizes, ResidualRounding::Up),
+        blink_layout_unit_round_total_from_rows(&row_sizes, TotalRounding::Up),
         Some(expected_total)
     );
 
     let fractional_rows = [0.4_f32 / 64.0, 0.4_f32 / 64.0];
     assert_eq!(
-        blink_layout_unit_round_total_from_rows(&fractional_rows, ResidualRounding::Nearest),
+        blink_layout_unit_round_total_from_rows(&fractional_rows, TotalRounding::Nearest),
         Some(1),
         "fractional units are combined before the total is rounded"
     );
@@ -154,8 +333,7 @@ fn layout_unit_conversions_reject_negative_and_non_finite_inputs() {
     }
     for invalid in [-1.0_f32, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
         assert!(
-            blink_layout_unit_round_total_from_rows(&[invalid], ResidualRounding::Nearest)
-                .is_none()
+            blink_layout_unit_round_total_from_rows(&[invalid], TotalRounding::Nearest).is_none()
         );
     }
     for invalid in [-1.0_f64, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {

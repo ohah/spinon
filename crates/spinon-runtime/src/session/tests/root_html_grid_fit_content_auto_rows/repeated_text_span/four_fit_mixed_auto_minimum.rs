@@ -4,6 +4,11 @@ use std::collections::BTreeMap;
 use std::io::Read;
 use std::sync::OnceLock;
 
+#[cfg(all(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
+#[path = "four_fit_mixed_auto_minimum/cft_candidate_pairs.rs"]
+mod cft_candidate_pairs;
+#[path = "four_fit_mixed_auto_minimum/full_matrix.rs"]
+mod full_matrix;
 #[path = "four_fit_mixed_auto_minimum/matrix.rs"]
 mod matrix;
 #[path = "four_fit_mixed_auto_minimum/rejections.rs"]

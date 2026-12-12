@@ -1,0 +1,35 @@
+{
+  "schema": "spinon.c11-4.fixture-test-inventory/v1",
+  "binaryPath": "target/debug/build/spinon-runtime/06acfc523d2d4d3a/out/spinon_runtime-06acfc523d2d4d3a",
+  "binarySha256BeforeList": "9bdf6d90c7670dd87d40e516a4a19886800e5a2aa435b3b33d15e169f5145206",
+  "binarySha256AfterList": "9bdf6d90c7670dd87d40e516a4a19886800e5a2aa435b3b33d15e169f5145206",
+  "listExitCode": 0,
+  "stdoutSha256": "1095a2d5ee93654d3cd018c31915ef8311393206beac089e48b10d5179fdf334",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "listedTestCount": 811,
+  "requiredExactTestCounts": {
+    "parsed_root_html_five_fit_mixed_minimum_auto_tail_stretch_reconciles_rounding_residual": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_chunk_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_metadata_covers_balanced_3840_scene_sample": 1,
+    "parsed_root_html_four_fit_mixed_minimum_rejects_control_and_invalid_item_then_recovers": 1,
+    "parsed_root_html_four_fit_mixed_scene_36929_runtime_rows_match_chrome": 1,
+    "parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs": 1,
+    "parsed_root_html_three_fit_mixed_minimum_matches_6912_chrome_scenes": 1
+  },
+  "fullMatrixChunkTestCounts": {
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_01_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_02_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_03_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_04_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_05_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_06_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_07_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_08_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_09_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_10_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_11_matches_chrome": 1,
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_12_matches_chrome": 1
+  },
+  "errors": [],
+  "passed": true
+}

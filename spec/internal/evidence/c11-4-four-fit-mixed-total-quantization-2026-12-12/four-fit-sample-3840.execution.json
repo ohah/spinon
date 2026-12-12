@@ -1,0 +1,23 @@
+{
+  "name": "four-fit-sample-3840",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "parsed_root_html_four_fit_mixed_minimum_matrix_chunk_matches_chrome",
+    "--",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.264,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-3840.stdout.log",
+  "stdoutBytes": 342,
+  "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-3840.stderr.log",
+  "stderrBytes": 498,
+  "stderrSha256": "4d9ece74632cde1625d6874ea6b4a62ebc9bf9d033375c64d54c1c265248b1d4"
+}

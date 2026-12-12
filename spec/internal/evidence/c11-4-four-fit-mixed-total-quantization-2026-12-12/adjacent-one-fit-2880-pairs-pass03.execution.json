@@ -1,0 +1,46 @@
+{
+  "name": "adjacent-one-fit-2880-pairs",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "--features",
+    "c11-4-grid-track-sizing-fixture-test",
+    "parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs",
+    "--",
+    "--test-threads=1"
+  ],
+  "cargoExitCode": 0,
+  "verifiedExitCode": 0,
+  "expectedPassedTests": 1,
+  "observedTestResults": [
+    {
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "passed": 0,
+      "failed": 0
+    }
+  ],
+  "observedPassedTests": 1,
+  "observedFailedTests": 0,
+  "executedTestNames": [
+    "parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs"
+  ],
+  "elapsedSeconds": 293.944,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-one-fit-2880-pairs-pass03.stdout.log",
+  "stdoutBytes": 525,
+  "stdoutSha256": "46815d4a2cfa4d1a2595b0de2d9db79ba298ce449274fe3760a14fe50b2a3e26",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-one-fit-2880-pairs-pass03.stderr.log",
+  "stderrBytes": 498,
+  "stderrSha256": "535fdf7f3846433dc107e6244cb44f0cd3e89d1f8fdfdea1cff7481569030658"
+}
