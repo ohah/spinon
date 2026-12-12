@@ -1,0 +1,8 @@
+   Compiling spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+   Compiling spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+   Compiling spinon-style-to-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-render)
+   Compiling spinon-runtime v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.61s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/27ab6ac65f955413/out/spinon_runtime-27ab6ac65f955413)
+     Running tests/priority_policy_comparison.rs (target/debug/build/spinon-runtime/5275aa118329bf80/out/priority_policy_comparison-5275aa118329bf80)
+     Running tests/s03_node_lifecycle_contract.rs (target/debug/build/spinon-runtime/7a01c17c88d4e39a/out/s03_node_lifecycle_contract-7a01c17c88d4e39a)

@@ -1,0 +1,23 @@
+{
+  "name": "adjacent-five-fit-residual",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "parsed_root_html_five_fit_mixed_minimum_auto_tail_stretch_reconciles_rounding_residual",
+    "--",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 0.117,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-five-fit-residual.stdout.log",
+  "stdoutBytes": 342,
+  "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-five-fit-residual.stderr.log",
+  "stderrBytes": 498,
+  "stderrSha256": "3074cb74bc6ffb9c32621827433228a5c97ae0121a9905885f2c46922cf0deae"
+}

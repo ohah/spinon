@@ -1,0 +1,519 @@
+{
+  "schema": "spinon.c11-4.validation-matrix-run/v2",
+  "commands": [
+    {
+      "name": "cft-candidate-pairs",
+      "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test",
+        "cft_four_fit_mixed_minimum_current_source",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "cargoExitCode": 0,
+      "verifiedExitCode": 0,
+      "expectedPassedTests": 40,
+      "observedTestResults": [
+        {
+          "passed": 40,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        }
+      ],
+      "observedPassedTests": 40,
+      "observedFailedTests": 0,
+      "executedTestNames": [
+        "cft_four_fit_mixed_minimum_current_source_scene_000",
+        "cft_four_fit_mixed_minimum_current_source_scene_001",
+        "cft_four_fit_mixed_minimum_current_source_scene_002",
+        "cft_four_fit_mixed_minimum_current_source_scene_003",
+        "cft_four_fit_mixed_minimum_current_source_scene_004",
+        "cft_four_fit_mixed_minimum_current_source_scene_005",
+        "cft_four_fit_mixed_minimum_current_source_scene_006",
+        "cft_four_fit_mixed_minimum_current_source_scene_007",
+        "cft_four_fit_mixed_minimum_current_source_scene_008",
+        "cft_four_fit_mixed_minimum_current_source_scene_009",
+        "cft_four_fit_mixed_minimum_current_source_scene_010",
+        "cft_four_fit_mixed_minimum_current_source_scene_011",
+        "cft_four_fit_mixed_minimum_current_source_scene_012",
+        "cft_four_fit_mixed_minimum_current_source_scene_013",
+        "cft_four_fit_mixed_minimum_current_source_scene_014",
+        "cft_four_fit_mixed_minimum_current_source_scene_015",
+        "cft_four_fit_mixed_minimum_current_source_scene_016",
+        "cft_four_fit_mixed_minimum_current_source_scene_017",
+        "cft_four_fit_mixed_minimum_current_source_scene_018",
+        "cft_four_fit_mixed_minimum_current_source_scene_019",
+        "cft_four_fit_mixed_minimum_current_source_scene_020",
+        "cft_four_fit_mixed_minimum_current_source_scene_021",
+        "cft_four_fit_mixed_minimum_current_source_scene_022",
+        "cft_four_fit_mixed_minimum_current_source_scene_023",
+        "cft_four_fit_mixed_minimum_current_source_scene_024",
+        "cft_four_fit_mixed_minimum_current_source_scene_025",
+        "cft_four_fit_mixed_minimum_current_source_scene_026",
+        "cft_four_fit_mixed_minimum_current_source_scene_027",
+        "cft_four_fit_mixed_minimum_current_source_scene_028",
+        "cft_four_fit_mixed_minimum_current_source_scene_029",
+        "cft_four_fit_mixed_minimum_current_source_scene_030",
+        "cft_four_fit_mixed_minimum_current_source_scene_031",
+        "cft_four_fit_mixed_minimum_current_source_scene_032",
+        "cft_four_fit_mixed_minimum_current_source_scene_033",
+        "cft_four_fit_mixed_minimum_current_source_scene_034",
+        "cft_four_fit_mixed_minimum_current_source_scene_035",
+        "cft_four_fit_mixed_minimum_current_source_scene_036",
+        "cft_four_fit_mixed_minimum_current_source_scene_037",
+        "cft_four_fit_mixed_minimum_current_source_scene_038",
+        "cft_four_fit_mixed_minimum_current_source_scene_039"
+      ],
+      "elapsedSeconds": 10.511,
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/cft-candidate-pairs-pass05.stdout.log",
+      "stdoutBytes": 2365830,
+      "stdoutSha256": "764d87e4d85bc4f4ad89a00aeab1262879c2b0e1443f10bc60df3678ff6dc62b",
+      "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/cft-candidate-pairs-pass05.stderr.log",
+      "stderrBytes": 498,
+      "stderrSha256": "ba256d7b791ba12033d4c8f8cdf3ad4bbbf1ddcd92325d761a81b3e475a3abab",
+      "executionRecord": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/cft-candidate-pairs-pass05.execution.json"
+    },
+    {
+      "name": "four-fit-sample-metadata",
+      "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test",
+        "parsed_root_html_four_fit_mixed_minimum_metadata_covers_balanced_3840_scene_sample",
+        "--",
+        "--test-threads=1"
+      ],
+      "cargoExitCode": 0,
+      "verifiedExitCode": 0,
+      "expectedPassedTests": 1,
+      "observedTestResults": [
+        {
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        }
+      ],
+      "observedPassedTests": 1,
+      "observedFailedTests": 0,
+      "executedTestNames": [
+        "parsed_root_html_four_fit_mixed_minimum_metadata_covers_balanced_3840_scene_sample"
+      ],
+      "elapsedSeconds": 0.434,
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-metadata-pass05.stdout.log",
+      "stdoutBytes": 547,
+      "stdoutSha256": "3b3bf0b4c4983da2bfb50a10f3a1a4ae0ce9a76649707b15d4c4f12c3d1f4d27",
+      "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-metadata-pass05.stderr.log",
+      "stderrBytes": 498,
+      "stderrSha256": "535fdf7f3846433dc107e6244cb44f0cd3e89d1f8fdfdea1cff7481569030658",
+      "executionRecord": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-metadata-pass05.execution.json"
+    },
+    {
+      "name": "four-fit-sample-3840",
+      "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test",
+        "parsed_root_html_four_fit_mixed_minimum_matrix_chunk_matches_chrome",
+        "--",
+        "--test-threads=1"
+      ],
+      "cargoExitCode": 0,
+      "verifiedExitCode": 0,
+      "expectedPassedTests": 1,
+      "observedTestResults": [
+        {
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        }
+      ],
+      "observedPassedTests": 1,
+      "observedFailedTests": 0,
+      "executedTestNames": [
+        "parsed_root_html_four_fit_mixed_minimum_matrix_chunk_matches_chrome"
+      ],
+      "elapsedSeconds": 416.482,
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-3840-pass05.stdout.log",
+      "stdoutBytes": 534,
+      "stdoutSha256": "6425600189d64541658081c55e4c0ba3456cf47b3e21854af97b5bfee8a70ba9",
+      "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-3840-pass05.stderr.log",
+      "stderrBytes": 498,
+      "stderrSha256": "de6e94bf0c0a573a2af29239a20e5ddefc76c174aa6c13a5c9793e873a79e55f",
+      "executionRecord": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-3840-pass05.execution.json"
+    },
+    {
+      "name": "four-fit-known-scene-36929",
+      "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test",
+        "parsed_root_html_four_fit_mixed_scene_36929_runtime_rows_match_chrome",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "cargoExitCode": 0,
+      "verifiedExitCode": 0,
+      "expectedPassedTests": 1,
+      "observedTestResults": [
+        {
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        }
+      ],
+      "observedPassedTests": 1,
+      "observedFailedTests": 0,
+      "executedTestNames": [
+        "parsed_root_html_four_fit_mixed_scene_36929_runtime_rows_match_chrome"
+      ],
+      "elapsedSeconds": 10.28,
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-known-scene-36929-pass05.stdout.log",
+      "stdoutBytes": 540,
+      "stdoutSha256": "ad826dd55fef499f228afd68cf5cc9aa48f8cbcb0e544be1b6ba7f31c1072978",
+      "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-known-scene-36929-pass05.stderr.log",
+      "stderrBytes": 498,
+      "stderrSha256": "535fdf7f3846433dc107e6244cb44f0cd3e89d1f8fdfdea1cff7481569030658",
+      "executionRecord": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-known-scene-36929-pass05.execution.json"
+    },
+    {
+      "name": "four-fit-rejection-recovery",
+      "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test",
+        "parsed_root_html_four_fit_mixed_minimum_rejects_control_and_invalid_item_then_recovers",
+        "--",
+        "--test-threads=1"
+      ],
+      "cargoExitCode": 0,
+      "verifiedExitCode": 0,
+      "expectedPassedTests": 1,
+      "observedTestResults": [
+        {
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        }
+      ],
+      "observedPassedTests": 1,
+      "observedFailedTests": 0,
+      "executedTestNames": [
+        "parsed_root_html_four_fit_mixed_minimum_rejects_control_and_invalid_item_then_recovers"
+      ],
+      "elapsedSeconds": 1.041,
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-rejection-recovery-pass05.stdout.log",
+      "stdoutBytes": 555,
+      "stdoutSha256": "cd0561ac76a24a6ab9ba9a2e595fa836f9bf44008c58a6ea11401e47150f7835",
+      "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-rejection-recovery-pass05.stderr.log",
+      "stderrBytes": 498,
+      "stderrSha256": "de6e94bf0c0a573a2af29239a20e5ddefc76c174aa6c13a5c9793e873a79e55f",
+      "executionRecord": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-rejection-recovery-pass05.execution.json"
+    },
+    {
+      "name": "four-fit-full-chunk-01",
+      "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test",
+        "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_01_matches_chrome",
+        "--",
+        "--test-threads=1"
+      ],
+      "cargoExitCode": 0,
+      "verifiedExitCode": 0,
+      "expectedPassedTests": 1,
+      "observedTestResults": [
+        {
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        }
+      ],
+      "observedPassedTests": 1,
+      "observedFailedTests": 0,
+      "executedTestNames": [
+        "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_01_matches_chrome"
+      ],
+      "elapsedSeconds": 1244.478,
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-full-chunk-01-pass05.stdout.log",
+      "stdoutBytes": 548,
+      "stdoutSha256": "cedb3f9a10491a8a67b4bccd3048efc5d7b943ae4fe669ab49da6712b482b407",
+      "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-full-chunk-01-pass05.stderr.log",
+      "stderrBytes": 498,
+      "stderrSha256": "de6e94bf0c0a573a2af29239a20e5ddefc76c174aa6c13a5c9793e873a79e55f",
+      "executionRecord": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-full-chunk-01-pass05.execution.json"
+    },
+    {
+      "name": "four-fit-full-chunk-04",
+      "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test",
+        "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_04_matches_chrome",
+        "--",
+        "--test-threads=1"
+      ],
+      "cargoExitCode": 0,
+      "verifiedExitCode": 0,
+      "expectedPassedTests": 1,
+      "observedTestResults": [
+        {
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        }
+      ],
+      "observedPassedTests": 1,
+      "observedFailedTests": 0,
+      "executedTestNames": [
+        "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_04_matches_chrome"
+      ],
+      "elapsedSeconds": 1241.998,
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-full-chunk-04-pass05.stdout.log",
+      "stdoutBytes": 548,
+      "stdoutSha256": "9f4339e8ea1feeb4f909d759e3499b6f80cee4161a883ac4b3614562256a2541",
+      "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-full-chunk-04-pass05.stderr.log",
+      "stderrBytes": 498,
+      "stderrSha256": "535fdf7f3846433dc107e6244cb44f0cd3e89d1f8fdfdea1cff7481569030658",
+      "executionRecord": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-full-chunk-04-pass05.execution.json"
+    },
+    {
+      "name": "adjacent-one-fit-2880-pairs",
+      "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test",
+        "parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs",
+        "--",
+        "--test-threads=1"
+      ],
+      "cargoExitCode": 0,
+      "verifiedExitCode": 0,
+      "expectedPassedTests": 1,
+      "observedTestResults": [
+        {
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        }
+      ],
+      "observedPassedTests": 1,
+      "observedFailedTests": 0,
+      "executedTestNames": [
+        "parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs"
+      ],
+      "elapsedSeconds": 302.466,
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-one-fit-2880-pairs-pass05.stdout.log",
+      "stdoutBytes": 525,
+      "stdoutSha256": "0a8875d0552e40a7ffafb2ce28d9c0eba5f7854568623dcdfc75019c5a43f3d0",
+      "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-one-fit-2880-pairs-pass05.stderr.log",
+      "stderrBytes": 498,
+      "stderrSha256": "5a6c3579dbae7370a331ab51d4f975c1e78e0d14810bc90118c3544cf877802f",
+      "executionRecord": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-one-fit-2880-pairs-pass05.execution.json"
+    },
+    {
+      "name": "adjacent-three-fit-6912-scenes",
+      "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test",
+        "parsed_root_html_three_fit_mixed_minimum_matches_6912_chrome_scenes",
+        "--",
+        "--test-threads=1"
+      ],
+      "cargoExitCode": 0,
+      "verifiedExitCode": 0,
+      "expectedPassedTests": 1,
+      "observedTestResults": [
+        {
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        }
+      ],
+      "observedPassedTests": 1,
+      "observedFailedTests": 0,
+      "executedTestNames": [
+        "parsed_root_html_three_fit_mixed_minimum_matches_6912_chrome_scenes"
+      ],
+      "elapsedSeconds": 734.922,
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-three-fit-6912-scenes-pass05.stdout.log",
+      "stdoutBytes": 535,
+      "stdoutSha256": "50629f8ac1e05a7a3943bd779abeb870fc5c32298034b3802f777ec3a4b10ebf",
+      "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-three-fit-6912-scenes-pass05.stderr.log",
+      "stderrBytes": 498,
+      "stderrSha256": "535fdf7f3846433dc107e6244cb44f0cd3e89d1f8fdfdea1cff7481569030658",
+      "executionRecord": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-three-fit-6912-scenes-pass05.execution.json"
+    },
+    {
+      "name": "adjacent-five-fit-residual",
+      "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "spinon-runtime",
+        "--features",
+        "c11-4-grid-track-sizing-fixture-test",
+        "parsed_root_html_five_fit_mixed_minimum_auto_tail_stretch_reconciles_rounding_residual",
+        "--",
+        "--test-threads=1"
+      ],
+      "cargoExitCode": 0,
+      "verifiedExitCode": 0,
+      "expectedPassedTests": 1,
+      "observedTestResults": [
+        {
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        },
+        {
+          "passed": 0,
+          "failed": 0
+        }
+      ],
+      "observedPassedTests": 1,
+      "observedFailedTests": 0,
+      "executedTestNames": [
+        "parsed_root_html_five_fit_mixed_minimum_auto_tail_stretch_reconciles_rounding_residual"
+      ],
+      "elapsedSeconds": 0.773,
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-five-fit-residual-pass05.stdout.log",
+      "stdoutBytes": 559,
+      "stdoutSha256": "efac027f7314017b1c00fdcee0741c70598790d33dae0f78a62dfcfb99d8e789",
+      "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-five-fit-residual-pass05.stderr.log",
+      "stderrBytes": 498,
+      "stderrSha256": "535fdf7f3846433dc107e6244cb44f0cd3e89d1f8fdfdea1cff7481569030658",
+      "executionRecord": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-five-fit-residual-pass05.execution.json"
+    }
+  ],
+  "skippedAfterFailure": [],
+  "failedCommands": 0,
+  "passed": true
+}

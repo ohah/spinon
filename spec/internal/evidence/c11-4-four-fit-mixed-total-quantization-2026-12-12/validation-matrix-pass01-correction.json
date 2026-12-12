@@ -1,0 +1,106 @@
+{
+  "schema": "spinon.c11-4.invalid-validation-run-correction/v1",
+  "invalidRun": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/validation-matrix-pass01.json",
+  "invalidRunSha256AfterCorrection": "77e2fb1f8550521c3bcbf9569169336f82eda0cfc65d3e7f738591aba27f139b",
+  "cause": "모든 planned cargo test 명령에서 c11-4-grid-track-sizing-fixture-test feature를 빠뜨려 관련 테스트가 compile target에 없었음.",
+  "classification": "무효 실행. 구현 또는 인접 회귀 통과 근거로 사용할 수 없음.",
+  "evidence": [
+    {
+      "name": "four-fit-sample-metadata",
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-metadata.stdout.log",
+      "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+      "processExitCode": 0,
+      "testResultLines": [
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 412 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s"
+      ],
+      "observedPassedTests": 0
+    },
+    {
+      "name": "four-fit-sample-3840",
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-3840.stdout.log",
+      "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+      "processExitCode": 0,
+      "testResultLines": [
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 412 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s"
+      ],
+      "observedPassedTests": 0
+    },
+    {
+      "name": "four-fit-known-scene-36929",
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-known-scene-36929.stdout.log",
+      "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+      "processExitCode": 0,
+      "testResultLines": [
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 412 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s"
+      ],
+      "observedPassedTests": 0
+    },
+    {
+      "name": "four-fit-rejection-recovery",
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-rejection-recovery.stdout.log",
+      "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+      "processExitCode": 0,
+      "testResultLines": [
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 412 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s"
+      ],
+      "observedPassedTests": 0
+    },
+    {
+      "name": "four-fit-full-12-chunks",
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-full-12-chunks.stdout.log",
+      "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+      "processExitCode": 0,
+      "testResultLines": [
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 412 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s"
+      ],
+      "observedPassedTests": 0
+    },
+    {
+      "name": "adjacent-one-fit-120960",
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-one-fit-120960.stdout.log",
+      "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+      "processExitCode": 0,
+      "testResultLines": [
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 412 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s"
+      ],
+      "observedPassedTests": 0
+    },
+    {
+      "name": "adjacent-three-fit-6912",
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-three-fit-6912.stdout.log",
+      "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+      "processExitCode": 0,
+      "testResultLines": [
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 412 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s"
+      ],
+      "observedPassedTests": 0
+    },
+    {
+      "name": "adjacent-five-fit-residual",
+      "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-five-fit-residual.stdout.log",
+      "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+      "processExitCode": 0,
+      "testResultLines": [
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 412 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s"
+      ],
+      "observedPassedTests": 0
+    }
+  ],
+  "recoveryPlan": "정정 계획 SHA 988505ac00f362359804ad185af6048c0f7fd7c6c3dc19e46702d4255b9ff11f 기준으로 feature-on 명령을 재실행하고 실제 test 이름/통과 개수를 확인."
+}

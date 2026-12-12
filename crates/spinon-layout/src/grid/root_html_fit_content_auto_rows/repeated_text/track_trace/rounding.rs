@@ -42,6 +42,47 @@ pub(super) enum ResidualRounding {
     NearestAutoLaterTrack,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum TotalRounding {
+    Nearest,
+    Up,
+}
+
+impl ResidualRounding {
+    const fn default_total_rounding(self) -> TotalRounding {
+        match self {
+            Self::Nearest
+            | Self::NearestAutoMinimumFitCapFirst
+            | Self::NearestAutoMinimumLaterTie
+            | Self::NearestFiveFitAutoLaterTrack
+            | Self::NearestAutoLaterTrack => TotalRounding::Nearest,
+            Self::Up
+            | Self::UpAutoLaterTrack
+            | Self::UpLaterTrack
+            | Self::UpFiveFitAutoLaterTrack => TotalRounding::Up,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct RowRoundingPolicy {
+    residual: ResidualRounding,
+    total: TotalRounding,
+}
+
+impl RowRoundingPolicy {
+    const fn from_residual(residual: ResidualRounding) -> Self {
+        Self {
+            residual,
+            total: residual.default_total_rounding(),
+        }
+    }
+
+    const fn new(residual: ResidualRounding, total: TotalRounding) -> Self {
+        Self { residual, total }
+    }
+}
+
 fn checked_layout_unit_cast(value: f64) -> Option<i64> {
     // Rust's float-to-int cast saturates out-of-range values. A saturated LayoutUnit can still
     // round-trip to the original f32 size, so guard the conversion before casting.
@@ -271,6 +312,9 @@ fn blink_layout_unit_distribute_rows_result(
             ResidualRounding::NearestAutoMinimumLaterTie
         }
         _ if five_fit_span_auto_minimum => ResidualRounding::NearestAutoMinimumFitCapFirst,
+        _ if four_fit_mixed_minimum && four_fit_has_fractional_auto_track => {
+            ResidualRounding::UpAutoLaterTrack
+        }
         _ if one_fit_span_auto_minimum
             || three_fit_span_auto_minimum
             || four_fit_span_auto_minimum =>
@@ -282,6 +326,11 @@ fn blink_layout_unit_distribute_rows_result(
         _ if five_fit_has_fractional_auto_track => ResidualRounding::UpFiveFitAutoLaterTrack,
         _ if five_fit_row_span => ResidualRounding::NearestFiveFitAutoLaterTrack,
         _ => ResidualRounding::Nearest,
+    };
+    let total_rounding = if four_fit_mixed_minimum {
+        TotalRounding::Nearest
+    } else {
+        residual_rounding.default_total_rounding()
     };
     let six_fit_row_span =
         raw_row_sizes.len() == 7 && fit_content_count == 6 && stages.has_spanning_item;
@@ -334,7 +383,7 @@ fn blink_layout_unit_distribute_rows_result(
         });
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let target_total_for_trace =
-        blink_layout_unit_round_total_from_rows(&pre_alignment_sizes, residual_rounding)?;
+        blink_layout_unit_round_total_from_rows(&pre_alignment_sizes, total_rounding)?;
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let replay_units_for_trace = fit_content_span_rows.clone().flatten();
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -365,10 +414,8 @@ fn blink_layout_unit_distribute_rows_result(
     match fit_content_span_rows {
         Some(Some(rows)) => {
             let rows = if one_fit_mixed_minimum {
-                let target_total = blink_layout_unit_round_total_from_rows(
-                    &pre_alignment_sizes,
-                    residual_rounding,
-                )?;
+                let target_total =
+                    blink_layout_unit_round_total_from_rows(&pre_alignment_sizes, total_rounding)?;
                 let rows_match_trace = |units: &[i64]| {
                     if sum_nonnegative_layout_units(units) != Some(target_total) {
                         return false;
@@ -436,31 +483,29 @@ fn blink_layout_unit_distribute_rows_result(
                     return None;
                 }
             } else if four_fit_mixed_minimum || five_fit_span_auto_minimum {
-                let target_total = blink_layout_unit_round_total_from_rows(
-                    &pre_alignment_sizes,
-                    residual_rounding,
-                )?;
+                let target_total =
+                    blink_layout_unit_round_total_from_rows(&pre_alignment_sizes, total_rounding)?;
                 let simulated_total = sum_nonnegative_layout_units(&rows)?;
                 if simulated_total < target_total {
                     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
                     let (fallback_units, residual_allocation) =
-                        blink_layout_unit_distribute_rows_from_stages_with_trace(
+                        blink_layout_unit_distribute_rows_from_stages_with_trace_and_total(
                             container,
                             grid_frame,
                             &pre_alignment_sizes,
                             &stages.intrinsic_tracks,
                             &stages.pre_alignment_tracks,
-                            residual_rounding,
+                            RowRoundingPolicy::new(residual_rounding, total_rounding),
                             capture_residual_allocation,
                         )?;
                     #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
-                    let fallback_units = blink_layout_unit_distribute_rows_from_stages(
+                    let fallback_units = blink_layout_unit_distribute_rows_from_stages_with_total(
                         container,
                         grid_frame,
                         &pre_alignment_sizes,
                         &stages.intrinsic_tracks,
                         &stages.pre_alignment_tracks,
-                        residual_rounding,
+                        RowRoundingPolicy::new(residual_rounding, total_rounding),
                     )?;
                     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
                     {
@@ -647,13 +692,31 @@ pub(super) fn blink_layout_unit_distribute_rows_from_stages(
     final_tracks: &[crate::LayoutGridTrackSizingTrackState],
     residual_rounding: ResidualRounding,
 ) -> Option<Vec<i64>> {
+    blink_layout_unit_distribute_rows_from_stages_with_total(
+        container,
+        grid_frame,
+        raw_row_sizes,
+        intrinsic_tracks,
+        final_tracks,
+        RowRoundingPolicy::from_residual(residual_rounding),
+    )
+}
+
+fn blink_layout_unit_distribute_rows_from_stages_with_total(
+    container: &crate::GridContainerInput,
+    grid_frame: crate::LayoutFrame,
+    raw_row_sizes: &[f32],
+    intrinsic_tracks: &[crate::LayoutGridTrackSizingTrackState],
+    final_tracks: &[crate::LayoutGridTrackSizingTrackState],
+    rounding_policy: RowRoundingPolicy,
+) -> Option<Vec<i64>> {
     blink_layout_unit_distribute_rows_from_stages_inner(
         container,
         grid_frame,
         raw_row_sizes,
         intrinsic_tracks,
         final_tracks,
-        residual_rounding,
+        rounding_policy,
         false,
     )
     .map(|result| result.units)
@@ -672,13 +735,37 @@ fn blink_layout_unit_distribute_rows_from_stages_with_trace(
     Vec<i64>,
     Option<crate::LayoutGridTrackSizingResidualAllocationTrace>,
 )> {
+    blink_layout_unit_distribute_rows_from_stages_with_trace_and_total(
+        container,
+        grid_frame,
+        raw_row_sizes,
+        intrinsic_tracks,
+        final_tracks,
+        RowRoundingPolicy::from_residual(residual_rounding),
+        capture,
+    )
+}
+
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+fn blink_layout_unit_distribute_rows_from_stages_with_trace_and_total(
+    container: &crate::GridContainerInput,
+    grid_frame: crate::LayoutFrame,
+    raw_row_sizes: &[f32],
+    intrinsic_tracks: &[crate::LayoutGridTrackSizingTrackState],
+    final_tracks: &[crate::LayoutGridTrackSizingTrackState],
+    rounding_policy: RowRoundingPolicy,
+    capture: bool,
+) -> Option<(
+    Vec<i64>,
+    Option<crate::LayoutGridTrackSizingResidualAllocationTrace>,
+)> {
     blink_layout_unit_distribute_rows_from_stages_inner(
         container,
         grid_frame,
         raw_row_sizes,
         intrinsic_tracks,
         final_tracks,
-        residual_rounding,
+        rounding_policy,
         capture,
     )
     .map(|result| (result.units, result.trace))
@@ -690,9 +777,13 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
     raw_row_sizes: &[f32],
     intrinsic_tracks: &[crate::LayoutGridTrackSizingTrackState],
     final_tracks: &[crate::LayoutGridTrackSizingTrackState],
-    residual_rounding: ResidualRounding,
+    rounding_policy: RowRoundingPolicy,
     capture: bool,
 ) -> Option<ResidualAllocationResult> {
+    let RowRoundingPolicy {
+        residual: residual_rounding,
+        total: total_rounding,
+    } = rounding_policy;
     #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
     let _ = capture;
     let mut quantized = Vec::with_capacity(raw_row_sizes.len());
@@ -851,7 +942,7 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
     let target_total = blink_layout_unit_round_total_from_parts(
         floor_total,
         fractional_total_units,
-        residual_rounding,
+        total_rounding,
     )?;
     let leftover_units = target_total.checked_sub(floor_total)?;
     if leftover_units < 0 || leftover_units as usize > growth_potentials.len() {
@@ -862,17 +953,7 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
         return None;
     }
     // 한도와 base를 각각 LayoutUnit으로 양자화한 growth potential, profile별 보조 키, 행 순서로 후보를 정렬한다.
-    growth_potentials.sort_by(|left, right| {
-        compare_layout_unit_potential(left.1, right.1)
-            .then_with(|| {
-                if matches!(residual_rounding, ResidualRounding::UpLaterTrack) {
-                    std::cmp::Ordering::Equal
-                } else {
-                    left.2.cmp(&right.2)
-                }
-            })
-            .then_with(|| left.0.cmp(&right.0))
-    });
+    sort_residual_growth_potentials(&mut growth_potentials, residual_rounding);
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let candidate_order = growth_potentials
         .iter()
@@ -904,6 +985,23 @@ fn blink_layout_unit_distribute_rows_from_stages_inner(
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         trace,
     })
+}
+
+fn sort_residual_growth_potentials(
+    growth_potentials: &mut [(usize, Option<i64>, bool)],
+    residual_rounding: ResidualRounding,
+) {
+    growth_potentials.sort_by(|left, right| {
+        compare_layout_unit_potential(left.1, right.1)
+            .then_with(|| {
+                if matches!(residual_rounding, ResidualRounding::UpLaterTrack) {
+                    std::cmp::Ordering::Equal
+                } else {
+                    left.2.cmp(&right.2)
+                }
+            })
+            .then_with(|| left.0.cmp(&right.0))
+    });
 }
 
 #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]

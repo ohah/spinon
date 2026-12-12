@@ -1,0 +1,53 @@
+{
+  "schema": "spinon.c11-4.independent-cft-total-quantization-verification/v3",
+  "plan": "plan/c11-4-four-fit-auto-row-residual-tie-break.md",
+  "run": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/cft-candidate-pairs-pass05.stdout.log",
+  "runSha256": "764d87e4d85bc4f4ad89a00aeab1262879c2b0e1443f10bc60df3678ff6dc62b",
+  "runMeta": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/cft-candidate-pairs-pass05.execution.json",
+  "runMetaSha256": "2a62d1c05c6fa342209b830dd7a2adc9f4349409e99a1ae4722c1c47f7147722",
+  "runExitCode": 0,
+  "recordedStdoutSha256": "764d87e4d85bc4f4ad89a00aeab1262879c2b0e1443f10bc60df3678ff6dc62b",
+  "recordedStderrSha256": "ba256d7b791ba12033d4c8f8cdf3ad4bbbf1ddcd92325d761a81b3e475a3abab",
+  "inputHashes": {
+    "spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-11/cft-40-pair-recapture-pass01/candidate-pairs-pass01.ndjson": "dad5d492d804352c15d58952f9744f0df4569b82ba7dd5b358d0aa8a6fb0ed19",
+    "spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-11/cft-40-pair-recapture-pass01/verification-pass01.json": "8396cde67f248b0de6d79eb65cd4e66771e8578a1b38f302f52ef374866a037a",
+    "spec/internal/evidence/c11-4-blink-gridset-runtime-trace-contract-2026-12-11/candidate-pair-manifest-pass01.json": "2b28eeac8862791407e6d04c098cffdac205a061e597cff68d85f3772a84ee02",
+    "spec/internal/evidence/c11-4-blink-gridset-runtime-trace-contract-2026-12-11/candidate-pair-manifest-verification-pass01.json": "378a42c31046969a1c23ec48bdb866be70da474fff6fa473404bff42bfc67b6c"
+  },
+  "cftSceneCount": 40,
+  "phaseCounts": {
+    "input": 40,
+    "runtime-snapshot": 40,
+    "observer-result": 40
+  },
+  "uniquePhaseOutputs": 120,
+  "rowComparisons": 280,
+  "maxRowAbsoluteDifferenceCssPx": 0.0002499999999940883,
+  "itemAndPayloadFrameCoordinates": 1440,
+  "maxFrameAbsoluteDifferenceCssPx": 0.0,
+  "controlsMatchingPriorRustRows": 20,
+  "candidateScenesChecked": 20,
+  "toleranceCssPx": 0.01,
+  "sourceHashes": {
+    "rounding.rs": "1bd5a62a1d917897e73e575373e5fa19e5e9746964528e67083ea6dad1126282",
+    "layout_unit_total.rs": "cffa75bfc621a171b377dd27cf36b2f4d8d0d961811ad7eb2734d9fa61faa251",
+    "remediation_tests.rs": "3370481a6eaa5c0be3fef2a14afdc4cf452bf5e8c230524b629b0068849df1d9",
+    "cft_candidate_pairs.rs": "c836032f0fabd4b69639dc9531113e5fca0757d81675c177f26440d9fe7cad55"
+  },
+  "cargoTestCommand": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "--features",
+    "c11-4-grid-track-sizing-fixture-test",
+    "cft_four_fit_mixed_minimum_current_source",
+    "--",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "errors": [],
+  "passed": true
+}

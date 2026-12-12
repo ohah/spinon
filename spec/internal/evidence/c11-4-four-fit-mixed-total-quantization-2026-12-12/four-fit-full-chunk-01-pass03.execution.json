@@ -1,0 +1,31 @@
+{
+  "name": "four-fit-full-chunk-01",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "--features",
+    "c11-4-grid-track-sizing-fixture-test",
+    "parsed_root_html_four_fit_mixed_minimum_matrix_full_chunk_01_matches_chrome",
+    "--",
+    "--test-threads=1"
+  ],
+  "cargoExitCode": 101,
+  "verifiedExitCode": 101,
+  "expectedPassedTests": 1,
+  "observedTestResults": [],
+  "observedPassedTests": 0,
+  "observedFailedTests": 0,
+  "executedTestNames": [],
+  "elapsedSeconds": 125.767,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-full-chunk-01-pass03.stdout.log",
+  "stdoutBytes": 217,
+  "stdoutSha256": "fe07428beba957b110d752bd653f056b860abaa94f9aafec273b24fa98683f70",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-full-chunk-01-pass03.stderr.log",
+  "stderrBytes": 574,
+  "stderrSha256": "41243cfbc2cb1ea8c6290f4940f0876d2fd6213b1080bf2435aca30c0978544c"
+}

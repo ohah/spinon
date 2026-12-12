@@ -1,0 +1,23 @@
+{
+  "name": "four-fit-sample-metadata",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "parsed_root_html_four_fit_mixed_minimum_metadata_covers_balanced_3840_scene_sample",
+    "--",
+    "--test-threads=1"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 9.878,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-metadata.stdout.log",
+  "stdoutBytes": 342,
+  "stdoutSha256": "7fc21542a8568fcb45f1662f607e1562e712abc19cc98cb0ff55d712ae3216f9",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-metadata.stderr.log",
+  "stderrBytes": 928,
+  "stderrSha256": "66184fc66a982332765950bbf437f733fd866f86bbc988d9c8543cb009983d09"
+}

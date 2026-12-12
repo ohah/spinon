@@ -1,0 +1,31 @@
+{
+  "name": "adjacent-one-fit-120960",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "--features",
+    "c11-4-grid-track-sizing-fixture-test",
+    "parsed_root_html_one_fit_row_span_itemwise_mixed_minimum_matches_all_120960_chrome_scenes",
+    "--",
+    "--test-threads=1"
+  ],
+  "cargoExitCode": 101,
+  "verifiedExitCode": 101,
+  "expectedPassedTests": 1,
+  "observedTestResults": [],
+  "observedPassedTests": 0,
+  "observedFailedTests": 0,
+  "executedTestNames": [],
+  "elapsedSeconds": 2022.093,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-one-fit-120960-pass02.stdout.log",
+  "stdoutBytes": 231,
+  "stdoutSha256": "4eee009b612e3732084c4042dc9db498f503169742ead845be193e800f7228e1",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-one-fit-120960-pass02.stderr.log",
+  "stderrBytes": 588,
+  "stderrSha256": "0a775a4d44eae01c972f78722d2174e9cee748c34afe5813adf9a8f479056964"
+}

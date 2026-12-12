@@ -1,0 +1,46 @@
+{
+  "name": "four-fit-sample-metadata",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "--features",
+    "c11-4-grid-track-sizing-fixture-test",
+    "parsed_root_html_four_fit_mixed_minimum_metadata_covers_balanced_3840_scene_sample",
+    "--",
+    "--test-threads=1"
+  ],
+  "cargoExitCode": 0,
+  "verifiedExitCode": 0,
+  "expectedPassedTests": 1,
+  "observedTestResults": [
+    {
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "passed": 0,
+      "failed": 0
+    }
+  ],
+  "observedPassedTests": 1,
+  "observedFailedTests": 0,
+  "executedTestNames": [
+    "parsed_root_html_four_fit_mixed_minimum_metadata_covers_balanced_3840_scene_sample"
+  ],
+  "elapsedSeconds": 0.417,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-metadata-pass02.stdout.log",
+  "stdoutBytes": 547,
+  "stdoutSha256": "f33a243233d09274e391cc94712a3bc13d443e3bb53afa89637ea7ff41539bd7",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/four-fit-sample-metadata-pass02.stderr.log",
+  "stderrBytes": 498,
+  "stderrSha256": "de6e94bf0c0a573a2af29239a20e5ddefc76c174aa6c13a5c9793e873a79e55f"
+}

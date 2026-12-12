@@ -1,0 +1,8 @@
+
+running 3 tests
+test grid::root_html_fit_content_auto_rows::repeated_text::track_trace::rounding::remediation_tests::total_rounding_policy_handles_exact_half_and_adjacent_values ... ok
+test grid::root_html_fit_content_auto_rows::repeated_text::track_trace::rounding::remediation_tests::total_rounding_policy_keeps_up_later_track_residual_order ... ok
+test grid::root_html_fit_content_auto_rows::repeated_text::track_trace::rounding::remediation_tests::total_rounding_policy_matches_four_fit_observation_and_preserves_legacy_mapping ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 601 filtered out; finished in 0.00s
+

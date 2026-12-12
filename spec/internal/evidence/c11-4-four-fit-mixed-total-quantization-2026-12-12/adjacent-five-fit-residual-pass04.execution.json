@@ -1,0 +1,46 @@
+{
+  "name": "adjacent-five-fit-residual",
+  "cwd": "/Users/yoonhb/Documents/workspace/spinon",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "spinon-runtime",
+    "--features",
+    "c11-4-grid-track-sizing-fixture-test",
+    "parsed_root_html_five_fit_mixed_minimum_auto_tail_stretch_reconciles_rounding_residual",
+    "--",
+    "--test-threads=1"
+  ],
+  "cargoExitCode": 0,
+  "verifiedExitCode": 0,
+  "expectedPassedTests": 1,
+  "observedTestResults": [
+    {
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "passed": 0,
+      "failed": 0
+    }
+  ],
+  "observedPassedTests": 1,
+  "observedFailedTests": 0,
+  "executedTestNames": [
+    "parsed_root_html_five_fit_mixed_minimum_auto_tail_stretch_reconciles_rounding_residual"
+  ],
+  "elapsedSeconds": 1.109,
+  "stdout": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-five-fit-residual-pass04.stdout.log",
+  "stdoutBytes": 559,
+  "stdoutSha256": "61be0113046610af4194f85c012cf1ee19c7ed4c24f865484310d7c76ed49294",
+  "stderr": "spec/internal/evidence/c11-4-four-fit-mixed-total-quantization-2026-12-12/adjacent-five-fit-residual-pass04.stderr.log",
+  "stderrBytes": 498,
+  "stderrSha256": "5a6c3579dbae7370a331ab51d4f975c1e78e0d14810bc90118c3544cf877802f"
+}
