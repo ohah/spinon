@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/1ec255d1f3fb9042/out/spinon_layout-1ec255d1f3fb9042)
+
+running 1 test
+test c15_text_layout_tests::grid_chrome_oracle::chrome155_text_track_oracle_cases_match_contributions_traces_and_frames ... FAILED
+
+failures:
+
+---- c15_text_layout_tests::grid_chrome_oracle::chrome155_text_track_oracle_cases_match_contributions_traces_and_frames stdout ----
+
+thread 'c15_text_layout_tests::grid_chrome_oracle::chrome155_text_track_oracle_cases_match_contributions_traces_and_frames' (45157442) panicked at crates/spinon-layout/src/c15_text_layout_tests/grid_chrome_oracle.rs:388:37:
+fit-content-calc-limit: InvalidGridTrackList { node: NodeId(1), property: "grid-template-columns" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    c15_text_layout_tests::grid_chrome_oracle::chrome155_text_track_oracle_cases_match_contributions_traces_and_frames
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 603 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p spinon-layout --lib`

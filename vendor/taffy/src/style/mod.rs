@@ -1667,6 +1667,11 @@ impl<T: GridContainerStyle> GridContainerStyle for &'_ T {
         (*self).track_sizing_trace_enabled()
     }
 
+    #[inline(always)]
+    fn root_html_cyclic_calc_minimum_is_auto(&self) -> bool {
+        (*self).root_html_cyclic_calc_minimum_is_auto()
+    }
+
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     #[inline(always)]
     fn cyclic_percentage_auto_repeat_fixture_enabled(&self) -> bool {

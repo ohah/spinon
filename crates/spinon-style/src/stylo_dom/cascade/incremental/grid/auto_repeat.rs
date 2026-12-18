@@ -254,6 +254,7 @@ pub(super) fn computed_auto_repeat_tracks(
                 for size in repeat.track_sizes.iter() {
                     let track = auto_repeat_track_size(
                         size,
+                        property,
                         allow_intrinsic_tracks,
                         allow_root_html_auto_repeat,
                         allow_root_html_bounded_minmax_tracks,
@@ -342,6 +343,7 @@ pub(super) fn computed_auto_repeat_tracks(
 
 fn auto_repeat_track_size(
     size: &TrackSize,
+    property: &'static str,
     allow_intrinsic_tracks: bool,
     allow_root_html_auto_repeat: bool,
     allow_root_html_bounded_minmax_tracks: bool,
@@ -349,6 +351,7 @@ fn auto_repeat_track_size(
     if allow_root_html_auto_repeat {
         track_size_with_root_html_bounded_minmax(
             size,
+            property,
             false,
             false,
             allow_root_html_bounded_minmax_tracks,
@@ -364,7 +367,13 @@ fn root_html_auto_repeat_track(
     allow_root_html_bounded_minmax_tracks: bool,
 ) -> bool {
     matches!(
-        auto_repeat_track_size(size, false, true, allow_root_html_bounded_minmax_tracks),
+        auto_repeat_track_size(
+            size,
+            "grid-template-columns",
+            false,
+            true,
+            allow_root_html_bounded_minmax_tracks,
+        ),
         Some(ComputedCssGridTrackSize::MinMax {
             min: ComputedCssGridTrackBreadth::LengthPx(minimum)
                 | ComputedCssGridTrackBreadth::Percentage(minimum),

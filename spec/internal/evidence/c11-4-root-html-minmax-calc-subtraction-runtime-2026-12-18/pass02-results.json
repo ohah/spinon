@@ -1,0 +1,135 @@
+{
+  "schema": "spinon.c114-minmax-calc-subtraction-pass02-results/v1",
+  "plan_sha256": "0f2a86ad7df6ad2e8abb29246f590b865220ed7967904dfd4368b582f6d5f738",
+  "source_tree_sha256": "5b069c656b56ec3de2747c80130a96067c70242883f780706051d37ab4c5e0a5",
+  "source_file_count": 26,
+  "candidate_snapshot_matches_worktree": true,
+  "base_commit": "280bd97c02c4b06ec24d175bc5fe9dc84fb55a84",
+  "focused_tests": [
+    {
+      "area": "style-to-layout projection",
+      "passed": 5,
+      "failed": 0,
+      "log": "./pass02-style-to-layout-focused.log"
+    },
+    {
+      "area": "layout",
+      "passed": 4,
+      "failed": 0,
+      "log": "./pass02-layout-focused.log"
+    },
+    {
+      "area": "style cascade",
+      "passed": 4,
+      "failed": 0,
+      "log": "./pass02-style-focused.log"
+    },
+    {
+      "area": "RuntimeSession subtraction",
+      "passed": 2,
+      "failed": 0,
+      "log": "./pass02-runtime-focused.log"
+    },
+    {
+      "area": "RuntimeSession feature without CFT sidecars",
+      "passed": 2,
+      "failed": 0,
+      "log": "./pass02-runtime-no-sidecar-feature.log"
+    },
+    {
+      "area": "CFT candidate-pair positive control with sidecars",
+      "passed": 40,
+      "failed": 0,
+      "log": "./pass02-cft-positive-control.log.gz"
+    }
+  ],
+  "completed_broad_suites": [
+    {
+      "area": "spinon-style feature suite candidate",
+      "passed": 315,
+      "failed": 3,
+      "log": "./pass02-style-feature-suite-candidate.log",
+      "baseline_passed": 313,
+      "baseline_failed": 3,
+      "same_failures": true,
+      "failure_names": [
+        "track_sizing_profile_preserves_grid_auto_track_lists_on_both_axes",
+        "root_html_profile_keeps_unsupported_auto_row_lists_unsupported",
+        "root_html_fit_content_rejects_calc_limits_and_keeps_auto_tracks_out"
+      ]
+    },
+    {
+      "area": "spinon-layout full suite candidate",
+      "passed": 603,
+      "failed": 2,
+      "log": "./pass02-layout-full-suite-candidate.log",
+      "baseline_same_failures_reproduced": true,
+      "baseline_logs": [
+        "./pass02-layout-chrome155-failure-baseline.log",
+        "./pass02-layout-host-document-failure-baseline.log"
+      ]
+    },
+    {
+      "area": "spinon-style-to-layout full suite candidate",
+      "passed": 505,
+      "failed": 12,
+      "total": 517,
+      "log": "./pass02-style-to-layout-full-suite-complete.log",
+      "baseline_reproduced_failures": 12,
+      "baseline_receipt": "./pass02-failure-baseline-replays.json",
+      "same_observed_failures": true
+    },
+    {
+      "area": "spinon-runtime full feature suite candidate",
+      "passed": 755,
+      "failed": 15,
+      "ignored": 3,
+      "total": 773,
+      "duration_seconds": 12747.96,
+      "log": "./pass02-runtime-feature-suite-complete.log",
+      "baseline_reproduced_failures": 15,
+      "baseline_receipt": "./pass02-failure-baseline-replays.json",
+      "additional_baseline_replay_log": "./pass02-baseline-new-runtime-failures.log",
+      "candidate_only_failures_observed": 0
+    }
+  ],
+  "interrupted_or_incomplete_suites": [],
+  "clippy": {
+    "strict_workspace": "failed on existing spinon-text-layout needless_bool lint in candidate and clean baseline",
+    "workspace_allowance_diagnostic": "still failed on spinon-image chunks_exact_to_as_chunks after three unrelated lint classes were allowed",
+    "scoped_allowance_diagnostic": "still failed because the dependency spinon-image reports chunks_exact_to_as_chunks",
+    "logs": [
+      "./pass02-clippy-strict-workspace.log",
+      "./pass02-clippy-strict-baseline.log",
+      "./pass02-clippy-workspace-allowance-diagnostic.log",
+      "./pass02-clippy-scoped-allowance-diagnostic.log"
+    ]
+  },
+  "format_and_diff_check": {
+    "cargo_fmt_all_check": "passed",
+    "git_diff_check": "passed",
+    "snapshot": "isolated 26-source candidate"
+  },
+  "platform_evidence": {
+    "status": "not replayed against pass02 isolated snapshot",
+    "prior_logs_retained_as_historical": "Android API 37 AVD/SwiftShader and iOS 26.2 Simulator logs belong to prior mixed-tree run; no pixel readback, physical device, hardware GPU, WPT, or release artifact claim"
+  },
+  "interpretation": "The bounded candidate has completed broad suites, but style, layout, style-to-layout, and runtime are non-green. All 12 selected style-to-layout failures and all 15 failures from the completed runtime feature suite were individually reproduced on the clean baseline; no candidate-only failure was observed. C11.4/C11 remain incomplete.",
+  "baseline_reproductions": {
+    "style_to_layout": {
+      "observed_candidate_failures": 12,
+      "reproduced_on_baseline": 12,
+      "receipt": "./pass02-failure-baseline-replays.json"
+    },
+    "runtime": {
+      "observed_candidate_failures": 15,
+      "reproduced_on_baseline": 15,
+      "receipt": "./pass02-failure-baseline-replays.json",
+      "new_failure_replay_log": "./pass02-baseline-new-runtime-failures.log"
+    },
+    "candidate_only_failures_observed": 0,
+    "caveat": "The 12 style-to-layout and 7 prior runtime failure replays classify selected observed failures only. The runtime broad feature suite remains in progress.",
+    "selected_replays_total": 27
+  },
+  "runtime_suite_finished_local_date": "2026-12-19 (Asia/Seoul)"
+}

@@ -1,0 +1,41 @@
+    Checking spinon-core v0.1.0 (/private/tmp/spinon-c114-baseline.0ug89e/crates/spinon-core)
+    Checking taffy v0.15.0 (/private/tmp/spinon-c114-baseline.0ug89e/vendor/taffy)
+    Checking icu_normalizer v2.3.0
+    Checking icu_segmenter v2.3.0
+    Checking wgpu-naga-bridge v30.0.1
+    Checking wgpu-hal v30.0.1
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking spinon-render v0.1.0 (/private/tmp/spinon-c114-baseline.0ug89e/crates/spinon-render)
+    Checking url v2.5.8
+    Checking parley_engine v0.12.0
+    Checking stylo_traits v0.22.0
+    Checking parley v0.12.0
+    Checking stylo v0.22.0
+    Checking wgpu-core-deps-apple v30.0.1
+    Checking wgpu-core v30.0.1
+    Checking spinon-text-layout v0.1.0 (/private/tmp/spinon-c114-baseline.0ug89e/crates/spinon-text-layout)
+error: this `if` guard returns a bool literal and is followed by another
+   --> crates/spinon-text-layout/src/normalize.rs:285:13
+    |
+285 | /             if characters
+286 | |                 .iter()
+287 | |                 .all(|source| source.character.is_ascii_alphabetic() || source.character == ' ')
+...   |
+299 | |                 false
+300 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_bool
+    = note: `-D clippy::needless-bool` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_bool)]`
+help: you can reduce it to
+    |
+285 ~             characters
+286 +                 .iter()
+287 +                 .all(|source| source.character.is_ascii_alphabetic() || source.character == ' ')
+    |
+
+error: could not compile `spinon-text-layout` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `spinon-text-layout` (lib test) due to 1 previous error

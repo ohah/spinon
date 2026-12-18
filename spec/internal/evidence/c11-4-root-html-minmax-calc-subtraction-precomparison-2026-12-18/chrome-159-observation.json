@@ -1,0 +1,346 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 1280,
+    "height": 633
+  },
+  "devicePixelRatio": 1,
+  "scenes": [
+    {
+      "id": "cyclic-col-pct-minus-px",
+      "computed": {
+        "columns": "16px",
+        "rows": "10px"
+      },
+      "root": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10,
+        "top": 0,
+        "right": 10,
+        "bottom": 10,
+        "left": 0
+      },
+      "item": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 10,
+        "top": 0,
+        "right": 16,
+        "bottom": 10,
+        "left": 0
+      },
+      "payload": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10,
+        "top": 0,
+        "right": 10,
+        "bottom": 10,
+        "left": 0
+      },
+      "scroll": {
+        "width": 16,
+        "height": 10
+      }
+    },
+    {
+      "id": "definite-col-pct-minus-px",
+      "computed": {
+        "columns": "16px",
+        "rows": "10px"
+      },
+      "root": {
+        "x": 0,
+        "y": 18,
+        "width": 10,
+        "height": 10,
+        "top": 18,
+        "right": 10,
+        "bottom": 28,
+        "left": 0
+      },
+      "item": {
+        "x": 0,
+        "y": 18,
+        "width": 16,
+        "height": 10,
+        "top": 18,
+        "right": 16,
+        "bottom": 28,
+        "left": 0
+      },
+      "payload": {
+        "x": 0,
+        "y": 18,
+        "width": 10,
+        "height": 10,
+        "top": 18,
+        "right": 10,
+        "bottom": 28,
+        "left": 0
+      },
+      "scroll": {
+        "width": 16,
+        "height": 10
+      }
+    },
+    {
+      "id": "cyclic-row-pct-minus-px",
+      "computed": {
+        "columns": "10px",
+        "rows": "18px"
+      },
+      "root": {
+        "x": 0,
+        "y": 36,
+        "width": 10,
+        "height": 10,
+        "top": 36,
+        "right": 10,
+        "bottom": 46,
+        "left": 0
+      },
+      "item": {
+        "x": 0,
+        "y": 36,
+        "width": 10,
+        "height": 18,
+        "top": 36,
+        "right": 10,
+        "bottom": 54,
+        "left": 0
+      },
+      "payload": {
+        "x": 0,
+        "y": 36,
+        "width": 10,
+        "height": 10,
+        "top": 36,
+        "right": 10,
+        "bottom": 46,
+        "left": 0
+      },
+      "scroll": {
+        "width": 10,
+        "height": 18
+      }
+    },
+    {
+      "id": "definite-row-pct-minus-px",
+      "computed": {
+        "columns": "10px",
+        "rows": "18px"
+      },
+      "root": {
+        "x": 0,
+        "y": 54,
+        "width": 10,
+        "height": 10,
+        "top": 54,
+        "right": 10,
+        "bottom": 64,
+        "left": 0
+      },
+      "item": {
+        "x": 0,
+        "y": 54,
+        "width": 10,
+        "height": 18,
+        "top": 54,
+        "right": 10,
+        "bottom": 72,
+        "left": 0
+      },
+      "payload": {
+        "x": 0,
+        "y": 54,
+        "width": 10,
+        "height": 10,
+        "top": 54,
+        "right": 10,
+        "bottom": 64,
+        "left": 0
+      },
+      "scroll": {
+        "width": 10,
+        "height": 18
+      }
+    },
+    {
+      "id": "cyclic-col-px-minus-pct",
+      "computed": {
+        "columns": "18px",
+        "rows": "10px"
+      },
+      "root": {
+        "x": 0,
+        "y": 72,
+        "width": 10,
+        "height": 10,
+        "top": 72,
+        "right": 10,
+        "bottom": 82,
+        "left": 0
+      },
+      "item": {
+        "x": 0,
+        "y": 72,
+        "width": 18,
+        "height": 10,
+        "top": 72,
+        "right": 18,
+        "bottom": 82,
+        "left": 0
+      },
+      "payload": {
+        "x": 0,
+        "y": 72,
+        "width": 10,
+        "height": 10,
+        "top": 72,
+        "right": 10,
+        "bottom": 82,
+        "left": 0
+      },
+      "scroll": {
+        "width": 18,
+        "height": 10
+      }
+    },
+    {
+      "id": "definite-col-px-minus-pct",
+      "computed": {
+        "columns": "18px",
+        "rows": "10px"
+      },
+      "root": {
+        "x": 0,
+        "y": 90,
+        "width": 10,
+        "height": 10,
+        "top": 90,
+        "right": 10,
+        "bottom": 100,
+        "left": 0
+      },
+      "item": {
+        "x": 0,
+        "y": 90,
+        "width": 18,
+        "height": 10,
+        "top": 90,
+        "right": 18,
+        "bottom": 100,
+        "left": 0
+      },
+      "payload": {
+        "x": 0,
+        "y": 90,
+        "width": 10,
+        "height": 10,
+        "top": 90,
+        "right": 10,
+        "bottom": 100,
+        "left": 0
+      },
+      "scroll": {
+        "width": 18,
+        "height": 10
+      }
+    },
+    {
+      "id": "cyclic-row-px-minus-pct",
+      "computed": {
+        "columns": "10px",
+        "rows": "18px"
+      },
+      "root": {
+        "x": 0,
+        "y": 108,
+        "width": 10,
+        "height": 10,
+        "top": 108,
+        "right": 10,
+        "bottom": 118,
+        "left": 0
+      },
+      "item": {
+        "x": 0,
+        "y": 108,
+        "width": 10,
+        "height": 18,
+        "top": 108,
+        "right": 10,
+        "bottom": 126,
+        "left": 0
+      },
+      "payload": {
+        "x": 0,
+        "y": 108,
+        "width": 10,
+        "height": 10,
+        "top": 108,
+        "right": 10,
+        "bottom": 118,
+        "left": 0
+      },
+      "scroll": {
+        "width": 10,
+        "height": 18
+      }
+    },
+    {
+      "id": "definite-row-px-minus-pct",
+      "computed": {
+        "columns": "10px",
+        "rows": "18px"
+      },
+      "root": {
+        "x": 0,
+        "y": 126,
+        "width": 10,
+        "height": 10,
+        "top": 126,
+        "right": 10,
+        "bottom": 136,
+        "left": 0
+      },
+      "item": {
+        "x": 0,
+        "y": 126,
+        "width": 10,
+        "height": 18,
+        "top": 126,
+        "right": 10,
+        "bottom": 144,
+        "left": 0
+      },
+      "payload": {
+        "x": 0,
+        "y": 126,
+        "width": 10,
+        "height": 10,
+        "top": 126,
+        "right": 10,
+        "bottom": 136,
+        "left": 0
+      },
+      "scroll": {
+        "width": 10,
+        "height": 18
+      }
+    }
+  ],
+  "browser": {
+    "name": "HeadlessChrome",
+    "fullVersion": "159.0.8154.108",
+    "userAgentFullVersion": "159.0.8154.108",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "platformVersion": "26.5.1"
+  },
+  "agentBrowserVersion": "0.31.1"
+}

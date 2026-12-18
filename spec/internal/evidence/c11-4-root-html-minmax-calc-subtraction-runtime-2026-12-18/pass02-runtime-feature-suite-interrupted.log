@@ -1,0 +1,206 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/0fc7beef6aa859b3/out/spinon_runtime-0fc7beef6aa859b3)
+
+running 773 tests
+test host::document::callback_tests::ffi_error_message_truncation_keeps_utf8_and_nul_termination ... ok
+test host::document::callback_tests::namespace_and_attribute_names_reject_unpaired_utf16_before_commit ... ok
+test host::document::callback_tests::ffi_rejects_nonzero_string_length_with_a_null_pointer ... ok
+test host::document::collection_tests::batch_cannot_issue_a_lower_facade_id_after_a_higher_one ... ok
+test host::document::collection_tests::ffi_collection_callback_rejects_invalid_pointers_without_mutating_document ... ok
+test host::document::callback_tests::operation_kinds_without_values_do_not_require_non_null_utf16_pointers ... ok
+test host::document::callback_tests::ffi_callback_decodes_utf16_and_writes_a_complete_receipt ... ok
+test host::document::collection_tests::ffi_collection_callback_reports_capacity_before_rejecting_null_output ... ok
+test host::document::collection_tests::collection_rejects_bad_roots_and_broken_bridge_accounting_before_mutation ... ok
+test host::document::collection_tests::exhausted_facade_id_space_stays_closed_after_collection ... ok
+test host::document::collection_tests::collection_rejects_broken_reverse_indexes_before_removing_core_nodes ... ok
+test host::document::collection_tests::failed_creation_burns_reserved_id_and_pending_reservation_is_bounded ... ok
+test host::document::collection_tests::ffi_collection_callback_fails_closed_then_returns_reclaimed_facade_ids ... ok
+test host::document::lifecycle_contract_tests::s032_resource_budgets_match_the_s033_contract_fixture ... ok
+test host::document::collection_tests::product_collector_matches_fixed_lifecycle_fixture_and_frees_string_accounting ... ok
+test host::document::collection_tests::stale_handle_after_collection_fails_closed_and_facade_ids_keep_advancing ... ok
+test host::document::limit_tests::exact_name_limit_is_accepted ... ok
+test host::document::limit_tests::oversized_batches_fail_before_allocating_handles ... ok
+test host::document::query::tests::invalid_query_does_not_read_or_write_unchecked_buffers ... ok
+test host::document::query::tests::committed_document_queries_return_utf16_and_stable_external_ids ... ok
+test host::document::tests::detached_nodes_keep_their_identity_and_can_be_reinserted ... ok
+test host::document::tests::failed_core_commit_cancels_every_new_reservation ... ok
+test host::document::query::tests::next_id_query_reserves_ids_and_enforces_pending_limit ... ok
+test host::document::tests::independent_bridges_keep_identical_external_ids_isolated ... ok
+test host::document::tests::invalid_external_ids_and_forward_references_leave_every_document_unchanged ... ok
+test host::document::tests::no_op_and_empty_batches_do_not_advance_revisions ... ok
+test host::document::root_html::tests::rejects_html_parser_profiles_that_cannot_be_mirrored ... ok
+test host::document::root_html::tests::template_contents_do_not_become_visible_host_document_children ... ok
+test host::document::tests::rejected_last_operation_rolls_back_nodes_handles_and_revisions ... ok
+test host::document::root_html::tests::imports_complete_html_document_tree_and_head_metadata_without_render_projection ... ok
+test host::document::tests::insert_move_remove_and_attribute_operations_keep_final_tree_order ... ok
+test host::document::tests::successful_batch_matches_direct_host_document_commit ... ok
+test host::document::tests::utf16_text_values_preserve_unpaired_surrogates ... ok
+test root_html::environment::tests::color_scheme_tokens_are_case_insensitive_and_reject_unknown_values ... ok
+test root_html::environment::tests::device_width_metadata_matches_chrome_css_viewport ... ok
+test root_html::environment::tests::duplicate_color_scheme_metadata_is_detected_even_when_the_first_value_is_invalid ... ok
+test root_html::environment::tests::first_color_scheme_element_wins_for_the_duplicate_fixture ... ok
+test root_html::environment::tests::initial_scale_changes_layout_viewport_but_not_device_scale ... ok
+test root_html::environment::tests::document_scheme_does_not_replace_os_prefers_color_scheme ... ok
+test root_html::environment::tests::invalid_surface_inputs_fail_before_creating_a_css_viewport ... ok
+test host::document::limit_tests::exact_operation_limit_is_accepted ... ok
+test root_html::environment::tests::last_viewport_element_matches_pinned_chrome_duplicate_fixture ... ok
+test root_html::environment::tests::opaque_body_background_propagates_when_html_background_is_transparent ... ok
+test root_html::environment::tests::narrow_fixed_width_expands_to_the_mobile_screen_width ... ok
+test root_html::environment::tests::opaque_html_background_precedes_body_background_for_canvas ... ok
+test root_html::environment::tests::partial_alpha_is_rejected_only_when_it_is_a_canvas_background_candidate ... ok
+test root_html::environment::tests::root_canvas_scheme_rejects_unknown_computed_values ... ok
+test root_html::environment::tests::invalid_first_color_scheme_metadata_falls_back_to_light ... ok
+test root_html::environment::tests::root_canvas_scheme_uses_css_precedence_metadata_fallback_and_light_default ... ok
+test root_html::environment::tests::only_scheme_overrides_the_native_preference ... ok
+test root_html::environment::tests::transparent_html_and_body_backgrounds_use_the_selected_scheme_fallback ... ok
+test root_html::environment::tests::mobile_default_matches_chrome_overview_viewport_and_keeps_page_scale_separate ... ok
+test root_html::tests::html5_document_mode_inserts_html_head_and_body_and_recovers_misnested_markup ... ok
+test root_html::tests::html5_tree_foster_parents_table_text_before_the_table ... ok
+test root_html::environment::tests::scale_two_keeps_layout_viewport_and_reports_smaller_visual_viewport ... ok
+test root_html::environment::tests::supported_scheme_list_selects_the_native_preference ... ok
+test root_html::tests::html5_tree_keeps_element_attribute_and_text_source_order ... ok
+test root_html::environment::tests::wide_fixed_width_uses_layout_aspect_ratio_and_keeps_visual_viewport_smaller ... ok
+test session::priority_probe::stream::tests::accepts_new_high_priority_work_before_older_background_work ... ok
+test session::priority_probe::stream::tests::rejects_a_zero_owner_thread_id ... ok
+test session::priority_probe::stream::tests::rejects_background_work_that_runs_before_later_high_priority_work ... ok
+test session::priority_probe::stream::tests::rejects_callback_execution_on_a_different_owner_thread ... ok
+test session::priority_probe::stream::tests::rejects_gaps_in_high_priority_execution_order ... ok
+test session::priority_probe::stream::tests::rejects_high_priority_fifo_inversion ... ok
+test session::priority_probe::stream::tests::rejects_missing_high_priority_work ... ok
+test session::priority_probe::stream::tests::rejects_unexpected_first_execution_order ... ok
+test session::tests::bounded_scheduler_selects_priority_then_fifo_and_drains_on_stop ... ok
+test session::shutdown::tests::idle_shutdown_releases_the_runtime_and_rejects_later_calls ... ok
+test session::shutdown::tests::worker_panic_rejects_pending_commands_and_clears_stale_runtime_state ... ok
+test host::document::callback_tests::ffi_aggregate_utf16_limit_rejects_before_document_commit ... ok
+test host::document::limit_tests::aggregate_utf16_limit_rejects_before_reserving_any_node ... ok
+test host::document::tests::per_field_string_limits_fail_before_node_reservation ... ok
+test host::document::limit_tests::exact_utf16_value_limit_is_accepted ... ok
+test session::tests::report_exposes_caller_owner_callback_threads_and_timings ... ok
+test session::tests::memory_pressure_levels_reach_the_runtime_and_closed_sessions_reject_them ... ok
+test session::tests::cancel_interrupts_active_call_and_session_accepts_next_call ... ok
+test session::tests::persistent_session_keeps_owner_and_callbacks_on_one_worker ... ok
+test session::shutdown::tests::shutdown_cancels_active_eval_rejects_queued_work_and_joins_owner ... ok
+test session::shutdown::tests::submit_and_multiple_close_race_never_leaves_a_caller_waiting ... ok
+test session::tests::root_html_canvas_prefers_opaque_html_background_then_propagates_body_background ... ok
+test session::tests::root_html_canvas_follows_os_only_when_root_css_and_single_meta_allow_it ... ok
+test session::tests::root_html_canvas_propagates_body_color_from_stylesheet_and_custom_property ... ok
+test session::tests::root_html_canvas_ignores_unsupported_body_alpha_when_opaque_html_wins ... ok
+test session::tests::bounded_queue_rejects_overflow_and_drains_after_cancellation ... ok
+test session::tests::root_html_canvas_recomputes_body_background_for_prefers_color_scheme ... ok
+test session::tests::root_html_canvas_treats_zero_alpha_body_background_as_transparent ... ok
+test session::tests::root_html_canvas_uses_computed_root_scheme_and_exact_chrome_srgb_bytes ... ok
+test session::tests::root_html_canvas_rejects_duplicate_scheme_metadata_before_publishing_a_color ... ok
+test session::tests::root_html_environment_projects_viewport_and_os_scheme_into_css_cascade ... ok
+test session::tests::root_html_canvas_fails_closed_for_partial_alpha_and_background_images ... ok
+test host::document::limit_tests::ffi_quota_failure_keeps_the_dom_exception_status_and_document_unchanged ... ok
+test host::document::collection_tests::reclaimed_node_and_string_quota_can_be_used_again ... ok
+test session::tests::root_html_grid_anonymous_text::c11_1_root_html_default_runtime_keeps_mixed_and_out_of_scope_text_fail_closed ... ok
+test host::document::limit_tests::replacement_reclaims_old_text_usage_and_document_budget_rolls_back ... ok
+test session::tests::root_html_grid::c11_1_root_html_default_runtime_applies_fixed_px_grid_gaps ... FAILED
+test session::tests::root_html_grid_anonymous_text::c11_1_root_html_default_runtime_omits_whitespace_only_grid_text ... ok
+test session::tests::root_html_grid_anonymous_text::c11_1_root_html_default_runtime_renders_one_anonymous_grid_text_item ... ok
+test session::tests::c04_12_root_html_default_runtime_ignores_unsupported_styles_in_hidden_subtree ... ok
+test session::tests::root_html_grid_anonymous_text::c11_1_root_html_default_runtime_keeps_adjacent_text_sources_in_one_grid_item ... ok
+test session::tests::c04_12_root_html_default_runtime_paints_computed_block_and_inline_text ... ok
+test session::tests::c11_1_default_root_html_canvas_cascades_precomparison_fixture ... ok
+test session::tests::root_html_grid_aspect_ratio_values::c11_1_default_root_html_runtime_projects_ratio_min_max_matrix ... ok
+test session::tests::root_html_grid_auto_minimum::c11_1_root_html_auto_minimum_tracks_publish_border_and_overflow_geometry ... ok
+test session::tests::root_html_grid_aspect_ratio_values::c11_1_default_root_html_runtime_projects_ratio_value_matrix ... ok
+test session::tests::root_html_grid_auto_minimum::c11_1_root_html_unsupported_auto_minimum_track_does_not_publish_partial_layout ... FAILED
+test session::tests::root_html_grid_auto_minimum::c11_1_root_html_zero_fraction_preserves_automatic_minimum_on_both_axes ... ok
+test session::tests::root_html_grid_auto_minimum_named_areas::root_html_named_area_unsupported_revision_does_not_publish_partial_layout ... ok
+test session::tests::root_html_grid_auto_repeat::native_bootstrap_root_html_auto_repeat_fixture_has_expected_frames ... ok
+test session::tests::root_html_grid_auto_repeat::fixed_zero_minimum_root_html_fixture_runs_all_ten_cases_in_the_default_runtime ... ok
+test session::tests::root_html_grid_auto_repeat::parsed_root_html_percentage_auto_repeat_matches_independent_geometry ... ok
+test session::tests::root_html_grid_auto_minimum::c11_1_root_html_auto_minimum_geometry_ignores_id_and_class_names ... ok
+test session::tests::root_html_grid_auto_repeat::root_html_auto_repeat_matches_chrome_track_count_and_sizing_scenes ... ok
+test session::tests::root_html_grid_auto_repeat::root_html_one_track_repeat_pattern_expands_for_multiple_visible_items ... ok
+test session::tests::root_html_grid_column_flow::c11_1_root_html_column_flow_repeats_fixed_px_implicit_columns_and_gaps ... ok
+test session::tests::root_html_grid_column_flow::c11_1_root_html_column_flow_repeats_percentage_implicit_columns_in_the_default_route ... ok
+test session::tests::root_html_grid_column_flow::c11_1_root_html_fr_auto_columns_succeed_through_the_default_runtime_route ... ok
+test session::tests::root_html_grid_column_flow::c11_1_root_html_sparse_column_flow_ignores_hidden_items_without_using_extra_cells ... ok
+test session::tests::root_html_grid_content_alignment::c11_1_root_html_fixed_grid_content_alignment_reaches_default_runtime ... FAILED
+test session::tests::root_html_grid_cyclic_fit_content_calc::parsed_root_html_cyclic_fit_content_calc_matches_chrome_geometry ... ok
+test session::tests::root_html_grid_explicit_placement::c11_1_root_html_numeric_grid_placement_matches_expected_runtime_frames ... ok
+test host::document::limit_tests::runtime_document_grows_past_the_former_node_limit_and_collects_all ... ok
+test session::tests::root_html_grid_column_flow::c11_1_root_html_sparse_column_flow_uses_document_order_and_tag_independent_identity ... ok
+test session::tests::root_html_grid_fit_content::c11_1_root_html_fit_content_named_areas_ignore_names_ids_and_source_order ... ok
+test session::tests::root_html_grid_explicit_placement::c11_1_root_html_numeric_grid_placement_rejects_unsupported_scenes_atomically ... FAILED
+test session::tests::root_html_grid_fit_content::c11_1_root_html_fit_content_named_areas_reuse_definite_percentage_gap_validation ... ok
+test session::tests::root_html_grid_auto_repeat::parsed_root_html_zero_minimum_auto_repeat_matches_independent_count_and_sizing ... ok
+test host::document::collection_tests::ffi_collection_callback_accepts_more_than_the_former_root_limit_and_retries_output ... ok
+test session::tests::root_html_grid_fit_content::c11_1_root_html_fit_content_tracks_reach_default_runtime_and_keep_overflow_visible ... ok
+test session::tests::root_html_grid::c11_1_root_html_default_runtime_projects_author_grid_tracks_and_auto_places_items ... ok
+test session::tests::root_html_grid_explicit_placement::c11_1_root_html_numeric_grid_placement_recovers_in_the_same_session ... ok
+test session::tests::root_html_grid_column_flow::c11_1_root_html_sparse_column_flow_matches_chrome_frames_and_row_control ... ok
+test session::tests::root_html_grid::c11_1_root_html_default_runtime_rejects_out_of_scope_author_grid_inputs ... FAILED
+test session::tests::root_html_grid_auto_minimum_named_areas::root_html_named_area_auto_minimum_scenes_publish_geometry_and_overflow ... ok
+test root_html::tests::html5_tree_rejects_quirks_mode_and_source_or_tree_budgets ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::four_fit_auto_placement::controls::parsed_root_html_four_fit_auto_placement_accepts_unlisted_typed_caps ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::four_fit_auto_placement::matrix::parsed_root_html_four_fit_auto_minimum_trace_preserves_all_eligible_floors ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::four_fit_auto_placement::controls::parsed_root_html_four_fit_auto_placement_reacts_to_color_scheme_in_one_session ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::four_fit_auto_placement::rejections::parsed_root_html_four_fit_auto_placement_rejects_atomically_and_recovers_same_session ... ok
+test session::tests::root_html_grid_fit_content::c11_1_root_html_fit_content_named_areas_reject_out_of_scope_shapes_atomically ... ok
+test session::tests::root_html_grid_auto_repeat::unsupported_auto_repeat_inputs_fail_without_publishing_partial_scenes ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::five_fit_auto_placement::controls::parsed_root_html_five_fit_auto_placement_accepts_a_candidate_scene ... ok
+test session::tests::root_html_grid_column_flow::c11_1_root_html_sparse_column_flow_rejects_unsupported_shapes_without_a_scene ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::five_fit_auto_placement::controls::parsed_root_html_five_fit_auto_placement_normalizes_absolute_calc_caps_to_px ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::five_fit_auto_placement::trace::parsed_root_html_five_fit_auto_minimum_trace_preserves_fit_track_floors ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::rejections::parsed_root_html_later_fit_content_duplicate_fit_track_rejects_atomically ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::positions_4_6::rejections::parsed_root_html_six_row_profile_rejects_non_ltr_or_non_horizontal_writing_contexts_atomically ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::positions_4_6::rejections::parsed_root_html_positions_one_through_three_reject_the_six_row_topology_atomically ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::five_fit_auto_placement::controls::parsed_root_html_five_fit_auto_placement_reacts_to_color_scheme_in_one_session ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::five_fit_auto_placement::rejections::parsed_root_html_five_fit_auto_placement_rejects_atomically_and_recovers_same_session ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::rejections::parsed_root_html_later_fit_content_positions_two_and_three_reject_auto_placement_profile ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::positions_4_6::rejections::parsed_root_html_six_row_rejection_recovers_in_the_same_session ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::rejections::parsed_root_html_later_fit_content_positions_4_through_6_reject_atomically ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::one_fit_auto_placement::matrix::parsed_root_html_one_fit_zero_cap_trace_uses_content_floor_above_cap ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::rejections::parsed_root_html_later_fit_content_rejection_recovers_in_the_same_session ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::one_fit_auto_placement::controls::parsed_root_html_one_fit_auto_minimum_rejects_then_recovers_same_session ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::one_fit_auto_placement::controls::parsed_root_html_one_fit_auto_minimum_accepts_unlisted_px_and_percentage_caps ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text::parsed_root_html_repeated_intrinsic_text_recovers_same_session_after_rejection ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::mixed_minimum::matrix::parsed_root_html_one_fit_mixed_minimum_accepts_single_auto_item_for_scene_2 ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::parsed_root_html_fit_content_auto_rows_match_chrome_scenes_and_px_normalizations ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::mixed_minimum::matrix::parsed_root_html_one_fit_mixed_minimum_preserves_residual_total_for_scene_110 ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::mixed_minimum::matrix::parsed_root_html_one_fit_row_span_accepts_itemwise_mixed_minimum ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::mixed_minimum::matrix::parsed_root_html_one_fit_mixed_minimum_preserves_auto_leading_row_for_scene_5774 ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::parsed_root_html_fit_content_auto_rows_reject_atomically_and_recover_same_session ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::mixed_minimum::matrix::parsed_root_html_one_fit_mixed_minimum_replays_three_row_tail_for_scene_1164 ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::four_fit_auto_placement::rejections::parsed_root_html_four_fit_auto_placement_rejects_out_of_profile_mutations ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_auto_minimum_preserves_forced_fit_cap_rounding ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_auto_minimum_preserves_unclamped_fit_minimum_rounding ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::five_fit_auto_placement::rejections::parsed_root_html_five_fit_auto_placement_rejects_out_of_profile_mutations ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::one_fit_auto_placement::rejections::parsed_root_html_one_fit_auto_minimum_rejects_out_of_profile_mutations ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text::parsed_root_html_repeated_intrinsic_text_rejects_mutations_without_partial_output ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::rejections::malformed_fit_position_in_fixture_fails_closed - should panic ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_auto_minimum_rejects_atomically_and_recovers_same_session ... FAILED
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_auto_minimum_trace_identifies_eligible_spans ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_auto_minimum_rejects_mixed_minimum_bad_position_and_control ... FAILED
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_control_auto_all_zero_span_minimums_remain_rejected ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::rejections::parsed_root_html_one_fit_row_span_rejects_control_auto_with_mixed_span_minimums ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::trace::parsed_root_html_one_fit_row_span_trace_keeps_both_span_auto_minimums_above_zero_cap ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::rejections::parsed_root_html_one_fit_row_span_auto_minimum_rejects_atomically_and_recovers_same_session ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::rejections::parsed_root_html_one_fit_row_span_auto_minimum_rejects_unsupported_minimum_and_position_four ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::trace::parsed_root_html_one_fit_zero_cap_preserves_overlapping_span_minimums ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_auto_minimum_selects_last_row_tie_mode_only_when_covered ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::mixed_minimum::matrix::parsed_root_html_one_fit_mixed_minimum_replays_reversed_tail_for_scene_99449 ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::fit_content_positions::parsed_root_html_repeated_text_auto_placement_matches_all_fit_content_positions has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::five_fit_auto_placement::matrix::parsed_root_html_five_fit_auto_placement_matches_all_17280_chrome_scenes has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::four_fit_auto_placement::matrix::parsed_root_html_four_fit_auto_placement_matches_all_5760_chrome_scenes has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::matrix::parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::positions_4_6::matrix::parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::one_fit_auto_placement::matrix::parsed_root_html_one_fit_auto_minimum_matches_all_1440_chrome_scenes has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text::parsed_root_html_repeated_intrinsic_text_matches_all_810_chrome_scenes has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::mixed_minimum::matrix::parsed_root_html_one_fit_row_span_itemwise_mixed_minimum_matches_all_120960_chrome_scenes has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::parsed_root_html_one_fit_row_span_auto_minimum_matches_all_2880_chrome_pairs has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_one_fit_auto_minimum_matches_all_4320_chrome_pairs has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_01_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_02_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_03_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_04_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_05_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text::parsed_root_html_repeated_intrinsic_text_matches_all_810_chrome_scenes ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_06_matches_chrome has been running for over 60 seconds
+test session::tests::root_html_grid_fit_content_auto_rows::fit_content_positions::parsed_root_html_repeated_text_auto_placement_matches_all_fit_content_positions ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::one_fit_auto_placement::matrix::parsed_root_html_one_fit_auto_minimum_matches_all_1440_chrome_scenes ... ok
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::five_fit_mixed_auto_minimum::full_matrix::parsed_root_html_five_fit_mixed_minimum_matrix_full_chunk_07_matches_chrome has been running for over 60 seconds

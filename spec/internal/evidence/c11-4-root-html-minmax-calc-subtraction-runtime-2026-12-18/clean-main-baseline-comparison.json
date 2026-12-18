@@ -1,0 +1,38 @@
+{
+  "schema": "spinon.c114-clean-main-baseline-comparison/v1",
+  "baseline_commit": "280bd97c02c4b06ec24d175bc5fe9dc84fb55a84",
+  "baseline_source": "git archive of tracked HEAD in isolated temporary directory",
+  "baseline_target": "isolated Cargo target directory; no artifact reuse from workspace target",
+  "feature_test_command": "cargo test --locked -p spinon-style --lib --features c11-4-grid-track-sizing-fixture-test",
+  "baseline_initial_build": "failed before tests because baseline runtime_grid_tests fixture lacked child and fixture_with_child_style",
+  "baseline_fixture_repair": "copied only the current test helper file into the temporary baseline; it contains the missing child handle/builder helper and no product code changes",
+  "fixture_helper_sha256": "ef9fd3d3be1fa6848e87160fcea9cec136c5c237ad7994f3822364d80225346c",
+  "baseline_result": {
+    "passed": 313,
+    "failed": 3
+  },
+  "candidate_worktree_result": {
+    "passed": 317,
+    "failed": 3
+  },
+  "baseline_failures": [
+    "stylo_dom::cascade::runtime_grid_tests::track_sizing::track_sizing_profile_preserves_grid_auto_track_lists_on_both_axes",
+    "stylo_dom::cascade::runtime_layout_tests::c11_1_root_html_auto_row_list::root_html_profile_keeps_unsupported_auto_row_lists_unsupported",
+    "stylo_dom::cascade::runtime_layout_tests::c11_1_root_html_fit_content::root_html_fit_content_rejects_calc_limits_and_keeps_auto_tracks_out"
+  ],
+  "candidate_worktree_failures": [
+    "stylo_dom::cascade::runtime_grid_tests::track_sizing::track_sizing_profile_preserves_grid_auto_track_lists_on_both_axes",
+    "stylo_dom::cascade::runtime_layout_tests::c11_1_root_html_auto_row_list::root_html_profile_keeps_unsupported_auto_row_lists_unsupported",
+    "stylo_dom::cascade::runtime_layout_tests::c11_1_root_html_fit_content::root_html_fit_content_rejects_calc_limits_and_keeps_auto_tracks_out"
+  ],
+  "same_failure_set": true,
+  "baseline_clippy_command": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+  "baseline_clippy_result": "failed on spinon-text-layout/src/normalize.rs:285 needless_bool",
+  "baseline_clippy_exit_code": 101,
+  "logs": {
+    "baseline_compile_before_helper": "spinon-style-clean-main-baseline-isolated.log",
+    "baseline_tests_after_helper": "spinon-style-clean-main-baseline-fixture-repaired.log",
+    "candidate_tests": "spinon-style-feature-suite.log",
+    "baseline_clippy": "spinon-style-clean-main-baseline-isolated-clippy.log"
+  }
+}

@@ -1,0 +1,23 @@
+   Compiling taffy v0.15.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/vendor/taffy)
+   Compiling parley_data v0.12.0
+   Compiling stylo_traits v0.22.0
+   Compiling parley_engine v0.12.0
+   Compiling stylo v0.22.0
+   Compiling parley v0.12.0
+   Compiling spinon-text-layout v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-text-layout)
+   Compiling spinon-layout v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-layout)
+   Compiling spinon-image v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-image)
+   Compiling spinon-style v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-style)
+   Compiling spinon-style-to-layout v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-style-to-layout)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.57s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/b4d33b409d088936/out/spinon_style_to_layout-b4d33b409d088936)
+
+running 5 tests
+test projection::style_values::grid_values::root_html_minmax_calc_minimum_tests::rejects_non_finite_and_signed_calc_terms ... ok
+test projection::style_values::grid_values::root_html_minmax_calc_minimum_tests::rejects_subtraction_constants_outside_the_axis_profile ... ok
+test projection::style_values::grid_values::root_html_minmax_calc_minimum_tests::admits_and_projects_only_the_exact_single_axis_minmax_calc_scenes ... ok
+test projection::style_values::grid_values::root_html_minmax_calc_minimum_tests::admits_and_projects_only_the_exact_subtraction_ast_per_axis ... ok
+test projection::style_values::grid_values::root_html_minmax_calc_minimum_tests::rejects_nearby_calc_values_maxima_and_topology_changes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 492 filtered out; finished in 0.00s
+

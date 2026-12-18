@@ -1,0 +1,48 @@
+{
+  "baseline_head": "280bd97c02c4b06ec24d175bc5fe9dc84fb55a84",
+  "candidate_feature_suite": "755 passed, 15 failed, 3 ignored",
+  "replays": [
+    {
+      "test": "session::tests::root_html_grid_implicit_rows::c11_1_root_html_default_runtime_rejects_unsupported_implicit_row_combinations_atomically",
+      "exit_code": 101,
+      "baseline_failed": true
+    },
+    {
+      "test": "session::tests::root_html_grid_integer_repeat::c11_1_root_html_integer_repeat_rejects_out_of_profile_and_over_budget_inputs",
+      "exit_code": 101,
+      "baseline_failed": true
+    },
+    {
+      "test": "session::tests::root_html_grid_intrinsic_auto_rows::auto_row_stretch::parsed_root_html_auto_row_stretch_rejects_wrong_alignment_and_extra_items",
+      "exit_code": 101,
+      "baseline_failed": true
+    },
+    {
+      "test": "session::tests::root_html_grid_item_alignment::c11_1_root_html_fixed_grid_item_alignment_matches_all_expected_frames",
+      "exit_code": 101,
+      "baseline_failed": true
+    },
+    {
+      "test": "session::ua_cascade::runtime_layout::fixtures::c11_4_anonymous_text::tests::anonymous_text_fixture_cases_are_unique",
+      "exit_code": 101,
+      "baseline_failed": true
+    },
+    {
+      "test": "session::ua_cascade::runtime_layout::fixtures::c11_4_text::generic_direct_text_tests::aspect_ratio_multispan::direct_text_ratio_two_track_span_matches_independent_precomparison",
+      "exit_code": 101,
+      "baseline_failed": true
+    },
+    {
+      "test": "session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_multi_image::border_overflow::two_anonymous_runs_and_images_keep_border_box_and_visible_overflow_in_both_orders",
+      "exit_code": 101,
+      "baseline_failed": true
+    },
+    {
+      "test": "session::ua_cascade::tests::runtime_layout_tests::c11_grid_tests::anonymous_text_multi_image::c114_anonymous_text_and_two_or_three_images_share_one_revision_and_track_pass",
+      "exit_code": 101,
+      "baseline_failed": true
+    }
+  ],
+  "all_reproduced_on_baseline": true,
+  "runtime_suite_finished_local_date": "2026-12-19 (Asia/Seoul)"
+}

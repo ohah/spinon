@@ -33,6 +33,9 @@ pub(in super::super) struct GridTrack {
     /// The maximum track sizing function of the track
     pub max_track_sizing_function: MaxTrackSizingFunction,
 
+    /// 검증된 이 profile에서 cyclic calc 최소값을 intrinsic sizing 단계에 auto로 취급하는지 나타낸다.
+    pub cyclic_calc_minimum_is_auto: bool,
+
     /// The distance of the start of the track from the start of the grid container
     pub offset: f32,
 
@@ -76,6 +79,7 @@ impl GridTrack {
             is_collapsed: false,
             min_track_sizing_function,
             max_track_sizing_function,
+            cyclic_calc_minimum_is_auto: false,
             offset: 0.0,
             base_size: 0.0,
             growth_limit: 0.0,
@@ -116,7 +120,14 @@ impl GridTrack {
         self.is_collapsed = true;
         self.min_track_sizing_function = MinTrackSizingFunction::ZERO;
         self.max_track_sizing_function = MaxTrackSizingFunction::ZERO;
+        self.cyclic_calc_minimum_is_auto = false;
         self.fit_content_limit = f32::INFINITY;
+    }
+
+    /// 검증된 Root HTML intrinsic-sizing profile의 calc 백분율 최소값을 auto로 처리하도록 표시한다.
+    pub fn enable_root_html_cyclic_calc_minimum_auto(&mut self) {
+        self.cyclic_calc_minimum_is_auto =
+            self.kind == GridTrackKind::Track && self.min_track_sizing_function.uses_percentage();
     }
 
     #[inline(always)]

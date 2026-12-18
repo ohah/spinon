@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/0fc7beef6aa859b3/out/spinon_runtime-0fc7beef6aa859b3)
+
+running 1 test
+test session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_auto_minimum_rejects_mixed_minimum_bad_position_and_control ... FAILED
+
+failures:
+
+---- session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_auto_minimum_rejects_mixed_minimum_bad_position_and_control stdout ----
+
+thread 'session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_auto_minimum_rejects_mixed_minimum_bad_position_and_control' (45207449) panicked at crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/automatic_minimum/positions_4_6.rs:218:5:
+assertion `left == right` failed: mixed auto|0 span item minimums must fail closed: None
+  left: Ready
+ right: Failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::automatic_minimum::positions_4_6::parsed_root_html_six_row_auto_minimum_rejects_mixed_minimum_bad_position_and_control
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 770 filtered out; finished in 0.54s
+
+error: test failed, to rerun pass `-p spinon-runtime --lib`

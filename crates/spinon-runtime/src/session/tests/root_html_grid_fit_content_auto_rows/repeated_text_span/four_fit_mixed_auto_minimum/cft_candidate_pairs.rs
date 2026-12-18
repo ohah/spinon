@@ -1,4 +1,4 @@
-#![cfg(all(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
+#![cfg(all(test, feature = "c11-4-gridset-cft-candidate-pair-fixture-test"))]
 
 use super::super::three_fit_auto_minimum::{
     assert_phase_replay_capture_revision, configure_six_fit_mixed_minimum_scene, observe_current,

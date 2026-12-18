@@ -45,6 +45,20 @@ fn value(
     }
 }
 
+fn value_with_expression(
+    id: u32,
+    node: NodeId,
+    property: LayoutCssMathProperty,
+    expression: LayoutCssMath,
+) -> LayoutCssMathValue {
+    LayoutCssMathValue {
+        id: LayoutCalcId(id),
+        node_id: node,
+        property,
+        expression,
+    }
+}
+
 #[test]
 fn admits_only_the_exact_single_calc_minimum_shape_per_axis() {
     let column = column_container(1);
@@ -131,6 +145,87 @@ fn validates_calc_owner_axis_and_exact_expression() {
         validate_tracks(node(), &column.columns, &column.rows, &wrong_value),
         Err(LayoutError::InvalidGridTrack { .. })
     ));
+}
+
+#[test]
+fn validates_subtraction_owners_and_resolves_each_expression_at_ten_px() {
+    let column = column_container(3);
+    let row = row_container(4);
+    let column_percent_minus_length = LayoutCssMath::Sum(vec![
+        LayoutCssMath::Percentage(2.0),
+        LayoutCssMath::Negate(Box::new(LayoutCssMath::LengthPx(4.0))),
+    ]);
+    let row_percent_minus_length = LayoutCssMath::Sum(vec![
+        LayoutCssMath::Percentage(2.0),
+        LayoutCssMath::Negate(Box::new(LayoutCssMath::LengthPx(2.0))),
+    ]);
+    let length_minus_percentage = LayoutCssMath::Sum(vec![
+        LayoutCssMath::Percentage(-0.2),
+        LayoutCssMath::LengthPx(20.0),
+    ]);
+    assert_eq!(
+        column_percent_minus_length.resolve(10.0, LayoutCssMathProperty::GridTemplateColumns),
+        Ok(16.0)
+    );
+    assert_eq!(
+        row_percent_minus_length.resolve(10.0, LayoutCssMathProperty::GridTemplateRows),
+        Ok(18.0)
+    );
+    assert_eq!(
+        length_minus_percentage.resolve(10.0, LayoutCssMathProperty::GridTemplateColumns),
+        Ok(18.0)
+    );
+    assert_eq!(
+        length_minus_percentage.resolve(10.0, LayoutCssMathProperty::GridTemplateRows),
+        Ok(18.0)
+    );
+
+    let values = [
+        value_with_expression(
+            3,
+            node(),
+            LayoutCssMathProperty::GridTemplateColumns,
+            column_percent_minus_length,
+        ),
+        value_with_expression(
+            4,
+            node(),
+            LayoutCssMathProperty::GridTemplateRows,
+            row_percent_minus_length,
+        ),
+    ];
+    let css_math = crate::grid::root_html_column::index_css_math(&values).unwrap();
+    validate_tracks(node(), &column.columns, &column.rows, &css_math).unwrap();
+    validate_tracks(node(), &row.columns, &row.rows, &css_math).unwrap();
+
+    for (is_column, expression) in [
+        (
+            true,
+            LayoutCssMath::Sum(vec![
+                LayoutCssMath::Percentage(2.0),
+                LayoutCssMath::Negate(Box::new(LayoutCssMath::LengthPx(2.0))),
+            ]),
+        ),
+        (
+            false,
+            LayoutCssMath::Sum(vec![
+                LayoutCssMath::Percentage(-0.21),
+                LayoutCssMath::LengthPx(20.0),
+            ]),
+        ),
+    ] {
+        let (container, id, property) = if is_column {
+            (&column, 3, LayoutCssMathProperty::GridTemplateColumns)
+        } else {
+            (&row, 4, LayoutCssMathProperty::GridTemplateRows)
+        };
+        let wrong = [value_with_expression(id, node(), property, expression)];
+        let wrong = crate::grid::root_html_column::index_css_math(&wrong).unwrap();
+        assert!(matches!(
+            validate_tracks(node(), &container.columns, &container.rows, &wrong),
+            Err(LayoutError::InvalidGridTrack { .. })
+        ));
+    }
 }
 
 #[test]

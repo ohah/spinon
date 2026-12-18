@@ -1,0 +1,124 @@
+{
+  "purpose": "C11.4 minmax(calc()) subtraction implementation review target",
+  "base_commit": "280bd97c02c4b06ec24d175bc5fe9dc84fb55a84",
+  "fixture_sha256": "bad5be07dd3764acdfb2c926308032cdf3aab82d10aeada4657752a58fbb6adf",
+  "plan_sha256": "370f39e4bc33221327cee284773c106eb6877d925a5e99e66e80945044e5411c",
+  "source_tree_sha256": "64a1c9aaccd9838cb988500a3e2729fabca19cd75d8b2b10434911db89484938",
+  "files": [
+    {
+      "path": "crates/spinon-layout/src/compact_taffy_style.rs",
+      "sha256": "a3acc2dfbcc745a26431f23e43fe654f9386ef2d62f5566307616ed207b195b1",
+      "bytes": 15222
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_minmax_calc_minimum.rs",
+      "sha256": "f463a4674be67defc42b9f0c7ca900f2e95ad5abc650f4b2b69166898de1c1ab",
+      "bytes": 13557
+    },
+    {
+      "path": "crates/spinon-layout/src/grid/root_html_minmax_calc_minimum_tests.rs",
+      "sha256": "5f59aa92626a12aacec48a49ba7828af5b613452873928d8fe8745f7c53a5c60",
+      "bytes": 8556
+    },
+    {
+      "path": "crates/spinon-layout/src/taffy_style.rs",
+      "sha256": "8cc9e57567ef65ae125b355c1147b4021e050a383157cc702760fb322f79a0dd",
+      "bytes": 26298
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests.rs",
+      "sha256": "052298410ce9d01d3d0593e46888a767e91bd76d2de201ae44e2d728e8ac4e82",
+      "bytes": 56428
+    },
+    {
+      "path": "crates/spinon-runtime/src/session/tests/root_html_grid_minmax_calc_subtraction.rs",
+      "sha256": "9bb76a1bd9b4b6371115a8fe44557e3ea2fd07328d0697b817d29a6efa20185a",
+      "bytes": 13653
+    },
+    {
+      "path": "crates/spinon-style-to-layout/src/projection/style_values/grid_values/root_html_minmax_calc_minimum.rs",
+      "sha256": "3bf481ea9e77325044c8dfe534a308c6d02282a79da8dcb33164f13acdcba4cf",
+      "bytes": 3750
+    },
+    {
+      "path": "crates/spinon-style-to-layout/src/projection/style_values/grid_values/root_html_minmax_calc_minimum_tests.rs",
+      "sha256": "fc4bcf3fd01a53e50aeb750cd465400e2e9a4ea7e816334ae62101ac8d2de533",
+      "bytes": 14153
+    },
+    {
+      "path": "crates/spinon-style/src/stylo_dom/cascade/incremental/grid.rs",
+      "sha256": "f07bca933f8f51caea3156ef3a62f77528325c839ceba5e67f52fef7029cb6a4",
+      "bytes": 56636
+    },
+    {
+      "path": "crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests.rs",
+      "sha256": "ef9fd3d3be1fa6848e87160fcea9cec136c5c237ad7994f3822364d80225346c",
+      "bytes": 7468
+    },
+    {
+      "path": "crates/spinon-style/src/stylo_dom/cascade/runtime_layout_tests/c11_4_minmax_calc_minimum.rs",
+      "sha256": "d76945b0f696558a94f33728e30ad4d156c974fd4ba9cd160f135b07160db27e",
+      "bytes": 7806
+    },
+    {
+      "path": "platforms/android/app/build.gradle.kts",
+      "sha256": "d38587963f27fc3102c393275fa4354b4c3576926ef387afeb8ec8b969aba6c9",
+      "bytes": 29765
+    },
+    {
+      "path": "platforms/android/app/src/c11_4_fit_content_calc_fixture_test/assets/root-html-grid-minmax-calc-subtraction-runtime.html",
+      "sha256": "bad5be07dd3764acdfb2c926308032cdf3aab82d10aeada4657752a58fbb6adf",
+      "bytes": 2831
+    },
+    {
+      "path": "platforms/android/app/src/c11_4_fit_content_calc_fixture_test/java/dev/spinon/bootstrap/C114RootHtmlMinmaxCalcSubtractionFixture.java",
+      "sha256": "7bcbede484bcce0ddbf1eb488437bf3b2c123db5c9b5b45767f24ad1c310a1ea",
+      "bytes": 3172
+    },
+    {
+      "path": "platforms/android/app/src/main/java/dev/spinon/bootstrap/MainActivity.java",
+      "sha256": "af93ba16e415e8fc931ddb09b0163cdc61817372de42d0c79dfbbe910cbd7f7d",
+      "bytes": 152666
+    },
+    {
+      "path": "platforms/ios/Sources/AppDelegate.swift",
+      "sha256": "ec470d6fa98095e7df10da15858bb57b183e49d2da2a2cc65e4e6d1b5123e205",
+      "bytes": 65996
+    },
+    {
+      "path": "tests/fixtures/css/c11/root-html-grid-minmax-calc-subtraction-runtime.html",
+      "sha256": "bad5be07dd3764acdfb2c926308032cdf3aab82d10aeada4657752a58fbb6adf",
+      "bytes": 2831
+    },
+    {
+      "path": "tools/copy-ios-bootstrap-asset.sh",
+      "sha256": "7d6917cb4cd55d27fb5a025126e71a053f0f501d4497a9f8b1a4ed12855a93df",
+      "bytes": 3937
+    },
+    {
+      "path": "vendor/taffy/src/compute/grid/mod.rs",
+      "sha256": "fdd0addb5717ec5be19c7f2c3ade65c94bab03bda48c415578e47896910ce200",
+      "bytes": 89560
+    },
+    {
+      "path": "vendor/taffy/src/compute/grid/track_sizing.rs",
+      "sha256": "6a603922525e7a80adf9b83d14d945638c8aa818107dd287007a6f8dda3188df",
+      "bytes": 89621
+    },
+    {
+      "path": "vendor/taffy/src/compute/grid/types/grid_track.rs",
+      "sha256": "32416e08bf2c9366aee76ba118befddfe71c3c68ec49753e455bf612aa5f79f0",
+      "bytes": 7608
+    },
+    {
+      "path": "vendor/taffy/src/style/grid.rs",
+      "sha256": "0706748ce706f8d4eff578da3cbccbf75aaaf24a4ec066b67ed635f1f00b7ac8",
+      "bytes": 86368
+    },
+    {
+      "path": "vendor/taffy/src/style/mod.rs",
+      "sha256": "c62b2ed530d10f6af04ccba244cf4c92c54afa0b1d244a3a64e91f04222ef01e",
+      "bytes": 67092
+    }
+  ]
+}

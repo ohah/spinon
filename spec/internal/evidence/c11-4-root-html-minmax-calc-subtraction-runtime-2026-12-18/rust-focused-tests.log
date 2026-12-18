@@ -1,0 +1,45 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/6b47259be07531f1/out/spinon_style_to_layout-6b47259be07531f1)
+
+running 9 tests
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_minimum::cyclic_minimum_calc_resolves_against_ten_pixel_content_box_after_intrinsic_sizing ... ok
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_minimum_span::cyclic_minmax_calc_minimum_distributes_span_then_resolves_two_tracks_and_overflow ... ok
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_two_axis_spanning_text::cyclic_minmax_calc_two_axis_span_uses_column_width_for_text_row_contribution ... ok
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_minimum_two_axis::cyclic_minimum_calc_resolves_both_axes_against_separate_intrinsic_content_bases ... ok
+test c11_4_track_sizing_areas_tests::cyclic_fit_content::cyclic_minmax_calc_text_scenes_match_independent_tracks_and_frames ... ok
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_cross_axis_span_groups::cyclic_minmax_calc_cross_axis_span_groups_are_source_order_independent ... ok
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_overlapping_spans::cyclic_minmax_calc_overlapping_span_groups_are_source_order_independent ... ok
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_overlapping_rows::cyclic_minmax_calc_overlapping_row_span_groups_are_source_order_independent ... ok
+test c11_4_track_sizing_areas_tests::cyclic_minmax_calc_cross_axis_mixed_span_groups::cyclic_minmax_calc_mixed_span_groups_match_fixed_geometry_and_trace ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.10s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/0fc7beef6aa859b3/out/spinon_runtime-0fc7beef6aa859b3)
+
+running 2 tests
+test session::tests::root_html_grid_minmax_calc_subtraction::parsed_root_html_minmax_calc_subtraction_matches_all_eight_fixed_scenes ... ok
+test session::tests::root_html_grid_minmax_calc_subtraction::parsed_root_html_minmax_calc_subtraction_rejects_and_recovers_same_session ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 815 filtered out; finished in 0.10s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/1ec255d1f3fb9042/out/spinon_layout-1ec255d1f3fb9042)
+
+running 4 tests
+test grid::root_html_minmax_calc_minimum::tests::only_calc_axis_may_use_max_content_dimension_and_fixture_margin ... ok
+test grid::root_html_minmax_calc_minimum::tests::admits_only_the_exact_single_calc_minimum_shape_per_axis ... ok
+test grid::root_html_minmax_calc_minimum::tests::validates_calc_owner_axis_and_exact_expression ... ok
+test grid::root_html_minmax_calc_minimum::tests::validates_subtraction_owners_and_resolves_each_expression_at_ten_px ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 601 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/build/spinon-style/71730f745770921b/out/spinon_style-71730f745770921b)
+
+running 2 tests
+test stylo_dom::cascade::runtime_layout_tests::c11_4_minmax_calc_minimum::root_html_minmax_calc_subtraction_preserves_the_exact_axis_ast ... ok
+test stylo_dom::cascade::runtime_layout_tests::c11_4_minmax_calc_minimum::root_html_minmax_calc_subtraction_rejects_adjacent_values_and_wrong_axis_constants ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 301 filtered out; finished in 0.01s
+

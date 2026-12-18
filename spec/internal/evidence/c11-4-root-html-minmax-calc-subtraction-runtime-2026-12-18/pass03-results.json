@@ -1,0 +1,124 @@
+{
+  "schema": "spinon.c114-minmax-calc-subtraction-pass03-results/v1",
+  "plan_sha256": "0f2a86ad7df6ad2e8abb29246f590b865220ed7967904dfd4368b582f6d5f738",
+  "source_tree_sha256": "5b069c656b56ec3de2747c80130a96067c70242883f780706051d37ab4c5e0a5",
+  "source_manifest_match": true,
+  "fixture_sha256": "bad5be07dd3764acdfb2c926308032cdf3aab82d10aeada4657752a58fbb6adf",
+  "rust": {
+    "fmt": {
+      "command": "cargo fmt --all -- --check",
+      "exit_code": 0
+    },
+    "focused_tests": [
+      {
+        "area": "spinon-layout",
+        "passed": 4,
+        "failed": 0,
+        "log": "./pass03-layout-focused.log"
+      },
+      {
+        "area": "spinon-style-to-layout subtraction",
+        "passed": 2,
+        "failed": 0,
+        "log": "./pass03-style-to-layout-focused.log"
+      },
+      {
+        "area": "spinon-style cascade subtraction",
+        "passed": 2,
+        "failed": 0,
+        "log": "./pass03-style-focused.log"
+      },
+      {
+        "area": "spinon-runtime accepted/rejected/recovered session",
+        "passed": 2,
+        "failed": 0,
+        "log": "./pass03-runtime-focused.log"
+      }
+    ],
+    "broad_suites": {
+      "rerun": false,
+      "source": "./pass02-results.json",
+      "candidate_only_failures_observed": 0,
+      "note": "pass02의 후보·기준 비교에서 확인된 동일 실패를 보존한다. suite 전체는 non-green이고 이번 pass03에서 다시 실행하지 않았다."
+    }
+  },
+  "android": {
+    "device": "Android API 37 ARM64 AVD sdk_gphone64_arm64",
+    "default_artifact": {
+      "build_succeeded": true,
+      "apk_sha256": "ab05fe43634ec74d956ef71d013a4006a6d21987bdc921d0a5e741ec5435651e",
+      "fixture_asset_present": false,
+      "forced_route": "fixture-disabled",
+      "build_log": "./pass03-android-default-build.log",
+      "route_log": "./pass03-android-default-route.log"
+    },
+    "opt_in_artifact": {
+      "build_succeeded": true,
+      "apk_sha256": "89976eb07abada0cbbe63cc00e44185d75096c15324590ff3ce11581b4889eb7",
+      "fixture_bytes": 2831,
+      "fixture_sha256": "bad5be07dd3764acdfb2c926308032cdf3aab82d10aeada4657752a58fbb6adf",
+      "build_log": "./pass03-android-opt-in-build-final.log"
+    },
+    "runtime": {
+      "layout": "ready",
+      "boxes": 26,
+      "draw_status": 0,
+      "backend": "ANGLE over Vulkan SwiftShader",
+      "log": "./pass03-android-runtime.log",
+      "screenshot": "./pass03-android-screenshot.png",
+      "screenshot_sha256": "7656c34a4acba1afa0985d94ce30beb8b10a5bb60505a93491524f4a6a22803a",
+      "pixel_readback": false
+    },
+    "initial_build_attempt": {
+      "exit_code": 1,
+      "reason": "ANDROID_HOME was unset; retry with the existing SDK path succeeded.",
+      "log": "./pass03-android-opt-in-build.log"
+    }
+  },
+  "ios": {
+    "device": "iPhone 17 Pro Simulator, iOS 26.2 (23C54)",
+    "default_artifact": {
+      "build_succeeded": true,
+      "executable_sha256": "841e312020edd436cafffe07dd2d6ab0fd445814da83718cd66cf4789c730fda",
+      "fixture_asset_present": false,
+      "fixture_source_marker_present": false,
+      "forced_route": "fixture-disabled",
+      "build_log": "./pass03-ios-default-build.log",
+      "route_log": "./pass03-ios-default-route.log"
+    },
+    "opt_in_artifact": {
+      "build_succeeded": true,
+      "executable_sha256": "1a829319f7c98996af5d32e95dedb42dbd9af1f4c04d6db1bca1d7ed613de6a8",
+      "fixture_bytes": 2831,
+      "fixture_sha256": "bad5be07dd3764acdfb2c926308032cdf3aab82d10aeada4657752a58fbb6adf",
+      "build_log": "./pass03-ios-opt-in-build.log"
+    },
+    "runtime": {
+      "layout": "ready",
+      "boxes": 26,
+      "draw_status": 0,
+      "backend": "Metal simulator renderer",
+      "log": "./pass03-ios-opt-in-route-current-process.log",
+      "screenshot": "./pass03-ios-screenshot.png",
+      "screenshot_sha256": "2dab03aac4153ba4221394da98837bbedf74970af77791015bb5f6604a5fb83c",
+      "pixel_readback": false
+    }
+  },
+  "limits": [
+    "native route logs confirm the document-level layout and draw/present path, not each of the eight scene frames; per-scene geometry is covered by the pinned Chrome comparison and focused RuntimeSession tests",
+    "screenshots are display evidence, not surface pixel readback or pixel parity",
+    "Android AVD uses software SwiftShader; no hardware GPU or physical-device result is claimed",
+    "WPT conformance, Release artifacts, full CSS Grid, and C11.4 completion remain unverified"
+  ],
+  "official_status": {
+    "c11_4_complete": false,
+    "c11_complete": false,
+    "completed_count": "78/214",
+    "contract_version": "0.1.0"
+  },
+  "tailnet_preview": {
+    "raster_routes": 0,
+    "raw_log_routes": 0,
+    "screenshots_retained_locally": true
+  }
+}

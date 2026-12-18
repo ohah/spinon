@@ -48,6 +48,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         let runUaCascadeProbe = arguments.contains("--spinon-c048-ua-cascade")
         let runC0412RootHtmlFixture = arguments.contains("--spinon-c0412-root-html")
         let runC0412RootHtmlAssetFixture = arguments.contains("--spinon-c0412-root-html-asset")
+        let runC114RootHtmlMinmaxCalcSubtraction = arguments.contains(
+            "--spinon-c11-4-root-html-minmax-calc-subtraction-fixture-test"
+        )
 #if SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST_1
         let runC114FitContentCalcRecovery =
             arguments.contains("--spinon-c114-fit-content-calc-recovery")
@@ -294,6 +297,54 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 #endif
 #if SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST_1
+        if runC114RootHtmlMinmaxCalcSubtraction {
+            guard let url = Bundle.main.url(
+                forResource: "root-html-grid-minmax-calc-subtraction-runtime",
+                withExtension: "html"
+            ), let data = try? Data(contentsOf: url),
+                let html = String(data: data, encoding: .utf8) else {
+                let window = UIWindow(frame: UIScreen.main.bounds)
+                let controller = UIViewController()
+                controller.view.backgroundColor = UIColor(
+                    red: 0.055, green: 0.075, blue: 0.12, alpha: 1
+                )
+                let label = UILabel()
+                label.translatesAutoresizingMaskIntoConstraints = false
+                label.text = "C11.4 minmax(calc()) 뺄셈 fixture를 읽지 못했습니다."
+                label.textColor = .white
+                label.textAlignment = .center
+                label.numberOfLines = 0
+                controller.view.addSubview(label)
+                NSLayoutConstraint.activate([
+                    label.leadingAnchor.constraint(
+                        equalTo: controller.view.leadingAnchor, constant: 24
+                    ),
+                    label.trailingAnchor.constraint(
+                        equalTo: controller.view.trailingAnchor, constant: -24
+                    ),
+                    label.centerYAnchor.constraint(equalTo: controller.view.centerYAnchor),
+                ])
+                window.rootViewController = controller
+                window.makeKeyAndVisible()
+                self.window = window
+                logger.error("SPINON_C114_MINMAX_CALC_SUBTRACTION status=asset-error")
+                return true
+            }
+            let digest = SHA256.hash(data: data)
+                .map { String(format: "%02x", $0) }
+                .joined()
+            logger.notice(
+                "SPINON_C114_MINMAX_CALC_SUBTRACTION_SOURCE bytes=\(data.count, privacy: .public) sha256=\(digest, privacy: .public)"
+            )
+            let window = UIWindow(frame: UIScreen.main.bounds)
+            let controller = C0410RuntimeGpuDemoViewController()
+            controller.defaultRootHtmlApplicationRequested = true
+            controller.setRootHtmlApplicationSources(html: html, script: "void 0;")
+            window.rootViewController = controller
+            window.makeKeyAndVisible()
+            self.window = window
+            return true
+        }
         if runC114RootHtmlMinmaxCalcRender {
             guard let url = Bundle.main.url(
                 forResource: "root-html-grid-minmax-calc-minimum-runtime",
@@ -335,6 +386,36 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             window.rootViewController = controller
             window.makeKeyAndVisible()
             self.window = window
+            return true
+        }
+#endif
+#if !SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST_1
+        if runC114RootHtmlMinmaxCalcSubtraction {
+            let window = UIWindow(frame: UIScreen.main.bounds)
+            let controller = UIViewController()
+            controller.view.backgroundColor = UIColor(
+                red: 0.055, green: 0.075, blue: 0.12, alpha: 1
+            )
+            let label = UILabel()
+            label.translatesAutoresizingMaskIntoConstraints = false
+            label.text = "C11.4 fixture-test 옵션을 켜서 다시 빌드해야 합니다."
+            label.textColor = .white
+            label.textAlignment = .center
+            label.numberOfLines = 0
+            controller.view.addSubview(label)
+            NSLayoutConstraint.activate([
+                label.leadingAnchor.constraint(
+                    equalTo: controller.view.leadingAnchor, constant: 24
+                ),
+                label.trailingAnchor.constraint(
+                    equalTo: controller.view.trailingAnchor, constant: -24
+                ),
+                label.centerYAnchor.constraint(equalTo: controller.view.centerYAnchor),
+            ])
+            window.rootViewController = controller
+            window.makeKeyAndVisible()
+            self.window = window
+            logger.error("SPINON_C114_MINMAX_CALC_SUBTRACTION status=fixture-disabled")
             return true
         }
 #endif
