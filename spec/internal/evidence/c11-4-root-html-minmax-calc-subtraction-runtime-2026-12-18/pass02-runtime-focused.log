@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/0fc7beef6aa859b3/out/spinon_runtime-0fc7beef6aa859b3)
+
+running 2 tests
+test session::tests::root_html_grid_minmax_calc_subtraction::parsed_root_html_minmax_calc_subtraction_matches_all_eight_fixed_scenes ... ok
+test session::tests::root_html_grid_minmax_calc_subtraction::parsed_root_html_minmax_calc_subtraction_rejects_and_recovers_same_session ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 811 filtered out; finished in 0.13s
+
+     Running tests/priority_policy_comparison.rs (target/debug/build/spinon-runtime/805071022bb5128e/out/priority_policy_comparison-805071022bb5128e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/s03_node_lifecycle_contract.rs (target/debug/build/spinon-runtime/b72c3a26e558abdf/out/s03_node_lifecycle_contract-b72c3a26e558abdf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+

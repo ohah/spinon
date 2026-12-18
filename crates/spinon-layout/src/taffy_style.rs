@@ -79,6 +79,14 @@ pub(super) fn to_taffy_style(
             .transpose()?
             .unwrap_or_default(),
     };
+    let root_html_cyclic_calc_minimum_is_auto = grid_input.container.is_some_and(|container| {
+        crate::grid::root_html_minmax_calc_minimum::is_supported_shape(container)
+            && (crate::grid::root_html_minmax_calc_minimum::allows_max_content_width(
+                style, container,
+            ) || crate::grid::root_html_minmax_calc_minimum::allows_max_content_height(
+                style, container,
+            ))
+    });
     let intrinsic_grid_normal_justification = grid_input.container.is_some_and(|container| {
         container
             .placement_mode
@@ -366,6 +374,7 @@ pub(super) fn to_taffy_style(
                 || container.track_sizing_trace_enabled
         });
     compact.set_track_sizing_trace_enabled(trace_enabled);
+    compact.set_root_html_cyclic_calc_minimum_is_auto(root_html_cyclic_calc_minimum_is_auto);
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     compact.set_fixture_cyclic_percentage_auto_repeat_enabled(
         grid_input.fixture_cyclic_percentage_auto_repeat,

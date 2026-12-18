@@ -1,0 +1,33 @@
+   Compiling parley_data v0.12.0
+   Compiling stylo_traits v0.22.0
+   Compiling parley_engine v0.12.0
+   Compiling stylo v0.22.0
+   Compiling parley v0.12.0
+   Compiling spinon-text-layout v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-baseline-pass02/crates/spinon-text-layout)
+   Compiling spinon-layout v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-baseline-pass02/crates/spinon-layout)
+   Compiling spinon-image v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-baseline-pass02/crates/spinon-image)
+   Compiling spinon-style v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-baseline-pass02/crates/spinon-style)
+   Compiling spinon-style-to-layout v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-baseline-pass02/crates/spinon-style-to-layout)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.41s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/6b47259be07531f1/out/spinon_style_to_layout-6b47259be07531f1)
+
+running 1 test
+test c07_3_aspect_ratio_tests::comparison::aspect_ratio_computed_values_and_frames_match_pinned_chromium_at_both_dprs ... FAILED
+
+failures:
+
+---- c07_3_aspect_ratio_tests::comparison::aspect_ratio_computed_values_and_frames_match_pinned_chromium_at_both_dprs stdout ----
+
+thread 'c07_3_aspect_ratio_tests::comparison::aspect_ratio_computed_values_and_frames_match_pinned_chromium_at_both_dprs' (45206423) panicked at crates/spinon-style-to-layout/src/c07_3_aspect_ratio_tests.rs:229:13:
+assertion `left == right` failed: 1x ratio-calc-number.aspect-ratio computed style
+  left: Some("1.7777778 / 1")
+ right: Some("1.77778 / 1")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    c07_3_aspect_ratio_tests::comparison::aspect_ratio_computed_values_and_frames_match_pinned_chromium_at_both_dprs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 514 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p spinon-style-to-layout --lib`

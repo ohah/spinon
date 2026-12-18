@@ -212,6 +212,17 @@ fn is_expected_expression(expression: &LayoutCssMath, length_px: f32) -> bool {
         [LayoutCssMath::LengthPx(length), LayoutCssMath::Percentage(percentage)]
             if percentage.is_finite() && *percentage == 2.0
                 && length.is_finite() && *length == length_px
+    ) || matches!(
+        terms.as_slice(),
+        [LayoutCssMath::Percentage(percentage), LayoutCssMath::Negate(length)]
+            if percentage.is_finite() && *percentage == 2.0
+                && matches!(length.as_ref(), LayoutCssMath::LengthPx(value)
+                    if value.is_finite() && *value == length_px)
+    ) || matches!(
+        terms.as_slice(),
+        [LayoutCssMath::Percentage(percentage), LayoutCssMath::LengthPx(length)]
+            if percentage.is_finite() && *percentage == -0.2
+                && length.is_finite() && *length == 20.0
     )
 }
 

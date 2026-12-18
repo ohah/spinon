@@ -1,0 +1,10 @@
+   Compiling spinon-runtime v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.31s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/0fc7beef6aa859b3/out/spinon_runtime-0fc7beef6aa859b3)
+
+running 2 tests
+test session::tests::root_html_grid_minmax_calc_subtraction::parsed_root_html_minmax_calc_subtraction_matches_all_eight_fixed_scenes ... ok
+test session::tests::root_html_grid_minmax_calc_subtraction::parsed_root_html_minmax_calc_subtraction_rejects_and_recovers_same_session ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 775 filtered out; finished in 0.15s
+

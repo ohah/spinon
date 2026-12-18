@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/0fc7beef6aa859b3/out/spinon_runtime-0fc7beef6aa859b3)
+
+running 1 test
+test session::tests::root_html_grid_explicit_placement::c11_1_root_html_numeric_grid_placement_rejects_unsupported_scenes_atomically ... FAILED
+
+failures:
+
+---- session::tests::root_html_grid_explicit_placement::c11_1_root_html_numeric_grid_placement_rejects_unsupported_scenes_atomically stdout ----
+
+thread 'session::tests::root_html_grid_explicit_placement::c11_1_root_html_numeric_grid_placement_rejects_unsupported_scenes_atomically' (45207223) panicked at crates/spinon-runtime/src/session/tests/root_html_grid_explicit_placement.rs:78:9:
+assertion `left == right` failed: partial auto axis: unsupported input must fail the full scene
+  left: Ready
+ right: Failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    session::tests::root_html_grid_explicit_placement::c11_1_root_html_numeric_grid_placement_rejects_unsupported_scenes_atomically
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 770 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p spinon-runtime --lib`

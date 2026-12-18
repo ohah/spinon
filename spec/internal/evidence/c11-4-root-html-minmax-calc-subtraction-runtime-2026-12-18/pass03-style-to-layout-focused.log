@@ -1,0 +1,13 @@
+   Compiling taffy v0.15.0 (/Users/yoonhb/Documents/workspace/spinon/vendor/taffy)
+   Compiling spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+   Compiling spinon-image v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-image)
+   Compiling spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.92s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/b4d33b409d088936/out/spinon_style_to_layout-b4d33b409d088936)
+
+running 2 tests
+test projection::style_values::grid_values::root_html_minmax_calc_minimum_tests::admits_and_projects_only_the_exact_subtraction_ast_per_axis ... ok
+test projection::style_values::grid_values::root_html_minmax_calc_minimum_tests::rejects_subtraction_constants_outside_the_axis_profile ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 495 filtered out; finished in 0.00s
+

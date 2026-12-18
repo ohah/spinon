@@ -1,0 +1,58 @@
+    Checking spinon-core v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-core)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.91s
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.37s
+    Checking icu_normalizer v2.3.0
+    Checking icu_segmenter v2.3.0
+    Checking spinon-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-render)
+    Checking markup5ever v0.40.0
+    Checking html5ever v0.40.1
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking url v2.5.8
+    Checking parley_engine v0.12.0
+    Checking stylo_traits v0.22.0
+    Checking parley v0.12.0
+    Checking stylo v0.22.0
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-image v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-image)
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+    Checking spinon-style-to-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-layout)
+    Checking spinon-style-to-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style-to-render)
+    Checking spinon-runtime v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-runtime)
+error: function `take_c11_4_font_engine_timing_snapshot` is never used
+  --> crates/spinon-runtime/src/session/ua_cascade.rs:73:15
+   |
+73 | pub(super) fn take_c11_4_font_engine_timing_snapshot() -> (bool, u64, u64, u64) {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `take_c11_4_font_engine_timing_snapshot` is never used
+  --> crates/spinon-runtime/src/session/ua_cascade/runtime_layout.rs:47:15
+   |
+47 | pub(super) fn take_c11_4_font_engine_timing_snapshot() -> (bool, u64, u64, u64) {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: function `take_c11_4_font_engine_timing_snapshot` is never used
+  --> crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render.rs:40:15
+   |
+40 | pub(super) fn take_c11_4_font_engine_timing_snapshot() -> (bool, u64, u64, u64) {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: function `take_snapshot` is never used
+  --> crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render/font_engine_timing.rs:32:15
+   |
+32 | pub(super) fn take_snapshot() -> (bool, u64, u64, u64) {
+   |               ^^^^^^^^^^^^^
+
+error: could not compile `spinon-runtime` (lib) due to 4 previous errors

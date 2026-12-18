@@ -23,6 +23,8 @@ c11-4-grid-track-sizing-fixture-test = [
     "spinon-style-to-layout/c11-4-grid-track-sizing-fixture-test",
     "spinon-style-to-render/c11-4-grid-track-sizing-fixture-test",
 ]
+# Git에 없는 고정 CFT sidecar를 사용하는 비교 테스트만 별도로 켠다.
+c11-4-gridset-cft-candidate-pair-fixture-test = ["c11-4-grid-track-sizing-fixture-test"]
 c11-3-3-grid-implicit-named-lines-fixture-test = [
     "spinon-style-to-render/c11-3-3-grid-implicit-named-lines-fixture-test",
 ]

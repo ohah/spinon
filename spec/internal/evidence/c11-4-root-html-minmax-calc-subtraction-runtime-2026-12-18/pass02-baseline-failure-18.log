@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/6b47259be07531f1/out/spinon_style_to_layout-6b47259be07531f1)
+
+running 1 test
+test c11_4_track_sizing_areas_tests::cyclic_fit_content::cyclic_fit_content_calc_text_scenes_match_tracks_and_frames ... FAILED
+
+failures:
+
+---- c11_4_track_sizing_areas_tests::cyclic_fit_content::cyclic_fit_content_calc_text_scenes_match_tracks_and_frames stdout ----
+
+thread 'c11_4_track_sizing_areas_tests::cyclic_fit_content::cyclic_fit_content_calc_text_scenes_match_tracks_and_frames' (45222566) panicked at crates/spinon-style-to-layout/src/c11_4_track_sizing_areas_tests/cyclic_fit_content.rs:92:6:
+called `Result::unwrap()` on an `Err` value: Layout(InvalidGridTrackList { node: NodeId(1), property: "grid-template-columns" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    c11_4_track_sizing_areas_tests::cyclic_fit_content::cyclic_fit_content_calc_text_scenes_match_tracks_and_frames
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 514 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p spinon-style-to-layout --lib`

@@ -253,6 +253,7 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     } = inputs;
 
     let style = tree.get_grid_container_style(node);
+    let root_html_cyclic_calc_minimum_is_auto = style.root_html_cyclic_calc_minimum_is_auto();
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let cyclic_percentage_auto_repeat_fixture =
         style.cyclic_percentage_auto_repeat_fixture_enabled();
@@ -453,6 +454,12 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
         row_auto_repetition_count,
         |row_index| cell_occupancy_matrix.row_is_occupied(row_index),
     );
+    if root_html_cyclic_calc_minimum_is_auto {
+        columns
+            .iter_mut()
+            .chain(rows.iter_mut())
+            .for_each(|track| track.enable_root_html_cyclic_calc_minimum_auto());
+    }
 
     drop(grid_template_rows);
     drop(grid_template_columns);

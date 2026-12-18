@@ -676,6 +676,7 @@ fn computed_grid_tracks(
             tracks.push(
                 track_size_with_root_html_bounded_minmax(
                     size,
+                    property,
                     options.allow_intrinsic_tracks,
                     options.allow_root_html_intrinsic_tracks,
                     options.allow_root_html_bounded_minmax_tracks,
@@ -708,6 +709,7 @@ fn computed_grid_tracks(
         .count();
     let single_bounded_fixed_repeat = single_bounded_fixed_repeat(
         &list,
+        property,
         options.allow_intrinsic_tracks,
         options.allow_root_html_intrinsic_tracks,
         options.allow_root_html_bounded_minmax_tracks,
@@ -728,6 +730,7 @@ fn computed_grid_tracks(
 
 fn single_bounded_fixed_repeat(
     list: &style::values::computed::TrackList,
+    property: &'static str,
     allow_intrinsic_tracks: bool,
     allow_root_html_intrinsic_tracks: bool,
     allow_root_html_bounded_minmax_tracks: bool,
@@ -745,6 +748,7 @@ fn single_bounded_fixed_repeat(
             matches!(
                 track_size_with_root_html_bounded_minmax(
                     size,
+                    property,
                     allow_intrinsic_tracks,
                     allow_root_html_intrinsic_tracks,
                     allow_root_html_bounded_minmax_tracks,
@@ -860,6 +864,7 @@ fn expand_integer_repeats(
                     || repeat.track_sizes.iter().any(|size| {
                         track_size_with_root_html_bounded_minmax(
                             size,
+                            property,
                             options.allow_intrinsic_tracks,
                             options.allow_root_html_intrinsic_tracks,
                             options.allow_root_html_bounded_minmax_tracks,
@@ -934,6 +939,7 @@ fn expand_integer_repeats(
                 tracks.push(
                     track_size_with_root_html_bounded_minmax(
                         size,
+                        property,
                         options.allow_intrinsic_tracks,
                         options.allow_root_html_intrinsic_tracks,
                         options.allow_root_html_bounded_minmax_tracks,
@@ -962,6 +968,7 @@ fn expand_integer_repeats(
                         tracks.push(
                             track_size_with_root_html_bounded_minmax(
                                 size,
+                                property,
                                 options.allow_intrinsic_tracks,
                                 options.allow_root_html_intrinsic_tracks,
                                 options.allow_root_html_bounded_minmax_tracks,
@@ -1112,11 +1119,19 @@ fn reserve_computed_tracks(
 }
 
 fn track_size(size: &TrackSize, allow_intrinsic: bool) -> Option<ComputedCssGridTrackSize> {
-    track_size_with_root_html_bounded_minmax(size, allow_intrinsic, false, false, false)
+    track_size_with_root_html_bounded_minmax(
+        size,
+        "grid-template-columns",
+        allow_intrinsic,
+        false,
+        false,
+        false,
+    )
 }
 
 fn track_size_with_root_html_bounded_minmax(
     size: &TrackSize,
+    property: &'static str,
     allow_intrinsic: bool,
     allow_root_html_intrinsic: bool,
     allow_root_html_bounded_minmax: bool,
@@ -1183,7 +1198,7 @@ fn track_size_with_root_html_bounded_minmax(
         }
         TrackSize::Minmax(_, _) | TrackSize::FitContent(_) => return None,
     };
-    if allow_root_html_intrinsic && !root_html_explicit_track_is_supported(&track) {
+    if allow_root_html_intrinsic && !root_html_explicit_track_is_supported(&track, property) {
         return None;
     }
     track_size_is_valid(&track).then_some(track)
@@ -1266,7 +1281,10 @@ fn track_size_is_valid(track: &ComputedCssGridTrackSize) -> bool {
     }
 }
 
-fn root_html_explicit_track_is_supported(track: &ComputedCssGridTrackSize) -> bool {
+fn root_html_explicit_track_is_supported(
+    track: &ComputedCssGridTrackSize,
+    property: &'static str,
+) -> bool {
     let finite_nonnegative = |value: f32| value.is_finite() && value >= 0.0;
     let minimum_is_supported = |value: &ComputedCssGridTrackBreadth| match value {
         ComputedCssGridTrackBreadth::LengthPx(value)
@@ -1296,7 +1314,7 @@ fn root_html_explicit_track_is_supported(track: &ComputedCssGridTrackSize) -> bo
             (
                 ComputedCssGridTrackBreadth::Calc(expression),
                 ComputedCssGridTrackBreadth::MaxContent,
-            ) => root_html_minmax_calc_minimum_is_supported(expression),
+            ) => root_html_minmax_calc_minimum_is_supported(expression, property),
             _ => minimum_is_supported(min) && maximum_is_supported(max),
         },
         ComputedCssGridTrackSize::FitContent(value) => match value {
@@ -1316,25 +1334,32 @@ fn root_html_fit_content_calc_is_supported(expression: &ComputedCssMath) -> bool
         || expression.is_root_html_supported_fit_content_length_minus_percentage_calc()
 }
 
-fn root_html_minmax_calc_minimum_is_supported(expression: &ComputedCssMath) -> bool {
+fn root_html_minmax_calc_minimum_is_supported(
+    expression: &ComputedCssMath,
+    property: &'static str,
+) -> bool {
     let ComputedCssMath::Sum(terms) = expression else {
         return false;
     };
-    let [left, right] = terms.as_slice() else {
-        return false;
+    let expected_length = match property {
+        "grid-template-columns" => 4.0,
+        "grid-template-rows" => 2.0,
+        _ => return false,
     };
     matches!(
-        (left, right),
-        (
-            ComputedCssMath::Percentage(percentage),
-            ComputedCssMath::LengthPx(length)
-        ) if *percentage == 2.0 && (*length == 2.0 || *length == 4.0)
+        terms.as_slice(),
+        [ComputedCssMath::Percentage(percentage), ComputedCssMath::LengthPx(length)]
+            | [ComputedCssMath::LengthPx(length), ComputedCssMath::Percentage(percentage)]
+            if *percentage == 2.0 && *length == expected_length
     ) || matches!(
-        (left, right),
-        (
-            ComputedCssMath::LengthPx(length),
-            ComputedCssMath::Percentage(percentage)
-        ) if *percentage == 2.0 && (*length == 2.0 || *length == 4.0)
+        terms.as_slice(),
+        [ComputedCssMath::Percentage(percentage), ComputedCssMath::Negate(length)]
+            if *percentage == 2.0
+                && matches!(length.as_ref(), ComputedCssMath::LengthPx(value) if *value == expected_length)
+    ) || matches!(
+        terms.as_slice(),
+        [ComputedCssMath::Percentage(percentage), ComputedCssMath::LengthPx(length)]
+            if *percentage == -0.2 && *length == 20.0
     )
 }
 

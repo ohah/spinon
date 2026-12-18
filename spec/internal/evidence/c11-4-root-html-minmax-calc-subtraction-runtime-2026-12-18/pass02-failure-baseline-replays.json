@@ -1,0 +1,11 @@
+{
+  "schema": "spinon.baseline-failure-replays/v1",
+  "baseline_commit": "280bd97c02c4b06ec24d175bc5fe9dc84fb55a84",
+  "candidate_source_tree_sha256": "5b069c656b56ec3de2747c80130a96067c70242883f780706051d37ab4c5e0a5",
+  "style_to_layout_replays": 12,
+  "runtime_replays": 15,
+  "reproduced_on_baseline": 27,
+  "candidate_only_failures_observed": 0,
+  "note": "The style-to-layout candidate suite had 12 observed failures and the completed runtime candidate suite had 15 observed failures; every selected test was rerun individually in the isolated clean baseline and failed there with the same assertion outcome. These 27 selected replays classify the observed broad-suite failures; both suites remain non-green.",
+  "cases": 27
+}

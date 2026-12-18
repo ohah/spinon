@@ -1,0 +1,49 @@
+    Checking spinon-core v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-core)
+    Checking half v2.7.1
+    Checking naga v30.0.1
+    Checking spinon-text-layout v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-text-layout)
+    Checking spinon-style v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-style)
+    Checking spinon-render v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-render)
+    Checking spinon-layout v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-layout)
+error: field `child` is never read
+  --> crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests.rs:30:5
+   |
+27 | struct Fixture {
+   |        ------- field in this struct
+...
+30 |     child: spinon_core::NodeId,
+   |     ^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `fixture_with_child_style` is never used
+  --> crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests.rs:45:4
+   |
+45 | fn fixture_with_child_style(root_style: &str, child_style: &str) -> Fixture {
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+    Checking spinon-style-to-layout v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-style-to-layout)
+    Checking spinon-image v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-image)
+error: using `chunks_exact` with a constant chunk size
+   --> crates/spinon-image/src/decode.rs:240:29
+    |
+240 |             for pair in row.chunks_exact(2) {
+    |                             ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<2>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+    = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
+
+error: using `chunks_exact` with a constant chunk size
+   --> crates/spinon-image/src/decode.rs:245:30
+    |
+245 |             for pixel in row.chunks_exact(3) {
+    |                              ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<3>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+error: could not compile `spinon-image` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `spinon-style` (lib test) due to 2 previous errors
+error: could not compile `spinon-image` (lib test) due to 2 previous errors

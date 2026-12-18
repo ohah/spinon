@@ -1,0 +1,112 @@
+    Checking smallvec v1.16.2
+    Checking hashbrown v0.17.1
+    Checking once_cell v1.21.4
+    Checking objc2-core-foundation v0.3.2
+    Checking num-traits v0.2.19
+    Checking spinon-core v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-core)
+    Checking icu_casemap_data v2.3.0
+    Checking icu_collections v2.3.0
+    Checking hypher v0.1.8
+   Compiling thiserror-impl v2.0.21
+   Compiling zerocopy-derive v0.8.59
+    Checking simd-adler32 v0.3.10
+    Checking typenum v1.20.1
+    Checking rustc-hash v1.1.0
+    Checking block2 v0.6.2
+    Checking unicode-width v0.2.2
+    Checking bit-vec v0.9.1
+    Checking adler2 v2.0.1
+    Checking read-fonts v0.41.0
+    Checking raw-window-handle v0.6.2
+    Checking parking_lot_core v0.9.12
+    Checking cssparser v0.38.0
+    Checking taffy v0.15.0 (/Users/yoonhb/Documents/workspace/spinon/vendor/taffy)
+    Checking codespan-reporting v0.13.1
+    Checking bit-set v0.10.0
+    Checking memchr v2.8.3
+    Checking unicode-ident v1.0.26
+    Checking miniz_oxide v0.9.1
+    Checking parking_lot v0.12.5
+    Checking crc32fast v1.5.2
+    Checking indexmap v2.14.2
+    Checking spinon-render v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-render)
+    Checking const-oid v0.10.2
+    Checking icu_properties v2.3.0
+    Checking icu_normalizer v2.3.0
+    Checking icu_segmenter v2.3.0
+    Checking string_cache v0.11.0
+    Checking app_units v0.7.8
+    Checking euclid v0.22.14
+    Checking num-integer v0.1.47
+    Checking web_atoms v0.3.0
+    Checking stylo_atoms v0.22.0
+    Checking hybrid-array v0.4.15
+    Checking flate2 v1.1.10
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking to_shmem v0.6.0
+    Checking cpufeatures v0.3.1
+    Checking libloading v0.8.9
+    Checking profiling v1.0.18
+    Checking selectors v0.41.0
+    Checking serde_json v1.0.151
+    Checking tendril v0.5.1
+    Checking pollster v0.4.0
+    Checking objc2-foundation v0.3.2
+    Checking objc2-core-text v0.3.2
+    Checking objc2-core-graphics v0.3.2
+    Checking png v0.18.1
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking markup5ever v0.40.0
+    Checking thiserror v2.0.21
+    Checking parley_data v0.12.0
+    Checking idna_adapter v1.2.2
+    Checking icu_casemap v2.3.0
+    Checking html5ever v0.40.1
+    Checking idna v1.1.0
+    Checking zerocopy v0.8.59
+    Checking url v2.5.8
+    Checking digest v0.11.3
+    Checking stylo_malloc_size_of v0.22.0
+    Checking sha2 v0.11.1
+    Checking stylo_dom v0.22.0
+    Checking stylo_traits v0.22.0
+    Checking naga-types v30.0.1
+    Checking wgpu-types v30.0.1
+    Checking stylo v0.22.0
+    Checking objc2-metal v0.3.2
+    Checking skrifa v0.44.0
+    Checking harfrust v0.12.0
+    Checking fontique v0.12.0
+    Checking objc2-quartz-core v0.3.2
+    Checking raw-window-metal v1.1.0
+    Checking half v2.7.1
+    Checking swash v0.2.10
+    Checking naga v30.0.1
+    Checking parley_engine v0.12.0
+    Checking parley v0.12.0
+    Checking spinon-text-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-text-layout)
+    Checking spinon-layout v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-layout)
+    Checking spinon-image v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-image)
+error: using `chunks_exact` with a constant chunk size
+   --> crates/spinon-image/src/decode.rs:240:29
+    |
+240 |             for pair in row.chunks_exact(2) {
+    |                             ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<2>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+    = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
+
+error: using `chunks_exact` with a constant chunk size
+   --> crates/spinon-image/src/decode.rs:245:30
+    |
+245 |             for pixel in row.chunks_exact(3) {
+    |                              ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<3>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+error: could not compile `spinon-image` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `spinon-image` (lib test) due to 2 previous errors

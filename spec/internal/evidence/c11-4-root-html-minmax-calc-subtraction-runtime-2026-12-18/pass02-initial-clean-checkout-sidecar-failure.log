@@ -1,0 +1,38 @@
+   Compiling spinon-runtime v0.1.0 (/private/tmp/spinon-c11-4-minmax-calc-subtraction-validation-pass02/crates/spinon-runtime)
+error: couldn't read `crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/../../../../../../../../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-11/cft-40-pair-recapture-pass01/candidate-pairs-pass01.ndjson`: No such file or directory (os error 2)
+  --> crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/cft_candidate_pairs.rs:15:20
+   |
+15 |   const RAW: &[u8] = include_bytes!(
+   |  ____________________^
+16 | |     "../../../../../../../../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-11/cft-40-pair-recapture-pass0...
+17 | | );
+   | |_^
+
+error: couldn't read `crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/../../../../../../../../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-11/cft-40-pair-recapture-pass01/verification-pass01.json`: No such file or directory (os error 2)
+  --> crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/cft_candidate_pairs.rs:18:33
+   |
+18 |   const CFT_VERIFICATION: &[u8] = include_bytes!(
+   |  _________________________________^
+19 | |     "../../../../../../../../spec/internal/evidence/c11-4-blink-gridset-runtime-observation-2026-12-11/cft-40-pair-recapture-pass0...
+20 | | );
+   | |_^
+
+error: couldn't read `crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/../../../../../../../../spec/internal/evidence/c11-4-blink-gridset-runtime-trace-contract-2026-12-11/candidate-pair-manifest-pass01.json`: No such file or directory (os error 2)
+  --> crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/cft_candidate_pairs.rs:21:30
+   |
+21 |   const PAIR_MANIFEST: &[u8] = include_bytes!(
+   |  ______________________________^
+22 | |     "../../../../../../../../spec/internal/evidence/c11-4-blink-gridset-runtime-trace-contract-2026-12-11/candidate-pair-manifest-...
+23 | | );
+   | |_^
+
+error: couldn't read `crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/../../../../../../../../spec/internal/evidence/c11-4-blink-gridset-runtime-trace-contract-2026-12-11/candidate-pair-manifest-verification-pass01.json`: No such file or directory (os error 2)
+  --> crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/four_fit_mixed_auto_minimum/cft_candidate_pairs.rs:24:34
+   |
+24 |   const PAIR_VERIFICATION: &[u8] = include_bytes!(
+   |  __________________________________^
+25 | |     "../../../../../../../../spec/internal/evidence/c11-4-blink-gridset-runtime-trace-contract-2026-12-11/candidate-pair-manifest-...
+26 | | );
+   | |_^
+
+error: could not compile `spinon-runtime` (lib test) due to 4 previous errors

@@ -46,6 +46,13 @@ fn calc_minimum(length_px: f32, reversed_terms: bool) -> ComputedCssGridTrackSiz
     }
 }
 
+fn calc_minimum_expression(expression: ComputedCssMath) -> ComputedCssGridTrackSize {
+    ComputedCssGridTrackSize::MinMax {
+        min: ComputedCssGridTrackBreadth::Calc(expression),
+        max: ComputedCssGridTrackBreadth::MaxContent,
+    }
+}
+
 #[test]
 fn admits_and_projects_only_the_exact_single_axis_minmax_calc_scenes() {
     for (grid, property, length_px, is_column) in [
@@ -230,4 +237,169 @@ fn rejects_non_finite_and_signed_calc_terms() {
     }];
     negative_length.rows = vec![ComputedCssGridTrackSize::LengthPx(10.0)];
     assert!(!candidate(&negative_length));
+}
+
+#[test]
+fn admits_and_projects_only_the_exact_subtraction_ast_per_axis() {
+    let cases = [
+        (
+            {
+                let mut grid = base_grid();
+                grid.columns = vec![calc_minimum_expression(ComputedCssMath::Sum(vec![
+                    ComputedCssMath::Percentage(2.0),
+                    ComputedCssMath::Negate(Box::new(ComputedCssMath::LengthPx(4.0))),
+                ]))];
+                grid.rows = vec![ComputedCssGridTrackSize::LengthPx(10.0)];
+                grid
+            },
+            LayoutCssMathProperty::GridTemplateColumns,
+            LayoutCssMath::Sum(vec![
+                LayoutCssMath::Percentage(2.0),
+                LayoutCssMath::Negate(Box::new(LayoutCssMath::LengthPx(4.0))),
+            ]),
+            true,
+        ),
+        (
+            {
+                let mut grid = base_grid();
+                grid.columns = vec![ComputedCssGridTrackSize::LengthPx(10.0)];
+                grid.rows = vec![calc_minimum_expression(ComputedCssMath::Sum(vec![
+                    ComputedCssMath::Percentage(2.0),
+                    ComputedCssMath::Negate(Box::new(ComputedCssMath::LengthPx(2.0))),
+                ]))];
+                grid
+            },
+            LayoutCssMathProperty::GridTemplateRows,
+            LayoutCssMath::Sum(vec![
+                LayoutCssMath::Percentage(2.0),
+                LayoutCssMath::Negate(Box::new(LayoutCssMath::LengthPx(2.0))),
+            ]),
+            false,
+        ),
+        (
+            {
+                let mut grid = base_grid();
+                grid.columns = vec![calc_minimum_expression(ComputedCssMath::Sum(vec![
+                    ComputedCssMath::Percentage(-0.2),
+                    ComputedCssMath::LengthPx(20.0),
+                ]))];
+                grid.rows = vec![ComputedCssGridTrackSize::LengthPx(10.0)];
+                grid
+            },
+            LayoutCssMathProperty::GridTemplateColumns,
+            LayoutCssMath::Sum(vec![
+                LayoutCssMath::Percentage(-0.2),
+                LayoutCssMath::LengthPx(20.0),
+            ]),
+            true,
+        ),
+        (
+            {
+                let mut grid = base_grid();
+                grid.columns = vec![ComputedCssGridTrackSize::LengthPx(10.0)];
+                grid.rows = vec![calc_minimum_expression(ComputedCssMath::Sum(vec![
+                    ComputedCssMath::Percentage(-0.2),
+                    ComputedCssMath::LengthPx(20.0),
+                ]))];
+                grid
+            },
+            LayoutCssMathProperty::GridTemplateRows,
+            LayoutCssMath::Sum(vec![
+                LayoutCssMath::Percentage(-0.2),
+                LayoutCssMath::LengthPx(20.0),
+            ]),
+            false,
+        ),
+    ];
+
+    for (grid, property, expression, is_column) in cases {
+        assert!(candidate(&grid), "subtraction candidate: {grid:?}");
+        let node = NodeId::new(11_422).unwrap();
+        let mut math = super::CssMathProjector::default();
+        let projected = project_grid_layout_with_math(
+            node,
+            &grid,
+            ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
+            &mut math,
+        )
+        .expect("exact minmax subtraction should project");
+        let expected_track = GridTrackSize::MinMax {
+            min: GridTrackMinSizingFunction::Calc(LayoutCalcId(0)),
+            max: GridTrackMaxSizingFunction::MaxContent,
+        };
+        assert_eq!(
+            if is_column {
+                projected.columns.as_slice()
+            } else {
+                projected.rows.as_slice()
+            },
+            [expected_track]
+        );
+        assert_eq!(
+            math.into_values(),
+            [LayoutCssMathValue {
+                id: LayoutCalcId(0),
+                node_id: node,
+                property,
+                expression,
+            }]
+        );
+    }
+}
+
+#[test]
+fn rejects_subtraction_constants_outside_the_axis_profile() {
+    for (is_column, expression) in [
+        (
+            true,
+            ComputedCssMath::Sum(vec![
+                ComputedCssMath::Percentage(2.0),
+                ComputedCssMath::Negate(Box::new(ComputedCssMath::LengthPx(2.0))),
+            ]),
+        ),
+        (
+            false,
+            ComputedCssMath::Sum(vec![
+                ComputedCssMath::Percentage(2.0),
+                ComputedCssMath::Negate(Box::new(ComputedCssMath::LengthPx(4.0))),
+            ]),
+        ),
+        (
+            true,
+            ComputedCssMath::Sum(vec![
+                ComputedCssMath::Percentage(-0.2),
+                ComputedCssMath::LengthPx(21.0),
+            ]),
+        ),
+        (
+            false,
+            ComputedCssMath::Sum(vec![
+                ComputedCssMath::Percentage(-0.21),
+                ComputedCssMath::LengthPx(20.0),
+            ]),
+        ),
+    ] {
+        let mut grid = base_grid();
+        if is_column {
+            grid.columns = vec![calc_minimum_expression(expression)];
+            grid.rows = vec![ComputedCssGridTrackSize::LengthPx(10.0)];
+        } else {
+            grid.columns = vec![ComputedCssGridTrackSize::LengthPx(10.0)];
+            grid.rows = vec![calc_minimum_expression(expression)];
+        }
+        assert!(has_calc_minimum_tracks(&grid));
+        assert!(
+            !candidate(&grid),
+            "neighboring subtraction accepted: {grid:?}"
+        );
+        assert!(
+            project_grid_layout_with_math(
+                NodeId::new(11_423).unwrap(),
+                &grid,
+                ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
+                &mut super::CssMathProjector::default(),
+            )
+            .is_err()
+        );
+    }
 }

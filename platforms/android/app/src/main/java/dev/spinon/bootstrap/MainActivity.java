@@ -279,6 +279,28 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (getIntent().getBooleanExtra(
+                "spinon_c11_4_root_html_minmax_calc_subtraction_fixture_test", false)) {
+            if (!BuildConfig.SPINON_C04_RUNTIME_GPU_FIXTURE_TEST) {
+                TextView unavailable = new TextView(this);
+                unavailable.setText("C11.4 fixture-test 옵션을 켜서 다시 빌드해야 합니다.");
+                unavailable.setTextColor(Color.WHITE);
+                unavailable.setGravity(Gravity.CENTER);
+                setContentView(unavailable);
+                Log.e(TAG, "SPINON_C114_MINMAX_CALC_SUBTRACTION status=fixture-disabled");
+                return;
+            }
+            try {
+                Class.forName(
+                        "dev.spinon.bootstrap.C114RootHtmlMinmaxCalcSubtractionFixture")
+                        .getMethod("show", Activity.class)
+                        .invoke(null, this);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException(
+                        "C11.4 minmax(calc()) 뺄셈 fixture adapter를 불러오지 못했습니다.", error);
+            }
+            return;
+        }
         if (BuildConfig.SPINON_C04_RUNTIME_GPU_FIXTURE_TEST
                 && getIntent().getBooleanExtra("spinon_c114_fit_content_calc_recovery", false)) {
             try {

@@ -1,0 +1,81 @@
+    Checking spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+error[E0425]: cannot find function `fixture_with_child_style` in this scope
+  --> crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests/hyphens.rs:50:21
+   |
+50 |     let inherited = fixture_with_child_style(
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named function `fixture_with_styles` defined here
+  --> crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests.rs:44:1
+   |
+44 | fn fixture_with_styles(style: &str, child_style: &str, document_base_url: &str) -> Fixture {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: a function with a similar name exists
+   |
+50 -     let inherited = fixture_with_child_style(
+50 +     let inherited = fixture_with_styles(
+   |
+
+error: this `if` guard returns a bool literal and is followed by another
+  --> crates/spinon-style/src/stylesheet_registry/raw_style.rs:75:13
+   |
+75 | /             if !matches!(
+76 | |                 id,
+77 | |                 LonghandId::BorderTopWidth
+78 | |                     | LonghandId::BorderRightWidth
+...  |
+84 | |             true
+   | |________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_bool
+   = note: `-D clippy::needless-bool` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_bool)]`
+help: you can reduce it to
+   |
+75 ~             matches!(
+76 +                 id,
+77 +                 LonghandId::BorderTopWidth
+78 +                     | LonghandId::BorderRightWidth
+79 +                     | LonghandId::BorderBottomWidth
+80 +                     | LonghandId::BorderLeftWidth
+81 +             )
+   |
+
+error[E0609]: no field `child` on type `stylo_dom::cascade::runtime_grid_tests::Fixture`
+  --> crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests/word_break_alias.rs:28:65
+   |
+28 |     computed_word_break_for_node(&fixture, stylesheets, fixture.child)
+   |                                                                 ^^^^^ unknown field
+   |
+   = note: available fields are: `view`, `root`
+
+error[E0609]: no field `child` on type `stylo_dom::cascade::runtime_grid_tests::Fixture`
+   --> crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests/word_break_alias.rs:148:21
+    |
+148 |             fixture.child,
+    |                     ^^^^^ unknown field
+    |
+    = note: available fields are: `view`, `root`
+
+error[E0425]: cannot find function `fixture_with_child_style` in this scope
+   --> crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests/word_break_alias.rs:156:19
+    |
+156 |     let fixture = fixture_with_child_style(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+note: similarly named function `fixture_with_styles` defined here
+   --> crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests.rs:44:1
+    |
+ 44 | fn fixture_with_styles(style: &str, child_style: &str, document_base_url: &str) -> Fixture {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: a function with a similar name exists
+    |
+156 -     let fixture = fixture_with_child_style(
+156 +     let fixture = fixture_with_styles(
+    |
+
+error: could not compile `spinon-style` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+Some errors have detailed explanations: E0425, E0609.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `spinon-style` (lib test) due to 4 previous errors

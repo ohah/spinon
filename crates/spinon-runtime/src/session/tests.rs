@@ -44,6 +44,8 @@ mod root_html_grid_item_self_alignment;
 mod root_html_grid_minmax;
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 mod root_html_grid_minmax_calc_minimum;
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+mod root_html_grid_minmax_calc_subtraction;
 mod root_html_grid_one_axis_placement;
 mod root_html_grid_template_areas;
 

@@ -1,0 +1,28 @@
+   Compiling spinon-style v0.1.0 (/Users/yoonhb/Documents/workspace/spinon/crates/spinon-style)
+warning: field `child` is never read
+  --> crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests.rs:30:5
+   |
+27 | struct Fixture {
+   |        ------- field in this struct
+...
+30 |     child: spinon_core::NodeId,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `fixture_with_child_style` is never used
+  --> crates/spinon-style/src/stylo_dom/cascade/runtime_grid_tests.rs:45:4
+   |
+45 | fn fixture_with_child_style(root_style: &str, child_style: &str) -> Fixture {
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `spinon-style` (lib test) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.27s
+     Running unittests src/lib.rs (target/debug/build/spinon-style/71730f745770921b/out/spinon_style-71730f745770921b)
+
+running 2 tests
+test stylo_dom::cascade::runtime_layout_tests::c11_4_minmax_calc_minimum::root_html_minmax_calc_subtraction_preserves_the_exact_axis_ast ... ok
+test stylo_dom::cascade::runtime_layout_tests::c11_4_minmax_calc_minimum::root_html_minmax_calc_subtraction_rejects_adjacent_values_and_wrong_axis_constants ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 301 filtered out; finished in 0.02s
+

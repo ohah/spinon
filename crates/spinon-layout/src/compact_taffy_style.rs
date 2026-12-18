@@ -75,6 +75,7 @@ pub(super) struct CompactTaffyStyle {
     grid_auto_columns: Vec<TrackSizingFunction>,
     grid_auto_flow: GridAutoFlow,
     track_sizing_trace_enabled: bool,
+    root_html_cyclic_calc_minimum_is_auto: bool,
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     fixture_cyclic_percentage_auto_repeat_enabled: bool,
     grid_row: Line<GridPlacement<String>>,
@@ -104,6 +105,10 @@ impl CompactTaffyStyle {
 
     pub(super) fn set_track_sizing_trace_enabled(&mut self, enabled: bool) {
         self.track_sizing_trace_enabled = enabled;
+    }
+
+    pub(super) fn set_root_html_cyclic_calc_minimum_is_auto(&mut self, enabled: bool) {
+        self.root_html_cyclic_calc_minimum_is_auto = enabled;
     }
 
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -201,6 +206,7 @@ impl From<taffy::Style> for CompactTaffyStyle {
             grid_auto_columns: style.grid_auto_columns,
             grid_auto_flow: style.grid_auto_flow,
             track_sizing_trace_enabled: false,
+            root_html_cyclic_calc_minimum_is_auto: false,
             #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
             fixture_cyclic_percentage_auto_repeat_enabled: false,
             grid_row: Line {
@@ -448,6 +454,10 @@ impl GridContainerStyle for CompactTaffyStyle {
 
     fn track_sizing_trace_enabled(&self) -> bool {
         self.track_sizing_trace_enabled
+    }
+
+    fn root_html_cyclic_calc_minimum_is_auto(&self) -> bool {
+        self.root_html_cyclic_calc_minimum_is_auto
     }
 
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]

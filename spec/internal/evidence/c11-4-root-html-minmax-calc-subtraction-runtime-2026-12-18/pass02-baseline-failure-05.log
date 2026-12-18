@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/build/spinon-style-to-layout/6b47259be07531f1/out/spinon_style_to_layout-6b47259be07531f1)
+
+running 1 test
+test c11_1_root_html_explicit_grid_placement_tests::root_html_explicit_placement_rejects_mixed_partial_implicit_and_anonymous_auto_items ... FAILED
+
+failures:
+
+---- c11_1_root_html_explicit_grid_placement_tests::root_html_explicit_placement_rejects_mixed_partial_implicit_and_anonymous_auto_items stdout ----
+
+thread 'c11_1_root_html_explicit_grid_placement_tests::root_html_explicit_placement_rejects_mixed_partial_implicit_and_anonymous_auto_items' (45206660) panicked at crates/spinon-style-to-layout/src/c11_1_root_html_explicit_grid_placement_tests.rs:279:5:
+assertion failed: GridFixture::new(&base_grid_style, &partial_refs, None).compute().is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    c11_1_root_html_explicit_grid_placement_tests::root_html_explicit_placement_rejects_mixed_partial_implicit_and_anonymous_auto_items
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 514 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p spinon-style-to-layout --lib`

@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (target/debug/build/spinon-runtime/0fc7beef6aa859b3/out/spinon_runtime-0fc7beef6aa859b3)
+
+running 1 test
+test session::tests::root_html_grid::c11_1_root_html_default_runtime_applies_fixed_px_grid_gaps ... FAILED
+
+failures:
+
+---- session::tests::root_html_grid::c11_1_root_html_default_runtime_applies_fixed_px_grid_gaps stdout ----
+
+thread 'session::tests::root_html_grid::c11_1_root_html_default_runtime_applies_fixed_px_grid_gaps' (45207017) panicked at crates/spinon-runtime/src/session/tests/root_html_grid.rs:298:5:
+assertion `left == right` failed: fixed px gaps should publish through the default Root HTML runtime: RuntimeLayoutSnapshot { state: Failed, requested: Some(RuntimeUaCascadeKey { generation: 1, document_revision: 1, render_tree_revision: 1, style_revision: StyleRevision(0), environment_revision: 0 }), completed: None, diagnostics: [], error: Some(RuntimeLayoutFailure { code: "layout_failed", node_id: None, property: Some("Taffy 입력 또는 계산에 실패했습니다: Grid container 12의 C11.5 fixed-track auto-size/stretch contract 스타일을 현재 profile에서 지원하지 않습니다") }) }; cascade: None
+  left: Failed
+ right: Ready
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    session::tests::root_html_grid::c11_1_root_html_default_runtime_applies_fixed_px_grid_gaps
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 770 filtered out; finished in 0.21s
+
+error: test failed, to rerun pass `-p spinon-runtime --lib`

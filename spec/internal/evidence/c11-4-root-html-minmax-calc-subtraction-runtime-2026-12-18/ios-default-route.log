@@ -1,0 +1,2 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-18 20:58:46.575 E  SpinonBootstrap[39897:2ab1ca4] [dev.spinon.bootstrap:runtime] SPINON_C114_MINMAX_CALC_SUBTRACTION status=fixture-disabled

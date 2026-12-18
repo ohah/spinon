@@ -85,5 +85,16 @@ fn is_expected_sum(expression: &ComputedCssMath, length_px: f32) -> bool {
         [ComputedCssMath::LengthPx(length), ComputedCssMath::Percentage(percentage)]
             if percentage.is_finite() && *percentage == 2.0
                 && length.is_finite() && *length == length_px
+    ) || matches!(
+        terms.as_slice(),
+        [ComputedCssMath::Percentage(percentage), ComputedCssMath::Negate(length)]
+            if percentage.is_finite() && *percentage == 2.0
+                && matches!(length.as_ref(), ComputedCssMath::LengthPx(value)
+                    if value.is_finite() && *value == length_px)
+    ) || matches!(
+        terms.as_slice(),
+        [ComputedCssMath::Percentage(percentage), ComputedCssMath::LengthPx(length)]
+            if percentage.is_finite() && *percentage == -0.2
+                && length.is_finite() && *length == 20.0
     )
 }

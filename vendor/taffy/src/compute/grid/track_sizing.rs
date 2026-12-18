@@ -572,24 +572,30 @@ fn initialize_track_sizes(
         //     Note: Indefinite lengths cannot occur, as they’re treated as auto.
         // - An intrinsic sizing function
         //     Use an initial base size of zero.
-        let resolved_minimum = track
-            .min_track_sizing_function
-            .definite_value(track_percentage_basis, |val, basis| tree.calc(val, basis))
-            .or_else(|| {
-                // During intrinsic sizing, a cyclic percentage behaves like auto, but an absolute
-                // term inside calc() remains effective. Resolving the percentage at zero preserves
-                // that absolute term (for example, calc(10% + 2px) contributes 2px).
-                (track.kind == GridTrackKind::Track
-                    && axis_inner_node_size.is_none()
-                    && track.min_track_sizing_function.uses_percentage())
-                .then(|| {
-                    track
-                        .min_track_sizing_function
-                        .definite_value(Some(0.0), |val, basis| tree.calc(val, basis))
+        let root_html_cyclic_calc_minimum_is_auto = track.cyclic_calc_minimum_is_auto
+            && axis_inner_node_size.is_none()
+            && percentage_basis.is_none();
+        let resolved_minimum = if root_html_cyclic_calc_minimum_is_auto {
+            // 이 opt-in profile은 cyclic calc 최소값 전체를 intrinsic 크기 계산에서 auto로 둡니다.
+            0.0
+        } else {
+            track
+                .min_track_sizing_function
+                .definite_value(track_percentage_basis, |val, basis| tree.calc(val, basis))
+                .or_else(|| {
+                    // 일반 Grid에서는 calc()의 절대 항을 보존합니다.
+                    (track.kind == GridTrackKind::Track
+                        && axis_inner_node_size.is_none()
+                        && track.min_track_sizing_function.uses_percentage())
+                    .then(|| {
+                        track
+                            .min_track_sizing_function
+                            .definite_value(Some(0.0), |val, basis| tree.calc(val, basis))
+                    })
+                    .flatten()
                 })
-                .flatten()
-            })
-            .unwrap_or(0.0);
+                .unwrap_or(0.0)
+        };
         // A cyclic percentage min track sizing function is treated as auto while the grid's
         // intrinsic size is calculated. Once it resolves, keep the intrinsic item contribution
         // already distributed to the track; reinitializing it to a smaller percentage minimum

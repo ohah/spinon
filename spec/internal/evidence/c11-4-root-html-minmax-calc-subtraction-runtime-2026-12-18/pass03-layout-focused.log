@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (target/debug/build/spinon-layout/1ec255d1f3fb9042/out/spinon_layout-1ec255d1f3fb9042)
+
+running 4 tests
+test grid::root_html_minmax_calc_minimum::tests::only_calc_axis_may_use_max_content_dimension_and_fixture_margin ... ok
+test grid::root_html_minmax_calc_minimum::tests::admits_only_the_exact_single_calc_minimum_shape_per_axis ... ok
+test grid::root_html_minmax_calc_minimum::tests::validates_calc_owner_axis_and_exact_expression ... ok
+test grid::root_html_minmax_calc_minimum::tests::validates_subtraction_owners_and_resolves_each_expression_at_ten_px ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 601 filtered out; finished in 0.01s
+
