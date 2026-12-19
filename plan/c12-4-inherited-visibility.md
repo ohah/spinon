@@ -1,5 +1,7 @@
 # C12.4 숨긴 div의 가시성 상속
 
+> 아래 범위는 상속 구현 당시의 기준이다. 배치가 억제된 숨김은 [후속 계획](c12-4-display-suppression.md)에서 다룬다.
+
 [상위 계획](c12-4-stacking-context.md) · [비교 입력](../tests/fixtures/css/c12/inherited-visibility.json) · [Chrome 관찰값](../tests/fixtures/css/references/c12-4-inherited-visibility.json)
 
 ## 구현 전 비교와 판정

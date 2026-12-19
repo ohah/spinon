@@ -12039,6 +12039,7 @@ private struct C124MetalPixelCase {
 
     var expectedRGBA: String {
 #if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+        if matrixID == "suppressed-visibility" { return "#ff8800ff" }
         if matrixID == "inherited-visibility" { return "#00bbaaff" }
         if isRuntimeMatrixCase { return requiresRecovery ? "#28a745ff" : "#8040c0ff" }
 #endif
@@ -12057,6 +12058,7 @@ private struct C124MetalPixelCase {
         let isRuntimeMatrixCase = fields == ["matrix", "display-none-visibility-hidden"]
             || fields == ["matrix", "multiple-hidden-leaves"]
             || fields == ["matrix", "inherited-visibility"]
+            || fields == ["matrix", "suppressed-visibility"]
         let flexCase: (direction: String, blueOrder: Int, redOrder: Int)? = {
             guard fields.count == 3,
                   ["row", "row-reverse", "column", "column-reverse"].contains(String(fields[0])),
@@ -18977,25 +18979,37 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             return
         }
         if let pixelCase = c124MetalPixelCase {
-            let source: String
+            let sources: [String]
             do {
-                source = pixelCase.isRuntimeMatrixCase
-                    ? try C124RuntimeMatrixProbe.surfacePixelSource(for: pixelCase.caseID)
-                    : c124MetalPixelMutationSource(for: pixelCase)
+                sources = pixelCase.isRuntimeMatrixCase
+                    ? try C124RuntimeMatrixProbe.surfacePixelSources(for: pixelCase.caseID)
+                    : [c124MetalPixelMutationSource(for: pixelCase)]
             } catch {
                 log("SPINON_C124_METAL_PIXEL status=error run_id=\(pixelCase.runID) case=\(pixelCase.caseID) stage=matrix-input error=\(error)")
                 postStatus("실패 · C12.4 matrix 표면 표본 입력을 읽지 못했습니다")
                 return
             }
-            let mutation = SpinonRunner.evalRuntimeGpuC12_4Source(handle, source: source)
-                ?? "status=-1 missing-report"
-            guard mutation.hasPrefix("status=0 ") else {
-                log("SPINON_C124_METAL_PIXEL status=error run_id=\(pixelCase.runID) case=\(pixelCase.caseID) stage=fixture-mutation report=\(mutation)")
-                postStatus("실패 · C12.4 Metal fixture 변경 · \(mutation)")
-                return
+            var mutation = "status=-1 missing-report"
+            for (step, source) in sources.enumerated() {
+                mutation = SpinonRunner.evalRuntimeGpuC12_4Source(handle, source: source)
+                    ?? "status=-1 missing-report"
+                guard mutation.hasPrefix("status=0 ") else {
+                    log("SPINON_C124_METAL_PIXEL status=error run_id=\(pixelCase.runID) case=\(pixelCase.caseID) stage=fixture-mutation report=\(mutation)")
+                    postStatus("실패 · C12.4 Metal fixture 변경 · \(mutation)")
+                    return
+                }
+#if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+                if sources.count > 1 {
+                    let revision = reportField(mutation, "document_revision=")
+                    let frames = reportField(mutation, "node_frames_css_px=")
+                    let paint = reportField(mutation, "paint_node_order=")
+                    let layout = reportField(mutation, "layout=")
+                    log("SPINON_C124_DISPLAY_STEP run_id=\(pixelCase.runID) step=\(step) revision=\(revision) status=0 layout=\(layout) frames=\(frames) paint=\(paint)")
+                }
+#endif
             }
 #if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
-            if pixelCase.isRuntimeMatrixCase && !pixelCase.requiresRecovery {
+            if pixelCase.isRuntimeMatrixCase && !pixelCase.requiresRecovery && sources.count == 1 {
                 let frames = reportField(mutation, "node_frames_css_px=")
                 let paint = reportField(mutation, "paint_node_order=")
                 let status = reportField(mutation, "status=")

@@ -20412,11 +20412,13 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             JSONObject matrix = new JSONObject(readAsset("c12-4-runtime-matrix.json"));
             JSONObject stage = matrix.getJSONObject("stage");
             boolean multipleHidden = "multiple-hidden-leaves".equals(c124SurfaceCaseRequested)
-                    || "inherited-visibility".equals(c124SurfaceCaseRequested);
+                    || "inherited-visibility".equals(c124SurfaceCaseRequested)
+                    || "suppressed-visibility".equals(c124SurfaceCaseRequested);
             JSONArray cases = matrix.getJSONArray(multipleHidden ? "additionalSurfaceCases" : "cases");
-            if (multipleHidden && (cases.length() != 2
+            if (multipleHidden && (cases.length() != 3
                     || !"multiple-hidden-leaves".equals(cases.getJSONObject(0).getString("id"))
-                    || !"inherited-visibility".equals(cases.getJSONObject(1).getString("id")))) {
+                    || !"inherited-visibility".equals(cases.getJSONObject(1).getString("id"))
+                    || !"suppressed-visibility".equals(cases.getJSONObject(2).getString("id")))) {
                 return "status=-73 C12.4 추가 장면이 누락되거나 중복되었습니다";
             }
             for (int caseIndex = 0; caseIndex < cases.length(); caseIndex++) {
@@ -20446,6 +20448,23 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                         + " sample_count=" + samples.size()
                         + " inventory_sha256=" + c124SurfaceInventorySha256);
                 String initial = decode(nativeEvalC124Source(host, fixtureCase.getString("source")));
+                if ("suppressed-visibility".equals(c124SurfaceCaseRequested)) {
+                    JSONArray transitions = fixtureCase.getJSONArray("transitions");
+                    if (transitions.length() != 2) return "status=-73 C12.4 표시 전환 수가 다릅니다";
+                    for (int step = 0; step <= transitions.length(); step++) {
+                        if (step > 0) {
+                            initial = decode(nativeEvalC124Source(host, transitions.getString(step - 1)));
+                        }
+                        Log.i(TAG, "SPINON_C124_DISPLAY_STEP run_id=" + c124SurfaceRunId
+                                + " step=" + step + " revision=" + reportField(initial, "document_revision=")
+                                + " status=" + reportField(initial, "status=")
+                                + " layout=" + reportField(initial, "layout=")
+                                + " frames=" + reportField(initial, "node_frames_css_px=")
+                                + " paint=" + reportField(initial, "paint_node_order="));
+                        if (!initial.startsWith("status=0 ")) return initial;
+                    }
+                    return initial;
+                }
                 if (multipleHidden) {
                     Log.i(TAG, "SPINON_C124_MULTIPLE_HIDDEN run_id=" + c124SurfaceRunId
                             + " status=" + reportField(initial, "status=")

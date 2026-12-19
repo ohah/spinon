@@ -115,7 +115,7 @@ fn a_wide_set_of_hidden_children_leaves_only_the_root() {
 #[test]
 fn a_later_invalid_leaf_reports_the_actual_offender() {
     for (last, tag) in [
-        ("display:none;visibility:hidden", "div"),
+        ("display:none;visibility:hidden", "span"),
         (HIDDEN, "span"),
         ("visibility:collapse", "div"),
     ] {
@@ -137,7 +137,7 @@ fn a_later_invalid_leaf_reports_the_actual_offender() {
     }
     for (parent, child, invalid) in [
         (HIDDEN, "visibility:collapse", 3),
-        ("display:none", HIDDEN, 3),
+        ("display:none", "visibility:collapse", 3),
     ] {
         let (input, nodes) = runtime_inputs(
             &[ROOT, HIDDEN, parent, child],

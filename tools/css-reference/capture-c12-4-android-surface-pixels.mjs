@@ -7,7 +7,8 @@ import { dirname, join, resolve } from 'node:path';
 
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference as extraReference, inheritedReference, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
+  reference as extraReference, inheritedReference, suppressedReference, verifyDisplaySteps,
+  verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 import { compareC124AndroidSurfaceCase } from './compare-c12-4-android-surface-pixels.mjs';
 
@@ -139,7 +140,7 @@ async function main() {
 
   const matrix = await buildC124RuntimeMatrix();
   const extra = verifyMultipleHiddenInput(matrix);
-  const inherited = matrix.additionalSurfaceCases[1];
+  const [, inherited, suppressed] = matrix.additionalSurfaceCases;
   const inventory = JSON.parse(await readFile(inventoryPath, 'utf8'));
   const reference = JSON.parse(await readFile(referencePath, 'utf8'));
   const referenceDpr1 = reference.screenshotFiles.find(({ deviceScaleFactor }) => deviceScaleFactor === 1);
@@ -175,10 +176,13 @@ async function main() {
 
   const captureResults = [];
   const failures = [];
-  const captures = [...supportedCases, extra, inherited];
+  const captures = [...supportedCases, ...matrix.additionalSurfaceCases];
+  const references = new Map([
+    [extra, extraReference], [inherited, inheritedReference], [suppressed, suppressedReference],
+  ]);
   for (const fixtureCase of captures) {
-    const isExtra = fixtureCase === extra || fixtureCase === inherited;
-    const oracle = fixtureCase === inherited ? inheritedReference : extraReference;
+    const oracle = references.get(fixtureCase);
+    const isExtra = references.has(fixtureCase);
     const fixtureIndex = inventory.cases.findIndex(({ id }) => id === fixtureCase.id);
     if (!isExtra) assert.notEqual(fixtureIndex, -1, `${fixtureCase.id}: inventory index가 없습니다.`);
     const chromeOrigin = isExtra ? matrix.stage : {
@@ -238,7 +242,11 @@ async function main() {
         expectedDensity: density,
       });
       if (visibilityRecovery) caseResult.visibilityRecovery = visibilityRecovery;
-      if (isExtra) caseResult.layout = verifyMultipleHiddenLayout(log, caseRunId, oracle);
+      if (fixtureCase === suppressed) {
+        caseResult.steps = verifyDisplaySteps(log, caseRunId);
+      } else if (isExtra) {
+        caseResult.layout = verifyMultipleHiddenLayout(log, caseRunId, oracle);
+      }
       caseResult.pngPath = imageName;
       caseResult.logPath = logName;
       caseResult.renderer = rendererLine(log, fixtureCase.id);
@@ -309,6 +317,7 @@ async function main() {
     },
     inputs: {
       additionalSurface: { id: extra.id, sha256: extra.sha256, chromium: extraReference.chromium },
+      suppressedSurface: { id: suppressed.id, sha256: suppressed.sha256, chromium: suppressedReference.chromium },
       inheritedSurface: { id: inherited.id, sha256: inherited.sha256, chromium: inheritedReference.chromium },
       inventory: { path: 'tests/fixtures/css/c12/stacking-context-inventory.json', sha256: matrix.inventory.sha256 },
       reference: {
@@ -323,7 +332,7 @@ async function main() {
         sha256: createHash('sha256').update(apk).digest('hex'),
       },
     },
-    expected: { supportedCases: 24, supportedNodes: 77, samples: 26, rejectedCases: 4 },
+    expected: { supportedCases: 25, supportedNodes: 81, samples: 27, rejectedCases: 4 },
     actual: {
       supportedCases: captureResults.length,
       supportedNodes: captureResults.reduce((count, result) =>

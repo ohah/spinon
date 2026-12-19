@@ -21,6 +21,10 @@ export const C124_IOS_PIXEL_CASES = Object.freeze([
     caseID: 'inherited-visibility', direction: 'matrix',
     blueOrder: -1, redOrder: -1, cssX: 75, cssY: 45, rgba: '#00bbaaff',
   },
+  {
+    caseID: 'suppressed-visibility', direction: 'matrix',
+    blueOrder: -1, redOrder: -1, cssX: 75, cssY: 45, rgba: '#ff8800ff',
+  },
 ].map((item) => Object.freeze({
   ...item,
   caseID: item.caseID ?? `flex-${item.direction}-paint-order-${item.blueOrder}-${item.redOrder}`,

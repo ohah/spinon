@@ -18,6 +18,9 @@ private struct C124MatrixInput: Decodable {
         let id: String
         let expected: Expected
         let source: String
+#if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+        let transitions: [String]?
+#endif
     }
 
     struct Summary: Decodable {
@@ -67,9 +70,9 @@ enum C124RuntimeMatrixProbe {
     private static let logger = Logger(subsystem: "dev.spinon.bootstrap", category: "c124-matrix")
     private static let inputName = "c12-4-runtime-matrix-input.json"
 
-    static func surfacePixelSource(for caseID: String) throws -> String {
+    static func surfacePixelSources(for caseID: String) throws -> [String] {
 #if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
-        let extras = ["multiple-hidden-leaves", "inherited-visibility"]
+        let extras = ["multiple-hidden-leaves", "inherited-visibility", "suppressed-visibility"]
         guard caseID == "display-none-visibility-hidden" || extras.contains(caseID) else {
             throw ProbeError.invalidMatrix
         }
@@ -100,7 +103,10 @@ enum C124RuntimeMatrixProbe {
           return true;
         })()
         """
-        return "\(replaceInitialFixture);\n\(fixtureCase.source)"
+        let transitions = fixtureCase.transitions ?? []
+        guard transitions.count == (caseID == "suppressed-visibility" ? 2 : 0),
+              !transitions.contains(where: { $0.isEmpty }) else { throw ProbeError.invalidMatrix }
+        return ["\(replaceInitialFixture);\n\(fixtureCase.source)"] + transitions
 #else
         throw ProbeError.invalidMatrix
 #endif

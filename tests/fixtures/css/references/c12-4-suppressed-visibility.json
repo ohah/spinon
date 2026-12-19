@@ -1,0 +1,246 @@
+{
+  "chromium": "157.0.8103.79",
+  "dpr": 1,
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "viewport": [
+    320,
+    240
+  ],
+  "fixtureSha256": "7cd0f02fd750b9f9c1216a598b74ce9ee497ee40417bdee3b3bd1336ce5798f9",
+  "mobileSourceSha256": "08865580674454e199044c32854f37548a56daef90d995ed6903ac87b395e723",
+  "transitionSha256": [
+    "f2b0fceaa09e4f5d19801b764a494868ae6dc8c810264bfbc8ae1b215f3561f3",
+    "060fb756d49346ca34e4d52b6bc9b3a039597735d52e6706fe96d07620b62c3a"
+  ],
+  "phases": [
+    {
+      "hits": [
+        [
+          "next"
+        ],
+        []
+      ],
+      "nodes": [
+        [
+          "panel",
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hidden",
+          0
+        ],
+        [
+          "ghost",
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hidden",
+          0
+        ],
+        [
+          "shown",
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible",
+          0
+        ],
+        [
+          "next",
+          [
+            10,
+            10,
+            110,
+            60
+          ],
+          "visible",
+          1
+        ]
+      ],
+      "screenshotSha256": "1321a41e81b0f1584fe07b7c7c3bae321d2834b6e4957470e5a5fc7e2cb0d64e",
+      "rgba": [
+        [
+          255,
+          136,
+          0,
+          255
+        ],
+        [
+          17,
+          34,
+          51,
+          255
+        ]
+      ]
+    },
+    {
+      "hits": [
+        [
+          "shown"
+        ],
+        [
+          "next"
+        ]
+      ],
+      "nodes": [
+        [
+          "panel",
+          [
+            10,
+            10,
+            110,
+            60
+          ],
+          "hidden",
+          1
+        ],
+        [
+          "ghost",
+          [
+            10,
+            10,
+            110,
+            60
+          ],
+          "hidden",
+          1
+        ],
+        [
+          "shown",
+          [
+            10,
+            10,
+            110,
+            60
+          ],
+          "visible",
+          1
+        ],
+        [
+          "next",
+          [
+            10,
+            70,
+            110,
+            60
+          ],
+          "visible",
+          1
+        ]
+      ],
+      "screenshotSha256": "d66dbc33d9c58c7bcb2e6de978448af45bd17a40b208a38379ffd31fbcffff09",
+      "rgba": [
+        [
+          0,
+          187,
+          170,
+          255
+        ],
+        [
+          255,
+          136,
+          0,
+          255
+        ]
+      ]
+    },
+    {
+      "hits": [
+        [
+          "next"
+        ],
+        []
+      ],
+      "nodes": [
+        [
+          "panel",
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hidden",
+          0
+        ],
+        [
+          "ghost",
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hidden",
+          0
+        ],
+        [
+          "shown",
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          "visible",
+          0
+        ],
+        [
+          "next",
+          [
+            10,
+            10,
+            110,
+            60
+          ],
+          "visible",
+          1
+        ]
+      ],
+      "screenshotSha256": "1321a41e81b0f1584fe07b7c7c3bae321d2834b6e4957470e5a5fc7e2cb0d64e",
+      "rgba": [
+        [
+          255,
+          136,
+          0,
+          255
+        ],
+        [
+          17,
+          34,
+          51,
+          255
+        ]
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "fixtureId": "suppressed-visibility",
+      "sampleId": "following-block",
+      "xPixel": 75,
+      "yPixel": 45,
+      "expectedRgba": [
+        255,
+        136,
+        0,
+        255
+      ],
+      "rgba": [
+        255,
+        136,
+        0,
+        255
+      ]
+    }
+  ]
+}

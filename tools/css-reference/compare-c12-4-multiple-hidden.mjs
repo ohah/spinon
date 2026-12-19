@@ -10,9 +10,22 @@ export const inheritedReference = JSON.parse(readFileSync(
   new URL('../../tests/fixtures/css/references/c12-4-inherited-visibility.json', import.meta.url), 'utf8',
 ));
 
+export const suppressedReference = JSON.parse(readFileSync(
+  new URL('../../tests/fixtures/css/references/c12-4-suppressed-visibility.json', import.meta.url), 'utf8',
+));
+
 export function verifyMultipleHiddenInput(matrix) {
-  const [extra, inherited] = matrix.additionalSurfaceCases;
-  assert.equal(matrix.additionalSurfaceCases.length, 2);
+  const [extra, inherited, suppressed] = matrix.additionalSurfaceCases;
+  assert.equal(matrix.additionalSurfaceCases.length, 3);
+  assert.equal(suppressed.id, 'suppressed-visibility');
+  assert.equal(suppressed.sha256, suppressedReference.fixtureSha256);
+  const digest = (value) => createHash('sha256').update(value).digest('hex');
+  assert.equal(digest(suppressed.source), suppressedReference.mobileSourceSha256);
+  assert.deepEqual(suppressed.transitions.map(digest), suppressedReference.transitionSha256);
+  assert.deepEqual(suppressed.nodeIds, suppressedReference.phases[0].nodes.map(([id]) => id));
+  assert.deepEqual(suppressed.samples, [
+    { id: 'following-block', xCssPx: 65, yCssPx: 35, rgba: [255, 136, 0, 255] },
+  ]);
   assert.equal(extra.id, 'multiple-hidden-leaves');
   assert.equal(inherited.id, 'inherited-visibility');
   assert.equal(inherited.sha256, inheritedReference.fixtureSha256, '가시성 상속 입력이 Chrome과 다릅니다.');
@@ -39,6 +52,34 @@ export function verifyMultipleHiddenLayout(log, runID, expected = reference) {
   const lines = log.split(/\r?\n/).filter((line) => line.includes(marker));
   assert.equal(lines.length, 1, '실행별 다중 숨김 레이아웃 기록이 하나여야 합니다.');
   const result = lines[0].split(marker)[1].trim();
+  const order = expected === inheritedReference ? [0, 1, 2, 5, 6] : [0, 1, 2, 5];
+  return verifyFrameRecord(result, expected.nodes, order);
+}
+
+export function verifyDisplaySteps(log, runID) {
+  const marker = 'SPINON_C124_DISPLAY_STEP run_id=' + runID + ' ';
+  const lines = log.split(/\r?\n/).filter((line) => line.includes(marker));
+  assert.equal(lines.length, 3, '같은 실행에 표시 전환 기록이 세 개 있어야 합니다.');
+  let previous = 0;
+  let ids;
+  return lines.map((line, step) => {
+    const record = /^step=([012]) revision=([1-9]\d*) (.+)$/.exec(line.slice(line.indexOf(marker) + marker.length).trim());
+    assert.ok(record, '표시 전환 단계와 문서 리비전 형식이 다릅니다.');
+    assert.equal(Number(record[1]), step, '표시 전환 순서가 다릅니다.');
+    const revision = Number(record[2]);
+    assert.ok(Number.isSafeInteger(revision) && revision > previous, '문서 리비전이 증가하지 않았습니다.');
+    previous = revision;
+    const { frames, painted } = verifyFrameRecord(
+      record[3], suppressedReference.phases[step].nodes, step === 1 ? [0, 1, 5, 4] : [0, 1, 5],
+    );
+    const current = frames.map(({ node }) => node);
+    ids ??= current;
+    assert.deepEqual(current, ids, '표시 전환 중 노드가 교체됐습니다.');
+    return { step, revision, frames, painted };
+  });
+}
+
+function verifyFrameRecord(result, nodes, order) {
   const record = /^status=0 layout=ready frames=\[([^\]]+)\] paint=\[([^\]]+)\]$/.exec(result);
   assert.ok(record, '다중 숨김 레이아웃이나 페인트 순서가 누락되었습니다.');
   const frames = record[1].split(';').map((frame, index) => {
@@ -51,12 +92,11 @@ export function verifyMultipleHiddenLayout(log, runID, expected = reference) {
   });
   // iOS는 초기 장면 교체 후 새 노드 번호를 사용한다.
   const ids = frames.map(({ node }) => node);
-  assert.equal(new Set(ids).size, 7);
+  assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.every((id) => Number.isSafeInteger(id) && id > 0));
   assert.deepEqual(frames.map(({ rect }) => rect), [
-    [0, 0, 320, 240], [10, 10, 235, 90], ...expected.nodes.map(([, rect]) => rect),
+    [0, 0, 320, 240], [10, 10, 235, 90], ...nodes.map(([, rect]) => rect),
   ]);
-  const order = expected === inheritedReference ? [0, 1, 2, 5, 6] : [0, 1, 2, 5];
   const painted = order.map((index, rank) => rank + ':' + ids[index]);
   assert.deepEqual(record[2].split(','), painted, '숨긴 요소 또는 잘못된 페인트 순서입니다.');
   return { frames, painted };

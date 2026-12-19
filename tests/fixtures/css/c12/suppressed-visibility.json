@@ -1,0 +1,55 @@
+{
+  "id": "suppressed-visibility",
+  "nodes": [
+    {
+      "id": "panel",
+      "parentId": null,
+      "style": "display:none;position:relative;width:110px;height:60px;z-index:1;visibility:hidden;background-color:#e5484d",
+      "paint": true
+    },
+    {
+      "id": "ghost",
+      "parentId": "panel",
+      "style": "position:absolute;left:0;top:0;width:110px;height:60px;z-index:2;background-color:#2866f6",
+      "paint": true
+    },
+    {
+      "id": "shown",
+      "parentId": "panel",
+      "style": "position:absolute;left:0;top:0;width:110px;height:60px;z-index:1;visibility:visible;background-color:#00bbaa",
+      "paint": true
+    },
+    {
+      "id": "next",
+      "parentId": null,
+      "style": "display:block;width:110px;height:60px;background-color:#ff8800",
+      "paint": true
+    }
+  ],
+  "samples": [
+    {
+      "id": "following-block",
+      "xCssPx": 65,
+      "yCssPx": 35,
+      "rgba": [
+        255,
+        136,
+        0,
+        255
+      ],
+      "topToBottom": [
+        "next"
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "panel",
+      "style": "display:block;position:relative;width:110px;height:60px;z-index:1;visibility:hidden;background-color:#e5484d"
+    },
+    {
+      "id": "panel",
+      "style": "display:none;position:relative;width:110px;height:60px;z-index:1;visibility:hidden;background-color:#e5484d"
+    }
+  ]
+}

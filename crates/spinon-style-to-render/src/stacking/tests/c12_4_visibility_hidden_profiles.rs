@@ -222,7 +222,6 @@ fn hidden_visibility_rejects_foreign_namespace_elements() {
         hidden.id(),
         hidden,
         hidden_style,
-        false,
         super::super::HiddenVisibilityValidation {
             profile: ComputedStyleProfile::RuntimeBlockFlexStackingV1,
             frames: &Default::default(),
@@ -409,7 +408,6 @@ fn hidden_visibility_leaf_rejects_a_text_child_before_traversing_it() {
         hidden.id(),
         hidden,
         hidden_style,
-        false,
         super::super::HiddenVisibilityValidation {
             profile: ComputedStyleProfile::RuntimeBlockFlexStackingV1,
             frames: &[(hidden.id(), frame)].into_iter().collect(),

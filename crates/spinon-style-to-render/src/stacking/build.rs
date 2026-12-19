@@ -109,7 +109,6 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                 node.id(),
                 work.handle,
                 style,
-                display_suppressed,
                 HiddenVisibilityValidation {
                     profile: styles.profile,
                     frames: &output.layout.frames,
@@ -117,6 +116,10 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
             )?;
         }
 
+        if display_suppressed && styles.profile == ComputedStyleProfile::RuntimeBlockFlexStackingV1
+        {
+            tree::validate_suppressed_frames(node.id(), &output.layout)?;
+        }
         let mut child_context = work.parent_context;
         let mut child_flow_context = work.flow_context;
         if !display_suppressed {

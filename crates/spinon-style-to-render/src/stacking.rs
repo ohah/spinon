@@ -237,7 +237,6 @@ fn validate_hidden_visibility(
     node: NodeId,
     handle: HostNodeHandle,
     style: &spinon_style::ComputedElementStyle,
-    display_suppressed: bool,
     validation: HiddenVisibilityValidation<'_>,
 ) -> Result<(), StyleRenderError> {
     let is_html_element = document.node(handle).is_some_and(|document_node| {
@@ -258,13 +257,12 @@ fn validate_hidden_visibility(
     if validation.profile != ComputedStyleProfile::RuntimeBlockFlexStackingV1
         || node == root
         || !is_html_element
-        || display_suppressed
         || !has_only_elements
     {
         return Err(StyleRenderError::UnsupportedComputedValue {
             node,
             property: "visibility",
-            value: "hidden requires a displayed non-root HTML div with only element children in RuntimeBlockFlexStackingV1"
+            value: "hidden requires a non-root HTML div with only element children in RuntimeBlockFlexStackingV1"
                 .to_owned(),
         });
     }

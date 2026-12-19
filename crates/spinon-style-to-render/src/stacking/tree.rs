@@ -150,6 +150,22 @@ pub(super) fn root_display_is_flex(
     Ok(computed_display(node, styles)? == "flex")
 }
 
+// display:none 하위의 요소는 일반 흐름과 최종 좌표 모두 배치에서 제외되어야 한다.
+pub(super) fn validate_suppressed_frames(
+    node: NodeId,
+    layout: &spinon_layout::LayoutOutput,
+) -> Result<(), StyleRenderError> {
+    for frames in [&layout.frames, &layout.flow_frames] {
+        let frame = frames
+            .get(&node)
+            .ok_or(StyleRenderError::MissingLayoutFrame(node))?;
+        if [frame.x, frame.y, frame.width, frame.height] != [0.0; 4] {
+            return Err(StyleRenderError::InvalidFrame(node));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn validate_runtime_frame(
     node: NodeId,
     frame: LayoutFrame,

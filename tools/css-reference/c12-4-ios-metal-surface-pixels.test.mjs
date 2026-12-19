@@ -59,10 +59,12 @@ function validLog() {
   return C124_IOS_PIXEL_CASES.map((item) => record(item)).join('\n');
 }
 
-test('고정된 iOS Metal surface 11개 표본을 비교한다', () => {
+test('고정된 iOS Metal surface 12개 표본을 비교한다', () => {
   const result = compareC124IOSMetalPixelLogs(validLog(), { runID });
   assert.equal(result.result, 'passed');
-  assert.equal(result.comparisonCount, 11);
+  assert.equal(result.comparisonCount, 12);
+  assert.equal(result.cases[11].caseID, 'suppressed-visibility');
+  assert.equal(result.cases[11].rgba, '#ff8800ff');
   assert.equal(result.cases[10].caseID, 'inherited-visibility');
   assert.equal(result.cases[10].rgba, '#00bbaaff');
   assert.equal(result.cases[6].cssSample[1], 175);
@@ -85,7 +87,7 @@ test('고정된 iOS Metal surface 11개 표본을 비교한다', () => {
 test('누락 case를 거부한다', () => {
   assert.throws(() => compareC124IOSMetalPixelLogs(
     C124_IOS_PIXEL_CASES.slice(1).map((item) => record(item)).join('\n'), { runID },
-  ), /고정 case별 결과 11개/);
+  ), /고정 case별 결과 12개/);
 });
 
 test('중복 case를 거부한다', () => {
@@ -96,7 +98,7 @@ test('중복 case를 거부한다', () => {
 
 test('잘못된 run ID를 거부한다', () => {
   const lines = C124_IOS_PIXEL_CASES.map((item) => record(item, { run_id: 'old-run' }));
-  assert.throws(() => compareC124IOSMetalPixelLogs(lines.join('\n'), { runID }), /고정 case별 결과 11개/);
+  assert.throws(() => compareC124IOSMetalPixelLogs(lines.join('\n'), { runID }), /고정 case별 결과 12개/);
 });
 
 test('pixel color mutation을 거부한다', () => {
@@ -136,7 +138,7 @@ test('matrix 표본의 RGBA와 case 식별자가 바뀌면 거부한다', () => 
       ? { case: 'display-none-visibility-hidden-copy' }
       : {},
   ));
-  assert.throws(() => compareC124IOSMetalPixelLogs(lines.join('\n'), { runID }), /고정 case별 결과 11개/);
+  assert.throws(() => compareC124IOSMetalPixelLogs(lines.join('\n'), { runID }), /고정 case별 결과 12개/);
 
   const wrongColor = C124_IOS_PIXEL_CASES.map((item, index) => record(
     item,

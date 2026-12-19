@@ -127,9 +127,15 @@ export async function buildC124RuntimeMatrix() {
   const cases = inventory.cases.map(compileCase);
   // 추가 표면 표본은 고정 기하 비교 행렬의 장면·노드 수에 포함하지 않는다.
   const additionalSurfaceCases = [];
-  for (const id of ['multiple-hidden-leaves', 'inherited-visibility']) {
+  for (const id of ['multiple-hidden-leaves', 'inherited-visibility', 'suppressed-visibility']) {
     const bytes = await readFile(resolve(repositoryRoot, `tests/fixtures/css/c12/${id}.json`));
-    const extra = compileCase(JSON.parse(bytes));
+    const fixture = JSON.parse(bytes);
+    const extra = compileCase(fixture);
+    if (id === 'suppressed-visibility') {
+      extra.transitions = fixture.transitions.map(
+        ({id, style}) => `globalThis.spinonC124MatrixNodeRefs[${JSON.stringify(id)}].setAttribute('style', ${JSON.stringify(style)});`,
+      );
+    }
     if (extra.id !== id || cases.some((item) => item.id === id)) {
       throw new Error('C12.4 추가 표면 장면의 식별자가 잘못되었습니다.');
     }

@@ -20,7 +20,8 @@ import {
 } from './compare-c12-4-ios-metal-surface-pixels.mjs';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference as extraReference, inheritedReference, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
+  reference as extraReference, inheritedReference, suppressedReference, verifyDisplaySteps,
+  verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -101,7 +102,7 @@ async function main() {
   const fixtureHash = sha256(fixturePath);
   const matrix = await buildC124RuntimeMatrix();
   const extra = verifyMultipleHiddenInput(matrix);
-  const inherited = matrix.additionalSurfaceCases[1];
+  const [, inherited, suppressed] = matrix.additionalSurfaceCases;
   assert.equal(matrix.summary.cases, 26);
   assert.equal(matrix.summary.nodes, 77);
   assert.equal(matrix.summary.expectedSupported, 22);
@@ -145,6 +146,7 @@ async function main() {
     'process == "SpinonBootstrap"',
     'AND (eventMessage CONTAINS[c] "SPINON_C124_METAL_"',
     'OR eventMessage CONTAINS[c] "SPINON_C124_MULTIPLE_HIDDEN"',
+    'OR eventMessage CONTAINS[c] "SPINON_C124_DISPLAY_STEP"',
     'OR eventMessage CONTAINS[c] "SPINON_C124_VISIBILITY_RECOVERY")',
   ].join(' ');
   const logStream = spawn('xcrun', [
@@ -217,6 +219,11 @@ async function main() {
   });
   const result = {
     ...comparison,
+    suppressed: {
+      fixtureSha256: suppressed.sha256,
+      chromium: suppressedReference.chromium,
+      steps: verifyDisplaySteps(fullLog, perCaseRunIDs[suppressed.id]),
+    },
     inherited: {
       fixtureSha256: inherited.sha256,
       chromium: inheritedReference.chromium,
@@ -247,7 +254,7 @@ async function main() {
     perCaseRunIDs,
     limitations: [
       'iOS Simulator 결과이며 실제 iPhone GPU 결과가 아니다.',
-      'Flex 8개와 단일 숨김·다중 숨김·가시성 상속 각 한 표본을 비교했다.',
+      'Flex 8개와 단일 숨김·다중 숨김·가시성 상속·배치 억제 각 한 표본을 비교했다.',
       'WPT 적합성 판정, 전체 C12.4 scene, 전체 CSS 지원을 의미하지 않는다.',
     ],
   };

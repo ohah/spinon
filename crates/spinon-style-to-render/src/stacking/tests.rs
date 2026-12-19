@@ -22,6 +22,8 @@ use super::{
 };
 use crate::CurrentLayoutInputs;
 
+#[path = "tests/c12_4_display_suppression.rs"]
+mod c12_4_display_suppression;
 #[path = "tests/c12_4_inherited_visibility.rs"]
 mod c12_4_inherited_visibility;
 #[path = "tests/c12_4_multiple_hidden.rs"]
