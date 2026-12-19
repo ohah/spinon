@@ -1,0 +1,128 @@
+{
+  "chromium": "157.0.8103.79",
+  "fixtureSha256": "c3a966aef84b6c01866c4b828cf63f807a49ac1725bbc4f02758c732492cca22",
+  "mobileSourceSha256": "bd775ef0dfe3716fe9a20d3477d4af097f0210cccdecf6e9745ae5c285db1b33",
+  "screenshotSha256": "337e10cda3fc6df62a8563b18533576cd46e9dd5852e5e9096b443fbe4ec3865",
+  "dpr": 1,
+  "hits": [
+    [
+      "restored",
+      "purple"
+    ],
+    [
+      "outside",
+      "restored",
+      "purple"
+    ]
+  ],
+  "nodes": [
+    [
+      "purple",
+      [
+        30,
+        30,
+        110,
+        60
+      ],
+      "visible"
+    ],
+    [
+      "concealed",
+      [
+        30,
+        30,
+        110,
+        60
+      ],
+      "hidden"
+    ],
+    [
+      "inherited",
+      [
+        30,
+        30,
+        110,
+        60
+      ],
+      "hidden"
+    ],
+    [
+      "restored",
+      [
+        30,
+        30,
+        110,
+        60
+      ],
+      "visible"
+    ],
+    [
+      "outside",
+      [
+        100,
+        30,
+        40,
+        60
+      ],
+      "visible"
+    ]
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "viewport": [
+    320,
+    240
+  ],
+  "controls": {
+    "auto": [
+      "restored",
+      "outside",
+      "purple"
+    ],
+    "flow": [
+      "restored",
+      "purple"
+    ],
+    "negative": [
+      "purple",
+      "restored"
+    ]
+  },
+  "samples": [
+    {
+      "fixtureId": "inherited-visibility",
+      "sampleId": "visible-child",
+      "xPixel": 75,
+      "yPixel": 45,
+      "expectedRgba": [
+        0,
+        187,
+        170,
+        255
+      ],
+      "rgba": [
+        0,
+        187,
+        170,
+        255
+      ]
+    },
+    {
+      "fixtureId": "inherited-visibility",
+      "sampleId": "outside-above-child",
+      "xPixel": 120,
+      "yPixel": 45,
+      "expectedRgba": [
+        255,
+        204,
+        0,
+        255
+      ],
+      "rgba": [
+        255,
+        204,
+        0,
+        255
+      ]
+    }
+  ]
+}

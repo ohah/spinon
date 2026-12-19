@@ -126,10 +126,14 @@ export async function buildC124RuntimeMatrix() {
   });
   const cases = inventory.cases.map(compileCase);
   // 추가 표면 표본은 고정 기하 비교 행렬의 장면·노드 수에 포함하지 않는다.
-  const extraBytes = await readFile(resolve(repositoryRoot, 'tests/fixtures/css/c12/multiple-hidden-leaves.json'));
-  const extra = compileCase(JSON.parse(extraBytes));
-  if (extra.id !== 'multiple-hidden-leaves' || cases.some(({ id }) => id === extra.id)) {
-    throw new Error('C12.4 추가 표면 장면의 식별자가 잘못되었습니다.');
+  const additionalSurfaceCases = [];
+  for (const id of ['multiple-hidden-leaves', 'inherited-visibility']) {
+    const bytes = await readFile(resolve(repositoryRoot, `tests/fixtures/css/c12/${id}.json`));
+    const extra = compileCase(JSON.parse(bytes));
+    if (extra.id !== id || cases.some((item) => item.id === id)) {
+      throw new Error('C12.4 추가 표면 장면의 식별자가 잘못되었습니다.');
+    }
+    additionalSurfaceCases.push({ ...extra, sha256: createHash('sha256').update(bytes).digest('hex') });
   }
   const sourceHash = createHash('sha256')
     .update(await readFile(resolve(repositoryRoot, inventoryPath)))
@@ -138,7 +142,7 @@ export async function buildC124RuntimeMatrix() {
     schema: 'spinon-css-c12-4-runtime-matrix/v1',
     viewportCssPx: { width: 320, height: 240 },
     stage,
-    additionalSurfaceCases: [{ ...extra, sha256: createHash('sha256').update(extraBytes).digest('hex') }],
+    additionalSurfaceCases,
     inventory: { path: inventoryPath, sha256: sourceHash },
     cases,
     summary: {

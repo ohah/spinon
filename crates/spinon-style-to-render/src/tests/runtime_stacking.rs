@@ -283,7 +283,7 @@ fn flex_reverse_paint_order_matches_the_pinned_chrome_overlap_matrix() {
 }
 
 #[test]
-fn display_none_subtrees_are_omitted_and_nonvisible_visibility_fails_closed() {
+fn display_none_omits_subtrees_but_hidden_allows_a_visible_child() {
     let scene = fixture(
         &[
             "display:block;position:relative;width:120px;height:100px;background-color:#111111",
@@ -296,7 +296,7 @@ fn display_none_subtrees_are_omitted_and_nonvisible_visibility_fails_closed() {
     .unwrap();
     assert_eq!(ids(&scene), [1, 4]);
 
-    let error = fixture(
+    let restored = fixture(
         &[
             "display:block;position:relative;width:120px;height:100px;background-color:#111111",
             "visibility:hidden;width:40px;height:40px;background-color:#ff0000",
@@ -304,14 +304,8 @@ fn display_none_subtrees_are_omitted_and_nonvisible_visibility_fails_closed() {
         ],
         &[None, Some(0), Some(1)],
     )
-    .unwrap_err();
-    assert!(matches!(
-        error,
-        StyleRenderError::UnsupportedComputedValue {
-            property: "visibility",
-            ..
-        }
-    ));
+    .unwrap();
+    assert_eq!(ids(&restored), [1, 3]);
 
     let collapse_error = fixture(
         &[

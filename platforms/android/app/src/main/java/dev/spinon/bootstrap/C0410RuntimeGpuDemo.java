@@ -20411,9 +20411,12 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
         try {
             JSONObject matrix = new JSONObject(readAsset("c12-4-runtime-matrix.json"));
             JSONObject stage = matrix.getJSONObject("stage");
-            boolean multipleHidden = "multiple-hidden-leaves".equals(c124SurfaceCaseRequested);
+            boolean multipleHidden = "multiple-hidden-leaves".equals(c124SurfaceCaseRequested)
+                    || "inherited-visibility".equals(c124SurfaceCaseRequested);
             JSONArray cases = matrix.getJSONArray(multipleHidden ? "additionalSurfaceCases" : "cases");
-            if (multipleHidden && cases.length() != 1) {
+            if (multipleHidden && (cases.length() != 2
+                    || !"multiple-hidden-leaves".equals(cases.getJSONObject(0).getString("id"))
+                    || !"inherited-visibility".equals(cases.getJSONObject(1).getString("id")))) {
                 return "status=-73 C12.4 추가 장면이 누락되거나 중복되었습니다";
             }
             for (int caseIndex = 0; caseIndex < cases.length(); caseIndex++) {
@@ -20526,6 +20529,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     }
 
     private boolean runC124VisibilityRecovery(long host, long renderer) {
+        if (!BuildConfig.SPINON_C04_RUNTIME_GPU_FIXTURE_TEST) return false;
         if (host == 0 || renderer == 0 || c124SurfaceInitialDocumentRevision.isEmpty()) {
             Log.e(TAG, "SPINON_C124_VISIBILITY_RECOVERY status=failed run_id="
                     + c124SurfaceRunId + " stage=initial-state host=" + host
@@ -20546,10 +20550,10 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                         + "const hidden = globalThis.spinonC124MatrixNodeRefs['c124-hidden-top'];"
                         + "if (!hidden) throw new Error('C12.4 matrix hidden leaf is missing');"
                         + "const child = document.createElement('div');"
-                        + "child.setAttribute('style', 'width:4px;height:4px');"
+                        + "child.setAttribute('style', 'width:4px;height:4px;visibility:collapse');"
                         + "hidden.appendChild(child);"
                         + "globalThis.__spinonC124RecoveryChild = child;"
-                        + "return 'SPINON_C124_INVALID_HIDDEN_NONLEAF';"
+                        + "return 'SPINON_C124_INVALID_COLLAPSE';"
                         + "})()"));
         boolean rejected = !invalid.startsWith("status=0 ")
                 && "-11".equals(reportField(invalid, "status="))

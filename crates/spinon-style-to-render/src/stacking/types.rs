@@ -26,7 +26,7 @@ pub(super) struct StackingContext {
     pub(super) opacity: Option<f32>,
     pub(super) negative: Vec<OrderedContext>,
     pub(super) blocks: Vec<OrderedNode>,
-    pub(super) flex_items: Vec<OrderedNode>,
+    pub(super) flex_items: Vec<OrderedPaintItem>,
     pub(super) zero: Vec<OrderedPaintItem>,
     pub(super) positive: Vec<OrderedContext>,
 }
@@ -34,6 +34,8 @@ pub(super) struct StackingContext {
 pub(super) struct PendingNode {
     pub(super) handle: HostNodeHandle,
     pub(super) parent_context: usize,
+    // 위치 지정 auto 조상은 일반 흐름만 묶고 자손의 실제 쌓임 맥락을 바꾸지 않는다.
+    pub(super) flow_context: usize,
     pub(super) parent_is_flex: bool,
     pub(super) ancestor_display_none: bool,
 }

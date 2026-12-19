@@ -69,14 +69,16 @@ enum C124RuntimeMatrixProbe {
 
     static func surfacePixelSource(for caseID: String) throws -> String {
 #if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
-        guard ["display-none-visibility-hidden", "multiple-hidden-leaves"].contains(caseID) else {
+        let extras = ["multiple-hidden-leaves", "inherited-visibility"]
+        guard caseID == "display-none-visibility-hidden" || extras.contains(caseID) else {
             throw ProbeError.invalidMatrix
         }
         let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let inputURL = directory.appendingPathComponent(inputName)
         let matrix = try JSONDecoder().decode(C124MatrixInput.self, from: Data(contentsOf: inputURL))
-        let candidates = caseID == "multiple-hidden-leaves"
-            ? (matrix.additionalSurfaceCases ?? []) : matrix.cases
+        let additional = matrix.additionalSurfaceCases ?? []
+        guard additional.map(\.id) == extras else { throw ProbeError.invalidMatrix }
+        let candidates = extras.contains(caseID) ? additional : matrix.cases
         let matches = candidates.filter { $0.id == caseID }
         guard matrix.schema == "spinon-css-c12-4-runtime-matrix/v1",
               matrix.cases.count == 26,

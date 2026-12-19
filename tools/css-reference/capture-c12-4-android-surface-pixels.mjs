@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference as extraReference, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
+  reference as extraReference, inheritedReference, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 import { compareC124AndroidSurfaceCase } from './compare-c12-4-android-surface-pixels.mjs';
 
@@ -139,6 +139,7 @@ async function main() {
 
   const matrix = await buildC124RuntimeMatrix();
   const extra = verifyMultipleHiddenInput(matrix);
+  const inherited = matrix.additionalSurfaceCases[1];
   const inventory = JSON.parse(await readFile(inventoryPath, 'utf8'));
   const reference = JSON.parse(await readFile(referencePath, 'utf8'));
   const referenceDpr1 = reference.screenshotFiles.find(({ deviceScaleFactor }) => deviceScaleFactor === 1);
@@ -174,8 +175,10 @@ async function main() {
 
   const captureResults = [];
   const failures = [];
-  for (const fixtureCase of [...supportedCases, extra]) {
-    const isExtra = fixtureCase === extra;
+  const captures = [...supportedCases, extra, inherited];
+  for (const fixtureCase of captures) {
+    const isExtra = fixtureCase === extra || fixtureCase === inherited;
+    const oracle = fixtureCase === inherited ? inheritedReference : extraReference;
     const fixtureIndex = inventory.cases.findIndex(({ id }) => id === fixtureCase.id);
     if (!isExtra) assert.notEqual(fixtureIndex, -1, `${fixtureCase.id}: inventory index가 없습니다.`);
     const chromeOrigin = isExtra ? matrix.stage : {
@@ -211,7 +214,7 @@ async function main() {
       if (fixtureCase.id === 'display-none-visibility-hidden') {
         assert.ok(log.includes(
           `SPINON_C124_VISIBILITY_RECOVERY status=passed run_id=${caseRunId}`,
-        ), 'hidden nonleaf 거부 뒤 같은 Android host 복구 marker가 없습니다.');
+        ), 'visibility:collapse 거부 뒤 같은 Android host 복구 marker가 없습니다.');
         visibilityRecovery = { status: 'passed', runId: caseRunId };
       }
       await writeFile(join(evidenceDirectory, logName), `${log}\n`);
@@ -226,16 +229,16 @@ async function main() {
         caseId: fixtureCase.id,
         runId: caseRunId,
         fixtureCase,
-        referenceSamples: isExtra ? extraReference.samples : referenceDpr1.samples,
+        referenceSamples: isExtra ? oracle.samples : referenceDpr1.samples,
         stage: matrix.stage,
         chromeOrigin,
         viewportCssPx: matrix.viewportCssPx,
-        inventorySha256: isExtra ? extra.sha256 : matrix.inventory.sha256,
+        inventorySha256: isExtra ? fixtureCase.sha256 : matrix.inventory.sha256,
         tolerance: isExtra ? 0 : inventory.comparison.maximumPixelChannelError,
         expectedDensity: density,
       });
       if (visibilityRecovery) caseResult.visibilityRecovery = visibilityRecovery;
-      if (isExtra) caseResult.layout = verifyMultipleHiddenLayout(log, caseRunId);
+      if (isExtra) caseResult.layout = verifyMultipleHiddenLayout(log, caseRunId, oracle);
       caseResult.pngPath = imageName;
       caseResult.logPath = logName;
       caseResult.renderer = rendererLine(log, fixtureCase.id);
@@ -289,7 +292,7 @@ async function main() {
     caseId === 'display-none-visibility-hidden')?.visibilityRecovery;
   const summary = {
     schema: 'spinon-c12-4-android-surface-pixels/v1',
-    status: failures.length === 0 && captureResults.length === supportedCases.length + 1
+    status: failures.length === 0 && captureResults.length === captures.length
       && recoveryRecord?.status === 'passed' ? 'matched' : 'mismatch',
     runId: runToken,
     device: {
@@ -306,6 +309,7 @@ async function main() {
     },
     inputs: {
       additionalSurface: { id: extra.id, sha256: extra.sha256, chromium: extraReference.chromium },
+      inheritedSurface: { id: inherited.id, sha256: inherited.sha256, chromium: inheritedReference.chromium },
       inventory: { path: 'tests/fixtures/css/c12/stacking-context-inventory.json', sha256: matrix.inventory.sha256 },
       reference: {
         path: 'tests/fixtures/css/references/c12-4-stacking-context-v1.json',
@@ -319,11 +323,11 @@ async function main() {
         sha256: createHash('sha256').update(apk).digest('hex'),
       },
     },
-    expected: { supportedCases: 23, supportedNodes: 72, samples: 24, rejectedCases: 4 },
+    expected: { supportedCases: 24, supportedNodes: 77, samples: 26, rejectedCases: 4 },
     actual: {
       supportedCases: captureResults.length,
       supportedNodes: captureResults.reduce((count, result) =>
-        count + [...supportedCases, extra].find((item) => item.id === result.caseId).nodeIds.length, 0),
+        count + captures.find((item) => item.id === result.caseId).nodeIds.length, 0),
       samples: captureResults.reduce((sum, item) => sum + item.samples.length, 0),
       maximumChannelError: Math.max(0, ...captureResults.map(({ maximumChannelError }) => maximumChannelError)),
       visibilityRecovery: recoveryRecord ?? null,

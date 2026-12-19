@@ -231,7 +231,7 @@ fn validate_computed_stacking_values(
     Ok(())
 }
 
-fn validate_hidden_visibility_leaf(
+fn validate_hidden_visibility(
     document: &HostDocumentSnapshot,
     root: NodeId,
     node: NodeId,
@@ -248,19 +248,23 @@ fn validate_hidden_visibility_leaf(
                     if element.namespace() == HTML_NAMESPACE && element.local_name() == "div"
             )
     });
-    let has_confirmed_empty_children = document
-        .children(handle)
-        .is_some_and(|mut children| children.next().is_none());
+    let has_only_elements = document.children(handle).is_some_and(|mut children| {
+        children.all(|child| {
+            document
+                .node(child)
+                .is_some_and(|n| matches!(n.kind(), HostNodeKind::Element(_)))
+        })
+    });
     if validation.profile != ComputedStyleProfile::RuntimeBlockFlexStackingV1
         || node == root
         || !is_html_element
         || display_suppressed
-        || !has_confirmed_empty_children
+        || !has_only_elements
     {
         return Err(StyleRenderError::UnsupportedComputedValue {
             node,
             property: "visibility",
-            value: "hidden requires a displayed, non-root empty element leaf in RuntimeBlockFlexStackingV1"
+            value: "hidden requires a displayed non-root HTML div with only element children in RuntimeBlockFlexStackingV1"
                 .to_owned(),
         });
     }

@@ -216,7 +216,7 @@ fn hidden_visibility_rejects_foreign_namespace_elements() {
         .iter()
         .find(|style| style.node_id == hidden.id())
         .expect("foreign hidden element receives computed style");
-    let error = super::super::validate_hidden_visibility_leaf(
+    let error = super::super::validate_hidden_visibility(
         &document,
         root.id(),
         hidden.id(),
@@ -403,7 +403,7 @@ fn hidden_visibility_leaf_rejects_a_text_child_before_traversing_it() {
     host_document.commit(batch).expect("text child commit");
     let with_text_child = host_document.snapshot();
     let frame = output.layout.frames[&hidden.id()];
-    let error = super::super::validate_hidden_visibility_leaf(
+    let error = super::super::validate_hidden_visibility(
         &with_text_child,
         root.id(),
         hidden.id(),
@@ -415,6 +415,6 @@ fn hidden_visibility_leaf_rejects_a_text_child_before_traversing_it() {
             frames: &[(hidden.id(), frame)].into_iter().collect(),
         },
     )
-    .expect_err("a text child makes the hidden element a non-leaf");
+    .expect_err("숨긴 요소에 텍스트 자식을 허용하지 않습니다");
     visibility_error(error);
 }

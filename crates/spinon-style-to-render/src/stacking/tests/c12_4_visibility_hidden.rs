@@ -56,6 +56,24 @@ pub(super) fn runtime_inputs_with_elements(
     namespaces: &[&str],
     author_stylesheets: &[StylesheetSource],
 ) -> (RuntimeInputs, Vec<NodeId>) {
+    runtime_inputs_in_viewport(
+        styles,
+        parents,
+        local_names,
+        namespaces,
+        author_stylesheets,
+        viewport(),
+    )
+}
+
+pub(super) fn runtime_inputs_in_viewport(
+    styles: &[&str],
+    parents: &[Option<usize>],
+    local_names: &[&str],
+    namespaces: &[&str],
+    author_stylesheets: &[StylesheetSource],
+    viewport: CssViewport,
+) -> (RuntimeInputs, Vec<NodeId>) {
     assert_eq!(styles.len(), parents.len());
     assert_eq!(styles.len(), local_names.len());
     assert_eq!(styles.len(), namespaces.len());
@@ -104,7 +122,6 @@ pub(super) fn runtime_inputs_with_elements(
 
     let document = host_document.snapshot();
     let root = handles[0];
-    let viewport = viewport();
     let view = StyloDocumentView::new_html_fragment_child_shared(Arc::new(document.clone()), root)
         .expect("Stylo document view");
     let computed_styles = compute_runtime_block_flex_stacking_cascade_with_stylesheets(
@@ -334,7 +351,7 @@ pub(super) fn has_draw_command(
 }
 
 #[test]
-fn hidden_visibility_only_admits_html_div_leaf_candidates() {
+fn hidden_visibility_only_admits_html_div_candidates() {
     for candidate_name in ["span", "img", "input"] {
         let (input, _) = runtime_inputs_with_elements(
             &[
@@ -396,26 +413,10 @@ fn hidden_div_accepts_all_ascii_case_insensitive_var_spellings_from_author_style
 }
 
 #[test]
-fn hidden_visibility_rejects_root_nonleaf_display_none_and_collapse() {
+fn hidden_visibility_rejects_root_display_none_and_collapse() {
     visibility_error(render_error(
         &["display:block;position:relative;width:120px;height:100px;visibility:hidden"],
         &[None],
-    ));
-    visibility_error(render_error(
-        &[
-            "display:block;position:relative;width:120px;height:100px",
-            "display:block;width:40px;height:40px;visibility:hidden",
-            "width:10px;height:10px;visibility:visible",
-        ],
-        &[None, Some(0), Some(1)],
-    ));
-    visibility_error(render_error(
-        &[
-            "display:block;position:relative;width:120px;height:100px",
-            "display:block;width:40px;height:40px;visibility:hidden",
-            "width:10px;height:10px",
-        ],
-        &[None, Some(0), Some(1)],
     ));
     visibility_error(render_error(
         &[

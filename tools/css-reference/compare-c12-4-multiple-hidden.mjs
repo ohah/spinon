@@ -6,10 +6,22 @@ export const reference = JSON.parse(readFileSync(
   new URL('../../tests/fixtures/css/references/c12-4-multiple-hidden-leaves.json', import.meta.url), 'utf8',
 ));
 
+export const inheritedReference = JSON.parse(readFileSync(
+  new URL('../../tests/fixtures/css/references/c12-4-inherited-visibility.json', import.meta.url), 'utf8',
+));
+
 export function verifyMultipleHiddenInput(matrix) {
-  const [extra] = matrix.additionalSurfaceCases;
-  assert.equal(matrix.additionalSurfaceCases.length, 1);
+  const [extra, inherited] = matrix.additionalSurfaceCases;
+  assert.equal(matrix.additionalSurfaceCases.length, 2);
   assert.equal(extra.id, 'multiple-hidden-leaves');
+  assert.equal(inherited.id, 'inherited-visibility');
+  assert.equal(inherited.sha256, inheritedReference.fixtureSha256, '가시성 상속 입력이 Chrome과 다릅니다.');
+  assert.equal(createHash('sha256').update(inherited.source).digest('hex'), inheritedReference.mobileSourceSha256,
+    '가시성 상속 JavaScript가 검증한 입력과 다릅니다.');
+  assert.deepEqual(inherited.nodeIds, inheritedReference.nodes.map(([id]) => id));
+  assert.deepEqual(inherited.samples, inheritedReference.samples.map(({ sampleId, xPixel, yPixel, rgba }) => ({
+    id: sampleId, xCssPx: xPixel - matrix.stage.x, yCssPx: yPixel - matrix.stage.y, rgba,
+  })));
   assert.equal(extra.sha256, reference.fixtureSha256, '추가 장면이 Chrome 입력과 다릅니다.');
   assert.equal(createHash('sha256').update(extra.source).digest('hex'), reference.mobileSourceSha256,
     '모바일에서 실행할 JavaScript가 검증한 입력과 다릅니다.');
@@ -21,7 +33,8 @@ export function verifyMultipleHiddenInput(matrix) {
   return extra;
 }
 
-export function verifyMultipleHiddenLayout(log, runID) {
+export function verifyMultipleHiddenLayout(log, runID, expected = reference) {
+  assert.ok(expected === reference || expected === inheritedReference);
   const marker = 'SPINON_C124_MULTIPLE_HIDDEN run_id=' + runID + ' ';
   const lines = log.split(/\r?\n/).filter((line) => line.includes(marker));
   assert.equal(lines.length, 1, '실행별 다중 숨김 레이아웃 기록이 하나여야 합니다.');
@@ -41,9 +54,10 @@ export function verifyMultipleHiddenLayout(log, runID) {
   assert.equal(new Set(ids).size, 7);
   assert.ok(ids.every((id) => Number.isSafeInteger(id) && id > 0));
   assert.deepEqual(frames.map(({ rect }) => rect), [
-    [0, 0, 320, 240], [10, 10, 235, 90], ...reference.nodes.map(([, rect]) => rect),
+    [0, 0, 320, 240], [10, 10, 235, 90], ...expected.nodes.map(([, rect]) => rect),
   ]);
-  const painted = [0, 1, 2, 5].map((index, rank) => rank + ':' + ids[index]);
+  const order = expected === inheritedReference ? [0, 1, 2, 5, 6] : [0, 1, 2, 5];
+  const painted = order.map((index, rank) => rank + ':' + ids[index]);
   assert.deepEqual(record[2].split(','), painted, '숨긴 요소 또는 잘못된 페인트 순서입니다.');
   return { frames, painted };
 }

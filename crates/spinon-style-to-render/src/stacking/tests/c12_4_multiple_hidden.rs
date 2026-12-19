@@ -9,7 +9,7 @@ use spinon_style::{CssOrigin, StylesheetSource};
 const ROOT: &str = "display:block;position:relative;width:120px;height:100px";
 const HIDDEN: &str = "display:block;width:20px;height:20px;visibility:hidden";
 
-fn render(input: &RuntimeInputs) -> Result<RuntimeRenderSnapshot, StyleRenderError> {
+pub(super) fn render(input: &RuntimeInputs) -> Result<RuntimeRenderSnapshot, StyleRenderError> {
     super::super::build_runtime_render_snapshot(
         &input.document,
         input.root,
@@ -136,7 +136,7 @@ fn a_later_invalid_leaf_reports_the_actual_offender() {
         );
     }
     for (parent, child, invalid) in [
-        (HIDDEN, "visibility:visible", 2),
+        (HIDDEN, "visibility:collapse", 3),
         ("display:none", HIDDEN, 3),
     ] {
         let (input, nodes) = runtime_inputs(

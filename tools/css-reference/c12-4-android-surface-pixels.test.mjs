@@ -71,6 +71,8 @@ const androidSurfacePng = createSurfacePng();
 
 function validLog({ runId = 'run-1', rgba = [229, 72, 77, 255], sampleLines = true } = {}) {
   const imageSha256 = createHash('sha256').update(androidSurfacePng).digest('hex');
+  const selection = `SPINON_C124_SURFACE_CASE status=selected id=root-negative-flow run_id=${runId}`
+    + ` sample_count=2 inventory_sha256=${inventorySha256}`;
   const capture = `SPINON_C124_SURFACE_CAPTURE status=ok run_id=${runId}`
     + ' case=root-negative-flow width=320 height=240 density=1 attempts=1'
     + ` inventory_sha256=${inventorySha256} sha256=${imageSha256}`;
@@ -80,7 +82,7 @@ function validLog({ runId = 'run-1', rgba = [229, 72, 77, 255], sampleLines = tr
     `SPINON_C124_SURFACE_PIXEL run_id=${runId} case=root-negative-flow`
       + ' sample=root-canvas-background x=15 y=15 rgba=17,34,51,255',
   ] : [];
-  return { imageSha256, log: [capture, ...pixels].join('\n') };
+  return { imageSha256, log: [selection, capture, ...pixels].join('\n') };
 }
 
 function compare(log, pngBytes = androidSurfacePng) {
@@ -128,6 +130,20 @@ test('Android surface comparator accepts the exact scene and all fixed samples',
   assert.equal(result.samples.length, 2);
   assert.equal(result.maximumChannelError, 0);
   assert.deepEqual(decodeRgbaPng(androidSurfacePng).getPixel(85, 55), [229, 72, 77, 255]);
+});
+
+test('실행 ID·장면 선택·표본 수·입력 해시가 모순되는 Android 로그를 거부한다', () => {
+  const { log } = validLog();
+  const [selected, ...records] = log.split('\n');
+  for (const invalid of [
+    records.join('\n'), selected + '\n' + log,
+    log.replace('sample_count=2', 'sample_count=1'),
+    log.replace('sample_count=2', 'sample_count=02'),
+    log.replace('id=root-negative-flow', 'id=inherited-visibility'),
+    log.replace('run_id=run-1', 'run_id=run-2'),
+    log.replace(inventorySha256, '0'.repeat(64)),
+    log.replace('77,255', '77,255.5'),
+  ]) assert.throws(() => compare(invalid));
 });
 
 test('Android surface comparator rejects stale, incomplete, incorrect, and mismatched PNG evidence', () => {

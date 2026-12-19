@@ -52,6 +52,7 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
     pending.push(PendingNode {
         handle: root,
         parent_context: 0,
+        flow_context: 0,
         parent_is_flex: false,
         ancestor_display_none: false,
     });
@@ -102,7 +103,7 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
 
         let visibility_hidden = style.stacking_visibility == Some(ComputedCssVisibility::Hidden);
         if visibility_hidden {
-            validate_hidden_visibility_leaf(
+            validate_hidden_visibility(
                 document,
                 root.id(),
                 node.id(),
@@ -117,10 +118,13 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
         }
 
         let mut child_context = work.parent_context;
-        if !display_suppressed && !visibility_hidden {
-            visible_node_count = visible_node_count
-                .checked_add(1)
-                .ok_or(StyleRenderError::PaintOrderOverflow)?;
+        let mut child_flow_context = work.flow_context;
+        if !display_suppressed {
+            if !visibility_hidden {
+                visible_node_count = visible_node_count
+                    .checked_add(1)
+                    .ok_or(StyleRenderError::PaintOrderOverflow)?;
+            }
             let tree_order = next_tree_order;
             next_tree_order = next_tree_order
                 .checked_add(1)
@@ -175,34 +179,58 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                 let stack_level =
                     stacking_context_level(position, style.stacking_z_index, is_flex_item)?
                         .or_else(|| (opacity < 1.0).then_some(0));
-                if let Some(stack_level) = stack_level {
+                // auto인 위치 지정 박스와 Flex 항목은 일반 흐름 자손만 함께 그린다.
+                let group_flow = styles.profile == ComputedStyleProfile::RuntimeBlockFlexStackingV1
+                    && stack_level.is_none()
+                    && (position != ComputedCssPosition::Static || is_flex_item)
+                    && document
+                        .children(work.handle)
+                        .is_some_and(|mut children| children.next().is_some());
+                if stack_level.is_some() || group_flow {
                     reserve.reserve(&mut contexts, 1, "stacking contexts")?;
                     let context_id = contexts.len();
+                    let flex_flow = group_flow && position == ComputedCssPosition::Static;
+                    let parent = if flex_flow {
+                        work.flow_context
+                    } else {
+                        work.parent_context
+                    };
                     contexts.push(StackingContext {
-                        parent: Some(work.parent_context),
-                        root: Some(node.id()),
+                        parent: Some(parent),
+                        root: (!visibility_hidden).then_some(node.id()),
                         opacity: (opacity < 1.0).then_some(opacity),
                         ..StackingContext::default()
                     });
                     add_context(
-                        &mut contexts[work.parent_context],
+                        &mut contexts[parent],
                         context_id,
-                        stack_level,
+                        stack_level.unwrap_or(0),
+                        flex_flow,
                         tree_order,
                         reserve,
                     )?;
-                    child_context = context_id;
-                    paint_context_by_node.insert(node.id(), context_id);
-                } else {
+                    if !group_flow {
+                        child_context = context_id;
+                    }
+                    child_flow_context = context_id;
+                    if !visibility_hidden {
+                        paint_context_by_node.insert(node.id(), context_id);
+                    }
+                } else if !visibility_hidden {
+                    let paint_context = if position == ComputedCssPosition::Static {
+                        work.flow_context
+                    } else {
+                        work.parent_context
+                    };
                     add_node(
-                        &mut contexts[work.parent_context],
+                        &mut contexts[paint_context],
                         node.id(),
                         tree_order,
                         position,
                         is_flex_item,
                         reserve,
                     )?;
-                    paint_context_by_node.insert(node.id(), work.parent_context);
+                    paint_context_by_node.insert(node.id(), paint_context);
                 }
             } else {
                 contexts[0].root = Some(node.id());
@@ -228,6 +256,7 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
             pending.extend(ordered.into_iter().rev().map(|handle| PendingNode {
                 handle,
                 parent_context: child_context,
+                flow_context: child_flow_context,
                 parent_is_flex,
                 ancestor_display_none: display_suppressed,
             }));

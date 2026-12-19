@@ -1,5 +1,7 @@
 # C12.4 · 여러 빈 div의 가시성
 
+이 문서는 여러 빈 요소를 허용한 시점의 계획이다. 이후 [부모와 자식의 가시성 상속](c12-4-inherited-visibility.md)에서 요소 자식을 허용했다.
+
 [내부 계약 0.1.0](../spec/internal/0058-c12-4-stacking-context.md) · [이전 범위](c12-4-visibility-hidden-empty-leaf.md) · [결과](../spec/internal/evidence/c12-4-multiple-hidden-leaves-2026-12-20/README.md)
 
 ## 구현 전 비교

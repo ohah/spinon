@@ -1,0 +1,68 @@
+{
+  "id": "inherited-visibility",
+  "nodes": [
+    {
+      "id": "purple",
+      "parentId": null,
+      "style": "position:absolute;left:20px;top:20px;width:110px;height:60px;z-index:1;background-color:#8040c0",
+      "paint": true
+    },
+    {
+      "id": "concealed",
+      "parentId": null,
+      "style": "position:absolute;left:20px;top:20px;width:110px;height:60px;z-index:2;visibility:hidden;background-color:#e5484d",
+      "paint": true
+    },
+    {
+      "id": "inherited",
+      "parentId": "concealed",
+      "style": "position:absolute;left:0px;top:0px;width:110px;height:60px;z-index:10;background-color:#2866f6",
+      "paint": true
+    },
+    {
+      "id": "restored",
+      "parentId": "concealed",
+      "style": "position:absolute;left:0px;top:0px;width:110px;height:60px;z-index:9;visibility:visible;background-color:#00bbaa",
+      "paint": true
+    },
+    {
+      "id": "outside",
+      "parentId": null,
+      "style": "position:absolute;left:90px;top:20px;width:40px;height:60px;z-index:3;background-color:#ffcc00",
+      "paint": true
+    }
+  ],
+  "samples": [
+    {
+      "id": "visible-child",
+      "xCssPx": 65,
+      "yCssPx": 35,
+      "rgba": [
+        0,
+        187,
+        170,
+        255
+      ],
+      "topToBottom": [
+        "restored",
+        "purple"
+      ]
+    },
+    {
+      "id": "outside-above-child",
+      "xCssPx": 110,
+      "yCssPx": 35,
+      "rgba": [
+        255,
+        204,
+        0,
+        255
+      ],
+      "topToBottom": [
+        "outside",
+        "restored",
+        "purple"
+      ]
+    }
+  ]
+}

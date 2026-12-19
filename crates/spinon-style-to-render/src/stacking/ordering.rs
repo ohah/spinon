@@ -16,6 +16,7 @@ pub(super) fn add_context(
     parent: &mut StackingContext,
     context: usize,
     stack_level: i32,
+    flex_flow: bool,
     tree_order: u64,
     reserve: &mut impl FallibleReserve,
 ) -> Result<(), StyleRenderError> {
@@ -24,7 +25,10 @@ pub(super) fn add_context(
         stack_level,
         tree_order,
     };
-    if stack_level < 0 {
+    if flex_flow {
+        reserve.reserve(&mut parent.flex_items, 1, "flex item boxes")?;
+        parent.flex_items.push(OrderedPaintItem::Context(ordered));
+    } else if stack_level < 0 {
         reserve.reserve(&mut parent.negative, 1, "negative contexts")?;
         parent.negative.push(ordered);
     } else if stack_level == 0 {
@@ -51,7 +55,7 @@ pub(super) fn add_node(
         parent.zero.push(OrderedPaintItem::Node(ordered));
     } else if is_flex_item {
         reserve.reserve(&mut parent.flex_items, 1, "flex item boxes")?;
-        parent.flex_items.push(ordered);
+        parent.flex_items.push(OrderedPaintItem::Node(ordered));
     } else {
         reserve.reserve(&mut parent.blocks, 1, "block flow boxes")?;
         parent.blocks.push(ordered);
@@ -73,7 +77,7 @@ pub(super) fn flatten_contexts(
         context.blocks.sort_unstable_by_key(|item| item.tree_order);
         context
             .flex_items
-            .sort_unstable_by_key(|item| item.tree_order);
+            .sort_unstable_by_key(paint_item_tree_order);
         context.zero.sort_unstable_by_key(paint_item_tree_order);
         context
             .positive
@@ -92,16 +96,19 @@ pub(super) fn flatten_contexts(
                 for item in context.positive.iter().rev() {
                     actions.push(PaintAction::EnterContext(item.context));
                 }
-                for item in context.zero.iter().rev() {
+                // 스택에서 꺼낼 때 Flex 항목을 먼저, 그 다음에 수준 0을 방문한다.
+                for item in context
+                    .zero
+                    .iter()
+                    .rev()
+                    .chain(context.flex_items.iter().rev())
+                {
                     actions.push(match item {
                         OrderedPaintItem::Node(node) => PaintAction::EmitNode(node.node),
                         OrderedPaintItem::Context(context) => {
                             PaintAction::EnterContext(context.context)
                         }
                     });
-                }
-                for item in context.flex_items.iter().rev() {
-                    actions.push(PaintAction::EmitNode(item.node));
                 }
                 for item in context.blocks.iter().rev() {
                     actions.push(PaintAction::EmitNode(item.node));

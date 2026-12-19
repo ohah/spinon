@@ -708,13 +708,13 @@ fn c124_hidden_leaf_hit_test_and_same_host_last_good_recovery() {
     };
 
     let rejected = host.eval(
-        "const hidden = globalThis.spinonC124NodeRefs['c124-auto-child-two']; const badChild = document.createElement('div'); badChild.setAttribute('id', 'c124-invalid-hidden-child'); hidden.appendChild(badChild); 'invalid';",
+        "(() => { const hidden = globalThis.spinonC124NodeRefs['c124-auto-child-two']; const badChild = document.createElement('div'); badChild.setAttribute('id', 'c124-invalid-hidden-child'); badChild.setAttribute('style', 'visibility:collapse'); hidden.appendChild(badChild); return 'invalid'; })()",
         TIMEOUT_MS,
     );
     let (_, current) = host.presentation.lock_current();
     assert!(
         rejected.is_err(),
-        "a hidden non-leaf revision must be rejected"
+        "숨긴 부모 아래에서 collapse 변경을 거부해야 합니다"
     );
     let retained = current
         .as_ref()
@@ -724,7 +724,7 @@ fn c124_hidden_leaf_hit_test_and_same_host_last_good_recovery() {
     drop(current);
 
     host.eval(
-        "const hidden = globalThis.spinonC124NodeRefs['c124-auto-child-two']; hidden.removeChild(hidden.firstChild); 'recovered';",
+        "(() => { const hidden = globalThis.spinonC124NodeRefs['c124-auto-child-two']; hidden.removeChild(hidden.firstChild); return 'recovered'; })()",
         TIMEOUT_MS,
     )
     .unwrap();

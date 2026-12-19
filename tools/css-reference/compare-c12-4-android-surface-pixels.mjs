@@ -11,15 +11,24 @@ function parseCaptureLog(log, caseId, runId) {
   const captureLines = lines.filter((line) => line.includes('SPINON_C124_SURFACE_CAPTURE status=ok'));
   assert.equal(captureLines.length, 1, `${caseId}: PixelCopy 성공 기록은 정확히 하나여야 합니다.`);
   const capture = captureLines[0].match(
-    /SPINON_C124_SURFACE_CAPTURE status=ok run_id=([^ ]+) case=([^ ]+) width=(\d+) height=(\d+) density=([^ ]+) attempts=(\d+) inventory_sha256=([0-9a-f]{64}) sha256=([0-9a-f]{64})/,
+    /SPINON_C124_SURFACE_CAPTURE status=ok run_id=([^ ]+) case=([^ ]+) width=(\d+) height=(\d+) density=([^ ]+) attempts=(\d+) inventory_sha256=([0-9a-f]{64}) sha256=([0-9a-f]{64})\s*$/,
   );
   assert.ok(capture, `${caseId}: PixelCopy 성공 기록의 형식이 잘못되었습니다.`);
   assert.equal(capture[1], runId, `${caseId}: 이전 실행의 PixelCopy 기록입니다.`);
   assert.equal(capture[2], caseId, `${caseId}: 다른 장면의 PixelCopy 기록입니다.`);
+  const selections = lines.filter((line) => line.includes('SPINON_C124_SURFACE_CASE '));
+  assert.equal(selections.length, 1, `${caseId}: 장면 선택 기록은 정확히 하나여야 합니다.`);
+  const selection = selections[0].match(
+    /SPINON_C124_SURFACE_CASE status=selected id=(\S+) run_id=(\S+) sample_count=(0|[1-9]\d*) inventory_sha256=([0-9a-f]{64})\s*$/,
+  );
+  assert.ok(selection, `${caseId}: 장면 선택 기록의 형식이 잘못되었습니다.`);
+  assert.equal(selection[1], caseId, '선택한 장면이 다릅니다.');
+  assert.equal(selection[2], runId, '선택한 장면의 실행 ID가 다릅니다.');
+  assert.equal(selection[4], capture[7], '장면 선택과 캡처 입력 해시가 다릅니다.');
   const pixels = lines.filter((line) => line.includes('SPINON_C124_SURFACE_PIXEL '))
     .map((line) => {
       const match = line.match(
-        /SPINON_C124_SURFACE_PIXEL run_id=([^ ]+) case=([^ ]+) sample=([^ ]+) x=(\d+) y=(\d+) rgba=(\d+),(\d+),(\d+),(\d+)/,
+        /SPINON_C124_SURFACE_PIXEL run_id=([^ ]+) case=([^ ]+) sample=([^ ]+) x=(\d+) y=(\d+) rgba=(\d+),(\d+),(\d+),(\d+)\s*$/,
       );
       assert.ok(match, `${caseId}: surface pixel 로그 형식이 잘못되었습니다: ${line}`);
       return {
@@ -32,6 +41,7 @@ function parseCaptureLog(log, caseId, runId) {
       };
     });
   return {
+    selectedSamples: Number(selection[3]),
     width: Number(capture[3]),
     height: Number(capture[4]),
     density: Number(capture[5]),
@@ -80,6 +90,7 @@ export function compareC124AndroidSurfaceCase({
   const imageSha256 = createHash('sha256').update(pngBytes).digest('hex');
   assert.equal(imageSha256, capture.imageSha256, `${caseId}: 저장 PNG hash가 로그와 다릅니다.`);
 
+  assert.equal(capture.selectedSamples, fixtureCase.samples.length, '선택한 장면의 표본 수가 다릅니다.');
   assert.equal(capture.pixels.length, fixtureCase.samples.length,
     `${caseId}: sample 수가 fixture와 다릅니다.`);
   assert.equal(new Set(capture.pixels.map(({ id }) => id)).size, capture.pixels.length,
