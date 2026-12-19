@@ -8,11 +8,11 @@
 
 확정 profile `RuntimeBlockFlexStackingV1`은 같은 full cascade/layout revision에서 현재 지원 Block/Flex geometry, C12.1–C12.3 `position`, C10.3 Flex `order`, 단색 background paint와 Stylo computed z-index를 함께 전달한다. 새 profile은 초기 구현에서 전체 cascade를 계산하고 이전 profile의 cache 결과를 재사용하지 않는다. 기존 Block-only와 Flex-only snapshot을 나중에 합쳐 mixed document를 만들지 않는다. Root 및 box는 요소-only tree다. Text/inline fragment, float, table, Grid, replaced/anonymous/pseudo boxes, `display:contents`, sticky, top layer, computed `visibility:collapse` 및 현재 WGPU가 표현하지 않는 paint effects는 미지원 경계다.
 
-Z-index는 문자열이 아닌 typed snapshot `Auto | Integer(i32)`로 보존한다. 구현은 잠금된 Stylo 0.22.0의 `ComputedValues::clone_z_index()`와 `GenericZIndex<Integer>`를 사용하며 raw declaration을 재파싱하지 않는다. `visibility`도 같은 computed style에서 typed enum으로 복사한다. `Visible`은 페인트 대상이다. 표시된 비루트 HTML 네임스페이스의 빈 `div` 하나에 한해 `Hidden`이면 레이아웃 프레임을 유지하고 페인트와 입력 판정에서 제외한다. CSS 변수·등록 사용자 지정 속성·cascade layer·specificity·inline 우선순위는 Stylo computed result가 소유한다. fallback 문자열 추측, 잘못된 typed value의 0 대체는 금지한다.
+Z-index는 문자열이 아닌 typed snapshot `Auto | Integer(i32)`로 보존한다. 구현은 잠금된 Stylo 0.22.0의 `ComputedValues::clone_z_index()`와 `GenericZIndex<Integer>`를 사용하며 raw declaration을 재파싱하지 않는다. `visibility`도 같은 computed style에서 typed enum으로 복사한다. `Visible`은 페인트 대상이다. HTML 네임스페이스의 비루트 빈 `div`에 `Hidden`이 계산되면 각 요소의 레이아웃 프레임을 유지하고 페인트와 입력 판정에서 제외한다. 같은 부모나 서로 다른 부모 아래에서도 각 요소를 독립적으로 검사한다. CSS 변수·등록 사용자 지정 속성·cascade layer·specificity·inline 우선순위는 Stylo computed result가 소유한다. fallback 문자열 추측, 잘못된 typed value의 0 대체는 금지한다.
 
-허용 declaration은 현재 runtime Block positioning 및 Flex layout/paint/registered-property allowlist의 합집합에 `z-index`, `visibility`, `opacity`를 더한 값으로 제한하며 `background-color`는 기존 단색 runtime paint 제한을 유지한다. inline style과 author stylesheet를 모두 검사한다. author CSS는 `@layer` statement/block, `@property`, 사용자 지정 속성을 허용한다. `@media`, `@supports`, nested style rule, 외부 stylesheet 및 알 수 없는 at-rule은 거부한다. 지원하지 않는 declaration은 cascade winner 여부와 관계없이 source preflight에서 보수적으로 거부한다. C12.4의 inline 및 작성자 스타일시트에서 `visibility:var(...)`를 계산할 수 있다. 계산 결과가 `collapse`이면 거부한다. `hidden`인 루트, 자식이 있는 노드, 대체 요소, HTML div 이외의 요소, `display:none`으로 자신이나 조상이 표시되지 않는 경우, 두 번째 숨긴 요소는 장면 전체를 거부한다. 단일 HostRoot 아래의 루트 요소 자체는 HTML 네임스페이스일 필요가 없다. 비어 있는 문서는 빈 결과를 만들고 복수 루트는 먼저 거부한다.
+허용 declaration은 현재 runtime Block positioning 및 Flex layout/paint/registered-property allowlist의 합집합에 `z-index`, `visibility`, `opacity`를 더한 값으로 제한하며 `background-color`는 기존 단색 runtime paint 제한을 유지한다. inline style과 author stylesheet를 모두 검사한다. author CSS는 `@layer` statement/block, `@property`, 사용자 지정 속성을 허용한다. `@media`, `@supports`, nested style rule, 외부 stylesheet 및 알 수 없는 at-rule은 거부한다. 지원하지 않는 declaration은 cascade winner 여부와 관계없이 source preflight에서 보수적으로 거부한다. C12.4의 inline 및 작성자 스타일시트에서 `visibility:var(...)`를 계산할 수 있다. 계산 결과가 `collapse`이면 거부한다. `hidden`인 루트, 자식이 있는 노드, 대체 요소, HTML div 이외의 요소, `display:none`으로 자신이나 조상이 표시되지 않는 경우 중 하나라도 발견되면 장면 전체를 거부한다. 단일 HostRoot 아래의 루트 요소 자체는 HTML 네임스페이스일 필요가 없다. 비어 있는 문서는 빈 결과를 만들고 복수 루트는 먼저 거부한다.
 
-예를 들어 부모에 `position:relative`를 주고 빈 div 자식에 `position:absolute;left:8px;top:8px;width:40px;height:40px;visibility:hidden`을 적용하면 자식 프레임은 40×40으로 남는다. 같은 위치에서 입력은 아래의 표시된 요소를 선택한다. C13과 C19의 가시성 변수 허용 범위는 확장하지 않는다.
+예를 들어 부모에 `position:relative`를 주고 빈 div 자식에 `position:absolute;left:8px;top:8px;width:40px;height:40px;visibility:hidden`을 적용하면 자식 프레임은 40×40으로 남는다. 같은 위치에서 입력은 아래의 표시된 요소를 선택한다. 예를 들어 Flex 행에서 너비 20px와 30px인 빈 div 두 개를 숨겨도 여유 공간이 충분하고 간격이 없으면 다음 요소는 시작점에서 50px 떨어진다. C13과 C19의 가시성 변수 허용 범위는 확장하지 않는다.
 
 Block positioning의 viewport-root margin 동작은 C12.2/3 profile과 같이 유지한다. nonzero root margin을 Flex 전용 profile처럼 새로 금지하지 않는다. 일반 Block auto margin과 direct in-flow Flex item auto margin은 각 기존 layout 규칙을 따른다.
 
@@ -54,6 +54,8 @@ non-initial transform/perspective 효과, filter/backdrop-filter, layout/paint c
 오류에는 가능한 경우 `NodeId`, source ID, CSS property/value와 실패 경계를 포함한다. `display:none` subtree는 일관성 검사에는 남지만 layout/paint box에서는 제외한다. paint builder의 명시적인 `Vec::try_reserve` 실패와 `u32` paint-order 변환 실패는 부분 scene 없이 반환한다. traversal은 반복형으로 구현한다. Rust의 모든 infallible allocator 호출까지 OOM 복구를 보장하지 않는다. 실패 뒤 이전 revision scene을 새 revision으로 간주하거나 일부 node만 새 순서로 제출하지 않는다.
 
 ## 비교와 완료 기준
+
+[여러 빈 div의 비교 결과](evidence/c12-4-multiple-hidden-leaves-2026-12-20/README.md)는 세 요소가 겹치는 장면을 기존 기하 행렬과 별도로 다룬다.
 
 2026-12-20의 [모바일 실행 기록](evidence/c12-4-visibility-hidden-empty-leaf-runtime-2026-12-18/mobile-verification-2026-12-20.md)에서 숨긴 빈 div를 포함한 새 행렬과 검증 한계를 확인할 수 있다. [프로필 경계 검토](evidence/c12-4-visibility-hidden-empty-leaf-runtime-2026-12-18/opacity-profile-review-2026-12-20.md)는 별도 렌더러·런타임 검사를 다룬다. 아래의 21개 지원 장면과 iOS 8개 표본은 2026-10 초기 구현의 기록이다.
 

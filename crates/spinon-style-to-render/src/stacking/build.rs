@@ -45,7 +45,6 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
     let mut visited = BTreeSet::new();
     let mut next_tree_order = 0_u64;
     let mut visible_node_count = 0_usize;
-    let mut hidden_visibility_leaf_seen = false;
     #[cfg(feature = "c12-5-sticky-fixture-test")]
     let mut sticky_node_count = 0_usize;
     let mut pending = Vec::new();
@@ -103,13 +102,6 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
 
         let visibility_hidden = style.stacking_visibility == Some(ComputedCssVisibility::Hidden);
         if visibility_hidden {
-            if hidden_visibility_leaf_seen {
-                return Err(StyleRenderError::UnsupportedComputedValue {
-                    node: node.id(),
-                    property: "visibility",
-                    value: "only one hidden empty element leaf is supported".to_owned(),
-                });
-            }
             validate_hidden_visibility_leaf(
                 document,
                 root.id(),
@@ -122,7 +114,6 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                     frames: &output.layout.frames,
                 },
             )?;
-            hidden_visibility_leaf_seen = true;
         }
 
         let mut child_context = work.parent_context;

@@ -1,0 +1,16 @@
+036c0c714c906d88a8a1b370828907d856e9ad24aad44e826b484bc0809e01da  tests/fixtures/css/c12/multiple-hidden-leaves.json
+16028859dbafeac6c8ed8db9f1494072c4f7d1612600fe650a1c3375c575e311  tools/css-reference/capture-c12-4-ios-metal-surface-pixels.mjs
+1e01d9b42edf82a3736d311f080e8cedd9a6c9d853ccb408532a52b09737f09c  tests/fixtures/css/references/c12-4-multiple-hidden-leaves.json
+1f92600c60553c807f3c04379adfcc4329d31af67c75f95cf13362ae009c5dc7  tools/css-reference/compare-c12-4-ios-metal-surface-pixels.mjs
+31831d0c667fcc22eabebdba7b919f6ec20efe73df250ad5ebf5a72752219c56  crates/spinon-style-to-render/src/stacking/tests.rs
+5850595820ff919b6ecd59d7f8b57f1a675af18fa5a927ea162e14e507a566b0  crates/spinon-style-to-render/src/stacking/build.rs
+64f38ab1c327e9054df9a17ae4b4f569a40c87a6714c76850d4ccf178007ea37  platforms/ios/Sources/C124RuntimeMatrixProbe.swift
+7e2d0ba3aa0e650fdab6fb38590d2d5c07f1014db93c3b3f1ae4b4b7ac0fbf4f  tools/css-reference/build-c12-4-runtime-matrix.mjs
+a5cdc064dce446a665c5baa8b550148f73ad6c275ec7e5eded62ba3b2fd3cf9a  platforms/ios/Sources/C0410RuntimeGpuDemo.swift
+a63645a1b6dc79482f959777aee4dfe490a23d4ea62c86c866a161fa88886c9b  tools/css-reference/c12-4-ios-metal-surface-pixels.test.mjs
+a76969cb5e4e3d36945900a95d5e2d9e9462a44a2a1c59cddb1eb3fc074cbbc8  tools/css-reference/c12-4-runtime-matrix.test.mjs
+b8581222eff7e5ec92162cd6f16dca8c704dc4203a06397e25ccdfa0429b2106  tools/css-reference/capture-c12-4-android-surface-pixels.mjs
+c7bffd11f0c75b8436fd9b3ff6ab4f31c648f6b229ee0c96c44ab2e479fade3a  platforms/android/app/src/main/java/dev/spinon/bootstrap/C0410RuntimeGpuDemo.java
+cc1f4ebc98965554d4dca7dcd7f6f96216cb87959dc92a99554c84282215d198  crates/spinon-style-to-render/src/stacking/tests/c12_4_multiple_hidden.rs
+d0f2e56359be768c805b49ac6a1d28c527ee2f280ece697df811f9fae96e4742  tools/css-reference/compare-c12-4-multiple-hidden.mjs
+f10d6cbea8073156f474193c6e96c4a58dc08d539d209dabb74e35dfba4aa830  crates/spinon-style-to-render/src/stacking/tests/c12_4_visibility_hidden.rs

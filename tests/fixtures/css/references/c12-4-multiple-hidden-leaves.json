@@ -1,0 +1,125 @@
+{
+  "chromium": "157.0.8103.79",
+  "mobileSourceSha256": "87f1a5bcc33f41d302a107b06f630d425173ae55c0e41ac68a8cb4b8f7cb8a34",
+  "fixtureSha256": "036c0c714c906d88a8a1b370828907d856e9ad24aad44e826b484bc0809e01da",
+  "screenshotSha256": "32971049430154db7fd35e2a49c939a874714dc90a17282777382311b35a9dbe",
+  "block": [
+    [
+      0,
+      0,
+      20,
+      20
+    ],
+    [
+      0,
+      20,
+      30,
+      15
+    ],
+    [
+      0,
+      35,
+      50,
+      10
+    ]
+  ],
+  "dpr": 1,
+  "flex": [
+    [
+      0,
+      0,
+      20,
+      20
+    ],
+    [
+      20,
+      0,
+      30,
+      15
+    ],
+    [
+      50,
+      0,
+      50,
+      10
+    ]
+  ],
+  "hit": "purple",
+  "nodes": [
+    [
+      "purple",
+      [
+        30,
+        30,
+        110,
+        60
+      ],
+      "visible"
+    ],
+    [
+      "hidden-first",
+      [
+        30,
+        30,
+        110,
+        60
+      ],
+      "hidden"
+    ],
+    [
+      "hidden-second",
+      [
+        30,
+        30,
+        110,
+        60
+      ],
+      "hidden"
+    ],
+    [
+      "branch",
+      [
+        20,
+        20,
+        1,
+        1
+      ],
+      "visible"
+    ],
+    [
+      "hidden-third",
+      [
+        30,
+        30,
+        110,
+        60
+      ],
+      "hidden"
+    ]
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "viewport": [
+    320,
+    240
+  ],
+  "samples": [
+    {
+      "fixtureId": "multiple-hidden-leaves",
+      "sampleId": "purple-under-three",
+      "xPixel": 75,
+      "yPixel": 45,
+      "expectedRgba": [
+        128,
+        64,
+        192,
+        255
+      ],
+      "rgba": [
+        128,
+        64,
+        192,
+        255
+      ]
+    }
+  ]
+}

@@ -323,7 +323,10 @@ fn visibility_transition_with_same_geometry_updates_paint_and_hit_test() {
     );
 }
 
-fn has_draw_command(snapshot: &spinon_render::RuntimeRenderSnapshot, node_id: NodeId) -> bool {
+pub(super) fn has_draw_command(
+    snapshot: &spinon_render::RuntimeRenderSnapshot,
+    node_id: NodeId,
+) -> bool {
     snapshot.paint_commands().iter().any(|command| {
         matches!(command, RuntimePaintCommand::DrawBox { index }
             if snapshot.boxes().get(*index).is_some_and(|render_box| render_box.node_id() == node_id))
@@ -435,31 +438,5 @@ fn hidden_visibility_rejects_root_nonleaf_display_none_and_collapse() {
             "width:40px;height:40px;visibility:collapse",
         ],
         &[None, Some(0)],
-    ));
-}
-
-#[test]
-fn hidden_visibility_rejects_more_than_one_empty_leaf_per_document() {
-    visibility_error(render_error(
-        &[
-            "display:block;position:relative;width:120px;height:100px",
-            "width:20px;height:20px;visibility:hidden",
-            "width:20px;height:20px;visibility:hidden",
-        ],
-        &[None, Some(0), Some(0)],
-    ));
-}
-
-#[test]
-fn hidden_visibility_rejects_multiple_empty_leaves_across_branches() {
-    visibility_error(render_error(
-        &[
-            "display:block;position:relative;width:120px;height:100px",
-            "display:block;width:50px;height:40px",
-            "width:20px;height:20px;visibility:hidden",
-            "display:block;width:50px;height:40px",
-            "width:20px;height:20px;visibility:hidden",
-        ],
-        &[None, Some(0), Some(1), Some(0), Some(3)],
     ));
 }

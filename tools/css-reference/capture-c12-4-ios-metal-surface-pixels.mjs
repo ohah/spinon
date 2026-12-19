@@ -19,6 +19,9 @@ import {
   verifyC124MetalSequence,
 } from './compare-c12-4-ios-metal-surface-pixels.mjs';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
+import {
+  reference as extraReference, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
+} from './compare-c12-4-multiple-hidden.mjs';
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const expectedDeviceUDID = 'ACA7BF91-E2D5-4CF7-909A-08D1AD95FF3D';
@@ -97,6 +100,7 @@ async function main() {
   const referenceHash = sha256(referencePath);
   const fixtureHash = sha256(fixturePath);
   const matrix = await buildC124RuntimeMatrix();
+  const extra = verifyMultipleHiddenInput(matrix);
   assert.equal(matrix.summary.cases, 26);
   assert.equal(matrix.summary.nodes, 77);
   assert.equal(matrix.summary.expectedSupported, 22);
@@ -139,6 +143,7 @@ async function main() {
   const logPredicate = [
     'process == "SpinonBootstrap"',
     'AND (eventMessage CONTAINS[c] "SPINON_C124_METAL_"',
+    'OR eventMessage CONTAINS[c] "SPINON_C124_MULTIPLE_HIDDEN"',
     'OR eventMessage CONTAINS[c] "SPINON_C124_VISIBILITY_RECOVERY")',
   ].join(' ');
   const logStream = spawn('xcrun', [
@@ -159,7 +164,7 @@ async function main() {
       const screenshotPath = resolve(evidenceDirectory, `${fixtureCase.caseID}.png`);
       command('xcrun', ['simctl', 'terminate', simulator.udid, bundleID], { allowFailure: true });
       const pixelCaseArgument = fixtureCase.direction === 'matrix'
-        ? 'matrix,display-none-visibility-hidden'
+        ? 'matrix,' + fixtureCase.caseID
         : `${fixtureCase.direction},${fixtureCase.blueOrder},${fixtureCase.redOrder}`;
       const launch = command('xcrun', [
         'simctl', 'launch', '--terminate-running-process', simulator.udid, bundleID,
@@ -168,7 +173,7 @@ async function main() {
       ]);
       writeFileSync(launchPath, `${launch.stdout}${launch.stderr}`);
       const { line, log } = await waitForRun(unifiedLogPath, caseRunID);
-      if (fixtureCase.direction === 'matrix') {
+      if (fixtureCase.caseID === 'display-none-visibility-hidden') {
         assert.ok(log.includes(
           `SPINON_C124_VISIBILITY_RECOVERY status=passed run_id=${caseRunID}`,
         ), 'hidden nonleaf 거부 뒤 같은 iOS host 복구 marker가 없습니다.');
@@ -211,6 +216,11 @@ async function main() {
   });
   const result = {
     ...comparison,
+    multipleHidden: {
+      fixtureSha256: extra.sha256,
+      chromium: extraReference.chromium,
+      ...verifyMultipleHiddenLayout(fullLog, perCaseRunIDs[extra.id]),
+    },
     batchID,
     simulator: {
       name: simulator.name,
@@ -231,7 +241,7 @@ async function main() {
     perCaseRunIDs,
     limitations: [
       'iOS Simulator 결과이며 실제 iPhone GPU 결과가 아니다.',
-      '기존 reverse Flex 8개 표본과 고정 runtime matrix의 display-none-visibility-hidden 표본을 비교했다.',
+      'Flex 8개와 단일 숨김·다중 숨김 각 한 표본을 비교했다.',
       'WPT 적합성 판정, 전체 C12.4 scene, 전체 CSS 지원을 의미하지 않는다.',
     ],
   };
@@ -252,16 +262,16 @@ async function main() {
   writeFileSync(resolve(evidenceDirectory, 'README.md'), [
     '# C12.4 iOS Metal surface 표면 표본',
     '',
-    `- 결과: ${result.comparisonCount}/9 통과, 채널별 허용 오차 0`,
+    `- 결과: ${result.comparisonCount}/${C124_IOS_PIXEL_CASES.length} 통과, 채널별 허용 오차 0`,
     `- 장치: ${simulator.name} · ${simulator.runtime} · ${simulator.udid}`,
     `- 빌드: ${xcode.replaceAll('\n', ' / ')}`,
     '- 각 조합은 새 앱 프로세스에서 V8 fixture를 변경하고 실제 `CAMetalLayer` WGPU surface texture를 복사해 읽었다.',
-    '- matrix 표본은 같은 V8 host에서 hidden nonleaf를 거부한 뒤 leaf로 복구했으며, 해당 장면의 Metal 표본을 비교했다.',
+    '- 단일 숨김 장면에서 잘못된 변경을 거부한 뒤 같은 호스트의 복구를 확인했다. 별도 장면은 숨긴 요소 세 개의 프레임과 페인트 순서를 검사했다.',
     '- 화면 이미지는 case별 `.png`, 원본 통합 로그는 `unified.log`, 비교 결과는 `comparison.json`에 있다.',
-    '- 이 결과는 Simulator의 고정 9개 표본이며 WPT 적합성이나 전체 CSS 지원 증거가 아니다.',
+    '- 이 결과는 Simulator 표본으로 한정하며 WPT 적합성이나 전체 CSS 지원을 판정하지 않는다.',
     '',
   ].join('\n'));
-  process.stdout.write(`iOS Metal surface 표본 9/9 통과 · ${evidenceDirectory}\n`);
+  process.stdout.write(`iOS Metal surface 표본 ${result.comparisonCount}/${C124_IOS_PIXEL_CASES.length} 통과 · ${evidenceDirectory}\n`);
 }
 
 main().catch((error) => {

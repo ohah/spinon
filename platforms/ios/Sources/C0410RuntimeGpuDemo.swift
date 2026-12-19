@@ -12023,12 +12023,13 @@ private struct C124MetalPixelCase {
     let blueOrder: Int
     let redOrder: Int
     let runID: String
-    let isRuntimeMatrixCase: Bool
+    let matrixID: String?
+
+    var isRuntimeMatrixCase: Bool { matrixID != nil }
+    var requiresRecovery: Bool { matrixID == "display-none-visibility-hidden" }
 
     var caseID: String {
-        isRuntimeMatrixCase
-            ? "display-none-visibility-hidden"
-            : "flex-\(direction)-paint-order-\(blueOrder)-\(redOrder)"
+        matrixID ?? "flex-\(direction)-paint-order-\(blueOrder)-\(redOrder)"
     }
 
     var cssSample: (x: Int, y: Int) {
@@ -12037,19 +12038,23 @@ private struct C124MetalPixelCase {
     }
 
     var expectedRGBA: String {
-        if isRuntimeMatrixCase { return "#28a745ff" }
+#if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+        if isRuntimeMatrixCase { return requiresRecovery ? "#28a745ff" : "#8040c0ff" }
+#endif
         let blueOnTop = (direction == "row-reverse" || direction == "column-reverse")
             ? blueOrder == 0 : blueOrder == 1
         return blueOnTop ? "#2866f6ff" : "#e5484dff"
     }
 
     static func parse(arguments: [String]) -> C124MetalPixelCase? {
+#if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
         guard let raw = arguments.first(where: {
             $0.hasPrefix("--spinon-c124-metal-surface-readback=")
         }) else { return nil }
         let fields = String(raw.dropFirst("--spinon-c124-metal-surface-readback=".count))
             .split(separator: ",", omittingEmptySubsequences: false)
         let isRuntimeMatrixCase = fields == ["matrix", "display-none-visibility-hidden"]
+            || fields == ["matrix", "multiple-hidden-leaves"]
         let flexCase: (direction: String, blueOrder: Int, redOrder: Int)? = {
             guard fields.count == 3,
                   ["row", "row-reverse", "column", "column-reverse"].contains(String(fields[0])),
@@ -12071,8 +12076,11 @@ private struct C124MetalPixelCase {
             blueOrder: values.blueOrder,
             redOrder: values.redOrder,
             runID: runID,
-            isRuntimeMatrixCase: isRuntimeMatrixCase
+            matrixID: isRuntimeMatrixCase ? String(fields[1]) : nil
         )
+#else
+        return nil
+#endif
     }
 }
 
@@ -18982,7 +18990,16 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 postStatus("실패 · C12.4 Metal fixture 변경 · \(mutation)")
                 return
             }
-            if pixelCase.isRuntimeMatrixCase {
+#if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+            if pixelCase.matrixID == "multiple-hidden-leaves" {
+                let frames = reportField(mutation, "node_frames_css_px=")
+                let paint = reportField(mutation, "paint_node_order=")
+                let status = reportField(mutation, "status=")
+                let layout = reportField(mutation, "layout=")
+                log("SPINON_C124_MULTIPLE_HIDDEN run_id=\(pixelCase.runID) status=\(status) layout=\(layout) frames=\(frames) paint=\(paint)")
+            }
+#endif
+            if pixelCase.requiresRecovery {
                 let initialRevision = reportField(mutation, "document_revision=")
                 guard UInt64(initialRevision) != nil else {
                     log("SPINON_C124_VISIBILITY_RECOVERY status=failed run_id=\(pixelCase.runID) stage=initial-revision report=\(mutation)")
@@ -21375,7 +21392,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
 #endif
         var c124RecoveryDrawReport: String?
         if let pixelCase = c124MetalPixelCase,
-           pixelCase.isRuntimeMatrixCase,
+           pixelCase.requiresRecovery,
            !c124VisibilityRecoveryComplete {
             guard let initialRevision = c124VisibilityInitialDocumentRevision,
                   let initialRevisionNumber = UInt64(initialRevision) else {

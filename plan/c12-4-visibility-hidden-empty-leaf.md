@@ -1,5 +1,7 @@
 # C12.4 · 빈 div의 가시성
 
+아래는 최초 단일 요소 구현의 검증 기록이다. 두 번째 숨김을 거부하던 조건은 [여러 빈 div의 가시성](c12-4-multiple-hidden-leaves.md)에서 제거했다.
+
 [내부 계약 0058](../spec/internal/0058-c12-4-stacking-context.md)과 [상태 대장](../spec/STATUS.md)에 연결되는 제한 구현의 검증 기준이다. 정리한 범위 밖의 동작은 지원으로 표시하지 않는다.
 
 1. [고정 Chrome 사전 비교](../spec/internal/evidence/c12-4-visibility-hidden-empty-leaf-precomparison-2026-12-18/README.md)에서 숨긴 요소가 차지하는 공간, 배경색과 입력 대상을 확인한다. 별도 26개 장면의 기준은 [인벤토리](../tests/fixtures/css/c12/stacking-context-inventory.json)와 [Chrome 결과](../tests/fixtures/css/references/c12-4-stacking-context-v1.json)다.

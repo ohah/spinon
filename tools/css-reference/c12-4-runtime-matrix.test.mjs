@@ -1,6 +1,42 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
+import {
+  reference, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
+} from './compare-c12-4-multiple-hidden.mjs';
+
+test('추가 표면 입력은 고정 행렬을 유지하며 Chrome에서 확인한 세 요소를 숨긴다', async () => {
+  const matrix = await buildC124RuntimeMatrix();
+  const extra = verifyMultipleHiddenInput(matrix);
+  assert.equal(matrix.cases.some(({ id }) => id === extra.id), false);
+  assert.equal(extra.source.match(/visibility:hidden/g).length, 3);
+  assert.ok(extra.source.includes('refs["branch"].appendChild(element_hidden_third)'));
+  assert.equal(reference.hit, 'purple');
+  assert.deepEqual(reference.samples[0].rgba, extra.samples[0].rgba);
+  const modified = structuredClone(matrix);
+  modified.additionalSurfaceCases[0].source = extra.source.replace('visibility:hidden', 'visibility:visible');
+  assert.throws(() => verifyMultipleHiddenInput(modified), /JavaScript/);
+  extra.sha256 = matrix.inventory.sha256;
+  assert.throws(() => verifyMultipleHiddenInput(matrix), /Chrome 입력/);
+});
+
+test('다중 숨김은 다른 실행, 누락·중복 프레임, 좌표 오류와 잘못 그린 노드를 거부한다', () => {
+  const rects = [[0, 0, 320, 240], [10, 10, 235, 90], ...reference.nodes.map(([, rect]) => rect)];
+  const frames = rects.map(([x, y, width, height], i) =>
+    `${i}:node=${i + 31},x=${x},y=${y},width=${width},height=${height}`);
+  const log = 'SPINON_C124_MULTIPLE_HIDDEN run_id=test status=0 layout=ready frames=['
+    + frames.join(';') + '] paint=[0:31,1:32,2:33,3:36]';
+  assert.equal(verifyMultipleHiddenLayout(log, 'test').frames.length, 7);
+  for (const invalid of [
+    log.replace('test', 'test-old'), log + '\n' + log, log.replace('ready', 'empty'),
+    log.replace('status=0', 'status=-11'), log.replace(';' + frames[6], ''),
+    log.replace('node=35', 'node=34'), log.replace('node=37,x=30', 'node=37,x=0'),
+    log.replace('node=34,x=30', 'node=34,x=NaN'),
+    log.replace('node=31,x=0', 'node=31,x=0x00'), log.replace('node=35,x=30', 'node=35,x=030'),
+    log.replace('3:36', '3:37'), log.replace('3:36', '3:36,4:34'),
+    log.replace('2:33,3:36', '2:36,3:33'),
+  ]) assert.throws(() => verifyMultipleHiddenLayout(invalid, 'test'));
+});
 
 test('C12.4 Android matrix derives all pinned cases and nodes from the inventory', async () => {
   const matrix = await buildC124RuntimeMatrix();

@@ -1,0 +1,50 @@
+{
+  "id": "multiple-hidden-leaves",
+  "nodes": [
+    {
+      "id": "purple",
+      "parentId": null,
+      "style": "position:absolute;left:20px;top:20px;width:110px;height:60px;z-index:1;background-color:#8040c0",
+      "paint": true
+    },
+    {
+      "id": "hidden-first",
+      "parentId": null,
+      "style": "position:absolute;left:20px;top:20px;width:110px;height:60px;z-index:2;visibility:hidden;background-color:#e5484d",
+      "paint": true
+    },
+    {
+      "id": "hidden-second",
+      "parentId": null,
+      "style": "position:absolute;left:20px;top:20px;width:110px;height:60px;z-index:3;visibility:hidden;background-color:#2866f6",
+      "paint": true
+    },
+    {
+      "id": "branch",
+      "parentId": null,
+      "style": "position:absolute;left:10px;top:10px;width:1px;height:1px;z-index:4"
+    },
+    {
+      "id": "hidden-third",
+      "parentId": "branch",
+      "style": "position:absolute;left:10px;top:10px;width:110px;height:60px;visibility:hidden;background-color:#ffcc00",
+      "paint": true
+    }
+  ],
+  "samples": [
+    {
+      "id": "purple-under-three",
+      "xCssPx": 65,
+      "yCssPx": 35,
+      "rgba": [
+        128,
+        64,
+        192,
+        255
+      ],
+      "topToBottom": [
+        "purple"
+      ]
+    }
+  ]
+}

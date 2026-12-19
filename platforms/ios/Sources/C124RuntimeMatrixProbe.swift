@@ -30,6 +30,9 @@ private struct C124MatrixInput: Decodable {
     let schema: String
     let inventory: Inventory
     let cases: [MatrixCase]
+#if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+    let additionalSurfaceCases: [MatrixCase]?
+#endif
     let summary: Summary
 }
 
@@ -65,19 +68,23 @@ enum C124RuntimeMatrixProbe {
     private static let inputName = "c12-4-runtime-matrix-input.json"
 
     static func surfacePixelSource(for caseID: String) throws -> String {
-        guard caseID == "display-none-visibility-hidden" else {
+#if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+        guard ["display-none-visibility-hidden", "multiple-hidden-leaves"].contains(caseID) else {
             throw ProbeError.invalidMatrix
         }
         let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let inputURL = directory.appendingPathComponent(inputName)
         let matrix = try JSONDecoder().decode(C124MatrixInput.self, from: Data(contentsOf: inputURL))
+        let candidates = caseID == "multiple-hidden-leaves"
+            ? (matrix.additionalSurfaceCases ?? []) : matrix.cases
+        let matches = candidates.filter { $0.id == caseID }
         guard matrix.schema == "spinon-css-c12-4-runtime-matrix/v1",
               matrix.cases.count == 26,
               matrix.summary.cases == 26,
               matrix.summary.nodes == 77,
               matrix.summary.expectedSupported == 22,
               matrix.summary.expectedRejected == 4,
-              let fixtureCase = matrix.cases.first(where: { $0.id == caseID }),
+              matches.count == 1, let fixtureCase = matches.first,
               fixtureCase.expected.kind == "supported",
               !fixtureCase.source.isEmpty else {
             throw ProbeError.invalidMatrix
@@ -92,6 +99,9 @@ enum C124RuntimeMatrixProbe {
         })()
         """
         return "\(replaceInitialFixture);\n\(fixtureCase.source)"
+#else
+        throw ProbeError.invalidMatrix
+#endif
     }
 
     static func run(runID: String) {

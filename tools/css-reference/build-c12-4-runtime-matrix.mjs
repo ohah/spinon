@@ -105,7 +105,13 @@ export async function buildC124RuntimeMatrix() {
     throw new Error('C12.4 모바일 matrix 생성 전 inventory의 case/node 수가 바뀌었습니다.');
   }
 
-  const cases = inventory.cases.map((fixtureCase, index) => ({
+  const stage = {
+    x: inventory.layout.originCssPx.x,
+    y: inventory.layout.originCssPx.y,
+    width: inventory.layout.stageWidthCssPx,
+    height: inventory.layout.stageHeightCssPx,
+  };
+  const compileCase = (fixtureCase) => ({
     id: fixtureCase.id,
     expected: expectedRejections[fixtureCase.id] ?? { kind: 'supported' },
     nodeIds: fixtureCase.nodes.map((node) => node.id),
@@ -115,27 +121,24 @@ export async function buildC124RuntimeMatrix() {
       yCssPx,
       rgba,
     })),
-    source: javascriptSource(fixtureCase, {
-      x: inventory.layout.originCssPx.x,
-      y: inventory.layout.originCssPx.y,
-      width: inventory.layout.stageWidthCssPx,
-      height: inventory.layout.stageHeightCssPx,
-      index,
-    }, inventory.stylesheetRules),
+    source: javascriptSource(fixtureCase, stage, inventory.stylesheetRules),
     stylesheetRules: cssRulesForCase(fixtureCase, inventory.stylesheetRules),
-  }));
+  });
+  const cases = inventory.cases.map(compileCase);
+  // 추가 표면 표본은 고정 기하 비교 행렬의 장면·노드 수에 포함하지 않는다.
+  const extraBytes = await readFile(resolve(repositoryRoot, 'tests/fixtures/css/c12/multiple-hidden-leaves.json'));
+  const extra = compileCase(JSON.parse(extraBytes));
+  if (extra.id !== 'multiple-hidden-leaves' || cases.some(({ id }) => id === extra.id)) {
+    throw new Error('C12.4 추가 표면 장면의 식별자가 잘못되었습니다.');
+  }
   const sourceHash = createHash('sha256')
     .update(await readFile(resolve(repositoryRoot, inventoryPath)))
     .digest('hex');
   return {
     schema: 'spinon-css-c12-4-runtime-matrix/v1',
     viewportCssPx: { width: 320, height: 240 },
-    stage: {
-      x: inventory.layout.originCssPx.x,
-      y: inventory.layout.originCssPx.y,
-      width: inventory.layout.stageWidthCssPx,
-      height: inventory.layout.stageHeightCssPx,
-    },
+    stage,
+    additionalSurfaceCases: [{ ...extra, sha256: createHash('sha256').update(extraBytes).digest('hex') }],
     inventory: { path: inventoryPath, sha256: sourceHash },
     cases,
     summary: {

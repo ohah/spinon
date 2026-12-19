@@ -20400,6 +20400,9 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     }
 
     private String evaluateC124SurfaceCase(long host) {
+        if (!BuildConfig.SPINON_C04_RUNTIME_GPU_FIXTURE_TEST) {
+            return "status=-70 C12.4 표면 검증 기능이 꺼져 있습니다";
+        }
         if (!c124SurfaceCaseRequested.matches("[a-z0-9-]{1,80}")
                 || c124SurfaceRunId == null
                 || !c124SurfaceRunId.matches("[A-Za-z0-9_-]{1,80}")) {
@@ -20408,7 +20411,11 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
         try {
             JSONObject matrix = new JSONObject(readAsset("c12-4-runtime-matrix.json"));
             JSONObject stage = matrix.getJSONObject("stage");
-            JSONArray cases = matrix.getJSONArray("cases");
+            boolean multipleHidden = "multiple-hidden-leaves".equals(c124SurfaceCaseRequested);
+            JSONArray cases = matrix.getJSONArray(multipleHidden ? "additionalSurfaceCases" : "cases");
+            if (multipleHidden && cases.length() != 1) {
+                return "status=-73 C12.4 추가 장면이 누락되거나 중복되었습니다";
+            }
             for (int caseIndex = 0; caseIndex < cases.length(); caseIndex++) {
                 JSONObject fixtureCase = cases.getJSONObject(caseIndex);
                 if (!c124SurfaceCaseRequested.equals(fixtureCase.getString("id"))) continue;
@@ -20428,12 +20435,21 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                 c124SurfaceSamples = samples;
                 c124SurfaceOriginXCssPx = stage.getInt("x");
                 c124SurfaceOriginYCssPx = stage.getInt("y");
-                c124SurfaceInventorySha256 = matrix.getJSONObject("inventory").getString("sha256");
+                c124SurfaceInventorySha256 = multipleHidden
+                        ? fixtureCase.getString("sha256")
+                        : matrix.getJSONObject("inventory").getString("sha256");
                 Log.i(TAG, "SPINON_C124_SURFACE_CASE status=selected id="
                         + c124SurfaceCaseRequested + " run_id=" + c124SurfaceRunId
                         + " sample_count=" + samples.size()
                         + " inventory_sha256=" + c124SurfaceInventorySha256);
                 String initial = decode(nativeEvalC124Source(host, fixtureCase.getString("source")));
+                if (multipleHidden) {
+                    Log.i(TAG, "SPINON_C124_MULTIPLE_HIDDEN run_id=" + c124SurfaceRunId
+                            + " status=" + reportField(initial, "status=")
+                            + " layout=" + reportField(initial, "layout=")
+                            + " frames=" + reportField(initial, "node_frames_css_px=")
+                            + " paint=" + reportField(initial, "paint_node_order="));
+                }
                 if (!initial.startsWith("status=0 ")
                         || !"display-none-visibility-hidden".equals(c124SurfaceCaseRequested)) {
                     return initial;

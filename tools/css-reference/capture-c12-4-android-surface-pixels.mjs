@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
+import {
+  reference as extraReference, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
+} from './compare-c12-4-multiple-hidden.mjs';
 import { compareC124AndroidSurfaceCase } from './compare-c12-4-android-surface-pixels.mjs';
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -135,6 +138,7 @@ async function main() {
   assert.equal(adbText(['shell', 'getprop', 'ro.build.version.sdk']), '37', '고정 API 37 AVD가 아닙니다.');
 
   const matrix = await buildC124RuntimeMatrix();
+  const extra = verifyMultipleHiddenInput(matrix);
   const inventory = JSON.parse(await readFile(inventoryPath, 'utf8'));
   const reference = JSON.parse(await readFile(referencePath, 'utf8'));
   const referenceDpr1 = reference.screenshotFiles.find(({ deviceScaleFactor }) => deviceScaleFactor === 1);
@@ -160,16 +164,21 @@ async function main() {
 
   const apk = await readFile(apkPath);
   assert.ok(apk.length > 0, `Android APK가 없습니다: ${apkPath}`);
+  const asset = spawnSync('unzip', ['-p', apkPath, 'assets/c12-4-runtime-matrix.json']);
+  assert.equal(asset.status, 0, 'APK의 C12.4 입력을 읽을 수 없습니다.');
+  assert.deepEqual(asset.stdout, Buffer.from(JSON.stringify(matrix) + '\n'),
+    'APK에 포함된 JavaScript와 현재 검증 입력이 다릅니다.');
   adbText(['install', '-r', apkPath], 60_000);
   await mkdir(dirname(evidenceDirectory), { recursive: true });
   await mkdir(evidenceDirectory, { recursive: false });
 
   const captureResults = [];
   const failures = [];
-  for (const fixtureCase of supportedCases) {
+  for (const fixtureCase of [...supportedCases, extra]) {
+    const isExtra = fixtureCase === extra;
     const fixtureIndex = inventory.cases.findIndex(({ id }) => id === fixtureCase.id);
-    assert.notEqual(fixtureIndex, -1, `${fixtureCase.id}: inventory index가 없습니다.`);
-    const chromeOrigin = {
+    if (!isExtra) assert.notEqual(fixtureIndex, -1, `${fixtureCase.id}: inventory index가 없습니다.`);
+    const chromeOrigin = isExtra ? matrix.stage : {
       x: inventory.layout.originCssPx.x
         + (fixtureIndex % inventory.layout.columns) * inventory.layout.columnStepCssPx,
       y: inventory.layout.originCssPx.y
@@ -217,15 +226,16 @@ async function main() {
         caseId: fixtureCase.id,
         runId: caseRunId,
         fixtureCase,
-        referenceSamples: referenceDpr1.samples,
+        referenceSamples: isExtra ? extraReference.samples : referenceDpr1.samples,
         stage: matrix.stage,
         chromeOrigin,
         viewportCssPx: matrix.viewportCssPx,
-        inventorySha256: matrix.inventory.sha256,
-        tolerance: inventory.comparison.maximumPixelChannelError,
+        inventorySha256: isExtra ? extra.sha256 : matrix.inventory.sha256,
+        tolerance: isExtra ? 0 : inventory.comparison.maximumPixelChannelError,
         expectedDensity: density,
       });
       if (visibilityRecovery) caseResult.visibilityRecovery = visibilityRecovery;
+      if (isExtra) caseResult.layout = verifyMultipleHiddenLayout(log, caseRunId);
       caseResult.pngPath = imageName;
       caseResult.logPath = logName;
       caseResult.renderer = rendererLine(log, fixtureCase.id);
@@ -279,7 +289,7 @@ async function main() {
     caseId === 'display-none-visibility-hidden')?.visibilityRecovery;
   const summary = {
     schema: 'spinon-c12-4-android-surface-pixels/v1',
-    status: failures.length === 0 && captureResults.length === 22
+    status: failures.length === 0 && captureResults.length === supportedCases.length + 1
       && recoveryRecord?.status === 'passed' ? 'matched' : 'mismatch',
     runId: runToken,
     device: {
@@ -295,6 +305,7 @@ async function main() {
       classification: 'Android AVD; simulator-only surface pixel result',
     },
     inputs: {
+      additionalSurface: { id: extra.id, sha256: extra.sha256, chromium: extraReference.chromium },
       inventory: { path: 'tests/fixtures/css/c12/stacking-context-inventory.json', sha256: matrix.inventory.sha256 },
       reference: {
         path: 'tests/fixtures/css/references/c12-4-stacking-context-v1.json',
@@ -308,10 +319,11 @@ async function main() {
         sha256: createHash('sha256').update(apk).digest('hex'),
       },
     },
-    expected: { supportedCases: 22, supportedNodes: 67, samples: 23, rejectedCases: 4 },
+    expected: { supportedCases: 23, supportedNodes: 72, samples: 24, rejectedCases: 4 },
     actual: {
       supportedCases: captureResults.length,
-      supportedNodes: supportedCases.reduce((count, item) => count + item.nodeIds.length, 0),
+      supportedNodes: captureResults.reduce((count, result) =>
+        count + [...supportedCases, extra].find((item) => item.id === result.caseId).nodeIds.length, 0),
       samples: captureResults.reduce((sum, item) => sum + item.samples.length, 0),
       maximumChannelError: Math.max(0, ...captureResults.map(({ maximumChannelError }) => maximumChannelError)),
       visibilityRecovery: recoveryRecord ?? null,
@@ -320,7 +332,7 @@ async function main() {
     failures,
   };
   await writeFile(join(evidenceDirectory, 'comparison.json'), `${JSON.stringify(summary, null, 2)}\n`);
-  process.stdout.write(`${JSON.stringify({ ...summary, captures: `${captureResults.length}/22`, evidenceDirectory }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ ...summary, captures: `${captureResults.length}/${summary.expected.supportedCases}`, evidenceDirectory }, null, 2)}\n`);
   if (summary.status !== 'matched') process.exitCode = 1;
 }
 
