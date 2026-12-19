@@ -4,7 +4,7 @@ use style::properties::LonghandId;
 use super::{
     ComputedStyleProfile, CssCascadeError, CssViewport, StyloDocumentView, compute_cascade,
     runtime_layout::{
-        RUNTIME_FLEX_LAYOUT_AUTHOR_PROPERTIES, first_unsupported_inline_property,
+        RUNTIME_FLEX_LAYOUT_AUTHOR_PROPERTIES, first_unsupported_inline_declaration,
         runtime_flex_wrap_properties,
     },
     runtime_paint::{
@@ -12,6 +12,9 @@ use super::{
     },
 };
 use crate::StylesheetSource;
+use crate::stylesheet_registry::{
+    supports_runtime_visibility_value, supports_runtime_visibility_variable_value,
+};
 
 /// C12.4 Block/Flex 혼합 runtime cascade를 위해 합친 author declaration allowlist입니다.
 pub(super) fn runtime_block_flex_stacking_author_properties() -> Vec<&'static str> {
@@ -62,7 +65,11 @@ pub fn first_unsupported_runtime_block_flex_stacking_inline_property(
     view: &StyloDocumentView,
 ) -> Option<(NodeId, String)> {
     let allowed = runtime_block_flex_stacking_author_properties();
-    first_unsupported_inline_property(view, |property| {
-        property.starts_with("--") || allowed.contains(&property)
+    first_unsupported_inline_declaration(view, |declaration, property| {
+        property.starts_with("--")
+            || (allowed.contains(&property)
+                && (property != "visibility"
+                    || supports_runtime_visibility_value(declaration)
+                    || supports_runtime_visibility_variable_value(declaration)))
     })
 }

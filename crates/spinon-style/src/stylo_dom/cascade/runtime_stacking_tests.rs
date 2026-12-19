@@ -201,6 +201,101 @@ fn stacking_profile_preserves_inherited_hidden_visibility_for_renderer_gate() {
 }
 
 #[test]
+fn stacking_profile_keeps_stylesheet_variable_visibility_as_a_typed_hidden_value() {
+    let fixture = fixture(
+        "display:block;box-sizing:border-box;width:240px;height:120px",
+        "display:block;box-sizing:border-box;width:40px;height:30px",
+    );
+    let css =
+        stylesheet("#child { --leaf-visibility: hidden; visibility: var(--leaf-visibility); }");
+    let snapshot = compute_runtime_block_flex_stacking_cascade_with_stylesheets(
+        &fixture.view,
+        &[css],
+        viewport(),
+        Default::default(),
+    )
+    .unwrap();
+
+    assert_eq!(
+        style_for(&snapshot, fixture.child).stacking_visibility,
+        Some(ComputedCssVisibility::Hidden)
+    );
+}
+
+#[test]
+fn stacking_profile_allows_inline_visibility_variables_for_the_typed_value_gate() {
+    let fixture = fixture(
+        "display:block;box-sizing:border-box;width:240px;height:120px",
+        "display:block;box-sizing:border-box;width:40px;height:30px;--leaf-visibility:hidden;visibility:var(--leaf-visibility)",
+    );
+    assert_eq!(
+        first_unsupported_runtime_block_flex_stacking_inline_property(&fixture.view),
+        None
+    );
+    let snapshot = compute_runtime_block_flex_stacking_cascade_with_stylesheets(
+        &fixture.view,
+        &[],
+        viewport(),
+        Default::default(),
+    )
+    .unwrap();
+
+    assert_eq!(
+        style_for(&snapshot, fixture.child).stacking_visibility,
+        Some(ComputedCssVisibility::Hidden)
+    );
+}
+
+#[test]
+fn stacking_profile_accepts_ascii_case_insensitive_visibility_var_functions() {
+    for function_name in ["var", "Var", "vAr", "vaR", "VAr", "VaR", "vAR", "VAR"] {
+        let inline_fixture = fixture(
+            "display:block;box-sizing:border-box;width:240px;height:120px",
+            &format!(
+                "display:block;box-sizing:border-box;width:40px;height:30px;--leaf-visibility:hidden;visibility:{function_name}(--leaf-visibility)"
+            ),
+        );
+        assert_eq!(
+            first_unsupported_runtime_block_flex_stacking_inline_property(&inline_fixture.view),
+            None,
+            "inline CSS function spelling {function_name}"
+        );
+        let inline_snapshot = compute_runtime_block_flex_stacking_cascade_with_stylesheets(
+            &inline_fixture.view,
+            &[],
+            viewport(),
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(
+            style_for(&inline_snapshot, inline_fixture.child).stacking_visibility,
+            Some(ComputedCssVisibility::Hidden),
+            "inline CSS function spelling {function_name}"
+        );
+
+        let stylesheet_fixture = fixture(
+            "display:block;box-sizing:border-box;width:240px;height:120px",
+            "display:block;box-sizing:border-box;width:40px;height:30px",
+        );
+        let stylesheet_source = format!(
+            "#child {{ --leaf-visibility: hidden; visibility: {function_name}(--leaf-visibility); }}"
+        );
+        let stylesheet_snapshot = compute_runtime_block_flex_stacking_cascade_with_stylesheets(
+            &stylesheet_fixture.view,
+            &[stylesheet(&stylesheet_source)],
+            viewport(),
+            Default::default(),
+        )
+        .unwrap();
+        assert_eq!(
+            style_for(&stylesheet_snapshot, stylesheet_fixture.child).stacking_visibility,
+            Some(ComputedCssVisibility::Hidden),
+            "author stylesheet CSS function spelling {function_name}"
+        );
+    }
+}
+
+#[test]
 fn stacking_profile_accepts_only_declared_inline_values_and_rejects_other_at_rules() {
     let supported = fixture(
         "display:flex;box-sizing:border-box;width:240px;height:120px;--layer:1",

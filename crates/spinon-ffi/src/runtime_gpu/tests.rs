@@ -1,3 +1,5 @@
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
+use super::RUNTIME_CSS_C12_4_STACKING_FIXTURE_SOURCE;
 use super::{
     PresentationScenes, RUNTIME_CSS_C12_2_ABSOLUTE_BLOCK_FIXTURE_SOURCE, RootHtmlPageScaleMapping,
     RuntimeGpuHost, apply_root_html_page_scale, c12_3_fixed_runtime_script,
@@ -6,8 +8,9 @@ use super::{
 use spinon_core::{EnvironmentRevision, HostDocument, StyleRevision};
 use spinon_render::{CssSize, RuntimeRenderKey, RuntimeRenderSnapshot};
 use spinon_runtime::RuntimeUaCascadeKey;
-use std::sync::{Arc, Barrier};
+use std::sync::{Arc, Barrier, mpsc};
 use std::thread;
+use std::time::Duration;
 
 fn empty_scene() -> RuntimeRenderSnapshot {
     let document = HostDocument::new().unwrap();
@@ -24,6 +27,42 @@ fn empty_scene() -> RuntimeRenderSnapshot {
         Vec::new(),
     )
     .unwrap()
+}
+
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
+fn c124_fixture_node_id(
+    snapshot: &spinon_core::HostDocumentSnapshot,
+    id: &str,
+) -> spinon_core::NodeId {
+    use spinon_core::{AttributeName, HostNodeKind};
+
+    let id_attribute = AttributeName::new(None, "id").unwrap();
+    let mut pending = snapshot.root_children().collect::<Vec<_>>();
+    while let Some(handle) = pending.pop() {
+        let Some(node) = snapshot.node(handle) else {
+            continue;
+        };
+        if let HostNodeKind::Element(element) = node.kind()
+            && element
+                .attribute(&id_attribute)
+                .is_some_and(|value| value.to_string_lossy() == id)
+        {
+            return node.id();
+        }
+        if let Some(children) = snapshot.children(handle) {
+            pending.extend(children);
+        }
+    }
+    panic!("C12.4 fixture element {id} not found");
+}
+
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
+fn c124_reported_frame(report: &str, node_id: spinon_core::NodeId) -> [f32; 4] {
+    let (_, _, x, y, width, height) = parse_node_frames(report)
+        .into_iter()
+        .find(|frame| frame.1 == node_id.get())
+        .unwrap_or_else(|| panic!("C12.4 frame for node {node_id} missing: {report}"));
+    [x, y, width, height]
 }
 
 #[test]
@@ -60,7 +99,7 @@ fn render_scene_must_match_the_complete_runtime_key() {
 }
 
 #[test]
-fn new_presentation_sequence_hides_the_old_scene_and_accepts_only_current_publish() {
+fn new_presentation_sequence_keeps_last_scene_and_accepts_only_current_publish() {
     let presentation = PresentationScenes::new();
     let first = presentation.invalidate().unwrap();
     assert!(presentation.publish(first, empty_scene()));
@@ -74,11 +113,141 @@ fn new_presentation_sequence_hides_the_old_scene_and_accepts_only_current_publis
     assert!(!presentation.publish(first, empty_scene()));
     let (draw_sequence, current) = presentation.lock_current();
     assert_eq!(draw_sequence, second);
-    assert!(current.is_none());
+    assert_eq!(current.as_ref().unwrap().sequence, first);
     drop(current);
 
-    assert!(presentation.publish(second, empty_scene()));
+    let replacement = empty_scene();
+    let replacement_key = replacement.key();
+    assert!(presentation.publish(second, replacement));
     assert_eq!(presentation.sequence(), second);
+    let (draw_sequence, current) = presentation.lock_current();
+    assert_eq!(draw_sequence, second);
+    assert_eq!(current.as_ref().unwrap().sequence, second);
+    assert_eq!(current.as_ref().unwrap().snapshot.key(), replacement_key);
+}
+
+#[test]
+fn invalidation_between_publish_checks_restores_the_last_good_scene() {
+    let presentation = Arc::new(PresentationScenes::new());
+    let first_sequence = presentation.invalidate().unwrap();
+    assert!(presentation.publish(first_sequence, empty_scene()));
+
+    let first_snapshot = {
+        let (_, current) = presentation.lock_current();
+        Arc::clone(&current.as_ref().unwrap().snapshot)
+    };
+    let second_sequence = presentation.invalidate().unwrap();
+    let barrier = Arc::new(Barrier::new(2));
+    let publisher = {
+        let presentation = Arc::clone(&presentation);
+        let barrier = Arc::clone(&barrier);
+        thread::spawn(move || {
+            presentation.publish_with_interleaved_action_for_test(
+                second_sequence,
+                empty_scene(),
+                || {
+                    barrier.wait();
+                    barrier.wait();
+                },
+            )
+        })
+    };
+    let invalidator = {
+        let presentation = Arc::clone(&presentation);
+        let barrier = Arc::clone(&barrier);
+        thread::spawn(move || {
+            barrier.wait();
+            let sequence = presentation.invalidate().unwrap();
+            barrier.wait();
+            sequence
+        })
+    };
+
+    assert!(!publisher.join().unwrap());
+    assert_eq!(invalidator.join().unwrap(), second_sequence + 1);
+    assert_eq!(presentation.sequence(), second_sequence + 1);
+
+    let (draw_sequence, current) = presentation.lock_current();
+    assert_eq!(draw_sequence, second_sequence + 1);
+    let current = current.as_ref().unwrap();
+    assert_eq!(current.sequence, first_sequence);
+    assert!(Arc::ptr_eq(&current.snapshot, &first_snapshot));
+}
+
+#[test]
+fn surface_present_commit_holds_the_invalidation_gate_and_rejects_stale_draws() {
+    let presentation = PresentationScenes::new();
+    let current_sequence = presentation.invalidate().unwrap();
+    let mut present_calls = 0;
+    assert!(presentation.present_if_current(current_sequence, || {
+        assert!(presentation.present_commit_gate_is_held_for_test());
+        present_calls += 1;
+    }));
+    assert_eq!(present_calls, 1);
+
+    let next_sequence = presentation.invalidate().unwrap();
+    let mut stale_present_calls = 0;
+    assert!(!presentation.present_if_current(current_sequence, || {
+        stale_present_calls += 1;
+    }));
+    assert_eq!(stale_present_calls, 0);
+    assert!(presentation.present_if_current(next_sequence, || {
+        assert!(presentation.present_commit_gate_is_held_for_test());
+        present_calls += 1;
+    }));
+    assert_eq!(present_calls, 2);
+}
+
+#[test]
+fn invalidation_waits_for_an_in_flight_surface_present_commit() {
+    let presentation = Arc::new(PresentationScenes::new());
+    let current_sequence = presentation.invalidate().unwrap();
+    let (present_entered_tx, present_entered_rx) = mpsc::channel();
+    let (release_present_tx, release_present_rx) = mpsc::channel();
+    let (gate_contended_tx, gate_contended_rx) = mpsc::channel();
+    let (invalidation_done_tx, invalidation_done_rx) = mpsc::channel();
+    let present_thread = {
+        let presentation = Arc::clone(&presentation);
+        thread::spawn(move || {
+            let accepted = presentation.present_if_current(current_sequence, || {
+                present_entered_tx.send(()).unwrap();
+                release_present_rx.recv().unwrap();
+            });
+            assert!(accepted);
+        })
+    };
+
+    present_entered_rx
+        .recv_timeout(Duration::from_secs(1))
+        .expect("present callback should acquire the commit gate");
+    let invalidation_thread = {
+        let presentation = Arc::clone(&presentation);
+        thread::spawn(move || {
+            assert!(presentation.present_commit_gate_is_held_for_test());
+            gate_contended_tx.send(()).unwrap();
+            let sequence = presentation.invalidate().unwrap();
+            invalidation_done_tx.send(sequence).unwrap();
+        })
+    };
+
+    gate_contended_rx
+        .recv_timeout(Duration::from_secs(1))
+        .expect("invalidation thread should observe the present commit gate as held");
+    assert!(matches!(
+        invalidation_done_rx.recv_timeout(Duration::from_millis(25)),
+        Err(mpsc::RecvTimeoutError::Timeout)
+    ));
+    assert_eq!(presentation.sequence(), current_sequence);
+
+    release_present_tx.send(()).unwrap();
+    present_thread.join().unwrap();
+    assert_eq!(
+        invalidation_done_rx
+            .recv_timeout(Duration::from_secs(1))
+            .expect("invalidation should complete after present releases the gate"),
+        current_sequence + 1
+    );
+    invalidation_thread.join().unwrap();
 }
 
 #[test]
@@ -474,6 +643,135 @@ fn invalidation_winning_a_publish_race_rejects_the_stale_scene() {
     assert!(!publisher.join().unwrap());
     let (_, current) = presentation.lock_current();
     assert!(current.is_none());
+}
+
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
+#[test]
+#[ignore = "Rust test host cannot initialize the V8 isolate; execute the equivalent same-session flow on Android/iOS runtime matrices"]
+fn c124_hidden_leaf_hit_test_and_same_host_last_good_recovery() {
+    let (host, _) = RuntimeGpuHost::new_c12_4_stacking_fixture().unwrap();
+    const TIMEOUT_MS: u64 = 10_000;
+    host.set_environment(320.0, 240.0, 1.0, false, TIMEOUT_MS)
+        .unwrap();
+    let initial_report = host
+        .eval(RUNTIME_CSS_C12_4_STACKING_FIXTURE_SOURCE, TIMEOUT_MS)
+        .unwrap();
+    let initial_document = host
+        .session
+        .snapshot_document_for_runtime_fixture()
+        .unwrap();
+    let hidden_node = c124_fixture_node_id(&initial_document, "c124-auto-child-two");
+    let visible_node = c124_fixture_node_id(&initial_document, "c124-auto-sibling-one");
+    let initial_frame = c124_reported_frame(&initial_report, hidden_node);
+    {
+        let (_, current) = host.presentation.lock_current();
+        let scene = &current.as_ref().expect("initial scene").snapshot;
+        assert_eq!(
+            scene
+                .hit_test_css_point(60.0, 60.0)
+                .expect("initial overlap target")
+                .node_id(),
+            hidden_node
+        );
+    }
+
+    let hidden_report = host
+        .eval(
+            "globalThis.spinonC124NodeRefs['c124-auto-child-two'].setAttribute('style', globalThis.spinonC124NodeRefs['c124-auto-child-two'].getAttribute('style') + ';visibility:hidden'); 'hidden';",
+            TIMEOUT_MS,
+        )
+        .unwrap();
+    assert_eq!(
+        c124_reported_frame(&hidden_report, hidden_node),
+        initial_frame
+    );
+    let (hidden_sequence, hidden_scene) = {
+        let (sequence, current) = host.presentation.lock_current();
+        let published = current.as_ref().expect("hidden scene published");
+        assert_eq!(published.sequence, sequence);
+        assert!(
+            published
+                .snapshot
+                .boxes()
+                .iter()
+                .all(|render_box| render_box.node_id() != hidden_node)
+        );
+        assert_eq!(
+            published
+                .snapshot
+                .hit_test_css_point(60.0, 60.0)
+                .expect("visible sibling remains the overlap target")
+                .node_id(),
+            visible_node
+        );
+        (sequence, Arc::clone(&published.snapshot))
+    };
+
+    let rejected = host.eval(
+        "const hidden = globalThis.spinonC124NodeRefs['c124-auto-child-two']; const badChild = document.createElement('div'); badChild.setAttribute('id', 'c124-invalid-hidden-child'); hidden.appendChild(badChild); 'invalid';",
+        TIMEOUT_MS,
+    );
+    let (_, current) = host.presentation.lock_current();
+    assert!(
+        rejected.is_err(),
+        "a hidden non-leaf revision must be rejected"
+    );
+    let retained = current
+        .as_ref()
+        .expect("last-good hidden scene remains published after rejection");
+    assert_eq!(retained.sequence, hidden_sequence);
+    assert!(Arc::ptr_eq(&retained.snapshot, &hidden_scene));
+    drop(current);
+
+    host.eval(
+        "const hidden = globalThis.spinonC124NodeRefs['c124-auto-child-two']; hidden.removeChild(hidden.firstChild); 'recovered';",
+        TIMEOUT_MS,
+    )
+    .unwrap();
+    let (recovered_sequence, recovered_scene) = {
+        let (sequence, current) = host.presentation.lock_current();
+        let published = current.as_ref().expect("valid revision is recovered");
+        assert!(sequence > hidden_sequence);
+        assert_eq!(published.sequence, sequence);
+        assert!(!Arc::ptr_eq(&published.snapshot, &hidden_scene));
+        (sequence, Arc::clone(&published.snapshot))
+    };
+    assert!(recovered_sequence > hidden_sequence);
+    assert_eq!(
+        recovered_scene
+            .hit_test_css_point(60.0, 60.0)
+            .expect("hidden leaf remains excluded after recovery")
+            .node_id(),
+        visible_node
+    );
+
+    let visible_report = host
+        .eval(
+            "globalThis.spinonC124NodeRefs['c124-auto-child-two'].setAttribute('style', 'position:absolute;left:0;top:0;width:100px;height:70px;--c124-level:2;z-index:var(--c124-level);background-color:#38bdf8;visibility:visible'); 'visible';",
+            TIMEOUT_MS,
+        )
+        .unwrap();
+    let visible_frame = c124_reported_frame(&visible_report, hidden_node);
+    assert_eq!(visible_frame, initial_frame);
+    let (_, current) = host.presentation.lock_current();
+    let visible_scene = &current.as_ref().expect("visible scene published").snapshot;
+    let visible_box = visible_scene
+        .boxes()
+        .iter()
+        .find(|render_box| render_box.node_id() == hidden_node)
+        .expect("visible leaf is restored to the render snapshot");
+    let frame = visible_box.frame_css_px();
+    assert_eq!(
+        [frame.x(), frame.y(), frame.width(), frame.height()],
+        visible_frame
+    );
+    assert_eq!(
+        visible_scene
+            .hit_test_css_point(60.0, 60.0)
+            .expect("visible leaf wins the same-geometry overlap")
+            .node_id(),
+        hidden_node
+    );
 }
 
 #[cfg(target_os = "macos")]

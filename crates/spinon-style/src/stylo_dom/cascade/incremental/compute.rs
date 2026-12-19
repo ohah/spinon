@@ -348,7 +348,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
         ComputedStyleProfile::RuntimeBlockFlexStackingV1 => {
             allowed_author_properties.and_then(|allowed| {
                 registry.first_unsupported_runtime_layered_registered_properties_author_feature(
-                    allowed, true,
+                    allowed, true, true,
                 )
             })
         }
@@ -357,7 +357,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
         | ComputedStyleProfile::RuntimeBlockFlexScrollGestureV1 => allowed_author_properties
             .and_then(|allowed| {
                 registry.first_unsupported_runtime_layered_registered_properties_author_feature(
-                    allowed, true,
+                    allowed, true, false,
                 )
             }),
         ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 => allowed_author_properties

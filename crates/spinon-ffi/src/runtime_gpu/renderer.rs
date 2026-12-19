@@ -272,7 +272,9 @@ impl RuntimeGpuHost {
             ),
         )?;
         #[cfg(any(
-            feature = "c12-4-metal-surface-readback-test",
+            feature = "c04-12-root-html-block-paint-fixture-test",
+            feature = "c04-12-root-html-text-paint-fixture-test",
+            feature = "c12-4-metal-surface-readback-fixture-test",
             feature = "c11-grid-metal-surface-pixels-test",
             feature = "c13-1-overflow-clip-fixture-test",
             feature = "c13-2-scroll-fixture-test",
@@ -289,7 +291,9 @@ impl RuntimeGpuHost {
             RuntimeRenderer::initialize_uikit_surface(pending, width, height)?
         };
         #[cfg(not(any(
-            feature = "c12-4-metal-surface-readback-test",
+            feature = "c04-12-root-html-block-paint-fixture-test",
+            feature = "c04-12-root-html-text-paint-fixture-test",
+            feature = "c12-4-metal-surface-readback-fixture-test",
             feature = "c11-grid-metal-surface-pixels-test",
             feature = "c13-1-overflow-clip-fixture-test",
             feature = "c13-2-scroll-fixture-test",
@@ -348,6 +352,15 @@ impl RuntimeGpuHost {
 
     pub(super) fn draw(&self) -> Result<String, (i32, String)> {
         let (sequence, scene) = self.presentation.lock_current();
+        if scene
+            .as_ref()
+            .is_some_and(|published| published.sequence > sequence)
+        {
+            return Err((
+                ERR_STALE,
+                "현재 presentation sequence보다 새 장면이 먼저 게시됐습니다".to_owned(),
+            ));
+        }
         let snapshot = scene.as_ref().map(|published| published.snapshot.as_ref());
         #[cfg(feature = "c04-runtime-gpu-fixture-test")]
         let c114_visibility_collapse_white_clear =
@@ -404,9 +417,12 @@ impl RuntimeGpuHost {
             root_html_text_paint_sample_points = Some(points);
         }
         let presented = renderer
-            .draw_if_with_srgb_clear_color(snapshot, clear_color, || {
-                self.presentation_sequence() == sequence
-            })
+            .draw_if_with_srgb_clear_color_and_present_commit(
+                snapshot,
+                clear_color,
+                &|| self.presentation_sequence() == sequence,
+                |present| self.presentation.present_if_current(sequence, present),
+            )
             .map_err(|error| (ERR_LAYOUT, error.to_string()))?;
         let surface_texture_size = renderer.last_surface_texture_size();
         let image_draw_count = renderer.last_image_draw_count();
@@ -509,7 +525,9 @@ impl RuntimeGpuHost {
     }
 
     #[cfg(any(
-        feature = "c12-4-metal-surface-readback-test",
+        feature = "c04-12-root-html-block-paint-fixture-test",
+        feature = "c04-12-root-html-text-paint-fixture-test",
+        feature = "c12-4-metal-surface-readback-fixture-test",
         feature = "c11-grid-metal-surface-pixels-test",
         feature = "c13-1-overflow-clip-fixture-test",
         feature = "c13-2-scroll-fixture-test",

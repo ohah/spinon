@@ -300,8 +300,9 @@ fn display_none_subtrees_are_omitted_and_nonvisible_visibility_fails_closed() {
         &[
             "display:block;position:relative;width:120px;height:100px;background-color:#111111",
             "visibility:hidden;width:40px;height:40px;background-color:#ff0000",
+            "visibility:visible;width:10px;height:10px;background-color:#00ff00",
         ],
-        &[None, Some(0)],
+        &[None, Some(0), Some(1)],
     )
     .unwrap_err();
     assert!(matches!(

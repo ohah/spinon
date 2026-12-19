@@ -326,7 +326,6 @@ for fixture_flag in \
   "${SPINON_ENABLE_C11_2_3_GRID_FIXTURE_TEST:-0}" \
   "${SPINON_ENABLE_C04_12_ROOT_HTML_BLOCK_PAINT_FIXTURE_TEST:-0}" \
   "${SPINON_ENABLE_C04_12_ROOT_HTML_TEXT_PAINT_FIXTURE_TEST:-0}" \
-  "${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST:-0}" \
   "${SPINON_ENABLE_C124_WORKER_STACK_RESIDENCY_TEST:-0}" \
   "${SPINON_ENABLE_C11_GRID_METAL_SURFACE_PIXELS_TEST:-0}" \
   "$c131_fixture_flag" \
@@ -502,11 +501,13 @@ fi
 
 if command -v mise >/dev/null 2>&1; then
   mise exec -- bun run bundle:bootstrap
-  build_spinon_ffi mise exec -- env CARGO_PROFILE_RELEASE_PANIC=abort cargo build --locked --release --target aarch64-linux-android -p spinon-ffi
+  mise_cargo="$(mise which cargo)"
+  mise_rustc="$(mise which rustc)"
+  build_spinon_ffi mise exec -- env CARGO_PROFILE_RELEASE_PANIC=abort RUSTC="$mise_rustc" "$mise_cargo" build --locked --release --target aarch64-linux-android -p spinon-ffi
   if [[ "${SPINON_ENABLE_S04_ANDROID_FIXTURE:-0}" == "1" ]]; then
-    mise exec -- cargo build --manifest-path "$repo_root/spikes/wgpu-backend/Cargo.toml" --locked --release --target aarch64-linux-android --features s04-android-fixture
+    mise exec -- env RUSTC="$mise_rustc" "$mise_cargo" build --manifest-path "$repo_root/spikes/wgpu-backend/Cargo.toml" --locked --release --target aarch64-linux-android --features s04-android-fixture
   else
-    mise exec -- cargo build --manifest-path "$repo_root/spikes/wgpu-backend/Cargo.toml" --locked --release --target aarch64-linux-android
+    mise exec -- env RUSTC="$mise_rustc" "$mise_cargo" build --manifest-path "$repo_root/spikes/wgpu-backend/Cargo.toml" --locked --release --target aarch64-linux-android
   fi
 else
   bun run bundle:bootstrap

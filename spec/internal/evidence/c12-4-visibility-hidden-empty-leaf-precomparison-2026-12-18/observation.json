@@ -1,0 +1,47 @@
+{
+  "schema": "spinon-c12-4-visibility-hidden-empty-leaf-precomparison/v1",
+  "status": "observed",
+  "oracle": {
+    "product": "Google Chrome for Testing",
+    "version": "154.0.8037.98",
+    "platform": "mac-arm64",
+    "archiveUrl": "https://storage.googleapis.com/chrome-for-testing-public/154.0.8037.98/mac-arm64/chrome-mac-arm64.zip",
+    "archiveMd5Base64": "OdraPnrNT3oifiXMberwFw==",
+    "archiveSha256": "11ac3ed96e3a6e4466ff0d69cc48e396aa39fd99295cda2a4971645d81376562",
+    "executableSha256": "b4f2b8ada050743057cc123f9fe4a025644548731f624d715381264b6d6c08d5",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "session": "agent-browser over localhost CDP"
+  },
+  "input": {
+    "fixture": "tests/fixtures/css/c12/visibility-hidden-empty-leaf.html",
+    "fixtureSha256": "ee8554c0770f8de370acd0fffec4f4c913c7c7fede6412d58d5494be3f03a7aa",
+    "viewportCssPx": [120, 80],
+    "deviceScaleFactor": 1,
+    "screenshot": "chrome-154-viewport.png",
+    "screenshotSha256": "cd9b5a592869a21dad055320d6aa5b5e7942e7a110ecd253555c85f70f11de98",
+    "screenshotPixels": [120, 80]
+  },
+  "observations": {
+    "hidden": {
+      "computedVisibility": "hidden",
+      "rectCssPx": [8, 8, 40, 40],
+      "centerPixel": [17, 17, 17],
+      "elementFromPointAtCenter": "root"
+    },
+    "visible": {
+      "computedVisibility": "visible",
+      "rectCssPx": [64, 8, 40, 40],
+      "centerPixel": [0, 255, 0],
+      "elementFromPointAtCenter": "visible"
+    },
+    "rootCenterControl": {
+      "pixel": [17, 17, 17]
+    }
+  },
+  "limits": [
+    "Chrome oracle 관측이며 Spinon 구현 결과가 아니다.",
+    "이 CFT 실행 파일과 과거 branded Google Chrome 154 실행 파일은 같은 배포 artifact가 아니다.",
+    "elementsFromPoint/elementFromPoint 값은 paint-order 보조 관측이다.",
+    "WPT나 전체 CSS visibility 적합성을 검증하지 않는다."
+  ]
+}

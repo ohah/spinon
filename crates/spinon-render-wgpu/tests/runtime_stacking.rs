@@ -6,7 +6,8 @@ mod macos {
         AttributeName, DocumentChangeBatch, DocumentOperation, HostDocument, HostParent, OwnerId,
     };
     use spinon_style::{
-        CssMediaEnvironment, CssViewport, StyloDocumentView,
+        ComputedStyleProfile, CssMediaEnvironment, CssViewport, StyloDocumentView,
+        compute_c19_box_paint_opacity_cascade_with_stylesheets,
         compute_runtime_block_flex_stacking_cascade_with_stylesheets,
     };
     use spinon_style_to_layout::compute_runtime_style_layout;
@@ -181,11 +182,34 @@ mod macos {
             viewport,
             Default::default(),
         )
-        .expect("C19.2 cascade");
+        .expect("C12.4 cascade");
+        assert_eq!(
+            styles.profile,
+            ComputedStyleProfile::RuntimeBlockFlexStackingV1
+        );
         let layout = compute_runtime_style_layout(&snapshot, nodes[0], styles, viewport)
-            .expect("C19.2 layout");
+            .expect("C12.4 layout");
         let current =
             CurrentLayoutInputs::for_host_document(&snapshot, Default::default(), viewport);
+        assert!(matches!(
+            build_runtime_render_snapshot(&snapshot, nodes[0], &layout, current),
+            Err(spinon_style_to_render::StyleRenderError::UnsupportedComputedValue {
+                node,
+                property: "opacity",
+                ..
+            }) if node == nodes[1].id()
+        ));
+
+        let styles = compute_c19_box_paint_opacity_cascade_with_stylesheets(
+            &view,
+            &[],
+            viewport,
+            Default::default(),
+        )
+        .expect("C19.2 cascade");
+        assert_eq!(styles.profile, ComputedStyleProfile::C19BoxPaintOpacityV1);
+        let layout = compute_runtime_style_layout(&snapshot, nodes[0], styles, viewport)
+            .expect("C19.2 layout");
         let scene = build_runtime_render_snapshot(&snapshot, nodes[0], &layout, current)
             .expect("C19.2 render snapshot");
         let samples = readback_runtime_scene_samples(&scene, 120, 80, &[(10, 10), (45, 10)])

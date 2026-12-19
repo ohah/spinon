@@ -14,12 +14,10 @@ c04-runtime-ua-cascade-fixture-test = []
 c04-12-root-html-fixture-test = ["dep:spinon-core", "dep:spinon-render-wgpu"]
 c04-12-root-html-block-paint-fixture-test = [
     "c04-runtime-gpu-fixture-test",
-    "c12-4-metal-surface-readback-test",
     "spinon-runtime/c04-12-root-html-block-paint-fixture-test",
 ]
 c04-12-root-html-text-paint-fixture-test = [
     "c04-runtime-gpu-fixture-test",
-    "c12-4-metal-surface-readback-test",
     "c04-12-root-html-block-paint-fixture-test",
     "spinon-runtime/c04-12-root-html-text-paint-fixture-test",
 ]
@@ -39,7 +37,7 @@ c11-1-root-html-column-flow-mixed-cross-axis-fixture-test = [
     "spinon-runtime/c11-1-grid-column-flow-mixed-cross-axis-fixture-test",
 ]
 c04-runtime-gpu-test-hooks = ["c04-runtime-gpu-fixture-test", "spinon-render-wgpu/test-hooks"]
-c12-4-metal-surface-readback-test = ["c04-runtime-gpu-fixture-test"]
+c12-4-metal-surface-readback-fixture-test = ["c04-runtime-gpu-fixture-test"]
 c11-grid-metal-surface-pixels-test = ["c04-runtime-gpu-fixture-test"]
 c12-4-worker-stack-residency-test = ["c04-runtime-gpu-fixture-test", "spinon-runtime/c12-4-worker-stack-residency-test"]
 c13-1-overflow-clip-fixture-test = ["c04-runtime-gpu-fixture-test", "dep:sha2"]

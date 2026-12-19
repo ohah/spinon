@@ -20,6 +20,8 @@ use backend::{android_auto_backend_order, backend_from_abi, choose_sdr_format, c
 pub(crate) mod paint_commands;
 mod precise_compositor;
 use paint_commands::OpacityGroupRenderer;
+mod presentation;
+use presentation::submit_and_present_frame;
 mod surface_readback;
 
 /// 내부 WGPU surface 진단에서 읽은 단일 색상 표본입니다.
@@ -445,6 +447,30 @@ impl RuntimeRenderer {
         clear_color_srgb: [u8; 4],
         is_current: impl Fn() -> bool,
     ) -> Result<bool, RuntimeRendererError> {
+        self.draw_if_with_srgb_clear_color_and_present_commit(
+            scene,
+            clear_color_srgb,
+            &is_current,
+            |present| {
+                if is_current() {
+                    present();
+                    true
+                } else {
+                    false
+                }
+            },
+        )
+    }
+
+    /// 지정한 색으로 그리고, 호출자가 동기화한 commit 구간 안에서만 surface를 present합니다.
+    #[doc(hidden)]
+    pub fn draw_if_with_srgb_clear_color_and_present_commit(
+        &mut self,
+        scene: Option<&RuntimeRenderSnapshot>,
+        clear_color_srgb: [u8; 4],
+        is_current: &impl Fn() -> bool,
+        present_if_current: impl FnOnce(&mut dyn FnMut()) -> bool,
+    ) -> Result<bool, RuntimeRendererError> {
         if !self.surface_configured {
             return Err(RuntimeRendererError::Surface(
                 "WGPU surface가 아직 구성되지 않았습니다".to_owned(),
@@ -641,8 +667,27 @@ impl RuntimeRenderer {
             },
             None => None,
         };
-        let submission = self.queue.submit([encoder.finish()]);
-        if !is_current() {
+        let queue = &self.queue;
+        let commit = submit_and_present_frame(
+            queue,
+            encoder.finish(),
+            frame,
+            is_current,
+            present_if_current,
+            |frame| queue.present(frame),
+            || {},
+        );
+        let submission = commit.submission;
+        if commit.present_gate_accepted != commit.did_present {
+            discard_surface_pixel_samples(
+                &mut self.pending_surface_pixel_samples,
+                &mut self.last_surface_pixel_samples,
+            );
+            return Err(RuntimeRendererError::InvalidArgument(
+                "surface commit gate 결과와 present callback 실행이 일치하지 않습니다",
+            ));
+        }
+        if !commit.current_after_submit {
             if readback.is_some() {
                 discard_surface_pixel_samples(
                     &mut self.pending_surface_pixel_samples,
@@ -651,7 +696,15 @@ impl RuntimeRenderer {
             }
             return Ok(false);
         }
-        self.queue.present(frame);
+        if !commit.present_gate_accepted {
+            if readback.is_some() {
+                discard_surface_pixel_samples(
+                    &mut self.pending_surface_pixel_samples,
+                    &mut self.last_surface_pixel_samples,
+                );
+            }
+            return Ok(false);
+        }
         if let Some(readback) = readback {
             let samples = match surface_readback::map_samples(&self.device, &submission, readback) {
                 Ok(samples) => samples,
@@ -760,6 +813,9 @@ pub(crate) fn create_pipeline(
     })
 }
 
+#[cfg(test)]
+#[path = "renderer/surface_commit_tests.rs"]
+mod surface_commit_tests;
 #[cfg(test)]
 #[path = "renderer/tests.rs"]
 mod tests;

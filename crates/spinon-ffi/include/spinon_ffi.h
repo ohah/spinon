@@ -534,8 +534,8 @@ int32_t spinon_runtime_gpu_host_request_c11_4_grid_surface_pixels_for_test(
     SpinonRuntimeGpuHost *host, const uint32_t *sample_xy, size_t sample_count,
     char *output, size_t output_capacity);
 #endif
-#if defined(SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST) && \
-    SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST
+#if defined(SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST) && \
+    SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST
 /* iOS 시뮬레이터 전용 Metal 표면 진단 host입니다. */
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_c12_4_surface_readback_fixture(
     char *output, size_t output_capacity);
@@ -780,8 +780,8 @@ int32_t spinon_runtime_gpu_host_draw(SpinonRuntimeGpuHost *host,
                                      char *output, size_t output_capacity);
 #if defined(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST) && \
     SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST && \
-    defined(SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST) && \
-    SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST
+    defined(SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST) && \
+    SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST
 int32_t spinon_runtime_gpu_host_request_c12_4_surface_pixel_for_test(
     SpinonRuntimeGpuHost *host, uint32_t x, uint32_t y, char *output,
     size_t output_capacity);

@@ -346,6 +346,41 @@ fn scroll_gesture_profile_stays_physical_and_c131_allowlist_stays_unchanged() {
 }
 
 #[test]
+fn scroll_gesture_profile_rejects_visibility_variables_in_both_input_paths() {
+    for function_name in ["var", "vaR", "vAr", "vAR", "Var", "VaR", "VAr", "VAR"] {
+        let inline = fixture(
+            "display:block;width:240px;height:120px",
+            &format!(
+                "display:block;width:40px;height:30px;--leaf-visibility:hidden;visibility:{function_name}(--leaf-visibility)"
+            ),
+        );
+        assert_eq!(
+            first_unsupported_runtime_block_flex_scroll_gesture_inline_property(&inline.view),
+            Some((inline.child, "visibility".to_owned()))
+        );
+
+        let stylesheet_fixture = fixture(
+            "display:block;width:240px;height:120px",
+            "display:block;width:40px;height:30px",
+        );
+        let error = compute_runtime_block_flex_scroll_gesture_cascade_with_stylesheets(
+            &stylesheet_fixture.view,
+            &[stylesheet(&format!(
+                "#child {{ --leaf-visibility: hidden; visibility: {function_name}(--leaf-visibility); }}"
+            ))],
+            viewport(),
+            Default::default(),
+        )
+        .expect_err("C13.3 must reject visibility variables from author stylesheets");
+        assert!(matches!(
+            error,
+            super::CssCascadeError::UnsupportedAuthorCss { feature, .. }
+                if feature == "지원하지 않는 CSS 선언 visibility 값"
+        ));
+    }
+}
+
+#[test]
 fn scroll_gesture_preference_is_isolated_from_concurrent_legacy_style_parsing() {
     let scroll_profile = thread::spawn(|| {
         for _ in 0..8 {

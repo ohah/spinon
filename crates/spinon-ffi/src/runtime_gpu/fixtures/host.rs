@@ -339,7 +339,7 @@ impl RuntimeGpuHost {
             .css_worker_stack_residency_sample_json_for_test()
     }
 
-    #[cfg(feature = "c12-4-metal-surface-readback-test")]
+    #[cfg(feature = "c12-4-metal-surface-readback-fixture-test")]
     pub(in crate::runtime_gpu) fn new_c12_4_surface_readback_fixture()
     -> Result<(Self, String), String> {
         let (mut host, report) = Self::new_c12_4_stacking_fixture()?;

@@ -1,0 +1,88 @@
+{
+  "android": {
+    "status": "matched",
+    "platform": "Android API 37.1 simulator (16 KB page size)",
+    "cases": 26,
+    "supportedCases": 22,
+    "rejectedCases": 4,
+    "comparedNodes": 66,
+    "comparedHitTestObservations": 21,
+    "maximumAbsoluteErrorCssPx": 0,
+    "toleranceCssPx": 0.5,
+    "worstField": null,
+    "auxiliaryPaintOrderDifferences": [],
+    "mismatches": [],
+    "apk": {
+      "path": "platforms/android/app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 89591342,
+      "sha256": "e7ccdd07f36696220c80b34207de5ad16849bdb1f5224adf019a127d0fa9fdcd"
+    },
+    "renderer": "Android AVD; simulator-only surface pixel result",
+    "recovery": {
+      "status": "passed",
+      "run_id": "c124-20261219T215507409Z-78b3b314_display-none-visibility-hidden",
+      "invalid_status": "-11",
+      "initial_revision": "26",
+      "retained_draw_revision": "26",
+      "recovered_revision": "30"
+    }
+  },
+  "ios": {
+    "status": "matched",
+    "platform": "iPhone · iOS 26.2 Simulator",
+    "cases": 26,
+    "supportedCases": 22,
+    "rejectedCases": 4,
+    "comparedNodes": 66,
+    "comparedHitTestObservations": 21,
+    "maximumAbsoluteErrorCssPx": 0,
+    "toleranceCssPx": 0.5,
+    "worstField": null,
+    "auxiliaryPaintOrderDifferences": [],
+    "mismatches": [],
+    "runID": "c124-ios-matrix-20261219T220633954Z-6520077f",
+    "binarySHA256": "185f7ad4a88a22ebd4cf07c972626c5124f0862bf2309f21b2c15f23bffbdf69",
+    "recovery": {
+      "status": "passed",
+      "run_id": "c124-ios-20261219T221257913Z-9c36d9b6-display-none-visibility-hidden-cd54b6",
+      "invalid_status": "-11",
+      "initial_revision": "77",
+      "retained_draw_revision": "77",
+      "recovered_revision": "81"
+    }
+  },
+  "iosMetal": {
+    "batchID": "c124-ios-20261219T221257913Z-9c36d9b6",
+    "binarySHA256": "81f8fc916fd1cc24bfc881b2650b1bc49dd4b8843aaf20d14a00718983dfac6b",
+    "samples": 9,
+    "inputs": {
+      "referenceSha256": "0fd023da34b8488fd6da6330d720b3c2b5af0ece2fe4a0e670a9b140fb0b93ba",
+      "fixtureSha256": "0e28db166cc11208054aff9f44b57b999779d5bb64eee4de3ce4160498da4d22",
+      "matrixInputSha256": "89deeb06e0e4add79949fd64a622c51edda85c6e2549504bab64ef6d456639fc",
+      "inventorySha256": "f7890fdab13afb896fa9678be192f1829aae43ef0eef197ca879aa78f8bdc6aa",
+      "chromeReferenceBrowserVersion": "Chrome/154.0.8037.98"
+    }
+  },
+  "sourceManifestSHA256": "9de2ca9691df6bf8f86277f6b2916160cdb212848f7155f53d215eeddc44e5df",
+  "sourceBase": "5389dbb5799f424f29bae6ee0a4dc7a4d8e8b4a5",
+  "preCommentSHA256": {
+    "crates/spinon-ffi/src/runtime_gpu/presentation.rs": "52e52a1a4faf8e935b5bcc77f15904c45e533f049ea86525ddc2f407ee9e24e0"
+  },
+  "prePairRefactorSHA256": {
+    "crates/spinon-ffi/src/runtime_gpu/ffi/fixtures/c12_4.rs": "b0755491459ce0a0ca7834a5fae8029a6a1a22352962d50bdf7cf512485f83bd"
+  },
+  "iosInitialFailure": {
+    "binarySHA256": "b8a25220ec3e7715b8eb1975eeb939e3bee93fc502ec41844a3e6c5e0b93ae29",
+    "logSHA256": "87873c082a2a42d8956aca1595010b2bac18586d92b59dae742e4ab90501aad0"
+  },
+  "artifacts": {
+    "ios-pixels.json": "0fb80feaf5f5f294a817daca18520e549710a8535142a2a4fe752ca619537e56",
+    "ios-matrix.json": "f9e479cd7706904a2bfdbc4144c52767f6cbb3922b2f4f1d5064dda83bc93fc2",
+    "cargo-inspection.json": "8e9e30bc65386e8d252d961f2ffaf6914177faede7075a6c3615ca6ed43ee590",
+    "android-matrix.log": "c7a8e3c4a765e96f63858f5cc49a864761f472270e4194f44fd9249b3d4636a2",
+    "android-pixels.json": "de4dd99c6016689c05243d7cca4e3d463186c459ec64aecf3c39b1a895c58696",
+    "android-hidden.png": "86aba478ff7ca5193f5eb49b686689672f1ab97087446133faaefa2ae44212b9",
+    "ios-initial-failure.log": "0bd5857eef998199870542862c51b2a21cf9d62e13d03d1181fe720f996a6749",
+    "ios-metal.log": "d8cf8487797481f0440ffcaef977c7a0aa54396401fd2c79989c9ca9d2952a68"
+  }
+}

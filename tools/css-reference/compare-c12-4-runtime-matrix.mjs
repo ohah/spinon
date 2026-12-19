@@ -29,8 +29,8 @@ if (evidenceText.trimStart().startsWith('{')) {
   assert.equal(iosCapture.status, 'matched', 'iOS runtime matrix가 완료되지 않았습니다.');
   assert.equal(iosCapture.cases, 26, 'iOS matrix summary의 case 수가 다릅니다.');
   assert.equal(iosCapture.nodes, 77, 'iOS matrix summary의 node 수가 다릅니다.');
-  assert.equal(iosCapture.expectedReady, 21, 'iOS matrix 지원 기대 수가 다릅니다.');
-  assert.equal(iosCapture.expectedRejected, 5, 'iOS matrix 거부 기대 수가 다릅니다.');
+  assert.equal(iosCapture.expectedReady, 22, 'iOS matrix 지원 기대 수가 다릅니다.');
+  assert.equal(iosCapture.expectedRejected, 4, 'iOS matrix 거부 기대 수가 다릅니다.');
   assert.equal(iosCapture.matched, 26, 'iOS matrix 기대 결과 일치 수가 다릅니다.');
   assert.equal(iosCapture.results.length, 26, 'iOS matrix 개별 결과 수가 다릅니다.');
 }
@@ -137,7 +137,8 @@ for (let caseIndex = 0; caseIndex < inventory.cases.length; caseIndex += 1) {
 
   const observedFrames = parseFrames(runtimeCase.report, fixtureCase.id);
   const generatedStyleElements = expectedCaseById.get(fixtureCase.id).stylesheetRules.length > 0 ? 1 : 0;
-  assert.equal(observedFrames.length, fixtureCase.nodes.length + 2 + generatedStyleElements,
+  const expectedFrameCount = fixtureCase.nodes.length + 2 + generatedStyleElements;
+  assert.equal(observedFrames.length, expectedFrameCount,
     `${fixtureCase.id}: root/stage/style을 포함한 frame 개수가 다릅니다.`);
   assert.equal(new Set(observedFrames.map(({ nodeId }) => nodeId)).size, observedFrames.length,
     `${fixtureCase.id}: runtime frame node ID가 중복되었습니다.`);
@@ -149,6 +150,17 @@ for (let caseIndex = 0; caseIndex < inventory.cases.length; caseIndex += 1) {
     const expectedNodeId = nodeIndex + 3;
     assert.equal(referenceNode.id, expectedNode.id, `${fixtureCase.id}: Chromium node 순서가 다릅니다.`);
     const actual = observedFrameByNodeId.get(expectedNodeId);
+    if (!referenceNode.hasLayoutBox) {
+      assert.ok(actual,
+        `${fixtureCase.id}/${expectedNode.id}: layout box가 없는 node의 zero-frame sentinel이 없습니다.`);
+      for (const field of ['x', 'y', 'width', 'height']) {
+        assert.equal(actual[field], 0,
+          `${fixtureCase.id}/${expectedNode.id}: layout box가 없는 node의 ${field} sentinel이 0이 아닙니다.`);
+      }
+      assert.equal(paintRankByNodeId.has(expectedNodeId), false,
+        `${fixtureCase.id}/${expectedNode.id}: Chromium에 layout box가 없는 node가 paint order에 있습니다.`);
+      continue;
+    }
     assert.ok(actual, `${fixtureCase.id}/${expectedNode.id}: Android frame이 없습니다.`);
     for (const field of ['x', 'y', 'width', 'height']) {
       const offset = field === 'x' ? inventory.layout.originCssPx.x
@@ -170,6 +182,26 @@ for (let caseIndex = 0; caseIndex < inventory.cases.length; caseIndex += 1) {
       }
     }
     comparedNodes += 1;
+  }
+
+  if (fixtureCase.id === 'display-none-visibility-hidden') {
+    const hiddenNodeIndex = fixtureCase.nodes.findIndex(({ id }) => id === 'c124-hidden-top');
+    const displayNoneNodeIndex = fixtureCase.nodes.findIndex(({ id }) => id === 'c124-none-top');
+    assert.notEqual(hiddenNodeIndex, -1, 'hidden leaf reference node가 없습니다.');
+    assert.notEqual(displayNoneNodeIndex, -1, 'display-none sibling reference node가 없습니다.');
+    const hiddenNodeId = hiddenNodeIndex + 3;
+    const displayNoneNodeId = displayNoneNodeIndex + 3;
+    assert.ok(observedFrameByNodeId.has(hiddenNodeId), 'hidden leaf layout frame이 없습니다.');
+    assert.equal(paintRankByNodeId.has(hiddenNodeId), false, 'hidden leaf가 paint order에 있습니다.');
+    const displayNoneFrame = observedFrameByNodeId.get(displayNoneNodeId);
+    assert.ok(displayNoneFrame, 'display-none sibling의 zero-frame sentinel이 없습니다.');
+    assert.deepEqual(
+      [displayNoneFrame.x, displayNoneFrame.y, displayNoneFrame.width, displayNoneFrame.height],
+      [0, 0, 0, 0],
+      'display-none sibling의 sentinel geometry가 0이 아닙니다.',
+    );
+    assert.equal(paintRankByNodeId.has(displayNoneNodeId), false,
+      'display-none sibling이 paint order에 있습니다.');
   }
 
   for (const sample of referenceCase.samples) {
@@ -205,7 +237,7 @@ const summaryLine = iosCapture
     + ` matched=${iosCapture.matched}`
   : evidenceText.split(/\r?\n/).find((line) => line.includes('SPINON_C124_MATRIX_SUMMARY '));
 assert.ok(summaryLine, 'Android runtime matrix summary가 없습니다.');
-assert.match(summaryLine, /status=matched cases=26 nodes=77 expected_ready=21 expected_rejected=5 matched=26/);
+assert.match(summaryLine, /status=matched cases=26 nodes=77 expected_ready=22 expected_rejected=4 matched=26/);
 assert.equal(runtimeCases.size, 26);
 process.stdout.write(`${JSON.stringify({
   status: mismatchDetails.length === 0 ? 'matched' : 'mismatch',

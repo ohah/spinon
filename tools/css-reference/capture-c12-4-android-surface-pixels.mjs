@@ -22,14 +22,14 @@ const inventoryPath = resolve(repositoryRoot, 'tests/fixtures/css/c12/stacking-c
 const referencePath = resolve(repositoryRoot,
   'tests/fixtures/css/references/c12-4-stacking-context-v1.json');
 
-function adbText(args, timeout = 15_000) {
+function adbText(args, timeout = 15_000, allowFailure = false) {
   const result = spawnSync(adb, ['-s', serial, ...args], {
     cwd: repositoryRoot,
     encoding: 'utf8',
     timeout,
     maxBuffer: 16 * 1024 * 1024,
   });
-  if (result.error || result.status !== 0) {
+  if (result.error || (!allowFailure && result.status !== 0)) {
     throw new Error(`adb ${args.join(' ')} 실패: ${result.error?.message ?? result.stderr}`);
   }
   return result.stdout.trim();
@@ -67,7 +67,7 @@ function wait(milliseconds) {
 
 function currentPid() {
   for (let attempt = 0; attempt < 40; attempt += 1) {
-    const result = adbText(['shell', 'pidof', packageName]);
+    const result = adbText(['shell', 'pidof', packageName], 15_000, true);
     const pid = result.split(/\s+/).find(Boolean);
     if (pid) return pid;
     wait(100);
@@ -75,19 +75,51 @@ function currentPid() {
   throw new Error(`${packageName} 프로세스가 시작되지 않았습니다.`);
 }
 
+function waitForProcessExit() {
+  const startedAt = Date.now();
+  const observations = [];
+  while (Date.now() - startedAt < 5_000) {
+    const output = adbText(['shell', 'pidof', packageName], 2_000, true);
+    const pid = output.split(/\s+/).find(Boolean) ?? null;
+    observations.push({ elapsedMs: Date.now() - startedAt, pid });
+    if (pid === null) return { passed: true, observations };
+    wait(100);
+  }
+  const error = new Error(`${packageName} 프로세스가 force-stop 뒤 종료되지 않았습니다.`);
+  error.processExitObservations = observations;
+  throw error;
+}
+
 function logsForPid(pid) {
   return adbText(['logcat', '-d', `--pid=${pid}`, '-s', 'SpinonBootstrap:I'], 10_000);
 }
 
-function waitForCapture(pid, caseId, caseRunId) {
+function waitForCapture(pid, caseId, caseRunId, expectedPixelCount) {
   for (let attempt = 0; attempt < 160; attempt += 1) {
     const log = logsForPid(pid);
     const errorPrefix = `SPINON_C124_SURFACE_CAPTURE status=error run_id=${caseRunId}`;
-    if (log.includes(errorPrefix)) throw new Error(`${caseId}: PixelCopy 실패 기록이 있습니다.\n${log}`);
-    if (log.includes(`SPINON_C124_SURFACE_CAPTURE status=ok run_id=${caseRunId}`)) return log;
+    if (log.includes('SPINON_ROOT_HTML_DEFAULT_APP_ROUTE source=index.html')
+        && !log.includes(`SPINON_C124_SURFACE_CASE status=selected id=${caseId} run_id=${caseRunId}`)) {
+      const error = new Error(`${caseId}: 앱이 fixture extra 없이 기본 route로 시작했습니다.\n${log}`);
+      error.captureLog = log;
+      throw error;
+    }
+    if (log.includes(errorPrefix)) {
+      const error = new Error(`${caseId}: PixelCopy 실패 기록이 있습니다.\n${log}`);
+      error.captureLog = log;
+      throw error;
+    }
+    const captureSucceeded = log.includes(
+      `SPINON_C124_SURFACE_CAPTURE status=ok run_id=${caseRunId}`);
+    const pixelLogCount = log.split(/\r?\n/).filter((line) =>
+      line.includes(`SPINON_C124_SURFACE_PIXEL run_id=${caseRunId} case=${caseId} `)).length;
+    if (captureSucceeded && pixelLogCount >= expectedPixelCount) return log;
     wait(250);
   }
-  throw new Error(`${caseId}: 40초 안에 PixelCopy 성공을 받지 못했습니다.\n${logsForPid(pid)}`);
+  const log = logsForPid(pid);
+  const error = new Error(`${caseId}: 40초 안에 PixelCopy 성공을 받지 못했습니다.\n${log}`);
+  error.captureLog = log;
+  throw error;
 }
 
 function rendererLine(log, caseId) {
@@ -111,8 +143,8 @@ async function main() {
     createHash('sha256').update(await readFile(inventoryPath)).digest('hex'),
     'runtime matrix inventory hash가 입력과 다릅니다.');
   const supportedCases = matrix.cases.filter(({ expected }) => expected.kind === 'supported');
-  assert.equal(supportedCases.length, 21, '지원 surface case 수가 바뀌었습니다. 계획을 먼저 갱신하세요.');
-  assert.equal(supportedCases.reduce((count, item) => count + item.samples.length, 0), 22,
+  assert.equal(supportedCases.length, 22, '지원 surface case 수가 바뀌었습니다. 계획을 먼저 갱신하세요.');
+  assert.equal(supportedCases.reduce((count, item) => count + item.samples.length, 0), 23,
     '지원 surface 표본 수가 바뀌었습니다. 계획을 먼저 갱신하세요.');
 
   const emulatorModel = adbText(['shell', 'getprop', 'ro.product.model']);
@@ -146,16 +178,33 @@ async function main() {
     const caseRunId = `${runToken}_${fixtureCase.id}`;
     const imageName = `${fixtureCase.id}.png`;
     const logName = `${fixtureCase.id}.log`;
+    let visibilityRecovery = null;
+    let forceStopOutput = null;
+    let processExitWait = null;
+    let startOutput = null;
+    let launchedPid = null;
+    let captureLog = '';
     try {
-      adbText(['shell', 'am', 'force-stop', packageName]);
-      const start = adbText([
-        'shell', 'am', 'start', '-W', '-n', component,
+      forceStopOutput = adbText(['shell', 'am', 'force-stop', packageName]);
+      processExitWait = waitForProcessExit();
+      startOutput = adbText([
+        'shell', 'am', 'start', '-W', '-f', '0x10000000', '--activity-clear-task', '-n', component,
         '--es', 'spinon_c124_surface_case', fixtureCase.id,
         '--es', 'spinon_c124_surface_run_id', caseRunId,
       ], 20_000);
-      assert.match(start, /Status:\s*ok/, `${fixtureCase.id}: Android Activity가 시작되지 않았습니다.`);
-      const pid = currentPid();
-      const log = waitForCapture(pid, fixtureCase.id, caseRunId);
+      assert.match(startOutput, /Status:\s*ok/, `${fixtureCase.id}: Android Activity가 시작되지 않았습니다.`);
+      assert.match(startOutput, /flg=0x10008000\b/,
+        `${fixtureCase.id}: 시작된 Intent에 NEW_TASK | CLEAR_TASK가 없습니다.\n${startOutput}`);
+      launchedPid = currentPid();
+      const log = waitForCapture(
+        launchedPid, fixtureCase.id, caseRunId, fixtureCase.samples.length);
+      captureLog = log;
+      if (fixtureCase.id === 'display-none-visibility-hidden') {
+        assert.ok(log.includes(
+          `SPINON_C124_VISIBILITY_RECOVERY status=passed run_id=${caseRunId}`,
+        ), 'hidden nonleaf 거부 뒤 같은 Android host 복구 marker가 없습니다.');
+        visibilityRecovery = { status: 'passed', runId: caseRunId };
+      }
       await writeFile(join(evidenceDirectory, logName), `${log}\n`);
       const image = adbBinary([
         'exec-out', 'run-as', packageName, 'cat',
@@ -176,22 +225,62 @@ async function main() {
         tolerance: inventory.comparison.maximumPixelChannelError,
         expectedDensity: density,
       });
+      if (visibilityRecovery) caseResult.visibilityRecovery = visibilityRecovery;
       caseResult.pngPath = imageName;
       caseResult.logPath = logName;
       caseResult.renderer = rendererLine(log, fixtureCase.id);
       captureResults.push(caseResult);
+      await writeFile(join(evidenceDirectory, `${fixtureCase.id}.launch.json`), `${JSON.stringify({
+        runId: caseRunId,
+        forceStopOutput,
+        processExitWait,
+        amStartOutput: startOutput,
+        pid: launchedPid,
+        routeSelected: log.includes(
+          `SPINON_C124_SURFACE_CASE status=selected id=${fixtureCase.id} run_id=${caseRunId}`),
+        pixelCopySucceeded: log.includes(
+          `SPINON_C124_SURFACE_CAPTURE status=ok run_id=${caseRunId}`),
+      }, null, 2)}\n`);
       process.stdout.write(`통과 ${fixtureCase.id}: ${caseResult.samples.length}개 표본, 최대 채널 오차 ${caseResult.maximumChannelError}\n`);
     } catch (error) {
       const failure = `${fixtureCase.id}: ${error instanceof Error ? error.message : String(error)}`;
       failures.push(failure);
       await writeFile(join(evidenceDirectory, `${fixtureCase.id}.failure.txt`), `${failure}\n`);
+      captureLog = error?.captureLog ?? captureLog;
+      let activityState = '';
+      try {
+        activityState = adbText(['shell', 'dumpsys', 'activity', 'activities'])
+          .split(/\r?\n/)
+          .filter((line) => /ResumedActivity|topResumedActivity|mResumedActivity|MainActivity|Hist  #/.test(line))
+          .join('\n');
+      } catch (activityError) {
+        activityState = `activity 상태 조회 실패: ${activityError instanceof Error ? activityError.message : String(activityError)}`;
+      }
+      await writeFile(join(evidenceDirectory, `${fixtureCase.id}.launch.json`), `${JSON.stringify({
+        runId: caseRunId,
+        forceStopOutput,
+        processExitWait: error?.processExitObservations ?? processExitWait,
+        amStartOutput: startOutput,
+        pid: launchedPid,
+        routeSelected: captureLog.includes(
+          `SPINON_C124_SURFACE_CASE status=selected id=${fixtureCase.id} run_id=${caseRunId}`),
+        pixelCopySucceeded: captureLog.includes(
+          `SPINON_C124_SURFACE_CAPTURE status=ok run_id=${caseRunId}`),
+        pixelCopyFailed: captureLog.includes(
+          `SPINON_C124_SURFACE_CAPTURE status=error run_id=${caseRunId}`),
+        activityState,
+      }, null, 2)}\n`);
+      if (captureLog) await writeFile(join(evidenceDirectory, `${fixtureCase.id}.log`), `${captureLog}\n`);
       process.stderr.write(`실패 ${failure}\n`);
     }
   }
 
+  const recoveryRecord = captureResults.find(({ caseId }) =>
+    caseId === 'display-none-visibility-hidden')?.visibilityRecovery;
   const summary = {
     schema: 'spinon-c12-4-android-surface-pixels/v1',
-    status: failures.length === 0 && captureResults.length === 21 ? 'matched' : 'mismatch',
+    status: failures.length === 0 && captureResults.length === 22
+      && recoveryRecord?.status === 'passed' ? 'matched' : 'mismatch',
     runId: runToken,
     device: {
       serial,
@@ -219,17 +308,19 @@ async function main() {
         sha256: createHash('sha256').update(apk).digest('hex'),
       },
     },
-    expected: { supportedCases: 21, supportedNodes: 64, samples: 22, rejectedCases: 5 },
+    expected: { supportedCases: 22, supportedNodes: 67, samples: 23, rejectedCases: 4 },
     actual: {
       supportedCases: captureResults.length,
+      supportedNodes: supportedCases.reduce((count, item) => count + item.nodeIds.length, 0),
       samples: captureResults.reduce((sum, item) => sum + item.samples.length, 0),
       maximumChannelError: Math.max(0, ...captureResults.map(({ maximumChannelError }) => maximumChannelError)),
+      visibilityRecovery: recoveryRecord ?? null,
     },
     captures: captureResults,
     failures,
   };
   await writeFile(join(evidenceDirectory, 'comparison.json'), `${JSON.stringify(summary, null, 2)}\n`);
-  process.stdout.write(`${JSON.stringify({ ...summary, captures: `${captureResults.length}/21`, evidenceDirectory }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ ...summary, captures: `${captureResults.length}/22`, evidenceDirectory }, null, 2)}\n`);
   if (summary.status !== 'matched') process.exitCode = 1;
 }
 

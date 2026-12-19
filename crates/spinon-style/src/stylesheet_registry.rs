@@ -13,6 +13,7 @@ pub(crate) use css_profile::{
     is_invalid_root_html_named_grid_declaration_diagnostic,
     is_invalid_root_html_negative_fraction_track_diagnostic,
     supports_runtime_visibility_collapse_value, supports_runtime_visibility_value,
+    supports_runtime_visibility_variable_value,
 };
 
 use cssparser::SourceLocation;
@@ -360,11 +361,13 @@ impl StylesheetRegistry {
         &self,
         allowed_properties: &[&str],
         allow_background_color: bool,
+        allow_visibility_variables: bool,
     ) -> Option<(String, String)> {
         css_profile::first_unsupported_runtime_layered_registered_properties_author_feature(
             self,
             allowed_properties,
             allow_background_color,
+            allow_visibility_variables,
         )
     }
 

@@ -3,13 +3,17 @@ use style::properties::LonghandId;
 
 use super::{
     ComputedStyleProfile, CssCascadeError, CssViewport, StyloDocumentView, compute_cascade,
-    runtime_layout::{RUNTIME_FLEX_LAYOUT_AUTHOR_PROPERTIES, runtime_flex_wrap_properties},
+    runtime_layout::{
+        RUNTIME_FLEX_LAYOUT_AUTHOR_PROPERTIES, first_unsupported_inline_declaration,
+        runtime_flex_wrap_properties,
+    },
     runtime_paint::{
         RUNTIME_BLOCK_POSITIONING_AUTHOR_PROPERTIES, runtime_block_positioning_properties,
     },
     runtime_stacking::runtime_block_flex_stacking_author_properties,
 };
 use crate::StylesheetSource;
+use crate::stylesheet_registry::supports_runtime_visibility_value;
 
 pub(super) fn runtime_block_flex_overflow_clip_properties() -> Vec<(&'static str, LonghandId)> {
     let mut properties = runtime_flex_wrap_properties();
@@ -90,11 +94,12 @@ pub fn first_unsupported_runtime_block_flex_overflow_clip_inline_property(
     view: &StyloDocumentView,
 ) -> Option<(NodeId, String)> {
     let allowed = runtime_block_flex_overflow_clip_author_properties();
-    super::runtime_layout::first_unsupported_inline_property(view, |property| {
-        property.starts_with("--")
+    first_unsupported_inline_declaration(view, |declaration, property| {
+        let allowed = property.starts_with("--")
             || RUNTIME_FLEX_LAYOUT_AUTHOR_PROPERTIES.contains(&property)
             || RUNTIME_BLOCK_POSITIONING_AUTHOR_PROPERTIES.contains(&property)
             || ["z-index", "visibility"].contains(&property)
-            || allowed.contains(&property)
+            || allowed.contains(&property);
+        allowed && (property != "visibility" || supports_runtime_visibility_value(declaration))
     })
 }

@@ -64,6 +64,36 @@ enum C124RuntimeMatrixProbe {
     private static let logger = Logger(subsystem: "dev.spinon.bootstrap", category: "c124-matrix")
     private static let inputName = "c12-4-runtime-matrix-input.json"
 
+    static func surfacePixelSource(for caseID: String) throws -> String {
+        guard caseID == "display-none-visibility-hidden" else {
+            throw ProbeError.invalidMatrix
+        }
+        let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let inputURL = directory.appendingPathComponent(inputName)
+        let matrix = try JSONDecoder().decode(C124MatrixInput.self, from: Data(contentsOf: inputURL))
+        guard matrix.schema == "spinon-css-c12-4-runtime-matrix/v1",
+              matrix.cases.count == 26,
+              matrix.summary.cases == 26,
+              matrix.summary.nodes == 77,
+              matrix.summary.expectedSupported == 22,
+              matrix.summary.expectedRejected == 4,
+              let fixtureCase = matrix.cases.first(where: { $0.id == caseID }),
+              fixtureCase.expected.kind == "supported",
+              !fixtureCase.source.isEmpty else {
+            throw ProbeError.invalidMatrix
+        }
+
+        let replaceInitialFixture = """
+        (() => {
+          const root = globalThis.spinonC124NodeRefs?.['c124-root'];
+          if (!root) throw new Error('C12.4 initial fixture root is missing');
+          document.removeChild(root);
+          return true;
+        })()
+        """
+        return "\(replaceInitialFixture);\n\(fixtureCase.source)"
+    }
+
     static func run(runID: String) {
         guard runID.range(of: "^[A-Za-z0-9_-]{1,80}$", options: .regularExpression) != nil else {
             logger.error("SPINON_C124_IOS_MATRIX status=error reason=invalid-run-id")
@@ -81,8 +111,8 @@ enum C124RuntimeMatrixProbe {
                   matrix.cases.count == 26,
                   matrix.summary.cases == 26,
                   matrix.summary.nodes == 77,
-                  matrix.summary.expectedSupported == 21,
-                  matrix.summary.expectedRejected == 5,
+                  matrix.summary.expectedSupported == 22,
+                  matrix.summary.expectedRejected == 4,
                   Set(matrix.cases.map(\.id)).count == 26 else {
                 throw ProbeError.invalidMatrix
             }

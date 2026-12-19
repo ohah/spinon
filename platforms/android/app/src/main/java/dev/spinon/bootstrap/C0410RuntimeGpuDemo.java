@@ -17631,6 +17631,8 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     private int c124SurfaceOriginXCssPx;
     private int c124SurfaceOriginYCssPx;
     private String c124SurfaceInventorySha256 = "";
+    private String c124SurfaceInitialDocumentRevision = "";
+    private boolean c124VisibilityRecoveryComplete;
     private volatile List<SurfaceViewPixelCapture.Sample> c131CompactSurfaceSamples = List.of();
     private volatile Map<String, String> c131CompactSurfaceExpectedRgba = Collections.emptyMap();
     private volatile List<SurfaceViewPixelCapture.Sample> c131StackingDescendantClipSamples = List.of();
@@ -20431,7 +20433,17 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                         + c124SurfaceCaseRequested + " run_id=" + c124SurfaceRunId
                         + " sample_count=" + samples.size()
                         + " inventory_sha256=" + c124SurfaceInventorySha256);
-                return decode(nativeEvalC124Source(host, fixtureCase.getString("source")));
+                String initial = decode(nativeEvalC124Source(host, fixtureCase.getString("source")));
+                if (!initial.startsWith("status=0 ")
+                        || !"display-none-visibility-hidden".equals(c124SurfaceCaseRequested)) {
+                    return initial;
+                }
+                c124SurfaceInitialDocumentRevision = reportField(initial, "document_revision=");
+                if (c124SurfaceInitialDocumentRevision.isEmpty()) {
+                    return "status=-75 C12.4 초기 scene revision이 없습니다";
+                }
+                c124VisibilityRecoveryComplete = false;
+                return initial;
             }
             return "status=-73 C12.4 surface case가 matrix에 없습니다";
         } catch (Exception error) {
@@ -20452,6 +20464,12 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             c124SurfaceCaptureStarted = true;
             width = surfaceWidth;
             height = surfaceHeight;
+        }
+        if ("display-none-visibility-hidden".equals(c124SurfaceCaseRequested)
+                && !c124VisibilityRecoveryComplete
+                && !runC124VisibilityRecovery(hostHandle, renderer)) {
+            postStatus("실패 · C12.4 PixelCopy 전에 마지막 정상 scene 유지 확인 실패");
+            return;
         }
         File captureDirectory = new File(activity.getCacheDir(), "c124-surface-captures");
         File output = new File(captureDirectory,
@@ -20489,6 +20507,81 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                     }
                     postStatus("C12.4 surface pixel " + result.pixels.size() + "개 캡처 완료");
                 });
+    }
+
+    private boolean runC124VisibilityRecovery(long host, long renderer) {
+        if (host == 0 || renderer == 0 || c124SurfaceInitialDocumentRevision.isEmpty()) {
+            Log.e(TAG, "SPINON_C124_VISIBILITY_RECOVERY status=failed run_id="
+                    + c124SurfaceRunId + " stage=initial-state host=" + host
+                    + " renderer=" + renderer
+                    + " initial_revision=" + c124SurfaceInitialDocumentRevision);
+            return false;
+        }
+        final long initialRevision;
+        try {
+            initialRevision = Long.parseLong(c124SurfaceInitialDocumentRevision);
+        } catch (NumberFormatException error) {
+            Log.e(TAG, "SPINON_C124_VISIBILITY_RECOVERY status=failed run_id="
+                    + c124SurfaceRunId + " stage=initial-revision");
+            return false;
+        }
+        String invalid = decode(nativeEvalC124Source(host,
+                "(() => {"
+                        + "const hidden = globalThis.spinonC124MatrixNodeRefs['c124-hidden-top'];"
+                        + "if (!hidden) throw new Error('C12.4 matrix hidden leaf is missing');"
+                        + "const child = document.createElement('div');"
+                        + "child.setAttribute('style', 'width:4px;height:4px');"
+                        + "hidden.appendChild(child);"
+                        + "globalThis.__spinonC124RecoveryChild = child;"
+                        + "return 'SPINON_C124_INVALID_HIDDEN_NONLEAF';"
+                        + "})()"));
+        boolean rejected = !invalid.startsWith("status=0 ")
+                && "-11".equals(reportField(invalid, "status="))
+                && invalid.contains("property=Some(\"visibility\")");
+        if (!rejected) {
+            Log.e(TAG, "SPINON_C124_VISIBILITY_RECOVERY status=failed run_id="
+                    + c124SurfaceRunId + " stage=expected-rejection report=" + invalid);
+            return false;
+        }
+
+        String retainedDraw = decode(nativeDrawSurface(renderer));
+        String retainedRevision = reportField(retainedDraw, "document_revision=");
+        boolean retainedPreviousScene = retainedDraw.startsWith("status=0 ")
+                && c124SurfaceInitialDocumentRevision.equals(retainedRevision);
+        if (!retainedPreviousScene) {
+            Log.e(TAG, "SPINON_C124_VISIBILITY_RECOVERY status=failed run_id="
+                    + c124SurfaceRunId + " stage=retained-draw invalid_status="
+                    + reportField(invalid, "status=") + " initial_revision="
+                    + c124SurfaceInitialDocumentRevision + " retained_draw_revision="
+                    + retainedRevision + " report=" + retainedDraw);
+            return false;
+        }
+
+        String recovery = decode(nativeEvalC124Source(host,
+                "(() => {"
+                        + "const hidden = globalThis.spinonC124MatrixNodeRefs['c124-hidden-top'];"
+                        + "hidden.removeChild(globalThis.__spinonC124RecoveryChild);"
+                        + "delete globalThis.__spinonC124RecoveryChild;"
+                        + "return 'SPINON_C124_HIDDEN_LEAF_RECOVERED';"
+                        + "})()"));
+        long recoveredRevision = -1;
+        try {
+            recoveredRevision = Long.parseLong(reportField(recovery, "document_revision="));
+        } catch (NumberFormatException ignored) {
+            // 아래 조건에서 revision 누락을 복구 실패로 기록합니다.
+        }
+        boolean recovered = recovery.startsWith("status=0 ")
+                && "ready".equals(reportField(recovery, "layout="))
+                && recoveredRevision > initialRevision;
+        Log.i(TAG, "SPINON_C124_VISIBILITY_RECOVERY status="
+                + (recovered ? "passed" : "failed")
+                + " run_id=" + c124SurfaceRunId
+                + " invalid_status=" + reportField(invalid, "status=")
+                + " initial_revision=" + c124SurfaceInitialDocumentRevision
+                + " retained_draw_revision=" + retainedRevision
+                + " recovered_revision=" + reportField(recovery, "document_revision="));
+        c124VisibilityRecoveryComplete = recovered;
+        return recovered;
     }
 
     private boolean logC131StackingDescendantClipFixtureReport(String report) {

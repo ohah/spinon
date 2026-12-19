@@ -16,6 +16,19 @@ mod depth_tests;
 #[path = "runtime_layout_tests/c13_1_overflow_clip_worker_tests.rs"]
 mod c13_1_overflow_clip_worker_tests;
 
+#[cfg(feature = "c19-2-box-paint-opacity-fixture-test")]
+#[path = "runtime_layout_tests/c19_2_visibility_profile_tests.rs"]
+mod c19_2_visibility_profile_tests;
+
+#[path = "runtime_layout_tests/c12_4_single_host_root_tests.rs"]
+mod c12_4_single_host_root_tests;
+
+#[path = "runtime_layout_tests/c12_4_empty_document_tests.rs"]
+mod c12_4_empty_document_tests;
+
+#[path = "runtime_layout_tests/c12_4_visibility_var_tests.rs"]
+mod c12_4_visibility_var_tests;
+
 fn make_layout_snapshot(
     root_style: &str,
     child_styles_in_dom_order: &[&str],

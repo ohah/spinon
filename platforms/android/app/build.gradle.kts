@@ -280,8 +280,6 @@ val spinonC04RuntimeGpuFixtureTriggerFlags = listOf(
     providers.environmentVariable("SPINON_ENABLE_C11_2_3_GRID_FIXTURE_TEST").orElse("0").get(),
     spinonC0412RootHtmlBlockPaintFixtureTestValue,
     spinonC0412RootHtmlTextPaintFixtureTestValue,
-    providers.environmentVariable("SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST")
-        .orElse("0").get(),
     spinonC124WorkerStackResidencyTestValue,
     spinonC11GridMetalSurfacePixelsTestValue,
     spinonC131OverflowClipFixtureTestValue,

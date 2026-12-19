@@ -8,12 +8,14 @@ use style::properties::LonghandId;
 use super::{
     ComputedStyleProfile, CssCascadeError, CssViewport, StyloDocumentView, compute_cascade,
     device::enable_scroll_gesture_preferences,
+    runtime_layout::first_unsupported_inline_declaration,
     runtime_overflow::{
         runtime_block_flex_overflow_clip_author_properties,
         runtime_block_flex_overflow_clip_properties,
     },
 };
 use crate::StylesheetSource;
+use crate::stylesheet_registry::supports_runtime_visibility_value;
 
 const MAX_NESTED_RULE_DEPTH: usize = 64;
 
@@ -96,8 +98,9 @@ pub fn first_unsupported_runtime_block_flex_scroll_gesture_inline_property(
     let view = view
         .rebuilt_with_current_stylo_preferences()
         .expect("유효한 Stylo view의 고정 snapshot과 root는 다시 구성할 수 있어야 합니다");
-    super::runtime_layout::first_unsupported_inline_property(&view, |property| {
-        property.starts_with("--") || allowed.contains(&property)
+    first_unsupported_inline_declaration(&view, |declaration, property| {
+        let allowed = property.starts_with("--") || allowed.contains(&property);
+        allowed && (property != "visibility" || supports_runtime_visibility_value(declaration))
     })
 }
 

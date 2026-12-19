@@ -1,0 +1,77 @@
+{
+  "default": {
+    "args": [
+      "cargo",
+      "build",
+      "--frozen",
+      "-j",
+      "1",
+      "-p",
+      "spinon-ffi",
+      "--no-default-features"
+    ],
+    "sha256": "dd717865b888b68e20d8afae5876370e0c5d1419f51f9340197eb8855d407fe0",
+    "symbols": [],
+    "c124-root": false
+  },
+  "c04-runtime-gpu": {
+    "args": [
+      "cargo",
+      "build",
+      "--frozen",
+      "-j",
+      "1",
+      "-p",
+      "spinon-ffi",
+      "--no-default-features",
+      "--features",
+      "c04-runtime-gpu"
+    ],
+    "sha256": "69468de6a124257ee3690d04a0affa034349f2485e3d854405d394069a50a1d0",
+    "symbols": [],
+    "c124-root": false
+  },
+  "c04-runtime-gpu-fixture-test": {
+    "args": [
+      "cargo",
+      "build",
+      "--frozen",
+      "-j",
+      "1",
+      "-p",
+      "spinon-ffi",
+      "--no-default-features",
+      "--features",
+      "c04-runtime-gpu-fixture-test"
+    ],
+    "sha256": "23f6dd944342c6d048bd03c80f566c776d20f4553d5bdb90fce674c934e45c18",
+    "symbols": [
+      "spinon_runtime_gpu_host_eval_c12_4_stacking_fixture",
+      "spinon_runtime_gpu_host_new_c12_4_stacking_fixture"
+    ],
+    "c124-root": true
+  },
+  "c12-4-metal-surface-readback-fixture-test": {
+    "args": [
+      "cargo",
+      "build",
+      "--frozen",
+      "-j",
+      "1",
+      "-p",
+      "spinon-ffi",
+      "--no-default-features",
+      "--features",
+      "c12-4-metal-surface-readback-fixture-test"
+    ],
+    "sha256": "912d5fbd53523d86ad4d723259e53695baa2b6b6f9a0805252aa162179db48ca",
+    "symbols": [
+      "spinon_runtime_gpu_host_eval_c12_4_stacking_fixture",
+      "spinon_runtime_gpu_host_new_c12_4_stacking_fixture",
+      "spinon_runtime_gpu_host_new_c12_4_surface_readback_fixture",
+      "spinon_runtime_gpu_host_request_c12_4_surface_pixel_for_test",
+      "spinon_runtime_gpu_host_request_c12_4_surface_pixels_for_test"
+    ],
+    "c124-root": true
+  }
+}

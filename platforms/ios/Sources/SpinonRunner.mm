@@ -1571,8 +1571,8 @@ NSUInteger C131LogHitTestSamples(NSString *report, NSUInteger expectedCount,
 + (uint64_t)createRuntimeGpuHostWithC12_4SurfaceReadbackFixture {
 #if defined(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST) && \
     SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST && \
-    defined(SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST) && \
-    SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST
+    defined(SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST) && \
+    SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST
   std::array<char, 1024> output{};
   SpinonRuntimeGpuHost *host =
       spinon_runtime_gpu_host_new_c12_4_surface_readback_fixture(
@@ -1585,7 +1585,7 @@ NSUInteger C131LogHitTestSamples(NSString *report, NSUInteger expectedCount,
   return static_cast<uint64_t>(reinterpret_cast<uintptr_t>(host));
 #else
   os_log_error(OS_LOG_DEFAULT,
-               "SPINON_C124_METAL_DISABLED rebuild with SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST=1");
+               "SPINON_C124_METAL_DISABLED rebuild with SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST=1");
   return 0;
 #endif
 }
@@ -3266,8 +3266,8 @@ NSUInteger C131LogHitTestSamples(NSString *report, NSUInteger expectedCount,
 + (NSString *)requestRuntimeGpuSurfacePixelReadbackForTest:(uint64_t)handle
                                                         x:(uint32_t)x y:(uint32_t)y {
 #if defined(SPINON_ENABLE_C04_RUNTIME_GPU) && SPINON_ENABLE_C04_RUNTIME_GPU && \
-    defined(SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST) && \
-    SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST
+    defined(SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST) && \
+    SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST
   auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(
       static_cast<uintptr_t>(handle));
   std::array<char, 1024> output{};

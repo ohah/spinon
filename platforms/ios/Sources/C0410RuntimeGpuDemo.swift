@@ -12023,16 +12023,21 @@ private struct C124MetalPixelCase {
     let blueOrder: Int
     let redOrder: Int
     let runID: String
+    let isRuntimeMatrixCase: Bool
 
     var caseID: String {
-        "flex-\(direction)-paint-order-\(blueOrder)-\(redOrder)"
+        isRuntimeMatrixCase
+            ? "display-none-visibility-hidden"
+            : "flex-\(direction)-paint-order-\(blueOrder)-\(redOrder)"
     }
 
     var cssSample: (x: Int, y: Int) {
-        (70, direction.hasPrefix("column") && direction == "column-reverse" ? 175 : 155)
+        if isRuntimeMatrixCase { return (75, 45) }
+        return (70, direction.hasPrefix("column") && direction == "column-reverse" ? 175 : 155)
     }
 
     var expectedRGBA: String {
+        if isRuntimeMatrixCase { return "#28a745ff" }
         let blueOnTop = (direction == "row-reverse" || direction == "column-reverse")
             ? blueOrder == 0 : blueOrder == 1
         return blueOnTop ? "#2866f6ff" : "#e5484dff"
@@ -12044,10 +12049,15 @@ private struct C124MetalPixelCase {
         }) else { return nil }
         let fields = String(raw.dropFirst("--spinon-c124-metal-surface-readback=".count))
             .split(separator: ",", omittingEmptySubsequences: false)
-        guard fields.count == 3,
-              let blueOrder = Int(fields[1]), let redOrder = Int(fields[2]),
-              ["row", "row-reverse", "column", "column-reverse"].contains(String(fields[0])),
-              (blueOrder == 0 || blueOrder == 1), redOrder == 0,
+        let isRuntimeMatrixCase = fields == ["matrix", "display-none-visibility-hidden"]
+        let flexCase: (direction: String, blueOrder: Int, redOrder: Int)? = {
+            guard fields.count == 3,
+                  ["row", "row-reverse", "column", "column-reverse"].contains(String(fields[0])),
+                  let blueOrder = Int(fields[1]), blueOrder == 0 || blueOrder == 1,
+                  let redOrder = Int(fields[2]), redOrder == 0 else { return nil }
+            return (String(fields[0]), blueOrder, redOrder)
+        }()
+        guard isRuntimeMatrixCase || flexCase != nil,
               let runArgument = arguments.first(where: {
                   $0.hasPrefix("--spinon-c124-metal-surface-run=")
               }) else { return nil }
@@ -12055,9 +12065,13 @@ private struct C124MetalPixelCase {
         guard !runID.isEmpty,
               runID.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") })
         else { return nil }
+        let values = flexCase ?? ("matrix", -1, -1)
         return C124MetalPixelCase(
-            direction: String(fields[0]), blueOrder: blueOrder,
-            redOrder: redOrder, runID: runID
+            direction: values.direction,
+            blueOrder: values.blueOrder,
+            redOrder: values.redOrder,
+            runID: runID,
+            isRuntimeMatrixCase: isRuntimeMatrixCase
         )
     }
 }
@@ -15611,6 +15625,8 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         arguments: ProcessInfo.processInfo.arguments
     )
     private var c124MetalPixelReadbackFinished = false
+    private var c124VisibilityInitialDocumentRevision: String?
+    private var c124VisibilityRecoveryComplete = false
     private let c124DepthSafetyProbeRequested = ProcessInfo.processInfo.arguments
         .contains("--spinon-c124-depth-safety")
     private let c1035PositionedFlexProbeRequested = ProcessInfo.processInfo.arguments
@@ -18949,13 +18965,32 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             return
         }
         if let pixelCase = c124MetalPixelCase {
-            let mutation = SpinonRunner.evalRuntimeGpuC12_4Source(
-                handle, source: c124MetalPixelMutationSource(for: pixelCase)
-            ) ?? "status=-1 missing-report"
+            let source: String
+            do {
+                source = pixelCase.isRuntimeMatrixCase
+                    ? try C124RuntimeMatrixProbe.surfacePixelSource(for: pixelCase.caseID)
+                    : c124MetalPixelMutationSource(for: pixelCase)
+            } catch {
+                log("SPINON_C124_METAL_PIXEL status=error run_id=\(pixelCase.runID) case=\(pixelCase.caseID) stage=matrix-input error=\(error)")
+                postStatus("실패 · C12.4 matrix 표면 표본 입력을 읽지 못했습니다")
+                return
+            }
+            let mutation = SpinonRunner.evalRuntimeGpuC12_4Source(handle, source: source)
+                ?? "status=-1 missing-report"
             guard mutation.hasPrefix("status=0 ") else {
                 log("SPINON_C124_METAL_PIXEL status=error run_id=\(pixelCase.runID) case=\(pixelCase.caseID) stage=fixture-mutation report=\(mutation)")
-                postStatus("실패 · C12.4 reverse Flex fixture 변경 · \(mutation)")
+                postStatus("실패 · C12.4 Metal fixture 변경 · \(mutation)")
                 return
+            }
+            if pixelCase.isRuntimeMatrixCase {
+                let initialRevision = reportField(mutation, "document_revision=")
+                guard UInt64(initialRevision) != nil else {
+                    log("SPINON_C124_VISIBILITY_RECOVERY status=failed run_id=\(pixelCase.runID) stage=initial-revision report=\(mutation)")
+                    postStatus("실패 · C12.4 초기 scene revision이 없습니다")
+                    return
+                }
+                c124VisibilityInitialDocumentRevision = initialRevision
+                c124VisibilityRecoveryComplete = false
             }
             result = mutation
             log("SPINON_C124_METAL_FIXTURE run_id=\(pixelCase.runID) case=\(pixelCase.caseID) direction=\(pixelCase.direction) blue_order=\(pixelCase.blueOrder) red_order=\(pixelCase.redOrder) expected=\(pixelCase.expectedRGBA) \(runtimeStatusSummary(mutation))")
@@ -19492,7 +19527,9 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         dispatchPrecondition(condition: .onQueue(.main))
         guard width > 0, height > 0 else { return }
         stateLock.lock()
-        guard hostHandle != 0, !rendererReady, !rendererCreationPending, !closing else {
+        // 표본 장면이 준비되면 초기화 완료 경로에서 최신 크기로 생성을 요청한다.
+        guard hostHandle != 0, !rendererReady, !rendererCreationPending, !closing,
+              c124MetalPixelCase == nil || runtimeInitializationComplete else {
             stateLock.unlock()
             return
         }
@@ -21336,7 +21373,72 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             try requestC153MetalPixelReadback(handle: handle, generation: generation)
         }
 #endif
-        let result = SpinonRunner.drawRuntimeGpuWgpu(handle)
+        var c124RecoveryDrawReport: String?
+        if let pixelCase = c124MetalPixelCase,
+           pixelCase.isRuntimeMatrixCase,
+           !c124VisibilityRecoveryComplete {
+            guard let initialRevision = c124VisibilityInitialDocumentRevision,
+                  let initialRevisionNumber = UInt64(initialRevision) else {
+                log("SPINON_C124_VISIBILITY_RECOVERY status=failed run_id=\(pixelCase.runID) stage=initial-revision")
+                throw C0410LatestTaskLaneError.operationFailed(
+                    "C12.4 Metal recovery에 초기 document revision이 없습니다"
+                )
+            }
+            let invalid = SpinonRunner.evalRuntimeGpuC12_4Source(handle, source: """
+            (() => {
+              const hidden = globalThis.spinonC124MatrixNodeRefs['c124-hidden-top'];
+              if (!hidden) throw new Error('C12.4 matrix hidden leaf is missing');
+              const child = document.createElement('div');
+              child.setAttribute('style', 'width:4px;height:4px');
+              hidden.appendChild(child);
+              globalThis.__spinonC124RecoveryChild = child;
+              return 'SPINON_C124_INVALID_HIDDEN_NONLEAF';
+            })()
+            """) ?? "status=-1 missing-report"
+            let rejected = !invalid.hasPrefix("status=0 ")
+                && reportField(invalid, "status=") == "-11"
+                && invalid.contains("property=Some(\"visibility\")")
+            guard rejected else {
+                log("SPINON_C124_VISIBILITY_RECOVERY status=failed run_id=\(pixelCase.runID) stage=expected-rejection report=\(invalid)")
+                throw C0410LatestTaskLaneError.operationFailed(
+                    "C12.4 hidden nonleaf 거부 진단이 다릅니다"
+                )
+            }
+
+            let retainedDraw = SpinonRunner.drawRuntimeGpuWgpu(handle)
+                ?? "status=-1 missing-report"
+            let retainedRevision = reportField(retainedDraw, "document_revision=")
+            let retainedPreviousScene = retainedDraw.hasPrefix("status=0 ")
+                && retainedRevision == initialRevision
+            guard retainedPreviousScene else {
+                log("SPINON_C124_VISIBILITY_RECOVERY status=failed run_id=\(pixelCase.runID) stage=retained-draw invalid_status=\(reportField(invalid, "status=")) initial_revision=\(initialRevision) retained_draw_revision=\(retainedRevision) draw_report=\(retainedDraw)")
+                throw C0410LatestTaskLaneError.operationFailed(
+                    "C12.4 거부 뒤 마지막 정상 Metal scene draw가 유지되지 않았습니다"
+                )
+            }
+
+            let recovery = SpinonRunner.evalRuntimeGpuC12_4Source(handle, source: """
+            (() => {
+              const hidden = globalThis.spinonC124MatrixNodeRefs['c124-hidden-top'];
+              hidden.removeChild(globalThis.__spinonC124RecoveryChild);
+              delete globalThis.__spinonC124RecoveryChild;
+              return 'SPINON_C124_HIDDEN_LEAF_RECOVERED';
+            })()
+            """) ?? "status=-1 missing-report"
+            let recoveredRevision = UInt64(reportField(recovery, "document_revision="))
+            let recovered = recovery.hasPrefix("status=0 ")
+                && reportField(recovery, "layout=") == "ready"
+                && recoveredRevision.map { $0 > initialRevisionNumber } == true
+            log("SPINON_C124_VISIBILITY_RECOVERY status=\(recovered ? "passed" : "failed") run_id=\(pixelCase.runID) invalid_status=\(reportField(invalid, "status=")) initial_revision=\(initialRevision) retained_draw_revision=\(retainedRevision) recovered_revision=\(reportField(recovery, "document_revision="))")
+            guard recovered else {
+                throw C0410LatestTaskLaneError.operationFailed(
+                    "C12.4 hidden nonleaf 거부 뒤 같은 host 복구 실패: \(recovery)"
+                )
+            }
+            c124VisibilityRecoveryComplete = true
+            c124RecoveryDrawReport = retainedDraw
+        }
+        let result = c124RecoveryDrawReport ?? SpinonRunner.drawRuntimeGpuWgpu(handle)
         if c133TapProbeRequested {
             log("SPINON_C133_TAP_IOS_DRAW \(result ?? "missing-report")")
         }
@@ -22871,7 +22973,8 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         defer { presentationUpdateLock.unlock() }
         stateLock.lock()
         guard !closing, hostHandle != 0,
-            !(c131CompactSurfaceMatrixRouteRequested || c132ScrollFixtureRequested
+            !(c124MetalPixelCase != nil
+                || c131CompactSurfaceMatrixRouteRequested || c132ScrollFixtureRequested
                 || c133GestureFixtureRequested
                 || (c111RootHtmlDensePlacementProbeRequested
                     && c111RootHtmlDensePlacementExpectedRejection == nil))

@@ -31,21 +31,31 @@ async function passingCapture() {
       report = `status=-1 op=eval ${diagnostic}`;
     } else {
       const referenceCase = reference.observations[0].cases[index];
-      const frames = [
-        '0:node=1,x=0,y=0,width=320,height=240',
-        '1:node=2,x=0,y=0,width=280,height=200',
-        ...referenceCase.nodes.map((node, nodeIndex) => {
+      const nodeFrames = referenceCase.nodes.map((node, nodeIndex) => {
           const expectedNode = fixtureCase.nodeIds[nodeIndex];
           assert.equal(node.id, expectedNode);
+          if (!node.hasLayoutBox) {
+            return `${nodeIndex + 2}:node=${nodeIndex + 3},x=0,y=0,width=0,height=0`;
+          }
           const x = node.frameRelativeToStage.x + inventory.layout.originCssPx.x;
           const y = node.frameRelativeToStage.y + inventory.layout.originCssPx.y;
           return `${nodeIndex + 2}:node=${nodeIndex + 3},x=${x},y=${y},width=${node.frameRelativeToStage.width},height=${node.frameRelativeToStage.height}`;
-        }),
+      });
+      const frames = [
+        '0:node=1,x=0,y=0,width=320,height=240',
+        '1:node=2,x=0,y=0,width=280,height=200',
+        ...nodeFrames,
       ];
       if (fixtureCase.stylesheetRules.length > 0) {
         frames.push(`${frames.length}:node=${fixtureCase.nodeIds.length + 3},x=0,y=0,width=0,height=0`);
       }
-      const paintOrder = frames.map((_, frameIndex) => `${frameIndex}:${frameIndex + 1}`).join(',');
+      const noPaintNodeIds = fixtureCase.id === 'display-none-visibility-hidden'
+        ? new Set(['4', '5'])
+        : new Set();
+      const paintOrder = frames.filter((frame) => {
+        const nodeId = frame.match(/node=(\d+)/)?.[1];
+        return nodeId && !noPaintNodeIds.has(nodeId);
+      }).map((frame, paintIndex) => `${paintIndex}:${frame.match(/node=(\d+)/)[1]}`).join(',');
       report = `status=0 layout=ready node_frames_css_px=[${frames.join(';')}] paint_node_order=[${paintOrder}]`;
     }
     return {
@@ -68,8 +78,8 @@ async function passingCapture() {
     status: 'matched',
     cases: 26,
     nodes: 77,
-    expectedReady: 21,
-    expectedRejected: 5,
+    expectedReady: 22,
+    expectedRejected: 4,
     matched: 26,
     results,
     error: null,
@@ -98,9 +108,9 @@ test('공통 비교기는 정상 iOS matrix에서 모든 Chromium frame을 확�
   assert.equal(comparison.status, 'matched');
   assert.equal(comparison.platform, 'iPhone · iOS 26.2 Simulator');
   assert.equal(comparison.cases, 26);
-  assert.equal(comparison.supportedCases, 21);
-  assert.equal(comparison.rejectedCases, 5);
-  assert.equal(comparison.comparedNodes, 64);
+  assert.equal(comparison.supportedCases, 22);
+  assert.equal(comparison.rejectedCases, 4);
+  assert.equal(comparison.comparedNodes, 66);
   assert.equal(comparison.maximumAbsoluteErrorCssPx, 0);
 });
 
@@ -135,4 +145,38 @@ test('공통 비교기는 기대 속성과 다른 거부 진단을 통과시키�
   const result = compare(capture);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /진단이 없습니다/);
+});
+
+test('공통 비교기는 layout box가 없는 display:none node의 zero-frame sentinel을 검증한다', async () => {
+  const missingSentinel = await passingCapture();
+  const mixedCase = missingSentinel.results.find(({ id }) => id === 'display-none-visibility-hidden');
+  mixedCase.report = mixedCase.report.replace(/;\d+:node=5,x=0,y=0,width=0,height=0/, '');
+  const missingResult = compare(missingSentinel);
+  assert.notEqual(missingResult.status, 0);
+  assert.match(missingResult.stderr, /frame 개수가 다릅니다/);
+
+  const nonzeroSentinel = await passingCapture();
+  const nonzeroCase = nonzeroSentinel.results.find(({ id }) => id === 'display-none-visibility-hidden');
+  nonzeroCase.report = nonzeroCase.report.replace(
+    'node=5,x=0,y=0,width=0,height=0', 'node=5,x=1,y=0,width=0,height=0',
+  );
+  const nonzeroResult = compare(nonzeroSentinel);
+  assert.notEqual(nonzeroResult.status, 0);
+  assert.match(nonzeroResult.stderr, /sentinel이 0이 아닙니다/);
+});
+
+test('공통 비교기는 hidden leaf의 layout frame 누락과 paint 포함을 거부한다', async () => {
+  const missingFrame = await passingCapture();
+  const missingFrameCase = missingFrame.results.find(({ id }) => id === 'display-none-visibility-hidden');
+  missingFrameCase.report = missingFrameCase.report.replace(/;\d+:node=4,x=[^;\]]+/, '');
+  const missingFrameResult = compare(missingFrame);
+  assert.notEqual(missingFrameResult.status, 0);
+  assert.match(missingFrameResult.stderr, /frame 개수가 다릅니다/);
+
+  const paintedHidden = await passingCapture();
+  const paintedHiddenCase = paintedHidden.results.find(({ id }) => id === 'display-none-visibility-hidden');
+  paintedHiddenCase.report = paintedHiddenCase.report.replace('paint_node_order=[', 'paint_node_order=[99:4,');
+  const paintedHiddenResult = compare(paintedHidden);
+  assert.notEqual(paintedHiddenResult.status, 0);
+  assert.match(paintedHiddenResult.stderr, /hidden leaf가 paint order에 있습니다/);
 });

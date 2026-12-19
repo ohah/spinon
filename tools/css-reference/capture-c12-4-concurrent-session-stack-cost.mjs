@@ -228,7 +228,7 @@ async function captureIOS() {
 
   const build = spawnSync('mise', ['exec', '--', 'env',
     'SPINON_ENABLE_C04_RUNTIME_GPU=1',
-    'SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST=0',
+    'SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST=0',
     'SPINON_ENABLE_C124_WORKER_STACK_RESIDENCY_TEST=1',
     'bun', 'run', 'build:ios-sim'], {
     cwd: repositoryRoot, encoding: 'utf8', timeout: 900_000, maxBuffer: 64 * 1024 * 1024,

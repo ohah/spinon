@@ -239,10 +239,10 @@ case "${SPINON_ENABLE_C04_RUNTIME_GPU_FAILURE_FIXTURE:-0}" in
     exit 2
     ;;
 esac
-case "${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST:-0}" in
+case "${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST:-0}" in
   0|1) ;;
   *)
-    echo "SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST은 0 또는 1이어야 합니다." >&2
+    echo "SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST은 0 또는 1이어야 합니다." >&2
     exit 2
     ;;
 esac
@@ -320,7 +320,7 @@ if [[ "${SPINON_ENABLE_C124_WORKER_STACK_RESIDENCY_TEST:-0}" == "1" \
   echo "C12.4 worker stack 검증은 C04.10 runtime GPU fixture와 함께 켜야 합니다." >&2
   exit 2
 fi
-if [[ "${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST:-0}" == "1" \
+if [[ "${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST:-0}" == "1" \
       && "${SPINON_ENABLE_C04_RUNTIME_GPU:-0}" != "1" ]]; then
   echo "C12.4 Metal surface readback은 C04.10 runtime GPU fixture와 함께 켜야 합니다." >&2
   exit 2
@@ -339,7 +339,7 @@ for fixture_flag in \
   "${SPINON_ENABLE_C11_2_3_GRID_FIXTURE_TEST:-0}" \
   "${SPINON_ENABLE_C04_12_ROOT_HTML_BLOCK_PAINT_FIXTURE_TEST:-0}" \
   "${SPINON_ENABLE_C04_12_ROOT_HTML_TEXT_PAINT_FIXTURE_TEST:-0}" \
-  "${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST:-0}" \
+  "${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST:-0}" \
   "${SPINON_ENABLE_C124_WORKER_STACK_RESIDENCY_TEST:-0}" \
   "${SPINON_ENABLE_C11_GRID_METAL_SURFACE_PIXELS_TEST:-0}" \
   "${SPINON_ENABLE_C13_1_OVERFLOW_CLIP_FIXTURE_TEST:-0}" \
@@ -369,7 +369,7 @@ c111_root_html_dense_placement_cpp_flag="-DSPINON_ENABLE_C11_1_ROOT_HTML_DENSE_P
 c111_root_html_column_flow_mixed_cross_axis_cpp_flag="-DSPINON_ENABLE_C11_1_ROOT_HTML_COLUMN_FLOW_MIXED_CROSS_AXIS_FIXTURE_TEST=${SPINON_ENABLE_C11_1_ROOT_HTML_COLUMN_FLOW_MIXED_CROSS_AXIS_FIXTURE_TEST:-0}"
 ua_cascade_probe_cpp_flag="-DSPINON_ENABLE_C04_UA_CASCADE_FIXTURE_PROBE=${SPINON_ENABLE_C04_UA_CASCADE_FIXTURE_PROBE:-0}"
 runtime_gpu_failure_cpp_flag="-DSPINON_ENABLE_C04_RUNTIME_GPU_FAILURE_FIXTURE=${SPINON_ENABLE_C04_RUNTIME_GPU_FAILURE_FIXTURE:-0}"
-c124_surface_readback_cpp_flag="-DSPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST=${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST:-0}"
+c124_surface_readback_cpp_flag="-DSPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST=${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST:-0}"
 c11_grid_surface_pixel_cpp_flag="-DSPINON_ENABLE_C11_GRID_METAL_SURFACE_PIXELS_TEST=${SPINON_ENABLE_C11_GRID_METAL_SURFACE_PIXELS_TEST:-0}"
 c133_gesture_fixture_cpp_flag="-DSPINON_ENABLE_C133_GESTURE_FIXTURE_TEST=${SPINON_ENABLE_C13_3_GESTURE_FIXTURE_TEST:-0}"
 c181_image_paint_cpp_flag="-DSPINON_ENABLE_C18_1_IMAGE_PAINT_FIXTURE_TEST=${SPINON_ENABLE_C18_1_IMAGE_PAINT_FIXTURE_TEST:-0}"
@@ -463,8 +463,8 @@ fi
 if [[ "${SPINON_ENABLE_C04_RUNTIME_GPU_FAILURE_FIXTURE:-0}" == "1" ]]; then
   append_ffi_feature c04-runtime-gpu-test-hooks
 fi
-if [[ "${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_TEST:-0}" == "1" ]]; then
-  append_ffi_feature c12-4-metal-surface-readback-test
+if [[ "${SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST:-0}" == "1" ]]; then
+  append_ffi_feature c12-4-metal-surface-readback-fixture-test
 fi
 if [[ "${SPINON_ENABLE_C11_GRID_METAL_SURFACE_PIXELS_TEST:-0}" == "1" ]]; then
   append_ffi_feature c11-grid-metal-surface-pixels-test
@@ -509,15 +509,17 @@ fi
 if command -v mise >/dev/null 2>&1; then
   mise exec -- bun run bundle:bootstrap
   mise exec -- rustup target add "$rustup_target"
+  mise_cargo="$(mise which cargo)"
+  mise_rustc="$(mise which rustc)"
   if [[ -n "$ffi_features" ]]; then
-    mise exec -- env CARGO_PROFILE_RELEASE_PANIC=abort cargo build --locked --release --target "$rust_target" -p spinon-ffi --features "$ffi_features"
+    mise exec -- env CARGO_PROFILE_RELEASE_PANIC=abort RUSTC="$mise_rustc" "$mise_cargo" build --locked --release --target "$rust_target" -p spinon-ffi --features "$ffi_features"
   else
-    mise exec -- env CARGO_PROFILE_RELEASE_PANIC=abort cargo build --locked --release --target "$rust_target" -p spinon-ffi
+    mise exec -- env CARGO_PROFILE_RELEASE_PANIC=abort RUSTC="$mise_rustc" "$mise_cargo" build --locked --release --target "$rust_target" -p spinon-ffi
   fi
   if [[ "${SPINON_ENABLE_S04_IOS_FIXTURE:-0}" == "1" ]]; then
-    mise exec -- cargo build --manifest-path "$repo_root/spikes/wgpu-backend/Cargo.toml" --locked --release --target "$rust_target" --features s04-ios-fixture
+    mise exec -- env RUSTC="$mise_rustc" "$mise_cargo" build --manifest-path "$repo_root/spikes/wgpu-backend/Cargo.toml" --locked --release --target "$rust_target" --features s04-ios-fixture
   else
-    mise exec -- cargo build --manifest-path "$repo_root/spikes/wgpu-backend/Cargo.toml" --locked --release --target "$rust_target"
+    mise exec -- env RUSTC="$mise_rustc" "$mise_cargo" build --manifest-path "$repo_root/spikes/wgpu-backend/Cargo.toml" --locked --release --target "$rust_target"
   fi
 else
   bun run bundle:bootstrap

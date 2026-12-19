@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C12.4 empty leaf visibility hidden</title>
+  <style>
+    html, body { margin: 0; width: 120px; height: 80px; overflow: hidden; }
+    #root { position: relative; display: block; box-sizing: border-box; width: 120px; height: 80px; background: #111111; }
+    #hidden { position: absolute; left: 8px; top: 8px; width: 40px; height: 40px; background: #ff0000; visibility: hidden; }
+    #visible { position: absolute; left: 64px; top: 8px; width: 40px; height: 40px; background: #00ff00; }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div id="hidden"></div>
+    <div id="visible"></div>
+  </div>
+</body>
+</html>

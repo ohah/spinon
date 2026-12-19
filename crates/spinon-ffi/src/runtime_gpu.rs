@@ -90,7 +90,9 @@ struct RuntimeGpuHost {
     #[cfg(feature = "c13-1-overflow-clip-fixture-test")]
     include_c13_1_stacking_descendant_clip_hit_test_report: bool,
     #[cfg(any(
-        feature = "c12-4-metal-surface-readback-test",
+        feature = "c04-12-root-html-block-paint-fixture-test",
+        feature = "c04-12-root-html-text-paint-fixture-test",
+        feature = "c12-4-metal-surface-readback-fixture-test",
         feature = "c11-grid-metal-surface-pixels-test",
         feature = "c13-1-overflow-clip-fixture-test",
         feature = "c13-2-scroll-fixture-test",
@@ -286,7 +288,9 @@ impl RuntimeGpuHost {
             #[cfg(feature = "c13-1-overflow-clip-fixture-test")]
             include_c13_1_stacking_descendant_clip_hit_test_report: false,
             #[cfg(any(
-                feature = "c12-4-metal-surface-readback-test",
+                feature = "c04-12-root-html-block-paint-fixture-test",
+                feature = "c04-12-root-html-text-paint-fixture-test",
+                feature = "c12-4-metal-surface-readback-fixture-test",
                 feature = "c11-grid-metal-surface-pixels-test",
                 feature = "c13-1-overflow-clip-fixture-test",
                 feature = "c13-2-scroll-fixture-test",

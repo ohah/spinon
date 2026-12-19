@@ -8,11 +8,6 @@ const inventoryPath = 'tests/fixtures/css/c12/stacking-context-inventory.json';
 const outputPath = 'build/spinon/bootstrap/c12-4-runtime-matrix.json';
 
 const expectedRejections = {
-  'display-none-visibility-hidden': {
-    kind: 'css-rejection',
-    property: 'visibility',
-    diagnostic: 'visibility',
-  },
   'visibility-collapse-flex': {
     kind: 'css-rejection',
     property: 'visibility',
@@ -95,6 +90,7 @@ function javascriptSource(fixtureCase, stage, inventoryStylesheetRules) {
       lines.push(`refs[${JSON.stringify(nodeId)}].showModal();`);
     }
   }
+  lines.push('globalThis.spinonC124MatrixNodeRefs = refs;');
   lines.push('document.appendChild(root);');
   lines.push(`return { caseId:${JSON.stringify(fixtureCase.id)}, nodeCount:${fixtureCase.nodes.length} };`);
   lines.push('})()');

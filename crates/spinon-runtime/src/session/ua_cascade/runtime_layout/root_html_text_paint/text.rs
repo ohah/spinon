@@ -32,8 +32,11 @@ pub(super) fn paragraph_style(
         line_break: LineBreakMode::Strict,
         ligatures: LigatureMode::Normal,
         letter_spacing: 0.0,
+        word_spacing: 0.0,
         text_indent: 0.0,
         text_indent_flags: spinon_layout::TextIndentFlags::default(),
+        text_transform: Default::default(),
+        hyphens: None,
     })
 }
 

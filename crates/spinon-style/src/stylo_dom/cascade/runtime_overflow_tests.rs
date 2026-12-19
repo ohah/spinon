@@ -6,7 +6,7 @@ use spinon_core::{
 
 use super::{
     ComputedCssOverflow, ComputedCssOverflowVisualBox, ComputedStyleProfile, CssMediaEnvironment,
-    CssViewport, StyloDocumentView,
+    CssViewport, StyloDocumentView, compute_c19_box_paint_opacity_cascade_with_stylesheets,
     compute_runtime_block_flex_overflow_clip_cascade_with_stylesheets,
     first_unsupported_runtime_block_flex_overflow_clip_inline_property,
 };
@@ -162,6 +162,85 @@ fn overflow_profile_records_mixed_axis_computed_normalization() {
         style_for(&snapshot, fixture.child).layout_overflow_y,
         Some(ComputedCssOverflow::Auto)
     );
+}
+
+#[test]
+fn overflow_profile_does_not_admit_visibility_variables() {
+    for function_name in ["var", "vaR", "vAr", "vAR", "Var", "VaR", "VAr", "VAR"] {
+        let fixture = fixture(
+            "display:block;width:240px;height:120px",
+            "display:block;width:40px;height:30px",
+        );
+        let stylesheet = stylesheet(&format!(
+            "#child {{ --leaf-visibility: hidden; visibility: {function_name}(--leaf-visibility); }}"
+        ));
+        let error = compute_runtime_block_flex_overflow_clip_cascade_with_stylesheets(
+            &fixture.view,
+            &[stylesheet],
+            viewport(),
+            Default::default(),
+        )
+        .expect_err("C13.1 must keep the C12.4-only visibility variable gate closed");
+        assert!(matches!(
+            error,
+            super::CssCascadeError::UnsupportedAuthorCss {
+                feature,
+                ..
+            } if feature == "지원하지 않는 CSS 선언 visibility 값"
+        ));
+    }
+}
+
+#[test]
+fn overflow_profile_rejects_inline_visibility_variables_too() {
+    for function_name in ["var", "vaR", "vAr", "vAR", "Var", "VaR", "VAr", "VAR"] {
+        let fixture = fixture(
+            "display:block;width:240px;height:120px",
+            &format!(
+                "display:block;width:40px;height:30px;--leaf-visibility:hidden;visibility:{function_name}(--leaf-visibility)"
+            ),
+        );
+
+        assert_eq!(
+            first_unsupported_runtime_block_flex_overflow_clip_inline_property(&fixture.view),
+            Some((fixture.child, "visibility".to_owned()))
+        );
+    }
+}
+
+#[test]
+fn c19_opacity_profile_rejects_visibility_variables_in_both_input_paths() {
+    for function_name in ["var", "vaR", "vAr", "vAR", "Var", "VaR", "VAr", "VAR"] {
+        let inline = fixture(
+            "display:block;width:240px;height:120px",
+            &format!(
+                "display:block;width:40px;height:30px;--leaf-visibility:hidden;visibility:{function_name}(--leaf-visibility)"
+            ),
+        );
+        assert_eq!(
+            first_unsupported_runtime_block_flex_overflow_clip_inline_property(&inline.view),
+            Some((inline.child, "visibility".to_owned()))
+        );
+
+        let stylesheet_fixture = fixture(
+            "display:block;width:240px;height:120px",
+            "display:block;width:40px;height:30px",
+        );
+        let error = compute_c19_box_paint_opacity_cascade_with_stylesheets(
+            &stylesheet_fixture.view,
+            &[stylesheet(&format!(
+                "#child {{ --leaf-visibility: hidden; visibility: {function_name}(--leaf-visibility); }}"
+            ))],
+            viewport(),
+            Default::default(),
+        )
+        .expect_err("C19 must reject visibility variables from author stylesheets");
+        assert!(matches!(
+            error,
+            super::CssCascadeError::UnsupportedAuthorCss { feature, .. }
+                if feature == "지원하지 않는 CSS 선언 visibility 값"
+        ));
+    }
 }
 
 #[test]

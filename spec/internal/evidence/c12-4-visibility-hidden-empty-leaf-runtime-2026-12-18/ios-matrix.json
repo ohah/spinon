@@ -1,0 +1,250 @@
+{
+  "cases" : 26,
+  "device" : "iPhone",
+  "expectedReady" : 22,
+  "expectedRejected" : 4,
+  "inventorySHA256" : "f7890fdab13afb896fa9678be192f1829aae43ef0eef197ca879aa78f8bdc6aa",
+  "matched" : 26,
+  "nodes" : 77,
+  "osVersion" : "26.2",
+  "platform" : "iOS Simulator",
+  "results" : [
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "root-negative-flow",
+      "index" : 0,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=1 op=eval status=0 caller_tid=742702 owner_tid=742726 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=158 v8_call_us=4085 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=20 render_tree_revision=1 document_nodes=4 document_string_units=711 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=4 document_collection_live_handles=4 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590434588333 document_collection_last_scan_us=787 document_collection_wrapper_root_buffer_bytes=16 document_collection_reclaimed_node_buffer_bytes=16 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=11 ua_snapshot_submitted=true enqueue_total_us=157 response_wait_us=4330 submit_total_us=4488 response_report_append_us=0 layout=ready boxes=4 generation=1 document_revision=20 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=4 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:3,2:4,3:2]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "negative-level-tie",
+      "index" : 1,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=2 op=eval status=0 caller_tid=742702 owner_tid=742744 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=4 v8_call_us=383 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=26 render_tree_revision=1 document_nodes=5 document_string_units=925 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590454921250 document_collection_last_scan_us=6 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=3 ua_snapshot_submitted=true enqueue_total_us=2 response_wait_us=395 submit_total_us=397 response_report_append_us=0 layout=ready boxes=5 generation=2 document_revision=26 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:3,2:4,3:5,4:2]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "auto-zero-positive",
+      "index" : 2,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=3 op=eval status=0 caller_tid=742702 owner_tid=742746 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=2 v8_call_us=349 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=26 render_tree_revision=1 document_nodes=5 document_string_units=903 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590456424416 document_collection_last_scan_us=3 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=359 submit_total_us=360 response_report_append_us=0 layout=ready boxes=5 generation=3 document_revision=26 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:2,2:3,3:4,4:5]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "positive-level-tie",
+      "index" : 3,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=4 op=eval status=0 caller_tid=742702 owner_tid=742748 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=354 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=26 render_tree_revision=1 document_nodes=5 document_string_units=927 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590457754583 document_collection_last_scan_us=3 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=364 submit_total_us=366 response_report_append_us=0 layout=ready boxes=5 generation=4 document_revision=26 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:2,2:3,3:4,4:5]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "integer-boundaries",
+      "index" : 4,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=5 op=eval status=0 caller_tid=742702 owner_tid=742750 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=377 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=26 render_tree_revision=1 document_nodes=5 document_string_units=945 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590459096375 document_collection_last_scan_us=3 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=388 submit_total_us=390 response_report_append_us=0 layout=ready boxes=5 generation=5 document_revision=26 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:3,2:2,3:4,4:5]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "nested-context-atomic",
+      "index" : 5,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=6 op=eval status=0 caller_tid=742702 owner_tid=742754 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=283 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=25 render_tree_revision=1 document_nodes=5 document_string_units=889 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590460352666 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=293 submit_total_us=294 response_report_append_us=0 layout=ready boxes=5 generation=6 document_revision=25 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:2,2:3,3:4,4:5]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "relative-auto-escape",
+      "index" : 6,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=7 op=eval status=0 caller_tid=742702 owner_tid=742756 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=304 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=25 render_tree_revision=1 document_nodes=5 document_string_units=879 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590461523125 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=313 submit_total_us=315 response_report_append_us=0 layout=ready boxes=5 generation=7 document_revision=25 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:2,2:3,3:5,4:4]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "relative-zero-isolation",
+      "index" : 7,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=8 op=eval status=0 caller_tid=742702 owner_tid=742758 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=312 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=25 render_tree_revision=1 document_nodes=5 document_string_units=898 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590462677208 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=322 submit_total_us=323 response_report_append_us=0 layout=ready boxes=5 generation=8 document_revision=25 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:2,2:3,3:4,4:5]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "fixed-auto-isolation",
+      "index" : 8,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=9 op=eval status=0 caller_tid=742702 owner_tid=742760 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=2 v8_call_us=284 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=25 render_tree_revision=1 document_nodes=5 document_string_units=922 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590463823875 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=294 submit_total_us=295 response_report_append_us=0 layout=ready boxes=5 generation=9 document_revision=25 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:2,2:3,3:4,4:5]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "static-block-z-ignored",
+      "index" : 9,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=10 op=eval status=0 caller_tid=742702 owner_tid=742762 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=2 v8_call_us=247 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=20 render_tree_revision=1 document_nodes=4 document_string_units=764 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=4 document_collection_live_handles=4 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590465630208 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=16 document_collection_reclaimed_node_buffer_bytes=16 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=256 submit_total_us=257 response_report_append_us=0 layout=ready boxes=4 generation=10 document_revision=20 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=4 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:3,2:4,3:2]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "static-flex-item-z-context",
+      "index" : 10,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=11 op=eval status=0 caller_tid=742702 owner_tid=742764 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=311 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=25 render_tree_revision=1 document_nodes=5 document_string_units=872 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590466789875 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=321 submit_total_us=323 response_report_append_us=0 layout=ready boxes=5 generation=11 document_revision=25 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=10,y=10,width=150,height=60;3:node=4,x=10,y=10,width=110,height=60;4:node=5,x=50,y=10,width=110,height=60] paint_node_order=[0:1,1:2,2:3,3:4,4:5]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "flex-order-and-tie",
+      "index" : 11,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=12 op=eval status=0 caller_tid=742702 owner_tid=742766 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=2 v8_call_us=331 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=37 render_tree_revision=1 document_nodes=7 document_string_units=1216 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=7 document_collection_live_handles=7 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590468289041 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=28 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=340 submit_total_us=341 response_report_append_us=0 layout=ready boxes=7 generation=12 document_revision=37 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=7 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=10,y=10,width=210,height=60;3:node=4,x=100,y=10,width=120,height=60;4:node=5,x=40,y=10,width=120,height=60;5:node=6,x=70,y=10,width=120,height=60;6:node=7,x=10,y=10,width=120,height=60] paint_node_order=[0:1,1:7,2:5,3:6,4:4,5:2,6:3]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "flex-row-reverse-paint",
+      "index" : 12,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=13 op=eval status=0 caller_tid=742702 owner_tid=742768 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=265 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=25 render_tree_revision=1 document_nodes=5 document_string_units=871 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590469466041 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=2 response_wait_us=273 submit_total_us=275 response_report_append_us=0 layout=ready boxes=5 generation=13 document_revision=25 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=10,y=10,width=150,height=60;3:node=4,x=50,y=10,width=110,height=60;4:node=5,x=10,y=10,width=110,height=60] paint_node_order=[0:1,1:5,2:4,3:2,4:3]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "nested-flex-local-order",
+      "index" : 13,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=14 op=eval status=0 caller_tid=742702 owner_tid=742770 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=385 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=41 render_tree_revision=1 document_nodes=8 document_string_units=1223 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=8 document_collection_live_handles=8 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590470633708 document_collection_last_scan_us=3 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=32 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=396 submit_total_us=398 response_report_append_us=0 layout=ready boxes=8 generation=14 document_revision=41 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=8 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=10,y=10,width=150,height=60;3:node=4,x=10,y=10,width=150,height=60;4:node=5,x=10,y=10,width=150,height=60;5:node=6,x=10,y=10,width=110,height=60;6:node=7,x=50,y=10,width=110,height=60;7:node=8,x=20,y=10,width=110,height=60] paint_node_order=[0:1,1:4,2:5,3:6,4:7,5:8,6:2,7:3]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "absolute-flex-order-ignored",
+      "index" : 14,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=15 op=eval status=0 caller_tid=742702 owner_tid=742772 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=291 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=25 render_tree_revision=1 document_nodes=5 document_string_units=913 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590471957166 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=301 submit_total_us=302 response_report_append_us=0 layout=ready boxes=5 generation=15 document_revision=25 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=10,y=10,width=150,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:2,2:3,3:4,4:5]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "fixed-flex-order-ignored",
+      "index" : 15,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=16 op=eval status=0 caller_tid=742702 owner_tid=742774 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=5 v8_call_us=253 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=25 render_tree_revision=1 document_nodes=5 document_string_units=980 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590473036833 document_collection_last_scan_us=1 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=263 submit_total_us=265 response_report_append_us=0 layout=ready boxes=5 generation=16 document_revision=25 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=10,y=10,width=150,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:2,2:3,3:4,4:5]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "block-before-flex-tie",
+      "index" : 16,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=17 op=eval status=0 caller_tid=742702 owner_tid=742776 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=210 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=20 render_tree_revision=1 document_nodes=4 document_string_units=715 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=4 document_collection_live_handles=4 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590474026958 document_collection_last_scan_us=1 document_collection_wrapper_root_buffer_bytes=16 document_collection_reclaimed_node_buffer_bytes=16 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=218 submit_total_us=220 response_report_append_us=0 layout=ready boxes=4 generation=17 document_revision=20 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=4 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:3,2:4,3:2]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "flex-before-block-tie",
+      "index" : 17,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=18 op=eval status=0 caller_tid=742702 owner_tid=742778 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=2 v8_call_us=239 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=20 render_tree_revision=1 document_nodes=4 document_string_units=715 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=4 document_collection_live_handles=4 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590475025833 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=16 document_collection_reclaimed_node_buffer_bytes=16 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=247 submit_total_us=248 response_report_append_us=0 layout=ready boxes=4 generation=18 document_revision=20 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=4 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60] paint_node_order=[0:1,1:3,2:4,3:2]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "cascade-layer-and-inline",
+      "index" : 18,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=19 op=eval status=0 caller_tid=742702 owner_tid=742780 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=359 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=41 render_tree_revision=1 document_nodes=8 document_string_units=1695 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=8 document_collection_live_handles=8 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590476160583 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=32 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=369 submit_total_us=370 response_report_append_us=0 layout=ready boxes=6 generation=19 document_revision=41 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=7 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60;5:node=6,x=30,y=30,width=110,height=60;6:node=7,x=0,y=0,width=0,height=0] paint_node_order=[0:1,1:2,2:5,3:3,4:4,5:6]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "custom-property-z-index",
+      "index" : 19,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=20 op=eval status=0 caller_tid=742702 owner_tid=742782 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=2 v8_call_us=303 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=31 render_tree_revision=1 document_nodes=7 document_string_units=935 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=7 document_collection_live_handles=7 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590477324166 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=28 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=312 submit_total_us=313 response_report_append_us=0 layout=ready boxes=5 generation=20 document_revision=31 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=6 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=10,y=10,width=140,height=70;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=30,y=30,width=110,height=60;5:node=6,x=0,y=0,width=0,height=0] paint_node_order=[0:1,1:3,2:2,3:5,4:4]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "registered-property-z-index",
+      "index" : 20,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=21 op=eval status=0 caller_tid=742702 owner_tid=742784 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=5 v8_call_us=383 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=26 render_tree_revision=1 document_nodes=6 document_string_units=974 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=6 document_collection_live_handles=6 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590478518416 document_collection_last_scan_us=4 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=24 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=3 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=396 submit_total_us=397 response_report_append_us=0 layout=ready boxes=4 generation=21 document_revision=26 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=0,y=0,width=0,height=0] paint_node_order=[0:1,1:2,2:4,3:3]"
+    },
+    {
+      "actual" : "ready",
+      "expected" : "ready",
+      "id" : "display-none-visibility-hidden",
+      "index" : 21,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=0 seq=1 trace_cookie=22 op=eval status=0 caller_tid=742702 owner_tid=742786 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=2 v8_call_us=240 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=26 render_tree_revision=1 document_nodes=5 document_string_units=961 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590479821625 document_collection_last_scan_us=1 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=249 submit_total_us=250 response_report_append_us=0 layout=ready boxes=3 generation=22 document_revision=26 render_tree_revision=1 style_revision=0 environment_revision=0 cacheHit=false cascadeRecomputedStyleElements=5 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 root_frame_css_px=320x240 render_viewport_css_px=320x240 render_root_css_px=320x240 node_frames_css_px=[0:node=1,x=0,y=0,width=320,height=240;1:node=2,x=10,y=10,width=235,height=90;2:node=3,x=30,y=30,width=110,height=60;3:node=4,x=30,y=30,width=110,height=60;4:node=5,x=0,y=0,width=0,height=0] paint_node_order=[0:1,1:2,2:3]"
+    },
+    {
+      "actual" : "reject",
+      "expected" : "reject",
+      "id" : "visibility-collapse-flex",
+      "index" : 22,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=-11 seq=1 trace_cookie=23 op=eval status=0 caller_tid=742702 owner_tid=742788 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=294 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=25 render_tree_revision=1 document_nodes=5 document_string_units=822 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590480889958 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=304 submit_total_us=305 response_report_append_us=0 CSS runtime 장면 생성 실패: unsupported_inline_property node=Some(5) property=Some(\"visibility\")"
+    },
+    {
+      "actual" : "reject",
+      "expected" : "reject",
+      "id" : "absolute-owner-vs-opacity-context",
+      "index" : 23,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=-11 seq=1 trace_cookie=24 op=eval status=0 caller_tid=742702 owner_tid=742790 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=258 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=25 render_tree_revision=1 document_nodes=5 document_string_units=939 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=5 document_collection_live_handles=5 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590482099791 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=20 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=266 submit_total_us=267 response_report_append_us=0 CSS runtime 장면 생성 실패: unsupported_computed_value node=Some(3) property=Some(\"opacity\")"
+    },
+    {
+      "actual" : "reject",
+      "expected" : "reject",
+      "id" : "top-layer-dialog",
+      "index" : 24,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=-4 seq=1 trace_cookie=25 op=eval status=-4 caller_tid=742702 owner_tid=742792 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=3 v8_call_us=559 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=19 render_tree_revision=0 document_nodes=4 document_string_units=834 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=4 document_collection_live_handles=4 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590483391625 document_collection_last_scan_us=1 document_collection_wrapper_root_buffer_bytes=16 document_collection_reclaimed_node_buffer_bytes=16 document_collection_poisoned=0 document_collection_error=none error=TypeError: refs.c124-top-layer-dialog.showModal is not a function host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=1 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=568 submit_total_us=569 response_report_append_us=0 layout=empty boxes=0 generation=25 document_revision=19 render_tree_revision=0 style_revision=0 environment_revision=0 cacheHit=true cascadeRecomputedStyleElements=0 cascadeReusedStyleElements=0 cascadeContextStyleElements=0 node_frames_css_px=[] paint_node_order=[]"
+    },
+    {
+      "actual" : "reject",
+      "expected" : "reject",
+      "id" : "pseudo-element-paint",
+      "index" : 25,
+      "matched" : true,
+      "reasonMatched" : true,
+      "report" : "status=-11 seq=1 trace_cookie=26 op=eval status=0 caller_tid=742702 owner_tid=742794 callback_tid=0 submission_lock_wait_us=0 control_lock_wait_us=0 scheduler_lock_wait_us=0 queue_residence_us=2 v8_call_us=266 cancel_requested=false callback_count=0 created_nodes=0 last_node_id=0 document_revision=26 render_tree_revision=1 document_nodes=6 document_string_units=913 document_collection_scans=1 document_collection_deferred=0 document_collection_scanned_handles=6 document_collection_live_handles=6 document_collection_empty_handles=0 document_collection_last_scan_start_ns=20590484370833 document_collection_last_scan_us=2 document_collection_wrapper_root_buffer_bytes=32 document_collection_reclaimed_node_buffer_bytes=24 document_collection_poisoned=0 document_collection_error=none error=none host_document_changed=true ua_snapshot_clone_us=1 ua_snapshot_submit_us=2 ua_snapshot_submitted=true enqueue_total_us=1 response_wait_us=274 submit_total_us=275 response_report_append_us=0 CSS runtime 장면 생성 실패: cascade_failed node=None property=None cascade_error=stylesheet host-style:26:5가 지원 CSS 입력 profile 밖 기능을 사용합니다: 지원하지 않는 CSS 선언 content"
+    }
+  ],
+  "runID" : "c124-ios-matrix-20261219T220633954Z-6520077f",
+  "schema" : "spinon-c124-ios-runtime-matrix\/v1",
+  "status" : "matched"
+}

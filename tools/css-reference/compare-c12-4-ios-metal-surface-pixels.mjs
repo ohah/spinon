@@ -9,10 +9,36 @@ export const C124_IOS_PIXEL_CASES = Object.freeze([
   { direction: 'column', blueOrder: 1, redOrder: 0, cssX: 70, cssY: 155, rgba: '#2866f6ff' },
   { direction: 'column-reverse', blueOrder: 0, redOrder: 0, cssX: 70, cssY: 175, rgba: '#2866f6ff' },
   { direction: 'column-reverse', blueOrder: 1, redOrder: 0, cssX: 70, cssY: 175, rgba: '#e5484dff' },
+  {
+    caseID: 'display-none-visibility-hidden', direction: 'matrix',
+    blueOrder: -1, redOrder: -1, cssX: 75, cssY: 45, rgba: '#28a745ff',
+  },
 ].map((item) => Object.freeze({
   ...item,
-  caseID: `flex-${item.direction}-paint-order-${item.blueOrder}-${item.redOrder}`,
+  caseID: item.caseID ?? `flex-${item.direction}-paint-order-${item.blueOrder}-${item.redOrder}`,
 })));
+
+// 빈 문서나 이전 실행에서 얻은 색이 우연히 일치해도 성공으로 세지 않는다.
+export function verifyC124MetalSequence(log, runID, caseID) {
+  const events = [];
+  for (const line of log.split(/\r?\n/)) {
+    const match = /SPINON_C124_METAL_(FIXTURE|PIXEL_REQUESTED|PIXEL) (.*)/.exec(line);
+    if (!match) continue;
+    const fields = Object.fromEntries([...match[2].matchAll(/(\w+)=(\S+)/g)]
+      .map(([, name, value]) => [name, value]));
+    if (fields.run_id !== runID) continue;
+    assert.equal(fields.case, caseID, '같은 실행에 다른 장면이 섞였습니다.');
+    if (match[1] === 'FIXTURE') {
+      assert.equal(fields.status, '0', '장면 변경에 실패했습니다.');
+      assert.equal(fields.layout, 'ready', '레이아웃이 준비되지 않았습니다.');
+      assert.match(fields.boxes ?? '', /^[1-9]\d*$/, '빈 장면입니다.');
+      assert.match(fields.document_revision ?? '', /^[1-9]\d*$/, '문서 리비전이 없습니다.');
+    }
+    events.push(match[1]);
+  }
+  assert.match(events.join(' '), /^FIXTURE (?:PIXEL_REQUESTED )+PIXEL$/,
+    '장면 준비, 픽셀 요청, 결과 순서를 확인할 수 없습니다.');
+}
 
 function parsePixelLine(line) {
   const marker = 'SPINON_C124_METAL_PIXEL ';
@@ -57,7 +83,7 @@ export function compareC124IOSMetalPixelLogs(
     byCase.set(record.case, record);
   }
   assert.deepEqual([...byCase.keys()].sort(), expectedCases.map(({ caseID }) => caseID).sort(),
-    '고정된 C12.4 8개 case 집합과 다릅니다.');
+    '고정된 C12.4 Metal 표본 case 집합과 다릅니다.');
 
   const verified = expectedCases.map((expected) => {
     const record = byCase.get(expected.caseID);

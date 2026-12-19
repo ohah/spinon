@@ -22,6 +22,10 @@ use super::{
 };
 use crate::CurrentLayoutInputs;
 
+#[path = "tests/c12_4_visibility_hidden.rs"]
+mod c12_4_visibility_hidden;
+#[path = "tests/c12_4_visibility_hidden_profiles.rs"]
+mod c12_4_visibility_hidden_profiles;
 #[path = "tests/c13_1_clip_matrix.rs"]
 mod c13_1_clip_matrix;
 #[path = "tests/c13_1_paint_hit_border.rs"]

@@ -24,6 +24,7 @@ struct AuthorFeaturePolicy {
     allow_border_color_currentcolor_resets: bool,
     allow_background_shorthand_initial_resets: bool,
     allow_visibility_collapse: bool,
+    allow_visibility_variables: bool,
 }
 
 pub(super) fn first_unsupported_author_feature(
@@ -121,6 +122,7 @@ pub(super) fn first_unsupported_author_feature_with_media(
             allow_border_color_currentcolor_resets: false,
             allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
+            allow_visibility_variables: false,
         },
     )
 }
@@ -144,6 +146,7 @@ pub(super) fn first_unsupported_runtime_author_feature_with_media(
             allow_border_color_currentcolor_resets: false,
             allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
+            allow_visibility_variables: false,
         },
     )
 }
@@ -167,6 +170,7 @@ pub(super) fn first_unsupported_runtime_root_html_text_paint_author_feature_with
             allow_border_color_currentcolor_resets: true,
             allow_background_shorthand_initial_resets: true,
             allow_visibility_collapse: false,
+            allow_visibility_variables: false,
         },
     )
 }
@@ -237,6 +241,16 @@ pub(crate) fn supports_runtime_visibility_value(declaration: &PropertyDeclaratio
         serialized.as_str(),
         "visible" | "hidden" | "inherit" | "initial" | "unset" | "revert" | "revert-layer"
     )
+}
+
+pub(crate) fn supports_runtime_visibility_variable_value(
+    declaration: &PropertyDeclaration,
+) -> bool {
+    let mut serialized = String::new();
+    declaration.to_css(&mut serialized).is_ok_and(|()| {
+        let bytes = serialized.trim_start().as_bytes();
+        bytes.len() >= 4 && bytes[..3].eq_ignore_ascii_case(b"var") && bytes[3] == b'('
+    })
 }
 
 pub(crate) fn supports_runtime_visibility_collapse_value(
@@ -351,6 +365,7 @@ pub(super) fn first_unsupported_runtime_author_feature(
             allow_border_color_currentcolor_resets: false,
             allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
+            allow_visibility_variables: false,
         },
     )
 }
@@ -375,6 +390,7 @@ pub(super) fn first_unsupported_runtime_hyphens_author_feature(
             allow_border_color_currentcolor_resets: false,
             allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
+            allow_visibility_variables: false,
         },
     )
 }
@@ -399,6 +415,7 @@ pub(super) fn first_unsupported_runtime_registered_properties_author_feature(
             allow_border_color_currentcolor_resets: false,
             allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
+            allow_visibility_variables: false,
         },
     )
 }
@@ -407,6 +424,7 @@ pub(super) fn first_unsupported_runtime_layered_registered_properties_author_fea
     registry: &StylesheetRegistry,
     allowed_properties: &[&str],
     allow_background_color: bool,
+    allow_visibility_variables: bool,
 ) -> Option<(String, String)> {
     first_unsupported_author_feature_with_rules(
         registry,
@@ -423,6 +441,7 @@ pub(super) fn first_unsupported_runtime_layered_registered_properties_author_fea
             allow_border_color_currentcolor_resets: false,
             allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse: false,
+            allow_visibility_variables,
         },
     )
 }
@@ -448,6 +467,7 @@ fn first_unsupported_author_feature_with_layer_rules(
             allow_border_color_currentcolor_resets: false,
             allow_background_shorthand_initial_resets: false,
             allow_visibility_collapse,
+            allow_visibility_variables: false,
         },
     )
 }
@@ -766,7 +786,9 @@ fn unsupported_rule_feature(
                     && allowed_properties.contains(&"visibility")
                     && !supports_runtime_visibility_value(declaration)
                     && !(policy.allow_visibility_collapse
-                        && supports_runtime_visibility_collapse_value(declaration));
+                        && supports_runtime_visibility_collapse_value(declaration))
+                    && !(policy.allow_visibility_variables
+                        && supports_runtime_visibility_variable_value(declaration));
                 if !(allowed
                     || (policy.allow_border_image_initial_resets
                         && is_border_image_initial(declaration, &name))
