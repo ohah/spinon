@@ -34,6 +34,17 @@ Style-to-render는 revision 검증이 끝난 HostDocument, computed styles, layo
 
 z-index·position·order·display가 바뀌면 새 style revision의 scene을 만들어야 한다. 오래된 paint order를 같은 geometry라는 이유로 재사용하지 않는다. 중복/누락 node, unsupported property, stale revision, allocation/overflow, 잘못된 style/layout node set은 부분 scene이 아니라 전체 오류다.
 
+## 정상 장면 유지와 화면 무효화
+
+[호스트의 장면 관리](../../crates/spinon-ffi/src/runtime_gpu/presentation.rs)는 문서 revision과 화면 요청 순번을 구분한다. 새 장면을 게시하는 중에 순번이 달라지면 장면 잠금을 풀기 전에 직전 정상 장면을 복원한다. 예를 들어 숨긴 빈 div에 자식을 붙여 변경이 거부되면 이전 장면은 **원래 revision**으로 남는다. 현재 순번의 그리기 요청은 이 장면을 다시 사용할 수 있다. 자식을 제거해 유효한 새 장면을 게시하면 그때 교체된다.
+
+[RuntimeGpuHost의 그리기](../../crates/spinon-ffi/src/runtime_gpu/renderer.rs)는 [GPU 명령 제출](../../crates/spinon-render-wgpu/src/renderer/presentation.rs) 후에도 순번을 검사한다. 마지막 순번 검사와 표면 표시 호출은 무효화와 같은 잠금으로 직렬화한다.
+
+- 무효화가 먼저 순번을 올리면 이전 순번의 표면 표시 호출은 실행하지 않고 그리기 요청에 `ERR_STALE`을 반환한다.
+- 표시가 먼저 잠금을 확보하고 순번이 일치하면 표시 호출이 끝난 뒤 무효화가 순번을 올린다. 무효화가 성공해 반환된 뒤에는 이전 순번으로 새 표시 호출을 시작할 수 없다.
+
+이 순서는 호스트가 관리하는 표면 표시 호출까지 적용한다. 이미 제출한 GPU 명령을 취소하거나 OS 합성기가 화면을 바꾸는 시간을 보장하지 않는다. 호스트를 거치지 않는 렌더러 직접 호출은 이 잠금을 공유하지 않는다. [두 경합 순서의 회귀 검사](../../crates/spinon-ffi/src/runtime_gpu/tests.rs)와 [GPU 제출 직후의 무효화 검사](../../crates/spinon-render-wgpu/src/renderer/surface_commit_tests.rs)를 함께 유지한다.
+
 ## 실패 입력과 미지원 trigger
 
 C12.4는 가시성에 관계없이 최종 계산된 `opacity < 1`을 장면 생성 전에 해당 노드의 `UnsupportedComputedValue` 오류로 거부한다. 값이 없으면 `MissingComputedProperty`다. 투명도 그룹 합성은 [C19.2 전용 프로필](0069-c19-2-box-paint-opacity.md)에서 다룬다.
