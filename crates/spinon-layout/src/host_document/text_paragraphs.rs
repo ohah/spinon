@@ -106,6 +106,7 @@ pub(super) fn collect(
             }
             let mut inline_styles = BTreeMap::new();
             let mut collector = ParagraphSourceCollector {
+                allow_flex_child: false,
                 snapshot,
                 styles,
                 inline_nodes: &mut result.inline_nodes,
@@ -138,6 +139,7 @@ pub(super) fn collect(
 
         let mut inline_styles = BTreeMap::new();
         let mut collector = ParagraphSourceCollector {
+            allow_flex_child: allow_root_html_default_grid_text_items,
             snapshot,
             styles,
             inline_nodes: &mut result.inline_nodes,
@@ -175,6 +177,7 @@ pub(super) fn collect(
 }
 
 struct ParagraphSourceCollector<'a> {
+    allow_flex_child: bool,
     snapshot: &'a HostDocumentSnapshot,
     styles: &'a BTreeMap<NodeId, LayoutStyle>,
     inline_nodes: &'a mut BTreeSet<NodeId>,
@@ -220,7 +223,9 @@ impl ParagraphSourceCollector<'_> {
                             self.styles,
                             self.excluded_layout_nodes,
                         )?;
-                    } else if matches!(style.display, LayoutDisplay::Block | LayoutDisplay::Grid) {
+                    } else if matches!(style.display, LayoutDisplay::Block | LayoutDisplay::Grid)
+                        || (self.allow_flex_child && style.display == LayoutDisplay::Flex)
+                    {
                         push_anonymous_paragraph(
                             &mut items,
                             paragraph_id,
@@ -240,7 +245,7 @@ impl ParagraphSourceCollector<'_> {
                     } else {
                         return Err(LayoutError::UnsupportedTextParagraph {
                             node: paragraph_id,
-                            reason: "visible direct child는 HTML span, Block 또는 Grid이어야 합니다",
+                            reason: "문단 안에서 지원하지 않는 자식 요소입니다",
                         });
                     }
                 }

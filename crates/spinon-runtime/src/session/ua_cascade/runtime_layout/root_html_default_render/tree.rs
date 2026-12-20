@@ -4,7 +4,7 @@ use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_style::ComputedElementStyle;
 
 use super::super::{RuntimeLayoutFailure, layout_failure};
-use super::style::property;
+use super::style::{property, unsupported_style};
 
 const HTML_NAMESPACE: &str = "http://www.w3.org/1999/xhtml";
 
@@ -56,6 +56,25 @@ pub(super) fn validate_visible_tree(
         let hidden = ancestor_hidden || display == "none";
         if !hidden {
             visible_elements.insert(handle.id());
+            if display == "flex" {
+                if let Some(spinon_core::HostParent::Node(parent)) = snapshot.parent(handle)
+                    && let Some(owner) = styles.get(&parent.id())
+                    && property(owner, "display")? == "grid"
+                {
+                    return Err(unsupported_style(handle.id(), "display", display));
+                }
+                let writing_mode = property(style, "writing-mode")?;
+                if writing_mode != "horizontal-tb" {
+                    return Err(unsupported_style(handle.id(), "writing-mode", writing_mode));
+                }
+                if property(style, "white-space-collapse")? != "collapse" {
+                    return Err(unsupported_style(
+                        handle.id(),
+                        "white-space-collapse",
+                        property(style, "white-space-collapse")?,
+                    ));
+                }
+            }
             if element.namespace() != HTML_NAMESPACE {
                 return Err(layout_failure(
                     "unsupported_visible_root_html_element",
@@ -99,6 +118,18 @@ pub(super) fn validate_visible_tree(
                 anonymous_grid_text.insert(handle.id(), source);
             }
             for child in children {
+                if !hidden
+                    && display == "flex"
+                    && let Some(HostNodeKind::Text(text)) =
+                        snapshot.node(child).map(|node| node.kind())
+                    && !text.is_only_collapsible_html_whitespace()
+                {
+                    return Err(layout_failure(
+                        "unsupported_root_html_flex_text_item",
+                        Some(child.id().get()),
+                        None,
+                    ));
+                }
                 pending.push((child, hidden));
             }
         }

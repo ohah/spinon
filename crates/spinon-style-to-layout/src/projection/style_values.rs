@@ -588,6 +588,7 @@ pub(super) fn project_styles(
         )?;
         validate_root_html_grid_item_capacity(snapshot, nodes)?;
     }
+    let root_html = snapshot.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1;
     let runtime_flex_items = if supports_runtime_flex(snapshot.profile) {
         runtime_flex_item_nodes(tree, root, snapshot)
     } else {
@@ -601,6 +602,14 @@ pub(super) fn project_styles(
         let is_hidden_root_html_subtree_node = grid_nodes
             .as_ref()
             .is_some_and(|nodes| nodes.hidden.contains(&node));
+        let flex_container = root_html
+            && !is_hidden_root_html_subtree_node
+            && required(element, "display")? == "flex";
+        let flex_item = root_html
+            && !is_hidden_root_html_subtree_node
+            && grid_nodes
+                .as_ref()
+                .is_some_and(|nodes| nodes.flex_items.contains(&node));
         if snapshot.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
             && !is_hidden_root_html_subtree_node
         {
@@ -608,6 +617,8 @@ pub(super) fn project_styles(
                 element,
                 GridAlignmentChecks {
                     allow_root_html_grid_alignment: root_html_grid_alignment_enabled,
+                    flex_container,
+                    flex_item,
                     allow_root_html_grid_item_self_alignment: root_html_grid_item_alignment_enabled,
                     allow_root_html_intrinsic_content_alignment:
                         root_html_intrinsic_track_sizing_nodes.contains(&node),
@@ -734,8 +745,9 @@ pub(super) fn project_styles(
                 | ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
                 | ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
         );
-        let supports_runtime_flex = supports_runtime_flex(snapshot.profile);
-        let supports_auto_margin = runtime_flex_items.contains(&node)
+        let supports_runtime_flex = supports_runtime_flex(snapshot.profile) || flex_container;
+        let supports_auto_margin = flex_item
+            || runtime_flex_items.contains(&node)
             || matches!(
                 snapshot.profile,
                 ComputedStyleProfile::RuntimeBlockFormattingV1
@@ -902,7 +914,7 @@ pub(super) fn project_styles(
             } else {
                 None
             },
-            order: if supports_runtime_flex {
+            order: if supports_runtime_flex || flex_item {
                 parse_order(node, required(element, "order")?)?
             } else {
                 0
@@ -945,7 +957,8 @@ pub(super) fn project_styles(
                     parse_runtime_align_items(node, required(element, "align-items")?, true)?
                 }
                 ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-                    if root_html_grid_alignment_enabled
+                    if flex_container
+                        || root_html_grid_alignment_enabled
                         || root_html_minmax_calc_minimum_alignment_nodes.contains(&node) =>
                 {
                     parse_runtime_align_items(node, required(element, "align-items")?, true)?
@@ -961,7 +974,10 @@ pub(super) fn project_styles(
                 }
                 _ => LayoutStyle::default().align_items,
             },
-            align_self: if supports_runtime_flex || root_html_grid_item_alignment_enabled {
+            align_self: if supports_runtime_flex
+                || flex_item
+                || root_html_grid_item_alignment_enabled
+            {
                 parse_runtime_align_self(node, required(element, "align-self")?)?
             } else {
                 LayoutStyle::default().align_self
@@ -990,7 +1006,8 @@ pub(super) fn project_styles(
                     LayoutStyle::default().justify_content
                 }
                 ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-                    if root_html_grid_alignment_enabled
+                    if flex_container
+                        || root_html_grid_alignment_enabled
                         || root_html_intrinsic_track_sizing_nodes.contains(&node)
                         || root_html_fit_content_calc_alignment_nodes.contains(&node) =>
                 {
@@ -1592,6 +1609,7 @@ pub(super) fn project_styles(
 
 #[derive(Default)]
 struct RuntimeGridNodes {
+    flex_items: BTreeSet<NodeId>,
     hidden: BTreeSet<NodeId>,
     grid_containers: BTreeSet<NodeId>,
     grid_container_handles: BTreeMap<NodeId, HostNodeHandle>,
@@ -2727,6 +2745,12 @@ fn runtime_grid_nodes(
             continue;
         };
         for child in children {
+            if !hidden
+                && display == "flex"
+                && snapshot.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+            {
+                nodes.flex_items.insert(child.id());
+            }
             let ignored_grid_whitespace_text = tree.node(child).is_some_and(|child_node| {
                 matches!(child_node.kind(), HostNodeKind::Text(text)
                 if text.to_string_lossy().chars().all(|character| {
@@ -2761,6 +2785,8 @@ struct GridAlignmentChecks {
     is_grid_item: bool,
     is_replaced_grid_item: bool,
     allow_root_html_grid_alignment: bool,
+    flex_container: bool,
+    flex_item: bool,
     allow_root_html_grid_item_self_alignment: bool,
     allow_root_html_intrinsic_content_alignment: bool,
     allow_root_html_fit_content_calc_alignment: bool,
@@ -2887,6 +2913,7 @@ fn reject_root_html_grid_alignment_scope(
         ] {
             if let Some(value) = element.properties.get(property)
                 && value != "normal"
+                && !(checks.flex_container && property != "justify-items")
                 && !(checks.allow_root_html_intrinsic_content_alignment
                     && matches!(property, "align-content" | "justify-content")
                     && value == "start")
@@ -2915,6 +2942,7 @@ fn reject_root_html_grid_alignment_scope(
         for property in ["align-self", "justify-self"] {
             if let Some(value) = element.properties.get(property)
                 && value != "auto"
+                && !(checks.flex_item && property == "align-self")
             {
                 return Err(StyleLayoutError::UnsupportedComputedValue {
                     node: element.node_id,

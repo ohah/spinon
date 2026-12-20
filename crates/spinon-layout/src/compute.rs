@@ -265,14 +265,15 @@ fn validate_text_paragraphs(
                                     reason: "anonymous flow block child가 layout graph에 없습니다",
                                 });
                             };
-                            if input.nodes()[child_position].style.display
-                                != crate::LayoutDisplay::Block
-                                && input.nodes()[child_position].style.display
-                                    != crate::LayoutDisplay::Grid
-                            {
+                            if !matches!(
+                                input.nodes()[child_position].style.display,
+                                crate::LayoutDisplay::Block
+                                    | crate::LayoutDisplay::Flex
+                                    | crate::LayoutDisplay::Grid
+                            ) {
                                 return Err(LayoutError::UnsupportedTextParagraph {
                                     node: id,
-                                    reason: "anonymous flow child는 display:block 또는 grid여야 합니다",
+                                    reason: "문단 흐름의 자식은 block, flex, grid여야 합니다",
                                 });
                             }
                             if input.positioning.get(block).is_some_and(|positioning| {

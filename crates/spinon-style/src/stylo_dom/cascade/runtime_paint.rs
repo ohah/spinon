@@ -47,6 +47,14 @@ pub(super) const RUNTIME_ROOT_HTML_BLOCK_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
 
 pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "display",
+    "flex",
+    "flex-flow",
+    "flex-direction",
+    "flex-wrap",
+    "flex-grow",
+    "flex-shrink",
+    "flex-basis",
+    "order",
     "box-sizing",
     "width",
     "height",
@@ -342,6 +350,7 @@ pub(super) fn runtime_root_html_block_paint_properties() -> Vec<(&'static str, L
 pub(super) fn runtime_root_html_text_paint_properties() -> Vec<(&'static str, LonghandId)> {
     let mut properties = runtime_root_html_block_paint_properties();
     properties.extend([
+        ("flex-wrap", LonghandId::FlexWrap),
         ("min-width", LonghandId::MinWidth),
         ("max-width", LonghandId::MaxWidth),
         ("min-height", LonghandId::MinHeight),

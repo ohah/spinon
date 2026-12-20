@@ -124,6 +124,7 @@ pub(super) fn prepare(
                 }
                 inline_run_styles.insert(style.node_id, inline_run_style(style)?);
             }
+            "flex" => {}
             "grid" => {
                 if let Some(source) = anonymous_grid_text.get(&style.node_id) {
                     paragraph_styles

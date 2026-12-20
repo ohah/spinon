@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; background-color:#edf2f7; }
+    #row, #wrap, #reverse { display:flex; margin:16px; box-sizing:border-box; max-width:328px; }
+    #row { height:80px; padding:8px; border:4px solid #244878; gap:12px; align-items:center; }
+    #row, #wrap, #reverse { background-color:#ffffff; }
+    #lead { flex:1 0 61px; height:32px; background-color:#77b6ec; }
+    #tail { flex:2 0 60px; height:48px; background-color:#a7edd6; }
+    #wrap { flex-flow:row wrap; height:80px; gap:8px; align-content:space-between; justify-content:space-between; }
+    #wrap div { width:128px; height:32px; }
+    #red { background-color:#c83e25; order:2; }
+    #gold { background-color:#ffddad; order:-1; }
+    #navy { background-color:#244878; }
+    #reverse { flex-direction:row-reverse; gap:8px; height:56px; }
+    #stack { display:flex; flex-direction:column; width:96px; gap:8px; }
+    #top { height:16px; background-color:#10856b; }
+    #bottom { height:32px; width:64px; align-self:flex-end; background-color:#b393dc; }
+    #label { width:112px; height:32px; align-self:center; background-color:#cce6fd; color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div id="row">
+    <div id="lead"></div>
+    <div id="hidden" style="display:none;width:80px;background-color:#000000"></div>
+    <div id="tail"></div>
+  </div>
+  <div id="wrap">
+    <div id="red"></div>
+    <div id="gold"></div>
+    <div id="navy"></div>
+  </div>
+  <div id="reverse">
+    <div id="stack">
+      <div id="top"></div>
+      <div id="bottom"></div>
+    </div>
+    <div id="label"><span>Flex</span></div>
+    <div id="empty" style="display:flex;flex:1 1 0px;background-color:#f2c5cc"></div>
+  </div>
+  <main id="app" style="margin:16px;color:#244878">Spinon 루트 HTML</main>
+</body>
+</html>

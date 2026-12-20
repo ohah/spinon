@@ -22,7 +22,7 @@ pub(super) fn for_box(
         && style
             .properties
             .get("display")
-            .is_some_and(|value| value == "block");
+            .is_some_and(|value| matches!(value.as_str(), "block" | "flex"));
     let enabled = block || (root_html && has_percentage_fit_content_track(style));
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let enabled = enabled

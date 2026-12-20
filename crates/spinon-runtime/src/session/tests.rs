@@ -14,6 +14,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 mod root_html_block_borders;
+mod root_html_flex;
 mod root_html_grid;
 mod root_html_grid_anonymous_text;
 mod root_html_grid_aspect_ratio_values;

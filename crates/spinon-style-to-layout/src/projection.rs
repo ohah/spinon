@@ -1426,7 +1426,10 @@ fn compute_layout_from_styles_with_text_and_grid_options(
                     matches!(display.as_str(), "block" | "flow-root" | "none")
                 }
                 ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
-                    matches!(display.as_str(), "block" | "inline" | "grid" | "none")
+                    matches!(
+                        display.as_str(),
+                        "block" | "inline" | "flex" | "grid" | "none"
+                    )
                 }
                 ComputedStyleProfile::RuntimeBlockFlexStackingV1 => {
                     matches!(display.as_str(), "block" | "flow-root" | "flex" | "none")

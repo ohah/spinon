@@ -1,7 +1,7 @@
 # 0081 · C04.12 기본 root HTML runtime 렌더링
 
 **계약 버전:** `0.1.0-draft` · 출시 전 숫자 버전 고정<br>
-**상태:** 일반 root HTML GPU runtime의 제한 Block/inline-text 및 초기 page-scale mapping slice 구현 중 · C04.12/C15/C16/C19 미완료 · 공개 API 아님
+**상태:** 일반 root HTML GPU runtime의 제한된 블록·Flex·인라인 텍스트 및 초기 page-scale mapping slice 구현 중 · C04.12/C15/C16/C19 미완료 · 공개 API 아님
 
 ## 목적과 경계
 
@@ -24,6 +24,21 @@
 - computed `font-family`, positive `font-size`, numeric `font-weight`, `font-style: normal|italic|oblique`, `line-height: normal|<positive px>`를 사용한다. `normal` line height는 선택된 font metrics를 사용한다.
 - paragraph flow subset은 `white-space` normal/nowrap/pre-line에 해당하는 computed collapse/wrap 조합, `word-break: normal|break-all`, `direction: ltr|rtl`, `line-break: auto|normal|strict`, `text-align:start`, `overflow-wrap:normal`, `text-transform:none`, `writing-mode:horizontal-tb`, zero/normal letter-spacing·word-spacing·text-indent다. `line-break:auto`는 현재 Parley adapter가 제공하는 고정 strict 정책으로 매핑한다.
 - text color는 gamut mapping 후 encoded 8-bit sRGB에 정확히 놓여야 한다. display, text style/color, layout frame, font lookup, glyph raster, source mapping 또는 revision 검증이 실패하면 부분 render scene을 게시하지 않는다.
+
+### 기본 HTML의 Flex 배치
+
+일반 블록 안의 `display:flex`는 기존 문서에서 계산한 속성을 Taffy로 전달한다. 예를 들어 다음 두 자식의 너비는 각각 100px와 120px이 된다. 문단의 소유자는 두 번째 항목이다.
+
+```html
+<div style="display:flex;width:228px;gap:8px">
+  <div style="flex:0 0 100px"></div>
+  <div style="flex:1 1 0px"><span>Flex</span></div>
+</div>
+```
+
+- 가로·세로 중첩, 가로 역방향, 줄바꿈, `gap`, `flex`의 확대·축소·기준 크기, `align-items`, `align-self`, `align-content`, `justify-content`의 제한된 조합을 배치한다. 컨테이너의 단색 실선과 패딩을 반영한다. `order`는 항목의 배치·그리기 순서에 적용하며 원본 DOM 순서를 유지한다.
+- 접히는 공백과 숨긴 항목은 상자를 만들지 않는다. 보이는 컨테이너 바로 아래에서 공백 외의 텍스트를 발견하면 `unsupported_root_html_flex_text_item`으로 장면을 거부한다. 글자는 블록 항목 안에 넣는다. 보존 공백, 세로 쓰기, Grid의 직접 항목인 Flex, Grid 항목의 0이 아닌 `order`도 이 경로에서 지원하지 않는다.
+- [화면과 배치 기준](evidence/root-html-flex/README.md)은 정해진 항목의 좌표, 색, 그리기 순서와 지점별 대상을 확인한다. 모든 정렬 값, 기준선, 양방향 텍스트 배치, 익명 텍스트 항목과 일반적인 Grid 조합은 이 범위에 포함하지 않는다.
 
 ### 일반 블록의 실선
 
