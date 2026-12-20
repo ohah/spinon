@@ -1305,7 +1305,8 @@ pub(super) fn validate_grid_layout(
                 | GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
                 | GridPlacementMode::RootHtmlAutoRowStretchV1
                 | GridPlacementMode::RootHtmlAutoRepeatV1
-        ) {
+        ) || flex_grid
+        {
             validate_grid_flex_factor_upper_bound(
                 node.id,
                 "grid-template-columns",
@@ -1363,10 +1364,12 @@ pub(super) fn validate_grid_layout(
         let height_supported = definite.height
             || can_size_indefinite_track_sizing_height
             || (flex_grid && flex_items::automatic_height(node.style));
-        if !definite.width || !height_supported {
+        let width_supported =
+            definite.width || (flex_grid && flex_items::automatic_width(node.style));
+        if !width_supported || !height_supported {
             return Err(LayoutError::IndefiniteGridBasis {
                 node: node.id,
-                axis: if !definite.width { "width" } else { "height" },
+                axis: if !width_supported { "width" } else { "height" },
             });
         }
 

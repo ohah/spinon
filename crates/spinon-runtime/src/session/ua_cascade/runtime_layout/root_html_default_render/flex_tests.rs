@@ -1,5 +1,7 @@
 #[path = "flex_tests/grid.rs"]
 mod grid;
+#[path = "flex_tests/grid_auto_width.rs"]
+mod grid_auto_width;
 #[path = "flex_tests/grid_columns.rs"]
 mod grid_columns;
 #[path = "flex_tests/grid_groups.rs"]

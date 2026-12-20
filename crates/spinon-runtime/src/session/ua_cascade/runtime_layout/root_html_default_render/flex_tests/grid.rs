@@ -126,7 +126,7 @@ fn grid_flex_baselines_reject_unknown_basis_and_implicit_rows() {
             .replace("width:148px;", "height:94px;width:148px;"),
         row.replace(
             "width:148px; grid-template-columns",
-            "width:auto; grid-template-columns",
+            "width:auto; min-width:24px; grid-template-columns",
         ),
         row.replace("52px 38px", "52px")
             .replace("28px 40px", "28px")

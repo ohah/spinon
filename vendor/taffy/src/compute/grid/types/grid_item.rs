@@ -552,12 +552,13 @@ impl GridItem {
                         .definite_value(available_space.get(axis), resolve_calc_value)?;
 
                     if min_size == max_size {
-                        Some(track.base_size)
+                        Some(f64::from(track.base_size))
                     } else {
                         None
                     }
                 })
-                .sum::<Option<f32>>(),
+                .sum::<Option<f64>>()
+                .map(|sum| sum as f32),
         );
 
         size.set(
@@ -566,9 +567,10 @@ impl GridItem {
                 .iter()
                 .map(|track| {
                     get_track_size_estimate(track, available_space.get(axis.other()))
-                        .map(|size| size + track.content_alignment_adjustment)
+                        .map(|size| f64::from(size) + f64::from(track.content_alignment_adjustment))
                 })
-                .sum::<Option<f32>>(),
+                .sum::<Option<f64>>()
+                .map(|sum| sum as f32),
         );
 
         size

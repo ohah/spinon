@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; background-color:#edf2f7; color:#142a46; }
+    .row { display:flex; width:216px; gap:16px; align-items:baseline; margin-bottom:12px; background-color:white; }
+    .label { width:56px; font-size:40px; line-height:48px; background-color:#a7d6ff; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; background-color:#ffda9e; }
+    .text { font-size:20px; line-height:24px; background-color:#b5f3dc; }
+    .scaled { width:48px; }
+    .first { align-items:first baseline; }
+    .last { align-items:last baseline; }
+    #percent .grid { flex-grow:1; grid-template-columns:50% 1fr; }
+    #end .grid { grid-template-columns:72px 1fr; }
+    #minimum .grid { grid-template-columns:2fr 1fr; }
+    .short { grid-template-columns:1fr 24px; }
+    .top { margin-top:6px; }
+    .bottom { margin-bottom:4px; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="row first" style="width:304px"><div class="grid first" style="grid-template-rows:auto;grid-template-columns:1fr"><div class="text">H H H H H</div></div><div class="label" style="flex-shrink:0">H</div></div>
+  <div class="row first" style="width:304px"><div class="grid first" style="grid-template-rows:auto 1fr;grid-template-columns:1fr 1fr;column-gap:12px;"><div class="text" style="grid-column:1 / 3;grid-row:1 / 2">H H H H H</div><img class="scaled" style="grid-row:2 / 3;grid-column:1 / 2" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg=="><div class="text" style="grid-row:2 / 3;grid-column:2 / 3">H</div></div><div class="label" style="flex-shrink:0">H</div></div>
+  <div class="row first" style="width:304px"><div class="grid first" style="grid-template-rows:auto 1fr;grid-template-columns:2fr 1fr;column-gap:12px;"><div class="text" style="grid-column:1 / 3;grid-row:1 / 2">H H H H H</div><img class="scaled" style="grid-row:2 / 3;grid-column:1 / 2" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg=="><div class="text" style="grid-row:2 / 3;grid-column:2 / 3">H</div></div><div class="label" style="flex-shrink:0">H</div></div>
+  <div class="row first" style="width:304px"><div class="grid first" style="grid-template-rows:auto 1fr;grid-template-columns:1fr 2fr;column-gap:12px;"><div class="text" style="grid-column:1 / 3;grid-row:1 / 2">H H H H H</div><img class="scaled" style="grid-row:2 / 3;grid-column:1 / 2" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg=="><div class="text" style="grid-row:2 / 3;grid-column:2 / 3">H</div></div><div class="label" style="flex-shrink:0">H</div></div>
+  <div class="row first" style="width:304px"><div class="grid first" style="grid-template-rows:auto 1fr;grid-template-columns:1fr 1fr 1fr;column-gap:12px;"><div class="text" style="grid-column:1 / 4;grid-row:1 / 2">H H H H H</div><img class="scaled" style="grid-row:2 / 3;grid-column:1 / 2" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg=="><div class="text" style="grid-row:2 / 3;grid-column:3 / 4">H</div></div><div class="label" style="flex-shrink:0">H</div></div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

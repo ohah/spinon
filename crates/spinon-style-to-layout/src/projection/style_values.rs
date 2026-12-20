@@ -30,7 +30,7 @@ mod root_html_grid_alignment;
 mod root_html_grid_gap;
 mod root_html_grid_images;
 mod root_html_grid_tracks;
-pub(super) use root_html_grid_tracks::validate_measured_rows;
+pub(super) use root_html_grid_tracks::validate_measured_tracks;
 mod root_html_intrinsic_auto_rows;
 mod root_html_intrinsic_named_area;
 mod root_html_named_area;
@@ -71,7 +71,7 @@ pub(super) struct ProjectedStyles {
     pub styles: BTreeMap<NodeId, LayoutStyle>,
     pub positioning: BTreeMap<NodeId, LayoutPositioning>,
     pub grid_containers: BTreeMap<NodeId, GridContainerInput>,
-    pub deferred_row_ranges: Vec<usize>,
+    pub deferred_grid_ranges: Vec<usize>,
     pub grid_items: BTreeMap<NodeId, GridItemInput>,
     pub css_math: Vec<spinon_layout::LayoutCssMathValue>,
 }
@@ -319,7 +319,7 @@ pub(super) fn project_styles(
     let mut output = BTreeMap::new();
     let mut positioning = BTreeMap::new();
     let mut grid_containers = BTreeMap::new();
-    let mut deferred_row_ranges = Vec::new();
+    let mut deferred_grid_ranges = Vec::new();
     let mut grid_styles = snapshot
         .elements
         .iter()
@@ -1354,17 +1354,13 @@ pub(super) fn project_styles(
                 && grid_nodes
                     .as_ref()
                     .is_some_and(|nodes| nodes.flex_baseline_grids.contains(&node))
-                && root_html_grid_tracks::automatic_flex_rows(element, grid)
             {
-                if grid
-                    .rows
-                    .iter()
-                    .any(|track| matches!(track, ComputedCssGridTrackSize::Percentage(_)))
-                {
-                    deferred_row_ranges.push(element_index);
+                if root_html_grid_tracks::needs_measured_tracks(element, grid) {
+                    deferred_grid_ranges.push(element_index);
                 }
                 if container.placement_mode
                     == spinon_layout::GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
+                    && root_html_grid_tracks::automatic_flex_rows(element, grid)
                 {
                     // Flex 안의 명시 행은 직접 자식의 글자와 이미지 측정을 그대로 사용합니다.
                     container.placement_mode = spinon_layout::GridPlacementMode::Existing;
@@ -1659,7 +1655,7 @@ pub(super) fn project_styles(
         root_html_grid_images::validate(nodes, &output, &grid_containers, intrinsic_sizes)?;
     }
     Ok(ProjectedStyles {
-        deferred_row_ranges,
+        deferred_grid_ranges,
         styles: output,
         positioning,
         grid_containers,

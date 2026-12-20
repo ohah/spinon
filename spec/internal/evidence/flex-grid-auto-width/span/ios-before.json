@@ -1,0 +1,18 @@
+{
+  "inputSha256": "9d79b7a41ac89fd9f8eb2ffc76299070f3dd4951ef99305029374d7d3455b6f9",
+  "captureSha256": "9347dc744aa9d4e693d0b050fc6b10e640c50bd27064703a59a70e20585ab90b",
+  "installedSha256": "9c14383481c32664e167446cc63f6527decad5e2cffb8a4e3cf83418c6b7ec34",
+  "diagnostics": "같은 HTML을 계측 빌드로 다시 실행해 수집한 다섯 문단의 최대 너비와 실제 줄바꿈 너비",
+  "trace": [
+    "MAX NodeId(24) w=92.216796875000 bits=42b86f00",
+    "MAX NodeId(31) w=92.216796875000 bits=42b86f00",
+    "MAX NodeId(41) w=92.216796875000 bits=42b86f00",
+    "MAX NodeId(51) w=92.216796875000 bits=42b86f00",
+    "MAX NodeId(61) w=92.216796875000 bits=42b86f00",
+    "SIZE NodeId(24) w=92.216796875000 bits=42b86f00 lines=1",
+    "SIZE NodeId(31) w=108.000000000000 bits=42d80000 lines=1",
+    "SIZE NodeId(41) w=92.216789245605 bits=42b86eff lines=2",
+    "SIZE NodeId(51) w=156.000000000000 bits=431c0000 lines=1",
+    "SIZE NodeId(61) w=168.000000000000 bits=43280000 lines=1"
+  ]
+}

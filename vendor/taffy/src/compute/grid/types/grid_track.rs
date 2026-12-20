@@ -68,6 +68,14 @@ pub(in super::super) struct GridTrack {
 }
 
 impl GridTrack {
+    // 열과 간격을 더할 때마다 반올림하면 한 줄에 정확히 들어가는 문단이 줄바꿈될 수 있습니다.
+    pub(crate) fn total_base_size(tracks: &[Self]) -> f32 {
+        tracks
+            .iter()
+            .map(|track| f64::from(track.base_size))
+            .sum::<f64>() as f32
+    }
+
     /// GridTrack constructor with all configuration parameters for the other constructors exposed
     const fn new_with_kind(
         kind: GridTrackKind,

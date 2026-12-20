@@ -4,7 +4,7 @@ use crate::{
 };
 
 impl GridContainerInput {
-    /// 높이가 자동이면 행의 내용과 기준선에 따라 필요한 공간을 정합니다.
+    /// Flex에서 크기를 정할 수 있는 명시 트랙에 한해 기준선을 전달합니다.
     pub fn supports_flex_baselines(&self, style: LayoutStyle) -> bool {
         let supported = |track: &GridTrackSize| {
             matches!(
@@ -22,7 +22,12 @@ impl GridContainerInput {
                 | GridPlacementMode::ExplicitOnly
                 | GridPlacementMode::TemplateGrid
         ) && style.direction == TextDirection::Ltr
-            && matches!(style.width, LayoutDimension::Fixed(_))
+            && (matches!(style.width, LayoutDimension::Fixed(_))
+                || automatic_width(style)
+                    && self.auto_flow == crate::GridAutoFlow::Row
+                    && self.template_areas.is_none()
+                    && matches!(self.auto_rows, crate::GridAutoRows::Auto)
+                    && matches!(self.auto_columns, crate::GridAutoColumns::Auto))
             && matches!(style.gap.row, LayoutLengthPercentage::LengthPx(_))
             && matches!(style.gap.column, LayoutLengthPercentage::LengthPx(_))
             && self.rows_auto_repeat.is_none()
@@ -42,6 +47,13 @@ impl GridContainerInput {
             })
             && self.columns.iter().all(supported)
     }
+}
+
+pub(super) fn automatic_width(style: LayoutStyle) -> bool {
+    style.width == LayoutDimension::Auto
+        && style.min_width == LayoutDimension::Auto
+        && style.max_width == LayoutDimension::Auto
+        && style.aspect_ratio.is_none()
 }
 
 pub(super) fn automatic_height(style: LayoutStyle) -> bool {

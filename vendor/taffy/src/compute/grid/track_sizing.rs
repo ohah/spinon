@@ -1136,6 +1136,22 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
                 }) {
                     continue;
                 }
+                // 여러 fr 열에 걸친 문단의 최대 너비는 뒤의 expand_flexible_tracks에서
+                // 한 번만 분배합니다. 여기서 최소 너비에 더하면 열 사이의 차이까지 확대됩니다.
+                if is_flex && axis == AbstractAxis::Inline && item.span(axis) > 1 {
+                    let tracks = &axis_tracks[item.track_range_excluding_lines(axis)];
+                    let mut flexible = tracks
+                        .iter()
+                        .filter(|track| track.is_flexible() && track.flex_factor() > 0.0);
+                    if flexible.nth(1).is_some()
+                        && tracks.iter().all(|track| {
+                            !track.is_flexible() || track.min_track_sizing_function.is_auto()
+                        })
+                        && !tracks.iter().any(has_max_content_min_track_sizing_function)
+                    {
+                        continue;
+                    }
+                }
                 let axis_max_content_size = item_sizer.max_content_contribution(item, axis_tracks);
                 let limit = item.spanned_track_limit(
                     axis,
@@ -1399,7 +1415,7 @@ fn distribute_item_space_to_base_size(
         let get_base_size = |track: &GridTrack| track.base_size;
 
         // 1. Find the space to distribute
-        let track_sizes: f32 = tracks.iter().map(|track| track.base_size).sum();
+        let track_sizes: f32 = GridTrack::total_base_size(tracks);
         let extra_space: f32 = f32_max(0.0, space - track_sizes);
 
         // 2. Distribute space up to limits:
@@ -1561,7 +1577,7 @@ fn distribute_item_space_to_growth_limit(
 /// Distributes free space (if any) to tracks with FINITE growth limits, up to their limits.
 #[inline(always)]
 fn maximise_tracks(axis_tracks: &mut [GridTrack], axis_available_grid_space: AvailableSpace) {
-    let used_space: f32 = axis_tracks.iter().map(|track| track.base_size).sum();
+    let used_space: f32 = GridTrack::total_base_size(axis_tracks);
     let free_space = axis_available_grid_space.compute_free_space(used_space);
     if free_space == f32::INFINITY {
         axis_tracks
@@ -1617,7 +1633,7 @@ fn expand_flexible_tracks<Tree: LayoutPartialTree>(
         //   The used flex fraction is the result of finding the size of an fr using all of the grid tracks and
         //   a space to fill of the available grid space.
         AvailableSpace::Definite(available_space) => {
-            let used_space: f32 = axis_tracks.iter().map(|track| track.base_size).sum();
+            let used_space: f32 = GridTrack::total_base_size(axis_tracks);
             let free_space = available_space - used_space;
             if free_space <= 0.0 {
                 0.0
@@ -1779,7 +1795,7 @@ fn stretch_auto_tracks(
         .filter(|track| track.max_track_sizing_function.is_auto())
         .count();
     if num_auto_tracks > 0 {
-        let used_space: f32 = axis_tracks.iter().map(|track| track.base_size).sum();
+        let used_space: f32 = GridTrack::total_base_size(axis_tracks);
 
         // If the free space is indefinite, but the grid container has a definite min-width/height
         // use that size to calculate the free space for this step instead.

@@ -7,6 +7,23 @@ use spinon_style::{
 use super::root_html_column_math::supported_root_html_auto_track_calc;
 use crate::StyleLayoutError;
 
+fn default_flow(grid: &ComputedCssGridLayout) -> bool {
+    grid.template_areas.is_none()
+        && grid.auto_flow == ComputedCssGridAutoFlow::Row
+        && matches!(grid.auto_rows, ComputedCssGridAutoRows::Auto)
+        && matches!(grid.auto_columns, ComputedCssGridAutoColumns::Auto)
+}
+
+fn automatic_flex_columns(element: &ComputedElementStyle, grid: &ComputedCssGridLayout) -> bool {
+    let dims = &element.layout_dimensions;
+    dims.width == ComputedCssDimension::Auto
+        && dims.min_width == ComputedCssDimension::Auto
+        && dims.max_width == ComputedCssMaxSize::None
+        && element.layout_aspect_ratio.is_none()
+        && !element.layout_math_values.contains_key("width")
+        && default_flow(grid)
+}
+
 pub(super) fn automatic_flex_rows(
     element: &ComputedElementStyle,
     grid: &ComputedCssGridLayout,
@@ -15,13 +32,11 @@ pub(super) fn automatic_flex_rows(
     dims.height == ComputedCssDimension::Auto
         && dims.min_height == ComputedCssDimension::Auto
         && dims.max_height == ComputedCssMaxSize::None
-        && matches!(dims.width,ComputedCssDimension::LengthPx(v) if v.is_finite() && v>=0.)
+        && (matches!(dims.width, ComputedCssDimension::LengthPx(v) if v.is_finite() && v >= 0.)
+            || automatic_flex_columns(element, grid))
         && element.layout_aspect_ratio.is_none()
         && !element.layout_math_values.contains_key("height")
-        && grid.template_areas.is_none()
-        && grid.auto_flow == ComputedCssGridAutoFlow::Row
-        && matches!(grid.auto_rows, ComputedCssGridAutoRows::Auto)
-        && matches!(grid.auto_columns, ComputedCssGridAutoColumns::Auto)
+        && default_flow(grid)
 }
 
 pub(super) fn supports_flex_baselines(
@@ -29,7 +44,7 @@ pub(super) fn supports_flex_baselines(
     grid: &ComputedCssGridLayout,
 ) -> bool {
     let auto_height = automatic_flex_rows(element, grid);
-    let fixed_height = matches!(element.layout_dimensions.height,ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.);
+    let fixed_height = matches!(element.layout_dimensions.height, ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.);
     let supported = |track: &ComputedCssGridTrackSize| {
         matches!(track, ComputedCssGridTrackSize::LengthPx(value)
                 | ComputedCssGridTrackSize::Percentage(value)
@@ -55,26 +70,48 @@ pub(super) fn supports_flex_baselines(
         && grid.columns.iter().all(supported)
 }
 
-/// 명시 행이 비어 있어 프레임만 검사하면 넘침을 놓치는 경우도 포함합니다.
-pub(in crate::projection) fn validate_measured_rows(
+/// 트랙이 비어 있으면 자식 프레임만 검사해서는 백분율의 넘침을 발견할 수 없습니다.
+pub(in crate::projection) fn validate_measured_tracks(
     element: &ComputedElementStyle,
+    width: f32,
     height: f32,
 ) -> Result<(), StyleLayoutError> {
     let Some(grid) = &element.grid_layout else {
         return Err(unsupported(
             element,
-            "grid-template-rows",
-            "계산한 Grid 행이 없습니다",
+            "display",
+            "계산한 Grid 트랙이 없습니다",
         ));
     };
-    validate_axis_track_range(
-        element,
-        "grid-template-rows",
-        "row-gap",
-        &grid.rows,
-        ComputedCssDimension::LengthPx(height),
-        element.layout_spacing.row_gap,
-    )
+    if automatic_flex_columns(element, grid) {
+        validate_axis_track_range(
+            element,
+            "grid-template-columns",
+            "column-gap",
+            &grid.columns,
+            ComputedCssDimension::LengthPx(width),
+            element.layout_spacing.column_gap,
+        )?;
+    }
+    if automatic_flex_rows(element, grid) {
+        validate_axis_track_range(
+            element,
+            "grid-template-rows",
+            "row-gap",
+            &grid.rows,
+            ComputedCssDimension::LengthPx(height),
+            element.layout_spacing.row_gap,
+        )?;
+    }
+    Ok(())
+}
+
+pub(super) fn needs_measured_tracks(
+    element: &ComputedElementStyle,
+    grid: &ComputedCssGridLayout,
+) -> bool {
+    (automatic_flex_columns(element, grid) && has_explicit_percentage_track(&grid.columns))
+        || (automatic_flex_rows(element, grid) && has_explicit_percentage_track(&grid.rows))
 }
 
 struct AxisConstraints {
@@ -100,7 +137,7 @@ pub(super) fn validate_fraction_axis_inputs(
         );
     let has_fraction_columns =
         has_explicit_fraction_track(&grid.columns) || has_fraction_auto_columns;
-    if has_fraction_columns {
+    if has_fraction_columns && !(flex_grid && automatic_flex_columns(element, grid)) {
         validate_axis(
             element,
             AxisConstraints {
@@ -209,7 +246,9 @@ pub(super) fn validate_percentage_axis_inputs(
         | ComputedCssGridAutoRows::LengthPx(_)
         | ComputedCssGridAutoRows::Unsupported(_) => false,
     };
-    if has_explicit_percentage_track(&grid.columns) || has_percentage_auto_columns {
+    if (has_explicit_percentage_track(&grid.columns) || has_percentage_auto_columns)
+        && !(flex_grid && automatic_flex_columns(element, grid))
+    {
         validate_axis(
             element,
             AxisConstraints {
@@ -277,15 +316,17 @@ pub(super) fn validate_percentage_track_ranges(
     grid: &ComputedCssGridLayout,
     flex_grid: bool,
 ) -> Result<(), StyleLayoutError> {
-    validate_axis_track_range(
-        element,
-        "grid-template-columns",
-        "column-gap",
-        &grid.columns,
-        element.layout_dimensions.width,
-        element.layout_spacing.column_gap,
-    )?;
-    // 자동 높이에서는 내용 측정 뒤에야 명시 행의 백분율 기준이 결정됩니다.
+    // 자동 크기는 Flex와 Grid가 내용을 측정한 뒤에 백분율 기준이 정해집니다.
+    if !(flex_grid && automatic_flex_columns(element, grid)) {
+        validate_axis_track_range(
+            element,
+            "grid-template-columns",
+            "column-gap",
+            &grid.columns,
+            element.layout_dimensions.width,
+            element.layout_spacing.column_gap,
+        )?;
+    }
     if !(flex_grid && automatic_flex_rows(element, grid)) {
         validate_axis_track_range(
             element,
