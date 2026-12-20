@@ -1145,7 +1145,10 @@ fn determine_flex_base_size(
                     transferred_max_size.cross(dir),
                 ),
             );
-            if child.align_self == AlignSelf::STRETCH
+            // 내재 너비에서 줄바꿈할 때 부모 너비를 확정값으로 넘기지 않는다.
+            let cross_size = child.size_style.cross(dir);
+            if (cross_size.is_stretch()
+                || (child.align_self == AlignSelf::STRETCH && cross_size.is_auto()))
                 && !child.margin_is_auto.cross_start(constants.dir)
                 && !child.margin_is_auto.cross_end(constants.dir)
                 && ckd.cross(dir).is_none()

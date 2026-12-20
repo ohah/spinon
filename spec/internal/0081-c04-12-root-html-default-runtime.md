@@ -25,6 +25,21 @@
 - paragraph flow subset은 `white-space` normal/nowrap/pre-line에 해당하는 computed collapse/wrap 조합, `word-break: normal|break-all`, `direction: ltr|rtl`, `line-break: auto|normal|strict`, `text-align:start`, `overflow-wrap:normal`, `text-transform:none`, `writing-mode:horizontal-tb`, zero/normal letter-spacing·word-spacing·text-indent다. `line-break:auto`는 현재 Parley adapter가 제공하는 고정 strict 정책으로 매핑한다.
 - text color는 gamut mapping 후 encoded 8-bit sRGB에 정확히 놓여야 한다. display, text style/color, layout frame, font lookup, glyph raster, source mapping 또는 revision 검증이 실패하면 부분 render scene을 게시하지 않는다.
 
+### 텍스트와 버튼의 내재 너비
+
+기본 HTML에서 블록이나 Flex의 자식이 직접 텍스트를 가진 블록이면 글꼴을 사용해 너비를 계산한다. 버튼은 작성자가 블록 표시와 글꼴, 간격, 테두리를 지정한 경우를 비교했다.
+
+```html
+<div style="display:flex; width:304px; gap:12px">
+  <button style="display:block; width:min-content; font-size:16px; line-height:24px; padding:4px 8px; border:2px solid #244878">HHH HH HH</button>
+</div>
+```
+
+- `min-content`는 줄바꿈 기회를 사용한 최소 너비, `max-content`는 선택적 줄바꿈 없이 조판한 너비다. `fit-content`는 두 값 사이에서 가용 너비를 사용한다. 글꼴과 글자 크기, 줄바꿈 규칙, 안쪽 여백, 테두리, 크기 제한을 적용한다.
+- 일반 블록 안에서 직접 텍스트가 있는 블록 버튼의 `width:auto`는 내용에 맞춘다. 일반 블록 요소는 가용 폭을 채운다. Flex에서는 주축 크기가 확정되면 해당 크기에 맞춰 줄을 나눈다. 세로 Flex의 `align-items:stretch`로 내재 너비를 덮어쓰지 않는다.
+- [고정 글꼴 예제](evidence/text-intrinsic-width/README.md)에서 첫 버튼에 `width:max-content`를 설정하면 너비가 68px에서 164px로 커지고 줄 수가 세 줄에서 한 줄로 줄어든다. 줄 높이가 24px이므로 뒤의 행은 48px 올라간다. 모바일은 각 운영체제의 글꼴로 측정한다.
+- 자식 요소가 섞인 내용, 내재 높이, `fit-content(길이)`와 기본 폼 컨트롤의 외형·입력 동작은 이 항목에서 다루지 않는다. [레이아웃 계산](0009-layout-engine.md#기본-html-텍스트의-내재-너비)에서 범위를 확인할 수 있다.
+
 ### 기본 HTML의 Flex 배치
 
 일반 블록 안의 `display:flex`는 기존 문서에서 계산한 속성을 Taffy로 전달한다. 예를 들어 다음 두 자식의 너비는 각각 100px와 120px이 된다. 문단의 소유자는 두 번째 항목이다.

@@ -41,6 +41,7 @@ mod intrinsic_measurements;
 mod replaced_sizing;
 #[path = "calc_tree/text.rs"]
 mod text;
+mod text_width;
 
 #[cfg(test)]
 pub(crate) use self::intrinsic_measurements::{
@@ -57,6 +58,7 @@ struct CalcOwner {
 struct Node {
     spinon_node: Option<SpinonNodeId>,
     flex_paragraph: bool,
+    column_text: bool,
     flex_grid: bool,
     relative_y: f32,
     children: Vec<TaffyNodeId>,
@@ -114,6 +116,7 @@ impl Node {
         Self {
             spinon_node,
             flex_paragraph: false,
+            column_text: false,
             flex_grid: false,
             relative_y: 0.,
             children,
@@ -328,7 +331,14 @@ impl CalcLayoutTree {
                 crate::LayoutDisplay::Grid | crate::LayoutDisplay::Flex
             ) {
                 for &child in &children {
-                    nodes[usize::from(child)].prepare_replaced_item(&source.style);
+                    let item = &mut nodes[usize::from(child)];
+                    item.prepare_replaced_item(&source.style);
+                    item.column_text = source.style.display == crate::LayoutDisplay::Flex
+                        && matches!(
+                            source.style.flex_direction,
+                            crate::FlexDirection::Column | crate::FlexDirection::ColumnReverse
+                        )
+                        && text_paragraphs.contains_key(&child);
                 }
             }
             let replaced_sizing = intrinsic
@@ -865,7 +875,12 @@ impl CalcLayoutTree {
                         |value, basis| tree.resolve_calc_value(value, basis),
                         |known_dimensions, available_space| {
                             if tree.text_paragraphs.contains_key(&node_id) {
-                                match tree.measure_text(node_id, available_space) {
+                                match tree.measure_text_box(
+                                    node_id,
+                                    inputs.known_dimensions.width,
+                                    parent_size.width,
+                                    available_space,
+                                ) {
                                     Ok(measured) => {
                                         if inherent_size {
                                             tree.record_intrinsic_measurement(

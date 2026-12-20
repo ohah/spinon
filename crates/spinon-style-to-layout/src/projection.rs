@@ -49,6 +49,7 @@ type TextProjectionProfile<'a> = (
 );
 
 mod fixed_containing_block;
+mod intrinsic_text;
 mod validation;
 
 /// 같은 document snapshot에서 계산한 제한 CSS style과 Taffy layout 결과입니다.
@@ -1560,16 +1561,25 @@ fn compute_layout_from_styles_with_text_and_grid_options(
             .filter(|element| style_values::root_html_minmax_calc_minimum_intrinsic_scene(element))
             .map(|element| element.node_id),
     );
-    let allow_root_grid_intrinsic_content =
-        computed_styles.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1;
-    validate_intrinsic_image_inputs(
+    let paragraphs = text_profile
+        .filter(|_| {
+            options.allow_root_html_default_grid_text_items
+                && computed_styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+        })
+        .map(|(paragraphs, _, _)| paragraphs);
+    validate_intrinsic_inputs(
         snapshot,
         root,
         &mut projected.styles,
         intrinsic_sizes.as_ref(),
-        allow_root_grid_intrinsic_content,
-        options.allow_c11_4_nested_grid_two_axis_intrinsics,
-        &root_html_calc_intrinsic_nodes,
+        IntrinsicInputs {
+            allow_root_grid_intrinsic_content: computed_styles.profile
+                == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1,
+            allow_c11_4_nested_grid_two_axis_intrinsics: options
+                .allow_c11_4_nested_grid_two_axis_intrinsics,
+            root_html_calc_intrinsic_nodes: &root_html_calc_intrinsic_nodes,
+            paragraphs,
+        },
     )?;
     let styles = projected.styles;
     let positioning = projected.positioning;
@@ -1824,15 +1834,26 @@ fn is_c11_3_3_fit_content_area_cap_root(
         .unwrap_or(false)
 }
 
-fn validate_intrinsic_image_inputs(
+struct IntrinsicInputs<'a> {
+    allow_root_grid_intrinsic_content: bool,
+    allow_c11_4_nested_grid_two_axis_intrinsics: bool,
+    root_html_calc_intrinsic_nodes: &'a BTreeSet<NodeId>,
+    paragraphs: Option<&'a BTreeMap<NodeId, ParagraphStyle>>,
+}
+
+fn validate_intrinsic_inputs(
     snapshot: &HostDocumentSnapshot,
     root: HostNodeHandle,
     styles: &mut BTreeMap<NodeId, LayoutStyle>,
     intrinsic_sizes: Option<&LayoutIntrinsicSizeSnapshot>,
-    allow_root_grid_intrinsic_content: bool,
-    allow_c11_4_nested_grid_two_axis_intrinsics: bool,
-    root_html_calc_intrinsic_nodes: &BTreeSet<NodeId>,
+    inputs: IntrinsicInputs<'_>,
 ) -> Result<(), StyleLayoutError> {
+    let IntrinsicInputs {
+        allow_root_grid_intrinsic_content,
+        allow_c11_4_nested_grid_two_axis_intrinsics,
+        root_html_calc_intrinsic_nodes,
+        paragraphs,
+    } = inputs;
     let expected_source = LayoutSourceRevision::HostDocument {
         generation: snapshot.generation(),
         document: snapshot.document_revision(),
@@ -1865,6 +1886,22 @@ fn validate_intrinsic_image_inputs(
         let hidden = ancestor_hidden || style.display == LayoutDisplay::None;
         let is_html_image = matches!(node.kind(), HostNodeKind::Element(element)
             if element.namespace() == HTML_NAMESPACE && element.local_name() == "img");
+        let text_width = if !hidden
+            && !is_html_image
+            && paragraphs.is_some_and(|items| items.contains_key(&node.id()))
+        {
+            intrinsic_text::project_width(snapshot, handle, style, styles)
+        } else {
+            None
+        };
+        if let Some(width) = text_width
+            && width != style.width
+        {
+            styles
+                .get_mut(&node.id())
+                .ok_or(LayoutError::MissingStyle(node.id()))?
+                .width = width;
+        }
         let has_intrinsic_keyword = matches!(
             style.width,
             spinon_layout::LayoutDimension::MinContent
@@ -1927,7 +1964,11 @@ fn validate_intrinsic_image_inputs(
             || root_grid_max_content
             || root_grid_min_content_width_max_content_height
             || c11_4_nested_grid_two_axis_intrinsics;
-        if has_intrinsic_keyword && !is_html_image && !root_grid_intrinsic_content {
+        if has_intrinsic_keyword
+            && !is_html_image
+            && !root_grid_intrinsic_content
+            && text_width.is_none()
+        {
             let supported_image = if style.width == spinon_layout::LayoutDimension::MinContent {
                 is_supported_cyclic_min_content_container(snapshot, handle, style, styles)
             } else {
@@ -1936,7 +1977,7 @@ fn validate_intrinsic_image_inputs(
             let Some((image, fraction)) = supported_image else {
                 return Err(LayoutError::UnsupportedIntrinsicSizing {
                     node: node.id(),
-                    reason: "intrinsic sizing은 C14.3 이미지·제한 cyclic parent 또는 C11.4 track-sizing profile의 Grid min/max-content width와 root Grid max-content만 지원합니다",
+                    reason: "이 요소의 내재 크기 또는 축을 지원하지 않습니다",
                 }
                 .into());
             };

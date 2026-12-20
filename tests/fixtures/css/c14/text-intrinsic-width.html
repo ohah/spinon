@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; align-items:flex-start; width:304px; gap:12px; background-color:white; margin-bottom:12px; }
+    .block { width:304px; background-color:white; margin-bottom:12px; }
+    .label { display:block; box-sizing:border-box; font-family:sans-serif; font-size:16px; font-weight:400; line-height:24px; text-align:start; color:#142a46; padding:4px 8px; border:2px solid #244878; background-color:#90dbc7; }
+    button.label { background-color:#a7d6ff; }
+    .mark { width:18px; height:18px; background-color:#ffad52; }
+    .min { width:min-content; }
+    .max { width:max-content; }
+    .fit { width:fit-content; }
+    .narrow { width:96px; }
+    .wide { width:240px; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="row"><button class="label" id="first" style="width:min-content">HHH HH HH</button><div class="mark"></div></div>
+  <div class="row"><div class="label min">HHH HH HH</div><button class="label min">HHH HH HH</button><div class="mark"></div></div>
+  <div class="row"><button class="label max">HHH HH HH</button><div class="mark"></div></div>
+  <div class="row"><div class="label max">HHH HH HH</div><div class="mark"></div></div>
+  <div class="block narrow"><button class="label fit">HHH HH HH</button></div>
+  <div class="block wide"><button class="label fit">HHH HH HH</button></div>
+  <div class="row"><button class="label max">저장</button><div class="label max">저장</div><div class="mark"></div></div>
+  <div class="row"><button class="label max">다시 열기</button><button class="label">취소</button><div class="mark"></div></div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

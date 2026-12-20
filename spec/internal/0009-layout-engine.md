@@ -87,6 +87,12 @@ C14.3 내부 candidate는 보이는 연결 HTML namespace `img` leaf의 intrinsi
 
 입력에는 중복 ID, 없는 자식, 중복 자식, 복수 부모, 루트의 부모, 고립 노드와 순환을 허용하지 않습니다. `LayoutInput` 필드는 외부에서 바꿀 수 없고 `from_tree` 또는 `from_host_document`가 코어 snapshot을 투영합니다. 엔진은 Taffy에 전달하기 전에 연결 그래프와 계산 스타일을 검증합니다.
 
+### 기본 HTML 텍스트의 내재 너비
+
+- [기본 HTML의 문단](0081-c04-12-root-html-default-runtime.md#텍스트와-버튼의-내재-너비)이 있고 직접 텍스트만 가진 보이는 블록에 적용합니다. 내재 크기 검사에서 부모가 블록 또는 Flex인지 확인합니다. 이미지와 Grid가 쓰는 별도 조건은 유지합니다.
+- 가용 너비가 정해진 문단의 `fit-content`는 최소 너비와 가용 너비 중 큰 값에서 최대 너비를 넘지 않도록 정합니다. 최소·최대 크기 제약에는 `box-sizing`에 따라 안쪽 여백과 테두리를 반영합니다. 최종 콘텐츠 너비로 다시 조판해 줄 수와 높이를 계산합니다. 가장 긴 줄의 실제 길이를 문단 전체 너비로 쓰지 않습니다.
+- Flex 기초 크기 측정 시 교차축의 정렬에 따른 늘림은 크기가 자동인 항목에 적용합니다. 주축에서 너비가 이미 정해진 경우에는 그 값으로 줄을 나눕니다. [브라우저 좌표와 모바일 화면](evidence/text-intrinsic-width/README.md)을 함께 확인합니다.
+
 ### 기본 HTML 이미지의 크기 제한
 
 [기본 HTML 계약](0081-c04-12-root-html-default-runtime.md#이미지-비율과-크기-제한)에서 디코드된 정적 PNG와 같은 문서의 텍스트 입력이 있으면 `spinon-style-to-layout`이 `TaffyLayoutEngine::compute_with_root_html_images`를 호출합니다. 내부 입력 계약은 `0.1.0`입니다.
