@@ -5,6 +5,7 @@ MIT 라이선스의 공개 Taffy 0.15.0 소스를 vendoring했습니다. 현재 
 - upstream: <https://github.com/DioxusLabs/taffy/tree/v0.15.0>
 - registry checksum: `3c8480887e8803986d96a7173729565520d4bbb721ad6b7ad6941a22897207aa`
 - 로컬 수정:
+  - Grid의 분산 정렬에서 추가 간격을 매번 더하기 전에 1/64 CSS px 단위로 내립니다. 여러 트랙을 차지하는 셀의 간격 추정에도 같은 단위를 씁니다. [내용 기반 열 비교](../../spec/internal/evidence/flex-grid-intrinsic-columns/README.md)를 참고합니다.
   - 블록의 첫 기준선과 마지막 기준선을 따로 전달합니다. 내용 묶음의 정렬 이동은 양쪽에 반영하고 상대 위치 이동은 제외합니다. [중첩 블록 비교](../../spec/internal/evidence/flex-block-baseline/README.md)를 참고합니다.
   - Flex 행에서 첫 줄·마지막 줄 기준선 그룹마다 위아래 거리를 구해 줄 크기와 위치를 계산합니다. 교차축의 자동 여백을 제외하고 음수 거리와 줄 역방향을 반영합니다. 중첩 Flex 컨테이너에서는 양 끝의 기준선을 부모에게 전달합니다. [계약과 회귀 근거](../../spec/internal/0053-c10-3-4-flex-baseline.md)를 참고합니다.
   - Grid 항목이 여러 행을 차지할 때 첫 기준선은 시작 행에서, 마지막 기준선은 끝 행에서 그룹화합니다. 행의 최소 높이를 계산할 때도 최종 배치와 같은 그룹을 사용합니다. [비율 행 비교](../../spec/internal/evidence/flex-grid-rows/README.md)를 참고합니다.

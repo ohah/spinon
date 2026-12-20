@@ -1230,7 +1230,7 @@ pub(super) fn validate_grid_layout(
             node.id,
             "grid-template-columns",
             &container.columns,
-            allow_intrinsic_tracks,
+            allow_intrinsic_tracks || flex_grid,
             allow_template_area_auto_track,
             container.placement_mode == GridPlacementMode::RootHtmlImplicitRowsV1
                 || allow_root_html_auto_repeat_tracks,

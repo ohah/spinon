@@ -26,7 +26,7 @@ pub(super) fn validate(
             return Err(StyleLayoutError::UnsupportedComputedValue {
                 node,
                 property: "grid-item",
-                value: "Grid 이미지는 Flex 안에서 열이 px, %, fr이며 행이 고정 크기, 비율 또는 지원하는 내용 기반 크기일 때만 허용합니다".to_owned(),
+                value: "Grid 이미지는 Flex 안에서 행과 열이 고정 길이, 비율 또는 지원하는 내용 기반 크기일 때만 허용합니다".to_owned(),
             });
         }
         let style = styles.get(&node).ok_or(LayoutError::MissingStyle(node))?;

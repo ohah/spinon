@@ -8,8 +8,8 @@ use crate::compute::common::alignment::{
 };
 use crate::geometry::{InBothAbsAxis, Line, Point, Rect, Size};
 use crate::style::{
-    AlignContent, AlignItems, AlignItemsKeyword, AlignSelf, AvailableSpace, CoreStyle,
-    GridItemStyle, Overflow, Position,
+    AlignContent, AlignContentKeyword, AlignItems, AlignItemsKeyword, AlignSelf, AvailableSpace,
+    CoreStyle, GridItemStyle, Overflow, Position,
 };
 use crate::tree::{Layout, LayoutPartialTreeExt, NodeId, OofCandidates, SizingMode};
 use crate::util::sys::f32_max;
@@ -19,6 +19,21 @@ use crate::util::{MaybeMath, MaybeResolve, ResolveOrZero};
 use crate::compute::common::scrollable_overflow::compute_scrollable_overflow_contribution;
 use crate::compute::common::sizing_keyword::{resolve_sizing_keyword, SizingKeywordResolution};
 use crate::{AbsoluteAxis, BoxSizing, Direction, LayoutGridContainer};
+
+/// Grid 트랙 사이에 추가되는 분산 간격만 CSS 픽셀의 1/64 단위로 맞춥니다.
+#[inline]
+pub(super) fn grid_alignment_offset(offset: f32, keyword: AlignContentKeyword) -> f32 {
+    use AlignContentKeyword::{SpaceAround, SpaceBetween, SpaceEvenly};
+    if matches!(keyword, SpaceAround | SpaceBetween | SpaceEvenly)
+        && offset > 0.0
+        && offset < 131_072.0
+    {
+        // 이 경계부터 f32 자체의 간격이 1/64px 이상입니다.
+        (offset * 64.0) as u32 as f32 / 64.0
+    } else {
+        offset
+    }
+}
 
 /// Align the grid tracks within the grid according to the align-content (rows) or
 /// justify-content (columns) property. This only does anything if the size of the
@@ -95,7 +110,7 @@ pub(super) fn align_tracks(
             0.0
         };
 
-        total_offset += f64::from(offset);
+        total_offset += f64::from(grid_alignment_offset(offset, track_alignment));
         track.offset = total_offset as f32;
         total_offset += f64::from(track.base_size);
         if is_non_collapsed_track {

@@ -24,10 +24,7 @@ fn automatic_flex_columns(element: &ComputedElementStyle, grid: &ComputedCssGrid
         && default_flow(grid)
 }
 
-pub(super) fn automatic_flex_rows(
-    element: &ComputedElementStyle,
-    grid: &ComputedCssGridLayout,
-) -> bool {
+fn automatic_flex_rows(element: &ComputedElementStyle, grid: &ComputedCssGridLayout) -> bool {
     let dims = &element.layout_dimensions;
     dims.height == ComputedCssDimension::Auto
         && dims.min_height == ComputedCssDimension::Auto
@@ -50,6 +47,18 @@ pub(super) fn supports_flex_baselines(
                 | ComputedCssGridTrackSize::Percentage(value)
                 | ComputedCssGridTrackSize::Fraction(value) if value.is_finite() && *value >= 0.)
     };
+    let intrinsic = |track: &ComputedCssGridTrackSize| {
+        matches!(
+            track,
+            ComputedCssGridTrackSize::Auto
+                | ComputedCssGridTrackSize::MinContent
+                | ComputedCssGridTrackSize::MaxContent
+        )
+    };
+    let intrinsic_columns = default_flow(grid)
+        && (fixed_height || auto_height)
+        && (matches!(element.layout_dimensions.width, ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.)
+            || automatic_flex_columns(element, grid));
     grid.rows_auto_repeat.is_none()
         && grid.columns_auto_repeat.is_none()
         && !grid.rows.is_empty()
@@ -59,15 +68,12 @@ pub(super) fn supports_flex_baselines(
                 && (fixed_height
                     || auto_height
                     || matches!(track, ComputedCssGridTrackSize::LengthPx(_))))
-                || (auto_height
-                    && matches!(
-                        track,
-                        ComputedCssGridTrackSize::Auto
-                            | ComputedCssGridTrackSize::MinContent
-                            | ComputedCssGridTrackSize::MaxContent
-                    ))
+                || (auto_height && intrinsic(track))
         })
-        && grid.columns.iter().all(supported)
+        && grid
+            .columns
+            .iter()
+            .all(|track| supported(track) || (intrinsic_columns && intrinsic(track)))
 }
 
 /// 트랙이 비어 있으면 자식 프레임만 검사해서는 백분율의 넘침을 발견할 수 없습니다.

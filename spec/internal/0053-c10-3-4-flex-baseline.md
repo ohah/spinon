@@ -2,7 +2,7 @@
 
 **문서 ID:** `0053` · **내부 계약 숫자 버전:** `0.1.0` 고정 · **상태:** 제한 구현·검증 완료, [PR #125 리베이스 병합](https://github.com/ohah/spinon/pull/125) · **공개 CSS/API 전체 완료:** 아님
 
-이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6) 및 중첩 블록의 문단(C10.3.7), 블록 안의 Flex(C10.3.9), 내용과 사용 가능한 공간에 맞춰 크기를 정하는 Grid(C10.3.11–17)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
+이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6) 및 중첩 블록의 문단(C10.3.7), 블록 안의 Flex(C10.3.9), 내용과 사용 가능한 공간에 맞춰 크기를 정하는 Grid(C10.3.11–18)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
 
 ## 프로필과 typed 값
 
@@ -162,9 +162,9 @@
 </div>
 ```
 
-- 가로 LTR Flex 안에서 고정 또는 자동 너비, 자동 높이, 기본 최소·최대 높이와 종횡비, 고정 간격을 쓴다. 열에는 px, %, fr을 쓸 수 있다. 명시한 행에는 px, %, fr, `auto`, `min-content`, `max-content`를 쓸 수 있다. 행 방향의 기본 자동 배치 또는 명시한 셀 위치를 사용한다.
+- 가로 LTR Flex 안에서 고정 또는 자동 너비, 자동 높이, 기본 최소·최대 높이와 종횡비, 고정 간격을 쓴다. 열에는 px, %, fr 및 아래 조건에 맞는 내용 기반 크기를 쓸 수 있다. 명시한 행에는 px, %, fr, `auto`, `min-content`, `max-content`를 쓸 수 있다. 행 방향의 기본 자동 배치 또는 명시한 셀 위치를 사용한다.
 - 줄바꿈, 이미지 크기와 기준선에 필요한 공간을 측정한다. 가령 두 행 모두 1fr이면 더 큰 쪽의 높이에 맞춘다. 백분율 행은 내용으로 컨테이너 높이를 구한 뒤 해당 높이를 기준으로 배치한다. 행과 간격의 합이 Grid 밖으로 넘칠 수 있다. 비어 있는 행까지 합친 값이 f32의 유한 범위를 넘으면 `grid-template-rows` 오류를 보고한다.
-- 이 경로에서 백분율 행 간격, 높이 제약, 종횡비를 추가하면 `unsupported_computed_value`로 거부할 수 있다. 자동 반복, 암시 행 크기와 열의 내용 기반 크기는 이번 범위에 포함하지 않는다.
+- 이 경로에서 백분율 행 간격, 높이 제약, 종횡비를 추가하면 `unsupported_computed_value`로 거부할 수 있다. 자동 반복과 암시 행 크기 지정은 이 경로에서 지원하지 않는다.
 - [Chrome과 모바일 비교](evidence/flex-grid-intrinsic-rows/README.md)에서 Chrome과 Rust는 고정 글꼴, Android와 iOS는 각 시스템 글꼴로 확인한다.
 
 ### Flex 안의 Grid 자동 너비
@@ -180,9 +180,27 @@
 ```
 
 - 예제의 Grid는 형제 너비 56px와 간격 16px를 뺀 144px를 쓴다. 첫 열은 72px, 간격은 8px, 둘째 열은 64px다. Flex 너비를 304px로 바꾸면 두 열은 116px와 108px가 된다. `flex-grow`가 없으면 내용이 짧은 Grid는 남는 너비를 전부 차지하지 않는다.
-- 가로 LTR Flex 아래에서 `width:auto`와 기본 최소·최대 너비, 종횡비 미지정, 고정 간격, 행 방향의 기본 자동 배치를 사용한다. 열은 px·%·fr로 명시한다. 높이가 고정이면 행은 px·%·fr, 자동이면 위 자동 높이 조건을 따른다.
+- 가로 LTR Flex 아래에서 `width:auto`와 기본 최소·최대 너비, 종횡비 미지정, 고정 간격, 행 방향의 기본 자동 배치를 사용한다. 열은 px·%·fr 또는 아래 내용 기반 크기로 명시한다. 높이가 고정이면 행은 px·%·fr, 자동이면 위 자동 높이 조건을 따른다.
 - 문단이 여러 fr 열에 걸치면 그 문단의 최대 너비를 한 번만 반영한다. 최종 열 너비로 줄을 나누고 기준선을 전달한다. 백분율 열은 실제 Grid 너비를 구한 뒤 검증한다. 빈 열을 포함한 합이 f32의 유한 범위를 넘으면 `grid-template-columns` 오류를 보고한다.
 - 이 정렬 경로에서는 백분율 너비와 간격, 최소·최대 너비 지정, 영역 이름을 지정한 배치와 암시 열의 크기 지정은 지원하지 않는다. 범위 밖의 값은 `unsupported_computed_value`로 거부할 수 있다. [Chrome과 모바일 비교](evidence/flex-grid-auto-width/README.md)
+
+### Flex 안의 Grid 내용 기반 열
+
+```html
+<div style="display:flex;width:176px;gap:16px;align-items:last baseline">
+  <div style="display:grid;flex-grow:1;gap:8px;grid-template-columns:min-content auto;grid-template-rows:auto;align-items:last baseline">
+    <div style="width:48px"></div>
+    <div style="font-size:20px;line-height:24px">H H H</div>
+  </div>
+  <div style="width:56px;flex-shrink:0">H</div>
+</div>
+```
+
+- 예제의 첫 열은 48px다. 둘째 열은 Flex 너비에서 56px와 두 간격, 첫 열을 뺀 48px다. 304px로 넓히면 176px가 된다. 마지막 줄 기준선은 최종 줄바꿈을 반영한다.
+- 가로 LTR Flex의 직접 자식 또는 일반 블록 안의 Grid에서 명시 열에 `min-content`, `max-content`, `auto`를 섞을 수 있다. 크기는 각각 줄을 나눌 수 있는 지점 사이의 최소 폭, 줄을 나누지 않은 폭, 내용과 배정 가능한 공간에 따라 정한다. 글자와 정적 PNG를 측정한다.
+- Grid 너비와 높이는 고정 px 또는 위 자동 크기 조건을 따른다. 간격은 고정 길이, 자동 배치는 행 방향 기본값을 사용한다. `justify-content:normal`은 남은 공간을 자동 열에 나눠 준다. `start`와 `flex-start`는 늘리지 않는다. Grid의 `space-between`, `space-around`, `space-evenly`는 추가 간격을 1/64 CSS px 단위로 내린 후 반복 적용한다.
+- 이 기준선 경로에서는 `fit-content()`, `minmax()`, 백분율 간격, 암시적 행을 요구하는 입력을 지원하지 않는다. 예를 들어 한 열 한 행에 형제 셀 두 개를 넣으면 `unsupported_computed_value`의 속성은 `grid-auto-rows`다. 자동 너비의 최소 너비를 따로 제한하면 정렬이 거부될 수 있다.
+- 시스템 글꼴별 글자 폭 차이로 같은 열에서 줄 수가 달라질 수 있다. 두 플랫폼 모두 실제 줄바꿈에 맞춰 정렬한다. [화면과 실행 근거](evidence/flex-grid-intrinsic-columns/README.md)
 
 ## 기존 빈 상자의 비교 범위와 실행 근거
 

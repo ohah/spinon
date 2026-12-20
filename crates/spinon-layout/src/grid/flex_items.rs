@@ -14,6 +14,16 @@ impl GridContainerInput {
                     | GridTrackSize::Fraction(_)
             )
         };
+        let intrinsic = |track: &GridTrackSize| {
+            matches!(
+                track,
+                GridTrackSize::Auto | GridTrackSize::MinContent | GridTrackSize::MaxContent
+            )
+        };
+        let default_flow = self.auto_flow == crate::GridAutoFlow::Row
+            && self.template_areas.is_none()
+            && matches!(self.auto_rows, crate::GridAutoRows::Auto)
+            && matches!(self.auto_columns, crate::GridAutoColumns::Auto);
         let fixed_height = matches!(style.height, LayoutDimension::Fixed(_));
         let auto_height = automatic_height(style);
         matches!(
@@ -23,11 +33,7 @@ impl GridContainerInput {
                 | GridPlacementMode::TemplateGrid
         ) && style.direction == TextDirection::Ltr
             && (matches!(style.width, LayoutDimension::Fixed(_))
-                || automatic_width(style)
-                    && self.auto_flow == crate::GridAutoFlow::Row
-                    && self.template_areas.is_none()
-                    && matches!(self.auto_rows, crate::GridAutoRows::Auto)
-                    && matches!(self.auto_columns, crate::GridAutoColumns::Auto))
+                || automatic_width(style) && default_flow)
             && matches!(style.gap.row, LayoutLengthPercentage::LengthPx(_))
             && matches!(style.gap.column, LayoutLengthPercentage::LengthPx(_))
             && self.rows_auto_repeat.is_none()
@@ -37,15 +43,12 @@ impl GridContainerInput {
             && self.rows.iter().all(|track| {
                 matches!(track, GridTrackSize::LengthPx(_))
                     || ((fixed_height || auto_height) && supported(track))
-                    || (auto_height
-                        && matches!(
-                            track,
-                            GridTrackSize::Auto
-                                | GridTrackSize::MinContent
-                                | GridTrackSize::MaxContent
-                        ))
+                    || (auto_height && intrinsic(track))
             })
-            && self.columns.iter().all(supported)
+            && self.columns.iter().all(|track| {
+                supported(track)
+                    || (default_flow && (fixed_height || auto_height) && intrinsic(track))
+            })
     }
 }
 

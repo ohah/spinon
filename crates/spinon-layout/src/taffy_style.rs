@@ -88,10 +88,12 @@ pub(super) fn to_taffy_style(
             ))
     });
     let intrinsic_grid_normal_justification = grid_input.container.is_some_and(|container| {
-        container
-            .placement_mode
-            .is_root_html_intrinsic_track_sizing()
-            && style.justify_content == LayoutJustifyContent::Normal
+        style.justify_content == LayoutJustifyContent::Normal
+            && (container
+                .placement_mode
+                .is_root_html_intrinsic_track_sizing()
+                || (container.columns.contains(&GridTrackSize::Auto)
+                    && container.supports_flex_baselines(style)))
     });
     let (grid_auto_rows, grid_auto_columns) = match grid_input.container {
         Some(container) => (
@@ -302,7 +304,7 @@ pub(super) fn to_taffy_style(
             .unwrap_or(AlignItems::NORMAL),
         justify_self: to_taffy_justify_self(style.justify_self, item_is_replaced),
         justify_content: if intrinsic_grid_normal_justification {
-            // CSS Grid treats normal justify-content like stretch, which stretches auto tracks.
+            // Grid의 normal 정렬은 남은 공간을 auto 열에 분배합니다.
             JustifyContent::STRETCH
         } else {
             to_taffy_justify_content(style.justify_content, style.flex_direction, style.direction)

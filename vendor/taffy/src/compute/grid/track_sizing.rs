@@ -291,7 +291,11 @@ pub(super) fn compute_alignment_gutter_adjustment(
         let weighted_track_count = (((tracks.len() - 3) / 2) * inner_gutter_weight as usize)
             + (2 * outer_gutter_weight as usize);
 
-        return (free_space / weighted_track_count as f32) * inner_gutter_weight as f32;
+        if weighted_track_count == 0 {
+            return 0.0;
+        }
+        let spacing = (free_space / weighted_track_count as f32) * inner_gutter_weight as f32;
+        return super::alignment::grid_alignment_offset(spacing, alignment.keyword());
     }
 
     0.0

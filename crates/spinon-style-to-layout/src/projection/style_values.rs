@@ -604,16 +604,20 @@ pub(super) fn project_styles(
         let root_html_grid_alignment_enabled = root_html_grid_alignment_nodes.contains(&node);
         let root_html_grid_item_alignment_enabled =
             root_html_grid_item_alignment_nodes.contains(&node);
-        // Flex 안에서 행 크기를 계산할 수 있는 Grid만 세로 기준선 정렬을 허용합니다.
-        // 가로축과 콘텐츠 정렬의 허용 범위는 그대로 둡니다.
-        let grid_baseline = root_html
-            && grid_nodes.as_ref().is_some_and(|nodes| {
-                nodes.flex_baseline_grids.contains(&node)
-                    && element
-                        .properties
-                        .get("align-items")
-                        .is_some_and(|value| is_grid_baseline(value))
-            });
+        let flex_grid = root_html
+            && grid_nodes
+                .as_ref()
+                .is_some_and(|nodes| nodes.flex_baseline_grids.contains(&node));
+        let grid_baseline = flex_grid
+            && element
+                .properties
+                .get("align-items")
+                .is_some_and(|value| is_grid_baseline(value));
+        let flex_intrinsic_columns = flex_grid
+            && element
+                .grid_layout
+                .as_ref()
+                .is_some_and(grid_values::root_html_has_intrinsic_explicit_columns);
         let cell_baseline = root_html
             && grid_nodes.as_ref().is_some_and(|nodes| {
                 nodes
@@ -644,6 +648,7 @@ pub(super) fn project_styles(
                 GridAlignmentChecks {
                     allow_root_html_grid_alignment: root_html_grid_alignment_enabled,
                     grid_baseline,
+                    flex_intrinsic_columns,
                     cell_baseline,
                     flex_container,
                     flex_item,
@@ -1275,6 +1280,7 @@ pub(super) fn project_styles(
                     GridAlignmentChecks {
                         is_grid_container: true,
                         grid_baseline,
+                        flex_intrinsic_columns,
                         allow_root_html_grid_alignment: root_html_grid_alignment_nodes
                             .contains(&node),
                         allow_root_html_intrinsic_content_alignment:
@@ -1350,19 +1356,14 @@ pub(super) fn project_styles(
             } else {
                 project_grid_layout_with_math(node, grid, snapshot.profile, &mut math)?
             };
-            if root_html
-                && grid_nodes
-                    .as_ref()
-                    .is_some_and(|nodes| nodes.flex_baseline_grids.contains(&node))
-            {
+            if flex_grid {
                 if root_html_grid_tracks::needs_measured_tracks(element, grid) {
                     deferred_grid_ranges.push(element_index);
                 }
                 if container.placement_mode
                     == spinon_layout::GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
-                    && root_html_grid_tracks::automatic_flex_rows(element, grid)
                 {
-                    // Flex 안의 명시 행은 직접 자식의 글자와 이미지 측정을 그대로 사용합니다.
+                    // Flex 안의 명시 행과 열은 직접 자식의 글자와 이미지 측정을 사용합니다.
                     container.placement_mode = spinon_layout::GridPlacementMode::Existing;
                 }
             }
@@ -2866,6 +2867,7 @@ fn is_grid_baseline(value: &str) -> bool {
 #[derive(Clone, Copy, Default)]
 struct GridAlignmentChecks {
     grid_baseline: bool,
+    flex_intrinsic_columns: bool,
     cell_baseline: bool,
     is_grid_container: bool,
     is_grid_item: bool,
@@ -2881,6 +2883,16 @@ struct GridAlignmentChecks {
     allow_root_html_fit_content_min_content_auto_stretch_alignment: bool,
     allow_c11_4_overflow_auto_minimum_fixture: bool,
     allow_c11_4_grid_text_baseline_fixture: bool,
+}
+
+impl GridAlignmentChecks {
+    fn allows_intrinsic_alignment(self, property: &str, value: &str) -> bool {
+        self.allow_root_html_intrinsic_content_alignment
+            && ((matches!(property, "align-content" | "justify-content") && value == "start")
+                || (self.flex_intrinsic_columns
+                    && property == "justify-content"
+                    && root_html_grid_alignment::supports_alignment_value(property, value)))
+    }
 }
 
 fn reject_grid_alignment(
@@ -2945,10 +2957,8 @@ fn reject_grid_alignment(
                 && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                 && root_html_grid_alignment::supports_alignment_value(property, value))
             && !(checks.is_grid_container
-                && checks.allow_root_html_intrinsic_content_alignment
                 && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-                && matches!(property, "align-content" | "justify-content")
-                && value == "start")
+                && checks.allows_intrinsic_alignment(property, value))
             && !(checks.is_grid_container
                 && checks.allow_root_html_fit_content_calc_alignment
                 && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
@@ -3004,9 +3014,7 @@ fn reject_root_html_grid_alignment_scope(
                 && value != "normal"
                 && !(checks.flex_container && property != "justify-items")
                 && !(checks.grid_baseline && property == "align-items")
-                && !(checks.allow_root_html_intrinsic_content_alignment
-                    && matches!(property, "align-content" | "justify-content")
-                    && value == "start")
+                && !checks.allows_intrinsic_alignment(property, value)
                 && !(checks.allow_root_html_fit_content_calc_alignment
                     && matches!(property, "align-content" | "justify-content")
                     && value == "start")
