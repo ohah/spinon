@@ -49,7 +49,7 @@ sticky_y = max(parent_content_top, min(normal_y, limit))
 
 배치와 그리기는 `sticky_inset`으로 방향과 값을 함께 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left, Right 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 접근자 `edge_padding_css_px()`와 `edge_inset_css_px()`는 선택한 쪽의 값을 반환한다. 기존 상단 전용 접근자를 대체한다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
 
-검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩 장면 중 한 번에 하나만 지정한다.
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩, 독립 스크롤 장면 중 한 번에 하나만 지정한다.
 
 ### 왼쪽 고정
 
@@ -90,6 +90,8 @@ sticky_x = max(parent_content_left, min(normal_x, limit))
 검증 빌드의 `RuntimeScrollClipLayer::with_sticky_scrollport(node)`는 `with_sticky_motion`으로 고정 조상을 지정한 잘림에 실제 스크롤 영역의 ID를 기록한다. 렌더 단계에서 자손의 스크롤 조상 목록을 안에서 밖으로 따라간다. 각 영역은 같은 고정 조상 아래 있어야 하고 영역의 바깥 스크롤 목록이 그 잘림의 목록과 일치해야 한다. 확인한 내부 영역을 제외한 나머지는 고정 조상의 스크롤 목록과 같아야 한다. 누락·순서 오류와 고정 분기 혼동은 `InvalidScrollState`로 거부한다. 고정 블록 안의 별도 스크롤 영역에 다시 고정하는 스타일은 `UnsupportedComputedValue`로 거부한다.
 
 [Rust 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/scroller.rs)에서 [Chrome 159의 23개 상태](../../tests/fixtures/css/references/c12-5-sticky-scroller.json)를 대조했다. `auto`를 `scroll`로 바꿔도 같은 결과가 나왔다. 일반 배치의 손자도 테두리 입력을 가로채지 않는다.
+
+검증용 `spinon_runtime_gpu_host_eval_c12_5_sticky_scroller_fixture`는 다른 장면과 같은 호스트 수명, 제한 시간, 출력 버퍼와 오류 계약을 사용한다. 자손 검사 후 `spinonC125SetScroller()`를 호출하고, 바깥과 안쪽의 세로 이동량에 자식의 가로·세로 이동량을 추가해 같은 스냅샷에 적용한다. 자식 이동량이 누락되거나 유한한 두 숫자가 아니면 레이아웃 오류를 반환한다. Android는 `spinon_c125_scroller`, iOS는 `--spinon-c125-scroller`를 고정 장면 옵션과 함께 지정한다. 두 앱은 `descendant_matrix`와 `scroller_matrix`가 모두 `passed`일 때만 성공 로그를 남긴다. [실행 기록과 화면](./evidence/c12-5-sticky-scroller-2026-12-20/README.md)에 실제 이동량과 표본을 기록했다.
 
 ### 같은 스크롤 영역의 중첩 고정
 

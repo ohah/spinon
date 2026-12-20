@@ -22,6 +22,9 @@ const RIGHT: &str =
 const NESTED: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-nested.json");
 
+const SCROLLER: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-scroller.json");
+
 type Failure = (i32, String);
 
 fn invalid() -> Failure {
@@ -43,12 +46,33 @@ fn number(value: &Value) -> Result<f32, Failure> {
 enum Axes {
     Vertical,
     Both,
+    Scroller,
 }
 
 impl Axes {
+    fn requests(
+        self,
+        state: &Value,
+        ids: &BTreeMap<String, NodeId>,
+    ) -> Result<Vec<(NodeId, f32, f32)>, Failure> {
+        let [a, b, s, t] = self.offsets(state)?;
+        let owner = |name: &str| ids.get(name).copied().ok_or_else(invalid);
+        let mut requests = vec![(owner("outer")?, a, b), (owner("inner")?, s, t)];
+        if matches!(self, Self::Scroller) {
+            let [x, y] = state["child"].as_array().ok_or_else(invalid)?.as_slice() else {
+                return Err(invalid());
+            };
+            requests.push((owner("child")?, number(x)?, number(y)?));
+        }
+        Ok(requests)
+    }
+
     fn offsets(self, state: &Value) -> Result<[f32; 4], Failure> {
+        if state.get("child").is_some() != matches!(self, Self::Scroller) {
+            return Err(invalid());
+        }
         match self {
-            Self::Vertical if state.get("offsets").is_none() => {
+            Self::Vertical | Self::Scroller if state.get("offsets").is_none() => {
                 Ok([0., number(&state["outer"])?, 0., number(&state["inner"])?])
             }
             Self::Both if state.get("outer").is_none() && state.get("inner").is_none() => {
@@ -113,6 +137,13 @@ impl RuntimeGpuHost {
                 (16, 15, 7),
                 Axes::Both,
             ),
+            StickyScene::Scroller => (
+                "globalThis.spinonC125SetScroller();",
+                SCROLLER,
+                extra,
+                (23, 24, 7),
+                Axes::Scroller,
+            ),
             StickyScene::Nested => (
                 "globalThis.spinonC125SetNested();",
                 NESTED,
@@ -153,8 +184,7 @@ impl RuntimeGpuHost {
             return Err(invalid());
         }
         for (index, state) in states.iter().enumerate() {
-            let [a, b, s, t] = axes.offsets(state)?;
-            let requests = [(ids["outer"], a, b), (ids["inner"], s, t)];
+            let requests = axes.requests(state, &ids)?;
             scene = transition(&scene, &requests)?;
             for (owner, x, y) in requests {
                 let actual = super::scroll_owner(&scene, owner).ok_or_else(invalid)?;
@@ -221,7 +251,7 @@ fn compare(
 
 #[cfg(test)]
 mod tests {
-    use super::{Axes, LEFT, RIGHT};
+    use super::{Axes, BTreeMap, LEFT, NodeId, RIGHT, SCROLLER};
     use serde_json::{Value, json};
 
     #[test]
@@ -251,5 +281,35 @@ mod tests {
                 [0., 0., x, 0.]
             );
         }
+    }
+
+    #[test]
+    fn scroller_requires_a_child_and_two_finite_offsets() {
+        let node = |n| NodeId::new(n).unwrap();
+        let mut ids = BTreeMap::from([
+            ("outer".into(), node(1)),
+            ("inner".into(), node(2)),
+            ("child".into(), node(3)),
+        ]);
+        let reference: Value = serde_json::from_str(SCROLLER).unwrap();
+        let state = &reference["states"][22];
+        assert_eq!(
+            Axes::Scroller.requests(state, &ids).unwrap(),
+            [(node(1), 0., 0.), (node(2), 0., 96.), (node(3), 36., 10.)]
+        );
+        assert!(Axes::Vertical.requests(state, &ids).is_err());
+        for bad in [
+            json!(null),
+            json!([0]),
+            json!([0, 0, 1]),
+            json!([0, 1e100]),
+            json!(["1", 0]),
+        ] {
+            let mut sample = state.clone();
+            sample["child"] = bad;
+            assert!(Axes::Scroller.requests(&sample, &ids).is_err());
+        }
+        ids.remove("child");
+        assert!(Axes::Scroller.requests(state, &ids).is_err());
     }
 }

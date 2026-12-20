@@ -106,6 +106,13 @@ globalThis.spinonC125SetNested = function () {
   return { nodeCount: Object.keys(c125Nodes).length };
 };
 
+globalThis.spinonC125SetScroller = function () {
+  globalThis.spinonC125SetNested();
+  c125Nodes.child.setAttribute('style', 'box-sizing:border-box;width:144px;height:50px;overflow:auto;border:2px solid #773399;padding:4px;background-color:#249b75');
+  c125Nodes.grandchild.setAttribute('style', 'box-sizing:border-box;position:relative;left:18px;top:14px;width:176px;height:86px;background-color:#3355dd');
+  return { nodeCount: Object.keys(c125Nodes).length };
+};
+
 function c125SetHorizontal(right) {
   const setStyle = (id, style) => c125Nodes[id].setAttribute('style', 'box-sizing:border-box;' + style);
   html.setAttribute('style', 'box-sizing:border-box;display:block;width:360px;height:260px;margin:0;overflow:hidden;' +

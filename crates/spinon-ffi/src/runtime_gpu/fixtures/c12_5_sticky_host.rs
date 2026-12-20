@@ -18,6 +18,7 @@ pub(in crate::runtime_gpu) enum StickyScene {
     Left,
     Right,
     Nested,
+    Scroller,
 }
 
 impl RuntimeGpuHost {
@@ -246,7 +247,7 @@ impl RuntimeGpuHost {
         let report = serde_json::json!({
             "status": "passed",
             "case": "c12-5-top-only-nested-scrollport-content-edge",
-            "scroll_owners": 2,
+            "scroll_owners": if scene == StickyScene::Scroller { 3 } else { 2 },
             "samples": {
                 "initial": frame_top(&initial, sticky)?,
                 "outer_24": frame_top(&outer_moved, sticky)?,
@@ -275,6 +276,7 @@ impl RuntimeGpuHost {
             "left_matrix": if scene == StickyScene::Left { "passed" } else { "skipped" },
             "right_matrix": if scene == StickyScene::Right { "passed" } else { "skipped" },
             "nested_matrix": if scene == StickyScene::Nested { "passed" } else { "skipped" },
+            "scroller_matrix": if scene == StickyScene::Scroller { "passed" } else { "skipped" },
             "bottom_matrix": if scene == StickyScene::Bottom { "passed" } else { "skipped" },
             "sibling_matrix": if scene == StickyScene::Siblings { "passed" } else { "skipped" },
             "descendant_matrix": if scene != StickyScene::Base { "passed" } else { "skipped" },

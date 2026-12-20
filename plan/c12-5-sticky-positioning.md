@@ -90,5 +90,5 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 - [x] 중첩 고정의 [양쪽 앱 실행과 표면 색](../spec/internal/evidence/c12-5-sticky-nested-2026-12-20/README.md)을 확인했다.
 - [x] [고정 블록 안의 독립 스크롤](c12-5-sticky-scroller.md)의 Chrome 기준을 정했다.
 - [x] 별도의 스크롤 영역을 만드는 자손의 위치와 잘림을 Rust에서 검증했다.
-- [ ] 고정 블록 안의 독립 스크롤을 두 앱에서 비교한다.
+- [x] 고정 블록 안의 독립 스크롤을 [두 앱에서 비교했다](../spec/internal/evidence/c12-5-sticky-scroller-2026-12-20/README.md).
 - [ ] 안쪽 스크롤 영역에 다시 고정되는 자손은 별도로 검토한다. C12.5 전체는 미완료다.
