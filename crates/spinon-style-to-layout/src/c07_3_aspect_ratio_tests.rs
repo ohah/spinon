@@ -203,7 +203,13 @@ fn compare_dpr(dpr: f32, reference: &Value) -> BTreeMap<String, [f32; 4]> {
         .filter(|node| node["layoutSupport"] != "unsupported-min-max-ratio")
         .map(|node| node["id"].as_str().unwrap())
         .collect::<std::collections::BTreeSet<_>>();
-    let expected = reference["observations"][0]["nodes"]
+    let observations = reference["observations"].as_array().unwrap();
+    assert_eq!(observations.len(), 2);
+    let observation = observations
+        .iter()
+        .find(|entry| number(&entry["viewport"]["deviceScaleFactor"]) == dpr)
+        .unwrap_or_else(|| panic!("{dpr}x 관측값이 없습니다"));
+    let expected = observation["nodes"]
         .as_array()
         .unwrap()
         .iter()
@@ -231,6 +237,9 @@ fn compare_dpr(dpr: f32, reference: &Value) -> BTreeMap<String, [f32; 4]> {
                 Some(expected_value),
                 "{dpr}x {id}.{property} computed style"
             );
+        }
+        if id == "ratio-calc-number" {
+            assert_eq!(style.layout_aspect_ratio.unwrap().ratio, 16.0_f32 / 9.0);
         }
         let expected_ratio = expected_layout_ratio(expected_node);
         match (
