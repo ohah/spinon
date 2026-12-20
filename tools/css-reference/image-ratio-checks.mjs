@@ -133,14 +133,14 @@ function inspect(reference, { image, scale, origin }, state) {
   return result;
 }
 
-// 두 장면은 첫 그림 높이만 24px 바뀌고 나머지 배치와 그림 순서를 공유한다.
-export function checkImageRatio({ name, height, ratio, changedRatio, styles }) {
+// 첫 그림의 높이가 24px 변한다. 너비도 변하면 같은 줄의 두 그림이 그만큼 밀린다.
+export function checkImageRatio({ name, height, ratio, changedRatio, styles, growth = 0 }) {
   const proof = file => read('spec/internal/evidence/' + name + '/' + file);
   const input = read('tests/fixtures/css/c14/' + name + '.html');
   const update = read('tests/fixtures/css/c14/' + name + '-update.js');
   const reference = JSON.parse(read('tests/fixtures/css/references/' + name + '.json'));
   const assets = { proof, input, update };
-  test(name + ' 원본과 너비를 유지하며 첫 그림의 높이를 24px 늘린다', () => {
+  test(name + ' 원본을 유지하며 첫 그림의 크기와 뒤따르는 상자 위치를 변경한다', () => {
     assert.equal(reference.inputSha256, sha(input));
     assert.equal(reference.updateSha256, sha(update));
     assert.match(reference.agent, /Chrome\/159\./);
@@ -149,6 +149,8 @@ export function checkImageRatio({ name, height, ratio, changedRatio, styles }) {
     assert.deepEqual(reference.initial[1], { box: [16, 16, 72, height], natural: [24, 16], ratio });
     const expected = structuredClone(reference.initial);
     expected[1].ratio = changedRatio;
+    expected[1].box[2] += growth;
+    for (const frame of expected.slice(2, 4)) frame.box[0] += growth;
     expected[0].box[3] = expected[1].box[3] = height + 24;
     for (const frame of expected.slice(4)) frame.box[1] += 24;
     assert.deepEqual(reference.changed, expected);
@@ -185,7 +187,8 @@ export function checkImageRatio({ name, height, ratio, changedRatio, styles }) {
         for (const [j, pos] of edges.entries()) {
           const vertical = j === 2 || j === 3 || (j >= 4 && j >= edges.length - 4);
           const shift = (i >= 3 && vertical) || (i === 0 && j === 3);
-          near(b[i][j] - pos, shift ? 24 * first.scale : 0);
+          const dx = (i === 0 && j === 1) || ((i === 1 || i === 2) && j < 2) ? growth : 0;
+          near(b[i][j] - pos, (shift ? 24 : dx) * first.scale);
         }
       }
     });

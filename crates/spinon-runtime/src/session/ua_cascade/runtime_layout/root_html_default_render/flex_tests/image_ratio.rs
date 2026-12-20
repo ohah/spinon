@@ -54,6 +54,35 @@ fn image_ratio_limits_follow_changes_in_height() {
     );
 }
 
+const PERCENT_HTML: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/css/c14/image-percent-limits.html"
+));
+
+#[test]
+fn image_percent_limits_move_both_axes() {
+    compare_scene(
+        PERCENT_HTML,
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/fixtures/css/references/image-percent-limits.json"
+        )),
+        "width:144px;aspect-ratio:2;max-width:30%",
+        "width:144px;aspect-ratio:2;max-width:50%",
+    );
+}
+
+#[test]
+fn image_percent_limits_in_block_grid_and_flex() {
+    compare_sizes(
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/fixtures/css/references/image-percent-limits-cases.json"
+        )),
+        1512,
+    );
+}
+
 fn compare_scene(initial: &str, reference: &str, from: &str, to: &str) {
     let expected: Value = serde_json::from_str(reference).unwrap();
     assert_eq!(
@@ -234,11 +263,19 @@ fn compare_sizes(json: &str, count: usize) {
 
 #[test]
 fn image_ratio_limits_require_complete_image_metadata() {
+    verify_missing_or_pending(&PERCENT_HTML.replace(
+        "width:144px;aspect-ratio:2;max-width:30%",
+        "width:72px;height:32px;aspect-ratio:2;max-width:30%",
+    ));
     let html = LIMITED_HTML.replace(
         "width:72px;aspect-ratio:2;max-height:36px",
         "width:72px;height:32px;aspect-ratio:2;min-height:36px",
     );
-    let (doc, root, styles, prepared) = prepared_html(&html, 780.);
+    verify_missing_or_pending(&html);
+}
+
+fn verify_missing_or_pending(html: &str) {
+    let (doc, root, styles, prepared) = prepared_html(html, 780.);
     let mut resources = prepared.resources().unwrap();
     let sizes = resources.intrinsic_sizes.take().unwrap();
     let viewport = styles.viewport;
@@ -297,8 +334,8 @@ fn image_ratio_keeps_constraints_and_resource_errors() {
         .unwrap();
     for (tag, src, rule, error) in [
         ("div", "", "", "unsupported_computed_value"),
-        ("img", png, "max-height:50%", "layout_failed"),
-        ("img", png, "min-width:30%", "layout_failed"),
+        ("img", png, "max-height:calc(50% + 1px)", "layout_failed"),
+        ("img", png, "min-width:calc(30% + 1px)", "layout_failed"),
         ("img", "x", "", "unsupported_root_html_image_source"),
         (
             "img",
@@ -319,4 +356,79 @@ fn image_ratio_keeps_constraints_and_resource_errors() {
             assert!(failure.property.unwrap().contains("aspect-ratio"));
         }
     }
+}
+
+#[test]
+fn image_percent_limits_use_parent_content_or_grid_area() {
+    const PARENTS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/css/references/image-percent-limits-parents.json"
+    ));
+    let cases: Vec<Value> = serde_json::from_str(PARENTS).unwrap();
+    assert_eq!(cases.len(), 16);
+    let head = PERCENT_HTML.split_once("<body>").unwrap().0;
+    let png = PERCENT_HTML
+        .split_once("src=\"")
+        .unwrap()
+        .1
+        .split('"')
+        .next()
+        .unwrap();
+    let mut errors = Vec::new();
+    for (i, item) in cases.iter().enumerate() {
+        let parent = item["parent"].as_str().unwrap();
+        let size = item["style"].as_str().unwrap();
+        let html = format!(
+            r#"{head}<body><div class="row"><div style="{parent}"><img src="{png}" style="{size};aspect-ratio:2"></div></div><main id="app">Spinon</main></body></html>"#
+        );
+        let (doc, root, styles, prepared) = prepared_html(&html, 780.);
+        let result = spinon_style_to_layout::compute_root_html_layout_with_resources(
+            &doc,
+            root,
+            styles.clone(),
+            styles.viewport,
+            prepared.resources().unwrap(),
+        );
+        let frames = match result {
+            Ok(result) => result.layout.frames,
+            Err(e) => {
+                errors.push(format!("{i} {e:?}"));
+                continue;
+            }
+        };
+        let boxes: Vec<_> = styles
+            .elements
+            .iter()
+            .filter_map(|style| {
+                let node = doc.node(*prepared.node_handles.get(&style.node_id)?)?;
+                match node.kind() {
+                    HostNodeKind::Element(el) if matches!(el.local_name(), "div" | "img") => {
+                        Some(frames[&style.node_id])
+                    }
+                    _ => None,
+                }
+            })
+            .collect();
+        assert_eq!(boxes.len(), 3);
+        let (area, image) = (boxes[1], boxes[2]);
+        let actual = [
+            image.x - area.x,
+            image.y - area.y,
+            image.width,
+            image.height,
+            area.width,
+            area.height,
+        ];
+        let expected = item["box"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .chain(item["outer"].as_array().unwrap())
+            .map(|v| v.as_f64().unwrap() as f32)
+            .collect::<Vec<_>>();
+        if actual.as_slice() != expected.as_slice() {
+            errors.push(format!("{i} {expected:?} -> {actual:?}"));
+        }
+    }
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
 }

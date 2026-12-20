@@ -98,7 +98,8 @@ let layout = TaffyLayoutEngine.compute_with_root_html_images(
 ```
 
 - `input`은 `LayoutInput`, `intrinsic_sizes`는 `LayoutIntrinsicSizeSnapshot`, `text_engine`은 `TextLayoutEngine`입니다. 기존과 같은 `Result<LayoutOutput, LayoutError>`를 반환합니다. 측정값의 출처와 리비전 검사는 그대로 적용합니다.
-- 상위 계층은 HTML 이미지에만 자연 크기를 연결합니다. [입력 구분](../../crates/spinon-layout/src/intrinsic_size.rs)은 디코드한 두 축이 모두 유한한 양수인 경우만 비율과 크기 제한의 결합을 허용합니다. 고정 길이의 제한은 [상자 계산](../../crates/spinon-layout/src/calc_tree/replaced_sizing/constraints.rs)을 따릅니다. 기존 측정 API를 호출하는 경우에는 Grid 트랙 전용 입력 밖에서 숫자 비율과 제한을 함께 쓰면 기존 오류를 유지합니다.
+- 상위 계층은 HTML 이미지에만 자연 크기를 연결합니다. [입력 구분](../../crates/spinon-layout/src/intrinsic_size.rs)은 디코드한 두 축이 모두 유한한 양수인 경우만 비율과 크기 제한의 결합을 허용합니다. 고정 길이와 [백분율 제한](0081-c04-12-root-html-default-runtime.md#이미지의-백분율-크기-제한)은 [상자 계산](../../crates/spinon-layout/src/calc_tree/replaced_sizing/constraints.rs)을 따릅니다. 기존 측정 API를 호출하는 경우에는 Grid 트랙 전용 입력 밖에서 숫자 비율과 제한을 함께 쓰면 기존 오류를 유지합니다.
+- `LayoutDimension::Percent`의 비율은 1이 100%입니다. 예를 들어 부모 콘텐츠 너비가 240px이면 `max_width: LayoutDimension::Percent(0.5)`는 120px입니다. 부모 크기가 없는 축과 0인 축을 구분합니다. 가로 Flex의 높이가 이미지에서 유래했을 때 [Taffy의 Flex 계산](../../vendor/taffy/src/compute/flexbox.rs)은 그 높이를 이미지의 백분율 높이 제한에 재사용하지 않습니다. [부모별 예제](../../tests/fixtures/css/references/image-percent-limits-parents.json)를 확인할 수 있습니다.
 - 비율과 크기 제한을 지정한 보이는 이미지에 측정값이 없으면 스타일 변환은 `MissingIntrinsicSize`를 반환합니다. 미완료 크기라면 레이아웃 계산이 `UnsupportedIntrinsicSizing`으로 거부합니다. 문서가 다르면 `IntrinsicSizeSourceMismatch`가 발생합니다. 오류가 발생한 장면을 화면에 제출하지 않습니다. [실행 기록](evidence/image-ratio-limits/README.md)에서 지원 범위를 확인할 수 있습니다.
 
 ## 출력 계약

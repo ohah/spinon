@@ -271,18 +271,23 @@ fn has_size_constraints(element: &ComputedElementStyle) -> bool {
 }
 
 fn supported_fixed_constraints(element: &ComputedElementStyle) -> bool {
-    fixed_constraints(element, |value| {
+    size_constraints_allow(element, false, |value| {
         value.is_finite() && (0.0..=60.0).contains(&value)
     })
 }
 
-fn fixed_constraints(element: &ComputedElementStyle, allowed: impl Fn(f32) -> bool) -> bool {
+fn size_constraints_allow(
+    element: &ComputedElementStyle,
+    allow_percent: bool,
+    allowed: impl Fn(f32) -> bool,
+) -> bool {
     let dimensions = element.layout_dimensions;
     let minimums = [dimensions.min_width, dimensions.min_height]
         .into_iter()
         .all(|value| match value {
             ComputedCssDimension::Auto => true,
             ComputedCssDimension::LengthPx(value) => allowed(value),
+            ComputedCssDimension::Percentage(value) if allow_percent => allowed(value),
             _ => false,
         });
     let maximums = [dimensions.max_width, dimensions.max_height]
@@ -290,6 +295,7 @@ fn fixed_constraints(element: &ComputedElementStyle, allowed: impl Fn(f32) -> bo
         .all(|value| match value {
             ComputedCssMaxSize::None => true,
             ComputedCssMaxSize::LengthPx(value) => allowed(value),
+            ComputedCssMaxSize::Percentage(value) if allow_percent => allowed(value),
             _ => false,
         });
     minimums && maximums
@@ -754,7 +760,9 @@ pub(super) fn project_styles(
             && !supports_root_html_direct_text_ratio_minmax
             && !supports_c11_4_aspect_ratio_minmax
         {
-            if !root_html_image || !fixed_constraints(element, |v| v.is_finite() && v >= 0.) {
+            if !root_html_image
+                || !size_constraints_allow(element, true, |v| v.is_finite() && v >= 0.)
+            {
                 return Err(StyleLayoutError::UnsupportedAspectRatioConstraint { node, property });
             }
             // 두 축이 모두 고정이어도 실제 이미지가 없으면 새 계산 경로를 열지 않는다.

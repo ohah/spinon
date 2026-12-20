@@ -64,6 +64,15 @@ enum RatioBasis {
     BorderBox,
 }
 
+// 1/64 CSS px보다 f32의 간격이 커지는 구간에서는 값을 그대로 사용한다.
+fn layout_unit(value: f32) -> f32 {
+    if value < 131_072.0 {
+        (value * 64.0).floor() / 64.0
+    } else {
+        value
+    }
+}
+
 pub(super) fn resolve_used_size(
     node: NodeId,
     input: ReplacedSizingInput,
@@ -97,6 +106,9 @@ pub(super) fn resolve_used_size(
                 *size = LayoutDimension::Auto;
             }
         }
+    }
+    if input.root_html_image {
+        constraints::resolve_percentages(&mut style, parent_size);
     }
     let edges = edge_sums(node, style)?;
     let ratio = style
@@ -171,8 +183,8 @@ pub(super) fn resolve_used_size(
     };
     // 비율로 반대 축을 구하기 전후에 Grid의 1/64 CSS px 단위와 맞춘다.
     let snap = |axis: LayoutDimension, v: f32| {
-        if input.grid_item && matches!(axis, LayoutDimension::Percent(_)) && v < 131_072.0 {
-            (v * 64.0).floor() / 64.0
+        if input.grid_item && matches!(axis, LayoutDimension::Percent(_)) {
+            layout_unit(v)
         } else {
             v
         }

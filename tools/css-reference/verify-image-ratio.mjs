@@ -39,6 +39,31 @@ async function measureScene(changed) {
 }
 
 // CSS에서 사용한 장면과 같은 문서에서 측정한다. 크기와 계산 비율은 Chrome이 결정한다.
+async function measureParents(samples) {
+  const original = document.images[0];
+  document.body.replaceChildren();
+  const all = samples.map(([parent, style]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const box = document.createElement('div');
+    const image = document.createElement('img');
+    box.style.cssText = parent;
+    image.src = original.src;
+    image.style.cssText = style + ';aspect-ratio:2';
+    box.append(image);
+    row.append(box);
+    document.body.append(row);
+    return { parent, style, image };
+  });
+  await Promise.all(all.map(({ image }) => image.decode()));
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return all.map(({ parent, style, image }) => {
+    const { x, y, width, height } = image.getBoundingClientRect();
+    const bounds = image.parentElement.getBoundingClientRect();
+    return { parent, style, box: [x - bounds.x, y - bounds.y, width, height], outer: [bounds.width, bounds.height] };
+  });
+}
+
 async function measureCases(cases) {
   const original = document.images[0];
   document.body.replaceChildren();
@@ -113,6 +138,13 @@ function verify(name) {
     byInput.delete(key(item));
   }
   assert.equal(byInput.size, 0);
+  if (name === 'image-percent-limits') {
+    const parents = JSON.parse(read('tests/fixtures/css/references/' + name + '-parents.json'));
+    const inputs = parents.map(({ parent, style }) => [parent, style]);
+    assert.equal(new Set(inputs.map(v => JSON.stringify(v))).size, 16);
+    assert.deepEqual(evaluate(measureParents, inputs), parents);
+    console.log('부모 콘텐츠와 Grid 영역 기준', parents.length, '개 일치');
+  }
   console.log(name, '전후 위치 일치 · 조합', actual.length, '개 일치');
 }
 
@@ -120,6 +152,7 @@ call('open', 'about:blank');
 try {
   verify('image-ratio');
   verify('image-ratio-limits');
+  verify('image-percent-limits');
 } finally {
   call('close');
 }

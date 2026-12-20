@@ -1,7 +1,25 @@
 use super::{
-    Edges, EffectiveRatio, LayoutBoxSizing, LayoutError, LayoutStyle, NodeId, RatioBasis,
-    UsedReplacedSize, dimension_to_content,
+    Edges, EffectiveRatio, LayoutBoxSizing, LayoutDimension, LayoutError, LayoutStyle, NodeId,
+    RatioBasis, Size, UsedReplacedSize, dimension_to_content,
 };
+
+/// 각 축의 백분율은 부모 콘텐츠 상자 또는 배치된 Grid 영역을 기준으로 한다.
+/// 부모가 아직 크기를 모르는 측정 단계에서는 백분율 제한을 보류한다.
+pub(super) fn resolve_percentages(style: &mut LayoutStyle, parent: Size<Option<f32>>) {
+    for (bound, basis) in [
+        (&mut style.min_width, parent.width),
+        (&mut style.max_width, parent.width),
+        (&mut style.min_height, parent.height),
+        (&mut style.max_height, parent.height),
+    ] {
+        if let LayoutDimension::Percent(fraction) = *bound {
+            *bound = match basis {
+                Some(size) => LayoutDimension::Fixed(super::layout_unit(size * fraction)),
+                None => LayoutDimension::Auto,
+            };
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct Constraints {

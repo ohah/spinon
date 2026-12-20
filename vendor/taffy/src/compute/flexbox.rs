@@ -38,6 +38,8 @@ struct FlexItem {
     /// The raw size style of this item. Used to detect and resolve sizing
     /// keywords (`min-content`, `max-content`, `fit-content`, `fit-content(...)`, and `stretch`)
     size_style: Size<Dimension>,
+    /// 가로 Flex의 높이가 자식에서 결정되어 백분율 높이 제한의 기준이 되지 않는 경우.
+    indefinite_image_height_basis: bool,
     /// The minimum allowable size of this item
     min_size: Size<Option<f32>>,
     /// The maximum allowable size of this item
@@ -119,6 +121,14 @@ struct FlexItem {
 }
 
 impl FlexItem {
+    fn parent_size(&self, constants: &AlgoConstants) -> Size<Option<f32>> {
+        if self.indefinite_image_height_basis {
+            constants.node_inner_size.with_cross(constants.dir, None)
+        } else {
+            constants.node_inner_size
+        }
+    }
+
     fn uses_last_baseline(&self) -> bool {
         self.align_self.keyword == AlignItemsKeyword::LastBaseline
     }
@@ -912,8 +922,21 @@ fn generate_anonymous_flex_items(
             } else {
                 Size::ZERO
             };
+            // 중첩된 Flex 항목은 내용에서 얻은 높이를 다음 배치 때 알고 있어도
+            // 그 높이를 이미지의 백분율 제한에 다시 사용하면 순환한다.
+            let indefinite_image_height_basis = constants.is_row
+                && !constants.has_definite_cross_size
+                && child_style.is_replaced()
+                && (child_style.min_size().height.into_raw().uses_percentage()
+                    || child_style.max_size().height.into_raw().uses_percentage());
+            let limit_basis = if indefinite_image_height_basis {
+                percent_resolution_size.with_cross(constants.dir, None)
+            } else {
+                percent_resolution_size
+            };
             FlexItem {
                 node: child,
+                indefinite_image_height_basis,
                 order: index as u32,
                 size: child_style
                     .size()
@@ -923,11 +946,11 @@ fn generate_anonymous_flex_items(
                 size_style: child_style.size(),
                 min_size: child_style
                     .min_size()
-                    .maybe_resolve(percent_resolution_size, |val, basis| tree.calc(val, basis))
+                    .maybe_resolve(limit_basis, |val, basis| tree.calc(val, basis))
                     .maybe_add(box_sizing_adjustment),
                 max_size: child_style
                     .max_size()
-                    .maybe_resolve(percent_resolution_size, |val, basis| tree.calc(val, basis))
+                    .maybe_resolve(limit_basis, |val, basis| tree.calc(val, basis))
                     .maybe_add(box_sizing_adjustment),
                 aspect_ratio,
 
@@ -1079,7 +1102,7 @@ fn determine_flex_base_size(
 
         // Parent size for child sizing
         let cross_axis_parent_size = constants.node_inner_size.cross(dir);
-        let child_parent_size = Size::from_cross(dir, cross_axis_parent_size);
+        let child_parent_size = Size::from_cross(dir, child.parent_size(constants).cross(dir));
 
         // Available space for child sizing (excluding the child's margins)
         // Min/max sizes transferred through the aspect ratio are taken into account here
@@ -1880,7 +1903,7 @@ fn determine_container_main_size(
                                         let measured_main_size = tree.measure_child_size(
                                             item.node,
                                             child_known_dimensions,
-                                            constants.node_inner_size,
+                                            item.parent_size(constants),
                                             child_available_space,
                                             SizingMode::ContentSize,
                                             dir.main_axis(),
@@ -2333,7 +2356,7 @@ fn determine_hypothetical_cross_size(
                     known_dimensions_are_definite: item_known_dimension_definiteness(
                         constants, child,
                     ),
-                    parent_size: constants.node_inner_size,
+                    parent_size: child.parent_size(constants),
                     available_space: Size {
                         width: if constants.is_row {
                             child_available_main
@@ -2419,7 +2442,7 @@ fn calculate_children_base_lines(
                     known_dimensions_are_definite: item_known_dimension_definiteness(
                         constants, child,
                     ),
-                    parent_size: constants.node_inner_size,
+                    parent_size: child.parent_size(constants),
                     // The available space passed to the child excludes the child's margins
                     available_space: Size {
                         width: if constants.is_row {
@@ -2629,7 +2652,7 @@ fn determine_used_cross_size(
 
                     let max_size_ignoring_aspect_ratio = child_style
                         .max_size()
-                        .maybe_resolve(constants.node_inner_size, |val, basis| {
+                        .maybe_resolve(child.parent_size(constants), |val, basis| {
                             tree.calc(val, basis)
                         })
                         .maybe_add(box_sizing_adjustment);
@@ -2977,7 +3000,7 @@ fn calculate_flex_item(
     constants: &AlgoConstants,
 ) {
     let container_size = constants.container_size;
-    let node_inner_size = constants.node_inner_size;
+    let node_inner_size = item.parent_size(constants);
     let direction = constants.dir;
     let layout_direction = constants.layout_direction;
     let item_known_dimension_definiteness = item_known_dimension_definiteness(constants, item);

@@ -1755,7 +1755,11 @@ pub(super) fn validate_grid_layout(
                 if value != crate::LayoutDimension::Auto
                     && !zero_minimum_on_definite_area
                     && !flex_fit_row_minimum
-                    && !(image_cell && matches!(value, crate::LayoutDimension::Fixed(_)))
+                    && !(image_cell
+                        && matches!(
+                            value,
+                            crate::LayoutDimension::Fixed(_) | crate::LayoutDimension::Percent(_)
+                        ))
                     && !track_sizing_constraint
                     && !root_html_intrinsic_zero_minimum
                     && !root_html_fit_content_calc_zero_minimum

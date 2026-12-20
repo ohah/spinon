@@ -5,6 +5,7 @@ MIT 라이선스의 공개 Taffy 0.15.0 소스를 vendoring했습니다. 현재 
 - upstream: <https://github.com/DioxusLabs/taffy/tree/v0.15.0>
 - registry checksum: `3c8480887e8803986d96a7173729565520d4bbb721ad6b7ad6941a22897207aa`
 - 로컬 수정:
+  - 가로 Flex에서 자식으로부터 알아낸 높이를 이미지의 백분율 최소·최대 높이에 다시 적용하지 않습니다. 높이가 확정된 경우와 값이 0인 경우는 구분해서 유지합니다. [부모 크기와 이미지 비율 비교](../../spec/internal/evidence/image-percent-limits/README.md)
   - Grid 대체 요소의 백분율 크기를 내재 크기 측정과 최종 배치에서 같은 정밀도로 계산합니다. 백분율 높이에 의존하는 열을 측정할 때는 행을 먼저 확정한 뒤 기존 재계산 경로를 사용합니다. [Grid 이미지 비교](../../spec/internal/evidence/grid-image-percent/README.md)를 참고합니다.
   - Grid 행의 자동 하한을 정할 때 기준선 보정량이 고정 상한에 중복해서 더해지지 않도록 합니다. 높이 기준이 아직 없는 비율 하한은 내용의 최소 높이를 고려하고, 여러 유연한 행을 차지하는 문단의 높이를 한 번만 나눕니다. [행 하한과 상한 비교](../../spec/internal/evidence/flex-grid-minmax-rows/README.md)를 참고합니다.
   - `minmax(%, fr)`에서 기준 너비가 정해지기 전의 내용 최소 너비를 반영합니다. 여러 유연한 열에 걸친 문단의 최대 너비를 두 번 나누지 않으며, `0fr` 트랙의 기본 크기는 유지하면서 해당 트랙만 차지하는 항목의 최대 내용 크기를 비율 계산에서 제외합니다. [열의 최소·최대 크기 비교](../../spec/internal/evidence/flex-grid-minmax-columns/README.md)를 참고합니다.
