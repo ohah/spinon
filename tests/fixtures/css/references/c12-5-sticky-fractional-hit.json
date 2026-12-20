@@ -1,0 +1,49 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": [
+    360,
+    260,
+    1
+  ],
+  "htmlSha256": "f5979ef4945f4c21abfb15ec1f60445d80641618dbbabcc58231580619f8cb3e",
+  "plain": [
+    [18, 31, "base"],
+    [19, 31, "base"],
+    [19.5, 31, "base"],
+    [19.75, 31, "clip"],
+    [20, 31, "clip"],
+    [20.5, 31, "clip"],
+    [21, 31, "clip"],
+    [22, 31, "clip"],
+    [22.75, 31, "clip"],
+    [22.875, 31, "front"],
+    [23, 31, "front"],
+    [24, 31, "front"],
+    [34, 31, "front"],
+    [35, 31, "front"],
+    [35.25, 31, "front"],
+    [35.5, 31, "base"],
+    [36, 31, "base"],
+    [25, 29, "base"],
+    [25, 29.25, "base"],
+    [25, 29.5, "front"],
+    [25, 30, "front"],
+    [25, 39, "front"],
+    [25, 40, "front"],
+    [25, 40.25, "base"],
+    [25, 41, "base"],
+    [-0.5, 10, null],
+    [-0.25, 10, "base"],
+    [0, 10, "base"],
+    [359.49, 10, "base"],
+    [359.5, 10, null],
+    [360, 10, null]
+  ],
+  "samples": [
+    {"points": [[30, 88, "section"], [31, 88, "child"], [32, 88, "child"], [72, 88, "child"], [73, 88, "grandchild"], [74, 88, "grandchild"], [102, 88, "grandchild"], [103, 88, "sticky"], [104, 88, "sticky"], [130, 88, "sticky"], [131, 88, "section"], [132, 88, "section"], [79, 81, "section"], [79, 82, "child"], [79, 83, "child"], [79, 85, "child"], [79, 86, "grandchild"], [79, 87, "grandchild"], [79, 101, "grandchild"], [79, 102, "sibling"], [79, 103, "sibling"], [79, 109, "sibling"], [79, 110, "section"], [79, 111, "section"], [30, 88, "section"], [30.015625, 88, "child"], [30.25, 88, "child"], [30.75, 88, "child"], [31, 88, "child"], [31.25, 88, "child"], [130.75, 88, "sticky"], [131, 88, "section"]], "ratio": 0, "x": 31, "y": 82},
+    {"points": [[54, 101, "section"], [55, 101, "child"], [56, 101, "child"], [96, 101, "child"], [97, 101, "grandchild"], [98, 101, "grandchild"], [126, 101, "grandchild"], [127, 101, "grandchild"], [128, 101, "sticky"], [154, 101, "sticky"], [155, 101, "sticky"], [156, 101, "section"], [103, 94, "section"], [103, 95, "child"], [103, 96, "child"], [103, 98, "child"], [103, 99, "grandchild"], [103, 100, "grandchild"], [103, 114, "grandchild"], [103, 115, "grandchild"], [103, 116, "sibling"], [103, 122, "sibling"], [103, 123, "sibling"], [103, 124, "section"], [54.390625, 101.1875, "section"], [54.40625, 101.1875, "child"], [54.640625, 101.1875, "child"], [55.140625, 101.1875, "child"], [55.390625, 101.1875, "child"], [55.640625, 101.1875, "child"], [155.140625, 101.1875, "sticky"], [155.390625, 101.1875, "section"]], "ratio": 10, "x": 55.390625, "y": 95.1875},
+    {"points": [[60, 104, "section"], [61, 104, "child"], [62, 104, "child"], [102, 104, "child"], [103, 104, "grandchild"], [104, 104, "grandchild"], [132, 104, "grandchild"], [133, 104, "grandchild"], [134, 104, "sticky"], [160, 104, "sticky"], [161, 104, "sticky"], [162, 104, "section"], [109, 97, "section"], [109, 98, "child"], [109, 99, "child"], [109, 101, "child"], [109, 102, "grandchild"], [109, 103, "grandchild"], [109, 117, "grandchild"], [109, 118, "grandchild"], [109, 119, "sibling"], [109, 125, "sibling"], [109, 126, "sibling"], [109, 127, "section"], [60.5, 104.5, "section"], [60.515625, 104.5, "child"], [60.75, 104.5, "child"], [61.25, 104.5, "child"], [61.5, 104.5, "child"], [61.75, 104.5, "child"], [161.25, 104.5, "sticky"], [161.5, 104.5, "section"]], "ratio": 12.5, "x": 61.5, "y": 98.5},
+    {"points": [[54, 101, "section"], [55, 101, "child"], [56, 101, "child"], [96, 101, "child"], [97, 101, "grandchild"], [98, 101, "grandchild"], [126, 101, "grandchild"], [127, 101, "grandchild"], [128, 101, "sticky"], [154, 101, "sticky"], [155, 101, "sticky"], [156, 101, "section"], [103, 94, "section"], [103, 95, "child"], [103, 96, "child"], [103, 98, "child"], [103, 99, "grandchild"], [103, 100, "grandchild"], [103, 114, "grandchild"], [103, 115, "grandchild"], [103, 116, "sibling"], [103, 122, "sibling"], [103, 123, "sibling"], [103, 124, "section"], [54.875, 101.453125, "section"], [54.890625, 101.453125, "child"], [55.125, 101.453125, "child"], [55.625, 101.453125, "child"], [55.875, 101.453125, "child"], [56.125, 101.453125, "child"], [155.625, 101.453125, "sticky"], [155.875, 101.453125, "section"]], "ratio": 10.2, "x": 55.875, "y": 95.453125},
+    {"points": [[91, 121, "section"], [92, 121, "child"], [93, 121, "child"], [133, 121, "child"], [134, 121, "grandchild"], [135, 121, "grandchild"], [163, 121, "grandchild"], [164, 121, "sticky"], [165, 121, "sticky"], [191, 121, "sticky"], [192, 121, "section"], [193, 121, "section"], [140, 114, "section"], [140, 115, "child"], [140, 116, "child"], [140, 118, "child"], [140, 119, "grandchild"], [140, 120, "grandchild"], [140, 134, "grandchild"], [140, 135, "sibling"], [140, 136, "sibling"], [140, 142, "sibling"], [140, 143, "section"], [140, 144, "section"], [91, 121, "section"], [91.015625, 121, "child"], [91.25, 121, "child"], [91.75, 121, "child"], [92, 121, "child"], [92.25, 121, "child"], [191.75, 121, "sticky"], [192, 121, "section"]], "ratio": 25, "x": 92, "y": 115}
+  ]
+}
