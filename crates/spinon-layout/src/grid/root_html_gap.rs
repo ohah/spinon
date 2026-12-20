@@ -206,6 +206,37 @@ pub(super) fn validate_extent(
     }
 }
 
+/// 고정 길이 트랙과 간격을 합친 축 길이까지 레이아웃에 전달할 수 있어야 합니다.
+pub(super) fn validate_alignment_gap(
+    node: spinon_core::NodeId,
+    gap_property: &'static str,
+    track_property: &'static str,
+    tracks: &[GridTrackSize],
+    gap: LayoutLengthPercentage,
+) -> Result<(), LayoutError> {
+    let LayoutLengthPercentage::LengthPx(px) = gap else {
+        return Err(LayoutError::InvalidGridTrack {
+            node,
+            property: gap_property,
+        });
+    };
+    if !px.is_finite() || px < 0.0 {
+        return Err(LayoutError::InvalidGridTrack {
+            node,
+            property: gap_property,
+        });
+    }
+    validate_track_extent(
+        node,
+        track_property,
+        gap_property,
+        tracks,
+        px,
+        tracks.len(),
+        LayoutDimension::Auto,
+    )
+}
+
 pub(super) fn validate_track_extent(
     node: spinon_core::NodeId,
     property: &'static str,
@@ -229,6 +260,45 @@ pub(super) fn validate_track_extent(
 mod tests {
     use super::*;
     use crate::{LayoutCalcId, LayoutCssMath};
+
+    #[test]
+    fn alignment_gap_rejects_invalid_units_and_unrepresentable_total_extent() {
+        use LayoutLengthPercentage::{Auto, Calc, LengthPx, Percentage};
+
+        let node = spinon_core::NodeId::new(1).unwrap();
+        let check = |tracks: &[GridTrackSize], gap| {
+            validate_alignment_gap(node, "row-gap", "grid-template-rows", tracks, gap)
+        };
+        let tracks = [GridTrackSize::LengthPx(30.); 3];
+        for gap in [
+            Auto,
+            Percentage(0.1),
+            Calc(LayoutCalcId(1)),
+            LengthPx(-1.),
+            LengthPx(f32::NAN),
+            LengthPx(f32::INFINITY),
+            LengthPx(f32::MAX),
+        ] {
+            assert_eq!(
+                check(&tracks, gap),
+                Err(LayoutError::InvalidGridTrack {
+                    node,
+                    property: "row-gap"
+                })
+            );
+        }
+        let huge = [GridTrackSize::LengthPx(f32::MAX / 2.); 2];
+        assert_eq!(
+            check(&huge, LengthPx(f32::MAX / 2.)),
+            Err(LayoutError::InvalidGridTrack {
+                node,
+                property: "grid-template-rows"
+            })
+        );
+        assert_eq!(check(&tracks[..1], LengthPx(f32::MAX)), Ok(()));
+        assert_eq!(check(&tracks, LengthPx(0.)), Ok(()));
+        assert_eq!(check(&tracks, LengthPx(2.5)), Ok(()));
+    }
 
     #[test]
     fn pure_length_math_gap_does_not_need_a_definite_axis_size() {

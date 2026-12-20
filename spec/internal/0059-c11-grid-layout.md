@@ -42,6 +42,8 @@ PR [#1002](https://github.com/ohah/spinon/pull/1002)은 2026-11-01T20:53:41Z Reb
 
 Fixed explicit px tracks, default row auto-placement, definite root axes, implicit track 없는 빈 blockified items만 다룬다. Shorthand/longhand, id·selector 변경, hidden prefix, zero-gap와 invalid-negative controls 및 exact item frames는 [C11.1 gap plan](../../plan/c11-root-html-grid-gap.md)과 [실행 evidence](./evidence/c11-root-html-grid-gap-runtime-2026-11-02/README.md)에 고정한다. Chrome verifier 1/1, Root HTML runtime 18/18, computed-gap 및 CSS-invalid-declaration unit 검사 각 1/1, Android API 37 AVD·iPhone 17 Pro/iOS 26.2 Simulator 실행과 [구현/runtime 실패 관점 검토 20개](./evidence/c11-root-html-grid-gap-runtime-2026-11-02/implementation-runtime-review-20.md)를 완료했다. PR diff 적대 검토 30개와 PR/merge는 남아 있다. 이 후보는 public CSS support나 C11.1/C11 완료를 뜻하지 않으며 공식 `72/213`은 그대로다. 내부 숫자 버전은 `0.1.0`을 유지한다.
 
+정렬 경로에서 고정 길이 간격은 배치할 모든 항목의 너비와 높이가 고정 길이일 때 허용한다. 한 축이라도 자동 크기인 항목이 있으면 두 간격이 모두 0이어야 한다. 고정 트랙과 간격의 합이 축별로 표현 범위를 넘으면 장면을 게시하지 않는다. [고정 크기와 자동 크기의 경계 검사](../../plan/c11-root-html-grid-gap.md#고정-크기-항목의-간격-복구)를 참조한다.
+
 ## C11.1 parsed Root HTML Grid named area · 구현 후보 · 2026-11-02
 
 이 구현 후보는 기존 `RuntimeRootHtmlTextPaintV1` 기본 route에서 typed `grid-template-areas`와 각 direct item의 computed `grid-area`를 같은 style/layout revision으로 연결한다. 성공 입력은 고정 `120×70px` root, columns `[40,80]px`, rows `[20,50]px`, gap 0, `"header header" "side content"`의 rectangular 2×2 template 및 semantic item 세 개로 한정한다. Area 이름을 NodeId·child index·selector 이름에서 추론하지 않고 typed placement에서 해석한다. template/placement 밖 값과 구조는 scene publication 전에 거부하며 CSS syntax-invalid declaration은 CSS cascade fallback으로 처리한다.

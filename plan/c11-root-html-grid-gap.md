@@ -8,6 +8,16 @@
 
 **계획 실패 관점:** [구현 전 20개 검토](../spec/internal/evidence/c11-root-html-grid-gap-runtime-2026-11-02/plan-review-20.md)
 
+## 고정 크기 항목의 간격 복구
+
+2026년 12월 20일 기준 [변경 전 소스](https://github.com/ohah/spinon/commit/154d60f6f93f57df92bcaca3935e8e7f8052a1a2)에서 간격이 있는 고정 크기 항목도 C11.5의 자동 크기 제한을 받아 레이아웃이 실패했다. 이제 간격과 트랙의 합을 축별로 검사하고, 배치할 항목의 두 축이 고정 크기인 경우 기존 간격을 유지한다. 한 항목이라도 너비나 높이가 자동이면 [자동 크기 계획](c11-root-html-grid-item-auto-stretch.md)의 0px 제한을 유지한다.
+
+기존 [간격](../tests/fixtures/css/c11/root-html-grid-gap-author-precomparison.html), [콘텐츠 정렬](c11-root-html-grid-content-alignment.md), [항목 정렬](c11-root-html-grid-item-alignment.md)의 독립 기대값과 저장된 Chrome 156 관찰을 대조했다. 항목 정렬은 39개 장면의 42개 항목을 확인했다. [추가 검사](../crates/spinon-runtime/src/session/tests/root_html_grid/fixed_item_gaps.rs)는 한 축에만 준 간격, 소수점 간격, 마지막 자식만 자동 크기인 문서에서 부분 결과가 게시되는지를 검사한다. 다음 호스트 검사에서 11개가 통과했다. 이번 복구에서 모바일과 Chrome을 다시 실행하지 않았다.
+
+```sh
+cargo test --locked -p spinon-runtime --lib -- fixed_item_gaps fixed_px_grid_gaps fixed_grid_content_alignment root_html_grid_item_alignment root_html_grid_item_self_alignment
+```
+
 ## 결손과 목표
 
 `RuntimeSession::new_runtime_gpu_with_root_html()`은 기본 Root HTML Grid 경로에서 computed `row-gap`·`column-gap`이 `normal` 또는 0px일 때만 layout에 도달한다. 기존 typed layout/Taffy Grid 입력은 gap을 보유하지만 Root HTML CSS property allowlist와 Grid admission이 authored gap을 거부한다. 이 계획은 같은 parsed document/style revision 경로에서 명시적인 non-negative px gap만 통과시킨다.

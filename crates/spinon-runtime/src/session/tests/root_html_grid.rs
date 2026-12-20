@@ -1,5 +1,7 @@
 use super::*;
 
+mod fixed_item_gaps;
+
 #[test]
 fn c11_1_root_html_default_runtime_projects_author_grid_tracks_and_auto_places_items() {
     const SOURCE: &str = include_str!(

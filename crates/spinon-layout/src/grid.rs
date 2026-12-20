@@ -740,13 +740,31 @@ pub(super) fn validate_grid_layout(
                 &css_math_by_id,
             )?;
         }
-        if container.placement_mode == GridPlacementMode::RootHtmlGridItemSelfAlignmentV1
-            && !root_html_auto_stretch_grid_is_supported(input, &input.nodes[index[&id]], container)
-        {
-            return Err(LayoutError::UnsupportedGridContainerStyle {
-                node: id,
-                property: "C11.5 fixed-track auto-size/stretch contract",
-            });
+        if container.placement_mode == GridPlacementMode::RootHtmlGridItemSelfAlignmentV1 {
+            let node = &input.nodes[index[&id]];
+            if !root_html_auto_stretch_grid_is_supported(input, node, container) {
+                return Err(LayoutError::UnsupportedGridContainerStyle {
+                    node: id,
+                    property: "C11.5 fixed-track auto-size/stretch contract",
+                });
+            }
+            let style = &node.style;
+            if style.gap != crate::LayoutGap::default() {
+                root_html_gap::validate_alignment_gap(
+                    id,
+                    "row-gap",
+                    "grid-template-rows",
+                    &container.rows,
+                    style.gap.row,
+                )?;
+                root_html_gap::validate_alignment_gap(
+                    id,
+                    "column-gap",
+                    "grid-template-columns",
+                    &container.columns,
+                    style.gap.column,
+                )?;
+            }
         }
         if container.placement_mode == GridPlacementMode::RootHtmlDirectTextAspectRatioV1
             && !root_html_direct_text_aspect_ratio::is_supported(
@@ -1395,10 +1413,15 @@ pub(super) fn validate_grid_layout(
             {
                 return Err(LayoutError::UnsupportedGridItemSize(child_id));
             }
-            if container.placement_mode == GridPlacementMode::RootHtmlGridItemSelfAlignmentV1
-                && !root_html_auto_stretch_empty_item_is_supported(input, child)
-            {
-                return Err(LayoutError::UnsupportedGridItemSize(child_id));
+            if container.placement_mode == GridPlacementMode::RootHtmlGridItemSelfAlignmentV1 {
+                // 두 축 모두 고정 크기인 항목만 기존 고정 트랙 간격을 사용할 수 있습니다.
+                let has_auto_size = child.style.width == LayoutDimension::Auto
+                    || child.style.height == LayoutDimension::Auto;
+                if (has_auto_size && node.style.gap != crate::LayoutGap::default())
+                    || !root_html_auto_stretch_empty_item_is_supported(input, child)
+                {
+                    return Err(LayoutError::UnsupportedGridItemSize(child_id));
+                }
             }
             let positioned = input
                 .positioning
@@ -2533,8 +2556,6 @@ fn root_html_auto_stretch_grid_is_supported(
         && node.style.margin == crate::LayoutEdges::default()
         && node.style.padding == crate::LayoutEdges::default()
         && node.style.border == crate::LayoutBorder::default()
-        && node.style.gap.row == crate::LayoutLengthPercentage::ZERO
-        && node.style.gap.column == crate::LayoutLengthPercentage::ZERO
         && node.style.overflow_x == crate::LayoutOverflow::Visible
         && node.style.overflow_y == crate::LayoutOverflow::Visible
         && node.style.direction == crate::TextDirection::Ltr
