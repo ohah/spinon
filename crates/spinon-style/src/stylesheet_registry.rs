@@ -6,15 +6,13 @@ use std::{
 };
 mod css_profile;
 mod raw_style;
+mod root_html_diagnostics;
 pub(crate) use css_profile::{
     declaration_contains_css_system_color, is_border_image_initial,
-    is_invalid_fixed_px_gap_declaration_diagnostic,
-    is_invalid_root_html_grid_self_alignment_declaration_diagnostic,
-    is_invalid_root_html_named_grid_declaration_diagnostic,
-    is_invalid_root_html_negative_fraction_track_diagnostic,
     supports_runtime_visibility_collapse_value, supports_runtime_visibility_value,
     supports_runtime_visibility_variable_value,
 };
+pub(crate) use root_html_diagnostics::{ignored_author_diagnostic, ignored_inline_diagnostic};
 
 use cssparser::SourceLocation;
 use style::{
@@ -394,17 +392,7 @@ impl StylesheetRegistry {
                 stylesheet
                     .diagnostics
                     .iter()
-                    .find(|diagnostic| {
-                        !css_profile::is_invalid_fixed_px_gap_declaration_diagnostic(
-                            &diagnostic.message,
-                        ) && !css_profile::is_invalid_root_html_named_grid_declaration_diagnostic(
-                            &diagnostic.message,
-                        ) && !css_profile::is_invalid_root_html_negative_fraction_track_diagnostic(
-                            &diagnostic.message,
-                        ) && !css_profile::is_invalid_root_html_grid_self_alignment_declaration_diagnostic(
-                            &diagnostic.message,
-                        )
-                    })
+                    .find(|diagnostic| !ignored_author_diagnostic(&diagnostic.message))
                     .cloned()
                     .map(|diagnostic| (stylesheet.id.clone(), diagnostic))
             })

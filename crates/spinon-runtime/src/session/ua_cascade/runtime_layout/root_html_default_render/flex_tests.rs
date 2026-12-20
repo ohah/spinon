@@ -28,6 +28,8 @@ mod grid_rows;
 mod image_dimensions;
 #[path = "flex_tests/image_edges.rs"]
 mod image_edges;
+#[path = "flex_tests/image_position.rs"]
+mod image_position;
 #[path = "flex_tests/images.rs"]
 mod images;
 #[path = "flex_tests/inline_png_cache.rs"]

@@ -20,6 +20,14 @@ pub enum RuntimeImageObjectFit {
 pub struct RuntimeImageObjectPosition {
     x_percent: f32,
     y_percent: f32,
+    resolved: Option<ResolvedPosition>,
+}
+
+/// 남는 공간이 바뀌면 같은 스타일 식도 새로 풀어야 한다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct ResolvedPosition {
+    space: [f32; 2],
+    offset: [f32; 2],
 }
 
 impl RuntimeImageObjectPosition {
@@ -30,13 +38,21 @@ impl RuntimeImageObjectPosition {
         Ok(Self {
             x_percent,
             y_percent,
+            resolved: None,
         })
     }
 
+    /// 레이아웃에서 확정한 콘텐츠 원점 기준 이동량입니다.
+    pub fn offset_css_px(self) -> Option<[f32; 2]> {
+        self.resolved.map(|value| value.offset)
+    }
+
+    /// 길이로 확정한 위치에는 추가로 적용할 백분율이 없습니다.
     pub const fn x_percent(self) -> f32 {
         self.x_percent
     }
 
+    /// 길이로 확정한 위치에는 추가로 적용할 백분율이 없습니다.
     pub const fn y_percent(self) -> f32 {
         self.y_percent
     }
@@ -59,14 +75,6 @@ pub struct RuntimeImageObjectStyle {
 
 impl RuntimeImageObjectStyle {
     pub fn parse(fit: &str, position: &str, rendering: &str) -> Result<Self, String> {
-        let fit = match fit {
-            "fill" => RuntimeImageObjectFit::Fill,
-            "contain" => RuntimeImageObjectFit::Contain,
-            "cover" => RuntimeImageObjectFit::Cover,
-            "none" => RuntimeImageObjectFit::None,
-            "scale-down" => RuntimeImageObjectFit::ScaleDown,
-            _ => return Err(format!("지원하지 않는 object-fit computed value: {fit}")),
-        };
         let mut components = position.split_whitespace();
         let x_percent = parse_percentage(components.next(), position)?;
         let y_percent = parse_percentage(components.next(), position)?;
@@ -75,12 +83,29 @@ impl RuntimeImageObjectStyle {
                 "object-position은 물리 축 percentage 두 개여야 합니다: {position}"
             ));
         }
+        let position = RuntimeImageObjectPosition::new(x_percent, y_percent)?;
+        Self::with_position(fit, position, rendering)
+    }
+
+    /// 검증한 위치와 맞춤 방식을 한 그림의 스타일로 묶습니다.
+    pub fn with_position(
+        fit: &str,
+        position: RuntimeImageObjectPosition,
+        rendering: &str,
+    ) -> Result<Self, String> {
+        let fit = match fit {
+            "fill" => RuntimeImageObjectFit::Fill,
+            "contain" => RuntimeImageObjectFit::Contain,
+            "cover" => RuntimeImageObjectFit::Cover,
+            "none" => RuntimeImageObjectFit::None,
+            "scale-down" => RuntimeImageObjectFit::ScaleDown,
+            _ => return Err(format!("지원하지 않는 object-fit computed value: {fit}")),
+        };
         if rendering != "auto" {
             return Err(format!(
                 "지원하지 않는 image-rendering computed value: {rendering}"
             ));
         }
-        let position = RuntimeImageObjectPosition::new(x_percent, y_percent)?;
         Ok(Self {
             fit,
             position,
@@ -325,6 +350,67 @@ impl RuntimeRenderImage {
         self.object_for_content(self.content_rect_css_px(frame)?)
     }
 
+    /// 배치가 끝난 뒤에만 계산식을 평가하고, 장면에는 상대 이동량만 보관합니다.
+    pub fn with_resolved_object_position(
+        mut self,
+        frame: CssRect,
+        resolve: impl FnOnce([f32; 2]) -> Option<[f32; 2]>,
+    ) -> Result<Self, RuntimeRenderError> {
+        let invalid = RuntimeRenderError::InvalidImageGeometry(self.node_id);
+        let content = self.content_rect_css_px(frame)?;
+        let Some(mut style) = self.object_style else {
+            return Err(invalid);
+        };
+        if content.width() <= 0. || content.height() <= 0. {
+            return Err(invalid);
+        }
+        let (_, space) = self.fitted_geometry(content, style.fit());
+        if !space.into_iter().all(f32::is_finite) {
+            return Err(invalid);
+        }
+        let Some(offset) = resolve(space) else {
+            return Err(invalid);
+        };
+        if !offset.into_iter().all(f32::is_finite) {
+            return Err(invalid);
+        }
+        style.position = RuntimeImageObjectPosition {
+            x_percent: 0.,
+            y_percent: 0.,
+            resolved: Some(ResolvedPosition { space, offset }),
+        };
+        self.object_style = Some(style);
+        Ok(self)
+    }
+
+    fn fitted_geometry(
+        &self,
+        content: CssRect,
+        fit: RuntimeImageObjectFit,
+    ) -> ([f64; 2], [f32; 2]) {
+        let fw = f64::from(content.width());
+        let fh = f64::from(content.height());
+        let (width, height) = self.fitted_size(fw, fh, fit);
+        ([width, height], [(fw - width) as f32, (fh - height) as f32])
+    }
+
+    fn fitted_size(&self, fw: f64, fh: f64, fit: RuntimeImageObjectFit) -> (f64, f64) {
+        let nw = f64::from(self.width);
+        let nh = f64::from(self.height);
+        let contain_scale = (fw / nw).min(fh / nh);
+        let cover_scale = (fw / nw).max(fh / nh);
+        match fit {
+            RuntimeImageObjectFit::Fill => (fw, fh),
+            RuntimeImageObjectFit::Contain => (nw * contain_scale, nh * contain_scale),
+            RuntimeImageObjectFit::Cover => (nw * cover_scale, nh * cover_scale),
+            RuntimeImageObjectFit::None => (nw, nh),
+            RuntimeImageObjectFit::ScaleDown if contain_scale < 1.0 => {
+                (nw * contain_scale, nh * contain_scale)
+            }
+            RuntimeImageObjectFit::ScaleDown => (nw, nh),
+        }
+    }
+
     fn object_for_content(&self, frame: CssRect) -> Result<CssRect, RuntimeRenderError> {
         let fw = f64::from(frame.width());
         let fh = f64::from(frame.height());
@@ -339,23 +425,22 @@ impl RuntimeRenderImage {
             }
             return Ok(frame);
         };
-        let nw = f64::from(self.width);
-        let nh = f64::from(self.height);
-        let contain_scale = (fw / nw).min(fh / nh);
-        let cover_scale = (fw / nw).max(fh / nh);
-        let (width, height) = match style.fit() {
-            RuntimeImageObjectFit::Fill => (fw, fh),
-            RuntimeImageObjectFit::Contain => (nw * contain_scale, nh * contain_scale),
-            RuntimeImageObjectFit::Cover => (nw * cover_scale, nh * cover_scale),
-            RuntimeImageObjectFit::None => (nw, nh),
-            RuntimeImageObjectFit::ScaleDown if contain_scale < 1.0 => {
-                (nw * contain_scale, nh * contain_scale)
-            }
-            RuntimeImageObjectFit::ScaleDown => (nw, nh),
-        };
+        let ([width, height], space) = self.fitted_geometry(frame, style.fit());
         let position = style.position();
-        let x = fx + (fw - width) * f64::from(position.x_percent()) / 100.0;
-        let y = fy + (fh - height) * f64::from(position.y_percent()) / 100.0;
+        let (x, y) = if let Some(resolved) = position.resolved {
+            if resolved.space != space {
+                return Err(RuntimeRenderError::InvalidImageGeometry(self.node_id));
+            }
+            (
+                fx + f64::from(resolved.offset[0]),
+                fy + f64::from(resolved.offset[1]),
+            )
+        } else {
+            (
+                fx + (fw - width) * f64::from(position.x_percent()) / 100.,
+                fy + (fh - height) * f64::from(position.y_percent()) / 100.,
+            )
+        };
         let rect = CssRect::new(x as f32, y as f32, width as f32, height as f32)
             .map_err(|_| RuntimeRenderError::InvalidImageGeometry(self.node_id))?;
         if ![rect.x(), rect.y(), rect.width(), rect.height()]

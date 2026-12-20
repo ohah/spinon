@@ -314,6 +314,9 @@ pub(super) fn computed_element_output(
     Ok(ComputedElementStyle {
         node_id,
         layout_position,
+        object_position: (is_html_image
+            && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
+            .then(|| crate::ComputedObjectPosition(computed.clone_object_position())),
         stacking_z_index,
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         c11_4_zoom,

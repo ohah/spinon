@@ -509,6 +509,8 @@ pub struct ComputedElementStyle {
     pub properties: BTreeMap<String, String>,
     /// `properties`와 같은 cascade 결과에서 추출한 typed CSS position입니다.
     pub layout_position: ComputedCssPosition,
+    /// 기본 HTML의 img에서만 유지하는 맞춤 후 그림 위치입니다.
+    pub object_position: Option<crate::ComputedObjectPosition>,
     /// C12.4 profile에서만 설정하는 typed `z-index` 값입니다.
     pub stacking_z_index: Option<ComputedCssZIndex>,
     /// C11.4 fixture profile에서만 보존하는 Stylo specified/effective zoom 값입니다.

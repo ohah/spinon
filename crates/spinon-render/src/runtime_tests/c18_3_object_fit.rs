@@ -210,3 +210,52 @@ fn image_edges_follow_the_frame_and_validate_css_lengths() {
     assert_eq!(image.content_rect_css_px(empty).unwrap().width(), 0.);
     assert!(image.object_rect_css_px(empty).is_err());
 }
+
+#[test]
+fn resolved_image_position_rejects_a_stale_basis_but_follows_scroll() {
+    let bounds = CssRect::new(12., 24., 40., 32.).unwrap();
+    let image = image_with_style("none", "0% 0%")
+        .with_content_insets_css_px(4., 4., 4., 4.)
+        .unwrap()
+        .with_resolved_object_position(bounds, |space| {
+            assert_eq!(space, [8., 12.]);
+            Some([-2., 6.])
+        })
+        .unwrap();
+    let position = image.object_style().unwrap().position();
+    assert_eq!(position.offset_css_px(), Some([-2., 6.]));
+    for (x, y) in [(12., 24.), (-12., -64.)] {
+        let frame = CssRect::new(x, y, 40., 32.).unwrap();
+        assert_eq!(
+            image.object_rect_css_px(frame).unwrap(),
+            CssRect::new(x + 2., y + 10., 24., 12.).unwrap()
+        );
+    }
+    for (w, h) in [(41., 32.), (40., 31.)] {
+        let other = CssRect::new(12., 24., w, h).unwrap();
+        assert!(matches!(
+            image.object_rect_css_px(other),
+            Err(RuntimeRenderError::InvalidImageGeometry(_))
+        ));
+    }
+}
+
+#[test]
+fn resolved_image_position_rejects_empty_or_nonfinite_inputs() {
+    let image = image_with_style("cover", "0% 0%");
+    let frame = CssRect::new(0., 0., 12., 12.).unwrap();
+    for bad in [None, Some([f32::NAN, 0.]), Some([0., f32::INFINITY])] {
+        assert!(matches!(
+            image.clone().with_resolved_object_position(frame, |space| {
+                assert_eq!(space, [-12., 0.]);
+                bad
+            }),
+            Err(RuntimeRenderError::InvalidImageGeometry(_))
+        ));
+    }
+    let empty = CssRect::new(0., 0., 0., 12.).unwrap();
+    assert!(matches!(
+        image.with_resolved_object_position(empty, |_| panic!("빈 상자에서 위치를 계산했습니다")),
+        Err(RuntimeRenderError::InvalidImageGeometry(_))
+    ));
+}

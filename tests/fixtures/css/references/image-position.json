@@ -1,0 +1,183 @@
+{
+  "inputSha256": "a4e519f9e22d56b8bdaa9e6d07dabb747f8ea9dd587d0fd04f270956ac44650d",
+  "updateSha256": "c7848da55f85e5f07df6e83a14e6c5ce1f760ddda73eced9f4e25b564c4743b1",
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": [
+    360,
+    780,
+    1
+  ],
+  "bar": [16, 716, 304, 6],
+  "images": [
+    {
+      "box": [16, 16, 96, 72],
+      "content": [24, 24, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "calc(100% - 12px) calc(100% - 8px)",
+      "expectedObjectOffsetAndSize": [44, 32, 24, 16]
+    },
+    {
+      "box": [120, 16, 96, 72],
+      "content": [128, 24, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "100% 12px",
+      "expectedObjectOffsetAndSize": [56, 12, 24, 16]
+    },
+    {
+      "box": [224, 16, 96, 72],
+      "content": [232, 24, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "calc(50% - 8px) calc(25% + 6px)",
+      "expectedObjectOffsetAndSize": [20, 16, 24, 16]
+    },
+    {
+      "box": [16, 116, 96, 72],
+      "content": [24, 124, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "16px 50%",
+      "expectedObjectOffsetAndSize": [16, 20, 24, 16]
+    },
+    {
+      "box": [120, 116, 96, 72],
+      "content": [128, 124, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "8px 4px",
+      "expectedObjectOffsetAndSize": [8, 4, 24, 16]
+    },
+    {
+      "box": [224, 116, 96, 72],
+      "content": [232, 124, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "100% 100%",
+      "expectedObjectOffsetAndSize": [56, 40, 24, 16]
+    },
+    {
+      "box": [16, 216, 96, 72],
+      "content": [24, 224, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "-4px 32px",
+      "expectedObjectOffsetAndSize": [-4, 32, 24, 16]
+    },
+    {
+      "box": [120, 216, 96, 72],
+      "content": [128, 224, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "calc(100% + 4px) calc(100% + 4px)",
+      "expectedObjectOffsetAndSize": [60, 44, 24, 16]
+    },
+    {
+      "box": [224, 216, 96, 72],
+      "content": [232, 224, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "calc(100% + 32px) 0px",
+      "expectedObjectOffsetAndSize": [88, 0, 24, 16]
+    },
+    {
+      "box": [16, 316, 96, 72],
+      "content": [24, 324, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "min(25%, 20px) clamp(4px, 75%, 28px)",
+      "expectedObjectOffsetAndSize": [14, 28, 24, 16]
+    },
+    {
+      "box": [120, 316, 96, 72],
+      "content": [128, 324, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "max(12px, 50%) min(75%, 40px)",
+      "expectedObjectOffsetAndSize": [28, 30, 24, 16]
+    },
+    {
+      "box": [224, 316, 96, 72],
+      "content": [232, 324, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "25% 80%",
+      "expectedObjectOffsetAndSize": [14, 32, 24, 16]
+    },
+    {
+      "box": [16, 416, 88, 72],
+      "content": [24, 424, 72, 56],
+      "fit": "contain",
+      "natural": [24, 16],
+      "position": "calc(100% - 8px) calc(100% - 4px)",
+      "expectedObjectOffsetAndSize": [-8, 4, 72, 48]
+    },
+    {
+      "box": [112, 416, 88, 96],
+      "content": [120, 424, 72, 80],
+      "fit": "cover",
+      "natural": [24, 16],
+      "position": "calc(100% - 12px) 0px",
+      "expectedObjectOffsetAndSize": [-60, 0, 120, 80]
+    },
+    {
+      "box": [208, 416, 112, 56],
+      "content": [216, 424, 96, 40],
+      "fit": "cover",
+      "natural": [24, 16],
+      "position": "calc(50% + 8px) 50%",
+      "expectedObjectOffsetAndSize": [8, -12, 96, 64]
+    },
+    {
+      "box": [16, 516, 96, 72],
+      "content": [24, 524, 80, 56],
+      "fit": "fill",
+      "natural": [24, 16],
+      "position": "8px 12px",
+      "expectedObjectOffsetAndSize": [8, 12, 80, 56]
+    },
+    {
+      "box": [120, 516, 96, 72],
+      "content": [128, 524, 80, 56],
+      "fit": "scale-down",
+      "natural": [24, 16],
+      "position": "16px 8px",
+      "expectedObjectOffsetAndSize": [16, 8, 24, 16]
+    },
+    {
+      "box": [224, 516, 28, 28],
+      "content": [232, 524, 12, 12],
+      "fit": "scale-down",
+      "natural": [24, 16],
+      "position": "calc(100% - 4px) calc(100% - 2px)",
+      "expectedObjectOffsetAndSize": [-4, 2, 12, 8]
+    },
+    {
+      "box": [16, 616, 96, 72],
+      "content": [24, 624, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "16px calc(100% - 8px)",
+      "expectedObjectOffsetAndSize": [16, 32, 24, 16]
+    },
+    {
+      "box": [120, 616, 96, 72],
+      "content": [128, 624, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "50% 50%",
+      "expectedObjectOffsetAndSize": [28, 20, 24, 16]
+    },
+    {
+      "box": [224, 616, 96, 72],
+      "content": [232, 624, 80, 56],
+      "fit": "none",
+      "natural": [24, 16],
+      "position": "0px 0px",
+      "expectedObjectOffsetAndSize": [0, 0, 24, 16]
+    }
+  ],
+  "changedPosition": "calc(25% - 6px) 0%",
+  "changedObjectOffsetAndSize": [8, 0, 24, 16]
+}

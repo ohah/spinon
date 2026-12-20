@@ -1,0 +1,36 @@
+기준 커밋 4ff9f7aa2의 위치 계산 실패
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_position::image_position_inline_overrides_author_without_moving_the_boxes ... FAILED
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_position::image_position_matches_chrome_for_all_fit_modes ... FAILED
+called `Result::unwrap()` on an `Err` value: RuntimeLayoutFailure { code: "unsupported_root_html_default_render_style", node_id: Some(23), property: Some("img: object-position percentage가 유효하지 않습니다: calc(25% - 6px) 0%") }
+Some(RuntimeLayoutFailure { code: "unsupported_root_html_default_render_style", node_id: Some(23), property: Some("img: object-position percentage가 유효하지 않습니다: calc(100% - 12px) calc(100% - 8px)") })
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 516 filtered out; finished in 0.02s
+
+잘못된 위치 선언 처리 전
+called `Result::unwrap()` on an `Err` value: CascadeDiagnostic(CascadeDiagnostic { source_id: "inline:23", node_id: Some(NodeId(23)), diagnostic: CssParseDiagnostic { line: 0, column: 1, message: "Unsupported property declaration: 'object-position:left right', OtherInvalidValue" } })
+
+변경 후 집중 검사
+test runtime::tests::c18_3_object_fit::image_edges_follow_the_frame_and_validate_css_lengths ... ok
+test runtime::tests::c18_3_object_fit::image_object_fit_computes_concrete_sizes_and_positions ... ok
+test runtime::tests::c18_3_object_fit::image_object_geometry_rejects_zero_and_unrepresentable_results ... ok
+test runtime::tests::c18_3_object_fit::image_object_style_parser_fails_closed_for_unhandled_computed_values ... ok
+test runtime::tests::c18_3_object_fit::image_object_style_is_revision_bound_and_can_use_a_different_frame_size ... ok
+test runtime::tests::c18_3_object_fit::resolved_image_position_rejects_a_stale_basis_but_follows_scroll ... ok
+test runtime::tests::c18_3_object_fit::resolved_image_position_rejects_empty_or_nonfinite_inputs ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_position::image_position_inline_overrides_author_without_moving_the_boxes ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_position::image_position_invalid_value_keeps_other_failures_visible ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_position::image_position_matches_chrome_for_all_fit_modes ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_position::image_position_ignores_invalid_declarations_without_losing_the_stylesheet ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_position::image_position_recalculates_after_style_and_box_changes_with_the_same_pixels ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_position::image_position_uses_offsets_for_zero_free_space_and_preserves_empty_boxes ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_position::image_position_uses_the_content_size_for_fractional_negative_free_space ... ok
+test stylesheet_registry::css_profile::tests::root_html_invalid_grid_self_alignment_declarations_fall_back_in_css_cascade ... ok
+test stylesheet_registry::root_html_diagnostics::tests::image_position_diagnostic_requires_an_exact_name_and_value_error ... ok
+test stylo_dom::cascade::runtime_layout_tests::c18_3_object_fit::runtime_block_image_profile_captures_css_initial_values ... ok
+test stylo_dom::cascade::runtime_layout_tests::c18_3_object_fit::runtime_block_image_profile_preserves_computed_image_object_values ... ok
+test stylo_dom::cascade::runtime_layout_tests::c18_3_object_fit::runtime_block_image_profile_rejects_non_percentage_object_position_values ... ok
+test stylo_dom::cascade::runtime_layout_tests::c18_3_object_fit::runtime_block_image_profile_rejects_stylesheet_object_position_keywords ... ok
+
+저장된 초기 화면과 변경 화면
+✔ Chrome의 테두리·내용·그림 위치와 첫 그림 변경을 대조한다 (128.526042ms)
+✔ android에서 V8으로 위치를 바꾸어도 첫 콘텐츠 상자 밖은 같다 (818.807833ms)
+✔ ios에서 V8으로 위치를 바꾸어도 첫 콘텐츠 상자 밖은 같다 (1048.330708ms)

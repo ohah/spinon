@@ -10,7 +10,7 @@
 
 구현 전 고정 oracle은 Agent Browser 0.31.1이 제어한 Chrome `155.0.8059.85`다. viewport는 `224×72 CSS px`, HTML fixture의 image는 12개, source는 `24×12` opaque RGBA8 PNG이며 encoded SHA-256은 `cc621c7a4be9345a8124b91ebcd5a6ff9bc3a3206ec59fe1228b24ba09cae454`다. DPR 1 사전 비교의 frame·computed value·19개 sample은 [기존 oracle](../evidence/c18-3-object-fit-precomparison/README.md)에, Android DPR 2.625 및 iOS DPR 3 screenshot은 [실행 근거](./evidence/c18-3-object-fit-position-implementation-2026-10-16/README.md)에 둔다.
 
-profile은 `object-fit: fill | contain | cover | none | scale-down`, 물리 x/y축의 두 `<percentage>` `object-position`, `image-rendering: auto`만 허용한다. percentage는 finite이면 음수·100 초과를 허용하고 clamp하지 않는다. 키워드·길이·`calc()`·1/3/4항 문법과 다른 image-rendering 값은 오류로 거부한다.
+C18.3 전용 입력은 `object-fit: fill | contain | cover | none | scale-down`, 물리 x/y축의 두 `<percentage>` `object-position`, `image-rendering: auto`만 허용한다. percentage는 finite이면 음수·100 초과를 허용하고 clamp하지 않는다. 키워드·길이·`calc()`·1/3/4항 문법과 다른 image-rendering 값은 오류로 거부한다.
 
 ## 계산과 clipping
 
@@ -25,6 +25,23 @@ profile은 `object-fit: fill | contain | cover | none | scale-down`, 물리 x/y�
 | `scale-down` | contain 크기가 natural보다 작으면 contain, 아니면 natural |
 
 각 축의 원점은 `frameOrigin + (frameSize - objectSize) × percentage / 100`이다. layout frame은 이 계산으로 바뀌지 않는다. draw geometry는 frame, concrete object 및 누적 ancestor clip의 교집합을 만든 뒤 그 교집합에서 object UV를 계산한다. 교집합이 비면 정점을 만들지 않는다. 0·비유한·overflow geometry, 잘못된 UV, 지원하지 않는 style 및 border 조합은 draw 제출 전에 거부한다.
+
+### 기본 HTML의 이미지 위치
+
+기본 HTML의 정적 PNG는 `object-position`의 가로·세로 키워드, 길이, 백분율과 Stylo가 계산한 길이·백분율 수식을 지원한다. `object-fit` 다섯 값과 `image-rendering:auto`를 함께 쓴다. Android와 iOS는 같은 CSS px 계산을 사용한다. [비교 입력과 실행 화면](evidence/image-position/README.md)을 참고한다.
+
+```css
+img { display: block; width: 80px; height: 56px; object-fit: none; }
+.photo { object-position: right 12px bottom 8px; }
+.photo.active { object-position: calc(25% - 6px) top; }
+```
+
+원본이 24 × 16px이면 가로에 56px, 세로에 40px이 남는다. 이 예의 두 위치는 콘텐츠 원점에서 (44, 32)px와 (8, 0)px다. `right 12px`만 쓰면 가로는 오른쪽 정렬, 세로는 위에서 12px인 (56, 12)px가 된다. 여백이나 테두리는 백분율의 기준에서 제외한다. 맞춘 그림이 더 크면 여유 공간은 음수다. 0이어도 길이 항은 적용한다. 콘텐츠 밖은 자르며 요소의 상자, 터치 영역, 후속 배치는 이동하지 않는다.
+
+- `ComputedElementStyle.object_position`은 기본 HTML의 `img`에서만 Stylo의 두 축 계산값을 보존한다. `ComputedObjectPosition::percentages()`가 두 백분율을 반환하면 이전 렌더 경로를 사용한다. 나머지는 배치 뒤 `resolve_css_px([남은 폭, 남은 높이])`로 두 축을 계산한다. `min()`, `max()`, `clamp()`가 있는 식도 실제 기준으로 평가한다.
+- `RuntimeImageObjectStyle::with_position`은 맞춤 방식과 위치, 샘플링을 검증한다. `RuntimeRenderImage::with_resolved_object_position`은 콘텐츠 크기와 맞춤 크기의 차이를 계산해 위치 계산 함수에 전달한다. 결과를 `RuntimeImageObjectPosition::offset_css_px()`로 읽을 수 있다. 길이를 확정한 경우 추가 백분율은 두 축 모두 0이다. 두 백분율만 쓰는 경로는 이동량 대신 비율을 보관하므로 이 메서드는 `None`을 반환한다.
+- 기본 HTML의 인라인 스타일과 작성자 스타일시트에서 Stylo 0.22.0이 `object-position` 값을 `OtherInvalidValue`로 거부하면 그 선언만 무시한다. 예를 들어 `object-position:8px 0; object-position:right 12px bottom`에서는 앞의 위치가 남는다. 다른 속성의 오류와 파서 한도 진단은 이 예외로 무시하지 않는다.
+- 장면은 위치 계산에 사용한 여유 공간과 이동량만 저장한다. 스크롤로 원점이 달라지면 새 원점에 같은 이동량을 더한다. 여유 공간이 달라지면 위치를 다시 계산해야 한다. 이전 값을 새 기준에 적용하거나 위치 계산이 실패하면 `InvalidImageGeometry`로 거부한다. 빈 콘텐츠는 그리지 않는다. 지원하지 않는 맞춤 방식·샘플링이나 누락된 계산값은 `unsupported_root_html_default_render_style`로 보고한다. 기존 C18.3 전용 입력은 두 백분율 제한을 유지한다.
 
 ### 기본 HTML의 이미지 테두리와 안쪽 여백
 

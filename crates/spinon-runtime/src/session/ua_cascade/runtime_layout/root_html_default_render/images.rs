@@ -5,17 +5,22 @@ use spinon_core::{
 };
 use spinon_image::{ImageResourceSnapshot, ImageSnapshotError};
 use spinon_render::{
-    CssRect, RuntimeImageObjectStyle, RuntimeImageResourceKey, RuntimeRenderImage,
-    RuntimeRenderSnapshot,
+    CssRect, RuntimeImageObjectPosition, RuntimeImageObjectStyle, RuntimeImageResourceKey,
+    RuntimeRenderImage, RuntimeRenderSnapshot,
 };
-use spinon_style::ComputedElementStyle;
+use spinon_style::{ComputedElementStyle, ComputedObjectPosition};
 use spinon_style_to_layout::StyleLayoutOutput;
 
 use super::{RuntimeLayoutFailure, layout_failure, property, unsupported_style};
 
+struct ImageStyle {
+    object: RuntimeImageObjectStyle,
+    pending_position: Option<ComputedObjectPosition>,
+}
+
 pub(super) struct InlineImages {
     pub(super) resources: ImageResourceSnapshot,
-    objects: BTreeMap<NodeId, Option<RuntimeImageObjectStyle>>,
+    objects: BTreeMap<NodeId, Option<ImageStyle>>,
 }
 
 impl InlineImages {
@@ -58,14 +63,27 @@ impl InlineImages {
                     None,
                 ));
             }
-            let object = RuntimeImageObjectStyle::parse(
+            let position = style
+                .object_position
+                .as_ref()
+                .ok_or_else(|| unsupported_style(id, "object-position", "계산값 누락"))?;
+            // 백분율만 있으면 기존 렌더 경로에서 처리한다. 길이와 혼합식은
+            // 콘텐츠 크기를 알게 될 때까지 원점 기준 이동량 계산을 미룬다.
+            let percentages = position.percentages();
+            let [x, y] = percentages.unwrap_or([0., 0.]);
+            let origin = RuntimeImageObjectPosition::new(x, y)
+                .map_err(|message| unsupported_style(id, "object-position", &message))?;
+            let object = RuntimeImageObjectStyle::with_position(
                 property(style, "object-fit")?,
-                property(style, "object-position")?,
+                origin,
                 property(style, "image-rendering")?,
             )
             .map_err(|message| unsupported_style(id, "img", &message))?;
             let paint = match property(style, "visibility")? {
-                "visible" => Some(object),
+                "visible" => Some(ImageStyle {
+                    object,
+                    pending_position: percentages.is_none().then(|| position.clone()),
+                }),
                 "hidden" => None,
                 other => return Err(unsupported_style(id, "visibility", other)),
             };
@@ -135,7 +153,7 @@ impl InlineImages {
             if frame.width == 0. || frame.height == 0. {
                 continue;
             }
-            let Some(object) = self.objects[&node] else {
+            let Some(style) = &self.objects[&node] else {
                 continue;
             };
             let dimensions = decoded.dimensions();
@@ -152,7 +170,7 @@ impl InlineImages {
                 dimensions.width(),
                 dimensions.height(),
                 decoded.shared_rgba8(),
-                object,
+                style.object,
                 output.computed_styles.style_revision,
             )
             .and_then(|image| {
@@ -168,7 +186,14 @@ impl InlineImages {
                 CssRect::new(frame.x, frame.y, frame.width, frame.height).map_err(|_| failure())?;
             let content = image.content_rect_css_px(bounds).map_err(invalid)?;
             if content.width() > 0. && content.height() > 0. {
-                images.push(image);
+                images.push(match &style.pending_position {
+                    Some(position) => image
+                        .with_resolved_object_position(bounds, |space| {
+                            position.resolve_css_px(space)
+                        })
+                        .map_err(invalid)?,
+                    None => image,
+                });
             }
         }
         scene.with_images(images).map_err(|err| {
