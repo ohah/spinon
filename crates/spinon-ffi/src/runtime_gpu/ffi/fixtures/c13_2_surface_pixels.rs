@@ -72,12 +72,9 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_request_c13_2_surface_pixels_fo
     // SAFETY: 표본 수·개수 곱셈·null 입력은 위에서 확인했고, 포인터의 실제 메모리
     // 유효 범위는 FFI 호출자가 제공한 계약에 따른다.
     let values = unsafe { std::slice::from_raw_parts(sample_xy, value_count) };
-    for pair_index in 0..sample_count {
-        let pair = &values[pair_index * 2..pair_index * 2 + 2];
-        if values[..pair_index * 2]
-            .chunks_exact(2)
-            .any(|previous| previous == pair)
-        {
+    let pairs = values.as_chunks::<2>().0;
+    for (index, pair) in pairs.iter().enumerate() {
+        if pairs[..index].contains(pair) {
             return write_host_status(
                 ERR_ARGUMENT,
                 "C13.2 surface 표본 좌표가 중복됐습니다".to_owned(),
@@ -95,8 +92,8 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_request_c13_2_surface_pixels_fo
         );
     };
     let mut points = [(0, 0); 5];
-    for (point, pair) in points.iter_mut().zip(values.chunks_exact(2)) {
-        *point = (pair[0], pair[1]);
+    for (point, &[x, y]) in points.iter_mut().zip(pairs) {
+        *point = (x, y);
     }
     match host.request_surface_pixel_readback_for_test(&points) {
         Ok(report) => write_host_status(0, report, output, output_capacity),
@@ -170,23 +167,45 @@ mod tests {
         }
     }
 
-    #[test]
-    fn c13_2_pixel_request_rejects_duplicate_coordinates_before_host_access() {
-        let points = [10, 10, 20, 20, 30, 30, 40, 40, 10, 10];
+    fn error_before_host_access(points: &[[u32; 2]; 5]) -> String {
         let mut output = [0 as c_char; 256];
         assert_eq!(
             unsafe {
                 spinon_runtime_gpu_host_request_c13_2_surface_pixels_for_test(
                     ptr::null_mut(),
-                    points.as_ptr(),
-                    5,
+                    points.as_flattened().as_ptr(),
+                    points.len(),
                     output.as_mut_ptr(),
                     output.len(),
                 )
             },
             -1
         );
-        let message = unsafe { std::ffi::CStr::from_ptr(output.as_ptr()) }.to_string_lossy();
-        assert!(message.contains("좌표가 중복됐습니다"), "{message}");
+        unsafe { std::ffi::CStr::from_ptr(output.as_ptr()) }
+            .to_string_lossy()
+            .into_owned()
+    }
+
+    #[test]
+    fn c13_2_pixel_request_rejects_duplicate_coordinates_before_host_access() {
+        let points = [[10, 10], [20, 20], [30, 30], [40, 40], [50, 50]];
+        for i in 1..points.len() {
+            for j in 0..i {
+                let mut repeated = points;
+                repeated[i] = points[j];
+                let message = error_before_host_access(&repeated);
+                assert!(
+                    message.contains("좌표가 중복됐습니다"),
+                    "{i}, {j}: {message}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn c13_2_pixel_request_checks_both_coordinates_for_equality() {
+        let points = [[1, 2], [2, 1], [1, 1], [2, 2], [0, u32::MAX]];
+        let message = error_before_host_access(&points);
+        assert!(message.contains("host가 null입니다"), "{message}");
     }
 }
