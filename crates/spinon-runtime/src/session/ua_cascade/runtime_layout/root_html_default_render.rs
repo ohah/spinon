@@ -119,6 +119,9 @@ pub(super) fn prepare(
                 paragraph_styles.insert(style.node_id, paragraph_style(style)?);
             }
             "inline" => {
+                if style.layout_border != Default::default() {
+                    return Err(unsupported_style(style.node_id, "border", "inline"));
+                }
                 inline_run_styles.insert(style.node_id, inline_run_style(style)?);
             }
             "grid" => {
@@ -283,9 +286,27 @@ pub(super) fn attach(
             )
         })?;
         validate_frame(frame, frame_owner)?;
+        // 직접 배치한 문단은 콘텐츠 원점에서 시작한다. 혼합 흐름의 각 조각은
+        // Taffy가 상자 기준으로 이미 계산한 상대 위치를 사용한다.
+        let edges = if owner == frame_owner && output.layout.text_layouts.contains_key(&owner) {
+            output
+                .layout
+                .used_box_edges
+                .get(&owner)
+                .copied()
+                .ok_or_else(|| {
+                    layout_failure(
+                        "root_html_default_render_owner_edges_missing",
+                        Some(owner.get()),
+                        None,
+                    )
+                })?
+        } else {
+            Default::default()
+        };
         let mut pending = PendingText {
-            origin_x_css_px: frame.x,
-            origin_y_css_px: frame.y,
+            origin_x_css_px: frame.x + edges.border.left + edges.padding.left,
+            origin_y_css_px: frame.y + edges.border.top + edges.padding.top,
             glyphs: Vec::new(),
             colors: Vec::new(),
             fallback_color,

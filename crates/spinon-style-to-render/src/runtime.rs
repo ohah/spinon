@@ -1,15 +1,12 @@
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, NodeId};
 use spinon_layout::{LayoutFrame, LayoutSourceRevision};
 use spinon_render::{
-    CssAxisClip, CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide,
-    RuntimePaint, RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeSrgbColor,
+    CssAxisClip, CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimePaint, RuntimeRenderBox,
+    RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeSrgbColor,
 };
-use spinon_style::{
-    ComputedBackgroundPaint, ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSize,
-    ComputedCssOverflow, ComputedElementStyle, ComputedStyleProfile,
-};
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-use spinon_style::{ComputedBorderPaint, ComputedCssDimension, ComputedCssGridAutoRows};
+use spinon_style::{ComputedBackgroundPaint, ComputedCssOverflow, ComputedStyleProfile};
+
+mod border;
 
 use crate::adapter::{
     indexed_styles, validate_revisions, validate_runtime_layout_nodes, validate_style_node_set,
@@ -99,29 +96,16 @@ pub fn build_runtime_render_snapshot(
         }
         let frame_css_px = CssRect::new(frame.x, frame.y, frame.width, frame.height)
             .map_err(|_| StyleRenderError::InvalidFrame(node_id))?;
-        let paint = match style.background_paint {
-            Some(ComputedBackgroundPaint::Transparent) => RuntimePaint::None,
-            Some(ComputedBackgroundPaint::Opaque(color)) => {
-                RuntimePaint::Opaque(OpaqueCssSrgb::new(color.red, color.green, color.blue))
-            }
-            Some(ComputedBackgroundPaint::Translucent(color)) => RuntimePaint::Color(
-                RuntimeSrgbColor::new(color.red, color.green, color.blue, color.alpha)?,
-            ),
-            None => return Err(StyleRenderError::MissingBackgroundColor(node_id)),
-        };
+        let paint = computed_paint_to_runtime(
+            style
+                .background_paint
+                .ok_or(StyleRenderError::MissingBackgroundColor(node_id))?,
+        )?;
         let paint_order =
             u32::try_from(boxes.len()).map_err(|_| StyleRenderError::PaintOrderOverflow)?;
         let mut render_box = RuntimeRenderBox::new(node_id, frame_css_px, paint, paint_order);
-        let include_runtime_border = styles.profile
-            == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-            && has_percentage_fit_content_track(style);
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        let include_runtime_border = include_runtime_border
-            || styles.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
-            || (styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-                && is_three_fit_mixed_auto_rows_border_fixture(style));
-        if include_runtime_border {
-            render_box = render_box.with_border(runtime_border(style)?);
+        if let Some(border) = border::for_box(styles.profile, style)? {
+            render_box = render_box.with_border(border);
         }
         if styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
             render_box = render_box.with_clip(root_html_text_paint_clip(style, frame)?);
@@ -165,103 +149,6 @@ pub(super) fn attach_root_frame(
     let rect = CssRect::new(frame.x, frame.y, frame.width, frame.height)
         .map_err(|_| StyleRenderError::InvalidFrame(root.id()))?;
     Ok(snapshot.with_root_frame_css_px(rect))
-}
-
-fn runtime_border(style: &ComputedElementStyle) -> Result<RuntimeBorder, StyleRenderError> {
-    match style.layout_border_paint {
-        Some(paint) => Ok(RuntimeBorder::new(
-            RuntimeBorderSide::new(
-                style.layout_border.top,
-                computed_paint_to_runtime(paint.top)?,
-            )?,
-            RuntimeBorderSide::new(
-                style.layout_border.right,
-                computed_paint_to_runtime(paint.right)?,
-            )?,
-            RuntimeBorderSide::new(
-                style.layout_border.bottom,
-                computed_paint_to_runtime(paint.bottom)?,
-            )?,
-            RuntimeBorderSide::new(
-                style.layout_border.left,
-                computed_paint_to_runtime(paint.left)?,
-            )?,
-        )),
-        None => Ok(RuntimeBorder::none()),
-    }
-}
-
-fn has_percentage_fit_content_track(style: &ComputedElementStyle) -> bool {
-    style.grid_layout.as_ref().is_some_and(|grid| {
-        grid.columns.iter().chain(&grid.rows).any(|track| {
-            matches!(
-                track,
-                ComputedCssGridTrackSize::FitContent(
-                    ComputedCssGridTrackLengthPercentage::Percentage(value)
-                ) if value.is_finite() && *value >= 0.0
-            )
-        })
-    })
-}
-
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-fn is_three_fit_mixed_auto_rows_border_fixture(style: &ComputedElementStyle) -> bool {
-    let Some(grid) = style.grid_layout.as_ref() else {
-        return false;
-    };
-    let ComputedCssGridAutoRows::TrackList(tracks) = &grid.auto_rows else {
-        return false;
-    };
-    let exact_tracks = matches!(
-        tracks.as_slice(),
-        [
-            ComputedCssGridTrackSize::FitContent(
-                ComputedCssGridTrackLengthPercentage::Percentage(percent)
-            ),
-            ComputedCssGridTrackSize::MinContent,
-            ComputedCssGridTrackSize::Auto,
-            ComputedCssGridTrackSize::FitContent(
-                ComputedCssGridTrackLengthPercentage::LengthPx(zero)
-            ),
-            ComputedCssGridTrackSize::FitContent(
-                ComputedCssGridTrackLengthPercentage::LengthPx(ten)
-            ),
-            ComputedCssGridTrackSize::MaxContent,
-        ] if (*percent - 0.2).abs() <= f32::EPSILON && *zero == 0.0 && *ten == 10.0
-    );
-    let exact_explicit_tracks = matches!(
-        grid.columns.as_slice(),
-        [ComputedCssGridTrackSize::LengthPx(width)] if *width == 40.0
-    ) && matches!(
-        grid.rows.as_slice(),
-        [ComputedCssGridTrackSize::LengthPx(height)] if *height == 10.0
-    );
-    let red = ComputedBackgroundPaint::Opaque(spinon_style::OpaqueCssSrgb {
-        red: 229,
-        green: 72,
-        blue: 77,
-    });
-
-    exact_tracks
-        && exact_explicit_tracks
-        && style.layout_dimensions.width == ComputedCssDimension::LengthPx(42.0)
-        && style.layout_dimensions.height == ComputedCssDimension::LengthPx(222.0)
-        && style.properties.get("display").map(String::as_str) == Some("grid")
-        && style.properties.get("overflow-x").map(String::as_str) == Some("visible")
-        && style.properties.get("overflow-y").map(String::as_str) == Some("visible")
-        && style.properties.get("align-content").map(String::as_str) == Some("stretch")
-        && style.properties.get("grid-auto-flow").map(String::as_str) == Some("row")
-        && style.layout_border.top == 1.0
-        && style.layout_border.right == 1.0
-        && style.layout_border.bottom == 1.0
-        && style.layout_border.left == 1.0
-        && style.layout_border_paint
-            == Some(ComputedBorderPaint {
-                top: red,
-                right: red,
-                bottom: red,
-                left: red,
-            })
 }
 
 fn computed_paint_to_runtime(

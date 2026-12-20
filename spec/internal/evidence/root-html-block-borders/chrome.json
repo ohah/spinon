@@ -1,0 +1,59 @@
+{
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rows": [
+    {
+      "color": "rgb(36, 72, 120)",
+      "edges": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "id": "panel",
+      "rect": [
+        24,
+        24,
+        280,
+        96
+      ]
+    },
+    {
+      "color": "rgb(16, 133, 107)",
+      "edges": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "id": "inset",
+      "rect": [
+        40,
+        28,
+        112,
+        48
+      ]
+    },
+    {
+      "color": "rgb(200, 62, 37)",
+      "edges": [
+        0,
+        0,
+        8,
+        0
+      ],
+      "id": "stripe",
+      "rect": [
+        24,
+        132,
+        280,
+        40
+      ]
+    }
+  ],
+  "viewport": [
+    360,
+    260,
+    1
+  ],
+  "inputSha256": "3f376d3952e4aa6c72c3f2ece09a0ea5a5112a0f87d8ef19730e4e7151400981"
+}

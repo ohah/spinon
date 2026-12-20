@@ -25,6 +25,14 @@
 - paragraph flow subset은 `white-space` normal/nowrap/pre-line에 해당하는 computed collapse/wrap 조합, `word-break: normal|break-all`, `direction: ltr|rtl`, `line-break: auto|normal|strict`, `text-align:start`, `overflow-wrap:normal`, `text-transform:none`, `writing-mode:horizontal-tb`, zero/normal letter-spacing·word-spacing·text-indent다. `line-break:auto`는 현재 Parley adapter가 제공하는 고정 strict 정책으로 매핑한다.
 - text color는 gamut mapping 후 encoded 8-bit sRGB에 정확히 놓여야 한다. display, text style/color, layout frame, font lookup, glyph raster, source mapping 또는 revision 검증이 실패하면 부분 render scene을 게시하지 않는다.
 
+### 일반 블록의 실선
+
+기본 HTML의 `display:block` 상자는 배치한 테두리 상자 안에 배경을 그리고 네 변을 그린다. 예를 들어 `<div style="border:4px solid #244878;border-width:4px 8px 12px 16px;padding:8px">내용</div>`의 직접 문단은 상자 왼쪽에서 24px, 위에서 12px 안쪽에 놓인다. 블록 사이에 끼어 있는 글자는 배치된 조각의 좌표를 유지한다.
+
+- `border`와 너비·모양·색의 물리 방향 속성에 대해 Stylo가 계산한 `solid`, `currentColor`, 완전 투명 또는 8비트 불투명 sRGB를 사용한다. `none`과 `hidden`의 사용 너비는 0이다. 투명한 실선은 공간을 차지한다.
+- 양의 너비가 있는 인라인 테두리, 서로 맞닿는 두 변의 다른 색, 점선·부분 투명 색·기본값이 아닌 테두리 이미지는 지원하지 않는다. 지원 범위를 벗어나면 해당 문서의 새 장면을 게시하지 않는다. 기존 Grid 컨테이너와 항목의 별도 입력 제한은 유지한다.
+- [Chrome과 Android·iOS 화면 비교](evidence/root-html-block-borders/README.md)는 축에 맞춘 정수 CSS px 상자와 지정된 내부 색 표본을 다룬다. 소수 너비, 둥근 모서리, 자손이 테두리 밖으로 넘칠 때의 잘림은 이 비교 범위에서 제외한다.
+
 ## 실패 경계와 비지원
 
 visible foreign namespace·form/control/media/canvas/SVG 요소, inline allowlist 밖의 visible inline tag, unsupported display/property/color, 비유한 frame, source-range/glyph 불일치는 구체 node/property/stage 오류로 거부한다. 넓은 text 지원을 위해 값을 조용히 바꾸지 않는다.

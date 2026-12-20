@@ -49,6 +49,7 @@ const sourcePaths = [
   'crates/spinon-runtime/src/session/ua_cascade/runtime_layout/fixtures/c11_4_visibility_collapse.rs',
   'crates/spinon-style-to-render/Cargo.toml',
   'crates/spinon-style-to-render/src/runtime.rs',
+  'crates/spinon-style-to-render/src/runtime/border.rs',
   'crates/spinon-style-to-render/src/tests/runtime.rs',
   'crates/spinon-style/src/lib.rs',
   'crates/spinon-style/src/stylesheet_registry.rs',
