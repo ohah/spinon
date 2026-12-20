@@ -46,6 +46,10 @@ C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한
 
 [두께 검증](../../crates/spinon-style-to-render/src/stacking/sticky/box_edges.rs)은 계산된 면별 값과 배치에 사용한 값이 일치하는지 확인한다. 비유한 두께, 음수, 테두리 색 누락, 두께의 합이 바깥 크기를 넘는 경우에는 스냅샷을 거부한다. [비교 조건과 오차 범위](../../plan/c12-5-sticky-box-edges.md)는 패딩을 포함한 크기를 지정하는 경우와 콘텐츠 크기를 지정하는 경우를 모두 다룬다.
 
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_edges_fixture`는 음수 거리 고정과 같은 수명·출력 버퍼·시간 제한·오류 규칙을 따른다. 고정 경로와 함께 Android는 `spinon_c125_edges`, iOS는 `--spinon-c125-edges`를 지정한다. `spinonC125SetEdges()`는 네 방향으로 고정한 상자에 패딩과 테두리를 지정한다. 앱은 `descendant_matrix`와 `edges_matrix`가 모두 `passed`인지 확인한다. [두 앱의 실행 자료](./evidence/c12-5-sticky-box-edges-2026-12-20/README.md)에서 왼쪽 테두리와 손자의 색을 Android PixelCopy 및 iOS 합성 전 Metal 표본으로 확인했다.
+
+iOS 검증 빌드에서는 그리기가 취소될 때 `status=-12 readback=discarded`이면 표본을 다시 요청한다. 그리기 전에 중단해 해당 표시가 없으면 대기 중인 요청을 유지한다. 세 번 재시도한 뒤에도 취소되면 `draw-superseded`로 실패한다. 잘못된 색상이나 누락된 표본에는 재시도를 적용하지 않는다. 환경 갱신의 `status=-12`는 이미 교체된 화면 요청인지 확인한 뒤 처리하고, 현재 요청이면 오류로 보고한다. [취소 경로 비교](./evidence/c12-5-sticky-box-edges-2026-12-20/superseded.log)에는 최초 실패와 임시 빌드에서 재현한 취소가 구분되어 있다.
+
 ## 계산 및 scroll snapshot
 
 Layout은 sticky box를 normal-flow box로 계산해 line/Block sizing과 sibling placement를 유지한다. 성공 profile에서 computed `Sticky`를 임의로 `Static` 성공 결과로 소비하지 않는다. C12.5 adapter는 sticky identity와 각 물리 방향과 거리를 style/layout boundary를 넘어 보존한다. Renderer는 원본 frame, nearest scroll owner, containing-block border-box frame, 선택한 축의 콘텐츠 시작·끝 거리, parent lineage 및 sticky inset을 `RuntimeScrollRenderMetadata` 또는 이에 준하는 immutable metadata에 저장한다.
@@ -73,7 +77,7 @@ sticky_y = max(parent_content_top, min(normal_y, limit))
 
 배치와 그리기는 `sticky_insets`로 위·아래·왼쪽·오른쪽 순서의 값을 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left, Right 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 `edge_css_px(edge)`는 지정한 방향의 패딩과 고정 거리 쌍을 반환하며 `auto`이면 `None`이다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
 
-검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩, 독립 스크롤, 안쪽 고정, 네 방향 고정, 백분율 고정, 음수 거리 고정 장면 중 한 번에 하나만 지정한다.
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩, 독립 스크롤, 안쪽 고정, 네 방향 고정, 백분율 고정, 음수 거리 고정, 패딩과 테두리가 있는 고정 장면 중 한 번에 하나만 지정한다.
 
 ### 왼쪽 고정
 

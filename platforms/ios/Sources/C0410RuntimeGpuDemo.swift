@@ -12130,11 +12130,17 @@ private enum C125MetalPixelRun {
     static let multi = ProcessInfo.processInfo.arguments.contains("--spinon-c125-multi")
     static let percent = ProcessInfo.processInfo.arguments.contains("--spinon-c125-percent")
     static let negative = ProcessInfo.processInfo.arguments.contains("--spinon-c125-negative")
-    static let selectedCount = [descendants, siblings, bottom, left, right, nested, scroller, inner, multi, percent, negative].filter { $0 }.count
-    static let revision = (negative || percent || multi || inner) ? "26" : (scroller || nested) ? "22" : (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
-    static let offset = negative ? "312,192" : (percent || multi) ? "241,163" : inner ? "0,96;36,30" : scroller ? "0,96;36,10" : right ? "140,0" : left ? "112,0" : (siblings || bottom || nested) ? "0,96" : descendants ? "0,160" : "0,212"
-    static let boxes = inner ? "19" : (negative || percent || multi || bottom) ? "17" : siblings ? "18" : (descendants || left || right || nested || scroller) ? "16" : "13"
-    static let fixedSamples: [C125MetalPixelSample] = negative ? [
+    static let edges = ProcessInfo.processInfo.arguments.contains("--spinon-c125-edges")
+    static let selectedCount = [descendants, siblings, bottom, left, right, nested, scroller, inner, multi, percent, negative, edges].filter { $0 }.count
+    static let revision = (edges || negative || percent || multi || inner) ? "26" : (scroller || nested) ? "22" : (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
+    static let offset = negative ? "312,192" : (edges || percent || multi) ? "241,163" : inner ? "0,96;36,30" : scroller ? "0,96;36,10" : right ? "140,0" : left ? "112,0" : (siblings || bottom || nested) ? "0,96" : descendants ? "0,160" : "0,212"
+    static let boxes = inner ? "19" : (edges || negative || percent || multi || bottom) ? "17" : siblings ? "18" : (descendants || left || right || nested || scroller) ? "16" : "13"
+    static let fixedSamples: [C125MetalPixelSample] = edges ? [
+        C125MetalPixelSample(id: "edges-border", xCssPx: 39, yCssPx: 100,
+                             rgba: [98, 52, 182, 255]),
+        C125MetalPixelSample(id: "edges-grandchild", xCssPx: 107, yCssPx: 106,
+                             rgba: [51, 85, 221, 255]),
+    ] : negative ? [
         C125MetalPixelSample(id: "negative-grandchild", xCssPx: 32, yCssPx: 82,
                              rgba: [51, 85, 221, 255]),
         C125MetalPixelSample(id: "negative-sticky", xCssPx: 50, yCssPx: 85,
@@ -15650,6 +15656,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
     private var c125StickyGeometryAssertionsPassed = false
     private var c125MetalPixelRequestIssued = false
+    private var c125MetalPixelRetryCount = 0
     private var c125MetalPixelReadbackFinished = false
     private var c125MetalPixelRequestGeneration: UInt64?
     private var c125MetalPixelRequestPresentationSequence: UInt64?
@@ -17884,7 +17891,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             return
         }
         let c125Options: Set<String> = c125StickyFixtureRequested
-            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left", "--spinon-c125-right", "--spinon-c125-nested", "--spinon-c125-scroller", "--spinon-c125-inner", "--spinon-c125-multi", "--spinon-c125-percent", "--spinon-c125-negative"] : []
+            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left", "--spinon-c125-right", "--spinon-c125-nested", "--spinon-c125-scroller", "--spinon-c125-inner", "--spinon-c125-multi", "--spinon-c125-percent", "--spinon-c125-negative", "--spinon-c125-edges"] : []
 #else
         let c125Options: Set<String> = []
 #endif
@@ -18495,7 +18502,8 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 bottom: C125MetalPixelRun.bottom, left: C125MetalPixelRun.left, right: C125MetalPixelRun.right,
                 nested: C125MetalPixelRun.nested, scroller: C125MetalPixelRun.scroller, inner: C125MetalPixelRun.inner, multi: C125MetalPixelRun.multi,
                 percent: C125MetalPixelRun.percent,
-                negative: C125MetalPixelRun.negative)
+                negative: C125MetalPixelRun.negative,
+                edges: C125MetalPixelRun.edges)
 #else
             result = nil
 #endif
@@ -18697,6 +18705,10 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 postStatus("실패 · C12.5 음수 거리 고정 비교 결과 누락")
                 return
             }
+            guard !C125MetalPixelRun.edges || report.contains("\"edges_matrix\":\"passed\"") else {
+                postStatus("실패 · C12.5 테두리가 있는 고정 비교 결과 누락")
+                return
+            }
             guard !C125MetalPixelRun.bottom || report.contains("\"bottom_matrix\":\"passed\"") else {
                 postStatus("실패 · C12.5 하단 고정 비교 결과 누락")
                 return
@@ -18722,6 +18734,9 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             }
             if C125MetalPixelRun.negative {
                 log("SPINON_C125_NEGATIVE negative_matrix=passed descendant_matrix=passed")
+            }
+            if C125MetalPixelRun.edges {
+                log("SPINON_C125_EDGES edges_matrix=passed descendant_matrix=passed")
             }
             stateLock.lock()
             c125StickyGeometryAssertionsPassed = true
@@ -19981,6 +19996,18 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             scale: environmentInputs.scale, dark: environmentInputs.dark
         )
         log("SPINON_C0410_ENVIRONMENT viewport=\(environmentInputs.width)x\(environmentInputs.height) scale=\(environmentInputs.scale) dark=\(environmentInputs.dark) sequence=\(sequence) \(report ?? "")")
+#if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
+        if c125StickyFixtureRequested && report?.hasPrefix("status=-12 ") == true {
+            // Rust 순번 갱신과 Swift 순번 기록 사이에는 이전 요청 여부를 판정하지 않는다.
+            presentationUpdateLock.lock()
+            let superseded = !isCurrentPresentation(generation: generation, sequence: sequence)
+            presentationUpdateLock.unlock()
+            if superseded {
+                log("SPINON_C125_ENVIRONMENT_SUPERSEDED generation=\(generation) sequence=\(sequence)")
+                return
+            }
+        }
+#endif
         if c1131GridRepeatProbeRequested, let report {
             log("SPINON_C1131_GRID_ENVIRONMENT_RESULT run_id=\(c1131GridRepeatRunID) scene_id=\(c1131GridRepeatSceneArgument) \(runtimeStatusSummary(report))")
         } else if c1123GridAutoPlacementProbeRequested, let report {
@@ -21550,8 +21577,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             )
         }
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
-        if c125StickyFixtureRequested && c125StickyGeometryAssertionsPassed
-            && !c125MetalPixelRequestIssued && !c125MetalPixelReadbackFinished {
+        if c125StickyFixtureRequested && !c125MetalPixelRequestIssued && !c125MetalPixelReadbackFinished {
             try requestC125StickyMetalPixelReadback(handle: handle, generation: generation)
         }
 #endif
@@ -21652,6 +21678,11 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             log("SPINON_C0410_DRAW generation=\(generation) \(result ?? "")")
         }
         if result?.hasPrefix("status=-12 ") == true {
+#if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
+            if c125StickyFixtureRequested && c125MetalPixelRequestIssued && !c125MetalPixelReadbackFinished {
+                try handleC125SupersededReadback(result: result ?? "", generation: generation)
+            }
+#endif
 #if SPINON_ENABLE_C15_3_WGPU_GLYPH_PAINT_FIXTURE_TEST_1
             if c153MetalPixelRequestIssued && !c153MetalPixelReadbackFinished {
                 c153MetalPixelReadbackFinished = true
@@ -22652,6 +22683,25 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
 #endif
 
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
+    // 제출 취소로 폐기된 표본만 새로 요청한다. 그리기 전 취소라면 기존 요청이 남아 있다.
+    private func handleC125SupersededReadback(result: String, generation: UInt64) throws {
+        guard generation == c125MetalPixelRequestGeneration, c125MetalPixelRetryCount < 3 else {
+            c125MetalPixelReadbackFinished = true
+            log("SPINON_C125_METAL_PIXEL_ERROR stage=draw-superseded generation=\(generation) retries=\(c125MetalPixelRetryCount)")
+            throw C0410LatestTaskLaneError.operationFailed("C12.5 Metal 표본의 표면이 바뀌었거나 재시도 한도를 넘었습니다")
+        }
+        c125MetalPixelRetryCount += 1
+        let discarded = result.hasPrefix("status=-12 readback=discarded ")
+        if discarded {
+            c125MetalPixelRequestIssued = false
+            c125MetalPixelRequestGeneration = nil
+            c125MetalPixelRequestPresentationSequence = nil
+            c125MetalPixelRequestDrawableSize = .zero
+            c125MetalPixelRequestFormat = ""
+        }
+        log("SPINON_C125_METAL_PIXEL_RETRY attempt=\(c125MetalPixelRetryCount) discarded=\(discarded) generation=\(generation)")
+    }
+
     private func requestC125StickyMetalPixelReadback(
         handle: UInt64,
         generation: UInt64

@@ -430,6 +430,15 @@ impl RuntimeGpuHost {
         let pixel_samples = renderer.take_surface_pixel_samples_for_test();
         drop(renderer_slot);
         if !presented {
+            // 그리기 전 순번 검사에서 중단한 경우와 달리 wgpu가 대기 중인 표본을 폐기했다.
+            #[cfg(all(target_os = "ios", feature = "c12-5-sticky-fixture-test"))]
+            if self.surface_pixel_readback_test {
+                return Err((
+                    ERR_STALE,
+                    "readback=discarded 새 화면 요청이 도착해 이전 장면 제출을 막았습니다"
+                        .to_owned(),
+                ));
+            }
             return Err((
                 ERR_STALE,
                 "새 화면 요청이 도착해 이전 장면 제출을 막았습니다".to_owned(),

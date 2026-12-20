@@ -1,0 +1,7 @@
+[environment]
+binary=4e8d3c5d42c26afa61e8b20255d3f9cd31b10a9af4904c0380c24f6477185707
+log=b497c3f3d72cd708350f7f0e3f877ec629b5f53477be7cd143addafc10594162
+SPINON_C0410_ENVIRONMENT viewport=360.0x260.0 scale=1.0 dark=false sequence=8 status=-12 새로운 화면 요청이 도착해 오래된 장면을 거부했습니다
+SPINON_C0410_QUEUE_FAILURE lane=runtime message=status=-12 새로운 화면 요청이 도착해 오래된 장면을 거부했습니다
+SPINON_C0410_ENVIRONMENT viewport=360.0x260.0 scale=1.0 dark=false sequence=10 status=0 environment_revision=0 layout=ready boxes=17
+SPINON_C125_METAL_PIXEL_SUMMARY status=matched pid=49685 surface_generation=1 presentation_sequence=10 scroll_state_revision=26 viewport=360x260 drawable=1080x780 format=Bgra8Unorm expected_samples=2 observed_samples=2 matched_samples=2 renderer=metal-drawable-before-compositor

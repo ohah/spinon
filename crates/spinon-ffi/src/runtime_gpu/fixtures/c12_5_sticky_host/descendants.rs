@@ -37,6 +37,9 @@ const PERCENT: &str =
 const NEGATIVE: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-negative.json");
 
+const EDGES: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-box-edges.json");
+
 type Failure = (i32, String);
 
 fn invalid() -> Failure {
@@ -166,6 +169,13 @@ impl RuntimeGpuHost {
             StickyScene::Negative => (
                 "globalThis.spinonC125SetNegative();",
                 NEGATIVE,
+                &["child", "grandchild", "sibling", "spacer"][..],
+                (27, 32, 8),
+                Axes::Both,
+            ),
+            StickyScene::Edges => (
+                "globalThis.spinonC125SetEdges();",
+                EDGES,
                 &["child", "grandchild", "sibling", "spacer"][..],
                 (27, 32, 8),
                 Axes::Both,

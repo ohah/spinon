@@ -1,0 +1,49 @@
+[initial]
+binary=df40978516f2d7a3873b1f93bf271bfe5e3f6678bacbada483ca946357ebbf75
+log=3746f3634c40343a9d7eac140e875b051731c3a473702f4a25755bd73a82d2e3
+SPINON_C125_METAL_PIXEL_REQUESTED pid=29190 surface_generation=1 presentation_sequence=10 viewport=360x260 drawable=1080x780 format=Bgra8Unorm samples=2
+SPINON_C0410_DRAW generation=1 status=-12 새 화면 요청이 도착해 이전 장면 제출을 막았습니다
+SPINON_C0410_DRAW_SUPERSEDED generation=1
+SPINON_C0410_DRAW generation=1 status=0 presented boxes=16 environment_revision=0 document_revision=86 render_tree_revision=24 style_revision=2 scroll_state_revision=22 scroll_offsets=[0,0;0,0;0,0;0,96;36,10] generation=1
+SPINON_C125_METAL_PIXEL_ERROR stage=sample-count detail=draw report의 Metal 표본이 두 개가 아닙니다
+[once]
+binary=8cab5ca88068a4a0fcc3399a48be8a738962c24ef9fa506b56d174d7c980ef10
+log=1da83c097783f08efbb68d9519d0a22efaf3c8770e108e9568fc83362398cb50
+SPINON_C125_METAL_PIXEL_REQUESTED pid=43473 surface_generation=1 presentation_sequence=10 viewport=360x260 drawable=1080x780 format=Bgra8Unorm samples=2
+SPINON_C0410_DRAW generation=1 status=-12 readback=discarded 새 화면 요청이 도착해 이전 장면 제출을 막았습니다
+SPINON_C125_METAL_PIXEL_RETRY attempt=1 discarded=true generation=1
+SPINON_C0410_DRAW_SUPERSEDED generation=1
+SPINON_C125_METAL_PIXEL_REQUESTED pid=43473 surface_generation=1 presentation_sequence=10 viewport=360x260 drawable=1080x780 format=Bgra8Unorm samples=2
+SPINON_C0410_DRAW generation=1 status=0 presented boxes=16 environment_revision=0 document_revision=86 render_tree_revision=24 style_revision=2 scroll_state_revision=22 scroll_offsets=[0,0;0,0;0,0;0,96;36,10] generation=1
+SPINON_C125_METAL_PIXEL_SAMPLE pid=43473 surface_generation=1 presentation_sequence=10 sample=scroller-grandchild x=157 y=373 rgba=51,85,221,255 expected=51,85,221,255 exact=true
+SPINON_C125_METAL_PIXEL_SAMPLE pid=43473 surface_generation=1 presentation_sequence=10 sample=scroller-sibling x=157 y=436 rgba=255,184,51,255 expected=255,184,51,255 exact=true
+SPINON_C125_METAL_PIXEL_SUMMARY status=matched pid=43473 surface_generation=1 presentation_sequence=10 scroll_state_revision=22 viewport=360x260 drawable=1080x780 format=Bgra8Unorm expected_samples=2 observed_samples=2 matched_samples=2 renderer=metal-drawable-before-compositor
+[before]
+binary=8cab5ca88068a4a0fcc3399a48be8a738962c24ef9fa506b56d174d7c980ef10
+log=0af36714a8ead01a60ad607cf5965e76d4ba7f32851c314dbabcf1f5d72a9ca7
+SPINON_C125_METAL_PIXEL_REQUESTED pid=43690 surface_generation=1 presentation_sequence=10 viewport=360x260 drawable=1080x780 format=Bgra8Unorm samples=2
+SPINON_C0410_DRAW generation=1 status=-12 그리기 전 취소
+SPINON_C125_METAL_PIXEL_RETRY attempt=1 discarded=false generation=1
+SPINON_C0410_DRAW_SUPERSEDED generation=1
+SPINON_C0410_DRAW generation=1 status=0 presented boxes=16 environment_revision=0 document_revision=86 render_tree_revision=24 style_revision=2 scroll_state_revision=22 scroll_offsets=[0,0;0,0;0,0;0,96;36,10] generation=1
+SPINON_C125_METAL_PIXEL_SAMPLE pid=43690 surface_generation=1 presentation_sequence=10 sample=scroller-grandchild x=157 y=373 rgba=51,85,221,255 expected=51,85,221,255 exact=true
+SPINON_C125_METAL_PIXEL_SAMPLE pid=43690 surface_generation=1 presentation_sequence=10 sample=scroller-sibling x=157 y=436 rgba=255,184,51,255 expected=255,184,51,255 exact=true
+SPINON_C125_METAL_PIXEL_SUMMARY status=matched pid=43690 surface_generation=1 presentation_sequence=10 scroll_state_revision=22 viewport=360x260 drawable=1080x780 format=Bgra8Unorm expected_samples=2 observed_samples=2 matched_samples=2 renderer=metal-drawable-before-compositor
+[limit]
+binary=8cab5ca88068a4a0fcc3399a48be8a738962c24ef9fa506b56d174d7c980ef10
+log=1d7e0d5910d1d509443294bc8837190e63a16d201018fe087c9a9ba055631a9e
+SPINON_C125_METAL_PIXEL_REQUESTED pid=43581 surface_generation=1 presentation_sequence=10 viewport=360x260 drawable=1080x780 format=Bgra8Unorm samples=2
+SPINON_C0410_DRAW generation=1 status=-12 readback=discarded 새 화면 요청이 도착해 이전 장면 제출을 막았습니다
+SPINON_C125_METAL_PIXEL_RETRY attempt=1 discarded=true generation=1
+SPINON_C0410_DRAW_SUPERSEDED generation=1
+SPINON_C125_METAL_PIXEL_REQUESTED pid=43581 surface_generation=1 presentation_sequence=10 viewport=360x260 drawable=1080x780 format=Bgra8Unorm samples=2
+SPINON_C0410_DRAW generation=1 status=-12 readback=discarded 새 화면 요청이 도착해 이전 장면 제출을 막았습니다
+SPINON_C125_METAL_PIXEL_RETRY attempt=2 discarded=true generation=1
+SPINON_C0410_DRAW_SUPERSEDED generation=1
+SPINON_C125_METAL_PIXEL_REQUESTED pid=43581 surface_generation=1 presentation_sequence=10 viewport=360x260 drawable=1080x780 format=Bgra8Unorm samples=2
+SPINON_C0410_DRAW generation=1 status=-12 readback=discarded 새 화면 요청이 도착해 이전 장면 제출을 막았습니다
+SPINON_C125_METAL_PIXEL_RETRY attempt=3 discarded=true generation=1
+SPINON_C0410_DRAW_SUPERSEDED generation=1
+SPINON_C125_METAL_PIXEL_REQUESTED pid=43581 surface_generation=1 presentation_sequence=10 viewport=360x260 drawable=1080x780 format=Bgra8Unorm samples=2
+SPINON_C0410_DRAW generation=1 status=-12 readback=discarded 새 화면 요청이 도착해 이전 장면 제출을 막았습니다
+SPINON_C125_METAL_PIXEL_ERROR stage=draw-superseded generation=1 retries=3
