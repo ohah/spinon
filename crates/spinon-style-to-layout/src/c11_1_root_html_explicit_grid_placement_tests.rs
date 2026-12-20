@@ -17,6 +17,7 @@ const HTML: &str = "http://www.w3.org/1999/xhtml";
 struct GridFixture {
     document: HostDocument,
     root: HostNodeHandle,
+    grid: HostNodeHandle,
     items: Vec<HostNodeHandle>,
 }
 
@@ -62,6 +63,7 @@ impl GridFixture {
         Self {
             document,
             root,
+            grid,
             items,
         }
     }
@@ -254,7 +256,27 @@ fn root_html_explicit_overlap_and_hidden_items_preserve_item_ownership() {
 }
 
 #[test]
-fn root_html_explicit_placement_rejects_mixed_partial_implicit_and_anonymous_auto_items() {
+fn root_html_explicit_placement_reserves_cells_before_column_locked_siblings() {
+    let first = item_style("grid-column:1 / 2");
+    let second = item_style("grid-row:2 / 3;grid-column:2 / 3");
+    let occupied = item_style("grid-row:1 / 2;grid-column:1 / 2");
+    let mut fixture = GridFixture::new(&grid_style(""), &[&first, &second], None);
+
+    for (placement, first_frame, second_frame) in [
+        (&second, [0.0, 0.0, 40.0, 20.0], [40.0, 20.0, 80.0, 30.0]),
+        (&occupied, [0.0, 20.0, 40.0, 30.0], [0.0, 0.0, 40.0, 20.0]),
+        (&second, [0.0, 0.0, 40.0, 20.0], [40.0, 20.0, 80.0, 30.0]),
+    ] {
+        fixture.set_item_style(1, placement);
+        let output = fixture.compute().unwrap();
+        assert_frame(frame(&output, fixture.grid), [0.0, 0.0, 120.0, 50.0]);
+        assert_frame(fixture.item_frame(&output, 0), first_frame);
+        assert_frame(fixture.item_frame(&output, 1), second_frame);
+    }
+}
+
+#[test]
+fn root_html_explicit_placement_rejects_mixed_auto_implicit_and_anonymous_items() {
     let base_grid_style = grid_style("");
     let mixed_styles = [
         item_style("grid-row:1 / 2;grid-column:2 / 3"),
@@ -262,44 +284,33 @@ fn root_html_explicit_placement_rejects_mixed_partial_implicit_and_anonymous_aut
     ];
     let mixed_refs = mixed_styles.iter().map(String::as_str).collect::<Vec<_>>();
     let mut mixed = GridFixture::new(&base_grid_style, &mixed_refs, None);
-    assert!(mixed.compute().is_err());
+    assert!(matches!(
+        mixed.compute(),
+        Err(StyleLayoutError::UnsupportedComputedValue { node, .. }) if node == mixed.items[0].id()
+    ));
     mixed.set_item_style(1, &item_style("grid-row:2 / 3;grid-column:1 / 2"));
     let recovered = mixed.compute().unwrap();
     assert_frame(mixed.item_frame(&recovered, 0), [40.0, 0.0, 80.0, 20.0]);
     assert_frame(mixed.item_frame(&recovered, 1), [0.0, 20.0, 40.0, 30.0]);
 
-    let partial_styles = [
-        item_style("grid-column:1 / 2"),
-        item_style("grid-row:2 / 3;grid-column:2 / 3"),
-    ];
-    let partial_refs = partial_styles
-        .iter()
-        .map(String::as_str)
-        .collect::<Vec<_>>();
-    assert!(
-        GridFixture::new(&base_grid_style, &partial_refs, None)
-            .compute()
-            .is_err()
-    );
-
     let implicit_style = grid_style("grid-auto-rows:8px");
     let implicit_item = item_style("grid-row:3 / 4;grid-column:1 / 2");
-    assert!(
-        GridFixture::new(&implicit_style, &[&implicit_item], None)
-            .compute()
-            .is_err()
-    );
+    let implicit = GridFixture::new(&implicit_style, &[&implicit_item], None);
+    assert!(matches!(
+        implicit.compute(),
+        Err(StyleLayoutError::Layout(spinon_layout::LayoutError::UnsupportedGridAutoRows { node, .. })) if node == implicit.grid.id()
+    ));
 
     let text_styles = [
         item_style("grid-row:2 / 3;grid-column:2 / 3"),
         item_style("grid-row:1 / 2;grid-column:1 / 2"),
     ];
     let text_refs = text_styles.iter().map(String::as_str).collect::<Vec<_>>();
-    assert!(
-        GridFixture::new(&base_grid_style, &text_refs, Some(0))
-            .compute()
-            .is_err()
-    );
+    let anonymous = GridFixture::new(&base_grid_style, &text_refs, Some(0));
+    assert!(matches!(
+        anonymous.compute(),
+        Err(StyleLayoutError::UnsupportedComputedValue { node, .. }) if node == anonymous.items[0].id()
+    ));
 }
 
 #[test]

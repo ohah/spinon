@@ -1,0 +1,118 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "dpr": 1,
+  "grid": "display:grid;box-sizing:border-box;width:120px;height:50px;grid-template-columns:40px 80px;grid-template-rows:20px 30px;gap:0;margin:0;padding:0;border:0;overflow:visible;",
+  "item": "display:block;box-sizing:border-box;width:auto;height:auto;margin:0;padding:0;border:0;overflow:visible;",
+  "results": [
+    {
+      "extra": "",
+      "frames": [
+        [
+          0,
+          0,
+          120,
+          50
+        ],
+        [
+          0,
+          0,
+          40,
+          20
+        ],
+        [
+          40,
+          20,
+          80,
+          30
+        ]
+      ],
+      "items": [
+        "grid-column:1 / 2",
+        "grid-row:2 / 3;grid-column:2 / 3"
+      ],
+      "name": "partial"
+    },
+    {
+      "extra": "",
+      "frames": [
+        [
+          0,
+          0,
+          120,
+          50
+        ],
+        [
+          0,
+          20,
+          40,
+          30
+        ],
+        [
+          0,
+          0,
+          40,
+          20
+        ]
+      ],
+      "items": [
+        "grid-column:1 / 2",
+        "grid-row:1 / 2;grid-column:1 / 2"
+      ],
+      "name": "occupied"
+    },
+    {
+      "extra": "grid-auto-rows:8px",
+      "frames": [
+        [
+          0,
+          0,
+          120,
+          50
+        ],
+        [
+          0,
+          50,
+          40,
+          8
+        ]
+      ],
+      "items": [
+        "grid-row:3 / 4;grid-column:1 / 2"
+      ],
+      "name": "implicit"
+    },
+    {
+      "extra": "",
+      "frames": [
+        [
+          0,
+          0,
+          120,
+          50
+        ],
+        [
+          40,
+          0,
+          80,
+          20
+        ],
+        [
+          0,
+          20,
+          40,
+          30
+        ]
+      ],
+      "items": [
+        "grid-row:1 / 2;grid-column:2 / 3",
+        "grid-row:2 / 3;grid-column:1 / 2"
+      ],
+      "name": "recovered"
+    }
+  ],
+  "viewport": [
+    400,
+    1200
+  ],
+  "root": "display:block;box-sizing:border-box;width:400px;height:300px;margin:0;padding:0"
+}
