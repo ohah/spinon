@@ -77,7 +77,11 @@ fn rejects_missing_duplicate_self_referential_or_cross_owner_motion() {
     let child = metadata(vec![id(1)]).with_sticky_ancestor(id(2));
     for entries in [
         vec![child.clone()],
-        vec![root(), root().with_sticky_ancestor(id(2))],
+        vec![
+            root().with_sticky_ancestor(id(3)),
+            root().with_sticky_ancestor(id(2)),
+        ],
+        vec![root().with_sticky_ancestor(id(3))],
         vec![root().with_sticky_ancestor(id(2))],
         vec![root(), metadata(vec![id(1)]).with_sticky_ancestor(id(4))],
         vec![root(), metadata(vec![]).with_sticky_ancestor(id(2))],
@@ -97,7 +101,7 @@ fn moving_clip_needs_a_descendant_with_identical_scroll_ancestry() {
             CssClip::unconstrained(),
             owners.clone(),
         )
-        .with_sticky_motion();
+        .with_sticky_motion(id(2));
         let item = RuntimeScrollRenderMetadata::new(
             CssRect::new(0., 40., 12., 10.).unwrap(),
             vec![id(1)],
@@ -171,6 +175,10 @@ fn independent_scrollports_support_interleaved_paint_and_reject_ambiguous_roots(
         );
     };
     invalid(&boxes, &items[..3]);
+    let saved = items[3].clone();
+    items[3] = saved.clone().with_sticky_ancestor(id(3));
+    invalid(&boxes, &items);
+    items[3] = saved;
     items[0] = metadata(vec![id(7)]).with_sticky_ancestor(id(3));
     invalid(&boxes, &items);
     items[0] = metadata(vec![id(7)]).with_sticky_ancestor(id(5));
@@ -209,5 +217,48 @@ fn left_constraint_uses_width_and_rejects_corrupt_edges_and_vertical_only_scroll
             make(26., 100., insets, padding, distance).unwrap_err(),
             RuntimeRenderError::InvalidScrollState
         );
+    }
+}
+
+#[test]
+fn deep_reverse_paint_order_does_not_reapply_ancestor_deltas() {
+    let mut items = Vec::new();
+    for i in 2..1026 {
+        items.push(root().with_sticky_ancestor(id(i + 1)));
+    }
+    items.push(root());
+    let boxes = project(&items).unwrap();
+    assert!(boxes.iter().all(|item| item.frame_css_px().y() == 5.));
+}
+
+#[test]
+fn nested_clip_rejects_unrelated_or_reversed_owners() {
+    let layer = |owner| {
+        RuntimeScrollClipLayer::new(
+            CssClip::unconstrained(),
+            CssClip::unconstrained(),
+            vec![id(1)],
+        )
+        .with_sticky_motion(id(owner))
+    };
+    for (owners, valid) in [
+        ([3, 2], true),
+        ([3, 3], true),
+        ([2, 3], false),
+        ([3, 4], false),
+        ([3, 7], false),
+    ] {
+        let child = RuntimeScrollRenderMetadata::new(
+            CssRect::new(0., 40., 12., 10.).unwrap(),
+            vec![id(1)],
+            owners.map(layer).to_vec(),
+        )
+        .with_sticky_ancestor(id(3));
+        let result = project(&[root(), root().with_sticky_ancestor(id(2)), root(), child]);
+        if valid {
+            assert!(result.is_ok());
+        } else {
+            assert_eq!(result.unwrap_err(), RuntimeRenderError::InvalidScrollState);
+        }
     }
 }

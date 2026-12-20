@@ -85,7 +85,7 @@ pub struct RuntimeScrollClipLayer {
     paint_clip_css_px: CssClip,
     hit_test_clip_css_px: CssClip,
     #[cfg(feature = "c12-5-sticky-fixture-test")]
-    moves_with_sticky: bool,
+    sticky_owner: Option<NodeId>,
     scroll_ancestors: Arc<[NodeId]>,
 }
 
@@ -102,15 +102,15 @@ impl RuntimeScrollClipLayer {
             paint_clip_css_px,
             hit_test_clip_css_px,
             #[cfg(feature = "c12-5-sticky-fixture-test")]
-            moves_with_sticky: false,
+            sticky_owner: None,
             scroll_ancestors: scroll_ancestors.into(),
         }
     }
 
     /// sticky 자신 또는 그 내부의 요소가 만든 잘림만 함께 이동합니다.
     #[cfg(feature = "c12-5-sticky-fixture-test")]
-    pub fn with_sticky_motion(mut self) -> Self {
-        self.moves_with_sticky = true;
+    pub fn with_sticky_motion(mut self, owner: NodeId) -> Self {
+        self.sticky_owner = Some(owner);
         self
     }
 
@@ -337,19 +337,21 @@ pub(super) fn apply_scroll_state(
         )
         .map_err(|_| RuntimeRenderError::InvalidScrollState)?;
         #[cfg(feature = "c12-5-sticky-fixture-test")]
-        let (frame, inherited) =
-            sticky::StickyMotion::apply(&motions, base_box.node_id(), metadata, frame)?;
+        let frame = sticky::StickyMotion::apply(&motions, base_box.node_id(), metadata, frame)?;
+        #[cfg(feature = "c12-5-sticky-fixture-test")]
+        let mut clip_ancestor = metadata.sticky_ancestor;
         let mut paint_clip = CssClip::unconstrained();
         let mut hit_test_clip = CssClip::unconstrained();
         for layer in metadata.clip_layers() {
             let (clip_x, clip_y) = scroll_offset_sum(layer.scroll_ancestors(), &offsets)?;
             #[cfg(feature = "c12-5-sticky-fixture-test")]
-            let (clip_x, clip_y) = if layer.moves_with_sticky {
+            let (clip_x, clip_y) = if let Some(owner) = layer.sticky_owner {
                 if layer.scroll_ancestors() != metadata.scroll_ancestors() {
                     return Err(RuntimeRenderError::InvalidScrollState);
                 }
-                let delta = inherited.ok_or(RuntimeRenderError::InvalidScrollState)?;
-                (clip_x - delta.x, clip_y - delta.y)
+                let (dx, dy) =
+                    sticky::StickyMotion::clip_delta(&motions, &mut clip_ancestor, owner)?;
+                (clip_x - dx, clip_y - dy)
             } else {
                 (clip_x, clip_y)
             };

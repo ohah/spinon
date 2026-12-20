@@ -410,6 +410,8 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
         {
             runtime_clips_for_node(
                 node_id,
+                #[cfg(feature = "c12-5-sticky-fixture-test")]
+                &sticky_subtree,
                 &parent_by_node,
                 &styles_by_node,
                 output,
@@ -437,6 +439,7 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
         #[cfg(feature = "c12-5-sticky-fixture-test")]
         let metadata = if style.layout_position == ComputedCssPosition::Sticky {
             let context = sticky::StickyLayoutContext {
+                subtree: &sticky_subtree,
                 parent_by_node: &parent_by_node,
                 styles: &styles_by_node,
                 output,
@@ -446,7 +449,14 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
             };
             let constraint = sticky::sticky_constraint_for_node(node_id, style, &context, reserve)?;
             metadata.with_sticky_constraint(constraint)
-        } else if let Some(root) = sticky_subtree.ancestor(node_id) {
+        } else {
+            metadata
+        };
+        #[cfg(feature = "c12-5-sticky-fixture-test")]
+        let metadata = if let Some(root) = parent_by_node
+            .get(&node_id)
+            .and_then(|p| sticky_subtree.root(*p))
+        {
             metadata.with_sticky_ancestor(root)
         } else {
             metadata

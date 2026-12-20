@@ -4,6 +4,8 @@ use serde_json::Value;
 
 #[path = "c12_5_sticky_descendants/horizontal.rs"]
 mod horizontal;
+#[path = "c12_5_sticky_descendants/nested.rs"]
+mod nested;
 
 const ORACLE: &str =
     include_str!("../../../../../tests/fixtures/css/references/c12-5-sticky-descendants.json");
@@ -150,6 +152,20 @@ fn compare_scene(
                 ],
             )
             .unwrap();
+        for (node, expected) in [
+            (nodes[2], px(&state["outer"])),
+            (nodes[5], px(&state["inner"])),
+        ] {
+            let owner = scene
+                .scroll_containers()
+                .iter()
+                .find(|c| c.owner() == node)
+                .unwrap();
+            assert_eq!(
+                (owner.offset_x_css_px(), owner.offset_y_css_px()),
+                (0., expected)
+            );
+        }
         let frames = state["frames"].as_object().unwrap();
         assert_eq!(frames.len(), counts.2);
         for (name, expected) in frames {
@@ -202,7 +218,7 @@ fn rejects_separate_coordinates_and_missing_sticky_boxes() {
         (10, "display:flex"),
         (11, "position:absolute"),
         (11, "position:fixed"),
-        (12, "position:sticky;top:4px"),
+        (12, "position:sticky;top:4px;overflow:scroll"),
         (9, "overflow:auto"),
         (10, "overflow:hidden"),
         (11, "overflow:scroll"),

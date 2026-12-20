@@ -48,6 +48,7 @@ pub(super) fn validate_computed_overflow_values(
 
 pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
     node: NodeId,
+    #[cfg(feature = "c12-5-sticky-fixture-test")] sticky_subtree: &super::sticky::StickySubtree,
     parent_by_node: &BTreeMap<NodeId, NodeId>,
     styles: &BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
     output: &StyleLayoutOutput,
@@ -65,12 +66,6 @@ pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
     let mut paint_clip = CssClip::unconstrained();
     let mut hit_test_clip = CssClip::unconstrained();
     let mut clip_layers = Vec::new();
-    #[cfg(feature = "c12-5-sticky-fixture-test")]
-    let sticky_index = lineage.iter().position(|id| {
-        styles
-            .get(id)
-            .is_some_and(|style| style.layout_position == ComputedCssPosition::Sticky)
-    });
     for (clip_index, clip_node) in lineage.iter().copied().enumerate().skip(1) {
         let mut excluded_by_positioned_descendant = false;
         let mut has_contained_absolute_descendant = false;
@@ -269,8 +264,8 @@ pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
         let layer =
             RuntimeScrollClipLayer::new(layer_paint_clip, layer_hit_test_clip, scroll_ancestors);
         #[cfg(feature = "c12-5-sticky-fixture-test")]
-        let layer = if sticky_index.is_some_and(|index| clip_index <= index) {
-            layer.with_sticky_motion()
+        let layer = if let Some(root) = sticky_subtree.root(clip_node) {
+            layer.with_sticky_motion(root)
         } else {
             layer
         };

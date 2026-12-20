@@ -14,13 +14,13 @@ C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한
 
 - `horizontal-tb`, LTR, Block root, 요소-only layout/paint tree.
 - 각 고정 블록의 계산값은 `position:sticky`이며 `top`, `bottom`, `left`, `right` 중 한쪽만 0 이상의 유한한 절대 길이여야 한다. 나머지 세 방향은 `auto`로 유지한다.
-- sticky parent는 static 또는 relative Block containing block이며 sticky box는 in-flow layout frame을 유지한다. 부모의 used border/padding은 허용하며 하한은 부모 border-box가 아닌 content edge다. 선택한 축의 양 끝 두께, 합, 콘텐츠 크기는 finite·nonnegative여야 하고 content box가 sticky box보다 작거나 뒤집히면 fail closed한다.
+- 고정 블록의 부모는 static, relative 또는 sticky 블록이며 sticky box는 in-flow layout frame을 유지한다. 부모의 used border/padding은 허용하며 하한은 부모 border-box가 아닌 content edge다. 선택한 축의 양 끝 두께, 합, 콘텐츠 크기는 finite·nonnegative여야 하고 content box가 sticky box보다 작거나 뒤집히면 fail closed한다.
 - 가장 가까운 스크롤 조상의 해당 축은 `auto` 또는 `scroll`이고 이동 범위가 양수여야 한다. 좌우는 `overflow-x`, 위아래는 `overflow-y`를 검사한다. 바깥 조상의 스크롤은 블록과 기준선을 함께 이동시킨다. 가장 가까운 조상의 스크롤은 블록의 정상 위치에만 반영한다.
 - 오른쪽 단독 고정에서만 `margin-left:auto`도 허용한다. 그 외 고정 상자의 여백과 패딩, 테두리는 0이어야 하며 containing block과 scrollport 안에 들어갈 수 있는 크기여야 한다. 모든 coordinate, offset, used edge, sum과 result는 finite CSS px여야 한다.
-- 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root, 양 축 overflow는 visible 또는 clip으로 제한한다. 자손의 position은 static 또는 relative여야 한다. 텍스트, 별도의 스크롤 영역, 다른 sticky 안에 중첩한 sticky는 제외한다.
+- 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root, 양 축 overflow는 visible 또는 clip으로 제한한다. 자손의 position은 static, relative 또는 sticky여야 한다. 텍스트와 별도의 스크롤 영역은 제외한다.
 - normal frame, containing-block frame, nearest scrollport, current `ScrollStateRevision`이 하나의 동일한 snapshot에 속해야 한다. 일부 box·clip·hit-test만 새 revision으로 게시하지 않는다.
 
-다른 writing mode/direction, inline/text/Grid/Flex/replaced/table/anonymous content, unsupported ancestor containing-block effect, transforms/contain/filter, unsupported CSS source/at-rule, 여러 방향 동시 지정, percentage/`calc()`/negative inset, zero-range/no scroll owner, hidden/clip-only nearest ancestor는 성공 profile에서 거부한다. 입력을 거부할 때는 가능하면 `NodeId`, source, property와 actual computed value를 전달한다.
+다른 writing mode/direction, inline/text/Grid/Flex/replaced/table/anonymous content, unsupported ancestor containing-block effect, transforms/contain/filter, unsupported CSS source/at-rule, 여러 방향 동시 지정, percentage/`calc()`/negative inset, zero-range/no scroll owner, hidden 조상 또는 고정 하위 트리 밖의 clip 조상는 성공 profile에서 거부한다. 입력을 거부할 때는 가능하면 `NodeId`, source, property와 actual computed value를 전달한다.
 
 ## 계산 및 scroll snapshot
 
@@ -83,9 +83,15 @@ sticky_x = max(parent_content_left, min(normal_x, limit))
 
 [Chrome 159 비교 자료](../../tests/fixtures/css/references/c12-5-sticky-descendants.json)는 바깥과 안쪽의 스크롤 위치 14쌍, 상자 7개의 좌표와 크기, 입력 대상과 PNG 색상 9개씩을 담는다. 원점으로 되돌릴 때도 스크립트로 스크롤 값을 지정했다. 물리적인 손가락 동작은 재현하지 않았다. [모바일 실행 결과](./evidence/c12-5-sticky-descendants-2026-12-20/README.md)에서 기본 장면과 자손 장면을 구분한다.
 
+### 같은 스크롤 영역의 중첩 고정
+
+[중첩 예제](../../tests/fixtures/css/c12/position-sticky-nested.html)의 부모와 자식은 같은 스크롤 조상 목록을 가진다. 고정 하위 트리의 `overflow:clip`은 스크롤 영역을 만들지 않는다. 자식은 가장 가까운 고정 조상의 누적 이동을 일반 배치 좌표와 기준 상자에 먼저 적용한다. 스크롤 영역의 기준선에 이 이동을 더하지 않는다. 다른 축으로 고정한 경우 그 축만 다시 계산한다. 자손에게는 가장 가까운 고정 조상의 최종 누적 이동을 한 번만 더한다.
+
+각 잘림은 자신을 만든 블록을 포함해 가장 가까운 고정 조상의 ID를 기록한다. 그리기와 입력 모두 해당 조상의 이동을 사용한다. 순환 참조, 관계없는 분기의 잘림, 서로 다른 스크롤 조상은 `InvalidScrollState`로 거부한다. [호스트 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/nested.rs)에서 [Chrome 23개 상태](../../tests/fixtures/css/references/c12-5-sticky-nested.json)와 두 축 조합, 중간 상대 위치 블록, 세 단계 중첩을 확인했다.
+
 ### 서로 겹치는 고정 블록
 
-서로를 포함하지 않는 고정 블록은 각자의 정상 위치와 크기, 선택한 방향의 제약과 부모의 콘텐츠 경계로 이동량을 결정한다. 겹침을 피하려고 서로 밀어내지 않는다. 이동량은 그리기 전에 블록 ID별로 계산한다. 자손은 자신의 고정 조상과 스크롤 계층이 일치해야 하며 그 조상의 이동량만 받는다. 중복된 고정 블록 ID, 누락된 고정 조상, 소속이 뒤섞인 스크롤 계층은 `InvalidScrollState`로 거부한다. 스타일 단계에서 중첩된 sticky는 허용하지 않는다.
+서로를 포함하지 않는 고정 블록은 각자의 정상 위치와 크기, 선택한 방향의 제약과 부모의 콘텐츠 경계로 이동량을 결정한다. 겹침을 피하려고 서로 밀어내지 않는다. 이동량은 그리기 전에 블록 ID별로 계산한다. 자손은 자신의 고정 조상과 스크롤 계층이 일치해야 하며 그 조상의 이동량만 받는다. 중복된 고정 블록 ID, 누락된 고정 조상, 소속이 뒤섞인 스크롤 계층은 `InvalidScrollState`로 거부한다.
 
 [형제 예제](../../tests/fixtures/css/c12/position-sticky-siblings.html)에서 두 블록이 겹치면 기본 쌓임 순위에서는 문서상 나중에 나온 블록의 하위 트리가 위에 그려진다. 안쪽 스크롤이 96 CSS px일 때 (52, 100)은 그 블록, (52, 109)는 그 자손이 입력을 받는다. [Chrome 기록](../../tests/fixtures/css/references/c12-5-sticky-siblings.json)과 [실행 결과](./evidence/c12-5-sticky-siblings-2026-12-20/README.md)는 세로 고정의 제한된 장면을 다룬다.
 

@@ -15,6 +15,7 @@ use super::scroll::scroll_ancestors_for_node;
 use crate::StyleRenderError;
 
 pub(super) struct StickyLayoutContext<'a> {
+    pub subtree: &'a StickySubtree,
     pub parent_by_node: &'a BTreeMap<NodeId, NodeId>,
     pub styles: &'a BTreeMap<NodeId, &'a ComputedElementStyle>,
     pub output: &'a StyleLayoutOutput,
@@ -97,7 +98,7 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         .ok_or(StyleRenderError::MissingComputedStyle(parent))?;
     if !matches!(
         parent_style.layout_position,
-        ComputedCssPosition::Static | ComputedCssPosition::Relative
+        ComputedCssPosition::Static | ComputedCssPosition::Relative | ComputedCssPosition::Sticky
     ) || !matches!(
         parent_style.properties.get("display").map(String::as_str),
         Some("block" | "flow-root")
@@ -105,7 +106,7 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         return Err(unsupported(
             node,
             "containing block",
-            "parent must be static/relative Block",
+            "부모는 static, relative 또는 sticky 블록이어야 합니다",
         ));
     }
 
@@ -142,6 +143,8 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         })?;
         match overflow {
             ComputedCssOverflow::Visible => {}
+            // 같은 고정 하위 트리의 clip은 잘림만 만들고 스크롤 영역은 만들지 않습니다.
+            ComputedCssOverflow::Clip if context.subtree.root(ancestor).is_some() => {}
             ComputedCssOverflow::Auto | ComputedCssOverflow::Scroll => {
                 nearest_owner = Some(ancestor);
                 break;

@@ -4,15 +4,15 @@
 
 ## 목표와 경계
 
-C12.5는 이미 연결된 C13.2 scroll snapshot에서 가장 가까운 스크롤 영역에서 선택한 축의 이동량을 읽어, 제한된 Block fixture의 상단·하단·왼쪽 중 하나를 기준으로 하는 `position: sticky` 상자를 in-flow frame과 sticky 제약 사이에서 배치한다. sticky box는 layout flow에 남고 CSS px geometry·paint·hit-test가 같은 immutable scroll revision을 사용해야 한다. scroll gesture, public CSSOM, 공개 CSS 지원 완료 또는 C12 전체 완료를 뜻하지 않는다.
+C12.5는 이미 연결된 C13.2 scroll snapshot에서 가장 가까운 스크롤 영역에서 선택한 축의 이동량을 읽어, 제한된 Block fixture의 상단·하단·왼쪽·오른쪽 중 하나를 기준으로 하는 `position: sticky` 상자를 in-flow frame과 sticky 제약 사이에서 배치한다. sticky box는 layout flow에 남고 CSS px geometry·paint·hit-test가 같은 immutable scroll revision을 사용해야 한다. scroll gesture, public CSSOM, 공개 CSS 지원 완료 또는 C12 전체 완료를 뜻하지 않는다.
 
 고정 블록은 다음 조건으로 제한한다.
 
 - `horizontal-tb`, LTR, Block root와 요소 전용 tree를 사용한다. 텍스트, inline fragment, Grid, Flex item, replaced content, anonymous/pseudo box는 허용하지 않는다.
-- `position:sticky`는 `top`, `bottom`, `left` 중 한쪽만 0 이상의 유한한 절대 길이로 지정한다. 나머지 세 방향은 `auto`여야 한다. percentage, CSS math, logical inset, 반대편 inset, negative inset, margin, sticky box 자체의 padding/border는 아직 허용하지 않는다.
-- 자식이 없는 상자, [블록 자손이 있는 상자](c12-5-sticky-descendants.md), [서로 겹치는 형제](c12-5-sticky-siblings.md)를 검사한다. 자손은 static 또는 relative이고 별도의 스크롤 영역을 만들 수 없다.
-- sticky element는 현재 HostDocument parent를 containing block으로 사용한다. containing block은 static/relative Block element이며 부모의 해당 축 양끝에 사용한 패딩과 테두리를 반영한 content box 안에 sticky box를 유지한다. 부모 border-box frame만 clamp에 쓰지 않는다. edge가 누락·음수·non-finite이거나 선택한 축의 콘텐츠 크기가 0 이하 또는 sticky box보다 작으면 fail closed한다.
-- 가장 가까운 스크롤 조상에서 왼쪽은 `overflow-x`, 위아래는 `overflow-y`가 `auto` 또는 `scroll`이어야 한다. 해당 축의 스크롤 범위는 양수여야 한다. 바깥 스크롤은 블록과 고정 기준선을 함께 옮긴다. 안쪽 스크롤은 블록의 정상 위치만 바꿔 고정 여부를 결정한다.
+- `position:sticky`는 `top`, `bottom`, `left`, `right` 중 한쪽만 0 이상의 유한한 절대 길이로 지정한다. 나머지 세 방향은 `auto`여야 한다. percentage, CSS math, logical inset, 반대편 inset, negative inset과 고정 상자 자체의 패딩·테두리는 허용하지 않는다. 여백은 오른쪽 고정의 왼쪽 자동 여백을 제외하고 0이어야 한다.
+- 자식이 없는 상자, [블록 자손이 있는 상자](c12-5-sticky-descendants.md), [서로 겹치는 형제](c12-5-sticky-siblings.md)를 검사한다. 자손은 static, relative 또는 sticky이고 별도의 스크롤 영역을 만들 수 없다.
+- sticky element는 현재 HostDocument parent를 containing block으로 사용한다. containing block은 static/relative/sticky 블록이며 부모의 해당 축 양끝에 사용한 패딩과 테두리를 반영한 content box 안에 sticky box를 유지한다. 부모 border-box frame만 clamp에 쓰지 않는다. edge가 누락·음수·non-finite이거나 선택한 축의 콘텐츠 크기가 0 이하 또는 sticky box보다 작으면 fail closed한다.
+- 가장 가까운 스크롤 조상에서 좌우는 `overflow-x`, 위아래는 `overflow-y`가 `auto` 또는 `scroll`이어야 한다. 해당 축의 스크롤 범위는 양수여야 한다. 바깥 스크롤은 블록과 고정 기준선을 함께 옮긴다. 안쪽 스크롤은 블록의 정상 위치만 바꿔 고정 여부를 결정한다.
 - scrollport/containing block geometry, sticky inset, scroll offsets, ancestor transforms 및 모든 결과는 finite CSS px여야 한다. tree·style·layout·scroll revision이 섞이면 전체 snapshot을 거부한다.
 - sticky는 C12.4 paint model에서 `z-index:auto`라도 stacking context를 만든다. 제한 profile은 CSS stacking 전체를 구현하지 않으며 supported/unsupported trigger를 computed style과 source preflight 양쪽에서 판정한다.
 
@@ -61,7 +61,7 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 
 ## 제외 항목
 
-여러 방향 동시 지정, percentage/`calc()` inset, negative inset, oversized sticky box, 텍스트와 별도 좌표계를 갖는 자손, 고정 블록의 여백·테두리·패딩(오른쪽 고정의 왼쪽 자동 여백은 허용), sticky 안의 중첩 sticky, 서로 다른 scrollport axis, hidden/clip scroll ancestor의 sticky behavior, root viewport sticky, nested writing mode/RTL, transform/contain/filter fixed containing effect, fragmentainer, table/Grid/Flex/replaced/text, actual user touch/wheel, CSSOM, public DOM event, WPT suite 및 전체 C12.5/C12/CSS 완료는 제외한다. 성공적으로 구현된 고정 profile은 일반 author CSS 경로로 승격하지 않는다.
+여러 방향 동시 지정, percentage/`calc()` inset, negative inset, oversized sticky box, 텍스트와 별도 좌표계를 갖는 자손, 고정 블록의 여백·테두리·패딩(오른쪽 고정의 왼쪽 자동 여백은 허용), 서로 다른 scrollport axis, hidden 또는 고정 하위 트리 밖의 clip 조상, root viewport sticky, nested writing mode/RTL, transform/contain/filter fixed containing effect, fragmentainer, table/Grid/Flex/replaced/text, actual user touch/wheel, CSSOM, public DOM event, WPT suite 및 전체 C12.5/C12/CSS 완료는 제외한다. 성공적으로 구현된 고정 profile은 일반 author CSS 경로로 승격하지 않는다.
 
 ## 표준 및 고정 비교 모델
 
@@ -86,6 +86,6 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 - [x] 오른쪽 고정의 시작·해제 지점과 잘림을 Rust에서 비교했다.
 - [x] 오른쪽 고정의 [양쪽 앱 실행과 표면 색](../spec/internal/evidence/c12-5-sticky-right-2026-12-20/README.md)을 확인했다.
 - [x] [중첩 고정](c12-5-sticky-nested.md)의 Chrome 기준을 정했다.
-- [ ] 같은 스크롤 영역에서 부모와 자식을 독립적으로 고정하고 두 잘림을 적용한다.
+- [x] 같은 스크롤 영역에서 부모와 자식을 독립적으로 고정하고 두 잘림을 적용한다.
 - [ ] 중첩 고정의 양쪽 앱 실행과 표면 색을 확인한다.
 - [ ] 별도의 스크롤 영역을 만드는 자손의 위치와 잘림을 검증한다. C12.5 전체는 미완료다.

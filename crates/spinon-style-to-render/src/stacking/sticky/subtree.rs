@@ -22,18 +22,11 @@ impl StickySubtree {
         output: &super::StyleLayoutOutput,
     ) -> Result<(), StyleRenderError> {
         let ancestor = parent.and_then(|id| self.roots.get(&id).copied());
-        if style.layout_position == ComputedCssPosition::Sticky {
-            if ancestor.is_some() {
-                return Err(unsupported(
-                    node,
-                    "position",
-                    "중첩 sticky는 지원하지 않습니다",
-                ));
-            }
-            self.roots.insert(node, node);
-            return Ok(());
-        }
+        let is_sticky = style.layout_position == ComputedCssPosition::Sticky;
         let Some(root) = ancestor else {
+            if is_sticky {
+                self.roots.insert(node, node);
+            }
             return Ok(());
         };
         if parent == Some(root) {
@@ -52,21 +45,23 @@ impl StickySubtree {
         }
         if !matches!(
             style.layout_position,
-            ComputedCssPosition::Static | ComputedCssPosition::Relative
+            ComputedCssPosition::Static
+                | ComputedCssPosition::Relative
+                | ComputedCssPosition::Sticky
         ) {
             return Err(unsupported(
                 node,
                 "position",
-                "sticky 자손은 static 또는 relative만 허용합니다",
+                "sticky 자손은 static, relative 또는 sticky만 허용합니다",
             ));
         }
         validate_block(node, style)?;
-        self.roots.insert(node, root);
+        self.roots.insert(node, if is_sticky { node } else { root });
         Ok(())
     }
 
-    pub(in crate::stacking) fn ancestor(&self, node: NodeId) -> Option<NodeId> {
-        self.roots.get(&node).copied().filter(|root| *root != node)
+    pub(in crate::stacking) fn root(&self, node: NodeId) -> Option<NodeId> {
+        self.roots.get(&node).copied()
     }
 }
 
