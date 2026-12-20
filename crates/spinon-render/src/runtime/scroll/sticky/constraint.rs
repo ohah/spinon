@@ -107,9 +107,11 @@ impl RuntimeStickyConstraint {
         padding: f32,
         inset: f32,
     ) -> Result<Self, RuntimeRenderError> {
-        if [content[0], content[1], padding, inset]
-            .into_iter()
-            .any(|v| !v.is_finite() || v < 0.)
+        // 고정 기준선은 스크롤 영역 바깥에 둘 수 있지만 상자 두께는 음수가 될 수 없습니다.
+        if !inset.is_finite()
+            || [content[0], content[1], padding]
+                .into_iter()
+                .any(|v| !v.is_finite() || v < 0.)
             || content[0] + content[1] >= edge.length(self.containing_block_frame_css_px)
         {
             return Err(RuntimeRenderError::InvalidScrollState);

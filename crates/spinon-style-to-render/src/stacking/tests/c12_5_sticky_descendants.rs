@@ -300,7 +300,7 @@ fn second_constraint_rechecks_disallowed_insets_after_layout() {
     let (mut tree, nodes) = scene_input(&[], true);
     let styles = std::sync::Arc::make_mut(&mut tree.output.computed_styles.elements);
     let style = styles.iter_mut().find(|s| s.node_id == nodes[16]).unwrap();
-    style.layout_insets.bottom = spinon_style::ComputedCssSpacingValue::LengthPx(-4.);
+    style.layout_insets.bottom = spinon_style::ComputedCssSpacingValue::LengthPx(f32::NEG_INFINITY);
     assert!(
         matches!(render(&tree),Err(StyleRenderError::UnsupportedComputedValue{node,property:"bottom",..}) if node==nodes[16])
     );
@@ -387,7 +387,7 @@ fn bottom_zero_is_distinct_from_auto_and_invalid_values_fail() {
         .unwrap();
     for value in [
         Auto,
-        LengthPx(-1.),
+        LengthPx(f32::NEG_INFINITY),
         LengthPx(f32::NAN),
         LengthPx(f32::INFINITY),
     ] {

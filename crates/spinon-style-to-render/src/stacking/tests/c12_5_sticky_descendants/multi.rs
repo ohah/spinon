@@ -229,43 +229,76 @@ fn percentage_edges_use_both_paddings_of_the_nearest_scrollport() {
             "width:{}px;height:{}px;border:{}px solid #333;padding:{padding}",
             variant["width"], variant["height"], variant["border"]
         );
-        let values = &variant["edges"];
-        let mut style = String::new();
-        for (i, name) in ["top", "bottom", "left", "right"].iter().enumerate() {
-            style.push_str(&format!("{name}:{};", values[i].as_str().unwrap()));
+        check_variant(variant, &owner, &requests, 1. / 64.);
+    }
+}
+
+const NEGATIVE: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-negative.json");
+
+#[test]
+fn negative_insets_keep_the_scrollport_clip_and_move_descendants() {
+    check_four_edges(
+        "top:-12px;bottom:-12px;left:-25%;right:-18px;margin-left:auto;margin-right:auto",
+        NEGATIVE,
+    );
+}
+
+#[test]
+fn negative_distances_preserve_the_sign_and_match_chrome_subpixels() {
+    let reference: Value = serde_json::from_str(NEGATIVE).unwrap();
+    let variants = reference["variants"].as_array().unwrap();
+    assert_eq!(variants.len(), 16);
+    let requests = [
+        (0., 0.),
+        (56., 29.),
+        (160., 107.),
+        (241., 163.),
+        (300., 260.),
+        (340., 200.),
+    ];
+    for variant in variants {
+        check_variant(variant, "", &requests, 0.);
+    }
+}
+
+fn check_variant(variant: &Value, owner: &str, requests: &[(f32, f32)], tolerance: f32) {
+    let values = &variant["edges"];
+    let mut style = String::new();
+    for (i, name) in ["top", "bottom", "left", "right"].iter().enumerate() {
+        style.push_str(&format!("{name}:{};", values[i].as_str().unwrap()));
+    }
+    if values[3] != "auto" {
+        style.push_str("margin-left:auto;");
+        if values[2] != "auto" {
+            style.push_str("margin-right:auto;");
         }
-        if values[3] != "auto" {
-            style.push_str("margin-left:auto;");
-            if values[2] != "auto" {
-                style.push_str("margin-right:auto;");
-            }
-        }
-        let (tree, nodes) = multi_input(&style, &[(5, &owner)]);
-        let mut scene = render(&tree).unwrap();
-        let results = variant["results"].as_array().unwrap();
-        assert_eq!(results.len(), requests.len());
-        for ((x, y), expected) in requests.into_iter().zip(results) {
-            scene = scene
-                .with_scroll_offsets(scene.key().scroll_state_revision(), &[(nodes[5], x, y)])
-                .unwrap();
-            let port = scene
-                .scroll_containers()
-                .iter()
-                .find(|c| c.owner() == nodes[5])
-                .unwrap();
-            assert_eq!((port.offset_x_css_px(), port.offset_y_css_px()), (x, y));
-            let frame = scene
-                .boxes()
-                .iter()
-                .find(|b| b.node_id() == nodes[10])
-                .unwrap()
-                .frame_css_px();
-            for (i, actual) in [frame.x(), frame.y()].into_iter().enumerate() {
-                assert!(
-                    (actual - px(&expected[i])).abs() <= 1. / 64.,
-                    "{owner} {style} 이동량 ({x},{y}) 예상 {expected}, 실제 {frame:?}"
-                );
-            }
+    }
+    let (tree, nodes) = multi_input(&style, &[(5, owner)]);
+    let mut scene = render(&tree).unwrap();
+    let results = variant["results"].as_array().unwrap();
+    assert_eq!(results.len(), requests.len());
+    for ((x, y), expected) in requests.iter().copied().zip(results) {
+        scene = scene
+            .with_scroll_offsets(scene.key().scroll_state_revision(), &[(nodes[5], x, y)])
+            .unwrap();
+        let port = scene
+            .scroll_containers()
+            .iter()
+            .find(|c| c.owner() == nodes[5])
+            .unwrap();
+        assert_eq!((port.offset_x_css_px(), port.offset_y_css_px()), (x, y));
+        let frame = scene
+            .boxes()
+            .iter()
+            .find(|b| b.node_id() == nodes[10])
+            .unwrap()
+            .frame_css_px();
+        for (i, actual) in [frame.x(), frame.y()].into_iter().enumerate() {
+            assert!(
+                (actual - px(&expected[i])).abs() <= tolerance,
+                "{owner} {style} 이동량 ({x},{y}) 예상 {expected}, 실제 {frame:?}"
+            );
         }
     }
 }
@@ -296,16 +329,18 @@ fn percentage_rejects_bad_padding_and_unrepresentable_distances() {
             );
         }
     }
-    let (mut tree, nodes) = multi_input("top:25%;left:5px", &[]);
-    std::sync::Arc::make_mut(&mut tree.output.computed_styles.elements)
-        .iter_mut()
-        .find(|s| s.node_id == nodes[10])
-        .unwrap()
-        .layout_insets
-        .top = spinon_style::ComputedCssSpacingValue::Percentage(f32::MAX);
-    assert!(
-        matches!(render(&tree), Err(StyleRenderError::UnsupportedComputedValue{node,property:"top",..}) if node == nodes[10])
-    );
+    for ratio in [f32::MAX, -f32::MAX] {
+        let (mut tree, nodes) = multi_input("top:25%;left:5px", &[]);
+        std::sync::Arc::make_mut(&mut tree.output.computed_styles.elements)
+            .iter_mut()
+            .find(|s| s.node_id == nodes[10])
+            .unwrap()
+            .layout_insets
+            .top = spinon_style::ComputedCssSpacingValue::Percentage(ratio);
+        assert!(
+            matches!(render(&tree), Err(StyleRenderError::UnsupportedComputedValue{node,property:"top",..}) if node == nodes[10])
+        );
+    }
 }
 
 #[test]

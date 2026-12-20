@@ -199,6 +199,11 @@ fn left_constraint_uses_width_and_rejects_corrupt_edges_and_vertical_only_scroll
             distance,
         )
     };
+    let negative = make(60., 10., [12., 14.], 6., -8.).unwrap();
+    assert_eq!(
+        negative.edge_css_px(crate::RuntimeStickyEdge::Left),
+        Some((6., -8.))
+    );
     let valid = make(60., 10., [12., 14.], 6., 8.).unwrap();
     let item = metadata(vec![id(1)]).with_sticky_constraint(valid);
     assert_eq!(
@@ -210,7 +215,10 @@ fn left_constraint_uses_width_and_rejects_corrupt_edges_and_vertical_only_scroll
         ([0., -1.], 6., 8.),
         ([f32::NAN, 0.], 6., 8.),
         ([0., 0.], f32::INFINITY, 0.),
-        ([0., 0.], 0., -1.),
+        ([0., 0.], -1., 0.),
+        ([0., 0.], 0., f32::NEG_INFINITY),
+        ([0., 0.], 0., f32::INFINITY),
+        ([0., 0.], 0., f32::NAN),
         ([f32::MAX, f32::MAX], 0., 0.),
     ] {
         assert_eq!(

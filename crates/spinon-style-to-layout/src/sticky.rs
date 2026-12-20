@@ -39,8 +39,8 @@ pub fn sticky_insets(
         }
         let distance = match offset {
             Auto => continue,
-            LengthPx(v) if v.is_finite() && v >= 0. => StickyDistance::LengthPx(v),
-            Percentage(v) if v.is_finite() && v >= 0. => StickyDistance::Percentage(v),
+            LengthPx(v) if v.is_finite() => StickyDistance::LengthPx(v),
+            Percentage(v) if v.is_finite() => StickyDistance::Percentage(v),
             _ => return Err(name),
         };
         *slot = Some(edge(distance));

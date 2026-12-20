@@ -280,8 +280,8 @@ fn resolve_distance(
     if !near.is_finite() || near < 0.0 {
         return Err(unsupported(node, property, format!("padding={near}")));
     }
-    match distance {
-        StickyDistance::LengthPx(px) => Ok(px),
+    let px = match distance {
+        StickyDistance::LengthPx(px) => px,
         StickyDistance::Percentage(ratio) => {
             // 테두리 안쪽 크기에서 양쪽 패딩을 한 번만 제외합니다.
             let basis = viewport - (near + far);
@@ -293,10 +293,12 @@ fn resolve_distance(
                     format!("ratio={ratio}, basis={basis}"),
                 ));
             }
-            // Chrome의 소수 경계에서 페인트와 입력이 같은 기준선을 사용해야 합니다.
-            Ok(((f64::from(px) * 64.).floor() / 64.) as f32)
+            px
         }
-    }
+    };
+    // Chrome은 고정 거리를 1/64 CSS px 단위에서 0 방향으로 자릅니다.
+    // f32의 유한한 큰 길이에 64를 곱해도 넘치지 않도록 변환 뒤 계산합니다.
+    Ok(((f64::from(px) * 64.).trunc() / 64.) as f32)
 }
 
 fn nearest_scrollport<'a>(
