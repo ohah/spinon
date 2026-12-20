@@ -12128,11 +12128,17 @@ private enum C125MetalPixelRun {
     static let scroller = ProcessInfo.processInfo.arguments.contains("--spinon-c125-scroller")
     static let inner = ProcessInfo.processInfo.arguments.contains("--spinon-c125-inner")
     static let multi = ProcessInfo.processInfo.arguments.contains("--spinon-c125-multi")
-    static let selectedCount = [descendants, siblings, bottom, left, right, nested, scroller, inner, multi].filter { $0 }.count
-    static let revision = (multi || inner) ? "26" : (scroller || nested) ? "22" : (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
-    static let offset = multi ? "241,163" : inner ? "0,96;36,30" : scroller ? "0,96;36,10" : right ? "140,0" : left ? "112,0" : (siblings || bottom || nested) ? "0,96" : descendants ? "0,160" : "0,212"
-    static let boxes = inner ? "19" : (multi || bottom) ? "17" : siblings ? "18" : (descendants || left || right || nested || scroller) ? "16" : "13"
-    static let fixedSamples: [C125MetalPixelSample] = multi ? [
+    static let percent = ProcessInfo.processInfo.arguments.contains("--spinon-c125-percent")
+    static let selectedCount = [descendants, siblings, bottom, left, right, nested, scroller, inner, multi, percent].filter { $0 }.count
+    static let revision = (percent || multi || inner) ? "26" : (scroller || nested) ? "22" : (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
+    static let offset = (percent || multi) ? "241,163" : inner ? "0,96;36,30" : scroller ? "0,96;36,10" : right ? "140,0" : left ? "112,0" : (siblings || bottom || nested) ? "0,96" : descendants ? "0,160" : "0,212"
+    static let boxes = inner ? "19" : (percent || multi || bottom) ? "17" : siblings ? "18" : (descendants || left || right || nested || scroller) ? "16" : "13"
+    static let fixedSamples: [C125MetalPixelSample] = percent ? [
+        C125MetalPixelSample(id: "percent-grandchild", xCssPx: 141, yCssPx: 126,
+                             rgba: [51, 85, 221, 255]),
+        C125MetalPixelSample(id: "percent-sticky", xCssPx: 173, yCssPx: 129,
+                             rgba: [219, 51, 68, 255]),
+    ] : multi ? [
         C125MetalPixelSample(id: "multi-grandchild", xCssPx: 85, yCssPx: 100,
                              rgba: [51, 85, 221, 255]),
         C125MetalPixelSample(id: "multi-sticky", xCssPx: 119, yCssPx: 102,
@@ -17872,7 +17878,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             return
         }
         let c125Options: Set<String> = c125StickyFixtureRequested
-            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left", "--spinon-c125-right", "--spinon-c125-nested", "--spinon-c125-scroller", "--spinon-c125-inner", "--spinon-c125-multi"] : []
+            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left", "--spinon-c125-right", "--spinon-c125-nested", "--spinon-c125-scroller", "--spinon-c125-inner", "--spinon-c125-multi", "--spinon-c125-percent"] : []
 #else
         let c125Options: Set<String> = []
 #endif
@@ -18481,7 +18487,8 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             result = SpinonRunner.evalRuntimeGpuC12_5StickyFixture(
                 handle, descendants: C125MetalPixelRun.descendants, siblings: C125MetalPixelRun.siblings,
                 bottom: C125MetalPixelRun.bottom, left: C125MetalPixelRun.left, right: C125MetalPixelRun.right,
-                nested: C125MetalPixelRun.nested, scroller: C125MetalPixelRun.scroller, inner: C125MetalPixelRun.inner, multi: C125MetalPixelRun.multi)
+                nested: C125MetalPixelRun.nested, scroller: C125MetalPixelRun.scroller, inner: C125MetalPixelRun.inner, multi: C125MetalPixelRun.multi,
+                percent: C125MetalPixelRun.percent)
 #else
             result = nil
 #endif
@@ -18675,6 +18682,10 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 postStatus("실패 · C12.5 네 방향 고정 비교 결과 누락")
                 return
             }
+            guard !C125MetalPixelRun.percent || report.contains("\"percent_matrix\":\"passed\"") else {
+                postStatus("실패 · C12.5 백분율 고정 비교 결과 누락")
+                return
+            }
             guard !C125MetalPixelRun.bottom || report.contains("\"bottom_matrix\":\"passed\"") else {
                 postStatus("실패 · C12.5 하단 고정 비교 결과 누락")
                 return
@@ -18694,6 +18705,9 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             }
             if C125MetalPixelRun.multi {
                 log("SPINON_C125_MULTI multi_matrix=passed descendant_matrix=passed")
+            }
+            if C125MetalPixelRun.percent {
+                log("SPINON_C125_PERCENT percent_matrix=passed descendant_matrix=passed")
             }
             stateLock.lock()
             c125StickyGeometryAssertionsPassed = true

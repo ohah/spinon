@@ -123,7 +123,10 @@ globalThis.spinonC125SetInner = function () {
   return { nodeCount: Object.keys(c125Nodes).length };
 };
 
-globalThis.spinonC125SetMulti = function () {
+globalThis.spinonC125SetMulti = () => c125SetEdges('top:8px;bottom:12px;left:8px;right:8px;');
+globalThis.spinonC125SetPercent = () => c125SetEdges('top:25%;bottom:50%;left:25%;right:25%;');
+
+function c125SetEdges(insets) {
   c125SetHorizontal(true);
   c125Nodes['inner-content'].setAttribute('style',
     'box-sizing:border-box;position:relative;width:600px;height:428px');
@@ -131,12 +134,12 @@ globalThis.spinonC125SetMulti = function () {
     'box-sizing:border-box;position:relative;width:380px;height:244px;margin-left:88px;' +
     'padding:4px 12px 12px 10px;border:2px solid #333;background-color:#f5f5f5');
   c125Nodes.sticky.setAttribute('style',
-    'box-sizing:border-box;position:sticky;top:8px;bottom:12px;left:8px;right:8px;' +
+    'box-sizing:border-box;position:sticky;' + insets +
     'margin-left:auto;margin-right:auto;width:100px;height:28px;background-color:#db3344');
   const spacer = c125Node(c125Nodes.section, 'spacer', 'height:100px;background-color:#cbb');
   c125Nodes.section.insertBefore(spacer, c125Nodes.sticky);
   return { nodeCount: Object.keys(c125Nodes).length };
-};
+}
 
 function c125SetHorizontal(right) {
   const setStyle = (id, style) => c125Nodes[id].setAttribute('style', 'box-sizing:border-box;' + style);

@@ -28,7 +28,9 @@ C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한
 
 [그리기 어댑터](../../crates/spinon-style-to-render/src/stacking/sticky.rs)는 가장 가까운 스크롤 영역의 테두리 안쪽 너비 또는 높이에서 그 축의 양쪽 사용 패딩을 뺀 뒤 비율을 곱한다. 이 결과를 `RuntimeStickyConstraint`에 CSS px로 전달한다. 예를 들어 너비 256px에서 좌우 패딩이 3px, 9px이면 `left:25%`는 61px다. 거리가 100%를 넘어도 부모 콘텐츠 경계를 적용한다. 스크롤 콘텐츠 크기를 정할 수 없으면 `InvalidFrame`, 기준 길이가 음수이거나 곱셈 결과가 유한하지 않으면 해당 속성의 `UnsupportedComputedValue`로 거부한다.
 
-[주 장면과 추가 조건](../../plan/c12-5-sticky-percent.md)은 호스트에서 확인했다. 백분율 거리의 계산 결과는 1/64 CSS px 단위로 내린다. [입력 조회](../../crates/spinon-render/src/runtime/snapshot/hit_test.rs)에서 고정 상자와 일반 상자의 소수 경계 191곳을 Chrome과 비교했다. 모바일 비교는 남아 있다.
+[주 장면과 추가 조건](../../plan/c12-5-sticky-percent.md)은 호스트에서 확인했다. 백분율 거리의 계산 결과는 1/64 CSS px 단위로 내린다. [입력 조회](../../crates/spinon-render/src/runtime/snapshot/hit_test.rs)에서 고정 상자와 일반 상자의 소수 경계 191곳을 Chrome과 비교했다.
+
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_percent_fixture`는 네 방향 고정과 같은 호스트 수명, 출력 버퍼, 시간 제한과 오류 규칙을 따른다. `spinonC125SetPercent()`로 위·왼쪽·오른쪽은 25%, 아래는 50%를 지정한다. Android는 고정 경로에 `spinon_c125_percent`를, iOS는 `--spinon-c125-percent`를 함께 지정한다. [두 앱의 실행 자료](./evidence/c12-5-sticky-percent-2026-12-20/README.md)는 `descendant_matrix`와 `percent_matrix`의 성공 여부, 27개 상태 중 마지막 화면의 색상, 경로 누락과 장면 충돌의 거부를 확인한다.
 
 ## 계산 및 scroll snapshot
 
@@ -57,7 +59,7 @@ sticky_y = max(parent_content_top, min(normal_y, limit))
 
 배치와 그리기는 `sticky_insets`로 위·아래·왼쪽·오른쪽 순서의 값을 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left, Right 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 `edge_css_px(edge)`는 지정한 방향의 패딩과 고정 거리 쌍을 반환하며 `auto`이면 `None`이다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
 
-검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩, 독립 스크롤, 안쪽 고정, 네 방향 고정 장면 중 한 번에 하나만 지정한다.
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩, 독립 스크롤, 안쪽 고정, 네 방향 고정, 백분율 고정 장면 중 한 번에 하나만 지정한다.
 
 ### 왼쪽 고정
 

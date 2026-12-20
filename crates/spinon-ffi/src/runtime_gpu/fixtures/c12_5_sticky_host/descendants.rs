@@ -31,6 +31,9 @@ const INNER: &str =
 const MULTI: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-multi.json");
 
+const PERCENT: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-percent.json");
+
 type Failure = (i32, String);
 
 fn invalid() -> Failure {
@@ -146,6 +149,13 @@ impl RuntimeGpuHost {
             StickyScene::Multi => (
                 "globalThis.spinonC125SetMulti();",
                 MULTI,
+                &["child", "grandchild", "sibling", "spacer"][..],
+                (27, 32, 8),
+                Axes::Both,
+            ),
+            StickyScene::Percent => (
+                "globalThis.spinonC125SetPercent();",
+                PERCENT,
                 &["child", "grandchild", "sibling", "spacer"][..],
                 (27, 32, 8),
                 Axes::Both,

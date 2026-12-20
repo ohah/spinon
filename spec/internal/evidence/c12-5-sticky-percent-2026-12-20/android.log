@@ -1,0 +1,63 @@
+[missing]
+SPINON_C125_ARGUMENT_ERROR rejected=missing-sticky-route
+[conflict]
+SPINON_C125_ARGUMENT_ERROR rejected=conflicting-scenes
+[leaf]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=4f0a839dd sample=section-at-content-edge x_px=526 y_px=206 rgba=245,245,245,255 expected=245,245,245,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=4f0a839dd sample=section-after x_px=631 y_px=264 rgba=204,221,238,255 expected=204,221,238,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=4f0a839dd pid=3640 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=5 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=193a35a2e3c20c032c922b3bf7c3add4d4a101fb209e6fae3e7b27e257307381
+[descendants]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=5897ba8a9 sample=sticky-grandchild x_px=137 y_px=264 rgba=51,85,221,255 expected=51,85,221,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=5897ba8a9 sample=sticky-parent x_px=526 y_px=264 rgba=219,51,68,255 expected=219,51,68,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=5897ba8a9 pid=3942 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=13 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=27a5fadb61197f827f635643c573addbd10a82c2192d95173c57f0c9deca857a
+[siblings]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=5f75fc306 sample=sticky-second x_px=137 y_px=264 rgba=112,36,190,255 expected=112,36,190,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=5f75fc306 sample=sticky-second-child x_px=137 y_px=287 rgba=18,170,136,255 expected=18,170,136,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=5f75fc306 pid=4102 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=16 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=726fb398b37646d260fb6a40d8ad28385c03258e2df6689c80ec6dc85058b647
+[bottom]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=674418772 sample=bottom-grandchild x_px=137 y_px=484 rgba=51,85,221,255 expected=51,85,221,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=674418772 sample=bottom-sticky x_px=526 y_px=500 rgba=219,51,68,255 expected=219,51,68,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=674418772 pid=4167 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=13 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=100c5a13bfe5daabfad9a7160963d354d59a166e6b623cb9534c8f2969ec2b80
+[left]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=701f0e9e5 sample=left-grandchild x_px=253 y_px=342 rgba=51,85,221,255 expected=51,85,221,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=701f0e9e5 sample=left-sticky x_px=316 y_px=342 rgba=219,51,68,255 expected=219,51,68,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=701f0e9e5 pid=4254 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=15 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=219c0f4e3baa54f5fce45651a3b7c941cff331230016e66430ae4ee6f926da36
+[right]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=7af4abc8f sample=right-grandchild x_px=581 y_px=342 rgba=51,85,221,255 expected=51,85,221,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=7af4abc8f sample=right-sticky x_px=644 y_px=342 rgba=219,51,68,255 expected=219,51,68,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=7af4abc8f pid=4345 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=15 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=35ee35d27e0d58de562fc6086fa494f788f8c999dc474077823dc2c1631d999b
+[nested]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=833b96e3e sample=nested-grandchild x_px=397 y_px=327 rgba=51,85,221,255 expected=51,85,221,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=833b96e3e sample=nested-sticky x_px=397 y_px=371 rgba=219,51,68,255 expected=219,51,68,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=833b96e3e pid=4436 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=22 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=902a487dbf53bc69fba2f9bd329e2b3350868183247e8e930f15c4913b33d6a4
+[scroller]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=8bb47b232 sample=scroller-grandchild x_px=137 y_px=327 rgba=51,85,221,255 expected=51,85,221,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=8bb47b232 sample=scroller-sibling x_px=137 y_px=382 rgba=255,184,51,255 expected=255,184,51,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=8bb47b232 pid=4489 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=22 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=349941bc4f96a51897c2e87a7e2ce8f08d9a2da3286db7ad209a20d623701a75
+[inner]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=93923713f sample=inner-mark x_px=137 y_px=303 rgba=18,170,136,255 expected=18,170,136,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=93923713f sample=inner-grandchild x_px=137 y_px=340 rgba=51,85,221,255 expected=51,85,221,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=93923713f pid=4541 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=26 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=36b1387f693071ab305d317b9cf7c3ac9e16f15ad138a1c3edd474c06204ffb5
+[multi]
+SPINON_C125_MULTI multi_matrix=passed descendant_matrix=passed
+boxes=17 environment_revision=0 document_revision=97 render_tree_revision=31 style_revision=1 scroll_state_revision=26 scroll_offsets=[0,0;0,0;0,0;241,163]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=9ac8d71c7 sample=multi-grandchild x_px=224 y_px=264 rgba=51,85,221,255 expected=51,85,221,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=9ac8d71c7 sample=multi-sticky x_px=313 y_px=269 rgba=219,51,68,255 expected=219,51,68,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=9ac8d71c7 pid=4617 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=26 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=b4012e85ab1cbcb0b3abade426ec0d5c58ab758abc04d3a54a31ed2370b36380
+[percent]
+SPINON_C125_PERCENT percent_matrix=passed descendant_matrix=passed
+boxes=17 environment_revision=0 document_revision=97 render_tree_revision=31 style_revision=1 scroll_state_revision=26 scroll_offsets=[0,0;0,0;0,0;241,163]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=a1307e20f sample=percent-grandchild x_px=371 y_px=332 rgba=51,85,221,255 expected=51,85,221,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=a1307e20f sample=percent-sticky x_px=455 y_px=340 rgba=219,51,68,255 expected=219,51,68,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=a1307e20f pid=4663 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=26 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=dfa312e7fdce9aefd8300e441153cc297a5438ac1d6ab983e702c84a05e6feae
