@@ -1,0 +1,226 @@
+use crate::host::HostDocumentBridge;
+use crate::session::ua_cascade::author_stylesheets::collect_runtime_author_stylesheets;
+use sha2::{Digest, Sha256};
+use spinon_core::StyleRevision;
+use spinon_layout::TextLayoutEngine;
+use spinon_style::{CssViewport, StyloDocumentView};
+use spinon_style_to_render::{CurrentLayoutInputs, build_runtime_render_snapshot};
+use std::sync::Arc;
+
+const HTML: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/css/c10/flex-anonymous-text.html"
+));
+const REFERENCE: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/css/references/flex-anonymous-text.json"
+));
+const FONT: &[u8] = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/resources/c15/Ahem.ttf"
+));
+
+fn scene_for(source: &str) -> spinon_render::RuntimeRenderSnapshot {
+    let snapshot = Arc::new(
+        HostDocumentBridge::new_with_root_html(source)
+            .unwrap()
+            .snapshot(),
+    );
+    let root = snapshot.root_children().next().unwrap();
+    let view = StyloDocumentView::new_html_shared(Arc::clone(&snapshot), root).unwrap();
+    let sheets = collect_runtime_author_stylesheets(&snapshot).unwrap();
+    let viewport = CssViewport {
+        width_css_px: 360.,
+        height_css_px: 400.,
+        ..CssViewport::C04_FIXTURE
+    };
+    let styles = spinon_style::compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+        &view,
+        &sheets,
+        viewport,
+        StyleRevision::INITIAL,
+    )
+    .unwrap();
+    let mut input = super::prepare(&snapshot, root, &styles).unwrap();
+    input.engine = TextLayoutEngine::new_without_system_fonts();
+    input.engine.register_font("Ahem", FONT).unwrap();
+    // 비교 대상 아래에 있는 앱 이름의 한글에만 대체 글꼴이 필요하다.
+    input
+        .engine
+        .register_font(
+            "Noto Sans KR",
+            include_bytes!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/fixtures/resources/c15/c15-3/NotoSansKR-VF.ttf"
+            )),
+        )
+        .unwrap();
+    for (&id, style) in &mut input.paragraph_styles {
+        let node = snapshot.node(input.node_handles[&id]).unwrap();
+        let is_app =
+            matches!(node.kind(), spinon_core::HostNodeKind::Element(e) if e.local_name()=="main");
+        style.font_family = if is_app { "Noto Sans KR" } else { "Ahem" }.into();
+    }
+    let output =
+        spinon_style_to_layout::compute_runtime_style_layout_with_root_html_grid_text_profiles(
+            &snapshot,
+            root,
+            styles,
+            viewport,
+            &input.paragraph_styles,
+            &input.inline_run_styles,
+            &input.engine,
+        )
+        .unwrap();
+    let current =
+        CurrentLayoutInputs::for_host_document(&snapshot, StyleRevision::INITIAL, viewport);
+    let scene = build_runtime_render_snapshot(&snapshot, root, &output, current).unwrap();
+    super::attach(&snapshot, root, &output, &input, None, scene).unwrap()
+}
+
+#[test]
+fn flex_text_runs_and_sibling_positions_match_chrome() {
+    let reference: serde_json::Value = serde_json::from_str(REFERENCE).unwrap();
+    let hash = |input: &[u8]| {
+        Sha256::digest(input)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+    };
+    assert_eq!(reference["inputSha256"], hash(HTML.as_bytes()));
+    assert_eq!(reference["fontSha256"], hash(FONT));
+    for (case, width) in [("narrow", 86), ("wide", 168), ("narrow", 86)] {
+        let scene = scene_for(&HTML.replace("width:86px", &format!("width:{width}px")));
+        let sample = &reference[case];
+        let elements = scene
+            .boxes()
+            .iter()
+            .filter(|b| b.anonymous_text_owner().is_none())
+            .collect::<Vec<_>>();
+        let anonymous = scene
+            .boxes()
+            .iter()
+            .filter(|b| b.anonymous_text_owner().is_some())
+            .collect::<Vec<_>>();
+        assert_eq!(elements.len(), 14);
+        assert_eq!(anonymous.len(), 6);
+        for (index, expected) in [0, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10].into_iter().enumerate() {
+            let r = elements[index + 2].frame_css_px();
+            let bounds: [f32; 4] =
+                serde_json::from_value(sample["frames"][expected].clone()).unwrap();
+            assert_eq!(
+                [r.x(), r.y(), r.width(), r.height()],
+                bounds,
+                "{case} {expected}"
+            );
+        }
+        for (i, (run, owner)) in [(0, 2), (2, 2), (4, 6), (5, 6), (6, 8), (7, 10)]
+            .into_iter()
+            .enumerate()
+        {
+            let b = anonymous[i];
+            let frame = b.frame_css_px();
+            let ranges = sample["runs"][run]["lines"].as_array().unwrap();
+            let first = &ranges[0];
+            let left = first[0].as_f64().unwrap() as f32;
+            let y = first[1].as_f64().unwrap() as f32;
+            let expected_width = match i {
+                0 => 40.,
+                4 if case == "narrow" => 26.,
+                4 => 60.,
+                _ => 20.,
+            };
+            assert_eq!(frame.width(), expected_width, "{case} {i}");
+            assert_eq!(frame.x(), left);
+            assert_eq!(sample["runs"][run]["hits"][0], sample["runs"][run]["owner"]);
+            assert_eq!(b.anonymous_text_owner(), Some(elements[owner].node_id()));
+            assert_eq!(
+                scene
+                    .hit_test_css_point(left + 5., y + 5.)
+                    .unwrap()
+                    .node_id(),
+                elements[owner].node_id()
+            );
+            let text = scene
+                .texts()
+                .iter()
+                .find(|t| t.node_id() == b.node_id())
+                .unwrap();
+            assert_eq!(text.origin_x_css_px(), left);
+            let glyph = text.glyphs().first().unwrap();
+            let line_top = text.origin_y_css_px() + (glyph.baseline_y_px() + glyph.top_px()) as f32;
+            assert!((line_top - y).abs() <= 1., "{i} {line_top} {y}");
+            if i == 0 {
+                let next = &sample["runs"][1]["lines"][0];
+                assert_eq!(text.glyphs().len(), 2);
+                assert_eq!(
+                    left + text.glyphs()[1].origin_x_px() as f32,
+                    next[0].as_f64().unwrap() as f32
+                );
+            }
+            if i == 4 {
+                assert_eq!(text.glyphs().len(), 2);
+                assert_eq!(
+                    text.glyphs()[1].baseline_y_px() - glyph.baseline_y_px(),
+                    24 * (ranges.len() as i32 - 1)
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn nowrap_text_respects_the_container_clip_and_keeps_intrinsic_width() {
+    let source = HTML.replace(
+        "width:86px;",
+        "width:40px;white-space:nowrap;overflow:hidden;",
+    );
+    let scene = scene_for(&source);
+    let b = scene
+        .boxes()
+        .iter()
+        .filter(|b| b.anonymous_text_owner().is_some())
+        .nth(4)
+        .unwrap();
+    let text = scene
+        .texts()
+        .iter()
+        .find(|t| t.node_id() == b.node_id())
+        .unwrap();
+    assert_eq!(text.glyphs().len(), 2);
+    assert_eq!(
+        text.glyphs()[0].baseline_y_px(),
+        text.glyphs()[1].baseline_y_px()
+    );
+    assert_eq!(b.frame_css_px().width(), 60.);
+    assert_eq!(text.clip_css_px().x().unwrap().max(), 56.);
+    assert_ne!(
+        scene.hit_test_css_point(62., 136.).map(|b| b.node_id()),
+        b.anonymous_text_owner()
+    );
+}
+
+#[test]
+fn empty_flex_width_does_not_drop_overflowing_text() {
+    let scene = scene_for(&HTML.replace("width:86px;", "width:0;"));
+    let text = &scene.texts()[5];
+    assert_eq!(text.glyphs().len(), 2);
+    assert_eq!(text.origin_x_css_px(), 16.);
+}
+
+#[test]
+fn nested_and_inline_siblings_keep_distinct_text_owners() {
+    let scene = scene_for(&HTML.replace(
+        r#"<div class="tile"></div>H</div>"#,
+        r#"H<span>H</span><div style="display:flex">H</div>H</div>"#,
+    ));
+    let anonymous = scene
+        .boxes()
+        .iter()
+        .filter_map(|b| b.anonymous_text_owner())
+        .collect::<Vec<_>>();
+    assert_eq!(anonymous.len(), 8);
+    assert_eq!(anonymous[5], anonymous[7]);
+    assert_ne!(anonymous[5], anonymous[6]);
+    assert_eq!(scene.texts().len(), 11);
+}

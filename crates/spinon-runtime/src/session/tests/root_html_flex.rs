@@ -1,3 +1,5 @@
+mod anonymous;
+
 use super::{Duration, HostDocumentBridge, HostNodeKind, RuntimeSession};
 use crate::session::RuntimeLayoutState;
 use spinon_render::{OpaqueCssSrgb, RuntimePaint};
@@ -171,11 +173,6 @@ fn inline_style_shrinks_flex_items_by_scaled_basis_without_moving_the_fixed_item
 #[test]
 fn unsupported_flex_content_rejects_the_entire_scene() {
     for (from, to, code) in [
-        (
-            "<div id=\"row\">",
-            "<div id=\"row\">텍스트",
-            "unsupported_root_html_flex_text_item",
-        ),
         (
             "<div id=\"row\">",
             "<div id=\"row\" style=\"white-space:pre\">",

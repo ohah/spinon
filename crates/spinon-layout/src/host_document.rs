@@ -14,7 +14,6 @@ use crate::{
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 #[path = "host_document/anonymous_grid_text.rs"]
 mod anonymous_grid_text;
-#[path = "host_document/text_paragraphs.rs"]
 mod text_paragraphs;
 
 struct HostDocumentLayoutProfile<'a> {
@@ -23,7 +22,7 @@ struct HostDocumentLayoutProfile<'a> {
     inline_run_styles: Option<&'a BTreeMap<NodeId, InlineRunStyle>>,
     ignore_collapsible_whitespace_text: bool,
     allow_c11_4_anonymous_grid_text_items: bool,
-    allow_root_html_default_grid_text_items: bool,
+    allow_root_html_anonymous_text: bool,
 }
 
 /// HostDocument layout에서 paragraph와 inline run 스타일 입력을 함께 전달합니다.
@@ -151,7 +150,7 @@ impl LayoutInput {
                 inline_run_styles: Some(&inline_run_styles),
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_default_grid_text_items: false,
+                allow_root_html_anonymous_text: false,
             },
         )
     }
@@ -179,7 +178,7 @@ impl LayoutInput {
                 inline_run_styles: Some(text_styles.inline_runs),
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_default_grid_text_items: false,
+                allow_root_html_anonymous_text: false,
             },
         )
     }
@@ -207,7 +206,7 @@ impl LayoutInput {
                 inline_run_styles: Some(text_styles.inline_runs),
                 ignore_collapsible_whitespace_text: false,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_default_grid_text_items: false,
+                allow_root_html_anonymous_text: false,
             },
         )
     }
@@ -234,7 +233,7 @@ impl LayoutInput {
                 inline_run_styles: None,
                 ignore_collapsible_whitespace_text: false,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_default_grid_text_items: false,
+                allow_root_html_anonymous_text: false,
             },
         )
     }
@@ -261,12 +260,12 @@ impl LayoutInput {
                 inline_run_styles: None,
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_default_grid_text_items: false,
+                allow_root_html_anonymous_text: false,
             },
         )
     }
 
-    /// Root HTML 기본 runtime에서 고정 `white-space:normal` anonymous Grid text를 계산합니다.
+    /// 기본 HTML의 익명 Flex 텍스트와 제한된 Grid 텍스트를 계산합니다.
     pub fn from_host_document_with_viewport_containing_block_and_root_html_default_grid_text_items(
         snapshot: &HostDocumentSnapshot,
         root: HostNodeHandle,
@@ -289,7 +288,7 @@ impl LayoutInput {
                 inline_run_styles: Some(text_styles.inline_runs),
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_default_grid_text_items: true,
+                allow_root_html_anonymous_text: true,
             },
         )
     }
@@ -309,7 +308,7 @@ impl LayoutInput {
             inline_run_styles,
             ignore_collapsible_whitespace_text,
             allow_c11_4_anonymous_grid_text_items,
-            allow_root_html_default_grid_text_items,
+            allow_root_html_anonymous_text,
         } = profile;
         let root_node = snapshot
             .node(root)
@@ -331,7 +330,7 @@ impl LayoutInput {
                     paragraph_styles,
                     inline_run_styles,
                     allow_c11_4_anonymous_grid_text_items,
-                    allow_root_html_default_grid_text_items,
+                    allow_root_html_anonymous_text,
                 )
             })
             .transpose()?
@@ -354,8 +353,19 @@ impl LayoutInput {
                 return Err(LayoutError::DuplicateTextParagraph(node));
             }
         }
-        let mut anonymous_grid_anchors = BTreeMap::<NodeId, BTreeMap<NodeId, NodeId>>::new();
-        let mut synthetic_grid_item_nodes = Vec::new();
+        let mut anonymous_item_anchors = BTreeMap::<NodeId, BTreeMap<NodeId, NodeId>>::new();
+        let mut synthetic_items = Vec::new();
+        for (container, item) in text_paragraphs_input.anonymous_flex_items {
+            if anonymous_item_anchors
+                .entry(container)
+                .or_default()
+                .insert(item.id, item.id)
+                .is_some()
+            {
+                return Err(LayoutError::DuplicateTextParagraph(item.id));
+            }
+            synthetic_items.push(item);
+        }
         for (&grid_container, items) in &anonymous_grid_items {
             for item in items {
                 let Some(first_source) = item.source_nodes.first() else {
@@ -364,7 +374,7 @@ impl LayoutInput {
                         reason: "anonymous Grid text item has no source text nodes",
                     });
                 };
-                if anonymous_grid_anchors
+                if anonymous_item_anchors
                     .entry(grid_container)
                     .or_default()
                     .insert(first_source.node, item.anchor)
@@ -378,7 +388,7 @@ impl LayoutInput {
                         crate::TextParagraphInput::AnonymousGridText {
                             grid_container,
                             paragraph: item.paragraph.clone(),
-                            root_html_default: allow_root_html_default_grid_text_items,
+                            root_html_default: allow_root_html_anonymous_text,
                             source_nodes: item.source_nodes.clone(),
                         },
                     )
@@ -386,7 +396,7 @@ impl LayoutInput {
                 {
                     return Err(LayoutError::DuplicateTextParagraph(item.anchor));
                 }
-                synthetic_grid_item_nodes.push(LayoutNode {
+                synthetic_items.push(LayoutNode {
                     id: item.anchor,
                     children: Vec::new(),
                     style: item.style,
@@ -444,7 +454,7 @@ impl LayoutInput {
                         return Err(LayoutError::UnsupportedTextNode(child.id()));
                     }
                     if !hidden
-                        && let Some(anchor) = anonymous_grid_anchors
+                        && let Some(anchor) = anonymous_item_anchors
                             .get(&handle.id())
                             .and_then(|starts| starts.get(&child.id()))
                     {
@@ -496,7 +506,7 @@ impl LayoutInput {
             );
         }
 
-        nodes.extend(synthetic_grid_item_nodes);
+        nodes.extend(synthetic_items);
         if let Some(id) = styles.keys().find(|id| !included.contains(*id)) {
             return Err(LayoutError::UnknownStyleNode(*id));
         }

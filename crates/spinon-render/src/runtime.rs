@@ -248,9 +248,10 @@ impl RuntimeRenderKey {
     }
 }
 
-/// 렌더할 수 있는 DOM 요소 하나의 불변 geometry와 paint입니다.
+/// DOM 요소 또는 익명 텍스트 항목 하나의 불변 배치와 그리기 정보입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RuntimeRenderBox {
+    anonymous_text_owner: Option<NodeId>,
     node_id: NodeId,
     frame_css_px: CssRect,
     paint: RuntimePaint,
@@ -272,12 +273,29 @@ impl RuntimeRenderBox {
             node_id,
             frame_css_px,
             paint,
+            anonymous_text_owner: None,
             border: RuntimeBorder::none(),
             paint_order,
             hit_test_order: paint_order,
             paint_clip_css_px: CssClip::unconstrained(),
             hit_test_clip_css_px: CssClip::unconstrained(),
         }
+    }
+
+    /// 익명 텍스트 항목은 자신의 위치에 그리되 입력은 소유 요소에 전달합니다.
+    pub const fn anonymous_text(
+        node_id: NodeId,
+        owner: NodeId,
+        frame: CssRect,
+        paint_order: u32,
+    ) -> Self {
+        let mut item = Self::new(node_id, frame, RuntimePaint::None, paint_order);
+        item.anonymous_text_owner = Some(owner);
+        item
+    }
+
+    pub const fn anonymous_text_owner(self) -> Option<NodeId> {
+        self.anonymous_text_owner
     }
 
     /// Paint 순서와 독립된 CSS hit-test 우선순위를 지정합니다.

@@ -99,10 +99,18 @@ impl RuntimeRenderSnapshot {
         paint_commands: Vec<RuntimePaintCommand>,
     ) -> Result<Self, RuntimeRenderError> {
         validate_paint_commands(&paint_commands, base_boxes.len(), texts.len())?;
-        let mut node_ids = BTreeSet::new();
+        let mut node_ids = BTreeMap::new();
         let mut hit_test_orders = BTreeSet::new();
         for (index, render_box) in base_boxes.iter().enumerate() {
-            if !node_ids.insert(render_box.node_id) {
+            if let Some(owner) = render_box.anonymous_text_owner
+                && node_ids.get(&owner) != Some(&None)
+            {
+                return Err(RuntimeRenderError::TextOwnerMissing(owner));
+            }
+            if node_ids
+                .insert(render_box.node_id, render_box.anonymous_text_owner)
+                .is_some()
+            {
                 return Err(RuntimeRenderError::DuplicateNode(render_box.node_id));
             }
             if usize::try_from(render_box.paint_order).ok() != Some(index) {

@@ -482,7 +482,7 @@ pub fn compute_runtime_style_layout_with_text_profiles(
     )
 }
 
-/// Root HTML 기본 runtime에서 제한 anonymous Grid direct text를 layout item으로 연결합니다.
+/// 기본 HTML의 직접 텍스트를 익명 Flex 항목 또는 제한된 Grid 항목으로 연결합니다.
 pub fn compute_runtime_style_layout_with_root_html_grid_text_profiles(
     snapshot: &HostDocumentSnapshot,
     root: HostNodeHandle,

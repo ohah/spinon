@@ -16,6 +16,9 @@ use super::{RuntimeLayoutFailure, layout_failure};
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 #[path = "root_html_default_render/fixture.rs"]
 mod fixture;
+#[cfg(test)]
+#[path = "root_html_default_render/flex_tests.rs"]
+mod flex_tests;
 #[path = "root_html_default_render/style.rs"]
 mod style;
 #[path = "root_html_default_render/tree.rs"]
@@ -124,7 +127,14 @@ pub(super) fn prepare(
                 }
                 inline_run_styles.insert(style.node_id, inline_run_style(style)?);
             }
-            "flex" => {}
+            "flex" => {
+                let handle = node_handles[&style.node_id];
+                if snapshot.children(handle).into_iter().flatten().any(|child| {
+                    matches!(snapshot.node(child).map(|node| node.kind()), Some(HostNodeKind::Text(text)) if !text.is_only_collapsible_html_whitespace())
+                }) {
+                    paragraph_styles.insert(style.node_id, paragraph_style(style)?);
+                }
+            }
             "grid" => {
                 if let Some(source) = anonymous_grid_text.get(&style.node_id) {
                     paragraph_styles
@@ -193,12 +203,19 @@ pub(super) fn attach(
         ));
     }
 
-    let styles = output
-        .computed_styles
-        .elements
-        .iter()
-        .map(|style| (style.node_id, style))
-        .collect::<BTreeMap<_, _>>();
+    let mut style_colors = std::borrow::Cow::Borrowed(&input.style_colors);
+    for item in scene.boxes() {
+        if let Some(parent) = item.anonymous_text_owner() {
+            let color = input.style_colors.get(&parent).copied().ok_or_else(|| {
+                layout_failure(
+                    "root_html_default_render_owner_style_missing",
+                    Some(parent.get()),
+                    None,
+                )
+            })?;
+            style_colors.to_mut().insert(item.node_id(), color);
+        }
+    }
     let mut owner_text = BTreeMap::<NodeId, OwnerText>::new();
     for (&paragraph_owner, text) in &output.layout.text_layouts {
         let render_owner = input
@@ -265,14 +282,7 @@ pub(super) fn attach(
 
     let mut pending_texts = BTreeMap::new();
     for (owner, owner_layouts) in owner_text {
-        let owner_style = styles.get(&owner).copied().ok_or_else(|| {
-            layout_failure(
-                "root_html_default_render_owner_style_missing",
-                Some(owner.get()),
-                None,
-            )
-        })?;
-        let fallback_color = input.style_colors.get(&owner).copied().ok_or_else(|| {
+        let fallback_color = style_colors.get(&owner).copied().ok_or_else(|| {
             layout_failure(
                 "root_html_default_render_owner_color_missing",
                 Some(owner.get()),
@@ -348,14 +358,13 @@ pub(super) fn attach(
                 paragraph_owner,
                 &raster_input,
                 &raster,
-                &input.style_colors,
+                &style_colors,
                 &mut pending,
             )?;
         }
         if !pending.glyphs.is_empty() {
             pending_texts.insert(owner, pending);
         }
-        let _ = owner_style;
     }
 
     let mut texts = Vec::with_capacity(pending_texts.len());

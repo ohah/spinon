@@ -118,18 +118,6 @@ pub(super) fn validate_visible_tree(
                 anonymous_grid_text.insert(handle.id(), source);
             }
             for child in children {
-                if !hidden
-                    && display == "flex"
-                    && let Some(HostNodeKind::Text(text)) =
-                        snapshot.node(child).map(|node| node.kind())
-                    && !text.is_only_collapsible_html_whitespace()
-                {
-                    return Err(layout_failure(
-                        "unsupported_root_html_flex_text_item",
-                        Some(child.id().get()),
-                        None,
-                    ));
-                }
                 pending.push((child, hidden));
             }
         }

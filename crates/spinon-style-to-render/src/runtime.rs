@@ -7,6 +7,7 @@ use spinon_render::{
 use spinon_style::{ComputedBackgroundPaint, ComputedCssOverflow, ComputedStyleProfile};
 
 mod border;
+mod flow;
 
 use crate::adapter::{
     indexed_styles, validate_revisions, validate_runtime_layout_nodes, validate_style_node_set,
@@ -55,7 +56,13 @@ pub fn build_runtime_render_snapshot(
     validate_revisions(document, styles, output.layout.revision, current)?;
 
     let styles_by_node = indexed_styles(styles)?;
-    let order = runtime_document_order(document, root, &styles_by_node, styles.profile)?;
+    let order = runtime_document_order(
+        document,
+        root,
+        &styles_by_node,
+        styles.profile,
+        &output.layout,
+    )?;
     validate_style_node_set(&order.document_nodes, &styles_by_node)?;
     let text_layout_nodes = order
         .text_nodes
@@ -72,11 +79,13 @@ pub fn build_runtime_render_snapshot(
 
     let viewport_css_px = CssSize::new(styles.viewport.width_css_px, styles.viewport.height_css_px)
         .map_err(|_| StyleRenderError::InvalidViewport)?;
+    let text_containers = order
+        .flex_text_owners
+        .values()
+        .copied()
+        .collect::<std::collections::BTreeSet<_>>();
     let mut boxes = Vec::with_capacity(order.paint_nodes.len());
     for node_id in order.paint_nodes {
-        let style = styles_by_node
-            .get(&node_id)
-            .ok_or(StyleRenderError::MissingComputedStyle(node_id))?;
         let frame = output
             .layout
             .frames
@@ -84,13 +93,33 @@ pub fn build_runtime_render_snapshot(
             .copied()
             .ok_or(StyleRenderError::MissingLayoutFrame(node_id))?;
         validate_runtime_frame(node_id, frame)?;
+        let paint_order =
+            u32::try_from(boxes.len()).map_err(|_| StyleRenderError::PaintOrderOverflow)?;
+        if let Some(&owner) = order.flex_text_owners.get(&node_id) {
+            let rect = CssRect::new(frame.x, frame.y, frame.width, frame.height)
+                .map_err(|_| StyleRenderError::InvalidFrame(node_id))?;
+            let owner_frame = output
+                .layout
+                .frames
+                .get(&owner)
+                .copied()
+                .ok_or(StyleRenderError::MissingLayoutFrame(owner))?;
+            let clip = root_html_text_paint_clip(styles_by_node[&owner], owner_frame)?;
+            boxes.push(
+                RuntimeRenderBox::anonymous_text(node_id, owner, rect, paint_order).with_clip(clip),
+            );
+            continue;
+        }
+        let style = styles_by_node
+            .get(&node_id)
+            .ok_or(StyleRenderError::MissingComputedStyle(node_id))?;
         let visibility = style.properties.get("visibility").map(String::as_str);
         if style.properties.get("display").map(String::as_str) == Some("none")
             || visibility == Some("hidden")
             || (styles.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
                 && visibility == Some("collapse"))
-            || frame.width == 0.0
-            || frame.height == 0.0
+            // 자식 텍스트가 너비나 높이가 0인 부모 밖에 그려질 수도 있다.
+            || ((frame.width == 0.0 || frame.height == 0.0) && !text_containers.contains(&node_id))
         {
             continue;
         }
@@ -101,8 +130,6 @@ pub fn build_runtime_render_snapshot(
                 .background_paint
                 .ok_or(StyleRenderError::MissingBackgroundColor(node_id))?,
         )?;
-        let paint_order =
-            u32::try_from(boxes.len()).map_err(|_| StyleRenderError::PaintOrderOverflow)?;
         let mut render_box = RuntimeRenderBox::new(node_id, frame_css_px, paint, paint_order);
         if let Some(border) = border::for_box(styles.profile, style)? {
             render_box = render_box.with_border(border);
@@ -203,6 +230,7 @@ struct RuntimeDocumentOrder {
     document_nodes: Vec<NodeId>,
     paint_nodes: Vec<NodeId>,
     text_nodes: Vec<NodeId>,
+    flex_text_owners: std::collections::BTreeMap<NodeId, NodeId>,
 }
 
 fn runtime_document_order(
@@ -210,6 +238,7 @@ fn runtime_document_order(
     root: HostNodeHandle,
     styles: &std::collections::BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
     profile: ComputedStyleProfile,
+    layout: &spinon_layout::LayoutOutput,
 ) -> Result<RuntimeDocumentOrder, StyleRenderError> {
     if document.parent(root) != Some(spinon_core::HostParent::Root)
         || !document
@@ -224,6 +253,7 @@ fn runtime_document_order(
     let mut positioned_roots = Vec::new();
     let mut visited = std::collections::BTreeSet::new();
     let mut text_nodes = Vec::new();
+    let mut flex_text_owners = std::collections::BTreeMap::new();
     let mut pending = vec![(root, false)];
     let root_html_text_profile = profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1;
     let c11_4_text_measurement_profile = cfg!(feature = "c11-4-grid-track-sizing-fixture-test")
@@ -248,6 +278,27 @@ fn runtime_document_order(
         if let spinon_core::HostNodeKind::Text(text) = node.kind() {
             if root_html_text_profile {
                 text_nodes.push(node.id());
+                if !ancestor_hidden
+                    && let Some(paragraph) = layout.text_layouts.get(&node.id())
+                    && let Some(spinon_core::HostParent::Node(parent)) = document.parent(handle)
+                    && styles
+                        .get(&parent.id())
+                        .and_then(|s| s.properties.get("display"))
+                        .is_some_and(|d| d == "flex")
+                {
+                    if text.is_only_collapsible_html_whitespace()
+                        || paragraph.input.node != node.id()
+                        || !paragraph
+                            .input
+                            .sources
+                            .iter()
+                            .any(|source| source.node == node.id())
+                    {
+                        return Err(StyleRenderError::UnsupportedTextNode(node.id()));
+                    }
+                    flex_text_owners.insert(node.id(), parent.id());
+                    visible_nodes.insert(node.id());
+                }
             }
             if ancestor_hidden
                 || (matches!(
@@ -299,16 +350,32 @@ fn runtime_document_order(
         }
     }
 
-    let mut paint_nodes = flow_paint_preorder(document, root, styles)?;
+    let mut paint_nodes = Vec::new();
+    flow::append(
+        document,
+        root,
+        styles,
+        &flex_text_owners,
+        false,
+        &mut paint_nodes,
+    )?;
     for positioned_root in positioned_roots {
-        append_positioned_subtree(document, positioned_root, styles, &mut paint_nodes)?;
+        flow::append(
+            document,
+            positioned_root,
+            styles,
+            &flex_text_owners,
+            true,
+            &mut paint_nodes,
+        )?;
     }
     if root_html_text_profile {
         paint_nodes.retain(|node| {
-            styles
-                .get(node)
-                .and_then(|style| style.properties.get("display"))
-                .is_some_and(|display| matches!(display.as_str(), "block" | "flex" | "grid"))
+            flex_text_owners.contains_key(node)
+                || styles
+                    .get(node)
+                    .and_then(|style| style.properties.get("display"))
+                    .is_some_and(|display| matches!(display.as_str(), "block" | "flex" | "grid"))
         });
     }
     let unique_paint_nodes = paint_nodes
@@ -322,6 +389,7 @@ fn runtime_document_order(
         document_nodes,
         paint_nodes,
         text_nodes,
+        flex_text_owners,
     })
 }
 
@@ -362,143 +430,6 @@ fn root_html_text_paint_clip(
         clip = clip.with_y(CssAxisClip::new(frame.y, frame.y + frame.height)?);
     }
     Ok(clip)
-}
-
-fn flow_paint_preorder(
-    document: &HostDocumentSnapshot,
-    root: HostNodeHandle,
-    styles: &std::collections::BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
-) -> Result<Vec<NodeId>, StyleRenderError> {
-    let mut result = Vec::new();
-    let mut pending = vec![(root, false)];
-    while let Some((handle, ancestor_hidden)) = pending.pop() {
-        let node = document.node(handle).ok_or(StyleRenderError::InvalidRoot)?;
-        let style = styles
-            .get(&node.id())
-            .ok_or(StyleRenderError::MissingComputedStyle(node.id()))?;
-        let hidden =
-            ancestor_hidden || style.properties.get("display").map(String::as_str) == Some("none");
-        if hidden || style.properties.get("position").map(String::as_str) == Some("absolute") {
-            continue;
-        }
-        result.push(node.id());
-        let Some(children) = document.children(handle) else {
-            continue;
-        };
-        let mut element_children = children
-            .filter(|child| {
-                document.node(*child).is_some_and(|child_node| {
-                    matches!(child_node.kind(), spinon_core::HostNodeKind::Element(_))
-                })
-            })
-            .collect::<Vec<_>>();
-        if style.properties.get("display").map(String::as_str) == Some("flex") {
-            element_children = flex_in_flow_children(document, element_children, styles)?;
-        }
-        pending.extend(
-            element_children
-                .into_iter()
-                .rev()
-                .map(|child| (child, hidden)),
-        );
-    }
-    Ok(result)
-}
-
-fn append_positioned_subtree(
-    document: &HostDocumentSnapshot,
-    root: HostNodeHandle,
-    styles: &std::collections::BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
-    output: &mut Vec<NodeId>,
-) -> Result<(), StyleRenderError> {
-    let mut pending = vec![(root, false)];
-    while let Some((handle, ancestor_hidden)) = pending.pop() {
-        let node = document.node(handle).ok_or(StyleRenderError::InvalidRoot)?;
-        let style = styles
-            .get(&node.id())
-            .ok_or(StyleRenderError::MissingComputedStyle(node.id()))?;
-        let hidden =
-            ancestor_hidden || style.properties.get("display").map(String::as_str) == Some("none");
-        if hidden {
-            continue;
-        }
-        if handle != root
-            && style.properties.get("position").map(String::as_str) == Some("absolute")
-        {
-            continue;
-        }
-        output.push(node.id());
-        let Some(children) = document.children(handle) else {
-            continue;
-        };
-        let element_children = children
-            .filter(|child| {
-                document.node(*child).is_some_and(|child_node| {
-                    matches!(child_node.kind(), spinon_core::HostNodeKind::Element(_))
-                })
-            })
-            .collect::<Vec<_>>();
-        let ordered = if style.properties.get("display").map(String::as_str) == Some("flex") {
-            flex_in_flow_children(document, element_children, styles)?
-        } else {
-            element_children
-        };
-        pending.extend(ordered.into_iter().rev().map(|child| (child, hidden)));
-    }
-    Ok(())
-}
-
-fn flex_in_flow_children(
-    document: &HostDocumentSnapshot,
-    children: Vec<HostNodeHandle>,
-    styles: &std::collections::BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
-) -> Result<Vec<HostNodeHandle>, StyleRenderError> {
-    let children = children
-        .into_iter()
-        .filter(|child| {
-            document.node(*child).is_some_and(|node| {
-                styles
-                    .get(&node.id())
-                    .and_then(|style| style.properties.get("position"))
-                    .is_none_or(|position| position != "absolute")
-            })
-        })
-        .collect();
-    order_flex_children(document, children, styles)
-}
-
-fn order_flex_children(
-    document: &HostDocumentSnapshot,
-    children: Vec<HostNodeHandle>,
-    styles: &std::collections::BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
-) -> Result<Vec<HostNodeHandle>, StyleRenderError> {
-    let mut ordered =
-        children
-            .into_iter()
-            .map(|child| {
-                let node = document.node(child).ok_or(StyleRenderError::InvalidRoot)?;
-                let style = styles
-                    .get(&node.id())
-                    .ok_or(StyleRenderError::MissingComputedStyle(node.id()))?;
-                let order_value = style.properties.get("order").ok_or(
-                    StyleRenderError::MissingComputedProperty {
-                        node: node.id(),
-                        property: "order",
-                    },
-                )?;
-                let order = order_value.parse::<i32>().map_err(|_| {
-                    StyleRenderError::UnsupportedComputedValue {
-                        node: node.id(),
-                        property: "order",
-                        value: order_value.clone(),
-                    }
-                })?;
-                Ok((order, child))
-            })
-            .collect::<Result<Vec<_>, StyleRenderError>>()?;
-    // 같은 order 값에서는 HostDocument source order를 유지합니다.
-    ordered.sort_by_key(|(order, _)| *order);
-    Ok(ordered.into_iter().map(|(_, child)| child).collect())
 }
 
 fn validate_runtime_frame(node_id: NodeId, frame: LayoutFrame) -> Result<(), StyleRenderError> {

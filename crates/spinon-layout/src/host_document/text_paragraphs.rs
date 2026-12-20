@@ -11,6 +11,7 @@ use crate::{
     TextFlowInput, TextFlowItem, TextParagraphInput,
 };
 
+mod anonymous_flex;
 #[path = "text_paragraphs/anonymous_grid.rs"]
 mod anonymous_grid;
 #[path = "text_paragraphs/dom_traversal.rs"]
@@ -25,6 +26,7 @@ pub(super) struct HostTextLayouts {
     pub excluded_layout_nodes: BTreeSet<NodeId>,
     pub paragraphs: BTreeMap<NodeId, ParagraphInput>,
     pub flows: BTreeMap<NodeId, TextFlowInput>,
+    pub anonymous_flex_items: Vec<(NodeId, crate::LayoutNode)>,
     pub anonymous_grid_items: BTreeMap<NodeId, Vec<AnonymousGridTextItem>>,
 }
 
@@ -42,17 +44,10 @@ pub(super) fn collect(
     paragraph_styles: &BTreeMap<NodeId, ParagraphStyle>,
     inline_run_styles: &BTreeMap<NodeId, InlineRunStyle>,
     allow_c11_4_anonymous_grid_text_items: bool,
-    allow_root_html_default_grid_text_items: bool,
+    allow_root_html_anonymous_text: bool,
 ) -> Result<HostTextLayouts, LayoutError> {
     let handles = collect_host_handles(snapshot, root)?;
-    let mut result = HostTextLayouts {
-        inline_nodes: BTreeSet::new(),
-        text_source_nodes: BTreeSet::new(),
-        excluded_layout_nodes: BTreeSet::new(),
-        paragraphs: BTreeMap::new(),
-        flows: BTreeMap::new(),
-        anonymous_grid_items: BTreeMap::new(),
-    };
+    let mut result = HostTextLayouts::default();
 
     for (&paragraph_id, paragraph_style) in paragraph_styles {
         let Some(&paragraph_handle) = handles.get(&paragraph_id) else {
@@ -75,12 +70,12 @@ pub(super) fn collect(
             continue;
         }
         if layout_style.display == LayoutDisplay::Grid
-            && (allow_c11_4_anonymous_grid_text_items || allow_root_html_default_grid_text_items)
+            && (allow_c11_4_anonymous_grid_text_items || allow_root_html_anonymous_text)
         {
             if is_hidden_by_ancestor(snapshot, paragraph_handle, root, styles)? {
                 continue;
             }
-            let white_space_supported = if allow_root_html_default_grid_text_items {
+            let white_space_supported = if allow_root_html_anonymous_text {
                 paragraph_style.white_space == WhiteSpaceMode::Normal
             } else {
                 matches!(
@@ -97,7 +92,7 @@ pub(super) fn collect(
             if !white_space_supported || layout_style.order != 0 {
                 return Err(LayoutError::UnsupportedTextParagraph {
                     node: paragraph_id,
-                    reason: if allow_root_html_default_grid_text_items {
+                    reason: if allow_root_html_anonymous_text {
                         "Root HTML default anonymous Grid text requires white-space:normal and order:0"
                     } else {
                         "C11.4 anonymous Grid text requires supported white-space mode and order:0"
@@ -120,14 +115,15 @@ pub(super) fn collect(
                 paragraph_id,
                 layout_style,
                 paragraph_style,
-                allow_root_html_default_grid_text_items,
+                allow_root_html_anonymous_text,
             )?;
             if !items.is_empty() {
                 result.anonymous_grid_items.insert(paragraph_id, items);
             }
             continue;
         }
-        if layout_style.display != LayoutDisplay::Block {
+        let flex = allow_root_html_anonymous_text && layout_style.display == LayoutDisplay::Flex;
+        if !flex && layout_style.display != LayoutDisplay::Block {
             return Err(LayoutError::UnsupportedTextParagraph {
                 node: paragraph_id,
                 reason: "paragraph owner는 display:block이어야 합니다",
@@ -139,7 +135,7 @@ pub(super) fn collect(
 
         let mut inline_styles = BTreeMap::new();
         let mut collector = ParagraphSourceCollector {
-            allow_flex_child: allow_root_html_default_grid_text_items,
+            allow_flex_child: allow_root_html_anonymous_text,
             snapshot,
             styles,
             inline_nodes: &mut result.inline_nodes,
@@ -147,6 +143,30 @@ pub(super) fn collect(
             excluded_layout_nodes: &mut result.excluded_layout_nodes,
             inline_styles: &mut inline_styles,
         };
+        if flex {
+            for paragraph in
+                anonymous_flex::collect(&mut collector, paragraph_handle, paragraph_style)?
+            {
+                let id = paragraph.node;
+                result.anonymous_flex_items.push((
+                    paragraph_id,
+                    crate::LayoutNode {
+                        id,
+                        children: Vec::new(),
+                        style: LayoutStyle {
+                            display: LayoutDisplay::Block,
+                            direction: layout_style.direction,
+                            flex_shrink: 1.,
+                            ..LayoutStyle::default()
+                        },
+                    },
+                ));
+                if result.paragraphs.insert(id, paragraph).is_some() {
+                    return Err(LayoutError::DuplicateTextParagraph(id));
+                }
+            }
+            continue;
+        }
         let collected = collector.collect(
             paragraph_handle,
             paragraph_id,

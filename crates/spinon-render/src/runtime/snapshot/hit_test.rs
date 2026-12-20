@@ -19,7 +19,8 @@ impl RuntimeRenderSnapshot {
         }
         let x = hit_origin(x);
         let y = hit_origin(y);
-        self.boxes
+        let hit = self
+            .boxes
             .iter()
             .filter(|b| {
                 let frame = b.frame_css_px();
@@ -27,7 +28,11 @@ impl RuntimeRenderSnapshot {
                 intersects(x, frame.x(), frame.width(), clip.x())
                     && intersects(y, frame.y(), frame.height(), clip.y())
             })
-            .max_by_key(|b| b.hit_test_order())
+            .max_by_key(|b| b.hit_test_order())?;
+        match hit.anonymous_text_owner() {
+            Some(owner) => self.boxes.iter().find(|b| b.node_id() == owner),
+            None => Some(hit),
+        }
     }
 }
 

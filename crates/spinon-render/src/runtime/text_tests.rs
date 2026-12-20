@@ -587,3 +587,34 @@ fn nested_scroll_offsets_move_text_but_keep_each_scrollport_clip_attached_to_its
         Some(CssAxisClip::new(0.0, 16.0).unwrap())
     );
 }
+
+#[test]
+fn anonymous_text_hit_returns_the_preceding_element_and_rejects_invalid_owners() {
+    let id = |n| NodeId::new(n).unwrap();
+    let area = CssRect::new(0., 0., 12., 10.).unwrap();
+    let parent = RuntimeRenderBox::new(id(1), area, RuntimePaint::None, 0);
+    let sibling = RuntimeRenderBox::new(id(2), area, RuntimePaint::None, 1);
+    let text = |owner| {
+        RuntimeRenderBox::anonymous_text(
+            id(3),
+            id(owner),
+            CssRect::new(0., 0., 4., 10.).unwrap(),
+            2,
+        )
+    };
+    let make = |items| RuntimeRenderSnapshot::new(key(), CssSize::new(20., 10.).unwrap(), items);
+    let scene = make(vec![parent, sibling, text(1)]).unwrap();
+    assert_eq!(scene.hit_test_css_point(2., 2.).unwrap().node_id(), id(1));
+    assert_eq!(scene.hit_test_css_point(7., 2.).unwrap().node_id(), id(2));
+    for owner in [3, 4] {
+        assert_eq!(
+            make(vec![parent, sibling, text(owner)]).unwrap_err(),
+            RuntimeRenderError::TextOwnerMissing(id(owner))
+        );
+    }
+    let child = RuntimeRenderBox::anonymous_text(id(4), id(3), area, 3);
+    assert_eq!(
+        make(vec![parent, sibling, text(1), child]).unwrap_err(),
+        RuntimeRenderError::TextOwnerMissing(id(3))
+    );
+}

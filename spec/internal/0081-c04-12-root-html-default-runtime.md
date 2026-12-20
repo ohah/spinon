@@ -37,12 +37,27 @@
 ```
 
 - 가로·세로 중첩, 가로 역방향, 줄바꿈, `gap`, `flex`의 확대·축소·기준 크기, `align-items`, `align-self`, `align-content`, `justify-content`의 제한된 조합을 배치한다. 컨테이너의 단색 실선과 패딩을 반영한다. `order`는 항목의 배치·그리기 순서에 적용하며 원본 DOM 순서를 유지한다.
-- 접히는 공백과 숨긴 항목은 상자를 만들지 않는다. 보이는 컨테이너 바로 아래에서 공백 외의 텍스트를 발견하면 `unsupported_root_html_flex_text_item`으로 장면을 거부한다. 글자는 블록 항목 안에 넣는다. 보존 공백, 세로 쓰기, Grid의 직접 항목인 Flex, Grid 항목의 0이 아닌 `order`도 이 경로에서 지원하지 않는다.
-- [화면과 배치 기준](evidence/root-html-flex/README.md)은 정해진 항목의 좌표, 색, 그리기 순서와 지점별 대상을 확인한다. 모든 정렬 값, 기준선, 양방향 텍스트 배치, 익명 텍스트 항목과 일반적인 Grid 조합은 이 범위에 포함하지 않는다.
+- 컨테이너에 직접 쓴 글자와 보이는 요소를 순서대로 배치한다. 보존 공백, 세로 쓰기, Grid의 직접 항목인 Flex, Grid 항목의 0이 아닌 `order`도 이 경로에서 지원하지 않는다.
+- [화면과 배치 기준](evidence/root-html-flex/README.md)은 정해진 항목의 좌표, 색, 그리기 순서와 지점별 대상을 확인한다. 정렬 값 전체와 양방향 텍스트 배치, 일반적인 Grid 조합은 이 범위에 포함하지 않는다.
 
 ### Flex 항목의 문단 정렬
 
-일반 블록 항목 안에 여러 줄이 있을 때 `align-items:baseline`은 첫 줄, `align-items:last baseline`은 마지막 줄을 맞춘다. 항목마다 `align-self`로 다르게 지정할 수 있다. [문단의 기준선 계산과 오류](0053-c10-3-4-flex-baseline.md) 및 [시스템 글꼴로 렌더링한 화면](evidence/flex-text-baseline/README.md)을 참고한다. [중첩된 일반 블록의 문단](evidence/flex-block-baseline/README.md)도 실제 첫 줄과 마지막 줄을 사용한다. 컨테이너 바로 아래의 익명 Flex 텍스트 항목은 여전히 제외한다.
+일반 블록 항목 안에 여러 줄이 있을 때 `align-items:baseline`은 첫 줄, `align-items:last baseline`은 마지막 줄을 맞춘다. 항목마다 `align-self`로 다르게 지정할 수 있다. [문단의 기준선 계산과 오류](0053-c10-3-4-flex-baseline.md) 및 [시스템 글꼴로 렌더링한 화면](evidence/flex-text-baseline/README.md)을 참고한다. [중첩된 일반 블록의 문단](evidence/flex-block-baseline/README.md)도 실제 첫 줄과 마지막 줄을 사용한다.
+
+### 컨테이너에 직접 쓴 글자
+
+```html
+<div style="display:flex;gap:12px;align-items:baseline">
+  내역<span style="font-size:24px">3</span>건
+</div>
+```
+
+이 예제에서는 ‘내역’, 숫자 요소, ‘건’이 각각 한 항목이다. 글자는 컨테이너의 글꼴, 줄 높이와 색을 이어받고 숫자는 자신의 스타일을 사용한다.
+
+- 가로 쓰기에서 `white-space:normal`과 `nowrap`을 지원한다. 접히는 공백만 있는 구간은 항목과 간격을 만들지 않는다. 줄바꿈 없는 공백(U+00A0)은 항목으로 남는다. `display:none` 요소는 구간을 나누지 않는다. 공백을 보존하는 Flex 컨테이너는 기존처럼 `unsupported_root_html_default_render_style`로 거부한다.
+- 연속 텍스트의 첫 유효 노드가 익명 항목의 배치와 그리기 ID다. 전체 텍스트 출처는 문단에 보존한다. DOM에 감싸는 요소가 추가되지 않는다. 익명 항목은 `order:0`, `flex:0 1 auto`로 형제들과 함께 배치한다. 같은 순위에서는 소스 순서를 유지한다.
+- `RuntimeRenderBox::anonymous_text`는 배경이 없는 항목을 만든다. `anonymous_text_owner()`는 컨테이너 ID를 반환하며 일반 상자에서는 `None`이다. 입력이 글자 영역에 맞으면 `hit_test_css_point`는 컨테이너를 반환한다. 컨테이너의 잘림을 글자와 입력에 함께 적용한다. 소유 상자가 앞에 없거나 소유자 자체가 익명 항목인 장면은 `TextOwnerMissing`으로 거부한다.
+- [Chrome 비교와 모바일 화면](evidence/flex-anonymous-text/README.md)에서 가로 행을 확인했다. 기기별 기본 글꼴 폭과 줄바꿈 위치는 다를 수 있다. Grid의 직접 텍스트는 기존의 별도 제한을 따른다.
 
 ### 일반 블록의 실선
 
