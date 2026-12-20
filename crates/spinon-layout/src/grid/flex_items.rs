@@ -4,8 +4,17 @@ use crate::{
 };
 
 impl GridContainerInput {
-    /// 고정 행의 합에 고정 간격만 더하면 자식의 크기와 무관하게 높이를 정할 수 있습니다.
+    /// 고정 행은 높이를 생략할 수 있지만 비율 행은 Grid 자체에 높이가 필요합니다.
     pub fn supports_flex_baselines(&self, style: LayoutStyle) -> bool {
+        let supported = |track: &GridTrackSize| {
+            matches!(
+                track,
+                GridTrackSize::LengthPx(_)
+                    | GridTrackSize::Percentage(_)
+                    | GridTrackSize::Fraction(_)
+            )
+        };
+        let fixed_height = matches!(style.height, LayoutDimension::Fixed(_));
         matches!(
             self.placement_mode,
             GridPlacementMode::Existing
@@ -19,18 +28,10 @@ impl GridContainerInput {
             && self.columns_auto_repeat.is_none()
             && !self.rows.is_empty()
             && !self.columns.is_empty()
-            && self
-                .rows
-                .iter()
-                .all(|track| matches!(track, GridTrackSize::LengthPx(_)))
-            && self.columns.iter().all(|track| {
-                matches!(
-                    track,
-                    GridTrackSize::LengthPx(_)
-                        | GridTrackSize::Percentage(_)
-                        | GridTrackSize::Fraction(_)
-                )
+            && self.rows.iter().all(|track| {
+                supported(track) && (fixed_height || matches!(track, GridTrackSize::LengthPx(_)))
             })
+            && self.columns.iter().all(supported)
     }
 }
 

@@ -1644,7 +1644,7 @@ pub(super) fn validate_grid_layout(
                     }
                 }
             };
-            // 정적 이미지의 자연 크기는 고정 행 높이를 바꾸지 않으며, 한 축만
+            // 이미지의 자연 크기는 비율 행의 최소 높이에 관여하며, 한 축만
             // 지정한 경우 실제 크기 계산은 대체 요소의 기존 비율 규칙을 따릅니다.
             let auto_cell = flex_grid && flex_items::simple_item(child);
             if flex_descendants.contains(&node.id)
@@ -1653,7 +1653,7 @@ pub(super) fn validate_grid_layout(
             {
                 return Err(LayoutError::UnsupportedBaseline {
                     node: node.id,
-                    reason: "Flex 안의 Grid 기준선 정렬은 고정 행의 일반 블록 셀만 지원합니다",
+                    reason: "Flex 안의 Grid 기준선 정렬에는 행의 높이 기준과 일반 블록 셀이 필요합니다",
                 });
             }
             if !auto_cell

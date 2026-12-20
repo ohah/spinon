@@ -4,7 +4,7 @@ use super::{
 };
 use spinon_layout::{LayoutError, LayoutIntrinsicSizeSnapshot};
 
-/// 고정 행에 들어가는 정적 이미지에만 기존 대체 요소의 크기 계산을 허용합니다.
+/// Flex 안의 Grid에 들어가는 정적 이미지에만 기존 대체 요소의 크기 계산을 허용합니다.
 pub(super) fn validate(
     nodes: &RuntimeGridNodes,
     styles: &BTreeMap<NodeId, LayoutStyle>,
@@ -14,20 +14,19 @@ pub(super) fn validate(
     // 같은 Grid의 셀 수만큼 트랙 목록을 다시 순회하지 않습니다.
     let mut checked = BTreeMap::new();
     for &node in &nodes.html_image_grid_items {
-        let fixed = nodes.grid_item_owners.get(&node).is_some_and(|owner| {
+        let supported = nodes.grid_item_owners.get(&node).is_some_and(|owner| {
             *checked.entry(*owner).or_insert_with(|| {
                 let (Some(grid), Some(style)) = (grids.get(owner), styles.get(owner)) else {
                     return false;
                 };
-                nodes.fixed_row_grids_in_flex.contains(owner)
-                    && grid.supports_flex_baselines(*style)
+                nodes.flex_baseline_grids.contains(owner) && grid.supports_flex_baselines(*style)
             })
         });
-        if !fixed {
+        if !supported {
             return Err(StyleLayoutError::UnsupportedComputedValue {
                 node,
                 property: "grid-item",
-                value: "Grid 이미지는 Flex 안의 고정 행과 px, %, fr 열에서만 지원합니다".to_owned(),
+                value: "Grid 이미지는 Flex 안의 px, %, fr 트랙에서 지원하며 비율 행에는 높이를 지정해야 합니다".to_owned(),
             });
         }
         let style = styles.get(&node).ok_or(LayoutError::MissingStyle(node))?;

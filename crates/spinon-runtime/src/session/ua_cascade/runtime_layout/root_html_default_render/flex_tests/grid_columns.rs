@@ -22,21 +22,30 @@ fn grid_columns_match_chrome_when_a_label_rewraps() {
 
 #[test]
 fn grid_columns_respect_content_minima_and_gaps() {
-    let (start, _) = HTML.split_once("<body>").unwrap();
-    let png = HTML
+    compare_track_cases(HTML, REFERENCE, 52, 650.);
+}
+
+pub(super) fn compare_track_cases(
+    html: &str,
+    reference: &str,
+    expected_count: usize,
+    viewport_height: f32,
+) {
+    let (start, _) = html.split_once("<body>").unwrap();
+    let png = html
         .split_once("src=\"")
         .unwrap()
         .1
         .split_once('"')
         .unwrap()
         .0;
-    let reference: Value = serde_json::from_str(REFERENCE).unwrap();
+    let reference: Value = serde_json::from_str(reference).unwrap();
     let cases = reference["edgeCases"].as_array().unwrap();
-    assert_eq!(cases.len(), 52);
+    assert_eq!(cases.len(), expected_count);
     for (i, v) in cases.iter().enumerate() {
         let markup = v["scene"].as_str().unwrap().replace("@png", png);
         let html = format!(r#"{start}<body>{markup}<main id="app">Spinon</main></body></html>"#);
-        let (snapshot, root, styles, input) = super::prepared_html(&html, 650.);
+        let (snapshot, root, styles, input) = super::prepared_html(&html, viewport_height);
         let viewport = styles.viewport;
         let output = spinon_style_to_layout::compute_root_html_layout_with_resources(
             &snapshot,
@@ -64,7 +73,13 @@ fn grid_columns_respect_content_minima_and_gaps() {
             if !matches!(element.local_name(), "div" | "img") {
                 continue;
             }
-            let f = output.layout.frames[&id];
+            let Some(f) = output.layout.frames.get(&id) else {
+                assert!(markup.contains("display:none") && count == 2);
+                assert!(!scene.boxes().iter().any(|b| b.node_id() == id));
+                assert_eq!(expected[count], [0.; 4]);
+                count += 1;
+                continue;
+            };
             let actual = [f.x, f.y, f.width, f.height];
             let rect = expected[count];
             assert!(

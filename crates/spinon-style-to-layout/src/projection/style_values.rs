@@ -601,11 +601,11 @@ pub(super) fn project_styles(
         let root_html_grid_alignment_enabled = root_html_grid_alignment_nodes.contains(&node);
         let root_html_grid_item_alignment_enabled =
             root_html_grid_item_alignment_nodes.contains(&node);
-        // Flex 안에서 고정 행을 쓰는 Grid만 세로 기준선 정렬을 허용합니다.
+        // Flex 안에서 행의 높이 기준이 있는 Grid만 세로 기준선 정렬을 허용합니다.
         // 가로축과 콘텐츠 정렬의 허용 범위는 그대로 둡니다.
         let grid_baseline = root_html
             && grid_nodes.as_ref().is_some_and(|nodes| {
-                nodes.fixed_row_grids_in_flex.contains(&node)
+                nodes.flex_baseline_grids.contains(&node)
                     && element
                         .properties
                         .get("align-items")
@@ -616,7 +616,7 @@ pub(super) fn project_styles(
                 nodes
                     .grid_item_owners
                     .get(&node)
-                    .is_some_and(|owner| nodes.fixed_row_grids_in_flex.contains(owner))
+                    .is_some_and(|owner| nodes.flex_baseline_grids.contains(owner))
                     && element
                         .properties
                         .get("align-self")
@@ -1261,7 +1261,7 @@ pub(super) fn project_styles(
                     nodes
                         .grid_item_owners
                         .get(&node)
-                        .is_some_and(|owner| nodes.fixed_row_grids_in_flex.contains(owner)),
+                        .is_some_and(|owner| nodes.flex_baseline_grids.contains(owner)),
                 )?;
             }
             if nodes.grid_containers.contains(&node) {
@@ -1649,7 +1649,7 @@ struct RuntimeGridNodes {
     hidden: BTreeSet<NodeId>,
     grid_containers: BTreeSet<NodeId>,
     grid_container_handles: BTreeMap<NodeId, HostNodeHandle>,
-    fixed_row_grids_in_flex: BTreeSet<NodeId>,
+    flex_baseline_grids: BTreeSet<NodeId>,
     grid_items: BTreeSet<NodeId>,
     html_image_grid_items: BTreeSet<NodeId>,
     grid_item_owners: BTreeMap<NodeId, NodeId>,
@@ -2529,7 +2529,7 @@ fn validate_root_html_grid_box_inputs(
     is_grid_item: bool,
     allow_grid_item_display_grid: bool,
     is_dense_placement_route_node: bool,
-    fixed_row_grid_in_flex: bool,
+    flex_baseline_grid: bool,
 ) -> Result<(), StyleLayoutError> {
     let node = element.node_id;
     if is_dense_placement_route_node && (is_grid_container || is_grid_item) {
@@ -2565,7 +2565,7 @@ fn validate_root_html_grid_box_inputs(
         ("padding-bottom", element.layout_spacing.padding.bottom),
         ("padding-left", element.layout_spacing.padding.left),
     ] {
-        let cell_margin = fixed_row_grid_in_flex
+        let cell_margin = flex_baseline_grid
             && !is_grid_container
             && matches!(property, "margin-top" | "margin-bottom")
             && matches!(value, ComputedCssSpacingValue::LengthPx(px) if px.is_finite() && px >= 0.);
@@ -2759,36 +2759,46 @@ fn runtime_grid_nodes(
         .elements
         .iter()
         .filter_map(|element| {
-            element
-                .properties
-                .get("display")
-                .map(|display| (element.node_id, display.as_str()))
+            element.properties.get("display").map(|display| {
+                (
+                    element.node_id,
+                    (display.as_str(), element.layout_dimensions.height),
+                )
+            })
         })
         .collect::<BTreeMap<_, _>>();
     let mut nodes = RuntimeGridNodes::default();
     let mut pending = vec![(root, false, false)];
     while let Some((parent, ancestor_hidden, in_flex)) = pending.pop() {
-        let display = displays.get(&parent.id()).copied().unwrap_or("block");
+        let (display, height) = displays
+            .get(&parent.id())
+            .copied()
+            .unwrap_or(("block", ComputedCssDimension::Auto));
         let hidden = ancestor_hidden || display == "none";
         if hidden {
             nodes.hidden.insert(parent.id());
         } else if display == "grid" {
-            // 트랙 목록은 각 Grid마다 한 번만 검사합니다.
-            if in_flex && let Some(grid) = grids.get(&parent.id())
+            // 비율 행에는 명시한 높이가 필요합니다. 고정 행만 있다면 기존처럼 높이를 생략할 수 있습니다.
+            let fixed_height =
+                matches!(height, ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.);
+            let supported = |track: &ComputedCssGridTrackSize| {
+                matches!(track, ComputedCssGridTrackSize::LengthPx(value)
+                        | ComputedCssGridTrackSize::Percentage(value)
+                        | ComputedCssGridTrackSize::Fraction(value) if value.is_finite() && *value >= 0.)
+            };
+            if in_flex
+                && let Some(grid) = grids.get(&parent.id())
                 && grid.rows_auto_repeat.is_none()
                 && grid.columns_auto_repeat.is_none()
                 && !grid.rows.is_empty()
                 && !grid.columns.is_empty()
                 && grid.rows.iter().all(|track| {
-                    matches!(track, ComputedCssGridTrackSize::LengthPx(value) if value.is_finite() && *value >= 0.)
+                    supported(track)
+                        && (fixed_height || matches!(track, ComputedCssGridTrackSize::LengthPx(_)))
                 })
-                && grid.columns.iter().all(|track| {
-                    matches!(track, ComputedCssGridTrackSize::LengthPx(value)
-                        | ComputedCssGridTrackSize::Percentage(value)
-                        | ComputedCssGridTrackSize::Fraction(value) if value.is_finite() && *value >= 0.)
-                })
+                && grid.columns.iter().all(supported)
             {
-                nodes.fixed_row_grids_in_flex.insert(parent.id());
+                nodes.flex_baseline_grids.insert(parent.id());
             }
             nodes.grid_containers.insert(parent.id());
             nodes.grid_container_handles.insert(parent.id(), parent);
@@ -2814,7 +2824,7 @@ fn runtime_grid_nodes(
                 && !ignored_grid_whitespace_text
                 && displays
                     .get(&child.id())
-                    .is_none_or(|display| *display != "none")
+                    .is_none_or(|(display, _)| *display != "none")
             {
                 nodes.grid_items.insert(child.id());
                 nodes.grid_item_owners.insert(child.id(), parent.id());

@@ -6,6 +6,8 @@ mod grid_columns;
 mod grid_groups;
 #[path = "flex_tests/grid_png.rs"]
 mod grid_png;
+#[path = "flex_tests/grid_rows.rs"]
+mod grid_rows;
 #[path = "flex_tests/images.rs"]
 mod images;
 #[path = "flex_tests/nested.rs"]

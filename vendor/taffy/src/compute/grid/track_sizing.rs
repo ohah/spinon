@@ -636,22 +636,26 @@ fn resolve_item_baselines(
     items: &mut [GridItem],
     inner_node_size: Size<Option<f32>>,
 ) {
-    // Sort items by track in the other axis (row) start position so that we can iterate items in groups which
-    // are in the same track in the other axis (row)
+    // 여러 행에 걸친 항목은 첫 기준선은 시작 행에서, 마지막 기준선은
+    // 끝 행에서 공유합니다. 배치할 때와 같은 행에 여유 높이를 반영합니다.
     let other_axis = axis.other();
+    let row_edge = |item: &GridItem| {
+        let placement = item.placement(other_axis);
+        if item.align_self.keyword == AlignItemsKeyword::LastBaseline {
+            placement.end
+        } else {
+            placement.start
+        }
+    };
     let mut items: Vec<&mut GridItem> = items.iter_mut().collect();
-    items.sort_by_key(|item| item.placement(other_axis).start);
+    items.sort_by_key(|item| row_edge(item));
 
-    // Iterate over grid rows
     let mut remaining_items = &mut items[0..];
     while !remaining_items.is_empty() {
-        // Get the row index of the current row
-        let current_row = remaining_items[0].placement(other_axis).start;
-
-        // Find the item index of the first item that is in a different row (or None if we've reached the end of the list)
+        let current_edge = row_edge(remaining_items[0]);
         let next_row_first_item = remaining_items
             .iter()
-            .position(|item| item.placement(other_axis).start != current_row);
+            .position(|item| row_edge(item) != current_edge);
 
         // Use this index to split the `remaining_items` slice in two slices:
         //    - A `row_items` slice containing the items (that start) in the current row

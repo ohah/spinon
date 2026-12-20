@@ -178,7 +178,7 @@ impl CalcLayoutTree {
         })
     }
 
-    /// 행 높이가 고정되면 줄바꿈이 행 크기를 바꾸지 않습니다. Taffy의 최소 너비
+    /// 트랙 크기 계산이 끝난 뒤 확정된 행 위치를 사용합니다. Taffy의 최소 너비
     /// 측정 때 붙인 간격 대신 최종 너비에서 측정한 줄과 원래 여백을 사용합니다.
     fn align_grid_cells(&mut self, grid: EngineId) -> Result<(), LayoutError> {
         let parent = self.node(grid);
@@ -199,7 +199,7 @@ impl CalcLayoutTree {
                 node: item
                     .spinon_node
                     .expect("Grid 항목에는 문서 노드가 있습니다"),
-                reason: "고정 Grid의 행 또는 기준선 여백이 유효하지 않습니다",
+                reason: "Grid의 행 또는 기준선 여백이 유효하지 않습니다",
             };
             let cell = info
                 .items
