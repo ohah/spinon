@@ -168,6 +168,23 @@ fn c114_text_transform_capitalize_rejects_non_letter_ascii_and_other_whitespace(
     }
 }
 
+#[cfg(not(feature = "c11-4-text-transform-unicode-fixture-test"))]
+#[test]
+fn capitalize_english_locale_alone_does_not_enable_unicode_fixtures() {
+    let mut engine = engine();
+    for source in ["ßeta", "well-known", "49ers"] {
+        let mut input = paragraph(source, TextTransformMode::Capitalize);
+        input.style.locale = Some("en".to_owned());
+        assert_eq!(
+            engine.layout_paragraph(&input, 120.0),
+            Err(crate::TextLayoutError::UnsupportedTextTransformProfile(
+                input.node
+            )),
+            "{source:?}"
+        );
+    }
+}
+
 #[test]
 fn c114_text_transform_fails_closed_for_non_ascii_and_inline_sources() {
     let mut engine = engine();

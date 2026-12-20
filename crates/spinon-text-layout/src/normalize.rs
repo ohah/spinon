@@ -282,21 +282,19 @@ fn supports_text_transform_profile(input: &ParagraphInput, characters: &[SourceC
             characters.iter().all(|source| source.character.is_ascii())
         }
         crate::TextTransformMode::Capitalize => {
-            if characters
+            let ascii_words = characters
                 .iter()
-                .all(|source| source.character.is_ascii_alphabetic() || source.character == ' ')
-            {
-                return true;
-            }
+                .all(|source| source.character.is_ascii_alphabetic() || source.character == ' ');
             #[cfg(feature = "c11-4-text-transform-unicode-fixture-test")]
             {
-                input.style.locale.as_deref() == Some("en")
-                    && input.style.white_space == WhiteSpaceMode::Normal
-                    && supports_unicode_capitalize_source(input)
+                ascii_words
+                    || (input.style.locale.as_deref() == Some("en")
+                        && input.style.white_space == WhiteSpaceMode::Normal
+                        && supports_unicode_capitalize_source(input))
             }
             #[cfg(not(feature = "c11-4-text-transform-unicode-fixture-test"))]
             {
-                false
+                ascii_words
             }
         }
         crate::TextTransformMode::FullWidth => {
