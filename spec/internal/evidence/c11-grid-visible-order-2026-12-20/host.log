@@ -1,0 +1,44 @@
+변경 전
+검사 이름과 결과 501줄의 SHA-256 722b69a16585332605417fa4c49f49138eed942a05f0ff5882bb6da65de5b7ca
+running 501 tests
+test c11_1_root_html_intrinsic_auto_rows_text_tests::combined_multiple_text::combined_intrinsic_columns_keep_the_implicit_row_limit_atomic ... ok
+test c11_1_root_html_intrinsic_auto_rows_text_tests::track_limit::parsed_root_html_intrinsic_rows_accept_10000_tracks_and_reject_10001_early ... ok
+test result: ok. 501 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 344.12s
+
+변경 후
+검사 이름과 결과 501줄의 SHA-256 722b69a16585332605417fa4c49f49138eed942a05f0ff5882bb6da65de5b7ca
+running 501 tests
+test c11_1_root_html_intrinsic_auto_rows_text_tests::combined_multiple_text::combined_intrinsic_columns_keep_the_implicit_row_limit_atomic ... ok
+test c11_1_root_html_intrinsic_auto_rows_text_tests::track_limit::parsed_root_html_intrinsic_rows_accept_10000_tracks_and_reject_10001_early ... ok
+test result: ok. 501 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.81s
+
+변경 후 재실행
+검사 이름과 결과 501줄의 SHA-256 722b69a16585332605417fa4c49f49138eed942a05f0ff5882bb6da65de5b7ca
+running 501 tests
+test c11_1_root_html_intrinsic_auto_rows_text_tests::combined_multiple_text::combined_intrinsic_columns_keep_the_implicit_row_limit_atomic ... ok
+test c11_1_root_html_intrinsic_auto_rows_text_tests::track_limit::parsed_root_html_intrinsic_rows_accept_10000_tracks_and_reject_10001_early ... ok
+test result: ok. 501 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.72s
+
+기존 코드에 새 회귀 검사 적용
+test grid_root_html_fit_content_auto_rows_tests::hidden_siblings_do_not_shift_fit_content_minimum_checks ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 612 filtered out; finished in 0.00s
+
+기본 설정과 Grid 트랙 크기 검증 기능을 각각 사용한 결과
+test grid_root_html_fit_content_auto_rows_tests::hidden_siblings_do_not_shift_fit_content_minimum_checks ... ok
+test tests::invalid_inputs::invalid_viewport_root_and_graph_are_rejected_before_layout ... ok
+test result: ok. 613 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.84s
+test grid::c114_absolute_auto_repeat_probes::tests::absolute_auto_repeat_probe_exception_requires_the_exact_wpt_matrix ... ok
+test grid_root_html_fit_content_auto_rows_tests::hidden_siblings_do_not_shift_fit_content_minimum_checks ... ok
+test tests::invalid_inputs::invalid_viewport_root_and_graph_are_rejected_before_layout ... ok
+test result: ok. 666 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.88s
+
+변경 전 macOS sample 호출 경로 발췌
+Analysis of sampling spinon_style_to_layout-e0962f7769043d2a (pid 4353) every 15 milliseconds
+    +                   35 _RNvNtNtCsalagnqZnrzb_22spinon_style_to_layout46c11_1_root_html_intrinsic_auto_rows_text_tests22combined_multiple_texts_61combined_intrinsic_columns_keep_the_implicit_row_limit_atomic  (in spinon_style_to_layout-e0962f7769043d2a) + 260  [0x104bc505c]  combined_multiple_text.rs:145
+    +                                 20 _RNvNtCseT6QzHvFEvT_13spinon_layout4grid20validate_grid_layout  (in spinon_style_to_layout-e0962f7769043d2a) + 13600  [0x10565f598]
+    +                                 ! 20 _RNvXs1_NtNtNtCsk48DxYEM99b_4core4iter8adapters6filterINtB5_6FilterINtNtNtBb_5slice4iter4IterNtNtCskU6DbC2aG1u_11spinon_core2id6NodeIdENCNvNtCseT6QzHvFEvT_13spinon_layout4grid20validate_grid_layoutsj_0ENtNtNtB9_6traits8iterator8Iterator5countB2e_  (in spinon_style_to_layout-e0962f7769043d2a) + 168  [0x1057ab934]
+    +                                 !   20 _RINvXs2J_NtNtCsk48DxYEM99b_4core5slice4iterINtB7_4IterNtNtCskU6DbC2aG1u_11spinon_core2id6NodeIdENtNtNtNtBb_4iter6traits8iterator8Iterator4foldjNCINvNtNtB1C_8adapters3map8map_foldRBQ_jjNCINvNvXs1_NtB2o_6filterINtB37_6FilterppEB1w_5count8to_usizeB2Q_NCNvNtCseT6QzHvFEvT_13spinon_layout4grid20validate_grid_layoutsj_0E0NCINvXsK_NtB1A_5accumjNtB5d_3Sum3sumINtB2m_3MapBF_B2W_EE0E0EB44_  (in spinon_style_to_layout-e0962f7769043d2a) + 276  [0x1055d3fdc]
+    +                                 !     20 _RNCINvNtNtNtCsk48DxYEM99b_4core4iter8adapters3map8map_foldRNtNtCskU6DbC2aG1u_11spinon_core2id6NodeIdjjNCINvNvXs1_NtB6_6filterINtB1N_6FilterppENtNtNtB8_6traits8iterator8Iterator5count8to_usizeBU_NCNvNtCseT6QzHvFEvT_13spinon_layout4grid20validate_grid_layoutsj_0E0NCINvXsK_NtB2k_5accumjNtB4l_3Sum3sumINtB4_3MapINtNtNtBa_5slice4iter4IterBV_EB1C_EE0E0B3c_  (in spinon_style_to_layout-e0962f7769043d2a) + 56  [0x1056222ec]
+    +                                 !       20 _RNCINvNvXs1_NtNtNtCsk48DxYEM99b_4core4iter8adapters6filterINtBa_6FilterppENtNtNtBe_6traits8iterator8Iterator5count8to_usizeRNtNtCskU6DbC2aG1u_11spinon_core2id6NodeIdNCNvNtCseT6QzHvFEvT_13spinon_layout4grid20validate_grid_layoutsj_0E0B2J_  (in spinon_style_to_layout-e0962f7769043d2a) + 36  [0x1057a6dec]
+    +                                 !         20 _RNCNvNtCseT6QzHvFEvT_13spinon_layout4grid20validate_grid_layoutsj_0B5_  (in spinon_style_to_layout-e0962f7769043d2a) + 40  [0x10560d9c4]
+    +                                 !           20 _RINvMsi_NtNtNtCsaRwDh9w30GV_5alloc11collections5btree3mapINtB6_8BTreeMapNtNtCskU6DbC2aG1u_11spinon_core2id6NodeIdbE3getB18_ECseT6QzHvFEvT_13spinon_layout  (in spinon_style_to_layout-e0962f7769043d2a) + 120  [0x105827a94]

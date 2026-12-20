@@ -1409,11 +1409,9 @@ pub(super) fn validate_grid_layout(
         #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
         let supports_c114_absolute_probe_matrix = false;
         let mut item_count = 0usize;
-        for &child_id in &node.children {
+        // 배치에서 제외할 절대 위치 항목도 보이는 자식의 순번에는 포함합니다.
+        for (visible_index, &child_id) in visible_grid_children.iter().enumerate() {
             let child = &input.nodes[index[&child_id]];
-            if hidden[&child_id] {
-                continue;
-            }
             if matches!(
                 container.placement_mode,
                 GridPlacementMode::RootHtmlImplicitRowsV1 | GridPlacementMode::RootHtmlColumnFlowV1
@@ -1667,36 +1665,25 @@ pub(super) fn validate_grid_layout(
                     == GridPlacementMode::RootHtmlAutoRepeatV1
                     && matches!(property, "min-width" | "min-height")
                     && value == crate::LayoutDimension::Fixed(0.0);
-                let fit_content_item_position = node
-                    .children
-                    .iter()
-                    .copied()
-                    .filter(|sibling| !hidden.get(sibling).copied().unwrap_or(true))
-                    .position(|sibling| sibling == child_id);
-                let fit_content_item_count = node
-                    .children
-                    .iter()
-                    .filter(|sibling| !hidden.get(sibling).copied().unwrap_or(true))
-                    .count();
                 let root_html_fit_content_minimum = container.placement_mode
                     == GridPlacementMode::RootHtmlFitContentAutoRowsV1
                     && property == "min-height"
                     && (root_html_fit_content_text_span_profile
                         && value == crate::LayoutDimension::Fixed(0.0)
-                        || match (fit_content_item_count, fit_content_item_position, value) {
-                            (3, Some(1), crate::LayoutDimension::Fixed(value))
+                        || match (visible_grid_children.len(), visible_index, value) {
+                            (3, 1, crate::LayoutDimension::Fixed(value))
                                 if value == 0.0 || value == 28.0 =>
                             {
                                 true
                             }
-                            (3, Some(2), crate::LayoutDimension::Fixed(0.0)) => true,
-                            (5, Some(1..=4), crate::LayoutDimension::Fixed(0.0)) => true,
-                            (6, Some(1..=5), crate::LayoutDimension::Fixed(0.0)) => matches!(
+                            (3, 2, crate::LayoutDimension::Fixed(0.0)) => true,
+                            (5, 1..=4, crate::LayoutDimension::Fixed(0.0)) => true,
+                            (6, 1..=5, crate::LayoutDimension::Fixed(0.0)) => matches!(
                                 &container.auto_rows,
                                 crate::GridAutoRows::TrackList(tracks)
                                     if root_html_fit_content_min_max_content_auto_track_list_is_supported(tracks)
                             ),
-                            (9, Some(0..=8), crate::LayoutDimension::Fixed(0.0)) => matches!(
+                            (9, 0..=8, crate::LayoutDimension::Fixed(0.0)) => matches!(
                                 &container.auto_rows,
                                 crate::GridAutoRows::TrackList(tracks)
                                     if root_html_fit_content_auto_rows::supports_repeated_min_max_content_auto_placement_track_list(tracks)

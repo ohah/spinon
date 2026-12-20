@@ -12,4 +12,29 @@
 ## 진행
 
 - [x] Chrome에서 형제를 숨긴 상태와 제거한 상태를 비교했다.
-- [ ] 기존 Rust 검사와 새 회귀 입력을 대조하고 형제 중복 탐색을 제거한다.
+- [x] [기존 입력과 새 회귀 검사](../crates/spinon-layout/src/grid_root_html_fit_content_auto_rows_tests.rs)의 결과를 유지하면서 항목별 형제 탐색을 제거했다.
+
+## 구현과 확인 결과
+
+[Grid 검사](../crates/spinon-layout/src/grid.rs)는 부모가 이미 만든 보이는 자식 목록에서 순번과 길이를 읽는다. 각 항목의 크기 속성 네 개를 검사할 때마다 형제 목록을 처음부터 다시 읽던 부분을 없앴다. 절대 위치 항목은 기존과 같이 순번에 포함하며, 실제 배치에 참여하는 항목 수는 따로 센다. [트리 검증](../crates/spinon-layout/src/lib.rs)에서 없는 자식과 중복 자식은 먼저 거부한다.
+
+숨긴 형제 셋을 추가해도 보이는 항목의 상단과 높이는 Chrome과 일치했다. 마지막 항목에 최소 높이 28px를 지정하면 개별 제약을 검사하기 전에 컨테이너가 `UnsupportedGridContainerStyle`을 반환했다. 기존 구현에서도 이 오류가 발생하는 것을 확인했다. [기본 행 경계](../crates/spinon-style-to-layout/src/c11_1_root_html_intrinsic_auto_rows_text_tests/track_limit.rs)와 [열 크기를 함께 계산하는 경우](../crates/spinon-style-to-layout/src/c11_1_root_html_intrinsic_auto_rows_text_tests/combined_multiple_text.rs) 모두 10,000행의 마지막 좌표와 10,001행의 거부 조건을 유지했다. [내부 계약 0059](../spec/internal/0059-c11-grid-layout.md)의 지원 범위는 그대로다.
+
+### 호스트 실행 시간
+
+Apple M4 Max, macOS 26.5.1, Rust 1.100.0의 디버그 빌드에서 측정했다. 변경 전 기준은 `c6cfe0ec0`이며 변경 후에는 `e1e783f9e`에 이 문서와 함께 반영한 수정을 적용했다. 두 기준 커밋에서 측정에 쓰인 Rust 크레이트의 코드는 같다.
+
+| spinon-style-to-layout | 통과 | 테스트 실행 시간 |
+| --- | ---: | ---: |
+| 변경 전 | 501 | 344.12초 |
+| 변경 후 | 501 | 14.81초 |
+| 변경 후 재실행 | 501 | 14.72초 |
+
+[실행 로그와 호출 경로 발췌](../spec/internal/evidence/c11-grid-visible-order-2026-12-20/host.log)에 각 실행에서 같은 순서로 통과한 501개 검사 결과의 지문을 남겼다. 시간은 Rust 테스트 도구가 기록한 이 크레이트 전체의 경과 시간이다. 변경 전 한 번, 변경 후 두 번 실행했으며 변경 전에는 실행 중 일부 구간의 호출 경로도 수집했다. 빌드 시간은 제외했다. 이 결과로 개별 레이아웃 호출의 지연이나 모바일 프레임 속도를 추정할 수 없다.
+
+```sh
+export CARGO_BUILD_JOBS=1 RAYON_NUM_THREADS=1 RUST_TEST_THREADS=1 RUST_MIN_STACK=33554432
+mise exec -- cargo test --locked -p spinon-style-to-layout -p spinon-style-to-render -p spinon-render --features c12-5-sticky-fixture-test --lib -- --include-ignored
+mise exec -- cargo test --locked -p spinon-layout --lib -- --include-ignored
+mise exec -- cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test --lib -- --include-ignored
+```

@@ -150,6 +150,46 @@ fn final_rows(output: &crate::LayoutOutput) -> Vec<f32> {
         .collect()
 }
 
+/// 숨긴 형제가 앞에 있어도 가운데 항목에만 허용하는 최소 높이 규칙을 유지합니다.
+#[test]
+fn hidden_siblings_do_not_shift_fit_content_minimum_checks() {
+    let mut scene = input(24.0, 28.0);
+    for (raw_position, value) in [(0, 6), (2, 7), (5, 8)] {
+        let hidden = id(value);
+        scene.nodes.push(LayoutNode {
+            id: hidden,
+            children: Vec::new(),
+            style: LayoutStyle {
+                display: LayoutDisplay::None,
+                min_height: LayoutDimension::Fixed(99.0),
+                ..LayoutStyle::default()
+            },
+        });
+        scene.nodes[0].children.insert(raw_position, hidden);
+        scene.grid_items.insert(hidden, GridItemInput::default());
+    }
+    let output = TaffyLayoutEngine.compute(&scene).unwrap();
+    assert_eq!(final_rows(&output), [10.0, 28.0, 6.0]);
+    for (node, top, height) in [(id(2), 0.0, 10.0), (id(3), 10.0, 28.0), (id(4), 38.0, 6.0)] {
+        let frame = &output.frames[&node];
+        assert_eq!((frame.y, frame.height), (top, height));
+    }
+    for node in [id(6), id(7), id(8)] {
+        let frame = &output.frames[&node];
+        assert_eq!((frame.width, frame.height), (0.0, 0.0));
+    }
+
+    // 항목별 제약 검사에 앞서 컨테이너가 허용하지 않는 조합을 거부합니다.
+    scene.nodes[3].style.min_height = LayoutDimension::Fixed(28.0);
+    assert!(matches!(
+        TaffyLayoutEngine.compute(&scene),
+        Err(crate::LayoutError::UnsupportedGridContainerStyle {
+            node,
+            property: "C11.4 fit-content implicit row list item profile",
+        }) if node == scene.root
+    ));
+}
+
 #[test]
 fn root_html_fit_content_implicit_row_matches_cap_max_content_and_minimum_oracle() {
     for (cap, min_height, row_height, probe_y) in [
