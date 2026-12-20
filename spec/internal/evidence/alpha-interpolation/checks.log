@@ -1,0 +1,24 @@
+기준 셰이더 1ac32098f의 실제 GPU 검사
+test auto_interpolates_translucent_texels_over_light_and_dark_backgrounds ... FAILED
+test nearest_keeps_each_source_pixel_separate ... ok
+배율 검사 1×1, 사례 0, 위치 0, 결과 [176, 168, 146, 255], 예상 [194, 191, 171, 255]
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+수정 후 실제 GPU 검사
+test auto_interpolates_translucent_texels_over_light_and_dark_backgrounds ... ok
+test nearest_keeps_each_source_pixel_separate ... ok
+
+저장된 원본 화면 및 입력 대조
+android {"baseline":{"count":43264,"mismatches":38127,"maximum":52,"model":52},"corrected":{"count":43264,"mismatches":0,"maximum":2,"model":1},"changed":{"count":43264,"mismatches":0,"maximum":2,"model":1}}
+ios {"baseline":{"count":56644,"mismatches":49954,"maximum":52,"model":52},"corrected":{"count":56644,"mismatches":0,"maximum":1,"model":1},"changed":{"count":56644,"mismatches":0,"maximum":1,"model":1}}
+✔ 두 PNG는 알파가 0인 16개 픽셀의 RGB에서만 다르다 (0.655916ms)
+✔ android에서 반투명 PNG가 Chrome과 일치하며 숨은 색을 바꿔도 화면은 유지된다 (1028.167333ms)
+✔ ios에서 반투명 PNG가 Chrome과 일치하며 숨은 색을 바꿔도 화면은 유지된다 (1316.30625ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2393.124833

@@ -54,6 +54,12 @@ fn round_ties_to_even(channel: f32) -> f32 {
     return lower + 1.0;
 }
 
+// 원본의 투명한 픽셀에 남은 RGB가 이웃에 번지지 않도록 보간 전에 알파를 곱한다.
+fn load_premultiplied(position: vec2<i32>) -> vec4<f32> {
+    let color = round(textureLoad(image_texture, position, 0) * 255.0);
+    return vec4<f32>(color.rgb * (color.a / 255.0), color.a);
+}
+
 fn sample_linear_encoded(uv: vec2<f32>) -> vec4<f32> {
     let dimensions_u = textureDimensions(image_texture);
     let dimensions = vec2<f32>(dimensions_u);
@@ -65,21 +71,28 @@ fn sample_linear_encoded(uv: vec2<f32>) -> vec4<f32> {
     let p10 = clamp(base + vec2<i32>(1, 0), vec2<i32>(0, 0), maximum);
     let p01 = clamp(base + vec2<i32>(0, 1), vec2<i32>(0, 0), maximum);
     let p11 = clamp(base + vec2<i32>(1, 1), vec2<i32>(0, 0), maximum);
-    let c00 = round(textureLoad(image_texture, p00, 0) * 255.0);
-    let c10 = round(textureLoad(image_texture, p10, 0) * 255.0);
-    let c01 = round(textureLoad(image_texture, p01, 0) * 255.0);
-    let c11 = round(textureLoad(image_texture, p11, 0) * 255.0);
+    let c00 = load_premultiplied(p00);
+    let c10 = load_premultiplied(p10);
+    let c01 = load_premultiplied(p01);
+    let c11 = load_premultiplied(p11);
     let interpolated = mix(
         mix(c00, c10, weight.x),
         mix(c01, c11, weight.x),
         weight.y,
     );
+    let alpha = round_ties_to_even(interpolated.a);
+    if alpha == 0.0 {
+        return vec4<f32>(0.0);
+    }
+    // ALPHA_BLENDING이 출력 색에 알파를 곱한다. 보간한 색은 원래 비율로 되돌린다.
+    // 낮은 알파에서 색이 0 또는 1로 쏠리지 않도록 반올림 전의 값으로 나눈다.
+    let rgb = clamp(interpolated.rgb / (interpolated.a / 255.0), vec3<f32>(0.0), vec3<f32>(255.0));
     return vec4<f32>(
-        round_ties_to_even(interpolated.r) / 255.0,
-        round_ties_to_even(interpolated.g) / 255.0,
-        round_ties_to_even(interpolated.b) / 255.0,
-        round_ties_to_even(interpolated.a) / 255.0,
-    );
+        round_ties_to_even(rgb.r),
+        round_ties_to_even(rgb.g),
+        round_ties_to_even(rgb.b),
+        alpha,
+    ) / 255.0;
 }
 
 @fragment

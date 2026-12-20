@@ -4,7 +4,7 @@
 
 ## 책임과 profile
 
-이 계약은 live V8 document의 HTML `img` computed style을 `RuntimeRenderImage`의 concrete object rect와 texture sampling에 연결하는 제한 profile을 정의한다. Taffy가 만든 element frame과 paint order는 유지한다. URL/network loader, 비동기 decode/replacement, SVG·다른 포맷, intrinsic/auto used size, border/padding/transform, alpha-bearing image surface, 공개 `HTMLImageElement`, 전체 CSS Images 적합성은 제공하지 않는다. C18 상위 항목 및 공개 image 지원은 미완료다.
+C18.3 전용 입력은 live V8 document의 HTML `img` computed style을 `RuntimeRenderImage`의 concrete object rect와 texture sampling에 연결하는 제한 profile을 정의한다. Taffy가 만든 element frame과 paint order는 유지한다. URL/network loader, 비동기 decode/replacement, SVG·다른 포맷, intrinsic/auto used size, border/padding/transform, alpha-bearing image surface, 공개 `HTMLImageElement`, 전체 CSS Images 적합성은 제공하지 않는다. C18 상위 항목 및 공개 image 지원은 미완료다.
 
 [기본 HTML의 정적 PNG](0081-c04-12-root-html-default-runtime.md)도 아래의 위치와 잘림 계산을 사용한다. 해당 경로의 자연 크기와 글자 정렬은 [별도 입력과 실행 근거](evidence/flex-inline-png/README.md)로 검증한다.
 
@@ -61,12 +61,24 @@ img { display: block; width: 80px; height: 56px; object-fit: none; }
 
 | Stylo 계산값 | `RuntimeImageObjectStyle::with_position` 결과의 `sampling()` | 그릴 때의 동작 |
 | --- | --- | --- |
-| `auto` | `RuntimeImageSampling::LinearEncoded` | 기존 네 픽셀의 색과 알파를 보간한다. 최초 값이다. |
+| `auto` | `RuntimeImageSampling::LinearEncoded` | 알파를 곱한 색과 알파를 각각 보간한다. 최초 값이다. |
 | `pixelated`, `crisp-edges` | `RuntimeImageSampling::Nearest` | 맞춤 뒤 그림 좌표에서 가장 가까운 원본 픽셀 하나를 읽는다. |
 
 - 부모와 자식의 선언은 Stylo의 상속·우선순위를 따른다. 기본 HTML에서 Stylo 0.22.0이 `OtherInvalidValue`로 버린 `image-rendering` 선언은 건너뛴다. 파서 한도나 다른 속성의 오류는 계속 보고한다. `with_position`에 직접 지원하지 않는 계산값을 주면 오류를 반환한다. 기본 HTML의 렌더 단계에서는 `unsupported_root_html_default_render_style`이 된다. 전용 입력의 `parse`는 계속 `auto`만 받는다.
 - 노드와 위치, 원본 크기, 터치 영역을 바꾸지 않는다. 같은 문서의 같은 PNG는 디코드 결과를 공유한다. wgpu 캐시 키는 샘플링을 포함한다. GPU에 올린 자동 보간용 텍스처와 최근접 샘플링용 텍스처를 구분한다.
-- Android와 iOS는 같은 계산을 쓴다. 물리 픽셀의 중심이 원본 픽셀 경계와 일치하면 인접한 색 중 어느 쪽을 선택할지는 달라질 수 있다. 소수 배율의 `pixelated`는 Chrome 159에서 측정한 최근접 방식으로 그린다. CSS Images 3의 두 단계 확대와는 차이가 있다. `auto`의 반투명·잘림은 [남은 차이](evidence/image-sampling/README.md#자동-보간에서-남은-차이)로 관리한다.
+- Android와 iOS는 같은 계산을 쓴다. 물리 픽셀의 중심이 원본 픽셀 경계와 일치하면 인접한 색 중 어느 쪽을 선택할지는 달라질 수 있다. 소수 배율의 `pixelated`는 Chrome 159에서 측정한 최근접 방식으로 그린다. CSS Images 3의 두 단계 확대와는 차이가 있다. 잘린 그림의 `auto` 경계에는 [C18.9의 차이](evidence/image-sampling/README.md#자동-보간에서-남은-차이)가 남아 있다.
+
+### 반투명 PNG의 자동 보간
+
+C18.8은 기본 HTML의 정적 PNG에 `image-rendering:auto`가 적용된 경우를 다룬다. 예를 들어 8 × 8px 아이콘에 다음 스타일을 적용하면 투명한 여백에 저장된 색이 아이콘 가장자리로 번지지 않는다.
+
+```css
+img { width: 80px; height: 80px; background-color: #f8f8f8; image-rendering: auto; }
+```
+
+- 입력은 알파를 곱하지 않은 RGBA8이다. 디코드 캐시와 장면은 같은 픽셀을 유지한다. [이미지 셰이더](../../crates/spinon-render-wgpu/src/renderer/image.wgsl)의 `sample_linear_encoded`가 읽는 네 픽셀의 8비트 sRGB에 각각 알파를 곱한 뒤 색과 알파를 같은 가중치로 보간한다. 완전히 투명한 픽셀의 색 기여는 0이다.
+- 출력 알파를 가장 가까운 짝수 방향의 동률 처리로 8비트에 반올림한다. 반올림 결과가 0이면 투명한 검정을 반환한다. 나머지는 보간한 색을 반올림 전의 알파로 나누고 각 채널을 8비트로 반올림한다. 따라서 기존 `ALPHA_BLENDING`이 합성할 때 색에 알파가 이중으로 적용되지 않는다.
+- Android와 iOS의 계산식은 같다. 검증한 UNORM 표면에서는 불투명 배경 위에 합성한 RGB 채널 오차를 2까지 허용한다. [원본·화면·측정값](evidence/alpha-interpolation/README.md)에서 기기별 차이와 판정 범위를 확인할 수 있다. 최근접 샘플링, 지원하지 않는 계산값의 오류, PNG 디코드 실패 처리에는 변화가 없다.
 
 ### 기본 HTML의 이미지 테두리와 안쪽 여백
 
