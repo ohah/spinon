@@ -1,0 +1,54 @@
+[변경 전 스택 초과]
+test stacking::deep_graph_tests::host_document_to_paint_snapshot_handles_a_1024_node_stacking_graph ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.37s
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::configured_runtime_worker_lays_out_the_maximum_supported_runtime_mount_depth ...
+thread 'spinon-css-cascade' (4703994) has overflowed its stack
+fatal runtime error: stack overflow, aborting
+(signal: 6, SIGABRT: process abort signal)
+
+[변경 전 릴리스]
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::configured_runtime_worker_lays_out_the_maximum_supported_runtime_mount_depth ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 426 filtered out; finished in 0.29s
+
+[변경 전 소스와 최적화 옵션]
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::configured_runtime_worker_lays_out_the_maximum_supported_runtime_mount_depth ... ok
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::over_limit_runtime_tree_fails_before_cascade_and_worker_recovers_on_shallow_revision ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 432 filtered out; finished in 0.43s
+
+[개발 빌드]
+taffy {"opt_level": "0", "debuginfo": 2, "debug_assertions": true, "overflow_checks": true, "test": false}
+spinon_layout {"opt_level": "1", "debuginfo": 2, "debug_assertions": true, "overflow_checks": true, "test": false}
+spinon_runtime {"opt_level": "0", "debuginfo": 2, "debug_assertions": true, "overflow_checks": true, "test": true}
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::configured_runtime_worker_lays_out_the_maximum_supported_runtime_mount_depth ... ok
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::flex_chain_reaches_the_same_depth_on_the_css_worker ... ok
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::grid_chain_reaches_the_same_depth_on_the_css_worker ... ok
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::over_limit_runtime_tree_fails_before_cascade_and_worker_recovers_on_shallow_revision ... ok
+test result: ok. 361 passed; 0 failed; 2 ignored; 0 measured; 73 filtered out; finished in 30.89s
+
+[릴리스]
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::configured_runtime_worker_lays_out_the_maximum_supported_runtime_mount_depth ... ok
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::flex_chain_reaches_the_same_depth_on_the_css_worker ... ok
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::grid_chain_reaches_the_same_depth_on_the_css_worker ... ok
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::over_limit_runtime_tree_fails_before_cascade_and_worker_recovers_on_shallow_revision ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 425 filtered out; finished in 0.24s
+
+[직접 배치]
+test depth_tests::depth_limit_does_not_reject_a_wide_tree_with_the_same_node_count ... ok
+test depth_tests::direct_layout_rejects_the_first_node_past_the_depth_limit_before_taffy ... ok
+test result: ok. 613 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.27s
+
+[배치 경계와 그리기 변환]
+test depth_tests::depth_limit_does_not_reject_a_wide_tree_with_the_same_node_count ... ok
+test depth_tests::direct_layout_rejects_the_first_node_past_the_depth_limit_before_taffy ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 611 filtered out; finished in 0.14s
+test stacking::deep_graph_tests::host_document_to_paint_snapshot_handles_a_1024_node_stacking_graph ... ignored, 대형 스택 스트레스는 RUST_MIN_STACK=33554432로 별도 실행
+test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.13s
+
+[직접 그리기 변환과 Grid 검증 기능]
+test stacking::deep_graph_tests::host_document_to_paint_snapshot_handles_a_1024_node_stacking_graph ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.35s
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::configured_runtime_worker_lays_out_the_maximum_supported_runtime_mount_depth ... ok
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::flex_chain_reaches_the_same_depth_on_the_css_worker ... ok
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::grid_chain_reaches_the_same_depth_on_the_css_worker ... ok
+test session::ua_cascade::tests::runtime_layout_tests::depth_tests::over_limit_runtime_tree_fails_before_cascade_and_worker_recovers_on_shallow_revision ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 793 filtered out; finished in 1.01s

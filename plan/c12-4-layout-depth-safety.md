@@ -21,6 +21,8 @@ C12.4 deep-graph fixture를 제품 runtime과 같은 `new_html_runtime_mount_sha
 - 깊이 초과 요청은 이전 revision 결과를 남기지 않는다. cascade와 layout 상태를 모두 실패로 만들고, layout 오류 JSON의 기존 `{code,nodeId,property}` 필드를 유지한다. `code`는 `tree_depth_exceeded`, `nodeId`는 첫 초과 node, `property`는 `null`이다. 새 JSON 필드를 추가하지 않는다.
 - 오류 뒤 새 shallow revision을 등록하면 기존 runtime worker가 다시 계산할 수 있어야 한다. worker 종료·복구 계약이나 JS API를 추가하지 않는다.
 
+[개발 빌드 후속 계획](c12-4-worker-depth-debug.md)에서 기본 테스트의 깊이 검사와 한도 초과 후 복구를 다룬다.
+
 ## 검증 게이트
 
 1. [x] 단위 경계: HostDocument depth 1, 1,024 성공, 1,025 명시 거부. 넓고 얕은 1,025-node graph는 depth 제한에서 거부되지 않는다.

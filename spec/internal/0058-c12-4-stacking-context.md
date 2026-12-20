@@ -60,6 +60,12 @@ non-initial transform/perspective 효과, filter/backdrop-filter, layout/paint c
 
 오류에는 가능한 경우 `NodeId`, source ID, CSS property/value와 실패 경계를 포함한다. 자신 또는 조상이 `display:none`인 요소에는 `visibility`와 관계없이 배치 박스가 없다. 이 하위 트리를 그리기와 입력에서 제외한다. 일반 흐름과 최종 배치의 내부 프레임은 모두 (0, 0, 0, 0)이어야 한다. 둘 중 하나가 없거나 좌표 또는 크기가 남으면 장면을 거부한다. 너비와 높이만 0인 요소는 이 조건에 해당하지 않는다. 다시 배치할 때는 현재 가시성과 쌓임 맥락을 적용한다. paint builder의 명시적인 `Vec::try_reserve` 실패와 `u32` paint-order 변환 실패는 부분 scene 없이 반환한다. traversal은 반복형으로 구현한다. Rust의 모든 infallible allocator 호출까지 OOM 복구를 보장하지 않는다. 실패 뒤 이전 revision scene을 새 revision으로 간주하거나 일부 node만 새 순서로 제출하지 않는다.
 
+## C12.4.1 개발 빌드의 CSS 작업 스레드 깊이
+
+워크스페이스의 개발·테스트 빌드는 [CSS 작업 스레드](../../crates/spinon-runtime/src/session/ua_cascade.rs)에 8 MiB를 요청한다. 루트부터 세는 문서 깊이의 임시 상한은 1,024다. 예를 들어 한 변이 1px인 블록을 1,024단계 중첩하면 모든 배치 프레임과 그리기 상자를 순서대로 전달한다. 한 단계를 더 붙이면 첫 초과 노드의 ID와 `tree_depth_exceeded`를 반환하고 이전 결과를 지운다. 초과 부분을 제거한 뒤에는 같은 작업 스레드에서 새 리비전을 처리한다.
+
+[호스트 검증](evidence/c12-4-worker-depth-debug/README.md)은 macOS arm64의 블록·Flex·고정 트랙 Grid 입력을 다룬다. 초기 HTML 파싱 한도와 모바일 앱 빌드 설정은 유지한다.
+
 ## 비교와 완료 기준
 
 [HTML 구조 요소 비교 결과](evidence/c12-4-semantic-visibility-2026-12-20/README.md)에서 `main`의 숨김을 상속한 `section` 안에 `visibility:visible`인 `article`을 두면 그 위의 숨겨진 `nav`를 건너뛰고 article이 선택된다. 이 규칙은 요소의 이름과 부모 관계를 유지한다. 별도 기본 스타일이나 접근성 역할을 부여하지 않는다.

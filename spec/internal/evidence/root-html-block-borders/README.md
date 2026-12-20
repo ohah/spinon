@@ -27,4 +27,4 @@
 
 비교 스크립트 사본에서 모바일 표본의 x 좌표를 일괄 12 CSS px 오른쪽으로 옮기자 양쪽 모두 원래 배경이던 (16, 90)에서 남색 선을 읽어 실패했다. 저장된 표본으로 복원하면 두 화면 모두 통과한다.
 
-macOS 호스트에서 별도로 실행한 깊이 1,024의 그리기 변환 검사는 32 MiB 테스트 스택에서 통과했다. [CSS 작업 스레드 검사](../../../../crates/spinon-runtime/src/session/ua_cascade/runtime_layout_tests/depth_tests.rs)는 최적화 빌드 전용이다. 디버그 빌드에서 이 검사를 강제로 실행했을 때 8 MiB 작업 스레드가 Taffy의 블록 배치 중 스택을 초과했다. `cargo test --locked --release -p spinon-runtime --lib -- configured_runtime_worker_lays_out_the_maximum_supported_runtime_mount_depth root_html_block_borders`에서는 깊이 검사와 새 테두리 검사 7개가 통과했다. 디버그 빌드의 깊이 문제는 남아 있다.
+macOS 호스트에서 별도로 실행한 깊이 1,024의 그리기 변환 검사는 32 MiB 테스트 스택에서 통과했다. [CSS 작업 스레드 검사](../../../../crates/spinon-runtime/src/session/ua_cascade/runtime_layout_tests/depth_tests.rs)는 이 시점에 최적화 빌드 전용이었다. 디버그 빌드에서 이 검사를 강제로 실행했을 때 8 MiB 작업 스레드가 Taffy의 블록 배치 중 스택을 초과했다. `cargo test --locked --release -p spinon-runtime --lib -- configured_runtime_worker_lays_out_the_maximum_supported_runtime_mount_depth root_html_block_borders`에서는 깊이 검사와 새 테두리 검사 7개가 통과했다. 이후 [개발 빌드의 깊이 검사와 복구](../c12-4-worker-depth-debug/README.md)에서 스택 초과를 수정했다.
