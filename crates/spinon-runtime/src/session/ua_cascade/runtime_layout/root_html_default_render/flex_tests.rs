@@ -30,6 +30,8 @@ mod image_dimensions;
 mod image_edges;
 #[path = "flex_tests/image_position.rs"]
 mod image_position;
+#[path = "flex_tests/image_ratio.rs"]
+mod image_ratio;
 #[path = "flex_tests/image_sampling.rs"]
 mod image_sampling;
 #[path = "flex_tests/images.rs"]

@@ -55,8 +55,9 @@ pub(super) fn resolve_used_size(
     available_space: Size<AvailableSpace>,
 ) -> Result<UsedReplacedSize, LayoutError> {
     let mut style = input.style;
-    // 영역이 정해지기 전에는 백분율을 auto로 측정한다. 최소 너비 기여분은 0 기준을 유지한다.
-    if input.grid_item {
+    // Grid 또는 명시적 비율이 있는 그림은 기준 크기가 정해지기 전까지 백분율을 auto로 측정한다.
+    // 최소 너비 기여분은 0 기준을 유지한다.
+    if input.grid_item || style.aspect_ratio.is_some() {
         for (size, parent, space, block) in [
             (
                 &mut style.width,

@@ -65,6 +65,33 @@ struct Node {
 }
 
 impl Node {
+    fn prepare_replaced_item(&mut self, parent: &LayoutStyle) {
+        let Some(image) = self.replaced_sizing.as_mut() else {
+            return;
+        };
+        image.grid_item = parent.display == crate::LayoutDisplay::Grid;
+        if image.style.aspect_ratio.is_none() {
+            return;
+        }
+        // 부모가 한 축의 크기를 확정하는 경우에는 원래 비율을 대체 요소 측정에만 남긴다.
+        // Taffy에서 먼저 비율을 적용하면 Flex 분배 전 높이가 고정되거나 Grid 늘이기가 빠진다.
+        let defer = if image.grid_item {
+            image.style.align_self == crate::LayoutAlignSelf::Stretch
+                && image.style.height == crate::LayoutDimension::Auto
+        } else {
+            let cross = match parent.flex_direction {
+                crate::FlexDirection::Row | crate::FlexDirection::RowReverse => image.style.height,
+                crate::FlexDirection::Column | crate::FlexDirection::ColumnReverse => {
+                    image.style.width
+                }
+            };
+            cross == crate::LayoutDimension::Auto
+        };
+        if defer {
+            self.style.disable_aspect_ratio();
+        }
+    }
+
     fn new(
         children: Vec<TaffyNodeId>,
         style: CompactTaffyStyle,
@@ -278,14 +305,12 @@ impl CalcLayoutTree {
                 .get(&external_id)
                 .copied()
                 .unwrap_or_default();
-            if source.style.display == crate::LayoutDisplay::Grid {
+            if matches!(
+                source.style.display,
+                crate::LayoutDisplay::Grid | crate::LayoutDisplay::Flex
+            ) {
                 for &child in &children {
-                    if let Some(image) = nodes
-                        .get_mut(usize::from(child))
-                        .and_then(|node| node.replaced_sizing.as_mut())
-                    {
-                        image.grid_item = true;
-                    }
+                    nodes[usize::from(child)].prepare_replaced_item(&source.style);
                 }
             }
             let replaced_sizing = intrinsic_sizes

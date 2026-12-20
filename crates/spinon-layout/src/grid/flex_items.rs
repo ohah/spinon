@@ -90,7 +90,7 @@ pub(super) fn automatic_height(style: LayoutStyle) -> bool {
 pub(super) fn simple_item(node: &LayoutNode, replaced: bool) -> bool {
     node.style.display == LayoutDisplay::Block
         && node.children.is_empty()
-        && node.style.aspect_ratio.is_none()
+        && (replaced || node.style.aspect_ratio.is_none())
         && [node.style.width, node.style.height].iter().all(|size| {
             matches!(size, LayoutDimension::Fixed(_) | LayoutDimension::Auto)
                 || (replaced && matches!(size, LayoutDimension::Percent(_)))

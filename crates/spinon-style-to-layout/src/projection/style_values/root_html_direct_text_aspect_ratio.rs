@@ -22,14 +22,9 @@ pub(super) fn root_html_direct_text_ratio_nodes(
         let serialized = element.properties.get("aspect-ratio");
         let has_ratio = element.layout_aspect_ratio.is_some()
             || serialized.is_some_and(|value| value != "auto");
-        // 대체 이미지에 남은 auto 비율은 Grid 텍스트의 고정 비율이 아니다.
-        if grid_nodes.html_images.contains(&element.node_id)
-            && element.layout_aspect_ratio.is_none()
-            && serialized.is_some_and(|value| value.starts_with("auto "))
-        {
-            continue;
-        }
-        if !has_ratio {
+        // 이미지의 auto와 퇴화 비율에는 레이아웃 비율이 없다. 원본 크기로 계산한다.
+        let image = grid_nodes.html_images.contains(&element.node_id);
+        if !has_ratio || (image && element.layout_aspect_ratio.is_none()) {
             continue;
         }
         if !has_supported_numeric_ratio(element) {
@@ -39,6 +34,10 @@ pub(super) fn root_html_direct_text_ratio_nodes(
                     .cloned()
                     .unwrap_or_else(|| "missing computed aspect-ratio".to_owned()),
             ));
+        }
+        // 이미지 크기는 대체 요소 계산기가 맡는다. Grid 텍스트의 소유자 수에 넣지 않는다.
+        if image {
+            continue;
         }
         let Some(owner) = grid_nodes.grid_item_owners.get(&element.node_id).copied() else {
             return Err(unsupported_root_html_ratio(

@@ -1,0 +1,72 @@
+C14.6 · 이미지의 CSS 비율과 자연 비율
+기준 커밋 f27e602a82e41eface6802d9f670aafe06db9f47
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.51s
+cargo test --locked -p spinon-runtime --lib --message-format=json -- image_ inline_png c18 aspect_ratio --test-threads=2
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_default_html_presents_decoded_pixels ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_edges_in_three_formatting_contexts ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_keeps_constraints_and_resource_errors ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_matches_chrome_before_and_after_overriding_auto ... ok
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 490 filtered out; finished in 34.04s
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style -p spinon-render --lib -- --test-threads=2
+test result: ok. 626 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+test result: ok. 125 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 315 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+test result: ok. 501 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.08s
+cargo check --locked -p spinon-runtime --features c11-4-grid-track-sizing-fixture-test
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.51s
+node --test --test-concurrency=1 tools/css-reference/flex-*.test.mjs tools/css-reference/image-*.test.mjs tools/css-reference/grid-image-percent.test.mjs
+ℹ tests 127
+ℹ suites 0
+ℹ pass 127
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24360.57125
+
+initial android
+설치 파일 SHA-256 1e0e36d1e5e6622d5711f11c9b32106c5238fd2c0e198b2624a77108c51f1b74
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=32 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=32 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x560 runtime_image_count=20 image_draw_count=20 runtime_text_count=1 glyph_batch_draw_count=1
+
+initial ios
+설치 파일 SHA-256 05c6c20199ed3faded20406378c64279b13115435270f695c0754b2d2d1d8637
+동일한 이름과 시각의 디버그 맵 객체 건너뜀 경고 8건
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=32 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=32 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x555 runtime_image_count=20 image_draw_count=20 runtime_text_count=1 glyph_batch_draw_count=1
+
+changed android
+설치 파일 SHA-256 ae41cb91de90fae217a249fbc4dd6d785001181e013953d3a648053d40bae282
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=32 generation=2 document_revision=3 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=32 environment_revision=0 document_revision=3 render_tree_revision=3 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x584 runtime_image_count=20 image_draw_count=20 runtime_text_count=1 glyph_batch_draw_count=1
+
+changed ios
+설치 파일 SHA-256 05c6c20199ed3faded20406378c64279b13115435270f695c0754b2d2d1d8637
+동일한 이름과 시각의 디버그 맵 객체 건너뜀 경고 8건
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=32 generation=2 document_revision=3 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=32 environment_revision=0 document_revision=3 render_tree_revision=3 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x579 runtime_image_count=20 image_draw_count=20 runtime_text_count=1 glyph_batch_draw_count=1
+
+stock android
+설치 파일 SHA-256 55eca18b9bff8bcc7918d769a163962c0cc25a77cd80f1831ffe82cecfb9d748
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=3 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=3 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x40 runtime_image_count=0 image_draw_count=0 runtime_text_count=1 glyph_batch_draw_count=1
+
+stock ios
+설치 파일 SHA-256 05c6c20199ed3faded20406378c64279b13115435270f695c0754b2d2d1d8637
+동일한 이름과 시각의 디버그 맵 객체 건너뜀 경고 8건
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=3 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=3 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x35 runtime_image_count=0 image_draw_count=0 runtime_text_count=1 glyph_batch_draw_count=1
+
+별도 사본에서 오류 검출 확인
+mutant-draw-count · AssertionError [ERR_ASSERTION]: The input did not match the regular expression /status=0 presented boxes=32 .*runtime_image_c
+mutant-missing · AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+mutant-ratio · AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+mutant-revision · AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+mutant-stale-android · AssertionError [ERR_ASSERTION]: {"bands":[[170,296],[327,366]],"expected":170}
+mutant-stale-ios · AssertionError [ERR_ASSERTION]: {"bands":[[234,378],[414,459]],"expected":234}
+mutant-unchanged · AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:

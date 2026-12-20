@@ -614,6 +614,10 @@ pub(super) fn project_styles(
     for (element_index, element) in snapshot.elements.iter().enumerate() {
         let node = element.node_id;
         let root_html_grid_alignment_enabled = root_html_grid_alignment_nodes.contains(&node);
+        let root_html_image = root_html
+            && grid_nodes
+                .as_ref()
+                .is_some_and(|nodes| nodes.html_images.contains(&node));
         let root_html_grid_item_alignment_enabled =
             root_html_grid_item_alignment_nodes.contains(&node);
         let flex_grid = root_html
@@ -634,6 +638,11 @@ pub(super) fn project_styles(
         });
         let flex_function_rows =
             flex_tracks.is_some_and(|grid| root_html_grid_tracks::has_track_function(&grid.rows));
+        let image_stretch = root_html_image
+            && element
+                .properties
+                .get("align-self")
+                .is_some_and(|v| v == "stretch");
         let cell_baseline = root_html
             && grid_nodes.as_ref().is_some_and(|nodes| {
                 nodes
@@ -667,6 +676,7 @@ pub(super) fn project_styles(
                     flex_intrinsic_columns,
                     flex_function_rows,
                     cell_baseline,
+                    image_stretch,
                     flex_container,
                     flex_item,
                     allow_root_html_grid_item_self_alignment: root_html_grid_item_alignment_enabled,
@@ -958,6 +968,7 @@ pub(super) fn project_styles(
             },
             aspect_ratio: if supports_size_constraints {
                 (snapshot.profile != ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+                    || root_html_image
                     || root_html_direct_text_ratio_nodes.contains(&node))
                 .then(|| element.layout_aspect_ratio.map(|ratio| ratio.ratio))
                 .flatten()
@@ -1028,6 +1039,7 @@ pub(super) fn project_styles(
             align_self: if supports_runtime_flex
                 || flex_item
                 || cell_baseline
+                || image_stretch
                 || root_html_grid_item_alignment_enabled
             {
                 parse_runtime_align_self(node, required(element, "align-self")?)?
@@ -1313,6 +1325,7 @@ pub(super) fn project_styles(
                     GridAlignmentChecks {
                         is_grid_item: true,
                         cell_baseline,
+                        image_stretch,
                         is_replaced_grid_item: supports_grid_image_ratio_transfer
                             && options.allow_c11_4_replaced_grid_item_align_self_start,
                         allow_root_html_grid_alignment: root_html_grid_item_alignment_nodes
@@ -2889,6 +2902,7 @@ struct GridAlignmentChecks {
     flex_intrinsic_columns: bool,
     flex_function_rows: bool,
     cell_baseline: bool,
+    image_stretch: bool,
     is_grid_container: bool,
     is_grid_item: bool,
     is_replaced_grid_item: bool,
@@ -2939,7 +2953,9 @@ fn reject_grid_alignment(
             && !(checks.is_grid_container
                 && property == "align-items"
                 && (value == "start" || checks.grid_baseline))
-            && !(checks.is_grid_item && property == "align-self" && checks.cell_baseline)
+            && !(checks.is_grid_item
+                && property == "align-self"
+                && (checks.cell_baseline || checks.image_stretch))
             && !(checks.is_grid_container
                 && checks.allow_c11_4_grid_text_baseline_fixture
                 && profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
@@ -3061,7 +3077,8 @@ fn reject_root_html_grid_alignment_scope(
         for property in ["align-self", "justify-self"] {
             if let Some(value) = element.properties.get(property)
                 && value != "auto"
-                && !((checks.flex_item || checks.cell_baseline) && property == "align-self")
+                && !((checks.flex_item || checks.cell_baseline || checks.image_stretch)
+                    && property == "align-self")
             {
                 return Err(StyleLayoutError::UnsupportedComputedValue {
                     node: element.node_id,

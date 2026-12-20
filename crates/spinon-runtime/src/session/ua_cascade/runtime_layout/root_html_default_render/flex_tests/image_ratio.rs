@@ -1,0 +1,222 @@
+use super::{prepared_html, render, scene_with_height};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use spinon_core::HostNodeKind;
+
+const HTML: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/css/c14/image-ratio.html"
+));
+const REFERENCE: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/css/references/image-ratio.json"
+));
+
+#[test]
+fn image_ratio_default_html_presents_decoded_pixels() {
+    let result = render(HTML);
+    assert_eq!(
+        result.state,
+        crate::RuntimeLayoutState::Ready,
+        "{:?}",
+        result.error
+    );
+    let scene = result.completed.unwrap().render_snapshot.clone().unwrap();
+    assert_eq!(scene.images().len(), 20);
+}
+
+#[test]
+fn image_ratio_matches_chrome_before_and_after_overriding_auto() {
+    let expected: Value = serde_json::from_str(REFERENCE).unwrap();
+    assert_eq!(
+        expected["inputSha256"],
+        Sha256::digest(HTML.as_bytes())
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+    );
+    let changed = HTML.replacen("aspect-ratio:auto 2 / 1", "aspect-ratio:1 / 1", 1);
+    for (html, key) in [
+        (HTML, "initial"),
+        (changed.as_str(), "changed"),
+        (HTML, "initial"),
+    ] {
+        let (doc, root, styles, prepared) = prepared_html(html, 780.);
+        let output = spinon_style_to_layout::compute_root_html_layout_with_resources(
+            &doc,
+            root,
+            styles.clone(),
+            styles.viewport,
+            prepared.resources().unwrap(),
+        )
+        .unwrap();
+        let scene = scene_with_height(html, 780.);
+        let nodes = styles.elements.iter().filter(|style| {
+            let Some(handle) = prepared.node_handles.get(&style.node_id) else {
+                return false;
+            };
+            matches!(doc.node(*handle).unwrap().kind(), HostNodeKind::Element(el) if matches!(el.local_name(), "img" | "div"))
+        }).collect::<Vec<_>>();
+        let frames = expected[key].as_array().unwrap();
+        assert_eq!(nodes.len(), 29);
+        assert_eq!(frames.len(), nodes.len());
+        let mut count = 0;
+        for (i, (style, item)) in nodes.iter().zip(frames).enumerate() {
+            let [x, y, width, height]: [f32; 4] =
+                serde_json::from_value(item["box"].clone()).unwrap();
+            let layout = output.layout.frames[&style.node_id];
+            assert_eq!(
+                [layout.x, layout.y, layout.width, layout.height],
+                [x, y, width, height],
+                "{key} 위치 {i}"
+            );
+            if let Some(ratio) = item["ratio"].as_str() {
+                count += 1;
+                let im = scene
+                    .images()
+                    .iter()
+                    .find(|im| im.node_id() == style.node_id)
+                    .unwrap();
+                assert_eq!(style.properties["aspect-ratio"], ratio, "{key} 비율 {i}");
+                assert_eq!((im.width(), im.height()), (24, 16));
+                assert!(im.source().matches(scene.key()));
+                let frame = scene
+                    .boxes()
+                    .iter()
+                    .find(|b| b.node_id() == style.node_id)
+                    .unwrap()
+                    .frame_css_px();
+                assert_eq!(
+                    [frame.x(), frame.y(), frame.width(), frame.height()],
+                    [x, y, width, height],
+                    "{key} 그림 {i}"
+                );
+                assert_eq!(
+                    scene
+                        .hit_test_css_point(x + width - 1., y + height - 1.)
+                        .unwrap()
+                        .node_id(),
+                    style.node_id
+                );
+                if i == 18 {
+                    let object = im.object_rect_css_px(frame).unwrap();
+                    assert_eq!(
+                        [object.x(), object.y(), object.width(), object.height()],
+                        [x, y + 12., 72., 48.]
+                    );
+                }
+            }
+        }
+        assert_eq!(count, 20);
+    }
+}
+
+const CASES: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/css/references/image-ratio-cases.json"
+));
+
+#[test]
+fn image_ratio_edges_in_three_formatting_contexts() {
+    let cases: Vec<Value> = serde_json::from_str(CASES).unwrap();
+    assert_eq!(cases.len(), 288);
+    let png = HTML
+        .split_once("src=\"")
+        .unwrap()
+        .1
+        .split('"')
+        .next()
+        .unwrap();
+    let head = HTML.split_once("<body>").unwrap().0;
+    let mut errors = Vec::new();
+    for (i, item) in cases.iter().enumerate() {
+        let layout = item["layout"].as_str().unwrap();
+        let size = item["size"].as_str().unwrap();
+        let ratio = item["ratio"].as_str().unwrap();
+        let grid = if layout == "grid" {
+            "grid-template-columns:120px;grid-template-rows:96px;"
+        } else {
+            ""
+        };
+        let settings = match layout {
+            "block" | "grid" => format!("display:{layout}"),
+            _ => format!(
+                "display:flex;align-items:flex-start;flex-direction:{}",
+                if layout == "flex" { "row" } else { layout }
+            ),
+        };
+        let container = format!("{settings};width:120px;height:96px;{grid}");
+        let html = format!(
+            r#"{head}<body><div class="row"><div style="{container}"><img src="{png}" style="{size};aspect-ratio:{ratio}"></div></div><main id="app">Spinon</main></body></html>"#
+        );
+        let (doc, root, styles, prepared) = prepared_html(&html, 780.);
+        let result = spinon_style_to_layout::compute_root_html_layout_with_resources(
+            &doc,
+            root,
+            styles.clone(),
+            styles.viewport,
+            prepared.resources().unwrap(),
+        );
+        let img = styles.elements.iter().find(|s| prepared.node_handles.get(&s.node_id).is_some_and(|h|
+            matches!(doc.node(*h).unwrap().kind(), HostNodeKind::Element(el) if el.local_name()=="img"))).unwrap();
+        let expected: [f32; 2] = serde_json::from_value(item["box"].clone()).unwrap();
+        let key = format!("{i} {layout} {size} {ratio}");
+        let output = match result {
+            Ok(v) => v,
+            Err(e) => {
+                errors.push(format!("{key} {e:?}"));
+                continue;
+            }
+        };
+        let frame = output.layout.frames[&img.node_id];
+        let actual = [frame.width, frame.height];
+        if !actual
+            .iter()
+            .zip(expected)
+            .all(|(a, b)| (a - b).abs() <= 1. / 64.)
+            || img.properties["aspect-ratio"] != item["computed"]
+        {
+            errors.push(format!(
+                "{key} {:?} {:?} -> {actual:?} {:?}",
+                expected, item["computed"], img.properties["aspect-ratio"]
+            ));
+        }
+    }
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+}
+
+#[test]
+fn image_ratio_keeps_constraints_and_resource_errors() {
+    let head = HTML.split_once("<body>").unwrap().0;
+    let png = HTML
+        .split_once("src=\"")
+        .unwrap()
+        .1
+        .split('"')
+        .next()
+        .unwrap();
+    for (tag, src, rule, error) in [
+        ("div", "", "", "unsupported_computed_value"),
+        ("img", png, "max-height:15px", "layout_failed"),
+        ("img", png, "min-width:30px", "layout_failed"),
+        ("img", "x", "", "unsupported_root_html_image_source"),
+        (
+            "img",
+            "data:image/png;base64,AAAA",
+            "",
+            "invalid_root_html_png",
+        ),
+    ] {
+        let close = if tag == "div" { "</div>" } else { "" };
+        let html = format!(
+            r#"{head}<body><div class="row"><{tag} src="{src}" style="width:64px;aspect-ratio:2;{rule}">{close}</div><main id="app">Spinon</main></body></html>"#
+        );
+        let result = render(&html);
+        assert!(result.completed.is_none(), "{tag} {rule}");
+        let failure = result.error.unwrap();
+        assert_eq!(failure.code, error, "{tag} {rule} {failure:?}");
+        if error == "layout_failed" {
+            assert!(failure.property.unwrap().contains("aspect-ratio"));
+        }
+    }
+}
