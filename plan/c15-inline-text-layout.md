@@ -5,6 +5,22 @@
 **연결:** C19.3 text painter는 C15/C16 결과를 소비하기 전 완료할 수 없다.<br>
 **사전 관찰:** [C15.1 Chrome 155 비교 입력·값·화면](../spec/internal/evidence/c15-inline-text-precomparison-2026-10-17/README.md) · [C15.2 중첩 inline·line box·anonymous block 기준](../spec/internal/evidence/c15-2-inline-text-precomparison-2026-10-17/README.md)
 
+## 부모 단락과 자식 텍스트
+
+2026-12-20에 [문서 수집 검사](../crates/spinon-layout/src/c15_text_layout_tests/host_document/text_ownership.rs)를 보강했다. 같은 `span`의 표시 방식만 바꿔 [텍스트 소유권 계약](../spec/internal/0070-c15-1-inline-text-layout.md)을 확인한다.
+
+| 직접 자식의 표시 방식 | 부모 단락의 처리 |
+| --- | --- |
+| 인라인 | 자식의 텍스트를 원본 순서대로 수집하고 인라인 조상을 보존한다. |
+| Block 또는 Grid | 자식 앞뒤의 텍스트를 두 단락으로 나눈다. 별도 수집되지 않은 자식의 표시 텍스트가 있으면 해당 텍스트 노드를 보고한다. |
+| Flex 또는 FlowRoot | 이 단락 수집 경로에서는 자식의 표시 방식을 지원하지 않으므로 부모 단락을 보고한다. |
+
+자식 안의 텍스트만 분리한 뒤 부모 단락과 자식의 순서를 검사한다. 변경 전 스냅샷을 다시 읽어 같은 텍스트 노드에서 오류가 발생하는지도 확인한다. 이 검사는 호스트의 레이아웃 입력 변환까지만 다룬다.
+
+```sh
+cargo test --locked -p spinon-layout --lib -- c15_text_layout_tests::host_document
+```
+
 ## 목표
 
 HostDocument의 실제 text node와 inline element를 CSS inline formatting context로 정규화하고, 선택한 font로 Unicode text를 shaping한 결과를 줄 상자·baseline·inline fragment·glyph position으로 연결한다. 이를 Block layout의 실제 available inline-size에 연결하고 렌더 snapshot으로 전달한다. 글자 수에 고정 폭을 곱하는 measure, 공백을 ASCII 문자로 대체하는 measure, line count를 추정하는 measure는 허용하지 않는다.

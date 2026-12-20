@@ -124,9 +124,18 @@ fn host_text_fixture() -> (
     (document, root, paragraph, span, hidden_span, direct_before)
 }
 
-#[test]
-fn host_document_collects_direct_text_and_inherited_spans_in_source_order() {
-    let (mut document, root, paragraph, span, hidden_span, direct_before) = host_text_fixture();
+#[path = "host_document/text_ownership.rs"]
+mod text_ownership;
+
+fn text_styles(
+    root: HostNodeHandle,
+    paragraph: HostNodeHandle,
+    span: HostNodeHandle,
+    hidden_span: HostNodeHandle,
+) -> (
+    BTreeMap<NodeId, LayoutStyle>,
+    BTreeMap<NodeId, ParagraphStyle>,
+) {
     let styles = BTreeMap::from([
         (
             root.id(),
@@ -177,6 +186,13 @@ fn host_document_collects_direct_text_and_inherited_spans_in_source_order() {
             ..ParagraphStyle::default()
         },
     )]);
+    (styles, paragraph_styles)
+}
+
+#[test]
+fn host_document_collects_direct_text_and_inherited_spans_in_source_order() {
+    let (mut document, root, paragraph, span, hidden_span, direct_before) = host_text_fixture();
+    let (styles, paragraph_styles) = text_styles(root, paragraph, span, hidden_span);
     let snapshot = document.snapshot();
     let input = LayoutInput::from_host_document_with_text_paragraphs(
         &snapshot,
@@ -280,37 +296,6 @@ fn host_document_collects_direct_text_and_inherited_spans_in_source_order() {
                     height: 80.0,
                 },
                 &rejected_styles,
-                &paragraph_styles,
-                StyleRevision::INITIAL,
-                EnvironmentRevision::INITIAL,
-            ),
-            Err(crate::LayoutError::UnsupportedTextParagraph { node, .. })
-                if node == paragraph.id()
-        ));
-    }
-
-    for display in [
-        LayoutDisplay::Flex,
-        LayoutDisplay::Grid,
-        LayoutDisplay::FlowRoot,
-    ] {
-        let mut non_inline_display_styles = styles.clone();
-        non_inline_display_styles.insert(
-            span.id(),
-            LayoutStyle {
-                display,
-                ..LayoutStyle::default()
-            },
-        );
-        assert!(matches!(
-            LayoutInput::from_host_document_with_text_paragraphs(
-                &snapshot,
-                root,
-                Viewport {
-                    width: 100.0,
-                    height: 80.0,
-                },
-                &non_inline_display_styles,
                 &paragraph_styles,
                 StyleRevision::INITIAL,
                 EnvironmentRevision::INITIAL,
