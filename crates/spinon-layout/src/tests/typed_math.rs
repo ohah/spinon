@@ -174,7 +174,14 @@ fn unknown_taffy_handle_is_recorded_instead_of_dereferenced() {
         text_paragraphs: Default::default(),
     };
     let index = BTreeMap::from([(root, 0)]);
-    let mut tree = CalcLayoutTree::new(&input, &index, &[root], None, None).unwrap();
+    let mut tree = CalcLayoutTree::new(
+        &input,
+        &index,
+        &[root],
+        crate::intrinsic_size::IntrinsicInputs::Standard(None),
+        None,
+    )
+    .unwrap();
 
     assert_eq!(
         <CalcLayoutTree as taffy::LayoutPartialTree>::resolve_calc_value(

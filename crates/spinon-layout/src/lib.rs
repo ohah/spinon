@@ -274,7 +274,7 @@ pub struct TaffyLayoutEngine;
 
 fn validate(
     input: &LayoutInput,
-    intrinsic_size_nodes: &BTreeSet<NodeId>,
+    intrinsic: intrinsic_size::IntrinsicInputs<'_>,
 ) -> Result<BTreeMap<NodeId, usize>, LayoutError> {
     if !input.viewport.width.is_finite()
         || !input.viewport.height.is_finite()
@@ -372,7 +372,7 @@ fn validate(
     validate_positioning(input, &index)?;
     validate_css_math_bindings(input)?;
     let definite_axes = validate_spacing_percentage_bases(input, &index)?;
-    grid::validate_grid_layout(input, &index, &definite_axes, intrinsic_size_nodes)?;
+    grid::validate_grid_layout(input, &index, &definite_axes, intrinsic)?;
 
     Ok(index)
 }

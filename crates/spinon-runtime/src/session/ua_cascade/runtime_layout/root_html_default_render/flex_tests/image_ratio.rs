@@ -12,6 +12,15 @@ const REFERENCE: &str = include_str!(concat!(
     "/../../tests/fixtures/css/references/image-ratio.json"
 ));
 
+const LIMITED_HTML: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/css/c14/image-ratio-limits.html"
+));
+const LIMITED_REFERENCE: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/css/references/image-ratio-limits.json"
+));
+
 #[test]
 fn image_ratio_default_html_presents_decoded_pixels() {
     let result = render(HTML);
@@ -27,19 +36,38 @@ fn image_ratio_default_html_presents_decoded_pixels() {
 
 #[test]
 fn image_ratio_matches_chrome_before_and_after_overriding_auto() {
-    let expected: Value = serde_json::from_str(REFERENCE).unwrap();
+    compare_scene(
+        HTML,
+        REFERENCE,
+        "aspect-ratio:auto 2 / 1",
+        "aspect-ratio:1 / 1",
+    );
+}
+
+#[test]
+fn image_ratio_limits_follow_changes_in_height() {
+    compare_scene(
+        LIMITED_HTML,
+        LIMITED_REFERENCE,
+        "width:72px;aspect-ratio:2;max-height:36px",
+        "width:72px;aspect-ratio:2;min-height:60px",
+    );
+}
+
+fn compare_scene(initial: &str, reference: &str, from: &str, to: &str) {
+    let expected: Value = serde_json::from_str(reference).unwrap();
     assert_eq!(
         expected["inputSha256"],
-        Sha256::digest(HTML.as_bytes())
+        Sha256::digest(initial.as_bytes())
             .iter()
             .map(|b| format!("{b:02x}"))
             .collect::<String>()
     );
-    let changed = HTML.replacen("aspect-ratio:auto 2 / 1", "aspect-ratio:1 / 1", 1);
+    let changed = initial.replacen(from, to, 1);
     for (html, key) in [
-        (HTML, "initial"),
+        (initial, "initial"),
         (changed.as_str(), "changed"),
-        (HTML, "initial"),
+        (initial, "initial"),
     ] {
         let (doc, root, styles, prepared) = prepared_html(html, 780.);
         let output = spinon_style_to_layout::compute_root_html_layout_with_resources(
@@ -118,8 +146,23 @@ const CASES: &str = include_str!(concat!(
 
 #[test]
 fn image_ratio_edges_in_three_formatting_contexts() {
-    let cases: Vec<Value> = serde_json::from_str(CASES).unwrap();
-    assert_eq!(cases.len(), 288);
+    compare_sizes(CASES, 288);
+}
+
+#[test]
+fn image_ratio_limits_in_block_grid_and_flex() {
+    compare_sizes(
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/fixtures/css/references/image-ratio-limits-cases.json"
+        )),
+        1200,
+    );
+}
+
+fn compare_sizes(json: &str, count: usize) {
+    let cases: Vec<Value> = serde_json::from_str(json).unwrap();
+    assert_eq!(cases.len(), count);
     let png = HTML
         .split_once("src=\"")
         .unwrap()
@@ -157,8 +200,12 @@ fn image_ratio_edges_in_three_formatting_contexts() {
             styles.viewport,
             prepared.resources().unwrap(),
         );
-        let img = styles.elements.iter().find(|s| prepared.node_handles.get(&s.node_id).is_some_and(|h|
-            matches!(doc.node(*h).unwrap().kind(), HostNodeKind::Element(el) if el.local_name()=="img"))).unwrap();
+        let img = styles.elements.iter().find(|s| {
+            let Some(handle) = prepared.node_handles.get(&s.node_id) else {
+                return false;
+            };
+            matches!(doc.node(*handle).unwrap().kind(), HostNodeKind::Element(el) if el.local_name() == "img")
+        }).unwrap();
         let expected: [f32; 2] = serde_json::from_value(item["box"].clone()).unwrap();
         let key = format!("{i} {layout} {size} {ratio}");
         let output = match result {
@@ -186,6 +233,59 @@ fn image_ratio_edges_in_three_formatting_contexts() {
 }
 
 #[test]
+fn image_ratio_limits_require_complete_image_metadata() {
+    let html = LIMITED_HTML.replace(
+        "width:72px;aspect-ratio:2;max-height:36px",
+        "width:72px;height:32px;aspect-ratio:2;min-height:36px",
+    );
+    let (doc, root, styles, prepared) = prepared_html(&html, 780.);
+    let mut resources = prepared.resources().unwrap();
+    let sizes = resources.intrinsic_sizes.take().unwrap();
+    let viewport = styles.viewport;
+    let first = *sizes.sizes().keys().next().unwrap();
+    for pending in [false, true] {
+        let entries = sizes.sizes().iter().filter_map(|(&node, &size)| {
+            if node != first {
+                Some((node, size))
+            } else if pending {
+                Some((node, spinon_layout::LayoutIntrinsicSize::new(0., 0.)))
+            } else {
+                None
+            }
+        });
+        let mut resources = prepared.resources().unwrap();
+        resources.intrinsic_sizes = Some(
+            spinon_layout::LayoutIntrinsicSizeSnapshot::new(
+                sizes.source(),
+                sizes.revision(),
+                entries,
+            )
+            .unwrap(),
+        );
+        let error = spinon_style_to_layout::compute_root_html_layout_with_resources(
+            &doc,
+            root,
+            styles.clone(),
+            viewport,
+            resources,
+        )
+        .unwrap_err();
+        let spinon_style_to_layout::StyleLayoutError::Layout(error) = error else {
+            panic!("이미지 크기 오류가 필요합니다 {error:?}");
+        };
+        if pending {
+            assert!(
+                matches!(error, spinon_layout::LayoutError::UnsupportedIntrinsicSizing { node, .. } if node == first)
+            );
+        } else {
+            assert!(
+                matches!(error, spinon_layout::LayoutError::MissingIntrinsicSize(node) if node == first)
+            );
+        }
+    }
+}
+
+#[test]
 fn image_ratio_keeps_constraints_and_resource_errors() {
     let head = HTML.split_once("<body>").unwrap().0;
     let png = HTML
@@ -197,8 +297,8 @@ fn image_ratio_keeps_constraints_and_resource_errors() {
         .unwrap();
     for (tag, src, rule, error) in [
         ("div", "", "", "unsupported_computed_value"),
-        ("img", png, "max-height:15px", "layout_failed"),
-        ("img", png, "min-width:30px", "layout_failed"),
+        ("img", png, "max-height:50%", "layout_failed"),
+        ("img", png, "min-width:30%", "layout_failed"),
         ("img", "x", "", "unsupported_root_html_image_source"),
         (
             "img",

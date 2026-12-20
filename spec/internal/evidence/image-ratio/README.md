@@ -17,7 +17,7 @@
 
 - 기준 커밋 `f27e602a8`은 이미지의 숫자 비율을 Grid 안의 직접 텍스트 조건으로 검사해 거부했다. [이미지를 구분](../../../../crates/spinon-style-to-layout/src/projection/style_values/root_html_direct_text_aspect_ratio.rs)한 뒤에도 [Grid 자식 검사](../../../../crates/spinon-layout/src/grid/flex_items.rs)가 고정 크기를 요구했다. 이미지에만 비율을 전달하고 일반 요소의 거부 동작을 유지했다.
 - 가로 120px인 Flex에서 비율이 2 대 1인 이미지를 줄일 때 172 × 86px, 늘릴 때 120 × 18px가 나왔다. [Flex 분배 후 자동 축을 계산](../../../../crates/spinon-layout/src/calc_tree.rs)해 두 경우 모두 Chrome의 120 × 60px와 일치했다. Grid의 명시적 늘이기와 [기준이 미정인 백분율](../../../../crates/spinon-layout/src/calc_tree/replaced_sizing.rs)도 확인했다.
-- [런타임 검사](../../../../crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render/flex_tests/image_ratio.rs)는 29개 요소의 위치·크기, 그림 20개의 계산 비율·원본 크기·그리기 상자·터치 영역을 초기 → 변경 → 초기 입력으로 비교한다. 각 입력은 새 문서에서 계산했다. 잘못된 주소, 손상된 PNG, 일반 요소의 미지원 비율, 이미지에 지정한 최소 너비 또는 최대 높이와 숫자 비율의 조합은 오류를 내고 장면을 제출하지 않는다.
+- [런타임 검사](../../../../crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render/flex_tests/image_ratio.rs)는 29개 요소의 위치·크기, 그림 20개의 계산 비율·원본 크기·그리기 상자·터치 영역을 초기 → 변경 → 초기 입력으로 비교한다. 각 입력은 새 문서에서 계산했다. 잘못된 주소, 손상된 PNG, 일반 요소의 미지원 비율은 오류를 내고 장면을 제출하지 않는다. C14.6에서 거부하던 이미지의 최소·최대 길이와 숫자 비율 조합은 [C14.7](../image-ratio-limits/README.md)에서 지원한다.
 - [추가 288개 조건](../../../../tests/fixtures/css/references/image-ratio-cases.json)은 Block, Grid, Flex 네 방향에서 각각 48개다. 줄임·늘림, 자동 크기, 백분율, 0인 축, 분수, 여백과 테두리의 조합을 포함한다. 호스트 Rust 계산과 Chrome에서 얻은 크기의 차이는 1/64 CSS px 이내이고 비율 문자열은 일치했다.
 
 ## 재현 방법

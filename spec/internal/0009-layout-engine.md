@@ -42,9 +42,9 @@ let output = TaffyLayoutEngine.compute_with_intrinsic_size_snapshot(&input, &mea
 assert_eq!(output.revision.intrinsic_size(), measurements.revision());
 ```
 
-`spinon-style-to-layout`의 snapshot overload는 선택 HostDocument 하위 트리에서 HTML namespace `img`만 허용하고 보이는 이미지의 auto 축에 metadata entry를 요구합니다. 부분 auto 축은 natural/preferred ratio와 min/max로 계산하고, 성공 metadata가 비어 있으면 `300×150` 기본 객체 크기를 사용합니다. natural ratio min/max는 CSS 2.2의 10개 constraint violation 조합으로 계산하며 numeric `aspect-ratio`는 `box-sizing` 기준 상자에 ratio를 적용합니다. Flex의 자식 측정 경계에도 지정 축, ratio transfer, min/max 결과를 전달해 natural auto-axis 크기가 최종 used size로 오인되지 않게 합니다. ratio만 있는 auto/auto intrinsic contribution, `aspect-ratio:auto <ratio>`, authored `aspect-ratio`와 min/max 조합, percentage/calc width·height·min/max·padding은 거부합니다. 고정 크기 이미지는 자연 metadata가 있어도 크기 결과에 사용하지 않습니다. `display:none` 또는 숨겨진 조상 아래에 있는 이미지는 측정을 요구하지 않습니다. layout leaf에는 Taffy `item_is_replaced`와 custom used-size 결과를 함께 전달해 Taffy의 상이한 ratio 보정이 계산 결과를 덮지 않게 합니다.
+기본 HTML과 분리된 기존 `spinon-style-to-layout`의 snapshot overload는 선택 HostDocument 하위 트리에서 HTML namespace `img`만 허용하고 보이는 이미지의 auto 축에 metadata entry를 요구합니다. 부분 auto 축은 natural/preferred ratio와 min/max로 계산하고, 성공 metadata가 비어 있으면 `300×150` 기본 객체 크기를 사용합니다. natural ratio min/max는 CSS 2.2의 10개 constraint violation 조합으로 계산하며 numeric `aspect-ratio`는 `box-sizing` 기준 상자에 ratio를 적용합니다. Flex의 자식 측정 경계에도 지정 축, ratio transfer, min/max 결과를 전달해 natural auto-axis 크기가 최종 used size로 오인되지 않게 합니다. ratio만 있는 auto/auto intrinsic contribution, `aspect-ratio:auto <ratio>`, authored `aspect-ratio`와 min/max 조합, percentage/calc width·height·min/max·padding은 거부합니다. 고정 크기 이미지는 자연 metadata가 있어도 크기 결과에 사용하지 않습니다. `display:none` 또는 숨겨진 조상 아래에 있는 이미지는 측정을 요구하지 않습니다. layout leaf에는 Taffy `item_is_replaced`와 custom used-size 결과를 함께 전달해 Taffy의 상이한 ratio 보정이 계산 결과를 덮지 않게 합니다.
 
-제품 runtime에서 이 API에 값을 전달하는 resource owner는 아직 없습니다. U05.1의 고정 PNG decoder는 제한된 fixture 입력이며, C14.1/C14.2 opt-in 앱 fixture는 고정 PNG를 snapshot 경로에 전달해 Chrome oracle과 비교합니다. 이 fixture route는 제품 network/decode/cache, 비동기 replacement, 재계산 scheduling 또는 제품 앱 runtime 연결을 구현하지 않습니다. [C14.2 양 플랫폼 실행·기본/opt-in 경계](evidence/c14-2-live-v8-runtime-2026-10-16/README.md)를 참고하세요.
+기본 HTML 앱의 정적 PNG에는 [별도 이미지 입력](#기본-html-이미지의-크기-제한)을 사용합니다. U05.1의 고정 PNG decoder는 제한된 fixture 입력이며, C14.1/C14.2 opt-in 앱 fixture는 고정 PNG를 snapshot 경로에 전달해 Chrome oracle과 비교합니다. 이 fixture route는 제품 network/decode/cache, 비동기 replacement, 재계산 scheduling 또는 제품 앱 runtime 연결을 구현하지 않습니다. [C14.2 양 플랫폼 실행·기본/opt-in 경계](evidence/c14-2-live-v8-runtime-2026-10-16/README.md)를 참고하세요.
 
 HostDocument 입력은 `HostDocumentSnapshot`, 해당 snapshot에 속한 HostRoot 직속 요소 handle, 같은 요소 하위 트리의 스타일 맵을 받습니다. HostDocument 원본의 generation·node ID·자식 순서·revision은 그대로 유지합니다. 이 변환은 CSS cascade 결과를 만들지 않으며 `LayoutStyle`은 여전히 호출자가 전달합니다.
 
@@ -86,6 +86,20 @@ assert_eq!(output.revision, input.revision());
 C14.3 내부 candidate는 보이는 연결 HTML namespace `img` leaf의 intrinsic snapshot에서 자연 content size·ratio를 읽는다. `min-content`/`max-content`는 자연 content contribution을 사용하며 `fit-content` keyword는 intrinsic contribution과 available space 및 min/max constraint를 결합한다. image 자신의 border-box sizing에서는 자연 content size에 padding/border를 더하고, explicit border-box length/percentage에는 edge를 한 번 뺀다. 이 구별은 Chrome 155 `border-box-min-content` 대조에 고정되어 있다. 일반 Block, definite 단일 줄 Flex item, definite fixed-track Grid item에서 percentage width/height만 허용한다. cyclic percentage는 `min-content` Block parent 하나와 직접 자식 `img { width: <percentage>; height:auto }` 형태로 한정한다. `fit-content(<length-percentage>)`와 다른 intrinsic keyword 배치는 `UnsupportedIntrinsicSizing`으로 실패하며 `auto`/0으로 대체하지 않는다. 상세 14-case oracle, simulator runtime과 기본/opt-in artifact 경계는 [C14.3 실행 근거](evidence/c14-3-image-intrinsic-contributions-runtime-2026-10-16/README.md)에 둔다.
 
 입력에는 중복 ID, 없는 자식, 중복 자식, 복수 부모, 루트의 부모, 고립 노드와 순환을 허용하지 않습니다. `LayoutInput` 필드는 외부에서 바꿀 수 없고 `from_tree` 또는 `from_host_document`가 코어 snapshot을 투영합니다. 엔진은 Taffy에 전달하기 전에 연결 그래프와 계산 스타일을 검증합니다.
+
+### 기본 HTML 이미지의 크기 제한
+
+[기본 HTML 계약](0081-c04-12-root-html-default-runtime.md#이미지-비율과-크기-제한)에서 디코드된 정적 PNG와 같은 문서의 텍스트 입력이 있으면 `spinon-style-to-layout`이 `TaffyLayoutEngine::compute_with_root_html_images`를 호출합니다. 내부 입력 계약은 `0.1.0`입니다.
+
+```rust
+let layout = TaffyLayoutEngine.compute_with_root_html_images(
+    &input, &intrinsic_sizes, &text_engine,
+)?;
+```
+
+- `input`은 `LayoutInput`, `intrinsic_sizes`는 `LayoutIntrinsicSizeSnapshot`, `text_engine`은 `TextLayoutEngine`입니다. 기존과 같은 `Result<LayoutOutput, LayoutError>`를 반환합니다. 측정값의 출처와 리비전 검사는 그대로 적용합니다.
+- 상위 계층은 HTML 이미지에만 자연 크기를 연결합니다. [입력 구분](../../crates/spinon-layout/src/intrinsic_size.rs)은 디코드한 두 축이 모두 유한한 양수인 경우만 비율과 크기 제한의 결합을 허용합니다. 고정 길이의 제한은 [상자 계산](../../crates/spinon-layout/src/calc_tree/replaced_sizing/constraints.rs)을 따릅니다. 기존 측정 API를 호출하는 경우에는 Grid 트랙 전용 입력 밖에서 숫자 비율과 제한을 함께 쓰면 기존 오류를 유지합니다.
+- 비율과 크기 제한을 지정한 보이는 이미지에 측정값이 없으면 스타일 변환은 `MissingIntrinsicSize`를 반환합니다. 미완료 크기라면 레이아웃 계산이 `UnsupportedIntrinsicSizing`으로 거부합니다. 문서가 다르면 `IntrinsicSizeSourceMismatch`가 발생합니다. 오류가 발생한 장면을 화면에 제출하지 않습니다. [실행 기록](evidence/image-ratio-limits/README.md)에서 지원 범위를 확인할 수 있습니다.
 
 ## 출력 계약
 

@@ -48,6 +48,38 @@ impl LayoutIntrinsicSize {
     }
 }
 
+/// 기본 HTML에서는 상위 계층이 이미지 요소와 측정 출처를 검사한 뒤에만
+/// 해석된 크기 제한을 적용한다. 다른 측정 API의 허용 범위는 유지한다.
+#[derive(Clone, Copy)]
+pub(super) enum IntrinsicInputs<'a> {
+    Standard(Option<&'a LayoutIntrinsicSizeSnapshot>),
+    RootHtml(&'a LayoutIntrinsicSizeSnapshot),
+}
+
+impl<'a> IntrinsicInputs<'a> {
+    pub(super) fn snapshot(self) -> Option<&'a LayoutIntrinsicSizeSnapshot> {
+        match self {
+            Self::Standard(snapshot) => snapshot,
+            Self::RootHtml(snapshot) => Some(snapshot),
+        }
+    }
+
+    pub(super) fn contains(self, node: &NodeId) -> bool {
+        self.snapshot().is_some_and(|s| s.sizes.contains_key(node))
+    }
+
+    pub(super) fn decoded_image(self, node: NodeId) -> bool {
+        let Self::RootHtml(snapshot) = self else {
+            return false;
+        };
+        snapshot.sizes.get(&node).is_some_and(|size| {
+            [size.width, size.height]
+                .into_iter()
+                .all(|axis| axis.is_some_and(|v| v.is_finite() && v > 0.))
+        })
+    }
+}
+
 /// 같은 layout source의 replaced-resource natural metadata와 revision을 묶은 immutable 입력입니다.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LayoutIntrinsicSizeSnapshot {

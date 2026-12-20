@@ -22,10 +22,11 @@ use self::intrinsic_measurements::GridItemIntrinsicMetadata;
 use self::replaced_sizing::{ReplacedSizingInput, resolve_used_size};
 use crate::{
     LayoutCalcId, LayoutCssMathValue, LayoutError, LayoutInput, LayoutIntrinsicMeasurementSource,
-    LayoutIntrinsicSize, LayoutPosition, LayoutStyle, PositionedContainingBlockOwner,
-    RootSizingPolicy, TextFlowItem, TextParagraphInput,
+    LayoutPosition, LayoutStyle, PositionedContainingBlockOwner, RootSizingPolicy, TextFlowItem,
+    TextParagraphInput,
     compact_taffy_style::CompactTaffyStyle,
     grid_placement::normalize_grid_layout,
+    intrinsic_size::IntrinsicInputs,
     positioning::collect_positioned_owners,
     taffy_style::{to_taffy_style, viewport_block_containing_style},
 };
@@ -87,7 +88,9 @@ impl Node {
             };
             cross == crate::LayoutDimension::Auto
         };
-        if defer {
+        // Taffy는 두 축이 지정된 경우에도 제한을 반대 축에 전이한다.
+        // 기본 HTML 이미지만 직접 계산하고 Grid 트랙 측정에는 비율을 남긴다.
+        if defer || image.has_html_size_limits() {
             self.style.disable_aspect_ratio();
         }
     }
@@ -143,14 +146,14 @@ impl CalcLayoutTree {
         input: &LayoutInput,
         index: &BTreeMap<SpinonNodeId, usize>,
         postorder: &[SpinonNodeId],
-        intrinsic_sizes: Option<&BTreeMap<SpinonNodeId, LayoutIntrinsicSize>>,
+        intrinsic: IntrinsicInputs<'_>,
         text_layout_engine: Option<&TextLayoutEngine>,
     ) -> Result<Self, LayoutError> {
         Self::new_with_inset_mode(
             input,
             index,
             postorder,
-            intrinsic_sizes,
+            intrinsic,
             false,
             text_layout_engine,
         )
@@ -160,24 +163,17 @@ impl CalcLayoutTree {
         input: &LayoutInput,
         index: &BTreeMap<SpinonNodeId, usize>,
         postorder: &[SpinonNodeId],
-        intrinsic_sizes: Option<&BTreeMap<SpinonNodeId, LayoutIntrinsicSize>>,
+        intrinsic: IntrinsicInputs<'_>,
         text_layout_engine: Option<&TextLayoutEngine>,
     ) -> Result<Self, LayoutError> {
-        Self::new_with_inset_mode(
-            input,
-            index,
-            postorder,
-            intrinsic_sizes,
-            true,
-            text_layout_engine,
-        )
+        Self::new_with_inset_mode(input, index, postorder, intrinsic, true, text_layout_engine)
     }
 
     fn new_with_inset_mode(
         input: &LayoutInput,
         index: &BTreeMap<SpinonNodeId, usize>,
         postorder: &[SpinonNodeId],
-        intrinsic_sizes: Option<&BTreeMap<SpinonNodeId, LayoutIntrinsicSize>>,
+        intrinsic: IntrinsicInputs<'_>,
         flow_only: bool,
         text_layout_engine: Option<&TextLayoutEngine>,
     ) -> Result<Self, LayoutError> {
@@ -313,13 +309,15 @@ impl CalcLayoutTree {
                     nodes[usize::from(child)].prepare_replaced_item(&source.style);
                 }
             }
-            let replaced_sizing = intrinsic_sizes
-                .and_then(|sizes| sizes.get(&external_id).copied())
+            let replaced_sizing = intrinsic
+                .snapshot()
+                .and_then(|snapshot| snapshot.sizes().get(&external_id).copied())
                 .map(|natural| ReplacedSizingInput {
                     node: external_id,
                     style: source.style,
                     natural,
                     grid_item: false,
+                    root_html_image: matches!(intrinsic, IntrinsicInputs::RootHtml(_)),
                 });
             let mut style = to_taffy_style(
                 external_id,

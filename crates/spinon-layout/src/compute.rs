@@ -5,7 +5,7 @@ use spinon_text_layout::TextLayoutEngine;
 use taffy::prelude::{AvailableSpace, Size};
 
 use super::{
-    GridPlacementMode, LayoutEngine, LayoutError, LayoutFrame, LayoutInput, LayoutIntrinsicSize,
+    GridPlacementMode, LayoutEngine, LayoutError, LayoutFrame, LayoutInput,
     LayoutIntrinsicSizeSnapshot, LayoutOutput, LayoutUsedBoxEdges, TaffyLayoutEngine, TextFlowItem,
     TextParagraphInput,
     calc_tree::CalcLayoutTree,
@@ -13,6 +13,8 @@ use super::{
     flex_baseline,
     positioning::{collect_fixed_owners, collect_positioned_owners, needs_flow_pass},
 };
+
+use super::intrinsic_size::IntrinsicInputs;
 
 mod positioned_flex;
 
@@ -23,7 +25,7 @@ impl TaffyLayoutEngine {
         input: &LayoutInput,
         snapshot: &LayoutIntrinsicSizeSnapshot,
     ) -> Result<LayoutOutput, LayoutError> {
-        self.compute_with_measurements(input, Some(snapshot), None)
+        self.compute_with_measurements(input, IntrinsicInputs::Standard(Some(snapshot)), None)
     }
 
     /// Shaped paragraph 입력을 Taffy measure와 final layout에 연결합니다.
@@ -32,7 +34,11 @@ impl TaffyLayoutEngine {
         input: &LayoutInput,
         text_layout_engine: &TextLayoutEngine,
     ) -> Result<LayoutOutput, LayoutError> {
-        self.compute_with_measurements(input, None, Some(text_layout_engine))
+        self.compute_with_measurements(
+            input,
+            IntrinsicInputs::Standard(None),
+            Some(text_layout_engine),
+        )
     }
 
     /// 같은 문서의 문단과 대체 요소의 자연 크기를 한 계산에 연결합니다.
@@ -42,29 +48,44 @@ impl TaffyLayoutEngine {
         snapshot: &LayoutIntrinsicSizeSnapshot,
         text_layout_engine: &TextLayoutEngine,
     ) -> Result<LayoutOutput, LayoutError> {
-        self.compute_with_measurements(input, Some(snapshot), Some(text_layout_engine))
+        self.compute_with_measurements(
+            input,
+            IntrinsicInputs::Standard(Some(snapshot)),
+            Some(text_layout_engine),
+        )
+    }
+
+    /// 기본 HTML에서 이미지의 자연 크기와 CSS 크기 제한을 함께 계산합니다.
+    pub fn compute_with_root_html_images(
+        &self,
+        input: &LayoutInput,
+        snapshot: &LayoutIntrinsicSizeSnapshot,
+        text_layout_engine: &TextLayoutEngine,
+    ) -> Result<LayoutOutput, LayoutError> {
+        self.compute_with_measurements(
+            input,
+            IntrinsicInputs::RootHtml(snapshot),
+            Some(text_layout_engine),
+        )
     }
 
     fn compute_with_measurements(
         &self,
         input: &LayoutInput,
-        snapshot: Option<&LayoutIntrinsicSizeSnapshot>,
+        intrinsic: IntrinsicInputs<'_>,
         text_layout_engine: Option<&TextLayoutEngine>,
     ) -> Result<LayoutOutput, LayoutError> {
-        let intrinsic_size_nodes = snapshot
-            .map(|snapshot| snapshot.sizes().keys().copied().collect::<BTreeSet<_>>())
-            .unwrap_or_default();
-        let index = super::validate(input, &intrinsic_size_nodes)?;
-        validate_intrinsic_sizes(input, &index, snapshot)?;
+        let snapshot = intrinsic.snapshot();
+        let index = super::validate(input, intrinsic)?;
+        validate_intrinsic_sizes(input, &index, intrinsic)?;
         validate_text_paragraphs(input, &index, text_layout_engine.is_some())?;
         let postorder = postorder(input, &index)?;
-        let intrinsic_sizes = snapshot.map(LayoutIntrinsicSizeSnapshot::sizes);
         let flow_frames = if needs_flow_pass(input) {
             let flow_tree = compute_tree(
                 input,
                 &index,
                 &postorder,
-                intrinsic_sizes,
+                intrinsic,
                 true,
                 text_layout_engine,
             )?;
@@ -76,7 +97,7 @@ impl TaffyLayoutEngine {
             input,
             &index,
             &postorder,
-            intrinsic_sizes,
+            intrinsic,
             false,
             text_layout_engine,
         )?;
@@ -125,7 +146,7 @@ impl TaffyLayoutEngine {
 
 impl LayoutEngine for TaffyLayoutEngine {
     fn compute(&self, input: &LayoutInput) -> Result<LayoutOutput, LayoutError> {
-        self.compute_with_measurements(input, None, None)
+        self.compute_with_measurements(input, IntrinsicInputs::Standard(None), None)
     }
 }
 
@@ -317,9 +338,9 @@ fn validate_text_paragraphs(
 fn validate_intrinsic_sizes(
     input: &LayoutInput,
     index: &BTreeMap<NodeId, usize>,
-    snapshot: Option<&LayoutIntrinsicSizeSnapshot>,
+    intrinsic: IntrinsicInputs<'_>,
 ) -> Result<(), LayoutError> {
-    let Some(snapshot) = snapshot else {
+    let Some(snapshot) = intrinsic.snapshot() else {
         return Ok(());
     };
     if snapshot.source() != input.source_revision() {
@@ -424,6 +445,7 @@ fn validate_intrinsic_sizes(
                 .into_iter()
                 .any(|dimension| dimension != crate::LayoutDimension::Auto)
                 && !is_track_sizing_grid_item
+                && !intrinsic.decoded_image(id)
             {
                 return Err(LayoutError::UnsupportedIntrinsicSizing {
                     node: id,
@@ -439,14 +461,14 @@ fn compute_tree(
     input: &LayoutInput,
     index: &BTreeMap<NodeId, usize>,
     postorder: &[NodeId],
-    intrinsic_sizes: Option<&BTreeMap<NodeId, LayoutIntrinsicSize>>,
+    intrinsic: IntrinsicInputs<'_>,
     flow_only: bool,
     text_layout_engine: Option<&TextLayoutEngine>,
 ) -> Result<CalcLayoutTree, LayoutError> {
     let mut tree = if flow_only {
-        CalcLayoutTree::new_flow_only(input, index, postorder, intrinsic_sizes, text_layout_engine)?
+        CalcLayoutTree::new_flow_only(input, index, postorder, intrinsic, text_layout_engine)?
     } else {
-        CalcLayoutTree::new(input, index, postorder, intrinsic_sizes, text_layout_engine)?
+        CalcLayoutTree::new(input, index, postorder, intrinsic, text_layout_engine)?
     };
     let compute_result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         tree.compute_layout(

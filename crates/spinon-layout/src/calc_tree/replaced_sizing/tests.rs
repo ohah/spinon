@@ -1,13 +1,7 @@
-use super::{Constraints, UsedReplacedSize, clamp_replaced_ratio_size, normalize_max};
+use super::constraints::{Constraints, clamp_replaced_ratio_size, normalize_max};
 
 #[test]
 fn css_22_replaced_ratio_min_max_table_covers_all_ten_violations() {
-    let natural = UsedReplacedSize {
-        content_width: 24.0,
-        content_height: 16.0,
-        width: 24.0,
-        height: 16.0,
-    };
     let cases = [
         (
             "width exceeds max",
@@ -98,7 +92,7 @@ fn css_22_replaced_ratio_min_max_table_covers_all_ten_violations() {
     ];
 
     for (name, constraints, expected) in cases {
-        let actual = clamp_replaced_ratio_size(natural, 1.5, constraints);
+        let actual = clamp_replaced_ratio_size(24., 16., 1.5, constraints);
         assert!(
             (actual.0 - expected.0).abs() < 0.0001 && (actual.1 - expected.1).abs() < 0.0001,
             "{name}: {actual:?} != {expected:?}"

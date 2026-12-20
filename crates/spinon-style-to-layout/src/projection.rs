@@ -1741,6 +1741,11 @@ fn compute_layout_from_styles_with_text_and_grid_options(
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let grid_container_inputs = input.grid_containers().clone();
     let mut layout = match (text_profile, intrinsic_sizes) {
+        (Some((_, _, text_engine)), Some(sizes))
+            if computed_styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 =>
+        {
+            TaffyLayoutEngine.compute_with_root_html_images(&input, &sizes, text_engine)?
+        }
         (Some((_, _, text_engine)), Some(intrinsic_sizes)) => TaffyLayoutEngine
             .compute_with_intrinsic_size_snapshot_and_text_layout_engine(
                 &input,

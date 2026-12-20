@@ -271,9 +271,12 @@ fn has_size_constraints(element: &ComputedElementStyle) -> bool {
 }
 
 fn supported_fixed_constraints(element: &ComputedElementStyle) -> bool {
-    fn allowed(value: f32) -> bool {
+    fixed_constraints(element, |value| {
         value.is_finite() && (0.0..=60.0).contains(&value)
-    }
+    })
+}
+
+fn fixed_constraints(element: &ComputedElementStyle, allowed: impl Fn(f32) -> bool) -> bool {
     let dimensions = element.layout_dimensions;
     let minimums = [dimensions.min_width, dimensions.min_height]
         .into_iter()
@@ -751,7 +754,15 @@ pub(super) fn project_styles(
             && !supports_root_html_direct_text_ratio_minmax
             && !supports_c11_4_aspect_ratio_minmax
         {
-            return Err(StyleLayoutError::UnsupportedAspectRatioConstraint { node, property });
+            if !root_html_image || !fixed_constraints(element, |v| v.is_finite() && v >= 0.) {
+                return Err(StyleLayoutError::UnsupportedAspectRatioConstraint { node, property });
+            }
+            // 두 축이 모두 고정이어도 실제 이미지가 없으면 새 계산 경로를 열지 않는다.
+            if !is_hidden_root_html_subtree_node
+                && !intrinsic_sizes.is_some_and(|sizes| sizes.sizes().contains_key(&node))
+            {
+                return Err(spinon_layout::LayoutError::MissingIntrinsicSize(node).into());
+            }
         }
         let supports_size_constraints = matches!(
             snapshot.profile,

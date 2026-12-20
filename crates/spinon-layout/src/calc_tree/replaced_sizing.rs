@@ -6,8 +6,11 @@ use crate::{
     LayoutStyle,
 };
 
+use self::constraints::{Constraints, clamp, clamp_to_ratio};
 use self::intrinsic_contribution::{PreferredDimensionInput, preferred_dimension_to_content};
 
+#[path = "replaced_sizing/constraints.rs"]
+mod constraints;
 #[path = "replaced_sizing/intrinsic_contribution.rs"]
 mod intrinsic_contribution;
 #[cfg(test)]
@@ -23,6 +26,21 @@ pub(super) struct ReplacedSizingInput {
     pub(super) style: LayoutStyle,
     pub(super) natural: LayoutIntrinsicSize,
     pub(super) grid_item: bool,
+    pub(super) root_html_image: bool,
+}
+
+impl ReplacedSizingInput {
+    pub(super) fn has_html_size_limits(&self) -> bool {
+        self.root_html_image
+            && [
+                self.style.min_width,
+                self.style.max_width,
+                self.style.min_height,
+                self.style.max_height,
+            ]
+            .into_iter()
+            .any(|axis| axis != LayoutDimension::Auto)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -55,9 +73,9 @@ pub(super) fn resolve_used_size(
     available_space: Size<AvailableSpace>,
 ) -> Result<UsedReplacedSize, LayoutError> {
     let mut style = input.style;
-    // Grid 또는 명시적 비율이 있는 그림은 기준 크기가 정해지기 전까지 백분율을 auto로 측정한다.
+    // 부모 크기 확정 전에는 크기 제한이 있는 이미지의 백분율도 자동으로 측정한다.
     // 최소 너비 기여분은 0 기준을 유지한다.
-    if input.grid_item || style.aspect_ratio.is_some() {
+    if input.grid_item || style.aspect_ratio.is_some() || input.has_html_size_limits() {
         for (size, parent, space, block) in [
             (
                 &mut style.width,
@@ -195,7 +213,16 @@ pub(super) fn resolve_used_size(
         (None, None) => {
             let natural = unconstrained_size(node, natural_width, natural_height, ratio, edges)?;
             if let Some(ratio) = ratio {
-                clamp_replaced_ratio_size(natural, ratio.value, constraints)
+                if input.root_html_image {
+                    clamp_to_ratio(natural, ratio, constraints, edges)
+                } else {
+                    constraints::clamp_replaced_ratio_size(
+                        natural.content_width,
+                        natural.content_height,
+                        ratio.value,
+                        constraints,
+                    )
+                }
             } else {
                 (
                     clamp(
@@ -276,43 +303,6 @@ fn edge_sums(node: NodeId, style: LayoutStyle) -> Result<Edges, LayoutError> {
         ));
     }
     Ok(edges)
-}
-
-#[derive(Clone, Copy, Debug, Default)]
-struct Constraints {
-    min_width: Option<f32>,
-    max_width: Option<f32>,
-    min_height: Option<f32>,
-    max_height: Option<f32>,
-}
-
-impl Constraints {
-    fn from_style(node: NodeId, style: LayoutStyle, edges: Edges) -> Result<Self, LayoutError> {
-        let width_edge = if style.box_sizing == LayoutBoxSizing::BorderBox {
-            edges.width
-        } else {
-            0.0
-        };
-        let height_edge = if style.box_sizing == LayoutBoxSizing::BorderBox {
-            edges.height
-        } else {
-            0.0
-        };
-        let min_width = dimension_to_content(node, "min-width", style.min_width, width_edge)?;
-        let max_width = dimension_to_content(node, "max-width", style.max_width, width_edge)?;
-        let min_height = dimension_to_content(node, "min-height", style.min_height, height_edge)?;
-        let max_height = dimension_to_content(node, "max-height", style.max_height, height_edge)?;
-        Ok(Self {
-            min_width,
-            max_width: normalize_max(min_width, max_width),
-            min_height,
-            max_height: normalize_max(min_height, max_height),
-        })
-    }
-}
-
-fn normalize_max(minimum: Option<f32>, maximum: Option<f32>) -> Option<f32> {
-    maximum.map(|maximum| minimum.map_or(maximum, |minimum| maximum.max(minimum)))
 }
 
 fn dimension_to_content(
@@ -439,55 +429,6 @@ fn width_from_height(height: f32, ratio: EffectiveRatio, edges: Edges) -> f32 {
         RatioBasis::ContentBox => height * ratio.value,
         RatioBasis::BorderBox => ((height + edges.height) * ratio.value - edges.width).max(0.0),
     }
-}
-
-fn clamp_replaced_ratio_size(
-    natural: UsedReplacedSize,
-    ratio: f32,
-    constraints: Constraints,
-) -> (f32, f32) {
-    let width = natural.content_width;
-    let height = natural.content_height;
-    let min_width = constraints.min_width.unwrap_or(0.0);
-    let min_height = constraints.min_height.unwrap_or(0.0);
-    let max_width = constraints.max_width.unwrap_or(f32::INFINITY);
-    let max_height = constraints.max_height.unwrap_or(f32::INFINITY);
-    let width_too_large = width > max_width;
-    let width_too_small = width < min_width;
-    let height_too_large = height > max_height;
-    let height_too_small = height < min_height;
-
-    match (
-        width_too_large || width_too_small,
-        height_too_large || height_too_small,
-    ) {
-        (false, false) => (width, height),
-        (true, false) if width_too_large => (max_width, (max_width / ratio).max(min_height)),
-        (true, false) => (min_width, (min_width / ratio).min(max_height)),
-        (false, true) if height_too_large => ((max_height * ratio).max(min_width), max_height),
-        (false, true) => ((min_height * ratio).min(max_width), min_height),
-        (true, true) if width_too_large && height_too_large => {
-            if max_width / width <= max_height / height {
-                (max_width, min_height.max(max_width / ratio))
-            } else {
-                (min_width.max(max_height * ratio), max_height)
-            }
-        }
-        (true, true) if width_too_small && height_too_small => {
-            if min_width / width <= min_height / height {
-                (max_width.min(min_height * ratio), min_height)
-            } else {
-                (min_width, max_height.min(min_width / ratio))
-            }
-        }
-        (true, true) if width_too_small && height_too_large => (min_width, max_height),
-        (true, true) => (max_width, min_height),
-    }
-}
-
-fn clamp(value: f32, minimum: Option<f32>, maximum: Option<f32>) -> f32 {
-    let value = maximum.map_or(value, |maximum| value.min(maximum));
-    minimum.map_or(value, |minimum| value.max(minimum))
 }
 
 fn validate_used_size(node: NodeId, width: f32, height: f32) -> Result<(), LayoutError> {
