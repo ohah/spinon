@@ -12126,11 +12126,17 @@ private enum C125MetalPixelRun {
     static let right = ProcessInfo.processInfo.arguments.contains("--spinon-c125-right")
     static let nested = ProcessInfo.processInfo.arguments.contains("--spinon-c125-nested")
     static let scroller = ProcessInfo.processInfo.arguments.contains("--spinon-c125-scroller")
-    static let selectedCount = [descendants, siblings, bottom, left, right, nested, scroller].filter { $0 }.count
-    static let revision = (scroller || nested) ? "22" : (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
-    static let offset = scroller ? "0,96;36,10" : right ? "140,0" : left ? "112,0" : (siblings || bottom || nested) ? "0,96" : descendants ? "0,160" : "0,212"
-    static let boxes = bottom ? "17" : siblings ? "18" : (descendants || left || right || nested || scroller) ? "16" : "13"
-    static let fixedSamples: [C125MetalPixelSample] = scroller ? [
+    static let inner = ProcessInfo.processInfo.arguments.contains("--spinon-c125-inner")
+    static let selectedCount = [descendants, siblings, bottom, left, right, nested, scroller, inner].filter { $0 }.count
+    static let revision = inner ? "26" : (scroller || nested) ? "22" : (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
+    static let offset = inner ? "0,96;36,30" : scroller ? "0,96;36,10" : right ? "140,0" : left ? "112,0" : (siblings || bottom || nested) ? "0,96" : descendants ? "0,160" : "0,212"
+    static let boxes = inner ? "19" : bottom ? "17" : siblings ? "18" : (descendants || left || right || nested || scroller) ? "16" : "13"
+    static let fixedSamples: [C125MetalPixelSample] = inner ? [
+        C125MetalPixelSample(id: "inner-mark", xCssPx: 52, yCssPx: 115,
+                             rgba: [18, 170, 136, 255]),
+        C125MetalPixelSample(id: "inner-grandchild", xCssPx: 52, yCssPx: 129,
+                             rgba: [51, 85, 221, 255]),
+    ] : scroller ? [
         C125MetalPixelSample(id: "scroller-grandchild", xCssPx: 52, yCssPx: 124,
                              rgba: [51, 85, 221, 255]),
         C125MetalPixelSample(id: "scroller-sibling", xCssPx: 52, yCssPx: 145,
@@ -17860,7 +17866,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             return
         }
         let c125Options: Set<String> = c125StickyFixtureRequested
-            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left", "--spinon-c125-right", "--spinon-c125-nested", "--spinon-c125-scroller"] : []
+            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left", "--spinon-c125-right", "--spinon-c125-nested", "--spinon-c125-scroller", "--spinon-c125-inner"] : []
 #else
         let c125Options: Set<String> = []
 #endif
@@ -18469,7 +18475,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             result = SpinonRunner.evalRuntimeGpuC12_5StickyFixture(
                 handle, descendants: C125MetalPixelRun.descendants, siblings: C125MetalPixelRun.siblings,
                 bottom: C125MetalPixelRun.bottom, left: C125MetalPixelRun.left, right: C125MetalPixelRun.right,
-                nested: C125MetalPixelRun.nested, scroller: C125MetalPixelRun.scroller)
+                nested: C125MetalPixelRun.nested, scroller: C125MetalPixelRun.scroller, inner: C125MetalPixelRun.inner)
 #else
             result = nil
 #endif
@@ -18655,6 +18661,10 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 postStatus("실패 · C12.5 독립 스크롤 고정 비교 결과 누락")
                 return
             }
+            guard !C125MetalPixelRun.inner || report.contains("\"inner_matrix\":\"passed\"") else {
+                postStatus("실패 · C12.5 안쪽 고정 비교 결과 누락")
+                return
+            }
             guard !C125MetalPixelRun.bottom || report.contains("\"bottom_matrix\":\"passed\"") else {
                 postStatus("실패 · C12.5 하단 고정 비교 결과 누락")
                 return
@@ -18668,6 +18678,9 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             }
             if C125MetalPixelRun.scroller {
                 log("SPINON_C125_SCROLLER scroller_matrix=passed descendant_matrix=passed")
+            }
+            if C125MetalPixelRun.inner {
+                log("SPINON_C125_INNER inner_matrix=passed descendant_matrix=passed")
             }
             stateLock.lock()
             c125StickyGeometryAssertionsPassed = true

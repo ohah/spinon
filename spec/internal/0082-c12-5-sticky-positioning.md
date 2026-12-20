@@ -49,7 +49,7 @@ sticky_y = max(parent_content_top, min(normal_y, limit))
 
 배치와 그리기는 `sticky_inset`으로 방향과 값을 함께 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left, Right 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 접근자 `edge_padding_css_px()`와 `edge_inset_css_px()`는 선택한 쪽의 값을 반환한다. 기존 상단 전용 접근자를 대체한다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
 
-검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩, 독립 스크롤 장면 중 한 번에 하나만 지정한다.
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩, 독립 스크롤, 안쪽 고정 장면 중 한 번에 하나만 지정한다.
 
 ### 왼쪽 고정
 
@@ -98,6 +98,8 @@ sticky_x = max(parent_content_left, min(normal_x, limit))
 [안쪽 고정 예제](../../tests/fixtures/css/c12/position-sticky-inner.html)에서는 안쪽 상자의 일반 배치 좌표와 기준 상자가 가장 가까운 고정 조상의 이동을 받는다. 고정 기준선은 **스크롤 영역을 옮기는** 고정 조상의 이동을 받는다. 같은 영역 안의 다른 고정 요소가 얻은 보정을 기준선에 다시 더하지 않는다. 자식 스크롤량이 (36, 30)이고 바깥 고정 요소의 상단이 90일 때, 안쪽 요소의 정상 상단은 80이며 고정된 상단은 102다.
 
 스크롤 영역이 직접 부모인 경우에만 부모의 이동량 계산에서 해당 영역 자체의 스크롤을 제외한다. 부모의 원본 상자, 바깥 스크롤 목록과 고정 조상이 해당 영역과 일치해야 한다. 중간 고정 블록을 건너뛰거나 잘림의 소유자를 잘못 연결한 경우 `InvalidScrollState`를 반환한다. [상태 검사](../../crates/spinon-render/src/runtime/scroll/sticky/tests.rs)와 [Chrome 비교](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/inner.rs)로 확인한다.
+
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_inner_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 독립 스크롤 장면과 같다. 자손 검사 후 `spinonC125SetInner()`로 안쪽 요소와 자손을 추가한다. 이동량 4개를 같은 스냅샷에 적용해 27개 상태에서 좌표와 입력 대상을 대조한다. Android는 고정 장면에 `spinon_c125_inner`를, iOS는 `--spinon-c125-inner`를 함께 지정한다. 두 앱은 `descendant_matrix`와 `inner_matrix`가 모두 `passed`일 때만 성공을 기록한다. [실행 기록과 화면](./evidence/c12-5-sticky-inner-2026-12-20/README.md)에서 경계 전후의 입력과 최종 표면을 확인할 수 있다.
 
 ### 같은 스크롤 영역의 중첩 고정
 

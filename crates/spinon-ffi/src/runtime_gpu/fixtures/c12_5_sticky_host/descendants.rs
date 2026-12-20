@@ -25,6 +25,9 @@ const NESTED: &str =
 const SCROLLER: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-scroller.json");
 
+const INNER: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-inner.json");
+
 type Failure = (i32, String);
 
 fn invalid() -> Failure {
@@ -136,6 +139,13 @@ impl RuntimeGpuHost {
                 extra,
                 (16, 15, 7),
                 Axes::Both,
+            ),
+            StickyScene::Inner => (
+                "globalThis.spinonC125SetInner();",
+                INNER,
+                &["child", "grandchild", "sibling", "pin", "mark", "tail"][..],
+                (27, 28, 10),
+                Axes::Scroller,
             ),
             StickyScene::Scroller => (
                 "globalThis.spinonC125SetScroller();",

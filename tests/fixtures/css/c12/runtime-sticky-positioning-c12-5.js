@@ -113,6 +113,16 @@ globalThis.spinonC125SetScroller = function () {
   return { nodeCount: Object.keys(c125Nodes).length };
 };
 
+globalThis.spinonC125SetInner = function () {
+  globalThis.spinonC125SetScroller();
+  const pin = c125Node(c125Nodes.grandchild, 'pin',
+    'position:sticky;top:6px;width:128px;height:20px;overflow:clip;background-color:#7024be');
+  c125Node(pin, 'mark',
+    'position:relative;left:14px;top:8px;width:84px;height:16px;background-color:#12aa88');
+  c125Node(c125Nodes.child, 'tail', 'width:100px;height:54px;background-color:#9c5410');
+  return { nodeCount: Object.keys(c125Nodes).length };
+};
+
 function c125SetHorizontal(right) {
   const setStyle = (id, style) => c125Nodes[id].setAttribute('style', 'box-sizing:border-box;' + style);
   html.setAttribute('style', 'box-sizing:border-box;display:block;width:360px;height:260px;margin:0;overflow:hidden;' +
