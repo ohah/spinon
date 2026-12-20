@@ -50,14 +50,14 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 
 ## 런타임 및 fixture 판정
 
-1. 계획 실패 관점 20개를 코드 전에 독립 기록하고 발견 결함을 반영한다.
+1. [프로젝트 검증 규칙](../docs/project-rules.md)에 따라 고정과 해제 조건, 비교 기준을 먼저 확인한다.
 2. Chrome fixture·관찰 JSON·hash가 저장소와 맞는지 확인한다. fixture의 case ID와 예상값은 Chrome observation과 독립 계산으로 고정하고, Spinon 결과로 재생성하지 않는다.
 3. `RuntimeBlockFlexStackingV1` C12.4 전체 범위를 넓히지 않는 opt-in `c12-5-sticky-fixture-test` route에서 target/control을 실행한다. default/product feature에는 fixture entry point와 scene payload가 없어야 하고 fixture-test build에는 positive control이 있어야 한다.
 4. static flow control, top threshold 직전/도달/이후, nearest-vs-outer nested scroller, border-box와 padded/bordered content-edge containing-block 종료, reverse offset, no-scroll-owner, scroll owner removal/reparent, stale scroll revision, hidden ancestor, unsupported inset/writing mode/ancestor effect, invalid/non-finite/inverted parent edges를 포함한다. Reverse offset 기대값은 현재 scroll offset만으로 판정하는 runtime state invariant이며 Chrome에서 왕복을 관찰한 값이라고 주장하지 않는다. 왕복 뒤 같은 final offset의 Chrome 관찰값과 다르면 runtime 비교를 중지하고 Agent Browser precomparison을 먼저 추가한다.
 5. 각 supported frame은 CSS px node별로 Chrome과 비교한다. render frame, paint clip, hit-test clip 및 fixed `NodeId`는 같은 `ScrollStateRevision`을 가리켜야 한다. old revision frame/hit-test 결과를 새 scroll revision으로 허용하지 않는다. 한 장면의 frame 오차는 `0.5 CSS px` 이하이고 판정 대상 position/inset/owner/revision identity는 exact다.
 6. Android API 37 ARM64 AVD와 iOS 26.2 Simulator에서 실제 V8→Stylo→layout→render snapshot 경로를 각각 확인한다. Android PixelCopy·iOS Metal drawable 표본은 사전 고정 색 box의 내부 좌표를 읽어 Chrome RGBA와 비교한다. AVD software renderer, Simulator 결과는 실기기/hardware GPU/compositor 이후 검증으로 확대하지 않는다.
 7. 기존 C12.1–C12.4와 C13.2 scroll geometry/offset/clip 회귀, Rust focused/workspace tests, Clippy, rustfmt와 Android/iOS simulator builds를 실행한다. 기본/fixture artifact 경계를 확인한다. parent edge runtime은 inner=212에서 `(200,78)` section `(245,245,245,255)`와 `(240,100)` section-after `(204,221,238,255)` PixelCopy/Metal 표본을 확인한다. 실행하지 않은 WPT·실기기·제품 CSS admission은 미검증으로 적는다.
-8. 코드/runtime용 새 실패 관점 20개와 별도 PR 변경 실패 관점 30개를 수행한다. 계획 검토 표를 구현/PR 리뷰로 재사용하지 않는다.
+8. 최종 변경분과 실제 실행한 코드 및 비교 자료가 일치하는지 확인한다.
 
 ## 제외 항목
 

@@ -98,9 +98,9 @@ C12.2 전용 기준은 [사전 비교 기록](../spec/internal/evidence/c12-2-ab
 
 ## 구현·검증 게이트
 
-1. C12 계획 실패 관점 검토를 구현 전 별도 문서에 기록하고 이 계획에 반영한다. 계획 검토 표를 구현 검토에 재사용하지 않는다.
+1. [프로젝트 검증 규칙](../docs/project-rules.md)에 따라 위치 계산의 전제와 성공 기준을 검토한다.
 2. C12.1/C12.2별 비교 모델, source/owner graph, Typed style DTO, 오류 계약을 정하고 내부 계약 ID와 예제를 먼저 작성한다. 계약 숫자 버전은 출시 전 `0.1.0` 고정이다.
-3. 각 기능 PR에서 독립 실패 경로 20개 이상을 코드·fixture·실행 결과에 대조하고, 발견한 결함을 고친 뒤 영향 범위를 다시 확인한다.
+3. 각 기능에서 달라진 좌표, 기준 상자, 잘림 등 관련 동작을 비교 모델과 대조한다.
 4. `mise exec -- cargo fmt --all -- --check`, `mise exec -- cargo test --locked --workspace --all-features`, `mise exec -- cargo clippy --locked --workspace --all-targets --all-features -- -D warnings`, `mise exec -- bun run test:css-reference`를 실행한다. 바뀐 범위를 덮지 않는 기존 전체 test pass만으로 C12를 완료 판정하지 않는다.
 5. Android 실기기 설치/실행과 iOS Simulator 설치/실행을 각각 확인한다. 둘 중 실행하지 않은 플랫폼은 상태 대장에 완료로 표시하지 않는다. 필요하면 WGPU screen capture, V8/runtime log, C12 summary log를 같은 evidence 단위에 둔다.
 6. 문서 구현 체크·PR·preview를 동기화한다. GitHub Pages workflow는 실행하지 않는다.
