@@ -1,0 +1,21 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "grid": "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:10px 10px;grid-template-rows:10px 10px;margin:0;padding:0;",
+  "item": "display:block;box-sizing:border-box;width:10px;height:10px;margin:0;padding:0",
+  "viewport": [
+    300,
+    200,
+    1
+  ],
+  "root": "display:block;box-sizing:border-box;width:300px;height:200px;margin:0;padding:0",
+  "results": [
+    ["column-gap:calc(5px + 7px);row-gap:calc(5px + 7px)", "12px", [[0, 0, 100, 100], [0, 0, 10, 10], [22, 0, 10, 10], [0, 22, 10, 10], [22, 22, 10, 10]]],
+    ["row-gap:calc(2px + 1px);column-gap:calc(2px * 4)", "3px 8px", [[0, 0, 100, 100], [0, 0, 10, 10], [18, 0, 10, 10], [0, 13, 10, 10], [18, 13, 10, 10]]],
+    ["gap:calc(12px / 2) calc(7px - 2px)", "6px 5px", [[0, 0, 100, 100], [0, 0, 10, 10], [15, 0, 10, 10], [0, 16, 10, 10], [15, 16, 10, 10]]],
+    ["gap:calc(1px - 2px) calc(3px + 0.5px)", "0px 3.5px", [[0, 0, 100, 100], [0, 0, 10, 10], [13.5, 0, 10, 10], [0, 10, 10, 10], [13.5, 10, 10, 10]]],
+    ["row-gap:calc(7px + 1px);column-gap:0", "8px 0px", [[0, 0, 100, 100], [0, 0, 10, 10], [10, 0, 10, 10], [0, 18, 10, 10], [10, 18, 10, 10]]],
+    ["row-gap:0;column-gap:calc(2px + 1px)", "0px 3px", [[0, 0, 100, 100], [0, 0, 10, 10], [13, 0, 10, 10], [0, 10, 10, 10], [13, 10, 10, 10]]],
+    ["gap:12px", "12px", [[0, 0, 100, 100], [0, 0, 10, 10], [22, 0, 10, 10], [0, 22, 10, 10], [22, 22, 10, 10]]],
+    ["gap:calc(5% + 2px)", "calc(5% + 2px)", [[0, 0, 100, 100], [0, 0, 10, 10], [17, 0, 10, 10], [0, 17, 10, 10], [17, 17, 10, 10]]]
+  ]
+}

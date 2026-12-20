@@ -84,7 +84,6 @@ pub(super) fn normalize_repeated_text_layout_frames(
 ) -> Result<(), LayoutError> {
     root_html_fit_content_auto_rows::normalize_repeated_text_layout_frames(input, output)
 }
-#[path = "grid/root_html_gap.rs"]
 mod root_html_gap;
 #[path = "grid/root_html_row.rs"]
 pub(crate) mod root_html_row;
@@ -685,13 +684,20 @@ pub(super) fn validate_grid_layout(
         ) && root_html_column::has_calc_auto_columns(&container.auto_columns))
             || (container.placement_mode == GridPlacementMode::RootHtmlImplicitRowsV1
                 && root_html_row::has_calc_auto_rows(&container.auto_rows))
-            || (container.placement_mode == GridPlacementMode::RootHtmlAutoRowStretchV1
-                && index
-                    .get(grid_node)
-                    .and_then(|node_index| input.nodes.get(*node_index))
-                    .is_some_and(|node| {
-                        matches!(node.style.gap.row, crate::LayoutLengthPercentage::Calc(_))
-                    }))
+            || (matches!(
+                container.placement_mode,
+                GridPlacementMode::RootHtmlAutoRowStretchV1
+                    | GridPlacementMode::RootHtmlGridItemSelfAlignmentV1
+            ) && index
+                .get(grid_node)
+                .and_then(|&i| input.nodes.get(i))
+                .is_some_and(|node| {
+                    let gap = node.style.gap;
+                    matches!(gap.row, LayoutLengthPercentage::Calc(_))
+                        || (container.placement_mode
+                            == GridPlacementMode::RootHtmlGridItemSelfAlignmentV1
+                            && matches!(gap.column, LayoutLengthPercentage::Calc(_)))
+                }))
             || root_html_fit_content_calc::has_calc_tracks(&container.columns, &container.rows)
             || root_html_minmax_calc_minimum::has_calc_minimum_tracks(
                 &container.columns,
@@ -752,17 +758,19 @@ pub(super) fn validate_grid_layout(
             if style.gap != crate::LayoutGap::default() {
                 root_html_gap::validate_alignment_gap(
                     id,
-                    "row-gap",
+                    LayoutCssMathProperty::RowGap,
                     "grid-template-rows",
                     &container.rows,
                     style.gap.row,
+                    &css_math_by_id,
                 )?;
                 root_html_gap::validate_alignment_gap(
                     id,
-                    "column-gap",
+                    LayoutCssMathProperty::ColumnGap,
                     "grid-template-columns",
                     &container.columns,
                     style.gap.column,
+                    &css_math_by_id,
                 )?;
             }
         }

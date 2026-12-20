@@ -433,3 +433,58 @@ fn invalid_negative_gap_cascades_but_math_requires_a_definite_percentage_basis()
         );
     }
 }
+
+#[test]
+fn fixed_grid_alignment_gaps_match_chrome_on_each_axis() {
+    let base = "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:10px 10px;grid-template-rows:10px 10px;margin:0;padding:0";
+    for (gap, x, y) in [
+        (
+            "column-gap:calc(5px + 7px);row-gap:calc(5px + 7px)",
+            22.0,
+            22.0,
+        ),
+        (
+            "row-gap:calc(2px + 1px);column-gap:calc(2px * 4)",
+            18.0,
+            13.0,
+        ),
+        ("gap:calc(12px / 2) calc(7px - 2px)", 15.0, 16.0),
+        ("gap:calc(1px - 2px) calc(3px + 0.5px)", 13.5, 10.0),
+        ("row-gap:calc(7px + 1px);column-gap:0", 10.0, 18.0),
+        ("row-gap:0;column-gap:calc(2px + 1px)", 13.0, 10.0),
+        ("gap:12px", 22.0, 22.0),
+        ("gap:calc(5% + 2px)", 17.0, 17.0),
+    ] {
+        let fixture = Fixture::new(&format!("{base};{gap}"), &auto_items(4));
+        let output = fixture
+            .compute()
+            .unwrap_or_else(|err| panic!("{gap}: {err:?}"));
+        let frame = output.layout.frames[&fixture.grid.id()];
+        assert_eq!(
+            [frame.x, frame.y, frame.width, frame.height],
+            [0.0, 0.0, 100.0, 100.0],
+            "{gap}"
+        );
+        for (index, [left, top]) in [[0.0, 0.0], [x, 0.0], [0.0, y], [x, y]]
+            .into_iter()
+            .enumerate()
+        {
+            assert_eq!(
+                fixture.item_frame(&output, index),
+                [left, top, 10.0, 10.0],
+                "{gap} #{index}"
+            );
+        }
+    }
+
+    for sizes in ["width:auto;height:10px", "width:10px;height:auto"] {
+        let last = format!("display:block;box-sizing:border-box;{sizes};margin:0;padding:0");
+        let mut items = auto_items(3);
+        items.push(&last);
+        let fixture = Fixture::new(&format!("{base};gap:calc(5px + 7px)"), &items);
+        assert!(
+            matches!(fixture.compute(), Err(StyleLayoutError::Layout(spinon_layout::LayoutError::UnsupportedGridItemSize(node))) if node == fixture.items[3].id()),
+            "{sizes}"
+        );
+    }
+}

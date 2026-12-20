@@ -209,22 +209,45 @@ pub(super) fn validate_extent(
 /// 고정 길이 트랙과 간격을 합친 축 길이까지 레이아웃에 전달할 수 있어야 합니다.
 pub(super) fn validate_alignment_gap(
     node: spinon_core::NodeId,
-    gap_property: &'static str,
+    property: LayoutCssMathProperty,
     track_property: &'static str,
     tracks: &[GridTrackSize],
     gap: LayoutLengthPercentage,
+    css_math: &super::root_html_column::CssMathIndex<'_>,
 ) -> Result<(), LayoutError> {
-    let LayoutLengthPercentage::LengthPx(px) = gap else {
-        return Err(LayoutError::InvalidGridTrack {
-            node,
-            property: gap_property,
-        });
+    let gap_property = property.name();
+    let invalid = LayoutError::InvalidGridTrack {
+        node,
+        property: gap_property,
+    };
+    let px = match gap {
+        LayoutLengthPercentage::LengthPx(value) => value,
+        LayoutLengthPercentage::Calc(id) => {
+            let value = css_math.get(&id).ok_or(LayoutError::MissingCssMath {
+                node,
+                property: gap_property,
+                id,
+            })?;
+            if value.node_id != node || value.property != property {
+                return Err(LayoutError::CssMathBindingMismatch {
+                    node,
+                    property: gap_property,
+                    id,
+                });
+            }
+            // 고정 트랙 정렬은 길이만 받는다. 백분율 기준을 임의로 0으로 바꾸지 않는다.
+            if value
+                .contains_percentage()
+                .map_err(|reason| value.error(reason))?
+            {
+                return Err(invalid);
+            }
+            value.resolve(0.0).map_err(|reason| value.error(reason))?
+        }
+        _ => return Err(invalid),
     };
     if !px.is_finite() || px < 0.0 {
-        return Err(LayoutError::InvalidGridTrack {
-            node,
-            property: gap_property,
-        });
+        return Err(invalid);
     }
     validate_track_extent(
         node,
@@ -257,149 +280,4 @@ pub(super) fn validate_track_extent(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::{LayoutCalcId, LayoutCssMath};
-
-    #[test]
-    fn alignment_gap_rejects_invalid_units_and_unrepresentable_total_extent() {
-        use LayoutLengthPercentage::{Auto, Calc, LengthPx, Percentage};
-
-        let node = spinon_core::NodeId::new(1).unwrap();
-        let check = |tracks: &[GridTrackSize], gap| {
-            validate_alignment_gap(node, "row-gap", "grid-template-rows", tracks, gap)
-        };
-        let tracks = [GridTrackSize::LengthPx(30.); 3];
-        for gap in [
-            Auto,
-            Percentage(0.1),
-            Calc(LayoutCalcId(1)),
-            LengthPx(-1.),
-            LengthPx(f32::NAN),
-            LengthPx(f32::INFINITY),
-            LengthPx(f32::MAX),
-        ] {
-            assert_eq!(
-                check(&tracks, gap),
-                Err(LayoutError::InvalidGridTrack {
-                    node,
-                    property: "row-gap"
-                })
-            );
-        }
-        let huge = [GridTrackSize::LengthPx(f32::MAX / 2.); 2];
-        assert_eq!(
-            check(&huge, LengthPx(f32::MAX / 2.)),
-            Err(LayoutError::InvalidGridTrack {
-                node,
-                property: "grid-template-rows"
-            })
-        );
-        assert_eq!(check(&tracks[..1], LengthPx(f32::MAX)), Ok(()));
-        assert_eq!(check(&tracks, LengthPx(0.)), Ok(()));
-        assert_eq!(check(&tracks, LengthPx(2.5)), Ok(()));
-    }
-
-    #[test]
-    fn pure_length_math_gap_does_not_need_a_definite_axis_size() {
-        let node = spinon_core::NodeId::new(1).unwrap();
-        let math = LayoutCssMathValue {
-            id: LayoutCalcId(1),
-            node_id: node,
-            property: LayoutCssMathProperty::RowGap,
-            expression: LayoutCssMath::Sum(vec![
-                LayoutCssMath::LengthPx(5.0),
-                LayoutCssMath::LengthPx(7.0),
-            ]),
-        };
-
-        let gap = resolve_root_html_gap_px(
-            node,
-            "row-gap",
-            LayoutLengthPercentage::Calc(math.id),
-            LayoutStyle::default(),
-            &[math],
-        );
-
-        assert_eq!(gap, Ok(12.0));
-    }
-
-    #[test]
-    fn percentage_math_gap_requires_a_definite_axis_size() {
-        let node = spinon_core::NodeId::new(1).unwrap();
-        let math = LayoutCssMathValue {
-            id: LayoutCalcId(1),
-            node_id: node,
-            property: LayoutCssMathProperty::RowGap,
-            expression: LayoutCssMath::Sum(vec![
-                LayoutCssMath::Percentage(0.05),
-                LayoutCssMath::LengthPx(2.0),
-            ]),
-        };
-
-        let gap = resolve_root_html_gap_px(
-            node,
-            "row-gap",
-            LayoutLengthPercentage::Calc(math.id),
-            LayoutStyle::default(),
-            &[math],
-        );
-
-        assert!(matches!(
-            gap,
-            Err(LayoutError::InvalidGridTrack {
-                node: error_node,
-                property: "row-gap"
-            }) if error_node == node
-        ));
-    }
-
-    #[test]
-    fn math_gap_requires_a_matching_id_node_and_property() {
-        let node = spinon_core::NodeId::new(1).unwrap();
-        let other_node = spinon_core::NodeId::new(2).unwrap();
-        let id = LayoutCalcId(1);
-        let missing = resolve_root_html_gap_px(
-            node,
-            "row-gap",
-            LayoutLengthPercentage::Calc(id),
-            LayoutStyle::default(),
-            &[],
-        );
-        assert!(matches!(
-            missing,
-            Err(LayoutError::MissingCssMath {
-                node: error_node,
-                property: "row-gap",
-                id: error_id,
-            }) if error_node == node && error_id == id
-        ));
-
-        for (owner, property) in [
-            (other_node, LayoutCssMathProperty::RowGap),
-            (node, LayoutCssMathProperty::ColumnGap),
-        ] {
-            let math = LayoutCssMathValue {
-                id,
-                node_id: owner,
-                property,
-                expression: LayoutCssMath::LengthPx(12.0),
-            };
-            let mismatch = resolve_root_html_gap_px(
-                node,
-                "row-gap",
-                LayoutLengthPercentage::Calc(id),
-                LayoutStyle::default(),
-                &[math],
-            );
-            assert!(matches!(
-                mismatch,
-                Err(LayoutError::CssMathBindingMismatch {
-                    node: error_node,
-                    property: "row-gap",
-                    id: error_id,
-                }) if error_node == node && error_id == id
-            ));
-        }
-    }
-}
+mod tests;
