@@ -400,7 +400,7 @@ pub(super) fn apply_scroll_state(
         })
         .collect::<std::collections::BTreeMap<_, _>>();
     #[cfg(feature = "c12-5-sticky-fixture-test")]
-    let motion = sticky::StickyMotion::resolve(base_boxes, metadata, scroll_containers, &offsets)?;
+    let motions = sticky::StickyMotion::resolve(base_boxes, metadata, scroll_containers, &offsets)?;
     let mut boxes = Vec::with_capacity(base_boxes.len());
     for (base_box, metadata) in base_boxes.iter().zip(metadata) {
         let (scroll_x, scroll_y) = scroll_offset_sum(metadata.scroll_ancestors(), &offsets)?;
@@ -413,7 +413,8 @@ pub(super) fn apply_scroll_state(
         )
         .map_err(|_| RuntimeRenderError::InvalidScrollState)?;
         #[cfg(feature = "c12-5-sticky-fixture-test")]
-        let (frame, inherited) = sticky::StickyMotion::apply(motion.as_ref(), metadata, frame)?;
+        let (frame, inherited) =
+            sticky::StickyMotion::apply(&motions, base_box.node_id(), metadata, frame)?;
         let mut paint_clip = CssClip::unconstrained();
         let mut hit_test_clip = CssClip::unconstrained();
         for layer in metadata.clip_layers() {

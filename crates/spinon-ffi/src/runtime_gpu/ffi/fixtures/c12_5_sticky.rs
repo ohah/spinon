@@ -1,5 +1,6 @@
 use super::super::super::{RuntimeGpuHost, SpinonRuntimeGpuHost, raw_host};
 use super::super::{ERR_ARGUMENT, write_host_status};
+use crate::runtime_gpu::fixtures::c12_5_sticky_host::StickyScene;
 use std::ffi::c_char;
 use std::ptr;
 
@@ -40,7 +41,13 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_c12_5_sticky_fixture(
     output: *mut c_char,
     output_capacity: usize,
 ) -> i32 {
-    eval_sticky(host, layout_timeout_millis, output, output_capacity, false)
+    eval_sticky(
+        host,
+        layout_timeout_millis,
+        output,
+        output_capacity,
+        StickyScene::Base,
+    )
 }
 
 #[unsafe(no_mangle)]
@@ -54,7 +61,33 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_f
     output: *mut c_char,
     output_capacity: usize,
 ) -> i32 {
-    eval_sticky(host, layout_timeout_millis, output, output_capacity, true)
+    eval_sticky(
+        host,
+        layout_timeout_millis,
+        output,
+        output_capacity,
+        StickyScene::Descendants,
+    )
+}
+
+#[unsafe(no_mangle)]
+/// 겹치는 C12.5 고정 블록의 이동과 입력 대상을 검사한 뒤 마지막 장면을 그립니다.
+///
+/// # Safety
+/// 호스트의 수명·단독 호출 조건과 출력 버퍼의 쓰기 조건은 기존 C12.5 호출과 같습니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_c12_5_sticky_siblings_fixture(
+    host: *mut SpinonRuntimeGpuHost,
+    layout_timeout_millis: u64,
+    output: *mut c_char,
+    output_capacity: usize,
+) -> i32 {
+    eval_sticky(
+        host,
+        layout_timeout_millis,
+        output,
+        output_capacity,
+        StickyScene::Siblings,
+    )
 }
 
 fn eval_sticky(
@@ -62,7 +95,7 @@ fn eval_sticky(
     layout_timeout_millis: u64,
     output: *mut c_char,
     output_capacity: usize,
-    with_descendants: bool,
+    scene: StickyScene,
 ) -> i32 {
     if output.is_null() || output_capacity == 0 || layout_timeout_millis == 0 {
         return ERR_ARGUMENT;
@@ -75,7 +108,7 @@ fn eval_sticky(
             output_capacity,
         );
     };
-    match host.eval_c12_5_sticky_fixture(layout_timeout_millis, with_descendants) {
+    match host.eval_c12_5_sticky_fixture(layout_timeout_millis, scene) {
         Ok(report) => write_host_status(0, report, output, output_capacity),
         Err((status, report)) => write_host_status(status, report, output, output_capacity),
     }
@@ -153,15 +186,14 @@ mod tests {
     fn c12_5_descendants_rejects_invalid_host_or_parameters() {
         let mut buffer = [0 as c_char; 256];
         for (timeout, capacity) in [(0, 256), (1000, 0), (1000, 256)] {
-            let status = unsafe {
-                super::spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture(
-                    ptr::null_mut(),
-                    timeout,
-                    buffer.as_mut_ptr(),
-                    capacity,
-                )
-            };
-            assert_eq!(status, -1);
+            for evaluate in [
+                super::spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture,
+                super::spinon_runtime_gpu_host_eval_c12_5_sticky_siblings_fixture,
+            ] {
+                let status =
+                    unsafe { evaluate(ptr::null_mut(), timeout, buffer.as_mut_ptr(), capacity) };
+                assert_eq!(status, -1);
+            }
         }
     }
 

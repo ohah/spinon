@@ -77,7 +77,7 @@ fn rejects_missing_duplicate_self_referential_or_cross_owner_motion() {
     let child = metadata(vec![id(1)]).with_sticky_ancestor(id(2));
     for entries in [
         vec![child.clone()],
-        vec![root(), root()],
+        vec![root(), root().with_sticky_ancestor(id(2))],
         vec![root().with_sticky_ancestor(id(2))],
         vec![root(), metadata(vec![id(1)]).with_sticky_ancestor(id(4))],
         vec![root(), metadata(vec![]).with_sticky_ancestor(id(2))],
@@ -110,4 +110,70 @@ fn moving_clip_needs_a_descendant_with_identical_scroll_ancestry() {
         let result = project(&[root(), item.with_sticky_ancestor(id(2))]);
         assert_eq!(result.is_ok(), !owners.is_empty());
     }
+}
+
+#[test]
+fn independent_scrollports_support_interleaved_paint_and_reject_ambiguous_roots() {
+    let owner = |node, offset| {
+        RuntimeScrollContainer::new(
+            id(node),
+            CssRect::new(0., 0., 60., 60.).unwrap(),
+            60.,
+            200.,
+            0.,
+            offset,
+        )
+        .unwrap()
+    };
+    let containers = [owner(1, 50.), owner(7, 20.)];
+    let second = metadata(vec![id(7)]).with_sticky_constraint(
+        RuntimeStickyConstraint::new(
+            id(7),
+            CssRect::new(0., 40., 60., 160.).unwrap(),
+            vec![id(7)],
+            0.,
+            0.,
+            0.,
+            9.,
+        )
+        .unwrap(),
+    );
+    let mut items = [
+        metadata(vec![id(7)]).with_sticky_ancestor(id(5)),
+        root(),
+        metadata(vec![id(1)]).with_sticky_ancestor(id(3)),
+        second,
+    ];
+    let mut boxes: Vec<_> = items
+        .iter()
+        .enumerate()
+        .map(|(i, m)| {
+            RuntimeRenderBox::new(
+                id(2 + i as u64),
+                m.base_frame_css_px(),
+                RuntimePaint::None,
+                i as u32,
+            )
+        })
+        .collect();
+    let frames = apply_scroll_state(&boxes, &containers, &items).unwrap();
+    assert_eq!(
+        frames
+            .iter()
+            .map(|b| b.frame_css_px().y())
+            .collect::<Vec<_>>(),
+        [20., 5., 5., 20.]
+    );
+    let invalid = |b: &[RuntimeRenderBox], m: &[RuntimeScrollRenderMetadata]| {
+        assert_eq!(
+            apply_scroll_state(b, &containers, m).unwrap_err(),
+            RuntimeRenderError::InvalidScrollState
+        );
+    };
+    invalid(&boxes, &items[..3]);
+    items[0] = metadata(vec![id(7)]).with_sticky_ancestor(id(3));
+    invalid(&boxes, &items);
+    items[0] = metadata(vec![id(7)]).with_sticky_ancestor(id(5));
+    boxes[3] = boxes[1];
+    invalid(&boxes, &items);
 }

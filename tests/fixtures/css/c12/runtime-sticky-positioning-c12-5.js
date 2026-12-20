@@ -78,4 +78,11 @@ globalThis.spinonC125AddDescendants = function () {
   c125Node(c125Nodes.sticky, 'sibling', 'width:108px;height:8px;background-color:#ffb833');
   return { nodeCount: Object.keys(c125Nodes).length };
 };
+globalThis.spinonC125AddStickySibling = function () {
+  const second = c125Node(c125Nodes.section, 'second',
+    'position:sticky;top:16px;width:112px;height:24px;overflow:clip;background-color:#7024be');
+  c125Node(second, 'second-child',
+    'position:relative;left:12px;top:8px;width:48px;height:18px;background-color:#12aa88');
+  return { nodeCount: Object.keys(c125Nodes).length };
+};
 ({ nodeCount: Object.keys(c125Nodes).length, stickyId: c125Nodes.sticky.id });

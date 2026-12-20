@@ -17192,7 +17192,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     private static native byte[] nativeEvalC131OverflowClipBorderFixture(long host);
     private static native byte[] nativeEvalC131StackingDescendantClipFixture(long host);
     private static native byte[] nativeEvalC132ScrollFixture(long host);
-    private static native byte[] nativeEvalC125StickyFixture(long host, boolean descendants);
+    private static native byte[] nativeEvalC125StickyFixture(long host, boolean descendants, boolean siblings);
     private static native byte[] nativeEvalC133GestureFixture(long host);
     private static native byte[] nativeApplyC133StyleInvalidation(long host);
     private static native byte[] nativeEnqueueC133Gesture(
@@ -17540,6 +17540,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     private final boolean c132ScrollFixtureRequested;
     private final boolean c125StickyFixtureRequested;
     private final boolean c125Descendants;
+    private final boolean c125Siblings;
     private final String c132SurfacePixelRunId;
     private final String c125StickySurfacePixelRunId;
     private final boolean c133GestureFixtureRequested;
@@ -17857,6 +17858,8 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                 && activity.getIntent().getBooleanExtra("spinon_c125_sticky_fixture", false);
         c125Descendants = BuildConfig.SPINON_C125_STICKY_FIXTURE_TEST && c125StickyFixtureRequested
                 && activity.getIntent().getBooleanExtra("spinon_c125_descendants", false);
+        c125Siblings = BuildConfig.SPINON_C125_STICKY_FIXTURE_TEST && c125StickyFixtureRequested
+                && activity.getIntent().getBooleanExtra("spinon_c125_siblings", false);
         c125StickySurfacePixelRunId = c125StickyFixtureRequested
                 ? Long.toHexString(SystemClock.elapsedRealtimeNanos()) : "";
         String requestedC132RunId = activity.getIntent()
@@ -18955,9 +18958,15 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             return false;
         }
         if (BuildConfig.SPINON_C125_STICKY_FIXTURE_TEST && !c125StickyFixtureRequested
-                && activity.getIntent().getBooleanExtra("spinon_c125_descendants", false)) {
+                && (activity.getIntent().getBooleanExtra("spinon_c125_descendants", false)
+                    || activity.getIntent().getBooleanExtra("spinon_c125_siblings", false))) {
             Log.e(TAG, "SPINON_C125_ARGUMENT_ERROR rejected=missing-sticky-route");
-            postStatus("실패 · C12.5 자손 검사는 sticky 경로에서만 실행합니다");
+            postStatus("실패 · C12.5 추가 검사는 sticky 경로에서만 실행합니다");
+            return false;
+        }
+        if (BuildConfig.SPINON_C125_STICKY_FIXTURE_TEST && c125Siblings && c125Descendants) {
+            Log.e(TAG, "SPINON_C125_ARGUMENT_ERROR rejected=conflicting-scenes");
+            postStatus("실패 · C12.5 비교 장면은 한 번에 하나만 선택하세요");
             return false;
         }
         if (selectedRoutes == 0) return true;
@@ -19008,7 +19017,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             if (!key.startsWith("spinon_c") || key.equals(selectedExtra)
                     || key.equals("spinon_c0410_runtime_gpu")
                     || (BuildConfig.SPINON_C125_STICKY_FIXTURE_TEST && c125StickyFixtureRequested
-                            && key.equals("spinon_c125_descendants"))
+                            && (key.equals("spinon_c125_descendants") || key.equals("spinon_c125_siblings")))
                     || (c132ScrollFixtureRequested
                             && key.equals("spinon_c132_surface_pixel_run_id"))
                     || (c131StackingDescendantClipProbeRequested
@@ -19387,7 +19396,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                         "evalFixture",
                         new Class<?>[] {long.class}, host))
                 : c125StickyFixtureRequested
-                ? decode(nativeEvalC125StickyFixture(host, c125Descendants))
+                ? decode(nativeEvalC125StickyFixture(host, c125Descendants, c125Siblings))
                 : c132ScrollFixtureRequested
                 ? decode(nativeEvalC132ScrollFixture(host))
                 : c131StackingDescendantClipProbeRequested
@@ -19823,7 +19832,10 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                     && result.contains("\"pixel_240_100_hit\":\"section-after\"")
                     && result.contains("\"reverse_zero\":118.0")
                     && result.contains("\"clip_and_hit_test\":\"passed\"");
-            if (BuildConfig.SPINON_C125_STICKY_FIXTURE_TEST && c125Descendants) {
+            if (BuildConfig.SPINON_C125_STICKY_FIXTURE_TEST && c125Siblings) {
+                c125StickyPassed &= result.contains("\"sibling_matrix\":\"passed\"");
+            }
+            if (BuildConfig.SPINON_C125_STICKY_FIXTURE_TEST && (c125Descendants || c125Siblings)) {
                 c125StickyPassed &= result.contains("\"descendant_matrix\":\"passed\"");
             }
             if (!c125StickyPassed) {
@@ -21812,7 +21824,8 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
         try {
             invokeC125StickyCaptureAdapter(
                     "request", surfaceView, activity, width, height,
-                    c125StickySurfacePixelRunId, c125Descendants, drawReport, generation, presentationSequence,
+                    c125StickySurfacePixelRunId, c125Descendants, c125Siblings, drawReport,
+                    generation, presentationSequence,
                     mainHandler, runtimeQueue, sourceIsCurrent, status);
         } catch (IllegalStateException error) {
             Log.e(TAG, "SPINON_C125_PIXELCOPY status=error run_id="

@@ -24,6 +24,10 @@ final class C125StickyFixtureCaptureAdapter {
             new SurfaceViewPixelCapture.Sample("sticky-grandchild", 52, 100),
             new SurfaceViewPixelCapture.Sample("sticky-parent", 200, 100));
 
+    private static final List<SurfaceViewPixelCapture.Sample> SIBLINGS = List.of(
+            new SurfaceViewPixelCapture.Sample("sticky-second", 52, 100),
+            new SurfaceViewPixelCapture.Sample("sticky-second-child", 52, 109));
+
     private C125StickyFixtureCaptureAdapter() {}
 
     static void request(
@@ -33,6 +37,7 @@ final class C125StickyFixtureCaptureAdapter {
             int height,
             String runId,
             boolean descendants,
+            boolean siblings,
             String drawReport,
             long generation,
             long presentationSequence,
@@ -41,10 +46,10 @@ final class C125StickyFixtureCaptureAdapter {
             BooleanSupplier sourceIsCurrent,
             Consumer<String> status
     ) {
-        List<SurfaceViewPixelCapture.Sample> samples = descendants ? DESCENDANTS : SAMPLES;
-        String boxes = descendants ? "16" : "13";
-        String revision = descendants ? "13" : "5";
-        String offset = descendants ? "160" : "212";
+        List<SurfaceViewPixelCapture.Sample> samples = siblings ? SIBLINGS : descendants ? DESCENDANTS : SAMPLES;
+        String boxes = siblings ? "18" : descendants ? "16" : "13";
+        String revision = siblings ? "16" : descendants ? "13" : "5";
+        String offset = siblings ? "96" : descendants ? "160" : "212";
         String drawGeneration = field(drawReport, "generation=");
         String scrollRevision = field(drawReport, "scroll_state_revision=");
         String reportedSurface = field(drawReport, "surface_texture=");
@@ -131,6 +136,8 @@ final class C125StickyFixtureCaptureAdapter {
 
     private static int[] expectedRgba(String id) {
         if ("section-at-content-edge".equals(id)) return new int[]{245, 245, 245, 255};
+        if ("sticky-second".equals(id)) return new int[]{112, 36, 190, 255};
+        if ("sticky-second-child".equals(id)) return new int[]{18, 170, 136, 255};
         if ("sticky-grandchild".equals(id)) return new int[]{51, 85, 221, 255};
         if ("sticky-parent".equals(id)) return new int[]{219, 51, 68, 255};
         if ("section-after".equals(id)) return new int[]{204, 221, 238, 255};

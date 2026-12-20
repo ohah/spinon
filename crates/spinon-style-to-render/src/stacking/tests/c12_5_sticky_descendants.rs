@@ -4,7 +4,9 @@ use serde_json::Value;
 
 const ORACLE: &str =
     include_str!("../../../../../tests/fixtures/css/references/c12-5-sticky-descendants.json");
-const NAMES: [&str; 16] = [
+const SIBLINGS: &str =
+    include_str!("../../../../../tests/fixtures/css/references/c12-5-sticky-siblings.json");
+const NAMES: [&str; 18] = [
     "html",
     "body",
     "outer",
@@ -21,9 +23,15 @@ const NAMES: [&str; 16] = [
     "section-after",
     "inner-tail",
     "outer-tail",
+    "second",
+    "second-child",
 ];
 
 fn input(extra: &[(usize, &str)]) -> (RuntimeInputs, Vec<NodeId>) {
+    scene_input(extra, false)
+}
+
+fn scene_input(extra: &[(usize, &str)], siblings: bool) -> (RuntimeInputs, Vec<NodeId>) {
     let styles = [
         "width:360px;height:260px;margin:0;overflow:hidden",
         "width:360px;height:260px;margin:0;overflow:hidden",
@@ -41,12 +49,14 @@ fn input(extra: &[(usize, &str)]) -> (RuntimeInputs, Vec<NodeId>) {
         "height:132px;background-color:#cde",
         "height:148px;background-color:#edf",
         "height:240px;background-color:#def",
+        "position:sticky;top:16px;width:112px;height:24px;overflow:clip;background-color:#7024be",
+        "position:relative;left:12px;top:8px;width:48px;height:18px;background-color:#12aa88",
     ];
     let mut styles = styles.map(|s| format!("display:block;box-sizing:border-box;{s};"));
     for &(index, suffix) in extra {
         styles[index].push_str(suffix);
     }
-    let mut tags = ["div"; 16];
+    let mut tags = ["div"; 18];
     tags[0] = "html";
     tags[1] = "body";
     let parents = [
@@ -66,11 +76,14 @@ fn input(extra: &[(usize, &str)]) -> (RuntimeInputs, Vec<NodeId>) {
         Some(6),
         Some(6),
         Some(3),
+        Some(8),
+        Some(16),
     ];
+    let len = if siblings { 18 } else { 16 };
     overflow_runtime_inputs_with_tags(
-        &styles.each_ref().map(String::as_str),
-        &tags,
-        &parents,
+        &styles.each_ref().map(String::as_str)[..len],
+        &tags[..len],
+        &parents[..len],
         360.,
         260.,
     )
@@ -91,13 +104,22 @@ fn px(v: &Value) -> f32 {
 
 #[test]
 fn matches_chrome_at_both_thresholds_during_nested_and_reverse_scroll() {
-    let (tree, nodes) = input(&[]);
+    compare_chrome(ORACLE, false, (14, 9, 7));
+}
+
+#[test]
+fn overlapping_siblings_match_chrome_before_and_after_each_clamp() {
+    compare_chrome(SIBLINGS, true, (17, 10, 9));
+}
+
+fn compare_chrome(oracle: &str, siblings: bool, counts: (usize, usize, usize)) {
+    let (tree, nodes) = scene_input(&[], siblings);
     let original = render(&tree).unwrap();
     let mut scene = original.clone();
-    let reference: Value = serde_json::from_str(ORACLE).unwrap();
+    let reference: Value = serde_json::from_str(oracle).unwrap();
     let states = reference["states"].as_array().unwrap();
     let points = reference["points"].as_array().unwrap();
-    assert_eq!((states.len(), points.len()), (14, 9));
+    assert_eq!((states.len(), points.len()), (counts.0, counts.1));
     for (index, state) in states.iter().enumerate() {
         scene = scene
             .with_scroll_offsets(
@@ -109,7 +131,7 @@ fn matches_chrome_at_both_thresholds_during_nested_and_reverse_scroll() {
             )
             .unwrap();
         let frames = state["frames"].as_object().unwrap();
-        assert_eq!(frames.len(), 7);
+        assert_eq!(frames.len(), counts.2);
         for (name, expected) in frames {
             let id = nodes[NAMES.iter().position(|n| n == name).unwrap()];
             let rect = scene
@@ -128,6 +150,7 @@ fn matches_chrome_at_both_thresholds_during_nested_and_reverse_scroll() {
                 );
             }
         }
+        assert_eq!(state["hits"].as_array().unwrap().len(), points.len());
         for (i, point) in points.iter().enumerate() {
             let hit = scene
                 .hit_test_css_point(px(&point[0]), px(&point[1]))
@@ -139,7 +162,7 @@ fn matches_chrome_at_both_thresholds_during_nested_and_reverse_scroll() {
                 "상태 {index} 지점 {point}"
             );
         }
-        if index == 12 {
+        if index == counts.0 - 2 {
             assert_eq!(scene.boxes(), original.boxes());
         }
     }
@@ -200,5 +223,48 @@ fn suppressed_descendants_do_not_contribute_and_root_clip_moves() {
     assert_eq!(
         pinned.hit_test_css_point(52., 106.).unwrap().node_id(),
         nodes[8]
+    );
+}
+
+#[test]
+fn each_sibling_has_independent_stacking_and_validation() {
+    for (extra, target) in [
+        (vec![(9, "z-index:2")], 11),
+        (vec![(16, "display:none"), (17, "position:fixed")], 11),
+        (vec![(9, "display:none")], 17),
+    ] {
+        let (tree, nodes) = scene_input(&extra, true);
+        let scene = render(&tree).unwrap();
+        let pinned = scene
+            .with_scroll_offsets(scene.key().scroll_state_revision(), &[(nodes[5], 0., 96.)])
+            .unwrap();
+        assert_eq!(
+            pinned.hit_test_css_point(52., 109.).unwrap().node_id(),
+            nodes[target]
+        );
+    }
+    for (index, suffix) in [
+        (16, "overflow:scroll"),
+        (16, "width:0"),
+        (17, "position:fixed"),
+        (11, "position:sticky;top:0;left:auto"),
+    ] {
+        let (tree, nodes) = scene_input(&[(index, suffix)], true);
+        let error = render(&tree).unwrap_err();
+        assert!(
+            matches!(error, StyleRenderError::UnsupportedComputedValue{node,..} | StyleRenderError::InvalidFrame(node) if node == nodes[index]),
+            "{suffix} {error:?}"
+        );
+    }
+}
+
+#[test]
+fn second_constraint_rechecks_disallowed_insets_after_layout() {
+    let (mut tree, nodes) = scene_input(&[], true);
+    let styles = std::sync::Arc::make_mut(&mut tree.output.computed_styles.elements);
+    let style = styles.iter_mut().find(|s| s.node_id == nodes[16]).unwrap();
+    style.layout_insets.bottom = spinon_style::ComputedCssSpacingValue::LengthPx(4.);
+    assert!(
+        matches!(render(&tree),Err(StyleRenderError::UnsupportedComputedValue{node,property:"bottom",..}) if node==nodes[16])
     );
 }

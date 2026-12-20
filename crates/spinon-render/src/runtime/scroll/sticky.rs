@@ -10,7 +10,6 @@ use super::{
 
 /// 페인트 순서에 의존하지 않고 원본 레이아웃에서 한 번만 구한 세로 보정량입니다.
 pub(super) struct StickyMotion<'a> {
-    node: NodeId,
     owners: &'a [NodeId],
     top: f32,
     delta: f32,
@@ -22,16 +21,30 @@ impl<'a> StickyMotion<'a> {
         metadata: &'a [RuntimeScrollRenderMetadata],
         scroll_containers: &[RuntimeScrollContainer],
         offsets: &BTreeMap<NodeId, (f32, f32)>,
-    ) -> Result<Option<Self>, RuntimeRenderError> {
-        let mut roots = boxes.iter().zip(metadata).filter_map(|(b, m)| {
-            m.sticky_constraint()
-                .map(|constraint| (b.node_id(), m, constraint))
-        });
-        let Some((node, metadata, sticky)) = roots.next() else {
-            return Ok(None);
-        };
-        if roots.next().is_some()
-            || metadata.sticky_ancestor.is_some()
+    ) -> Result<BTreeMap<NodeId, Self>, RuntimeRenderError> {
+        if boxes.len() != metadata.len() {
+            return Err(RuntimeRenderError::InvalidScrollState);
+        }
+        let mut motions = BTreeMap::new();
+        for (item, meta) in boxes.iter().zip(metadata) {
+            let Some(sticky) = meta.sticky_constraint() else {
+                continue;
+            };
+            let motion = Self::resolve_one(meta, sticky, scroll_containers, offsets)?;
+            if motions.insert(item.node_id(), motion).is_some() {
+                return Err(RuntimeRenderError::InvalidScrollState);
+            }
+        }
+        Ok(motions)
+    }
+
+    fn resolve_one(
+        metadata: &'a RuntimeScrollRenderMetadata,
+        sticky: &crate::RuntimeStickyConstraint,
+        scroll_containers: &[RuntimeScrollContainer],
+        offsets: &BTreeMap<NodeId, (f32, f32)>,
+    ) -> Result<Self, RuntimeRenderError> {
+        if metadata.sticky_ancestor.is_some()
             || metadata.scroll_ancestors().first().copied() != Some(sticky.owner())
         {
             return Err(RuntimeRenderError::InvalidScrollState);
@@ -79,28 +92,33 @@ impl<'a> StickyMotion<'a> {
         if !delta.is_finite() {
             return Err(RuntimeRenderError::InvalidScrollState);
         }
-        Ok(Some(Self {
-            node,
+        Ok(Self {
             owners: metadata.scroll_ancestors(),
             top: sticky_top,
             delta,
-        }))
+        })
     }
 
     pub(super) fn apply(
-        motion: Option<&Self>,
+        motions: &BTreeMap<NodeId, Self>,
+        node: NodeId,
         metadata: &RuntimeScrollRenderMetadata,
         frame: CssRect,
     ) -> Result<(CssRect, Option<f32>), RuntimeRenderError> {
         let (top, inherited) = if let Some(ancestor) = metadata.sticky_ancestor {
-            let root = motion.ok_or(RuntimeRenderError::InvalidScrollState)?;
-            if root.node != ancestor || metadata.scroll_ancestors() != root.owners {
+            let root = motions
+                .get(&ancestor)
+                .ok_or(RuntimeRenderError::InvalidScrollState)?;
+            if motions.contains_key(&node) || metadata.scroll_ancestors() != root.owners {
                 return Err(RuntimeRenderError::InvalidScrollState);
             }
             (frame.y() + root.delta, Some(root.delta))
         } else if metadata.sticky_constraint().is_some() {
             (
-                motion.ok_or(RuntimeRenderError::InvalidScrollState)?.top,
+                motions
+                    .get(&node)
+                    .ok_or(RuntimeRenderError::InvalidScrollState)?
+                    .top,
                 None,
             )
         } else {

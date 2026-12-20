@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
 use super::{
     ComputedCssOverflow, ComputedCssPosition, ComputedElementStyle, NodeId, StyleRenderError,
@@ -8,8 +8,8 @@ use super::{
 /// 문서 순회 중 표시되는 요소만 등록합니다. 다른 분기의 상자는 이동하지 않습니다.
 #[derive(Default)]
 pub(in crate::stacking) struct StickySubtree {
-    root: Option<NodeId>,
-    descendants: BTreeSet<NodeId>,
+    // 고정 블록은 자신을, 그 아래 요소는 가장 가까운 고정 블록을 가리킵니다.
+    roots: BTreeMap<NodeId, NodeId>,
 }
 
 impl StickySubtree {
@@ -21,24 +21,22 @@ impl StickySubtree {
         styles: &super::BTreeMap<NodeId, &ComputedElementStyle>,
         output: &super::StyleLayoutOutput,
     ) -> Result<(), StyleRenderError> {
+        let ancestor = parent.and_then(|id| self.roots.get(&id).copied());
         if style.layout_position == ComputedCssPosition::Sticky {
-            if self.root.is_some() {
+            if ancestor.is_some() {
                 return Err(unsupported(
                     node,
                     "position",
-                    "multiple sticky boxes are outside C12.5",
+                    "중첩 sticky는 지원하지 않습니다",
                 ));
             }
-            self.root = Some(node);
+            self.roots.insert(node, node);
             return Ok(());
         }
-        let (Some(root), Some(parent)) = (self.root, parent) else {
+        let Some(root) = ancestor else {
             return Ok(());
         };
-        if parent != root && !self.descendants.contains(&parent) {
-            return Ok(());
-        }
-        if self.descendants.is_empty() {
+        if parent == Some(root) {
             let root_style = styles
                 .get(&root)
                 .ok_or(StyleRenderError::MissingComputedStyle(root))?;
@@ -63,12 +61,12 @@ impl StickySubtree {
             ));
         }
         validate_block(node, style)?;
-        self.descendants.insert(node);
+        self.roots.insert(node, root);
         Ok(())
     }
 
     pub(in crate::stacking) fn ancestor(&self, node: NodeId) -> Option<NodeId> {
-        self.root.filter(|_| self.descendants.contains(&node))
+        self.roots.get(&node).copied().filter(|root| *root != node)
     }
 }
 

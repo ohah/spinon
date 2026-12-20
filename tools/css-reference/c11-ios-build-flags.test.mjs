@@ -70,7 +70,7 @@ function runNativeBuild(variables) {
   });
 }
 
-test('C12.5 자손 검사는 두 시뮬레이터 빌드 경로에서만 명시적으로 활성화된다', async () => {
+test('C12.5 자손과 형제 검사는 두 시뮬레이터 빌드 경로에서만 명시적으로 활성화된다', async () => {
   for (const includeMise of [false, true]) {
     for (const enabled of ['0', '1']) {
       const result = await runSimulatorBuild({
@@ -100,7 +100,10 @@ test('C12.5 자손 검사는 두 시뮬레이터 빌드 경로에서만 명시�
       assert.match(result.stderr, /C12.5 sticky|C12_5_STICKY/);
     }
   }
-  const symbol = /spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture\(/;
+  const symbols = [
+    /spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture\(/,
+    /spinon_runtime_gpu_host_eval_c12_5_sticky_siblings_fixture\(/,
+  ];
   for (const enabled of ['0', '1']) {
     const result = preprocessFfiHeader({
       SPINON_ENABLE_C04_RUNTIME_GPU: '1',
@@ -108,7 +111,7 @@ test('C12.5 자손 검사는 두 시뮬레이터 빌드 경로에서만 명시�
       SPINON_ENABLE_C125_STICKY_FIXTURE_TEST: enabled,
     });
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(symbol.test(result.stdout), enabled === '1');
+    for (const symbol of symbols) assert.equal(symbol.test(result.stdout), enabled === '1');
   }
 });
 

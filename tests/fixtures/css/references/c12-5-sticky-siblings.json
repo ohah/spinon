@@ -1,0 +1,1277 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": [
+    360,
+    260,
+    1
+  ],
+  "htmlSha256": "0a6dcb32fe9b49fa9f4b84bb1d7079ad1b63cfbcfa9259082c85ca200ec85a9c",
+  "points": [
+    [
+      52,
+      95
+    ],
+    [
+      52,
+      100
+    ],
+    [
+      52,
+      109
+    ],
+    [
+      200,
+      100
+    ],
+    [
+      140,
+      110
+    ],
+    [
+      146,
+      110
+    ],
+    [
+      90,
+      122
+    ],
+    [
+      100,
+      121
+    ],
+    [
+      200,
+      78
+    ],
+    [
+      40,
+      74
+    ]
+  ],
+  "states": [
+    {
+      "frames": {
+        "child": [
+          34,
+          118,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          122,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          146,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          154,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          118,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          294,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          138,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          118,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "before-section",
+        "before-section",
+        "before-section",
+        "before-section",
+        "before-section",
+        "before-section",
+        "grandchild",
+        "child",
+        "inner",
+        "inner"
+      ],
+      "inner": 0,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          91,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          95,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          119,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          127,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          91,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          267,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          111,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          91,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "grandchild",
+        "grandchild",
+        "sticky",
+        "sticky",
+        "sticky",
+        "second",
+        "second",
+        "before-section",
+        "inner"
+      ],
+      "inner": 27,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          118,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          126,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          90,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          266,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "grandchild",
+        "grandchild",
+        "sticky",
+        "sibling",
+        "sticky",
+        "second",
+        "second",
+        "before-section",
+        "inner"
+      ],
+      "inner": 28,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          117,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          125,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          89,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          265,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "grandchild",
+        "grandchild",
+        "sticky",
+        "sibling",
+        "sticky",
+        "second",
+        "second",
+        "before-section",
+        "inner"
+      ],
+      "inner": 29,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          99,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          107,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          71,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          247,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "second",
+        "second-child",
+        "sticky",
+        "second",
+        "sticky",
+        "second-child",
+        "second",
+        "section",
+        "inner"
+      ],
+      "inner": 47,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          98,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          106,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          70,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          246,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "second",
+        "second-child",
+        "sticky",
+        "second",
+        "sticky",
+        "section",
+        "second",
+        "section",
+        "inner"
+      ],
+      "inner": 48,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          98,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          106,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          69,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          245,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "second",
+        "second-child",
+        "sticky",
+        "second",
+        "sticky",
+        "section",
+        "second",
+        "section",
+        "inner"
+      ],
+      "inner": 49,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          98,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          106,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          22,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          198,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "second",
+        "second-child",
+        "sticky",
+        "second",
+        "sticky",
+        "section",
+        "second",
+        "section",
+        "inner"
+      ],
+      "inner": 96,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          66,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          70,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          50,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          74,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          82,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          -2,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          174,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          86,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          66,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "second-child",
+        "section",
+        "section",
+        "section",
+        "section",
+        "section",
+        "section",
+        "section",
+        "sticky",
+        "second"
+      ],
+      "inner": 96,
+      "outer": 24
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          98,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          106,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          -40,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          136,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "second",
+        "second-child",
+        "sticky",
+        "second",
+        "sticky",
+        "section",
+        "second",
+        "section",
+        "inner"
+      ],
+      "inner": 158,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          97,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          105,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          -41,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          135,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "second",
+        "second-child",
+        "sticky",
+        "second",
+        "sticky",
+        "section",
+        "section",
+        "section",
+        "inner"
+      ],
+      "inner": 159,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          94,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          102,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          -44,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          132,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "second",
+        "second",
+        "second-child",
+        "sticky",
+        "second",
+        "sticky",
+        "section",
+        "section",
+        "section",
+        "inner"
+      ],
+      "inner": 162,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          89,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          93,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          93,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          101,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          -45,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          131,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          109,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          89,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "second",
+        "second",
+        "second-child",
+        "sticky",
+        "second",
+        "sticky",
+        "section",
+        "section",
+        "section",
+        "inner"
+      ],
+      "inner": 163,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          40,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          44,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          44,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          52,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          -94,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          82,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          60,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          40,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "section-after",
+        "section-after",
+        "section-after",
+        "section-after",
+        "section-after",
+        "section-after",
+        "section-after",
+        "section-after",
+        "section",
+        "inner"
+      ],
+      "inner": 212,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          98,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          106,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          70,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          246,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "second",
+        "second-child",
+        "sticky",
+        "second",
+        "sticky",
+        "section",
+        "second",
+        "section",
+        "inner"
+      ],
+      "inner": 48,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          118,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          122,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          146,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          154,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          118,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          294,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          138,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          118,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "before-section",
+        "before-section",
+        "before-section",
+        "before-section",
+        "before-section",
+        "before-section",
+        "grandchild",
+        "child",
+        "inner",
+        "inner"
+      ],
+      "inner": 0,
+      "outer": 0
+    },
+    {
+      "frames": {
+        "child": [
+          34,
+          90,
+          96,
+          20
+        ],
+        "grandchild": [
+          46,
+          94,
+          56,
+          22
+        ],
+        "inner": [
+          26,
+          74,
+          260,
+          148
+        ],
+        "second": [
+          34,
+          98,
+          112,
+          24
+        ],
+        "second-child": [
+          46,
+          106,
+          48,
+          18
+        ],
+        "section": [
+          34,
+          22,
+          224,
+          176
+        ],
+        "section-after": [
+          34,
+          198,
+          224,
+          132
+        ],
+        "sibling": [
+          34,
+          110,
+          108,
+          8
+        ],
+        "sticky": [
+          34,
+          90,
+          180,
+          28
+        ]
+      },
+      "hits": [
+        "grandchild",
+        "second",
+        "second-child",
+        "sticky",
+        "second",
+        "sticky",
+        "section",
+        "second",
+        "section",
+        "inner"
+      ],
+      "inner": 96,
+      "outer": 0
+    }
+  ]
+}

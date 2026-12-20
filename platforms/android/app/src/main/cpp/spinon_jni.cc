@@ -1611,14 +1611,16 @@ Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeEvalC132ScrollFixture(
 
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeEvalC125StickyFixture(
-    JNIEnv *env, jclass, jlong host_handle, jboolean descendants) {
+    JNIEnv *env, jclass, jlong host_handle, jboolean descendants, jboolean siblings) {
   auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(
       static_cast<uintptr_t>(host_handle));
 #if defined(SPINON_ENABLE_C125_STICKY_FIXTURE_TEST) && \
     SPINON_ENABLE_C125_STICKY_FIXTURE_TEST
   std::array<char, 32768> output{};
-  const auto evaluate = descendants ? spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture
-                                    : spinon_runtime_gpu_host_eval_c12_5_sticky_fixture;
+  const auto evaluate =
+      siblings ? spinon_runtime_gpu_host_eval_c12_5_sticky_siblings_fixture
+      : descendants ? spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture
+                    : spinon_runtime_gpu_host_eval_c12_5_sticky_fixture;
   const int32_t status = evaluate(
       host, 10000, output.data(), output.size());
   const std::string report = "status=" + std::to_string(status) + " " + output.data();
@@ -1632,6 +1634,7 @@ Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeEvalC125StickyFixture(
   return ToByteArray(env, report);
 #else
   (void)descendants;
+  (void)siblings;
   return ToByteArray(env, "status=-1 C12.5 fixture-test feature is off");
 #endif
 }

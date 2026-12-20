@@ -8,12 +8,15 @@ use super::{
 const CHROME: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-descendants.json");
 
+const SIBLINGS: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-siblings.json");
+
 type Failure = (i32, String);
 
 fn invalid() -> Failure {
     (
         ERR_LAYOUT,
-        "C12.5 자손 비교 자료가 유효하지 않습니다".to_owned(),
+        "C12.5 sticky 비교 자료가 유효하지 않습니다".to_owned(),
     )
 }
 
@@ -27,23 +30,50 @@ fn number(value: &Value) -> Result<f32, Failure> {
 
 impl RuntimeGpuHost {
     pub(super) fn c125_descendants(&self, timeout: u64) -> Result<RuntimeRenderSnapshot, Failure> {
-        let report = self.eval("globalThis.spinonC125AddDescendants();", timeout)?;
+        self.compare_sticky_scene(
+            timeout,
+            "globalThis.spinonC125AddDescendants();",
+            CHROME,
+            &["child", "grandchild", "sibling"],
+            (14, 9, 7),
+        )
+    }
+
+    pub(super) fn c125_siblings(&self, timeout: u64) -> Result<RuntimeRenderSnapshot, Failure> {
+        self.compare_sticky_scene(
+            timeout,
+            "globalThis.spinonC125AddStickySibling();",
+            SIBLINGS,
+            &["child", "grandchild", "sibling", "second", "second-child"],
+            (17, 10, 9),
+        )
+    }
+
+    fn compare_sticky_scene(
+        &self,
+        timeout: u64,
+        script: &str,
+        chrome: &str,
+        extra: &[&str],
+        counts: (usize, usize, usize),
+    ) -> Result<RuntimeRenderSnapshot, Failure> {
+        let report = self.eval(script, timeout)?;
         if !report.contains("layout=ready") {
             return Err((
                 ERR_LAYOUT,
-                format!("C12.5 자손 추가 후 레이아웃 실패: {report}"),
+                format!("C12.5 sticky 추가 후 레이아웃 실패: {report}"),
             ));
         }
         let document = self
             .session
             .snapshot_document_for_c14_1_fixture()
-            .map_err(|error| (ERR_LAYOUT, format!("C12.5 자손 문서 조회 실패: {error}")))?;
-        let ids = sticky_fixture_node_ids(&document, &["child", "grandchild", "sibling"])?;
+            .map_err(|error| (ERR_LAYOUT, format!("C12.5 sticky 문서 조회 실패: {error}")))?;
+        let ids = sticky_fixture_node_ids(&document, extra)?;
         let mut scene = self.c13_2_current_snapshot()?;
-        let reference: Value = serde_json::from_str(CHROME).map_err(|_| invalid())?;
+        let reference: Value = serde_json::from_str(chrome).map_err(|_| invalid())?;
         let states = reference["states"].as_array().ok_or_else(invalid)?;
         let points = reference["points"].as_array().ok_or_else(invalid)?;
-        if (states.len(), points.len()) != (14, 9) {
+        if (states.len(), points.len()) != (counts.0, counts.1) {
             return Err(invalid());
         }
         for (index, state) in states.iter().enumerate() {
@@ -54,7 +84,7 @@ impl RuntimeGpuHost {
                     (ids["inner"], 0., number(&state["inner"])?),
                 ],
             )?;
-            compare(index, &scene, &ids, state, points)?;
+            compare(index, &scene, &ids, state, points, counts.2)?;
         }
         Ok(scene)
     }
@@ -66,9 +96,12 @@ fn compare(
     ids: &BTreeMap<String, NodeId>,
     state: &Value,
     points: &[Value],
+    frame_count: usize,
 ) -> Result<(), Failure> {
     let frames = state["frames"].as_object().ok_or_else(invalid)?;
-    if frames.len() != 7 {
+    if frames.len() != frame_count
+        || state["hits"].as_array().ok_or_else(invalid)?.len() != points.len()
+    {
         return Err(invalid());
     }
     for (name, expected) in frames {

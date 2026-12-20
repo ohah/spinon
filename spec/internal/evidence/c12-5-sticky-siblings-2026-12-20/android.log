@@ -1,0 +1,19 @@
+[missing]
+SPINON_C125_ARGUMENT_ERROR rejected=missing-sticky-route
+[conflict]
+SPINON_C125_ARGUMENT_ERROR rejected=conflicting-scenes
+[leaf]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=ca629deb8 sample=section-at-content-edge x_px=526 y_px=206 rgba=245,245,245,255 expected=245,245,245,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=ca629deb8 sample=section-after x_px=631 y_px=264 rgba=204,221,238,255 expected=204,221,238,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=ca629deb8 pid=4398 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=5 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=193a35a2e3c20c032c922b3bf7c3add4d4a101fb209e6fae3e7b27e257307381 png=/data/user/0/dev.spinon.bootstrap/cache/c125-sticky-surface-pixels/surface-ca629deb8.png
+[descendants]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=d1449061c sample=sticky-grandchild x_px=137 y_px=264 rgba=51,85,221,255 expected=51,85,221,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=d1449061c sample=sticky-parent x_px=526 y_px=264 rgba=219,51,68,255 expected=219,51,68,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=d1449061c pid=4451 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=13 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=27a5fadb61197f827f635643c573addbd10a82c2192d95173c57f0c9deca857a png=/data/user/0/dev.spinon.bootstrap/cache/c125-sticky-surface-pixels/surface-d1449061c.png
+[siblings]
+SPINON_C125_STICKY_SUMMARY status=passed viewport=360x260 initial=118 outer24=94 inner20=98 pinned36=90 pinned160=90 section_borderbox_end212=54 parent_content_edge_end212=40 pixel_200_78=section pixel_240_100=section-after reverse_zero=118 clip_hit=passed
+SPINON_C125_PIXEL run_id=d7f3303b9 sample=sticky-second x_px=137 y_px=264 rgba=112,36,190,255 expected=112,36,190,255 coordinate_exact=true exact=true
+SPINON_C125_PIXEL run_id=d7f3303b9 sample=sticky-second-child x_px=137 y_px=287 rgba=18,170,136,255 expected=18,170,136,255 coordinate_exact=true exact=true
+SPINON_C125_PIXELCOPY_SUMMARY status=matched run_id=d7f3303b9 pid=4502 surface_generation=2 presentation_sequence=0 draw_generation=1 scroll_state_revision=16 viewport=360x260 surface=945x683 scale_x=2.625 scale_y=2.626923076923077 expected_samples=2 observed_samples=2 matched_samples=2 attempts=1 sha256=726fb398b37646d260fb6a40d8ad28385c03258e2df6689c80ec6dc85058b647 png=/data/user/0/dev.spinon.bootstrap/cache/c125-sticky-surface-pixels/surface-d7f3303b9.png

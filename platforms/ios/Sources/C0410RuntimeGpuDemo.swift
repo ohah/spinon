@@ -12120,9 +12120,16 @@ private struct C125MetalPixelSample {
 
 private enum C125MetalPixelRun {
     static let descendants = ProcessInfo.processInfo.arguments.contains("--spinon-c125-descendants")
-    static let revision = descendants ? "13" : "5"
-    static let offset = descendants ? "160" : "212"
-    static let fixedSamples = descendants ? [
+    static let siblings = ProcessInfo.processInfo.arguments.contains("--spinon-c125-siblings")
+    static let revision = siblings ? "16" : descendants ? "13" : "5"
+    static let offset = siblings ? "96" : descendants ? "160" : "212"
+    static let boxes = siblings ? "18" : descendants ? "16" : "13"
+    static let fixedSamples = siblings ? [
+        C125MetalPixelSample(id: "sticky-second", xCssPx: 52, yCssPx: 100,
+                             rgba: [112, 36, 190, 255]),
+        C125MetalPixelSample(id: "sticky-second-child", xCssPx: 52, yCssPx: 109,
+                             rgba: [18, 170, 136, 255]),
+    ] : descendants ? [
         C125MetalPixelSample(id: "sticky-grandchild", xCssPx: 52, yCssPx: 100,
                              rgba: [51, 85, 221, 255]),
         C125MetalPixelSample(id: "sticky-parent", xCssPx: 200, yCssPx: 100,
@@ -17811,12 +17818,17 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             return
         }
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
-        if C125MetalPixelRun.descendants && !c125StickyFixtureRequested {
-            log("SPINON_C125_ARGUMENT_ERROR rejected=missing-sticky-route")
-            postStatus("실패 · C12.5 자손 검사는 sticky 경로에서만 실행합니다")
+        if C125MetalPixelRun.descendants && C125MetalPixelRun.siblings {
+            log("SPINON_C125_ARGUMENT_ERROR rejected=conflicting-scenes")
+            postStatus("실패 · C12.5 비교 장면은 한 번에 하나만 선택하세요")
             return
         }
-        let c125Options: Set<String> = c125StickyFixtureRequested ? ["--spinon-c125-descendants"] : []
+        if (C125MetalPixelRun.descendants || C125MetalPixelRun.siblings) && !c125StickyFixtureRequested {
+            log("SPINON_C125_ARGUMENT_ERROR rejected=missing-sticky-route")
+            postStatus("실패 · C12.5 추가 검사는 sticky 경로에서만 실행합니다")
+            return
+        }
+        let c125Options: Set<String> = c125StickyFixtureRequested ? ["--spinon-c125-descendants", "--spinon-c125-siblings"] : []
 #else
         let c125Options: Set<String> = []
 #endif
@@ -18422,7 +18434,8 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             result = SpinonRunner.evalRuntimeGpuC13_1OverflowClipFixture(handle)
         } else if c125StickyFixtureRequested {
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
-            result = SpinonRunner.evalRuntimeGpuC12_5StickyFixture(handle, descendants: C125MetalPixelRun.descendants)
+            result = SpinonRunner.evalRuntimeGpuC12_5StickyFixture(
+                handle, descendants: C125MetalPixelRun.descendants, siblings: C125MetalPixelRun.siblings)
 #else
             result = nil
 #endif
@@ -18588,7 +18601,11 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 return
             }
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
-            guard !C125MetalPixelRun.descendants || report.contains("\"descendant_matrix\":\"passed\"") else {
+            guard !C125MetalPixelRun.siblings || report.contains("\"sibling_matrix\":\"passed\"") else {
+                postStatus("실패 · C12.5 sticky 형제 비교 결과 누락")
+                return
+            }
+            guard !(C125MetalPixelRun.descendants || C125MetalPixelRun.siblings) || report.contains("\"descendant_matrix\":\"passed\"") else {
                 postStatus("실패 · C12.5 sticky 자손 비교 결과 누락")
                 return
             }
@@ -22615,7 +22632,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
               surface[0] == requestedWidth,
               surface[1] == requestedHeight,
               c125MetalPixelRequestFormat == currentFormat,
-              reportField(result, "boxes=") == (C125MetalPixelRun.descendants ? "16" : "13"),
+              reportField(result, "boxes=") == C125MetalPixelRun.boxes,
               reportField(result, "viewport_css_px=") == "360x260",
               reportField(result, "scroll_state_revision=") == C125MetalPixelRun.revision,
               result.contains("scroll_offsets=[0,0;0,0;0,0;0,\(C125MetalPixelRun.offset)]") else {

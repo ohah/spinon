@@ -9,11 +9,18 @@ use spinon_render::{RuntimeRenderBox, RuntimeRenderSnapshot};
 pub(crate) const RUNTIME_CSS_C12_5_STICKY_FIXTURE_SOURCE: &str =
     include_str!("../../../../../tests/fixtures/css/c12/runtime-sticky-positioning-c12-5.js");
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::runtime_gpu) enum StickyScene {
+    Base,
+    Descendants,
+    Siblings,
+}
+
 impl RuntimeGpuHost {
     pub(in crate::runtime_gpu) fn eval_c12_5_sticky_fixture(
         &self,
         layout_timeout_millis: u64,
-        with_descendants: bool,
+        scene: StickyScene,
     ) -> Result<String, (i32, String)> {
         let eval_report = self.eval(
             RUNTIME_CSS_C12_5_STICKY_FIXTURE_SOURCE,
@@ -225,10 +232,13 @@ impl RuntimeGpuHost {
             ));
         }
 
-        let final_scene = if with_descendants {
-            self.c125_descendants(layout_timeout_millis)?
-        } else {
-            content_edge_end.clone()
+        let final_scene = match scene {
+            StickyScene::Base => content_edge_end.clone(),
+            StickyScene::Descendants => self.c125_descendants(layout_timeout_millis)?,
+            StickyScene::Siblings => {
+                self.c125_descendants(layout_timeout_millis)?;
+                self.c125_siblings(layout_timeout_millis)?
+            }
         };
         self.publish_c13_2_scroll_snapshot(final_scene.clone())?;
         let report = serde_json::json!({
@@ -260,7 +270,8 @@ impl RuntimeGpuHost {
                 "pixel_240_100_expected_rgba": [204, 221, 238, 255]
             },
             "nearest_scroll_owner": inner.to_string(),
-            "descendant_matrix": if with_descendants { "passed" } else { "skipped" },
+            "sibling_matrix": if scene == StickyScene::Siblings { "passed" } else { "skipped" },
+            "descendant_matrix": if scene != StickyScene::Base { "passed" } else { "skipped" },
             "scroll_state_revision": final_scene.key().scroll_state_revision().get(),
             "clip_and_hit_test": "passed",
             "browser_reverse_observation": false,

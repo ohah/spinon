@@ -6,18 +6,18 @@
 
 ## 범위와 선행 조건
 
-이 계약은 C13.2의 immutable `RuntimeRenderSnapshot`, `RuntimeScrollContainer`, `ScrollStateRevision`, scroll offset request 및 paint/hit-test clip ancestry를 재사용해 하나의 sticky 블록과 허용된 자손을 세로로 이동하는 내부 fixture profile을 정의한다. C13.2 scroll state/clip의 의미를 다시 정의하거나 공개 CSSOM/API를 추가하지 않는다.
+이 계약은 C13.2의 immutable `RuntimeRenderSnapshot`, `RuntimeScrollContainer`, `ScrollStateRevision`, scroll offset request 및 paint/hit-test clip ancestry를 재사용해 각 sticky 블록과 그 안의 허용된 자손을 세로로 이동하는 내부 fixture profile을 정의한다. C13.2 scroll state/clip의 의미를 다시 정의하거나 공개 CSSOM/API를 추가하지 않는다.
 
 C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한다. [스타일 변환](../../crates/spinon-style-to-layout/src/projection/style_values.rs)과 [쌓임 트리 생성](../../crates/spinon-style-to-render/src/stacking/build.rs)은 `c12-5-sticky-fixture-test`를 켜고 `RuntimeBlockFlexOverflowClipV1`을 사용할 때만 아래 조건의 sticky를 허용한다. 기본 빌드와 `RuntimeBlockFlexStackingV1`은 sticky를 거부한다.
 
 ## 허용 profile
 
 - `horizontal-tb`, LTR, Block root, 요소-only layout/paint tree.
-- 정확히 한 sticky box: computed `position:sticky`, finite nonnegative absolute `top` length; `right/bottom/left:auto`.
+- 각 고정 블록의 계산값은 `position:sticky`이며 `top`은 0 이상의 유한한 절대 길이여야 한다. `right`, `bottom`, `left`는 `auto`로 유지한다.
 - sticky parent는 static 또는 relative Block containing block이며 sticky box는 in-flow layout frame을 유지한다. 부모의 used border/padding은 허용하며 하한은 부모 border-box가 아닌 content edge다. top/bottom used edge, 합, content height는 finite·nonnegative여야 하고 content box가 sticky box보다 작거나 뒤집히면 fail closed한다.
 - 가장 가까운 scroll ancestor는 `overflow-y:auto|scroll` 및 양의 세로 range를 가진다. 바깥 조상의 스크롤은 블록과 기준선을 함께 이동시킨다. 가장 가까운 조상의 스크롤은 블록의 정상 위치에만 반영한다.
 - sticky box는 `margin`, `padding`, border가 0이고 containing block과 scrollport 안에 들어갈 수 있는 크기여야 한다. 모든 coordinate, offset, used edge, sum과 result는 finite CSS px여야 한다.
-- 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root, 양 축 overflow는 visible 또는 clip으로 제한한다. 자손의 position은 static 또는 relative여야 한다. 텍스트, 별도의 스크롤 영역, 중첩되거나 여러 개인 sticky는 제외한다.
+- 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root, 양 축 overflow는 visible 또는 clip으로 제한한다. 자손의 position은 static 또는 relative여야 한다. 텍스트, 별도의 스크롤 영역, 다른 sticky 안에 중첩한 sticky는 제외한다.
 - normal frame, containing-block frame, nearest scrollport, current `ScrollStateRevision`이 하나의 동일한 snapshot에 속해야 한다. 일부 box·clip·hit-test만 새 revision으로 게시하지 않는다.
 
 다른 writing mode/direction, inline/text/Grid/Flex/replaced/table/anonymous content, unsupported ancestor containing-block effect, transforms/contain/filter, unsupported CSS source/at-rule, `bottom` 또는 양 축 inset, percentage/`calc()`/negative inset, zero-range/no scroll owner, hidden/clip-only nearest ancestor는 성공 profile에서 거부한다. 입력을 거부할 때는 가능하면 `NodeId`, source, property와 actual computed value를 전달한다.
@@ -43,6 +43,14 @@ sticky_threshold_y = scrollport_y - farther_scroll_y + padding_top + computed_to
 [자손이 있는 고정 장면](../../tests/fixtures/css/c12/position-sticky-descendants.html)에서는 정상 위치에 스크롤을 적용한 뒤 계산한 sticky 상단과 실제로 고정된 상단의 차이를 자손에 한 번만 더한다. 상대 위치는 원본 레이아웃에 포함된다. 그리기 순서와 무관하게 같은 기준 상자와 스크롤 조상 목록을 요구한다. sticky와 그 안에서 생긴 clip만 같은 양만큼 옮긴다. 바깥 스크롤 상자의 테두리는 위치 지정 자손의 입력을 받지 않도록 자손의 입력 영역에서 제외한다.
 
 [Chrome 159 비교 자료](../../tests/fixtures/css/references/c12-5-sticky-descendants.json)는 바깥과 안쪽의 스크롤 위치 14쌍, 상자 7개의 좌표와 크기, 입력 대상과 PNG 색상 9개씩을 담는다. 원점으로 되돌릴 때도 스크립트로 스크롤 값을 지정했다. 물리적인 손가락 동작은 재현하지 않았다. [모바일 실행 결과](./evidence/c12-5-sticky-descendants-2026-12-20/README.md)에서 기본 장면과 자손 장면을 구분한다.
+
+### 서로 겹치는 고정 블록
+
+서로를 포함하지 않는 고정 블록은 각자의 정상 위치와 높이, 상단 제약, 부모 콘텐츠 하단으로 이동량을 결정한다. 겹침을 피하려고 서로 밀어내지 않는다. 이동량은 그리기 전에 블록 ID별로 계산한다. 자손은 자신의 고정 조상과 스크롤 계층이 일치해야 하며 그 조상의 이동량만 받는다. 중복된 고정 블록 ID, 누락된 고정 조상, 소속이 뒤섞인 스크롤 계층은 `InvalidScrollState`로 거부한다. 스타일 단계에서 중첩된 sticky는 허용하지 않는다.
+
+[형제 예제](../../tests/fixtures/css/c12/position-sticky-siblings.html)에서 두 블록이 겹치면 기본 쌓임 순위에서는 문서상 나중에 나온 블록의 하위 트리가 위에 그려진다. 안쪽 스크롤이 96 CSS px일 때 (52, 100)은 그 블록, (52, 109)는 그 자손이 입력을 받는다. [Chrome 기록](../../tests/fixtures/css/references/c12-5-sticky-siblings.json)과 [실행 결과](./evidence/c12-5-sticky-siblings-2026-12-20/README.md)는 세로 고정의 제한된 장면을 다룬다.
+
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_siblings_fixture`는 기존 자손 검사와 같은 호스트·제한 시간·출력 버퍼를 받아 기존 장면과 형제 장면을 순서대로 비교한다. 성공하면 상태 0 및 `sibling_matrix`의 `passed`를 반환한다. 호스트가 없거나 제한 시간 또는 버퍼 용량이 0이면 인자 오류, 비교 실패 시 레이아웃 오류를 반환한다. Android와 iOS의 GPU 검사에서 자손 장면과 형제 장면의 선택 옵션을 동시에 주면 실행을 거부한다.
 
 ## revision·오류·격리
 
