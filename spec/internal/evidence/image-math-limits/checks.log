@@ -1,0 +1,125 @@
+C14.9 · 이미지의 최소·최대 크기 계산식
+기준 커밋 098c6afd59109c3536bc6b0a71c98098e50c83c3
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.52s
+cargo test --locked -p spinon-runtime --lib --message-format=json -- image_ inline_png c18 aspect_ratio --test-threads=2
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_percent_limits_move_both_axes ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_percent_limits_use_parent_content_or_grid_area ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_default_html_presents_decoded_pixels ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_edges_in_three_formatting_contexts ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_keeps_constraints_and_resource_errors ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_limits_follow_changes_in_height ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_percent_limits_in_block_grid_and_flex ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_limits_require_complete_image_metadata ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_matches_chrome_before_and_after_overriding_auto ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::image_ratio_limits_in_block_grid_and_flex ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::math::image_math_limits_move_both_axes ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::math::image_math_limits_reject_missing_or_invalid_expression ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::math::image_math_limits_require_complete_metadata ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::math::image_math_limits_use_parent_content_or_grid_area ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::image_ratio::math::image_math_limits_in_block_grid_and_flex ... ok
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 490 filtered out; finished in 108.89s
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style -p spinon-render --lib -- --test-threads=2
+test result: ok. 626 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+test result: ok. 125 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 315 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+test result: ok. 501 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.34s
+cargo check --locked -p spinon-runtime --features c11-4-grid-track-sizing-fixture-test
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.49s
+node --test --test-concurrency=1 tools/css-reference/flex-*.test.mjs tools/css-reference/image-*.test.mjs tools/css-reference/grid-image-percent.test.mjs
+ℹ tests 139
+ℹ suites 0
+ℹ pass 139
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24741.147541
+
+Chrome 159 재측정
+node tools/css-reference/verify-image-ratio.mjs
+image-ratio 전후 위치 일치 · 조합 288 개 일치
+image-ratio-limits 전후 위치 일치 · 조합 1200 개 일치
+부모 콘텐츠와 Grid 영역 기준 16 개 일치
+image-percent-limits 전후 위치 일치 · 조합 1512 개 일치
+부모 콘텐츠와 Grid 영역 기준 22 개 일치
+image-math-limits 전후 위치 일치 · 조합 1008 개 일치
+Chrome 소수 경계 192 개 일치 · CSS 좌표를 바로 확대하면 25 개 차이
+
+실제 캡처 경계 비교
+플랫폼 상태 그림과 막대 수 / 경계 수 / 최대 차이(px) / 1px 차이 수
+android initial 21 128 1 28
+android changed 21 128 1 28
+ios initial 21 128 1 8
+ios changed 21 128 1 8
+
+수정 전후 비교
+기존 코드에서 1,008개와 부모 조건 22개 모두 거부 · 비율과 크기 제한 526, 내재 크기 420, Grid 항목 84
+첫 구현에서 세로 Flex 12개 차이 · 78.78125 × 39.390625px 예상, 78.8 × 39.4px 관찰
+공통 화면 두 번째 행 첫 그림의 63.1875 × 31.59375px 예상, 63.2 × 31.6px 관찰
+Block에서 너비 70%와 clamp 상한을 지정한 이미지의 재측정 오류 · 숫자 비율과 자연 비율
+
+Grid 회귀 검사
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test --lib -- grid_nested_replaced_intrinsic_tests grid_image_ratio_oracle_tests --test-threads=1
+test grid_image_ratio_oracle_tests::authored_ratio_constraints_are_rejected_without_a_track_sizing_grid ... ok
+test grid_image_ratio_oracle_tests::border_box_ratio_transfer_keeps_preferred_size_in_border_box_coordinates ... ok
+test grid_image_ratio_oracle_tests::chrome155_image_transferred_size_suggestions_match_in_both_grid_axes ... ok
+test grid_image_ratio_oracle_tests::content_box_ratio_transfer_adds_padding_and_border_after_conversion ... ok
+test grid_image_ratio_oracle_tests::non_replaced_items_keep_their_min_content_suggestion_instead_of_transfer ... ok
+test grid_image_ratio_oracle_tests::transferred_size_input_is_clamped_by_fixed_tracks_in_the_opposite_axis ... ok
+test grid_nested_replaced_intrinsic_tests::nested_grid_text_and_replaced_contributions_match_chrome_oracle ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 672 filtered out; finished in 0.01s
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치
+Android 공유 라이브러리와 iOS 실행 파일에서 검사용 HTML, 변경 코드, 기준 JSON 세 개, 검사 함수 미검출
+런타임 검사 실행 파일에서 검사용 HTML, JSON 세 개, 검사 함수 검출
+
+initial android
+설치 파일 SHA-256 623bce1227c282ba50983414721fcdea4fee908bd7fbe7db334373638ce53009
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=32 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=32 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x536 runtime_image_count=20 image_draw_count=20 runtime_text_count=1 glyph_batch_draw_count=1
+
+initial ios
+설치 파일 SHA-256 684b24e5a326528bc1b0dd34a3fc9327a429a6c477a07a5ebbc194d1ec943493
+동일한 이름과 시각의 디버그 맵 객체 건너뜀 경고 8건
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=32 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=32 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x531 runtime_image_count=20 image_draw_count=20 runtime_text_count=1 glyph_batch_draw_count=1
+
+changed android
+설치 파일 SHA-256 f7a858d99515ea465615335d47fa0d12e15c431bfe6455a41932fd5be8e59f42
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=32 generation=2 document_revision=3 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=32 environment_revision=0 document_revision=3 render_tree_revision=3 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x560 runtime_image_count=20 image_draw_count=20 runtime_text_count=1 glyph_batch_draw_count=1
+
+changed ios
+설치 파일 SHA-256 31a580b4453ccb147bbacadcf1af09476cc0e37784346bb8b4d5604cab69163e
+동일한 이름과 시각의 디버그 맵 객체 건너뜀 경고 8건
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=32 generation=2 document_revision=3 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=32 environment_revision=0 document_revision=3 render_tree_revision=3 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x555 runtime_image_count=20 image_draw_count=20 runtime_text_count=1 glyph_batch_draw_count=1
+
+stock android
+설치 파일 SHA-256 a7b2cfdb3a9a15c3f3b9aad3a5c1c955ae599b3a1fed7f0b0a8c85ff11581ecd
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=3 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=3 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x40 runtime_image_count=0 image_draw_count=0 runtime_text_count=1 glyph_batch_draw_count=1
+
+stock ios
+설치 파일 SHA-256 684b24e5a326528bc1b0dd34a3fc9327a429a6c477a07a5ebbc194d1ec943493
+동일한 이름과 시각의 디버그 맵 객체 건너뜀 경고 8건
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=3 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=3 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x35 runtime_image_count=0 image_draw_count=0 runtime_text_count=1 glyph_batch_draw_count=1
+
+별도 사본에서 오류 검출 확인
+mutant-draw-count · AssertionError [ERR_ASSERTION]: The input did not match the regular expression /status=0 presented boxes=32 .*runtime_image_c
+mutant-drift-android · AssertionError [ERR_ASSERTION]: {"actual":209,"expected":207}
+mutant-drift-ios · AssertionError [ERR_ASSERTION]: {"actual":239,"expected":237}
+mutant-missing · AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+mutant-offset · AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+mutant-ratio · AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+mutant-revision · AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+mutant-stale-android · AssertionError [ERR_ASSERTION]: {"bands":[[42,231],[262,364]],"expected":42}
+mutant-stale-ios · AssertionError [ERR_ASSERTION]: {"bands":[[48,264],[300,417]],"expected":48}
+mutant-unchanged · AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:

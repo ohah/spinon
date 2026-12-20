@@ -49,7 +49,10 @@ pub(crate) use self::intrinsic_measurements::{
 
 /// Taffy stores calc handles in the low three tag bits, so every owner is eight-byte aligned.
 #[repr(align(8))]
-struct CalcOwner(LayoutCssMathValue);
+struct CalcOwner {
+    value: LayoutCssMathValue,
+    image_limit: bool,
+}
 
 struct Node {
     spinon_node: Option<SpinonNodeId>,
@@ -90,7 +93,7 @@ impl Node {
         };
         // Taffy는 두 축이 지정된 경우에도 제한을 반대 축에 전이한다.
         // 기본 HTML 이미지만 직접 계산하고 Grid 트랙 측정에는 비율을 남긴다.
-        if defer || image.has_html_size_limits() {
+        if defer || image.has_html_size_limits {
             self.style.disable_aspect_ratio();
         }
     }
@@ -181,7 +184,16 @@ impl CalcLayoutTree {
         let text_intrinsic_layouts = RefCell::new(HashMap::new());
         let mut calc_owners = BTreeMap::<LayoutCalcId, Arc<CalcOwner>>::new();
         for value in &input.css_math {
-            calc_owners.insert(value.id, Arc::new(CalcOwner(value.clone())));
+            use crate::LayoutCssMathProperty::{MaxHeight, MaxWidth, MinHeight, MinWidth};
+            let image_limit = matches!(value.property, MinWidth | MinHeight | MaxWidth | MaxHeight)
+                && intrinsic.decoded_image(value.node_id);
+            calc_owners.insert(
+                value.id,
+                Arc::new(CalcOwner {
+                    value: value.clone(),
+                    image_limit,
+                }),
+            );
         }
         let calc_handles = calc_owners
             .iter()
@@ -312,12 +324,13 @@ impl CalcLayoutTree {
             let replaced_sizing = intrinsic
                 .snapshot()
                 .and_then(|snapshot| snapshot.sizes().get(&external_id).copied())
-                .map(|natural| ReplacedSizingInput {
-                    node: external_id,
-                    style: source.style,
-                    natural,
-                    grid_item: false,
-                    root_html_image: matches!(intrinsic, IntrinsicInputs::RootHtml(_)),
+                .map(|natural| {
+                    ReplacedSizingInput::new(
+                        external_id,
+                        source.style,
+                        natural,
+                        matches!(intrinsic, IntrinsicInputs::RootHtml(_)),
+                    )
                 });
             let mut style = to_taffy_style(
                 external_id,
@@ -782,9 +795,16 @@ impl CalcLayoutTree {
                 (_, false) => {
                     let mut inputs = inputs;
                     let mut style = tree.node(node_id).style.clone();
-                    let replaced_sizing = tree.node(node_id).replaced_sizing;
                     let inherent_size = inputs.sizing_mode == SizingMode::InherentSize;
                     let parent_size = inputs.parent_size;
+                    let replaced_sizing = tree.node(node_id).replaced_sizing.map(|mut image| {
+                        if image.has_html_size_limits {
+                            image.resolve_limits(&style, parent_size, |handle, basis| {
+                                tree.resolve_calc_value(handle, basis)
+                            });
+                        }
+                        image
+                    });
                     let used_replaced_size = if inherent_size {
                         replaced_sizing.map(|input| {
                             match resolve_used_size(
@@ -1062,10 +1082,12 @@ impl LayoutPartialTree for CalcLayoutTree {
             self.record_error(LayoutError::UnknownCssMathHandle);
             return 0.0;
         };
-        match owner.0.resolve(basis) {
+        match owner.value.resolve(basis) {
+            // Flex가 비율을 반대 축에 적용하기 전에 이미지 자체 측정과 같은 단위를 쓴다.
+            Ok(value) if owner.image_limit => replaced_sizing::layout_unit(value),
             Ok(value) => value,
             Err(reason) => {
-                self.record_error(owner.0.error(reason));
+                self.record_error(owner.value.error(reason));
                 0.0
             }
         }

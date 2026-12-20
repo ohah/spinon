@@ -83,6 +83,9 @@ fn image_percent_limits_in_block_grid_and_flex() {
     );
 }
 
+#[path = "image_ratio/math.rs"]
+mod math;
+
 fn compare_scene(initial: &str, reference: &str, from: &str, to: &str) {
     let expected: Value = serde_json::from_str(reference).unwrap();
     assert_eq!(
@@ -325,17 +328,20 @@ fn verify_missing_or_pending(html: &str) {
 #[test]
 fn image_ratio_keeps_constraints_and_resource_errors() {
     let head = HTML.split_once("<body>").unwrap().0;
-    let png = HTML
-        .split_once("src=\"")
-        .unwrap()
-        .1
-        .split('"')
-        .next()
-        .unwrap();
     for (tag, src, rule, error) in [
         ("div", "", "", "unsupported_computed_value"),
-        ("img", png, "max-height:calc(50% + 1px)", "layout_failed"),
-        ("img", png, "min-width:calc(30% + 1px)", "layout_failed"),
+        (
+            "div",
+            "",
+            "max-height:calc(50% + 1px)",
+            "unsupported_computed_value",
+        ),
+        (
+            "div",
+            "",
+            "min-width:calc(30% + 1px)",
+            "unsupported_computed_value",
+        ),
         ("img", "x", "", "unsupported_root_html_image_source"),
         (
             "img",
@@ -352,9 +358,6 @@ fn image_ratio_keeps_constraints_and_resource_errors() {
         assert!(result.completed.is_none(), "{tag} {rule}");
         let failure = result.error.unwrap();
         assert_eq!(failure.code, error, "{tag} {rule} {failure:?}");
-        if error == "layout_failed" {
-            assert!(failure.property.unwrap().contains("aspect-ratio"));
-        }
     }
 }
 
@@ -364,10 +367,14 @@ fn image_percent_limits_use_parent_content_or_grid_area() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/fixtures/css/references/image-percent-limits-parents.json"
     ));
-    let cases: Vec<Value> = serde_json::from_str(PARENTS).unwrap();
-    assert_eq!(cases.len(), 16);
-    let head = PERCENT_HTML.split_once("<body>").unwrap().0;
-    let png = PERCENT_HTML
+    compare_parents(PERCENT_HTML, PARENTS, 16);
+}
+
+fn compare_parents(input: &str, parents: &str, count: usize) {
+    let cases: Vec<Value> = serde_json::from_str(parents).unwrap();
+    assert_eq!(cases.len(), count);
+    let head = input.split_once("<body>").unwrap().0;
+    let png = input
         .split_once("src=\"")
         .unwrap()
         .1

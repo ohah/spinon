@@ -1758,7 +1758,9 @@ pub(super) fn validate_grid_layout(
                     && !(image_cell
                         && matches!(
                             value,
-                            crate::LayoutDimension::Fixed(_) | crate::LayoutDimension::Percent(_)
+                            crate::LayoutDimension::Fixed(_)
+                                | crate::LayoutDimension::Percent(_)
+                                | crate::LayoutDimension::Calc(_)
                         ))
                     && !track_sizing_constraint
                     && !root_html_intrinsic_zero_minimum

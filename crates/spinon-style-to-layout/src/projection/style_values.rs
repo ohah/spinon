@@ -278,26 +278,38 @@ fn supported_fixed_constraints(element: &ComputedElementStyle) -> bool {
 
 fn size_constraints_allow(
     element: &ComputedElementStyle,
-    allow_percent: bool,
+    allow_relative: bool,
     allowed: impl Fn(f32) -> bool,
 ) -> bool {
     let dimensions = element.layout_dimensions;
-    let minimums = [dimensions.min_width, dimensions.min_height]
-        .into_iter()
-        .all(|value| match value {
-            ComputedCssDimension::Auto => true,
-            ComputedCssDimension::LengthPx(value) => allowed(value),
-            ComputedCssDimension::Percentage(value) if allow_percent => allowed(value),
-            _ => false,
-        });
-    let maximums = [dimensions.max_width, dimensions.max_height]
-        .into_iter()
-        .all(|value| match value {
-            ComputedCssMaxSize::None => true,
-            ComputedCssMaxSize::LengthPx(value) => allowed(value),
-            ComputedCssMaxSize::Percentage(value) if allow_percent => allowed(value),
-            _ => false,
-        });
+    let minimums = [
+        ("min-width", dimensions.min_width),
+        ("min-height", dimensions.min_height),
+    ]
+    .into_iter()
+    .all(|(property, value)| match value {
+        ComputedCssDimension::Auto => true,
+        ComputedCssDimension::LengthPx(value) => allowed(value),
+        ComputedCssDimension::Percentage(value) if allow_relative => allowed(value),
+        ComputedCssDimension::Unsupported if allow_relative => {
+            element.layout_math_values.contains_key(property)
+        }
+        _ => false,
+    });
+    let maximums = [
+        ("max-width", dimensions.max_width),
+        ("max-height", dimensions.max_height),
+    ]
+    .into_iter()
+    .all(|(property, value)| match value {
+        ComputedCssMaxSize::None => true,
+        ComputedCssMaxSize::LengthPx(value) => allowed(value),
+        ComputedCssMaxSize::Percentage(value) if allow_relative => allowed(value),
+        ComputedCssMaxSize::Unsupported if allow_relative => {
+            element.layout_math_values.contains_key(property)
+        }
+        _ => false,
+    });
     minimums && maximums
 }
 

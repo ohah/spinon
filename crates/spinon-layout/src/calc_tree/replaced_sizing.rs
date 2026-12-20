@@ -27,19 +27,34 @@ pub(super) struct ReplacedSizingInput {
     pub(super) natural: LayoutIntrinsicSize,
     pub(super) grid_item: bool,
     pub(super) root_html_image: bool,
+    // 측정 중 부모 크기가 미정이라 제한이 보류되어도 원래 지정 여부를 유지한다.
+    pub(super) has_html_size_limits: bool,
 }
 
 impl ReplacedSizingInput {
-    pub(super) fn has_html_size_limits(&self) -> bool {
-        self.root_html_image
+    pub(super) fn new(
+        node: NodeId,
+        style: LayoutStyle,
+        natural: LayoutIntrinsicSize,
+        root_html_image: bool,
+    ) -> Self {
+        let has_html_size_limits = root_html_image
             && [
-                self.style.min_width,
-                self.style.max_width,
-                self.style.min_height,
-                self.style.max_height,
+                style.min_width,
+                style.max_width,
+                style.min_height,
+                style.max_height,
             ]
             .into_iter()
-            .any(|axis| axis != LayoutDimension::Auto)
+            .any(|axis| axis != LayoutDimension::Auto);
+        Self {
+            node,
+            style,
+            natural,
+            root_html_image,
+            has_html_size_limits,
+            grid_item: false,
+        }
     }
 }
 
@@ -65,7 +80,7 @@ enum RatioBasis {
 }
 
 // 1/64 CSS px보다 f32의 간격이 커지는 구간에서는 값을 그대로 사용한다.
-fn layout_unit(value: f32) -> f32 {
+pub(super) fn layout_unit(value: f32) -> f32 {
     if value < 131_072.0 {
         (value * 64.0).floor() / 64.0
     } else {
@@ -84,7 +99,8 @@ pub(super) fn resolve_used_size(
     let mut style = input.style;
     // 부모 크기 확정 전에는 크기 제한이 있는 이미지의 백분율도 자동으로 측정한다.
     // 최소 너비 기여분은 0 기준을 유지한다.
-    if input.grid_item || style.aspect_ratio.is_some() || input.has_html_size_limits() {
+    // Taffy가 가용 공간을 바꿔 다시 측정할 수 있으므로 매 호출의 입력으로 판단한다.
+    if input.grid_item || style.aspect_ratio.is_some() || input.has_html_size_limits {
         for (size, parent, space, block) in [
             (
                 &mut style.width,
@@ -106,9 +122,6 @@ pub(super) fn resolve_used_size(
                 *size = LayoutDimension::Auto;
             }
         }
-    }
-    if input.root_html_image {
-        constraints::resolve_percentages(&mut style, parent_size);
     }
     let edges = edge_sums(node, style)?;
     let ratio = style

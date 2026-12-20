@@ -6,15 +6,28 @@ CSS intrinsic sizing과 replaced element sizing을 작은 비교 가능한 단�
 
 출시 전 내부 인터페이스와 crate 숫자 버전은 `0.1.0`을 유지한다. 이 계획과 첫 단계는 공개 CSS 지원 선언이 아니다.
 
-## 단계 분해
+## 단계별 범위
 
-| 단계 | 내용 | 선행 조건 | C14 판정 |
-| --- | --- | --- | --- |
-| C14.1 | HTML `img`의 유한한 자연 너비·높이를 layout leaf의 콘텐츠 측정값으로 전달하고 입력 revision에 묶는다. 두 CSS 축이 모두 `auto`인 경우만 성공시킨다. | S02 revision stamp 확장, C07 box sizing·min/max 기반 | 기초 입력 경로만 완료 |
-| C14.2 | [전용 계획](c14-2-image-ratio-sizing.md)에 따라 intrinsic ratio, 한 축 지정, CSS 2.2 min/max 조합, replaced default object size를 처리한다. | C14.1, U05 decode metadata | 구현·검증 후보 완료, stacked PR 검토 전 |
-| C14.3 | [`img` intrinsic contribution과 percentage resolution](c14-3-image-intrinsic-contributions.md)에 따라 definite Block/Flex/fixed-track Grid item context에서 `min-content`, `max-content`, `fit-content`와 제한 cyclic percentage 경계를 구현한다. | C14.1, C14.2, C09/C10/C11 사용 문맥 inventory | Chrome 155 14-case oracle, Android API 37 AVD·iOS 26.2 Simulator 14/14, workspace 873 passed·4 ignored, Clippy와 artifact 경계 검증 완료 · 구현 PR #216 merge 반영 중 |
-| C14.4 | 텍스트·버튼의 intrinsic contribution을 shaping/inline 결과와 결합한다. 합성 폭 근사값은 사용하지 않는다. | C15, U04, S07 | 미완료 |
-| C14.5 | 오류·네트워크·캐시·자원 교체·재계산과 X16 적합성 subset을 닫는다. | U05, S02 runtime owner, X16 | 미완료 |
+단계 번호와 완료 여부는 [구현 상태 대장](../spec/STATUS.md#css-구현-체크리스트)에서 관리한다. 아래에는 비교할 동작과 입력만 정리한다.
+
+| 단계 | 확인할 동작 |
+| --- | --- |
+| C14.1 | HTML 이미지의 자연 크기를 문서 및 측정 리비전에 연결한다. [실행 중인 V8 문서에서 측정](c14-1-live-v8-image-measurement.md)한다. |
+| C14.2 | [자연 비율과 대체 크기](c14-2-image-ratio-sizing.md)에 따라 한 축 지정과 최소·최대 크기 충돌을 처리한다. |
+| C14.3 | [내재 크기와 백분율](c14-3-image-intrinsic-contributions.md)을 Block, Flex, 고정 트랙 Grid에서 비교한다. |
+| C14.4 | [HTML 이미지의 너비와 높이](c14-4-image-dimensions.md)를 CSS보다 먼저 적용한다. |
+| C14.5 | [Grid 안의 이미지 백분율](c14-5-grid-image-percent.md)을 이미지가 배정된 영역에 맞춘다. |
+| C14.6 | [CSS 비율과 자연 비율](c14-6-image-ratio.md)을 구분한다. |
+| C14.7 | [비율과 길이 제한](c14-7-image-ratio-limits.md)을 함께 적용한다. |
+| C14.8 | [백분율 제한](c14-8-image-percent-limits.md)에서 부모 크기가 알려지지 않은 축과 0인 축을 구분한다. |
+| C14.9 | [최소·최대 크기 계산식](c14-9-image-math-limits.md)의 백분율 기준과 비율을 반대 축에 적용하는 순서를 확인한다. |
+
+상위 C14를 닫기 전에 확인할 작업이 남아 있다.
+
+- 텍스트와 버튼의 내재 크기를 실제 글꼴로 조판한 결과에 연결한다. 합성 폭을 사용하지 않는다. C15, U04, S07과 함께 확인한다.
+- U05와 S02의 문서 소유 규칙에 맞춰 네트워크 오류, 캐시, 비동기 자원 교체 및 재계산을 확인하고 X16의 적합성 사례에 연결한다.
+
+이하의 비교 입력과 제외 범위는 최초 C14.1 측정 단계에 해당한다. 기본 HTML 앱의 현재 동작은 [내부 계약 0081](../spec/internal/0081-c04-12-root-html-default-runtime.md)에서 설명한다.
 
 ## C14.1 범위
 
@@ -25,11 +38,11 @@ CSS intrinsic sizing과 replaced element sizing을 작은 비교 가능한 단�
 - 한 측정 revision은 document generation 안에서 단조 증가하며 모든 surface가 공유한다. `checked_next()`가 소진되면 실패하고 wrap하지 않는다. 문서·스타일·환경 revision과 별도로 `LayoutInputRevision`과 `CurrentLayoutInputs`에 보존해, 자원 크기 갱신 뒤 이전 layout 결과의 admission을 막는다. 측정 source가 다른 generation에서 복사된 snapshot도 거부한다.
 - 기존 스타일 projection API는 측정 snapshot 없이 실행한다. 보이는 `img` 두 축이 auto인 입력은 새 overload가 측정값을 제공해야 성공한다. 이전 호출이 조용히 0 크기로 성공하도록 두지 않는다.
 
-## 제외 범위
+## C14.1 제외 범위
 
 텍스트 노드, 글꼴 측정과 shaping, 버튼·폼 컨트롤 UA 크기, CSS `min-content`·`max-content`·`fit-content`, intrinsic aspect ratio, 한 축이 지정된 replaced sizing, 이미지 decode·캐시·로딩·실패 UI, `object-fit`·`object-position`, SVG image, video/canvas/input sizing, async relayout scheduling, 공개 API/CSS 지원 및 전체 WPT 적합성은 포함하지 않는다. 이 단계 통과로 C14, C15, U05 또는 X16 완료를 표시하지 않는다.
 
-## 비교 기준과 판정
+## C14.1 비교 기준과 판정
 
 - HTML fixture: [replaced-auto-size.html](../tests/fixtures/css/c14/replaced-auto-size.html), inventory: [replaced-auto-size-inventory.json](../tests/fixtures/css/c14/replaced-auto-size-inventory.json).
 - 구현 전 관찰은 agent-browser가 연 로컬 fixture의 `HTMLImageElement.naturalWidth`, `naturalHeight`, `getBoundingClientRect()` 값이다. 실행 브라우저는 Google Chrome `155.0.8059.40`이다. 이는 저장소의 기존 Chrome 154 고정 fixture와 다른 capture이며, 이 제한을 [사전 비교 근거](../spec/internal/evidence/c14-1-replaced-intrinsic-inputs-precomparison-2026-10-14.md)에 기록한다.
@@ -37,18 +50,18 @@ CSS intrinsic sizing과 replaced element sizing을 작은 비교 가능한 단�
 - 비교 전에 예상값은 `naturalWidth=24`, `naturalHeight=16`, 양쪽 auto의 used frame `24×16`으로 고정한다. 화면 DPR을 CSS px로 잘못 전달하거나 padding을 두 번 더하면 실패다. width-only `48×32`, height-only `36×24` observation은 후속 ratio 범위의 경계 자료이며 C14.1 성공 분모에 넣지 않는다.
 - Android/iOS 시뮬레이터는 runtime adapter를 실제 호출하는 fixture가 준비된 경우에만 통합 smoke에 사용한다. 앱이 이 측정 snapshot을 아직 만들 수 없다면 시뮬레이터 표시는 C14.1의 증거로 과장하지 않는다. 실기기는 요구하지 않는다. GPU queue 또는 실제 표시 시점에서의 stale 폐기는 현재 S02 계약 밖이며 이 단계의 admission gate 통과로 주장하지 않는다.
 
-## 구현 순서와 게이트
+## C14.1 구현 순서와 검증
 
-1. 이 계획 자체를 별도 20개 실패 관점으로 검토하고 결함을 반영한다.
+1. [프로젝트 규칙](../docs/project-rules.md#변경-전후의-적대적-검증)에 따라 측정값의 출처, 누락과 갱신 순서에 대한 계획을 검토한다.
 2. core에 document-scoped `IntrinsicSizeRevision`을 추가한다. overflow 시 wrap하거나 재사용하지 않는다.
 3. `LayoutInputRevision`, 현재 입력 gate, layout input에 측정 revision을 보존한다. 오래된 measurement revision을 가진 output은 static snapshot admission에서 거부한다.
 4. `TaffyLayoutEngine::compute_with_intrinsic_size_snapshot`에 generic leaf-measurement map을 전달한다. 엔진은 source/generation 불일치, unknown node, 비-leaf, partial-auto 축, 0·음수·NaN·무한 측정값을 명시적 오류로 처리한다. style-to-layout HostDocument preflight는 map key가 HTML image인지, 보이는 auto/auto image의 누락, hidden ancestor와 fixed/fixed image를 검사한다. 두 축이 definite인 image의 natural size는 무시한다. 중간 map 생성에서 같은 NodeId가 중복되면 덮어쓰지 않고 오류로 처리한다.
-5. pinned Taffy `0.14.0` leaf measure callback에 자연 크기를 전달하고 `item_is_replaced` 표지를 켜 일반 Block의 auto 폭 stretch가 측정 너비를 덮지 않게 한다. box edge·min/max가 한 번만 적용되는지와 Flex auto basis에서 같은 측정값이 쓰이는지 시험한다.
+5. 최초 비교에 사용한 Taffy `0.14.0`의 리프 측정 함수에 자연 크기를 전달하고 `item_is_replaced` 표지를 켜 일반 Block의 auto 폭 stretch가 측정 너비를 덮지 않게 한다. box edge·min/max가 한 번만 적용되는지와 Flex auto basis에서 같은 측정값이 쓰이는지 시험한다.
 6. `spinon-style-to-layout`에 revision-stamped intrinsic input overload를 추가하고 기존 runtime overload는 빈 측정 snapshot으로 위임한다.
 7. Chrome fixture reference를 검증하고 Rust HostDocument→Stylo→Taffy 결과를 node별로 비교한다. 회귀·부정 입력을 포함한다.
-8. 구현 뒤 계획 표와 다른 20개 구현 실패 관점으로 코드를 검토하고 결함 수정 후 영향받는 관점을 다시 실행한다.
+8. 구현 뒤 경계 조건과 실패 경로를 검토하고 결함을 수정하면 영향을 받은 검사를 다시 실행한다.
 9. 내부 인터페이스 0009, S02 현재 입력 gate 문서, C14 상태와 증거 인덱스를 갱신한다. 공개 지원 완료 표시는 하지 않는다.
-10. PR에서 20개 서로 다른 적대 관점으로 검토하고 필요한 CI 및 mergeability를 다시 확인한 뒤 Rebase and merge를 사용한다.
+10. 최종 변경분이 검증한 범위와 일치하는지 확인한 뒤 [Git 규칙](../docs/project-rules.md#git과-문서-배포)을 따른다.
 
 ## C14.1 완료 판정
 
@@ -56,5 +69,5 @@ CSS intrinsic sizing과 replaced element sizing을 작은 비교 가능한 단�
 - 양 축 auto인 HTML `img`는 제공된 natural size로 CSS px frame을 얻고, 누락되거나 지원 밖인 경계는 명시적 오류를 낸다.
 - CSS px/DPR, padding, box sizing, min/max clamp, flex auto basis, hidden subtree, generation mismatch, resource size revision 갱신과 stale snapshot 거부를 분리해서 확인한다.
 - `cargo fmt`, 영향 crate의 focused tests, workspace lint/build에 대해 실행한 결과와 실패 원인을 기록한다. 실행하지 않은 시뮬레이터·기기·WPT는 미검증으로 남긴다.
-- 계획 검토 20개와 새 구현 검토 20개에서 미해결 P1/P2 결함이 없다. 구현 근거와 문서가 같은 change에 들어간다.
+- 계획과 구현 검토에서 미해결 P1/P2 결함이 없다. 구현 근거와 문서를 같은 변경에 포함한다.
 - C14, C15, U05, X16은 모두 미완료 상태로 유지한다.

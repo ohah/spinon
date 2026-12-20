@@ -116,6 +116,7 @@
         <p class="kanban-note"><strong>C11.1 · Grid 간격과 정렬</strong> 고정 트랙과 고정 크기 항목을 함께 쓸 때 <code>12px</code>과 <code>calc(5px + 7px)</code> 모두 같은 간격을 만듭니다. 자동 크기 항목을 포함한 이 정렬 경로에서는 여전히 간격을 0으로 제한합니다.</p>
         <p class="kanban-note"><strong>C07.3 · 종횡비 표시</strong> <code>calc(16 / 9)</code>는 Chrome과 같이 <code>1.77778 / 1</code>로 표시합니다. 배치에는 원래 비율을 사용하고 1배율과 2배율의 기준값을 따로 대조했습니다.</p>
         <p class="kanban-note"><strong>C13.2 · 스크롤 끝 여백</strong> 블록의 직접 자식 뒤에 남는 패딩을 스크롤 범위에 반영했습니다. Rust 호스트에서 왼쪽 고정 예제의 가로 이동 한계가 Chrome과 같은 356px이 됐습니다. 손자나 절대 위치 요소가 넘친 곳에는 패딩을 다시 더하지 않습니다.</p>
+        <p class="kanban-note"><strong>C14.9 · 이미지의 최소·최대 크기 계산식</strong> 그림의 최대 너비를 <code>clamp(56px, 50% - 4px, 100px)</code>로 정하면 부모 너비가 80, 160, 240px일 때 그림은 각각 56, 76, 100px로 표시됩니다.</p>
         <p class="kanban-note"><strong>C14.8 · 이미지의 백분율 최소·최대 크기</strong> 240px 행에서 첫 그림의 최대 너비를 30%에서 50%로 바꾸면 그림이 72 × 36px에서 120 × 60px로 커집니다. 오른쪽 그림은 48px 밀리고 다음 줄은 24px 내려갑니다.</p>
         <p class="kanban-note"><strong>C14.7 · 이미지 비율과 최소·최대 크기</strong> 너비가 72px인 그림을 2 대 1로 표시하면 높이는 36px입니다. 최소 높이를 60px로 주면 너비는 유지되고 다음 줄이 24px 내려갑니다.</p>
         <p class="kanban-note"><strong>C14.6 · 이미지의 CSS 비율과 자연 비율</strong> 같은 72px 너비의 그림을 원본 비율로 표시하면 높이가 48px, 정사각형으로 지정하면 72px가 됩니다.</p>

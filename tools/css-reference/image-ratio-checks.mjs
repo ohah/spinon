@@ -19,7 +19,7 @@ function chrome(proof, reference, state, scale) {
   assert.equal(sha(bytes), reference.screens[name]);
   const image = decodeRgbaPng(bytes);
   assert.deepEqual([image.width, image.height], reference.viewport.slice(0, 2).map(v => Math.round(v * scale)));
-  return { image, scale, origin: [0, 0] };
+  return { image, scale, origin: [0, 0], chromeCapture: true };
 }
 
 function capture({ proof, input, update }, platform, state) {
@@ -59,7 +59,7 @@ function capture({ proof, input, update }, platform, state) {
 }
 
 // 네 색 모두 파란 채널이 64다. 배경·테두리·패딩과 구분해 실제 그림의 네 변을 찾는다.
-function inspect(reference, { image, scale, origin }, state) {
+function inspect(reference, { image, scale, origin, chromeCapture = false }, state) {
   const [ox, oy] = origin;
   const x = v => ox + Math.floor(v * scale);
   const y = v => oy + Math.floor(v * scale);
@@ -88,14 +88,23 @@ function inspect(reference, { image, scale, origin }, state) {
     const inside = c => Math.abs(c[2] - 64) <= 2;
     const row = y(t + height / 4),
       col = x(l + width / 4);
+    // Chrome 159의 PNG는 좌우와 상하 끝점을 각각 CSS px로 반올림한 뒤 확대한다.
+    // 실제 두 화면의 픽셀 경계 비교와 스피논의 배치 좌표는 반올림하지 않는다.
+    const edge = chromeCapture ? Math.round : value => value;
     const horizontal = axis(
       x(left - 3),
       x(left + w + 3),
       px => inside(rgb(px, row)),
-      ox + l * scale,
-      width,
+      ox + edge(l) * scale,
+      edge(l + width) - edge(l),
     );
-    const vertical = axis(y(top - 3), y(top + h + 3), py => inside(rgb(col, py)), oy + t * scale, height);
+    const vertical = axis(
+      y(top - 3),
+      y(top + h + 3),
+      py => inside(rgb(col, py)),
+      oy + edge(t) * scale,
+      edge(t + height) - edge(t),
+    );
     if (inset) {
       assert.ok(matches(pixel(left + 2, top + 2), border));
       assert.ok(matches(pixel(left + 6, top + 6), [255, 227, 180]));

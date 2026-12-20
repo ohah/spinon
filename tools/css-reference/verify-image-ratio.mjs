@@ -1,7 +1,11 @@
 // Chrome 기준값이 현재 입력과 맞는지 확인한다. 저장된 좌표와 캡처는 덮어쓰지 않는다.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { read, sha } from './flex-grid-width-checks.mjs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { read, runs, sha } from './flex-grid-width-checks.mjs';
+import { decodeRgbaPng } from './read-png-rgba.mjs';
 
 const session = 'spinon-image-ratio-' + process.pid;
 const call = (...args) => execFileSync(process.env.AGENT_BROWSER_BIN || 'agent-browser', ['--session', session, ...args], {
@@ -138,14 +142,70 @@ function verify(name) {
     byInput.delete(key(item));
   }
   assert.equal(byInput.size, 0);
-  if (name === 'image-percent-limits') {
+  if (name === 'image-percent-limits' || name === 'image-math-limits') {
     const parents = JSON.parse(read('tests/fixtures/css/references/' + name + '-parents.json'));
     const inputs = parents.map(({ parent, style }) => [parent, style]);
-    assert.equal(new Set(inputs.map(v => JSON.stringify(v))).size, 16);
+    assert.equal(new Set(inputs.map(v => JSON.stringify(v))).size, name === 'image-math-limits' ? 22 : 16);
     assert.deepEqual(evaluate(measureParents, inputs), parents);
     console.log('부모 콘텐츠와 Grid 영역 기준', parents.length, '개 일치');
   }
   console.log(name, '전후 위치 일치 · 조합', actual.length, '개 일치');
+}
+
+// 둘째 줄 첫 이미지 너비만 바꾸며 Chrome의 소수 좌표와 실제 PNG 경계를 대조한다.
+async function rowBounds(width) {
+  const row = [...document.images].slice(3, 7);
+  row[0].style.cssText = 'width:' + width + 'px;aspect-ratio:2';
+  await Promise.all(row.map(image => image.decode()));
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return row.map(image => {
+    const { left, right, top, bottom } = image.getBoundingClientRect();
+    return [left, right, top, bottom];
+  });
+}
+
+function verifyChromeEdges() {
+  const dir = mkdtempSync(join(tmpdir(), 'spinon-image-edges-'));
+  const png = join(dir, 'row.png');
+  let total = 0;
+  let different = 0;
+  try {
+    for (const scale of [2.625, 3]) {
+      call('open', new URL('../../tests/fixtures/css/c14/image-math-limits.html', import.meta.url).href);
+      call('set', 'viewport', '360', '780', String(scale));
+      call('snapshot', '-i');
+      for (const width of [63, 63.1875, 63.25, 63.5, 63.75, 64]) {
+        const boxes = evaluate(rowBounds, width);
+        assert.equal(boxes.length, 4);
+        assert.equal(boxes[0][1] - boxes[0][0], width);
+        call('screenshot', png);
+        const image = decodeRgbaPng(readFileSync(png));
+        const px = value => Math.floor(value * scale);
+        const edges = (a, b, channel) => {
+          const bands = runs(px(a - 3), px(b + 3), p => Math.abs(channel(p) - 64) <= 2);
+          assert.equal(bands.length, 1);
+          return bands[0];
+        };
+        for (const box of boxes) {
+          const [x, right, y, bottom] = box;
+          const measured = [
+            ...edges(x, right, p => image.getPixel(p, px(y + 8))[2]),
+            ...edges(y, bottom, p => image.getPixel(px(x + 8), p)[2]),
+          ];
+          for (const [i, edge] of measured.entries()) {
+            if (Math.abs(edge - box[i] * scale) > 1) different++;
+            assert.ok(Math.abs(edge - Math.round(box[i]) * scale) <= 1, JSON.stringify({ scale, width, edge, box, i }));
+            total++;
+          }
+        }
+      }
+    }
+    assert.equal(total, 192);
+    assert.ok(different > 0, '반올림 순서가 다른 입력이 필요합니다');
+    console.log('Chrome 소수 경계', total, '개 일치 · CSS 좌표를 바로 확대하면', different, '개 차이');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 call('open', 'about:blank');
@@ -153,6 +213,8 @@ try {
   verify('image-ratio');
   verify('image-ratio-limits');
   verify('image-percent-limits');
+  verify('image-math-limits');
+  verifyChromeEdges();
 } finally {
   call('close');
 }

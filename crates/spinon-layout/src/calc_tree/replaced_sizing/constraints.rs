@@ -1,22 +1,42 @@
+use taffy::{CoreStyle, MaybeResolve};
+
+use crate::compact_taffy_style::CompactTaffyStyle;
+
 use super::{
     Edges, EffectiveRatio, LayoutBoxSizing, LayoutDimension, LayoutError, LayoutStyle, NodeId,
     RatioBasis, Size, UsedReplacedSize, dimension_to_content,
 };
 
-/// 각 축의 백분율은 부모 콘텐츠 상자 또는 배치된 Grid 영역을 기준으로 한다.
-/// 부모가 아직 크기를 모르는 측정 단계에서는 백분율 제한을 보류한다.
-pub(super) fn resolve_percentages(style: &mut LayoutStyle, parent: Size<Option<f32>>) {
-    for (bound, basis) in [
-        (&mut style.min_width, parent.width),
-        (&mut style.max_width, parent.width),
-        (&mut style.min_height, parent.height),
-        (&mut style.max_height, parent.height),
-    ] {
-        if let LayoutDimension::Percent(fraction) = *bound {
-            *bound = match basis {
-                Some(size) => LayoutDimension::Fixed(super::layout_unit(size * fraction)),
-                None => LayoutDimension::Auto,
-            };
+impl super::ReplacedSizingInput {
+    /// 부모 콘텐츠나 Grid 영역이 달라질 수 있어 측정마다 입력 사본에서만 계산한다.
+    /// Taffy에 전달한 핸들을 그대로 사용해 노드와 속성에 연결된 식을 평가한다.
+    pub(in crate::calc_tree) fn resolve_limits(
+        &mut self,
+        projected: &CompactTaffyStyle,
+        parent: Size<Option<f32>>,
+        resolve: impl Fn(*const (), f32) -> f32,
+    ) {
+        let min = projected.min_size();
+        let max = projected.max_size();
+        for (bound, value, basis) in [
+            (&mut self.style.min_width, min.width, parent.width),
+            (&mut self.style.max_width, max.width, parent.width),
+            (&mut self.style.min_height, min.height, parent.height),
+            (&mut self.style.max_height, max.height, parent.height),
+        ] {
+            if matches!(
+                bound,
+                LayoutDimension::Percent(_) | LayoutDimension::Calc(_)
+            ) {
+                // 미정인 축은 보류하고, 확정된 0에는 계산식의 길이 항을 적용한다.
+                *bound = match value.maybe_resolve(basis, &resolve) {
+                    Some(size) if matches!(bound, LayoutDimension::Percent(_)) => {
+                        LayoutDimension::Fixed(super::layout_unit(size))
+                    }
+                    Some(size) => LayoutDimension::Fixed(size),
+                    None => LayoutDimension::Auto,
+                };
+            }
         }
     }
 }
