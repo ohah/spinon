@@ -55,10 +55,7 @@ pub(super) fn resolve_named_placements<'a>(
     }
 
     match (start, end) {
-        (
-            Placement::SpanNamed { name: _, .. },
-            Placement::Span(_) | Placement::SpanNamed { .. },
-        ) => {
+        (Placement::SpanNamed { .. }, Placement::Span(_) | Placement::SpanNamed { .. }) => {
             // CSS Grid 충돌 규칙은 끝쪽 span을 버립니다. 남은 named span의 반대쪽에
             // 확정된 line이 없으면 기본 1 track span으로 처리합니다.
             start = Placement::Span(1);

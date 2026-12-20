@@ -72,16 +72,13 @@ fn has_border_width(
             let PropertyDeclarationId::Longhand(id) = declaration.id() else {
                 return false;
             };
-            if !matches!(
+            matches!(
                 id,
                 LonghandId::BorderTopWidth
                     | LonghandId::BorderRightWidth
                     | LonghandId::BorderBottomWidth
                     | LonghandId::BorderLeftWidth
-            ) {
-                return false;
-            }
-            true
+            )
         })
 }
 
