@@ -1,5 +1,16 @@
 # C11.4 · CSS Grid track sizing 계획
 
+## 직접 텍스트의 계산식 열 너비
+
+2026-12-20에 일반 `TrackSizing`의 직접 텍스트 측정 경로에서 `fit-content(calc())` 한 열과 `auto` 한 행의 조합을 복구했다. [Chrome 155 기준 자료](../spec/internal/evidence/c11-4-grid-track-sizing-precomparison-2026-10-19/README.md)의 `fit-content-calc-limit`은 100 × 120 Grid에서 Ahem 10px의 `XXXXXXXX`를 `break-all`로 배치한다. `10% + 5px`의 결과는 15px이고 항목은 15 × 80이다.
+
+[계산식 대조 검사](../crates/spinon-layout/src/c15_text_layout_tests/grid_fit_content.rs)는 공백이 있는 Ahem 텍스트에서 그리드 너비 100, 250, 350, 1200에 대해 열 너비 20, 30, 40, 110을 확인한다. 최소·최대 콘텐츠 크기 사이에서만 상한 변화가 실제 너비에 반영된다. [다른 프로필의 거부 검사](../crates/spinon-runtime/src/session/ua_cascade/runtime_layout_tests/c11_grid_tests/fit_content_calc_profile_scope.rs)는 직접 텍스트가 없는 네 입력의 소유 노드와 오류 속성을 확인한다. 이번 검증 범위는 Rust 호스트다.
+
+```sh
+cargo test --locked -p spinon-layout --lib -- grid_chrome_oracle grid_fit_content root_html_fit_content_calc
+cargo test --locked -p spinon-runtime --features c11-4-grid-track-sizing-fixture-test --lib -- fit_content_calc all_one_item_text_cases_reach_the_legacy_fallback_with_ahem_intrinsics
+```
+
 ## 2026-12-07 병합 bounded C11.4 slice · parsed Root HTML `fit-content(calc())`
 
 구현 PR [#1396](https://github.com/ohah/spinon/pull/1396)은 `2026-12-07T18:09:29Z` Rebase and merge로 병합됐고 merge SHA는 `7712e4a99d7e9701c7b252a1b0596fc67b3a7109`이다. Chrome 158 네 고정 scene과 기본 RuntimeSession의 typed track·frame·revision, Android API 37 ARM64 AVD 및 iPhone 17 Pro/iOS 26.2 Simulator의 opt-in Debug route 및 fixture artifact 경계를 확인했다. PR check rollup은 0개로 CI green이 아니다. 이 bounded profile은 직접 `% + px` AST와 exact Root HTML topology만 허용하며 전체 C11.4/C11, WPT, 실기기, surface pixel 또는 일반 CSS `calc()` 완료를 뜻하지 않는다. 공식 `78/214`, 내부 계약 `0.1.0`은 유지한다. [구현 계획](./c11-4-cyclic-fit-content-calc-root-html-runtime.md) · [실행 근거](../spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.md) · [merge PR](https://github.com/ohah/spinon/pull/1396).

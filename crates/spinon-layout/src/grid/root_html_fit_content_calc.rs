@@ -34,13 +34,16 @@ fn calc_track_property(container: &GridContainerInput) -> &'static str {
 
 pub(crate) fn is_intrinsic_column_auto_row_shape(container: &GridContainerInput) -> bool {
     container.placement_mode == crate::GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
-        && matches!(
-            container.columns.as_slice(),
-            [GridTrackSize::FitContent(GridTrackLengthPercentage::Calc(
-                _
-            ))]
-        )
-        && container.rows.as_slice() == [GridTrackSize::Auto]
+        && single_calc_column_with_auto_row(container)
+}
+
+fn single_calc_column_with_auto_row(container: &GridContainerInput) -> bool {
+    matches!(
+        container.columns.as_slice(),
+        [GridTrackSize::FitContent(GridTrackLengthPercentage::Calc(
+            _
+        ))]
+    ) && container.rows.as_slice() == [GridTrackSize::Auto]
         && container.auto_rows == GridAutoRows::Auto
         && container.auto_columns == GridAutoColumns::Auto
         && container.auto_flow == GridAutoFlow::Row
@@ -134,6 +137,54 @@ pub(super) fn validate_tracks(
     Ok(())
 }
 
+// 일반 트랙 계산에서 직접 텍스트의 내재 크기를 측정하는 경우만 분리한다.
+fn is_direct_text_track(
+    input: &crate::LayoutInput,
+    index: &BTreeMap<NodeId, usize>,
+    node: NodeId,
+    container: &GridContainerInput,
+) -> bool {
+    use crate::{
+        GridItemInput, GridPlacementInput::Line, LayoutDimension, LayoutDisplay, TextParagraphInput,
+    };
+    if container.placement_mode != crate::GridPlacementMode::TrackSizing
+        || !single_calc_column_with_auto_row(container)
+    {
+        return false;
+    }
+    let grid = &input.nodes[index[&node]];
+    let [child] = grid.children.as_slice() else {
+        return false;
+    };
+    let item = &input.nodes[index[child]];
+    let definite =
+        |value| matches!(value, LayoutDimension::Fixed(px) if px.is_finite() && px > 0.0);
+    definite(grid.style.width)
+        && definite(grid.style.height)
+        && item.children.is_empty()
+        && item.style.display == LayoutDisplay::Block
+        && item.style.width == LayoutDimension::Auto
+        && item.style.height == LayoutDimension::Auto
+        && positioning_is_supported(input.positioning.get(child))
+        && !input.grid_containers.contains_key(child)
+        && matches!(
+            input.grid_items.get(child),
+            Some(GridItemInput {
+                row_start: Line(1),
+                row_end: Line(2),
+                column_start: Line(1),
+                column_end: Line(2)
+            })
+        )
+        && matches!(
+            input.text_paragraphs.get(child),
+            Some(TextParagraphInput::Paragraph(paragraph))
+                if paragraph.node == *child
+                    && paragraph.sources.iter().all(|source| source.inline_ancestors.is_empty())
+                    && paragraph.sources.iter().any(|source| !source.text.is_empty())
+        )
+}
+
 pub(super) fn validate_scene(
     input: &crate::LayoutInput,
     index: &BTreeMap<NodeId, usize>,
@@ -143,6 +194,9 @@ pub(super) fn validate_scene(
 ) -> Result<(), LayoutError> {
     if !has_calc_tracks(&container.columns, &container.rows) {
         return Ok(());
+    }
+    if is_direct_text_track(input, index, node, container) {
+        return validate_tracks(node, &container.columns, &container.rows, css_math);
     }
     let intrinsic_column = is_intrinsic_column_auto_row_shape(container);
     let fixed_opposite_axis = is_fixed_opposite_axis_shape(container);

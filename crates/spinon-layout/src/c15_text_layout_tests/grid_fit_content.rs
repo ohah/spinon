@@ -192,3 +192,150 @@ fn ahem_wrapped_min_content_sets_a_fit_content_row_floor_above_its_cap() {
 
 #[path = "grid_fit_content/percentage.rs"]
 mod percentage;
+
+fn direct_text_calc(width: f32) -> crate::LayoutInput {
+    use crate::{LayoutCalcId, LayoutCssMath, LayoutCssMathProperty, LayoutCssMathValue};
+    let mut input = fit_content_input(0., width, 120.);
+    let grid = input.grid_containers.get_mut(&node(1)).unwrap();
+    grid.columns[0] = GridTrackSize::FitContent(GridTrackLengthPercentage::Calc(LayoutCalcId(1)));
+    grid.rows[0] = GridTrackSize::Auto;
+    input.with_css_math(vec![LayoutCssMathValue {
+        id: LayoutCalcId(1),
+        node_id: node(1),
+        property: LayoutCssMathProperty::GridTemplateColumns,
+        expression: LayoutCssMath::Sum(vec![
+            LayoutCssMath::Percentage(0.1),
+            LayoutCssMath::LengthPx(5.),
+        ]),
+    }])
+}
+
+#[test]
+fn direct_text_calc_tracks_follow_the_grid_width_and_content_limits() {
+    for (width, expected) in [(100., 20.), (250., 30.), (350., 40.), (1200., 110.)] {
+        let input = direct_text_calc(width);
+        let output = TaffyLayoutEngine
+            .compute_with_text_layout_engine(&input, &text_engine())
+            .unwrap();
+        let mut fixed = direct_text_calc(width);
+        fixed.css_math.clear();
+        fixed.grid_containers.get_mut(&node(1)).unwrap().columns[0] =
+            GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(width * 0.1 + 5.));
+        let reference = TaffyLayoutEngine
+            .compute_with_text_layout_engine(&fixed, &text_engine())
+            .unwrap();
+        assert_eq!(output.frames, reference.frames);
+        assert_eq!(
+            final_track_sizes(&output, node(1), LayoutGridTrackSizingAxis::Columns),
+            [expected]
+        );
+        assert_eq!(output.frames[&node(2)].width, expected);
+    }
+}
+
+#[test]
+fn calc_tracks_reject_shapes_outside_the_direct_text_contract() {
+    fn rejected(change: impl FnOnce(&mut crate::LayoutInput)) {
+        let mut input = direct_text_calc(250.);
+        input.root_sizing = crate::RootSizingPolicy::ResolveWithin;
+        change(&mut input);
+        let error = TaffyLayoutEngine
+            .compute_with_text_layout_engine(&input, &text_engine())
+            .unwrap_err();
+        assert_eq!(
+            error,
+            crate::LayoutError::InvalidGridTrackList {
+                node: node(1),
+                property: "grid-template-columns",
+            }
+        );
+    }
+    rejected(|i| i.text_paragraphs.clear());
+    rejected(|i| {
+        let TextParagraphInput::Paragraph(p) = i.text_paragraphs.get_mut(&node(2)).unwrap() else {
+            unreachable!()
+        };
+        p.sources[0].text.clear();
+    });
+    rejected(|i| {
+        let TextParagraphInput::Paragraph(p) = i.text_paragraphs.get_mut(&node(2)).unwrap() else {
+            unreachable!()
+        };
+        p.sources[0].inline_ancestors.push(node(4));
+    });
+    rejected(|i| i.nodes[1].style.width = LayoutDimension::Fixed(20.));
+    rejected(|i| i.nodes[1].style.height = LayoutDimension::Fixed(20.));
+    rejected(add_second_text_item);
+    rejected(|i| {
+        i.grid_containers.get_mut(&node(1)).unwrap().rows_line_names =
+            vec![vec!["start".into()], vec![]]
+    });
+    rejected(|i| i.grid_items.get_mut(&node(2)).unwrap().column_end = GridPlacementInput::Line(3));
+    rejected(|i| i.grid_items.clear());
+    rejected(|i| i.nodes[0].style.width = LayoutDimension::Auto);
+    rejected(|i| i.nodes[0].style.height = LayoutDimension::Fixed(0.));
+    rejected(|i| {
+        i.grid_containers.get_mut(&node(1)).unwrap().rows[0] = GridTrackSize::LengthPx(20.)
+    });
+    rejected(|i| {
+        i.grid_containers
+            .get_mut(&node(1))
+            .unwrap()
+            .columns
+            .push(GridTrackSize::LengthPx(1.))
+    });
+    rejected(|i| {
+        i.grid_containers.get_mut(&node(1)).unwrap().placement_mode = GridPlacementMode::Existing
+    });
+}
+
+#[test]
+fn direct_text_calc_requires_the_original_axis_owner_and_expression() {
+    use crate::{LayoutCssMath, LayoutCssMathProperty, LayoutError};
+    let compute = |i: &crate::LayoutInput| {
+        TaffyLayoutEngine
+            .compute_with_text_layout_engine(i, &text_engine())
+            .unwrap_err()
+    };
+    let mut input = direct_text_calc(250.);
+    let expression = input.css_math.pop().unwrap();
+    assert_eq!(
+        compute(&input),
+        LayoutError::MissingCssMath {
+            node: node(1),
+            property: "grid-template-columns",
+            id: expression.id
+        }
+    );
+    input.css_math.extend([expression.clone(), expression]);
+    assert!(matches!(compute(&input), LayoutError::DuplicateCssMathId));
+    for (owner, property) in [
+        (node(2), LayoutCssMathProperty::GridTemplateColumns),
+        (node(1), LayoutCssMathProperty::GridTemplateRows),
+    ] {
+        let mut input = direct_text_calc(250.);
+        input.css_math[0].node_id = owner;
+        input.css_math[0].property = property;
+        assert_eq!(
+            compute(&input),
+            LayoutError::CssMathBindingMismatch {
+                node: node(1),
+                property: "grid-template-columns",
+                id: input.css_math[0].id
+            }
+        );
+    }
+    let mut invalid = direct_text_calc(250.);
+    invalid.css_math[0].expression = LayoutCssMath::Sum(vec![
+        LayoutCssMath::Percentage(0.1),
+        LayoutCssMath::LengthPx(5.),
+        LayoutCssMath::LengthPx(2.),
+    ]);
+    assert_eq!(
+        compute(&invalid),
+        LayoutError::InvalidGridTrack {
+            node: node(1),
+            property: "grid-template-columns"
+        }
+    );
+}

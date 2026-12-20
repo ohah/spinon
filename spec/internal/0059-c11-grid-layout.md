@@ -2107,6 +2107,12 @@ Chrome 157 사전 oracle과 같은 범위의 RuntimeSession matrix는 480개 tra
 이 bounded slice로 일반 CSS Grid admission, CSS WPT 적합성 또는 C11.4/C11 완료를 주장하지 않는다. 공식 완료 78/214, C11.4/C11 미완료 및 internal numeric contract 0.1.0을 유지한다. [계획](../../plan/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum.md) · [사전 계획 검토 20개](../../plan/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-plan-review-pass03-20.md) · [상태 동기화 검토 20개](../../plan/c11-4-root-html-repeated-text-row-span-two-fit-mixed-auto-minimum-plan-review-pass04-20.md) · [실행·한계·캡처](./evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/README.md) · [구현/runtime 검토 20개](./evidence/c11-4-two-fit-mixed-minimum-platform-smoke-2026-12-07/implementation-runtime-review-20.md).
 
 
+## C11.4 직접 텍스트의 계산식 열 너비
+
+`GridPlacementMode::TrackSizing`은 양의 고정 크기 Grid에서 계산식 열 하나와 `auto` 행 하나를 허용한다. 자동 트랙은 두 축 모두 `auto`이며 행 방향으로 배치한다. 이름, 자동 반복, 템플릿 영역은 허용하지 않는다. 직접 자식은 너비와 높이가 자동인 정적 블록 하나이고 두 축 모두 첫 셀의 1번과 2번 선을 지정한다. 이 블록은 다른 레이아웃 자식 없이 자신이 소유하는 비어 있지 않은 직접 텍스트 단락을 가져야 한다.
+
+계산식의 식별자, 소유 노드, 축과 허용 표현식을 검사한다. [고정 길이 대조군과 텍스트 측정](../../plan/c11-4-grid-track-sizing.md#직접-텍스트의-계산식-열-너비)은 일반 트랙 계산에 해당한다. 아래 Root HTML의 별도 장면 조건은 그대로 적용한다.
+
 ## C11.4 parsed Root HTML `fit-content(calc())` 제한 구현
 
 **상태:** PR [#1396](https://github.com/ohah/spinon/pull/1396)이 `2026-12-07T18:09:29Z` Rebase and merge로 병합됐다(merge SHA `7712e4a99d7e9701c7b252a1b0596fc67b3a7109`). Chrome 158 네 고정 scene과 기본 RuntimeSession, Android API 37 ARM64 AVD·iOS 26.2 Simulator의 opt-in Debug route를 확인했다. PR checks는 0개다. 이 절은 내부 numeric contract `0.1.0`의 제한 profile이며 일반 CSS author admission이나 C11.4 전체 완료가 아니다.
