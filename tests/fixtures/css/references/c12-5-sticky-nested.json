@@ -1,0 +1,108 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "points": [
+    [
+      52,
+      75
+    ],
+    [
+      52,
+      76
+    ],
+    [
+      52,
+      89
+    ],
+    [
+      52,
+      90
+    ],
+    [
+      52,
+      109
+    ],
+    [
+      52,
+      110
+    ],
+    [
+      130,
+      115
+    ],
+    [
+      130,
+      116
+    ],
+    [
+      163,
+      130
+    ],
+    [
+      164,
+      130
+    ],
+    [
+      130,
+      135
+    ],
+    [
+      130,
+      136
+    ],
+    [
+      52,
+      120
+    ],
+    [
+      52,
+      169
+    ],
+    [
+      52,
+      170
+    ],
+    [
+      27,
+      114
+    ],
+    [
+      28,
+      114
+    ],
+    [
+      190,
+      115
+    ]
+  ],
+  "viewport": [
+    360,
+    260,
+    1
+  ],
+  "htmlSha256": "b2288ffe437073beafa48d9d6dabbbb4ea7ffa4c2c4a4a346c699d5248dd9284",
+  "states": [
+    {"frames": {"child": [34, 118, 156, 26], "grandchild": [130, 124, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 118, 224, 176], "section-after": [34, 294, 224, 132], "sibling": [34, 144, 120, 14], "sticky": [34, 118, 130, 80]}, "hits": ["inner", "inner", "before-section", "before-section", "before-section", "before-section", "before-section", "before-section", "grandchild", "section", "grandchild", "grandchild", "child", "sticky", "sticky", "inner", "inner", "before-section"], "inner": 0, "outer": 0},
+    {"frames": {"child": [34, 111, 156, 26], "grandchild": [130, 117, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 111, 224, 176], "section-after": [34, 287, 224, 132], "sibling": [34, 137, 120, 14], "sticky": [34, 111, 130, 80]}, "hits": ["inner", "before-section", "before-section", "before-section", "before-section", "before-section", "child", "child", "grandchild", "section", "grandchild", "grandchild", "child", "sticky", "sticky", "inner", "inner", "section"], "inner": 7, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 110, 224, 176], "section-after": [34, 286, 224, 132], "sibling": [34, 136, 120, 14], "sticky": [34, 110, 130, 80]}, "hits": ["inner", "before-section", "before-section", "before-section", "before-section", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sibling", "child", "sticky", "sticky", "inner", "inner", "section"], "inner": 8, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 109, 224, 176], "section-after": [34, 285, 224, 132], "sibling": [34, 135, 120, 14], "sticky": [34, 109, 130, 80]}, "hits": ["inner", "before-section", "before-section", "before-section", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sibling", "child", "sticky", "sticky", "inner", "inner", "section"], "inner": 9, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 91, 224, 176], "section-after": [34, 267, 224, 132], "sibling": [34, 117, 120, 14], "sticky": [34, 91, 130, 80]}, "hits": ["inner", "before-section", "before-section", "before-section", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sticky", "child", "sticky", "sticky", "inner", "inner", "section"], "inner": 27, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 90, 224, 176], "section-after": [34, 266, 224, 132], "sibling": [34, 116, 120, 14], "sticky": [34, 90, 130, 80]}, "hits": ["inner", "before-section", "before-section", "sticky", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sticky", "child", "sticky", "section", "inner", "inner", "section"], "inner": 28, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 89, 224, 176], "section-after": [34, 265, 224, 132], "sibling": [34, 116, 120, 14], "sticky": [34, 90, 130, 80]}, "hits": ["inner", "before-section", "section", "sticky", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sticky", "child", "sticky", "section", "inner", "inner", "section"], "inner": 29, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 22, 224, 176], "section-after": [34, 198, 224, 132], "sibling": [34, 116, 120, 14], "sticky": [34, 90, 130, 80]}, "hits": ["inner", "section", "section", "sticky", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sticky", "child", "sticky", "section", "inner", "inner", "section"], "inner": 96, "outer": 0},
+    {"frames": {"child": [34, 98, 156, 26], "grandchild": [130, 104, 56, 30], "inner": [26, 62, 260, 148], "section": [34, 10, 224, 176], "section-after": [34, 186, 224, 132], "sibling": [34, 104, 120, 14], "sticky": [34, 78, 130, 80]}, "hits": ["section", "section", "sticky", "sticky", "child", "child", "grandchild", "grandchild", "sticky", "section", "sticky", "sticky", "child", "section", "section", "inner", "inner", "section"], "inner": 96, "outer": 12},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 9, 224, 176], "section-after": [34, 185, 224, 132], "sibling": [34, 116, 120, 14], "sticky": [34, 90, 130, 80]}, "hits": ["inner", "section", "section", "sticky", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sticky", "child", "sticky", "section", "inner", "inner", "section"], "inner": 109, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 8, 224, 176], "section-after": [34, 184, 224, 132], "sibling": [34, 116, 120, 14], "sticky": [34, 90, 130, 80]}, "hits": ["inner", "section", "section", "sticky", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sticky", "child", "sticky", "section", "inner", "inner", "section"], "inner": 110, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 7, 224, 176], "section-after": [34, 183, 224, 132], "sibling": [34, 115, 120, 14], "sticky": [34, 89, 130, 80]}, "hits": ["inner", "section", "sticky", "sticky", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sticky", "child", "section", "section", "inner", "inner", "section"], "inner": 111, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, -25, 224, 176], "section-after": [34, 151, 224, 132], "sibling": [34, 83, 120, 14], "sticky": [34, 57, 130, 80]}, "hits": ["inner", "sticky", "sibling", "sibling", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sticky", "child", "section-after", "section-after", "inner", "inner", "section"], "inner": 143, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, -26, 224, 176], "section-after": [34, 150, 224, 132], "sibling": [34, 82, 120, 14], "sticky": [34, 56, 130, 80]}, "hits": ["inner", "sticky", "sibling", "sibling", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "section", "child", "section-after", "section-after", "inner", "inner", "section"], "inner": 144, "outer": 0},
+    {"frames": {"child": [34, 109, 156, 26], "grandchild": [130, 115, 56, 30], "inner": [26, 74, 260, 148], "section": [34, -27, 224, 176], "section-after": [34, 149, 224, 132], "sibling": [34, 81, 120, 14], "sticky": [34, 55, 130, 80]}, "hits": ["inner", "sticky", "sibling", "sibling", "child", "child", "grandchild", "grandchild", "grandchild", "section", "section", "section", "child", "section-after", "section-after", "inner", "inner", "section"], "inner": 145, "outer": 0},
+    {"frames": {"child": [34, 94, 156, 26], "grandchild": [130, 100, 56, 30], "inner": [26, 74, 260, 148], "section": [34, -42, 224, 176], "section-after": [34, 134, 224, 132], "sibling": [34, 66, 120, 14], "sticky": [34, 40, 130, 80]}, "hits": ["inner", "sibling", "sticky", "sticky", "child", "child", "grandchild", "grandchild", "section", "section", "section-after", "section-after", "section", "section-after", "section-after", "inner", "inner", "section"], "inner": 160, "outer": 0},
+    {"frames": {"child": [34, 80, 156, 26], "grandchild": [130, 86, 56, 30], "inner": [26, 60, 260, 148], "section": [34, -56, 224, 176], "section-after": [34, 120, 224, 132], "sibling": [34, 52, 120, 14], "sticky": [34, 26, 130, 80]}, "hits": ["sticky", "sticky", "child", "child", "section", "section", "section", "section", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "inner", "inner", "section"], "inner": 160, "outer": 14},
+    {"frames": {"child": [34, 74, 156, 26], "grandchild": [130, 80, 56, 30], "inner": [26, 74, 260, 148], "section": [34, -62, 224, 176], "section-after": [34, 114, 224, 132], "sibling": [34, 46, 120, 14], "sticky": [34, 20, 130, 80]}, "hits": ["inner", "child", "child", "child", "section", "section", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "inner", "inner", "section-after"], "inner": 180, "outer": 0},
+    {"frames": {"child": [34, 42, 156, 26], "grandchild": [130, 48, 56, 30], "inner": [26, 74, 260, 148], "section": [34, -94, 224, 176], "section-after": [34, 82, 224, 132], "sibling": [34, 14, 120, 14], "sticky": [34, -12, 130, 80]}, "hits": ["inner", "section", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "section-after", "inner", "inner", "section-after"], "inner": 212, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, -26, 224, 176], "section-after": [34, 150, 224, 132], "sibling": [34, 82, 120, 14], "sticky": [34, 56, 130, 80]}, "hits": ["inner", "sticky", "sibling", "sibling", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "section", "child", "section-after", "section-after", "inner", "inner", "section"], "inner": 144, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 90, 224, 176], "section-after": [34, 266, 224, 132], "sibling": [34, 116, 120, 14], "sticky": [34, 90, 130, 80]}, "hits": ["inner", "before-section", "before-section", "sticky", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sticky", "child", "sticky", "section", "inner", "inner", "section"], "inner": 28, "outer": 0},
+    {"frames": {"child": [34, 118, 156, 26], "grandchild": [130, 124, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 118, 224, 176], "section-after": [34, 294, 224, 132], "sibling": [34, 144, 120, 14], "sticky": [34, 118, 130, 80]}, "hits": ["inner", "inner", "before-section", "before-section", "before-section", "before-section", "before-section", "before-section", "grandchild", "section", "grandchild", "grandchild", "child", "sticky", "sticky", "inner", "inner", "before-section"], "inner": 0, "outer": 0},
+    {"frames": {"child": [34, 110, 156, 26], "grandchild": [130, 116, 56, 30], "inner": [26, 74, 260, 148], "section": [34, 22, 224, 176], "section-after": [34, 198, 224, 132], "sibling": [34, 116, 120, 14], "sticky": [34, 90, 130, 80]}, "hits": ["inner", "section", "section", "sticky", "sticky", "child", "child", "grandchild", "grandchild", "section", "grandchild", "sticky", "child", "sticky", "section", "inner", "inner", "section"], "inner": 96, "outer": 0}
+  ]
+}
