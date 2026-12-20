@@ -372,3 +372,86 @@ fn scrollport_motion_requires_the_right_box_branch_and_clip_chain() {
         );
     }
 }
+
+// 2번 고정 블록 안의 3번 영역에 4번과 5번을 고정합니다. 6번은 외부 형제입니다.
+#[test]
+fn moving_port_keeps_its_own_origin_even_when_both_descendants_are_pinned() {
+    let port = CssRect::new(0., 40., 60., 40.).unwrap();
+    let containers = [
+        RuntimeScrollContainer::new(
+            id(1),
+            CssRect::new(0., 0., 60., 60.).unwrap(),
+            60.,
+            200.,
+            0.,
+            50.,
+        )
+        .unwrap(),
+        RuntimeScrollContainer::new(id(3), port, 60., 140., 0., 40.).unwrap(),
+    ];
+    let layer = RuntimeScrollClipLayer::new(
+        CssClip::unconstrained(),
+        CssClip::unconstrained(),
+        vec![id(1)],
+    )
+    .with_sticky_motion(id(2))
+    .with_sticky_scrollport(id(3));
+    let make = |frame: CssRect, ancestor, parent, owners, inset| {
+        RuntimeScrollRenderMetadata::new(frame, vec![id(3), id(1)], vec![layer.clone()])
+            .with_sticky_ancestor(id(ancestor))
+            .with_sticky_constraint(
+                RuntimeStickyConstraint::new(id(3), parent, owners, 0., 0., 0., inset).unwrap(),
+            )
+    };
+    let first = CssRect::new(0., 40., 40., 24.).unwrap();
+    let second = CssRect::new(0., 40., 12., 8.).unwrap();
+    let items = [
+        root(),
+        RuntimeScrollRenderMetadata::new(port, vec![id(1)], vec![]).with_sticky_ancestor(id(2)),
+        make(first, 2, port, vec![id(1)], 4.),
+        make(second, 4, first, vec![id(3), id(1)], 12.),
+        root(),
+    ];
+    let boxes = items
+        .iter()
+        .enumerate()
+        .map(|(i, m)| {
+            RuntimeRenderBox::new(
+                id(i as u64 + 2),
+                m.base_frame_css_px(),
+                RuntimePaint::None,
+                i as u32,
+            )
+        })
+        .collect::<Vec<_>>();
+    let run =
+        |metas: &[RuntimeScrollRenderMetadata]| apply_scroll_state(&boxes, &containers, metas);
+    let result = run(&items).unwrap();
+    assert_eq!(
+        result
+            .iter()
+            .map(|b| b.frame_css_px().y())
+            .collect::<Vec<_>>(),
+        [5., 5., 9., 17., 5.]
+    );
+    for (idx, bad) in [
+        (1, items[1].clone().with_sticky_ancestor(id(6))),
+        (2, make(first, 2, first, vec![id(1)], 4.)),
+        (2, make(first, 6, port, vec![id(1)], 4.)),
+        // 중간 고정 블록이 있으므로 영역의 직접 자식이라고 주장할 수 없습니다.
+        (3, make(second, 4, port, vec![id(1)], 12.)),
+        (
+            3,
+            RuntimeScrollRenderMetadata::new(second, vec![id(3), id(1)], vec![])
+                .with_sticky_ancestor(id(4)),
+        ),
+    ] {
+        let mut changed = items.clone();
+        changed[idx] = bad;
+        assert_eq!(
+            run(&changed),
+            Err(RuntimeRenderError::InvalidScrollState),
+            "상자 {idx}"
+        );
+    }
+}

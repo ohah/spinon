@@ -165,13 +165,6 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
     }
     let nearest_owner = nearest_owner
         .ok_or_else(|| unsupported(node, "nearest scroll owner", "no auto/scroll ancestor"))?;
-    if context.subtree.root(nearest_owner).is_some() {
-        return Err(unsupported(
-            node,
-            "nearest scroll owner",
-            "안쪽 스크롤 영역에 다시 고정할 수 없습니다",
-        ));
-    }
     if context.scroll_ancestors.first().copied() != Some(nearest_owner) {
         return Err(unsupported(
             node,

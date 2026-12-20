@@ -61,7 +61,7 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 
 ## 제외 항목
 
-여러 방향 동시 지정, percentage/`calc()` inset, negative inset, oversized sticky box, 텍스트, 고정 블록 안의 별도 스크롤 영역에 다시 고정되는 자손, 고정 블록의 여백·테두리·패딩(오른쪽 고정의 왼쪽 자동 여백은 허용), 서로 다른 scrollport axis, hidden 또는 고정 하위 트리 밖의 clip 조상, root viewport sticky, nested writing mode/RTL, transform/contain/filter fixed containing effect, fragmentainer, table/Grid/Flex/replaced/text, actual user touch/wheel, CSSOM, public DOM event, WPT suite 및 전체 C12.5/C12/CSS 완료는 제외한다. 성공적으로 구현된 고정 profile은 일반 author CSS 경로로 승격하지 않는다.
+여러 방향 동시 지정, percentage/`calc()` inset, negative inset, oversized sticky box, 텍스트, 고정 블록의 여백·테두리·패딩(오른쪽 고정의 왼쪽 자동 여백은 허용), 서로 다른 scrollport axis, hidden 또는 고정 하위 트리 밖의 clip 조상, root viewport sticky, nested writing mode/RTL, transform/contain/filter fixed containing effect, fragmentainer, table/Grid/Flex/replaced/text, actual user touch/wheel, CSSOM, public DOM event, WPT suite 및 전체 C12.5/C12/CSS 완료는 제외한다. 성공적으로 구현된 고정 profile은 일반 author CSS 경로로 승격하지 않는다.
 
 ## 표준 및 고정 비교 모델
 
@@ -92,6 +92,6 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 - [x] 별도의 스크롤 영역을 만드는 자손의 위치와 잘림을 Rust에서 검증했다.
 - [x] 고정 블록 안의 독립 스크롤을 [두 앱에서 비교했다](../spec/internal/evidence/c12-5-sticky-scroller-2026-12-20/README.md).
 - [x] [움직이는 스크롤 영역 안의 고정 요소](c12-5-sticky-inner.md)의 Chrome 기준을 정했다.
-- [ ] 안쪽 고정 기준선, 콘텐츠와 잘림을 Rust에서 비교한다.
+- [x] 안쪽 고정 기준선, 콘텐츠와 잘림을 Rust에서 비교했다.
 - [ ] 안쪽 고정 장면을 두 앱에서 실행한다.
 - [ ] 한 요소의 여러 방향 동시 지정은 후속 범위다. C12.5 전체는 미완료다.

@@ -17,7 +17,7 @@ C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한
 - 고정 블록의 부모는 static, relative 또는 sticky 블록이며 sticky box는 in-flow layout frame을 유지한다. 부모의 used border/padding은 허용하며 하한은 부모 border-box가 아닌 content edge다. 선택한 축의 양 끝 두께, 합, 콘텐츠 크기는 finite·nonnegative여야 하고 content box가 sticky box보다 작거나 뒤집히면 fail closed한다.
 - 가장 가까운 스크롤 조상의 해당 축은 `auto` 또는 `scroll`이고 이동 범위가 양수여야 한다. 좌우는 `overflow-x`, 위아래는 `overflow-y`를 검사한다. 바깥 조상의 스크롤은 블록과 기준선을 함께 이동시킨다. 가장 가까운 조상의 스크롤은 블록의 정상 위치에만 반영한다.
 - 오른쪽 단독 고정에서만 `margin-left:auto`도 허용한다. 그 외 고정 상자의 여백과 패딩, 테두리는 0이어야 하며 containing block과 scrollport 안에 들어갈 수 있는 크기여야 한다. 모든 coordinate, offset, used edge, sum과 result는 finite CSS px여야 한다.
-- 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root다. 양 축 overflow는 visible 또는 clip을 허용하고, static·relative 자손은 auto 또는 scroll도 허용한다. 자손의 position은 static, relative 또는 sticky여야 한다. 텍스트와 내부 스크롤 영역에 다시 고정되는 요소는 제외한다.
+- 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root다. 양 축 overflow는 visible 또는 clip을 허용하고, static·relative 자손은 auto 또는 scroll도 허용한다. 자손의 position은 static, relative 또는 sticky여야 한다. 일반 블록 자손의 스크롤 영역 안에 또 다른 고정 요소를 둘 수 있다. 텍스트는 제외한다.
 - normal frame, containing-block frame, nearest scrollport, current `ScrollStateRevision`이 하나의 동일한 snapshot에 속해야 한다. 일부 box·clip·hit-test만 새 revision으로 게시하지 않는다.
 
 다른 writing mode/direction, inline/text/Grid/Flex/replaced/table/anonymous content, unsupported ancestor containing-block effect, transforms/contain/filter, unsupported CSS source/at-rule, 여러 방향 동시 지정, percentage/`calc()`/negative inset, zero-range/no scroll owner, hidden 조상 또는 고정 하위 트리 밖의 clip 조상은 성공 profile에서 거부한다. 입력을 거부할 때는 가능하면 `NodeId`, source, property와 actual computed value를 전달한다.
@@ -87,17 +87,23 @@ sticky_x = max(parent_content_left, min(normal_x, limit))
 
 [비교 문서](../../tests/fixtures/css/c12/position-sticky-scroller.html)의 자식은 2px 테두리와 4px 패딩이 있는 스크롤 영역이다. 고정 보정은 영역과 콘텐츠에 함께 적용한다. 영역 자체의 스크롤은 콘텐츠에만 적용하며, 테두리는 콘텐츠의 그리기·입력 영역에서 제외한다. 안쪽 스크롤을 96, 자식의 이동량을 가로 36, 세로 10으로 지정하면 손자의 원점은 (22, 100)이다. (35, 124)는 테두리, (36, 124)는 손자, (164, 124)는 바깥 구역이 입력을 받는다.
 
-검증 빌드의 `RuntimeScrollClipLayer::with_sticky_scrollport(node)`는 `with_sticky_motion`으로 고정 조상을 지정한 잘림에 실제 스크롤 영역의 ID를 기록한다. 렌더 단계에서 자손의 스크롤 조상 목록을 안에서 밖으로 따라간다. 각 영역은 같은 고정 조상 아래 있어야 하고 영역의 바깥 스크롤 목록이 그 잘림의 목록과 일치해야 한다. 확인한 내부 영역을 제외한 나머지는 고정 조상의 스크롤 목록과 같아야 한다. 누락·순서 오류와 고정 분기 혼동은 `InvalidScrollState`로 거부한다. 고정 블록 안의 별도 스크롤 영역에 다시 고정하는 스타일은 `UnsupportedComputedValue`로 거부한다.
+검증 빌드의 `RuntimeScrollClipLayer::with_sticky_scrollport(node)`는 `with_sticky_motion`으로 고정 조상을 지정한 잘림에 실제 스크롤 영역의 ID를 기록한다. 렌더 단계에서 자손의 스크롤 조상 목록을 안에서 밖으로 따라간다. 각 영역을 움직이는 고정 조상이 해당 잘림의 소유자여야 하고 영역의 바깥 스크롤 목록이 그 잘림의 목록과 일치해야 한다. 확인한 내부 영역을 제외한 나머지는 가장 바깥 고정 조상의 스크롤 목록과 같아야 한다. 누락·순서 오류와 고정 분기 혼동은 `InvalidScrollState`로 거부한다. 가장 가까운 스크롤 영역의 해당 축이 움직일 수 없으면 `UnsupportedComputedValue`로 거부한다.
 
 [Rust 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/scroller.rs)에서 [Chrome 159의 23개 상태](../../tests/fixtures/css/references/c12-5-sticky-scroller.json)를 대조했다. `auto`를 `scroll`로 바꿔도 같은 결과가 나왔다. 일반 배치의 손자도 테두리 입력을 가로채지 않는다.
 
 검증용 `spinon_runtime_gpu_host_eval_c12_5_sticky_scroller_fixture`는 다른 장면과 같은 호스트 수명, 제한 시간, 출력 버퍼와 오류 계약을 사용한다. 자손 검사 후 `spinonC125SetScroller()`를 호출하고, 바깥과 안쪽의 세로 이동량에 자식의 가로·세로 이동량을 추가해 같은 스냅샷에 적용한다. 자식 이동량이 누락되거나 유한한 두 숫자가 아니면 레이아웃 오류를 반환한다. Android는 `spinon_c125_scroller`, iOS는 `--spinon-c125-scroller`를 고정 장면 옵션과 함께 지정한다. 두 앱은 `descendant_matrix`와 `scroller_matrix`가 모두 `passed`일 때만 성공 로그를 남긴다. [실행 기록과 화면](./evidence/c12-5-sticky-scroller-2026-12-20/README.md)에 실제 이동량과 표본을 기록했다.
 
+### 움직이는 스크롤 영역의 고정 요소
+
+[안쪽 고정 예제](../../tests/fixtures/css/c12/position-sticky-inner.html)에서는 안쪽 상자의 일반 배치 좌표와 기준 상자가 가장 가까운 고정 조상의 이동을 받는다. 고정 기준선은 **스크롤 영역을 옮기는** 고정 조상의 이동을 받는다. 같은 영역 안의 다른 고정 요소가 얻은 보정을 기준선에 다시 더하지 않는다. 자식 스크롤량이 (36, 30)이고 바깥 고정 요소의 상단이 90일 때, 안쪽 요소의 정상 상단은 80이며 고정된 상단은 102다.
+
+스크롤 영역이 직접 부모인 경우에만 부모의 이동량 계산에서 해당 영역 자체의 스크롤을 제외한다. 부모의 원본 상자, 바깥 스크롤 목록과 고정 조상이 해당 영역과 일치해야 한다. 중간 고정 블록을 건너뛰거나 잘림의 소유자를 잘못 연결한 경우 `InvalidScrollState`를 반환한다. [상태 검사](../../crates/spinon-render/src/runtime/scroll/sticky/tests.rs)와 [Chrome 비교](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/inner.rs)로 확인한다.
+
 ### 같은 스크롤 영역의 중첩 고정
 
 [중첩 예제](../../tests/fixtures/css/c12/position-sticky-nested.html)의 부모와 자식은 같은 스크롤 조상 목록을 가진다. 고정 하위 트리의 `overflow:clip`은 스크롤 영역을 만들지 않는다. 자식은 가장 가까운 고정 조상의 누적 이동을 일반 배치 좌표와 기준 상자에 먼저 적용한다. 스크롤 영역의 기준선에 이 이동을 더하지 않는다. 다른 축으로 고정한 경우 그 축만 다시 계산한다. 자손에게는 가장 가까운 고정 조상의 최종 누적 이동을 한 번만 더한다.
 
-각 잘림은 자신을 만든 블록을 포함해 가장 가까운 고정 조상의 ID를 기록한다. 그리기와 입력 모두 해당 조상의 이동을 사용한다. 순환 참조, 관계없는 분기의 잘림, 서로 다른 스크롤 조상은 `InvalidScrollState`로 거부한다. [호스트 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/nested.rs)에서 [Chrome 23개 상태](../../tests/fixtures/css/references/c12-5-sticky-nested.json)와 두 축 조합, 중간 상대 위치 블록, 세 단계 중첩을 확인했다.
+각 잘림은 자신을 만든 블록을 포함해 가장 가까운 고정 조상의 ID를 기록한다. 그리기와 입력 모두 해당 조상의 이동을 사용한다. 순환 참조, 관계없는 분기의 잘림, 내부 영역으로 설명되지 않는 스크롤 조상 차이는 `InvalidScrollState`로 거부한다. [호스트 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/nested.rs)에서 [Chrome 23개 상태](../../tests/fixtures/css/references/c12-5-sticky-nested.json)와 두 축 조합, 중간 상대 위치 블록, 세 단계 중첩을 확인했다.
 
 검증용 `spinon_runtime_gpu_host_eval_c12_5_sticky_nested_fixture`는 다른 장면과 같은 호스트 수명, 제한 시간, 출력 버퍼와 오류 계약을 사용한다. 자손 검사 후 `spinonC125SetNested()`로 두 단계 중첩을 구성한다. Android는 `spinon_c125_nested`, iOS는 `--spinon-c125-nested`를 고정 장면 옵션과 함께 지정한다. 두 앱은 `descendant_matrix`와 `nested_matrix`가 모두 `passed`일 때만 성공 로그를 남긴다. [실행 기록과 화면](./evidence/c12-5-sticky-nested-2026-12-20/README.md)에 비교 조건과 측정 범위를 기록했다.
 

@@ -4,6 +4,8 @@ use serde_json::Value;
 
 #[path = "c12_5_sticky_descendants/horizontal.rs"]
 mod horizontal;
+#[path = "c12_5_sticky_descendants/inner.rs"]
+mod inner;
 #[path = "c12_5_sticky_descendants/nested.rs"]
 mod nested;
 #[path = "c12_5_sticky_descendants/scroller.rs"]

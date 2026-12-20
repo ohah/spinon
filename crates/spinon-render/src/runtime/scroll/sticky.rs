@@ -20,6 +20,8 @@ struct StickyDelta {
 /// 그리기 순서에 의존하지 않고 원본 레이아웃에서 한 번만 구한 보정량입니다.
 pub(super) struct StickyMotion<'a> {
     owners: &'a [NodeId],
+    external_owners: &'a [NodeId],
+    port_delta: StickyDelta,
     ancestor: Option<NodeId>,
     edge: RuntimeStickyEdge,
     start: f32,
@@ -63,9 +65,15 @@ impl<'a> StickyMotion<'a> {
                 cursor = meta.sticky_ancestor;
             }
             while let Some((id, meta, sticky)) = chain.pop() {
-                let inherited = Self::ancestor_delta(&motions, meta, meta.sticky_ancestor)?;
-                let motion =
-                    Self::resolve_one(meta, sticky, scroll_containers, offsets, inherited)?;
+                let ancestor = meta
+                    .sticky_ancestor
+                    .map(|id| {
+                        motions
+                            .get(&id)
+                            .ok_or(RuntimeRenderError::InvalidScrollState)
+                    })
+                    .transpose()?;
+                let motion = Self::resolve_one(meta, sticky, scroll_containers, offsets, ancestor)?;
                 motions.insert(id, motion);
             }
         }
@@ -102,14 +110,38 @@ impl<'a> StickyMotion<'a> {
         }
         for (item, meta) in boxes.iter().zip(metadata) {
             let mut remaining = meta.scroll_ancestors();
+            let ancestor = meta
+                .sticky_ancestor
+                .map(|id| {
+                    motions
+                        .get(&id)
+                        .ok_or(RuntimeRenderError::InvalidScrollState)
+                })
+                .transpose()?;
+            if let Some(parent) = ancestor
+                && !remaining.ends_with(parent.owners)
+            {
+                return Err(RuntimeRenderError::InvalidScrollState);
+            }
+            let mut enclosing = meta.sticky_ancestor;
             for layer in meta.clip_layers() {
                 if let Some(id) = layer.sticky_scrollport {
+                    // 영역 안에 있는 고정 요소들은 그 영역을 옮길 수 없습니다.
+                    while let Some(root) = enclosing {
+                        let motion = motions
+                            .get(&root)
+                            .ok_or(RuntimeRenderError::InvalidScrollState)?;
+                        if motion.owners != remaining {
+                            break;
+                        }
+                        enclosing = motion.ancestor;
+                    }
                     let owner = ports
                         .get(&id)
                         .ok_or(RuntimeRenderError::InvalidScrollState)?;
                     if id == item.node_id()
                         || layer.sticky_owner != owner.sticky_ancestor
-                        || meta.sticky_ancestor != owner.sticky_ancestor
+                        || enclosing != owner.sticky_ancestor
                         || remaining.split_first() != Some((&id, owner.scroll_ancestors()))
                     {
                         return Err(RuntimeRenderError::InvalidScrollState);
@@ -120,12 +152,23 @@ impl<'a> StickyMotion<'a> {
                     return Err(RuntimeRenderError::InvalidScrollState);
                 }
             }
-            if let Some(ancestor) = meta.sticky_ancestor {
-                let motion = motions
-                    .get(&ancestor)
-                    .ok_or(RuntimeRenderError::InvalidScrollState)?;
-                if remaining != motion.owners {
+            if let Some(parent) = ancestor {
+                if remaining != parent.external_owners {
                     return Err(RuntimeRenderError::InvalidScrollState);
+                }
+                if let Some(sticky) = meta.sticky_constraint()
+                    && sticky.containing_block_scroll_ancestors() != meta.scroll_ancestors()
+                {
+                    // 스크롤 영역이 직접 부모인 경우 부모 상자는 그 안의 콘텐츠를 따라가지 않습니다.
+                    let port = ports
+                        .get(&sticky.owner())
+                        .ok_or(RuntimeRenderError::InvalidScrollState)?;
+                    if port.sticky_ancestor != meta.sticky_ancestor
+                        || port.base_frame_css_px() != sticky.containing_block_frame_css_px()
+                        || port.scroll_ancestors() != sticky.containing_block_scroll_ancestors()
+                    {
+                        return Err(RuntimeRenderError::InvalidScrollState);
+                    }
                 }
             }
         }
@@ -137,14 +180,18 @@ impl<'a> StickyMotion<'a> {
         sticky: &crate::RuntimeStickyConstraint,
         scroll_containers: &[RuntimeScrollContainer],
         offsets: &BTreeMap<NodeId, (f32, f32)>,
-        inherited: StickyDelta,
+        ancestor: Option<&Self>,
     ) -> Result<Self, RuntimeRenderError> {
-        if metadata.scroll_ancestors().first().copied() != Some(sticky.owner())
-            || (metadata.sticky_ancestor.is_some()
-                && sticky.containing_block_scroll_ancestors() != metadata.scroll_ancestors())
-        {
+        let owners = metadata.scroll_ancestors();
+        if owners.first().copied() != Some(sticky.owner()) {
             return Err(RuntimeRenderError::InvalidScrollState);
         }
+        let inherited = ancestor.map(|m| m.delta).unwrap_or_default();
+        let external_owners = ancestor.map_or(owners, |m| m.external_owners);
+        // 같은 영역이면 기존 기준선을 유지하고 새 영역을 만나면 그 바깥 고정 이동을 받습니다.
+        let port_delta = ancestor
+            .filter(|m| owners == m.owners)
+            .map_or(inherited, |m| m.port_delta);
         let frame = metadata.base_frame_css_px();
         let edge = sticky.edge;
         let axis_offset = |ancestors: &[NodeId]| {
@@ -164,8 +211,8 @@ impl<'a> StickyMotion<'a> {
         {
             return Err(RuntimeRenderError::InvalidScrollState);
         }
-        // 가장 가까운 스크롤 영역의 기준선은 그 바깥 조상만 움직입니다.
-        let origin = edge.start(scrollport) - axis_offset(&metadata.scroll_ancestors()[1..])?;
+        let origin = edge.start(scrollport) - axis_offset(&owners[1..])?
+            + edge.axis(port_delta.x, port_delta.y);
         let from_end = matches!(edge, RuntimeStickyEdge::Bottom | RuntimeStickyEdge::Right);
         let threshold = if from_end {
             origin + edge.length(scrollport)
@@ -210,29 +257,14 @@ impl<'a> StickyMotion<'a> {
             },
         };
         Ok(Self {
-            owners: metadata.scroll_ancestors(),
+            owners,
+            external_owners,
+            port_delta,
             ancestor: metadata.sticky_ancestor,
             edge,
             start,
             delta,
         })
-    }
-
-    fn ancestor_delta(
-        motions: &BTreeMap<NodeId, Self>,
-        metadata: &RuntimeScrollRenderMetadata,
-        owner: Option<NodeId>,
-    ) -> Result<StickyDelta, RuntimeRenderError> {
-        let Some(id) = owner else {
-            return Ok(StickyDelta::default());
-        };
-        let motion = motions
-            .get(&id)
-            .ok_or(RuntimeRenderError::InvalidScrollState)?;
-        if metadata.sticky_constraint().is_some() && metadata.scroll_ancestors() != motion.owners {
-            return Err(RuntimeRenderError::InvalidScrollState);
-        }
-        Ok(motion.delta)
     }
 
     pub(super) fn apply(
@@ -253,11 +285,14 @@ impl<'a> StickyMotion<'a> {
                     (frame.x() + root.delta.x, root.start)
                 }
             }
-        } else if metadata.sticky_ancestor.is_some() {
+        } else if let Some(ancestor) = metadata.sticky_ancestor {
             if motions.contains_key(&node) {
                 return Err(RuntimeRenderError::InvalidScrollState);
             }
-            let delta = Self::ancestor_delta(motions, metadata, metadata.sticky_ancestor)?;
+            let delta = motions
+                .get(&ancestor)
+                .ok_or(RuntimeRenderError::InvalidScrollState)?
+                .delta;
             (frame.x() + delta.x, frame.y() + delta.y)
         } else {
             return Ok(frame);

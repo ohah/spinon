@@ -101,13 +101,13 @@ fn static_content_cannot_claim_the_moving_scrollport_border() {
 }
 
 #[test]
-fn sticky_inside_a_moving_scrollport_is_not_a_same_owner_constraint() {
+fn inner_sticky_still_rejects_an_empty_scroll_range() {
     let (tree, nodes) = input(&[
         (9, "height:80px"),
         (10, "height:50px;overflow:auto"),
         (11, "position:sticky;left:auto;top:4px;height:18px"),
     ]);
     assert!(
-        matches!(render(&tree), Err(StyleRenderError::UnsupportedComputedValue { node,property:"nearest scroll owner",.. }) if node==nodes[11])
+        matches!(render(&tree), Err(StyleRenderError::UnsupportedComputedValue { node,property:"nearest scroll owner range",.. }) if node==nodes[11])
     );
 }
