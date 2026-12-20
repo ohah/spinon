@@ -102,8 +102,12 @@ fn set_style(batch: &mut DocumentChangeBatch, node: HostNodeHandle, style: &str)
 fn wait_for_key(handle: &RuntimeUaCascadeHandle, expected: RuntimeUaCascadeKey) -> (bool, bool) {
     let mut state = lock(&handle.shared.state);
     loop {
-        let terminal = state.requested == Some(expected)
-            && state.status != RuntimeUaCascadeState::Pending
+        assert_eq!(
+            state.requested,
+            Some(expected),
+            "단일 요청을 기다리는 동안 요청 키가 달라졌습니다"
+        );
+        let terminal = state.status != RuntimeUaCascadeState::Pending
             && state.layout_status != RuntimeLayoutState::Pending;
         if terminal {
             let cascade_hit = state
@@ -164,7 +168,10 @@ fn c05_runtime_result_cache_release_benchmark() {
 
         let mut miss_samples = Vec::with_capacity(SAMPLE_COUNT);
         let mut hit_samples = Vec::with_capacity(SAMPLE_COUNT);
+        let mut style_revision = StyleRevision::INITIAL;
         for sample in 0..SAMPLE_COUNT {
+            // 연결된 루트의 스타일 변경만 버전을 올립니다. 분리된 노드 변경은 같은 버전을 씁니다.
+            style_revision = style_revision.checked_next().unwrap();
             fixture.change_root_height(connected_nodes as u32 * 12 + sample as u32 + 1);
             let miss_snapshot = fixture.snapshot();
             let miss_started = Instant::now();
@@ -172,7 +179,10 @@ fn c05_runtime_result_cache_release_benchmark() {
                 .register_document_snapshot(Arc::clone(&miss_snapshot))
                 .unwrap();
             assert_eq!(
-                wait_for_key(&handle, key_for(&miss_snapshot, environment)),
+                wait_for_key(
+                    &handle,
+                    key_for_with_style_revision(&miss_snapshot, environment, style_revision),
+                ),
                 (false, false),
                 "connected mutation must miss for {connected_nodes} nodes"
             );
@@ -187,7 +197,10 @@ fn c05_runtime_result_cache_release_benchmark() {
                 .register_document_snapshot(Arc::clone(&hit_snapshot))
                 .unwrap();
             assert_eq!(
-                wait_for_key(&handle, key_for(&hit_snapshot, environment)),
+                wait_for_key(
+                    &handle,
+                    key_for_with_style_revision(&hit_snapshot, environment, style_revision),
+                ),
                 (true, true),
                 "detached mutation must hit for {connected_nodes} nodes"
             );
