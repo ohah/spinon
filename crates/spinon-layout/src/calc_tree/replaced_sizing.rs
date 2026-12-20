@@ -22,6 +22,7 @@ pub(super) struct ReplacedSizingInput {
     pub(super) node: NodeId,
     pub(super) style: LayoutStyle,
     pub(super) natural: LayoutIntrinsicSize,
+    pub(super) grid_item: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -53,7 +54,31 @@ pub(super) fn resolve_used_size(
     parent_size: Size<Option<f32>>,
     available_space: Size<AvailableSpace>,
 ) -> Result<UsedReplacedSize, LayoutError> {
-    let style = input.style;
+    let mut style = input.style;
+    // 영역이 정해지기 전에는 백분율을 auto로 측정한다. 최소 너비 기여분은 0 기준을 유지한다.
+    if input.grid_item {
+        for (size, parent, space, block) in [
+            (
+                &mut style.width,
+                parent_size.width,
+                available_space.width,
+                false,
+            ),
+            (
+                &mut style.height,
+                parent_size.height,
+                available_space.height,
+                true,
+            ),
+        ] {
+            if matches!(size, LayoutDimension::Percent(_))
+                && parent.is_none()
+                && (space != AvailableSpace::MinContent || block)
+            {
+                *size = LayoutDimension::Auto;
+            }
+        }
+    }
     let edges = edge_sums(node, style)?;
     let ratio = style
         .aspect_ratio
@@ -125,8 +150,16 @@ pub(super) fn resolve_used_size(
     } else {
         None
     };
-    let width = known_width.or(css_width);
-    let height = known_height.or(css_height);
+    // 비율로 반대 축을 구하기 전후에 Grid의 1/64 CSS px 단위와 맞춘다.
+    let snap = |axis: LayoutDimension, v: f32| {
+        if input.grid_item && matches!(axis, LayoutDimension::Percent(_)) && v < 131_072.0 {
+            (v * 64.0).floor() / 64.0
+        } else {
+            v
+        }
+    };
+    let width = known_width.or(css_width).map(|v| snap(style.width, v));
+    let height = known_height.or(css_height).map(|v| snap(style.height, v));
     let constraints = Constraints::from_style(node, style, edges)?;
 
     let (width, height) = match (width, height) {
@@ -140,6 +173,7 @@ pub(super) fn resolve_used_size(
                 .map(|ratio| height_from_width(width, ratio, edges))
                 .or(natural_height)
                 .unwrap_or(DEFAULT_OBJECT_HEIGHT);
+            let height = snap(style.width, height);
             (
                 width,
                 clamp(height, constraints.min_height, constraints.max_height),
@@ -151,6 +185,7 @@ pub(super) fn resolve_used_size(
                 .map(|ratio| width_from_height(height, ratio, edges))
                 .or(natural_width)
                 .unwrap_or(DEFAULT_OBJECT_WIDTH);
+            let width = snap(style.height, width);
             (
                 clamp(width, constraints.min_width, constraints.max_width),
                 height,

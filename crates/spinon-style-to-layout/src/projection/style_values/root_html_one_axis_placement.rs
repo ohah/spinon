@@ -194,6 +194,10 @@ fn candidate_nodes_with_mixed_explicit(
             let Some(items) = items_by_owner.get(owner) else {
                 return false;
             };
+            let image_grid = nodes.flex_baseline_grids.contains(owner)
+                && items
+                    .iter()
+                    .all(|id| nodes.html_image_grid_items.contains(id));
             let mut axis = None;
             let mut fully_definite_count = 0usize;
             let mut one_axis_count = 0usize;
@@ -212,6 +216,7 @@ fn candidate_nodes_with_mixed_explicit(
                         PlacementKind::FullyDefinite if allow_fully_definite => {
                             fully_definite_count += 1;
                         }
+                        PlacementKind::FullyAuto if image_grid && !allow_fully_definite => {}
                         PlacementKind::FullyDefinite | PlacementKind::FullyAuto => return false,
                         PlacementKind::OneAxis(item_axis) => {
                             if axis.is_some_and(|previous| previous != item_axis) {
@@ -227,7 +232,7 @@ fn candidate_nodes_with_mixed_explicit(
                 && if allow_fully_definite {
                     fully_definite_count > 0 && one_axis_count > 0
                 } else {
-                    one_axis_count == items.len()
+                    one_axis_count > 0
                 }
         })
         .collect()

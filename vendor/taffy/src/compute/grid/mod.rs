@@ -512,12 +512,23 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
         track_sizing_trace.as_mut(),
     );
     let initial_column_sum = GridTrack::total_base_size(&columns);
+    // 비율이 있는 이미지의 백분율 높이는 행이 정해진 뒤 열의 내재 너비를 바꿀 수 있다.
+    // 이때만 크기 측정 중에도 열과 행을 한 번 더 계산한다.
+    let depends_on_row = |item: &GridItem| {
+        item.is_replaced
+            && item.size.height.0.uses_percentage()
+            && item.crosses_intrinsic_column
+            && (item.crosses_intrinsic_row || item.crosses_flexible_row)
+    };
+    let needs_percentage_row = items.iter().any(depends_on_row);
     inner_node_size.width = inner_node_size.width.or_else(|| initial_column_sum.into());
 
-    // If only the container's width has been requested then we can skip sizing the rows entirely (which avoids
-    // measuring the height of every item), as column sizing is not re-run when only computing the container's size.
+    // 행에 의존하지 않고 너비만 필요한 경우에는 행 측정을 건너뛴다.
     // Note: the short-circuit above has already handled the case where the container's width is known.
-    if run_mode == RunMode::ComputeSize && inputs.axis == RequestedAxis::Horizontal {
+    if run_mode == RunMode::ComputeSize
+        && inputs.axis == RequestedAxis::Horizontal
+        && !needs_percentage_row
+    {
         let width = (initial_column_sum + content_box_inset.horizontal_axis_sum())
             .maybe_clamp(min_size.width, max_size.width)
             .max(padding_border_size.width);
@@ -586,7 +597,7 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     };
 
     // If only the container's size has been requested
-    if run_mode == RunMode::ComputeSize {
+    if run_mode == RunMode::ComputeSize && !needs_percentage_row {
         return LayoutOutput::from_outer_size(container_border_box);
     }
 
@@ -630,8 +641,9 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
                     available_space,
                 );
 
-                let has_changed =
-                    Some(new_min_content_contribution) != item.min_content_contribution_cache.width;
+                let has_changed = Some(new_min_content_contribution)
+                    != item.min_content_contribution_cache.width
+                    || depends_on_row(item);
 
                 item.grid_area_size_cache = Some(grid_area_size);
                 item.min_content_contribution_cache.width = Some(new_min_content_contribution);
@@ -724,7 +736,11 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
             justify_content,
             align_content,
             column_sizing_available_space,
-            inner_node_size,
+            if needs_percentage_row && parent_width_indefinite && !has_percentage_column {
+                inner_node_size.with(AbstractAxis::Inline, None)
+            } else {
+                inner_node_size
+            },
             &mut columns,
             &mut rows,
             &mut items,
@@ -764,7 +780,8 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
                     );
 
                     let has_changed = Some(new_min_content_contribution)
-                        != item.min_content_contribution_cache.height;
+                        != item.min_content_contribution_cache.height
+                        || depends_on_row(item);
 
                     item.grid_area_size_cache = Some(grid_area_size);
                     item.min_content_contribution_cache.height = Some(new_min_content_contribution);
@@ -826,7 +843,8 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
             );
         }
 
-        if intrinsic_row_contribution_changed && !has_percentage_row {
+        // 백분율의 기준이 된 컨테이너 높이를 두 번째 측정값으로 덮어쓰지 않는다.
+        if intrinsic_row_contribution_changed && !has_percentage_row && !needs_percentage_row {
             container_border_box.height = resolved_style_size
                 .get(AbstractAxis::Block)
                 .unwrap_or_else(|| final_row_sum + content_box_inset.vertical_axis_sum())

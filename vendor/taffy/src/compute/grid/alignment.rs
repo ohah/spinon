@@ -42,6 +42,24 @@ pub(super) fn floor_grid_length(value: f32) -> f32 {
     }
 }
 
+/// 내재 크기 측정과 최종 배치에서 같은 정밀도로 Grid 영역의 백분율을 구한다.
+pub(super) fn replaced_percentages(
+    size: Size<crate::Dimension>,
+    resolved: Size<Option<f32>>,
+    replaced: bool,
+) -> Size<Option<f32>> {
+    if !replaced {
+        return resolved;
+    }
+    size.zip_map(resolved, |axis, value| {
+        if axis.0.uses_percentage() {
+            value.map(floor_grid_length)
+        } else {
+            value
+        }
+    })
+}
+
 /// Align the grid tracks within the grid according to the align-content (rows) or
 /// justify-content (columns) property. This only does anything if the size of the
 /// grid is not equal to the size of the grid container in the axis being aligned.
@@ -216,6 +234,7 @@ pub(super) fn align_and_position_item(
     let size_style = style.size();
     let preferred_size =
         size_style.maybe_resolve(containing_block_size, |val, basis| tree.calc(val, basis));
+    let preferred_size = replaced_percentages(size_style, preferred_size, is_replaced);
     let inherent_size = preferred_size
         .maybe_apply_aspect_ratio(aspect_ratio)
         .maybe_add(box_sizing_adjustment);

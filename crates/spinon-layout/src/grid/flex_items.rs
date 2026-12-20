@@ -47,6 +47,7 @@ impl GridContainerInput {
             self.placement_mode,
             GridPlacementMode::Existing
                 | GridPlacementMode::ExplicitOnly
+                | GridPlacementMode::SparseRow
                 | GridPlacementMode::TemplateGrid
         ) && style.direction == TextDirection::Ltr
             && (matches!(style.width, LayoutDimension::Fixed(_))
@@ -86,11 +87,12 @@ pub(super) fn automatic_height(style: LayoutStyle) -> bool {
         && style.aspect_ratio.is_none()
 }
 
-pub(super) fn simple_item(node: &LayoutNode) -> bool {
+pub(super) fn simple_item(node: &LayoutNode, replaced: bool) -> bool {
     node.style.display == LayoutDisplay::Block
         && node.children.is_empty()
         && node.style.aspect_ratio.is_none()
-        && [node.style.width, node.style.height]
-            .iter()
-            .all(|size| matches!(size, LayoutDimension::Fixed(_) | LayoutDimension::Auto))
+        && [node.style.width, node.style.height].iter().all(|size| {
+            matches!(size, LayoutDimension::Fixed(_) | LayoutDimension::Auto)
+                || (replaced && matches!(size, LayoutDimension::Percent(_)))
+        })
 }

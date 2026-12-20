@@ -404,6 +404,11 @@ impl GridItem {
         let preferred_size = self
             .size
             .maybe_resolve(grid_area_size, |val, basis| tree.calc(val, basis));
+        let preferred_size = super::super::alignment::replaced_percentages(
+            self.size,
+            preferred_size,
+            self.is_replaced,
+        );
         let inherent_size = preferred_size
             .maybe_apply_aspect_ratio(aspect_ratio)
             .maybe_add(box_sizing_adjustment);
@@ -1103,10 +1108,16 @@ impl GridItem {
 
             // 크기를 줄일 수 있는 replaced element라면 definite preferred·maximum size suggestion으로 결과를 제한합니다.
             if self.is_compressible_replaced {
+                // 행이 정해지지 않은 이미지의 백분율 높이를 0으로 제한하지 않는다.
+                let basis = if axis == AbstractAxis::Block && self.is_replaced {
+                    None
+                } else {
+                    Some(0.0)
+                };
                 let size = self
                     .size
                     .get(axis)
-                    .maybe_resolve(Some(0.0), |val, basis| tree.calc(val, basis));
+                    .maybe_resolve(basis, |val, basis| tree.calc(val, basis));
                 let max_size = self
                     .max_size
                     .get(axis)

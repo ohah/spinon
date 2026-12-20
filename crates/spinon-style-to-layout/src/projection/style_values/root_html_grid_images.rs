@@ -31,11 +31,15 @@ pub(super) fn validate(
         }
         let style = styles.get(&node).ok_or(LayoutError::MissingStyle(node))?;
         for (property, size) in [("width", style.width), ("height", style.height)] {
-            if !matches!(size, LayoutDimension::Auto | LayoutDimension::Fixed(_)) {
+            if !matches!(
+                size,
+                LayoutDimension::Auto | LayoutDimension::Fixed(_) | LayoutDimension::Percent(_)
+            ) {
                 return Err(StyleLayoutError::UnsupportedComputedValue {
                     node,
                     property,
-                    value: "Grid 이미지의 축 크기는 auto 또는 고정 길이여야 합니다".to_owned(),
+                    value: "Grid 이미지의 축 크기는 auto, 고정 길이 또는 백분율이어야 합니다"
+                        .to_owned(),
                 });
             }
         }

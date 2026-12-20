@@ -10,6 +10,8 @@ mod grid_fit_columns;
 mod grid_fit_rows;
 #[path = "flex_tests/grid_groups.rs"]
 mod grid_groups;
+#[path = "flex_tests/grid_image_percent.rs"]
+mod grid_image_percent;
 #[path = "flex_tests/grid_intrinsic_columns.rs"]
 mod grid_intrinsic_columns;
 #[path = "flex_tests/grid_intrinsic_rows.rs"]
@@ -54,9 +56,13 @@ const FONT: &[u8] = include_bytes!(concat!(
 ));
 
 fn render(input: &str) -> crate::RuntimeLayoutSnapshot {
+    render_at_height(input, 650.)
+}
+
+fn render_at_height(input: &str, height: f32) -> crate::RuntimeLayoutSnapshot {
     let (session, _) = crate::RuntimeSession::new_runtime_gpu_with_root_html(input).unwrap();
     session
-        .set_root_html_environment(360., 650., 1., spinon_style::CssMediaEnvironment::MOBILE)
+        .set_root_html_environment(360., height, 1., spinon_style::CssMediaEnvironment::MOBILE)
         .unwrap();
     session.wait_for_layout_snapshot(std::time::Duration::from_secs(5))
 }

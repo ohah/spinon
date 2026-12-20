@@ -263,7 +263,7 @@ fn grid_png_failure_does_not_publish_a_partial_frame() {
             Some("height"),
         ),
         (
-            good.replace("width:72px;", "width:50%;"),
+            good.replace("width:72px;", "width:max-content;"),
             "unsupported_computed_value",
             Some("width"),
         ),

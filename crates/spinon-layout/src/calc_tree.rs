@@ -231,7 +231,7 @@ impl CalcLayoutTree {
         let root_html_ratio_text_targets =
             crate::grid::root_html_direct_text_aspect_ratio_text_item_targets(input);
 
-        let mut nodes = Vec::with_capacity(next_synthetic_position + 1);
+        let mut nodes: Vec<Node> = Vec::with_capacity(next_synthetic_position + 1);
         for (position, external_id) in postorder.iter().copied().enumerate() {
             let source = &input.nodes[index[&external_id]];
             let mut children = Vec::new();
@@ -278,12 +278,23 @@ impl CalcLayoutTree {
                 .get(&external_id)
                 .copied()
                 .unwrap_or_default();
+            if source.style.display == crate::LayoutDisplay::Grid {
+                for &child in &children {
+                    if let Some(image) = nodes
+                        .get_mut(usize::from(child))
+                        .and_then(|node| node.replaced_sizing.as_mut())
+                    {
+                        image.grid_item = true;
+                    }
+                }
+            }
             let replaced_sizing = intrinsic_sizes
                 .and_then(|sizes| sizes.get(&external_id).copied())
                 .map(|natural| ReplacedSizingInput {
                     node: external_id,
                     style: source.style,
                     natural,
+                    grid_item: false,
                 });
             let mut style = to_taffy_style(
                 external_id,

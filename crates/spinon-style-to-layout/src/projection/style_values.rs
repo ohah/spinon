@@ -439,6 +439,18 @@ pub(super) fn project_styles(
         } else {
             BTreeSet::new()
         };
+    // 이미지가 차지할 명시 영역을 기존 희소 배치로 결정한다. 일반 셀의 승인 조건은 유지한다.
+    let mut image_grids = root_html_one_axis_placement_route_nodes.clone();
+    if !image_grids.is_empty()
+        && let Some(nodes) = &grid_nodes
+    {
+        image_grids.retain(|owner| nodes.flex_baseline_grids.contains(owner));
+        for (item, owner) in &nodes.grid_item_owners {
+            if !nodes.html_image_grid_items.contains(item) {
+                image_grids.remove(owner);
+            }
+        }
+    }
     let mut root_html_one_axis_or_mixed_placement_route_nodes =
         root_html_one_axis_placement_route_nodes.clone();
     root_html_one_axis_or_mixed_placement_route_nodes.extend(
@@ -1418,8 +1430,11 @@ pub(super) fn project_styles(
                 && root_html_one_axis_placement_route_nodes.contains(&node)
                 && !root_html_intrinsic_track_sizing_nodes.contains(&node)
             {
-                container.placement_mode =
-                    spinon_layout::GridPlacementMode::RootHtmlOneAxisAutoPlacementV1;
+                container.placement_mode = if image_grids.contains(&node) {
+                    spinon_layout::GridPlacementMode::SparseRow
+                } else {
+                    spinon_layout::GridPlacementMode::RootHtmlOneAxisAutoPlacementV1
+                };
             }
             if snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 {
                 container.justify_items = parse_runtime_justify_items(
