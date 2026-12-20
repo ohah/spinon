@@ -55,13 +55,35 @@ pub(super) fn project_grid_layout(
     project_grid_layout_with_math(node, grid, profile, &mut math)
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum GridRoute {
+    Default,
+    OneAxis,
+    DirectTextAspectRatio,
+    FlexFitColumns,
+}
+
+pub(super) fn project_flex_fit_columns(
+    node: NodeId,
+    grid: &ComputedCssGridLayout,
+    math: &mut CssMathProjector,
+) -> Result<GridContainerInput, StyleLayoutError> {
+    project_grid_layout_with_route(
+        node,
+        grid,
+        ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
+        math,
+        GridRoute::FlexFitColumns,
+    )
+}
+
 pub(super) fn project_grid_layout_with_math(
     node: NodeId,
     grid: &ComputedCssGridLayout,
     profile: ComputedStyleProfile,
     math: &mut CssMathProjector,
 ) -> Result<GridContainerInput, StyleLayoutError> {
-    project_grid_layout_with_route(node, grid, profile, math, false, false)
+    project_grid_layout_with_route(node, grid, profile, math, GridRoute::Default)
 }
 
 pub(super) fn project_root_html_one_axis_grid_layout_with_math(
@@ -70,7 +92,7 @@ pub(super) fn project_root_html_one_axis_grid_layout_with_math(
     profile: ComputedStyleProfile,
     math: &mut CssMathProjector,
 ) -> Result<GridContainerInput, StyleLayoutError> {
-    project_grid_layout_with_route(node, grid, profile, math, true, false)
+    project_grid_layout_with_route(node, grid, profile, math, GridRoute::OneAxis)
 }
 
 pub(super) fn project_root_html_direct_text_aspect_ratio_grid_layout_with_math(
@@ -79,7 +101,7 @@ pub(super) fn project_root_html_direct_text_aspect_ratio_grid_layout_with_math(
     profile: ComputedStyleProfile,
     math: &mut CssMathProjector,
 ) -> Result<GridContainerInput, StyleLayoutError> {
-    project_grid_layout_with_route(node, grid, profile, math, false, true)
+    project_grid_layout_with_route(node, grid, profile, math, GridRoute::DirectTextAspectRatio)
 }
 
 fn project_grid_layout_with_route(
@@ -87,16 +109,10 @@ fn project_grid_layout_with_route(
     grid: &ComputedCssGridLayout,
     profile: ComputedStyleProfile,
     math: &mut CssMathProjector,
-    root_html_one_axis_placement: bool,
-    root_html_direct_text_aspect_ratio: bool,
+    route: GridRoute,
 ) -> Result<GridContainerInput, StyleLayoutError> {
     if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
-        validate_root_html_grid_tracks(
-            node,
-            grid,
-            root_html_one_axis_placement,
-            root_html_direct_text_aspect_ratio,
-        )?;
+        validate_root_html_grid_tracks(node, grid, route)?;
     }
     let has_auto_repeat = grid.columns_auto_repeat.is_some() || grid.rows_auto_repeat.is_some();
     if has_auto_repeat {
@@ -162,10 +178,7 @@ fn project_grid_layout_with_route(
         grid,
         profile,
         math,
-        GridProjectionRouteOptions {
-            root_html_one_axis_placement,
-            root_html_direct_text_aspect_ratio,
-        },
+        route,
         |tracks, count| tracks.try_reserve_exact(count).map_err(|_| ()),
         |_| Ok(()),
     )
@@ -174,9 +187,10 @@ fn project_grid_layout_with_route(
 fn validate_root_html_grid_tracks(
     node: NodeId,
     grid: &ComputedCssGridLayout,
-    root_html_one_axis_placement: bool,
-    root_html_direct_text_aspect_ratio: bool,
+    route: GridRoute,
 ) -> Result<(), StyleLayoutError> {
+    let root_html_one_axis_placement = route == GridRoute::OneAxis;
+    let root_html_direct_text_aspect_ratio = route == GridRoute::DirectTextAspectRatio;
     let unsupported = |property, value: &str| StyleLayoutError::UnsupportedComputedValue {
         node,
         property,
@@ -275,6 +289,7 @@ fn validate_root_html_grid_tracks(
             || (!matches!(grid.auto_rows, ComputedCssGridAutoRows::Auto) && !intrinsic_auto_rows)
             || !matches!(grid.auto_columns, ComputedCssGridAutoColumns::Auto)
             || (root_html_has_fit_content_tracks(grid)
+                && route != GridRoute::FlexFitColumns
                 && !root_html_fit_content_calc_intrinsic_candidate(grid)
                 && !minmax_calc_minimum_candidate)
             || fixed_px_placement_flow)
@@ -1833,19 +1848,10 @@ fn project_grid_layout_with_reservations(
         grid,
         profile,
         math,
-        GridProjectionRouteOptions {
-            root_html_one_axis_placement: false,
-            root_html_direct_text_aspect_ratio: false,
-        },
+        GridRoute::Default,
         &mut reserve,
         &mut reserve_line_metadata,
     )
-}
-
-#[derive(Clone, Copy)]
-struct GridProjectionRouteOptions {
-    root_html_one_axis_placement: bool,
-    root_html_direct_text_aspect_ratio: bool,
 }
 
 fn project_grid_layout_with_route_reservations(
@@ -1853,14 +1859,12 @@ fn project_grid_layout_with_route_reservations(
     grid: &ComputedCssGridLayout,
     profile: ComputedStyleProfile,
     math: &mut CssMathProjector,
-    route_options: GridProjectionRouteOptions,
+    route: GridRoute,
     mut reserve: impl FnMut(&mut Vec<GridTrackSize>, usize) -> Result<(), ()>,
     mut reserve_line_metadata: impl FnMut(GridLineNameReservationSite) -> Result<(), ()>,
 ) -> Result<GridContainerInput, StyleLayoutError> {
-    let GridProjectionRouteOptions {
-        root_html_one_axis_placement,
-        root_html_direct_text_aspect_ratio,
-    } = route_options;
+    let root_html_one_axis_placement = route == GridRoute::OneAxis;
+    let root_html_direct_text_aspect_ratio = route == GridRoute::DirectTextAspectRatio;
     let mut columns = project_tracks(
         &grid.columns,
         node,

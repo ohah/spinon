@@ -1,7 +1,8 @@
 use spinon_style::{
     ComputedCssDimension, ComputedCssGridAutoColumns, ComputedCssGridAutoFlow,
     ComputedCssGridAutoRows, ComputedCssGridLayout, ComputedCssGridTrackBreadth,
-    ComputedCssGridTrackSize, ComputedCssMaxSize, ComputedCssSpacingValue, ComputedElementStyle,
+    ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSize, ComputedCssMaxSize,
+    ComputedCssSpacingValue, ComputedElementStyle,
 };
 
 use super::root_html_column_math::supported_root_html_auto_track_calc;
@@ -55,6 +56,14 @@ pub(super) fn supports_flex_baselines(
                 | ComputedCssGridTrackSize::MaxContent
         )
     };
+    let fit_column = |track: &ComputedCssGridTrackSize| {
+        matches!(
+            track, ComputedCssGridTrackSize::FitContent(
+                ComputedCssGridTrackLengthPercentage::LengthPx(value)
+                | ComputedCssGridTrackLengthPercentage::Percentage(value)
+            ) if value.is_finite() && *value >= 0.0
+        )
+    };
     let intrinsic_columns = default_flow(grid)
         && (fixed_height || auto_height)
         && (matches!(element.layout_dimensions.width, ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.)
@@ -70,10 +79,9 @@ pub(super) fn supports_flex_baselines(
                     || matches!(track, ComputedCssGridTrackSize::LengthPx(_))))
                 || (auto_height && intrinsic(track))
         })
-        && grid
-            .columns
-            .iter()
-            .all(|track| supported(track) || (intrinsic_columns && intrinsic(track)))
+        && grid.columns.iter().all(|track| {
+            supported(track) || (intrinsic_columns && (intrinsic(track) || fit_column(track)))
+        })
 }
 
 /// 트랙이 비어 있으면 자식 프레임만 검사해서는 백분율의 넘침을 발견할 수 없습니다.
@@ -90,6 +98,7 @@ pub(in crate::projection) fn validate_measured_tracks(
         ));
     };
     if automatic_flex_columns(element, grid) {
+        validate_flex_limits(element, grid, width)?;
         validate_axis_track_range(
             element,
             "grid-template-columns",
@@ -112,11 +121,53 @@ pub(in crate::projection) fn validate_measured_tracks(
     Ok(())
 }
 
+pub(super) fn has_fit_columns(grid: &ComputedCssGridLayout) -> bool {
+    grid.columns
+        .iter()
+        .any(|track| matches!(track, ComputedCssGridTrackSize::FitContent(_)))
+}
+
+fn has_percentage_limit(grid: &ComputedCssGridLayout) -> bool {
+    grid.columns.iter().any(|track| {
+        matches!(
+            track,
+            ComputedCssGridTrackSize::FitContent(ComputedCssGridTrackLengthPercentage::Percentage(
+                _
+            ))
+        )
+    })
+}
+
+// 상한은 고정 너비 합계에 더하지 않습니다. 실제 열은 내용에 따라 이보다 작을 수 있습니다.
+fn validate_flex_limits(
+    element: &ComputedElementStyle,
+    grid: &ComputedCssGridLayout,
+    width: f32,
+) -> Result<(), StyleLayoutError> {
+    for track in &grid.columns {
+        if let ComputedCssGridTrackSize::FitContent(
+            ComputedCssGridTrackLengthPercentage::Percentage(limit),
+        ) = track
+        {
+            let resolved = f64::from(*limit) * f64::from(width);
+            if !resolved.is_finite() || resolved < 0.0 || resolved > f64::from(f32::MAX) {
+                return Err(unsupported(
+                    element,
+                    "grid-template-columns",
+                    "fit-content()의 상한이 유한한 CSS 픽셀 범위를 벗어났습니다",
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn needs_measured_tracks(
     element: &ComputedElementStyle,
     grid: &ComputedCssGridLayout,
 ) -> bool {
-    (automatic_flex_columns(element, grid) && has_explicit_percentage_track(&grid.columns))
+    (automatic_flex_columns(element, grid)
+        && (has_explicit_percentage_track(&grid.columns) || has_percentage_limit(grid)))
         || (automatic_flex_rows(element, grid) && has_explicit_percentage_track(&grid.rows))
 }
 
@@ -322,6 +373,9 @@ pub(super) fn validate_percentage_track_ranges(
     grid: &ComputedCssGridLayout,
     flex_grid: bool,
 ) -> Result<(), StyleLayoutError> {
+    if flex_grid && let ComputedCssDimension::LengthPx(width) = element.layout_dimensions.width {
+        validate_flex_limits(element, grid, width)?;
+    }
     // 자동 크기는 Flex와 Grid가 내용을 측정한 뒤에 백분율 기준이 정해집니다.
     if !(flex_grid && automatic_flex_columns(element, grid)) {
         validate_axis_track_range(

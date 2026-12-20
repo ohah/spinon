@@ -613,11 +613,17 @@ pub(super) fn project_styles(
                 .properties
                 .get("align-items")
                 .is_some_and(|value| is_grid_baseline(value));
-        let flex_intrinsic_columns = flex_grid
+        let flex_fit_columns = flex_grid
             && element
                 .grid_layout
                 .as_ref()
-                .is_some_and(grid_values::root_html_has_intrinsic_explicit_columns);
+                .is_some_and(root_html_grid_tracks::has_fit_columns);
+        let flex_intrinsic_columns = flex_fit_columns
+            || flex_grid
+                && element
+                    .grid_layout
+                    .as_ref()
+                    .is_some_and(grid_values::root_html_has_intrinsic_explicit_columns);
         let cell_baseline = root_html
             && grid_nodes.as_ref().is_some_and(|nodes| {
                 nodes
@@ -1353,6 +1359,8 @@ pub(super) fn project_styles(
                     snapshot.profile,
                     &mut math,
                 )?
+            } else if flex_fit_columns {
+                grid_values::project_flex_fit_columns(node, grid, &mut math)?
             } else {
                 project_grid_layout_with_math(node, grid, snapshot.profile, &mut math)?
             };
@@ -1360,8 +1368,9 @@ pub(super) fn project_styles(
                 if root_html_grid_tracks::needs_measured_tracks(element, grid) {
                     deferred_grid_ranges.push(element_index);
                 }
-                if container.placement_mode
-                    == spinon_layout::GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
+                if flex_fit_columns
+                    || container.placement_mode
+                        == spinon_layout::GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
                 {
                     // Flex 안의 명시 행과 열은 직접 자식의 글자와 이미지 측정을 사용합니다.
                     container.placement_mode = spinon_layout::GridPlacementMode::Existing;
@@ -2887,11 +2896,12 @@ struct GridAlignmentChecks {
 
 impl GridAlignmentChecks {
     fn allows_intrinsic_alignment(self, property: &str, value: &str) -> bool {
-        self.allow_root_html_intrinsic_content_alignment
-            && ((matches!(property, "align-content" | "justify-content") && value == "start")
-                || (self.flex_intrinsic_columns
-                    && property == "justify-content"
-                    && root_html_grid_alignment::supports_alignment_value(property, value)))
+        (self.allow_root_html_intrinsic_content_alignment
+            && matches!(property, "align-content" | "justify-content")
+            && value == "start")
+            || (self.flex_intrinsic_columns
+                && property == "justify-content"
+                && root_html_grid_alignment::supports_alignment_value(property, value))
     }
 }
 

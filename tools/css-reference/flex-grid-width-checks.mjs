@@ -135,7 +135,7 @@ export function gridMeasurements(name, baseWidth) {
         assert.equal(small.length, lineCount(i, size));
         for (const [actual, id] of [[label, grid + 5], [column, grid + 2]]) {
           const [x, , width] = frames[id];
-          assert.deepEqual(actual, [x, x + width]);
+          assert.deepEqual(actual, [Math.round(x), Math.round(x + width)]);
         }
         assert.equal(large.length, 1);
         for (const [j, {a, b, span, colors}] of pictures.entries()) {

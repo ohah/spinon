@@ -380,6 +380,9 @@ pub(super) fn track_sizing_algorithm<Tree: LayoutPartialTree>(
     // Resolve fit-content() limits against the container's inner size (these are fixed for the rest of this pass)
     for track in axis_tracks.iter_mut() {
         track.resolve_fit_content_limit(axis_inner_node_size, |val, basis| tree.calc(val, basis));
+        if axis == AbstractAxis::Inline && track.max_track_sizing_function.is_fit_content() {
+            track.fit_content_limit = super::alignment::floor_grid_length(track.fit_content_limit);
+        }
     }
     if let Some(trace) = trace.as_deref_mut() {
         trace.record_stage(GridTrackSizingStageKind::Initialize, axis_tracks);

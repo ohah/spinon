@@ -85,6 +85,31 @@ fn close_to(actual: f32, expected: f32) {
 }
 
 #[test]
+fn normal_wrap_uses_one_layout_unit_without_widening_the_box() {
+    let mut engine = engine();
+    let input = paragraph(
+        "H H",
+        "Ahem",
+        20.0,
+        24.0,
+        WhiteSpaceMode::Normal,
+        WordBreakMode::Normal,
+    );
+    for (width, lines) in [
+        (59.96875, 2),
+        (59.984375, 1),
+        (59.99, 1),
+        (60.0, 1),
+        (60.015625, 1),
+    ] {
+        let result = engine.layout_paragraph(&input, width).unwrap();
+        assert_eq!(result.available_width, width);
+        assert_eq!(result.lines.len(), lines, "{width}");
+        assert_eq!(result.height, lines as f32 * 24.0);
+    }
+}
+
+#[test]
 fn ahem_normalizes_collapsed_spaces_and_preserves_source_range() {
     let mut engine = engine();
     let input = paragraph(

@@ -37,7 +37,7 @@ fn grid_intrinsic_columns_reject_unsupported_combinations() {
         ),
         (
             "row",
-            "grid-template-columns:fit-content(72px) auto",
+            "grid-template-columns:fit-content(72px) auto;grid-template-rows:fit-content(40px)",
             "align-items",
         ),
         ("row", "grid-auto-columns:16px", "align-items"),

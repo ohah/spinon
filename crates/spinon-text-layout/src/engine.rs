@@ -133,7 +133,9 @@ impl TextLayoutEngine {
         if !line_break_width.is_finite() {
             return Err(TextLayoutError::InvalidWidth);
         }
-        let line_break_width = line_break_width.max(0.0);
+        // Blink는 줄에 들어가는지 판단할 때만 1/64 CSS px 여유를 둡니다.
+        // 실제 상자 너비와 문단 측정 캐시 키에는 이 값을 더하지 않습니다.
+        let line_break_width = line_break_width.max(0.0) + 1.0 / 64.0;
         if matches!(
             input.style.white_space,
             crate::WhiteSpaceMode::PreWithTabSize(_)

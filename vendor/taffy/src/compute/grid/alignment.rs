@@ -24,14 +24,21 @@ use crate::{AbsoluteAxis, BoxSizing, Direction, LayoutGridContainer};
 #[inline]
 pub(super) fn grid_alignment_offset(offset: f32, keyword: AlignContentKeyword) -> f32 {
     use AlignContentKeyword::{SpaceAround, SpaceBetween, SpaceEvenly};
-    if matches!(keyword, SpaceAround | SpaceBetween | SpaceEvenly)
-        && offset > 0.0
-        && offset < 131_072.0
-    {
-        // 이 경계부터 f32 자체의 간격이 1/64px 이상입니다.
-        (offset * 64.0) as u32 as f32 / 64.0
+    if matches!(keyword, SpaceAround | SpaceBetween | SpaceEvenly) {
+        floor_grid_length(offset)
     } else {
         offset
+    }
+}
+
+/// 같은 길이가 여러 열에 누적되기 전에 CSS 픽셀의 1/64 단위로 내립니다.
+#[inline]
+pub(super) fn floor_grid_length(value: f32) -> f32 {
+    // 2의 17제곱부터 f32 자체의 간격이 1/64px 이상입니다. 무한대 상한도 보존합니다.
+    if value > 0.0 && value < 131_072.0 {
+        (value * 64.0) as u32 as f32 / 64.0
+    } else {
+        value
     }
 }
 
