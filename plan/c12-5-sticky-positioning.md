@@ -97,4 +97,7 @@ percentage/`calc()` inset, negative inset, oversized sticky box, 텍스트, 고�
 - [x] [한 요소의 여러 방향 고정](c12-5-sticky-multi.md)의 Chrome 기준을 정했다.
 - [x] 여러 방향의 경계 충돌과 두 축의 이동을 Rust에서 확인했다.
 - [x] [네 방향 고정을 두 앱에서 비교했다](../spec/internal/evidence/c12-5-sticky-multi-2026-12-20/README.md).
-- [ ] 백분율 거리, 음수 거리와 고정 상자 자체의 패딩·테두리는 후속 검토 범위다. C12.5 전체는 미완료다.
+- [x] [백분율 고정 거리](c12-5-sticky-percent.md)의 Chrome 기준을 정했다.
+- [ ] 백분율 거리를 Rust에서 스크롤 영역의 크기로 계산한다.
+- [ ] 백분율 고정을 두 앱에서 비교한다.
+- [ ] 음수 거리와 고정 상자 자체의 패딩·테두리는 후속 검토 범위다. C12.5 전체는 미완료다.
