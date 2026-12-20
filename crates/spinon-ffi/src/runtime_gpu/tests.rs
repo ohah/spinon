@@ -99,6 +99,28 @@ fn render_scene_must_match_the_complete_runtime_key() {
 }
 
 #[test]
+fn hidden_root_size_is_published_and_restored_with_its_own_scene() {
+    let presentation = PresentationScenes::new();
+    let sequence = presentation.invalidate().unwrap();
+    let frame = spinon_render::CssRect::new(0., 0., 260., 130.).unwrap();
+    assert!(empty_scene().root_frame_css_px().is_none());
+    assert!(presentation.publish(sequence, empty_scene().with_root_frame_css_px(frame)));
+    let replacement = presentation.invalidate().unwrap();
+    assert!(!presentation.publish_with_interleaved_action_for_test(
+        replacement,
+        empty_scene(),
+        || {
+            presentation.invalidate().unwrap();
+        }
+    ));
+    let (_, current) = presentation.lock_current();
+    let previous = current.as_ref().unwrap();
+    assert_eq!(previous.sequence, sequence);
+    assert!(previous.snapshot.boxes().is_empty());
+    assert_eq!(previous.snapshot.root_frame_css_px(), Some(frame));
+}
+
+#[test]
 fn new_presentation_sequence_keeps_last_scene_and_accepts_only_current_publish() {
     let presentation = PresentationScenes::new();
     let first = presentation.invalidate().unwrap();

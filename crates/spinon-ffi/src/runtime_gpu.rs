@@ -555,10 +555,8 @@ impl RuntimeGpuHost {
         let box_count = scene.boxes().len();
         let render_viewport = scene.viewport_css_px();
         let render_root = scene
-            .boxes()
-            .first()
-            .map(|render_box| {
-                let frame = render_box.frame_css_px();
+            .root_frame_css_px()
+            .map(|frame| {
                 format!(
                     " render_viewport_css_px={}x{} render_root_css_px={}x{}",
                     render_viewport.width(),
@@ -665,6 +663,7 @@ impl RuntimeGpuHost {
         let root_frame = completed
             .frames
             .first()
+            .filter(|frame| matches!(cascade_completed.roots.as_ref(), [root] if root.root_node_id == frame.node_id))
             .map(|frame| format!(" root_frame_css_px={}x{}", frame.width, frame.height))
             .unwrap_or_default();
         let root_frame = format!("{root_html_page_scale_report}{root_frame}");

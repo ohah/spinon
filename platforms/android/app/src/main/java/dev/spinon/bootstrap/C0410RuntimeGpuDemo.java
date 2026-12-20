@@ -17887,10 +17887,10 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
         c133TouchSlopPx = ViewConfiguration.get(activity).getScaledTouchSlop();
         c124DepthSafetyProbeRequested = activity.getIntent()
                 .getBooleanExtra("spinon_c124_depth_safety", false);
-        c124SurfaceCaseRequested = activity.getIntent()
-                .getStringExtra("spinon_c124_surface_case");
-        c124SurfaceRunId = activity.getIntent()
-                .getStringExtra("spinon_c124_surface_run_id");
+        c124SurfaceCaseRequested = BuildConfig.SPINON_C04_RUNTIME_GPU_FIXTURE_TEST
+                ? activity.getIntent().getStringExtra("spinon_c124_surface_case") : null;
+        c124SurfaceRunId = BuildConfig.SPINON_C04_RUNTIME_GPU_FIXTURE_TEST
+                ? activity.getIntent().getStringExtra("spinon_c124_surface_run_id") : null;
         c124SurfaceCaptureProbeRequested = c124SurfaceCaseRequested != null;
         c124StackingProbeRequested = c124SurfaceCaptureProbeRequested
                 || c124RuntimeMatrixProbeRequested
@@ -20413,12 +20413,14 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             JSONObject stage = matrix.getJSONObject("stage");
             boolean multipleHidden = "multiple-hidden-leaves".equals(c124SurfaceCaseRequested)
                     || "inherited-visibility".equals(c124SurfaceCaseRequested)
-                    || "suppressed-visibility".equals(c124SurfaceCaseRequested);
+                    || "suppressed-visibility".equals(c124SurfaceCaseRequested)
+                    || "root-visibility".equals(c124SurfaceCaseRequested);
             JSONArray cases = matrix.getJSONArray(multipleHidden ? "additionalSurfaceCases" : "cases");
-            if (multipleHidden && (cases.length() != 3
+            if (multipleHidden && (cases.length() != 4
                     || !"multiple-hidden-leaves".equals(cases.getJSONObject(0).getString("id"))
                     || !"inherited-visibility".equals(cases.getJSONObject(1).getString("id"))
-                    || !"suppressed-visibility".equals(cases.getJSONObject(2).getString("id")))) {
+                    || !"suppressed-visibility".equals(cases.getJSONObject(2).getString("id"))
+                    || !"root-visibility".equals(cases.getJSONObject(3).getString("id")))) {
                 return "status=-73 C12.4 추가 장면이 누락되거나 중복되었습니다";
             }
             for (int caseIndex = 0; caseIndex < cases.length(); caseIndex++) {
@@ -20448,16 +20450,22 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                         + " sample_count=" + samples.size()
                         + " inventory_sha256=" + c124SurfaceInventorySha256);
                 String initial = decode(nativeEvalC124Source(host, fixtureCase.getString("source")));
-                if ("suppressed-visibility".equals(c124SurfaceCaseRequested)) {
+                boolean rootVisibility = "root-visibility".equals(c124SurfaceCaseRequested);
+                if (rootVisibility || "suppressed-visibility".equals(c124SurfaceCaseRequested)) {
                     JSONArray transitions = fixtureCase.getJSONArray("transitions");
                     if (transitions.length() != 2) return "status=-73 C12.4 표시 전환 수가 다릅니다";
                     for (int step = 0; step <= transitions.length(); step++) {
                         if (step > 0) {
                             initial = decode(nativeEvalC124Source(host, transitions.getString(step - 1)));
                         }
-                        Log.i(TAG, "SPINON_C124_DISPLAY_STEP run_id=" + c124SurfaceRunId
+                        String marker = rootVisibility ? "SPINON_C124_ROOT_STEP" : "SPINON_C124_DISPLAY_STEP";
+                        String sizes = rootVisibility
+                                ? " layout_root=" + reportField(initial, "root_frame_css_px=")
+                                + " render_root=" + reportField(initial, "render_root_css_px=")
+                                + " viewport=" + reportField(initial, "render_viewport_css_px=") : "";
+                        Log.i(TAG, marker + " run_id=" + c124SurfaceRunId
                                 + " step=" + step + " revision=" + reportField(initial, "document_revision=")
-                                + " status=" + reportField(initial, "status=")
+                                + sizes + " status=" + reportField(initial, "status=")
                                 + " layout=" + reportField(initial, "layout=")
                                 + " frames=" + reportField(initial, "node_frames_css_px=")
                                 + " paint=" + reportField(initial, "paint_node_order="));
@@ -20490,7 +20498,8 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
         }
     }
 
-    private void requestC124SurfaceCapture(long renderer, long generation) {
+    private void requestC124SurfaceCapture(long renderer, long generation, String drawReport) {
+        if (!BuildConfig.SPINON_C04_RUNTIME_GPU_FIXTURE_TEST) return;
         final int width;
         final int height;
         synchronized (stateLock) {
@@ -20502,6 +20511,13 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             c124SurfaceCaptureStarted = true;
             width = surfaceWidth;
             height = surfaceHeight;
+        }
+        if ("root-visibility".equals(c124SurfaceCaseRequested)) {
+            Log.i(TAG, "SPINON_C124_ROOT_DRAW run_id=" + c124SurfaceRunId
+                    + " revision=" + reportField(drawReport, "document_revision=")
+                    + " root=" + reportField(drawReport, "root_css_px=")
+                    + " viewport=" + reportField(drawReport, "viewport_css_px=")
+                    + " boxes=" + reportField(drawReport, "boxes="));
         }
         if ("display-none-visibility-hidden".equals(c124SurfaceCaseRequested)
                 && !c124VisibilityRecoveryComplete
@@ -24846,8 +24862,8 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                 && optionalSurfacePixelCaptureAdapter != null) {
             requestOptionalSurfacePixelCapture(renderer, generation, result);
         }
-        if (c124SurfaceCaptureProbeRequested) {
-            requestC124SurfaceCapture(renderer, generation);
+        if (BuildConfig.SPINON_C04_RUNTIME_GPU_FIXTURE_TEST && c124SurfaceCaptureProbeRequested) {
+            requestC124SurfaceCapture(renderer, generation, result);
         }
         if (BuildConfig.SPINON_C04_12_ROOT_HTML_BLOCK_PAINT_FIXTURE_TEST
                 && rootHtmlBlockPaintProbeRequested

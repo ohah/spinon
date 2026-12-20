@@ -55,7 +55,9 @@ function javascriptSource(fixtureCase, stage, inventoryStylesheetRules) {
     '(() => {',
     `const root = document.createElement('div');`,
     `root.setAttribute('id', 'c124-matrix-root-${fixtureCase.id}');`,
-    `root.setAttribute('style', 'display:block;position:relative;box-sizing:border-box;width:320px;height:240px;background-color:#112233');`,
+    fixtureCase.rootStyle
+      ? `root.setAttribute('style', ${JSON.stringify(fixtureCase.rootStyle)});`
+      : `root.setAttribute('style', 'display:block;position:relative;box-sizing:border-box;width:320px;height:240px;background-color:#112233');`,
     `const stage = document.createElement('div');`,
     `stage.setAttribute('id', 'c124-matrix-stage-${fixtureCase.id}');`,
     `stage.setAttribute('style', 'display:block;position:relative;left:${stage.x}px;top:${stage.y}px;width:${stage.width}px;height:${stage.height}px;--tile-x:${stage.x}px;--tile-y:${stage.y}px');`,
@@ -90,6 +92,7 @@ function javascriptSource(fixtureCase, stage, inventoryStylesheetRules) {
       lines.push(`refs[${JSON.stringify(nodeId)}].showModal();`);
     }
   }
+  if (fixtureCase.id === 'root-visibility') lines.push('refs.root = root;');
   lines.push('globalThis.spinonC124MatrixNodeRefs = refs;');
   lines.push('document.appendChild(root);');
   lines.push(`return { caseId:${JSON.stringify(fixtureCase.id)}, nodeCount:${fixtureCase.nodes.length} };`);
@@ -127,11 +130,11 @@ export async function buildC124RuntimeMatrix() {
   const cases = inventory.cases.map(compileCase);
   // 추가 표면 표본은 고정 기하 비교 행렬의 장면·노드 수에 포함하지 않는다.
   const additionalSurfaceCases = [];
-  for (const id of ['multiple-hidden-leaves', 'inherited-visibility', 'suppressed-visibility']) {
+  for (const id of ['multiple-hidden-leaves', 'inherited-visibility', 'suppressed-visibility', 'root-visibility']) {
     const bytes = await readFile(resolve(repositoryRoot, `tests/fixtures/css/c12/${id}.json`));
     const fixture = JSON.parse(bytes);
     const extra = compileCase(fixture);
-    if (id === 'suppressed-visibility') {
+    if (id === 'suppressed-visibility' || id === 'root-visibility') {
       extra.transitions = fixture.transitions.map(
         ({id, style}) => `globalThis.spinonC124MatrixNodeRefs[${JSON.stringify(id)}].setAttribute('style', ${JSON.stringify(style)});`,
       );

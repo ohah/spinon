@@ -445,10 +445,10 @@ impl RuntimeGpuHost {
                     .map(|owner| format!("{},{}", owner.offset_x_css_px(), owner.offset_y_css_px()))
                     .collect::<Vec<_>>()
                     .join(";");
-                let root = scene.snapshot.boxes().first().map(|render_box| {
-                    let frame = render_box.frame_css_px();
-                    format!(" root_css_px={}x{}", frame.width(), frame.height())
-                });
+                let root = scene
+                    .snapshot
+                    .root_frame_css_px()
+                    .map(|frame| format!(" root_css_px={}x{}", frame.width(), frame.height()));
                 format!(
                     "presented boxes={} environment_revision={} document_revision={} render_tree_revision={} style_revision={} scroll_state_revision={} scroll_offsets=[{}] generation={} viewport_css_px={}x{} surface_texture={}x{}{}",
                     scene.snapshot.boxes().len(),

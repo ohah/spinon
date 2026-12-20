@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference, inheritedReference, suppressedReference, verifyDisplaySteps, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
+  reference, inheritedReference, suppressedReference, rootReference, verifyDisplaySteps, verifyRootSteps, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 
 test('추가 표면 입력은 고정 행렬을 유지하며 Chrome에서 확인한 세 요소를 숨긴다', async () => {
@@ -52,6 +52,43 @@ test('보이는 자식이 쌓임 맥락을 탈출하거나 숨긴 조상이 그�
     log.replace('3:36,4:37', '3:37,4:36'), log.replace('3:36', '3:34'),
     log.replace('3:36', '3:35'), log.replace(',4:37', ''), log.replace('x=100', 'x=99'),
   ]) assert.throws(() => verify(invalid));
+});
+
+test('숨긴 루트와 그리기 목록, 표시 리비전을 따로 검증한다', async () => {
+  const matrix = await buildC124RuntimeMatrix();
+  verifyMultipleHiddenInput(matrix);
+  for (const change of [
+    (item) => item.transitions.reverse(), (item) => item.transitions.pop(),
+    (item) => { item.source += ' '; }, (item) => { item.sha256 = 'old'; },
+    (item) => item.nodeIds.reverse(), (item) => { item.samples[0].xCssPx = 45; },
+  ]) {
+    const copy = structuredClone(matrix);
+    change(copy.additionalSurfaceCases[3]);
+    assert.throws(() => verifyMultipleHiddenInput(copy));
+  }
+  const lines = rootReference.phases.map(({ nodes }, step) => {
+    const frames = nodes.map(([, [x, y, width, height]], i) =>
+      `${i}:node=${i + 51},x=${x},y=${y},width=${width},height=${height}`);
+    return `SPINON_C124_ROOT_STEP run_id=run step=${step} revision=${step + 11} `
+      + 'layout_root=260x130 render_root=260x130 viewport=320x240 status=0 layout=ready '
+      + `frames=[${frames.join(';')}] paint=[${['0:51,1:52,2:53,3:54', '', '0:53'][step]}]`;
+  });
+  const draw = 'SPINON_C124_ROOT_DRAW run_id=run revision=13 root=260x130 viewport=320x240 boxes=1';
+  const log = [...lines, draw].join('\n');
+  const verify = (value) => verifyRootSteps(value, 'run');
+  assert.deepEqual(verify(log).map(({ painted }) => painted.length), [4, 0, 1]);
+  for (const invalid of [
+    log.replace('layout_root=260', 'layout_root=320'), log.replace('render_root=260', 'render_root=110'),
+    log.replace('paint=[]', 'paint=[0:51]'), log.replace('paint=[0:53]', 'paint=[]'),
+    log.replace('paint=[0:53]', 'paint=[0:54]'), log.replace('step=1', 'step=2'),
+    log.replace('node=52', 'node=5'), log.replace('height=130', 'height=60'),
+    log.replace('revision=13 root', 'revision=12 root'), log.replace(' root=260', ' root=110'),
+    log.replace('boxes=1', 'boxes=0'), lines.join('\n'), [draw, ...lines].join('\n'),
+    [log, draw].join('\n'), log.replace('DRAW run_id=run ', 'DRAW run_id=run-old '),
+  ]) {
+    assert.notEqual(invalid, log);
+    assert.throws(() => verify(invalid));
+  }
 });
 
 test('같은 노드의 표시 전환을 순서대로 확인하며 잔여 좌표와 그리기를 거부한다', async () => {

@@ -233,7 +233,6 @@ fn validate_computed_stacking_values(
 
 fn validate_hidden_visibility(
     document: &HostDocumentSnapshot,
-    root: NodeId,
     node: NodeId,
     handle: HostNodeHandle,
     style: &spinon_style::ComputedElementStyle,
@@ -255,14 +254,13 @@ fn validate_hidden_visibility(
         })
     });
     if validation.profile != ComputedStyleProfile::RuntimeBlockFlexStackingV1
-        || node == root
         || !is_html_element
         || !has_only_elements
     {
         return Err(StyleRenderError::UnsupportedComputedValue {
             node,
             property: "visibility",
-            value: "hidden requires a non-root HTML div with only element children in RuntimeBlockFlexStackingV1"
+            value: "hidden requires an HTML div with only element children in RuntimeBlockFlexStackingV1"
                 .to_owned(),
         });
     }

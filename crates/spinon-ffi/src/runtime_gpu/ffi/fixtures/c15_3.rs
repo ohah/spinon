@@ -120,10 +120,8 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_request_c15_3_surface_pixels_fo
     };
     // SAFETY: 표본 수를 6개로 제한했고 포인터 범위는 호출자 계약에 따른다.
     let values = unsafe { std::slice::from_raw_parts(sample_xy, value_count) };
-    let points = values
-        .chunks_exact(2)
-        .map(|point| (point[0], point[1]))
-        .collect::<Vec<_>>();
+    let (coordinates, _) = values.as_chunks::<2>();
+    let points = coordinates.iter().map(|&[x, y]| (x, y)).collect::<Vec<_>>();
     let Some(host) = raw_host(host) else {
         return write_host_status(
             ERR_ARGUMENT,

@@ -12039,6 +12039,7 @@ private struct C124MetalPixelCase {
 
     var expectedRGBA: String {
 #if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+        if matrixID == "root-visibility" { return "#cc3377ff" }
         if matrixID == "suppressed-visibility" { return "#ff8800ff" }
         if matrixID == "inherited-visibility" { return "#00bbaaff" }
         if isRuntimeMatrixCase { return requiresRecovery ? "#28a745ff" : "#8040c0ff" }
@@ -12059,6 +12060,7 @@ private struct C124MetalPixelCase {
             || fields == ["matrix", "multiple-hidden-leaves"]
             || fields == ["matrix", "inherited-visibility"]
             || fields == ["matrix", "suppressed-visibility"]
+            || fields == ["matrix", "root-visibility"]
         let flexCase: (direction: String, blueOrder: Int, redOrder: Int)? = {
             guard fields.count == 3,
                   ["row", "row-reverse", "column", "column-reverse"].contains(String(fields[0])),
@@ -19004,7 +19006,13 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                     let frames = reportField(mutation, "node_frames_css_px=")
                     let paint = reportField(mutation, "paint_node_order=")
                     let layout = reportField(mutation, "layout=")
-                    log("SPINON_C124_DISPLAY_STEP run_id=\(pixelCase.runID) step=\(step) revision=\(revision) status=0 layout=\(layout) frames=\(frames) paint=\(paint)")
+                    let rootVisibility = pixelCase.caseID == "root-visibility"
+                    let marker = rootVisibility ? "SPINON_C124_ROOT_STEP" : "SPINON_C124_DISPLAY_STEP"
+                    let sizes = rootVisibility
+                        ? " layout_root=\(reportField(mutation, "root_frame_css_px="))"
+                            + " render_root=\(reportField(mutation, "render_root_css_px="))"
+                            + " viewport=\(reportField(mutation, "render_viewport_css_px="))" : ""
+                    log("\(marker) run_id=\(pixelCase.runID) step=\(step) revision=\(revision)\(sizes) status=0 layout=\(layout) frames=\(frames) paint=\(paint)")
                 }
 #endif
             }
@@ -22055,6 +22063,15 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 && sampleY == UInt32(((Float(pixelCase.cssSample.y) + 0.5) * scale).rounded(.down))
             c124MetalPixelReadbackFinished = true
             let status = passed ? "ok" : "error"
+#if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+            if pixelCase.caseID == "root-visibility", let draw = result {
+                log("SPINON_C124_ROOT_DRAW run_id=\(pixelCase.runID)"
+                    + " revision=\(reportField(draw, "document_revision="))"
+                    + " root=\(reportField(draw, "root_css_px="))"
+                    + " viewport=\(reportField(draw, "viewport_css_px="))"
+                    + " boxes=\(reportField(draw, "boxes="))")
+            }
+#endif
             log("SPINON_C124_METAL_PIXEL status=\(status) run_id=\(pixelCase.runID) case=\(pixelCase.caseID) direction=\(pixelCase.direction) blue_order=\(pixelCase.blueOrder) red_order=\(pixelCase.redOrder) css_x=\(pixelCase.cssSample.x) css_y=\(pixelCase.cssSample.y) scale=\(scale) pixel_x=\(sampleX) pixel_y=\(sampleY) rgba=\(rgba) expected=\(pixelCase.expectedRGBA) surface=\(surfaceSize) renderer=metal-surface")
             guard passed else {
                 postStatus("실패 · C12.4 Metal surface 색상·좌표 비교")

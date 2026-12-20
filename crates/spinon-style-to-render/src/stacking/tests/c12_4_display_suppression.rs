@@ -150,10 +150,8 @@ fn display_none_does_not_relax_hidden_element_or_profile_checks() {
             matches!(render(&input),Err(StyleRenderError::UnsupportedComputedValue {node,property: prop,..}) if node==nodes[2] && prop==property)
         );
     }
-    let (input, nodes) = runtime_inputs(&[SUPPRESSED], &[None]);
-    assert!(
-        matches!(render(&input),Err(StyleRenderError::UnsupportedComputedValue{node, property:"visibility",..}) if node==nodes[0])
-    );
+    let (input, _) = runtime_inputs(&[SUPPRESSED], &[None]);
+    assert!(render(&input).unwrap().boxes().is_empty());
 }
 
 #[test]

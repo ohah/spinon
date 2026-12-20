@@ -1,0 +1,44 @@
+{
+  "id": "root-visibility",
+  "rootStyle": "display:block;position:relative;box-sizing:border-box;width:260px;height:130px;background-color:#112233",
+  "nodes": [
+    {
+      "id": "revealed",
+      "parentId": null,
+      "style": "position:absolute;left:0;top:0;width:110px;height:60px;z-index:1;background-color:#cc3377",
+      "paint": true
+    },
+    {
+      "id": "cover",
+      "parentId": null,
+      "style": "position:absolute;left:0;top:0;width:110px;height:60px;z-index:2;background-color:#2866f6",
+      "paint": true
+    }
+  ],
+  "samples": [
+    {
+      "id": "visible-child",
+      "xCssPx": 65,
+      "yCssPx": 35,
+      "rgba": [
+        204,
+        51,
+        119,
+        255
+      ],
+      "topToBottom": [
+        "revealed"
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "root",
+      "style": "display:block;position:relative;box-sizing:border-box;width:260px;height:130px;background-color:#112233;visibility:hidden"
+    },
+    {
+      "id": "revealed",
+      "style": "position:absolute;left:0;top:0;width:110px;height:60px;z-index:1;background-color:#cc3377;visibility:visible"
+    }
+  ]
+}

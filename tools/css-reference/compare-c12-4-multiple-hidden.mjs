@@ -14,12 +14,24 @@ export const suppressedReference = JSON.parse(readFileSync(
   new URL('../../tests/fixtures/css/references/c12-4-suppressed-visibility.json', import.meta.url), 'utf8',
 ));
 
+export const rootReference = JSON.parse(readFileSync(
+  new URL('../../tests/fixtures/css/references/c12-4-root-visibility.json', import.meta.url), 'utf8',
+));
+
 export function verifyMultipleHiddenInput(matrix) {
-  const [extra, inherited, suppressed] = matrix.additionalSurfaceCases;
-  assert.equal(matrix.additionalSurfaceCases.length, 3);
+  const [extra, inherited, suppressed, root] = matrix.additionalSurfaceCases;
+  assert.equal(matrix.additionalSurfaceCases.length, 4);
   assert.equal(suppressed.id, 'suppressed-visibility');
   assert.equal(suppressed.sha256, suppressedReference.fixtureSha256);
   const digest = (value) => createHash('sha256').update(value).digest('hex');
+  assert.equal(root.id, 'root-visibility');
+  assert.equal(root.sha256, rootReference.fixtureSha256);
+  assert.equal(digest(root.source), rootReference.mobileSourceSha256);
+  assert.deepEqual(root.transitions.map(digest), rootReference.transitionSha256);
+  assert.deepEqual(root.nodeIds, rootReference.phases[0].nodes.slice(2).map(([id]) => id));
+  assert.deepEqual(root.samples, [
+    { id: 'visible-child', xCssPx: 65, yCssPx: 35, rgba: rootReference.phases[2].rgba[0] },
+  ]);
   assert.equal(digest(suppressed.source), suppressedReference.mobileSourceSha256);
   assert.deepEqual(suppressed.transitions.map(digest), suppressedReference.transitionSha256);
   assert.deepEqual(suppressed.nodeIds, suppressedReference.phases[0].nodes.map(([id]) => id));
@@ -53,11 +65,32 @@ export function verifyMultipleHiddenLayout(log, runID, expected = reference) {
   assert.equal(lines.length, 1, '실행별 다중 숨김 레이아웃 기록이 하나여야 합니다.');
   const result = lines[0].split(marker)[1].trim();
   const order = expected === inheritedReference ? [0, 1, 2, 5, 6] : [0, 1, 2, 5];
-  return verifyFrameRecord(result, expected.nodes, order);
+  return verifyFrameRecord(result, stageRects(expected.nodes), order);
 }
 
 export function verifyDisplaySteps(log, runID) {
-  const marker = 'SPINON_C124_DISPLAY_STEP run_id=' + runID + ' ';
+  return verifySteps(log, runID, 'DISPLAY_STEP');
+}
+
+export function verifyRootSteps(log, runID) {
+  const steps = verifySteps(log, runID, 'ROOT_STEP');
+  const marker = 'SPINON_C124_ROOT_DRAW run_id=' + runID + ' ';
+  const lines = log.split(/\r?\n/).filter((line) => line.includes(marker));
+  assert.equal(lines.length, 1, '표시된 루트 크기 보고가 한 개여야 합니다.');
+  assert.ok(log.indexOf(marker) > log.lastIndexOf('SPINON_C124_ROOT_STEP run_id=' + runID + ' '));
+  const draw = lines[0].slice(lines[0].indexOf(marker) + marker.length).trim();
+  assert.equal(draw, 'revision=' + steps[2].revision + ' root=260x130 viewport=320x240 boxes=1',
+    '화면 표시 리비전, 루트 크기 또는 그리기 요소 수가 다릅니다.');
+  return steps;
+}
+
+function stageRects(nodes) {
+  return [[0, 0, 320, 240], [10, 10, 235, 90], ...nodes.map(([, rect]) => rect)];
+}
+
+function verifySteps(log, runID, kind) {
+  const root = kind === 'ROOT_STEP';
+  const marker = 'SPINON_C124_' + kind + ' run_id=' + runID + ' ';
   const lines = log.split(/\r?\n/).filter((line) => line.includes(marker));
   assert.equal(lines.length, 3, '같은 실행에 표시 전환 기록이 세 개 있어야 합니다.');
   let previous = 0;
@@ -69,9 +102,13 @@ export function verifyDisplaySteps(log, runID) {
     const revision = Number(record[2]);
     assert.ok(Number.isSafeInteger(revision) && revision > previous, '문서 리비전이 증가하지 않았습니다.');
     previous = revision;
-    const { frames, painted } = verifyFrameRecord(
-      record[3], suppressedReference.phases[step].nodes, step === 1 ? [0, 1, 5, 4] : [0, 1, 5],
-    );
+    const sizes = root ? 'layout_root=260x130 render_root=260x130 viewport=320x240 ' : '';
+    assert.ok(record[3].startsWith(sizes), '배치와 장면에서 보고한 루트 크기가 다릅니다.');
+    const expectedRects = root
+      ? rootReference.phases[step].nodes.map(([, rect]) => rect)
+      : stageRects(suppressedReference.phases[step].nodes);
+    const order = root ? [[0, 1, 2, 3], [], [2]][step] : (step === 1 ? [0, 1, 5, 4] : [0, 1, 5]);
+    const { frames, painted } = verifyFrameRecord(record[3].slice(sizes.length), expectedRects, order);
     const current = frames.map(({ node }) => node);
     ids ??= current;
     assert.deepEqual(current, ids, '표시 전환 중 노드가 교체됐습니다.');
@@ -79,8 +116,8 @@ export function verifyDisplaySteps(log, runID) {
   });
 }
 
-function verifyFrameRecord(result, nodes, order) {
-  const record = /^status=0 layout=ready frames=\[([^\]]+)\] paint=\[([^\]]+)\]$/.exec(result);
+function verifyFrameRecord(result, expectedRects, order) {
+  const record = /^status=0 layout=ready frames=\[([^\]]+)\] paint=\[([^\]]*)\]$/.exec(result);
   assert.ok(record, '다중 숨김 레이아웃이나 페인트 순서가 누락되었습니다.');
   const frames = record[1].split(';').map((frame, index) => {
     const match = /^(\d+):node=(\d+),x=(\d+),y=(\d+),width=(\d+),height=(\d+)$/.exec(frame);
@@ -94,10 +131,8 @@ function verifyFrameRecord(result, nodes, order) {
   const ids = frames.map(({ node }) => node);
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.every((id) => Number.isSafeInteger(id) && id > 0));
-  assert.deepEqual(frames.map(({ rect }) => rect), [
-    [0, 0, 320, 240], [10, 10, 235, 90], ...nodes.map(([, rect]) => rect),
-  ]);
+  assert.deepEqual(frames.map(({ rect }) => rect), expectedRects);
   const painted = order.map((index, rank) => rank + ':' + ids[index]);
-  assert.deepEqual(record[2].split(','), painted, '숨긴 요소 또는 잘못된 페인트 순서입니다.');
+  assert.deepEqual(record[2] === '' ? [] : record[2].split(','), painted, '숨긴 요소 또는 잘못된 페인트 순서입니다.');
   return { frames, painted };
 }

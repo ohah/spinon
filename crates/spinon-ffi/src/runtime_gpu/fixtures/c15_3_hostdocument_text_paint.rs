@@ -68,6 +68,7 @@ pub(crate) fn attach_hostdocument_text_paint(
     .map_err(|error| format!("C15.3 HostDocument RuntimeRenderText 생성 실패: {error}"))?;
     let scene = RuntimeRenderSnapshot::new(key, viewport, vec![root, paragraph])
         .map_err(|error| format!("C15.3 HostDocument runtime scene 생성 실패: {error}"))?
+        .with_root_frame_css_px(root.frame_css_px())
         .with_texts_and_paint_commands(
             vec![text],
             vec![

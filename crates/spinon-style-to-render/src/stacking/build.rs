@@ -38,7 +38,6 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
     reserve.reserve(&mut contexts, 1, "root context")?;
     contexts.push(StackingContext {
         parent: None,
-        root: Some(root.id()),
         ..StackingContext::default()
     });
     let mut paint_context_by_node = BTreeMap::new();
@@ -105,7 +104,6 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
         if visibility_hidden {
             validate_hidden_visibility(
                 document,
-                root.id(),
                 node.id(),
                 work.handle,
                 style,
@@ -236,7 +234,8 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                     paint_context_by_node.insert(node.id(), paint_context);
                 }
             } else {
-                contexts[0].root = Some(node.id());
+                // 루트 쌓임 맥락은 남겨 두고 숨겨진 루트의 그리기만 생략한다.
+                contexts[0].root = (!visibility_hidden).then_some(node.id());
                 let opacity = style
                     .stacking_opacity
                     .ok_or(StyleRenderError::MissingComputedProperty {
@@ -245,7 +244,9 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                     })?
                     .value();
                 contexts[0].opacity = (opacity < 1.0).then_some(opacity);
-                paint_context_by_node.insert(node.id(), 0);
+                if !visibility_hidden {
+                    paint_context_by_node.insert(node.id(), 0);
+                }
             }
         }
 
@@ -480,13 +481,13 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
 
     let paint_commands =
         paint_commands_for_boxes(&boxes, &paint_context_by_node, &contexts, reserve)?;
-    RuntimeRenderSnapshot::new_with_scroll_metadata_and_paint_commands(
+    let snapshot = RuntimeRenderSnapshot::new_with_scroll_metadata_and_paint_commands(
         key,
         viewport_css_px,
         boxes,
         scroll_containers,
         scroll_metadata,
         paint_commands,
-    )
-    .map_err(Into::into)
+    )?;
+    crate::runtime::attach_root_frame(snapshot, root, output)
 }

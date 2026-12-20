@@ -137,6 +137,7 @@ pub(super) fn layout_fixture(
             letter_spacing: 0.0,
             text_indent: 0.0,
             text_indent_flags: spinon_layout::TextIndentFlags::default(),
+            ..ParagraphStyle::default()
         },
     )]);
     let input = LayoutInput::from_host_document_with_text_paragraphs(

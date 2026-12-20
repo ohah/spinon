@@ -1,0 +1,562 @@
+{
+  "base": "30976e0e803c45b2de925176a037114ea4490b85",
+  "matrixSha256": "d8b0e1f9bf2bfa89639b7bdd8b7fa05ed5847bea9455c08c9d2c76c521a15a54",
+  "android": {
+    "matrix": {
+      "status": "matched",
+      "platform": "Android API 37.1 simulator (16 KB page size)",
+      "cases": 26,
+      "supportedCases": 22,
+      "rejectedCases": 4,
+      "comparedNodes": 66,
+      "comparedHitTestObservations": 21,
+      "maximumAbsoluteErrorCssPx": 0,
+      "toleranceCssPx": 0.5,
+      "worstField": null,
+      "auxiliaryPaintOrderDifferences": [],
+      "mismatches": []
+    },
+    "runId": "c124-20261219T235335766Z-f432c79f",
+    "surface": {
+      "supportedCases": 26,
+      "supportedNodes": 83,
+      "samples": 28,
+      "maximumChannelError": 0,
+      "visibilityRecovery": {
+        "status": "passed",
+        "runId": "c124-20261219T235335766Z-f432c79f_display-none-visibility-hidden"
+      }
+    },
+    "extra": {
+      "caseId": "root-visibility",
+      "runId": "c124-20261219T235335766Z-f432c79f_root-visibility",
+      "width": 840,
+      "height": 630,
+      "density": 2.625,
+      "attempts": 1,
+      "imageSha256": "31f0d4f5061bb702fc58fe37bcfb44c43adabe4085ca81a8b61e3245dda8e9f2",
+      "samples": [
+        {
+          "id": "visible-child",
+          "x": 198,
+          "y": 119,
+          "actualRgba": [
+            204,
+            51,
+            119,
+            255
+          ],
+          "expectedRgba": [
+            204,
+            51,
+            119,
+            255
+          ],
+          "maxChannelError": 0
+        }
+      ],
+      "maximumChannelError": 0,
+      "steps": [
+        {
+          "step": 0,
+          "revision": 20,
+          "frames": [
+            {
+              "node": 1,
+              "rect": [
+                0,
+                0,
+                260,
+                130
+              ]
+            },
+            {
+              "node": 2,
+              "rect": [
+                10,
+                10,
+                235,
+                90
+              ]
+            },
+            {
+              "node": 3,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            },
+            {
+              "node": 4,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            }
+          ],
+          "painted": [
+            "0:1",
+            "1:2",
+            "2:3",
+            "3:4"
+          ]
+        },
+        {
+          "step": 1,
+          "revision": 21,
+          "frames": [
+            {
+              "node": 1,
+              "rect": [
+                0,
+                0,
+                260,
+                130
+              ]
+            },
+            {
+              "node": 2,
+              "rect": [
+                10,
+                10,
+                235,
+                90
+              ]
+            },
+            {
+              "node": 3,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            },
+            {
+              "node": 4,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            }
+          ],
+          "painted": []
+        },
+        {
+          "step": 2,
+          "revision": 22,
+          "frames": [
+            {
+              "node": 1,
+              "rect": [
+                0,
+                0,
+                260,
+                130
+              ]
+            },
+            {
+              "node": 2,
+              "rect": [
+                10,
+                10,
+                235,
+                90
+              ]
+            },
+            {
+              "node": 3,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            },
+            {
+              "node": 4,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            }
+          ],
+          "painted": [
+            "0:3"
+          ]
+        }
+      ],
+      "pngPath": "android.png",
+      "logPath": "android.log",
+      "renderer": "backend=Gl device=Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)) format=Rgba8Unorm size=840x630 selection=auto"
+    },
+    "device": {
+      "model": "sdk_gphone16k_arm64",
+      "sdk": 37,
+      "density": 2.625,
+      "egl": "emulation",
+      "classification": "Android AVD; simulator-only surface pixel result"
+    }
+  },
+  "ios": {
+    "matrix": {
+      "status": "matched",
+      "platform": "iPhone · iOS 26.2 Simulator",
+      "cases": 26,
+      "supportedCases": 22,
+      "rejectedCases": 4,
+      "comparedNodes": 66,
+      "comparedHitTestObservations": 21,
+      "maximumAbsoluteErrorCssPx": 0,
+      "toleranceCssPx": 0.5,
+      "worstField": null,
+      "auxiliaryPaintOrderDifferences": [],
+      "mismatches": []
+    },
+    "matrixAppSha256": "cb8496cda6416da01453bab9c7c4b5bde175d47809f43d4f9b92cc1bbfccc2c1",
+    "runId": "c124-ios-20261219T235735567Z-3fd8f3b5",
+    "surfaceSampleCount": 13,
+    "extra": {
+      "caseID": "root-visibility",
+      "direction": "matrix",
+      "blueOrder": -1,
+      "redOrder": -1,
+      "cssSample": [
+        75,
+        45
+      ],
+      "physicalPixel": [
+        226,
+        136
+      ],
+      "rgba": "#cc3377ff",
+      "scale": 3,
+      "surface": [
+        960,
+        720
+      ],
+      "renderer": "metal-surface"
+    },
+    "layout": {
+      "fixtureSha256": "c92e82e4d33f8780a25f3fcf20093f8810cc09522822437b35e49f2dd5bcff97",
+      "chromium": "157.0.8103.79",
+      "steps": [
+        {
+          "step": 0,
+          "revision": 71,
+          "frames": [
+            {
+              "node": 11,
+              "rect": [
+                0,
+                0,
+                260,
+                130
+              ]
+            },
+            {
+              "node": 12,
+              "rect": [
+                10,
+                10,
+                235,
+                90
+              ]
+            },
+            {
+              "node": 13,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            },
+            {
+              "node": 14,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            }
+          ],
+          "painted": [
+            "0:11",
+            "1:12",
+            "2:13",
+            "3:14"
+          ]
+        },
+        {
+          "step": 1,
+          "revision": 72,
+          "frames": [
+            {
+              "node": 11,
+              "rect": [
+                0,
+                0,
+                260,
+                130
+              ]
+            },
+            {
+              "node": 12,
+              "rect": [
+                10,
+                10,
+                235,
+                90
+              ]
+            },
+            {
+              "node": 13,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            },
+            {
+              "node": 14,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            }
+          ],
+          "painted": []
+        },
+        {
+          "step": 2,
+          "revision": 73,
+          "frames": [
+            {
+              "node": 11,
+              "rect": [
+                0,
+                0,
+                260,
+                130
+              ]
+            },
+            {
+              "node": 12,
+              "rect": [
+                10,
+                10,
+                235,
+                90
+              ]
+            },
+            {
+              "node": 13,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            },
+            {
+              "node": 14,
+              "rect": [
+                10,
+                10,
+                110,
+                60
+              ]
+            }
+          ],
+          "painted": [
+            "0:13"
+          ]
+        }
+      ]
+    },
+    "simulator": {
+      "name": "iPhone 17 Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-2"
+    },
+    "screenshotSha256": "4a68e636de8a1c699a4228a8a54c160d02d25066385db1e936e63c1a473540fd"
+  },
+  "binaryChecks": {
+    "android-on": {
+      "sha256": "eb22e2dcd94678c9bc89292057614b18362f332a0c9a0912fbd81fceb36561b7",
+      "markers": {
+        "multiple-hidden-leaves": [
+          "classes2.dex",
+          "assets/c12-4-runtime-matrix.json"
+        ],
+        "SPINON_C124_MULTIPLE_HIDDEN": [
+          "classes2.dex"
+        ],
+        "additionalSurfaceCases": [
+          "classes2.dex",
+          "assets/c12-4-runtime-matrix.json"
+        ],
+        "hidden-third": [
+          "assets/c12-4-runtime-matrix.json"
+        ],
+        "inherited-visibility": [
+          "classes2.dex",
+          "assets/c12-4-runtime-matrix.json"
+        ],
+        "SPINON_C124_INVALID_COLLAPSE": [
+          "classes2.dex"
+        ],
+        "SPINON_C124_HIDDEN_LEAF_RECOVERED": [
+          "classes2.dex"
+        ],
+        "SPINON_C124_VISIBILITY_RECOVERY": [
+          "classes2.dex"
+        ],
+        "__spinonC124RecoveryChild": [
+          "classes2.dex"
+        ],
+        "suppressed-visibility": [
+          "classes2.dex",
+          "assets/c12-4-runtime-matrix.json"
+        ],
+        "SPINON_C124_DISPLAY_STEP": [
+          "classes2.dex"
+        ],
+        "root-visibility": [
+          "classes2.dex",
+          "assets/c12-4-runtime-matrix.json"
+        ],
+        "SPINON_C124_ROOT_STEP": [
+          "classes2.dex"
+        ],
+        "SPINON_C124_ROOT_DRAW": [
+          "classes2.dex"
+        ]
+      },
+      "fixture": true
+    },
+    "android-off": {
+      "sha256": "ae56c748d87144ee981161fb2f80f879911b814516ab083d204a65111f2918ed",
+      "markers": {
+        "multiple-hidden-leaves": [],
+        "SPINON_C124_MULTIPLE_HIDDEN": [],
+        "additionalSurfaceCases": [],
+        "hidden-third": [],
+        "inherited-visibility": [],
+        "SPINON_C124_INVALID_COLLAPSE": [],
+        "SPINON_C124_HIDDEN_LEAF_RECOVERED": [],
+        "SPINON_C124_VISIBILITY_RECOVERY": [],
+        "__spinonC124RecoveryChild": [],
+        "suppressed-visibility": [],
+        "SPINON_C124_DISPLAY_STEP": [],
+        "root-visibility": [],
+        "SPINON_C124_ROOT_STEP": [],
+        "SPINON_C124_ROOT_DRAW": []
+      },
+      "fixture": false
+    },
+    "ios-on": {
+      "sha256": "71c9a397781bddbaba1835cd9110e59aa40f48f0804640930384c3190d8221df",
+      "markers": {
+        "multiple-hidden-leaves": [
+          "SpinonBootstrap"
+        ],
+        "SPINON_C124_MULTIPLE_HIDDEN": [
+          "SpinonBootstrap"
+        ],
+        "additionalSurfaceCases": [
+          "SpinonBootstrap"
+        ],
+        "hidden-third": [],
+        "inherited-visibility": [
+          "SpinonBootstrap"
+        ],
+        "SPINON_C124_INVALID_COLLAPSE": [
+          "SpinonBootstrap"
+        ],
+        "SPINON_C124_HIDDEN_LEAF_RECOVERED": [
+          "SpinonBootstrap"
+        ],
+        "SPINON_C124_VISIBILITY_RECOVERY": [
+          "SpinonBootstrap"
+        ],
+        "__spinonC124RecoveryChild": [
+          "SpinonBootstrap"
+        ],
+        "suppressed-visibility": [
+          "SpinonBootstrap"
+        ],
+        "SPINON_C124_DISPLAY_STEP": [
+          "SpinonBootstrap"
+        ],
+        "root-visibility": [
+          "SpinonBootstrap"
+        ],
+        "SPINON_C124_ROOT_STEP": [
+          "SpinonBootstrap"
+        ],
+        "SPINON_C124_ROOT_DRAW": [
+          "SpinonBootstrap"
+        ]
+      },
+      "fixture": true
+    },
+    "ios-off": {
+      "sha256": "58a4a02b8fb212544b596e4477d235fc5bfc55ebec33b996472f9acb5c581c99",
+      "markers": {
+        "multiple-hidden-leaves": [],
+        "SPINON_C124_MULTIPLE_HIDDEN": [],
+        "additionalSurfaceCases": [],
+        "hidden-third": [],
+        "inherited-visibility": [],
+        "SPINON_C124_INVALID_COLLAPSE": [],
+        "SPINON_C124_HIDDEN_LEAF_RECOVERED": [],
+        "SPINON_C124_VISIBILITY_RECOVERY": [],
+        "__spinonC124RecoveryChild": [],
+        "suppressed-visibility": [],
+        "SPINON_C124_DISPLAY_STEP": [],
+        "root-visibility": [],
+        "SPINON_C124_ROOT_STEP": [],
+        "SPINON_C124_ROOT_DRAW": []
+      },
+      "fixture": false
+    },
+    "android-before-guard": {
+      "sha256": "3dbb5fa05050d0c17bdcfc4bf44170f280a393d840daf1cd3cad649129946674",
+      "markers": {
+        "multiple-hidden-leaves": [],
+        "SPINON_C124_MULTIPLE_HIDDEN": [],
+        "additionalSurfaceCases": [],
+        "hidden-third": [],
+        "inherited-visibility": [],
+        "SPINON_C124_INVALID_COLLAPSE": [],
+        "SPINON_C124_HIDDEN_LEAF_RECOVERED": [],
+        "SPINON_C124_VISIBILITY_RECOVERY": [],
+        "__spinonC124RecoveryChild": [],
+        "suppressed-visibility": [],
+        "SPINON_C124_DISPLAY_STEP": [],
+        "root-visibility": [
+          "classes2.dex"
+        ],
+        "SPINON_C124_ROOT_STEP": [],
+        "SPINON_C124_ROOT_DRAW": [
+          "classes2.dex"
+        ]
+      },
+      "fixture": false
+    }
+  },
+  "sourceTree": "dcc8cdc27f0cd8cfb67c6c7848741a8e9539f626"
+}

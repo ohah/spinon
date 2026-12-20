@@ -8,9 +8,9 @@
 
 확정 profile `RuntimeBlockFlexStackingV1`은 같은 full cascade/layout revision에서 현재 지원 Block/Flex geometry, C12.1–C12.3 `position`, C10.3 Flex `order`, 단색 background paint와 Stylo computed z-index를 함께 전달한다. 새 profile은 초기 구현에서 전체 cascade를 계산하고 이전 profile의 cache 결과를 재사용하지 않는다. 기존 Block-only와 Flex-only snapshot을 나중에 합쳐 mixed document를 만들지 않는다. Root 및 box는 요소-only tree다. Text/inline fragment, float, table, Grid, replaced/anonymous/pseudo boxes, `display:contents`, sticky, top layer, computed `visibility:collapse` 및 현재 WGPU가 표현하지 않는 paint effects는 미지원 경계다.
 
-Z-index는 문자열이 아닌 typed snapshot `Auto | Integer(i32)`로 보존한다. 구현은 잠금된 Stylo 0.22.0의 `ComputedValues::clone_z_index()`와 `GenericZIndex<Integer>`를 사용하며 raw declaration을 재파싱하지 않는다. `visibility`도 같은 computed style에서 typed enum으로 복사한다. 배치되는 `Visible` 요소는 페인트 대상이다. HTML 네임스페이스의 배치되는 비루트 `div`에 `Hidden`이 계산되면 각 요소의 레이아웃 프레임을 유지하고 페인트와 입력 판정에서 제외한다. 자손은 가시성을 상속한다. 배치되는 자손에 `visibility:visible`을 지정하면 그리기와 입력 판정에 복귀한다. 숨긴 조상의 실제 쌓임 맥락은 유지하며, 위치 지정된 `z-index:auto` 조상은 일반 흐름 자손의 페인트 순서만 묶는다. CSS 변수·등록 사용자 지정 속성·cascade layer·specificity·inline 우선순위는 Stylo computed result가 소유한다. fallback 문자열 추측, 잘못된 typed value의 0 대체는 금지한다.
+Z-index는 문자열이 아닌 typed snapshot `Auto | Integer(i32)`로 보존한다. 구현은 잠금된 Stylo 0.22.0의 `ComputedValues::clone_z_index()`와 `GenericZIndex<Integer>`를 사용하며 raw declaration을 재파싱하지 않는다. `visibility`도 같은 computed style에서 typed enum으로 복사한다. 배치되는 `Visible` 요소는 페인트 대상이다. 루트를 포함해 배치되는 HTML `div`에 `Hidden`이 계산되면 각 요소의 레이아웃 프레임을 유지하고 페인트와 입력 판정에서 제외한다. 자손은 가시성을 상속한다. 배치되는 자손에 `visibility:visible`을 지정하면 그리기와 입력 판정에 복귀한다. 숨긴 조상의 실제 쌓임 맥락은 유지하며, 위치 지정된 `z-index:auto` 조상은 일반 흐름 자손의 페인트 순서만 묶는다. CSS 변수·등록 사용자 지정 속성·cascade layer·specificity·inline 우선순위는 Stylo computed result가 소유한다. fallback 문자열 추측, 잘못된 typed value의 0 대체는 금지한다.
 
-허용 declaration은 현재 runtime Block positioning 및 Flex layout/paint/registered-property allowlist의 합집합에 `z-index`, `visibility`, `opacity`를 더한 값으로 제한하며 `background-color`는 기존 단색 runtime paint 제한을 유지한다. inline style과 author stylesheet를 모두 검사한다. author CSS는 `@layer` statement/block, `@property`, 사용자 지정 속성을 허용한다. `@media`, `@supports`, nested style rule, 외부 stylesheet 및 알 수 없는 at-rule은 거부한다. 지원하지 않는 declaration은 cascade winner 여부와 관계없이 source preflight에서 보수적으로 거부한다. C12.4의 inline 및 작성자 스타일시트에서 `visibility:var(...)`를 계산할 수 있다. 계산 결과가 `collapse`이면 거부한다. `hidden`으로 계산된 각 요소는 루트가 아닌 HTML `div`여야 한다. 자식이 없거나 모든 직접 자식이 요소여야 한다. 이 조건을 위반하면 장면 전체를 거부한다. 단일 HostRoot 아래의 루트 요소 자체는 HTML 네임스페이스일 필요가 없다. 비어 있는 문서는 빈 결과를 만들고 복수 루트는 먼저 거부한다.
+허용 declaration은 현재 runtime Block positioning 및 Flex layout/paint/registered-property allowlist의 합집합에 `z-index`, `visibility`, `opacity`를 더한 값으로 제한하며 `background-color`는 기존 단색 runtime paint 제한을 유지한다. inline style과 author stylesheet를 모두 검사한다. author CSS는 `@layer` statement/block, `@property`, 사용자 지정 속성을 허용한다. `@media`, `@supports`, nested style rule, 외부 stylesheet 및 알 수 없는 at-rule은 거부한다. 지원하지 않는 declaration은 cascade winner 여부와 관계없이 source preflight에서 보수적으로 거부한다. C12.4의 inline 및 작성자 스타일시트에서 `visibility:var(...)`를 계산할 수 있다. 계산 결과가 `collapse`이면 거부한다. `hidden`으로 계산된 각 요소는 HTML 네임스페이스의 `div`여야 한다. 자식이 없거나 모든 직접 자식이 요소여야 한다. 이 조건을 위반하면 장면 전체를 거부한다. 단일 HostRoot 아래의 루트 요소 자체는 HTML 네임스페이스일 필요가 없다. 비어 있는 문서는 빈 결과를 만들고 복수 루트는 먼저 거부한다.
 
 예를 들어 부모에 `position:relative`를 주고 빈 div 자식에 `position:absolute;left:8px;top:8px;width:40px;height:40px;visibility:hidden`을 적용하면 자식 프레임은 40×40으로 남는다. 같은 위치에서 입력은 아래의 표시된 요소를 선택한다. 예를 들어 Flex 행에서 너비 20px와 30px인 빈 div 두 개를 숨겨도 여유 공간이 충분하고 간격이 없으면 다음 요소는 시작점에서 50px 떨어진다. C13과 C19의 가시성 변수 허용 범위는 확장하지 않는다.
 
@@ -18,7 +18,7 @@ Block positioning의 viewport-root margin 동작은 C12.2/3 profile과 같이 �
 
 ## 쌓임 맥락 및 순서
 
-- HostDocument root는 root stacking context다.
+- 호스트 루트는 최상위 쌓임 맥락을 만든다. 숨긴 루트의 배경과 테두리는 그리지 않는다. 루트와 자손이 모두 숨겨지면 그리기 및 입력 대상 목록은 비지만 루트의 배치 프레임은 남는다.
 - positioned relative/absolute에서 `z-index:auto`는 paint상 pseudo-context이며 내부 일반 paint를 묶어 그리되 그 자손 stacking context를 격리하지 않는다.
 - positioned relative/absolute integer 값은 자손을 원자적으로 paint하는 실제 stacking context다.
 - fixed box는 `z-index:auto`에서도 실제 stacking context를 만들며 integer 값은 그 context 안 stack level이다.
@@ -34,6 +34,12 @@ Block positioning의 viewport-root margin 동작은 C12.2/3 profile과 같이 �
 Style-to-render는 revision 검증이 끝난 HostDocument, computed styles, layout frames에서 ephemeral context staging을 만든다. 현재 `RuntimeRenderSnapshot`의 flat box 배열과 contiguous `paint_order=0..N-1`을 back-to-front CSS paint list로 유지한다. context tree는 painter 입력 생성에만 사용하고 public JS API나 native view hierarchy로 내보내지 않는다. Renderer는 계산된 순서만 소비한다. z-index parsing/sorting을 WGPU에 복제하지 않는다.
 
 z-index·position·order·display·visibility가 바뀌면 새 style revision의 scene을 만들어야 한다. 오래된 paint order를 같은 geometry라는 이유로 재사용하지 않는다. 중복/누락 node, unsupported property, stale revision, allocation/overflow, 잘못된 style/layout node set은 부분 scene이 아니라 전체 오류다.
+
+## 루트 프레임과 화면 표시 보고
+
+[렌더링 스냅샷](../../crates/spinon-render/src/runtime/snapshot.rs)의 `root_frame_css_px()`는 루트에 배정된 CSS 좌표와 크기를 반환한다. [스타일 변환기](../../crates/spinon-style-to-render/src/runtime.rs)는 루트 노드 ID로 해당 프레임을 찾는다. 렌더러가 직접 만든 장면은 검증된 프레임을 `with_root_frame_css_px`로 붙일 수 있다. 빈 문서처럼 루트 정보가 없으면 `None`이다. 숨김 루트의 배치 프레임이 없거나 잘못되면 장면 생성을 거부한다.
+
+예를 들어 화면이 320×240이고 숨긴 루트가 260×130이면 자식 110×60 하나만 표시해도 배치 보고 `root_frame_css_px`, 렌더링 보고 `render_root_css_px`, 화면 표시 보고 `root_css_px`는 모두 260×130이다. 루트 정보가 없으면 관련 크기 필드를 생략한다. 스크롤 오프셋과 화면 확대는 CSS 배치 크기를 바꾸지 않는다. 브라우저의 html·body 배경 전파는 별도 계약이다.
 
 ## 정상 장면 유지와 화면 무효화
 
@@ -55,6 +61,8 @@ non-initial transform/perspective 효과, filter/backdrop-filter, layout/paint c
 오류에는 가능한 경우 `NodeId`, source ID, CSS property/value와 실패 경계를 포함한다. 자신 또는 조상이 `display:none`인 요소에는 `visibility`와 관계없이 배치 박스가 없다. 이 하위 트리를 그리기와 입력에서 제외한다. 일반 흐름과 최종 배치의 내부 프레임은 모두 (0, 0, 0, 0)이어야 한다. 둘 중 하나가 없거나 좌표 또는 크기가 남으면 장면을 거부한다. 너비와 높이만 0인 요소는 이 조건에 해당하지 않는다. 다시 배치할 때는 현재 가시성과 쌓임 맥락을 적용한다. paint builder의 명시적인 `Vec::try_reserve` 실패와 `u32` paint-order 변환 실패는 부분 scene 없이 반환한다. traversal은 반복형으로 구현한다. Rust의 모든 infallible allocator 호출까지 OOM 복구를 보장하지 않는다. 실패 뒤 이전 revision scene을 새 revision으로 간주하거나 일부 node만 새 순서로 제출하지 않는다.
 
 ## 비교와 완료 기준
+
+[루트 가시성 비교 결과](evidence/c12-4-root-visibility-2026-12-20/README.md)에 세 단계의 프레임과 마지막 화면 표시 보고, Android PixelCopy와 iOS Metal 표면 표본을 기록했다.
 
 [배치 제외와 재표시 비교 결과](evidence/c12-4-display-suppression-2026-12-20/README.md)에서는 같은 여섯 노드를 유지하며 부모의 표시 방식을 두 번 변경했다. 세 단계의 배치와 그리기 순서, 마지막 단계의 표면 색을 비교했다.
 

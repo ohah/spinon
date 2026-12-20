@@ -12,9 +12,9 @@ use super::scroll::{
     apply_scroll_state, scroll_offset_sum,
 };
 use super::{
-    CssSize, RuntimePageScaleTransform, RuntimePaint, RuntimePaintCommand, RuntimeRenderBox,
-    RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey, RuntimeRenderSnapshot,
-    RuntimeRenderText,
+    CssRect, CssSize, RuntimePageScaleTransform, RuntimePaint, RuntimePaintCommand,
+    RuntimeRenderBox, RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey,
+    RuntimeRenderSnapshot, RuntimeRenderText,
 };
 impl RuntimeRenderSnapshot {
     pub fn new(
@@ -154,6 +154,7 @@ impl RuntimeRenderSnapshot {
         Ok(Self {
             key,
             viewport_css_px,
+            root_frame_css_px: None,
             page_scale_transform: None,
             boxes: boxes.into(),
             base_boxes,
@@ -237,6 +238,7 @@ impl RuntimeRenderSnapshot {
             texts,
             paint_commands,
         )?;
+        snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_scale_transform = self.page_scale_transform;
         snapshot.with_images(self.images.to_vec())
     }
@@ -262,6 +264,7 @@ impl RuntimeRenderSnapshot {
         Some(Self {
             key,
             viewport_css_px: self.viewport_css_px,
+            root_frame_css_px: self.root_frame_css_px,
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
             base_boxes: Arc::clone(&self.base_boxes),
@@ -278,6 +281,7 @@ impl RuntimeRenderSnapshot {
         Self {
             key: self.key.with_scroll_state_revision(revision),
             viewport_css_px: self.viewport_css_px,
+            root_frame_css_px: self.root_frame_css_px,
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
             base_boxes: Arc::clone(&self.base_boxes),
@@ -299,6 +303,17 @@ impl RuntimeRenderSnapshot {
 
     pub const fn page_scale_transform(&self) -> Option<RuntimePageScaleTransform> {
         self.page_scale_transform
+    }
+
+    /// 루트가 그리기 목록에 없어도 배치 단계의 CSS 좌표를 보존한다.
+    pub fn with_root_frame_css_px(mut self, frame: CssRect) -> Self {
+        self.root_frame_css_px = Some(frame);
+        self
+    }
+
+    /// 루트의 배치 정보가 없는 장면에서는 첫 번째 그리기 요소로 대체하지 않는다.
+    pub const fn root_frame_css_px(&self) -> Option<CssRect> {
+        self.root_frame_css_px
     }
 
     pub fn boxes(&self) -> &[RuntimeRenderBox] {
@@ -350,6 +365,7 @@ impl RuntimeRenderSnapshot {
             self.texts.to_vec(),
             self.paint_commands.to_vec(),
         )?;
+        snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_scale_transform = self.page_scale_transform;
         snapshot.with_images(self.images.to_vec())
     }
@@ -414,6 +430,7 @@ impl RuntimeRenderSnapshot {
             self.texts.to_vec(),
             self.paint_commands.to_vec(),
         )?;
+        snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_scale_transform = self.page_scale_transform;
         snapshot.with_images(self.images.to_vec())
     }

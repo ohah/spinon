@@ -413,9 +413,9 @@ fn hidden_div_accepts_all_ascii_case_insensitive_var_spellings_from_author_style
 }
 
 #[test]
-fn hidden_visibility_rejects_root_and_collapse() {
+fn hidden_visibility_rejects_collapse_on_root_and_child() {
     visibility_error(render_error(
-        &["display:block;position:relative;width:120px;height:100px;visibility:hidden"],
+        &["display:block;position:relative;width:120px;height:100px;visibility:collapse"],
         &[None],
     ));
     visibility_error(render_error(

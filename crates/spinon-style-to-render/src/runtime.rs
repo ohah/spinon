@@ -150,7 +150,21 @@ pub fn build_runtime_render_snapshot(
         current.revision.environment(),
     )
     .with_intrinsic_size_revision(current.revision.intrinsic_size());
-    RuntimeRenderSnapshot::new(key, viewport_css_px, boxes).map_err(Into::into)
+    let snapshot = RuntimeRenderSnapshot::new(key, viewport_css_px, boxes)?;
+    attach_root_frame(snapshot, root, output)
+}
+
+pub(super) fn attach_root_frame(
+    snapshot: RuntimeRenderSnapshot,
+    root: HostNodeHandle,
+    output: &StyleLayoutOutput,
+) -> Result<RuntimeRenderSnapshot, StyleRenderError> {
+    let Some(frame) = output.layout.frames.get(&root.id()) else {
+        return Ok(snapshot);
+    };
+    let rect = CssRect::new(frame.x, frame.y, frame.width, frame.height)
+        .map_err(|_| StyleRenderError::InvalidFrame(root.id()))?;
+    Ok(snapshot.with_root_frame_css_px(rect))
 }
 
 fn runtime_border(style: &ComputedElementStyle) -> Result<RuntimeBorder, StyleRenderError> {

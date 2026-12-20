@@ -345,6 +345,7 @@ impl RuntimeRenderBox {
 #[derive(Clone, Debug, PartialEq)]
 pub struct RuntimeRenderSnapshot {
     key: RuntimeRenderKey,
+    root_frame_css_px: Option<CssRect>,
     viewport_css_px: CssSize,
     page_scale_transform: Option<RuntimePageScaleTransform>,
     boxes: Arc<[RuntimeRenderBox]>,

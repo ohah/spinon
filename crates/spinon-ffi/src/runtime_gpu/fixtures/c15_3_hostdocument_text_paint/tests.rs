@@ -21,6 +21,10 @@ fn hostdocument_text_layout_is_the_runtime_paint_source() {
     assert_eq!(scene.viewport_css_px().width(), 320.0);
     assert_eq!(scene.viewport_css_px().height(), 240.0);
     assert_eq!(scene.boxes().len(), 2);
+    assert_eq!(
+        scene.root_frame_css_px(),
+        Some(scene.boxes()[0].frame_css_px())
+    );
     assert_eq!(scene.boxes()[1].frame_css_px().width(), 15.0);
     assert_eq!(scene.boxes()[1].frame_css_px().height(), 10.0);
     assert_eq!(scene.texts().len(), 1);

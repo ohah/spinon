@@ -20,7 +20,7 @@ import {
 } from './compare-c12-4-ios-metal-surface-pixels.mjs';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference as extraReference, inheritedReference, suppressedReference, verifyDisplaySteps,
+  reference as extraReference, inheritedReference, suppressedReference, rootReference, verifyDisplaySteps, verifyRootSteps,
   verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 
@@ -102,7 +102,7 @@ async function main() {
   const fixtureHash = sha256(fixturePath);
   const matrix = await buildC124RuntimeMatrix();
   const extra = verifyMultipleHiddenInput(matrix);
-  const [, inherited, suppressed] = matrix.additionalSurfaceCases;
+  const [, inherited, suppressed, root] = matrix.additionalSurfaceCases;
   assert.equal(matrix.summary.cases, 26);
   assert.equal(matrix.summary.nodes, 77);
   assert.equal(matrix.summary.expectedSupported, 22);
@@ -147,6 +147,7 @@ async function main() {
     'AND (eventMessage CONTAINS[c] "SPINON_C124_METAL_"',
     'OR eventMessage CONTAINS[c] "SPINON_C124_MULTIPLE_HIDDEN"',
     'OR eventMessage CONTAINS[c] "SPINON_C124_DISPLAY_STEP"',
+    'OR eventMessage CONTAINS[c] "SPINON_C124_ROOT_"',
     'OR eventMessage CONTAINS[c] "SPINON_C124_VISIBILITY_RECOVERY")',
   ].join(' ');
   const logStream = spawn('xcrun', [
@@ -219,6 +220,11 @@ async function main() {
   });
   const result = {
     ...comparison,
+    root: {
+      fixtureSha256: root.sha256,
+      chromium: rootReference.chromium,
+      steps: verifyRootSteps(fullLog, perCaseRunIDs[root.id]),
+    },
     suppressed: {
       fixtureSha256: suppressed.sha256,
       chromium: suppressedReference.chromium,

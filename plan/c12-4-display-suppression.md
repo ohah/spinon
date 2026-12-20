@@ -1,5 +1,7 @@
 # C12.4 · 배치에서 제외된 하위 트리의 가시성
 
+> 아래의 루트 거부 조건은 이 단계의 기록이다. [후속 계획](c12-4-root-visibility.md)에서 HTML div 루트로 지원 범위를 넓혔다.
+
 [쌓임 맥락](c12-4-stacking-context.md) · [비교 입력](../tests/fixtures/css/c12/suppressed-visibility.json) · [Chrome 관찰값](../tests/fixtures/css/references/c12-4-suppressed-visibility.json)
 
 ## 구현 전 비교

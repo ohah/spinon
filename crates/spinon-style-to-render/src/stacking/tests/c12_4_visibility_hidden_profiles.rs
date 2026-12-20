@@ -218,7 +218,6 @@ fn hidden_visibility_rejects_foreign_namespace_elements() {
         .expect("foreign hidden element receives computed style");
     let error = super::super::validate_hidden_visibility(
         &document,
-        root.id(),
         hidden.id(),
         hidden,
         hidden_style,
@@ -404,7 +403,6 @@ fn hidden_visibility_leaf_rejects_a_text_child_before_traversing_it() {
     let frame = output.layout.frames[&hidden.id()];
     let error = super::super::validate_hidden_visibility(
         &with_text_child,
-        root.id(),
         hidden.id(),
         hidden,
         hidden_style,
