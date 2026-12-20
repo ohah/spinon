@@ -204,7 +204,6 @@ fn is_non_rendered_html_element(local_name: &str) -> bool {
             | "embed"
             | "hr"
             | "iframe"
-            | "img"
             | "input"
             | "link"
             | "meta"

@@ -6,6 +6,8 @@
 
 이 계약은 live V8 document의 HTML `img` computed style을 `RuntimeRenderImage`의 concrete object rect와 texture sampling에 연결하는 제한 profile을 정의한다. Taffy가 만든 element frame과 paint order는 유지한다. URL/network loader, 비동기 decode/replacement, SVG·다른 포맷, intrinsic/auto used size, border/padding/transform, alpha-bearing image surface, 공개 `HTMLImageElement`, 전체 CSS Images 적합성은 제공하지 않는다. C18 상위 항목 및 공개 image 지원은 미완료다.
 
+[기본 HTML의 정적 PNG](0081-c04-12-root-html-default-runtime.md)도 아래의 위치와 잘림 계산을 사용한다. 해당 경로의 자연 크기와 글자 정렬은 [별도 입력과 실행 근거](evidence/flex-inline-png/README.md)로 검증한다.
+
 구현 전 고정 oracle은 Agent Browser 0.31.1이 제어한 Chrome `155.0.8059.85`다. viewport는 `224×72 CSS px`, HTML fixture의 image는 12개, source는 `24×12` opaque RGBA8 PNG이며 encoded SHA-256은 `cc621c7a4be9345a8124b91ebcd5a6ff9bc3a3206ec59fe1228b24ba09cae454`다. DPR 1 사전 비교의 frame·computed value·19개 sample은 [기존 oracle](../evidence/c18-3-object-fit-precomparison/README.md)에, Android DPR 2.625 및 iOS DPR 3 screenshot은 [실행 근거](./evidence/c18-3-object-fit-position-implementation-2026-10-16/README.md)에 둔다.
 
 profile은 `object-fit: fill | contain | cover | none | scale-down`, 물리 x/y축의 두 `<percentage>` `object-position`, `image-rendering: auto`만 허용한다. percentage는 finite이면 음수·100 초과를 허용하고 clamp하지 않는다. 키워드·길이·`calc()`·1/3/4항 문법과 다른 image-rendering 값은 오류로 거부한다.

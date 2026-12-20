@@ -1,4 +1,4 @@
-use std::{error::Error, fmt, io::Cursor, num::NonZeroU32};
+use std::{error::Error, fmt, io::Cursor, num::NonZeroU32, sync::Arc};
 
 use png::{BitDepth, ColorType, Decoder, Limits, Transformations};
 
@@ -31,7 +31,7 @@ impl ImageDimensions {
 #[derive(Debug, Eq, PartialEq)]
 pub struct DecodedImage {
     dimensions: ImageDimensions,
-    rgba8: Box<[u8]>,
+    rgba8: Arc<[u8]>,
 }
 
 impl DecodedImage {
@@ -41,6 +41,11 @@ impl DecodedImage {
 
     pub fn rgba8(&self) -> &[u8] {
         &self.rgba8
+    }
+
+    /// 크기 계산과 그리기에서 같은 디코드 결과를 공유합니다.
+    pub fn shared_rgba8(&self) -> Arc<[u8]> {
+        Arc::clone(&self.rgba8)
     }
 
     pub fn byte_len(&self) -> usize {
@@ -142,7 +147,7 @@ impl PngDecoder {
 
         Ok(DecodedImage {
             dimensions,
-            rgba8: rgba.into_boxed_slice(),
+            rgba8: rgba.into(),
         })
     }
 }

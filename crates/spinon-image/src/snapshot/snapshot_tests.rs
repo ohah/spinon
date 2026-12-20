@@ -468,3 +468,36 @@ fn set_image_src(document: &mut HostDocument, image: HostNodeHandle, src: &str) 
     });
     document.commit(batch).unwrap();
 }
+
+#[test]
+fn inline_png_preserves_document_identity_and_shares_pixels() {
+    let (mut document, nodes) = document_with_images(1);
+    let node = nodes[0];
+    let decode = |doc: &HostDocument, ids: Vec<HostNodeHandle>| {
+        ImageResourceSnapshot::from_inline_png(&doc.snapshot(), IntrinsicSizeRevision::INITIAL, ids)
+    };
+    assert!(
+        matches!(decode(&document, vec![node]), Err(ImageSnapshotError::UnsupportedSource(id)) if id == node.id())
+    );
+    let encoded = PNG
+        .iter()
+        .map(|byte| format!("%{byte:02X}"))
+        .collect::<String>();
+    set_image_src(&mut document, node, &format!("data:image/png,{encoded}"));
+    let before = decode(&document, vec![node]).unwrap();
+    let image = &before.images()[&node.id()];
+    assert_eq!(image.dimensions().width(), 24);
+    assert_eq!(image.dimensions().height(), 16);
+    assert!(Arc::ptr_eq(&image.shared_rgba8(), &image.shared_rgba8()));
+    assert!(
+        matches!(decode(&document, vec![node, node]), Err(ImageSnapshotError::DuplicateNode(id)) if id == node.id())
+    );
+    set_image_src(&mut document, node, "data:image/png;base64,AA==");
+    assert!(
+        matches!(decode(&document, vec![node]), Err(ImageSnapshotError::InvalidPng(id)) if id == node.id())
+    );
+    set_image_src(&mut document, node, &format!("data:IMAGE/PNG,{encoded}"));
+    let after = decode(&document, vec![node]).unwrap();
+    assert_ne!(before.source(), after.source());
+    assert_eq!(before.images(), after.images());
+}

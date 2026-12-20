@@ -17,7 +17,6 @@ c14-1-live-v8-fixture-test = []
 c11-1-grid-column-flow-mixed-cross-axis-fixture-test = []
 c11-1-grid-intrinsic-tracks-fixture-test = []
 c11-4-grid-track-sizing-fixture-test = [
-    "dep:spinon-image",
     "spinon-text-layout/c11-4-hyphens-auto-fixture-test",
     "spinon-text-layout/c11-4-text-transform-unicode-fixture-test",
     "spinon-style-to-layout/c11-4-grid-track-sizing-fixture-test",
@@ -38,7 +37,7 @@ c19-2-box-paint-opacity-fixture-test = []
 [dependencies]
 html5ever = "=0.40.1"
 spinon-core = { path = "../spinon-core" }
-spinon-image = { path = "../spinon-image", optional = true }
+spinon-image = { path = "../spinon-image" }
 spinon-layout = { path = "../spinon-layout" }
 spinon-style = { path = "../spinon-style" }
 spinon-style-to-layout = { path = "../spinon-style-to-layout" }

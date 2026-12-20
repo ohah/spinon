@@ -21,7 +21,7 @@
 - Flex item은 computed `order`와 원래 DOM 순서의 안정 정렬을 따른다. line은 Taffy 위치 reset을 기본으로 재구성한다. 같은 main-axis 좌표는 이전 item의 사용 크기·margin과 부모 gap을 함께 보고 판정하며, 음수 main margin처럼 좌표만으로 line 경계를 확정할 수 없는 입력은 `UnsupportedBaseline { node, reason }`으로 실패한다.
 - 줄바꿈이 있는 경우 각 줄의 교차 크기, 간격, 늘어난 공간은 Taffy가 한 번만 배분한다. 마지막 줄 정렬은 해당 줄의 끝을 사용하고 `wrap-reverse`에서는 정렬 방향도 반전한다. 중첩 Flex 컨테이너는 양 끝 줄의 기준선을 전파한다.
 - column 계열은 horizontal writing mode에서 baseline 축과 cross axis가 다르므로 별도 보정하지 않는다. computed value와 고정 Chrome cross-start fallback geometry만 fixture로 비교한다.
-- 대체 요소의 고유 크기, 가상 요소, 흐름 밖의 항목과 일반 인라인 서식 전체는 이 계약 밖이다.
+- 가상 요소, 흐름 밖의 항목과 일반 인라인 서식 전체는 이 계약 밖이다. 대체 요소 중 문서에 포함된 PNG의 고유 크기와 정렬은 [기본 HTML 이미지 계약](0081-c04-12-root-html-default-runtime.md)에서 정한다.
 
 ### 문단이 있는 항목
 

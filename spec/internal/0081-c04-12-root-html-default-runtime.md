@@ -1,7 +1,7 @@
 # 0081 · C04.12 기본 root HTML runtime 렌더링
 
 **계약 버전:** `0.1.0-draft` · 출시 전 숫자 버전 고정<br>
-**상태:** 일반 root HTML GPU runtime의 제한된 블록·Flex·인라인 텍스트 및 초기 page-scale mapping slice 구현 중 · C04.12/C15/C16/C19 미완료 · 공개 API 아님
+**상태:** 일반 root HTML GPU runtime의 제한된 블록·Flex·인라인 텍스트·문서에 포함된 PNG 및 초기 page-scale mapping slice 구현 중 · C04.12/C15/C16/C19 미완료 · 공개 API 아님
 
 ## 목적과 경계
 
@@ -46,6 +46,24 @@
 
 일반 블록 안에 Flex가 있으면 안쪽의 첫 줄과 마지막 줄도 부모의 정렬 기준이 된다. 줄이 없는 일반 Flex는 건너뛴다. Grid를 거치는 기준선과 RTL 전파는 지원하지 않는다. [예제와 오류](0053-c10-3-4-flex-baseline.md) · [두 플랫폼의 비교 화면](evidence/flex-nested-baseline/README.md)
 
+### Flex 이미지와 텍스트 정렬
+
+다음 예제의 PNG는 원본이 24 × 16px이다. CSS 너비가 72px이면 높이는 48px이다. 가로 Flex 행에서 이미지 아래 경계를 글자의 첫 기준선에 맞춘다. 여러 줄 중 마지막 줄을 기준으로 삼으려면 행에 `align-items:last baseline`을 지정한다.
+
+```html
+<div style="display:flex;gap:16px;align-items:baseline">
+  <img style="width:72px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg==" alt="">
+  <div style="font-size:40px;line-height:48px">H</div>
+</div>
+```
+
+- HTML `img`의 계산된 `display`는 `block`이어야 한다. Flex의 직접 자식은 일반적으로 이 값으로 계산된다. 일반 블록 안에 둘 때는 `display:block`을 지정한다. 자식이 있는 이미지, 문장 중간의 인라인 이미지, 부모가 Grid인 조합은 지원하지 않는다.
+- [U05 입력과 한도](0061-u05-png-image-decode.md)를 적용한다. 레이아웃 작업 중 문서에 포함된 정적 PNG를 디코드한다. `compute_root_html_layout_with_resources`는 문단과 이미지의 고유 크기를 `RootHtmlLayoutResources`로 함께 받아 계산한다. 문서에 속한 이미지에는 별도 로딩 완료가 없어 고유 크기 리비전의 초깃값을 사용한다. 문서 세대, 문서·렌더 트리·고유 크기 리비전 및 그리기 스타일이 현재 장면과 맞아야 한다.
+- `order`와 CSS 크기를 반영한다. `object-fit`, 두 백분율로 계산되는 `object-position`, `image-rendering:auto`는 [이미지 내부 배치](0066-c18-3-object-fit-position.md)를 따른다. `display:none`인 하위 트리는 읽지 않는다. `visibility:hidden` 또는 크기 한 축이 0이면 배치에는 참여하고 그리기 목록에서 빠진다.
+- 외부 주소, 비동기 로딩, 이미지 교체 이벤트, 대체 텍스트의 화면 표시를 제공하지 않는다. `srcset`, `sizes`, `loading`, HTML `width`·`height` 속성은 `unsupported_root_html_image`로 거부한다. 이미지 자체의 0이 아닌 패딩·테두리와 미지원 그리기 값은 `unsupported_root_html_default_render_style` 오류다.
+- 잘못된 요청은 `invalid_root_html_image_request`, 주소·형식 불일치는 `unsupported_root_html_image_source`, 손상된 데이터는 `invalid_root_html_png`, 누적 예산 초과는 `root_html_image_snapshot_failed`다. 리비전이 다르면 `root_html_image_revision_mismatch`로 거부한다. 오류가 발생하면 새 장면 전체를 게시하지 않는다.
+- [Chrome과 Android·iOS 화면](evidence/flex-inline-png/README.md)에서 글자와 이미지의 정렬, 여백 및 잘림을 확인했다. 기기별 시스템 글꼴의 높이가 달라 행의 절대 위치는 달라질 수 있다.
+
 ### 컨테이너에 직접 쓴 글자
 
 ```html
@@ -71,7 +89,7 @@
 
 ## 실패 경계와 비지원
 
-visible foreign namespace·form/control/media/canvas/SVG 요소, inline allowlist 밖의 visible inline tag, unsupported display/property/color, 비유한 frame, source-range/glyph 불일치는 구체 node/property/stage 오류로 거부한다. 넓은 text 지원을 위해 값을 조용히 바꾸지 않는다.
+위에서 허용한 정적 PNG 외의 미디어 요소, visible foreign namespace·form/control/canvas/SVG 요소, inline allowlist 밖의 visible inline tag, unsupported display/property/color, 비유한 frame, source-range/glyph 불일치는 구체 node/property/stage 오류로 거부한다. 넓은 text 지원을 위해 값을 조용히 바꾸지 않는다.
 
 이 slice는 JavaScript/script 실행, CSSOM, 외부 stylesheet·font fetch, `@font-face`, 임의 font 다운로드, 모든 Unicode fallback, 모든 line breaking/line-height 표현식, text selection/caret/accessibility, inline decoration·ruby·vertical writing, full Block/Flex/Grid 조합, wide-gamut paint, pinch/scroll input mapping, full WPT/Chromium conformance를 제공하지 않는다. Android API 37 AVD/SwiftShader와 iOS 26.2 Simulator Metal drawable 결과는 실기기·hardware GPU·iOS compositor 제출 이후 픽셀 증거가 아니다.
 

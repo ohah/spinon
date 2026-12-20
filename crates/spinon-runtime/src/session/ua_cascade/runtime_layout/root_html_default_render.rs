@@ -19,6 +19,8 @@ mod fixture;
 #[cfg(test)]
 #[path = "root_html_default_render/flex_tests.rs"]
 mod flex_tests;
+#[path = "root_html_default_render/images.rs"]
+mod images;
 #[path = "root_html_default_render/style.rs"]
 mod style;
 #[path = "root_html_default_render/tree.rs"]
@@ -37,6 +39,7 @@ use self::style::{
 use self::tree::{collect_handles, validate_root, validate_visible_tree};
 
 pub(super) struct Input {
+    images: Option<images::InlineImages>,
     pub(super) paragraph_styles: BTreeMap<NodeId, ParagraphStyle>,
     pub(super) inline_run_styles: BTreeMap<NodeId, InlineRunStyle>,
     pub(super) engine: TextLayoutEngine,
@@ -47,6 +50,25 @@ pub(super) struct Input {
 }
 
 impl Input {
+    pub(super) fn resources(
+        &self,
+    ) -> Result<
+        spinon_style_to_layout::RootHtmlLayoutResources<'_>,
+        spinon_style_to_layout::StyleLayoutError,
+    > {
+        let intrinsic_sizes = self
+            .images
+            .as_ref()
+            .map(|images| images.resources.to_layout_intrinsic_size_snapshot())
+            .transpose()?;
+        Ok(spinon_style_to_layout::RootHtmlLayoutResources {
+            paragraph_styles: &self.paragraph_styles,
+            inline_run_styles: &self.inline_run_styles,
+            text_engine: &self.engine,
+            intrinsic_sizes,
+        })
+    }
+
     pub(super) fn anonymous_grid_text_nodes(&self) -> std::collections::BTreeSet<NodeId> {
         self.text_style_owners.keys().copied().collect()
     }
@@ -106,6 +128,8 @@ pub(super) fn prepare(
     let (visible_elements, anonymous_grid_text) =
         validate_visible_tree(snapshot, root, &style_by_node)?;
 
+    let images =
+        images::InlineImages::prepare(snapshot, &node_handles, &visible_elements, &style_by_node)?;
     let mut paragraph_styles = BTreeMap::new();
     let mut inline_run_styles = BTreeMap::new();
     let mut style_colors = BTreeMap::new();
@@ -118,6 +142,10 @@ pub(super) fn prepare(
         let color = runtime_text_color(style)?;
         style_colors.insert(style.node_id, color);
         match display {
+            "block"
+                if images.as_ref().is_some_and(|images| {
+                    images.resources.images().contains_key(&style.node_id)
+                }) => {}
             "block" => {
                 paragraph_styles.insert(style.node_id, paragraph_style(style)?);
             }
@@ -160,6 +188,7 @@ pub(super) fn prepare(
     }
 
     Ok(Input {
+        images,
         paragraph_styles,
         inline_run_styles,
         engine: TextLayoutEngine::new_for_runtime(),
@@ -452,6 +481,9 @@ pub(super) fn attach(
                 None,
             ));
         }
+    }
+    if let Some(images) = &input.images {
+        return images.attach(snapshot, output, scene);
     }
     Ok(scene)
 }

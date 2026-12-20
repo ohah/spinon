@@ -103,6 +103,7 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare_text_owners(
     }
 
     Ok(Input {
+        images: None,
         paragraph_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
         engine: engine.clone(),

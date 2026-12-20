@@ -18,6 +18,43 @@ pub struct ImageResourceSnapshot {
 }
 
 impl ImageResourceSnapshot {
+    /// HTML에 포함된 PNG만 읽습니다. 외부 자원 요청을 보내지 않습니다.
+    pub fn from_inline_png(
+        document: &HostDocumentSnapshot,
+        revision: IntrinsicSizeRevision,
+        elements: impl IntoIterator<Item = HostNodeHandle>,
+    ) -> Result<Self, ImageSnapshotError> {
+        let mut entries = Vec::new();
+        let mut total = 0;
+        let mut seen = std::collections::BTreeSet::new();
+        for element in elements {
+            let id = element.id();
+            if !seen.insert(id) {
+                return Err(ImageSnapshotError::DuplicateNode(id));
+            }
+            // 입력을 모두 디코드해 쌓기 전에 같은 스냅샷 예산을 적용합니다.
+            next_snapshot_budget(entries.len(), total, 0)?;
+            let request = crate::ImageRequest::from_document(document, element)
+                .map_err(|_| ImageSnapshotError::InvalidRequest(id))?;
+            let source = String::from_utf16(request.src().code_units())
+                .map_err(|_| ImageSnapshotError::InvalidRequest(id))?;
+            let url = data_url::DataUrl::process(&source)
+                .map_err(|_| ImageSnapshotError::UnsupportedSource(id))?;
+            if !url.mime_type().matches("image", "png") {
+                return Err(ImageSnapshotError::UnsupportedSource(id));
+            }
+            let (bytes, _) = url
+                .decode_to_vec()
+                .map_err(|_| ImageSnapshotError::InvalidPng(id))?;
+            let decoded = request
+                .decode(&bytes)
+                .map_err(|_| ImageSnapshotError::InvalidPng(id))?;
+            (_, total) = next_snapshot_budget(entries.len(), total, decoded.image().byte_len())?;
+            entries.push(decoded);
+        }
+        Self::new(document, revision, entries)
+    }
+
     /// 현재 문서에서 나온 요청별 decode 완료를 불변 snapshot으로 묶습니다.
     pub fn new(
         document: &HostDocumentSnapshot,
@@ -246,6 +283,8 @@ pub enum ImageResourceRejectionReason {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 /// resource snapshot 입력을 거부한 이유입니다.
 pub enum ImageSnapshotError {
+    UnsupportedSource(NodeId),
+    InvalidPng(NodeId),
     StaleRequest(NodeId),
     InvalidRequest(NodeId),
     SourceChanged(NodeId),
@@ -280,6 +319,8 @@ fn next_snapshot_budget(
 impl fmt::Display for ImageSnapshotError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::UnsupportedSource(id) => write!(f, "이미지 {id}에 PNG 데이터 URL이 필요합니다"),
+            Self::InvalidPng(id) => write!(f, "이미지 {id}의 PNG 데이터를 읽을 수 없습니다"),
             Self::StaleRequest(node) => write!(f, "오래된 이미지 요청입니다: node {node}"),
             Self::InvalidRequest(node) => write!(
                 f,

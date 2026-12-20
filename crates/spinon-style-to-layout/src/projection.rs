@@ -492,6 +492,35 @@ pub fn compute_runtime_style_layout_with_root_html_grid_text_profiles(
     inline_run_styles: &BTreeMap<NodeId, spinon_layout::InlineRunStyle>,
     text_engine: &TextLayoutEngine,
 ) -> Result<StyleLayoutOutput, StyleLayoutError> {
+    compute_root_html_layout_with_resources(
+        snapshot,
+        root,
+        computed_styles,
+        viewport,
+        RootHtmlLayoutResources {
+            paragraph_styles,
+            inline_run_styles,
+            text_engine,
+            intrinsic_sizes: None,
+        },
+    )
+}
+
+/// 같은 문서에서 준비한 텍스트와 선택적인 대체 요소 측정값입니다.
+pub struct RootHtmlLayoutResources<'a> {
+    pub paragraph_styles: &'a BTreeMap<NodeId, ParagraphStyle>,
+    pub inline_run_styles: &'a BTreeMap<NodeId, spinon_layout::InlineRunStyle>,
+    pub text_engine: &'a TextLayoutEngine,
+    pub intrinsic_sizes: Option<LayoutIntrinsicSizeSnapshot>,
+}
+
+pub fn compute_root_html_layout_with_resources(
+    snapshot: &HostDocumentSnapshot,
+    root: HostNodeHandle,
+    computed_styles: ComputedStyleSnapshot,
+    viewport: CssViewport,
+    resources: RootHtmlLayoutResources<'_>,
+) -> Result<StyleLayoutOutput, StyleLayoutError> {
     if computed_styles.profile != ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
         return Err(StyleLayoutError::UnsupportedProfile {
             profile: format!("{:?}", computed_styles.profile),
@@ -505,8 +534,12 @@ pub fn compute_runtime_style_layout_with_root_html_grid_text_profiles(
         root,
         computed_styles,
         viewport,
-        None,
-        Some((paragraph_styles, inline_run_styles, text_engine)),
+        resources.intrinsic_sizes,
+        Some((
+            resources.paragraph_styles,
+            resources.inline_run_styles,
+            resources.text_engine,
+        )),
         StyleLayoutProjectionOptions {
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
@@ -1702,25 +1735,12 @@ fn compute_layout_from_styles_with_text_and_grid_options(
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let grid_container_inputs = input.grid_containers().clone();
     let mut layout = match (text_profile, intrinsic_sizes) {
-        (Some((_, _, text_engine)), Some(intrinsic_sizes)) => {
-            #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-            {
-                TaffyLayoutEngine.compute_with_intrinsic_size_snapshot_and_text_layout_engine(
-                    &input,
-                    &intrinsic_sizes,
-                    text_engine,
-                )?
-            }
-            #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
-            {
-                let _ = (intrinsic_sizes, text_engine);
-                return Err(StyleLayoutError::UnsupportedProfile {
-                    profile:
-                        "mixed text and replaced intrinsic inputs require the C11.4 fixture feature"
-                            .to_owned(),
-                });
-            }
-        }
+        (Some((_, _, text_engine)), Some(intrinsic_sizes)) => TaffyLayoutEngine
+            .compute_with_intrinsic_size_snapshot_and_text_layout_engine(
+                &input,
+                &intrinsic_sizes,
+                text_engine,
+            )?,
         (Some((_, _, text_engine)), None) => {
             TaffyLayoutEngine.compute_with_text_layout_engine(&input, text_engine)?
         }

@@ -4,7 +4,7 @@
 
 ## 책임 경계
 
-`spinon-image`는 고정 버전 PNG decoder를 호출해 정적 PNG byte slice를 제한 RGBA8로 변환하고, decoder가 제공한 픽셀 크기를 문서 snapshot에 묶어 layout intrinsic-size 입력으로 옮긴다. 호출자는 byte slice를 이미 소유한다. 플랫폼 호스트는 resource request 발행, 로컬/원격 URI 해석·읽기, 비동기 스케줄·취소, 캐시, GPU texture 생성과 해제를 계속 소유한다. 런타임이 이 인터페이스를 호출하거나 플랫폼에서 이미지를 표시한다는 계약은 아니다.
+`spinon-image`는 고정 버전 PNG decoder를 호출해 정적 PNG byte slice를 제한 RGBA8로 변환하고, decoder가 제공한 픽셀 크기를 문서 snapshot에 묶어 layout intrinsic-size 입력으로 옮긴다. 호출자는 byte slice를 이미 소유한다. 플랫폼 호스트는 resource request 발행, 로컬/원격 URI 해석·읽기, 비동기 스케줄·취소, 캐시, GPU texture 생성과 해제를 계속 소유한다. 기본 HTML은 문서 안에 포함한 PNG에 한해 아래의 동기 디코드 경로를 사용한다. 앱의 배치와 표시는 [기본 HTML 계약](0081-c04-12-root-html-default-runtime.md)을 따른다.
 
 이 계약은 [U05.1 계획](../../plan/u05-1-png-decode.md)과 [구현 전 Chrome 비교](./evidence/u05-1-png-precomparison-2026-10-14/README.md)를 함께 따른다. decoder는 [고정 `png` 0.18.1 공식 API](https://docs.rs/png/0.18.1/png/)의 `normalize_to_color8`, `Limits`, frame metadata를 사용한다. decoder의 memory limit은 best-effort이며 호출자 소유 allocation을 제한에 포함하지 않는다([Decoder](https://docs.rs/png/0.18.1/png/struct.Decoder.html), [Reader](https://docs.rs/png/0.18.1/png/struct.Reader.html)). 따라서 구현은 dimensions·output bytes를 별도로 확인한다.
 
@@ -23,6 +23,13 @@ caller-owned PNG bytes ─ request.decode ─ ImageResourceCompletion
                                   │
                                   └─ C14.1 HostDocument → Stylo → Taffy input
 ```
+
+### 문서에 포함된 PNG
+
+`ImageResourceSnapshot::from_inline_png(document, revision, elements)`는 문서에 연결된 각 HTML 이미지의 `src`를 다시 읽는다. `data-url`이 해석한 MIME 형식이 `image/png`인 경우에만 퍼센트 인코딩이나 Base64를 풀고 기존 PNG 디코더에 전달한다. 외부 URI에 접근하지 않는다. 입력 하나가 실패해도 부분 결과를 반환하지 않는다.
+
+- 중복 노드를 거부한다. 각 항목을 디코드하기 전에 개수 제한을 검사하고 결과를 보관하기 전에 RGBA 누적 한도를 검사한다. 임시 디코드 버퍼를 포함한 프로세스 전체 메모리 한도는 아니다.
+- `DecodedImage::shared_rgba8()`는 같은 픽셀을 가리키는 `Arc<[u8]>`를 반환한다. 렌더링 장면을 만들 때 픽셀 배열을 다시 복사하지 않는다. [문서 입력과 두 플랫폼의 실행 근거](evidence/flex-inline-png/README.md)
 
 ### PNG decoder
 
@@ -75,6 +82,7 @@ pixel/byte 크기 산술은 checked 연산으로 계산한다. decoder output과
 | `PngDecoder::decode` | `ImageDecodeError` | byte·dimension·pixel cap, allocation, malformed PNG/checksum, unsupported metadata/output |
 | `ImageRequest::from_document` | `ImageRequestError` | stale/unknown handle, detached node, non-HTML-image, missing/empty/oversized src |
 | `ImageRequest::decode` | `ImageDecodeError` | PNG decode 실패; 성공하면 같은 request를 보존한 `ImageResourceCompletion` 반환 |
+| `ImageResourceSnapshot::from_inline_png` | `ImageSnapshotError` | 잘못된 요청은 `InvalidRequest`, 주소·형식 불일치는 `UnsupportedSource`, 데이터 및 디코드 오류는 `InvalidPng`다. 기존 중복·예산 오류도 전달한다. |
 | `ImageResourceSnapshot::new` | `ImageSnapshotError` | stale source, stale generation, changed src, invalid node, duplicate node, entry/byte cap |
 | resource → layout 변환 | `spinon_layout::LayoutError` | layout snapshot 내부 입력 구성 실패 |
 

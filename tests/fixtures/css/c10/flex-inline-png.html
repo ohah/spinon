@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; background-color:#edf2f7; color:#142a46; }
+    .row { display:flex; width:304px; gap:16px; align-items:baseline; margin-bottom:12px; background-color:white; }
+    .label { width:56px; font-size:40px; line-height:48px; background-color:#a7d6ff; }
+    .text { width:28px; font-size:20px; line-height:24px; background-color:#b5f3dc; }
+    .scaled { width:72px; order:-1; }
+    .last { align-items:last baseline; }
+    .fit { width:96px; height:72px; background-color:#ffe3b4; object-fit:contain; object-position:50% 100%; }
+    .crop { width:48px; height:72px; object-fit:cover; object-position:100% 50%; }
+    .gone { display:none; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div id="natural" class="row">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg==">
+    <div class="label">H</div>
+    <img class="gone" src="data:image/png;base64,invalid">
+  </div>
+  <div id="first" class="row">
+    <div class="text">H H</div>
+    <img class="scaled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg==">
+    <div class="label">H</div>
+  </div>
+  <div id="last" class="row last">
+    <img class="scaled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg==">
+    <div class="text">H H</div>
+    <div class="label">H</div>
+  </div>
+  <div id="objects" class="row">
+    <img class="fit" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAAAb0lEQVR42mOQUHjxHxnbKpxEwUkKq1Bwu0I3Cl6jkIOCLyr4omCGUQsIW1B9+z8ytq3eg4KTquei4PbqOhS8pjoeBV+sdkDBoxYQYcG1c/+Rse219Sg46doEFNx+rRAFr7kWhIIvXjNGwaMWELQAACpsy5/CRaFWAAAAAElFTkSuQmCC">
+    <img class="crop" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg==">
+    <div class="label">H</div>
+  </div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+data-url = "=0.3.2"
 png = "=0.18.1"
 spinon-core = { path = "../spinon-core" }
 spinon-layout = { path = "../spinon-layout" }

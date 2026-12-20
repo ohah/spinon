@@ -1,3 +1,5 @@
+#[path = "flex_tests/images.rs"]
+mod images;
 #[path = "flex_tests/nested.rs"]
 mod nested;
 
@@ -68,17 +70,14 @@ fn scene_with_height(source: &str, height_css_px: f32) -> spinon_render::Runtime
             matches!(node.kind(), spinon_core::HostNodeKind::Element(e) if e.local_name()=="main");
         style.font_family = if is_app { "Noto Sans KR" } else { "Ahem" }.into();
     }
-    let output =
-        spinon_style_to_layout::compute_runtime_style_layout_with_root_html_grid_text_profiles(
-            &snapshot,
-            root,
-            styles,
-            viewport,
-            &input.paragraph_styles,
-            &input.inline_run_styles,
-            &input.engine,
-        )
-        .unwrap();
+    let output = spinon_style_to_layout::compute_root_html_layout_with_resources(
+        &snapshot,
+        root,
+        styles,
+        viewport,
+        input.resources().unwrap(),
+    )
+    .unwrap();
     let current =
         CurrentLayoutInputs::for_host_document(&snapshot, StyleRevision::INITIAL, viewport);
     let scene = build_runtime_render_snapshot(&snapshot, root, &output, current).unwrap();
