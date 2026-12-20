@@ -1,3 +1,6 @@
+#[path = "multi/box_edges.rs"]
+mod box_edges;
+
 use super::*;
 
 const MULTI: &str =
@@ -182,8 +185,8 @@ fn invalid_axis_rejects_the_entire_snapshot() {
         (5, "overflow-x:hidden", "nearest scroll ancestor overflow-x"),
         (8, "height:42px", "sticky box size"),
         (8, "width:122px", "sticky box size"),
-        (10, "margin-left:12px", "margin/padding/border"),
-        (10, "margin-top:auto", "margin/padding/border"),
+        (10, "margin-left:12px", "margin"),
+        (10, "margin-top:auto", "margin"),
     ] {
         let (tree, nodes) = multi_input(EDGES, &[(index, extra)]);
         let err = render(&tree).unwrap_err();

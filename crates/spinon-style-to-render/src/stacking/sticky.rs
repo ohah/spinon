@@ -1,3 +1,4 @@
+mod box_edges;
 mod subtree;
 pub(super) use subtree::StickySubtree;
 
@@ -58,25 +59,12 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         && margin.left == ComputedCssSpacingValue::Auto
         && margin.right == ComputedCssSpacingValue::Auto;
     let auto_start = insets[3].is_some() && margin.left == ComputedCssSpacingValue::Auto;
-    let padding = style.layout_spacing.padding;
     if !is_zero(margin.top)
         || !(is_zero(margin.right) || centered)
         || !is_zero(margin.bottom)
         || !(is_zero(margin.left) || auto_start)
-        || !is_zero(padding.top)
-        || !is_zero(padding.right)
-        || !is_zero(padding.bottom)
-        || !is_zero(padding.left)
-        || style.layout_border.top != 0.0
-        || style.layout_border.right != 0.0
-        || style.layout_border.bottom != 0.0
-        || style.layout_border.left != 0.0
     {
-        return Err(unsupported(
-            node,
-            "margin/padding/border",
-            "nonzero sticky box edges",
-        ));
+        return Err(unsupported(node, "margin", "unsupported sticky margin"));
     }
     if style
         .properties
@@ -164,6 +152,9 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         })?;
     let border = containing_block_edges.border;
     let inner = containing_block_edges.padding;
+    let content_width =
+        containing_block_frame.width - border.left - border.right - inner.left - inner.right;
+    box_edges::validate(node, style, context.output, sticky_frame, content_width)?;
     let containing_block_scroll_ancestors = scroll_ancestors_for_node(
         parent,
         parent_style,

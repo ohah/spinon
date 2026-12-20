@@ -344,11 +344,9 @@ fn horizontal_constraints_use_only_the_horizontal_scroll_range_and_content_edges
 #[test]
 fn right_sticky_limits_auto_margin_to_the_start_edge_and_requires_horizontal_range() {
     for (extra, property) in [
-        (vec![(9, "margin-left:160px")], "margin/padding/border"),
-        (vec![(9, "margin-right:auto")], "margin/padding/border"),
-        (vec![(9, "border-left:2px solid")], "margin/padding/border"),
-        (vec![(9, "padding-right:1px")], "margin/padding/border"),
-        (vec![(9, "right:auto;left:8px")], "margin/padding/border"),
+        (vec![(9, "margin-left:160px")], "margin"),
+        (vec![(9, "margin-right:auto")], "margin"),
+        (vec![(9, "right:auto;left:8px")], "margin"),
         (
             vec![(5, "overflow-x:hidden")],
             "nearest scroll ancestor overflow-x",
@@ -366,6 +364,39 @@ fn right_sticky_limits_auto_margin_to_the_start_edge_and_requires_horizontal_ran
             matches!(error,StyleRenderError::UnsupportedComputedValue{node,property:name,..} if node==nodes[9] && property==name),
             "{extra:?} {error:?}"
         );
+    }
+}
+
+#[test]
+fn right_sticky_keeps_the_border_box_with_one_decorated_side() {
+    for rule in ["border-left:2px solid", "padding-right:1px"] {
+        let (tree, nodes) = right_input(&[(9, rule)]);
+        let mut scene = render(&tree).unwrap();
+        let reference: Value = serde_json::from_str(RIGHT).unwrap();
+        for state in reference["states"].as_array().unwrap() {
+            let offsets = &state["offsets"];
+            scene = scene
+                .with_scroll_offsets(
+                    scene.key().scroll_state_revision(),
+                    &[
+                        (nodes[2], px(&offsets[0]), px(&offsets[1])),
+                        (nodes[5], px(&offsets[2]), px(&offsets[3])),
+                    ],
+                )
+                .unwrap();
+            let frame = scene
+                .boxes()
+                .iter()
+                .find(|b| b.node_id() == nodes[9])
+                .unwrap()
+                .frame_css_px();
+            let expected = &state["frames"]["sticky"];
+            assert_eq!(
+                [frame.x(), frame.y(), frame.width(), frame.height()],
+                [0, 1, 2, 3].map(|i: usize| px(&expected[i])),
+                "{rule} {offsets}"
+            );
+        }
     }
 }
 

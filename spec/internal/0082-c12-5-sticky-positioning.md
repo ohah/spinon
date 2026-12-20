@@ -16,7 +16,7 @@ C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한
 - 각 고정 블록의 계산값은 `position:sticky`이며 `top`, `bottom`, `left`, `right` 중 한 방향 이상이 음수를 포함한 유한한 절대 길이 또는 백분율이어야 한다. 지정하지 않은 방향은 `auto`다.
 - 고정 블록의 부모는 static, relative 또는 sticky 블록이며 sticky box는 in-flow layout frame을 유지한다. 부모의 used border/padding은 허용하며 하한은 부모 border-box가 아닌 content edge다. 선택한 축의 양 끝 두께, 합, 콘텐츠 크기는 finite·nonnegative여야 하고 content box가 sticky box보다 작거나 뒤집히면 fail closed한다.
 - 가장 가까운 스크롤 조상의 해당 축은 `auto` 또는 `scroll`이고 이동 범위가 양수여야 한다. 좌우는 `overflow-x`, 위아래는 `overflow-y`를 검사한다. 바깥 조상의 스크롤은 블록과 기준선을 함께 이동시킨다. 가장 가까운 조상의 스크롤은 블록의 정상 위치에만 반영한다.
-- 오른쪽을 지정하면 `margin-left:auto`를 허용한다. 좌우를 함께 지정하면 수평 여백을 모두 `auto`로 설정해 가운데 정렬할 수도 있다. 그 외 고정 상자의 여백과 패딩, 테두리는 0이어야 하며 containing block과 scrollport 안에 들어갈 수 있는 크기여야 한다. 모든 coordinate, offset, used edge, sum과 result는 finite CSS px여야 한다.
+- 오른쪽을 지정하면 `margin-left:auto`를 허용한다. 좌우를 함께 지정하면 수평 여백을 모두 `auto`로 설정해 가운데 정렬할 수도 있다. 그 외 고정 상자의 여백은 0이어야 하며 containing block과 scrollport 안에 들어갈 수 있는 크기여야 한다. 모든 coordinate, offset, used edge, sum과 result는 finite CSS px여야 한다.
 - 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root다. 양 축 overflow는 visible 또는 clip을 허용하고, static·relative 자손은 auto 또는 scroll도 허용한다. 자손의 position은 static, relative 또는 sticky여야 한다. 일반 블록 자손의 스크롤 영역 안에 또 다른 고정 요소를 둘 수 있다. 텍스트는 제외한다.
 - normal frame, containing-block frame, nearest scrollport, current `ScrollStateRevision`이 하나의 동일한 snapshot에 속해야 한다. 일부 box·clip·hit-test만 새 revision으로 게시하지 않는다.
 
@@ -39,6 +39,12 @@ C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한
 [`RuntimeStickyConstraint`](../../crates/spinon-render/src/runtime/scroll/sticky/constraint.rs)는 음수인 `inset`을 그대로 보존한다. 고정 기준선이 스크롤 영역 바깥으로 나가도 부모 콘텐츠 경계와 입력·그리기의 잘림 영역은 유지한다. [비교 조건과 실행 근거](../../plan/c12-5-sticky-negative.md)를 따른다.
 
 검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_negative_fixture`는 백분율 고정과 같은 수명·출력 버퍼·시간 제한·오류 규칙을 따른다. 고정 경로와 함께 Android는 `spinon_c125_negative`, iOS는 `--spinon-c125-negative`를 지정한다. `spinonC125SetNegative()`로 음수 거리를 적용한다. 앱은 `descendant_matrix`와 `negative_matrix`가 모두 `passed`인지 확인한다. [두 앱의 실행 근거](./evidence/c12-5-sticky-negative-2026-12-20/README.md)는 마지막 장면의 잘림 경계, 보이는 면적과 Android PixelCopy 및 iOS 합성 전 Metal 표본을 포함한다.
+
+## 고정 상자의 패딩과 테두리
+
+[고정 상자 예제](../../tests/fixtures/css/c12/position-sticky-box-edges.html)에서 위치를 제한할 때는 테두리 바깥 크기를 쓴다. 고정 상자의 패딩과 테두리는 그 안의 자식 위치에 반영한다. 스크롤 영역의 고정 기준선에 다시 더하지 않는다. 백분율 패딩은 위아래도 부모 콘텐츠 너비 기준이다. 불투명 단색 실선의 두께와 색은 기존 그리기 경로를 사용한다.
+
+[두께 검증](../../crates/spinon-style-to-render/src/stacking/sticky/box_edges.rs)은 계산된 면별 값과 배치에 사용한 값이 일치하는지 확인한다. 비유한 두께, 음수, 테두리 색 누락, 두께의 합이 바깥 크기를 넘는 경우에는 스냅샷을 거부한다. [비교 조건과 오차 범위](../../plan/c12-5-sticky-box-edges.md)는 패딩을 포함한 크기를 지정하는 경우와 콘텐츠 크기를 지정하는 경우를 모두 다룬다.
 
 ## 계산 및 scroll snapshot
 

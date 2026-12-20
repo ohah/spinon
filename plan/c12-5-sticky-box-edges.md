@@ -26,5 +26,5 @@ Chrome 159, 360×260 CSS px, DPR 1에서 [독립 검사](../tools/css-reference/
 ## 진행
 
 - [x] Chrome 주 장면과 추가 조건의 기준을 고정했다.
-- [ ] Rust에서 고정 상자와 자손의 위치·입력·테두리를 검증한다.
+- [x] [Rust 비교](../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/multi/box_edges.rs)에서 27개 상태의 위치와 입력 대상, 면별 색과 두께, 추가 10개 조건과 잘못된 두께의 거부를 확인했다.
 - [ ] Android 에뮬레이터와 iOS 시뮬레이터에서 주 장면을 비교한다. 마지막 표면의 (39,100)과 (107,106)은 각각 보라색과 파란색이어야 한다.
