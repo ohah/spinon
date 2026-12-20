@@ -27,4 +27,4 @@
 
 - [x] Chrome 주 장면과 추가 조건의 기준을 고정했다.
 - [x] [Rust](../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/multi.rs)에서 상자 216개, 입력 대상 864곳과 추가 위치 96개를 확인했다.
-- [ ] Android 에뮬레이터와 iOS 시뮬레이터에서 주 장면을 비교한다. 표면의 (32,82)와 (50,85)는 각각 파란색과 빨간색이어야 한다.
+- [x] [Android 에뮬레이터와 iOS 시뮬레이터](../spec/internal/evidence/c12-5-sticky-negative-2026-12-20/README.md)에서 주 장면을 비교했다. 표면의 (32,82)와 (50,85)는 각각 파란색과 빨간색이었다.

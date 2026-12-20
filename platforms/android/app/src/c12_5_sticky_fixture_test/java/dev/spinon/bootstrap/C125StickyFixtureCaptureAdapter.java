@@ -57,6 +57,9 @@ final class C125StickyFixtureCaptureAdapter {
     private static final List<SurfaceViewPixelCapture.Sample> PERCENT = List.of(
             new SurfaceViewPixelCapture.Sample("percent-grandchild", 141, 126),
             new SurfaceViewPixelCapture.Sample("percent-sticky", 173, 129));
+    private static final List<SurfaceViewPixelCapture.Sample> NEGATIVE = List.of(
+            new SurfaceViewPixelCapture.Sample("negative-grandchild", 32, 82),
+            new SurfaceViewPixelCapture.Sample("negative-sticky", 50, 85));
 
     private C125StickyFixtureCaptureAdapter() {}
 
@@ -76,6 +79,7 @@ final class C125StickyFixtureCaptureAdapter {
             boolean inner,
             boolean multi,
             boolean percent,
+            boolean negative,
             String drawReport,
             long generation,
             long presentationSequence,
@@ -84,11 +88,11 @@ final class C125StickyFixtureCaptureAdapter {
             BooleanSupplier sourceIsCurrent,
             Consumer<String> status
     ) {
-        List<SurfaceViewPixelCapture.Sample> samples = percent ? PERCENT : multi ? MULTI : inner ? INNER : scroller ? SCROLLER : nested ? NESTED : right ? RIGHT : left ? LEFT
+        List<SurfaceViewPixelCapture.Sample> samples = negative ? NEGATIVE : percent ? PERCENT : multi ? MULTI : inner ? INNER : scroller ? SCROLLER : nested ? NESTED : right ? RIGHT : left ? LEFT
                 : bottom ? BOTTOM : siblings ? SIBLINGS : descendants ? DESCENDANTS : SAMPLES;
-        String boxes = inner ? "19" : (percent || multi || bottom) ? "17" : siblings ? "18" : (descendants || left || right || nested || scroller) ? "16" : "13";
-        String revision = (percent || multi || inner) ? "26" : (scroller || nested) ? "22" : (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5";
-        String offset = (percent || multi) ? "241,163" : inner ? "0,96;36,30" : scroller ? "0,96;36,10" : right ? "140,0" : left ? "112,0" : (siblings || bottom || nested) ? "0,96" : descendants ? "0,160" : "0,212";
+        String boxes = inner ? "19" : (negative || percent || multi || bottom) ? "17" : siblings ? "18" : (descendants || left || right || nested || scroller) ? "16" : "13";
+        String revision = (negative || percent || multi || inner) ? "26" : (scroller || nested) ? "22" : (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5";
+        String offset = negative ? "312,192" : (percent || multi) ? "241,163" : inner ? "0,96;36,30" : scroller ? "0,96;36,10" : right ? "140,0" : left ? "112,0" : (siblings || bottom || nested) ? "0,96" : descendants ? "0,160" : "0,212";
         String drawGeneration = field(drawReport, "generation=");
         String scrollRevision = field(drawReport, "scroll_state_revision=");
         String reportedSurface = field(drawReport, "surface_texture=");
@@ -180,11 +184,11 @@ final class C125StickyFixtureCaptureAdapter {
         if ("sticky-grandchild".equals(id) || "bottom-grandchild".equals(id) || "left-grandchild".equals(id) || "right-grandchild".equals(id)
                 || "nested-grandchild".equals(id) || "scroller-grandchild".equals(id)
                 || "inner-grandchild".equals(id)) return new int[]{51, 85, 221, 255};
-        if ("multi-grandchild".equals(id) || "percent-grandchild".equals(id)) return new int[]{51, 85, 221, 255};
+        if ("multi-grandchild".equals(id) || "percent-grandchild".equals(id) || "negative-grandchild".equals(id)) return new int[]{51, 85, 221, 255};
         if ("inner-mark".equals(id)) return new int[]{18, 170, 136, 255};
         if ("scroller-sibling".equals(id)) return new int[]{255, 184, 51, 255};
         if ("sticky-parent".equals(id) || "bottom-sticky".equals(id) || "left-sticky".equals(id) || "right-sticky".equals(id)
-                || "nested-sticky".equals(id) || "multi-sticky".equals(id) || "percent-sticky".equals(id)) return new int[]{219, 51, 68, 255};
+                || "nested-sticky".equals(id) || "multi-sticky".equals(id) || "percent-sticky".equals(id) || "negative-sticky".equals(id)) return new int[]{219, 51, 68, 255};
         if ("section-after".equals(id)) return new int[]{204, 221, 238, 255};
         return null;
     }

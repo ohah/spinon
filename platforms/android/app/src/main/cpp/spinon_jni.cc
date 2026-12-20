@@ -1613,14 +1613,15 @@ extern "C" JNIEXPORT jbyteArray JNICALL
 Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeEvalC125StickyFixture(
     JNIEnv *env, jclass, jlong host_handle, jboolean descendants, jboolean siblings,
     jboolean bottom, jboolean left, jboolean right, jboolean nested, jboolean scroller, jboolean inner,
-    jboolean multi, jboolean percent) {
+    jboolean multi, jboolean percent, jboolean negative) {
   auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(
       static_cast<uintptr_t>(host_handle));
 #if defined(SPINON_ENABLE_C125_STICKY_FIXTURE_TEST) && \
     SPINON_ENABLE_C125_STICKY_FIXTURE_TEST
   std::array<char, 32768> output{};
   const auto evaluate =
-      percent ? spinon_runtime_gpu_host_eval_c12_5_sticky_percent_fixture
+      negative ? spinon_runtime_gpu_host_eval_c12_5_sticky_negative_fixture
+      : percent ? spinon_runtime_gpu_host_eval_c12_5_sticky_percent_fixture
       : multi ? spinon_runtime_gpu_host_eval_c12_5_sticky_multi_fixture
       : inner ? spinon_runtime_gpu_host_eval_c12_5_sticky_inner_fixture
       : scroller ? spinon_runtime_gpu_host_eval_c12_5_sticky_scroller_fixture
@@ -1653,6 +1654,7 @@ Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeEvalC125StickyFixture(
   (void)inner;
   (void)multi;
   (void)percent;
+  (void)negative;
   return ToByteArray(env, "status=-1 C12.5 fixture-test feature is off");
 #endif
 }

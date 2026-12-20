@@ -22,6 +22,7 @@ pub(in crate::runtime_gpu) enum StickyScene {
     Inner,
     Multi,
     Percent,
+    Negative,
 }
 
 impl RuntimeGpuHost {
@@ -283,6 +284,7 @@ impl RuntimeGpuHost {
             "inner_matrix": if scene == StickyScene::Inner { "passed" } else { "skipped" },
             "multi_matrix": if scene == StickyScene::Multi { "passed" } else { "skipped" },
             "percent_matrix": if scene == StickyScene::Percent { "passed" } else { "skipped" },
+            "negative_matrix": if scene == StickyScene::Negative { "passed" } else { "skipped" },
             "bottom_matrix": if scene == StickyScene::Bottom { "passed" } else { "skipped" },
             "sibling_matrix": if scene == StickyScene::Siblings { "passed" } else { "skipped" },
             "descendant_matrix": if scene != StickyScene::Base { "passed" } else { "skipped" },

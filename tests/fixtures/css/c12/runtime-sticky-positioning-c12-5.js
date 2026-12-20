@@ -125,6 +125,7 @@ globalThis.spinonC125SetInner = function () {
 
 globalThis.spinonC125SetMulti = () => c125SetEdges('top:8px;bottom:12px;left:8px;right:8px;');
 globalThis.spinonC125SetPercent = () => c125SetEdges('top:25%;bottom:50%;left:25%;right:25%;');
+globalThis.spinonC125SetNegative = () => c125SetEdges('top:-12px;bottom:-12px;left:-25%;right:-18px;');
 
 function c125SetEdges(insets) {
   c125SetHorizontal(true);

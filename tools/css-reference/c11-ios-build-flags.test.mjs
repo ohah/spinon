@@ -111,6 +111,7 @@ test('C12.5 고정 장면 검사는 두 시뮬레이터 빌드 경로에서 설�
     /spinon_runtime_gpu_host_eval_c12_5_sticky_inner_fixture\(/,
     /spinon_runtime_gpu_host_eval_c12_5_sticky_multi_fixture\(/,
     /spinon_runtime_gpu_host_eval_c12_5_sticky_percent_fixture\(/,
+    /spinon_runtime_gpu_host_eval_c12_5_sticky_negative_fixture\(/,
   ];
   for (const enabled of ['0', '1']) {
     const result = preprocessFfiHeader({
