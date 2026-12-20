@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference, inheritedReference, suppressedReference, rootReference, verifyDisplaySteps, verifyRootSteps, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
+  reference, inheritedReference, suppressedReference, rootReference, semanticReference, verifyDisplaySteps, verifyRootSteps, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 
 test('추가 표면 입력은 고정 행렬을 유지하며 Chrome에서 확인한 세 요소를 숨긴다', async () => {
@@ -18,6 +18,43 @@ test('추가 표면 입력은 고정 행렬을 유지하며 Chrome에서 확인�
   assert.throws(() => verifyMultipleHiddenInput(modified), /JavaScript/);
   extra.sha256 = matrix.inventory.sha256;
   assert.throws(() => verifyMultipleHiddenInput(matrix), /Chrome 입력/);
+});
+
+test('구조 요소의 이름, 입력 해시, 세 표본과 허용 상태를 확인한다', async () => {
+  const matrix = await buildC124RuntimeMatrix();
+  verifyMultipleHiddenInput(matrix);
+  const item = matrix.additionalSurfaceCases[4];
+  assert.deepEqual(item.nodeIds, ['main', 'section', 'header', 'article', 'nav', 'aside', 'footer']);
+  assert.deepEqual(semanticReference.hits, [['article'], ['footer'], [], [], []]);
+  for (const mutate of [
+    (scene) => { scene.source = scene.source.replace('createElement("section")', 'createElement("div")'); },
+    (scene) => { scene.sha256 = matrix.inventory.sha256; },
+    (scene) => { scene.expected.kind = 'css-rejection'; },
+    (scene) => { scene.transitions = ['']; },
+    (scene) => scene.nodeIds.reverse(),
+    (scene) => scene.samples.pop(),
+    (scene) => { scene.samples[2].rgba[0] = 255; },
+    (scene) => { scene.samples[1].xCssPx++; },
+  ]) {
+    const copy = structuredClone(matrix);
+    mutate(copy.additionalSurfaceCases[4]);
+    assert.throws(() => verifyMultipleHiddenInput(copy));
+  }
+});
+
+test('일곱 구조 요소의 프레임과 명시적으로 표시한 두 자식의 순서를 검증한다', () => {
+  const rects = [[0, 0, 320, 240], [10, 10, 235, 90], ...semanticReference.nodes.map(([, rect]) => rect)];
+  const frames = rects.map(([x, y, width, height], i) =>
+    `${i}:node=${i + 1},x=${x},y=${y},width=${width},height=${height}`);
+  const line = 'SPINON_C124_MULTIPLE_HIDDEN run_id=semantic status=0 layout=ready frames=['
+    + frames.join(';') + '] paint=[0:1,1:2,2:6,3:9]';
+  const verify = (input) => verifyMultipleHiddenLayout(input, 'semantic', semanticReference);
+  assert.equal(verify(line).frames.length, 9);
+  for (const invalid of [
+    line.replace('2:6,3:9', '2:9,3:6'), line.replace('2:6', '2:7'),
+    line.replace('width=180', 'width=0'), line.replace('node=4', 'node=3'),
+    line.replace('run_id=semantic', 'run_id=other'), line + '\n' + line,
+  ]) assert.throws(() => verify(invalid));
 });
 
 test('가시성 상속의 JavaScript, 장면 순서와 두 표본을 고정한다', async () => {

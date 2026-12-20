@@ -165,11 +165,11 @@ fn empty_hidden_root_keeps_frame_validation() {
 }
 
 #[test]
-fn non_div_root_is_still_rejected() {
+fn unsupported_root_is_still_rejected() {
     let (input, nodes) = runtime_inputs_with_elements(
         &[&format!("{ROOT};visibility:hidden")],
         &[None],
-        &["section"],
+        &["span"],
         &[HTML],
         &[],
     );

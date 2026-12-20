@@ -26,14 +26,14 @@ C12.4는 기존 layout frame 위에 CSS paint 순서를 적용한다. 레이아�
 - C12.2/C12.3 containing-block 검증과 C10.3.5 Flex absolute-child static position 및 paint-order 규칙.
 - transparent 또는 기존 runtime profile이 paint할 수 있는 완전 불투명 단색 배경. 기존 frame·paint·revision 오류는 계속 원자적으로 거부한다.
 
-텍스트/inline fragment, float, table, Grid, replaced element, `display:contents`, sticky, pseudo-element, top layer는 이 단계의 성공 입력이 아니다. 계산된 `visibility:hidden`에는 [HTML div와 자식 요소의 제한 조건](../spec/internal/0058-c12-4-stacking-context.md)을 적용한다. 자식이 없거나 모든 직접 자식이 요소여야 한다. `collapse`는 거부한다. 요소-only layout/paint 경계 밖의 장면은 node·source·property를 식별해 실패해야 한다. 이는 최종 웹 호환 목표를 줄이지 않으며, 미구현 범위를 지원처럼 표시하지 않기 위한 단계 경계다.
+텍스트/inline fragment, float, table, Grid, replaced element, `display:contents`, sticky, pseudo-element, top layer는 이 단계의 성공 입력이 아니다. 계산된 `visibility:hidden`에는 [HTML 이름과 자식 요소의 제한 조건](../spec/internal/0058-c12-4-stacking-context.md)을 적용한다. 자식이 없거나 모든 직접 자식이 요소여야 한다. `collapse`는 거부한다. 요소-only layout/paint 경계 밖의 장면은 node·source·property를 식별해 실패해야 한다. 이는 최종 웹 호환 목표를 줄이지 않으며, 미구현 범위를 지원처럼 표시하지 않기 위한 단계 경계다.
 
 ### 혼합 profile 입력 계약
 
 - 한 document root에 Block·Flex·absolute·fixed box가 섞인 경우에도 Stylo가 한 번 계산한 `RuntimeBlockFlexStackingV1` snapshot과 같은 style/environment revision의 Taffy layout만 입력으로 받는다. 별도 Block/Flex snapshot 합성이나 이전 profile의 cache 재사용은 금지한다. 새 profile은 증거가 생길 때까지 매번 전체 cascade를 계산한다.
 - computed snapshot에는 Stylo에서 복사한 `z-index:auto|integer`와 `visibility:visible|hidden|collapse` typed value를 보관한다. 첫 구현은 Stylo 0.22.0의 고정 의존성 소스에서 accessor와 정수 표현을 확인한다. raw CSS 값을 다시 파싱하지 않는다. 장면 생성 전에 계산된 가시성과 [투명도 제한](c12-4-opacity-profile-boundary.md)을 확인한다.
 - 허용 CSS 선언은 현재 runtime Block positioning 및 Flex layout/paint/registered-property profile의 속성 합집합에 `z-index`, `visibility`, `opacity`를 추가한 명시적 allowlist다. `background-color`는 기존 runtime paint 제한을 유지한다. 이 profile은 CSS `@layer` statement/block, `@property`, 사용자 지정 속성, inline/author cascade, specificity와 `!important`를 Stylo가 계산하게 한다. `@media`, `@supports`, nested style rule, 외부 stylesheet, 알 수 없는 at-rule은 거부한다. 미지원 declaration은 selector에서 이기지 않았더라도 보수적으로 source 단계에서 거부한다.
-- 루트를 포함해 배치되는 HTML div의 `visibility:hidden`은 자손에게 상속된다. 숨긴 요소는 프레임과 쌓임 맥락을 유지하고 그리기와 입력 대상에서 빠진다. 배치되는 자손에 `visible`을 지정하면 다시 보인다. 자신이나 조상이 `display:none`이면 하위 트리 전체의 내부 프레임은 0이어야 하고 그리기와 입력에서 빠진다. 직접 텍스트 자식이 있는 숨김 요소와 `collapse`는 거부한다.
+- 루트를 포함해 배치되는 [HTML 구조 요소](c12-4-semantic-visibility.md)와 div의 `visibility:hidden`은 자손에게 상속된다. 숨긴 요소는 프레임과 쌓임 맥락을 유지하고 그리기와 입력 대상에서 빠진다. 배치되는 자손에 `visible`을 지정하면 다시 보인다. 자신이나 조상이 `display:none`이면 하위 트리 전체의 내부 프레임은 0이어야 하고 그리기와 입력에서 빠진다. 직접 텍스트 자식이 있는 숨김 요소와 `collapse`는 거부한다.
 - profile의 `display`는 `block|flow-root|flex|none`, `position`은 `static|relative|absolute|fixed`만 허용한다. `order`는 direct in-flow Flex item 순서에만 쓰며 HostDocument 순서는 바꾸지 않는다. `z-index`는 computed typed 값을 사용한다. 일반 static Block의 `z-index`와 Flex item이 아닌 static descendant에는 stack-level 효과를 주지 않는다.
 - Block positioning의 viewport-root margin 동작은 C12.2/3 profile과 같이 유지한다. nonzero root margin을 Flex 전용 profile처럼 새로 금지하지 않는다. 일반 Block auto margin과 direct in-flow Flex item auto margin은 각 기존 layout 규칙을 따른다.
 - 새 paint builder만 별도로 `Vec::try_reserve` 실패와 `u32` paint-order 변환 실패를 전체 scene 오류로 반환한다. 이 계약은 Rust의 모든 infallible allocator 호출이 OOM을 복구한다는 보장은 하지 않는다. traversal은 반복형으로 작성해 입력 깊이에 따른 call-stack overflow를 피한다.
@@ -122,6 +122,7 @@ WPT 의미 후보는 upstream commit `c999c58338ee1d223df5ad62e48be1202ced0d37`�
 
 - [x] **2026-12 빈 div 가시성** — 레이아웃 유지와 페인트·입력 제외, 투명도 프로필 경계, 양 플랫폼 복구를 [같은 입력으로 확인](../spec/internal/evidence/c12-4-visibility-hidden-empty-leaf-runtime-2026-12-18/mobile-verification-2026-12-20.md)했다.
 
+- [x] **HTML 구조 요소의 가시성** — [일곱 요소의 상속과 재표시](../spec/internal/evidence/c12-4-semantic-visibility-2026-12-20/README.md)를 확인했다.
 - [x] **루트의 가시성** — [그리기 요소가 4개, 0개, 1개로 바뀐 장면](../spec/internal/evidence/c12-4-root-visibility-2026-12-20/README.md)에서 루트의 배치 크기를 보존했다.
 - [x] **배치 제외와 재표시** — 같은 문서에서 부모를 `none → block → none`으로 바꾸고 [프레임과 그리기 순서, 마지막 표면](../spec/internal/evidence/c12-4-display-suppression-2026-12-20/README.md)을 비교했다.
 - [x] **가시성 상속** — [상속과 재표시, 쌓임 순서](../spec/internal/evidence/c12-4-inherited-visibility-2026-12-20/README.md)를 비교했다.

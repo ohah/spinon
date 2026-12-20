@@ -351,7 +351,7 @@ pub(super) fn has_draw_command(
 }
 
 #[test]
-fn hidden_visibility_only_admits_html_div_candidates() {
+fn hidden_visibility_rejects_inline_replaced_and_control_elements() {
     for candidate_name in ["span", "img", "input"] {
         let (input, _) = runtime_inputs_with_elements(
             &[
@@ -370,7 +370,7 @@ fn hidden_visibility_only_admits_html_div_candidates() {
                 &input.output,
                 input.current,
             )
-            .expect_err("non-div HTML elements are outside the C12.4 hidden-leaf slice"),
+            .expect_err("인라인·대체 요소와 입력 컨트롤은 숨김 지원 범위 밖입니다"),
         );
     }
 }

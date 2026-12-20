@@ -20,7 +20,7 @@ import {
 } from './compare-c12-4-ios-metal-surface-pixels.mjs';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference as extraReference, inheritedReference, suppressedReference, rootReference, verifyDisplaySteps, verifyRootSteps,
+  reference as extraReference, inheritedReference, suppressedReference, rootReference, semanticReference, verifyDisplaySteps, verifyRootSteps,
   verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 
@@ -102,7 +102,7 @@ async function main() {
   const fixtureHash = sha256(fixturePath);
   const matrix = await buildC124RuntimeMatrix();
   const extra = verifyMultipleHiddenInput(matrix);
-  const [, inherited, suppressed, root] = matrix.additionalSurfaceCases;
+  const [, inherited, suppressed, root, semantic] = matrix.additionalSurfaceCases;
   assert.equal(matrix.summary.cases, 26);
   assert.equal(matrix.summary.nodes, 77);
   assert.equal(matrix.summary.expectedSupported, 22);
@@ -220,6 +220,11 @@ async function main() {
   });
   const result = {
     ...comparison,
+    semantic: {
+      fixtureSha256: semantic.sha256,
+      chromium: semanticReference.chromium,
+      ...verifyMultipleHiddenLayout(fullLog, perCaseRunIDs[semantic.id], semanticReference),
+    },
     root: {
       fixtureSha256: root.sha256,
       chromium: rootReference.chromium,
@@ -260,7 +265,7 @@ async function main() {
     perCaseRunIDs,
     limitations: [
       'iOS Simulator 결과이며 실제 iPhone GPU 결과가 아니다.',
-      'Flex 8개와 단일 숨김·다중 숨김·가시성 상속·배치 억제 각 한 표본을 비교했다.',
+      'Flex 8개와 단일 숨김·다중 숨김·가시성 상속·배치 억제·루트·구조 요소 각 한 표본을 비교했다.',
       'WPT 적합성 판정, 전체 C12.4 scene, 전체 CSS 지원을 의미하지 않는다.',
     ],
   };

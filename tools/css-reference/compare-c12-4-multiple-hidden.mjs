@@ -18,12 +18,25 @@ export const rootReference = JSON.parse(readFileSync(
   new URL('../../tests/fixtures/css/references/c12-4-root-visibility.json', import.meta.url), 'utf8',
 ));
 
+export const semanticReference = JSON.parse(readFileSync(
+  new URL('../../tests/fixtures/css/references/c12-4-semantic-visibility.json', import.meta.url), 'utf8',
+));
+
 export function verifyMultipleHiddenInput(matrix) {
-  const [extra, inherited, suppressed, root] = matrix.additionalSurfaceCases;
-  assert.equal(matrix.additionalSurfaceCases.length, 4);
+  const [extra, inherited, suppressed, root, semantic] = matrix.additionalSurfaceCases;
+  assert.equal(matrix.additionalSurfaceCases.length, 5);
   assert.equal(suppressed.id, 'suppressed-visibility');
   assert.equal(suppressed.sha256, suppressedReference.fixtureSha256);
   const digest = (value) => createHash('sha256').update(value).digest('hex');
+  assert.equal(semantic.id, 'semantic-visibility');
+  assert.equal(semantic.sha256, semanticReference.fixtureSha256);
+  assert.equal(digest(semantic.source), semanticReference.mobileSourceSha256);
+  assert.equal(semantic.transitions, undefined);
+  assert.deepEqual(semantic.expected, { kind: 'supported' });
+  assert.deepEqual(semantic.nodeIds, semanticReference.nodes.map(([id]) => id));
+  assert.deepEqual(semantic.samples, semanticReference.samples.map(({ sampleId, xPixel, yPixel, rgba }) => ({
+    id: sampleId, xCssPx: xPixel - matrix.stage.x, yCssPx: yPixel - matrix.stage.y, rgba,
+  })));
   assert.equal(root.id, 'root-visibility');
   assert.equal(root.sha256, rootReference.fixtureSha256);
   assert.equal(digest(root.source), rootReference.mobileSourceSha256);
@@ -59,13 +72,17 @@ export function verifyMultipleHiddenInput(matrix) {
 }
 
 export function verifyMultipleHiddenLayout(log, runID, expected = reference) {
-  assert.ok(expected === reference || expected === inheritedReference);
+  const orders = new Map([
+    [reference, [0, 1, 2, 5]],
+    [inheritedReference, [0, 1, 2, 5, 6]],
+    [semanticReference, [0, 1, 5, 8]],
+  ]);
+  assert.ok(orders.has(expected));
   const marker = 'SPINON_C124_MULTIPLE_HIDDEN run_id=' + runID + ' ';
   const lines = log.split(/\r?\n/).filter((line) => line.includes(marker));
   assert.equal(lines.length, 1, '실행별 다중 숨김 레이아웃 기록이 하나여야 합니다.');
   const result = lines[0].split(marker)[1].trim();
-  const order = expected === inheritedReference ? [0, 1, 2, 5, 6] : [0, 1, 2, 5];
-  return verifyFrameRecord(result, stageRects(expected.nodes), order);
+  return verifyFrameRecord(result, stageRects(expected.nodes), orders.get(expected));
 }
 
 export function verifyDisplaySteps(log, runID) {

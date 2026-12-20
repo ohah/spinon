@@ -243,7 +243,11 @@ fn validate_hidden_visibility(
             && matches!(
                 document_node.kind(),
                 HostNodeKind::Element(element)
-                    if element.namespace() == HTML_NAMESPACE && element.local_name() == "div"
+                    if element.namespace() == HTML_NAMESPACE
+                        && matches!(
+                            element.local_name(),
+                            "div" | "main" | "section" | "article" | "aside" | "nav" | "header" | "footer"
+                        )
             )
     });
     let has_only_elements = document.children(handle).is_some_and(|mut children| {
@@ -260,7 +264,7 @@ fn validate_hidden_visibility(
         return Err(StyleRenderError::UnsupportedComputedValue {
             node,
             property: "visibility",
-            value: "hidden requires an HTML div with only element children in RuntimeBlockFlexStackingV1"
+            value: "RuntimeBlockFlexStackingV1의 숨김은 요소 자식만 가진 HTML div, main, section, article, aside, nav, header, footer에 한정합니다"
                 .to_owned(),
         });
     }

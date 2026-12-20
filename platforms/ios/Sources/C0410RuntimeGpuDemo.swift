@@ -12039,6 +12039,7 @@ private struct C124MetalPixelCase {
 
     var expectedRGBA: String {
 #if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+        if matrixID == "semantic-visibility" { return "#16a085ff" }
         if matrixID == "root-visibility" { return "#cc3377ff" }
         if matrixID == "suppressed-visibility" { return "#ff8800ff" }
         if matrixID == "inherited-visibility" { return "#00bbaaff" }
@@ -12061,6 +12062,7 @@ private struct C124MetalPixelCase {
             || fields == ["matrix", "inherited-visibility"]
             || fields == ["matrix", "suppressed-visibility"]
             || fields == ["matrix", "root-visibility"]
+            || fields == ["matrix", "semantic-visibility"]
         let flexCase: (direction: String, blueOrder: Int, redOrder: Int)? = {
             guard fields.count == 3,
                   ["row", "row-reverse", "column", "column-reverse"].contains(String(fields[0])),

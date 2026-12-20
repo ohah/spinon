@@ -30,6 +30,8 @@ mod c12_4_inherited_visibility;
 mod c12_4_multiple_hidden;
 #[path = "tests/c12_4_root_visibility.rs"]
 mod c12_4_root_visibility;
+#[path = "tests/c12_4_semantic_visibility.rs"]
+mod c12_4_semantic_visibility;
 #[path = "tests/c12_4_visibility_hidden.rs"]
 mod c12_4_visibility_hidden;
 #[path = "tests/c12_4_visibility_hidden_profiles.rs"]
