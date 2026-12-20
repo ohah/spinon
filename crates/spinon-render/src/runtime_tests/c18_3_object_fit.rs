@@ -68,6 +68,21 @@ fn image_object_style_is_revision_bound_and_can_use_a_different_frame_size() {
     .unwrap();
     assert!(scene.with_images(vec![image.clone()]).is_ok());
 
+    let side = super::super::RuntimeBorderSide::new(1., RuntimePaint::None).unwrap();
+    let border = super::super::RuntimeBorder::new(side, side, side, side);
+    let bordered = RuntimeRenderSnapshot::new(
+        render_key,
+        CssSize::new(8., 8.).unwrap(),
+        vec![scene.boxes()[0].with_border(border)],
+    )
+    .unwrap();
+    assert!(matches!(
+        bordered.with_images(vec![image.clone()]),
+        Err(RuntimeRenderError::UnsupportedImageBorder(id)) if id == node
+    ));
+    let image = image.with_content_insets_css_px(1., 1., 1., 1.).unwrap();
+    assert!(bordered.with_images(vec![image.clone()]).is_ok());
+
     render_key = RuntimeRenderKey::new(
         document.generation(),
         document.document_revision(),
@@ -173,4 +188,25 @@ fn image_object_geometry_rejects_zero_and_unrepresentable_results() {
         image.object_rect_css_px(CssRect::new(0.0, 0.0, 0.0, 12.0).unwrap()),
         Err(RuntimeRenderError::InvalidImageGeometry(node)) if node == NodeId::new(7).unwrap()
     ));
+}
+
+#[test]
+fn image_edges_follow_the_frame_and_validate_css_lengths() {
+    let image = image_with_style("fill", "50% 50%");
+    for bad in [-1., f32::NAN, f32::INFINITY, f32::MAX] {
+        assert!(matches!(
+            image.clone().with_content_insets_css_px(0., bad, 0., bad),
+            Err(RuntimeRenderError::InvalidImageGeometry(_))
+        ));
+    }
+    let image = image.with_content_insets_css_px(1.5, 2., 3., 4.5).unwrap();
+    for (x, y) in [(12., 32.), (-30., -41.)] {
+        let frame = CssRect::new(x, y, 30., 20.).unwrap();
+        let expected = CssRect::new(x + 4.5, y + 1.5, 23.5, 15.5).unwrap();
+        assert_eq!(image.content_rect_css_px(frame), Ok(expected));
+        assert_eq!(image.object_rect_css_px(frame), Ok(expected));
+    }
+    let empty = CssRect::new(0., 0., 6.5, 8.).unwrap();
+    assert_eq!(image.content_rect_css_px(empty).unwrap().width(), 0.);
+    assert!(image.object_rect_css_px(empty).is_err());
 }

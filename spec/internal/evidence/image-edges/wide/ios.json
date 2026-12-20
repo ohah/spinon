@@ -1,0 +1,20 @@
+{
+  "device": "iPhone 17 Pro, iOS 26.2 Simulator",
+  "screen": [
+    1206,
+    2622
+  ],
+  "scale": 3,
+  "origin": [
+    0,
+    186
+  ],
+  "artifact": "SpinonBootstrap",
+  "inputSha256": "41b7bfb3f5ac4ec788c2dfecaadd9cd135303c9f6ff9350b63e86fdfcf3954ac",
+  "captureSha256": "fde8ad39b312bf1a8842c4b5e1fbfd8c7e3cb40816dbf365c0e5ee6a99c9aaab",
+  "installedSha256": "4cd998452cd61048b970da046b16c717962d8d4ec89ad725da0d3901d2f3c1ee",
+  "route": "SPINON_ROOT_HTML_DEFAULT_APP_ROUTE source=index.html",
+  "boot": "SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=22 generation=2 document_revision=2 environment_revision=0",
+  "draw": "SPINON_C0410_DRAW status=0 presented boxes=22 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x657 runtime_image_count=7 image_draw_count=7 runtime_text_count=6 glyph_batch_draw_count=6",
+  "renderer": "SPINON_C0410_RENDERER status=0 backend=Metal device=Apple iOS simulator GPU format=Bgra8Unorm size=1206x2334"
+}

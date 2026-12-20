@@ -1263,21 +1263,7 @@ pub(super) fn project_styles(
             if snapshot.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                 && (nodes.grid_containers.contains(&node) || nodes.grid_items.contains(&node))
             {
-                validate_root_html_grid_box_inputs(
-                    element,
-                    nodes.grid_containers.contains(&node),
-                    nodes.grid_items.contains(&node),
-                    nodes
-                        .grid_item_owners
-                        .get(&node)
-                        .is_some_and(|owner| root_html_dense_route_nodes.contains(owner)),
-                    root_html_dense_route_nodes.contains(&node),
-                    nodes.flex_baseline_grids.contains(&node)
-                        || nodes
-                            .grid_item_owners
-                            .get(&node)
-                            .is_some_and(|owner| nodes.flex_baseline_grids.contains(owner)),
-                )?;
+                validate_root_html_grid_box_inputs(element, nodes, &root_html_dense_route_nodes)?;
             }
             if nodes.grid_containers.contains(&node) {
                 reject_grid_alignment(
@@ -2558,13 +2544,18 @@ fn is_grid_profile(profile: ComputedStyleProfile) -> bool {
 
 fn validate_root_html_grid_box_inputs(
     element: &ComputedElementStyle,
-    is_grid_container: bool,
-    is_grid_item: bool,
-    allow_grid_item_display_grid: bool,
-    is_dense_placement_route_node: bool,
-    flex_baseline_grid: bool,
+    nodes: &RuntimeGridNodes,
+    dense_route: &BTreeSet<NodeId>,
 ) -> Result<(), StyleLayoutError> {
     let node = element.node_id;
+    let owner = nodes.grid_item_owners.get(&node);
+    let is_grid_container = nodes.grid_containers.contains(&node);
+    let is_grid_item = nodes.grid_items.contains(&node);
+    let allow_grid_item_display_grid = owner.is_some_and(|id| dense_route.contains(id));
+    let is_dense_placement_route_node = dense_route.contains(&node);
+    let flex_cell = owner.is_some_and(|id| nodes.flex_baseline_grids.contains(id));
+    let flex_baseline_grid = nodes.flex_baseline_grids.contains(&node) || flex_cell;
+    let image_cell = flex_cell && !is_grid_container && nodes.html_image_grid_items.contains(&node);
     if is_dense_placement_route_node && (is_grid_container || is_grid_item) {
         validate_root_html_grid_visibility(node, required(element, "visibility")?)?;
     }
@@ -2598,12 +2589,13 @@ fn validate_root_html_grid_box_inputs(
         ("padding-bottom", element.layout_spacing.padding.bottom),
         ("padding-left", element.layout_spacing.padding.left),
     ] {
-        let cell_margin = flex_baseline_grid
+        let cell_spacing = ((flex_baseline_grid
             && !is_grid_container
-            && matches!(property, "margin-top" | "margin-bottom")
+            && matches!(property, "margin-top" | "margin-bottom"))
+            || (image_cell && property.starts_with("padding-")))
             && matches!(value, ComputedCssSpacingValue::LengthPx(px) if px.is_finite() && px >= 0.);
         if (!is_zero(value)
-            && !cell_margin
+            && !cell_spacing
             && !(property == "margin-bottom" && allow_minmax_calc_minimum_margin_bottom))
             || element.layout_math_values.contains_key(property)
         {
@@ -2653,6 +2645,7 @@ fn validate_root_html_grid_box_inputs(
         if !value.is_finite()
             || value < 0.0
             || (value != 0.0
+                && !image_cell
                 && !allow_percentage_fit_content_border
                 && !allow_three_fit_mixed_border
                 && !fixed_fraction_minmax_border)

@@ -26,6 +26,21 @@ profile은 `object-fit: fill | contain | cover | none | scale-down`, 물리 x/y�
 
 각 축의 원점은 `frameOrigin + (frameSize - objectSize) × percentage / 100`이다. layout frame은 이 계산으로 바뀌지 않는다. draw geometry는 frame, concrete object 및 누적 ancestor clip의 교집합을 만든 뒤 그 교집합에서 object UV를 계산한다. 교집합이 비면 정점을 만들지 않는다. 0·비유한·overflow geometry, 잘못된 UV, 지원하지 않는 style 및 border 조합은 draw 제출 전에 거부한다.
 
+### 기본 HTML의 이미지 테두리와 안쪽 여백
+
+C18.5는 [기본 HTML](0081-c04-12-root-html-default-runtime.md)의 정적 PNG에 적용한다. 위의 C18.3 전용 입력은 여백 없는 상자를 유지한다.
+
+```html
+<img style="display:block;width:72px;padding:6px 12px 10px 8px;border:4px solid #244878;border-width:4px 8px 6px 4px"
+     src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg==" alt="">
+```
+
+- 레이아웃이 계산한 네 변의 테두리와 패딩을 더해 `RuntimeRenderImage::with_content_insets_css_px(top, right, bottom, left)`로 넘긴다. `content_rect_css_px(frame)`과 `object_rect_css_px(frame)`은 모두 현재 테두리 상자를 입력으로 받는다. 앞쪽은 콘텐츠 영역을, 뒤쪽은 콘텐츠에 맞춘 뒤 자르기 전의 그림을 반환한다. 위치가 바뀌면 현재 상자에서 다시 구한다.
+- 위 예제의 PNG는 원본이 24 × 16px다. `content-box`에서는 바깥 크기 104 × 74px, 콘텐츠 72 × 48px이고 그림은 왼쪽에서 12px, 위에서 10px 안쪽에 놓인다. `border-box`는 지정한 크기에서 양쪽 변을 뺀 뒤 남은 공간을 쓴다. `object-fit`과 `object-position`의 기준은 콘텐츠다. WGPU는 이 영역, 실제 그림, 조상 잘림의 교집합에 해당하는 원본 영역만 그린다.
+- 불투명 단색 실선과 투명 테두리, 고정 길이로 계산된 패딩을 사용한다. [Flex 안의 Grid](0053-c10-3-4-flex-baseline.md#flex-안의-grid-이미지와-글자-정렬)에서는 기존에 허용한 이미지 셀에만 이 규칙을 적용한다. 일반 셀과 컨테이너의 입력 제한은 유지한다. 배경은 테두리 아래까지 칠한다. 이미지의 합성 기준선과 현재 입력 판정은 테두리 상자를 따른다. 한 축의 콘텐츠가 비면 이미지 그리기를 생략한다. 이때 양의 면적을 가진 바깥 상자는 남는다. 각 축에 CSS 크기를 지정해도 손상된 PNG를 허용하지 않는다.
+- 스타일이 없는 자연 크기 전용 이미지에 여백을 지정하거나 음수·비유한 길이 또는 비유한 합계를 전달하면 `InvalidImageGeometry`로 거부한다. 스타일이 있는 이미지의 여백이 렌더 상자의 어느 한 쪽 테두리보다 작으면 `UnsupportedImageBorder`로 거부한다. 기존 문서·스타일 버전 검사와 블록의 지원 색상·모서리 제한은 그대로 적용한다.
+- [Chrome·Android·iOS 실행 근거](evidence/image-edges/README.md)에서 두 너비의 박스·그림 좌표와 색을 확인할 수 있다. 시스템 글꼴에 따라 줄 아래 공간이 달라지므로 기기에서의 절대 세로 위치는 다를 수 있다.
+
 ## 이미지 자원·revision 소유권
 
 `RuntimeImageResourceKey`는 document generation, document revision, render-tree revision, intrinsic-size revision을 묶는다. `RuntimeRenderImage`는 NodeId, 자연 크기, caller-owned `Arc<[u8]>` RGBA8, optional object style과 style revision을 보유한다. 생성은 양의 dimensions와 checked `width × height × 4` byte length를 요구한다. snapshot 결합은 image node·source key·style revision을 현재 render key와 대조한다. GPU cache identity에는 source key, node, 크기, RGBA hash 및 sampling mode가 포함된다.

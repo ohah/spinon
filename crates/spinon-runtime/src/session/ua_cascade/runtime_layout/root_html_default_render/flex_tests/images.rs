@@ -130,16 +130,6 @@ fn inline_png_errors_do_not_publish_an_incomplete_scene() {
             "image-rendering:pixelated",
             "unsupported_root_html_default_render_style",
         ),
-        (
-            source(),
-            "padding:1px",
-            "unsupported_root_html_default_render_style",
-        ),
-        (
-            source(),
-            "border:2px solid blue",
-            "unsupported_root_html_default_render_style",
-        ),
         (source(), "visibility:collapse", "cascade_failed"),
         ("src='x' srcset='y 2x'", "", "unsupported_root_html_image"),
         ("src='x' sizes='10px'", "", "unsupported_root_html_image"),

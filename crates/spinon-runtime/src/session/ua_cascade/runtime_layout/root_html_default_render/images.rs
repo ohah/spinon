@@ -5,7 +5,8 @@ use spinon_core::{
 };
 use spinon_image::{ImageResourceSnapshot, ImageSnapshotError};
 use spinon_render::{
-    RuntimeImageObjectStyle, RuntimeImageResourceKey, RuntimeRenderImage, RuntimeRenderSnapshot,
+    CssRect, RuntimeImageObjectStyle, RuntimeImageResourceKey, RuntimeRenderImage,
+    RuntimeRenderSnapshot,
 };
 use spinon_style::ComputedElementStyle;
 use spinon_style_to_layout::StyleLayoutOutput;
@@ -130,9 +131,6 @@ impl InlineImages {
                 .used_box_edges
                 .get(&node)
                 .ok_or_else(failure)?;
-            if edges.border != Default::default() || edges.padding != Default::default() {
-                return Err(unsupported_style(node, "img", "padding/border"));
-            }
             // 크기가 0인 상자는 줄 배치에는 참여하지만 그리기 목록에는 없습니다.
             if frame.width == 0. || frame.height == 0. {
                 continue;
@@ -141,24 +139,37 @@ impl InlineImages {
                 continue;
             };
             let dimensions = decoded.dimensions();
-            images.push(
-                RuntimeRenderImage::new_with_object_style(
-                    node,
-                    source,
-                    dimensions.width(),
-                    dimensions.height(),
-                    decoded.shared_rgba8(),
-                    object,
-                    output.computed_styles.style_revision,
+            let invalid = |err: spinon_render::RuntimeRenderError| {
+                layout_failure(
+                    "root_html_image_invalid",
+                    Some(node.get()),
+                    Some(err.to_string()),
                 )
-                .map_err(|err| {
-                    layout_failure(
-                        "root_html_image_invalid",
-                        Some(node.get()),
-                        Some(err.to_string()),
-                    )
-                })?,
-            );
+            };
+            let image = RuntimeRenderImage::new_with_object_style(
+                node,
+                source,
+                dimensions.width(),
+                dimensions.height(),
+                decoded.shared_rgba8(),
+                object,
+                output.computed_styles.style_revision,
+            )
+            .and_then(|image| {
+                image.with_content_insets_css_px(
+                    edges.border.top + edges.padding.top,
+                    edges.border.right + edges.padding.right,
+                    edges.border.bottom + edges.padding.bottom,
+                    edges.border.left + edges.padding.left,
+                )
+            })
+            .map_err(invalid)?;
+            let bounds =
+                CssRect::new(frame.x, frame.y, frame.width, frame.height).map_err(|_| failure())?;
+            let content = image.content_rect_css_px(bounds).map_err(invalid)?;
+            if content.width() > 0. && content.height() > 0. {
+                images.push(image);
+            }
         }
         scene.with_images(images).map_err(|err| {
             layout_failure("root_html_image_attach_failed", None, Some(err.to_string()))

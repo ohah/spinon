@@ -57,9 +57,13 @@ pub(crate) fn build_image_geometry(
             .iter()
             .find(|render_box| render_box.node_id() == image.node_id())
             .ok_or_else(|| format!("runtime image node {}가 장면에 없습니다", image.node_id()))?;
-        let frame = render_box.frame_css_px();
+        let outer = render_box.frame_css_px();
+        // 그림을 자를 때도 맞춤 크기를 계산할 때와 같은 콘텐츠 경계를 씁니다.
+        let frame = image
+            .content_rect_css_px(outer)
+            .map_err(|error| error.to_string())?;
         let object = image
-            .object_rect_css_px(frame)
+            .object_rect_css_px(outer)
             .map_err(|error| error.to_string())?;
         let frame_right = frame.x() + frame.width();
         let frame_bottom = frame.y() + frame.height();
@@ -281,6 +285,42 @@ mod tests {
         assert!((geometry.vertices[0].uv[1] - (2.0 / 24.0)).abs() < 1e-6);
         assert!((geometry.vertices[2].uv[0] - (28.0 / 48.0)).abs() < 1e-6);
         assert!((geometry.vertices[1].uv[1] - 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn image_edges_crop_before_mapping_uvs_through_ancestor_clip_and_page_scale() {
+        // 콘텐츠 (104, 8) 24×24, 원본 비율을 유지한 그림 (92, 8) 48×24.
+        let clip = CssClip::unconstrained()
+            .with_x(CssAxisClip::new(102., 120.).unwrap())
+            .with_y(CssAxisClip::new(14., 36.).unwrap());
+        let scene = scene_with_image(
+            CssRect::new(94., 3., 40., 36.).unwrap(),
+            "cover",
+            "50% 50%",
+            clip,
+        );
+        let image = scene.images()[0]
+            .clone()
+            .with_content_insets_css_px(5., 6., 7., 10.)
+            .unwrap();
+        let scene = scene
+            .with_images(vec![image])
+            .unwrap()
+            .with_page_scale_transform(2., 1.5)
+            .unwrap();
+        let geometry = build_image_geometry(&scene, 672, 216).unwrap();
+        assert_eq!(geometry.range_for_image(0), Some(0..6));
+        for (i, x, y, u, v) in [
+            (0, 104., 14., 0.25, 0.25),
+            (1, 104., 32., 0.25, 1.),
+            (2, 120., 14., 28. / 48., 0.25),
+        ] {
+            let vertex = geometry.vertices[i];
+            assert!(((vertex.position[0] + 1.) * 336. - x * 3.).abs() < 0.001);
+            assert!(((1. - vertex.position[1]) * 108. - y * 3.).abs() < 0.001);
+            assert!((vertex.uv[0] - u).abs() < 1e-6);
+            assert!((vertex.uv[1] - v).abs() < 1e-6);
+        }
     }
 
     #[test]

@@ -176,6 +176,8 @@ pub struct RuntimeRenderImage {
     rgba8: Arc<[u8]>,
     object_style: Option<RuntimeImageObjectStyle>,
     object_style_revision: Option<StyleRevision>,
+    // 스크롤로 원점이 달라져도 테두리 상자를 기준으로 안쪽 영역을 복원합니다.
+    content_insets: [f32; 4],
 }
 
 impl RuntimeRenderImage {
@@ -233,6 +235,7 @@ impl RuntimeRenderImage {
             rgba8,
             object_style,
             object_style_revision,
+            content_insets: [0.; 4],
         })
     }
 
@@ -271,7 +274,58 @@ impl RuntimeRenderImage {
         }
     }
 
+    /// 배치에서 사용한 테두리와 패딩의 합을 위·오른쪽·아래·왼쪽 순으로 받습니다.
+    pub fn with_content_insets_css_px(
+        mut self,
+        top: f32,
+        right: f32,
+        bottom: f32,
+        left: f32,
+    ) -> Result<Self, RuntimeRenderError> {
+        if self.object_style.is_none()
+            || [top, right, bottom, left, left + right, top + bottom]
+                .into_iter()
+                .any(|v| !v.is_finite() || v < 0.)
+        {
+            return Err(RuntimeRenderError::InvalidImageGeometry(self.node_id));
+        }
+        self.content_insets = [top, right, bottom, left];
+        Ok(self)
+    }
+
+    pub(super) fn validate_border(
+        &self,
+        border: super::RuntimeBorder,
+    ) -> Result<(), RuntimeRenderError> {
+        let sides = [border.top(), border.right(), border.bottom(), border.left()];
+        for (side, inset) in sides.into_iter().zip(self.content_insets) {
+            if side.width_css_px() > inset
+                && (self.object_style.is_some() || side.paint() != super::RuntimePaint::None)
+            {
+                return Err(RuntimeRenderError::UnsupportedImageBorder(self.node_id));
+            }
+        }
+        Ok(())
+    }
+
+    /// 비어 있는 콘텐츠도 배경과 테두리를 그릴 상자는 남습니다.
+    pub fn content_rect_css_px(&self, frame: CssRect) -> Result<CssRect, RuntimeRenderError> {
+        let [top, right, bottom, left] = self.content_insets;
+        CssRect::new(
+            frame.x() + left,
+            frame.y() + top,
+            (frame.width() - (left + right)).max(0.),
+            (frame.height() - (top + bottom)).max(0.),
+        )
+        .map_err(|_| RuntimeRenderError::InvalidImageGeometry(self.node_id))
+    }
+
+    /// 입력은 배치된 테두리 상자이며 결과는 자르기 전 그림의 절대 좌표입니다.
     pub fn object_rect_css_px(&self, frame: CssRect) -> Result<CssRect, RuntimeRenderError> {
+        self.object_for_content(self.content_rect_css_px(frame)?)
+    }
+
+    fn object_for_content(&self, frame: CssRect) -> Result<CssRect, RuntimeRenderError> {
         let fw = f64::from(frame.width());
         let fh = f64::from(frame.height());
         let fx = f64::from(frame.x());

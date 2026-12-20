@@ -14,9 +14,9 @@ use super::scroll::{
     apply_scroll_state, scroll_offset_sum,
 };
 use super::{
-    CssRect, CssSize, RuntimePageScaleTransform, RuntimePaint, RuntimePaintCommand,
-    RuntimeRenderBox, RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey,
-    RuntimeRenderSnapshot, RuntimeRenderText,
+    CssRect, CssSize, RuntimePageScaleTransform, RuntimePaintCommand, RuntimeRenderBox,
+    RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey, RuntimeRenderSnapshot,
+    RuntimeRenderText,
 };
 impl RuntimeRenderSnapshot {
     pub fn new(
@@ -200,15 +200,7 @@ impl RuntimeRenderSnapshot {
             else {
                 return Err(RuntimeRenderError::ImageNodeMissing(image.node_id()));
             };
-            let border = render_box.border();
-            if [border.top(), border.right(), border.bottom(), border.left()]
-                .into_iter()
-                .any(|side| {
-                    side.width_css_px() > 0.0 && !matches!(side.paint(), RuntimePaint::None)
-                })
-            {
-                return Err(RuntimeRenderError::UnsupportedImageBorder(image.node_id()));
-            }
+            image.validate_border(render_box.border())?;
             let frame = render_box.frame_css_px();
             image.object_rect_css_px(frame)?;
         }
