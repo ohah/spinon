@@ -255,7 +255,10 @@ fn grid_png_failure_does_not_publish_a_partial_frame() {
             Some("grid-item"),
         ),
         (
-            good.replace("grid-template-rows:80px", "grid-template-rows:1fr"),
+            good.replace(
+                "grid-template-rows:80px",
+                "height:50%;grid-template-rows:1fr",
+            ),
             "unsupported_computed_value",
             Some("height"),
         ),

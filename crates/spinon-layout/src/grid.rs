@@ -1209,6 +1209,8 @@ pub(super) fn validate_grid_layout(
                     | GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
                     | GridPlacementMode::RootHtmlAutoRowStretchV1
             );
+        let flex_grid =
+            flex_descendants.contains(&node.id) && container.supports_flex_baselines(node.style);
         let allow_intrinsic_tracks = matches!(
             container.placement_mode,
             GridPlacementMode::TrackSizing
@@ -1238,7 +1240,7 @@ pub(super) fn validate_grid_layout(
             node.id,
             "grid-template-rows",
             &container.rows,
-            allow_intrinsic_tracks,
+            allow_intrinsic_tracks || flex_grid,
             allow_template_area_auto_track,
             container.placement_mode == GridPlacementMode::RootHtmlImplicitRowsV1
                 || allow_root_html_auto_repeat_tracks,
@@ -1352,8 +1354,6 @@ pub(super) fn validate_grid_layout(
         }
 
         let definite = definite_axes.get(&node.id).copied().unwrap_or_default();
-        let flex_grid =
-            flex_descendants.contains(&node.id) && container.supports_flex_baselines(node.style);
         let can_size_indefinite_track_sizing_height = !definite.height
             && matches!(
                 container.placement_mode,

@@ -90,7 +90,10 @@ fn grid_groups_do_not_enable_other_profiles_or_axes() {
             "align-items",
         ),
         (
-            source.replace("grid-template-rows:62px", "grid-template-rows:1fr"),
+            source.replace(
+                "grid-template-rows:62px",
+                "height:50%;grid-template-rows:1fr",
+            ),
             "align-items",
         ),
         (

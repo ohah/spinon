@@ -2,7 +2,7 @@
 
 **문서 ID:** `0053` · **내부 계약 숫자 버전:** `0.1.0` 고정 · **상태:** 제한 구현·검증 완료, [PR #125 리베이스 병합](https://github.com/ohah/spinon/pull/125) · **공개 CSS/API 전체 완료:** 아님
 
-이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6) 및 중첩 블록의 문단(C10.3.7), 블록 안의 Flex(C10.3.9), 고정 행과 비율 행 Grid(C10.3.11–15)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
+이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6) 및 중첩 블록의 문단(C10.3.7), 블록 안의 Flex(C10.3.9), 고정 행과 비율 행, 내용으로 높이를 정하는 Grid(C10.3.11–16)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
 
 ## 프로필과 typed 값
 
@@ -101,10 +101,10 @@
 
 위 예제는 첫 셀의 마지막 H와 둘째 셀의 H, 바깥 H의 기준선을 맞춘다. 바깥 정렬을 `flex-start`로 바꿔도 셀끼리의 정렬은 유지한다.
 
-- 고정 행 또는 아래의 비율 행을 쓰는 Grid에서 일반 블록 셀에 적용한다. `align-items`의 `baseline`과 `first baseline`은 첫 줄, `last baseline`은 마지막 줄이다. 셀의 `align-self:auto`는 부모 설정을 따르고, 기준선 값을 지정하면 해당 그룹에 참여한다. `align-self:start`는 그룹에서 빠진다.
+- 고정 행 또는 아래의 비율 행과 내용 기반 행을 쓰는 Grid에서 일반 블록 셀에 적용한다. `align-items`의 `baseline`과 `first baseline`은 첫 줄, `last baseline`은 마지막 줄이다. 셀의 `align-self:auto`는 부모 설정을 따르고, 기준선 값을 지정하면 해당 그룹에 참여한다. `align-self:start`는 그룹에서 빠진다.
 - 첫 줄은 셀이 시작하는 행에서 위 여백을 포함한 기준선 중 가장 낮은 위치에 맞춘다. 마지막 줄은 셀이 끝나는 행에서 아래 여백을 포함해 가장 높은 위치에 맞춘다. 고정 행에서 글자가 넘쳐도 셀은 기준선을 유지한다.
 - 바깥으로는 첫 점유 행의 첫 그룹과 마지막 점유 행의 마지막 그룹을 우선 전달한다. 같은 행에 반대 그룹만 있으면 그 줄을 전달한다. 여러 행을 차지하는 셀의 그룹은 정렬에 참여하는 행에서만 우선한다.
-- Flex 밖 Grid, 높이가 정해지지 않은 비율 행과 가로축 `justify-self:baseline`은 이 경로로 허용하지 않는다. 범위 밖의 HTML은 `unsupported_computed_value`, 지원하지 않는 정렬 대상은 내부 `UnsupportedBaseline` 오류가 될 수 있다. [고정 글꼴 비교와 두 모바일 화면](evidence/flex-grid-groups/README.md)
+- Flex 밖 Grid와 가로축 `justify-self:baseline`은 이 경로로 허용하지 않는다. 범위 밖의 HTML은 `unsupported_computed_value`, 지원하지 않는 정렬 대상은 내부 `UnsupportedBaseline` 오류가 될 수 있다. [고정 글꼴 비교와 두 모바일 화면](evidence/flex-grid-groups/README.md)
 
 ### Flex 안의 Grid 이미지와 글자 정렬
 
@@ -129,7 +129,7 @@
 - 예제의 둘째 열은 24px이다. Grid 너비를 224px로 늘리면 120px다. 문단의 첫 줄과 마지막 줄은 Flex 배치가 끝난 뒤 각 열에 실제로 할당된 너비를 기준으로 정한다. [비교 입력과 모바일 화면](evidence/flex-grid-columns/README.md)
 - `%`는 Grid 콘텐츠 너비를 기준으로 한다. `fr`은 간격과 나머지 열을 뺀 공간을 나누되 글자와 이미지의 최소 크기를 반영한다. 비율의 합이 100%여도 간격 때문에 넘칠 수 있다.
 - 글자 칸의 너비가 0이면 문단을 연결할 상자를 유지한다. 그 밖으로 그린 글자까지 상자의 터치 영역을 넓히지 않는다. Grid 셀의 `overflow:hidden`은 `unsupported_computed_value`로 거부한다.
-- 자동 너비, 자동 반복, 콘텐츠 기반 행은 이 정렬 경로의 확장 대상에서 제외한다. 비율 행의 높이 기준이 없으면 `height` 또는 정렬 속성을 오류로 보고한다.
+- 자동 너비와 자동 반복은 이 정렬 경로에서 제외한다. 높이 생략은 아래 자동 높이 조건을 따른다.
 
 ### Flex 안의 Grid 비율 행
 
@@ -144,10 +144,28 @@
 </div>
 ```
 
-- 가로 LTR Flex의 직접 자식 또는 중간 블록 안의 Grid에 너비와 높이를 고정 길이로 지정하면 명시한 행에도 px, %, fr을 쓸 수 있다. 너비만 지정하면 고정 길이 행에 한해 기존 자동 높이 계산을 유지한다.
+- 가로 LTR Flex의 직접 자식 또는 중간 블록 안의 Grid에 너비와 높이를 고정 길이로 지정하면 명시한 행에도 px, %, fr을 쓸 수 있다. 너비만 지정한 경우는 아래의 자동 높이 규칙을 따른다.
 - 백분율 행은 Grid 콘텐츠 높이가 기준이다. fr은 간격과 다른 행을 반영하고 각 행에서 정렬에 필요한 최소 높이를 확보한다. 두 행을 같은 비율로 나눠도 첫 행에 두 줄이 들어가면 더 커질 수 있다. [높이별 화면과 수치](evidence/flex-grid-rows/README.md)
 - 여러 행을 차지하는 셀은 첫 줄 정렬이면 시작 행에, 마지막 줄 정렬이면 끝 행에 필요한 높이를 반영한다. 셀의 글자와 PNG를 배치할 때도 같은 행을 사용한다.
-- 비율 행에 높이를 생략하거나 이 정렬을 Flex 밖에 요청한 경우 `align-items:baseline`은 `unsupported_computed_value`로 거부한다. 일반 Grid의 트랙 크기 지원 범위는 별도다.
+- 이 정렬을 Flex 밖에 요청한 경우 `align-items:baseline`은 `unsupported_computed_value`로 거부한다. 일반 Grid의 트랙 크기 지원 범위는 별도다.
+
+### Flex 안의 Grid 자동 높이
+
+```html
+<div style="display:flex;align-items:last baseline">
+  <div style="display:grid;width:192px;gap:8px;grid-template-columns:72px 1fr;grid-template-rows:auto 1fr;align-items:last baseline">
+    <div style="height:32px"></div>
+    <div style="font-size:20px;line-height:24px">H</div>
+    <div style="font-size:20px;line-height:24px">H</div>
+  </div>
+  <div>H</div>
+</div>
+```
+
+- 가로 LTR Flex 안에서 고정 너비, 자동 높이, 기본 최소·최대 높이와 종횡비, 고정 간격을 쓴다. 열에는 px, %, fr을 쓸 수 있다. 명시한 행에는 px, %, fr, `auto`, `min-content`, `max-content`를 쓸 수 있다. 행 방향의 기본 자동 배치 또는 명시한 셀 위치를 사용한다.
+- 줄바꿈, 이미지 크기와 기준선에 필요한 공간을 측정한다. 가령 두 행 모두 1fr이면 더 큰 쪽의 높이에 맞춘다. 백분율 행은 내용으로 컨테이너 높이를 구한 뒤 해당 높이를 기준으로 배치한다. 행과 간격의 합이 Grid 밖으로 넘칠 수 있다. 비어 있는 행까지 합친 값이 f32의 유한 범위를 넘으면 `grid-template-rows` 오류를 보고한다.
+- 이 경로에서 백분율 행 간격, 높이 제약, 종횡비를 추가하면 `unsupported_computed_value`로 거부할 수 있다. 자동 반복, 암시 행 크기와 열의 내용 기반 크기는 이번 범위에 포함하지 않는다.
+- [Chrome과 모바일 비교](evidence/flex-grid-intrinsic-rows/README.md)에서 Chrome과 Rust는 고정 글꼴, Android와 iOS는 각 시스템 글꼴로 확인한다.
 
 ## 기존 빈 상자의 비교 범위와 실행 근거
 

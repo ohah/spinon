@@ -30,6 +30,7 @@ mod root_html_grid_alignment;
 mod root_html_grid_gap;
 mod root_html_grid_images;
 mod root_html_grid_tracks;
+pub(super) use root_html_grid_tracks::validate_measured_rows;
 mod root_html_intrinsic_auto_rows;
 mod root_html_intrinsic_named_area;
 mod root_html_named_area;
@@ -70,6 +71,7 @@ pub(super) struct ProjectedStyles {
     pub styles: BTreeMap<NodeId, LayoutStyle>,
     pub positioning: BTreeMap<NodeId, LayoutPositioning>,
     pub grid_containers: BTreeMap<NodeId, GridContainerInput>,
+    pub deferred_row_ranges: Vec<usize>,
     pub grid_items: BTreeMap<NodeId, GridItemInput>,
     pub css_math: Vec<spinon_layout::LayoutCssMathValue>,
 }
@@ -317,6 +319,7 @@ pub(super) fn project_styles(
     let mut output = BTreeMap::new();
     let mut positioning = BTreeMap::new();
     let mut grid_containers = BTreeMap::new();
+    let mut deferred_row_ranges = Vec::new();
     let mut grid_styles = snapshot
         .elements
         .iter()
@@ -596,12 +599,12 @@ pub(super) fn project_styles(
     } else {
         BTreeSet::new()
     };
-    for element in snapshot.elements.iter() {
+    for (element_index, element) in snapshot.elements.iter().enumerate() {
         let node = element.node_id;
         let root_html_grid_alignment_enabled = root_html_grid_alignment_nodes.contains(&node);
         let root_html_grid_item_alignment_enabled =
             root_html_grid_item_alignment_nodes.contains(&node);
-        // Flex 안에서 행의 높이 기준이 있는 Grid만 세로 기준선 정렬을 허용합니다.
+        // Flex 안에서 행 크기를 계산할 수 있는 Grid만 세로 기준선 정렬을 허용합니다.
         // 가로축과 콘텐츠 정렬의 허용 범위는 그대로 둡니다.
         let grid_baseline = root_html
             && grid_nodes.as_ref().is_some_and(|nodes| {
@@ -1258,10 +1261,11 @@ pub(super) fn project_styles(
                         .get(&node)
                         .is_some_and(|owner| root_html_dense_route_nodes.contains(owner)),
                     root_html_dense_route_nodes.contains(&node),
-                    nodes
-                        .grid_item_owners
-                        .get(&node)
-                        .is_some_and(|owner| nodes.flex_baseline_grids.contains(owner)),
+                    nodes.flex_baseline_grids.contains(&node)
+                        || nodes
+                            .grid_item_owners
+                            .get(&node)
+                            .is_some_and(|owner| nodes.flex_baseline_grids.contains(owner)),
                 )?;
             }
             if nodes.grid_containers.contains(&node) {
@@ -1346,6 +1350,26 @@ pub(super) fn project_styles(
             } else {
                 project_grid_layout_with_math(node, grid, snapshot.profile, &mut math)?
             };
+            if root_html
+                && grid_nodes
+                    .as_ref()
+                    .is_some_and(|nodes| nodes.flex_baseline_grids.contains(&node))
+                && root_html_grid_tracks::automatic_flex_rows(element, grid)
+            {
+                if grid
+                    .rows
+                    .iter()
+                    .any(|track| matches!(track, ComputedCssGridTrackSize::Percentage(_)))
+                {
+                    deferred_row_ranges.push(element_index);
+                }
+                if container.placement_mode
+                    == spinon_layout::GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
+                {
+                    // Flex 안의 명시 행은 직접 자식의 글자와 이미지 측정을 그대로 사용합니다.
+                    container.placement_mode = spinon_layout::GridPlacementMode::Existing;
+                }
+            }
             let root_html_fit_content_rows = snapshot.profile
                 == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                 && grid_values::root_html_fit_content_implicit_rows_candidate(grid);
@@ -1635,6 +1659,7 @@ pub(super) fn project_styles(
         root_html_grid_images::validate(nodes, &output, &grid_containers, intrinsic_sizes)?;
     }
     Ok(ProjectedStyles {
+        deferred_row_ranges,
         styles: output,
         positioning,
         grid_containers,
@@ -2637,8 +2662,16 @@ fn validate_root_html_grid_box_inputs(
     }
     if is_grid_container {
         if let Some(grid) = element.grid_layout.as_ref() {
-            root_html_grid_tracks::validate_fraction_axis_inputs(element, grid)?;
-            root_html_grid_tracks::validate_percentage_axis_inputs(element, grid)?;
+            root_html_grid_tracks::validate_fraction_axis_inputs(
+                element,
+                grid,
+                flex_baseline_grid,
+            )?;
+            root_html_grid_tracks::validate_percentage_axis_inputs(
+                element,
+                grid,
+                flex_baseline_grid,
+            )?;
             if grid.columns_auto_repeat.is_some() || grid.rows_auto_repeat.is_some() {
                 grid_values::root_html_auto_repeat::validate_container(element, grid)?;
             }
@@ -2678,7 +2711,11 @@ fn validate_root_html_grid_box_inputs(
             root_html_grid_gap::validate_root_html_gap(element, property, value, basis)?;
         }
         if let Some(grid) = element.grid_layout.as_ref() {
-            root_html_grid_tracks::validate_percentage_track_ranges(element, grid)?;
+            root_html_grid_tracks::validate_percentage_track_ranges(
+                element,
+                grid,
+                flex_baseline_grid,
+            )?;
         }
     }
     if element.layout_position != ComputedCssPosition::Static {
@@ -2759,44 +2796,25 @@ fn runtime_grid_nodes(
         .elements
         .iter()
         .filter_map(|element| {
-            element.properties.get("display").map(|display| {
-                (
-                    element.node_id,
-                    (display.as_str(), element.layout_dimensions.height),
-                )
-            })
+            element
+                .properties
+                .get("display")
+                .map(|display| (element.node_id, (display.as_str(), element)))
         })
         .collect::<BTreeMap<_, _>>();
     let mut nodes = RuntimeGridNodes::default();
     let mut pending = vec![(root, false, false)];
     while let Some((parent, ancestor_hidden, in_flex)) = pending.pop() {
-        let (display, height) = displays
-            .get(&parent.id())
-            .copied()
-            .unwrap_or(("block", ComputedCssDimension::Auto));
+        let current = displays.get(&parent.id());
+        let display = current.map_or("block", |(display, _)| *display);
         let hidden = ancestor_hidden || display == "none";
         if hidden {
             nodes.hidden.insert(parent.id());
         } else if display == "grid" {
-            // 비율 행에는 명시한 높이가 필요합니다. 고정 행만 있다면 기존처럼 높이를 생략할 수 있습니다.
-            let fixed_height =
-                matches!(height, ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.);
-            let supported = |track: &ComputedCssGridTrackSize| {
-                matches!(track, ComputedCssGridTrackSize::LengthPx(value)
-                        | ComputedCssGridTrackSize::Percentage(value)
-                        | ComputedCssGridTrackSize::Fraction(value) if value.is_finite() && *value >= 0.)
-            };
             if in_flex
+                && let Some((_, element)) = current
                 && let Some(grid) = grids.get(&parent.id())
-                && grid.rows_auto_repeat.is_none()
-                && grid.columns_auto_repeat.is_none()
-                && !grid.rows.is_empty()
-                && !grid.columns.is_empty()
-                && grid.rows.iter().all(|track| {
-                    supported(track)
-                        && (fixed_height || matches!(track, ComputedCssGridTrackSize::LengthPx(_)))
-                })
-                && grid.columns.iter().all(supported)
+                && root_html_grid_tracks::supports_flex_baselines(element, grid)
             {
                 nodes.flex_baseline_grids.insert(parent.id());
             }

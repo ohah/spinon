@@ -7,6 +7,76 @@ use spinon_style::{
 use super::root_html_column_math::supported_root_html_auto_track_calc;
 use crate::StyleLayoutError;
 
+pub(super) fn automatic_flex_rows(
+    element: &ComputedElementStyle,
+    grid: &ComputedCssGridLayout,
+) -> bool {
+    let dims = &element.layout_dimensions;
+    dims.height == ComputedCssDimension::Auto
+        && dims.min_height == ComputedCssDimension::Auto
+        && dims.max_height == ComputedCssMaxSize::None
+        && matches!(dims.width,ComputedCssDimension::LengthPx(v) if v.is_finite() && v>=0.)
+        && element.layout_aspect_ratio.is_none()
+        && !element.layout_math_values.contains_key("height")
+        && grid.template_areas.is_none()
+        && grid.auto_flow == ComputedCssGridAutoFlow::Row
+        && matches!(grid.auto_rows, ComputedCssGridAutoRows::Auto)
+        && matches!(grid.auto_columns, ComputedCssGridAutoColumns::Auto)
+}
+
+pub(super) fn supports_flex_baselines(
+    element: &ComputedElementStyle,
+    grid: &ComputedCssGridLayout,
+) -> bool {
+    let auto_height = automatic_flex_rows(element, grid);
+    let fixed_height = matches!(element.layout_dimensions.height,ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.);
+    let supported = |track: &ComputedCssGridTrackSize| {
+        matches!(track, ComputedCssGridTrackSize::LengthPx(value)
+                | ComputedCssGridTrackSize::Percentage(value)
+                | ComputedCssGridTrackSize::Fraction(value) if value.is_finite() && *value >= 0.)
+    };
+    grid.rows_auto_repeat.is_none()
+        && grid.columns_auto_repeat.is_none()
+        && !grid.rows.is_empty()
+        && !grid.columns.is_empty()
+        && grid.rows.iter().all(|track| {
+            (supported(track)
+                && (fixed_height
+                    || auto_height
+                    || matches!(track, ComputedCssGridTrackSize::LengthPx(_))))
+                || (auto_height
+                    && matches!(
+                        track,
+                        ComputedCssGridTrackSize::Auto
+                            | ComputedCssGridTrackSize::MinContent
+                            | ComputedCssGridTrackSize::MaxContent
+                    ))
+        })
+        && grid.columns.iter().all(supported)
+}
+
+/// 명시 행이 비어 있어 프레임만 검사하면 넘침을 놓치는 경우도 포함합니다.
+pub(in crate::projection) fn validate_measured_rows(
+    element: &ComputedElementStyle,
+    height: f32,
+) -> Result<(), StyleLayoutError> {
+    let Some(grid) = &element.grid_layout else {
+        return Err(unsupported(
+            element,
+            "grid-template-rows",
+            "계산한 Grid 행이 없습니다",
+        ));
+    };
+    validate_axis_track_range(
+        element,
+        "grid-template-rows",
+        "row-gap",
+        &grid.rows,
+        ComputedCssDimension::LengthPx(height),
+        element.layout_spacing.row_gap,
+    )
+}
+
 struct AxisConstraints {
     size_property: &'static str,
     min_property: &'static str,
@@ -19,6 +89,7 @@ struct AxisConstraints {
 pub(super) fn validate_fraction_axis_inputs(
     element: &ComputedElementStyle,
     grid: &ComputedCssGridLayout,
+    flex_grid: bool,
 ) -> Result<(), StyleLayoutError> {
     let has_auto_minimum_columns = tracks_have_auto_minimum_fraction(&grid.columns);
     let has_auto_minimum_rows = tracks_have_auto_minimum_fraction(&grid.rows);
@@ -46,7 +117,8 @@ pub(super) fn validate_fraction_axis_inputs(
             validate_positive_axis_basis(element, "width", element.layout_dimensions.width)?;
         }
     }
-    if has_explicit_fraction_track(&grid.rows) {
+    if has_explicit_fraction_track(&grid.rows) && !(flex_grid && automatic_flex_rows(element, grid))
+    {
         validate_axis(
             element,
             AxisConstraints {
@@ -121,6 +193,7 @@ fn validate_positive_axis_basis(
 pub(super) fn validate_percentage_axis_inputs(
     element: &ComputedElementStyle,
     grid: &ComputedCssGridLayout,
+    flex_grid: bool,
 ) -> Result<(), StyleLayoutError> {
     let has_percentage_auto_columns = grid.auto_flow == ComputedCssGridAutoFlow::Column
         && has_percentage_auto_columns(&grid.auto_columns);
@@ -150,7 +223,9 @@ pub(super) fn validate_percentage_axis_inputs(
             "percentage",
         )?;
     }
-    if has_explicit_percentage_track(&grid.rows) {
+    if has_explicit_percentage_track(&grid.rows)
+        && !(flex_grid && automatic_flex_rows(element, grid))
+    {
         validate_axis(
             element,
             AxisConstraints {
@@ -200,6 +275,7 @@ pub(super) fn validate_percentage_axis_inputs(
 pub(super) fn validate_percentage_track_ranges(
     element: &ComputedElementStyle,
     grid: &ComputedCssGridLayout,
+    flex_grid: bool,
 ) -> Result<(), StyleLayoutError> {
     validate_axis_track_range(
         element,
@@ -209,14 +285,17 @@ pub(super) fn validate_percentage_track_ranges(
         element.layout_dimensions.width,
         element.layout_spacing.column_gap,
     )?;
-    validate_axis_track_range(
-        element,
-        "grid-template-rows",
-        "row-gap",
-        &grid.rows,
-        element.layout_dimensions.height,
-        element.layout_spacing.row_gap,
-    )?;
+    // 자동 높이에서는 내용 측정 뒤에야 명시 행의 백분율 기준이 결정됩니다.
+    if !(flex_grid && automatic_flex_rows(element, grid)) {
+        validate_axis_track_range(
+            element,
+            "grid-template-rows",
+            "row-gap",
+            &grid.rows,
+            element.layout_dimensions.height,
+            element.layout_spacing.row_gap,
+        )?;
+    }
     validate_auto_row_percentage_ranges(element, &grid.auto_rows)
         .and_then(|()| validate_auto_column_percentage_ranges(element, &grid.auto_columns))
 }

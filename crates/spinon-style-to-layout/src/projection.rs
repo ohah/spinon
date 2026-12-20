@@ -1755,6 +1755,12 @@ fn compute_layout_from_styles_with_text_and_grid_options(
         }
         (None, None) => TaffyLayoutEngine.compute(&input)?,
     };
+    for index in projected.deferred_row_ranges {
+        let element = &computed_styles.elements[index];
+        if let Some(frame) = layout.frames.get(&element.node_id) {
+            style_values::validate_measured_rows(element, frame.height)?;
+        }
+    }
     if matches!(
         computed_styles.profile,
         ComputedStyleProfile::RuntimeFlexLayoutV1

@@ -11,9 +11,19 @@ const REFERENCE: &str = include_str!(concat!(
 
 #[test]
 fn grid_rows_match_chrome_at_both_heights() {
-    let reference: Value = serde_json::from_str(REFERENCE).unwrap();
-    for (key, height) in [("short", 104), ("tall", 124), ("short", 104)] {
-        let updated = HTML.replace("height:104px", &format!("height:{height}px"));
+    compare_row_sizes(
+        HTML,
+        REFERENCE,
+        "height:104px",
+        [("short", 104), ("tall", 124), ("short", 104)],
+    );
+}
+
+pub(super) fn compare_row_sizes(html: &str, json: &str, target: &str, steps: [(&str, u32); 3]) {
+    let reference: Value = serde_json::from_str(json).unwrap();
+    let axis = target.split_once(':').unwrap().0;
+    for (key, size) in steps {
+        let updated = html.replace(target, &format!("{axis}:{size}px"));
         let scene = super::scene_with_height(&updated, 780.);
         let expected = &reference[key];
         assert_eq!(scene.images().len(), 10);
@@ -61,12 +71,12 @@ fn grid_rows_measure_automatic_minimums_and_spans() {
 }
 
 #[test]
-fn grid_rows_without_a_height_or_flex_parent_reject_alignment() {
+fn grid_rows_outside_flex_or_with_indefinite_percentage_reject_alignment() {
     let (start, _) = HTML.split_once("<body>").unwrap();
     for (display, height, rows) in [
         ("block", "104px", "1fr 1fr"),
-        ("flex", "auto", "40% 1fr"),
-        ("flex", "auto", "1fr 1fr"),
+        ("block", "auto", "40% 1fr"),
+        ("flex", "50%", "1fr 1fr"),
     ] {
         let html = format!(
             r#"{start}<body><div style="display:{display}"><div class="grid first" style="height:{height};grid-template-rows:{rows}"><div class="text">H</div></div></div><main id="app">Spinon</main></body></html>"#

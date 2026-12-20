@@ -124,8 +124,6 @@ fn grid_flex_baselines_reject_unknown_basis_and_implicit_rows() {
         margin
             .replace(r#"<div class="row" style="align-items:baseline">"#, "<div>")
             .replace("width:148px;", "height:94px;width:148px;"),
-        row.replace("52px 38px", "50% 38px"),
-        row.replace("52px 38px", "1fr 38px"),
         row.replace(
             "width:148px; grid-template-columns",
             "width:auto; grid-template-columns",
@@ -143,8 +141,6 @@ fn grid_flex_baselines_reject_unknown_basis_and_implicit_rows() {
         "margin-top",
         "padding-top",
         "margin-top",
-        "height",
-        "height",
         "width basis",
         "grid-auto-rows",
     ];
