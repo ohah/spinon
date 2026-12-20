@@ -41,7 +41,7 @@ impl InlineImages {
                 _ => "",
             };
             if property(style, "display")? != "block"
-                || !matches!(parent_display, "block" | "flex")
+                || !matches!(parent_display, "block" | "flex" | "grid")
                 || snapshot
                     .children(handle)
                     .is_some_and(|mut c| c.next().is_some())

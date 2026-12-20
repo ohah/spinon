@@ -2,6 +2,8 @@
 mod grid;
 #[path = "flex_tests/grid_groups.rs"]
 mod grid_groups;
+#[path = "flex_tests/grid_png.rs"]
+mod grid_png;
 #[path = "flex_tests/images.rs"]
 mod images;
 #[path = "flex_tests/nested.rs"]
@@ -29,11 +31,27 @@ const FONT: &[u8] = include_bytes!(concat!(
     "/../../tests/fixtures/resources/c15/Ahem.ttf"
 ));
 
+fn render(input: &str) -> crate::RuntimeLayoutSnapshot {
+    let (session, _) = crate::RuntimeSession::new_runtime_gpu_with_root_html(input).unwrap();
+    session
+        .set_root_html_environment(360., 650., 1., spinon_style::CssMediaEnvironment::MOBILE)
+        .unwrap();
+    session.wait_for_layout_snapshot(std::time::Duration::from_secs(5))
+}
+
 fn scene_for(source: &str) -> spinon_render::RuntimeRenderSnapshot {
     scene_with_height(source, 400.)
 }
 
-fn scene_with_height(source: &str, height_css_px: f32) -> spinon_render::RuntimeRenderSnapshot {
+fn prepared_html(
+    source: &str,
+    height_css_px: f32,
+) -> (
+    Arc<spinon_core::HostDocumentSnapshot>,
+    spinon_core::HostNodeHandle,
+    spinon_style::ComputedStyleSnapshot,
+    super::Input,
+) {
     let snapshot = Arc::new(
         HostDocumentBridge::new_with_root_html(source)
             .unwrap()
@@ -74,6 +92,12 @@ fn scene_with_height(source: &str, height_css_px: f32) -> spinon_render::Runtime
             matches!(node.kind(), spinon_core::HostNodeKind::Element(e) if e.local_name()=="main");
         style.font_family = if is_app { "Noto Sans KR" } else { "Ahem" }.into();
     }
+    (snapshot, root, styles, input)
+}
+
+fn scene_with_height(source: &str, height_css_px: f32) -> spinon_render::RuntimeRenderSnapshot {
+    let (snapshot, root, styles, input) = prepared_html(source, height_css_px);
+    let viewport = styles.viewport;
     let output = spinon_style_to_layout::compute_root_html_layout_with_resources(
         &snapshot,
         root,

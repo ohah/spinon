@@ -1516,7 +1516,13 @@ fn compute_layout_from_styles_with_text_and_grid_options(
             }
         }
     }
-    let mut projected = project_styles(snapshot, root, &computed_styles, options)?;
+    let mut projected = project_styles(
+        snapshot,
+        root,
+        &computed_styles,
+        options,
+        intrinsic_sizes.as_ref(),
+    )?;
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     if computed_styles.profile == ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
         && text_profile.is_some()

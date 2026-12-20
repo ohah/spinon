@@ -28,6 +28,7 @@ mod root_html_fit_content_calc;
 mod root_html_fit_content_named_area;
 mod root_html_grid_alignment;
 mod root_html_grid_gap;
+mod root_html_grid_images;
 mod root_html_grid_tracks;
 mod root_html_intrinsic_auto_rows;
 mod root_html_intrinsic_named_area;
@@ -294,6 +295,7 @@ pub(super) fn project_styles(
     root: HostNodeHandle,
     snapshot: &ComputedStyleSnapshot,
     options: super::StyleLayoutProjectionOptions,
+    intrinsic_sizes: Option<&spinon_layout::LayoutIntrinsicSizeSnapshot>,
 ) -> Result<ProjectedStyles, StyleLayoutError> {
     let content_box_ratio_node = options.content_box_ratio_node.or_else(|| {
         let minmax_node = options.aspect_ratio_minmax_node?;
@@ -1629,6 +1631,9 @@ pub(super) fn project_styles(
             }
         }
     }
+    if root_html && let Some(nodes) = &grid_nodes {
+        root_html_grid_images::validate(nodes, &output, &grid_containers, intrinsic_sizes)?;
+    }
     Ok(ProjectedStyles {
         styles: output,
         positioning,
@@ -2492,15 +2497,6 @@ fn validate_root_html_grid_item_capacity(
                     "Root HTML Grid item 수가 explicit 및 제한 implicit track 용량을 넘었습니다"
                         .to_owned()
                 },
-            });
-        }
-    }
-    for item_node in &nodes.grid_items {
-        if nodes.html_image_grid_items.contains(item_node) {
-            return Err(StyleLayoutError::UnsupportedComputedValue {
-                node: *item_node,
-                property: "grid-item",
-                value: "Root HTML Grid에서는 intrinsic image item을 지원하지 않습니다".to_owned(),
             });
         }
     }

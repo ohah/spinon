@@ -1,4 +1,4 @@
-use super::{FONT, scene_with_height};
+use super::{FONT, render, scene_with_height};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -84,14 +84,6 @@ fn inline_png_and_text_match_chrome_at_both_widths() {
             }
         }
     }
-}
-
-fn render(input: &str) -> crate::RuntimeLayoutSnapshot {
-    let (session, _) = crate::RuntimeSession::new_runtime_gpu_with_root_html(input).unwrap();
-    session
-        .set_root_html_environment(360., 650., 1., spinon_style::CssMediaEnvironment::MOBILE)
-        .unwrap();
-    session.wait_for_layout_snapshot(std::time::Duration::from_secs(5))
 }
 
 fn picture(attributes: &str, style: &str) -> String {
