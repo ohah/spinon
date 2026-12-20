@@ -1,7 +1,7 @@
 mod lines;
 mod metrics;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use spinon_core::NodeId;
 
@@ -24,6 +24,10 @@ pub(super) struct BaselineMetrics {
     pub(super) last: f32,
 }
 
+// 안쪽 Flex의 두 기준선을 자식부터 계산합니다. 정렬에 쓰지 않는 가지의
+// 오류는 바깥 줄이 실제로 그 항목을 선택할 때만 전달합니다.
+pub(super) type ContainerBaselines = BTreeMap<NodeId, Result<Option<BaselineMetrics>, LayoutError>>;
+
 #[derive(Clone, Debug)]
 pub(super) struct FlexLine {
     pub(super) items: Vec<NodeId>,
@@ -39,12 +43,21 @@ pub(super) fn validate(
 ) -> Result<(), LayoutError> {
     validate_baseline_content_alignment(input, index)?;
 
-    let mut metrics = BTreeMap::new();
-    let mut measuring = BTreeSet::new();
+    let needed = baseline_paths(input, index, postorder, tree);
+    let mut metrics = ContainerBaselines::new();
     for parent in postorder {
         let parent_style = input.nodes[index[parent]].style;
-        if parent_style.display != LayoutDisplay::Flex
-            || !has_baseline_participant(*parent, parent_style, input, index)
+        if parent_style.display != LayoutDisplay::Flex {
+            continue;
+        }
+        if needed[index[parent]] {
+            let pair = metrics::container_baselines(*parent, input, index, tree, &metrics);
+            metrics.insert(*parent, pair);
+        }
+        if !input.nodes[index[parent]]
+            .children
+            .iter()
+            .any(|child| participates(*child, parent_style, input, index, tree))
         {
             continue;
         }
@@ -75,15 +88,7 @@ pub(super) fn validate(
                 if lines::has_cross_axis_auto_margin(style) {
                     continue;
                 }
-                let offset = metrics::item_baseline(
-                    *child,
-                    kind,
-                    input,
-                    index,
-                    tree,
-                    &mut metrics,
-                    &mut measuring,
-                )?;
+                let offset = metrics::item_baseline(*child, kind, tree, &metrics)?;
                 let baseline = tree.flow_y(*child) + offset;
                 let group = usize::from(kind == BaselineKind::Last);
                 let target = expected[group].get_or_insert(baseline);
@@ -162,18 +167,52 @@ fn validate_baseline_content_alignment(
     Ok(())
 }
 
-fn has_baseline_participant(
-    parent: NodeId,
+// 바깥에서 안쪽으로 실제 기준선 정렬에서 도달 가능한 경로만 표시합니다.
+// 일반 블록과 Flex가 번갈아 나와도 호출 스택을 추가로 쌓지 않습니다.
+fn baseline_paths(
+    input: &LayoutInput,
+    index: &BTreeMap<NodeId, usize>,
+    postorder: &[NodeId],
+    tree: &CalcLayoutTree,
+) -> Vec<bool> {
+    let mut needed = vec![false; input.nodes.len()];
+    for parent in postorder.iter().rev() {
+        let node = &input.nodes[index[parent]];
+        let row = node.style.display == LayoutDisplay::Flex
+            && matches!(
+                node.style.flex_direction,
+                FlexDirection::Row | FlexDirection::RowReverse
+            );
+        let inherits = needed[index[parent]]
+            && matches!(
+                node.style.display,
+                LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::Flex
+            );
+        if !row && !inherits {
+            continue;
+        }
+        for &child in &node.children {
+            if (inherits && tree.is_in_flow(child))
+                || (row && participates(child, node.style, input, index, tree))
+            {
+                needed[index[&child]] = true;
+            }
+        }
+    }
+    needed
+}
+
+fn participates(
+    child: NodeId,
     parent_style: LayoutStyle,
     input: &LayoutInput,
     index: &BTreeMap<NodeId, usize>,
+    tree: &CalcLayoutTree,
 ) -> bool {
-    input.nodes[index[&parent]].children.iter().any(|child| {
-        let style = input.nodes[index[child]].style;
-        style.display != LayoutDisplay::None
-            && effective_baseline_kind(parent_style, style).is_some()
-            && !lines::has_cross_axis_auto_margin(style)
-    })
+    let style = input.nodes[index[&child]].style;
+    effective_baseline_kind(parent_style, style).is_some()
+        && !lines::has_cross_axis_auto_margin(style)
+        && tree.is_in_flow(child)
 }
 
 pub(super) fn effective_baseline_kind(

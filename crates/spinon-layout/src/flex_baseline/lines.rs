@@ -26,7 +26,7 @@ pub(super) fn collect(
         .children
         .iter()
         .copied()
-        .filter(|child| input.nodes[index[child]].style.display != crate::LayoutDisplay::None)
+        .filter(|child| tree.is_in_flow(*child))
         .collect::<Vec<_>>();
     children.sort_by_key(|child| input.nodes[index[child]].style.order);
     if children.is_empty() {

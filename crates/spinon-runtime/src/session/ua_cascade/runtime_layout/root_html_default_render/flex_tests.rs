@@ -1,3 +1,6 @@
+#[path = "flex_tests/nested.rs"]
+mod nested;
+
 use crate::host::HostDocumentBridge;
 use crate::session::ua_cascade::author_stylesheets::collect_runtime_author_stylesheets;
 use sha2::{Digest, Sha256};
@@ -21,6 +24,10 @@ const FONT: &[u8] = include_bytes!(concat!(
 ));
 
 fn scene_for(source: &str) -> spinon_render::RuntimeRenderSnapshot {
+    scene_with_height(source, 400.)
+}
+
+fn scene_with_height(source: &str, height_css_px: f32) -> spinon_render::RuntimeRenderSnapshot {
     let snapshot = Arc::new(
         HostDocumentBridge::new_with_root_html(source)
             .unwrap()
@@ -31,7 +38,7 @@ fn scene_for(source: &str) -> spinon_render::RuntimeRenderSnapshot {
     let sheets = collect_runtime_author_stylesheets(&snapshot).unwrap();
     let viewport = CssViewport {
         width_css_px: 360.,
-        height_css_px: 400.,
+        height_css_px,
         ..CssViewport::C04_FIXTURE
     };
     let styles = spinon_style::compute_runtime_root_html_text_paint_cascade_with_stylesheets(

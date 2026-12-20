@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; width:304px; gap:16px; align-items:baseline; margin-bottom:12px; background-color:white; }
+    .last { align-items:last baseline; }
+    .outer { width:64px; border:2px solid #244878; padding:4px; background-color:#b5f3dc; }
+    .layer { padding:2px; }
+    .inner { display:flex; gap:4px; align-items:flex-start; flex-wrap:wrap; background-color:#ffda9e; }
+    .small { width:36px; font-size:20px; line-height:24px; background-color:#90dbc7; }
+    .second { line-height:36px; background-color:#ffad52; }
+    .large { width:52px; font-size:40px; line-height:48px; background-color:#a7d6ff; }
+    .gone { display:none; height:90px; }
+    .empty { display:flex; height:10px; background-color:#ffda9e; }
+    .before { order:-1; }
+    .column { flex-direction:column-reverse; flex-wrap:nowrap; }
+    .reverse { flex-wrap:wrap-reverse; }
+    .group { align-items:baseline; flex-wrap:nowrap; }
+    .group .small { width:26px; }
+    .group .second { font-size:24px; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div id="first" class="row">
+    <div class="outer"><div class="layer"><div class="inner"><div class="small">H</div><div class="small second">H</div></div></div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="last" class="row last">
+    <div class="outer"><div class="layer"><div class="inner"><div class="small">H</div><div class="small second">H</div></div></div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="order" class="row">
+    <div class="outer"><div class="inner reverse"><div class="small">H</div><div class="small second before">H</div></div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="column" class="row last">
+    <div class="outer"><div class="inner column"><div class="small">H</div><div class="small second">H</div></div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="group" class="row last">
+    <div class="outer"><div class="empty"></div><div class="inner group"><div class="small">H</div><div class="small second">H</div></div><div class="empty"><div class="gone"></div></div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

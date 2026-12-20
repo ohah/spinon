@@ -4,7 +4,10 @@ use taffy::{
 };
 
 use super::{CalcLayoutTree, Node};
-use crate::{LayoutError, flex_baseline::BaselineMetrics};
+use crate::{
+    LayoutError,
+    flex_baseline::{BaselineMetrics, ContainerBaselines},
+};
 
 /// 합성 문단까지 연결한 뒤 Flex 항목에서 블록을 통해 도달하는 문단만 표시합니다.
 /// Grid를 만나면 그 아래 문단은 Grid의 자체 측정 규칙을 따릅니다.
@@ -65,6 +68,13 @@ impl CalcLayoutTree {
         self.node_mut(id).relative_y = offset;
     }
 
+    /// 정적 위치를 구하는 단계에서는 절대 위치 항목도 흐름에 들어갑니다.
+    /// 최종 배치와 같은 판정식을 쓰되 현재 단계에 투영된 스타일을 읽습니다.
+    pub(crate) fn is_in_flow(&self, id: NodeId) -> bool {
+        let style = &self.node(self.engine_id(id)).style;
+        style.display() != Display::None && !style.position().is_out_of_flow()
+    }
+
     pub(crate) fn flow_y(&self, id: NodeId) -> f32 {
         let item = self.node(self.engine_ids[&id]);
         item.layout.location.y - item.relative_y
@@ -75,13 +85,22 @@ impl CalcLayoutTree {
     pub(crate) fn flex_block_baselines(
         &self,
         node: NodeId,
+        containers: &ContainerBaselines,
     ) -> Result<Option<BaselineMetrics>, LayoutError> {
         let root = self.engine_id(node);
         let mut stack = vec![(root, 0, None::<BaselineMetrics>)];
         while let Some((id, next, lines)) = stack.last_mut() {
             let item = self.node(*id);
             let layout = item.layout;
-            if item.flex_paragraph {
+            if item.style.display() == Display::Flex {
+                let inner = item
+                    .spinon_node
+                    .ok_or(LayoutError::MissingComputedLayout(node))?;
+                *lines = containers
+                    .get(&inner)
+                    .ok_or(LayoutError::MissingComputedLayout(inner))?
+                    .clone()?;
+            } else if item.flex_paragraph {
                 let content = layout.size.width
                     - layout.border.left
                     - layout.border.right
@@ -96,11 +115,14 @@ impl CalcLayoutTree {
                     continue;
                 }
                 if !matches!(item.style.display(), Display::Block | Display::FlowRoot)
-                    || !matches!(style.display(), Display::Block | Display::FlowRoot)
+                    || !matches!(
+                        style.display(),
+                        Display::Block | Display::FlowRoot | Display::Flex
+                    )
                 {
                     return Err(LayoutError::UnsupportedBaseline {
                         node,
-                        reason: "일반 블록을 벗어나는 자손의 기준선은 지원하지 않습니다",
+                        reason: "블록과 Flex 외의 자손 기준선은 지원하지 않습니다",
                     });
                 }
                 stack.push((child, 0, None));

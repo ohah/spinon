@@ -3,7 +3,7 @@
 **상위:** [C10 Flexbox](c10-flexbox.md) · [공식 상태 대장](../spec/STATUS.md)
 **현재 범위**
 
-[문단 기준선](c10-3-flex-text-baseline.md)을 항목에 연결하고 [중첩 블록](c10-3-flex-block-baseline.md)으로 확장했다. [직접 쓴 텍스트](c10-3-flex-anonymous-text.md)도 항목으로 배치한다. 다른 서식 문맥의 전파와 대체 요소 조합은 남아 있다.
+[문단 기준선](c10-3-flex-text-baseline.md)을 항목에 연결하고 [중첩 블록](c10-3-flex-block-baseline.md)으로 확장했다. [직접 쓴 텍스트](c10-3-flex-anonymous-text.md)도 항목으로 배치한다. [블록 안의 Flex](c10-3-flex-nested-baseline.md)도 두 기준선을 전달한다. Grid와 대체 요소 조합은 남아 있다.
 
 **기존 상자 배치 이력**
 
@@ -12,7 +12,7 @@ C10.3.1은 PR #119, C10.3.2는 PR #120, C10.3.3은 PR #122, C10.3.4는 PR #125, 
 
 ## 목표
 
-주축·교차축 방향, 항목 순서, 줄 정렬과 기준선을 기본 렌더링 경로에 연결한다. C10.3.1–5의 고정 기준은 Chrome 154다. C10.3.6–8은 Chrome 159와 고정 글꼴로 문단을 비교한다. 속성 매핑과 화면의 실제 결과를 구분해 확인한다.
+주축·교차축 방향, 항목 순서, 줄 정렬과 기준선을 기본 렌더링 경로에 연결한다. C10.3.1–5의 고정 기준은 Chrome 154다. C10.3.6–9는 Chrome 159와 고정 글꼴로 문단을 비교한다. 속성 매핑과 화면의 실제 결과를 구분해 확인한다.
 
 기본 경로는 V8 → Stylo → 타입이 있는 레이아웃 입력 → Taffy → WGPU다. [상태 대장](../spec/STATUS.md)에서 각 단계의 지원 범위를 구분한다.
 
@@ -28,6 +28,7 @@ C10.3.1은 PR #119, C10.3.2는 PR #120, C10.3.3은 PR #122, C10.3.4는 PR #125, 
 | C10.3.6 | [Flex 항목의 텍스트 기준선](c10-3-flex-text-baseline.md) | 문단의 첫 줄과 마지막 줄로 각 행의 높이와 위치를 정한다. | [계약 0053](../spec/internal/0053-c10-3-4-flex-baseline.md) · [화면과 배치 비교](../spec/internal/evidence/flex-text-baseline/README.md) |
 | C10.3.7 | [중첩 블록의 기준선](c10-3-flex-block-baseline.md) | 줄을 가진 첫 자식과 마지막 자식의 기준선을 항목에 전달한다. | [계약 0053](../spec/internal/0053-c10-3-4-flex-baseline.md) · [화면과 배치 비교](../spec/internal/evidence/flex-block-baseline/README.md) |
 | C10.3.8 | [익명 Flex 텍스트 항목](c10-3-flex-anonymous-text.md) | 직접 쓴 텍스트를 배치하고 입력을 컨테이너에 전달한다. | [계약 0081](../spec/internal/0081-c04-12-root-html-default-runtime.md) · [실행 근거](../spec/internal/evidence/flex-anonymous-text/README.md) |
+| C10.3.9 | [중간 블록을 거치는 Flex 기준선](c10-3-flex-nested-baseline.md) | 안쪽 Flex의 정렬 그룹과 양 끝 줄을 반영하고 빈 형제는 건너뛴다. | [계약 0053](../spec/internal/0053-c10-3-4-flex-baseline.md) · [실행 근거](../spec/internal/evidence/flex-nested-baseline/README.md) |
 
 ## C10.3.1–5 공통 비교 계약
 
@@ -173,7 +174,7 @@ C10.3.1은 PR #119, C10.3.2는 PR #120, C10.3.3은 PR #122, C10.3.4는 PR #125, 
 
 - `align-items`·`align-self`의 `baseline`과 `first baseline`은 first-baseline self-alignment다. `last baseline`은 서로 다른 값이며 first baseline alias로 축약하지 않는다. `place-items`·`place-self`가 만드는 longhand도 같은 값을 사용한다.
 - baseline sharing group은 같은 Flex line 안의 호환되는 first 또는 last 참여자만 포함한다. 다른 그룹의 참여자, `align-self` 비참여자, cross-axis auto margin은 각각 분리한다.
-- C10.3.4는 빈 고정 크기 상자를 비교한다. 문단을 포함한 항목은 C10.3.6–8의 별도 글꼴과 비교 기준을 따른다.
+- C10.3.4는 빈 고정 크기 상자를 비교한다. 문단을 포함한 항목은 C10.3.6–9의 별도 글꼴과 비교 기준을 따른다.
 - Flex item baseline 합성은 border edge에서 시작한다. 각 item의 first/last baseline 값과 item baseline 그룹을 별도 계산한다. C07.2 border 폭·padding·cross margin이 baseline과 line cross size에 미치는 영향을 fixture로 비교한다.
 - `align-content:first baseline`은 content-alignment다. Flex item 내부 콘텐츠의 baseline content-alignment와 Flex line distribution을 구분한다. pinned Chrome에서 관찰한 textless empty-content 기하는 `flex-start` 대조와 같았지만, 이를 유용한 text baseline 지원으로 확대하지 않는다. pinned Chrome에서 `align-content:last baseline`은 지원되지 않아 invalid declaration/cascade fallback으로 다룬다.
 - Flex container baseline은 `order` 반영 뒤 시각적 startmost/endmost line에서 파생한다. row·wrap-reverse를 포함하고, nested container가 baseline participant가 되는 경로를 비교한다. Taffy `0.14.0`은 Flex output에 first baseline만 제공하므로 last baseline을 Taffy 출력의 alias로 취급할 수 없다. implementation은 first·last 메타데이터와 frame 보정의 소유자·revision을 명시하고, 없는 근거를 추정하지 않는다.
@@ -204,7 +205,7 @@ HTML reference는 기본 empty box와 명시 치수를 사용한다. 각 단계�
 
 - RTL, `writing-mode` 변경, vertical text, `direction`과 reverse의 전체 상호작용은 C17 방향성 계약이 준비되기 전에는 이 계획의 지원 범위 밖이다. LTR fixture만으로 RTL 호환을 암시하지 않는다.
 - `inline-flex`, `visibility:collapse`, pseudo-element와 out-of-flow child는 inline formatting·collapsed item·positioning 선행 계약이 없으므로 이 계획의 성공 입력에 포함하지 않는다. 이를 `display:flex` 또는 일반 `display:none` 동작으로 조용히 치환하지 않는다.
-- C10.3.6은 일반 블록 항목이 소유한 문단을, C10.3.7은 블록 자손의 문단을 다룬다. C10.3.8은 익명 Flex 항목의 텍스트를 기존 문단으로 계산한다. 대체 요소의 고유 크기는 C14의 해당 계약을 따른다.
+- C10.3.6은 일반 블록 항목이 소유한 문단을, C10.3.7은 블록 자손의 문단을 다룬다. C10.3.8은 익명 Flex 항목의 텍스트를 기존 문단으로 계산한다. C10.3.9는 중간 블록을 거치는 Flex에서 폭 변경과 순서 반전 전후의 기준선을 비교한다. 대체 요소의 고유 크기는 C14의 해당 계약을 따른다.
 - absolute/fixed child의 Flex paint order, stacking context·`z-index`, opacity/clip/transform과 hit-testing 연계는 C12/C13/C22를 소유자로 둔다. 이 지원 없이는 겹침 paint case가 실제로 사용할 수 있는 최소 배경 페인트 조건을 별도로 고정한다.
 - Flex 전체를 거부하는 fallback은 허용하지 않는다. 이미 완료된 C10.1·C10.2의 지원 조합을 보존하고, 새 속성 입력은 대상 runtime profile에서 단계적으로 연결한다. 다른 profile에 우연히 새지 않도록 회귀한다.
 - 이 문서는 구현 계획이며 공개 지원 선언이나 첫 릴리스 범위 결정이 아니다. 구현 완료와 사용자 노출은 별도 상태·API 명세 승인 절차를 따른다.

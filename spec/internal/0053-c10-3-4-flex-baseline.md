@@ -2,7 +2,7 @@
 
 **문서 ID:** `0053` · **내부 계약 숫자 버전:** `0.1.0` 고정 · **상태:** 제한 구현·검증 완료, [PR #125 리베이스 병합](https://github.com/ohah/spinon/pull/125) · **공개 CSS/API 전체 완료:** 아님
 
-이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6) 및 중첩 블록의 문단(C10.3.7)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
+이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6) 및 중첩 블록의 문단(C10.3.7), 블록 안의 Flex(C10.3.9)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
 
 ## 프로필과 typed 값
 
@@ -45,8 +45,27 @@
 
 - 일반 블록 흐름에서는 문단이 있는 첫 자식의 첫 기준선과 마지막 자식의 마지막 기준선을 각 블록의 테두리 상단 기준으로 전달한다. 자식의 배치 좌표에는 이미 패딩과 테두리가 포함된다. 한 항목 안에서 텍스트와 블록이 섞이면 내부에서 생성한 문단도 같은 순서로 처리한다.
 - 줄이 없는 일반 블록과 `display:none`은 건너뛴다. 줄을 하나도 찾지 못하면 Flex 항목 자체의 아래쪽 테두리에서 합성한다. 세로 스크롤 컨테이너는 기준선을 테두리 안으로 제한하며 줄이 없으면 그 상자의 아래쪽을 사용한다.
-- `align-content:center`로 내용 묶음이 이동하면 두 기준선도 따라간다. `position:relative`의 시각적 이동은 형제의 정렬에 포함하지 않는다. 중첩 블록을 거치는 동안 다른 Flex 또는 Grid 서식 문맥에 진입하면 `UnsupportedBaseline`으로 거부한다. 기존 Flex 항목이 직접 Flex 컨테이너인 경우는 기존 전파 계약을 따른다.
+- `align-content:center`로 내용 묶음이 이동하면 두 기준선도 따라간다. `position:relative`의 시각적 이동은 형제의 정렬에 포함하지 않는다. 안쪽 Flex의 기준선은 아래의 전파 규칙을 따르며 Grid를 거치는 기준선은 `UnsupportedBaseline`으로 거부한다.
 - 이 범위는 가로 LTR 일반 블록에 한정한다. [직접 쓴 글자의 익명 Flex 항목](0081-c04-12-root-html-default-runtime.md)은 C10.3.8에서 같은 문단 기준선을 사용한다. 대체 요소 조합, 흐름 밖 위치 지정과의 교차는 별도 범위다. [Chrome 수치와 모바일 화면](evidence/flex-block-baseline/README.md)을 참고한다.
+
+### 중간 블록을 거치는 Flex 기준선
+
+```html
+<div style="display:flex;align-items:last baseline">
+  <div style="width:64px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-start">
+      <div style="width:36px">H</div><div style="width:36px">H</div>
+    </div>
+  </div>
+  <div style="font-size:40px;line-height:48px">H</div>
+</div>
+```
+
+이 예제에서 왼쪽의 두 H는 서로 다른 줄에 놓이고, 두 번째 H가 오른쪽 큰 H와 정렬된다. 왼쪽 블록을 112px로 넓히면 두 H가 한 줄에 들어온다.
+
+- 가로 쓰기 LTR에서 블록 안의 Flex도 양 끝 줄에서 기준선을 전달한다. `order`를 적용한 뒤 `wrap-reverse`는 줄의 선택 방향을, `column-reverse`는 세로 항목의 선택 방향을 뒤집는다. 가로 행은 선택한 줄의 해당 기준선 그룹을 우선하고, 없으면 반대 그룹, 둘 다 없으면 가장자리 항목을 쓴다.
+- 실제 줄이 없는 일반 Flex는 이웃 문단의 기준선을 가리지 않는다. 세로 스크롤 컨테이너와 기준선이 없는 최종 항목에는 위의 테두리 규칙을 적용한다. 최종 배치의 절대 위치 자식은 줄에 참여하지 않는다. 정적 위치를 계산하는 중간 단계에서는 그 단계의 흐름을 따른다. 절대 위치를 지원하는 크기 조건은 바꾸지 않는다.
+- 자식의 두 기준선을 부모보다 먼저 계산한다. 블록과 Flex가 번갈아 나타나도 기준선 검증은 재귀 호출을 쓰지 않는다. 선택된 안쪽 Flex의 RTL 전파, 지원하지 않는 자손이나 일치하지 않는 정렬 그룹은 `UnsupportedBaseline`으로 거부한다. 이 경로는 Android와 iOS 공통이며 글꼴과 배율은 다를 수 있다. [비교 입력과 화면](evidence/flex-nested-baseline/README.md)을 참고한다.
 
 ## 기존 빈 상자의 비교 범위와 실행 근거
 

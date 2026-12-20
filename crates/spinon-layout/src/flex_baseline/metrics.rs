@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use spinon_core::NodeId;
 
@@ -8,37 +8,27 @@ use crate::{
 };
 
 use super::{
-    BaselineKind, BaselineMetrics, FlexLine, GEOMETRY_EPSILON, effective_baseline_kind, lines,
+    BaselineKind, BaselineMetrics, ContainerBaselines, FlexLine, GEOMETRY_EPSILON,
+    effective_baseline_kind, lines,
 };
 
 struct BaselineMeasurement<'a> {
     input: &'a LayoutInput,
     index: &'a BTreeMap<NodeId, usize>,
     tree: &'a CalcLayoutTree,
-    metrics: &'a mut BTreeMap<NodeId, BaselineMetrics>,
-    measuring: &'a mut BTreeSet<NodeId>,
+    metrics: &'a ContainerBaselines,
 }
 
 pub(super) fn item_baseline(
     node: NodeId,
     kind: BaselineKind,
-    input: &LayoutInput,
-    index: &BTreeMap<NodeId, usize>,
     tree: &CalcLayoutTree,
-    metrics: &mut BTreeMap<NodeId, BaselineMetrics>,
-    measuring: &mut BTreeSet<NodeId>,
+    metrics: &ContainerBaselines,
 ) -> Result<f32, LayoutError> {
-    let style = input.nodes[index[&node]].style;
     let layout = tree
         .layout_for(node)
         .ok_or(LayoutError::MissingComputedLayout(node))?;
-    let lines = if style.display == LayoutDisplay::Flex {
-        Some(container_baselines(
-            node, input, index, tree, metrics, measuring,
-        )?)
-    } else {
-        tree.flex_block_baselines(node)?
-    };
+    let lines = tree.flex_block_baselines(node, metrics)?;
     let baseline = match (lines, kind) {
         (Some(lines), BaselineKind::First) => lines.first,
         (Some(lines), BaselineKind::Last) => lines.last,
@@ -57,16 +47,8 @@ pub(super) fn container_baselines(
     input: &LayoutInput,
     index: &BTreeMap<NodeId, usize>,
     tree: &CalcLayoutTree,
-    metrics: &mut BTreeMap<NodeId, BaselineMetrics>,
-    measuring: &mut BTreeSet<NodeId>,
-) -> Result<BaselineMetrics, LayoutError> {
-    if let Some(found) = metrics.get(&node) {
-        return Ok(*found);
-    }
-    if !measuring.insert(node) {
-        return Err(LayoutError::Cycle(node));
-    }
-
+    metrics: &ContainerBaselines,
+) -> Result<Option<BaselineMetrics>, LayoutError> {
     let style = input.nodes[index[&node]].style;
     if style.display != LayoutDisplay::Flex {
         return Err(unsupported(
@@ -81,45 +63,33 @@ pub(super) fn container_baselines(
         ));
     }
     let flex_lines = lines::collect(node, input, index, tree)?;
-    let layout = tree
-        .layout_for(node)
-        .ok_or(LayoutError::MissingComputedLayout(node))?;
-    let mut context = BaselineMeasurement {
+    if flex_lines.is_empty() {
+        // 바깥 블록의 다른 문단이 기준선을 제공할 수 있으므로 여기서 합성하지 않습니다.
+        return Ok(None);
+    }
+    let context = BaselineMeasurement {
         input,
         index,
         tree,
         metrics,
-        measuring,
     };
-    let result = if flex_lines.is_empty() {
-        // 빈 Flex container에는 baseline set이 없습니다. 바깥 정렬 문맥이 baseline을
-        // 요구하면 border-box의 block-end edge에서 합성합니다.
-        BaselineMetrics {
-            first: layout.size.height,
-            last: layout.size.height,
-        }
-    } else {
-        let first_line = visual_line_index(style.flex_wrap, flex_lines.len(), BaselineKind::First);
-        let last_line = visual_line_index(style.flex_wrap, flex_lines.len(), BaselineKind::Last);
-        let first = container_baseline_for_line(
-            node,
-            &flex_lines[first_line],
-            BaselineKind::First,
-            style,
-            &mut context,
-        )?;
-        let last = container_baseline_for_line(
-            node,
-            &flex_lines[last_line],
-            BaselineKind::Last,
-            style,
-            &mut context,
-        )?;
-        BaselineMetrics { first, last }
-    };
-    context.measuring.remove(&node);
-    context.metrics.insert(node, result);
-    Ok(result)
+    let first_line = visual_line_index(style.flex_wrap, flex_lines.len(), BaselineKind::First);
+    let last_line = visual_line_index(style.flex_wrap, flex_lines.len(), BaselineKind::Last);
+    let first = container_baseline_for_line(
+        node,
+        &flex_lines[first_line],
+        BaselineKind::First,
+        style,
+        &context,
+    )?;
+    let last = container_baseline_for_line(
+        node,
+        &flex_lines[last_line],
+        BaselineKind::Last,
+        style,
+        &context,
+    )?;
+    Ok(Some(BaselineMetrics { first, last }))
 }
 
 fn visual_line_index(wrap: FlexWrap, line_count: usize, kind: BaselineKind) -> usize {
@@ -137,7 +107,7 @@ fn container_baseline_for_line(
     line: &FlexLine,
     kind: BaselineKind,
     parent_style: LayoutStyle,
-    context: &mut BaselineMeasurement<'_>,
+    context: &BaselineMeasurement<'_>,
 ) -> Result<f32, LayoutError> {
     if matches!(
         parent_style.flex_direction,
@@ -157,15 +127,7 @@ fn container_baseline_for_line(
         let y = context.tree.flow_y(child);
         return finite_baseline(
             parent,
-            y + item_baseline(
-                child,
-                kind,
-                context.input,
-                context.index,
-                context.tree,
-                context.metrics,
-                context.measuring,
-            )?,
+            y + item_baseline(child, kind, context.tree, context.metrics)?,
         );
     }
 
@@ -194,17 +156,7 @@ fn container_baseline_for_line(
         let mut coordinates = Vec::with_capacity(items.len());
         for child in items {
             let y = context.tree.flow_y(*child);
-            coordinates.push(
-                y + item_baseline(
-                    *child,
-                    group_kind,
-                    context.input,
-                    context.index,
-                    context.tree,
-                    context.metrics,
-                    context.measuring,
-                )?,
-            );
+            coordinates.push(y + item_baseline(*child, group_kind, context.tree, context.metrics)?);
         }
         let baseline = coordinates
             .first()
@@ -234,15 +186,7 @@ fn container_baseline_for_line(
     let y = context.tree.flow_y(child);
     finite_baseline(
         parent,
-        y + item_baseline(
-            child,
-            kind,
-            context.input,
-            context.index,
-            context.tree,
-            context.metrics,
-            context.measuring,
-        )?,
+        y + item_baseline(child, kind, context.tree, context.metrics)?,
     )
 }
 

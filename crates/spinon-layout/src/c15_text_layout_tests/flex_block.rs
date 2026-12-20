@@ -218,6 +218,7 @@ fn anonymous_paragraphs_around_an_empty_block_keep_both_lines() {
     let mut tree = fixture();
     let mut paragraph = tree.text_paragraphs[&id(13)].paragraph().unwrap().clone();
     let owner = id(26);
+    tree.nodes[28].style.display = LayoutDisplay::Flex;
     paragraph.node = owner;
     paragraph.sources[0].node = node(900);
     let mut last = paragraph.clone();
@@ -255,11 +256,120 @@ fn anonymous_paragraphs_around_an_empty_block_keep_both_lines() {
 }
 
 #[test]
-fn unsupported_descendant_is_not_silently_replaced_by_an_empty_box() {
+fn nested_flex_uses_real_lines_and_respects_the_scroll_boundary() {
+    let mut tree = fixture();
+    let engine = text_engine();
+    for i in [2, 7] {
+        tree.nodes[i + 1].style.display = LayoutDisplay::Flex;
+        tree.nodes[i + 1].style.flex_direction = FlexDirection::Row;
+        // 부모가 작아져도 문단의 두 줄 높이를 유지합니다.
+        tree.nodes[i + 1].style.align_items = LayoutAlignItems::FlexStart;
+    }
+    for clipped in [false, true] {
+        if clipped {
+            let layer = &mut tree.nodes[8].style;
+            layer.height = LayoutDimension::Fixed(24.);
+            layer.overflow_y = LayoutOverflow::Hidden;
+            layer.overflow_x = LayoutOverflow::Hidden;
+        }
+        let result = TaffyLayoutEngine
+            .compute_with_text_layout_engine(&tree, &engine)
+            .unwrap();
+        let baseline = |i, last| {
+            let lines = &result.text_layouts[&id(i)].layout.lines;
+            let line = if last { lines.last() } else { lines.first() }.unwrap();
+            result.frames[&id(i)].y + line.baseline
+        };
+        assert_eq!(baseline(3, false), baseline(4, false));
+        let inner = result.frames[&id(7)];
+        let expected = if clipped {
+            assert!(baseline(8, true) > inner.y + inner.height);
+            inner.y + inner.height
+        } else {
+            assert!(baseline(8, true) > baseline(8, false));
+            baseline(8, true)
+        };
+        assert_eq!(expected, baseline(9, true));
+    }
+}
+
+#[test]
+fn rtl_inner_flex_is_rejected_only_when_its_baseline_is_needed() {
     let mut tree = fixture();
     tree.nodes[3].style.display = LayoutDisplay::Flex;
+    tree.nodes[3].style.direction = crate::TextDirection::Rtl;
+    let engine = text_engine();
     assert!(
-        matches!(TaffyLayoutEngine.compute_with_text_layout_engine(&tree,&text_engine()),
-        Err(crate::LayoutError::UnsupportedBaseline{node,..}) if node==id(1))
+        matches!(TaffyLayoutEngine.compute_with_text_layout_engine(&tree,&engine),
+        Err(crate::LayoutError::UnsupportedBaseline{node,..}) if node==id(2))
+    );
+    tree.nodes[1].style.align_items = LayoutAlignItems::FlexStart;
+    TaffyLayoutEngine
+        .compute_with_text_layout_engine(&tree, &engine)
+        .unwrap();
+}
+
+#[test]
+fn positioned_children_do_not_supply_a_flex_baseline() {
+    let mut tree = fixture();
+    tree.nodes[12].style.display = LayoutDisplay::Flex;
+    tree.nodes[12].style.flex_direction = FlexDirection::Row;
+    tree.nodes[12].style.align_items = LayoutAlignItems::FlexStart;
+    tree.nodes[12].style.height = LayoutDimension::Fixed(36.);
+    for index in [12, 14, 15] {
+        tree.nodes[index + 1].style.width = LayoutDimension::Fixed(5.);
+        tree.nodes[index + 1].style.height = LayoutDimension::Fixed(6.);
+        let index = index as u64;
+        tree.positioning.insert(
+            id(index),
+            LayoutPositioning {
+                position: LayoutPosition::Absolute,
+                ..LayoutPositioning::default()
+            },
+        );
+    }
+    let result = TaffyLayoutEngine
+        .compute_with_text_layout_engine(&tree, &text_engine())
+        .unwrap();
+    let baseline =
+        |i| result.frames[&id(i)].y + result.text_layouts[&id(i)].layout.lines[0].baseline;
+    assert_eq!(baseline(13), baseline(17));
+    assert_ne!(result.flow_frames[&id(13)].x, result.frames[&id(13)].x);
+}
+
+#[test]
+fn grid_descendant_is_not_silently_replaced_by_an_empty_box() {
+    use crate::{
+        GridContainerInput, GridItemInput, GridPlacementInput::Line, GridPlacementMode,
+        GridTrackSize,
+    };
+    let mut tree = fixture();
+    tree.nodes[3].style.display = LayoutDisplay::Grid;
+    tree.nodes[3].style.width = LayoutDimension::Fixed(28.);
+    tree.nodes[3].style.height = LayoutDimension::Fixed(48.);
+    tree.grid_containers.insert(
+        id(2),
+        GridContainerInput {
+            columns: vec![GridTrackSize::LengthPx(28.)],
+            rows: vec![GridTrackSize::LengthPx(48.)],
+            placement_mode: GridPlacementMode::TemplateGrid,
+            ..GridContainerInput::default()
+        },
+    );
+    tree.grid_items.insert(
+        id(3),
+        GridItemInput {
+            row_start: Line(1),
+            row_end: Line(2),
+            column_start: Line(1),
+            column_end: Line(2),
+        },
+    );
+    let err = TaffyLayoutEngine
+        .compute_with_text_layout_engine(&tree, &text_engine())
+        .unwrap_err();
+    assert!(
+        matches!(err,crate::LayoutError::UnsupportedBaseline{node,..} if node==id(1)),
+        "{err:?}"
     );
 }
