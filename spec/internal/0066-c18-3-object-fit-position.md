@@ -28,7 +28,7 @@ C18.3 전용 입력은 `object-fit: fill | contain | cover | none | scale-down`,
 
 ### 기본 HTML의 이미지 위치
 
-기본 HTML의 정적 PNG는 `object-position`의 가로·세로 키워드, 길이, 백분율과 Stylo가 계산한 길이·백분율 수식을 지원한다. `object-fit` 다섯 값과 `image-rendering:auto`를 함께 쓴다. Android와 iOS는 같은 CSS px 계산을 사용한다. [비교 입력과 실행 화면](evidence/image-position/README.md)을 참고한다.
+기본 HTML의 정적 PNG는 `object-position`의 가로·세로 키워드, 길이, 백분율과 Stylo가 계산한 길이·백분율 수식을 지원한다. `object-fit` 다섯 값과 아래의 샘플링 방식을 함께 쓴다. Android와 iOS는 같은 CSS px 계산을 사용한다. [비교 입력과 실행 화면](evidence/image-position/README.md)을 참고한다.
 
 ```css
 img { display: block; width: 80px; height: 56px; object-fit: none; }
@@ -42,6 +42,31 @@ img { display: block; width: 80px; height: 56px; object-fit: none; }
 - `RuntimeImageObjectStyle::with_position`은 맞춤 방식과 위치, 샘플링을 검증한다. `RuntimeRenderImage::with_resolved_object_position`은 콘텐츠 크기와 맞춤 크기의 차이를 계산해 위치 계산 함수에 전달한다. 결과를 `RuntimeImageObjectPosition::offset_css_px()`로 읽을 수 있다. 길이를 확정한 경우 추가 백분율은 두 축 모두 0이다. 두 백분율만 쓰는 경로는 이동량 대신 비율을 보관하므로 이 메서드는 `None`을 반환한다.
 - 기본 HTML의 인라인 스타일과 작성자 스타일시트에서 Stylo 0.22.0이 `object-position` 값을 `OtherInvalidValue`로 거부하면 그 선언만 무시한다. 예를 들어 `object-position:8px 0; object-position:right 12px bottom`에서는 앞의 위치가 남는다. 다른 속성의 오류와 파서 한도 진단은 이 예외로 무시하지 않는다.
 - 장면은 위치 계산에 사용한 여유 공간과 이동량만 저장한다. 스크롤로 원점이 달라지면 새 원점에 같은 이동량을 더한다. 여유 공간이 달라지면 위치를 다시 계산해야 한다. 이전 값을 새 기준에 적용하거나 위치 계산이 실패하면 `InvalidImageGeometry`로 거부한다. 빈 콘텐츠는 그리지 않는다. 지원하지 않는 맞춤 방식·샘플링이나 누락된 계산값은 `unsupported_root_html_default_render_style`로 보고한다. 기존 C18.3 전용 입력은 두 백분율 제한을 유지한다.
+
+### 기본 HTML의 이미지 샘플링
+
+`0.1.0`의 기본 HTML 경로에서 정적 PNG에 적용한다. 예를 들어 아래의 첫 그림은 부모의 속성을 상속해 픽셀 경계를 유지하고 두 번째 그림은 자동으로 보간한다. [실행한 입력과 화면](evidence/image-sampling/README.md)을 참고한다.
+
+```css
+.icons { display: flex; image-rendering: pixelated; }
+.icons img { width: 80px; height: 80px; }
+.icons .photo { image-rendering: auto; }
+```
+
+```html
+<div class="icons"><img src="…" alt=""><img class="photo" src="…" alt=""></div>
+```
+
+`src`의 생략 부호 자리에는 지원하는 PNG 데이터 URL을 넣는다.
+
+| Stylo 계산값 | `RuntimeImageObjectStyle::with_position` 결과의 `sampling()` | 그릴 때의 동작 |
+| --- | --- | --- |
+| `auto` | `RuntimeImageSampling::LinearEncoded` | 기존 네 픽셀의 색과 알파를 보간한다. 최초 값이다. |
+| `pixelated`, `crisp-edges` | `RuntimeImageSampling::Nearest` | 맞춤 뒤 그림 좌표에서 가장 가까운 원본 픽셀 하나를 읽는다. |
+
+- 부모와 자식의 선언은 Stylo의 상속·우선순위를 따른다. 기본 HTML에서 Stylo 0.22.0이 `OtherInvalidValue`로 버린 `image-rendering` 선언은 건너뛴다. 파서 한도나 다른 속성의 오류는 계속 보고한다. `with_position`에 직접 지원하지 않는 계산값을 주면 오류를 반환한다. 기본 HTML의 렌더 단계에서는 `unsupported_root_html_default_render_style`이 된다. 전용 입력의 `parse`는 계속 `auto`만 받는다.
+- 노드와 위치, 원본 크기, 터치 영역을 바꾸지 않는다. 같은 문서의 같은 PNG는 디코드 결과를 공유한다. wgpu 캐시 키는 샘플링을 포함한다. GPU에 올린 자동 보간용 텍스처와 최근접 샘플링용 텍스처를 구분한다.
+- Android와 iOS는 같은 계산을 쓴다. 물리 픽셀의 중심이 원본 픽셀 경계와 일치하면 인접한 색 중 어느 쪽을 선택할지는 달라질 수 있다. 소수 배율의 `pixelated`는 Chrome 159에서 측정한 최근접 방식으로 그린다. CSS Images 3의 두 단계 확대와는 차이가 있다. `auto`의 반투명·잘림은 [남은 차이](evidence/image-sampling/README.md#자동-보간에서-남은-차이)로 관리한다.
 
 ### 기본 HTML의 이미지 테두리와 안쪽 여백
 

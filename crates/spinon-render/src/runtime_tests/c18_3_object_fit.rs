@@ -167,6 +167,7 @@ fn image_object_style_parser_fails_closed_for_unhandled_computed_values() {
         ("cover", "calc(10%) 20%", "auto"),
         ("cover", "NaN% 20%", "auto"),
         ("cover", "50% 50%", "crisp-edges"),
+        ("cover", "50% 50%", "pixelated"),
     ] {
         assert!(
             RuntimeImageObjectStyle::parse(fit, position, rendering).is_err(),
@@ -258,4 +259,18 @@ fn resolved_image_position_rejects_empty_or_nonfinite_inputs() {
         image.with_resolved_object_position(empty, |_| panic!("빈 상자에서 위치를 계산했습니다")),
         Err(RuntimeRenderError::InvalidImageGeometry(_))
     ));
+}
+
+#[test]
+fn image_sampling_uses_known_computed_keywords_only() {
+    let position = RuntimeImageObjectPosition::new(12., 34.).unwrap();
+    for value in ["pixelated", "crisp-edges"] {
+        let style = RuntimeImageObjectStyle::with_position("contain", position, value).unwrap();
+        assert_eq!(style.sampling(), crate::RuntimeImageSampling::Nearest);
+        assert_eq!(style.position(), position);
+        assert!(RuntimeImageObjectStyle::with_position("unsupported", position, value).is_err());
+    }
+    for value in ["", "smooth", "auto pixelated", "bogus"] {
+        assert!(RuntimeImageObjectStyle::with_position("cover", position, value).is_err());
+    }
 }

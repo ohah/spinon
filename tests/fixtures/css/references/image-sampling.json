@@ -1,0 +1,37 @@
+{
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "bar": [
+    16,
+    688,
+    304,
+    6
+  ],
+  "viewport": [
+    360,
+    780,
+    1
+  ],
+  "inputSha256": "afb73a545e68937981d7063fbdbdfe0adbc87596ab1004d7db3d3307ebfdbd1a",
+  "updateSha256": "0b20215cbbf327f4eb21738c8788e3a717dd2fbc0a01b04231b162db9094c261",
+  "changedFirstMode": "pixelated",
+  "images": [
+    {"box": [16, 16, 96, 96], "fit": "fill", "mode": "auto", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [120, 16, 96, 96], "fit": "fill", "mode": "crisp-edges", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [224, 16, 96, 96], "fit": "fill", "mode": "auto", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [16, 128, 92, 92], "fit": "fill", "mode": "pixelated", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [116, 128, 92, 92], "fit": "fill", "mode": "crisp-edges", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [216, 128, 92, 92], "fit": "fill", "mode": "auto", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [16, 240, 48, 48], "fit": "fill", "mode": "pixelated", "natural": [48, 48], "position": "50% 50%"},
+    {"box": [72, 240, 48, 48], "fit": "fill", "mode": "crisp-edges", "natural": [48, 48], "position": "50% 50%"},
+    {"box": [128, 240, 48, 48], "fit": "fill", "mode": "auto", "natural": [48, 48], "position": "50% 50%"},
+    {"box": [16, 352, 96, 96], "fit": "fill", "mode": "pixelated", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [120, 352, 96, 96], "fit": "fill", "mode": "crisp-edges", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [224, 352, 96, 96], "fit": "fill", "mode": "auto", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [16, 464, 96, 72], "fit": "cover", "mode": "pixelated", "natural": [8, 8], "position": "calc(100% - 8px) calc(100% - 8px)"},
+    {"box": [120, 464, 96, 72], "fit": "cover", "mode": "crisp-edges", "natural": [8, 8], "position": "calc(100% - 8px) calc(100% - 8px)"},
+    {"box": [224, 464, 96, 72], "fit": "cover", "mode": "auto", "natural": [8, 8], "position": "calc(100% - 8px) calc(100% - 8px)"},
+    {"box": [16, 576, 88, 88], "fit": "fill", "mode": "pixelated", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [112, 576, 88, 88], "fit": "fill", "mode": "crisp-edges", "natural": [8, 8], "position": "50% 50%"},
+    {"box": [208, 576, 88, 88], "fit": "fill", "mode": "auto", "natural": [8, 8], "position": "50% 50%"}
+  ]
+}

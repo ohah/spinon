@@ -84,6 +84,12 @@ impl RuntimeImageObjectStyle {
             ));
         }
         let position = RuntimeImageObjectPosition::new(x_percent, y_percent)?;
+        // 전용 입력 계약은 두 백분율과 기본 보간만 받는다.
+        if rendering != "auto" {
+            return Err(format!(
+                "지원하지 않는 image-rendering computed value: {rendering}"
+            ));
+        }
         Self::with_position(fit, position, rendering)
     }
 
@@ -101,15 +107,20 @@ impl RuntimeImageObjectStyle {
             "scale-down" => RuntimeImageObjectFit::ScaleDown,
             _ => return Err(format!("지원하지 않는 object-fit computed value: {fit}")),
         };
-        if rendering != "auto" {
-            return Err(format!(
-                "지원하지 않는 image-rendering computed value: {rendering}"
-            ));
-        }
+        // Chrome에서 두 키워드는 소수 배율에서도 원본 픽셀을 섞지 않는다.
+        let sampling = match rendering {
+            "auto" => RuntimeImageSampling::LinearEncoded,
+            "pixelated" | "crisp-edges" => RuntimeImageSampling::Nearest,
+            _ => {
+                return Err(format!(
+                    "지원하지 않는 image-rendering computed value: {rendering}"
+                ));
+            }
+        };
         Ok(Self {
             fit,
             position,
-            sampling: RuntimeImageSampling::LinearEncoded,
+            sampling,
         })
     }
 
