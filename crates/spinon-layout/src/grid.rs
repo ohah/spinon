@@ -64,6 +64,7 @@ mod c114_absolute_auto_repeat_probes;
 mod c114_grid_auto_repeat_intrinsic_wpt;
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 mod cyclic_percentage_auto_repeat_rows;
+mod flex_items;
 #[path = "grid/root_html_auto_repeat.rs"]
 mod root_html_auto_repeat;
 #[path = "grid/root_html_auto_row_stretch.rs"]
@@ -1129,17 +1130,34 @@ pub(super) fn validate_grid_layout(
     }
 
     let mut hidden = BTreeMap::new();
-    let mut pending = vec![(input.root, false)];
-    while let Some((id, parent_hidden)) = pending.pop() {
+    let mut flex_descendants = BTreeSet::new();
+    let mut pending = vec![(input.root, false, false)];
+    while let Some((id, parent_hidden, in_flex)) = pending.pop() {
         let node = &input.nodes[index[&id]];
         let subtree_hidden = parent_hidden || node.style.display == LayoutDisplay::None;
         hidden.insert(id, subtree_hidden);
+        let in_flex = in_flex
+            && !input.positioning.get(&id).is_some_and(|position| {
+                matches!(
+                    position.position,
+                    crate::LayoutPosition::Absolute | crate::LayoutPosition::Fixed
+                )
+            });
+        if in_flex && node.style.display == LayoutDisplay::Grid {
+            flex_descendants.insert(id);
+        }
+        let in_flex = node.style.display == LayoutDisplay::Flex
+            || (in_flex
+                && matches!(
+                    node.style.display,
+                    LayoutDisplay::Block | LayoutDisplay::FlowRoot
+                ));
         pending.extend(
             node.children
                 .iter()
                 .rev()
                 .copied()
-                .map(|child| (child, subtree_hidden)),
+                .map(|child| (child, subtree_hidden, in_flex)),
         );
     }
 
@@ -1334,13 +1352,18 @@ pub(super) fn validate_grid_layout(
         }
 
         let definite = definite_axes.get(&node.id).copied().unwrap_or_default();
+        let flex_grid =
+            flex_descendants.contains(&node.id) && flex_items::fixed_tracks(node.style, container);
         let can_size_indefinite_track_sizing_height = !definite.height
             && matches!(
                 container.placement_mode,
                 GridPlacementMode::TrackSizing | GridPlacementMode::RootHtmlDirectTextAspectRatioV1
             )
             && indefinite_track_sizing_height_is_bounded(node, container);
-        if !definite.width || (!definite.height && !can_size_indefinite_track_sizing_height) {
+        let height_supported = definite.height
+            || can_size_indefinite_track_sizing_height
+            || (flex_grid && flex_items::automatic_height(node.style));
+        if !definite.width || !height_supported {
             return Err(LayoutError::IndefiniteGridBasis {
                 node: node.id,
                 axis: if !definite.width { "width" } else { "height" },
@@ -1621,7 +1644,12 @@ pub(super) fn validate_grid_layout(
                     }
                 }
             };
-            if !valid_item_size(child.style.width) || !valid_item_size(child.style.height) {
+            let auto_cell = flex_grid
+                && flex_items::simple_item(child)
+                && !intrinsic_size_nodes.contains(&child_id);
+            if !auto_cell
+                && (!valid_item_size(child.style.width) || !valid_item_size(child.style.height))
+            {
                 return Err(LayoutError::UnsupportedGridItemSize(child_id));
             }
             for (property, value) in [

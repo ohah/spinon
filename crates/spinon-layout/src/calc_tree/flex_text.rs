@@ -10,10 +10,12 @@ use crate::{
 };
 
 /// 합성 문단까지 연결한 뒤 Flex 항목에서 블록을 통해 도달하는 문단만 표시합니다.
-/// Grid를 만나면 그 아래 문단은 Grid의 자체 측정 규칙을 따릅니다.
+/// Grid 항목은 배치한 행과 열이 정해진 뒤 두 기준선을 고릅니다.
 pub(super) fn mark_paragraphs(
     nodes: &mut [Node],
     paragraphs: &std::collections::HashMap<TaffyNodeId, spinon_text_layout::ParagraphInput>,
+    grid_lines: &mut super::grid_baseline::GridLines,
+    needs_grid: impl Fn(NodeId) -> bool,
 ) {
     let mut pending = Vec::new();
     for i in 0..nodes.len() {
@@ -23,10 +25,19 @@ pub(super) fn mark_paragraphs(
         pending.extend(nodes[i].children.iter().copied());
         while let Some(id) = pending.pop() {
             let item = &mut nodes[usize::from(id)];
-            if !matches!(item.style.display(), Display::Block | Display::FlowRoot)
-                || item.style.position().is_out_of_flow()
+            if !matches!(
+                item.style.display(),
+                Display::Block | Display::FlowRoot | Display::Grid
+            ) || item.style.position().is_out_of_flow()
             {
                 continue;
+            }
+            if item.style.display() == Display::Grid {
+                if !item.spinon_node.is_some_and(&needs_grid) {
+                    continue;
+                }
+                item.flex_grid = true;
+                grid_lines.watch(item);
             }
             if paragraphs.contains_key(&id) {
                 item.flex_paragraph = true;
@@ -92,7 +103,7 @@ impl CalcLayoutTree {
         while let Some((id, next, lines)) = stack.last_mut() {
             let item = self.node(*id);
             let layout = item.layout;
-            if item.style.display() == Display::Flex {
+            if matches!(item.style.display(), Display::Flex | Display::Grid) {
                 let inner = item
                     .spinon_node
                     .ok_or(LayoutError::MissingComputedLayout(node))?;
@@ -117,12 +128,12 @@ impl CalcLayoutTree {
                 if !matches!(item.style.display(), Display::Block | Display::FlowRoot)
                     || !matches!(
                         style.display(),
-                        Display::Block | Display::FlowRoot | Display::Flex
+                        Display::Block | Display::FlowRoot | Display::Flex | Display::Grid
                     )
                 {
                     return Err(LayoutError::UnsupportedBaseline {
                         node,
-                        reason: "블록과 Flex 외의 자손 기준선은 지원하지 않습니다",
+                        reason: "블록과 Flex, Grid 외의 자손 기준선은 지원하지 않습니다",
                     });
                 }
                 stack.push((child, 0, None));

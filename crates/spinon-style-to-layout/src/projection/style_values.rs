@@ -327,8 +327,8 @@ pub(super) fn project_styles(
         .collect::<BTreeMap<_, _>>();
     let mut grid_items = BTreeMap::new();
     let mut math = CssMathProjector::default();
-    let grid_nodes =
-        is_grid_profile(snapshot.profile).then(|| runtime_grid_nodes(tree, root, snapshot));
+    let grid_nodes = is_grid_profile(snapshot.profile)
+        .then(|| runtime_grid_nodes(tree, root, snapshot, &grid_styles));
     let root_html_direct_text_ratio_nodes =
         if snapshot.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
             root_html_direct_text_ratio_nodes(
@@ -1231,6 +1231,10 @@ pub(super) fn project_styles(
                         .get(&node)
                         .is_some_and(|owner| root_html_dense_route_nodes.contains(owner)),
                     root_html_dense_route_nodes.contains(&node),
+                    nodes
+                        .grid_item_owners
+                        .get(&node)
+                        .is_some_and(|owner| nodes.fixed_grids_in_flex.contains(owner)),
                 )?;
             }
             if nodes.grid_containers.contains(&node) {
@@ -1613,6 +1617,7 @@ struct RuntimeGridNodes {
     hidden: BTreeSet<NodeId>,
     grid_containers: BTreeSet<NodeId>,
     grid_container_handles: BTreeMap<NodeId, HostNodeHandle>,
+    fixed_grids_in_flex: BTreeSet<NodeId>,
     grid_items: BTreeSet<NodeId>,
     html_image_grid_items: BTreeSet<NodeId>,
     grid_item_owners: BTreeMap<NodeId, NodeId>,
@@ -2501,6 +2506,7 @@ fn validate_root_html_grid_box_inputs(
     is_grid_item: bool,
     allow_grid_item_display_grid: bool,
     is_dense_placement_route_node: bool,
+    fixed_grid_in_flex: bool,
 ) -> Result<(), StyleLayoutError> {
     let node = element.node_id;
     if is_dense_placement_route_node && (is_grid_container || is_grid_item) {
@@ -2536,7 +2542,12 @@ fn validate_root_html_grid_box_inputs(
         ("padding-bottom", element.layout_spacing.padding.bottom),
         ("padding-left", element.layout_spacing.padding.left),
     ] {
+        let cell_margin = fixed_grid_in_flex
+            && !is_grid_container
+            && matches!(property, "margin-top" | "margin-bottom")
+            && matches!(value, ComputedCssSpacingValue::LengthPx(px) if px.is_finite() && px >= 0.);
         if (!is_zero(value)
+            && !cell_margin
             && !(property == "margin-bottom" && allow_minmax_calc_minimum_margin_bottom))
             || element.layout_math_values.contains_key(property)
         {
@@ -2719,6 +2730,7 @@ fn runtime_grid_nodes(
     tree: &HostDocumentSnapshot,
     root: HostNodeHandle,
     snapshot: &ComputedStyleSnapshot,
+    grids: &BTreeMap<NodeId, &ComputedCssGridLayout>,
 ) -> RuntimeGridNodes {
     let displays = snapshot
         .elements
@@ -2731,13 +2743,25 @@ fn runtime_grid_nodes(
         })
         .collect::<BTreeMap<_, _>>();
     let mut nodes = RuntimeGridNodes::default();
-    let mut pending = vec![(root, false)];
-    while let Some((parent, ancestor_hidden)) = pending.pop() {
+    let mut pending = vec![(root, false, false)];
+    while let Some((parent, ancestor_hidden, in_flex)) = pending.pop() {
         let display = displays.get(&parent.id()).copied().unwrap_or("block");
         let hidden = ancestor_hidden || display == "none";
         if hidden {
             nodes.hidden.insert(parent.id());
         } else if display == "grid" {
+            // 트랙 목록은 각 Grid마다 한 번만 검사합니다.
+            if in_flex && let Some(grid) = grids.get(&parent.id())
+                && grid.rows_auto_repeat.is_none()
+                && grid.columns_auto_repeat.is_none()
+                && !grid.rows.is_empty()
+                && !grid.columns.is_empty()
+                && grid.rows.iter().chain(&grid.columns).all(|track| {
+                    matches!(track, ComputedCssGridTrackSize::LengthPx(value) if value.is_finite() && *value >= 0.)
+                })
+            {
+                nodes.fixed_grids_in_flex.insert(parent.id());
+            }
             nodes.grid_containers.insert(parent.id());
             nodes.grid_container_handles.insert(parent.id(), parent);
         }
@@ -2773,7 +2797,11 @@ fn runtime_grid_nodes(
                     nodes.html_image_grid_items.insert(child.id());
                 }
             }
-            pending.push((child, hidden));
+            pending.push((
+                child,
+                hidden,
+                display == "flex" || (in_flex && display == "block"),
+            ));
         }
     }
     nodes

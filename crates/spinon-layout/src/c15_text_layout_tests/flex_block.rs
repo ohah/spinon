@@ -337,8 +337,7 @@ fn positioned_children_do_not_supply_a_flex_baseline() {
     assert_ne!(result.flow_frames[&id(13)].x, result.frames[&id(13)].x);
 }
 
-#[test]
-fn grid_descendant_is_not_silently_replaced_by_an_empty_box() {
+fn grid_descendant() -> LayoutInput {
     use crate::{
         GridContainerInput, GridItemInput, GridPlacementInput::Line, GridPlacementMode,
         GridTrackSize,
@@ -365,11 +364,43 @@ fn grid_descendant_is_not_silently_replaced_by_an_empty_box() {
             column_end: Line(2),
         },
     );
-    let err = TaffyLayoutEngine
-        .compute_with_text_layout_engine(&tree, &text_engine())
+    tree
+}
+
+#[test]
+fn grid_below_a_padded_block_uses_the_text_line_and_not_the_border() {
+    let mut tree = grid_descendant();
+    let engine = text_engine();
+    for (align, index) in [
+        (LayoutAlignItems::FirstBaseline, 0),
+        (LayoutAlignItems::LastBaseline, 1),
+    ] {
+        tree.nodes[1].style.align_items = align;
+        let output = TaffyLayoutEngine
+            .compute_with_text_layout_engine(&tree, &engine)
+            .unwrap();
+        let baseline = |i, n: usize| {
+            output.frames[&id(i)].y + output.text_layouts[&id(i)].layout.lines[n].baseline
+        };
+        assert_eq!(baseline(3, index), baseline(4, 0));
+        assert_ne!(baseline(3, 1 - index), baseline(4, 0));
+    }
+}
+
+#[test]
+fn grid_baseline_rejects_a_nested_alignment_group_only_when_selected() {
+    let mut tree = grid_descendant();
+    tree.nodes[3].style.align_items = LayoutAlignItems::FirstBaseline;
+    let engine = text_engine();
+    let error = TaffyLayoutEngine
+        .compute_with_text_layout_engine(&tree, &engine)
         .unwrap_err();
     assert!(
-        matches!(err,crate::LayoutError::UnsupportedBaseline{node,..} if node==id(1)),
-        "{err:?}"
+        matches!(error, crate::LayoutError::UnsupportedBaseline {node,..} if node==id(2)),
+        "{error:?}"
     );
+    tree.nodes[1].style.align_items = LayoutAlignItems::FlexStart;
+    TaffyLayoutEngine
+        .compute_with_text_layout_engine(&tree, &engine)
+        .unwrap();
 }

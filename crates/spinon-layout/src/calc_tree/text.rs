@@ -554,6 +554,8 @@ mod tests {
         )
         .unwrap();
         let tree = CalcLayoutTree {
+            grid_lines: Default::default(),
+            baseline_paths: Vec::new(),
             nodes: vec![Node::new(
                 Vec::new(),
                 compact_style,

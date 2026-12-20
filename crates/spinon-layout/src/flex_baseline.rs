@@ -24,7 +24,7 @@ pub(super) struct BaselineMetrics {
     pub(super) last: f32,
 }
 
-// 안쪽 Flex의 두 기준선을 자식부터 계산합니다. 정렬에 쓰지 않는 가지의
+// 안쪽 Flex와 Grid의 두 기준선을 자식부터 계산합니다. 정렬에 쓰지 않는 가지의
 // 오류는 바깥 줄이 실제로 그 항목을 선택할 때만 전달합니다.
 pub(super) type ContainerBaselines = BTreeMap<NodeId, Result<Option<BaselineMetrics>, LayoutError>>;
 
@@ -43,10 +43,30 @@ pub(super) fn validate(
 ) -> Result<(), LayoutError> {
     validate_baseline_content_alignment(input, index)?;
 
-    let needed = baseline_paths(input, index, postorder, tree);
+    let needed = &tree.baseline_paths;
     let mut metrics = ContainerBaselines::new();
     for parent in postorder {
         let parent_style = input.nodes[index[parent]].style;
+        if parent_style.display == LayoutDisplay::Grid && needed[index[parent]] {
+            let pair = if parent_style.direction != TextDirection::Ltr {
+                Err(unsupported(
+                    *parent,
+                    "RTL Grid 기준선 전파는 지원하지 않습니다",
+                ))
+            } else if input.nodes[index[parent]]
+                .children
+                .iter()
+                .any(|&child| participates(child, parent_style, input, index, tree))
+            {
+                Err(unsupported(
+                    *parent,
+                    "Grid 내부 기준선 정렬 그룹은 지원하지 않습니다",
+                ))
+            } else {
+                tree.verify_grid_lines(*parent, &metrics)
+            };
+            metrics.insert(*parent, pair);
+        }
         if parent_style.display != LayoutDisplay::Flex {
             continue;
         }
@@ -168,8 +188,8 @@ fn validate_baseline_content_alignment(
 }
 
 // 바깥에서 안쪽으로 실제 기준선 정렬에서 도달 가능한 경로만 표시합니다.
-// 일반 블록과 Flex가 번갈아 나와도 호출 스택을 추가로 쌓지 않습니다.
-fn baseline_paths(
+// 일반 블록과 Flex, Grid가 번갈아 나와도 호출 스택을 추가로 쌓지 않습니다.
+pub(super) fn baseline_paths(
     input: &LayoutInput,
     index: &BTreeMap<NodeId, usize>,
     postorder: &[NodeId],
@@ -186,7 +206,10 @@ fn baseline_paths(
         let inherits = needed[index[parent]]
             && matches!(
                 node.style.display,
-                LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::Flex
+                LayoutDisplay::Block
+                    | LayoutDisplay::FlowRoot
+                    | LayoutDisplay::Flex
+                    | LayoutDisplay::Grid
             );
         if !row && !inherits {
             continue;

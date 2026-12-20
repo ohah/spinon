@@ -33,6 +33,7 @@ use crate::{
 mod flex_text;
 #[path = "calc_tree/grid.rs"]
 mod grid;
+mod grid_baseline;
 #[path = "calc_tree/intrinsic_measurements.rs"]
 mod intrinsic_measurements;
 #[path = "calc_tree/replaced_sizing.rs"]
@@ -52,6 +53,7 @@ struct CalcOwner(LayoutCssMathValue);
 struct Node {
     spinon_node: Option<SpinonNodeId>,
     flex_paragraph: bool,
+    flex_grid: bool,
     relative_y: f32,
     children: Vec<TaffyNodeId>,
     style: CompactTaffyStyle,
@@ -73,6 +75,7 @@ impl Node {
         Self {
             spinon_node,
             flex_paragraph: false,
+            flex_grid: false,
             relative_y: 0.,
             children,
             style,
@@ -89,6 +92,8 @@ impl Node {
 /// 이 tree는 동일한 Taffy Flex·Block 알고리즘을 사용하면서 owned expression만 해석합니다.
 pub(super) struct CalcLayoutTree {
     nodes: Vec<Node>,
+    grid_lines: grid_baseline::GridLines,
+    pub(super) baseline_paths: Vec<bool>,
     pub(super) engine_ids: BTreeMap<SpinonNodeId, TaffyNodeId>,
     layout_children: BTreeMap<SpinonNodeId, Vec<SpinonNodeId>>,
     viewport_children: Vec<SpinonNodeId>,
@@ -383,10 +388,6 @@ impl CalcLayoutTree {
             nodes.push(Node::new(Vec::new(), style, None, order, Some(spinon_node)));
         }
 
-        if !text_paragraphs.is_empty() {
-            flex_text::mark_paragraphs(&mut nodes, &text_paragraphs);
-        }
-
         let needs_viewport_containing_block = input.root_sizing
             == RootSizingPolicy::BlockFormatting
             || input
@@ -413,8 +414,10 @@ impl CalcLayoutTree {
             None
         };
 
-        Ok(Self {
+        let mut tree = Self {
             nodes,
+            grid_lines: grid_baseline::GridLines::default(),
+            baseline_paths: Vec::new(),
             engine_ids,
             layout_children,
             viewport_children,
@@ -430,7 +433,17 @@ impl CalcLayoutTree {
             grid_item_intrinsic_metadata,
             record_intrinsic_measurements: !flow_only,
             intrinsic_measurements: RefCell::new(Vec::new()),
-        })
+        };
+        tree.baseline_paths = crate::flex_baseline::baseline_paths(input, index, postorder, &tree);
+        if !tree.text_paragraphs.is_empty() || !input.grid_containers.is_empty() {
+            flex_text::mark_paragraphs(
+                &mut tree.nodes,
+                &tree.text_paragraphs,
+                &mut tree.grid_lines,
+                |node| tree.baseline_paths[index[&node]],
+            );
+        }
+        Ok(tree)
     }
 
     pub(super) fn engine_id(&self, id: SpinonNodeId) -> TaffyNodeId {
@@ -878,6 +891,13 @@ impl CalcLayoutTree {
             }
 
             if inputs.run_mode == RunMode::PerformLayout {
+                if tree.node(node_id).flex_grid {
+                    match tree.grid_lines_for_layout(node_id) {
+                        Ok(lines) => output.baselines = lines,
+                        Err(error) => tree.record_error(error),
+                    }
+                }
+                tree.grid_lines.measured(node_id, output.baselines);
                 tree.record_relative_y(node_id, inputs.parent_size.height);
                 compute_oof_layout(tree, node_id, &mut output);
             }
