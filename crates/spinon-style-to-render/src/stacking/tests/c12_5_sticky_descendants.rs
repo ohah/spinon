@@ -396,9 +396,17 @@ fn bottom_zero_is_distinct_from_auto_and_invalid_values_fail() {
     }
     style.layout_insets.bottom = LengthPx(8.);
     style.layout_insets.left = LengthPx(0.);
-    use spinon_style_to_layout::StickyInset::{Bottom, Left};
+    use spinon_style_to_layout::{
+        StickyDistance as Distance,
+        StickyInset::{Bottom, Left},
+    };
     assert_eq!(
         spinon_style_to_layout::sticky_insets(style),
-        Ok([None, Some(Bottom(8.)), Some(Left(0.)), None])
+        Ok([
+            None,
+            Some(Bottom(Distance::LengthPx(8.))),
+            Some(Left(Distance::LengthPx(0.))),
+            None
+        ])
     );
 }

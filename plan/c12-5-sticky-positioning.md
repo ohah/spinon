@@ -9,7 +9,7 @@ C12.5는 이미 연결된 C13.2 scroll snapshot에서 가장 가까운 스크롤
 고정 블록은 다음 조건으로 제한한다.
 
 - `horizontal-tb`, LTR, Block root와 요소 전용 tree를 사용한다. 텍스트, inline fragment, Grid, Flex item, replaced content, anonymous/pseudo box는 허용하지 않는다.
-- `position:sticky`는 `top`, `bottom`, `left`, `right` 중 한 방향 이상을 0 이상의 유한한 절대 길이로 지정한다. 지정하지 않은 방향은 `auto`다. percentage, CSS math, logical inset, negative inset과 고정 상자 자체의 패딩·테두리는 허용하지 않는다. 여백은 오른쪽 고정의 왼쪽 자동 여백과 좌우 동시 고정의 양쪽 자동 여백을 제외하고 0이어야 한다.
+- `position:sticky`는 `top`, `bottom`, `left`, `right` 중 한 방향 이상을 0 이상의 유한한 절대 길이나 백분율로 지정한다. 지정하지 않은 방향은 `auto`다. CSS math, logical inset, negative inset과 고정 상자 자체의 패딩·테두리는 허용하지 않는다. 여백은 오른쪽 고정의 왼쪽 자동 여백과 좌우 동시 고정의 양쪽 자동 여백을 제외하고 0이어야 한다.
 - 자식이 없는 상자, [블록 자손이 있는 상자](c12-5-sticky-descendants.md), [서로 겹치는 형제](c12-5-sticky-siblings.md)를 검사한다. 자손은 static, relative 또는 sticky다. 일반 블록 자손은 `auto` 또는 `scroll`로 별도 스크롤 영역을 만들 수 있다.
 - sticky element는 현재 HostDocument parent를 containing block으로 사용한다. containing block은 static/relative/sticky 블록이며 부모의 해당 축 양끝에 사용한 패딩과 테두리를 반영한 content box 안에 sticky box를 유지한다. 부모 border-box frame만 clamp에 쓰지 않는다. edge가 누락·음수·non-finite이거나 선택한 축의 콘텐츠 크기가 0 이하 또는 sticky box보다 작으면 fail closed한다.
 - 가장 가까운 스크롤 조상에서 좌우는 `overflow-x`, 위아래는 `overflow-y`가 `auto` 또는 `scroll`이어야 한다. 해당 축의 스크롤 범위는 양수여야 한다. 바깥 스크롤은 블록과 고정 기준선을 함께 옮긴다. 안쪽 스크롤은 블록의 정상 위치만 바꿔 고정 여부를 결정한다.
@@ -61,7 +61,7 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 
 ## 제외 항목
 
-percentage/`calc()` inset, negative inset, oversized sticky box, 텍스트, 고정 블록의 여백·테두리·패딩(오른쪽 고정의 왼쪽 자동 여백과 좌우 동시 고정의 양쪽 자동 여백은 허용), 서로 다른 scrollport axis, hidden 또는 고정 하위 트리 밖의 clip 조상, root viewport sticky, nested writing mode/RTL, transform/contain/filter fixed containing effect, fragmentainer, table/Grid/Flex/replaced/text, actual user touch/wheel, CSSOM, public DOM event, WPT suite 및 전체 C12.5/C12/CSS 완료는 제외한다. 성공적으로 구현된 고정 profile은 일반 author CSS 경로로 승격하지 않는다.
+`calc()` inset, negative inset, oversized sticky box, 텍스트, 고정 블록의 여백·테두리·패딩(오른쪽 고정의 왼쪽 자동 여백과 좌우 동시 고정의 양쪽 자동 여백은 허용), 서로 다른 scrollport axis, hidden 또는 고정 하위 트리 밖의 clip 조상, root viewport sticky, nested writing mode/RTL, transform/contain/filter fixed containing effect, fragmentainer, table/Grid/Flex/replaced/text, actual user touch/wheel, CSSOM, public DOM event, WPT suite 및 전체 C12.5/C12/CSS 완료는 제외한다. 성공적으로 구현된 고정 profile은 일반 author CSS 경로로 승격하지 않는다.
 
 ## 표준 및 고정 비교 모델
 
@@ -98,6 +98,7 @@ percentage/`calc()` inset, negative inset, oversized sticky box, 텍스트, 고�
 - [x] 여러 방향의 경계 충돌과 두 축의 이동을 Rust에서 확인했다.
 - [x] [네 방향 고정을 두 앱에서 비교했다](../spec/internal/evidence/c12-5-sticky-multi-2026-12-20/README.md).
 - [x] [백분율 고정 거리](c12-5-sticky-percent.md)의 Chrome 기준을 정했다.
-- [ ] 백분율 거리를 Rust에서 스크롤 영역의 크기로 계산한다.
+- [x] 백분율 거리를 Rust에서 가장 가까운 스크롤 영역의 패딩을 뺀 크기로 계산한다.
+- [ ] 소수 경계의 입력 판정을 Chrome과 비교한다.
 - [ ] 백분율 고정을 두 앱에서 비교한다.
 - [ ] 음수 거리와 고정 상자 자체의 패딩·테두리는 후속 검토 범위다. C12.5 전체는 미완료다.

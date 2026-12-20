@@ -1,5 +1,5 @@
 use super::*;
-use spinon_style_to_layout::{StickyInset, sticky_insets};
+use spinon_style_to_layout::{StickyDistance, StickyInset, sticky_insets};
 
 const LEFT: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-left.json");
@@ -46,12 +46,22 @@ fn horizontal_input(extra: &[(usize, &str)]) -> (RuntimeInputs, Vec<NodeId>) {
 
 #[test]
 fn left_sticky_tracks_both_scroll_axes_and_clipped_descendants() {
-    check_scene(horizontal_input(&[]), LEFT, StickyInset::Left(8.), 114.);
+    check_scene(
+        horizontal_input(&[]),
+        LEFT,
+        StickyInset::Left(StickyDistance::LengthPx(8.)),
+        114.,
+    );
 }
 
 #[test]
 fn right_sticky_tracks_both_scroll_axes_and_clipped_descendants() {
-    check_scene(right_input(&[]), RIGHT, StickyInset::Right(8.), 239.);
+    check_scene(
+        right_input(&[]),
+        RIGHT,
+        StickyInset::Right(StickyDistance::LengthPx(8.)),
+        239.,
+    );
 }
 
 fn check_scene(
@@ -171,10 +181,27 @@ fn invalid_insets_fail_layout_and_snapshot_validation_even_with_valid_neighbors(
         (Auto, Auto, Auto, LengthPx(-0.1), None, "right"),
         (Auto, Auto, Auto, LengthPx(f32::NAN), None, "right"),
         (Auto, Auto, Auto, LengthPx(f32::INFINITY), None, "right"),
-        (Auto, Auto, Auto, Percentage(0.25), None, "right"),
+        (Auto, Auto, Auto, Percentage(-0.25), None, "right"),
+        (Auto, Auto, Auto, Percentage(f32::NAN), None, "right"),
+        (Auto, Percentage(-0.1), Auto, LengthPx(8.), None, "top"),
+        (
+            Percentage(0.25),
+            Auto,
+            Percentage(f32::INFINITY),
+            Auto,
+            None,
+            "bottom",
+        ),
         (Auto, Auto, Auto, LengthPx(8.), Some("right"), "right"),
         (Auto, LengthPx(0.), Auto, LengthPx(-1.), None, "right"),
-        (Auto, Auto, LengthPx(0.), Percentage(0.1), None, "right"),
+        (
+            Auto,
+            Auto,
+            LengthPx(0.),
+            Percentage(0.1),
+            Some("right"),
+            "right",
+        ),
         (LengthPx(-1.), LengthPx(0.), Auto, Auto, None, "left"),
         (LengthPx(0.), Auto, LengthPx(-2.), Auto, None, "bottom"),
         (
@@ -188,7 +215,7 @@ fn invalid_insets_fail_layout_and_snapshot_validation_even_with_valid_neighbors(
         (LengthPx(-0.1), Auto, Auto, Auto, None, "left"),
         (LengthPx(f32::NAN), Auto, Auto, Auto, None, "left"),
         (LengthPx(f32::INFINITY), Auto, Auto, Auto, None, "left"),
-        (Percentage(0.25), Auto, Auto, Auto, None, "left"),
+        (Percentage(-0.25), Auto, Auto, Auto, None, "left"),
         (LengthPx(8.), Auto, Auto, Auto, Some("left"), "left"),
         (LengthPx(8.), Auto, Auto, Auto, Some("bottom"), "bottom"),
     ] {

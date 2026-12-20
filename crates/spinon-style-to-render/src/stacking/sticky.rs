@@ -8,7 +8,7 @@ use spinon_render::{RuntimeScrollContainer, RuntimeStickyConstraint, RuntimeStic
 use spinon_style::{
     ComputedCssOverflow, ComputedCssPosition, ComputedCssSpacingValue, ComputedElementStyle,
 };
-use spinon_style_to_layout::{StickyInset, StyleLayoutOutput, sticky_insets};
+use spinon_style_to_layout::{StickyDistance, StickyInset, StyleLayoutOutput, sticky_insets};
 
 use super::reserve::FallibleReserve;
 use super::scroll::scroll_ancestors_for_node;
@@ -237,36 +237,20 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
             &insets[..2]
         };
         for &inset in sides.iter().flatten() {
-            let (edge, padding, distance, property) = match inset {
-                StickyInset::Top(value) => (
-                    RuntimeStickyEdge::Top,
-                    used_edges.padding.top,
-                    value,
-                    "scrollport padding-top",
-                ),
-                StickyInset::Bottom(value) => (
-                    RuntimeStickyEdge::Bottom,
-                    used_edges.padding.bottom,
-                    value,
-                    "scrollport padding-bottom",
-                ),
-                StickyInset::Left(value) => (
-                    RuntimeStickyEdge::Left,
-                    used_edges.padding.left,
-                    value,
-                    "scrollport padding-left",
-                ),
-                StickyInset::Right(value) => (
-                    RuntimeStickyEdge::Right,
-                    used_edges.padding.right,
-                    value,
-                    "scrollport padding-right",
-                ),
+            let p = used_edges.padding;
+            let (edge, padding, far, distance, property) = match inset {
+                StickyInset::Top(value) => (RuntimeStickyEdge::Top, p.top, p.bottom, value, "top"),
+                StickyInset::Bottom(value) => {
+                    (RuntimeStickyEdge::Bottom, p.bottom, p.top, value, "bottom")
+                }
+                StickyInset::Left(value) => {
+                    (RuntimeStickyEdge::Left, p.left, p.right, value, "left")
+                }
+                StickyInset::Right(value) => {
+                    (RuntimeStickyEdge::Right, p.right, p.left, value, "right")
+                }
             };
-            if !padding.is_finite() || padding < 0.0 {
-                return Err(unsupported(node, property, padding.to_string()));
-            }
-
+            let distance = resolve_distance(node, property, distance, viewport, padding, far)?;
             let content = [start, end];
             constraint = Some(match constraint {
                 Some(c) => c.with_edge(edge, content, padding, distance)?,
@@ -283,6 +267,35 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         }
     }
     constraint.ok_or(StyleRenderError::InvalidRoot)
+}
+
+fn resolve_distance(
+    node: NodeId,
+    property: &'static str,
+    distance: StickyDistance,
+    viewport: f32,
+    near: f32,
+    far: f32,
+) -> Result<f32, StyleRenderError> {
+    if !near.is_finite() || near < 0.0 {
+        return Err(unsupported(node, property, format!("padding={near}")));
+    }
+    match distance {
+        StickyDistance::LengthPx(px) => Ok(px),
+        StickyDistance::Percentage(ratio) => {
+            // 테두리 안쪽 크기에서 양쪽 패딩을 한 번만 제외합니다.
+            let basis = viewport - (near + far);
+            let px = basis * ratio;
+            if !far.is_finite() || far < 0.0 || basis < 0.0 || !px.is_finite() {
+                return Err(unsupported(
+                    node,
+                    property,
+                    format!("ratio={ratio}, basis={basis}"),
+                ));
+            }
+            Ok(px)
+        }
+    }
 }
 
 fn nearest_scrollport<'a>(

@@ -48,12 +48,16 @@ fn multi_input(insets: &str, extra: &[(usize, &str)]) -> (RuntimeInputs, Vec<Nod
 
 #[test]
 fn four_edges_follow_scroll_and_clip_both_axes() {
-    let (tree, nodes) = multi_input(EDGES, &[]);
+    check_four_edges(EDGES, MULTI);
+}
+
+fn check_four_edges(style: &str, reference: &str) {
+    let (tree, nodes) = multi_input(style, &[]);
     let mut names = NAMES[..16].to_vec();
     names.insert(9, "spacer");
     let original = render(&tree).unwrap();
     let mut scene = original.clone();
-    let oracle: Value = serde_json::from_str(MULTI).unwrap();
+    let oracle: Value = serde_json::from_str(reference).unwrap();
     let states = oracle["states"].as_array().unwrap();
     let points = oracle["points"].as_array().unwrap();
     assert_eq!((states.len(), points.len()), (27, 32));
@@ -188,4 +192,146 @@ fn invalid_axis_rejects_the_entire_snapshot() {
             "{extra} {err:?}"
         );
     }
+}
+
+const PERCENT: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-percent.json");
+
+#[test]
+fn percentage_edges_follow_scroll_and_clip_both_axes() {
+    check_four_edges(
+        "top:25%;bottom:50%;left:25%;right:25%;margin-left:auto;margin-right:auto",
+        PERCENT,
+    );
+}
+
+#[test]
+fn percentage_edges_use_both_paddings_of_the_nearest_scrollport() {
+    let reference: Value = serde_json::from_str(PERCENT).unwrap();
+    let variants = reference["variants"].as_array().unwrap();
+    assert_eq!(variants.len(), 12);
+    let requests = [
+        (0., 0.),
+        (56., 29.),
+        (160., 107.),
+        (241., 163.),
+        (300., 260.),
+    ];
+    for variant in variants {
+        let padding = variant["padding"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|n| format!("{n}px"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let owner = format!(
+            "width:{}px;height:{}px;border:{}px solid #333;padding:{padding}",
+            variant["width"], variant["height"], variant["border"]
+        );
+        let values = &variant["edges"];
+        let mut style = String::new();
+        for (i, name) in ["top", "bottom", "left", "right"].iter().enumerate() {
+            style.push_str(&format!("{name}:{};", values[i].as_str().unwrap()));
+        }
+        if values[3] != "auto" {
+            style.push_str("margin-left:auto;");
+            if values[2] != "auto" {
+                style.push_str("margin-right:auto;");
+            }
+        }
+        let (tree, nodes) = multi_input(&style, &[(5, &owner)]);
+        let mut scene = render(&tree).unwrap();
+        let results = variant["results"].as_array().unwrap();
+        assert_eq!(results.len(), requests.len());
+        for ((x, y), expected) in requests.into_iter().zip(results) {
+            scene = scene
+                .with_scroll_offsets(scene.key().scroll_state_revision(), &[(nodes[5], x, y)])
+                .unwrap();
+            let port = scene
+                .scroll_containers()
+                .iter()
+                .find(|c| c.owner() == nodes[5])
+                .unwrap();
+            assert_eq!((port.offset_x_css_px(), port.offset_y_css_px()), (x, y));
+            let frame = scene
+                .boxes()
+                .iter()
+                .find(|b| b.node_id() == nodes[10])
+                .unwrap()
+                .frame_css_px();
+            for (i, actual) in [frame.x(), frame.y()].into_iter().enumerate() {
+                assert!(
+                    (actual - px(&expected[i])).abs() <= 1. / 64.,
+                    "{owner} {style} 이동량 ({x},{y}) 예상 {expected}, 실제 {frame:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn percentage_rejects_bad_padding_and_unrepresentable_distances() {
+    for far in [f32::NAN, f32::INFINITY, -1.0, 255.0] {
+        let (mut tree, nodes) = multi_input("left:25%;top:10px", &[]);
+        tree.output
+            .layout
+            .used_box_edges
+            .get_mut(&nodes[5])
+            .unwrap()
+            .padding
+            .right = far;
+        let err = render(&tree).unwrap_err();
+        if far == 255.0 {
+            // 유효한 두께의 합이 스크롤 영역을 넘으면 기준 길이가 음수가 됩니다.
+            assert!(
+                matches!(err,StyleRenderError::UnsupportedComputedValue{node, property:"left",..} if node == nodes[10]),
+                "{far} {err:?}"
+            );
+        } else {
+            // 잘못된 패딩 자체는 스크롤 콘텐츠 크기를 구할 때 먼저 검출합니다.
+            assert!(
+                matches!(err,StyleRenderError::InvalidFrame(node) if node == nodes[6]),
+                "{far} {err:?}"
+            );
+        }
+    }
+    let (mut tree, nodes) = multi_input("top:25%;left:5px", &[]);
+    std::sync::Arc::make_mut(&mut tree.output.computed_styles.elements)
+        .iter_mut()
+        .find(|s| s.node_id == nodes[10])
+        .unwrap()
+        .layout_insets
+        .top = spinon_style::ComputedCssSpacingValue::Percentage(f32::MAX);
+    assert!(
+        matches!(render(&tree), Err(StyleRenderError::UnsupportedComputedValue{node,property:"top",..}) if node == nodes[10])
+    );
+}
+
+#[test]
+fn percentage_edges_keep_their_unit_until_the_scrollport_is_known() {
+    use spinon_style_to_layout::{
+        StickyDistance::{LengthPx, Percentage},
+        StickyInset::{Bottom, Left, Right, Top},
+        sticky_insets,
+    };
+    let (tree, nodes) = multi_input("top:25%;bottom:0%;left:5px;right:125%", &[]);
+    let style = tree
+        .output
+        .computed_styles
+        .elements
+        .iter()
+        .find(|s| s.node_id == nodes[10])
+        .unwrap();
+    assert_eq!(
+        sticky_insets(style),
+        Ok([
+            Some(Top(Percentage(0.25))),
+            Some(Bottom(Percentage(0.))),
+            Some(Left(LengthPx(5.))),
+            Some(Right(Percentage(1.25)))
+        ])
+    );
+    let frame = tree.output.layout.frames[&nodes[10]];
+    assert_eq!((frame.x, frame.y), (131.0, 224.0));
 }
