@@ -613,25 +613,15 @@ pub(super) fn project_styles(
                 .properties
                 .get("align-items")
                 .is_some_and(|value| is_grid_baseline(value));
-        let flex_fit_columns = flex_grid
-            && element
-                .grid_layout
-                .as_ref()
-                .is_some_and(root_html_grid_tracks::has_fit_columns);
-        let flex_intrinsic_columns = flex_fit_columns
-            || flex_grid
-                && element.grid_layout.as_ref().is_some_and(|grid| {
-                    grid_values::root_html_has_intrinsic_explicit_columns(grid)
-                        || grid.columns.iter().any(|track| {
-                            matches!(track, spinon_style::ComputedCssGridTrackSize::MinMax { .. })
-                        })
-                });
-        let flex_minmax_rows = flex_grid
-            && element.grid_layout.as_ref().is_some_and(|grid| {
-                grid.rows.iter().any(|track| {
-                    matches!(track, spinon_style::ComputedCssGridTrackSize::MinMax { .. })
-                })
-            });
+        let flex_tracks = element.grid_layout.as_ref().filter(|_| flex_grid);
+        let flex_fit_tracks =
+            flex_tracks.is_some_and(grid_values::root_html_has_fit_content_tracks);
+        let flex_intrinsic_columns = flex_tracks.is_some_and(|grid| {
+            grid_values::root_html_has_intrinsic_explicit_columns(grid)
+                || root_html_grid_tracks::has_track_function(&grid.columns)
+        });
+        let flex_function_rows =
+            flex_tracks.is_some_and(|grid| root_html_grid_tracks::has_track_function(&grid.rows));
         let cell_baseline = root_html
             && grid_nodes.as_ref().is_some_and(|nodes| {
                 nodes
@@ -663,7 +653,7 @@ pub(super) fn project_styles(
                     allow_root_html_grid_alignment: root_html_grid_alignment_enabled,
                     grid_baseline,
                     flex_intrinsic_columns,
-                    flex_minmax_rows,
+                    flex_function_rows,
                     cell_baseline,
                     flex_container,
                     flex_item,
@@ -1038,7 +1028,7 @@ pub(super) fn project_styles(
                 LayoutStyle::default().justify_self
             },
             align_content: if supports_runtime_flex
-                || flex_minmax_rows
+                || flex_function_rows
                 || root_html_grid_alignment_enabled
                 || root_html_intrinsic_track_sizing_nodes.contains(&node)
                 || root_html_fit_content_calc_alignment_nodes.contains(&node)
@@ -1297,7 +1287,7 @@ pub(super) fn project_styles(
                         is_grid_container: true,
                         grid_baseline,
                         flex_intrinsic_columns,
-                        flex_minmax_rows,
+                        flex_function_rows,
                         allow_root_html_grid_alignment: root_html_grid_alignment_nodes
                             .contains(&node),
                         allow_root_html_intrinsic_content_alignment:
@@ -1370,8 +1360,8 @@ pub(super) fn project_styles(
                     snapshot.profile,
                     &mut math,
                 )?
-            } else if flex_fit_columns {
-                grid_values::project_flex_fit_columns(node, grid, &mut math)?
+            } else if flex_fit_tracks {
+                grid_values::project_flex_fit_tracks(node, grid, &mut math)?
             } else {
                 project_grid_layout_with_math(node, grid, snapshot.profile, &mut math)?
             };
@@ -1380,7 +1370,7 @@ pub(super) fn project_styles(
                     deferred_grid_ranges.push(element_index);
                 }
                 if flex_intrinsic_columns
-                    || flex_minmax_rows
+                    || flex_function_rows
                     || container.placement_mode
                         == spinon_layout::GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
                 {
@@ -2889,7 +2879,7 @@ fn is_grid_baseline(value: &str) -> bool {
 struct GridAlignmentChecks {
     grid_baseline: bool,
     flex_intrinsic_columns: bool,
-    flex_minmax_rows: bool,
+    flex_function_rows: bool,
     cell_baseline: bool,
     is_grid_container: bool,
     is_grid_item: bool,
@@ -2913,7 +2903,7 @@ impl GridAlignmentChecks {
             && matches!(property, "align-content" | "justify-content")
             && value == "start")
             || ((self.flex_intrinsic_columns && property == "justify-content"
-                || (self.flex_minmax_rows && property == "align-content"))
+                || (self.flex_function_rows && property == "align-content"))
                 && root_html_grid_alignment::supports_alignment_value(property, value))
     }
 }

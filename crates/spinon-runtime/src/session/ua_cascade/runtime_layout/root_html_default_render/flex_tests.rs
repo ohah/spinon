@@ -6,6 +6,8 @@ mod grid_auto_width;
 mod grid_columns;
 #[path = "flex_tests/grid_fit_columns.rs"]
 mod grid_fit_columns;
+#[path = "flex_tests/grid_fit_rows.rs"]
+mod grid_fit_rows;
 #[path = "flex_tests/grid_groups.rs"]
 mod grid_groups;
 #[path = "flex_tests/grid_intrinsic_columns.rs"]

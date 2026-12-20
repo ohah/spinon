@@ -1,176 +1,17 @@
 use spinon_style::{
     ComputedCssDimension, ComputedCssGridAutoColumns, ComputedCssGridAutoFlow,
     ComputedCssGridAutoRows, ComputedCssGridLayout, ComputedCssGridTrackBreadth,
-    ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSize, ComputedCssMaxSize,
-    ComputedCssSpacingValue, ComputedElementStyle,
+    ComputedCssGridTrackSize, ComputedCssMaxSize, ComputedCssSpacingValue, ComputedElementStyle,
 };
 
 use super::root_html_column_math::supported_root_html_auto_track_calc;
 use crate::StyleLayoutError;
 
-fn default_flow(grid: &ComputedCssGridLayout) -> bool {
-    grid.template_areas.is_none()
-        && grid.auto_flow == ComputedCssGridAutoFlow::Row
-        && matches!(grid.auto_rows, ComputedCssGridAutoRows::Auto)
-        && matches!(grid.auto_columns, ComputedCssGridAutoColumns::Auto)
-}
+mod flex;
 
-fn automatic_flex_columns(element: &ComputedElementStyle, grid: &ComputedCssGridLayout) -> bool {
-    let dims = &element.layout_dimensions;
-    dims.width == ComputedCssDimension::Auto
-        && dims.min_width == ComputedCssDimension::Auto
-        && dims.max_width == ComputedCssMaxSize::None
-        && element.layout_aspect_ratio.is_none()
-        && !element.layout_math_values.contains_key("width")
-        && default_flow(grid)
-}
-
-fn automatic_flex_rows(element: &ComputedElementStyle, grid: &ComputedCssGridLayout) -> bool {
-    let dims = &element.layout_dimensions;
-    dims.height == ComputedCssDimension::Auto
-        && dims.min_height == ComputedCssDimension::Auto
-        && dims.max_height == ComputedCssMaxSize::None
-        && (matches!(dims.width, ComputedCssDimension::LengthPx(v) if v.is_finite() && v >= 0.)
-            || automatic_flex_columns(element, grid))
-        && element.layout_aspect_ratio.is_none()
-        && !element.layout_math_values.contains_key("height")
-        && default_flow(grid)
-}
-
-pub(super) fn supports_flex_baselines(
-    element: &ComputedElementStyle,
-    grid: &ComputedCssGridLayout,
-) -> bool {
-    let auto_height = automatic_flex_rows(element, grid);
-    let fixed_height = matches!(element.layout_dimensions.height, ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.);
-    let supported = |track: &ComputedCssGridTrackSize| {
-        matches!(track, ComputedCssGridTrackSize::LengthPx(value)
-                | ComputedCssGridTrackSize::Percentage(value)
-                | ComputedCssGridTrackSize::Fraction(value) if value.is_finite() && *value >= 0.)
-    };
-    let intrinsic = |track: &ComputedCssGridTrackSize| {
-        matches!(
-            track,
-            ComputedCssGridTrackSize::Auto
-                | ComputedCssGridTrackSize::MinContent
-                | ComputedCssGridTrackSize::MaxContent
-        )
-    };
-    let explicit_tracks = default_flow(grid)
-        && (fixed_height || auto_height)
-        && (matches!(element.layout_dimensions.width, ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.)
-            || automatic_flex_columns(element, grid));
-    let has_minmax_rows = grid
-        .rows
-        .iter()
-        .any(|row| matches!(row, ComputedCssGridTrackSize::MinMax { .. }));
-    grid.rows_auto_repeat.is_none()
-        && grid.columns_auto_repeat.is_none()
-        && !grid.rows.is_empty()
-        && !grid.columns.is_empty()
-        && grid.rows.iter().all(|track| {
-            (supported(track)
-                && (fixed_height
-                    || auto_height
-                    || matches!(track, ComputedCssGridTrackSize::LengthPx(_))))
-                || ((auto_height || (fixed_height && has_minmax_rows)) && intrinsic(track))
-                || (explicit_tracks
-                    && matches!(track, ComputedCssGridTrackSize::MinMax { .. })
-                    && super::grid_values::is_supported_root_html_explicit_track(track))
-        })
-        && grid.columns.iter().all(|track| {
-            supported(track)
-                || (explicit_tracks
-                    && super::grid_values::is_supported_root_html_explicit_track(track))
-        })
-}
-
-/// 트랙이 비어 있으면 자식 프레임만 검사해서는 백분율의 넘침을 발견할 수 없습니다.
-pub(in crate::projection) fn validate_measured_tracks(
-    element: &ComputedElementStyle,
-    width: f32,
-    height: f32,
-) -> Result<(), StyleLayoutError> {
-    let Some(grid) = &element.grid_layout else {
-        return Err(unsupported(
-            element,
-            "display",
-            "계산한 Grid 트랙이 없습니다",
-        ));
-    };
-    if automatic_flex_columns(element, grid) {
-        validate_flex_limits(element, grid, width)?;
-        validate_axis_track_range(
-            element,
-            "grid-template-columns",
-            "column-gap",
-            &grid.columns,
-            ComputedCssDimension::LengthPx(width),
-            element.layout_spacing.column_gap,
-        )?;
-    }
-    if automatic_flex_rows(element, grid) {
-        validate_axis_track_range(
-            element,
-            "grid-template-rows",
-            "row-gap",
-            &grid.rows,
-            ComputedCssDimension::LengthPx(height),
-            element.layout_spacing.row_gap,
-        )?;
-    }
-    Ok(())
-}
-
-pub(super) fn has_fit_columns(grid: &ComputedCssGridLayout) -> bool {
-    grid.columns
-        .iter()
-        .any(|track| matches!(track, ComputedCssGridTrackSize::FitContent(_)))
-}
-
-fn has_percentage_limit(grid: &ComputedCssGridLayout) -> bool {
-    grid.columns.iter().any(|track| {
-        matches!(
-            track,
-            ComputedCssGridTrackSize::FitContent(ComputedCssGridTrackLengthPercentage::Percentage(
-                _
-            ))
-        )
-    })
-}
-
-// 상한은 고정 너비 합계에 더하지 않습니다. 실제 열은 내용에 따라 이보다 작을 수 있습니다.
-fn validate_flex_limits(
-    element: &ComputedElementStyle,
-    grid: &ComputedCssGridLayout,
-    width: f32,
-) -> Result<(), StyleLayoutError> {
-    for track in &grid.columns {
-        if let ComputedCssGridTrackSize::FitContent(
-            ComputedCssGridTrackLengthPercentage::Percentage(limit),
-        ) = track
-        {
-            let resolved = f64::from(*limit) * f64::from(width);
-            if !resolved.is_finite() || resolved < 0.0 || resolved > f64::from(f32::MAX) {
-                return Err(unsupported(
-                    element,
-                    "grid-template-columns",
-                    "fit-content()의 상한이 유한한 CSS 픽셀 범위를 벗어났습니다",
-                ));
-            }
-        }
-    }
-    Ok(())
-}
-
-pub(super) fn needs_measured_tracks(
-    element: &ComputedElementStyle,
-    grid: &ComputedCssGridLayout,
-) -> bool {
-    (automatic_flex_columns(element, grid)
-        && (has_explicit_percentage_track(&grid.columns) || has_percentage_limit(grid)))
-        || (automatic_flex_rows(element, grid) && has_explicit_percentage_track(&grid.rows))
-}
+pub(in crate::projection) use flex::validate_measured_tracks;
+use flex::{automatic_flex_columns, automatic_flex_rows, validate_flex_limits};
+pub(super) use flex::{has_track_function, needs_measured_tracks, supports_flex_baselines};
 
 struct AxisConstraints {
     size_property: &'static str,
@@ -374,8 +215,14 @@ pub(super) fn validate_percentage_track_ranges(
     grid: &ComputedCssGridLayout,
     flex_grid: bool,
 ) -> Result<(), StyleLayoutError> {
-    if flex_grid && let ComputedCssDimension::LengthPx(width) = element.layout_dimensions.width {
-        validate_flex_limits(element, grid, width)?;
+    if flex_grid {
+        let dims = &element.layout_dimensions;
+        if let ComputedCssDimension::LengthPx(width) = dims.width {
+            validate_flex_limits(element, "grid-template-columns", &grid.columns, width)?;
+        }
+        if let ComputedCssDimension::LengthPx(height) = dims.height {
+            validate_flex_limits(element, "grid-template-rows", &grid.rows, height)?;
+        }
     }
     // 자동 크기는 Flex와 Grid가 내용을 측정한 뒤에 백분율 기준이 정해집니다.
     if !(flex_grid
@@ -500,10 +347,8 @@ fn validate_axis_track_range(
 ) -> Result<(), StyleLayoutError> {
     let has_percentage_gap = matches!(gap, ComputedCssSpacingValue::Percentage(_));
     let has_percentage_track = has_explicit_percentage_track(tracks);
-    let has_minmax_track = tracks
-        .iter()
-        .any(|track| matches!(track, ComputedCssGridTrackSize::MinMax { .. }));
-    if !has_percentage_track && !has_percentage_gap && !has_minmax_track {
+    // fit-content()의 상한 자체는 더하지 않지만 나머지 길이와 비율 합계는 검사합니다.
+    if !has_percentage_track && !has_percentage_gap && !has_track_function(tracks) {
         return Ok(());
     }
 

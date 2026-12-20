@@ -7,7 +7,8 @@ MIT 라이선스의 공개 Taffy 0.15.0 소스를 vendoring했습니다. 현재 
 - 로컬 수정:
   - Grid 행의 자동 하한을 정할 때 기준선 보정량이 고정 상한에 중복해서 더해지지 않도록 합니다. 높이 기준이 아직 없는 비율 하한은 내용의 최소 높이를 고려하고, 여러 유연한 행을 차지하는 문단의 높이를 한 번만 나눕니다. [행 하한과 상한 비교](../../spec/internal/evidence/flex-grid-minmax-rows/README.md)를 참고합니다.
   - `minmax(%, fr)`에서 기준 너비가 정해지기 전의 내용 최소 너비를 반영합니다. 여러 유연한 열에 걸친 문단의 최대 너비를 두 번 나누지 않으며, `0fr` 트랙의 기본 크기는 유지하면서 해당 트랙만 차지하는 항목의 최대 내용 크기를 비율 계산에서 제외합니다. [열의 최소·최대 크기 비교](../../spec/internal/evidence/flex-grid-minmax-columns/README.md)를 참고합니다.
-  - Grid 열에서 `fit-content()`의 길이와 백분율 상한을 해석한 뒤 1/64 CSS px 단위로 내립니다. 너비가 미정일 때의 무한대는 그대로 둡니다. [여러 열의 상한 비교](../../spec/internal/evidence/flex-grid-fit-columns/README.md)를 참고합니다.
+  - Grid 열과 행에서 `fit-content()`의 길이와 백분율 상한을 해석한 뒤 1/64 CSS px 단위로 내립니다. 기준 크기가 미정일 때의 무한대는 그대로 둡니다. [여러 열의 상한 비교](../../spec/internal/evidence/flex-grid-fit-columns/README.md)를 참고합니다.
+  - 행의 최소 높이를 명시하면 `fit-content()`의 성장 한도에 자동 최소 높이를 다시 적용하지 않습니다. 여러 행의 합산 상한으로 제한한 내용은 각 행의 상한 안에서 분배합니다. 자동 최소 크기는 상한을 넘을 수 있습니다. [한 행과 여러 행 비교](../../spec/internal/evidence/flex-grid-fit-rows/README.md)를 참고합니다.
   - Grid의 분산 정렬에서 추가 간격을 매번 더하기 전에 1/64 CSS px 단위로 내립니다. 여러 트랙을 차지하는 셀의 간격 추정에도 같은 단위를 씁니다. [내용 기반 열 비교](../../spec/internal/evidence/flex-grid-intrinsic-columns/README.md)를 참고합니다.
   - 블록의 첫 기준선과 마지막 기준선을 따로 전달합니다. 내용 묶음의 정렬 이동은 양쪽에 반영하고 상대 위치 이동은 제외합니다. [중첩 블록 비교](../../spec/internal/evidence/flex-block-baseline/README.md)를 참고합니다.
   - Flex 행에서 첫 줄·마지막 줄 기준선 그룹마다 위아래 거리를 구해 줄 크기와 위치를 계산합니다. 교차축의 자동 여백을 제외하고 음수 거리와 줄 역방향을 반영합니다. 중첩 Flex 컨테이너에서는 양 끝의 기준선을 부모에게 전달합니다. [계약과 회귀 근거](../../spec/internal/0053-c10-3-4-flex-baseline.md)를 참고합니다.

@@ -36,7 +36,11 @@ fn grid_minmax_columns_reject_unsupported_inputs_atomically() {
             "grid-template-columns:minmax(0px, 1fr)",
             "grid-auto-rows",
         ),
-        ("row", "grid-template-rows:fit-content(32px)", "align-items"),
+        (
+            "row",
+            "max-height:48px;grid-template-rows:fit-content(32px)",
+            "align-items",
+        ),
         (
             "row",
             "grid-template-columns:minmax(0px, 1fr) auto;grid-auto-flow:column",

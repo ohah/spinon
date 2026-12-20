@@ -393,7 +393,7 @@ pub(super) fn track_sizing_algorithm<Tree: LayoutPartialTree>(
     // Resolve fit-content() limits against the container's inner size (these are fixed for the rest of this pass)
     for track in axis_tracks.iter_mut() {
         track.resolve_fit_content_limit(axis_inner_node_size, |val, basis| tree.calc(val, basis));
-        if axis == AbstractAxis::Inline && track.max_track_sizing_function.is_fit_content() {
+        if track.max_track_sizing_function.is_fit_content() {
             track.fit_content_limit = super::alignment::floor_grid_length(track.fit_content_limit);
         }
     }
@@ -931,11 +931,13 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
                         fit_content_limit,
                     );
 
-                    // If item is not a scroll container, then increase the growth limit to at least the
-                    // size of the min-content contribution
+                    // 행의 최소 높이를 직접 지정하면 자동 최소 높이가 대체됩니다.
+                    // 이때 내용 높이를 다시 하한으로 쓰면 자동 높이에서 상한이 사라집니다.
                     match min_content_contribution {
                         Some(min_content_contribution)
-                            if !item.overflow.get(axis).is_scroll_container() =>
+                            if !item.overflow.get(axis).is_scroll_container()
+                                && (axis != AbstractAxis::Block
+                                    || item.min_size.height.is_auto()) =>
                         {
                             Some(f32_max(min_content_contribution, max_content_contribution))
                         }
@@ -1009,6 +1011,7 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
             //
             // However, in practice browsers only seem to apply this rule if the item is not a scroll container (note that overflow:hidden counts as
             // a scroll container), giving the automatic minimum size of scroll containers (zero) precedence over the min-content contributions.
+            let mut limited_fit_rows = false;
             let space = match axis_available_grid_space {
                 AvailableSpace::MinContent | AvailableSpace::MaxContent
                     if !item.overflow.get(axis).is_scroll_container() =>
@@ -1022,6 +1025,15 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
                         axis_inner_node_size,
                         &|val, basis| item_sizer.calc(val, basis),
                     );
+                    // 명시한 최소 높이보다 큰 내용 기여를 분배할 때는 합산 상한과
+                    // 각 행의 상한을 함께 지킵니다. 자동 최소 크기는 상한보다 클 수 있습니다.
+                    limited_fit_rows = axis == AbstractAxis::Block
+                        && !item.min_size.height.is_auto()
+                        && limit.is_some()
+                        && axis_minimum_size < axis_min_content_size
+                        && item.spans_track_matching(axis, axis_tracks, |track| {
+                            track.max_track_sizing_function.is_fit_content()
+                        });
                     let limited_min_content = axis_min_content_size
                         .maybe_min(limit)
                         .max(axis_minimum_size);
@@ -1071,16 +1083,18 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
                         })
                         .is_none()
                 };
-                if item.overflow.get(axis).is_scroll_container() {
-                    let fit_content_limit =
-                        move |track: &GridTrack| track.fit_content_limited_growth_limit();
+                if limited_fit_rows || item.overflow.get(axis).is_scroll_container() {
                     distribute_item_space_to_base_size(
                         is_flex,
                         space,
                         tracks,
                         has_intrinsic_min_track_sizing_function,
-                        fit_content_limit,
-                        IntrinsicContributionType::Minimum,
+                        GridTrack::fit_content_limited_growth_limit,
+                        if limited_fit_rows {
+                            IntrinsicContributionType::Maximum
+                        } else {
+                            IntrinsicContributionType::Minimum
+                        },
                     );
                 } else {
                     distribute_item_space_to_base_size(

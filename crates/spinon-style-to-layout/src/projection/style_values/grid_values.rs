@@ -60,10 +60,10 @@ enum GridRoute {
     Default,
     OneAxis,
     DirectTextAspectRatio,
-    FlexFitColumns,
+    FlexFitTracks,
 }
 
-pub(super) fn project_flex_fit_columns(
+pub(super) fn project_flex_fit_tracks(
     node: NodeId,
     grid: &ComputedCssGridLayout,
     math: &mut CssMathProjector,
@@ -73,7 +73,7 @@ pub(super) fn project_flex_fit_columns(
         grid,
         ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
         math,
-        GridRoute::FlexFitColumns,
+        GridRoute::FlexFitTracks,
     )
 }
 
@@ -289,7 +289,7 @@ fn validate_root_html_grid_tracks(
             || (!matches!(grid.auto_rows, ComputedCssGridAutoRows::Auto) && !intrinsic_auto_rows)
             || !matches!(grid.auto_columns, ComputedCssGridAutoColumns::Auto)
             || (root_html_has_fit_content_tracks(grid)
-                && route != GridRoute::FlexFitColumns
+                && route != GridRoute::FlexFitTracks
                 && !root_html_fit_content_calc_intrinsic_candidate(grid)
                 && !minmax_calc_minimum_candidate)
             || fixed_px_placement_flow)
@@ -2168,7 +2168,7 @@ fn project_grid_layout_with_route_reservations(
     })
 }
 
-fn root_html_has_fit_content_tracks(grid: &ComputedCssGridLayout) -> bool {
+pub(super) fn root_html_has_fit_content_tracks(grid: &ComputedCssGridLayout) -> bool {
     grid.columns
         .iter()
         .chain(&grid.rows)

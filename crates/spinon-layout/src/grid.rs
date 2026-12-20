@@ -1434,6 +1434,11 @@ pub(super) fn validate_grid_layout(
             );
         #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
         let supports_c114_absolute_probe_matrix = false;
+        let flex_fit_rows = flex_grid
+            && container
+                .rows
+                .iter()
+                .any(|track| matches!(track, GridTrackSize::FitContent(_)));
         let mut item_count = 0usize;
         // 배치에서 제외할 절대 위치 항목도 보이는 자식의 순번에는 포함합니다.
         for (visible_index, &child_id) in visible_grid_children.iter().enumerate() {
@@ -1683,6 +1688,10 @@ pub(super) fn validate_grid_layout(
                     ) && !normalized_grid.auto_placed_items.contains(&child_id)
                         && matches!(property, "min-width" | "min-height")
                         && value == crate::LayoutDimension::Fixed(0.0);
+                let flex_fit_row_minimum = auto_cell
+                    && property == "min-height"
+                    && value == crate::LayoutDimension::Fixed(0.0)
+                    && flex_fit_rows;
                 let track_sizing_constraint = container.placement_mode
                     == GridPlacementMode::TrackSizing
                     && matches!(
@@ -1743,6 +1752,7 @@ pub(super) fn validate_grid_layout(
                         ));
                 if value != crate::LayoutDimension::Auto
                     && !zero_minimum_on_definite_area
+                    && !flex_fit_row_minimum
                     && !track_sizing_constraint
                     && !root_html_intrinsic_zero_minimum
                     && !root_html_fit_content_calc_zero_minimum
