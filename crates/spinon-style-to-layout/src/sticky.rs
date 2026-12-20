@@ -10,12 +10,14 @@ pub enum StickyInset {
     Right(f32),
 }
 
-/// 한쪽 경계만 선택하고, 거부한 속성 이름을 반환합니다.
-pub fn sticky_inset(style: &ComputedElementStyle) -> Result<StickyInset, &'static str> {
+/// 위·아래·왼쪽·오른쪽 순서로 고정 거리와 auto를 구분합니다.
+pub fn sticky_insets(
+    style: &ComputedElementStyle,
+) -> Result<[Option<StickyInset>; 4], &'static str> {
     use ComputedCssSpacingValue::{Auto, LengthPx};
     let insets = &style.layout_insets;
-    let mut selected = None;
-    for (name, offset, edge) in [
+    let mut selected = [None; 4];
+    for (slot, (name, offset, edge)) in selected.iter_mut().zip([
         (
             "top",
             insets.top,
@@ -24,7 +26,7 @@ pub fn sticky_inset(style: &ComputedElementStyle) -> Result<StickyInset, &'stati
         ("bottom", insets.bottom, StickyInset::Bottom),
         ("left", insets.left, StickyInset::Left),
         ("right", insets.right, StickyInset::Right),
-    ] {
+    ]) {
         if style.layout_math_values.contains_key(name) {
             return Err(name);
         }
@@ -34,10 +36,13 @@ pub fn sticky_inset(style: &ComputedElementStyle) -> Result<StickyInset, &'stati
         let LengthPx(value) = offset else {
             return Err(name);
         };
-        if selected.is_some() || !value.is_finite() || value < 0. {
+        if !value.is_finite() || value < 0. {
             return Err(name);
         }
-        selected = Some(edge(value));
+        *slot = Some(edge(value));
     }
-    selected.ok_or("top")
+    if selected.iter().all(Option::is_none) {
+        return Err("top");
+    }
+    Ok(selected)
 }

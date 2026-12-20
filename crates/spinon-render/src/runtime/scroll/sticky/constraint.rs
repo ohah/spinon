@@ -11,6 +11,10 @@ pub enum RuntimeStickyEdge {
 }
 
 impl RuntimeStickyEdge {
+    fn index(self) -> usize {
+        usize::from(matches!(self, Self::Top | Self::Bottom))
+    }
+
     pub(super) fn axis(self, x: f32, y: f32) -> f32 {
         if matches!(self, Self::Left | Self::Right) {
             x
@@ -28,15 +32,25 @@ impl RuntimeStickyEdge {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct StickyLimit {
+    pub padding: f32,
+    pub inset: f32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct StickyAxis {
+    pub content: [f32; 2],
+    pub start: Option<StickyLimit>,
+    pub end: Option<StickyLimit>,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct RuntimeStickyConstraint {
     owner: NodeId,
     containing_block_frame_css_px: CssRect,
     containing_block_scroll_ancestors: Arc<[NodeId]>,
-    pub(super) content_insets_css_px: [f32; 2],
-    pub(super) edge: RuntimeStickyEdge,
-    edge_padding_css_px: f32,
-    edge_inset_css_px: f32,
+    axes: [Option<StickyAxis>; 2],
 }
 
 impl RuntimeStickyConstraint {
@@ -71,23 +85,56 @@ impl RuntimeStickyConstraint {
         edge_padding_css_px: f32,
         edge_inset_css_px: f32,
     ) -> Result<Self, RuntimeRenderError> {
-        let [start, end] = content_insets_css_px;
-        if [start, end, edge_padding_css_px, edge_inset_css_px]
-            .into_iter()
-            .any(|v| !v.is_finite() || v < 0.)
-            || start + end >= edge.length(containing_block_frame_css_px)
-        {
-            return Err(RuntimeRenderError::InvalidScrollState);
-        }
-        Ok(Self {
+        Self {
             owner,
             containing_block_frame_css_px,
             containing_block_scroll_ancestors: containing_block_scroll_ancestors.into(),
-            content_insets_css_px,
+            axes: [None; 2],
+        }
+        .with_edge(
             edge,
+            content_insets_css_px,
             edge_padding_css_px,
             edge_inset_css_px,
-        })
+        )
+    }
+
+    /// 같은 소유자와 부모에 남은 방향을 추가합니다. 한 축의 부모 경계는 양쪽에서 같아야 합니다.
+    pub fn with_edge(
+        mut self,
+        edge: RuntimeStickyEdge,
+        content: [f32; 2],
+        padding: f32,
+        inset: f32,
+    ) -> Result<Self, RuntimeRenderError> {
+        if [content[0], content[1], padding, inset]
+            .into_iter()
+            .any(|v| !v.is_finite() || v < 0.)
+            || content[0] + content[1] >= edge.length(self.containing_block_frame_css_px)
+        {
+            return Err(RuntimeRenderError::InvalidScrollState);
+        }
+        let axis = self.axes[edge.index()].get_or_insert(StickyAxis {
+            content,
+            start: None,
+            end: None,
+        });
+        if axis.content != content {
+            return Err(RuntimeRenderError::InvalidScrollState);
+        }
+        let slot = match edge {
+            RuntimeStickyEdge::Left | RuntimeStickyEdge::Top => &mut axis.start,
+            RuntimeStickyEdge::Right | RuntimeStickyEdge::Bottom => &mut axis.end,
+        };
+        if slot.is_some() {
+            return Err(RuntimeRenderError::InvalidScrollState);
+        }
+        *slot = Some(StickyLimit { padding, inset });
+        Ok(self)
+    }
+
+    pub(super) fn axis(&self, direction: RuntimeStickyEdge) -> Option<StickyAxis> {
+        self.axes[direction.index()]
     }
 
     pub const fn owner(&self) -> NodeId {
@@ -102,11 +149,13 @@ impl RuntimeStickyConstraint {
         &self.containing_block_scroll_ancestors
     }
 
-    pub const fn edge_padding_css_px(&self) -> f32 {
-        self.edge_padding_css_px
-    }
-
-    pub const fn edge_inset_css_px(&self) -> f32 {
-        self.edge_inset_css_px
+    /// 지정된 방향의 스크롤 영역 패딩과 고정 거리입니다. auto이면 값이 없습니다.
+    pub fn edge_css_px(&self, edge: RuntimeStickyEdge) -> Option<(f32, f32)> {
+        let axis = self.axis(edge)?;
+        let limit = match edge {
+            RuntimeStickyEdge::Left | RuntimeStickyEdge::Top => axis.start,
+            RuntimeStickyEdge::Right | RuntimeStickyEdge::Bottom => axis.end,
+        }?;
+        Some((limit.padding, limit.inset))
     }
 }

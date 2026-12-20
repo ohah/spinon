@@ -23,8 +23,7 @@ pub(super) struct StickyMotion<'a> {
     external_owners: &'a [NodeId],
     port_delta: StickyDelta,
     ancestor: Option<NodeId>,
-    edge: RuntimeStickyEdge,
-    start: f32,
+    position: StickyDelta,
     delta: StickyDelta,
 }
 
@@ -193,76 +192,76 @@ impl<'a> StickyMotion<'a> {
             .filter(|m| owners == m.owners)
             .map_or(inherited, |m| m.port_delta);
         let frame = metadata.base_frame_css_px();
-        let edge = sticky.edge;
-        let axis_offset = |ancestors: &[NodeId]| {
-            scroll_offset_sum(ancestors, offsets).map(|(x, y)| edge.axis(x, y))
-        };
-        let base = edge.start(frame) - axis_offset(metadata.scroll_ancestors())?;
-        let correction = edge.axis(inherited.x, inherited.y);
-        let normal = base + correction;
         let owner = scroll_containers
             .iter()
             .find(|container| container.owner() == sticky.owner())
             .ok_or(RuntimeRenderError::InvalidScrollState)?;
         let scrollport = owner.scrollport_css_px();
-        let size = edge.length(frame);
-        if edge.axis(owner.max_offset_x_css_px(), owner.max_offset_y_css_px()) <= 0.
-            || size > edge.length(scrollport)
-        {
-            return Err(RuntimeRenderError::InvalidScrollState);
-        }
-        let origin = edge.start(scrollport) - axis_offset(&owners[1..])?
-            + edge.axis(port_delta.x, port_delta.y);
-        let from_end = matches!(edge, RuntimeStickyEdge::Bottom | RuntimeStickyEdge::Right);
-        let threshold = if from_end {
-            origin + edge.length(scrollport)
-                - sticky.edge_padding_css_px()
-                - sticky.edge_inset_css_px()
-                - size
-        } else {
-            origin + sticky.edge_padding_css_px() + sticky.edge_inset_css_px()
-        };
+        let (sx, sy) = scroll_offset_sum(owners, offsets)?;
+        let (ox, oy) = scroll_offset_sum(&owners[1..], offsets)?;
+        let (px, py) = scroll_offset_sum(sticky.containing_block_scroll_ancestors(), offsets)?;
         let parent = sticky.containing_block_frame_css_px();
-        let parent_offset = axis_offset(sticky.containing_block_scroll_ancestors())? - correction;
-        let [before, after] = sticky.content_insets_css_px;
-        let content_size = edge.length(parent) - before - after;
-        let min_start = edge.start(parent) + before - parent_offset;
-        let max_start = edge.start(parent) + edge.length(parent) - after - parent_offset - size;
-        let start = if from_end {
-            normal.min(threshold).max(min_start)
-        } else {
-            normal.max(threshold).min(max_start)
+        let resolve = |edge: RuntimeStickyEdge| -> Result<(f32, f32), RuntimeRenderError> {
+            let base = edge.start(frame) - edge.axis(sx, sy);
+            let correction = edge.axis(inherited.x, inherited.y);
+            let normal = base + correction;
+            if !normal.is_finite() {
+                return Err(RuntimeRenderError::InvalidScrollState);
+            }
+            let Some(axis) = sticky.axis(edge) else {
+                return Ok((normal, correction));
+            };
+            let size = edge.length(frame);
+            let viewport = edge.length(scrollport);
+            if edge.axis(owner.max_offset_x_css_px(), owner.max_offset_y_css_px()) <= 0.
+                || size > viewport
+            {
+                return Err(RuntimeRenderError::InvalidScrollState);
+            }
+            let origin =
+                edge.start(scrollport) - edge.axis(ox, oy) + edge.axis(port_delta.x, port_delta.y);
+            let start = axis.start.map(|v| origin + v.padding + v.inset);
+            let end = axis
+                .end
+                .map(|v| origin + viewport - v.padding - v.inset - size);
+            let [before, after] = axis.content;
+            let content_size = edge.length(parent) - before - after;
+            let parent_offset = edge.axis(px, py) - correction;
+            let low = edge.start(parent) + before - parent_offset;
+            let high = edge.start(parent) + edge.length(parent) - after - parent_offset - size;
+            if !content_size.is_finite()
+                || content_size <= 0.
+                || size > content_size
+                || !low.is_finite()
+                || !high.is_finite()
+                || start.is_some_and(|v| !v.is_finite())
+                || end.is_some_and(|v| !v.is_finite())
+            {
+                return Err(RuntimeRenderError::InvalidScrollState);
+            }
+            // 양쪽 거리가 충돌하면 끝쪽 거리를 줄여 시작 위치에 상자를 맞춥니다.
+            let position = match (start, end) {
+                (Some(a), Some(b)) => normal.min(b).max(a).max(low).min(high),
+                (Some(a), None) => normal.max(a).min(high),
+                (None, Some(b)) => normal.min(b).max(low),
+                (None, None) => return Err(RuntimeRenderError::InvalidScrollState),
+            };
+            let shift = position - base;
+            if !shift.is_finite() {
+                return Err(RuntimeRenderError::InvalidScrollState);
+            }
+            Ok((position, shift))
         };
-        // 자손은 원본 프레임에 누적 보정량을 한 번만 더합니다.
-        let shift = start - base;
-        if !normal.is_finite()
-            || !threshold.is_finite()
-            || !content_size.is_finite()
-            || content_size <= 0.
-            || size > content_size
-            || !min_start.is_finite()
-            || !max_start.is_finite()
-            || !shift.is_finite()
-        {
-            return Err(RuntimeRenderError::InvalidScrollState);
-        }
-        let delta = match edge {
-            RuntimeStickyEdge::Left | RuntimeStickyEdge::Right => StickyDelta {
-                x: shift,
-                ..inherited
-            },
-            RuntimeStickyEdge::Top | RuntimeStickyEdge::Bottom => StickyDelta {
-                y: shift,
-                ..inherited
-            },
-        };
+        let (x, dx) = resolve(RuntimeStickyEdge::Left)?;
+        let (y, dy) = resolve(RuntimeStickyEdge::Top)?;
+        let position = StickyDelta { x, y };
+        let delta = StickyDelta { x: dx, y: dy };
         Ok(Self {
             owners,
             external_owners,
             port_delta,
             ancestor: metadata.sticky_ancestor,
-            edge,
-            start,
+            position,
             delta,
         })
     }
@@ -277,14 +276,7 @@ impl<'a> StickyMotion<'a> {
             let root = motions
                 .get(&node)
                 .ok_or(RuntimeRenderError::InvalidScrollState)?;
-            match root.edge {
-                RuntimeStickyEdge::Left | RuntimeStickyEdge::Right => {
-                    (root.start, frame.y() + root.delta.y)
-                }
-                RuntimeStickyEdge::Top | RuntimeStickyEdge::Bottom => {
-                    (frame.x() + root.delta.x, root.start)
-                }
-            }
+            (root.position.x, root.position.y)
         } else if let Some(ancestor) = metadata.sticky_ancestor {
             if motions.contains_key(&node) {
                 return Err(RuntimeRenderError::InvalidScrollState);

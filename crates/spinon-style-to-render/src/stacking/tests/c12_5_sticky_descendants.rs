@@ -6,6 +6,8 @@ use serde_json::Value;
 mod horizontal;
 #[path = "c12_5_sticky_descendants/inner.rs"]
 mod inner;
+#[path = "c12_5_sticky_descendants/multi.rs"]
+mod multi;
 #[path = "c12_5_sticky_descendants/nested.rs"]
 mod nested;
 #[path = "c12_5_sticky_descendants/scroller.rs"]
@@ -298,7 +300,7 @@ fn second_constraint_rechecks_disallowed_insets_after_layout() {
     let (mut tree, nodes) = scene_input(&[], true);
     let styles = std::sync::Arc::make_mut(&mut tree.output.computed_styles.elements);
     let style = styles.iter_mut().find(|s| s.node_id == nodes[16]).unwrap();
-    style.layout_insets.bottom = spinon_style::ComputedCssSpacingValue::LengthPx(4.);
+    style.layout_insets.bottom = spinon_style::ComputedCssSpacingValue::LengthPx(-4.);
     assert!(
         matches!(render(&tree),Err(StyleRenderError::UnsupportedComputedValue{node,property:"bottom",..}) if node==nodes[16])
     );
@@ -390,9 +392,13 @@ fn bottom_zero_is_distinct_from_auto_and_invalid_values_fail() {
         LengthPx(f32::INFINITY),
     ] {
         style.layout_insets.bottom = value;
-        assert!(spinon_style_to_layout::sticky_inset(style).is_err());
+        assert!(spinon_style_to_layout::sticky_insets(style).is_err());
     }
     style.layout_insets.bottom = LengthPx(8.);
     style.layout_insets.left = LengthPx(0.);
-    assert_eq!(spinon_style_to_layout::sticky_inset(style), Err("left"));
+    use spinon_style_to_layout::StickyInset::{Bottom, Left};
+    assert_eq!(
+        spinon_style_to_layout::sticky_insets(style),
+        Ok([None, Some(Bottom(8.)), Some(Left(0.)), None])
+    );
 }

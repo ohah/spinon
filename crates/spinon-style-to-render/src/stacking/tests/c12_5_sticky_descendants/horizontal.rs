@@ -1,5 +1,5 @@
 use super::*;
-use spinon_style_to_layout::{StickyInset, sticky_inset};
+use spinon_style_to_layout::{StickyInset, sticky_insets};
 
 const LEFT: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-left.json");
@@ -82,7 +82,13 @@ fn check_scene(
         style.layout_position,
         spinon_style::ComputedCssPosition::Sticky
     );
-    assert_eq!(sticky_inset(style), Ok(expected));
+    assert!(
+        sticky_insets(style)
+            .unwrap()
+            .into_iter()
+            .flatten()
+            .eq([expected])
+    );
     let reference: Value = serde_json::from_str(reference).unwrap();
     let states = reference["states"].as_array().unwrap();
     let points = reference["points"].as_array().unwrap();
@@ -154,7 +160,7 @@ fn check_scene(
 }
 
 #[test]
-fn only_one_finite_inset_survives_layout_and_snapshot_validation() {
+fn invalid_insets_fail_layout_and_snapshot_validation_even_with_valid_neighbors() {
     use spinon_style::{
         ComputedCssMath,
         ComputedCssSpacingValue::{Auto, LengthPx, Percentage},
@@ -167,11 +173,18 @@ fn only_one_finite_inset_survives_layout_and_snapshot_validation() {
         (Auto, Auto, Auto, LengthPx(f32::INFINITY), None, "right"),
         (Auto, Auto, Auto, Percentage(0.25), None, "right"),
         (Auto, Auto, Auto, LengthPx(8.), Some("right"), "right"),
-        (Auto, LengthPx(0.), Auto, LengthPx(1.), None, "right"),
-        (Auto, Auto, LengthPx(0.), LengthPx(1.), None, "right"),
-        (LengthPx(0.), LengthPx(0.), Auto, Auto, None, "left"),
-        (LengthPx(0.), Auto, LengthPx(0.), Auto, None, "left"),
-        (LengthPx(1.), Auto, Auto, LengthPx(1.), None, "right"),
+        (Auto, LengthPx(0.), Auto, LengthPx(-1.), None, "right"),
+        (Auto, Auto, LengthPx(0.), Percentage(0.1), None, "right"),
+        (LengthPx(-1.), LengthPx(0.), Auto, Auto, None, "left"),
+        (LengthPx(0.), Auto, LengthPx(-2.), Auto, None, "bottom"),
+        (
+            LengthPx(1.),
+            Auto,
+            Auto,
+            LengthPx(1.),
+            Some("right"),
+            "right",
+        ),
         (LengthPx(-0.1), Auto, Auto, Auto, None, "left"),
         (LengthPx(f32::NAN), Auto, Auto, Auto, None, "left"),
         (LengthPx(f32::INFINITY), Auto, Auto, Auto, None, "left"),

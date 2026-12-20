@@ -8,11 +8,17 @@ use spinon_render::{RuntimeScrollContainer, RuntimeStickyConstraint, RuntimeStic
 use spinon_style::{
     ComputedCssOverflow, ComputedCssPosition, ComputedCssSpacingValue, ComputedElementStyle,
 };
-use spinon_style_to_layout::{StickyInset, StyleLayoutOutput, sticky_inset};
+use spinon_style_to_layout::{StickyInset, StyleLayoutOutput, sticky_insets};
 
 use super::reserve::FallibleReserve;
 use super::scroll::scroll_ancestors_for_node;
 use crate::StyleRenderError;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Axis {
+    Horizontal,
+    Vertical,
+}
 
 pub(super) struct StickyLayoutContext<'a> {
     pub subtree: &'a StickySubtree,
@@ -42,17 +48,19 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
     if style.layout_position != ComputedCssPosition::Sticky {
         return Err(unsupported(node, "position", "expected sticky"));
     }
-    let inset = sticky_inset(style)
+    let insets = sticky_insets(style)
         .map_err(|property| unsupported(node, property, computed(style, property)))?;
 
-    let horizontal = matches!(inset, StickyInset::Left(_) | StickyInset::Right(_));
     let margin = style.layout_spacing.margin;
-    // 오른쪽에 붙을 때 일반 배치가 채운 왼쪽 자동 여백은 줄어들 수 있습니다.
-    let auto_start =
-        matches!(inset, StickyInset::Right(_)) && margin.left == ComputedCssSpacingValue::Auto;
+    // 좌우 고정은 가운데 정렬에 사용한 두 자동 여백을 줄일 수 있습니다.
+    let centered = insets[2].is_some()
+        && insets[3].is_some()
+        && margin.left == ComputedCssSpacingValue::Auto
+        && margin.right == ComputedCssSpacingValue::Auto;
+    let auto_start = insets[3].is_some() && margin.left == ComputedCssSpacingValue::Auto;
     let padding = style.layout_spacing.padding;
     if !is_zero(margin.top)
-        || !is_zero(margin.right)
+        || !(is_zero(margin.right) || centered)
         || !is_zero(margin.bottom)
         || !(is_zero(margin.left) || auto_start)
         || !is_zero(padding.top)
@@ -110,85 +118,16 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         ));
     }
 
-    let mut cursor = Some(parent);
-    let mut nearest_owner = None;
-    let mut visited = 0_usize;
-    while let Some(ancestor) = cursor {
-        visited = visited
-            .checked_add(1)
-            .ok_or(StyleRenderError::InvalidRoot)?;
-        if visited > context.parent_by_node.len().saturating_add(1) {
-            return Err(StyleRenderError::InvalidRoot);
-        }
-        let ancestor_style = context
-            .styles
-            .get(&ancestor)
-            .copied()
-            .ok_or(StyleRenderError::MissingComputedStyle(ancestor))?;
-        if !ancestor_style.fixed_containing_block_effects.is_empty() {
-            return Err(unsupported(
-                node,
-                "ancestor containing-block effect",
-                format!("ancestor {ancestor}"),
-            ));
-        }
-        let (overflow, property) = if horizontal {
-            (ancestor_style.layout_overflow_x, "overflow-x")
-        } else {
-            (ancestor_style.layout_overflow_y, "overflow-y")
-        };
-        let overflow = overflow.ok_or(StyleRenderError::MissingComputedProperty {
-            node: ancestor,
-            property,
-        })?;
-        match overflow {
-            ComputedCssOverflow::Visible => {}
-            // 같은 고정 하위 트리의 clip은 잘림만 만들고 스크롤 영역은 만들지 않습니다.
-            ComputedCssOverflow::Clip if context.subtree.root(ancestor).is_some() => {}
-            ComputedCssOverflow::Auto | ComputedCssOverflow::Scroll => {
-                nearest_owner = Some(ancestor);
-                break;
-            }
-            ComputedCssOverflow::Hidden | ComputedCssOverflow::Clip => {
-                return Err(unsupported(
-                    node,
-                    if horizontal {
-                        "nearest scroll ancestor overflow-x"
-                    } else {
-                        "nearest scroll ancestor overflow-y"
-                    },
-                    overflow_name(overflow),
-                ));
-            }
-        }
-        cursor = context.parent_by_node.get(&ancestor).copied();
-    }
-    let nearest_owner = nearest_owner
-        .ok_or_else(|| unsupported(node, "nearest scroll owner", "no auto/scroll ancestor"))?;
-    if context.scroll_ancestors.first().copied() != Some(nearest_owner) {
-        return Err(unsupported(
-            node,
-            "nearest scroll owner",
-            "scroll ancestry identity mismatch",
-        ));
-    }
-    let owner = context
-        .scroll_containers
-        .iter()
-        .find(|container| container.owner() == nearest_owner)
-        .ok_or_else(|| unsupported(node, "nearest scroll owner", "snapshot owner missing"))?;
-    let range = if horizontal {
-        owner.max_offset_x_css_px()
-    } else {
-        owner.max_offset_y_css_px()
+    let horizontal = insets[2].is_some() || insets[3].is_some();
+    let vertical = insets[0].is_some() || insets[1].is_some();
+    let axes: &[Axis] = match (horizontal, vertical) {
+        (true, true) => &[Axis::Vertical, Axis::Horizontal],
+        (true, false) => &[Axis::Horizontal],
+        (false, true) => &[Axis::Vertical],
+        (false, false) => return Err(unsupported(node, "top", "auto")),
     };
-    if range <= 0.0 {
-        return Err(unsupported(
-            node,
-            "nearest scroll owner range",
-            range.to_string(),
-        ));
-    }
+    let owner = nearest_scrollport(node, parent, context, axes)?;
+    let nearest_owner = owner.owner();
     let used_edges = context
         .output
         .layout
@@ -199,36 +138,6 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
             node: nearest_owner,
             property: "used padding and border edges",
         })?;
-    let (edge, padding, distance, property) = match inset {
-        StickyInset::Top(value) => (
-            RuntimeStickyEdge::Top,
-            used_edges.padding.top,
-            value,
-            "scrollport padding-top",
-        ),
-        StickyInset::Bottom(value) => (
-            RuntimeStickyEdge::Bottom,
-            used_edges.padding.bottom,
-            value,
-            "scrollport padding-bottom",
-        ),
-        StickyInset::Left(value) => (
-            RuntimeStickyEdge::Left,
-            used_edges.padding.left,
-            value,
-            "scrollport padding-left",
-        ),
-        StickyInset::Right(value) => (
-            RuntimeStickyEdge::Right,
-            used_edges.padding.right,
-            value,
-            "scrollport padding-right",
-        ),
-    };
-    if !padding.is_finite() || padding < 0.0 {
-        return Err(unsupported(node, property, padding.to_string()));
-    }
-
     let sticky_frame = context
         .output
         .layout
@@ -255,56 +164,6 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         })?;
     let border = containing_block_edges.border;
     let inner = containing_block_edges.padding;
-    let (start, end, extent, size, viewport, dimension) = if horizontal {
-        (
-            content_edge_inset(
-                node,
-                "containing block left content edge",
-                border.left,
-                inner.left,
-            )?,
-            content_edge_inset(
-                node,
-                "containing block right content edge",
-                border.right,
-                inner.right,
-            )?,
-            containing_block_frame.width,
-            sticky_frame.width,
-            owner.scrollport_css_px().width(),
-            "containing block content width",
-        )
-    } else {
-        (
-            content_edge_inset(
-                node,
-                "containing block top content edge",
-                border.top,
-                inner.top,
-            )?,
-            content_edge_inset(
-                node,
-                "containing block bottom content edge",
-                border.bottom,
-                inner.bottom,
-            )?,
-            containing_block_frame.height,
-            sticky_frame.height,
-            owner.scrollport_css_px().height(),
-            "containing block content height",
-        )
-    };
-    let content_size = extent - start - end;
-    if !content_size.is_finite() || content_size <= 0.0 {
-        return Err(unsupported(node, dimension, content_size.to_string()));
-    }
-    if size > content_size || size > viewport {
-        return Err(unsupported(
-            node,
-            "sticky box size",
-            "box does not fit scrollport and containing block",
-        ));
-    }
     let containing_block_scroll_ancestors = scroll_ancestors_for_node(
         parent,
         parent_style,
@@ -312,22 +171,224 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         context.scroll_offsets,
         reserve,
     )?;
-    let constraint = RuntimeStickyConstraint::for_edge(
-        nearest_owner,
-        spinon_render::CssRect::new(
-            containing_block_frame.x,
-            containing_block_frame.y,
-            containing_block_frame.width,
-            containing_block_frame.height,
-        )
-        .map_err(|_| StyleRenderError::InvalidFrame(parent))?,
-        containing_block_scroll_ancestors,
-        edge,
-        [start, end],
-        padding,
-        distance,
-    )?;
-    Ok(constraint)
+    let parent_frame = spinon_render::CssRect::new(
+        containing_block_frame.x,
+        containing_block_frame.y,
+        containing_block_frame.width,
+        containing_block_frame.height,
+    )
+    .map_err(|_| StyleRenderError::InvalidFrame(parent))?;
+    let mut lineage = containing_block_scroll_ancestors;
+    let mut constraint: Option<RuntimeStickyConstraint> = None;
+    for &axis in axes {
+        let (start, end, extent, size, viewport, dimension) = if axis == Axis::Horizontal {
+            (
+                content_edge_inset(
+                    node,
+                    "containing block left content edge",
+                    border.left,
+                    inner.left,
+                )?,
+                content_edge_inset(
+                    node,
+                    "containing block right content edge",
+                    border.right,
+                    inner.right,
+                )?,
+                containing_block_frame.width,
+                sticky_frame.width,
+                owner.scrollport_css_px().width(),
+                "containing block content width",
+            )
+        } else {
+            (
+                content_edge_inset(
+                    node,
+                    "containing block top content edge",
+                    border.top,
+                    inner.top,
+                )?,
+                content_edge_inset(
+                    node,
+                    "containing block bottom content edge",
+                    border.bottom,
+                    inner.bottom,
+                )?,
+                containing_block_frame.height,
+                sticky_frame.height,
+                owner.scrollport_css_px().height(),
+                "containing block content height",
+            )
+        };
+        let content_size = extent - start - end;
+        if !content_size.is_finite() || content_size <= 0.0 {
+            return Err(unsupported(node, dimension, content_size.to_string()));
+        }
+        if size > content_size || size > viewport {
+            return Err(unsupported(
+                node,
+                "sticky box size",
+                "box does not fit scrollport and containing block",
+            ));
+        }
+        let sides = if axis == Axis::Horizontal {
+            &insets[2..]
+        } else {
+            &insets[..2]
+        };
+        for &inset in sides.iter().flatten() {
+            let (edge, padding, distance, property) = match inset {
+                StickyInset::Top(value) => (
+                    RuntimeStickyEdge::Top,
+                    used_edges.padding.top,
+                    value,
+                    "scrollport padding-top",
+                ),
+                StickyInset::Bottom(value) => (
+                    RuntimeStickyEdge::Bottom,
+                    used_edges.padding.bottom,
+                    value,
+                    "scrollport padding-bottom",
+                ),
+                StickyInset::Left(value) => (
+                    RuntimeStickyEdge::Left,
+                    used_edges.padding.left,
+                    value,
+                    "scrollport padding-left",
+                ),
+                StickyInset::Right(value) => (
+                    RuntimeStickyEdge::Right,
+                    used_edges.padding.right,
+                    value,
+                    "scrollport padding-right",
+                ),
+            };
+            if !padding.is_finite() || padding < 0.0 {
+                return Err(unsupported(node, property, padding.to_string()));
+            }
+
+            let content = [start, end];
+            constraint = Some(match constraint {
+                Some(c) => c.with_edge(edge, content, padding, distance)?,
+                None => RuntimeStickyConstraint::for_edge(
+                    nearest_owner,
+                    parent_frame,
+                    std::mem::take(&mut lineage),
+                    edge,
+                    content,
+                    padding,
+                    distance,
+                )?,
+            });
+        }
+    }
+    constraint.ok_or(StyleRenderError::InvalidRoot)
+}
+
+fn nearest_scrollport<'a>(
+    node: NodeId,
+    parent: NodeId,
+    context: &StickyLayoutContext<'a>,
+    axes: &[Axis],
+) -> Result<&'a RuntimeScrollContainer, StyleRenderError> {
+    let mut cursor = Some(parent);
+    let mut nearest_owner = None;
+    let mut visited = 0_usize;
+    while let Some(ancestor) = cursor {
+        visited = visited
+            .checked_add(1)
+            .ok_or(StyleRenderError::InvalidRoot)?;
+        if visited > context.parent_by_node.len().saturating_add(1) {
+            return Err(StyleRenderError::InvalidRoot);
+        }
+        let ancestor_style = context
+            .styles
+            .get(&ancestor)
+            .copied()
+            .ok_or(StyleRenderError::MissingComputedStyle(ancestor))?;
+        if !ancestor_style.fixed_containing_block_effects.is_empty() {
+            return Err(unsupported(
+                node,
+                "ancestor containing-block effect",
+                format!("ancestor {ancestor}"),
+            ));
+        }
+        let mut scrolls = false;
+        let mut passes = false;
+        for &axis in axes {
+            let (overflow, property) = if axis == Axis::Horizontal {
+                (ancestor_style.layout_overflow_x, "overflow-x")
+            } else {
+                (ancestor_style.layout_overflow_y, "overflow-y")
+            };
+            let overflow = overflow.ok_or(StyleRenderError::MissingComputedProperty {
+                node: ancestor,
+                property,
+            })?;
+            match overflow {
+                ComputedCssOverflow::Visible => passes = true,
+                // 같은 고정 하위 트리의 clip은 잘림만 만들고 스크롤 영역은 만들지 않습니다.
+                ComputedCssOverflow::Clip if context.subtree.root(ancestor).is_some() => {
+                    passes = true
+                }
+                ComputedCssOverflow::Auto | ComputedCssOverflow::Scroll => {
+                    scrolls = true;
+                }
+                ComputedCssOverflow::Hidden | ComputedCssOverflow::Clip => {
+                    return Err(unsupported(
+                        node,
+                        if axis == Axis::Horizontal {
+                            "nearest scroll ancestor overflow-x"
+                        } else {
+                            "nearest scroll ancestor overflow-y"
+                        },
+                        overflow_name(overflow),
+                    ));
+                }
+            }
+        }
+        if scrolls && passes {
+            return Err(unsupported(
+                node,
+                "nearest scroll owner",
+                "두 축의 스크롤 조상이 다릅니다",
+            ));
+        }
+        if scrolls {
+            nearest_owner = Some(ancestor);
+            break;
+        }
+        cursor = context.parent_by_node.get(&ancestor).copied();
+    }
+    let nearest_owner = nearest_owner
+        .ok_or_else(|| unsupported(node, "nearest scroll owner", "no auto/scroll ancestor"))?;
+    if context.scroll_ancestors.first().copied() != Some(nearest_owner) {
+        return Err(unsupported(
+            node,
+            "nearest scroll owner",
+            "scroll ancestry identity mismatch",
+        ));
+    }
+    let owner = context
+        .scroll_containers
+        .iter()
+        .find(|container| container.owner() == nearest_owner)
+        .ok_or_else(|| unsupported(node, "nearest scroll owner", "snapshot owner missing"))?;
+    for &axis in axes {
+        let range = if axis == Axis::Horizontal {
+            owner.max_offset_x_css_px()
+        } else {
+            owner.max_offset_y_css_px()
+        };
+        if range <= 0.0 {
+            return Err(unsupported(
+                node,
+                "nearest scroll owner range",
+                range.to_string(),
+            ));
+        }
+    }
+    Ok(owner)
 }
 
 fn is_zero(value: ComputedCssSpacingValue) -> bool {

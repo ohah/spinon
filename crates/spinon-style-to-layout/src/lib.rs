@@ -5,7 +5,7 @@ mod projection;
 #[cfg(feature = "c12-5-sticky-fixture-test")]
 mod sticky;
 #[cfg(feature = "c12-5-sticky-fixture-test")]
-pub use sticky::{StickyInset, sticky_inset};
+pub use sticky::{StickyInset, sticky_insets};
 
 #[cfg(test)]
 mod absolute_length_tests;

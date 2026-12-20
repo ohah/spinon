@@ -455,3 +455,31 @@ fn moving_port_keeps_its_own_origin_even_when_both_descendants_are_pinned() {
         );
     }
 }
+
+#[test]
+fn opposite_edges_share_parent_geometry_and_validate_all_axes() {
+    use crate::RuntimeStickyEdge::{Bottom, Left, Right, Top};
+    let top = root().sticky_constraint().unwrap().clone();
+    assert_eq!(top.edge_css_px(Top), Some((0., 5.)));
+    assert_eq!(top.edge_css_px(Bottom), None);
+    let both = top.clone().with_edge(Bottom, [0., 0.], 3., 0.).unwrap();
+    assert_eq!(both.edge_css_px(Bottom), Some((3., 0.)));
+    for invalid in [
+        top.clone().with_edge(Top, [0., 0.], 0., 0.),
+        top.with_edge(Bottom, [2., 0.], 0., 0.),
+        both.clone().with_edge(Right, [0., 0.], 0., f32::NAN),
+        both.clone().with_edge(Left, [0., 0.], f32::INFINITY, 0.),
+    ] {
+        assert_eq!(invalid.unwrap_err(), RuntimeRenderError::InvalidScrollState);
+    }
+    let both_axes = both.clone().with_edge(Left, [1., 2.], 0., 0.).unwrap();
+    let plain = metadata(vec![id(1)]);
+    let valid = plain.clone().with_sticky_constraint(both);
+    let scene = project(std::slice::from_ref(&valid)).unwrap();
+    // 세로만 스크롤할 수 있으면 가로 제약을 무시하지 않고 장면을 거부합니다.
+    assert_eq!(
+        project(&[plain.with_sticky_constraint(both_axes)]).unwrap_err(),
+        RuntimeRenderError::InvalidScrollState
+    );
+    assert_eq!(project(&[valid]).unwrap(), scene);
+}

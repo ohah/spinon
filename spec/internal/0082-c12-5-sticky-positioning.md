@@ -6,25 +6,25 @@
 
 ## 범위와 선행 조건
 
-이 계약은 C13.2의 immutable `RuntimeRenderSnapshot`, `RuntimeScrollContainer`, `ScrollStateRevision`, scroll offset request 및 paint/hit-test clip ancestry를 재사용해 각 sticky 블록과 그 안의 허용된 자손을 선택한 한 축으로 이동하는 내부 fixture profile을 정의한다. C13.2 scroll state/clip의 의미를 다시 정의하거나 공개 CSSOM/API를 추가하지 않는다.
+이 계약은 C13.2의 immutable `RuntimeRenderSnapshot`, `RuntimeScrollContainer`, `ScrollStateRevision`, scroll offset request 및 paint/hit-test clip ancestry를 재사용해 각 sticky 블록과 그 안의 허용된 자손을 지정한 축마다 이동하는 내부 fixture profile을 정의한다. C13.2 scroll state/clip의 의미를 다시 정의하거나 공개 CSSOM/API를 추가하지 않는다.
 
 C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한다. [스타일 변환](../../crates/spinon-style-to-layout/src/projection/style_values.rs)과 [쌓임 트리 생성](../../crates/spinon-style-to-render/src/stacking/build.rs)은 `c12-5-sticky-fixture-test`를 켜고 `RuntimeBlockFlexOverflowClipV1`을 사용할 때만 아래 조건의 sticky를 허용한다. 기본 빌드와 `RuntimeBlockFlexStackingV1`은 sticky를 거부한다.
 
 ## 허용 profile
 
 - `horizontal-tb`, LTR, Block root, 요소-only layout/paint tree.
-- 각 고정 블록의 계산값은 `position:sticky`이며 `top`, `bottom`, `left`, `right` 중 한쪽만 0 이상의 유한한 절대 길이여야 한다. 나머지 세 방향은 `auto`로 유지한다.
+- 각 고정 블록의 계산값은 `position:sticky`이며 `top`, `bottom`, `left`, `right` 중 한 방향 이상이 0 이상의 유한한 절대 길이여야 한다. 지정하지 않은 방향은 `auto`다.
 - 고정 블록의 부모는 static, relative 또는 sticky 블록이며 sticky box는 in-flow layout frame을 유지한다. 부모의 used border/padding은 허용하며 하한은 부모 border-box가 아닌 content edge다. 선택한 축의 양 끝 두께, 합, 콘텐츠 크기는 finite·nonnegative여야 하고 content box가 sticky box보다 작거나 뒤집히면 fail closed한다.
 - 가장 가까운 스크롤 조상의 해당 축은 `auto` 또는 `scroll`이고 이동 범위가 양수여야 한다. 좌우는 `overflow-x`, 위아래는 `overflow-y`를 검사한다. 바깥 조상의 스크롤은 블록과 기준선을 함께 이동시킨다. 가장 가까운 조상의 스크롤은 블록의 정상 위치에만 반영한다.
-- 오른쪽 단독 고정에서만 `margin-left:auto`도 허용한다. 그 외 고정 상자의 여백과 패딩, 테두리는 0이어야 하며 containing block과 scrollport 안에 들어갈 수 있는 크기여야 한다. 모든 coordinate, offset, used edge, sum과 result는 finite CSS px여야 한다.
+- 오른쪽을 지정하면 `margin-left:auto`를 허용한다. 좌우를 함께 지정하면 수평 여백을 모두 `auto`로 설정해 가운데 정렬할 수도 있다. 그 외 고정 상자의 여백과 패딩, 테두리는 0이어야 하며 containing block과 scrollport 안에 들어갈 수 있는 크기여야 한다. 모든 coordinate, offset, used edge, sum과 result는 finite CSS px여야 한다.
 - 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root다. 양 축 overflow는 visible 또는 clip을 허용하고, static·relative 자손은 auto 또는 scroll도 허용한다. 자손의 position은 static, relative 또는 sticky여야 한다. 일반 블록 자손의 스크롤 영역 안에 또 다른 고정 요소를 둘 수 있다. 텍스트는 제외한다.
 - normal frame, containing-block frame, nearest scrollport, current `ScrollStateRevision`이 하나의 동일한 snapshot에 속해야 한다. 일부 box·clip·hit-test만 새 revision으로 게시하지 않는다.
 
-다른 writing mode/direction, inline/text/Grid/Flex/replaced/table/anonymous content, unsupported ancestor containing-block effect, transforms/contain/filter, unsupported CSS source/at-rule, 여러 방향 동시 지정, percentage/`calc()`/negative inset, zero-range/no scroll owner, hidden 조상 또는 고정 하위 트리 밖의 clip 조상은 성공 profile에서 거부한다. 입력을 거부할 때는 가능하면 `NodeId`, source, property와 actual computed value를 전달한다.
+다른 writing mode/direction, inline/text/Grid/Flex/replaced/table/anonymous content, unsupported ancestor containing-block effect, transforms/contain/filter, unsupported CSS source/at-rule, 서로 다른 축의 스크롤 소유자 불일치, percentage/`calc()`/negative inset, zero-range/no scroll owner, hidden 조상 또는 고정 하위 트리 밖의 clip 조상은 성공 profile에서 거부한다. 입력을 거부할 때는 가능하면 `NodeId`, source, property와 actual computed value를 전달한다.
 
 ## 계산 및 scroll snapshot
 
-Layout은 sticky box를 normal-flow box로 계산해 line/Block sizing과 sibling placement를 유지한다. 성공 profile에서 computed `Sticky`를 임의로 `Static` 성공 결과로 소비하지 않는다. C12.5 adapter는 sticky identity와 선택한 물리 방향과 거리을 style/layout boundary를 넘어 보존한다. Renderer는 원본 frame, nearest scroll owner, containing-block border-box frame, 선택한 축의 콘텐츠 시작·끝 거리, parent lineage 및 sticky inset을 `RuntimeScrollRenderMetadata` 또는 이에 준하는 immutable metadata에 저장한다.
+Layout은 sticky box를 normal-flow box로 계산해 line/Block sizing과 sibling placement를 유지한다. 성공 profile에서 computed `Sticky`를 임의로 `Static` 성공 결과로 소비하지 않는다. C12.5 adapter는 sticky identity와 각 물리 방향과 거리를 style/layout boundary를 넘어 보존한다. Renderer는 원본 frame, nearest scroll owner, containing-block border-box frame, 선택한 축의 콘텐츠 시작·끝 거리, parent lineage 및 sticky inset을 `RuntimeScrollRenderMetadata` 또는 이에 준하는 immutable metadata에 저장한다.
 
 각 scroll state update에서 renderer는 base layout frame에서 nearest·outer scroll offsets를 합산해 정상 visual frame과 containing-block visual bound를 구한다. nearest scrollport의 sticky top threshold는 border-inside scrollport origin을 farther scroll offsets만큼 이동한 뒤, pinned Chrome fixture에서 관찰한 padding 시작을 반영한다:
 
@@ -47,7 +47,7 @@ limit = scrollport_y + scrollport_height - farther_scroll_y - padding_bottom - b
 sticky_y = max(parent_content_top, min(normal_y, limit))
 ```
 
-배치와 그리기는 `sticky_inset`으로 방향과 값을 함께 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left, Right 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 접근자 `edge_padding_css_px()`와 `edge_inset_css_px()`는 선택한 쪽의 값을 반환한다. 기존 상단 전용 접근자를 대체한다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
+배치와 그리기는 `sticky_insets`로 위·아래·왼쪽·오른쪽 순서의 값을 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left, Right 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 `edge_css_px(edge)`는 지정한 방향의 패딩과 고정 거리 쌍을 반환하며 `auto`이면 `None`이다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
 
 검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩, 독립 스크롤, 안쪽 고정 장면 중 한 번에 하나만 지정한다.
 
@@ -100,6 +100,14 @@ sticky_x = max(parent_content_left, min(normal_x, limit))
 스크롤 영역이 직접 부모인 경우에만 부모의 이동량 계산에서 해당 영역 자체의 스크롤을 제외한다. 부모의 원본 상자, 바깥 스크롤 목록과 고정 조상이 해당 영역과 일치해야 한다. 중간 고정 블록을 건너뛰거나 잘림의 소유자를 잘못 연결한 경우 `InvalidScrollState`를 반환한다. [상태 검사](../../crates/spinon-render/src/runtime/scroll/sticky/tests.rs)와 [Chrome 비교](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/inner.rs)로 확인한다.
 
 검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_inner_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 독립 스크롤 장면과 같다. 자손 검사 후 `spinonC125SetInner()`로 안쪽 요소와 자손을 추가한다. 이동량 4개를 같은 스냅샷에 적용해 27개 상태에서 좌표와 입력 대상을 대조한다. Android는 고정 장면에 `spinon_c125_inner`를, iOS는 `--spinon-c125-inner`를 함께 지정한다. 두 앱은 `descendant_matrix`와 `inner_matrix`가 모두 `passed`일 때만 성공을 기록한다. [실행 기록과 화면](./evidence/c12-5-sticky-inner-2026-12-20/README.md)에서 경계 전후의 입력과 최종 표면을 확인할 수 있다.
+
+### 한 요소의 여러 방향 고정
+
+[네 방향 예제](../../tests/fixtures/css/c12/position-sticky-multi.html)에서 `top:8px; bottom:12px; left:8px; right:8px`을 함께 지정했다. [비교 기준](../../plan/c12-5-sticky-multi.md)은 좌우 여백이 모두 자동일 때 중앙 정렬한 일반 배치부터 시작한다.
+
+`RuntimeStickyConstraint::with_edge(edge, content, padding, inset)`로 같은 제약에 다른 방향을 추가한다. 같은 방향의 중복, 같은 축에서 부모 콘텐츠 경계의 불일치, 유한하지 않거나 음수인 거리는 `InvalidScrollState`로 거부한다. 두 축을 지정하면 같은 스크롤 영역에서 두 축 모두 움직일 수 있어야 한다. 한 축만 유효해도 나머지가 잘못됐다면 전체 상태를 거부한다.
+
+각 축에서 시작과 끝을 모두 지정한 경우, 정상 위치를 끝 기준선 이하로 옮긴 후 시작 기준선 이상이 되도록 이동한다. 두 기준선이 충돌할 때 가로는 왼쪽, 세로는 위쪽을 우선한다. 마지막으로 부모 콘텐츠를 벗어나지 않게 조정한다. 자손과 잘림은 두 축의 이동을 한 번씩만 받는다. [호스트 비교](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/multi.rs)에서 15개 조합, 부모 한계와 역방향 이동을 확인했다.
 
 ### 같은 스크롤 영역의 중첩 고정
 
