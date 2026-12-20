@@ -368,6 +368,47 @@ fn c11_1_root_html_integer_repeat_does_not_publish_area_inferred_empty_tracks() 
 }
 
 #[test]
+fn repeated_min_content_tracks_size_each_occurrence_independently() {
+    use spinon_style::ComputedCssGridTrackSize::{LengthPx, MinContent};
+    let original = SOURCE.replace("repeat(2, 30px 50px)", "repeat(2, min-content 50px)");
+    assert_ne!(original, SOURCE);
+    let wider = original.replacen(
+        r#"class="c" style="width:30px;height:20px""#,
+        r#"class="c" style="width:42px;height:20px""#,
+        1,
+    );
+    assert_ne!(original, wider);
+    for (input, third) in [(&original, 30.), (&wider, 42.)] {
+        let (session, layout) = run(input);
+        assert_eq!(
+            layout.state,
+            crate::session::RuntimeLayoutState::Ready,
+            "{:?}",
+            layout.error
+        );
+        let completed = layout.completed.unwrap();
+        let cascade = session.ua_cascade_snapshot().completed.unwrap();
+        assert_eq!(completed.key, cascade.key);
+        let grid = cascade.roots[0]
+            .styles
+            .elements
+            .iter()
+            .find_map(|e| e.grid_layout.as_ref())
+            .unwrap();
+        assert_eq!(
+            grid.columns,
+            [MinContent, LengthPx(50.), MinContent, LengthPx(50.)]
+        );
+        let scene = completed.render_snapshot.as_ref().unwrap();
+        assert_frame(scene, CASES[0].root_color, [0., 0., 160., 20.]);
+        assert_frame(scene, RED, [0., 0., 30., 20.]);
+        assert_frame(scene, BLUE, [30., 0., 50., 20.]);
+        assert_frame(scene, GREEN, [80., 0., third, 20.]);
+        assert_frame(scene, ORANGE, [80. + third, 0., 50., 20.]);
+    }
+}
+
+#[test]
 fn c11_1_root_html_integer_repeat_rejects_out_of_profile_and_over_budget_inputs() {
     let oversized_name = "x".repeat(128);
     let over_budget_names = SOURCE.replace(
@@ -382,10 +423,6 @@ fn c11_1_root_html_integer_repeat_rejects_out_of_profile_and_over_budget_inputs(
         (
             "named lines",
             SOURCE.replace("repeat(2, 30px 50px)", "repeat(2, [edge] 30px 50px)"),
-        ),
-        (
-            "intrinsic track",
-            SOURCE.replace("repeat(2, 30px 50px)", "repeat(2, min-content 50px)"),
         ),
         (
             "explicit track cap",

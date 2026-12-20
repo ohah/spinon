@@ -63,6 +63,53 @@ fn c11_1_root_html_numeric_grid_placement_matches_expected_runtime_frames() {
     assert_eq!(scene.viewport_css_px().height(), 735.0);
 }
 
+fn grid_source(items: &str, extra: &str) -> String {
+    let prefix = r#"<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;padding:0"><div style="display:grid;width:120px;height:50px;grid-template-columns:40px 80px;grid-template-rows:20px 30px;gap:0;margin:0;padding:0;"#;
+    let suffix = "</div></body></html>";
+    format!("{prefix}{extra}\">{items}{suffix}")
+}
+
+#[test]
+fn a_single_auto_axis_coexists_with_a_fully_placed_item() {
+    let source = grid_source(
+        "<div style=\"grid-column:1 / 2\"></div><div style=\"grid-row:2 / 3;grid-column:2 / 3\"></div>",
+        "",
+    );
+    let (session, _) = RuntimeSession::new_runtime_gpu_with_root_html(&source).unwrap();
+    let mut media = spinon_style::CssMediaEnvironment::MOBILE;
+    media.color_scheme = spinon_style::CssColorScheme::Light;
+    session
+        .set_root_html_environment(980., 735., 1., media)
+        .unwrap();
+    let layout = session.wait_for_layout_snapshot(Duration::from_secs(5));
+    assert_eq!(
+        layout.state,
+        RuntimeLayoutState::Ready,
+        "{:?}",
+        layout.error
+    );
+    let completed = layout.completed.unwrap();
+    assert_eq!(
+        completed.key,
+        session.ua_cascade_snapshot().completed.unwrap().key
+    );
+    let scene = completed.render_snapshot.as_ref().unwrap();
+    let hit = |x, y| scene.hit_test_css_point(x, y).unwrap();
+    let grid = hit(80., 10.);
+    let first = hit(20., 10.);
+    let second = hit(80., 35.);
+    assert_eq!(hit(20., 35.).node_id(), grid.node_id());
+    assert_ne!(first.node_id(), second.node_id());
+    for (item, expected) in [
+        (grid, [0., 0., 120., 50.]),
+        (first, [0., 0., 40., 20.]),
+        (second, [40., 20., 80., 30.]),
+    ] {
+        let f = item.frame_css_px();
+        assert_eq!([f.x(), f.y(), f.width(), f.height()], expected);
+    }
+}
+
 #[test]
 fn c11_1_root_html_numeric_grid_placement_rejects_unsupported_scenes_atomically() {
     fn assert_rejected(source: &str, label: &str) {
@@ -90,23 +137,12 @@ fn c11_1_root_html_numeric_grid_placement_rejects_unsupported_scenes_atomically(
         );
     }
 
-    let prefix = r#"<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;padding:0"><div style="display:grid;width:120px;height:50px;grid-template-columns:40px 80px;grid-template-rows:20px 30px;gap:0;margin:0;padding:0;"#;
-    let suffix = "</div></body></html>";
-    let grid_source = |items: &str, extra: &str| format!("{prefix}{extra}\">{items}{suffix}");
-
     assert_rejected(
         &grid_source(
             "<div style=\"grid-row:1 / 2;grid-column:2 / 3\"></div><div></div>",
             "",
         ),
         "mixed explicit and auto items",
-    );
-    assert_rejected(
-        &grid_source(
-            "<div style=\"grid-column:1 / 2\"></div><div style=\"grid-row:2 / 3;grid-column:2 / 3\"></div>",
-            "",
-        ),
-        "partial auto axis",
     );
     assert_rejected(
         &grid_source(

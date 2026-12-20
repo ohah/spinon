@@ -187,6 +187,41 @@ fn parsed_root_html_default_auto_row_stretches_its_implicit_track() {
 }
 
 #[test]
+fn max_content_implicit_row_leaves_the_remaining_space_unstretched() {
+    let source =
+        AUTO_ROW_STRETCH_SOURCE.replace("grid-auto-rows: auto;", "grid-auto-rows: max-content;");
+    assert_ne!(source, AUTO_ROW_STRETCH_SOURCE);
+    let (session, layout) = run(&source);
+    assert_eq!(
+        layout.state,
+        crate::session::RuntimeLayoutState::Ready,
+        "{:?}",
+        layout.error
+    );
+    let completed = layout.completed.unwrap();
+    assert_eq!(
+        completed.key,
+        session.ua_cascade_snapshot().completed.unwrap().key
+    );
+    let scene = completed.render_snapshot.as_ref().unwrap();
+    assert_eq!(scene.texts().len(), 1);
+    let grid = OpaqueCssSrgb::new(233, 237, 242);
+    let fixed = OpaqueCssSrgb::new(216, 221, 227);
+    let text = OpaqueCssSrgb::new(91, 159, 245);
+    for (name, color, frame) in [
+        ("grid", grid, [0., 0., 40., 40.]),
+        ("fixed", fixed, [0., 0., 40., 10.]),
+        ("max-content", text, [0., 10., 40., 20.]),
+    ] {
+        assert_frame_values(painted_frame(scene, color, name), frame, name);
+    }
+    assert_eq!(
+        scene.hit_test_css_point(20., 35.).unwrap().paint(),
+        RuntimePaint::Opaque(grid)
+    );
+}
+
+#[test]
 fn parsed_root_html_auto_row_stretch_rejects_wrong_alignment_and_extra_items() {
     for (label, source) in [
         (
@@ -211,11 +246,6 @@ fn parsed_root_html_auto_row_stretch_rejects_wrong_alignment_and_extra_items() {
         (
             "non-candidate grid width",
             AUTO_ROW_STRETCH_SOURCE.replace("width: 40px;", "width: 41px;"),
-        ),
-        (
-            "unsupported implicit row sizing",
-            AUTO_ROW_STRETCH_SOURCE
-                .replace("grid-auto-rows: auto;", "grid-auto-rows: max-content;"),
         ),
     ] {
         assert_ne!(
@@ -283,11 +313,12 @@ fn parsed_root_html_auto_row_stretch_recovers_after_rejected_environment() {
 
 fn assert_rejected_without_layout(source: &str, label: &str) {
     let (_session, layout) = run(source);
-    assert_ne!(
+    assert_eq!(
         layout.state,
-        crate::session::RuntimeLayoutState::Ready,
-        "{label}: unsupported source should not produce a ready layout"
+        crate::session::RuntimeLayoutState::Failed,
+        "{label}"
     );
+    assert!(layout.error.is_some(), "{label}");
     assert!(
         layout.completed.is_none(),
         "{label}: rejected source must not publish a partial layout"

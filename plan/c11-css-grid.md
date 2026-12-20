@@ -1,5 +1,23 @@
 # C11 · CSS Grid 레이아웃 구현 계획
 
+## Grid 배치 회귀 검사
+
+2026-12-20에 후속 구현으로 허용된 입력의 회귀 검사를 갱신했다. [내부 계약 0059](../spec/internal/0059-c11-grid-layout.md)의 지원 범위를 유지하고 [Chrome 159 관찰값](../spec/internal/evidence/c11-root-html-track-geometry-2026-12-20/chrome.json)과 호스트의 박스 위치와 크기를 비교했다. 좌표와 크기의 단위는 CSS px이다.
+
+| 사례 | 기대하는 동작 | 비교 조건 |
+| --- | --- | --- |
+| [자동 최소 크기](../crates/spinon-runtime/src/session/tests/root_html_grid_auto_minimum.rs) | 행과 열에서 두 번째 항목의 시작점은 `minmax(auto, 40px)`일 때 80, `minmax(0px, 1fr)`일 때 60이다. | `minmax`의 테두리 너비는 0이다. 2px 테두리를 유지하면 계산 단계에서 거부한다. |
+| [한 축 자동 배치](../crates/spinon-runtime/src/session/tests/root_html_grid_explicit_placement.rs) | 첫 항목은 (0, 0), 완전히 지정한 항목은 (40, 20)에 놓인다. 빈 두 셀은 Grid가 입력을 받는다. | `mixed`의 열은 40과 80, 행은 20과 30이다. |
+| [반복 트랙](../crates/spinon-runtime/src/session/tests/root_html_grid_integer_repeat.rs) | 첫 번째 열은 30을 유지한다. 세 번째 항목의 너비가 30에서 42가 되면 마지막 열의 시작점은 110에서 122로 이동한다. | `repeat`와 `repeat-wide`에서 `repeat(2, min-content 50px)`를 사용한다. |
+| [암시적 행](../crates/spinon-runtime/src/session/tests/root_html_grid_intrinsic_auto_rows/auto_row_stretch.rs) | `max-content`는 텍스트 행 높이가 20이고 아래 10은 남는다. 기존 `auto` 대조군은 30까지 늘어난다. | 40 × 40 Grid의 첫 번째 행은 10이다. |
+| [조밀 배치 방향](../crates/spinon-runtime/src/session/tests/root_html_grid_column_flow.rs) | 두 번째 항목은 `column-dense`에서 (0, 20), `row-dense`에서 (30, 0)에 놓인다. 세 번째 항목은 반대로 이동한다. | 두 항목의 고정 너비와 높이는 유지한다. |
+
+자동 최소 크기 문서에서 각 Grid 위 라벨을 포함한 페이지의 세로 위치는 다르다. 네 Grid의 시작점은 Chrome에서 35, 110, 185, 320이고 호스트에서 32, 104, 176, 308이다. 이 문서는 각 Grid를 원점으로 항목의 상대 좌표와 크기를 비교한다. 히트 테스트와 거부 진단은 호스트에서 확인했다. 모바일 화면과 전체 페이지의 픽셀 일치는 미검증이다.
+
+```sh
+cargo test --locked -p spinon-runtime --lib -- root_html_grid_auto_minimum:: root_html_grid_column_flow:: root_html_grid_explicit_placement:: root_html_grid_integer_repeat:: auto_row_stretch::
+```
+
 ## 2026-11-08 C11.4 `fit-content()`/`min-content`/`max-content`/`auto` implicit-row 제한 구현 병합
 
 기본 parsed Root HTML의 `RootHtmlFitContentAutoRowsV1`에서 네 track type을 각각 한 번 포함하는 `grid-auto-rows` 24개 순서, px/% cap, `start`/`stretch`와 fit-content overflow 경계를 연결한 구현 PR [#1280](https://github.com/ohah/spinon/pull/1280)은 `2026-11-08T04:28:20Z` Rebase and merge됐다(merge SHA `b1b27b02491f1614ded260fd3b66f50184c5bb80`). Chrome 157 독립 비교 96/96, Layout 12/12, style projection의 96 typed cap 조합, RuntimeSession 7/7 및 overflow 48/48을 확인했다. Android API 37 ARM64 AVD와 iPhone 17 Pro/iOS 26.2 Simulator는 같은 fixture hash로 기본 route의 14 boxes를 확인했다. 화면은 visual smoke이며 PixelCopy/Metal surface pixel equality는 확인하지 않았다. 구현/runtime 및 계획 수정 검토 20개와 PR diff 검토 30/30이 완료됐다. GitHub workflow/status 결과는 비어 있어 CI 통과로 기록하지 않는다. 고정 높이 fixture에서는 min/max contribution geometry가 같으므로 이 결과는 임의 content의 intrinsic algorithm 적합성을 입증하지 않는다. C11.4/C11과 공식 `78/214`는 미완료로 유지한다. [계획](./c11-4-root-html-fit-min-max-content-auto-rows.md) · [사전 비교](../spec/internal/evidence/c11-4-root-html-fit-min-max-content-auto-rows-precomparison-2026-11-08/README.md) · [실행 근거](../spec/internal/evidence/c11-4-root-html-fit-min-max-content-auto-rows-runtime-2026-11-08/README.md).

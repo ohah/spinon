@@ -212,25 +212,65 @@ fn c11_1_root_html_auto_minimum_tracks_publish_border_and_overflow_geometry() {
 }
 
 #[test]
-fn c11_1_root_html_unsupported_auto_minimum_track_does_not_publish_partial_layout() {
-    let unsupported = SOURCE
+fn auto_minimum_with_a_fixed_maximum_preserves_item_overflow_on_both_axes() {
+    use spinon_render::OpaqueCssSrgb as Color;
+
+    let input = SOURCE
         .replace("border-width: 2px;", "border-width: 0px;")
         .replace("minmax(auto, 1fr)", "minmax(auto, 40px)");
-    let (session, layout) = run(&unsupported);
+    assert_eq!(input.matches("minmax(auto, 40px)").count(), 2);
+    let (session, layout) = run(&input);
+    assert_eq!(
+        layout.state,
+        crate::session::RuntimeLayoutState::Ready,
+        "{:?}",
+        layout.error
+    );
+    let completed = layout.completed.unwrap();
+    assert_eq!(
+        completed.key,
+        session.ua_cascade_snapshot().completed.unwrap().key
+    );
+    let scene = completed.render_snapshot.as_ref().unwrap();
+    let roots = frames_for_paint(scene, Color::new(238, 238, 238));
+    let first = frames_for_paint(scene, Color::new(23, 105, 170));
+    let second = frames_for_paint(scene, Color::new(227, 107, 44));
+    assert_eq!([roots.len(), first.len(), second.len()], [4, 4, 4]);
+    // 위쪽 라벨의 글꼴과 무관하게 각 Grid를 기준으로 두 트랙의 위치를 비교한다.
+    for (i, (name, size, item, offset)) in [
+        ("columns-auto", [100., 40.], [80., 40.], [80., 0.]),
+        ("columns-zero", [100., 40.], [80., 40.], [60., 0.]),
+        ("rows-auto", [40., 100.], [40., 80.], [0., 80.]),
+        ("rows-zero", [40., 100.], [40., 80.], [0., 60.]),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let root = roots[i];
+        assert_size([root[2], root[3]], size, name);
+        assert_relative_frame(root, first[i], [0., 0., item[0], item[1]], name);
+        assert_relative_frame(root, second[i], [offset[0], offset[1], 40., 40.], name);
+    }
+}
+
+#[test]
+fn fixed_maximum_with_container_borders_does_not_publish_partial_layout() {
+    let input = SOURCE.replace("minmax(auto, 1fr)", "minmax(auto, 40px)");
+    assert_ne!(input, SOURCE);
+    let (session, layout) = run(&input);
     let cascade = session.ua_cascade_snapshot();
     assert_eq!(
         layout.state,
         crate::session::RuntimeLayoutState::Failed,
-        "valid but unsupported auto minimum track must fail layout closed; requested={:?}, cascade={:?}: {layout:#?}",
-        layout.requested,
-        cascade.requested
+        "{:?}",
+        layout.error
     );
     assert!(layout.completed.is_none());
+    let error = layout.error.as_ref().unwrap();
+    assert_eq!(error.code, "unsupported_computed_value");
+    assert_eq!(error.property.as_deref(), Some("border-top-width"));
     assert_eq!(cascade.state, super::RuntimeUaCascadeState::Ready);
-    let cascade_completed = cascade
-        .completed
-        .expect("the unsupported layout track still has a computed cascade snapshot");
-    assert_eq!(layout.requested, Some(cascade_completed.key));
+    assert_eq!(layout.requested, Some(cascade.completed.unwrap().key));
 }
 
 #[test]

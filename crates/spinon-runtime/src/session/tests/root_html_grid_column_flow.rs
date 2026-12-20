@@ -411,20 +411,44 @@ fn c11_1_root_html_sparse_column_flow_ignores_hidden_items_without_using_extra_c
 }
 
 #[test]
+fn dense_flow_preserves_item_sizes_when_switching_axes() {
+    use spinon_style::ComputedCssGridAutoFlow::{ColumnDense, RowDense};
+    for (flow, kind, green, blue) in [
+        (
+            "column dense",
+            ColumnDense,
+            [0., 20., 30., 40.],
+            [30., 0., 70., 20.],
+        ),
+        (
+            "row dense",
+            RowDense,
+            [30., 0., 30., 40.],
+            [0., 20., 70., 20.],
+        ),
+    ] {
+        let source = SOURCE.replace(
+            "grid-auto-flow: column;",
+            &format!("grid-auto-flow: {flow};"),
+        );
+        assert_ne!(source, SOURCE);
+        let (session, layout) = run(&source);
+        let scene = ready_scene(&session, &layout, kind);
+        assert_eq!(frame(&scene, ROOT), [0., 0., 100., 60.]);
+        assert_eq!(frame(&scene, RED), [0., 0., 30., 20.]);
+        assert_eq!(frame(&scene, GREEN), green);
+        assert_eq!(frame(&scene, BLUE), blue);
+        assert_eq!(frame(&scene, YELLOW), [30., 20., 70., 40.]);
+    }
+}
+
+#[test]
 fn c11_1_root_html_sparse_column_flow_rejects_unsupported_shapes_without_a_scene() {
     let overflow = SOURCE.replace(
         "<div class=\"item-d\"></div>",
         "<div class=\"item-d\"></div>\n      <div class=\"item-e\"></div>",
     );
     let cases = [
-        (
-            "dense flow",
-            SOURCE.replace("grid-auto-flow: column;", "grid-auto-flow: column dense;"),
-        ),
-        (
-            "row dense flow",
-            SOURCE.replace("grid-auto-flow: column;", "grid-auto-flow: row dense;"),
-        ),
         ("implicit column", overflow),
         (
             "numeric authored placement",
