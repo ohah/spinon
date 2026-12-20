@@ -1,5 +1,7 @@
 # C12.5 · 제한된 sticky positioning 계획
 
+[상태 대장](../spec/STATUS.md) · [내부 계약 0082](../spec/internal/0082-c12-5-sticky-positioning.md) · [모바일 검증 기록](../spec/internal/evidence/c12-5-sticky-runtime-2026-10-26/README.md)
+
 ## 목표와 경계
 
 C12.5는 이미 연결된 C13.2 scroll snapshot에서 가장 가까운 scrollport의 물리 세로 offset을 읽어, 제한된 Block fixture의 `position: sticky; top: <px>` box를 in-flow frame과 sticky 제약 사이에서 배치한다. sticky box는 layout flow에 남고 CSS px geometry·paint·hit-test가 같은 immutable scroll revision을 사용해야 한다. scroll gesture, public CSSOM, 공개 CSS 지원 완료 또는 C12 전체 완료를 뜻하지 않는다.
@@ -18,10 +20,10 @@ C12.5는 이미 연결된 C13.2 scroll snapshot에서 가장 가까운 scrollpor
 
 ## 선행 계약 검증
 
-- C12.1–C12.4의 position snapshot·Block geometry·paint list는 `origin/main`에서 사용할 수 있다. 현재 code는 `ComputedCssPosition::Sticky`를 Stylo snapshot에 보존하지만 style-to-layout projection과 `crates/spinon-style-to-render/src/stacking.rs`에서 sticky를 거부한다. 그 rejection을 성공 기본값으로 바꾸지 않고 C12.5 검증 경로에서만 좁혀야 한다.
+- 기본 빌드의 스타일 변환은 `position:sticky`를 거부한다. `c12-5-sticky-fixture-test`를 켠 검증 빌드에서만 `RuntimeBlockFlexOverflowClipV1`으로 제한된 입력을 받는다. [배치 변환](../crates/spinon-style-to-layout/src/projection/style_values/positioning_values.rs)은 일반 흐름에서 공간을 확보하고 [렌더러](../crates/spinon-style-to-render/src/stacking/sticky.rs)는 스크롤에 따른 위치 제약을 계산한다.
 - C13.2 내부 계약 0062는 `RuntimeScrollContainer`의 client scrollport, `ScrollStateRevision`, immutable snapshot, scroll offset request, frame/clip의 scroll ancestor transform을 제공한다. `RuntimeScrollRenderMetadata`에는 원 frame, scroll ancestor와 움직이는 clip layer가 보존된다. 따라서 C12.5는 C13 scroll plumbing을 복제하지 않고 sticky constraint metadata만 추가한다.
 - C13.2의 `clip`은 offset을 만들지 않으며 C12.5는 C13.2의 clip/hit-test 결과를 유지해야 한다. ink-only overflow, C13.3 platform gesture, public `scrollTop`/`scroll` event는 sticky 계산의 전제나 이번 구현 scope로 끌어오지 않는다.
-- C12.4 내부 계약 0058은 현재 sticky를 금지하고 있다. 구현 시 `position:sticky`의 auto stacking context 규칙을 같은 paint builder에서 명시적으로 표현하고 C12.4의 다른 trigger·order 동작은 보존한다.
+- [C12.4의 쌓임 순서](../spec/internal/0058-c12-4-stacking-context.md)를 재사용한다. C12.5 검증 경로에서 `position:sticky`는 `z-index:auto`여도 별도 쌓임 맥락을 만든다. 일반 `RuntimeBlockFlexStackingV1`은 여전히 sticky를 거부한다.
 
 ## 구현 전 oracle
 
@@ -73,5 +75,5 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 - [x] 계획 검토 뒤 제한 runtime slice를 구현하고 fixture 경계를 확인한다.
 - [x] Android API 37 ARM64 AVD PixelCopy와 iOS 26.2 Simulator Metal drawable에서 source-bound 실행 근거를 수집한다.
 - [x] 최종 source fingerprint `c31f9f53…`에 별도 implementation/runtime review 20개를 새로 고정했다. 이전 `5dbd898c…` review는 이전 동작 검토 기록으로 보존한다.
-- [ ] 최종 main base에서 변경 관점 PR diff review 30개를 완료한다.
-- [ ] C12.5 parent checkbox와 전체 C12/CSS 공식 count는 더 넓은 계약이 닫히기 전 미완료로 유지한다.
+- [x] [변경 검토 기록](../spec/internal/evidence/c12-5-sticky-runtime-2026-10-26/pr-diff-review-30-2026-10-26.md)을 남기고 [PR #639](https://github.com/ohah/spinon/pull/639)에서 제한 구현을 병합했다.
+- [ ] 자식이 있는 상자의 이동, 여러 sticky 요소의 겹침, 아래쪽과 가로축 제약은 미구현이다. C12.5 전체는 미완료로 유지한다.

@@ -1,6 +1,6 @@
 # 0082 · C12.5 제한 sticky positioning
 
-**문서 ID:** `0082` · **내부 계약 숫자 버전:** `0.1.0` 고정 · **상태:** 계획 검토 완료, 구현 중 · **공개 API:** 아님
+**문서 ID:** `0082` · **내부 계약 숫자 버전:** `0.1.0` 고정 · **상태:** 검증 빌드에 제한 구현 병합, 전체 미완료 · **공개 API:** 아님
 
 `0082`는 문서 ID이며 제품·호환성 버전이 아니다. 이 문서는 `position: sticky` 전체 CSS 지원 또는 C12 전체 완료를 선언하지 않는다. 동작 범위, precomparison, 제한 profile과 남은 경계는 [구현 계획](../../plan/c12-5-sticky-positioning.md), [계획 검토 20개](./evidence/c12-5-sticky-plan-review-20-2026-10-26.md), [Chrome 사전 비교](./evidence/c12-5-sticky-precomparison-2026-10-26/README.md) 및 같은 evidence directory의 browser observation JSON에 결합한다.
 
@@ -8,7 +8,7 @@
 
 이 계약은 C13.2의 immutable `RuntimeRenderSnapshot`, `RuntimeScrollContainer`, `ScrollStateRevision`, scroll offset request 및 paint/hit-test clip ancestry를 재사용해 한 개의 leaf sticky Block box를 세로 방향으로 조정하는 내부 fixture profile을 정의한다. C13.2 scroll state/clip의 의미를 다시 정의하거나 공개 CSSOM/API를 추가하지 않는다.
 
-선행 입력은 C12.1–C12.4의 computed position, Block layout frame, `RuntimeBlockFlexStackingV1` paint order와 C13.2의 scroll geometry다. C13.2는 nearest scroll owner의 border-inside client scrollport와 outer scroll transform을 저장한다. 현재 main은 `ComputedCssPosition::Sticky`를 snapshot에서 보존하지만 style-to-layout projection 및 C12.4 style-to-render에서 거부한다. 해당 rejection은 아래 fixture 조건에서만 좁게 허용하며 이전 profile에 일반 fallback을 추가하지 않는다.
+C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한다. [스타일 변환](../../crates/spinon-style-to-layout/src/projection/style_values.rs)과 [쌓임 트리 생성](../../crates/spinon-style-to-render/src/stacking/build.rs)은 `c12-5-sticky-fixture-test`를 켜고 `RuntimeBlockFlexOverflowClipV1`을 사용할 때만 아래 조건의 sticky를 허용한다. 기본 빌드와 `RuntimeBlockFlexStackingV1`은 sticky를 거부한다.
 
 ## 허용 profile
 
@@ -53,7 +53,7 @@ sticky_threshold_y = scrollport_y + padding_top + computed_top_inset
 - reverse offset은 동일한 final scroll offset에서 동일 state를 복원하는 runtime invariant다. 현재 precomparison에서 Chrome reverse gesture를 직접 관찰하지 않았으므로 browser comparison이 필요해지는 결과가 있으면 추가 관찰 전까지 pass하지 않는다.
 - Android 검증은 API 37 ARM64 AVD, iOS 검증은 iPhone 17 Pro / iOS 26.2 Simulator만 사용한다. AVD software renderer, iOS compositor 제출 전 Metal drawable sample은 실기기/hardware GPU/scanout 근거가 아니다.
 - parent content-edge runtime sample은 `inner.scrollTop=212`에서 `(200,78)` section `(245,245,245,255)` / hit `section`, `(240,100)` section-after `(204,221,238,255)` / hit `section-after`를 요구한다. sticky top `40`은 client clip top `76` 위에 있어 paint가 clipping 된다.
-- 구현 PR에는 별도 신규 implementation/runtime review 20개와 변경 관점 PR review 30개, C12.1–C12.4 및 C13.2 regression, rustfmt/Clippy, relevant Rust tests와 Android/iOS simulator build/runtime, default-vs-opt-in artifact boundary를 연결한다.
+- [PR #639](https://github.com/ohah/spinon/pull/639)에서 제한 구현을 병합했다. [실행 기록](./evidence/c12-5-sticky-runtime-2026-10-26/README.md)과 [변경 검토](./evidence/c12-5-sticky-runtime-2026-10-26/pr-diff-review-30-2026-10-26.md)는 2026-10-26 당시의 입력과 빌드를 대상으로 한다. 두 플랫폼에서 읽은 두 점은 부모와 그 다음 요소의 색이다. 이 측정으로 sticky 상자 자체의 색은 확인할 수 없다.
 - Runtime fixture는 기본 parent와 content-edge variant를 각각 검증한다. content-edge variant에서 `inner.scrollTop=212`일 때 sticky border box는 `[40,68]`이고 inner client clip은 `y=76`에서 시작하므로 `(200,42)`는 clip 밖 hit-test null이어야 한다. `(200,78)`은 section `#f5f5f5`, `(240,100)`은 section-after `#cde`여야 하며 두 표본의 hit target과 RGBA는 Android PixelCopy 및 iOS Metal drawable에서 Chrome 156과 exact 비교한다.
 - spinon WPT runner, 실기기, hardware GPU, 일반 author CSS admission, iOS compositor 이후 픽셀, CSSOM/public DOM event와 전체 C12/CSS 적합성은 이 계약의 검증 결과가 아니다.
 
