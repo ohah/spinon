@@ -32,7 +32,7 @@ fn grid_intrinsic_columns_reject_unsupported_combinations() {
         ("row", "column-gap:10%", "column-gap"),
         (
             "row",
-            "grid-template-columns:minmax(30px, auto) max-content",
+            "grid-template-rows:minmax(30px, auto)",
             "align-items",
         ),
         (

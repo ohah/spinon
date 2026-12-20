@@ -976,10 +976,18 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
 
         // 1. For intrinsic minimums:
         // First increase the base size of tracks with an intrinsic min track sizing function
-        for item in batch
-            .iter_mut()
-            .filter(|item| item.crosses_intrinsic_track(axis))
-        {
+        for item in batch.iter_mut() {
+            // 기준 너비를 모르는 동안 minmax(%, fr)의 하한도 auto처럼 내용 최소 너비를 받습니다.
+            if !item.crosses_intrinsic_track(axis)
+                && !(is_flex
+                    && axis == AbstractAxis::Inline
+                    && axis_inner_node_size.is_none()
+                    && item.spans_track_matching(axis, axis_tracks, |track| {
+                        track.min_track_sizing_function.uses_percentage()
+                    }))
+            {
+                continue;
+            }
             // ...by distributing extra space as needed to accommodate these items’ minimum contributions.
             //
             // QUIRK: The spec says that:
@@ -1151,9 +1159,6 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
                         .iter()
                         .filter(|track| track.is_flexible() && track.flex_factor() > 0.0);
                     if flexible.nth(1).is_some()
-                        && tracks.iter().all(|track| {
-                            !track.is_flexible() || track.min_track_sizing_function.is_auto()
-                        })
                         && !tracks.iter().any(has_max_content_min_track_sizing_function)
                     {
                         continue;
@@ -1673,7 +1678,13 @@ fn expand_flexible_tracks<Tree: LayoutPartialTree>(
                 // that the item crosses and a space to fill of the item’s max-content contribution.
                 items
                     .iter_mut()
-                    .filter(|item| item.crosses_flexible_track(axis))
+                    // 0fr의 기본 크기는 위에서 반영합니다. 여기에 항목의 최대 내용 크기까지 더하지 않습니다.
+                    .filter(|item| {
+                        item.crosses_flexible_track(axis)
+                            && item.spans_track_matching(axis, axis_tracks, |track| {
+                                track.flex_factor() > 0.0
+                            })
+                    })
                     .map(|item| {
                         let max_content_contribution =
                             item_sizer.max_content_contribution(item, axis_tracks);

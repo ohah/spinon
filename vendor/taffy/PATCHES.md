@@ -5,6 +5,7 @@ MIT 라이선스의 공개 Taffy 0.15.0 소스를 vendoring했습니다. 현재 
 - upstream: <https://github.com/DioxusLabs/taffy/tree/v0.15.0>
 - registry checksum: `3c8480887e8803986d96a7173729565520d4bbb721ad6b7ad6941a22897207aa`
 - 로컬 수정:
+  - `minmax(%, fr)`에서 기준 너비가 정해지기 전의 내용 최소 너비를 반영합니다. 여러 유연한 열에 걸친 문단의 최대 너비를 두 번 나누지 않으며, `0fr` 트랙의 기본 크기는 유지하면서 해당 트랙만 차지하는 항목의 최대 내용 크기를 비율 계산에서 제외합니다. [열의 최소·최대 크기 비교](../../spec/internal/evidence/flex-grid-minmax-columns/README.md)를 참고합니다.
   - Grid 열에서 `fit-content()`의 길이와 백분율 상한을 해석한 뒤 1/64 CSS px 단위로 내립니다. 너비가 미정일 때의 무한대는 그대로 둡니다. [여러 열의 상한 비교](../../spec/internal/evidence/flex-grid-fit-columns/README.md)를 참고합니다.
   - Grid의 분산 정렬에서 추가 간격을 매번 더하기 전에 1/64 CSS px 단위로 내립니다. 여러 트랙을 차지하는 셀의 간격 추정에도 같은 단위를 씁니다. [내용 기반 열 비교](../../spec/internal/evidence/flex-grid-intrinsic-columns/README.md)를 참고합니다.
   - 블록의 첫 기준선과 마지막 기준선을 따로 전달합니다. 내용 묶음의 정렬 이동은 양쪽에 반영하고 상대 위치 이동은 제외합니다. [중첩 블록 비교](../../spec/internal/evidence/flex-block-baseline/README.md)를 참고합니다.

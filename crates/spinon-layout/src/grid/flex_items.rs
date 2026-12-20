@@ -28,6 +28,13 @@ impl GridContainerInput {
                 ) if value.is_finite() && *value >= 0.0
             )
         };
+        let minmax_column = |track: &GridTrackSize| {
+            matches!(track, GridTrackSize::MinMax { min, max }
+                if !matches!(min, crate::GridTrackMinSizingFunction::Calc(_))
+                    && !matches!(max, crate::GridTrackMaxSizingFunction::Calc(_))
+                    && super::valid_min_track_sizing_function(*min)
+                    && super::valid_max_track_sizing_function(*max))
+        };
         let default_flow = self.auto_flow == crate::GridAutoFlow::Row
             && self.template_areas.is_none()
             && matches!(self.auto_rows, crate::GridAutoRows::Auto)
@@ -57,7 +64,7 @@ impl GridContainerInput {
                 supported(track)
                     || (default_flow
                         && (fixed_height || auto_height)
-                        && (intrinsic(track) || fit_column(track)))
+                        && (intrinsic(track) || fit_column(track) || minmax_column(track)))
             })
     }
 }

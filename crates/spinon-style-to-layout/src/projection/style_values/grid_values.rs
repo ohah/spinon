@@ -1204,7 +1204,7 @@ fn root_html_dense_auto_columns_supported(auto_columns: &ComputedCssGridAutoColu
     }
 }
 
-fn is_supported_root_html_explicit_track(track: &ComputedCssGridTrackSize) -> bool {
+pub(super) fn is_supported_root_html_explicit_track(track: &ComputedCssGridTrackSize) -> bool {
     let finite_nonnegative = |value: &f32| value.is_finite() && *value >= 0.0;
     match track {
         ComputedCssGridTrackSize::LengthPx(value)

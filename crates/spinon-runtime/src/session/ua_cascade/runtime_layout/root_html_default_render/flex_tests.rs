@@ -12,6 +12,8 @@ mod grid_groups;
 mod grid_intrinsic_columns;
 #[path = "flex_tests/grid_intrinsic_rows.rs"]
 mod grid_intrinsic_rows;
+#[path = "flex_tests/grid_minmax_columns.rs"]
+mod grid_minmax_columns;
 #[path = "flex_tests/grid_png.rs"]
 mod grid_png;
 #[path = "flex_tests/grid_rows.rs"]

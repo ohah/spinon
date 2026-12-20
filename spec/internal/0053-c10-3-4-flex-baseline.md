@@ -2,7 +2,7 @@
 
 **문서 ID:** `0053` · **내부 계약 숫자 버전:** `0.1.0` 고정 · **상태:** 제한 구현·검증 완료, [PR #125 리베이스 병합](https://github.com/ohah/spinon/pull/125) · **공개 CSS/API 전체 완료:** 아님
 
-이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6) 및 중첩 블록의 문단(C10.3.7), 블록 안의 Flex(C10.3.9), 내용과 사용 가능한 공간에 맞춰 크기를 정하는 Grid(C10.3.11–19)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
+이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6) 및 중첩 블록의 문단(C10.3.7), 블록 안의 Flex(C10.3.9), 내용과 사용 가능한 공간에 맞춰 크기를 정하는 Grid(C10.3.11–20)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
 
 ## 프로필과 typed 값
 
@@ -199,7 +199,7 @@
 - 예제의 첫 열은 48px다. 둘째 열은 Flex 너비에서 56px와 두 간격, 첫 열을 뺀 48px다. 304px로 넓히면 176px가 된다. 마지막 줄 기준선은 최종 줄바꿈을 반영한다.
 - 가로 LTR Flex의 직접 자식 또는 일반 블록 안의 Grid에서 명시 열에 `min-content`, `max-content`, `auto`를 섞을 수 있다. 크기는 각각 줄을 나눌 수 있는 지점 사이의 최소 폭, 줄을 나누지 않은 폭, 내용과 배정 가능한 공간에 따라 정한다. 글자와 정적 PNG를 측정한다.
 - Grid 너비와 높이는 고정 px 또는 위 자동 크기 조건을 따른다. 간격은 고정 길이, 자동 배치는 행 방향 기본값을 사용한다. `justify-content:normal`은 남은 공간을 자동 열에 나눠 준다. `start`와 `flex-start`는 늘리지 않는다. Grid의 `space-between`, `space-around`, `space-evenly`는 추가 간격을 1/64 CSS px 단위로 내린 후 반복 적용한다.
-- 이 기준선 경로에서는 `fit-content()` 행, `minmax()`, 백분율 간격, 암시적 행을 요구하는 입력을 지원하지 않는다. 예를 들어 한 열 한 행에 형제 셀 두 개를 넣으면 `unsupported_computed_value`의 속성은 `grid-auto-rows`다. 자동 너비의 최소 너비를 따로 제한하면 정렬이 거부될 수 있다.
+- 이 기준선 경로에서는 `fit-content()` 행, `minmax()` 행, 백분율 간격, 암시적 행을 요구하는 입력을 지원하지 않는다. 예를 들어 한 열 한 행에 형제 셀 두 개를 넣으면 `unsupported_computed_value`의 속성은 `grid-auto-rows`다. 자동 너비의 최소 너비를 따로 제한하면 정렬이 거부될 수 있다.
 - 시스템 글꼴별 글자 폭 차이로 같은 열에서 줄 수가 달라질 수 있다. 두 플랫폼 모두 실제 줄바꿈에 맞춰 정렬한다. [화면과 실행 근거](evidence/flex-grid-intrinsic-columns/README.md)
 
 ### Flex 안의 Grid 열 상한
@@ -219,6 +219,23 @@
 - 열에 반복 적용되는 상한을 1/64 CSS px 단위로 내린다. 문단 줄바꿈은 한 단위 차이로 글자가 다음 줄에 밀리지 않도록 판단한다. 실제 상자 너비나 측정 키는 바꾸지 않는다.
 - 예컨대 `width:1024px;grid-template-columns:20px fit-content(1e38%)`는 상한이 유한한 픽셀 범위를 벗어나므로 `unsupported_computed_value`의 속성은 `grid-template-columns`다. 자동 너비일 때는 실제 너비가 나온 뒤 검사한다. 이 경로에서 `fit-content()` 행과 암시적 행 크기 지정은 계속 지원하지 않는다.
 - 시스템 글꼴의 한 줄 폭이 상한보다 작으면 Chrome의 고정 글꼴보다 적은 줄이 생긴다. [비교 화면과 재현 방법](evidence/flex-grid-fit-columns/README.md)
+
+### Flex 안의 Grid 열 하한과 상한
+
+```html
+<div style="display:flex;width:176px;gap:16px;align-items:last baseline">
+  <div style="display:grid;flex-grow:1;gap:8px;grid-template-columns:minmax(auto, 48px) minmax(25%, 1fr);grid-template-rows:auto;align-items:last baseline">
+    <div style="width:48px"></div>
+    <div style="font-size:20px;line-height:24px">H H H</div>
+  </div>
+  <div style="width:56px;flex-shrink:0">H</div>
+</div>
+```
+
+- 앞의 내용 기반 열과 같은 배치 조건에서 `minmax(하한, 상한)`을 명시 열에 쓴다. 하한과 상한은 유한한 음수 아닌 px·백분율 또는 `auto`, `min-content`, `max-content`다. 상한에는 `fr`도 쓸 수 있다. 고정 상한이 하한보다 작으면 하한이 우선한다. 예를 들어 `minmax(32px, 20px)`는 32px 열을 만든다. `auto` 상한은 기본 가로 정렬에서 남는 공간을 나눠 받는다.
+- 예제에서 첫 열은 48px이다. Flex 너비 176px에서 항목 사이 16px와 옆 항목 56px를 뺀 Grid 너비는 104px다. 둘째 열은 26px 하한을 충족하고 48px를 받는다. Flex 너비가 304px이면 Grid는 232px, 둘째 열은 176px가 된다. 문단의 실제 줄 수는 사용한 글꼴에 따라 달라진다.
+- 너비가 아직 정해지지 않은 `minmax(%, fr)` 열에서는 내용의 최소 너비를 고려한 뒤 정해진 기준으로 비율을 계산한다. 여러 유연한 열에 걸친 문단의 최대 너비를 최소 너비에 중복해서 더하지 않는다.
+- `width:1024px;grid-template-columns:20px minmax(0px, 1e38%)` 같은 범위 초과 입력은 `unsupported_computed_value`와 `grid-template-columns`로 보고하고 결과를 게시하지 않는다. 자동 너비에서의 비율은 너비를 측정한 뒤 검사한다. 측정 중 텍스트 너비가 먼저 유한 범위를 벗어나면 `layout_failed`로 종료한다. 이 경로에서는 `minmax()` 행, 최소·최대 크기 안의 `calc()`와 암시 트랙을 지원하지 않는다. [비교 화면과 재현 방법](evidence/flex-grid-minmax-columns/README.md)
 
 ## 기존 빈 상자의 비교 범위와 실행 근거
 

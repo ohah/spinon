@@ -56,14 +56,6 @@ pub(super) fn supports_flex_baselines(
                 | ComputedCssGridTrackSize::MaxContent
         )
     };
-    let fit_column = |track: &ComputedCssGridTrackSize| {
-        matches!(
-            track, ComputedCssGridTrackSize::FitContent(
-                ComputedCssGridTrackLengthPercentage::LengthPx(value)
-                | ComputedCssGridTrackLengthPercentage::Percentage(value)
-            ) if value.is_finite() && *value >= 0.0
-        )
-    };
     let intrinsic_columns = default_flow(grid)
         && (fixed_height || auto_height)
         && (matches!(element.layout_dimensions.width, ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.)
@@ -80,7 +72,9 @@ pub(super) fn supports_flex_baselines(
                 || (auto_height && intrinsic(track))
         })
         && grid.columns.iter().all(|track| {
-            supported(track) || (intrinsic_columns && (intrinsic(track) || fit_column(track)))
+            supported(track)
+                || (intrinsic_columns
+                    && super::grid_values::is_supported_root_html_explicit_track(track))
         })
 }
 
@@ -377,7 +371,10 @@ pub(super) fn validate_percentage_track_ranges(
         validate_flex_limits(element, grid, width)?;
     }
     // 자동 크기는 Flex와 Grid가 내용을 측정한 뒤에 백분율 기준이 정해집니다.
-    if !(flex_grid && automatic_flex_columns(element, grid)) {
+    if !(flex_grid
+        && automatic_flex_columns(element, grid)
+        && has_explicit_percentage_track(&grid.columns))
+    {
         validate_axis_track_range(
             element,
             "grid-template-columns",

@@ -92,8 +92,16 @@ pub(super) fn to_taffy_style(
             && (container
                 .placement_mode
                 .is_root_html_intrinsic_track_sizing()
-                || (container.columns.contains(&GridTrackSize::Auto)
-                    && container.supports_flex_baselines(style)))
+                || (container.columns.iter().any(|track| {
+                    matches!(
+                        track,
+                        GridTrackSize::Auto
+                            | GridTrackSize::MinMax {
+                                max: crate::GridTrackMaxSizingFunction::Auto,
+                                ..
+                            }
+                    )
+                }) && container.supports_flex_baselines(style)))
     });
     let (grid_auto_rows, grid_auto_columns) = match grid_input.container {
         Some(container) => (

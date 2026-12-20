@@ -620,10 +620,12 @@ pub(super) fn project_styles(
                 .is_some_and(root_html_grid_tracks::has_fit_columns);
         let flex_intrinsic_columns = flex_fit_columns
             || flex_grid
-                && element
-                    .grid_layout
-                    .as_ref()
-                    .is_some_and(grid_values::root_html_has_intrinsic_explicit_columns);
+                && element.grid_layout.as_ref().is_some_and(|grid| {
+                    grid_values::root_html_has_intrinsic_explicit_columns(grid)
+                        || grid.columns.iter().any(|track| {
+                            matches!(track, spinon_style::ComputedCssGridTrackSize::MinMax { .. })
+                        })
+                });
         let cell_baseline = root_html
             && grid_nodes.as_ref().is_some_and(|nodes| {
                 nodes
@@ -1368,7 +1370,7 @@ pub(super) fn project_styles(
                 if root_html_grid_tracks::needs_measured_tracks(element, grid) {
                     deferred_grid_ranges.push(element_index);
                 }
-                if flex_fit_columns
+                if flex_intrinsic_columns
                     || container.placement_mode
                         == spinon_layout::GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
                 {
