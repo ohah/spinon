@@ -16,6 +16,8 @@
 - `overflow:visible`과 `clip`은 scroll state를 소유하지 않는다. 이들의 `scrollWidth`가 client box보다 클 수 있어도 내부 offset은 항상 0이다. `clip`의 CSSOM scroll size가 scroll state로 오인되지 않게 한다.
 - scrollport는 border를 제외한 client/padding 영역이다. C13.4가 정할 classic scrollbar gutter와 thumb geometry는 이 계약이 소유하지 않는다. 각 실행은 실제 client size를 기록하고 Chrome Headless의 scrollbar 숨김 결과를 플랫폼 기준으로 일반화하지 않는다.
 - `scrollable overflow area`는 같은 scrollport에 속하는 descendant border box의 양의 방향 overflow를 반영한다. positioned containing block이 해당 scrollport 안에 있는 absolute descendant는 포함하고, `box-shadow` 같은 ink-only extents는 제외한다. fixed descendant, transform, negative/RTL origin은 선행 owner 계약을 참조하거나 명시적으로 fail-closed한다.
+- [일반 블록과 flow-root의 끝 여백](../../plan/c13-2-block-end-padding.md)은 직접 흐름 블록 자식의 정상 위치에서 계산한다. 부모의 정상 위치와 현재 위치 차이를 보정한 뒤 자식의 끝 경계에 음수가 아닌 고정 길이 끝 마진과 부모의 해당 축 끝 패딩을 더한다. 잘림을 적용한 실제 넘침과 이 후보 중 더 먼 끝을 택한다. 절대 위치와 손자 넘침에는 끝 패딩을 덧붙이지 않는다. 뷰포트 전파와 자동·백분율·음수 마진에는 이 후보를 적용하지 않는다. 정상 프레임 누락은 `MissingLayoutFrame`, 유한하지 않은 경계는 `InvalidFrame`이다.
+- 예를 들어 좌우 패딩이 각각 6인 부모가 폭 600인 자식을 담으면 clientWidth 256에서 352 요청은 352, 5000 요청은 356이 된다. [호스트 검사](../../crates/spinon-style-to-render/src/stacking/tests/c13_2_end_padding.rs)는 352, 5000, 0 순으로 두 축을 요청한다. Chrome 159 기준이며 이 변경의 Android·iOS 화면은 별도로 확인한다.
 - 단축/축별 overflow computed value는 C13.1 typed cascade 결과를 사용한다. 한 축이 넘쳐도 다른 축의 range를 만들지 않는다. offset 범위는 각 축 `[0, max(0, scrollableSize - clientSize)]`이며 CSS px로 저장한다.
 - 초기 offset은 `(0,0)`이다. 동일한 연결 scroll owner의 layout/style 재계산 뒤 현재 offset이 새 range에 들어가면 유지하고, 벗어나면 새 max로 clamp한다. content 축소로 scroll range가 사라지면 해당 축 offset은 0이다. scroll owner 자체가 삭제되거나 연결 트리에서 분리된 뒤 재연결되면 이전 state를 재사용하지 않고 `(0,0)`에서 시작한다. descendant 이동은 owner를 바꾸지 않는 한 새 range에 맞춰 보존/clamp한다.
 

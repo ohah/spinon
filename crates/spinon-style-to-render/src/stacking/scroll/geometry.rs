@@ -1,3 +1,6 @@
+mod block;
+mod clip;
+
 use std::collections::BTreeMap;
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
@@ -10,10 +13,10 @@ use spinon_style::{ComputedCssOverflow, ComputedCssPosition, ComputedElementStyl
 use spinon_style::{ComputedCssOverscrollBehavior, ComputedStyleProfile};
 use spinon_style_to_layout::StyleLayoutOutput;
 
-use super::super::overflow_clip::clip_axis_bounds;
 use super::super::reserve::FallibleReserve;
 use super::RuntimeScrollGeometryContext;
 use crate::StyleRenderError;
+use clip::clip_descendant_frame;
 pub(in crate::stacking) fn runtime_scroll_containers<R: FallibleReserve>(
     context: &RuntimeScrollGeometryContext<'_>,
     reserve: &mut R,
@@ -75,7 +78,14 @@ pub(in crate::stacking) fn runtime_scroll_containers<R: FallibleReserve>(
                 if viewport_axis_can_scroll(root_overflow.0, viewport_overflow.0)
                     || viewport_axis_can_scroll(root_overflow.1, viewport_overflow.1)
                 {
-                    scrollable_extent(root.id(), context, scrollport, propagated_body, reserve)?
+                    scrollable_extent(
+                        root.id(),
+                        context,
+                        scrollport,
+                        propagated_body,
+                        None,
+                        reserve,
+                    )?
                 } else {
                     (viewport.width_css_px, viewport.height_css_px)
                 };
@@ -141,8 +151,14 @@ pub(in crate::stacking) fn runtime_scroll_containers<R: FallibleReserve>(
             (owner_frame.height - owner_edges.border.top - owner_edges.border.bottom).max(0.0);
         let scrollport = CssRect::new(scrollport_x, scrollport_y, client_width, client_height)
             .map_err(|_| StyleRenderError::InvalidFrame(owner))?;
-        let (scrollable_right, scrollable_bottom) =
-            scrollable_extent(owner, context, scrollport, None, reserve)?;
+        let (scrollable_right, scrollable_bottom) = scrollable_extent(
+            owner,
+            context,
+            scrollport,
+            None,
+            block::BlockFlow::new(owner, owner_style, owner_frame, owner_edges),
+            reserve,
+        )?;
 
         let scrollable_width = (scrollable_right - scrollport_x).max(client_width);
         let scrollable_height = (scrollable_bottom - scrollport_y).max(client_height);
@@ -251,6 +267,7 @@ fn scrollable_extent<R: FallibleReserve>(
     context: &RuntimeScrollGeometryContext<'_>,
     scrollport: CssRect,
     skipped_clip: Option<NodeId>,
+    block: Option<block::BlockFlow>,
     reserve: &mut R,
 ) -> Result<(f32, f32), StyleRenderError> {
     let document_nodes = context.document_nodes;
@@ -293,6 +310,18 @@ fn scrollable_extent<R: FallibleReserve>(
             .copied()
             .ok_or(StyleRenderError::MissingLayoutFrame(descendant))?;
         validate_frame(descendant, frame)?;
+        if lineage.len() == 1
+            && let Some(block) = &block
+        {
+            let (right, bottom) =
+                block.content_end(descendant, descendant_style, &output.layout)?;
+            if let Some(x) = right {
+                scrollable_right = scrollable_right.max(x);
+            }
+            if let Some(y) = bottom {
+                scrollable_bottom = scrollable_bottom.max(y);
+            }
+        }
         let (left, top, right, bottom) =
             clip_descendant_frame(frame, &lineage, styles, output, skipped_clip)?;
         if right > left {
@@ -389,90 +418,6 @@ fn absolute_containing_block_is_inside(
             return Ok(false);
         };
         cursor = parent;
-    }
-}
-
-fn clip_descendant_frame(
-    frame: spinon_layout::LayoutFrame,
-    lineage: &[NodeId],
-    styles: &BTreeMap<NodeId, &ComputedElementStyle>,
-    output: &StyleLayoutOutput,
-    skipped_clip: Option<NodeId>,
-) -> Result<(f32, f32, f32, f32), StyleRenderError> {
-    let mut left = frame.x;
-    let mut top = frame.y;
-    let mut right = frame.x + frame.width;
-    let mut bottom = frame.y + frame.height;
-    for clip_node in lineage.iter().copied().skip(1) {
-        if skipped_clip == Some(clip_node) {
-            continue;
-        }
-        let style = styles
-            .get(&clip_node)
-            .copied()
-            .ok_or(StyleRenderError::MissingComputedStyle(clip_node))?;
-        let (overflow_x, overflow_y) = overflow_pair(clip_node, style)?;
-        if overflow_x != ComputedCssOverflow::Visible {
-            let (min, max) = ancestor_clip_bounds(clip_node, true, overflow_x, style, output)?;
-            left = left.max(min);
-            right = right.min(max);
-        }
-        if overflow_y != ComputedCssOverflow::Visible {
-            let (min, max) = ancestor_clip_bounds(clip_node, false, overflow_y, style, output)?;
-            top = top.max(min);
-            bottom = bottom.min(max);
-        }
-    }
-    Ok((left, top, right, bottom))
-}
-
-fn ancestor_clip_bounds(
-    node: NodeId,
-    horizontal: bool,
-    overflow: ComputedCssOverflow,
-    style: &ComputedElementStyle,
-    output: &StyleLayoutOutput,
-) -> Result<(f32, f32), StyleRenderError> {
-    let frame = output
-        .layout
-        .frames
-        .get(&node)
-        .copied()
-        .ok_or(StyleRenderError::MissingLayoutFrame(node))?;
-    let edges = output.layout.used_box_edges.get(&node).copied().ok_or(
-        StyleRenderError::MissingComputedProperty {
-            node,
-            property: "used padding and border edges",
-        },
-    )?;
-    let margin = style
-        .overflow_clip_margin
-        .ok_or(StyleRenderError::MissingComputedProperty {
-            node,
-            property: "overflow-clip-margin",
-        })?;
-    if horizontal {
-        Ok(clip_axis_bounds(
-            overflow,
-            margin,
-            frame.x,
-            frame.x + frame.width,
-            frame.x + edges.border.left,
-            frame.x + frame.width - edges.border.right,
-            frame.x + edges.border.left + edges.padding.left,
-            frame.x + frame.width - edges.border.right - edges.padding.right,
-        ))
-    } else {
-        Ok(clip_axis_bounds(
-            overflow,
-            margin,
-            frame.y,
-            frame.y + frame.height,
-            frame.y + edges.border.top,
-            frame.y + frame.height - edges.border.bottom,
-            frame.y + edges.border.top + edges.padding.top,
-            frame.y + frame.height - edges.border.bottom - edges.padding.bottom,
-        ))
     }
 }
 

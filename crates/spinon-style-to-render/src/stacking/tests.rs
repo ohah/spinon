@@ -43,6 +43,8 @@ mod c12_5_sticky_descendants;
 mod c13_1_clip_matrix;
 #[path = "tests/c13_1_paint_hit_border.rs"]
 mod c13_1_paint_hit_border;
+#[path = "tests/c13_2_end_padding.rs"]
+mod c13_2_end_padding;
 #[path = "tests/c13_2_scroll_geometry.rs"]
 mod c13_2_scroll_geometry;
 #[cfg(feature = "c13-3-gesture-fixture-test")]
