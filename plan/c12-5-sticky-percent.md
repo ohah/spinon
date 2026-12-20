@@ -27,7 +27,7 @@
 
 - [x] Chrome에서 주 장면 27개 상태와 추가 12개 조건의 기준을 고정했다.
 - [x] [Rust 호스트](../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/multi.rs)에서 Chrome의 상자 216개, 입력 대상 864곳과 추가 위치 60개를 검증했다.
-- [ ] 좌우와 위아래의 거리가 소수인 경우 입력 대상을 대조한다. 안쪽 (241,163)에서 왼쪽과 위쪽을 10%로 바꾸고 오른쪽과 아래쪽을 0으로 두면, (55,101)에서 Chrome은 자식, 스피논은 부모 영역을 선택한다.
+- [x] 소수 좌표의 고정 상자 160곳과 일반 상자 31곳에서 입력 대상이 일치했다. 안쪽 (241,163)에서 왼쪽과 위쪽을 10%로 바꾸고 오른쪽과 아래쪽을 0으로 두면, (55,101)에서 두 구현 모두 자식을 선택한다.
 - [ ] Android 에뮬레이터와 iOS 시뮬레이터에서 주 장면을 비교한다. 마지막 화면에서 (141,126)과 (173,129)를 각각 파란색과 빨간색으로 확인한다. 검증 기능을 끈 앱에서 전용 코드와 자료가 제외되는지도 확인한다.
 
 ## 소수 좌표에서의 입력
@@ -37,3 +37,5 @@
 Chromium의 [입력 위치 사각형](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/core/layout/hit_test_location.h)과 [교차 검사](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/core/layout/hit_test_location.cc)를 참고했다. [독립 검사](../tools/css-reference/c12-5-sticky-fractional-hit-precomparison.test.mjs)는 각 입력 좌표를 왼쪽 위로 하는 1×1 CSS px 영역을 사용한다. 상자와 입력 잘림 영역의 교집합이 입력 영역과 양의 면적으로 겹칠 때만 후보가 된다. 두 영역이 경계만 공유하면 제외한다. 후보 중 입력 순서가 가장 높은 항목을 선택한다.
 
 화면 바깥 좌표의 기존 거부 기준을 유지한다. 이 변경은 런타임 상자 조회에 적용하며 정적 장면, 그리기용 잘림, 플랫폼 터치 인식과 DOM 이벤트 전파는 변경하지 않는다. 빈 상자와 닫힌 잘림 영역이 잘못 선택되지 않는지, 기존 정수 좌표와 제스처 테스트가 유지되는지 확인한다. 두 장면의 191개 대상이 모두 같아야 한다.
+
+[입력 조회](../crates/spinon-render/src/runtime/snapshot/hit_test.rs)는 화면 포함 여부를 먼저 검사한다. 좌표를 1/64 CSS px 단위로 내린 다음 입력 영역과 잘린 상자를 비교한다. [스타일 변환](../crates/spinon-style-to-render/src/stacking/build.rs)에서는 그리기 순서를 기본 입력 순서로 사용한다. DOM 순서로 다시 정렬하면 위에 그려진 자손이 뒤에 선언한 형제와 겹칠 때 가려진 형제를 선택하는 문제가 있었다. 입력 전용 잘림과 직접 지정한 입력 순서는 유지한다.

@@ -1,3 +1,5 @@
+mod hit_test;
+
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
@@ -433,35 +435,6 @@ impl RuntimeRenderSnapshot {
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_scale_transform = self.page_scale_transform;
         snapshot.with_images(self.images.to_vec())
-    }
-
-    /// hit-test 순서, clip, viewport를 통과한 가장 앞의 CSS event target을 반환합니다.
-    pub fn hit_test_css_point(&self, x: f32, y: f32) -> Option<&RuntimeRenderBox> {
-        // Blink는 둥근 정수 좌표로 viewport 포함 여부를 확인한 뒤 원래 소수 좌표로 hit-test합니다.
-        let viewport_x = x.round();
-        let viewport_y = y.round();
-        let viewport_width = self.viewport_css_px.width().round();
-        let viewport_height = self.viewport_css_px.height().round();
-        if !x.is_finite()
-            || !y.is_finite()
-            || viewport_x < 0.0
-            || viewport_x >= viewport_width
-            || viewport_y < 0.0
-            || viewport_y >= viewport_height
-        {
-            return None;
-        }
-        self.boxes
-            .iter()
-            .filter(|render_box| {
-                let frame = render_box.frame_css_px();
-                x >= frame.x()
-                    && x < frame.x() + frame.width()
-                    && y >= frame.y()
-                    && y < frame.y() + frame.height()
-                    && render_box.hit_test_clip_css_px().contains(x, y)
-            })
-            .max_by_key(|render_box| render_box.hit_test_order())
     }
 }
 

@@ -400,7 +400,7 @@ fn each_fallible_reservation_failure_returns_its_exact_stage() {
 }
 
 #[test]
-fn c131_hit_test_order_reservation_failures_return_their_exact_stage() {
+fn c131_clip_and_box_reservation_failures_return_their_exact_stage() {
     let (input, _) = overflow_runtime_inputs(
         &[
             "position:relative;display:flow-root;width:100px;height:80px;background-color:#111111",
@@ -410,11 +410,7 @@ fn c131_hit_test_order_reservation_failures_return_their_exact_stage() {
         &[None, Some(0), Some(1)],
     );
 
-    for stage in [
-        "hit-test render nodes",
-        "hit-test children",
-        "hit-test traversal",
-    ] {
+    for stage in ["paint child map", "render boxes", "scroll render metadata"] {
         let mut injected = FaultInjectingReserve::failing_at_stage_occurrence(stage, 1);
         let error = build_runtime_render_snapshot_with_reserve(
             &input.document,
@@ -423,10 +419,10 @@ fn c131_hit_test_order_reservation_failures_return_their_exact_stage() {
             input.current,
             &mut injected,
         )
-        .expect_err("hit-test order reservation failure must reject the snapshot");
+        .expect_err("상자나 스크롤 정보의 예약 실패 시 장면 전체를 거부해야 합니다");
         assert!(
             matches!(error, crate::StyleRenderError::AllocationFailed { stage: actual } if actual == stage),
-            "{stage} reservation failure returned {error}"
+            "{stage} 예약 실패 시 예상과 다른 오류입니다 {error}"
         );
     }
 }

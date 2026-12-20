@@ -28,7 +28,7 @@ C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한
 
 [그리기 어댑터](../../crates/spinon-style-to-render/src/stacking/sticky.rs)는 가장 가까운 스크롤 영역의 테두리 안쪽 너비 또는 높이에서 그 축의 양쪽 사용 패딩을 뺀 뒤 비율을 곱한다. 이 결과를 `RuntimeStickyConstraint`에 CSS px로 전달한다. 예를 들어 너비 256px에서 좌우 패딩이 3px, 9px이면 `left:25%`는 61px다. 거리가 100%를 넘어도 부모 콘텐츠 경계를 적용한다. 스크롤 콘텐츠 크기를 정할 수 없으면 `InvalidFrame`, 기준 길이가 음수이거나 곱셈 결과가 유한하지 않으면 해당 속성의 `UnsupportedComputedValue`로 거부한다.
 
-[주 장면과 추가 조건](../../plan/c12-5-sticky-percent.md)은 호스트에서 확인했다. 소수 좌표에 걸친 경계의 입력 판정과 모바일 비교는 남아 있다.
+[주 장면과 추가 조건](../../plan/c12-5-sticky-percent.md)은 호스트에서 확인했다. 백분율 거리의 계산 결과는 1/64 CSS px 단위로 내린다. [입력 조회](../../crates/spinon-render/src/runtime/snapshot/hit_test.rs)에서 고정 상자와 일반 상자의 소수 경계 191곳을 Chrome과 비교했다. 모바일 비교는 남아 있다.
 
 ## 계산 및 scroll snapshot
 

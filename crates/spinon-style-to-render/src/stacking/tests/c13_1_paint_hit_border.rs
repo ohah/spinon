@@ -387,3 +387,39 @@ fn positioned_relative_auto_parent_paints_its_static_child_after_its_background(
         "relative z-index:auto parent background must precede its in-flow child"
     );
 }
+
+#[test]
+fn fractional_hit_on_overflow_clip_and_viewport_edges_matches_chrome() {
+    let oracle: Value = serde_json::from_str(include_str!(
+        "../../../../../tests/fixtures/css/references/c12-5-sticky-fractional-hit.json"
+    ))
+    .unwrap();
+    let (input, nodes) = overflow_runtime_inputs_with_viewport(
+        &[
+            "position:relative;display:block;width:360px;height:260px",
+            "position:absolute;left:20.5px;top:30.25px;overflow:hidden;width:15px;height:10px",
+            "position:relative;left:3.25px;width:18px;height:10px",
+        ],
+        &[None, Some(0), Some(1)],
+        360.,
+        260.,
+    );
+    let scene = build_runtime_render_snapshot_with_reserve(
+        &input.document,
+        input.root,
+        &input.output,
+        input.current,
+        &mut SystemReserve,
+    )
+    .unwrap();
+    let points = oracle["plain"].as_array().unwrap();
+    assert_eq!(points.len(), 31);
+    for p in points {
+        let hit = scene
+            .hit_test_css_point(p[0].as_f64().unwrap() as f32, p[1].as_f64().unwrap() as f32)
+            .map(|b| {
+                ["base", "clip", "front"][nodes.iter().position(|n| *n == b.node_id()).unwrap()]
+            });
+        assert_eq!(hit, p[2].as_str(), "{p}");
+    }
+}

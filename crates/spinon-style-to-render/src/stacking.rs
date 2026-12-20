@@ -37,9 +37,7 @@ mod types;
 
 use build::build_runtime_render_snapshot_with_scroll_state_and_reserve;
 use opacity::{paint_commands_for_boxes, runtime_paint};
-use ordering::{
-    add_context, add_node, flatten_contexts, flatten_hit_test_order, paint_auto_positioned_subtrees,
-};
+use ordering::{add_context, add_node, flatten_contexts, paint_auto_positioned_subtrees};
 use overflow_clip::{runtime_clips_for_node, validate_computed_overflow_values};
 use reserve::{FallibleReserve, SystemReserve};
 use scroll::{

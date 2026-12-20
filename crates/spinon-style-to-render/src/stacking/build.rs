@@ -275,34 +275,6 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
         &output.layout.frames,
         &BTreeSet::new(),
     )?;
-    let hit_test_order_by_node = if uses_overflow_clip_profile(styles.profile) {
-        let mut hit_render_nodes = Vec::new();
-        reserve.reserve(
-            &mut hit_render_nodes,
-            paint_nodes.len(),
-            "hit-test render nodes",
-        )?;
-        for node_id in &paint_nodes {
-            let frame = output
-                .layout
-                .frames
-                .get(node_id)
-                .copied()
-                .ok_or(StyleRenderError::MissingLayoutFrame(*node_id))?;
-            validate_runtime_frame(*node_id, frame)?;
-            if frame.width != 0.0 && frame.height != 0.0 {
-                hit_render_nodes.push(*node_id);
-            }
-        }
-        Some(flatten_hit_test_order(
-            &document_nodes,
-            &parent_by_node,
-            &hit_render_nodes,
-            reserve,
-        )?)
-    } else {
-        None
-    };
     let viewport_css_px = CssSize::new(styles.viewport.width_css_px, styles.viewport.height_css_px)
         .map_err(|_| StyleRenderError::InvalidViewport)?;
     let current_source = current.revision.source();
@@ -397,15 +369,10 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
             ),
             None => RuntimeBorder::none(),
         };
+        // 입력 후보도 최종 쌓임 순서를 따릅니다. DOM 순서로 다시 묶으면 위치 지정 자손이
+        // 뒤따르는 일반 형제 아래로 밀립니다. 입력용 잘림 영역은 별도로 유지합니다.
         let paint_order =
             u32::try_from(boxes.len()).map_err(|_| StyleRenderError::PaintOrderOverflow)?;
-        let hit_test_order = match &hit_test_order_by_node {
-            Some(order_by_node) => order_by_node
-                .get(&node_id)
-                .copied()
-                .ok_or(StyleRenderError::InvalidRoot)?,
-            None => paint_order,
-        };
         let (paint_clip, hit_test_clip, clip_layers) = if uses_overflow_clip_profile(styles.profile)
         {
             runtime_clips_for_node(
@@ -430,7 +397,6 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
         boxes.push(
             RuntimeRenderBox::new(node_id, frame_css_px, paint, paint_order)
                 .with_border(border)
-                .with_hit_test_order(hit_test_order)
                 .with_clip(paint_clip)
                 .with_hit_test_clip(hit_test_clip),
         );

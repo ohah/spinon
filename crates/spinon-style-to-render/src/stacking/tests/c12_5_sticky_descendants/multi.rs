@@ -335,3 +335,49 @@ fn percentage_edges_keep_their_unit_until_the_scrollport_is_known() {
     let frame = tree.output.layout.frames[&nodes[10]];
     assert_eq!((frame.x, frame.y), (131.0, 224.0));
 }
+
+#[test]
+fn fractional_hit_on_sticky_edges_and_clipped_descendants_matches_chrome() {
+    let oracle: Value = serde_json::from_str(include_str!(
+        "../../../../../../tests/fixtures/css/references/c12-5-sticky-fractional-hit.json"
+    ))
+    .unwrap();
+    let samples = oracle["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 5);
+    let mut names = NAMES[..16].to_vec();
+    names.insert(9, "spacer");
+    for row in samples {
+        let ratio = &row["ratio"];
+        let style = format!(
+            "left:{ratio}%;top:{ratio}%;bottom:0;right:0;margin-left:auto;margin-right:auto"
+        );
+        let (tree, nodes) = multi_input(&style, &[]);
+        let scene = render(&tree).unwrap();
+        let scene = scene
+            .with_scroll_offsets(
+                scene.key().scroll_state_revision(),
+                &[(nodes[5], 241., 163.)],
+            )
+            .unwrap();
+        let frame = scene
+            .boxes()
+            .iter()
+            .find(|b| b.node_id() == nodes[10])
+            .unwrap()
+            .frame_css_px();
+        let points = row["points"].as_array().unwrap();
+        assert_eq!(points.len(), 32);
+        for point in points {
+            let hit = scene
+                .hit_test_css_point(px(&point[0]), px(&point[1]))
+                .unwrap()
+                .node_id();
+            assert_eq!(
+                names[nodes.iter().position(|n| *n == hit).unwrap()],
+                point[2],
+                "{ratio}% {frame:?} {point}"
+            );
+        }
+        assert_eq!((frame.x(), frame.y()), (px(&row["x"]), px(&row["y"])));
+    }
+}

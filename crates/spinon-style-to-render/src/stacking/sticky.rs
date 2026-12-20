@@ -293,7 +293,8 @@ fn resolve_distance(
                     format!("ratio={ratio}, basis={basis}"),
                 ));
             }
-            Ok(px)
+            // Chrome의 소수 경계에서 페인트와 입력이 같은 기준선을 사용해야 합니다.
+            Ok(((f64::from(px) * 64.).floor() / 64.) as f32)
         }
     }
 }
