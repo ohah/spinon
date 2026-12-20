@@ -116,6 +116,7 @@
         <p class="kanban-note"><strong>C11.1 · Grid 간격과 정렬</strong> 고정 트랙과 고정 크기 항목을 함께 쓸 때 <code>12px</code>과 <code>calc(5px + 7px)</code> 모두 같은 간격을 만듭니다. 자동 크기 항목을 포함한 이 정렬 경로에서는 여전히 간격을 0으로 제한합니다.</p>
         <p class="kanban-note"><strong>C07.3 · 종횡비 표시</strong> <code>calc(16 / 9)</code>는 Chrome과 같이 <code>1.77778 / 1</code>로 표시합니다. 배치에는 원래 비율을 사용하고 1배율과 2배율의 기준값을 따로 대조했습니다.</p>
         <p class="kanban-note"><strong>C13.2 · 스크롤 끝 여백</strong> 블록의 직접 자식 뒤에 남는 패딩을 스크롤 범위에 반영했습니다. Rust 호스트에서 왼쪽 고정 예제의 가로 이동 한계가 Chrome과 같은 356px이 됐습니다. 손자나 절대 위치 요소가 넘친 곳에는 패딩을 다시 더하지 않습니다.</p>
+        <p class="kanban-note"><strong>C10.3.6 · Flex 항목의 텍스트 기준선</strong> 글자 크기가 달라도 한 행에서 첫 줄 또는 마지막 줄을 맞춥니다. Android 에뮬레이터와 iOS 시뮬레이터에서 각각 다섯 쌍의 H 아래쪽이 일치했습니다. Flex 컨테이너 바로 아래의 텍스트는 아직 블록 항목으로 감싸야 합니다.</p>
         <p class="kanban-note"><strong>C04.12 · 기본 HTML의 Flex 배치</strong> 같은 HTML에서 Chrome과 두 너비의 배치를 대조했습니다. Android 에뮬레이터와 iOS 시뮬레이터의 줄바꿈·역방향·중첩 영역에서 화면 표본이 일치했습니다. 직접 텍스트는 블록 항목으로 감싸야 합니다.</p>
         <p class="kanban-note"><strong>C12.4.1 · 개발 빌드의 문서 깊이</strong> Mac에서 8 MiB CSS 작업 스레드로 블록·Flex·고정 트랙 Grid를 1,024단계까지 배치했습니다. 블록 1,025단계를 거부한 뒤 같은 스레드에서 새 문서 버전으로 복구했습니다. 초기 HTML 파서의 한도는 256단계로 유지합니다.</p>
         <p class="kanban-note"><strong>C04.12 · 기본 HTML 블록의 단색 실선</strong> 기본 앱에서 네 변의 두께가 다른 상자와 한쪽에만 선이 있는 상자를 그립니다. Android와 iOS에서 안쪽 상자와 테두리의 색을 Chrome과 대조했습니다.</p>

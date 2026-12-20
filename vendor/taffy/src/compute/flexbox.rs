@@ -98,8 +98,9 @@ struct FlexItem {
     /// The size that this item wants to be, plus any padding and border
     outer_target_size: Size<f32>,
 
-    /// The position of the bottom edge of this item
+    /// 측정 중에는 참여한 그룹의 기준선, 배치 뒤에는 부모 기준 첫 줄의 좌표입니다.
     baseline: f32,
+    last_baseline: f32,
 
     /// A temporary value for the main offset
     ///
@@ -118,6 +119,10 @@ struct FlexItem {
 }
 
 impl FlexItem {
+    fn uses_last_baseline(&self) -> bool {
+        self.align_self.keyword == AlignItemsKeyword::LastBaseline
+    }
+
     /// Returns true if the item is a <https://www.w3.org/TR/css-overflow-3/#scroll-container>
     fn is_scroll_container(&self) -> bool {
         self.overflow.x.is_scroll_container() | self.overflow.y.is_scroll_container()
@@ -127,9 +132,36 @@ impl FlexItem {
     /// and neither of its cross-axis margins are `auto`.
     /// See <https://www.w3.org/TR/css-flexbox-1/#baseline-participation>
     fn participates_in_baseline_alignment(&self, dir: FlexDirection) -> bool {
-        self.align_self == AlignSelf::BASELINE
-            && !self.margin_is_auto.cross_start(dir)
+        matches!(
+            self.align_self.keyword,
+            AlignItemsKeyword::Baseline | AlignItemsKeyword::LastBaseline
+        ) && !self.margin_is_auto.cross_start(dir)
             && !self.margin_is_auto.cross_end(dir)
+    }
+}
+
+/// 첫 줄과 마지막 줄에 맞춘 두 그룹이 서로의 높이와 위치를 바꾸지 않도록 분리합니다.
+struct BaselineGroups {
+    above: [f32; 2],
+    below: [f32; 2],
+}
+
+impl BaselineGroups {
+    fn measure(items: &[FlexItem], dir: FlexDirection, outer: impl Fn(&FlexItem) -> f32) -> Self {
+        // 음수 여백으로 한 그룹 전체의 기준선이 줄 밖에 놓일 수 있습니다.
+        // 각 그룹의 참여자만 이 값을 읽고, 0 하한은 줄 높이에 한 번만 적용합니다.
+        let mut groups = Self {
+            above: [f32::NEG_INFINITY; 2],
+            below: [f32::NEG_INFINITY; 2],
+        };
+        for item in items {
+            if item.participates_in_baseline_alignment(dir) {
+                let group = usize::from(item.uses_last_baseline());
+                groups.above[group] = groups.above[group].max(item.baseline);
+                groups.below[group] = groups.below[group].max(outer(item) - item.baseline);
+            }
+        }
+        groups
     }
 }
 
@@ -602,39 +634,47 @@ fn compute_preliminary(
         }
     }
 
-    // 8.5. Flex Container Baselines: calculate the flex container's first baseline
-    // See https://www.w3.org/TR/css-flexbox-1/#flex-baselines
-    // The baselines are generated from the startmost flex line, where "startmost" refers to the
-    // line's visual position: for wrap-reverse containers the cross axis is flipped, so the
-    // startmost line is the last line in flex-line order rather than the first.
-    let first_line = if constants.is_wrap_reverse {
-        flex_lines.last()
-    } else {
-        flex_lines.first()
-    };
-    let first_vertical_baseline = first_line.and_then(|line| {
-        if constants.is_column {
-            // For column containers the baseline is generated from the startmost item in the line,
-            // which for reverse-direction containers is the last item in flex order.
-            let item = if constants.dir.is_reverse() {
-                line.items.last()
-            } else {
-                line.items.first()
-            };
-            item.map(|child| child.baseline)
+    // 부모도 각 끝의 줄에서 해당 그룹을 먼저 선택합니다. 참여자가 없으면
+    // 반대 그룹, 그마저 없으면 순서가 적용된 가장자리 항목에서 전파합니다.
+    let container_baseline = |last: bool| {
+        let line = if constants.is_wrap_reverse ^ last {
+            flex_lines.last()?
         } else {
-            line.items
-                .iter()
-                .find(|item| item.participates_in_baseline_alignment(constants.dir))
-                .or_else(|| line.items.iter().next())
-                .map(|child| child.baseline)
+            flex_lines.first()?
+        };
+        if constants.is_row {
+            for group in [last, !last] {
+                if let Some(child) = line.items.iter().find(|item| {
+                    item.participates_in_baseline_alignment(constants.dir)
+                        && item.uses_last_baseline() == group
+                }) {
+                    return Some(if group {
+                        child.last_baseline
+                    } else {
+                        child.baseline
+                    });
+                }
+            }
         }
-    });
+        let child = if (constants.is_column && constants.dir.is_reverse()) ^ last {
+            line.items.last()?
+        } else {
+            line.items.first()?
+        };
+        Some(if last {
+            child.last_baseline
+        } else {
+            child.baseline
+        })
+    };
 
     let mut output = LayoutOutput::from_sizes_and_baselines(
         constants.container_size,
         inflow_overflow_rect,
-        Baselines::from_first(first_vertical_baseline),
+        Baselines {
+            first: container_baseline(false),
+            last: container_baseline(true),
+        },
     );
     output.oof_candidates = candidates;
     output.oof_positioning_area = Some(OofPositioningArea {
@@ -944,6 +984,7 @@ fn generate_anonymous_flex_items(
                 content_flex_fraction: 0.0,
 
                 baseline: 0.0,
+                last_baseline: 0.0,
 
                 offset_main: 0.0,
                 offset_cross: 0.0,
@@ -2398,7 +2439,12 @@ fn calculate_children_base_lines(
                 },
             );
 
-            let baseline = measured_size_and_baselines.baselines.first;
+            let lines = measured_size_and_baselines.baselines;
+            let baseline = if child.uses_last_baseline() {
+                lines.last.or(lines.first)
+            } else {
+                lines.first
+            };
             let height = measured_size_and_baselines.size.height;
 
             // Scroll containers' baselines are determined from their content as if scrolled to the
@@ -2453,18 +2499,16 @@ fn calculate_cross_size(
         //    3. The used cross-size of the flex line is the largest of the numbers found in the
         //       previous two steps and zero.
         for line in flex_lines.iter_mut() {
-            let max_baseline: f32 = line
-                .items
-                .iter()
-                .map(|child| child.baseline)
-                .fold(0.0, |acc, x| acc.max(x));
+            let groups = BaselineGroups::measure(line.items, constants.dir, |item| {
+                item.hypothetical_outer_size.cross(constants.dir)
+            });
             line.cross_size = line
                 .items
                 .iter()
                 .map(|child| {
                     if child.participates_in_baseline_alignment(constants.dir) {
-                        max_baseline - child.baseline
-                            + child.hypothetical_outer_size.cross(constants.dir)
+                        let group = usize::from(child.uses_last_baseline());
+                        groups.above[group] + groups.below[group]
                     } else {
                         child.hypothetical_outer_size.cross(constants.dir)
                     }
@@ -2711,17 +2755,9 @@ fn distribute_remaining_free_space(flex_lines: &mut [FlexLine], constants: &Algo
 fn resolve_cross_axis_auto_margins(flex_lines: &mut [FlexLine], constants: &AlgoConstants) {
     for line in flex_lines {
         let line_cross_size = line.cross_size;
-        let max_baseline: f32 = line
-            .items
-            .iter_mut()
-            .map(|child| child.baseline)
-            .fold(0.0, |acc, x| acc.max(x));
-        let max_baseline_to_bottom_distance: f32 = line
-            .items
-            .iter_mut()
-            .filter(|child| child.participates_in_baseline_alignment(constants.dir))
-            .map(|child| child.outer_target_size.cross(constants.dir) - child.baseline)
-            .fold(0.0, |acc, x| acc.max(x));
+        let groups = BaselineGroups::measure(line.items, constants.dir, |item| {
+            item.outer_target_size.cross(constants.dir)
+        });
 
         for child in line.items.iter_mut() {
             let free_space = line_cross_size - child.outer_target_size.cross(constants.dir);
@@ -2750,13 +2786,8 @@ fn resolve_cross_axis_auto_margins(flex_lines: &mut [FlexLine], constants: &Algo
                 }
             } else {
                 // 14. Align all flex items along the cross-axis.
-                child.offset_cross = align_flex_items_along_cross_axis(
-                    child,
-                    free_space,
-                    max_baseline,
-                    max_baseline_to_bottom_distance,
-                    constants,
-                );
+                child.offset_cross =
+                    align_flex_items_along_cross_axis(child, free_space, &groups, constants);
             }
         }
     }
@@ -2772,8 +2803,7 @@ fn resolve_cross_axis_auto_margins(flex_lines: &mut [FlexLine], constants: &Algo
 fn align_flex_items_along_cross_axis(
     child: &FlexItem,
     free_space: f32,
-    max_baseline: f32,
-    max_baseline_to_bottom_distance: f32,
+    groups: &BaselineGroups,
     constants: &AlgoConstants,
 ) -> f32 {
     let cross_axis_should_reverse =
@@ -2821,13 +2851,12 @@ fn align_flex_items_along_cross_axis(
         AlignItemsKeyword::Center => free_space / 2.0,
         AlignItemsKeyword::Baseline | AlignItemsKeyword::LastBaseline => {
             if constants.is_row {
-                if constants.is_wrap_reverse {
-                    // In a wrap-reverse container the cross axis is flipped, so the baseline-aligned
-                    // group of items is aligned to the cross-start edge, which is the bottom of the line.
+                let group = usize::from(child.uses_last_baseline());
+                if constants.is_wrap_reverse ^ child.uses_last_baseline() {
                     let line_cross_size = free_space + child.outer_target_size.cross(constants.dir);
-                    line_cross_size - max_baseline_to_bottom_distance - child.baseline
+                    line_cross_size - groups.below[group] - child.baseline
                 } else {
-                    max_baseline - child.baseline
+                    groups.above[group] - child.baseline
                 }
             } else {
                 // Until we support vertical writing modes, baseline alignment only makes sense if
@@ -3002,29 +3031,27 @@ fn calculate_flex_item(
         + item.margin.cross_start(direction)
         + cross_relative_inset;
 
-    if direction.is_row() {
-        let baseline_offset_cross = total_offset_cross
-            + item.offset_cross
-            + effective_line_offset_cross
-            + item.margin.cross_start(direction);
-        // Scroll containers' baselines are determined from their content as if scrolled to the initial
-        // position, but are additionally clamped to their border box.
-        // See https://github.com/w3c/csswg-drafts/issues/7660
-        let inner_baseline = {
-            let baseline = layout_output.baselines.first.unwrap_or(size.height);
-            if item.overflow.y.is_scroll_container() {
-                baseline.min(size.height).max(0.0)
-            } else {
-                baseline
-            }
-        };
-        item.baseline = baseline_offset_cross + inner_baseline;
+    let baseline_offset = if direction.is_row() {
+        total_offset_cross + item.offset_cross + effective_line_offset_cross + item.margin.top
     } else {
-        let baseline_offset_main =
-            *total_offset_main + item.offset_main + item.margin.main_start(direction);
-        let inner_baseline = layout_output.baselines.first.unwrap_or(size.height);
-        item.baseline = baseline_offset_main + inner_baseline;
-    }
+        *total_offset_main + item.offset_main + item.margin.main_start(direction)
+    };
+    let baseline_at = |line: Option<f32>| {
+        let offset = line.unwrap_or(size.height);
+        let used = if direction.is_row() && item.overflow.y.is_scroll_container() {
+            offset.min(size.height).max(0.0)
+        } else {
+            offset
+        };
+        baseline_offset + used
+    };
+    item.baseline = baseline_at(layout_output.baselines.first);
+    item.last_baseline = baseline_at(
+        layout_output
+            .baselines
+            .last
+            .or(layout_output.baselines.first),
+    );
 
     let location = if direction.is_row() {
         Point {

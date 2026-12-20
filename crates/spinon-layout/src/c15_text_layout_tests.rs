@@ -524,3 +524,6 @@ mod grid_text_baseline;
 
 #[path = "c15_text_layout_tests/flex_intrinsic.rs"]
 mod flex_intrinsic;
+
+#[path = "c15_text_layout_tests/flex_baseline.rs"]
+mod flex_baseline;

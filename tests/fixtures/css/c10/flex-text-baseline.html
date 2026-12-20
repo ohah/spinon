@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .line { display:flex; gap:8px; width:304px; background-color:white; margin-bottom:16px; }
+    .small { font-size:20px; line-height:24px; width:28px; background-color:#90dbc7; }
+    .large { font-size:40px; line-height:48px; width:52px; background-color:#a7d6ff; }
+    .empty { width:24px; height:30px; background-color:#ffad52; }
+    .end { align-self:last baseline; }
+    #first { align-items:baseline; }
+    #last { align-items:last baseline; }
+    #mixed { align-items:first baseline; }
+    #inset { align-items:baseline; }
+    #inset .small { padding:6px 4px 2px; border:2px solid #244878; }
+    #inset .large { margin-top:4px; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="line" id="first">
+    <div class="small">H H</div><div class="large">H</div><div class="empty"></div>
+  </div>
+  <div class="line" id="last">
+    <div class="small">H H</div><div class="large">H</div><div class="empty"></div>
+  </div>
+  <div class="line" id="mixed">
+    <div class="small">H H</div><div class="large">H</div>
+    <div class="small end">H H</div><div class="large end">H</div>
+  </div>
+  <div class="line" id="inset">
+    <div class="small">H H</div><div class="large"><span>H</span></div>
+  </div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

@@ -30,6 +30,7 @@ use crate::{
     taffy_style::{to_taffy_style, viewport_block_containing_style},
 };
 
+mod flex_text;
 #[path = "calc_tree/grid.rs"]
 mod grid;
 #[path = "calc_tree/intrinsic_measurements.rs"]
@@ -50,6 +51,7 @@ struct CalcOwner(LayoutCssMathValue);
 
 struct Node {
     spinon_node: Option<SpinonNodeId>,
+    flex_paragraph: bool,
     children: Vec<TaffyNodeId>,
     style: CompactTaffyStyle,
     replaced_sizing: Option<ReplacedSizingInput>,
@@ -69,6 +71,7 @@ impl Node {
     ) -> Self {
         Self {
             spinon_node,
+            flex_paragraph: false,
             children,
             style,
             replaced_sizing,
@@ -221,7 +224,7 @@ impl CalcLayoutTree {
         let root_html_ratio_text_targets =
             crate::grid::root_html_direct_text_aspect_ratio_text_item_targets(input);
 
-        let mut nodes = Vec::with_capacity(next_synthetic_position + 1);
+        let mut nodes: Vec<Node> = Vec::with_capacity(next_synthetic_position + 1);
         for (position, external_id) in postorder.iter().copied().enumerate() {
             let source = &input.nodes[index[&external_id]];
             let mut children = Vec::new();
@@ -257,6 +260,14 @@ impl CalcLayoutTree {
                 input.text_paragraphs.get(&external_id),
                 Some(TextParagraphInput::Flow(_))
             ) {
+                if source.style.display == crate::LayoutDisplay::Flex && !text_paragraphs.is_empty()
+                {
+                    // 후위 순회이므로 항목은 이미 만들어져 있습니다.
+                    for child in &children {
+                        nodes[usize::from(*child)].flex_paragraph =
+                            text_paragraphs.contains_key(child);
+                    }
+                }
                 // CSS order 값이 같으면 원본 순서를 유지하도록 안정 정렬합니다.
                 children.sort_by_key(|child| {
                     let child_id = postorder[usize::from(*child)];
@@ -694,17 +705,6 @@ impl CalcLayoutTree {
         self.layout(self.engine_id(id))
     }
 
-    pub(crate) fn shift_y(&mut self, id: SpinonNodeId, delta: f32) -> Result<(), LayoutError> {
-        let engine_id = self.engine_id(id);
-        let node = self.node_mut(engine_id);
-        let y = node.layout.location.y + delta;
-        if !y.is_finite() {
-            return Err(LayoutError::NonFiniteFrame(id));
-        }
-        node.layout.location.y = y;
-        Ok(())
-    }
-
     fn node(&self, id: TaffyNodeId) -> &Node {
         &self.nodes[usize::from(id)]
     }
@@ -860,6 +860,21 @@ impl CalcLayoutTree {
                         output.baselines.last = Some(last);
                     }
                     Ok(None) => {}
+                    Err(error) => tree.record_error(error),
+                }
+            }
+
+            if inputs.run_mode == RunMode::PerformLayout && tree.node(node_id).flex_paragraph {
+                match tree.flex_text_measurement(
+                    node_id,
+                    output.size.width,
+                    inputs.parent_size.width,
+                ) {
+                    Ok(None) => {}
+                    Ok(Some(metrics)) => {
+                        output.baselines.first = Some(metrics.first);
+                        output.baselines.last = Some(metrics.last);
+                    }
                     Err(error) => tree.record_error(error),
                 }
             }

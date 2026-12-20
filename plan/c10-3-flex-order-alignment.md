@@ -1,14 +1,20 @@
 # C10.3 · Flex 순서와 정렬 구현 계획
 
 **상위:** [C10 Flexbox](c10-flexbox.md) · [공식 상태 대장](../spec/STATUS.md)
-**현재 상태:** C10.3.1은 PR #119, C10.3.2는 PR #120, C10.3.3은 PR #122, C10.3.4는 PR #125, C10.3.5는 PR #132로 리베이스 병합했다. C12.2도 제한 Block/LTR 구현으로 PR #130 병합을 마쳤다. C10.3.3은 고정 Chrome 154 50개 case·134개 node를 여섯 runtime profile에서 검사했고, Android SM-S731N 실기기와 iPhone 17 Pro / iOS 26.2 Simulator에서 실제 V8→Stylo→Taffy→WGPU 8-node frame이 Chrome 기준과 일치했다. C10.3.4는 Chrome 154 18 case·73 node를 DPR 1·2와 여섯 runtime profile에서 비교했고, Android 실기기와 iOS Simulator의 별도 V8→WGPU smoke를 확인했다. C10.3.5의 Chrome·Android 실기기·iOS Simulator 결과는 전용 계획과 근거 문서에 기록했다. 실제 텍스트 baseline, WPT 전체 실행, 전체 모바일 fixture 행렬, RTL·다른 writing mode는 완료 범위에 포함하지 않는다. C10.3 상위는 C15 text baseline 연결 전까지 미완료다.
+**현재 범위**
+
+[문단 기준선](c10-3-flex-text-baseline.md)을 항목에 연결했다. 익명 텍스트 항목, 블록 자손을 거친 기준선 전파와 대체 요소 조합은 남아 있다.
+
+**기존 상자 배치 이력**
+
+C10.3.1은 PR #119, C10.3.2는 PR #120, C10.3.3은 PR #122, C10.3.4는 PR #125, C10.3.5는 PR #132로 리베이스 병합했다. C12.2도 제한 Block/LTR 구현으로 PR #130 병합을 마쳤다. C10.3.3은 고정 Chrome 154 50개 case·134개 node를 여섯 runtime profile에서 검사했고, Android SM-S731N 실기기와 iPhone 17 Pro / iOS 26.2 Simulator에서 실제 V8→Stylo→Taffy→WGPU 8-node frame이 Chrome 기준과 일치했다. C10.3.4는 Chrome 154 18 case·73 node를 DPR 1·2와 여섯 runtime profile에서 비교했고, Android 실기기와 iOS Simulator의 별도 V8→WGPU smoke를 확인했다. C10.3.5의 Chrome·Android 실기기·iOS Simulator 결과는 전용 계획과 근거 문서에 기록했다. 실제 텍스트 baseline, WPT 전체 실행, 전체 모바일 fixture 행렬, RTL·다른 writing mode는 완료 범위에 포함하지 않는다.
 **내부 계약 숫자 버전:** 출시 전 `0.1.0` 고정.
 
 ## 목표
 
-현재 runtime Flex adapter는 `row|column`, `nowrap|wrap`, 제한된 `align-items`와 `justify-content`만 typed layout 값으로 전달한다. 다음 단계는 CSS의 주축·교차축 방향, Flex item의 `order`, 줄 정렬, item별 정렬과 baseline을 단계적으로 연결한다. Taffy 0.14.0은 후보 계산기이고, 고정 Chromium 154 reference가 수치 비교 기준이다. enum이나 CSS computed property를 매핑하는 것만으로 지원 완료 처리하지 않는다.
+주축·교차축 방향, 항목 순서, 줄 정렬과 기준선을 기본 렌더링 경로에 연결한다. C10.3.1–5의 고정 기준은 Chrome 154다. C10.3.6은 Chrome 159와 고정 글꼴로 문단을 비교한다. 속성 매핑과 화면의 실제 결과를 구분해 확인한다.
 
-이 계획의 모든 단계는 기본 runtime 경로인 V8 → Stylo cascade → typed layout snapshot → Taffy → WGPU를 대상으로 한다. 상태 대장의 C10.3 하위 체크는 각 단계별로 갱신하지만, 다섯 하위 단계와 C15 텍스트 baseline 연결이 끝나기 전에는 C10.3 또는 C10 전체를 완료로 표시하지 않는다.
+기본 경로는 V8 → Stylo → 타입이 있는 레이아웃 입력 → Taffy → WGPU다. [상태 대장](../spec/STATUS.md)에서 각 단계의 지원 범위를 구분한다.
 
 ## 구현 단계
 
@@ -19,10 +25,9 @@
 | C10.3.3 | Flex Box Alignment의 비-baseline longhand·shorthand | `align-items`·`align-self`·`align-content`와 `place-items`·`place-self`·`place-content`를 계산·layout 경계까지 비교한다. `place-content`가 설정하는 `justify-content`도 shorthand의 전체 값을 처리할 수 있게 runtime Flex 범위에서 함께 확장한다. | [PR #122 병합](https://github.com/ohah/spinon/pull/122) · [내부 계약 0052](../spec/internal/0052-c10-3-3-flex-box-alignment.md) · [실패 관점 검토·실행](../spec/internal/evidence/c10-3-3-flex-alignment-implementation-review-2026-10-11.md) |
 | C10.3.4 | item baseline self-alignment, baseline content-alignment 경계, Flex container baseline | `align-items`·`align-self`의 first/last baseline과 order·line별 baseline 참여를 비교한다. `align-content:first baseline`은 line baseline 분배로 간주하지 않고 textless fixed-box의 Chrome computed/geometry 관찰에 한정한다. Flex container의 first/last baseline 전파를 별도 nested fixture로 비교한다. | [PR #125 병합](https://github.com/ohah/spinon/pull/125) · [구현 검토](../spec/internal/evidence/c10-3-4-baseline-implementation-review-2026-10-11.md) · [계획 검토](../spec/internal/evidence/c10-3-4-baseline-plan-review-2026-10-11.md) |
 | C10.3.5 | positioned Flex child의 static-position·순서·paint 통합 | 직접 Flex child와 Block wrapper 후손을 구분한다. absolute child는 Flex line 계산에서 제외하고 직접 Flex child는 paint 비교에서 `order:0`으로 취급한다. static-position formatting owner와 actual containing-block owner를 분리한다. | [PR #132 리베이스 병합](https://github.com/ohah/spinon/pull/132) · [전용 계획](c10-3-5-positioned-flex.md) · [계획 실패 관점 검토](../spec/internal/evidence/c10-3-5-positioned-flex-plan-review-2026-10-11.md) · [구현 검토와 실행 근거](../spec/internal/evidence/c10-3-5-positioned-flex-implementation-review-2026-10-11.md) |
+| C10.3.6 | [Flex 항목의 텍스트 기준선](c10-3-flex-text-baseline.md) | 문단의 첫 줄과 마지막 줄로 각 행의 높이와 위치를 정한다. | [계약 0053](../spec/internal/0053-c10-3-4-flex-baseline.md) · [화면과 배치 비교](../spec/internal/evidence/flex-text-baseline/README.md) |
 
-각 구현 PR은 하나의 하위 단계를 소유한다. C10.3.1부터 C10.3.5까지 병합했다. C10.3 parent는 다섯 단계와 C15 텍스트 baseline 연결이 모두 닫히기 전까지 미완료다. 각 기능 구현 PR은 계획 검토와 독립된 새 실패 관점 20개를 기록한다.
-
-## 공통 비교 계약
+## C10.3.1–5 공통 비교 계약
 
 - **Oracle:** Chromium `154.0.8037.98`, revision `@b859317bf11f6be47f9b7799ec690a0a42a1fb33`. fixture, capture 도구와 Chromium 실행 파일의 SHA-256을 reference에 저장하고 테스트 실행으로 reference를 자동 갱신하지 않는다.
 - **표준 기준:** CSS Flexbox Level 1, 2025-10-14 Candidate Recommendation Draft는 Flex item layout·paint 순서, CSS Box Alignment Level 3, 2026-10-08 Working Draft는 C10.3.3 alignment grammar와 shorthand 기준이다. Box Alignment 초안에서 overflow-position은 at-risk로 표시되므로 이를 안정 표준 기능으로 단정하지 않고 pinned Chrome 결과와 명세 버전을 함께 보존한다. `order` longhand는 CSS Display Level 3, 2026-06-05 Candidate Recommendation Draft, CSS Values Level 4, 2024-03-12 Working Draft는 integer 계산·반올림 기준으로 삼는다. 초안·후보 초안은 고정된 기준 문서일 뿐 최종 표준이라고 주장하지 않으며, 실제 고정 Chromium과 잠긴 Stylo 결과를 함께 기록한다. [CSS Flexbox 2025-10-14](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/) · [CSS Box Alignment 2026-10-08](https://www.w3.org/TR/2026/WD-css-align-3-20261008/).
@@ -123,7 +128,7 @@
 
 - `align-items`·`align-self`의 `baseline`/`first baseline`과 `last baseline`은 이 하위 단계의 성공 범위다. `baseline`은 first-baseline self-alignment의 computed alias로, `last baseline`은 별도 값으로 보존한다. `place-items`·`place-self`가 만드는 해당 longhand도 같은 입력·출력 계약을 따른다.
 - 성공 입력은 `horizontal-tb`·LTR에서 텍스트가 없는 빈 fixed-size element box다. first·last baseline fallback, single participant, first/last 그룹의 공존, cross-axis margin, order-modified 순서, wrap·wrap-reverse와 중첩 Flex container의 first/last baseline 전파를 각각 reference에 둔다. column은 computed keyword와 cross-start fallback을 비교하고 row baseline 알고리즘을 적용하지 않는다.
-- Taffy 0.14.0의 Flex output은 first baseline만 제공한다. first와 last를 같은 Taffy 값으로 축약하지 않는다. 구현은 baseline 측정치·Flex line 식별·frame 보정의 소유자와 revision을 명시해야 하며, last baseline이 필요한 중첩 입력에서도 parent가 정확한 last baseline을 받도록 해야 한다.
+- [로컬 Taffy](../vendor/taffy/PATCHES.md)는 첫 줄과 마지막 줄을 분리해 배치한다. 중첩된 항목에서 부모가 받는 기준선과 마지막 줄의 위치도 비교한다.
 - `align-content:first baseline`은 line 간 baseline 정렬로 설명하지 않는다. 이 단계에서는 computed value와 pinned Chrome에서 관찰한 textless empty-content geometry만 비교하며, 실제 콘텐츠 baseline distribution을 지원했다고 주장하지 않는다. `align-content:last baseline`은 pinned Chrome의 invalid declaration/cascade fallback을 비교하고 성공 문법으로 처리하지 않는다. `place-content`는 동일한 computed longhand 경계를 따른다.
 - text node·anonymous flex item·replaced intrinsic size·font shaping·line box·vertical writing mode·fragmentation은 완료 범위 밖이며 각 선행 계약(C14/C15/C17)을 따른다. baseline 산출에 해당 입력이 필요하면 임의 높이로 대체하지 않고 명확히 실패 처리한다.
 - C10.3.4의 계획 검토와 확정된 관찰은 [기준선 계획 검토](../spec/internal/evidence/c10-3-4-baseline-plan-review-2026-10-11.md)와 [범위 모순 수정 후 재검토](../spec/internal/evidence/c10-3-4-scope-revision-review-2026-10-11.md)에 기록한다. 계획 검토 기록은 구현 후의 새 실패 관점 검토로 재사용하지 않는다.
@@ -166,12 +171,12 @@
 
 - `align-items`·`align-self`의 `baseline`과 `first baseline`은 first-baseline self-alignment다. `last baseline`은 서로 다른 값이며 first baseline alias로 축약하지 않는다. `place-items`·`place-self`가 만드는 longhand도 같은 값을 사용한다.
 - baseline sharing group은 같은 Flex line 안의 호환되는 first 또는 last 참여자만 포함한다. 다른 그룹의 참여자, `align-self` 비참여자, cross-axis auto margin은 각각 분리한다.
-- 현재 단계의 성공 경로는 빈 fixed-size element box다. 실제 line box와 텍스트 baseline은 C15의 font shaping·line layout 계약 전까지 산출하거나 추정하지 않는다. baseline 계산에 텍스트가 필요한 입력은 일반 높이로 조용히 대체하지 않는다.
+- C10.3.4는 빈 고정 크기 상자를 비교한다. 문단을 포함한 항목은 C10.3.6의 별도 글꼴과 비교 기준을 따른다.
 - Flex item baseline 합성은 border edge에서 시작한다. 각 item의 first/last baseline 값과 item baseline 그룹을 별도 계산한다. C07.2 border 폭·padding·cross margin이 baseline과 line cross size에 미치는 영향을 fixture로 비교한다.
 - `align-content:first baseline`은 content-alignment다. Flex item 내부 콘텐츠의 baseline content-alignment와 Flex line distribution을 구분한다. pinned Chrome에서 관찰한 textless empty-content 기하는 `flex-start` 대조와 같았지만, 이를 유용한 text baseline 지원으로 확대하지 않는다. pinned Chrome에서 `align-content:last baseline`은 지원되지 않아 invalid declaration/cascade fallback으로 다룬다.
 - Flex container baseline은 `order` 반영 뒤 시각적 startmost/endmost line에서 파생한다. row·wrap-reverse를 포함하고, nested container가 baseline participant가 되는 경로를 비교한다. Taffy `0.14.0`은 Flex output에 first baseline만 제공하므로 last baseline을 Taffy 출력의 alias로 취급할 수 없다. implementation은 first·last 메타데이터와 frame 보정의 소유자·revision을 명시하고, 없는 근거를 추정하지 않는다.
 - `row`는 baseline self-alignment를 비교한다. `column`은 computed keyword와 pinned Chrome의 cross-start fallback을 별도 확인하며 row baseline 계산을 적용하지 않는다. RTL·다른 writing mode는 C17 선행 계약이다.
-- 계획 검토에서 확정한 실패 경계와 실제 비교 관찰은 [C10.3.4 계획 검토 기록](../spec/internal/evidence/c10-3-4-baseline-plan-review-2026-10-11.md)에 있다. 계획 검토 결과를 구현 검토 20개 관점에 재사용하지 않는다.
+- 계획 검토에서 확정한 실패 경계와 실제 비교 관찰은 [C10.3.4 계획 검토 기록](../spec/internal/evidence/c10-3-4-baseline-plan-review-2026-10-11.md)에 있다.
 
 #### 구현 상태 · 2026-10-11
 
@@ -191,13 +196,13 @@ HTML reference는 기본 empty box와 명시 치수를 사용한다. 각 단계�
 4. 해당 substep만 구현하고 실패 입력을 구체 오류로 거부한다. CSS source cascade가 잘못된 선언을 무시하는 동작과 adapter가 표현할 수 없는 computed value를 거부하는 동작을 구별한다.
 5. Rust 단위/통합 비교, 고정 Chromium geometry·paint oracle, V8 runtime report, Android/iOS Simulator 실행을 같은 하위 단계에 대해 수행한다. 실제 테스트를 실행하지 않았다면 PR과 증거에서 완료라고 하지 않는다.
 6. 구현 PR에 내부 인터페이스 명세(입출력, typed 값, profile, 오류·revision, DOM/paint 순서, 예제), `spec/STATUS.md`, fixture 설명, 구현 review evidence를 함께 넣는다. 공개 CSS 지원 표를 바꾸는 단계면 공개 spec도 같이 갱신한다. 내부 계약 숫자 버전은 `0.1.0`으로 유지한다.
-7. 구현 뒤 계획 검토 표를 재사용하지 않고 실제 변경 코드·fixture·오류·runtime path에 대해 새로 20개의 서로 다른 실패 관점을 검토한다. 발견 결함을 수정하고 해당 관점을 다시 확인한다.
+7. [프로젝트 규칙](../docs/project-rules.md)에 따라 변경된 동작에서 발생할 수 있는 오류와 회귀를 선별해 확인한다.
 
 ## 범위 밖과 순서 제약
 
 - RTL, `writing-mode` 변경, vertical text, `direction`과 reverse의 전체 상호작용은 C17 방향성 계약이 준비되기 전에는 이 계획의 지원 범위 밖이다. LTR fixture만으로 RTL 호환을 암시하지 않는다.
 - `inline-flex`, `visibility:collapse`, pseudo-element와 out-of-flow child는 inline formatting·collapsed item·positioning 선행 계약이 없으므로 이 계획의 성공 입력에 포함하지 않는다. 이를 `display:flex` 또는 일반 `display:none` 동작으로 조용히 치환하지 않는다.
-- anonymous flex items, text/replaced intrinsic sizes, text baseline은 각각 C15/C14 의존성을 따른다. 현재 element-only box fixture 결과를 일반 HTML 자식 전체로 확대하지 않는다.
+- C10.3.6은 일반 블록 항목이 소유한 문단을 다룬다. 익명 텍스트 항목과 대체 요소의 고유 크기는 C15와 C14의 해당 계약을 따른다.
 - absolute/fixed child의 Flex paint order, stacking context·`z-index`, opacity/clip/transform과 hit-testing 연계는 C12/C13/C22를 소유자로 둔다. 이 지원 없이는 겹침 paint case가 실제로 사용할 수 있는 최소 배경 페인트 조건을 별도로 고정한다.
 - Flex 전체를 거부하는 fallback은 허용하지 않는다. 이미 완료된 C10.1·C10.2의 지원 조합을 보존하고, 새 속성 입력은 대상 runtime profile에서 단계적으로 연결한다. 다른 profile에 우연히 새지 않도록 회귀한다.
 - 이 문서는 구현 계획이며 공개 지원 선언이나 첫 릴리스 범위 결정이 아니다. 구현 완료와 사용자 노출은 별도 상태·API 명세 승인 절차를 따른다.
@@ -206,5 +211,5 @@ HTML reference는 기본 empty box와 명시 치수를 사용한다. 각 단계�
 
 - [W3C CSS Flexible Box Layout Module Level 1, 2025-10-14 Candidate Recommendation Draft](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/)의 [§4.3 z-order](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/#painting), [§5.1 direction](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/#flex-direction-property), [§5.2 wrapping](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/#flex-wrap-property), [§5.4 ordering and accessibility](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/#order-property), [§8.3 item alignment](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/#align-items-property), [§8.4 line alignment](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/#align-content-property), [§8.5 baselines](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/#flex-baselines), [§9 algorithm](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/#layout-algorithm). 여기에는 absolute child가 flex item paint order와 비교될 때 `order:0`으로 간주되는 조건이 포함된다.
 - [W3C CSS Box Alignment Module Level 3, 2026-10-08 Working Draft](https://www.w3.org/TR/2026/WD-css-align-3-20261008/)의 flex container 규칙을 함께 사용한다. 이 문서는 Flexbox가 열거하는 값보다 `normal`, `space-evenly`, overflow-position 및 first/last baseline value를 확장한다. Working Draft이며 기준 결과를 대체하지 않는다. 구현 시작 때 두 표준의 상태를 다시 확인하고 차이를 기록한다.
-- [저장소의 Taffy 0.14.0 source](../Cargo.lock)와 `crates/spinon-layout/src/style.rs`, `taffy_style.rs`, `calc_tree.rs`. Taffy는 후보 계산기이며 CSS compatibility oracle가 아니다.
+- [저장소의 Taffy 0.15.0 변경점](../vendor/taffy/PATCHES.md)와 `crates/spinon-layout/src/style.rs`, `taffy_style.rs`, `calc_tree.rs`. Taffy는 후보 계산기이며 CSS compatibility oracle가 아니다.
 - [C10.1 wrap 계약](../spec/internal/0048-c10-flex-wrap.md), [C10.2 distribution 계약](../spec/internal/0049-c10-flex-distribution.md), [CSS 적합성 기준](../spec/0001-conformance.md).

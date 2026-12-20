@@ -2,7 +2,7 @@
 
 **문서 ID:** `0053` · **내부 계약 숫자 버전:** `0.1.0` 고정 · **상태:** 제한 구현·검증 완료, [PR #125 리베이스 병합](https://github.com/ohah/spinon/pull/125) · **공개 CSS/API 전체 완료:** 아님
 
-이 계약은 고정 Chrome 154에서 관찰한 빈 고정 크기 element box의 Flex baseline 정렬을 내부 cascade-to-layout 경로에 연결한다. 전체 Flexbox baseline, 텍스트 shaping, 공개 CSS 지원 완료를 뜻하지 않는다.
+이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
 
 ## 프로필과 typed 값
 
@@ -15,15 +15,24 @@
 
 ## baseline과 line 계산
 
-- 성공 입력은 `horizontal-tb`·LTR의 row 계열 Flex container와 빈 fixed-size element box다. `align-self:auto`를 포함해 first·last 참여자를 서로 다른 baseline-sharing group으로 모은다. 다른 그룹과 비-baseline 참여자는 그 그룹 계산에 섞지 않는다.
+- 대상은 `horizontal-tb`·LTR의 row 계열 Flex 컨테이너다. 각 줄에서 `align-self:auto`를 포함해 첫 줄 기준과 마지막 줄 기준으로 정렬할 항목을 구분한다. 기준선 정렬을 쓰지 않는 항목은 두 그룹에서 제외한다.
 - 비-Flex 빈 item의 first·last baseline은 border-box block-end edge에서 합성한다. padding·border·사용 cross margin은 Taffy의 최종 layout 값에서 가져온다.
-- Taffy 0.14.0은 Flex row first-baseline 결과를 제공하지만 last-baseline set은 제공하지 않는다. Spinon은 first·last group을 따로 계산하고 최종 layout tree의 y 위치를 보정한다. first group은 cross-start, last group은 cross-end에 놓고, 참여자가 하나인 group에는 반대편 edge fallback을 적용한다.
+- [저장소의 Taffy 0.15.0](../../vendor/taffy/PATCHES.md)이 첫 줄과 마지막 줄의 수치를 구분해 행의 크기와 최종 좌표를 계산한다. Spinon은 지원하는 입력인지 확인하고 같은 그룹의 기준선이 0.001 CSS px 이내로 일치하는지 검사한다. 좌표를 다시 이동하지 않는다.
 - Flex item은 computed `order`와 원래 DOM 순서의 안정 정렬을 따른다. line은 Taffy 위치 reset을 기본으로 재구성한다. 같은 main-axis 좌표는 이전 item의 사용 크기·margin과 부모 gap을 함께 보고 판정하며, 음수 main margin처럼 좌표만으로 line 경계를 확정할 수 없는 입력은 `UnsupportedBaseline { node, reason }`으로 실패한다.
-- 여러 wrapped line의 cross bounds는 사용 cross margin으로 계산하고, `align-content:normal|stretch`는 content cross 크기와 `row-gap`을 반영해 각 line의 stretch 분배를 계산한다. `nowrap` 및 실제 한 line은 부모의 inner cross box를 사용한다.
+- 줄바꿈이 있는 경우 각 줄의 교차 크기, 간격, 늘어난 공간은 Taffy가 한 번만 배분한다. 마지막 줄 정렬은 해당 줄의 끝을 사용하고 `wrap-reverse`에서는 정렬 방향도 반전한다. 중첩 Flex 컨테이너는 양 끝 줄의 기준선을 전파한다.
 - column 계열은 horizontal writing mode에서 baseline 축과 cross axis가 다르므로 별도 보정하지 않는다. computed value와 고정 Chrome cross-start fallback geometry만 fixture로 비교한다.
-- RTL, 다른 writing mode, text/replaced intrinsic size, line box, pseudo-element, out-of-flow/flex item, inline formatting, 제품 pixel 일치는 이 계약 밖이다. 텍스트 baseline이 필요한 입력을 fixed box baseline으로 대체하지 않는다.
+- 대체 요소의 고유 크기, 가상 요소, 흐름 밖의 항목과 일반 인라인 서식 전체는 이 계약 밖이다.
 
-## 비교 범위와 실행 근거
+### 문단이 있는 항목
+
+기본 HTML에서 `<div style="display:flex;align-items:last baseline"><div style="width:28px;font-size:20px;line-height:24px">H H</div><div style="font-size:40px;line-height:48px">H</div></div>`처럼 항목이 문단을 소유할 수 있다. 가로 쓰기·LTR 행의 첫 줄은 `align-items:baseline` 또는 `first baseline`으로, 마지막 줄은 `last baseline`으로 선택한다. 항목의 `align-self`로 그룹을 바꿀 수 있다.
+
+- Taffy가 정한 항목 너비에서 실제 좌우 테두리와 패딩을 뺀 뒤 해당 폭의 Parley 조판 결과를 쓴다. 첫 줄과 마지막 줄의 기준선에 위 테두리와 패딩을 더한다. 캐시는 한 번의 레이아웃 계산에서 노드와 콘텐츠 폭으로 구분한다. 비어 있거나 접힌 공백만 남아 줄이 없는 항목은 상자 아래쪽을 쓴다.
+- 각 Flex 줄에서 그룹별로 기준선 위·아래의 최대 거리를 더한다. 음수 바깥 여백으로 거리가 음수가 될 수 있으므로 합산한 뒤 줄 높이에만 0 하한을 적용한다. 서로 다른 그룹의 길이를 합치지 않는다. 교차축 바깥 여백이 `auto`인 항목은 공유 그룹에서 빠진다. 한 줄의 교차 크기는 각 그룹과 그 외 항목에 필요한 크기를 모두 담도록 정한다.
+- 텍스트 엔진이 없으면 `MissingTextLayoutEngine`, 조판 오류는 `TextLayout`, 스냅샷 폭 불일치는 `TextLayoutWidthMismatch`다. 지원하지 않는 기준선 전파와 같은 그룹의 좌표 불일치는 `UnsupportedBaseline`으로 거부한다. 실패한 계산은 완성된 장면으로 게시하지 않는다.
+- 문단 안의 인라인 글자와 일반 블록 항목의 여러 줄을 다룬다. 블록 자손을 가진 항목의 기준선, 익명 Flex 텍스트, 세로 쓰기, RTL 행 및 텍스트가 있는 `align-content:first baseline`은 이 경로에서 지원하지 않는다. 시스템 글꼴의 잉크 외곽은 기기마다 달라질 수 있다. [화면과 조판 근거](evidence/flex-text-baseline/README.md)를 참고한다.
+
+## 기존 빈 상자의 비교 범위와 실행 근거
 
 - 고정 Google Chrome `154.0.8037.98`에서 18개 case·73개 node를 DPR 1·2로 관찰했다. Rust 통합 비교는 여섯 runtime profile 각각에서 computed `align-items`·`align-self`·`align-content`와 각 node의 `x`·`y`·`width`·`height`를 비교하며 frame 허용 오차는 필드마다 `0.5 CSS px`다.
 - WPT revision과 mapped subset은 [fixture inventory](../../tests/fixtures/css/c10/flex-baseline-inventory.json)에 고정했다. WPT 원본 suite는 실행하지 않았다. 텍스트 baseline WPT는 C15 선행 범위라 제외했다.

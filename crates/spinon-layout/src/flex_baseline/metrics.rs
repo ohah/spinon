@@ -47,11 +47,18 @@ pub(super) fn item_baseline(
         if visible_children > 0 {
             return Err(unsupported(
                 node,
-                "일반 block·텍스트 baseline은 C15 line layout 전까지 지원하지 않습니다",
+                "블록 자손이 있는 문단의 기준선 전파는 지원하지 않습니다",
             ));
         }
-        // 비어 있는 Flex item은 border edge에서 baseline을 합성합니다.
-        layout.size.height
+        if let Some(lines) = tree.flex_text_baselines(node)? {
+            match kind {
+                BaselineKind::First => lines.first,
+                BaselineKind::Last => lines.last,
+            }
+        } else {
+            // 텍스트가 없는 항목만 아래쪽 테두리에서 기준선을 합성합니다.
+            layout.size.height
+        }
     };
     if baseline.is_finite() {
         Ok(baseline)

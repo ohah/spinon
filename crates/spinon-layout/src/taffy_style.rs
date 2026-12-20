@@ -137,16 +137,8 @@ pub(super) fn to_taffy_style(
     } else {
         LayoutEdges::auto()
     };
-    let align_items = if style.display == LayoutDisplay::Grid {
-        to_taffy_grid_align_items(style.align_items)
-    } else {
-        to_taffy_align_items(style.align_items)
-    };
-    let align_self = if grid_input.item.is_some() {
-        to_taffy_grid_align_self(style.align_self)
-    } else {
-        to_taffy_align_self(style.align_self)
-    };
+    let align_items = to_taffy_align_items(style.align_items);
+    let align_self = to_taffy_align_self(style.align_self);
     let style = Style {
         display: match style.display {
             LayoutDisplay::Inline => {
@@ -302,7 +294,11 @@ pub(super) fn to_taffy_style(
             .unwrap_or(AlignContent::NORMAL),
         justify_items: grid_input
             .container
-            .map(|container| to_taffy_align_items(container.justify_items))
+            .map(|container| match container.justify_items {
+                // 인라인 축 Grid 정렬은 기존 매핑을 유지합니다.
+                LayoutAlignItems::LastBaseline => AlignItems::BASELINE,
+                value => to_taffy_align_items(value),
+            })
             .unwrap_or(AlignItems::NORMAL),
         justify_self: to_taffy_justify_self(style.justify_self, item_is_replaced),
         justify_content: if intrinsic_grid_normal_justification {
@@ -428,20 +424,12 @@ fn to_taffy_align_items(value: LayoutAlignItems) -> AlignItems {
         LayoutAlignItems::FlexStart => AlignItems::FLEX_START,
         LayoutAlignItems::FlexEnd => AlignItems::FLEX_END,
         LayoutAlignItems::Center => AlignItems::CENTER,
-        // Taffy 0.15는 row first-baseline 알고리즘을 제공합니다. 레이아웃 후 어댑터에서
-        // first/last 그룹을 분리하고 last baseline 위치를 보정합니다.
-        LayoutAlignItems::FirstBaseline | LayoutAlignItems::LastBaseline => AlignItems::BASELINE,
+        LayoutAlignItems::FirstBaseline => AlignItems::BASELINE,
+        LayoutAlignItems::LastBaseline => AlignItems::LAST_BASELINE,
         LayoutAlignItems::Position { position, safety } => AlignItems {
             keyword: to_taffy_item_alignment_keyword(position),
             safety: to_taffy_alignment_safety(safety),
         },
-    }
-}
-
-fn to_taffy_grid_align_items(value: LayoutAlignItems) -> AlignItems {
-    match value {
-        LayoutAlignItems::LastBaseline => AlignItems::LAST_BASELINE,
-        _ => to_taffy_align_items(value),
     }
 }
 
@@ -452,7 +440,8 @@ fn to_taffy_align_self(value: LayoutAlignSelf) -> Option<AlignSelf> {
         LayoutAlignSelf::FlexStart => Some(AlignSelf::FLEX_START),
         LayoutAlignSelf::FlexEnd => Some(AlignSelf::FLEX_END),
         LayoutAlignSelf::Center => Some(AlignSelf::CENTER),
-        LayoutAlignSelf::FirstBaseline | LayoutAlignSelf::LastBaseline => Some(AlignSelf::BASELINE),
+        LayoutAlignSelf::FirstBaseline => Some(AlignSelf::BASELINE),
+        LayoutAlignSelf::LastBaseline => Some(AlignSelf::LAST_BASELINE),
         LayoutAlignSelf::Position { position, safety } => Some(AlignSelf {
             keyword: to_taffy_item_alignment_keyword(position),
             safety: to_taffy_alignment_safety(safety),
@@ -460,18 +449,11 @@ fn to_taffy_align_self(value: LayoutAlignSelf) -> Option<AlignSelf> {
     }
 }
 
-fn to_taffy_grid_align_self(value: LayoutAlignSelf) -> Option<AlignSelf> {
-    match value {
-        LayoutAlignSelf::LastBaseline => Some(AlignSelf::LAST_BASELINE),
-        _ => to_taffy_align_self(value),
-    }
-}
-
 fn to_taffy_justify_self(value: LayoutAlignSelf, item_is_replaced: bool) -> Option<AlignSelf> {
     match value {
         LayoutAlignSelf::Auto if item_is_replaced => Some(AlignSelf::START),
         LayoutAlignSelf::Auto => None,
-        value => to_taffy_grid_align_self(value),
+        value => to_taffy_align_self(value),
     }
 }
 

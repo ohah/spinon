@@ -3,17 +3,11 @@ use std::collections::BTreeMap;
 use spinon_core::NodeId;
 
 use crate::{
-    FlexDirection, FlexWrap, LayoutAlignContent, LayoutCssMathProperty, LayoutError, LayoutInput,
+    FlexDirection, FlexWrap, LayoutCssMathProperty, LayoutError, LayoutInput,
     LayoutLengthPercentage, LayoutStyle, calc_tree::CalcLayoutTree,
 };
 
 use super::{FlexLine, GEOMETRY_EPSILON};
-
-#[derive(Clone, Copy, Debug)]
-pub(super) struct LineBounds {
-    pub(super) start: f32,
-    pub(super) end: f32,
-}
 
 #[derive(Clone, Copy)]
 enum SameMainDisposition {
@@ -251,167 +245,9 @@ fn same_main_disposition(
     }
 }
 
-pub(super) fn bounds(
-    parent: NodeId,
-    lines: &[FlexLine],
-    parent_style: LayoutStyle,
-    input: &LayoutInput,
-    tree: &CalcLayoutTree,
-) -> Result<Vec<LineBounds>, LayoutError> {
-    if lines.is_empty() {
-        return Ok(Vec::new());
-    }
-
-    let parent_layout = tree
-        .layout_for(parent)
-        .ok_or(LayoutError::MissingComputedLayout(parent))?;
-    let content_start = parent_layout.border.top + parent_layout.padding.top;
-    let content_end =
-        parent_layout.size.height - parent_layout.border.bottom - parent_layout.padding.bottom;
-    if !content_start.is_finite() || !content_end.is_finite() || content_end < content_start {
-        return Err(unsupported(
-            parent,
-            "Flex content cross-axis 경계를 계산할 수 없습니다",
-        ));
-    }
-
-    // Flexbox는 줄이 하나뿐이면 container의 inner cross 크기 전체를 사용합니다.
-    if parent_style.flex_wrap == FlexWrap::NoWrap || lines.len() == 1 {
-        return Ok(vec![LineBounds {
-            start: content_start,
-            end: content_end,
-        }]);
-    }
-
-    let mut result = Vec::with_capacity(lines.len());
-    for line in lines {
-        let mut start = f32::INFINITY;
-        let mut end = f32::NEG_INFINITY;
-        for child in &line.items {
-            let layout = tree
-                .layout_for(*child)
-                .ok_or(LayoutError::MissingComputedLayout(*child))?;
-            finite_margin(parent, layout.margin.top)?;
-            finite_margin(parent, layout.margin.bottom)?;
-            start = start.min(layout.location.y - layout.margin.top);
-            end = end.max(layout.location.y + layout.size.height + layout.margin.bottom);
-        }
-        if !start.is_finite() || !end.is_finite() || end < start {
-            return Err(unsupported(
-                parent,
-                "wrapped line의 cross-axis 경계를 계산할 수 없습니다",
-            ));
-        }
-        result.push(LineBounds { start, end });
-    }
-
-    if matches!(
-        parent_style
-            .align_content
-            .unwrap_or(LayoutAlignContent::Normal),
-        LayoutAlignContent::Normal | LayoutAlignContent::Stretch
-    ) {
-        let gap = resolve_row_gap(parent, parent_style.gap.row, input, tree)?;
-        let occupied = result
-            .iter()
-            .map(|bounds| bounds.end - bounds.start)
-            .sum::<f32>()
-            + gap * result.len().saturating_sub(1) as f32;
-        let content_size = content_end - content_start;
-        let extra = (content_size - occupied).max(0.0) / result.len() as f32;
-        if !extra.is_finite() {
-            return Err(unsupported(
-                parent,
-                "stretch line 확장값이 유한하지 않습니다",
-            ));
-        }
-        for bounds in &mut result {
-            if parent_style.flex_wrap == FlexWrap::WrapReverse {
-                bounds.start -= extra;
-            } else {
-                bounds.end += extra;
-            }
-        }
-    }
-
-    Ok(result)
-}
-
-fn resolve_row_gap(
-    parent: NodeId,
-    gap: LayoutLengthPercentage,
-    input: &LayoutInput,
-    tree: &CalcLayoutTree,
-) -> Result<f32, LayoutError> {
-    let layout = tree
-        .layout_for(parent)
-        .ok_or(LayoutError::MissingComputedLayout(parent))?;
-    let basis = layout.size.height
-        - layout.border.top
-        - layout.border.bottom
-        - layout.padding.top
-        - layout.padding.bottom;
-    let value = match gap {
-        LayoutLengthPercentage::LengthPx(value) => value,
-        LayoutLengthPercentage::Percentage(fraction) => basis * fraction,
-        LayoutLengthPercentage::Calc(id) => {
-            let value = input.css_math.iter().find(|value| value.id == id).ok_or(
-                LayoutError::MissingCssMath {
-                    node: parent,
-                    property: "row-gap",
-                    id,
-                },
-            )?;
-            if value.property != LayoutCssMathProperty::RowGap || value.node_id != parent {
-                return Err(LayoutError::CssMathBindingMismatch {
-                    node: parent,
-                    property: "row-gap",
-                    id,
-                });
-            }
-            value.resolve(basis).map_err(|reason| value.error(reason))?
-        }
-        LayoutLengthPercentage::Auto => {
-            return Err(unsupported(parent, "row-gap은 auto일 수 없습니다"));
-        }
-    };
-    if value.is_finite() && value >= 0.0 {
-        Ok(value)
-    } else {
-        Err(unsupported(
-            parent,
-            "row-gap이 유한한 0 이상 CSS px가 아닙니다",
-        ))
-    }
-}
-
-pub(super) fn cross_margins(
-    parent: NodeId,
-    child: NodeId,
-    tree: &CalcLayoutTree,
-) -> Result<(f32, f32), LayoutError> {
-    let layout = tree
-        .layout_for(child)
-        .ok_or(LayoutError::MissingComputedLayout(child))?;
-    finite_margin(parent, layout.margin.top)?;
-    finite_margin(parent, layout.margin.bottom)?;
-    Ok((layout.margin.top, layout.margin.bottom))
-}
-
 pub(super) fn has_cross_axis_auto_margin(style: LayoutStyle) -> bool {
     matches!(style.margin.top, LayoutLengthPercentage::Auto)
         || matches!(style.margin.bottom, LayoutLengthPercentage::Auto)
-}
-
-fn finite_margin(parent: NodeId, margin: f32) -> Result<(), LayoutError> {
-    if margin.is_finite() {
-        Ok(())
-    } else {
-        Err(unsupported(
-            parent,
-            "cross-axis used margin이 유한하지 않습니다",
-        ))
-    }
 }
 
 fn unsupported(node: NodeId, reason: &'static str) -> LayoutError {

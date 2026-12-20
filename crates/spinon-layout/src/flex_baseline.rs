@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use spinon_core::NodeId;
 
 use crate::{
-    FlexDirection, FlexWrap, LayoutAlignContent, LayoutAlignItems, LayoutAlignSelf, LayoutDisplay,
+    FlexDirection, LayoutAlignContent, LayoutAlignItems, LayoutAlignSelf, LayoutDisplay,
     LayoutError, LayoutInput, LayoutStyle, TextDirection, calc_tree::CalcLayoutTree,
 };
 
@@ -29,21 +29,13 @@ pub(super) struct FlexLine {
     pub(super) items: Vec<NodeId>,
 }
 
-struct BaselineAlignmentContext<'a> {
-    input: &'a LayoutInput,
-    index: &'a BTreeMap<NodeId, usize>,
-    tree: &'a mut CalcLayoutTree,
-    metrics: &'a mut BTreeMap<NodeId, BaselineMetrics>,
-    measuring: &'a mut BTreeSet<NodeId>,
-}
-
-/// Taffy가 제공하는 row first-baseline 정렬을 바탕으로 first/last 그룹을 따로 계산하고
-/// 보정한 border-box 위치를 결과에 반영합니다.
-pub(super) fn apply(
+/// 줄 높이와 항목의 위치는 Taffy가 한 번 계산합니다. 여기서는 허용된 입력과
+/// 최종 프레임에서 각 그룹이 공유하는 기준선만 확인합니다.
+pub(super) fn validate(
     input: &LayoutInput,
     index: &BTreeMap<NodeId, usize>,
     postorder: &[NodeId],
-    tree: &mut CalcLayoutTree,
+    tree: &CalcLayoutTree,
 ) -> Result<(), LayoutError> {
     validate_baseline_content_alignment(input, index)?;
 
@@ -73,25 +65,37 @@ pub(super) fn apply(
         }
 
         let flex_lines = lines::collect(*parent, input, index, tree)?;
-        let line_bounds = lines::bounds(*parent, &flex_lines, parent_style, input, tree)?;
-        let mut context = BaselineAlignmentContext {
-            input,
-            index,
-            tree,
-            metrics: &mut metrics,
-            measuring: &mut measuring,
-        };
-        for (line, bounds) in flex_lines.iter().zip(line_bounds) {
-            for kind in [BaselineKind::First, BaselineKind::Last] {
-                let items = baseline_group(line, kind, parent_style, input, index);
-                align_group(
-                    *parent,
-                    &items,
+        for line in &flex_lines {
+            let mut expected = [None::<f32>; 2];
+            for child in &line.items {
+                let style = input.nodes[index[child]].style;
+                let Some(kind) = effective_baseline_kind(parent_style, style) else {
+                    continue;
+                };
+                if lines::has_cross_axis_auto_margin(style) {
+                    continue;
+                }
+                let layout = tree
+                    .layout_for(*child)
+                    .ok_or(LayoutError::MissingComputedLayout(*child))?;
+                let offset = metrics::item_baseline(
+                    *child,
                     kind,
-                    bounds,
-                    parent_style.flex_wrap == FlexWrap::WrapReverse,
-                    &mut context,
+                    input,
+                    index,
+                    tree,
+                    &mut metrics,
+                    &mut measuring,
                 )?;
+                let baseline = layout.location.y + offset;
+                let group = usize::from(kind == BaselineKind::Last);
+                let target = expected[group].get_or_insert(baseline);
+                if !baseline.is_finite() || (baseline - *target).abs() > GEOMETRY_EPSILON {
+                    return Err(unsupported(
+                        *parent,
+                        "같은 Flex 그룹의 기준선 좌표가 다릅니다",
+                    ));
+                }
             }
         }
     }
@@ -147,6 +151,7 @@ fn validate_baseline_content_alignment(
                 input.nodes[index[descendant]].style.display != LayoutDisplay::None
             });
             if has_visible_children
+                || input.text_paragraphs.contains_key(child)
                 || matches!(child_node.style.width, crate::LayoutDimension::Auto)
                 || matches!(child_node.style.height, crate::LayoutDimension::Auto)
             {
@@ -172,100 +177,6 @@ fn has_baseline_participant(
             && effective_baseline_kind(parent_style, style).is_some()
             && !lines::has_cross_axis_auto_margin(style)
     })
-}
-
-fn baseline_group(
-    line: &FlexLine,
-    kind: BaselineKind,
-    parent_style: LayoutStyle,
-    input: &LayoutInput,
-    index: &BTreeMap<NodeId, usize>,
-) -> Vec<NodeId> {
-    line.items
-        .iter()
-        .copied()
-        .filter(|child| {
-            let style = input.nodes[index[child]].style;
-            style.display != LayoutDisplay::None
-                && effective_baseline_kind(parent_style, style) == Some(kind)
-                && !lines::has_cross_axis_auto_margin(style)
-        })
-        .collect()
-}
-
-fn align_group(
-    parent: NodeId,
-    items: &[NodeId],
-    kind: BaselineKind,
-    bounds: lines::LineBounds,
-    wrap_reverse: bool,
-    context: &mut BaselineAlignmentContext<'_>,
-) -> Result<(), LayoutError> {
-    if items.is_empty() {
-        return Ok(());
-    }
-
-    let mut entries = Vec::with_capacity(items.len());
-    for child in items {
-        let layout = context
-            .tree
-            .layout_for(*child)
-            .ok_or(LayoutError::MissingComputedLayout(*child))?;
-        let baseline = metrics::item_baseline(
-            *child,
-            kind,
-            context.input,
-            context.index,
-            context.tree,
-            context.metrics,
-            context.measuring,
-        )?;
-        let (margin_start, margin_end) = lines::cross_margins(parent, *child, context.tree)?;
-        entries.push((*child, layout, baseline, margin_start, margin_end));
-    }
-
-    // 참여자가 하나뿐이면 해당 first/last 값의 flex-start/flex-end fallback을 사용합니다.
-    let use_cross_start = (kind == BaselineKind::First) != wrap_reverse;
-    if entries.len() == 1 {
-        let (child, layout, _, margin_start, margin_end) = entries[0];
-        let desired_y = if use_cross_start {
-            bounds.start + margin_start
-        } else {
-            bounds.end - margin_end - layout.size.height
-        };
-        return context.tree.shift_y(child, desired_y - layout.location.y);
-    }
-
-    // First baseline 그룹은 flex-start, last baseline 그룹은 flex-end에 둡니다.
-    // wrap-reverse는 물리적 edge만 뒤집고 그룹 구성은 바꾸지 않습니다.
-    let target = if use_cross_start {
-        bounds.start
-            + entries
-                .iter()
-                .map(|(_, _, baseline, margin_start, _)| baseline + margin_start)
-                .fold(f32::NEG_INFINITY, f32::max)
-    } else {
-        bounds.end
-            - entries
-                .iter()
-                .map(|(_, layout, baseline, _, margin_end)| {
-                    layout.size.height + margin_end - baseline
-                })
-                .fold(f32::NEG_INFINITY, f32::max)
-    };
-    if !target.is_finite() {
-        return Err(unsupported(
-            parent,
-            "baseline target가 유한한 CSS 좌표가 아닙니다",
-        ));
-    }
-
-    for (child, layout, baseline, _, _) in entries {
-        context
-            .tree
-            .shift_y(child, target - baseline - layout.location.y)?;
-    }
-    Ok(())
 }
 
 pub(super) fn effective_baseline_kind(

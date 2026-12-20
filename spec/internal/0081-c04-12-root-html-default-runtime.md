@@ -40,6 +40,10 @@
 - 접히는 공백과 숨긴 항목은 상자를 만들지 않는다. 보이는 컨테이너 바로 아래에서 공백 외의 텍스트를 발견하면 `unsupported_root_html_flex_text_item`으로 장면을 거부한다. 글자는 블록 항목 안에 넣는다. 보존 공백, 세로 쓰기, Grid의 직접 항목인 Flex, Grid 항목의 0이 아닌 `order`도 이 경로에서 지원하지 않는다.
 - [화면과 배치 기준](evidence/root-html-flex/README.md)은 정해진 항목의 좌표, 색, 그리기 순서와 지점별 대상을 확인한다. 모든 정렬 값, 기준선, 양방향 텍스트 배치, 익명 텍스트 항목과 일반적인 Grid 조합은 이 범위에 포함하지 않는다.
 
+### Flex 항목의 문단 정렬
+
+일반 블록 항목 안에 여러 줄이 있을 때 `align-items:baseline`은 첫 줄, `align-items:last baseline`은 마지막 줄을 맞춘다. 항목마다 `align-self`로 다르게 지정할 수 있다. [문단의 기준선 계산과 오류](0053-c10-3-4-flex-baseline.md) 및 [시스템 글꼴로 렌더링한 화면](evidence/flex-text-baseline/README.md)을 참고한다. 익명 텍스트 항목과 블록 자손을 거치는 기준선 전파는 이 범위에서 제외한다.
+
 ### 일반 블록의 실선
 
 기본 HTML의 `display:block` 상자는 배치한 테두리 상자 안에 배경을 그리고 네 변을 그린다. 예를 들어 `<div style="border:4px solid #244878;border-width:4px 8px 12px 16px;padding:8px">내용</div>`의 직접 문단은 상자 왼쪽에서 24px, 위에서 12px 안쪽에 놓인다. 블록 사이에 끼어 있는 글자는 배치된 조각의 좌표를 유지한다.

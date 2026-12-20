@@ -464,7 +464,7 @@ fn compute_tree(
     if let Some(error) = tree.take_calc_error() {
         return Err(error);
     }
-    flex_baseline::apply(input, index, postorder, &mut tree)?;
+    flex_baseline::validate(input, index, postorder, &tree)?;
     Ok(tree)
 }
 

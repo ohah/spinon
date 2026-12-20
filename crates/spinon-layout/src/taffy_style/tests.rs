@@ -4,10 +4,7 @@ use taffy::style::{
 
 use crate::{ItemAlignmentPosition, LayoutAlignItems, LayoutAlignSelf};
 
-use super::{
-    to_taffy_align_items, to_taffy_grid_align_items, to_taffy_grid_align_self,
-    to_taffy_justify_self,
-};
+use super::{to_taffy_align_items, to_taffy_align_self, to_taffy_justify_self};
 
 #[test]
 fn align_items_preserves_normal_and_stretch_keywords() {
@@ -22,17 +19,17 @@ fn align_items_preserves_normal_and_stretch_keywords() {
 }
 
 #[test]
-fn last_baseline_marker_is_limited_to_grid_alignment_mapping() {
+fn first_and_last_baselines_stay_distinct_for_flex_and_grid() {
     assert_eq!(
-        to_taffy_align_items(LayoutAlignItems::LastBaseline),
+        to_taffy_align_items(LayoutAlignItems::FirstBaseline),
         AlignItems::BASELINE
     );
     assert_eq!(
-        to_taffy_grid_align_items(LayoutAlignItems::LastBaseline),
+        to_taffy_align_items(LayoutAlignItems::LastBaseline),
         AlignItems::LAST_BASELINE
     );
     assert_eq!(
-        to_taffy_grid_align_self(LayoutAlignSelf::LastBaseline),
+        to_taffy_align_self(LayoutAlignSelf::LastBaseline),
         Some(AlignItems::LAST_BASELINE)
     );
 }
