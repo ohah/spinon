@@ -1,7 +1,7 @@
 use serde_json::Value;
 
 use super::{
-    BTreeMap, ERR_LAYOUT, NodeId, RuntimeGpuHost, RuntimeRenderSnapshot, frame,
+    BTreeMap, ERR_LAYOUT, NodeId, RuntimeGpuHost, RuntimeRenderSnapshot, StickyScene, frame,
     sticky_fixture_node_ids, transition,
 };
 
@@ -18,6 +18,9 @@ const LEFT: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-left.json");
 const RIGHT: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-right.json");
+
+const NESTED: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-nested.json");
 
 type Failure = (i32, String);
 
@@ -72,48 +75,53 @@ impl RuntimeGpuHost {
         )
     }
 
-    pub(super) fn c125_siblings(&self, timeout: u64) -> Result<RuntimeRenderSnapshot, Failure> {
-        self.compare_sticky_scene(
-            timeout,
-            "globalThis.spinonC125AddStickySibling();",
-            SIBLINGS,
-            &["child", "grandchild", "sibling", "second", "second-child"],
-            (17, 10, 9),
-            Axes::Vertical,
-        )
-    }
-
-    pub(super) fn c125_bottom(&self, timeout: u64) -> Result<RuntimeRenderSnapshot, Failure> {
-        self.compare_sticky_scene(
-            timeout,
-            "globalThis.spinonC125SetBottom();",
-            BOTTOM,
-            &["child", "grandchild", "sibling", "spacer"],
-            (14, 9, 8),
-            Axes::Vertical,
-        )
-    }
-
-    pub(super) fn c125_left(&self, timeout: u64) -> Result<RuntimeRenderSnapshot, Failure> {
-        self.compare_sticky_scene(
-            timeout,
-            "globalThis.spinonC125SetLeft();",
-            LEFT,
-            &["child", "grandchild", "sibling"],
-            (16, 15, 7),
-            Axes::Both,
-        )
-    }
-
-    pub(super) fn c125_right(&self, timeout: u64) -> Result<RuntimeRenderSnapshot, Failure> {
-        self.compare_sticky_scene(
-            timeout,
-            "globalThis.spinonC125SetRight();",
-            RIGHT,
-            &["child", "grandchild", "sibling"],
-            (16, 15, 7),
-            Axes::Both,
-        )
+    pub(super) fn c125_scene_with_descendants(
+        &self,
+        scene: StickyScene,
+        descendants: RuntimeRenderSnapshot,
+        timeout: u64,
+    ) -> Result<RuntimeRenderSnapshot, Failure> {
+        let extra = &["child", "grandchild", "sibling"][..];
+        let (script, reference, nodes, counts, axes) = match scene {
+            StickyScene::Base => return Err(invalid()),
+            StickyScene::Descendants => return Ok(descendants),
+            StickyScene::Siblings => (
+                "globalThis.spinonC125AddStickySibling();",
+                SIBLINGS,
+                &["child", "grandchild", "sibling", "second", "second-child"][..],
+                (17, 10, 9),
+                Axes::Vertical,
+            ),
+            StickyScene::Bottom => (
+                "globalThis.spinonC125SetBottom();",
+                BOTTOM,
+                &["child", "grandchild", "sibling", "spacer"][..],
+                (14, 9, 8),
+                Axes::Vertical,
+            ),
+            StickyScene::Left => (
+                "globalThis.spinonC125SetLeft();",
+                LEFT,
+                extra,
+                (16, 15, 7),
+                Axes::Both,
+            ),
+            StickyScene::Right => (
+                "globalThis.spinonC125SetRight();",
+                RIGHT,
+                extra,
+                (16, 15, 7),
+                Axes::Both,
+            ),
+            StickyScene::Nested => (
+                "globalThis.spinonC125SetNested();",
+                NESTED,
+                extra,
+                (23, 18, 7),
+                Axes::Vertical,
+            ),
+        };
+        self.compare_sticky_scene(timeout, script, reference, nodes, counts, axes)
     }
 
     fn compare_sticky_scene(

@@ -17,6 +17,7 @@ pub(in crate::runtime_gpu) enum StickyScene {
     Bottom,
     Left,
     Right,
+    Nested,
 }
 
 impl RuntimeGpuHost {
@@ -235,25 +236,11 @@ impl RuntimeGpuHost {
             ));
         }
 
-        let final_scene = match scene {
-            StickyScene::Base => content_edge_end.clone(),
-            StickyScene::Descendants => self.c125_descendants(layout_timeout_millis)?,
-            StickyScene::Left => {
-                self.c125_descendants(layout_timeout_millis)?;
-                self.c125_left(layout_timeout_millis)?
-            }
-            StickyScene::Right => {
-                self.c125_descendants(layout_timeout_millis)?;
-                self.c125_right(layout_timeout_millis)?
-            }
-            StickyScene::Bottom => {
-                self.c125_descendants(layout_timeout_millis)?;
-                self.c125_bottom(layout_timeout_millis)?
-            }
-            StickyScene::Siblings => {
-                self.c125_descendants(layout_timeout_millis)?;
-                self.c125_siblings(layout_timeout_millis)?
-            }
+        let final_scene = if scene == StickyScene::Base {
+            content_edge_end.clone()
+        } else {
+            let descendants = self.c125_descendants(layout_timeout_millis)?;
+            self.c125_scene_with_descendants(scene, descendants, layout_timeout_millis)?
         };
         self.publish_c13_2_scroll_snapshot(final_scene.clone())?;
         let report = serde_json::json!({
@@ -287,6 +274,7 @@ impl RuntimeGpuHost {
             "nearest_scroll_owner": inner.to_string(),
             "left_matrix": if scene == StickyScene::Left { "passed" } else { "skipped" },
             "right_matrix": if scene == StickyScene::Right { "passed" } else { "skipped" },
+            "nested_matrix": if scene == StickyScene::Nested { "passed" } else { "skipped" },
             "bottom_matrix": if scene == StickyScene::Bottom { "passed" } else { "skipped" },
             "sibling_matrix": if scene == StickyScene::Siblings { "passed" } else { "skipped" },
             "descendant_matrix": if scene != StickyScene::Base { "passed" } else { "skipped" },

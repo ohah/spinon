@@ -96,6 +96,16 @@ globalThis.spinonC125SetBottom = function () {
   c125Nodes.section.insertBefore(spacer, c125Nodes.sticky);
   return { nodeCount: Object.keys(c125Nodes).length };
 };
+globalThis.spinonC125SetNested = function () {
+  const setStyle = (id, style) => c125Nodes[id].setAttribute('style', 'box-sizing:border-box;' + style);
+  html.setAttribute('style', 'box-sizing:border-box;display:block;width:360px;height:260px;margin:0;overflow:hidden;background-color:#000');
+  setStyle('sticky', 'position:sticky;top:8px;width:130px;height:80px;overflow:clip;background-color:#db3344');
+  setStyle('child', 'position:sticky;top:28px;width:156px;height:26px;overflow:clip;background-color:#249b75');
+  setStyle('grandchild', 'position:relative;left:96px;top:6px;width:56px;height:30px;background-color:#3355dd');
+  setStyle('sibling', 'width:120px;height:14px;background-color:#ffb833');
+  return { nodeCount: Object.keys(c125Nodes).length };
+};
+
 function c125SetHorizontal(right) {
   const setStyle = (id, style) => c125Nodes[id].setAttribute('style', 'box-sizing:border-box;' + style);
   html.setAttribute('style', 'box-sizing:border-box;display:block;width:360px;height:260px;margin:0;overflow:hidden;' +

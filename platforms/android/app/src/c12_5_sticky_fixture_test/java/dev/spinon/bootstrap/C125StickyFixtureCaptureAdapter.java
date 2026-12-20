@@ -39,6 +39,10 @@ final class C125StickyFixtureCaptureAdapter {
             new SurfaceViewPixelCapture.Sample("right-grandchild", 221, 130),
             new SurfaceViewPixelCapture.Sample("right-sticky", 245, 130));
 
+    private static final List<SurfaceViewPixelCapture.Sample> NESTED = List.of(
+            new SurfaceViewPixelCapture.Sample("nested-grandchild", 151, 124),
+            new SurfaceViewPixelCapture.Sample("nested-sticky", 151, 141));
+
     private C125StickyFixtureCaptureAdapter() {}
 
     static void request(
@@ -52,6 +56,7 @@ final class C125StickyFixtureCaptureAdapter {
             boolean bottom,
             boolean left,
             boolean right,
+            boolean nested,
             String drawReport,
             long generation,
             long presentationSequence,
@@ -60,11 +65,11 @@ final class C125StickyFixtureCaptureAdapter {
             BooleanSupplier sourceIsCurrent,
             Consumer<String> status
     ) {
-        List<SurfaceViewPixelCapture.Sample> samples = right ? RIGHT : left ? LEFT
+        List<SurfaceViewPixelCapture.Sample> samples = nested ? NESTED : right ? RIGHT : left ? LEFT
                 : bottom ? BOTTOM : siblings ? SIBLINGS : descendants ? DESCENDANTS : SAMPLES;
-        String boxes = bottom ? "17" : siblings ? "18" : (descendants || left || right) ? "16" : "13";
-        String revision = (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5";
-        String offset = right ? "140,0" : left ? "112,0" : (siblings || bottom) ? "0,96" : descendants ? "0,160" : "0,212";
+        String boxes = bottom ? "17" : siblings ? "18" : (descendants || left || right || nested) ? "16" : "13";
+        String revision = nested ? "22" : (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5";
+        String offset = right ? "140,0" : left ? "112,0" : (siblings || bottom || nested) ? "0,96" : descendants ? "0,160" : "0,212";
         String drawGeneration = field(drawReport, "generation=");
         String scrollRevision = field(drawReport, "scroll_state_revision=");
         String reportedSurface = field(drawReport, "surface_texture=");
@@ -153,8 +158,10 @@ final class C125StickyFixtureCaptureAdapter {
         if ("section-at-content-edge".equals(id)) return new int[]{245, 245, 245, 255};
         if ("sticky-second".equals(id)) return new int[]{112, 36, 190, 255};
         if ("sticky-second-child".equals(id)) return new int[]{18, 170, 136, 255};
-        if ("sticky-grandchild".equals(id) || "bottom-grandchild".equals(id) || "left-grandchild".equals(id) || "right-grandchild".equals(id)) return new int[]{51, 85, 221, 255};
-        if ("sticky-parent".equals(id) || "bottom-sticky".equals(id) || "left-sticky".equals(id) || "right-sticky".equals(id)) return new int[]{219, 51, 68, 255};
+        if ("sticky-grandchild".equals(id) || "bottom-grandchild".equals(id) || "left-grandchild".equals(id) || "right-grandchild".equals(id)
+                || "nested-grandchild".equals(id)) return new int[]{51, 85, 221, 255};
+        if ("sticky-parent".equals(id) || "bottom-sticky".equals(id) || "left-sticky".equals(id) || "right-sticky".equals(id)
+                || "nested-sticky".equals(id)) return new int[]{219, 51, 68, 255};
         if ("section-after".equals(id)) return new int[]{204, 221, 238, 255};
         return null;
     }

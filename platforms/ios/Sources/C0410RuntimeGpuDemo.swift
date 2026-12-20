@@ -12124,11 +12124,17 @@ private enum C125MetalPixelRun {
     static let bottom = ProcessInfo.processInfo.arguments.contains("--spinon-c125-bottom")
     static let left = ProcessInfo.processInfo.arguments.contains("--spinon-c125-left")
     static let right = ProcessInfo.processInfo.arguments.contains("--spinon-c125-right")
-    static let selectedCount = [descendants, siblings, bottom, left, right].filter { $0 }.count
-    static let revision = (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
-    static let offset = right ? "140,0" : left ? "112,0" : (siblings || bottom) ? "0,96" : descendants ? "0,160" : "0,212"
-    static let boxes = bottom ? "17" : siblings ? "18" : (descendants || left || right) ? "16" : "13"
-    static let fixedSamples: [C125MetalPixelSample] = right ? [
+    static let nested = ProcessInfo.processInfo.arguments.contains("--spinon-c125-nested")
+    static let selectedCount = [descendants, siblings, bottom, left, right, nested].filter { $0 }.count
+    static let revision = nested ? "22" : (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
+    static let offset = right ? "140,0" : left ? "112,0" : (siblings || bottom || nested) ? "0,96" : descendants ? "0,160" : "0,212"
+    static let boxes = bottom ? "17" : siblings ? "18" : (descendants || left || right || nested) ? "16" : "13"
+    static let fixedSamples: [C125MetalPixelSample] = nested ? [
+        C125MetalPixelSample(id: "nested-grandchild", xCssPx: 151, yCssPx: 124,
+                             rgba: [51, 85, 221, 255]),
+        C125MetalPixelSample(id: "nested-sticky", xCssPx: 151, yCssPx: 141,
+                             rgba: [219, 51, 68, 255]),
+    ] : right ? [
         C125MetalPixelSample(id: "right-grandchild", xCssPx: 221, yCssPx: 130,
                              rgba: [51, 85, 221, 255]),
         C125MetalPixelSample(id: "right-sticky", xCssPx: 245, yCssPx: 130,
@@ -17848,7 +17854,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             return
         }
         let c125Options: Set<String> = c125StickyFixtureRequested
-            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left", "--spinon-c125-right"] : []
+            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left", "--spinon-c125-right", "--spinon-c125-nested"] : []
 #else
         let c125Options: Set<String> = []
 #endif
@@ -18456,7 +18462,8 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
             result = SpinonRunner.evalRuntimeGpuC12_5StickyFixture(
                 handle, descendants: C125MetalPixelRun.descendants, siblings: C125MetalPixelRun.siblings,
-                bottom: C125MetalPixelRun.bottom, left: C125MetalPixelRun.left, right: C125MetalPixelRun.right)
+                bottom: C125MetalPixelRun.bottom, left: C125MetalPixelRun.left, right: C125MetalPixelRun.right,
+                nested: C125MetalPixelRun.nested)
 #else
             result = nil
 #endif
@@ -18634,6 +18641,10 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 postStatus("실패 · C12.5 오른쪽 고정 비교 결과 누락")
                 return
             }
+            guard !C125MetalPixelRun.nested || report.contains("\"nested_matrix\":\"passed\"") else {
+                postStatus("실패 · C12.5 중첩 고정 비교 결과 누락")
+                return
+            }
             guard !C125MetalPixelRun.bottom || report.contains("\"bottom_matrix\":\"passed\"") else {
                 postStatus("실패 · C12.5 하단 고정 비교 결과 누락")
                 return
@@ -18641,6 +18652,9 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             guard C125MetalPixelRun.selectedCount == 0 || report.contains("\"descendant_matrix\":\"passed\"") else {
                 postStatus("실패 · C12.5 sticky 자손 비교 결과 누락")
                 return
+            }
+            if C125MetalPixelRun.nested {
+                log("SPINON_C125_NESTED nested_matrix=passed descendant_matrix=passed")
             }
             stateLock.lock()
             c125StickyGeometryAssertionsPassed = true

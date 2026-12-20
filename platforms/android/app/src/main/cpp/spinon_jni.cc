@@ -1612,14 +1612,15 @@ Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeEvalC132ScrollFixture(
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeEvalC125StickyFixture(
     JNIEnv *env, jclass, jlong host_handle, jboolean descendants, jboolean siblings,
-    jboolean bottom, jboolean left, jboolean right) {
+    jboolean bottom, jboolean left, jboolean right, jboolean nested) {
   auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(
       static_cast<uintptr_t>(host_handle));
 #if defined(SPINON_ENABLE_C125_STICKY_FIXTURE_TEST) && \
     SPINON_ENABLE_C125_STICKY_FIXTURE_TEST
   std::array<char, 32768> output{};
   const auto evaluate =
-      right ? spinon_runtime_gpu_host_eval_c12_5_sticky_right_fixture
+      nested ? spinon_runtime_gpu_host_eval_c12_5_sticky_nested_fixture
+      : right ? spinon_runtime_gpu_host_eval_c12_5_sticky_right_fixture
       : left ? spinon_runtime_gpu_host_eval_c12_5_sticky_left_fixture
       : bottom ? spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture
       : siblings ? spinon_runtime_gpu_host_eval_c12_5_sticky_siblings_fixture
@@ -1642,6 +1643,7 @@ Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeEvalC125StickyFixture(
   (void)bottom;
   (void)left;
   (void)right;
+  (void)nested;
   return ToByteArray(env, "status=-1 C12.5 fixture-test feature is off");
 #endif
 }

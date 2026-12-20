@@ -150,6 +150,26 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_c12_5_sticky_right_fixture
     )
 }
 
+#[unsafe(no_mangle)]
+/// C12.5 중첩 고정 블록의 이동과 입력 대상을 검사한 뒤 마지막 장면을 그립니다.
+///
+/// # Safety
+/// 호스트의 수명·단독 호출 조건과 출력 버퍼의 쓰기 조건은 기존 C12.5 호출과 같습니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_c12_5_sticky_nested_fixture(
+    host: *mut SpinonRuntimeGpuHost,
+    layout_timeout_millis: u64,
+    output: *mut c_char,
+    output_capacity: usize,
+) -> i32 {
+    eval_sticky(
+        host,
+        layout_timeout_millis,
+        output,
+        output_capacity,
+        StickyScene::Nested,
+    )
+}
+
 fn eval_sticky(
     host: *mut SpinonRuntimeGpuHost,
     layout_timeout_millis: u64,
@@ -252,6 +272,7 @@ mod tests {
                 super::spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture,
                 super::spinon_runtime_gpu_host_eval_c12_5_sticky_left_fixture,
                 super::spinon_runtime_gpu_host_eval_c12_5_sticky_right_fixture,
+                super::spinon_runtime_gpu_host_eval_c12_5_sticky_nested_fixture,
             ] {
                 let status =
                     unsafe { evaluate(ptr::null_mut(), timeout, buffer.as_mut_ptr(), capacity) };

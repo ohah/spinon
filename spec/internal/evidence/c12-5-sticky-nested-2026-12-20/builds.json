@@ -1,0 +1,92 @@
+{
+  "base": "22332405802bb992bfb6fe05258dd81c25523d20",
+  "date": "2026-12-20",
+  "chrome": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "referenceSha256": "cf467e28e2bfddc341282638cbf22ba48cd2710a7baa6c8acfa4a5d44b2d18f4",
+  "android": {
+    "device": "Android API 37 ARM64 AVD",
+    "renderer": "SwiftShader",
+    "installedSha256": "92ec87bf1526832bd12935c9c3b2addca025e529800bc0e5c40a1b3d5a3e7e07",
+    "on": {
+      "sha256": "92ec87bf1526832bd12935c9c3b2addca025e529800bc0e5c40a1b3d5a3e7e07",
+      "markers": {
+        "SPINON_C125_NESTED": [
+          "classes2.dex"
+        ],
+        "spinon_runtime_gpu_host_eval_c12_5_sticky_nested_fixture": [
+          "lib/arm64-v8a/libspinon_bootstrap.so"
+        ],
+        "spinonC125SetNested": [
+          "lib/arm64-v8a/libspinon_bootstrap.so"
+        ],
+        "nested-grandchild": [
+          "classes2.dex",
+          "lib/arm64-v8a/libspinon_bootstrap.so"
+        ],
+        "spinon_c125_nested": [
+          "classes2.dex"
+        ],
+        "b2288ffe437073beafa48d9d6dabbbb4ea7ffa4c2c4a4a346c699d5248dd9284": [
+          "lib/arm64-v8a/libspinon_bootstrap.so"
+        ]
+      }
+    },
+    "off": {
+      "sha256": "32256bc3ce892bf529fb7f87b540c27b1b6bfcaafa82036f0d0e1054e0695fab",
+      "markers": {
+        "SPINON_C125_NESTED": [],
+        "spinon_runtime_gpu_host_eval_c12_5_sticky_nested_fixture": [],
+        "spinonC125SetNested": [],
+        "nested-grandchild": [],
+        "spinon_c125_nested": [],
+        "b2288ffe437073beafa48d9d6dabbbb4ea7ffa4c2c4a4a346c699d5248dd9284": []
+      }
+    }
+  },
+  "ios": {
+    "device": "iPhone 17 Pro iOS 26.2 Simulator",
+    "renderer": "Metal",
+    "installedSha256": "7dce0c05d7b65b9d40c502e80633aaac51a1572391fe2ca936a57d84560ece02",
+    "on": {
+      "sha256": "7dce0c05d7b65b9d40c502e80633aaac51a1572391fe2ca936a57d84560ece02",
+      "markers": {
+        "SPINON_C125_NESTED": [
+          "SpinonBootstrap"
+        ],
+        "spinon_runtime_gpu_host_eval_c12_5_sticky_nested_fixture": [
+          "SpinonBootstrap"
+        ],
+        "spinonC125SetNested": [
+          "SpinonBootstrap"
+        ],
+        "nested-grandchild": [
+          "SpinonBootstrap"
+        ],
+        "--spinon-c125-nested": [
+          "SpinonBootstrap"
+        ],
+        "b2288ffe437073beafa48d9d6dabbbb4ea7ffa4c2c4a4a346c699d5248dd9284": [
+          "SpinonBootstrap"
+        ]
+      }
+    },
+    "off": {
+      "sha256": "9771ad2eda2a06f85263adcef4b634e8b5d79c20ef00d31d9eff689dc82c9721",
+      "markers": {
+        "SPINON_C125_NESTED": [],
+        "spinon_runtime_gpu_host_eval_c12_5_sticky_nested_fixture": [],
+        "spinonC125SetNested": [],
+        "nested-grandchild": [],
+        "--spinon-c125-nested": [],
+        "b2288ffe437073beafa48d9d6dabbbb4ea7ffa4c2c4a4a346c699d5248dd9284": []
+      }
+    }
+  },
+  "files": {
+    "chrome.png": "718904743016b689df78a912ab3f67326b66bd90aa0e0e17b642ee73253b2cdc",
+    "android.png": "902a487dbf53bc69fba2f9bd329e2b3350868183247e8e930f15c4913b33d6a4",
+    "ios.png": "7987b36bf229902ed83b77ede9a4a46a4b35b87b1b0f023a9ba4bf89b3e6266c",
+    "android.log": "150d56db58ec6eddcee6a2e7e16e231c6db6a64b564ff3fd16161cb2a9382ab3",
+    "ios.log": "777db0c1b7e5e36a95bb09fcee19a2a01d5916ca3983d08515b4b5fab42c86e1"
+  }
+}

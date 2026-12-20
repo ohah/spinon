@@ -49,7 +49,7 @@ sticky_y = max(parent_content_top, min(normal_y, limit))
 
 배치와 그리기는 `sticky_inset`으로 방향과 값을 함께 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 접근자 `edge_padding_css_px()`와 `edge_inset_css_px()`는 선택한 쪽의 값을 반환한다. 기존 상단 전용 접근자를 대체한다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
 
-검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽 장면 중 한 번에 하나만 지정한다.
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩 장면 중 한 번에 하나만 지정한다.
 
 ### 왼쪽 고정
 
@@ -88,6 +88,8 @@ sticky_x = max(parent_content_left, min(normal_x, limit))
 [중첩 예제](../../tests/fixtures/css/c12/position-sticky-nested.html)의 부모와 자식은 같은 스크롤 조상 목록을 가진다. 고정 하위 트리의 `overflow:clip`은 스크롤 영역을 만들지 않는다. 자식은 가장 가까운 고정 조상의 누적 이동을 일반 배치 좌표와 기준 상자에 먼저 적용한다. 스크롤 영역의 기준선에 이 이동을 더하지 않는다. 다른 축으로 고정한 경우 그 축만 다시 계산한다. 자손에게는 가장 가까운 고정 조상의 최종 누적 이동을 한 번만 더한다.
 
 각 잘림은 자신을 만든 블록을 포함해 가장 가까운 고정 조상의 ID를 기록한다. 그리기와 입력 모두 해당 조상의 이동을 사용한다. 순환 참조, 관계없는 분기의 잘림, 서로 다른 스크롤 조상은 `InvalidScrollState`로 거부한다. [호스트 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/nested.rs)에서 [Chrome 23개 상태](../../tests/fixtures/css/references/c12-5-sticky-nested.json)와 두 축 조합, 중간 상대 위치 블록, 세 단계 중첩을 확인했다.
+
+검증용 `spinon_runtime_gpu_host_eval_c12_5_sticky_nested_fixture`는 다른 장면과 같은 호스트 수명, 제한 시간, 출력 버퍼와 오류 계약을 사용한다. 자손 검사 후 `spinonC125SetNested()`로 두 단계 중첩을 구성한다. Android는 `spinon_c125_nested`, iOS는 `--spinon-c125-nested`를 고정 장면 옵션과 함께 지정한다. 두 앱은 `descendant_matrix`와 `nested_matrix`가 모두 `passed`일 때만 성공 로그를 남긴다. [실행 기록과 화면](./evidence/c12-5-sticky-nested-2026-12-20/README.md)에 비교 조건과 측정 범위를 기록했다.
 
 ### 서로 겹치는 고정 블록
 
