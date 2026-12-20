@@ -12,4 +12,4 @@
 
 - [x] [자동 검사](../tools/css-reference/c12-5-sticky-right-precomparison.test.mjs)에서 기준 문서, 양쪽 경계 전후 1px, 두 축 동시 이동, 역방향·원점·재진입을 확인한다. 16개 상태마다 상자 7개와 입력 15개를 독립 계산으로 대조한다.
 - [x] [Rust 호스트](../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/horizontal.rs)에서 배치와 그리기에 같은 축을 적용한다. 오른쪽 단독 고정에 한해 왼쪽 자동 여백도 받는다. 나머지 여백과 테두리, 패딩은 0으로 제한한다. 동시 방향, 음수·비유한 길이·비율·수식, 가로 이동 범위가 없는 경우는 거부한다. 실제 스크롤과 입력 대상은 정확히, 각 상자 좌표와 크기는 0.5 CSS px 이내로 비교한다.
-- [ ] 두 앱에서 같은 상태를 재생한다. 마지막 s가 140이면 (238,137)은 손자, (239,137)은 고정 블록이다. (221,130)의 파랑과 (245,130)의 빨강을 Android PixelCopy와 iOS Metal에서 확인한다. 기본 빌드에서 검증 경로를 제외한다. 실기기, 중첩 고정, 일반 CSS 지원은 별개다.
+- [x] [모바일 비교 계획](c12-5-sticky-right-mobile.md)에 따라 [두 앱에서 같은 상태를 재생했다](../spec/internal/evidence/c12-5-sticky-right-2026-12-20/README.md). 마지막 s가 140이면 (238,137)은 손자, (239,137)은 고정 블록이다. (221,130)의 파랑과 (245,130)의 빨강을 Android PixelCopy와 iOS Metal에서 확인한다. 기본 빌드에서 검증 경로를 제외한다. 실기기, 중첩 고정, 일반 CSS 지원은 별개다.

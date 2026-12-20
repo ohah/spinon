@@ -84,5 +84,5 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 - [x] 왼쪽 고정의 [두 앱 실행과 표면 색](../spec/internal/evidence/c12-5-sticky-left-2026-12-20/README.md)을 확인했다.
 - [x] [오른쪽 고정의 브라우저 기준](c12-5-sticky-right.md)을 정했다.
 - [x] 오른쪽 고정의 시작·해제 지점과 잘림을 Rust에서 비교했다.
-- [ ] 오른쪽 고정의 양쪽 앱 실행과 표면 색을 확인한다.
+- [x] 오른쪽 고정의 [양쪽 앱 실행과 표면 색](../spec/internal/evidence/c12-5-sticky-right-2026-12-20/README.md)을 확인했다.
 - [ ] 중첩 sticky 및 별도의 스크롤 영역을 만드는 자손은 미구현이다. C12.5 전체는 미완료로 유지한다.

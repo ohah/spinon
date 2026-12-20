@@ -16,6 +16,7 @@ pub(in crate::runtime_gpu) enum StickyScene {
     Siblings,
     Bottom,
     Left,
+    Right,
 }
 
 impl RuntimeGpuHost {
@@ -241,6 +242,10 @@ impl RuntimeGpuHost {
                 self.c125_descendants(layout_timeout_millis)?;
                 self.c125_left(layout_timeout_millis)?
             }
+            StickyScene::Right => {
+                self.c125_descendants(layout_timeout_millis)?;
+                self.c125_right(layout_timeout_millis)?
+            }
             StickyScene::Bottom => {
                 self.c125_descendants(layout_timeout_millis)?;
                 self.c125_bottom(layout_timeout_millis)?
@@ -281,6 +286,7 @@ impl RuntimeGpuHost {
             },
             "nearest_scroll_owner": inner.to_string(),
             "left_matrix": if scene == StickyScene::Left { "passed" } else { "skipped" },
+            "right_matrix": if scene == StickyScene::Right { "passed" } else { "skipped" },
             "bottom_matrix": if scene == StickyScene::Bottom { "passed" } else { "skipped" },
             "sibling_matrix": if scene == StickyScene::Siblings { "passed" } else { "skipped" },
             "descendant_matrix": if scene != StickyScene::Base { "passed" } else { "skipped" },

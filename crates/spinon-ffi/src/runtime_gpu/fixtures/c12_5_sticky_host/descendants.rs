@@ -16,6 +16,8 @@ const BOTTOM: &str =
 
 const LEFT: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-left.json");
+const RIGHT: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-right.json");
 
 type Failure = (i32, String);
 
@@ -97,6 +99,17 @@ impl RuntimeGpuHost {
             timeout,
             "globalThis.spinonC125SetLeft();",
             LEFT,
+            &["child", "grandchild", "sibling"],
+            (16, 15, 7),
+            Axes::Both,
+        )
+    }
+
+    pub(super) fn c125_right(&self, timeout: u64) -> Result<RuntimeRenderSnapshot, Failure> {
+        self.compare_sticky_scene(
+            timeout,
+            "globalThis.spinonC125SetRight();",
+            RIGHT,
             &["child", "grandchild", "sibling"],
             (16, 15, 7),
             Axes::Both,
@@ -200,11 +213,11 @@ fn compare(
 
 #[cfg(test)]
 mod tests {
-    use super::{Axes, LEFT};
+    use super::{Axes, LEFT, RIGHT};
     use serde_json::{Value, json};
 
     #[test]
-    fn left_offsets_require_both_owners_and_unambiguous_axes() {
+    fn horizontal_offsets_require_both_owners_and_unambiguous_axes() {
         for sample in [
             json!({}),
             json!({"outer":0,"inner":112}),
@@ -216,17 +229,19 @@ mod tests {
         ] {
             assert!(Axes::Both.offsets(&sample).is_err());
         }
-        let data: Value = serde_json::from_str(LEFT).unwrap();
-        for state in data["states"].as_array().unwrap() {
-            assert!(Axes::Vertical.offsets(state).is_err());
+        for (reference, x) in [(LEFT, 112.), (RIGHT, 140.)] {
+            let data: Value = serde_json::from_str(reference).unwrap();
+            for state in data["states"].as_array().unwrap() {
+                assert!(Axes::Vertical.offsets(state).is_err());
+            }
+            assert_eq!(
+                Axes::Both.offsets(&data["states"][7]).unwrap(),
+                [16., 10., x, 12.]
+            );
+            assert_eq!(
+                Axes::Both.offsets(&data["states"][15]).unwrap(),
+                [0., 0., x, 0.]
+            );
         }
-        assert_eq!(
-            Axes::Both.offsets(&data["states"][7]).unwrap(),
-            [16., 10., 112., 12.]
-        );
-        assert_eq!(
-            Axes::Both.offsets(&data["states"][15]).unwrap(),
-            [0., 0., 112., 0.]
-        );
     }
 }

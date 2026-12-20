@@ -49,7 +49,7 @@ sticky_y = max(parent_content_top, min(normal_y, limit))
 
 배치와 그리기는 `sticky_inset`으로 방향과 값을 함께 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 접근자 `edge_padding_css_px()`와 `edge_inset_css_px()`는 선택한 쪽의 값을 반환한다. 기존 상단 전용 접근자를 대체한다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
 
-검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽 장면 중 한 번에 하나만 지정한다.
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽 장면 중 한 번에 하나만 지정한다.
 
 ### 왼쪽 고정
 
@@ -74,6 +74,8 @@ sticky_x = max(parent_content_left, min(normal_x, limit))
 ```
 
 왼쪽과 같은 방식으로 자손과 내부 잘림을 옮긴다. [Chrome 관측](../../tests/fixtures/css/references/c12-5-sticky-right.json)의 고정 구간은 안쪽 가로 이동량 76부터 250까지다. 왼쪽 여백이 0인 경우도 허용하며 고정 길이로 비워 둔 양수 여백은 거부한다.
+
+검증용 `spinon_runtime_gpu_host_eval_c12_5_sticky_right_fixture`의 호스트, 제한 시간, 출력 버퍼와 오류 처리 방식은 왼쪽 함수와 같다. 자손 검사 뒤 `spinonC125SetRight()`로 오른쪽 장면을 만들고 같은 네 축의 입력을 확인한다. 성공하면 `right_matrix`와 `descendant_matrix`가 `passed`다. Android는 `spinon_c125_right`, iOS는 `--spinon-c125-right`를 고정 장면 옵션과 함께 지정한다. [실행 기록](./evidence/c12-5-sticky-right-2026-12-20/README.md)에서 두 앱의 마지막 화면과 표면 표본을 확인할 수 있다.
 
 ### 자손의 좌표와 잘림
 

@@ -12123,11 +12123,17 @@ private enum C125MetalPixelRun {
     static let siblings = ProcessInfo.processInfo.arguments.contains("--spinon-c125-siblings")
     static let bottom = ProcessInfo.processInfo.arguments.contains("--spinon-c125-bottom")
     static let left = ProcessInfo.processInfo.arguments.contains("--spinon-c125-left")
-    static let selectedCount = [descendants, siblings, bottom, left].filter { $0 }.count
-    static let revision = left ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
-    static let offset = left ? "112,0" : (siblings || bottom) ? "0,96" : descendants ? "0,160" : "0,212"
-    static let boxes = bottom ? "17" : siblings ? "18" : (descendants || left) ? "16" : "13"
-    static let fixedSamples: [C125MetalPixelSample] = left ? [
+    static let right = ProcessInfo.processInfo.arguments.contains("--spinon-c125-right")
+    static let selectedCount = [descendants, siblings, bottom, left, right].filter { $0 }.count
+    static let revision = (left || right) ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
+    static let offset = right ? "140,0" : left ? "112,0" : (siblings || bottom) ? "0,96" : descendants ? "0,160" : "0,212"
+    static let boxes = bottom ? "17" : siblings ? "18" : (descendants || left || right) ? "16" : "13"
+    static let fixedSamples: [C125MetalPixelSample] = right ? [
+        C125MetalPixelSample(id: "right-grandchild", xCssPx: 221, yCssPx: 130,
+                             rgba: [51, 85, 221, 255]),
+        C125MetalPixelSample(id: "right-sticky", xCssPx: 245, yCssPx: 130,
+                             rgba: [219, 51, 68, 255]),
+    ] : left ? [
         C125MetalPixelSample(id: "left-grandchild", xCssPx: 96, yCssPx: 130,
                              rgba: [51, 85, 221, 255]),
         C125MetalPixelSample(id: "left-sticky", xCssPx: 120, yCssPx: 130,
@@ -17842,7 +17848,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             return
         }
         let c125Options: Set<String> = c125StickyFixtureRequested
-            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left"] : []
+            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left", "--spinon-c125-right"] : []
 #else
         let c125Options: Set<String> = []
 #endif
@@ -18450,7 +18456,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
             result = SpinonRunner.evalRuntimeGpuC12_5StickyFixture(
                 handle, descendants: C125MetalPixelRun.descendants, siblings: C125MetalPixelRun.siblings,
-                bottom: C125MetalPixelRun.bottom, left: C125MetalPixelRun.left)
+                bottom: C125MetalPixelRun.bottom, left: C125MetalPixelRun.left, right: C125MetalPixelRun.right)
 #else
             result = nil
 #endif
@@ -18622,6 +18628,10 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             }
             guard !C125MetalPixelRun.left || report.contains("\"left_matrix\":\"passed\"") else {
                 postStatus("실패 · C12.5 왼쪽 고정 비교 결과 누락")
+                return
+            }
+            guard !C125MetalPixelRun.right || report.contains("\"right_matrix\":\"passed\"") else {
+                postStatus("실패 · C12.5 오른쪽 고정 비교 결과 누락")
                 return
             }
             guard !C125MetalPixelRun.bottom || report.contains("\"bottom_matrix\":\"passed\"") else {
