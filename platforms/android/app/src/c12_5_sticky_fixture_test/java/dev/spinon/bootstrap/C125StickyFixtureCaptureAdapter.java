@@ -20,6 +20,10 @@ final class C125StickyFixtureCaptureAdapter {
             new SurfaceViewPixelCapture.Sample("section-at-content-edge", 200, 78),
             new SurfaceViewPixelCapture.Sample("section-after", 240, 100));
 
+    private static final List<SurfaceViewPixelCapture.Sample> DESCENDANTS = List.of(
+            new SurfaceViewPixelCapture.Sample("sticky-grandchild", 52, 100),
+            new SurfaceViewPixelCapture.Sample("sticky-parent", 200, 100));
+
     private C125StickyFixtureCaptureAdapter() {}
 
     static void request(
@@ -28,6 +32,7 @@ final class C125StickyFixtureCaptureAdapter {
             int width,
             int height,
             String runId,
+            boolean descendants,
             String drawReport,
             long generation,
             long presentationSequence,
@@ -36,16 +41,20 @@ final class C125StickyFixtureCaptureAdapter {
             BooleanSupplier sourceIsCurrent,
             Consumer<String> status
     ) {
+        List<SurfaceViewPixelCapture.Sample> samples = descendants ? DESCENDANTS : SAMPLES;
+        String boxes = descendants ? "16" : "13";
+        String revision = descendants ? "13" : "5";
+        String offset = descendants ? "160" : "212";
         String drawGeneration = field(drawReport, "generation=");
         String scrollRevision = field(drawReport, "scroll_state_revision=");
         String reportedSurface = field(drawReport, "surface_texture=");
         double scaleX = width / (double) VIEWPORT_WIDTH;
         double scaleY = height / (double) VIEWPORT_HEIGHT;
-        if (!"13".equals(field(drawReport, "boxes="))
+        if (!boxes.equals(field(drawReport, "boxes="))
                 || !(VIEWPORT_WIDTH + "x" + VIEWPORT_HEIGHT)
                         .equals(field(drawReport, "viewport_css_px="))
-                || !"5".equals(scrollRevision)
-                || !drawReport.contains("scroll_offsets=[0,0;0,0;0,0;0,212]")
+                || !revision.equals(scrollRevision)
+                || !drawReport.contains("scroll_offsets=[0,0;0,0;0,0;0," + offset + "]")
                 || !reportedSurface.equals(width + "x" + height)
                 || !isUnsignedInteger(drawGeneration) || width <= 0 || height <= 0
                 || Math.abs(scaleX - scaleY) > 0.01) {
@@ -62,12 +71,12 @@ final class C125StickyFixtureCaptureAdapter {
         Log.i(TAG, "SPINON_C125_PIXELCOPY_BEGIN run_id=" + runId
                 + " pid=" + android.os.Process.myPid() + " surface_generation=" + generation
                 + " presentation_sequence=" + presentationSequence + " draw_generation="
-                + drawGeneration + " boxes=13 scroll_state_revision=" + scrollRevision
+                + drawGeneration + " boxes=" + boxes + " scroll_state_revision=" + scrollRevision
                 + " viewport=360x260 surface=" + width + "x" + height
-                + " scale_x=" + scaleX + " scale_y=" + scaleY + " samples=" + SAMPLES.size());
+                + " scale_x=" + scaleX + " scale_y=" + scaleY + " samples=" + samples.size());
         SurfaceViewPixelCapture.requestForCssViewport(surfaceView, width, height,
                 VIEWPORT_WIDTH, VIEWPORT_HEIGHT, 0, 0, "runtime-c12-5-sticky", runId,
-                output, SAMPLES, mainHandler, runtimeQueue, sourceIsCurrent,
+                output, samples, mainHandler, runtimeQueue, sourceIsCurrent,
                 result -> {
                     if (!sourceIsCurrent.getAsBoolean()) {
                         boolean artifactDeleted = result.error.isEmpty() && output.delete();
@@ -82,13 +91,14 @@ final class C125StickyFixtureCaptureAdapter {
                         return;
                     }
                     int matched = 0;
-                    for (SurfaceViewPixelCapture.Pixel pixel : result.pixels) {
-                        int[] expected = expectedRgba(pixel.id);
-                        int cssX = "section-at-content-edge".equals(pixel.id) ? 200 : 240;
-                        int cssY = "section-at-content-edge".equals(pixel.id) ? 78 : 100;
-                        int expectedX = (int) Math.floor((cssX + 0.5) * scaleX);
-                        int expectedY = (int) Math.floor((cssY + 0.5) * scaleY);
-                        boolean coordinateExact = pixel.x == expectedX && pixel.y == expectedY;
+                    for (int i = 0; i < Math.min(result.pixels.size(), samples.size()); i++) {
+                        SurfaceViewPixelCapture.Pixel pixel = result.pixels.get(i);
+                        SurfaceViewPixelCapture.Sample sample = samples.get(i);
+                        int[] expected = expectedRgba(sample.id);
+                        int expectedX = (int) Math.floor((sample.xCssPx + 0.5) * scaleX);
+                        int expectedY = (int) Math.floor((sample.yCssPx + 0.5) * scaleY);
+                        boolean coordinateExact = sample.id.equals(pixel.id)
+                                && pixel.x == expectedX && pixel.y == expectedY;
                         boolean exact = expected != null && coordinateExact
                                 && pixel.red == expected[0] && pixel.green == expected[1]
                                 && pixel.blue == expected[2] && pixel.alpha == expected[3];
@@ -102,7 +112,7 @@ final class C125StickyFixtureCaptureAdapter {
                                 + " coordinate_exact=" + coordinateExact + " exact=" + exact);
                     }
                     boolean passed = result.width == width && result.height == height
-                            && result.pixels.size() == SAMPLES.size() && matched == SAMPLES.size();
+                            && result.pixels.size() == samples.size() && matched == samples.size();
                     Log.i(TAG, "SPINON_C125_PIXELCOPY_SUMMARY status="
                             + (passed ? "matched" : "mismatch") + " run_id=" + runId
                             + " pid=" + android.os.Process.myPid() + " surface_generation="
@@ -110,7 +120,7 @@ final class C125StickyFixtureCaptureAdapter {
                             + " draw_generation=" + drawGeneration + " scroll_state_revision="
                             + scrollRevision + " viewport=360x260 surface=" + result.width + "x"
                             + result.height + " scale_x=" + result.width / 360.0 + " scale_y="
-                            + result.height / 260.0 + " expected_samples=" + SAMPLES.size()
+                            + result.height / 260.0 + " expected_samples=" + samples.size()
                             + " observed_samples=" + result.pixels.size() + " matched_samples="
                             + matched + " attempts=" + result.attempts + " sha256="
                             + result.sha256 + " png=" + output.getAbsolutePath());
@@ -121,6 +131,8 @@ final class C125StickyFixtureCaptureAdapter {
 
     private static int[] expectedRgba(String id) {
         if ("section-at-content-edge".equals(id)) return new int[]{245, 245, 245, 255};
+        if ("sticky-grandchild".equals(id)) return new int[]{51, 85, 221, 255};
+        if ("sticky-parent".equals(id)) return new int[]{219, 51, 68, 255};
         if ("section-after".equals(id)) return new int[]{204, 221, 238, 255};
         return null;
     }

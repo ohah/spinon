@@ -12119,7 +12119,15 @@ private struct C125MetalPixelSample {
 }
 
 private enum C125MetalPixelRun {
-    static let fixedSamples = [
+    static let descendants = ProcessInfo.processInfo.arguments.contains("--spinon-c125-descendants")
+    static let revision = descendants ? "13" : "5"
+    static let offset = descendants ? "160" : "212"
+    static let fixedSamples = descendants ? [
+        C125MetalPixelSample(id: "sticky-grandchild", xCssPx: 52, yCssPx: 100,
+                             rgba: [51, 85, 221, 255]),
+        C125MetalPixelSample(id: "sticky-parent", xCssPx: 200, yCssPx: 100,
+                             rgba: [219, 51, 68, 255]),
+    ] : [
         C125MetalPixelSample(id: "section-at-content-edge", xCssPx: 200, yCssPx: 78,
                              rgba: [245, 245, 245, 255]),
         C125MetalPixelSample(id: "section-after", xCssPx: 240, yCssPx: 100,
@@ -17802,6 +17810,16 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             postStatus("실패 · stale revision control에는 C13.1 stacking clip route가 필요합니다")
             return
         }
+#if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
+        if C125MetalPixelRun.descendants && !c125StickyFixtureRequested {
+            log("SPINON_C125_ARGUMENT_ERROR rejected=missing-sticky-route")
+            postStatus("실패 · C12.5 자손 검사는 sticky 경로에서만 실행합니다")
+            return
+        }
+        let c125Options: Set<String> = c125StickyFixtureRequested ? ["--spinon-c125-descendants"] : []
+#else
+        let c125Options: Set<String> = []
+#endif
         if selectedC131Routes == 1,
            let conflictingArgument = ProcessInfo.processInfo.arguments.first(where: {
                $0.hasPrefix("--spinon-c")
@@ -17815,6 +17833,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                    && $0 != "--spinon-c131-full-physical-metal-pixels"
                    && $0 != "--spinon-c131-overflow-clip-border"
                    && $0 != "--spinon-c125-sticky"
+                   && !c125Options.contains($0)
                    && $0 != "--spinon-c132-scroll"
                    && $0 != "--spinon-c192-box-paint-opacity"
                    && $0 != "--spinon-c153-glyph-paint"
@@ -18403,7 +18422,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             result = SpinonRunner.evalRuntimeGpuC13_1OverflowClipFixture(handle)
         } else if c125StickyFixtureRequested {
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
-            result = SpinonRunner.evalRuntimeGpuC12_5StickyFixture(handle)
+            result = SpinonRunner.evalRuntimeGpuC12_5StickyFixture(handle, descendants: C125MetalPixelRun.descendants)
 #else
             result = nil
 #endif
@@ -18569,6 +18588,10 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 return
             }
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
+            guard !C125MetalPixelRun.descendants || report.contains("\"descendant_matrix\":\"passed\"") else {
+                postStatus("실패 · C12.5 sticky 자손 비교 결과 누락")
+                return
+            }
             stateLock.lock()
             c125StickyGeometryAssertionsPassed = true
             stateLock.unlock()
@@ -22592,10 +22615,10 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
               surface[0] == requestedWidth,
               surface[1] == requestedHeight,
               c125MetalPixelRequestFormat == currentFormat,
-              reportField(result, "boxes=") == "13",
+              reportField(result, "boxes=") == (C125MetalPixelRun.descendants ? "16" : "13"),
               reportField(result, "viewport_css_px=") == "360x260",
-              reportField(result, "scroll_state_revision=") == "5",
-              result.contains("scroll_offsets=[0,0;0,0;0,0;0,212]") else {
+              reportField(result, "scroll_state_revision=") == C125MetalPixelRun.revision,
+              result.contains("scroll_offsets=[0,0;0,0;0,0;0,\(C125MetalPixelRun.offset)]") else {
             throw failure("draw-identity", "boxes·viewport·scroll revision·offset·drawable·format이 고정 fixture와 다릅니다")
         }
         guard let encoded = reportField(result, "surface_pixel_samples_json=").data(using: .utf8),
@@ -22626,7 +22649,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         }
         c125MetalPixelReadbackFinished = true
         let passed = matched == C125MetalPixelRun.fixedSamples.count
-        log("SPINON_C125_METAL_PIXEL_SUMMARY status=\(passed ? "matched" : "mismatch") pid=\(ProcessInfo.processInfo.processIdentifier) surface_generation=\(surfaceGeneration) presentation_sequence=\(sequence) scroll_state_revision=5 viewport=360x260 drawable=\(surface[0])x\(surface[1]) format=\(c125MetalPixelRequestFormat) expected_samples=\(C125MetalPixelRun.fixedSamples.count) observed_samples=\(values.count) matched_samples=\(matched) renderer=metal-drawable-before-compositor")
+        log("SPINON_C125_METAL_PIXEL_SUMMARY status=\(passed ? "matched" : "mismatch") pid=\(ProcessInfo.processInfo.processIdentifier) surface_generation=\(surfaceGeneration) presentation_sequence=\(sequence) scroll_state_revision=\(C125MetalPixelRun.revision) viewport=360x260 drawable=\(surface[0])x\(surface[1]) format=\(c125MetalPixelRequestFormat) expected_samples=\(C125MetalPixelRun.fixedSamples.count) observed_samples=\(values.count) matched_samples=\(matched) renderer=metal-drawable-before-compositor")
         guard passed else {
             postStatus("실패 · C12.5 iOS Simulator Metal 표본 불일치")
             throw C0410LatestTaskLaneError.operationFailed(

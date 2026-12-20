@@ -65,14 +65,22 @@ pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
     let mut paint_clip = CssClip::unconstrained();
     let mut hit_test_clip = CssClip::unconstrained();
     let mut clip_layers = Vec::new();
+    #[cfg(feature = "c12-5-sticky-fixture-test")]
+    let sticky_index = lineage.iter().position(|id| {
+        styles
+            .get(id)
+            .is_some_and(|style| style.layout_position == ComputedCssPosition::Sticky)
+    });
     for (clip_index, clip_node) in lineage.iter().copied().enumerate().skip(1) {
         let mut excluded_by_positioned_descendant = false;
         let mut has_contained_absolute_descendant = false;
+        let mut has_positioned_descendant = false;
         for descendant in lineage[..clip_index].iter().copied() {
             let style = styles
                 .get(&descendant)
                 .copied()
                 .ok_or(StyleRenderError::MissingComputedStyle(descendant))?;
+            has_positioned_descendant |= style.layout_position != ComputedCssPosition::Static;
             match style.layout_position {
                 ComputedCssPosition::Absolute => {
                     let owner = output.layout.positioned_owners.get(&descendant);
@@ -196,6 +204,7 @@ pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
                 overflow_x,
                 clip_style.layout_position,
                 has_contained_absolute_descendant,
+                has_positioned_descendant,
                 border_box[0],
                 border_box[2],
                 paint_min,
@@ -227,6 +236,7 @@ pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
                 overflow_y,
                 clip_style.layout_position,
                 has_contained_absolute_descendant,
+                has_positioned_descendant,
                 border_box[1],
                 border_box[3],
                 paint_min,
@@ -256,11 +266,15 @@ pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
                 .filter(|ancestor| scroll_offsets.contains_key(ancestor)),
         );
         reserve.reserve(&mut clip_layers, 1, "scroll clip layers")?;
-        clip_layers.push(RuntimeScrollClipLayer::new(
-            layer_paint_clip,
-            layer_hit_test_clip,
-            scroll_ancestors,
-        ));
+        let layer =
+            RuntimeScrollClipLayer::new(layer_paint_clip, layer_hit_test_clip, scroll_ancestors);
+        #[cfg(feature = "c12-5-sticky-fixture-test")]
+        let layer = if sticky_index.is_some_and(|index| clip_index <= index) {
+            layer.with_sticky_motion()
+        } else {
+            layer
+        };
+        clip_layers.push(layer);
     }
     Ok((paint_clip, hit_test_clip, clip_layers))
 }
@@ -289,10 +303,12 @@ pub(super) fn clip_axis_bounds(
     (min, max)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn hit_test_clip_axis_bounds(
     overflow: ComputedCssOverflow,
     position: ComputedCssPosition,
     has_contained_absolute_descendant: bool,
+    has_positioned_descendant: bool,
     border_min: f32,
     border_max: f32,
     paint_min: f32,
@@ -309,6 +325,9 @@ fn hit_test_clip_axis_bounds(
             // border strip, extending it when overflow-clip-margin reaches out.
             (border_min.min(paint_min), border_max.max(paint_max))
         }
+    } else if has_positioned_descendant {
+        // 위치가 지정된 하위 트리의 입력은 스크롤 상자의 안쪽 경계까지입니다.
+        (paint_min, paint_max)
     } else {
         (border_min, border_max)
     }

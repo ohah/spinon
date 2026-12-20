@@ -45,7 +45,7 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
     let mut next_tree_order = 0_u64;
     let mut visible_node_count = 0_usize;
     #[cfg(feature = "c12-5-sticky-fixture-test")]
-    let mut sticky_node_count = 0_usize;
+    let mut sticky_subtree = sticky::StickySubtree::default();
     let mut pending = Vec::new();
     reserve.reserve(&mut pending, 1, "document traversal")?;
     pending.push(PendingNode {
@@ -142,28 +142,13 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                 });
             }
             #[cfg(feature = "c12-5-sticky-fixture-test")]
-            if position == ComputedCssPosition::Sticky {
-                sticky_node_count = sticky_node_count
-                    .checked_add(1)
-                    .ok_or(StyleRenderError::PaintOrderOverflow)?;
-                if sticky_node_count > 1 {
-                    return Err(StyleRenderError::UnsupportedComputedValue {
-                        node: node.id(),
-                        property: "position",
-                        value: "multiple sticky boxes are outside C12.5".to_owned(),
-                    });
-                }
-                if document
-                    .children(work.handle)
-                    .is_some_and(|mut children| children.next().is_some())
-                {
-                    return Err(StyleRenderError::UnsupportedComputedValue {
-                        node: node.id(),
-                        property: "position",
-                        value: "sticky box must be a leaf".to_owned(),
-                    });
-                }
-            }
+            sticky_subtree.visit(
+                node.id(),
+                parent_by_node.get(&node.id()).copied(),
+                style,
+                &styles_by_node,
+                output,
+            )?;
             let is_flex_item = work.parent_is_flex
                 && !matches!(
                     position,
@@ -461,6 +446,8 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
             };
             let constraint = sticky::sticky_constraint_for_node(node_id, style, &context, reserve)?;
             metadata.with_sticky_constraint(constraint)
+        } else if let Some(root) = sticky_subtree.ancestor(node_id) {
+            metadata.with_sticky_ancestor(root)
         } else {
             metadata
         };

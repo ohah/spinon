@@ -378,9 +378,25 @@ test('41-scene 기준 matrix와 11-scene 교차축 slice가 capture·host 경로
   assert.match(captureSource,
     /\? \[itemSample\[0\], y \+ height\]\s*:\s*\[x \+ width, itemSample\[1\]\]/,
     'overflow after-item sample must hit the first pixel after the hero edge.');
-  assert.match(runtimeFfiHeader,
-    /#if defined\(SPINON_ENABLE_C04_RUNTIME_GPU\) && SPINON_ENABLE_C04_RUNTIME_GPU && \\\s*defined\(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST\) && \\\s*SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST\s*\/\* C11\.4 고정 track-sizing scene host는 앱 fixture-test 빌드 전용입니다\. \*\/\s*SpinonRuntimeGpuHost \*spinon_runtime_gpu_host_new_c11_4_grid_track_sizing_fixture\([\s\S]{0,100}#endif/,
-    'C11.4 fixture host declaration must be hidden unless the fixture-test define is enabled.');
+  // 같은 조건문 안의 다른 선언 길이와 무관하게 실제 노출되는 진입점을 검사한다.
+  for (const gpu of [0, 1]) {
+    for (const fixture of [0, 1]) {
+      const header = spawnSync(process.env.CC ?? 'clang', [
+        '-E', '-P', '-x', 'c',
+        `-DSPINON_ENABLE_C04_RUNTIME_GPU=${gpu}`,
+        `-DSPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST=${fixture}`,
+        '-DSPINON_ENABLE_C125_STICKY_FIXTURE_TEST=1', '-',
+      ], { input: runtimeFfiHeader, encoding: 'utf8' });
+      assert.equal(header.status, 0, header.stderr);
+      for (const symbol of [
+        'spinon_runtime_gpu_host_new_c11_4_grid_track_sizing_fixture',
+        'spinon_runtime_gpu_c11_4_verify_root_html_fit_content_calc_recovery',
+        'spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture',
+      ]) {
+        assert.equal(header.stdout.includes(`${symbol}(`), Boolean(gpu && fixture), symbol);
+      }
+    }
+  }
   const calcIDs = calcFixtures.map(({ id }) => id);
   assert.deepEqual(calcIDs, [
     'columns-calc-fill', 'columns-fixed-fill-control', 'columns-calc-fit',

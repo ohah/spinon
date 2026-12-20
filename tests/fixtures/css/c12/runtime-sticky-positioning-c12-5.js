@@ -70,4 +70,12 @@ globalThis.spinonC125SetParentContentEdge = function () {
   );
   return { parent: 'section', paddingBottom: 12, borderBottom: 2 };
 };
+globalThis.spinonC125AddDescendants = function () {
+  const child = c125Node(c125Nodes.sticky, 'child',
+    'width:96px;height:20px;overflow:clip;background-color:#249b75');
+  c125Node(child, 'grandchild',
+    'position:relative;left:12px;top:4px;width:56px;height:22px;background-color:#3355dd');
+  c125Node(c125Nodes.sticky, 'sibling', 'width:108px;height:8px;background-color:#ffb833');
+  return { nodeCount: Object.keys(c125Nodes).length };
+};
 ({ nodeCount: Object.keys(c125Nodes).length, stickyId: c125Nodes.sticky.id });

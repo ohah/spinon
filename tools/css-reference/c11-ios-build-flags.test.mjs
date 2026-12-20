@@ -70,6 +70,48 @@ function runNativeBuild(variables) {
   });
 }
 
+test('C12.5 자손 검사는 두 시뮬레이터 빌드 경로에서만 명시적으로 활성화된다', async () => {
+  for (const includeMise of [false, true]) {
+    for (const enabled of ['0', '1']) {
+      const result = await runSimulatorBuild({
+        includeMise,
+        variables: {
+          SPINON_ENABLE_C04_RUNTIME_GPU: '1',
+          SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST: '0',
+          SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST: enabled,
+        },
+      });
+      assert.equal(result.status, 0, result.stderr);
+      const args = result.args.split('\n');
+      assert.ok(args.includes(`SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST=${enabled}`));
+      assert.ok(args.includes(`SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST=${enabled}`));
+      assert.ok(result.stdout.includes(`c12_5_sticky_fixture=${enabled}`));
+    }
+    for (const [gpu, sticky] of [['0', '1'], ['1', '2']]) {
+      const result = await runSimulatorBuild({
+        includeMise,
+        variables: {
+          SPINON_ENABLE_C04_RUNTIME_GPU: gpu,
+          SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST: sticky,
+        },
+      });
+      assert.equal(result.status, 2);
+      assert.equal(result.args, '');
+      assert.match(result.stderr, /C12.5 sticky|C12_5_STICKY/);
+    }
+  }
+  const symbol = /spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture\(/;
+  for (const enabled of ['0', '1']) {
+    const result = preprocessFfiHeader({
+      SPINON_ENABLE_C04_RUNTIME_GPU: '1',
+      SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST: '1',
+      SPINON_ENABLE_C125_STICKY_FIXTURE_TEST: enabled,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(symbol.test(result.stdout), enabled === '1');
+  }
+});
+
 test('mise 유무와 관계없이 iOS simulator 빌드 인자로 Grid pixel 기능을 전달한다', async () => {
   for (const includeMise of [false, true]) {
     const result = await runSimulatorBuild({
@@ -323,7 +365,7 @@ test('C04 GPU 핵심과 fixture 검증 feature를 분리하고 앱 검증 빌드
   assert.match(iosProject,
     /SWIFT_ACTIVE_COMPILATION_CONDITIONS[^\n]*SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST_\$\(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST\)/);
   assert.match(iosAppDelegate,
-    /if runRuntimeGpu && !arguments\.contains\("--spinon-c0412-root-html-default-render"\)/);
+    /if runRuntimeGpu\s+&&\s+!arguments\.contains\("--spinon-c0412-root-html-default-render"\)/);
   const runtimeGpuFixtureFeature = ffiManifest.match(
     /c04-runtime-gpu-fixture-test\s*=\s*\[([\s\S]*?)\]/,
   );

@@ -40,6 +40,30 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_c12_5_sticky_fixture(
     output: *mut c_char,
     output_capacity: usize,
 ) -> i32 {
+    eval_sticky(host, layout_timeout_millis, output, output_capacity, false)
+}
+
+#[unsafe(no_mangle)]
+/// 자손을 포함한 C12.5 비교 자료를 검사한 뒤 마지막 장면을 그립니다.
+///
+/// # Safety
+/// 호스트의 수명·단독 호출 조건과 출력 버퍼의 쓰기 조건은 기존 C12.5 호출과 같습니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture(
+    host: *mut SpinonRuntimeGpuHost,
+    layout_timeout_millis: u64,
+    output: *mut c_char,
+    output_capacity: usize,
+) -> i32 {
+    eval_sticky(host, layout_timeout_millis, output, output_capacity, true)
+}
+
+fn eval_sticky(
+    host: *mut SpinonRuntimeGpuHost,
+    layout_timeout_millis: u64,
+    output: *mut c_char,
+    output_capacity: usize,
+    with_descendants: bool,
+) -> i32 {
     if output.is_null() || output_capacity == 0 || layout_timeout_millis == 0 {
         return ERR_ARGUMENT;
     }
@@ -51,7 +75,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_c12_5_sticky_fixture(
             output_capacity,
         );
     };
-    match host.eval_c12_5_sticky_fixture(layout_timeout_millis) {
+    match host.eval_c12_5_sticky_fixture(layout_timeout_millis, with_descendants) {
         Ok(report) => write_host_status(0, report, output, output_capacity),
         Err((status, report)) => write_host_status(status, report, output, output_capacity),
     }
@@ -124,6 +148,22 @@ mod tests {
         spinon_runtime_gpu_host_request_c12_5_surface_pixels_for_test,
     };
     use std::{ffi::c_char, ptr};
+
+    #[test]
+    fn c12_5_descendants_rejects_invalid_host_or_parameters() {
+        let mut buffer = [0 as c_char; 256];
+        for (timeout, capacity) in [(0, 256), (1000, 0), (1000, 256)] {
+            let status = unsafe {
+                super::spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture(
+                    ptr::null_mut(),
+                    timeout,
+                    buffer.as_mut_ptr(),
+                    capacity,
+                )
+            };
+            assert_eq!(status, -1);
+        }
+    }
 
     #[test]
     fn c12_5_ffi_rejects_null_host_and_invalid_output() {

@@ -5,7 +5,10 @@ edition = "2024"
 publish = false
 
 [features]
-c12-5-sticky-fixture-test = ["spinon-render/c12-5-sticky-fixture-test"]
+c12-5-sticky-fixture-test = [
+    "spinon-render/c12-5-sticky-fixture-test",
+    "spinon-style-to-layout/c12-5-sticky-fixture-test",
+]
 c11-3-3-grid-implicit-named-lines-fixture-test = []
 c11-4-grid-track-sizing-fixture-test = ["spinon-style/c11-4-grid-track-sizing-fixture-test"]
 c13-1-overflow-clip-worker-test = []

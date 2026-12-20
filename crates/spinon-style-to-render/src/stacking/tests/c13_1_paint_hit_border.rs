@@ -35,6 +35,46 @@ fn runtime_border_fixture() -> (RuntimeRenderSnapshot, [NodeId; 5]) {
 }
 
 #[test]
+fn scroll_border_hit_distinguishes_flow_and_positioned_subtrees() {
+    for (position, expected) in [("static", 2), ("relative", 1)] {
+        let child = format!("position:{position};width:140px;height:120px;background-color:#f00");
+        let (tree, nodes) = overflow_runtime_inputs_with_viewport(
+            &[
+                "display:block;width:360px;height:260px;position:relative",
+                "position:absolute;left:40px;top:40px;box-sizing:border-box;width:120px;height:96px;padding:10px;border:4px solid;overflow:hidden;overflow-clip-margin:border-box 8px",
+                &child,
+            ],
+            &[None, Some(0), Some(1)],
+            360.,
+            260.,
+        );
+        let scene = build_runtime_render_snapshot_with_reserve(
+            &tree.document,
+            tree.root,
+            &tree.output,
+            tree.current,
+            &mut SystemReserve,
+        )
+        .unwrap();
+        let moved = scene
+            .with_scroll_offsets(scene.key().scroll_state_revision(), &[(nodes[1], 0., 20.)])
+            .unwrap();
+        for y in [40., 41., 43., 132., 135.] {
+            assert_eq!(
+                moved.hit_test_css_point(60., y).unwrap().node_id(),
+                nodes[expected]
+            );
+        }
+        for y in [44., 131.] {
+            assert_eq!(
+                moved.hit_test_css_point(60., y).unwrap().node_id(),
+                nodes[2]
+            );
+        }
+    }
+}
+
+#[test]
 fn static_and_positioned_clip_border_strips_match_chrome_without_changing_paint_clips() {
     assert!(BORDER_FIXTURE_HTML.contains("position: static;"));
     assert!(BORDER_FIXTURE_HTML.contains("position: absolute;"));

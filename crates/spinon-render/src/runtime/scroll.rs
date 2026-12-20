@@ -1,3 +1,6 @@
+#[cfg(feature = "c12-5-sticky-fixture-test")]
+mod sticky;
+
 use std::{collections::BTreeSet, sync::Arc};
 
 use spinon_core::NodeId;
@@ -81,6 +84,8 @@ impl RuntimeScrollInputPolicy {
 pub struct RuntimeScrollClipLayer {
     paint_clip_css_px: CssClip,
     hit_test_clip_css_px: CssClip,
+    #[cfg(feature = "c12-5-sticky-fixture-test")]
+    moves_with_sticky: bool,
     scroll_ancestors: Arc<[NodeId]>,
 }
 
@@ -172,8 +177,17 @@ impl RuntimeScrollClipLayer {
         Self {
             paint_clip_css_px,
             hit_test_clip_css_px,
+            #[cfg(feature = "c12-5-sticky-fixture-test")]
+            moves_with_sticky: false,
             scroll_ancestors: scroll_ancestors.into(),
         }
+    }
+
+    /// sticky 자신 또는 그 내부의 요소가 만든 잘림만 함께 이동합니다.
+    #[cfg(feature = "c12-5-sticky-fixture-test")]
+    pub fn with_sticky_motion(mut self) -> Self {
+        self.moves_with_sticky = true;
+        self
     }
 
     pub const fn paint_clip_css_px(&self) -> CssClip {
@@ -197,6 +211,8 @@ pub struct RuntimeScrollRenderMetadata {
     clip_layers: Arc<[RuntimeScrollClipLayer]>,
     #[cfg(feature = "c12-5-sticky-fixture-test")]
     sticky_constraint: Option<RuntimeStickyConstraint>,
+    #[cfg(feature = "c12-5-sticky-fixture-test")]
+    sticky_ancestor: Option<NodeId>,
     #[cfg(feature = "c13-3-gesture-fixture-test")]
     touch_action_chain: Arc<[RuntimeTouchAction]>,
 }
@@ -213,6 +229,8 @@ impl RuntimeScrollRenderMetadata {
             clip_layers: clip_layers.into(),
             #[cfg(feature = "c12-5-sticky-fixture-test")]
             sticky_constraint: None,
+            #[cfg(feature = "c12-5-sticky-fixture-test")]
+            sticky_ancestor: None,
             #[cfg(feature = "c13-3-gesture-fixture-test")]
             touch_action_chain: Arc::from([]),
         }
@@ -240,6 +258,12 @@ impl RuntimeScrollRenderMetadata {
     #[cfg(feature = "c12-5-sticky-fixture-test")]
     pub const fn sticky_constraint(&self) -> Option<&RuntimeStickyConstraint> {
         self.sticky_constraint.as_ref()
+    }
+
+    #[cfg(feature = "c12-5-sticky-fixture-test")]
+    pub fn with_sticky_ancestor(mut self, node: NodeId) -> Self {
+        self.sticky_ancestor = Some(node);
+        self
     }
 
     #[cfg(feature = "c12-5-sticky-fixture-test")]
@@ -375,6 +399,8 @@ pub(super) fn apply_scroll_state(
             )
         })
         .collect::<std::collections::BTreeMap<_, _>>();
+    #[cfg(feature = "c12-5-sticky-fixture-test")]
+    let motion = sticky::StickyMotion::resolve(base_boxes, metadata, scroll_containers, &offsets)?;
     let mut boxes = Vec::with_capacity(base_boxes.len());
     for (base_box, metadata) in base_boxes.iter().zip(metadata) {
         let (scroll_x, scroll_y) = scroll_offset_sum(metadata.scroll_ancestors(), &offsets)?;
@@ -387,60 +413,20 @@ pub(super) fn apply_scroll_state(
         )
         .map_err(|_| RuntimeRenderError::InvalidScrollState)?;
         #[cfg(feature = "c12-5-sticky-fixture-test")]
-        let mut frame = frame;
-        #[cfg(feature = "c12-5-sticky-fixture-test")]
-        if let Some(sticky) = metadata.sticky_constraint() {
-            let nearest_owner_index = metadata
-                .scroll_ancestors()
-                .iter()
-                .position(|owner| *owner == sticky.owner())
-                .ok_or(RuntimeRenderError::InvalidScrollState)?;
-            let owner = scroll_containers
-                .iter()
-                .find(|container| container.owner() == sticky.owner())
-                .ok_or(RuntimeRenderError::InvalidScrollState)?;
-            if owner.max_offset_y_css_px() <= 0.0 {
-                return Err(RuntimeRenderError::InvalidScrollState);
-            }
-            let (_farther_x, farther_y) = scroll_offset_sum(
-                &metadata.scroll_ancestors()[nearest_owner_index + 1..],
-                &offsets,
-            )?;
-            let scrollport = owner.scrollport_css_px();
-            let sticky_threshold = scrollport.y() - farther_y
-                + sticky.padding_top_css_px()
-                + sticky.top_inset_css_px();
-            let (containing_block_x, containing_block_y) =
-                scroll_offset_sum(sticky.containing_block_scroll_ancestors(), &offsets)?;
-            if !containing_block_x.is_finite() {
-                return Err(RuntimeRenderError::InvalidScrollState);
-            }
-            let containing_block = sticky.containing_block_frame_css_px();
-            let containing_block_bottom = containing_block.y() + containing_block.height()
-                - sticky.containing_block_content_bottom_inset_css_px()
-                - containing_block_y;
-            let containing_block_content_height = containing_block.height()
-                - sticky.containing_block_content_top_inset_css_px()
-                - sticky.containing_block_content_bottom_inset_css_px();
-            let max_sticky_top = containing_block_bottom - frame.height();
-            let sticky_top = (frame.y().max(sticky_threshold)).min(max_sticky_top);
-            if !sticky_threshold.is_finite()
-                || !containing_block_bottom.is_finite()
-                || !containing_block_content_height.is_finite()
-                || containing_block_content_height <= 0.0
-                || frame.height() > containing_block_content_height
-                || !max_sticky_top.is_finite()
-                || !sticky_top.is_finite()
-            {
-                return Err(RuntimeRenderError::InvalidScrollState);
-            }
-            frame = CssRect::new(frame.x(), sticky_top, frame.width(), frame.height())
-                .map_err(|_| RuntimeRenderError::InvalidScrollState)?;
-        }
+        let (frame, inherited) = sticky::StickyMotion::apply(motion.as_ref(), metadata, frame)?;
         let mut paint_clip = CssClip::unconstrained();
         let mut hit_test_clip = CssClip::unconstrained();
         for layer in metadata.clip_layers() {
             let (clip_x, clip_y) = scroll_offset_sum(layer.scroll_ancestors(), &offsets)?;
+            #[cfg(feature = "c12-5-sticky-fixture-test")]
+            let clip_y = if layer.moves_with_sticky {
+                if layer.scroll_ancestors() != metadata.scroll_ancestors() {
+                    return Err(RuntimeRenderError::InvalidScrollState);
+                }
+                clip_y - inherited.ok_or(RuntimeRenderError::InvalidScrollState)?
+            } else {
+                clip_y
+            };
             paint_clip =
                 paint_clip.intersect(layer.paint_clip_css_px().translated(-clip_x, -clip_y)?);
             hit_test_clip =

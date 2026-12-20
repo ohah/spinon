@@ -1,3 +1,6 @@
+mod subtree;
+pub(super) use subtree::StickySubtree;
+
 use std::collections::BTreeMap;
 
 use spinon_core::NodeId;

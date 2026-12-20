@@ -1,0 +1,94 @@
+{
+  "base": "75705ba21eabc2e0d2a04bc43a02b2c09b91c6e4",
+  "comparisonCount": 400,
+  "sameFailures": [
+    {
+      "test": "session::tests::root_html_grid::c11_1_root_html_default_runtime_applies_fixed_px_grid_gaps",
+      "details": [
+        "  left: Failed",
+        " right: Ready"
+      ]
+    },
+    {
+      "test": "session::tests::root_html_grid::c11_1_root_html_default_runtime_rejects_out_of_scope_author_grid_inputs",
+      "details": [
+        "  left: Some(\"layout_failed\")",
+        " right: Some(\"unsupported_computed_value\")"
+      ]
+    },
+    {
+      "test": "session::tests::root_html_grid_auto_minimum::c11_1_root_html_unsupported_auto_minimum_track_does_not_publish_partial_layout",
+      "details": [
+        "  left: Ready",
+        " right: Failed"
+      ]
+    },
+    {
+      "test": "session::tests::root_html_grid_content_alignment::c11_1_root_html_fixed_grid_content_alignment_reaches_default_runtime",
+      "details": [
+        "  left: Failed",
+        " right: Ready"
+      ]
+    },
+    {
+      "test": "session::tests::root_html_grid_explicit_placement::c11_1_root_html_numeric_grid_placement_rejects_unsupported_scenes_atomically",
+      "details": [
+        "  left: Ready",
+        " right: Failed"
+      ]
+    },
+    {
+      "test": "session::tests::root_html_grid_implicit_rows::c11_1_root_html_default_runtime_rejects_unsupported_implicit_row_combinations_atomically",
+      "details": [
+        "  left: Some(\"layout_failed\")",
+        " right: Some(\"unsupported_computed_value\")"
+      ]
+    },
+    {
+      "test": "session::tests::root_html_grid_integer_repeat::c11_1_root_html_integer_repeat_rejects_out_of_profile_and_over_budget_inputs",
+      "details": [
+        "  left: Ready",
+        " right: Failed"
+      ]
+    },
+    {
+      "test": "session::tests::root_html_grid_item_alignment::c11_1_root_html_fixed_grid_item_alignment_matches_all_expected_frames",
+      "details": [
+        "  left: Failed",
+        " right: Ready"
+      ]
+    },
+    {
+      "test": "session::ua_cascade::tests::runtime_layout_tests::opacity_groups_are_preserved_without_changing_alpha_zero_hit_testing",
+      "details": [
+        "called `Result::unwrap()` on an `Err` value: RuntimeLayoutFailure { code: \"unsupported_computed_value\", node_id: Some(1), property: Some(\"opacity\") }"
+      ]
+    },
+    {
+      "test": "session::tests::root_html_grid_intrinsic_auto_rows::auto_row_stretch::parsed_root_html_auto_row_stretch_rejects_wrong_alignment_and_extra_items",
+      "details": [
+        "  left: Ready",
+        " right: Ready"
+      ]
+    }
+  ],
+  "notCompared": [
+    "session::tests::root_html_grid_fit_content_auto_rows::fit_content_positions::parsed_root_html_repeated_text_auto_placement_matches_all_fit_content_positions",
+    "session::tests::root_html_grid_fit_content_auto_rows::five_fit_auto_placement::matrix::parsed_root_html_five_fit_auto_placement_matches_all_17280_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::four_fit_auto_placement::matrix::parsed_root_html_four_fit_auto_placement_matches_all_5760_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::matrix::parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::later_fit_content_row_span::positions_4_6::matrix::parsed_root_html_later_fit_content_positions_four_through_six_match_all_4320_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::one_fit_auto_placement::matrix::parsed_root_html_one_fit_auto_minimum_matches_all_1440_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::parsed_root_html_fit_content_auto_rows_match_chrome_scenes_and_px_normalizations",
+    "session::tests::root_html_grid_fit_content_auto_rows::repeated_text::parsed_root_html_repeated_intrinsic_text_matches_all_810_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::repeated_text_span::parsed_root_html_repeated_text_row_spans_match_all_960_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::six_fit_auto_placement::matrix::parsed_root_html_six_fit_auto_placement_matches_all_5760_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::three_fit_auto_placement::matrix::parsed_root_html_three_fit_auto_placement_matches_all_5760_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::two_fit_auto_placement::matrix::parsed_root_html_two_fit_auto_placement_auto_minimum_matches_all_2880_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::two_fit_auto_placement::matrix::parsed_root_html_two_fit_auto_placement_matches_all_2880_chrome_scenes",
+    "session::tests::root_html_grid_fit_content_auto_rows::two_fit_content::matrix::parsed_root_html_two_fit_content_row_spans_match_all_3840_chrome_scenes",
+    "session::tests::root_html_grid_intrinsic_auto_rows::letter_words::parsed_root_html_ascii_alphanumeric_words_match_all_independent_intrinsic_scenes",
+    "session::tests::root_html_grid_intrinsic_auto_rows::letter_words::parsed_root_html_ascii_hyphenated_words_match_all_independent_intrinsic_scenes",
+    "session::tests::root_html_grid_intrinsic_auto_rows::letter_words::parsed_root_html_ascii_letter_words_match_all_independent_intrinsic_scenes"
+  ]
+}

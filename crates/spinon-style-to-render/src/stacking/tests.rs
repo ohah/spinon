@@ -36,6 +36,9 @@ mod c12_4_semantic_visibility;
 mod c12_4_visibility_hidden;
 #[path = "tests/c12_4_visibility_hidden_profiles.rs"]
 mod c12_4_visibility_hidden_profiles;
+#[cfg(feature = "c12-5-sticky-fixture-test")]
+#[path = "tests/c12_5_sticky_descendants.rs"]
+mod c12_5_sticky_descendants;
 #[path = "tests/c13_1_clip_matrix.rs"]
 mod c13_1_clip_matrix;
 #[path = "tests/c13_1_paint_hit_border.rs"]

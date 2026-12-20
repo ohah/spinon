@@ -1,0 +1,113 @@
+use super::{
+    CssRect, NodeId, RuntimeRenderBox, RuntimeRenderError, RuntimeScrollContainer,
+    RuntimeScrollRenderMetadata,
+};
+use crate::runtime::scroll::apply_scroll_state;
+use crate::{CssClip, RuntimePaint, RuntimeScrollClipLayer, RuntimeStickyConstraint};
+
+fn id(value: u64) -> NodeId {
+    NodeId::new(value).unwrap()
+}
+
+fn metadata(owners: Vec<NodeId>) -> RuntimeScrollRenderMetadata {
+    RuntimeScrollRenderMetadata::new(CssRect::new(0., 40., 12., 10.).unwrap(), owners, Vec::new())
+}
+
+fn root() -> RuntimeScrollRenderMetadata {
+    metadata(vec![id(1)]).with_sticky_constraint(
+        RuntimeStickyConstraint::new(
+            id(1),
+            CssRect::new(0., 40., 60., 160.).unwrap(),
+            vec![id(1)],
+            0.,
+            0.,
+            0.,
+            5.,
+        )
+        .unwrap(),
+    )
+}
+
+fn project(
+    items: &[RuntimeScrollRenderMetadata],
+) -> Result<Vec<RuntimeRenderBox>, RuntimeRenderError> {
+    let boxes: Vec<_> = items
+        .iter()
+        .enumerate()
+        .map(|(i, m)| {
+            RuntimeRenderBox::new(
+                id(2 + i as u64),
+                m.base_frame_css_px(),
+                RuntimePaint::None,
+                i as u32,
+            )
+        })
+        .collect();
+    let owner = RuntimeScrollContainer::new(
+        id(1),
+        CssRect::new(0., 0., 60., 60.).unwrap(),
+        60.,
+        200.,
+        0.,
+        50.,
+    )
+    .unwrap();
+    apply_scroll_state(&boxes, &[owner], items)
+}
+
+#[test]
+fn a_descendant_painted_first_and_an_unrelated_sibling_move_independently() {
+    let boxes = project(&[
+        metadata(vec![id(1)]).with_sticky_ancestor(id(3)),
+        root(),
+        metadata(vec![id(1)]),
+    ])
+    .unwrap();
+    assert_eq!(
+        boxes
+            .iter()
+            .map(|b| b.frame_css_px().y())
+            .collect::<Vec<_>>(),
+        [5., 5., -10.]
+    );
+}
+
+#[test]
+fn rejects_missing_duplicate_self_referential_or_cross_owner_motion() {
+    let child = metadata(vec![id(1)]).with_sticky_ancestor(id(2));
+    for entries in [
+        vec![child.clone()],
+        vec![root(), root()],
+        vec![root().with_sticky_ancestor(id(2))],
+        vec![root(), metadata(vec![id(1)]).with_sticky_ancestor(id(4))],
+        vec![root(), metadata(vec![]).with_sticky_ancestor(id(2))],
+    ] {
+        assert_eq!(
+            project(&entries).unwrap_err(),
+            RuntimeRenderError::InvalidScrollState
+        );
+    }
+}
+
+#[test]
+fn moving_clip_needs_a_descendant_with_identical_scroll_ancestry() {
+    for owners in [vec![], vec![id(1)]] {
+        let layer = RuntimeScrollClipLayer::new(
+            CssClip::unconstrained(),
+            CssClip::unconstrained(),
+            owners.clone(),
+        )
+        .with_sticky_motion();
+        let item = RuntimeScrollRenderMetadata::new(
+            CssRect::new(0., 40., 12., 10.).unwrap(),
+            vec![id(1)],
+            vec![layer],
+        );
+        assert_eq!(
+            project(&[root(), item.clone()]).unwrap_err(),
+            RuntimeRenderError::InvalidScrollState
+        );
+        let result = project(&[root(), item.with_sticky_ancestor(id(2))]);
+        assert_eq!(result.is_ok(), !owners.is_empty());
+    }
+}

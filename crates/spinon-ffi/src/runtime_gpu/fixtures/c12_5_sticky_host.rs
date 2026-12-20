@@ -1,3 +1,5 @@
+mod descendants;
+
 use std::collections::BTreeMap;
 
 use super::super::{ERR_LAYOUT, RuntimeGpuHost};
@@ -11,6 +13,7 @@ impl RuntimeGpuHost {
     pub(in crate::runtime_gpu) fn eval_c12_5_sticky_fixture(
         &self,
         layout_timeout_millis: u64,
+        with_descendants: bool,
     ) -> Result<String, (i32, String)> {
         let eval_report = self.eval(
             RUNTIME_CSS_C12_5_STICKY_FIXTURE_SOURCE,
@@ -31,7 +34,7 @@ impl RuntimeGpuHost {
                     format!("C12.5 V8 document snapshot 실패: {error}"),
                 )
             })?;
-        let ids = sticky_fixture_node_ids(&document)?;
+        let ids = sticky_fixture_node_ids(&document, &[])?;
         let initial = self.c13_2_current_snapshot()?;
         let outer = ids["outer"];
         let inner = ids["inner"];
@@ -222,7 +225,12 @@ impl RuntimeGpuHost {
             ));
         }
 
-        self.publish_c13_2_scroll_snapshot(content_edge_end.clone())?;
+        let final_scene = if with_descendants {
+            self.c125_descendants(layout_timeout_millis)?
+        } else {
+            content_edge_end.clone()
+        };
+        self.publish_c13_2_scroll_snapshot(final_scene.clone())?;
         let report = serde_json::json!({
             "status": "passed",
             "case": "c12-5-top-only-nested-scrollport-content-edge",
@@ -252,7 +260,8 @@ impl RuntimeGpuHost {
                 "pixel_240_100_expected_rgba": [204, 221, 238, 255]
             },
             "nearest_scroll_owner": inner.to_string(),
-            "scroll_state_revision": content_edge_end.key().scroll_state_revision().get(),
+            "descendant_matrix": if with_descendants { "passed" } else { "skipped" },
+            "scroll_state_revision": final_scene.key().scroll_state_revision().get(),
             "clip_and_hit_test": "passed",
             "browser_reverse_observation": false,
             "content_edge_style_eval": content_edge_style_report
@@ -354,6 +363,7 @@ fn scroll_owner(
 
 fn sticky_fixture_node_ids(
     document: &HostDocumentSnapshot,
+    extra: &[&str],
 ) -> Result<BTreeMap<String, NodeId>, (i32, String)> {
     const EXPECTED: [&str; 11] = [
         "outer",
@@ -384,13 +394,14 @@ fn sticky_fixture_node_ids(
                 .attribute(&id_attribute)
                 .and_then(|value| String::from_utf16(value.code_units()).ok())
         {
-            if !EXPECTED.contains(&id.as_str()) && id.starts_with("c125-") {
+            let expected = EXPECTED.contains(&id.as_str()) || extra.contains(&id.as_str());
+            if !expected && id.starts_with("c125-") {
                 return Err((
                     ERR_LAYOUT,
                     format!("C12.5 예기치 않은 fixture ID가 있습니다: {id}"),
                 ));
             }
-            if EXPECTED.contains(&id.as_str()) && found.insert(id.clone(), node.id()).is_some() {
+            if expected && found.insert(id.clone(), node.id()).is_some() {
                 return Err((ERR_LAYOUT, format!("C12.5 중복 fixture ID: {id}")));
             }
         }
@@ -398,7 +409,7 @@ fn sticky_fixture_node_ids(
             pending.extend(children);
         }
     }
-    let expected_count = EXPECTED.len();
+    let expected_count = EXPECTED.len() + extra.len();
     if found.len() != expected_count {
         return Err((
             ERR_LAYOUT,
