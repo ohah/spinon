@@ -32,33 +32,18 @@ pub(super) fn item_baseline(
     let layout = tree
         .layout_for(node)
         .ok_or(LayoutError::MissingComputedLayout(node))?;
-    let baseline = if style.display == LayoutDisplay::Flex {
-        let nested = container_baselines(node, input, index, tree, metrics, measuring)?;
-        match kind {
-            BaselineKind::First => nested.first,
-            BaselineKind::Last => nested.last,
-        }
+    let lines = if style.display == LayoutDisplay::Flex {
+        Some(container_baselines(
+            node, input, index, tree, metrics, measuring,
+        )?)
     } else {
-        let visible_children = input.nodes[index[&node]]
-            .children
-            .iter()
-            .filter(|child| input.nodes[index[child]].style.display != LayoutDisplay::None)
-            .count();
-        if visible_children > 0 {
-            return Err(unsupported(
-                node,
-                "블록 자손이 있는 문단의 기준선 전파는 지원하지 않습니다",
-            ));
-        }
-        if let Some(lines) = tree.flex_text_baselines(node)? {
-            match kind {
-                BaselineKind::First => lines.first,
-                BaselineKind::Last => lines.last,
-            }
-        } else {
-            // 텍스트가 없는 항목만 아래쪽 테두리에서 기준선을 합성합니다.
-            layout.size.height
-        }
+        tree.flex_block_baselines(node)?
+    };
+    let baseline = match (lines, kind) {
+        (Some(lines), BaselineKind::First) => lines.first,
+        (Some(lines), BaselineKind::Last) => lines.last,
+        // 하위 흐름 전체에 줄이 없는 항목만 아래쪽 테두리에서 합성합니다.
+        (None, _) => layout.size.height,
     };
     if baseline.is_finite() {
         Ok(baseline)
@@ -169,22 +154,18 @@ fn container_baseline_for_line(
         }
         .copied()
         .ok_or_else(|| unsupported(parent, "빈 column baseline line을 계산할 수 없습니다"))?;
-        let layout = context
-            .tree
-            .layout_for(child)
-            .ok_or(LayoutError::MissingComputedLayout(child))?;
+        let y = context.tree.flow_y(child);
         return finite_baseline(
             parent,
-            layout.location.y
-                + item_baseline(
-                    child,
-                    kind,
-                    context.input,
-                    context.index,
-                    context.tree,
-                    context.metrics,
-                    context.measuring,
-                )?,
+            y + item_baseline(
+                child,
+                kind,
+                context.input,
+                context.index,
+                context.tree,
+                context.metrics,
+                context.measuring,
+            )?,
         );
     }
 
@@ -212,21 +193,17 @@ fn container_baseline_for_line(
     if let Some((items, group_kind)) = selected {
         let mut coordinates = Vec::with_capacity(items.len());
         for child in items {
-            let layout = context
-                .tree
-                .layout_for(*child)
-                .ok_or(LayoutError::MissingComputedLayout(*child))?;
+            let y = context.tree.flow_y(*child);
             coordinates.push(
-                layout.location.y
-                    + item_baseline(
-                        *child,
-                        group_kind,
-                        context.input,
-                        context.index,
-                        context.tree,
-                        context.metrics,
-                        context.measuring,
-                    )?,
+                y + item_baseline(
+                    *child,
+                    group_kind,
+                    context.input,
+                    context.index,
+                    context.tree,
+                    context.metrics,
+                    context.measuring,
+                )?,
             );
         }
         let baseline = coordinates
@@ -254,22 +231,18 @@ fn container_baseline_for_line(
     }
     .copied()
     .ok_or_else(|| unsupported(parent, "빈 row baseline line을 계산할 수 없습니다"))?;
-    let layout = context
-        .tree
-        .layout_for(child)
-        .ok_or(LayoutError::MissingComputedLayout(child))?;
+    let y = context.tree.flow_y(child);
     finite_baseline(
         parent,
-        layout.location.y
-            + item_baseline(
-                child,
-                kind,
-                context.input,
-                context.index,
-                context.tree,
-                context.metrics,
-                context.measuring,
-            )?,
+        y + item_baseline(
+            child,
+            kind,
+            context.input,
+            context.index,
+            context.tree,
+            context.metrics,
+            context.measuring,
+        )?,
     )
 }
 

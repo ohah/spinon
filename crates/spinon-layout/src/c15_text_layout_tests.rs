@@ -527,3 +527,6 @@ mod flex_intrinsic;
 
 #[path = "c15_text_layout_tests/flex_baseline.rs"]
 mod flex_baseline;
+
+#[path = "c15_text_layout_tests/flex_block.rs"]
+mod flex_block;

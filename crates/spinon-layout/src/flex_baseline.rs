@@ -75,9 +75,6 @@ pub(super) fn validate(
                 if lines::has_cross_axis_auto_margin(style) {
                     continue;
                 }
-                let layout = tree
-                    .layout_for(*child)
-                    .ok_or(LayoutError::MissingComputedLayout(*child))?;
                 let offset = metrics::item_baseline(
                     *child,
                     kind,
@@ -87,7 +84,7 @@ pub(super) fn validate(
                     &mut metrics,
                     &mut measuring,
                 )?;
-                let baseline = layout.location.y + offset;
+                let baseline = tree.flow_y(*child) + offset;
                 let group = usize::from(kind == BaselineKind::Last);
                 let target = expected[group].get_or_insert(baseline);
                 if !baseline.is_finite() || (baseline - *target).abs() > GEOMETRY_EPSILON {

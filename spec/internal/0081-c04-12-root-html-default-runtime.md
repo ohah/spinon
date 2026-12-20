@@ -42,7 +42,7 @@
 
 ### Flex 항목의 문단 정렬
 
-일반 블록 항목 안에 여러 줄이 있을 때 `align-items:baseline`은 첫 줄, `align-items:last baseline`은 마지막 줄을 맞춘다. 항목마다 `align-self`로 다르게 지정할 수 있다. [문단의 기준선 계산과 오류](0053-c10-3-4-flex-baseline.md) 및 [시스템 글꼴로 렌더링한 화면](evidence/flex-text-baseline/README.md)을 참고한다. 익명 텍스트 항목과 블록 자손을 거치는 기준선 전파는 이 범위에서 제외한다.
+일반 블록 항목 안에 여러 줄이 있을 때 `align-items:baseline`은 첫 줄, `align-items:last baseline`은 마지막 줄을 맞춘다. 항목마다 `align-self`로 다르게 지정할 수 있다. [문단의 기준선 계산과 오류](0053-c10-3-4-flex-baseline.md) 및 [시스템 글꼴로 렌더링한 화면](evidence/flex-text-baseline/README.md)을 참고한다. [중첩된 일반 블록의 문단](evidence/flex-block-baseline/README.md)도 실제 첫 줄과 마지막 줄을 사용한다. 컨테이너 바로 아래의 익명 Flex 텍스트 항목은 여전히 제외한다.
 
 ### 일반 블록의 실선
 

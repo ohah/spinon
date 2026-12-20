@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { width:304px; display:flex; align-items:baseline; gap:12px; margin-bottom:16px; background-color:white; }
+    .outer { width:40px; border:2px solid #244878; padding:4px; background-color:#90dbc7; }
+    .layer { padding:2px 6px; background-color:#9ee7d7; }
+    .small { font-size:20px; line-height:24px; background-color:#90dbc7; }
+    .large { width:52px; font-size:40px; line-height:48px; background-color:#a7d6ff; }
+    .rule { height:6px; background-color:#ffad52; }
+    .last { align-items:last baseline; }
+    .end { align-self:last baseline; }
+    .gone { height:80px; display:none; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div id="first" class="row">
+    <div class="outer"><div class="layer"><div class="small">H H</div></div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="last" class="row last">
+    <div class="outer"><div class="layer"><div class="small">H H</div></div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="mixed" class="row">
+    <div class="outer"><div class="rule"></div><div class="small">H</div><div class="rule"></div><div class="small">H</div><div class="gone"></div></div>
+    <div class="large">H</div>
+    <div class="outer end"><div class="gone"></div><div class="small">H</div><div class="rule"></div><div class="small">H</div><div class="rule"></div></div>
+    <div class="large end">H</div>
+  </div>
+  <div id="empty" class="row last">
+    <div class="outer"><div class="rule"></div><div class="rule"></div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

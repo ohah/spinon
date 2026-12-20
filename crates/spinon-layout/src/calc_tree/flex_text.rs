@@ -1,8 +1,38 @@
 use spinon_core::{NodeId, WritingMode};
-use taffy::{CoreStyle, LayoutPartialTree, NodeId as TaffyNodeId, ResolveOrZero};
+use taffy::{
+    CoreStyle, Display, LayoutPartialTree, MaybeResolve, NodeId as TaffyNodeId, ResolveOrZero,
+};
 
-use super::CalcLayoutTree;
+use super::{CalcLayoutTree, Node};
 use crate::{LayoutError, flex_baseline::BaselineMetrics};
+
+/// 합성 문단까지 연결한 뒤 Flex 항목에서 블록을 통해 도달하는 문단만 표시합니다.
+/// Grid를 만나면 그 아래 문단은 Grid의 자체 측정 규칙을 따릅니다.
+pub(super) fn mark_paragraphs(
+    nodes: &mut [Node],
+    paragraphs: &std::collections::HashMap<TaffyNodeId, spinon_text_layout::ParagraphInput>,
+) {
+    let mut pending = Vec::new();
+    for i in 0..nodes.len() {
+        if nodes[i].style.display() != Display::Flex {
+            continue;
+        }
+        pending.extend(nodes[i].children.iter().copied());
+        while let Some(id) = pending.pop() {
+            let item = &mut nodes[usize::from(id)];
+            if !matches!(item.style.display(), Display::Block | Display::FlowRoot)
+                || item.style.position().is_out_of_flow()
+            {
+                continue;
+            }
+            if paragraphs.contains_key(&id) {
+                item.flex_paragraph = true;
+            } else {
+                pending.extend(item.children.iter().copied());
+            }
+        }
+    }
+}
 
 impl CalcLayoutTree {
     /// Taffy가 줄 높이를 정하기 전에 최종 주축 너비로 문단의 두 기준선을 구합니다.
@@ -20,24 +50,86 @@ impl CalcLayoutTree {
         self.paragraph_baselines(id, content, border.top + padding.top)
     }
 
-    /// 위치 검증과 중첩 전파에도 같은 너비로 조판한 줄만 사용합니다.
-    pub(crate) fn flex_text_baselines(
+    pub(super) fn record_relative_y(&mut self, id: TaffyNodeId, height: Option<f32>) {
+        let style = &self.node(id).style;
+        let inset = style.inset();
+        if style.position().is_out_of_flow() || (inset.top.is_auto() && inset.bottom.is_auto()) {
+            return;
+        }
+        let resolve = |value, basis| self.resolve_calc_value(value, basis);
+        let offset = inset
+            .top
+            .maybe_resolve(height, resolve)
+            .or_else(|| inset.bottom.maybe_resolve(height, resolve).map(|v| -v))
+            .unwrap_or(0.);
+        self.node_mut(id).relative_y = offset;
+    }
+
+    pub(crate) fn flow_y(&self, id: NodeId) -> f32 {
+        let item = self.node(self.engine_ids[&id]);
+        item.layout.location.y - item.relative_y
+    }
+
+    /// 최종 좌표에서 문단을 독립적으로 확인합니다. 블록을 벗어날 때만 그 블록의
+    /// 이동량과 스크롤 경계를 적용하며 자식이 비어 있으면 다음 형제를 찾습니다.
+    pub(crate) fn flex_block_baselines(
         &self,
         node: NodeId,
     ) -> Result<Option<BaselineMetrics>, LayoutError> {
-        let id = self.engine_ids[&node];
-        if !self.node(id).flex_paragraph {
-            return Ok(None);
+        let root = self.engine_id(node);
+        let mut stack = vec![(root, 0, None::<BaselineMetrics>)];
+        while let Some((id, next, lines)) = stack.last_mut() {
+            let item = self.node(*id);
+            let layout = item.layout;
+            if item.flex_paragraph {
+                let content = layout.size.width
+                    - layout.border.left
+                    - layout.border.right
+                    - layout.padding.left
+                    - layout.padding.right;
+                *lines =
+                    self.paragraph_baselines(*id, content, layout.border.top + layout.padding.top)?;
+            } else if let Some(&child) = item.children.get(*next) {
+                *next += 1;
+                let style = &self.node(child).style;
+                if style.display() == Display::None || style.position().is_out_of_flow() {
+                    continue;
+                }
+                if !matches!(item.style.display(), Display::Block | Display::FlowRoot)
+                    || !matches!(style.display(), Display::Block | Display::FlowRoot)
+                {
+                    return Err(LayoutError::UnsupportedBaseline {
+                        node,
+                        reason: "일반 블록을 벗어나는 자손의 기준선은 지원하지 않습니다",
+                    });
+                }
+                stack.push((child, 0, None));
+                continue;
+            }
+            if item.style.overflow().y.is_scroll_container() {
+                let height = layout.size.height;
+                let pair = lines.get_or_insert(BaselineMetrics {
+                    first: height,
+                    last: height,
+                });
+                pair.first = pair.first.min(height).max(0.);
+                pair.last = pair.last.min(height).max(0.);
+            }
+            let result = *lines;
+            stack.pop();
+            let Some((_, _, parent)) = stack.last_mut() else {
+                return Ok(result);
+            };
+            if let Some(pair) = result {
+                let y = layout.location.y - item.relative_y;
+                let inherited = parent.get_or_insert(BaselineMetrics {
+                    first: y + pair.first,
+                    last: y + pair.last,
+                });
+                inherited.last = y + pair.last;
+            }
         }
-        let layout = self
-            .layout(id)
-            .ok_or(LayoutError::MissingComputedLayout(node))?;
-        let content = layout.size.width
-            - layout.border.left
-            - layout.border.right
-            - layout.padding.left
-            - layout.padding.right;
-        self.paragraph_baselines(id, content, layout.border.top + layout.padding.top)
+        Ok(None)
     }
 
     fn paragraph_baselines(

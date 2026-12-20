@@ -52,6 +52,7 @@ struct CalcOwner(LayoutCssMathValue);
 struct Node {
     spinon_node: Option<SpinonNodeId>,
     flex_paragraph: bool,
+    relative_y: f32,
     children: Vec<TaffyNodeId>,
     style: CompactTaffyStyle,
     replaced_sizing: Option<ReplacedSizingInput>,
@@ -72,6 +73,7 @@ impl Node {
         Self {
             spinon_node,
             flex_paragraph: false,
+            relative_y: 0.,
             children,
             style,
             replaced_sizing,
@@ -224,7 +226,7 @@ impl CalcLayoutTree {
         let root_html_ratio_text_targets =
             crate::grid::root_html_direct_text_aspect_ratio_text_item_targets(input);
 
-        let mut nodes: Vec<Node> = Vec::with_capacity(next_synthetic_position + 1);
+        let mut nodes = Vec::with_capacity(next_synthetic_position + 1);
         for (position, external_id) in postorder.iter().copied().enumerate() {
             let source = &input.nodes[index[&external_id]];
             let mut children = Vec::new();
@@ -260,14 +262,6 @@ impl CalcLayoutTree {
                 input.text_paragraphs.get(&external_id),
                 Some(TextParagraphInput::Flow(_))
             ) {
-                if source.style.display == crate::LayoutDisplay::Flex && !text_paragraphs.is_empty()
-                {
-                    // 후위 순회이므로 항목은 이미 만들어져 있습니다.
-                    for child in &children {
-                        nodes[usize::from(*child)].flex_paragraph =
-                            text_paragraphs.contains_key(child);
-                    }
-                }
                 // CSS order 값이 같으면 원본 순서를 유지하도록 안정 정렬합니다.
                 children.sort_by_key(|child| {
                     let child_id = postorder[usize::from(*child)];
@@ -387,6 +381,10 @@ impl CalcLayoutTree {
             }
             let spinon_node = text_paragraphs[&engine_id].node;
             nodes.push(Node::new(Vec::new(), style, None, order, Some(spinon_node)));
+        }
+
+        if !text_paragraphs.is_empty() {
+            flex_text::mark_paragraphs(&mut nodes, &text_paragraphs);
         }
 
         let needs_viewport_containing_block = input.root_sizing
@@ -880,6 +878,7 @@ impl CalcLayoutTree {
             }
 
             if inputs.run_mode == RunMode::PerformLayout {
+                tree.record_relative_y(node_id, inputs.parent_size.height);
                 compute_oof_layout(tree, node_id, &mut output);
             }
 
