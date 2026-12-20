@@ -5,7 +5,7 @@ use spinon_core::{AttributeName, DomString, HostDocumentSnapshot, HostNodeHandle
 use spinon_layout::LayoutSourceRevision;
 
 const HTML_NAMESPACE: &str = "http://www.w3.org/1999/xhtml";
-const MAX_SRC_CODE_UNITS: usize = 1_048_576;
+pub(crate) const MAX_SRC_CODE_UNITS: usize = 1_048_576;
 
 /// 특정 HostDocument snapshot에서 읽은 이미지 요청 identity입니다.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -71,7 +71,7 @@ impl ImageRequest {
     }
 }
 
-fn document_src(
+pub(crate) fn document_src(
     document: &HostDocumentSnapshot,
     element: HostNodeHandle,
 ) -> Result<&DomString, ImageRequestError> {

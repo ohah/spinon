@@ -66,6 +66,7 @@ fn clip_ancestry_allocation_failure_does_not_kill_runtime_worker() {
                 request,
                 calculation::RuntimeCalculationProfile::BlockFlexOverflowClip,
                 &mut injected_builder,
+                &mut spinon_image::InlinePngCache::default(),
             )
         } else {
             compute_request_for_block_flex_overflow_clip(request)

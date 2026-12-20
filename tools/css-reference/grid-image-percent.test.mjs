@@ -6,6 +6,10 @@ import { near, read, runs, sha } from './flex-grid-width-checks.mjs';
 const proof = file => read('spec/internal/evidence/grid-image-percent/' + file);
 const input = read('tests/fixtures/css/c14/grid-image-percent.html');
 const update = read('tests/fixtures/css/c14/grid-image-percent-update.js');
+const replace = read('tests/fixtures/css/c14/inline-png-replace.js');
+const cached = file => read('spec/internal/evidence/inline-png-cache/' + file);
+const replaced = JSON.parse(cached('chrome-replaced.json'));
+const green = [32, 220, 80];
 const script = read('examples/bootstrap/root-app.js');
 const reference = JSON.parse(read('tests/fixtures/css/references/grid-image-percent.json'));
 const border = [36, 72, 120];
@@ -17,21 +21,22 @@ const palette = [
 ];
 const matches = (pixel, expected) => expected.every((c, i) => Math.abs(pixel[i] - c) <= 2);
 
-function capture(platform, state) {
+function capture(platform, state, load = proof) {
   if (platform === 'chrome') {
-    const image = decodeRgbaPng(proof('chrome-' + state + '.png'));
+    const image = decodeRgbaPng(load('chrome-' + state + '.png'));
     assert.deepEqual([image.width, image.height, 1], reference.viewport);
     return { image, scale: 1, origin: [0, 0] };
   }
   const android = platform === 'android';
   const evidence = state + '/' + platform;
-  const report = JSON.parse(proof(evidence + '.json'));
-  const bytes = proof(evidence + '.png');
+  const report = JSON.parse(load(evidence + '.json'));
+  const bytes = load(evidence + '.png');
   assert.equal(sha(bytes), report.captureSha256);
   assert.equal(sha(input), report.inputSha256);
-  const changed = state === 'changed';
+  const mutation = { initial: null, changed: update, replaced: replace }[state];
+  const revision = { initial: 2, changed: 4, replaced: 3 }[state];
   assert.equal(
-    sha(changed ? Buffer.concat([script, Buffer.from('\n'), update]) : script),
+    sha(mutation ? Buffer.concat([script, Buffer.from('\n'), mutation]) : script),
     report.sourceSha256,
   );
   for (const field of ['installedSha256', 'bundleSha256']) assert.match(report[field], /^[a-f0-9]{64}$/);
@@ -47,8 +52,8 @@ function capture(platform, state) {
     const value = token(name);
     assert.ok(value && report.draw.split(' ').includes(value), name);
   }
-  assert.equal(token('document_revision'), 'document_revision=' + (changed ? 4 : 2));
-  assert.ok(report.draw.split(' ').includes('render_tree_revision=' + (changed ? 4 : 2)));
+  assert.equal(token('document_revision'), 'document_revision=' + revision);
+  assert.ok(report.draw.split(' ').includes('render_tree_revision=' + revision));
   const { scale, origin } = report;
   assert.equal(scale, android ? 2.625 : 3);
   assert.deepEqual(origin, android ? [0, 128] : [0, 186]);
@@ -72,7 +77,7 @@ function inspect({ image, scale, origin }, state) {
     near(bands[0][1], expected + extent * scale);
     return bands[0];
   };
-  const frames = reference[state];
+  const frames = state === 'replaced' ? replaced.frames : reference[state];
   const result = [];
   for (const { i, natural } of reference.images) {
     assert.deepEqual(natural, [24, 16]);
@@ -83,7 +88,9 @@ function inspect({ image, scale, origin }, state) {
       t = top + inset,
       width = w - inset * 2,
       height = h - inset * 2;
-    const inside = c => Math.abs(c[2] - 64) <= 2;
+    const swapped = state === 'replaced' && i === 2;
+    const inside = c => swapped ? matches(c, green) : Math.abs(c[2] - 64) <= 2;
+    if (swapped) assert.ok(matches(pixel(left + 30, top + 35), [207, 222, 240]));
     const row = y(t + height / 4),
       col = x(l + width / 4);
     const horizontal = axis(
@@ -100,7 +107,7 @@ function inspect({ image, scale, origin }, state) {
     }
     for (const [j, color] of palette.entries()) {
       const p = pixel(l + width * (j % 2 ? 0.75 : 0.25), t + height * (j < 2 ? 0.25 : 0.75));
-      assert.ok(matches(p, color), JSON.stringify({ i, j, p, color }));
+      assert.ok(matches(p, swapped ? green : color), JSON.stringify({ i, j, p, color }));
     }
     result.push({ horizontal, vertical });
   }
@@ -130,12 +137,56 @@ test('공통 HTML과 Chrome의 입력·크기·후속 배치를 확인한다', (
   assert.deepEqual(reference.initial.slice(5), reference.changed.slice(5));
 });
 
+test('Chrome에서 주소 하나만 바꾸면 첫 그림의 비율만 바뀐다', () => {
+  assert.equal(replaced.inputSha256, sha(input));
+  assert.equal(replaced.updateSha256, sha(replace));
+  assert.match(replaced.agent, /Chrome\/159\./);
+  assert.deepEqual(replaced.viewport, reference.viewport);
+  assert.deepEqual(replaced.frames, reference.initial.with(2, [16, 16, 60, 30]));
+  assert.deepEqual(replaced.natural, reference.images.map(({ natural }) => natural).with(0, [4, 2]));
+  inspect(capture('chrome', 'replaced', cached), 'replaced');
+});
+
+// 상태 표시줄과 글꼴을 제외하고 마지막 막대까지 비교한다.
+function comparePixels(before, after, excludeFirst = false) {
+  const y = after.origin[1];
+  const width = Math.floor(340 * after.scale);
+  const height = Math.floor(668 * after.scale);
+  const [left, top, w, h] = reference.initial[2];
+  for (let dy = 0; dy < height; dy++) {
+    for (let x = 0; x < width; x++) {
+      if (excludeFirst && x >= Math.floor(left * after.scale)
+          && x < Math.ceil((left + w) * after.scale) && dy >= Math.floor(top * after.scale)
+          && dy < Math.ceil((top + h) * after.scale)) continue;
+      const old = before.image.getPixel(x, y + dy);
+      const current = after.image.getPixel(x, y + dy);
+      if (!matches(current, old)) assert.fail(JSON.stringify({ x, dy, old, current }));
+    }
+  }
+}
+
 for (const platform of ['android', 'ios']) {
   for (const state of ['initial', 'changed']) {
     test(platform + ' ' + state + '의 네 변과 그림 색을 Chrome 배치와 비교한다', () => {
       inspect(capture(platform, state), state);
     });
+
+    test(platform + ' ' + state + '에서 PNG 공유 전후의 배치와 색이 같다', () => {
+      const before = capture(platform, state);
+      const after = capture(platform, state, cached);
+      assert.notEqual(before.report.installedSha256, after.report.installedSha256);
+      assert.equal(before.report.bundleSha256, after.report.bundleSha256);
+      assert.deepEqual(inspect(after, state), inspect(before, state));
+      comparePixels(before, after);
+    });
   }
+  test(platform + '에서 V8으로 첫 원본을 바꿔도 나머지 이미지는 바뀌지 않는다', () => {
+    const before = capture(platform, 'initial', cached);
+    const after = capture(platform, 'replaced', cached);
+    assert.notEqual(before.report.bundleSha256, after.report.bundleSha256);
+    inspect(after, 'replaced');
+    comparePixels(before, after, true);
+  });
   test(platform + '에서 V8으로 열과 이미지 너비를 바꾸면 첫 행에만 반영된다', () => {
     const first = capture(platform, 'initial');
     const changed = capture(platform, 'changed');

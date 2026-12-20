@@ -58,7 +58,7 @@
 ```
 
 - HTML `img`의 계산된 `display`는 `block`이어야 한다. Flex의 직접 자식은 일반적으로 이 값으로 계산된다. 일반 블록 안에 둘 때는 `display:block`을 지정한다. Grid의 직접 자식은 [Flex 안의 고정 행, 비율 행과 자동 크기 Grid](0053-c10-3-4-flex-baseline.md#flex-안의-grid-이미지와-글자-정렬)에서만 허용한다. 자식이 있는 이미지와 문장 중간의 인라인 이미지는 지원하지 않는다.
-- [U05 입력과 한도](0061-u05-png-image-decode.md)를 적용한다. 레이아웃 작업 중 문서에 포함된 정적 PNG를 디코드한다. `compute_root_html_layout_with_resources`는 문단과 이미지의 고유 크기를 `RootHtmlLayoutResources`로 함께 받아 계산한다. 문서에 속한 이미지에는 별도 로딩 완료가 없어 고유 크기 리비전의 초깃값을 사용한다. 문서 세대, 문서·렌더 트리·고유 크기 리비전 및 그리기 스타일이 현재 장면과 맞아야 한다.
+- [U05 입력과 한도](0061-u05-png-image-decode.md)를 적용한다. 레이아웃 작업 중 문서에 포함된 정적 PNG를 디코드한다. [같은 원본의 픽셀](0061-u05-png-image-decode.md#문서에-포함된-png-디코드-캐시)은 같은 세션의 CSS 작업 스레드에서 공유한다. `compute_root_html_layout_with_resources`는 문단과 이미지의 고유 크기를 `RootHtmlLayoutResources`로 함께 받아 계산한다. 문서에 속한 이미지에는 별도 로딩 완료가 없어 고유 크기 리비전의 초깃값을 사용한다. 문서 세대, 문서·렌더 트리·고유 크기 리비전 및 그리기 스타일이 현재 장면과 맞아야 한다.
 - `order`와 CSS 크기를 반영한다. `object-fit`, 두 백분율로 계산되는 `object-position`, `image-rendering:auto`는 [이미지 내부 배치](0066-c18-3-object-fit-position.md)를 따른다. `display:none`인 하위 트리는 읽지 않는다. `visibility:hidden` 또는 크기 한 축이 0이면 배치에는 참여하고 그리기 목록에서 빠진다.
 - 외부 주소, 비동기 로딩, 이미지 교체 이벤트, 대체 텍스트의 화면 표시를 제공하지 않는다. `srcset`, `sizes`, `loading` 속성은 `unsupported_root_html_image`로 거부한다. 미지원 그림 맞춤·위치·샘플링 값은 `unsupported_root_html_default_render_style` 오류다.
 - [이미지 테두리와 안쪽 여백](0066-c18-3-object-fit-position.md#기본-html의-이미지-테두리와-안쪽-여백)은 계산된 고정 패딩과 블록에 허용된 테두리를 쓴다. 한 축의 콘텐츠 크기만 0이면 양의 면적을 가진 바깥 상자의 배경과 테두리, 터치 영역을 유지하고 그림을 생략한다.

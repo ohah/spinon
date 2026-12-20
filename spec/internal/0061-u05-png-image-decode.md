@@ -4,7 +4,7 @@
 
 ## 책임 경계
 
-`spinon-image`는 고정 버전 PNG decoder를 호출해 정적 PNG byte slice를 제한 RGBA8로 변환하고, decoder가 제공한 픽셀 크기를 문서 snapshot에 묶어 layout intrinsic-size 입력으로 옮긴다. 호출자는 byte slice를 이미 소유한다. 플랫폼 호스트는 resource request 발행, 로컬/원격 URI 해석·읽기, 비동기 스케줄·취소, 캐시, GPU texture 생성과 해제를 계속 소유한다. 기본 HTML은 문서 안에 포함한 PNG에 한해 아래의 동기 디코드 경로를 사용한다. 앱의 배치와 표시는 [기본 HTML 계약](0081-c04-12-root-html-default-runtime.md)을 따른다.
+`spinon-image`는 고정 버전 PNG decoder를 호출해 정적 PNG byte slice를 제한 RGBA8로 변환하고, decoder가 제공한 픽셀 크기를 문서 snapshot에 묶어 layout intrinsic-size 입력으로 옮긴다. 호출자는 byte slice를 이미 소유한다. 플랫폼 호스트는 resource request 발행, 로컬/원격 URI 해석·읽기, 비동기 스케줄·취소, 외부 자원 캐시, GPU texture 생성과 해제를 계속 소유한다. 기본 HTML은 문서 안에 포함한 PNG에 한해 아래의 동기 디코드 경로를 사용한다. 앱의 배치와 표시는 [기본 HTML 계약](0081-c04-12-root-html-default-runtime.md)을 따른다.
 
 이 계약은 [U05.1 계획](../../plan/u05-1-png-decode.md)과 [구현 전 Chrome 비교](./evidence/u05-1-png-precomparison-2026-10-14/README.md)를 함께 따른다. decoder는 [고정 `png` 0.18.1 공식 API](https://docs.rs/png/0.18.1/png/)의 `normalize_to_color8`, `Limits`, frame metadata를 사용한다. decoder의 memory limit은 best-effort이며 호출자 소유 allocation을 제한에 포함하지 않는다([Decoder](https://docs.rs/png/0.18.1/png/struct.Decoder.html), [Reader](https://docs.rs/png/0.18.1/png/struct.Reader.html)). 따라서 구현은 dimensions·output bytes를 별도로 확인한다.
 
@@ -30,6 +30,22 @@ caller-owned PNG bytes ─ request.decode ─ ImageResourceCompletion
 
 - 중복 노드를 거부한다. 각 항목을 디코드하기 전에 개수 제한을 검사하고 결과를 보관하기 전에 RGBA 누적 한도를 검사한다. 임시 디코드 버퍼를 포함한 프로세스 전체 메모리 한도는 아니다.
 - `DecodedImage::shared_rgba8()`는 같은 픽셀을 가리키는 `Arc<[u8]>`를 반환한다. 렌더링 장면을 만들 때 픽셀 배열을 다시 복사하지 않는다. [문서 입력과 두 플랫폼의 실행 근거](evidence/flex-inline-png/README.md)
+
+### 문서에 포함된 PNG 디코드 캐시
+
+기본 HTML에서는 세션별 CSS 작업 스레드가 `InlinePngCache` 하나를 소유한다. 앱에서 별도로 초기화하거나 해제할 필요가 없다. 아래 코드는 내부 Rust 호출 예다.
+
+```rust
+let mut cache = spinon_image::InlinePngCache::default();
+let resources = cache.snapshot(document, revision, elements)?;
+let sizes = resources.to_layout_intrinsic_size_snapshot()?;
+```
+
+- 매번 현재 문서에 연결된 HTML `img`와 네임스페이스 없는 `src`를 검사한다. 같은 계산에서 UTF-16 코드 단위가 정확히 같은 주소는 한 번만 디코드한다. 다른 표기로 같은 그림을 가리키면 별도 원본으로 취급한다. `ImageResourceSnapshot::from_inline_png` 한 번의 호출 안에서도 이 원칙을 적용한다.
+- 문서 세대가 같으면 직전 계산에서 보관한 픽셀을 다음 계산에 사용할 수 있다. 문서와 노드, 이전 요청의 완료 객체, 상자와 스타일은 캐시하지 않는다. 현재 문서·렌더 트리·고유 크기 리비전에 맞는 결과를 만들고 요소별 프레임을 다시 구한다. 문서 전체의 계산 결과를 재사용하는 경로는 별도다.
+- 다음 계산을 위해 복사할 주소의 합계는 요청 한 건의 최대 길이인 1,048,576 UTF-16 코드 단위다. 입력 순서로 남은 한도에 들어가는 주소만 보관한다. 개별 주소가 유효하면 합계가 넘어도 현재 화면에는 표시한다. 같은 원본의 모든 요소에 기존 4,096개 항목 및 64 MiB 픽셀 합계 제한을 각각 적용한다.
+- 사라진 원본은 다음 계산에서 제외한다. 다른 문서 세대, 오류, 뒤늦어 폐기된 계산, 이미지가 없는 계산 및 작업 스레드 종료 시 보관 중인 픽셀 참조를 놓는다. 내부의 `clear()`도 같은 참조를 놓는다. 이전 장면이 아직 소유한 메모리는 그 장면이 해제될 때까지 남을 수 있다.
+- 같은 노드가 중복되면 `DuplicateNode`, 잘못된 요청은 `InvalidRequest`, 지원하지 않는 주소는 `UnsupportedSource`, 깨진 PNG는 `InvalidPng`다. 항목 수와 픽셀 한도 초과는 `TooManyImages`, `SnapshotImageBytesExceeded`다. 실패 시 부분 결과를 반환하지 않는다. Android와 iOS에 같은 정책을 적용하며 GPU 텍스처와 외부 주소는 이 캐시에 넣지 않는다. [검사와 화면 비교](evidence/inline-png-cache/README.md)
 
 ### PNG decoder
 

@@ -13,7 +13,8 @@ use super::{
 use crate::{ImageRequest, ImageResourceCompletion, PngDecoder};
 
 const HTML: &str = "http://www.w3.org/1999/xhtml";
-const PNG: &[u8] = include_bytes!("../../../../tests/fixtures/resources/c14-1-png-basic.png");
+pub(super) const PNG: &[u8] =
+    include_bytes!("../../../../tests/fixtures/resources/c14-1-png-basic.png");
 
 #[test]
 fn snapshot_image_count_limit_accepts_boundary_and_rejects_next_entry() {
@@ -417,7 +418,7 @@ fn outcome_count_limit_includes_failures() {
     ));
 }
 
-fn document_with_images(count: usize) -> (HostDocument, Vec<HostNodeHandle>) {
+pub(super) fn document_with_images(count: usize) -> (HostDocument, Vec<HostNodeHandle>) {
     let mut document = HostDocument::new().unwrap();
     let root = document.reserve_node_handle().unwrap();
     let mut batch =
@@ -458,7 +459,7 @@ fn document_with_images(count: usize) -> (HostDocument, Vec<HostNodeHandle>) {
     (document, images)
 }
 
-fn set_image_src(document: &mut HostDocument, image: HostNodeHandle, src: &str) {
+pub(super) fn set_image_src(document: &mut HostDocument, image: HostNodeHandle, src: &str) {
     let mut batch =
         DocumentChangeBatch::new(OwnerId::new(92).unwrap(), document.document_revision());
     batch.push(DocumentOperation::SetAttribute {

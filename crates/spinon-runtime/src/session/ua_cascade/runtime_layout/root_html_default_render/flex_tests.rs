@@ -30,6 +30,8 @@ mod image_dimensions;
 mod image_edges;
 #[path = "flex_tests/images.rs"]
 mod images;
+#[path = "flex_tests/inline_png_cache.rs"]
+mod inline_png_cache;
 #[path = "flex_tests/nested.rs"]
 mod nested;
 
@@ -100,7 +102,13 @@ fn prepared_html(
         StyleRevision::INITIAL,
     )
     .unwrap();
-    let mut input = super::prepare(&snapshot, root, &styles).unwrap();
+    let mut input = super::prepare(
+        &snapshot,
+        root,
+        &styles,
+        &mut spinon_image::InlinePngCache::default(),
+    )
+    .unwrap();
     input.engine = TextLayoutEngine::new_without_system_fonts();
     input.engine.register_font("Ahem", FONT).unwrap();
     // 비교 대상 아래에 있는 앱 이름의 한글에만 대체 글꼴이 필요하다.

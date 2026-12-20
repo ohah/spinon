@@ -92,6 +92,7 @@ pub(super) fn prepare(
     snapshot: &HostDocumentSnapshot,
     root: HostNodeHandle,
     styles: &ComputedStyleSnapshot,
+    image_cache: &mut spinon_image::InlinePngCache,
 ) -> Result<Input, RuntimeLayoutFailure> {
     if styles.profile != spinon_style::ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
         || !styles.viewport.device_scale_factor.is_finite()
@@ -128,8 +129,13 @@ pub(super) fn prepare(
     let (visible_elements, anonymous_grid_text) =
         validate_visible_tree(snapshot, root, &style_by_node)?;
 
-    let images =
-        images::InlineImages::prepare(snapshot, &node_handles, &visible_elements, &style_by_node)?;
+    let images = images::InlineImages::prepare(
+        snapshot,
+        &node_handles,
+        &visible_elements,
+        &style_by_node,
+        image_cache,
+    )?;
     let mut paragraph_styles = BTreeMap::new();
     let mut inline_run_styles = BTreeMap::new();
     let mut style_colors = BTreeMap::new();

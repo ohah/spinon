@@ -5,6 +5,17 @@ use spinon_layout::{LayoutIntrinsicSize, LayoutIntrinsicSizeSnapshot, LayoutSour
 
 use crate::{DecodedImage, ImageDecodeError, ImageResourceCompletion, ImageResourceOutcome};
 
+mod inline_png;
+pub use inline_png::InlinePngCache;
+
+fn source_revision(document: &HostDocumentSnapshot) -> LayoutSourceRevision {
+    LayoutSourceRevision::HostDocument {
+        generation: document.generation(),
+        document: document.document_revision(),
+        render_tree: document.render_tree_revision(),
+    }
+}
+
 const MAX_SNAPSHOT_IMAGES: usize = 4096;
 const MAX_SNAPSHOT_IMAGE_BYTES: usize = 64 * 1024 * 1024;
 
@@ -24,35 +35,7 @@ impl ImageResourceSnapshot {
         revision: IntrinsicSizeRevision,
         elements: impl IntoIterator<Item = HostNodeHandle>,
     ) -> Result<Self, ImageSnapshotError> {
-        let mut entries = Vec::new();
-        let mut total = 0;
-        let mut seen = std::collections::BTreeSet::new();
-        for element in elements {
-            let id = element.id();
-            if !seen.insert(id) {
-                return Err(ImageSnapshotError::DuplicateNode(id));
-            }
-            // 입력을 모두 디코드해 쌓기 전에 같은 스냅샷 예산을 적용합니다.
-            next_snapshot_budget(entries.len(), total, 0)?;
-            let request = crate::ImageRequest::from_document(document, element)
-                .map_err(|_| ImageSnapshotError::InvalidRequest(id))?;
-            let source = String::from_utf16(request.src().code_units())
-                .map_err(|_| ImageSnapshotError::InvalidRequest(id))?;
-            let url = data_url::DataUrl::process(&source)
-                .map_err(|_| ImageSnapshotError::UnsupportedSource(id))?;
-            if !url.mime_type().matches("image", "png") {
-                return Err(ImageSnapshotError::UnsupportedSource(id));
-            }
-            let (bytes, _) = url
-                .decode_to_vec()
-                .map_err(|_| ImageSnapshotError::InvalidPng(id))?;
-            let decoded = request
-                .decode(&bytes)
-                .map_err(|_| ImageSnapshotError::InvalidPng(id))?;
-            (_, total) = next_snapshot_budget(entries.len(), total, decoded.image().byte_len())?;
-            entries.push(decoded);
-        }
-        Self::new(document, revision, entries)
+        InlinePngCache::default().snapshot(document, revision, elements)
     }
 
     /// 현재 문서에서 나온 요청별 decode 완료를 불변 snapshot으로 묶습니다.
@@ -90,11 +73,7 @@ impl ImageResourceSnapshot {
         revision: IntrinsicSizeRevision,
         entries: impl IntoIterator<Item = ImageResourceOutcome>,
     ) -> Result<(Self, Vec<ImageResourceRejection>), ImageSnapshotError> {
-        let source = LayoutSourceRevision::HostDocument {
-            generation: document.generation(),
-            document: document.document_revision(),
-            render_tree: document.render_tree_revision(),
-        };
+        let source = source_revision(document);
         let mut images = BTreeMap::new();
         let mut failures = BTreeMap::new();
         let mut rejected = Vec::new();

@@ -67,7 +67,7 @@ pub(super) enum RuntimeCalculationProfile {
 }
 
 impl RuntimeCalculationProfile {
-    const fn has_paint(self) -> bool {
+    pub(super) const fn has_paint(self) -> bool {
         !matches!(self, Self::FlexLayout | Self::RootHtmlDocument)
     }
 }
@@ -207,8 +207,14 @@ pub(super) fn compute_request_for_root_html(
 
 pub(super) fn compute_request_for_root_html_default_render(
     request: &WorkRequest,
+    images: &mut spinon_image::InlinePngCache,
 ) -> Result<RuntimeCalculation, String> {
-    compute_request_with_profile(request, RuntimeCalculationProfile::RootHtmlDefaultRender)
+    compute_request_with_profile_and_render_builder(
+        request,
+        RuntimeCalculationProfile::RootHtmlDefaultRender,
+        &mut build_runtime_render_snapshot,
+        images,
+    )
 }
 
 #[cfg(feature = "c04-12-root-html-block-paint-fixture-test")]
@@ -347,13 +353,19 @@ fn compute_request_with_profile(
     profile: RuntimeCalculationProfile,
 ) -> Result<RuntimeCalculation, String> {
     let mut render_snapshot_builder = build_runtime_render_snapshot;
-    compute_request_with_profile_and_render_builder(request, profile, &mut render_snapshot_builder)
+    compute_request_with_profile_and_render_builder(
+        request,
+        profile,
+        &mut render_snapshot_builder,
+        &mut spinon_image::InlinePngCache::default(),
+    )
 }
 
 pub(super) fn compute_request_with_profile_and_render_builder<F>(
     request: &WorkRequest,
     profile: RuntimeCalculationProfile,
     render_snapshot_builder: &mut F,
+    images: &mut spinon_image::InlinePngCache,
 ) -> Result<RuntimeCalculation, String>
 where
     F: FnMut(
@@ -424,7 +436,7 @@ where
         roots.len(),
         layout_context,
         &author_stylesheets,
-        profile.has_paint(),
+        images,
         profile,
         render_snapshot_builder,
     );

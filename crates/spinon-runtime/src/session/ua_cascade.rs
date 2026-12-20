@@ -1,4 +1,5 @@
 use spinon_core::{EnvironmentRevision, HostDocumentSnapshot, StyleRevision};
+use spinon_image::InlinePngCache;
 use spinon_style::{CascadeDiagnostic, ComputedStyleSnapshot, CssMediaEnvironment, CssViewport};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, mpsc};
@@ -246,7 +247,7 @@ impl RuntimeUaCascadeCoordinator {
     }
 
     pub(super) fn new_runtime_gpu_root_html_default_render() -> Result<Self, String> {
-        Self::new_with_computer(Arc::new(compute_request_for_root_html_default_render))
+        Self::start_worker(compute_request_for_root_html_default_render)
     }
 
     pub(super) fn new_runtime_gpu_registered_properties() -> Result<Self, String> {
@@ -332,6 +333,14 @@ impl RuntimeUaCascadeCoordinator {
     }
 
     fn new_with_computer(compute: Arc<CascadeComputer>) -> Result<Self, String> {
+        Self::start_worker(move |request, _| compute(request))
+    }
+
+    fn start_worker(
+        compute: impl Fn(&WorkRequest, &mut InlinePngCache) -> Result<RuntimeCalculation, String>
+        + Send
+        + 'static,
+    ) -> Result<Self, String> {
         let startup_started = Instant::now();
         let shared = Arc::new(Shared {
             state: Mutex::new(State::new()),
@@ -598,7 +607,11 @@ fn key_for_with_style_revision(
     }
 }
 
-fn worker_loop(shared: Arc<Shared>, ready: mpsc::SyncSender<()>, compute: Arc<CascadeComputer>) {
+fn worker_loop(
+    shared: Arc<Shared>,
+    ready: mpsc::SyncSender<()>,
+    compute: impl Fn(&WorkRequest, &mut InlinePngCache) -> Result<RuntimeCalculation, String>,
+) {
     #[cfg(feature = "c12-4-worker-stack-residency-test")]
     {
         *lock(&shared.worker_stack) = Some(worker_stack_probe::capture(
@@ -606,6 +619,8 @@ fn worker_loop(shared: Arc<Shared>, ready: mpsc::SyncSender<()>, compute: Arc<Ca
         ));
     }
     let _ = ready.send(());
+    // 세션별 작업 스레드가 픽셀을 소유한다. 문서 잠금은 디코드 중에 잡지 않는다.
+    let mut images = InlinePngCache::default();
     let mut cache: Option<RuntimeCalculationCacheEntry> = None;
     let mut style_cache: Option<RuntimeStyleCacheEntry> = None;
     loop {
@@ -652,16 +667,20 @@ fn worker_loop(shared: Arc<Shared>, ready: mpsc::SyncSender<()>, compute: Arc<Ca
             );
             continue;
         }
-        let result = catch_unwind(AssertUnwindSafe(|| compute(&request)));
+        let result = catch_unwind(AssertUnwindSafe(|| compute(&request, &mut images)));
         match result {
-            Ok(computed) => publish_result(
-                &shared,
-                &request,
-                computed,
-                false,
-                &mut cache,
-                &mut style_cache,
-            ),
+            Ok(computed) => {
+                if !publish_result(
+                    &shared,
+                    &request,
+                    computed,
+                    false,
+                    &mut cache,
+                    &mut style_cache,
+                ) {
+                    images.clear();
+                }
+            }
             Err(_) => {
                 fail_worker(&shared, "CSS runtime worker 내부에서 panic이 발생했습니다");
                 return;
@@ -677,14 +696,17 @@ fn publish_result(
     cache_hit: bool,
     cache: &mut Option<RuntimeCalculationCacheEntry>,
     style_cache: &mut Option<RuntimeStyleCacheEntry>,
-) {
+) -> bool {
     let key = request.key;
     let mut state = lock(&shared.state);
     if state.closing || state.requested != Some(key) {
         drop(state);
         shared.wake.notify_all();
-        return;
+        return false;
     }
+    let published = computed.as_ref().is_ok_and(|value| {
+        value.cascade_error.is_none() && value.layout.is_ok() && !value.roots.is_empty()
+    });
     match computed {
         Ok(calculation) => {
             let cascade_error = calculation.cascade_error.clone();
@@ -754,6 +776,7 @@ fn publish_result(
     }
     drop(state);
     shared.wake.notify_all();
+    published
 }
 
 fn fail_worker(shared: &Shared, message: &str) {

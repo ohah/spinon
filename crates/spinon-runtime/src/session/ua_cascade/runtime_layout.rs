@@ -397,7 +397,7 @@ pub(super) fn compute_runtime_layout<F>(
     root_count: usize,
     layout_context: Option<RuntimeLayoutContext>,
     author_stylesheets: &[StylesheetSource],
-    runtime_paint_enabled: bool,
+    images: &mut spinon_image::InlinePngCache,
     profile: super::calculation::RuntimeCalculationProfile,
     render_snapshot_builder: &mut F,
 ) -> Result<RuntimeLayoutCompleted, RuntimeLayoutFailure>
@@ -409,6 +409,7 @@ where
         CurrentLayoutInputs,
     ) -> Result<RuntimeRenderSnapshot, StyleRenderError>,
 {
+    let runtime_paint_enabled = profile.has_paint();
     if root_count == 0 {
         let render_snapshot = if runtime_paint_enabled {
             Some(empty_runtime_render_snapshot(request)?)
@@ -591,6 +592,7 @@ where
                 &request.snapshot,
                 root,
                 &styles,
+                images,
             )?)
         } else {
             None

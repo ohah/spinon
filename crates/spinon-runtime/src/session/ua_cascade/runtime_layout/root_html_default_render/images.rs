@@ -24,6 +24,7 @@ impl InlineImages {
         handles: &BTreeMap<NodeId, HostNodeHandle>,
         visible: &BTreeSet<NodeId>,
         styles: &BTreeMap<NodeId, &ComputedElementStyle>,
+        cache: &mut spinon_image::InlinePngCache,
     ) -> Result<Option<Self>, RuntimeLayoutFailure> {
         let mut objects = BTreeMap::new();
         for &id in visible {
@@ -71,27 +72,29 @@ impl InlineImages {
             objects.insert(id, paint);
         }
         if objects.is_empty() {
+            cache.clear();
             return Ok(None);
         }
         // 데이터 URL은 문서에 속합니다. 같은 문서 안에서 별도 로딩 완료가 없습니다.
-        let resources = ImageResourceSnapshot::from_inline_png(
-            snapshot,
-            IntrinsicSizeRevision::INITIAL,
-            objects.keys().map(|id| handles[id]),
-        )
-        .map_err(|error| {
-            let (code, node) = match error {
-                ImageSnapshotError::InvalidRequest(id) => {
-                    ("invalid_root_html_image_request", Some(id.get()))
-                }
-                ImageSnapshotError::UnsupportedSource(id) => {
-                    ("unsupported_root_html_image_source", Some(id.get()))
-                }
-                ImageSnapshotError::InvalidPng(id) => ("invalid_root_html_png", Some(id.get())),
-                _ => ("root_html_image_snapshot_failed", None),
-            };
-            layout_failure(code, node, Some(error.to_string()))
-        })?;
+        let resources = cache
+            .snapshot(
+                snapshot,
+                IntrinsicSizeRevision::INITIAL,
+                objects.keys().map(|id| handles[id]),
+            )
+            .map_err(|error| {
+                let (code, node) = match error {
+                    ImageSnapshotError::InvalidRequest(id) => {
+                        ("invalid_root_html_image_request", Some(id.get()))
+                    }
+                    ImageSnapshotError::UnsupportedSource(id) => {
+                        ("unsupported_root_html_image_source", Some(id.get()))
+                    }
+                    ImageSnapshotError::InvalidPng(id) => ("invalid_root_html_png", Some(id.get())),
+                    _ => ("root_html_image_snapshot_failed", None),
+                };
+                layout_failure(code, node, Some(error.to_string()))
+            })?;
         Ok(Some(Self { resources, objects }))
     }
 

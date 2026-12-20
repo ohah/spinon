@@ -1,0 +1,20 @@
+변경 전 ff190304d에서 캐시 동작을 확인한 두 검사
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_png_cache::inline_png_cache_replaces_only_changed_sources_and_recovers_after_failure ... FAILED
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_png_cache::inline_png_cache_reuses_pixels_but_rebuilds_boxes_and_revisions ... FAILED
+thread 'session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_png_cache::inline_png_cache_replaces_only_changed_sources_and_recovers_after_failure' panicked at crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render/flex_tests/inline_png_cache.rs:102:5:
+assertion failed: std::ptr::eq(changed.images()[1].rgba8(), first(&start))
+thread 'session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_png_cache::inline_png_cache_reuses_pixels_but_rebuilds_boxes_and_revisions' panicked at crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render/flex_tests/inline_png_cache.rs:71:5:
+assertion `left == right` failed
+  left: 18
+ right: 1
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 512 filtered out; finished in 0.17s
+
+변경 후 같은 조건과 추가 경계 검사의 결과
+test snapshot::inline_png::tests::failures_do_not_keep_cached_or_partially_decoded_images ... ok
+test snapshot::inline_png::tests::one_decode_per_exact_source_across_changes ... ok
+test snapshot::inline_png::tests::source_limit_bounds_retention_without_rejecting_another_valid_image ... ok
+test snapshot::inline_png::tests::sharing_cannot_bypass_per_element_snapshot_budgets ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_png_cache::inline_png_cache_does_not_promote_an_outdated_computation ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_png_cache::inline_png_cache_releases_pixels_after_last_visible_image_leaves ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_png_cache::inline_png_cache_replaces_only_changed_sources_and_recovers_after_failure ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_png_cache::inline_png_cache_reuses_pixels_but_rebuilds_boxes_and_revisions ... ok
