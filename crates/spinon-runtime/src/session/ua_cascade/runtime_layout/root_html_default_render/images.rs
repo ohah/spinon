@@ -48,10 +48,7 @@ impl InlineImages {
                     .is_some_and(|mut c| c.next().is_some())
                 || element.attributes().keys().any(|name| {
                     name.namespace().is_none()
-                        && matches!(
-                            name.local_name(),
-                            "srcset" | "sizes" | "width" | "height" | "loading"
-                        )
+                        && matches!(name.local_name(), "srcset" | "sizes" | "loading")
                 })
             {
                 return Err(layout_failure(

@@ -22,6 +22,13 @@ pub(super) fn root_html_direct_text_ratio_nodes(
         let serialized = element.properties.get("aspect-ratio");
         let has_ratio = element.layout_aspect_ratio.is_some()
             || serialized.is_some_and(|value| value != "auto");
+        // 대체 이미지에 남은 auto 비율은 Grid 텍스트의 고정 비율이 아니다.
+        if grid_nodes.html_images.contains(&element.node_id)
+            && element.layout_aspect_ratio.is_none()
+            && serialized.is_some_and(|value| value.starts_with("auto "))
+        {
+            continue;
+        }
         if !has_ratio {
             continue;
         }

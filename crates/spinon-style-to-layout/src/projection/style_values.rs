@@ -1670,6 +1670,7 @@ struct RuntimeGridNodes {
     grid_container_handles: BTreeMap<NodeId, HostNodeHandle>,
     flex_baseline_grids: BTreeSet<NodeId>,
     grid_items: BTreeSet<NodeId>,
+    html_images: BTreeSet<NodeId>,
     html_image_grid_items: BTreeSet<NodeId>,
     grid_item_owners: BTreeMap<NodeId, NodeId>,
 }
@@ -2832,12 +2833,14 @@ fn runtime_grid_nodes(
             {
                 nodes.flex_items.insert(child.id());
             }
-            let ignored_grid_whitespace_text = tree.node(child).is_some_and(|child_node| {
-                matches!(child_node.kind(), HostNodeKind::Text(text)
-                if text.to_string_lossy().chars().all(|character| {
-                    matches!(character, '\t' | '\n' | '\u{000c}' | '\r' | ' ')
-                }))
-            });
+            let kind = tree.node(child).map(|n| n.kind());
+            let image = matches!(kind, Some(HostNodeKind::Element(e))
+                if e.local_name() == "img" && e.namespace() == HTML_NAMESPACE);
+            if image && snapshot.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+                nodes.html_images.insert(child.id());
+            }
+            let ignored_grid_whitespace_text = matches!(kind, Some(HostNodeKind::Text(text))
+                if text.to_string_lossy().chars().all(|ch| matches!(ch, '\t' | '\n' | '\u{000c}' | '\r' | ' ')));
             if !hidden
                 && display == "grid"
                 && !ignored_grid_whitespace_text
@@ -2847,10 +2850,7 @@ fn runtime_grid_nodes(
             {
                 nodes.grid_items.insert(child.id());
                 nodes.grid_item_owners.insert(child.id(), parent.id());
-                if tree.node(child).is_some_and(|child_node| {
-                    matches!(child_node.kind(), HostNodeKind::Element(element)
-                        if element.namespace() == HTML_NAMESPACE && element.local_name() == "img")
-                }) {
+                if image {
                     nodes.html_image_grid_items.insert(child.id());
                 }
             }

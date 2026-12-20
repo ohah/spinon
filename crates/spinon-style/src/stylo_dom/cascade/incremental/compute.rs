@@ -677,6 +677,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                         node_id,
                         ancestor_hidden,
                         ComputedElementSourceOverrides {
+                            is_html_image: element.is_html_image(),
                             math_values: source_math,
                             border_widths: source_border_widths,
                             word_break_is_break_word,

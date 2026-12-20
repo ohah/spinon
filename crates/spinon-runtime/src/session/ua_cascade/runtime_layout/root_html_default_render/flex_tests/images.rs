@@ -133,8 +133,16 @@ fn inline_png_errors_do_not_publish_an_incomplete_scene() {
         (source(), "visibility:collapse", "cascade_failed"),
         ("src='x' srcset='y 2x'", "", "unsupported_root_html_image"),
         ("src='x' sizes='10px'", "", "unsupported_root_html_image"),
-        ("src='x' width='24'", "", "unsupported_root_html_image"),
-        ("src='x' height='16'", "", "unsupported_root_html_image"),
+        (
+            "src='x' width='24'",
+            "",
+            "unsupported_root_html_image_source",
+        ),
+        (
+            "src='x' height='16'",
+            "",
+            "unsupported_root_html_image_source",
+        ),
         ("src='x' loading='lazy'", "", "unsupported_root_html_image"),
     ] {
         let layout = render(&picture(attribute, style));

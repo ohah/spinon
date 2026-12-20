@@ -47,6 +47,7 @@ pub(super) fn computed_element_output(
     source_overrides: ComputedElementSourceOverrides,
 ) -> Result<ComputedElementStyle, CssCascadeError> {
     let ComputedElementSourceOverrides {
+        is_html_image,
         math_values: source_math,
         border_widths: source_border_widths,
         word_break_is_break_word,
@@ -177,7 +178,7 @@ pub(super) fn computed_element_output(
             | ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
             | ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
     ) {
-        computed_layout_aspect_ratio(computed, node_id, profile)?
+        computed_layout_aspect_ratio(computed, node_id, profile, is_html_image)?
     } else {
         None
     };
@@ -353,6 +354,7 @@ fn computed_hyphens_alias_value(computed: &ComputedValues) -> Option<String> {
 }
 
 pub(super) struct ComputedElementSourceOverrides {
+    pub(super) is_html_image: bool,
     pub(super) math_values: BTreeMap<String, ComputedCssMath>,
     pub(super) border_widths: BTreeMap<&'static str, f32>,
     pub(super) word_break_is_break_word: bool,

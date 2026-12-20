@@ -10,12 +10,18 @@ pub(crate) fn computed_layout_aspect_ratio(
     computed: &ComputedValues,
     node: NodeId,
     profile: ComputedStyleProfile,
+    is_html_image: bool,
 ) -> Result<Option<ComputedLayoutAspectRatio>, CssCascadeError> {
     let value = computed.clone_aspect_ratio();
     let PreferredRatio::Ratio(ratio) = value.ratio else {
         return Ok(None);
     };
 
+    // 원본이 있는 이미지의 auto 비율은 디코드한 크기를 우선한다.
+    // 계산값 직렬화는 보존하고, 레이아웃에서 자연 비율을 대체하지 않는다.
+    if value.auto && is_html_image && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+        return Ok(None);
+    }
     if ratio.is_degenerate() {
         return Ok(None);
     }

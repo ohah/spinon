@@ -42,6 +42,7 @@ pub(super) struct StyloElementData {
     pub children_to_process: Cell<isize>,
     pub data_present: Cell<bool>,
     pub style_data: ElementDataWrapper,
+    pub image_hints: Option<Arc<Locked<PropertyDeclarationBlock>>>,
     pub inline_style: Option<Arc<Locked<PropertyDeclarationBlock>>>,
     pub inline_style_text: Option<String>,
     pub inline_style_diagnostics: Vec<CssParseDiagnostic>,
@@ -70,6 +71,7 @@ impl StyloElementData {
             children_to_process: Cell::new(0),
             data_present: Cell::new(false),
             style_data: ElementDataWrapper::default(),
+            image_hints: None,
             inline_style: None,
             inline_style_text: None,
             inline_style_diagnostics: Vec::new(),
@@ -95,6 +97,11 @@ impl StyloElementData {
 
         let html_name_matching =
             is_html_document && element.namespace() == "http://www.w3.org/1999/xhtml";
+        let image_hints = if html_name_matching && element.local_name() == "img" {
+            super::image_dimensions::declarations(&attributes, shared_lock)
+        } else {
+            None
+        };
         let style_attribute = attributes.iter().find(|attribute| {
             atom_text(&attribute.namespace.0).is_empty()
                 && attribute_name_matches(&attribute.local_name, "style", html_name_matching)
@@ -162,6 +169,7 @@ impl StyloElementData {
             children_to_process: Cell::new(0),
             data_present: Cell::new(false),
             style_data: ElementDataWrapper::default(),
+            image_hints,
             inline_style,
             inline_style_text,
             inline_style_diagnostics,
@@ -211,6 +219,12 @@ impl<'a> StyloElement<'a> {
 
     pub(super) fn data(self) -> &'a StyloElementData {
         self.view.element_data(self.element_ref)
+    }
+
+    pub(super) fn is_html_image(self) -> bool {
+        self.view.is_html_document()
+            && atom_text(&self.local_name().0) == "img"
+            && atom_text(&self.namespace().0) == "http://www.w3.org/1999/xhtml"
     }
 
     pub(super) fn host_element(self) -> Option<&'a HostElement> {

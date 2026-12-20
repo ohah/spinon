@@ -22,6 +22,8 @@ mod grid_minmax_rows;
 mod grid_png;
 #[path = "flex_tests/grid_rows.rs"]
 mod grid_rows;
+#[path = "flex_tests/image_dimensions.rs"]
+mod image_dimensions;
 #[path = "flex_tests/image_edges.rs"]
 mod image_edges;
 #[path = "flex_tests/images.rs"]

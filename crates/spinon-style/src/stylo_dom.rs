@@ -1,6 +1,7 @@
 mod cascade;
 mod document;
 mod element;
+mod image_dimensions;
 mod node;
 mod selectors;
 mod style;

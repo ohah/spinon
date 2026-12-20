@@ -5,9 +5,11 @@ use ::style::{
     data::{ElementData, ElementDataMut, ElementDataRef},
     dom::{LayoutIterator, TElement, TNode},
     properties::PropertyDeclarationBlock,
+    rule_tree::{CascadeLevel, CascadeOrigin},
     selector_parser::{AttrValue, Lang, PseudoElement, SelectorImpl},
     servo_arc::{Arc, ArcBorrow},
     shared_lock::Locked,
+    stylesheets::layer_rule::LayerOrder,
     values::{AtomIdent, computed::Display},
 };
 use selectors::{
@@ -238,10 +240,17 @@ impl<'a> TElement for StyloElement<'a> {
     fn synthesize_presentational_hints_for_legacy_attributes<V>(
         &self,
         _visited_handling: VisitedHandlingMode,
-        _hints: &mut V,
+        hints: &mut V,
     ) where
         V: Push<ApplicableDeclarationBlock>,
     {
+        if let Some(block) = &self.data().image_hints {
+            hints.push(ApplicableDeclarationBlock::from_declarations(
+                Arc::clone(block),
+                CascadeLevel::new(CascadeOrigin::PresHints),
+                LayerOrder::root(),
+            ));
+        }
     }
 
     fn local_name(&self) -> &<SelectorImpl as selectors::SelectorImpl>::BorrowedLocalName {
