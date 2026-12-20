@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Grid에서 숨긴 형제와 최소 높이</title>
+<style>
+* {margin:0;padding:0;border:0;box-sizing:border-box}
+html {display:grid;width:40px;height:100px;grid-template-columns:40px;grid-template-rows:10px;grid-auto-rows:fit-content(24px);align-content:start;justify-content:start}
+body {display:contents}
+[hidden] {display:none;min-height:99px}
+#first {height:10px}
+#middle {min-height:28px}
+#payload {height:34px}
+#probe {height:6px}
+</style>
+<div hidden></div><div id="first"></div><div hidden></div>
+<div id="middle"><div id="payload"></div></div><div id="probe"></div><div hidden></div>

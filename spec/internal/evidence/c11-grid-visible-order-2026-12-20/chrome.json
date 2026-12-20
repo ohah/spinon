@@ -1,0 +1,64 @@
+{
+  "after": {
+    "boxes": [
+      [
+        "first",
+        0,
+        10
+      ],
+      [
+        "middle",
+        10,
+        28
+      ],
+      [
+        "probe",
+        38,
+        6
+      ]
+    ],
+    "rows": "10px 28px 6px"
+  },
+  "before": {
+    "boxes": [
+      [
+        "hidden",
+        0,
+        0
+      ],
+      [
+        "first",
+        0,
+        10
+      ],
+      [
+        "hidden",
+        0,
+        0
+      ],
+      [
+        "middle",
+        10,
+        28
+      ],
+      [
+        "probe",
+        38,
+        6
+      ],
+      [
+        "hidden",
+        0,
+        0
+      ]
+    ],
+    "rows": "10px 28px 6px"
+  },
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": [
+    360,
+    260,
+    1
+  ],
+  "htmlSha256": "2c34e72c6d49b9d601866c329188da6e678be95bf13a555754a353b176384e54"
+}

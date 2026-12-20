@@ -2,6 +2,8 @@
 
 ## Grid 배치 회귀 검사
 
+[Grid 항목의 순서와 크기 검사](c11-grid-visible-order.md)
+
 2026-12-20에 후속 구현으로 허용된 입력의 회귀 검사를 갱신했다. [내부 계약 0059](../spec/internal/0059-c11-grid-layout.md)의 지원 범위를 유지하고 [Chrome 159 관찰값](../spec/internal/evidence/c11-root-html-track-geometry-2026-12-20/chrome.json)과 호스트의 박스 위치와 크기를 비교했다. 좌표와 크기의 단위는 CSS px이다.
 
 | 사례 | 기대하는 동작 | 비교 조건 |
