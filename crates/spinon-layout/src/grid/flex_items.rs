@@ -28,7 +28,7 @@ impl GridContainerInput {
                 ) if value.is_finite() && *value >= 0.0
             )
         };
-        let minmax_column = |track: &GridTrackSize| {
+        let minmax_track = |track: &GridTrackSize| {
             matches!(track, GridTrackSize::MinMax { min, max }
                 if !matches!(min, crate::GridTrackMinSizingFunction::Calc(_))
                     && !matches!(max, crate::GridTrackMaxSizingFunction::Calc(_))
@@ -41,6 +41,7 @@ impl GridContainerInput {
             && matches!(self.auto_columns, crate::GridAutoColumns::Auto);
         let fixed_height = matches!(style.height, LayoutDimension::Fixed(_));
         let auto_height = automatic_height(style);
+        let has_minmax_rows = self.rows.iter().any(minmax_track);
         matches!(
             self.placement_mode,
             GridPlacementMode::Existing
@@ -58,13 +59,14 @@ impl GridContainerInput {
             && self.rows.iter().all(|track| {
                 matches!(track, GridTrackSize::LengthPx(_))
                     || ((fixed_height || auto_height) && supported(track))
-                    || (auto_height && intrinsic(track))
+                    || ((auto_height || (fixed_height && has_minmax_rows)) && intrinsic(track))
+                    || (default_flow && (fixed_height || auto_height) && minmax_track(track))
             })
             && self.columns.iter().all(|track| {
                 supported(track)
                     || (default_flow
                         && (fixed_height || auto_height)
-                        && (intrinsic(track) || fit_column(track) || minmax_column(track)))
+                        && (intrinsic(track) || fit_column(track) || minmax_track(track)))
             })
     }
 }

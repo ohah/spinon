@@ -201,7 +201,20 @@ where
             grid_area_size,
             self.inner_node_size,
         );
-        let value = contribution.value + margin_axis_sums.get(self.axis);
+        // 자동 최소 높이의 고정 상한은 기준선 보정량까지 포함합니다.
+        // 행을 여러 개 차지하면 내부 간격도 상한에 이미 반영돼 있습니다.
+        // 상한이 0인 경우에도 보정량 자체와 바깥 여백은 남깁니다.
+        let inner = match contribution.source {
+            super::GridTrackSizingMinimumContributionSource::AutomaticMinimum {
+                fixed_track_limit: Some(limit),
+                ..
+            } if self.axis == AbstractAxis::Block && item.baseline_shim > 0.0 => f32_min(
+                contribution.value,
+                f32_max(0.0, limit as f32 - item.baseline_shim),
+            ),
+            _ => contribution.value,
+        };
+        let value = inner + margin_axis_sums.get(self.axis);
         self.record_contribution(
             item,
             super::GridTrackSizingContributionKind::Minimum,
@@ -977,10 +990,9 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
         // 1. For intrinsic minimums:
         // First increase the base size of tracks with an intrinsic min track sizing function
         for item in batch.iter_mut() {
-            // 기준 너비를 모르는 동안 minmax(%, fr)의 하한도 auto처럼 내용 최소 너비를 받습니다.
+            // 기준 크기를 모르는 동안 minmax(%, fr)의 하한도 auto처럼 내용 최소 크기를 받습니다.
             if !item.crosses_intrinsic_track(axis)
                 && !(is_flex
-                    && axis == AbstractAxis::Inline
                     && axis_inner_node_size.is_none()
                     && item.spans_track_matching(axis, axis_tracks, |track| {
                         track.min_track_sizing_function.uses_percentage()
@@ -1022,7 +1034,18 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
                     // a definite size still spreads over `0fr` tracks in full. This is what lets a `0fr`
                     // track holding a `min-height: 0` item collapse to zero, which the
                     // `grid-template-rows: 0fr` to `1fr` collapse animation pattern relies on.
-                    if is_flex {
+                    if is_flex
+                        && axis == AbstractAxis::Block
+                        && item.span(axis) > 1
+                        && axis_tracks[item.track_range_excluding_lines(axis)]
+                            .iter()
+                            .filter(|track| track.is_flexible())
+                            .nth(1)
+                            .is_some()
+                    {
+                        // 행에 걸친 문단의 높이는 유연한 행의 비율을 정할 때 한 번 반영합니다.
+                        axis_minimum_size
+                    } else if is_flex {
                         let spanned_tracks = &axis_tracks[item.track_range_excluding_lines(axis)];
                         let inflexible_sizes: f32 = spanned_tracks
                             .iter()
@@ -1151,9 +1174,9 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
                 }) {
                     continue;
                 }
-                // 여러 fr 열에 걸친 문단의 최대 너비는 뒤의 expand_flexible_tracks에서
-                // 한 번만 분배합니다. 여기서 최소 너비에 더하면 열 사이의 차이까지 확대됩니다.
-                if is_flex && axis == AbstractAxis::Inline && item.span(axis) > 1 {
+                // 여러 fr 트랙에 걸친 문단의 최대 크기는 expand_flexible_tracks에서
+                // 한 번만 분배합니다. 최소 크기에도 더하면 트랙 사이의 차이까지 확대됩니다.
+                if is_flex && item.span(axis) > 1 {
                     let tracks = &axis_tracks[item.track_range_excluding_lines(axis)];
                     let mut flexible = tracks
                         .iter()

@@ -56,10 +56,14 @@ pub(super) fn supports_flex_baselines(
                 | ComputedCssGridTrackSize::MaxContent
         )
     };
-    let intrinsic_columns = default_flow(grid)
+    let explicit_tracks = default_flow(grid)
         && (fixed_height || auto_height)
         && (matches!(element.layout_dimensions.width, ComputedCssDimension::LengthPx(px) if px.is_finite() && px >= 0.)
             || automatic_flex_columns(element, grid));
+    let has_minmax_rows = grid
+        .rows
+        .iter()
+        .any(|row| matches!(row, ComputedCssGridTrackSize::MinMax { .. }));
     grid.rows_auto_repeat.is_none()
         && grid.columns_auto_repeat.is_none()
         && !grid.rows.is_empty()
@@ -69,11 +73,14 @@ pub(super) fn supports_flex_baselines(
                 && (fixed_height
                     || auto_height
                     || matches!(track, ComputedCssGridTrackSize::LengthPx(_))))
-                || (auto_height && intrinsic(track))
+                || ((auto_height || (fixed_height && has_minmax_rows)) && intrinsic(track))
+                || (explicit_tracks
+                    && matches!(track, ComputedCssGridTrackSize::MinMax { .. })
+                    && super::grid_values::is_supported_root_html_explicit_track(track))
         })
         && grid.columns.iter().all(|track| {
             supported(track)
-                || (intrinsic_columns
+                || (explicit_tracks
                     && super::grid_values::is_supported_root_html_explicit_track(track))
         })
 }
@@ -384,7 +391,10 @@ pub(super) fn validate_percentage_track_ranges(
             element.layout_spacing.column_gap,
         )?;
     }
-    if !(flex_grid && automatic_flex_rows(element, grid)) {
+    if !(flex_grid
+        && automatic_flex_rows(element, grid)
+        && has_explicit_percentage_track(&grid.rows))
+    {
         validate_axis_track_range(
             element,
             "grid-template-rows",

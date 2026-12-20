@@ -39,7 +39,7 @@ fn grid_fit_columns_reject_unsupported_inputs_atomically() {
         ("row", "grid-template-rows:fit-content(32px)", "align-items"),
         (
             "row",
-            "grid-template-rows:minmax(30px, auto)",
+            "grid-template-rows:minmax(30px, auto);grid-auto-rows:10px",
             "align-items",
         ),
         (
