@@ -1,15 +1,20 @@
 use std::collections::HashMap;
 
 use spinon_core::NodeId;
-use taffy::{Baselines, CoreStyle, DetailedLayoutInfo, Display, NodeId as EngineId};
+use taffy::{
+    Baselines, CoreStyle, DetailedLayoutInfo, Display, NodeId as EngineId,
+    style::{AlignItems, ExpandedLengthPercentageAuto, GridContainerStyle, GridItemStyle},
+};
 
 use super::{CalcLayoutTree, Node};
 use crate::{
     LayoutError,
-    flex_baseline::{BaselineMetrics, ContainerBaselines},
+    flex_baseline::{BaselineKind, BaselineMetrics, ContainerBaselines},
 };
 
-/// Grid가 Flex에 기준선을 제공하는 경우에만 직계 자식의 최종 측정값을 보관합니다.
+use BaselineKind::{First, Last};
+
+/// Flex에 기준선을 전달하거나 내부 셀을 정렬할 Grid의 직계 자식만 추적합니다.
 #[derive(Default)]
 pub(super) struct GridLines {
     by_child: HashMap<EngineId, Option<Baselines>>,
@@ -31,10 +36,41 @@ impl GridLines {
     }
 }
 
+#[derive(Clone, Copy)]
+struct Edge {
+    id: EngineId,
+    kind: BaselineKind,
+}
+
+fn group(parent: &Node, child: &Node) -> Option<BaselineKind> {
+    let margin = child.style.margin();
+    if margin.top.is_auto() || margin.bottom.is_auto() {
+        return None;
+    }
+    match child
+        .style
+        .align_self()
+        .unwrap_or_else(|| parent.style.align_items())
+    {
+        AlignItems::BASELINE => Some(First),
+        AlignItems::LAST_BASELINE => Some(Last),
+        _ => None,
+    }
+}
+
+pub(super) fn has_group(grid: &Node, nodes: &[Node]) -> bool {
+    grid.children.iter().any(|&id| {
+        let child = &nodes[usize::from(id)];
+        child.style.display() != Display::None
+            && !child.style.position().is_out_of_flow()
+            && group(grid, child).is_some()
+    })
+}
+
 impl CalcLayoutTree {
     /// 최종 배치에서 받은 셀 순서를 사용합니다. 숨긴 자식에는 셀이 없습니다.
     /// 셀의 좌표와 항목 위치는 정렬, 여백, 겹침 때문에 다를 수 있습니다.
-    fn grid_edges(&self, grid: EngineId) -> Result<Option<[EngineId; 2]>, LayoutError> {
+    fn grid_edges(&self, grid: EngineId) -> Result<Option<[Edge; 2]>, LayoutError> {
         let parent = self.node(grid);
         let mut items = parent
             .children
@@ -66,13 +102,43 @@ impl CalcLayoutTree {
                 return Err(invalid());
             }
             let cell = info.items.get(position).ok_or_else(invalid)?;
-            let start = (cell.row_start, cell.column_start);
-            let end = (cell.row_end, cell.column_end);
+            // 같은 행에서만 정렬 그룹을 셀 순서보다 우선합니다. 반대편
+            // 그룹만 있으면 그 그룹이 실제로 맞춘 줄을 사용합니다.
+            let kind = group(parent, self.node(child));
+            // 여러 행에 걸친 셀은 첫 줄은 시작 행에서, 마지막 줄은
+            // 끝 행에서만 공유합니다. 반대쪽 행에서는 일반 셀 순서를 따릅니다.
+            let single = cell.row_end.checked_sub(1) == Some(cell.row_start);
+            let first_kind = kind.filter(|&kind| single || kind == First);
+            let last_kind = kind.filter(|&kind| single || kind == Last);
+            let start = (
+                cell.row_start,
+                first_kind != Some(First),
+                first_kind.is_none(),
+                cell.column_start,
+            );
+            let end = (
+                cell.row_end,
+                last_kind == Some(Last),
+                last_kind.is_some(),
+                cell.column_end,
+            );
             if first.is_none_or(|(key, _)| start < key) {
-                first = Some((start, child));
+                first = Some((
+                    start,
+                    Edge {
+                        id: child,
+                        kind: first_kind.unwrap_or(First),
+                    },
+                ));
             }
             if last.is_none_or(|(key, _)| end >= key) {
-                last = Some((end, child));
+                last = Some((
+                    end,
+                    Edge {
+                        id: child,
+                        kind: last_kind.unwrap_or(Last),
+                    },
+                ));
             }
         }
         if count != info.items.len() {
@@ -84,35 +150,126 @@ impl CalcLayoutTree {
         ]))
     }
 
-    pub(super) fn grid_lines_for_layout(&self, grid: EngineId) -> Result<Baselines, LayoutError> {
+    fn cell_offset(&self, Edge { id, kind }: Edge) -> Result<f32, LayoutError> {
+        let item = self.node(id);
+        let lines = self
+            .grid_lines
+            .by_child
+            .get(&id)
+            .copied()
+            .flatten()
+            .ok_or_else(|| {
+                LayoutError::MissingComputedLayout(
+                    item.spinon_node
+                        .expect("Grid 항목에는 문서 노드가 있습니다"),
+                )
+            })?;
+        let height = item.layout.size.height;
+        let offset = (if kind == Last {
+            lines.last
+        } else {
+            lines.first
+        })
+        .unwrap_or(height);
+        Ok(if item.style.overflow().y.is_scroll_container() {
+            offset.clamp(0., height)
+        } else {
+            offset
+        })
+    }
+
+    /// 고정 트랙에서는 줄바꿈이 행 크기를 바꾸지 않습니다. Taffy의 최소 너비
+    /// 측정 때 붙인 간격 대신 최종 너비에서 측정한 줄과 원래 여백을 사용합니다.
+    fn align_grid_cells(&mut self, grid: EngineId) -> Result<(), LayoutError> {
+        let parent = self.node(grid);
+        let DetailedLayoutInfo::Grid(info) = &parent.detailed_layout_info else {
+            return Ok(());
+        };
+        let mut targets = HashMap::new();
+        let mut members = Vec::new();
+        for &id in &parent.children {
+            let item = self.node(id);
+            if item.style.display() == Display::None || item.style.position().is_out_of_flow() {
+                continue;
+            }
+            let Some(kind) = group(parent, item) else {
+                continue;
+            };
+            let invalid = || LayoutError::UnsupportedBaseline {
+                node: item
+                    .spinon_node
+                    .expect("Grid 항목에는 문서 노드가 있습니다"),
+                reason: "고정 Grid의 행 또는 기준선 여백이 유효하지 않습니다",
+            };
+            let cell = info
+                .items
+                .get(item.layout.order as usize)
+                .ok_or_else(invalid)?;
+            let line = if kind == Last {
+                cell.row_end.checked_sub(2)
+            } else {
+                cell.row_start.checked_sub(1)
+            }
+            .ok_or_else(invalid)?;
+            let row = info
+                .rows
+                .positions
+                .get(usize::from(line))
+                .ok_or_else(invalid)?;
+            let margin = item.style.margin();
+            let ExpandedLengthPercentageAuto::Length(margin) = (if kind == Last {
+                margin.bottom
+            } else {
+                margin.top
+            })
+            .expand() else {
+                return Err(invalid());
+            };
+            let offset = self.cell_offset(Edge { id, kind })?;
+            let y = if kind == Last {
+                row.end - margin - item.layout.size.height + offset
+            } else {
+                row.start + margin + offset
+            };
+            if !y.is_finite() {
+                return Err(invalid());
+            }
+            let key = (line, kind);
+            let target = targets.entry(key).or_insert(y);
+            *target = if kind == Last {
+                target.min(y)
+            } else {
+                target.max(y)
+            };
+            members.push((id, key, offset, margin));
+        }
+        for (id, key, offset, margin) in members {
+            let item = self.node_mut(id);
+            item.layout.location.y = targets[&key] - offset + item.relative_y;
+            if key.1 == Last {
+                item.layout.margin.bottom = margin;
+            } else {
+                item.layout.margin.top = margin;
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn grid_lines_for_layout(
+        &mut self,
+        grid: EngineId,
+    ) -> Result<Baselines, LayoutError> {
         let Some([first, last]) = self.grid_edges(grid)? else {
             return Ok(Baselines::NONE);
         };
-        let line = |id, last| {
-            let item = self.node(id);
-            let lines = self
-                .grid_lines
-                .by_child
-                .get(&id)
-                .copied()
-                .flatten()
-                .ok_or_else(|| {
-                    LayoutError::MissingComputedLayout(
-                        item.spinon_node
-                            .expect("Grid 항목에는 문서 노드가 있습니다"),
-                    )
-                })?;
-            let offset = if last { lines.last } else { lines.first };
-            let height = item.layout.size.height;
-            let mut y = offset.unwrap_or(height);
-            if item.style.overflow().y.is_scroll_container() {
-                y = y.clamp(0., height);
-            }
-            Ok::<_, LayoutError>(item.layout.location.y - item.relative_y + y)
+        self.align_grid_cells(grid)?;
+        let line = |edge: Edge| {
+            let item = self.node(edge.id);
+            Ok::<_, LayoutError>(item.layout.location.y - item.relative_y + self.cell_offset(edge)?)
         };
         Ok(Baselines {
-            first: Some(line(first, false)?),
-            last: Some(line(last, true)?),
+            first: Some(line(first)?),
+            last: Some(line(last)?),
         })
     }
 
@@ -125,20 +282,20 @@ impl CalcLayoutTree {
         let Some([first, last]) = self.grid_edges(self.engine_id(node))? else {
             return Ok(None);
         };
-        let line = |id, last| {
+        let line = |Edge { id, kind }: Edge| {
             let item = self.node(id);
             let child = item
                 .spinon_node
                 .ok_or(LayoutError::MissingComputedLayout(node))?;
             let lines = self.flex_block_baselines(child, containers)?;
             let offset = lines
-                .map(|pair| if last { pair.last } else { pair.first })
+                .map(|pair| if kind == Last { pair.last } else { pair.first })
                 .unwrap_or(item.layout.size.height);
             Ok::<_, LayoutError>(self.flow_y(child) + offset)
         };
         Ok(Some(BaselineMetrics {
-            first: line(first, false)?,
-            last: line(last, true)?,
+            first: line(first)?,
+            last: line(last)?,
         }))
     }
 }

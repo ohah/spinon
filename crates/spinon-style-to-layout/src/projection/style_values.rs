@@ -599,6 +599,27 @@ pub(super) fn project_styles(
         let root_html_grid_alignment_enabled = root_html_grid_alignment_nodes.contains(&node);
         let root_html_grid_item_alignment_enabled =
             root_html_grid_item_alignment_nodes.contains(&node);
+        // Flex 안에서 고정 행·열을 쓰는 Grid만 세로 기준선 정렬을 허용합니다.
+        // 가로축과 콘텐츠 정렬의 허용 범위는 그대로 둡니다.
+        let grid_baseline = root_html
+            && grid_nodes.as_ref().is_some_and(|nodes| {
+                nodes.fixed_grids_in_flex.contains(&node)
+                    && element
+                        .properties
+                        .get("align-items")
+                        .is_some_and(|value| is_grid_baseline(value))
+            });
+        let cell_baseline = root_html
+            && grid_nodes.as_ref().is_some_and(|nodes| {
+                nodes
+                    .grid_item_owners
+                    .get(&node)
+                    .is_some_and(|owner| nodes.fixed_grids_in_flex.contains(owner))
+                    && element
+                        .properties
+                        .get("align-self")
+                        .is_some_and(|value| is_grid_baseline(value) || value == "start")
+            });
         let is_hidden_root_html_subtree_node = grid_nodes
             .as_ref()
             .is_some_and(|nodes| nodes.hidden.contains(&node));
@@ -617,6 +638,8 @@ pub(super) fn project_styles(
                 element,
                 GridAlignmentChecks {
                     allow_root_html_grid_alignment: root_html_grid_alignment_enabled,
+                    grid_baseline,
+                    cell_baseline,
                     flex_container,
                     flex_item,
                     allow_root_html_grid_item_self_alignment: root_html_grid_item_alignment_enabled,
@@ -958,6 +981,7 @@ pub(super) fn project_styles(
                 }
                 ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                     if flex_container
+                        || grid_baseline
                         || root_html_grid_alignment_enabled
                         || root_html_minmax_calc_minimum_alignment_nodes.contains(&node) =>
                 {
@@ -976,6 +1000,7 @@ pub(super) fn project_styles(
             },
             align_self: if supports_runtime_flex
                 || flex_item
+                || cell_baseline
                 || root_html_grid_item_alignment_enabled
             {
                 parse_runtime_align_self(node, required(element, "align-self")?)?
@@ -1243,6 +1268,7 @@ pub(super) fn project_styles(
                     snapshot.profile,
                     GridAlignmentChecks {
                         is_grid_container: true,
+                        grid_baseline,
                         allow_root_html_grid_alignment: root_html_grid_alignment_nodes
                             .contains(&node),
                         allow_root_html_intrinsic_content_alignment:
@@ -1269,6 +1295,7 @@ pub(super) fn project_styles(
                     snapshot.profile,
                     GridAlignmentChecks {
                         is_grid_item: true,
+                        cell_baseline,
                         is_replaced_grid_item: supports_grid_image_ratio_transfer
                             && options.allow_c11_4_replaced_grid_item_align_self_start,
                         allow_root_html_grid_alignment: root_html_grid_item_alignment_nodes
@@ -2807,8 +2834,14 @@ fn runtime_grid_nodes(
     nodes
 }
 
+fn is_grid_baseline(value: &str) -> bool {
+    matches!(value, "baseline" | "first baseline" | "last baseline")
+}
+
 #[derive(Clone, Copy, Default)]
 struct GridAlignmentChecks {
+    grid_baseline: bool,
+    cell_baseline: bool,
     is_grid_container: bool,
     is_grid_item: bool,
     is_replaced_grid_item: bool,
@@ -2845,7 +2878,10 @@ fn reject_grid_alignment(
     for (property, initial) in unsupported {
         if let Some(value) = element.properties.get(property)
             && value != initial
-            && !(checks.is_grid_container && property == "align-items" && value == "start")
+            && !(checks.is_grid_container
+                && property == "align-items"
+                && (value == "start" || checks.grid_baseline))
+            && !(checks.is_grid_item && property == "align-self" && checks.cell_baseline)
             && !(checks.is_grid_container
                 && checks.allow_c11_4_grid_text_baseline_fixture
                 && profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
@@ -2942,6 +2978,7 @@ fn reject_root_html_grid_alignment_scope(
             if let Some(value) = element.properties.get(property)
                 && value != "normal"
                 && !(checks.flex_container && property != "justify-items")
+                && !(checks.grid_baseline && property == "align-items")
                 && !(checks.allow_root_html_intrinsic_content_alignment
                     && matches!(property, "align-content" | "justify-content")
                     && value == "start")
@@ -2970,7 +3007,7 @@ fn reject_root_html_grid_alignment_scope(
         for property in ["align-self", "justify-self"] {
             if let Some(value) = element.properties.get(property)
                 && value != "auto"
-                && !(checks.flex_item && property == "align-self")
+                && !((checks.flex_item || checks.cell_baseline) && property == "align-self")
             {
                 return Err(StyleLayoutError::UnsupportedComputedValue {
                     node: element.node_id,

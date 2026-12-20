@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; width:304px; gap:16px; align-items:baseline; margin-bottom:12px; background-color:white; }
+    .last { align-items:last baseline; }
+    .grid { display:grid; width:148px; grid-template-columns:28px 40px; grid-template-rows:62px; gap:4px; background-color:#ffda9e; }
+    .small { font-size:20px; line-height:24px; background-color:#90dbc7; }
+    .second { line-height:36px; background-color:#ffad52; }
+    .large { width:52px; font-size:40px; line-height:48px; background-color:#a7d6ff; }
+    .group { align-items:baseline; }
+    .first { align-self:first baseline; }
+    .tail { align-self:last baseline; }
+    .top { margin-top:10px; }
+    .bottom { margin-bottom:10px; }
+    .two { grid-template-rows:62px 44px; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div id="first" class="row">
+    <div class="grid group"><div class="small">H H</div><div class="small second">H</div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="last" class="row last">
+    <div class="grid last"><div class="small">H H</div><div class="small second">H</div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="one-first" class="row">
+    <div class="grid"><div class="small">H</div><div class="small second first">H</div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="one-last" class="row last">
+    <div class="grid"><div class="small tail">H H</div><div class="small second">H</div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="margin" class="row">
+    <div class="grid group"><div class="small top">H</div><div class="small second">H</div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="two" class="row last">
+    <div class="grid two group"><div class="small tail bottom">H H</div><div class="small second tail">H</div><div class="small">H</div><div class="small second">H</div></div>
+    <div class="large">H</div>
+  </div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

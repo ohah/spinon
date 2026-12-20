@@ -12,7 +12,7 @@ use crate::{
 
 const GEOMETRY_EPSILON: f32 = 0.001;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub(super) enum BaselineKind {
     First,
     Last,
@@ -52,15 +52,6 @@ pub(super) fn validate(
                 Err(unsupported(
                     *parent,
                     "RTL Grid 기준선 전파는 지원하지 않습니다",
-                ))
-            } else if input.nodes[index[parent]]
-                .children
-                .iter()
-                .any(|&child| participates(child, parent_style, input, index, tree))
-            {
-                Err(unsupported(
-                    *parent,
-                    "Grid 내부 기준선 정렬 그룹은 지원하지 않습니다",
                 ))
             } else {
                 tree.verify_grid_lines(*parent, &metrics)

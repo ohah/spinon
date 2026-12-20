@@ -116,6 +116,7 @@
         <p class="kanban-note"><strong>C11.1 · Grid 간격과 정렬</strong> 고정 트랙과 고정 크기 항목을 함께 쓸 때 <code>12px</code>과 <code>calc(5px + 7px)</code> 모두 같은 간격을 만듭니다. 자동 크기 항목을 포함한 이 정렬 경로에서는 여전히 간격을 0으로 제한합니다.</p>
         <p class="kanban-note"><strong>C07.3 · 종횡비 표시</strong> <code>calc(16 / 9)</code>는 Chrome과 같이 <code>1.77778 / 1</code>로 표시합니다. 배치에는 원래 비율을 사용하고 1배율과 2배율의 기준값을 따로 대조했습니다.</p>
         <p class="kanban-note"><strong>C13.2 · 스크롤 끝 여백</strong> 블록의 직접 자식 뒤에 남는 패딩을 스크롤 범위에 반영했습니다. Rust 호스트에서 왼쪽 고정 예제의 가로 이동 한계가 Chrome과 같은 356px이 됐습니다. 손자나 절대 위치 요소가 넘친 곳에는 패딩을 다시 더하지 않습니다.</p>
+        <p class="kanban-note"><strong>C10.3.12 · Flex 안의 Grid 셀 기준선 정렬</strong> 글자 크기와 줄 수가 달라도 같은 행에서 첫 줄이나 마지막 줄을 맞춥니다. 두 행에 걸치면 마지막 줄은 끝 행에서 맞춥니다.</p>
         <p class="kanban-note"><strong>C10.3.11 · Flex 항목 안의 Grid 기준선</strong> 고정 크기 행과 열에 배치한 글자를 바깥 Flex의 글자에 맞춥니다. 시작과 끝에 빈 행이 있어도 글자가 있는 셀을 찾습니다.</p>
         <p class="kanban-note"><strong>C10.3.10 · Flex 이미지와 텍스트 정렬</strong> HTML에 넣은 PNG가 글자의 첫 줄이나 마지막 줄에 맞춰집니다. 너비만 지정하면 원본 비율로 높이를 계산합니다. 외부 이미지 주소는 아직 지원하지 않습니다.</p>
         <p class="kanban-note"><strong>C10.3.9 · 중간 블록을 거치는 Flex 기준선</strong> 블록 안의 Flex가 여러 줄로 나뉘어도 바깥 글자를 첫 줄이나 마지막 줄에 맞춥니다. 앞뒤가 비어 있으면 실제 글자가 있는 줄을 찾습니다.</p>

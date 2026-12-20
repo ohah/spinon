@@ -24,7 +24,7 @@ pub(super) fn mark_paragraphs(
         }
         pending.extend(nodes[i].children.iter().copied());
         while let Some(id) = pending.pop() {
-            let item = &mut nodes[usize::from(id)];
+            let item = &nodes[usize::from(id)];
             if !matches!(
                 item.style.display(),
                 Display::Block | Display::FlowRoot | Display::Grid
@@ -33,12 +33,15 @@ pub(super) fn mark_paragraphs(
                 continue;
             }
             if item.style.display() == Display::Grid {
-                if !item.spinon_node.is_some_and(&needs_grid) {
+                if !item.spinon_node.is_some_and(&needs_grid)
+                    && !super::grid_baseline::has_group(item, nodes)
+                {
                     continue;
                 }
-                item.flex_grid = true;
                 grid_lines.watch(item);
+                nodes[usize::from(id)].flex_grid = true;
             }
+            let item = &mut nodes[usize::from(id)];
             if paragraphs.contains_key(&id) {
                 item.flex_paragraph = true;
             } else {

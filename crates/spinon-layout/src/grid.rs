@@ -1647,6 +1647,15 @@ pub(super) fn validate_grid_layout(
             let auto_cell = flex_grid
                 && flex_items::simple_item(child)
                 && !intrinsic_size_nodes.contains(&child_id);
+            if flex_descendants.contains(&node.id)
+                && crate::flex_baseline::effective_baseline_kind(node.style, child.style).is_some()
+                && !auto_cell
+            {
+                return Err(LayoutError::UnsupportedBaseline {
+                    node: node.id,
+                    reason: "Flex 안의 Grid 기준선 정렬은 고정 트랙의 일반 블록 셀만 지원합니다",
+                });
+            }
             if !auto_cell
                 && (!valid_item_size(child.style.width) || !valid_item_size(child.style.height))
             {

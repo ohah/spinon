@@ -388,10 +388,33 @@ fn grid_below_a_padded_block_uses_the_text_line_and_not_the_border() {
 }
 
 #[test]
-fn grid_baseline_rejects_a_nested_alignment_group_only_when_selected() {
+fn grid_below_a_block_can_align_its_own_cells_without_an_outer_group() {
     let mut tree = grid_descendant();
-    tree.nodes[3].style.align_items = LayoutAlignItems::FirstBaseline;
     let engine = text_engine();
+    for align in [
+        LayoutAlignItems::FirstBaseline,
+        LayoutAlignItems::LastBaseline,
+    ] {
+        tree.nodes[3].style.align_items = align;
+        for outer in [
+            LayoutAlignItems::FirstBaseline,
+            LayoutAlignItems::LastBaseline,
+            LayoutAlignItems::FlexStart,
+        ] {
+            tree.nodes[1].style.align_items = outer;
+            let result = TaffyLayoutEngine
+                .compute_with_text_layout_engine(&tree, &engine)
+                .unwrap();
+            if outer != LayoutAlignItems::FlexStart {
+                let line = usize::from(align == LayoutAlignItems::LastBaseline);
+                let y = |i, n: usize| {
+                    result.frames[&id(i)].y + result.text_layouts[&id(i)].layout.lines[n].baseline
+                };
+                assert_eq!(y(3, line), y(4, 0));
+            }
+        }
+    }
+    tree.nodes[3].style.direction = crate::TextDirection::Rtl;
     let error = TaffyLayoutEngine
         .compute_with_text_layout_engine(&tree, &engine)
         .unwrap_err();
@@ -399,8 +422,4 @@ fn grid_baseline_rejects_a_nested_alignment_group_only_when_selected() {
         matches!(error, crate::LayoutError::UnsupportedBaseline {node,..} if node==id(2)),
         "{error:?}"
     );
-    tree.nodes[1].style.align_items = LayoutAlignItems::FlexStart;
-    TaffyLayoutEngine
-        .compute_with_text_layout_engine(&tree, &engine)
-        .unwrap();
 }
