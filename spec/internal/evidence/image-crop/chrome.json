@@ -1,0 +1,45 @@
+{
+  "2.625": {
+    "initial": "99ea9ff23345d60663bacd5e708b9e5004f2e4dc22a1b9c7c57f77a0b7fad0a1",
+    "changed": "033a846f3780f8f4bc3152bbcf54ef29f470194b772731e9695192e9039a8c02",
+    "computed": [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      2.625,
+      224,
+      464,
+      96,
+      72,
+      "auto",
+      "cover",
+      "8px 8px",
+      8,
+      8
+    ]
+  },
+  "3": {
+    "initial": "62fdaa8a614d356ecefeb22d1a8b04addd051025c6392f3e8f5711d4bdbd46d7",
+    "changed": "06d8dfe9773a5c88d84929091760f52510cebf9bd300cbf6106f7d5dc08651ef",
+    "computed": [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      3,
+      224,
+      464,
+      96,
+      72,
+      "auto",
+      "cover",
+      "8px 8px",
+      8,
+      8
+    ]
+  },
+  "controls": {
+    "input": "127e073144e63749e03ee84a44f4b8db1e1801764946664d1350aeaa320a3da5",
+    "capture": "afb398d080db4264fe7c3bfca7bb744c947930c590a9797e54f77c0782ebb321"
+  },
+  "update": "455410b8f63e10133cbbf5e838554d82d3dccf8a9c58e4f832654ff80fb327fe",
+  "viewport": [
+    360,
+    780
+  ]
+}

@@ -66,7 +66,7 @@ img { display: block; width: 80px; height: 56px; object-fit: none; }
 
 - 부모와 자식의 선언은 Stylo의 상속·우선순위를 따른다. 기본 HTML에서 Stylo 0.22.0이 `OtherInvalidValue`로 버린 `image-rendering` 선언은 건너뛴다. 파서 한도나 다른 속성의 오류는 계속 보고한다. `with_position`에 직접 지원하지 않는 계산값을 주면 오류를 반환한다. 기본 HTML의 렌더 단계에서는 `unsupported_root_html_default_render_style`이 된다. 전용 입력의 `parse`는 계속 `auto`만 받는다.
 - 노드와 위치, 원본 크기, 터치 영역을 바꾸지 않는다. 같은 문서의 같은 PNG는 디코드 결과를 공유한다. wgpu 캐시 키는 샘플링을 포함한다. GPU에 올린 자동 보간용 텍스처와 최근접 샘플링용 텍스처를 구분한다.
-- Android와 iOS는 같은 계산을 쓴다. 물리 픽셀의 중심이 원본 픽셀 경계와 일치하면 인접한 색 중 어느 쪽을 선택할지는 달라질 수 있다. 소수 배율의 `pixelated`는 Chrome 159에서 측정한 최근접 방식으로 그린다. CSS Images 3의 두 단계 확대와는 차이가 있다. 잘린 그림의 `auto` 경계에는 [C18.9의 차이](evidence/image-sampling/README.md#자동-보간에서-남은-차이)가 남아 있다.
+- Android와 iOS는 같은 계산을 쓴다. 물리 픽셀의 중심이 원본 픽셀 경계와 일치하면 인접한 색 중 어느 쪽을 선택할지는 달라질 수 있다. 소수 배율의 `pixelated`는 Chrome 159에서 측정한 최근접 방식으로 그린다. CSS Images 3의 두 단계 확대와는 차이가 있다. 잘린 그림의 `auto` 좌표는 [보간 범위](#잘린-png의-자동-보간)에 따른다.
 
 ### 반투명 PNG의 자동 보간
 
@@ -79,6 +79,25 @@ img { width: 80px; height: 80px; background-color: #f8f8f8; image-rendering: aut
 - 입력은 알파를 곱하지 않은 RGBA8이다. 디코드 캐시와 장면은 같은 픽셀을 유지한다. [이미지 셰이더](../../crates/spinon-render-wgpu/src/renderer/image.wgsl)의 `sample_linear_encoded`가 읽는 네 픽셀의 8비트 sRGB에 각각 알파를 곱한 뒤 색과 알파를 같은 가중치로 보간한다. 완전히 투명한 픽셀의 색 기여는 0이다.
 - 출력 알파를 가장 가까운 짝수 방향의 동률 처리로 8비트에 반올림한다. 반올림 결과가 0이면 투명한 검정을 반환한다. 나머지는 보간한 색을 반올림 전의 알파로 나누고 각 채널을 8비트로 반올림한다. 따라서 기존 `ALPHA_BLENDING`이 합성할 때 색에 알파가 이중으로 적용되지 않는다.
 - Android와 iOS의 계산식은 같다. 검증한 UNORM 표면에서는 불투명 배경 위에 합성한 RGB 채널 오차를 2까지 허용한다. [원본·화면·측정값](evidence/alpha-interpolation/README.md)에서 기기별 차이와 판정 범위를 확인할 수 있다. 최근접 샘플링, 지원하지 않는 계산값의 오류, PNG 디코드 실패 처리에는 변화가 없다.
+
+### 잘린 PNG의 자동 보간
+
+C18.9는 정적 PNG의 `image-rendering:auto`에 적용한다. 다음 예에서 8 × 8px 그림은 80 × 80 CSS px가 된다. 콘텐츠 영역 왼쪽과 위에서 각각 8px, 32px가 잘린다. [실행한 입력과 화면](evidence/image-crop/README.md)에서 두 위치를 비교할 수 있다.
+
+```css
+img {
+  width: 80px;
+  height: 56px;
+  object-fit: cover;
+  object-position: right 8px bottom 8px;
+  image-rendering: auto;
+}
+```
+
+- [그림 정점](../../crates/spinon-render-wgpu/src/geometry/image.rs)은 그림과 콘텐츠 상자가 겹치는 사각형을 원본의 정규화 좌표 네 개로 전달한다. 부모의 클립은 그릴 사각형만 줄인다. 같은 PNG를 다른 위치에 그려도 보간 범위는 그림마다 다르다.
+- 원본의 한 축에서 보이는 구간을 `[a, b]`라 하고 처음 픽셀의 중심을 0.5로 둔다. [셰이더](../../crates/spinon-render-wgpu/src/renderer/image.wgsl)는 표본 좌표 `p`를 `min(max(p, a + 0.5), b - 0.5)`로 옮긴 뒤 보간한다. 예시의 첫 표본은 그림의 왼쪽 위를 기준으로 (13, 37) CSS px에서 읽는다. 원본 한 칸보다 좁은 구간은 끝 쪽 경계를 우선한다. 원본을 벗어나는 이웃은 가장 가까운 원본 끝 픽셀로 제한한다.
+- 겹치는 면적이 없으면 그림을 그리지 않는다. 유한하지 않은 경계, 역전되거나 원본 범위를 벗어난 UV는 기존 오류 경로로 거부한다. `pixelated`와 `crisp-edges`는 원래의 좌표로 최근접 색을 읽는다.
+- Android와 iOS는 같은 정점 및 셰이더를 사용한다. 이 규칙은 Chrome 159에서 확인한 확대와 잘림을 따른다. 비동기 리소스 처리, 모든 축소 배율의 필터와 브라우저별 차이는 보장 범위에서 제외한다.
 
 ### 기본 HTML의 이미지 테두리와 안쪽 여백
 

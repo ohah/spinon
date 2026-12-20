@@ -116,7 +116,8 @@
         <p class="kanban-note"><strong>C11.1 · Grid 간격과 정렬</strong> 고정 트랙과 고정 크기 항목을 함께 쓸 때 <code>12px</code>과 <code>calc(5px + 7px)</code> 모두 같은 간격을 만듭니다. 자동 크기 항목을 포함한 이 정렬 경로에서는 여전히 간격을 0으로 제한합니다.</p>
         <p class="kanban-note"><strong>C07.3 · 종횡비 표시</strong> <code>calc(16 / 9)</code>는 Chrome과 같이 <code>1.77778 / 1</code>로 표시합니다. 배치에는 원래 비율을 사용하고 1배율과 2배율의 기준값을 따로 대조했습니다.</p>
         <p class="kanban-note"><strong>C13.2 · 스크롤 끝 여백</strong> 블록의 직접 자식 뒤에 남는 패딩을 스크롤 범위에 반영했습니다. Rust 호스트에서 왼쪽 고정 예제의 가로 이동 한계가 Chrome과 같은 356px이 됐습니다. 손자나 절대 위치 요소가 넘친 곳에는 패딩을 다시 더하지 않습니다.</p>
-        <p class="kanban-note"><strong>C18.8 · 반투명 PNG의 자동 보간</strong> 그림을 확대해도 투명한 곳의 숨은 색이 번지지 않습니다. 잘린 부분의 가장자리 보간은 C18.9에서 다룹니다.</p>
+        <p class="kanban-note"><strong>C18.9 · 잘린 PNG의 자동 보간</strong> 그림을 확대해 일부만 보여 줄 때, 잘린 가장자리의 색을 Chrome과 비교해 맞췄습니다.</p>
+        <p class="kanban-note"><strong>C18.8 · 반투명 PNG의 자동 보간</strong> 그림을 확대해도 투명한 곳의 숨은 색이 번지지 않습니다.</p>
         <p class="kanban-note"><strong>C18.7 · 이미지의 픽셀 표현</strong> 작은 아이콘을 크게 그릴 때도 원본의 색 경계를 유지할 수 있습니다.</p>
         <p class="kanban-note"><strong>C18.6 · 이미지의 길이와 수식 위치</strong> 그림을 상자의 오른쪽과 아래에서 원하는 만큼 띄울 수 있습니다. 원본과 터치 영역은 그대로 유지됩니다.</p>
         <p class="kanban-note"><strong>U05.2 · 문서에 포함된 PNG 디코드 캐시</strong> 같은 PNG를 여러 칸에 표시해도 원본은 한 번만 디코드합니다. 각 칸의 크기와 위치는 별도로 계산합니다.</p>

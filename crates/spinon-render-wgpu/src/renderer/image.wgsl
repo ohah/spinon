@@ -1,6 +1,7 @@
 struct ImageVertexOutput {
     @builtin(position) position: vec4<f32>,
     @location(0) uv: vec2<f32>,
+    @location(1) @interpolate(flat) source_uv: vec4<f32>,
 };
 
 struct ImageOutputEncoding {
@@ -18,10 +19,12 @@ struct ImageOutputEncoding {
 fn vs_image(
     @location(0) position: vec2<f32>,
     @location(1) uv: vec2<f32>,
+    @location(2) source_uv: vec4<f32>,
 ) -> ImageVertexOutput {
     var output: ImageVertexOutput;
     output.position = vec4<f32>(position, 0.0, 1.0);
     output.uv = uv;
+    output.source_uv = source_uv;
     return output;
 }
 
@@ -60,10 +63,14 @@ fn load_premultiplied(position: vec2<i32>) -> vec4<f32> {
     return vec4<f32>(color.rgb * (color.a / 255.0), color.a);
 }
 
-fn sample_linear_encoded(uv: vec2<f32>) -> vec4<f32> {
+fn sample_linear_encoded(uv: vec2<f32>, source_uv: vec4<f32>) -> vec4<f32> {
     let dimensions_u = textureDimensions(image_texture);
     let dimensions = vec2<f32>(dimensions_u);
-    let texel_position = uv * dimensions - vec2<f32>(0.5, 0.5);
+    // 픽셀 중심을 0으로 두면 양 끝을 반 칸씩 안으로 옮긴 범위는 [시작, 끝 - 1]이다.
+    // 한 칸보다 좁으면 Chrome과 같이 끝 쪽 경계를 우선한다. 원본 밖은 아래에서 제한한다.
+    let first = source_uv.xy * dimensions;
+    let last = source_uv.zw * dimensions - vec2<f32>(1.0);
+    let texel_position = min(max(uv * dimensions - vec2<f32>(0.5), first), last);
     let base = vec2<i32>(floor(texel_position));
     let weight = fract(texel_position);
     let maximum = vec2<i32>(dimensions_u) - vec2<i32>(1, 1);
@@ -98,7 +105,7 @@ fn sample_linear_encoded(uv: vec2<f32>) -> vec4<f32> {
 @fragment
 fn fs_image(input: ImageVertexOutput) -> @location(0) vec4<f32> {
     if image_output_encoding.linear_encoded != 0u {
-        let encoded = sample_linear_encoded(input.uv);
+        let encoded = sample_linear_encoded(input.uv, input.source_uv);
         if image_output_encoding.encode_srgb != 0u {
             return encoded;
         }

@@ -1,0 +1,67 @@
+기준 커밋 28b568e2e의 GPU 검사
+test auto_limits_both_axes_per_object_before_ancestor_clip ... FAILED
+test nearest_crop_keeps_the_unadjusted_source ... ok
+test sub_texel_crop_uses_the_far_edge_on_either_axis ... FAILED
+위치 (0,0) 측정 [155, 99, 112, 255], 예상 [105, 75, 81, 255]
+위치 (0,0) 측정 [155, 194, 110, 255], 예상 [188, 191, 92, 255]
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+수정 후 GPU 검사
+test auto_limits_both_axes_per_object_before_ancestor_clip ... ok
+test nearest_crop_keeps_the_unadjusted_source ... ok
+test sub_texel_crop_uses_the_far_edge_on_either_axis ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+의도적으로 바꾼 코드의 실패 위치
+parent
+위치 (9,11) 측정 [124, 178, 137, 255], 예상 [183, 173, 84, 255]
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+subtexel
+위치 (0,0) 측정 [55, 203, 164, 255], 예상 [188, 191, 92, 255]
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+perimage
+위치 (8,8) 측정 [105, 75, 81, 255], 예상 [37, 44, 81, 255]
+위치 (0,0) 측정 [105, 75, 81, 255], 예상 [188, 191, 92, 255]
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+nearest
+  left: [37, 44, 81, 255]
+ right: [243, 95, 108, 255]
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+두 앱의 원본 캡처 대조
+android initial {"count":30870,"mismatches":3797,"maximum":106,"model":1,"interior":23188,"failures":3459,"worst":97}
+android initial {"count":30870,"mismatches":0,"maximum":1,"model":1,"interior":23188,"failures":0,"worst":1}
+android changed {"count":30870,"mismatches":0,"maximum":1,"model":1,"interior":23188,"failures":0,"worst":1}
+ios initial {"count":40320,"mismatches":4940,"maximum":104,"model":1,"interior":30388,"failures":4553,"worst":97}
+ios initial {"count":40320,"mismatches":0,"maximum":1,"model":1,"interior":30388,"failures":0,"worst":1}
+ios changed {"count":40320,"mismatches":0,"maximum":1,"model":1,"interior":30388,"failures":0,"worst":1}
+✔ 잘린 원본의 폭이 한 칸보다 좁을 때와 부모가 가릴 때를 구분한다 (12.132083ms)
+✔ 다섯째 줄 오른쪽의 PNG 위치만 반대로 옮긴다 (0.13175ms)
+✔ android에서 자동 보간은 양쪽 잘림을 따르고 주변은 바뀌지 않는다 (980.49325ms)
+✔ ios에서 자동 보간은 양쪽 잘림을 따르고 주변은 바뀌지 않는다 (1248.898125ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2284.259875
+
+wgpu와 이미지 관련 검사
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.15s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.00s
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 493 filtered out; finished in 33.76s
+ℹ tests 123
+ℹ suites 0
+ℹ pass 123
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23780.082792
