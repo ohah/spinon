@@ -65,6 +65,8 @@ mod first_baseline_admission;
 #[path = "c11_4_track_sizing_areas_tests/orthogonal_writing_mode.rs"]
 mod orthogonal_writing_mode;
 
+mod implicit_calc;
+
 struct Fixture {
     document: HostDocument,
     root: HostNodeHandle,

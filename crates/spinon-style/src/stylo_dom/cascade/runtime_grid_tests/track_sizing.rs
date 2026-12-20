@@ -139,6 +139,54 @@ fn track_sizing_profile_preserves_grid_auto_track_lists_on_both_axes() {
 }
 
 #[test]
+fn track_sizing_preserves_each_implicit_math_axis_without_inheriting_it() {
+    for flow in ["row", "column"] {
+        let fixture = fixture_with_child_style(
+            &format!(
+                "display:grid;box-sizing:border-box;width:160px;height:80px;grid-template-columns:24px;grid-template-rows:12px;grid-auto-flow:{flow};grid-auto-columns:calc(10% + 5px);grid-auto-rows:calc(25% + 4px);margin:0;padding:0"
+            ),
+            "display:grid;grid-template-columns:1px;grid-template-rows:1px;grid-column:2;grid-row:2",
+        );
+        let snapshot = compute_runtime_block_flex_grid_track_sizing_cascade_with_stylesheets(
+            &fixture.view,
+            &[],
+            viewport(),
+            Default::default(),
+        )
+        .unwrap();
+        let grid = |id| {
+            snapshot
+                .elements
+                .iter()
+                .find(|element| element.node_id == id)
+                .unwrap()
+                .grid_layout
+                .as_ref()
+                .unwrap()
+        };
+        let calc = |percentage, px| {
+            ComputedCssGridTrackSize::Calc(ComputedCssMath::Sum(vec![
+                ComputedCssMath::Percentage(percentage),
+                ComputedCssMath::LengthPx(px),
+            ]))
+        };
+        assert_eq!(
+            grid(fixture.root).auto_columns,
+            crate::ComputedCssGridAutoColumns::TrackList(vec![calc(0.1, 5.0)])
+        );
+        assert_eq!(
+            grid(fixture.root).auto_rows,
+            ComputedCssGridAutoRows::TrackList(vec![calc(0.25, 4.0)])
+        );
+        assert_eq!(
+            grid(fixture.child).auto_columns,
+            crate::ComputedCssGridAutoColumns::Auto
+        );
+        assert_eq!(grid(fixture.child).auto_rows, ComputedCssGridAutoRows::Auto);
+    }
+}
+
+#[test]
 fn track_sizing_auto_track_list_reservation_failures_keep_axis_context() {
     use super::super::incremental::{
         IntegerRepeatReservationSite, inject_integer_repeat_reservation_failure,

@@ -247,7 +247,7 @@ pub(super) fn computed_grid_layout(
                 || allow_root_html_fixed_auto_row_lists,
             allow_percentage_track_lists: allow_root_html_percentage_auto_row_lists,
             allow_fraction_track_lists: allow_root_html_fraction_auto_row_lists,
-            allow_calc_track_lists: allow_root_html_calc_auto_row_tracks,
+            allow_calc_track_lists: allow_intrinsic_tracks || allow_root_html_calc_auto_row_tracks,
             reservation_site: IntegerRepeatReservationSite::AutoRows,
         },
     )?;
@@ -263,8 +263,9 @@ pub(super) fn computed_grid_layout(
                 && auto_flow == ComputedCssGridAutoFlow::Column,
             allow_fraction_track_lists: allow_root_html_fixed_auto_column_lists
                 && auto_flow == ComputedCssGridAutoFlow::Column,
-            allow_calc_track_lists: allow_root_html_calc_auto_column_tracks
-                && auto_flow == ComputedCssGridAutoFlow::Column,
+            allow_calc_track_lists: allow_intrinsic_tracks
+                || (allow_root_html_calc_auto_column_tracks
+                    && auto_flow == ComputedCssGridAutoFlow::Column),
             reservation_site: IntegerRepeatReservationSite::AutoColumns,
         },
     )?;

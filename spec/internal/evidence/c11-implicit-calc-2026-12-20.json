@@ -1,0 +1,122 @@
+{
+  "columns": [
+    "추가한 선언",
+    "계산된 암시 열",
+    "계산된 암시 행",
+    "항목 좌표와 크기"
+  ],
+  "cases": [
+    {
+      "base": "display:grid;box-sizing:border-box;width:160px;height:80px;grid-template-columns:24px;grid-template-rows:12px;margin:0;padding:0;",
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "results": [
+        [
+          "grid-auto-columns:min-content max-content 25% 1fr minmax(20px,40px) fit-content(30px) calc(10% + 5px);grid-auto-rows:max-content 10px min-content",
+          "min-content max-content 25% 1fr minmax(20px, 40px) fit-content(30px) calc(10% + 5px)",
+          "max-content 10px min-content",
+          [
+            24,
+            12,
+            0,
+            0
+          ]
+        ],
+        [
+          "grid-auto-columns:calc(10% + 5px);grid-auto-rows:calc(25% + 4px)",
+          "calc(10% + 5px)",
+          "calc(25% + 4px)",
+          [
+            24,
+            12,
+            21,
+            24
+          ]
+        ],
+        [
+          "grid-auto-flow:column;grid-auto-columns:calc(10% + 5px);grid-auto-rows:calc(25% + 4px)",
+          "calc(10% + 5px)",
+          "calc(25% + 4px)",
+          [
+            24,
+            12,
+            21,
+            24
+          ]
+        ],
+        [
+          "grid-auto-rows:calc(25% + 4px) 10px;grid-auto-columns:5px calc(10% + 5px)",
+          "5px calc(10% + 5px)",
+          "calc(25% + 4px) 10px",
+          [
+            24,
+            12,
+            5,
+            24
+          ]
+        ]
+      ],
+      "viewport": [
+        300,
+        200,
+        1
+      ],
+      "item": "grid-column:2;grid-row:2"
+    },
+    {
+      "base": "display:grid;box-sizing:border-box;width:160px;height:80px;grid-template-columns:24px;grid-template-rows:12px;align-items:start;align-content:start;justify-content:start;margin:0;padding:0;border:0;",
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "results": [
+        [
+          "grid-auto-columns:min-content max-content 25% 1fr minmax(20px,40px) fit-content(30px) calc(10% + 5px);grid-auto-rows:max-content 10px min-content",
+          "min-content max-content 25% 1fr minmax(20px, 40px) fit-content(30px) calc(10% + 5px)",
+          "max-content 10px min-content",
+          [
+            24,
+            12,
+            1,
+            1
+          ]
+        ],
+        [
+          "grid-auto-columns:calc(10% + 5px);grid-auto-rows:calc(25% + 4px)",
+          "calc(10% + 5px)",
+          "calc(25% + 4px)",
+          [
+            45,
+            36,
+            1,
+            1
+          ]
+        ],
+        [
+          "grid-auto-flow:column;grid-auto-columns:calc(10% + 5px);grid-auto-rows:calc(25% + 4px)",
+          "calc(10% + 5px)",
+          "calc(25% + 4px)",
+          [
+            45,
+            36,
+            1,
+            1
+          ]
+        ],
+        [
+          "grid-auto-rows:calc(25% + 4px) 10px;grid-auto-columns:5px calc(10% + 5px)",
+          "5px calc(10% + 5px)",
+          "calc(25% + 4px) 10px",
+          [
+            29,
+            36,
+            1,
+            1
+          ]
+        ]
+      ],
+      "viewport": [
+        240,
+        80,
+        1
+      ],
+      "item": "grid-column:3 / 4;grid-row:3 / 4;width:1px;height:1px;margin:0;padding:0;border:0"
+    }
+  ]
+}
