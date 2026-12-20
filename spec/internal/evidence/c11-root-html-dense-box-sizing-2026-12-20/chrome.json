@@ -1,0 +1,16 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "method": "document.fonts.ready 이후 body 하위 요소의 getBoundingClientRect와 getComputedStyle 측정",
+  "viewport": "너비, 높이, DPR",
+  "frames": "id 또는 class 또는 태그, [x, y, 너비, 높이] CSS px, Grid 열과 행 또는 배경색",
+  "samples": [
+    {"name": "normal border-box", "htmlSha256": "3b7cf2328a74f77436b9ae243d4c58d062e316999ba2cb961ee6a21a7da35929", "viewport": [1280, 633, 1], "frames": [["MAIN", [0, 0, 120, 70], ["40px 80px", "70px"]], ["item-a", [0, 0, 40, 70], "rgb(229, 72, 77)"], ["item-b", [40, 0, 80, 70], "rgb(58, 143, 91)"]]},
+    {"name": "normal content-box", "htmlSha256": "f5cdb7520ac9ccd70f297d348f1df00fcf7a67174ae8deb50d9cd425241c6655", "viewport": [1280, 633, 1], "frames": [["MAIN", [0, 0, 120, 70], ["40px 80px", "70px"]], ["item-a", [0, 0, 40, 70], "rgb(229, 72, 77)"], ["item-b", [40, 0, 80, 70], "rgb(58, 143, 91)"]]},
+    {"name": "implicit border-box", "htmlSha256": "f9519de8a2f6eecf8bc10156e235ec65b8ab314a55a73e18ad6cfa0e2dfa6fb1", "viewport": [1280, 633, 1], "frames": [["grid", [0, 0, 100, 40], ["40px 55px", "20px 15px"]], ["a", [0, 0, 40, 20], "rgb(229, 72, 77)"], ["b", [45, 0, 55, 20], "rgb(59, 130, 246)"], ["c", [0, 25, 40, 15], "rgb(58, 143, 91)"], ["d", [0, 0, 0, 0], "rgb(245, 158, 11)"], ["e", [0, 0, 0, 0], "rgb(168, 85, 247)"], ["f", [0, 0, 0, 0], "rgb(6, 182, 212)"]]},
+    {"name": "implicit content-box", "htmlSha256": "a87f2e427268daad3ed3300aa601d767127c81aec966c6c9a2d42a12ef7cbbe5", "viewport": [1280, 633, 1], "frames": [["grid", [0, 0, 100, 40], ["40px 55px", "20px 15px"]], ["a", [0, 0, 40, 20], "rgb(229, 72, 77)"], ["b", [45, 0, 55, 20], "rgb(59, 130, 246)"], ["c", [0, 25, 40, 15], "rgb(58, 143, 91)"], ["d", [0, 0, 0, 0], "rgb(245, 158, 11)"], ["e", [0, 0, 0, 0], "rgb(168, 85, 247)"], ["f", [0, 0, 0, 0], "rgb(6, 182, 212)"]]},
+    {"name": "row border-box", "htmlSha256": "d21fa0e775f3c56bb4e0ca3364fd0cfe3e51afec54efa93fc0c7321d1dcc8942", "viewport": [360, 800, 1], "frames": [["grid", [0, 0, 120, 40], ["40px 40px 40px", "20px 20px"]], ["a", [0, 0, 84, 18], "rgb(40, 102, 246)"], ["b", [0, 20, 84, 18], "rgb(135, 88, 255)"], ["c", [80, 0, 18, 18], "rgb(25, 169, 116)"]]},
+    {"name": "row content-box", "htmlSha256": "815a22b48f86a5760c82bdfb9cc4548f6750e73ebb871728122ff198672e0195", "viewport": [360, 800, 1], "frames": [["grid", [0, 0, 120, 40], ["40px 40px 40px", "20px 20px"]], ["a", [0, 0, 84, 18], "rgb(40, 102, 246)"], ["b", [0, 20, 84, 18], "rgb(135, 88, 255)"], ["c", [80, 0, 18, 18], "rgb(25, 169, 116)"]]},
+    {"name": "column border-box", "htmlSha256": "6dab66e3a46c82a5f92eb033d8e404172f3bf354703994910ae710d2677c5a43", "viewport": [360, 800, 1], "frames": [["grid", [0, 0, 80, 60], ["40px 40px", "20px 20px 20px"]], ["a", [0, 0, 18, 40], "rgb(40, 102, 246)"], ["b", [40, 0, 18, 40], "rgb(135, 88, 255)"], ["c", [0, 40, 18, 18], "rgb(25, 169, 116)"]]},
+    {"name": "column content-box", "htmlSha256": "7c1451aff487a9f332dd3076ffe70937df296e2a62a0492b33a36546e4a3169b", "viewport": [360, 800, 1], "frames": [["grid", [0, 0, 80, 60], ["40px 40px", "20px 20px 20px"]], ["a", [0, 0, 18, 40], "rgb(40, 102, 246)"], ["b", [40, 0, 18, 40], "rgb(135, 88, 255)"], ["c", [0, 40, 18, 18], "rgb(25, 169, 116)"]]}
+  ]
+}

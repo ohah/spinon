@@ -8,6 +8,17 @@
 
 **Chrome 사전 비교:** [6-scene 관측과 화면](../spec/internal/evidence/c11-root-html-dense-placement-precomparison-2026-11-03/README.md)
 
+## 조밀 배치의 박스 크기
+
+2026-12-20에 고정 크기 Grid의 테두리와 안쪽 여백이 모두 0일 때 `border-box`와 `content-box`를 함께 허용했다. 선 스타일이 `none`이면 지정한 테두리 너비의 사용값은 0이다. 실제 선이 있는 테두리나 0이 아닌 안쪽 여백은 해당 속성에서 거부하며 장면을 게시하지 않는다.
+
+[Chrome 159 측정](../spec/internal/evidence/c11-root-html-dense-box-sizing-2026-12-20/chrome.json)에는 네 장면을 두 박스 모델로 실행한 입력 해시와 좌표가 있다. [기본·암시적 행](../crates/spinon-runtime/src/session/tests/root_html_grid/dense_box_sizing.rs)에서 `normal`의 두 번째 항목은 (40, 0), `implicit`의 세 번째 항목은 (0, 25)다. [행·열의 빈칸 채우기](../crates/spinon-runtime/src/session/tests/root_html_grid_dense_auto_placement.rs)에서는 마지막 항목이 `row`에서 (80, 0), `column`에서 (0, 40)에 놓인다. 호스트에서 두 모델의 좌표와 그리기 순서를 확인했다. 이번 변경의 모바일 실행은 남아 있다.
+
+```sh
+cargo test --locked -p spinon-runtime --lib -- root_html_grid:: root_html_grid_implicit_rows::
+cargo test --locked -p spinon-runtime --features c14-1-live-v8-fixture-test --lib -- root_html_grid_dense_auto_placement
+```
+
 ## 결손과 목표
 
 기본 parsed Root HTML `RuntimeRootHtmlTextPaintV1` 경로는 computed `row dense`와 `column dense`를 `grid-auto-flow`에서 거부한다. 반면 `GridAutoFlow` typed input과 layout core의 dense normalizer는 이미 두 flow를 표현하며, 별도 C11.2.3 opt-in profile은 dense row/column algorithm을 구현한다. 이 작업은 그 배치 알고리즘을 parsed Root HTML 경로에 연결하되, C11.2.3 profile의 기존 입력 경계와 일반 Grid mode를 바꾸지 않는 제한 runtime mode를 추가한다.

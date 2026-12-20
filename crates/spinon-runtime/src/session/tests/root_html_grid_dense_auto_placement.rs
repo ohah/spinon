@@ -181,39 +181,33 @@ fn assert_authored_paint_order(scene: &spinon_render::RuntimeRenderSnapshot) {
 
 #[test]
 fn parsed_root_html_dense_row_and_column_fill_holes() {
-    for source in [ROW_DENSE, NESTED_DENSE] {
-        let layout = run(source);
-        assert_eq!(
-            layout.state,
-            crate::session::RuntimeLayoutState::Ready,
-            "layout={layout:?}"
-        );
-        let scene = layout
-            .completed
-            .as_ref()
-            .and_then(|completed| completed.render_snapshot.clone())
-            .expect("Root HTML dense scene should be published");
-        assert_authored_paint_order(&scene);
-        assert_eq!(paint_frame(&scene, BLUE), [0.0, 0.0, 84.0, 18.0]);
-        assert_eq!(paint_frame(&scene, PURPLE), [0.0, 20.0, 84.0, 18.0]);
-        assert_eq!(paint_frame(&scene, GREEN), [80.0, 0.0, 18.0, 18.0]);
+    let row = [[0., 0., 84., 18.], [0., 20., 84., 18.], [80., 0., 18., 18.]];
+    let column = [[0., 0., 18., 40.], [40., 0., 18., 40.], [0., 40., 18., 18.]];
+    for (source, expected) in [
+        (ROW_DENSE, row),
+        (NESTED_DENSE, row),
+        (COLUMN_DENSE, column),
+    ] {
+        let border = source.replace("box-sizing:content-box", "box-sizing:border-box");
+        assert_ne!(source, border);
+        for input in [source, &border] {
+            let layout = run(input);
+            assert_eq!(
+                layout.state,
+                crate::session::RuntimeLayoutState::Ready,
+                "layout={layout:?}"
+            );
+            let scene = layout
+                .completed
+                .as_ref()
+                .and_then(|completed| completed.render_snapshot.as_ref())
+                .expect("조밀 배치 장면이 필요합니다");
+            assert_authored_paint_order(scene);
+            for (color, frame) in [BLUE, PURPLE, GREEN].into_iter().zip(expected) {
+                assert_eq!(paint_frame(scene, color), frame);
+            }
+        }
     }
-
-    let layout = run(COLUMN_DENSE);
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Ready,
-        "layout={layout:?}"
-    );
-    let scene = layout
-        .completed
-        .as_ref()
-        .and_then(|completed| completed.render_snapshot.clone())
-        .expect("Root HTML column-dense scene should be published");
-    assert_authored_paint_order(&scene);
-    assert_eq!(paint_frame(&scene, BLUE), [0.0, 0.0, 18.0, 40.0]);
-    assert_eq!(paint_frame(&scene, PURPLE), [40.0, 0.0, 18.0, 40.0]);
-    assert_eq!(paint_frame(&scene, GREEN), [0.0, 40.0, 18.0, 18.0]);
 }
 
 #[test]

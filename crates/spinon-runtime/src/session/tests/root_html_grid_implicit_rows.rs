@@ -395,13 +395,6 @@ fn c11_1_root_html_default_runtime_rejects_unsupported_implicit_row_combinations
             ),
         ),
         (
-            "dense flow",
-            SOURCE.replace(
-                "grid-auto-rows: 15px;",
-                "grid-auto-flow: row dense;\n        grid-auto-rows: 15px;",
-            ),
-        ),
-        (
             "implicit columns",
             SOURCE.replace(
                 "grid-auto-rows: 15px;",
@@ -497,11 +490,18 @@ fn c11_1_root_html_default_runtime_rejects_unsupported_implicit_row_combinations
         );
         let expected_code = match name {
             "visible text item" | "nested item" => "layout_failed",
-            "nonzero order"
-            | "non-default alignment"
-            | "fixed implicit row list with non-default alignment"
-            | "auto-repeat explicit track" => "cascade_failed",
-            "intrinsic explicit track" => "unsupported_computed_value",
+            "nonzero order" | "auto-repeat explicit track" => "cascade_failed",
+            "non-default alignment" | "fixed implicit row list with non-default alignment" => {
+                assert_eq!(
+                    layout
+                        .error
+                        .as_ref()
+                        .and_then(|error| error.property.as_deref()),
+                    Some("align-items"),
+                    "{name}"
+                );
+                "unsupported_computed_value"
+            }
             _ => "unsupported_computed_value",
         };
         assert_eq!(

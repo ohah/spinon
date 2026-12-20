@@ -1386,6 +1386,8 @@ PR [#1117](https://github.com/ohah/spinon/pull/1117)은 `2026-11-03T12:57:55Z` R
 
 이 제한 profile은 기본 `RuntimeRootHtmlTextPaintV1`의 parsed Root HTML Grid 경로에서 computed `grid-auto-flow`의 `row dense`와 `column dense`를 전용 `RootHtmlDenseAutoPlacementV1` layout 배치 모드로 연결한다. `dense` 단독은 CSS computed value 규칙에 따라 row dense로 처리한다. 선언 원문을 다시 파싱하지 않는다. 일반 `DenseAutoPlacement` 및 기존 C11.2.3 fixture entry point의 입력 허용·오류 계약은 변경하지 않는다.
 
+조밀 배치 컨테이너는 고정 크기이며 테두리의 사용 너비와 안쪽 여백이 모두 0이어야 한다. 이때 `box-sizing: content-box`와 `box-sizing: border-box`의 콘텐츠 크기는 같다. [두 박스 모델의 좌표와 거부 조건](../../plan/c11-root-html-dense-auto-placement.md#조밀-배치의-박스-크기)을 참조한다.
+
 각 Grid의 명시적 행/열 track 목록은 비어 있지 않은 유한·비음수 fixed-px 값으로 제한한다. `grid-auto-rows`와 `grid-auto-columns`는 각각 유한·비음수 fixed-px 값을 허용하며, `auto`는 해당 축에서 새 implicit track을 만들지 않을 때만 허용한다. `auto`인 축에 implicit track이 필요하면 해당 computed property와 node 맥락을 보존해 거부한다. 양 축 10,000-track 상한과 유한 extent 검사를 유지한다. `direction:ltr`, `writing-mode:horizontal-tb`, `order:0`을 요구한다.
 
 직접 자식 item 배치는 `auto`, 양수 span 또는 양수 definite line 조합만 허용한다. Negative/named line, nonzero order, positioned item 및 지원하지 않는 track/gap/style 값은 layout publication 전에 거부한다. `display:none` item은 occupancy에서 제외하고 `visibility:hidden` item은 layout 참여자로 유지한다. 중첩 Grid는 각 container를 독립 검증하고 dense cursor state를 공유하지 않는다. Dense 재배치는 DOM/source order, accessibility order, paint order를 바꾸지 않는다. 거부된 장면은 일부 placement/frame/draw 결과를 공개하지 않는다.

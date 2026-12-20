@@ -1,5 +1,6 @@
 use super::*;
 
+mod dense_box_sizing;
 mod fixed_item_gaps;
 
 #[test]
@@ -548,14 +549,6 @@ fn c11_1_root_html_default_runtime_rejects_out_of_scope_author_grid_inputs() {
             "explicit item placement",
             "unsupported_computed_value",
             SOURCE.replace(".item-a {", ".item-a { grid-column: 2;"),
-        ),
-        (
-            "dense auto flow",
-            "unsupported_computed_value",
-            SOURCE.replace(
-                "grid-template-rows: 70px;",
-                "grid-template-rows: 70px;\n        grid-auto-flow: row dense;",
-            ),
         ),
         (
             "auto-repeat track",

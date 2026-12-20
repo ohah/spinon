@@ -4,9 +4,9 @@ use spinon_core::NodeId;
 
 use crate::{
     GridAutoFlow, GridAutoTrackSize, GridContainerInput, GridItemInput, GridPlacementInput,
-    GridPlacementMode, GridTrackSize, LayoutBoxSizing, LayoutDimension, LayoutDisplay, LayoutError,
-    LayoutInput, LayoutJustifyContent, LayoutLengthPercentage, LayoutOverflow, LayoutPosition,
-    LayoutStyle, TextDirection,
+    GridPlacementMode, GridTrackSize, LayoutDimension, LayoutDisplay, LayoutError, LayoutInput,
+    LayoutJustifyContent, LayoutLengthPercentage, LayoutOverflow, LayoutPosition, LayoutStyle,
+    TextDirection,
 };
 
 pub(super) fn validate_items(
@@ -94,12 +94,11 @@ fn validate_container(
 
     let fixed_box = |dimension| matches!(dimension, LayoutDimension::Fixed(value) if value.is_finite() && value >= 0.0);
     let fixed_gap = |gap| matches!(gap, LayoutLengthPercentage::LengthPx(value) if value.is_finite() && value >= 0.0);
+    // 아래에서 테두리와 안쪽 여백이 없는 경우만 허용하므로 두 box-sizing의 콘텐츠 크기가 같다.
     let unsupported_property = if !fixed_box(style.width) {
         Some("width")
     } else if !fixed_box(style.height) {
         Some("height")
-    } else if style.box_sizing != LayoutBoxSizing::ContentBox {
-        Some("box-sizing")
     } else if style.direction != TextDirection::Ltr {
         Some("direction")
     } else if !fixed_gap(style.gap.row) {
