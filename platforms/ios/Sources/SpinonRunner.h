@@ -59,7 +59,7 @@
 #if defined(SPINON_ENABLE_C125_STICKY_FIXTURE_TEST) && \
     SPINON_ENABLE_C125_STICKY_FIXTURE_TEST
 + (uint64_t)createRuntimeGpuHostWithC12_5StickyFixture;
-+ (NSString *)evalRuntimeGpuC12_5StickyFixture:(uint64_t)handle descendants:(BOOL)descendants siblings:(BOOL)siblings;
++ (NSString *)evalRuntimeGpuC12_5StickyFixture:(uint64_t)handle descendants:(BOOL)descendants siblings:(BOOL)siblings bottom:(BOOL)bottom;
 + (NSString *)requestRuntimeGpuC12_5SurfacePixels:(uint64_t)handle
                                             sampleXY:(const uint32_t *)sampleXY
                                          sampleCount:(NSUInteger)sampleCount;

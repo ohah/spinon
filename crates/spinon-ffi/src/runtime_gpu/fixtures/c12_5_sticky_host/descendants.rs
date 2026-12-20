@@ -11,6 +11,9 @@ const CHROME: &str =
 const SIBLINGS: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-siblings.json");
 
+const BOTTOM: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-bottom.json");
+
 type Failure = (i32, String);
 
 fn invalid() -> Failure {
@@ -46,6 +49,16 @@ impl RuntimeGpuHost {
             SIBLINGS,
             &["child", "grandchild", "sibling", "second", "second-child"],
             (17, 10, 9),
+        )
+    }
+
+    pub(super) fn c125_bottom(&self, timeout: u64) -> Result<RuntimeRenderSnapshot, Failure> {
+        self.compare_sticky_scene(
+            timeout,
+            "globalThis.spinonC125SetBottom();",
+            BOTTOM,
+            &["child", "grandchild", "sibling", "spacer"],
+            (14, 9, 8),
         )
     }
 

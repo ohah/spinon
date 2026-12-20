@@ -4,12 +4,12 @@
 
 ## 목표와 경계
 
-C12.5는 이미 연결된 C13.2 scroll snapshot에서 가장 가까운 scrollport의 물리 세로 offset을 읽어, 제한된 Block fixture의 `position: sticky; top: <px>` box를 in-flow frame과 sticky 제약 사이에서 배치한다. sticky box는 layout flow에 남고 CSS px geometry·paint·hit-test가 같은 immutable scroll revision을 사용해야 한다. scroll gesture, public CSSOM, 공개 CSS 지원 완료 또는 C12 전체 완료를 뜻하지 않는다.
+C12.5는 이미 연결된 C13.2 scroll snapshot에서 가장 가까운 scrollport의 물리 세로 offset을 읽어, 제한된 Block fixture의 상단 또는 하단 기준의 `position: sticky` 상자를 in-flow frame과 sticky 제약 사이에서 배치한다. sticky box는 layout flow에 남고 CSS px geometry·paint·hit-test가 같은 immutable scroll revision을 사용해야 한다. scroll gesture, public CSSOM, 공개 CSS 지원 완료 또는 C12 전체 완료를 뜻하지 않는다.
 
 이번 수직 slice의 고정 profile은 다음으로 제한한다.
 
 - `horizontal-tb`, LTR, Block root와 요소 전용 tree를 사용한다. 텍스트, inline fragment, Grid, Flex item, replaced content, anonymous/pseudo box는 허용하지 않는다.
-- `position: sticky` element에는 finite nonnegative absolute `top` 길이를 요구한다. `right`, `bottom`, `left`는 computed `auto`여야 한다. percentage, CSS math, logical inset, 반대편 inset, negative inset, margin, sticky box 자체의 padding/border는 아직 허용하지 않는다.
+- `position:sticky`는 `top`과 `bottom` 중 한쪽만 0 이상의 유한한 절대 길이로 지정한다. 나머지 세 방향은 `auto`여야 한다. percentage, CSS math, logical inset, 반대편 inset, negative inset, margin, sticky box 자체의 padding/border는 아직 허용하지 않는다.
 - 자식이 없는 상자, [블록 자손이 있는 상자](c12-5-sticky-descendants.md), [서로 겹치는 형제](c12-5-sticky-siblings.md)를 검사한다. 자손은 static 또는 relative이고 별도의 스크롤 영역을 만들 수 없다.
 - sticky element는 현재 HostDocument parent를 containing block으로 사용한다. containing block은 static/relative Block element이며 부모의 used top/bottom padding과 border를 반영한 content box 안에 sticky box를 유지한다. 부모 border-box frame만 clamp에 쓰지 않는다. edge가 누락·음수·non-finite이거나 content height가 0 이하 또는 sticky box보다 작으면 fail closed한다.
 - nearest ancestor scroll container 하나가 `overflow-y:auto|scroll`이고 양의 세로 scroll range를 가진다. 바깥 스크롤은 블록과 고정 기준선을 함께 옮긴다. 안쪽 스크롤은 블록의 정상 위치만 바꿔 고정 여부를 결정한다.
@@ -61,7 +61,7 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 
 ## 제외 항목
 
-양 축 sticky, `bottom`/`left`/`right`, percentage/`calc()` inset, negative inset, oversized sticky box, 텍스트와 별도 좌표계를 갖는 자손, sticky box margin/border/padding, sticky 안의 중첩 sticky, 서로 다른 scrollport axis, hidden/clip scroll ancestor의 sticky behavior, root viewport sticky, nested writing mode/RTL, transform/contain/filter fixed containing effect, fragmentainer, table/Grid/Flex/replaced/text, actual user touch/wheel, CSSOM, public DOM event, WPT suite 및 전체 C12.5/C12/CSS 완료는 제외한다. 성공적으로 구현된 고정 profile은 일반 author CSS 경로로 승격하지 않는다.
+양 축 sticky, 상하 동시 지정, `left`/`right`, percentage/`calc()` inset, negative inset, oversized sticky box, 텍스트와 별도 좌표계를 갖는 자손, sticky box margin/border/padding, sticky 안의 중첩 sticky, 서로 다른 scrollport axis, hidden/clip scroll ancestor의 sticky behavior, root viewport sticky, nested writing mode/RTL, transform/contain/filter fixed containing effect, fragmentainer, table/Grid/Flex/replaced/text, actual user touch/wheel, CSSOM, public DOM event, WPT suite 및 전체 C12.5/C12/CSS 완료는 제외한다. 성공적으로 구현된 고정 profile은 일반 author CSS 경로로 승격하지 않는다.
 
 ## 표준 및 고정 비교 모델
 
@@ -78,6 +78,6 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 - [x] [변경 검토 기록](../spec/internal/evidence/c12-5-sticky-runtime-2026-10-26/pr-diff-review-30-2026-10-26.md)을 남기고 [PR #639](https://github.com/ohah/spinon/pull/639)에서 제한 구현을 병합했다.
 - [x] [블록 자손의 이동](c12-5-sticky-descendants.md)을 추가하고 내부 잘림, 바깥 스크롤 경계, 입력과 표면 색을 [비교했다](../spec/internal/evidence/c12-5-sticky-descendants-2026-12-20/README.md).
 - [x] [두 형제의 독립 이동과 겹침](c12-5-sticky-siblings.md)을 구현하고 [Chrome과 양쪽 앱의 영역·입력·표면 색](../spec/internal/evidence/c12-5-sticky-siblings-2026-12-20/README.md)을 비교했다.
-- [ ] 아래쪽 고정의 시작점과 부모 상단 경계를 비교한다.
+- [x] [아래쪽 고정](c12-5-sticky-bottom.md)의 시작·해제 지점과 부모 상단 경계를 [두 앱에서 비교했다](../spec/internal/evidence/c12-5-sticky-bottom-2026-12-20/README.md).
 - [ ] 가로축의 시작·끝 제약과 잘림을 비교한다.
 - [ ] 중첩 sticky 및 별도의 스크롤 영역을 만드는 자손은 미구현이다. C12.5 전체는 미완료로 유지한다.

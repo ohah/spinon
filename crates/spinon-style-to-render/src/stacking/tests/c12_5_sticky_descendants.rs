@@ -32,7 +32,27 @@ fn input(extra: &[(usize, &str)]) -> (RuntimeInputs, Vec<NodeId>) {
 }
 
 fn scene_input(extra: &[(usize, &str)], siblings: bool) -> (RuntimeInputs, Vec<NodeId>) {
-    let styles = [
+    let styles = styles();
+    let mut styles = styles.map(|s| format!("display:block;box-sizing:border-box;{s};"));
+    for &(index, suffix) in extra {
+        styles[index].push_str(suffix);
+    }
+    let mut tags = ["div"; 18];
+    tags[0] = "html";
+    tags[1] = "body";
+    let parents = parents();
+    let len = if siblings { 18 } else { 16 };
+    overflow_runtime_inputs_with_tags(
+        &styles.each_ref().map(String::as_str)[..len],
+        &tags[..len],
+        &parents[..len],
+        360.,
+        260.,
+    )
+}
+
+fn styles() -> [&'static str; 18] {
+    [
         "width:360px;height:260px;margin:0;overflow:hidden",
         "width:360px;height:260px;margin:0;overflow:hidden",
         "position:absolute;left:16px;top:16px;width:328px;height:228px;overflow:auto;border:2px solid #111;padding:8px",
@@ -51,15 +71,11 @@ fn scene_input(extra: &[(usize, &str)], siblings: bool) -> (RuntimeInputs, Vec<N
         "height:240px;background-color:#def",
         "position:sticky;top:16px;width:112px;height:24px;overflow:clip;background-color:#7024be",
         "position:relative;left:12px;top:8px;width:48px;height:18px;background-color:#12aa88",
-    ];
-    let mut styles = styles.map(|s| format!("display:block;box-sizing:border-box;{s};"));
-    for &(index, suffix) in extra {
-        styles[index].push_str(suffix);
-    }
-    let mut tags = ["div"; 18];
-    tags[0] = "html";
-    tags[1] = "body";
-    let parents = [
+    ]
+}
+
+fn parents() -> [Option<usize>; 18] {
+    [
         None,
         Some(0),
         Some(1),
@@ -78,15 +94,7 @@ fn scene_input(extra: &[(usize, &str)], siblings: bool) -> (RuntimeInputs, Vec<N
         Some(3),
         Some(8),
         Some(16),
-    ];
-    let len = if siblings { 18 } else { 16 };
-    overflow_runtime_inputs_with_tags(
-        &styles.each_ref().map(String::as_str)[..len],
-        &tags[..len],
-        &parents[..len],
-        360.,
-        260.,
-    )
+    ]
 }
 
 fn render(input: &RuntimeInputs) -> Result<spinon_render::RuntimeRenderSnapshot, StyleRenderError> {
@@ -113,7 +121,16 @@ fn overlapping_siblings_match_chrome_before_and_after_each_clamp() {
 }
 
 fn compare_chrome(oracle: &str, siblings: bool, counts: (usize, usize, usize)) {
-    let (tree, nodes) = scene_input(&[], siblings);
+    compare_scene(oracle, scene_input(&[], siblings), &NAMES, counts, 110.);
+}
+
+fn compare_scene(
+    oracle: &str,
+    (tree, nodes): (RuntimeInputs, Vec<NodeId>),
+    names: &[&str],
+    counts: (usize, usize, usize),
+    clip_bottom: f32,
+) {
     let original = render(&tree).unwrap();
     let mut scene = original.clone();
     let reference: Value = serde_json::from_str(oracle).unwrap();
@@ -133,7 +150,7 @@ fn compare_chrome(oracle: &str, siblings: bool, counts: (usize, usize, usize)) {
         let frames = state["frames"].as_object().unwrap();
         assert_eq!(frames.len(), counts.2);
         for (name, expected) in frames {
-            let id = nodes[NAMES.iter().position(|n| n == name).unwrap()];
+            let id = nodes[names.iter().position(|n| n == name).unwrap()];
             let rect = scene
                 .boxes()
                 .iter()
@@ -157,7 +174,7 @@ fn compare_chrome(oracle: &str, siblings: bool, counts: (usize, usize, usize)) {
                 .unwrap()
                 .node_id();
             assert_eq!(
-                NAMES[nodes.iter().position(|id| *id == hit).unwrap()],
+                names[nodes.iter().position(|id| *id == hit).unwrap()],
                 state["hits"][i],
                 "상태 {index} 지점 {point}"
             );
@@ -169,10 +186,10 @@ fn compare_chrome(oracle: &str, siblings: bool, counts: (usize, usize, usize)) {
     let grandchild = scene
         .boxes()
         .iter()
-        .find(|b| b.node_id() == nodes[11])
+        .find(|b| b.node_id() == nodes[names.iter().position(|n| *n == "grandchild").unwrap()])
         .unwrap();
-    assert!(grandchild.clip_css_px().contains(52., 109.));
-    assert!(!grandchild.clip_css_px().contains(52., 110.));
+    assert!(grandchild.clip_css_px().contains(52., clip_bottom - 1.));
+    assert!(!grandchild.clip_css_px().contains(52., clip_bottom));
 }
 
 #[test]
@@ -266,5 +283,101 @@ fn second_constraint_rechecks_disallowed_insets_after_layout() {
     style.layout_insets.bottom = spinon_style::ComputedCssSpacingValue::LengthPx(4.);
     assert!(
         matches!(render(&tree),Err(StyleRenderError::UnsupportedComputedValue{node,property:"bottom",..}) if node==nodes[16])
+    );
+}
+
+#[test]
+fn bottom_sticky_matches_chrome_at_the_content_start_and_release_edges() {
+    const BOTTOM: &str =
+        include_str!("../../../../../tests/fixtures/css/references/c12-5-sticky-bottom.json");
+    let (tree, nodes, names) = bottom_input(false);
+    compare_scene(BOTTOM, (tree, nodes), &names, (14, 9, 8), 198.);
+}
+
+fn bottom_input(asymmetric: bool) -> (RuntimeInputs, Vec<NodeId>, Vec<&'static str>) {
+    let mut styles = styles()[..16].to_vec();
+    if asymmetric {
+        styles[5] =
+            "width:260px;height:148px;overflow:auto;border:2px solid #333;padding:3px 6px 13px";
+    }
+    styles[6] = "position:relative;width:224px;height:448px";
+    styles[7] = "height:124px;background-color:#bbb";
+    styles[8] = "position:relative;width:224px;height:176px;padding-top:10px;border-top:2px solid #333;padding-bottom:12px;border-bottom:2px solid #333;background-color:#f5f5f5";
+    styles[9] =
+        "position:sticky;top:auto;bottom:8px;width:180px;height:28px;background-color:#db3344";
+    styles.insert(9, "height:100px;background-color:#cbb");
+    let styles = styles
+        .iter()
+        .map(|s| format!("display:block;box-sizing:border-box;{s};"))
+        .collect::<Vec<_>>();
+    let mut names = NAMES[..16].to_vec();
+    names.insert(9, "spacer");
+    let mut parents = parents()[..16].to_vec();
+    for parent in parents.iter_mut().flatten() {
+        if *parent >= 9 {
+            *parent += 1;
+        }
+    }
+    parents.insert(9, Some(8));
+    let (tree, nodes) = overflow_runtime_inputs_with_tags(
+        &styles.iter().map(String::as_str).collect::<Vec<_>>(),
+        &names
+            .iter()
+            .map(|n| match *n {
+                "html" | "body" => *n,
+                _ => "div",
+            })
+            .collect::<Vec<_>>(),
+        &parents,
+        360.,
+        260.,
+    );
+    (tree, nodes, names)
+}
+
+#[test]
+fn bottom_uses_the_end_padding_when_the_two_edges_differ() {
+    let (tree, nodes, names) = bottom_input(true);
+    let scene = render(&tree).unwrap();
+    let scene = scene
+        .with_scroll_offsets(scene.key().scroll_state_revision(), &[(nodes[5], 0., 96.)])
+        .unwrap();
+    // Chrome 159에서 위 3px, 아래 13px로 바꾸면 하단 고정선은 220 - 13 - 8 - 28입니다.
+    for (name, y) in [("sticky", 171.), ("grandchild", 175.)] {
+        let node = nodes[names.iter().position(|n| *n == name).unwrap()];
+        let frame = scene
+            .boxes()
+            .iter()
+            .find(|b| b.node_id() == node)
+            .unwrap()
+            .frame_css_px();
+        assert_eq!(frame.y(), y);
+    }
+}
+
+#[test]
+fn bottom_zero_is_distinct_from_auto_and_invalid_values_fail() {
+    use spinon_style::ComputedCssSpacingValue::{Auto, LengthPx};
+    let (mut tree, nodes) = input(&[(9, "top:auto;bottom:0")]);
+    let scene = render(&tree).unwrap();
+    assert!(scene.boxes().iter().any(|b| b.node_id() == nodes[9]));
+    let style = std::sync::Arc::make_mut(&mut tree.output.computed_styles.elements)
+        .iter_mut()
+        .find(|s| s.node_id == nodes[9])
+        .unwrap();
+    for value in [
+        Auto,
+        LengthPx(-1.),
+        LengthPx(f32::NAN),
+        LengthPx(f32::INFINITY),
+    ] {
+        style.layout_insets.bottom = value;
+        assert!(spinon_style_to_layout::vertical_sticky_inset(style).is_err());
+    }
+    style.layout_insets.bottom = LengthPx(8.);
+    style.layout_insets.left = LengthPx(0.);
+    assert_eq!(
+        spinon_style_to_layout::vertical_sticky_inset(style),
+        Err("left")
     );
 }

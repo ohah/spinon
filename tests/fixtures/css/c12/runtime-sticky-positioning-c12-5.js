@@ -85,4 +85,15 @@ globalThis.spinonC125AddStickySibling = function () {
     'position:relative;left:12px;top:8px;width:48px;height:18px;background-color:#12aa88');
   return { nodeCount: Object.keys(c125Nodes).length };
 };
+globalThis.spinonC125SetBottom = function () {
+  const setStyle = (id, style) => c125Nodes[id].setAttribute('style', 'box-sizing:border-box;' + style);
+  setStyle('inner-content', 'position:relative;width:224px;height:448px');
+  setStyle('before-section', 'height:124px;background-color:#bbb');
+  setStyle('section',
+    'position:relative;width:224px;height:176px;padding-top:10px;border-top:2px solid #333;padding-bottom:12px;border-bottom:2px solid #333;background-color:#f5f5f5');
+  setStyle('sticky', 'position:sticky;top:auto;bottom:8px;width:180px;height:28px;background-color:#db3344');
+  const spacer = c125Node(c125Nodes.section, 'spacer', 'height:100px;background-color:#cbb');
+  c125Nodes.section.insertBefore(spacer, c125Nodes.sticky);
+  return { nodeCount: Object.keys(c125Nodes).length };
+};
 ({ nodeCount: Object.keys(c125Nodes).length, stickyId: c125Nodes.sticky.id });

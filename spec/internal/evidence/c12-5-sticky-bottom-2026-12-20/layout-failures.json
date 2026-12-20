@@ -1,0 +1,23 @@
+{
+  "base": "bc0eed4ae803515a76bd06e3b25b6f82900c42c9",
+  "candidateSources": "6e7d5314a384fecf70e2326e35c5cf113a30cd445bb46522b1d6f6e95171b1ae",
+  "baselineSelected": 3,
+  "candidatePassed": 494,
+  "candidateTotal": 497,
+  "identicalFailures": {
+    "c07_3_aspect_ratio_tests::comparison::aspect_ratio_computed_values_and_frames_match_pinned_chromium_at_both_dprs": [
+      "crates/spinon-style-to-layout/src/c07_3_aspect_ratio_tests.rs:229:13:",
+      "assertion `left == right` failed: 1x ratio-calc-number.aspect-ratio computed style",
+      "left: Some(\"1.7777778 / 1\")",
+      "right: Some(\"1.77778 / 1\")"
+    ],
+    "c11_1_root_html_explicit_grid_placement_tests::root_html_explicit_placement_rejects_mixed_partial_implicit_and_anonymous_auto_items": [
+      "crates/spinon-style-to-layout/src/c11_1_root_html_explicit_grid_placement_tests.rs:279:5:",
+      "assertion failed: GridFixture::new(&base_grid_style, &partial_refs, None).compute().is_err()"
+    ],
+    "c11_1_root_html_percentage_gap_tests::root_html_grid_math_gaps_compose_with_implicit_rows_column_flow_and_named_areas": [
+      "crates/spinon-style-to-layout/src/c11_1_root_html_percentage_gap_tests.rs:377:40:",
+      "called `Result::unwrap()` on an `Err` value: Layout(InvalidGridTrack { node: NodeId(2), property: \"row-gap\" })"
+    ]
+  }
+}

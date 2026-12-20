@@ -1,7 +1,7 @@
 //! Runtime CSS `position`과 물리 inset 값을 typed layout 입력으로 변환합니다.
 
 use spinon_layout::{LayoutEdges, LayoutPosition, LayoutPositioning};
-use spinon_style::{ComputedCssPosition, ComputedCssSpacingValue, ComputedElementStyle};
+use spinon_style::{ComputedCssPosition, ComputedElementStyle};
 
 use super::super::typed_math::CssMathProjector;
 use super::{
@@ -17,6 +17,8 @@ pub(super) fn parse_positioning(
     supports_fixed: bool,
     supports_sticky: bool,
 ) -> Result<LayoutPositioning, StyleLayoutError> {
+    #[cfg(not(feature = "c12-5-sticky-fixture-test"))]
+    let _ = supports_sticky;
     match element.layout_position {
         ComputedCssPosition::Static => Ok(LayoutPositioning::default()),
         ComputedCssPosition::Relative => Ok(LayoutPositioning {
@@ -130,31 +132,14 @@ pub(super) fn parse_positioning(
                 )?,
             },
         }),
+        #[cfg(feature = "c12-5-sticky-fixture-test")]
         ComputedCssPosition::Sticky if supports_sticky => {
-            let top = element.layout_insets.top;
-            if element.layout_math_values.contains_key("top")
-                || !matches!(top, ComputedCssSpacingValue::LengthPx(value) if value.is_finite() && value >= 0.0)
-            {
+            if let Err(property) = crate::vertical_sticky_inset(element) {
                 return Err(unsupported_value(
                     element.node_id,
-                    "top",
-                    required(element, "top")?,
+                    property,
+                    required(element, property)?,
                 ));
-            }
-            for (property, value) in [
-                ("right", element.layout_insets.right),
-                ("bottom", element.layout_insets.bottom),
-                ("left", element.layout_insets.left),
-            ] {
-                if value != ComputedCssSpacingValue::Auto
-                    || element.layout_math_values.contains_key(property)
-                {
-                    return Err(unsupported_value(
-                        element.node_id,
-                        property,
-                        required(element, property)?,
-                    ));
-                }
             }
             // Sticky는 Taffy에 normal-flow block으로 전달하고, 위치 제약은 render snapshot에서 적용합니다.
             Ok(LayoutPositioning::default())

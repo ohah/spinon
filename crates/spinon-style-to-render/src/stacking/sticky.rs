@@ -8,7 +8,7 @@ use spinon_render::{RuntimeScrollContainer, RuntimeStickyConstraint};
 use spinon_style::{
     ComputedCssOverflow, ComputedCssPosition, ComputedCssSpacingValue, ComputedElementStyle,
 };
-use spinon_style_to_layout::StyleLayoutOutput;
+use spinon_style_to_layout::{StyleLayoutOutput, VerticalStickyInset, vertical_sticky_inset};
 
 use super::reserve::FallibleReserve;
 use super::scroll::scroll_ancestors_for_node;
@@ -41,24 +41,8 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
     if style.layout_position != ComputedCssPosition::Sticky {
         return Err(unsupported(node, "position", "expected sticky"));
     }
-    let top = match style.layout_insets.top {
-        ComputedCssSpacingValue::LengthPx(top)
-            if top.is_finite() && top >= 0.0 && !style.layout_math_values.contains_key("top") =>
-        {
-            top
-        }
-        _ => return Err(unsupported(node, "top", computed(style, "top"))),
-    };
-    for (property, value) in [
-        ("right", style.layout_insets.right),
-        ("bottom", style.layout_insets.bottom),
-        ("left", style.layout_insets.left),
-    ] {
-        if value != ComputedCssSpacingValue::Auto || style.layout_math_values.contains_key(property)
-        {
-            return Err(unsupported(node, property, computed(style, property)));
-        }
-    }
+    let inset = vertical_sticky_inset(style)
+        .map_err(|property| unsupported(node, property, computed(style, property)))?;
 
     let margin = style.layout_spacing.margin;
     let padding = style.layout_spacing.padding;
@@ -197,12 +181,19 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
             node: nearest_owner,
             property: "used padding and border edges",
         })?;
-    let padding_top = used_edges.padding.top;
-    if !padding_top.is_finite() || padding_top < 0.0 {
+    let (padding, distance, bottom) = match inset {
+        VerticalStickyInset::Top(value) => (used_edges.padding.top, value, false),
+        VerticalStickyInset::Bottom(value) => (used_edges.padding.bottom, value, true),
+    };
+    if !padding.is_finite() || padding < 0.0 {
         return Err(unsupported(
             node,
-            "scrollport padding-top",
-            padding_top.to_string(),
+            if bottom {
+                "scrollport padding-bottom"
+            } else {
+                "scrollport padding-top"
+            },
+            padding.to_string(),
         ));
     }
 
@@ -266,7 +257,7 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         context.scroll_offsets,
         reserve,
     )?;
-    RuntimeStickyConstraint::new(
+    let constraint = RuntimeStickyConstraint::new(
         nearest_owner,
         spinon_render::CssRect::new(
             containing_block_frame.x,
@@ -278,10 +269,14 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         containing_block_scroll_ancestors,
         content_top_inset,
         content_bottom_inset,
-        padding_top,
-        top,
-    )
-    .map_err(Into::into)
+        padding,
+        distance,
+    )?;
+    Ok(if bottom {
+        constraint.with_bottom_edge()
+    } else {
+        constraint
+    })
 }
 
 fn is_zero(value: ComputedCssSpacingValue) -> bool {

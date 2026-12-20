@@ -12121,10 +12121,17 @@ private struct C125MetalPixelSample {
 private enum C125MetalPixelRun {
     static let descendants = ProcessInfo.processInfo.arguments.contains("--spinon-c125-descendants")
     static let siblings = ProcessInfo.processInfo.arguments.contains("--spinon-c125-siblings")
-    static let revision = siblings ? "16" : descendants ? "13" : "5"
-    static let offset = siblings ? "96" : descendants ? "160" : "212"
-    static let boxes = siblings ? "18" : descendants ? "16" : "13"
-    static let fixedSamples = siblings ? [
+    static let bottom = ProcessInfo.processInfo.arguments.contains("--spinon-c125-bottom")
+    static let selectedCount = [descendants, siblings, bottom].filter { $0 }.count
+    static let revision = siblings ? "16" : (descendants || bottom) ? "13" : "5"
+    static let offset = (siblings || bottom) ? "96" : descendants ? "160" : "212"
+    static let boxes = bottom ? "17" : siblings ? "18" : descendants ? "16" : "13"
+    static let fixedSamples = bottom ? [
+        C125MetalPixelSample(id: "bottom-grandchild", xCssPx: 52, yCssPx: 184,
+                             rgba: [51, 85, 221, 255]),
+        C125MetalPixelSample(id: "bottom-sticky", xCssPx: 200, yCssPx: 190,
+                             rgba: [219, 51, 68, 255]),
+    ] : siblings ? [
         C125MetalPixelSample(id: "sticky-second", xCssPx: 52, yCssPx: 100,
                              rgba: [112, 36, 190, 255]),
         C125MetalPixelSample(id: "sticky-second-child", xCssPx: 52, yCssPx: 109,
@@ -17818,17 +17825,18 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             return
         }
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
-        if C125MetalPixelRun.descendants && C125MetalPixelRun.siblings {
+        if C125MetalPixelRun.selectedCount > 1 {
             log("SPINON_C125_ARGUMENT_ERROR rejected=conflicting-scenes")
             postStatus("실패 · C12.5 비교 장면은 한 번에 하나만 선택하세요")
             return
         }
-        if (C125MetalPixelRun.descendants || C125MetalPixelRun.siblings) && !c125StickyFixtureRequested {
+        if C125MetalPixelRun.selectedCount > 0 && !c125StickyFixtureRequested {
             log("SPINON_C125_ARGUMENT_ERROR rejected=missing-sticky-route")
             postStatus("실패 · C12.5 추가 검사는 sticky 경로에서만 실행합니다")
             return
         }
-        let c125Options: Set<String> = c125StickyFixtureRequested ? ["--spinon-c125-descendants", "--spinon-c125-siblings"] : []
+        let c125Options: Set<String> = c125StickyFixtureRequested
+            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom"] : []
 #else
         let c125Options: Set<String> = []
 #endif
@@ -18435,7 +18443,8 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         } else if c125StickyFixtureRequested {
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
             result = SpinonRunner.evalRuntimeGpuC12_5StickyFixture(
-                handle, descendants: C125MetalPixelRun.descendants, siblings: C125MetalPixelRun.siblings)
+                handle, descendants: C125MetalPixelRun.descendants, siblings: C125MetalPixelRun.siblings,
+                bottom: C125MetalPixelRun.bottom)
 #else
             result = nil
 #endif
@@ -18605,7 +18614,11 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 postStatus("실패 · C12.5 sticky 형제 비교 결과 누락")
                 return
             }
-            guard !(C125MetalPixelRun.descendants || C125MetalPixelRun.siblings) || report.contains("\"descendant_matrix\":\"passed\"") else {
+            guard !C125MetalPixelRun.bottom || report.contains("\"bottom_matrix\":\"passed\"") else {
+                postStatus("실패 · C12.5 하단 고정 비교 결과 누락")
+                return
+            }
+            guard C125MetalPixelRun.selectedCount == 0 || report.contains("\"descendant_matrix\":\"passed\"") else {
                 postStatus("실패 · C12.5 sticky 자손 비교 결과 누락")
                 return
             }

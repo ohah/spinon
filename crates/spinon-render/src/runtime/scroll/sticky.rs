@@ -62,8 +62,15 @@ impl<'a> StickyMotion<'a> {
         let (_farther_x, farther_y) =
             scroll_offset_sum(&metadata.scroll_ancestors()[1..], offsets)?;
         let scrollport = owner.scrollport_css_px();
-        let sticky_threshold =
-            scrollport.y() - farther_y + sticky.padding_top_css_px() + sticky.top_inset_css_px();
+        let viewport_top = scrollport.y() - farther_y;
+        let sticky_threshold = if sticky.bottom {
+            viewport_top + scrollport.height()
+                - sticky.edge_padding_css_px()
+                - sticky.edge_inset_css_px()
+                - frame.height()
+        } else {
+            viewport_top + sticky.edge_padding_css_px() + sticky.edge_inset_css_px()
+        };
         let (containing_block_x, containing_block_y) =
             scroll_offset_sum(sticky.containing_block_scroll_ancestors(), offsets)?;
         if !containing_block_x.is_finite() {
@@ -77,12 +84,20 @@ impl<'a> StickyMotion<'a> {
             - sticky.containing_block_content_top_inset_css_px()
             - sticky.containing_block_content_bottom_inset_css_px();
         let max_sticky_top = containing_block_bottom - frame.height();
-        let sticky_top = (normal_y.max(sticky_threshold)).min(max_sticky_top);
+        let min_sticky_top = containing_block.y()
+            + sticky.containing_block_content_top_inset_css_px()
+            - containing_block_y;
+        let sticky_top = if sticky.bottom {
+            normal_y.min(sticky_threshold).max(min_sticky_top)
+        } else {
+            normal_y.max(sticky_threshold).min(max_sticky_top)
+        };
         if !sticky_threshold.is_finite()
             || !containing_block_bottom.is_finite()
             || !containing_block_content_height.is_finite()
             || containing_block_content_height <= 0.0
             || frame.height() > containing_block_content_height
+            || !min_sticky_top.is_finite()
             || !max_sticky_top.is_finite()
             || !sticky_top.is_finite()
         {

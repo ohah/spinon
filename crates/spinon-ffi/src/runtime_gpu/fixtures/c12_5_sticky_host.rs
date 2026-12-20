@@ -14,6 +14,7 @@ pub(in crate::runtime_gpu) enum StickyScene {
     Base,
     Descendants,
     Siblings,
+    Bottom,
 }
 
 impl RuntimeGpuHost {
@@ -235,6 +236,10 @@ impl RuntimeGpuHost {
         let final_scene = match scene {
             StickyScene::Base => content_edge_end.clone(),
             StickyScene::Descendants => self.c125_descendants(layout_timeout_millis)?,
+            StickyScene::Bottom => {
+                self.c125_descendants(layout_timeout_millis)?;
+                self.c125_bottom(layout_timeout_millis)?
+            }
             StickyScene::Siblings => {
                 self.c125_descendants(layout_timeout_millis)?;
                 self.c125_siblings(layout_timeout_millis)?
@@ -270,6 +275,7 @@ impl RuntimeGpuHost {
                 "pixel_240_100_expected_rgba": [204, 221, 238, 255]
             },
             "nearest_scroll_owner": inner.to_string(),
+            "bottom_matrix": if scene == StickyScene::Bottom { "passed" } else { "skipped" },
             "sibling_matrix": if scene == StickyScene::Siblings { "passed" } else { "skipped" },
             "descendant_matrix": if scene != StickyScene::Base { "passed" } else { "skipped" },
             "scroll_state_revision": final_scene.key().scroll_state_revision().get(),

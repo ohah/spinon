@@ -89,7 +89,7 @@ pub struct RuntimeScrollClipLayer {
     scroll_ancestors: Arc<[NodeId]>,
 }
 
-/// C12.5 제한 top-only sticky box의 immutable scroll constraint입니다.
+/// C12.5 세로 고정 블록의 스크롤 제약입니다.
 #[cfg(feature = "c12-5-sticky-fixture-test")]
 #[derive(Clone, Debug, PartialEq)]
 pub struct RuntimeStickyConstraint {
@@ -98,8 +98,9 @@ pub struct RuntimeStickyConstraint {
     containing_block_scroll_ancestors: Arc<[NodeId]>,
     containing_block_content_top_inset_css_px: f32,
     containing_block_content_bottom_inset_css_px: f32,
-    padding_top_css_px: f32,
-    top_inset_css_px: f32,
+    edge_padding_css_px: f32,
+    edge_inset_css_px: f32,
+    bottom: bool,
 }
 
 #[cfg(feature = "c12-5-sticky-fixture-test")]
@@ -110,8 +111,8 @@ impl RuntimeStickyConstraint {
         containing_block_scroll_ancestors: Vec<NodeId>,
         containing_block_content_top_inset_css_px: f32,
         containing_block_content_bottom_inset_css_px: f32,
-        padding_top_css_px: f32,
-        top_inset_css_px: f32,
+        edge_padding_css_px: f32,
+        edge_inset_css_px: f32,
     ) -> Result<Self, RuntimeRenderError> {
         let content_vertical_inset = containing_block_content_top_inset_css_px
             + containing_block_content_bottom_inset_css_px;
@@ -121,10 +122,10 @@ impl RuntimeStickyConstraint {
             || containing_block_content_bottom_inset_css_px < 0.0
             || !content_vertical_inset.is_finite()
             || content_vertical_inset >= containing_block_frame_css_px.height()
-            || !padding_top_css_px.is_finite()
-            || padding_top_css_px < 0.0
-            || !top_inset_css_px.is_finite()
-            || top_inset_css_px < 0.0
+            || !edge_padding_css_px.is_finite()
+            || edge_padding_css_px < 0.0
+            || !edge_inset_css_px.is_finite()
+            || edge_inset_css_px < 0.0
         {
             return Err(RuntimeRenderError::InvalidScrollState);
         }
@@ -134,8 +135,9 @@ impl RuntimeStickyConstraint {
             containing_block_scroll_ancestors: containing_block_scroll_ancestors.into(),
             containing_block_content_top_inset_css_px,
             containing_block_content_bottom_inset_css_px,
-            padding_top_css_px,
-            top_inset_css_px,
+            edge_padding_css_px,
+            edge_inset_css_px,
+            bottom: false,
         })
     }
 
@@ -159,12 +161,19 @@ impl RuntimeStickyConstraint {
         self.containing_block_content_bottom_inset_css_px
     }
 
-    pub const fn padding_top_css_px(&self) -> f32 {
-        self.padding_top_css_px
+    /// 생성자에 전달한 패딩과 거리를 아래쪽 경계에서 적용합니다.
+    #[must_use]
+    pub const fn with_bottom_edge(mut self) -> Self {
+        self.bottom = true;
+        self
     }
 
-    pub const fn top_inset_css_px(&self) -> f32 {
-        self.top_inset_css_px
+    pub const fn edge_padding_css_px(&self) -> f32 {
+        self.edge_padding_css_px
+    }
+
+    pub const fn edge_inset_css_px(&self) -> f32 {
+        self.edge_inset_css_px
     }
 }
 
