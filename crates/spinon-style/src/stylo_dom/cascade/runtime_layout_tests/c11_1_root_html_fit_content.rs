@@ -1,8 +1,8 @@
 use super::super::{CssViewport, compute_runtime_root_html_text_paint_cascade_with_stylesheets};
 use super::view_for_inline_style;
 use crate::{
-    ComputedCssGridAutoRows, ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSize,
-    CssCascadeError,
+    ComputedCssGridAutoColumns, ComputedCssGridAutoRows, ComputedCssGridTrackLengthPercentage,
+    ComputedCssGridTrackSize, ComputedCssMath, CssCascadeError,
 };
 
 fn fit_content_px(value: f32) -> ComputedCssGridTrackSize {
@@ -120,28 +120,65 @@ fn root_html_fit_content_percentages_are_preserved_on_both_axes_and_fixed_repeat
 }
 
 #[test]
-fn root_html_fit_content_rejects_calc_limits_and_keeps_auto_tracks_out() {
-    let (view, root) = view_for_inline_style(
-        "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:fit-content(calc(10px + 5%));grid-template-rows:20px;margin:0;padding:0",
-    );
-    let error = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
-        &view,
-        &[],
-        CssViewport::C04_FIXTURE,
-        Default::default(),
-    )
-    .expect_err("percentage and calc fit-content limits stay outside Root HTML");
-    assert!(
-        matches!(error, CssCascadeError::UnsupportedComputedGridValue {
-            node,
-            property: "grid-template-columns",
-            ..
-        } if node == root),
-        "calc limit: {error:?}"
-    );
+fn root_html_fit_content_preserves_typed_calc_on_each_explicit_axis() {
+    let cap = "fit-content(calc(10px + 5%))";
+    let limit = ComputedCssGridTrackSize::FitContent(ComputedCssGridTrackLengthPercentage::Calc(
+        ComputedCssMath::Sum(vec![
+            ComputedCssMath::Percentage(0.05),
+            ComputedCssMath::LengthPx(10.0),
+        ]),
+    ));
+    let fixed = ComputedCssGridTrackSize::LengthPx(20.0);
+    for (column, row, expected_column, expected_row) in
+        [(cap, "20px", &limit, &fixed), ("20px", cap, &fixed, &limit)]
+    {
+        let (view, root) = view_for_inline_style(&format!(
+            "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:{column};grid-template-rows:{row};margin:0;padding:0"
+        ));
+        let snapshot = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+            &view,
+            &[],
+            CssViewport::C04_FIXTURE,
+            Default::default(),
+        )
+        .unwrap();
+        let grid = snapshot
+            .elements
+            .iter()
+            .find(|element| element.node_id == root)
+            .and_then(|element| element.grid_layout.as_ref())
+            .unwrap();
+        assert_eq!(grid.columns, std::slice::from_ref(expected_column));
+        assert_eq!(grid.rows, std::slice::from_ref(expected_row));
+    }
+}
 
+#[test]
+fn root_html_fit_content_rejects_unsupported_nested_limits_on_the_declared_axis() {
+    for property in ["grid-template-columns", "grid-template-rows"] {
+        let (view, root) = view_for_inline_style(&format!(
+            "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:20px;grid-template-rows:20px;{property}:fit-content(min(10px, 5%));margin:0;padding:0"
+        ));
+        let error = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+            &view,
+            &[],
+            CssViewport::C04_FIXTURE,
+            Default::default(),
+        )
+        .unwrap_err();
+        assert!(
+            matches!(error, CssCascadeError::UnsupportedComputedGridValue {
+            node, property: axis, ..
+        } if node == root && axis == property),
+            "{property}: {error:?}"
+        );
+    }
+}
+
+#[test]
+fn root_html_preserves_fit_content_implicit_rows_but_not_columns() {
     let (view, root) = view_for_inline_style(
-        "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:20px;grid-template-rows:20px;grid-auto-rows:fit-content(20px);margin:0;padding:0",
+        "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:20px;grid-template-rows:20px;grid-auto-rows:fit-content(20px);grid-auto-columns:fit-content(20px);margin:0;padding:0",
     );
     let snapshot = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
         &view,
@@ -149,15 +186,19 @@ fn root_html_fit_content_rejects_calc_limits_and_keeps_auto_tracks_out() {
         CssViewport::C04_FIXTURE,
         Default::default(),
     )
-    .expect("implicit fit-content stays represented as unsupported computed data");
+    .unwrap();
     let grid = snapshot
         .elements
         .iter()
         .find(|element| element.node_id == root)
         .and_then(|element| element.grid_layout.as_ref())
-        .expect("explicit tracks should remain available for the auto-track rejection check");
-    assert!(matches!(
+        .unwrap();
+    assert_eq!(
         grid.auto_rows,
-        ComputedCssGridAutoRows::Unsupported(_)
-    ));
+        ComputedCssGridAutoRows::TrackList(vec![fit_content_px(20.0)])
+    );
+    assert_eq!(
+        grid.auto_columns,
+        ComputedCssGridAutoColumns::Unsupported("fit-content(20px)".to_owned())
+    );
 }

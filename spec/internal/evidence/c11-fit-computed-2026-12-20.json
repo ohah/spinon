@@ -1,0 +1,32 @@
+{
+  "base": "display:grid;box-sizing:border-box;width:100px;height:100px;margin:0;padding:0;",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "results": [
+    [
+      "grid-template-columns:fit-content(calc(10px + 5%));grid-template-rows:20px",
+      "fit-content(calc(5% + 10px))",
+      "20px",
+      "auto",
+      "auto"
+    ],
+    [
+      "grid-template-columns:20px;grid-template-rows:fit-content(calc(10px + 5%))",
+      "20px",
+      "fit-content(calc(5% + 10px))",
+      "auto",
+      "auto"
+    ],
+    [
+      "grid-template-columns:20px;grid-template-rows:20px;grid-auto-rows:fit-content(20px);grid-auto-columns:fit-content(20px)",
+      "20px",
+      "20px",
+      "fit-content(20px)",
+      "fit-content(20px)"
+    ]
+  ],
+  "viewport": [
+    800,
+    600,
+    1
+  ]
+}
