@@ -86,6 +86,8 @@ pub struct RuntimeScrollClipLayer {
     hit_test_clip_css_px: CssClip,
     #[cfg(feature = "c12-5-sticky-fixture-test")]
     sticky_owner: Option<NodeId>,
+    #[cfg(feature = "c12-5-sticky-fixture-test")]
+    sticky_scrollport: Option<NodeId>,
     scroll_ancestors: Arc<[NodeId]>,
 }
 
@@ -103,6 +105,8 @@ impl RuntimeScrollClipLayer {
             hit_test_clip_css_px,
             #[cfg(feature = "c12-5-sticky-fixture-test")]
             sticky_owner: None,
+            #[cfg(feature = "c12-5-sticky-fixture-test")]
+            sticky_scrollport: None,
             scroll_ancestors: scroll_ancestors.into(),
         }
     }
@@ -111,6 +115,13 @@ impl RuntimeScrollClipLayer {
     #[cfg(feature = "c12-5-sticky-fixture-test")]
     pub fn with_sticky_motion(mut self, owner: NodeId) -> Self {
         self.sticky_owner = Some(owner);
+        self
+    }
+
+    /// 안쪽 스크롤 영역의 테두리에는 해당 영역의 스크롤 이동을 적용하지 않습니다.
+    #[cfg(feature = "c12-5-sticky-fixture-test")]
+    pub fn with_sticky_scrollport(mut self, node: NodeId) -> Self {
+        self.sticky_scrollport = Some(node);
         self
     }
 
@@ -346,9 +357,6 @@ pub(super) fn apply_scroll_state(
             let (clip_x, clip_y) = scroll_offset_sum(layer.scroll_ancestors(), &offsets)?;
             #[cfg(feature = "c12-5-sticky-fixture-test")]
             let (clip_x, clip_y) = if let Some(owner) = layer.sticky_owner {
-                if layer.scroll_ancestors() != metadata.scroll_ancestors() {
-                    return Err(RuntimeRenderError::InvalidScrollState);
-                }
                 let (dx, dy) =
                     sticky::StickyMotion::clip_delta(&motions, &mut clip_ancestor, owner)?;
                 (clip_x - dx, clip_y - dy)

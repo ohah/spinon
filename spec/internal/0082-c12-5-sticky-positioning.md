@@ -17,10 +17,10 @@ C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한
 - 고정 블록의 부모는 static, relative 또는 sticky 블록이며 sticky box는 in-flow layout frame을 유지한다. 부모의 used border/padding은 허용하며 하한은 부모 border-box가 아닌 content edge다. 선택한 축의 양 끝 두께, 합, 콘텐츠 크기는 finite·nonnegative여야 하고 content box가 sticky box보다 작거나 뒤집히면 fail closed한다.
 - 가장 가까운 스크롤 조상의 해당 축은 `auto` 또는 `scroll`이고 이동 범위가 양수여야 한다. 좌우는 `overflow-x`, 위아래는 `overflow-y`를 검사한다. 바깥 조상의 스크롤은 블록과 기준선을 함께 이동시킨다. 가장 가까운 조상의 스크롤은 블록의 정상 위치에만 반영한다.
 - 오른쪽 단독 고정에서만 `margin-left:auto`도 허용한다. 그 외 고정 상자의 여백과 패딩, 테두리는 0이어야 하며 containing block과 scrollport 안에 들어갈 수 있는 크기여야 한다. 모든 coordinate, offset, used edge, sum과 result는 finite CSS px여야 한다.
-- 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root, 양 축 overflow는 visible 또는 clip으로 제한한다. 자손의 position은 static, relative 또는 sticky여야 한다. 텍스트와 별도의 스크롤 영역은 제외한다.
+- 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root다. 양 축 overflow는 visible 또는 clip을 허용하고, static·relative 자손은 auto 또는 scroll도 허용한다. 자손의 position은 static, relative 또는 sticky여야 한다. 텍스트와 내부 스크롤 영역에 다시 고정되는 요소는 제외한다.
 - normal frame, containing-block frame, nearest scrollport, current `ScrollStateRevision`이 하나의 동일한 snapshot에 속해야 한다. 일부 box·clip·hit-test만 새 revision으로 게시하지 않는다.
 
-다른 writing mode/direction, inline/text/Grid/Flex/replaced/table/anonymous content, unsupported ancestor containing-block effect, transforms/contain/filter, unsupported CSS source/at-rule, 여러 방향 동시 지정, percentage/`calc()`/negative inset, zero-range/no scroll owner, hidden 조상 또는 고정 하위 트리 밖의 clip 조상는 성공 profile에서 거부한다. 입력을 거부할 때는 가능하면 `NodeId`, source, property와 actual computed value를 전달한다.
+다른 writing mode/direction, inline/text/Grid/Flex/replaced/table/anonymous content, unsupported ancestor containing-block effect, transforms/contain/filter, unsupported CSS source/at-rule, 여러 방향 동시 지정, percentage/`calc()`/negative inset, zero-range/no scroll owner, hidden 조상 또는 고정 하위 트리 밖의 clip 조상은 성공 profile에서 거부한다. 입력을 거부할 때는 가능하면 `NodeId`, source, property와 actual computed value를 전달한다.
 
 ## 계산 및 scroll snapshot
 
@@ -47,7 +47,7 @@ limit = scrollport_y + scrollport_height - farther_scroll_y - padding_bottom - b
 sticky_y = max(parent_content_top, min(normal_y, limit))
 ```
 
-배치와 그리기는 `sticky_inset`으로 방향과 값을 함께 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 접근자 `edge_padding_css_px()`와 `edge_inset_css_px()`는 선택한 쪽의 값을 반환한다. 기존 상단 전용 접근자를 대체한다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
+배치와 그리기는 `sticky_inset`으로 방향과 값을 함께 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left, Right 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 접근자 `edge_padding_css_px()`와 `edge_inset_css_px()`는 선택한 쪽의 값을 반환한다. 기존 상단 전용 접근자를 대체한다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
 
 검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩 장면 중 한 번에 하나만 지정한다.
 
@@ -79,9 +79,17 @@ sticky_x = max(parent_content_left, min(normal_x, limit))
 
 ### 자손의 좌표와 잘림
 
-[자손이 있는 고정 장면](../../tests/fixtures/css/c12/position-sticky-descendants.html)에서는 정상 위치에 스크롤을 적용한 뒤 계산한 sticky 상단과 실제로 고정된 상단의 차이를 자손에 한 번만 더한다. 상대 위치는 원본 레이아웃에 포함된다. 그리기 순서와 무관하게 같은 기준 상자와 스크롤 조상 목록을 요구한다. sticky와 그 안에서 생긴 clip만 같은 양만큼 옮긴다. 바깥 스크롤 상자의 테두리는 위치 지정 자손의 입력을 받지 않도록 자손의 입력 영역에서 제외한다.
+[자손이 있는 고정 장면](../../tests/fixtures/css/c12/position-sticky-descendants.html)에서는 정상 위치에 스크롤을 적용한 뒤 계산한 sticky 상단과 실제로 고정된 상단의 차이를 자손에 한 번만 더한다. 상대 위치는 원본 레이아웃에 포함된다. 이 장면에서는 그리기 순서와 무관하게 같은 기준 상자와 스크롤 조상 목록을 요구한다. sticky와 그 안에서 생긴 clip만 같은 양만큼 옮긴다. 바깥 스크롤 상자의 테두리는 위치 지정 자손의 입력을 받지 않도록 자손의 입력 영역에서 제외한다.
 
 [Chrome 159 비교 자료](../../tests/fixtures/css/references/c12-5-sticky-descendants.json)는 바깥과 안쪽의 스크롤 위치 14쌍, 상자 7개의 좌표와 크기, 입력 대상과 PNG 색상 9개씩을 담는다. 원점으로 되돌릴 때도 스크립트로 스크롤 값을 지정했다. 물리적인 손가락 동작은 재현하지 않았다. [모바일 실행 결과](./evidence/c12-5-sticky-descendants-2026-12-20/README.md)에서 기본 장면과 자손 장면을 구분한다.
+
+### 고정 블록 안의 독립 스크롤
+
+[비교 문서](../../tests/fixtures/css/c12/position-sticky-scroller.html)의 자식은 2px 테두리와 4px 패딩이 있는 스크롤 영역이다. 고정 보정은 영역과 콘텐츠에 함께 적용한다. 영역 자체의 스크롤은 콘텐츠에만 적용하며, 테두리는 콘텐츠의 그리기·입력 영역에서 제외한다. 안쪽 스크롤을 96, 자식의 이동량을 가로 36, 세로 10으로 지정하면 손자의 원점은 (22, 100)이다. (35, 124)는 테두리, (36, 124)는 손자, (164, 124)는 바깥 구역이 입력을 받는다.
+
+검증 빌드의 `RuntimeScrollClipLayer::with_sticky_scrollport(node)`는 `with_sticky_motion`으로 고정 조상을 지정한 잘림에 실제 스크롤 영역의 ID를 기록한다. 렌더 단계에서 자손의 스크롤 조상 목록을 안에서 밖으로 따라간다. 각 영역은 같은 고정 조상 아래 있어야 하고 영역의 바깥 스크롤 목록이 그 잘림의 목록과 일치해야 한다. 확인한 내부 영역을 제외한 나머지는 고정 조상의 스크롤 목록과 같아야 한다. 누락·순서 오류와 고정 분기 혼동은 `InvalidScrollState`로 거부한다. 고정 블록 안의 별도 스크롤 영역에 다시 고정하는 스타일은 `UnsupportedComputedValue`로 거부한다.
+
+[Rust 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/scroller.rs)에서 [Chrome 159의 23개 상태](../../tests/fixtures/css/references/c12-5-sticky-scroller.json)를 대조했다. `auto`를 `scroll`로 바꿔도 같은 결과가 나왔다. 일반 배치의 손자도 테두리 입력을 가로채지 않는다.
 
 ### 같은 스크롤 영역의 중첩 고정
 
@@ -93,7 +101,7 @@ sticky_x = max(parent_content_left, min(normal_x, limit))
 
 ### 서로 겹치는 고정 블록
 
-서로를 포함하지 않는 고정 블록은 각자의 정상 위치와 크기, 선택한 방향의 제약과 부모의 콘텐츠 경계로 이동량을 결정한다. 겹침을 피하려고 서로 밀어내지 않는다. 이동량은 그리기 전에 블록 ID별로 계산한다. 자손은 자신의 고정 조상과 스크롤 계층이 일치해야 하며 그 조상의 이동량만 받는다. 중복된 고정 블록 ID, 누락된 고정 조상, 소속이 뒤섞인 스크롤 계층은 `InvalidScrollState`로 거부한다.
+서로를 포함하지 않는 고정 블록은 각자의 정상 위치와 크기, 선택한 방향의 제약과 부모의 콘텐츠 경계로 이동량을 결정한다. 겹침을 피하려고 서로 밀어내지 않는다. 이동량은 그리기 전에 블록 ID별로 계산한다. 이 장면의 자손은 자신의 고정 조상과 스크롤 계층이 일치해야 하며 그 조상의 이동량만 받는다. 중복된 고정 블록 ID, 누락된 고정 조상, 소속이 뒤섞인 스크롤 계층은 `InvalidScrollState`로 거부한다.
 
 [형제 예제](../../tests/fixtures/css/c12/position-sticky-siblings.html)에서 두 블록이 겹치면 기본 쌓임 순위에서는 문서상 나중에 나온 블록의 하위 트리가 위에 그려진다. 안쪽 스크롤이 96 CSS px일 때 (52, 100)은 그 블록, (52, 109)는 그 자손이 입력을 받는다. [Chrome 기록](../../tests/fixtures/css/references/c12-5-sticky-siblings.json)과 [실행 결과](./evidence/c12-5-sticky-siblings-2026-12-20/README.md)는 세로 고정의 제한된 장면을 다룬다.
 

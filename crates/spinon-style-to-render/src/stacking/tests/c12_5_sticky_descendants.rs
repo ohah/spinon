@@ -6,6 +6,8 @@ use serde_json::Value;
 mod horizontal;
 #[path = "c12_5_sticky_descendants/nested.rs"]
 mod nested;
+#[path = "c12_5_sticky_descendants/scroller.rs"]
+mod scroller;
 
 const ORACLE: &str =
     include_str!("../../../../../tests/fixtures/css/references/c12-5-sticky-descendants.json");
@@ -143,28 +145,23 @@ fn compare_scene(
     let points = reference["points"].as_array().unwrap();
     assert_eq!((states.len(), points.len()), (counts.0, counts.1));
     for (index, state) in states.iter().enumerate() {
+        let mut requests = vec![
+            (nodes[2], 0., px(&state["outer"])),
+            (nodes[5], 0., px(&state["inner"])),
+        ];
+        if let Some(child) = state.get("child") {
+            requests.push((nodes[10], px(&child[0]), px(&child[1])));
+        }
         scene = scene
-            .with_scroll_offsets(
-                scene.key().scroll_state_revision(),
-                &[
-                    (nodes[2], 0., px(&state["outer"])),
-                    (nodes[5], 0., px(&state["inner"])),
-                ],
-            )
+            .with_scroll_offsets(scene.key().scroll_state_revision(), &requests)
             .unwrap();
-        for (node, expected) in [
-            (nodes[2], px(&state["outer"])),
-            (nodes[5], px(&state["inner"])),
-        ] {
+        for (node, x, y) in requests {
             let owner = scene
                 .scroll_containers()
                 .iter()
                 .find(|c| c.owner() == node)
                 .unwrap();
-            assert_eq!(
-                (owner.offset_x_css_px(), owner.offset_y_css_px()),
-                (0., expected)
-            );
+            assert_eq!((owner.offset_x_css_px(), owner.offset_y_css_px()), (x, y));
         }
         let frames = state["frames"].as_object().unwrap();
         assert_eq!(frames.len(), counts.2);
@@ -221,7 +218,7 @@ fn rejects_separate_coordinates_and_missing_sticky_boxes() {
         (12, "position:sticky;top:4px;overflow:scroll"),
         (9, "overflow:auto"),
         (10, "overflow:hidden"),
-        (11, "overflow:scroll"),
+        (11, "overflow:hidden"),
         (9, "height:0"),
         (9, "width:0"),
     ] {

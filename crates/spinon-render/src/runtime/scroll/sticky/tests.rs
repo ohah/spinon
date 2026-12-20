@@ -262,3 +262,113 @@ fn nested_clip_rejects_unrelated_or_reversed_owners() {
         }
     }
 }
+
+#[test]
+fn scrollport_motion_requires_the_right_box_branch_and_clip_chain() {
+    let container = |node, y| {
+        RuntimeScrollContainer::new(
+            id(node),
+            CssRect::new(0., 0., 60., 60.).unwrap(),
+            60.,
+            200.,
+            0.,
+            y,
+        )
+        .unwrap()
+    };
+    let containers = [container(1, 50.), container(3, 4.), container(4, 6.)];
+    let layer = |node, ancestors| {
+        RuntimeScrollClipLayer::new(
+            CssClip::unconstrained(),
+            CssClip::unconstrained(),
+            ancestors,
+        )
+        .with_sticky_motion(id(2))
+        .with_sticky_scrollport(id(node))
+    };
+    let outer = layer(3, vec![id(1)]);
+    let inner = layer(4, vec![id(3), id(1)]);
+    let content = |owners, clips| {
+        RuntimeScrollRenderMetadata::new(CssRect::new(0., 40., 12., 10.).unwrap(), owners, clips)
+            .with_sticky_ancestor(id(2))
+    };
+    let valid = content(
+        vec![id(4), id(3), id(1)],
+        vec![inner.clone(), outer.clone()],
+    );
+    let run = |first, second, child, scrollports: &[RuntimeScrollContainer]| {
+        let items = [root(), first, second, child, root()];
+        let boxes = items
+            .iter()
+            .enumerate()
+            .map(|(i, m)| {
+                RuntimeRenderBox::new(
+                    id(i as u64 + 2),
+                    m.base_frame_css_px(),
+                    RuntimePaint::None,
+                    i as u32,
+                )
+            })
+            .collect::<Vec<_>>();
+        apply_scroll_state(&boxes, scrollports, &items)
+    };
+    let first = metadata(vec![id(1)]).with_sticky_ancestor(id(2));
+    let second = content(vec![id(3), id(1)], vec![outer.clone()]);
+    let boxes = run(first.clone(), second.clone(), valid.clone(), &containers).unwrap();
+    assert_eq!(
+        boxes
+            .iter()
+            .map(|b| b.frame_css_px().y())
+            .collect::<Vec<_>>(),
+        [5., 5., 1., -5., 5.]
+    );
+    let wrong_branch = first.clone().with_sticky_ancestor(id(6));
+    let owners = vec![id(4), id(3), id(1)];
+    for (a, b, c, ports) in [
+        (wrong_branch, second.clone(), valid.clone(), &containers[..]),
+        (
+            first.clone(),
+            second.clone(),
+            valid.clone(),
+            &containers[..2],
+        ),
+        (
+            first.clone(),
+            second.clone(),
+            content(owners.clone(), vec![inner.clone()]),
+            &containers,
+        ),
+        (
+            first.clone(),
+            second.clone(),
+            content(owners.clone(), vec![outer.clone(), inner.clone()]),
+            &containers,
+        ),
+        (
+            first.clone(),
+            second.clone(),
+            content(
+                owners.clone(),
+                vec![inner.clone().with_sticky_motion(id(6)), outer.clone()],
+            ),
+            &containers,
+        ),
+        (
+            first.clone(),
+            second.clone(),
+            content(owners, vec![layer(4, vec![id(1)]), outer.clone()]),
+            &containers,
+        ),
+        (
+            first,
+            second,
+            content(vec![id(4), id(1)], vec![inner, outer]),
+            &containers,
+        ),
+    ] {
+        assert_eq!(
+            run(a, b, c, ports).unwrap_err(),
+            RuntimeRenderError::InvalidScrollState
+        );
+    }
+}

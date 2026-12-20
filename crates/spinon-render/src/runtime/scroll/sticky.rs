@@ -69,7 +69,67 @@ impl<'a> StickyMotion<'a> {
                 motions.insert(id, motion);
             }
         }
+        Self::validate_scrollports(boxes, metadata, &motions, offsets)?;
         Ok(motions)
+    }
+
+    // 스크롤 조상 목록의 끝이 같아도 다른 고정 분기의 영역을 참조할 수 있습니다.
+    // 자손에서 바깥으로 올라가며 각 영역의 잘림과 실제 소유 상자를 함께 확인합니다.
+    fn validate_scrollports(
+        boxes: &[RuntimeRenderBox],
+        metadata: &[RuntimeScrollRenderMetadata],
+        motions: &BTreeMap<NodeId, Self>,
+        offsets: &BTreeMap<NodeId, (f32, f32)>,
+    ) -> Result<(), RuntimeRenderError> {
+        if motions.is_empty()
+            && metadata.iter().all(|m| {
+                m.sticky_ancestor.is_none()
+                    && m.clip_layers()
+                        .iter()
+                        .all(|c| c.sticky_scrollport.is_none())
+            })
+        {
+            return Ok(());
+        }
+        let mut ports = BTreeMap::new();
+        for (item, meta) in boxes.iter().zip(metadata) {
+            if meta.sticky_ancestor.is_some()
+                && meta.sticky_constraint().is_none()
+                && offsets.contains_key(&item.node_id())
+            {
+                ports.insert(item.node_id(), meta);
+            }
+        }
+        for (item, meta) in boxes.iter().zip(metadata) {
+            let mut remaining = meta.scroll_ancestors();
+            for layer in meta.clip_layers() {
+                if let Some(id) = layer.sticky_scrollport {
+                    let owner = ports
+                        .get(&id)
+                        .ok_or(RuntimeRenderError::InvalidScrollState)?;
+                    if id == item.node_id()
+                        || layer.sticky_owner != owner.sticky_ancestor
+                        || meta.sticky_ancestor != owner.sticky_ancestor
+                        || remaining.split_first() != Some((&id, owner.scroll_ancestors()))
+                    {
+                        return Err(RuntimeRenderError::InvalidScrollState);
+                    }
+                    remaining = owner.scroll_ancestors();
+                }
+                if layer.sticky_owner.is_some() && layer.scroll_ancestors() != remaining {
+                    return Err(RuntimeRenderError::InvalidScrollState);
+                }
+            }
+            if let Some(ancestor) = meta.sticky_ancestor {
+                let motion = motions
+                    .get(&ancestor)
+                    .ok_or(RuntimeRenderError::InvalidScrollState)?;
+                if remaining != motion.owners {
+                    return Err(RuntimeRenderError::InvalidScrollState);
+                }
+            }
+        }
+        Ok(())
     }
 
     fn resolve_one(
@@ -169,7 +229,7 @@ impl<'a> StickyMotion<'a> {
         let motion = motions
             .get(&id)
             .ok_or(RuntimeRenderError::InvalidScrollState)?;
-        if metadata.scroll_ancestors() != motion.owners {
+        if metadata.sticky_constraint().is_some() && metadata.scroll_ancestors() != motion.owners {
             return Err(RuntimeRenderError::InvalidScrollState);
         }
         Ok(motion.delta)

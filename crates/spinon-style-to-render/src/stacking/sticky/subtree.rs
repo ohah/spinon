@@ -80,14 +80,21 @@ fn validate_block(node: NodeId, style: &ComputedElementStyle) -> Result<(), Styl
         ("overflow-x", style.layout_overflow_x),
         ("overflow-y", style.layout_overflow_y),
     ] {
-        if !matches!(
-            value,
-            Some(ComputedCssOverflow::Visible | ComputedCssOverflow::Clip)
-        ) {
+        let scrollable = style.layout_position != ComputedCssPosition::Sticky
+            && matches!(
+                value,
+                Some(ComputedCssOverflow::Auto | ComputedCssOverflow::Scroll)
+            );
+        if !scrollable
+            && !matches!(
+                value,
+                Some(ComputedCssOverflow::Visible | ComputedCssOverflow::Clip)
+            )
+        {
             return Err(unsupported(
                 node,
                 property,
-                "sticky 하위 트리에서 별도 스크롤은 지원하지 않습니다",
+                "고정 블록 자체의 스크롤과 하위 트리의 hidden은 지원하지 않습니다",
             ));
         }
     }

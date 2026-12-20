@@ -137,6 +137,13 @@ pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
         {
             continue;
         }
+        // 고정 블록 내부의 스크롤 테두리는 일반 자손도 입력 대상으로 삼지 않습니다.
+        #[cfg(feature = "c12-5-sticky-fixture-test")]
+        let clip_hits_to_padding = has_positioned_descendant
+            || (sticky_subtree.root(clip_node).is_some()
+                && scroll_offsets.contains_key(&clip_node));
+        #[cfg(not(feature = "c12-5-sticky-fixture-test"))]
+        let clip_hits_to_padding = has_positioned_descendant;
         let frame = output
             .layout
             .frames
@@ -199,7 +206,7 @@ pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
                 overflow_x,
                 clip_style.layout_position,
                 has_contained_absolute_descendant,
-                has_positioned_descendant,
+                clip_hits_to_padding,
                 border_box[0],
                 border_box[2],
                 paint_min,
@@ -231,7 +238,7 @@ pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
                 overflow_y,
                 clip_style.layout_position,
                 has_contained_absolute_descendant,
-                has_positioned_descendant,
+                clip_hits_to_padding,
                 border_box[1],
                 border_box[3],
                 paint_min,
@@ -265,7 +272,12 @@ pub(super) fn runtime_clips_for_node<R: FallibleReserve>(
             RuntimeScrollClipLayer::new(layer_paint_clip, layer_hit_test_clip, scroll_ancestors);
         #[cfg(feature = "c12-5-sticky-fixture-test")]
         let layer = if let Some(root) = sticky_subtree.root(clip_node) {
-            layer.with_sticky_motion(root)
+            let layer = layer.with_sticky_motion(root);
+            if scroll_offsets.contains_key(&clip_node) {
+                layer.with_sticky_scrollport(clip_node)
+            } else {
+                layer
+            }
         } else {
             layer
         };
@@ -303,7 +315,7 @@ fn hit_test_clip_axis_bounds(
     overflow: ComputedCssOverflow,
     position: ComputedCssPosition,
     has_contained_absolute_descendant: bool,
-    has_positioned_descendant: bool,
+    clip_hits_to_padding: bool,
     border_min: f32,
     border_max: f32,
     paint_min: f32,
@@ -320,8 +332,8 @@ fn hit_test_clip_axis_bounds(
             // border strip, extending it when overflow-clip-margin reaches out.
             (border_min.min(paint_min), border_max.max(paint_max))
         }
-    } else if has_positioned_descendant {
-        // 위치가 지정된 하위 트리의 입력은 스크롤 상자의 안쪽 경계까지입니다.
+    } else if clip_hits_to_padding {
+        // 테두리에서는 스크롤 상자 자체가 입력을 받습니다.
         (paint_min, paint_max)
     } else {
         (border_min, border_max)
