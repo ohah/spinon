@@ -23,6 +23,36 @@ fn decodes_adam7_to_the_same_row_major_rgba8_pixels() {
 }
 
 #[test]
+fn expands_each_gray_alpha_and_rgb_pixel_in_row_order() {
+    let gray_alpha = encode_png(
+        2,
+        2,
+        png::ColorType::GrayscaleAlpha,
+        png::BitDepth::Eight,
+        &[1, 0, 2, 32, 3, 127, 4, 255],
+        None,
+        None,
+    );
+    assert_eq!(
+        PngDecoder.decode(&gray_alpha).unwrap().rgba8(),
+        &[1, 1, 1, 0, 2, 2, 2, 32, 3, 3, 3, 127, 4, 4, 4, 255]
+    );
+    let rgb = encode_png(
+        2,
+        2,
+        png::ColorType::Rgb,
+        png::BitDepth::Eight,
+        &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        None,
+        None,
+    );
+    assert_eq!(
+        PngDecoder.decode(&rgb).unwrap().rgba8(),
+        &[1, 2, 3, 255, 4, 5, 6, 255, 7, 8, 9, 255, 10, 11, 12, 255]
+    );
+}
+
+#[test]
 fn expands_gray_rgb_palette_transparency_and_sixteen_bit_inputs() {
     let gray = encode_png(
         1,

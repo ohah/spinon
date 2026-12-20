@@ -237,13 +237,19 @@ fn append_rgba_row(
             }
         }
         ColorType::GrayscaleAlpha => {
-            for pair in row.chunks_exact(2) {
-                rgba.extend_from_slice(&[pair[0], pair[0], pair[0], pair[1]]);
+            let (pixels, []) = row.as_chunks::<2>() else {
+                return Err(ImageDecodeError::OutputLayoutMismatch);
+            };
+            for &[gray, alpha] in pixels {
+                rgba.extend_from_slice(&[gray, gray, gray, alpha]);
             }
         }
         ColorType::Rgb => {
-            for pixel in row.chunks_exact(3) {
-                rgba.extend_from_slice(&[pixel[0], pixel[1], pixel[2], u8::MAX]);
+            let (pixels, []) = row.as_chunks::<3>() else {
+                return Err(ImageDecodeError::OutputLayoutMismatch);
+            };
+            for &[red, green, blue] in pixels {
+                rgba.extend_from_slice(&[red, green, blue, u8::MAX]);
             }
         }
         ColorType::Rgba => rgba.extend_from_slice(row),
