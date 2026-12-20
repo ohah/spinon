@@ -20,6 +20,7 @@ pub(in crate::runtime_gpu) enum StickyScene {
     Nested,
     Scroller,
     Inner,
+    Multi,
 }
 
 impl RuntimeGpuHost {
@@ -279,6 +280,7 @@ impl RuntimeGpuHost {
             "nested_matrix": if scene == StickyScene::Nested { "passed" } else { "skipped" },
             "scroller_matrix": if scene == StickyScene::Scroller { "passed" } else { "skipped" },
             "inner_matrix": if scene == StickyScene::Inner { "passed" } else { "skipped" },
+            "multi_matrix": if scene == StickyScene::Multi { "passed" } else { "skipped" },
             "bottom_matrix": if scene == StickyScene::Bottom { "passed" } else { "skipped" },
             "sibling_matrix": if scene == StickyScene::Siblings { "passed" } else { "skipped" },
             "descendant_matrix": if scene != StickyScene::Base { "passed" } else { "skipped" },

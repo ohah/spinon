@@ -25,6 +25,6 @@
 
 - [x] Chrome의 27개 상태에서 상자 216개와 입력 대상 864곳을 독립 좌표식으로 대조했다.
 - [x] [Rust 호스트](../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/multi.rs)에서 주 장면과 모든 조합, 경계 충돌, 역방향과 원점 복귀를 대조했다. 스크롤과 입력 대상은 같아야 하고 위치·크기의 허용 차이는 항목별 0.5 CSS px다.
-- [ ] Android 에뮬레이터와 iOS 시뮬레이터에서 주 장면의 27개 상태를 같은 조건으로 비교한다. 마지막 (85,100), (119,102)를 PixelCopy와 Metal에서 읽고 화면을 Chrome과 대조한다. 검증 자료가 기본 빌드에 포함되지 않는지 확인한다.
+- [x] [Android 에뮬레이터와 iOS 시뮬레이터](../spec/internal/evidence/c12-5-sticky-multi-2026-12-20/README.md)에서 주 장면의 27개 상태를 같은 조건으로 비교했다. 마지막 (85,100), (119,102)를 PixelCopy와 Metal에서 읽고 화면을 Chrome과 대조한다. 검증 자료가 기본 빌드에 포함되지 않는지 확인한다.
 
 실제 손가락 입력, 실기기 성능, 임의 여백, RTL, 공개 CSS 지원은 이 판정에 포함하지 않는다.

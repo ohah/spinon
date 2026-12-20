@@ -28,6 +28,9 @@ const SCROLLER: &str =
 const INNER: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-inner.json");
 
+const MULTI: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-multi.json");
+
 type Failure = (i32, String);
 
 fn invalid() -> Failure {
@@ -138,6 +141,13 @@ impl RuntimeGpuHost {
                 RIGHT,
                 extra,
                 (16, 15, 7),
+                Axes::Both,
+            ),
+            StickyScene::Multi => (
+                "globalThis.spinonC125SetMulti();",
+                MULTI,
+                &["child", "grandchild", "sibling", "spacer"][..],
+                (27, 32, 8),
                 Axes::Both,
             ),
             StickyScene::Inner => (

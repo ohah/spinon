@@ -49,7 +49,7 @@ sticky_y = max(parent_content_top, min(normal_y, limit))
 
 배치와 그리기는 `sticky_insets`로 위·아래·왼쪽·오른쪽 순서의 값을 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left, Right 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 `edge_css_px(edge)`는 지정한 방향의 패딩과 고정 거리 쌍을 반환하며 `auto`이면 `None`이다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
 
-검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩, 독립 스크롤, 안쪽 고정 장면 중 한 번에 하나만 지정한다.
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽, 오른쪽, 중첩, 독립 스크롤, 안쪽 고정, 네 방향 고정 장면 중 한 번에 하나만 지정한다.
 
 ### 왼쪽 고정
 
@@ -108,6 +108,8 @@ sticky_x = max(parent_content_left, min(normal_x, limit))
 `RuntimeStickyConstraint::with_edge(edge, content, padding, inset)`로 같은 제약에 다른 방향을 추가한다. 같은 방향의 중복, 같은 축에서 부모 콘텐츠 경계의 불일치, 유한하지 않거나 음수인 거리는 `InvalidScrollState`로 거부한다. 두 축을 지정하면 같은 스크롤 영역에서 두 축 모두 움직일 수 있어야 한다. 한 축만 유효해도 나머지가 잘못됐다면 전체 상태를 거부한다.
 
 각 축에서 시작과 끝을 모두 지정한 경우, 정상 위치를 끝 기준선 이하로 옮긴 후 시작 기준선 이상이 되도록 이동한다. 두 기준선이 충돌할 때 가로는 왼쪽, 세로는 위쪽을 우선한다. 마지막으로 부모 콘텐츠를 벗어나지 않게 조정한다. 자손과 잘림은 두 축의 이동을 한 번씩만 받는다. [호스트 비교](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/multi.rs)에서 15개 조합, 부모 한계와 역방향 이동을 확인했다.
+
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_multi_fixture`는 같은 호스트 수명, 출력 버퍼, 시간 제한과 오류 규칙을 따른다. 자손 검사를 마치면 `spinonC125SetMulti()`로 네 방향 거리를 지정한다. 27개 상태에서 실제 이동량, 상자와 입력 대상을 대조한 뒤 마지막 상태를 그린다. Android는 고정 장면에 `spinon_c125_multi`를, iOS는 `--spinon-c125-multi`를 함께 지정한다. 두 앱은 `descendant_matrix`와 `multi_matrix`가 모두 `passed`일 때만 성공을 기록한다. [양쪽 앱의 화면과 실행 근거](./evidence/c12-5-sticky-multi-2026-12-20/README.md)에서 파란 자손의 잘림과 빨간 상자의 위치를 확인할 수 있다.
 
 ### 같은 스크롤 영역의 중첩 고정
 

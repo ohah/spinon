@@ -399,6 +399,7 @@ test('41-scene 기준 matrix와 11-scene 교차축 slice가 capture·host 경로
         'spinon_runtime_gpu_host_eval_c12_5_sticky_nested_fixture',
         'spinon_runtime_gpu_host_eval_c12_5_sticky_scroller_fixture',
         'spinon_runtime_gpu_host_eval_c12_5_sticky_inner_fixture',
+        'spinon_runtime_gpu_host_eval_c12_5_sticky_multi_fixture',
       ]) {
         assert.equal(header.stdout.includes(`${symbol}(`), Boolean(gpu && fixture), symbol);
       }

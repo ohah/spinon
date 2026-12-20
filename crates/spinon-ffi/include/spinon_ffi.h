@@ -326,6 +326,9 @@ int32_t spinon_runtime_gpu_host_eval_c12_5_sticky_scroller_fixture(
 int32_t spinon_runtime_gpu_host_eval_c12_5_sticky_inner_fixture(
     SpinonRuntimeGpuHost *host, uint64_t layout_timeout_millis,
     char *output, size_t output_capacity);
+int32_t spinon_runtime_gpu_host_eval_c12_5_sticky_multi_fixture(
+    SpinonRuntimeGpuHost *host, uint64_t layout_timeout_millis,
+    char *output, size_t output_capacity);
 /* 다음 C12.5 draw report에 포함할 고정 2개 Metal color 표본을 예약합니다. */
 int32_t spinon_runtime_gpu_host_request_c12_5_surface_pixels_for_test(
     SpinonRuntimeGpuHost *host, const uint32_t *sample_xy, size_t sample_count,
