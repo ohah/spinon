@@ -4,11 +4,11 @@ pub(super) use subtree::StickySubtree;
 use std::collections::BTreeMap;
 
 use spinon_core::NodeId;
-use spinon_render::{RuntimeScrollContainer, RuntimeStickyConstraint};
+use spinon_render::{RuntimeScrollContainer, RuntimeStickyConstraint, RuntimeStickyEdge};
 use spinon_style::{
     ComputedCssOverflow, ComputedCssPosition, ComputedCssSpacingValue, ComputedElementStyle,
 };
-use spinon_style_to_layout::{StyleLayoutOutput, VerticalStickyInset, vertical_sticky_inset};
+use spinon_style_to_layout::{StickyInset, StyleLayoutOutput, sticky_inset};
 
 use super::reserve::FallibleReserve;
 use super::scroll::scroll_ancestors_for_node;
@@ -41,9 +41,10 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
     if style.layout_position != ComputedCssPosition::Sticky {
         return Err(unsupported(node, "position", "expected sticky"));
     }
-    let inset = vertical_sticky_inset(style)
+    let inset = sticky_inset(style)
         .map_err(|property| unsupported(node, property, computed(style, property)))?;
 
+    let horizontal = matches!(inset, StickyInset::Left(_));
     let margin = style.layout_spacing.margin;
     let padding = style.layout_spacing.padding;
     if !is_zero(margin.top)
@@ -127,14 +128,16 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
                 format!("ancestor {ancestor}"),
             ));
         }
-        let overflow_y =
-            ancestor_style
-                .layout_overflow_y
-                .ok_or(StyleRenderError::MissingComputedProperty {
-                    node: ancestor,
-                    property: "overflow-y",
-                })?;
-        match overflow_y {
+        let (overflow, property) = if horizontal {
+            (ancestor_style.layout_overflow_x, "overflow-x")
+        } else {
+            (ancestor_style.layout_overflow_y, "overflow-y")
+        };
+        let overflow = overflow.ok_or(StyleRenderError::MissingComputedProperty {
+            node: ancestor,
+            property,
+        })?;
+        match overflow {
             ComputedCssOverflow::Visible => {}
             ComputedCssOverflow::Auto | ComputedCssOverflow::Scroll => {
                 nearest_owner = Some(ancestor);
@@ -143,8 +146,12 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
             ComputedCssOverflow::Hidden | ComputedCssOverflow::Clip => {
                 return Err(unsupported(
                     node,
-                    "nearest scroll ancestor overflow-y",
-                    overflow_name(overflow_y),
+                    if horizontal {
+                        "nearest scroll ancestor overflow-x"
+                    } else {
+                        "nearest scroll ancestor overflow-y"
+                    },
+                    overflow_name(overflow),
                 ));
             }
         }
@@ -164,11 +171,16 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         .iter()
         .find(|container| container.owner() == nearest_owner)
         .ok_or_else(|| unsupported(node, "nearest scroll owner", "snapshot owner missing"))?;
-    if owner.max_offset_y_css_px() <= 0.0 {
+    let range = if horizontal {
+        owner.max_offset_x_css_px()
+    } else {
+        owner.max_offset_y_css_px()
+    };
+    if range <= 0.0 {
         return Err(unsupported(
             node,
             "nearest scroll owner range",
-            owner.max_offset_y_css_px().to_string(),
+            range.to_string(),
         ));
     }
     let used_edges = context
@@ -181,20 +193,28 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
             node: nearest_owner,
             property: "used padding and border edges",
         })?;
-    let (padding, distance, bottom) = match inset {
-        VerticalStickyInset::Top(value) => (used_edges.padding.top, value, false),
-        VerticalStickyInset::Bottom(value) => (used_edges.padding.bottom, value, true),
+    let (edge, padding, distance, property) = match inset {
+        StickyInset::Top(value) => (
+            RuntimeStickyEdge::Top,
+            used_edges.padding.top,
+            value,
+            "scrollport padding-top",
+        ),
+        StickyInset::Bottom(value) => (
+            RuntimeStickyEdge::Bottom,
+            used_edges.padding.bottom,
+            value,
+            "scrollport padding-bottom",
+        ),
+        StickyInset::Left(value) => (
+            RuntimeStickyEdge::Left,
+            used_edges.padding.left,
+            value,
+            "scrollport padding-left",
+        ),
     };
     if !padding.is_finite() || padding < 0.0 {
-        return Err(unsupported(
-            node,
-            if bottom {
-                "scrollport padding-bottom"
-            } else {
-                "scrollport padding-top"
-            },
-            padding.to_string(),
-        ));
+        return Err(unsupported(node, property, padding.to_string()));
     }
 
     let sticky_frame = context
@@ -221,29 +241,52 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
             node: parent,
             property: "used padding and border edges",
         })?;
-    let content_top_inset = content_edge_inset(
-        node,
-        "containing block top content edge",
-        containing_block_edges.border.top,
-        containing_block_edges.padding.top,
-    )?;
-    let content_bottom_inset = content_edge_inset(
-        node,
-        "containing block bottom content edge",
-        containing_block_edges.border.bottom,
-        containing_block_edges.padding.bottom,
-    )?;
-    let content_height = containing_block_frame.height - content_top_inset - content_bottom_inset;
-    if !content_height.is_finite() || content_height <= 0.0 {
-        return Err(unsupported(
-            node,
+    let border = containing_block_edges.border;
+    let inner = containing_block_edges.padding;
+    let (start, end, extent, size, viewport, dimension) = if horizontal {
+        (
+            content_edge_inset(
+                node,
+                "containing block left content edge",
+                border.left,
+                inner.left,
+            )?,
+            content_edge_inset(
+                node,
+                "containing block right content edge",
+                border.right,
+                inner.right,
+            )?,
+            containing_block_frame.width,
+            sticky_frame.width,
+            owner.scrollport_css_px().width(),
+            "containing block content width",
+        )
+    } else {
+        (
+            content_edge_inset(
+                node,
+                "containing block top content edge",
+                border.top,
+                inner.top,
+            )?,
+            content_edge_inset(
+                node,
+                "containing block bottom content edge",
+                border.bottom,
+                inner.bottom,
+            )?,
+            containing_block_frame.height,
+            sticky_frame.height,
+            owner.scrollport_css_px().height(),
             "containing block content height",
-            content_height.to_string(),
-        ));
+        )
+    };
+    let content_size = extent - start - end;
+    if !content_size.is_finite() || content_size <= 0.0 {
+        return Err(unsupported(node, dimension, content_size.to_string()));
     }
-    if sticky_frame.height > content_height
-        || sticky_frame.height > owner.scrollport_css_px().height()
-    {
+    if size > content_size || size > viewport {
         return Err(unsupported(
             node,
             "sticky box size",
@@ -257,7 +300,7 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         context.scroll_offsets,
         reserve,
     )?;
-    let constraint = RuntimeStickyConstraint::new(
+    let constraint = RuntimeStickyConstraint::for_edge(
         nearest_owner,
         spinon_render::CssRect::new(
             containing_block_frame.x,
@@ -267,16 +310,12 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
         )
         .map_err(|_| StyleRenderError::InvalidFrame(parent))?,
         containing_block_scroll_ancestors,
-        content_top_inset,
-        content_bottom_inset,
+        edge,
+        [start, end],
         padding,
         distance,
     )?;
-    Ok(if bottom {
-        constraint.with_bottom_edge()
-    } else {
-        constraint
-    })
+    Ok(constraint)
 }
 
 fn is_zero(value: ComputedCssSpacingValue) -> bool {

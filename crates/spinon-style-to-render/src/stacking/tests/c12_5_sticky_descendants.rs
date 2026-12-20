@@ -2,6 +2,9 @@ use super::{NodeId, RuntimeInputs, overflow_runtime_inputs_with_tags};
 use crate::StyleRenderError;
 use serde_json::Value;
 
+#[path = "c12_5_sticky_descendants/left.rs"]
+mod left;
+
 const ORACLE: &str =
     include_str!("../../../../../tests/fixtures/css/references/c12-5-sticky-descendants.json");
 const SIBLINGS: &str =
@@ -372,12 +375,9 @@ fn bottom_zero_is_distinct_from_auto_and_invalid_values_fail() {
         LengthPx(f32::INFINITY),
     ] {
         style.layout_insets.bottom = value;
-        assert!(spinon_style_to_layout::vertical_sticky_inset(style).is_err());
+        assert!(spinon_style_to_layout::sticky_inset(style).is_err());
     }
     style.layout_insets.bottom = LengthPx(8.);
     style.layout_insets.left = LengthPx(0.);
-    assert_eq!(
-        spinon_style_to_layout::vertical_sticky_inset(style),
-        Err("left")
-    );
+    assert_eq!(spinon_style_to_layout::sticky_inset(style), Err("left"));
 }

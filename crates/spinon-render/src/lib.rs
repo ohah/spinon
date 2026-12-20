@@ -8,8 +8,6 @@ use spinon_core::{
 };
 
 mod runtime;
-#[cfg(feature = "c12-5-sticky-fixture-test")]
-pub use runtime::RuntimeStickyConstraint;
 pub use runtime::{
     CssAxisClip, CssClip, RuntimeBorder, RuntimeBorderSide, RuntimeConfirmedFrame,
     RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry, RuntimeFrameId, RuntimeGestureAxes,
@@ -28,6 +26,8 @@ pub use runtime::{
     RuntimeScrollRenderMetadata, RuntimeScrollWheelSample, RuntimeScrollWheelSource,
     RuntimeScrollWheelUnit, RuntimeSrgbColor, RuntimeSurfaceGeneration, RuntimeTouchAction,
 };
+#[cfg(feature = "c12-5-sticky-fixture-test")]
+pub use runtime::{RuntimeStickyConstraint, RuntimeStickyEdge};
 
 /// CSS px 좌표계의 양수 viewport 크기입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]

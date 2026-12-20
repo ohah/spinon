@@ -177,3 +177,37 @@ fn independent_scrollports_support_interleaved_paint_and_reject_ambiguous_roots(
     boxes[3] = boxes[1];
     invalid(&boxes, &items);
 }
+
+#[test]
+fn left_constraint_uses_width_and_rejects_corrupt_edges_and_vertical_only_scroll() {
+    let make = |w, h, insets, padding, distance| {
+        RuntimeStickyConstraint::for_edge(
+            id(1),
+            CssRect::new(0., 0., w, h).unwrap(),
+            vec![id(1)],
+            crate::RuntimeStickyEdge::Left,
+            insets,
+            padding,
+            distance,
+        )
+    };
+    let valid = make(60., 10., [12., 14.], 6., 8.).unwrap();
+    let item = metadata(vec![id(1)]).with_sticky_constraint(valid);
+    assert_eq!(
+        project(&[item]).unwrap_err(),
+        RuntimeRenderError::InvalidScrollState
+    );
+    for (insets, padding, distance) in [
+        ([12., 14.], 6., 8.),
+        ([0., -1.], 6., 8.),
+        ([f32::NAN, 0.], 6., 8.),
+        ([0., 0.], f32::INFINITY, 0.),
+        ([0., 0.], 0., -1.),
+        ([f32::MAX, f32::MAX], 0., 0.),
+    ] {
+        assert_eq!(
+            make(26., 100., insets, padding, distance).unwrap_err(),
+            RuntimeRenderError::InvalidScrollState
+        );
+    }
+}

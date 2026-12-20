@@ -134,7 +134,7 @@ pub(super) fn parse_positioning(
         }),
         #[cfg(feature = "c12-5-sticky-fixture-test")]
         ComputedCssPosition::Sticky if supports_sticky => {
-            if let Err(property) = crate::vertical_sticky_inset(element) {
+            if let Err(property) = crate::sticky_inset(element) {
                 return Err(unsupported_value(
                     element.node_id,
                     property,

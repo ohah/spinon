@@ -31,12 +31,12 @@ pub use presented_frame_registry::{
     RuntimeFrameId, RuntimePresentationToken, RuntimeSurfaceGeneration,
 };
 
-#[cfg(feature = "c12-5-sticky-fixture-test")]
-pub use scroll::RuntimeStickyConstraint;
 pub use scroll::{
     RuntimeOverscrollBehavior, RuntimeScrollClipLayer, RuntimeScrollContainer,
     RuntimeScrollInputPolicy, RuntimeScrollRenderMetadata,
 };
+#[cfg(feature = "c12-5-sticky-fixture-test")]
+pub use scroll::{RuntimeStickyConstraint, RuntimeStickyEdge};
 pub use scroll_gesture::{RuntimeScrollDeltaChange, RuntimeScrollDeltaOutcome};
 pub use scroll_gesture_session::{
     RuntimeGestureAxes, RuntimeScrollGestureBegin, RuntimeScrollGestureCancelReason,

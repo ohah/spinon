@@ -89,93 +89,8 @@ pub struct RuntimeScrollClipLayer {
     scroll_ancestors: Arc<[NodeId]>,
 }
 
-/// C12.5 세로 고정 블록의 스크롤 제약입니다.
 #[cfg(feature = "c12-5-sticky-fixture-test")]
-#[derive(Clone, Debug, PartialEq)]
-pub struct RuntimeStickyConstraint {
-    owner: NodeId,
-    containing_block_frame_css_px: CssRect,
-    containing_block_scroll_ancestors: Arc<[NodeId]>,
-    containing_block_content_top_inset_css_px: f32,
-    containing_block_content_bottom_inset_css_px: f32,
-    edge_padding_css_px: f32,
-    edge_inset_css_px: f32,
-    bottom: bool,
-}
-
-#[cfg(feature = "c12-5-sticky-fixture-test")]
-impl RuntimeStickyConstraint {
-    pub fn new(
-        owner: NodeId,
-        containing_block_frame_css_px: CssRect,
-        containing_block_scroll_ancestors: Vec<NodeId>,
-        containing_block_content_top_inset_css_px: f32,
-        containing_block_content_bottom_inset_css_px: f32,
-        edge_padding_css_px: f32,
-        edge_inset_css_px: f32,
-    ) -> Result<Self, RuntimeRenderError> {
-        let content_vertical_inset = containing_block_content_top_inset_css_px
-            + containing_block_content_bottom_inset_css_px;
-        if !containing_block_content_top_inset_css_px.is_finite()
-            || containing_block_content_top_inset_css_px < 0.0
-            || !containing_block_content_bottom_inset_css_px.is_finite()
-            || containing_block_content_bottom_inset_css_px < 0.0
-            || !content_vertical_inset.is_finite()
-            || content_vertical_inset >= containing_block_frame_css_px.height()
-            || !edge_padding_css_px.is_finite()
-            || edge_padding_css_px < 0.0
-            || !edge_inset_css_px.is_finite()
-            || edge_inset_css_px < 0.0
-        {
-            return Err(RuntimeRenderError::InvalidScrollState);
-        }
-        Ok(Self {
-            owner,
-            containing_block_frame_css_px,
-            containing_block_scroll_ancestors: containing_block_scroll_ancestors.into(),
-            containing_block_content_top_inset_css_px,
-            containing_block_content_bottom_inset_css_px,
-            edge_padding_css_px,
-            edge_inset_css_px,
-            bottom: false,
-        })
-    }
-
-    pub const fn owner(&self) -> NodeId {
-        self.owner
-    }
-
-    pub const fn containing_block_frame_css_px(&self) -> CssRect {
-        self.containing_block_frame_css_px
-    }
-
-    pub fn containing_block_scroll_ancestors(&self) -> &[NodeId] {
-        &self.containing_block_scroll_ancestors
-    }
-
-    pub const fn containing_block_content_top_inset_css_px(&self) -> f32 {
-        self.containing_block_content_top_inset_css_px
-    }
-
-    pub const fn containing_block_content_bottom_inset_css_px(&self) -> f32 {
-        self.containing_block_content_bottom_inset_css_px
-    }
-
-    /// 생성자에 전달한 패딩과 거리를 아래쪽 경계에서 적용합니다.
-    #[must_use]
-    pub const fn with_bottom_edge(mut self) -> Self {
-        self.bottom = true;
-        self
-    }
-
-    pub const fn edge_padding_css_px(&self) -> f32 {
-        self.edge_padding_css_px
-    }
-
-    pub const fn edge_inset_css_px(&self) -> f32 {
-        self.edge_inset_css_px
-    }
-}
+pub use sticky::{RuntimeStickyConstraint, RuntimeStickyEdge};
 
 impl RuntimeScrollClipLayer {
     pub fn new(
@@ -429,13 +344,14 @@ pub(super) fn apply_scroll_state(
         for layer in metadata.clip_layers() {
             let (clip_x, clip_y) = scroll_offset_sum(layer.scroll_ancestors(), &offsets)?;
             #[cfg(feature = "c12-5-sticky-fixture-test")]
-            let clip_y = if layer.moves_with_sticky {
+            let (clip_x, clip_y) = if layer.moves_with_sticky {
                 if layer.scroll_ancestors() != metadata.scroll_ancestors() {
                     return Err(RuntimeRenderError::InvalidScrollState);
                 }
-                clip_y - inherited.ok_or(RuntimeRenderError::InvalidScrollState)?
+                let delta = inherited.ok_or(RuntimeRenderError::InvalidScrollState)?;
+                (clip_x - delta.x, clip_y - delta.y)
             } else {
-                clip_y
+                (clip_x, clip_y)
             };
             paint_clip =
                 paint_clip.intersect(layer.paint_clip_css_px().translated(-clip_x, -clip_y)?);
