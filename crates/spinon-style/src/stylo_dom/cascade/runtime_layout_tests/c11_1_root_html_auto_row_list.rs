@@ -197,34 +197,48 @@ fn root_html_profile_preserves_fractional_and_mixed_auto_row_lists() {
 }
 
 #[test]
-fn root_html_profile_keeps_unsupported_auto_row_lists_unsupported() {
-    for (value, serialized) in [
-        ("15px min-content", "15px min-content"),
-        ("15px auto", "15px auto"),
-    ] {
-        let style = format!(
-            "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:40px;grid-template-rows:20px;grid-auto-rows:{value};margin:0;padding:0"
-        );
-        let (view, root) = view_for_inline_style(&style);
-        let snapshot = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
-            &view,
-            &[],
-            CssViewport::C04_FIXTURE,
-            Default::default(),
-        )
-        .expect("unsupported computed list values should stay typed as unsupported");
-        let grid = snapshot
-            .elements
-            .iter()
-            .find(|element| element.node_id == root)
-            .and_then(|element| element.grid_layout.as_ref())
-            .expect("the Grid snapshot should be present");
+fn root_html_profile_preserves_ordered_intrinsic_rows_without_enabling_implicit_columns() {
+    use ComputedCssGridTrackSize::{Auto, LengthPx, MaxContent, MinContent};
 
-        assert_eq!(
-            grid.auto_rows,
-            ComputedCssGridAutoRows::Unsupported(serialized.to_owned()),
-            "{value}"
-        );
+    for (value, tracks) in [
+        ("15px min-content", [LengthPx(15.0), MinContent]),
+        ("15px auto", [LengthPx(15.0), Auto]),
+        ("min-content 15px", [MinContent, LengthPx(15.0)]),
+        ("auto 15px", [Auto, LengthPx(15.0)]),
+        ("15px max-content", [LengthPx(15.0), MaxContent]),
+    ] {
+        for (column, expected) in [
+            ("auto", ComputedCssGridAutoColumns::Auto),
+            (
+                value,
+                ComputedCssGridAutoColumns::Unsupported(value.to_owned()),
+            ),
+        ] {
+            let style = format!(
+                "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:40px;grid-template-rows:20px;grid-auto-rows:{value};grid-auto-columns:{column};margin:0;padding:0"
+            );
+            let (view, root) = view_for_inline_style(&style);
+            let snapshot = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+                &view,
+                &[],
+                CssViewport::C04_FIXTURE,
+                Default::default(),
+            )
+            .unwrap();
+            let grid = snapshot
+                .elements
+                .iter()
+                .find(|element| element.node_id == root)
+                .and_then(|element| element.grid_layout.as_ref())
+                .unwrap();
+
+            assert_eq!(
+                grid.auto_rows,
+                ComputedCssGridAutoRows::TrackList(tracks.to_vec()),
+                "{value}"
+            );
+            assert_eq!(grid.auto_columns, expected, "{column}");
+        }
     }
 }
 

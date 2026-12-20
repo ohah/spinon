@@ -1,0 +1,36 @@
+{
+  "base": "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:40px;grid-template-rows:20px;margin:0;padding:0;",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "results": [
+    [
+      "15px min-content",
+      "15px min-content",
+      "15px min-content"
+    ],
+    [
+      "15px auto",
+      "15px auto",
+      "15px auto"
+    ],
+    [
+      "min-content 15px",
+      "min-content 15px",
+      "min-content 15px"
+    ],
+    [
+      "auto 15px",
+      "auto 15px",
+      "auto 15px"
+    ],
+    [
+      "15px max-content",
+      "15px max-content",
+      "15px max-content"
+    ]
+  ],
+  "viewport": [
+    800,
+    600,
+    1
+  ]
+}
