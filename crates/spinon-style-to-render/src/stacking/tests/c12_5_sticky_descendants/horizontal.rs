@@ -1,9 +1,24 @@
 use super::*;
+use spinon_style_to_layout::{StickyInset, sticky_inset};
 
 const LEFT: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-left.json");
 
-fn left_input(extra: &[(usize, &str)]) -> (RuntimeInputs, Vec<NodeId>) {
+const RIGHT: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-right.json");
+
+fn right_input(extra: &[(usize, &str)]) -> (RuntimeInputs, Vec<NodeId>) {
+    let mut rules = vec![
+        (0, "background-color:#000;"),
+        (5, "padding:6px 9px 6px 3px;"),
+        (8, "margin-left:200px;"),
+        (9, "left:auto;right:8px;margin-left:auto;"),
+    ];
+    rules.extend_from_slice(extra);
+    horizontal_input(&rules)
+}
+
+fn horizontal_input(extra: &[(usize, &str)]) -> (RuntimeInputs, Vec<NodeId>) {
     let mut styles = styles();
     styles[3] = "position:relative;width:540px;height:560px";
     styles[6] = "position:relative;width:600px;height:360px";
@@ -31,7 +46,20 @@ fn left_input(extra: &[(usize, &str)]) -> (RuntimeInputs, Vec<NodeId>) {
 
 #[test]
 fn left_sticky_tracks_both_scroll_axes_and_clipped_descendants() {
-    let (tree, nodes) = left_input(&[]);
+    check_scene(horizontal_input(&[]), LEFT, StickyInset::Left(8.), 114.);
+}
+
+#[test]
+fn right_sticky_tracks_both_scroll_axes_and_clipped_descendants() {
+    check_scene(right_input(&[]), RIGHT, StickyInset::Right(8.), 239.);
+}
+
+fn check_scene(
+    (tree, nodes): (RuntimeInputs, Vec<NodeId>),
+    reference: &str,
+    expected: StickyInset,
+    clip: f32,
+) {
     let original = render(&tree).unwrap();
     let mut scene = original.clone();
     let inner = scene
@@ -54,11 +82,8 @@ fn left_sticky_tracks_both_scroll_axes_and_clipped_descendants() {
         style.layout_position,
         spinon_style::ComputedCssPosition::Sticky
     );
-    assert_eq!(
-        spinon_style_to_layout::sticky_inset(style),
-        Ok(spinon_style_to_layout::StickyInset::Left(8.))
-    );
-    let reference: Value = serde_json::from_str(LEFT).unwrap();
+    assert_eq!(sticky_inset(style), Ok(expected));
+    let reference: Value = serde_json::from_str(reference).unwrap();
     let states = reference["states"].as_array().unwrap();
     let points = reference["points"].as_array().unwrap();
     assert_eq!((states.len(), points.len()), (16, 15));
@@ -124,8 +149,8 @@ fn left_sticky_tracks_both_scroll_axes_and_clipped_descendants() {
         .iter()
         .find(|b| b.node_id() == nodes[11])
         .unwrap();
-    assert!(grandchild.clip_css_px().contains(113., 137.));
-    assert!(!grandchild.clip_css_px().contains(114., 137.));
+    assert!(grandchild.clip_css_px().contains(clip - 1., 137.));
+    assert!(!grandchild.clip_css_px().contains(clip, 137.));
 }
 
 #[test]
@@ -137,7 +162,13 @@ fn only_one_finite_inset_survives_layout_and_snapshot_validation() {
     use spinon_style_to_layout::{StyleLayoutError, compute_runtime_style_layout};
     for (left, top, bottom, right, math, expected) in [
         (Auto, Auto, Auto, Auto, None, "top"),
-        (Auto, Auto, Auto, LengthPx(1.), None, "right"),
+        (Auto, Auto, Auto, LengthPx(-0.1), None, "right"),
+        (Auto, Auto, Auto, LengthPx(f32::NAN), None, "right"),
+        (Auto, Auto, Auto, LengthPx(f32::INFINITY), None, "right"),
+        (Auto, Auto, Auto, Percentage(0.25), None, "right"),
+        (Auto, Auto, Auto, LengthPx(8.), Some("right"), "right"),
+        (Auto, LengthPx(0.), Auto, LengthPx(1.), None, "right"),
+        (Auto, Auto, LengthPx(0.), LengthPx(1.), None, "right"),
         (LengthPx(0.), LengthPx(0.), Auto, Auto, None, "left"),
         (LengthPx(0.), Auto, LengthPx(0.), Auto, None, "left"),
         (LengthPx(1.), Auto, Auto, LengthPx(1.), None, "right"),
@@ -148,7 +179,7 @@ fn only_one_finite_inset_survives_layout_and_snapshot_validation() {
         (LengthPx(8.), Auto, Auto, Auto, Some("left"), "left"),
         (LengthPx(8.), Auto, Auto, Auto, Some("bottom"), "bottom"),
     ] {
-        let (mut tree, nodes) = left_input(&[]);
+        let (mut tree, nodes) = horizontal_input(&[]);
         let target = nodes[9];
         let style = std::sync::Arc::make_mut(&mut tree.output.computed_styles.elements)
             .iter_mut()
@@ -195,14 +226,14 @@ fn horizontal_constraints_use_only_the_horizontal_scroll_range_and_content_edges
         (vec![(9, "width:257px")], "sticky box size"),
         (vec![(8, "width:26px")], "containing block content width"),
     ] {
-        let (tree, nodes) = left_input(&extra);
+        let (tree, nodes) = horizontal_input(&extra);
         let error = render(&tree).unwrap_err();
         assert!(
             matches!(error,StyleRenderError::UnsupportedComputedValue{node,property:name,..} if node==nodes[9] && property==name),
             "{extra:?} {error:?}"
         );
     }
-    let (tree, nodes) = left_input(&[
+    let (tree, nodes) = horizontal_input(&[
         (5, "height:700px;padding-left:11px;padding-right:1px"),
         (9, "left:0"),
     ]);
@@ -226,4 +257,56 @@ fn horizontal_constraints_use_only_the_horizontal_scroll_range_and_content_edges
         .unwrap()
         .frame_css_px();
     assert_eq!((frame.x(), frame.y()), (39., 118.));
+}
+
+#[test]
+fn right_sticky_limits_auto_margin_to_the_start_edge_and_requires_horizontal_range() {
+    for (extra, property) in [
+        (vec![(9, "margin-left:160px")], "margin/padding/border"),
+        (vec![(9, "margin-right:auto")], "margin/padding/border"),
+        (vec![(9, "border-left:2px solid")], "margin/padding/border"),
+        (vec![(9, "padding-right:1px")], "margin/padding/border"),
+        (vec![(9, "right:auto;left:8px")], "margin/padding/border"),
+        (
+            vec![(5, "overflow-x:hidden")],
+            "nearest scroll ancestor overflow-x",
+        ),
+        (
+            vec![(6, "width:240px"), (8, "margin-left:0;width:200px")],
+            "nearest scroll owner range",
+        ),
+        (vec![(8, "width:125px")], "sticky box size"),
+        (vec![(9, "width:257px")], "sticky box size"),
+    ] {
+        let (tree, nodes) = right_input(&extra);
+        let error = render(&tree).unwrap_err();
+        assert!(
+            matches!(error,StyleRenderError::UnsupportedComputedValue{node,property:name,..} if node==nodes[9] && property==name),
+            "{extra:?} {error:?}"
+        );
+    }
+}
+
+#[test]
+fn right_zero_inset_uses_the_end_padding_with_or_without_an_auto_margin() {
+    for (margin, expected_x) in [("auto", 175.), ("0", 103.)] {
+        let (tree, nodes) = right_input(&[
+            (5, "height:700px"),
+            (9, &format!("right:0;margin-left:{margin}")),
+        ]);
+        let original = render(&tree).unwrap();
+        let scene = original
+            .with_scroll_offsets(
+                original.key().scroll_state_revision(),
+                &[(nodes[5], 140., 30.)],
+            )
+            .unwrap();
+        let frame = scene
+            .boxes()
+            .iter()
+            .find(|b| b.node_id() == nodes[9])
+            .unwrap()
+            .frame_css_px();
+        assert_eq!((frame.x(), frame.y()), (expected_x, 118.));
+    }
 }

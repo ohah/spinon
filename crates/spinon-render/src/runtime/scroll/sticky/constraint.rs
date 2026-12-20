@@ -7,11 +7,16 @@ pub enum RuntimeStickyEdge {
     Top,
     Bottom,
     Left,
+    Right,
 }
 
 impl RuntimeStickyEdge {
     pub(super) fn axis(self, x: f32, y: f32) -> f32 {
-        if self == Self::Left { x } else { y }
+        if matches!(self, Self::Left | Self::Right) {
+            x
+        } else {
+            y
+        }
     }
 
     pub(super) fn start(self, rect: CssRect) -> f32 {

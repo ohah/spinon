@@ -78,7 +78,8 @@ impl<'a> StickyMotion<'a> {
         }
         // 가장 가까운 스크롤 영역의 기준선은 그 바깥 조상만 움직입니다.
         let origin = edge.start(scrollport) - axis_offset(&metadata.scroll_ancestors()[1..])?;
-        let threshold = if edge == RuntimeStickyEdge::Bottom {
+        let from_end = matches!(edge, RuntimeStickyEdge::Bottom | RuntimeStickyEdge::Right);
+        let threshold = if from_end {
             origin + edge.length(scrollport)
                 - sticky.edge_padding_css_px()
                 - sticky.edge_inset_css_px()
@@ -92,7 +93,7 @@ impl<'a> StickyMotion<'a> {
         let content_size = edge.length(parent) - before - after;
         let min_start = edge.start(parent) + before - parent_offset;
         let max_start = edge.start(parent) + edge.length(parent) - after - parent_offset - size;
-        let start = if edge == RuntimeStickyEdge::Bottom {
+        let start = if from_end {
             normal.min(threshold).max(min_start)
         } else {
             normal.max(threshold).min(max_start)
@@ -109,7 +110,7 @@ impl<'a> StickyMotion<'a> {
             return Err(RuntimeRenderError::InvalidScrollState);
         }
         let delta = match edge {
-            RuntimeStickyEdge::Left => StickyDelta { x: shift, y: 0. },
+            RuntimeStickyEdge::Left | RuntimeStickyEdge::Right => StickyDelta { x: shift, y: 0. },
             RuntimeStickyEdge::Top | RuntimeStickyEdge::Bottom => StickyDelta { x: 0., y: shift },
         };
         Ok(Self {
@@ -143,7 +144,7 @@ impl<'a> StickyMotion<'a> {
                 .get(&node)
                 .ok_or(RuntimeRenderError::InvalidScrollState)?;
             match root.edge {
-                RuntimeStickyEdge::Left => (root.start, frame.y(), None),
+                RuntimeStickyEdge::Left | RuntimeStickyEdge::Right => (root.start, frame.y(), None),
                 RuntimeStickyEdge::Top | RuntimeStickyEdge::Bottom => (frame.x(), root.start, None),
             }
         } else {

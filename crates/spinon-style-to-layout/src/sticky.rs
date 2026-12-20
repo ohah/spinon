@@ -7,6 +7,7 @@ pub enum StickyInset {
     Top(f32),
     Bottom(f32),
     Left(f32),
+    Right(f32),
 }
 
 /// 한쪽 경계만 선택하고, 거부한 속성 이름을 반환합니다.
@@ -22,6 +23,7 @@ pub fn sticky_inset(style: &ComputedElementStyle) -> Result<StickyInset, &'stati
         ),
         ("bottom", insets.bottom, StickyInset::Bottom),
         ("left", insets.left, StickyInset::Left),
+        ("right", insets.right, StickyInset::Right),
     ] {
         if style.layout_math_values.contains_key(name) {
             return Err(name);
@@ -36,9 +38,6 @@ pub fn sticky_inset(style: &ComputedElementStyle) -> Result<StickyInset, &'stati
             return Err(name);
         }
         selected = Some(edge(value));
-    }
-    if insets.right != Auto || style.layout_math_values.contains_key("right") {
-        return Err("right");
     }
     selected.ok_or("top")
 }

@@ -13,14 +13,14 @@ C12.5는 C12.4의 쌓임 순서와 C13.2의 스크롤 정보를 함께 사용한
 ## 허용 profile
 
 - `horizontal-tb`, LTR, Block root, 요소-only layout/paint tree.
-- 각 고정 블록의 계산값은 `position:sticky`이며 `top`, `bottom`, `left` 중 한쪽만 0 이상의 유한한 절대 길이여야 한다. 나머지 세 방향은 `auto`로 유지한다.
+- 각 고정 블록의 계산값은 `position:sticky`이며 `top`, `bottom`, `left`, `right` 중 한쪽만 0 이상의 유한한 절대 길이여야 한다. 나머지 세 방향은 `auto`로 유지한다.
 - sticky parent는 static 또는 relative Block containing block이며 sticky box는 in-flow layout frame을 유지한다. 부모의 used border/padding은 허용하며 하한은 부모 border-box가 아닌 content edge다. 선택한 축의 양 끝 두께, 합, 콘텐츠 크기는 finite·nonnegative여야 하고 content box가 sticky box보다 작거나 뒤집히면 fail closed한다.
-- 가장 가까운 스크롤 조상의 해당 축은 `auto` 또는 `scroll`이고 이동 범위가 양수여야 한다. 왼쪽은 `overflow-x`, 위아래는 `overflow-y`를 검사한다. 바깥 조상의 스크롤은 블록과 기준선을 함께 이동시킨다. 가장 가까운 조상의 스크롤은 블록의 정상 위치에만 반영한다.
-- sticky box는 `margin`, `padding`, border가 0이고 containing block과 scrollport 안에 들어갈 수 있는 크기여야 한다. 모든 coordinate, offset, used edge, sum과 result는 finite CSS px여야 한다.
+- 가장 가까운 스크롤 조상의 해당 축은 `auto` 또는 `scroll`이고 이동 범위가 양수여야 한다. 좌우는 `overflow-x`, 위아래는 `overflow-y`를 검사한다. 바깥 조상의 스크롤은 블록과 기준선을 함께 이동시킨다. 가장 가까운 조상의 스크롤은 블록의 정상 위치에만 반영한다.
+- 오른쪽 단독 고정에서만 `margin-left:auto`도 허용한다. 그 외 고정 상자의 여백과 패딩, 테두리는 0이어야 하며 containing block과 scrollport 안에 들어갈 수 있는 크기여야 한다. 모든 coordinate, offset, used edge, sum과 result는 finite CSS px여야 한다.
 - 자손을 표시하는 sticky는 너비와 높이가 양수여야 한다. sticky와 그 자손의 display는 block 또는 flow-root, 양 축 overflow는 visible 또는 clip으로 제한한다. 자손의 position은 static 또는 relative여야 한다. 텍스트, 별도의 스크롤 영역, 다른 sticky 안에 중첩한 sticky는 제외한다.
 - normal frame, containing-block frame, nearest scrollport, current `ScrollStateRevision`이 하나의 동일한 snapshot에 속해야 한다. 일부 box·clip·hit-test만 새 revision으로 게시하지 않는다.
 
-다른 writing mode/direction, inline/text/Grid/Flex/replaced/table/anonymous content, unsupported ancestor containing-block effect, transforms/contain/filter, unsupported CSS source/at-rule, 여러 방향 동시 지정 또는 `right`, percentage/`calc()`/negative inset, zero-range/no scroll owner, hidden/clip-only nearest ancestor는 성공 profile에서 거부한다. 입력을 거부할 때는 가능하면 `NodeId`, source, property와 actual computed value를 전달한다.
+다른 writing mode/direction, inline/text/Grid/Flex/replaced/table/anonymous content, unsupported ancestor containing-block effect, transforms/contain/filter, unsupported CSS source/at-rule, 여러 방향 동시 지정, percentage/`calc()`/negative inset, zero-range/no scroll owner, hidden/clip-only nearest ancestor는 성공 profile에서 거부한다. 입력을 거부할 때는 가능하면 `NodeId`, source, property와 actual computed value를 전달한다.
 
 ## 계산 및 scroll snapshot
 
@@ -60,9 +60,20 @@ limit = scrollport_x - farther_scroll_x + padding_left + left
 sticky_x = min(parent_content_right - width, max(normal_x, limit))
 ```
 
-자손과 내부 잘림에는 `sticky_x - normal_x`를 한 번만 더한다. 가로 범위가 없거나 부모 콘텐츠 또는 스크롤 영역보다 상자가 넓으면 `UnsupportedComputedValue`를 반환한다. 유효하지 않은 렌더 제약은 `InvalidScrollState`로 거부한다. [Rust 호스트 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/left.rs)에서 [Chrome 159의 16개 상태](../../tests/fixtures/css/references/c12-5-sticky-left.json)와 상자 112개, 입력 240곳, 실제 이동량과 원점 복귀를 확인했다.
+자손과 내부 잘림에는 `sticky_x - normal_x`를 한 번만 더한다. 가로 범위가 없거나 부모 콘텐츠 또는 스크롤 영역보다 상자가 넓으면 `UnsupportedComputedValue`를 반환한다. 유효하지 않은 렌더 제약은 `InvalidScrollState`로 거부한다. [Rust 호스트 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/horizontal.rs)에서 [Chrome 159의 16개 상태](../../tests/fixtures/css/references/c12-5-sticky-left.json)와 상자 112개, 입력 240곳, 실제 이동량과 원점 복귀를 확인했다.
 
 검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_left_fixture`는 기존 하단 함수와 같은 호스트와 제한 시간, 출력 버퍼를 받는다. 자손 검사 뒤 `spinonC125SetLeft()`로 스타일을 바꾸고 각 상태에서 바깥 x·y와 안쪽 x·y를 지정한다. 네 값이 누락되거나 실제 이동량, 좌표 또는 입력 대상이 다르면 레이아웃 오류를 반환한다. 성공 시 `left_matrix`와 `descendant_matrix`는 `passed`다. Android는 `spinon_c125_left`, iOS는 `--spinon-c125-left`를 기존 고정 장면 옵션과 함께 사용한다. [두 앱의 실행 기록](./evidence/c12-5-sticky-left-2026-12-20/README.md)에 최종 표면과 배경색 차이를 기록했다.
+
+### 오른쪽 고정
+
+[오른쪽 예제](../../tests/fixtures/css/c12/position-sticky-right.html)는 `right:8px`과 `margin-left:auto`를 사용한다. 배치가 정한 원래 x에서 왼쪽으로 보정하되 부모 콘텐츠의 왼쪽을 넘지 않는다. 바깥 스크롤의 이동량은 기준선에 한 번 적용한다. 아래 식에서 부모 콘텐츠 좌표와 일반 배치 좌표는 스크롤을 반영한 값이다.
+
+```text
+limit = scrollport_x + scrollport_width - farther_scroll_x - padding_right - right - width
+sticky_x = max(parent_content_left, min(normal_x, limit))
+```
+
+왼쪽과 같은 방식으로 자손과 내부 잘림을 옮긴다. [Chrome 관측](../../tests/fixtures/css/references/c12-5-sticky-right.json)의 고정 구간은 안쪽 가로 이동량 76부터 250까지다. 왼쪽 여백이 0인 경우도 허용하며 고정 길이로 비워 둔 양수 여백은 거부한다.
 
 ### 자손의 좌표와 잘림
 

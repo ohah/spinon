@@ -1,6 +1,6 @@
 # C12.5 왼쪽 고정의 경계
 
-[기존 계약 0082](../spec/internal/0082-c12-5-sticky-positioning.md)의 검증용 블록에 왼쪽 길이 하나만 주는 경우를 추가한다. 배치와 그리기는 선택한 축을 공유한다. [직접 자식 뒤의 패딩](c13-2-block-end-padding.md)을 포함해 안쪽 가로 스크롤 범위를 356px까지 보존한다. [비교 문서](../tests/fixtures/css/c12/position-sticky-left.html)와 [Chrome 159 관측](../tests/fixtures/css/references/c12-5-sticky-left.json)은 360×260, DPR 1에서 고정한다. 검증용 빌드의 [Rust 호스트 검사](../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/left.rs)에서 아래 16개 상태를 비교했다. 공개 CSS 지원은 미완료다.
+[기존 계약 0082](../spec/internal/0082-c12-5-sticky-positioning.md)의 검증용 블록에 왼쪽 길이 하나만 주는 경우를 추가한다. 배치와 그리기는 선택한 축을 공유한다. [직접 자식 뒤의 패딩](c13-2-block-end-padding.md)을 포함해 안쪽 가로 스크롤 범위를 356px까지 보존한다. [비교 문서](../tests/fixtures/css/c12/position-sticky-left.html)와 [Chrome 159 관측](../tests/fixtures/css/references/c12-5-sticky-left.json)은 360×260, DPR 1에서 고정한다. 검증용 빌드의 [Rust 호스트 검사](../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/horizontal.rs)에서 아래 16개 상태를 비교했다. 공개 CSS 지원은 미완료다.
 
 ## 모델
 

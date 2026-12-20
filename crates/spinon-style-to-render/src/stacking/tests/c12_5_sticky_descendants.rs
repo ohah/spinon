@@ -2,8 +2,8 @@ use super::{NodeId, RuntimeInputs, overflow_runtime_inputs_with_tags};
 use crate::StyleRenderError;
 use serde_json::Value;
 
-#[path = "c12_5_sticky_descendants/left.rs"]
-mod left;
+#[path = "c12_5_sticky_descendants/horizontal.rs"]
+mod horizontal;
 
 const ORACLE: &str =
     include_str!("../../../../../tests/fixtures/css/references/c12-5-sticky-descendants.json");

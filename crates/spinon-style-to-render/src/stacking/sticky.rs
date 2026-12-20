@@ -44,13 +44,16 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
     let inset = sticky_inset(style)
         .map_err(|property| unsupported(node, property, computed(style, property)))?;
 
-    let horizontal = matches!(inset, StickyInset::Left(_));
+    let horizontal = matches!(inset, StickyInset::Left(_) | StickyInset::Right(_));
     let margin = style.layout_spacing.margin;
+    // 오른쪽에 붙을 때 일반 배치가 채운 왼쪽 자동 여백은 줄어들 수 있습니다.
+    let auto_start =
+        matches!(inset, StickyInset::Right(_)) && margin.left == ComputedCssSpacingValue::Auto;
     let padding = style.layout_spacing.padding;
     if !is_zero(margin.top)
         || !is_zero(margin.right)
         || !is_zero(margin.bottom)
-        || !is_zero(margin.left)
+        || !(is_zero(margin.left) || auto_start)
         || !is_zero(padding.top)
         || !is_zero(padding.right)
         || !is_zero(padding.bottom)
@@ -211,6 +214,12 @@ pub(super) fn sticky_constraint_for_node<R: FallibleReserve>(
             used_edges.padding.left,
             value,
             "scrollport padding-left",
+        ),
+        StickyInset::Right(value) => (
+            RuntimeStickyEdge::Right,
+            used_edges.padding.right,
+            value,
+            "scrollport padding-right",
         ),
     };
     if !padding.is_finite() || padding < 0.0 {
