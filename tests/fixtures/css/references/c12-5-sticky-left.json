@@ -1,0 +1,89 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "points": [
+    [
+      42,
+      118
+    ],
+    [
+      41,
+      124
+    ],
+    [
+      85,
+      123
+    ],
+    [
+      113,
+      137
+    ],
+    [
+      114,
+      137
+    ],
+    [
+      84,
+      138
+    ],
+    [
+      129,
+      145
+    ],
+    [
+      130,
+      145
+    ],
+    [
+      141,
+      124
+    ],
+    [
+      142,
+      124
+    ],
+    [
+      27,
+      124
+    ],
+    [
+      28,
+      124
+    ],
+    [
+      46,
+      104
+    ],
+    [
+      94,
+      123
+    ],
+    [
+      85,
+      146
+    ]
+  ],
+  "viewport": [
+    360,
+    260,
+    1
+  ],
+  "htmlSha256": "32f586957b36f29070f2c3950aba0390b7f490c5079b1c22b4ef2bf984f58851",
+  "states": [
+    {"frames": {"child": [94, 118, 72, 20], "grandchild": [136, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [82, 118, 300, 176], "section-after": [34, 294, 600, 132], "sibling": [94, 138, 88, 8], "sticky": [94, 118, 100, 28]}, "hits": ["inner-content", "inner-content", "section", "child", "child", "section", "sibling", "sibling", "grandchild", "grandchild", "inner", "inner", "before-section", "child", "section"], "offsets": [0, 0, 0, 0]},
+    {"frames": {"child": [43, 118, 72, 20], "grandchild": [85, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [31, 118, 300, 176], "section-after": [-17, 294, 600, 132], "sibling": [43, 138, 88, 8], "sticky": [43, 118, 100, 28]}, "hits": ["section", "section", "grandchild", "grandchild", "grandchild", "sibling", "sibling", "sibling", "sticky", "sticky", "inner", "inner-content", "before-section", "grandchild", "section"], "offsets": [0, 0, 51, 0]},
+    {"frames": {"child": [42, 118, 72, 20], "grandchild": [84, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [30, 118, 300, 176], "section-after": [-18, 294, 600, 132], "sibling": [42, 138, 88, 8], "sticky": [42, 118, 100, 28]}, "hits": ["child", "section", "grandchild", "grandchild", "sticky", "sibling", "sibling", "sticky", "sticky", "section", "inner", "inner-content", "before-section", "grandchild", "section"], "offsets": [0, 0, 52, 0]},
+    {"frames": {"child": [42, 118, 72, 20], "grandchild": [84, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [29, 118, 300, 176], "section-after": [-19, 294, 600, 132], "sibling": [42, 138, 88, 8], "sticky": [42, 118, 100, 28]}, "hits": ["child", "section", "grandchild", "grandchild", "sticky", "sibling", "sibling", "sticky", "sticky", "section", "inner", "inner-content", "before-section", "grandchild", "section"], "offsets": [0, 0, 53, 0]},
+    {"frames": {"child": [42, 118, 72, 20], "grandchild": [84, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [-30, 118, 300, 176], "section-after": [-78, 294, 600, 132], "sibling": [42, 138, 88, 8], "sticky": [42, 118, 100, 28]}, "hits": ["child", "section", "grandchild", "grandchild", "sticky", "sibling", "sibling", "sticky", "sticky", "section", "inner", "section", "before-section", "grandchild", "section"], "offsets": [0, 0, 112, 0]},
+    {"frames": {"child": [26, 118, 72, 20], "grandchild": [68, 122, 50, 22], "inner": [10, 74, 260, 148], "section": [-46, 118, 300, 176], "section-after": [-94, 294, 600, 132], "sibling": [26, 138, 88, 8], "sticky": [26, 118, 100, 28]}, "hits": ["child", "child", "grandchild", "sticky", "sticky", "sibling", "section", "section", "section", "section", "child", "child", "before-section", "grandchild", "section"], "offsets": [16, 0, 112, 0]},
+    {"frames": {"child": [42, 96, 72, 20], "grandchild": [84, 100, 50, 22], "inner": [26, 64, 260, 148], "section": [-30, 96, 300, 176], "section-after": [-78, 272, 600, 132], "sibling": [42, 116, 88, 8], "sticky": [42, 96, 100, 28]}, "hits": ["sibling", "section", "sibling", "section", "section", "section", "section", "section", "section", "section", "inner", "section", "child", "sibling", "section"], "offsets": [0, 10, 112, 12]},
+    {"frames": {"child": [26, 96, 72, 20], "grandchild": [68, 100, 50, 22], "inner": [10, 64, 260, 148], "section": [-46, 96, 300, 176], "section-after": [-94, 272, 600, 132], "sibling": [26, 116, 88, 8], "sticky": [26, 96, 100, 28]}, "hits": ["sibling", "section", "sibling", "section", "section", "section", "section", "section", "section", "section", "section", "section", "child", "sibling", "section"], "offsets": [16, 10, 112, 12]},
+    {"frames": {"child": [42, 118, 72, 20], "grandchild": [84, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [-143, 118, 300, 176], "section-after": [-191, 294, 600, 132], "sibling": [42, 138, 88, 8], "sticky": [42, 118, 100, 28]}, "hits": ["child", "section", "grandchild", "grandchild", "sticky", "sibling", "sibling", "sticky", "sticky", "section", "inner", "section", "before-section", "grandchild", "section"], "offsets": [0, 0, 225, 0]},
+    {"frames": {"child": [42, 118, 72, 20], "grandchild": [84, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [-144, 118, 300, 176], "section-after": [-192, 294, 600, 132], "sibling": [42, 138, 88, 8], "sticky": [42, 118, 100, 28]}, "hits": ["child", "section", "grandchild", "grandchild", "sticky", "sibling", "sibling", "sticky", "sticky", "section", "inner", "section", "before-section", "grandchild", "section"], "offsets": [0, 0, 226, 0]},
+    {"frames": {"child": [41, 118, 72, 20], "grandchild": [83, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [-145, 118, 300, 176], "section-after": [-193, 294, 600, 132], "sibling": [41, 138, 88, 8], "sticky": [41, 118, 100, 28]}, "hits": ["child", "child", "grandchild", "sticky", "sticky", "sibling", "sticky", "sticky", "section", "section", "inner", "section", "before-section", "grandchild", "section"], "offsets": [0, 0, 227, 0]},
+    {"frames": {"child": [10, 118, 72, 20], "grandchild": [52, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [-176, 118, 300, 176], "section-after": [-224, 294, 600, 132], "sibling": [10, 138, 88, 8], "sticky": [10, 118, 100, 28]}, "hits": ["child", "child", "sticky", "section", "section", "sibling", "inner-content", "inner-content", "inner-content", "inner-content", "inner", "child", "before-section", "sticky", "section"], "offsets": [0, 0, 258, 0]},
+    {"frames": {"child": [-84, 118, 72, 20], "grandchild": [-42, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [-270, 118, 300, 176], "section-after": [-318, 294, 600, 132], "sibling": [-84, 138, 88, 8], "sticky": [-84, 118, 100, 28]}, "hits": ["inner-content", "inner-content", "inner-content", "inner-content", "inner-content", "inner-content", "inner-content", "inner-content", "inner-content", "inner-content", "inner", "section", "before-section", "inner-content", "inner-content"], "offsets": [0, 0, 352, 0]},
+    {"frames": {"child": [42, 118, 72, 20], "grandchild": [84, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [30, 118, 300, 176], "section-after": [-18, 294, 600, 132], "sibling": [42, 138, 88, 8], "sticky": [42, 118, 100, 28]}, "hits": ["child", "section", "grandchild", "grandchild", "sticky", "sibling", "sibling", "sticky", "sticky", "section", "inner", "inner-content", "before-section", "grandchild", "section"], "offsets": [0, 0, 52, 0]},
+    {"frames": {"child": [94, 118, 72, 20], "grandchild": [136, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [82, 118, 300, 176], "section-after": [34, 294, 600, 132], "sibling": [94, 138, 88, 8], "sticky": [94, 118, 100, 28]}, "hits": ["inner-content", "inner-content", "section", "child", "child", "section", "sibling", "sibling", "grandchild", "grandchild", "inner", "inner", "before-section", "child", "section"], "offsets": [0, 0, 0, 0]},
+    {"frames": {"child": [42, 118, 72, 20], "grandchild": [84, 122, 50, 22], "inner": [26, 74, 260, 148], "section": [-30, 118, 300, 176], "section-after": [-78, 294, 600, 132], "sibling": [42, 138, 88, 8], "sticky": [42, 118, 100, 28]}, "hits": ["child", "section", "grandchild", "grandchild", "sticky", "sibling", "sibling", "sticky", "sticky", "section", "inner", "section", "before-section", "grandchild", "section"], "offsets": [0, 0, 112, 0]}
+  ]
+}
