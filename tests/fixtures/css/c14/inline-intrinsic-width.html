@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; align-items:flex-start; width:304px; gap:12px; background-color:white; margin-bottom:12px; }
+    .block { width:304px; background-color:white; margin-bottom:12px; }
+    .label { display:block; box-sizing:border-box; font-family:sans-serif; font-size:16px; font-weight:400; line-height:24px; text-align:start; color:#142a46; padding:4px 8px; border:2px solid #244878; background-color:#90dbc7; }
+    button.label { background-color:#a7d6ff; }
+    .mark { width:18px; height:18px; background-color:#ffad52; }
+    .min { width:min-content; }
+    .max { width:max-content; }
+    .fit { width:fit-content; }
+    .narrow { width:96px; }
+    .wide { width:240px; }
+    .accent { color:#a21848; }
+    .hidden { display:none; }
+    .label strong, .label b { font-weight:400; }
+    .label em, .label i { font-style:normal; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="row"><button class="label max" id="first">H<span class="accent" style="font-size:12px">HH</span> HH</button><div class="mark"></div></div>
+  <div class="row"><div class="label min">H<span>H<b>H</b></span> HH HH</div><button class="label min">HHH HH HH</button><div class="mark"></div></div>
+  <div class="row"><button class="label max"><strong>HHH</strong> <span class="accent">H<em>H</em></span> HH</button><div class="mark"></div></div>
+  <div class="row"><div class="label max">HHH HH HH</div><div class="mark"></div></div>
+  <div class="block narrow"><button class="label fit">H<i>HH</i> <span>HH</span> HH</button></div>
+  <div class="block wide"><button class="label">HHH <span>HH <b class="hidden">Hidden</b>HH</span></button></div>
+  <div class="row"><button class="label max">저<span>장</span></button><div class="label max">저장</div><div class="mark"></div></div>
+  <div class="row"><button class="label max"><span>다시 <strong>열기</strong></span></button><button class="label">취<i>소</i></button><div class="mark"></div></div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

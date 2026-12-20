@@ -1,0 +1,110 @@
+C14.12 · 인라인 문단의 내재 너비
+기준 커밋 be3e997fca6a179fa7ca9536f37e5a6fe59d95e6
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.22s
+cargo test --locked -p spinon-runtime --lib --message-format=json -- flex_tests root_html_flex text_paragraph root_html_default_render root_html_text inline_text --test-threads=2
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_width::inline_intrinsic_width_keeps_same_font_color_boundaries ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_width::inline_intrinsic_width_moves_siblings_and_hit_targets ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_width::inline_intrinsic_width_rejects_conflicting_sources_in_one_glyph ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_width::inline_intrinsic_width_requires_a_single_visible_paragraph ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::inline_width::inline_intrinsic_width_measures_each_wrapped_line ... ok
+test result: ok. 121 passed; 0 failed; 0 ignored; 0 measured; 434 filtered out; finished in 246.29s
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style -p spinon-render -p spinon-text-layout --lib -- --test-threads=2
+test result: ok. 626 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+test result: ok. 125 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 315 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+test result: ok. 501 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.33s
+test result: ok. 103 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+cargo check --locked -p spinon-runtime --features c11-4-grid-track-sizing-fixture-test
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.79s
+node --test --test-concurrency=1 tools/css-reference/flex-*.test.mjs tools/css-reference/image-*.test.mjs tools/css-reference/grid-image-percent.test.mjs tools/css-reference/text-intrinsic-width.test.mjs tools/css-reference/inline-intrinsic-width.test.mjs
+ℹ tests 153
+ℹ suites 0
+ℹ pass 153
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25272.177167
+
+수정 전 비교
+32개 단위 48그룹 중 36그룹에서 내재 너비 거절, 나머지 384개에서 16개 불일치
+0 [68.0, 84.0] -> [52.0, 84.0] [48.0, 32.0, 32.0]
+같은 글꼴과 다른 색을 쓴 문단의 그리기 오류 · root_html_default_render_mixed_run_color
+
+node tools/css-reference/verify-text-intrinsic-width.mjs
+Chrome 159 · 두 상태의 상자 26 개 · 크기와 줄 배치 1536 개
+
+node tools/css-reference/verify-inline-intrinsic-width.mjs
+Chrome 159 · 두 상태의 상자 26 개 · 크기와 줄 배치 1536 개
+
+Chrome의 각 상태 및 모바일 전체 화면은 별도 페이지와 기기 캡처를 비교했다.
+
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test --lib -- grid_nested_replaced_intrinsic_tests grid_image_ratio_oracle_tests --test-threads=1
+test grid_image_ratio_oracle_tests::authored_ratio_constraints_are_rejected_without_a_track_sizing_grid ... ok
+test grid_image_ratio_oracle_tests::border_box_ratio_transfer_keeps_preferred_size_in_border_box_coordinates ... ok
+test grid_image_ratio_oracle_tests::chrome155_image_transferred_size_suggestions_match_in_both_grid_axes ... ok
+test grid_image_ratio_oracle_tests::content_box_ratio_transfer_adds_padding_and_border_after_conversion ... ok
+test grid_image_ratio_oracle_tests::non_replaced_items_keep_their_min_content_suggestion_instead_of_transfer ... ok
+test grid_image_ratio_oracle_tests::transferred_size_input_is_clamped_by_fixed_tracks_in_the_opposite_axis ... ok
+test grid_nested_replaced_intrinsic_tests::nested_grid_text_and_replaced_contributions_match_chrome_oracle ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 672 filtered out; finished in 0.02s
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치
+Android 공유 라이브러리와 iOS 실행 파일에서 검사용 HTML, 변경 코드, 기준 JSON 두 개, 검사 함수 미검출
+런타임 검사 실행 파일에서 검사용 HTML, JSON 두 개, 검사 함수 검출
+
+initial android
+설치한 APK SHA-256 9cd1811e5114e0a525c00af5c5d9dce82dbf1250c8a690d7a6e394afd6410f9c
+SDK XML 버전과 compile SDK 37.2 경고
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=29 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=29 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x519 runtime_image_count=0 image_draw_count=0 runtime_text_count=12 glyph_batch_draw_count=12
+
+initial ios
+설치한 실행 파일 SHA-256 f57d4b6b8d7d2f57545b47d5222ef1978ac129f0b346d2b6dbae500fb9467bb2
+RawWindowMetalLayer 관련 심벌 중복 경고 4건
+동일한 이름과 시각의 디버그 맵 객체 건너뜀 경고 8건
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=29 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=29 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x514 runtime_image_count=0 image_draw_count=0 runtime_text_count=12 glyph_batch_draw_count=12
+
+changed android
+설치한 APK SHA-256 e09ce96eac6ecde5c2c23f6bf72da1cda260a50385013e186e71e5b1bdf1e130
+SDK XML 버전과 compile SDK 37.2 경고
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=29 generation=2 document_revision=3 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=29 environment_revision=0 document_revision=3 render_tree_revision=3 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x520 runtime_image_count=0 image_draw_count=0 runtime_text_count=12 glyph_batch_draw_count=12
+
+changed ios
+설치한 실행 파일 SHA-256 fbd28ce23c3db41c7c1eebaf2fedb2082ff89585e843491fdbc282e32feb2432
+RawWindowMetalLayer 관련 심벌 중복 경고 4건
+동일한 이름과 시각의 디버그 맵 객체 건너뜀 경고 8건
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=29 generation=2 document_revision=3 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=29 environment_revision=0 document_revision=3 render_tree_revision=3 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x514 runtime_image_count=0 image_draw_count=0 runtime_text_count=12 glyph_batch_draw_count=12
+
+stock android
+설치한 APK SHA-256 096b01ef63db731c6aec37ab4246ea9c5a197ba99474d065c3b6fec1e31ddbda
+SDK XML 버전과 compile SDK 37.2 경고
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=3 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=3 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x40 runtime_image_count=0 image_draw_count=0 runtime_text_count=1 glyph_batch_draw_count=1
+
+stock ios
+설치한 실행 파일 SHA-256 fbd28ce23c3db41c7c1eebaf2fedb2082ff89585e843491fdbc282e32feb2432
+RawWindowMetalLayer 관련 심벌 중복 경고 4건
+동일한 이름과 시각의 디버그 맵 객체 건너뜀 경고 8건
+SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=3 generation=2 document_revision=2 environment_revision=0
+SPINON_C0410_DRAW status=0 presented boxes=3 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x35 runtime_image_count=0 image_draw_count=0 runtime_text_count=1 glyph_batch_draw_count=1
+
+별도 사본에서 오류 검출 확인
+mutant-bundle · AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+mutant-chrome · AssertionError [ERR_ASSERTION]: {"actual":108,"expected":124}
+mutant-color · AssertionError [ERR_ASSERTION]: 강조 글자 수 오류
+mutant-count · AssertionError [ERR_ASSERTION]: The input did not match the regular expression /runtime_text_count=12 glyph_batch_draw_count=
+mutant-duplicate · AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+mutant-input · AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+mutant-origin · AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+mutant-revision · AssertionError [ERR_ASSERTION]: The input did not match the regular expression / document_revision=3 render_tree_revision=3 /
+mutant-stale · AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:

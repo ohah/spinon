@@ -4,7 +4,7 @@ use super::{
 };
 use spinon_layout::LayoutDimension;
 
-/// 기본 HTML의 직접 텍스트만 측정한다. 복합 내용은 아직 한 문단으로 취급할 수 없다.
+/// 블록과 버튼에 적용할 내재 너비만 정한다. 글자 크기와 줄바꿈은 문단 조판기가 계산한다.
 pub(super) fn project_width(
     snapshot: &HostDocumentSnapshot,
     handle: HostNodeHandle,
@@ -33,12 +33,41 @@ pub(super) fn project_width(
         MinContent | MaxContent | FitContent => style.width,
         _ => return None,
     };
+    single_text_flow(snapshot, handle, styles).then_some(width)
+}
+
+/// 태그 종류와 중첩 깊이는 문단 수집기가 검사한다. 여기서는 보이는 블록 자식과
+/// 접히는 공백만 있는 문단을 제외한다. 인라인 경계가 줄바꿈 기회를 추가하지 않는다.
+fn single_text_flow(
+    snapshot: &HostDocumentSnapshot,
+    owner: HostNodeHandle,
+    styles: &BTreeMap<NodeId, LayoutStyle>,
+) -> bool {
+    let mut pending = Vec::new();
     let mut visible = false;
-    for child in snapshot.children(handle)? {
-        let HostNodeKind::Text(text) = snapshot.node(child)?.kind() else {
-            return None;
+    let mut current = owner;
+    loop {
+        let Some(children) = snapshot.children(current) else {
+            return false;
         };
-        visible |= !text.is_only_collapsible_html_whitespace();
+        for child in children {
+            match snapshot.node(child).map(|n| n.kind()) {
+                Some(HostNodeKind::Text(text)) => {
+                    visible |= !text.is_only_collapsible_html_whitespace();
+                }
+                Some(HostNodeKind::Element(_)) => {
+                    match styles.get(&child.id()).map(|s| s.display) {
+                        Some(LayoutDisplay::Inline) => pending.push(child),
+                        Some(LayoutDisplay::None) => {}
+                        _ => return false,
+                    }
+                }
+                None => return false,
+            }
+        }
+        let Some(next) = pending.pop() else {
+            return visible;
+        };
+        current = next;
     }
-    visible.then_some(width)
 }

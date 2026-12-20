@@ -38,6 +38,8 @@ mod image_sampling;
 mod images;
 #[path = "flex_tests/inline_png_cache.rs"]
 mod inline_png_cache;
+#[path = "flex_tests/inline_width.rs"]
+mod inline_width;
 #[path = "flex_tests/intrinsic_width.rs"]
 mod intrinsic_width;
 #[path = "flex_tests/nested.rs"]

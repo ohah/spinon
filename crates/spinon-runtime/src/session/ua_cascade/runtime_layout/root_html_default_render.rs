@@ -516,19 +516,30 @@ fn append_segment_glyphs(
             None,
         ));
     }
-    let run_colors = layout
-        .runs
-        .iter()
-        .map(|run| run_color(owner, run.sources.as_slice(), style_colors))
-        .collect::<Result<Vec<_>, _>>()?;
     for glyph in &raster.glyphs {
-        if glyph.run_index >= run_colors.len() {
+        let shaped = layout
+            .runs
+            .get(glyph.run_index)
+            .and_then(|run| run.glyphs.get(glyph.glyph_index))
+            .ok_or_else(|| {
+                layout_failure(
+                    "root_html_default_render_glyph_run_missing",
+                    Some(owner.get()),
+                    None,
+                )
+            })?;
+        if shaped.id != glyph.glyph_id
+            || shaped.cluster_text_range != glyph.cluster_text_range
+            || shaped.sources != glyph.sources
+        {
             return Err(layout_failure(
-                "root_html_default_render_glyph_run_missing",
+                "root_html_default_render_glyph_source_mismatch",
                 Some(owner.get()),
                 None,
             ));
         }
+        // 같은 글꼴로 조판한 구간 안에서도 글자마다 색상 소유자가 달라질 수 있다.
+        let color = glyph_color(owner, &glyph.sources, style_colors)?;
         let Some(bitmap) = glyph.bitmap.as_ref() else {
             continue;
         };
@@ -556,12 +567,12 @@ fn append_segment_glyphs(
             )
         })?;
         pending.glyphs.push(rendered);
-        pending.colors.push(run_colors[glyph.run_index]);
+        pending.colors.push(color);
     }
     Ok(())
 }
 
-fn run_color(
+fn glyph_color(
     owner: NodeId,
     sources: &[TextSourceRange],
     style_colors: &BTreeMap<NodeId, RuntimeSrgbColor>,

@@ -19,18 +19,27 @@ const CASES: &str = include_str!(concat!(
 
 #[test]
 fn text_intrinsic_width_moves_siblings_and_hit_targets() {
-    let scene: Value = serde_json::from_str(SCENE).unwrap();
+    compare_scene(HTML, SCENE, "width:min-content", "width:max-content");
+}
+
+pub(super) fn compare_scene(html: &str, scene: &str, before: &str, after: &str) {
+    let scene: Value = serde_json::from_str(scene).unwrap();
     for state in ["initial", "changed", "initial"] {
         let html = if state == "initial" {
-            HTML.to_owned()
+            html.to_owned()
         } else {
-            HTML.replace("style=\"width:min-content\"", "style=\"width:max-content\"")
+            let from = format!("style=\"{before}\"");
+            assert_eq!(html.matches(&from).count(), 1);
+            html.replace(&from, &format!("style=\"{after}\""))
         };
         let (doc, root, styles, mut input) = prepared_html(&html, 780.);
         for p in input.paragraph_styles.values_mut() {
             if p.font_family == "Ahem" {
                 p.font_family = "Ahem, \"Noto Sans KR\"".into();
             }
+        }
+        for run in input.inline_run_styles.values_mut() {
+            run.font_family = "Ahem, \"Noto Sans KR\"".into();
         }
         let viewport = styles.viewport;
         let out = spinon_style_to_layout::compute_root_html_layout_with_resources(
@@ -45,8 +54,8 @@ fn text_intrinsic_width_moves_siblings_and_hit_targets() {
             CurrentLayoutInputs::for_host_document(&doc, StyleRevision::INITIAL, viewport);
         let rendered = build_runtime_render_snapshot(&doc, root, &out, current).unwrap();
         let rendered = super::super::attach(&doc, root, &out, &input, None, rendered).unwrap();
-        let boxes=rendered.boxes().iter().filter(|b| {
-            let node=doc.node(input.node_handles[&b.node_id()]).unwrap();
+        let boxes = rendered.boxes().iter().filter(|b| {
+            let node = doc.node(input.node_handles[&b.node_id()]).unwrap();
             matches!(node.kind(), HostNodeKind::Element(e) if matches!(e.local_name(),"div"|"button"))
         }).collect::<Vec<_>>();
         let reference = scene[state].as_array().unwrap();
@@ -77,6 +86,23 @@ fn text_intrinsic_width_moves_siblings_and_hit_targets() {
                     .map(|g| g.baseline_y_px())
                     .collect::<std::collections::BTreeSet<_>>();
                 assert_eq!(baselines.len(), lines.len(), "{state} {i}");
+                if !input.inline_run_styles.is_empty() && matches!(i, 1 | 8) {
+                    let glyphs = text.glyphs();
+                    let accent = spinon_render::RuntimeSrgbColor::new(
+                        162. / 255.,
+                        24. / 255.,
+                        72. / 255.,
+                        1.,
+                    )
+                    .unwrap();
+                    let colors = text.glyph_colors().unwrap();
+                    assert_eq!(colors.len(), glyphs.len());
+                    assert_eq!(colors.len(), if i == 1 { 5 } else { 7 });
+                    let expected = if i == 1 { 1..3 } else { 3..5 };
+                    for (index, color) in colors.iter().enumerate() {
+                        assert_eq!(color == &accent, expected.contains(&index));
+                    }
+                }
                 let id = rendered
                     .hit_test_css_point(
                         expected[0] + expected[2] - 1.,
@@ -90,13 +116,14 @@ fn text_intrinsic_width_moves_siblings_and_hit_targets() {
     }
 }
 
-fn example(items: &[Value]) -> String {
-    let mut html = HTML.split_once("<body>").unwrap().0.to_owned() + "<body>";
+fn example(template: &str, items: &[Value]) -> String {
+    let mut html = template.split_once("<body>").unwrap().0.to_owned() + "<body>";
     for opt in items {
         let tag = opt["tag"].as_str().unwrap();
         let width = opt["width"].as_str().unwrap();
         let parent = opt["parent"].as_u64().unwrap();
-        let more = opt["style"].as_str().unwrap();
+        let more = opt["style"].as_str().unwrap_or_default();
+        let content = opt["markup"].as_str().unwrap_or("HHH HH HH");
         let (class, direction) = match opt["layout"].as_str().unwrap() {
             "block" => ("block", ""),
             "flex" => ("row", ""),
@@ -106,22 +133,29 @@ fn example(items: &[Value]) -> String {
             "row-reverse" => ("row", ";flex-direction:row-reverse"),
             _ => unreachable!(),
         };
-        html.push_str(&format!(r#"<div class="{class}" style="width:{parent}px{direction}"><{tag} class="label" style="width:{width};{more}">HHH HH HH</{tag}></div>"#));
+        html.push_str(&format!(r#"<div class="{class}" style="width:{parent}px{direction}"><{tag} class="label" style="width:{width};{more}">{content}</{tag}></div>"#));
     }
     html + "<main id=\"app\">Spinon 루트 HTML</main></body></html>"
 }
 
 #[test]
 fn text_intrinsic_width_measures_each_wrapped_line() {
-    let cases: Vec<Value> = serde_json::from_str(CASES).unwrap();
+    compare_lines(HTML, CASES);
+}
+
+pub(super) fn compare_lines(template: &str, reference: &str) {
+    let cases: Vec<Value> = serde_json::from_str(reference).unwrap();
     assert_eq!(cases.len(), 1536);
     let mut errors = Vec::new();
     for (group, items) in cases.chunks(32).enumerate() {
-        let html = example(items);
-        let (doc, root, styles, input) = prepared_html(&html, 5000.);
+        let html = example(template, items);
+        let (doc, root, styles, mut input) = prepared_html(&html, 5000.);
+        for run in input.inline_run_styles.values_mut() {
+            run.font_family = "Ahem".into();
+        }
         let viewport = styles.viewport;
-        let labels=styles.elements.iter().filter_map(|s|{
-            let node=doc.node(input.node_handles[&s.node_id])?;
+        let labels = styles.elements.iter().filter_map(|s| {
+            let node = doc.node(input.node_handles[&s.node_id])?;
             matches!(node.kind(), HostNodeKind::Element(e) if e.local_name()=="div" || e.local_name()=="button").then_some(s.node_id)
         }).skip(1).step_by(2).collect::<Vec<_>>();
         assert_eq!(labels.len(), items.len());
@@ -151,10 +185,10 @@ fn text_intrinsic_width_measures_each_wrapped_line() {
                 .zip(expected)
                 .any(|(a, b)| (a - b).abs() > 0.5)
                 || widths.len() != reference.len()
-                || widths
-                    .iter()
-                    .zip(reference)
-                    .any(|(w, l)| (*w - l[2].as_f64().unwrap() as f32).abs() > 0.5)
+                || widths.iter().zip(reference).any(|(w, l)| {
+                    (*w - l.as_array().unwrap().last().unwrap().as_f64().unwrap() as f32).abs()
+                        > 0.5
+                })
             {
                 errors.push(format!(
                     "{} {expected:?} -> {actual:?} {widths:?}",
@@ -170,7 +204,10 @@ fn text_intrinsic_width_measures_each_wrapped_line() {
 fn text_intrinsic_width_rejects_missing_paragraphs_and_unhandled_sizes() {
     for (content, sizes) in [
         (" ", "width:min-content"),
-        ("A<span>B</span>", "width:max-content"),
+        (
+            "A<span style=\"display:block\">B</span>",
+            "width:max-content",
+        ),
         ("A", "width:max-content;height:min-content"),
         ("A", "width:fit-content(42px)"),
     ] {
