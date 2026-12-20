@@ -51,7 +51,7 @@ pub(crate) use self::intrinsic_measurements::{
 #[repr(align(8))]
 struct CalcOwner {
     value: LayoutCssMathValue,
-    image_limit: bool,
+    image_dimension: bool,
 }
 
 struct Node {
@@ -93,7 +93,13 @@ impl Node {
         };
         // Taffy는 두 축이 지정된 경우에도 제한을 반대 축에 전이한다.
         // 기본 HTML 이미지만 직접 계산하고 Grid 트랙 측정에는 비율을 남긴다.
-        if defer || image.has_html_size_limits {
+        // 계산 결과가 테두리와 안쪽 여백의 합보다 작으면 외곽 크기를 먼저 확정한다.
+        let needs_border_box = image.root_html_image
+            && image.style.box_sizing == crate::LayoutBoxSizing::BorderBox
+            && [image.style.width, image.style.height]
+                .into_iter()
+                .any(|axis| matches!(axis, crate::LayoutDimension::Calc(_)));
+        if defer || image.has_html_size_limits || needs_border_box {
             self.style.disable_aspect_ratio();
         }
     }
@@ -184,14 +190,18 @@ impl CalcLayoutTree {
         let text_intrinsic_layouts = RefCell::new(HashMap::new());
         let mut calc_owners = BTreeMap::<LayoutCalcId, Arc<CalcOwner>>::new();
         for value in &input.css_math {
-            use crate::LayoutCssMathProperty::{MaxHeight, MaxWidth, MinHeight, MinWidth};
-            let image_limit = matches!(value.property, MinWidth | MinHeight | MaxWidth | MaxHeight)
-                && intrinsic.decoded_image(value.node_id);
+            use crate::LayoutCssMathProperty::{
+                Height, MaxHeight, MaxWidth, MinHeight, MinWidth, Width,
+            };
+            let image_dimension = matches!(
+                value.property,
+                Width | Height | MinWidth | MinHeight | MaxWidth | MaxHeight
+            ) && intrinsic.decoded_image(value.node_id);
             calc_owners.insert(
                 value.id,
                 Arc::new(CalcOwner {
                     value: value.clone(),
-                    image_limit,
+                    image_dimension,
                 }),
             );
         }
@@ -798,8 +808,8 @@ impl CalcLayoutTree {
                     let inherent_size = inputs.sizing_mode == SizingMode::InherentSize;
                     let parent_size = inputs.parent_size;
                     let replaced_sizing = tree.node(node_id).replaced_sizing.map(|mut image| {
-                        if image.has_html_size_limits {
-                            image.resolve_limits(&style, parent_size, |handle, basis| {
+                        if image.root_html_image {
+                            image.resolve_dimensions(&style, parent_size, |handle, basis| {
                                 tree.resolve_calc_value(handle, basis)
                             });
                         }
@@ -1084,7 +1094,7 @@ impl LayoutPartialTree for CalcLayoutTree {
         };
         match owner.value.resolve(basis) {
             // Flex가 비율을 반대 축에 적용하기 전에 이미지 자체 측정과 같은 단위를 쓴다.
-            Ok(value) if owner.image_limit => replaced_sizing::layout_unit(value),
+            Ok(value) if owner.image_dimension => replaced_sizing::layout_unit(value),
             Ok(value) => value,
             Err(reason) => {
                 self.record_error(owner.value.error(reason));

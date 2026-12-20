@@ -767,6 +767,13 @@ pub(super) fn project_styles(
             && root_html_direct_text_ratio_nodes.contains(&element.node_id);
         let supports_c11_4_aspect_ratio_minmax =
             options.aspect_ratio_minmax_node == Some(element.node_id);
+        if root_html_image
+            && !is_hidden_root_html_subtree_node
+            && (element.layout_math_values.contains_key("width")
+                || element.layout_math_values.contains_key("height"))
+        {
+            root_html_grid_images::require_decoded_image(node, intrinsic_sizes)?;
+        }
         if let Some(property) = unsupported_aspect_ratio_constraint(element)
             && !supports_grid_image_ratio_transfer
             && !supports_root_html_direct_text_ratio_minmax

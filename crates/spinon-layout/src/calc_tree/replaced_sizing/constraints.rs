@@ -10,12 +10,27 @@ use super::{
 impl super::ReplacedSizingInput {
     /// 부모 콘텐츠나 Grid 영역이 달라질 수 있어 측정마다 입력 사본에서만 계산한다.
     /// Taffy에 전달한 핸들을 그대로 사용해 노드와 속성에 연결된 식을 평가한다.
-    pub(in crate::calc_tree) fn resolve_limits(
+    pub(in crate::calc_tree) fn resolve_dimensions(
         &mut self,
         projected: &CompactTaffyStyle,
         parent: Size<Option<f32>>,
         resolve: impl Fn(*const (), f32) -> f32,
     ) {
+        let size = projected.size();
+        for (axis, value, basis) in [
+            (&mut self.style.width, size.width, parent.width),
+            (&mut self.style.height, size.height, parent.height),
+        ] {
+            // 미정인 축은 최소 콘텐츠 측정과 일반 측정의 처리가 다르므로 식을 남긴다.
+            if matches!(axis, LayoutDimension::Calc(_))
+                && let Some(size) = value.maybe_resolve(basis, &resolve)
+            {
+                *axis = LayoutDimension::Fixed(size);
+            }
+        }
+        if !self.has_html_size_limits {
+            return;
+        }
         let min = projected.min_size();
         let max = projected.max_size();
         for (bound, value, basis) in [

@@ -142,10 +142,10 @@ function verify(name) {
     byInput.delete(key(item));
   }
   assert.equal(byInput.size, 0);
-  if (name === 'image-percent-limits' || name === 'image-math-limits') {
+  if (name === 'image-percent-limits' || name === 'image-math-limits' || name === 'image-size-math') {
     const parents = JSON.parse(read('tests/fixtures/css/references/' + name + '-parents.json'));
     const inputs = parents.map(({ parent, style }) => [parent, style]);
-    assert.equal(new Set(inputs.map(v => JSON.stringify(v))).size, name === 'image-math-limits' ? 22 : 16);
+    assert.equal(new Set(inputs.map(v => JSON.stringify(v))).size, name === 'image-percent-limits' ? 16 : 22);
     assert.deepEqual(evaluate(measureParents, inputs), parents);
     console.log('부모 콘텐츠와 Grid 영역 기준', parents.length, '개 일치');
   }
@@ -214,6 +214,7 @@ try {
   verify('image-ratio-limits');
   verify('image-percent-limits');
   verify('image-math-limits');
+  verify('image-size-math');
   verifyChromeEdges();
 } finally {
   call('close');

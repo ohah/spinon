@@ -21,6 +21,7 @@ CSS intrinsic sizing과 replaced element sizing을 작은 비교 가능한 단�
 | C14.7 | [비율과 길이 제한](c14-7-image-ratio-limits.md)을 함께 적용한다. |
 | C14.8 | [백분율 제한](c14-8-image-percent-limits.md)에서 부모 크기가 알려지지 않은 축과 0인 축을 구분한다. |
 | C14.9 | [최소·최대 크기 계산식](c14-9-image-math-limits.md)의 백분율 기준과 비율을 반대 축에 적용하는 순서를 확인한다. |
+| C14.10 | [이미지 너비와 높이의 계산식](c14-10-image-size-math.md)을 부모 콘텐츠와 Grid 영역에 맞춰 평가한다. 미정인 높이와 0, 테두리의 최소 크기, 한 축과 두 축 지정을 구분한다. |
 
 상위 C14를 닫기 전에 확인할 작업이 남아 있다.
 

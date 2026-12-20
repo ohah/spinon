@@ -87,12 +87,13 @@ pub(super) fn automatic_height(style: LayoutStyle) -> bool {
         && style.aspect_ratio.is_none()
 }
 
-pub(super) fn simple_item(node: &LayoutNode, replaced: bool) -> bool {
+pub(super) fn simple_item(node: &LayoutNode, replaced: bool, decoded_image: bool) -> bool {
     node.style.display == LayoutDisplay::Block
         && node.children.is_empty()
         && (replaced || node.style.aspect_ratio.is_none())
         && [node.style.width, node.style.height].iter().all(|size| {
             matches!(size, LayoutDimension::Fixed(_) | LayoutDimension::Auto)
                 || (replaced && matches!(size, LayoutDimension::Percent(_)))
+                || (decoded_image && matches!(size, LayoutDimension::Calc(_)))
         })
 }

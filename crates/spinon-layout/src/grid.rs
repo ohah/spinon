@@ -1654,8 +1654,12 @@ pub(super) fn validate_grid_layout(
             };
             // 이미지의 자연 크기는 비율 행의 최소 높이에 관여하며, 한 축만
             // 지정한 경우 실제 크기 계산은 대체 요소의 기존 비율 규칙을 따릅니다.
-            let auto_cell =
-                flex_grid && flex_items::simple_item(child, intrinsic.contains(&child_id));
+            let auto_cell = flex_grid
+                && flex_items::simple_item(
+                    child,
+                    intrinsic.contains(&child_id),
+                    intrinsic.decoded_image(child_id),
+                );
             let image_cell = auto_cell && intrinsic.decoded_image(child_id);
             if flex_descendants.contains(&node.id)
                 && crate::flex_baseline::effective_baseline_kind(node.style, child.style).is_some()

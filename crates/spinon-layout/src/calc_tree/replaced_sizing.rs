@@ -100,7 +100,7 @@ pub(super) fn resolve_used_size(
     // 부모 크기 확정 전에는 크기 제한이 있는 이미지의 백분율도 자동으로 측정한다.
     // 최소 너비 기여분은 0 기준을 유지한다.
     // Taffy가 가용 공간을 바꿔 다시 측정할 수 있으므로 매 호출의 입력으로 판단한다.
-    if input.grid_item || style.aspect_ratio.is_some() || input.has_html_size_limits {
+    if input.root_html_image || input.grid_item || style.aspect_ratio.is_some() {
         for (size, parent, space, block) in [
             (
                 &mut style.width,
@@ -115,8 +115,17 @@ pub(super) fn resolve_used_size(
                 true,
             ),
         ] {
-            if matches!(size, LayoutDimension::Percent(_))
-                && parent.is_none()
+            if parent.is_some() {
+                continue;
+            }
+            if input.root_html_image && matches!(size, LayoutDimension::Calc(_)) {
+                *size = if space == AvailableSpace::MinContent && !block {
+                    LayoutDimension::Fixed(0.0)
+                } else {
+                    LayoutDimension::Auto
+                };
+            } else if matches!(size, LayoutDimension::Percent(_))
+                && (input.grid_item || style.aspect_ratio.is_some() || input.has_html_size_limits)
                 && (space != AvailableSpace::MinContent || block)
             {
                 *size = LayoutDimension::Auto;

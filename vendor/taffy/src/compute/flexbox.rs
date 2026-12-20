@@ -38,7 +38,7 @@ struct FlexItem {
     /// The raw size style of this item. Used to detect and resolve sizing
     /// keywords (`min-content`, `max-content`, `fit-content`, `fit-content(...)`, and `stretch`)
     size_style: Size<Dimension>,
-    /// 가로 Flex의 높이가 자식에서 결정되어 백분율 높이 제한의 기준이 되지 않는 경우.
+    /// 가로 Flex의 높이가 자식에서 결정되어 백분율 높이와 제한의 기준이 되지 않는 경우.
     indefinite_image_height_basis: bool,
     /// The minimum allowable size of this item
     min_size: Size<Option<f32>>,
@@ -923,13 +923,14 @@ fn generate_anonymous_flex_items(
                 Size::ZERO
             };
             // 중첩된 Flex 항목은 내용에서 얻은 높이를 다음 배치 때 알고 있어도
-            // 그 높이를 이미지의 백분율 제한에 다시 사용하면 순환한다.
+            // 그 높이를 이미지의 높이나 제한에 다시 사용하면 순환한다.
             let indefinite_image_height_basis = constants.is_row
                 && !constants.has_definite_cross_size
                 && child_style.is_replaced()
-                && (child_style.min_size().height.into_raw().uses_percentage()
+                && (child_style.size().height.into_raw().uses_percentage()
+                    || child_style.min_size().height.into_raw().uses_percentage()
                     || child_style.max_size().height.into_raw().uses_percentage());
-            let limit_basis = if indefinite_image_height_basis {
+            let item_resolution_size = if indefinite_image_height_basis {
                 percent_resolution_size.with_cross(constants.dir, None)
             } else {
                 percent_resolution_size
@@ -940,17 +941,17 @@ fn generate_anonymous_flex_items(
                 order: index as u32,
                 size: child_style
                     .size()
-                    .maybe_resolve(percent_resolution_size, |val, basis| tree.calc(val, basis))
+                    .maybe_resolve(item_resolution_size, |val, basis| tree.calc(val, basis))
                     .maybe_apply_aspect_ratio(aspect_ratio)
                     .maybe_add(box_sizing_adjustment),
                 size_style: child_style.size(),
                 min_size: child_style
                     .min_size()
-                    .maybe_resolve(limit_basis, |val, basis| tree.calc(val, basis))
+                    .maybe_resolve(item_resolution_size, |val, basis| tree.calc(val, basis))
                     .maybe_add(box_sizing_adjustment),
                 max_size: child_style
                     .max_size()
-                    .maybe_resolve(limit_basis, |val, basis| tree.calc(val, basis))
+                    .maybe_resolve(item_resolution_size, |val, basis| tree.calc(val, basis))
                     .maybe_add(box_sizing_adjustment),
                 aspect_ratio,
 
