@@ -81,6 +81,6 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 - [x] [아래쪽 고정](c12-5-sticky-bottom.md)의 시작·해제 지점과 부모 상단 경계를 [두 앱에서 비교했다](../spec/internal/evidence/c12-5-sticky-bottom-2026-12-20/README.md).
 - [x] [왼쪽 고정의 브라우저 기준](c12-5-sticky-left.md)을 정했다. [자동 검사](../tools/css-reference/c12-5-sticky-left-precomparison.test.mjs)에서 기준 입력, 좌표와 입력 대상을 대조한다.
 - [x] [왼쪽 고정](c12-5-sticky-left.md)의 가로 이동, 자손 잘림과 입력 대상을 Rust 호스트에서 비교했다.
-- [ ] 왼쪽 고정의 두 앱 실행과 표면 색을 확인한다.
+- [x] 왼쪽 고정의 [두 앱 실행과 표면 색](../spec/internal/evidence/c12-5-sticky-left-2026-12-20/README.md)을 확인했다.
 - [ ] 오른쪽 고정의 시작·해제 지점과 잘림을 비교한다.
 - [ ] 중첩 sticky 및 별도의 스크롤 영역을 만드는 자손은 미구현이다. C12.5 전체는 미완료로 유지한다.

@@ -96,4 +96,16 @@ globalThis.spinonC125SetBottom = function () {
   c125Nodes.section.insertBefore(spacer, c125Nodes.sticky);
   return { nodeCount: Object.keys(c125Nodes).length };
 };
+globalThis.spinonC125SetLeft = function () {
+  const setStyle = (id, style) => c125Nodes[id].setAttribute('style', 'box-sizing:border-box;' + style);
+  setStyle('outer-content', 'position:relative;width:540px;height:560px');
+  setStyle('inner-content', 'position:relative;width:600px;height:360px');
+  setStyle('section',
+    'position:relative;width:300px;height:176px;margin-left:48px;padding-left:10px;border-left:2px solid #333;padding-right:12px;border-right:2px solid #333;background-color:#f5f5f5');
+  setStyle('sticky', 'position:sticky;left:8px;width:100px;height:28px;background-color:#db3344');
+  setStyle('child', 'width:72px;height:20px;overflow:clip;background-color:#249b75');
+  setStyle('grandchild', 'position:relative;left:42px;top:4px;width:50px;height:22px;background-color:#3355dd');
+  setStyle('sibling', 'width:88px;height:8px;background-color:#ffb833');
+  return { nodeCount: Object.keys(c125Nodes).length };
+};
 ({ nodeCount: Object.keys(c125Nodes).length, stickyId: c125Nodes.sticky.id });

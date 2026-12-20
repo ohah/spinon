@@ -49,7 +49,7 @@ sticky_y = max(parent_content_top, min(normal_y, limit))
 
 배치와 그리기는 `sticky_inset`으로 방향과 값을 함께 검증한다. `RuntimeStickyConstraint::new`는 상단용이다. `RuntimeStickyConstraint::for_edge`는 `RuntimeStickyEdge`의 Top, Bottom, Left 중 하나와 해당 축의 부모 콘텐츠 시작·끝 거리, 스크롤 영역의 패딩과 고정 거리를 받는다. 검증 전용 접근자 `edge_padding_css_px()`와 `edge_inset_css_px()`는 선택한 쪽의 값을 반환한다. 기존 상단 전용 접근자를 대체한다. 유효하지 않은 조합은 해당 속성의 오류로 반환한다.
 
-검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단 장면 중 한 번에 하나만 지정한다.
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture`의 호스트 수명, 제한 시간, 버퍼와 오류 규칙은 형제 장면과 같다. 기존 자손 장면을 확인하고 [Chrome의 14개 상태](../../tests/fixtures/css/references/c12-5-sticky-bottom.json)를 모두 통과하면 `bottom_matrix`에 `passed`를 기록한다. [모바일 실행 기록](./evidence/c12-5-sticky-bottom-2026-12-20/README.md)에서 Android와 iOS의 실행 인자 및 표면 색을 확인할 수 있다. 자손, 형제, 하단, 왼쪽 장면 중 한 번에 하나만 지정한다.
 
 ### 왼쪽 고정
 
@@ -60,7 +60,9 @@ limit = scrollport_x - farther_scroll_x + padding_left + left
 sticky_x = min(parent_content_right - width, max(normal_x, limit))
 ```
 
-자손과 내부 잘림에는 `sticky_x - normal_x`를 한 번만 더한다. 가로 범위가 없거나 부모 콘텐츠 또는 스크롤 영역보다 상자가 넓으면 `UnsupportedComputedValue`를 반환한다. 유효하지 않은 렌더 제약은 `InvalidScrollState`로 거부한다. [Rust 호스트 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/left.rs)에서 [Chrome 159의 16개 상태](../../tests/fixtures/css/references/c12-5-sticky-left.json)와 상자 112개, 입력 240곳, 실제 이동량과 원점 복귀를 확인했다. 왼쪽 고정의 Android·iOS 검증은 남아 있다.
+자손과 내부 잘림에는 `sticky_x - normal_x`를 한 번만 더한다. 가로 범위가 없거나 부모 콘텐츠 또는 스크롤 영역보다 상자가 넓으면 `UnsupportedComputedValue`를 반환한다. 유효하지 않은 렌더 제약은 `InvalidScrollState`로 거부한다. [Rust 호스트 검사](../../crates/spinon-style-to-render/src/stacking/tests/c12_5_sticky_descendants/left.rs)에서 [Chrome 159의 16개 상태](../../tests/fixtures/css/references/c12-5-sticky-left.json)와 상자 112개, 입력 240곳, 실제 이동량과 원점 복귀를 확인했다.
+
+검증 전용 `spinon_runtime_gpu_host_eval_c12_5_sticky_left_fixture`는 기존 하단 함수와 같은 호스트와 제한 시간, 출력 버퍼를 받는다. 자손 검사 뒤 `spinonC125SetLeft()`로 스타일을 바꾸고 각 상태에서 바깥 x·y와 안쪽 x·y를 지정한다. 네 값이 누락되거나 실제 이동량, 좌표 또는 입력 대상이 다르면 레이아웃 오류를 반환한다. 성공 시 `left_matrix`와 `descendant_matrix`는 `passed`다. Android는 `spinon_c125_left`, iOS는 `--spinon-c125-left`를 기존 고정 장면 옵션과 함께 사용한다. [두 앱의 실행 기록](./evidence/c12-5-sticky-left-2026-12-20/README.md)에 최종 표면과 배경색 차이를 기록했다.
 
 ### 자손의 좌표와 잘림
 

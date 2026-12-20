@@ -14,6 +14,9 @@ const SIBLINGS: &str =
 const BOTTOM: &str =
     include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-bottom.json");
 
+const LEFT: &str =
+    include_str!("../../../../../../tests/fixtures/css/references/c12-5-sticky-left.json");
+
 type Failure = (i32, String);
 
 fn invalid() -> Failure {
@@ -31,6 +34,30 @@ fn number(value: &Value) -> Result<f32, Failure> {
         .ok_or_else(invalid)
 }
 
+#[derive(Clone, Copy)]
+enum Axes {
+    Vertical,
+    Both,
+}
+
+impl Axes {
+    fn offsets(self, state: &Value) -> Result<[f32; 4], Failure> {
+        match self {
+            Self::Vertical if state.get("offsets").is_none() => {
+                Ok([0., number(&state["outer"])?, 0., number(&state["inner"])?])
+            }
+            Self::Both if state.get("outer").is_none() && state.get("inner").is_none() => {
+                let [a, b, s, t] = state["offsets"].as_array().ok_or_else(invalid)?.as_slice()
+                else {
+                    return Err(invalid());
+                };
+                Ok([number(a)?, number(b)?, number(s)?, number(t)?])
+            }
+            _ => Err(invalid()),
+        }
+    }
+}
+
 impl RuntimeGpuHost {
     pub(super) fn c125_descendants(&self, timeout: u64) -> Result<RuntimeRenderSnapshot, Failure> {
         self.compare_sticky_scene(
@@ -39,6 +66,7 @@ impl RuntimeGpuHost {
             CHROME,
             &["child", "grandchild", "sibling"],
             (14, 9, 7),
+            Axes::Vertical,
         )
     }
 
@@ -49,6 +77,7 @@ impl RuntimeGpuHost {
             SIBLINGS,
             &["child", "grandchild", "sibling", "second", "second-child"],
             (17, 10, 9),
+            Axes::Vertical,
         )
     }
 
@@ -59,6 +88,18 @@ impl RuntimeGpuHost {
             BOTTOM,
             &["child", "grandchild", "sibling", "spacer"],
             (14, 9, 8),
+            Axes::Vertical,
+        )
+    }
+
+    pub(super) fn c125_left(&self, timeout: u64) -> Result<RuntimeRenderSnapshot, Failure> {
+        self.compare_sticky_scene(
+            timeout,
+            "globalThis.spinonC125SetLeft();",
+            LEFT,
+            &["child", "grandchild", "sibling"],
+            (16, 15, 7),
+            Axes::Both,
         )
     }
 
@@ -69,6 +110,7 @@ impl RuntimeGpuHost {
         chrome: &str,
         extra: &[&str],
         counts: (usize, usize, usize),
+        axes: Axes,
     ) -> Result<RuntimeRenderSnapshot, Failure> {
         let report = self.eval(script, timeout)?;
         if !report.contains("layout=ready") {
@@ -90,13 +132,22 @@ impl RuntimeGpuHost {
             return Err(invalid());
         }
         for (index, state) in states.iter().enumerate() {
-            scene = transition(
-                &scene,
-                &[
-                    (ids["outer"], 0., number(&state["outer"])?),
-                    (ids["inner"], 0., number(&state["inner"])?),
-                ],
-            )?;
+            let [a, b, s, t] = axes.offsets(state)?;
+            let requests = [(ids["outer"], a, b), (ids["inner"], s, t)];
+            scene = transition(&scene, &requests)?;
+            for (owner, x, y) in requests {
+                let actual = super::scroll_owner(&scene, owner).ok_or_else(invalid)?;
+                if actual.offset_x_css_px() != x || actual.offset_y_css_px() != y {
+                    return Err((
+                        ERR_LAYOUT,
+                        format!(
+                            "C12.5 상태 {index} 스크롤 {owner} 실제 ({}, {}), 예상 ({x}, {y})",
+                            actual.offset_x_css_px(),
+                            actual.offset_y_css_px()
+                        ),
+                    ));
+                }
+            }
             compare(index, &scene, &ids, state, points, counts.2)?;
         }
         Ok(scene)
@@ -145,4 +196,37 @@ fn compare(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Axes, LEFT};
+    use serde_json::{Value, json};
+
+    #[test]
+    fn left_offsets_require_both_owners_and_unambiguous_axes() {
+        for sample in [
+            json!({}),
+            json!({"outer":0,"inner":112}),
+            json!({"offsets":[0,0,112]}),
+            json!({"offsets":[0,0,112,0,0]}),
+            json!({"offsets":[0,0,"112",0]}),
+            json!({"offsets":[0,0,112,0],"outer":0}),
+            json!({"offsets":[0,0,1e100,0]}),
+        ] {
+            assert!(Axes::Both.offsets(&sample).is_err());
+        }
+        let data: Value = serde_json::from_str(LEFT).unwrap();
+        for state in data["states"].as_array().unwrap() {
+            assert!(Axes::Vertical.offsets(state).is_err());
+        }
+        assert_eq!(
+            Axes::Both.offsets(&data["states"][7]).unwrap(),
+            [16., 10., 112., 12.]
+        );
+        assert_eq!(
+            Axes::Both.offsets(&data["states"][15]).unwrap(),
+            [0., 0., 112., 0.]
+        );
+    }
 }

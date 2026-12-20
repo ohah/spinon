@@ -12122,11 +12122,17 @@ private enum C125MetalPixelRun {
     static let descendants = ProcessInfo.processInfo.arguments.contains("--spinon-c125-descendants")
     static let siblings = ProcessInfo.processInfo.arguments.contains("--spinon-c125-siblings")
     static let bottom = ProcessInfo.processInfo.arguments.contains("--spinon-c125-bottom")
-    static let selectedCount = [descendants, siblings, bottom].filter { $0 }.count
-    static let revision = siblings ? "16" : (descendants || bottom) ? "13" : "5"
-    static let offset = (siblings || bottom) ? "96" : descendants ? "160" : "212"
-    static let boxes = bottom ? "17" : siblings ? "18" : descendants ? "16" : "13"
-    static let fixedSamples = bottom ? [
+    static let left = ProcessInfo.processInfo.arguments.contains("--spinon-c125-left")
+    static let selectedCount = [descendants, siblings, bottom, left].filter { $0 }.count
+    static let revision = left ? "15" : siblings ? "16" : (descendants || bottom) ? "13" : "5"
+    static let offset = left ? "112,0" : (siblings || bottom) ? "0,96" : descendants ? "0,160" : "0,212"
+    static let boxes = bottom ? "17" : siblings ? "18" : (descendants || left) ? "16" : "13"
+    static let fixedSamples: [C125MetalPixelSample] = left ? [
+        C125MetalPixelSample(id: "left-grandchild", xCssPx: 96, yCssPx: 130,
+                             rgba: [51, 85, 221, 255]),
+        C125MetalPixelSample(id: "left-sticky", xCssPx: 120, yCssPx: 130,
+                             rgba: [219, 51, 68, 255]),
+    ] : bottom ? [
         C125MetalPixelSample(id: "bottom-grandchild", xCssPx: 52, yCssPx: 184,
                              rgba: [51, 85, 221, 255]),
         C125MetalPixelSample(id: "bottom-sticky", xCssPx: 200, yCssPx: 190,
@@ -17836,7 +17842,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             return
         }
         let c125Options: Set<String> = c125StickyFixtureRequested
-            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom"] : []
+            ? ["--spinon-c125-descendants", "--spinon-c125-siblings", "--spinon-c125-bottom", "--spinon-c125-left"] : []
 #else
         let c125Options: Set<String> = []
 #endif
@@ -18444,7 +18450,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
             result = SpinonRunner.evalRuntimeGpuC12_5StickyFixture(
                 handle, descendants: C125MetalPixelRun.descendants, siblings: C125MetalPixelRun.siblings,
-                bottom: C125MetalPixelRun.bottom)
+                bottom: C125MetalPixelRun.bottom, left: C125MetalPixelRun.left)
 #else
             result = nil
 #endif
@@ -18612,6 +18618,10 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
 #if SPINON_ENABLE_C12_5_STICKY_FIXTURE_TEST_1
             guard !C125MetalPixelRun.siblings || report.contains("\"sibling_matrix\":\"passed\"") else {
                 postStatus("실패 · C12.5 sticky 형제 비교 결과 누락")
+                return
+            }
+            guard !C125MetalPixelRun.left || report.contains("\"left_matrix\":\"passed\"") else {
+                postStatus("실패 · C12.5 왼쪽 고정 비교 결과 누락")
                 return
             }
             guard !C125MetalPixelRun.bottom || report.contains("\"bottom_matrix\":\"passed\"") else {
@@ -22648,7 +22658,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
               reportField(result, "boxes=") == C125MetalPixelRun.boxes,
               reportField(result, "viewport_css_px=") == "360x260",
               reportField(result, "scroll_state_revision=") == C125MetalPixelRun.revision,
-              result.contains("scroll_offsets=[0,0;0,0;0,0;0,\(C125MetalPixelRun.offset)]") else {
+              result.contains("scroll_offsets=[0,0;0,0;0,0;\(C125MetalPixelRun.offset)]") else {
             throw failure("draw-identity", "boxes·viewport·scroll revision·offset·drawable·format이 고정 fixture와 다릅니다")
         }
         guard let encoded = reportField(result, "surface_pixel_samples_json=").data(using: .utf8),

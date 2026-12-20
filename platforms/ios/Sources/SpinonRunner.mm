@@ -1086,14 +1086,15 @@ NSUInteger C131LogHitTestSamples(NSString *report, NSUInteger expectedCount,
 #endif
 }
 
-+ (NSString *)evalRuntimeGpuC12_5StickyFixture:(uint64_t)handle descendants:(BOOL)descendants siblings:(BOOL)siblings bottom:(BOOL)bottom {
++ (NSString *)evalRuntimeGpuC12_5StickyFixture:(uint64_t)handle descendants:(BOOL)descendants siblings:(BOOL)siblings bottom:(BOOL)bottom left:(BOOL)left {
 #if defined(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST) && \
     SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST
   auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(
       static_cast<uintptr_t>(handle));
   std::array<char, 32768> output{};
   const auto evaluate =
-      bottom ? spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture
+      left ? spinon_runtime_gpu_host_eval_c12_5_sticky_left_fixture
+      : bottom ? spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture
       : siblings ? spinon_runtime_gpu_host_eval_c12_5_sticky_siblings_fixture
       : descendants ? spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture
                     : spinon_runtime_gpu_host_eval_c12_5_sticky_fixture;

@@ -70,7 +70,7 @@ function runNativeBuild(variables) {
   });
 }
 
-test('C12.5 자손·형제·하단 검사는 두 시뮬레이터 빌드 경로에서만 명시적으로 활성화된다', async () => {
+test('C12.5 자손·형제·하단·왼쪽 검사는 두 시뮬레이터 빌드 경로에서만 명시적으로 활성화된다', async () => {
   for (const includeMise of [false, true]) {
     for (const enabled of ['0', '1']) {
       const result = await runSimulatorBuild({
@@ -104,6 +104,7 @@ test('C12.5 자손·형제·하단 검사는 두 시뮬레이터 빌드 경로�
     /spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture\(/,
     /spinon_runtime_gpu_host_eval_c12_5_sticky_siblings_fixture\(/,
     /spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture\(/,
+    /spinon_runtime_gpu_host_eval_c12_5_sticky_left_fixture\(/,
   ];
   for (const enabled of ['0', '1']) {
     const result = preprocessFfiHeader({

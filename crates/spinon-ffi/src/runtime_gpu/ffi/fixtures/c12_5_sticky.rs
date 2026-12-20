@@ -5,7 +5,7 @@ use std::ffi::c_char;
 use std::ptr;
 
 #[unsafe(no_mangle)]
-/// C12.5 top-only sticky runtime fixture용 opt-in V8 GPU host를 만듭니다.
+/// C12.5 고정 블록 검증용 V8 GPU 호스트를 만듭니다.
 ///
 /// # Safety
 /// `output`은 `output_capacity` 바이트를 쓸 수 있어야 합니다.
@@ -110,6 +110,26 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixtur
     )
 }
 
+#[unsafe(no_mangle)]
+/// C12.5 왼쪽 고정 블록의 이동과 입력 대상을 검사한 뒤 마지막 장면을 그립니다.
+///
+/// # Safety
+/// 호스트의 수명·단독 호출 조건과 출력 버퍼의 쓰기 조건은 기존 C12.5 호출과 같습니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_c12_5_sticky_left_fixture(
+    host: *mut SpinonRuntimeGpuHost,
+    layout_timeout_millis: u64,
+    output: *mut c_char,
+    output_capacity: usize,
+) -> i32 {
+    eval_sticky(
+        host,
+        layout_timeout_millis,
+        output,
+        output_capacity,
+        StickyScene::Left,
+    )
+}
+
 fn eval_sticky(
     host: *mut SpinonRuntimeGpuHost,
     layout_timeout_millis: u64,
@@ -210,6 +230,7 @@ mod tests {
                 super::spinon_runtime_gpu_host_eval_c12_5_sticky_descendants_fixture,
                 super::spinon_runtime_gpu_host_eval_c12_5_sticky_siblings_fixture,
                 super::spinon_runtime_gpu_host_eval_c12_5_sticky_bottom_fixture,
+                super::spinon_runtime_gpu_host_eval_c12_5_sticky_left_fixture,
             ] {
                 let status =
                     unsafe { evaluate(ptr::null_mut(), timeout, buffer.as_mut_ptr(), capacity) };
