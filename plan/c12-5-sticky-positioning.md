@@ -104,4 +104,8 @@ Chrome 비교에서 부모 경계도 확인한다. 동일한 fixture의 relative
 - [x] [음수 고정 거리](c12-5-sticky-negative.md)의 Chrome 기준을 정했다.
 - [x] 음수 고정 거리를 Rust에서 검증했다.
 - [x] [음수 고정 거리를 두 앱에서 검증했다](../spec/internal/evidence/c12-5-sticky-negative-2026-12-20/README.md).
-- [ ] 고정 상자 자체의 패딩·테두리는 후속 검토 범위다. C12.5 전체는 미완료다.
+- [x] [고정 상자의 패딩과 테두리](c12-5-sticky-box-edges.md)의 Chrome 기준을 정했다.
+- [ ] 고정 상자의 패딩과 테두리를 Rust에서 확인한다.
+- [ ] 고정 상자의 패딩과 테두리를 두 앱에서 확인한다.
+
+C12.5 전체는 미완료다.
