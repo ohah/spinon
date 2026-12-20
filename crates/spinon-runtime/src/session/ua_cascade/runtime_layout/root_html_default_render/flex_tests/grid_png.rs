@@ -13,23 +13,28 @@ const REFERENCE: &str = include_str!(concat!(
 
 #[test]
 fn grid_png_and_text_match_chrome_at_both_widths() {
+    compare_png_rows(HTML, REFERENCE, ".scaled { width:48px;", [48, 72], 0.);
+}
+
+pub(super) fn compare_png_rows(
+    html: &str,
+    reference: &str,
+    rule: &str,
+    [narrow, wide]: [u32; 2],
+    tolerance: f32,
+) {
     let hash = |data: &[u8]| {
         Sha256::digest(data)
             .iter()
             .map(|byte| format!("{byte:02x}"))
             .collect::<String>()
     };
-    let reference: Value = serde_json::from_str(REFERENCE).unwrap();
-    assert_eq!(reference["inputSha256"], hash(HTML.as_bytes()));
+    let reference: Value = serde_json::from_str(reference).unwrap();
+    assert_eq!(reference["inputSha256"], hash(html.as_bytes()));
     assert_eq!(reference["fontSha256"], hash(FONT));
-    for (case, width) in [("narrow", 48), ("wide", 72), ("narrow", 48)] {
-        let scene = scene_with_height(
-            &HTML.replace(
-                ".scaled { width:48px;",
-                &format!(".scaled {{ width:{width}px;"),
-            ),
-            650.,
-        );
+    for (case, width) in [("narrow", narrow), ("wide", wide), ("narrow", narrow)] {
+        let updated = rule.replace(&format!("{narrow}px"), &format!("{width}px"));
+        let scene = scene_with_height(&html.replace(rule, &updated), 650.);
         assert_eq!(scene.boxes().len(), 35);
         assert_eq!(scene.texts().len(), 13);
         assert_eq!(scene.images().len(), 6);
@@ -41,10 +46,13 @@ fn grid_png_and_text_match_chrome_at_both_widths() {
         {
             let frame = b.frame_css_px();
             let rect: [f32; 4] = serde_json::from_value(expected["frames"][i].clone()).unwrap();
-            assert_eq!(
-                [frame.x(), frame.y(), frame.width(), frame.height()],
-                rect,
-                "{case} {i}"
+            let actual = [frame.x(), frame.y(), frame.width(), frame.height()];
+            assert!(
+                actual
+                    .into_iter()
+                    .zip(rect)
+                    .all(|(a, b)| (a - b).abs() <= tolerance),
+                "{case} {i} {actual:?} {rect:?}"
             );
             if let Some(lines) = expected["baselines"][i].as_array() {
                 let text = scene
@@ -52,7 +60,7 @@ fn grid_png_and_text_match_chrome_at_both_widths() {
                     .iter()
                     .find(|t| t.node_id() == b.node_id())
                     .unwrap();
-                assert!(matches!(lines.len(), 1 | 2));
+                assert_eq!(lines.len(), 2);
                 for (glyph, line) in [
                     text.glyphs().first().unwrap(),
                     text.glyphs().last().unwrap(),
@@ -247,9 +255,9 @@ fn grid_png_failure_does_not_publish_a_partial_frame() {
             Some("grid-item"),
         ),
         (
-            good.replace("80px 28px", "1fr 28px"),
+            good.replace("grid-template-rows:80px", "grid-template-rows:1fr"),
             "unsupported_computed_value",
-            Some("grid-item"),
+            Some("height"),
         ),
         (
             good.replace("width:72px;", "width:50%;"),

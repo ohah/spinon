@@ -89,7 +89,10 @@ fn grid_groups_do_not_enable_other_profiles_or_axes() {
             source.replace(r#"<div class="row">"#, "<div>"),
             "align-items",
         ),
-        (source.replace("28px 40px", "1fr 40px"), "align-items"),
+        (
+            source.replace("grid-template-rows:62px", "grid-template-rows:1fr"),
+            "align-items",
+        ),
         (
             source.replace("align-items:baseline; }", "justify-items:baseline; }"),
             "justify-items",

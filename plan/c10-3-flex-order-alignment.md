@@ -3,7 +3,7 @@
 **상위:** [C10 Flexbox](c10-flexbox.md) · [공식 상태 대장](../spec/STATUS.md)
 **현재 범위**
 
-[문단 기준선](c10-3-flex-text-baseline.md)을 항목에 연결하고 [중첩 블록](c10-3-flex-block-baseline.md)으로 확장했다. [직접 쓴 텍스트](c10-3-flex-anonymous-text.md)도 항목으로 배치한다. [블록 안의 Flex](c10-3-flex-nested-baseline.md)도 두 기준선을 전달한다. [문서에 포함된 PNG](c10-3-flex-inline-png.md)의 아래쪽도 글자에 맞춘다. [고정 트랙 Grid](c10-3-flex-grid-baseline.md)의 양 끝 기준선을 전달한다. [고정 행의 기준선 정렬](c10-3-flex-grid-groups.md)을 지원한다. [Grid의 정적 PNG](c10-3-flex-grid-png.md)도 글자에 맞춘다. 가변 트랙과 다른 대체 요소의 조합은 남아 있다.
+[문단 기준선](c10-3-flex-text-baseline.md)을 항목에 연결하고 [중첩 블록](c10-3-flex-block-baseline.md)으로 확장했다. [직접 쓴 텍스트](c10-3-flex-anonymous-text.md)도 항목으로 배치한다. [블록 안의 Flex](c10-3-flex-nested-baseline.md)도 두 기준선을 전달한다. [문서에 포함된 PNG](c10-3-flex-inline-png.md)의 아래쪽도 글자에 맞춘다. [고정 트랙 Grid](c10-3-flex-grid-baseline.md)의 양 끝 기준선을 전달한다. [고정 행의 기준선 정렬](c10-3-flex-grid-groups.md)을 지원한다. [Grid의 정적 PNG](c10-3-flex-grid-png.md)도 글자에 맞춘다. [비율 열](c10-3-flex-grid-columns.md)에서도 줄바꿈을 반영한다. 가변 행과 다른 대체 요소의 조합은 남아 있다.
 
 **기존 상자 배치 이력**
 
@@ -12,7 +12,7 @@ C10.3.1은 PR #119, C10.3.2는 PR #120, C10.3.3은 PR #122, C10.3.4는 PR #125, 
 
 ## 목표
 
-주축·교차축 방향, 항목 순서, 줄 정렬과 기준선을 기본 렌더링 경로에 연결한다. C10.3.1–5의 고정 기준은 Chrome 154다. C10.3.6–13은 Chrome 159와 고정 글꼴로 문단을 비교한다. 속성 매핑과 화면의 실제 결과를 구분해 확인한다.
+주축·교차축 방향, 항목 순서, 줄 정렬과 기준선을 기본 렌더링 경로에 연결한다. C10.3.1–5의 고정 기준은 Chrome 154다. C10.3.6–14는 Chrome 159와 고정 글꼴로 문단을 비교한다. 속성 매핑과 화면의 실제 결과를 구분해 확인한다.
 
 기본 경로는 V8 → Stylo → 타입이 있는 레이아웃 입력 → Taffy → WGPU다. [상태 대장](../spec/STATUS.md)에서 각 단계의 지원 범위를 구분한다.
 
@@ -33,6 +33,7 @@ C10.3.1은 PR #119, C10.3.2는 PR #120, C10.3.3은 PR #122, C10.3.4는 PR #125, 
 | C10.3.11 | [Flex 항목 안의 Grid 기준선](c10-3-flex-grid-baseline.md) | 실제로 항목이 있는 양 끝 셀의 첫 줄과 마지막 줄을 바깥 글자에 맞춘다. | [계약 0053](../spec/internal/0053-c10-3-4-flex-baseline.md) · [실행 근거](../spec/internal/evidence/flex-grid-baseline/README.md) |
 | C10.3.12 | [Flex 안의 Grid 셀 기준선 정렬](c10-3-flex-grid-groups.md) | 같은 행에서 첫 줄 또는 마지막 줄을 맞추고 바깥 Flex에 전달한다. | [계약 0053](../spec/internal/0053-c10-3-4-flex-baseline.md) · [실행 근거](../spec/internal/evidence/flex-grid-groups/README.md) |
 | C10.3.13 | [Flex 안의 Grid 이미지와 글자 정렬](c10-3-flex-grid-png.md) | 고정 트랙에 배치한 정적 PNG의 아래쪽과 글자의 기준선을 맞춘다. | [계약 0053](../spec/internal/0053-c10-3-4-flex-baseline.md) · [실행 근거](../spec/internal/evidence/flex-grid-png/README.md) |
+| C10.3.14 | [Flex 안의 Grid 비율 열](c10-3-flex-grid-columns.md) | 고정 행에서 백분율과 fr로 나눈 열의 최종 너비에 맞춰 문단과 PNG를 정렬한다. | [계약 0053](../spec/internal/0053-c10-3-4-flex-baseline.md) · [실행 근거](../spec/internal/evidence/flex-grid-columns/README.md) |
 
 ## C10.3.1–5 공통 비교 계약
 
@@ -178,7 +179,7 @@ C10.3.1은 PR #119, C10.3.2는 PR #120, C10.3.3은 PR #122, C10.3.4는 PR #125, 
 
 - `align-items`·`align-self`의 `baseline`과 `first baseline`은 first-baseline self-alignment다. `last baseline`은 서로 다른 값이며 first baseline alias로 축약하지 않는다. `place-items`·`place-self`가 만드는 longhand도 같은 값을 사용한다.
 - baseline sharing group은 같은 Flex line 안의 호환되는 first 또는 last 참여자만 포함한다. 다른 그룹의 참여자, `align-self` 비참여자, cross-axis auto margin은 각각 분리한다.
-- C10.3.4는 빈 고정 크기 상자를 비교한다. 문단을 포함한 항목은 C10.3.6–13의 별도 글꼴과 비교 기준을 따른다.
+- C10.3.4는 빈 고정 크기 상자를 비교한다. 문단을 포함한 항목은 C10.3.6–14의 별도 글꼴과 비교 기준을 따른다.
 - Flex item baseline 합성은 border edge에서 시작한다. 각 item의 first/last baseline 값과 item baseline 그룹을 별도 계산한다. C07.2 border 폭·padding·cross margin이 baseline과 line cross size에 미치는 영향을 fixture로 비교한다.
 - `align-content:first baseline`은 content-alignment다. Flex item 내부 콘텐츠의 baseline content-alignment와 Flex line distribution을 구분한다. pinned Chrome에서 관찰한 textless empty-content 기하는 `flex-start` 대조와 같았지만, 이를 유용한 text baseline 지원으로 확대하지 않는다. pinned Chrome에서 `align-content:last baseline`은 지원되지 않아 invalid declaration/cascade fallback으로 다룬다.
 - Flex container baseline은 `order` 반영 뒤 시각적 startmost/endmost line에서 파생한다. row·wrap-reverse를 포함하고, nested container가 baseline participant가 되는 경로를 비교한다. Taffy `0.14.0`은 Flex output에 first baseline만 제공하므로 last baseline을 Taffy 출력의 alias로 취급할 수 없다. implementation은 first·last 메타데이터와 frame 보정의 소유자·revision을 명시하고, 없는 근거를 추정하지 않는다.

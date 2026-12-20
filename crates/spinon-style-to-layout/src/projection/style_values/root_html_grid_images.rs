@@ -4,7 +4,7 @@ use super::{
 };
 use spinon_layout::{LayoutError, LayoutIntrinsicSizeSnapshot};
 
-/// 고정 트랙에 들어가는 정적 이미지에만 기존 대체 요소의 크기 계산을 허용합니다.
+/// 고정 행에 들어가는 정적 이미지에만 기존 대체 요소의 크기 계산을 허용합니다.
 pub(super) fn validate(
     nodes: &RuntimeGridNodes,
     styles: &BTreeMap<NodeId, LayoutStyle>,
@@ -19,14 +19,15 @@ pub(super) fn validate(
                 let (Some(grid), Some(style)) = (grids.get(owner), styles.get(owner)) else {
                     return false;
                 };
-                nodes.fixed_grids_in_flex.contains(owner) && grid.has_fixed_tracks_in_flex(*style)
+                nodes.fixed_row_grids_in_flex.contains(owner)
+                    && grid.supports_flex_baselines(*style)
             })
         });
         if !fixed {
             return Err(StyleLayoutError::UnsupportedComputedValue {
                 node,
                 property: "grid-item",
-                value: "Grid 이미지는 Flex 안의 고정 행과 열에서만 지원합니다".to_owned(),
+                value: "Grid 이미지는 Flex 안의 고정 행과 px, %, fr 열에서만 지원합니다".to_owned(),
             });
         }
         let style = styles.get(&node).ok_or(LayoutError::MissingStyle(node))?;

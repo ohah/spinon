@@ -2,7 +2,7 @@
 
 **문서 ID:** `0053` · **내부 계약 숫자 버전:** `0.1.0` 고정 · **상태:** 제한 구현·검증 완료, [PR #125 리베이스 병합](https://github.com/ohah/spinon/pull/125) · **공개 CSS/API 전체 완료:** 아님
 
-이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6) 및 중첩 블록의 문단(C10.3.7), 블록 안의 Flex(C10.3.9), 고정 트랙 Grid(C10.3.11–13)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
+이 계약은 가로 Flex 행에서 빈 상자(C10.3.4)와 항목 자체가 소유한 문단(C10.3.6) 및 중첩 블록의 문단(C10.3.7), 블록 안의 Flex(C10.3.9), 고정 행 Grid(C10.3.11–14)의 기준선을 배치하는 방법을 정한다. 고정 크기 빈 상자는 Chrome 154, 텍스트는 Chrome 159를 비교 기준으로 쓴다.
 
 ## 프로필과 typed 값
 
@@ -83,7 +83,7 @@
 
 - `TaffyLayoutEngine`은 셀 기준선 그룹이 없으면 실제로 항목이 배치된 첫 행의 왼쪽 시작 셀, 마지막 행의 오른쪽 끝 셀을 찾는다. 같은 칸을 공유하면 각각 배치 순서의 처음과 마지막 항목을 사용한다. 비어 있는 트랙, 흐름 밖 항목, `display:none`은 후보에서 제외한다. 항목 위치가 여백으로 이동해도 셀 선택은 바뀌지 않는다.
 - 선택한 항목의 첫 줄 또는 마지막 줄을 Grid 좌표로 변환한다. 줄이 없는 셀은 항목의 아래쪽 테두리가 기준이다. 항목이 하나도 없으면 Grid 자체에서 기준선을 내보내지 않는다. 바깥 Flex가 필요할 때 항목 아래쪽에서 합성한다.
-- 새로 허용한 자동 높이는 고정 폭, 고정 px 행·열과 간격, 자동 최소·최대 높이, 종횡비가 없는 Grid에 한한다. 별도 요소 자식이 없는 블록 셀은 자동 크기와 0 이상의 px 위·아래 여백을 쓸 수 있다. 높이를 정할 수 없는 비율 트랙, 암시적 행, 셀의 좌우 여백 등 기존 범위 밖의 입력은 계속 거부한다.
+- 새로 허용한 자동 높이는 고정 폭, 고정 px 행과 간격, px·%·fr 열, 자동 최소·최대 높이, 종횡비가 없는 Grid에 한한다. 별도 요소 자식이 없는 블록 셀은 자동 크기와 0 이상의 px 위·아래 여백을 쓸 수 있다. 높이를 정할 수 없는 비율 트랙, 암시적 행, 셀의 좌우 여백 등 기존 범위 밖의 입력은 계속 거부한다.
 - 기준선 전달이 필요한 RTL Grid는 `UnsupportedBaseline` 대상이다. 최종 배치와 기준선 후보가 다르면 잘못된 프레임을 게시하지 않는다. 기본 HTML 입력은 스타일 단계에서 `unsupported_computed_value`로 먼저 거부될 수 있다. 너비 기준이 불분명해 배치가 실패하면 `layout_failed`로 보고한다.
 - Android와 iOS는 시스템 글꼴을 사용한다. 절대 위치는 고정 글꼴로, 화면에서는 선택한 줄과 큰 글자의 상대 위치를 비교한다. [입력과 결과](evidence/flex-grid-baseline/README.md)
 
@@ -101,18 +101,35 @@
 
 위 예제는 첫 셀의 마지막 H와 둘째 셀의 H, 바깥 H의 기준선을 맞춘다. 바깥 정렬을 `flex-start`로 바꿔도 셀끼리의 정렬은 유지한다.
 
-- 앞의 고정 px 트랙 Grid에서 일반 블록 셀에 적용한다. `align-items`의 `baseline`과 `first baseline`은 첫 줄, `last baseline`은 마지막 줄이다. 셀의 `align-self:auto`는 부모 설정을 따르고, 기준선 값을 지정하면 해당 그룹에 참여한다. `align-self:start`는 그룹에서 빠진다.
+- 앞의 고정 행 Grid에서 일반 블록 셀에 적용한다. `align-items`의 `baseline`과 `first baseline`은 첫 줄, `last baseline`은 마지막 줄이다. 셀의 `align-self:auto`는 부모 설정을 따르고, 기준선 값을 지정하면 해당 그룹에 참여한다. `align-self:start`는 그룹에서 빠진다.
 - 첫 줄은 셀이 시작하는 행에서 위 여백을 포함한 기준선 중 가장 낮은 위치에 맞춘다. 마지막 줄은 셀이 끝나는 행에서 아래 여백을 포함해 가장 높은 위치에 맞춘다. 고정 행에서 글자가 넘쳐도 셀은 기준선을 유지한다.
 - 바깥으로는 첫 점유 행의 첫 그룹과 마지막 점유 행의 마지막 그룹을 우선 전달한다. 같은 행에 반대 그룹만 있으면 그 줄을 전달한다. 여러 행을 차지하는 셀의 그룹은 정렬에 참여하는 행에서만 우선한다.
-- 일반 Grid, 비율 트랙과 가로축 `justify-self:baseline`은 이 경로로 허용하지 않는다. 범위 밖의 HTML은 `unsupported_computed_value`, 지원하지 않는 정렬 대상은 내부 `UnsupportedBaseline` 오류가 될 수 있다. [고정 글꼴 비교와 두 모바일 화면](evidence/flex-grid-groups/README.md)
+- 일반 Grid, 비율 행과 가로축 `justify-self:baseline`은 이 경로로 허용하지 않는다. 범위 밖의 HTML은 `unsupported_computed_value`, 지원하지 않는 정렬 대상은 내부 `UnsupportedBaseline` 오류가 될 수 있다. [고정 글꼴 비교와 두 모바일 화면](evidence/flex-grid-groups/README.md)
 
 ### Flex 안의 Grid 이미지와 글자 정렬
 
 [예제 HTML](../../tests/fixtures/css/c10/flex-grid-png.html)의 두 번째 행에서 첫 열은 80px이고 PNG 원본은 24 × 16px이다. 이미지 너비를 48px로 지정하면 높이는 32px이다. 아래쪽을 옆 문단의 첫 줄과 바깥 글자에 맞춘다. 세 번째 행은 마지막 줄에 맞춘다.
 
-- 가로 LTR Flex 바로 아래 또는 일반 블록 안에 있는 고정 너비 Grid에 적용한다. 명시적 행과 열, 간격은 고정 길이로 정한다. 이미지의 부모는 이 Grid여야 한다.
+- 가로 LTR Flex 바로 아래 또는 일반 블록 안에 있는 고정 너비 Grid에 적용한다. 명시적 행과 간격은 고정 길이로 정한다. 열은 고정 길이와 아래 비율 단위를 조합할 수 있다. 이미지의 부모는 이 Grid여야 한다.
 - 양 축이 `auto`이면 이미지의 자연 크기를 사용한다. 한 축만 고정하면 원본 비율을 유지한다. 두 축을 고정하면 그 상자의 아래 경계가 기준선이다. `object-fit`과 `object-position`은 상자 안의 그림 위치에만 영향을 준다.
 - 이미지 입력과 실패 시 동작은 [기본 HTML 계약](0081-c04-12-root-html-default-runtime.md)을 따른다. [Chrome 비교와 두 모바일 화면](evidence/flex-grid-png/README.md)
+
+### Flex 안의 Grid 비율 열
+
+```html
+<div style="display:flex;align-items:baseline">
+  <div style="display:grid;width:128px;grid-template-columns:96px 1fr;grid-template-rows:80px;gap:8px;align-items:baseline">
+    <div>H</div>
+    <div style="font-size:20px;line-height:24px">H H</div>
+  </div>
+  <div>H</div>
+</div>
+```
+
+- 예제의 둘째 열은 24px이다. Grid 너비를 224px로 늘리면 120px다. 문단의 첫 줄과 마지막 줄은 Flex 배치가 끝난 뒤 각 열에 실제로 할당된 너비를 기준으로 정한다. [비교 입력과 모바일 화면](evidence/flex-grid-columns/README.md)
+- `%`는 Grid 콘텐츠 너비를 기준으로 한다. `fr`은 간격과 나머지 열을 뺀 공간을 나누되 글자와 이미지의 최소 크기를 반영한다. 비율의 합이 100%여도 간격 때문에 넘칠 수 있다.
+- 글자 칸의 너비가 0이면 문단을 연결할 상자를 유지한다. 그 밖으로 그린 글자까지 상자의 터치 영역을 넓히지 않는다. Grid 셀의 `overflow:hidden`은 `unsupported_computed_value`로 거부한다.
+- 자동 너비, 자동 반복, 콘텐츠 기반 행, 비율 행은 이 정렬 경로의 확장 대상에서 제외한다. 비율 행의 높이 기준이 없으면 `height` 또는 정렬 속성을 오류로 보고한다.
 
 ## 기존 빈 상자의 비교 범위와 실행 근거
 

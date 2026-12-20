@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; background-color:#edf2f7; color:#142a46; }
+    .row { display:flex; width:304px; gap:16px; align-items:baseline; margin-bottom:12px; background-color:white; }
+    .label { width:56px; font-size:40px; line-height:48px; background-color:#a7d6ff; }
+    .grid { display:grid; width:128px; grid-template-columns:1fr 2fr; grid-template-rows:80px; gap:8px; background-color:#ffda9e; }
+    .text { font-size:20px; line-height:24px; background-color:#b5f3dc; }
+    .fixed-start { grid-template-columns:96px 1fr; }
+    .ratio { grid-template-columns:75% 1fr; }
+    .ratio-end { grid-template-columns:1fr 25%; }
+    .equal { grid-template-columns:1fr 1fr; }
+    .parts { grid-template-columns:40% 32%; }
+    .scaled { width:48px; }
+    .first { align-items:first baseline; }
+    .last { align-items:last baseline; }
+    .bottom { height:32px; margin-bottom:8px; }
+    .fit { width:72px; height:48px; background-color:#ffe3b4; object-fit:contain; object-position:50% 100%; }
+    .crop { width:36px; height:48px; object-fit:cover; object-position:100% 50%; }
+    .gone { display:none; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div id="natural" class="row">
+    <div class="grid"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg=="><div class="text">H</div></div>
+    <div class="label">H</div>
+  </div>
+  <div id="first" class="row">
+    <div class="grid first fixed-start"><img class="scaled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg=="><div class="text">H H</div></div>
+    <div class="label">H</div>
+  </div>
+  <div id="last" class="row last">
+    <div class="grid last ratio"><img class="scaled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg=="><div class="text">H H</div></div>
+    <div class="label">H</div>
+  </div>
+  <div id="height" class="row last">
+    <div class="grid last ratio-end"><img class="bottom" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg=="><div class="text">H</div></div>
+    <div class="label">H</div>
+  </div>
+  <div id="contain" class="row">
+    <div><div class="grid first equal"><img class="fit" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAAAb0lEQVR42mOQUHjxHxnbKpxEwUkKq1Bwu0I3Cl6jkIOCLyr4omCGUQsIW1B9+z8ytq3eg4KTquei4PbqOhS8pjoeBV+sdkDBoxYQYcG1c/+Rse219Sg46doEFNx+rRAFr7kWhIIvXjNGwaMWELQAACpsy5/CRaFWAAAAAElFTkSuQmCC"><div class="text">H</div></div></div>
+    <div class="label">H</div>
+  </div>
+  <div id="cover" class="row">
+    <div class="grid first parts"><img class="gone" src="data:image/png;base64,invalid"><img class="crop" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg=="><div class="text">H</div></div>
+    <div class="label">H</div>
+  </div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

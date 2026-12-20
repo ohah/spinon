@@ -601,11 +601,11 @@ pub(super) fn project_styles(
         let root_html_grid_alignment_enabled = root_html_grid_alignment_nodes.contains(&node);
         let root_html_grid_item_alignment_enabled =
             root_html_grid_item_alignment_nodes.contains(&node);
-        // Flex 안에서 고정 행·열을 쓰는 Grid만 세로 기준선 정렬을 허용합니다.
+        // Flex 안에서 고정 행을 쓰는 Grid만 세로 기준선 정렬을 허용합니다.
         // 가로축과 콘텐츠 정렬의 허용 범위는 그대로 둡니다.
         let grid_baseline = root_html
             && grid_nodes.as_ref().is_some_and(|nodes| {
-                nodes.fixed_grids_in_flex.contains(&node)
+                nodes.fixed_row_grids_in_flex.contains(&node)
                     && element
                         .properties
                         .get("align-items")
@@ -616,7 +616,7 @@ pub(super) fn project_styles(
                 nodes
                     .grid_item_owners
                     .get(&node)
-                    .is_some_and(|owner| nodes.fixed_grids_in_flex.contains(owner))
+                    .is_some_and(|owner| nodes.fixed_row_grids_in_flex.contains(owner))
                     && element
                         .properties
                         .get("align-self")
@@ -1261,7 +1261,7 @@ pub(super) fn project_styles(
                     nodes
                         .grid_item_owners
                         .get(&node)
-                        .is_some_and(|owner| nodes.fixed_grids_in_flex.contains(owner)),
+                        .is_some_and(|owner| nodes.fixed_row_grids_in_flex.contains(owner)),
                 )?;
             }
             if nodes.grid_containers.contains(&node) {
@@ -1649,7 +1649,7 @@ struct RuntimeGridNodes {
     hidden: BTreeSet<NodeId>,
     grid_containers: BTreeSet<NodeId>,
     grid_container_handles: BTreeMap<NodeId, HostNodeHandle>,
-    fixed_grids_in_flex: BTreeSet<NodeId>,
+    fixed_row_grids_in_flex: BTreeSet<NodeId>,
     grid_items: BTreeSet<NodeId>,
     html_image_grid_items: BTreeSet<NodeId>,
     grid_item_owners: BTreeMap<NodeId, NodeId>,
@@ -2529,7 +2529,7 @@ fn validate_root_html_grid_box_inputs(
     is_grid_item: bool,
     allow_grid_item_display_grid: bool,
     is_dense_placement_route_node: bool,
-    fixed_grid_in_flex: bool,
+    fixed_row_grid_in_flex: bool,
 ) -> Result<(), StyleLayoutError> {
     let node = element.node_id;
     if is_dense_placement_route_node && (is_grid_container || is_grid_item) {
@@ -2565,7 +2565,7 @@ fn validate_root_html_grid_box_inputs(
         ("padding-bottom", element.layout_spacing.padding.bottom),
         ("padding-left", element.layout_spacing.padding.left),
     ] {
-        let cell_margin = fixed_grid_in_flex
+        let cell_margin = fixed_row_grid_in_flex
             && !is_grid_container
             && matches!(property, "margin-top" | "margin-bottom")
             && matches!(value, ComputedCssSpacingValue::LengthPx(px) if px.is_finite() && px >= 0.);
@@ -2779,11 +2779,16 @@ fn runtime_grid_nodes(
                 && grid.columns_auto_repeat.is_none()
                 && !grid.rows.is_empty()
                 && !grid.columns.is_empty()
-                && grid.rows.iter().chain(&grid.columns).all(|track| {
+                && grid.rows.iter().all(|track| {
                     matches!(track, ComputedCssGridTrackSize::LengthPx(value) if value.is_finite() && *value >= 0.)
                 })
+                && grid.columns.iter().all(|track| {
+                    matches!(track, ComputedCssGridTrackSize::LengthPx(value)
+                        | ComputedCssGridTrackSize::Percentage(value)
+                        | ComputedCssGridTrackSize::Fraction(value) if value.is_finite() && *value >= 0.)
+                })
             {
-                nodes.fixed_grids_in_flex.insert(parent.id());
+                nodes.fixed_row_grids_in_flex.insert(parent.id());
             }
             nodes.grid_containers.insert(parent.id());
             nodes.grid_container_handles.insert(parent.id(), parent);

@@ -178,7 +178,7 @@ impl CalcLayoutTree {
         })
     }
 
-    /// 고정 트랙에서는 줄바꿈이 행 크기를 바꾸지 않습니다. Taffy의 최소 너비
+    /// 행 높이가 고정되면 줄바꿈이 행 크기를 바꾸지 않습니다. Taffy의 최소 너비
     /// 측정 때 붙인 간격 대신 최종 너비에서 측정한 줄과 원래 여백을 사용합니다.
     fn align_grid_cells(&mut self, grid: EngineId) -> Result<(), LayoutError> {
         let parent = self.node(grid);

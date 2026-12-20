@@ -118,8 +118,13 @@ pub fn build_runtime_render_snapshot(
             || visibility == Some("hidden")
             || (styles.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
                 && visibility == Some("collapse"))
-            // 자식 텍스트가 너비나 높이가 0인 부모 밖에 그려질 수도 있다.
-            || ((frame.width == 0.0 || frame.height == 0.0) && !text_containers.contains(&node_id))
+            // 너비나 높이가 0이어도 문단은 상자 밖으로 그려질 수 있다.
+            // 소유 상자를 남겨 글자의 그리기 순서와 overflow 잘림을 보존한다.
+            || ((frame.width == 0.0 || frame.height == 0.0)
+                && !text_containers.contains(&node_id)
+                && !(styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+                    && (output.layout.text_layouts.contains_key(&node_id)
+                        || output.layout.text_flow_layouts.contains_key(&node_id))))
         {
             continue;
         }

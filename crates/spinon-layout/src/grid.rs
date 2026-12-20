@@ -1353,7 +1353,7 @@ pub(super) fn validate_grid_layout(
 
         let definite = definite_axes.get(&node.id).copied().unwrap_or_default();
         let flex_grid =
-            flex_descendants.contains(&node.id) && container.has_fixed_tracks_in_flex(node.style);
+            flex_descendants.contains(&node.id) && container.supports_flex_baselines(node.style);
         let can_size_indefinite_track_sizing_height = !definite.height
             && matches!(
                 container.placement_mode,
@@ -1644,7 +1644,7 @@ pub(super) fn validate_grid_layout(
                     }
                 }
             };
-            // 정적 이미지의 자연 크기는 고정 트랙을 바꾸지 않으며, 한 축만
+            // 정적 이미지의 자연 크기는 고정 행 높이를 바꾸지 않으며, 한 축만
             // 지정한 경우 실제 크기 계산은 대체 요소의 기존 비율 규칙을 따릅니다.
             let auto_cell = flex_grid && flex_items::simple_item(child);
             if flex_descendants.contains(&node.id)
@@ -1653,7 +1653,7 @@ pub(super) fn validate_grid_layout(
             {
                 return Err(LayoutError::UnsupportedBaseline {
                     node: node.id,
-                    reason: "Flex 안의 Grid 기준선 정렬은 고정 트랙의 일반 블록 셀만 지원합니다",
+                    reason: "Flex 안의 Grid 기준선 정렬은 고정 행의 일반 블록 셀만 지원합니다",
                 });
             }
             if !auto_cell
