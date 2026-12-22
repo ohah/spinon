@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use spinon_core::{NodeId, WritingMode};
 use spinon_text_layout::{
-    FontRegistryRevision, TextIntrinsicInlineSizes, TextIntrinsicLogicalSizes,
+    FontRegistryRevision, TextIntrinsicInlineSizes, TextIntrinsicLogicalSizes, TextLayoutSnapshot,
 };
 use taffy::{AvailableSpace, NodeId as TaffyNodeId, Size};
 
@@ -148,13 +148,11 @@ impl CalcLayoutTree {
                 - layout.border.right
                 - layout.padding.left
                 - layout.padding.right;
-            let width_key = normalize_zero(content_width).to_bits();
-            let cached_snapshot = text_layouts
+            let measured = text_layouts
                 .get(&engine_id)
-                .and_then(|by_width| by_width.get(&width_key))
-                .cloned();
-            let snapshot = match cached_snapshot {
-                Some(snapshot) => snapshot,
+                .and_then(|by_width| measured_at(by_width, content_width));
+            let snapshot = match measured {
+                Some(snapshot) => snapshot.clone(),
                 None if is_root_html_direct_text_aspect_ratio_item(input, paragraph.node) => {
                     let engine = self
                         .text_layout_engine
@@ -167,16 +165,13 @@ impl CalcLayoutTree {
                 }
                 None => return Err(LayoutError::TextLayoutWidthMismatch(paragraph.node)),
             };
-            if snapshot.available_width.to_bits() != width_key {
-                return Err(LayoutError::TextLayoutWidthMismatch(paragraph.node));
-            }
             // 상자가 문단보다 낮으면 글자는 상자 밖으로 넘친다. 문단의 줄 배치는 바꾸지 않는다.
             result.insert(
                 paragraph.node,
                 LayoutTextSnapshot {
                     revision: input.revision(),
                     input: paragraph.clone(),
-                    layout: snapshot.clone(),
+                    layout: snapshot,
                 },
             );
         }
@@ -196,14 +191,10 @@ impl CalcLayoutTree {
                     - layout.border.right
                     - layout.padding.left
                     - layout.padding.right;
-                let width_key = normalize_zero(content_width).to_bits();
                 let snapshot = text_layouts
                     .get(&engine_id)
-                    .and_then(|by_width| by_width.get(&width_key))
+                    .and_then(|by_width| measured_at(by_width, content_width))
                     .ok_or(LayoutError::TextLayoutWidthMismatch(owner))?;
-                if snapshot.available_width.to_bits() != width_key {
-                    return Err(LayoutError::TextLayoutWidthMismatch(owner));
-                }
                 owner_segments.push(LayoutTextFlowSegment {
                     item_index,
                     beside_block,
@@ -450,6 +441,19 @@ fn is_root_html_direct_text_aspect_ratio_item(
                 .is_some_and(|grid| {
                     grid.placement_mode == GridPlacementMode::RootHtmlDirectTextAspectRatioV1
                 })
+    })
+}
+
+/// 최종 너비에서 잰 문단을 찾는다. 안쪽 여백이 소수이면 빼는 순서에 따라 끝자리가
+/// 달라지므로 1/64px보다 가까운 너비는 같은 너비로 본다.
+fn measured_at(
+    by_width: &BTreeMap<u32, TextLayoutSnapshot>,
+    width: f32,
+) -> Option<&TextLayoutSnapshot> {
+    by_width.get(&normalize_zero(width).to_bits()).or_else(|| {
+        by_width
+            .values()
+            .find(|text| (text.available_width - width).abs() < 1. / 64.)
     })
 }
 

@@ -110,16 +110,18 @@ impl<In, Out, T: MaybeResolve<In, Out>> MaybeResolve<Size<In>, Size<Out>> for Si
 }
 
 impl ResolveOrZero<Option<f32>, f32> for LengthPercentage {
-    /// Will return a default value of result is evaluated to `None`
+    /// 기준 크기를 모르면 백분율만 0으로 계산한다. 계산식에 더한 길이는 남는다.
     fn resolve_or_zero(self, context: Option<f32>, calc: impl Fn(*const (), f32) -> f32) -> f32 {
-        self.maybe_resolve(context, calc).unwrap_or(0.0)
+        self.maybe_resolve(Some(context.unwrap_or(0.0)), calc)
+            .unwrap_or(0.0)
     }
 }
 
 impl ResolveOrZero<Option<f32>, f32> for LengthPercentageAuto {
-    /// Will return a default value of result is evaluated to `None`
+    /// 기준 크기를 모르면 백분율만 0으로 계산한다. 계산식에 더한 길이는 남는다.
     fn resolve_or_zero(self, context: Option<f32>, calc: impl Fn(*const (), f32) -> f32) -> f32 {
-        self.maybe_resolve(context, calc).unwrap_or(0.0)
+        self.maybe_resolve(Some(context.unwrap_or(0.0)), calc)
+            .unwrap_or(0.0)
     }
 }
 

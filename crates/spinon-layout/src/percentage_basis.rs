@@ -138,7 +138,19 @@ pub(super) fn validate_spacing_percentage_bases(
             if id == input.root && node.style.display != LayoutDisplay::Grid {
                 validate_root_gap_percentage(node, &calc_percentages)?;
             }
-            validate_edge_percentages(node, sizing_parent_axes, &calc_percentages)?;
+            // 블록과 Flex는 너비를 잴 때 자식의 백분율 여백을 0으로 보고, 정한 너비로 다시
+            // 배치한다. Grid와 절대 위치 상자는 기준 너비를 알 때만 받는다.
+            let remeasures_spacing = !is_positioned
+                && node.style.display != LayoutDisplay::Grid
+                && parent.is_some_and(|parent| {
+                    matches!(
+                        parent.style.display,
+                        LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::Flex
+                    )
+                });
+            if !remeasures_spacing {
+                validate_edge_percentages(node, sizing_parent_axes, &calc_percentages)?;
+            }
             if is_positioned {
                 validate_absolute_dimension_percentage_bases(
                     node,

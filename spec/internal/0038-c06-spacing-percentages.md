@@ -31,11 +31,12 @@ Flex gap은 각 축의 content-box 크기를 기준으로 한다. row Flex의 �
 
 ## definite basis와 오류
 
-백분율 spacing은 layout 전에 containing block basis가 definite임을 tree에서 증명해야 한다. root viewport, 고정 크기 및 definite ancestor를 통과한 percentage 크기, definite block containing block 아래의 block-flow auto width, definite Flex parent의 stretch 교차축 크기를 지원한다. 이 규칙은 현재 nowrap Flex/display profile에만 적용한다.
+백분율 gap과 Grid 항목·절대 위치 상자의 백분율 여백은 layout 전에 containing block basis가 definite임을 tree에서 증명해야 한다. 블록과 Flex의 자식에 지정한 여백은 [0081의 자동 여백과 백분율 여백](0081-c04-12-root-html-default-runtime.md#자동-여백과-백분율-여백)을 따른다. root viewport, 고정 크기 및 definite ancestor를 통과한 percentage 크기, definite block containing block 아래의 block-flow auto width, definite Flex parent의 stretch 교차축 크기를 지원한다. 이 규칙은 현재 nowrap Flex/display profile에만 적용한다.
 
 | 조건 | 결과 |
 |---|---|
-| edge percentage에 definite containing block width가 없음 | `IndefinitePercentageBasis { node, property, axis: "containing block width" }` |
+| 부모가 블록이나 Flex이고 edge percentage의 기준 너비를 모름 | 너비를 재는 동안 백분율을 0으로 계산하고 정한 너비로 다시 배치 |
+| Grid 항목이나 절대 위치 상자의 edge percentage에 definite containing block width가 없음 | `IndefinitePercentageBasis { node, property, axis: "containing block width" }` |
 | row/column main-axis percentage gap의 해당 축이 indefinite 또는 순환 | `IndefinitePercentageBasis { node, property, axis }` |
 | root에 percentage gap | `UnsupportedRootPercentageSpacing { node, property }` |
 | percentage root margin/padding가 viewport 계약으로 증명되지 않음 | `IndefinitePercentageBasis` |

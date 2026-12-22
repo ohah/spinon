@@ -91,7 +91,7 @@ fn root_gap_percentage_is_rejected_before_taffy_resolution() {
 }
 
 #[test]
-fn percentage_edges_with_unprovable_containing_width_fail_closed() {
+fn percentage_edges_count_as_zero_while_the_containing_width_is_measured() {
     let root = node_id(401);
     let auto_flex_parent = node_id(402);
     let child = node_id(403);
@@ -137,6 +137,7 @@ fn percentage_edges_with_unprovable_containing_width_fail_closed() {
                 style: LayoutStyle {
                     width: crate::LayoutDimension::Fixed(20.0),
                     height: crate::LayoutDimension::Fixed(10.0),
+                    flex_shrink: 1.0,
                     margin: LayoutEdges {
                         left: LayoutLengthPercentage::percent(0.1),
                         ..LayoutEdges::default()
@@ -150,14 +151,20 @@ fn percentage_edges_with_unprovable_containing_width_fail_closed() {
         text_paragraphs: Default::default(),
     };
 
+    // 부모 너비를 잴 때는 여백이 0이라 20px이고, 배치할 때는 그 10%인 2px이다.
+    // 남은 18px에 맞춰 자식이 줄어든다. Chrome에서 잰 값과 같다.
+    let snapshot = TaffyLayoutEngine.compute(&input).unwrap();
+    assert_eq!(snapshot.frames[&auto_flex_parent].width, 20.0);
+    assert_eq!(snapshot.frames[&child].width, 18.0);
     assert_eq!(
-        TaffyLayoutEngine.compute(&input),
-        Err(LayoutError::IndefinitePercentageBasis {
-            node: child,
-            property: "margin-left",
-            axis: "containing block width",
-        })
+        snapshot.frames[&child].x - snapshot.frames[&auto_flex_parent].x,
+        2.0
     );
+
+    // Grid 항목은 트랙 크기를 정하는 계산에 여백이 들어가므로 계속 거부한다.
+    let mut grid = input;
+    grid.nodes[1].style.display = LayoutDisplay::Grid;
+    assert!(TaffyLayoutEngine.compute(&grid).is_err());
 }
 
 #[test]

@@ -1,10 +1,10 @@
-use taffy::{CoreStyle, MaybeResolve};
+use taffy::{CoreStyle, MaybeResolve, ResolveOrZero};
 
-use crate::compact_taffy_style::CompactTaffyStyle;
+use crate::{LayoutEdges, compact_taffy_style::CompactTaffyStyle};
 
 use super::{
-    Edges, EffectiveRatio, LayoutBoxSizing, LayoutDimension, LayoutError, LayoutStyle, NodeId,
-    RatioBasis, Size, UsedReplacedSize, dimension_to_content,
+    Edges, EffectiveRatio, LayoutBoxSizing, LayoutDimension, LayoutError, LayoutLengthPercentage,
+    LayoutStyle, NodeId, RatioBasis, Size, UsedReplacedSize, dimension_to_content,
 };
 
 impl super::ReplacedSizingInput {
@@ -17,6 +17,15 @@ impl super::ReplacedSizingInput {
         min_content_width: bool,
         resolve: impl Fn(*const (), f32) -> f32,
     ) {
+        // 백분율 안쪽 여백은 네 면 모두 부모의 너비로 계산한다.
+        let padding = projected.padding().resolve_or_zero(parent.width, &resolve);
+        let px = LayoutLengthPercentage::LengthPx;
+        self.style.padding = LayoutEdges {
+            top: px(padding.top),
+            right: px(padding.right),
+            bottom: px(padding.bottom),
+            left: px(padding.left),
+        };
         let size = projected.size();
         for (axis, value, basis) in [
             (&mut self.style.width, size.width, parent.width),

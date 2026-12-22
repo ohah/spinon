@@ -32,6 +32,10 @@ const image = [
   [0.3, 'flex', ['none', '1', '0 0 30px', '1 1 auto']],
   [0.2, 'margin', ['2px', '0 3px']],
 ];
+const automatic = ['margin:0 auto', 'margin:auto', 'margin-left:auto', 'margin-right:auto', 'margin-top:auto',
+  'margin:0 8px 0 auto', 'margin:4px auto 6px -5px', 'margin:0 -7px 0 auto', 'margin:-3px auto',
+  'margin:0 10%', 'margin:5% 8% 0 auto', 'margin:0 auto 0 calc(5% + 4px)', 'padding:10%', 'padding:0 20% 3px 5%',
+  'margin:0 calc(10% - 3px)', 'padding:calc(4% + 2px) 5px', 'margin:0 -6%'];
 
 // mulberry32
 function generator(seed) {
@@ -44,8 +48,11 @@ function generator(seed) {
   };
 }
 
-/** 각 문서는 Flex 컨테이너에 넣을 항목 한 개에서 세 개이며 두 겹까지 겹친다. */
-export function flexTrees(count, png, seed) {
+/**
+ * 각 문서는 Flex 컨테이너에 넣을 항목 한 개에서 세 개이며 두 겹까지 겹친다.
+ * blockMargins를 켜면 블록의 자식과 이미지에도 자동 여백을 넣는다.
+ */
+export function flexTrees(count, png, seed, blockMargins = false) {
   const next = generator(seed);
   const pick = values => values[Math.floor(next() * values.length)];
   const declare = rules => rules
@@ -55,11 +62,13 @@ export function flexTrees(count, png, seed) {
   function box(depth, inFlex) {
     const type = next();
     if (type < 0.16) {
-      return '<img alt="" src="' + png + '" style="' + ['display:block', ...declare(image)].join(';') + '">';
+      const style = ['display:block', ...declare(image)];
+      if (blockMargins && next() < 0.3) style.push(pick(automatic));
+      return '<img alt="" src="' + png + '" style="' + style.join(';') + '">';
     }
     const style = declare(item);
-    // 블록의 자식에 지정한 자동 여백은 기본 HTML 화면이 받지 않는다.
-    if (inFlex && next() < 0.14) style.push('margin-' + pick(['left', 'right', 'top', 'bottom']) + ':auto');
+    if (blockMargins && next() < 0.4) style.push(pick(automatic));
+    else if (inFlex && next() < 0.14) style.push('margin-' + pick(['left', 'right', 'top', 'bottom']) + ':auto');
     let content;
     if (depth > 0 && type < 0.62) {
       style.push('display:flex', ...declare(container));

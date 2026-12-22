@@ -1287,7 +1287,11 @@ fn determine_flex_base_size(
 
         // Parent size for child sizing
         let cross_axis_parent_size = constants.node_inner_size.cross(dir);
-        let child_parent_size = Size::from_cross(dir, child.parent_size(constants).cross(dir));
+        // 안쪽 여백의 백분율은 주축과 상관없이 컨테이너의 너비로 계산한다.
+        let mut child_parent_size = child.parent_size(constants);
+        if dir.is_column() {
+            child_parent_size.height = None;
+        }
 
         // Available space for child sizing (excluding the child's margins)
         // Min/max sizes transferred through the aspect ratio are taken into account here

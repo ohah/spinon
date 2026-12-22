@@ -2151,14 +2151,21 @@ fn perform_final_layout_on_in_flow_children(
     };
     let bottom_y_margin_offset = if active_margin_set_has_clearance {
         active_collapsible_margin_set.resolve()
-    } else if own_margins_collapse_with_children.end {
+    } else if own_margins_collapse_with_children.end
+        || (own_margins_collapse_with_children.start && is_collapsing_with_first_margin_set)
+    {
+        // 비어 있는 자식의 여백은 앞쪽으로 이미 빠져나갔으므로 높이에 더하지 않는다.
         0.0
     } else {
         last_child_bottom_margin_set.resolve()
     };
 
     committed_y_offset += resolved_content_box_inset.bottom + bottom_y_margin_offset;
-    let content_height = f32_max(0.0, committed_y_offset);
+    // 음수 여백이 내용보다 커도 내용의 높이는 0보다 작아지지 않는다.
+    let content_height = f32_max(
+        resolved_content_box_inset.vertical_axis_sum(),
+        committed_y_offset,
+    );
     (
         inflow_overflow_rect,
         content_height,

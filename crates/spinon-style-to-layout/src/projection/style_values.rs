@@ -852,7 +852,9 @@ pub(super) fn project_styles(
             || runtime_flex_items.contains(&node)
             || matches!(
                 snapshot.profile,
-                ComputedStyleProfile::RuntimeBlockFormattingV1
+                ComputedStyleProfile::RuntimeRootHtmlBlockPaintV1
+                    | ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+                    | ComputedStyleProfile::RuntimeBlockFormattingV1
                     | ComputedStyleProfile::RuntimeBlockPositioningV1
                     | ComputedStyleProfile::RuntimeBlockFlexStackingV1
                     | ComputedStyleProfile::RuntimeBlockFlexOverflowClipV1
