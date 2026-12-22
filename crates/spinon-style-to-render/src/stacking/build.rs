@@ -42,7 +42,7 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
     });
     let mut paint_context_by_node = BTreeMap::new();
     let mut visited = BTreeSet::new();
-    let mut next_tree_order = 0_u64;
+    let mut reverse_flex_nodes = BTreeSet::new();
     let mut visible_node_count = 0_usize;
     #[cfg(feature = "c12-5-sticky-fixture-test")]
     let mut sticky_subtree = sticky::StickySubtree::default();
@@ -126,10 +126,9 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                     .checked_add(1)
                     .ok_or(StyleRenderError::PaintOrderOverflow)?;
             }
-            let tree_order = next_tree_order;
-            next_tree_order = next_tree_order
-                .checked_add(1)
-                .ok_or(StyleRenderError::PaintOrderOverflow)?;
+            // 전위 순회 위치를 그대로 쓰므로 document_nodes의 인덱스와 같다.
+            let tree_order = u64::try_from(document_nodes.len() - 1)
+                .map_err(|_| StyleRenderError::PaintOrderOverflow)?;
             let position = style.layout_position;
             if position == ComputedCssPosition::Sticky
                 && (!cfg!(feature = "c12-5-sticky-fixture-test")
@@ -241,6 +240,9 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                 ordered_children(document, node.id(), children, &styles_by_node, reserve)?;
             let parent_is_flex =
                 !display_suppressed && root_display_is_flex(node.id(), &styles_by_node)?;
+            if parent_is_flex && flex_direction_reverses_paint(node.id(), &styles_by_node)? {
+                reverse_flex_nodes.insert(node.id());
+            }
             reserve.reserve(&mut pending, ordered.len(), "document traversal")?;
             pending.extend(ordered.into_iter().rev().map(|handle| PendingNode {
                 handle,
@@ -253,6 +255,15 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
     }
 
     validate_style_node_set(&document_nodes, &styles_by_node)?;
+    if !reverse_flex_nodes.is_empty() {
+        reverse_flow_paint_order(
+            &document_nodes,
+            &parent_by_node,
+            &reverse_flex_nodes,
+            &mut contexts,
+            reserve,
+        )?;
+    }
     let mut paint_nodes = flatten_contexts(
         document_nodes.len(),
         visible_node_count,

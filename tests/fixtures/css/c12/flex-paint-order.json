@@ -1,0 +1,33 @@
+{
+  "size": 10,
+  "orders": [-1, 0, 1],
+  "directions": {
+    "row": "margin-right:-10px",
+    "row-reverse": "margin-left:-10px",
+    "column": "margin-bottom:-10px",
+    "column-reverse": "margin-top:-10px"
+  },
+  "kinds": {
+    "static": ["{item}"],
+    "static-child": ["{item}", "width:10px;height:10px"],
+    "item-z0": ["{item};z-index:0"],
+    "item-z1": ["{item};z-index:1"],
+    "item-z-1": ["{item};z-index:-1"],
+    "relative-auto": ["{item};position:relative"],
+    "absolute-auto": ["{absolute}"],
+    "absolute-z0": ["{absolute};z-index:0"],
+    "absolute-z1": ["{absolute};z-index:1"],
+    "fixed-auto": ["{fixed}"],
+    "nested-absolute-auto": ["{item}", "{absolute}"],
+    "nested-absolute-z0": ["{item}", "{absolute};z-index:0"],
+    "nested-absolute-z1": ["{item}", "{absolute};z-index:1"],
+    "nested-absolute-z-1": ["{item}", "{absolute};z-index:-1"]
+  },
+  "triples": [
+    ["absolute-z0", "item-z0", "item-z0"],
+    ["item-z0", "absolute-z0", "item-z0"],
+    ["item-z0", "item-z0", "absolute-z0"],
+    ["static", "absolute-auto", "static"],
+    ["nested-absolute-auto", "fixed-auto", "relative-auto"]
+  ]
+}

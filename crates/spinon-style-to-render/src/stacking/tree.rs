@@ -8,82 +8,65 @@ use spinon_style::ComputedCssPosition;
 use super::reserve::FallibleReserve;
 use crate::StyleRenderError;
 
+/// Flex 자식을 `order`를 반영한 문서 순서로 정렬한다. absolute·fixed 자식은 `order:0`으로 다룬다.
 pub(super) fn ordered_children(
     document: &HostDocumentSnapshot,
     parent: NodeId,
-    children: Vec<HostNodeHandle>,
+    mut children: Vec<HostNodeHandle>,
     styles: &BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
     reserve: &mut impl FallibleReserve,
 ) -> Result<Vec<HostNodeHandle>, StyleRenderError> {
     if !root_display_is_flex(parent, styles)? {
         return Ok(children);
     }
-    let reverse_paint_order = flex_direction_reverses_paint(parent, styles)?;
-    let mut in_flow = Vec::new();
+    let mut ordered = Vec::new();
+    reserve.reserve(&mut ordered, children.len(), "flex order")?;
     for (source_order, child) in children.iter().copied().enumerate() {
-        let Some(node) = document.node(child) else {
-            return Err(StyleRenderError::InvalidRoot);
+        let node = document.node(child).ok_or(StyleRenderError::InvalidRoot)?;
+        let order = if matches!(node.kind(), HostNodeKind::Element(_)) {
+            flex_paint_order(child.id(), styles)?
+        } else {
+            0
         };
-        if !matches!(node.kind(), HostNodeKind::Element(_)) {
-            continue;
-        }
-        let style = styles
-            .get(&child.id())
-            .copied()
-            .ok_or(StyleRenderError::MissingComputedStyle(child.id()))?;
-        let is_displayed = style.properties.get("display").map(String::as_str) != Some("none");
-        let is_in_flow = !matches!(
-            style.layout_position,
-            ComputedCssPosition::Absolute | ComputedCssPosition::Fixed
-        );
-        if is_displayed && is_in_flow {
-            let value =
-                style
-                    .properties
-                    .get("order")
-                    .ok_or(StyleRenderError::MissingComputedProperty {
-                        node: child.id(),
-                        property: "order",
-                    })?;
-            let order =
-                value
-                    .parse::<i32>()
-                    .map_err(|_| StyleRenderError::UnsupportedComputedValue {
-                        node: child.id(),
-                        property: "order",
-                        value: value.clone(),
-                    })?;
-            reserve.reserve(&mut in_flow, 1, "flex order")?;
-            in_flow.push((order, source_order, child));
-        }
+        ordered.push((order, source_order, child));
     }
-    in_flow.sort_unstable_by_key(|(order, source_order, _)| (*order, *source_order));
-    // 고정 Chromium 154는 reverse 주축에서 겹친 Flex item을 역순으로 hit-test/paint한다.
-    // 문서 트리와 computed order를 바꾸지 않고 painter용 item sequence만 뒤집는다.
-    if reverse_paint_order {
-        in_flow.reverse();
+    ordered.sort_unstable_by_key(|(order, source_order, _)| (*order, *source_order));
+    for (slot, (_, _, child)) in children.iter_mut().zip(ordered) {
+        *slot = child;
     }
-    let mut ordered = children;
-    let mut items = in_flow.into_iter().map(|(_, _, child)| child);
-    for child in &mut ordered {
-        let node = document.node(*child).ok_or(StyleRenderError::InvalidRoot)?;
-        if !matches!(node.kind(), HostNodeKind::Element(_)) {
-            continue;
-        }
-        let style = styles
-            .get(&child.id())
-            .copied()
-            .ok_or(StyleRenderError::MissingComputedStyle(child.id()))?;
-        let is_displayed = style.properties.get("display").map(String::as_str) != Some("none");
-        let is_in_flow = !matches!(
-            style.layout_position,
-            ComputedCssPosition::Absolute | ComputedCssPosition::Fixed
-        );
-        if is_displayed && is_in_flow {
-            *child = items.next().ok_or(StyleRenderError::InvalidRoot)?;
-        }
+    Ok(children)
+}
+
+fn flex_paint_order(
+    node: NodeId,
+    styles: &BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
+) -> Result<i32, StyleRenderError> {
+    let style = styles
+        .get(&node)
+        .copied()
+        .ok_or(StyleRenderError::MissingComputedStyle(node))?;
+    let is_displayed = style.properties.get("display").map(String::as_str) != Some("none");
+    let is_in_flow = !matches!(
+        style.layout_position,
+        ComputedCssPosition::Absolute | ComputedCssPosition::Fixed
+    );
+    if !is_displayed || !is_in_flow {
+        return Ok(0);
     }
-    Ok(ordered)
+    let value = style
+        .properties
+        .get("order")
+        .ok_or(StyleRenderError::MissingComputedProperty {
+            node,
+            property: "order",
+        })?;
+    value
+        .parse::<i32>()
+        .map_err(|_| StyleRenderError::UnsupportedComputedValue {
+            node,
+            property: "order",
+            value: value.clone(),
+        })
 }
 
 pub(super) fn child_handles(
@@ -117,7 +100,7 @@ fn computed_display<'a>(
         })
 }
 
-fn flex_direction_reverses_paint(
+pub(super) fn flex_direction_reverses_paint(
     node: NodeId,
     styles: &BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
 ) -> Result<bool, StyleRenderError> {

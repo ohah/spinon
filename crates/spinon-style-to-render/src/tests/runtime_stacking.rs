@@ -205,7 +205,7 @@ fn fixed_auto_is_a_real_context_and_static_flex_items_honor_z_index() {
 }
 
 #[test]
-fn flex_order_sets_stable_paint_ties_but_not_absolute_child_order() {
+fn flex_order_sets_paint_ties_and_treats_an_absolute_child_as_order_zero() {
     let scene = fixture(
         &[
             "display:flex;position:relative;width:120px;height:100px;flex-direction:row;align-items:flex-start;justify-content:flex-start;background-color:#111111",
@@ -217,7 +217,7 @@ fn flex_order_sets_stable_paint_ties_but_not_absolute_child_order() {
     )
     .unwrap();
 
-    assert_eq!(ids(&scene), [1, 3, 2, 4]);
+    assert_eq!(ids(&scene), [1, 3, 4, 2]);
 }
 
 #[test]

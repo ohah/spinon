@@ -37,14 +37,20 @@ mod types;
 
 use build::build_runtime_render_snapshot_with_scroll_state_and_reserve;
 use opacity::{paint_commands_for_boxes, runtime_paint};
-use ordering::{add_context, add_node, flatten_contexts, paint_auto_positioned_subtrees};
+use ordering::{
+    add_context, add_node, flatten_contexts, paint_auto_positioned_subtrees,
+    reverse_flow_paint_order,
+};
 use overflow_clip::{runtime_clips_for_node, validate_computed_overflow_values};
 use reserve::{FallibleReserve, SystemReserve};
 use scroll::{
     RuntimeScrollGeometryContext, RuntimeScrollOffsetRequest, reconcile_scroll_state,
     scroll_ancestors_for_node,
 };
-use tree::{child_handles, ordered_children, root_display_is_flex, validate_runtime_frame};
+use tree::{
+    child_handles, flex_direction_reverses_paint, ordered_children, root_display_is_flex,
+    validate_runtime_frame,
+};
 use types::{PendingNode, StackingContext};
 
 const HTML_NAMESPACE: &str = "http://www.w3.org/1999/xhtml";

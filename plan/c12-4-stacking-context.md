@@ -69,7 +69,7 @@ C12.4는 기존 layout frame 위에 CSS paint 순서를 적용한다. 레이아�
 
 `position:sticky`는 CSS상 stacking context를 만들더라도 C12.5의 scrollport·clip 입력이 없으므로 이 profile에서 거부한다. 모든 `z-index` 값의 효력은 computed box 종류와 formatting context에 따라 정한다. `z-index`를 장면 전체에서 숫자로 정렬하는 구현은 금지한다.
 
-Flex `order`는 Flex item의 layout/paint 순서에만 영향을 준다. HostDocument parent/child 순서, DOM 유사 조회, NodeId, 수명 및 접근성 traversal을 바꾸지 않는다. absolute Flex child는 Flex item이 아니며 C10.3.5의 `order:0` paint 규칙과 source-tree 순서를 따른다. fixed Flex child 역시 in-flow Flex item이 아니므로 authored `order`를 flex layout 순서로 적용하지 않는다. fixed child의 정확한 paint phase는 고정 Chrome reference로 구현 전에 확인한다. 기존 S04.9 static hit-test fixture나 미래 입력 event target 정책을 이 문서만으로 완료 처리하지 않는다. 향후 scene 기반 hit-test가 붙을 때에는 painted topmost box 선택과 동일한 `paint_order`를 소비하는지 별도 검증한다.
+Flex `order`는 Flex item의 layout/paint 순서에만 영향을 준다. HostDocument parent/child 순서, DOM 유사 조회, NodeId, 수명 및 접근성 traversal을 바꾸지 않는다. absolute·fixed Flex child는 Flex item이 아니므로 authored `order`를 무시하고 `order:0`으로 그린다. 같은 쌓임 수준의 순서는 [고정 Chrome과 비교](../spec/internal/evidence/c12-4-flex-paint-order-2026-12-22/README.md)했다. 기존 S04.9 static hit-test fixture나 미래 입력 event target 정책을 이 문서만으로 완료 처리하지 않는다. 향후 scene 기반 hit-test가 붙을 때에는 painted topmost box 선택과 동일한 `paint_order`를 소비하는지 별도 검증한다.
 
 ## 데이터 흐름과 책임
 
@@ -122,6 +122,7 @@ WPT 의미 후보는 upstream commit `c999c58338ee1d223df5ad62e48be1202ced0d37`�
 
 - [x] **2026-12 빈 div 가시성** — 레이아웃 유지와 페인트·입력 제외, 투명도 프로필 경계, 양 플랫폼 복구를 [같은 입력으로 확인](../spec/internal/evidence/c12-4-visibility-hidden-empty-leaf-runtime-2026-12-18/mobile-verification-2026-12-20.md)했다.
 
+- [x] **겹친 Flex 자식의 그리기 순서** — absolute·fixed 자식의 `order`와 역방향 Flex의 적용 범위를 [Chrome의 7,596개 장면](../spec/internal/evidence/c12-4-flex-paint-order-2026-12-22/README.md)에 맞췄다. 모바일 앱에서는 다시 실행하지 않았다.
 - [x] **HTML 구조 요소의 가시성** — [일곱 요소의 상속과 재표시](../spec/internal/evidence/c12-4-semantic-visibility-2026-12-20/README.md)를 확인했다.
 - [x] **루트의 가시성** — [그리기 요소가 4개, 0개, 1개로 바뀐 장면](../spec/internal/evidence/c12-4-root-visibility-2026-12-20/README.md)에서 루트의 배치 크기를 보존했다.
 - [x] **배치 제외와 재표시** — 같은 문서에서 부모를 `none → block → none`으로 바꾸고 [프레임과 그리기 순서, 마지막 표면](../spec/internal/evidence/c12-4-display-suppression-2026-12-20/README.md)을 비교했다.

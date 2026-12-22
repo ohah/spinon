@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use spinon_core::NodeId;
 use spinon_style::{ComputedCssPosition, ComputedCssZIndex, ComputedElementStyle};
@@ -239,6 +239,96 @@ pub(super) fn paint_auto_positioned_subtrees(
             .position(|node| node == candidate)
             .ok_or(StyleRenderError::InvalidRoot)?;
         paint_nodes.splice(parent_rank + 1..parent_rank + 1, moved);
+    }
+    Ok(())
+}
+
+/// 고정 Chromium 154는 reverse 주축에서 겹친 일반 흐름 항목만 역순으로 그린다.
+/// 음수·0·양수 단계의 상자는 `order`를 반영한 문서 순서를 그대로 따른다.
+///
+/// `document_nodes`가 전위 순회이므로 하위 트리 크기만으로 뒤집힌 순위를 계산한다.
+pub(super) fn reverse_flow_paint_order(
+    document_nodes: &[NodeId],
+    parent_by_node: &BTreeMap<NodeId, NodeId>,
+    reverse_flex_nodes: &BTreeSet<NodeId>,
+    contexts: &mut [StackingContext],
+    reserve: &mut impl FallibleReserve,
+) -> Result<(), StyleRenderError> {
+    struct FlowSlot {
+        parent: usize,
+        subtree_size: usize,
+        rank: usize,
+        next_child: usize,
+    }
+
+    let mut index_by_node = BTreeMap::new();
+    let mut slots = Vec::new();
+    reserve.reserve(&mut slots, document_nodes.len(), "flow paint traversal")?;
+    for (index, node) in document_nodes.iter().enumerate() {
+        let parent = match parent_by_node.get(node) {
+            Some(parent) => *index_by_node
+                .get(parent)
+                .ok_or(StyleRenderError::InvalidRoot)?,
+            None => index,
+        };
+        index_by_node.insert(*node, index);
+        slots.push(FlowSlot {
+            parent,
+            subtree_size: 1,
+            rank: 0,
+            next_child: 0,
+        });
+    }
+    for index in (1..slots.len()).rev() {
+        let FlowSlot {
+            parent,
+            subtree_size,
+            ..
+        } = slots[index];
+        slots[parent].subtree_size += subtree_size;
+    }
+    for (index, node) in document_nodes.iter().enumerate() {
+        let FlowSlot {
+            parent,
+            subtree_size,
+            ..
+        } = slots[index];
+        let rank = if index == 0 {
+            0
+        } else if reverse_flex_nodes.contains(&document_nodes[parent]) {
+            slots[parent].next_child -= subtree_size;
+            slots[parent].next_child
+        } else {
+            let rank = slots[parent].next_child;
+            slots[parent].next_child += subtree_size;
+            rank
+        };
+        slots[index].rank = rank;
+        slots[index].next_child = if reverse_flex_nodes.contains(node) {
+            rank + subtree_size
+        } else {
+            rank + 1
+        };
+    }
+
+    let flow_rank = |tree_order: u64| {
+        usize::try_from(tree_order)
+            .ok()
+            .and_then(|index| slots.get(index))
+            .and_then(|slot| u64::try_from(slot.rank).ok())
+            .ok_or(StyleRenderError::PaintOrderOverflow)
+    };
+    for context in contexts {
+        for node in &mut context.blocks {
+            node.tree_order = flow_rank(node.tree_order)?;
+        }
+        for item in &mut context.flex_items {
+            let tree_order = match item {
+                OrderedPaintItem::Node(node) => &mut node.tree_order,
+                OrderedPaintItem::Context(context) => &mut context.tree_order,
+            };
+            *tree_order = flow_rank(*tree_order)?;
+        }
     }
     Ok(())
 }
