@@ -78,8 +78,11 @@ pub(super) fn compare_scene(html: &str, scene: &str, before: &str, after: &str) 
                     .iter()
                     .find(|t| t.node_id() == b.node_id())
                     .unwrap();
-                assert!((text.origin_x_css_px() - expected[0] - 10.).abs() <= 0.5);
-                assert!((text.origin_y_css_px() - expected[1] - 6.).abs() <= 0.5);
+                // 버튼의 글자는 상자 안에 따로 배치한 문단의 위치만큼 옮겨 그린다.
+                let inset = out.layout.text_flow_layouts.get(&b.node_id());
+                let inset = inset.map_or((0., 0.), |s| (s[0].frame.x, s[0].frame.y));
+                assert!((text.origin_x_css_px() + inset.0 - expected[0] - 10.).abs() <= 0.5);
+                assert!((text.origin_y_css_px() + inset.1 - expected[1] - 6.).abs() <= 0.5);
                 let baselines = text
                     .glyphs()
                     .iter()
@@ -180,7 +183,11 @@ pub(super) fn compare_line_cases(template: &str, reference: &str, count: usize) 
         };
         for (index, (sample, id)) in items.iter().zip(labels).enumerate() {
             let r = output.frames[&id];
-            let lines = &output.text_layouts[&id].layout.lines;
+            let text = output
+                .text_layouts
+                .get(&id)
+                .unwrap_or_else(|| &output.text_flow_layouts[&id][0].snapshot);
+            let lines = &text.layout.lines;
             let actual = [r.width, r.height];
             let expected: [f32; 2] = serde_json::from_value(sample["box"].clone()).unwrap();
             let widths = lines.iter().map(|l| l.advance).collect::<Vec<_>>();

@@ -48,6 +48,7 @@ type TextProjectionProfile<'a> = (
     &'a TextLayoutEngine,
 );
 
+mod button_content;
 mod fixed_containing_block;
 mod intrinsic_block;
 mod validation;
@@ -1898,6 +1899,15 @@ fn validate_intrinsic_inputs(
                 .get_mut(&node.id())
                 .ok_or(LayoutError::MissingStyle(node.id()))?
                 .width = width;
+        }
+        if !hidden
+            && paragraphs.is_some()
+            && let Some(alignment) = button_content::alignment(node.kind(), style)
+        {
+            styles
+                .get_mut(&node.id())
+                .ok_or(LayoutError::MissingStyle(node.id()))?
+                .align_content = Some(alignment);
         }
         let has_intrinsic_keyword = matches!(
             style.width,

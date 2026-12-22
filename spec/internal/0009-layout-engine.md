@@ -106,6 +106,11 @@ C14.3 내부 candidate는 보이는 연결 HTML namespace `img` leaf의 intrinsi
 - 블록 안 이미지의 최소 너비를 구할 때 부모 너비를 모르면 백분율로 정한 너비와 최대 너비를 0에서 계산합니다. 최대 너비를 구할 때는 백분율 너비를 자동 크기로 다루고 백분율 최대 너비를 적용하지 않습니다. 레이아웃이 축의 크기를 이미 정했으면 CSS 백분율을 다시 해석하지 않습니다. [규격의 이미지 최소 너비 규칙](https://www.w3.org/TR/css-sizing-3/#replaced-percentage-min-contribution)과 [비교 결과](evidence/block-intrinsic-size/README.md)를 참고합니다.
 - 내용을 확인하는 단계에서 자체 크기를 가진 입력 요소와 매체 요소, 안쪽 Flex·Grid의 백분율 이미지를 찾으면 `UnsupportedIntrinsicSizing`을 반환합니다. 근삿값이나 이전 화면으로 대신하지 않습니다.
 
+### 버튼 내용의 정렬
+
+- 기본 HTML의 `button`이 블록이면 `spinon-style-to-layout`이 넘침을 막는 가운데 정렬(`align-content:safe center`)을 레이아웃 입력에 넣습니다. [HTML 규격](https://html.spec.whatwg.org/multipage/rendering.html#form-controls)은 이 정렬을 브라우저 기본 스타일로 정의하지만, Chrome 159의 계산값은 `normal`이고 다른 값을 지정해도 버튼 내용은 가운데에 있습니다. Spinon도 계산값을 바꾸지 않고 배치에서만 처리합니다. [버튼 계약](0081-c04-12-root-html-default-runtime.md#버튼-내용의-세로-가운데-정렬)에서 적용 범위를 확인할 수 있습니다.
+- 블록 배치는 자식 묶음과 첫·마지막 기준선을 함께 옮깁니다. 내용이 정렬되는 블록에 직접 텍스트만 있으면 그 문단을 익명 자식으로 배치합니다. 이때 텍스트 결과는 `text_layouts`가 아니라 블록이 섞인 문단처럼 `text_flow_layouts`에 있고, 조각의 좌표는 버튼의 테두리 상자를 기준으로 합니다.
+
 ### 기본 HTML 이미지의 크기 제한
 
 [기본 HTML 계약](0081-c04-12-root-html-default-runtime.md#이미지-비율과-크기-제한)에서 디코드된 정적 PNG와 같은 문서의 텍스트 입력이 있으면 `spinon-style-to-layout`이 `TaffyLayoutEngine::compute_with_root_html_images`를 호출합니다. 내부 입력 계약은 `0.1.0`입니다.

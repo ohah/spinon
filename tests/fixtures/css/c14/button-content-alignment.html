@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; align-items:flex-start; width:304px; gap:12px; background-color:white; margin-bottom:12px; }
+    .stretch { align-items:stretch; }
+    .baseline { align-items:baseline; }
+    .low { margin-bottom:36px; }
+    .card { display:block; box-sizing:border-box; width:84px; font-family:sans-serif; font-size:16px; font-weight:400; line-height:24px; text-align:start; color:#142a46; padding:4px 8px; border:2px solid #244878; background-color:#a7d6ff; }
+    .part { background-color:#90dbc7; }
+    .mark { width:18px; height:18px; background-color:#ffad52; }
+    .tall { height:72px; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="row"><button class="card" id="first" style="height:60px">HHH</button><div class="mark"></div></div>
+  <div class="row stretch"><button class="card">HH</button><div class="card">HH</div><div class="mark tall"></div></div>
+  <div class="row"><button class="card" style="min-height:72px"><div class="part">HH</div></button><button class="card" style="height:72px;padding-top:0;padding-bottom:20px">HH</button></div>
+  <div class="row low"><button class="card" style="height:20px">HH</button><button class="card" style="height:20px">H<div class="part">HH</div></button></div>
+  <div class="row baseline"><button class="card" style="height:60px">H</button><div class="card">HH</div></div>
+  <div class="row"><button class="card" style="display:flex;height:60px">HH</button><button class="card" style="height:60px">저장</button></div>
+  <div class="row"><button class="card" style="height:84px">HH<div class="part">HHH</div></button><button class="card" style="height:84px;overflow:hidden">HHH HHH</button></div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

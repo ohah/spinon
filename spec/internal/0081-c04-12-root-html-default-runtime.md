@@ -86,6 +86,21 @@
 - 상자의 너비를 바꾸면 안쪽 줄 수와 이미지 크기, 옆 형제와 다음 행의 위치, 터치 영역을 함께 갱신한다. 숨긴 자식은 크기에 포함하지 않는다. 내용이 없으면 안쪽 여백과 테두리의 크기만 남는다.
 - 안쪽 Flex나 Grid의 항목인 이미지에 백분율이나 계산식으로 너비 또는 너비 제한을 지정하면 레이아웃 오류를 반환한다. `canvas`와 폼 입력 요소가 든 상자, Grid가 부모인 상자도 지원하지 않는다. [Chrome과 모바일 비교](evidence/block-intrinsic-size/README.md)와 [계산 순서](0009-layout-engine.md#기본-html-블록의-내재-크기)에서 자세한 범위를 확인할 수 있다.
 
+### 버튼 내용의 세로 가운데 정렬
+
+블록으로 배치한 버튼이 안쪽 내용보다 높으면 남은 높이를 위아래로 똑같이 나눈다. 높이나 최소 높이를 지정한 버튼과 Flex에서 늘어난 버튼에 모두 적용한다. `display:inline-block`인 버튼도 Flex 항목이면 블록으로 배치되므로 같은 규칙을 따른다.
+
+```html
+<div style="display:flex; align-items:baseline; gap:12px">
+  <button style="display:block; height:60px; padding:4px 8px; border:2px solid #244878">저장</button>
+  <div>변경한 내용이 있습니다</div>
+</div>
+```
+
+- 가운데는 안쪽 여백과 테두리를 뺀 콘텐츠 상자에서 구한다. 글자, 안쪽 블록과 이미지는 서로의 간격을 유지한 채 한 묶음으로 움직인다. 위 예제의 옆 글자는 가운데로 옮긴 버튼 글자의 기준선에 맞춰진다.
+- 내용이 버튼보다 높으면 위에서 시작해 아래로 넘친다. 버튼의 크기와 터치 영역은 내용의 위치에 따라 바뀌지 않는다.
+- 일반 블록과 `display:flex` 버튼의 내용은 위에서 시작한다. 버튼에 `align-content`를 직접 지정하면 지원하지 않는 값으로 보고한다. [Chrome과 모바일 비교](evidence/button-content-alignment/README.md)와 [계산 방법](0009-layout-engine.md#버튼-내용의-정렬)을 참고한다.
+
 ### 기본 HTML의 Flex 배치
 
 일반 블록 안의 `display:flex`는 기존 문서에서 계산한 속성을 Taffy로 전달한다. 예를 들어 다음 두 자식의 너비는 각각 100px와 120px이 된다. 문단의 소유자는 두 번째 항목이다.

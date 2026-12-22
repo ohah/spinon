@@ -1,5 +1,7 @@
 #[path = "flex_tests/block_intrinsic.rs"]
 mod block_intrinsic;
+#[path = "flex_tests/button_alignment.rs"]
+mod button_alignment;
 #[path = "flex_tests/grid.rs"]
 mod grid;
 #[path = "flex_tests/grid_auto_width.rs"]

@@ -231,31 +231,41 @@ impl CalcLayoutTree {
         let mut text_flow_nodes = BTreeMap::new();
         let mut synthetic_paragraph_styles = Vec::new();
         for (&owner, text_input) in &input.text_paragraphs {
-            match text_input {
-                TextParagraphInput::Paragraph(paragraph) => {
+            let paragraphs = match text_input {
+                // 블록의 내용 정렬은 자식을 옮긴다. 글자만 있으면 옮길 문단을 자식으로 둔다.
+                TextParagraphInput::Paragraph(paragraph)
+                    if aligns_block_content(&input.nodes[index[&owner]].style) =>
+                {
+                    vec![(0, paragraph)]
+                }
+                TextParagraphInput::Paragraph(paragraph)
+                | TextParagraphInput::AnonymousGridText { paragraph, .. } => {
                     text_paragraphs.insert(engine_ids[&owner], paragraph.clone());
+                    continue;
                 }
-                TextParagraphInput::AnonymousGridText { paragraph, .. } => {
-                    text_paragraphs.insert(engine_ids[&owner], paragraph.clone());
-                }
-                TextParagraphInput::Flow(flow) => {
-                    let mut flow_nodes = Vec::new();
-                    for (item_index, item) in flow.items.iter().enumerate() {
-                        if let TextFlowItem::Paragraph(paragraph) = item {
-                            let engine_id = checked_taffy_id(next_synthetic_position)?;
-                            let order = u32::try_from(next_synthetic_position)
-                                .map_err(|_| LayoutError::TooManyNodes)?;
-                            next_synthetic_position = next_synthetic_position
-                                .checked_add(1)
-                                .ok_or(LayoutError::TooManyNodes)?;
-                            text_paragraphs.insert(engine_id, paragraph.clone());
-                            synthetic_paragraph_styles.push((engine_id, owner, order));
-                            flow_nodes.push((item_index, engine_id));
-                        }
-                    }
-                    text_flow_nodes.insert(owner, flow_nodes);
-                }
+                TextParagraphInput::Flow(flow) => flow
+                    .items
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(item_index, item)| match item {
+                        TextFlowItem::Paragraph(paragraph) => Some((item_index, paragraph)),
+                        TextFlowItem::Block(_) => None,
+                    })
+                    .collect(),
+            };
+            let mut flow_nodes = Vec::with_capacity(paragraphs.len());
+            for (item_index, paragraph) in paragraphs {
+                let engine_id = checked_taffy_id(next_synthetic_position)?;
+                let order = u32::try_from(next_synthetic_position)
+                    .map_err(|_| LayoutError::TooManyNodes)?;
+                next_synthetic_position = next_synthetic_position
+                    .checked_add(1)
+                    .ok_or(LayoutError::TooManyNodes)?;
+                text_paragraphs.insert(engine_id, paragraph.clone());
+                synthetic_paragraph_styles.push((engine_id, owner, order));
+                flow_nodes.push((item_index, engine_id));
             }
+            text_flow_nodes.insert(owner, flow_nodes);
         }
 
         let mut layout_children = input
@@ -302,6 +312,9 @@ impl CalcLayoutTree {
                     }
                 }
             } else {
+                if let Some(paragraphs) = text_flow_nodes.get(&external_id) {
+                    children.extend(paragraphs.iter().map(|(_, engine_id)| *engine_id));
+                }
                 children.extend(
                     layout_children[&external_id]
                         .iter()
@@ -995,6 +1008,15 @@ impl CalcLayoutTree {
             *slot = Some(error);
         }
     }
+}
+
+/// 블록이 내용 전체를 한 묶음으로 옮기는지 확인한다.
+fn aligns_block_content(style: &LayoutStyle) -> bool {
+    style.display == crate::LayoutDisplay::Block
+        && !matches!(
+            style.align_content,
+            None | Some(crate::LayoutAlignContent::Normal)
+        )
 }
 
 fn checked_taffy_id(position: usize) -> Result<TaffyNodeId, LayoutError> {
