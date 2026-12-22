@@ -749,9 +749,12 @@ int32_t spinon_runtime_gpu_host_eval_c11_4_grid_track_sizing_fixture(
     uint64_t layout_timeout_millis,
     char *output, size_t output_capacity);
 #endif
+#if defined(SPINON_ENABLE_C124_WORKER_STACK_RESIDENCY_TEST) && \
+    SPINON_ENABLE_C124_WORKER_STACK_RESIDENCY_TEST
 /* C12.4 내부 테스트: 실제 CSS worker stack 범위와 순간 mincore 상주 페이지 표본입니다. */
 int32_t spinon_runtime_gpu_host_css_worker_stack_residency_for_test(
     SpinonRuntimeGpuHost *host, char *output, size_t output_capacity);
+#endif
 /* C12.1 inventory의 고정 mutation 상태: 1=target-relative, 2=ancestor-relative. */
 int32_t spinon_runtime_gpu_host_eval_c12_1_position_state(
     SpinonRuntimeGpuHost *host, uint32_t state, uint64_t layout_timeout_millis,
