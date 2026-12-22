@@ -18,7 +18,7 @@ pub(super) fn width_for_intrinsic_size(
     };
     if element.namespace() != HTML_NAMESPACE
         || has_own_intrinsic_size(element.local_name())
-        || style.display != LayoutDisplay::Block
+        || !matches!(style.display, LayoutDisplay::Block | LayoutDisplay::Flex)
     {
         return None;
     }
@@ -35,17 +35,17 @@ pub(super) fn width_for_intrinsic_size(
         _ if matches!(style.height, MinContent | MaxContent | FitContent) => style.width,
         _ => return None,
     };
-    content_is_measurable(snapshot, handle, styles).then_some(width)
+    content_is_measurable(snapshot, (handle, style.display), styles).then_some(width)
 }
 
 /// 보이는 자손의 너비를 모두 잴 수 있는지 확인한다. 태그 종류와 인라인 중첩 깊이는
 /// 문단 수집기가 따로 검사한다.
 fn content_is_measurable(
     snapshot: &HostDocumentSnapshot,
-    owner: HostNodeHandle,
+    owner: (HostNodeHandle, LayoutDisplay),
     styles: &BTreeMap<NodeId, LayoutStyle>,
 ) -> bool {
-    let mut pending = vec![(owner, LayoutDisplay::Block)];
+    let mut pending = vec![owner];
     while let Some((parent, parent_display)) = pending.pop() {
         let Some(children) = snapshot.children(parent) else {
             return false;
@@ -68,8 +68,8 @@ fn content_is_measurable(
                 return false;
             }
             if element.local_name() == "img" {
-                // Flex와 Grid 항목은 부모에 더하는 너비와 줄어들 수 있는 최소 너비가 다르다.
-                if parent_display != LayoutDisplay::Block
+                // Grid 항목은 부모에 더하는 너비와 줄어들 수 있는 최소 너비가 다르다.
+                if !matches!(parent_display, LayoutDisplay::Block | LayoutDisplay::Flex)
                     && [style.width, style.min_width, style.max_width]
                         .into_iter()
                         .any(depends_on_percentage)

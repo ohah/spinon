@@ -142,12 +142,10 @@ impl CalcLayoutTree {
                 stack.push((child, 0, None));
                 continue;
             }
-            if item.style.overflow().y.is_scroll_container() {
+            if item.style.overflow().y.is_scroll_container()
+                && let Some(pair) = lines
+            {
                 let height = layout.size.height;
-                let pair = lines.get_or_insert(BaselineMetrics {
-                    first: height,
-                    last: height,
-                });
                 pair.first = pair.first.min(height).max(0.);
                 pair.last = pair.last.min(height).max(0.);
             }

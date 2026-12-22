@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
 import { decodeRgbaPng } from './read-png-rgba.mjs';
+import { compareSolidColors, hasColor } from './surface-colors.mjs';
 
 const name = 'paint-phases';
 const fixture = 'tests/fixtures/css/c14/' + name;
@@ -11,7 +12,6 @@ const chrome = JSON.parse(read('tests/fixtures/css/references/' + name + '.json'
 const ink = '#142a46';
 // 글자 가장자리의 혼합색을 뺀 배경, 테두리, 상자와 이미지의 색이다.
 const solid = ['#edf2f7', '#244878', '#a7d6ff', '#ffad52', '#90dbc7', '#c9507a'];
-const rgb = color => [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
 
 // 저장한 [줄 수, 값, 너비, …]를 줄마다 360칸으로 푼다.
 const expand = rows => rows.flatMap(([count, ...runs]) => {
@@ -46,29 +46,14 @@ test('원본 문서와 상태를 Chrome 기준이 모두 다루고 첫 상자를
 
 function compare(image, state, scale, top) {
   const px = value => Math.round(value * scale);
-  const match = (x, y, color, limit) => {
-    const pixel = image.getPixel(x, y);
-    return rgb(color).every((value, i) => Math.abs(pixel[i] - value) <= limit);
-  };
-  const expected = pixels[state];
-  let compared = 0;
-  // 색이 바뀌는 곳에서 2px 넘게 떨어진 지점을 비교한다. 실제 H는 Ahem의 네모 안에 들어간다.
-  for (let y = 2; y < expected.length - 2; ++y) {
-    for (let x = 2; x < 358; ++x) {
-      const color = expected[y][x];
-      if (!solid.includes(color)) continue;
-      const near = [-2, 0, 2].flatMap(dy => [-2, 0, 2].map(dx => expected[y + dy][x + dx]));
-      if (near.some(other => other !== color)) continue;
-      assert.ok(match(px(x + 0.5), top + px(y + 0.5), color, 3), [state, x, y, color].join(' '));
-      ++compared;
-    }
-  }
+  // 실제 H는 Ahem의 네모 안에 들어가므로 단색인 곳에는 글자가 걸리지 않는다.
+  const compared = compareSolidColors(pixels[state], solid, image, scale, top, state);
   // 높이가 14px인 상자에서 넘친 글자는 다음 상자의 배경 위에 보인다.
   for (const [row, column] of [[0, 1], [2, 0], [2, 2], [5, 2]]) {
     const [x, y] = tile(row, column);
     let letters = 0;
     for (let v = top + px(y + 8 + 14); v < top + px(y + 8 + 20); ++v) {
-      for (let u = px(x + 10); u < px(x + 66); ++u) if (match(u, v, ink, 15)) ++letters;
+      for (let u = px(x + 10); u < px(x + 66); ++u) if (hasColor(image, u, v, ink, 15)) ++letters;
     }
     assert.ok(letters >= 2 * scale * scale, '가려진 글자 ' + [row, column, letters]);
   }

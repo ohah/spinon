@@ -84,7 +84,7 @@
 - `max-content`는 줄을 바꾸지 않았을 때 가장 넓은 자식을, `min-content`는 단어 단위로 줄을 나눴을 때 가장 넓은 자식을 따른다. `fit-content`는 부모에 남은 폭을 채우되 이 두 값의 범위를 벗어나지 않는다.
 - 자식의 `width:50%`는 바깥 상자의 너비를 구하는 동안 자동 너비로 다루고, 너비가 정해지면 그 절반을 사용한다. `max-width:100%`인 이미지는 `min-content`를 넓히지 않는다. 위 예제의 이미지는 `Order`의 너비에 맞춰 줄어든다.
 - 상자의 너비를 바꾸면 안쪽 줄 수와 이미지 크기, 옆 형제와 다음 행의 위치, 터치 영역을 함께 갱신한다. 숨긴 자식은 크기에 포함하지 않는다. 내용이 없으면 안쪽 여백과 테두리의 크기만 남는다.
-- 안쪽 Flex나 Grid의 항목인 이미지에 백분율이나 계산식으로 너비 또는 너비 제한을 지정하면 레이아웃 오류를 반환한다. `canvas`와 폼 입력 요소가 든 상자, Grid가 부모인 상자도 지원하지 않는다. [Chrome과 모바일 비교](evidence/block-intrinsic-size/README.md)와 [계산 순서](0009-layout-engine.md#기본-html-블록의-내재-크기)에서 자세한 범위를 확인할 수 있다.
+- 안쪽 Grid의 항목인 이미지에 백분율이나 백분율이 든 계산식으로 너비 또는 너비 제한을 지정하면 레이아웃 오류를 반환한다. 안쪽 Flex의 이미지는 [Flex 컨테이너의 크기](#flex-컨테이너의-크기와-줄)를 따른다. `canvas`와 폼 입력 요소가 든 상자, Grid가 부모인 상자도 지원하지 않는다. [Chrome과 모바일 비교](evidence/block-intrinsic-size/README.md)와 [계산 순서](0009-layout-engine.md#기본-html-블록의-내재-크기)에서 자세한 범위를 확인할 수 있다.
 
 ### 버튼 내용의 세로 가운데 정렬
 
@@ -149,6 +149,30 @@
 - 가로·세로 중첩, 가로 역방향, 줄바꿈, `gap`, `flex`의 확대·축소·기준 크기, `align-items`, `align-self`, `align-content`, `justify-content`의 제한된 조합을 배치한다. 컨테이너의 단색 실선과 패딩을 반영한다. `order`는 항목의 배치·그리기 순서에 적용하며 원본 DOM 순서를 유지한다.
 - 컨테이너에 직접 쓴 글자와 보이는 요소를 순서대로 배치한다. 보존 공백, 세로 쓰기, Grid의 직접 항목인 Flex, Grid 항목의 0이 아닌 `order`도 이 경로에서 지원하지 않는다.
 - [화면과 배치 기준](evidence/root-html-flex/README.md)은 정해진 항목의 좌표, 색, 그리기 순서와 지점별 대상을 확인한다. 정렬 값 전체와 양방향 텍스트 배치, 일반적인 Grid 조합은 이 범위에 포함하지 않는다.
+
+### Flex 컨테이너의 크기와 줄
+
+Flex 컨테이너의 크기는 지정한 값, 최소·최대 크기와 안쪽 항목으로 정한다. 다음 상자를 가로 Flex의 항목으로 두면 세 자식이 높이 72px 안에 다 들어가지 않아 두 줄로 나뉘고, 상자는 120 × 66px이 된다. `max-height`를 100px로 늘리면 한 줄로 모여 76 × 96px이 된다.
+
+```html
+<div style="display:flex; align-items:flex-start">
+  <div style="display:flex; flex-flow:column wrap; gap:4px; box-sizing:border-box; max-height:72px; padding:4px 8px; border:2px solid #244878">
+    <div style="width:40px; height:26px"></div>
+    <div style="width:30px; height:24px"></div>
+    <div style="width:56px; height:26px"></div>
+  </div>
+</div>
+```
+
+- 지정한 크기가 안쪽 여백과 테두리의 합보다 작으면 그 합까지 커진다. 위 상자에 `width:4px`를 주면 20px이 된다.
+- 컨테이너의 너비에 `min-content`, `max-content`, `fit-content`를 쓸 수 있다. 줄을 나누는 가로 Flex의 `min-content`는 가장 넓은 항목을, 한 줄인 가로 Flex는 모든 항목의 너비 합을 따른다. 세로 Flex는 가장 넓은 항목을 따르고, 여러 줄로 나뉘면 `max-content`에 줄마다의 너비와 간격을 더한다.
+- 세로 Flex는 자신의 높이나 최대 높이가 정해졌을 때 그 안에서 줄을 나눈다. 부모의 높이가 부족해도 줄을 나누지 않는다. 나눈 뒤에는 늘어나지 않는 자동 너비 항목을 줄의 너비에 맞춘다.
+- 세로 Flex의 높이를 내용으로 정하면 `flex:1; height:90px`인 항목은 90px이 아니라 내용만큼 낮아진다. 이때 항목의 백분율 높이는 자동 높이로 계산한다.
+- `flex` 비율의 합이 1보다 작으면 남은 공간에 그 합을 곱한 만큼만 나눈다. 남은 공간이 200px이고 비율이 .25와 .5이면 각각 50px과 100px을 받고 50px이 남는다.
+- 항목이 넘치면 `space-between`과 `stretch`는 Flex가 시작하는 쪽에 붙는다. `row-reverse`에서는 왼쪽으로 넘친다. `space-around`와 `space-evenly`는 왼쪽이나 위쪽 끝에서 시작한다. `last baseline`은 줄의 아래쪽에 맞추므로 위로 넘친다.
+- 세로 Flex의 `baseline`은 항목의 왼쪽 변을 한 줄로 맞춘다. 왼쪽 여백이 가장 큰 항목이 기준이다.
+- 안쪽 Flex의 항목인 이미지는 `flex`로 늘거나 줄고, 백분율 너비와 제한은 컨테이너의 너비가 정해진 뒤 계산한다. 알 수 없는 백분율 높이는 자동 높이다.
+- `flex-basis`와 최소·최대 크기에 쓴 크기 키워드, 일반 블록의 자식에 지정한 자동 여백은 지원하지 않는 값으로 보고한다. [Chrome과 모바일 비교](evidence/flex-container-size/README.md)와 [계산 방법](0009-layout-engine.md#flex-컨테이너의-크기와-줄)을 참고한다.
 
 ### Flex 항목의 문단 정렬
 

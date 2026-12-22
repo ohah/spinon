@@ -241,7 +241,7 @@ fn block_intrinsic_size_rejects_unmeasured_content() {
     for (parent, body) in [
         (
             "block",
-            format!(r#"<div style="display:flex">{percent_image}</div>"#),
+            format!(r#"<div style="display:grid">{percent_image}</div>"#),
         ),
         ("grid", "<div>H</div>".to_owned()),
         ("block", "<div>H</div><canvas></canvas>".to_owned()),

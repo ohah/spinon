@@ -88,6 +88,15 @@ impl LayoutCssMath {
         }
     }
 
+    /// 백분율이 없는 계산식의 길이입니다. 부모 크기를 몰라도 값을 정할 수 있습니다.
+    /// 백분율이 있거나 계산할 수 없는 식이면 `None`을 반환합니다.
+    pub fn fixed_length(&self, property: LayoutCssMathProperty) -> Option<f32> {
+        if self.contains_percentage().ok()? {
+            return None;
+        }
+        self.resolve(0., property).ok()
+    }
+
     pub(crate) fn resolve(
         &self,
         basis: f32,

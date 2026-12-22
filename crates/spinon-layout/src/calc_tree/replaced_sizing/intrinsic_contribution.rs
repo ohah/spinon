@@ -3,10 +3,7 @@ use taffy::AvailableSpace;
 
 use crate::{LayoutDimension, LayoutError, LayoutIntrinsicSize};
 
-use super::{
-    Edges, EffectiveRatio, dimension_to_content, unconstrained_size, unsupported,
-    validate_used_size,
-};
+use super::{Edges, EffectiveRatio, dimension_to_content, unconstrained_size, validate_used_size};
 
 pub(super) struct PreferredDimensionInput {
     pub(super) node: NodeId,
@@ -40,15 +37,15 @@ pub(super) fn preferred_dimension_to_content(
             return dimension_to_content(node, property, dimension, edge);
         }
         LayoutDimension::Percent(fraction) => {
-            if available_space == AvailableSpace::MinContent {
+            // 부모 크기가 정해지지 않은 백분율은 `auto`와 같다. 이미지 너비만 최소 내용 크기를
+            // 잴 때 0으로 줄어든다.
+            // https://www.w3.org/TR/css-sizing-3/#percentage-sizing
+            if property == "width" && available_space == AvailableSpace::MinContent {
                 (0.0, true)
             } else if let Some(basis) = containing_basis {
                 (basis * fraction, true)
             } else {
-                return Err(unsupported(
-                    node,
-                    "indefinite percentage size는 cyclic min-content 문맥 외에는 지원하지 않습니다",
-                ));
+                return Ok(None);
             }
         }
         LayoutDimension::CyclicMinContentPercent(fraction) => {

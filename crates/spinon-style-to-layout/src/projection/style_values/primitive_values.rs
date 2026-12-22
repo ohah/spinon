@@ -4,7 +4,7 @@ use spinon_core::NodeId;
 use spinon_layout::{LayoutBoxSizing, LayoutDimension, LayoutDisplay};
 use spinon_style::{ComputedCssDimension, ComputedCssMath, ComputedCssMaxSize};
 
-use super::super::typed_math::CssMathProjector;
+use super::super::typed_math::{CssMathProjector, ProjectedLength};
 use super::spacing_values::layout_math_property;
 use crate::StyleLayoutError;
 
@@ -67,8 +67,11 @@ pub(super) fn parse_dimension(
     projector: &mut CssMathProjector,
 ) -> Result<LayoutDimension, StyleLayoutError> {
     if let Some(math) = math {
-        let id = projector.project(node, layout_math_property(node, property)?, math)?;
-        return Ok(LayoutDimension::Calc(id));
+        let property = layout_math_property(node, property)?;
+        return Ok(match projector.project_length(node, property, math)? {
+            ProjectedLength::Fixed(length) => LayoutDimension::Fixed(length),
+            ProjectedLength::Calc(id) => LayoutDimension::Calc(id),
+        });
     }
     match value {
         ComputedCssDimension::Auto => Ok(LayoutDimension::Auto),

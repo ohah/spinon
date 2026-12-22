@@ -36,9 +36,9 @@
 ## 남은 차이
 
 - Chrome은 앞 상자에서 넘친 글자와 Flex 항목을 다음 형제 블록의 배경 위에 그린다. 당시 Spinon은 문서 순서대로 그려 뒤에 오는 배경이 글자를 덮었다. [C14.17](../paint-phases/README.md)에서 고쳤다.
-- 너비를 내용으로 정하는 안쪽 Flex에서 늘어나거나 `flex-basis`로 높이를 정한 이미지는 너비가 다르다. `visible`에서도 같은 차이가 있다.
-- 높이가 정해지지 않은 세로 Flex에서 `flex:1; height:90px`인 항목은 Chrome에서 내용만큼 낮아지지만 Spinon에서는 90px을 유지한다.
-- `height:calc(50px + 20px)`처럼 길이만 더한 높이를 자동 높이로 처리한다.
+- 너비를 내용으로 정하는 안쪽 Flex에서 늘어나거나 `flex-basis`로 높이를 정한 이미지는 너비가 다르다. `visible`에서도 같은 차이가 있다. [C14.18](../flex-container-size/README.md)에서 고쳤다.
+- 높이가 정해지지 않은 세로 Flex에서 `flex:1; height:90px`인 항목은 Chrome에서 내용만큼 낮아지지만 Spinon에서는 90px을 유지한다. 이 차이도 [C14.18](../flex-container-size/README.md)에서 고쳤다.
+- `height:calc(50px + 20px)`처럼 길이만 더한 높이를 자동 높이로 처리한다. 이 차이도 [C14.18](../flex-container-size/README.md)에서 고쳤다.
 - Grid 컨테이너와 항목의 `overflow:hidden`, 그리고 `clip`, `scroll`, `auto`는 거부한다.
 
 모바일에서는 위 비교 화면을 실행했다. 2,832개 조건과 잘림 문서는 고정 글꼴을 쓰는 호스트 런타임에서 검사했다. 실기기와 하드웨어 GPU, 모바일 화면의 실제 터치 입력은 이번 범위에 포함하지 않았다.

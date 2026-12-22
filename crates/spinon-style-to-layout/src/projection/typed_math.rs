@@ -9,7 +9,29 @@ pub(super) struct CssMathProjector {
     values: Vec<LayoutCssMathValue>,
 }
 
+/// 크기나 간격에 쓴 계산식
+pub(super) enum ProjectedLength {
+    /// 백분율이 없어 바로 정한 길이
+    Fixed(f32),
+    /// 배치할 때 부모 크기로 계산할 식
+    Calc(LayoutCalcId),
+}
+
 impl CssMathProjector {
+    pub(super) fn project_length(
+        &mut self,
+        node_id: NodeId,
+        property: LayoutCssMathProperty,
+        expression: &ComputedCssMath,
+    ) -> Result<ProjectedLength, StyleLayoutError> {
+        match owned_math(expression).fixed_length(property) {
+            Some(length) => Ok(ProjectedLength::Fixed(length)),
+            None => self
+                .project(node_id, property, expression)
+                .map(ProjectedLength::Calc),
+        }
+    }
+
     pub(super) fn project(
         &mut self,
         node_id: NodeId,

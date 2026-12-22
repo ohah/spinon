@@ -6,7 +6,7 @@ use spinon_style::{ComputedCssMath, ComputedCssSpacingValue};
 
 use crate::StyleLayoutError;
 
-use super::super::typed_math::CssMathProjector;
+use super::super::typed_math::{CssMathProjector, ProjectedLength};
 use super::primitive_values::unsupported_value;
 
 pub(super) fn parse_gap(
@@ -97,8 +97,11 @@ fn parse_spacing(
     projector: &mut CssMathProjector,
 ) -> Result<LayoutLengthPercentage, StyleLayoutError> {
     if let Some(math) = math {
-        let id = projector.project(node, layout_math_property(node, property)?, math)?;
-        return Ok(LayoutLengthPercentage::Calc(id));
+        let property = layout_math_property(node, property)?;
+        return Ok(match projector.project_length(node, property, math)? {
+            ProjectedLength::Fixed(length) => LayoutLengthPercentage::LengthPx(length),
+            ProjectedLength::Calc(id) => LayoutLengthPercentage::Calc(id),
+        });
     }
     let convert = |value: f32, percentage: bool| {
         (value.is_finite() && (allow_negative || value >= 0.0)).then_some(if percentage {

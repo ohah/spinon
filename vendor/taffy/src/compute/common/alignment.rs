@@ -45,14 +45,14 @@ pub(crate) fn apply_alignment_fallback(
     };
     let mut is_safe = matches!(alignment_mode.safety, AlignmentSafety::Safe);
 
-    // 1. If there is only a single item being aligned or the items overflow the container, the
-    //    distributed alignment keywords (`stretch`, `space-*`) fall back to a positional keyword
-    //    and gain implicit `safe` semantics so step 2 can flip them to `Start` on overflow.
+    // 1. 정렬할 항목이 하나이거나 넘치면 분배 정렬은 위치 정렬로 바뀐다. `stretch`와
+    //    `space-between`의 대체값은 안전 정렬이 아닌 `flex-start`이므로 넘쳐도 Flex가 시작하는
+    //    쪽에 붙는다. 나머지는 `safe center`이다.
     //    https://www.w3.org/TR/css-align-3/#distribution-values
     if num_items <= 1 || free_space <= 0.0 {
         (keyword, is_safe) = match keyword {
             AlignContentKeyword::Stretch | AlignContentKeyword::SpaceBetween => {
-                (AlignContentKeyword::FlexStart, true)
+                (AlignContentKeyword::FlexStart, is_safe)
             }
             AlignContentKeyword::SpaceAround | AlignContentKeyword::SpaceEvenly => {
                 (AlignContentKeyword::Center, true)

@@ -417,17 +417,21 @@ pub fn compute_block_layout(
         Size::ZERO
     };
 
+    // 내용 크기만 물을 때는 자신의 크기 제한을 빼고 답한다. 제한은 부모가 적용한다.
+    let is_inherent_size = inputs.sizing_mode == SizingMode::InherentSize;
     let min_size = style
         .min_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
         .maybe_apply_aspect_ratio(aspect_ratio)
-        .maybe_add(box_sizing_adjustment);
+        .maybe_add(box_sizing_adjustment)
+        .map(|size| size.filter(|_| is_inherent_size));
     let max_size = style
         .max_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
         .maybe_apply_aspect_ratio(aspect_ratio)
-        .maybe_add(box_sizing_adjustment);
-    let clamped_style_size = if inputs.sizing_mode == SizingMode::InherentSize {
+        .maybe_add(box_sizing_adjustment)
+        .map(|size| size.filter(|_| is_inherent_size));
+    let clamped_style_size = if is_inherent_size {
         style
             .size()
             .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
@@ -454,10 +458,18 @@ pub fn compute_block_layout(
     // Short-circuit layout if the container's size is fully determined by the container's size and the run mode
     // is ComputeSize (and thus the container's size is all that we're interested in)
     if run_mode == RunMode::ComputeSize {
-        if let Size {
-            width: Some(width),
-            height: Some(height),
-        } = styled_based_known_dimensions
+        // 부모가 높이를 잴 때는 자식의 위쪽 여백이 이 블록 밖으로 나갈 수 있어 크기만으로는 부족하다.
+        let passes_margins_to_parent = inputs.axis != RequestedAxis::Horizontal
+            && !establishes_new_bfc
+            && (inputs.vertical_margins_are_collapsible.start
+                || inputs.vertical_margins_are_collapsible.end);
+        if let (
+            Size {
+                width: Some(width),
+                height: Some(height),
+            },
+            false,
+        ) = (styled_based_known_dimensions, passes_margins_to_parent)
         {
             return LayoutOutput::from_outer_size(Size { width, height });
         }
@@ -470,6 +482,16 @@ pub fn compute_block_layout(
         }
     }
 
+    // 자동 높이는 최소·최대 높이가 한 값으로 정해도 자식 백분율 높이의 기준이 되지 않는다.
+    let known_dimensions_are_definite = Size {
+        width: inputs.known_dimensions_are_definite.width,
+        height: if known_dimensions.height.is_some() {
+            inputs.known_dimensions_are_definite.height
+        } else {
+            clamped_style_size.height.is_some()
+        },
+    };
+
     // Unwrap the block formatting context if one was passed, or else create a new one
     debug_log!("BLOCK");
     let mut output = match block_ctx {
@@ -478,6 +500,7 @@ pub fn compute_block_layout(
             node_id,
             LayoutInput {
                 known_dimensions: styled_based_known_dimensions,
+                known_dimensions_are_definite,
                 ..inputs
             },
             inherited_bfc,
@@ -490,6 +513,7 @@ pub fn compute_block_layout(
                 node_id,
                 LayoutInput {
                     known_dimensions: styled_based_known_dimensions,
+                    known_dimensions_are_definite,
                     ..inputs
                 },
                 &mut root_ctx,
@@ -572,16 +596,19 @@ fn compute_inner(
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
         .maybe_apply_aspect_ratio(aspect_ratio)
         .maybe_add(box_sizing_adjustment);
+    let is_inherent_size = inputs.sizing_mode == SizingMode::InherentSize;
     let min_size = style
         .min_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
         .maybe_apply_aspect_ratio(aspect_ratio)
-        .maybe_add(box_sizing_adjustment);
+        .maybe_add(box_sizing_adjustment)
+        .map(|size| size.filter(|_| is_inherent_size));
     let max_size = style
         .max_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
         .maybe_apply_aspect_ratio(aspect_ratio)
-        .maybe_add(box_sizing_adjustment);
+        .maybe_add(box_sizing_adjustment)
+        .map(|size| size.filter(|_| is_inherent_size));
 
     // css-sizing-4: a definite size in one axis transfers through `aspect-ratio`
     // to make the other definite. Deriving it from `known_dimensions` self-gates
@@ -664,8 +691,12 @@ fn compute_inner(
     });
 
     // Short-circuit if computing size and both dimensions known
-    if let (RunMode::ComputeSize, Some(container_outer_height)) =
-        (run_mode, known_dimensions.height)
+    //
+    // 부모가 높이를 잴 때 자식의 위쪽 여백이 이 블록 밖으로 나갈 수 있으면 끝까지 계산해 넘긴다.
+    let passes_margins_to_parent = inputs.axis != RequestedAxis::Horizontal
+        && (own_margins_collapse_with_children.start || own_margins_collapse_with_children.end);
+    if let (RunMode::ComputeSize, Some(container_outer_height), false) =
+        (run_mode, known_dimensions.height, passes_margins_to_parent)
     {
         return LayoutOutput::from_outer_size(Size {
             width: container_outer_width,
@@ -762,15 +793,13 @@ fn compute_inner(
         height: container_outer_height,
     };
 
-    // CSS2 §8.3.1: the bottom margin of a block with `height: auto` collapses with its last
-    // in-flow child's bottom margin only if the box's `min-height` is less than the box's
-    // used height. When `min-height` determines the used height, the last child's bottom
-    // margin no longer adjoins the box's bottom edge, so it stays inside the box instead of
-    // collapsing with the box's own bottom margin. (`max-height` has no such effect.)
-    let height_constrained_by_min_height =
-        matches!(min_size.height, Some(h) if h > 0.0 && h >= container_outer_height);
+    // 자동 높이인 블록의 아래쪽 여백은 마지막 자식의 여백과 겹친다. 최소·최대 높이 때문에
+    // 높이가 내용과 달라지면 자식의 여백이 아래쪽 변에 닿지 않으므로 겹치지 않는다.
+    // 제한이 내용의 높이와 같으면 달라진 것이 없어 그대로 겹친다. Chrome과 같은 기준이다.
+    let is_height_overridden =
+        (container_outer_height - intrinsic_outer_height).abs() >= 1.0 / 64.0;
     let own_bottom_margin_collapses_with_children =
-        own_margins_collapse_with_children.end && !height_constrained_by_min_height;
+        own_margins_collapse_with_children.end && !is_height_overridden;
 
     // Apply `align-content` to in-flow non-floated items if requested. The per-item layouts were
     // held back in `item.final_layout` so that this step can shift `location.y` before tree commit.
@@ -1975,16 +2004,19 @@ fn perform_final_layout_on_in_flow_children(
                 }
             }
 
-            // 흐름 안에서 실제 줄을 제공하는 맨 앞과 맨 뒤 자식을 사용합니다.
+            // 흐름 안에서 실제 줄을 제공하는 맨 앞과 맨 뒤 자식을 사용합니다. 줄이 없는 자식은
+            // 넘친 내용을 자르더라도 기준선을 만들지 않습니다.
             // 상대 위치 이동은 그리기 위치에만 적용하므로 정렬 좌표에서는 뺍니다.
             let to_parent = |line: Option<f32>| {
                 let height = item_layout.size.height;
-                let offset = if item.overflow.y.is_scroll_container() {
-                    Some(line.unwrap_or(height).min(height).max(0.0))
-                } else {
-                    line
-                };
-                offset.map(|y| location.y - inset_offset.y + y)
+                line.map(|y| {
+                    let y = if item.overflow.y.is_scroll_container() {
+                        y.min(height).max(0.0)
+                    } else {
+                        y
+                    };
+                    location.y - inset_offset.y + y
+                })
             };
             let lines = item_layout.baselines;
             if baselines.first.is_none() {

@@ -49,7 +49,7 @@ fn rtl_baseline_fails_closed_instead_of_reusing_ltr_geometry() {
 }
 
 #[test]
-fn ambiguous_negative_main_margin_fails_closed() {
+fn overlapping_negative_margin_items_share_one_baseline_line() {
     let (root, first, second) = ids();
     let mut input = input(root, first, second, 100.0, 0.0);
     input.nodes[1].style.width = LayoutDimension::Fixed(10.0);
@@ -58,11 +58,12 @@ fn ambiguous_negative_main_margin_fails_closed() {
         right: LayoutLengthPercentage::length(-10.0),
         ..LayoutEdges::default()
     };
+    let output = TaffyLayoutEngine.compute(&input).unwrap();
+    let first = output.frames[&first];
+    let second = output.frames[&second];
 
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(LayoutError::UnsupportedBaseline { node, .. }) if node == root
-    ));
+    assert_eq!((first.x, second.x), (0.0, 0.0));
+    assert_eq!(first.y + first.height, second.y + second.height);
 }
 
 #[test]

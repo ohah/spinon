@@ -4,6 +4,8 @@ mod block_intrinsic;
 mod box_baselines;
 #[path = "flex_tests/button_alignment.rs"]
 mod button_alignment;
+#[path = "flex_tests/container_size.rs"]
+mod container_size;
 #[path = "flex_tests/grid.rs"]
 mod grid;
 #[path = "flex_tests/grid_auto_width.rs"]

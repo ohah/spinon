@@ -29,9 +29,10 @@ fn local_name(doc: &HostDocumentSnapshot, handle: HostNodeHandle) -> Option<&str
     }
 }
 
+/// 0.05px보다 가까운 기준선은 계산 오차만 다른 같은 줄로 본다.
 fn sorted(mut values: Vec<f32>) -> Vec<f32> {
     values.sort_by(f32::total_cmp);
-    values.dedup();
+    values.dedup_by(|next, kept| *next - *kept < 0.05);
     values
 }
 
@@ -149,8 +150,7 @@ fn collect(
         let id = handle.id();
         if let Some(frame) = out.frames.get(&id) {
             let top = frame.y - origin.y;
-            let hidden = frame.width == 0. && frame.height == 0.;
-            if handle != card && local_name(doc, handle).is_some_and(|n| n != "span") && !hidden {
+            if handle != card && local_name(doc, handle).is_some_and(|n| n != "span") {
                 boxes.push([frame.x - origin.x, top, frame.width, frame.height]);
             }
             if let Some(text) = out.text_layouts.get(&id) {
@@ -227,7 +227,7 @@ pub(super) fn compare_cases(
                 || !near(&[outer.width, outer.height], &numbers(&item["outer"]))
                 || boxes.len() != expected.len()
                 || boxes.iter().zip(&expected).any(|(a, b)| !near(a, b))
-                || !near(&baselines, &numbers(&item["baselines"]))
+                || !near(&baselines, &sorted(numbers(&item["baselines"])))
             {
                 errors.push(format!(
                     "{item} -> {actual:?} {boxes:?} {baselines:?} {} {}",

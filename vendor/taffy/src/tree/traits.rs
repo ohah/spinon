@@ -324,6 +324,10 @@ pub trait LayoutFlexboxContainer: LayoutPartialTree {
     ///
     /// Interpreted in the container's axes (see [`LayoutPartialTree::get_core_container_style`]).
     fn get_flexbox_child_style(&self, child_node_id: NodeId) -> Self::FlexboxItemStyle<'_>;
+
+    /// 마지막 배치에서 항목이 놓인 줄의 번호를 저장한다. 항목이 넘치거나 겹치면 좌표만으로는
+    /// 줄을 구분할 수 없다. 줄 번호는 `order`를 적용한 순서로 0부터 센다.
+    fn set_flex_line(&mut self, _child_node_id: NodeId, _line: u32) {}
 }
 
 #[cfg(feature = "grid")]

@@ -38,7 +38,7 @@
 
 ## 남은 차이
 
-- 안쪽 여백과 테두리의 합보다 작게 지정한 Flex 컨테이너는 Chrome에서 그 합만큼 커지지만, 블록의 자식이면 Spinon에서 지정한 크기로 남는다. 예를 들어 `width:4px; padding:2px 4px; border-width:1px 3px`이면 Chrome은 14px, Spinon은 4px다. [내재 크기 계획](../../../../plan/c14-intrinsic-sizing.md)의 남은 작업이다.
+- 안쪽 여백과 테두리의 합보다 작게 지정한 Flex 컨테이너는 Chrome에서 그 합만큼 커지지만, 블록의 자식이면 Spinon에서 지정한 크기로 남는다. 예를 들어 `width:4px; padding:2px 4px; border-width:1px 3px`이면 Chrome은 14px, Spinon은 4px다. 이 차이는 [C14.18](../flex-container-size/README.md)에서 고쳤다.
 - Chrome은 줄 높이와 글자 크기가 다르면 넘친 줄의 위쪽부터 상자 높이만큼을 추가로 입력 영역에 넣는다. 규격에 없는 동작이라 따르지 않는다.
 - 문장 안의 `span`을 누르면 바깥 블록을 찾는다.
 - `position`과 `z-index`를 다루는 별도 화면의 순서는 이번에 바꾸지 않았다. 그 화면에서 줄이 바뀐 역방향 Flex의 순서는 Chrome과 비교하지 않았다.

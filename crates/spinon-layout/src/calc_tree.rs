@@ -13,9 +13,10 @@ use taffy::{
     AvailableSpace, BlockContext, Cache, CacheTree, DetailedLayoutInfo, Display, Layout,
     LayoutBlockContainer, LayoutContainingBlock, LayoutFlexboxContainer,
     LayoutInput as TaffyLayoutInput, LayoutOutput as TaffyLayoutOutput, LayoutPartialTree,
-    MaybeResolve, NodeId as TaffyNodeId, RunMode, Size, SizingMode, TraversePartialTree,
-    compute_block_layout, compute_cached_layout, compute_flexbox_layout, compute_grid_layout,
-    compute_hidden_layout, compute_leaf_layout, compute_oof_layout, compute_root_layout,
+    MaybeResolve, NodeId as TaffyNodeId, RequestedAxis, RunMode, Size, SizingMode,
+    TraversePartialTree, compute_block_layout, compute_cached_layout, compute_flexbox_layout,
+    compute_grid_layout, compute_hidden_layout, compute_leaf_layout, compute_oof_layout,
+    compute_root_layout,
 };
 
 use self::intrinsic_measurements::GridItemIntrinsicMetadata;
@@ -58,7 +59,6 @@ struct CalcOwner {
 struct Node {
     spinon_node: Option<SpinonNodeId>,
     flex_paragraph: bool,
-    column_text: bool,
     flex_grid: bool,
     relative_y: f32,
     children: Vec<TaffyNodeId>,
@@ -66,6 +66,7 @@ struct Node {
     replaced_sizing: Option<ReplacedSizingInput>,
     cache: Cache,
     layout: Layout,
+    flex_line: u32,
     hoisted_children: Vec<TaffyNodeId>,
     detailed_layout_info: DetailedLayoutInfo<String>,
 }
@@ -116,7 +117,6 @@ impl Node {
         Self {
             spinon_node,
             flex_paragraph: false,
-            column_text: false,
             flex_grid: false,
             relative_y: 0.,
             children,
@@ -124,6 +124,7 @@ impl Node {
             replaced_sizing,
             cache: Cache::new(),
             layout: Layout::with_order(order),
+            flex_line: 0,
             hoisted_children: Vec::new(),
             detailed_layout_info: DetailedLayoutInfo::None,
         }
@@ -346,12 +347,6 @@ impl CalcLayoutTree {
                 for &child in &children {
                     let item = &mut nodes[usize::from(child)];
                     item.prepare_replaced_item(&source.style);
-                    item.column_text = source.style.display == crate::LayoutDisplay::Flex
-                        && matches!(
-                            source.style.flex_direction,
-                            crate::FlexDirection::Column | crate::FlexDirection::ColumnReverse
-                        )
-                        && text_paragraphs.contains_key(&child);
                 }
             }
             let replaced_sizing = intrinsic
@@ -796,6 +791,10 @@ impl CalcLayoutTree {
         self.layout(self.engine_id(id))
     }
 
+    pub(crate) fn flex_line(&self, id: SpinonNodeId) -> u32 {
+        self.node(self.engine_id(id)).flex_line
+    }
+
     fn node(&self, id: TaffyNodeId) -> &Node {
         &self.nodes[usize::from(id)]
     }
@@ -831,6 +830,20 @@ impl CalcLayoutTree {
                     let inherent_size = inputs.sizing_mode == SizingMode::InherentSize;
                     let parent_size = inputs.parent_size;
                     let replaced_sizing = tree.node(node_id).replaced_sizing.map(|mut image| {
+                        if !inherent_size {
+                            // Flex가 항목의 기본 크기를 잴 때는 그 축의 제한을 나중에 적용한다.
+                            // 다른 축의 제한은 비율을 거쳐 기본 크기를 바꾸므로 남긴다.
+                            let auto = crate::LayoutDimension::Auto;
+                            match inputs.axis {
+                                RequestedAxis::Horizontal => {
+                                    (image.style.min_width, image.style.max_width) = (auto, auto);
+                                }
+                                RequestedAxis::Vertical => {
+                                    (image.style.min_height, image.style.max_height) = (auto, auto);
+                                }
+                                RequestedAxis::Both => {}
+                            }
+                        }
                         if image.root_html_image {
                             image.resolve_dimensions(
                                 &style,
@@ -895,7 +908,6 @@ impl CalcLayoutTree {
                                 match tree.measure_text_box(
                                     node_id,
                                     inputs.known_dimensions.width,
-                                    parent_size.width,
                                     available_space,
                                 ) {
                                     Ok(measured) => {
@@ -954,6 +966,11 @@ impl CalcLayoutTree {
                     )
                 }
             };
+
+            if tree.node(node_id).replaced_sizing.is_some() {
+                // 높이가 0인 이미지도 빈 블록이 아니므로 위아래 여백을 합치지 않는다.
+                output.margins_can_collapse_through = false;
+            }
 
             #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
             if let Some(spinon_node) = tree.node(node_id).spinon_node
@@ -1215,6 +1232,10 @@ impl LayoutFlexboxContainer for CalcLayoutTree {
 
     fn get_flexbox_child_style(&self, child_node_id: TaffyNodeId) -> Self::FlexboxItemStyle<'_> {
         &self.node(child_node_id).style
+    }
+
+    fn set_flex_line(&mut self, child_node_id: TaffyNodeId, line: u32) {
+        self.node_mut(child_node_id).flex_line = line;
     }
 }
 

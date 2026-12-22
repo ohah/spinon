@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; align-items:flex-start; width:304px; gap:12px; background-color:white; margin-bottom:16px; }
+    .stack { flex-direction:column; gap:0; }
+    .card { box-sizing:border-box; display:flex; font-family:sans-serif; font-size:16px; font-weight:400; line-height:24px; text-align:start; color:#142a46; padding:4px 8px; border:2px solid #244878; background-color:#a7d6ff; }
+    .column { flex-direction:column; }
+    .wrap { flex-wrap:wrap; gap:4px; }
+    .part { background-color:#90dbc7; }
+    .mark { flex:none; width:30px; height:24px; background-color:#ffad52; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="row"><div class="card column wrap" id="first" style="max-height:72px"><div class="part" style="width:40px;height:26px"></div><div class="mark"></div><div class="part" style="width:56px;height:26px"></div></div><div class="mark"></div></div>
+  <div class="card" style="width:4px;height:24px;margin-bottom:16px"><div class="part" style="flex:none;width:48px;height:12px"></div></div>
+  <div class="row"><div class="card wrap" style="width:min-content"><div class="part" style="width:32px;height:16px"></div><div class="part" style="width:48px;height:16px"></div></div><div class="card wrap" style="width:max-content;max-width:104px"><div class="part" style="width:48px;height:16px"></div><div class="part" style="width:40px;height:16px"></div></div><div class="mark"></div></div>
+  <div class="row stack"><div class="card" style="flex:1;height:90px;width:84px"><div>HHH</div></div><div class="mark"></div></div>
+  <div class="row"><div class="card" style="height:calc(20px + 28px)"><div class="part" style="width:40px"></div></div><div class="card column" style="align-items:baseline;width:120px"><div class="part" style="margin-left:4px;width:40px;height:16px"></div><div class="mark" style="margin-left:24px;height:16px"></div></div><div class="mark"></div></div>
+  <div class="row" style="padding-left:40px;width:264px"><div class="card" style="width:84px;flex-direction:row-reverse;justify-content:space-between"><div class="part" style="flex:none;width:40px;height:20px"></div><div class="mark" style="width:48px"></div></div><div class="mark"></div></div>
+  <div class="row"><div class="card" style="width:220px"><div class="part" style="flex:.25;height:20px"></div><div class="mark" style="flex:.5"></div></div></div>
+  <div class="row" style="margin-top:32px"><div class="card" style="height:28px;align-items:last baseline"><div class="part" style="width:40px;height:36px"></div><div class="mark"></div></div><div class="mark"></div></div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

@@ -62,7 +62,7 @@ pub(super) fn container_baselines(
             "RTL baseline 전파는 C17 전까지 지원하지 않습니다",
         ));
     }
-    let flex_lines = lines::collect(node, input, index, tree)?;
+    let flex_lines = lines::collect(node, input, index, tree);
     if flex_lines.is_empty() {
         // 바깥 블록의 다른 문단이 기준선을 제공할 수 있으므로 여기서 합성하지 않습니다.
         return Ok(None);
@@ -174,12 +174,13 @@ fn container_baseline_for_line(
         return finite_baseline(parent, baseline);
     }
 
-    // Flexbox는 order를 다시 정렬한 뒤 startmost/endmost item에서 container baseline을
-    // 합성합니다. row-reverse는 main 시작 방향만 바꾸며 CalcLayoutTree가 제공한
-    // order-modified item 목록의 순서는 바꾸지 않습니다.
-    let child = match kind {
-        BaselineKind::First => line.items.first(),
-        BaselineKind::Last => line.items.last(),
+    // 참여자가 없으면 화면에서 시작 쪽과 끝 쪽에 놓인 항목이 기준선을 제공합니다.
+    // row-reverse에서는 order를 적용한 순서의 마지막 항목이 시작 쪽에 놓입니다.
+    let reverse = parent_style.flex_direction == FlexDirection::RowReverse;
+    let child = if (kind == BaselineKind::Last) ^ reverse {
+        line.items.last()
+    } else {
+        line.items.first()
     }
     .copied()
     .ok_or_else(|| unsupported(parent, "빈 row baseline line을 계산할 수 없습니다"))?;

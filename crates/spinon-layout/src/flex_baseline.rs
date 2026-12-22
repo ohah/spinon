@@ -88,7 +88,7 @@ pub(super) fn validate(
             ));
         }
 
-        let flex_lines = lines::collect(*parent, input, index, tree)?;
+        let flex_lines = lines::collect(*parent, input, index, tree);
         for line in &flex_lines {
             let mut expected = [None::<f32>; 2];
             for child in &line.items {

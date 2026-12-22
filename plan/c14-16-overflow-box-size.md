@@ -28,5 +28,5 @@ Taffy는 `overflow`가 `visible`이 아닌 Flex 항목의 최소 크기와 기�
 ## 비교에서 제외한 조합
 
 - Grid 컨테이너와 항목의 `overflow:hidden`은 지금처럼 거부한다. `clip`, `scroll`, `auto`도 기본 HTML 화면의 범위가 아니다.
-- 너비를 내용으로 정하는 안쪽 Flex에서 늘어나거나 `flex-basis`로 높이를 정한 이미지는 너비가 Chrome과 다르다. `visible`에서도 같은 차이라 따로 고친다.
+- 너비를 내용으로 정하는 안쪽 Flex에서 늘어나거나 `flex-basis`로 높이를 정한 이미지는 너비가 Chrome과 다르다. `visible`에서도 같은 차이라 [C14.18](c14-18-flex-container-size.md)에서 고친다.
 - Chrome은 다음 형제 블록의 배경 위에 앞 상자에서 넘친 글자를 그린다. 형제 사이의 그리기 순서는 [C14.17](c14-17-paint-phases.md)에서 맞춘다.
