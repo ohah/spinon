@@ -187,8 +187,8 @@ impl PreciseCompositor {
                         active_groups.len(),
                     );
                 }
-                RuntimePaintCommand::DrawText { .. } => {
-                    unreachable!("text scenes are excluded from the precise compositor fast path")
+                RuntimePaintCommand::DrawImage { .. } | RuntimePaintCommand::DrawText { .. } => {
+                    unreachable!("image and text scenes are excluded from the precise compositor")
                 }
                 RuntimePaintCommand::EndGroup => {
                     let Some(opacity) = active_groups.pop() else {

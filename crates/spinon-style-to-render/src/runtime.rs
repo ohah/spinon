@@ -9,8 +9,10 @@ use spinon_style::{ComputedBackgroundPaint, ComputedStyleProfile};
 mod border;
 mod flow;
 mod overflow;
+mod paint_steps;
 
 pub use overflow::RootHtmlOverflowClips;
+pub use paint_steps::{RootHtmlPaintStep, root_html_paint_steps};
 
 use crate::adapter::{
     indexed_styles, validate_revisions, validate_runtime_layout_nodes, validate_style_node_set,
@@ -59,12 +61,14 @@ pub fn build_runtime_render_snapshot(
     validate_revisions(document, styles, output.layout.revision, current)?;
 
     let styles_by_node = indexed_styles(styles)?;
+    let text_block_frames = text_block_frames(&output.layout);
     let order = runtime_document_order(
         document,
         root,
         &styles_by_node,
         styles.profile,
         &output.layout,
+        &text_block_frames,
     )?;
     validate_style_node_set(&order.document_nodes, &styles_by_node)?;
     let text_layout_nodes = order
@@ -73,8 +77,14 @@ pub fn build_runtime_render_snapshot(
         .copied()
         .filter(|node| output.layout.text_layouts.contains_key(node))
         .collect::<std::collections::BTreeSet<_>>();
+    let framed_nodes: Vec<_> = order
+        .paint_nodes
+        .iter()
+        .copied()
+        .filter(|node| !text_block_frames.contains_key(node))
+        .collect();
     validate_runtime_layout_nodes(
-        &order.paint_nodes,
+        &framed_nodes,
         &order.document_nodes,
         &output.layout.frames,
         &text_layout_nodes,
@@ -83,7 +93,7 @@ pub fn build_runtime_render_snapshot(
     let viewport_css_px = CssSize::new(styles.viewport.width_css_px, styles.viewport.height_css_px)
         .map_err(|_| StyleRenderError::InvalidViewport)?;
     let text_containers = order
-        .flex_text_owners
+        .text_box_owners
         .values()
         .copied()
         .collect::<std::collections::BTreeSet<_>>();
@@ -94,16 +104,16 @@ pub fn build_runtime_render_snapshot(
     };
     let mut boxes = Vec::with_capacity(order.paint_nodes.len());
     for node_id in order.paint_nodes {
-        let frame = output
-            .layout
-            .frames
+        let frame = text_block_frames
             .get(&node_id)
+            .map(|(_, frame)| frame)
+            .or_else(|| output.layout.frames.get(&node_id))
             .copied()
             .ok_or(StyleRenderError::MissingLayoutFrame(node_id))?;
         validate_runtime_frame(node_id, frame)?;
         let paint_order =
             u32::try_from(boxes.len()).map_err(|_| StyleRenderError::PaintOrderOverflow)?;
-        if let Some(&owner) = order.flex_text_owners.get(&node_id) {
+        if let Some(&owner) = order.text_box_owners.get(&node_id) {
             let rect = CssRect::new(frame.x, frame.y, frame.width, frame.height)
                 .map_err(|_| StyleRenderError::InvalidFrame(node_id))?;
             boxes.push(
@@ -235,7 +245,34 @@ struct RuntimeDocumentOrder {
     document_nodes: Vec<NodeId>,
     paint_nodes: Vec<NodeId>,
     text_nodes: Vec<NodeId>,
-    flex_text_owners: std::collections::BTreeMap<NodeId, NodeId>,
+    /// 글자를 감싼 이름 없는 상자와 그 부모 요소
+    text_box_owners: std::collections::BTreeMap<NodeId, NodeId>,
+}
+
+/// 블록과 섞인 글자를 감싼 이름 없는 블록의 부모와 화면 좌표입니다. 키는 첫 텍스트 노드입니다.
+///
+/// 아무것도 그리지 않지만 [CSS 2](https://www.w3.org/TR/CSS2/visuren.html#anonymous-block-level)의
+/// 상자이므로 글자가 없는 곳도 부모 요소로 입력을 받습니다.
+type TextBlockFrames = std::collections::BTreeMap<NodeId, (NodeId, LayoutFrame)>;
+
+fn text_block_frames(layout: &spinon_layout::LayoutOutput) -> TextBlockFrames {
+    let segments = layout.text_flow_layouts.iter();
+    let segments = segments.flat_map(|(&owner, segments)| segments.iter().map(move |s| (owner, s)));
+    segments
+        .filter(|(_, segment)| segment.beside_block)
+        // 공백만 있던 자리는 너비나 높이가 없다.
+        .filter(|(_, segment)| segment.frame.width > 0. && segment.frame.height > 0.)
+        .filter_map(|(owner, segment)| {
+            let first = segment.snapshot.input.sources.first()?.node;
+            let origin = layout.frames.get(&owner)?;
+            let frame = LayoutFrame {
+                x: origin.x + segment.frame.x,
+                y: origin.y + segment.frame.y,
+                ..segment.frame
+            };
+            Some((first, (owner, frame)))
+        })
+        .collect()
 }
 
 fn runtime_document_order(
@@ -244,6 +281,7 @@ fn runtime_document_order(
     styles: &std::collections::BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
     profile: ComputedStyleProfile,
     layout: &spinon_layout::LayoutOutput,
+    text_blocks: &TextBlockFrames,
 ) -> Result<RuntimeDocumentOrder, StyleRenderError> {
     if document.parent(root) != Some(spinon_core::HostParent::Root)
         || !document
@@ -258,7 +296,7 @@ fn runtime_document_order(
     let mut positioned_roots = Vec::new();
     let mut visited = std::collections::BTreeSet::new();
     let mut text_nodes = Vec::new();
-    let mut flex_text_owners = std::collections::BTreeMap::new();
+    let mut text_box_owners = std::collections::BTreeMap::new();
     let mut pending = vec![(root, false)];
     let root_html_text_profile = profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1;
     let c11_4_text_measurement_profile = cfg!(feature = "c11-4-grid-track-sizing-fixture-test")
@@ -301,7 +339,11 @@ fn runtime_document_order(
                     {
                         return Err(StyleRenderError::UnsupportedTextNode(node.id()));
                     }
-                    flex_text_owners.insert(node.id(), parent.id());
+                    text_box_owners.insert(node.id(), parent.id());
+                    visible_nodes.insert(node.id());
+                }
+                if !ancestor_hidden && let Some((owner, _)) = text_blocks.get(&node.id()) {
+                    text_box_owners.insert(node.id(), *owner);
                     visible_nodes.insert(node.id());
                 }
             }
@@ -356,32 +398,20 @@ fn runtime_document_order(
     }
 
     let mut paint_nodes = Vec::new();
-    flow::append(
-        document,
-        root,
-        styles,
-        &flex_text_owners,
-        false,
-        &mut paint_nodes,
-    )?;
-    for positioned_root in positioned_roots {
-        flow::append(
-            document,
-            positioned_root,
-            styles,
-            &flex_text_owners,
-            true,
-            &mut paint_nodes,
-        )?;
-    }
     if root_html_text_profile {
-        paint_nodes.retain(|node| {
-            flex_text_owners.contains_key(node)
-                || styles
-                    .get(node)
-                    .and_then(|style| style.properties.get("display"))
-                    .is_some_and(|display| matches!(display.as_str(), "block" | "flex" | "grid"))
-        });
+        paint_nodes.extend(
+            paint_steps::from_styles(document, root, styles, layout)?
+                .into_iter()
+                .filter_map(|step| match step {
+                    RootHtmlPaintStep::Box(node) => Some(node),
+                    RootHtmlPaintStep::Content(_) => None,
+                }),
+        );
+    } else {
+        flow::append(document, root, styles, false, &mut paint_nodes)?;
+        for positioned_root in positioned_roots {
+            flow::append(document, positioned_root, styles, true, &mut paint_nodes)?;
+        }
     }
     let unique_paint_nodes = paint_nodes
         .iter()
@@ -394,7 +424,7 @@ fn runtime_document_order(
         document_nodes,
         paint_nodes,
         text_nodes,
-        flex_text_owners,
+        text_box_owners,
     })
 }
 

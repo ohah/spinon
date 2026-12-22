@@ -40,7 +40,7 @@ pub(super) fn compare_png_rows(
         assert_eq!(scene.images().len(), 6);
         let expected = &reference[case];
         // 숨겨진 이미지는 DOM에만 있고 보이는 상자나 그리기 목록에는 없습니다.
-        for (b, i) in scene.boxes()[2..34]
+        for (b, i) in super::document_boxes(&scene)[2..34]
             .iter()
             .zip((0..33).filter(|&i| i != 28))
         {

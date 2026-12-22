@@ -213,6 +213,9 @@ pub struct LayoutOutput {
     pub fixed_owners: BTreeMap<NodeId, FixedContainingBlockOwner>,
     /// Taffy measure가 최종 content width에서 만든 revision-stamped text snapshot입니다.
     pub text_layouts: BTreeMap<NodeId, LayoutTextSnapshot>,
+    /// Flex 항목을 겹쳐 그리는 순서입니다. `order`, 역방향 축과 `wrap-reverse`를 반영하며
+    /// 같은 컨테이너에서 값이 큰 항목이 위에 보입니다.
+    pub flex_paint_order: BTreeMap<NodeId, u32>,
     /// 직접 Block 자식 앞뒤의 anonymous inline paragraph 결과를 원본 순서로 보존합니다.
     pub text_flow_layouts: BTreeMap<NodeId, Vec<LayoutTextFlowSegment>>,
     /// Grid item의 intrinsic measure 요청과 source/revision을 Taffy callback 순서로 보존합니다.
@@ -237,6 +240,8 @@ pub struct LayoutTextSnapshot {
 #[derive(Clone, Debug, PartialEq)]
 pub struct LayoutTextFlowSegment {
     pub item_index: usize,
+    /// 형제 블록이 있어 글자를 이름 없는 블록으로 감쌌는지 나타냅니다.
+    pub beside_block: bool,
     pub frame: LayoutFrame,
     pub snapshot: LayoutTextSnapshot,
 }

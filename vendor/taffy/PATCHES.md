@@ -5,6 +5,7 @@ MIT 라이선스의 공개 Taffy 0.15.0 소스를 vendoring했습니다. 현재 
 - upstream: <https://github.com/DioxusLabs/taffy/tree/v0.15.0>
 - registry checksum: `3c8480887e8803986d96a7173729565520d4bbb721ad6b7ad6941a22897207aa`
 - 로컬 수정:
+  - Flex 항목의 `Layout.order`에 CSS `order`로 정렬한 순서 대신 실제로 배치한 순서를 기록합니다. 역방향 축과 `wrap-reverse`에서 겹친 항목을 그리는 순서로 사용합니다. [그리는 순서 비교](../../spec/internal/evidence/paint-phases/README.md)를 참고합니다.
   - 스크롤 컨테이너인 Flex 항목이 부모의 내재 크기에 기여하는 값을 고칩니다. 가로에서는 `flex-basis` 대신 내용 너비를 사용하고, 늘어나지 않는 항목의 상한과 줄어들지 않는 항목의 하한으로만 `flex-basis`를 적용합니다. 세로에서는 `flex-basis`에 최소·최대 높이를 적용합니다. [낮은 상자와 `overflow:hidden` 비교](../../spec/internal/evidence/overflow-box-size/README.md)를 참고합니다.
   - 너비가 정해지지 않은 블록은 줄바꿈한 결과의 가장 긴 줄 대신 자식의 최소·최대 너비와 남은 폭으로 맞춤 너비를 정합니다. 그 뒤 자식의 백분율을 정해진 너비로 다시 해석합니다. 세로 Flex에서는 `min-content`와 `max-content` 너비를 확정한 다음 높이를 측정합니다. 이미지의 최소 너비를 구할 때는 지정한 너비를 그대로 쓰지 않고 백분율 상한까지 적용한 측정값을 사용합니다. [블록과 이미지 비교](../../spec/internal/evidence/block-intrinsic-size/README.md)를 참고합니다.
   - 가로 Flex에서 자식으로부터 알아낸 높이를 이미지의 백분율 최소·최대 높이에 다시 적용하지 않습니다. 높이가 확정된 경우와 값이 0인 경우는 구분해서 유지합니다. [부모 크기와 이미지 비율 비교](../../spec/internal/evidence/image-percent-limits/README.md)

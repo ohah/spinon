@@ -31,7 +31,10 @@ fn grid_flex_baselines_match_chrome_directly_and_through_blocks() {
         assert_eq!(scene.boxes().len(), 34);
         assert_eq!(scene.texts().len(), 18);
         let mut count = 0;
-        for (b, i) in scene.boxes()[2..33].iter().zip((0..32).filter(|&i| i != 4)) {
+        for (b, i) in super::document_boxes(&scene)[2..33]
+            .iter()
+            .zip((0..32).filter(|&i| i != 4))
+        {
             let frame = b.frame_css_px();
             let rect: [f32; 4] = serde_json::from_value(expected["frames"][i].clone()).unwrap();
             assert_eq!(
@@ -95,9 +98,10 @@ fn grid_flex_baselines_use_occupied_cells_and_skip_hidden_children() {
     ] {
         for (align, expected) in ["baseline", "last baseline"].into_iter().zip(expected) {
             let scene = scene_with_height(&grid_row(items, align), 650.);
-            let grid = scene.boxes()[3].frame_css_px();
+            let boxes = super::document_boxes(&scene);
+            let grid = boxes[3].frame_css_px();
             assert_eq!(grid.height(), 94.);
-            let label = &scene.boxes()[scene.boxes().len() - 2];
+            let label = &boxes[boxes.len() - 2];
             let text = scene
                 .texts()
                 .iter()

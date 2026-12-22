@@ -25,7 +25,7 @@
 2. runtime layout worker가 현재 HostDocument snapshot의 tree와 Stylo computed properties를 검증한 뒤 owner의 direct text node를 `NodeId`로 연결한다. 실패하면 scene을 부분 게시하지 않는다.
 3. Taffy text layout은 `XX`의 available width `15px`, advance `20×10px`, owner frame `15×10px`을 계산한다. `LayoutTextSnapshot` source range는 동일 Text node의 UTF-16 `[0..1]`, `[1..2]`다.
 4. Ahem raster glyph와 `RuntimeRenderText`는 같은 owner, font registry revision, layout source revision, `RuntimeRenderKey`를 유지한다. root HTML generation/document/render tree, style, environment revision 중 하나라도 일치하지 않으면 publish하지 않는다.
-5. `DrawText`는 대응 owner `DrawBox` 직후 paint order에 들어간다. `overflow:visible`은 owner 경계를 넘어 glyph ink를 보이고, `overflow:hidden`은 glyph advance를 보존하면서 owner의 테두리 안쪽(padding box)에서 clip한다. 이 fixture에는 테두리가 없어 owner frame과 같다.
+5. `DrawText`는 블록의 `DrawBox`가 모두 끝난 뒤 paint order에 들어간다. 겹치는 상자가 있을 때의 순서는 [기본 HTML 계약](0081-c04-12-root-html-default-runtime.md#그리는-순서와-입력)과 같다. `overflow:visible`은 owner 경계를 넘어 glyph ink를 보이고, `overflow:hidden`은 glyph advance를 보존하면서 owner의 테두리 안쪽(padding box)에서 clip한다. 이 fixture에는 테두리가 없어 owner frame과 같다.
 6. native 표본은 CSS pixel의 정수 좌표 `(1,1)`, `(16,1)`, `(1,11)`, `(16,11)`, `(100,100)`의 중심을 surface 비율로 투영한다. 정수 DPR 1인 fixture에서도 실제 drawable 크기가 CSS viewport와 다를 수 있으므로 표면 크기 비율을 사용한다. 보고된 surface 경계 밖 표본은 거부한다.
 
 예시:
@@ -43,7 +43,7 @@ assert_eq!(scene.texts().len(), 2);
 
 성공 scene은 text owner 2개, owner마다 glyph 2개, glyph와 box 사이의 source-order paint command를 가진다. fixed Ahem sample colors는 visible text `[9,33,112,255]`, clipped/outside background `[247,249,252,255]`다. Chrome fixture geometry 허용 오차는 `0.05 CSS px`, 고정 native RGBA 표본은 exact 비교다.
 
-문서 구조·ID, direct text count/source, viewport, computed font/color/overflow, text source mapping, glyph raster, revision 또는 surface sample 검증이 실패하면 구체 failure code와 node/property/stage를 보고하고 전체 scene을 내보내지 않는다. 예: `invalid_root_html_text_paint_environment`, `root_html_text_direct_child_count`, `root_html_text_source_mismatch`, `unsupported_root_html_text_style`, `unsupported_root_html_text_color`, `root_html_text_revision_mismatch`, `root_html_text_utf16_source_mismatch`, `root_html_text_glyph_mapping_mismatch`, `root_html_text_scene_attach_failed`.
+문서 구조·ID, direct text count/source, viewport, computed font/color/overflow, text source mapping, glyph raster, revision 또는 surface sample 검증이 실패하면 구체 failure code와 node/property/stage를 보고하고 전체 scene을 내보내지 않는다. 예: `invalid_root_html_text_paint_environment`, `root_html_text_direct_child_count`, `root_html_text_source_mismatch`, `unsupported_root_html_text_style`, `unsupported_root_html_text_color`, `root_html_text_revision_mismatch`, `root_html_text_utf16_source_mismatch`, `root_html_text_glyph_mapping_mismatch`, `root_html_paint_failed`.
 
 Android PixelCopy 또는 iOS Metal drawable readback 실패는 해당 실행을 실패로 남긴다. Android는 API 37 AVD `SurfaceView` 캡처이고 ANGLE/SwiftShader backend다. iOS는 iPhone 17 Pro/iOS 26.2 Simulator의 Metal drawable이며 compositor 제출 전 표본이다. 둘 다 실기기·hardware GPU·최종 compositor 픽셀을 증명하지 않는다.
 

@@ -54,7 +54,8 @@ pub(super) fn compare_scene(html: &str, scene: &str, before: &str, after: &str) 
             CurrentLayoutInputs::for_host_document(&doc, StyleRevision::INITIAL, viewport);
         let rendered = build_runtime_render_snapshot(&doc, root, &out, current).unwrap();
         let rendered = super::super::attach(&doc, root, &out, &input, None, rendered).unwrap();
-        let boxes = rendered.boxes().iter().filter(|b| {
+        let boxes = super::document_boxes(&rendered);
+        let boxes = boxes.iter().filter(|b| {
             let node = doc.node(input.node_handles[&b.node_id()]).unwrap();
             matches!(node.kind(), HostNodeKind::Element(e) if matches!(e.local_name(),"div"|"button"))
         }).collect::<Vec<_>>();

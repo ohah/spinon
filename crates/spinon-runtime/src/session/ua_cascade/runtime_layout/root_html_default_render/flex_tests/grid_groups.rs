@@ -31,7 +31,7 @@ fn grid_groups_match_chrome_at_both_widths() {
         assert_eq!(scene.boxes().len(), 36);
         assert_eq!(scene.texts().len(), 21);
         let mut count = 0;
-        for (i, b) in scene.boxes()[2..35].iter().enumerate() {
+        for (i, b) in super::document_boxes(&scene)[2..35].iter().enumerate() {
             let frame = b.frame_css_px();
             let rect: [f32; 4] = serde_json::from_value(expected["frames"][i].clone()).unwrap();
             assert_eq!(
@@ -71,7 +71,7 @@ fn grid_groups_match_chrome_with_overflow_spans_and_independent_axes() {
         let scene = scene_with_height(&source, 650.);
         assert_eq!(scene.boxes().len(), 8);
         let expected: [[f32; 2]; 5] = serde_json::from_value(case["ys"].clone()).unwrap();
-        for (b, pair) in scene.boxes()[2..7].iter().zip(expected) {
+        for (b, pair) in super::document_boxes(&scene)[2..7].iter().zip(expected) {
             let frame = b.frame_css_px();
             assert_eq!([frame.y(), frame.height()], pair, "{markup}");
         }

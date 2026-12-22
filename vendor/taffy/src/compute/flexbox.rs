@@ -3050,6 +3050,7 @@ fn align_flex_lines_per_align_content(
 fn calculate_flex_item(
     tree: &mut impl LayoutFlexboxContainer,
     item: &mut FlexItem,
+    paint_order: &mut u32,
     total_offset_main: &mut f32,
     total_offset_cross: f32,
     line_offset_cross: f32,
@@ -3161,7 +3162,7 @@ fn calculate_flex_item(
     tree.set_unrounded_layout(
         item.node,
         &Layout {
-            order: item.order,
+            order: *paint_order,
             size,
             #[cfg(feature = "content_size")]
             scrollable_overflow_rect,
@@ -3172,6 +3173,8 @@ fn calculate_flex_item(
             margin: item.margin,
         },
     );
+
+    *paint_order += 1;
 
     // Keep out-of-flow candidates from the item's subtree, translating anchors from
     // item-relative to container-relative coordinates
@@ -3217,6 +3220,7 @@ fn calculate_flex_item(
 fn calculate_layout_line(
     tree: &mut impl LayoutFlexboxContainer,
     line: &mut FlexLine,
+    paint_order: &mut u32,
     total_offset_cross: &mut f32,
     #[cfg(feature = "content_size")] overflow_rect: &mut Rect<f32>,
     #[cfg(feature = "content_size")] border: Rect<f32>,
@@ -3243,6 +3247,7 @@ fn calculate_layout_line(
             calculate_flex_item(
                 tree,
                 item,
+                paint_order,
                 &mut total_offset_main,
                 *total_offset_cross,
                 line_offset_cross,
@@ -3258,6 +3263,7 @@ fn calculate_layout_line(
             calculate_flex_item(
                 tree,
                 item,
+                paint_order,
                 &mut total_offset_main,
                 *total_offset_cross,
                 line_offset_cross,
@@ -3291,11 +3297,14 @@ fn final_layout_pass(
     #[cfg_attr(not(feature = "content_size"), allow(unused_mut))]
     let mut overflow_rect = Rect::ZERO;
 
+    // Reversed lines and reversed items are painted in the order they are placed here.
+    let mut paint_order = 0;
     if constants.is_wrap_reverse {
         for line in flex_lines.iter_mut().rev() {
             calculate_layout_line(
                 tree,
                 line,
+                &mut paint_order,
                 &mut total_offset_cross,
                 #[cfg(feature = "content_size")]
                 &mut overflow_rect,
@@ -3309,6 +3318,7 @@ fn final_layout_pass(
             calculate_layout_line(
                 tree,
                 line,
+                &mut paint_order,
                 &mut total_offset_cross,
                 #[cfg(feature = "content_size")]
                 &mut overflow_rect,

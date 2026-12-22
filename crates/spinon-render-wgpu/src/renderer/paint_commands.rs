@@ -163,19 +163,30 @@ impl OpacityGroupRenderer {
                     clear_layer(encoder, &self.layers[depth].view);
                     active_groups.push(opacity);
                 }
-                RuntimePaintCommand::DrawBox { index } => {
+                RuntimePaintCommand::DrawBox { .. }
+                | RuntimePaintCommand::DrawImage { .. }
+                | RuntimePaintCommand::DrawText { .. } => {
                     let destination = active_groups
                         .len()
                         .checked_sub(1)
                         .map_or(target, |depth| &self.layers[depth].view);
-                    image_draw_count += draw_box(encoder, destination, index, &draw_resources);
-                }
-                RuntimePaintCommand::DrawText { index } => {
-                    let destination = active_groups
-                        .len()
-                        .checked_sub(1)
-                        .map_or(target, |depth| &self.layers[depth].view);
-                    draw_text(encoder, destination, index, &draw_resources);
+                    let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                        label: Some("spinon-runtime-opacity-group-child-pass"),
+                        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                            view: destination,
+                            depth_slice: None,
+                            resolve_target: None,
+                            ops: wgpu::Operations {
+                                load: wgpu::LoadOp::Load,
+                                store: wgpu::StoreOp::Store,
+                            },
+                        })],
+                        depth_stencil_attachment: None,
+                        timestamp_writes: None,
+                        occlusion_query_set: None,
+                        multiview_mask: None,
+                    });
+                    image_draw_count += draw_command(&mut pass, &draw_resources, *command);
                 }
                 RuntimePaintCommand::EndGroup => {
                     let Some(opacity) = active_groups.pop() else {
@@ -284,7 +295,9 @@ fn maximum_group_depth(commands: &[RuntimePaintCommand]) -> usize {
                 maximum = maximum.max(depth);
             }
             RuntimePaintCommand::EndGroup => depth -= 1,
-            RuntimePaintCommand::DrawBox { .. } | RuntimePaintCommand::DrawText { .. } => {}
+            RuntimePaintCommand::DrawBox { .. }
+            | RuntimePaintCommand::DrawImage { .. }
+            | RuntimePaintCommand::DrawText { .. } => {}
         }
     }
     maximum
@@ -294,103 +307,44 @@ fn draw_commands_in_pass<'pass>(
     pass: &mut wgpu::RenderPass<'pass>,
     resources: &'pass BoxDrawResources<'pass>,
 ) -> usize {
-    let mut image_draw_count = 0;
-    for command in resources.scene.paint_commands() {
-        match *command {
-            RuntimePaintCommand::DrawBox { index } => {
-                image_draw_count += draw_box_in_pass(pass, resources, index);
-            }
-            RuntimePaintCommand::DrawText { index } => {
-                resources
-                    .glyph_renderer
-                    .draw_text(pass, resources.prepared_glyphs, index);
-            }
-            RuntimePaintCommand::BeginGroup { .. } | RuntimePaintCommand::EndGroup => {}
-        }
-    }
-    image_draw_count
-}
-
-fn draw_box(
-    encoder: &mut wgpu::CommandEncoder,
-    target: &wgpu::TextureView,
-    index: usize,
-    resources: &BoxDrawResources<'_>,
-) -> usize {
-    let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-        label: Some("spinon-runtime-opacity-group-child-pass"),
-        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-            view: target,
-            depth_slice: None,
-            resolve_target: None,
-            ops: wgpu::Operations {
-                load: wgpu::LoadOp::Load,
-                store: wgpu::StoreOp::Store,
-            },
-        })],
-        depth_stencil_attachment: None,
-        timestamp_writes: None,
-        occlusion_query_set: None,
-        multiview_mask: None,
-    });
-    draw_box_in_pass(&mut pass, resources, index)
-}
-
-fn draw_text(
-    encoder: &mut wgpu::CommandEncoder,
-    target: &wgpu::TextureView,
-    index: usize,
-    resources: &BoxDrawResources<'_>,
-) {
-    let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-        label: Some("spinon-runtime-opacity-group-text-pass"),
-        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-            view: target,
-            depth_slice: None,
-            resolve_target: None,
-            ops: wgpu::Operations {
-                load: wgpu::LoadOp::Load,
-                store: wgpu::StoreOp::Store,
-            },
-        })],
-        depth_stencil_attachment: None,
-        timestamp_writes: None,
-        occlusion_query_set: None,
-        multiview_mask: None,
-    });
     resources
-        .glyph_renderer
-        .draw_text(&mut pass, resources.prepared_glyphs, index);
+        .scene
+        .paint_commands()
+        .iter()
+        .map(|command| draw_command(pass, resources, *command))
+        .sum()
 }
 
-fn draw_box_in_pass<'pass>(
+/// 상자, 이미지 또는 글자 하나를 그리고 실제로 그린 이미지 수를 반환합니다.
+fn draw_command<'pass>(
     pass: &mut wgpu::RenderPass<'pass>,
     resources: &'pass BoxDrawResources<'pass>,
-    index: usize,
+    command: RuntimePaintCommand,
 ) -> usize {
-    if let Some(range) = resources.geometry.range_for_box(index)
-        && !range.is_empty()
-    {
-        pass.set_pipeline(resources.color_pipeline);
-        pass.set_vertex_buffer(0, resources.vertex_buffer.slice(..));
-        pass.draw(range, 0..1);
+    match command {
+        RuntimePaintCommand::DrawBox { index } => {
+            if let Some(range) = resources.geometry.range_for_box(index)
+                && !range.is_empty()
+            {
+                pass.set_pipeline(resources.color_pipeline);
+                pass.set_vertex_buffer(0, resources.vertex_buffer.slice(..));
+                pass.draw(range, 0..1);
+            }
+            0
+        }
+        RuntimePaintCommand::DrawImage { index } => usize::from(
+            resources
+                .image_renderer
+                .draw_image(pass, resources.prepared_images, index),
+        ),
+        RuntimePaintCommand::DrawText { index } => {
+            resources
+                .glyph_renderer
+                .draw_text(pass, resources.prepared_glyphs, index);
+            0
+        }
+        RuntimePaintCommand::BeginGroup { .. } | RuntimePaintCommand::EndGroup => 0,
     }
-    let Some(render_box) = resources.scene.boxes().get(index) else {
-        unreachable!("validated paint command box indices must be valid")
-    };
-    let Some(image_index) = resources
-        .scene
-        .images()
-        .iter()
-        .position(|image| image.node_id() == render_box.node_id())
-    else {
-        return 0;
-    };
-    usize::from(
-        resources
-            .image_renderer
-            .draw_image(pass, resources.prepared_images, image_index),
-    )
 }
 
 fn clear_layer(encoder: &mut wgpu::CommandEncoder, target: &wgpu::TextureView) {

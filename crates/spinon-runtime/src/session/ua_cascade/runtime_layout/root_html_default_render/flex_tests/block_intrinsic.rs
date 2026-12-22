@@ -61,8 +61,8 @@ fn block_intrinsic_size_moves_siblings_and_hit_targets() {
         let rendered = build_runtime_render_snapshot(&doc, root, &out, current).unwrap();
         let rendered = super::super::attach(&doc, root, &out, &input, None, rendered).unwrap();
         let reference: Vec<[f32; 4]> = serde_json::from_value(scene[state].clone()).unwrap();
-        let boxes: Vec<_> = rendered
-            .boxes()
+        let boxes = super::document_boxes(&rendered);
+        let boxes: Vec<_> = boxes
             .iter()
             .filter(|b| {
                 let handle = input.node_handles[&b.node_id()];

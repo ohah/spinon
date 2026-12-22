@@ -33,7 +33,7 @@ fn image_edges_match_chrome_with_asymmetric_padding_and_borders() {
         assert_eq!(scene.boxes().len(), 22);
         assert_eq!(scene.images().len(), 7);
         assert_eq!(scene.texts().len(), 6);
-        for (i, b) in scene.boxes()[2..21].iter().enumerate() {
+        for (i, b) in super::document_boxes(&scene)[2..21].iter().enumerate() {
             let frame = b.frame_css_px();
             let rect = |r: spinon_render::CssRect| [r.x(), r.y(), r.width(), r.height()];
             let coords = |name: &str| -> [f32; 4] {
@@ -193,7 +193,7 @@ fn image_edges_match_grid_empty_hidden_and_fractional_chrome_frames() {
     let expected = &reference["extra"];
     let rect = |r: spinon_render::CssRect| [r.x(), r.y(), r.width(), r.height()];
     // 숨긴 이미지는 뒤의 글자 위치에만 영향을 미칩니다.
-    for (b, i) in scene.boxes()[2..22]
+    for (b, i) in super::document_boxes(&scene)[2..22]
         .iter()
         .zip((0..21).filter(|&i| i != 12))
     {

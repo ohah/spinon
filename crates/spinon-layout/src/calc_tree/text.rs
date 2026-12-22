@@ -8,7 +8,7 @@ use taffy::{AvailableSpace, NodeId as TaffyNodeId, Size};
 
 use crate::{
     GridPlacementMode, LayoutError, LayoutInput, LayoutIntrinsicMeasurementSource,
-    LayoutTextFlowSegment, LayoutTextSnapshot,
+    LayoutTextFlowSegment, LayoutTextSnapshot, TextParagraphInput,
 };
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 use crate::{LayoutGridItemIntrinsicInput, LayoutGridItemIntrinsicSource, LayoutInputRevision};
@@ -182,6 +182,10 @@ impl CalcLayoutTree {
         }
         for (&owner, segments) in &self.text_flow_nodes {
             let mut owner_segments = Vec::with_capacity(segments.len());
+            let beside_block = matches!(
+                input.text_paragraphs.get(&owner),
+                Some(TextParagraphInput::Flow(flow)) if flow.items.len() > 1
+            );
             for &(item_index, engine_id) in segments {
                 let paragraph = &self.text_paragraphs[&engine_id];
                 let layout = self
@@ -202,6 +206,7 @@ impl CalcLayoutTree {
                 }
                 owner_segments.push(LayoutTextFlowSegment {
                     item_index,
+                    beside_block,
                     frame: crate::LayoutFrame {
                         x: layout.location.x,
                         y: layout.location.y,

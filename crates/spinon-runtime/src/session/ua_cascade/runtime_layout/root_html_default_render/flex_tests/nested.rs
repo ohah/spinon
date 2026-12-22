@@ -31,10 +31,8 @@ fn nested_flex_baselines_match_chrome_through_intermediate_blocks() {
         assert_eq!(scene.boxes().len(), 38);
         assert_eq!(scene.texts().len(), 16);
         let mut count = 0;
-        // order:-1인 셋째 행의 주황 항목이 원문보다 먼저 그려진다.
-        let mut order = (0..36).filter(|n| *n != 33).collect::<Vec<_>>();
-        order.swap(17, 18);
-        for (b, i) in scene.boxes()[2..37].iter().zip(order) {
+        let shown = (0..36).filter(|&i| i != 33);
+        for (b, i) in super::document_boxes(&scene)[2..37].iter().zip(shown) {
             let frame = b.frame_css_px();
             let rect: [f32; 4] = serde_json::from_value(expected["frames"][i].clone()).unwrap();
             assert_eq!(

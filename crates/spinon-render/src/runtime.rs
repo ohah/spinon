@@ -376,10 +376,14 @@ pub struct RuntimeRenderSnapshot {
 }
 
 /// Runtime box paint 순서에서 opacity group 경계를 보존하는 명령입니다.
+///
+/// 상자의 배경과 테두리, 이미지, 글자를 따로 그립니다. 앞 상자의 이미지와 글자를 뒤따르는
+/// 상자의 배경보다 나중에 그릴 수 있습니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum RuntimePaintCommand {
     BeginGroup { opacity: f32 },
     DrawBox { index: usize },
+    DrawImage { index: usize },
     DrawText { index: usize },
     EndGroup,
 }

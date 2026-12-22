@@ -529,6 +529,7 @@ fn collect_frames(
 ) -> Result<LayoutOutput, LayoutError> {
     let mut frames = BTreeMap::new();
     let mut used_box_edges = BTreeMap::new();
+    let mut flex_paint_order = BTreeMap::new();
     let mut pending = tree
         .root_children(input.root)
         .into_iter()
@@ -575,6 +576,11 @@ fn collect_frames(
             return Err(LayoutError::NonFiniteFrame(external_id));
         }
         frames.insert(external_id, frame);
+        if parent_id.is_some_and(|parent| {
+            input.nodes[index[&parent]].style.display == crate::LayoutDisplay::Flex
+        }) {
+            flex_paint_order.insert(external_id, layout.order);
+        }
         used_box_edges.insert(
             external_id,
             LayoutUsedBoxEdges {
@@ -604,6 +610,7 @@ fn collect_frames(
         fixed_owners: BTreeMap::new(),
         text_layouts: BTreeMap::new(),
         text_flow_layouts: BTreeMap::new(),
+        flex_paint_order,
         intrinsic_measurements: Vec::new(),
         grid_item_intrinsic_inputs: Vec::new(),
         grid_track_sizing_traces: Vec::new(),

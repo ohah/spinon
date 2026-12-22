@@ -1,14 +1,12 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, NodeId};
 use spinon_layout::TextLayoutEngine;
-use spinon_render::{
-    RuntimePaintCommand, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
-};
+use spinon_render::{RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor};
 use spinon_style::{ComputedCssOverflow, ComputedStyleSnapshot};
 use spinon_text_layout::ParagraphStyle;
 
-use super::{RuntimeLayoutFailure, layout_failure};
+use super::{RuntimeLayoutFailure, layout_failure, root_html_contents};
 
 #[path = "root_html_text_paint/text.rs"]
 mod text;
@@ -148,7 +146,7 @@ pub(super) fn attach(
     root: HostNodeHandle,
     output: &spinon_style_to_layout::StyleLayoutOutput,
     input: &Input,
-    mut scene: RuntimeRenderSnapshot,
+    scene: RuntimeRenderSnapshot,
 ) -> Result<RuntimeRenderSnapshot, RuntimeLayoutFailure> {
     let expected_key = scene.key();
     let expected_source = spinon_layout::LayoutSourceRevision::HostDocument {
@@ -210,7 +208,7 @@ pub(super) fn attach(
         .map_err(|error| {
             layout_failure("root_html_text_clip_failed", None, Some(error.to_string()))
         })?;
-    let mut texts = Vec::with_capacity(input.owners.len());
+    let mut texts = BTreeMap::new();
     for owner in input.owners {
         let frame = *output.layout.frames.get(&owner.element).ok_or_else(|| {
             layout_failure(
@@ -250,19 +248,8 @@ pub(super) fn attach(
                 )
             })?;
         let glyphs = text::runtime_glyphs(owner.element, owner.text, &layout.layout, &raster)?;
-        let render_box = scene
-            .boxes()
-            .iter()
-            .find(|render_box| render_box.node_id() == owner.element)
-            .copied()
-            .ok_or_else(|| {
-                layout_failure(
-                    "root_html_text_render_owner_missing",
-                    Some(owner.element.get()),
-                    None,
-                )
-            })?;
-        texts.push(
+        texts.insert(
+            owner.element,
             RuntimeRenderText::new(
                 owner.element,
                 expected_key,
@@ -281,85 +268,6 @@ pub(super) fn attach(
                 )
             })?,
         );
-        let commands = scene.paint_commands();
-        if !commands.iter().any(|command| {
-            matches!(command, RuntimePaintCommand::DrawBox { index } if scene.boxes()[*index].node_id() == render_box.node_id())
-        }) {
-            return Err(layout_failure(
-                "root_html_text_paint_order_invalid",
-                Some(owner.element.get()),
-                None,
-            ));
-        }
     }
-
-    let mut paint_commands = Vec::with_capacity(scene.paint_commands().len() + texts.len());
-    let mut inserted_texts = BTreeSet::new();
-    for command in scene.paint_commands() {
-        paint_commands.push(*command);
-        if let RuntimePaintCommand::DrawBox { index } = command {
-            let node_id = scene.boxes()[*index].node_id();
-            if let Some(text_index) = texts.iter().position(|text| text.node_id() == node_id) {
-                if !inserted_texts.insert(node_id) {
-                    return Err(layout_failure(
-                        "root_html_text_paint_order_invalid",
-                        Some(node_id.get()),
-                        None,
-                    ));
-                }
-                paint_commands.push(RuntimePaintCommand::DrawText { index: text_index });
-            }
-        }
-    }
-    if inserted_texts.len() != texts.len() {
-        return Err(layout_failure(
-            "root_html_text_paint_order_invalid",
-            None,
-            None,
-        ));
-    }
-    scene = scene
-        .with_texts_and_paint_commands(texts, paint_commands)
-        .map_err(|error| {
-            layout_failure(
-                "root_html_text_scene_attach_failed",
-                None,
-                Some(error.to_string()),
-            )
-        })?;
-    for owner in input.owners {
-        let render_box = scene
-            .boxes()
-            .iter()
-            .find(|render_box| render_box.node_id() == owner.element)
-            .ok_or_else(|| {
-                layout_failure(
-                    "root_html_text_render_owner_missing",
-                    Some(owner.element.get()),
-                    None,
-                )
-            })?;
-        let text = scene
-            .texts()
-            .iter()
-            .find(|text| text.node_id() == owner.element)
-            .ok_or_else(|| {
-                layout_failure(
-                    "root_html_text_snapshot_missing",
-                    Some(owner.element.get()),
-                    None,
-                )
-            })?;
-        let expected = render_box
-            .clip_css_px()
-            .intersect(clips.contents(owner.element));
-        if text.clip_css_px() != expected {
-            return Err(layout_failure(
-                "root_html_text_owner_clip_mismatch",
-                Some(owner.element.get()),
-                None,
-            ));
-        }
-    }
-    Ok(scene)
+    root_html_contents::attach(snapshot, root, output, &clips, scene, texts)
 }

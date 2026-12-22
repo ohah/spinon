@@ -95,10 +95,33 @@ impl RuntimeRenderSnapshot {
         base_boxes: Vec<RuntimeRenderBox>,
         scroll_containers: Vec<RuntimeScrollContainer>,
         scroll_metadata: Vec<RuntimeScrollRenderMetadata>,
+        texts: Vec<RuntimeRenderText>,
+        paint_commands: Vec<RuntimePaintCommand>,
+    ) -> Result<Self, RuntimeRenderError> {
+        Self::build(
+            key,
+            viewport_css_px,
+            base_boxes,
+            scroll_containers,
+            scroll_metadata,
+            Vec::new(),
+            texts,
+            paint_commands,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build(
+        key: RuntimeRenderKey,
+        viewport_css_px: CssSize,
+        base_boxes: Vec<RuntimeRenderBox>,
+        scroll_containers: Vec<RuntimeScrollContainer>,
+        scroll_metadata: Vec<RuntimeScrollRenderMetadata>,
+        images: Vec<RuntimeRenderImage>,
         mut texts: Vec<RuntimeRenderText>,
         paint_commands: Vec<RuntimePaintCommand>,
     ) -> Result<Self, RuntimeRenderError> {
-        validate_paint_commands(&paint_commands, base_boxes.len(), texts.len())?;
+        validate_paint_commands(&paint_commands, base_boxes.len(), images.len(), texts.len())?;
         let mut node_ids = BTreeMap::new();
         let mut hit_test_orders = BTreeSet::new();
         for (index, render_box) in base_boxes.iter().enumerate() {
@@ -158,6 +181,7 @@ impl RuntimeRenderSnapshot {
             &scroll_metadata,
             &scroll_offsets,
         )?;
+        validate_images(&images, key, &boxes)?;
         let base_boxes: Arc<[RuntimeRenderBox]> = base_boxes.into();
         let scroll_containers: Arc<[RuntimeScrollContainer]> = scroll_containers.into();
         let scroll_metadata: Arc<[RuntimeScrollRenderMetadata]> = scroll_metadata.into();
@@ -170,42 +194,33 @@ impl RuntimeRenderSnapshot {
             base_boxes,
             scroll_containers,
             scroll_metadata,
-            images: Arc::from([]),
+            images: images.into(),
             texts: texts.into(),
             paint_commands: paint_commands.into(),
         })
     }
 
     /// Natural-size image resource를 revision과 frame 검사를 거쳐 장면에 결합합니다.
+    /// 이미지는 자기 상자의 배경과 테두리 바로 다음에 그립니다.
     pub fn with_images(&self, images: Vec<RuntimeRenderImage>) -> Result<Self, RuntimeRenderError> {
-        let mut seen = BTreeSet::new();
-        for image in &images {
-            if !seen.insert(image.node_id()) {
-                return Err(RuntimeRenderError::DuplicateImage(image.node_id()));
+        validate_images(&images, self.key, &self.boxes)?;
+        let mut paint_commands = Vec::with_capacity(self.boxes.len() + images.len());
+        for command in self.paint_commands.iter().copied() {
+            if matches!(command, RuntimePaintCommand::DrawImage { .. }) {
+                continue;
             }
-            if !image.source().matches(self.key) {
-                return Err(RuntimeRenderError::InvalidImageSource(image.node_id()));
-            }
-            if image.object_style().is_some()
-                && image.object_style_revision() != Some(self.key.style_revision())
+            paint_commands.push(command);
+            if let RuntimePaintCommand::DrawBox { index } = command
+                && let Some(index) = images
+                    .iter()
+                    .position(|image| image.node_id() == self.boxes[index].node_id())
             {
-                return Err(RuntimeRenderError::InvalidImageStyleRevision(
-                    image.node_id(),
-                ));
+                paint_commands.push(RuntimePaintCommand::DrawImage { index });
             }
-            let Some(render_box) = self
-                .boxes
-                .iter()
-                .find(|render_box| render_box.node_id() == image.node_id())
-            else {
-                return Err(RuntimeRenderError::ImageNodeMissing(image.node_id()));
-            };
-            image.validate_border(render_box.border())?;
-            let frame = render_box.frame_css_px();
-            image.object_rect_css_px(frame)?;
         }
         let mut snapshot = self.clone();
         snapshot.images = images.into();
+        snapshot.paint_commands = paint_commands.into();
         Ok(snapshot)
     }
 
@@ -231,18 +246,19 @@ impl RuntimeRenderSnapshot {
         texts: Vec<RuntimeRenderText>,
         paint_commands: Vec<RuntimePaintCommand>,
     ) -> Result<Self, RuntimeRenderError> {
-        let mut snapshot = Self::new_with_scroll_metadata_texts_and_paint_commands(
+        let mut snapshot = Self::build(
             self.key,
             self.viewport_css_px,
             self.base_boxes.to_vec(),
             self.scroll_containers.to_vec(),
             self.scroll_metadata.to_vec(),
+            self.images.to_vec(),
             texts,
             paint_commands,
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_scale_transform = self.page_scale_transform;
-        snapshot.with_images(self.images.to_vec())
+        Ok(snapshot)
     }
 
     /// 같은 문서 세대와 연결 트리 revision의 snapshot에서 document revision을 다시 발행합니다.
@@ -358,18 +374,19 @@ impl RuntimeRenderSnapshot {
             };
             *container = container.with_input_policy(policy);
         }
-        let mut snapshot = Self::new_with_scroll_metadata_texts_and_paint_commands(
+        let mut snapshot = Self::build(
             self.key,
             self.viewport_css_px,
             self.base_boxes.to_vec(),
             containers,
             self.scroll_metadata.to_vec(),
+            self.images.to_vec(),
             self.texts.to_vec(),
             self.paint_commands.to_vec(),
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_scale_transform = self.page_scale_transform;
-        snapshot.with_images(self.images.to_vec())
+        Ok(snapshot)
     }
 
     /// 한 hit target의 scroll owner ancestor 목록을 nearest-to-outer 순서로 반환합니다.
@@ -423,26 +440,61 @@ impl RuntimeRenderSnapshot {
             self.key.scroll_state_revision
         };
         let key = self.key.with_scroll_state_revision(scroll_revision);
-        let mut snapshot = Self::new_with_scroll_metadata_texts_and_paint_commands(
+        let mut snapshot = Self::build(
             key,
             self.viewport_css_px,
             self.base_boxes.to_vec(),
             containers,
             self.scroll_metadata.to_vec(),
+            self.images.to_vec(),
             self.texts.to_vec(),
             self.paint_commands.to_vec(),
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_scale_transform = self.page_scale_transform;
-        snapshot.with_images(self.images.to_vec())
+        Ok(snapshot)
     }
+}
+
+fn validate_images(
+    images: &[RuntimeRenderImage],
+    key: RuntimeRenderKey,
+    boxes: &[RuntimeRenderBox],
+) -> Result<(), RuntimeRenderError> {
+    let mut seen = BTreeSet::new();
+    for image in images {
+        if !seen.insert(image.node_id()) {
+            return Err(RuntimeRenderError::DuplicateImage(image.node_id()));
+        }
+        if !image.source().matches(key) {
+            return Err(RuntimeRenderError::InvalidImageSource(image.node_id()));
+        }
+        if image.object_style().is_some()
+            && image.object_style_revision() != Some(key.style_revision())
+        {
+            return Err(RuntimeRenderError::InvalidImageStyleRevision(
+                image.node_id(),
+            ));
+        }
+        let Some(render_box) = boxes
+            .iter()
+            .find(|render_box| render_box.node_id() == image.node_id())
+        else {
+            return Err(RuntimeRenderError::ImageNodeMissing(image.node_id()));
+        };
+        image.validate_border(render_box.border())?;
+        image.object_rect_css_px(render_box.frame_css_px())?;
+    }
+    Ok(())
 }
 
 fn validate_paint_commands(
     commands: &[RuntimePaintCommand],
     box_count: usize,
+    image_count: usize,
     text_count: usize,
 ) -> Result<(), RuntimeRenderError> {
+    let mut drawn_images = BTreeSet::new();
     let mut next_box = 0_usize;
     let mut next_text = 0_usize;
     let mut group_depth = 0_usize;
@@ -464,6 +516,11 @@ fn validate_paint_commands(
                     .checked_add(1)
                     .ok_or(RuntimeRenderError::InvalidPaintCommands)?;
             }
+            RuntimePaintCommand::DrawImage { index } => {
+                if index >= image_count || !drawn_images.insert(index) {
+                    return Err(RuntimeRenderError::InvalidPaintCommands);
+                }
+            }
             RuntimePaintCommand::DrawText { index } => {
                 if index != next_text || index >= text_count {
                     return Err(RuntimeRenderError::InvalidPaintCommands);
@@ -480,7 +537,11 @@ fn validate_paint_commands(
             }
         }
     }
-    if next_box != box_count || next_text != text_count || group_depth != 0 {
+    if next_box != box_count
+        || drawn_images.len() != image_count
+        || next_text != text_count
+        || group_depth != 0
+    {
         return Err(RuntimeRenderError::InvalidPaintCommands);
     }
     Ok(())
@@ -494,13 +555,9 @@ fn validate_texts_and_apply_owner_clips(
     scroll_metadata: &[RuntimeScrollRenderMetadata],
     scroll_offsets: &BTreeMap<NodeId, (f32, f32)>,
 ) -> Result<(), RuntimeRenderError> {
-    let mut seen = BTreeSet::new();
     for text in texts {
         if !text.source().matches_text_source(key) {
             return Err(RuntimeRenderError::InvalidTextSource(text.node_id()));
-        }
-        if !seen.insert(text.node_id()) {
-            return Err(RuntimeRenderError::DuplicateText(text.node_id()));
         }
         let Some(index) = boxes
             .iter()

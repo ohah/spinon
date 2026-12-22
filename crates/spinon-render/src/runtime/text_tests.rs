@@ -111,17 +111,18 @@ fn text_snapshot_checks_bitmap_geometry_source_owner_and_unique_node() {
             NodeId::new(2).unwrap()
         ))
     );
+    // 안쪽 블록으로 나뉜 글자는 한 요소에 여러 개일 수 있지만, 저마다 한 번씩 그려야 한다.
+    let texts = vec![text(node, scene.key()), text(node, scene.key())];
+    let mut commands = commands_for_one_text();
     assert_eq!(
-        scene.with_texts_and_paint_commands(
-            vec![text(node, scene.key()), text(node, scene.key())],
-            vec![
-                RuntimePaintCommand::DrawBox { index: 0 },
-                RuntimePaintCommand::DrawText { index: 0 },
-                RuntimePaintCommand::DrawText { index: 1 },
-            ],
-        ),
-        Err(RuntimeRenderError::DuplicateText(node))
+        scene.with_texts_and_paint_commands(texts.clone(), commands.clone()),
+        Err(RuntimeRenderError::InvalidPaintCommands)
     );
+    commands.push(RuntimePaintCommand::DrawText { index: 1 });
+    let scene = scene
+        .with_texts_and_paint_commands(texts, commands)
+        .unwrap();
+    assert_eq!(scene.texts().len(), 2);
 }
 
 #[test]

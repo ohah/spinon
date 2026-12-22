@@ -33,7 +33,6 @@ pub enum RuntimeRenderError {
     InvalidTextBitmap,
     InvalidTextSource(NodeId),
     TextOwnerMissing(NodeId),
-    DuplicateText(NodeId),
     UnsupportedTextScroll(NodeId),
 }
 
@@ -44,8 +43,9 @@ impl fmt::Display for RuntimeRenderError {
             Self::InvalidPaintOrder => {
                 formatter.write_str("runtime paint_order가 장면 순서의 0부터 연속값이 아닙니다")
             }
-            Self::InvalidPaintCommands => formatter
-                .write_str("runtime paint command의 box·text 순서 또는 group 경계가 맞지 않습니다"),
+            Self::InvalidPaintCommands => formatter.write_str(
+                "runtime paint command의 box·image·text 순서 또는 group 경계가 맞지 않습니다",
+            ),
             Self::InvalidHitTestOrder => {
                 formatter.write_str("runtime hit_test_order가 중복되거나 장면 범위를 벗어났습니다")
             }
@@ -159,9 +159,6 @@ impl fmt::Display for RuntimeRenderError {
                     formatter,
                     "runtime text owner {node}가 render snapshot에 없습니다"
                 )
-            }
-            Self::DuplicateText(node) => {
-                write!(formatter, "runtime text owner {node}가 중복됩니다")
             }
             Self::UnsupportedTextScroll(node) => {
                 write!(

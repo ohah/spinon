@@ -14,8 +14,8 @@ pub use adapter::{
 };
 pub use error::StyleRenderError;
 pub use runtime::{
-    RootHtmlOverflowClips, build_runtime_render_snapshot,
-    build_runtime_render_snapshot_with_scroll_requests,
+    RootHtmlOverflowClips, RootHtmlPaintStep, build_runtime_render_snapshot,
+    build_runtime_render_snapshot_with_scroll_requests, root_html_paint_steps,
 };
 #[cfg(feature = "c13-1-overflow-clip-worker-test")]
 pub use stacking::build_runtime_render_snapshot_with_overflow_clip_ancestry_allocation_failure;

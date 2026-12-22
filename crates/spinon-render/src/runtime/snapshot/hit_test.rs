@@ -1,11 +1,12 @@
-use super::{RuntimeRenderBox, RuntimeRenderSnapshot};
-use crate::runtime::CssAxisClip;
+use super::{RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderSnapshot};
+use crate::runtime::{CssAxisClip, CssClip, CssRect};
 
 #[cfg(test)]
 mod tests;
 
 impl RuntimeRenderSnapshot {
     /// 화면 안에서 입력 영역과 겹친 상자 중 입력 순서가 가장 높은 대상을 반환합니다.
+    /// 글자와 이미지는 그리는 순서대로, 먼저 그린 상자보다 위에서 입력을 받습니다.
     pub fn hit_test_css_point(&self, x: f32, y: f32) -> Option<&RuntimeRenderBox> {
         // 화면 포함 여부만 반올림합니다. 상자 판정에는 소수 좌표를 보존합니다.
         if !x.is_finite()
@@ -17,18 +18,46 @@ impl RuntimeRenderSnapshot {
         {
             return None;
         }
-        let x = hit_origin(x);
-        let y = hit_origin(y);
-        let hit = self
-            .boxes
-            .iter()
-            .filter(|b| {
-                let frame = b.frame_css_px();
-                let clip = b.hit_test_clip_css_px();
-                intersects(x, frame.x(), frame.width(), clip.x())
-                    && intersects(y, frame.y(), frame.height(), clip.y())
-            })
-            .max_by_key(|b| b.hit_test_order())?;
+        let point = [hit_origin(x), hit_origin(y)];
+        // 상자는 자기 순서로, 내용은 바로 앞에 그린 상자의 순서로 비교한다.
+        // 같은 상자 위에 여러 내용이 있으면 나중에 그린 것이 위에 있다.
+        let mut hit = None;
+        let mut below = 0;
+        // 이미지의 상자는 이미지보다 먼저 그리므로 이 지점을 덮은 상자만 모아 둔다.
+        let mut covering: Vec<&RuntimeRenderBox> = Vec::new();
+        for (sequence, command) in self.paint_commands.iter().enumerate() {
+            let (order, target) = match *command {
+                RuntimePaintCommand::DrawBox { index } => {
+                    let item = &self.boxes[index];
+                    below = item.hit_test_order();
+                    let clip = item.hit_test_clip_css_px();
+                    let target = covers(point, item.frame_css_px(), clip).then_some(item);
+                    covering.extend(target);
+                    ((below, 0), target)
+                }
+                RuntimePaintCommand::DrawImage { index } => {
+                    let node = self.images[index].node_id();
+                    let owner = covering.iter().find(|b| b.node_id() == node);
+                    ((below, sequence), owner.copied())
+                }
+                RuntimePaintCommand::DrawText { index } => {
+                    let text = &self.texts[index];
+                    let clip = text.clip_css_px();
+                    let owner = text
+                        .hit_areas_css_px()
+                        .any(|area| covers(point, area, clip))
+                        .then(|| self.boxes.iter().find(|b| b.node_id() == text.node_id()));
+                    ((below, sequence), owner.flatten())
+                }
+                RuntimePaintCommand::BeginGroup { .. } | RuntimePaintCommand::EndGroup => continue,
+            };
+            if let Some(target) = target
+                && hit.is_none_or(|(current, _)| current < order)
+            {
+                hit = Some((order, target));
+            }
+        }
+        let (_, hit) = hit?;
         match hit.anonymous_text_owner() {
             Some(owner) => self.boxes.iter().find(|b| b.node_id() == owner),
             None => Some(hit),
@@ -39,6 +68,11 @@ impl RuntimeRenderSnapshot {
 // Blink의 점 조회는 1/64 CSS px 단위로 내린 좌표에서 1×1 영역을 만듭니다.
 fn hit_origin(value: f32) -> f64 {
     (f64::from(value) * 64.).floor() / 64.
+}
+
+fn covers([x, y]: [f64; 2], area: CssRect, clip: CssClip) -> bool {
+    intersects(x, area.x(), area.width(), clip.x())
+        && intersects(y, area.y(), area.height(), clip.y())
 }
 
 fn intersects(query: f64, start: f32, length: f32, clip: Option<CssAxisClip>) -> bool {

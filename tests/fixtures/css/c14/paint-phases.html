@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; align-items:flex-start; width:360px; height:60px; }
+    .tile { flex:none; width:80px; height:60px; padding:8px 0 0 10px; }
+    .a, .b, .c { display:block; flex:none; box-sizing:border-box; margin:0; padding:0; border:0 solid #244878; font-family:sans-serif; font-size:20px; line-height:20px; font-weight:400; text-align:start; color:#142a46; }
+    .a { width:56px; height:14px; background-color:#a7d6ff; }
+    .b { width:48px; height:30px; background-color:#ffad52; }
+    .c { width:30px; height:24px; background-color:#90dbc7; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="row" style="margin-top:6px">
+    <div class="tile"><div id="first" class="a" style="display:block"><div class="c"></div></div><div class="b"></div></div>
+    <div class="tile"><div class="a">HH</div><div class="b"></div></div>
+    <div class="tile"><div class="a" style="display:flex"><div class="c"></div></div><div class="b"></div></div>
+    <div class="tile"><div class="a"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGM4GVD1HxkzkC4AAHBvKSFEItL7AAAAAElFTkSuQmCC" style="display:block;width:30px;height:30px"></div><div class="b"></div></div>
+  </div>
+  <div class="row">
+    <div class="tile"><div class="a"><div class="c">HH</div></div><div class="b"></div></div>
+    <div class="tile"><div class="a" style="display:flex"><div class="c">HH</div><div class="b" style="margin-left:-14px"></div></div><div class="b"></div></div>
+    <div class="tile"><div class="a" style="height:24px">HH</div><div class="b" style="margin-top:-10px">H</div></div>
+    <div class="tile"><div class="a" style="overflow:hidden">HH</div><div class="b" style="margin-top:-6px"></div></div>
+  </div>
+  <div class="row">
+    <div class="tile"><button class="a">HH</button><div class="b"></div></div>
+    <div class="tile"><div class="a"><div style="display:flex"><div class="c"></div></div></div><div class="b">H</div></div>
+    <div class="tile"><div class="a" style="display:flex">HH</div><div class="b"></div></div>
+    <div class="tile"><div class="a"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGM4GVD1HxkzkC4AAHBvKSFEItL7AAAAAElFTkSuQmCC" style="display:block;width:20px;height:16px;padding:4px;border:3px solid #244878;background-color:#90dbc7"></div><div class="b"></div></div>
+  </div>
+  <div class="row">
+    <div class="tile"><div style="display:flex"><div style="flex:none"><div class="a">HH</div><div class="b"></div></div><div class="c" style="margin:10px 0 0 -20px"></div></div></div>
+    <div class="tile"><div style="display:flex"><div class="c" style="order:1;margin-left:-16px">HH</div><div class="b"></div></div></div>
+    <div class="tile"><div class="a">H<div class="c">HH</div></div><div class="b">HHH</div></div>
+    <div class="tile"><div class="a"><button class="c">H</button></div><div class="b"></div></div>
+  </div>
+  <div class="row">
+    <div class="tile"><div style="display:flex;flex-direction:row-reverse;width:60px"><div class="c">H</div><div class="b" style="margin-right:-16px"></div></div></div>
+    <div class="tile"><div style="display:flex;flex-direction:column-reverse;height:40px"><div class="c"></div><div class="b" style="margin-bottom:-12px">H</div></div></div>
+    <div class="tile"><div style="display:grid;width:60px;height:40px;grid-template-columns:20px 20px;grid-template-rows:20px 20px"><div class="c">HH</div><div class="b"></div><div class="c"></div></div></div>
+    <div class="tile"><div style="display:flex;flex-wrap:wrap-reverse;width:50px;height:40px;align-content:flex-start"><div class="c"></div><div class="b" style="margin-bottom:-12px"></div></div></div>
+  </div>
+  <div class="row">
+    <div class="tile"><div class="a" style="margin-top:8px;height:20px"><div class="b" style="margin-top:-8px"></div></div><div class="c" style="margin-top:-12px"></div></div>
+    <div class="tile"><div class="a" style="height:10px"><div class="a" style="height:12px"><div class="c">H</div></div></div><div class="b" style="margin-top:4px"></div></div>
+    <div class="tile"><button class="a" style="display:flex">HH</button><div class="b"></div></div>
+    <div class="tile"><div class="a" style="display:flex"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGM4GVD1HxkzkC4AAHBvKSFEItL7AAAAAElFTkSuQmCC" style="display:block;flex:none;width:28px;height:30px"></div><div class="b"></div></div>
+  </div>
+  <div class="row">
+    <div class="tile"><div class="a">HHH H</div><div class="b"></div></div>
+    <div class="tile"><div class="a">H<div class="c" style="height:6px"></div>HH</div><div class="b"></div></div>
+    <div class="tile"><div class="a">H<div class="c" style="height:4px"></div></div><div class="b" style="margin-top:4px"></div></div>
+    <div class="tile"><button class="a"><div class="c">H</div></button><div class="b"></div></div>
+  </div>
+  <div class="row">
+    <div class="tile"><div class="b"><div class="a" style="height:4px;display:flex"><div class="c"></div></div>HH</div></div>
+    <div class="tile"><div class="a"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGM4GVD1HxkzkC4AAHBvKSFEItL7AAAAAElFTkSuQmCC" style="display:block;width:30px;height:30px;margin-bottom:-22px">HH</div><div class="b" style="margin-top:4px"></div></div>
+    <div class="tile"><div class="a" style="line-height:40px">HH</div><div class="b"></div></div>
+    <div class="tile"><div style="display:flex;flex-wrap:wrap;flex-direction:row-reverse;width:50px;height:40px;align-content:flex-start"><div class="c"></div><div class="b" style="margin-top:-12px">H</div></div></div>
+  </div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

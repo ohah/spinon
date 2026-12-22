@@ -88,8 +88,8 @@ pub(super) fn compare_scene(html: &str, scene: &str, (from, to): (&str, &str), h
                 (text.node_id(), sorted(baselines))
             })
             .collect();
-        let boxes: Vec<_> = rendered
-            .boxes()
+        let boxes = super::document_boxes(&rendered);
+        let boxes: Vec<_> = boxes
             .iter()
             .filter(|b| {
                 let name = local_name(&doc, input.node_handles[&b.node_id()]);

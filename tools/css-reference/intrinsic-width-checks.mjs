@@ -171,7 +171,8 @@ export function checkTextWidths(options) {
 }
 
 // 설치한 앱의 문서·번들·리비전·제출 기록이 두 상태의 화면과 이어지는지 확인한다.
-export function checkMobileRuns({ name, chrome, boxes, texts, images = 0 }) {
+// 긴 문서는 여러 번에 나눠 파싱하므로 첫 화면의 문서 버전이 2보다 크다.
+export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstRevision = 2 }) {
   const fixture = 'tests/fixtures/css/c14/' + name;
   const proof = 'spec/internal/evidence/' + name + '/';
   test(name + ' · 모바일 앱의 HTML, V8 변경과 실제 화면 제출이 같은 상태를 가리킨다', () => {
@@ -179,7 +180,7 @@ export function checkMobileRuns({ name, chrome, boxes, texts, images = 0 }) {
     const changed = Buffer.concat([script, Buffer.from('\n'), read(fixture + '-update.js')]);
     const bundles = new Set();
     for (const state of states) {
-      const revision = state === 'initial' ? 2 : 3;
+      const revision = firstRevision + (state === 'initial' ? 0 : 1);
       const assets = [];
       for (const platform of ['android', 'ios']) {
         const report = JSON.parse(read(proof + state + '/' + platform + '.json'));

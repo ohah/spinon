@@ -31,9 +31,9 @@ fn inline_png_and_text_match_chrome_at_both_widths() {
         assert_eq!(scene.texts().len(), 7);
         assert_eq!(scene.images().len(), 5);
         let expected = &reference[case];
-        // 첫 줄의 글자보다 이미지가 먼저 그려진다. 숨긴 img는 배치하지 않는다.
-        let order = [0, 1, 2, 4, 6, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
-        for (b, i) in scene.boxes()[2..18].iter().zip(order) {
+        // 숨긴 img는 배치하지 않는다.
+        let shown = (0..17).filter(|&i| i != 3);
+        for (b, i) in super::document_boxes(&scene)[2..18].iter().zip(shown) {
             let frame = b.frame_css_px();
             let rect: [f32; 4] = serde_json::from_value(expected["frames"][i].clone()).unwrap();
             assert_eq!(

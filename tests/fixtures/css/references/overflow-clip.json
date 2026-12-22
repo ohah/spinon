@@ -2,17 +2,22 @@
  "inputSha256": "2e588b46de2ef95b17b8aaa178316080c3d7afb734121bd7f59bb13bd4f801bc",
  "fontSha256": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
  "states": {
-  "normal": [
-   "",
-   ""
-  ],
+  "normal": [],
   "body": [
-   "",
-   "height:100px;overflow:hidden"
+   [
+    "<body>",
+    "<body style=\"height:100px;overflow:hidden\">"
+   ]
   ],
   "both": [
-   "overflow:hidden",
-   "height:100px;overflow:hidden"
+   [
+    "<html lang=\"ko\">",
+    "<html lang=\"ko\" style=\"overflow:hidden\">"
+   ],
+   [
+    "<body>",
+    "<body style=\"height:100px;overflow:hidden\">"
+   ]
   ]
  },
  "colors": [

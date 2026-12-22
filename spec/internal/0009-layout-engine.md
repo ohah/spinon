@@ -119,6 +119,12 @@ C14.3 내부 candidate는 보이는 연결 HTML namespace `img` leaf의 intrinsi
 - 문단보다 낮은 상자는 오류가 아닙니다. `text_layouts`와 `text_flow_layouts`에는 줄 전체가 그대로 있고, 상자의 높이는 `frames`에서 따로 읽습니다. 안쪽 여백이 상자보다 넓으면 문단은 너비 0에서 줄을 나눕니다.
 - 그리기 단계의 `RootHtmlOverflowClips`는 요소마다 조상이 상자를 자르는 범위와, 자신까지 포함해 내용을 자르는 범위를 구합니다. [낮은 상자와 숨기는 내용](0081-c04-12-root-html-default-runtime.md#낮은-상자와-숨기는-내용)에서 지원 범위를 확인할 수 있습니다.
 
+### 겹친 상자의 순서
+
+- `LayoutOutput.flex_paint_order`는 Flex 항목을 그리는 순서입니다. 같은 컨테이너에서 값이 큰 항목이 위에 보입니다. `order`와 역방향 축, `wrap-reverse`를 반영하며 다른 컨테이너의 항목과 비교할 수는 없습니다.
+- `LayoutTextFlowSegment.beside_block`은 형제 블록 때문에 글자를 이름 없는 블록으로 감쌌는지 나타냅니다. 글자만 있는 버튼도 `text_flow_layouts`를 사용하지만 이 값은 `false`입니다.
+- `spinon-style-to-render`의 `root_html_paint_steps`가 두 값과 문서 순서로 상자와 내용의 순서를 정합니다. [그리는 순서와 입력](0081-c04-12-root-html-default-runtime.md#그리는-순서와-입력)에서 결과를 확인할 수 있습니다.
+
 ### 기본 HTML 이미지의 크기 제한
 
 [기본 HTML 계약](0081-c04-12-root-html-default-runtime.md#이미지-비율과-크기-제한)에서 디코드된 정적 PNG와 같은 문서의 텍스트 입력이 있으면 `spinon-style-to-layout`이 `TaffyLayoutEngine::compute_with_root_html_images`를 호출합니다. 내부 입력 계약은 `0.1.0`입니다.

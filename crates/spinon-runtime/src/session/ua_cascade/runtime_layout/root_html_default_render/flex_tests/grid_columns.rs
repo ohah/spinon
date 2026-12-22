@@ -129,7 +129,7 @@ fn grid_columns_zero_width_preserves_text_and_clip() {
             continue;
         }
         let scene = super::scene_with_height(&html, 650.);
-        let owner = &scene.boxes()[4];
+        let owner = &super::document_boxes(&scene)[4];
         let frame = owner.frame_css_px();
         assert_eq!(frame.width(), 0.);
         let text = scene
@@ -139,7 +139,8 @@ fn grid_columns_zero_width_preserves_text_and_clip() {
             .unwrap();
         assert!(!text.glyphs().is_empty());
         assert!(text.clip_css_px().contains(frame.x() + 1., frame.y() + 2.));
-        assert_ne!(
+        // 너비가 0이어도 옆 칸과의 간격으로 넘친 글자는 Chrome처럼 입력을 받는다.
+        assert_eq!(
             scene
                 .hit_test_css_point(frame.x() + 1., frame.y() + 2.)
                 .unwrap()

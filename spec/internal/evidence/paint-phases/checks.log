@@ -1,0 +1,75 @@
+C14.17 · 넘친 내용과 그리는 순서
+기준 커밋 ce8cdbbc4
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+test result: ok. 626 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test result: ok. 501 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.40s
+test result: ok. 122 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.17s
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+test result: ok. 679 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+cargo test --locked -p spinon-runtime
+test result: ok. 565 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 985.21s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi
+test result: ok. 20 passed; 0 failed
+test result: ok. 125 passed; 0 failed
+test result: ok. 50 passed; 0 failed
+test result: ok. 3 passed; 0 failed
+test result: ok. 2 passed; 0 failed
+test result: ok. 3 passed; 0 failed
+test result: ok. 4 passed; 0 failed
+node --test --test-concurrency=2 tools/css-reference/flex-*.test.mjs tools/css-reference/image-*.test.mjs tools/css-reference/grid-image-percent.test.mjs tools/css-reference/*-intrinsic-*.test.mjs tools/css-reference/button-content-alignment.test.mjs tools/css-reference/overflow-box-size.test.mjs tools/css-reference/paint-phases.test.mjs
+ℹ tests 178
+ℹ pass 178
+ℹ fail 0
+
+수정 전 비교 · 제품 코드를 기준 커밋으로 되돌리고 비교 도구만 옛 그리기 명령에 맞춘 경우
+변경 전 · 픽셀 8,746개, 입력 11,068곳 불일치
+변경 후 · 픽셀 9,046개, 입력 11,368곳 불일치
+overflow-clip의 세 상태 · 픽셀과 입력 모두 일치
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 경우. 변경 후 상태에서 처음 실패한 비교의 불일치 수
+블록 자손을 상자마다 한꺼번에 그림 · 픽셀 7,042개
+Flex 항목의 배경을 블록 단계에서 그림 · 픽셀 1,314개
+Grid 항목의 배경을 블록 단계에서 그림 · 픽셀 400개
+Flex 항목을 문서 순서로 그림 · 픽셀 1,488개
+역방향 줄과 항목을 뒤집지 않음 · 픽셀 1,104개
+이미지를 배경과 함께 그림 · 픽셀 720개
+넘친 글자가 입력을 받지 않음 · 입력 6,832곳
+글자가 상자보다 아래에서 입력을 받음 · 입력 6,832곳
+이미지가 배경 순서로 입력을 받음 · 입력 1,084곳
+글자를 감싼 블록이 입력을 받지 않음 · 입력 528곳
+글자만 있는 버튼도 감싼 블록으로 취급 · 입력 48곳
+실험 코드는 되돌렸다.
+
+무작위로 겹친 문서 320쪽
+309쪽 일치, 10쪽은 측정 영역의 마지막 줄이나 칸의 글자 가장자리만 불일치, 1쪽은 Flex 컨테이너의 크기 차이
+
+Chrome 기준 재측정 · 저장한 값과 일치
+verify-paint-phases.mjs · 화면 2 개 · 색 40 종류
+verify-overflow-clip.mjs · 화면 3 개 · 색 22 종류
+verify-overflow-box-size.mjs · 상자 24 개 · 크기와 줄 배치 2832 개
+verify-button-content-alignment.mjs · 상자 26 개 · 크기와 줄 배치 1150 개
+verify-block-intrinsic-size.mjs · 상자 39 개 · 크기와 줄 배치 1980 개
+verify-text-intrinsic-height.mjs · 상자 26 개 · 크기와 줄 배치 1632 개
+verify-text-intrinsic-width.mjs · 상자 26 개 · 크기와 줄 배치 1536 개
+verify-inline-intrinsic-width.mjs · 상자 26 개 · 크기와 줄 배치 1536 개
+
+별도 사본에 주입한 오류와 paint-phases.test.mjs의 결과
+원본 · 통과 4, 실패 0
+변경 전 Android 화면 재사용 · 실패 1
+변경 뒤 iOS 화면 재사용 · 실패 1
+다른 문서의 화면 · 실패 1
+Android 좌표 원점 변경 · 실패 1
+렌더 트리 버전 불일치 · 실패 1
+변경 뒤 기준을 변경 전 값으로 바꿈 · 실패 3
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, 두 앱 모두 상자 3개 제출
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

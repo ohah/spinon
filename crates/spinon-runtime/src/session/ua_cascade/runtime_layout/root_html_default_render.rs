@@ -6,12 +6,11 @@ use spinon_layout::{
     TextGlyphRasterSnapshot, TextLayoutEngine, TextLayoutSnapshot, TextSourceRange,
 };
 use spinon_render::{
-    RuntimeGlyphBitmap, RuntimePaintCommand, RuntimeRenderSnapshot, RuntimeRenderText,
-    RuntimeSrgbColor,
+    CssRect, RuntimeGlyphBitmap, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
 };
 use spinon_style::ComputedStyleSnapshot;
 
-use super::{RuntimeLayoutFailure, layout_failure};
+use super::{RuntimeLayoutFailure, layout_failure, root_html_contents};
 
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 #[path = "root_html_default_render/fixture.rs"]
@@ -74,18 +73,14 @@ impl Input {
     }
 }
 
-#[derive(Default)]
-struct OwnerText {
-    frame: Option<(NodeId, spinon_layout::LayoutFrame)>,
-    segments: Vec<(NodeId, LayoutTextSnapshot, f32, f32)>,
-}
-
-struct PendingText {
-    origin_x_css_px: f32,
-    origin_y_css_px: f32,
-    glyphs: Vec<RuntimeGlyphBitmap>,
-    colors: Vec<RuntimeSrgbColor>,
-    fallback_color: RuntimeSrgbColor,
+/// 한 번에 그리는 문단입니다. 블록과 섞인 글자는 블록 앞뒤가 서로 다른 문단입니다.
+struct Paragraph<'a> {
+    /// 그리기 순서에서 문단의 자리를 가리키는 노드
+    step: NodeId,
+    owner: NodeId,
+    origin: [f32; 2],
+    offset: [f32; 2],
+    text: &'a LayoutTextSnapshot,
 }
 
 pub(super) fn prepare(
@@ -259,72 +254,75 @@ pub(super) fn attach(
                 Some(error.to_string()),
             )
         })?;
-    let mut owner_text = BTreeMap::<NodeId, OwnerText>::new();
-    for (&paragraph_owner, text) in &output.layout.text_layouts {
-        let render_owner = input
-            .text_style_owners
-            .get(&paragraph_owner)
-            .copied()
-            .unwrap_or(paragraph_owner);
+    let frame_of = |node: NodeId| {
         let frame = output
             .layout
             .frames
-            .get(&paragraph_owner)
+            .get(&node)
+            .or_else(|| detached_frames.and_then(|frames| frames.get(&node)))
             .copied()
-            .or_else(|| detached_frames.and_then(|frames| frames.get(&paragraph_owner).copied()))
             .ok_or_else(|| {
                 layout_failure(
                     "root_html_default_render_owner_frame_missing",
-                    Some(paragraph_owner.get()),
+                    Some(node.get()),
                     None,
                 )
             })?;
-        let owner_layouts = owner_text.entry(render_owner).or_default();
-        if owner_layouts
-            .frame
-            .replace((paragraph_owner, frame))
-            .is_some()
-        {
-            return Err(layout_failure(
-                "duplicate_root_html_default_render_text_owner",
-                Some(render_owner.get()),
-                None,
-            ));
-        }
-        owner_layouts
-            .segments
-            .push((paragraph_owner, text.clone(), 0.0, 0.0));
-    }
-    for (&owner, segments) in &output.layout.text_flow_layouts {
-        let owner_segments = owner_text.entry(owner).or_default();
-        if owner_segments.frame.is_none() {
-            let frame = output
-                .layout
-                .frames
-                .get(&owner)
-                .copied()
-                .or_else(|| detached_frames.and_then(|frames| frames.get(&owner).copied()))
-                .ok_or_else(|| {
+        validate_frame(frame, node)?;
+        Ok::<_, RuntimeLayoutFailure>(frame)
+    };
+    let mut paragraphs = Vec::new();
+    for (&node, text) in &output.layout.text_layouts {
+        let frame = frame_of(node)?;
+        // 직접 배치한 문단은 콘텐츠 원점에서 시작한다.
+        let (owner, x, y) = match input.text_style_owners.get(&node) {
+            Some(&owner) => (owner, frame.x, frame.y),
+            None => {
+                let edges = output.layout.used_box_edges.get(&node).ok_or_else(|| {
                     layout_failure(
-                        "root_html_default_render_owner_frame_missing",
-                        Some(owner.get()),
+                        "root_html_default_render_owner_edges_missing",
+                        Some(node.get()),
                         None,
                     )
                 })?;
-            owner_segments.frame = Some((owner, frame));
-        }
+                (
+                    node,
+                    frame.x + edges.border.left + edges.padding.left,
+                    frame.y + edges.border.top + edges.padding.top,
+                )
+            }
+        };
+        paragraphs.push(Paragraph {
+            step: owner,
+            owner,
+            origin: [x, y],
+            offset: [0., 0.],
+            text,
+        });
+    }
+    for (&owner, segments) in &output.layout.text_flow_layouts {
+        let frame = frame_of(owner)?;
         for segment in segments {
-            owner_segments.segments.push((
-                segment.snapshot.input.node,
-                segment.snapshot.clone(),
-                segment.frame.x,
-                segment.frame.y,
-            ));
+            let text = &segment.snapshot;
+            // 블록 사이에 놓인 문단마다 자기 자리에서 그린다. 조각의 좌표는
+            // Taffy가 상자 기준으로 이미 계산한 상대 위치다.
+            paragraphs.push(Paragraph {
+                step: text
+                    .input
+                    .sources
+                    .first()
+                    .map_or(owner, |source| source.node),
+                owner,
+                origin: [frame.x, frame.y],
+                offset: [segment.frame.x, segment.frame.y],
+                text,
+            });
         }
     }
 
-    let mut pending_texts = BTreeMap::new();
-    for (owner, owner_layouts) in owner_text {
+    let mut texts = BTreeMap::new();
+    for paragraph in paragraphs {
+        let Paragraph { owner, text, .. } = paragraph;
         let fallback_color = style_colors.get(&owner).copied().ok_or_else(|| {
             layout_failure(
                 "root_html_default_render_owner_color_missing",
@@ -332,183 +330,107 @@ pub(super) fn attach(
                 None,
             )
         })?;
-        let (frame_owner, frame) = owner_layouts.frame.ok_or_else(|| {
-            layout_failure(
-                "root_html_default_render_owner_frame_missing",
-                Some(owner.get()),
-                None,
-            )
-        })?;
-        validate_frame(frame, frame_owner)?;
-        // 직접 배치한 문단은 콘텐츠 원점에서 시작한다. 혼합 흐름의 각 조각은
-        // Taffy가 상자 기준으로 이미 계산한 상대 위치를 사용한다.
-        let edges = if owner == frame_owner && output.layout.text_layouts.contains_key(&owner) {
-            output
-                .layout
-                .used_box_edges
-                .get(&owner)
-                .copied()
-                .ok_or_else(|| {
-                    layout_failure(
-                        "root_html_default_render_owner_edges_missing",
+        let source = text.input.node;
+        validate_layout_text(
+            snapshot,
+            &input.node_handles,
+            source,
+            text,
+            output.layout.revision,
+        )?;
+        let [offset_x, offset_y] = paragraph.offset;
+        let mut raster_input = text.layout.clone();
+        for run in &mut raster_input.runs {
+            run.baseline += offset_y;
+            for glyph in &mut run.glyphs {
+                glyph.x += offset_x;
+                glyph.y += offset_y;
+                if !glyph.x.is_finite() || !glyph.y.is_finite() {
+                    return Err(layout_failure(
+                        "root_html_default_render_glyph_position_invalid",
                         Some(owner.get()),
                         None,
-                    )
-                })?
-        } else {
-            Default::default()
-        };
-        let mut pending = PendingText {
-            origin_x_css_px: frame.x + edges.border.left + edges.padding.left,
-            origin_y_css_px: frame.y + edges.border.top + edges.padding.top,
-            glyphs: Vec::new(),
-            colors: Vec::new(),
-            fallback_color,
-        };
-        for (paragraph_owner, text, offset_x, offset_y) in owner_layouts.segments {
-            validate_layout_text(
-                snapshot,
-                &input.node_handles,
-                paragraph_owner,
-                &text,
-                output.layout.revision,
-            )?;
-            let mut raster_input = text.layout.clone();
-            for run in &mut raster_input.runs {
-                for glyph in &mut run.glyphs {
-                    glyph.x += offset_x;
-                    glyph.y += offset_y;
-                    if !glyph.x.is_finite() || !glyph.y.is_finite() {
-                        return Err(layout_failure(
-                            "root_html_default_render_glyph_position_invalid",
-                            Some(owner.get()),
-                            None,
-                        ));
-                    }
+                    ));
                 }
             }
-            let raster = input
-                .engine
-                .rasterize_glyphs(&raster_input, input.device_scale_factor)
-                .map_err(|error| {
-                    layout_failure(
-                        "root_html_default_render_raster_failed",
-                        Some(owner.get()),
-                        Some(error.to_string()),
-                    )
-                })?;
-            append_segment_glyphs(
-                paragraph_owner,
-                &raster_input,
-                &raster,
-                &style_colors,
-                &mut pending,
-            )?;
         }
-        if !pending.glyphs.is_empty() {
-            pending_texts.insert(owner, pending);
+        let raster = input
+            .engine
+            .rasterize_glyphs(&raster_input, input.device_scale_factor)
+            .map_err(|error| {
+                layout_failure(
+                    "root_html_default_render_raster_failed",
+                    Some(owner.get()),
+                    Some(error.to_string()),
+                )
+            })?;
+        let (glyphs, colors) = render_glyphs(source, &raster_input, &raster, &style_colors)?;
+        if glyphs.is_empty() {
+            continue;
         }
-    }
-
-    let mut texts = Vec::with_capacity(pending_texts.len());
-    let mut text_indices = BTreeMap::new();
-    let mut paint_commands = Vec::with_capacity(scene.paint_commands().len() + pending_texts.len());
-    for command in scene.paint_commands() {
-        paint_commands.push(*command);
-        let RuntimePaintCommand::DrawBox { index } = command else {
-            continue;
-        };
-        let render_box = scene
-            .boxes()
-            .get(*index)
-            .ok_or_else(|| layout_failure("root_html_default_render_box_missing", None, None))?;
-        let Some(pending) = pending_texts.remove(&render_box.node_id()) else {
-            continue;
-        };
-        let text_index = texts.len();
-        let text = RuntimeRenderText::new_with_glyph_colors(
-            render_box.node_id(),
+        let rendered = RuntimeRenderText::new_with_glyph_colors(
+            owner,
             expected_key,
-            pending.origin_x_css_px,
-            pending.origin_y_css_px,
+            paragraph.origin[0],
+            paragraph.origin[1],
             input.device_scale_factor,
-            pending.fallback_color,
-            pending.colors,
-            clips.contents(render_box.node_id()),
-            pending.glyphs,
+            fallback_color,
+            colors,
+            clips.contents(owner),
+            glyphs,
         )
         .map_err(|error| {
             layout_failure(
                 "root_html_default_render_text_snapshot_failed",
-                Some(render_box.node_id().get()),
+                Some(owner.get()),
                 Some(error.to_string()),
             )
-        })?;
-        texts.push(text);
-        text_indices.insert(render_box.node_id(), text_index);
-        paint_commands.push(RuntimePaintCommand::DrawText { index: text_index });
-    }
-    if let Some((owner, _)) = pending_texts.first_key_value() {
-        return Err(layout_failure(
-            "root_html_default_render_owner_box_missing",
-            Some(owner.get()),
-            None,
-        ));
-    }
-
-    scene = scene
-        .with_texts_and_paint_commands(texts, paint_commands)
-        .map_err(|error| {
-            layout_failure(
-                "root_html_default_render_scene_attach_failed",
-                None,
-                Some(error.to_string()),
-            )
-        })?;
-    for &owner in text_indices.keys() {
-        let render_box = scene
-            .boxes()
-            .iter()
-            .find(|render_box| render_box.node_id() == owner)
-            .ok_or_else(|| {
-                layout_failure(
-                    "root_html_default_render_box_missing",
-                    Some(owner.get()),
-                    None,
-                )
-            })?;
-        let text = scene
-            .texts()
-            .iter()
-            .find(|text| text.node_id() == owner)
-            .ok_or_else(|| {
-                layout_failure(
-                    "root_html_default_render_text_missing",
-                    Some(owner.get()),
-                    None,
-                )
-            })?;
-        if text.clip_css_px() != render_box.clip_css_px().intersect(clips.contents(owner)) {
+        })?
+        .with_hit_areas(hit_areas(&raster_input));
+        if texts.insert(paragraph.step, rendered).is_some() {
             return Err(layout_failure(
-                "root_html_default_render_owner_clip_mismatch",
+                "duplicate_root_html_default_render_text_owner",
                 Some(owner.get()),
                 None,
             ));
         }
     }
     if let Some(images) = &input.images {
-        return images.attach(snapshot, output, scene);
+        scene = images.attach(snapshot, output, scene)?;
     }
-    Ok(scene)
+    root_html_contents::attach(snapshot, root, output, &clips, scene, texts)
 }
 
-fn append_segment_glyphs(
+/// 글꼴의 ascent와 descent가 차지하는 구간마다 입력 영역을 만듭니다.
+/// Chrome처럼 줄 높이에 더해진 여백과 줄 끝에서 접힌 공백은 제외합니다.
+fn hit_areas(layout: &TextLayoutSnapshot) -> Vec<CssRect> {
+    let start_of = |line: usize| {
+        let runs = layout.runs.iter().filter(|run| run.line_index == line);
+        let glyphs = runs.flat_map(|run| &run.glyphs);
+        glyphs.map(|glyph| glyph.x).fold(f32::INFINITY, f32::min)
+    };
+    let areas = layout.runs.iter().filter_map(|run| {
+        let left = run.glyphs.iter().map(|glyph| glyph.x);
+        let right = run.glyphs.iter().map(|glyph| glyph.x + glyph.advance);
+        let left = left.fold(f32::INFINITY, f32::min);
+        let visible = start_of(run.line_index) + layout.lines.get(run.line_index)?.advance;
+        let width = right.fold(f32::NEG_INFINITY, f32::max).min(visible) - left;
+        let (ascent, descent) = (run.font_metrics.ascent, run.font_metrics.descent);
+        let (ascent, descent) = (ascent.round(), descent.round());
+        CssRect::new(left, run.baseline - ascent, width, ascent + descent).ok()
+    });
+    areas.collect()
+}
+
+type RenderedGlyphs = (Vec<RuntimeGlyphBitmap>, Vec<RuntimeSrgbColor>);
+
+fn render_glyphs(
     owner: NodeId,
     layout: &TextLayoutSnapshot,
     raster: &TextGlyphRasterSnapshot,
     style_colors: &BTreeMap<NodeId, RuntimeSrgbColor>,
-    pending: &mut PendingText,
-) -> Result<(), RuntimeLayoutFailure> {
+) -> Result<RenderedGlyphs, RuntimeLayoutFailure> {
+    let (mut glyphs, mut colors) = (Vec::new(), Vec::new());
     if raster.paragraph != owner
         || raster.font_registry_revision != layout.font_registry_revision
         || raster.glyphs.len()
@@ -574,10 +496,10 @@ fn append_segment_glyphs(
                 Some(error.to_string()),
             )
         })?;
-        pending.glyphs.push(rendered);
-        pending.colors.push(color);
+        glyphs.push(rendered);
+        colors.push(color);
     }
-    Ok(())
+    Ok((glyphs, colors))
 }
 
 fn glyph_color(

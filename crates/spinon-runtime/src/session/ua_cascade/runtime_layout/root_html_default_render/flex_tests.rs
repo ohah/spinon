@@ -56,6 +56,10 @@ mod nested;
 mod overflow_clip;
 #[path = "flex_tests/overflow_size.rs"]
 mod overflow_size;
+#[path = "flex_tests/paint_phases.rs"]
+mod paint_phases;
+#[path = "flex_tests/pixels.rs"]
+mod pixels;
 
 use crate::host::HostDocumentBridge;
 use crate::session::ua_cascade::author_stylesheets::collect_runtime_author_stylesheets;
@@ -170,6 +174,15 @@ fn scene_with_height(source: &str, height_css_px: f32) -> spinon_render::Runtime
     super::attach(&snapshot, root, &output, &input, None, scene).unwrap()
 }
 
+/// 장면의 상자는 그리는 순서로 들어 있다. Chrome 기준과 비교할 때는 문서 순서로 늘어놓는다.
+fn document_boxes(
+    scene: &spinon_render::RuntimeRenderSnapshot,
+) -> Vec<spinon_render::RuntimeRenderBox> {
+    let mut boxes = scene.boxes().to_vec();
+    boxes.sort_by_key(|item| item.node_id());
+    boxes
+}
+
 #[test]
 fn flex_text_runs_and_sibling_positions_match_chrome() {
     let reference: serde_json::Value = serde_json::from_str(REFERENCE).unwrap();
@@ -184,20 +197,19 @@ fn flex_text_runs_and_sibling_positions_match_chrome() {
     for (case, width) in [("narrow", 86), ("wide", 168), ("narrow", 86)] {
         let scene = scene_for(&HTML.replace("width:86px", &format!("width:{width}px")));
         let sample = &reference[case];
-        let elements = scene
-            .boxes()
+        let boxes = document_boxes(&scene);
+        let elements = boxes
             .iter()
             .filter(|b| b.anonymous_text_owner().is_none())
             .collect::<Vec<_>>();
-        let anonymous = scene
-            .boxes()
+        let anonymous = boxes
             .iter()
             .filter(|b| b.anonymous_text_owner().is_some())
             .collect::<Vec<_>>();
         assert_eq!(elements.len(), 14);
         assert_eq!(anonymous.len(), 6);
-        for (index, expected) in [0, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10].into_iter().enumerate() {
-            let r = elements[index + 2].frame_css_px();
+        for expected in 0..11 {
+            let r = elements[expected + 2].frame_css_px();
             let bounds: [f32; 4] =
                 serde_json::from_value(sample["frames"][expected].clone()).unwrap();
             assert_eq!(

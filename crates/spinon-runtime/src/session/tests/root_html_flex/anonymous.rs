@@ -44,14 +44,16 @@ fn anonymous_items_keep_source_order_baselines_inherited_color_and_hit_targets()
         );
         let layout = snapshot.completed.unwrap();
         let scene = layout.render_snapshot.as_ref().unwrap();
-        let boxes = scene.boxes();
+        // 장면에는 그리는 순서로 들어 있으므로 문서 순서로 다시 늘어놓는다.
+        let mut boxes = scene.boxes().to_vec();
+        boxes.sort_by_key(|item| item.node_id());
         assert_eq!(boxes.len(), 20);
         let texts = scene.texts();
         assert_eq!(texts.len(), 8);
         assert_eq!(texts[0].glyphs().len(), 2);
         for (idx, parent, t) in [
-            (4, 2, 0),
-            (6, 2, 1),
+            (3, 2, 0),
+            (5, 2, 1),
             (9, 8, 2),
             (11, 8, 4),
             (13, 12, 5),

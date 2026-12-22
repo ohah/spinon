@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use spinon_core::NodeId;
 
-use super::{CssClip, RuntimeRenderError, RuntimeRenderKey, RuntimeSrgbColor};
+use super::{CssClip, CssRect, RuntimeRenderError, RuntimeRenderKey, RuntimeSrgbColor};
 
 /// WGPU가 한 글리프의 coverage mask로 사용할 고정 raster bitmap입니다.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -91,6 +91,8 @@ pub struct RuntimeRenderText {
     base_clip_css_px: CssClip,
     clip_css_px: CssClip,
     glyphs: Arc<[RuntimeGlyphBitmap]>,
+    /// origin을 기준으로 한 입력 영역
+    hit_areas: Arc<[CssRect]>,
 }
 
 impl RuntimeRenderText {
@@ -186,6 +188,7 @@ impl RuntimeRenderText {
             base_clip_css_px: clip_css_px,
             clip_css_px,
             glyphs: glyphs.into(),
+            hit_areas: Arc::from([]),
         })
     }
 
@@ -240,6 +243,26 @@ impl RuntimeRenderText {
 
     pub fn glyphs(&self) -> &[RuntimeGlyphBitmap] {
         &self.glyphs
+    }
+
+    /// 글자가 차지하는 사각형을 origin 기준으로 지정합니다. 상자 밖으로 넘친 글자도
+    /// 이 영역에서 소유 요소의 입력을 받습니다. 지정하지 않으면 상자만 입력을 받습니다.
+    pub fn with_hit_areas(mut self, areas: Vec<CssRect>) -> Self {
+        self.hit_areas = areas.into();
+        self
+    }
+
+    /// 스크롤을 반영한 화면 좌표의 입력 영역입니다.
+    pub fn hit_areas_css_px(&self) -> impl Iterator<Item = CssRect> + '_ {
+        self.hit_areas.iter().filter_map(|area| {
+            CssRect::new(
+                self.origin_x_css_px + area.x(),
+                self.origin_y_css_px + area.y(),
+                area.width(),
+                area.height(),
+            )
+            .ok()
+        })
     }
 }
 

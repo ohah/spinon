@@ -29,7 +29,7 @@ pub(super) fn compare_row_sizes(html: &str, json: &str, target: &str, steps: [(&
         assert_eq!(scene.images().len(), 10);
         assert_eq!(scene.texts().len(), 16);
         assert_eq!(scene.boxes().len(), 40);
-        for (i, b) in scene.boxes()[2..39].iter().enumerate() {
+        for (i, b) in super::document_boxes(&scene)[2..39].iter().enumerate() {
             let r = b.frame_css_px();
             let actual = [r.x(), r.y(), r.width(), r.height()];
             let rect: [f32; 4] = serde_json::from_value(expected["frames"][i].clone()).unwrap();

@@ -99,7 +99,7 @@ fn grid_auto_width_rounds_after_adding_the_gap_and_fractional_columns() {
               </div><main id="app">Spinon</main></body></html>"#
         );
         let scene = super::scene_with_height(&html, 780.);
-        let text = &scene.boxes()[4];
+        let text = &super::document_boxes(&scene)[4];
         let frame = text.frame_css_px();
         assert_eq!(
             frame.height(),
