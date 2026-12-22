@@ -65,11 +65,16 @@ function parseFrames(report, caseId) {
 function parsePaintOrder(report, caseId) {
   const match = report.match(/paint_node_order=\[([^\]]*)\]/);
   assert.ok(match, `${caseId}: paint order report가 없습니다.`);
-  return new Map(match[1].split(',').filter(Boolean).map((item) => {
+  const entries = match[1].split(',').filter(Boolean).map((item) => {
     const fields = item.match(/^(\d+):(\d+)$/);
     assert.ok(fields, `${caseId}: paint order 형식이 잘못되었습니다: ${item}`);
     return [Number(fields[2]), Number(fields[1])];
-  }));
+  });
+  assert.equal(new Set(entries.map(([nodeId]) => nodeId)).size, entries.length,
+    `${caseId}: paint node ID가 중복되었습니다.`);
+  assert.equal(new Set(entries.map(([, rank]) => rank)).size, entries.length,
+    `${caseId}: paint rank가 중복되었습니다.`);
+  return new Map(entries);
 }
 
 const runtimeCases = new Map();
@@ -83,6 +88,7 @@ for (const line of lines) {
   assert.ok(expectedCase, `${id}: 고정 실행 matrix에 없는 case입니다.`);
   const expectedOutcome = expectedCase.expected.kind === 'supported' ? 'ready' : 'reject';
   assert.equal(expected, expectedOutcome, `${id}: runtime의 예상 결과가 고정 inventory와 다릅니다.`);
+  assert.equal(actual, expectedOutcome, `${id}: runtime 실제 결과가 고정 inventory 기대값과 다릅니다.`);
   assert.equal(reasonMatchedText, 'true', `${id}: 실패 경계 진단이 예상 속성/API를 가리키지 않습니다.`);
   assert.equal(matchedText, 'true', `${id}: runtime 결과가 예상 outcome과 다릅니다.`);
   if (expectedOutcome === 'reject') {
@@ -240,7 +246,8 @@ assert.ok(summaryLine, 'Android runtime matrix summary가 없습니다.');
 assert.match(summaryLine, /status=matched cases=26 nodes=77 expected_ready=22 expected_rejected=4 matched=26/);
 assert.equal(runtimeCases.size, 26);
 process.stdout.write(`${JSON.stringify({
-  status: mismatchDetails.length === 0 ? 'matched' : 'mismatch',
+  status: mismatchDetails.length === 0 && auxiliaryPaintOrderDifferences.length === 0
+    ? 'matched' : 'mismatch',
   platform: iosCapture
     ? `${iosCapture.device} · iOS ${iosCapture.osVersion} Simulator`
     : 'Android API 37.1 simulator (16 KB page size)',
@@ -255,4 +262,6 @@ process.stdout.write(`${JSON.stringify({
   auxiliaryPaintOrderDifferences,
   mismatches: mismatchDetails,
 }, null, 2)}\n`);
+assert.equal(auxiliaryPaintOrderDifferences.length, 0,
+  'runtime paint rank가 고정 Chromium hit-test 표본 순서와 다릅니다.');
 assert.equal(mismatchDetails.length, 0, 'Android geometry/paint order differs from the pinned Chromium reference.');

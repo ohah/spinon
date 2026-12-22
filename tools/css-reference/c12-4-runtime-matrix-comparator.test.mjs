@@ -49,13 +49,54 @@ async function passingCapture() {
       if (fixtureCase.stylesheetRules.length > 0) {
         frames.push(`${frames.length}:node=${fixtureCase.nodeIds.length + 3},x=0,y=0,width=0,height=0`);
       }
-      const noPaintNodeIds = fixtureCase.id === 'display-none-visibility-hidden'
-        ? new Set(['4', '5'])
-        : new Set();
-      const paintOrder = frames.filter((frame) => {
-        const nodeId = frame.match(/node=(\d+)/)?.[1];
-        return nodeId && !noPaintNodeIds.has(nodeId);
-      }).map((frame, paintIndex) => `${paintIndex}:${frame.match(/node=(\d+)/)[1]}`).join(',');
+      const noPaintNodeIds = new Set(referenceCase.nodes.flatMap((node, nodeIndex) => {
+        const hasPaintBox = node.hasLayoutBox
+          && node.properties.display !== 'none'
+          && node.properties.visibility !== 'hidden'
+          && node.frameRelativeToStage.width > 0
+          && node.frameRelativeToStage.height > 0;
+        return hasPaintBox ? [] : [String(nodeIndex + 3)];
+      }));
+      const paintNodeIds = frames.flatMap((frame) => {
+        const fields = frame.match(/node=(\d+),x=([^,]+),y=([^,]+),width=([^,]+),height=([^,]+)/);
+        if (!fields || Number(fields[4]) <= 0 || Number(fields[5]) <= 0) return [];
+        const nodeId = fields[1];
+        return noPaintNodeIds.has(nodeId) ? [] : [nodeId];
+      });
+      const sourceOrder = new Map(paintNodeIds.map((nodeId, nodeIndex) => [nodeId, nodeIndex]));
+      const nodesAbove = new Map(paintNodeIds.map((nodeId) => [nodeId, new Set()]));
+      const incomingCounts = new Map(paintNodeIds.map((nodeId) => [nodeId, 0]));
+      for (const sample of referenceCase.samples) {
+        const topToBottom = sample.hitTestTopToBottom.map((id) => {
+          const nodeIndex = fixtureCase.nodeIds.indexOf(id);
+          assert.notEqual(nodeIndex, -1, `${fixtureCase.id}/${sample.id}: hit-test node가 fixture에 없습니다.`);
+          return String(nodeIndex + 3);
+        });
+        for (let sampleIndex = 0; sampleIndex + 1 < topToBottom.length; sampleIndex += 1) {
+          const top = topToBottom[sampleIndex];
+          const below = topToBottom[sampleIndex + 1];
+          assert.ok(nodesAbove.has(top) && nodesAbove.has(below),
+            `${fixtureCase.id}/${sample.id}: hit-test sample에 paint되지 않는 node가 있습니다.`);
+          if (nodesAbove.get(below).has(top)) continue;
+          nodesAbove.get(below).add(top);
+          incomingCounts.set(top, incomingCounts.get(top) + 1);
+        }
+      }
+      const ready = paintNodeIds.filter((nodeId) => incomingCounts.get(nodeId) === 0);
+      const orderedPaintNodeIds = [];
+      while (ready.length > 0) {
+        ready.sort((left, right) => sourceOrder.get(left) - sourceOrder.get(right));
+        const nodeId = ready.shift();
+        orderedPaintNodeIds.push(nodeId);
+        for (const nodeAbove of nodesAbove.get(nodeId)) {
+          const incomingCount = incomingCounts.get(nodeAbove) - 1;
+          incomingCounts.set(nodeAbove, incomingCount);
+          if (incomingCount === 0) ready.push(nodeAbove);
+        }
+      }
+      assert.equal(orderedPaintNodeIds.length, paintNodeIds.length,
+        `${fixtureCase.id}: Chromium hit-test 표본 순서가 서로 모순됩니다.`);
+      const paintOrder = orderedPaintNodeIds.map((nodeId, paintIndex) => `${paintIndex}:${nodeId}`).join(',');
       report = `status=0 layout=ready node_frames_css_px=[${frames.join(';')}] paint_node_order=[${paintOrder}]`;
     }
     return {
@@ -179,4 +220,72 @@ test('공통 비교기는 hidden leaf의 layout frame 누락과 paint 포함을 
   const paintedHiddenResult = compare(paintedHidden);
   assert.notEqual(paintedHiddenResult.status, 0);
   assert.match(paintedHiddenResult.stderr, /hidden leaf가 paint order에 있습니다/);
+});
+
+test('공통 비교기는 expected와 모순되는 실제 runtime 결과를 거부한다', async () => {
+  for (const [expected, actual] of [['ready', 'reject'], ['reject', 'ready']]) {
+    const capture = await passingCapture();
+    const targetCase = capture.results.find((item) => item.expected === expected);
+    targetCase.actual = actual;
+    targetCase.matched = true;
+    const result = compare(capture);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /실제 결과가 고정 inventory 기대값과 다릅니다/);
+  }
+});
+
+test('공통 비교기는 중복 paint node ID와 rank를 거부한다', async () => {
+  const duplicateNodeCapture = await passingCapture();
+  const duplicateNodeCase = duplicateNodeCapture.results.find(({ id }) => id === 'root-negative-flow');
+  const duplicateNodeMatch = duplicateNodeCase.report.match(/paint_node_order=\[([^\]]*)\]/);
+  assert.ok(duplicateNodeMatch, 'paint order report가 없습니다.');
+  const duplicateNodeEntries = duplicateNodeMatch[1].split(',');
+  const firstNodeId = duplicateNodeEntries[0].split(':')[1];
+  const secondRank = duplicateNodeEntries[1].split(':')[0];
+  duplicateNodeEntries[1] = `${secondRank}:${firstNodeId}`;
+  duplicateNodeCase.report = duplicateNodeCase.report.replace(
+    duplicateNodeMatch[0], `paint_node_order=[${duplicateNodeEntries.join(',')}]`,
+  );
+  const duplicateNodeResult = compare(duplicateNodeCapture);
+  assert.notEqual(duplicateNodeResult.status, 0);
+  assert.match(duplicateNodeResult.stderr, /paint node ID가 중복되었습니다/);
+
+  const capture = await passingCapture();
+  const paintCase = capture.results.find(({ id }) => id === 'root-negative-flow');
+  const paintOrderMatch = paintCase.report.match(/paint_node_order=\[([^\]]*)\]/);
+  assert.ok(paintOrderMatch, 'paint order report가 없습니다.');
+  const entries = paintOrderMatch[1].split(',');
+  assert.ok(entries.length > 1, 'paint order fixture에 node가 두 개 이상 있어야 합니다.');
+  const firstRank = entries[0].split(':')[0];
+  const secondNodeId = entries[1].split(':')[1];
+  entries[1] = `${firstRank}:${secondNodeId}`;
+  paintCase.report = paintCase.report.replace(
+    paintOrderMatch[0], `paint_node_order=[${entries.join(',')}]`,
+  );
+  const result = compare(capture);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /paint rank가 중복되었습니다/);
+});
+
+test('공통 비교기는 Chromium hit-test 표본과 역전된 paint 순서를 거부한다', async () => {
+  const capture = await passingCapture();
+  const paintCase = capture.results.find(({ id }) => id === 'root-negative-flow');
+  const paintOrderMatch = paintCase.report.match(/paint_node_order=\[([^\]]*)\]/);
+  assert.ok(paintOrderMatch, 'paint order report가 없습니다.');
+  const entries = paintOrderMatch[1].split(',');
+  const negativeIndex = entries.findIndex((entry) => entry.split(':')[1] === '3');
+  const flowIndex = entries.findIndex((entry) => entry.split(':')[1] === '4');
+  assert.notEqual(negativeIndex, -1, 'negative stacking node rank가 없습니다.');
+  assert.notEqual(flowIndex, -1, 'in-flow node rank가 없습니다.');
+  const negativeRank = entries[negativeIndex].split(':')[0];
+  const flowRank = entries[flowIndex].split(':')[0];
+  entries[negativeIndex] = `${flowRank}:3`;
+  entries[flowIndex] = `${negativeRank}:4`;
+  paintCase.report = paintCase.report.replace(
+    paintOrderMatch[0], `paint_node_order=[${entries.join(',')}]`,
+  );
+  const result = compare(capture);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /"status": "mismatch"/);
+  assert.match(result.stderr, /paint rank가 고정 Chromium hit-test 표본 순서와 다릅니다/);
 });
