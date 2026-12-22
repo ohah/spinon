@@ -24,14 +24,10 @@ fn inline_intrinsic_width_measures_each_wrapped_line() {
 }
 
 #[test]
-fn inline_intrinsic_width_requires_a_single_visible_paragraph() {
+fn inline_intrinsic_width_rejects_unsupported_inline_nesting() {
     for content in [
-        "<span> </span>",
-        "<span class='hidden'>H</span>",
-        "<span></span>",
         "<span>H<div>H</div></span>",
         "H<span><b><i>H</i></b></span>",
-        "<span>H</span><div>H</div>",
     ] {
         let prefix = HTML.split_once("<body>").unwrap().0;
         let source = format!(

@@ -67,7 +67,8 @@ async function measure(cases, mixed) {
   });
 }
 
-export function verifyWidths(name, variants, mixed = false, extra = []) {
+// 고정 글꼴을 넣은 임시 문서를 Chrome 159로 열어 두 상태의 화면과 각 조건을 측정한다.
+export function verifyReference(name, samples, measure, option, details = {}) {
   const file = 'tests/fixtures/css/c14/' + name;
   const reference = 'tests/fixtures/css/references/' + name;
   const html = read(file + '.html');
@@ -78,30 +79,17 @@ export function verifyWidths(name, variants, mixed = false, extra = []) {
   const call = (...args) => execFileSync(process.env.AGENT_BROWSER_BIN || 'agent-browser',
     ['--session', session, ...args], { encoding: 'utf8', timeout: 60_000, maxBuffer: 4 * 1024 * 1024 });
 
-  const samples = [];
-  for (const tag of ['button', 'div']) {
-    for (const layout of ['block', 'flex', 'column', 'stretch', 'column-reverse', 'row-reverse']) {
-      for (const width of ['auto', 'min-content', 'max-content', 'fit-content']) {
-        for (const parent of [52, 94, 136, 214]) {
-          for (const variant of variants) {
-            samples.push({ tag, layout, width, parent, ...variant });
-          }
-        }
-      }
-    }
-  }
-
-  samples.push(...extra);
   const temp = mkdtempSync(join(tmpdir(), 'spinon-width-'));
   const path = join(temp, 'scene.html');
   const capture = process.argv[2];
   const input = {
     inputSha256: sha(html), updateSha256: sha(update), fontSha256: sha(ahem), koreanSha256: sha(noto),
+    ...details,
   };
   try {
     const style = '<style>@font-face{font-family:Ahem;src:url(data:font/ttf;base64,' +
       ahem.toString('base64') + ')}@font-face{font-family:"Noto Sans KR";src:url(data:font/ttf;base64,' +
-      noto.toString('base64') + ')}.label{font-family:Ahem,"Noto Sans KR" !important}</style>';
+      noto.toString('base64') + ')}.label,.card{font-family:Ahem,"Noto Sans KR" !important}</style>';
     writeFileSync(path, html.toString().replace('</head>', style + '</head>'));
     call('open', pathToFileURL(path).href);
     call('set', 'viewport', '360', '780', '1');
@@ -117,12 +105,12 @@ export function verifyWidths(name, variants, mixed = false, extra = []) {
         call('eval', '(()=>{' + helper + update.toString() + '})()');
         call('snapshot', '-i');
       }
-      input[state] = evaluate('(' + measure + ')(null,' + mixed + ')');
+      input[state] = evaluate('(' + measure + ')(null,' + JSON.stringify(option) + ')');
       if (capture) call('screenshot', join(capture, 'chrome-' + state + '.png'));
     }
     const boxes = [];
     for (let i = 0; i < samples.length; i += 192) {
-      boxes.push(...evaluate('(' + measure + ')(' + JSON.stringify(samples.slice(i, i + 192)) + ',' + mixed + ')'));
+      boxes.push(...evaluate('(' + measure + ')(' + JSON.stringify(samples.slice(i, i + 192)) + ',' + JSON.stringify(option) + ')'));
     }
     assert.equal(boxes.length, samples.length);
     const results = samples.map((item, i) => ({ ...item, ...boxes[i] }));
@@ -137,4 +125,22 @@ export function verifyWidths(name, variants, mixed = false, extra = []) {
   } finally {
     try { call('close'); } finally { rmSync(temp, {recursive:true,force:true}); }
   }
+}
+
+export function verifyWidths(name, variants, mixed = false, extra = []) {
+  const samples = [];
+  for (const tag of ['button', 'div']) {
+    for (const layout of ['block', 'flex', 'column', 'stretch', 'column-reverse', 'row-reverse']) {
+      for (const width of ['auto', 'min-content', 'max-content', 'fit-content']) {
+        for (const parent of [52, 94, 136, 214]) {
+          for (const variant of variants) {
+            samples.push({ tag, layout, width, parent, ...variant });
+          }
+        }
+      }
+    }
+  }
+
+  samples.push(...extra);
+  verifyReference(name, samples, measure, mixed);
 }

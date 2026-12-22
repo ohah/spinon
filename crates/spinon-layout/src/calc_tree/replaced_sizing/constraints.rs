@@ -14,6 +14,7 @@ impl super::ReplacedSizingInput {
         &mut self,
         projected: &CompactTaffyStyle,
         parent: Size<Option<f32>>,
+        min_content_width: bool,
         resolve: impl Fn(*const (), f32) -> f32,
     ) {
         let size = projected.size();
@@ -33,9 +34,12 @@ impl super::ReplacedSizingInput {
         }
         let min = projected.min_size();
         let max = projected.max_size();
+        // 이미지의 최소 너비 기여분에서는 백분율 상한을 0 기준으로 해석한다.
+        // <https://www.w3.org/TR/css-sizing-3/#replaced-percentage-min-contribution>
+        let max_width_basis = parent.width.or(min_content_width.then_some(0.0));
         for (bound, value, basis) in [
             (&mut self.style.min_width, min.width, parent.width),
-            (&mut self.style.max_width, max.width, parent.width),
+            (&mut self.style.max_width, max.width, max_width_basis),
             (&mut self.style.min_height, min.height, parent.height),
             (&mut self.style.max_height, max.height, parent.height),
         ] {

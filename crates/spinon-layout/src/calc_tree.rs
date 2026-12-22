@@ -819,9 +819,13 @@ impl CalcLayoutTree {
                     let parent_size = inputs.parent_size;
                     let replaced_sizing = tree.node(node_id).replaced_sizing.map(|mut image| {
                         if image.root_html_image {
-                            image.resolve_dimensions(&style, parent_size, |handle, basis| {
-                                tree.resolve_calc_value(handle, basis)
-                            });
+                            image.resolve_dimensions(
+                                &style,
+                                parent_size,
+                                inherent_size
+                                    && inputs.available_space.width == AvailableSpace::MinContent,
+                                |handle, basis| tree.resolve_calc_value(handle, basis),
+                            );
                         }
                         image
                     });

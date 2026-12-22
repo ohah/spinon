@@ -49,7 +49,7 @@ type TextProjectionProfile<'a> = (
 );
 
 mod fixed_containing_block;
-mod intrinsic_text;
+mod intrinsic_block;
 mod validation;
 
 /// 같은 document snapshot에서 계산한 제한 CSS style과 Taffy layout 결과입니다.
@@ -1886,15 +1886,12 @@ fn validate_intrinsic_inputs(
         let hidden = ancestor_hidden || style.display == LayoutDisplay::None;
         let is_html_image = matches!(node.kind(), HostNodeKind::Element(element)
             if element.namespace() == HTML_NAMESPACE && element.local_name() == "img");
-        let text_width = if !hidden
-            && !is_html_image
-            && paragraphs.is_some_and(|items| items.contains_key(&node.id()))
-        {
-            intrinsic_text::paragraph_width_for_intrinsic_size(snapshot, handle, style, styles)
+        let content_width = if !hidden && !is_html_image && paragraphs.is_some() {
+            intrinsic_block::width_for_intrinsic_size(snapshot, handle, style, styles)
         } else {
             None
         };
-        if let Some(width) = text_width
+        if let Some(width) = content_width
             && width != style.width
         {
             styles
@@ -1967,7 +1964,7 @@ fn validate_intrinsic_inputs(
         if has_intrinsic_keyword
             && !is_html_image
             && !root_grid_intrinsic_content
-            && text_width.is_none()
+            && content_width.is_none()
         {
             let supported_image = if style.width == spinon_layout::LayoutDimension::MinContent {
                 is_supported_cyclic_min_content_container(snapshot, handle, style, styles)

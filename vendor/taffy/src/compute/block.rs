@@ -656,9 +656,8 @@ fn compute_inner(
         let available_width = available_space
             .width
             .maybe_sub(content_box_inset.horizontal_axis_sum());
-        let intrinsic_width =
-            determine_content_based_container_width(tree, &items, available_width)
-                + content_box_inset.horizontal_axis_sum();
+        let intrinsic_width = determine_shrink_to_fit_width(tree, &items, available_width)
+            + content_box_inset.horizontal_axis_sum();
         intrinsic_width
             .maybe_clamp(min_size.width, max_size.width)
             .maybe_max(Some(padding_border_size.width))
@@ -680,6 +679,16 @@ fn compute_inner(
             width: container_outer_width,
             height: 0.0,
         });
+    }
+
+    // 내용으로 너비를 정한 뒤에는 자식의 백분율을 그 너비에 맞춰 다시 해석한다.
+    if known_dimensions.width.is_none() {
+        let inner_width = container_outer_width - content_box_inset.horizontal_axis_sum();
+        let inner_size = Size {
+            width: Some(inner_width.max(0.0)),
+            height: container_content_box_size.height,
+        };
+        items = generate_item_list(tree, node_id, inner_size);
     }
 
     // Under `SizingMode::ContentSize` the container's own `height`/`min-height` are ignored,
@@ -1115,6 +1124,27 @@ fn resolve_stretch_height(
     Some(height)
 }
 
+/// 폭이 정해지지 않은 블록의 맞춤 너비를 구한다. 줄바꿈한 결과의 가장 긴 줄이 아니라
+/// 최소·최대 내용 너비와 남은 폭으로 정한다.
+/// <https://www.w3.org/TR/css-sizing-3/#fit-content-size>
+fn determine_shrink_to_fit_width(
+    tree: &mut impl LayoutPartialTree,
+    items: &[BlockItem],
+    available_width: AvailableSpace,
+) -> f32 {
+    let AvailableSpace::Definite(limit) = available_width else {
+        return determine_content_based_container_width(tree, items, available_width);
+    };
+    let max_content =
+        determine_content_based_container_width(tree, items, AvailableSpace::MaxContent);
+    if max_content <= limit {
+        return max_content;
+    }
+    determine_content_based_container_width(tree, items, AvailableSpace::MinContent)
+        .max(limit)
+        .min(max_content)
+}
+
 /// Compute the content-based width in the case that the width of the container is not known
 #[inline]
 fn determine_content_based_container_width(
@@ -1131,7 +1161,11 @@ fn determine_content_based_container_width(
     #[cfg(feature = "float_layout")]
     let mut float_contribution = FloatIntrinsicWidthCalculator::new(available_width);
     for item in items.iter().filter(|item| !item.position.is_out_of_flow()) {
-        let known_dimensions = item.size.maybe_clamp(item.min_size, item.max_size);
+        let mut known_dimensions = item.size.maybe_clamp(item.min_size, item.max_size);
+        // 이미지의 최소 너비 기여분은 백분율 상한에 따라 지정한 너비보다 작을 수 있다.
+        if item.is_compressible_replaced && available_width == AvailableSpace::MinContent {
+            known_dimensions.width = None;
+        }
 
         let item_x_margin_sum = item
             .margin

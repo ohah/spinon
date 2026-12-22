@@ -125,7 +125,10 @@ pub(super) fn resolve_used_size(
                     LayoutDimension::Auto
                 };
             } else if matches!(size, LayoutDimension::Percent(_))
-                && (input.grid_item || style.aspect_ratio.is_some() || input.has_html_size_limits)
+                && (input.grid_item
+                    || style.aspect_ratio.is_some()
+                    || input.has_html_size_limits
+                    || input.root_html_image && !block && space == AvailableSpace::MaxContent)
                 && (space != AvailableSpace::MinContent || block)
             {
                 *size = LayoutDimension::Auto;
@@ -173,7 +176,7 @@ pub(super) fn resolve_used_size(
     } else {
         0.0
     };
-    let css_width = if inherent_size {
+    let css_width = if inherent_size && known_width.is_none() {
         preferred_dimension_to_content(PreferredDimensionInput {
             node,
             property: "width",
@@ -188,7 +191,7 @@ pub(super) fn resolve_used_size(
     } else {
         None
     };
-    let css_height = if inherent_size {
+    let css_height = if inherent_size && known_height.is_none() {
         preferred_dimension_to_content(PreferredDimensionInput {
             node,
             property: "height",

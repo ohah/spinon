@@ -1,0 +1,64 @@
+C14.14 · 블록과 이미지를 담은 상자의 내재 크기
+기준 커밋 61bfd89f9
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-runtime --lib -- flex_tests::block_intrinsic
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 558 filtered out; finished in 4.85s
+cargo test --locked -p spinon-runtime --lib -- flex_tests
+test result: ok. 116 passed; 0 failed; 0 ignored; 0 measured; 445 filtered out; finished in 103.65s
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+test result: ok. 626 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 501 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.41s
+test result: ok. 122 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.18s
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+test result: ok. 679 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+cargo test --locked -p spinon-runtime
+test result: ok. 556 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 993.05s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+이 전체 실행 뒤에는 제품 코드를 바꾸지 않고 비교 테스트 3개를 추가했다. 무시된 3개 중 하나는 지운 임시 실험이다.
+node --test --test-concurrency=2 tools/css-reference/flex-*.test.mjs tools/css-reference/image-*.test.mjs tools/css-reference/grid-image-percent.test.mjs tools/css-reference/*-intrinsic-*.test.mjs
+ℹ tests 163
+ℹ pass 163
+ℹ fail 0
+
+수정 전 비교 · vendor/taffy, spinon-layout, spinon-style-to-layout을 기준 커밋으로 되돌린 경우
+2 failed · 화면 비교와 조건 비교에서 UnsupportedIntrinsicSizing "이 요소의 내재 크기 또는 축을 지원하지 않습니다"
+
+반대 실험 · 규칙을 하나씩 되돌린 경우
+블록의 맞춤 너비 · 2 failed · initial 10 [16.0, 184.0, 96.0, 108.0] -> [16.0, 184.0, 68.0, 108.0]
+정해진 너비로 백분율 재해석 · 1 failed · 조건 36건 불일치
+세로 Flex의 너비 키워드를 먼저 확정 · 2 failed · initial 18 [16.0, 376.0, 96.0, 60.0] -> 높이 108.0, 조건 170건 불일치
+이미지의 최소 너비에서 지정 너비를 다시 측정 · 2 failed · 조건 138건 불일치
+이미지의 백분율 최대 너비를 0에서 계산 · 2 failed · 조건 159건 불일치
+이미지의 백분율 너비를 최대 너비 측정에서 자동으로 처리 · 1 failed · UnsupportedIntrinsicSizing
+이미 정해진 축의 백분율 재해석 방지 · 1 failed · UnsupportedIntrinsicSizing
+실험 코드는 되돌렸다.
+
+크기 키워드가 없는 이미지 468개 조건을 기준 커밋과 비교
+일치하던 조건이 달라진 경우 0, 오류였던 조건이 불일치로 바뀐 경우 0
+불일치에서 일치 28, 오류에서 일치 45, 양쪽 모두 불일치 8, 양쪽 모두 오류 54, 양쪽 모두 일치 333
+
+node tools/css-reference/verify-block-intrinsic-size.mjs
+Chrome 159 · 두 상태의 상자 39 개 · 크기와 줄 배치 1980 개
+공용 측정 코드를 나눈 뒤 다시 실행한 이전 항목
+verify-text-intrinsic-height.mjs · 상자 26 개 · 크기와 줄 배치 1632 개
+verify-text-intrinsic-width.mjs · 상자 26 개 · 크기와 줄 배치 1536 개
+verify-inline-intrinsic-width.mjs · 상자 26 개 · 크기와 줄 배치 1536 개
+
+별도 사본에 주입한 오류와 block-intrinsic-size.test.mjs의 결과
+원본 · 통과 5, 실패 0
+변경 전 화면 재사용 · 실패 2
+Android 좌표 원점 변경 · 실패 1
+번들 해시 불일치 · 실패 1
+렌더 트리 리비전 불일치 · 실패 1
+중복 조건 · 실패 1
+이미지 카드의 기준 너비를 92px로 변경 · 실패 1
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, 두 앱 모두 상자 3개 제출
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON 두 개의 앞부분, 검사 함수 이름 미검출

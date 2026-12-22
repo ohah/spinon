@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; align-items:flex-start; width:304px; gap:12px; background-color:white; margin-bottom:12px; }
+    .narrow { width:96px; background-color:white; margin-bottom:12px; }
+    .column { flex-direction:column; width:96px; }
+    .card { display:block; box-sizing:border-box; font-family:sans-serif; font-size:16px; font-weight:400; line-height:24px; text-align:start; color:#142a46; padding:4px 8px; border:2px solid #244878; background-color:#a7d6ff; }
+    .part { background-color:#90dbc7; }
+    .mark { width:18px; height:18px; background-color:#ffad52; }
+    .min { width:min-content; }
+    .max { width:max-content; height:max-content; }
+    .fit { width:fit-content; }
+    .half { width:50%; }
+    .line { display:flex; gap:4px; }
+    .photo { display:block; width:72px; max-width:100%; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="row"><div class="card" id="first" style="width:min-content"><div class="part">HHH HH</div><div>HH</div></div><div class="mark"></div></div>
+  <div class="row"><button class="card max">HHH<div class="part">HH HHH</div></button><div class="mark"></div></div>
+  <div class="narrow"><div class="card fit"><div class="part">HHH HHH HH</div><div>HH</div></div></div>
+  <div class="row"><div class="card max"><div class="part half">HH</div><div>HHH HHH</div></div><div class="mark"></div></div>
+  <div class="row column"><div class="card max"><div class="part">HHH HHH HH</div><div>HH</div></div></div>
+  <div class="row"><div class="card min"><img class="photo" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg=="><div class="part">HHH HH</div></div><div class="mark"></div></div>
+  <div class="row"><div class="card max"><div class="line"><div class="part">HH</div><div>HHH</div></div></div><div class="mark"></div></div>
+  <div class="row"><button class="card max"><div class="part">저장</div><div>다시 열기</div></button><div class="mark"></div></div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

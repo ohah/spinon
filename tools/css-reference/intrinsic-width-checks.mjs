@@ -126,7 +126,6 @@ function scan(image, state, { chrome, mixed, stretch }, scale = 1, top = 0) {
 
 export function checkTextWidths(options) {
   const { name, chrome, mixed } = options;
-  const fixture = 'tests/fixtures/css/c14/' + name;
   const proof = 'spec/internal/evidence/' + name + '/';
   for (const platform of ['chrome', 'android', 'ios']) {
     test(name + ' · ' + platform + ' · 버튼과 블록의 줄 수, 테두리, 표식과 다음 행의 이동', () => {
@@ -168,6 +167,13 @@ export function checkTextWidths(options) {
     });
   }
 
+  checkMobileRuns({ name, chrome, boxes: 29, texts: 12 });
+}
+
+// 설치한 앱의 문서·번들·리비전·제출 기록이 두 상태의 화면과 이어지는지 확인한다.
+export function checkMobileRuns({ name, chrome, boxes, texts, images = 0 }) {
+  const fixture = 'tests/fixtures/css/c14/' + name;
+  const proof = 'spec/internal/evidence/' + name + '/';
   test(name + ' · 모바일 앱의 HTML, V8 변경과 실제 화면 제출이 같은 상태를 가리킨다', () => {
     const script = read('examples/bootstrap/root-app.js');
     const changed = Buffer.concat([script, Buffer.from('\n'), read(fixture + '-update.js')]);
@@ -183,11 +189,11 @@ export function checkTextWidths(options) {
         assert.equal(report.artifact, android ? 'base.apk' : 'SpinonBootstrap');
         assert.equal(report.device, android ? 'Android API 37 ARM64 AVD' : 'iPhone 17 Pro, iOS 26.2 Simulator');
         assert.match(report.route, /source=index\.html$/);
-        assert.match(report.boot, /status=pass root_app_marker=ready status=0 layout=ready boxes=29 /);
+        assert.match(report.boot, new RegExp('status=pass root_app_marker=ready status=0 layout=ready boxes=' + boxes + ' '));
         assert.match(report.boot, new RegExp(' document_revision=' + revision + ' '));
-        assert.match(report.draw, /status=0 presented boxes=29 /);
+        assert.match(report.draw, new RegExp('status=0 presented boxes=' + boxes + ' '));
         assert.match(report.draw, new RegExp(' document_revision=' + revision + ' render_tree_revision=' + revision + ' '));
-        assert.match(report.draw, /runtime_text_count=12 glyph_batch_draw_count=[1-9]\d*$/);
+        assert.match(report.draw, new RegExp('runtime_image_count=' + images + ' .*runtime_text_count=' + texts + ' glyph_batch_draw_count=[1-9]\\d*$'));
         assert.match(report.renderer, android ? /backend=Gl .*SwiftShader/ : /backend=Metal .*simulator/);
         assert.match(report.installedSha256, /^[a-f0-9]{64}$/);
         assert.match(report.bundleSha256, /^[a-f0-9]{64}$/);

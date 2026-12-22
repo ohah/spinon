@@ -5,6 +5,7 @@ MIT 라이선스의 공개 Taffy 0.15.0 소스를 vendoring했습니다. 현재 
 - upstream: <https://github.com/DioxusLabs/taffy/tree/v0.15.0>
 - registry checksum: `3c8480887e8803986d96a7173729565520d4bbb721ad6b7ad6941a22897207aa`
 - 로컬 수정:
+  - 너비가 정해지지 않은 블록은 줄바꿈한 결과의 가장 긴 줄 대신 자식의 최소·최대 너비와 남은 폭으로 맞춤 너비를 정합니다. 그 뒤 자식의 백분율을 정해진 너비로 다시 해석합니다. 세로 Flex에서는 `min-content`와 `max-content` 너비를 확정한 다음 높이를 측정합니다. 이미지의 최소 너비를 구할 때는 지정한 너비를 그대로 쓰지 않고 백분율 상한까지 적용한 측정값을 사용합니다. [블록과 이미지 비교](../../spec/internal/evidence/block-intrinsic-size/README.md)를 참고합니다.
   - 가로 Flex에서 자식으로부터 알아낸 높이를 이미지의 백분율 최소·최대 높이에 다시 적용하지 않습니다. 높이가 확정된 경우와 값이 0인 경우는 구분해서 유지합니다. [부모 크기와 이미지 비율 비교](../../spec/internal/evidence/image-percent-limits/README.md)
   - Grid 대체 요소의 백분율 크기를 내재 크기 측정과 최종 배치에서 같은 정밀도로 계산합니다. 백분율 높이에 의존하는 열을 측정할 때는 행을 먼저 확정한 뒤 기존 재계산 경로를 사용합니다. [Grid 이미지 비교](../../spec/internal/evidence/grid-image-percent/README.md)를 참고합니다.
   - Grid 행의 자동 하한을 정할 때 기준선 보정량이 고정 상한에 중복해서 더해지지 않도록 합니다. 높이 기준이 아직 없는 비율 하한은 내용의 최소 높이를 고려하고, 여러 유연한 행을 차지하는 문단의 높이를 한 번만 나눕니다. [행 하한과 상한 비교](../../spec/internal/evidence/flex-grid-minmax-rows/README.md)를 참고합니다.

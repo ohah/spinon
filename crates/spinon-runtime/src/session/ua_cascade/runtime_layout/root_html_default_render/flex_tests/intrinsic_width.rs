@@ -206,13 +206,8 @@ pub(super) fn compare_line_cases(template: &str, reference: &str, count: usize) 
 }
 
 #[test]
-fn text_intrinsic_width_rejects_missing_paragraphs_and_unhandled_sizes() {
+fn text_intrinsic_width_rejects_length_arguments() {
     for (content, sizes) in [
-        (" ", "width:min-content"),
-        (
-            "A<span style=\"display:block\">B</span>",
-            "width:max-content",
-        ),
         ("A", "width:max-content;height:fit-content(42px)"),
         ("A", "width:fit-content(42px)"),
     ] {

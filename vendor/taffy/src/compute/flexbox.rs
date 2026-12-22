@@ -38,6 +38,8 @@ struct FlexItem {
     /// The raw size style of this item. Used to detect and resolve sizing
     /// keywords (`min-content`, `max-content`, `fit-content`, `fit-content(...)`, and `stretch`)
     size_style: Size<Dimension>,
+    /// 세로 Flex에서 `min-content`나 `max-content`로 확정한 너비.
+    keyword_width: Option<f32>,
     /// 가로 Flex의 높이가 자식에서 결정되어 백분율 높이와 제한의 기준이 되지 않는 경우.
     indefinite_image_height_basis: bool,
     /// The minimum allowable size of this item
@@ -994,6 +996,7 @@ fn generate_anonymous_flex_items(
                 scrollbar_width: child_style.scrollbar_width(),
                 flex_grow: child_style.flex_grow(),
                 flex_shrink: child_style.flex_shrink(),
+                keyword_width: None,
                 flex_basis_is_definite: false,
                 flex_basis: 0.0,
                 inner_flex_basis: 0.0,
@@ -1060,6 +1063,39 @@ fn determine_available_space(
     };
 
     Size { width, height }
+}
+
+/// 세로 Flex 항목의 `min-content`나 `max-content` 너비를 잰다. 다른 값에서는 `None`을 반환한다.
+fn measure_keyword_width(
+    tree: &mut impl LayoutFlexboxContainer,
+    child: &FlexItem,
+    parent_size: Size<Option<f32>>,
+) -> Option<f32> {
+    let keyword = resolve_sizing_keyword(child.size_style.width, None, None, |val, basis| {
+        tree.calc(val, basis)
+    });
+    let Some(SizingKeywordResolution::Measure(
+        space @ (AvailableSpace::MinContent | AvailableSpace::MaxContent),
+    )) = keyword
+    else {
+        return None;
+    };
+    let width = tree.measure_child_size(
+        child.node,
+        Size::NONE,
+        parent_size,
+        Size {
+            width: space,
+            height: AvailableSpace::MaxContent,
+        },
+        SizingMode::ContentSize,
+        crate::AbsoluteAxis::Horizontal,
+        Line::FALSE,
+    );
+    let min = child.min_size.maybe_apply_aspect_ratio(child.aspect_ratio);
+    let max = child.max_size.maybe_apply_aspect_ratio(child.aspect_ratio);
+    let edges = (child.padding + child.border).horizontal_axis_sum();
+    Some(width.maybe_clamp(min.width, max.width).max(edges))
 }
 
 /// Determine the flex base size and hypothetical main size of each item.
@@ -1194,6 +1230,15 @@ fn determine_flex_base_size(
             .maybe_add(box_sizing_adjustment);
 
         drop(child_style);
+
+        // 세로 Flex에서는 너비 키워드를 먼저 확정해야 줄 수와 높이를 잴 수 있다.
+        if !dir.is_row() && child_known_dimensions.width.is_none() {
+            child.keyword_width = measure_keyword_width(tree, child, child_parent_size);
+        }
+        let child_known_dimensions = Size {
+            width: child_known_dimensions.width.or(child.keyword_width),
+            height: child_known_dimensions.height,
+        };
 
         child.flex_basis = 'flex_basis: {
             // A. If the item has a definite used flex basis, that’s the flex base size.
@@ -1888,6 +1933,9 @@ fn determine_container_main_size(
                                                     transferred_max_size.cross(dir),
                                                 ),
                                             );
+                                            if ckd.cross(dir).is_none() {
+                                                ckd.set_cross(dir, item.keyword_width);
+                                            }
                                             if item.align_self == AlignSelf::STRETCH
                                                 && ckd.cross(dir).is_none()
                                             {
