@@ -1,0 +1,48 @@
+C14.13 · 문단과 버튼의 내재 높이
+기준 커밋 43c957d6f
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-runtime --lib -- flex_tests::intrinsic_height flex_tests::intrinsic_width flex_tests::inline_width --test-threads=2
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 547 filtered out; finished in 6.62s
+cargo test --locked -p spinon-style-to-layout -p spinon-layout
+test result: ok. 626 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test result: ok. 501 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.47s
+cargo test --locked -p spinon-runtime
+test result: ok. 556 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1047.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+node --test --test-concurrency=2 tools/css-reference/flex-*.test.mjs tools/css-reference/image-*.test.mjs tools/css-reference/grid-image-percent.test.mjs tools/css-reference/*-intrinsic-*.test.mjs
+ℹ tests 158
+ℹ pass 158
+ℹ fail 0
+
+수정 전 비교
+2 failed · 화면 비교와 조건 비교에서 UnsupportedIntrinsicSizing "이 요소의 내재 크기 또는 축을 지원하지 않습니다"
+
+반대 실험 · 높이 키워드를 auto로 바꾼 경우
+2 failed · initial 8 [16.0, 208.0, 164.0, 36.0] -> [16.0, 208.0, 164.0, 72.0]
+그룹 48 Layout(TextLayoutHeightMismatch(NodeId(52)))
+실험 코드는 되돌렸다.
+
+node tools/css-reference/verify-text-intrinsic-height.mjs
+Chrome 159 · 두 상태의 상자 26 개 · 크기와 줄 배치 1632 개
+
+별도 사본에 주입한 오류와 text-intrinsic-height.test.mjs의 결과
+원본 · 통과 5, 실패 0
+변경 전 화면 재사용 · 실패 2
+Android 좌표 원점 변경 · 실패 1
+번들 해시 불일치 · 실패 1
+렌더 트리 리비전 불일치 · 실패 1
+중복 조건 · 실패 1
+셋째 행 버튼의 기준 높이를 72px로 변경 · 실패 2
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, 두 앱 모두 상자 3개 제출
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON 두 개의 앞부분, 검사 함수 이름 미검출
+
+빌드 경고
+Android Gradle 플러그인과 compile SDK 버전, iOS Metal 레이어 중복 심벌, V8 디버그 맵 중복

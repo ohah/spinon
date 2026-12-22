@@ -4,8 +4,9 @@ use super::{
 };
 use spinon_layout::LayoutDimension;
 
-/// 블록과 버튼에 적용할 내재 너비만 정한다. 글자 크기와 줄바꿈은 문단 조판기가 계산한다.
-pub(super) fn project_width(
+/// 한 문단의 내재 크기를 지원할 때 레이아웃에 넘길 너비를 반환한다.
+/// 높이 키워드는 그대로 둔다. 자동 높이로 바꾸면 Flex의 늘림 정렬이 적용된다.
+pub(super) fn paragraph_width_for_intrinsic_size(
     snapshot: &HostDocumentSnapshot,
     handle: HostNodeHandle,
     style: LayoutStyle,
@@ -15,10 +16,7 @@ pub(super) fn project_width(
     let HostNodeKind::Element(element) = snapshot.node(handle)?.kind() else {
         return None;
     };
-    if element.namespace() != HTML_NAMESPACE
-        || style.display != LayoutDisplay::Block
-        || matches!(style.height, MinContent | MaxContent | FitContent)
-    {
+    if element.namespace() != HTML_NAMESPACE || style.display != LayoutDisplay::Block {
         return None;
     }
     let HostParent::Node(parent) = snapshot.parent(handle)? else {
@@ -31,6 +29,7 @@ pub(super) fn project_width(
     let width = match style.width {
         Auto if element.local_name() == "button" && owner == LayoutDisplay::Block => FitContent,
         MinContent | MaxContent | FitContent => style.width,
+        _ if matches!(style.height, MinContent | MaxContent | FitContent) => style.width,
         _ => return None,
     };
     single_text_flow(snapshot, handle, styles).then_some(width)

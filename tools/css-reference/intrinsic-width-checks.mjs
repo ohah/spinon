@@ -12,18 +12,18 @@ const colors = {
 const labels = [[1], [4, 5], [8], [11], [14], [16], [18, 19], [22, 23]];
 const markers = [2, 6, 9, 12, null, null, 20, 24];
 
-function scan(image, state, chrome, mixed, scale = 1, top = 0) {
+function scan(image, state, { chrome, mixed, stretch }, scale = 1, top = 0) {
   const px = n => Math.round(n * scale);
   const match = (x, y, name) => {
     const p = image.getPixel(x, y);
     return colors[name].every((value, i) => Math.abs(p[i] - value) <= (name === 'ink' ? 15 : 3));
   };
-  const rows = runs(top, top + px(565), y => match(px(17), y, 'border'));
+  const rows = runs(top, top + px(stretch ? 654 : 565), y => match(px(17), y, 'border'));
   assert.equal(rows.length, 9);
   near(rows[0][0], top + px(16));
   const result = [];
   for (const [i, [y, end]] of rows.entries()) {
-    if (i > 0) near(y - rows[i - 1][1], px(12));
+    if (i > 0) near(y - result[i - 1].bottom, px(12));
     const bands = color => runs(0, px(332), x => match(x, y + px(1), color));
     const frames = bands('border');
     near(frames[0][0], px(16));
@@ -35,8 +35,11 @@ function scan(image, state, chrome, mixed, scale = 1, top = 0) {
     }
     assert.equal(frames.length, labels[i].length);
     const widths = [];
-    const lines = Math.round(((end - y) / scale - 12) / 24);
-    if (mixed && i === 0) {
+    const stretchedBlock = stretch && i === 3;
+    const lines = stretchedBlock ? 1 : Math.round(((end - y) / scale - 12) / 24);
+    if (stretchedBlock) {
+      near(end - y, px(72));
+    } else if (mixed && i === 0) {
       assert.ok(end - y >= px(36) - 1 && end - y <= px(44) + 1);
     } else {
       near(end - y, px(lines * 24 + 12));
@@ -61,6 +64,13 @@ function scan(image, state, chrome, mixed, scale = 1, top = 0) {
           return false;
         });
         assert.ok(ink.reduce((sum, range) => sum + span(range), 0) >= px(4), '글자 누락 ' + index);
+      }
+      if (stretchedBlock) {
+        for (let py = y + px(36); py < end - px(4); py++) {
+          for (let x = left + px(4); x < right - px(4); x++) {
+            assert.ok(match(x, py, fill), '늘어난 한 줄 블록 아래의 예상 밖 글자 또는 테두리');
+          }
+        }
       }
       if (mixed && (index === 1 || index === 8)) {
         // 같은 글꼴·다른 색인 세 번째 행도 실제로 두 글자만 강조했는지 확인한다.
@@ -87,14 +97,18 @@ function scan(image, state, chrome, mixed, scale = 1, top = 0) {
     }
     const marks = bands('mark');
     assert.equal(marks.length, markers[i] === null ? 0 : 1);
+    let bottom = end;
     if (marks.length) {
       near(marks[0][0] - frames.at(-1)[1], px(12));
       near(span(marks[0]), px(18));
-      const markY = runs(y, end, p => match(marks[0][0] + px(2), p, 'mark'));
+      // 표식이 한 줄짜리 버튼보다 길 수 있으므로 다음 행까지 확인한다.
+      const markY = runs(y, rows[i + 1][0], p => match(marks[0][0] + px(2), p, 'mark'));
       assert.equal(markY.length, 1);
-      near(span(markY[0]), px(18));
+      near(markY[0][0], y);
+      bottom = Math.max(end, markY[0][1]);
+      near(span(markY[0]), px(stretch && (i === 2 || i === 3) ? 72 : 18));
     }
-    result.push({ widths, lines, accent, mark: marks[0]?.[0] });
+    result.push({ widths, lines, bottom, accent, mark: marks[0]?.[0] });
   }
   const widths = result.map(r => r.widths[0]);
   near(widths[1], result[1].widths[1]);
@@ -110,7 +124,8 @@ function scan(image, state, chrome, mixed, scale = 1, top = 0) {
   return { result, rows };
 }
 
-export function checkTextWidths({ name, chrome, mixed }) {
+export function checkTextWidths(options) {
+  const { name, chrome, mixed } = options;
   const fixture = 'tests/fixtures/css/c14/' + name;
   const proof = 'spec/internal/evidence/' + name + '/';
   for (const platform of ['chrome', 'android', 'ios']) {
@@ -121,7 +136,7 @@ export function checkTextWidths({ name, chrome, mixed }) {
         if (platform === 'chrome') {
           const image = decodeRgbaPng(read(proof + 'chrome-' + state + '.png'));
           assert.deepEqual([image.width, image.height], [360, 780]);
-          return scan(image, state, chrome, mixed);
+          return scan(image, state, options);
         }
         const path = proof + state + '/' + platform;
         const report = JSON.parse(read(path + '.json'));
@@ -131,7 +146,7 @@ export function checkTextWidths({ name, chrome, mixed }) {
         assert.deepEqual([image.width, image.height], report.screen);
         assert.equal(report.scale, scale);
         assert.deepEqual(report.origin, [0, android ? 128 : 186]);
-        return scan(image, state, chrome, mixed, scale, report.origin[1]);
+        return scan(image, state, options, scale, report.origin[1]);
       });
       const { result: previous } = before;
       const { result: next } = after;

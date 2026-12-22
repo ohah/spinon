@@ -123,6 +123,7 @@ fn example(template: &str, items: &[Value]) -> String {
         let width = opt["width"].as_str().unwrap();
         let parent = opt["parent"].as_u64().unwrap();
         let more = opt["style"].as_str().unwrap_or_default();
+        let parent_style = opt["container"].as_str().unwrap_or_default();
         let content = opt["markup"].as_str().unwrap_or("HHH HH HH");
         let (class, direction) = match opt["layout"].as_str().unwrap() {
             "block" => ("block", ""),
@@ -133,7 +134,7 @@ fn example(template: &str, items: &[Value]) -> String {
             "row-reverse" => ("row", ";flex-direction:row-reverse"),
             _ => unreachable!(),
         };
-        html.push_str(&format!(r#"<div class="{class}" style="width:{parent}px{direction}"><{tag} class="label" style="width:{width};{more}">{content}</{tag}></div>"#));
+        html.push_str(&format!(r#"<div class="{class}" style="width:{parent}px{direction};{parent_style}"><{tag} class="label" style="width:{width};{more}">{content}</{tag}></div>"#));
     }
     html + "<main id=\"app\">Spinon 루트 HTML</main></body></html>"
 }
@@ -144,8 +145,12 @@ fn text_intrinsic_width_measures_each_wrapped_line() {
 }
 
 pub(super) fn compare_lines(template: &str, reference: &str) {
+    compare_line_cases(template, reference, 1536);
+}
+
+pub(super) fn compare_line_cases(template: &str, reference: &str, count: usize) {
     let cases: Vec<Value> = serde_json::from_str(reference).unwrap();
-    assert_eq!(cases.len(), 1536);
+    assert_eq!(cases.len(), count);
     let mut errors = Vec::new();
     for (group, items) in cases.chunks(32).enumerate() {
         let html = example(template, items);
@@ -208,7 +213,7 @@ fn text_intrinsic_width_rejects_missing_paragraphs_and_unhandled_sizes() {
             "A<span style=\"display:block\">B</span>",
             "width:max-content",
         ),
-        ("A", "width:max-content;height:min-content"),
+        ("A", "width:max-content;height:fit-content(42px)"),
         ("A", "width:fit-content(42px)"),
     ] {
         let prefix = HTML.split_once("<body>").unwrap().0;

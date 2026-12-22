@@ -116,6 +116,7 @@
         <p class="kanban-note"><strong>C11.1 · Grid 간격과 정렬</strong> 고정 트랙과 고정 크기 항목을 함께 쓸 때 <code>12px</code>과 <code>calc(5px + 7px)</code> 모두 같은 간격을 만듭니다. 자동 크기 항목을 포함한 이 정렬 경로에서는 여전히 간격을 0으로 제한합니다.</p>
         <p class="kanban-note"><strong>C07.3 · 종횡비 표시</strong> <code>calc(16 / 9)</code>는 Chrome과 같이 <code>1.77778 / 1</code>로 표시합니다. 배치에는 원래 비율을 사용하고 1배율과 2배율의 기준값을 따로 대조했습니다.</p>
         <p class="kanban-note"><strong>C13.2 · 스크롤 끝 여백</strong> 블록의 직접 자식 뒤에 남는 패딩을 스크롤 범위에 반영했습니다. Rust 호스트에서 왼쪽 고정 예제의 가로 이동 한계가 Chrome과 같은 356px이 됐습니다. 손자나 절대 위치 요소가 넘친 곳에는 패딩을 다시 더하지 않습니다.</p>
+        <p class="kanban-note"><strong>C14.13 · 문단과 버튼의 내재 높이</strong> 첫 버튼의 너비를 넓히면 글자가 세 줄에서 한 줄로 줄어 다음 행이 48px 올라갑니다. 옆에 긴 표식이 있는 행에서는 자동 높이인 블록만 표식만큼 늘어납니다.</p>
         <p class="kanban-note"><strong>C14.12 · 인라인 문단의 내재 너비</strong> 버튼 안의 두 글자만 12px에서 20px로 키우면 옆 표식이 버튼이 넓어진 만큼 이동합니다. 글자 색만 바꾸면 줄바꿈과 너비는 그대로입니다.</p>
         <p class="kanban-note"><strong>C14.11 · 텍스트와 버튼의 내재 너비</strong> 같은 글자의 버튼에 <code>min-content</code> 대신 <code>max-content</code>를 적용하면 세 줄이 한 줄로 줄고 다음 행이 48px 올라갑니다. 글꼴에 따라 버튼 너비는 달라집니다.</p>
         <p class="kanban-note"><strong>C14.10 · 이미지 너비와 높이의 계산식</strong> 너비 240px인 행에서 첫 그림의 너비를 <code>calc(40% - 24px)</code>에서 <code>calc(60% - 24px)</code>로 바꾸면 그림은 72 × 36px에서 120 × 60px로 커지고 다음 행은 24px 내려갑니다.</p>

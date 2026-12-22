@@ -10,7 +10,7 @@ import { read, sha } from './flex-grid-width-checks.mjs';
 async function measure(cases, mixed) {
   if (cases) {
     document.body.replaceChildren();
-    for (const { tag, layout, width, parent, markup, style } of cases) {
+    for (const { tag, layout, width, parent, markup, style, container: parentStyle } of cases) {
       const container = document.createElement('div');
       const label = document.createElement(tag);
       container.className = layout === 'block' ? 'block' : 'row';
@@ -21,6 +21,7 @@ async function measure(cases, mixed) {
       } else if (layout !== 'block' && layout !== 'flex') {
         container.style.flexDirection = layout;
       }
+      if (parentStyle) container.style.cssText += ';' + parentStyle;
       label.className = 'label';
       label.style.cssText = 'width:' + width + ';' + (style ?? '');
       if (mixed) label.innerHTML = markup;
@@ -66,7 +67,7 @@ async function measure(cases, mixed) {
   });
 }
 
-export function verifyWidths(name, variants, mixed = false) {
+export function verifyWidths(name, variants, mixed = false, extra = []) {
   const file = 'tests/fixtures/css/c14/' + name;
   const reference = 'tests/fixtures/css/references/' + name;
   const html = read(file + '.html');
@@ -90,6 +91,7 @@ export function verifyWidths(name, variants, mixed = false) {
     }
   }
 
+  samples.push(...extra);
   const temp = mkdtempSync(join(tmpdir(), 'spinon-width-'));
   const path = join(temp, 'scene.html');
   const capture = process.argv[2];

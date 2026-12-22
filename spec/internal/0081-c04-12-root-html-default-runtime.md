@@ -38,7 +38,7 @@
 - `min-content`는 줄바꿈 기회를 사용한 최소 너비, `max-content`는 선택적 줄바꿈 없이 조판한 너비다. `fit-content`는 두 값 사이에서 가용 너비를 사용한다. 글꼴과 글자 크기, 줄바꿈 규칙, 안쪽 여백, 테두리, 크기 제한을 적용한다.
 - 일반 블록 안에서 직접 텍스트가 있는 블록 버튼의 `width:auto`는 내용에 맞춘다. 일반 블록 요소는 가용 폭을 채운다. Flex에서는 주축 크기가 확정되면 해당 크기에 맞춰 줄을 나눈다. 세로 Flex의 `align-items:stretch`로 내재 너비를 덮어쓰지 않는다.
 - [고정 글꼴 예제](evidence/text-intrinsic-width/README.md)에서 첫 버튼에 `width:max-content`를 설정하면 너비가 68px에서 164px로 커지고 줄 수가 세 줄에서 한 줄로 줄어든다. 줄 높이가 24px이므로 뒤의 행은 48px 올라간다. 모바일은 각 운영체제의 글꼴로 측정한다.
-- 블록 자식이 섞인 문단, 내재 높이, `fit-content(길이)`와 기본 폼 컨트롤의 외형·입력 동작은 이 항목에서 다루지 않는다. [레이아웃 계산](0009-layout-engine.md#기본-html-텍스트의-내재-너비)에서 범위를 확인할 수 있다.
+- 블록 자식이 섞인 문단, `fit-content(길이)`와 기본 폼 컨트롤의 외형·입력 동작은 이 항목에서 다루지 않는다. [레이아웃 계산](0009-layout-engine.md#기본-html-텍스트의-내재-너비)에서 범위를 확인할 수 있다.
 
 ### 인라인 문단의 내재 너비
 
@@ -51,6 +51,21 @@
 - 글자 크기가 바뀌면 새로 조판한 결과로 버튼의 너비와 형제의 위치, 터치 영역을 갱신한다. [비교 예제](evidence/inline-intrinsic-width/README.md)에서는 두 글자를 20px로 키우면 고정 글꼴에서 버튼이 108px에서 124px로 넓어진다. 시스템 글꼴에서는 이동 거리가 다르다.
 - 글꼴과 크기가 같은 구간을 함께 조판해도 각 글리프의 원문에 해당하는 색을 사용한다. 하나의 글리프에 서로 다른 색이 필요하면 그리기 오류를 반환한다.
 - 기존 문단의 인라인 요소(`span`, `strong`, `b`, `em`, `i`)와 최대 두 단계 중첩 범위를 유지한다. 빈 내용, 접히는 공백만 있는 내용, 보이는 블록 자식이 섞인 내용은 이 [내재 너비 계산](0009-layout-engine.md#기본-html-텍스트의-내재-너비)에서 제외한다.
+
+### 문단과 버튼의 내재 높이
+
+일반 블록 또는 Flex 안에서 한 문단을 담는 블록에 `height:min-content`, `height:max-content`, `height:fit-content`를 지정할 수 있다. 직접 텍스트와 [인라인 문단](#인라인-문단의-내재-너비)을 지원한다. 버튼은 블록 표시와 크기, 글꼴, 간격, 테두리를 명시한 예제로 확인했다.
+
+```html
+<div style="display:flex; align-items:stretch; height:72px">
+  <button style="display:block; box-sizing:border-box; width:max-content; height:fit-content; font-size:16px; line-height:24px; padding:4px 8px; border:2px solid #244878">저장</button>
+</div>
+```
+
+- 버튼의 내용이 한 줄이면 위 예제의 높이는 36px다. 가로 Flex에서 높이 키워드를 둔 버튼은 늘림 정렬로 72px를 채우지 않는다. 같은 한 줄의 일반 블록에 `height:auto`를 두면 72px까지 늘어난다.
+- 너비를 바꾸면 줄을 다시 나누고 다음 행의 위치와 터치 영역에 반영한다. 한 줄에 서로 다른 글자 크기가 있으면 실제 줄 상자 높이를 사용한다. 글꼴과 줄바꿈은 플랫폼에 따라 다를 수 있다. [Chrome과 모바일 비교](evidence/text-intrinsic-height/README.md)에서 실제 크기를 확인할 수 있다.
+- [높이와 크기 제한](0009-layout-engine.md#기본-html-텍스트의-내재-높이)은 상자와 문단을 구분한다. 높이 상한을 낮춰도 줄 수가 줄어들지는 않는다. 항목의 수축과 늘림은 Flex 설정을 따른다.
+- 공백만 남거나 보이는 블록 자식이 섞인 내용, Grid가 부모인 텍스트, `height:fit-content(길이)`는 이 경로에서 허용하지 않는다. 지원하지 않는 내재 크기 조합은 레이아웃 오류로 보고한다. 이미지와 Grid 컨테이너는 각자의 크기 계약을 따른다.
 
 ### 기본 HTML의 Flex 배치
 

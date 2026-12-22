@@ -40,6 +40,8 @@ mod images;
 mod inline_png_cache;
 #[path = "flex_tests/inline_width.rs"]
 mod inline_width;
+#[path = "flex_tests/intrinsic_height.rs"]
+mod intrinsic_height;
 #[path = "flex_tests/intrinsic_width.rs"]
 mod intrinsic_width;
 #[path = "flex_tests/nested.rs"]

@@ -1890,7 +1890,7 @@ fn validate_intrinsic_inputs(
             && !is_html_image
             && paragraphs.is_some_and(|items| items.contains_key(&node.id()))
         {
-            intrinsic_text::project_width(snapshot, handle, style, styles)
+            intrinsic_text::paragraph_width_for_intrinsic_size(snapshot, handle, style, styles)
         } else {
             None
         };
