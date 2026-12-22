@@ -12024,21 +12024,26 @@ private struct C124MetalPixelCase {
     let redOrder: Int
     let runID: String
     let matrixID: String?
+    // 한 장면에 겹친 묶음이 여럿이면 실행마다 읽을 묶음 하나를 고른다.
+    let sampleIndex: Int?
 
     var isRuntimeMatrixCase: Bool { matrixID != nil }
     var requiresRecovery: Bool { matrixID == "display-none-visibility-hidden" }
 
     var caseID: String {
-        matrixID ?? "flex-\(direction)-paint-order-\(blueOrder)-\(redOrder)"
+        if let matrixID, let sampleIndex { return "\(matrixID)-\(sampleIndex)" }
+        return matrixID ?? "flex-\(direction)-paint-order-\(blueOrder)-\(redOrder)"
     }
 
     var cssSample: (x: Int, y: Int) {
+        if let sampleIndex { return (35 + 46 * sampleIndex, 52) }
         if isRuntimeMatrixCase { return (75, 45) }
         return (70, direction.hasPrefix("column") && direction == "column-reverse" ? 175 : 155)
     }
 
     var expectedRGBA: String {
 #if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
+        if let sampleIndex { return sampleIndex == 4 ? "#e5484dff" : "#2866f6ff" }
         if matrixID == "semantic-visibility" { return "#16a085ff" }
         if matrixID == "root-visibility" { return "#cc3377ff" }
         if matrixID == "suppressed-visibility" { return "#ff8800ff" }
@@ -12057,7 +12062,10 @@ private struct C124MetalPixelCase {
         }) else { return nil }
         let fields = String(raw.dropFirst("--spinon-c124-metal-surface-readback=".count))
             .split(separator: ",", omittingEmptySubsequences: false)
-        let isRuntimeMatrixCase = fields == ["matrix", "display-none-visibility-hidden"]
+        let sampleIndex = fields.count == 3 && fields[0] == "matrix" && fields[1] == "flex-order-surface"
+            ? (0..<5).first { String($0) == fields[2] } : nil
+        let isRuntimeMatrixCase = sampleIndex != nil
+            || fields == ["matrix", "display-none-visibility-hidden"]
             || fields == ["matrix", "multiple-hidden-leaves"]
             || fields == ["matrix", "inherited-visibility"]
             || fields == ["matrix", "suppressed-visibility"]
@@ -12084,7 +12092,8 @@ private struct C124MetalPixelCase {
             blueOrder: values.blueOrder,
             redOrder: values.redOrder,
             runID: runID,
-            matrixID: isRuntimeMatrixCase ? String(fields[1]) : nil
+            matrixID: isRuntimeMatrixCase ? String(fields[1]) : nil,
+            sampleIndex: sampleIndex
         )
 #else
         return nil
@@ -19154,9 +19163,11 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         if let pixelCase = c124MetalPixelCase {
             let sources: [String]
             do {
-                sources = pixelCase.isRuntimeMatrixCase
-                    ? try C124RuntimeMatrixProbe.surfacePixelSources(for: pixelCase.caseID)
-                    : [c124MetalPixelMutationSource(for: pixelCase)]
+                sources = if let matrixID = pixelCase.matrixID {
+                    try C124RuntimeMatrixProbe.surfacePixelSources(for: matrixID)
+                } else {
+                    [c124MetalPixelMutationSource(for: pixelCase)]
+                }
             } catch {
                 log("SPINON_C124_METAL_PIXEL status=error run_id=\(pixelCase.runID) case=\(pixelCase.caseID) stage=matrix-input error=\(error)")
                 postStatus("실패 · C12.4 matrix 표면 표본 입력을 읽지 못했습니다")

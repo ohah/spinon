@@ -20547,14 +20547,16 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                     || "inherited-visibility".equals(c124SurfaceCaseRequested)
                     || "suppressed-visibility".equals(c124SurfaceCaseRequested)
                     || "root-visibility".equals(c124SurfaceCaseRequested)
-                    || "semantic-visibility".equals(c124SurfaceCaseRequested);
+                    || "semantic-visibility".equals(c124SurfaceCaseRequested)
+                    || "flex-order-surface".equals(c124SurfaceCaseRequested);
             JSONArray cases = matrix.getJSONArray(multipleHidden ? "additionalSurfaceCases" : "cases");
-            if (multipleHidden && (cases.length() != 5
+            if (multipleHidden && (cases.length() != 6
                     || !"multiple-hidden-leaves".equals(cases.getJSONObject(0).getString("id"))
                     || !"inherited-visibility".equals(cases.getJSONObject(1).getString("id"))
                     || !"suppressed-visibility".equals(cases.getJSONObject(2).getString("id"))
                     || !"root-visibility".equals(cases.getJSONObject(3).getString("id"))
-                    || !"semantic-visibility".equals(cases.getJSONObject(4).getString("id")))) {
+                    || !"semantic-visibility".equals(cases.getJSONObject(4).getString("id"))
+                    || !"flex-order-surface".equals(cases.getJSONObject(5).getString("id")))) {
                 return "status=-73 C12.4 추가 장면이 누락되거나 중복되었습니다";
             }
             for (int caseIndex = 0; caseIndex < cases.length(); caseIndex++) {

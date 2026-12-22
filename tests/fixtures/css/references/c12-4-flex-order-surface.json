@@ -1,0 +1,267 @@
+{
+ "chromium": "154.0.8037.98",
+ "fixtureSha256": "bb36dfbb043414ce3f5cfb890f529373252b7461af3d3533135d550e7be4eb53",
+ "mobileSourceSha256": "fde31e6f170f4f7cefc3455ffc89282211c496ea2c8643fef32efec46452b181",
+ "screenshotSha256": "10eaf2a38df0893397e47bce00d31e7568cef4488a0f5f6e276575cc4f4701a5",
+ "dpr": 1,
+ "viewport": [
+  320,
+  240
+ ],
+ "nodes": [
+  [
+   "absolute-flex",
+   [
+    15,
+    20,
+    41,
+    60
+   ]
+  ],
+  [
+   "absolute-red",
+   [
+    18,
+    25,
+    25,
+    30
+   ]
+  ],
+  [
+   "absolute-blue",
+   [
+    28,
+    40,
+    25,
+    30
+   ]
+  ],
+  [
+   "fixed-flex",
+   [
+    61,
+    20,
+    41,
+    60
+   ]
+  ],
+  [
+   "fixed-red",
+   [
+    64,
+    25,
+    25,
+    30
+   ]
+  ],
+  [
+   "fixed-blue",
+   [
+    74,
+    40,
+    25,
+    30
+   ]
+  ],
+  [
+   "row-reverse-flex",
+   [
+    107,
+    20,
+    41,
+    60
+   ]
+  ],
+  [
+   "row-reverse-red",
+   [
+    120,
+    25,
+    25,
+    30
+   ]
+  ],
+  [
+   "row-reverse-blue",
+   [
+    110,
+    40,
+    25,
+    30
+   ]
+  ],
+  [
+   "column-reverse-flex",
+   [
+    153,
+    20,
+    41,
+    60
+   ]
+  ],
+  [
+   "column-reverse-red",
+   [
+    156,
+    45,
+    25,
+    30
+   ]
+  ],
+  [
+   "column-reverse-blue",
+   [
+    166,
+    30,
+    25,
+    30
+   ]
+  ],
+  [
+   "reverse-order-flex",
+   [
+    199,
+    20,
+    41,
+    60
+   ]
+  ],
+  [
+   "reverse-order-red",
+   [
+    202,
+    25,
+    25,
+    30
+   ]
+  ],
+  [
+   "reverse-order-blue",
+   [
+    212,
+    40,
+    25,
+    30
+   ]
+  ]
+ ],
+ "hits": [
+  [
+   "absolute-blue",
+   "absolute-red",
+   "absolute-flex"
+  ],
+  [
+   "fixed-blue",
+   "fixed-red",
+   "fixed-flex"
+  ],
+  [
+   "row-reverse-blue",
+   "row-reverse-red",
+   "row-reverse-flex"
+  ],
+  [
+   "column-reverse-blue",
+   "column-reverse-red",
+   "column-reverse-flex"
+  ],
+  [
+   "reverse-order-red",
+   "reverse-order-blue",
+   "reverse-order-flex"
+  ]
+ ],
+ "samples": [
+  {
+   "fixtureId": "flex-order-surface",
+   "sampleId": "absolute",
+   "xPixel": 35,
+   "yPixel": 52,
+   "expectedRgba": [
+    40,
+    102,
+    246,
+    255
+   ],
+   "rgba": [
+    40,
+    102,
+    246,
+    255
+   ]
+  },
+  {
+   "fixtureId": "flex-order-surface",
+   "sampleId": "fixed",
+   "xPixel": 81,
+   "yPixel": 52,
+   "expectedRgba": [
+    40,
+    102,
+    246,
+    255
+   ],
+   "rgba": [
+    40,
+    102,
+    246,
+    255
+   ]
+  },
+  {
+   "fixtureId": "flex-order-surface",
+   "sampleId": "row-reverse",
+   "xPixel": 127,
+   "yPixel": 52,
+   "expectedRgba": [
+    40,
+    102,
+    246,
+    255
+   ],
+   "rgba": [
+    40,
+    102,
+    246,
+    255
+   ]
+  },
+  {
+   "fixtureId": "flex-order-surface",
+   "sampleId": "column-reverse",
+   "xPixel": 173,
+   "yPixel": 52,
+   "expectedRgba": [
+    40,
+    102,
+    246,
+    255
+   ],
+   "rgba": [
+    40,
+    102,
+    246,
+    255
+   ]
+  },
+  {
+   "fixtureId": "flex-order-surface",
+   "sampleId": "reverse-order",
+   "xPixel": 219,
+   "yPixel": 52,
+   "expectedRgba": [
+    229,
+    72,
+    77,
+    255
+   ],
+   "rgba": [
+    229,
+    72,
+    77,
+    255
+   ]
+  }
+ ]
+}

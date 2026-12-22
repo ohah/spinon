@@ -46,6 +46,29 @@ cargo test --locked -p spinon-style-to-render --lib flex_paint_order
 
 첫 명령은 다시 측정한 값을 저장된 기준과 비교한다. 기준을 새로 쓰려면 `--write`를 붙인다.
 
+## 모바일 앱에서 그린 결과
+
+7,596개 가운데 대표 다섯 묶음을 [한 장면](../../../../tests/fixtures/css/c12/flex-order-surface.json)에 모아 두 앱에서 그렸다. 묶음마다 빨간 상자를 먼저, 파란 상자를 나중에 적었다.
+
+| Chrome 154 | Android API 37 에뮬레이터 | iPhone 17 Pro · iOS 26.2 시뮬레이터 |
+| --- | --- | --- |
+| ![앞의 네 묶음은 파란 상자가, 마지막 묶음은 빨간 상자가 위에 있다](mobile-chrome.png) | ![Chrome과 같은 순서로 겹친 다섯 묶음](android.png) | ![앱 화면에 Chrome과 같은 순서로 겹친 다섯 묶음](ios.png) |
+
+| 묶음 | 위에 보이는 상자 | 수정 전 |
+| --- | --- | --- |
+| `row`, `order:1`인 `absolute` 다음에 `order:0` 항목 | 파랑 | 같음 |
+| `row-reverse`, `order:1`인 `fixed` 다음에 `order:0` 항목 | 파랑 | 같음 |
+| `row-reverse`, 두 항목 모두 `z-index:1` | 파랑 | 빨강 |
+| `column-reverse`, 두 항목 모두 `z-index:-1` | 파랑 | 빨강 |
+| `row-reverse`, `z-index:1`에 `order:1`과 `order:0` | 빨강 | 파랑 |
+
+"수정 전"은 이전 Rust 코드를 [호스트 검사](../../../../crates/spinon-style-to-render/src/stacking/tests/c12_4_flex_order_surface.rs)로 실행한 결과다. 수정 전 앱을 따로 빌드하지는 않았다.
+
+- Android는 `SurfaceView`를 PixelCopy로 읽었고, iOS는 Metal 표면의 픽셀을 직접 읽었다. 다섯 지점의 색이 모두 Chrome과 정확히 같았다. iOS 화면 이미지는 구성을 확인하는 자료이며 색 비교에는 쓰지 않았다.
+- 두 앱이 보고한 상자 17개의 위치와 그리기 순서도 기대값과 같았다. [Android 기록](android.log) · [iOS 기록](ios.log) · [측정값과 앱 해시](mobile-summary.json)
+- 기존 장면도 다시 실행했다. 표면 비교는 Android 28개 장면 36점, iOS 19점이 모두 일치했다. 26개 장면의 기하 비교는 두 플랫폼에서 지원 22개와 예상 거부 4개로 이전과 같다. [Android](android-matrix.log) · [iOS](ios-matrix.json)
+- 에뮬레이터는 SwiftShader 소프트웨어 렌더러를 썼다. 실기기 GPU와 터치 입력은 확인하지 않았다.
+
 ## Chrome과 다르게 둔 경우
 
 Flex 항목 안에 또 Flex 컨테이너가 있고 그 안의 항목이 정수 `z-index`를 가지면, Chrome 154는 바깥 항목의 `order`를 무시하고 문서 순서로 그린다.
@@ -61,8 +84,8 @@ Chrome에서는 B가 위에, 스피논에서는 A가 위에 보인다. 안쪽이
 
 ## 실행한 검사와 남은 범위
 
-- `spinon-style-to-render` 121개, 검증 기능 네 개를 켠 빌드에서 164개, 32 MiB 스택에서 따로 실행한 깊이 1,024 검사 1개가 통과했다.
+- 그리기 순서를 수정한 커밋에서 `spinon-style-to-render` 121개, 검증 기능 네 개를 켠 빌드에서 164개, 32 MiB 스택에서 따로 실행한 깊이 1,024 검사 1개가 통과했다.
 - `spinon-render` 125개, `spinon-render-wgpu` 62개, `spinon-runtime` 572개, 검증 기능을 켠 `spinon-ffi` 194개가 통과했다.
 - 서식 검사와 워크스페이스 전체 Clippy가 통과했다.
-- 측정과 검사는 macOS arm64에서만 했다. **Android와 iOS 앱은 이 변경으로 다시 빌드하거나 실행하지 않았다.** 새 장면의 모바일 표면 픽셀도 비교하지 않았다.
+- 7,596개 전체 비교는 macOS arm64에서만 했다. 모바일 앱에서는 위의 다섯 묶음만 비교했다.
 - C12.4 전체는 미완료다.

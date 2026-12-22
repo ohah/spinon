@@ -59,10 +59,17 @@ function validLog() {
   return C124_IOS_PIXEL_CASES.map((item) => record(item)).join('\n');
 }
 
-test('고정된 iOS Metal surface 14개 표본을 비교한다', () => {
+test('고정된 iOS Metal surface 19개 표본을 비교한다', () => {
   const result = compareC124IOSMetalPixelLogs(validLog(), { runID });
   assert.equal(result.result, 'passed');
-  assert.equal(result.comparisonCount, 14);
+  assert.equal(result.comparisonCount, 19);
+  assert.deepEqual(result.cases.slice(14).map(({ caseID, cssSample, rgba }) => [caseID, cssSample, rgba]), [
+    ['flex-order-surface-0', [35, 52], '#2866f6ff'],
+    ['flex-order-surface-1', [81, 52], '#2866f6ff'],
+    ['flex-order-surface-2', [127, 52], '#2866f6ff'],
+    ['flex-order-surface-3', [173, 52], '#2866f6ff'],
+    ['flex-order-surface-4', [219, 52], '#e5484dff'],
+  ]);
   assert.equal(result.cases[13].caseID, 'semantic-visibility');
   assert.equal(result.cases[13].rgba, '#16a085ff');
   assert.equal(result.cases[12].caseID, 'root-visibility');
@@ -91,7 +98,7 @@ test('고정된 iOS Metal surface 14개 표본을 비교한다', () => {
 test('누락 case를 거부한다', () => {
   assert.throws(() => compareC124IOSMetalPixelLogs(
     C124_IOS_PIXEL_CASES.slice(1).map((item) => record(item)).join('\n'), { runID },
-  ), /고정 case별 결과 14개/);
+  ), /고정 case별 결과 19개/);
 });
 
 test('중복 case를 거부한다', () => {
@@ -102,7 +109,7 @@ test('중복 case를 거부한다', () => {
 
 test('잘못된 run ID를 거부한다', () => {
   const lines = C124_IOS_PIXEL_CASES.map((item) => record(item, { run_id: 'old-run' }));
-  assert.throws(() => compareC124IOSMetalPixelLogs(lines.join('\n'), { runID }), /고정 case별 결과 14개/);
+  assert.throws(() => compareC124IOSMetalPixelLogs(lines.join('\n'), { runID }), /고정 case별 결과 19개/);
 });
 
 test('pixel color mutation을 거부한다', () => {
@@ -142,7 +149,7 @@ test('matrix 표본의 RGBA와 case 식별자가 바뀌면 거부한다', () => 
       ? { case: 'display-none-visibility-hidden-copy' }
       : {},
   ));
-  assert.throws(() => compareC124IOSMetalPixelLogs(lines.join('\n'), { runID }), /고정 case별 결과 14개/);
+  assert.throws(() => compareC124IOSMetalPixelLogs(lines.join('\n'), { runID }), /고정 case별 결과 19개/);
 
   const wrongColor = C124_IOS_PIXEL_CASES.map((item, index) => record(
     item,

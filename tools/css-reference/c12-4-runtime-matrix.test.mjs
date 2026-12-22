@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference, inheritedReference, suppressedReference, rootReference, semanticReference, verifyDisplaySteps, verifyRootSteps, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
+  reference, inheritedReference, suppressedReference, rootReference, semanticReference, flexOrderReference, verifyDisplaySteps, verifyRootSteps, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 
 test('추가 표면 입력은 고정 행렬을 유지하며 Chrome에서 확인한 세 요소를 숨긴다', async () => {
@@ -55,6 +55,29 @@ test('일곱 구조 요소의 프레임과 명시적으로 표시한 두 자식�
     line.replace('width=180', 'width=0'), line.replace('node=4', 'node=3'),
     line.replace('run_id=semantic', 'run_id=other'), line + '\n' + line,
   ]) assert.throws(() => verify(invalid));
+});
+
+test('겹친 Flex 장면의 다섯 묶음을 Chrome 순서대로 그렸는지 검증한다', async () => {
+  const matrix = await buildC124RuntimeMatrix();
+  verifyMultipleHiddenInput(matrix);
+  assert.deepEqual(flexOrderReference.hits.map(([top]) => top),
+    ['absolute-blue', 'fixed-blue', 'row-reverse-blue', 'column-reverse-blue', 'reverse-order-red']);
+  const changed = structuredClone(matrix);
+  changed.additionalSurfaceCases[5].source = changed.additionalSurfaceCases[5].source.replace('order:1', 'order:0');
+  assert.throws(() => verifyMultipleHiddenInput(changed));
+  const rects = [[0, 0, 320, 240], [10, 10, 235, 90], ...flexOrderReference.nodes.map(([, rect]) => rect)];
+  const frames = rects.map(([x, y, width, height], i) =>
+    `${i}:node=${i + 1},x=${x},y=${y},width=${width},height=${height}`).join(';');
+  const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 16];
+  const verify = (painted) => verifyMultipleHiddenLayout('SPINON_C124_MULTIPLE_HIDDEN run_id=flex status=0 '
+    + `layout=ready frames=[${frames}] paint=[${painted.map((node, rank) => `${rank}:${node}`)}]`, 'flex', flexOrderReference);
+  assert.equal(verify(order).painted.length, 17);
+  // 묶음 하나라도 이전 규칙의 순서로 돌아가면 거부한다.
+  for (const first of [3, 6, 9, 12, 15]) {
+    const swapped = [...order];
+    [swapped[first], swapped[first + 1]] = [swapped[first + 1], swapped[first]];
+    assert.throws(() => verify(swapped));
+  }
 });
 
 test('가시성 상속의 JavaScript, 장면 순서와 두 표본을 고정한다', async () => {

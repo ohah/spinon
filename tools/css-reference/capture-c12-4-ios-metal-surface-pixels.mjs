@@ -20,7 +20,7 @@ import {
 } from './compare-c12-4-ios-metal-surface-pixels.mjs';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference as extraReference, inheritedReference, suppressedReference, rootReference, semanticReference, verifyDisplaySteps, verifyRootSteps,
+  reference as extraReference, inheritedReference, suppressedReference, rootReference, semanticReference, flexOrderReference, verifyDisplaySteps, verifyRootSteps,
   verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 
@@ -102,7 +102,7 @@ async function main() {
   const fixtureHash = sha256(fixturePath);
   const matrix = await buildC124RuntimeMatrix();
   const extra = verifyMultipleHiddenInput(matrix);
-  const [, inherited, suppressed, root, semantic] = matrix.additionalSurfaceCases;
+  const [, inherited, suppressed, root, semantic, flexOrder] = matrix.additionalSurfaceCases;
   assert.equal(matrix.summary.cases, 26);
   assert.equal(matrix.summary.nodes, 77);
   assert.equal(matrix.summary.expectedSupported, 22);
@@ -168,7 +168,8 @@ async function main() {
       const screenshotPath = resolve(evidenceDirectory, `${fixtureCase.caseID}.png`);
       command('xcrun', ['simctl', 'terminate', simulator.udid, bundleID], { allowFailure: true });
       const pixelCaseArgument = fixtureCase.direction === 'matrix'
-        ? 'matrix,' + fixtureCase.caseID
+        ? ['matrix', fixtureCase.matrixID ?? fixtureCase.caseID, fixtureCase.sampleIndex]
+          .filter((field) => field !== undefined).join(',')
         : `${fixtureCase.direction},${fixtureCase.blueOrder},${fixtureCase.redOrder}`;
       const launch = command('xcrun', [
         'simctl', 'launch', '--terminate-running-process', simulator.udid, bundleID,
@@ -220,6 +221,12 @@ async function main() {
   });
   const result = {
     ...comparison,
+    flexOrder: {
+      fixtureSha256: flexOrder.sha256,
+      chromium: flexOrderReference.chromium,
+      layouts: C124_IOS_PIXEL_CASES.filter(({ matrixID }) => matrixID === flexOrder.id)
+        .map(({ caseID }) => verifyMultipleHiddenLayout(fullLog, perCaseRunIDs[caseID], flexOrderReference)),
+    },
     semantic: {
       fixtureSha256: semantic.sha256,
       chromium: semanticReference.chromium,
@@ -265,7 +272,7 @@ async function main() {
     perCaseRunIDs,
     limitations: [
       'iOS Simulator 결과이며 실제 iPhone GPU 결과가 아니다.',
-      'Flex 8개와 단일 숨김·다중 숨김·가시성 상속·배치 억제·루트·구조 요소 각 한 표본을 비교했다.',
+      'Flex 8개와 단일 숨김·다중 숨김·가시성 상속·배치 억제·루트·구조 요소 각 한 표본, 겹친 Flex 장면의 다섯 표본을 비교했다.',
       'WPT 적합성 판정, 전체 C12.4 scene, 전체 CSS 지원을 의미하지 않는다.',
     ],
   };

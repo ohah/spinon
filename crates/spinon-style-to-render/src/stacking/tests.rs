@@ -24,6 +24,8 @@ use crate::CurrentLayoutInputs;
 
 #[path = "tests/c12_4_display_suppression.rs"]
 mod c12_4_display_suppression;
+#[path = "tests/c12_4_flex_order_surface.rs"]
+mod c12_4_flex_order_surface;
 #[path = "tests/c12_4_flex_paint_order.rs"]
 mod c12_4_flex_paint_order;
 #[path = "tests/c12_4_inherited_visibility.rs"]

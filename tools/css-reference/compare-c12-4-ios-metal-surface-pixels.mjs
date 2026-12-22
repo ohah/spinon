@@ -33,6 +33,11 @@ export const C124_IOS_PIXEL_CASES = Object.freeze([
     caseID: 'semantic-visibility', direction: 'matrix',
     blueOrder: -1, redOrder: -1, cssX: 75, cssY: 45, rgba: '#16a085ff',
   },
+  ...[0, 1, 2, 3, 4].map((sampleIndex) => ({
+    caseID: `flex-order-surface-${sampleIndex}`, matrixID: 'flex-order-surface', sampleIndex, direction: 'matrix',
+    blueOrder: -1, redOrder: -1, cssX: 35 + 46 * sampleIndex, cssY: 52,
+    rgba: sampleIndex === 4 ? '#e5484dff' : '#2866f6ff',
+  })),
 ].map((item) => Object.freeze({
   ...item,
   caseID: item.caseID ?? `flex-${item.direction}-paint-order-${item.blueOrder}-${item.redOrder}`,

@@ -122,7 +122,7 @@ WPT 의미 후보는 upstream commit `c999c58338ee1d223df5ad62e48be1202ced0d37`�
 
 - [x] **2026-12 빈 div 가시성** — 레이아웃 유지와 페인트·입력 제외, 투명도 프로필 경계, 양 플랫폼 복구를 [같은 입력으로 확인](../spec/internal/evidence/c12-4-visibility-hidden-empty-leaf-runtime-2026-12-18/mobile-verification-2026-12-20.md)했다.
 
-- [x] **겹친 Flex 자식의 그리기 순서** — absolute·fixed 자식의 `order`와 역방향 Flex의 적용 범위를 [Chrome의 7,596개 장면](../spec/internal/evidence/c12-4-flex-paint-order-2026-12-22/README.md)에 맞췄다. 모바일 앱에서는 다시 실행하지 않았다.
+- [x] **겹친 Flex 자식의 그리기 순서** — absolute·fixed 자식의 `order`와 역방향 Flex의 적용 범위를 [Chrome의 7,596개 장면](../spec/internal/evidence/c12-4-flex-paint-order-2026-12-22/README.md)에 맞췄다. 대표 다섯 묶음은 Android API 37 에뮬레이터와 iOS 26.2 시뮬레이터의 표면 픽셀도 Chrome과 같았다. 실기기는 확인하지 않았다.
 - [x] **HTML 구조 요소의 가시성** — [일곱 요소의 상속과 재표시](../spec/internal/evidence/c12-4-semantic-visibility-2026-12-20/README.md)를 확인했다.
 - [x] **루트의 가시성** — [그리기 요소가 4개, 0개, 1개로 바뀐 장면](../spec/internal/evidence/c12-4-root-visibility-2026-12-20/README.md)에서 루트의 배치 크기를 보존했다.
 - [x] **배치 제외와 재표시** — 같은 문서에서 부모를 `none → block → none`으로 바꾸고 [프레임과 그리기 순서, 마지막 표면](../spec/internal/evidence/c12-4-display-suppression-2026-12-20/README.md)을 비교했다.

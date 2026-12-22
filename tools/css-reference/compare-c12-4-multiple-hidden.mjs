@@ -22,21 +22,30 @@ export const semanticReference = JSON.parse(readFileSync(
   new URL('../../tests/fixtures/css/references/c12-4-semantic-visibility.json', import.meta.url), 'utf8',
 ));
 
+export const flexOrderReference = JSON.parse(readFileSync(
+  new URL('../../tests/fixtures/css/references/c12-4-flex-order-surface.json', import.meta.url), 'utf8',
+));
+
 export function verifyMultipleHiddenInput(matrix) {
-  const [extra, inherited, suppressed, root, semantic] = matrix.additionalSurfaceCases;
-  assert.equal(matrix.additionalSurfaceCases.length, 5);
+  const [extra, inherited, suppressed, root, semantic, flexOrder] = matrix.additionalSurfaceCases;
+  assert.equal(matrix.additionalSurfaceCases.length, 6);
   assert.equal(suppressed.id, 'suppressed-visibility');
   assert.equal(suppressed.sha256, suppressedReference.fixtureSha256);
   const digest = (value) => createHash('sha256').update(value).digest('hex');
-  assert.equal(semantic.id, 'semantic-visibility');
-  assert.equal(semantic.sha256, semanticReference.fixtureSha256);
-  assert.equal(digest(semantic.source), semanticReference.mobileSourceSha256);
-  assert.equal(semantic.transitions, undefined);
-  assert.deepEqual(semantic.expected, { kind: 'supported' });
-  assert.deepEqual(semantic.nodeIds, semanticReference.nodes.map(([id]) => id));
-  assert.deepEqual(semantic.samples, semanticReference.samples.map(({ sampleId, xPixel, yPixel, rgba }) => ({
-    id: sampleId, xCssPx: xPixel - matrix.stage.x, yCssPx: yPixel - matrix.stage.y, rgba,
-  })));
+  for (const [item, id, expected] of [
+    [semantic, 'semantic-visibility', semanticReference],
+    [flexOrder, 'flex-order-surface', flexOrderReference],
+  ]) {
+    assert.equal(item.id, id);
+    assert.equal(item.sha256, expected.fixtureSha256);
+    assert.equal(digest(item.source), expected.mobileSourceSha256);
+    assert.equal(item.transitions, undefined);
+    assert.deepEqual(item.expected, { kind: 'supported' });
+    assert.deepEqual(item.nodeIds, expected.nodes.map(([nodeId]) => nodeId));
+    assert.deepEqual(item.samples, expected.samples.map(({ sampleId, xPixel, yPixel, rgba }) => ({
+      id: sampleId, xCssPx: xPixel - matrix.stage.x, yCssPx: yPixel - matrix.stage.y, rgba,
+    })));
+  }
   assert.equal(root.id, 'root-visibility');
   assert.equal(root.sha256, rootReference.fixtureSha256);
   assert.equal(digest(root.source), rootReference.mobileSourceSha256);
@@ -76,6 +85,8 @@ export function verifyMultipleHiddenLayout(log, runID, expected = reference) {
     [reference, [0, 1, 2, 5]],
     [inheritedReference, [0, 1, 2, 5, 6]],
     [semanticReference, [0, 1, 5, 8]],
+    // 마지막 묶음만 문서에서 나중인 파란 상자의 order가 더 작아 빨간 상자가 위에 온다.
+    [flexOrderReference, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 15]],
   ]);
   assert.ok(orders.has(expected));
   const marker = 'SPINON_C124_MULTIPLE_HIDDEN run_id=' + runID + ' ';
