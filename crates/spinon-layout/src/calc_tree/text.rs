@@ -170,32 +170,7 @@ impl CalcLayoutTree {
             if snapshot.available_width.to_bits() != width_key {
                 return Err(LayoutError::TextLayoutWidthMismatch(paragraph.node));
             }
-            let node_style = input.nodes().iter().find(|node| node.id == paragraph.node);
-            let content_height = layout.size.height
-                - layout.border.top
-                - layout.border.bottom
-                - layout.padding.top
-                - layout.padding.bottom;
-            // C11.4 track-sizing Grid item은 0px track에서 텍스트를 visible overflow할 수 있습니다.
-            let zero_height_track_sizing_item = normalize_zero(content_height) == 0.0
-                && input.grid_items.contains_key(&paragraph.node)
-                && input.nodes().iter().any(|container| {
-                    container.children.contains(&paragraph.node)
-                        && input
-                            .grid_containers
-                            .get(&container.id)
-                            .is_some_and(|grid| {
-                                grid.placement_mode == crate::GridPlacementMode::TrackSizing
-                            })
-                });
-            if node_style.is_some_and(|node| {
-                node.style.height == crate::LayoutDimension::Auto
-                    && node.style.min_height != crate::LayoutDimension::Fixed(0.0)
-            }) && !zero_height_track_sizing_item
-                && text_measure_exceeds_content_height(content_height, snapshot.height)
-            {
-                return Err(LayoutError::TextLayoutHeightMismatch(paragraph.node));
-            }
+            // 상자가 문단보다 낮으면 글자는 상자 밖으로 넘친다. 문단의 줄 배치는 바꾸지 않는다.
             result.insert(
                 paragraph.node,
                 LayoutTextSnapshot {
@@ -224,14 +199,6 @@ impl CalcLayoutTree {
                     .ok_or(LayoutError::TextLayoutWidthMismatch(owner))?;
                 if snapshot.available_width.to_bits() != width_key {
                     return Err(LayoutError::TextLayoutWidthMismatch(owner));
-                }
-                let content_height = layout.size.height
-                    - layout.border.top
-                    - layout.border.bottom
-                    - layout.padding.top
-                    - layout.padding.bottom;
-                if text_measure_exceeds_content_height(content_height, snapshot.height) {
-                    return Err(LayoutError::TextLayoutHeightMismatch(owner));
                 }
                 owner_segments.push(LayoutTextFlowSegment {
                     item_index,
@@ -479,10 +446,6 @@ fn is_root_html_direct_text_aspect_ratio_item(
                     grid.placement_mode == GridPlacementMode::RootHtmlDirectTextAspectRatioV1
                 })
     })
-}
-
-fn text_measure_exceeds_content_height(content_height: f32, measured_height: f32) -> bool {
-    content_height + 0.05 < measured_height
 }
 
 fn normalize_zero(value: f32) -> f32 {

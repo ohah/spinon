@@ -25,7 +25,7 @@
 2. runtime layout worker가 현재 HostDocument snapshot의 tree와 Stylo computed properties를 검증한 뒤 owner의 direct text node를 `NodeId`로 연결한다. 실패하면 scene을 부분 게시하지 않는다.
 3. Taffy text layout은 `XX`의 available width `15px`, advance `20×10px`, owner frame `15×10px`을 계산한다. `LayoutTextSnapshot` source range는 동일 Text node의 UTF-16 `[0..1]`, `[1..2]`다.
 4. Ahem raster glyph와 `RuntimeRenderText`는 같은 owner, font registry revision, layout source revision, `RuntimeRenderKey`를 유지한다. root HTML generation/document/render tree, style, environment revision 중 하나라도 일치하지 않으면 publish하지 않는다.
-5. `DrawText`는 대응 owner `DrawBox` 직후 paint order에 들어간다. `overflow:visible`은 owner 경계를 넘어 glyph ink를 보이고, `overflow:hidden`은 glyph advance를 보존하면서 owner frame으로 clip한다.
+5. `DrawText`는 대응 owner `DrawBox` 직후 paint order에 들어간다. `overflow:visible`은 owner 경계를 넘어 glyph ink를 보이고, `overflow:hidden`은 glyph advance를 보존하면서 owner의 테두리 안쪽(padding box)에서 clip한다. 이 fixture에는 테두리가 없어 owner frame과 같다.
 6. native 표본은 CSS pixel의 정수 좌표 `(1,1)`, `(16,1)`, `(1,11)`, `(16,11)`, `(100,100)`의 중심을 surface 비율로 투영한다. 정수 DPR 1인 fixture에서도 실제 drawable 크기가 CSS viewport와 다를 수 있으므로 표면 크기 비율을 사용한다. 보고된 surface 경계 밖 표본은 거부한다.
 
 예시:

@@ -632,6 +632,10 @@ pub(super) fn project_styles(
     } else {
         BTreeSet::new()
     };
+    let root_html_style = snapshot.elements.iter().find(|style| {
+        style.node_id == root.id()
+            && snapshot.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+    });
     for (element_index, element) in snapshot.elements.iter().enumerate() {
         let node = element.node_id;
         let root_html_grid_alignment_enabled = root_html_grid_alignment_nodes.contains(&node);
@@ -919,18 +923,20 @@ pub(super) fn project_styles(
             && element
                 .layout_aspect_ratio
                 .is_some_and(|ratio| ratio.sizing_box == ComputedAspectRatioSizingBox::ContentBox);
+        // 넘침 처리는 그리기뿐 아니라 Flex 항목의 최소 크기와 기준선에도 영향을 준다.
+        let projects_overflow = supports_overflow_clip(snapshot.profile)
+            || root_html_style.is_some_and(|root_style| {
+                !super::overflow_applies_to_viewport(tree, root, root_style, node)
+            })
+            || options.allow_c11_4_overflow_auto_minimum_fixture;
         let mut style = LayoutStyle {
             display,
-            overflow_x: if supports_overflow_clip(snapshot.profile)
-                || options.allow_c11_4_overflow_auto_minimum_fixture
-            {
+            overflow_x: if projects_overflow {
                 parse_overflow(node, "overflow-x", element.layout_overflow_x)?
             } else {
                 LayoutOverflow::Visible
             },
-            overflow_y: if supports_overflow_clip(snapshot.profile)
-                || options.allow_c11_4_overflow_auto_minimum_fixture
-            {
+            overflow_y: if projects_overflow {
                 parse_overflow(node, "overflow-y", element.layout_overflow_y)?
             } else {
                 LayoutOverflow::Visible

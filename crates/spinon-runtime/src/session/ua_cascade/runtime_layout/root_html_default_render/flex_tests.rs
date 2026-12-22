@@ -1,5 +1,7 @@
 #[path = "flex_tests/block_intrinsic.rs"]
 mod block_intrinsic;
+#[path = "flex_tests/box_baselines.rs"]
+mod box_baselines;
 #[path = "flex_tests/button_alignment.rs"]
 mod button_alignment;
 #[path = "flex_tests/grid.rs"]
@@ -50,6 +52,10 @@ mod intrinsic_height;
 mod intrinsic_width;
 #[path = "flex_tests/nested.rs"]
 mod nested;
+#[path = "flex_tests/overflow_clip.rs"]
+mod overflow_clip;
+#[path = "flex_tests/overflow_size.rs"]
+mod overflow_size;
 
 use crate::host::HostDocumentBridge;
 use crate::session::ua_cascade::author_stylesheets::collect_runtime_author_stylesheets;

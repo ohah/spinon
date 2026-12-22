@@ -17,6 +17,10 @@ impl CalcLayoutTree {
         parent: Option<f32>,
         mut space: Size<AvailableSpace>,
     ) -> Result<TextMeasureResult, LayoutError> {
+        // 여백이 상자보다 넓어도 콘텐츠 너비는 0보다 작아지지 않는다.
+        if let AvailableSpace::Definite(width) = &mut space.width {
+            *width = width.max(0.);
+        }
         let item = self.node(id);
         let style = &item.style;
         let axis = style.size().width;

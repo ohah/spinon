@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, NodeId};
 use spinon_layout::TextLayoutEngine;
 use spinon_render::{
-    CssClip, RuntimePaintCommand, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
+    RuntimePaintCommand, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
 };
 use spinon_style::{ComputedCssOverflow, ComputedStyleSnapshot};
 use spinon_text_layout::ParagraphStyle;
@@ -206,6 +206,10 @@ pub(super) fn attach(
         text::expect_frame(frame, expected, node)?;
     }
 
+    let clips = spinon_style_to_render::RootHtmlOverflowClips::new(snapshot, root, output)
+        .map_err(|error| {
+            layout_failure("root_html_text_clip_failed", None, Some(error.to_string()))
+        })?;
     let mut texts = Vec::with_capacity(input.owners.len());
     for owner in input.owners {
         let frame = *output.layout.frames.get(&owner.element).ok_or_else(|| {
@@ -266,7 +270,7 @@ pub(super) fn attach(
                 frame.y,
                 DEVICE_SCALE_FACTOR,
                 owner.color,
-                CssClip::unconstrained(),
+                clips.contents(owner.element),
                 glyphs,
             )
             .map_err(|error| {
@@ -346,7 +350,10 @@ pub(super) fn attach(
                     None,
                 )
             })?;
-        if text.clip_css_px() != render_box.clip_css_px() {
+        let expected = render_box
+            .clip_css_px()
+            .intersect(clips.contents(owner.element));
+        if text.clip_css_px() != expected {
             return Err(layout_failure(
                 "root_html_text_owner_clip_mismatch",
                 Some(owner.element.get()),

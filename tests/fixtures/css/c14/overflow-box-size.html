@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; align-items:flex-start; width:304px; gap:12px; background-color:white; margin-bottom:24px; }
+    .column { flex-direction:column; align-items:stretch; width:120px; gap:0; }
+    .fixed { height:48px; }
+    .low { align-items:stretch; height:20px; }
+    .narrow { width:132px; }
+    .baseline { align-items:baseline; }
+    .card { display:block; box-sizing:border-box; font-family:sans-serif; font-size:16px; font-weight:400; line-height:24px; text-align:start; color:#142a46; padding:4px 8px; border:2px solid #244878; background-color:#a7d6ff; }
+    .wide { width:84px; }
+    .short { max-height:20px; }
+    .hidden { overflow:hidden; }
+    .part { height:40px; background-color:#90dbc7; }
+    .mark { flex:none; width:30px; height:24px; background-color:#ffad52; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="row column fixed"><div class="card" id="first" style="overflow:visible">HHH</div><div class="mark"></div></div>
+  <div class="row"><div class="card wide short">HH</div><button class="card wide short">HH</button><div class="mark"></div></div>
+  <div class="row low"><div class="card wide">HH</div><button class="card wide" style="display:flex">HH</button></div>
+  <div class="row narrow"><div class="card hidden">HHHHHHHHHH</div><div class="mark"></div></div>
+  <div class="row baseline"><div class="card wide hidden" style="height:12px">HH</div><div class="card wide">HH</div></div>
+  <div class="row column"><div class="card short hidden"><div class="part"></div></div><div class="mark"></div></div>
+  <div class="row column"><button class="card short hidden">HH</button><div class="mark"></div></div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

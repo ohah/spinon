@@ -36,8 +36,8 @@
 
 아래 차이는 일반 블록에도 있던 것으로, 이번 변경에서 고치지 않았다.
 
-- 높이가 자동인 글자 상자를 줄보다 낮게 배치하면 화면 전체가 레이아웃 오류가 된다. `max-height`가 줄보다 낮은 일반 블록과, 낮은 `display:flex` 버튼이 해당한다.
-- `overflow:hidden`인 상자의 기준선이 상자 밖에 있으면 Chrome은 상자 아래쪽을 기준선으로 쓰지만 Spinon은 글자의 기준선을 그대로 쓴다.
+- 높이가 자동인 글자 상자를 줄보다 낮게 배치하면 화면 전체가 레이아웃 오류가 된다. `max-height`가 줄보다 낮은 일반 블록과, 낮은 `display:flex` 버튼이 해당한다. 이 차이는 [C14.16](../overflow-box-size/README.md)에서 고쳤다.
+- `overflow:hidden`인 상자의 기준선이 상자 밖에 있으면 Chrome은 상자 아래쪽을 기준선으로 쓰지만 Spinon은 글자의 기준선을 그대로 쓴다. 이 차이도 [C14.16](../overflow-box-size/README.md)에서 고쳤다.
 - 높이가 정해지지 않은 세로 Flex에서 `flex:1; height:90px`인 항목은 Chrome에서 내용만큼 낮아지지만 Spinon에서는 90px을 유지한다.
 - `height:calc(50px + 20px)`처럼 길이만 더한 높이를 자동 높이로 처리한다.
 

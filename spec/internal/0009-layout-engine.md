@@ -111,6 +111,14 @@ C14.3 내부 candidate는 보이는 연결 HTML namespace `img` leaf의 intrinsi
 - 기본 HTML의 `button`이 블록이면 `spinon-style-to-layout`이 넘침을 막는 가운데 정렬(`align-content:safe center`)을 레이아웃 입력에 넣습니다. [HTML 규격](https://html.spec.whatwg.org/multipage/rendering.html#form-controls)은 이 정렬을 브라우저 기본 스타일로 정의하지만, Chrome 159의 계산값은 `normal`이고 다른 값을 지정해도 버튼 내용은 가운데에 있습니다. Spinon도 계산값을 바꾸지 않고 배치에서만 처리합니다. [버튼 계약](0081-c04-12-root-html-default-runtime.md#버튼-내용의-세로-가운데-정렬)에서 적용 범위를 확인할 수 있습니다.
 - 블록 배치는 자식 묶음과 첫·마지막 기준선을 함께 옮깁니다. 내용이 정렬되는 블록에 직접 텍스트만 있으면 그 문단을 익명 자식으로 배치합니다. 이때 텍스트 결과는 `text_layouts`가 아니라 블록이 섞인 문단처럼 `text_flow_layouts`에 있고, 조각의 좌표는 버튼의 테두리 상자를 기준으로 합니다.
 
+### 넘친 내용과 크기
+
+- 기본 HTML 화면의 `overflow` 값을 레이아웃 입력에 넣습니다. Taffy는 `hidden`인 Flex 항목의 자동 최소 크기를 0으로 두고, 상자 밖에 있는 기준선을 상자의 가장자리로 옮깁니다. `hidden`인 블록과 자식의 여백은 겹치지 않습니다.
+- `overflow_applies_to_viewport`는 화면에 적용되는 `html`과 `body`의 값을 가려냅니다. 이 요소는 레이아웃에서 `visible`로 계산합니다. [CSS Overflow 규격의 전파 규칙](https://drafts.csswg.org/css-overflow-3/#overflow-propagation)을 따르며, 그리기 단계도 같은 함수를 사용합니다.
+- 바깥 크기를 내용으로 정할 때 가로 Flex는 숨기는 항목의 내용 너비를 사용합니다. 늘어나지 않는 항목은 `flex-basis`를 넘지 않고, 줄어들지 않는 항목은 그보다 작아지지 않습니다. 세로 Flex에서는 `flex-basis`에 최소·최대 높이를 적용합니다.
+- 문단보다 낮은 상자는 오류가 아닙니다. `text_layouts`와 `text_flow_layouts`에는 줄 전체가 그대로 있고, 상자의 높이는 `frames`에서 따로 읽습니다. 안쪽 여백이 상자보다 넓으면 문단은 너비 0에서 줄을 나눕니다.
+- 그리기 단계의 `RootHtmlOverflowClips`는 요소마다 조상이 상자를 자르는 범위와, 자신까지 포함해 내용을 자르는 범위를 구합니다. [낮은 상자와 숨기는 내용](0081-c04-12-root-html-default-runtime.md#낮은-상자와-숨기는-내용)에서 지원 범위를 확인할 수 있습니다.
+
 ### 기본 HTML 이미지의 크기 제한
 
 [기본 HTML 계약](0081-c04-12-root-html-default-runtime.md#이미지-비율과-크기-제한)에서 디코드된 정적 PNG와 같은 문서의 텍스트 입력이 있으면 `spinon-style-to-layout`이 `TaffyLayoutEngine::compute_with_root_html_images`를 호출합니다. 내부 입력 계약은 `0.1.0`입니다.

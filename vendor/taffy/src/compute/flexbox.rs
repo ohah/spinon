@@ -1868,8 +1868,9 @@ fn determine_container_main_size(
 
                                     // Else compute the min- or -max content size and apply the full formula for computing the
                                     // min- or max- content contribution
-                                    _ if item.is_scroll_container() => {
-                                        item.flex_basis + item.margin.main_axis_sum(constants.dir)
+                                    _ if item.is_scroll_container() && !constants.is_row => {
+                                        item.flex_basis.maybe_clamp(style_min, style_max)
+                                            + item.margin.main_axis_sum(constants.dir)
                                     }
 
                                     // If the item has a definite preferred main size then that is its content
@@ -1990,7 +1991,12 @@ fn determine_container_main_size(
                                         //
                                         // Ultimately, this was not found by reading the spec, but by trial and error fixing tests to align with Webkit/Firefox output.
                                         // (see the `flex_basis_unconstraint_row` and `flex_basis_uncontraint_column` generated tests which demonstrate this)
-                                        if constants.is_row {
+                                        if item.is_scroll_container() {
+                                            // A row scroll container contributes its content size. An inflexible
+                                            // flex base size only caps it (or floors it when it cannot shrink).
+                                            inner_main_size.clamp(min_main_size, max_main_size)
+                                                + item.margin.main_axis_sum(constants.dir)
+                                        } else if constants.is_row {
                                             (inner_main_size
                                                 + item.margin.main_axis_sum(constants.dir))
                                             .maybe_clamp(style_min, style_max)

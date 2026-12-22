@@ -69,7 +69,7 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 | text input이 있는데 text engine이 없음 | `MissingTextLayoutEngine(node)` |
 | Taffy가 intrinsic min/max-content width를 요청함 | 별도 `TextIntrinsicInlineSizes` 결과를 반환하고 definite-width snapshot에는 넣지 않음 |
 | final content width와 measure key가 다름 | `TextLayoutWidthMismatch(node)` |
-| auto-height 결과가 shaped height와 다름 | `TextLayoutHeightMismatch(node)` |
+| 상자가 shaped height보다 낮음 | 오류가 아니다. 상자의 높이와 전체 줄을 그대로 반환하고 글자는 상자 밖으로 넘친다. |
 | width/style/font data/glyph mapping이 유효하지 않음 | `TextLayout(TextLayoutError)`의 구체 variant |
 | inline style owner가 없거나 border/padding 값·합계가 유효하지 않음 | `TextLayout(InvalidInlineBoxStyle(node))` |
 | decorated inline owner에 visible text range가 없음 | `TextLayout(InlineBoxWithoutText(node))` |

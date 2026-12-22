@@ -101,6 +101,24 @@
 - 내용이 버튼보다 높으면 위에서 시작해 아래로 넘친다. 버튼의 크기와 터치 영역은 내용의 위치에 따라 바뀌지 않는다.
 - 일반 블록과 `display:flex` 버튼의 내용은 위에서 시작한다. 버튼에 `align-content`를 직접 지정하면 지원하지 않는 값으로 보고한다. [Chrome과 모바일 비교](evidence/button-content-alignment/README.md)와 [계산 방법](0009-layout-engine.md#버튼-내용의-정렬)을 참고한다.
 
+### 낮은 상자와 숨기는 내용
+
+상자가 내용보다 작으면 `overflow`의 값에 따라 넘친 내용을 그대로 보이거나 자른다. 기본 HTML 화면은 `visible`과 `hidden`을 지원한다.
+
+```html
+<div style="display:flex; flex-direction:column; width:120px; height:48px">
+  <div style="overflow:hidden; padding:4px 8px; border:2px solid #244878; line-height:24px">첫 줄</div>
+  <div style="flex:none; height:24px; background:#ffad52"></div>
+</div>
+```
+
+- 위 예제의 첫 상자는 `hidden`이라 36px에서 24px로 줄어들고 글자의 아래쪽이 잘린다. `visible`이면 36px을 유지하고 둘째 상자가 부모 밖으로 밀려난다.
+- `visible`인 상자를 줄보다 낮게 만들면 상자의 크기는 유지하고 글자를 밖으로 넘치게 그린다. 넘친 글자는 상자의 터치 영역을 넓히지 않는다.
+- `hidden`인 Flex 항목은 최소 내용 크기보다 작아질 수 있다. baseline 정렬에서 글자의 기준선이 상자 밖에 있으면 상자의 가장자리를 기준선으로 쓴다.
+- `hidden`은 글자, 안쪽 블록과 이미지를 테두리 안쪽에서 자르고 잘린 곳에서는 입력을 받지 않는다. 여러 겹이면 모든 범위가 겹치는 부분만 보인다. 상자 자신의 배경과 테두리는 그대로 보인다.
+- `html`의 `overflow`는 화면에 적용한다. `html`이 `visible`이면 `body`의 값도 화면에 적용하므로 `body`는 내용을 자르지 않는다. 둘 다 `hidden`이면 `body`가 직접 자른다.
+- `clip`, `scroll`, `auto`와 Grid 컨테이너 및 항목의 `hidden`은 지원하지 않는 값으로 보고한다. [Chrome과 모바일 비교](evidence/overflow-box-size/README.md)와 [계산 방법](0009-layout-engine.md#넘친-내용과-크기)을 참고한다.
+
 ### 기본 HTML의 Flex 배치
 
 일반 블록 안의 `display:flex`는 기존 문서에서 계산한 속성을 Taffy로 전달한다. 예를 들어 다음 두 자식의 너비는 각각 100px와 120px이 된다. 문단의 소유자는 두 번째 항목이다.

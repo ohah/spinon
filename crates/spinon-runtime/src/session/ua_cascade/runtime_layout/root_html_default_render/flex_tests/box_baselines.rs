@@ -1,0 +1,245 @@
+use std::{collections::BTreeMap, sync::Arc};
+
+use serde_json::Value;
+use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId, StyleRevision};
+use spinon_layout::LayoutOutput;
+use spinon_render::RuntimeRenderSnapshot;
+use spinon_style_to_render::{CurrentLayoutInputs, build_runtime_render_snapshot};
+
+use super::prepared_html;
+
+const APP: &str = r#"<main id="app">Spinon 루트 HTML</main></body></html>"#;
+
+fn near(actual: &[f32], expected: &[f32]) -> bool {
+    actual.len() == expected.len()
+        && actual
+            .iter()
+            .zip(expected)
+            .all(|(a, b)| (a - b).abs() <= 0.1)
+}
+
+fn numbers(value: &Value) -> Vec<f32> {
+    serde_json::from_value(value.clone()).unwrap()
+}
+
+fn local_name(doc: &HostDocumentSnapshot, handle: HostNodeHandle) -> Option<&str> {
+    match doc.node(handle).unwrap().kind() {
+        HostNodeKind::Element(element) => Some(element.local_name()),
+        _ => None,
+    }
+}
+
+fn sorted(mut values: Vec<f32>) -> Vec<f32> {
+    values.sort_by(f32::total_cmp);
+    values.dedup();
+    values
+}
+
+/// 카드의 글자에만 Ahem을 쓰고, 화면에 그릴 상자와 글자를 만든다.
+pub(super) fn render(
+    html: &str,
+) -> (
+    Arc<HostDocumentSnapshot>,
+    super::super::Input,
+    RuntimeRenderSnapshot,
+) {
+    let (doc, root, styles, mut input) = prepared_html(html, 780.);
+    for p in input.paragraph_styles.values_mut() {
+        if p.font_family == "Ahem" {
+            p.font_family = "Ahem, \"Noto Sans KR\"".into();
+        }
+    }
+    let viewport = styles.viewport;
+    let out = spinon_style_to_layout::compute_root_html_layout_with_resources(
+        &doc,
+        root,
+        styles,
+        viewport,
+        input.resources().unwrap(),
+    )
+    .unwrap();
+    let current = CurrentLayoutInputs::for_host_document(&doc, StyleRevision::INITIAL, viewport);
+    let rendered = build_runtime_render_snapshot(&doc, root, &out, current).unwrap();
+    let rendered = super::super::attach(&doc, root, &out, &input, None, rendered).unwrap();
+    (doc, input, rendered)
+}
+
+/// 화면에 그리는 상자와 글자의 기준선, 지정한 상자의 입력 대상을 Chrome 좌표와 비교한다.
+pub(super) fn compare_scene(html: &str, scene: &str, (from, to): (&str, &str), hits: &[usize]) {
+    let scene: Value = serde_json::from_str(scene).unwrap();
+    for state in ["initial", "changed", "initial"] {
+        let html = if state == "changed" {
+            assert_eq!(html.matches(from).count(), 1);
+            html.replace(from, to)
+        } else {
+            html.to_owned()
+        };
+        let (doc, input, rendered) = render(&html);
+        let glyphs: BTreeMap<NodeId, Vec<f32>> = rendered
+            .texts()
+            .iter()
+            .map(|text| {
+                let top = text.origin_y_css_px();
+                let baselines = text
+                    .glyphs()
+                    .iter()
+                    .map(|glyph| top + glyph.baseline_y_px() as f32)
+                    .collect();
+                (text.node_id(), sorted(baselines))
+            })
+            .collect();
+        let boxes: Vec<_> = rendered
+            .boxes()
+            .iter()
+            .filter(|b| {
+                let name = local_name(&doc, input.node_handles[&b.node_id()]);
+                matches!(name, Some("div" | "button"))
+            })
+            .collect();
+        let reference = scene[state].as_array().unwrap();
+        assert_eq!(boxes.len(), reference.len(), "{state}");
+        for (index, (b, sample)) in boxes.iter().zip(reference).enumerate() {
+            let r = b.frame_css_px();
+            let actual = [r.x(), r.y(), r.width(), r.height()];
+            let expected = numbers(&sample["box"]);
+            assert!(
+                near(&actual, &expected),
+                "{state} {index} {expected:?} -> {actual:?}"
+            );
+            // Flex 상자에 직접 넣은 글자는 텍스트 노드가 소유한다.
+            let direct = doc
+                .children(input.node_handles[&b.node_id()])
+                .unwrap()
+                .filter(|child| local_name(&doc, *child).is_none())
+                .map(|child| child.id());
+            let baselines = std::iter::once(b.node_id())
+                .chain(direct)
+                .filter_map(|id| glyphs.get(&id))
+                .flatten()
+                .copied()
+                .collect();
+            let (baselines, expected) = (sorted(baselines), numbers(&sample["baselines"]));
+            assert!(
+                near(&baselines, &expected),
+                "{state} {index} {expected:?} -> {baselines:?}"
+            );
+        }
+        for &index in hits {
+            let [x, y, width, height] = numbers(&reference[index]["box"])[..] else {
+                unreachable!()
+            };
+            let hit = rendered
+                .hit_test_css_point(x + width - 1., y + height - 1.)
+                .unwrap();
+            assert_eq!(hit.node_id(), boxes[index].node_id(), "{state} {index}");
+        }
+    }
+}
+
+/// 카드 안의 상자와 글자 기준선을 카드의 왼쪽 위를 기준으로 모은다.
+fn collect(
+    doc: &HostDocumentSnapshot,
+    out: &LayoutOutput,
+    card: HostNodeHandle,
+) -> (Vec<[f32; 4]>, Vec<f32>) {
+    let origin = out.frames[&card.id()];
+    let (mut boxes, mut baselines) = (Vec::new(), Vec::new());
+    let mut pending = vec![card];
+    while let Some(handle) = pending.pop() {
+        let id = handle.id();
+        if let Some(frame) = out.frames.get(&id) {
+            let top = frame.y - origin.y;
+            let hidden = frame.width == 0. && frame.height == 0.;
+            if handle != card && local_name(doc, handle).is_some_and(|n| n != "span") && !hidden {
+                boxes.push([frame.x - origin.x, top, frame.width, frame.height]);
+            }
+            if let Some(text) = out.text_layouts.get(&id) {
+                let edges = out.used_box_edges[&id];
+                let top = top + edges.border.top + edges.padding.top;
+                baselines.extend(text.layout.lines.iter().map(|line| top + line.baseline));
+            }
+            for segment in out.text_flow_layouts.get(&id).into_iter().flatten() {
+                let top = top + segment.frame.y;
+                let lines = &segment.snapshot.layout.lines;
+                baselines.extend(lines.iter().map(|line| top + line.baseline));
+            }
+        }
+        let children: Vec<_> = doc.children(handle).unwrap().collect();
+        pending.extend(children.into_iter().rev());
+    }
+    (boxes, sorted(baselines))
+}
+
+/// 조건마다 부모와 카드, 안쪽 상자의 크기와 모든 줄의 기준선을 Chrome과 비교한다.
+/// `markup`은 부모 바로 아래에 `card` 클래스를 가진 요소를 하나 만든다.
+pub(super) fn compare_cases(
+    template: &str,
+    cases: &str,
+    count: usize,
+    markup: impl Fn(&Value) -> String,
+) {
+    let cases: Vec<Value> = serde_json::from_str(cases).unwrap();
+    assert_eq!(cases.len(), count);
+    let head = template.split_once("<body>").unwrap().0.to_owned() + "<body>";
+    let mut errors = Vec::new();
+    for items in cases.chunks(30) {
+        let body: String = items.iter().map(&markup).collect();
+        let (doc, root, styles, mut input) = prepared_html(&format!("{head}{body}{APP}"), 5000.);
+        for run in input.inline_run_styles.values_mut() {
+            run.font_family = "Ahem".into();
+        }
+        let viewport = styles.viewport;
+        let cards: Vec<HostNodeHandle> = styles
+            .elements
+            .iter()
+            .map(|style| input.node_handles[&style.node_id])
+            .filter(|handle| {
+                matches!(doc.node(*handle).unwrap().kind(), HostNodeKind::Element(e)
+                if e.attributes().iter().any(|(name, value)| {
+                    name.local_name() == "class" && value.to_string_lossy() == "card"
+                }))
+            })
+            .collect();
+        assert_eq!(cards.len(), items.len());
+        let out = spinon_style_to_layout::compute_root_html_layout_with_resources(
+            &doc,
+            root,
+            styles,
+            viewport,
+            input.resources().unwrap(),
+        )
+        .unwrap_or_else(|error| panic!("{} {error:?}", items[0]))
+        .layout;
+        for (item, card) in items.iter().zip(cards) {
+            let spinon_core::HostParent::Node(parent) = doc.parent(card).unwrap() else {
+                unreachable!()
+            };
+            let (frame, outer) = (out.frames[&card.id()], out.frames[&parent.id()]);
+            let actual = [
+                frame.x - outer.x,
+                frame.y - outer.y,
+                frame.width,
+                frame.height,
+            ];
+            let (boxes, baselines) = collect(&doc, &out, card);
+            let expected: Vec<Vec<f32>> = serde_json::from_value(item["boxes"].clone()).unwrap();
+            if !near(&actual, &numbers(&item["box"]))
+                || !near(&[outer.width, outer.height], &numbers(&item["outer"]))
+                || boxes.len() != expected.len()
+                || boxes.iter().zip(&expected).any(|(a, b)| !near(a, b))
+                || !near(&baselines, &numbers(&item["baselines"]))
+            {
+                errors.push(format!(
+                    "{item} -> {actual:?} {boxes:?} {baselines:?} {} {}",
+                    outer.width, outer.height
+                ));
+            }
+        }
+    }
+    assert!(
+        errors.is_empty(),
+        "{}건\n{}",
+        errors.len(),
+        errors.join("\n")
+    );
+}

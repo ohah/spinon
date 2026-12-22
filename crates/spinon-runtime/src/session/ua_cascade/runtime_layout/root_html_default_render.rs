@@ -251,6 +251,14 @@ pub(super) fn attach(
             style_colors.to_mut().insert(item.node_id(), color);
         }
     }
+    let clips = spinon_style_to_render::RootHtmlOverflowClips::new(snapshot, root, output)
+        .map_err(|error| {
+            layout_failure(
+                "root_html_default_render_clip_failed",
+                None,
+                Some(error.to_string()),
+            )
+        })?;
     let mut owner_text = BTreeMap::<NodeId, OwnerText>::new();
     for (&paragraph_owner, text) in &output.layout.text_layouts {
         let render_owner = input
@@ -426,7 +434,7 @@ pub(super) fn attach(
             input.device_scale_factor,
             pending.fallback_color,
             pending.colors,
-            render_box.clip_css_px(),
+            clips.contents(render_box.node_id()),
             pending.glyphs,
         )
         .map_err(|error| {
@@ -480,7 +488,7 @@ pub(super) fn attach(
                     None,
                 )
             })?;
-        if text.clip_css_px() != render_box.clip_css_px() {
+        if text.clip_css_px() != render_box.clip_css_px().intersect(clips.contents(owner)) {
             return Err(layout_failure(
                 "root_html_default_render_owner_clip_mismatch",
                 Some(owner.get()),

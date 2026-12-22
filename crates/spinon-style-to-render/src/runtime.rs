@@ -1,13 +1,16 @@
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, NodeId};
 use spinon_layout::{LayoutFrame, LayoutSourceRevision};
 use spinon_render::{
-    CssAxisClip, CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimePaint, RuntimeRenderBox,
-    RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeSrgbColor,
+    CssRect, CssSize, OpaqueCssSrgb, RuntimePaint, RuntimeRenderBox, RuntimeRenderKey,
+    RuntimeRenderSnapshot, RuntimeSrgbColor,
 };
-use spinon_style::{ComputedBackgroundPaint, ComputedCssOverflow, ComputedStyleProfile};
+use spinon_style::{ComputedBackgroundPaint, ComputedStyleProfile};
 
 mod border;
 mod flow;
+mod overflow;
+
+pub use overflow::RootHtmlOverflowClips;
 
 use crate::adapter::{
     indexed_styles, validate_revisions, validate_runtime_layout_nodes, validate_style_node_set,
@@ -84,6 +87,11 @@ pub fn build_runtime_render_snapshot(
         .values()
         .copied()
         .collect::<std::collections::BTreeSet<_>>();
+    let clips = if styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+        RootHtmlOverflowClips::from_styles(document, root, &styles_by_node, &output.layout)?
+    } else {
+        RootHtmlOverflowClips::default()
+    };
     let mut boxes = Vec::with_capacity(order.paint_nodes.len());
     for node_id in order.paint_nodes {
         let frame = output
@@ -98,15 +106,9 @@ pub fn build_runtime_render_snapshot(
         if let Some(&owner) = order.flex_text_owners.get(&node_id) {
             let rect = CssRect::new(frame.x, frame.y, frame.width, frame.height)
                 .map_err(|_| StyleRenderError::InvalidFrame(node_id))?;
-            let owner_frame = output
-                .layout
-                .frames
-                .get(&owner)
-                .copied()
-                .ok_or(StyleRenderError::MissingLayoutFrame(owner))?;
-            let clip = root_html_text_paint_clip(styles_by_node[&owner], owner_frame)?;
             boxes.push(
-                RuntimeRenderBox::anonymous_text(node_id, owner, rect, paint_order).with_clip(clip),
+                RuntimeRenderBox::anonymous_text(node_id, owner, rect, paint_order)
+                    .with_clip(clips.contents(owner)),
             );
             continue;
         }
@@ -135,12 +137,10 @@ pub fn build_runtime_render_snapshot(
                 .background_paint
                 .ok_or(StyleRenderError::MissingBackgroundColor(node_id))?,
         )?;
-        let mut render_box = RuntimeRenderBox::new(node_id, frame_css_px, paint, paint_order);
+        let mut render_box = RuntimeRenderBox::new(node_id, frame_css_px, paint, paint_order)
+            .with_clip(clips.boxes(node_id));
         if let Some(border) = border::for_box(styles.profile, style)? {
             render_box = render_box.with_border(border);
-        }
-        if styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
-            render_box = render_box.with_clip(root_html_text_paint_clip(style, frame)?);
         }
         boxes.push(render_box);
     }
@@ -396,45 +396,6 @@ fn runtime_document_order(
         text_nodes,
         flex_text_owners,
     })
-}
-
-fn root_html_text_paint_clip(
-    style: &spinon_style::ComputedElementStyle,
-    frame: LayoutFrame,
-) -> Result<CssClip, StyleRenderError> {
-    let overflow_x = style
-        .layout_overflow_x
-        .ok_or(StyleRenderError::MissingComputedProperty {
-            node: style.node_id,
-            property: "overflow-x",
-        })?;
-    let overflow_y = style
-        .layout_overflow_y
-        .ok_or(StyleRenderError::MissingComputedProperty {
-            node: style.node_id,
-            property: "overflow-y",
-        })?;
-    if !matches!(
-        overflow_x,
-        ComputedCssOverflow::Visible | ComputedCssOverflow::Hidden
-    ) || !matches!(
-        overflow_y,
-        ComputedCssOverflow::Visible | ComputedCssOverflow::Hidden
-    ) {
-        return Err(StyleRenderError::UnsupportedComputedValue {
-            node: style.node_id,
-            property: "overflow",
-            value: format!("{overflow_x:?}/{overflow_y:?}"),
-        });
-    }
-    let mut clip = CssClip::unconstrained();
-    if overflow_x == ComputedCssOverflow::Hidden {
-        clip = clip.with_x(CssAxisClip::new(frame.x, frame.x + frame.width)?);
-    }
-    if overflow_y == ComputedCssOverflow::Hidden {
-        clip = clip.with_y(CssAxisClip::new(frame.y, frame.y + frame.height)?);
-    }
-    Ok(clip)
 }
 
 fn validate_runtime_frame(node_id: NodeId, frame: LayoutFrame) -> Result<(), StyleRenderError> {
