@@ -26,15 +26,20 @@ export const flexOrderReference = JSON.parse(readFileSync(
   new URL('../../tests/fixtures/css/references/c12-4-flex-order-surface.json', import.meta.url), 'utf8',
 ));
 
+export const flexLineReference = JSON.parse(readFileSync(
+  new URL('../../tests/fixtures/css/references/c12-4-flex-line-surface.json', import.meta.url), 'utf8',
+));
+
 export function verifyMultipleHiddenInput(matrix) {
-  const [extra, inherited, suppressed, root, semantic, flexOrder] = matrix.additionalSurfaceCases;
-  assert.equal(matrix.additionalSurfaceCases.length, 6);
+  const [extra, inherited, suppressed, root, semantic, flexOrder, flexLine] = matrix.additionalSurfaceCases;
+  assert.equal(matrix.additionalSurfaceCases.length, 7);
   assert.equal(suppressed.id, 'suppressed-visibility');
   assert.equal(suppressed.sha256, suppressedReference.fixtureSha256);
   const digest = (value) => createHash('sha256').update(value).digest('hex');
   for (const [item, id, expected] of [
     [semantic, 'semantic-visibility', semanticReference],
     [flexOrder, 'flex-order-surface', flexOrderReference],
+    [flexLine, 'flex-line-surface', flexLineReference],
   ]) {
     assert.equal(item.id, id);
     assert.equal(item.sha256, expected.fixtureSha256);
@@ -85,15 +90,14 @@ export function verifyMultipleHiddenLayout(log, runID, expected = reference) {
     [reference, [0, 1, 2, 5]],
     [inheritedReference, [0, 1, 2, 5, 6]],
     [semanticReference, [0, 1, 5, 8]],
-    // 마지막 묶음만 문서에서 나중인 파란 상자의 order가 더 작아 빨간 상자가 위에 온다.
-    [flexOrderReference, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 15]],
+    [flexOrderReference, overlapOrder(flexOrderReference)],
+    [flexLineReference, overlapOrder(flexLineReference)],
   ]);
   assert.ok(orders.has(expected));
   const marker = 'SPINON_C124_MULTIPLE_HIDDEN run_id=' + runID + ' ';
-  const lines = log.split(/\r?\n/).filter((line) => line.includes(marker));
-  assert.equal(lines.length, 1, '실행별 다중 숨김 레이아웃 기록이 하나여야 합니다.');
-  const result = lines[0].split(marker)[1].trim();
-  return verifyFrameRecord(result, stageRects(expected.nodes), orders.get(expected));
+  const lines = log.split(/\r?\n/).filter((line) => line.includes(marker))
+    .map((line) => line.slice(line.indexOf(marker) + marker.length));
+  return verifyFrameRecord(joinParts(lines), stageRects(expected.nodes), orders.get(expected));
 }
 
 export function verifyDisplaySteps(log, runID) {
@@ -110,6 +114,22 @@ export function verifyRootSteps(log, runID) {
   assert.equal(draw, 'revision=' + steps[2].revision + ' root=260x130 viewport=320x240 boxes=1',
     '화면 표시 리비전, 루트 크기 또는 그리기 요소 수가 다릅니다.');
   return steps;
+}
+
+// iOS는 긴 기록을 `part=1/2 …`처럼 나눠 적는다.
+function joinParts(lines) {
+  if (lines.length === 1 && !lines[0].startsWith('part=')) return lines[0].trim();
+  const parts = lines.map((line) => /^part=(\d+)\/(\d+) (.+)$/.exec(line));
+  assert.ok(parts.length > 1 && parts.every(Boolean), '실행별 다중 숨김 레이아웃 기록이 하나여야 합니다.');
+  assert.deepEqual(parts.map(([, index, count]) => [Number(index), Number(count)]),
+    parts.map((_, index) => [index + 1, parts.length]), '나눠 적은 레이아웃 기록이 빠졌거나 순서가 다릅니다.');
+  return parts.map(([, , , text]) => text).join('').trim();
+}
+
+// 묶음마다 Chrome에서 위에 보이는 순서를 읽었으므로 뒤집으면 그린 순서가 된다.
+function overlapOrder({ nodes, hits }) {
+  const ids = nodes.map(([id]) => id);
+  return [0, 1, ...hits.flatMap((topToBottom) => topToBottom.toReversed().map((id) => ids.indexOf(id) + 2))];
 }
 
 function stageRects(nodes) {

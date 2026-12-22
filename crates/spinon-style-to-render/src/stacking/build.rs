@@ -42,7 +42,6 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
     });
     let mut paint_context_by_node = BTreeMap::new();
     let mut visited = BTreeSet::new();
-    let mut reverse_flex_nodes = BTreeSet::new();
     let mut visible_node_count = 0_usize;
     #[cfg(feature = "c12-5-sticky-fixture-test")]
     let mut sticky_subtree = sticky::StickySubtree::default();
@@ -52,7 +51,7 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
         handle: root,
         parent_context: 0,
         flow_context: 0,
-        parent_is_flex: false,
+        flex_container_order: None,
         ancestor_display_none: false,
     });
 
@@ -81,6 +80,9 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
             parent_by_node.insert(node.id(), parent);
         }
         reserve.reserve(&mut document_nodes, 1, "document nodes")?;
+        // order를 반영한 전위 순회 위치다.
+        let tree_order = u64::try_from(document_nodes.len())
+            .map_err(|_| StyleRenderError::PaintOrderOverflow)?;
         document_nodes.push(node.id());
         let display_suppressed = work.ancestor_display_none
             || style.properties.get("display").map(String::as_str) == Some("none");
@@ -126,9 +128,6 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                     .checked_add(1)
                     .ok_or(StyleRenderError::PaintOrderOverflow)?;
             }
-            // 전위 순회 위치를 그대로 쓰므로 document_nodes의 인덱스와 같다.
-            let tree_order = u64::try_from(document_nodes.len() - 1)
-                .map_err(|_| StyleRenderError::PaintOrderOverflow)?;
             let position = style.layout_position;
             if position == ComputedCssPosition::Sticky
                 && (!cfg!(feature = "c12-5-sticky-fixture-test")
@@ -148,7 +147,7 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                 &styles_by_node,
                 output,
             )?;
-            let is_flex_item = work.parent_is_flex
+            let is_flex_item = work.flex_container_order.is_some()
                 && !matches!(
                     position,
                     ComputedCssPosition::Absolute | ComputedCssPosition::Fixed
@@ -164,9 +163,16 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                 let stack_level =
                     stacking_context_level(position, style.stacking_z_index, is_flex_item)?
                         .or_else(|| (opacity < 1.0).then_some(0));
+                let paint_order = match work.flex_container_order {
+                    Some(container)
+                        if stack_level.is_none() && position == ComputedCssPosition::Static =>
+                    {
+                        flex_item_flow_order(container, node.id(), &output.layout)?
+                    }
+                    _ => tree_order,
+                };
                 // auto인 위치 지정 박스와 Flex 항목은 일반 흐름 자손만 함께 그린다.
-                let group_flow = styles.profile == ComputedStyleProfile::RuntimeBlockFlexStackingV1
-                    && stack_level.is_none()
+                let group_flow = stack_level.is_none()
                     && (position != ComputedCssPosition::Static || is_flex_item)
                     && document
                         .children(work.handle)
@@ -191,7 +197,7 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                         context_id,
                         stack_level.unwrap_or(0),
                         flex_flow,
-                        tree_order,
+                        paint_order,
                         reserve,
                     )?;
                     if !group_flow {
@@ -210,7 +216,7 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
                     add_node(
                         &mut contexts[paint_context],
                         node.id(),
-                        tree_order,
+                        paint_order,
                         position,
                         is_flex_item,
                         reserve,
@@ -238,48 +244,27 @@ pub(super) fn build_runtime_render_snapshot_with_scroll_state_and_reserve<R: Fal
             let children = child_handles(document, work.handle, reserve)?;
             let ordered =
                 ordered_children(document, node.id(), children, &styles_by_node, reserve)?;
-            let parent_is_flex =
-                !display_suppressed && root_display_is_flex(node.id(), &styles_by_node)?;
-            if parent_is_flex && flex_direction_reverses_paint(node.id(), &styles_by_node)? {
-                reverse_flex_nodes.insert(node.id());
-            }
+            let is_flex = !display_suppressed && root_display_is_flex(node.id(), &styles_by_node)?;
+            let flex_container_order = is_flex.then_some(tree_order);
             reserve.reserve(&mut pending, ordered.len(), "document traversal")?;
             pending.extend(ordered.into_iter().rev().map(|handle| PendingNode {
                 handle,
                 parent_context: child_context,
                 flow_context: child_flow_context,
-                parent_is_flex,
+                flex_container_order,
                 ancestor_display_none: display_suppressed,
             }));
         }
     }
 
     validate_style_node_set(&document_nodes, &styles_by_node)?;
-    if !reverse_flex_nodes.is_empty() {
-        reverse_flow_paint_order(
-            &document_nodes,
-            &parent_by_node,
-            &reverse_flex_nodes,
-            &mut contexts,
-            reserve,
-        )?;
-    }
-    let mut paint_nodes = flatten_contexts(
+    let paint_nodes = flatten_contexts(
         document_nodes.len(),
         visible_node_count,
         &mut contexts,
         output,
         reserve,
     )?;
-    if uses_overflow_clip_profile(styles.profile) {
-        paint_auto_positioned_subtrees(
-            &document_nodes,
-            &parent_by_node,
-            &mut paint_nodes,
-            &styles_by_node,
-            reserve,
-        )?;
-    }
     validate_runtime_layout_nodes(
         &paint_nodes,
         &document_nodes,

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference, inheritedReference, suppressedReference, rootReference, semanticReference, flexOrderReference, verifyDisplaySteps, verifyRootSteps, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
+  reference, inheritedReference, suppressedReference, rootReference, semanticReference, flexOrderReference, flexLineReference, verifyDisplaySteps, verifyRootSteps, verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 
 test('추가 표면 입력은 고정 행렬을 유지하며 Chrome에서 확인한 세 요소를 숨긴다', async () => {
@@ -77,6 +77,39 @@ test('겹친 Flex 장면의 다섯 묶음을 Chrome 순서대로 그렸는지 �
     const swapped = [...order];
     [swapped[first], swapped[first + 1]] = [swapped[first + 1], swapped[first]];
     assert.throws(() => verify(swapped));
+  }
+});
+
+test('두 줄로 나뉜 Flex 장면의 다섯 묶음을 Chrome 순서대로 그렸는지 검증한다', async () => {
+  const matrix = await buildC124RuntimeMatrix();
+  assert.deepEqual(flexLineReference.hits.map(([top]) => top), [
+    'row-wrap-orange', 'row-reverse-wrap-green', 'row-wrap-reverse-red',
+    'row-reverse-wrap-reverse-blue', 'column-reverse-wrap-green',
+  ]);
+  const changed = structuredClone(matrix);
+  changed.additionalSurfaceCases[6].source = changed.additionalSurfaceCases[6].source.replace('row wrap-reverse', 'row wrap');
+  assert.throws(() => verifyMultipleHiddenInput(changed));
+  const rects = [[0, 0, 320, 240], [10, 10, 235, 90], ...flexLineReference.nodes.map(([, rect]) => rect)];
+  const frames = rects.map(([x, y, width, height], i) =>
+    `${i}:node=${i + 1},x=${x},y=${y},width=${width},height=${height}`).join(';');
+  const record = (groups) => `status=0 layout=ready frames=[${frames}] `
+    + `paint=[${[1, 2, ...groups.flat()].map((node, rank) => `${rank}:${node}`)}]`;
+  const read = (lines) => verifyMultipleHiddenLayout(
+    lines.map((line) => `SPINON_C124_MULTIPLE_HIDDEN run_id=line ${line}`).join('\n'), 'line', flexLineReference);
+  const verify = (groups) => read([record(groups)]);
+  const group = (index, items) => [0, ...items].map((item) => 3 + index * 5 + item);
+  const chrome = [[1, 2, 3, 4], [2, 1, 4, 3], [3, 4, 1, 2], [4, 3, 2, 1], [2, 1, 4, 3]];
+  assert.equal(verify(chrome.map((items, index) => group(index, items))).painted.length, 27);
+  // iOS가 나눠 적은 기록은 모두 순서대로 있을 때만 인정한다.
+  const whole = record(chrome.map((items, index) => group(index, items)));
+  const parts = [whole.slice(0, 700), whole.slice(700)].map((text, index) => `part=${index + 1}/2 ${text}`);
+  assert.equal(read(parts).painted.length, 27);
+  for (const invalid of [parts.slice(0, 1), parts.slice(1), parts.toReversed(), [...parts, parts[1]], [whole, whole]]) {
+    assert.throws(() => read(invalid));
+  }
+  // 줄을 나누지 않고 항목 전체를 뒤집던 이전 규칙을 묶음마다 거부한다.
+  for (const [index, items] of [[1, [4, 3, 2, 1]], [2, [1, 2, 3, 4]], [4, [4, 3, 2, 1]]]) {
+    assert.throws(() => verify(chrome.map((order, i) => group(i, i === index ? items : order))));
   }
 });
 

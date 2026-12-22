@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference as extraReference, inheritedReference, suppressedReference, rootReference, semanticReference, flexOrderReference, verifyDisplaySteps, verifyRootSteps,
+  reference as extraReference, inheritedReference, suppressedReference, rootReference, semanticReference, flexOrderReference, flexLineReference, verifyDisplaySteps, verifyRootSteps,
   verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 import { compareC124AndroidSurfaceCase } from './compare-c12-4-android-surface-pixels.mjs';
@@ -140,7 +140,7 @@ async function main() {
 
   const matrix = await buildC124RuntimeMatrix();
   const extra = verifyMultipleHiddenInput(matrix);
-  const [, inherited, suppressed, root, semantic, flexOrder] = matrix.additionalSurfaceCases;
+  const [, inherited, suppressed, root, semantic, flexOrder, flexLine] = matrix.additionalSurfaceCases;
   const inventory = JSON.parse(await readFile(inventoryPath, 'utf8'));
   const reference = JSON.parse(await readFile(referencePath, 'utf8'));
   const referenceDpr1 = reference.screenshotFiles.find(({ deviceScaleFactor }) => deviceScaleFactor === 1);
@@ -180,6 +180,7 @@ async function main() {
   const references = new Map([
     [extra, extraReference], [inherited, inheritedReference], [suppressed, suppressedReference], [root, rootReference],
     [semantic, semanticReference], [flexOrder, flexOrderReference],
+    [flexLine, flexLineReference],
   ]);
   for (const fixtureCase of captures) {
     const oracle = references.get(fixtureCase);
@@ -320,6 +321,7 @@ async function main() {
     },
     inputs: {
       additionalSurface: { id: extra.id, sha256: extra.sha256, chromium: extraReference.chromium },
+      flexLineSurface: { id: flexLine.id, sha256: flexLine.sha256, chromium: flexLineReference.chromium },
       flexOrderSurface: { id: flexOrder.id, sha256: flexOrder.sha256, chromium: flexOrderReference.chromium },
       semanticSurface: { id: semantic.id, sha256: semantic.sha256, chromium: semanticReference.chromium },
       rootSurface: { id: root.id, sha256: root.sha256, chromium: rootReference.chromium },
@@ -338,7 +340,7 @@ async function main() {
         sha256: createHash('sha256').update(apk).digest('hex'),
       },
     },
-    expected: { supportedCases: 28, supportedNodes: 105, samples: 36, rejectedCases: 4 },
+    expected: { supportedCases: 29, supportedNodes: 130, samples: 41, rejectedCases: 4 },
     actual: {
       supportedCases: captureResults.length,
       supportedNodes: captureResults.reduce((count, result) =>

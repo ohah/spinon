@@ -1,7 +1,5 @@
 use super::c12_4_multiple_hidden::render;
 use super::c12_4_visibility_hidden::{HTML, runtime_inputs, runtime_inputs_in_viewport, viewport};
-use super::{FaultInjectingReserve, build_runtime_render_snapshot_with_reserve};
-use crate::StyleRenderError;
 use serde_json::Value;
 use spinon_style::CssViewport;
 
@@ -173,37 +171,5 @@ fn nested_flex_items_keep_the_outer_order_unlike_chrome() {
             expected.map(|index: usize| nodes[index]),
             "order:{order}"
         );
-    }
-}
-
-#[test]
-fn reverse_flow_reservation_failures_reject_the_scene_and_recover() {
-    let (input, _) = runtime_inputs(
-        &[
-            "display:flex;position:relative;width:40px;height:40px;flex-direction:row-reverse",
-            "flex:0 0 40px;height:40px;margin-left:-40px",
-            "flex:0 0 40px;height:40px;margin-left:-40px;z-index:0",
-        ],
-        &[None, Some(0), Some(0)],
-    );
-    let build = |reserve: &mut FaultInjectingReserve| {
-        build_runtime_render_snapshot_with_reserve(
-            &input.document,
-            input.root,
-            &input.output,
-            input.current,
-            reserve,
-        )
-    };
-    let mut recording = FaultInjectingReserve::recording();
-    let baseline = build(&mut recording).unwrap();
-    let stages = recording.stages().to_vec();
-    assert!(stages.contains(&"flow paint traversal"), "{stages:?}");
-    for (index, expected) in stages.into_iter().enumerate() {
-        let mut reserve = FaultInjectingReserve::failing_at(index + 1);
-        assert!(
-            matches!(build(&mut reserve), Err(StyleRenderError::AllocationFailed { stage }) if stage == expected)
-        );
-        assert_eq!(build(&mut reserve).unwrap(), baseline);
     }
 }

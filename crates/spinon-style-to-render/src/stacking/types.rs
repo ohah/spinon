@@ -36,7 +36,8 @@ pub(super) struct PendingNode {
     pub(super) parent_context: usize,
     // 위치 지정 auto 조상은 일반 흐름만 묶고 자손의 실제 쌓임 맥락을 바꾸지 않는다.
     pub(super) flow_context: usize,
-    pub(super) parent_is_flex: bool,
+    // 부모가 Flex 컨테이너이면 그 컨테이너의 문서 순서다.
+    pub(super) flex_container_order: Option<u64>,
     pub(super) ancestor_display_none: bool,
 }
 

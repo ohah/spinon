@@ -72,7 +72,7 @@ enum C124RuntimeMatrixProbe {
 
     static func surfacePixelSources(for caseID: String) throws -> [String] {
 #if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
-        let extras = ["multiple-hidden-leaves", "inherited-visibility", "suppressed-visibility", "root-visibility", "semantic-visibility", "flex-order-surface"]
+        let extras = ["multiple-hidden-leaves", "inherited-visibility", "suppressed-visibility", "root-visibility", "semantic-visibility", "flex-order-surface", "flex-line-surface"]
         guard caseID == "display-none-visibility-hidden" || extras.contains(caseID) else {
             throw ProbeError.invalidMatrix
         }

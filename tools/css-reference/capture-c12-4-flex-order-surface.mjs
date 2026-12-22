@@ -1,5 +1,5 @@
 // 모바일 앱에서 그릴 겹친 Flex 장면을 고정 Chrome에서 같은 JavaScript로 실행해 기준을 만든다.
-// 사용법: SPINON_CHROMIUM_BIN=<절대 경로> node tools/css-reference/capture-c12-4-flex-order-surface.mjs [--write] [--png <경로>]
+// 사용법: SPINON_CHROMIUM_BIN=<절대 경로> node tools/css-reference/capture-c12-4-flex-order-surface.mjs [flex-order-surface|flex-line-surface] [--write] [--png <경로>]
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -7,7 +7,7 @@ import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import { findChromiumExecutable, runChromiumPage } from './chromium-session.mjs';
 import { decodeRgbaPng } from './read-png-rgba.mjs';
 
-const fixtureId = 'flex-order-surface';
+const fixtureId = process.argv.includes('flex-line-surface') ? 'flex-line-surface' : 'flex-order-surface';
 const fixtureUrl = new URL(`../../tests/fixtures/css/c12/${fixtureId}.json`, import.meta.url);
 const referenceUrl = new URL(`../../tests/fixtures/css/references/c12-4-${fixtureId}.json`, import.meta.url);
 const digest = (value) => createHash('sha256').update(value).digest('hex');

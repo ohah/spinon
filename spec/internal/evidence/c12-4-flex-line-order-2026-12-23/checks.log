@@ -1,0 +1,58 @@
+여러 줄 Flex와 묶음의 그리기 순서 검사 기록 · 2026-12-23
+Rust 1.100.0 · Node 24.20.0 · Chrome for Testing 154.0.8037.98
+
+Chrome 기준 재측정 · 저장한 값과 일치
+capture-c12-4-flex-line-order.mjs · 장면 6288개 · 픽셀과 elementsFromPoint 일치
+capture-c12-4-flex-paint-order.mjs · 장면 7596개 · 픽셀과 elementsFromPoint 일치
+
+제품 코드 b6871a004로 새 장면을 검사한 결과
+두 줄로 나뉜 네 항목 · 6144개 중 540개 다름
+중첩된 Flex, z-index 프로필 · 144개 중 80개 다름
+중첩된 Flex, overflow 프로필 · 144개 중 144개 다름
+모바일 장면 · 5묶음 중 3묶음 다름
+
+수정한 코드
+cargo clippy --workspace -D warnings · 통과
+spinon-style-to-render --lib · 124 통과, 1 제외
+spinon-style-to-render --all-features --lib · 167 통과, 1 제외
+spinon-render, spinon-render-wgpu --all-features · 202 통과
+spinon-ffi, overflow·scroll·sticky·gesture 검사 기능 포함 · 227 통과, 3 제외
+spinon-layout · 626 통과, spinon-style-to-layout · 501 통과, C11 검사 기능 포함 679 통과
+spinon-runtime · 567 통과, 2 제외, 1098초
+cargo fmt --check, git diff --check · 통과
+
+Node 872개 중 867개 통과. 실패 5개는 b6871a004에서도 실패한다.
+Android와 iOS runtime viewport가 고정 fixture 크기 대신 surface bounds를 사용한다
+Android·iOS C11.3.2 진입과 거부 경로가 고정 scene 및 run ID를 검사한다
+C11.4 capitalize keeps the fixed English/ASCII boundary and layout-only source mapping
+C13.3 tap probe stays on the explicit opt-in fixture route
+iOS tap waits for pan failure and configures pan from computed touch-action before readiness
+
+규칙을 하나씩 바꾼 실험 · spinon-style-to-render --lib에서 실패한 검사
+배치 순서를 무시 · 5개
+컨테이너 위치를 무시 · 1개
+역순으로 정렬 · 6개
+정수 z-index에도 배치 순서를 적용 · 5개
+위치 지정 상자에도 배치 순서를 적용 · 2개
+모든 항목에 문서 순서를 적용 · 5개
+overflow 프로필에서 묶지 않음 · 15개
+Flex 항목을 묶지 않음 · 3개
+실험 코드는 되돌렸다.
+
+기준 자료를 바꾼 실험
+한 장면의 순서 변경 · Rust 검사 실패
+중첩 장면의 순서 변경 · Rust 검사 실패
+입력 파일만 변경 · 측정 도구 실패, Rust 검사는 통과
+모바일 장면의 상자 색 변경 · Node 검사 5개 실패
+모바일 장면 기준의 표본 색 변경 · Node 검사 5개 실패
+
+저장하지 않은 무작위 중첩 문서 · 두 프로필의 결과가 같다
+order가 모두 0 · 6000개, 측정 지점이 벗어난 1개 제외, 다른 문서 0
+order를 섞음 · 6000개, 측정 지점이 벗어난 3개 제외
+  위치 지정·z-index 상자의 부모가 모두 같음 · 2354개, 다른 문서 0
+  부모가 다른 상자가 섞임 · 3643개, 다른 문서 1175
+
+앱
+Android API 37 ARM64 에뮬레이터 · 29개 장면, 41점, 채널 최대 차이 0
+iPhone 17 Pro, iOS 26.2 시뮬레이터 · 24점 일치
+기본 앱 복원 후 두 앱 모두 상자 3개 제출, 앱 파일에서 검사용 장면 이름 미검출

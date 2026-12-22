@@ -130,7 +130,7 @@ export async function buildC124RuntimeMatrix() {
   const cases = inventory.cases.map(compileCase);
   // 추가 표면 표본은 고정 기하 비교 행렬의 장면·노드 수에 포함하지 않는다.
   const additionalSurfaceCases = [];
-  for (const id of ['multiple-hidden-leaves', 'inherited-visibility', 'suppressed-visibility', 'root-visibility', 'semantic-visibility', 'flex-order-surface']) {
+  for (const id of ['multiple-hidden-leaves', 'inherited-visibility', 'suppressed-visibility', 'root-visibility', 'semantic-visibility', 'flex-order-surface', 'flex-line-surface']) {
     const bytes = await readFile(resolve(repositoryRoot, `tests/fixtures/css/c12/${id}.json`));
     const fixture = JSON.parse(bytes);
     const extra = compileCase(fixture);

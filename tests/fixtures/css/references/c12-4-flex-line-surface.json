@@ -1,0 +1,367 @@
+{
+ "chromium": "154.0.8037.98",
+ "fixtureSha256": "4b1bc7d7d06894aac8e02eb580bdef382c495ae03d52e775be0cb1f1203f41d5",
+ "mobileSourceSha256": "25380c18c53547adaa437f69be69a0cfe19367d7286e0498b22efa4320a2ccc1",
+ "screenshotSha256": "3c67180923aefe5190e365c2a5e2c125a618835cad0709e6eb8bc8ad04c76675",
+ "dpr": 1,
+ "viewport": [
+  320,
+  240
+ ],
+ "nodes": [
+  [
+   "row-wrap",
+   [
+    15,
+    31,
+    40,
+    42
+   ]
+  ],
+  [
+   "row-wrap-blue",
+   [
+    15,
+    31,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-wrap-red",
+   [
+    29,
+    31,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-wrap-green",
+   [
+    15,
+    43,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-wrap-orange",
+   [
+    29,
+    43,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-reverse-wrap",
+   [
+    61,
+    31,
+    40,
+    42
+   ]
+  ],
+  [
+   "row-reverse-wrap-blue",
+   [
+    75,
+    31,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-reverse-wrap-red",
+   [
+    61,
+    31,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-reverse-wrap-green",
+   [
+    75,
+    43,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-reverse-wrap-orange",
+   [
+    61,
+    43,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-wrap-reverse",
+   [
+    107,
+    31,
+    40,
+    42
+   ]
+  ],
+  [
+   "row-wrap-reverse-blue",
+   [
+    107,
+    43,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-wrap-reverse-red",
+   [
+    121,
+    43,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-wrap-reverse-green",
+   [
+    107,
+    31,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-wrap-reverse-orange",
+   [
+    121,
+    31,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-reverse-wrap-reverse",
+   [
+    153,
+    31,
+    40,
+    42
+   ]
+  ],
+  [
+   "row-reverse-wrap-reverse-blue",
+   [
+    167,
+    43,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-reverse-wrap-reverse-red",
+   [
+    153,
+    43,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-reverse-wrap-reverse-green",
+   [
+    167,
+    31,
+    26,
+    30
+   ]
+  ],
+  [
+   "row-reverse-wrap-reverse-orange",
+   [
+    153,
+    31,
+    26,
+    30
+   ]
+  ],
+  [
+   "column-reverse-wrap",
+   [
+    199,
+    32,
+    40,
+    40
+   ]
+  ],
+  [
+   "column-reverse-wrap-blue",
+   [
+    199,
+    46,
+    28,
+    26
+   ]
+  ],
+  [
+   "column-reverse-wrap-red",
+   [
+    199,
+    32,
+    28,
+    26
+   ]
+  ],
+  [
+   "column-reverse-wrap-green",
+   [
+    211,
+    46,
+    28,
+    26
+   ]
+  ],
+  [
+   "column-reverse-wrap-orange",
+   [
+    211,
+    32,
+    28,
+    26
+   ]
+  ]
+ ],
+ "hits": [
+  [
+   "row-wrap-orange",
+   "row-wrap-green",
+   "row-wrap-red",
+   "row-wrap-blue",
+   "row-wrap"
+  ],
+  [
+   "row-reverse-wrap-green",
+   "row-reverse-wrap-orange",
+   "row-reverse-wrap-blue",
+   "row-reverse-wrap-red",
+   "row-reverse-wrap"
+  ],
+  [
+   "row-wrap-reverse-red",
+   "row-wrap-reverse-blue",
+   "row-wrap-reverse-orange",
+   "row-wrap-reverse-green",
+   "row-wrap-reverse"
+  ],
+  [
+   "row-reverse-wrap-reverse-blue",
+   "row-reverse-wrap-reverse-red",
+   "row-reverse-wrap-reverse-green",
+   "row-reverse-wrap-reverse-orange",
+   "row-reverse-wrap-reverse"
+  ],
+  [
+   "column-reverse-wrap-green",
+   "column-reverse-wrap-orange",
+   "column-reverse-wrap-blue",
+   "column-reverse-wrap-red",
+   "column-reverse-wrap"
+  ]
+ ],
+ "samples": [
+  {
+   "fixtureId": "flex-line-surface",
+   "sampleId": "row-wrap",
+   "xPixel": 35,
+   "yPixel": 52,
+   "expectedRgba": [
+    245,
+    166,
+    35,
+    255
+   ],
+   "rgba": [
+    245,
+    166,
+    35,
+    255
+   ]
+  },
+  {
+   "fixtureId": "flex-line-surface",
+   "sampleId": "row-reverse-wrap",
+   "xPixel": 81,
+   "yPixel": 52,
+   "expectedRgba": [
+    40,
+    167,
+    69,
+    255
+   ],
+   "rgba": [
+    40,
+    167,
+    69,
+    255
+   ]
+  },
+  {
+   "fixtureId": "flex-line-surface",
+   "sampleId": "row-wrap-reverse",
+   "xPixel": 127,
+   "yPixel": 52,
+   "expectedRgba": [
+    229,
+    72,
+    77,
+    255
+   ],
+   "rgba": [
+    229,
+    72,
+    77,
+    255
+   ]
+  },
+  {
+   "fixtureId": "flex-line-surface",
+   "sampleId": "row-reverse-wrap-reverse",
+   "xPixel": 173,
+   "yPixel": 52,
+   "expectedRgba": [
+    40,
+    102,
+    246,
+    255
+   ],
+   "rgba": [
+    40,
+    102,
+    246,
+    255
+   ]
+  },
+  {
+   "fixtureId": "flex-line-surface",
+   "sampleId": "column-reverse-wrap",
+   "xPixel": 219,
+   "yPixel": 52,
+   "expectedRgba": [
+    40,
+    167,
+    69,
+    255
+   ],
+   "rgba": [
+    40,
+    167,
+    69,
+    255
+   ]
+  }
+ ]
+}

@@ -100,32 +100,6 @@ fn computed_display<'a>(
         })
 }
 
-pub(super) fn flex_direction_reverses_paint(
-    node: NodeId,
-    styles: &BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
-) -> Result<bool, StyleRenderError> {
-    let style = styles
-        .get(&node)
-        .ok_or(StyleRenderError::MissingComputedStyle(node))?;
-    let value = style
-        .properties
-        .get("flex-direction")
-        .map(String::as_str)
-        .ok_or(StyleRenderError::MissingComputedProperty {
-            node,
-            property: "flex-direction",
-        })?;
-    match value {
-        "row" | "column" => Ok(false),
-        "row-reverse" | "column-reverse" => Ok(true),
-        _ => Err(StyleRenderError::UnsupportedComputedValue {
-            node,
-            property: "flex-direction",
-            value: value.to_owned(),
-        }),
-    }
-}
-
 pub(super) fn root_display_is_flex(
     node: NodeId,
     styles: &BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,

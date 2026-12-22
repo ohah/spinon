@@ -1,0 +1,310 @@
+{
+ "android": {
+  "device": {
+   "serial": "emulator-5554",
+   "model": "sdk_gphone16k_arm64",
+   "sdk": 37,
+   "buildFingerprint": "google/sdk_gphone16k_arm64/emu64a16k:17/CP31.260623.012/16064790:userdebug/dev-keys",
+   "displaySize": {
+    "width": 1080,
+    "height": 2400
+   },
+   "densityDpi": 420,
+   "density": 2.625,
+   "egl": "emulation",
+   "surfaceFlingerGles": "GLES: Google (Google Inc. (Google)), Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)), OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.1 git hash: fbf66f49c7cc))",
+   "classification": "Android AVD; simulator-only surface pixel result"
+  },
+  "apk": {
+   "path": "platforms/android/app/build/outputs/apk/debug/app-debug.apk",
+   "bytes": 178342166,
+   "sha256": "46f46d157c4b42caf3e1cec16d1d14b0594bc04dff350a3571b7baf24ea5b0a3"
+  },
+  "runId": "c124-20261222T194507149Z-95ac3d02",
+  "surface": {
+   "supportedCases": 29,
+   "supportedNodes": 130,
+   "samples": 41,
+   "maximumChannelError": 0,
+   "visibilityRecovery": {
+    "status": "passed",
+    "runId": "c124-20261222T194507149Z-95ac3d02_display-none-visibility-hidden"
+   }
+  },
+  "scene": {
+   "runId": "c124-20261222T194507149Z-95ac3d02_flex-line-surface",
+   "samples": [
+    {
+     "id": "row-wrap",
+     "x": 93,
+     "y": 137,
+     "actualRgba": [
+      245,
+      166,
+      35,
+      255
+     ],
+     "expectedRgba": [
+      245,
+      166,
+      35,
+      255
+     ],
+     "maxChannelError": 0
+    },
+    {
+     "id": "row-reverse-wrap",
+     "x": 213,
+     "y": 137,
+     "actualRgba": [
+      40,
+      167,
+      69,
+      255
+     ],
+     "expectedRgba": [
+      40,
+      167,
+      69,
+      255
+     ],
+     "maxChannelError": 0
+    },
+    {
+     "id": "row-wrap-reverse",
+     "x": 334,
+     "y": 137,
+     "actualRgba": [
+      229,
+      72,
+      77,
+      255
+     ],
+     "expectedRgba": [
+      229,
+      72,
+      77,
+      255
+     ],
+     "maxChannelError": 0
+    },
+    {
+     "id": "row-reverse-wrap-reverse",
+     "x": 455,
+     "y": 137,
+     "actualRgba": [
+      40,
+      102,
+      246,
+      255
+     ],
+     "expectedRgba": [
+      40,
+      102,
+      246,
+      255
+     ],
+     "maxChannelError": 0
+    },
+    {
+     "id": "column-reverse-wrap",
+     "x": 576,
+     "y": 137,
+     "actualRgba": [
+      40,
+      167,
+      69,
+      255
+     ],
+     "expectedRgba": [
+      40,
+      167,
+      69,
+      255
+     ],
+     "maxChannelError": 0
+    }
+   ],
+   "painted": [
+    "0:1",
+    "1:2",
+    "2:3",
+    "3:4",
+    "4:5",
+    "5:6",
+    "6:7",
+    "7:8",
+    "8:10",
+    "9:9",
+    "10:12",
+    "11:11",
+    "12:13",
+    "13:16",
+    "14:17",
+    "15:14",
+    "16:15",
+    "17:18",
+    "18:22",
+    "19:21",
+    "20:20",
+    "21:19",
+    "22:23",
+    "23:25",
+    "24:24",
+    "25:27",
+    "26:26"
+   ],
+   "renderer": "backend=Gl device=Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)) format=Rgba8Unorm size=840x630 selection=auto"
+  }
+ },
+ "ios": {
+  "simulator": {
+   "name": "iPhone 17 Pro",
+   "udid": "ACA7BF91-E2D5-4CF7-909A-08D1AD95FF3D",
+   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-2",
+   "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro"
+  },
+  "xcode": "Xcode 26.2\nBuild version 17C52",
+  "appBinarySha256": "fae04f6fd8b9f08be34b5d997cb1ecaecfc2b4b254ee9ace939e7e8ac2cd6ded",
+  "runId": "c124-ios-20261222T194520633Z-757ab126",
+  "surfaceSamples": 24,
+  "scene": {
+   "samples": [
+    {
+     "caseID": "flex-line-surface-0",
+     "direction": "matrix",
+     "blueOrder": -1,
+     "redOrder": -1,
+     "cssSample": [
+      35,
+      52
+     ],
+     "physicalPixel": [
+      106,
+      157
+     ],
+     "rgba": "#f5a623ff",
+     "scale": 3,
+     "surface": [
+      960,
+      720
+     ],
+     "renderer": "metal-surface"
+    },
+    {
+     "caseID": "flex-line-surface-1",
+     "direction": "matrix",
+     "blueOrder": -1,
+     "redOrder": -1,
+     "cssSample": [
+      81,
+      52
+     ],
+     "physicalPixel": [
+      244,
+      157
+     ],
+     "rgba": "#28a745ff",
+     "scale": 3,
+     "surface": [
+      960,
+      720
+     ],
+     "renderer": "metal-surface"
+    },
+    {
+     "caseID": "flex-line-surface-2",
+     "direction": "matrix",
+     "blueOrder": -1,
+     "redOrder": -1,
+     "cssSample": [
+      127,
+      52
+     ],
+     "physicalPixel": [
+      382,
+      157
+     ],
+     "rgba": "#e5484dff",
+     "scale": 3,
+     "surface": [
+      960,
+      720
+     ],
+     "renderer": "metal-surface"
+    },
+    {
+     "caseID": "flex-line-surface-3",
+     "direction": "matrix",
+     "blueOrder": -1,
+     "redOrder": -1,
+     "cssSample": [
+      173,
+      52
+     ],
+     "physicalPixel": [
+      520,
+      157
+     ],
+     "rgba": "#2866f6ff",
+     "scale": 3,
+     "surface": [
+      960,
+      720
+     ],
+     "renderer": "metal-surface"
+    },
+    {
+     "caseID": "flex-line-surface-4",
+     "direction": "matrix",
+     "blueOrder": -1,
+     "redOrder": -1,
+     "cssSample": [
+      219,
+      52
+     ],
+     "physicalPixel": [
+      658,
+      157
+     ],
+     "rgba": "#28a745ff",
+     "scale": 3,
+     "surface": [
+      960,
+      720
+     ],
+     "renderer": "metal-surface"
+    }
+   ],
+   "painted": [
+    "0:11",
+    "1:12",
+    "2:13",
+    "3:14",
+    "4:15",
+    "5:16",
+    "6:17",
+    "7:18",
+    "8:20",
+    "9:19",
+    "10:22",
+    "11:21",
+    "12:23",
+    "13:26",
+    "14:27",
+    "15:24",
+    "16:25",
+    "17:28",
+    "18:32",
+    "19:31",
+    "20:30",
+    "21:29",
+    "22:33",
+    "23:35",
+    "24:34",
+    "25:37",
+    "26:36"
+   ]
+  }
+ }
+}

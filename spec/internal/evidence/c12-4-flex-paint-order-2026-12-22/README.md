@@ -71,7 +71,7 @@ cargo test --locked -p spinon-style-to-render --lib flex_paint_order
 
 ## Chrome과 다르게 둔 경우
 
-Flex 항목 안에 또 Flex 컨테이너가 있고 그 안의 항목이 정수 `z-index`를 가지면, Chrome 154는 바깥 항목의 `order`를 무시하고 문서 순서로 그린다.
+Flex 항목 안에 또 Flex 컨테이너가 있고 그 안의 항목이 정수 `z-index`를 가지면, Chrome 154는 바깥 항목의 `order`를 무시하고 문서 순서로 그린다. 2026-12-23에 [중첩 구조를 무작위로 비교](../c12-4-flex-line-order-2026-12-23/README.md#중첩-구조-비교)해 조건이 더 넓다는 것을 확인했다. 부모가 다른 위치 지정 상자나 `z-index` 상자가 한 쌓임 맥락에 섞이면 같은 일이 생길 수 있다.
 
 ```html
 <div style="display:flex">
@@ -80,7 +80,7 @@ Flex 항목 안에 또 Flex 컨테이너가 있고 그 안의 항목이 정수 `
 </div>
 ```
 
-Chrome에서는 B가 위에, 스피논에서는 A가 위에 보인다. 안쪽이 Flex 항목이 아니라 `absolute` 자손이면 Chrome도 바깥 `order`를 따르므로 이 경우만 예외다. [CSS Flexbox의 그리기 규칙](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/#painting)은 `order`를 반영한 문서 순서를 쓰도록 정한다. 스피논은 이 규칙을 따르고, 차이를 검사로 고정했다. Chrome이 이렇게 동작하는 이유는 확인하지 않았다. 이 예외는 `elementsFromPoint`로만 관찰했다.
+Chrome에서는 B가 위에, 스피논에서는 A가 위에 보인다. [CSS Flexbox의 그리기 규칙](https://www.w3.org/TR/2025/CRD-css-flexbox-1-20251014/#painting)은 `order`를 반영한 문서 순서를 쓰도록 정한다. 스피논은 이 규칙을 따르고, 차이를 검사로 고정했다. Chrome이 이렇게 동작하는 이유는 확인하지 않았다. 이 예외는 `elementsFromPoint`로만 관찰했다.
 
 ## 실행한 검사와 남은 범위
 

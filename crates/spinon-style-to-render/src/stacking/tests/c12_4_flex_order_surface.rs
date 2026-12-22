@@ -3,15 +3,26 @@ use super::c12_4_visibility_hidden::{HTML, runtime_inputs_in_viewport, viewport}
 use serde_json::Value;
 use spinon_style::CssViewport;
 
-const FIXTURE: &str = include_str!("../../../../../tests/fixtures/css/c12/flex-order-surface.json");
-const REFERENCE: &str =
-    include_str!("../../../../../tests/fixtures/css/references/c12-4-flex-order-surface.json");
-
 /// Android와 iOS 앱이 화면에 그리는 장면을 같은 Chrome 기준과 먼저 대조한다.
 #[test]
 fn mobile_flex_order_scene_matches_chrome_geometry_and_top_boxes() {
-    let fixture: Value = serde_json::from_str(FIXTURE).unwrap();
-    let chrome: Value = serde_json::from_str(REFERENCE).unwrap();
+    assert_scene(
+        include_str!("../../../../../tests/fixtures/css/c12/flex-order-surface.json"),
+        include_str!("../../../../../tests/fixtures/css/references/c12-4-flex-order-surface.json"),
+    );
+}
+
+#[test]
+fn mobile_flex_line_scene_matches_chrome_geometry_and_top_boxes() {
+    assert_scene(
+        include_str!("../../../../../tests/fixtures/css/c12/flex-line-surface.json"),
+        include_str!("../../../../../tests/fixtures/css/references/c12-4-flex-line-surface.json"),
+    );
+}
+
+fn assert_scene(fixture: &str, reference: &str) {
+    let fixture: Value = serde_json::from_str(fixture).unwrap();
+    let chrome: Value = serde_json::from_str(reference).unwrap();
     let boxes = fixture["nodes"].as_array().unwrap();
     let mut styles = vec![
         "display:block;position:relative;box-sizing:border-box;width:320px;height:240px;background-color:#112233",

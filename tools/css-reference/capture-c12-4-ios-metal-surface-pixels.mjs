@@ -20,7 +20,7 @@ import {
 } from './compare-c12-4-ios-metal-surface-pixels.mjs';
 import { buildC124RuntimeMatrix } from './build-c12-4-runtime-matrix.mjs';
 import {
-  reference as extraReference, inheritedReference, suppressedReference, rootReference, semanticReference, flexOrderReference, verifyDisplaySteps, verifyRootSteps,
+  reference as extraReference, inheritedReference, suppressedReference, rootReference, semanticReference, flexOrderReference, flexLineReference, verifyDisplaySteps, verifyRootSteps,
   verifyMultipleHiddenInput, verifyMultipleHiddenLayout,
 } from './compare-c12-4-multiple-hidden.mjs';
 
@@ -102,7 +102,7 @@ async function main() {
   const fixtureHash = sha256(fixturePath);
   const matrix = await buildC124RuntimeMatrix();
   const extra = verifyMultipleHiddenInput(matrix);
-  const [, inherited, suppressed, root, semantic, flexOrder] = matrix.additionalSurfaceCases;
+  const [, inherited, suppressed, root, semantic, flexOrder, flexLine] = matrix.additionalSurfaceCases;
   assert.equal(matrix.summary.cases, 26);
   assert.equal(matrix.summary.nodes, 77);
   assert.equal(matrix.summary.expectedSupported, 22);
@@ -221,12 +221,15 @@ async function main() {
   });
   const result = {
     ...comparison,
-    flexOrder: {
-      fixtureSha256: flexOrder.sha256,
-      chromium: flexOrderReference.chromium,
-      layouts: C124_IOS_PIXEL_CASES.filter(({ matrixID }) => matrixID === flexOrder.id)
-        .map(({ caseID }) => verifyMultipleHiddenLayout(fullLog, perCaseRunIDs[caseID], flexOrderReference)),
-    },
+    ...Object.fromEntries([
+      ['flexOrder', flexOrder, flexOrderReference],
+      ['flexLine', flexLine, flexLineReference],
+    ].map(([name, fixture, reference]) => [name, {
+      fixtureSha256: fixture.sha256,
+      chromium: reference.chromium,
+      layouts: C124_IOS_PIXEL_CASES.filter(({ matrixID }) => matrixID === fixture.id)
+        .map(({ caseID }) => verifyMultipleHiddenLayout(fullLog, perCaseRunIDs[caseID], reference)),
+    }])),
     semantic: {
       fixtureSha256: semantic.sha256,
       chromium: semanticReference.chromium,

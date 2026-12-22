@@ -1,0 +1,36 @@
+{
+  "container": "display:flex;position:absolute;z-index:0;width:50px;height:50px;align-items:flex-start;align-content:flex-start;justify-content:flex-start",
+  "item": "flex:none;width:60px;height:60px;margin-right:-40px;margin-bottom:-40px",
+  "absolute": "position:absolute;left:0;top:0;width:60px;height:60px",
+  "cell": 100,
+  "point": 45,
+  "directions": ["row", "row-reverse", "column", "column-reverse"],
+  "wraps": ["wrap", "wrap-reverse"],
+  "kinds": ["{item}", "{item};z-index:0", "{item};position:relative", "{absolute}"],
+  "orders": [[0, 0, 0, 0], [1, 0, 0, 0], [0, 1, 0, -1]],
+  "nested": {
+    "cell": 300,
+    "point": 100,
+    "flows": [
+      "row nowrap", "row wrap", "row wrap-reverse",
+      "row-reverse nowrap", "row-reverse wrap", "row-reverse wrap-reverse",
+      "column nowrap", "column wrap", "column wrap-reverse",
+      "column-reverse nowrap", "column-reverse wrap", "column-reverse wrap-reverse"
+    ],
+    "flex": "display:flex;width:30px;height:30px;align-items:flex-start;align-content:flex-start;justify-content:flex-start",
+    "leaf": "display:block;flex:none;width:200px;height:200px;margin-right:-180px;margin-bottom:-180px",
+    "tree": [
+      { "parent": null, "style": "display:block;position:absolute;z-index:0;width:50px;height:50px" },
+      { "parent": 0, "style": "{flex};flex-flow:{first}" },
+      { "parent": 1, "style": "{leaf}", "child": 0 },
+      { "parent": 2, "style": "display:block;width:200px;height:200px", "child": 1 },
+      { "parent": 1, "style": "{leaf}", "child": 2 },
+      { "parent": 1, "style": "{leaf}", "child": 3 },
+      { "parent": 0, "style": "{flex};flex-flow:{second};margin-top:-20px" },
+      { "parent": 6, "style": "{leaf}", "child": 4 },
+      { "parent": 6, "style": "{flex};flex-flow:{first};flex:none;margin-right:-10px;margin-bottom:-10px" },
+      { "parent": 8, "style": "{leaf}", "child": 5 },
+      { "parent": 8, "style": "{leaf}", "child": 6 }
+    ]
+  }
+}

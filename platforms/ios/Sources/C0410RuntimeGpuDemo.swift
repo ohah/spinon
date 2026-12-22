@@ -12026,6 +12026,10 @@ private struct C124MetalPixelCase {
     let matrixID: String?
     // 한 장면에 겹친 묶음이 여럿이면 실행마다 읽을 묶음 하나를 고른다.
     let sampleIndex: Int?
+    private static let overlapColors = [
+        "flex-order-surface": ["#2866f6ff", "#2866f6ff", "#2866f6ff", "#2866f6ff", "#e5484dff"],
+        "flex-line-surface": ["#f5a623ff", "#28a745ff", "#e5484dff", "#2866f6ff", "#28a745ff"],
+    ]
 
     var isRuntimeMatrixCase: Bool { matrixID != nil }
     var requiresRecovery: Bool { matrixID == "display-none-visibility-hidden" }
@@ -12043,7 +12047,7 @@ private struct C124MetalPixelCase {
 
     var expectedRGBA: String {
 #if SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST_1
-        if let sampleIndex { return sampleIndex == 4 ? "#e5484dff" : "#2866f6ff" }
+        if let matrixID, let sampleIndex, let colors = Self.overlapColors[matrixID] { return colors[sampleIndex] }
         if matrixID == "semantic-visibility" { return "#16a085ff" }
         if matrixID == "root-visibility" { return "#cc3377ff" }
         if matrixID == "suppressed-visibility" { return "#ff8800ff" }
@@ -12062,8 +12066,8 @@ private struct C124MetalPixelCase {
         }) else { return nil }
         let fields = String(raw.dropFirst("--spinon-c124-metal-surface-readback=".count))
             .split(separator: ",", omittingEmptySubsequences: false)
-        let sampleIndex = fields.count == 3 && fields[0] == "matrix" && fields[1] == "flex-order-surface"
-            ? (0..<5).first { String($0) == fields[2] } : nil
+        let sampleIndex = fields.count == 3 && fields[0] == "matrix"
+            ? overlapColors[String(fields[1])]?.indices.first { String($0) == fields[2] } : nil
         let isRuntimeMatrixCase = sampleIndex != nil
             || fields == ["matrix", "display-none-visibility-hidden"]
             || fields == ["matrix", "multiple-hidden-leaves"]
@@ -19204,7 +19208,15 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 let paint = reportField(mutation, "paint_node_order=")
                 let status = reportField(mutation, "status=")
                 let layout = reportField(mutation, "layout=")
-                log("SPINON_C124_MULTIPLE_HIDDEN run_id=\(pixelCase.runID) status=\(status) layout=\(layout) frames=\(frames) paint=\(paint)")
+                // 통합 로그는 한 줄을 1,024바이트에서 자르므로 긴 기록은 나눠 적는다.
+                let record = Array("status=\(status) layout=\(layout) frames=\(frames) paint=\(paint)")
+                let parts = stride(from: 0, to: record.count, by: 700).map {
+                    String(record[$0..<min($0 + 700, record.count)])
+                }
+                for (index, part) in parts.enumerated() {
+                    let position = parts.count > 1 ? "part=\(index + 1)/\(parts.count) " : ""
+                    log("SPINON_C124_MULTIPLE_HIDDEN run_id=\(pixelCase.runID) \(position)\(part)")
+                }
             }
             if pixelCase.requiresRecovery {
                 let initialRevision = reportField(mutation, "document_revision=")

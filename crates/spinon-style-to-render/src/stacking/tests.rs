@@ -24,6 +24,8 @@ use crate::CurrentLayoutInputs;
 
 #[path = "tests/c12_4_display_suppression.rs"]
 mod c12_4_display_suppression;
+#[path = "tests/c12_4_flex_line_order.rs"]
+mod c12_4_flex_line_order;
 #[path = "tests/c12_4_flex_order_surface.rs"]
 mod c12_4_flex_order_surface;
 #[path = "tests/c12_4_flex_paint_order.rs"]
@@ -414,7 +416,7 @@ fn c131_clip_and_box_reservation_failures_return_their_exact_stage() {
         &[None, Some(0), Some(1)],
     );
 
-    for stage in ["paint child map", "render boxes", "scroll render metadata"] {
+    for stage in ["render boxes", "scroll render metadata"] {
         let mut injected = FaultInjectingReserve::failing_at_stage_occurrence(stage, 1);
         let error = build_runtime_render_snapshot_with_reserve(
             &input.document,
