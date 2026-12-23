@@ -289,7 +289,7 @@ fn opaque_html_background_precedes_body_background_for_canvas() {
             Some(opaque_background(171, 205, 239)),
             CssColorScheme::Light,
         ),
-        Some([18, 52, 86, 255])
+        [18, 52, 86, 255]
     );
 }
 
@@ -301,7 +301,7 @@ fn opaque_body_background_propagates_when_html_background_is_transparent() {
             Some(opaque_background(30, 140, 70)),
             CssColorScheme::Dark,
         ),
-        Some([30, 140, 70, 255])
+        [30, 140, 70, 255]
     );
 }
 
@@ -317,41 +317,40 @@ fn transparent_html_and_body_backgrounds_use_the_selected_scheme_fallback() {
                 Some(ComputedBackgroundPaint::Transparent),
                 scheme,
             ),
-            Some(expected)
+            expected
         );
         assert_eq!(
             resolve_root_html_canvas_background(ComputedBackgroundPaint::Transparent, None, scheme,),
-            Some(expected)
+            expected
         );
     }
 }
 
 #[test]
-fn partial_alpha_is_rejected_only_when_it_is_a_canvas_background_candidate() {
+fn partial_alpha_is_blended_over_the_scheme_color() {
     let partial = ComputedBackgroundPaint::Translucent(ComputedSrgbColor {
         red: 0.5,
         green: 0.25,
         blue: 0.125,
         alpha: 0.5,
     });
-    assert_eq!(
-        resolve_root_html_canvas_background(
-            opaque_background(18, 52, 86),
+    let opaque = opaque_background(18, 52, 86);
+    let transparent = ComputedBackgroundPaint::Transparent;
+    for (html, body, scheme, expected) in [
+        (opaque, Some(partial), CssColorScheme::Light, [18, 52, 86]),
+        (
+            transparent,
             Some(partial),
             CssColorScheme::Light,
+            [191, 159, 143],
         ),
-        Some([18, 52, 86, 255])
-    );
-    assert_eq!(
-        resolve_root_html_canvas_background(
-            ComputedBackgroundPaint::Transparent,
-            Some(partial),
-            CssColorScheme::Light,
-        ),
-        None
-    );
-    assert_eq!(
-        resolve_root_html_canvas_background(partial, None, CssColorScheme::Light),
-        None
-    );
+        (partial, None, CssColorScheme::Light, [191, 159, 143]),
+        (partial, Some(opaque), CssColorScheme::Dark, [73, 41, 25]),
+    ] {
+        let [red, green, blue] = expected;
+        assert_eq!(
+            resolve_root_html_canvas_background(html, body, scheme),
+            [red, green, blue, 255]
+        );
+    }
 }

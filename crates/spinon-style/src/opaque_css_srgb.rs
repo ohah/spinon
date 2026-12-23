@@ -18,7 +18,8 @@ pub enum ComputedBackgroundPaint {
     Translucent(ComputedSrgbColor),
 }
 
-/// CSS Color 4에서 sRGB로 매핑한 색과 부분 alpha입니다.
+/// 부분 alpha가 있는 sRGB 색입니다. 기본 HTML의 채널은 페이지의 바탕에 섞을 수 있도록 자르기 전의
+/// 값이며 0..1을 벗어날 수 있습니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ComputedSrgbColor {
     pub red: f32,
@@ -58,6 +59,32 @@ impl OpaqueCssSrgb {
             green: to_srgb_byte(green)?,
             blue: to_srgb_byte(blue)?,
         }))
+    }
+
+    /// 기본 HTML 화면에 칠하는 색입니다. 색 공간과 관계없이 Chrome이 화면에 칠하는 sRGB로 바꿉니다.
+    pub(crate) fn displayed_paint_from_absolute_color(
+        color: AbsoluteColor,
+    ) -> Result<ComputedBackgroundPaint, &'static str> {
+        let [red, green, blue, alpha] =
+            ComputedCssColor::from_absolute_color(color)?.unclipped_displayed_srgb();
+        // 범위를 벗어난 값은 정수로 바꾸면서 잘린다.
+        let byte = |component: f32| (component * 255.0).round() as u8;
+        Ok(if alpha == 0.0 {
+            ComputedBackgroundPaint::Transparent
+        } else if alpha == 1.0 {
+            ComputedBackgroundPaint::Opaque(Self {
+                red: byte(red),
+                green: byte(green),
+                blue: byte(blue),
+            })
+        } else {
+            ComputedBackgroundPaint::Translucent(ComputedSrgbColor {
+                red,
+                green,
+                blue,
+                alpha,
+            })
+        })
     }
 
     pub(crate) fn c19_runtime_paint_from_absolute_color(

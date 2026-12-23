@@ -56,7 +56,7 @@ pub(super) fn decoration(
         line_through,
         is_double,
         thickness,
-        color: srgb_color(style.node_id, "text-decoration-color", color)?,
+        color: srgb_color(style.node_id, color)?,
     }))
 }
 

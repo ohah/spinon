@@ -106,7 +106,6 @@ pub enum RootHtmlCanvasError {
     MissingRoot,
     MissingRootStyle,
     UnsupportedComputedColorScheme,
-    UnsupportedComputedBackgroundColor,
 }
 
 impl RootHtmlCanvasError {
@@ -119,7 +118,6 @@ impl RootHtmlCanvasError {
             Self::StaleSnapshot => -12,
             Self::MissingRoot | Self::MissingRootStyle => -11,
             Self::UnsupportedComputedColorScheme => -14,
-            Self::UnsupportedComputedBackgroundColor => -15,
         }
     }
 
@@ -133,7 +131,6 @@ impl RootHtmlCanvasError {
             Self::MissingRoot => "missing_root",
             Self::MissingRootStyle => "missing_root_style",
             Self::UnsupportedComputedColorScheme => "unsupported_computed_color_scheme",
-            Self::UnsupportedComputedBackgroundColor => "unsupported_computed_background_color",
         }
     }
 }
@@ -883,8 +880,7 @@ impl RuntimeSession {
             html_background,
             body_background,
             used_color_scheme,
-        )
-        .ok_or(RootHtmlCanvasError::UnsupportedComputedBackgroundColor)?;
+        );
 
         Ok(RootHtmlCanvasSnapshot {
             environment,

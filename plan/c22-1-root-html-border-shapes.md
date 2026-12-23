@@ -27,4 +27,4 @@
 
 - `dotted`와 `dashed`, `border-radius`, `border-image`. 계속 오류로 보고한다.
 - `hr`의 `align`, `color`, `noshade`, `size`, `width` 속성
-- 반투명한 배경색
+- 반투명한 배경색. [C19.4](c19-4-root-html-colors.md)에서 다룬다.

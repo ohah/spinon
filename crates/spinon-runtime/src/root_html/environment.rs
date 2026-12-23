@@ -1,8 +1,6 @@
 use super::{HTML_NAMESPACE, ParsedNodeKind, ParsedRootHtml};
 use spinon_core::EnvironmentRevision;
-use spinon_style::{
-    ComputedBackgroundPaint, CssColorScheme, CssMediaEnvironment, CssViewport, OpaqueCssSrgb,
-};
+use spinon_style::{ComputedBackgroundPaint, CssColorScheme, CssMediaEnvironment, CssViewport};
 
 #[cfg(test)]
 mod tests;
@@ -338,24 +336,42 @@ fn parse_color_scheme_metadata(content: &str) -> Option<ColorSchemeMetadata> {
     (metadata.light || metadata.dark).then_some(metadata)
 }
 
+/// 페이지 전체에 칠할 불투명한 색을 정합니다.
+///
+/// `html`의 배경을 쓰고, 투명하면 `body`의 배경을 씁니다. 반투명하면 색 구성표에 따른 바탕색
+/// 위에 섞습니다.
 pub(crate) fn resolve_root_html_canvas_background(
     html_background: ComputedBackgroundPaint,
     body_background: Option<ComputedBackgroundPaint>,
-    fallback_scheme: CssColorScheme,
-) -> Option<[u8; 4]> {
-    let to_rgba = |color: OpaqueCssSrgb| [color.red, color.green, color.blue, 255];
-    match html_background {
-        ComputedBackgroundPaint::Opaque(color) => Some(to_rgba(color)),
-        ComputedBackgroundPaint::Translucent(_) => None,
-        ComputedBackgroundPaint::Transparent => match body_background {
-            Some(ComputedBackgroundPaint::Opaque(color)) => Some(to_rgba(color)),
-            Some(ComputedBackgroundPaint::Translucent(_)) => None,
-            Some(ComputedBackgroundPaint::Transparent) | None => Some(match fallback_scheme {
-                CssColorScheme::Light => [255, 255, 255, 255],
-                CssColorScheme::Dark => [18, 18, 18, 255],
-            }),
-        },
-    }
+    scheme: CssColorScheme,
+) -> [u8; 4] {
+    let base: [u8; 3] = match scheme {
+        CssColorScheme::Light => [255; 3],
+        CssColorScheme::Dark => [18; 3],
+    };
+    let background = match html_background {
+        ComputedBackgroundPaint::Transparent => {
+            body_background.unwrap_or(ComputedBackgroundPaint::Transparent)
+        }
+        background => background,
+    };
+    let [red, green, blue] = match background {
+        ComputedBackgroundPaint::Transparent => base,
+        ComputedBackgroundPaint::Opaque(color) => [color.red, color.green, color.blue],
+        ComputedBackgroundPaint::Translucent(color) => {
+            let alpha = f64::from(color.alpha);
+            let mix = |channel: f32, base: u8| {
+                let mixed = f64::from(channel) * 255.0 * alpha + f64::from(base) * (1.0 - alpha);
+                mixed.round() as u8
+            };
+            [
+                mix(color.red, base[0]),
+                mix(color.green, base[1]),
+                mix(color.blue, base[2]),
+            ]
+        }
+    };
+    [red, green, blue, 255]
 }
 
 fn resolve_root_html_canvas_color_scheme(

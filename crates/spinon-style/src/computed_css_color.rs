@@ -93,6 +93,27 @@ impl ComputedCssColor {
         })
     }
 
+    /// Chrome이 sRGB 화면에 칠하는 색과 alpha입니다. 화면이 나타낼 수 없는 채널은 가까운 끝에서
+    /// 자릅니다.
+    pub fn displayed_srgb(self) -> [f32; 4] {
+        self.unclipped_displayed_srgb()
+            .map(|component| component.clamp(0.0, 1.0))
+    }
+
+    /// 채널을 자르기 전의 색입니다. 불투명한 바탕에 미리 섞을 때 씁니다.
+    ///
+    /// `rgb()`나 `hsl()`로 쓴 색의 alpha는 Chrome처럼 8비트로 반올림합니다. 반투명한 색을 겹치면
+    /// 이 차이가 쌓여서 눈에 보이는 값이 달라집니다.
+    pub(crate) fn unclipped_displayed_srgb(self) -> [f32; 4] {
+        let [red, green, blue, alpha] = self.converted_srgb;
+        let alpha = if self.legacy_syntax {
+            (alpha * 255.0).round() / 255.0
+        } else {
+            alpha
+        };
+        [red, green, blue, alpha]
+    }
+
     /// Encoded sRGB를 unorm8로 양자화할 때 채널을 범위에 맞춥니다.
     /// 이것은 gamut mapping 결과가 아니라 sRGB surface 변환 경로입니다.
     pub fn converted_srgb_clipped_rgba8(self) -> Result<[u8; 4], &'static str> {

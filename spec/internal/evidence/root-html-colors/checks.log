@@ -1,0 +1,68 @@
+C19.4 · 기본 HTML의 색
+기준 커밋 63c8e7aa2
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+259 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 129, 57, 3, 2, 3, 4, 311, 116개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+739 passed; 6 failed; 2 ignored
+실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 925
+ℹ pass 920
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+색 54가지 · 바탕 세 가지에 배경, 글자, 테두리, 밑줄로 칠한 픽셀 648개, 채널 차이 1 이하
+따로 센 색 3가지 · sRGB로 나타낼 수 없는 반투명한 색
+페이지의 배경 · 15가지, 자리 두 곳씩, 채널 차이 0.6 이하
+기기의 화면 · 글자를 뺀 모든 픽셀의 채널 차이 2 이하
+시스템 색 19가지 · 밝은 화면에서 10가지, 어두운 화면에서 8가지가 같음
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과
+범위를 벗어난 색을 자르지 않고 옮김 · 색 검사 실패
+배경만 범위 안으로 옮김 · 색, 페이지 검사 실패
+투명한 배경을 반투명한 색으로 둠 · 페이지, Canvas 검사 실패
+반투명한 배경을 불투명하게 칠함 · 색, 페이지 검사 실패
+페이지에 번진 배경을 상자에 한 번 더 칠함 · 페이지 검사 실패
+html의 배경이 있어도 body의 배경을 뺌 · 페이지 검사 실패
+어두운 페이지도 흰색 위에 섞음 · 페이지, 환경, Canvas 검사 실패
+페이지에 섞기 전에 채널을 자름 · 페이지 검사 실패
+글자의 색으로 만든 테두리를 풀지 않음 · 색 검사 실패
+기본 HTML도 정밀 합성으로 그림 · GPU 검사 실패
+투명도를 8비트로 반올림하지 않음 · 페이지 검사 실패
+모든 투명도를 8비트로 반올림함 · 페이지 검사 실패
+실험 코드는 되돌렸다.
+
+별도 사본에 주입한 오류와 root-html-colors.test.mjs의 결과
+원본 · 통과 5, 실패 0
+변경 전 Android 화면 재사용 · 실패 1
+변경 뒤 iOS 화면 재사용 · 실패 1
+다른 문서의 화면 · 실패 1
+Android 좌표 원점 변경 · 실패 1
+렌더 트리 버전 불일치 · 실패 1
+변경 뒤 기준에서 상자 하나를 뺌 · 실패 1
+색 하나를 다른 색으로 바꿈 · 실패 1
+읽은 픽셀 하나를 지움 · 실패 1
+페이지 배경 하나를 지움 · 실패 1
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, 두 앱 모두 상자 3개 제출
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

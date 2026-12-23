@@ -429,13 +429,13 @@ pub(super) fn computed_background_for_profile(
                     computed_c19_runtime_background_paint(computed, node)?
                 }
                 ComputedStyleProfile::RuntimeFlexCustomPropertiesMediaEnvironmentV1 => {
-                    computed_root_html_background_paint(computed, node)?
+                    computed_displayed_background_paint(computed, node)?
                 }
                 ComputedStyleProfile::RuntimeRootHtmlBlockPaintV1 => {
                     computed_root_html_block_background_paint(computed, node)?
                 }
                 ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
-                    computed_root_html_block_background_paint(computed, node)?
+                    computed_displayed_background_paint(computed, node)?
                 }
                 _ => computed_runtime_background_paint(computed, node)?,
             };
@@ -756,6 +756,20 @@ pub(super) fn computed_runtime_background_paint(
     }
 }
 
+/// 기본 HTML 화면과 페이지의 배경입니다. `currentColor`와 모든 색 공간, 반투명한 색을 받습니다.
+fn computed_displayed_background_paint(
+    computed: &ComputedValues,
+    node: NodeId,
+) -> Result<ComputedBackgroundPaint, CssCascadeError> {
+    let color = computed.resolve_color(&computed.clone_background_color());
+    OpaqueCssSrgb::displayed_paint_from_absolute_color(color).map_err(|reason| {
+        CssCascadeError::UnsupportedComputedBackgroundColor {
+            node,
+            reason: reason.to_owned(),
+        }
+    })
+}
+
 fn computed_root_html_background_paint(
     computed: &ComputedValues,
     node: NodeId,
@@ -910,7 +924,7 @@ pub(super) fn computed_root_html_border_paint(
         computed,
         node,
         border,
-        OpaqueCssSrgb::c19_runtime_paint_from_absolute_color,
+        OpaqueCssSrgb::displayed_paint_from_absolute_color,
         |style| match style {
             BorderStyle::Solid => Some(ComputedBorderStyle::Solid),
             BorderStyle::Double => Some(ComputedBorderStyle::Double),
@@ -955,14 +969,7 @@ fn computed_border_paint(
             style::values::computed::Color::CurrentColor if style.is_shaded() => {
                 style::color::AbsoluteColor::srgb_legacy(0xee, 0xee, 0xee, 1.0)
             }
-            style::values::computed::Color::CurrentColor => computed.clone_color(),
-            _ => {
-                return Err(CssCascadeError::UnsupportedComputedBorderColor {
-                    node,
-                    property: color_property,
-                    reason: "Stylo 계산값이 절대 색상이 아닙니다".to_owned(),
-                });
-            }
+            color => computed.resolve_color(&color),
         };
         let paint = convert_color(color).map_err(|reason| {
             CssCascadeError::UnsupportedComputedBorderColor {

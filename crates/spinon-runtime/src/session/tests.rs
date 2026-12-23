@@ -618,7 +618,7 @@ fn root_html_canvas_prefers_opaque_html_background_then_propagates_body_backgrou
 }
 
 #[test]
-fn root_html_canvas_ignores_unsupported_body_alpha_when_opaque_html_wins() {
+fn root_html_canvas_ignores_body_alpha_when_opaque_html_wins() {
     let (session, _) = RuntimeSession::new_with_root_html(
         "<!doctype html><html><head><meta name='viewport' content='width=device-width'><meta name='color-scheme' content='light dark'><style>html { background-color: rgb(18 52 86); } body { background-color: rgba(200 100 50 / 0.5); }</style></head><body>canvas</body></html>",
     )
@@ -716,36 +716,20 @@ fn root_html_canvas_recomputes_body_background_for_prefers_color_scheme() {
 }
 
 #[test]
-fn root_html_canvas_fails_closed_for_partial_alpha_and_background_images() {
-    for style in [
-        "body { background-color: rgba(200, 100, 50, 0.5); }",
-        "body { background-color: color(srgb 0.2 0.2 0.9); }",
-        "body { background-color: hsl(120 100% 25%); }",
-        "body { background-color: hwb(240 20% 10%); }",
-        "body { background-color: Canvas; }",
-        "body { background-image: linear-gradient(red, blue); }",
-    ] {
-        let source = format!(
-            "<!doctype html><html><head><meta name='viewport' content='width=device-width'><meta name='color-scheme' content='light dark'><style>{style}</style></head><body>canvas</body></html>"
-        );
-        let (session, _) = RuntimeSession::new_with_root_html(&source)
-            .expect("unsupported background style still parses as HTML");
-        let error = session
-            .resolve_root_html_canvas(
-                1170.0,
-                2532.0,
-                3.0,
-                spinon_style::CssMediaEnvironment::MOBILE,
-                Duration::from_secs(3),
-            )
-            .expect_err("unsupported paint input must not publish a Canvas color");
-        let expected = if style.contains("rgba") {
-            super::RootHtmlCanvasError::UnsupportedComputedBackgroundColor
-        } else {
-            super::RootHtmlCanvasError::CascadeFailed
-        };
-        assert_eq!(error, expected);
-    }
+fn root_html_canvas_fails_closed_for_background_images() {
+    let source = "<!doctype html><html><head><meta name='viewport' content='width=device-width'><meta name='color-scheme' content='light dark'><style>body { background-image: linear-gradient(red, blue); }</style></head><body>canvas</body></html>";
+    let (session, _) = RuntimeSession::new_with_root_html(source)
+        .expect("unsupported background style still parses as HTML");
+    let error = session
+        .resolve_root_html_canvas(
+            1170.0,
+            2532.0,
+            3.0,
+            spinon_style::CssMediaEnvironment::MOBILE,
+            Duration::from_secs(3),
+        )
+        .expect_err("unsupported paint input must not publish a Canvas color");
+    assert_eq!(error, super::RootHtmlCanvasError::CascadeFailed);
 }
 
 #[cfg(feature = "c04-12-root-html-block-paint-fixture-test")]

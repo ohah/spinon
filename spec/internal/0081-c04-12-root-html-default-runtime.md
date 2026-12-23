@@ -520,12 +520,31 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 | `groove`, `ridge` | 너비의 바깥 절반과 안쪽 절반을 각각 `inset`과 `outset`, 또는 그 반대로 칠한다. 1픽셀이면 `solid`와 같다 |
 
 - 너비는 기기의 픽셀 단위로 내림하고 적어도 1픽셀을 둔다. 배율이 2.625인 Android에서 `1px`은 2픽셀, `12px`은 31픽셀이다. 배치에도 내린 너비를 쓴다. 상자의 끝은 가장 가까운 픽셀 경계로 옮기고 반 픽셀은 오른쪽과 아래로 옮긴다. 그림과 잘린 글자의 끝도 같다.
-- 색은 불투명하거나 반투명한 sRGB를 쓴다. 반투명한 변 밑으로 상자의 배경이 비친다. 대각선이 지나는 픽셀은 두 변의 색을 넓이만큼 섞는다.
+- [색](#색)은 배경과 같은 범위를 받는다. 반투명한 변 밑으로 상자의 배경이 비친다. 대각선이 지나는 픽셀은 두 변의 색을 넓이만큼 섞는다.
 - 색을 정하지 않으면 `color`를 쓴다. `inset`, `outset`, `groove`, `ridge`는 Chrome처럼 `#9a9a9a`와 `#eeeeee`를 쓴다. `hr`은 이 색의 `1px inset` 테두리로 그린다.
 - `none`과 `hidden`의 너비는 0이다. 투명한 변도 자리를 차지한다. 직접 문단은 테두리와 안쪽 여백의 안에서 시작한다.
 - `dotted`, `dashed`, `border-image`는 지원하지 않는다. 이런 테두리가 보이면 새 장면을 게시하지 않는다.
 
 [상자 1,124개와 기기의 화면](evidence/root-html-border-shapes/README.md)에서 테두리의 픽셀을 Chrome과 비교했다. [처음 만든 단색 실선](evidence/root-html-block-borders/README.md)의 기록도 남아 있다.
+
+### 색
+
+배경과 글자, 테두리, 밑줄에 CSS Color 4의 색을 쓴다. 반투명한 색은 먼저 그린 색 위에 섞는다.
+
+```html
+<section style="padding:16px; background-color:oklch(70% .15 200)">
+  <p style="background-color:rgb(255 255 255 / .7); color:rgb(0 0 0 / .6)">물결이 잔잔합니다</p>
+</section>
+<aside style="color:#c9507a; border:6px solid currentColor; background-color:color-mix(in srgb, currentColor 20%, white)">오후에 비가 옵니다</aside>
+```
+
+- 색 이름과 16진수, `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, `color()`, `color-mix()`, 상대 색과 `currentColor`를 받는다.
+- 화면에는 sRGB로 칠한다. sRGB로 나타낼 수 없는 색은 Chrome처럼 채널마다 0과 1 사이로 자른다. 색조와 밝기를 지키도록 옮기는 CSS Color 4의 방법은 쓰지 않는다.
+- `rgb()`, `hsl()`과 16진수의 alpha는 8비트로 반올림한다. `oklch()`나 `color()`의 alpha는 그대로 쓴다.
+- `html`의 배경은 페이지 전체에 칠한다. `html`의 배경이 투명하면 `body`의 배경을 쓴다. 반투명하면 `color-scheme`의 바탕색인 흰색이나 `#121212` 위에 한 번만 칠한다.
+- `ButtonFace`나 `CanvasText` 같은 시스템 색은 스타일 엔진이 정한 값으로 칠한다. Chrome과 다른 값이 있다. 그러데이션과 배경 그림은 받지 않는다.
+
+[색 57가지와 페이지 15가지](evidence/root-html-colors/README.md)에서 칠한 픽셀을 Chrome과 비교하고 남은 차이를 정리했다.
 
 ## 실패 경계와 비지원
 

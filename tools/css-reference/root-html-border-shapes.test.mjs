@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { borderSamples, borderScales, borderWidths, cell, edgeBoxes } from './border-samples.mjs';
+import { differentPixels, loadScreens, platforms } from './device-pixels.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { contents, horizontalRuleSamples } from './horizontal-rule-samples.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
-import { decodeRgbaPng } from './read-png-rgba.mjs';
 
 const name = 'root-html-border-shapes';
 const fixture = 'tests/fixtures/css/c22/' + name;
@@ -67,43 +67,25 @@ function layout(scale) {
   return [figure, rule, paragraph, arrow, place(16, 344, 36, [2, 2, 2], 14)];
 }
 
-for (const platform of ['android', 'ios']) {
+for (const platform of Object.keys(platforms)) {
   test(platform + ' · 테두리의 픽셀이 같은 배율의 Chrome과 같다', () => {
-    const android = platform === 'android';
-    const scale = android ? 2.625 : 3;
-    const origin = android ? 128 : 186;
-    const load = path => decodeRgbaPng(read(proof + path));
+    const { scale } = platforms[platform];
+    const px = value => Math.round(value * scale);
+    const boxes = layout(scale);
+    const hidden = boxes.flatMap(({ text }) => text ? [text] : []);
     for (const state of ['initial', 'changed']) {
-      const report = JSON.parse(read(proof + state + '/' + platform + '.json'));
-      assert.equal(report.captureSha256, sha(read(proof + state + '/' + platform + '.png')));
-      assert.equal(report.scale, scale);
-      assert.deepEqual(report.origin, [0, origin]);
-      const image = load(state + '/' + platform + '.png');
-      const expected = load('chrome-' + state + (android ? '-2.625' : '') + '.png');
-      assert.deepEqual([image.width, image.height], report.screen);
-      const px = value => Math.round(value * scale);
-      const boxes = layout(scale);
-      const hidden = boxes.flatMap(({ text }) => text ? [text.map(px)] : []);
-      let compared = 0;
-      const blended = [];
-      for (let y = px(10); y < px(boxes.at(-1).box[3]); ++y) {
-        for (let x = px(10); x < px(350); ++x) {
-          if (hidden.some(([left, top, right, bottom]) => x >= left && x < right && y >= top && y < bottom)) continue;
-          const [a, b] = [image.getPixel(x, origin + y), expected.getPixel(x, y)];
-          const difference = Math.max(...[0, 1, 2].map(i => Math.abs(a[i] - b[i])));
-          ++compared;
-          if (difference > 3) blended.push([x, y, difference]);
-        }
-      }
+      const area = [10, 10, 350, boxes.at(-1).box[3]];
+      const { compared, different } = differentPixels(loadScreens(proof, platform, state), platform, area, hidden);
       // 두 색을 나누는 대각선의 픽셀만 다르다. Chrome은 이 픽셀을 네 단계로 섞는다.
       const onDiagonal = ([x, y]) => boxes.some(({ box: [left, top, right, bottom], width }) => {
         const across = Math.min(x + 1 - px(left), px(right) - x);
         const down = Math.min(y + 1 - px(top), px(bottom) - y);
         return across > 0 && down > 0 && across <= px(width) + 1 && down <= px(width) + 1;
       });
-      assert.ok(blended.every(onDiagonal), [platform, state, JSON.stringify(blended.filter(pixel => !onDiagonal(pixel)).slice(0, 5))].join(' '));
-      assert.ok(blended.length < 320 && blended.every(([, , difference]) => difference < 80),
-        [platform, state, blended.length, Math.max(...blended.map(pixel => pixel[2]))].join(' '));
+      const others = different.filter(pixel => !onDiagonal(pixel));
+      assert.deepEqual(others.slice(0, 5), [], platform + ' ' + state);
+      assert.ok(different.length < 320 && different.every(([, , difference]) => difference < 80),
+        [platform, state, different.length, Math.max(...different.map(pixel => pixel[2]))].join(' '));
       assert.ok(compared > 150_000);
     }
   });

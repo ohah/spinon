@@ -560,34 +560,13 @@ fn wgpu_readback_draws_border_corners_and_translucent_sides() {
             .with_border(border),
         ],
     )
-    .unwrap()
-    .with_page_scale_transform(2.5, 1.0)
     .unwrap();
     let [width, height] = [60_u32, 50];
     let samples: Vec<_> = (0..height)
         .flat_map(|y| (0..width).map(move |x| (x, y)))
         .collect();
-    // 글자가 있으면 GPU가 차례로 섞고, 없으면 셰이더가 앞의 화면을 읽어 섞는다.
-    let text = RuntimeRenderText::new(
-        NodeId::new(1).unwrap(),
-        scene.key(),
-        0.0,
-        0.0,
-        2.5,
-        RuntimeSrgbColor::new(0.0, 0.0, 0.0, 0.0).unwrap(),
-        CssClip::unconstrained(),
-        vec![RuntimeGlyphBitmap::new(1, 1, 0, 0, 0, 0, Arc::from([255_u8])).unwrap()],
-    )
-    .unwrap();
-    let with_text = scene
-        .with_texts_and_paint_commands(
-            vec![text],
-            vec![
-                RuntimePaintCommand::DrawBox { index: 0 },
-                RuntimePaintCommand::DrawText { index: 0 },
-            ],
-        )
-        .unwrap();
+    // 기본 HTML 화면은 GPU가 차례로 섞고, 배율이 없는 시험용 화면은 셰이더가 앞의 화면을 읽어 섞는다.
+    let root_html = scene.with_page_scale_transform(2.5, 1.0).unwrap();
     // 왼쪽 1.25와 위 2.5픽셀은 1과 3으로, 오른쪽 56.25와 아래 47.5픽셀은 56과 48로 간다.
     let outer = [1, 3, 56, 48];
     let mut expected = vec![[0.0_f64; 3]; samples.len()];
@@ -607,7 +586,7 @@ fn wgpu_readback_draws_border_corners_and_translucent_sides() {
     for rect in border.pixel_rects(outer, [2.5, 2.5]) {
         fill(rect.edges, rect.color);
     }
-    for scene in [&scene, &with_text] {
+    for scene in [&scene, &root_html] {
         let pixels = readback_runtime_scene_samples(scene, width, height, &samples).unwrap();
         for ((place, pixel), expected) in samples.iter().zip(&pixels).zip(&expected) {
             for channel in 0..3 {

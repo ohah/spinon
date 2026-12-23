@@ -210,33 +210,15 @@ pub(super) fn runtime_text_color(
             Some("color".to_owned()),
         )
     })?;
-    srgb_color(style.node_id, "color", color)
+    srgb_color(style.node_id, color)
 }
 
-/// 8비트 sRGB로 나타낼 수 있는 색만 받습니다.
+/// 화면에 칠하는 sRGB 색으로 바꿉니다.
 pub(super) fn srgb_color(
     node: NodeId,
-    name: &'static str,
     color: ComputedCssColor,
 ) -> Result<RuntimeSrgbColor, RuntimeLayoutFailure> {
-    let channels = color.gamut_mapped_srgb.map(|value| {
-        let byte = (value * 255.0).round();
-        if value.is_finite()
-            && (0.0..=1.0).contains(&value)
-            && (value * 255.0 - byte).abs() <= 0.000_01
-        {
-            Some(byte / 255.0)
-        } else {
-            None
-        }
-    });
-    let [Some(red), Some(green), Some(blue), Some(alpha)] = channels else {
-        return Err(unsupported_style(
-            node,
-            name,
-            "not representable as 8-bit sRGB",
-        ));
-    };
+    let [red, green, blue, alpha] = color.displayed_srgb();
     RuntimeSrgbColor::new(red, green, blue, alpha).map_err(|error| {
         layout_failure(
             "root_html_default_render_color_invalid",

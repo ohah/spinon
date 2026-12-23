@@ -103,6 +103,9 @@ pub fn build_runtime_render_snapshot(
     } else {
         RootHtmlOverflowClips::default()
     };
+    let canvas_owner = (styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
+        .then(|| canvas_background_owner(document, root, &styles_by_node))
+        .flatten();
     let mut boxes = Vec::with_capacity(order.paint_nodes.len());
     for node_id in order.paint_nodes {
         let frame = text_block_frames
@@ -143,11 +146,16 @@ pub fn build_runtime_render_snapshot(
         }
         let frame_css_px = CssRect::new(frame.x, frame.y, frame.width, frame.height)
             .map_err(|_| StyleRenderError::InvalidFrame(node_id))?;
-        let paint = computed_paint_to_runtime(
-            style
-                .background_paint
-                .ok_or(StyleRenderError::MissingBackgroundColor(node_id))?,
-        )?;
+        let paint = style
+            .background_paint
+            .ok_or(StyleRenderError::MissingBackgroundColor(node_id))?;
+        let paint = match paint {
+            // 페이지 전체에 이미 섞은 색을 상자에 한 번 더 섞지 않는다.
+            ComputedBackgroundPaint::Translucent(_) if canvas_owner == Some(node_id) => {
+                RuntimePaint::None
+            }
+            paint => computed_paint_to_runtime(paint)?,
+        };
         let mut render_box = RuntimeRenderBox::new(node_id, frame_css_px, paint, paint_order)
             .with_clip(clips.boxes(node_id));
         if let Some(border) = border::for_box(styles.profile, style)? {
@@ -181,6 +189,34 @@ pub fn build_runtime_render_snapshot(
     attach_root_frame(snapshot, root, output)
 }
 
+/// 배경이 페이지 전체로 번지는 요소입니다. `html`의 배경이 투명하면 `body`입니다.
+fn canvas_background_owner(
+    document: &HostDocumentSnapshot,
+    root: HostNodeHandle,
+    styles: &std::collections::BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
+) -> Option<NodeId> {
+    let is_transparent = |node: NodeId| {
+        let style = styles.get(&node);
+        style.is_none_or(|style| {
+            matches!(
+                style.background_paint,
+                None | Some(ComputedBackgroundPaint::Transparent)
+            )
+        })
+    };
+    if !is_transparent(root.id()) {
+        return Some(root.id());
+    }
+    let body = document.children(root)?.find(|child| {
+        document.node(*child).is_some_and(|node| {
+            matches!(node.kind(), spinon_core::HostNodeKind::Element(element)
+                if element.namespace() == "http://www.w3.org/1999/xhtml"
+                    && element.local_name() == "body")
+        })
+    })?;
+    Some(body.id()).filter(|body| !is_transparent(*body))
+}
+
 pub(super) fn attach_root_frame(
     snapshot: RuntimeRenderSnapshot,
     root: HostNodeHandle,
@@ -204,9 +240,16 @@ fn computed_paint_to_runtime(
             color.green,
             color.blue,
         ))),
-        ComputedBackgroundPaint::Translucent(color) => Ok(RuntimePaint::Color(
-            RuntimeSrgbColor::new(color.red, color.green, color.blue, color.alpha)?,
-        )),
+        ComputedBackgroundPaint::Translucent(color) => {
+            let [red, green, blue] =
+                [color.red, color.green, color.blue].map(|channel| channel.clamp(0.0, 1.0));
+            Ok(RuntimePaint::Color(RuntimeSrgbColor::new(
+                red,
+                green,
+                blue,
+                color.alpha,
+            )?))
+        }
     }
 }
 
