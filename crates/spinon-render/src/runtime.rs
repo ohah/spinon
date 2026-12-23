@@ -51,7 +51,7 @@ pub use scroll_input_queue::{
     RuntimeScrollInputQueueError, RuntimeScrollInputQueueEvent, RuntimeScrollMomentumPhase,
     RuntimeScrollWheelSample, RuntimeScrollWheelSource, RuntimeScrollWheelUnit,
 };
-pub use text::{RuntimeGlyphBitmap, RuntimeRenderText, RuntimeTextRect};
+pub use text::{RuntimeGlyphBitmap, RuntimeRenderText, RuntimeTextRect, snap_text_origin};
 pub use viewport::RuntimePageScaleTransform;
 
 #[cfg(test)]

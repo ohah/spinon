@@ -76,6 +76,15 @@ impl RuntimeGlyphBitmap {
     }
 }
 
+/// 글자의 원점을 표면의 픽셀 모서리에 맞춥니다. 결과의 단위는 CSS px입니다.
+///
+/// 픽셀의 가운데가 원점보다 앞서지 않는 첫 픽셀에서 시작합니다.
+pub fn snap_text_origin(origin_css_px: f64, device_scale_factor: f64) -> f64 {
+    // f32로 전달된 좌표와 화면 크기의 오차가 반 픽셀을 다음 픽셀로 넘기지 않게 한다.
+    const HALF_PIXEL_SLACK: f64 = 1.0 / 256.0;
+    (origin_css_px * device_scale_factor - 0.5 - HALF_PIXEL_SLACK).ceil() / device_scale_factor
+}
+
 /// 문단의 글자 사이에 그리는 단색 사각형입니다. 인라인 요소의 배경과 테두리에 씁니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RuntimeTextRect {

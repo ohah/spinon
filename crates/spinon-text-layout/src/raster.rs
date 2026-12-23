@@ -40,7 +40,7 @@ pub struct TextGlyphRaster {
     pub baseline_y_css_px: f32,
     /// Fractional raster phase를 적용하기 전의 baseline pixel anchor입니다.
     pub origin_x_px: i32,
-    /// Fractional raster phase를 적용하기 전의 baseline pixel anchor입니다.
+    /// 가장 가까운 픽셀에 맞춘 기준선입니다.
     pub baseline_y_px: i32,
     pub cluster_text_range: Range<usize>,
     pub sources: Vec<TextSourceRange>,

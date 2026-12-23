@@ -2,7 +2,9 @@ use std::{collections::HashMap, ops::Range, sync::Arc};
 
 use bytemuck::{Pod, Zeroable};
 use sha2::{Digest, Sha256};
-use spinon_render::{CssClip, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor};
+use spinon_render::{
+    CssClip, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor, snap_text_origin,
+};
 
 use crate::geometry::CssToSurfaceMapping;
 
@@ -499,16 +501,14 @@ impl QuadClip {
 /// 글자 원점을 표면의 픽셀 모서리에 맞춥니다.
 ///
 /// 글자 모양은 표면과 같은 배율로 미리 그려 둔다. 원점이 반 픽셀에 걸리면 픽셀 중심이 두 texel의
-/// 경계에 놓여 옆 글자의 줄을 읽거나 한 줄을 빠뜨린다. 상자의 모서리와 같이 픽셀 중심이 원점보다
-/// 앞서지 않는 첫 픽셀에서 시작한다. 배율이 다른 확대 화면에서는 원점을 그대로 둔다.
+/// 경계에 놓여 옆 글자의 줄을 읽거나 한 줄을 빠뜨린다. 배율이 다른 확대 화면에서는 원점을 그대로
+/// 둔다.
 fn snap_origin(origin_css_px: f64, raster_scale: f64, surface_scale: f64) -> f64 {
     const SAME_SCALE: f64 = 1.0e-4;
-    // f32로 전달된 좌표와 화면 크기의 오차가 반 픽셀을 다음 픽셀로 넘기지 않게 한다.
-    const HALF_PIXEL_SLACK: f64 = 1.0 / 256.0;
     if (surface_scale / raster_scale - 1.0).abs() > SAME_SCALE {
         return origin_css_px;
     }
-    (origin_css_px * surface_scale - 0.5 - HALF_PIXEL_SLACK).ceil() / surface_scale
+    snap_text_origin(origin_css_px, surface_scale)
 }
 
 fn srgb_to_linear(encoded: f32) -> f32 {

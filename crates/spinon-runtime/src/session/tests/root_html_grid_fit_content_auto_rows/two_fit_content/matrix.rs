@@ -251,7 +251,7 @@ fn parsed_root_html_two_fit_content_row_spans_match_all_3840_chrome_scenes() {
                     .iter()
                     .position(|(actual_glyphs, actual_y, actual_lines)| {
                         *actual_glyphs == glyph_count
-                            && (*actual_y - origin_y).abs() <= 0.01
+                            && *actual_y == text_origin_px(origin_y)
                             && *actual_lines == line_count
                     });
             assert!(

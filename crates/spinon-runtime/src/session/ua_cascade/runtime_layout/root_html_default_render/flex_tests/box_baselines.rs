@@ -66,7 +66,19 @@ pub(super) fn render(
     super::super::Input,
     RuntimeRenderSnapshot,
 ) {
-    let (doc, root, styles, mut input) = prepared_html(html, 780.);
+    render_at_height(html, 780.)
+}
+
+/// [`render`]와 같고 화면의 높이만 다르다.
+pub(super) fn render_at_height(
+    html: &str,
+    height: f32,
+) -> (
+    Arc<HostDocumentSnapshot>,
+    super::super::Input,
+    RuntimeRenderSnapshot,
+) {
+    let (doc, root, styles, mut input) = prepared_html(html, height);
     use_korean_fallback(&mut input);
     let viewport = styles.viewport;
     let out = spinon_style_to_layout::compute_root_html_layout_with_resources(
@@ -140,7 +152,10 @@ pub(super) fn compare_states(
                 .flatten()
                 .copied()
                 .collect();
-            let (baselines, expected) = (sorted(baselines), numbers(&sample["baselines"]));
+            // Chrome은 기준선을 가장 가까운 픽셀에 맞춰 글자를 그린다.
+            let expected = numbers(&sample["baselines"]).into_iter();
+            let expected = sorted(expected.map(|y| (y + 0.5).floor()).collect());
+            let baselines = sorted(baselines);
             assert!(
                 near(&baselines, &expected),
                 "{state} {index} {expected:?} -> {baselines:?}"

@@ -99,11 +99,8 @@ pub(super) fn compare_track_cases(
                 .into_iter()
                 .zip(lines)
                 {
-                    let y = text.origin_y_css_px() + glyph.baseline_y_px() as f32;
-                    assert!(
-                        (y - value.as_f64().unwrap() as f32).abs() <= 1. / 64.,
-                        "case {i} {count} {y} {value}"
-                    );
+                    let label = format!("case {i} {count}");
+                    super::assert_glyph_baseline(text, glyph, value, &label);
                 }
             }
             count += 1;

@@ -418,8 +418,10 @@ fn parsed_root_html_positional_and_distributed_align_content_match_geometry() {
                 }
             }
             for (index, text) in scene.texts().iter().enumerate() {
-                assert!(
-                    (text.origin_y_css_px() - expected_y[index + 1]).abs() <= 1.0 / 32.0,
+                let expected = f64::from(expected_y[index + 1]);
+                assert_eq!(
+                    f64::from(text.origin_y_css_px()),
+                    spinon_render::snap_text_origin(expected, 1.0),
                     "align-content:{value}, row-gap:{row_gap}px: text glyph origin should follow its item"
                 );
                 assert_eq!(text.source().style_revision(), completed.key.style_revision);

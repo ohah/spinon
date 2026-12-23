@@ -175,6 +175,11 @@ fn computed_track(value: &str) -> ComputedCssGridTrackSize {
     }
 }
 
+/// 배율이 1인 화면에서 문단의 원점을 맞추는 픽셀이다.
+fn text_origin_px(origin: f32) -> f32 {
+    spinon_render::snap_text_origin(f64::from(origin), 1.0) as f32
+}
+
 fn payload_text_descriptors(
     render: &spinon_render::RuntimeRenderSnapshot,
 ) -> Vec<(usize, f32, usize)> {

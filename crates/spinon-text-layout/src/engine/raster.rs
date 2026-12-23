@@ -13,6 +13,8 @@ use super::TextLayoutEngine;
 
 const MAX_DEVICE_SCALE_FACTOR: f32 = 64.0;
 const MAX_GLYPH_SIZE_PX: f32 = 512.0;
+/// 반 픽셀을 아래로 맞춥니다. 1/256은 f32로 더한 좌표의 오차가 반 픽셀을 위로 넘기지 않게 합니다.
+const HALF_PIXEL_UP: f32 = 0.5 + 1.0 / 256.0;
 const MAX_GLYPH_BITMAP_BYTES: usize = 16 * 1024 * 1024;
 const MAX_GLYPH_SNAPSHOT_BYTES: usize = 64 * 1024 * 1024;
 const RASTER_SOURCES: &[Source] = &[
@@ -110,11 +112,10 @@ impl TextLayoutEngine {
                 let physical_x = glyph.x * device_scale_factor;
                 let physical_baseline_y = glyph.y * device_scale_factor;
                 let origin_x_px = pixel_anchor(physical_x, layout.paragraph)?;
-                let baseline_y_px = pixel_anchor(physical_baseline_y, layout.paragraph)?;
-                let offset = Vector::new(
-                    physical_x - physical_x.floor(),
-                    -(physical_baseline_y - physical_baseline_y.floor()),
-                );
+                // 가로는 픽셀 사이의 자리까지 살려 그리고, 기준선은 가장 가까운 픽셀에 맞춘다.
+                let baseline_y_px =
+                    pixel_anchor(physical_baseline_y + HALF_PIXEL_UP, layout.paragraph)?;
+                let offset = Vector::new(physical_x - physical_x.floor(), 0.0);
                 let mut renderer = Render::new(RASTER_SOURCES);
                 renderer.format(Format::Alpha).offset(offset);
                 if run.synthesis_embolden {

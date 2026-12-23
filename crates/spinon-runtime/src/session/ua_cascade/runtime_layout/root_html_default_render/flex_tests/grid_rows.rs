@@ -54,11 +54,7 @@ pub(super) fn compare_row_sizes(html: &str, json: &str, target: &str, steps: [(&
                 .into_iter()
                 .zip(lines)
                 {
-                    let y = text.origin_y_css_px() + glyph.baseline_y_px() as f32;
-                    assert!(
-                        (y - line.as_f64().unwrap() as f32).abs() <= 1. / 64.,
-                        "{key} {i} {y} vs {line}"
-                    );
+                    super::assert_glyph_baseline(text, glyph, line, &format!("{key} {i}"));
                 }
             }
         }

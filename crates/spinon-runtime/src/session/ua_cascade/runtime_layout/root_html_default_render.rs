@@ -7,6 +7,7 @@ use spinon_layout::{
 };
 use spinon_render::{
     CssRect, RuntimeGlyphBitmap, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
+    snap_text_origin,
 };
 use spinon_style::ComputedStyleSnapshot;
 
@@ -298,7 +299,15 @@ pub(super) fn attach(
     }
 
     let mut texts = BTreeMap::new();
-    for paragraph in paragraphs {
+    let scale = f64::from(input.device_scale_factor);
+    for mut paragraph in paragraphs {
+        // 문단의 원점은 렌더러가 글자를 놓는 픽셀에 맞춘다. 그 차이를 더해 원래 자리를 지킨다.
+        for (origin, offset) in paragraph.origin.iter_mut().zip(&mut paragraph.offset) {
+            let exact = f64::from(*origin);
+            let snapped = snap_text_origin(exact, scale);
+            *origin = snapped as f32;
+            *offset += (exact - snapped) as f32;
+        }
         let Paragraph { owner, text, .. } = paragraph;
         let fallback_color = style_colors.get(&owner).copied().ok_or_else(|| {
             layout_failure(

@@ -63,6 +63,11 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 - 텍스트 노드에 낱말이 둘 이상 있고 줄을 나눌 수 있는 자리에서 끝나면, 최소 내용 너비를 구할 때 끝나는 여백을 마지막 낱말이 아니라 가장 긴 낱말에 더한다. 시작하는 여백이 붙은 첫 낱말은 따로 잰다.
 - 요소마다 스타일을 겹쳐서 `TreeBuilder`에 넣는다. 글자 없이 다른 요소만 감싼 요소의 `line-height`도 줄 높이에 들어간다.
 
+## 줄이 놓이는 자리
+
+- 줄은 `line-height`의 소수점까지 그대로 쌓는다. 줄이 시작하는 자리를 정수로 맞추지 않는다. 글자를 그릴 때만 [기준선을 픽셀에 맞춘다](0072-c15-3-wgpu-glyph-paint.md).
+- 기본 HTML은 Chrome처럼 줄 높이를 1/64px 단위로 바꾼다. 글자 크기의 배수로 쓴 높이는 나머지를 버리고 길이나 백분율로 쓴 높이는 반올림한다. [조건 972개](evidence/line-positions/README.md)에서 글자가 덮는 픽셀을 Chrome과 비교했다.
+
 ## 줄을 나누는 자리
 
 Parley 0.12는 ICU4X의 UAX #14 자료로 줄을 나눌 자리를 찾는다. Chrome 159와 결과가 다른 글자 쌍이 있어 `TextLayoutEngine`이 `set_line_break_override`로 고친다. `word-break`도 여기에서 처리하므로 Parley의 `WordBreak` 속성은 쓰지 않는다.

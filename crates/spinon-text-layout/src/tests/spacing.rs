@@ -1,5 +1,31 @@
 use super::*;
 
+#[test]
+fn lines_stack_by_their_exact_height() {
+    let mut input = paragraph(
+        "XX XX XX XX",
+        "Ahem",
+        10.0,
+        13.25,
+        WhiteSpaceMode::Normal,
+        WordBreakMode::Normal,
+    );
+    input.sources[0].inline_ancestors = vec![node(9)];
+    let layout = engine().layout_paragraph(&input, 20.0).unwrap();
+    let tops: Vec<_> = layout.lines.iter().map(|line| line.line_top).collect();
+    assert_eq!(tops, [0.0, 13.25, 26.5, 39.75]);
+    // 글자와 요소의 상자도 줄과 함께 움직인다.
+    for (run, top) in layout.runs.iter().zip(&tops) {
+        assert_eq!(run.baseline, top + 9.0);
+        assert_eq!(run.glyphs[0].y, top + 9.0);
+    }
+    for (item, top) in layout.inline_boxes.iter().zip(&tops) {
+        assert_eq!(item.rect.y, top + 1.0);
+    }
+    assert_eq!(layout.inline_boxes.len(), 4);
+    assert_eq!(layout.height, 53.0);
+}
+
 /// 너비가 10px인 글자로 줄 끝의 간격과 백분율 들여쓰기를 확인합니다.
 fn spaced(text: &str) -> ParagraphInput {
     let mut input = paragraph(

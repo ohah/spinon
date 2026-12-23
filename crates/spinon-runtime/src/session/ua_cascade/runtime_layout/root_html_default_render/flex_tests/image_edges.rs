@@ -201,17 +201,14 @@ fn image_edges_match_grid_empty_hidden_and_fractional_chrome_frames() {
             |name: &str| -> [f32; 4] { serde_json::from_value(expected[name][i].clone()).unwrap() };
         let frame = b.frame_css_px();
         assert_eq!(rect(frame), coords("frames"), "상자 {i}");
-        if let Some(y) = expected["baselines"][i].as_f64() {
+        let baseline = &expected["baselines"][i];
+        if baseline.is_number() {
             let text = scene
                 .texts()
                 .iter()
                 .find(|t| t.node_id() == b.node_id())
                 .unwrap();
-            assert_eq!(
-                text.origin_y_css_px() + text.glyphs()[0].baseline_y_px() as f32,
-                y as f32,
-                "글자 {i}"
-            );
+            super::assert_glyph_baseline(text, &text.glyphs()[0], baseline, &format!("글자 {i}"));
         }
         if !expected["contents"][i].is_null() {
             let image = scene.images().iter().find(|im| im.node_id() == b.node_id());

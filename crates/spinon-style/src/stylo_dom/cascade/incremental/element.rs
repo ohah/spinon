@@ -280,6 +280,11 @@ pub(super) fn computed_element_output(
                 ),
             )
         });
+    if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+        && let Some(line_height) = line_height_in_layout_units(computed, font_size_css_px)
+    {
+        computed_properties.insert("line-height".to_owned(), format!("{line_height}px"));
+    }
     for (name, width) in [
         ("border-top-width", layout_border.top),
         ("border-right-width", layout_border.right),
@@ -324,6 +329,23 @@ pub(super) fn computed_element_output(
         computed_color,
         computed_background_color,
     })
+}
+
+/// 줄 높이를 Chrome이 배치에 쓰는 1/64px 단위로 바꿉니다. `normal`이면 `None`입니다.
+///
+/// Chrome은 글자 크기의 배수로 쓴 높이는 이 단위보다 작은 부분을 버리고, 길이나 백분율로 쓴 높이는
+/// 반올림합니다. 줄이 많아지면 이 차이가 쌓여서 글자를 그리는 픽셀이 달라집니다.
+fn line_height_in_layout_units(computed: &ComputedValues, font_size_css_px: f32) -> Option<f32> {
+    use style::values::computed::LineHeight;
+
+    const UNITS_PER_PX: f32 = 64.0;
+    match computed.clone_line_height() {
+        LineHeight::Normal => None,
+        LineHeight::Number(factor) => {
+            Some((factor.0 * font_size_css_px * UNITS_PER_PX).floor() / UNITS_PER_PX)
+        }
+        LineHeight::Length(length) => Some((length.0.px() * UNITS_PER_PX).round() / UNITS_PER_PX),
+    }
 }
 
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]

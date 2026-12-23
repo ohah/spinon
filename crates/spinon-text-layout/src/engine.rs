@@ -203,8 +203,13 @@ impl TextLayoutEngine {
         let mut fragments = BTreeMap::<(NodeId, usize), TextRect>::new();
         let mut inline_boxes = Vec::new();
         let line_count = layout.lines().len() - usize::from(trailing_empty_line.is_some());
+        let mut next_line_top = 0.0_f64;
         for (line_index, line) in layout.lines().take(line_count).enumerate() {
             let metrics = line.metrics();
+            // Parley는 줄이 시작하는 자리를 정수로 맞춘다. CSS의 줄은 높이의 소수점까지 쌓인다.
+            let line_top = next_line_top as f32;
+            let line_shift = line_top - metrics.block_min_coord;
+            next_line_top += f64::from(metrics.line_height);
             let text_range = line.text_range();
             let line_ends_with_soft_hyphen = valid_text_range(&text_range, &normalized.text)
                 && normalized.text[..text_range.end].ends_with('\u{00ad}');
@@ -260,9 +265,9 @@ impl TextLayoutEngine {
                 hanging_advance: metrics.hanging_advance,
                 visible_x,
                 visible_width,
-                line_top: metrics.block_min_coord,
+                line_top,
                 line_height: metrics.line_height,
-                baseline: metrics.baseline,
+                baseline: metrics.baseline + line_shift,
             });
 
             let first_run = runs.len();
@@ -309,7 +314,7 @@ impl TextLayoutEngine {
                             ..run_style.clone()
                         };
                         let synthesis = run.synthesis();
-                        let run_baseline = glyph_run.baseline();
+                        let run_baseline = glyph_run.baseline() + line_shift;
                         let run_box_ascent = run_styles::run_box_ascent(
                             &resolved_run_style,
                             font_metrics.ascent,
@@ -327,6 +332,7 @@ impl TextLayoutEngine {
                                 .cluster(start)
                                 .ok_or(TextLayoutError::InvalidGlyphLayout(input.node))?
                                 .shift;
+                            glyph.y += line_shift;
                         }
                         runs.push(TextRun {
                             line_index,
@@ -431,7 +437,7 @@ impl TextLayoutEngine {
                         }
                         let rect = TextRect {
                             x: positioned.x + placed.shift_at(positioned.x),
-                            y: positioned.y,
+                            y: positioned.y + line_shift,
                             width: positioned.width,
                             height: positioned.height,
                         };
@@ -445,8 +451,9 @@ impl TextLayoutEngine {
             for item in placed.boxes {
                 let range = &inline_ranges[item.range];
                 let (ascent, descent) = owner_metrics[item.range];
-                let top = metrics.baseline - ascent - range.style.block_start();
-                let bottom = metrics.baseline + descent + range.style.block_end();
+                let baseline = metrics.baseline + line_shift;
+                let top = baseline - ascent - range.style.block_start();
+                let bottom = baseline + descent + range.style.block_end();
                 let rect = TextRect {
                     x: item.left,
                     y: top,

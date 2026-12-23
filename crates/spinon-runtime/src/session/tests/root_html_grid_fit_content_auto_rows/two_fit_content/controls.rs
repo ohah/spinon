@@ -127,7 +127,7 @@ fn parsed_root_html_two_fit_content_preserves_min_content_floor_above_both_caps(
             .iter()
             .position(|(actual_glyphs, actual_y, actual_lines)| {
                 *actual_glyphs == glyph_count
-                    && (*actual_y - origin_y).abs() <= 0.01
+                    && *actual_y == text_origin_px(origin_y)
                     && *actual_lines == line_count
             });
         assert!(

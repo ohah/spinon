@@ -56,6 +56,8 @@ mod inline_width;
 mod intrinsic_height;
 #[path = "flex_tests/intrinsic_width.rs"]
 mod intrinsic_width;
+#[path = "flex_tests/line_positions.rs"]
+mod line_positions;
 #[path = "flex_tests/nested.rs"]
 mod nested;
 #[path = "flex_tests/overflow_clip.rs"]
@@ -190,6 +192,20 @@ fn scene_with_height(source: &str, height_css_px: f32) -> spinon_render::Runtime
         CurrentLayoutInputs::for_host_document(&snapshot, StyleRevision::INITIAL, viewport);
     let scene = build_runtime_render_snapshot(&snapshot, root, &output, current).unwrap();
     super::attach(&snapshot, root, &output, &input, None, scene).unwrap()
+}
+
+/// 글자를 그리는 기준선이 Chrome과 같은 픽셀인지 확인한다. 화면의 배율은 1이다.
+///
+/// Chrome은 소수점이 있는 기준선을 가장 가까운 픽셀에 맞추고, 반 픽셀은 아래로 맞춘다.
+fn assert_glyph_baseline(
+    text: &spinon_render::RuntimeRenderText,
+    glyph: &spinon_render::RuntimeGlyphBitmap,
+    expected: &serde_json::Value,
+    label: &str,
+) {
+    let actual = f64::from(text.origin_y_css_px()) + f64::from(glyph.baseline_y_px());
+    let pixel = (expected.as_f64().unwrap() + 0.5).floor();
+    assert_eq!(actual, pixel, "{label} {expected}");
 }
 
 /// 장면의 상자는 그리는 순서로 들어 있다. Chrome 기준과 비교할 때는 문서 순서로 늘어놓는다.

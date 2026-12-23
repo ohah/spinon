@@ -212,7 +212,7 @@ fn ahem_raster_dimensions_scale_in_physical_pixels_but_keep_css_positions() {
         );
         assert_eq!(
             three.glyphs[index].baseline_y_px,
-            (three.glyphs[index].baseline_y_css_px * three.device_scale_factor).floor() as i32
+            (three.glyphs[index].baseline_y_css_px * three.device_scale_factor).round() as i32
         );
         assert!(one_bitmap.pixels.iter().all(|coverage| *coverage == 255));
         assert!(two_bitmap.pixels.iter().all(|coverage| *coverage == 255));
@@ -221,17 +221,20 @@ fn ahem_raster_dimensions_scale_in_physical_pixels_but_keep_css_positions() {
 
     let mut fractional_layout = layout.clone();
     fractional_layout.runs[0].glyphs[0].x = 0.25;
-    fractional_layout.runs[0].glyphs[0].y += 0.25;
-    let fractional = engine.rasterize_glyphs(&fractional_layout, 1.0).unwrap();
-    let phased_glyph = &fractional.glyphs[0];
-    let phased_bitmap = phased_glyph.bitmap.as_ref().unwrap();
-    assert_eq!(phased_glyph.origin_x_px, 0);
-    assert_eq!(
-        phased_glyph.baseline_y_px,
-        (phased_glyph.baseline_y_css_px.floor()) as i32
-    );
-    assert_eq!((phased_bitmap.width_px, phased_bitmap.height_px), (11, 11));
-    assert!(phased_bitmap.pixels.iter().any(|coverage| *coverage < 255));
+    let baseline = layout.runs[0].glyphs[0].y;
+    // 가로는 픽셀 사이의 자리를 지키고, 기준선은 가장 가까운 픽셀에 맞춘다. 반 픽셀은 아래로 간다.
+    for (fraction, moved) in [(0.25, 0), (0.49, 0), (0.499_999_5, 1), (0.5, 1), (0.75, 1)] {
+        fractional_layout.runs[0].glyphs[0].y = baseline + fraction;
+        let fractional = engine.rasterize_glyphs(&fractional_layout, 1.0).unwrap();
+        let glyph = &fractional.glyphs[0];
+        let bitmap = glyph.bitmap.as_ref().unwrap();
+        assert_eq!(glyph.origin_x_px, 0);
+        assert_eq!(glyph.baseline_y_px, baseline as i32 + moved, "{fraction}");
+        assert_eq!((bitmap.width_px, bitmap.height_px), (11, 10));
+        let row = &bitmap.pixels[..11];
+        assert!(bitmap.pixels.chunks(11).all(|other| other == row));
+        assert!(row[0] < 255 && row[1] == 255 && row[10] < 255);
+    }
 }
 
 #[test]
