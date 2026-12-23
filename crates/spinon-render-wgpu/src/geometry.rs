@@ -74,6 +74,19 @@ impl CssToSurfaceMapping {
         )
     }
 
+    /// CSS 1px이 차지하는 표면 픽셀 수를 가로와 세로로 반환합니다.
+    pub(crate) fn surface_px_per_css(self) -> (f64, f64) {
+        self.physical_scale.map_or_else(
+            || {
+                (
+                    f64::from(self.surface_width) / f64::from(self.viewport.width()),
+                    f64::from(self.surface_height) / f64::from(self.viewport.height()),
+                )
+            },
+            |scale| (f64::from(scale), f64::from(scale)),
+        )
+    }
+
     pub(crate) fn x_to_ndc(self, css: f32) -> Result<f32, String> {
         let ndc = if let Some(scale) = self.physical_scale {
             (-1.0 + 2.0 * f64::from(css) * f64::from(scale) / f64::from(self.surface_width)) as f32

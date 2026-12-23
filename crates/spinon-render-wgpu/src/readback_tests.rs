@@ -340,3 +340,105 @@ fn wgpu_readback_composites_glyph_masks_inside_an_opacity_group() {
     assert_eq!(pixels[3], [64, 16, 0, 255]);
     assert_eq!(pixels[4], [0, 0, 0, 255]);
 }
+
+#[test]
+fn glyphs_keep_every_row_and_column_at_half_pixel_origins() {
+    let document = HostDocument::new().unwrap().snapshot();
+    let key = RuntimeRenderKey::new(
+        document.generation(),
+        document.document_revision(),
+        document.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    );
+    let node = NodeId::new(1).unwrap();
+    // Android 기기의 배율 2.625에서는 4의 배수가 아닌 CSS 좌표가 반 픽셀에 자주 걸린다.
+    let scale = 2.625_f32;
+    let (width, height) = (1080_u32, 420_u32);
+    let base = RuntimeRenderSnapshot::new(
+        key,
+        CssSize::new(width as f32 / scale, height as f32 / scale).unwrap(),
+        vec![RuntimeRenderBox::new(
+            node,
+            CssRect::new(0.0, 0.0, 400.0, 160.0).unwrap(),
+            RuntimePaint::None,
+            0,
+        )],
+    )
+    .unwrap();
+    // 첫 줄·끝줄·왼쪽 열·오른쪽 열의 농도가 서로 달라 한 픽셀만 어긋나도 드러난다.
+    let side = 8_u32;
+    let coverage = |row: u32, column: u32| (20 + row * 24 + column * 3) as u8;
+    let mask: Arc<[u8]> = (0..side * side)
+        .map(|index| coverage(index / side, index % side))
+        .collect();
+    let columns = 12;
+    let rows = 5;
+    let glyphs = (0..columns * rows)
+        .map(|index| {
+            RuntimeGlyphBitmap::new(
+                side,
+                side,
+                index % columns * 10,
+                index / columns * 10,
+                0,
+                0,
+                Arc::clone(&mask),
+            )
+            .unwrap()
+        })
+        .collect::<Vec<_>>();
+    for origin in [
+        4.0_f32, 20.0, 36.0, 52.0, 68.0, 84.0, 100.0, 12.4, 33.3, 77.7,
+    ] {
+        let text = RuntimeRenderText::new(
+            node,
+            base.key(),
+            origin,
+            origin,
+            scale,
+            RuntimeSrgbColor::new(1.0, 1.0, 1.0, 1.0).unwrap(),
+            CssClip::unconstrained(),
+            glyphs.clone(),
+        )
+        .unwrap();
+        let scene = base
+            .clone()
+            .with_texts_and_paint_commands(
+                vec![text],
+                vec![
+                    RuntimePaintCommand::DrawBox { index: 0 },
+                    RuntimePaintCommand::DrawText { index: 0 },
+                ],
+            )
+            .unwrap();
+        // 상자의 모서리와 같이 픽셀 중심이 모서리보다 앞서지 않는 첫 픽셀에서 시작한다.
+        let start = (origin * scale - 0.5).ceil() as u32;
+        let mut points = Vec::new();
+        let mut expected = Vec::new();
+        for index in 0..(columns * rows) as u32 {
+            let left = start + index % columns as u32 * 10;
+            let top = start + index / columns as u32 * 10;
+            for row in 0..10 {
+                for column in 0..10 {
+                    points.push((left + column, top + row));
+                    let value = if row < side && column < side {
+                        coverage(row, column)
+                    } else {
+                        0
+                    };
+                    expected.push([value, value, value, 255]);
+                }
+            }
+        }
+        let pixels = readback_runtime_scene_samples(&scene, width, height, &points).unwrap();
+        let wrong = pixels
+            .iter()
+            .zip(&expected)
+            .zip(&points)
+            .filter(|((actual, expected), _)| actual != expected)
+            .take(4)
+            .collect::<Vec<_>>();
+        assert!(wrong.is_empty(), "{origin}: {wrong:?}");
+    }
+}

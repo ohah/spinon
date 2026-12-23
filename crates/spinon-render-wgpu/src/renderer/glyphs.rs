@@ -330,6 +330,9 @@ fn append_text_vertices(
     encode_srgb_color: bool,
 ) -> Result<(), String> {
     let scale = f64::from(text.device_scale_factor());
+    let (scale_x, scale_y) = mapping.surface_px_per_css();
+    let origin_x = snap_origin(f64::from(text.origin_x_css_px()), scale, scale_x);
+    let origin_y = snap_origin(f64::from(text.origin_y_css_px()), scale, scale_y);
     let clip = text.clip_css_px();
     let encode = |channel| {
         if encode_srgb_color {
@@ -346,8 +349,8 @@ fn append_text_vertices(
     {
         let left_px = i64::from(glyph.origin_x_px()) + i64::from(glyph.left_px());
         let top_px = i64::from(glyph.baseline_y_px()) + i64::from(glyph.top_px());
-        let left = f64::from(text.origin_x_css_px()) + left_px as f64 / scale;
-        let top = f64::from(text.origin_y_css_px()) + top_px as f64 / scale;
+        let left = origin_x + left_px as f64 / scale;
+        let top = origin_y + top_px as f64 / scale;
         let width = f64::from(glyph.width_px()) / scale;
         let height = f64::from(glyph.height_px()) / scale;
         let right = left + width;
@@ -428,6 +431,21 @@ fn append_text_vertices(
         ]);
     }
     Ok(())
+}
+
+/// 글자 원점을 표면의 픽셀 모서리에 맞춥니다.
+///
+/// 글자 모양은 표면과 같은 배율로 미리 그려 둔다. 원점이 반 픽셀에 걸리면 픽셀 중심이 두 texel의
+/// 경계에 놓여 옆 글자의 줄을 읽거나 한 줄을 빠뜨린다. 상자의 모서리와 같이 픽셀 중심이 원점보다
+/// 앞서지 않는 첫 픽셀에서 시작한다. 배율이 다른 확대 화면에서는 원점을 그대로 둔다.
+fn snap_origin(origin_css_px: f64, raster_scale: f64, surface_scale: f64) -> f64 {
+    const SAME_SCALE: f64 = 1.0e-4;
+    // f32로 전달된 좌표와 화면 크기의 오차가 반 픽셀을 다음 픽셀로 넘기지 않게 한다.
+    const HALF_PIXEL_SLACK: f64 = 1.0 / 256.0;
+    if (surface_scale / raster_scale - 1.0).abs() > SAME_SCALE {
+        return origin_css_px;
+    }
+    (origin_css_px * surface_scale - 0.5 - HALF_PIXEL_SLACK).ceil() / surface_scale
 }
 
 fn srgb_to_linear(encoded: f32) -> f32 {
