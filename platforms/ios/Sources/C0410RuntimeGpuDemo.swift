@@ -3717,13 +3717,13 @@ private func c114AnonymousNewlineTextIntrinsicInputsMatch(
     case "anonymous-break-spaces-min-content":
         expected = (60, 10, 30, 20, "BreakSpaces", [(2, "XX  XX")])
     case "anonymous-break-spaces-soft-wrap-25":
-        expected = (60, 10, 25, 20, "BreakSpaces", [(2, "XX  XX")])
+        expected = (60, 10, 30, 20, "BreakSpaces", [(2, "XX  XX")])
     case "anonymous-break-spaces-forced-break-max-content":
         expected = (40, 20, 40, 20, "BreakSpaces", [(2, "XX  \nXX")])
     case "anonymous-break-spaces-forced-break-min-content":
         expected = (40, 20, 30, 30, "BreakSpaces", [(2, "XX  \nXX")])
     case "anonymous-break-spaces-trailing-soft-wrap-25":
-        expected = (40, 10, 25, 20, "BreakSpaces", [(2, "XX  ")])
+        expected = (40, 10, 30, 20, "BreakSpaces", [(2, "XX  ")])
     case "anonymous-break-spaces-trailing-max-content":
         expected = (40, 10, 40, 10, "BreakSpaces", [(2, "XX  ")])
     default:

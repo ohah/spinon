@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; gap:8px; width:304px; margin-bottom:12px; }
+    .card { box-sizing:border-box; display:block; font-family:sans-serif; font-size:16px; font-weight:400; line-height:24px; color:#142a46; padding:0; background-color:#a7d6ff; }
+    .label { box-sizing:border-box; font-family:sans-serif; font-size:16px; line-height:24px; color:#142a46; background-color:#a7d6ff; }
+    .part { background-color:#90dbc7; }
+    .mark { background-color:#ffad52; }
+    .text { width:304px; margin-bottom:12px; overflow:hidden; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="label text" id="title" style="width:144px;height:72px;overflow-wrap:normal">https://spinon.dev/docs/layout/wrapping</div>
+  <div class="label text part" style="height:48px;word-break:keep-all">낱말 가운데에서 줄을 바꾸지 않으면 조사와 어미가 다음 줄로 떨어지지 않는다.</div>
+  <div class="row"><div class="label" style="width:96px;height:72px;word-break:keep-all;overflow-wrap:anywhere">띄어쓰기없이길게쓴낱말</div><div class="label part" style="width:96px;height:72px;word-break:break-all">break all words</div><div class="label mark" style="width:96px;height:72px;overflow:hidden;white-space:nowrap">한 줄로 두면 넘친다</div></div>
+  <div class="label text" style="height:72px;white-space:pre-wrap">이름    수량
+사과       2
+포도      12</div>
+  <div class="row"><div class="label" style="flex:1;height:72px;overflow-wrap:anywhere">spinon-layout-wrapping-example</div><div class="label mark" style="flex:none;width:72px;height:72px;text-align:center">받기</div></div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

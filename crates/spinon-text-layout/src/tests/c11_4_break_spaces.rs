@@ -26,10 +26,10 @@ fn break_spaces_preserves_each_space_for_min_and_max_content() {
     assert_eq!(sizes.min_content_height(), 20.0);
     assert_eq!(sizes.max_content_height(), 10.0);
 
-    let layout = engine.layout_paragraph(&input, 25.0).unwrap();
+    let layout = engine.layout_paragraph(&input, 30.0).unwrap();
     assert_eq!(layout.text, "XX  XX");
     assert_eq!(layout.lines.len(), 2);
-    assert_eq!(layout.available_width, 25.0);
+    assert_eq!(layout.available_width, 30.0);
     close_to(layout.width, 30.0);
     close_to(layout.lines[0].advance, 30.0);
     close_to(layout.lines[0].hanging_advance, 0.0);

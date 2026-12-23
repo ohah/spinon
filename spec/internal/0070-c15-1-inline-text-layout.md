@@ -22,13 +22,13 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 
 ## C15.1/C15.2a 입력 profile
 
-- `ParagraphStyle`: non-empty `font_family`, finite positive `font_size`, 유효한 내부 `line_height`, `WhiteSpaceMode::{Normal, NoWrap, Pre, PreWithTabSize(TabSize), PreLine, PreWrap, BreakSpaces}`, `WordBreakMode::{Normal, BreakAll}`, `OverflowWrapMode::{Normal, Anywhere, BreakWord}`. `OverflowWrapMode`의 기본값은 `Normal`이다. `TabSize`는 이 C11.4 anonymous Grid text profile에서 `1`, `2`, `4`, `8` space advance만 표현한다.
-- `WhiteSpaceMode::Pre`는 모든 공백을 보존하고 forced segment break를 줄바꿈으로 변환하며 soft wrap을 금지한다. 문단 끝의 강제 줄바꿈은 빈 줄을 더하지 않는다. `XX\n`은 한 줄, `XX\n\n`은 두 줄이다. 기본 preserved-tab stop은 8개의 U+0020 advance다. C11.4 anonymous Grid text opt-in fixture는 같은 고정 Ahem 10px/10px, weight 400, horizontal-tb/LTR, zero-spacing profile에서 computed unitless `tab-size:1`, `2`, `4`, `8`을 `WhiteSpaceMode::PreWithTabSize(TabSize)`로 전달한다. 값은 computed-style snapshot에서 읽고 fixture 장면의 기대값과 대조한다. stop은 현재 inline advance에서 다음 정지점까지의 U+0020 개수이며 forced segment break 뒤에는 0부터 다시 센다. 원본 tab의 UTF-16 범위는 확장된 paragraph UTF-8 공백 범위 전체에 연결된다. 다른 값·font·writing mode·spacing·inline structure의 tab은 `UnsupportedPreTabProfile(node)` 또는 C11.4 fixture의 style 오류로 닫는다. 이는 일반 CSS cascade나 앱 CSS admission을 추가하지 않는다. `PreWrap`과 `BreakSpaces`의 현재 범위는 C11.4 opt-in fixture 계약을 따른다.
+- `ParagraphStyle`: non-empty `font_family`, finite positive `font_size`, 유효한 내부 `line_height`, `WhiteSpaceMode::{Normal, NoWrap, Pre, PreWithTabSize(TabSize), PreLine, PreWrap, BreakSpaces}`, `WordBreakMode::{Normal, BreakAll, KeepAll, BreakWord}`, `OverflowWrapMode::{Normal, Anywhere, BreakWord}`. `OverflowWrapMode`의 기본값은 `Normal`이다. `TabSize`는 이 C11.4 anonymous Grid text profile에서 `1`, `2`, `4`, `8` space advance만 표현한다.
+- `WhiteSpaceMode::Pre`는 모든 공백을 보존하고 forced segment break를 줄바꿈으로 변환하며 soft wrap을 금지한다. 문단 끝의 강제 줄바꿈은 빈 줄을 더하지 않는다. `XX\n`은 한 줄, `XX\n\n`은 두 줄이다. 기본 preserved-tab stop은 8개의 U+0020 advance다. C11.4 anonymous Grid text opt-in fixture는 같은 고정 Ahem 10px/10px, weight 400, horizontal-tb/LTR, zero-spacing profile에서 computed unitless `tab-size:1`, `2`, `4`, `8`을 `WhiteSpaceMode::PreWithTabSize(TabSize)`로 전달한다. 값은 computed-style snapshot에서 읽고 fixture 장면의 기대값과 대조한다. stop은 현재 inline advance에서 다음 정지점까지의 U+0020 개수이며 forced segment break 뒤에는 0부터 다시 센다. 원본 tab의 UTF-16 범위는 확장된 paragraph UTF-8 공백 범위 전체에 연결된다. 다른 값·font·writing mode·spacing·inline structure의 tab은 `UnsupportedPreTabProfile(node)` 또는 C11.4 fixture의 style 오류로 닫는다. 이는 일반 CSS cascade나 앱 CSS admission을 추가하지 않는다. `PreWrap`과 `BreakSpaces`는 기본 HTML과 C11.4 fixture가 쓴다.
 - paragraph source: `TextSource { node, inline_ancestors, text }`. HostDocument 변환은 DOM UTF-16을 strict UTF-8로 변환하며 invalid surrogate를 거부한다.
 - C15.1 inline element: paragraph 직속의 한 단계 HTML `span`; `LayoutDisplay::Inline`을 명시하고 나머지 `LayoutStyle` 필드는 기본값이어야 하며 paragraph의 font/layout style을 상속한다. 일반 `LayoutStyle::default()`의 `Flex` 표시와 다른 visible display는 inline으로 평탄화하지 않고 `UnsupportedTextParagraph(paragraph)`로 거부한다. 중첩 span, visible non-span, border·padding·margin·size·alternate direction 등 non-default box style도 거부한다.
 - C15.2a inline element: 최대 두 단계 HTML `span`; 각 span은 `LayoutDisplay::Inline`이며 나머지 style은 상속형 기본값이어야 한다. 고정 px의 nonnegative border/padding만 허용하며 margin, non-px padding, 음수 또는 overflow 합계, visible non-span, 더 깊은 nesting, non-baseline `vertical-align`은 `UnsupportedTextParagraph`로 닫는다. 장식된 owner에 visible text 범위가 없으면 `InlineBoxWithoutText(node)`다. 지원되는 span의 border/padding은 줄바꿈 입력과 line별 fragment에 포함하지만 vertical edge가 line box height를 늘리지는 않는다.
 - 두 profile 모두 `display:none` subtree를 unsupported-value 판정보다 먼저 제외한다. `LayoutDisplay::Inline`은 HostDocument의 text-only source 표시이며 독립 Taffy box로는 거부한다.
-- shaping: Parley `0.12.0`을 고정 사용한다. 일반 profile의 기본 overflow-wrap은 `normal`이며, C11.4의 고정 Ahem anonymous Grid fixture만 computed `normal|anywhere|break-word`를 전달한다. `break-word`의 min-content 측정은 `normal` 기회를 쓰고 definite-width layout은 `break-word`를 유지한다. `text-align`은 [글자 정렬](#글자-정렬)을 따르고, C11.4와 C15 fixture는 기본값 `start`만 쓴다. writing direction은 horizontal 기본값만 사용한다. line-height는 CSS parser 결과가 아닌 fixture scalar다.
+- shaping: Parley `0.12.0`을 고정 사용한다. 기본 overflow-wrap은 `normal`이며, 기본 HTML과 C11.4의 고정 Ahem anonymous Grid fixture가 computed `normal|anywhere|break-word`를 전달한다. `break-word`의 min-content 측정은 `normal` 기회를 쓰고 definite-width layout은 `break-word`를 유지한다. `text-align`은 [글자 정렬](#글자-정렬)을 따르고, C11.4와 C15 fixture는 기본값 `start`만 쓴다. writing direction은 horizontal 기본값만 사용한다. line-height는 CSS parser 결과가 아닌 fixture scalar다.
 - whitespace source map: `normal`/`nowrap`은 collapsible run을 하나의 output space로 줄이고 각 source code point를 같은 output byte range에 연결한다. 줄 경계에서 제거된 leading/trailing space는 zero-length output range에 남긴다. `pre-line`은 segment break를 `\n`으로 보존하며 CRLF 양쪽 source range를 모두 기록한다.
 - source map의 `source_utf16`은 원본 DOM text node 안의 UTF-16 범위, `paragraph_utf8`은 normalized paragraph string 안의 UTF-8 byte 범위다. 한 glyph/cluster의 source는 node와 inline ancestor owner를 잃지 않는다.
 - line box와 glyph output은 CSS px로 기록한다. `TextLine`은 advance/hanging advance, 보이는 내용의 시작 위치와 너비, top, height, baseline을 보존하고 `TextRun`은 font metrics, source ranges, glyph ID와 origin/advance를 보존한다. C15.2a는 1 CSS px scale의 Parley `quantize=true`를 써 Blink의 정수 ascent/descent에 맞춘 line/glyph baseline을 기록하되 shaped advance와 `TextRun.font_metrics`의 원본 분수값은 보존한다. `TextRun.font_family`는 profile의 요청 family이며 실제 fallback face 식별은 이 slice가 보장하지 않는다. 현재 oracle은 Ahem/Roboto가 제공하는 고정 ASCII 문자만 사용한다. C15.1 `InlineFragment`는 content rectangle이며 C15.2a decorated owner는 border/padding을 더한 rect를 line index별로 보존한다. 줄마다 별도 fragment를 유지하며 union rectangle로 합치지 않는다.
@@ -49,6 +49,21 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 - `text_indent_percent`는 들여쓰기에서 상자의 내용 너비에 비례하는 몫이다. `1.0`이 100%이며 `text_indent`에 더한다. 배치할 때는 실제 너비를 곱하고, min-content와 max-content를 잴 때는 0으로 본다.
 - 음수 간격이 글자보다 넓으면 줄의 너비를 0으로 둔다. 너비가 0.001px 이하인 인라인 조각은 만들지 않는다. 음수 간격과 공백을 더할 때 남는 소수 오차가 조각으로 나타나지 않게 한다.
 - 한 블록의 글자가 블록 자식으로 나뉘면 첫 문단만 들여 쓴다. 뒤의 문단에는 `text_indent`와 `text_indent_percent`를 0으로 넘긴다.
+
+## 줄을 나누는 자리
+
+Parley 0.12는 ICU4X의 UAX #14 자료로 줄을 나눌 자리를 찾는다. Chrome 159와 결과가 다른 글자 쌍이 있어 `TextLayoutEngine`이 `set_line_break_override`로 고친다. `word-break`도 여기에서 처리하므로 Parley의 `WordBreak` 속성은 쓰지 않는다.
+
+- 두 글자가 모두 ASCII이면 Parley에 들어 있는 Chromium의 표(`CHROMIUM_LINE_BREAK_OVERRIDE`)를 따른다.
+- 여는 따옴표의 앞과 닫는 따옴표의 뒤는 양쪽이 모두 동아시아 글자일 때 나눈다(LB19a). 따옴표 다음 글자나 앞 글자까지 본다.
+- 단위 기호는 숫자와 이어질 때만 괄호나 쉼표에 붙인다(LB25). 두 글자가 모두 Latin-1이면 이 규칙을 쓰지 않는다.
+- `keep-all`은 두 글자가 모두 글자나 숫자이면 나누지 않는다. `break-all`은 영문자·숫자와 일부 부호 사이를 나누고, 이때 `+`와 `|`는 영문자로 본다. 다른 자리는 `normal`과 같다.
+- 기본 HTML은 `line-break:auto`를 `LineBreakMode::Normal`로 넘긴다. C11.4 fixture는 `Strict`를 유지한다.
+- `PreWrap`에서 줄 끝에 매달린 공백은 보이는 내용의 바깥쪽에 차례대로 놓는다. 글자와 인라인 조각에는 넣고 `advance`와 `visible_width`에는 넣지 않는다.
+- `BreakSpaces`는 문단이 받은 너비에서 줄을 나눈다. 공백도 글자처럼 다음 줄로 넘어간다.
+- RTL 문단을 양쪽에 맞추면 줄 끝에 남긴 줄바꿈 없는 공백도 넓힌다.
+
+[글자 쌍 121,200개](../../tests/fixtures/css/references/line-breaks.txt)의 결과를 Chrome과 비교한다. 기준은 `node tools/css-reference/verify-line-breaks.mjs`로 다시 잰다.
 
 ## C15.2b mixed font와 anonymous block flow
 

@@ -1,7 +1,8 @@
 use spinon_core::NodeId;
 use spinon_layout::{
-    FontStyleMode, InlineRunStyle, LayoutFrame, LigatureMode, LineBreakMode, ParagraphStyle,
-    TextAlignMode, TextParagraphDirection, TextTransformMode, WhiteSpaceMode, WordBreakMode,
+    FontStyleMode, InlineRunStyle, LayoutFrame, LigatureMode, LineBreakMode, OverflowWrapMode,
+    ParagraphStyle, TextAlignMode, TextParagraphDirection, TextTransformMode, WhiteSpaceMode,
+    WordBreakMode,
 };
 use spinon_render::RuntimeSrgbColor;
 use spinon_style::ComputedElementStyle;
@@ -11,11 +12,12 @@ use super::super::{RuntimeLayoutFailure, layout_failure};
 pub(super) fn paragraph_style(
     style: &ComputedElementStyle,
 ) -> Result<ParagraphStyle, RuntimeLayoutFailure> {
-    let (white_space, word_break, direction, line_break) = text_flow_style(style)?;
+    let (white_space, direction) = text_flow_style(style)?;
+    let (word_break, overflow_wrap) = word_wrap(style)?;
     let (line_height, line_height_is_normal) = line_height(style)?;
     let [text_indent, text_indent_percent] = text_indent(style)?;
     Ok(ParagraphStyle {
-        overflow_wrap: Default::default(),
+        overflow_wrap,
         writing_mode: spinon_core::WritingMode::HorizontalTb,
         text_orientation: spinon_core::TextOrientation::Mixed,
         font_family: property(style, "font-family")?.to_owned(),
@@ -29,7 +31,8 @@ pub(super) fn paragraph_style(
         hyphens: None,
         locale: None,
         direction,
-        line_break,
+        // Chrome은 `auto`에서 작은 가나와 장음 앞에서도 줄을 나눈다.
+        line_break: LineBreakMode::Normal,
         ligatures: LigatureMode::Normal,
         letter_spacing: spacing(style, "letter-spacing")?,
         trailing_letter_spacing: true,
@@ -60,41 +63,40 @@ pub(super) fn inline_run_style(
 
 fn text_flow_style(
     style: &ComputedElementStyle,
-) -> Result<
-    (
-        WhiteSpaceMode,
-        WordBreakMode,
-        TextParagraphDirection,
-        LineBreakMode,
-    ),
-    RuntimeLayoutFailure,
-> {
+) -> Result<(WhiteSpaceMode, TextParagraphDirection), RuntimeLayoutFailure> {
     let collapse = property(style, "white-space-collapse")?;
     let wrap = property(style, "text-wrap-mode")?;
     let white_space = white_space_mode(collapse, wrap)
         .ok_or_else(|| unsupported_style(style.node_id, "white-space", "unsupported"))?;
-    let word_break = match property(style, "word-break")? {
-        "normal" => WordBreakMode::Normal,
-        "break-all" => WordBreakMode::BreakAll,
-        value => return Err(unsupported_style(style.node_id, "word-break", value)),
-    };
     let direction = match property(style, "direction")? {
         "ltr" => TextParagraphDirection::Ltr,
         "rtl" => TextParagraphDirection::Rtl,
         value => return Err(unsupported_style(style.node_id, "direction", value)),
     };
-    let line_break = match property(style, "line-break")? {
-        // CSS `auto` is a UA-selected policy; this runtime slice uses the fixed C15
-        // Parley default because the supported engine does not expose an auto mode.
-        "auto" => LineBreakMode::Strict,
-        "normal" => LineBreakMode::Normal,
-        "strict" => LineBreakMode::Strict,
-        value => return Err(unsupported_style(style.node_id, "line-break", value)),
-    };
-    require_property(style, "overflow-wrap", &["normal"])?;
+    // 다른 값의 결과는 글의 언어에 따라 달라지는데 문단은 아직 언어를 받지 않는다.
+    require_property(style, "line-break", &["auto"])?;
     require_property(style, "text-transform", &["none"])?;
     require_property(style, "writing-mode", &["horizontal-tb"])?;
-    Ok((white_space, word_break, direction, line_break))
+    Ok((white_space, direction))
+}
+
+/// 낱말 안에서 줄을 바꾸는 방법입니다.
+fn word_wrap(
+    style: &ComputedElementStyle,
+) -> Result<(WordBreakMode, OverflowWrapMode), RuntimeLayoutFailure> {
+    let word_break = match property(style, "word-break")? {
+        "normal" => WordBreakMode::Normal,
+        "break-all" => WordBreakMode::BreakAll,
+        "keep-all" => WordBreakMode::KeepAll,
+        value => return Err(unsupported_style(style.node_id, "word-break", value)),
+    };
+    let overflow_wrap = match property(style, "overflow-wrap")? {
+        "normal" => OverflowWrapMode::Normal,
+        "anywhere" => OverflowWrapMode::Anywhere,
+        "break-word" => OverflowWrapMode::BreakWord,
+        value => return Err(unsupported_style(style.node_id, "overflow-wrap", value)),
+    };
+    Ok((word_break, overflow_wrap))
 }
 
 /// 글자나 낱말 사이의 간격입니다. 백분율은 글자 크기를 기준으로 합니다.
@@ -152,6 +154,8 @@ fn white_space_mode(collapse: &str, wrap: &str) -> Option<WhiteSpaceMode> {
         ("collapse", "nowrap") => Some(WhiteSpaceMode::NoWrap),
         ("preserve", "nowrap") => Some(WhiteSpaceMode::Pre),
         ("preserve-breaks", "wrap") => Some(WhiteSpaceMode::PreLine),
+        ("preserve", "wrap") => Some(WhiteSpaceMode::PreWrap),
+        ("break-spaces", "wrap") => Some(WhiteSpaceMode::BreakSpaces),
         _ => None,
     }
 }
@@ -310,7 +314,10 @@ mod tests {
             white_space_mode("preserve", "nowrap"),
             Some(WhiteSpaceMode::Pre)
         );
-        assert_eq!(white_space_mode("preserve", "wrap"), None);
+        assert_eq!(
+            white_space_mode("preserve", "wrap"),
+            Some(WhiteSpaceMode::PreWrap)
+        );
         assert_eq!(
             white_space_mode("collapse", "nowrap"),
             Some(WhiteSpaceMode::NoWrap)

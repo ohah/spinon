@@ -1020,6 +1020,8 @@ mod c15_3_raster;
 #[path = "tests/paragraph_style.rs"]
 mod paragraph_style;
 
+#[path = "tests/line_breaks.rs"]
+mod line_breaks;
 #[path = "tests/spacing.rs"]
 mod spacing;
 #[path = "tests/text_align.rs"]

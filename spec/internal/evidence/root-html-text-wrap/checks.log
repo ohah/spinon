@@ -1,0 +1,80 @@
+C16.3 · 기본 HTML의 줄바꿈
+기준 커밋 fa3fb6a94
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime
+485 passed; 0 failed; 2 ignored
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+259 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+713 passed; 6 failed; 2 ignored
+실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 125, 51, 3, 2, 3, 4, 310, 111개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 897
+ℹ pass 892
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+구현 전 비교 · 제품 코드를 기준 커밋으로 되돌린 경우
+내용·줄바꿈 속성 조합 · 일치 460, 좌표 불일치 20, 레이아웃 오류 2,760
+무작위 문서 600개 · 일치 15, 레이아웃 오류 585
+글자 쌍 121,200개 · 불일치 7,397 (normal 1,123, break-all 2,240, keep-all 2,917, strict 1,117)
+
+구현 후 한 번 비교하고 저장하지 않은 문서
+무작위 문서 4,000개 · 일치 3,999, 불일치 1
+불일치한 문서는 여러 줄인 세로 Flex에 백분율 크기의 이미지가 있고, 줄바꿈 속성을 빼도 다르다.
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과 (다르게 나온 글자 쌍 / 배치 조건, –는 그 검사가 통과함)
+ASCII 글자에 Chrome의 표를 쓰지 않음 · 1,905 / 50, 장면 검사 실패
+동아시아 글자 사이의 따옴표에서 나누지 않음 · 312 / 58
+단위 기호를 언제나 괄호에 붙임 · 740 / –
+keep-all을 무시함 · 1,293 / 100
+break-all에서 +와 |를 글자로 보지 않음 · 337 / –
+break-all에서 붙임표를 뒤의 글자와 뗌 · 22 / –
+strict에서도 작은 가나로 줄을 시작함 · 6 / –
+매달린 공백을 한자리에 겹쳐 놓음 · – / 97
+매달린 공백을 조각에 넣지 않음 · – / 564
+anywhere의 최소 너비를 낱말로 잼 · – / 234
+break-word의 최소 너비를 글자로 잼 · – / 255
+RTL 양쪽 맞춤에서 끝의 공백을 넓히지 않음 · – / 3
+auto에서 장음 앞을 나누지 않음 · – / 18
+break-spaces를 pre-wrap처럼 놓음 · – / 387
+실험 코드는 되돌렸다.
+
+별도 사본에 주입한 오류와 root-html-text-wrap.test.mjs의 결과
+원본 · 통과 5, 실패 0
+변경 전 Android 화면 재사용 · 실패 1
+변경 뒤 iOS 화면 재사용 · 실패 1
+다른 문서의 화면 · 실패 1
+Android 좌표 원점 변경 · 실패 1
+렌더 트리 버전 불일치 · 실패 1
+변경 뒤 기준을 변경 전 값으로 바꿈 · 실패 1
+조건 하나를 다른 조건으로 바꿈 · 실패 1
+무작위 문서의 시드 변경 · 실패 1
+글자 쌍 기록 한 줄 삭제 · 실패 1
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, 두 앱 모두 상자 3개 제출
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출
+
+C11.4 검사용 앱 · iPhone 17 Pro 시뮬레이터
+익명 글자 장면 85개를 기준 커밋과 이번 코드로 각각 실행했다. 앱의 자체 검사 결과가 달라진 장면은 25px track의 break-spaces 장면 2개다.
+기준 HTML의 justify-items:start가 장면에서 빠져 있었다. 장면에 넣고 항목 너비의 기대값을 25px에서 30px로 고친 뒤 글자 검사가 통과했다.
+word-break, line-break, overflow-wrap 장면 48개는 루트 크기와 글자 검사가 모두 통과했다.
+노드 좌표 검사는 기준 커밋에서도 실패한다. 좌표 보고에 익명 글자 항목이 들어 있지만 앱은 루트만 기대한다. 이번 변경에서는 고치지 않았다.
+Android 검사용 앱의 기대값도 같게 고쳤지만 빌드하거나 실행하지 않았다.

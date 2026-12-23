@@ -75,13 +75,23 @@ impl PlacedLine {
             .iter()
             .filter(|cluster| !trailing(cluster))
             .collect();
-        let gaps: Vec<_> = visible
+        let mut gaps: Vec<_> = visible
             .windows(2)
             .filter_map(|pair| {
                 let side = stretched_side(text, &pair[0].text, &pair[1].text)?;
                 Some((pair[0].x + pair[0].width, side))
             })
             .collect();
+        if rtl {
+            // 줄 끝에 남긴 공백도 넓힌다. 공백으로 시작하는 줄은 넓힐 곳을 하나 줄인다.
+            let is_space = |start| matches!(first_char(text, start), Some(' ' | '\u{a0}'));
+            if let Some(last) = visible.last().filter(|last| is_space(last.text.start)) {
+                gaps.push((last.x + last.width, Side::After(last.text.start)));
+            }
+            if is_space(line.text_range().start) {
+                gaps.pop();
+            }
+        }
         let justified = paragraph.align == TextAlignMode::Justify
             && soft_wrapped
             && space > 0.0
@@ -104,6 +114,24 @@ impl PlacedLine {
         };
         moves.push((f32::NEG_INFINITY, visible_x - left));
 
+        // 매달린 공백은 줄 끝에서 바깥쪽으로 차례대로 놓는다.
+        let mut hanging: Vec<_> = clusters
+            .iter()
+            .filter(|cluster| trailing(cluster))
+            .collect();
+        hanging.sort_by_key(|cluster| cluster.text.start);
+        let mut outside = 0.0;
+        let mut hanging_x = BTreeMap::new();
+        for cluster in hanging {
+            let x = if rtl {
+                visible_x - outside - cluster.width
+            } else {
+                visible_x + visible_width + outside
+            };
+            hanging_x.insert(cluster.text.start, x);
+            outside += cluster.width;
+        }
+
         let mut line = Self {
             advance,
             visible_x,
@@ -114,15 +142,9 @@ impl PlacedLine {
         line.clusters = clusters
             .iter()
             .map(|cluster| {
-                let shift = if trailing(cluster) {
-                    let edge = if rtl {
-                        visible_x - cluster.width
-                    } else {
-                        visible_x + visible_width
-                    };
-                    edge - cluster.x
-                } else {
-                    line.shift_at(cluster.x)
+                let shift = match hanging_x.get(&cluster.text.start) {
+                    Some(x) => x - cluster.x,
+                    None => line.shift_at(cluster.x),
                 };
                 let widened = widened.get(&cluster.text.start);
                 let placed = widened.copied().unwrap_or_default();
@@ -216,13 +238,19 @@ enum Side {
 
 /// 양쪽 맞춤이 두 글자 사이를 넓히는지 판단합니다. 공백 뒤와 한자·가나의 양옆이 넓어집니다.
 fn stretched_side(text: &str, left: &Range<usize>, right: &Range<usize>) -> Option<Side> {
-    let first = |range: &Range<usize>| text.get(range.clone())?.chars().next();
-    let (before, after) = (first(left)?, first(right)?);
+    let (before, after) = (
+        first_char(text, left.start)?,
+        first_char(text, right.start)?,
+    );
     if matches!(before, ' ' | '\t' | '\u{a0}') || is_cjk(before) {
         Some(Side::After(left.start))
     } else {
         is_cjk(after).then_some(Side::Before(right.start))
     }
+}
+
+fn first_char(text: &str, start: usize) -> Option<char> {
+    text.get(start..)?.chars().next()
 }
 
 /// 띄어쓰기 없이 이어 쓰는 한자와 가나, 전각 문장 부호입니다. 한글은 띄어쓰기에서만 넓힙니다.

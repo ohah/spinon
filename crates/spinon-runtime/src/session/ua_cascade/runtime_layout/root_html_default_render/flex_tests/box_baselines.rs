@@ -161,7 +161,52 @@ fn visible_baselines(lines: &[TextLine], top: f32) -> impl Iterator<Item = f32> 
     visible.map(move |line| top + line.baseline)
 }
 
-type CardParts = (Vec<[f32; 4]>, Vec<f32>, Vec<[f32; 3]>);
+/// 공백으로 나눈 낱말이 줄마다 차지하는 왼쪽 끝과 기준선, 너비를 모은다.
+fn words(text: &LayoutTextSnapshot, [x, y]: [f32; 2]) -> Vec<[f32; 3]> {
+    let content = &text.layout.text;
+    let mut words = BTreeMap::<(NodeId, usize, usize), [f32; 2]>::new();
+    for run in &text.layout.runs {
+        for glyph in &run.glyphs {
+            let start = glyph.cluster_text_range.start;
+            if content[start..].starts_with(char::is_whitespace) {
+                continue;
+            }
+            // 낱말은 앞의 공백 뒤에서 시작하고 텍스트 노드가 바뀌면 나뉜다.
+            let word = content[..start]
+                .rfind(char::is_whitespace)
+                .map_or(0, |index| index + 1);
+            let key = (glyph.sources[0].node, word, run.line_index);
+            let edges = words
+                .entry(key)
+                .or_insert([f32::INFINITY, f32::NEG_INFINITY]);
+            edges[0] = edges[0].min(glyph.x);
+            edges[1] = edges[1].max(glyph.x + glyph.advance);
+        }
+    }
+    let lines = &text.layout.lines;
+    words
+        .into_iter()
+        .map(|((_, _, line), [left, right])| [x + left, y + lines[line].baseline, right - left])
+        .collect()
+}
+
+/// 카드 안의 상자와 줄, 글자의 자리입니다.
+#[derive(Default)]
+struct CardParts {
+    boxes: Vec<[f32; 4]>,
+    baselines: Vec<f32>,
+    texts: Vec<[f32; 3]>,
+    words: Vec<[f32; 3]>,
+}
+
+impl CardParts {
+    fn add_text(&mut self, text: &LayoutTextSnapshot, origin: [f32; 2]) {
+        let lines = &text.layout.lines;
+        self.baselines.extend(visible_baselines(lines, origin[1]));
+        self.texts.extend(fragments(text, origin));
+        self.words.extend(words(text, origin));
+    }
+}
 
 /// 카드 안의 상자와 글자의 자리를 카드의 왼쪽 위를 기준으로 모은다.
 fn collect(
@@ -171,7 +216,7 @@ fn collect(
     card: HostNodeHandle,
 ) -> CardParts {
     let origin = out.frames[&card.id()];
-    let (mut boxes, mut baselines, mut texts) = (Vec::new(), Vec::new(), Vec::new());
+    let mut parts = CardParts::default();
     let mut pending = vec![card];
     while let Some(handle) = pending.pop() {
         let id = handle.id();
@@ -181,26 +226,27 @@ fn collect(
         if let Some(frame) = out.frames.get(&id) {
             let top = frame.y - origin.y;
             if handle != card && local_name(doc, handle).is_some_and(|n| n != "span") {
-                boxes.push([frame.x - origin.x, top, frame.width, frame.height]);
+                parts
+                    .boxes
+                    .push([frame.x - origin.x, top, frame.width, frame.height]);
             }
             if let Some(text) = out.text_layouts.get(&id) {
                 let edges = out.used_box_edges[&id];
                 let top = top + edges.border.top + edges.padding.top;
                 let left = frame.x - origin.x + edges.border.left + edges.padding.left;
-                baselines.extend(visible_baselines(&text.layout.lines, top));
-                texts.extend(fragments(text, [left, top]));
+                parts.add_text(text, [left, top]);
             }
             for segment in out.text_flow_layouts.get(&id).into_iter().flatten() {
                 let top = top + segment.frame.y;
-                baselines.extend(visible_baselines(&segment.snapshot.layout.lines, top));
                 let left = frame.x - origin.x + segment.frame.x;
-                texts.extend(fragments(&segment.snapshot, [left, top]));
+                parts.add_text(&segment.snapshot, [left, top]);
             }
         }
         let children: Vec<_> = doc.children(handle).unwrap().collect();
         pending.extend(children.into_iter().rev());
     }
-    (boxes, sorted(baselines), texts)
+    parts.baselines = sorted(parts.baselines);
+    parts
 }
 
 /// 두 목록에 같은 자리의 글자가 하나씩 짝지어 있는지 확인한다.
@@ -271,19 +317,27 @@ pub(super) fn compare_cases(
                 frame.width,
                 frame.height,
             ];
-            let (boxes, baselines, texts) = collect(&doc, &out, &hidden, card);
+            let CardParts {
+                boxes,
+                baselines,
+                texts,
+                words,
+            } = collect(&doc, &out, &hidden, card);
             let expected: Vec<Vec<f32>> = serde_json::from_value(item["boxes"].clone()).unwrap();
             if !near(&actual, &numbers(&item["box"]))
                 || !near(&[outer.width, outer.height], &numbers(&item["outer"]))
                 || boxes.len() != expected.len()
                 || boxes.iter().zip(&expected).any(|(a, b)| !near(a, b))
                 || !near(&baselines, &sorted(numbers(&item["baselines"])))
-                || item
-                    .get("texts")
-                    .is_some_and(|expected| !same_texts(&texts, expected))
+                || [("texts", &texts), ("words", &words)]
+                    .into_iter()
+                    .any(|(key, actual)| {
+                        item.get(key)
+                            .is_some_and(|expected| !same_texts(actual, expected))
+                    })
             {
                 errors.push(format!(
-                    "{item} -> {actual:?} {boxes:?} {baselines:?} {} {} {texts:?}",
+                    "{item} -> {actual:?} {boxes:?} {baselines:?} {} {} {texts:?} {words:?}",
                     outer.width, outer.height
                 ));
             }

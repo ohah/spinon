@@ -5,7 +5,7 @@ use parley::{
     layout::PositionedLayoutItem,
     style::{
         FontFeatures, FontWeight as ParleyFontWeight, LineHeight, OverflowWrap, StyleProperty,
-        TextWrapMode, WhiteSpaceCollapse, WordBreak,
+        TextWrapMode, WhiteSpaceCollapse,
     },
 };
 use spinon_core::{NodeId, TextOrientation, WritingMode};
@@ -19,7 +19,7 @@ use crate::{
 #[cfg(feature = "c11-4-hyphens-auto-fixture-test")]
 use crate::normalize::auto_hyphenated_source;
 
-use super::{TextLayoutEngine, align, inline_boxes};
+use super::{TextLayoutEngine, align, inline_boxes, line_breaks};
 
 pub(super) struct BuiltParleyLayout {
     pub(super) normalized: crate::normalize::NormalizedText,
@@ -277,14 +277,6 @@ impl TextLayoutEngine {
             (TextTransformMode::FullWidth, WordBreakMode::Normal) => WordBreakMode::KeepAll,
             (_, mode) => mode,
         };
-        builder.push_default(StyleProperty::WordBreak(match parley_word_break {
-            WordBreakMode::Normal => WordBreak::Normal,
-            // CSS Text maps the deprecated value to normal word breaking; its emergency
-            // opportunities are represented by the effective overflow-wrap value below.
-            WordBreakMode::BreakWord => WordBreak::Normal,
-            WordBreakMode::BreakAll => WordBreak::BreakAll,
-            WordBreakMode::KeepAll => WordBreak::KeepAll,
-        }));
         if let Some(locale) = input.style.locale.as_deref() {
             let locale = locale
                 .parse::<parley::style::Language>()
@@ -363,6 +355,12 @@ impl TextLayoutEngine {
                 range,
             );
         }
+        let line_breaks = line_breaks::chrome_line_breaks(
+            &normalized.text,
+            parley_word_break,
+            input.style.line_break,
+        );
+        builder.set_line_break_override(Some(&line_breaks));
         builder.set_base_direction(match input.style.direction {
             TextDirection::Auto => BaseDirection::Auto,
             TextDirection::Ltr => BaseDirection::Ltr,

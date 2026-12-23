@@ -6843,7 +6843,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                 case "anonymous-break-spaces-soft-wrap-25":
                     maxContent = 60.0;
                     maxContentHeight = 10.0;
-                    itemWidth = 25.0;
+                    itemWidth = 30.0;
                     itemHeight = 20.0;
                     expectedWhiteSpace = "BreakSpaces";
                     expectedSourceText = new String[] { "XX  XX" };
@@ -6870,7 +6870,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                 case "anonymous-break-spaces-trailing-soft-wrap-25":
                     maxContent = 40.0;
                     maxContentHeight = 10.0;
-                    itemWidth = 25.0;
+                    itemWidth = 30.0;
                     itemHeight = 20.0;
                     expectedWhiteSpace = "BreakSpaces";
                     expectedSourceText = new String[] { "XX  " };

@@ -2,7 +2,8 @@ import { verifyReference } from './intrinsic-width-browser.mjs';
 
 // 카드와 안쪽 블록의 상자, 줄마다의 글자 기준선을 잰다.
 // texts를 켜면 텍스트 노드마다 각 줄의 왼쪽 끝과 기준선, 너비도 잰다.
-async function measure(cases, { rules, tables, container, wrappers, peers, texts }) {
+// words를 켜면 공백으로 나눈 낱말마다 같은 값을 잰다.
+async function measure(cases, { rules, tables, container, wrappers, peers, texts, words }) {
   const round = value => Math.round(value * 1000) / 1000;
   const frame = (element, origin = { x: 0, y: 0 }) => {
     const { x, y, width, height } = element.getBoundingClientRect();
@@ -51,9 +52,8 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
     }
     return [...values].sort((a, b) => a - b);
   };
-  const fragments = (nodes, origin) => nodes.flatMap(node => {
+  const lineRects = origin => {
     const lines = new Map();
-    range.selectNodeContents(node);
     for (const rect of range.getClientRects()) {
       if (rect.width <= 0) continue;
       const y = round(rect.y + Math.round(rect.height * 0.8) - origin.y);
@@ -61,7 +61,16 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
       lines.set(y, [Math.min(left, rect.left), Math.max(right, rect.right)]);
     }
     return [...lines].map(([y, [left, right]]) => [round(left - origin.x), y, round(right - left)]);
+  };
+  const fragments = (nodes, origin) => nodes.flatMap(node => {
+    range.selectNodeContents(node);
+    return lineRects(origin);
   });
+  const wordFragments = (nodes, origin) => nodes.flatMap(node => [...node.data.matchAll(/\S+/g)].flatMap(word => {
+    range.setStart(node, word.index);
+    range.setEnd(node, word.index + word[0].length);
+    return lineRects(origin);
+  }));
   if (!cases) {
     return [...document.querySelectorAll('body div,body button')].map(element => ({
       box: frame(element),
@@ -84,13 +93,14 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
         .map(element => frame(element, origin)),
       baselines: baselines(nodes, origin.y),
       ...texts && { texts: fragments(nodes, origin) },
+      ...words && { words: wordFragments(nodes, origin) },
     };
   });
 }
 
 /** 조건표의 스타일을 합쳐 카드를 만들고 두 상태의 화면과 조건별 기준을 확인한다. */
 export function verifyBoxes(name, samples, options) {
-  const { rules, tables, container = '', wrappers = {}, peers = {}, folder, texts = false } = options;
-  verifyReference(name, samples, measure, { rules, tables, container, wrappers, peers, texts },
+  const { rules, tables, container = '', wrappers = {}, peers = {}, folder, texts = false, words = false } = options;
+  verifyReference(name, samples, measure, { rules, tables, container, wrappers, peers, texts, words },
     folder ? { folder, ...tables } : tables);
 }

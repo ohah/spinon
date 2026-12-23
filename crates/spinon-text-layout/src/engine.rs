@@ -14,6 +14,7 @@ mod glyphs;
 mod inline_boxes;
 mod intrinsic;
 mod letter_spacing;
+mod line_breaks;
 mod raster;
 mod run_styles;
 
@@ -124,15 +125,7 @@ impl TextLayoutEngine {
                 inline_fragments: Vec::new(),
             });
         }
-        let css_line_break_width = if input.style.white_space == crate::WhiteSpaceMode::BreakSpaces
-        {
-            self.intrinsic_inline_sizes(input)?
-                .min_content()
-                .max(available_width)
-        } else {
-            available_width
-        };
-        let line_break_width = css_line_break_width + letter_spacing;
+        let line_break_width = available_width + letter_spacing;
         if !line_break_width.is_finite() {
             return Err(TextLayoutError::InvalidWidth);
         }
@@ -174,6 +167,7 @@ impl TextLayoutEngine {
             return Err(TextLayoutError::InvalidGlyphLayout(input.node));
         }
 
+        let keeps_hanging_spaces = input.style.white_space == crate::WhiteSpaceMode::PreWrap;
         let mut lines = Vec::new();
         let mut runs = Vec::new();
         let mut fragments = BTreeMap::<(NodeId, usize), TextRect>::new();
@@ -340,8 +334,15 @@ impl TextLayoutEngine {
                                 return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                             }
                             // 접히거나 매달린 공백은 조각에서 뺀다. 넘친 줄의 글자는 그대로 둔다.
-                            let left = x.max(visible_x);
-                            let right = (x + cluster_advance).min(visible_x + visible_width);
+                            // `pre-wrap`은 공백을 보존하므로 줄 밖에 매달린 공백도 조각에 넣는다.
+                            let (left, right) = if keeps_hanging_spaces {
+                                (x, x + cluster_advance)
+                            } else {
+                                (
+                                    x.max(visible_x),
+                                    (x + cluster_advance).min(visible_x + visible_width),
+                                )
+                            };
                             let width = right - left;
                             if width <= align::EPSILON {
                                 continue;

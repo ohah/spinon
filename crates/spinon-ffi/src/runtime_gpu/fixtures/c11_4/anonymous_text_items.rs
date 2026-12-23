@@ -349,12 +349,18 @@ pub(super) fn runtime_source(scene_id: &str) -> Option<String> {
         "anonymous-pre-tab-size-length-negative" => "20px",
         _ => "8",
     };
+    // 기준 HTML처럼 시작점에 맞춘다. 그래야 항목이 25px보다 넓은 최소 너비 30px을 쓴다.
+    let justify_items = if scene_id.ends_with("soft-wrap-25") {
+        "start"
+    } else {
+        "normal"
+    };
     let mut source = format!(
         r#"(() => {{
 const root = document.createElement('div');
 root.setAttribute('id', {root_id:?});
 root.setAttribute('data-node', '');
-root.setAttribute('style', 'box-sizing:border-box;display:grid;width:{width}px;height:{height};margin:0;padding:0;border:0;gap:0;align-items:start;align-content:start;justify-content:start;grid-template-columns:{columns};grid-template-rows:{rows};font-family:Ahem;font-size:10px;font-weight:400;font-style:normal;line-height:10px;tab-size:{tab_size};white-space-collapse:{white_space_collapse};text-wrap-mode:{wrap_mode};word-break:normal;direction:ltr;line-break:auto;text-align:start;overflow-wrap:normal;text-transform:none;letter-spacing:normal;word-spacing:0px;text-indent:0px;color:#e5484d;background-color:#101820');
+root.setAttribute('style', 'box-sizing:border-box;display:grid;width:{width}px;height:{height};margin:0;padding:0;border:0;gap:0;justify-items:{justify_items};align-items:start;align-content:start;justify-content:start;grid-template-columns:{columns};grid-template-rows:{rows};font-family:Ahem;font-size:10px;font-weight:400;font-style:normal;line-height:10px;tab-size:{tab_size};white-space-collapse:{white_space_collapse};text-wrap-mode:{wrap_mode};word-break:normal;direction:ltr;line-break:auto;text-align:start;overflow-wrap:normal;text-transform:none;letter-spacing:normal;word-spacing:0px;text-indent:0px;color:#e5484d;background-color:#101820');
 document.appendChild(root);
 const nodeIds = [{root_id:?}];
 "#

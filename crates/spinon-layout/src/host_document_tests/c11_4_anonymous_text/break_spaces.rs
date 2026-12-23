@@ -43,6 +43,7 @@ fn assert_grid_tracks(
     }
 }
 
+/// 기준 HTML의 `.grid`처럼 `justify-items:start`인 Grid를 배치한다.
 fn run_grid_scene(
     children: &[Child<'_>],
     width: f32,
@@ -54,12 +55,31 @@ fn run_grid_scene(
     Vec<HostNodeHandle>,
     crate::LayoutOutput,
 ) {
+    let start = crate::LayoutAlignItems::Position {
+        position: crate::ItemAlignmentPosition::Start,
+        safety: None,
+    };
+    run_aligned_grid_scene(children, width, white_space, columns, start)
+}
+
+fn run_aligned_grid_scene(
+    children: &[Child<'_>],
+    width: f32,
+    white_space: crate::WhiteSpaceMode,
+    columns: Vec<GridTrackSize>,
+    justify_items: crate::LayoutAlignItems,
+) -> (
+    HostDocument,
+    HostNodeHandle,
+    Vec<HostNodeHandle>,
+    crate::LayoutOutput,
+) {
     let (document, root, child_handles, mut styles) = fixture(children, 10.0);
     let root_style = styles.get_mut(&root.id()).unwrap();
     root_style.width = LayoutDimension::Fixed(width);
     root_style.height = LayoutDimension::Auto;
     let snapshot = document.snapshot();
-    let input = input(
+    let mut input = input(
         &snapshot,
         root,
         &styles,
@@ -74,6 +94,8 @@ fn run_grid_scene(
             vec![GridTrackSize::Auto]
         },
     );
+    let container = input.grid_containers.get_mut(&root.id()).unwrap();
+    container.justify_items = justify_items;
     let output = TaffyLayoutEngine
         .compute_with_text_layout_engine(&input, &ahem_engine())
         .unwrap();
@@ -188,6 +210,23 @@ fn anonymous_break_spaces_fixed_25px_track_keeps_non_hanging_wraps() {
     assert_eq!(layout.lines[1].advance, 30.0);
     assert_eq!(layout.lines[1].hanging_advance, 0.0);
     assert_grid_tracks(&output, root, &[25.0], &[20.0], [false, true]);
+}
+
+#[test]
+fn anonymous_break_spaces_stretched_item_wraps_every_space_at_the_track_width() {
+    // 늘어난 항목은 최소 너비보다 좁은 25px에서 줄을 나누므로 둘째 공백만 남은 줄이 생긴다.
+    let (_document, root, children, output) = run_aligned_grid_scene(
+        &[Child::Text("XX  XX")],
+        25.0,
+        crate::WhiteSpaceMode::BreakSpaces,
+        vec![GridTrackSize::LengthPx(25.0)],
+        crate::LayoutAlignItems::Normal,
+    );
+    assert_frame(&output.frames, root.id(), (0.0, 0.0, 25.0, 30.0));
+    let layout = &output.text_layouts[&children[0].id()].layout;
+    let advances = layout.lines.iter().map(|line| line.advance);
+    assert_eq!(advances.collect::<Vec<_>>(), [30.0, 10.0, 20.0]);
+    assert_grid_tracks(&output, root, &[25.0], &[30.0], [false, true]);
 }
 
 #[test]

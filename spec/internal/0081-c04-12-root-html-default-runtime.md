@@ -22,7 +22,7 @@
 - visible namespace는 HTML만 허용한다. visible `display:block` element는 기존 Block/paint profile을 사용한다. `display:none` subtree는 layout/paint에서 제외한다. visible inline element allowlist는 `span`, `strong`, `b`, `em`, `i`다.
 - block-owned direct text와 nested inline run은 실제 HostDocument source order, UTF-16 source ranges, computed style, Taffy available width, Parley shaping과 glyph raster snapshot을 따른다.
 - computed `font-family`, positive `font-size`, numeric `font-weight`, `font-style: normal|italic|oblique`, `line-height: normal|<positive px>`를 사용한다. `normal` line height는 선택된 font metrics를 사용한다.
-- paragraph flow subset은 `white-space` normal/nowrap/pre/pre-line에 해당하는 computed collapse/wrap 조합, `word-break: normal|break-all`, `direction: ltr|rtl`, `line-break: auto|normal|strict`, [`text-align`](#글자-정렬), `overflow-wrap:normal`, `text-transform:none`, `writing-mode:horizontal-tb`, [`letter-spacing`·`word-spacing`·`text-indent`](#글자-간격과-들여쓰기)다. `line-break:auto`는 현재 Parley adapter가 제공하는 고정 strict 정책으로 매핑한다.
+- paragraph flow subset은 [`white-space`·`word-break`·`overflow-wrap`](#줄바꿈), `direction: ltr|rtl`, `line-break:auto`, [`text-align`](#글자-정렬), `text-transform:none`, `writing-mode:horizontal-tb`, [`letter-spacing`·`word-spacing`·`text-indent`](#글자-간격과-들여쓰기)다.
 - text color는 gamut mapping 후 encoded 8-bit sRGB에 정확히 놓여야 한다. display, text style/color, layout frame, font lookup, glyph raster, source mapping 또는 revision 검증이 실패하면 부분 render scene을 게시하지 않는다.
 
 ### 텍스트와 버튼의 내재 너비
@@ -400,6 +400,22 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 음수 간격이 글자보다 넓으면 글자의 너비는 음수가 되지 않고 0이 된다.
 - `button`은 세 속성을 이어받지 않는다. 버튼에 직접 지정한 값은 적용한다.
 - 길이와 백분율을 더하거나 뺀 `calc()`까지 받는다. `min()`이나 `max()`가 남는 식은 `unsupported_root_html_default_render_style`로 거부한다. `text-indent`의 `hanging`과 `each-line`은 스타일 엔진이 읽지 못한다. `style` 속성에 쓰면 `cascade_diagnostics`, 스타일시트에 쓰면 `cascade_failed`를 보고한다. [Chrome과 모바일 비교](evidence/root-html-text-spacing/README.md)와 [계산 방법](0070-c15-1-inline-text-layout.md#글자-간격과-들여쓰기)을 참고한다.
+
+### 줄바꿈
+
+긴 주소가 상자를 넘지 않게 하려면 `overflow-wrap:anywhere`를, 한국어를 띄어쓰기에서만 나누려면 `word-break:keep-all`을 지정한다. 둘을 함께 쓰면 띄어쓰기에서 먼저 나누고, 상자보다 긴 낱말만 가운데에서 나눈다.
+
+```html
+<div style="width:144px; overflow-wrap:anywhere">https://spinon.dev/docs/layout/wrapping</div>
+<div style="width:304px; word-break:keep-all">낱말 가운데에서 줄을 바꾸지 않으면 조사와 어미가 다음 줄로 떨어지지 않는다.</div>
+```
+
+- `white-space`에는 `normal`, `nowrap`, `pre`, `pre-line`, `pre-wrap`, `break-spaces`를 쓴다. `pre-wrap`은 소스의 공백과 줄바꿈을 보존하면서 상자의 너비에서도 줄을 나눈다. 줄 끝에 남은 공백은 상자 밖에 매달리고 너비에 들어가지 않는다. `break-spaces`에서는 줄 끝의 공백도 자리를 차지하고, 넘치면 다음 줄로 간다.
+- `word-break`에는 `normal`, `keep-all`, `break-all`을 쓴다. `keep-all`은 한글과 한자 사이를 나누지 않는다. 띄어쓰기와 문장 부호 뒤에서는 나눈다.
+- `overflow-wrap`에는 `normal`, `anywhere`, `break-word`를 쓴다. `word-wrap`도 같은 뜻이다. `anywhere`와 `break-word`는 상자보다 긴 낱말을 나누는 결과가 같고, 내용으로 너비를 정할 때 다르다. `min-content`에서 `anywhere`는 글자 하나의 너비까지, `break-word`는 가장 긴 낱말의 너비까지 줄어든다.
+- 속성을 지정하지 않은 글도 Chrome과 같은 자리에서 나눈다. 주소의 `/` 뒤에서는 나누지 않고, `한“글`은 따옴표 앞에서 나눈다. 일본어의 작은 가나와 장음 앞에서도 나눈다.
+- 문단마다 한 값을 쓴다. `span`에 따로 지정한 줄바꿈 속성은 아직 적용하지 않고, 이때 오류도 보고하지 않는다.
+- `auto`가 아닌 `line-break`는 거부한다. `style` 속성에 쓰면 `unsupported_inline_property`, 스타일시트에 쓰면 `cascade_failed`를 보고한다. `word-break:break-word`는 스타일 엔진이 읽지 못한다. 같은 결과를 내는 `overflow-wrap:anywhere`를 쓴다. [Chrome과 모바일 비교](evidence/root-html-text-wrap/README.md)와 [줄을 나누는 방법](0070-c15-1-inline-text-layout.md#줄을-나누는-자리)을 참고한다.
 
 ### 일반 블록의 실선
 

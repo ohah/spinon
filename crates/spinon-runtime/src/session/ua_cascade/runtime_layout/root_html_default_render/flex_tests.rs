@@ -72,6 +72,8 @@ mod root_grid;
 mod root_text_align;
 #[path = "flex_tests/root_text_spacing.rs"]
 mod root_text_spacing;
+#[path = "flex_tests/root_text_wrap.rs"]
+mod root_text_wrap;
 
 use crate::host::HostDocumentBridge;
 use crate::session::ua_cascade::author_stylesheets::collect_runtime_author_stylesheets;
