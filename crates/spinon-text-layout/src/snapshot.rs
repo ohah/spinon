@@ -153,6 +153,18 @@ pub struct InlineBoxFragment {
     pub first_glyph: (usize, usize),
 }
 
+/// 한 줄에서 같은 텍스트 노드의 글자가 같은 방향으로 이어지는 구간입니다.
+///
+/// 양쪽 맞춤으로 넓어진 공백과 보존한 공백을 포함하고, 줄 끝에서 접힌 공백은 뺍니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TextNodeFragment {
+    pub x: f32,
+    pub width: f32,
+    /// `runs`의 번호와 그 안의 글자 번호입니다.
+    pub first_glyph: (usize, usize),
+    pub last_glyph: (usize, usize),
+}
+
 /// 같은 paragraph와 font registry에서 계산한 CSS intrinsic inline sizes입니다.
 #[derive(Clone, Debug)]
 pub struct TextIntrinsicInlineSizes {
@@ -353,6 +365,8 @@ pub struct TextLayoutSnapshot {
     pub inline_fragments: Vec<InlineFragment>,
     /// 그리는 순서로 놓은 인라인 요소의 상자
     pub inline_boxes: Vec<InlineBoxFragment>,
+    /// 그리는 순서로 놓은 글자 구간
+    pub text_fragments: Vec<TextNodeFragment>,
 }
 
 impl PartialEq for TextLayoutSnapshot {
@@ -373,5 +387,6 @@ impl PartialEq for TextLayoutSnapshot {
             && self.runs == other.runs
             && self.inline_fragments == other.inline_fragments
             && self.inline_boxes == other.inline_boxes
+            && self.text_fragments == other.text_fragments
     }
 }

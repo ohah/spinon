@@ -116,10 +116,10 @@ export function verifyReference(name, samples, measure, option, details = {}) {
     const results = samples.map((item, i) => ({ ...item, ...boxes[i] })).filter(item => !item.tiny);
     if (capture) {
       writeFileSync(join(capture, 'scene.json'), JSON.stringify(input, null, 2) + '\n');
-      writeFileSync(join(capture, 'cases.json'), '[\n' + results.map(v => '  ' + JSON.stringify(v)).join(',\n') + '\n]\n');
+      if (samples.length) writeFileSync(join(capture, 'cases.json'), '[\n' + results.map(v => '  ' + JSON.stringify(v)).join(',\n') + '\n]\n');
     } else {
       assert.deepEqual(input, JSON.parse(read(reference + '.json')));
-      assert.deepEqual(results, JSON.parse(read(reference + '-cases.json')));
+      if (samples.length) assert.deepEqual(results, JSON.parse(read(reference + '-cases.json')));
     }
     console.log('Chrome 159 · 두 상태의 상자', input.initial.length, '개 · 크기와 줄 배치', results.length, '개');
   } finally {

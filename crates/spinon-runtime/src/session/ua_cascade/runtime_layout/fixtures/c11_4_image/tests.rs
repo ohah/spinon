@@ -320,6 +320,7 @@ fn style(
         background_paint: None,
         computed_color: None,
         computed_background_color: None,
+        text_decoration_color: None,
     }
 }
 

@@ -42,12 +42,12 @@ walk(step);</code></pre>
 | 쓰임 | 요소 |
 | --- | --- |
 | 블록 | `address` `article` `aside` `blockquote` `dd` `div` `dl` `dt` `figcaption` `figure` `footer` `h1`~`h6` `header` `hgroup` `main` `nav` `p` `pre` `search` `section` |
-| 인라인 | `abbr` `b` `big` `cite` `code` `data` `dfn` `em` `i` `kbd` `label` `mark` `samp` `small` `span` `strong` `time` `tt` `var`, 이름에 `-`가 있는 사용자 정의 요소 |
+| 인라인 | `abbr` `b` `big` `cite` `code` `data` `del` `dfn` `em` `i` `ins` `kbd` `label` `mark` `s` `samp` `small` `span` `strike` `strong` `time` `tt` `u` `var`, 이름에 `-`가 있는 사용자 정의 요소 |
 
 - `font-family`가 `monospace` 하나뿐이면 글자 크기의 기본값은 13px다. `monospace, serif`처럼 다른 글꼴을 함께 쓰면 16px다.
 - 인라인 요소는 512단계까지 겹칠 수 있다. 초기 HTML은 문서 전체의 깊이가 256단계까지다. 인라인 요소의 배경과 테두리, 여백은 [따로 정한다](#인라인-요소의-배경과-테두리).
 - `hidden` 속성이 있는 요소는 자리를 차지하지 않는다. 작성자가 `display`를 지정하면 다시 보인다. `dir="rtl"`은 블록과 그 안의 글을 오른쪽에서 시작한다.
-- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `sub`, `sup`, `u`, `s`, `br`, `hr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
+- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `a`, `sub`, `sup`, `br`, `hr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
 - `dir="auto"`, 인라인 요소의 `dir`, `hidden="until-found"`, `title`이 있는 `abbr`는 `unsupported_visible_root_html_attribute`로 보고한다. `property`에는 `dir: auto`처럼 속성과 값을 담는다.
 - 글자 크기는 유효 숫자 10비트로 줄어든다. 19.2px는 19.1875px가 되고 차이는 0.05%를 넘지 않는다. `font-size:large`처럼 이름으로 정한 크기에 비율을 곱한 뒤 `monospace`로 바꾸면 Chrome보다 크게 보인다.
 
@@ -71,6 +71,26 @@ walk(step);</code></pre>
 - `padding`과 `margin`에는 px와 px로 계산되는 길이를 쓴다. 백분율은 오류로 보고한다. 글자가 없는 요소에 여백이나 테두리가 있어도 오류로 보고한다.
 
 [조건 2,232개](evidence/root-html-inline-boxes/README.md)에서 요소가 줄마다 차지하는 상자와 글자의 자리를 Chrome과 비교했다.
+
+### 글자에 긋는 선
+
+`text-decoration`으로 밑줄과 윗줄, 취소선을 긋는다. `u`와 `ins`에는 밑줄이, `s`와 `strike`, `del`에는 취소선이 있다.
+
+```html
+<p>
+  사과 한 봉지 <s style="text-decoration-color:#c9507a">12,000원</s> <ins>9,000원</ins>
+</p>
+<h2 style="text-decoration:overline underline double #244878">가을 장터</h2>
+```
+
+- 두께는 글자 크기의 10분의 1이다. `3px`이나 `12%`, `from-font`로 바꿀 수 있고 1픽셀보다 얇아지지 않는다. 두께와 자리는 기기의 픽셀에 맞춘다.
+- 밑줄과 윗줄은 `g`나 `y`처럼 선과 겹치는 글자를 피해서 끊긴다. 한글과 한자에서는 끊기지 않는다. 취소선은 모든 글자 위에 긋는다.
+- 색을 지정하지 않으면 선을 그은 요소의 글자색을 쓴다. 안쪽 요소의 글자색이 달라도 바깥 요소의 선은 색이 바뀌지 않는다. 투명한 색을 쓸 수 있다.
+- 바깥 요소의 선은 안쪽 요소의 글자에도 이어진다. 안쪽에 `text-decoration:none`을 써도 지워지지 않는다. 블록과 Flex, Grid에 지정하면 안의 문단에도 긋는다.
+- 배경, 밑줄과 윗줄, 글자, 취소선의 순서로 그린다. 요소의 좌우 여백에는 선이 없다.
+- `solid`와 `double`을 받는다. `dotted`, `dashed`, `wavy`는 `unsupported_root_html_default_render_style`로 보고한다. `text-underline-offset`과 `text-decoration-skip-ink`는 `style` 속성에 쓰면 `cascade_diagnostics`, 스타일시트에 쓰면 `cascade_failed`를 보고한다.
+
+[조건 1,445개](evidence/root-html-text-decoration/README.md)에서 선이 덮는 픽셀을 Chrome의 화면과 비교했다. 자리를 구하는 방법은 [0070](0070-c15-1-inline-text-layout.md#글자에-긋는-선)에 있다.
 
 ### 텍스트와 버튼의 내재 너비
 

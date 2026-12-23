@@ -14,8 +14,9 @@ const page = { columns: 4, rows: 10 };
 /** 선과 글자는 상자보다 바깥에 놓일 수 있다. */
 const margin = 16;
 
-const fontFace = (family, path) => '@font-face{font-family:"' + family + '";font-weight:100 900;src:url(data:font/ttf;base64,'
-  + read('tests/fixtures/resources/c15/' + path).toString('base64') + ')}';
+/** 굵기 축이 있는 글꼴만 굵기의 범위를 적는다. 나머지는 Chrome이 획을 넓혀 굵게 그린다. */
+const fontFace = (family, path, weight = '400') => '@font-face{font-family:"' + family + '";font-weight:' + weight
+  + ';src:url(data:font/ttf;base64,' + read('tests/fixtures/resources/c15/' + path).toString('base64') + ')}';
 
 /** 조건을 칸마다 하나씩 놓고, 글자와 카드가 칸에서 차지하는 범위를 돌려준다. */
 function place(cards, cell, columns) {
@@ -84,8 +85,8 @@ export function measurePixelRows(cards, layers, { solid = false } = {}) {
   const results = [];
   try {
     writeFileSync(path, '<!doctype html><html lang="en"><meta charset="utf-8"><style>'
-      + fontFace('Roboto', 'Roboto-Variable.ttf') + fontFace('Ahem', 'Ahem.ttf')
-      + fontFace('Noto Sans KR', 'c15-3/NotoSansKR-VF.ttf')
+      + fontFace('Roboto', 'Roboto-Variable.ttf', '100 900') + fontFace('Ahem', 'Ahem.ttf')
+      + fontFace('Noto Sans KR', 'c15-3/NotoSansKR-VF.ttf', '100 900')
       + 'body{margin:0;background:#fff}</style><style id="layer"></style><body>');
     call('open', pathToFileURL(path).href);
     call('set', 'viewport', ...size.map(String), '1');

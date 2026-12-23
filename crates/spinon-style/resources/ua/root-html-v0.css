@@ -32,6 +32,8 @@ address, cite, dfn, em, i, var { font-style: italic; }
 big { font-size: larger; }
 small { font-size: smaller; }
 mark { background-color: yellow; color: black; }
+u, ins { text-decoration: underline; }
+s, strike, del { text-decoration: line-through; }
 code, kbd, pre, samp, tt { font-family: monospace; }
 pre { white-space: pre; }
 

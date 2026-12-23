@@ -80,6 +80,8 @@ mod root_text_align;
 mod root_text_spacing;
 #[path = "flex_tests/root_text_wrap.rs"]
 mod root_text_wrap;
+#[path = "flex_tests/text_decorations.rs"]
+mod text_decorations;
 
 use crate::host::HostDocumentBridge;
 use crate::session::ua_cascade::author_stylesheets::collect_runtime_author_stylesheets;

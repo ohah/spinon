@@ -8,6 +8,9 @@ mod raster;
 mod snapshot;
 
 pub use engine::TextLayoutEngine;
+pub use engine::decorations::{
+    DecorationRect, DecorationThickness, ParagraphDecorations, TextDecoration,
+};
 pub use error::TextLayoutError;
 pub use model::{
     FontStyleMode, HyphensMode, InlineBoxStyle, InlineEdges, InlineRunStyle, LigatureMode,
@@ -19,5 +22,5 @@ pub use raster::{GlyphBitmap, GlyphBitmapContent, TextGlyphRaster, TextGlyphRast
 pub use snapshot::{
     FontMetricsSnapshot, FontRegistryRevision, InlineBoxFragment, InlineFragment,
     LogicalIntrinsicSize, TextGlyph, TextIntrinsicInlineSizes, TextIntrinsicLogicalSizes,
-    TextLayoutSnapshot, TextLine, TextRect, TextRun, TextSourceRange,
+    TextLayoutSnapshot, TextLine, TextNodeFragment, TextRect, TextRun, TextSourceRange,
 };

@@ -1,0 +1,149 @@
+{
+  "inputSha256": "a24b140e1fc5b66234eef691b1d846e8367fc6179c67f37427f4ecb398d09742",
+  "updateSha256": "f86248c558bdb6ac6cffb11ce076890026923a9fc5f9ad655ffd7c466d7f9e4b",
+  "fontSha256": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+  "koreanSha256": "9e1d729e7e2b36f9ef439da102f8c134c10aabe46f1c843bf0aca5c043b86f76",
+  "folder": "c15",
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": [
+    360,
+    780,
+    1
+  ],
+  "initial": [
+    {
+      "baselines": [
+        51
+      ],
+      "box": [
+        16,
+        16,
+        328,
+        52
+      ],
+      "texts": [
+        [
+          16,
+          51,
+          140.406
+        ]
+      ]
+    },
+    {
+      "baselines": [
+        102,
+        134
+      ],
+      "box": [
+        16,
+        80,
+        328,
+        64
+      ],
+      "texts": [
+        [
+          16,
+          102,
+          152
+        ]
+      ]
+    },
+    {
+      "baselines": [
+        178,
+        210
+      ],
+      "box": [
+        16,
+        156,
+        328,
+        64
+      ],
+      "texts": [
+        [
+          172.813,
+          210,
+          130.406
+        ]
+      ]
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        232,
+        328,
+        6
+      ],
+      "texts": []
+    }
+  ],
+  "changed": [
+    {
+      "baselines": [
+        51
+      ],
+      "box": [
+        16,
+        16,
+        328,
+        52
+      ],
+      "texts": [
+        [
+          16,
+          51,
+          140.406
+        ]
+      ]
+    },
+    {
+      "baselines": [
+        102,
+        134
+      ],
+      "box": [
+        16,
+        80,
+        328,
+        64
+      ],
+      "texts": [
+        [
+          16,
+          102,
+          152
+        ]
+      ]
+    },
+    {
+      "baselines": [
+        178,
+        210
+      ],
+      "box": [
+        16,
+        156,
+        328,
+        64
+      ],
+      "texts": [
+        [
+          172.813,
+          210,
+          130.406
+        ]
+      ]
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        232,
+        328,
+        6
+      ],
+      "texts": []
+    }
+  ]
+}

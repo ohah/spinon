@@ -6,15 +6,13 @@ use swash::{
 
 use crate::{
     GlyphBitmap, GlyphBitmapContent, TextGlyphRaster, TextGlyphRasterSnapshot, TextLayoutError,
-    TextLayoutSnapshot,
+    TextLayoutSnapshot, TextRun,
 };
 
 use super::TextLayoutEngine;
 
 const MAX_DEVICE_SCALE_FACTOR: f32 = 64.0;
 const MAX_GLYPH_SIZE_PX: f32 = 512.0;
-/// 반 픽셀을 아래로 맞춥니다. 1/256은 f32로 더한 좌표의 오차가 반 픽셀을 위로 넘기지 않게 합니다.
-const HALF_PIXEL_UP: f32 = 0.5 + 1.0 / 256.0;
 const MAX_GLYPH_BITMAP_BYTES: usize = 16 * 1024 * 1024;
 const MAX_GLYPH_SNAPSHOT_BYTES: usize = 64 * 1024 * 1024;
 const RASTER_SOURCES: &[Source] = &[
@@ -24,12 +22,12 @@ const RASTER_SOURCES: &[Source] = &[
 ];
 
 impl TextLayoutEngine {
-    /// 현재 등록된 고정 글꼴로 shaped glyph를 device-pixel bitmap으로 만듭니다.
-    pub fn rasterize_glyphs(
+    /// 배치 결과가 이 엔진의 글꼴로 만든 것인지, 화면 배율이 올바른지 확인합니다.
+    pub(super) fn check_snapshot(
         &self,
         layout: &TextLayoutSnapshot,
         device_scale_factor: f32,
-    ) -> Result<TextGlyphRasterSnapshot, TextLayoutError> {
+    ) -> Result<(), TextLayoutError> {
         if layout.font_registry_revision != self.font_registry_revision {
             return Err(TextLayoutError::StaleFontRegistryRevision {
                 expected: self.font_registry_revision,
@@ -48,6 +46,16 @@ impl TextLayoutEngine {
         {
             return Err(TextLayoutError::InvalidRasterScale);
         }
+        Ok(())
+    }
+
+    /// 현재 등록된 고정 글꼴로 shaped glyph를 device-pixel bitmap으로 만듭니다.
+    pub fn rasterize_glyphs(
+        &self,
+        layout: &TextLayoutSnapshot,
+        device_scale_factor: f32,
+    ) -> Result<TextGlyphRasterSnapshot, TextLayoutError> {
+        self.check_snapshot(layout, device_scale_factor)?;
 
         let glyph_count = layout
             .runs
@@ -113,14 +121,12 @@ impl TextLayoutEngine {
                 let physical_baseline_y = glyph.y * device_scale_factor;
                 let origin_x_px = pixel_anchor(physical_x, layout.paragraph)?;
                 // 가로는 픽셀 사이의 자리까지 살려 그리고, 기준선은 가장 가까운 픽셀에 맞춘다.
-                let baseline_y_px =
-                    pixel_anchor(physical_baseline_y + HALF_PIXEL_UP, layout.paragraph)?;
+                let baseline_y_px = snap_to_pixel(f64::from(physical_baseline_y)) as f32;
+                let baseline_y_px = pixel_anchor(baseline_y_px, layout.paragraph)?;
                 let offset = Vector::new(physical_x - physical_x.floor(), 0.0);
                 let mut renderer = Render::new(RASTER_SOURCES);
                 renderer.format(Format::Alpha).offset(offset);
-                if run.synthesis_embolden {
-                    renderer.embolden((0.013_612_5 * pixel_size).min(0.3));
-                }
+                renderer.embolden(synthetic_bold_px(run, pixel_size));
                 if let Some(angle) = run.synthesis_skew_degrees {
                     renderer.transform(Some(Transform::skew(
                         Angle::from_degrees(angle),
@@ -205,6 +211,22 @@ fn source_is_from_layout(
         }
     }
     false
+}
+
+/// 가장 가까운 픽셀에 맞춥니다. 반 픽셀은 아래나 오른쪽으로 갑니다.
+pub(super) fn snap_to_pixel(value: f64) -> f64 {
+    // f32로 더한 좌표의 오차가 반 픽셀을 반대쪽으로 넘기지 않게 한다.
+    const SLACK: f64 = 1.0 / 256.0;
+    (value + 0.5 + SLACK).floor()
+}
+
+/// 굵은 글꼴이 없을 때 획을 넓히는 너비입니다.
+pub(super) fn synthetic_bold_px(run: &TextRun, pixel_size: f32) -> f32 {
+    if run.synthesis_embolden {
+        (0.013_612_5 * pixel_size).min(0.3)
+    } else {
+        0.0
+    }
 }
 
 fn pixel_anchor(value: f32, paragraph: spinon_core::NodeId) -> Result<i32, TextLayoutError> {

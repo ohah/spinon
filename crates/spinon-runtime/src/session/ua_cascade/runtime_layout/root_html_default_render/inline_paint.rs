@@ -9,20 +9,54 @@ use super::{RuntimeLayoutFailure, layout_failure};
 /// 인라인 요소의 배경과 테두리입니다.
 pub(super) type InlinePaint = (RuntimePaint, RuntimeBorder);
 
+/// 배치 결과에서 글자가 있는 `runs`의 번호와 그 안의 번호입니다.
+pub(super) type GlyphPlace = (usize, usize);
+
+/// 한 글자의 앞뒤에서 그리는 순서입니다.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Layer {
+    InlineBox,
+    LineBelowText,
+    LineAboveText,
+}
+
+/// 글자 사이에 그리는 사각형입니다. `place`와 `layer`의 순서로 그립니다.
+pub(super) struct PlacedRect {
+    pub(super) place: GlyphPlace,
+    pub(super) layer: Layer,
+    pub(super) rect: CssRect,
+    pub(super) color: RuntimeSrgbColor,
+}
+
+/// 사각형을 그리는 순서로 놓습니다. `places`는 화면에 그리는 글자의 자리입니다.
+pub(super) fn in_paint_order(
+    mut rects: Vec<PlacedRect>,
+    places: &[GlyphPlace],
+) -> Vec<RuntimeTextRect> {
+    rects.sort_by_key(|item| (item.place, item.layer));
+    rects
+        .into_iter()
+        .map(|item| {
+            let is_above = item.layer == Layer::LineAboveText;
+            let before = places
+                .partition_point(|place| *place < item.place || is_above && *place == item.place);
+            RuntimeTextRect::new(item.rect, item.color, before)
+        })
+        .collect()
+}
+
 /// 인라인 요소의 배경과 테두리를 글자 사이에 그릴 사각형으로 바꿉니다.
 ///
-/// `first_glyphs`는 조각마다 그 위에 처음 그리는 글자의 번호입니다. 조각은 그리는 순서로 놓여 있고,
-/// 겹친 요소는 바깥 요소부터 그립니다.
-pub(super) fn text_rects(
+/// 조각은 그리는 순서로 놓여 있고, 겹친 요소는 바깥 요소부터 그립니다.
+pub(super) fn box_rects(
     fragments: &[InlineBoxFragment],
-    first_glyphs: &[usize],
     paints: &BTreeMap<NodeId, InlinePaint>,
     offset: [f32; 2],
-) -> Result<Vec<RuntimeTextRect>, RuntimeLayoutFailure> {
+) -> Result<Vec<PlacedRect>, RuntimeLayoutFailure> {
     let mut rects = Vec::new();
-    let mut before = 0;
-    for (fragment, &first) in fragments.iter().zip(first_glyphs) {
-        before = first.max(before);
+    let mut last_place = GlyphPlace::default();
+    for fragment in fragments {
+        last_place = fragment.first_glyph.max(last_place);
         let Some((background, border)) = paints.get(&fragment.node) else {
             continue;
         };
@@ -81,7 +115,12 @@ pub(super) fn text_rects(
                     Some(error.to_string()),
                 )
             })?;
-            rects.push(RuntimeTextRect::new(rect, color, before));
+            rects.push(PlacedRect {
+                place: last_place,
+                layer: Layer::InlineBox,
+                rect,
+                color,
+            });
         }
     }
     Ok(rects)

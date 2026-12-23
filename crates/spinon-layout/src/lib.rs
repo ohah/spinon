@@ -64,9 +64,10 @@ pub use intrinsic_measurement::{
 pub use intrinsic_size::{LayoutIntrinsicSize, LayoutIntrinsicSizeSnapshot};
 pub use revision::{LayoutInputRevision, LayoutSourceRevision};
 pub use spinon_text_layout::{
-    FontRegistryRevision, FontStyleMode, GlyphBitmap, GlyphBitmapContent, HyphensMode,
-    InlineBoxFragment, InlineFragment, InlineRunStyle, LigatureMode, LineBreakMode,
-    OverflowWrapMode, ParagraphInput, ParagraphStyle, TabSize, TextAlignMode,
+    DecorationRect, DecorationThickness, FontRegistryRevision, FontStyleMode, GlyphBitmap,
+    GlyphBitmapContent, HyphensMode, InlineBoxFragment, InlineFragment, InlineRunStyle,
+    LigatureMode, LineBreakMode, OverflowWrapMode, ParagraphDecorations, ParagraphInput,
+    ParagraphStyle, TabSize, TextAlignMode, TextDecoration,
     TextDirection as TextParagraphDirection, TextGlyph, TextGlyphRasterSnapshot, TextIndentFlags,
     TextIntrinsicLogicalSizes, TextLayoutEngine, TextLayoutSnapshot, TextLine, TextRect, TextRun,
     TextSource, TextSourceRange, TextTransformMode, WhiteSpaceMode, WordBreakMode,

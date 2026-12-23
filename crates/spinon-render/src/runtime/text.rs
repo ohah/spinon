@@ -85,7 +85,8 @@ pub fn snap_text_origin(origin_css_px: f64, device_scale_factor: f64) -> f64 {
     (origin_css_px * device_scale_factor - 0.5 - HALF_PIXEL_SLACK).ceil() / device_scale_factor
 }
 
-/// 문단의 글자 사이에 그리는 단색 사각형입니다. 인라인 요소의 배경과 테두리에 씁니다.
+/// 문단의 글자 사이에 그리는 단색 사각형입니다. 인라인 요소의 배경과 테두리, 글자에 긋는 선에
+/// 씁니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RuntimeTextRect {
     /// 문단의 원점을 기준으로 한 자리

@@ -554,6 +554,8 @@ pub struct ComputedElementStyle {
     pub computed_color: Option<ComputedCssColor>,
     /// C19.1 computed-color profile에서만 설정하는 Stylo `background-color` 값입니다.
     pub computed_background_color: Option<ComputedCssColor>,
+    /// 기본 HTML의 글자를 그리는 profile에서만 설정하는 `text-decoration-color` 값입니다.
+    pub text_decoration_color: Option<ComputedCssColor>,
 }
 
 /// Computed preferred aspect ratio와 이를 적용할 box-sizing 기준입니다.

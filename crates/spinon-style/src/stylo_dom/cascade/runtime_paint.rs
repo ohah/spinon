@@ -111,6 +111,11 @@ pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "text-indent",
     "text-transform",
     "text-align",
+    "text-decoration",
+    "text-decoration-line",
+    "text-decoration-style",
+    "text-decoration-color",
+    "text-decoration-thickness",
     "direction",
     "writing-mode",
     "grid-template-columns",
@@ -320,6 +325,12 @@ pub(super) fn runtime_root_html_text_paint_properties() -> Vec<(&'static str, Lo
         ("text-indent", LonghandId::TextIndent),
         ("text-transform", LonghandId::TextTransform),
         ("text-align", LonghandId::TextAlign),
+        ("text-decoration-line", LonghandId::TextDecorationLine),
+        ("text-decoration-style", LonghandId::TextDecorationStyle),
+        (
+            "text-decoration-thickness",
+            LonghandId::TextDecorationThickness,
+        ),
         ("line-break", LonghandId::LineBreak),
         ("direction", LonghandId::Direction),
         ("writing-mode", LonghandId::WritingMode),
@@ -436,6 +447,26 @@ pub(super) fn computed_background_for_profile(
         ComputedStyleProfile::C19ComputedColorV1 => Ok((None, None)),
         _ => Ok((None, None)),
     }
+}
+
+/// 글자에 긋는 선의 색입니다. 지정하지 않으면 요소의 글자색을 씁니다.
+pub(super) fn computed_text_decoration_color(
+    profile: ComputedStyleProfile,
+    computed: &ComputedValues,
+    node: NodeId,
+) -> Result<Option<ComputedCssColor>, CssCascadeError> {
+    if profile != ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+        return Ok(None);
+    }
+    let color = computed.resolve_color(&computed.clone_text_decoration_color());
+    let color = ComputedCssColor::from_absolute_color(color).map_err(|reason| {
+        CssCascadeError::UnsupportedComputedCssColor {
+            node,
+            property: "text-decoration-color",
+            reason: reason.to_owned(),
+        }
+    })?;
+    Ok(Some(color))
 }
 
 pub(super) fn computed_color_for_profile(

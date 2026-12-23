@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_layout::{
-    GlyphBitmapContent, InlineRunStyle, LayoutFrame, LayoutTextSnapshot, ParagraphStyle,
-    TextGlyphRasterSnapshot, TextLayoutEngine, TextLayoutSnapshot, TextSourceRange,
+    GlyphBitmapContent, InlineRunStyle, LayoutFrame, LayoutTextSnapshot, ParagraphDecorations,
+    ParagraphStyle, TextGlyphRasterSnapshot, TextLayoutEngine, TextLayoutSnapshot, TextSourceRange,
 };
 use spinon_render::{
     CssRect, RuntimeGlyphBitmap, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
@@ -13,6 +13,8 @@ use spinon_style::ComputedStyleSnapshot;
 
 use super::{RuntimeLayoutFailure, layout_failure, root_html_contents};
 
+#[path = "root_html_default_render/decorations.rs"]
+mod decorations;
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 #[path = "root_html_default_render/fixture.rs"]
 mod fixture;
@@ -45,6 +47,7 @@ pub(super) struct Input {
     pub(super) paragraph_styles: BTreeMap<NodeId, ParagraphStyle>,
     pub(super) inline_run_styles: BTreeMap<NodeId, InlineRunStyle>,
     inline_paints: BTreeMap<NodeId, inline_paint::InlinePaint>,
+    decorations: BTreeMap<NodeId, decorations::Decoration>,
     pub(super) engine: TextLayoutEngine,
     style_colors: BTreeMap<NodeId, RuntimeSrgbColor>,
     node_handles: BTreeMap<NodeId, HostNodeHandle>,
@@ -132,6 +135,7 @@ pub(super) fn prepare(
     let mut paragraph_styles = BTreeMap::new();
     let mut inline_run_styles = BTreeMap::new();
     let mut inline_paints = BTreeMap::new();
+    let mut decorations = BTreeMap::new();
     let mut style_colors = BTreeMap::new();
     for style in styles.elements.iter() {
         if !visible_elements.contains(&style.node_id) {
@@ -140,6 +144,9 @@ pub(super) fn prepare(
         let display = property(style, "display")?;
         let color = runtime_text_color(style)?;
         style_colors.insert(style.node_id, color);
+        if let Some(decoration) = decorations::decoration(style)? {
+            decorations.insert(style.node_id, decoration);
+        }
         match display {
             "block"
                 if images.as_ref().is_some_and(|images| {
@@ -179,6 +186,7 @@ pub(super) fn prepare(
         paragraph_styles,
         inline_run_styles,
         inline_paints,
+        decorations,
         engine: TextLayoutEngine::new_for_runtime(),
         style_colors,
         node_handles,
@@ -220,8 +228,10 @@ pub(super) fn attach(
     }
 
     let mut style_colors = std::borrow::Cow::Borrowed(&input.style_colors);
+    let mut anonymous_owners = BTreeMap::new();
     for item in scene.boxes() {
         if let Some(parent) = item.anonymous_text_owner() {
+            anonymous_owners.insert(item.node_id(), parent);
             let color = input.style_colors.get(&parent).copied().ok_or_else(|| {
                 layout_failure(
                     "root_html_default_render_owner_style_missing",
@@ -298,6 +308,8 @@ pub(super) fn attach(
         }
     }
 
+    // 선의 자리는 글꼴을 찾아야 알 수 있다. 엔진은 선이 있는 문서에서만 복사한다.
+    let mut decoration_engine = (!input.decorations.is_empty()).then(|| input.engine.clone());
     let mut texts = BTreeMap::new();
     let scale = f64::from(input.device_scale_factor);
     for mut paragraph in paragraphs {
@@ -355,17 +367,18 @@ pub(super) fn attach(
             colors,
             places,
         } = render_glyphs(source, &raster_input, &raster, &style_colors)?;
-        let boxes = &raster_input.inline_boxes;
-        let first_glyphs: Vec<_> = boxes
-            .iter()
-            .map(|item| places.partition_point(|place| *place < item.first_glyph))
-            .collect();
-        let rects = inline_paint::text_rects(
-            boxes,
-            &first_glyphs,
+        let mut rects = inline_paint::box_rects(
+            &raster_input.inline_boxes,
             &input.inline_paints,
-            [offset_x, offset_y],
+            paragraph.offset,
         )?;
+        if let Some(engine) = &mut decoration_engine {
+            let element = anonymous_owners.get(&owner).copied().unwrap_or(owner);
+            let blocks =
+                decorations::inherited(snapshot, &input.decorations, input.node_handles[&element]);
+            rects.extend(decoration_rects(engine, &paragraph, &blocks, input)?);
+        }
+        let rects = inline_paint::in_paint_order(rects, &places);
         if glyphs.is_empty() && rects.is_empty() {
             continue;
         }
@@ -403,6 +416,47 @@ pub(super) fn attach(
     root_html_contents::attach(snapshot, root, output, &clips, scene, texts)
 }
 
+/// 문단의 글자에 긋는 선을 화면의 픽셀에 맞춰 구합니다.
+fn decoration_rects(
+    engine: &mut TextLayoutEngine,
+    paragraph: &Paragraph<'_>,
+    blocks: &[decorations::Decoration],
+    input: &Input,
+) -> Result<Vec<inline_paint::PlacedRect>, RuntimeLayoutFailure> {
+    let failure = |detail: String| {
+        layout_failure(
+            "root_html_default_render_text_decoration_failed",
+            Some(paragraph.owner.get()),
+            Some(detail),
+        )
+    };
+    let (offset, scale) = (paragraph.offset, input.device_scale_factor);
+    let decorations = ParagraphDecorations {
+        blocks,
+        inlines: &input.decorations,
+    };
+    let text = paragraph.text;
+    engine
+        .decoration_rects(&text.input, &text.layout, decorations, offset, scale)
+        .map_err(|error| failure(error.to_string()))?
+        .into_iter()
+        .map(|item| {
+            let rect = item.rect;
+            Ok(inline_paint::PlacedRect {
+                place: item.glyph,
+                layer: if item.is_above_text {
+                    inline_paint::Layer::LineAboveText
+                } else {
+                    inline_paint::Layer::LineBelowText
+                },
+                rect: CssRect::new(rect.x, rect.y, rect.width, rect.height)
+                    .map_err(|error| failure(error.to_string()))?,
+                color: item.color,
+            })
+        })
+        .collect()
+}
+
 /// 글꼴의 ascent와 descent가 차지하는 구간마다 입력 영역을 만듭니다.
 /// Chrome처럼 줄 높이에 더해진 여백과 줄 끝에서 접힌 공백은 제외합니다. 인라인 요소의 상자는
 /// 안쪽 여백과 테두리까지 입력을 받습니다.
@@ -437,8 +491,7 @@ fn hit_areas(layout: &TextLayoutSnapshot, [offset_x, offset_y]: [f32; 2]) -> Vec
 struct RenderedGlyphs {
     glyphs: Vec<RuntimeGlyphBitmap>,
     colors: Vec<RuntimeSrgbColor>,
-    /// 배치 결과에서 글자가 있던 `runs`의 번호와 그 안의 번호
-    places: Vec<(usize, usize)>,
+    places: Vec<inline_paint::GlyphPlace>,
 }
 
 fn render_glyphs(

@@ -5,7 +5,7 @@ use spinon_layout::{
     WordBreakMode,
 };
 use spinon_render::RuntimeSrgbColor;
-use spinon_style::ComputedElementStyle;
+use spinon_style::{ComputedCssColor, ComputedElementStyle};
 
 use super::super::{RuntimeLayoutFailure, layout_failure};
 
@@ -116,7 +116,7 @@ fn text_indent(style: &ComputedElementStyle) -> Result<[f32; 2], RuntimeLayoutFa
 }
 
 /// 길이와 백분율을 더한 값을 `[CSS px, 비율]`로 읽습니다. `min()` 같은 함수는 받지 않습니다.
-fn length_percentage(value: &str) -> Option<[f32; 2]> {
+pub(super) fn length_percentage(value: &str) -> Option<[f32; 2]> {
     let terms = match value.strip_prefix("calc(") {
         Some(sum) => sum.strip_suffix(')')?,
         None => value,
@@ -210,6 +210,15 @@ pub(super) fn runtime_text_color(
             Some("color".to_owned()),
         )
     })?;
+    srgb_color(style.node_id, "color", color)
+}
+
+/// 8비트 sRGB로 나타낼 수 있는 색만 받습니다.
+pub(super) fn srgb_color(
+    node: NodeId,
+    name: &'static str,
+    color: ComputedCssColor,
+) -> Result<RuntimeSrgbColor, RuntimeLayoutFailure> {
     let channels = color.gamut_mapped_srgb.map(|value| {
         let byte = (value * 255.0).round();
         if value.is_finite()
@@ -223,15 +232,15 @@ pub(super) fn runtime_text_color(
     });
     let [Some(red), Some(green), Some(blue), Some(alpha)] = channels else {
         return Err(unsupported_style(
-            style.node_id,
-            "color",
+            node,
+            name,
             "not representable as 8-bit sRGB",
         ));
     };
     RuntimeSrgbColor::new(red, green, blue, alpha).map_err(|error| {
         layout_failure(
             "root_html_default_render_color_invalid",
-            Some(style.node_id.get()),
+            Some(node.get()),
             Some(error.to_string()),
         )
     })

@@ -56,6 +56,8 @@ pub(super) fn computed_element_output(
         runtime_paint::computed_background_for_profile(profile, computed, node_id)?;
     let (computed_color, computed_background_color) =
         runtime_paint::computed_color_for_profile(profile, computed, node_id)?;
+    let text_decoration_color =
+        runtime_paint::computed_text_decoration_color(profile, computed, node_id)?;
     let font_size_css_px = computed.get_font().clone_font_size().computed_size().px();
     let layout_border = computed_layout_border(computed, &source_border_widths);
     let has_overflow = matches!(
@@ -328,6 +330,7 @@ pub(super) fn computed_element_output(
         background_paint,
         computed_color,
         computed_background_color,
+        text_decoration_color,
     })
 }
 

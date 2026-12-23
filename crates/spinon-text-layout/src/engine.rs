@@ -12,6 +12,7 @@ use spinon_core::NodeId;
 
 mod align;
 mod break_lines;
+pub(crate) mod decorations;
 mod fonts;
 mod glyphs;
 mod inline_boxes;
@@ -26,7 +27,8 @@ use letter_spacing::visible_line_advance;
 
 use crate::{
     FontMetricsSnapshot, FontRegistryRevision, InlineBoxFragment, InlineFragment, ParagraphInput,
-    TextGlyph, TextLayoutError, TextLayoutSnapshot, TextLine, TextRect, TextRun,
+    TextGlyph, TextLayoutError, TextLayoutSnapshot, TextLine, TextNodeFragment, TextRect, TextRun,
+    WhiteSpaceMode,
     normalize::{overlapping_sources, positioned_sources},
     snapshot::FontRegistryToken,
 };
@@ -134,6 +136,7 @@ impl TextLayoutEngine {
                 runs: Vec::new(),
                 inline_fragments: Vec::new(),
                 inline_boxes: Vec::new(),
+                text_fragments: Vec::new(),
             });
         }
         let line_break_width = available_width + letter_spacing;
@@ -166,8 +169,7 @@ impl TextLayoutEngine {
                 boundary.strut = (above, height - above);
             }
         }
-        let starts =
-            break_lines::break_lines(&mut layout, &inline_boundaries, break_width, indent);
+        let starts = break_lines::break_lines(&mut layout, &inline_boundaries, break_width, indent);
         for range in &mut inline_ranges {
             range.detached_start = starts.on_previous_line.contains(&range.node);
             range.moved_start = starts.on_next_line.contains(&range.node);
@@ -203,6 +205,7 @@ impl TextLayoutEngine {
         let mut runs = Vec::new();
         let mut fragments = BTreeMap::<(NodeId, usize), TextRect>::new();
         let mut inline_boxes = Vec::new();
+        let mut text_fragments = Vec::new();
         let line_count = layout.lines().len() - usize::from(trailing_empty_line.is_some());
         let mut next_line_top = 0.0_f64;
         for (line_index, line) in layout.lines().take(line_count).enumerate() {
@@ -259,6 +262,7 @@ impl TextLayoutEngine {
             .filter(|line| line.visible_x.is_finite() && line.visible_width.is_finite())
             .ok_or(TextLayoutError::InvalidGlyphLayout(input.node))?;
             let (visible_x, visible_width) = (placed.visible_x, placed.visible_width);
+            let text_end = text_range.end;
             lines.push(TextLine {
                 text_range,
                 advance: placed.advance,
@@ -271,6 +275,21 @@ impl TextLayoutEngine {
                 baseline: metrics.baseline + line_shift,
             });
 
+            let content_end = normalized.text[..text_end]
+                .trim_end_matches([' ', '\t', '\n'])
+                .len();
+            // Chrome은 `pre-wrap`에서 문단의 너비를 넘은 공백과, 한 텍스트 노드 안에서 줄이 나뉘는
+            // 자리의 공백을 앞의 글자와 떼어 놓는다.
+            let hangs_after = |node: NodeId| {
+                let overflows = metrics.indent + metrics.advance > available_width + 1.0 / 64.0;
+                let mut sources = normalized.sources.iter();
+                input.style.white_space == WhiteSpaceMode::PreWrap
+                    && (overflows
+                        || soft_wrapped
+                            && sources.any(|source| {
+                                source.node == node && source.paragraph_utf8.end > text_end
+                            }))
+            };
             let first_run = runs.len();
             let mut cursor = glyphs::RunCursor::default();
             for item in line.items() {
@@ -327,13 +346,29 @@ impl TextLayoutEngine {
                         {
                             return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                         }
-                        for glyph in &mut glyphs {
+                        for (index, glyph) in glyphs.iter_mut().enumerate() {
                             let start = glyph.cluster_text_range.start;
-                            glyph.x += placed
+                            let cluster = placed
                                 .cluster(start)
-                                .ok_or(TextLayoutError::InvalidGlyphLayout(input.node))?
-                                .shift;
+                                .ok_or(TextLayoutError::InvalidGlyphLayout(input.node))?;
+                            glyph.x += cluster.shift;
                             glyph.y += line_shift;
+                            // 줄 끝의 공백은 문단의 방향을 따른다 (UAX #9 L1).
+                            let is_trailing = start >= content_end;
+                            let is_rtl = if is_trailing {
+                                layout.is_rtl()
+                            } else {
+                                run.is_rtl()
+                            };
+                            let owner = glyph.sources.first().map(|source| source.node);
+                            let hangs = is_trailing && owner.is_some_and(hangs_after);
+                            add_text_fragment(
+                                &mut text_fragments,
+                                (line_index, is_rtl, hangs),
+                                glyph,
+                                cluster,
+                                (runs.len(), index),
+                            );
                         }
                         runs.push(TextRun {
                             line_index,
@@ -515,6 +550,10 @@ impl TextLayoutEngine {
             runs,
             inline_fragments,
             inline_boxes,
+            text_fragments: text_fragments
+                .into_iter()
+                .map(|(.., fragment)| fragment)
+                .collect(),
         })
     }
 }
@@ -522,6 +561,41 @@ impl TextLayoutEngine {
 impl Default for TextLayoutEngine {
     fn default() -> Self {
         Self::new_without_system_fonts()
+    }
+}
+
+/// 줄의 번호와 글자의 방향, 줄 끝에 매달린 공백인지 여부입니다.
+type FragmentKind = (usize, bool, bool);
+
+/// 앞의 구간과 텍스트 노드, 종류가 같으면 구간을 늘리고 다르면 새로 시작합니다.
+fn add_text_fragment(
+    fragments: &mut Vec<(NodeId, FragmentKind, TextNodeFragment)>,
+    kind: FragmentKind,
+    glyph: &TextGlyph,
+    cluster: align::PlacedCluster,
+    place: (usize, usize),
+) {
+    let Some(source) = glyph.sources.first().filter(|_| !cluster.collapsed) else {
+        return;
+    };
+    let left = glyph.x - cluster.before;
+    let right = glyph.x + glyph.advance + cluster.after;
+    match fragments.last_mut() {
+        Some((node, last_kind, last)) if (*node, *last_kind) == (source.node, kind) => {
+            let end = (last.x + last.width).max(right);
+            last.x = last.x.min(left);
+            last.width = end - last.x;
+            last.last_glyph = place;
+        }
+        _ => {
+            let fragment = TextNodeFragment {
+                x: left,
+                width: right - left,
+                first_glyph: place,
+                last_glyph: place,
+            };
+            fragments.push((source.node, kind, fragment));
+        }
     }
 }
 
@@ -556,8 +630,7 @@ fn add_fragment(
 impl TextLayoutEngine {
     /// 요소마다 상자의 위아래 크기를 정하는 글꼴의 ascent와 descent를 구합니다.
     ///
-    /// 글자를 대체 글꼴로 그려도 CSS는 목록에서 처음 쓸 수 있는 글꼴의 크기를 씁니다. 공백을
-    /// 그릴 수 있는 첫 글꼴이 그 글꼴입니다.
+    /// 글자를 대체 글꼴로 그려도 CSS는 목록에서 처음 쓸 수 있는 글꼴의 크기를 씁니다.
     fn owner_metrics(
         &mut self,
         input: &ParagraphInput,
@@ -571,33 +644,38 @@ impl TextLayoutEngine {
                 if let Some((_, metrics)) = known.iter().find(|(other, _)| *other == style) {
                     return *metrics;
                 }
-                let mut builder =
-                    self.layout_context
-                        .ranged_builder(&mut self.font_context, " ", 1.0, true);
-                builder.push_default(StyleProperty::FontFamily(style.font_family.as_str().into()));
-                builder.push_default(StyleProperty::FontSize(style.font_size));
-                builder.push_default(StyleProperty::FontWeight(FontWeight::new(
-                    style.font_weight,
-                )));
-                builder.push_default(StyleProperty::FontStyle(parley_font_style(
-                    style.font_style,
-                )));
-                builder.push_default(StyleProperty::WhiteSpaceCollapse(
-                    WhiteSpaceCollapse::Preserve,
-                ));
-                let mut layout: parley::Layout<[u8; 4]> = builder.build(" ");
-                layout.break_all_lines(None);
-                let metrics = layout
-                    .lines()
-                    .flat_map(|line| line.runs().collect::<Vec<_>>())
-                    .map(|run| *run.font_metrics())
-                    .next()
+                let metrics = self
+                    .first_font_metrics(&style)
                     .map(|metrics| (metrics.ascent.round(), metrics.descent.round()))
                     .unwrap_or_default();
                 known.push((style, metrics));
                 metrics
             })
             .collect()
+    }
+
+    /// 목록에서 처음 쓸 수 있는 글꼴의 크기입니다. 공백을 그릴 수 있는 첫 글꼴이 그 글꼴입니다.
+    fn first_font_metrics(&mut self, style: &crate::InlineRunStyle) -> Option<parley::FontMetrics> {
+        let mut builder =
+            self.layout_context
+                .ranged_builder(&mut self.font_context, " ", 1.0, true);
+        builder.push_default(StyleProperty::FontFamily(style.font_family.as_str().into()));
+        builder.push_default(StyleProperty::FontSize(style.font_size));
+        builder.push_default(StyleProperty::FontWeight(FontWeight::new(
+            style.font_weight,
+        )));
+        builder.push_default(StyleProperty::FontStyle(parley_font_style(
+            style.font_style,
+        )));
+        builder.push_default(StyleProperty::WhiteSpaceCollapse(
+            WhiteSpaceCollapse::Preserve,
+        ));
+        let mut layout: parley::Layout<[u8; 4]> = builder.build(" ");
+        layout.break_all_lines(None);
+        let mut runs = layout
+            .lines()
+            .flat_map(|line| line.runs().collect::<Vec<_>>());
+        runs.next().map(|run| *run.font_metrics())
     }
 
     fn font_family_list_available(&mut self, source: &str) -> bool {
