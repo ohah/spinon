@@ -606,6 +606,8 @@ fn vertical_logical_intrinsics_reject_out_of_profile_text_style_and_topology() {
             line_height_is_normal: false,
             font_weight: 400.0,
             font_style: crate::FontStyleMode::Normal,
+            letter_spacing: 0.0,
+            word_spacing: 0.0,
         },
     );
     assert_vertical_intrinsic_rejected(&mut engine, &with_inline_run_style);
@@ -1018,6 +1020,8 @@ mod c15_3_raster;
 #[path = "tests/paragraph_style.rs"]
 mod paragraph_style;
 
+#[path = "tests/spacing.rs"]
+mod spacing;
 #[path = "tests/text_align.rs"]
 mod text_align;
 

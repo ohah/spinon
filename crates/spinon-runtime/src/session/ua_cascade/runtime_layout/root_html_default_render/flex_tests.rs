@@ -70,6 +70,8 @@ mod root_aspect_ratio;
 mod root_grid;
 #[path = "flex_tests/root_text_align.rs"]
 mod root_text_align;
+#[path = "flex_tests/root_text_spacing.rs"]
+mod root_text_spacing;
 
 use crate::host::HostDocumentBridge;
 use crate::session::ua_cascade::author_stylesheets::collect_runtime_author_stylesheets;

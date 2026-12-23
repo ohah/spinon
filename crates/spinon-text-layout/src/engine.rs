@@ -102,6 +102,8 @@ impl TextLayoutEngine {
             inline_boundaries,
             mut layout,
         } = self.build_parley_layout(input, additional_inline_items)?;
+        intrinsic::set_text_indent(&mut layout, &input.style, available_width);
+        let letter_spacing = input.style.suppressed_letter_spacing();
         if normalized.text.is_empty() {
             return Ok(TextLayoutSnapshot {
                 paragraph: input.node,
@@ -130,7 +132,7 @@ impl TextLayoutEngine {
         } else {
             available_width
         };
-        let line_break_width = css_line_break_width + input.style.letter_spacing;
+        let line_break_width = css_line_break_width + letter_spacing;
         if !line_break_width.is_finite() {
             return Err(TextLayoutError::InvalidWidth);
         }
@@ -150,7 +152,7 @@ impl TextLayoutEngine {
                 &layout,
                 &normalized.text,
                 input.style.font_size,
-                input.style.letter_spacing,
+                letter_spacing,
                 line_break_width,
             )
         {
@@ -193,8 +195,10 @@ impl TextLayoutEngine {
             } else {
                 0.0
             };
-            let visible_line_advance = visible_line_advance(metrics, input.style.letter_spacing)
-                + discretionary_hyphen_advance;
+            // 음수 간격이 글자보다 넓으면 줄의 너비는 0이다.
+            let visible_line_advance = (visible_line_advance(metrics, letter_spacing)
+                + discretionary_hyphen_advance)
+                .max(0.0);
             if !valid_text_range(&text_range, &normalized.text)
                 || ![
                     metrics.advance,
@@ -207,7 +211,6 @@ impl TextLayoutEngine {
                 ]
                 .iter()
                 .all(|value| value.is_finite())
-                || visible_line_advance < 0.0
                 || metrics.line_height < 0.0
             {
                 return Err(TextLayoutError::InvalidGlyphLayout(input.node));
@@ -340,7 +343,7 @@ impl TextLayoutEngine {
                             let left = x.max(visible_x);
                             let right = (x + cluster_advance).min(visible_x + visible_width);
                             let width = right - left;
-                            if width <= 0.0 {
+                            if width <= align::EPSILON {
                                 continue;
                             }
                             let rect = TextRect {

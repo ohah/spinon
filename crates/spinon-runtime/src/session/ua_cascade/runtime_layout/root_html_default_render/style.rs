@@ -13,6 +13,7 @@ pub(super) fn paragraph_style(
 ) -> Result<ParagraphStyle, RuntimeLayoutFailure> {
     let (white_space, word_break, direction, line_break) = text_flow_style(style)?;
     let (line_height, line_height_is_normal) = line_height(style)?;
+    let [text_indent, text_indent_percent] = text_indent(style)?;
     Ok(ParagraphStyle {
         overflow_wrap: Default::default(),
         writing_mode: spinon_core::WritingMode::HorizontalTb,
@@ -30,10 +31,12 @@ pub(super) fn paragraph_style(
         direction,
         line_break,
         ligatures: LigatureMode::Normal,
-        letter_spacing: 0.0,
-        word_spacing: 0.0,
-        text_indent: 0.0,
-        text_indent_flags: spinon_layout::TextIndentFlags::default(),
+        letter_spacing: spacing(style, "letter-spacing")?,
+        trailing_letter_spacing: true,
+        word_spacing: spacing(style, "word-spacing")?,
+        text_indent,
+        text_indent_percent,
+        text_indent_flags: Default::default(),
         text_transform: TextTransformMode::None,
         text_align: text_align(style)?,
     })
@@ -50,6 +53,8 @@ pub(super) fn inline_run_style(
         line_height_is_normal,
         font_weight: font_weight(style)?,
         font_style: font_style(style)?,
+        letter_spacing: spacing(style, "letter-spacing")?,
+        word_spacing: spacing(style, "word-spacing")?,
     })
 }
 
@@ -89,10 +94,44 @@ fn text_flow_style(
     require_property(style, "overflow-wrap", &["normal"])?;
     require_property(style, "text-transform", &["none"])?;
     require_property(style, "writing-mode", &["horizontal-tb"])?;
-    require_zero_length_property(style, "letter-spacing")?;
-    require_zero_length_property(style, "word-spacing")?;
-    require_zero_length_property(style, "text-indent")?;
     Ok((white_space, word_break, direction, line_break))
+}
+
+/// 글자나 낱말 사이의 간격입니다. 백분율은 글자 크기를 기준으로 합니다.
+fn spacing(style: &ComputedElementStyle, name: &'static str) -> Result<f32, RuntimeLayoutFailure> {
+    let value = property(style, name)?;
+    if value == "normal" {
+        return Ok(0.0);
+    }
+    let [length, percent] =
+        length_percentage(value).ok_or_else(|| unsupported_style(style.node_id, name, value))?;
+    Ok(length + percent * style.font_size_css_px)
+}
+
+fn text_indent(style: &ComputedElementStyle) -> Result<[f32; 2], RuntimeLayoutFailure> {
+    let value = property(style, "text-indent")?;
+    length_percentage(value).ok_or_else(|| unsupported_style(style.node_id, "text-indent", value))
+}
+
+/// 길이와 백분율을 더한 값을 `[CSS px, 비율]`로 읽습니다. `min()` 같은 함수는 받지 않습니다.
+fn length_percentage(value: &str) -> Option<[f32; 2]> {
+    let terms = match value.strip_prefix("calc(") {
+        Some(sum) => sum.strip_suffix(')')?,
+        None => value,
+    };
+    let mut total = [0.0, 0.0];
+    let mut sign = 1.0;
+    for term in terms.split(' ') {
+        match term {
+            "+" => sign = 1.0,
+            "-" => sign = -1.0,
+            _ => match term.strip_suffix('%') {
+                Some(percent) => total[1] += sign * percent.parse::<f32>().ok()? / 100.0,
+                None => total[0] += sign * parse_css_px(term)?,
+            },
+        }
+    }
+    total.iter().all(|part| part.is_finite()).then_some(total)
 }
 
 fn text_align(style: &ComputedElementStyle) -> Result<TextAlignMode, RuntimeLayoutFailure> {
@@ -218,18 +257,6 @@ fn require_property(
 ) -> Result<(), RuntimeLayoutFailure> {
     let value = property(style, name)?;
     if allowed.contains(&value) {
-        Ok(())
-    } else {
-        Err(unsupported_style(style.node_id, name, value))
-    }
-}
-
-fn require_zero_length_property(
-    style: &ComputedElementStyle,
-    name: &'static str,
-) -> Result<(), RuntimeLayoutFailure> {
-    let value = property(style, name)?;
-    if value == "normal" || parse_css_px(value).is_some_and(|value| value == 0.0) {
         Ok(())
     } else {
         Err(unsupported_style(style.node_id, name, value))

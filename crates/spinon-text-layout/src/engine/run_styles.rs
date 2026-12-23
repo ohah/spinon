@@ -10,6 +10,8 @@ fn base_run_style(input: &ParagraphInput) -> InlineRunStyle {
         line_height_is_normal: input.style.line_height_is_normal,
         font_weight: input.style.font_weight,
         font_style: input.style.font_style,
+        letter_spacing: input.style.letter_spacing,
+        word_spacing: input.style.word_spacing,
     }
 }
 

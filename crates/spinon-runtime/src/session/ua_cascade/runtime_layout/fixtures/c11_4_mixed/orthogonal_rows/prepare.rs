@@ -176,6 +176,8 @@ fn orthogonal_paragraph_style() -> ParagraphStyle {
         letter_spacing: 0.0,
         word_spacing: 0.0,
         text_indent: 0.0,
+        text_indent_percent: 0.0,
+        trailing_letter_spacing: false,
         text_indent_flags: spinon_layout::TextIndentFlags::default(),
         text_transform: Default::default(),
         text_align: Default::default(),

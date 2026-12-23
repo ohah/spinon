@@ -82,7 +82,7 @@ impl TextLayoutEngine {
                 0.0,
             ));
         }
-        let letter_spacing = input.style.letter_spacing;
+        let letter_spacing = input.style.suppressed_letter_spacing();
         layout.break_all_lines(None);
         let max_content = (
             max_content_inline_advance(&layout, input.node, letter_spacing)?,
@@ -347,6 +347,14 @@ impl TextLayoutEngine {
                 range.clone(),
             );
             builder.push(
+                StyleProperty::LetterSpacing(style.letter_spacing),
+                range.clone(),
+            );
+            builder.push(
+                StyleProperty::WordSpacing(style.word_spacing),
+                range.clone(),
+            );
+            builder.push(
                 StyleProperty::LineHeight(if style.line_height_is_normal {
                     LineHeight::MetricsRelative(1.0)
                 } else {
@@ -364,19 +372,28 @@ impl TextLayoutEngine {
             builder.push_inline_box(inline_box);
         }
         let mut layout = builder.build(&normalized.text);
-        layout.set_text_indent(
-            input.style.text_indent,
-            IndentOptions {
-                each_line: input.style.text_indent_flags.each_line,
-                hanging: input.style.text_indent_flags.hanging,
-            },
-        );
+        set_text_indent(&mut layout, &input.style, 0.0);
         Ok(BuiltParleyLayout {
             normalized,
             inline_boundaries,
             layout,
         })
     }
+}
+
+/// `basis`는 백분율 들여쓰기의 기준인 상자의 너비입니다.
+pub(super) fn set_text_indent(
+    layout: &mut parley::Layout<[u8; 4]>,
+    style: &crate::ParagraphStyle,
+    basis: f32,
+) {
+    layout.set_text_indent(
+        style.text_indent + style.text_indent_percent * basis,
+        IndentOptions {
+            each_line: style.text_indent_flags.each_line,
+            hanging: style.text_indent_flags.hanging,
+        },
+    );
 }
 
 fn supports_vertical_intrinsic_profile(input: &ParagraphInput) -> bool {
@@ -440,11 +457,12 @@ fn min_content_inline_advance(
                 inline_width += positioned.width;
             }
         }
-        let advance =
-            super::letter_spacing::visible_line_advance(metrics, input.style.letter_spacing)
-                - trailing
-                - inline_width
-                + metrics.indent;
+        let advance = super::letter_spacing::visible_line_advance(
+            metrics,
+            input.style.suppressed_letter_spacing(),
+        ) - trailing
+            - inline_width
+            + metrics.indent;
         if !advance.is_finite() {
             return Err(TextLayoutError::InvalidGlyphLayout(paragraph));
         }

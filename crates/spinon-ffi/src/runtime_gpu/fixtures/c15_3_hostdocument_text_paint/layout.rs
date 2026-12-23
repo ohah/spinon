@@ -136,6 +136,8 @@ pub(super) fn layout_fixture(
             ligatures: LigatureMode::Normal,
             letter_spacing: 0.0,
             text_indent: 0.0,
+            text_indent_percent: 0.0,
+            trailing_letter_spacing: false,
             text_indent_flags: spinon_layout::TextIndentFlags::default(),
             ..ParagraphStyle::default()
         },

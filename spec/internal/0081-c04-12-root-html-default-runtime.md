@@ -22,7 +22,7 @@
 - visible namespace는 HTML만 허용한다. visible `display:block` element는 기존 Block/paint profile을 사용한다. `display:none` subtree는 layout/paint에서 제외한다. visible inline element allowlist는 `span`, `strong`, `b`, `em`, `i`다.
 - block-owned direct text와 nested inline run은 실제 HostDocument source order, UTF-16 source ranges, computed style, Taffy available width, Parley shaping과 glyph raster snapshot을 따른다.
 - computed `font-family`, positive `font-size`, numeric `font-weight`, `font-style: normal|italic|oblique`, `line-height: normal|<positive px>`를 사용한다. `normal` line height는 선택된 font metrics를 사용한다.
-- paragraph flow subset은 `white-space` normal/nowrap/pre/pre-line에 해당하는 computed collapse/wrap 조합, `word-break: normal|break-all`, `direction: ltr|rtl`, `line-break: auto|normal|strict`, [`text-align`](#글자-정렬), `overflow-wrap:normal`, `text-transform:none`, `writing-mode:horizontal-tb`, zero/normal letter-spacing·word-spacing·text-indent다. `line-break:auto`는 현재 Parley adapter가 제공하는 고정 strict 정책으로 매핑한다.
+- paragraph flow subset은 `white-space` normal/nowrap/pre/pre-line에 해당하는 computed collapse/wrap 조합, `word-break: normal|break-all`, `direction: ltr|rtl`, `line-break: auto|normal|strict`, [`text-align`](#글자-정렬), `overflow-wrap:normal`, `text-transform:none`, `writing-mode:horizontal-tb`, [`letter-spacing`·`word-spacing`·`text-indent`](#글자-간격과-들여쓰기)다. `line-break:auto`는 현재 Parley adapter가 제공하는 고정 strict 정책으로 매핑한다.
 - text color는 gamut mapping 후 encoded 8-bit sRGB에 정확히 놓여야 한다. display, text style/color, layout frame, font lookup, glyph raster, source mapping 또는 revision 검증이 실패하면 부분 render scene을 게시하지 않는다.
 
 ### 텍스트와 버튼의 내재 너비
@@ -384,6 +384,22 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 글자의 입력 영역도 함께 옮긴다. 옮기고 남은 자리를 누르면 글자가 속한 상자가 입력을 받는다.
 - `match-parent`는 부모의 정렬을 이어받는다. 부모가 `start`나 `end`이면 부모의 방향에 맞춰 `left`나 `right`로 바꾼다. Chrome 159는 이 값을 지원하지 않는다. 블록까지 옮기는 `-webkit-center` 같은 값은 `unsupported_root_html_default_render_style`로 거부한다.
 - `text-align-last`와 `text-justify`는 지원하지 않는다. `style` 속성에 쓰면 `unsupported_inline_property`, 스타일시트에 쓰면 `cascade_failed`를 보고한다. [Chrome과 모바일 비교](evidence/root-html-text-align/README.md)와 [계산 방법](0070-c15-1-inline-text-layout.md#글자-정렬)을 참고한다.
+
+### 글자 간격과 들여쓰기
+
+제목의 글자 사이를 벌리거나 문단의 첫 줄을 들여 쓸 때 `letter-spacing`, `word-spacing`, `text-indent`를 지정한다. 다음 문단은 첫 줄만 32px 안쪽에서 시작한다.
+
+```html
+<div style="width:304px; text-indent:32px">문단의 첫 줄을 들여 쓰면 새 문단이 시작되는 곳을 알아보기 쉽다.</div>
+```
+
+- `letter-spacing`과 `word-spacing`에는 `normal`, 길이, 백분율을 쓴다. 음수도 쓸 수 있다. 백분율은 자신의 글자 크기를 기준으로 계산하며, 자식은 계산한 길이가 아니라 백분율을 이어받는다. `span`마다 다른 값을 줄 수 있다.
+- `letter-spacing`은 줄의 마지막 글자 뒤에도 붙는다. 가운데에 맞춘 글자는 간격의 절반만큼 왼쪽으로 치우쳐 보인다. [CSS Text 명세](https://www.w3.org/TR/css-text-4/#letter-spacing-property)는 줄의 양쪽 끝에 간격을 두지 않지만 Chrome 159는 둔다. 같은 소스를 쓴 웹 화면과 모바일 화면이 같아야 하므로 Chrome을 따른다.
+- `text-indent`는 블록의 첫 줄에만 적용한다. 안에 있는 블록의 뒤에 이어지는 글자는 첫 줄이 아니므로 들여 쓰지 않는다. 음수를 주면 왼쪽으로 내어 쓴다. `direction:rtl`이면 오른쪽에서 들여 쓴다.
+- `text-indent`의 백분율은 상자의 내용 너비를 기준으로 한다. 내용으로 상자의 너비를 정할 때는 0으로 본다.
+- 음수 간격이 글자보다 넓으면 글자의 너비는 음수가 되지 않고 0이 된다.
+- `button`은 세 속성을 이어받지 않는다. 버튼에 직접 지정한 값은 적용한다.
+- 길이와 백분율을 더하거나 뺀 `calc()`까지 받는다. `min()`이나 `max()`가 남는 식은 `unsupported_root_html_default_render_style`로 거부한다. `text-indent`의 `hanging`과 `each-line`은 스타일 엔진이 읽지 못한다. `style` 속성에 쓰면 `cascade_diagnostics`, 스타일시트에 쓰면 `cascade_failed`를 보고한다. [Chrome과 모바일 비교](evidence/root-html-text-spacing/README.md)와 [계산 방법](0070-c15-1-inline-text-layout.md#글자-간격과-들여쓰기)을 참고한다.
 
 ### 일반 블록의 실선
 

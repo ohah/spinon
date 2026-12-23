@@ -5,7 +5,7 @@ use parley::layout::Line;
 use crate::{TextAlignMode, WhiteSpaceMode};
 
 /// 좌표를 비교할 때 누적된 부동소수점 오차로 보는 크기입니다.
-const EPSILON: f32 = 1.0e-3;
+pub(super) const EPSILON: f32 = 1.0e-3;
 
 /// 줄을 정렬하는 데 필요한 문단의 값입니다.
 pub(super) struct Alignment {

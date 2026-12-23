@@ -210,10 +210,16 @@ pub struct ParagraphStyle {
     pub font_style: FontStyleMode,
     /// 제한 text profile에서 사용하는 computed CSS `letter-spacing` (CSS px)입니다.
     pub letter_spacing: f32,
+    /// 줄 끝의 글자 뒤에도 `letter_spacing`을 둘지 정합니다. Chrome은 줄 끝에도 두고,
+    /// CSS Text 명세는 두지 않습니다.
+    pub trailing_letter_spacing: bool,
     /// 제한 text profile에서 사용하는 computed CSS `word-spacing` (CSS px)입니다.
     pub word_spacing: f32,
     /// Computed CSS `text-indent` 길이 (CSS px)입니다. 대상 line은 아래 flags가 정합니다.
     pub text_indent: f32,
+    /// `text-indent`에서 상자의 너비에 비례하는 몫입니다. `1.0`이 100%이며 `text_indent`에
+    /// 더합니다. 내용으로 너비를 정할 때는 0으로 봅니다.
+    pub text_indent_percent: f32,
     /// 제한 profile에서 `text-indent`가 적용되는 line 집합을 정하는 computed flags입니다.
     pub text_indent_flags: TextIndentFlags,
     /// 제한 text profile에서 layout용 normalized text에 적용하는 computed 변환입니다.
@@ -243,6 +249,15 @@ pub struct TextIndentFlags {
 }
 
 impl ParagraphStyle {
+    /// 줄의 너비에서 빼는 줄 끝 글자 간격입니다.
+    pub(crate) fn suppressed_letter_spacing(&self) -> f32 {
+        if self.trailing_letter_spacing {
+            0.0
+        } else {
+            self.letter_spacing
+        }
+    }
+
     pub fn validate(&self) -> Result<(), &'static str> {
         if self.font_family.trim().is_empty() {
             return Err("font-family");
@@ -266,7 +281,7 @@ impl ParagraphStyle {
         if !self.word_spacing.is_finite() {
             return Err("word-spacing");
         }
-        if !self.text_indent.is_finite() {
+        if !self.text_indent.is_finite() || !self.text_indent_percent.is_finite() {
             return Err("text-indent");
         }
         if let WhiteSpaceMode::PreWithTabSize(tab_size) = self.white_space
@@ -293,8 +308,10 @@ impl Default for ParagraphStyle {
             font_weight: 400.0,
             font_style: FontStyleMode::Normal,
             letter_spacing: 0.0,
+            trailing_letter_spacing: false,
             word_spacing: 0.0,
             text_indent: 0.0,
+            text_indent_percent: 0.0,
             text_indent_flags: TextIndentFlags::default(),
             text_transform: TextTransformMode::None,
             text_align: TextAlignMode::Start,
@@ -321,6 +338,8 @@ pub struct InlineRunStyle {
     pub line_height_is_normal: bool,
     pub font_weight: f32,
     pub font_style: FontStyleMode,
+    pub letter_spacing: f32,
+    pub word_spacing: f32,
 }
 
 impl InlineRunStyle {
@@ -341,6 +360,12 @@ impl InlineRunStyle {
         if !self.font_style.is_valid() {
             return Err("font-style");
         }
+        if !self.letter_spacing.is_finite() {
+            return Err("letter-spacing");
+        }
+        if !self.word_spacing.is_finite() {
+            return Err("word-spacing");
+        }
         Ok(())
     }
 }
@@ -354,6 +379,8 @@ impl Default for InlineRunStyle {
             line_height_is_normal: false,
             font_weight: 400.0,
             font_style: FontStyleMode::Normal,
+            letter_spacing: 0.0,
+            word_spacing: 0.0,
         }
     }
 }

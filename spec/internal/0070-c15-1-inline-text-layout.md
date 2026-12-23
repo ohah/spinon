@@ -41,6 +41,15 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 - 글자와 인라인 조각의 좌표는 정렬한 뒤의 값이다. `justify`로 넓힌 간격은 앞에 있는 공백이나 한자의 너비에 더한다. 한자 앞에 공백이 아닌 글자가 있으면 한자의 너비에 더한다. 인라인 상자는 자신이 놓인 자리의 글자와 함께 옮긴다.
 - Parley 0.12는 문단과 방향이 다른 글자 뒤의 공백을 줄 밖으로 빼지 않는다. RTL 문단에서 영문이나 한글 줄을 자동으로 바꾸면 이 공백을 직접 빼고, 줄이 끝나는 왼쪽에 매단다. 최소 내용 너비를 구할 때도 뺀다. `break-spaces`의 공백은 줄에 남긴다.
 
+## 글자 간격과 들여쓰기
+
+`ParagraphStyle`과 `InlineRunStyle`의 `letter_spacing`, `word_spacing`은 CSS px다. 백분율은 이 계층에 넘기기 전에 글자 크기를 곱해 길이로 바꾼다. 인라인 요소마다 자신의 값을 쓴다.
+
+- `trailing_letter_spacing`은 줄의 마지막 글자 뒤에도 `letter_spacing`을 둘지 정한다. 기본 HTML은 Chrome 159처럼 두고(`true`), C11.4 fixture는 [CSS Text 명세](https://www.w3.org/TR/css-text-4/#letter-spacing-property)처럼 두지 않는다(`false`). 기본값은 `false`다.
+- `text_indent_percent`는 들여쓰기에서 상자의 내용 너비에 비례하는 몫이다. `1.0`이 100%이며 `text_indent`에 더한다. 배치할 때는 실제 너비를 곱하고, min-content와 max-content를 잴 때는 0으로 본다.
+- 음수 간격이 글자보다 넓으면 줄의 너비를 0으로 둔다. 너비가 0.001px 이하인 인라인 조각은 만들지 않는다. 음수 간격과 공백을 더할 때 남는 소수 오차가 조각으로 나타나지 않게 한다.
+- 한 블록의 글자가 블록 자식으로 나뉘면 첫 문단만 들여 쓴다. 뒤의 문단에는 `text_indent`와 `text_indent_percent`를 0으로 넘긴다.
+
 ## C15.2b mixed font와 anonymous block flow
 
 - `InlineRunStyle`은 inline owner별 고정 `font_family`, 양수 `font_size`, 양수 `line_height`다. owner ancestry의 가장 안쪽에 지정된 값을 해당 text source에 적용한다. 요청 family는 `TextLayoutEngine`의 명시적 font registry에 있어야 하며 missing family나 유효하지 않은 metric은 오류로 닫는다. CSS cascade, font fallback 선택·식별과 비동기 loading을 제공하지 않는다.

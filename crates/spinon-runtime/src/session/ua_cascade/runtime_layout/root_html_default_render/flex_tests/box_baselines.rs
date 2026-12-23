@@ -85,19 +85,14 @@ pub(super) fn compare_scene(html: &str, scene: &str, (from, to): (&str, &str), h
             html.to_owned()
         };
         let (doc, input, rendered) = render(&html);
-        let glyphs: BTreeMap<NodeId, Vec<f32>> = rendered
-            .texts()
-            .iter()
-            .map(|text| {
-                let top = text.origin_y_css_px();
-                let baselines = text
-                    .glyphs()
-                    .iter()
-                    .map(|glyph| top + glyph.baseline_y_px() as f32)
-                    .collect();
-                (text.node_id(), sorted(baselines))
-            })
-            .collect();
+        // 블록 자식을 사이에 둔 상자에는 문단이 여러 개 있다.
+        let mut glyphs = BTreeMap::<NodeId, Vec<f32>>::new();
+        for text in rendered.texts() {
+            let top = text.origin_y_css_px();
+            let baselines = text.glyphs().iter();
+            let baselines = baselines.map(|glyph| top + glyph.baseline_y_px() as f32);
+            glyphs.entry(text.node_id()).or_default().extend(baselines);
+        }
         let boxes = super::document_boxes(&rendered);
         let boxes: Vec<_> = boxes
             .iter()

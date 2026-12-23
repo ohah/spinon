@@ -420,6 +420,12 @@ fn push_anonymous_paragraph(
     if sources.is_empty() {
         return;
     }
+    let mut style = style.clone();
+    if !items.is_empty() {
+        // 들여쓰기는 블록의 첫 줄에만 적용한다. 블록 자식 뒤의 글자는 첫 줄이 아니다.
+        style.text_indent = 0.0;
+        style.text_indent_percent = 0.0;
+    }
     let sources = std::mem::take(sources);
     let owners = sources
         .iter()
@@ -428,7 +434,7 @@ fn push_anonymous_paragraph(
     items.push(TextFlowItem::Paragraph(ParagraphInput {
         node: owner,
         sources,
-        style: style.clone(),
+        style,
         inline_styles: inline_styles
             .iter()
             .filter(|(node, _)| owners.contains(node))
