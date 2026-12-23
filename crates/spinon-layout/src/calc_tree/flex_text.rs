@@ -10,19 +10,25 @@ use crate::{
 };
 
 /// 합성 문단까지 연결한 뒤 Flex 항목에서 블록을 통해 도달하는 문단만 표시합니다.
+/// CSS Grid가 기준선을 맞추는 항목이 있으면 Flex 밖에 있어도 그 항목의 문단을 표시합니다.
 /// Grid 항목은 배치한 행과 열이 정해진 뒤 두 기준선을 고릅니다.
 pub(super) fn mark_paragraphs(
     nodes: &mut [Node],
     paragraphs: &std::collections::HashMap<TaffyNodeId, spinon_text_layout::ParagraphInput>,
     grid_lines: &mut super::grid_baseline::GridLines,
     needs_grid: impl Fn(NodeId) -> bool,
+    is_css_grid: impl Fn(NodeId) -> bool,
 ) {
     let mut pending = Vec::new();
     for i in 0..nodes.len() {
-        if nodes[i].style.display() != Display::Flex {
-            continue;
+        let node = &nodes[i];
+        match node.style.display() {
+            Display::Flex => pending.extend(node.children.iter().copied()),
+            Display::Grid if node.spinon_node.is_some_and(&is_css_grid) => {
+                pending.push(TaffyNodeId::from(i));
+            }
+            _ => continue,
         }
-        pending.extend(nodes[i].children.iter().copied());
         while let Some(id) = pending.pop() {
             let item = &nodes[usize::from(id)];
             if !matches!(
@@ -33,6 +39,10 @@ pub(super) fn mark_paragraphs(
                 continue;
             }
             if item.style.display() == Display::Grid {
+                // 바깥 Flex에서 이미 지나간 Grid는 안쪽까지 표시했다.
+                if item.flex_grid {
+                    continue;
+                }
                 if !item.spinon_node.is_some_and(&needs_grid)
                     && !super::grid_baseline::has_group(item, nodes)
                 {

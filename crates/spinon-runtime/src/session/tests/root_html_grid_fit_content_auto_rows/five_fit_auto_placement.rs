@@ -5,11 +5,6 @@ use spinon_style::ComputedCssGridTrackSize;
 mod controls;
 #[path = "five_fit_auto_placement/matrix.rs"]
 mod matrix;
-#[path = "five_fit_auto_placement/rejections.rs"]
-mod rejections;
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-#[path = "five_fit_auto_placement/trace.rs"]
-mod trace;
 
 const OBSERVATIONS: &str = include_str!(
     "../../../../../../spec/internal/evidence/c11-4-root-html-repeated-text-autoplacement-five-fit-auto-min-precomparison-2026-11-11/chrome157-observation.ndjson"

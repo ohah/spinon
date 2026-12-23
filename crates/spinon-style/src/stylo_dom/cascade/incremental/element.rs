@@ -229,49 +229,28 @@ pub(super) fn computed_element_output(
                 computed,
                 node_id,
                 &computed_properties,
-                super::grid::GridLayoutProfileOptions {
-                    allow_integer_repeat: matches!(
-                        profile,
-                        ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
-                            | ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
-                            | ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-                    ),
-                    allow_intrinsic_tracks: profile
-                        == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1,
-                    allow_root_html_intrinsic_tracks: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_root_html_single_auto_row: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_root_html_bounded_minmax_tracks: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_root_html_fit_content_tracks: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_auto_repeat: profile
-                        == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1,
-                    allow_root_html_auto_repeat: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_fixed_auto_track_lists: profile
-                        == ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1,
-                    allow_root_html_fixed_auto_row_lists: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_root_html_fixed_auto_column_lists: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_root_html_percentage_auto_row_lists: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_root_html_fraction_auto_row_lists: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_root_html_calc_auto_row_tracks: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_root_html_percentage_auto_column_lists: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_root_html_calc_auto_column_tracks: profile
-                        == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
-                    allow_template_areas: matches!(
-                        profile,
-                        ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
-                            | ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
-                            | ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-                    ),
+                if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+                    super::grid::GridLayoutProfileOptions::CSS
+                } else {
+                    super::grid::GridLayoutProfileOptions {
+                        allow_integer_repeat: matches!(
+                            profile,
+                            ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
+                                | ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
+                        ),
+                        allow_intrinsic_tracks: profile
+                            == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1,
+                        allow_auto_repeat: profile
+                            == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1,
+                        allow_fixed_auto_track_lists: profile
+                            == ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1,
+                        allow_template_areas: matches!(
+                            profile,
+                            ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
+                                | ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
+                        ),
+                        allow_mixed_repeats: false,
+                    }
                 },
             )?)
         } else {

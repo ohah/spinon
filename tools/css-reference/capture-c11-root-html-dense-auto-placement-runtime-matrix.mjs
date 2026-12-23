@@ -205,12 +205,12 @@ async function main() {
   assert.equal(matrix.cases.length, 14);
   assert.equal(matrix.summary.sceneCount, 14);
   assert.equal(matrix.summary.implementationCandidateCount, 14);
-  assert.equal(matrix.summary.successCount, 12);
-  assert.equal(matrix.summary.expectedRejectCount, 2);
+  assert.equal(matrix.summary.successCount, 13);
+  assert.equal(matrix.summary.expectedRejectCount, 1);
   assert.equal(matrix.summary.nodeCount, 60);
   const expectedPixelSampleCount = matrix.cases.reduce((total, fixtureCase) =>
     total + fixtureCase.pixelSamples.length, 0);
-  assert.equal(expectedPixelSampleCount, 52);
+  assert.equal(expectedPixelSampleCount, 56);
   const generatorCheck = command(process.execPath, [
     resolve(repositoryRoot, 'tools/css-reference/build-c11-root-html-dense-auto-placement-runtime-matrix.mjs'),
     '--check',

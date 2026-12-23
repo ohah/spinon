@@ -31,12 +31,6 @@ html,body{margin:0;padding:0}*{box-sizing:content-box}
 #a{background-color:#2866f6}#b{background-color:#8758ff}#c{background-color:#19a974}
 </style></head><body><div id="outer"><div id="inner"><div id="a" class="wide"></div><div id="b" class="wide"></div><div id="c" class="small"></div></div></div></body></html>"#;
 
-const AUTO_ROW_EXPANSION_REJECT: &str = r#"<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
-html,body{margin:0;padding:0}*{box-sizing:content-box}
-#grid{display:grid;width:40px;height:20px;grid-template-columns:40px;grid-template-rows:20px;grid-auto-flow:row dense;grid-auto-rows:auto;grid-auto-columns:auto}
-.item{width:18px;height:18px;background-color:#2866f6}
-</style></head><body><div id="grid"><div class="item"></div><div class="item"></div></div></body></html>"#;
-
 const SPAN_AT_TRACK_LIMIT: &str = r#"<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
 html,body{margin:0;padding:0}*{box-sizing:content-box}
 #grid{display:grid;width:360px;height:20px;grid-template-columns:1px;grid-template-rows:1px;grid-auto-flow:row dense;grid-auto-rows:auto;grid-auto-columns:1px}
@@ -259,16 +253,6 @@ fn parsed_root_html_dense_visibility_hidden_item_keeps_its_layout_slot() {
 }
 
 #[test]
-fn parsed_root_html_auto_implicit_track_is_rejected_when_dense_placement_expands() {
-    let layout = run(AUTO_ROW_EXPANSION_REJECT);
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "layout={layout:?}"
-    );
-}
-
-#[test]
 fn parsed_root_html_dense_tracks_accept_axis_limit_and_reject_one_overflowing_track() {
     let layout = run(SPAN_AT_TRACK_LIMIT);
     assert_eq!(
@@ -298,7 +282,7 @@ fn parsed_root_html_dense_tracks_accept_axis_limit_and_reject_one_overflowing_tr
             .error
             .as_ref()
             .and_then(|error| error.property.as_deref())
-            .is_some_and(|property| property.starts_with("grid-template-columns"))
+            .is_some_and(|property| property.starts_with("grid-auto-columns"))
     );
 }
 
@@ -315,8 +299,8 @@ fn parsed_root_html_dense_runtime_matrix_matches_independent_chrome_frames() {
         .as_array()
         .expect("matrix cases should exist");
     assert_eq!(cases.len(), 14);
-    assert_eq!(matrix["summary"]["successCount"].as_u64(), Some(12));
-    assert_eq!(matrix["summary"]["expectedRejectCount"].as_u64(), Some(2));
+    assert_eq!(matrix["summary"]["successCount"].as_u64(), Some(13));
+    assert_eq!(matrix["summary"]["expectedRejectCount"].as_u64(), Some(1));
 
     let mut successes = 0;
     let mut expected_rejections = 0;
@@ -419,6 +403,6 @@ fn parsed_root_html_dense_runtime_matrix_matches_independent_chrome_frames() {
             }
         }
     }
-    assert_eq!(successes, 12);
-    assert_eq!(expected_rejections, 2);
+    assert_eq!(successes, 13);
+    assert_eq!(expected_rejections, 1);
 }

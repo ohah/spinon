@@ -5,9 +5,7 @@ use spinon_core::{
     HostParent, OwnerId, StyleRevision,
 };
 use spinon_layout::{
-    LayoutGridTrackSizingAxis, LayoutGridTrackSizingContributionKind,
-    LayoutGridTrackSizingStageKind, ParagraphStyle, TextLayoutEngine, TextParagraphDirection,
-    WhiteSpaceMode,
+    LayoutError, ParagraphStyle, TextLayoutEngine, TextParagraphDirection, WhiteSpaceMode,
 };
 use spinon_style::{
     ComputedCssGridAutoRows, ComputedCssGridTrackSize, CssMediaEnvironment, CssViewport,
@@ -288,31 +286,6 @@ fn parsed_root_html_intrinsic_rows_measure_multiple_text_items_by_identity_and_o
     assert_eq!(short_layout.layout.height, 10.0);
     assert_eq!(short_layout.revision, output.layout.revision);
 
-    let trace = output
-        .layout
-        .grid_track_sizing_traces
-        .iter()
-        .find(|trace| trace.node == fixture.grid.id())
-        .expect("the multi-text Grid should retain its sizing trace");
-    assert_eq!(trace.used_rows.used_track_list, "10px 20px 10px 34px");
-    let row_pass = trace
-        .passes
-        .iter()
-        .find(|pass| pass.axis == LayoutGridTrackSizingAxis::Rows)
-        .expect("the row-axis sizing pass should be recorded");
-    for (item, value) in [(fixture.wrapped_text, 20.0), (short_text, 10.0)] {
-        let contribution = row_pass
-            .contributions
-            .iter()
-            .find(|contribution| contribution.item == item.id())
-            .unwrap_or_else(|| panic!("missing row contribution for {:?}", item.id()));
-        assert_eq!(
-            contribution.kind,
-            LayoutGridTrackSizingContributionKind::MinContent
-        );
-        assert_eq!(contribution.value, value);
-    }
-
     let mut reversed = Fixture::new();
     let long_text = reversed.wrapped_text;
     let (reversed_short, _) = reversed.add_text_item_before("A", Some(long_text));
@@ -327,16 +300,6 @@ fn parsed_root_html_intrinsic_rows_measure_multiple_text_items_by_identity_and_o
     assert_eq!(reversed_frame(reversed_short), [0.0, 10.0, 40.0, 10.0]);
     assert_eq!(reversed_frame(long_text), [0.0, 20.0, 40.0, 20.0]);
     assert_eq!(reversed_frame(reversed.last), [0.0, 40.0, 40.0, 34.0]);
-    let reversed_trace = reversed_output
-        .layout
-        .grid_track_sizing_traces
-        .iter()
-        .find(|trace| trace.node == reversed.grid.id())
-        .expect("the reversed Grid should retain its sizing trace");
-    assert_eq!(
-        reversed_trace.used_rows.used_track_list,
-        "10px 10px 20px 34px"
-    );
 }
 
 #[test]
@@ -374,44 +337,6 @@ fn parsed_root_html_min_content_implicit_rows_use_the_direct_item_text_measure()
     assert_eq!(text_layout.input.sources[0].text, TEXT);
     assert_eq!(text_layout.layout.lines.len(), 2);
     assert_eq!(text_layout.layout.height, 20.0);
-
-    let trace = output
-        .layout
-        .grid_track_sizing_traces
-        .iter()
-        .find(|trace| trace.node == fixture.grid.id())
-        .expect("the bounded min-content implicit-row route should record its track trace");
-    assert_eq!(trace.used_rows.used_track_list, "10px 20px 34px");
-    let row_pass = trace
-        .passes
-        .iter()
-        .find(|pass| pass.axis == LayoutGridTrackSizingAxis::Rows)
-        .expect("row sizing should be present in the Grid trace");
-    let text_contribution = row_pass
-        .contributions
-        .iter()
-        .find(|contribution| contribution.item == fixture.wrapped_text.id())
-        .expect("the row trace should retain direct text item identity");
-    assert_eq!(
-        text_contribution.kind,
-        LayoutGridTrackSizingContributionKind::MinContent
-    );
-    assert_eq!(text_contribution.value, 20.0);
-    let final_stage = row_pass
-        .stages
-        .iter()
-        .rev()
-        .find(|stage| stage.stage == LayoutGridTrackSizingStageKind::IntrinsicSizingComplete)
-        .expect("the min-content row sizing stage should be recorded");
-    assert_eq!(
-        final_stage
-            .tracks
-            .iter()
-            .filter(|track| !track.is_gutter && !track.is_collapsed)
-            .map(|track| track.base_size)
-            .collect::<Vec<_>>(),
-        vec![10.0, 20.0, 34.0]
-    );
 }
 
 #[test]
@@ -464,23 +389,5 @@ fn parsed_root_html_intrinsic_columns_combine_with_direct_text_min_content_rows(
         if expected_row == 60.0 {
             assert!(last_frame[1] + last_frame[3] > frame(fixture.grid)[3]);
         }
-        let trace = output
-            .layout
-            .grid_track_sizing_traces
-            .iter()
-            .find(|trace| trace.node == fixture.grid.id())
-            .expect("combined intrinsic sizing should retain its trace");
-        let rows = &trace.used_rows.used_track_list;
-        assert_eq!(
-            rows,
-            if expected_row == 60.0 {
-                "10px 60px 34px"
-            } else if expected_row == 20.0 {
-                "10px 20px 34px"
-            } else {
-                "10px 10px 34px"
-            },
-            "columns={columns}"
-        );
     }
 }

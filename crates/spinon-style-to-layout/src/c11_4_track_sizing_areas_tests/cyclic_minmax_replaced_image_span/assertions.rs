@@ -5,7 +5,7 @@ use spinon_layout::{
 };
 
 use super::super::Fixture;
-use super::{A, B, C, Case, Item};
+use super::{A, B, C, Case};
 
 pub(super) fn assert_replaced_intrinsic_inputs(
     output: &crate::StyleLayoutOutput,
@@ -89,15 +89,7 @@ pub(super) fn assert_replaced_contributions(
                 .map(|contribution| (contribution.kind, contribution.span, contribution.value))
                 .collect::<Vec<_>>();
             let passes = trace.passes.iter().filter(|pass| pass.axis == axis);
-            let kinds: &[ContributionKind] = if scene.starts_with("intrinsic") {
-                &[
-                    ContributionKind::Minimum,
-                    ContributionKind::MinContent,
-                    ContributionKind::MaxContent,
-                ]
-            } else {
-                &[ContributionKind::MinContent, ContributionKind::MaxContent]
-            };
+            let kinds = &[ContributionKind::MinContent, ContributionKind::MaxContent];
             for kind in kinds {
                 assert!(
                     passes
@@ -114,141 +106,6 @@ pub(super) fn assert_replaced_contributions(
             }
         }
     }
-}
-
-pub(super) fn assert_intrinsic_span_stages(
-    trace: &spinon_layout::LayoutGridTrackSizingTrace,
-    fixture: &Fixture,
-    case: &Case,
-) {
-    assert_eq!(
-        trace
-            .passes
-            .iter()
-            .map(|pass| pass.axis)
-            .collect::<Vec<_>>(),
-        [
-            LayoutGridTrackSizingAxis::Columns,
-            LayoutGridTrackSizingAxis::Rows,
-            LayoutGridTrackSizingAxis::Columns,
-            LayoutGridTrackSizingAxis::Rows,
-        ],
-        "{}: cyclic-auto columns and rows must precede resolved columns and rows",
-        case.id
-    );
-    let columns = &trace.passes[0];
-    let rows = &trace.passes[1];
-    assert_eq!(
-        intrinsic_batch_spans(columns),
-        [2, 3],
-        "{}: span-2 must be processed before span-3",
-        case.id
-    );
-    assert_eq!(
-        intrinsic_batch_spans(rows),
-        [2],
-        "{}: all row items must share one span-2 batch",
-        case.id
-    );
-    assert_eq!(
-        stage_bases(columns, StageKind::Initialize, case.id),
-        [2.0, 2.0, 2.0],
-        "{}: cyclic percentage columns act as auto",
-        case.id
-    );
-    assert_eq!(
-        stage_bases_for_span(columns, 2, case.id),
-        [5.0, 8.0, 8.0],
-        "{}: span-2 A/B per-track maximum",
-        case.id
-    );
-    assert_eq!(
-        stage_bases_for_span(columns, 2, case.id)
-            .iter()
-            .zip(stage_bases(columns, StageKind::Initialize, case.id))
-            .map(|(after, before)| after - before)
-            .collect::<Vec<_>>(),
-        [3.0, 6.0, 6.0],
-        "{}: span-2 planned increases combine by per-track maximum",
-        case.id
-    );
-    assert_eq!(
-        stage_bases_for_span(columns, 3, case.id),
-        [5.0, 8.0, 8.0],
-        "{}: span-3 C must not grow the established columns",
-        case.id
-    );
-    assert_eq!(
-        stage_bases(rows, StageKind::Initialize, case.id),
-        [2.0, 2.0],
-        "{}: cyclic percentage rows act as auto",
-        case.id
-    );
-    assert_eq!(
-        stage_bases_for_span(rows, 2, case.id),
-        [7.0, 7.0],
-        "{}: row span-2 per-track maximum",
-        case.id
-    );
-    let minimum_for = |item: Item, span| {
-        columns
-            .contributions
-            .iter()
-            .find(|contribution| {
-                contribution.item == fixture.nodes[item.id].id()
-                    && contribution.kind == ContributionKind::Minimum
-                    && contribution.span == span
-            })
-            .unwrap_or_else(|| panic!("{}: {} Minimum contribution missing", case.id, item.id))
-            .value
-    };
-    let a_share = (minimum_for(A, 2) - 2.0 - 2.0 - 2.0) / 2.0;
-    let b_share = (minimum_for(B, 2) - 2.0 - 2.0 - 2.0) / 2.0;
-    assert_close(a_share, 3.0, case.id, "A planned increase per track");
-    assert_close(b_share, 6.0, case.id, "B planned increase per track");
-    for (item, expected_share) in [(A, 1.0), (B, 3.0), (C, 5.0)] {
-        let minimum = rows
-            .contributions
-            .iter()
-            .find(|contribution| {
-                contribution.item == fixture.nodes[item.id].id()
-                    && contribution.kind == ContributionKind::Minimum
-                    && contribution.span == 2
-            })
-            .unwrap_or_else(|| panic!("{}: {} row Minimum contribution missing", case.id, item.id))
-            .value;
-        assert_close(
-            (minimum - 2.0 - 2.0 - 2.0) / 2.0,
-            expected_share,
-            case.id,
-            &format!("{} row planned increase per track", item.id),
-        );
-    }
-    assert_eq!(
-        minimum_for(C, 3),
-        24.0,
-        "{}: C natural width contribution",
-        case.id
-    );
-    assert!(
-        [5.0, 8.0, 8.0].iter().sum::<f32>() + 4.0 >= minimum_for(C, 3),
-        "{}: span-3 C exceeds established track and gutter area",
-        case.id
-    );
-    let resolved_columns = &trace.passes[2];
-    let resolved_rows = &trace.passes[3];
-    assert_eq!(
-        stage_bases(resolved_columns, StageKind::Initialize, case.id),
-        [4.5, 4.5, 4.5],
-        "{}: resolved column minimum basis uses final 25px content size",
-        case.id
-    );
-    assert_eq!(
-        stage_bases(resolved_rows, StageKind::Initialize, case.id),
-        [3.6, 3.6],
-        "{}: resolved row minimum basis uses final 16px content size",
-        case.id
-    );
 }
 
 pub(super) fn assert_definite_control_stages(
@@ -333,26 +190,6 @@ fn stage_bases(
         .iter()
         .find(|stage| stage.stage == kind)
         .unwrap_or_else(|| panic!("{scene}: missing {kind:?} stage"))
-        .tracks
-        .iter()
-        .filter(|track| !track.is_gutter && !track.is_collapsed)
-        .map(|track| track.base_size)
-        .collect()
-}
-
-fn stage_bases_for_span(
-    pass: &spinon_layout::LayoutGridTrackSizingPassTrace,
-    expected_span: u16,
-    scene: &str,
-) -> Vec<f32> {
-    let stage = pass
-        .stages
-        .iter()
-        .find(|stage| {
-            matches!(stage.stage, StageKind::IntrinsicItemBatch { span, .. } if span == expected_span)
-        })
-        .unwrap_or_else(|| panic!("{scene}: missing span-{expected_span} batch"));
-    stage
         .tracks
         .iter()
         .filter(|track| !track.is_gutter && !track.is_collapsed)

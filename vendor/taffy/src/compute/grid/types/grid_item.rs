@@ -1,8 +1,9 @@
 //! Contains GridItem used to represent a single grid item during layout
 use super::{
-    maybe_apply_aspect_ratio_to_min_max_constraints, maybe_apply_aspect_ratio_with_box_sizing,
-    GridTrack,
+    image_stretch_axes, keep_stretched_axes, maybe_apply_aspect_ratio_to_min_max_constraints,
+    maybe_apply_aspect_ratio_with_box_sizing, GridTrack,
 };
+use crate::compute::common::preferred_ratio::{RatioBox, RatioGridItem, StretchKind};
 use crate::compute::common::sizing_keyword::{resolve_sizing_keyword, SizingKeywordResolution};
 use crate::compute::grid::OriginZeroLine;
 use crate::compute::grid::{
@@ -12,6 +13,7 @@ use crate::geometry::AbstractAxis;
 use crate::geometry::{Line, Point, Rect, Size};
 use crate::style::{
     AlignItems, AlignSelf, AvailableSpace, Dimension, LengthPercentageAuto, Overflow,
+    PreferredRatio,
 };
 use crate::tree::{LayoutPartialTree, LayoutPartialTreeExt, NodeId, OofCandidates, SizingMode};
 use crate::util::sys::f32_max;
@@ -78,6 +80,8 @@ pub(in super::super) struct GridItem {
     pub max_size: Size<LengthPercentageAuto>,
     /// The item's aspect_ratio style
     pub aspect_ratio: Option<f32>,
+    /// 교체 요소가 아닌 항목의 선호 비율
+    pub preferred_ratio: Option<PreferredRatio>,
     /// The item's padding style
     pub padding: Rect<LengthPercentage>,
     /// The item's border style
@@ -95,6 +99,8 @@ pub(in super::super) struct GridItem {
     /// Shim for baseline alignment, applied to the start margin for first-baseline groups and the
     /// end margin for last-baseline groups.
     pub baseline_shim: f32,
+    /// 행 크기에 따라 높이가 달라지고 기준선도 없어 기준선 정렬 대신 시작이나 끝에 둔 항목이다.
+    pub uses_baseline_fallback: bool,
 
     /// The item's definite row-start and row-end (same as `row` field, except in a different coordinate system)
     /// (as indexes into the Vec<GridTrack> stored in a grid's AbstractAxisTracks)
@@ -111,6 +117,12 @@ pub(in super::super) struct GridItem {
     pub crosses_intrinsic_row: bool,
     /// Whether the item crosses a intrinsic column
     pub crosses_intrinsic_column: bool,
+    /// 열을 처음 계산할 때 높이를 모르는 행에 놓이는지 나타낸다.
+    pub crosses_indefinite_row: bool,
+    /// 열을 처음 계산할 때 쓴 영역의 높이. 행의 최대 크기를 모르면 비어 있다.
+    pub first_area_height: Option<f32>,
+    /// 행의 높이가 정해진 뒤 비율 때문에 너비가 달라질 수 있는 항목이다.
+    pub width_depends_on_row: bool,
 
     // Caches for intrinsic size computation. These caches are only valid for a single run of the track-sizing algorithm.
     /// Cache for the known_dimensions input to intrinsic sizing computation
@@ -161,6 +173,7 @@ impl GridItem {
             min_size: style.min_size(),
             max_size: style.max_size(),
             aspect_ratio: style.aspect_ratio(),
+            preferred_ratio: style.preferred_ratio(),
             padding: style.padding(),
             border: style.border(),
             margin: style.margin(),
@@ -169,12 +182,16 @@ impl GridItem {
             baseline: None,
             baseline_alignment: None,
             baseline_shim: 0.0,
+            uses_baseline_fallback: false,
             row_indexes: Line { start: 0, end: 0 }, // Properly initialised later
             column_indexes: Line { start: 0, end: 0 }, // Properly initialised later
             crosses_flexible_row: false,            // Properly initialised later
             crosses_flexible_column: false,         // Properly initialised later
             crosses_intrinsic_row: false,           // Properly initialised later
             crosses_intrinsic_column: false,        // Properly initialised later
+            crosses_indefinite_row: false,          // Properly initialised later
+            first_area_height: None,                // Properly initialised later
+            width_depends_on_row: false,            // Properly initialised later
             grid_area_size_cache: None,
             min_content_contribution_cache: Size::NONE,
             max_content_contribution_cache: Size::NONE,
@@ -195,13 +212,16 @@ impl GridItem {
         self.margin.top.is_auto() || self.margin.bottom.is_auto()
     }
 
-    /// Whether the item's block size depends on the size of its row(s), creating a cyclic
-    /// dependency with baseline alignment (which affects row sizing). Per
-    /// <https://www.w3.org/TR/css-grid-1/#row-align> such items do not participate in baseline
-    /// alignment and are aligned using their fallback alignment instead.
+    /// 항목의 높이가 내용으로 정하는 행의 크기에 달려 있는지 돌려준다. 기준선 정렬은 행의 크기를
+    /// 바꾸므로 서로를 기다리게 된다. 이런 항목에 자체 기준선이 없으면 대체 정렬을 쓴다.
+    /// <https://drafts.csswg.org/css-grid-2/#row-align>
+    ///
+    /// 명세는 기준선이 있는 항목도 빼지만 Chrome은 글자나 안쪽 기준선이 있으면 그대로 맞춘다.
     #[inline(always)]
     pub fn has_cyclic_block_size_dependency(&self) -> bool {
-        self.size.height.0.uses_percentage()
+        (self.size.height.0.uses_percentage()
+            || self.min_size.height.0.uses_percentage()
+            || self.max_size.height.0.uses_percentage())
             && (self.crosses_intrinsic_row || self.crosses_flexible_row)
     }
 
@@ -214,7 +234,7 @@ impl GridItem {
             self.align_self.keyword,
             AlignItemsKeyword::Baseline | AlignItemsKeyword::LastBaseline
         ) && !self.has_auto_block_margin()
-            && !self.has_cyclic_block_size_dependency()
+            && !self.uses_baseline_fallback
     }
 
     /// This item's placement in the specified axis in OriginZero coordinates
@@ -279,38 +299,6 @@ impl GridItem {
         }
     }
 
-    /// For an item spanning multiple tracks, the upper limit used to calculate its limited min-/max-content contribution is the
-    /// sum of the fixed max track sizing functions of any tracks it spans, and is applied if it only spans such tracks.
-    pub fn spanned_track_limit(
-        &mut self,
-        axis: AbstractAxis,
-        axis_tracks: &[GridTrack],
-        axis_parent_size: Option<f32>,
-        resolve_calc_value: &dyn Fn(*const (), f32) -> f32,
-    ) -> Option<f32> {
-        let spanned_tracks = &axis_tracks[self.track_range_excluding_lines(axis)];
-        let tracks_all_fixed = spanned_tracks.iter().all(|track| {
-            track
-                .max_track_sizing_function
-                .definite_limit(axis_parent_size, resolve_calc_value)
-                .is_some()
-        });
-        if tracks_all_fixed {
-            let limit: f32 = spanned_tracks
-                .iter()
-                .map(|track| {
-                    track
-                        .max_track_sizing_function
-                        .definite_limit(axis_parent_size, resolve_calc_value)
-                        .unwrap()
-                })
-                .sum();
-            Some(limit)
-        } else {
-            None
-        }
-    }
-
     /// Returns the definite maximum sizing-function sum and internal gutter sum for this span.
     /// The span range already includes internal gutter entries, so callers must not add them again.
     /// Used for the preferred-size suggestion, automatic minimum, and transferred-size input clamps.
@@ -329,7 +317,12 @@ impl GridItem {
         for track in spanned_tracks {
             let value = track
                 .max_track_sizing_function
-                .definite_value(axis_parent_size, resolve_calc_value)?;
+                .definite_value(axis_parent_size, resolve_calc_value);
+            // 기준을 모르는 백분율 간격은 0이다. 간격 때문에 고정 상한이 사라지지 않는다.
+            let value = match track.kind {
+                GridTrackKind::Track => value?,
+                GridTrackKind::Gutter => value.unwrap_or(0.0),
+            };
             if !value.is_finite() {
                 return None;
             }
@@ -362,6 +355,65 @@ impl GridItem {
         known_dimensions
     }
 
+    /// 높이를 잴 때 쓸 크기를 돌려준다. 너비가 `max-content` 같은 크기 키워드이면 그 너비를 먼저
+    /// 정한다. 자동 반복 열과 백분율은 정해진 너비를 기준으로 삼으므로 높이가 달라질 수 있다.
+    pub(in super::super) fn known_dimensions_for_axis(
+        &mut self,
+        axis: AbstractAxis,
+        tree: &mut impl LayoutPartialTree,
+        grid_area_size: Size<Option<f32>>,
+        available_space: Size<Option<f32>>,
+    ) -> Size<Option<f32>> {
+        let mut known = self.known_dimensions_cached(tree, grid_area_size);
+        if axis == AbstractAxis::Block
+            && known.width.is_none()
+            && !self.is_replaced
+            && self.size.width.is_sizing_keyword()
+        {
+            let available = self
+                .available_space_minus_margins(grid_area_size, available_space, tree)
+                .map(|size| size.map_or(AvailableSpace::MaxContent, AvailableSpace::Definite));
+            let available = self.keyword_adjusted_available_space(grid_area_size, available, tree);
+            let first_size = Size {
+                height: self.first_area_height,
+                ..grid_area_size
+            };
+            let height = known
+                .height
+                .or_else(|| self.known_dimensions(tree, first_size).height);
+            known.width = Some(tree.measure_child_size(
+                self.node,
+                Size { height, ..known },
+                grid_area_size,
+                available,
+                SizingMode::InherentSize,
+                AbstractAxis::Inline.as_abs_naive(),
+                Line::FALSE,
+            ));
+        }
+        known
+    }
+
+    /// 비율이 있는 항목의 너비가 영역의 높이에 따라 달라지는지 돌려준다.
+    pub(in super::super) fn ratio_width_follows_area_height(&self) -> bool {
+        let height = self.size.height;
+        let is_stretched = self.stretches_height();
+        let width = self.size.width;
+        (self.preferred_ratio.is_some() || self.is_replaced)
+            && (width.is_auto()
+                || width.0.uses_percentage()
+                || width.is_sizing_keyword() && !width.is_stretch())
+            && (is_stretched || height.0.uses_percentage())
+    }
+
+    /// 높이가 `auto`이고 정렬에 따라 영역의 높이까지 늘어나는지 돌려준다.
+    pub(in super::super) fn stretches_height(&self) -> bool {
+        self.size.height.is_auto()
+            && !self.margin.top.is_auto()
+            && !self.margin.bottom.is_auto()
+            && self.is_stretch_aligned(self.align_self)
+    }
+
     /// Whether the given self-alignment stretches the item: `stretch`, or `normal` unless the item is replaced
     #[inline(always)]
     fn is_stretch_aligned(&self, alignment: AlignSelf) -> bool {
@@ -375,7 +427,7 @@ impl GridItem {
     /// Compute the known_dimensions to be passed to the child sizing functions
     /// The key thing that is being done here is applying stretch alignment, which is necessary to
     /// allow percentage sizes further down the tree to resolve properly in some cases
-    fn known_dimensions(
+    pub(in super::super) fn known_dimensions(
         &self,
         tree: &mut impl LayoutPartialTree,
         grid_area_size: Size<Option<f32>>,
@@ -409,9 +461,24 @@ impl GridItem {
             preferred_size,
             self.is_replaced,
         );
-        let inherent_size = preferred_size
-            .maybe_apply_aspect_ratio(aspect_ratio)
-            .maybe_add(box_sizing_adjustment);
+        let stretched = image_stretch_axes(
+            self.is_replaced,
+            self.size,
+            Size {
+                width: self.margin.left.is_auto() || self.margin.right.is_auto(),
+                height: self.margin.top.is_auto() || self.margin.bottom.is_auto(),
+            },
+            Size {
+                width: self.justify_self,
+                height: self.align_self,
+            },
+        );
+        let inherent_size = keep_stretched_axes(
+            preferred_size.maybe_apply_aspect_ratio(aspect_ratio),
+            preferred_size,
+            stretched,
+        )
+        .maybe_add(box_sizing_adjustment);
         let minimum_size = self
             .min_size
             .maybe_resolve(grid_area_size, |val, basis| tree.calc(val, basis));
@@ -433,6 +500,29 @@ impl GridItem {
 
         let grid_area_minus_item_margins_size =
             grid_area_size.maybe_sub(margins).maybe_max(Size::ZERO);
+
+        if let Some(ratio) = self.preferred_ratio {
+            return RatioGridItem {
+                ratio: RatioBox::from_ratio(ratio, self.box_sizing, padding_border_size),
+                size: inherent_size,
+                min: minimum_size.maybe_add(box_sizing_adjustment),
+                max: maximum_size.maybe_add(box_sizing_adjustment),
+                area: grid_area_minus_item_margins_size,
+                stretch: Size {
+                    width: StretchKind::new(
+                        self.justify_self.keyword,
+                        self.size.width,
+                        self.margin.left.is_auto() || self.margin.right.is_auto(),
+                    ),
+                    height: StretchKind::new(
+                        self.align_self.keyword,
+                        self.size.height,
+                        self.margin.top.is_auto() || self.margin.bottom.is_auto(),
+                    ),
+                },
+            }
+            .known_dimensions(true);
+        }
 
         // If node is absolutely positioned and width is not set explicitly, then deduce it
         // from left, right and container_content_box if both are set.
@@ -468,14 +558,19 @@ impl GridItem {
             None
         });
         // Reapply aspect ratio after stretch and absolute position width adjustments
-        let Size { width, height } = maybe_apply_aspect_ratio_with_box_sizing(
-            Size {
-                width,
-                height: inherent_size.height,
-            },
-            aspect_ratio,
-            self.box_sizing,
-            padding_border_size,
+        let size = Size {
+            width,
+            height: inherent_size.height,
+        };
+        let Size { width, height } = keep_stretched_axes(
+            maybe_apply_aspect_ratio_with_box_sizing(
+                size,
+                aspect_ratio,
+                self.box_sizing,
+                padding_border_size,
+            ),
+            size,
+            stretched,
         );
 
         let height = height.or_else(|| {
@@ -605,43 +700,60 @@ impl GridItem {
         })
     }
 
-    /// Compute the item's resolved margins for size contributions. Horizontal percentage margins always resolve
-    /// to zero if the container size is indefinite as otherwise this would introduce a cyclic dependency.
+    /// Compute the item's resolved margins for size contributions. Percentage margins resolve against
+    /// the width of the grid area, and to zero while that width is still being computed as otherwise
+    /// this would introduce a cyclic dependency.
     #[inline(always)]
     pub fn margins_axis_sums_with_baseline_shims(
         &self,
-        inner_node_width: Option<f32>,
+        grid_area_width: Option<f32>,
         tree: &impl LayoutPartialTree,
     ) -> Size<f32> {
+        let basis = Some(grid_area_width.unwrap_or(0.0));
+        let margin = self
+            .margin
+            .map(|side| side.resolve_or_zero(basis, |val, basis| tree.calc(val, basis)));
+        let shim_at_end = self.align_self.keyword == AlignItemsKeyword::LastBaseline;
         Rect {
-            left: self
-                .margin
-                .left
-                .resolve_or_zero(Some(0.0), |val, basis| tree.calc(val, basis)),
-            right: self
-                .margin
-                .right
-                .resolve_or_zero(Some(0.0), |val, basis| tree.calc(val, basis)),
-            top: self
-                .margin
-                .top
-                .resolve_or_zero(inner_node_width, |val, basis| tree.calc(val, basis))
-                + if self.align_self.keyword == AlignItemsKeyword::LastBaseline {
-                    0.0
-                } else {
-                    self.baseline_shim
-                },
-            bottom: self
-                .margin
-                .bottom
-                .resolve_or_zero(inner_node_width, |val, basis| tree.calc(val, basis))
-                + if self.align_self.keyword == AlignItemsKeyword::LastBaseline {
-                    self.baseline_shim
-                } else {
-                    0.0
-                },
+            left: margin.left,
+            right: margin.right,
+            top: margin.top + if shim_at_end { 0.0 } else { self.baseline_shim },
+            bottom: margin.bottom + if shim_at_end { self.baseline_shim } else { 0.0 },
         }
         .sum_axes()
+    }
+
+    /// 영역의 너비를 모를 때 백분율 최대 너비가 있는 대체 요소는 0까지 줄어들 수 있다.
+    /// 이때 최소 내용 너비가 넘지 않아야 하는 바깥 크기를 돌려준다.
+    /// <https://drafts.csswg.org/css-sizing-3/#replaced-percentage-min-contribution>
+    fn compressed_width_limit(
+        &self,
+        axis: AbstractAxis,
+        tree: &impl LayoutPartialTree,
+        grid_area_size: Size<Option<f32>>,
+    ) -> Option<f32> {
+        if axis != AbstractAxis::Inline
+            || !self.is_compressible_replaced
+            || grid_area_size.width.is_some()
+            || !self.max_size.width.0.uses_percentage()
+        {
+            return None;
+        }
+        let padding_border = (self
+            .padding
+            .resolve_or_zero(None, |val, basis| tree.calc(val, basis))
+            + self
+                .border
+                .resolve_or_zero(None, |val, basis| tree.calc(val, basis)))
+        .horizontal_axis_sum();
+        let limit = self
+            .max_size
+            .width
+            .maybe_resolve(Some(0.0), |val, basis| tree.calc(val, basis))?;
+        Some(match self.box_sizing {
+            BoxSizing::ContentBox => f32_max(limit, 0.0) + padding_border,
+            BoxSizing::BorderBox => f32_max(limit, padding_border),
+        })
     }
 
     /// Compute the item's min content contribution from the provided parameters
@@ -652,7 +764,21 @@ impl GridItem {
         grid_area_size: Size<Option<f32>>,
         available_space: Size<Option<f32>>,
     ) -> f32 {
-        let known_dimensions = self.known_dimensions_cached(tree, grid_area_size);
+        let limit = self.compressed_width_limit(axis, tree, grid_area_size);
+        self.uncompressed_min_content_contribution(axis, tree, grid_area_size, available_space)
+            .maybe_min(limit)
+    }
+
+    /// 대체 요소의 압축을 적용하기 전의 최소 내용 기여다.
+    fn uncompressed_min_content_contribution(
+        &mut self,
+        axis: AbstractAxis,
+        tree: &mut impl LayoutPartialTree,
+        grid_area_size: Size<Option<f32>>,
+        available_space: Size<Option<f32>>,
+    ) -> f32 {
+        let known_dimensions =
+            self.known_dimensions_for_axis(axis, tree, grid_area_size, available_space);
         // If the item's size in the axis being measured is already known then that size is its contribution,
         // and we can avoid calling into the child entirely.
         if let Some(size) = known_dimensions.get(axis) {
@@ -727,7 +853,8 @@ impl GridItem {
         grid_area_size: Size<Option<f32>>,
         available_space: Size<Option<f32>>,
     ) -> f32 {
-        let known_dimensions = self.known_dimensions_cached(tree, grid_area_size);
+        let known_dimensions =
+            self.known_dimensions_for_axis(axis, tree, grid_area_size, available_space);
         // If the item's size in the axis being measured is already known then that size is its contribution,
         // and we can avoid calling into the child entirely.
         if let Some(size) = known_dimensions.get(axis) {
@@ -1009,7 +1136,8 @@ impl GridItem {
                 )
             } else {
                 size
-            };
+            }
+            .max(padding_border_size.get(axis));
             // An absolute preferred size contributes its min-content size directly. The fixed
             // grid-area cap applies to the content-based automatic minimum when the preferred
             // size depends on the containing block (and to replaced-item transfer inputs below).
@@ -1039,10 +1167,13 @@ impl GridItem {
             };
         }
 
-        // A preferred size that is a sizing keyword other than `stretch` does not behave as auto,
-        // so the minimum contribution is the min-content contribution.
+        // `min-content`와 `max-content`는 자동 크기가 아니므로 그 크기를 그대로 쓴다.
+        // `stretch`와 `fit-content`는 영역의 크기를 알아야 정해지므로 자동 크기로 본다.
         let size = self.size.get(axis);
-        if size.is_sizing_keyword() && !size.is_stretch() {
+        if size.is_sizing_keyword()
+            && !size.is_stretch()
+            && size.tag() != crate::CompactLength::FIT_CONTENT_KEYWORD_TAG
+        {
             return GridTrackSizingMinimumContribution {
                 value: self.min_content_contribution_cached(
                     axis,
@@ -1064,14 +1195,15 @@ impl GridItem {
             .get(axis)
         {
             return GridTrackSizingMinimumContribution {
-                value,
+                value: f32_max(value, padding_border_size.get(axis)),
                 source: GridTrackSizingMinimumContributionSource::SpecifiedMinimum,
             };
         }
 
         if let Some(value) = self.overflow.get(axis).maybe_into_automatic_min_size() {
+            // 자동 최소 크기가 0이어도 바깥 크기는 안쪽 여백과 테두리보다 작아지지 않는다.
             return GridTrackSizingMinimumContribution {
-                value,
+                value: f32_max(value, padding_border_size.get(axis)),
                 source: GridTrackSizingMinimumContributionSource::OverflowAutomaticMinimum,
             };
         }
@@ -1080,10 +1212,12 @@ impl GridItem {
         let item_axis_tracks = &axis_tracks[self.track_range_excluding_lines(axis)];
 
         // minimum sizing function이 `auto`처럼 동작하는 track을 하나 이상 span합니다.
+        // 기준을 모르는 백분율 간격은 0이며 트랙이 아니다.
         let spans_auto_min_track = item_axis_tracks.iter().any(|track| {
-            track
-                .min_track_sizing_function
-                .behaves_as_auto(inner_node_size.get(axis))
+            track.kind == GridTrackKind::Track
+                && track
+                    .min_track_sizing_function
+                    .behaves_as_auto(inner_node_size.get(axis))
         });
         let spans_multiple_tracks = item_axis_tracks.len() > 1;
         let spans_flexible_max_track = item_axis_tracks
@@ -1122,26 +1256,46 @@ impl GridItem {
                     .max_size
                     .get(axis)
                     .maybe_resolve(Some(0.0), |val, basis| tree.calc(val, basis));
-                minimum_contribution = minimum_contribution.maybe_min(size).maybe_min(max_size);
+                let with_edges = |limit: Option<f32>| {
+                    limit.map(|limit| {
+                        f32_max(
+                            limit + box_sizing_adjustment.get(axis),
+                            padding_border_size.get(axis),
+                        )
+                    })
+                };
+                minimum_contribution = minimum_contribution
+                    .maybe_min(with_edges(size))
+                    .maybe_min(with_edges(max_size));
             }
 
             // content 기반 automatic minimum을 item이 span한 fixed max track sizing function으로 제한합니다.
+            // 상한은 바깥 여백과 기준선 보정량까지 포함한 영역의 크기이므로 둘을 뺀 값과 비교합니다.
             let fixed_track_limit = self.spanned_fixed_track_limit(
                 axis,
                 axis_tracks,
                 inner_node_size.get(axis),
                 &|val, basis| tree.resolve_calc_value(val, basis),
             );
+            let margin = self
+                .margin
+                .resolve_or_zero(grid_area_size.width, |val, basis| tree.calc(val, basis))
+                .sum_axes()
+                .get(axis);
+            let shim = match axis {
+                AbstractAxis::Inline => 0.0,
+                AbstractAxis::Block => self.baseline_shim,
+            };
             (
                 minimum_contribution.maybe_min(
                     fixed_track_limit
                         .and_then(FixedAreaLimit::as_f32_limit)
-                        .map(|limit| f32_max(limit, padding_border_size.get(axis))),
+                        .map(|limit| f32_max(limit - margin - shim, padding_border_size.get(axis))),
                 ),
                 fixed_track_limit,
             )
         } else {
-            (0.0, None)
+            (padding_border_size.get(axis), None)
         };
         GridTrackSizingMinimumContribution {
             value,

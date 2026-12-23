@@ -172,8 +172,8 @@ export function checkTextWidths(options) {
 
 // 설치한 앱의 문서·번들·리비전·제출 기록이 두 상태의 화면과 이어지는지 확인한다.
 // 긴 문서는 여러 번에 나눠 파싱하므로 첫 화면의 문서 버전이 2보다 크다.
-export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstRevision = 2 }) {
-  const fixture = 'tests/fixtures/css/c14/' + name;
+export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstRevision = 2, folder = 'c14' }) {
+  const fixture = 'tests/fixtures/css/' + folder + '/' + name;
   const proof = 'spec/internal/evidence/' + name + '/';
   test(name + ' · 모바일 앱의 HTML, V8 변경과 실제 화면 제출이 같은 상태를 가리킨다', () => {
     const script = read('examples/bootstrap/root-app.js');

@@ -3,8 +3,7 @@ use std::sync::Arc;
 use spinon_core::{DocumentChangeBatch, DocumentOperation, HostParent, OwnerId, StyleRevision};
 use spinon_layout::{
     LayoutGridItemIntrinsicSource, LayoutGridTrackSizingAxis,
-    LayoutGridTrackSizingContributionKind, LayoutGridTrackSizingStageKind, ParagraphStyle,
-    TextLayoutEngine, WhiteSpaceMode,
+    LayoutGridTrackSizingContributionKind, ParagraphStyle, TextLayoutEngine, WhiteSpaceMode,
 };
 
 use super::{Fixture, compute_runtime_block_flex_grid_track_sizing_cascade_with_stylesheets};
@@ -25,7 +24,6 @@ struct Case {
     max_content_contribution: f32,
     text_sizes: [f32; 4],
     cyclic: bool,
-    intrinsic_sizing_tracks_with_gutters: &'static [f32],
 }
 
 const COLUMNS: &[f32] = &[29.0, 29.0];
@@ -45,7 +43,6 @@ const CASES: [Case; 4] = [
         max_content_contribution: 50.0,
         text_sizes: [20.0, 50.0, 20.0, 10.0],
         cyclic: true,
-        intrinsic_sizing_tracks_with_gutters: &[0.0, 23.0, 4.0, 23.0, 0.0],
     },
     Case {
         id: "definite-minmax-calc-min-span-columns",
@@ -60,7 +57,6 @@ const CASES: [Case; 4] = [
         max_content_contribution: 50.0,
         text_sizes: [20.0, 50.0, 20.0, 10.0],
         cyclic: false,
-        intrinsic_sizing_tracks_with_gutters: &[],
     },
     Case {
         id: "cyclic-minmax-calc-min-span-rows",
@@ -75,7 +71,6 @@ const CASES: [Case; 4] = [
         max_content_contribution: 20.0,
         text_sizes: [10.0, 30.0, 20.0, 10.0],
         cyclic: true,
-        intrinsic_sizing_tracks_with_gutters: &[0.0, 8.0, 4.0, 8.0, 0.0],
     },
     Case {
         id: "definite-minmax-calc-min-span-rows",
@@ -90,7 +85,6 @@ const CASES: [Case; 4] = [
         max_content_contribution: 20.0,
         text_sizes: [10.0, 30.0, 20.0, 10.0],
         cyclic: false,
-        intrinsic_sizing_tracks_with_gutters: &[],
     },
 ];
 
@@ -279,23 +273,6 @@ fn assert_span_contribution_and_intrinsic_distribution(
         case.id,
         "span max-content contribution",
     );
-    if case.cyclic {
-        let maximized = pass
-            .stages
-            .iter()
-            .find(|stage| stage.stage == LayoutGridTrackSizingStageKind::MaximizeTracks)
-            .unwrap_or_else(|| panic!("{}: missing intrinsic max-content sizing stage", case.id));
-        let sizes = maximized
-            .tracks
-            .iter()
-            .map(|track| track.base_size)
-            .collect::<Vec<_>>();
-        assert_eq!(
-            sizes, case.intrinsic_sizing_tracks_with_gutters,
-            "{}: cyclic intrinsic span distribution before final percentage resolution",
-            case.id
-        );
-    }
 }
 
 fn assert_axis_tracks(

@@ -56,8 +56,6 @@ pub(super) struct Case {
     pub(super) rows: [f32; 2],
     pub(super) item_frames: [[f32; 4]; 3],
     pub(super) line_counts: [usize; 3],
-    pub(super) minimum_inline: [f32; 3],
-    pub(super) minimum_block: [f32; 3],
     pub(super) block_contributions: [f32; 3],
 }
 
@@ -93,8 +91,6 @@ pub(super) const CASES: [Case; 8] = [
         rows: [9.0, 9.0],
         item_frames: INTRINSIC_FRAMES,
         line_counts: [2, 1, 2],
-        minimum_inline: [20.0, 40.0, 20.0],
-        minimum_block: [20.0, 10.0, 20.0],
         block_contributions: [20.0, 10.0, 20.0],
     },
     Case {
@@ -106,8 +102,6 @@ pub(super) const CASES: [Case; 8] = [
         rows: [9.0, 9.0],
         item_frames: INTRINSIC_FRAMES,
         line_counts: [2, 1, 2],
-        minimum_inline: [20.0, 40.0, 20.0],
-        minimum_block: [20.0, 10.0, 20.0],
         block_contributions: [20.0, 10.0, 20.0],
     },
     Case {
@@ -119,8 +113,6 @@ pub(super) const CASES: [Case; 8] = [
         rows: [4.0, 4.0],
         item_frames: MAX_CONTENT_FRAMES,
         line_counts: [1, 1, 1],
-        minimum_inline: [20.0, 40.0, 20.0],
-        minimum_block: [10.0, 10.0, 10.0],
         block_contributions: [10.0, 10.0, 10.0],
     },
     Case {
@@ -132,8 +124,6 @@ pub(super) const CASES: [Case; 8] = [
         rows: [4.0, 4.0],
         item_frames: MAX_CONTENT_FRAMES,
         line_counts: [1, 1, 1],
-        minimum_inline: [20.0, 40.0, 20.0],
-        minimum_block: [10.0, 10.0, 10.0],
         block_contributions: [10.0, 10.0, 10.0],
     },
     Case {
@@ -145,8 +135,6 @@ pub(super) const CASES: [Case; 8] = [
         rows: [19.0, 19.0],
         item_frames: DEFINITE_FRAMES,
         line_counts: [3, 1, 4],
-        minimum_inline: [0.0, 40.0, 0.0],
-        minimum_block: [0.0, 10.0, 0.0],
         block_contributions: [30.0, 10.0, 40.0],
     },
     Case {
@@ -158,8 +146,6 @@ pub(super) const CASES: [Case; 8] = [
         rows: [19.0, 19.0],
         item_frames: DEFINITE_FRAMES,
         line_counts: [3, 1, 4],
-        minimum_inline: [0.0, 40.0, 0.0],
-        minimum_block: [0.0, 10.0, 0.0],
         block_contributions: [30.0, 10.0, 40.0],
     },
     Case {
@@ -171,8 +157,6 @@ pub(super) const CASES: [Case; 8] = [
         rows: [9.0, 9.0],
         item_frames: DEFINITE_80_FRAMES,
         line_counts: [2, 1, 2],
-        minimum_inline: [0.0, 40.0, 0.0],
-        minimum_block: [0.0, 10.0, 0.0],
         block_contributions: [20.0, 10.0, 20.0],
     },
     Case {
@@ -184,8 +168,6 @@ pub(super) const CASES: [Case; 8] = [
         rows: [9.0, 9.0],
         item_frames: DEFINITE_80_FRAMES,
         line_counts: [2, 1, 2],
-        minimum_inline: [0.0, 40.0, 0.0],
-        minimum_block: [0.0, 10.0, 0.0],
         block_contributions: [20.0, 10.0, 20.0],
     },
 ];

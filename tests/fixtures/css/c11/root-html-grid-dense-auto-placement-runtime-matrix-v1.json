@@ -582,12 +582,7 @@
         "c1123-row-dense-fixed-row-grid"
       ],
       "expected": {
-        "outcome": "expected-rejection",
-        "code": "unsupported_grid_auto_columns",
-        "nodeId": "c1123-row-dense-fixed-row-grid",
-        "property": "grid-auto-columns",
-        "runtimeNodeId": 2,
-        "appRuntimeNodeId": 17
+        "outcome": "success"
       },
       "chrome": {
         "rootRect": {
@@ -757,7 +752,56 @@
         ]
       },
       "source": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Spinon C11.2.3 dense·column Grid 기준 장면</title>\n<style>\nhtml,body{margin:0;padding:0}\nbody{direction:ltr;;color-scheme:light}\n*,*::before,*::after{box-sizing:content-box}\n#stage{;;;width:360px;height:800px}\n.scene{;;;display:none;width:360px;height:800px}\n.scene.active{display:block}\n.surface{background-color:#edf1f7}\n.blue{background-color:#2866f6}\n.red{background-color:#e5484d}\n.green{background-color:#19a974}\n.yellow{background-color:#ffc857}\n.purple{background-color:#8758ff}\n.cyan{background-color:#0ea5e9}\n.orange{background-color:#f97316}\n.pink{background-color:#ec4899}\n</style></head><body><div id=\"stage\">\n\n\n\n\n<section class=\"scene active\" data-scene=\"row-dense-fixed-row\"><div class=\"scene-root\"><div id=\"c1123-row-dense-fixed-row-grid\" data-node=\"\" data-grid=\"\" class=\"surface\" style=\";;;display:grid;width:128px;height:44px;grid-template-columns:40px 40px 40px;grid-template-rows:20px 20px;grid-auto-flow:row dense;grid-auto-rows:20px;grid-auto-columns:auto;column-gap:4px;row-gap:4px\"><div id=\"c1123-row-dense-fixed-row-locked-a\" data-node=\"\" class=\"blue\" style=\"width:18px;height:18px;grid-row:1\"></div><div id=\"c1123-row-dense-fixed-row-locked-span\" data-node=\"\" class=\"purple\" style=\"width:84px;height:18px;grid-row:1;grid-column:span 2\"></div><div id=\"c1123-row-dense-fixed-row-locked-c\" data-node=\"\" class=\"green\" style=\"width:18px;height:18px;grid-row:1\"></div></div></div></section>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n</div>\n</body></html>",
-      "pixelSamples": [],
+      "pixelSamples": [
+        {
+          "id": "c1123-row-dense-fixed-row-grid-center",
+          "nodeId": "c1123-row-dense-fixed-row-grid",
+          "xCssPx": 64,
+          "yCssPx": 31,
+          "rgba": [
+            237,
+            241,
+            247,
+            255
+          ]
+        },
+        {
+          "id": "c1123-row-dense-fixed-row-locked-a-center",
+          "nodeId": "c1123-row-dense-fixed-row-locked-a",
+          "xCssPx": 9,
+          "yCssPx": 9,
+          "rgba": [
+            40,
+            102,
+            246,
+            255
+          ]
+        },
+        {
+          "id": "c1123-row-dense-fixed-row-locked-span-center",
+          "nodeId": "c1123-row-dense-fixed-row-locked-span",
+          "xCssPx": 86,
+          "yCssPx": 9,
+          "rgba": [
+            135,
+            88,
+            255,
+            255
+          ]
+        },
+        {
+          "id": "c1123-row-dense-fixed-row-locked-c-center",
+          "nodeId": "c1123-row-dense-fixed-row-locked-c",
+          "xCssPx": 141,
+          "yCssPx": 9,
+          "rgba": [
+            25,
+            169,
+            116,
+            255
+          ]
+        }
+      ],
       "sourceSha256": "78a4f43e9c88e5422e1107be19b401fa8ec96c14275511077c546121585b2c50"
     },
     {
@@ -3406,7 +3450,7 @@
         "outcome": "expected-rejection",
         "code": "grid_track_limit_exceeded",
         "nodeId": "c1123-auto-span-over-track-limit-grid",
-        "property": "grid-template-columns",
+        "property": "grid-auto-columns",
         "runtimeNodeId": 2,
         "appRuntimeNodeId": 17
       },
@@ -3521,8 +3565,8 @@
   "summary": {
     "sceneCount": 14,
     "implementationCandidateCount": 14,
-    "successCount": 12,
-    "expectedRejectCount": 2,
+    "successCount": 13,
+    "expectedRejectCount": 1,
     "nodeCount": 60
   }
 }

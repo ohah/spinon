@@ -1,16 +1,18 @@
 //! This module is a partial implementation of the CSS Grid Level 1 specification
 //! <https://www.w3.org/TR/css-grid-1>
+use super::common::preferred_ratio::{RatioBox, RatioHeight};
 use crate::geometry::{AbsoluteAxis, AbstractAxis, InBothAbsAxis};
 use crate::geometry::{Line, Point, Rect, Size};
 use crate::style::{
-    AlignContent, AlignItems, AvailableSpace, Contain, ContainingBlockClaims, Overflow,
+    AlignContent, AlignItems, AvailableSpace, Contain, ContainingBlockClaims,
+    GenericGridTemplateComponent, GenericRepetition, Overflow, TrackSizingFunction,
 };
 use crate::tree::{
     AxisStaticPosition, Baselines, Layout, LayoutInput, LayoutOutput, LayoutPartialTreeExt, NodeId,
     OofCandidate, OofCandidates, OofPositioningArea, RunMode, SizingMode,
 };
 use crate::util::debug::debug_log;
-use crate::util::sys::{f32_max, f32_min, GridTrackVec, Vec};
+use crate::util::sys::{f32_max, f32_min, Box, GridTrackVec, Vec};
 use crate::util::MaybeMath;
 use crate::util::{MaybeResolve, ResolveOrZero};
 use crate::{
@@ -18,14 +20,16 @@ use crate::{
     GridItemStyle, LayoutGridContainer, RequestedAxis,
 };
 use alignment::{align_and_position_item, align_tracks};
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+use explicit_grid::compute_explicit_grid_size_in_axis;
 use explicit_grid::{
-    compute_explicit_grid_size_in_axis, initialize_grid_tracks, AutoRepeatStrategy,
+    compute_explicit_grid_size_with_percentage_basis, initialize_grid_tracks, AutoRepeatStrategy,
 };
 use implicit_grid::compute_grid_size_estimate;
 use placement::{place_grid_items, ItemPlacement};
 use track_sizing::{
-    determine_if_item_crosses_flexible_or_intrinsic_tracks, resolve_item_track_indexes,
-    track_sizing_algorithm,
+    adjust_gutters_for_alignment, determine_if_item_crosses_flexible_or_intrinsic_tracks,
+    resolve_item_track_indexes, track_sizing_algorithm,
 };
 use types::{CellOccupancyMatrix, GridAreasMap, GridTrack, NamedLineResolver};
 
@@ -67,6 +71,8 @@ struct GridContainerConstants {
     min_size: Size<Option<f32>>,
     /// The container's border-box max size, if definite
     max_size: Size<Option<f32>>,
+    /// 자동 반복 횟수를 정할 때 쓰는 최소 크기와 최대 크기. 기본 크기를 잴 때도 빼지 않는다.
+    repeat_limits: [Size<Option<f32>>; 2],
     /// The container's border-box preferred size, if definite
     preferred_size: Size<Option<f32>>,
     /// The space reserved for scrollbars in each axis
@@ -90,10 +96,10 @@ struct GridContainerConstants {
     outer_node_size: Size<Option<f32>>,
     /// The container's content-box min size, if definite
     inner_min_size: Size<Option<f32>>,
-    /// The container's content-box max size, if definite
-    inner_max_size: Size<Option<f32>>,
     /// The container's content-box size, if definite
     inner_node_size: Size<Option<f32>>,
+    /// 자동 높이를 비율로 정했을 때의 높이
+    ratio_height: Option<RatioHeight>,
 }
 
 /// Resolve the grid container's style against the layout inputs (step 1 of `compute_grid_layout`)
@@ -140,6 +146,32 @@ fn compute_container_constants<Tree: LayoutGridContainer>(
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
         .maybe_apply_aspect_ratio(aspect_ratio)
         .maybe_add(box_sizing_adjustment);
+    // Flex가 항목의 기본 크기를 잴 때는 그 축의 제한을 나중에 적용한다.
+    let measured_axis = (inputs.sizing_mode != SizingMode::InherentSize).then_some(inputs.axis);
+    let without_measured_axis = |size: Size<Option<f32>>| Size {
+        width: size
+            .width
+            .filter(|_| measured_axis != Some(RequestedAxis::Horizontal)),
+        height: size
+            .height
+            .filter(|_| measured_axis != Some(RequestedAxis::Vertical)),
+    };
+    // 반대쪽 제한에서 비율로 옮긴 너비 제한도 횟수를 정한다.
+    let ratio_limits = RatioBox::new(style, padding_border_size)
+        .filter(|_| {
+            let size = style.size();
+            size.width.is_auto() && size.height.is_auto()
+        })
+        .map(|ratio| ratio.width_limits(min_size, max_size));
+    let repeat_limits = match ratio_limits {
+        Some((min_width, max_width)) => [
+            min_size.with(AbstractAxis::Inline, min_width),
+            max_size.with(AbstractAxis::Inline, max_width),
+        ],
+        None => [min_size, max_size],
+    };
+    let min_size = without_measured_axis(min_size);
+    let max_size = without_measured_axis(max_size);
     let preferred_size = if inputs.sizing_mode == SizingMode::InherentSize {
         style
             .size()
@@ -182,24 +214,50 @@ fn compute_container_constants<Tree: LayoutGridContainer>(
         .maybe_clamp(min_size, max_size)
         .maybe_max(padding_border_size);
 
+    // 부모가 내용으로 정한 높이는 최종 크기에만 쓴다. 행과 자동 반복 횟수는 높이를 모르는 것으로
+    // 보고 구한다. 높이가 정해지지 않은 열 방향 Flex의 항목이 그렇다.
+    let outer_node_size = Size {
+        width: known_dimensions.width,
+        height: known_dimensions
+            .height
+            .filter(|_| inputs.known_dimensions_are_definite.height),
+    }
+    .or(preferred_size)
+    .maybe_clamp(min_size, max_size)
+    .maybe_max(padding_border_size);
+
+    // 자동 높이인데 너비와 비율로 높이를 정할 수 있으면 그 높이를 확정된 값으로 보고 행을 구한다.
+    let ratio_height = RatioHeight::new(
+        style,
+        padding_border_size,
+        outer_node_size.width,
+        min_size.height,
+        max_size.height,
+        inputs.sizing_mode,
+    )
+    .filter(|_| known_dimensions.height.or(preferred_size.height).is_none());
+    let outer_node_size = Size {
+        height: outer_node_size
+            .height
+            .or(ratio_height.map(|ratio| ratio.height)),
+        ..outer_node_size
+    };
+
+    // 높이를 정하지 않은 Grid는 내용으로 행을 정한다. 부모에 남은 높이로 행을 줄이거나 늘리지 않는다.
     let available_grid_space = Size {
         width: constrained_available_space
             .width
             .map_definite_value(|space| space - content_box_inset.horizontal_axis_sum()),
-        height: constrained_available_space
+        height: outer_node_size
             .height
-            .map_definite_value(|space| space - content_box_inset.vertical_axis_sum()),
+            .map_or(AvailableSpace::MaxContent, |height| {
+                AvailableSpace::Definite(height - content_box_inset.vertical_axis_sum())
+            }),
     };
-
-    let outer_node_size = known_dimensions
-        .or(preferred_size)
-        .maybe_clamp(min_size, max_size)
-        .maybe_max(padding_border_size);
 
     // The track sizing algorithm operates on the grid container's content box, so the min/max sizes
     // (which are border-box sizes) need converting to content-box sizes before being passed to it
     let inner_min_size = min_size.maybe_sub(content_box_inset.sum_axes());
-    let inner_max_size = max_size.maybe_sub(content_box_inset.sum_axes());
     let inner_node_size = Size {
         width: outer_node_size
             .width
@@ -218,6 +276,7 @@ fn compute_container_constants<Tree: LayoutGridContainer>(
         padding_border_size,
         min_size,
         max_size,
+        repeat_limits,
         preferred_size,
         scrollbar_gutter,
         #[cfg(feature = "content_size")]
@@ -230,63 +289,159 @@ fn compute_container_constants<Tree: LayoutGridContainer>(
         available_grid_space,
         outer_node_size,
         inner_min_size,
-        inner_max_size,
         inner_node_size,
+        ratio_height,
     }
 }
 
-/// Grid layout algorithm
-/// This consists of a few phases:
-///   - Resolving the explicit grid
-///   - Placing items (which also resolves the implicit grid)
-///   - Track (row/column) sizing
-///   - Alignment & Final item placement
-pub fn compute_grid_layout<Tree: LayoutGridContainer>(
+/// 열의 크기나 열 간격에 백분율이 있는지 돌려준다.
+fn columns_use_percentage(style: &impl GridContainerStyle) -> bool {
+    let uses_percentage =
+        |track: TrackSizingFunction| track.min.uses_percentage() || track.max.uses_percentage();
+    style.gap().width.0.uses_percentage()
+        || style.grid_auto_columns().any(uses_percentage)
+        || style.grid_template_columns().is_some_and(|mut template| {
+            template.any(|component| match component {
+                GenericGridTemplateComponent::Single(track) => uses_percentage(track),
+                GenericGridTemplateComponent::Repeat(repeat) => {
+                    repeat.tracks().any(uses_percentage)
+                }
+            })
+        })
+}
+
+/// 최소와 최대가 같은 길이인 트랙의 크기를 돌려준다. 나머지는 항목을 재야 크기를 알 수 있다.
+fn fixed_track_size(
+    track: &GridTrack,
+    parent_size: Option<f32>,
+    calc: impl Fn(*const (), f32) -> f32,
+) -> Option<f32> {
+    let max = track
+        .max_track_sizing_function
+        .definite_value(parent_size, &calc)?;
+    let min = track
+        .min_track_sizing_function
+        .definite_value(parent_size, &calc)?;
+    (min == max).then_some(max)
+}
+
+/// 높이가 정해지면 너비가 달라질 수 있는 상자이거나 그런 자손이 있는지 돌려준다.
+/// 여러 열로 나뉘는 세로 Flex와, 높이를 따라 너비가 정해지는 비율 있는 자손이 여기에 해당한다.
+fn width_follows_height<Tree: LayoutGridContainer>(tree: &Tree, node: NodeId) -> bool {
+    let parent = tree.get_grid_child_style(node);
+    parent.wraps_columns()
+        || tree.child_ids(node).any(|child| {
+            let style = tree.get_grid_child_style(child);
+            if style.box_generation_mode() == BoxGenerationMode::None
+                || style.position().is_out_of_flow()
+            {
+                return false;
+            }
+            let height = style.size().height;
+            let has_ratio = style.is_replaced()
+                || style.aspect_ratio().is_some()
+                || style.preferred_ratio().is_some();
+            let follows_height = height.0.uses_percentage()
+                || height.is_auto()
+                    && parent.stretches_ratio_child(style.align_self(), style.is_replaced());
+            // 높이가 길이로 정해진 자식의 자손은 이 상자의 높이를 따르지 않는다.
+            has_ratio && follows_height
+                || !has_fixed_height(height) && width_follows_height(tree, child)
+        })
+}
+
+/// 부모와 내용에 상관없이 정해지는 높이인지 돌려준다.
+fn has_fixed_height(height: crate::style::Dimension) -> bool {
+    !height.is_auto() && !height.0.uses_percentage() && !height.is_sizing_keyword()
+}
+
+/// 너비를 모를 때 열을 배치하기 전에 컨테이너의 너비를 먼저 정한다.
+///
+/// 쓸 수 있는 너비가 있으면 CSS의 shrink-to-fit 너비를 쓴다. 이 너비를 정하기 전에 열을 배치하면
+/// `fr` 열이 최대 내용 너비까지 늘어나 컨테이너가 넘친다. 내용에 맞춘 너비를 묻는 중이면 최소·최대
+/// 너비나 백분율 열 때문에 항목의 줄바꿈이 달라질 수 있으므로 높이를 구할 때만 먼저 정한다.
+/// https://www.w3.org/TR/css-sizing-3/#fit-content-size
+fn used_content_width<Tree: LayoutGridContainer>(
     tree: &mut Tree,
     node: NodeId,
     inputs: LayoutInput,
-) -> LayoutOutput {
-    let LayoutInput {
-        known_dimensions,
-        run_mode,
-        ..
-    } = inputs;
-
+) -> Option<f32> {
     let style = tree.get_grid_container_style(node);
-    let root_html_cyclic_calc_minimum_is_auto = style.root_html_cyclic_calc_minimum_is_auto();
-    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    let cyclic_percentage_auto_repeat_fixture =
-        style.cyclic_percentage_auto_repeat_fixture_enabled();
-    #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
-    let cyclic_percentage_auto_repeat_fixture = false;
-    let mut track_sizing_trace = style
-        .track_sizing_trace_enabled()
-        .then(GridTrackSizingTrace::default);
     let constants = compute_container_constants(tree, &style, inputs);
+    let available = constants.available_grid_space.width;
+    let needs_height =
+        inputs.run_mode == RunMode::PerformLayout || inputs.axis != RequestedAxis::Horizontal;
+    let depends_on_width = constants.min_size.width.is_some()
+        || constants.max_size.width.is_some()
+        || columns_use_percentage(&style);
+    drop(style);
+    if constants.outer_node_size.width.is_some() {
+        return None;
+    }
+    let mut measure = |width| {
+        compute_grid_layout(
+            tree,
+            node,
+            LayoutInput {
+                run_mode: RunMode::ComputeSize,
+                axis: RequestedAxis::Horizontal,
+                available_space: Size {
+                    width,
+                    ..inputs.available_space
+                },
+                ..inputs
+            },
+        )
+        .size
+        .width
+    };
+    let AvailableSpace::Definite(available) = available else {
+        return (needs_height && depends_on_width).then(|| measure(available));
+    };
+    let limit = available + constants.content_box_inset.horizontal_axis_sum();
+    let max_content = measure(AvailableSpace::MaxContent);
+    Some(if max_content <= limit {
+        max_content
+    } else {
+        measure(AvailableSpace::MinContent).max(limit)
+    })
+}
+
+/// 명시한 트랙과 자동으로 만든 트랙, 그 위에 놓은 항목. 재귀하는 함수의 스택을 줄이려고 힙에 둔다.
+struct PlacedGrid<S: CheapCloneStr> {
+    columns: GridTrackVec<GridTrack>,
+    rows: GridTrackVec<GridTrack>,
+    items: Vec<GridItem>,
+    col_auto_repetition_count: u16,
+    row_auto_repetition_count: u16,
+    col_counts: TrackCounts,
+    row_counts: TrackCounts,
+    name_resolver: NamedLineResolver<S>,
+    column_line_names: GridLineNames<S>,
+    row_line_names: GridLineNames<S>,
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+    occupancy: CellOccupancyMatrix,
+}
+
+/// Grid를 만들고 항목을 놓는다(`compute_grid_layout`의 2~5단계). 여기서는 자식을 배치하지 않으므로,
+/// 재귀하는 함수의 스택을 늘리지 않도록 따로 둔다.
+#[inline(never)]
+fn place_items_and_create_tracks<Tree: LayoutGridContainer>(
+    tree: &Tree,
+    node: NodeId,
+    constants: &GridContainerConstants,
+) -> Box<PlacedGrid<Tree::CustomIdent>> {
     let GridContainerConstants {
-        direction,
-        contain,
-        containing_block_claims,
-        padding,
-        border,
         padding_border_size,
-        min_size,
-        max_size,
-        preferred_size,
-        scrollbar_gutter,
-        #[cfg(feature = "content_size")]
-        is_scroll_container,
+        repeat_limits,
         content_box_inset,
-        align_content,
-        justify_content,
         align_items,
         justify_items,
-        available_grid_space,
         outer_node_size,
-        inner_min_size,
-        inner_max_size,
-        mut inner_node_size,
-    } = constants;
+        inner_node_size,
+        ..
+    } = *constants;
+    let style = tree.get_grid_container_style(node);
 
     // Note: we avoid accessing the grid rows/columns methods more than once as this can
     // cause an expensive-ish computation
@@ -295,39 +450,18 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     let grid_auto_columns = style.grid_auto_columns();
     let grid_auto_rows = style.grid_auto_rows();
 
-    debug_log!("parent_size", dbg:inputs.parent_size);
-    debug_log!("outer_node_size", dbg:outer_node_size);
-    debug_log!("inner_node_size", dbg:inner_node_size);
-
-    // Short-circuit layout if the container's size is fully determined by the container's size and the run mode
-    // is ComputeSize (and thus the container's size is all that we're interested in)
-    if run_mode == RunMode::ComputeSize {
-        if let Size {
-            width: Some(width),
-            height: Some(height),
-        } = outer_node_size
-        {
-            return LayoutOutput::from_outer_size(Size { width, height });
-        }
-
-        // We can also short-circuit if the width is known and only the width has been requested.
-        if inputs.axis == RequestedAxis::Horizontal {
-            if let Some(width) = outer_node_size.width {
-                return LayoutOutput::from_outer_size(Size { width, height: 0.0 });
-            }
-        }
-    }
-
     // 2. Resolve the explicit grid
 
     // This is very similar to the inner_node_size except if the inner_node_size is not definite but the node
     // has a min- or max- size style then that will be used in it's place.
+    let [repeat_min_size, repeat_max_size] = repeat_limits;
     let auto_fit_container_size = outer_node_size
-        .or(max_size)
-        .or(min_size)
-        .maybe_clamp(min_size, max_size)
+        .or(repeat_max_size)
+        .or(repeat_min_size)
+        .maybe_clamp(repeat_min_size, repeat_max_size)
         .maybe_max(padding_border_size)
         .maybe_sub(content_box_inset.sum_axes());
+    let repeat_inner_min_size = repeat_min_size.maybe_sub(content_box_inset.sum_axes());
 
     // If the grid container has a definite size or max size in the relevant axis:
     //   - then the number of repetitions is the largest possible positive integer that does not cause the grid to overflow the content
@@ -335,28 +469,37 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     // Otherwise, if the grid container has a definite min size in the relevant axis:
     //   - then the number of repetitions is the smallest possible positive integer that fulfills that minimum requirement
     // Otherwise, the specified track list repeats only once.
-    let auto_repeat_fit_strategy = outer_node_size.or(max_size).map(|val| match val {
+    let auto_repeat_fit_strategy = outer_node_size.or(repeat_max_size).map(|val| match val {
         Some(_) => AutoRepeatStrategy::MaxRepetitionsThatDoNotOverflow,
         None => AutoRepeatStrategy::MinRepetitionsThatDoOverflow,
     });
 
     // Compute the number of rows and columns in the explicit grid *template*
     // (explicit tracks from grid_areas are computed separately below)
-    let (mut col_auto_repetition_count, mut grid_template_col_count) =
-        compute_explicit_grid_size_in_axis(
+    let (col_auto_repetition_count, grid_template_col_count) =
+        compute_explicit_grid_size_with_percentage_basis(
             &style,
             auto_fit_container_size.width,
+            [
+                inner_node_size.width.or(repeat_inner_min_size.width),
+                inner_node_size.width,
+            ],
             auto_repeat_fit_strategy.width,
             |val, basis| tree.calc(val, basis),
             AbsoluteAxis::Horizontal,
         );
-    let (row_auto_repetition_count, grid_template_row_count) = compute_explicit_grid_size_in_axis(
-        &style,
-        auto_fit_container_size.height,
-        auto_repeat_fit_strategy.height,
-        |val, basis| tree.calc(val, basis),
-        AbsoluteAxis::Vertical,
-    );
+    let (row_auto_repetition_count, grid_template_row_count) =
+        compute_explicit_grid_size_with_percentage_basis(
+            &style,
+            auto_fit_container_size.height,
+            [
+                inner_node_size.height.or(repeat_inner_min_size.height),
+                inner_node_size.height,
+            ],
+            auto_repeat_fit_strategy.height,
+            |val, basis| tree.calc(val, basis),
+            AbsoluteAxis::Vertical,
+        );
 
     // type CustomIdent<'a> = <<Tree as LayoutPartialTree>::CoreContainerStyle<'_> as CoreStyle>::CustomIdent;
     let mut name_resolver =
@@ -364,7 +507,7 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
 
     // Clamp the explicit grid to MAX_GRID_TRACKS tracks in each axis
     // https://www.w3.org/TR/css-grid-1/#overlarge-grids
-    let mut explicit_col_count = grid_template_col_count
+    let explicit_col_count = grid_template_col_count
         .max(name_resolver.area_column_count())
         .min(MAX_GRID_TRACKS);
     let explicit_row_count = grid_template_row_count
@@ -375,9 +518,8 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     name_resolver.set_explicit_row_count(explicit_row_count);
 
     // Build the per-line names of the explicit grid from the name resolver's collected pairs
-    let mut detailed_column_line_names =
-        name_resolver.detailed_line_names(AbsoluteAxis::Horizontal);
-    let mut detailed_row_line_names = name_resolver.detailed_line_names(AbsoluteAxis::Vertical);
+    let column_line_names = name_resolver.detailed_line_names(AbsoluteAxis::Horizontal);
+    let row_line_names = name_resolver.detailed_line_names(AbsoluteAxis::Vertical);
 
     // 3. Create the grid items (in document order) and resolve the named lines in their `grid-row`/`grid-column` styles
     // Absolutely positioned children do not take part in grid placement and do not create implicit tracks,
@@ -430,7 +572,7 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     );
 
     // Extract track counts from previous step (auto-placement can expand the number of tracks)
-    let mut final_col_counts = *cell_occupancy_matrix.track_counts(AbsoluteAxis::Horizontal);
+    let final_col_counts = *cell_occupancy_matrix.track_counts(AbsoluteAxis::Horizontal);
     let final_row_counts = *cell_occupancy_matrix.track_counts(AbsoluteAxis::Vertical);
 
     // 5. Initialize Tracks
@@ -454,12 +596,6 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
         row_auto_repetition_count,
         |row_index| cell_occupancy_matrix.row_is_occupied(row_index),
     );
-    if root_html_cyclic_calc_minimum_is_auto {
-        columns
-            .iter_mut()
-            .chain(rows.iter_mut())
-            .for_each(|track| track.enable_root_html_cyclic_calc_minimum_auto());
-    }
 
     drop(grid_template_rows);
     drop(grid_template_columns);
@@ -467,20 +603,174 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     drop(grid_auto_columns);
     drop(style);
 
+    Box::new(PlacedGrid {
+        columns,
+        rows,
+        items,
+        col_auto_repetition_count,
+        row_auto_repetition_count,
+        col_counts: final_col_counts,
+        row_counts: final_row_counts,
+        name_resolver,
+        column_line_names,
+        row_line_names,
+        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+        occupancy: cell_occupancy_matrix,
+    })
+}
+
+/// Grid layout algorithm
+/// This consists of a few phases:
+///   - Resolving the explicit grid
+///   - Placing items (which also resolves the implicit grid)
+///   - Track (row/column) sizing
+///   - Alignment & Final item placement
+pub fn compute_grid_layout<Tree: LayoutGridContainer>(
+    tree: &mut Tree,
+    node: NodeId,
+    inputs: LayoutInput,
+) -> LayoutOutput {
+    let inputs = match used_content_width(tree, node, inputs) {
+        Some(width) => LayoutInput {
+            known_dimensions: Size {
+                width: Some(width),
+                ..inputs.known_dimensions
+            },
+            ..inputs
+        },
+        None => inputs,
+    };
+    let LayoutInput {
+        known_dimensions,
+        run_mode,
+        ..
+    } = inputs;
+
+    let style = tree.get_grid_container_style(node);
+    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+    let cyclic_percentage_auto_repeat_fixture =
+        style.cyclic_percentage_auto_repeat_fixture_enabled();
+    #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
+    let cyclic_percentage_auto_repeat_fixture = false;
+    let mut track_sizing_trace = style
+        .track_sizing_trace_enabled()
+        .then(GridTrackSizingTrace::default);
+    let constants = compute_container_constants(tree, &style, inputs);
+    let GridContainerConstants {
+        direction,
+        padding,
+        border,
+        padding_border_size,
+        min_size,
+        max_size,
+        preferred_size,
+        scrollbar_gutter,
+        #[cfg(feature = "content_size")]
+        is_scroll_container,
+        content_box_inset,
+        align_content,
+        justify_content,
+        align_items,
+        justify_items,
+        available_grid_space,
+        outer_node_size,
+        inner_min_size,
+        mut inner_node_size,
+        ratio_height,
+        ..
+    } = constants;
+
+    debug_log!("parent_size", dbg:inputs.parent_size);
+    debug_log!("outer_node_size", dbg:outer_node_size);
+    debug_log!("inner_node_size", dbg:inner_node_size);
+
+    // Short-circuit layout if the container's size is fully determined by the container's size and the run mode
+    // is ComputeSize (and thus the container's size is all that we're interested in)
+    // 비율로 정한 높이는 내용만큼 늘어날 수 있으므로 행을 구한 다음에 답한다.
+    let grows = ratio_height.is_some_and(|ratio| ratio.grows);
+    if run_mode == RunMode::ComputeSize {
+        if let (
+            Size {
+                width: Some(width),
+                height: Some(height),
+            },
+            false,
+        ) = (outer_node_size.or(known_dimensions), grows)
+        {
+            return LayoutOutput::from_outer_size(Size { width, height });
+        }
+
+        // We can also short-circuit if the width is known and only the width has been requested.
+        if inputs.axis == RequestedAxis::Horizontal {
+            if let Some(width) = outer_node_size.width {
+                return LayoutOutput::from_outer_size(Size { width, height: 0.0 });
+            }
+        }
+    }
+
+    drop(style);
+
+    let mut placed = place_items_and_create_tracks(tree, node, &constants);
+    let PlacedGrid {
+        columns,
+        rows,
+        items,
+        col_auto_repetition_count,
+        row_auto_repetition_count,
+        col_counts: final_col_counts,
+        row_counts: final_row_counts,
+        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+        name_resolver,
+        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+        column_line_names,
+        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+        occupancy,
+        ..
+    } = &mut *placed;
+
     // 6. Track Sizing
 
     // Convert grid placements in origin-zero coordinates to indexes into the GridTrack (rows and columns) vectors
     // This computation is relatively trivial, but it requires the final number of negative (implicit) tracks in
     // each axis, and doing it up-front here means we don't have to keep repeating that calculation
-    resolve_item_track_indexes(&mut items, final_col_counts, final_row_counts);
+    resolve_item_track_indexes(items, *final_col_counts, *final_row_counts);
     // For each item, and in each axis, determine whether the item crosses any flexible (fr) tracks
     // Record this as a boolean (per-axis) on each item for later use in the track-sizing algorithm
-    determine_if_item_crosses_flexible_or_intrinsic_tracks(&mut items, &columns, &rows);
+    determine_if_item_crosses_flexible_or_intrinsic_tracks(items, columns, rows);
 
     // Determine if the grid has any baseline aligned items
     let has_baseline_aligned_item = items
         .iter()
         .any(|item| item.participates_in_baseline_alignment());
+
+    // 최소와 최대가 같은 길이인 행만 열을 계산하기 전에 높이를 알 수 있다.
+    for item in items.iter_mut() {
+        item.crosses_indefinite_row =
+            item.track_range_excluding_lines(AbstractAxis::Block)
+                .any(|index| {
+                    fixed_track_size(&rows[index], inner_node_size.height, |val, basis| {
+                        tree.calc(val, basis)
+                    })
+                    .is_none()
+                });
+        item.first_area_height = if item.crosses_indefinite_row {
+            item.grid_area_size(
+                AbstractAxis::Inline,
+                columns,
+                rows,
+                inner_node_size,
+                |track, basis| {
+                    track
+                        .max_track_sizing_function
+                        .definite_value(basis, |val, basis| tree.calc(val, basis))
+                },
+                &|val, basis| tree.calc(val, basis),
+            )
+            .height
+        } else {
+            None
+        };
+    }
 
     // Run track sizing algorithm for Inline axis
     let trace_cyclic_percentage_auto_repeat_columns =
@@ -489,14 +779,13 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
         tree,
         AbstractAxis::Inline,
         inner_min_size.get(AbstractAxis::Inline),
-        inner_max_size.get(AbstractAxis::Inline),
         justify_content,
         align_content,
         available_grid_space,
         inner_node_size,
-        &mut columns,
-        &mut rows,
-        &mut items,
+        columns,
+        rows,
+        items,
         |track: &GridTrack, parent_size: Option<f32>, tree: &Tree| {
             track
                 .max_track_sizing_function
@@ -507,37 +796,42 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
         track_sizing_pass_context(
             trace_cyclic_percentage_auto_repeat_columns,
             outer_node_size.width.is_some(),
-            col_auto_repetition_count,
+            *col_auto_repetition_count,
         ),
         track_sizing_trace.as_mut(),
     );
-    let initial_column_sum = GridTrack::total_base_size(&columns);
-    // 비율이 있는 이미지의 백분율 높이는 행이 정해진 뒤 열의 내재 너비를 바꿀 수 있다.
+    let initial_column_sum = GridTrack::total_base_size(columns);
+    // 비율이 있는 이미지는 행의 높이가 정해진 뒤 열의 내재 너비를 바꿀 수 있다.
     // 이때만 크기 측정 중에도 열과 행을 한 번 더 계산한다.
-    let depends_on_row = |item: &GridItem| {
-        item.is_replaced
-            && item.size.height.0.uses_percentage()
-            && item.crosses_intrinsic_column
-            && (item.crosses_intrinsic_row || item.crosses_flexible_row)
-    };
-    let needs_percentage_row = items.iter().any(depends_on_row);
+    let measures_width = run_mode == RunMode::ComputeSize
+        && inputs.axis == RequestedAxis::Horizontal
+        && outer_node_size.width.is_none();
+    for item in items.iter_mut() {
+        // 내용에 맞춘 너비를 재는 동안 백분율 열과 `fr` 열은 `auto`처럼 항목의 크기를 따른다.
+        item.crosses_intrinsic_column |= measures_width
+            && item
+                .track_range_excluding_lines(AbstractAxis::Inline)
+                .any(|index| columns[index].uses_percentage() || columns[index].is_flexible());
+        item.width_depends_on_row = item.crosses_intrinsic_column
+            && item.crosses_indefinite_row
+            && (item.is_replaced && item.size.height.0.uses_percentage()
+                || item.ratio_width_follows_area_height()
+                || !has_fixed_height(item.size.height) && width_follows_height(tree, item.node));
+    }
+    let needs_row_height = items.iter().any(|item| item.width_depends_on_row);
     inner_node_size.width = inner_node_size.width.or_else(|| initial_column_sum.into());
 
     // 행에 의존하지 않고 너비만 필요한 경우에는 행 측정을 건너뛴다.
     // Note: the short-circuit above has already handled the case where the container's width is known.
     if run_mode == RunMode::ComputeSize
         && inputs.axis == RequestedAxis::Horizontal
-        && !needs_percentage_row
+        && !needs_row_height
     {
         let width = (initial_column_sum + content_box_inset.horizontal_axis_sum())
             .maybe_clamp(min_size.width, max_size.width)
             .max(padding_border_size.width);
         return LayoutOutput::from_outer_size(Size { width, height: 0.0 });
     }
-
-    items
-        .iter_mut()
-        .for_each(|item| item.grid_area_size_cache = None);
 
     // Run track sizing algorithm for Block axis
     let trace_cyclic_percentage_auto_repeat_rows =
@@ -546,25 +840,24 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
         tree,
         AbstractAxis::Block,
         inner_min_size.get(AbstractAxis::Block),
-        inner_max_size.get(AbstractAxis::Block),
         align_content,
         justify_content,
         available_grid_space,
         inner_node_size,
-        &mut rows,
-        &mut columns,
-        &mut items,
+        rows,
+        columns,
+        items,
         |track: &GridTrack, _, _| Some(track.base_size),
-        false, // TODO: Support baseline alignment in the vertical axis
+        has_baseline_aligned_item,
         false,
         track_sizing_pass_context(
             trace_cyclic_percentage_auto_repeat_rows,
             outer_node_size.height.is_some(),
-            row_auto_repetition_count,
+            *row_auto_repetition_count,
         ),
         track_sizing_trace.as_mut(),
     );
-    let initial_row_sum = GridTrack::total_base_size(&rows);
+    let initial_row_sum = GridTrack::total_base_size(rows);
 
     debug_log!("initial_column_sum", dbg:initial_column_sum);
     debug_log!(dbg: columns.iter().map(|track| track.base_size).collect::<Vec<_>>());
@@ -581,7 +874,10 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
             .max(padding_border_size.width),
         height: resolved_style_size
             .get(AbstractAxis::Block)
-            .unwrap_or_else(|| initial_row_sum + content_box_inset.vertical_axis_sum())
+            .unwrap_or_else(|| {
+                let content = initial_row_sum + content_box_inset.vertical_axis_sum();
+                ratio_height.map_or(content, |ratio| ratio.with_content(content))
+            })
             .maybe_clamp(min_size.height, max_size.height)
             .max(padding_border_size.height),
     };
@@ -597,7 +893,7 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     };
 
     // If only the container's size has been requested
-    if run_mode == RunMode::ComputeSize && !needs_percentage_row {
+    if run_mode == RunMode::ComputeSize && !needs_row_height {
         return LayoutOutput::from_outer_size(container_border_box);
     }
 
@@ -608,55 +904,62 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
 
     // Column sizing must be re-run (once) if:
     //   - The grid container's width was initially indefinite and there are any columns with percentage track sizing functions
-    //   - Any grid item crossing an intrinsically sized track's min content contribution width has changed
+    //   - The width of any grid item crossing an intrinsically sized track follows its height
     // TODO: Only rerun sizing for tracks that actually require it rather than for all tracks if any need it.
     let mut rerun_column_sizing;
     let mut intrinsic_column_contribution_changed = false;
 
-    let has_percentage_column = columns.iter().any(|track| track.uses_percentage());
-    let has_percentage_row = rows.iter().any(|track| track.uses_percentage());
+    // 내용에 맞춘 너비를 재는 동안에는 백분율의 기준이 정해지지 않았다.
+    let has_percentage_column =
+        !measures_width && columns.iter().any(|track| track.uses_percentage());
+    // 행이 하나여서 간격이 없어도 Chrome은 행 간격이 백분율이면 정해진 높이로 다시 계산한다.
+    let has_percentage_row = rows.iter().any(|track| track.uses_percentage())
+        || tree
+            .get_grid_container_style(node)
+            .gap()
+            .height
+            .0
+            .uses_percentage();
     let parent_width_indefinite = outer_node_size.width.is_none();
     let rerun_percentage_column_sizing = parent_width_indefinite && has_percentage_column;
     rerun_column_sizing = rerun_percentage_column_sizing;
+    // 항목의 높이를 따라 열을 다시 계산할 때도 내용으로 정한 너비를 백분율의 기준으로 쓰지 않는다.
+    let column_basis_size = if needs_row_height && parent_width_indefinite && !has_percentage_column
+    {
+        inner_node_size.with(AbstractAxis::Inline, None)
+    } else {
+        inner_node_size
+    };
+    // 자동 높이의 남은 공간은 행을 벌리는 데만 쓴다. 열을 다시 계산할 때는 넣지 않는다.
+    let column_basis_size = Size {
+        height: column_basis_size
+            .height
+            .filter(|_| outer_node_size.height.is_some()),
+        ..column_basis_size
+    };
 
     if !rerun_column_sizing {
-        // Note: every item must be visited (no short-circuiting) as the closure updates each item's caches
-        intrinsic_column_contribution_changed = items
-            .iter_mut()
-            .filter(|item| item.crosses_intrinsic_column)
-            .fold(false, |any_changed, item| {
-                let grid_area_size = item.grid_area_size(
-                    AbstractAxis::Inline,
-                    &columns,
-                    &rows,
-                    inner_node_size,
-                    |track: &GridTrack, _| Some(track.base_size),
-                    &|val, basis| tree.calc(val, basis),
-                );
-                let available_space = grid_area_size.with(AbstractAxis::Inline, None);
-                let new_min_content_contribution = item.min_content_contribution(
-                    AbstractAxis::Inline,
-                    tree,
-                    grid_area_size,
-                    available_space,
-                );
-
-                let has_changed = Some(new_min_content_contribution)
-                    != item.min_content_contribution_cache.width
-                    || depends_on_row(item);
-
-                item.grid_area_size_cache = Some(grid_area_size);
-                item.min_content_contribution_cache.width = Some(new_min_content_contribution);
-                item.max_content_contribution_cache.width = None;
-                item.minimum_contribution_cache.width = None;
-
-                any_changed | has_changed
-            });
+        // 행의 크기를 구했으므로 정렬로 벌어지는 간격도 다시 구한다.
+        adjust_gutters_for_alignment(
+            align_content,
+            column_basis_size.height,
+            |track, _| Some(track.base_size),
+            rows,
+        );
+        // 높이를 따라 너비가 달라지는 항목만 다시 잰다. 나머지는 처음 구한 너비를 그대로 쓴다.
+        for item in items.iter_mut() {
+            if !item.width_depends_on_row {
+                continue;
+            }
+            item.min_content_contribution_cache.width = None;
+            item.max_content_contribution_cache.width = None;
+            item.minimum_contribution_cache.width = None;
+        }
+        intrinsic_column_contribution_changed = needs_row_height;
         rerun_column_sizing = intrinsic_column_contribution_changed;
     } else {
         // Clear intrinsic width caches
         items.iter_mut().for_each(|item| {
-            item.grid_area_size_cache = None;
             item.min_content_contribution_cache.width = None;
             item.max_content_contribution_cache.width = None;
             item.minimum_contribution_cache.width = None;
@@ -668,14 +971,38 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     //   - Column sizing was re-run and any grid item crossing an intrinsically sized track's min content contribution height has changed
     // TODO: Only rerun sizing for tracks that actually require it rather than for all tracks if any need it.
     let parent_height_indefinite = outer_node_size.height.is_none();
-    let rerun_percentage_row_sizing = parent_height_indefinite && has_percentage_row;
+    // 비율의 합이 1보다 작은 `fr` 행은 정해진 높이에서 다시 계산한다. 높이를 모를 때 구한 행의
+    // 합을 컨테이너 높이로 정한 다음, 그 높이에 남은 공간을 비율만큼만 나눈다.
+    // 합이 1 이상이어도 내용에 맞춰 먼저 고정되는 행을 빼면 1보다 작아질 수 있다. 최소·최대
+    // 높이에 걸렸을 때도 정해진 높이에서 처음부터 다시 계산한다.
+    let is_clamped =
+        known_dimensions.height.is_some() || min_size.height.is_some() || max_size.height.is_some();
+    let has_unsettled_flexible_rows = rows
+        .iter()
+        .any(|track| track.is_flexible() && (is_clamped || track.flex_factor() < 1.0));
+    // 부모가 항목을 늘이거나 줄여 내용으로 구한 높이와 달라졌으면 그 높이로 행을 다시 계산한다.
+    let content_height = (initial_row_sum + content_box_inset.vertical_axis_sum())
+        .maybe_clamp(min_size.height, max_size.height)
+        .max(padding_border_size.height);
+    let has_imposed_height = known_dimensions
+        .height
+        .is_some_and(|height| (height - content_height).abs() > 1.0 / 64.0);
+    // 비율로 정한 높이가 내용 때문에 늘어났으면 늘어난 높이로 행을 다시 계산한다.
+    let has_grown =
+        ratio_height.is_some_and(|ratio| container_border_box.height > ratio.height + 1.0 / 64.0);
+    // 열이 행의 높이를 따르면 먼저 구한 컨테이너 높이를 정해진 높이로 보고 행을 다시 계산한다.
+    let rerun_percentage_row_sizing = has_grown
+        || parent_height_indefinite
+            && (has_percentage_row
+                || has_unsettled_flexible_rows
+                || has_imposed_height
+                || needs_row_height);
     let mut rerun_row_sizing = rerun_percentage_row_sizing;
     let mut intrinsic_row_contribution_changed = false;
 
     if rerun_row_sizing {
         // Clear intrinsic height caches
         items.iter_mut().for_each(|item| {
-            item.grid_area_size_cache = None;
             item.min_content_contribution_cache.height = None;
             item.max_content_contribution_cache.height = None;
             item.minimum_contribution_cache.height = None;
@@ -695,15 +1022,13 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
                     AbsoluteAxis::Horizontal,
                 )
             };
-            if resolved_repetition_count != col_auto_repetition_count {
-                col_auto_repetition_count = resolved_repetition_count;
-                grid_template_col_count = resolved_template_track_count;
-                explicit_col_count = grid_template_col_count
+            if resolved_repetition_count != *col_auto_repetition_count {
+                *col_auto_repetition_count = resolved_repetition_count;
+                let explicit_col_count = resolved_template_track_count
                     .max(name_resolver.area_column_count())
                     .min(MAX_GRID_TRACKS);
                 name_resolver.set_explicit_column_count(explicit_col_count);
-                detailed_column_line_names =
-                    name_resolver.detailed_line_names(AbsoluteAxis::Horizontal);
+                *column_line_names = name_resolver.detailed_line_names(AbsoluteAxis::Horizontal);
 
                 // This exact fixture has one auto-placed item in the first explicit track and no
                 // named lines or implicit tracks. The expanded column after that occupied track
@@ -713,13 +1038,13 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
                 let style = tree.get_grid_container_style(node);
                 initialize_grid_tracks(
                     &mut reexpanded_columns,
-                    final_col_counts,
+                    *final_col_counts,
                     &style,
                     AbsoluteAxis::Horizontal,
-                    col_auto_repetition_count,
-                    |column_index| cell_occupancy_matrix.column_is_occupied(column_index),
+                    *col_auto_repetition_count,
+                    |column_index| occupancy.column_is_occupied(column_index),
                 );
-                columns = reexpanded_columns;
+                *columns = reexpanded_columns;
             }
         }
         let column_sizing_available_space = if rerun_percentage_column_sizing {
@@ -732,25 +1057,20 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
             tree,
             AbstractAxis::Inline,
             inner_min_size.get(AbstractAxis::Inline),
-            inner_max_size.get(AbstractAxis::Inline),
             justify_content,
             align_content,
             column_sizing_available_space,
-            if needs_percentage_row && parent_width_indefinite && !has_percentage_column {
-                inner_node_size.with(AbstractAxis::Inline, None)
-            } else {
-                inner_node_size
-            },
-            &mut columns,
-            &mut rows,
-            &mut items,
+            column_basis_size,
+            columns,
+            rows,
+            items,
             |track: &GridTrack, _, _| Some(track.base_size),
             has_baseline_aligned_item,
             false,
             track_sizing_pass_context(
                 cyclic_percentage_auto_repeat_fixture && rerun_percentage_column_sizing,
                 true,
-                col_auto_repetition_count,
+                *col_auto_repetition_count,
             ),
             track_sizing_trace.as_mut(),
         );
@@ -758,6 +1078,13 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
         // The column widths may have changed, so the items' intrinsic height contributions need to be recomputed
         // (unless row sizing is being re-run anyway, in which case the caches have already been cleared).
         if !rerun_row_sizing {
+            // 열의 크기가 바뀌었으므로 정렬로 벌어지는 간격도 다시 구한다.
+            adjust_gutters_for_alignment(
+                justify_content,
+                inner_node_size.width,
+                |track, _| Some(track.base_size),
+                columns,
+            );
             // Note: every item must be visited (no short-circuiting) as the closure updates each item's caches
             intrinsic_row_contribution_changed = items
                 .iter_mut()
@@ -765,8 +1092,8 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
                 .fold(false, |any_changed, item| {
                     let grid_area_size = item.grid_area_size(
                         AbstractAxis::Block,
-                        &rows,
-                        &columns,
+                        rows,
+                        columns,
                         inner_node_size,
                         |track: &GridTrack, _| Some(track.base_size),
                         &|val, basis| tree.calc(val, basis),
@@ -781,9 +1108,8 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
 
                     let has_changed = Some(new_min_content_contribution)
                         != item.min_content_contribution_cache.height
-                        || depends_on_row(item);
+                        || item.width_depends_on_row;
 
-                    item.grid_area_size_cache = Some(grid_area_size);
                     item.min_content_contribution_cache.height = Some(new_min_content_contribution);
                     item.max_content_contribution_cache.height = None;
                     item.minimum_contribution_cache.height = None;
@@ -795,7 +1121,26 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     }
 
     if rerun_row_sizing {
-        let row_sizing_available_space = if rerun_percentage_row_sizing {
+        // `max-height`에 걸린 Grid에서 높이를 따라 너비가 달라지는 항목이 늘어나지 않으면, Chrome은
+        // 행을 다시 계산할 때 내용에 맞춘 크기를 줄이지 않는다.
+        let keeps_content_rows = needs_row_height
+            && !items.iter().any(|item| {
+                // 백분율 높이도 자손의 너비를 바꾸면 늘어난 높이와 같다.
+                let is_definite = item.stretches_height()
+                    || item.size.height.0.uses_percentage()
+                        && !item.is_replaced
+                        && item.preferred_ratio.is_none();
+                item.width_depends_on_row && item.crosses_intrinsic_row && is_definite
+            })
+            && resolved_style_size.height.is_none()
+            && max_size
+                .height
+                .is_some_and(|max| container_border_box.height >= max)
+            && !has_percentage_row
+            && !rows.iter().any(|track| track.is_flexible());
+        let row_sizing_available_space = if keeps_content_rows {
+            available_grid_space.with(AbstractAxis::Block, AvailableSpace::MaxContent)
+        } else if rerun_percentage_row_sizing {
             resolved_available_grid_space
         } else {
             available_grid_space
@@ -805,21 +1150,23 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
             tree,
             AbstractAxis::Block,
             inner_min_size.get(AbstractAxis::Block),
-            inner_max_size.get(AbstractAxis::Block),
             align_content,
             justify_content,
             row_sizing_available_space,
-            inner_node_size,
-            &mut rows,
-            &mut columns,
-            &mut items,
+            Size {
+                height: inner_node_size.height.filter(|_| !keeps_content_rows),
+                ..inner_node_size
+            },
+            rows,
+            columns,
+            items,
             |track: &GridTrack, _, _| Some(track.base_size),
-            false, // TODO: Support baseline alignment in the vertical axis
+            has_baseline_aligned_item,
             false,
             track_sizing_pass_context(
                 cyclic_percentage_auto_repeat_fixture && rerun_percentage_row_sizing,
                 true,
-                row_auto_repetition_count,
+                *row_auto_repetition_count,
             ),
             track_sizing_trace.as_mut(),
         );
@@ -828,8 +1175,8 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     if (intrinsic_column_contribution_changed && !has_percentage_column)
         || (intrinsic_row_contribution_changed && !has_percentage_row)
     {
-        let final_column_sum = GridTrack::total_base_size(&columns);
-        let final_row_sum = GridTrack::total_base_size(&rows);
+        let final_column_sum = GridTrack::total_base_size(columns);
+        let final_row_sum = GridTrack::total_base_size(rows);
 
         if intrinsic_column_contribution_changed && !has_percentage_column {
             container_border_box.width = resolved_style_size
@@ -844,7 +1191,7 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
         }
 
         // 백분율의 기준이 된 컨테이너 높이를 두 번째 측정값으로 덮어쓰지 않는다.
-        if intrinsic_row_contribution_changed && !has_percentage_row && !needs_percentage_row {
+        if intrinsic_row_contribution_changed && !has_percentage_row && !needs_row_height {
             container_border_box.height = resolved_style_size
                 .get(AbstractAxis::Block)
                 .unwrap_or_else(|| final_row_sum + content_box_inset.vertical_axis_sum())
@@ -859,6 +1206,21 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
 
     // If only the container's size has been requested
     if run_mode == RunMode::ComputeSize {
+        // 행의 높이에서 옮긴 너비는 최소 내용 너비를 잴 때 더 클 수 있다. 최대 내용 너비는 그보다 작지 않다.
+        if measures_width
+            && needs_row_height
+            && inputs.available_space.width == AvailableSpace::MaxContent
+        {
+            let min_content = LayoutInput {
+                available_space: Size {
+                    width: AvailableSpace::MinContent,
+                    ..inputs.available_space
+                },
+                ..inputs
+            };
+            let width = compute_grid_layout(tree, node, min_content).size.width;
+            container_border_box.width = container_border_box.width.max(width);
+        }
         return LayoutOutput::from_outer_size(container_border_box);
     }
 
@@ -889,7 +1251,7 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
             start: border.left,
             end: border.right,
         },
-        &mut columns,
+        columns,
         justify_content,
         direction.is_rtl(),
     );
@@ -904,7 +1266,7 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
             start: border.top,
             end: border.bottom,
         },
-        &mut rows,
+        rows,
         align_content,
         false,
     );
@@ -913,11 +1275,6 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
 
     #[cfg_attr(not(feature = "content_size"), allow(unused_mut))]
     let mut item_overflow_rect = Rect::ZERO;
-
-    // Out-of-flow candidates in document order: direct out-of-flow children of the grid
-    // interleaved with candidates bubbled from in-flow children's subtrees. These are laid out
-    // by the out-of-flow positioning pass (`compute_oof_layout`), which runs after this algorithm.
-    let mut oof_candidates = OofCandidates::new();
 
     let container_alignment_styles = InBothAbsAxis {
         horizontal: justify_items,
@@ -943,6 +1300,28 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
                 columns[item.column_indexes.end as usize].offset
             },
         };
+        // 행의 높이를 모르고 처음 잰 너비는 높이를 따르는 내용이 있을 때만 다시 잰다.
+        // 길이가 정해진 열과 행에만 놓인 항목은 먼저 재지 않으므로 실제 높이로 잰다.
+        let was_measured = item.crosses_intrinsic_row
+            || item.crosses_flexible_row
+            || item
+                .track_range_excluding_lines(AbstractAxis::Inline)
+                .any(|index| {
+                    fixed_track_size(&columns[index], inner_node_size.width, |val, basis| {
+                        tree.calc(val, basis)
+                    })
+                    .is_none()
+                });
+        let keyword_width_row_height = if item.size.width.is_sizing_keyword()
+            && (!item.crosses_indefinite_row
+                || !was_measured
+                || item.is_replaced
+                || width_follows_height(tree, item.node))
+        {
+            Some(grid_area.bottom - grid_area.top)
+        } else {
+            item.first_area_height
+        };
         #[cfg_attr(not(feature = "content_size"), allow(unused_variables))]
         let (overflow_contribution, y_position, height) = align_and_position_item(
             tree,
@@ -956,6 +1335,7 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
             container_alignment_styles,
             item.baseline_shim,
             direction,
+            keyword_width_row_height,
             container_border_box.width,
             border,
             #[cfg(feature = "content_size")]
@@ -970,6 +1350,59 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
             item_overflow_rect = item_overflow_rect.union(overflow_contribution);
         }
     }
+
+    finish_grid_layout(
+        tree,
+        node,
+        &constants,
+        placed,
+        container_border_box,
+        item_overflow_rect,
+        track_sizing_trace,
+    )
+}
+
+/// 항목을 배치한 뒤 문서 흐름에서 빠진 자식의 자리와 Grid 정보, 기준선을 정한다. 일반 자식을 더
+/// 배치하지 않으므로, 재귀하는 함수의 스택을 늘리지 않도록 따로 둔다.
+#[inline(never)]
+fn finish_grid_layout<Tree: LayoutGridContainer>(
+    tree: &mut Tree,
+    node: NodeId,
+    constants: &GridContainerConstants,
+    grid: Box<PlacedGrid<Tree::CustomIdent>>,
+    container_border_box: Size<f32>,
+    item_overflow_rect: Rect<f32>,
+    track_sizing_trace: Option<GridTrackSizingTrace>,
+) -> LayoutOutput {
+    let GridContainerConstants {
+        direction,
+        contain,
+        containing_block_claims,
+        padding,
+        border,
+        scrollbar_gutter,
+        #[cfg(feature = "content_size")]
+        is_scroll_container,
+        align_items,
+        justify_items,
+        ..
+    } = *constants;
+    let PlacedGrid {
+        columns,
+        rows,
+        mut items,
+        col_counts: final_col_counts,
+        row_counts: final_row_counts,
+        name_resolver,
+        mut column_line_names,
+        mut row_line_names,
+        ..
+    } = *grid;
+
+    // Out-of-flow candidates in document order: direct out-of-flow children of the grid
+    // interleaved with candidates bubbled from in-flow children's subtrees. These are laid out
+    // by the out-of-flow positioning pass (`compute_oof_layout`), which runs after this algorithm.
+    let mut oof_candidates = OofCandidates::new();
 
     // Position hidden and absolutely positioned children, merging in the candidates bubbled out
     // of in-flow children's subtrees (`items` is sorted by `source_order`, i.e. child index)
@@ -1111,22 +1544,20 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
     };
     // Store the detailed grid info before the out-of-flow positioning pass so that the pass can
     // resolve the grid areas of out-of-flow boxes whose containing block is this grid
-    let areas = name_resolver.populate_detailed_line_resolvers(
-        &mut detailed_row_line_names,
-        &mut detailed_column_line_names,
-    );
+    let areas =
+        name_resolver.populate_detailed_line_resolvers(&mut row_line_names, &mut column_line_names);
     tree.set_detailed_grid_info(
         node,
         DetailedGridInfo {
             rows: DetailedGridTracksInfo::from_grid_tracks_and_track_count(
                 final_row_counts,
                 rows,
-                detailed_row_line_names,
+                row_line_names,
             ),
             columns: DetailedGridTracksInfo::from_grid_tracks_and_track_count(
                 final_col_counts,
                 columns,
-                detailed_column_line_names,
+                column_line_names,
             ),
             items: items
                 .iter()
@@ -2129,6 +2560,8 @@ pub struct DetailedGridItemsInfo {
     pub column_start: u16,
     /// column-end with 1-indexed grid line numbers
     pub column_end: u16,
+    /// 기준선 정렬 대신 시작이나 끝에 둔 항목이다.
+    pub uses_baseline_fallback: bool,
 }
 
 /// Grid area information from the placement algorithm
@@ -2147,6 +2580,7 @@ impl DetailedGridItemsInfo {
             row_end: to_one_indexed_grid_line(grid_item.row_indexes.end),
             column_start: to_one_indexed_grid_line(grid_item.column_indexes.start),
             column_end: to_one_indexed_grid_line(grid_item.column_indexes.end),
+            uses_baseline_fallback: grid_item.uses_baseline_fallback,
         }
     }
 }

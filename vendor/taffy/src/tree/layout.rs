@@ -14,6 +14,9 @@ use crate::util::sys::{f32_max, f32_min};
 pub enum RunMode {
     /// A full layout for this node and all children should be computed
     PerformLayout,
+    /// `PerformLayout`처럼 끝까지 계산하지만 부모는 크기와 기준선만 쓴다. 부모가 이 노드를 나중에 다시
+    /// 배치하므로, 자손의 배치가 그 뒤에 바뀌었어도 저장한 결과를 그대로 쓸 수 있다.
+    MeasureBaselines,
     /// The layout algorithm should be executed such that an accurate container size for the node can be determined.
     /// Layout steps that aren't necessary for determining the container size of the current node can be skipped.
     ComputeSize,
@@ -27,6 +30,9 @@ pub enum RunMode {
 pub enum SizingMode {
     /// Only content contributions should be taken into account
     ContentSize,
+    /// `ContentSize`와 같지만 선호 비율로 구한 높이를 자식 백분율의 기준으로 쓰지 않는다.
+    /// 세로 Flex가 항목의 내용 높이를 잴 때 쓴다.
+    ContentSizeWithoutRatioBasis,
     /// Inherent size styles should be taken into account in addition to content contributions
     InherentSize,
 }

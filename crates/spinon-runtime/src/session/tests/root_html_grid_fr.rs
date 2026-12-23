@@ -169,4 +169,3 @@ fn c11_1_root_html_default_runtime_uses_the_shared_simulator_source() {
 }
 
 mod positive_matrix;
-mod rejection_matrix;

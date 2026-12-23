@@ -2,8 +2,9 @@ use std::collections::HashMap;
 
 use spinon_core::NodeId;
 use taffy::{
-    Baselines, CoreStyle, DetailedLayoutInfo, Display, NodeId as EngineId,
-    style::{AlignItems, ExpandedLengthPercentageAuto, GridContainerStyle, GridItemStyle},
+    Baselines, CoreStyle, DetailedLayoutInfo, Display, LayoutPartialTree, MaybeResolve,
+    NodeId as EngineId,
+    style::{AlignItems, GridContainerStyle, GridItemStyle},
 };
 
 use super::{CalcLayoutTree, Node};
@@ -104,7 +105,7 @@ impl CalcLayoutTree {
             let cell = info.items.get(position).ok_or_else(invalid)?;
             // 같은 행에서만 정렬 그룹을 셀 순서보다 우선합니다. 반대편
             // 그룹만 있으면 그 그룹이 실제로 맞춘 줄을 사용합니다.
-            let kind = group(parent, self.node(child));
+            let kind = group(parent, self.node(child)).filter(|_| !cell.uses_baseline_fallback);
             // 여러 행에 걸친 셀은 첫 줄은 시작 행에서, 마지막 줄은
             // 끝 행에서만 공유합니다. 반대쪽 행에서는 일반 셀 순서를 따릅니다.
             let single = cell.row_end.checked_sub(1) == Some(cell.row_start);
@@ -205,6 +206,9 @@ impl CalcLayoutTree {
                 .items
                 .get(item.layout.order as usize)
                 .ok_or_else(invalid)?;
+            if cell.uses_baseline_fallback {
+                continue;
+            }
             let line = if kind == Last {
                 cell.row_end.checked_sub(2)
             } else {
@@ -216,15 +220,20 @@ impl CalcLayoutTree {
                 .positions
                 .get(usize::from(line))
                 .ok_or_else(invalid)?;
+            // 백분율 여백은 항목이 놓인 영역의 너비를 기준으로 한다.
+            let (_, area) = info
+                .item_grid_area(item.layout.order as usize)
+                .ok_or_else(invalid)?;
             let margin = item.style.margin();
-            let ExpandedLengthPercentageAuto::Length(margin) = (if kind == Last {
+            let margin = (if kind == Last {
                 margin.bottom
             } else {
                 margin.top
             })
-            .expand() else {
-                return Err(invalid());
-            };
+            .maybe_resolve(area.width, |value, basis| {
+                self.resolve_calc_value(value, basis)
+            })
+            .ok_or_else(invalid)?;
             let offset = self.cell_offset(Edge { id, kind })?;
             let y = if kind == Last {
                 row.end - margin - item.layout.size.height + offset

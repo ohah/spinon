@@ -135,18 +135,10 @@ function assertRect(actual, expected, context) {
   }
 }
 
-function sceneMarkers(fixtureCase) {
-  return fixtureCase.outcome === 'success'
-    ? ['SPINON_C111_ROOT_HTML_COLUMN_FLOW_MIXED_CROSS_AXIS_SUMMARY',
-      'SPINON_C111CFM_GRID_PIXEL_MATRIX_SUMMARY', 'SPINON_C111CFM_METAL_PIXEL_SUMMARY']
-    : ['SPINON_C111_ROOT_HTML_COLUMN_FLOW_MIXED_CROSS_AXIS_REJECTION'];
-}
+const resultMarker = 'SPINON_C111_ROOT_HTML_COLUMN_FLOW_MIXED_CROSS_AXIS_SUMMARY';
 
 function compareRuntimeScene(fixtureCase, lines, sceneRunID) {
-  const summaryMarker = fixtureCase.outcome === 'success'
-    ? 'SPINON_C111_ROOT_HTML_COLUMN_FLOW_MIXED_CROSS_AXIS_SUMMARY'
-    : 'SPINON_C111_ROOT_HTML_COLUMN_FLOW_MIXED_CROSS_AXIS_REJECTION';
-  const summaries = lines.filter((line) => line.includes(`${summaryMarker} `)
+  const summaries = lines.filter((line) => line.includes(`${resultMarker} `)
     && line.includes(`run_id=${sceneRunID}`) && line.includes(`scene_id=${fixtureCase.id}`));
   assert.equal(summaries.length, 1, `${fixtureCase.id}: 실행 결과 표식 수`);
   const summary = summaries[0];
@@ -155,27 +147,6 @@ function compareRuntimeScene(fixtureCase, lines, sceneRunID) {
   const frames = parseFrames(lines);
   const drawCounts = lines.flatMap((line) => [...line.matchAll(/presented boxes=(\d+)/g)]
     .map((match) => Number(match[1])));
-
-  if (fixtureCase.outcome === 'expected-rejection') {
-    const diagnostic = fixtureCase.expectedDiagnostic;
-    assert.equal(status, -11, `${fixtureCase.id}: rejection status`);
-    assert.ok(summary.includes('expected=true'), `${fixtureCase.id}: expected rejection marker`);
-    assert.ok(summary.includes(`code=${diagnostic.code}`), `${fixtureCase.id}: diagnostic code`);
-    assert.ok(summary.includes(`property=Some("${diagnostic.property}`),
-      `${fixtureCase.id}: diagnostic property`);
-    const nodeId = Number(summary.match(/\bnode=Some\((\d+)\)/)?.[1]);
-    assert.ok(Number.isInteger(nodeId) && nodeId > 0, `${fixtureCase.id}: runtime node ID`);
-    assert.equal(nodeId, diagnostic.nodeId, `${fixtureCase.id}: rejected node ID`);
-    assert.equal(frames.length, 0, `${fixtureCase.id}: rejected scene published frames`);
-    assert.equal(drawCounts.some((count) => count > 0), false,
-      `${fixtureCase.id}: rejected scene submitted a non-empty draw`);
-    assert.equal(lines.some((line) => line.includes('SPINON_C111CFM_GRID_PIXEL_MATRIX_BEGIN ')
-      || line.includes('SPINON_C111CFM_METAL_PIXEL_BEGIN ')), false,
-    `${fixtureCase.id}: rejected scene started surface readback`);
-    return { sceneId: fixtureCase.id, outcome: 'expected-rejection', status,
-      diagnostic: { ...diagnostic, observedNodeId: nodeId }, frameCount: 0,
-      positiveDrawCount: 0, maximumAbsoluteErrorCssPx: 0 };
-  }
 
   assert.equal(status, 0, `${fixtureCase.id}: success status`);
   assert.ok(summary.includes('layout=ready'), `${fixtureCase.id}: layout not ready`);
@@ -221,9 +192,8 @@ async function main() {
   assert.equal(matrix.schema,
     'spinon-css-c11-root-html-column-flow-mixed-cross-axis-runtime-matrix/v1');
   assert.deepEqual(matrix.summary, {
-    sceneCount: 9,
+    sceneCount: 8,
     successfulScenes: 8,
-    expectedRejectScenes: 1,
     participatingItems: 31,
     pixelSampleCount: 31,
     geometryToleranceCssPx: 0,
@@ -267,11 +237,9 @@ async function main() {
 
   const observations = [];
   const pixelObservations = [];
-  const rejectionNodeIDs = [];
   try {
     for (const fixtureCase of matrix.scenes) {
       const sceneRunID = `${runID}-${fixtureCase.id}`;
-      const success = fixtureCase.outcome === 'success';
       const samples = fixtureCase.pixelSamples;
       let pid;
       let launch;
@@ -283,13 +251,11 @@ async function main() {
           '--ez', 'spinon_c111_root_html_column_flow_mixed_cross_axis', 'true',
           '--es', 'spinon_c111_root_html_column_flow_mixed_cross_axis_scene', fixtureCase.id,
           '--es', 'spinon_c111_root_html_column_flow_mixed_cross_axis_run_id', sceneRunID];
-        if (success) {
-          const payload = Buffer.from(JSON.stringify(samples.map(({ id, nodeId, xCssPx, yCssPx }) =>
-            ({ id, nodeId, xCssPx, yCssPx })))).toString('base64url');
-          args.push('--es', 'spinon_c11_grid_case', fixtureCase.id,
-            '--es', 'spinon_c11_grid_pixel_matrix_run_id', sceneRunID,
-            '--es', 'spinon_c11_grid_pixel_matrix_samples', payload);
-        }
+        const payload = Buffer.from(JSON.stringify(samples.map(({ id, nodeId, xCssPx, yCssPx }) =>
+          ({ id, nodeId, xCssPx, yCssPx })))).toString('base64url');
+        args.push('--es', 'spinon_c11_grid_case', fixtureCase.id,
+          '--es', 'spinon_c11_grid_pixel_matrix_run_id', sceneRunID,
+          '--es', 'spinon_c11_grid_pixel_matrix_samples', payload);
         launch = adb(args, { timeout: 30_000 });
         pid = waitFor(() => {
           const value = adb(['shell', 'pidof', packageName], { allowFailure: true }).stdout.trim();
@@ -302,11 +268,9 @@ async function main() {
           '--spinon-c111-root-html-column-flow-mixed-cross-axis',
           `--spinon-c111-root-html-column-flow-mixed-cross-axis-scene=${fixtureCase.id}`,
           `--spinon-c111-root-html-column-flow-mixed-cross-axis-run-id=${sceneRunID}`];
-        if (success) {
-          const payload = Buffer.from(JSON.stringify(samples)).toString('base64');
-          args.push(`--spinon-c11-grid-metal-surface-pixels=${sceneRunID}`,
-            `--spinon-c11-grid-metal-surface-samples=${payload}`);
-        }
+        const payload = Buffer.from(JSON.stringify(samples)).toString('base64');
+        args.push(`--spinon-c11-grid-metal-surface-pixels=${sceneRunID}`,
+          `--spinon-c11-grid-metal-surface-samples=${payload}`);
         launch = simctl(args, { timeout: 90_000 });
         pid = Number(launch.stdout.match(/(?:^|:)\s+(\d+)\s*$/m)?.[1]);
         assert.ok(Number.isInteger(pid) && pid > 0,
@@ -315,24 +279,23 @@ async function main() {
       await writeFile(resolve(evidenceDirectory, `${fixtureCase.id}-launch.log`),
         `${launch.stdout}${launch.stderr}`);
 
-      const markers = sceneMarkers(fixtureCase);
       const lines = waitFor(() => {
         const current = target === 'android'
           ? androidProcessLog(adb, pid) : iosProcessLog(simctl, pid);
         const failedDraw = current.find((line) => line.includes('SPINON_C0410_DRAW generation=')
           && !line.includes('status=0 ') && !line.includes('status=-12 '));
         if (failedDraw) throw new Error(`${fixtureCase.id}: draw 실패: ${failedDraw}`);
-        const hasResult = current.some((line) => line.includes(`${markers[0]} `)
+        const hasResult = current.some((line) => line.includes(`${resultMarker} `)
           && line.includes(`run_id=${sceneRunID}`) && line.includes(`scene_id=${fixtureCase.id}`));
-        const hasFrames = !success || parseFrames(current).length >= 1;
-        const hasDraw = !success || current.some((line) => /presented boxes=\d+/.test(line));
+        const hasFrames = parseFrames(current).length >= 1;
+        const hasDraw = current.some((line) => /presented boxes=\d+/.test(line));
         const pixelSummaryMarker = target === 'android'
           ? 'SPINON_C111CFM_GRID_PIXEL_MATRIX_SUMMARY'
           : 'SPINON_C111CFM_METAL_PIXEL_SUMMARY';
-        const hasPixelSummary = !success || current.some((line) => line.includes(pixelSummaryMarker)
+        const hasPixelSummary = current.some((line) => line.includes(pixelSummaryMarker)
           && line.includes(`run_id=${sceneRunID}`)
           && line.includes(target === 'android' ? 'status=captured' : 'status=matched'));
-        const failedPixel = success && current.find((line) => line.includes(pixelSummaryMarker)
+        const failedPixel = current.find((line) => line.includes(pixelSummaryMarker)
           && line.includes(`run_id=${sceneRunID}`)
           && !line.includes(target === 'android' ? 'status=captured' : 'status=matched'));
         if (failedPixel) throw new Error(`${fixtureCase.id}: 표면 pixel 검증 실패: ${failedPixel}`);
@@ -363,69 +326,59 @@ async function main() {
       runtime.runID = sceneRunID;
       runtime.processId = pid;
 
-      if (success) {
-        let pixelComparison;
-        if (target === 'android') {
-          const captureLine = lines.find((line) => line.includes(
-            'SPINON_C111CFM_GRID_PIXEL_MATRIX_CAPTURE status=ok')
-            && line.includes(`run_id=${sceneRunID}`));
-          assert.ok(captureLine, `${fixtureCase.id}: PixelCopy success marker`);
-          const devicePngPath = captureLine.match(/\bpng=(\S+)/)?.[1];
-          assert.ok(devicePngPath, `${fixtureCase.id}: PixelCopy PNG path`);
-          const devicePng = adb(['exec-out', 'run-as', packageName, 'cat', devicePngPath], {
-            encoding: 'buffer', timeout: 30_000, maxBuffer: 32 * 1024 * 1024,
-          }).stdout;
-          pixelComparison = compareC11AndroidPixelCopyScene(lines.join('\n'), {
-            scene: { id: fixtureCase.id, samples },
-            runID: sceneRunID,
-            pngBytes: devicePng,
-            viewportCssPx: fixtureCase.viewportCssPx,
-            markerPrefix: 'C111CFM',
-            cacheDirectory: 'c111-root-html-column-flow-mixed-cross-axis-surface-pixel-matrix',
-          });
-          assert.equal(pixelComparison.density, androidDensityFromWmOutput(device.density),
-            `${fixtureCase.id}: PixelCopy density가 독립 ADB wm density와 다릅니다.`);
-          pixelComparison.environmentMapping = compareC11AndroidRootHtmlEnvironment(lines.join('\n'), {
-            viewportCssPx: fixtureCase.viewportCssPx,
-            density: pixelComparison.density,
-            surfaceScale: pixelComparison.scale,
-          });
-          const surfacePng = `${fixtureCase.id}-surface-pixels.png`;
-          await writeFile(resolve(evidenceDirectory, surfacePng), devicePng);
-          pixelComparison.png = surfacePng;
-        } else {
-          pixelComparison = compareC11IOSMetalPixelLogs(lines.join('\n'), {
-            fixture: {
-              fixtureId: fixtureCase.id,
-              sceneId: fixtureCase.id,
-              runtime: { viewportCssPx: fixtureCase.viewportCssPx },
-              samples,
-            },
-            runID: sceneRunID,
-            markerPrefix: 'C111CFM',
-          });
-        }
-        assert.equal(pixelComparison.maximumChannelError, 0,
-          `${fixtureCase.id}: exact surface pixel matrix`);
-        const pixelFile = `${fixtureCase.id}-pixel-comparison.json`;
-        await writeFile(resolve(evidenceDirectory, pixelFile),
-          `${JSON.stringify(pixelComparison, null, 2)}\n`);
-        runtime.surfacePixelComparison = pixelComparison;
-        runtime.pixelComparison = pixelFile;
-        pixelObservations.push({ ...pixelComparison, scene: fixtureCase.id });
+      let pixelComparison;
+      if (target === 'android') {
+        const captureLine = lines.find((line) => line.includes(
+          'SPINON_C111CFM_GRID_PIXEL_MATRIX_CAPTURE status=ok')
+          && line.includes(`run_id=${sceneRunID}`));
+        assert.ok(captureLine, `${fixtureCase.id}: PixelCopy success marker`);
+        const devicePngPath = captureLine.match(/\bpng=(\S+)/)?.[1];
+        assert.ok(devicePngPath, `${fixtureCase.id}: PixelCopy PNG path`);
+        const devicePng = adb(['exec-out', 'run-as', packageName, 'cat', devicePngPath], {
+          encoding: 'buffer', timeout: 30_000, maxBuffer: 32 * 1024 * 1024,
+        }).stdout;
+        pixelComparison = compareC11AndroidPixelCopyScene(lines.join('\n'), {
+          scene: { id: fixtureCase.id, samples },
+          runID: sceneRunID,
+          pngBytes: devicePng,
+          viewportCssPx: fixtureCase.viewportCssPx,
+          markerPrefix: 'C111CFM',
+          cacheDirectory: 'c111-root-html-column-flow-mixed-cross-axis-surface-pixel-matrix',
+        });
+        assert.equal(pixelComparison.density, androidDensityFromWmOutput(device.density),
+          `${fixtureCase.id}: PixelCopy density가 독립 ADB wm density와 다릅니다.`);
+        pixelComparison.environmentMapping = compareC11AndroidRootHtmlEnvironment(lines.join('\n'), {
+          viewportCssPx: fixtureCase.viewportCssPx,
+          density: pixelComparison.density,
+          surfaceScale: pixelComparison.scale,
+        });
+        const surfacePng = `${fixtureCase.id}-surface-pixels.png`;
+        await writeFile(resolve(evidenceDirectory, surfacePng), devicePng);
+        pixelComparison.png = surfacePng;
       } else {
-        const nodeId = runtime.diagnostic.observedNodeId;
-        rejectionNodeIDs.push(nodeId);
-        if (fixtureCase.expectedDiagnostic.nodeId !== null) {
-          assert.equal(nodeId, fixtureCase.expectedDiagnostic.nodeId,
-            `${fixtureCase.id}: pinned runtime diagnostic NodeId`);
-        }
+        pixelComparison = compareC11IOSMetalPixelLogs(lines.join('\n'), {
+          fixture: {
+            fixtureId: fixtureCase.id,
+            sceneId: fixtureCase.id,
+            runtime: { viewportCssPx: fixtureCase.viewportCssPx },
+            samples,
+          },
+          runID: sceneRunID,
+          markerPrefix: 'C111CFM',
+        });
       }
+      assert.equal(pixelComparison.maximumChannelError, 0,
+        `${fixtureCase.id}: exact surface pixel matrix`);
+      const pixelFile = `${fixtureCase.id}-pixel-comparison.json`;
+      await writeFile(resolve(evidenceDirectory, pixelFile),
+        `${JSON.stringify(pixelComparison, null, 2)}\n`);
+      runtime.surfacePixelComparison = pixelComparison;
+      runtime.pixelComparison = pixelFile;
+      pixelObservations.push({ ...pixelComparison, scene: fixtureCase.id });
       observations.push(runtime);
-      process.stdout.write(`${fixtureCase.id}: ${runtime.outcome}${success
-        ? ` · geometry ${runtime.maximumAbsoluteErrorCssPx} CSS px · pixel ${runtime.surfacePixelComparison.maximumChannelError}`
-        : ` · ${runtime.diagnostic.code}/${runtime.diagnostic.property}/node:${runtime.diagnostic.observedNodeId}`
-      }\n`);
+      process.stdout.write(`${fixtureCase.id}: ${runtime.outcome} · geometry ${
+        runtime.maximumAbsoluteErrorCssPx} CSS px · pixel ${
+        runtime.surfacePixelComparison.maximumChannelError}\n`);
     }
   } finally {
     if (target === 'android') stopAndroidApp(adb);
@@ -433,17 +386,13 @@ async function main() {
   }
 
   const successfulScenes = observations.filter(({ outcome }) => outcome === 'matched').length;
-  const rejectedScenes = observations.filter(({ outcome }) => outcome === 'expected-rejection').length;
   const participatingItems = observations.reduce((total, scene) =>
     total + (scene.participatingItemCount ?? 0), 0);
   const pixelSampleCount = pixelObservations.reduce((total, scene) => total + scene.expectedSamples, 0);
   assert.equal(successfulScenes, 8);
-  assert.equal(rejectedScenes, 1);
   assert.equal(participatingItems, 31);
   assert.equal(pixelObservations.length, 8);
   assert.equal(pixelSampleCount, 31);
-  assert.equal(new Set(rejectionNodeIDs).size, 1,
-    'Android/iOS rejection paths do not report the same runtime node ID.');
   const summary = {
     schema: 'spinon-c11-root-html-column-flow-mixed-cross-axis-mobile-runtime-matrix/v1',
     status: 'matched',
@@ -458,7 +407,6 @@ async function main() {
     summary: {
       scenes: observations.length,
       successfulScenes,
-      rejectedScenes,
       participatingItems,
       pixelScenes: pixelObservations.length,
       pixelSamples: pixelSampleCount,
@@ -466,7 +414,6 @@ async function main() {
         ...observations.map(({ maximumAbsoluteErrorCssPx = 0 }) => maximumAbsoluteErrorCssPx)),
       maximumChannelError: Math.max(0,
         ...pixelObservations.map(({ maximumChannelError }) => maximumChannelError)),
-      rejectionRuntimeNodeId: rejectionNodeIDs[0],
       geometryToleranceCssPx: 0,
       freshProcessPerScene: true,
       screenshotBytesAreNotPixelParityEvidence: true,
@@ -485,10 +432,9 @@ async function main() {
   await writeFile(resolve(evidenceDirectory, 'README.md'), [
     '# C11.1 Root HTML 혼합 column-flow 시뮬레이터 행렬', '',
     `- 실행 ID: \`${runID}\``, `- 대상: \`${serialOrUDID}\``,
-    `- 결과: 9 scenes · 정상 ${successfulScenes}/8 · 기대 거부 ${rejectedScenes}/1 · participating item ${participatingItems}/31`,
+    `- 결과: 정상 ${successfulScenes}/8 scenes · participating item ${participatingItems}/31`,
     `- geometry 최대 오차: ${summary.summary.maximumAbsoluteErrorCssPx} CSS px (허용 0 CSS px)`,
     `- surface pixel: ${pixelObservations.length} scenes · ${pixelSampleCount}/31 exact · 최대 채널 오차 ${summary.summary.maximumChannelError}`,
-    `- 거부 진단 runtime NodeId: ${rejectionNodeIDs[0]}`,
     `- 앱 SHA-256: \`${appSha256}\``, '',
     '장면별 로그·PNG·PixelCopy/Metal 비교 결과는 [comparison.json](comparison.json)과 같은 디렉터리의 artifact에 있다.',
   ].join('\n') + '\n');

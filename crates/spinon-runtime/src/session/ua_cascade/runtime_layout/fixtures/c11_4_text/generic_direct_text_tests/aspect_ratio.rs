@@ -852,6 +852,8 @@ fn replace_ratio_style(
         .expect("synthetic ratio target style exists");
     style.layout_aspect_ratio = ratio.map(|ratio| ComputedLayoutAspectRatio {
         ratio,
+        numerator: ratio,
+        denominator: 1.0,
         sizing_box: ComputedAspectRatioSizingBox::BoxSizing,
     });
     style

@@ -8,6 +8,7 @@ use spinon_core::NodeId;
 use crate::{
     FlexDirection, LayoutAlignContent, LayoutAlignItems, LayoutAlignSelf, LayoutDisplay,
     LayoutError, LayoutInput, LayoutStyle, TextDirection, calc_tree::CalcLayoutTree,
+    grid::is_css_grid,
 };
 
 const GEOMETRY_EPSILON: f32 = 0.001;
@@ -125,28 +126,8 @@ fn validate_baseline_content_alignment(
         {
             continue;
         }
-        if node.style.display == LayoutDisplay::Grid
-            && input
-                .grid_containers
-                .get(&node.id)
-                .is_some_and(|container| {
-                    container.placement_mode == crate::GridPlacementMode::RootHtmlAutoRowStretchV1
-                })
-        {
-            let parent_display = input
-                .nodes
-                .iter()
-                .find(|parent| parent.children.contains(&node.id))
-                .map(|parent| parent.style.display);
-            if matches!(
-                parent_display,
-                Some(LayoutDisplay::Flex | LayoutDisplay::Grid)
-            ) {
-                return Err(unsupported(
-                    node.id,
-                    "Root HTML baseline fallback excludes a direct Flex/Grid baseline-sharing parent",
-                ));
-            }
+        if is_css_grid(input, node.id) {
+            // 기준선을 함께 맞출 상대가 없는 줄 묶음은 시작 위치에 둔다.
             continue;
         }
         if node.style.display != LayoutDisplay::Flex {
@@ -193,7 +174,8 @@ pub(super) fn baseline_paths(
             && matches!(
                 node.style.flex_direction,
                 FlexDirection::Row | FlexDirection::RowReverse
-            );
+            )
+            || is_css_grid(input, node.id);
         let inherits = needed[index[parent]]
             && matches!(
                 node.style.display,

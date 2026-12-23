@@ -37,6 +37,7 @@ pub(crate) mod flexbox;
 #[cfg(feature = "grid")]
 pub(crate) mod grid;
 
+pub use common::preferred_ratio::compute_with_preferred_ratio;
 pub use leaf::compute_leaf_layout;
 pub use oof::{
     compute_oof_layout, compute_oof_layout_for_area, resolve_static_offset, OofLayoutResult,
@@ -435,7 +436,15 @@ where
 
     debug_log_node!(inputs);
 
-    let computed_size_and_baselines = compute_uncached(tree, node, inputs);
+    // 기준선을 재는 호출도 레이아웃 함수에서는 일반 배치와 같다. 결과를 저장하는 방법만 다르다.
+    let compute_inputs = match inputs.run_mode {
+        RunMode::MeasureBaselines => LayoutInput {
+            run_mode: RunMode::PerformLayout,
+            ..inputs
+        },
+        _ => inputs,
+    };
+    let computed_size_and_baselines = compute_uncached(tree, node, compute_inputs);
 
     // Cache result
     tree.cache_store(node, &inputs, computed_size_and_baselines.clone());

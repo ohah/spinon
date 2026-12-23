@@ -69,9 +69,7 @@ pub(super) fn collect(
         if layout_style.display == LayoutDisplay::None {
             continue;
         }
-        if layout_style.display == LayoutDisplay::Grid
-            && (allow_c11_4_anonymous_grid_text_items || allow_root_html_anonymous_text)
-        {
+        if layout_style.display == LayoutDisplay::Grid && allow_c11_4_anonymous_grid_text_items {
             if is_hidden_by_ancestor(snapshot, paragraph_handle, root, styles)? {
                 continue;
             }
@@ -122,8 +120,12 @@ pub(super) fn collect(
             }
             continue;
         }
-        let flex = allow_root_html_anonymous_text && layout_style.display == LayoutDisplay::Flex;
-        if !flex && layout_style.display != LayoutDisplay::Block {
+        let item_container = allow_root_html_anonymous_text
+            && matches!(
+                layout_style.display,
+                LayoutDisplay::Flex | LayoutDisplay::Grid
+            );
+        if !item_container && layout_style.display != LayoutDisplay::Block {
             return Err(LayoutError::UnsupportedTextParagraph {
                 node: paragraph_id,
                 reason: "paragraph owner는 display:block이어야 합니다",
@@ -143,7 +145,7 @@ pub(super) fn collect(
             excluded_layout_nodes: &mut result.excluded_layout_nodes,
             inline_styles: &mut inline_styles,
         };
-        if flex {
+        if item_container {
             for paragraph in
                 anonymous_flex::collect(&mut collector, paragraph_handle, paragraph_style)?
             {

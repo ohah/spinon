@@ -23,62 +23,34 @@ fn grid_auto_width_match_chrome_with_wrap_overflow_and_spans() {
 }
 
 #[test]
-fn grid_auto_width_preserve_unsupported_inputs() {
+fn grid_auto_width_never_publishes_an_infinite_position() {
     let (start, _) = HTML.split_once("<body>").unwrap();
-    for (constraints, property) in [
-        ("min-width:10px", "align-items"),
-        ("max-width:80px", "align-items"),
-        ("aspect-ratio:2", "aspect-ratio"),
-        ("width:50%", "align-items"),
-        ("column-gap:5%", "column-gap"),
-        ("grid-auto-columns:10px", "align-items"),
+    for style in [
+        "grid-template-columns:1024px 1e38%;grid-template-rows:40px",
+        "grid-template-rows:1024px 1e38%",
     ] {
-        let html = format!(
-            r#"{start}<body><div class="row first"><div class="grid first" style="grid-template-rows:1fr 1fr;grid-template-columns:40% 1fr;{constraints}"><div class="text">H</div></div></div><main id="app">Spinon</main></body></html>"#
-        );
-        let snapshot = super::render(&html);
-        assert!(snapshot.completed.is_none(), "{constraints}");
-        let error = snapshot.error.unwrap();
-        assert_eq!(
-            error.code, "unsupported_computed_value",
-            "{constraints} {error:?}"
-        );
-        assert_eq!(
-            error.property.as_deref(),
-            Some(property),
-            "{constraints} {error:?}"
-        );
-    }
-}
-
-#[test]
-fn grid_auto_width_reject_empty_percentage_track_overflow() {
-    let (start, _) = HTML.split_once("<body>").unwrap();
-    let html = format!(
-        r#"{start}<body><div class="row first"><div class="grid first" style="grid-template-columns:1024px 1e38%;grid-template-rows:40px"><div class="text">H</div></div></div><main id="app">Spinon</main></body></html>"#
-    );
-    let snapshot = super::render(&html);
-    assert!(snapshot.completed.is_none());
-    let error = snapshot.error.unwrap();
-    assert_eq!(error.code, "unsupported_computed_value", "{error:?}");
-    assert_eq!(error.property.as_deref(), Some("grid-template-columns"));
-}
-
-#[test]
-fn grid_auto_width_requires_a_flex_ancestor() {
-    let (start, _) = HTML.split_once("<body>").unwrap();
-    for columns in ["60px 80px", "1fr 1fr", "50% 1fr"] {
-        let html = format!(
-            r#"{start}<body><div><div class="grid first" style="grid-template-columns:{columns};grid-template-rows:40px"><div class="text">H</div></div></div><main id="app">Spinon</main></body></html>"#
-        );
-        let snapshot = super::render(&html);
-        assert!(snapshot.completed.is_none());
-        let error = snapshot.error.unwrap();
-        assert_eq!(
-            error.code, "unsupported_computed_value",
-            "{columns} {error:?}"
-        );
-        assert_eq!(error.property.as_deref(), Some("align-items"), "{columns}");
+        for align in ["start", "center", "end", "space-between"] {
+            let html = format!(
+                r#"{start}<body><div class="row first"><div class="grid first" style="{style};justify-content:{align};align-content:{align}"><div class="text">H</div></div></div><main id="app">Spinon</main></body></html>"#
+            );
+            let snapshot = super::render(&html);
+            let Some(completed) = snapshot.completed else {
+                assert_eq!(
+                    snapshot.error.unwrap().code,
+                    "layout_failed",
+                    "{style} {align}"
+                );
+                continue;
+            };
+            for frame in completed.frames.iter() {
+                assert!(
+                    [frame.x, frame.y, frame.width, frame.height]
+                        .into_iter()
+                        .all(f32::is_finite),
+                    "{style} {align} {frame:?}"
+                );
+            }
+        }
     }
 }
 

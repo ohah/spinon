@@ -435,62 +435,6 @@ fn c11_1_default_root_html_runtime_combines_intrinsic_rows_with_named_areas() {
 }
 
 #[test]
-fn c11_1_default_root_html_runtime_rejects_unresolved_intrinsic_named_area_atomically() {
-    let source = INTRINSIC_AREA_SPAN_SOURCE
-        .replace("#tail { grid-area: tail;", "#tail { grid-area: missing;");
-    assert_ne!(source, INTRINSIC_AREA_SPAN_SOURCE);
-    let (_, layout) = run(&source);
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "unknown area placement must fail closed: {:?}",
-        layout.error
-    );
-    assert!(
-        layout.completed.is_none(),
-        "an unresolved area must not publish a partial scene"
-    );
-}
-
-#[test]
-fn c11_1_default_root_html_runtime_rejects_non_rectangular_intrinsic_area_atomically() {
-    let source = INTRINSIC_AREA_SPAN_SOURCE.replace(
-        "grid-template-areas: \"wide wide tail\" \"left middle foot\";",
-        "grid-template-areas: \"wide left tail\" \"left middle foot\";",
-    );
-    assert_ne!(source, INTRINSIC_AREA_SPAN_SOURCE);
-    let (_, layout) = run(&source);
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "invalid area shape must fail closed: {:?}",
-        layout.error
-    );
-    assert!(
-        layout.completed.is_none(),
-        "an invalid area shape must not publish a partial scene"
-    );
-}
-
-#[test]
-fn c11_1_default_root_html_runtime_rejects_unsupported_auto_minimum_area_track_atomically() {
-    let source = INTRINSIC_AREA_MINMAX_SOURCE
-        .replace("minmax(min-content, max-content)", "minmax(auto, 40px)");
-    assert_ne!(source, INTRINSIC_AREA_MINMAX_SOURCE);
-    let (_, layout) = run(&source);
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "unsupported automatic-minimum named-area track must fail closed: {:?}",
-        layout.error
-    );
-    assert!(
-        layout.completed.is_none(),
-        "unsupported automatic-minimum area track must not publish a partial scene"
-    );
-}
-
-#[test]
 fn c11_1_default_root_html_runtime_combines_named_areas_with_percentage_tracks() {
     use spinon_render::OpaqueCssSrgb;
     use spinon_style::ComputedCssGridTrackSize::{LengthPx, Percentage};
@@ -669,413 +613,6 @@ fn c11_1_default_root_html_runtime_combines_named_areas_with_percentage_tracks()
 }
 
 #[test]
-fn c11_1_default_root_html_runtime_rejects_out_of_scope_percentage_named_area_inputs() {
-    let source = PERCENTAGE_CASES[0].1;
-    let cases = [
-        (
-            "indefinite column percentage basis",
-            source.replace("width: 120px;", "width: auto;"),
-            Some("width"),
-        ),
-        (
-            "indefinite row percentage basis",
-            source.replace("height: 70px;", "height: auto;"),
-            Some("height"),
-        ),
-        (
-            "minimum width override",
-            source.replace("width: 120px;", "width: 120px; min-width: 0;"),
-            Some("min-width"),
-        ),
-        (
-            "maximum width override",
-            source.replace("width: 120px;", "width: 120px; max-width: 121px;"),
-            Some("max-width"),
-        ),
-        (
-            "minimum height override",
-            source.replace("height: 70px;", "height: 70px; min-height: 0;"),
-            Some("min-height"),
-        ),
-        (
-            "maximum height override",
-            source.replace("height: 70px;", "height: 70px; max-height: 71px;"),
-            Some("max-height"),
-        ),
-        (
-            "aspect ratio override",
-            source.replace("height: 70px;", "height: 70px; aspect-ratio: 2 / 1;"),
-            Some("aspect-ratio"),
-        ),
-        (
-            "percentage gap",
-            source.replace("gap: 0;", "gap: 0 1%;"),
-            Some("column-gap"),
-        ),
-        (
-            "calc track",
-            source.replace(
-                "grid-template-columns: 25% 75%;",
-                "grid-template-columns: calc(25% + 10px) 75%;",
-            ),
-            Some("grid-template-columns"),
-        ),
-        (
-            "minmax track",
-            source.replace(
-                "grid-template-columns: 25% 75%;",
-                "grid-template-columns: minmax(0px, 25%) 75%;",
-            ),
-            Some("grid-template-columns"),
-        ),
-        (
-            "negative percentage track",
-            source.replace(
-                "grid-template-columns: 25% 75%;",
-                "grid-template-columns: -25% 75%;",
-            ),
-            Some("grid-template-columns"),
-        ),
-    ];
-
-    for (name, source, expected_property) in cases {
-        let (session, result) = run(&source);
-        assert_eq!(
-            result.state,
-            crate::session::RuntimeLayoutState::Failed,
-            "out-of-scope percentage named-area case={name} must fail closed: {result:?}; cascade={:?}",
-            session.ua_cascade_snapshot()
-        );
-        assert!(
-            result.completed.is_none(),
-            "{name} must not publish a partial scene"
-        );
-        let error = result
-            .error
-            .as_ref()
-            .expect("failed case should report an error");
-        if let Some(property) = expected_property
-            && error.property.as_deref() != Some(property)
-        {
-            let cascade_error = session
-                .ua_cascade_snapshot()
-                .error
-                .expect("cascade failure should identify the rejected property");
-            assert!(
-                cascade_error.contains(property),
-                "{name}; expected {property}; layout={error:?}; cascade={cascade_error}"
-            );
-        }
-    }
-}
-
-#[test]
-fn c11_1_default_root_html_runtime_rejects_out_of_scope_fractional_named_area_tracks() {
-    let cases = [
-        (
-            "wrong fraction ratio",
-            FRACTION_SOURCE.replace(
-                "grid-template-columns: 1fr 2fr;",
-                "grid-template-columns: 1fr 1fr;",
-            ),
-        ),
-        (
-            "wrong explicit track count",
-            FRACTION_SOURCE.replace(
-                "grid-template-columns: 1fr 2fr;",
-                "grid-template-columns: 1fr 2fr 3fr;",
-            ),
-        ),
-        (
-            "mixed px and fr tracks",
-            FRACTION_SOURCE.replace(
-                "grid-template-columns: 1fr 2fr;",
-                "grid-template-columns: 40px 2fr;",
-            ),
-        ),
-        (
-            "percentage and fraction tracks",
-            FRACTION_SOURCE.replace(
-                "grid-template-columns: 1fr 2fr;",
-                "grid-template-columns: 25% 1fr;",
-            ),
-        ),
-        (
-            "indefinite fraction row axis",
-            FRACTION_SOURCE.replace("height: 70px;", "height: auto;"),
-        ),
-        (
-            "minimum size override",
-            FRACTION_SOURCE.replace("width: 120px;", "width: 120px; min-width: 0;"),
-        ),
-        (
-            "maximum width override",
-            FRACTION_SOURCE.replace("width: 120px;", "width: 120px; max-width: 121px;"),
-        ),
-        (
-            "minimum height override",
-            FRACTION_SOURCE.replace("height: 70px;", "height: 70px; min-height: 0;"),
-        ),
-        (
-            "maximum height override",
-            FRACTION_SOURCE.replace("height: 70px;", "height: 70px; max-height: 71px;"),
-        ),
-        (
-            "aspect ratio override",
-            FRACTION_SOURCE.replace("height: 70px;", "height: 70px; aspect-ratio: 2 / 1;"),
-        ),
-        (
-            "nonzero row gap",
-            FRACTION_SOURCE.replace(
-                "grid-template-rows: 1fr 2fr;",
-                "grid-template-rows: 1fr 2fr; row-gap: 1px;",
-            ),
-        ),
-        (
-            "nonzero column gap",
-            FRACTION_SOURCE.replace(
-                "grid-template-columns: 1fr 2fr;",
-                "grid-template-columns: 1fr 2fr; column-gap: 1px;",
-            ),
-        ),
-        (
-            "intrinsic minmax track",
-            FRACTION_SOURCE.replace(
-                "grid-template-columns: 1fr 2fr;",
-                "grid-template-columns: minmax(0px, 1fr) 2fr;",
-            ),
-        ),
-    ];
-
-    for (name, source) in cases {
-        let (_, result) = run(&source);
-        assert_eq!(
-            result.state,
-            crate::session::RuntimeLayoutState::Failed,
-            "out-of-scope fractional named-area case={name} must fail closed: {result:?}"
-        );
-        assert!(
-            result.error.is_some(),
-            "{name} should report its unsupported input"
-        );
-        let failure = result.error.as_ref().expect("failure was checked above");
-        let expected_property = match name {
-            "wrong fraction ratio"
-            | "wrong explicit track count"
-            | "mixed px and fr tracks"
-            | "percentage and fraction tracks" => Some("grid-template-areas"),
-            "indefinite fraction row axis" => None,
-            "minimum size override" => None,
-            "maximum width override" => None,
-            "minimum height override" => None,
-            "maximum height override" => None,
-            "aspect ratio override" => None,
-            "nonzero row gap" => Some("row-gap"),
-            "nonzero column gap" => Some("column-gap"),
-            // The intrinsic form is rejected by the cascade before typed
-            // projection, so only the fail-closed state is stable here.
-            "intrinsic minmax track" => None,
-            _ => unreachable!("unexpected rejection matrix case {name}"),
-        };
-        if let Some(expected_property) = expected_property {
-            assert_eq!(failure.code, "unsupported_computed_value", "{name}");
-            assert_eq!(
-                failure.property.as_deref(),
-                Some(expected_property),
-                "{name} should identify the unsupported computed property"
-            );
-        }
-        assert!(
-            result.completed.is_none(),
-            "{name} must not publish a partial or stale scene"
-        );
-    }
-}
-
-#[test]
-fn c11_1_default_root_html_runtime_rejects_out_of_scope_named_area_candidates() {
-    let cases = [
-        (
-            "wrong root width",
-            SOURCE.replace("width: 120px;", "width: 121px;"),
-        ),
-        (
-            "root max-width constraint",
-            SOURCE.replace("width: 120px;", "width: 120px; max-width: 121px;"),
-        ),
-        (
-            "wrong column tracks",
-            SOURCE.replace(
-                "grid-template-columns: 40px 80px;",
-                "grid-template-columns: 41px 79px;",
-            ),
-        ),
-        (
-            "wrong row tracks",
-            SOURCE.replace(
-                "grid-template-rows: 20px 50px;",
-                "grid-template-rows: 21px 49px;",
-            ),
-        ),
-        (
-            "nonzero gap",
-            SOURCE.replace(
-                "grid-template-rows: 20px 50px;",
-                "grid-template-rows: 20px 50px; row-gap: 1px;",
-            ),
-        ),
-        (
-            "nonzero item edge",
-            SOURCE.replace("grid-area: header;", "grid-area: header; margin-left: 1px;"),
-        ),
-        (
-            "nonrectangular template",
-            SOURCE.replace(
-                "\"header header\" \"side content\"",
-                "\"header side\" \"side content\"",
-            ),
-        ),
-        (
-            "template area and track dimension mismatch",
-            SOURCE.replace(
-                "grid-template-areas: \"header header\" \"side content\";",
-                "grid-template-areas: \"header header\" \"side content\" \"extra extra\";",
-            ),
-        ),
-        (
-            "missing semantic item",
-            SOURCE.replace("<div data-area=\"header\"></div>\n", ""),
-        ),
-        (
-            "duplicate semantic area",
-            SOURCE.replace("data-area=\"side\"", "data-area=\"header\""),
-        ),
-        (
-            "unknown semantic area",
-            SOURCE.replace("grid-area: side;", "grid-area: sidebar;"),
-        ),
-        (
-            "extra visible item",
-            SOURCE.replace("</main>", "<div data-area=\"extra\"></div>\n    </main>"),
-        ),
-        (
-            "hidden extra item",
-            SOURCE.replace("</main>", "<div style=\"display:none\"></div>\n    </main>"),
-        ),
-        (
-            "image item",
-            SOURCE.replace(
-                "<div data-area=\"side\"></div>",
-                "<img data-area=\"side\" />",
-            ),
-        ),
-        (
-            "anonymous text item",
-            SOURCE.replace(
-                "<main id=\"layout\">",
-                "<main id=\"layout\">unexpected text",
-            ),
-        ),
-        (
-            "nonempty div item",
-            SOURCE.replace(
-                "<div data-area=\"side\"></div>",
-                "<div data-area=\"side\"><span></span></div>",
-            ),
-        ),
-        (
-            "numeric item placement",
-            SOURCE.replace(
-                "grid-area: header;",
-                "grid-area: header; grid-column-start: 1;",
-            ),
-        ),
-        (
-            "nondefault auto flow",
-            SOURCE.replace(
-                "grid-template-rows: 20px 50px;",
-                "grid-template-rows: 20px 50px; grid-auto-flow: column;",
-            ),
-        ),
-        (
-            "implicit row sizing",
-            SOURCE.replace(
-                "grid-template-rows: 20px 50px;",
-                "grid-template-rows: 20px 50px; grid-auto-rows: 10px;",
-            ),
-        ),
-        (
-            "implicit column sizing",
-            SOURCE.replace(
-                "grid-template-rows: 20px 50px;",
-                "grid-template-rows: 20px 50px; grid-auto-columns: 10px;",
-            ),
-        ),
-        (
-            "nested grid item",
-            SOURCE.replace(
-                "[data-area=\"header\"] {",
-                "[data-area=\"header\"] { display: grid;",
-            ),
-        ),
-    ];
-
-    for (name, source) in cases {
-        let (_, result) = run(&source);
-        assert_eq!(
-            result.state,
-            crate::session::RuntimeLayoutState::Failed,
-            "out-of-scope named-area case={name} should fail closed: {result:?}"
-        );
-        assert!(
-            result.error.is_some(),
-            "out-of-scope named-area case={name} should preserve a failure diagnostic"
-        );
-    }
-}
-
-#[test]
-fn c11_1_failed_new_environment_does_not_retain_a_stale_named_area_scene() {
-    let responsive = SOURCE.replace(
-        "  </style>",
-        "  @media (max-width: 500px) { [data-area=\"header\"] { grid-area: sidebar; } }\n  </style>",
-    );
-    let (session, initial) = run(&responsive);
-    assert_eq!(
-        initial.state,
-        crate::session::RuntimeLayoutState::Ready,
-        "wide environment should produce the supported named-area scene: {initial:?}"
-    );
-    let initial_completed = initial.completed.expect("wide scene should complete");
-    let initial_key = initial_completed.key;
-    assert!(initial_completed.render_snapshot.is_some());
-
-    let mut media = spinon_style::CssMediaEnvironment::MOBILE;
-    media.color_scheme = spinon_style::CssColorScheme::Light;
-    let narrow_environment = session
-        .set_root_html_environment(390.0, 844.0, 1.0, media)
-        .expect("narrow viewport should update the environment revision");
-    let narrow = session.wait_for_layout_snapshot(Duration::from_secs(5));
-    assert_eq!(
-        narrow.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "the media-query placement is outside the named-area subset: {narrow:?}"
-    );
-    assert!(
-        narrow.requested.is_some_and(|key| {
-            key.environment_revision == narrow_environment.environment_revision.get()
-                && key.environment_revision > initial_key.environment_revision
-        }),
-        "the failed result must identify the newer environment revision: {narrow:?}"
-    );
-    assert!(
-        narrow.completed.is_none(),
-        "a failed newer request must not expose the prior named-area scene: {narrow:?}"
-    );
-    assert!(narrow.error.is_some());
-}
-
-#[test]
 fn c11_1_invalid_area_declaration_uses_css_cascade_fallback() {
     let invalid_without_items = SOURCE
         .replace("\"header header\" \"side content\"", "1px")
@@ -1101,4 +638,45 @@ fn c11_1_invalid_area_declaration_uses_css_cascade_fallback() {
         "CSS-invalid grid-template-areas should drop to computed none when item placement also falls back: {result:?}; cascade={:?}",
         session.ua_cascade_snapshot()
     );
+}
+
+#[test]
+fn c11_1_failed_new_environment_does_not_retain_a_stale_named_area_scene() {
+    let responsive = SOURCE.replace(
+        "  </style>",
+        "  @media (max-width: 500px) { [data-area=\"header\"] { overflow: auto; } }\n  </style>",
+    );
+    let (session, initial) = run(&responsive);
+    assert_eq!(
+        initial.state,
+        crate::session::RuntimeLayoutState::Ready,
+        "wide environment should produce the supported named-area scene: {initial:?}"
+    );
+    let initial_completed = initial.completed.expect("wide scene should complete");
+    let initial_key = initial_completed.key;
+    assert!(initial_completed.render_snapshot.is_some());
+
+    let mut media = spinon_style::CssMediaEnvironment::MOBILE;
+    media.color_scheme = spinon_style::CssColorScheme::Light;
+    let narrow_environment = session
+        .set_root_html_environment(390.0, 844.0, 1.0, media)
+        .expect("narrow viewport should update the environment revision");
+    let narrow = session.wait_for_layout_snapshot(Duration::from_secs(5));
+    assert_eq!(
+        narrow.state,
+        crate::session::RuntimeLayoutState::Failed,
+        "the media-query overflow value is not supported: {narrow:?}"
+    );
+    assert!(
+        narrow.requested.is_some_and(|key| {
+            key.environment_revision == narrow_environment.environment_revision.get()
+                && key.environment_revision > initial_key.environment_revision
+        }),
+        "the failed result must identify the newer environment revision: {narrow:?}"
+    );
+    assert!(
+        narrow.completed.is_none(),
+        "a failed newer request must not expose the prior named-area scene: {narrow:?}"
+    );
+    assert!(narrow.error.is_some());
 }

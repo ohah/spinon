@@ -4,13 +4,6 @@ use spinon_core::NodeId;
 
 use crate::{GridPlacementMode, GridTrackSize, LayoutDisplay, LayoutError, LayoutInput};
 
-#[path = "grid_placement/root_html_column_flow.rs"]
-mod root_html_column_flow;
-#[path = "grid_placement/root_html_dense_auto_placement.rs"]
-mod root_html_dense_auto_placement;
-#[path = "grid_placement/root_html_one_axis_placement.rs"]
-mod root_html_one_axis_placement;
-
 /// 한 번 계산하는 동안 정규화한 모든 Grid item과 container row입니다.
 #[derive(Default)]
 pub(crate) struct NormalizedGridLayout {
@@ -25,80 +18,7 @@ pub(super) fn normalize_grid_layout(
     input: &LayoutInput,
     index: &BTreeMap<NodeId, usize>,
 ) -> Result<NormalizedGridLayout, LayoutError> {
-    let css_math_by_id = if input.grid_containers.values().any(|container| {
-        container.placement_mode == GridPlacementMode::RootHtmlColumnFlowV1
-            && crate::grid::root_html_column::has_calc_auto_columns(&container.auto_columns)
-    }) {
-        crate::grid::root_html_column::index_css_math(&input.css_math)?
-    } else {
-        BTreeMap::new()
-    };
     let hidden = hidden_subtrees(input, index);
-    for container_node in &input.nodes {
-        let Some(container) = input.grid_containers.get(&container_node.id) else {
-            continue;
-        };
-        if container_node.style.display == LayoutDisplay::Grid
-            && !hidden[&container_node.id]
-            && container.placement_mode == GridPlacementMode::RootHtmlImplicitRowsV1
-        {
-            validate_root_html_implicit_rows_items(
-                input,
-                index,
-                &hidden,
-                container_node,
-                container,
-            )?;
-        }
-        if container_node.style.display == LayoutDisplay::Grid
-            && !hidden[&container_node.id]
-            && matches!(
-                container.placement_mode,
-                GridPlacementMode::RootHtmlColumnFlowV1
-                    | GridPlacementMode::RootHtmlMixedCrossAxisColumnAutoPlacementV1
-            )
-        {
-            root_html_column_flow::validate_items(
-                input,
-                index,
-                &hidden,
-                container_node,
-                container,
-                &css_math_by_id,
-            )?;
-        }
-        if container_node.style.display == LayoutDisplay::Grid
-            && !hidden[&container_node.id]
-            && container.placement_mode == GridPlacementMode::RootHtmlDenseAutoPlacementV1
-        {
-            root_html_dense_auto_placement::validate_items(
-                input,
-                index,
-                &hidden,
-                container_node,
-                container,
-            )?;
-        }
-        if container_node.style.display == LayoutDisplay::Grid
-            && !hidden[&container_node.id]
-            && matches!(
-                container.placement_mode,
-                GridPlacementMode::RootHtmlOneAxisAutoPlacementV1
-                    | GridPlacementMode::RootHtmlMixedExplicitOneAxisAutoPlacementV1
-                    | GridPlacementMode::RootHtmlMixedCrossAxisAutoPlacementV1
-                    | GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
-                    | GridPlacementMode::RootHtmlAutoRowStretchV1
-            )
-        {
-            root_html_one_axis_placement::validate_items(
-                input,
-                index,
-                &hidden,
-                container_node,
-                container,
-            )?;
-        }
-    }
     let mut output = NormalizedGridLayout {
         item_placements: normalize_grid_item_placements(input, index)?,
         ..NormalizedGridLayout::default()
@@ -108,6 +28,16 @@ pub(super) fn normalize_grid_layout(
             continue;
         };
         if container_node.style.display != LayoutDisplay::Grid || hidden[&container_node.id] {
+            continue;
+        }
+        if container.placement_mode == GridPlacementMode::Css {
+            // 줄 번호와 이름, 자동 배치는 엔진이 트랙 수를 정한 뒤 계산합니다.
+            output
+                .item_placements
+                .extend(container_node.children.iter().filter_map(|child| {
+                    let placement = input.grid_items.get(child)?;
+                    Some((*child, placement.clone()))
+                }));
             continue;
         }
         let has_ordered_visible_child = container_node
@@ -137,19 +67,6 @@ pub(super) fn normalize_grid_layout(
         if !matches!(
             container.placement_mode,
             GridPlacementMode::SparseRow
-                | GridPlacementMode::RootHtmlDirectTextAspectRatioV1
-                | GridPlacementMode::RootHtmlImplicitRowsV1
-                | GridPlacementMode::RootHtmlGridItemSelfAlignmentV1
-                | GridPlacementMode::RootHtmlColumnFlowV1
-                | GridPlacementMode::RootHtmlDenseAutoPlacementV1
-                | GridPlacementMode::RootHtmlOneAxisAutoPlacementV1
-                | GridPlacementMode::RootHtmlMixedExplicitOneAxisAutoPlacementV1
-                | GridPlacementMode::RootHtmlMixedCrossAxisAutoPlacementV1
-                | GridPlacementMode::RootHtmlMixedCrossAxisColumnAutoPlacementV1
-                | GridPlacementMode::RootHtmlFitContentAutoRowsV1
-                | GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
-                | GridPlacementMode::RootHtmlAutoRowStretchV1
-                | GridPlacementMode::RootHtmlAutoRepeatV1
                 | GridPlacementMode::DenseAutoPlacement
                 | GridPlacementMode::TemplateGrid
                 | GridPlacementMode::TemplateGridImplicitTracks
@@ -162,41 +79,7 @@ pub(super) fn normalize_grid_layout(
         ) {
             continue;
         }
-        if container.placement_mode == GridPlacementMode::RootHtmlFitContentAutoRowsV1 {
-            let visible_items = container_node
-                .children
-                .iter()
-                .copied()
-                .filter(|child| !hidden[child])
-                .collect::<Vec<_>>();
-            let all_auto = visible_items.iter().all(|child| {
-                input
-                    .grid_items
-                    .get(child)
-                    .is_none_or(GridItemInput::is_auto)
-            });
-            if !all_auto {
-                if !crate::grid::root_html_fit_content_text_span_topology_is_supported(
-                    input,
-                    &visible_items,
-                ) {
-                    return Err(invalid_placement(
-                        container_node.id,
-                        "grid-row-start",
-                        "fit-content repeated text rows support only the bounded positive row-span topology",
-                    ));
-                }
-                continue;
-            }
-        }
-        if matches!(
-            container.placement_mode,
-            GridPlacementMode::SparseRow
-                | GridPlacementMode::RootHtmlDirectTextAspectRatioV1
-                | GridPlacementMode::RootHtmlImplicitRowsV1
-                | GridPlacementMode::RootHtmlGridItemSelfAlignmentV1
-                | GridPlacementMode::RootHtmlFitContentAutoRowsV1
-        ) {
+        if container.placement_mode == GridPlacementMode::SparseRow {
             let sparse = super::grid_auto_placement::normalize_sparse_grid_container(
                 input,
                 index,
@@ -209,53 +92,6 @@ pub(super) fn normalize_grid_layout(
                 output.expanded_rows.insert(container_node.id, rows);
             }
             output.auto_placed_items.extend(sparse.auto_placed_items);
-        } else if matches!(
-            container.placement_mode,
-            GridPlacementMode::RootHtmlOneAxisAutoPlacementV1
-                | GridPlacementMode::RootHtmlMixedExplicitOneAxisAutoPlacementV1
-                | GridPlacementMode::RootHtmlMixedCrossAxisAutoPlacementV1
-                | GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
-                | GridPlacementMode::RootHtmlAutoRowStretchV1
-        ) {
-            let sparse = super::grid_auto_placement::normalize_sparse_grid_container(
-                input,
-                index,
-                &hidden,
-                container_node,
-                container,
-            )?;
-            if let Some(rows) = sparse.expanded_rows {
-                if !container
-                    .placement_mode
-                    .is_root_html_intrinsic_track_sizing()
-                {
-                    return Err(LayoutError::GridImplicitTrackRequired(container_node.id));
-                }
-                output.expanded_rows.insert(container_node.id, rows);
-            }
-            output.item_placements.extend(sparse.item_placements);
-            output.auto_placed_items.extend(sparse.auto_placed_items);
-        } else if matches!(
-            container.placement_mode,
-            GridPlacementMode::RootHtmlColumnFlowV1
-                | GridPlacementMode::RootHtmlMixedCrossAxisColumnAutoPlacementV1
-        ) {
-            let dense = root_html_column_flow::normalize(
-                input,
-                index,
-                &hidden,
-                container_node,
-                container,
-                &css_math_by_id,
-            )?;
-            output.item_placements.extend(dense.item_placements);
-            if let Some(rows) = dense.expanded_rows {
-                output.expanded_rows.insert(container_node.id, rows);
-            }
-            if let Some(columns) = dense.expanded_columns {
-                output.expanded_columns.insert(container_node.id, columns);
-            }
-            output.auto_placed_items.extend(dense.auto_placed_items);
         } else {
             let dense = super::grid_auto_placement::normalize_dense_grid_container(
                 input,
@@ -332,16 +168,6 @@ pub(super) fn normalize_grid_item_placements(
         if matches!(
             container.placement_mode,
             GridPlacementMode::SparseRow
-                | GridPlacementMode::RootHtmlImplicitRowsV1
-                | GridPlacementMode::RootHtmlColumnFlowV1
-                | GridPlacementMode::RootHtmlDenseAutoPlacementV1
-                | GridPlacementMode::RootHtmlOneAxisAutoPlacementV1
-                | GridPlacementMode::RootHtmlMixedExplicitOneAxisAutoPlacementV1
-                | GridPlacementMode::RootHtmlMixedCrossAxisAutoPlacementV1
-                | GridPlacementMode::RootHtmlMixedCrossAxisColumnAutoPlacementV1
-                | GridPlacementMode::RootHtmlIntrinsicTrackSizingV1
-                | GridPlacementMode::RootHtmlAutoRowStretchV1
-                | GridPlacementMode::RootHtmlAutoRepeatV1
                 | GridPlacementMode::DenseAutoPlacement
                 | GridPlacementMode::TemplateGrid
                 | GridPlacementMode::TemplateGridImplicitTracks
@@ -351,6 +177,7 @@ pub(super) fn normalize_grid_item_placements(
                 | GridPlacementMode::TemplateGridNegativeNamedLinePairAutoImplicitTracksBothAxes
                 | GridPlacementMode::TemplateGridSignedImplicitTracks
                 | GridPlacementMode::TrackSizing
+                | GridPlacementMode::Css
         ) {
             continue;
         }
@@ -360,35 +187,6 @@ pub(super) fn normalize_grid_item_placements(
             .copied()
             .filter(|child| !hidden[child])
             .collect::<Vec<_>>();
-        if container.placement_mode == GridPlacementMode::RootHtmlFitContentAutoRowsV1 {
-            let all_auto = visible_items.iter().all(|child| {
-                input
-                    .grid_items
-                    .get(child)
-                    .is_none_or(GridItemInput::is_auto)
-            });
-            if all_auto {
-                continue;
-            }
-            if !crate::grid::root_html_fit_content_text_span_topology_is_supported(
-                input,
-                &visible_items,
-            ) {
-                return Err(invalid_placement(
-                    container_node.id,
-                    "grid-row-start",
-                    "fit-content repeated text rows support only the bounded positive row-span topology",
-                ));
-            }
-            for child in visible_items {
-                let placement = input
-                    .grid_items
-                    .get(&child)
-                    .expect("validated span topology has an explicit placement");
-                normalized.insert(child, placement.clone());
-            }
-            continue;
-        }
         let all_auto = visible_items.iter().all(|child| {
             input
                 .grid_items
@@ -437,62 +235,6 @@ pub(super) fn normalize_grid_item_placements(
         }
     }
     Ok(normalized)
-}
-
-fn validate_root_html_implicit_rows_items(
-    input: &LayoutInput,
-    index: &BTreeMap<NodeId, usize>,
-    hidden: &BTreeMap<NodeId, bool>,
-    container_node: &crate::LayoutNode,
-    container: &crate::GridContainerInput,
-) -> Result<(), LayoutError> {
-    let node = container_node.id;
-    let column_count = container.columns.len();
-    if column_count == 0 {
-        return Err(LayoutError::InvalidGridTrackList {
-            node,
-            property: "grid-template-columns",
-        });
-    }
-    let visible_items = container_node
-        .children
-        .iter()
-        .copied()
-        .filter(|child| !hidden[child])
-        .collect::<Vec<_>>();
-    let minimum_rows = visible_items
-        .len()
-        .checked_add(column_count - 1)
-        .map(|count| count / column_count)
-        .ok_or(LayoutError::GridTrackExpansionOverflow(node))?;
-    if minimum_rows > super::grid::GRID_MAX_TRACKS {
-        return Err(LayoutError::GridImplicitTrackRequired(node));
-    }
-    for child in visible_items {
-        if input.nodes[index[&child]].style.order != 0 {
-            return Err(LayoutError::UnsupportedGridOrder(child));
-        }
-        if input
-            .grid_items
-            .get(&child)
-            .is_some_and(|placement| !placement.is_auto())
-        {
-            return Err(invalid_placement(
-                child,
-                "grid-row-start",
-                "Root HTML implicit row mode는 자동 배치만 지원합니다",
-            ));
-        }
-        if !input.nodes[index[&child]].children.is_empty()
-            || input
-                .text_paragraphs
-                .get(&child)
-                .is_some_and(crate::TextParagraphInput::has_content)
-        {
-            return Err(LayoutError::UnsupportedGridItemSize(child));
-        }
-    }
-    Ok(())
 }
 
 pub(super) fn hidden_subtrees(

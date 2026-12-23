@@ -1,5 +1,8 @@
 use super::{LayoutGridTrackSizingStageKind, SpanStageExpectation, StageSnapshotExpectation};
 
+/// 기대값은 나누어떨어지지 않는 몫을 그대로 쓰지만 트랙 크기는 1/64px 단위다.
+const LAYOUT_UNIT: f32 = 1.0 / 64.0;
+
 fn unique_stage<'a>(
     pass: &'a crate::LayoutGridTrackSizingPassTrace,
     predicate: impl Fn(&LayoutGridTrackSizingStageKind) -> bool,
@@ -63,7 +66,7 @@ fn assert_stage_snapshot(
             track.base_size
         );
         assert!(
-            (track.base_size - expected_base).abs() <= 1.0e-4,
+            (track.base_size - expected_base).abs() <= LAYOUT_UNIT,
             "{case}: {label} base_sizes[{index}] expected {expected_base}, got {}",
             track.base_size
         );
@@ -77,7 +80,7 @@ fn assert_stage_snapshot(
                     "{case}: {label} growth_limits[{index}] is not finite: {actual}"
                 );
                 assert!(
-                    (actual - expected).abs() <= 1.0e-4,
+                    (actual - expected).abs() <= LAYOUT_UNIT,
                     "{case}: {label} growth_limits[{index}] expected {expected}, got {actual}"
                 );
             }
@@ -93,7 +96,7 @@ fn assert_stage_snapshot(
         .enumerate()
     {
         assert!(
-            gutter.base_size.is_finite() && gutter.base_size.abs() <= 1.0e-4,
+            gutter.base_size.is_finite() && gutter.base_size.abs() <= LAYOUT_UNIT,
             "{case}: {label} zero-gap gutter {index} expected 0, got {}",
             gutter.base_size
         );
@@ -273,7 +276,7 @@ pub(super) fn assert_span_stage_snapshots_with_expectation(
             .sum::<f32>();
     assert!(
         observed_remaining_space.is_finite()
-            && (observed_remaining_space - expected.remaining_free_space_px).abs() <= 1.0e-4,
+            && (observed_remaining_space - expected.remaining_free_space_px).abs() <= LAYOUT_UNIT,
         "{case_id}: MaximizeTracks remaining free space expected {}, got {observed_remaining_space}",
         expected.remaining_free_space_px
     );

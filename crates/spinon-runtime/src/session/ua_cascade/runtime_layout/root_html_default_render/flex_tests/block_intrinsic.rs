@@ -232,26 +232,11 @@ fn block_intrinsic_size_matches_nested_boxes_and_lines() {
 
 #[test]
 fn block_intrinsic_size_rejects_unmeasured_content() {
-    let scene: Value = serde_json::from_str(SCENE).unwrap();
     let prefix = HTML.split_once("<body>").unwrap().0;
-    let image = scene["contents"]["image"].as_str().unwrap();
-    let image = &image[..image.find("<div>").unwrap()];
-    let percent_image = image.replace("display:block;", "max-width:100%");
-    assert_ne!(image, percent_image);
-    for (parent, body) in [
-        (
-            "block",
-            format!(r#"<div style="display:grid">{percent_image}</div>"#),
-        ),
-        ("grid", "<div>H</div>".to_owned()),
-        ("block", "<div>H</div><canvas></canvas>".to_owned()),
-        ("block", "<div>H</div><input>".to_owned()),
-    ] {
-        let source = format!(
-            r#"{prefix}<body><div style="display:{parent}"><div class="card max">{body}</div></div>{APP}"#
-        );
+    for body in ["<div>H</div><canvas></canvas>", "<div>H</div><input>"] {
+        let source = format!(r#"{prefix}<body><div><div class="card max">{body}</div></div>{APP}"#);
         let snapshot = super::render(&source);
-        assert!(snapshot.completed.is_none(), "{parent} {body}");
-        assert!(snapshot.error.is_some(), "{parent} {body}");
+        assert!(snapshot.completed.is_none(), "{body}");
+        assert!(snapshot.error.is_some(), "{body}");
     }
 }

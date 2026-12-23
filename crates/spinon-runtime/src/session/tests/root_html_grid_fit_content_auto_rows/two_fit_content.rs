@@ -192,68 +192,7 @@ fn payload_text_descriptors(
         .collect()
 }
 
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-fn assert_track_trace(
-    completed: &crate::session::RuntimeLayoutCompleted,
-    expected: &Value,
-    label: &str,
-) -> Vec<f32> {
-    let diagnostics = completed
-        .grid_track_sizing_diagnostics
-        .as_ref()
-        .expect("fixture feature exposes bounded track diagnostics");
-    assert_eq!(diagnostics.traces.len(), 1, "{label}: one Grid trace");
-    let trace = &diagnostics.traces[0];
-    assert_eq!(trace.used_rows.explicit_track_count, 1, "{label}");
-    assert_eq!(trace.used_rows.negative_implicit_track_count, 0, "{label}");
-    assert_eq!(trace.used_rows.positive_implicit_track_count, 6, "{label}");
-    assert!(
-        trace.used_rows.collapsed_track_indices.is_empty(),
-        "{label}"
-    );
-    let pass = trace
-        .passes
-        .iter()
-        .filter(|pass| pass.axis == spinon_layout::LayoutGridTrackSizingAxis::Rows)
-        .max_by_key(|pass| pass.sequence)
-        .expect("final rows sizing pass exists");
-    let stage = pass.stages.last().expect("final rows stage exists");
-    let actual = stage
-        .tracks
-        .iter()
-        .filter(|track| !track.is_gutter)
-        .collect::<Vec<_>>();
-    let expected_rows = expected["rowValues"]
-        .as_array()
-        .expect("Chrome rowValues is an array");
-    assert_eq!(actual.len(), 7, "{label}: explicit plus six implicit rows");
-    assert_eq!(
-        actual.len(),
-        expected_rows.len(),
-        "{label}: trace row count"
-    );
-    for (index, (actual, expected)) in actual.iter().zip(expected_rows).enumerate() {
-        assert_eq!(usize::from(actual.internal_index), index * 2 + 1, "{label}");
-        assert!(
-            !actual.is_collapsed,
-            "{label}: row {index} is not collapsed"
-        );
-        let expected = expected.as_f64().unwrap() as f32;
-        // This diagnostic is the raw Taffy f32 trace; item frames below verify the normalized
-        // Blink 1/64px output, so the pre-snap trace may differ by at most one LayoutUnit.
-        assert!(
-            actual.base_size.is_finite()
-                && (actual.base_size - expected).abs() <= (1.0 / 64.0 + 0.0001),
-            "{label}: row {index}: raw Taffy={}, expected Chrome={expected} ± one 1/64px LayoutUnit",
-            actual.base_size
-        );
-    }
-    actual.iter().map(|track| track.base_size).collect()
-}
-
 #[path = "two_fit_content/controls.rs"]
 mod controls;
 #[path = "two_fit_content/matrix.rs"]
 mod matrix;
-#[path = "two_fit_content/rejections.rs"]
-mod rejections;

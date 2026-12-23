@@ -20,13 +20,9 @@
       "path": "tests/fixtures/css/c11/root-html-grid-column-flow-mixed-cross-axis-runtime.html",
       "sha256": "e1fecba955e7b9bb85dd2f03f986dc00c82d729905fc64c7bb3deb00136b0fae"
     },
-    "rejectionFixture": {
-      "path": "tests/fixtures/css/c11/root-html-grid-column-flow-mixed-cross-axis-implicit-boundary-runtime.html",
-      "sha256": "09fccb382e4984d359c6d33466983be1e66de072a3a4de3cd304e427645080cb"
-    },
     "generator": {
       "path": "tools/css-reference/build-c11-root-html-column-flow-mixed-cross-axis-runtime-matrix.mjs",
-      "sha256": "de6fbc64a192788e027639d8b039f065f7e9c3162651d358509ea4fdd7a7cee6"
+      "sha256": "c5773ea12497e599cf28bad5c28e90c266ea7abbd30b4486079585dc01e82747"
     }
   },
   "spec": {
@@ -102,7 +98,6 @@
         ]
       },
       "expectedNonParticipating": [],
-      "expectedDiagnostic": null,
       "items": [
         {
           "id": "c1",
@@ -432,7 +427,6 @@
         ]
       },
       "expectedNonParticipating": [],
-      "expectedDiagnostic": null,
       "items": [
         {
           "id": "row-span",
@@ -712,7 +706,6 @@
       "expectedNonParticipating": [
         "gone"
       ],
-      "expectedDiagnostic": null,
       "items": [
         {
           "id": "hidden-row",
@@ -948,7 +941,6 @@
         ]
       },
       "expectedNonParticipating": [],
-      "expectedDiagnostic": null,
       "items": [
         {
           "id": "hidden-row-lock",
@@ -1132,7 +1124,6 @@
         ]
       },
       "expectedNonParticipating": [],
-      "expectedDiagnostic": null,
       "items": [
         {
           "id": "hidden-column-lock",
@@ -1312,7 +1303,6 @@
       "expectedNonParticipating": [
         "gone-cell"
       ],
-      "expectedDiagnostic": null,
       "items": [
         {
           "id": "gone-cell",
@@ -1416,68 +1406,6 @@
       "chromeReason": "A display:none definite item does not reserve the first cell. The column-locked item is placed there before the row-locked item searches its row."
     },
     {
-      "id": "implicit-boundary-control",
-      "outcome": "expected-rejection",
-      "viewportCssPx": {
-        "width": 160,
-        "height": 90
-      },
-      "expectedRootCssPx": [
-        160,
-        90
-      ],
-      "expectedTracks": {
-        "columns": [
-          40,
-          40,
-          40,
-          40
-        ],
-        "rows": [
-          30,
-          30,
-          30
-        ]
-      },
-      "expectedFramesCssPx": {},
-      "expectedNonParticipating": [],
-      "expectedDiagnostic": {
-        "code": "invalid_grid_placement",
-        "property": "grid-row-start",
-        "nodeId": 16
-      },
-      "items": [
-        {
-          "id": "row-four",
-          "htmlId": "implicit-boundary-control--row-four",
-          "display": "block",
-          "visibility": "visible",
-          "frameCssPx": null,
-          "chromeFrameCssPx": [
-            0,
-            90,
-            40,
-            30
-          ]
-        },
-        {
-          "id": "column-five",
-          "htmlId": "implicit-boundary-control--column-five",
-          "display": "block",
-          "visibility": "visible",
-          "frameCssPx": null,
-          "chromeFrameCssPx": [
-            160,
-            0,
-            40,
-            30
-          ]
-        }
-      ],
-      "pixelSamples": [],
-      "chromeReason": "Each item independently requires an implicit track. The bounded Root HTML profile must reject the whole Grid and publish no partial placement or render output."
-    },
-    {
       "id": "reverse-order",
       "outcome": "success",
       "viewportCssPx": {
@@ -1534,7 +1462,6 @@
         ]
       },
       "expectedNonParticipating": [],
-      "expectedDiagnostic": null,
       "items": [
         {
           "id": "c-first",
@@ -1806,7 +1733,6 @@
         ]
       },
       "expectedNonParticipating": [],
-      "expectedDiagnostic": null,
       "items": [
         {
           "id": "fixed",
@@ -1947,9 +1873,8 @@
     }
   ],
   "summary": {
-    "sceneCount": 9,
+    "sceneCount": 8,
     "successfulScenes": 8,
-    "expectedRejectScenes": 1,
     "participatingItems": 31,
     "pixelSampleCount": 31,
     "geometryToleranceCssPx": 0

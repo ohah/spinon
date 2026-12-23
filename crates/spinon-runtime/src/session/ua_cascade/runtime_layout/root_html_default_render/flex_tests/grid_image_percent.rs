@@ -186,18 +186,7 @@ fn grid_image_percent_invalid_input_does_not_publish_partial_frames() {
             "unsupported_root_html_image",
         ),
         (
-            scene.replace("class=\"row\"", ""),
-            "unsupported_computed_value",
-        ),
-        (
             scene.replace("width=\"50%\"", "style='width:3e38%'"),
-            "layout_failed",
-        ),
-        (
-            scene.replace(
-                "<img width=\"50%\" src=\"@png\">",
-                "<div style='width:50%;height:24px'></div>",
-            ),
             "layout_failed",
         ),
     ] {

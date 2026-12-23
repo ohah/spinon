@@ -33,7 +33,7 @@ fn root_html_implicit_grid(
     container.columns = columns;
     container.rows = rows;
     container.auto_rows = GridAutoRows::LengthPx(15.0);
-    container.placement_mode = GridPlacementMode::RootHtmlImplicitRowsV1;
+    container.placement_mode = GridPlacementMode::Css;
     input
 }
 
@@ -66,7 +66,7 @@ fn root_html_implicit_row_list_grid(
     container.columns = vec![GridTrackSize::LengthPx(40.0), GridTrackSize::LengthPx(55.0)];
     container.rows = vec![GridTrackSize::LengthPx(20.0)];
     container.auto_rows = GridAutoRows::TrackList(auto_rows);
-    container.placement_mode = GridPlacementMode::RootHtmlImplicitRowsV1;
+    container.placement_mode = GridPlacementMode::Css;
     input
 }
 
@@ -215,66 +215,6 @@ fn root_html_fixed_px_implicit_row_list_accepts_zero_and_cycles_after_it() {
 }
 
 #[test]
-fn root_html_fixed_px_implicit_row_list_rejects_unsupported_and_invalid_entries() {
-    for (auto_rows, expect_invalid_track) in [
-        (
-            vec![GridTrackSize::LengthPx(15.0), GridTrackSize::MinContent],
-            false,
-        ),
-        (vec![GridTrackSize::LengthPx(-1.0)], true),
-        (vec![GridTrackSize::LengthPx(f32::NAN)], true),
-        (vec![GridTrackSize::LengthPx(f32::INFINITY)], true),
-        (vec![GridTrackSize::Percentage(-0.5)], true),
-        (vec![GridTrackSize::Percentage(f32::NAN)], true),
-        (vec![GridTrackSize::Percentage(f32::INFINITY)], true),
-        (vec![GridTrackSize::Fraction(-1.0)], true),
-        (vec![GridTrackSize::Fraction(f32::NAN)], true),
-        (vec![GridTrackSize::Fraction(f32::INFINITY)], true),
-    ] {
-        let input = root_html_implicit_row_list_grid(
-            60.0,
-            &[20.0, 20.0, 15.0, 15.0, 15.0, 15.0],
-            auto_rows,
-        );
-        let error = TaffyLayoutEngine
-            .compute(&input)
-            .expect_err("unsupported implicit-row track list must fail closed");
-        if expect_invalid_track {
-            assert!(matches!(
-                error,
-                LayoutError::InvalidGridTrack {
-                    property: "grid-auto-rows",
-                    ..
-                }
-            ));
-        } else {
-            assert!(matches!(error, LayoutError::UnsupportedGridAutoRows { .. }));
-        }
-    }
-}
-
-#[test]
-fn root_html_fixed_px_implicit_row_list_rejects_invalid_values_without_implicit_rows() {
-    for auto_rows in [
-        vec![GridTrackSize::LengthPx(-1.0)],
-        vec![GridTrackSize::LengthPx(f32::NAN)],
-        vec![GridTrackSize::LengthPx(f32::INFINITY)],
-    ] {
-        let input = root_html_implicit_row_list_grid(100.0, &[20.0, 20.0], auto_rows);
-        let error = TaffyLayoutEngine
-            .compute(&input)
-            .expect_err("invalid auto-row lists must fail even when no implicit row is needed");
-        assert!(matches!(
-            error,
-            LayoutError::InvalidGridTrack {
-                property: "grid-auto-rows",
-                ..
-            }
-        ));
-    }
-}
-
-#[test]
 fn root_html_fixed_px_implicit_row_list_checks_list_limit_without_implicit_rows() {
     let auto_rows = vec![GridTrackSize::LengthPx(1.0); crate::grid::GRID_MAX_TRACKS + 1];
     let input = root_html_implicit_row_list_grid(100.0, &[20.0, 20.0], auto_rows);
@@ -290,24 +230,5 @@ fn root_html_fixed_px_implicit_row_list_checks_list_limit_without_implicit_rows(
             maximum,
             ..
         } if count == crate::grid::GRID_MAX_TRACKS + 1 && maximum == crate::grid::GRID_MAX_TRACKS
-    ));
-}
-
-#[test]
-fn root_html_fixed_px_implicit_row_list_checks_resource_limit_before_expansion() {
-    let mut input = sparse_grid(1, 1, crate::grid::GRID_MAX_TRACKS + 1);
-    for node in input.nodes.iter_mut().skip(1) {
-        node.style.display = LayoutDisplay::Block;
-    }
-    let container = input.grid_containers.get_mut(&id(1)).unwrap();
-    container.auto_rows = GridAutoRows::TrackList(vec![
-        GridTrackSize::LengthPx(15.0),
-        GridTrackSize::LengthPx(25.0),
-    ]);
-    container.placement_mode = GridPlacementMode::RootHtmlImplicitRowsV1;
-
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(LayoutError::GridImplicitTrackRequired(node)) if node == id(1)
     ));
 }

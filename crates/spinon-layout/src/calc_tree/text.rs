@@ -7,8 +7,8 @@ use spinon_text_layout::{
 use taffy::{AvailableSpace, NodeId as TaffyNodeId, Size};
 
 use crate::{
-    GridPlacementMode, LayoutError, LayoutInput, LayoutIntrinsicMeasurementSource,
-    LayoutTextFlowSegment, LayoutTextSnapshot, TextParagraphInput,
+    LayoutError, LayoutInput, LayoutIntrinsicMeasurementSource, LayoutTextFlowSegment,
+    LayoutTextSnapshot, TextParagraphInput,
 };
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 use crate::{LayoutGridItemIntrinsicInput, LayoutGridItemIntrinsicSource, LayoutInputRevision};
@@ -153,16 +153,6 @@ impl CalcLayoutTree {
                 .and_then(|by_width| measured_at(by_width, content_width));
             let snapshot = match measured {
                 Some(snapshot) => snapshot.clone(),
-                None if is_root_html_direct_text_aspect_ratio_item(input, paragraph.node) => {
-                    let engine = self
-                        .text_layout_engine
-                        .as_ref()
-                        .ok_or(LayoutError::MissingTextLayoutEngine(paragraph.node))?;
-                    engine
-                        .borrow_mut()
-                        .layout_paragraph(paragraph, content_width)
-                        .map_err(LayoutError::TextLayout)?
-                }
                 None => return Err(LayoutError::TextLayoutWidthMismatch(paragraph.node)),
             };
             // 상자가 문단보다 낮으면 글자는 상자 밖으로 넘친다. 문단의 줄 배치는 바꾸지 않는다.
@@ -427,21 +417,6 @@ impl CalcLayoutTree {
             .insert(node_id, sizes.clone());
         Ok(sizes)
     }
-}
-
-fn is_root_html_direct_text_aspect_ratio_item(
-    input: &LayoutInput,
-    item: spinon_core::NodeId,
-) -> bool {
-    input.nodes().iter().any(|container| {
-        container.children.contains(&item)
-            && input
-                .grid_containers
-                .get(&container.id)
-                .is_some_and(|grid| {
-                    grid.placement_mode == GridPlacementMode::RootHtmlDirectTextAspectRatioV1
-                })
-    })
 }
 
 /// 최종 너비에서 잰 문단을 찾는다. 안쪽 여백이 소수이면 빼는 순서에 따라 끝자리가

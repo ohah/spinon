@@ -239,31 +239,3 @@ fn image_edges_match_grid_empty_hidden_and_fractional_chrome_frames() {
         }
     }
 }
-
-#[test]
-fn image_edges_do_not_relax_grid_sibling_or_container_constraints() {
-    for (anchor, replacement) in [
-        (
-            "<div class=\"label\">",
-            "<div class=\"label\" style=\"padding:6px\">",
-        ),
-        (
-            "<div class=\"label\">",
-            "<div class=\"label\" style=\"border:4px solid blue\">",
-        ),
-        ("display:grid;", "display:grid;padding:6px;"),
-        ("<img src=", "<img style=\"margin-left:5px\" src="),
-        ("<img src=", "<img style=\"padding:10%\" src="),
-    ] {
-        let source = GRID.replacen(anchor, replacement, 1);
-        assert_ne!(source, GRID);
-        let layout = render(&source);
-        assert_eq!(
-            layout.state,
-            crate::RuntimeLayoutState::Failed,
-            "{replacement}"
-        );
-        assert!(layout.completed.is_none());
-        assert!(layout.error.is_some());
-    }
-}

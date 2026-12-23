@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; align-items:flex-start; gap:8px; width:304px; background-color:white; margin-bottom:12px; }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; gap:8px; width:304px; background-color:white; margin-bottom:12px; }
+    .card { box-sizing:border-box; display:block; font-family:sans-serif; font-size:16px; font-weight:400; line-height:24px; text-align:start; color:#142a46; padding:0; background-color:#a7d6ff; }
+    .cell { box-sizing:border-box; background-color:#a7d6ff; }
+    .part { box-sizing:border-box; background-color:#90dbc7; }
+    .mark { box-sizing:border-box; background-color:#ffad52; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="row" id="videos"><div class="cell" id="first" style="width:144px;aspect-ratio:16 / 9"></div><div class="part" style="flex:1;aspect-ratio:2"></div><div class="mark" style="height:48px;aspect-ratio:1"></div></div>
+  <div class="grid" id="photos"><div class="cell" style="aspect-ratio:1"></div><div class="part" style="aspect-ratio:3 / 2"></div><div class="mark" style="aspect-ratio:1;align-self:end;height:32px"></div><div class="cell" style="aspect-ratio:1 / 2;grid-row:span 2"></div><div class="part" style="grid-column:span 2;aspect-ratio:4"></div><div class="mark" style="aspect-ratio:2"></div></div>
+  <div class="row" id="limits"><div class="part" style="width:100%;max-width:96px;aspect-ratio:3"></div><div class="mark" style="width:20px;min-height:48px;aspect-ratio:1 / 2"></div><div class="cell" style="width:72px;max-height:40px;aspect-ratio:1"></div><div class="part" style="height:20px;min-width:56px;aspect-ratio:1"></div></div>
+  <div class="row" id="contents"><div class="cell" style="width:72px;aspect-ratio:4"><div class="mark" style="width:24px;height:36px"></div></div><div class="part" style="width:72px;aspect-ratio:3;overflow:hidden"><div class="mark" style="width:24px;height:36px"></div></div><div class="cell" style="width:56px;aspect-ratio:1"><div class="mark" style="width:50%;height:50%"></div></div></div>
+  <div class="row" id="boxes"><div class="cell" style="width:80px;padding:8px;aspect-ratio:2"><div class="mark" style="height:100%"></div></div><div class="part" style="width:80px;padding:8px;aspect-ratio:auto 2"><div class="mark" style="height:100%"></div></div><div class="cell" style="box-sizing:content-box;width:48px;padding:4px 8px;aspect-ratio:1"></div></div>
+  <div class="row" id="images" style="height:48px"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg==" style="display:block;width:48px;aspect-ratio:1"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg==" style="display:block;width:48px;aspect-ratio:auto 1"><div class="part" style="height:32px"><div class="mark" style="height:100%;aspect-ratio:3 / 2"></div></div><div class="cell" style="align-self:stretch;aspect-ratio:1"></div></div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

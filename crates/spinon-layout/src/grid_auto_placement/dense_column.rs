@@ -17,7 +17,6 @@ use crate::{
 enum AutoTrackExpansionMode {
     Unsupported,
     FixedPxList,
-    RootHtmlColumnFlow,
     TemplateAreaImplicit,
     PositiveNamedLineImplicit,
     Intrinsic,
@@ -39,10 +38,8 @@ pub(crate) fn normalize_dense_grid_container(
     validate_count(node, "grid-template-columns", container.columns.len())?;
     validate_count(node, "grid-template-rows", container.rows.len())?;
 
-    if matches!(
-        container.placement_mode,
-        crate::GridPlacementMode::TrackSizing | crate::GridPlacementMode::RootHtmlAutoRepeatV1
-    ) && (container.columns_auto_repeat.is_some() || container.rows_auto_repeat.is_some())
+    if container.placement_mode == crate::GridPlacementMode::TrackSizing
+        && (container.columns_auto_repeat.is_some() || container.rows_auto_repeat.is_some())
     {
         return normalize_auto_repeat_grid_items(input, hidden, container_node, container);
     }
@@ -446,7 +443,6 @@ pub(crate) fn normalize_dense_grid_container(
 
     let auto_track_mode = match container.placement_mode {
         crate::GridPlacementMode::TrackSizing => AutoTrackExpansionMode::Intrinsic,
-        crate::GridPlacementMode::RootHtmlAutoRepeatV1 => AutoTrackExpansionMode::Unsupported,
         crate::GridPlacementMode::TemplateGridImplicitTracks
             if container.template_areas.is_some() =>
         {
@@ -460,12 +456,6 @@ pub(crate) fn normalize_dense_grid_container(
             AutoTrackExpansionMode::PositiveNamedLineImplicit
         }
         crate::GridPlacementMode::TemplateGridSignedImplicitTracks => {
-            AutoTrackExpansionMode::FixedPxList
-        }
-        crate::GridPlacementMode::RootHtmlColumnFlowV1 => {
-            AutoTrackExpansionMode::RootHtmlColumnFlow
-        }
-        crate::GridPlacementMode::RootHtmlDenseAutoPlacementV1 => {
             AutoTrackExpansionMode::FixedPxList
         }
         _ => AutoTrackExpansionMode::Unsupported,
@@ -760,15 +750,6 @@ fn expand_tracks(
                     | AutoTrackExpansionMode::PositiveNamedLineImplicit => tracks
                         .iter()
                         .all(|track| matches!(track, GridTrackSize::LengthPx(_))),
-                    AutoTrackExpansionMode::RootHtmlColumnFlow => tracks.iter().all(|track| {
-                        matches!(
-                            track,
-                            GridTrackSize::LengthPx(value)
-                                | GridTrackSize::Percentage(value)
-                                | GridTrackSize::Fraction(value)
-                                if value.is_finite() && *value >= 0.0
-                        ) || matches!(track, GridTrackSize::Calc(_))
-                    }),
                     AutoTrackExpansionMode::TemplateAreaImplicit
                     | AutoTrackExpansionMode::Intrinsic => true,
                 } =>

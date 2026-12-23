@@ -1,11 +1,9 @@
 use super::super::{CssViewport, compute_runtime_root_html_text_paint_cascade_with_stylesheets};
 use super::view_for_inline_style;
-use crate::{
-    ComputedCssGridTrackBreadth, ComputedCssGridTrackSize, ComputedCssMath, CssCascadeError,
-};
+use crate::{ComputedCssGridTrackBreadth, ComputedCssGridTrackSize, ComputedCssMath};
 
 #[test]
-fn root_html_minmax_calc_minimum_preserves_only_fixed_typed_expressions() {
+fn root_html_minmax_calc_minimum_preserves_typed_expressions() {
     for (style, property, expected_length) in [
         (
             "display:grid;width:max-content;height:10px;grid-template-columns:minmax(calc(200% + 4px),max-content);grid-template-rows:10px",
@@ -52,34 +50,6 @@ fn root_html_minmax_calc_minimum_preserves_only_fixed_typed_expressions() {
                 ]
             ),
             "{property} typed minimum: {tracks:?}"
-        );
-    }
-}
-
-#[test]
-fn root_html_minmax_calc_minimum_rejects_adjacent_values_and_calc_maxima() {
-    for style in [
-        "display:grid;width:10px;height:10px;grid-template-columns:minmax(calc(200% + 5px),max-content);grid-template-rows:10px",
-        "display:grid;width:10px;height:10px;grid-template-columns:minmax(0px,calc(200% + 4px));grid-template-rows:10px",
-    ] {
-        let (view, root) = view_for_inline_style(style);
-        let error = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
-            &view,
-            &[],
-            CssViewport::C04_FIXTURE,
-            Default::default(),
-        )
-        .expect_err("adjacent calc values and calc maxima must stay unsupported");
-        assert!(
-            matches!(
-                error,
-                CssCascadeError::UnsupportedComputedGridValue {
-                    node,
-                    property: "grid-template-columns",
-                    ..
-                } if node == root
-            ),
-            "rejected Root HTML minmax calc: {error:?}"
         );
     }
 }
@@ -149,51 +119,5 @@ fn root_html_minmax_calc_subtraction_preserves_the_exact_axis_ast() {
             panic!("{property} calc minimum should remain typed: {tracks:?}");
         };
         assert_eq!(expression, &expected, "{property} canonical AST");
-    }
-}
-
-#[test]
-fn root_html_minmax_calc_subtraction_rejects_adjacent_values_and_wrong_axis_constants() {
-    for (style, property) in [
-        (
-            "display:grid;width:10px;height:10px;grid-template-columns:minmax(calc(200% - 5px),max-content);grid-template-rows:10px",
-            "grid-template-columns",
-        ),
-        (
-            "display:grid;width:10px;height:10px;grid-template-columns:minmax(calc(200% - 2px),max-content);grid-template-rows:10px",
-            "grid-template-columns",
-        ),
-        (
-            "display:grid;width:10px;height:10px;grid-template-columns:10px;grid-template-rows:minmax(calc(200% - 4px),max-content)",
-            "grid-template-rows",
-        ),
-        (
-            "display:grid;width:10px;height:10px;grid-template-columns:10px;grid-template-rows:minmax(calc(20px - 21%),max-content)",
-            "grid-template-rows",
-        ),
-        (
-            "display:grid;width:10px;height:10px;grid-template-columns:minmax(0px,calc(200% - 4px));grid-template-rows:10px",
-            "grid-template-columns",
-        ),
-    ] {
-        let (view, root) = view_for_inline_style(style);
-        let error = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
-            &view,
-            &[],
-            CssViewport::C04_FIXTURE,
-            Default::default(),
-        )
-        .expect_err("nearby subtraction and calc maximum must stay unsupported");
-        assert!(
-            matches!(
-                error,
-                CssCascadeError::UnsupportedComputedGridValue {
-                    node,
-                    property: actual_property,
-                    ..
-                } if node == root && actual_property == property
-            ),
-            "rejected {property} minmax calc: {error:?}"
-        );
     }
 }

@@ -1,9 +1,5 @@
 use super::RuntimeSession;
 use spinon_core::{AttributeName, HostNodeKind};
-use spinon_layout::{
-    LayoutGridTrackSizingAxis, LayoutGridTrackSizingContributionKind,
-    LayoutGridTrackSizingStageKind,
-};
 use spinon_style::{
     ComputedCssGridTrackBreadth, ComputedCssGridTrackSize, ComputedCssMath, CssColorScheme,
     CssMediaEnvironment,
@@ -85,7 +81,7 @@ fn parsed_root_html_minmax_calc_minimum_matches_all_four_fixed_scenes() {
 fn parsed_root_html_minmax_calc_minimum_rejects_and_recovers_in_the_same_session() {
     let source = SOURCE.replace(
         "</head>",
-        "<style>@media (prefers-color-scheme: dark) { #cyclic-minmax-calc-min-column { grid-template-columns: minmax(calc(200% + 5px), max-content) !important; } }</style></head>",
+        "<style>@media (prefers-color-scheme: dark) { #cyclic-minmax-calc-min-column { justify-items: baseline !important; } }</style></head>",
     );
     assert_ne!(
         source, SOURCE,
@@ -105,12 +101,12 @@ fn parsed_root_html_minmax_calc_minimum_rejects_and_recovers_in_the_same_session
     media.color_scheme = CssColorScheme::Dark;
     session
         .set_root_html_environment(1280.0, 633.0, 1.0, media)
-        .expect("calc 상수가 바뀐 거부 revision을 적용해야 한다");
+        .expect("지원하지 않는 정렬로 바꾼 revision을 적용해야 한다");
     let rejected = session.wait_for_layout_snapshot(Duration::from_secs(5));
     assert_eq!(
         rejected.state,
         crate::session::RuntimeLayoutState::Failed,
-        "잘못된 calc는 실패해야 한다: {:?}",
+        "지원하지 않는 정렬은 실패해야 한다: {:?}",
         rejected.error
     );
     assert!(
@@ -192,7 +188,6 @@ fn assert_ready_matches_expected(
             scene.payload_frame,
             scene.payload_id,
         );
-        assert_used_tracks_and_calc_passes(completed, &node_ids, scene);
     }
 
     let grids = cascade_completed.roots[0]
@@ -234,116 +229,6 @@ fn assert_ready_matches_expected(
             scene.root_id
         );
     }
-}
-
-fn assert_used_tracks_and_calc_passes(
-    completed: &crate::session::RuntimeLayoutCompleted,
-    node_ids: &BTreeMap<String, u64>,
-    scene: &Scene,
-) {
-    let diagnostics = completed
-        .grid_track_sizing_diagnostics
-        .as_ref()
-        .expect("fixture feature should expose track-sizing diagnostics");
-    assert_eq!(diagnostics.traces.len(), SCENES.len());
-    let node_id = node_ids
-        .get(scene.root_id)
-        .unwrap_or_else(|| panic!("{} parsed DOM node exists", scene.root_id));
-    let trace = diagnostics
-        .traces
-        .iter()
-        .find(|trace| trace.node.get() == *node_id)
-        .unwrap_or_else(|| panic!("{} track-sizing trace exists", scene.root_id));
-
-    let expected_columns = if scene.calc_in_columns { 24.0 } else { 10.0 };
-    let expected_rows = if scene.calc_in_columns { 10.0 } else { 22.0 };
-    assert_resolved_axis(
-        &trace.used_columns,
-        expected_columns,
-        scene.root_id,
-        "columns",
-    );
-    assert_resolved_axis(&trace.used_rows, expected_rows, scene.root_id, "rows");
-
-    let calc_axis = if scene.calc_in_columns {
-        LayoutGridTrackSizingAxis::Columns
-    } else {
-        LayoutGridTrackSizingAxis::Rows
-    };
-    let mut passes = trace
-        .passes
-        .iter()
-        .filter(|pass| pass.axis == calc_axis)
-        .collect::<Vec<_>>();
-    passes.sort_by_key(|pass| pass.sequence);
-    assert!(
-        !passes.is_empty(),
-        "{} calc-axis trace exists",
-        scene.root_id
-    );
-    let final_pass = *passes.last().unwrap();
-    let intrinsic_complete = final_pass
-        .stages
-        .iter()
-        .find(|stage| stage.stage == LayoutGridTrackSizingStageKind::IntrinsicSizingComplete)
-        .unwrap_or_else(|| panic!("{} intrinsic sizing stage is traced", scene.root_id));
-    let final_track = intrinsic_complete
-        .tracks
-        .iter()
-        .find(|track| !track.is_gutter)
-        .unwrap_or_else(|| panic!("{} explicit calc track is traced", scene.root_id));
-    let expected_calc_track = if scene.calc_in_columns { 24.0 } else { 22.0 };
-    assert_eq!(
-        final_track.base_size, expected_calc_track,
-        "{} intrinsic-complete track",
-        scene.root_id
-    );
-
-    for kind in [
-        LayoutGridTrackSizingContributionKind::MinContent,
-        LayoutGridTrackSizingContributionKind::MaxContent,
-    ] {
-        let contribution = final_pass
-            .contributions
-            .iter()
-            .find(|contribution| contribution.kind == kind)
-            .unwrap_or_else(|| panic!("{} {kind:?} contribution is traced", scene.root_id));
-        assert_eq!(
-            contribution.item.get(),
-            *node_ids.get(scene.item_id).unwrap()
-        );
-        assert_eq!(contribution.span, 1);
-        assert_eq!(contribution.value, 10.0);
-    }
-}
-
-fn assert_resolved_axis(
-    axis: &spinon_layout::LayoutGridTrackSizingResolvedAxis,
-    expected_size: f32,
-    scene: &str,
-    axis_name: &str,
-) {
-    assert_eq!(
-        axis.used_track_list,
-        format!("{expected_size}px"),
-        "{scene} {axis_name} final used track"
-    );
-    assert_eq!(
-        axis.explicit_track_count, 1,
-        "{scene} {axis_name} explicit tracks"
-    );
-    assert_eq!(
-        axis.negative_implicit_track_count, 0,
-        "{scene} {axis_name} negative implicit tracks"
-    );
-    assert_eq!(
-        axis.positive_implicit_track_count, 0,
-        "{scene} {axis_name} positive implicit tracks"
-    );
-    assert!(
-        axis.collapsed_track_indices.is_empty(),
-        "{scene} {axis_name} collapsed tracks"
-    );
 }
 
 fn node_ids_by_html_id(session: &RuntimeSession) -> BTreeMap<String, u64> {

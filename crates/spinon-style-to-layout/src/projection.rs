@@ -1540,31 +1540,6 @@ fn compute_layout_from_styles_with_text_and_grid_options(
         };
         container.track_sizing_trace_enabled = true;
     }
-    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    for element in computed_styles.elements.iter() {
-        if !style_values::root_html_minmax_calc_minimum_candidate(element) {
-            continue;
-        }
-        let Some(container) = projected.grid_containers.get_mut(&element.node_id) else {
-            return Err(StyleLayoutError::SnapshotMismatch {
-                field: "C11.4 minmax calc minimum trace container",
-            });
-        };
-        container.track_sizing_trace_enabled = true;
-    }
-    let mut root_html_calc_intrinsic_nodes = computed_styles
-        .elements
-        .iter()
-        .filter(|element| style_values::root_html_fit_content_calc_intrinsic_scene(element))
-        .map(|element| element.node_id)
-        .collect::<BTreeSet<_>>();
-    root_html_calc_intrinsic_nodes.extend(
-        computed_styles
-            .elements
-            .iter()
-            .filter(|element| style_values::root_html_minmax_calc_minimum_intrinsic_scene(element))
-            .map(|element| element.node_id),
-    );
     let paragraphs = text_profile
         .filter(|_| {
             options.allow_root_html_default_grid_text_items
@@ -1581,7 +1556,6 @@ fn compute_layout_from_styles_with_text_and_grid_options(
                 == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1,
             allow_c11_4_nested_grid_two_axis_intrinsics: options
                 .allow_c11_4_nested_grid_two_axis_intrinsics,
-            root_html_calc_intrinsic_nodes: &root_html_calc_intrinsic_nodes,
             paragraphs,
         },
     )?;
@@ -1774,12 +1748,6 @@ fn compute_layout_from_styles_with_text_and_grid_options(
         }
         (None, None) => TaffyLayoutEngine.compute(&input)?,
     };
-    for index in projected.deferred_grid_ranges {
-        let element = &computed_styles.elements[index];
-        if let Some(frame) = layout.frames.get(&element.node_id) {
-            style_values::validate_measured_tracks(element, frame.width, frame.height)?;
-        }
-    }
     if matches!(
         computed_styles.profile,
         ComputedStyleProfile::RuntimeFlexLayoutV1
@@ -1841,7 +1809,6 @@ fn is_c11_3_3_fit_content_area_cap_root(
 struct IntrinsicInputs<'a> {
     allow_root_grid_intrinsic_content: bool,
     allow_c11_4_nested_grid_two_axis_intrinsics: bool,
-    root_html_calc_intrinsic_nodes: &'a BTreeSet<NodeId>,
     paragraphs: Option<&'a BTreeMap<NodeId, ParagraphStyle>>,
 }
 
@@ -1855,7 +1822,6 @@ fn validate_intrinsic_inputs(
     let IntrinsicInputs {
         allow_root_grid_intrinsic_content,
         allow_c11_4_nested_grid_two_axis_intrinsics,
-        root_html_calc_intrinsic_nodes,
         paragraphs,
     } = inputs;
     let expected_source = LayoutSourceRevision::HostDocument {
@@ -1923,8 +1889,8 @@ fn validate_intrinsic_inputs(
                 | spinon_layout::LayoutDimension::MaxContent
                 | spinon_layout::LayoutDimension::FitContent
         );
-        // C11.4 track sizing과 정확히 admission된 Root HTML calc 장면만
-        // Grid의 inline intrinsic width를 허용한다. 다른 profile은 fail-closed다.
+        // C11.4 track sizing만 Grid의 inline intrinsic width를 허용한다.
+        // 다른 profile은 fail-closed다.
         let c11_4_grid_intrinsic_width = allow_root_grid_intrinsic_content
             && style.display == spinon_layout::LayoutDisplay::Grid
             && matches!(
@@ -1938,11 +1904,8 @@ fn validate_intrinsic_inputs(
                     | spinon_layout::LayoutDimension::MaxContent
                     | spinon_layout::LayoutDimension::FitContent
             );
-        let root_html_calc_intrinsic_grid = root_html_calc_intrinsic_nodes.contains(&node.id())
-            && (style.width == spinon_layout::LayoutDimension::MaxContent
-                || style.height == spinon_layout::LayoutDimension::MaxContent);
-        let root_grid_max_content = (allow_root_grid_intrinsic_content && handle == root
-            || root_html_calc_intrinsic_grid)
+        let root_grid_max_content = allow_root_grid_intrinsic_content
+            && handle == root
             && style.display == spinon_layout::LayoutDisplay::Grid
             && (style.width == spinon_layout::LayoutDimension::MaxContent
                 || style.height == spinon_layout::LayoutDimension::MaxContent)

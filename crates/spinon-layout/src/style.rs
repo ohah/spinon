@@ -330,6 +330,15 @@ pub struct LayoutGap {
     pub column: LayoutLengthPercentage,
 }
 
+/// CSS `aspect-ratio`로 지정한 선호 비율입니다. 두 값은 유한한 양수여야 합니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LayoutPreferredRatio {
+    pub width: f32,
+    pub height: f32,
+    /// `auto <ratio>`는 `box-sizing`과 상관없이 내용 상자의 비율을 정합니다.
+    pub is_content_box: bool,
+}
+
 /// 이 초기 내부 계약이 표현하는 제한된 Flex 스타일입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LayoutStyle {
@@ -347,8 +356,10 @@ pub struct LayoutStyle {
     pub min_height: LayoutDimension,
     /// `auto`는 CSS `none`처럼 제한이 없음을 뜻합니다.
     pub max_height: LayoutDimension,
-    /// 선호 비율 `width / height`; 값은 유한한 양수여야 합니다.
+    /// 대체 요소의 선호 비율 `width / height`; 값은 유한한 양수여야 합니다.
     pub aspect_ratio: Option<f32>,
+    /// 대체 요소가 아닌 상자의 선호 비율입니다. `aspect_ratio`와 함께 지정하지 않습니다.
+    pub preferred_ratio: Option<LayoutPreferredRatio>,
     /// Flex/Grid item의 order-modified document order 값입니다. CSS 기본값은 0입니다.
     pub order: i32,
     pub flex_basis: LayoutDimension,
@@ -486,6 +497,7 @@ impl Default for LayoutStyle {
             min_height: LayoutDimension::Auto,
             max_height: LayoutDimension::Auto,
             aspect_ratio: None,
+            preferred_ratio: None,
             order: 0,
             flex_basis: LayoutDimension::Auto,
             flex_direction: FlexDirection::Column,

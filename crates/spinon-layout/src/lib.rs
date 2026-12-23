@@ -40,6 +40,8 @@ pub const MAX_LAYOUT_TREE_DEPTH: usize = 1_024;
 
 pub use css_math::{LayoutCalcId, LayoutCssMath, LayoutCssMathProperty, LayoutCssMathValue};
 pub use error::LayoutError;
+#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+pub use grid::LayoutGridTrackSizingFixturePhase;
 pub use grid::{
     GRID_MAX_TRACKS, GridAutoColumns, GridAutoFlow, GridAutoRepeat, GridAutoRepeatMode,
     GridAutoRows, GridAutoTrackSize, GridContainerInput, GridPlacementMode, GridTemplateAreaInput,
@@ -49,16 +51,6 @@ pub use grid::{
     LayoutGridTrackSizingMinimumContributionSource, LayoutGridTrackSizingPassTrace,
     LayoutGridTrackSizingResolvedAxis, LayoutGridTrackSizingStageKind,
     LayoutGridTrackSizingStageTrace, LayoutGridTrackSizingTrace, LayoutGridTrackSizingTrackState,
-};
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-pub use grid::{
-    LayoutGridTrackSizingAttemptFailureTrace, LayoutGridTrackSizingFixturePhase,
-    LayoutGridTrackSizingPhaseContributionTrace, LayoutGridTrackSizingPhaseReplayTrace,
-    LayoutGridTrackSizingPhaseTrackTrace, LayoutGridTrackSizingResidualAllocationRowTrace,
-    LayoutGridTrackSizingResidualAllocationTrace,
-    LayoutGridTrackSizingResidualRestorationStepTrace,
-    LayoutGridTrackSizingResidualRestorationTrace, LayoutGridTrackSizingRowNormalizationTrace,
-    LayoutGridTrackSizingShareStepTrace, with_c11_phase_replay_capture,
 };
 pub use grid_placement::{GridItemInput, GridPlacementInput};
 pub use host_document::HostTextStyleProfile;
@@ -83,8 +75,8 @@ pub use style::{
     AlignmentSafety, ContentAlignmentPosition, FlexDirection, FlexWrap, ItemAlignmentPosition,
     JustifyContentPosition, LayoutAlignContent, LayoutAlignItems, LayoutAlignSelf, LayoutBorder,
     LayoutBoxSizing, LayoutDimension, LayoutDisplay, LayoutEdges, LayoutGap, LayoutJustifyContent,
-    LayoutLengthPercentage, LayoutOverflow, LayoutPosition, LayoutPositioning, LayoutStyle,
-    TextDirection, Viewport,
+    LayoutLengthPercentage, LayoutOverflow, LayoutPosition, LayoutPositioning,
+    LayoutPreferredRatio, LayoutStyle, TextDirection, Viewport,
 };
 pub(crate) use text_flow::{TextFlowInput, TextFlowItem, TextParagraphInput};
 
@@ -440,6 +432,16 @@ fn validate_style(node: &LayoutNode) -> Result<(), LayoutError> {
             field: "aspect_ratio",
         });
     }
+    if node.style.preferred_ratio.is_some_and(|ratio| {
+        [ratio.width, ratio.height]
+            .iter()
+            .any(|value| !value.is_finite() || *value <= 0.0)
+    }) {
+        return Err(LayoutError::InvalidStyle {
+            node: node.id,
+            field: "preferred_ratio",
+        });
+    }
     for (field, value) in [
         ("margin.top", node.style.margin.top),
         ("margin.right", node.style.margin.right),
@@ -688,6 +690,8 @@ mod grid_nested_intrinsic_tests;
 mod grid_nested_replaced_intrinsic_tests;
 #[cfg(test)]
 mod grid_non_replaced_ratio_content_tests;
+#[cfg(test)]
+mod grid_recorded_row_span_tests;
 #[cfg(test)]
 mod grid_root_html_fit_content_auto_rows_tests;
 #[cfg(test)]

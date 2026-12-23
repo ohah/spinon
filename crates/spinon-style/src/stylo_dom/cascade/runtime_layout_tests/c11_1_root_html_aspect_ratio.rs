@@ -4,7 +4,7 @@ use super::super::{
     first_unsupported_runtime_root_html_text_paint_inline_property,
 };
 use super::view_for_inline_style;
-use crate::{ComputedAspectRatioSizingBox, ComputedStyleProfile, CssCascadeError};
+use crate::{ComputedAspectRatioSizingBox, ComputedStyleProfile};
 
 #[test]
 fn aspect_ratio_is_typed_only_for_the_root_html_text_profile() {
@@ -100,18 +100,35 @@ fn positive_numeric_aspect_ratio_values_keep_their_typed_ratio_in_the_default_pr
 }
 
 #[test]
-fn auto_numeric_aspect_ratio_stays_rejected_for_the_default_profile() {
-    let (view, _) = view_for_inline_style("display:block;aspect-ratio:auto 2 / 1");
-    let error = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
-        &view,
-        &[],
-        CssViewport::C04_FIXTURE,
-        Default::default(),
-    )
-    .expect_err("auto <ratio> is outside this fixed numeric slice");
+fn auto_numeric_aspect_ratio_uses_the_content_box_in_the_default_profile() {
+    let ratio = |value: &str| {
+        let (view, node) = view_for_inline_style(&format!("display:block;aspect-ratio:{value}"));
+        let snapshot = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+            &view,
+            &[],
+            CssViewport::C04_FIXTURE,
+            Default::default(),
+        )
+        .unwrap();
+        let element = snapshot
+            .elements
+            .iter()
+            .find(|element| element.node_id == node)
+            .unwrap();
+        (
+            element.properties["aspect-ratio"].clone(),
+            element.layout_aspect_ratio,
+        )
+    };
 
-    assert!(matches!(
-        error,
-        CssCascadeError::UnsupportedComputedAspectRatio { .. }
-    ));
+    let (serialized, layout) = ratio("auto 2 / 1");
+    assert_eq!(serialized, "auto 2 / 1");
+    let layout = layout.unwrap();
+    assert_eq!(layout.sizing_box, ComputedAspectRatioSizingBox::ContentBox);
+    assert_eq!((layout.numerator, layout.denominator), (2.0, 1.0));
+
+    // Chrome은 나눈 값이 f32에서 0이나 무한대가 되는 비율을 크기 계산에 쓰지 않는다.
+    for value in ["1e-30 / 1e30", "1e38 / 1e-10"] {
+        assert_eq!(ratio(value).1, None, "{value}");
+    }
 }

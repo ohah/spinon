@@ -276,7 +276,8 @@ fn fixed_minimum_flex_maximum_neighbors_size_auto_repeat_on_both_axes() {
 const FLEXIBLE_TRACK_EXPANSION_EXPECTED_JSON: &str = include_str!(
     "../../../../spec/internal/evidence/c11-4-flex-stage-oracle-precomparison-2026-10-28/expected.json"
 );
-const FLEXIBLE_TRACK_EXPANSION_TOLERANCE: f32 = 1.0e-4;
+// Chrome처럼 `fr` 트랙의 크기를 1/64px 단위로 내리므로 계산식의 값과 그만큼 다를 수 있다.
+const FLEXIBLE_TRACK_EXPANSION_TOLERANCE: f32 = 1.0 / 64.0 + 1.0e-4;
 
 fn flexible_expansion_json_rational(value: &serde_json::Value, label: &str) -> f32 {
     let (numerator, denominator) = match value {

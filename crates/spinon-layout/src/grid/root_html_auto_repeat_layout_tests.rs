@@ -1,8 +1,8 @@
 use super::{grid_input, id};
 use crate::{
     GridAutoRepeat, GridAutoRepeatMode, GridPlacementMode, GridTrackMaxSizingFunction,
-    GridTrackMinSizingFunction, GridTrackSize, LayoutDimension, LayoutEngine, LayoutError,
-    LayoutGap, LayoutLengthPercentage, TaffyLayoutEngine,
+    GridTrackMinSizingFunction, GridTrackSize, LayoutDimension, LayoutEngine, LayoutGap,
+    LayoutLengthPercentage, TaffyLayoutEngine,
 };
 
 fn root_html_auto_repeat_input(
@@ -58,7 +58,7 @@ fn root_html_auto_repeat_input_with_minima(
     input.viewport.height = 24.0;
     let container = input.grid_containers.get_mut(&id(1)).unwrap();
     container.columns_auto_repeat = Some(repeat);
-    container.placement_mode = GridPlacementMode::RootHtmlAutoRepeatV1;
+    container.placement_mode = GridPlacementMode::Css;
     for item in input.nodes.iter_mut().skip(1) {
         item.style.width = item_width;
         item.style.height = LayoutDimension::Fixed(10.0);
@@ -97,7 +97,7 @@ fn root_html_auto_repeat_rows_input(
     input.viewport.height = height;
     let container = input.grid_containers.get_mut(&id(1)).unwrap();
     container.rows_auto_repeat = Some(repeat);
-    container.placement_mode = GridPlacementMode::RootHtmlAutoRepeatV1;
+    container.placement_mode = GridPlacementMode::Css;
     for item in input.nodes.iter_mut().skip(1) {
         item.style.width = LayoutDimension::Fixed(10.0);
         item.style.height = LayoutDimension::Fixed(10.0);
@@ -229,49 +229,4 @@ fn percentage_auto_fit_and_over_one_hundred_percent_track_keep_used_sizes() {
     );
     let output = TaffyLayoutEngine.compute(&input).unwrap();
     assert!((output.frames[&id(2)].width - 240.0).abs() <= 0.02);
-}
-
-#[test]
-fn percentage_minimum_rejects_unsupported_maximum_and_indefinite_axis() {
-    let mut input = root_html_auto_repeat_input_with_minima(
-        &[GridTrackMinSizingFunction::Percentage(0.1)],
-        GridAutoRepeatMode::AutoFill,
-        200.0,
-        5.0,
-        1,
-        LayoutDimension::Fixed(10.0),
-    );
-    input.grid_containers.get_mut(&id(1)).unwrap().columns[0] = GridTrackSize::MinMax {
-        min: GridTrackMinSizingFunction::Percentage(0.1),
-        max: GridTrackMaxSizingFunction::Auto,
-    };
-    assert!(TaffyLayoutEngine.compute(&input).is_err());
-
-    let mut input = root_html_auto_repeat_input_with_minima(
-        &[GridTrackMinSizingFunction::Percentage(0.1)],
-        GridAutoRepeatMode::AutoFill,
-        200.0,
-        5.0,
-        1,
-        LayoutDimension::Fixed(10.0),
-    );
-    input.nodes[0].style.width = LayoutDimension::Auto;
-    assert!(TaffyLayoutEngine.compute(&input).is_err());
-}
-
-#[test]
-fn over_limit_zero_minimum_rejects_before_producing_layout_output() {
-    let input = root_html_auto_repeat_input(
-        &[0.0],
-        GridAutoRepeatMode::AutoFill,
-        10_001.0,
-        0.0,
-        0,
-        LayoutDimension::Fixed(0.0),
-    );
-
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(LayoutError::GridTrackExpansionOverflow(node)) if node == id(1)
-    ));
 }

@@ -142,7 +142,7 @@ pub(super) fn input_with_tracks(
                 rows: vec![GridTrackSize::LengthPx(10.0)],
                 auto_flow: GridAutoFlow::Row,
                 auto_rows: GridAutoRows::TrackList(tracks),
-                placement_mode: GridPlacementMode::RootHtmlFitContentAutoRowsV1,
+                placement_mode: GridPlacementMode::Css,
                 track_sizing_trace_enabled: true,
                 ..GridContainerInput::default()
             },
@@ -326,114 +326,4 @@ fn fit_content_cap_keeps_track_bounded_while_payload_overflows_the_grid() {
             );
         }
     }
-}
-
-#[test]
-fn four_member_intrinsic_track_lists_reject_nearby_types_counts_and_other_profiles() {
-    let cap = GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(20.0));
-    for tracks in [
-        vec![cap, GridTrackSize::MinContent, GridTrackSize::MaxContent],
-        vec![
-            cap,
-            GridTrackSize::MinContent,
-            GridTrackSize::Auto,
-            GridTrackSize::Auto,
-        ],
-        vec![
-            cap,
-            GridTrackSize::MinContent,
-            GridTrackSize::MinContent,
-            GridTrackSize::Auto,
-        ],
-        vec![
-            cap,
-            GridTrackSize::MaxContent,
-            GridTrackSize::MaxContent,
-            GridTrackSize::Auto,
-        ],
-        vec![
-            cap,
-            GridTrackSize::MinContent,
-            GridTrackSize::MaxContent,
-            GridTrackSize::Auto,
-            GridTrackSize::LengthPx(8.0),
-        ],
-        vec![
-            GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(-1.0)),
-            GridTrackSize::MinContent,
-            GridTrackSize::MaxContent,
-            GridTrackSize::Auto,
-        ],
-        vec![
-            GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(f32::INFINITY)),
-            GridTrackSize::MinContent,
-            GridTrackSize::MaxContent,
-            GridTrackSize::Auto,
-        ],
-        vec![
-            GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(f32::NAN)),
-            GridTrackSize::MinContent,
-            GridTrackSize::MaxContent,
-            GridTrackSize::Auto,
-        ],
-    ] {
-        let input = input_with_tracks(tracks, &PAYLOAD_HEIGHTS, LayoutAlignContent::FlexStart);
-        assert!(TaffyLayoutEngine.compute(&input).is_err());
-    }
-
-    let valid_tracks = ordered_tracks([0, 1, 2, 3], GridTrackLengthPercentage::LengthPx(20.0));
-    let unsupported_alignment = input_with_tracks(
-        valid_tracks.clone(),
-        &PAYLOAD_HEIGHTS,
-        LayoutAlignContent::Center,
-    );
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&unsupported_alignment),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle {
-            node,
-            property: "align-content",
-        }) if node == id(1)
-    ));
-
-    let too_few_rows = input_with_tracks(
-        valid_tracks.clone(),
-        &PAYLOAD_HEIGHTS[..4],
-        LayoutAlignContent::FlexStart,
-    );
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&too_few_rows),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle { node, .. }) if node == id(1)
-    ));
-
-    let too_many_rows = input_with_tracks(
-        valid_tracks.clone(),
-        &[20.0, 10.0, 12.0, 6.0, 20.0, 10.0],
-        LayoutAlignContent::FlexStart,
-    );
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&too_many_rows),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle { node, .. }) if node == id(1)
-    ));
-
-    let legacy_three_member_with_six_items = input_with_tracks(
-        vec![cap, GridTrackSize::MinContent, GridTrackSize::Auto],
-        &PAYLOAD_HEIGHTS,
-        LayoutAlignContent::FlexStart,
-    );
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&legacy_three_member_with_six_items),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle { node, .. }) if node == id(1)
-    ));
-
-    let mut unrelated_profile = input_with_tracks(
-        valid_tracks,
-        &PAYLOAD_HEIGHTS,
-        LayoutAlignContent::FlexStart,
-    );
-    unrelated_profile
-        .grid_containers
-        .get_mut(&id(1))
-        .unwrap()
-        .placement_mode = GridPlacementMode::RootHtmlIntrinsicTrackSizingV1;
-    assert!(TaffyLayoutEngine.compute(&unrelated_profile).is_err());
 }

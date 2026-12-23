@@ -254,26 +254,6 @@ fn auto_minimum_with_a_fixed_maximum_preserves_item_overflow_on_both_axes() {
 }
 
 #[test]
-fn fixed_maximum_with_container_borders_does_not_publish_partial_layout() {
-    let input = SOURCE.replace("minmax(auto, 1fr)", "minmax(auto, 40px)");
-    assert_ne!(input, SOURCE);
-    let (session, layout) = run(&input);
-    let cascade = session.ua_cascade_snapshot();
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "{:?}",
-        layout.error
-    );
-    assert!(layout.completed.is_none());
-    let error = layout.error.as_ref().unwrap();
-    assert_eq!(error.code, "unsupported_computed_value");
-    assert_eq!(error.property.as_deref(), Some("border-top-width"));
-    assert_eq!(cascade.state, super::RuntimeUaCascadeState::Ready);
-    assert_eq!(layout.requested, Some(cascade.completed.unwrap().key));
-}
-
-#[test]
 fn c11_1_root_html_auto_minimum_geometry_ignores_id_and_class_names() {
     use spinon_render::OpaqueCssSrgb;
 

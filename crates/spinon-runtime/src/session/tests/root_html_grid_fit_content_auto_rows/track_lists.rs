@@ -125,19 +125,13 @@ fn parsed_root_html_fit_content_auto_row_lists_preserve_order_and_render_repeate
     media.color_scheme = spinon_style::CssColorScheme::Dark;
     session
         .set_root_html_environment(1280.0, 633.0, 1.0, media)
-        .expect("dark environment should activate the unsupported list member");
-    let rejected = session.wait_for_layout_snapshot(Duration::from_secs(5));
-    assert_eq!(rejected.state, crate::session::RuntimeLayoutState::Failed);
+        .expect("dark environment should replace the list");
+    let replaced = session.wait_for_layout_snapshot(Duration::from_secs(5));
     assert_eq!(
-        rejected
-            .error
-            .as_ref()
-            .and_then(|failure| failure.property.as_deref()),
-        Some("grid-auto-rows")
-    );
-    assert!(
-        rejected.completed.is_none(),
-        "an unsupported list member must not publish a partial layout or render snapshot"
+        replaced.state,
+        crate::session::RuntimeLayoutState::Ready,
+        "{:?}",
+        replaced.error
     );
 
     media.color_scheme = spinon_style::CssColorScheme::Light;
@@ -494,113 +488,4 @@ fn parsed_root_html_fit_content_auto_track_lists_match_rows_frames_and_typed_ord
             "{name}: computed serialization should preserve the complete authored pattern"
         );
     }
-}
-
-#[test]
-fn parsed_root_html_fit_content_auto_track_lists_fail_closed_and_recover_same_session() {
-    for (name, source) in [
-        (
-            "no fit-content member",
-            replace_once(
-                SOURCE_AUTO_LIST,
-                "grid-auto-rows: fit-content(20%) auto 8px;",
-                "grid-auto-rows: auto 8px;",
-            ),
-        ),
-        (
-            "unsupported intrinsic member",
-            replace_once(
-                SOURCE_AUTO_LIST,
-                "grid-auto-rows: fit-content(20%) auto 8px;",
-                "grid-auto-rows: fit-content(20%) auto min-content 8px;",
-            ),
-        ),
-    ] {
-        let (session, layout) = run(&source);
-        assert_eq!(
-            layout.state,
-            crate::session::RuntimeLayoutState::Failed,
-            "{name}: layout error={:?}; cascade error={:?}",
-            layout.error,
-            session.ua_cascade_snapshot().error
-        );
-        assert_eq!(
-            layout
-                .error
-                .as_ref()
-                .and_then(|failure| failure.property.as_deref()),
-            Some("grid-auto-rows"),
-            "{name}: failure should identify the unsupported track-list property"
-        );
-        assert!(layout.completed.is_none(), "{name}: failure must be atomic");
-    }
-
-    let (session, initial) = run(SOURCE_AUTO_LIST);
-    assert_eq!(initial.state, crate::session::RuntimeLayoutState::Ready);
-    assert!(initial.completed.is_some());
-    let grid_node_id = session
-        .ua_cascade_snapshot()
-        .completed
-        .expect("the initial supported list should compute")
-        .roots[0]
-        .styles
-        .elements
-        .iter()
-        .find(|style| style.grid_layout.is_some())
-        .expect("the fixture contains one Grid owner")
-        .node_id
-        .get();
-
-    let mut media = spinon_style::CssMediaEnvironment::MOBILE;
-    media.color_scheme = spinon_style::CssColorScheme::Dark;
-    session
-        .set_root_html_environment(1280.0, 633.0, 1.0, media)
-        .expect("dark environment should activate the invalid percentage calc member");
-    let rejected = session.wait_for_layout_snapshot(std::time::Duration::from_secs(5));
-    assert_eq!(rejected.state, crate::session::RuntimeLayoutState::Failed);
-    assert_eq!(
-        rejected
-            .error
-            .as_ref()
-            .and_then(|failure| failure.property.as_deref()),
-        Some("grid-auto-rows")
-    );
-    assert_eq!(
-        rejected.error.as_ref().and_then(|failure| failure.node_id),
-        Some(grid_node_id)
-    );
-    assert!(
-        rejected.completed.is_none(),
-        "invalid revision must publish no partial frames"
-    );
-
-    media.color_scheme = spinon_style::CssColorScheme::Light;
-    session
-        .set_root_html_environment(1280.0, 633.0, 1.0, media)
-        .expect("light environment should restore the supported track list");
-    let recovered = session.wait_for_layout_snapshot(std::time::Duration::from_secs(5));
-    assert_eq!(
-        recovered.state,
-        crate::session::RuntimeLayoutState::Ready,
-        "same-session recovery should succeed: {:?}",
-        recovered.error
-    );
-    let completed = recovered
-        .completed
-        .as_ref()
-        .expect("recovery should publish a complete layout");
-    let scene = completed
-        .render_snapshot
-        .as_ref()
-        .expect("recovery should publish its render snapshot");
-    assert_frame(
-        frame_for_paint(scene, spinon_render::OpaqueCssSrgb::new(245, 158, 11)),
-        [0.0, 60.0, 40.0, 6.0],
-        "recovered third nested payload",
-    );
-    let cascade = session
-        .ua_cascade_snapshot()
-        .completed
-        .expect("recovered revision should publish computed styles");
-    assert_eq!(completed.key, cascade.key);
 }

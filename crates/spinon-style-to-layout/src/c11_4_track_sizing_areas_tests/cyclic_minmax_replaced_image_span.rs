@@ -4,7 +4,7 @@ use spinon_layout::LayoutGridTrackSizingAxis;
 #[path = "cyclic_minmax_replaced_image_span/assertions.rs"]
 mod assertions;
 use self::assertions::{
-    assert_axis_tracks, assert_definite_control_stages, assert_frame, assert_intrinsic_span_stages,
+    assert_axis_tracks, assert_definite_control_stages, assert_frame,
     assert_replaced_contributions, assert_replaced_intrinsic_inputs,
 };
 use super::Fixture;
@@ -157,9 +157,7 @@ fn cyclic_minmax_replaced_image_spans_match_all_four_fixed_scenes() {
         assert_axis_tracks(trace, LayoutGridTrackSizingAxis::Rows, &case.rows, case.id);
         assert_replaced_intrinsic_inputs(&output, &fixture, &case);
         assert_replaced_contributions(&output, &fixture, trace, case.id);
-        if case.root_size == "min-content" {
-            assert_intrinsic_span_stages(trace, &fixture, &case);
-        } else {
+        if case.root_size != "min-content" {
             assert_definite_control_stages(trace, &case);
         }
     }

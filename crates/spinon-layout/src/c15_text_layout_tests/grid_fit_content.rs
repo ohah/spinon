@@ -54,7 +54,7 @@ fn root_html_fit_content_fixed_input(
         .grid_containers
         .get_mut(&node(1))
         .unwrap()
-        .placement_mode = GridPlacementMode::RootHtmlFitContentV1;
+        .placement_mode = GridPlacementMode::Css;
     input
 }
 
@@ -234,64 +234,8 @@ fn direct_text_calc_tracks_follow_the_grid_width_and_content_limits() {
 }
 
 #[test]
-fn calc_tracks_reject_shapes_outside_the_direct_text_contract() {
-    fn rejected(change: impl FnOnce(&mut crate::LayoutInput)) {
-        let mut input = direct_text_calc(250.);
-        input.root_sizing = crate::RootSizingPolicy::ResolveWithin;
-        change(&mut input);
-        let error = TaffyLayoutEngine
-            .compute_with_text_layout_engine(&input, &text_engine())
-            .unwrap_err();
-        assert_eq!(
-            error,
-            crate::LayoutError::InvalidGridTrackList {
-                node: node(1),
-                property: "grid-template-columns",
-            }
-        );
-    }
-    rejected(|i| i.text_paragraphs.clear());
-    rejected(|i| {
-        let TextParagraphInput::Paragraph(p) = i.text_paragraphs.get_mut(&node(2)).unwrap() else {
-            unreachable!()
-        };
-        p.sources[0].text.clear();
-    });
-    rejected(|i| {
-        let TextParagraphInput::Paragraph(p) = i.text_paragraphs.get_mut(&node(2)).unwrap() else {
-            unreachable!()
-        };
-        p.sources[0].inline_ancestors.push(node(4));
-    });
-    rejected(|i| i.nodes[1].style.width = LayoutDimension::Fixed(20.));
-    rejected(|i| i.nodes[1].style.height = LayoutDimension::Fixed(20.));
-    rejected(add_second_text_item);
-    rejected(|i| {
-        i.grid_containers.get_mut(&node(1)).unwrap().rows_line_names =
-            vec![vec!["start".into()], vec![]]
-    });
-    rejected(|i| i.grid_items.get_mut(&node(2)).unwrap().column_end = GridPlacementInput::Line(3));
-    rejected(|i| i.grid_items.clear());
-    rejected(|i| i.nodes[0].style.width = LayoutDimension::Auto);
-    rejected(|i| i.nodes[0].style.height = LayoutDimension::Fixed(0.));
-    rejected(|i| {
-        i.grid_containers.get_mut(&node(1)).unwrap().rows[0] = GridTrackSize::LengthPx(20.)
-    });
-    rejected(|i| {
-        i.grid_containers
-            .get_mut(&node(1))
-            .unwrap()
-            .columns
-            .push(GridTrackSize::LengthPx(1.))
-    });
-    rejected(|i| {
-        i.grid_containers.get_mut(&node(1)).unwrap().placement_mode = GridPlacementMode::Existing
-    });
-}
-
-#[test]
 fn direct_text_calc_requires_the_original_axis_owner_and_expression() {
-    use crate::{LayoutCssMath, LayoutCssMathProperty, LayoutError};
+    use crate::{LayoutCssMathProperty, LayoutError};
     let compute = |i: &crate::LayoutInput| {
         TaffyLayoutEngine
             .compute_with_text_layout_engine(i, &text_engine())
@@ -325,17 +269,4 @@ fn direct_text_calc_requires_the_original_axis_owner_and_expression() {
             }
         );
     }
-    let mut invalid = direct_text_calc(250.);
-    invalid.css_math[0].expression = LayoutCssMath::Sum(vec![
-        LayoutCssMath::Percentage(0.1),
-        LayoutCssMath::LengthPx(5.),
-        LayoutCssMath::LengthPx(2.),
-    ]);
-    assert_eq!(
-        compute(&invalid),
-        LayoutError::InvalidGridTrack {
-            node: node(1),
-            property: "grid-template-columns"
-        }
-    );
 }

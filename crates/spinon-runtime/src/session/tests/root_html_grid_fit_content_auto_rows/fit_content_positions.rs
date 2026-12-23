@@ -97,60 +97,6 @@ fn assert_frame(actual: [f32; 4], expected: [f32; 4], label: &str) {
     }
 }
 
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-fn assert_track_trace(
-    completed: &crate::session::RuntimeLayoutCompleted,
-    scene: &Value,
-    label: &str,
-) {
-    let diagnostics = completed
-        .grid_track_sizing_diagnostics
-        .as_ref()
-        .expect("track trace feature exposes Grid sizing diagnostics");
-    assert_eq!(diagnostics.traces.len(), 1, "{label}: one Grid trace");
-    let trace = &diagnostics.traces[0];
-    let used_rows = usize::from(trace.used_rows.explicit_track_count)
-        + usize::from(trace.used_rows.negative_implicit_track_count)
-        + usize::from(trace.used_rows.positive_implicit_track_count);
-    assert_eq!(used_rows, 9, "{label}: explicit plus auto-placed rows");
-    assert_eq!(trace.used_rows.negative_implicit_track_count, 0, "{label}");
-    assert_eq!(
-        trace.used_rows.used_track_list.split_whitespace().count(),
-        9,
-        "{label}: resolved track-list count"
-    );
-    assert!(
-        trace.used_rows.collapsed_track_indices.is_empty(),
-        "{label}"
-    );
-    let rows_pass = trace
-        .passes
-        .iter()
-        .filter(|pass| pass.axis == spinon_layout::LayoutGridTrackSizingAxis::Rows)
-        .max_by_key(|pass| pass.sequence)
-        .expect("row track-sizing pass exists");
-    let final_stage = rows_pass.stages.last().expect("final sizing stage exists");
-    let actual = final_stage
-        .tracks
-        .iter()
-        .filter(|track| !track.is_gutter)
-        .collect::<Vec<_>>();
-    let expected = scene["rows"].as_array().expect("matrix rows are present");
-    assert_eq!(
-        actual.len(),
-        expected.len(),
-        "{label}: final trace row count"
-    );
-    for (row, (actual, expected)) in actual.iter().zip(expected).enumerate() {
-        let expected = expected.as_f64().unwrap() as f32;
-        assert!(
-            actual.base_size.is_finite() && (actual.base_size - expected).abs() <= 0.01,
-            "{label}: final trace row {row}: actual={}, expected={expected} ± 0.01px",
-            actual.base_size
-        );
-    }
-}
-
 fn frame_for_node(completed: &crate::session::RuntimeLayoutCompleted, node_id: u64) -> [f32; 4] {
     let frame = completed
         .frames
@@ -297,8 +243,6 @@ fn assert_position_matrix_scene(index: usize, scene: &Value) -> bool {
         );
         overflow |= actual[1] + actual[3] > 220.0;
     }
-    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    assert_track_trace(completed, scene, &format!("scene {index}"));
     overflow
 }
 

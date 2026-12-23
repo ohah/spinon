@@ -7,8 +7,6 @@ use spinon_style::{ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSiz
 mod controls;
 #[path = "two_fit_auto_placement/matrix.rs"]
 mod matrix;
-#[path = "two_fit_auto_placement/rejections.rs"]
-mod rejections;
 
 pub(super) const SOURCE: &str = include_str!(
     "../../../../../../tests/fixtures/css/c11/root-html-grid-repeated-text-autoplacement-two-fit-content-runtime.html"

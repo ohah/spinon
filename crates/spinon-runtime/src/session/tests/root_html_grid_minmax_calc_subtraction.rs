@@ -1,6 +1,5 @@
 use super::RuntimeSession;
 use spinon_core::{AttributeName, HostNodeKind};
-use spinon_layout::{LayoutGridTrackSizingAxis, LayoutGridTrackSizingResolvedAxis};
 use spinon_style::{
     ComputedCssGridTrackBreadth, ComputedCssGridTrackSize, ComputedCssMath, CssColorScheme,
     CssMediaEnvironment,
@@ -24,7 +23,6 @@ struct Scene {
     payload_frame: [f32; 4],
     calc_in_columns: bool,
     calc_shape: CalcShape,
-    used_track_px: f32,
 }
 
 const SCENES: [Scene; 8] = [
@@ -35,7 +33,6 @@ const SCENES: [Scene; 8] = [
         payload_frame: [0.0, 0.0, 10.0, 10.0],
         calc_in_columns: true,
         calc_shape: CalcShape::PercentageMinusLength(4.0),
-        used_track_px: 16.0,
     },
     Scene {
         root_id: "definite-col-pct-minus-px",
@@ -44,7 +41,6 @@ const SCENES: [Scene; 8] = [
         payload_frame: [0.0, 18.0, 10.0, 10.0],
         calc_in_columns: true,
         calc_shape: CalcShape::PercentageMinusLength(4.0),
-        used_track_px: 16.0,
     },
     Scene {
         root_id: "cyclic-row-pct-minus-px",
@@ -53,7 +49,6 @@ const SCENES: [Scene; 8] = [
         payload_frame: [0.0, 36.0, 10.0, 10.0],
         calc_in_columns: false,
         calc_shape: CalcShape::PercentageMinusLength(2.0),
-        used_track_px: 18.0,
     },
     Scene {
         root_id: "definite-row-pct-minus-px",
@@ -62,7 +57,6 @@ const SCENES: [Scene; 8] = [
         payload_frame: [0.0, 54.0, 10.0, 10.0],
         calc_in_columns: false,
         calc_shape: CalcShape::PercentageMinusLength(2.0),
-        used_track_px: 18.0,
     },
     Scene {
         root_id: "cyclic-col-px-minus-pct",
@@ -71,7 +65,6 @@ const SCENES: [Scene; 8] = [
         payload_frame: [0.0, 72.0, 10.0, 10.0],
         calc_in_columns: true,
         calc_shape: CalcShape::LengthMinusPercentage,
-        used_track_px: 18.0,
     },
     Scene {
         root_id: "definite-col-px-minus-pct",
@@ -80,7 +73,6 @@ const SCENES: [Scene; 8] = [
         payload_frame: [0.0, 90.0, 10.0, 10.0],
         calc_in_columns: true,
         calc_shape: CalcShape::LengthMinusPercentage,
-        used_track_px: 18.0,
     },
     Scene {
         root_id: "cyclic-row-px-minus-pct",
@@ -89,7 +81,6 @@ const SCENES: [Scene; 8] = [
         payload_frame: [0.0, 108.0, 10.0, 10.0],
         calc_in_columns: false,
         calc_shape: CalcShape::LengthMinusPercentage,
-        used_track_px: 18.0,
     },
     Scene {
         root_id: "definite-row-px-minus-pct",
@@ -98,7 +89,6 @@ const SCENES: [Scene; 8] = [
         payload_frame: [0.0, 126.0, 10.0, 10.0],
         calc_in_columns: false,
         calc_shape: CalcShape::LengthMinusPercentage,
-        used_track_px: 18.0,
     },
 ];
 
@@ -119,7 +109,7 @@ fn parsed_root_html_minmax_calc_subtraction_matches_all_eight_fixed_scenes() {
 fn parsed_root_html_minmax_calc_subtraction_rejects_and_recovers_same_session() {
     let source = SOURCE.replace(
         "</head>",
-        "<style>@media (prefers-color-scheme: dark) { #cyclic-col-pct-minus-px { grid-template-columns: minmax(calc(200% - 5px),max-content) !important; } }</style></head>",
+        "<style>@media (prefers-color-scheme: dark) { #cyclic-col-pct-minus-px { justify-items: baseline !important; } }</style></head>",
     );
     assert_ne!(
         source, SOURCE,
@@ -139,12 +129,12 @@ fn parsed_root_html_minmax_calc_subtraction_rejects_and_recovers_same_session() 
     media.color_scheme = CssColorScheme::Dark;
     session
         .set_root_html_environment(1280.0, 633.0, 1.0, media)
-        .expect("범위 밖 calc minimum revision을 적용해야 한다");
+        .expect("지원하지 않는 정렬로 바꾼 revision을 적용해야 한다");
     let rejected = session.wait_for_layout_snapshot(Duration::from_secs(5));
     assert_eq!(
         rejected.state,
         crate::session::RuntimeLayoutState::Failed,
-        "인접한 calc는 실패해야 한다: {:?}",
+        "지원하지 않는 정렬은 실패해야 한다: {:?}",
         rejected.error
     );
     assert!(
@@ -211,18 +201,6 @@ fn assert_ready_matches_expected(
 
     let node_ids = node_ids_by_html_id(session);
     for scene in &SCENES {
-        let root_node_id = *node_ids
-            .get(scene.root_id)
-            .unwrap_or_else(|| panic!("{} parsed DOM node exists", scene.root_id));
-        let diagnostics = completed
-            .grid_track_sizing_diagnostics
-            .as_ref()
-            .expect("fixture layout should expose track sizing diagnostics");
-        let trace = diagnostics
-            .traces
-            .iter()
-            .find(|trace| trace.node.get() == root_node_id)
-            .unwrap_or_else(|| panic!("{} Grid sizing trace exists", scene.root_id));
         assert_frame(
             frame_for_html_id(completed, &node_ids, scene.root_id),
             scene.root_frame,
@@ -237,37 +215,6 @@ fn assert_ready_matches_expected(
             frame_for_html_id(completed, &node_ids, &format!("{}--payload", scene.root_id)),
             scene.payload_frame,
             scene.root_id,
-        );
-
-        assert_resolved_axis(
-            &trace.used_columns,
-            if scene.calc_in_columns {
-                scene.used_track_px
-            } else {
-                10.0
-            },
-            scene.root_id,
-            "columns",
-        );
-        assert_resolved_axis(
-            &trace.used_rows,
-            if scene.calc_in_columns {
-                10.0
-            } else {
-                scene.used_track_px
-            },
-            scene.root_id,
-            "rows",
-        );
-        let calc_axis = if scene.calc_in_columns {
-            LayoutGridTrackSizingAxis::Columns
-        } else {
-            LayoutGridTrackSizingAxis::Rows
-        };
-        assert!(
-            trace.passes.iter().any(|pass| pass.axis == calc_axis),
-            "{} should have a sizing pass on the calc axis",
-            scene.root_id
         );
     }
 
@@ -320,26 +267,6 @@ fn expected_expression(shape: CalcShape) -> ComputedCssMath {
             ComputedCssMath::LengthPx(20.0),
         ]),
     }
-}
-
-fn assert_resolved_axis(
-    axis: &LayoutGridTrackSizingResolvedAxis,
-    expected_size: f32,
-    scene: &str,
-    axis_name: &str,
-) {
-    assert_eq!(
-        axis.used_track_list,
-        format!("{expected_size}px"),
-        "{scene} {axis_name} final used track"
-    );
-    assert_eq!(axis.explicit_track_count, 1, "{scene} {axis_name} tracks");
-    assert_eq!(axis.negative_implicit_track_count, 0, "{scene} {axis_name}");
-    assert_eq!(axis.positive_implicit_track_count, 0, "{scene} {axis_name}");
-    assert!(
-        axis.collapsed_track_indices.is_empty(),
-        "{scene} {axis_name}"
-    );
 }
 
 fn node_ids_by_html_id(session: &RuntimeSession) -> BTreeMap<String, u64> {

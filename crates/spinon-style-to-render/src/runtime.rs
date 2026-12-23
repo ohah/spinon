@@ -327,7 +327,7 @@ fn runtime_document_order(
                     && styles
                         .get(&parent.id())
                         .and_then(|s| s.properties.get("display"))
-                        .is_some_and(|d| d == "flex")
+                        .is_some_and(|d| matches!(d.as_str(), "flex" | "grid"))
                 {
                     if text.is_only_collapsible_html_whitespace()
                         || paragraph.input.node != node.id()

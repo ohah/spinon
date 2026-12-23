@@ -414,12 +414,4 @@ fn grid_below_a_block_can_align_its_own_cells_without_an_outer_group() {
             }
         }
     }
-    tree.nodes[3].style.direction = crate::TextDirection::Rtl;
-    let error = TaffyLayoutEngine
-        .compute_with_text_layout_engine(&tree, &engine)
-        .unwrap_err();
-    assert!(
-        matches!(error, crate::LayoutError::UnsupportedBaseline {node,..} if node==id(2)),
-        "{error:?}"
-    );
 }

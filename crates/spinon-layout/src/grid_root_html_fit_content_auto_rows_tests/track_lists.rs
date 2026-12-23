@@ -93,7 +93,7 @@ fn input_with_track_list(tracks: Vec<GridTrackSize>, payload_heights: [f32; 4]) 
                 rows: vec![GridTrackSize::LengthPx(10.0)],
                 auto_flow: GridAutoFlow::Row,
                 auto_rows: GridAutoRows::TrackList(tracks),
-                placement_mode: GridPlacementMode::RootHtmlFitContentAutoRowsV1,
+                placement_mode: GridPlacementMode::Css,
                 track_sizing_trace_enabled: true,
                 ..GridContainerInput::default()
             },
@@ -230,31 +230,6 @@ fn root_html_fit_content_auto_row_track_lists_repeat_in_order_for_implicit_rows(
             );
             y += expected_rows[index + 1];
         }
-    }
-}
-
-#[test]
-fn root_html_fit_content_auto_row_track_lists_reject_auto_without_fit_content_or_other_types() {
-    for tracks in [
-        vec![GridTrackSize::Auto, GridTrackSize::LengthPx(8.0)],
-        vec![
-            GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(0.2)),
-            GridTrackSize::MinContent,
-            GridTrackSize::Auto,
-            GridTrackSize::LengthPx(8.0),
-        ],
-        vec![
-            GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(0.2)),
-            GridTrackSize::Auto,
-            GridTrackSize::Fraction(1.0),
-        ],
-        Vec::new(),
-    ] {
-        let input = input_with_track_list(tracks, [34.0, 30.0, 6.0, 25.0]);
-        assert!(matches!(
-            TaffyLayoutEngine.compute(&input),
-            Err(crate::LayoutError::UnsupportedGridAutoRows { node, .. }) if node == id(1)
-        ));
     }
 }
 
@@ -430,30 +405,6 @@ fn root_html_fit_content_min_content_auto_lists_stretch_only_auto_tracks() {
 }
 
 #[test]
-fn root_html_fit_content_auto_row_lists_reject_stretch_without_the_exact_intrinsic_pattern() {
-    for tracks in [
-        vec![
-            GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(0.2)),
-            GridTrackSize::Auto,
-            GridTrackSize::LengthPx(8.0),
-        ],
-        vec![
-            GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(0.2)),
-            GridTrackSize::MinContent,
-            GridTrackSize::LengthPx(8.0),
-        ],
-    ] {
-        let mut input = input_with_track_list(tracks, [34.0, 30.0, 6.0, 25.0]);
-        input.nodes[0].style.align_content = Some(LayoutAlignContent::Stretch);
-        assert!(matches!(
-            TaffyLayoutEngine.compute(&input),
-            Err(crate::LayoutError::UnsupportedGridContainerStyle { node, .. }
-                | crate::LayoutError::UnsupportedGridAutoRows { node, .. }) if node == id(1)
-        ));
-    }
-}
-
-#[test]
 fn root_html_fit_content_auto_row_list_preserves_minimum_above_first_cap() {
     let output = TaffyLayoutEngine
         .compute(&input_with_two_fit_content_rows_and_minimum_floor())
@@ -493,20 +444,4 @@ fn root_html_fit_content_auto_row_list_preserves_minimum_above_first_cap() {
         34.0,
         "over-100% cap above max-content",
     );
-}
-
-#[test]
-fn root_html_fit_content_auto_row_lists_reject_unmodeled_minimum_floor_shape() {
-    let mut input = input_with_track_list(
-        vec![
-            GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(0.2)),
-            GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(0.4)),
-        ],
-        [34.0, 34.0, 50.0, 6.0],
-    );
-    input.nodes[2].style.min_height = LayoutDimension::Fixed(28.0);
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle { node, .. }) if node == id(1)
-    ));
 }

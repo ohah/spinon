@@ -380,58 +380,13 @@ fn root_html_grid_math_gaps_compose_with_implicit_rows_column_flow_and_named_are
 }
 
 #[test]
-fn invalid_negative_gap_cascades_but_math_requires_a_definite_percentage_basis() {
+fn invalid_negative_gap_falls_back_to_the_previous_declaration() {
     let invalid = Fixture::new(
         "display:grid;box-sizing:border-box;width:100px;height:20px;grid-template-columns:10px 10px;grid-template-rows:20px;column-gap:5px;column-gap:-10px;row-gap:0;margin:0;padding:0",
         &auto_items(2),
     );
     let output = invalid.compute().unwrap();
     assert_eq!(invalid.item_frame(&output, 1)[0], 15.0);
-
-    for (style, property) in [
-        (
-            "display:grid;box-sizing:border-box;height:20px;grid-template-columns:10px 10px;grid-template-rows:20px;column-gap:10%;margin:0;padding:0",
-            "column-gap",
-        ),
-        (
-            "display:grid;box-sizing:border-box;width:100px;min-width:1px;height:20px;grid-template-columns:10px 10px;grid-template-rows:20px;column-gap:10%;margin:0;padding:0",
-            "min-width",
-        ),
-        (
-            "display:grid;box-sizing:border-box;width:100px;min-width:1px;height:20px;grid-template-columns:10px 10px;grid-template-rows:20px;column-gap:calc(5% + 2px);margin:0;padding:0",
-            "min-width",
-        ),
-        (
-            "display:grid;box-sizing:border-box;width:100px;max-width:200px;height:20px;grid-template-columns:10px 10px;grid-template-rows:20px;column-gap:calc(5% + 2px);margin:0;padding:0",
-            "max-width",
-        ),
-        (
-            "display:grid;box-sizing:border-box;width:100px;height:100px;max-height:200px;grid-template-columns:10px;grid-template-rows:10px 10px;row-gap:calc(5% + 2px);margin:0;padding:0",
-            "max-height",
-        ),
-        (
-            "display:grid;box-sizing:border-box;height:20px;grid-template-columns:10px 10px;grid-template-rows:20px;column-gap:calc(5% + 2px);margin:0;padding:0",
-            "width",
-        ),
-        (
-            "display:grid;box-sizing:border-box;width:100px;grid-template-columns:10px;grid-template-rows:10px 10px;row-gap:calc(5% + 2px);margin:0;padding:0",
-            "height",
-        ),
-    ] {
-        let fixture = Fixture::new(style, &auto_items(2));
-        let result = fixture.compute();
-        assert!(
-            matches!(
-                &result,
-                Err(StyleLayoutError::UnsupportedComputedValue {
-                    node,
-                    property: actual,
-                    ..
-                }) if *node == fixture.grid.id() && *actual == property
-            ),
-            "{style} produced {result:?}, expected {property}"
-        );
-    }
 }
 
 #[test]
@@ -475,16 +430,5 @@ fn fixed_grid_alignment_gaps_match_chrome_on_each_axis() {
                 "{gap} #{index}"
             );
         }
-    }
-
-    for sizes in ["width:auto;height:10px", "width:10px;height:auto"] {
-        let last = format!("display:block;box-sizing:border-box;{sizes};margin:0;padding:0");
-        let mut items = auto_items(3);
-        items.push(&last);
-        let fixture = Fixture::new(&format!("{base};gap:calc(5px + 7px)"), &items);
-        assert!(
-            matches!(fixture.compute(), Err(StyleLayoutError::Layout(spinon_layout::LayoutError::UnsupportedGridItemSize(node))) if node == fixture.items[3].id()),
-            "{sizes}"
-        );
     }
 }

@@ -5,8 +5,6 @@ use spinon_style::ComputedCssGridTrackSize;
 mod controls;
 #[path = "three_fit_auto_placement/matrix.rs"]
 mod matrix;
-#[path = "three_fit_auto_placement/rejections.rs"]
-mod rejections;
 
 const OBSERVATIONS: &str = include_str!(
     "../../../../../../spec/internal/evidence/c11-4-root-html-repeated-text-autoplacement-three-fit-auto-min-precomparison-2026-11-11/chrome157-observation.ndjson"
@@ -18,7 +16,6 @@ const BASE_TRACK_LIST: &str =
     "fit-content(0px) fit-content(10px) fit-content(20%) min-content max-content auto";
 const DARK_TRACK_LIST: &str =
     "fit-content(10px) min-content fit-content(20%) max-content fit-content(30px) auto";
-const DARK_FIVE_FIT_TRACK_LIST: &str = "fit-content(10px) fit-content(20px) fit-content(30px) fit-content(40px) fit-content(50px) min-content max-content";
 const ITEMS_PLACEHOLDER: &str = "<!-- C11_4_REPEATED_TEXT_ITEMS -->";
 const MINIMUM_RULES_PLACEHOLDER: &str = "/* C11_4_ITEM_MINIMUM_RULES */";
 

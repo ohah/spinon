@@ -153,7 +153,7 @@ const scenes = [
   minmaxScene('no-ratio-min-height-30', 40, 30, 30),
   minmaxScene('numeric-border-box-min-width-60', 60, 30, 30, true),
   minmaxScene('auto-content-box-min-width-60', 60, 31, 31, true),
-  minmaxScene('numeric-border-box-max-height-15-min-controls', 30, 15, 0, true),
+  minmaxScene('numeric-border-box-max-height-15-min-controls', 30, 15, 6, true),
   minmaxScene('auto-content-box-max-height-15-min-controls', 28, 15, 6, true),
   ...multispanExpected.cases.map(multispanScene),
 ];

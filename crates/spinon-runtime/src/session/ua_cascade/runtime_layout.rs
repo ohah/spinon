@@ -1412,22 +1412,7 @@ where
     #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
     let detached_anonymous_grid_text_item_frames = None;
     if styles.profile == spinon_style::ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
-        let (document_nodes, document_text_nodes) =
-            host_document_node_ids(&request.snapshot, root)?;
-        let anonymous_grid_text_nodes = root_html_default_render_input
-            .as_ref()
-            .map(root_html_default_render::Input::anonymous_grid_text_nodes)
-            .unwrap_or_default();
-        if let Some(node) = anonymous_grid_text_nodes
-            .iter()
-            .find(|node| !document_text_nodes.contains(node))
-        {
-            return Err(layout_failure(
-                "root_html_default_render_text_layout_outside_document",
-                Some(node.get()),
-                None,
-            ));
-        }
+        let (document_nodes, _) = host_document_node_ids(&request.snapshot, root)?;
         if let Some(node) = output
             .layout
             .frames
@@ -1444,9 +1429,10 @@ where
             .iter()
             .map(|frame| frame.node_id)
             .collect::<BTreeSet<_>>();
-        output.layout.frames.retain(|node, _| {
-            paint_nodes.contains(&node.get()) || anonymous_grid_text_nodes.contains(node)
-        });
+        output
+            .layout
+            .frames
+            .retain(|node, _| paint_nodes.contains(&node.get()));
     }
     let render_snapshot = if runtime_paint_enabled {
         let current = CurrentLayoutInputs::for_host_document(

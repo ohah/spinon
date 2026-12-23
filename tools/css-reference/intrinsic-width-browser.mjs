@@ -69,7 +69,7 @@ async function measure(cases, mixed) {
 
 // 고정 글꼴을 넣은 임시 문서를 Chrome 159로 열어 두 상태의 화면과 각 조건을 측정한다.
 export function verifyReference(name, samples, measure, option, details = {}) {
-  const file = 'tests/fixtures/css/c14/' + name;
+  const file = 'tests/fixtures/css/' + (details.folder ?? 'c14') + '/' + name;
   const reference = 'tests/fixtures/css/references/' + name;
   const html = read(file + '.html');
   const update = read(file + '-update.js');

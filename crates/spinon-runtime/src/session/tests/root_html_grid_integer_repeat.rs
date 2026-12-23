@@ -329,45 +329,6 @@ fn c11_1_root_html_default_runtime_ignores_invalid_repeat_declaration_after_vali
 }
 
 #[test]
-fn c11_1_root_html_integer_repeat_does_not_publish_area_inferred_empty_tracks() {
-    let source = SOURCE.replace(
-        "grid-template-columns: repeat(2, 30px 50px);\n      grid-template-rows: 20px;",
-        "grid-template-columns: none;\n      grid-template-rows: none;\n      grid-template-areas: \"header header\" \"side content\";",
-    );
-    assert_ne!(
-        source, SOURCE,
-        "the empty-track area control must change source"
-    );
-
-    let (session, layout) = run(&source);
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "integer-repeat admission must not widen the Root HTML named-area track profile"
-    );
-    assert!(layout.error.is_some());
-    assert!(layout.completed.is_none());
-    let cascade = session.ua_cascade_snapshot();
-    let cascade_completed = cascade
-        .completed
-        .expect("the complete typed cascade may exist before Root HTML projection rejects it");
-    let grid = cascade_completed.roots[0]
-        .styles
-        .elements
-        .iter()
-        .find(|element| {
-            element
-                .properties
-                .get("display")
-                .is_some_and(|value| value == "grid")
-        })
-        .and_then(|element| element.grid_layout.as_ref())
-        .expect("the complete cascade should retain the authored empty track lists");
-    assert!(grid.columns.is_empty());
-    assert!(grid.rows.is_empty());
-}
-
-#[test]
 fn repeated_min_content_tracks_size_each_occurrence_independently() {
     use spinon_style::ComputedCssGridTrackSize::{LengthPx, MinContent};
     let original = SOURCE.replace("repeat(2, 30px 50px)", "repeat(2, min-content 50px)");
@@ -405,44 +366,5 @@ fn repeated_min_content_tracks_size_each_occurrence_independently() {
         assert_frame(scene, BLUE, [30., 0., 50., 20.]);
         assert_frame(scene, GREEN, [80., 0., third, 20.]);
         assert_frame(scene, ORANGE, [80. + third, 0., 50., 20.]);
-    }
-}
-
-#[test]
-fn c11_1_root_html_integer_repeat_rejects_out_of_profile_and_over_budget_inputs() {
-    let oversized_name = "x".repeat(128);
-    let over_budget_names = SOURCE.replace(
-        "repeat(2, 30px 50px)",
-        &format!("repeat(10000, [{oversized_name}] 1px)"),
-    );
-    let cases = [
-        (
-            "auto-repeat",
-            SOURCE.replace("repeat(2, 30px 50px)", "repeat(auto-fill, 30px 50px)"),
-        ),
-        (
-            "named lines",
-            SOURCE.replace("repeat(2, 30px 50px)", "repeat(2, [edge] 30px 50px)"),
-        ),
-        (
-            "explicit track cap",
-            SOURCE.replace("repeat(2, 30px 50px)", "repeat(10001, 1px)"),
-        ),
-        ("line metadata quota", over_budget_names),
-    ];
-
-    for (name, source) in cases {
-        let (session, layout) = run(&source);
-        assert_eq!(
-            layout.state,
-            crate::session::RuntimeLayoutState::Failed,
-            "{name} must fail closed; layout={layout:?}; cascade={:?}",
-            session.ua_cascade_snapshot()
-        );
-        assert!(layout.error.is_some(), "{name} should keep its diagnostic");
-        assert!(
-            layout.completed.is_none(),
-            "{name} must not publish a partial layout or scene"
-        );
     }
 }

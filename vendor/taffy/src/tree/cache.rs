@@ -5,10 +5,14 @@
 use crate::geometry::Size;
 use crate::style::AvailableSpace;
 use crate::tree::{CollapsibleMarginSet, LayoutInput, LayoutOutput, RunMode, SizingMode};
+use crate::util::sys::Vec;
 use crate::RequestedAxis;
 
 /// The number of cache entries for each node in the tree
-const CACHE_SIZE: usize = 9;
+const CACHE_SIZE: usize = 15;
+
+/// 노드마다 저장하는 기준선 측정 결과의 수
+const BASELINE_CACHE_SIZE: usize = 4;
 
 // Manually written-out results of float to u32 bit casts because
 // `f32::to_bits` is not yet const at our MSRV.
@@ -30,10 +34,6 @@ const SIGN_BIT_2: u64 = 1u64 << 31;
 const BOTH_SIGN_BITS_MASK: u64 = SIGN_BIT_1 | SIGN_BIT_2;
 /// Mask of excluding the sign bits (used when setting/getting the size excluding the packed bits)
 const NON_SIGN_BITS_MASK: u64 = !BOTH_SIGN_BITS_MASK;
-
-/// Mask which includes only the bits which encode the x-axis value that we can use to ignore the
-/// y-axis value when comparing a cache key.
-const X_AXIS_VALUE_MASK: u64 = (u32::MAX as u64) << 32;
 
 /// Pack `Option<f32>` into `u32`
 #[inline(always)]
@@ -95,20 +95,15 @@ struct CacheKey {
     /// Whether each known dimension is definite. Normalized such that an axis
     /// without a known dimension is always `true`.
     known_dimensions_are_definite: Size<bool>,
+    /// 어떤 크기를 물었는지. 비율이 있는 Flex 항목은 한 번의 배치에서 여러 방식으로 잰다.
+    sizing_mode: SizingMode,
 }
 
 impl CacheKey {
     #[inline(always)]
-    #[allow(dead_code)]
     /// Return the parent size with the extra bits that encode the requested axis masked out
     fn parent_size(&self) -> u64 {
         self.parent_size & NON_SIGN_BITS_MASK
-    }
-
-    /// Return the parent size with the extra bits that encode the requested axis masked out
-    /// And the y-axis value masked out
-    fn x_axis_parent_size(&self) -> u64 {
-        self.parent_size & (X_AXIS_VALUE_MASK & NON_SIGN_BITS_MASK)
     }
 
     /// Return the bits that encode the requested axis
@@ -143,12 +138,13 @@ impl From<&LayoutInput> for CacheKey {
                 .zip_map(input.known_dimensions, |is_definite, kd| {
                     is_definite || kd.is_none()
                 }),
+            sizing_mode: input.sizing_mode,
         }
     }
 }
 
-/// The layout inputs that affect a node's layout but are not part of the [`CacheKey`]: the
-/// [`SizingMode`] and whether each of the node's vertical margins is collapsible, packed into a `u8`.
+/// The layout inputs that affect a node's layout but are not part of the [`CacheKey`]: whether
+/// each of the node's vertical margins is collapsible, packed into a `u8`.
 ///
 /// These are determined by the layout algorithm of the node's parent and by the node's own style,
 /// so they only change for a given node when one of those changes. Rather than keying every entry
@@ -158,12 +154,10 @@ impl From<&LayoutInput> for CacheKey {
 struct CacheMode(u8);
 
 impl CacheMode {
-    /// Set if the sizing mode is `SizingMode::InherentSize`
-    const INHERENT_SIZE_BIT: u8 = 0b001;
     /// Set if the node's top margin is collapsible
-    const COLLAPSIBLE_START_MARGIN_BIT: u8 = 0b010;
+    const COLLAPSIBLE_START_MARGIN_BIT: u8 = 0b01;
     /// Set if the node's bottom margin is collapsible
-    const COLLAPSIBLE_END_MARGIN_BIT: u8 = 0b100;
+    const COLLAPSIBLE_END_MARGIN_BIT: u8 = 0b10;
 
     /// The mode of a cache that has never been stored to. Which mode this is does not matter,
     /// as such a cache has no entries.
@@ -173,11 +167,9 @@ impl CacheMode {
 impl From<&LayoutInput> for CacheMode {
     #[inline(always)]
     fn from(input: &LayoutInput) -> Self {
-        let inherent_size = matches!(input.sizing_mode, SizingMode::InherentSize) as u8;
         let collapsible = input.vertical_margins_are_collapsible;
         Self(
-            (inherent_size * Self::INHERENT_SIZE_BIT)
-                | (collapsible.start as u8 * Self::COLLAPSIBLE_START_MARGIN_BIT)
+            (collapsible.start as u8 * Self::COLLAPSIBLE_START_MARGIN_BIT)
                 | (collapsible.end as u8 * Self::COLLAPSIBLE_END_MARGIN_BIT),
         )
     }
@@ -190,8 +182,8 @@ std::thread_local! {
 }
 
 /// The number of times that the current thread has stored a result into a non-empty [`Cache`]
-/// whose entries were computed with a different `sizing_mode` or `vertical_margins_are_collapsible`,
-/// dropping those entries.
+/// whose entries were computed with a different `vertical_margins_are_collapsible`, dropping those
+/// entries.
 ///
 /// This is expected when the layout algorithm of a node's parent has changed since the node was
 /// last laid out. It must not happen while laying out a tree whose caches started out empty: that
@@ -214,22 +206,59 @@ pub(crate) struct CacheEntry<T> {
     content: T,
 }
 
+/// 크기만 잰 결과. 블록 밖으로 나가는 여백도 부모의 계산에 필요하므로 함께 둔다.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(Serialize))]
+pub(crate) struct Measurement {
+    /// 상자의 크기
+    size: Size<f32>,
+    /// 위로 나가는 여백
+    top_margin: CollapsibleMarginSet,
+    /// 아래로 나가는 여백
+    bottom_margin: CollapsibleMarginSet,
+    /// 위아래 여백이 상자를 지나 서로 겹치는지 여부
+    margins_can_collapse_through: bool,
+}
+
+impl From<LayoutOutput> for Measurement {
+    fn from(output: LayoutOutput) -> Self {
+        Self {
+            size: output.size,
+            top_margin: output.top_margin,
+            bottom_margin: output.bottom_margin,
+            margins_can_collapse_through: output.margins_can_collapse_through,
+        }
+    }
+}
+
+impl From<Measurement> for LayoutOutput {
+    fn from(measured: Measurement) -> Self {
+        Self {
+            top_margin: measured.top_margin,
+            bottom_margin: measured.bottom_margin,
+            margins_can_collapse_through: measured.margins_can_collapse_through,
+            ..Self::from_outer_size(measured.size)
+        }
+    }
+}
+
 /// A cache for caching the results of a sizing a Grid Item or Flexbox Item
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Serialize))]
 pub struct Cache {
     /// The cache entry for the node's final layout
     final_layout_entry: Option<CacheEntry<LayoutOutput>>,
+    /// 기준선을 잰 결과. 부모가 노드를 다시 배치하므로 자손의 배치가 이 결과와 달라도 쓸 수 있다.
+    baseline_entries: Vec<CacheEntry<LayoutOutput>>,
     /// The cache entries for the node's preliminary size measurements
-    measure_entries: [Option<CacheEntry<Size<f32>>>; CACHE_SIZE],
+    measure_entries: [Option<CacheEntry<Measurement>>; CACHE_SIZE],
     /// Tracks which measure entries have been used since the eviction cursor last passed them
     recently_used_entries: u16,
     /// The next measure entry to consider replacing
     next_measure_entry: u8,
     /// Tracks if all cache entries are empty
     is_empty: bool,
-    /// The `sizing_mode` and `vertical_margins_are_collapsible` inputs that all of the cache's
-    /// entries were computed with. Results are only retrieved for inputs that have the same mode,
+    /// The `vertical_margins_are_collapsible` input that all of the cache's entries were computed with. Results are only retrieved for inputs that have the same mode,
     /// and storing a result that was computed with a different mode drops the existing entries.
     mode: CacheMode,
 }
@@ -244,9 +273,10 @@ impl Cache {
     /// Create a new empty cache
     pub const fn new() -> Self {
         /// Workaround for `Option<CacheEntry<_>>` not being `Copy` (required for array repeat expressions)
-        const NONE_MEASURE_ENTRY: Option<CacheEntry<Size<f32>>> = None;
+        const NONE_MEASURE_ENTRY: Option<CacheEntry<Measurement>> = None;
         Self {
             final_layout_entry: None,
+            baseline_entries: Vec::new(),
             measure_entries: [NONE_MEASURE_ENTRY; CACHE_SIZE],
             recently_used_entries: 0,
             next_measure_entry: 0,
@@ -268,17 +298,25 @@ impl Cache {
                 .as_ref()
                 .filter(|entry| entry.key == key)
                 .map(|e| e.content.clone()),
+            RunMode::MeasureBaselines => self
+                .final_layout_entry
+                .iter()
+                .chain(&self.baseline_entries)
+                .find(|entry| entry.key == key)
+                .map(|e| e.content.clone()),
             RunMode::ComputeSize => {
                 for (index, entry) in self.measure_entries.iter().enumerate() {
                     let Some(entry) = entry else { continue };
+                    // 백분율 높이는 부모의 높이에 따라 다르므로 부모의 두 축을 모두 비교한다.
                     if entry.key.kd_available_space == key.kd_available_space
                         && entry.key.known_dimensions_are_definite
                             == key.known_dimensions_are_definite
-                        && (entry.key.x_axis_parent_size() == key.x_axis_parent_size())
+                        && entry.key.sizing_mode == key.sizing_mode
+                        && entry.key.parent_size() == key.parent_size()
                         && entry.key.size_is_valid_for(&key)
                     {
                         self.recently_used_entries |= 1 << index;
-                        return Some(LayoutOutput::from_outer_size(entry.content));
+                        return Some(entry.content.into());
                     }
                 }
 
@@ -304,31 +342,30 @@ impl Cache {
         }
         let key = CacheKey::from(input);
         match input.run_mode {
-            RunMode::PerformLayout => {
+            RunMode::PerformLayout | RunMode::MeasureBaselines => {
                 self.is_empty = false;
+                if input.run_mode == RunMode::MeasureBaselines {
+                    if self.baseline_entries.len() == BASELINE_CACHE_SIZE {
+                        self.baseline_entries.remove(0);
+                    }
+                    self.baseline_entries.push(CacheEntry {
+                        key,
+                        content: layout_output.clone(),
+                    });
+                }
                 self.final_layout_entry = Some(CacheEntry {
                     key,
                     content: layout_output,
                 })
             }
             RunMode::ComputeSize => {
-                // Measure entries only store the size, and cache hits are reconstructed with
-                // `LayoutOutput::from_outer_size`, which resets the margin-collapse metadata
-                // (`top_margin`, `bottom_margin`, `margins_can_collapse_through`). Results that
-                // carry such metadata cannot be reconstructed from their size, so don't cache them.
-                if layout_output.margins_can_collapse_through
-                    || layout_output.top_margin != CollapsibleMarginSet::ZERO
-                    || layout_output.bottom_margin != CollapsibleMarginSet::ZERO
-                {
-                    return;
-                }
                 self.is_empty = false;
                 if let Some(index) = self
                     .measure_entries
                     .iter()
                     .position(|entry| entry.as_ref().is_some_and(|entry| entry.key == key))
                 {
-                    self.measure_entries[index].as_mut().unwrap().content = layout_output.size;
+                    self.measure_entries[index].as_mut().unwrap().content = layout_output.into();
                     self.recently_used_entries |= 1 << index;
                     return;
                 }
@@ -342,7 +379,7 @@ impl Cache {
                 let entry_index = self.next_measure_entry as usize;
                 self.measure_entries[entry_index] = Some(CacheEntry {
                     key,
-                    content: layout_output.size,
+                    content: layout_output.into(),
                 });
                 self.recently_used_entries |= 1 << entry_index;
                 self.next_measure_entry += 1;
@@ -361,8 +398,9 @@ impl Cache {
         }
         self.is_empty = true;
         self.final_layout_entry = None;
+        self.baseline_entries.clear();
         /// Workaround for `Option<CacheEntry<_>>` not being `Copy` (required for array repeat expressions)
-        const NONE_MEASURE_ENTRY: Option<CacheEntry<Size<f32>>> = None;
+        const NONE_MEASURE_ENTRY: Option<CacheEntry<Measurement>> = None;
         self.measure_entries = [NONE_MEASURE_ENTRY; CACHE_SIZE];
         self.recently_used_entries = 0;
         self.next_measure_entry = 0;
@@ -449,18 +487,66 @@ mod tests {
     }
 
     #[test]
-    fn measurements_with_margin_collapse_metadata_are_not_cached() {
+    fn measurements_keep_their_margin_collapse_metadata() {
         let mut cache = Cache::new();
 
         let mut collapse_through = output(1.0);
         collapse_through.margins_can_collapse_through = true;
-        cache.store(&input(1.0), collapse_through);
-        assert_eq!(cache.get(&input(1.0)), None);
+        cache.store(&input(1.0), collapse_through.clone());
+        assert_eq!(cache.get(&input(1.0)), Some(collapse_through));
 
         let mut carried_margin = output(2.0);
         carried_margin.top_margin = CollapsibleMarginSet::from_margin(10.0);
-        cache.store(&input(2.0), carried_margin);
-        assert_eq!(cache.get(&input(2.0)), None);
+        cache.store(&input(2.0), carried_margin.clone());
+        assert_eq!(cache.get(&input(2.0)), Some(carried_margin));
+    }
+
+    #[test]
+    fn measurements_are_kept_per_sizing_mode_and_parent_height() {
+        let content_size = LayoutInput {
+            sizing_mode: SizingMode::ContentSize,
+            ..input(1.0)
+        };
+        let in_tall_parent = LayoutInput {
+            parent_size: Size {
+                width: None,
+                height: Some(300.0),
+            },
+            ..input(1.0)
+        };
+        let mut cache = Cache::new();
+        cache.store(&input(1.0), output(1.0));
+        assert_eq!(cache.get(&content_size), None);
+        assert_eq!(cache.get(&in_tall_parent), None);
+
+        cache.store(&content_size, output(2.0));
+        cache.store(&in_tall_parent, output(3.0));
+        assert_eq!(cache.get(&input(1.0)), Some(output(1.0)));
+        assert_eq!(cache.get(&content_size), Some(output(2.0)));
+        assert_eq!(cache.get(&in_tall_parent), Some(output(3.0)));
+    }
+
+    #[test]
+    fn baseline_measurements_outlive_later_layouts() {
+        let measure = |height| LayoutInput {
+            run_mode: RunMode::MeasureBaselines,
+            ..perform_layout_input(100.0, height)
+        };
+        let mut cache = Cache::new();
+        cache.store(&measure(50.0), output(1.0));
+        // 방금 잰 결과는 자손의 배치와 일치하므로 배치 요청에도 답한다.
+        assert_eq!(
+            cache.get(&perform_layout_input(100.0, 50.0)),
+            Some(output(1.0))
+        );
+        // 다른 크기로 배치한 뒤에는 기준선 측정에만 답한다.
+        cache.store(&perform_layout_input(100.0, 80.0), output(2.0));
+        assert_eq!(cache.get(&measure(50.0)), Some(output(1.0)));
+        assert_eq!(cache.get(&perform_layout_input(100.0, 50.0)), None);
+        for height in 0..BASELINE_CACHE_SIZE {
+            cache.store(&measure(height as f32), output(3.0));
+        }
+        assert_eq!(cache.get(&measure(50.0)), None);
     }
 
     #[test]
@@ -492,12 +578,8 @@ mod tests {
     }
 
     /// Inputs that differ from `input`/`perform_layout_input` only in their mode
-    fn other_modes(input: LayoutInput) -> [LayoutInput; 4] {
+    fn other_modes(input: LayoutInput) -> [LayoutInput; 3] {
         [
-            LayoutInput {
-                sizing_mode: SizingMode::ContentSize,
-                ..input
-            },
             LayoutInput {
                 vertical_margins_are_collapsible: Line::TRUE,
                 ..input
@@ -521,17 +603,12 @@ mod tests {
 
     #[test]
     fn cache_mode_distinguishes_every_combination_of_inputs() {
-        let mut modes = [CacheMode::INITIAL; 8];
+        let mut modes = [CacheMode::INITIAL; 4];
         for (index, mode) in modes.iter_mut().enumerate() {
             *mode = CacheMode::from(&LayoutInput {
-                sizing_mode: if index & 1 == 0 {
-                    SizingMode::ContentSize
-                } else {
-                    SizingMode::InherentSize
-                },
                 vertical_margins_are_collapsible: Line {
-                    start: index & 2 != 0,
-                    end: index & 4 != 0,
+                    start: index & 1 != 0,
+                    end: index & 2 != 0,
                 },
                 ..input(1.0)
             });
@@ -604,17 +681,17 @@ mod tests {
     #[test]
     #[cfg(all(debug_assertions, feature = "std"))]
     fn mode_change_evictions_are_counted_for_non_empty_caches_only() {
-        let content_size = LayoutInput {
-            sizing_mode: SizingMode::ContentSize,
+        let collapsible = LayoutInput {
+            vertical_margins_are_collapsible: Line::TRUE,
             ..input(1.0)
         };
         let evictions = cache_mode_change_evictions();
 
         let mut cache = Cache::new();
-        cache.store(&content_size, output(1.0));
+        cache.store(&collapsible, output(1.0));
         cache.store(
             &LayoutInput {
-                sizing_mode: SizingMode::ContentSize,
+                vertical_margins_are_collapsible: Line::TRUE,
                 ..input(2.0)
             },
             output(2.0),
@@ -625,7 +702,7 @@ mod tests {
         assert_eq!(cache_mode_change_evictions(), evictions + 1);
 
         cache.clear();
-        cache.store(&content_size, output(1.0));
+        cache.store(&collapsible, output(1.0));
         assert_eq!(cache_mode_change_evictions(), evictions + 1);
     }
 }

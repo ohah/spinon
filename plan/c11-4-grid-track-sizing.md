@@ -4,7 +4,7 @@
 
 2026-12-20에 일반 `TrackSizing`의 직접 텍스트 측정 경로에서 `fit-content(calc())` 한 열과 `auto` 한 행의 조합을 복구했다. [Chrome 155 기준 자료](../spec/internal/evidence/c11-4-grid-track-sizing-precomparison-2026-10-19/README.md)의 `fit-content-calc-limit`은 100 × 120 Grid에서 Ahem 10px의 `XXXXXXXX`를 `break-all`로 배치한다. `10% + 5px`의 결과는 15px이고 항목은 15 × 80이다.
 
-[계산식 대조 검사](../crates/spinon-layout/src/c15_text_layout_tests/grid_fit_content.rs)는 공백이 있는 Ahem 텍스트에서 그리드 너비 100, 250, 350, 1200에 대해 열 너비 20, 30, 40, 110을 확인한다. 최소·최대 콘텐츠 크기 사이에서만 상한 변화가 실제 너비에 반영된다. [다른 프로필의 거부 검사](../crates/spinon-runtime/src/session/ua_cascade/runtime_layout_tests/c11_grid_tests/fit_content_calc_profile_scope.rs)는 직접 텍스트가 없는 네 입력의 소유 노드와 오류 속성을 확인한다. 이번 검증 범위는 Rust 호스트다.
+[계산식 대조 검사](../crates/spinon-layout/src/c15_text_layout_tests/grid_fit_content.rs)는 공백이 있는 Ahem 텍스트에서 그리드 너비 100, 250, 350, 1200에 대해 열 너비 20, 30, 40, 110을 확인한다. 최소·최대 콘텐츠 크기 사이에서만 상한 변화가 실제 너비에 반영된다. 다른 프로필이 이 계산식을 거부하는지 확인하던 검사는 [C11.5](c11-5-root-html-grid.md)에서 모든 프로필이 같은 Grid 계산을 쓰게 되면서 지웠다. 이번 검증 범위는 Rust 호스트다.
 
 ```sh
 cargo test --locked -p spinon-layout --lib -- grid_chrome_oracle grid_fit_content root_html_fit_content_calc

@@ -345,33 +345,6 @@ fn c11_1_root_html_runtime_grows_fixed_minmax_rows_to_their_maximum() {
 }
 
 #[test]
-fn c11_1_root_html_minmax_keeps_default_auto_implicit_rows_out_of_scope() {
-    let html = source(
-        "60px",
-        "20px",
-        "minmax(20px, 40px) 20px",
-        "20px",
-        "0px",
-        r#"<div class="a"></div><div class="b"></div><div class="c"></div>"#,
-    );
-    let (_, layout) = run(&html);
-
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "minmax must not silently enable intrinsic auto-sized implicit rows: {layout:?}"
-    );
-    assert_eq!(
-        layout
-            .error
-            .as_ref()
-            .and_then(|error| error.property.as_deref()),
-        Some("grid-auto-rows")
-    );
-    assert!(layout.completed.is_none());
-}
-
-#[test]
 fn c11_1_root_html_invalid_minmax_declarations_fall_back_in_the_css_cascade() {
     use spinon_render::OpaqueCssSrgb;
 

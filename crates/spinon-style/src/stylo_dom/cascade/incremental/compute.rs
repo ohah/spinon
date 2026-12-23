@@ -557,15 +557,9 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
         mount_parent_style,
         mount_parent_word_break_is_break_word,
         false,
-        false,
     )];
-    while let Some((
-        handle,
-        parent_style,
-        parent_word_break_is_break_word,
-        ancestor_hidden,
-        parent_is_grid,
-    )) = pending.pop()
+    while let Some((handle, parent_style, parent_word_break_is_break_word, ancestor_hidden)) =
+        pending.pop()
     {
         let mut subtree_hidden = ancestor_hidden;
         let mut subtree_word_break_is_break_word = parent_word_break_is_break_word;
@@ -679,26 +673,6 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
             parent_style
         };
 
-        // 기본 문서에서 Flex의 order를 허용해도 Grid의 자동 배치 순서는 바꾸지 않는다.
-        let mut is_grid = false;
-        if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-            && !subtree_hidden
-            && let Some(style) = elements.last().filter(|style| style.node_id == handle.id())
-        {
-            if parent_is_grid
-                && let Some(order) = style.properties.get("order").filter(|v| *v != "0")
-            {
-                return Err(CssCascadeError::UnsupportedComputedGridValue {
-                    node: handle.id(),
-                    property: "order",
-                    value: order.clone(),
-                });
-            }
-            is_grid = style
-                .properties
-                .get("display")
-                .is_some_and(|display| display == "grid");
-        }
         if let Some(children) = view.snapshot().children(handle) {
             let children = children.collect::<Vec<_>>();
             pending.extend(children.into_iter().rev().map(|child| {
@@ -707,7 +681,6 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                     computed.clone(),
                     subtree_word_break_is_break_word,
                     subtree_hidden,
-                    is_grid,
                 )
             }));
         }

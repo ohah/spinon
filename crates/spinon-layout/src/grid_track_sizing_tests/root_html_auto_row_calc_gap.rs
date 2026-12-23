@@ -85,7 +85,7 @@ fn make_input(item_count: usize, calc: LayoutCssMath, align_content: &str) -> La
         .grid_containers
         .get_mut(&id(1))
         .expect("Root Grid should exist");
-    container.placement_mode = GridPlacementMode::RootHtmlAutoRowStretchV1;
+    container.placement_mode = GridPlacementMode::Css;
     container.track_sizing_trace_enabled = true;
     input.css_math.push(LayoutCssMathValue {
         id: MATH_ID,
@@ -249,31 +249,4 @@ fn root_html_auto_row_stretch_calc_gap_rejects_missing_or_misbound_math() {
         TaffyLayoutEngine.compute(&input),
         Err(crate::LayoutError::DuplicateCssMathId)
     ));
-}
-
-#[test]
-fn root_html_auto_row_stretch_calc_gap_rejects_unsupported_math_and_profile_shapes() {
-    let mut input = make_input(
-        3,
-        LayoutCssMath::Sum(vec![
-            LayoutCssMath::LengthPx(1.0),
-            LayoutCssMath::LengthPx(2.0),
-        ]),
-        "start",
-    );
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle { node, property: "row-gap" }) if node == id(1)
-    ));
-
-    input = make_input(3, expression("calc(6.25% + 2px)"), "start");
-    input.nodes[0].style.height = LayoutDimension::Auto;
-    let result = TaffyLayoutEngine.compute(&input);
-    assert!(
-        matches!(
-            result,
-            Err(crate::LayoutError::RootSizeMismatch { axis: "height" })
-        ),
-        "an indefinite block-size basis should keep the established root-size error: {result:?}"
-    );
 }

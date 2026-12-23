@@ -12264,7 +12264,7 @@ private struct C111MetalPixelRun {
     private static let c111RootHtmlColumnFlowMixedCrossAxisPixelSceneIDs: Set<String> = [
         "dom-cross-axis", "mixed-spans", "hidden-controls",
         "hidden-row-lock-qualification", "hidden-column-lock-qualification",
-        "display-none-control", "implicit-boundary-control", "reverse-order",
+        "display-none-control", "reverse-order",
         "negative-line-control",
     ]
     private static let c1121PixelSceneIDs: Set<String> = [
@@ -15339,7 +15339,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
     private let c111RootHtmlColumnFlowMixedCrossAxisSceneIDs: Set<String> = [
         "dom-cross-axis", "mixed-spans", "hidden-controls",
         "hidden-row-lock-qualification", "hidden-column-lock-qualification",
-        "display-none-control", "implicit-boundary-control", "reverse-order",
+        "display-none-control", "reverse-order",
         "negative-line-control",
     ]
     private let c111RootHtmlDensePlacementProbeRequested = ProcessInfo.processInfo.arguments
@@ -15394,12 +15394,8 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         code: String, property: String, runtimeNodeID: Int
     )? {
         switch c111RootHtmlDensePlacementSceneID {
-        case "implicit-boundary-control":
-            return ("invalid_grid_placement", "grid-row-start", 16)
-        case "row-dense-fixed-row":
-            return ("unsupported_grid_auto_columns", "grid-auto-columns", 17)
         case "auto-span-over-track-limit":
-            return ("grid_track_limit_exceeded", "grid-template-columns", 17)
+            return ("grid_track_limit_exceeded", "grid-auto-columns", 17)
         default:
             return nil
         }

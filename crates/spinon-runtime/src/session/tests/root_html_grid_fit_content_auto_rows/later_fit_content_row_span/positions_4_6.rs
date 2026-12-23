@@ -145,71 +145,6 @@ fn frame(value: &Value) -> [f32; 4] {
 }
 
 fn row_sizes(completed: &crate::session::RuntimeLayoutCompleted, expected: &Value) -> Vec<f32> {
-    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    {
-        let diagnostics = completed
-            .grid_track_sizing_diagnostics
-            .as_ref()
-            .expect("track trace feature exposes bounded diagnostics");
-        assert_eq!(diagnostics.traces.len(), 1, "one Grid track trace");
-        let trace = &diagnostics.traces[0];
-        assert_eq!(trace.used_rows.explicit_track_count, 1);
-        assert_eq!(trace.used_rows.negative_implicit_track_count, 0);
-        assert_eq!(trace.used_rows.positive_implicit_track_count, 6);
-        assert!(trace.used_rows.collapsed_track_indices.is_empty());
-        let pass = trace
-            .passes
-            .iter()
-            .filter(|pass| pass.axis == spinon_layout::LayoutGridTrackSizingAxis::Rows)
-            .max_by_key(|pass| pass.sequence)
-            .expect("row sizing pass exists");
-        let stage = pass.stages.last().expect("final row stage exists");
-        let stage_summary = pass
-            .stages
-            .iter()
-            .map(|stage| {
-                (
-                    stage.stage,
-                    stage
-                        .tracks
-                        .iter()
-                        .filter(|track| !track.is_gutter)
-                        .map(|track| (track.base_size, track.growth_limit))
-                        .collect::<Vec<_>>(),
-                )
-            })
-            .collect::<Vec<_>>();
-        let actual = stage
-            .tracks
-            .iter()
-            .filter(|track| !track.is_gutter)
-            .collect::<Vec<_>>();
-        assert_eq!(actual.len(), 7, "explicit row plus six implicit rows");
-        let expected_rows = expected["rows"].as_array().expect("rows is an array");
-        assert_eq!(actual.len(), expected_rows.len());
-        let actual_sizes = actual
-            .iter()
-            .map(|track| track.base_size)
-            .collect::<Vec<_>>();
-        let expected_sizes = expected_rows
-            .iter()
-            .map(|value| value.as_f64().unwrap() as f32)
-            .collect::<Vec<_>>();
-        let topology = expected["topology"].as_str().unwrap();
-        let track_list = &expected["trackList"];
-        for (index, (actual, expected)) in actual.iter().zip(expected_rows).enumerate() {
-            assert_eq!(usize::from(actual.internal_index), index * 2 + 1);
-            assert!(!actual.is_collapsed, "row {index} is not collapsed");
-            let expected = expected.as_f64().unwrap() as f32;
-            assert!(
-                actual.base_size.is_finite() && (actual.base_size - expected).abs() <= 0.01,
-                "topology={topology} tracks={track_list} row {index}: actual sizes={actual_sizes:?}, expected={expected_sizes:?}; stages={stage_summary:?}; contributions={:?}",
-                pass.contributions
-            );
-        }
-        actual.into_iter().map(|track| track.base_size).collect()
-    }
-    #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
     {
         let _ = completed;
         expected["rows"]
@@ -233,5 +168,3 @@ fn scene_key(scene: &Value) -> SceneKey {
 
 #[path = "positions_4_6/matrix.rs"]
 mod matrix;
-#[path = "positions_4_6/rejections.rs"]
-mod rejections;

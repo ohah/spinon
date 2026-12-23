@@ -9,7 +9,7 @@ use crate::{
 };
 
 #[test]
-fn root_html_profile_preserves_typed_intrinsic_auto_rows_but_not_auto_columns() {
+fn root_html_profile_preserves_typed_intrinsic_auto_rows_and_columns() {
     let (view, root) = view_for_inline_style(
         "display:grid;box-sizing:border-box;width:40px;height:40px;grid-template-columns:40px;grid-template-rows:10px;grid-auto-rows:min-content;grid-auto-columns:min-content;margin:0;padding:0",
     );
@@ -33,7 +33,7 @@ fn root_html_profile_preserves_typed_intrinsic_auto_rows_but_not_auto_columns() 
     );
     assert_eq!(
         grid.auto_columns,
-        ComputedCssGridAutoColumns::Unsupported("min-content".to_owned())
+        ComputedCssGridAutoColumns::TrackList(vec![ComputedCssGridTrackSize::MinContent])
     );
 }
 
@@ -65,7 +65,7 @@ fn root_html_profile_preserves_fixed_px_auto_row_lists() {
     );
     assert_eq!(
         grid.auto_columns,
-        ComputedCssGridAutoColumns::Unsupported("25%".to_owned())
+        ComputedCssGridAutoColumns::TrackList(vec![ComputedCssGridTrackSize::Percentage(0.25)])
     );
 }
 
@@ -197,7 +197,7 @@ fn root_html_profile_preserves_fractional_and_mixed_auto_row_lists() {
 }
 
 #[test]
-fn root_html_profile_preserves_ordered_intrinsic_rows_without_enabling_implicit_columns() {
+fn root_html_profile_preserves_ordered_intrinsic_rows_and_columns() {
     use ComputedCssGridTrackSize::{Auto, LengthPx, MaxContent, MinContent};
 
     for (value, tracks) in [
@@ -211,7 +211,7 @@ fn root_html_profile_preserves_ordered_intrinsic_rows_without_enabling_implicit_
             ("auto", ComputedCssGridAutoColumns::Auto),
             (
                 value,
-                ComputedCssGridAutoColumns::Unsupported(value.to_owned()),
+                ComputedCssGridAutoColumns::TrackList(tracks.to_vec()),
             ),
         ] {
             let style = format!(

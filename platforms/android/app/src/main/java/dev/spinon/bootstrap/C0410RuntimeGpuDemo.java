@@ -103,7 +103,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     private static final String[] C111_ROOT_HTML_COLUMN_FLOW_MIXED_CROSS_AXIS_SCENE_IDS = {
             "dom-cross-axis", "mixed-spans", "hidden-controls",
             "hidden-row-lock-qualification", "hidden-column-lock-qualification",
-            "display-none-control", "implicit-boundary-control", "reverse-order",
+            "display-none-control", "reverse-order",
             "negative-line-control",
     };
     private static final String[] C1122_GRID_PIXEL_SCENE_IDS = {
@@ -17036,14 +17036,8 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     }
 
     private static String c111RootHtmlDenseExpectedRejection(String sceneId) {
-        if ("implicit-boundary-control".equals(sceneId)) {
-            return "invalid_grid_placement|grid-row-start|16";
-        }
-        if ("row-dense-fixed-row".equals(sceneId)) {
-            return "unsupported_grid_auto_columns|grid-auto-columns|17";
-        }
         if ("auto-span-over-track-limit".equals(sceneId)) {
-            return "grid_track_limit_exceeded|grid-template-columns|17";
+            return "grid_track_limit_exceeded|grid-auto-columns|17";
         }
         return null;
     }

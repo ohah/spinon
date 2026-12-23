@@ -6,8 +6,46 @@ mod grid_track;
 mod grid_track_counts;
 mod named;
 
+use crate::compute::common::preferred_ratio::StretchKind;
 use crate::geometry::Size;
-use crate::BoxSizing;
+use crate::{AlignSelf, BoxSizing, Dimension};
+
+/// 이미지를 `stretch`로 늘여 비율 대신 영역의 크기를 쓰는 축을 돌려준다.
+pub(super) fn image_stretch_axes(
+    is_replaced: bool,
+    size: Size<Dimension>,
+    has_auto_margin: Size<bool>,
+    alignment: Size<AlignSelf>,
+) -> Size<bool> {
+    let stretches = |alignment: AlignSelf, size, has_auto_margin| {
+        is_replaced
+            && StretchKind::new(alignment.keyword, size, has_auto_margin) == StretchKind::Explicit
+    };
+    Size {
+        width: stretches(alignment.width, size.width, has_auto_margin.width),
+        height: stretches(alignment.height, size.height, has_auto_margin.height),
+    }
+}
+
+/// 늘일 축은 비율로 구한 값을 버리고 원래 값을 남긴다.
+pub(super) fn keep_stretched_axes(
+    with_ratio: Size<Option<f32>>,
+    original: Size<Option<f32>>,
+    stretched: Size<bool>,
+) -> Size<Option<f32>> {
+    Size {
+        width: if stretched.width {
+            original.width
+        } else {
+            with_ratio.width
+        },
+        height: if stretched.height {
+            original.height
+        } else {
+            with_ratio.height
+        },
+    }
+}
 
 /// Applies Grid's preferred ratio in the box selected by `box-sizing`.
 /// The input and output dimensions are border-box dimensions, while a content-box ratio must

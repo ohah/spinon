@@ -203,7 +203,7 @@ fn root_html_one_axis_placement_keeps_all_auto_items_on_the_existing_route() {
 }
 
 #[test]
-fn root_html_one_axis_placement_accepts_cross_axes_and_rejects_nested_grid_items() {
+fn root_html_one_axis_placement_accepts_cross_axes() {
     let row_locked = item_style("grid-row:1 / 2;");
     let column_locked = item_style("grid-column:1 / 2;");
     let mixed = GridFixture::new(&[(
@@ -214,12 +214,6 @@ fn root_html_one_axis_placement_accepts_cross_axes_and_rejects_nested_grid_items
     let items = &mixed.items_by_grid[0];
     assert_eq!(frame(&output, items[0]), [0.0, 0.0, 40.0, 20.0]);
     assert_eq!(frame(&output, items[1]), [0.0, 20.0, 40.0, 30.0]);
-
-    let nested = item_style(
-        "display:grid;grid-template-columns:40px 80px;grid-template-rows:20px 30px;grid-column:1 / 2;",
-    );
-    let nested_fixture = GridFixture::new(&[(&grid_style(""), &[nested.as_str()])]);
-    assert!(nested_fixture.compute().is_err());
 }
 
 #[test]
@@ -355,18 +349,6 @@ fn root_html_mixed_explicit_one_axis_placement_excludes_display_none_items() {
 }
 
 #[test]
-fn root_html_mixed_explicit_one_axis_placement_rejects_implicit_columns() {
-    let row_partial = item_style("grid-row:1 / 2;");
-    let full_outside_explicit_columns = item_style("grid-row:1 / 2;grid-column:4 / 5;");
-    let fixture = GridFixture::new(&[(
-        mixed_placement_grid_style(),
-        &[row_partial.as_str(), full_outside_explicit_columns.as_str()],
-    )]);
-
-    assert!(fixture.compute().is_err());
-}
-
-#[test]
 fn root_html_mixed_cross_axis_placement_matches_chrome_phase_and_occupancy_frames() {
     let fixed = |extra: &str| format!("width:40px;height:40px;{extra}");
     let scenes = [
@@ -497,12 +479,4 @@ fn root_html_mixed_cross_axis_placement_matches_chrome_phase_and_occupancy_frame
             }
         }
     }
-}
-
-#[test]
-fn root_html_mixed_cross_axis_placement_rejects_implicit_row_extent() {
-    let row_four = "width:40px;height:40px;grid-row:4 / 5;grid-column:auto;";
-    let column_four = "width:40px;height:40px;grid-row:auto;grid-column:4;";
-    let fixture = GridFixture::new(&[(cross_axis_grid_style(), &[row_four, column_four])]);
-    assert!(fixture.compute().is_err());
 }

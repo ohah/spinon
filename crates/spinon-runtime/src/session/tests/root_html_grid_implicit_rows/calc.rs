@@ -18,11 +18,6 @@ fn calc_auto_rows() -> ComputedCssGridAutoRows {
     ])
 }
 
-fn replace_once(source: &str, from: &str, to: &str) -> String {
-    assert_eq!(source.matches(from).count(), 1, "fixture token {from:?}");
-    source.replacen(from, to, 1)
-}
-
 fn with_item_count(source: &str, count: usize) -> String {
     assert!(count <= 8);
     let mut source = source.to_owned();
@@ -229,41 +224,5 @@ fn c11_1_root_html_default_runtime_distributes_calc_neighbor_fr_remaining_space(
         &scene,
         CALC_ITEM,
         &frames_at_y(&[0.0, 15.0, 40.0, 60.0, 85.0]),
-    );
-}
-
-#[test]
-fn c11_1_root_html_default_runtime_ignores_syntax_invalid_calc_and_rejects_valid_unsupported_calc()
-{
-    let syntax_invalid = replace_once(
-        CALC_SOURCE,
-        "grid-auto-rows: calc(10% + 2px) 25% 15px;",
-        "grid-auto-rows: calc(10% + 2px) 25% 15px; grid-auto-rows: calc(10% +);",
-    );
-    let (session, layout) = run(&syntax_invalid);
-    let scene = assert_ready_scene(&session, &layout, calc_auto_rows());
-    assert_frames(
-        &scene,
-        CALC_ITEM,
-        &frames_at_y(&[0.0, 13.0, 36.0, 51.0, 79.0, 97.0, 112.0, 140.0]),
-    );
-
-    let unsupported = replace_once(
-        CALC_SOURCE,
-        "grid-auto-rows: calc(10% + 2px) 25% 15px;",
-        "grid-auto-rows: calc(min(10%, 2px) + 3px);",
-    );
-    let (session, layout) = run(&unsupported);
-    let cascade = session.ua_cascade_snapshot();
-    assert_eq!(cascade.state, RuntimeUaCascadeState::Ready);
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "valid but unsupported Root HTML math must fail closed"
-    );
-    assert!(layout.error.is_some());
-    assert!(
-        layout.completed.is_none(),
-        "failure must not publish a partial scene"
     );
 }

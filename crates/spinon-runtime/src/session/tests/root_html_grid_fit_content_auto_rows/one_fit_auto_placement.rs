@@ -8,8 +8,6 @@ use std::collections::BTreeMap;
 mod controls;
 #[path = "one_fit_auto_placement/matrix.rs"]
 mod matrix;
-#[path = "one_fit_auto_placement/rejections.rs"]
-mod rejections;
 
 const AUTO_MINIMUM_OBSERVATIONS: &str = include_str!(
     "../../../../../../spec/internal/evidence/c11-4-root-html-repeated-text-autoplacement-one-fit-auto-min-precomparison-2026-11-10/chrome-matrix-observation.ndjson"

@@ -65,7 +65,7 @@
 - 버튼의 내용이 한 줄이면 위 예제의 높이는 36px다. 가로 Flex에서 높이 키워드를 둔 버튼은 늘림 정렬로 72px를 채우지 않는다. 같은 한 줄의 일반 블록에 `height:auto`를 두면 72px까지 늘어난다.
 - 너비를 바꾸면 줄을 다시 나누고 다음 행의 위치와 터치 영역에 반영한다. 한 줄에 서로 다른 글자 크기가 있으면 실제 줄 상자 높이를 사용한다. 글꼴과 줄바꿈은 플랫폼에 따라 다를 수 있다. [Chrome과 모바일 비교](evidence/text-intrinsic-height/README.md)에서 실제 크기를 확인할 수 있다.
 - [높이와 크기 제한](0009-layout-engine.md#기본-html-텍스트의-내재-높이)은 상자와 문단을 구분한다. 높이 상한을 낮춰도 줄 수가 줄어들지는 않는다. 항목의 수축과 늘림은 Flex 설정을 따른다.
-- Grid가 부모인 텍스트와 `height:fit-content(길이)`는 이 경로에서 허용하지 않는다. 지원하지 않는 내재 크기 조합은 레이아웃 오류로 보고한다. 이미지와 Grid 컨테이너는 각자의 크기 계약을 따른다.
+- `height:fit-content(길이)`는 허용하지 않는다. 지원하지 않는 내재 크기 조합은 레이아웃 오류로 보고한다.
 
 ### 블록과 이미지를 담은 상자의 내재 크기
 
@@ -84,7 +84,7 @@
 - `max-content`는 줄을 바꾸지 않았을 때 가장 넓은 자식을, `min-content`는 단어 단위로 줄을 나눴을 때 가장 넓은 자식을 따른다. `fit-content`는 부모에 남은 폭을 채우되 이 두 값의 범위를 벗어나지 않는다.
 - 자식의 `width:50%`는 바깥 상자의 너비를 구하는 동안 자동 너비로 다루고, 너비가 정해지면 그 절반을 사용한다. `max-width:100%`인 이미지는 `min-content`를 넓히지 않는다. 위 예제의 이미지는 `Order`의 너비에 맞춰 줄어든다.
 - 상자의 너비를 바꾸면 안쪽 줄 수와 이미지 크기, 옆 형제와 다음 행의 위치, 터치 영역을 함께 갱신한다. 숨긴 자식은 크기에 포함하지 않는다. 내용이 없으면 안쪽 여백과 테두리의 크기만 남는다.
-- 안쪽 Grid의 항목인 이미지에 백분율이나 백분율이 든 계산식으로 너비 또는 너비 제한을 지정하면 레이아웃 오류를 반환한다. 안쪽 Flex의 이미지는 [Flex 컨테이너의 크기](#flex-컨테이너의-크기와-줄)를 따른다. `canvas`와 폼 입력 요소가 든 상자, Grid가 부모인 상자도 지원하지 않는다. [Chrome과 모바일 비교](evidence/block-intrinsic-size/README.md)와 [계산 순서](0009-layout-engine.md#기본-html-블록의-내재-크기)에서 자세한 범위를 확인할 수 있다.
+- 안쪽 Flex의 이미지는 [Flex 컨테이너의 크기](#flex-컨테이너의-크기와-줄)를, 안쪽 Grid의 이미지는 [Grid 배치](#기본-html의-grid-배치)를 따른다. `canvas`와 폼 입력 요소가 든 상자는 지원하지 않는다. [Chrome과 모바일 비교](evidence/block-intrinsic-size/README.md)와 [계산 순서](0009-layout-engine.md#기본-html-블록의-내재-크기)에서 자세한 범위를 확인할 수 있다.
 
 ### 버튼 내용의 세로 가운데 정렬
 
@@ -117,7 +117,7 @@
 - `hidden`인 Flex 항목은 최소 내용 크기보다 작아질 수 있다. baseline 정렬에서 글자의 기준선이 상자 밖에 있으면 상자의 가장자리를 기준선으로 쓴다.
 - `hidden`은 글자, 안쪽 블록과 이미지를 테두리 안쪽에서 자르고 잘린 곳에서는 입력을 받지 않는다. 여러 겹이면 모든 범위가 겹치는 부분만 보인다. 상자 자신의 배경과 테두리는 그대로 보인다.
 - `html`의 `overflow`는 화면에 적용한다. `html`이 `visible`이면 `body`의 값도 화면에 적용하므로 `body`는 내용을 자르지 않는다. 둘 다 `hidden`이면 `body`가 직접 자른다.
-- `clip`, `scroll`, `auto`와 Grid 컨테이너 및 항목의 `hidden`은 지원하지 않는 값으로 보고한다. [Chrome과 모바일 비교](evidence/overflow-box-size/README.md)와 [계산 방법](0009-layout-engine.md#넘친-내용과-크기)을 참고한다.
+- Grid 컨테이너와 항목의 `hidden`도 같은 방법으로 자른다. `clip`, `scroll`, `auto`는 지원하지 않는 값으로 보고한다. [Chrome과 모바일 비교](evidence/overflow-box-size/README.md)와 [계산 방법](0009-layout-engine.md#넘친-내용과-크기)을 참고한다.
 
 ### 그리는 순서와 입력
 
@@ -130,7 +130,7 @@
 
 - 블록의 배경과 테두리를 문서 순서로 모두 그린 다음 글자와 이미지를 그린다. 이미지의 배경과 테두리는 블록 단계에서 그린다.
 - Flex와 Grid 항목은 글자와 같은 단계에서 하나씩 그린다. 항목 안의 배경과 글자를 모두 그린 뒤 다음 항목으로 넘어간다. 그래서 바깥 상자를 `block`에서 `flex`로 바꾸면 넘친 자식이 다음 블록의 위로 올라온다.
-- Flex 항목은 `order` 순서로 그리고 `row-reverse`와 `column-reverse`에서는 뒤집는다. `wrap-reverse`는 줄의 순서만 뒤집는다. Grid 항목은 문서 순서로 그린다.
+- Flex와 Grid의 항목은 `order` 순서로 그린다. `row-reverse`와 `column-reverse`에서는 뒤집고, `wrap-reverse`는 줄의 순서만 뒤집는다. `order`가 같은 Grid 항목은 문서 순서로 그린다.
 - 입력은 위에 보이는 쪽이 받는다. 위 예제에서 둘째 상자 위로 넘친 글자를 누르면 `note`가 받는다. 글자의 입력 영역은 글자 너비와 글꼴의 높이로 만든 사각형이라 획 사이의 빈 곳도 포함한다. 이미지는 테두리까지 그림과 같은 순서로 입력을 받는다.
 - 글자와 블록을 한 상자에 섞으면 글자를 이름 없는 블록으로 감싼다. 이 블록은 아무것도 그리지 않지만, 줄이 끝난 오른쪽을 눌러도 부모 요소가 입력을 받는다.
 - `position`, `float`, `z-index`, `opacity`는 이 화면에서 지원하지 않는다. [Chrome과 모바일 비교](evidence/paint-phases/README.md)에서 겹친 상자 32가지의 화면과 남은 차이를 확인할 수 있다.
@@ -147,8 +147,8 @@
 ```
 
 - 가로·세로 중첩, 가로 역방향, 줄바꿈, `gap`, `flex`의 확대·축소·기준 크기, `align-items`, `align-self`, `align-content`, `justify-content`의 제한된 조합을 배치한다. 컨테이너의 단색 실선과 패딩을 반영한다. `order`는 항목의 배치·그리기 순서에 적용하며 원본 DOM 순서를 유지한다.
-- 컨테이너에 직접 쓴 글자와 보이는 요소를 순서대로 배치한다. 보존 공백, 세로 쓰기, Grid의 직접 항목인 Flex, Grid 항목의 0이 아닌 `order`도 이 경로에서 지원하지 않는다.
-- [화면과 배치 기준](evidence/root-html-flex/README.md)은 정해진 항목의 좌표, 색, 그리기 순서와 지점별 대상을 확인한다. 정렬 값 전체와 양방향 텍스트 배치, 일반적인 Grid 조합은 이 범위에 포함하지 않는다.
+- 컨테이너에 직접 쓴 글자와 보이는 요소를 순서대로 배치한다. `white-space:pre`와 `pre-line`이면 글자 안의 줄바꿈을 지킨다. 세로 쓰기는 이 경로에서 지원하지 않는다.
+- [화면과 배치 기준](evidence/root-html-flex/README.md)은 정해진 항목의 좌표, 색, 그리기 순서와 지점별 대상을 확인한다. 정렬 값 전체와 양방향 텍스트 배치는 이 범위에 포함하지 않는다.
 
 ### Flex 컨테이너의 크기와 줄
 
@@ -189,7 +189,42 @@ Flex 컨테이너의 크기는 지정한 값, 최소·최대 크기와 안쪽 �
 - 여백과 안쪽 여백의 백분율은 네 방향 모두 부모의 내용 너비로 계산한다. `calc(5% + 4px)`처럼 길이와 섞어 쓸 수 있다. 이미지의 안쪽 여백에도 같은 규칙을 쓴다.
 - 내용으로 너비를 정하는 부모를 잴 때는 백분율을 0으로 계산하고 길이만 더한다. 너비를 정한 뒤에는 그 너비로 여백을 다시 계산하므로 자식이 부모 밖으로 넘칠 수 있다.
 - 비어 있는 블록의 위아래 여백은 하나로 겹친다. 부모의 첫 자식이면 그 여백은 부모 위로 나가고 부모의 높이에는 들어가지 않는다.
-- Grid 항목의 여백과 `html`의 여백은 px 길이도 지원하지 않는다. [Chrome과 모바일 비교](evidence/block-auto-margin/README.md)와 [계산 방법](0009-layout-engine.md#자동-여백과-백분율-여백)을 참고한다.
+- `html`의 여백은 px 길이도 지원하지 않는다. Grid 항목의 여백은 배치된 칸 안에서 같은 규칙을 따른다. [Chrome과 모바일 비교](evidence/block-auto-margin/README.md)와 [계산 방법](0009-layout-engine.md#자동-여백과-백분율-여백)을 참고한다.
+
+### 기본 HTML의 Grid 배치
+
+사진 목록처럼 화면 너비에 맞춰 열 수를 바꾸려면 `auto-fill`을 쓴다. 너비가 304px인 다음 목록은 너비가 70px인 열 넷을 만든다. 첫 사진은 두 칸을 차지한다.
+
+```html
+<div style="display:grid; width:304px; gap:8px;
+            grid-template-columns:repeat(auto-fill, minmax(64px, 1fr))">
+  <div style="grid-column:span 2; height:40px"></div>
+  <div></div>
+  <div></div>
+  <div></div>
+</div>
+```
+
+- 열과 행에는 길이, 백분율, 계산식, `fr`, `auto`, `min-content`, `max-content`, `minmax()`, `fit-content()`와 `repeat()`를 섞어 쓸 수 있다. `auto-fill`과 `auto-fit`의 반복 횟수는 너비나 높이가 바뀌면 다시 정한다.
+- 항목은 줄 번호, 음수 줄 번호, 줄 이름, 영역 이름과 `span`으로 놓는다. 나머지는 `grid-auto-flow`가 정한 방향으로 빈칸을 채운다. `dense`는 앞의 빈칸부터 채운다. 목록 밖에 놓인 항목이 있으면 `grid-auto-rows`와 `grid-auto-columns`로 줄을 더 만든다.
+- 줄 사이의 공간은 `justify-content`와 `align-content`로, 칸 안의 자리는 `justify-items`, `align-items`, `justify-self`, `align-self`로 정한다. `auto` 여백은 칸에 남은 공간을 먼저 차지한다. 같은 행의 `baseline` 항목은 글자의 기준선을 맞춘다.
+- 항목에는 블록, Flex, 다른 Grid, 이미지와 직접 쓴 글자가 들어갈 수 있다. `order`는 배치와 그리는 순서를 함께 바꾼다.
+- Grid의 너비나 높이는 정하지 않아도 된다. 높이를 모르면 백분율 행과 백분율 행 간격을 `auto`와 0으로 보고 크기를 구한 뒤, 그 높이로 다시 계산한다.
+- `justify-items`와 `justify-self`의 `baseline`, 서브그리드, 절대 위치와 고정 위치 항목은 오류로 보고한다. 한 축에서 만들 수 있는 줄은 10,000개까지다. [Chrome과 모바일 비교](evidence/root-html-grid/README.md)와 [계산 순서](0009-layout-engine.md#기본-html의-grid)에서 조건별 결과를 확인할 수 있다.
+
+### 상자의 비율
+
+너비에 맞춰 높이가 바뀌는 상자에는 `aspect-ratio`를 지정한다. 다음 상자의 높이는 81px이다. 비율을 `4 / 3`으로 바꾸면 108px이 되고 아래의 상자가 27px 내려간다.
+
+```html
+<div style="width:144px; aspect-ratio:16 / 9"></div>
+```
+
+- 높이만 지정하면 너비를 비율로 구한다. 둘 다 지정하면 비율을 쓰지 않는다. 둘 다 없으면 블록은 부모의 너비를, 늘어나지 않는 Flex와 Grid 항목은 내용의 너비를 먼저 쓴다.
+- 비율로 구한 높이보다 내용이 높으면 내용만큼 늘어난다. 비율을 그대로 지키려면 `min-height:0`이나 `overflow:hidden`을 지정한다.
+- `aspect-ratio:2`는 `box-sizing`이 가리키는 상자에, `aspect-ratio:auto 2`는 내용 상자에 적용한다. 0이 들어간 비율은 비율이 없는 것과 같다.
+- 최소·최대 너비와 높이는 비율을 거쳐 반대쪽 축에도 영향을 준다. 예를 들어 비율이 2 대 1인 상자에 `max-height:40px`를 지정하면, 너비를 정하지 않은 세로 Flex 항목의 너비는 80px을 넘지 않는다.
+- 블록, Flex, Grid 컨테이너와 그 항목에 모두 쓸 수 있다. 이미지의 `auto`는 [원본의 비율](#이미지의-css-비율과-자연-비율)을 먼저 쓴다. [Chrome과 모바일 비교](evidence/root-html-aspect-ratio/README.md)와 [계산 방법](0009-layout-engine.md#기본-html-상자의-비율)을 참고한다.
 
 ### Flex 항목의 문단 정렬
 
@@ -208,12 +243,12 @@ Flex 컨테이너의 크기는 지정한 값, 최소·최대 크기와 안쪽 �
 </div>
 ```
 
-- HTML `img`의 계산된 `display`는 `block`이어야 한다. Flex의 직접 자식은 일반적으로 이 값으로 계산된다. 일반 블록 안에 둘 때는 `display:block`을 지정한다. Grid의 직접 자식은 [Flex 안의 고정 행, 비율 행과 자동 크기 Grid](0053-c10-3-4-flex-baseline.md#flex-안의-grid-이미지와-글자-정렬)에서만 허용한다. 자식이 있는 이미지와 문장 중간의 인라인 이미지는 지원하지 않는다.
+- HTML `img`의 계산된 `display`는 `block`이어야 한다. Flex의 직접 자식은 일반적으로 이 값으로 계산된다. 일반 블록 안에 둘 때는 `display:block`을 지정한다. 자식이 있는 이미지와 문장 중간의 인라인 이미지는 지원하지 않는다.
 - [U05 입력과 한도](0061-u05-png-image-decode.md)를 적용한다. 레이아웃 작업 중 문서에 포함된 정적 PNG를 디코드한다. [같은 원본의 픽셀](0061-u05-png-image-decode.md#문서에-포함된-png-디코드-캐시)은 같은 세션의 CSS 작업 스레드에서 공유한다. `compute_root_html_layout_with_resources`는 문단과 이미지의 고유 크기를 `RootHtmlLayoutResources`로 함께 받아 계산한다. 문서에 속한 이미지에는 별도 로딩 완료가 없어 고유 크기 리비전의 초깃값을 사용한다. 문서 세대, 문서·렌더 트리·고유 크기 리비전 및 그리기 스타일이 현재 장면과 맞아야 한다.
 - `order`와 CSS 크기를 반영한다. `object-fit`, [길이와 수식으로 위치를 정할 수 있는 `object-position`](0066-c18-3-object-fit-position.md#기본-html의-이미지-위치), [`image-rendering`의 자동 보간과 최근접 샘플링](0066-c18-3-object-fit-position.md#기본-html의-이미지-샘플링)을 지원한다. `display:none`인 하위 트리는 읽지 않는다. `visibility:hidden` 또는 크기 한 축이 0이면 배치에는 참여하고 그리기 목록에서 빠진다.
 - 외부 주소, 비동기 로딩, 이미지 교체 이벤트, 대체 텍스트의 화면 표시를 제공하지 않는다. `srcset`, `sizes`, `loading` 속성은 `unsupported_root_html_image`로 거부한다. 미지원 그림 맞춤·위치·샘플링 값은 `unsupported_root_html_default_render_style` 오류다.
 - [이미지 테두리와 안쪽 여백](0066-c18-3-object-fit-position.md#기본-html의-이미지-테두리와-안쪽-여백)은 계산된 고정 패딩과 블록에 허용된 테두리를 쓴다. 한 축의 콘텐츠 크기만 0이면 양의 면적을 가진 바깥 상자의 배경과 테두리, 터치 영역을 유지하고 그림을 생략한다.
-- 잘못된 요청은 `invalid_root_html_image_request`, 주소·형식 불일치는 `unsupported_root_html_image_source`, 손상된 데이터는 `invalid_root_html_png`, 누적 예산 초과는 `root_html_image_snapshot_failed`다. Grid 이미지의 지원 범위를 벗어나면 `unsupported_computed_value`가 발생할 수 있다. Grid에서는 CSS로 두 축을 지정해도 양수인 원본 너비와 높이가 필요하다. 이미지 부착 시 리비전이 다르면 `root_html_image_revision_mismatch`로 거부한다. 오류가 발생하면 새 장면 전체를 게시하지 않는다.
+- 잘못된 요청은 `invalid_root_html_image_request`, 주소·형식 불일치는 `unsupported_root_html_image_source`, 손상된 데이터는 `invalid_root_html_png`, 누적 예산 초과는 `root_html_image_snapshot_failed`다. Grid에서는 CSS로 두 축을 지정해도 양수인 원본 너비와 높이가 필요하다. 이미지 부착 시 리비전이 다르면 `root_html_image_revision_mismatch`로 거부한다. 오류가 발생하면 새 장면 전체를 게시하지 않는다.
 - [Chrome과 Android·iOS 화면](evidence/flex-inline-png/README.md)에서 글자와 이미지의 정렬, 여백 및 잘림을 확인했다. [Grid 셀의 PNG와 글자](evidence/flex-grid-png/README.md)도 같은 렌더링 경로를 거친다. [비율 열](0053-c10-3-4-flex-baseline.md#flex-안의-grid-비율-열)은 글자 칸 너비가 0이어도 보이는 문단을 그린다. 기기별 시스템 글꼴의 높이가 달라 행의 절대 위치는 달라질 수 있다.
 
 ### HTML 이미지의 너비와 높이
@@ -245,7 +280,7 @@ C14.6은 기본 HTML의 정적 PNG에 적용한다. 위의 24 × 16px 원본에�
 - 너비와 높이를 모두 지정하면 숫자 비율로 한 축을 덮어쓰지 않는다. 숫자 비율은 `box-sizing`이 지정한 상자에, 원본 비율은 콘텐츠 상자에 적용한다. 예를 들어 양쪽 테두리와 안쪽 여백이 각각 4px이고 너비가 80px인 `border-box`에서 `2 / 1`이면 높이는 40px, `auto 2 / 1`이면 원본의 가로세로 비율에 따라 콘텐츠 높이를 구하고 여백과 테두리를 더한다.
 - 가로·세로 Flex에서 주축에 남는 공간을 분배하거나 크기를 줄이면 최종 주축 크기에 맞춰 자동 교차축을 계산한다. Grid에서 `align-self:stretch`가 자동 높이를 정할 때는 해당 높이가 우선한다. 비율이 있는 그림에서 백분율의 기준이 미정이면 측정 중 해당 축을 자동으로 취급하며 최소 너비 기여분은 기존의 0 기준을 유지한다.
 - 비율을 바꿔도 원본은 그대로다. `object-fit:contain`은 72 × 72px 콘텐츠 가운데에 원본 비율로 72 × 48px를 그린다. 터치 영역에는 상자 전체를 쓴다. [초기 화면과 변경 화면](evidence/image-ratio/README.md)을 참고한다.
-- 최소·최대 크기를 지정하면 [길이](#이미지-비율과-크기-제한), [백분율](#이미지의-백분율-크기-제한), [계산식](#이미지-크기-제한의-계산식)을 적용한다. 일반 요소와 Grid 텍스트에는 이 이미지 규칙을 적용하지 않는다. 이미지가 로드되기 전의 대체 비율은 검증 범위 밖이다.
+- 최소·최대 크기를 지정하면 [길이](#이미지-비율과-크기-제한), [백분율](#이미지의-백분율-크기-제한), [계산식](#이미지-크기-제한의-계산식)을 적용한다. 일반 요소는 [상자의 비율](#상자의-비율) 규칙을 따른다. 이미지가 로드되기 전의 대체 비율은 검증 범위 밖이다.
 
 ### 이미지 비율과 크기 제한
 
@@ -263,8 +298,8 @@ img { display: block; width: 72px; aspect-ratio: 2; min-height: 60px; }
 | `width:60px; aspect-ratio:2; min-width:48px; max-width:40px` | 48 × 24px | 같은 축에서 최소값이 최대값보다 크면 최소값이 우선한다. |
 
 - 두 축을 모두 지정하면 각각 제한한다. 두 축이 자동이면 가능한 범위에서 비율을 유지한다. `auto`가 있는 비율은 원본의 콘텐츠 상자를 기준으로 한다. 명시적인 비율은 `box-sizing`을 따른다. 예를 들어 `border-box`에서 최소 너비가 88px이고 비율이 2 대 1이면 가로·세로 장식을 포함한 높이는 44px다.
-- [기존 Grid 이미지 범위](#grid-안의-이미지-백분율-크기)와 Block 및 Flex에 적용한다. 기본 이미지의 너비나 높이는 백분율을 허용한다. 백분율로 제한할 때는 [백분율 크기 제한](#이미지의-백분율-크기-제한)을 따른다. 디코드 전 크기 예약과 원격 이미지는 이 범위에 포함하지 않는다.
-- [스타일 변환](../../crates/spinon-style-to-layout/src/projection.rs)은 HTML `img`와 같은 문서의 측정값을 확인하고 [레이아웃 엔진](0009-layout-engine.md#기본-html-이미지의-크기-제한)으로 전달한다. 일반 요소, 직접 쓴 글자와 기존 Grid 전용 계산에는 이미지 전용 조건을 적용하지 않는다.
+- Block, Flex와 [Grid](#grid-안의-이미지-백분율-크기)에 적용한다. 기본 이미지의 너비나 높이는 백분율을 허용한다. 백분율로 제한할 때는 [백분율 크기 제한](#이미지의-백분율-크기-제한)을 따른다. 디코드 전 크기 예약과 원격 이미지는 이 범위에 포함하지 않는다.
+- [스타일 변환](../../crates/spinon-style-to-layout/src/projection.rs)은 HTML `img`와 같은 문서의 측정값을 확인하고 [레이아웃 엔진](0009-layout-engine.md#기본-html-이미지의-크기-제한)으로 전달한다. 일반 요소와 직접 쓴 글자에는 이미지 전용 조건을 적용하지 않는다.
 
 ### 이미지의 백분율 크기 제한
 
@@ -309,14 +344,14 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 부모 콘텐츠 너비 240px의 40%에서 24px를 빼면 72px다. 높이는 36px다. 너비를 `calc(60% - 24px)`로 바꾸면 120 × 60px가 된다. [두 플랫폼의 화면과 비교 입력](evidence/image-size-math/README.md)을 함께 제공한다.
 - Block과 Flex는 부모 콘텐츠 영역, Flex 안의 Grid는 해당 이미지의 Grid 영역을 기준으로 한다. 높이가 자식에 따라 정해지면 백분율이 든 높이는 자동으로 측정한다. 너비 64px, 비율 2 대 1인 그림의 `height:calc(10% + 4px)`는 부모 높이가 자동이면 32px, 0이면 4px, 96px이면 13.59375px다.
 - 음수는 0으로 제한한다. `border-box`에서는 테두리와 안쪽 여백보다 작아질 수 없다. 한 축만 정해지면 [적용할 비율](#이미지의-css-비율과-자연-비율)로 다른 축을 계산한다. 두 축이 확정되면 각 축의 제한을 독립적으로 적용한다.
-- 너비와 높이를 모두 지정해도 보이는 이미지의 측정값이 없거나 디코드가 끝나지 않으면 장면을 제출하지 않는다. 이 규칙은 일반 요소의 비율 지원 범위를 확장하지 않는다.
+- 너비와 높이를 모두 지정해도 보이는 이미지의 측정값이 없거나 디코드가 끝나지 않으면 장면을 제출하지 않는다.
 
 ### Grid 안의 이미지 백분율 크기
 
-- 기본 HTML 앱에서 Flex의 자식인 Grid에 정적 PNG를 직접 배치할 때 적용한다. 각 축의 계산값으로 고정 길이, `auto`, 백분율, [길이와 백분율의 계산식](#이미지-너비와-높이의-계산식)을 허용한다. CSS가 HTML 속성보다 우선한다. 표시할 이미지에는 양수인 원본 너비와 높이가 모두 필요하다.
+- 기본 HTML 앱의 Grid에 정적 PNG를 직접 배치할 때 적용한다. 각 축의 계산값으로 고정 길이, `auto`, 백분율, [길이와 백분율의 계산식](#이미지-너비와-높이의-계산식)을 허용한다. CSS가 HTML 속성보다 우선한다. 표시할 이미지에는 양수인 원본 너비와 높이가 모두 필요하다.
 - 백분율은 해당 이미지에 배정된 Grid 영역의 너비 또는 높이를 기준으로 한다. 여러 칸에 걸치면 그 사이 간격도 포함한다. 예를 들어 120px 열에서 24 × 16px PNG에 `width="50%"`를 주면 60 × 40px가 된다. 한 축이 `auto`이면 반대 축과 [이미지에 적용할 비율](#이미지의-css-비율과-자연-비율)로 크기를 구한다. 두 축을 각각 지정하면 두 값을 독립적으로 적용한다. 크기가 0인 축이 있으면 그림을 그리지 않는다.
 - 트랙의 크기가 이미지 내용에 의존하는 경우에는 영역을 먼저 측정한다. 이때 기준이 없는 백분율 높이는 자동 높이처럼 다룬다. 최소 너비에 기여하는 백분율의 기준이 없을 때는 0 기준을 유지한다. 비율 때문에 행 높이에 따라 열의 내재 너비가 바뀌면 열과 행을 한 번 더 계산한다. 이때 최초 컨테이너 높이를 백분율 기준으로 유지한다.
-- Flex 밖의 Grid나 일반 블록 셀에 이 허용 조건을 적용하지 않는다. 지원 범위를 벗어난 이미지 축 값은 `unsupported_computed_value`, 크기 계산이 유한 범위를 넘으면 `layout_failed`를 보고한다. [비교 입력과 화면](evidence/grid-image-percent/README.md)에서 범위와 오차 기준을 확인할 수 있다.
+- 지원 범위를 벗어난 이미지 축 값은 `unsupported_computed_value`, 크기 계산이 유한 범위를 넘으면 `layout_failed`를 보고한다. [비교 입력과 화면](evidence/grid-image-percent/README.md)에서 범위와 오차 기준을 확인할 수 있다.
 
 ### 컨테이너에 직접 쓴 글자
 
@@ -328,24 +363,24 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 
 이 예제에서는 ‘내역’, 숫자 요소, ‘건’이 각각 한 항목이다. 글자는 컨테이너의 글꼴, 줄 높이와 색을 이어받고 숫자는 자신의 스타일을 사용한다.
 
-- 가로 쓰기에서 `white-space:normal`과 `nowrap`을 지원한다. 접히는 공백만 있는 구간은 항목과 간격을 만들지 않는다. 줄바꿈 없는 공백(U+00A0)은 항목으로 남는다. `display:none` 요소는 구간을 나누지 않는다. 공백을 보존하는 Flex 컨테이너는 기존처럼 `unsupported_root_html_default_render_style`로 거부한다.
+- 가로 쓰기에서 `white-space`의 `normal`, `nowrap`, `pre`, `pre-line`을 지원한다. 공백과 줄바꿈만 있는 구간은 항목과 간격을 만들지 않는다. 줄바꿈 없는 공백(U+00A0)은 항목으로 남는다. `display:none` 요소는 구간을 나누지 않는다. `pre-wrap`과 `break-spaces`는 `unsupported_root_html_default_render_style`로 거부한다.
 - 연속 텍스트의 첫 유효 노드가 익명 항목의 배치와 그리기 ID다. 전체 텍스트 출처는 문단에 보존한다. DOM에 감싸는 요소가 추가되지 않는다. 익명 항목은 `order:0`, `flex:0 1 auto`로 형제들과 함께 배치한다. 같은 순위에서는 소스 순서를 유지한다.
 - `RuntimeRenderBox::anonymous_text`는 배경이 없는 항목을 만든다. `anonymous_text_owner()`는 컨테이너 ID를 반환하며 일반 상자에서는 `None`이다. 입력이 글자 영역에 맞으면 `hit_test_css_point`는 컨테이너를 반환한다. 컨테이너의 잘림을 글자와 입력에 함께 적용한다. 소유 상자가 앞에 없거나 소유자 자체가 익명 항목인 장면은 `TextOwnerMissing`으로 거부한다.
-- [Chrome 비교와 모바일 화면](evidence/flex-anonymous-text/README.md)에서 가로 행을 확인했다. 기기별 기본 글꼴 폭과 줄바꿈 위치는 다를 수 있다. Grid의 직접 텍스트는 기존의 별도 제한을 따른다.
+- [Chrome 비교와 모바일 화면](evidence/flex-anonymous-text/README.md)에서 가로 행을 확인했다. 기기별 기본 글꼴 폭과 줄바꿈 위치는 다를 수 있다. Grid에 직접 쓴 글자도 같은 방법으로 항목이 된다.
 
 ### 일반 블록의 실선
 
 기본 HTML의 `display:block` 상자는 배치한 테두리 상자 안에 배경을 그리고 네 변을 그린다. 예를 들어 `<div style="border:4px solid #244878;border-width:4px 8px 12px 16px;padding:8px">내용</div>`의 직접 문단은 상자 왼쪽에서 24px, 위에서 12px 안쪽에 놓인다. 블록 사이에 끼어 있는 글자는 배치된 조각의 좌표를 유지한다.
 
 - `border`와 너비·모양·색의 물리 방향 속성에 대해 Stylo가 계산한 `solid`, `currentColor`, 완전 투명 또는 8비트 불투명 sRGB를 사용한다. `none`과 `hidden`의 사용 너비는 0이다. 투명한 실선은 공간을 차지한다.
-- 양의 너비가 있는 인라인 테두리, 서로 맞닿는 두 변의 다른 색, 점선·부분 투명 색·기본값이 아닌 테두리 이미지는 지원하지 않는다. 지원 범위를 벗어나면 해당 문서의 새 장면을 게시하지 않는다. 기존 Grid 컨테이너와 항목의 별도 입력 제한은 유지한다.
+- 양의 너비가 있는 인라인 테두리, 서로 맞닿는 두 변의 다른 색, 점선·부분 투명 색·기본값이 아닌 테두리 이미지는 지원하지 않는다. 지원 범위를 벗어나면 해당 문서의 새 장면을 게시하지 않는다.
 - [Chrome과 Android·iOS 화면 비교](evidence/root-html-block-borders/README.md)는 축에 맞춘 정수 CSS px 상자와 지정된 내부 색 표본을 다룬다. 소수 너비, 둥근 모서리, 자손이 테두리 밖으로 넘칠 때의 잘림은 이 비교 범위에서 제외한다.
 
 ## 실패 경계와 비지원
 
 위에서 허용한 정적 PNG 외의 미디어 요소, visible foreign namespace·form/control/canvas/SVG 요소, inline allowlist 밖의 visible inline tag, unsupported display/property/color, 비유한 frame, source-range/glyph 불일치는 구체 node/property/stage 오류로 거부한다. 넓은 text 지원을 위해 값을 조용히 바꾸지 않는다.
 
-이 slice는 JavaScript/script 실행, CSSOM, 외부 stylesheet·font fetch, `@font-face`, 임의 font 다운로드, 모든 Unicode fallback, 모든 line breaking/line-height 표현식, text selection/caret/accessibility, inline decoration·ruby·vertical writing, full Block/Flex/Grid 조합, wide-gamut paint, pinch/scroll input mapping, full WPT/Chromium conformance를 제공하지 않는다. Android API 37 AVD/SwiftShader와 iOS 26.2 Simulator Metal drawable 결과는 실기기·hardware GPU·iOS compositor 제출 이후 픽셀 증거가 아니다.
+이 slice는 JavaScript/script 실행, CSSOM, 외부 stylesheet·font fetch, `@font-face`, 임의 font 다운로드, 모든 Unicode fallback, 모든 line breaking/line-height 표현식, text selection/caret/accessibility, inline decoration·ruby·vertical writing, full Block/Flex 조합, wide-gamut paint, pinch/scroll input mapping, full WPT/Chromium conformance를 제공하지 않는다. Android API 37 AVD/SwiftShader와 iOS 26.2 Simulator Metal drawable 결과는 실기기·hardware GPU·iOS compositor 제출 이후 픽셀 증거가 아니다.
 
 ### 기본 root HTML 초기 page scale
 

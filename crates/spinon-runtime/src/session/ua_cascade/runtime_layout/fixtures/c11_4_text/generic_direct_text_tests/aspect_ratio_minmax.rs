@@ -294,12 +294,13 @@ fn expected_row_minimum(id: &str) -> f32 {
         | "min-height-20-clamps-transferred-max-width-30" => 20.0,
         "max-height-15-min-height-0"
         | "max-height-15-min-height-0-min-width-0"
-        | "max-height-17-75-min-controls"
-        | "numeric-border-box-max-height-15-min-controls" => 0.0,
+        | "max-height-17-75-min-controls" => 0.0,
         "source-min-width-60-over-max-width-40" | "auto-ratio-min-width-60" => 30.0,
         "no-ratio-min-width-60" => 10.0,
         "auto-content-box-min-width-60" => 31.0,
-        "auto-content-box-max-height-15-min-controls" => 6.0,
+        // 테두리 상자의 `min-height:0`도 안쪽 여백과 테두리보다 작아지지 않는다.
+        "numeric-border-box-max-height-15-min-controls"
+        | "auto-content-box-max-height-15-min-controls" => 6.0,
         other => panic!("missing expected row minimum for {other}"),
     }
 }

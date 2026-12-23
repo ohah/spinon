@@ -190,56 +190,25 @@ fn parsed_root_html_column_mixed_cross_axis_matches_all_precomparison_frames() {
 }
 
 #[test]
-fn parsed_root_html_column_mixed_cross_axis_rejects_row_and_column_implicit_extent_atomically() {
+fn parsed_root_html_column_mixed_cross_axis_adds_implicit_rows_and_columns() {
+    let expected: Value = serde_json::from_str(EXPECTED).unwrap();
+    let scene_id = "implicit-boundary-control";
+    let scene = expected["scenes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|scene| scene["id"] == scene_id)
+        .unwrap();
     let (session, layout) = run(IMPLICIT_BOUNDARY_SOURCE);
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "the row and column implicit-boundary control must fail: {:?}",
-        layout.error
-    );
-    assert!(
-        layout.completed.is_none(),
-        "failure must publish no partial scene"
-    );
-    let row_error = layout
-        .error
-        .as_ref()
-        .expect("row rejection needs a diagnostic");
-    assert!(
-        row_error
-            .property
-            .as_deref()
-            .is_some_and(|property| property.starts_with("grid-row-start")),
-        "unexpected row diagnostic: {row_error:?}"
-    );
-    let row_node_id = node_ids_by_html_id(&session)["implicit-boundary-control--row-four"];
-    assert_eq!(row_error.node_id, Some(row_node_id));
-
-    let column_only = IMPLICIT_BOUNDARY_SOURCE
-        .replace("grid-row:4;grid-column:auto", "grid-row:2;grid-column:auto");
-    let (session, layout) = run(&column_only);
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "the isolated column extent control must fail: {:?}",
-        layout.error
-    );
-    assert!(
-        layout.completed.is_none(),
-        "failure must publish no partial scene"
-    );
-    let column_error = layout
-        .error
-        .as_ref()
-        .expect("column rejection needs a diagnostic");
-    assert!(
-        column_error
-            .property
-            .as_deref()
-            .is_some_and(|property| property.starts_with("grid-column-start")),
-        "unexpected column diagnostic: {column_error:?}"
-    );
-    let column_node_id = node_ids_by_html_id(&session)["implicit-boundary-control--column-five"];
-    assert_eq!(column_error.node_id, Some(column_node_id));
+    let completed = layout.completed.as_ref().expect("layout should complete");
+    let node_ids = node_ids_by_html_id(&session);
+    let frames = scene["chromeFramesCssPx"].as_object().unwrap();
+    assert_eq!(frames.len(), 2);
+    for (item_id, frame) in frames {
+        let html_id = format!("{scene_id}--{item_id}");
+        let expected = [0, 1, 2, 3].map(|index| frame[index].as_f64().unwrap() as f32);
+        let actual = frame_for_html_id(completed, &node_ids, &html_id)
+            .unwrap_or_else(|| panic!("{html_id}: layout frame is missing"));
+        assert_frame(actual, expected, &html_id);
+    }
 }

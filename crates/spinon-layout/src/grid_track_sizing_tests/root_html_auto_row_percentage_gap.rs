@@ -94,7 +94,7 @@ fn root_html_auto_row_stretch_matches_percentage_gap_alignment_matrix() {
             .grid_containers
             .get_mut(&id(1))
             .expect("root Grid should exist");
-        container.placement_mode = GridPlacementMode::RootHtmlAutoRowStretchV1;
+        container.placement_mode = GridPlacementMode::Css;
         container.track_sizing_trace_enabled = true;
 
         let output = TaffyLayoutEngine

@@ -73,6 +73,7 @@ async function measure(cases, { rules, tables, container, wrappers, peers }) {
 }
 
 /** 조건표의 스타일을 합쳐 카드를 만들고 두 상태의 화면과 조건별 기준을 확인한다. */
-export function verifyBoxes(name, samples, { rules, tables, container = '', wrappers = {}, peers = {} }) {
-  verifyReference(name, samples, measure, { rules, tables, container, wrappers, peers }, tables);
+export function verifyBoxes(name, samples, { rules, tables, container = '', wrappers = {}, peers = {}, folder }) {
+  verifyReference(name, samples, measure, { rules, tables, container, wrappers, peers },
+    folder ? { folder, ...tables } : tables);
 }

@@ -104,35 +104,3 @@ fn dense_preserves_fixed_tracks_and_implicit_rows_for_both_box_models() {
         ],
     );
 }
-
-#[test]
-fn dense_rejects_nonzero_padding_and_borders_without_publishing() {
-    for model in ["content-box", "border-box"] {
-        for (edge, property) in [
-            ("padding-left: 1px;", "padding-left"),
-            (
-                "border-left-width: 1px; border-left-style: solid;",
-                "border-left-width",
-            ),
-        ] {
-            let source = authored_dense()
-                .replace("border-box", model)
-                .replace("display: grid;", &format!("display: grid; {edge}"));
-            assert!(source.contains(edge));
-            let result = run(&source);
-            assert_eq!(
-                result.state,
-                crate::session::RuntimeLayoutState::Failed,
-                "{model} {edge}"
-            );
-            let failure = result.error.as_ref().unwrap();
-            assert_eq!(failure.code, "unsupported_computed_value", "{model} {edge}");
-            assert_eq!(
-                failure.property.as_deref(),
-                Some(property),
-                "{model} {edge}"
-            );
-            assert!(result.completed.is_none(), "{model} {edge}");
-        }
-    }
-}

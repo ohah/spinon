@@ -155,14 +155,11 @@ fn c114_cyclic_percentage_auto_repeat_repeats_after_intrinsic_sizing() {
         .find(|trace| trace.node.get() == probe.root_id)
         .unwrap();
     require_cyclic_auto_repeat_phase_labels(trace).unwrap();
-    let intrinsic = trace
-        .passes
-        .iter()
-        .find(|pass| {
-            pass.fixture_phase
-                == Some(spinon_layout::LayoutGridTrackSizingFixturePhase::IntrinsicMaxContent)
-        })
-        .unwrap();
+    // `max-content` 너비는 배치하기 전에 따로 잰다. 배치 기록에는 정해진 너비의 계산만 남는다.
+    assert!(trace.passes.iter().all(|pass| {
+        pass.fixture_phase
+            != Some(spinon_layout::LayoutGridTrackSizingFixturePhase::IntrinsicMaxContent)
+    }));
     let final_definite = trace
         .passes
         .iter()
@@ -172,9 +169,6 @@ fn c114_cyclic_percentage_auto_repeat_repeats_after_intrinsic_sizing() {
         })
         .unwrap();
 
-    assert_eq!(intrinsic.fixture_auto_repeat_count, Some(1));
-    assert_eq!(intrinsic.fixture_percentage_basis, None);
-    assert_eq!(final_used_columns(intrinsic), vec![24.0]);
     assert_eq!(final_definite.fixture_auto_repeat_count, Some(2));
     assert_eq!(final_definite.fixture_percentage_basis, Some(24.0));
     assert_eq!(final_used_columns(final_definite), vec![12.0, 12.0]);

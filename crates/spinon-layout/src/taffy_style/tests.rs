@@ -4,7 +4,7 @@ use taffy::style::{
 
 use crate::{ItemAlignmentPosition, LayoutAlignItems, LayoutAlignSelf};
 
-use super::{to_taffy_align_items, to_taffy_align_self, to_taffy_justify_self};
+use super::{to_taffy_align_items, to_taffy_align_self};
 
 #[test]
 fn align_items_preserves_normal_and_stretch_keywords() {
@@ -35,24 +35,17 @@ fn first_and_last_baselines_stay_distinct_for_flex_and_grid() {
 }
 
 #[test]
-fn justify_self_auto_keeps_replaced_start_fallback_but_explicit_value_wins() {
-    assert_eq!(to_taffy_justify_self(LayoutAlignSelf::Auto, false), None);
+fn self_alignment_defers_auto_to_the_container_and_keeps_explicit_values() {
+    assert_eq!(to_taffy_align_self(LayoutAlignSelf::Auto), None);
     assert_eq!(
-        to_taffy_justify_self(LayoutAlignSelf::Auto, true),
-        Some(AlignSelf::START)
-    );
-    assert_eq!(
-        to_taffy_justify_self(LayoutAlignSelf::Center, true),
+        to_taffy_align_self(LayoutAlignSelf::Center),
         Some(AlignSelf::CENTER)
     );
     assert_eq!(
-        to_taffy_justify_self(
-            LayoutAlignSelf::Position {
-                position: ItemAlignmentPosition::End,
-                safety: None,
-            },
-            false,
-        ),
+        to_taffy_align_self(LayoutAlignSelf::Position {
+            position: ItemAlignmentPosition::End,
+            safety: None,
+        }),
         Some(AlignSelf {
             keyword: AlignItemsKeyword::End,
             safety: TaffyAlignmentSafety::Unsafe,

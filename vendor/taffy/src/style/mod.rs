@@ -206,6 +206,21 @@ pub trait CoreStyle {
     fn aspect_ratio(&self) -> Option<f32> {
         Style::<Self::CustomIdent>::DEFAULT.aspect_ratio
     }
+    /// 교체 요소가 아닌 상자의 선호 비율이다. 값이 있으면 `aspect_ratio`는 `None`이어야 한다.
+    #[inline(always)]
+    fn preferred_ratio(&self) -> Option<PreferredRatio> {
+        None
+    }
+    /// 여러 열로 나뉘는 세로 Flex인지 알려준다. 높이가 정해지면 열의 수와 함께 너비가 달라진다.
+    #[inline(always)]
+    fn wraps_columns(&self) -> bool {
+        false
+    }
+    /// 높이가 `auto`이고 비율이 있는 자식을 이 상자의 높이에 맞춰 늘이는지 알려준다.
+    #[inline(always)]
+    fn stretches_ratio_child(&self, _align_self: Option<AlignSelf>, _is_replaced: bool) -> bool {
+        false
+    }
 
     // Spacing Properties
     /// How large should the margin be on each side?
@@ -229,6 +244,18 @@ pub trait CoreStyle {
     fn contain(&self) -> Contain {
         Contain::NONE
     }
+}
+
+/// CSS `aspect-ratio`로 지정한 선호 비율
+/// <https://drafts.csswg.org/css-sizing-4/#aspect-ratio>
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct PreferredRatio {
+    /// 비율의 너비 쪽 값
+    pub width: f32,
+    /// 비율의 높이 쪽 값
+    pub height: f32,
+    /// `auto <ratio>`는 `box-sizing`과 상관없이 내용 상자의 비율을 정한다.
+    pub is_content_box: bool,
 }
 
 /// The styles of an out-of-flow (`position: absolute` / `position: fixed`) box that are read by
@@ -1189,6 +1216,18 @@ impl<T: CoreStyle> CoreStyle for &'_ T {
         (*self).aspect_ratio()
     }
     #[inline(always)]
+    fn preferred_ratio(&self) -> Option<PreferredRatio> {
+        (*self).preferred_ratio()
+    }
+    #[inline(always)]
+    fn wraps_columns(&self) -> bool {
+        (*self).wraps_columns()
+    }
+    #[inline(always)]
+    fn stretches_ratio_child(&self, align_self: Option<AlignSelf>, is_replaced: bool) -> bool {
+        (*self).stretches_ratio_child(align_self, is_replaced)
+    }
+    #[inline(always)]
     fn margin(&self) -> Rect<LengthPercentageAuto> {
         (*self).margin()
     }
@@ -1665,11 +1704,6 @@ impl<T: GridContainerStyle> GridContainerStyle for &'_ T {
     #[inline(always)]
     fn track_sizing_trace_enabled(&self) -> bool {
         (*self).track_sizing_trace_enabled()
-    }
-
-    #[inline(always)]
-    fn root_html_cyclic_calc_minimum_is_auto(&self) -> bool {
-        (*self).root_html_cyclic_calc_minimum_is_auto()
     }
 
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]

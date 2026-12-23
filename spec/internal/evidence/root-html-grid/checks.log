@@ -1,0 +1,72 @@
+C11.7 · 기본 HTML의 일반 Grid
+기준 커밋 30bd0c5ec
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+test result: ok. 503 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.46s
+cargo test --locked -p spinon-runtime
+test result: ok. 475 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1031.70s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+259 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+701 passed; 6 failed; 2 ignored
+실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 125, 50, 3, 2, 3, 4, 310, 104개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 884
+ℹ pass 879
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+구현 전 비교 · 제품 코드를 기준 커밋으로 되돌린 경우
+열·행·Grid 설정 조합 1,728개 · 일치 18, 좌표 불일치 19, 레이아웃 오류 1,691
+무작위 문서 800개 · 일치 2, 좌표 불일치 0, 레이아웃 오류 798
+
+구현 후 한 번 비교하고 저장하지 않은 문서
+무작위 문서 11,200개 · 11,193개 일치, 7개 불일치
+0.4px보다 작은 차이 3개, 백분율 행이나 여백, 간격이 있는 문서 4개
+높이를 제한한 세로 Flex 안의 Grid 800개 · 797개 일치, 3개 불일치
+블록 안의 Grid와 overflow를 섞은 문서 1,600개 · 모두 일치
+
+그동안 저장한 Chrome 장면을 새 경로로 다시 배치한 결과
+1,129,920개 · 모두 일치
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾸고 root_grid 검사를 실행한 결과
+높이를 모르는 행을 정해진 행으로 봄 · 조건 4건
+높이에 따라 너비가 바뀌는 항목을 다시 재지 않음 · 조건 4건
+백분율 행을 정한 높이로 다시 계산하지 않음 · 조건 186건
+합이 1보다 작은 fr 행을 다시 계산하지 않음 · 조건 33건
+자동 반복 횟수에서 최소·최대 크기를 무시함 · 조건 40건
+자동 최소 크기를 고정 트랙의 합으로 제한하지 않음 · 조건 96건
+늘어날 양이 큰 트랙부터 나눔 · 조건 91건
+dense를 무시함 · 조건 24건
+남은 공간을 1/64px 단위로 버리지 않음 · 차이가 0.1px보다 작아 통과
+이 규칙은 spinon-layout의 intrinsic_rows_spanned_by_text_match_recorded_chrome_scenes가 실패한다.
+실험 코드는 되돌렸다.
+
+별도 사본에 주입한 오류와 root-html-grid.test.mjs의 결과
+원본 · 통과 4, 실패 0
+변경 전 Android 화면 재사용 · 실패 1
+변경 뒤 iOS 화면 재사용 · 실패 1
+다른 문서의 화면 · 실패 1
+Android 좌표 원점 변경 · 실패 1
+렌더 트리 버전 불일치 · 실패 1
+변경 뒤 기준을 변경 전 값으로 바꿈 · 실패 1
+조건 하나를 다른 조건으로 바꿈 · 실패 1
+무작위 문서를 만드는 식 변경 · 실패 1
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, 두 앱 모두 상자 3개 제출
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

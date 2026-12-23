@@ -1025,7 +1025,6 @@ mod tests {
                 auto_repeat_count: Some(2),
                 fixture_percentage_basis: Some(24.0),
             }],
-            row_normalization_trace: None,
             used_columns: Default::default(),
             used_rows: Default::default(),
         };
@@ -1090,7 +1089,6 @@ mod tests {
             traces: vec![LayoutGridTrackSizingTrace {
                 node: NodeId::new(7).unwrap(),
                 passes: Vec::new(),
-                row_normalization_trace: None,
                 used_columns: Default::default(),
                 used_rows: Default::default(),
             }]

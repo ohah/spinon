@@ -289,6 +289,7 @@ impl BlockContext<'_> {
 }
 
 use super::common::alignment::{apply_alignment_fallback, compute_alignment_offset};
+use super::common::preferred_ratio::{RatioBox, RatioHeight};
 #[cfg(feature = "content_size")]
 use super::common::scrollable_overflow::compute_scrollable_overflow_contribution;
 use super::common::sizing_keyword::{resolve_sizing_keyword, SizingKeywordResolution};
@@ -332,6 +333,9 @@ struct BlockItem {
     min_size: Size<Option<f32>>,
     /// The maximum allowable size of this item
     max_size: Size<Option<f32>>,
+
+    /// 교체 요소가 아닌 항목의 선호 비율이 있는지 여부
+    has_preferred_ratio: bool,
 
     /// The overflow style of the item
     overflow: Point<Overflow>,
@@ -673,6 +677,25 @@ fn compute_inner(
     let text_align = style.text_align();
     let align_content = style.align_content();
     let justify_items = style.justify_items();
+    let ratio_height = RatioHeight::new(
+        &style,
+        padding_border_size,
+        known_dimensions.width,
+        min_size.height,
+        max_size.height,
+        inputs.sizing_mode,
+    );
+    // 비율로 정한 높이는 자식 백분율의 기준이다. 이때는 마지막 자식의 여백도 밖으로 나가지 않는다.
+    let own_margins_collapse_with_children = Line {
+        end: own_margins_collapse_with_children.end
+            && !(style.preferred_ratio().is_some() && known_dimensions.height.is_some()),
+        ..own_margins_collapse_with_children
+    };
+    let container_content_box_size = Size {
+        height: container_content_box_size.height.or(ratio_height
+            .map(|ratio| (ratio.height - content_box_inset.vertical_axis_sum()).max(0.0))),
+        ..container_content_box_size
+    };
     drop(style);
 
     // 1. Generate items
@@ -683,8 +706,12 @@ fn compute_inner(
         let available_width = available_space
             .width
             .maybe_sub(content_box_inset.horizontal_axis_sum());
-        let intrinsic_width = determine_shrink_to_fit_width(tree, &items, available_width)
-            + content_box_inset.horizontal_axis_sum();
+        let intrinsic_width = determine_shrink_to_fit_width(
+            tree,
+            &items,
+            available_width,
+            container_content_box_size.height,
+        ) + content_box_inset.horizontal_axis_sum();
         intrinsic_width
             .maybe_clamp(min_size.width, max_size.width)
             .maybe_max(Some(padding_border_size.width))
@@ -726,14 +753,14 @@ fn compute_inner(
     // so they cannot serve as the percentage basis for children either
     // (https://drafts.csswg.org/css-flexbox/#min-size-auto: the content size suggestion
     // must not be influenced by the item's specified height).
-    let container_percentage_resolution_height =
-        percentage_basis_dimensions
-            .height
-            .or(if inputs.sizing_mode == SizingMode::InherentSize {
-                size.height.maybe_max(min_size.height)
-            } else {
-                None
-            });
+    let container_percentage_resolution_height = percentage_basis_dimensions
+        .height
+        .or(if inputs.sizing_mode == SizingMode::InherentSize {
+            size.height.maybe_max(min_size.height)
+        } else {
+            None
+        })
+        .or(ratio_height.map(|ratio| ratio.height));
 
     // 3. Perform final item layout and return content height
     //
@@ -1072,6 +1099,27 @@ fn generate_item_list(
                 && !contain.establishes_independent_formatting_context()
                 && child_style.align_content().keyword == AlignContentKeyword::Normal;
 
+            let size = child_style
+                .size()
+                .maybe_resolve(node_inner_size, |val, basis| tree.calc(val, basis))
+                .maybe_apply_aspect_ratio(aspect_ratio)
+                .maybe_add(box_sizing_adjustment);
+            let mut min_size = child_style
+                .min_size()
+                .maybe_resolve(node_inner_size, |val, basis| tree.calc(val, basis))
+                .maybe_apply_aspect_ratio(aspect_ratio)
+                .maybe_add(box_sizing_adjustment);
+            let mut max_size = child_style
+                .max_size()
+                .maybe_resolve(node_inner_size, |val, basis| tree.calc(val, basis))
+                .maybe_apply_aspect_ratio(aspect_ratio)
+                .maybe_add(box_sizing_adjustment);
+            // 두 축을 모두 지정하지 않았으면 높이의 최소·최대도 비율을 거쳐 너비를 제한한다.
+            let preferred_ratio = RatioBox::new(&child_style, pb_sum);
+            if let (Some(ratio), Size::NONE) = (preferred_ratio, size) {
+                (min_size.width, max_size.width) = ratio.width_limits(min_size, max_size);
+            }
+
             BlockItem {
                 node_id: child_node_id,
                 order: order as u32,
@@ -1083,21 +1131,10 @@ fn generate_item_list(
                 #[cfg(feature = "float_layout")]
                 clear: child_style.clear(),
                 size_style: child_style.size(),
-                size: child_style
-                    .size()
-                    .maybe_resolve(node_inner_size, |val, basis| tree.calc(val, basis))
-                    .maybe_apply_aspect_ratio(aspect_ratio)
-                    .maybe_add(box_sizing_adjustment),
-                min_size: child_style
-                    .min_size()
-                    .maybe_resolve(node_inner_size, |val, basis| tree.calc(val, basis))
-                    .maybe_apply_aspect_ratio(aspect_ratio)
-                    .maybe_add(box_sizing_adjustment),
-                max_size: child_style
-                    .max_size()
-                    .maybe_resolve(node_inner_size, |val, basis| tree.calc(val, basis))
-                    .maybe_apply_aspect_ratio(aspect_ratio)
-                    .maybe_add(box_sizing_adjustment),
+                size,
+                min_size,
+                max_size,
+                has_preferred_ratio: preferred_ratio.is_some(),
                 overflow,
                 contain,
                 scrollbar_width: child_style.scrollbar_width(),
@@ -1160,26 +1197,44 @@ fn determine_shrink_to_fit_width(
     tree: &mut impl LayoutPartialTree,
     items: &[BlockItem],
     available_width: AvailableSpace,
+    container_height: Option<f32>,
 ) -> f32 {
     let AvailableSpace::Definite(limit) = available_width else {
-        return determine_content_based_container_width(tree, items, available_width);
+        return determine_content_based_container_width(
+            tree,
+            items,
+            available_width,
+            container_height,
+        );
     };
-    let max_content =
-        determine_content_based_container_width(tree, items, AvailableSpace::MaxContent);
+    let max_content = determine_content_based_container_width(
+        tree,
+        items,
+        AvailableSpace::MaxContent,
+        container_height,
+    );
     if max_content <= limit {
         return max_content;
     }
-    determine_content_based_container_width(tree, items, AvailableSpace::MinContent)
-        .max(limit)
-        .min(max_content)
+    determine_content_based_container_width(
+        tree,
+        items,
+        AvailableSpace::MinContent,
+        container_height,
+    )
+    .max(limit)
+    .min(max_content)
 }
 
 /// Compute the content-based width in the case that the width of the container is not known
+///
+/// `container_height`는 자식의 백분율 높이를 풀 수 있도록 넘기는 정해진 안쪽 높이다.
 #[inline]
 fn determine_content_based_container_width(
     tree: &mut impl LayoutPartialTree,
     items: &[BlockItem],
     available_width: AvailableSpace,
+    container_height: Option<f32>,
 ) -> f32 {
     let available_space = Size {
         width: available_width,
@@ -1214,7 +1269,10 @@ fn determine_content_based_container_width(
             tree.measure_child_size(
                 item.node_id,
                 known_dimensions,
-                Size::NONE,
+                Size {
+                    width: None,
+                    height: container_height,
+                },
                 Size {
                     width: item_available_width,
                     height: available_space.height,
@@ -1661,11 +1719,36 @@ fn perform_final_layout_on_in_flow_children(
                         children_margins_adjoin_own_edges,
                     );
 
+                    // 비율이 있는 상자는 높이가 정해져 있으면 늘어나지 않고 그 높이에서 너비를 구한다.
+                    let has_ratio_width = item.has_preferred_ratio
+                        && item.size.width.or(keyword_width).is_none()
+                        && item.size.height.or(keyword_height).is_some();
+                    let ratio_width = has_ratio_width.then(|| {
+                        tree.measure_child_size(
+                            item.node_id,
+                            Size::NONE,
+                            parent_size,
+                            Size {
+                                width: AvailableSpace::Definite(stretch_width),
+                                height: AvailableSpace::MaxContent,
+                            },
+                            SizingMode::InherentSize,
+                            crate::AbsoluteAxis::Horizontal,
+                            // Must match the value passed when laying the item out (see `Cache`)
+                            if item.is_in_same_bfc {
+                                Line::TRUE
+                            } else {
+                                Line::FALSE
+                            },
+                        )
+                    });
+
                     item.size
                         .map_width(|width| {
                             Some(
                                 width
                                     .or(keyword_width)
+                                    .or(ratio_width)
                                     .unwrap_or(stretch_width)
                                     .maybe_clamp(item.min_size.width, item.max_size.width),
                             )

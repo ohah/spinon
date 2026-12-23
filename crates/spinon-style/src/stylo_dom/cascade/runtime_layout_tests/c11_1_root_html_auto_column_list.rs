@@ -4,7 +4,8 @@ use super::super::incremental::{
 use super::super::{CssViewport, compute_runtime_root_html_text_paint_cascade_with_stylesheets};
 use super::view_for_inline_style;
 use crate::{
-    ComputedCssGridAutoColumns, ComputedCssGridAutoRows, ComputedCssGridTrackSize, ComputedCssMath,
+    ComputedCssGridAutoColumns, ComputedCssGridAutoRows, ComputedCssGridTrackBreadth,
+    ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSize, ComputedCssMath,
     CssCascadeError,
 };
 
@@ -117,14 +118,26 @@ fn root_html_profile_preserves_direct_fraction_auto_columns_and_mixed_lists() {
 }
 
 #[test]
-fn root_html_profile_keeps_intrinsic_auto_column_lists_unsupported() {
-    for (source, serialized) in [
-        ("minmax(10px, 20px)", "minmax(10px, 20px)"),
-        ("fit-content(20px)", "fit-content(20px)"),
+fn root_html_profile_preserves_intrinsic_auto_column_lists() {
+    for (source, expected) in [
+        (
+            "minmax(10px, 20px)",
+            ComputedCssGridTrackSize::MinMax {
+                min: ComputedCssGridTrackBreadth::LengthPx(10.0),
+                max: ComputedCssGridTrackBreadth::LengthPx(20.0),
+            },
+        ),
+        (
+            "fit-content(20px)",
+            ComputedCssGridTrackSize::FitContent(ComputedCssGridTrackLengthPercentage::LengthPx(
+                20.0,
+            )),
+        ),
+        ("min-content", ComputedCssGridTrackSize::MinContent),
     ] {
         assert_eq!(
             computed_auto_columns(source).1,
-            ComputedCssGridAutoColumns::Unsupported(serialized.to_owned()),
+            ComputedCssGridAutoColumns::TrackList(vec![expected]),
             "{source}"
         );
     }
@@ -139,22 +152,18 @@ fn root_html_profile_keeps_intrinsic_auto_column_lists_unsupported() {
 }
 
 #[test]
-fn root_html_profile_preserves_supported_calc_only_for_column_flow() {
+fn root_html_profile_preserves_calc_auto_columns_for_every_flow() {
     let expression = ComputedCssMath::Sum(vec![
         ComputedCssMath::Percentage(0.5),
         ComputedCssMath::LengthPx(5.0),
     ]);
-    assert_eq!(
-        computed_auto_columns("calc(50% + 5px)").1,
-        ComputedCssGridAutoColumns::TrackList(vec![ComputedCssGridTrackSize::Calc(
-            expression.clone(),
-        )])
-    );
-    for flow in ["row", "row dense"] {
+    for flow in ["row", "column", "row dense", "column dense"] {
         assert_eq!(
             computed_auto_columns_with_flow("calc(50% + 5px)", flow).1,
-            ComputedCssGridAutoColumns::Unsupported("calc(50% + 5px)".to_owned()),
-            "calc tracks must stay unsupported for grid-auto-flow:{flow}"
+            ComputedCssGridAutoColumns::TrackList(vec![ComputedCssGridTrackSize::Calc(
+                expression.clone(),
+            )]),
+            "{flow}"
         );
     }
 }

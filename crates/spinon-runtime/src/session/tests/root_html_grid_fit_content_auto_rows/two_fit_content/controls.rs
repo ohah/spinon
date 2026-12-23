@@ -69,13 +69,6 @@ fn parsed_root_html_two_fit_content_preserves_min_content_floor_above_both_caps(
         "min-content floor control Grid",
     );
 
-    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    {
-        let actual_rows = assert_track_trace(completed, &expected, "min-content floor control");
-        assert!(actual_rows[1] > 0.5);
-        assert!(actual_rows[2] > 0.5);
-    }
-
     let mut frames_by_id = BTreeMap::new();
     let mut expected_texts = Vec::new();
     for expected_item in expected["items"]

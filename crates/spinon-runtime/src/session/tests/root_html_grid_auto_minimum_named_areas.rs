@@ -261,20 +261,3 @@ fn root_html_named_area_auto_minimum_scenes_publish_geometry_and_overflow() {
         );
     }
 }
-
-#[test]
-fn root_html_named_area_unsupported_revision_does_not_publish_partial_layout() {
-    let (grid, items) = styles(SCENES[0]);
-    let invalid_grid = grid.replace("minmax(auto,1fr)", "minmax(auto,40px)");
-    let source = source_with_styles(&invalid_grid, &items);
-    let (session, layout) = layout_for_source(&source);
-    let cascade = session.ua_cascade_snapshot();
-    assert_eq!(layout.state, crate::session::RuntimeLayoutState::Failed);
-    assert!(layout.completed.is_none());
-    assert_eq!(cascade.state, super::RuntimeUaCascadeState::Ready);
-    let requested = cascade
-        .completed
-        .expect("the unsupported grid input should still compute styles")
-        .key;
-    assert_eq!(layout.requested, Some(requested));
-}

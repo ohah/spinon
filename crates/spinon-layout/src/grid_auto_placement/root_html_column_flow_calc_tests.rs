@@ -78,7 +78,8 @@ fn root_html_column_flow_resolves_calc_auto_columns_against_content_width() {
     ];
     assert_eq!(
         x_positions(&input, &[2, 4, 6, 8, 10, 12]),
-        [0.0, 35.0, 80.0, 114.0, 125.8, 159.8]
+        // Chrome처럼 백분율로 구한 너비는 1/64px 단위로 내린다.
+        [0.0, 35.0, 80.0, 114.0, 125.796_875, 159.796_88]
     );
 }
 
@@ -131,116 +132,4 @@ fn root_html_column_flow_calc_combines_with_fraction_and_accepts_zero_basis() {
         x_positions(&zero, &[6, 8, 10, 12]),
         [80.0, 90.0, 100.0, 110.0]
     );
-}
-
-#[test]
-fn root_html_column_flow_calc_requires_definite_unconstrained_width_and_valid_math_binding() {
-    let valid = calc_value(width_plus_percentage(5.0, 0.1));
-    let mut input = with_calc(valid.expression.clone(), 8);
-    input.nodes[0].style.width = LayoutDimension::Auto;
-    wrap_grid(&mut input, 175.0);
-    let result = TaffyLayoutEngine.compute(&input);
-    assert!(
-        matches!(
-            &result,
-            Err(crate::LayoutError::UnsupportedGridContainerStyle {
-                property: "width",
-                ..
-            })
-        ),
-        "{result:?}"
-    );
-
-    for (property, mutate) in [
-        (
-            "min-width",
-            Box::new(|style: &mut LayoutStyle| style.min_width = LayoutDimension::Fixed(1.0))
-                as Box<dyn Fn(&mut LayoutStyle)>,
-        ),
-        (
-            "max-width",
-            Box::new(|style: &mut LayoutStyle| style.max_width = LayoutDimension::Fixed(200.0))
-                as Box<dyn Fn(&mut LayoutStyle)>,
-        ),
-        (
-            "aspect-ratio",
-            Box::new(|style: &mut LayoutStyle| style.aspect_ratio = Some(1.0))
-                as Box<dyn Fn(&mut LayoutStyle)>,
-        ),
-    ] {
-        let mut constrained = with_calc(valid.expression.clone(), 8);
-        mutate(&mut constrained.nodes[0].style);
-        assert!(matches!(
-            TaffyLayoutEngine.compute(&constrained),
-            Err(crate::LayoutError::UnsupportedGridContainerStyle { property: found, .. })
-                if found == property
-        ));
-    }
-
-    let mut missing = with_calc(valid.expression.clone(), 8);
-    missing.css_math.clear();
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&missing),
-        Err(crate::LayoutError::MissingCssMath {
-            property: "grid-auto-columns",
-            ..
-        })
-    ));
-
-    let mut duplicate = with_calc(valid.expression.clone(), 8);
-    duplicate.css_math.push(valid.clone());
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&duplicate),
-        Err(crate::LayoutError::DuplicateCssMathId)
-    ));
-
-    let mut wrong_owner = with_calc(valid.expression.clone(), 8);
-    wrong_owner.css_math[0].node_id = id(2);
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&wrong_owner),
-        Err(crate::LayoutError::CssMathBindingMismatch {
-            property: "grid-auto-columns",
-            ..
-        })
-    ));
-
-    let mut wrong_property = with_calc(valid.expression.clone(), 8);
-    wrong_property.css_math[0].property = LayoutCssMathProperty::GridTemplateRows;
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&wrong_property),
-        Err(crate::LayoutError::CssMathBindingMismatch {
-            property: "grid-auto-columns",
-            ..
-        })
-    ));
-
-    let mut unsupported = with_calc(
-        LayoutCssMath::Sum(vec![
-            LayoutCssMath::LengthPx(5.0),
-            LayoutCssMath::Product(vec![LayoutCssMath::Percentage(0.1)]),
-        ]),
-        8,
-    );
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&unsupported),
-        Err(crate::LayoutError::UnsupportedGridAutoColumns { .. })
-    ));
-    unsupported.css_math[0] = valid;
-    assert!(TaffyLayoutEngine.compute(&unsupported).is_ok());
-}
-
-#[test]
-fn root_html_column_flow_calc_rejects_cumulative_f32_extent_overflow() {
-    let mut input = with_calc(width_plus_percentage(5.0, 0.1), 8);
-    input.nodes[0].style.width = LayoutDimension::Fixed(240.0);
-    input.viewport.width = 240.0;
-    let container = input.grid_containers.get_mut(&id(1)).unwrap();
-    container.columns = vec![GridTrackSize::LengthPx(f32::MAX); 2];
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(crate::LayoutError::InvalidGridTrack {
-            property: "grid-template-columns",
-            ..
-        })
-    ));
 }

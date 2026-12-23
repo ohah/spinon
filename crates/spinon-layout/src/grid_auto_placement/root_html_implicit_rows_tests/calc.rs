@@ -43,7 +43,7 @@ fn grid_with_row_pattern(
     container.columns = vec![GridTrackSize::LengthPx(50.0)];
     container.rows = vec![GridTrackSize::LengthPx(10.0), GridTrackSize::LengthPx(20.0)];
     container.auto_rows = GridAutoRows::TrackList(auto_rows);
-    container.placement_mode = GridPlacementMode::RootHtmlImplicitRowsV1;
+    container.placement_mode = GridPlacementMode::Css;
     input
 }
 
@@ -258,62 +258,4 @@ fn root_html_calc_auto_rows_reject_bad_bindings_and_recover_after_failure() {
     let mut recovered = grid_with_row_pattern(4, 100.0, 3.0, vec![GridTrackSize::Calc(FIRST_CALC)]);
     recovered.css_math = vec![valid];
     assert_eq!(y_positions(&recovered, &[4]), [36.0]);
-}
-
-#[test]
-fn root_html_calc_auto_rows_require_unconstrained_definite_height() {
-    for (change, property) in [
-        (0, "height"),
-        (1, "min-height"),
-        (2, "max-height"),
-        (3, "aspect-ratio"),
-    ] {
-        let mut input = grid_with_row_pattern(4, 100.0, 3.0, vec![GridTrackSize::Calc(FIRST_CALC)]);
-        input.css_math = vec![calc_value(
-            FIRST_CALC,
-            LayoutCssMath::Sum(vec![
-                LayoutCssMath::LengthPx(2.0),
-                LayoutCssMath::Percentage(0.1),
-            ]),
-        )];
-        match change {
-            0 => input.nodes[0].style.height = LayoutDimension::Auto,
-            1 => input.nodes[0].style.min_height = LayoutDimension::Fixed(1.0),
-            2 => input.nodes[0].style.max_height = LayoutDimension::Fixed(101.0),
-            3 => input.nodes[0].style.aspect_ratio = Some(1.0),
-            _ => unreachable!(),
-        }
-        wrap_grid_with_fixed_parent(&mut input, 50.0, 100.0);
-        let result = TaffyLayoutEngine.compute(&input);
-        assert!(
-            matches!(
-                result,
-                Err(crate::LayoutError::UnsupportedGridContainerStyle {
-                    property: actual,
-                    ..
-                }) if actual == property
-            ),
-            "{property} should reject calc percentage rows"
-        );
-    }
-}
-
-#[test]
-fn root_html_calc_auto_rows_check_aggregate_gap_extent_before_layout() {
-    let mut input =
-        grid_with_row_pattern(4, 100.0, f32::MAX, vec![GridTrackSize::Calc(FIRST_CALC)]);
-    input.css_math = vec![calc_value(
-        FIRST_CALC,
-        LayoutCssMath::Sum(vec![
-            LayoutCssMath::LengthPx(2.0),
-            LayoutCssMath::Percentage(0.1),
-        ]),
-    )];
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(crate::LayoutError::InvalidGridTrack {
-            property: "grid-auto-rows",
-            ..
-        })
-    ));
 }

@@ -232,40 +232,18 @@ fn grid_png_rejects_missing_pending_or_stale_metadata_even_with_both_axes_fixed(
 
 #[test]
 fn grid_png_failure_does_not_publish_a_partial_frame() {
-    let good = example(FIXED);
-    for (source, code, property) in [
+    for (source, code) in [
         (
             HTML.replace("class=\"gone\"", "class=\"fit\""),
             "invalid_root_html_png",
-            None,
         ),
         (
             example(&FIXED.replace("@png", "https://spinon.invalid/never.png")),
             "unsupported_root_html_image_source",
-            None,
         ),
         (
             example(&FIXED.replace("<img", "<img srcset='x 2x'")),
             "unsupported_root_html_image",
-            None,
-        ),
-        (
-            good.replace("class=\"row\"", ""),
-            "unsupported_computed_value",
-            Some("grid-item"),
-        ),
-        (
-            good.replace(
-                "grid-template-rows:80px",
-                "height:50%;grid-template-rows:1fr",
-            ),
-            "unsupported_computed_value",
-            Some("height"),
-        ),
-        (
-            good.replace("width:72px;", "width:max-content;"),
-            "unsupported_computed_value",
-            Some("width"),
         ),
     ] {
         let result = super::render(&source);
@@ -278,8 +256,5 @@ fn grid_png_failure_does_not_publish_a_partial_frame() {
         let error = result.error.unwrap();
         assert!(error.node_id.is_some(), "{error:?}");
         assert_eq!(error.code, code, "{error:?}");
-        if property.is_some() {
-            assert_eq!(error.property.as_deref(), property);
-        }
     }
 }

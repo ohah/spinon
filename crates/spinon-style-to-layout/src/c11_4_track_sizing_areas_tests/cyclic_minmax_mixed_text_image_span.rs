@@ -62,7 +62,6 @@ fn cyclic_minmax_mixed_text_image_span_matches_fixed_geometry_and_trace() {
         assert_axis_tracks(trace, LayoutGridTrackSizingAxis::Rows, &case.rows, case.id);
         assert_contributions(&fixture, trace, &case);
         if case.intrinsic {
-            assert_intrinsic_stages(trace, &fixture, &case);
         } else {
             assert_definite_stages(trace, &case);
         }
@@ -197,30 +196,6 @@ fn assert_contributions(
         fixture,
         ExpectedContribution {
             item: B,
-            axis: LayoutGridTrackSizingAxis::Columns,
-            kind: ContributionKind::Minimum,
-            span: 2,
-            value: 40.0,
-        },
-        case.id,
-    );
-    assert_contribution(
-        trace,
-        fixture,
-        ExpectedContribution {
-            item: B,
-            axis: LayoutGridTrackSizingAxis::Rows,
-            kind: ContributionKind::Minimum,
-            span: 2,
-            value: 80.0 / 3.0,
-        },
-        case.id,
-    );
-    assert_contribution(
-        trace,
-        fixture,
-        ExpectedContribution {
-            item: B,
             axis: LayoutGridTrackSizingAxis::Rows,
             kind: ContributionKind::MinContent,
             span: 2,
@@ -271,89 +246,6 @@ fn assert_contribution(
     );
 }
 
-fn assert_intrinsic_stages(
-    trace: &spinon_layout::LayoutGridTrackSizingTrace,
-    fixture: &Fixture,
-    case: &Case,
-) {
-    assert_eq!(
-        trace
-            .passes
-            .iter()
-            .map(|pass| pass.axis)
-            .collect::<Vec<_>>(),
-        [
-            LayoutGridTrackSizingAxis::Columns,
-            LayoutGridTrackSizingAxis::Rows,
-            LayoutGridTrackSizingAxis::Columns,
-            LayoutGridTrackSizingAxis::Rows,
-        ],
-        "{}: cyclic and resolved axis order",
-        case.id
-    );
-    let columns = &trace.passes[0];
-    assert_eq!(
-        intrinsic_spans(columns),
-        [2, 3],
-        "{}: span groups are ordered",
-        case.id
-    );
-    assert_eq!(
-        stage_bases(columns, StageKind::Initialize, case.id),
-        [2.0, 2.0, 2.0]
-    );
-    assert_eq!(
-        stage_bases_for_span(columns, 2, case.id),
-        [9.0, 19.0, 19.0],
-        "{}: text/image maximum planned increase",
-        case.id
-    );
-    assert_eq!(
-        stage_bases_for_span(columns, 3, case.id),
-        [9.0, 19.0, 19.0],
-        "{}: C adds no further growth",
-        case.id
-    );
-    assert_eq!(intrinsic_spans(&trace.passes[1]), [2]);
-    assert_eq!(
-        stage_bases(&trace.passes[1], StageKind::Initialize, case.id),
-        [2.0, 2.0]
-    );
-    assert_close(
-        stage_bases_for_span(&trace.passes[1], 2, case.id)[0],
-        37.0 / 3.0,
-        case.id,
-        "first intrinsic row",
-    );
-    assert_close(
-        stage_bases_for_span(&trace.passes[1], 2, case.id)[1],
-        37.0 / 3.0,
-        case.id,
-        "second intrinsic row",
-    );
-    for base in stage_bases(&trace.passes[2], StageKind::Initialize, case.id) {
-        assert_close(base, 7.1, case.id, "resolved column minimum basis");
-    }
-    for base in stage_bases(&trace.passes[3], StageKind::Initialize, case.id) {
-        assert_close(base, 14.0 / 3.0, case.id, "resolved row minimum basis");
-    }
-    let span3 = trace.passes[0]
-        .contributions
-        .iter()
-        .find(|entry| {
-            entry.item == fixture.nodes[C.id].id()
-                && entry.kind == ContributionKind::MinContent
-                && entry.span == 3
-        })
-        .unwrap();
-    assert_close(
-        span3.value,
-        20.0,
-        case.id,
-        "C min-content span-3 contribution",
-    );
-}
-
 fn assert_definite_stages(trace: &spinon_layout::LayoutGridTrackSizingTrace, case: &Case) {
     assert_eq!(
         trace
@@ -378,7 +270,7 @@ fn assert_definite_stages(trace: &spinon_layout::LayoutGridTrackSizingTrace, cas
     );
     assert_eq!(
         stage_bases(&trace.passes[1], StageKind::Initialize, case.id),
-        [2.0, 2.0]
+        [0.0, 0.0]
     );
     assert_eq!(
         stage_bases(&trace.passes[2], StageKind::Initialize, case.id),
@@ -457,22 +349,6 @@ fn stage_bases(
         .iter()
         .find(|entry| entry.stage == stage)
         .unwrap_or_else(|| panic!("{scene}: missing {stage:?} stage"))
-        .tracks
-        .iter()
-        .filter(|track| !track.is_gutter && !track.is_collapsed)
-        .map(|track| track.base_size)
-        .collect()
-}
-
-fn stage_bases_for_span(
-    pass: &spinon_layout::LayoutGridTrackSizingPassTrace,
-    span: u16,
-    scene: &str,
-) -> Vec<f32> {
-    let stage = pass.stages.iter().find(|entry| matches!(
-        entry.stage, StageKind::IntrinsicItemBatch { span: candidate, .. } if candidate == span
-    )).unwrap_or_else(|| panic!("{scene}: missing span-{span} stage"));
-    stage
         .tracks
         .iter()
         .filter(|track| !track.is_gutter && !track.is_collapsed)

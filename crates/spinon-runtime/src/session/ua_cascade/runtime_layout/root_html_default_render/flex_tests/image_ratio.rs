@@ -328,36 +328,17 @@ fn verify_missing_or_pending(html: &str) {
 #[test]
 fn image_ratio_keeps_constraints_and_resource_errors() {
     let head = HTML.split_once("<body>").unwrap().0;
-    for (tag, src, rule, error) in [
-        ("div", "", "", "unsupported_computed_value"),
-        (
-            "div",
-            "",
-            "max-height:calc(50% + 1px)",
-            "unsupported_computed_value",
-        ),
-        (
-            "div",
-            "",
-            "min-width:calc(30% + 1px)",
-            "unsupported_computed_value",
-        ),
-        ("img", "x", "", "unsupported_root_html_image_source"),
-        (
-            "img",
-            "data:image/png;base64,AAAA",
-            "",
-            "invalid_root_html_png",
-        ),
+    for (src, error) in [
+        ("x", "unsupported_root_html_image_source"),
+        ("data:image/png;base64,AAAA", "invalid_root_html_png"),
     ] {
-        let close = if tag == "div" { "</div>" } else { "" };
         let html = format!(
-            r#"{head}<body><div class="row"><{tag} src="{src}" style="width:64px;aspect-ratio:2;{rule}">{close}</div><main id="app">Spinon</main></body></html>"#
+            r#"{head}<body><div class="row"><img src="{src}" style="width:64px;aspect-ratio:2"></div><main id="app">Spinon</main></body></html>"#
         );
         let result = render(&html);
-        assert!(result.completed.is_none(), "{tag} {rule}");
+        assert!(result.completed.is_none(), "{src}");
         let failure = result.error.unwrap();
-        assert_eq!(failure.code, error, "{tag} {rule} {failure:?}");
+        assert_eq!(failure.code, error, "{src} {failure:?}");
     }
 }
 

@@ -279,13 +279,6 @@ pub trait GridContainerStyle: CoreStyle {
         false
     }
 
-    /// Cyclic calc 최소 track 함수를 intrinsic sizing 중 `auto`로 처리하는 데 opt-in한다.
-    /// shape를 이미 검증한 container profile만 사용하는 제한된 adapter hook이다.
-    #[inline(always)]
-    fn root_html_cyclic_calc_minimum_is_auto(&self) -> bool {
-        false
-    }
-
     /// Whether this container opts into the fixed C11.4 cyclic-percentage fixture behavior.
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     #[inline(always)]

@@ -1,6 +1,6 @@
 use super::{
     HostNodeHandle, HostNodeKind, LayoutDisplay, LayoutError, ParagraphInput,
-    ParagraphSourceCollector, ParagraphStyle, WhiteSpaceMode, collect_hidden_layout_nodes,
+    ParagraphSourceCollector, ParagraphStyle, collect_hidden_layout_nodes,
 };
 
 /// 보이는 요소 사이의 텍스트를 모은다. 원본 텍스트 노드를 그대로 두고,
@@ -10,15 +10,6 @@ pub(super) fn collect(
     owner: HostNodeHandle,
     style: &ParagraphStyle,
 ) -> Result<Vec<ParagraphInput>, LayoutError> {
-    if !matches!(
-        style.white_space,
-        WhiteSpaceMode::Normal | WhiteSpaceMode::NoWrap
-    ) {
-        return Err(LayoutError::UnsupportedTextParagraph {
-            node: owner.id(),
-            reason: "익명 Flex 텍스트는 접히는 공백만 지원합니다",
-        });
-    }
     let snapshot = collector.snapshot;
     let children = snapshot
         .children(owner)

@@ -389,188 +389,19 @@ fn parsed_root_html_direct_text_grid_applies_bounded_px_min_max_to_target_item()
 }
 
 #[test]
-fn parsed_root_html_aspect_ratio_fails_closed_outside_the_fixed_owner_slice() {
+fn ratios_indistinguishable_from_zero_are_not_used() {
     let grid = grid_style("");
     let short = item_style("width:auto;height:auto;", "");
-    let width_control = item_style("width:60px;height:auto;", "");
-    let zero_ratio = item_style("width:60px;height:auto;", "aspect-ratio:0 / 1;");
-    let zero_ratio_fixture = Fixture::new(&root_style(""), &[scene(&grid, &short, &zero_ratio)]);
-    assert!(matches!(
-        zero_ratio_fixture.compute(),
-        Err(StyleLayoutError::UnsupportedComputedValue {
-            property: "aspect-ratio",
-            ..
-        })
-    ));
+    let tiny = item_style("width:60px;height:auto;", "aspect-ratio:2e-37 / 1;");
+    let fixture = Fixture::new(&root_style(""), &[scene(&grid, &short, &tiny)]);
+    let output = fixture.compute().unwrap();
 
-    for (dimensions, ratio) in [
-        ("width:60px;height:auto;", "1e-38 / 1"),
-        ("width:auto;height:30px;", "1e38 / 1"),
-        ("width:auto;height:80px;", "3 / 2"),
-        ("width:auto;height:40px;", "1 / 2"),
-    ] {
-        let long = item_style(dimensions, &format!("aspect-ratio:{ratio};"));
-        let fixture = Fixture::new(&root_style(""), &[scene(&grid, &short, &long)]);
-        assert!(matches!(
-            fixture.compute(),
-            Err(StyleLayoutError::UnsupportedComputedValue {
-                property: "aspect-ratio",
-                ..
-            })
-        ));
-    }
-
-    for (dimensions, ratio) in [
-        (
-            "width:60px;height:auto;min-height:calc(20px + 20px);",
-            "aspect-ratio:2 / 1;",
-        ),
-        (
-            "width:auto;height:30px;min-width:71px;",
-            "aspect-ratio:2 / 1;",
-        ),
-        (
-            "width:60px;height:auto;max-height:71px;",
-            "aspect-ratio:2 / 1;",
-        ),
-        (
-            "width:60px;height:auto;min-height:40px;",
-            "aspect-ratio:3 / 2;",
-        ),
-        (
-            "width:auto;height:30px;max-width:50%;",
-            "aspect-ratio:2 / 1;",
-        ),
-    ] {
-        let target = item_style(dimensions, ratio);
-        let fixture = Fixture::new(&root_style(""), &[scene(&grid, &short, &target)]);
-        assert!(
-            matches!(
-                fixture.compute(),
-                Err(StyleLayoutError::UnsupportedComputedValue {
-                    property: "aspect-ratio",
-                    ..
-                })
-            ),
-            "unsupported min/max or non-2:1 constrained ratio should fail closed: {dimensions} {ratio}"
-        );
-    }
-
-    let ratio = item_style("width:60px;height:auto;", "aspect-ratio:2 / 1;");
-    let short_with_min = item_style("width:auto;height:auto;min-width:20px;", "");
-    let constrained_sibling_fixture =
-        Fixture::new(&root_style(""), &[scene(&grid, &short_with_min, &ratio)]);
-    assert!(matches!(
-        constrained_sibling_fixture.compute(),
-        Err(StyleLayoutError::UnsupportedComputedValue {
-            property: "aspect-ratio",
-            ..
-        })
-    ));
-
-    let short_ratio = item_style("width:auto;height:auto;", "aspect-ratio:2 / 1;");
-    let multiple_fixture = Fixture::new(&root_style(""), &[scene(&grid, &short_ratio, &ratio)]);
-    assert!(matches!(
-        multiple_fixture.compute(),
-        Err(StyleLayoutError::UnsupportedComputedValue {
-            property: "aspect-ratio",
-            ..
-        })
-    ));
-
-    let named_area_grid = grid_style("grid-template-areas:'a b';");
-    let named_area_fixture =
-        Fixture::new(&root_style(""), &[scene(&named_area_grid, &short, &ratio)]);
-    assert!(matches!(
-        named_area_fixture.compute(),
-        Err(StyleLayoutError::UnsupportedComputedValue {
-            property: "aspect-ratio",
-            ..
-        })
-    ));
-
-    let grid_ratio = grid_style("aspect-ratio:2 / 1;");
-    let grid_ratio_fixture = Fixture::new(&root_style(""), &[scene(&grid_ratio, &short, &ratio)]);
-    assert!(matches!(
-        grid_ratio_fixture.compute(),
-        Err(StyleLayoutError::UnsupportedComputedValue {
-            property: "aspect-ratio",
-            ..
-        })
-    ));
-
-    let block_root_ratio = root_style("aspect-ratio:2 / 1;");
-    let no_ratio = item_style("width:60px;height:auto;", "");
-    let root_ratio_fixture = Fixture::new(&block_root_ratio, &[scene(&grid, &short, &no_ratio)]);
-    assert!(matches!(
-        root_ratio_fixture.compute(),
-        Err(StyleLayoutError::UnsupportedComputedValue {
-            property: "aspect-ratio",
-            ..
-        })
-    ));
-
-    let non_candidate_auto_row_grid =
-        grid_style("width:71px;align-items:normal;justify-items:normal;");
-    let non_candidate_fixture = Fixture::new(
-        &root_style(""),
-        &[scene(&non_candidate_auto_row_grid, &short, &width_control)],
+    assert_frame(
+        &output,
+        fixture.scenes[0].items[1],
+        [10.0, 0.0, 60.0, 10.0],
+        "0과 구별할 수 없는 비율은 없는 것과 같다",
     );
-    assert!(matches!(
-        non_candidate_fixture.compute(),
-        Err(StyleLayoutError::Layout(
-            spinon_layout::LayoutError::UnsupportedGridContainerStyle {
-                property: "height",
-                ..
-            }
-        ))
-    ));
-
-    for alignment in ["align-content:start;", "justify-content:start;"] {
-        let non_default_grid = grid_style(alignment);
-        let fixture = Fixture::new(&root_style(""), &[scene(&non_default_grid, &short, &ratio)]);
-        assert!(matches!(
-            fixture.compute(),
-            Err(StyleLayoutError::UnsupportedComputedValue {
-                property: "aspect-ratio",
-                ..
-            })
-        ));
-    }
-
-    for alignment in ["align-self:start;", "justify-self:start;"] {
-        let aligned_short = item_style(&format!("width:auto;height:auto;{alignment}"), "");
-        let aligned_long = item_style(
-            &format!("width:60px;height:auto;{alignment}"),
-            "aspect-ratio:2 / 1;",
-        );
-        for (short_style, long_style) in [(&aligned_short, &ratio), (&short, &aligned_long)] {
-            let fixture = Fixture::new(&root_style(""), &[scene(&grid, short_style, long_style)]);
-            assert!(matches!(
-                fixture.compute(),
-                Err(StyleLayoutError::UnsupportedComputedValue {
-                    property: "aspect-ratio",
-                    ..
-                })
-            ));
-        }
-    }
-}
-
-#[test]
-fn multiple_finite_ratio_transfers_with_non_finite_absolute_edges_are_rejected() {
-    let grid = grid_style("");
-    let short = item_style("width:auto;height:auto;", "");
-    let huge = item_style("width:60px;height:auto;", "aspect-ratio:2e-37 / 1;");
-    let specs = [scene(&grid, &short, &huge), scene(&grid, &short, &huge)];
-    let fixture = Fixture::new(&root_style(""), &specs);
-
-    assert!(matches!(
-        fixture.compute(),
-        Err(StyleLayoutError::Layout(
-            spinon_layout::LayoutError::NonFiniteFrame(_)
-        ))
-    ));
 }
 
 #[test]

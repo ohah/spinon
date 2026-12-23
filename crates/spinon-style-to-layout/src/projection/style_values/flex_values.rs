@@ -1,5 +1,7 @@
 //! Stylo computed CSS에서 Flex 관련 값과 순서 정수를 해석합니다.
 
+use std::borrow::Cow;
+
 use spinon_core::NodeId;
 use spinon_layout::{
     AlignmentSafety, ContentAlignmentPosition, FlexDirection, FlexWrap, ItemAlignmentPosition,
@@ -48,30 +50,34 @@ pub(super) fn parse_runtime_align_items(
         .ok_or_else(|| unsupported_value(node, "align-items", value))
 }
 
+/// `left`와 `right`를 Grid 방향에 맞는 시작이나 끝으로 바꾼다.
+fn logical_side(value: &str, container: TextDirection) -> Cow<'_, str> {
+    let (safety, side) = value
+        .rsplit_once(' ')
+        .map_or(("", value), |(safety, side)| (safety, side));
+    let starts = match side {
+        "left" => container != TextDirection::Rtl,
+        "right" => container == TextDirection::Rtl,
+        _ => return Cow::Borrowed(value),
+    };
+    let side = if starts { "start" } else { "end" };
+    match safety {
+        "" => Cow::Borrowed(side),
+        safety => Cow::Owned(format!("{safety} {side}")),
+    }
+}
+
+/// `container`를 주면 그 방향에 맞춰 `left`와 `right`도 받는다.
 pub(super) fn parse_runtime_justify_items(
     node: NodeId,
     value: &str,
     allow_start: bool,
-    allow_physical_left_right: bool,
+    container: Option<TextDirection>,
 ) -> Result<LayoutAlignItems, StyleLayoutError> {
-    if allow_physical_left_right {
-        match value {
-            "left" => {
-                return Ok(LayoutAlignItems::Position {
-                    position: ItemAlignmentPosition::Start,
-                    safety: None,
-                });
-            }
-            "right" => {
-                return Ok(LayoutAlignItems::Position {
-                    position: ItemAlignmentPosition::End,
-                    safety: None,
-                });
-            }
-            _ => {}
-        }
-    }
-    parse_runtime_item_alignment(value, allow_start)
+    let position = container.map_or(Cow::Borrowed(value), |direction| {
+        logical_side(value, direction)
+    });
+    parse_runtime_item_alignment(&position, allow_start)
         .ok_or_else(|| unsupported_value(node, "justify-items", value))
 }
 
@@ -104,19 +110,10 @@ pub(super) fn parse_runtime_align_self(
 pub(super) fn parse_runtime_justify_self(
     node: NodeId,
     value: &str,
+    container: TextDirection,
 ) -> Result<LayoutAlignSelf, StyleLayoutError> {
-    let parsed = match value {
-        "left" => Some(LayoutAlignSelf::Position {
-            position: ItemAlignmentPosition::Start,
-            safety: None,
-        }),
-        "right" => Some(LayoutAlignSelf::Position {
-            position: ItemAlignmentPosition::End,
-            safety: None,
-        }),
-        _ => parse_runtime_self_alignment(value),
-    };
-    parsed.ok_or_else(|| unsupported_value(node, "justify-self", value))
+    parse_runtime_self_alignment(&logical_side(value, container))
+        .ok_or_else(|| unsupported_value(node, "justify-self", value))
 }
 
 fn parse_runtime_self_alignment(value: &str) -> Option<LayoutAlignSelf> {
@@ -298,7 +295,7 @@ mod tests {
     use crate::StyleLayoutError;
     use spinon_core::NodeId;
     use spinon_layout::{
-        AlignmentSafety, ItemAlignmentPosition, LayoutAlignItems, LayoutAlignSelf,
+        AlignmentSafety, ItemAlignmentPosition, LayoutAlignItems, LayoutAlignSelf, TextDirection,
     };
 
     #[test]
@@ -326,24 +323,41 @@ mod tests {
     }
 
     #[test]
-    fn justify_items_keeps_its_property_and_maps_physical_ltr_values() {
+    fn physical_sides_follow_the_container_direction() {
         let node = NodeId::new(43).unwrap();
-        assert_eq!(
-            parse_runtime_justify_items(node, "left", true, true).unwrap(),
-            LayoutAlignItems::Position {
-                position: ItemAlignmentPosition::Start,
-                safety: None,
+        for (side, ltr, rtl) in [
+            (
+                "left",
+                ItemAlignmentPosition::Start,
+                ItemAlignmentPosition::End,
+            ),
+            (
+                "right",
+                ItemAlignmentPosition::End,
+                ItemAlignmentPosition::Start,
+            ),
+        ] {
+            for (prefix, safety) in [
+                ("", None),
+                ("safe ", Some(AlignmentSafety::Safe)),
+                ("unsafe ", Some(AlignmentSafety::Unsafe)),
+            ] {
+                for (direction, position) in [(TextDirection::Ltr, ltr), (TextDirection::Rtl, rtl)]
+                {
+                    let value = format!("{prefix}{side}");
+                    assert_eq!(
+                        parse_runtime_justify_items(node, &value, true, Some(direction)).unwrap(),
+                        LayoutAlignItems::Position { position, safety }
+                    );
+                    assert_eq!(
+                        parse_runtime_justify_self(node, &value, direction).unwrap(),
+                        LayoutAlignSelf::Position { position, safety }
+                    );
+                }
             }
-        );
-        assert_eq!(
-            parse_runtime_justify_items(node, "right", true, true).unwrap(),
-            LayoutAlignItems::Position {
-                position: ItemAlignmentPosition::End,
-                safety: None,
-            }
-        );
+        }
         assert!(matches!(
-            parse_runtime_justify_items(node, "legacy", true, true),
+            parse_runtime_justify_items(node, "legacy", true, Some(TextDirection::Ltr)),
             Err(StyleLayoutError::UnsupportedComputedValue {
                 node: error_node,
                 property: "justify-items",
@@ -351,7 +365,7 @@ mod tests {
             }) if error_node == node && value == "legacy"
         ));
         assert!(matches!(
-            parse_runtime_justify_items(node, "left", true, false),
+            parse_runtime_justify_items(node, "left", true, None),
             Err(StyleLayoutError::UnsupportedComputedValue {
                 property: "justify-items",
                 ..
@@ -360,38 +374,24 @@ mod tests {
     }
 
     #[test]
-    fn justify_self_maps_physical_and_overflow_positions_with_its_property_name() {
+    fn justify_self_maps_overflow_positions_with_its_property_name() {
         let node = NodeId::new(44).unwrap();
         assert_eq!(
-            parse_runtime_justify_self(node, "left").unwrap(),
-            LayoutAlignSelf::Position {
-                position: ItemAlignmentPosition::Start,
-                safety: None,
-            }
-        );
-        assert_eq!(
-            parse_runtime_justify_self(node, "right").unwrap(),
-            LayoutAlignSelf::Position {
-                position: ItemAlignmentPosition::End,
-                safety: None,
-            }
-        );
-        assert_eq!(
-            parse_runtime_justify_self(node, "safe center").unwrap(),
+            parse_runtime_justify_self(node, "safe center", TextDirection::Ltr).unwrap(),
             LayoutAlignSelf::Position {
                 position: ItemAlignmentPosition::Center,
                 safety: Some(AlignmentSafety::Safe),
             }
         );
         assert_eq!(
-            parse_runtime_justify_self(node, "unsafe end").unwrap(),
+            parse_runtime_justify_self(node, "unsafe end", TextDirection::Ltr).unwrap(),
             LayoutAlignSelf::Position {
                 position: ItemAlignmentPosition::End,
                 safety: Some(AlignmentSafety::Unsafe),
             }
         );
         assert!(matches!(
-            parse_runtime_justify_self(node, "top"),
+            parse_runtime_justify_self(node, "top", TextDirection::Ltr),
             Err(StyleLayoutError::UnsupportedComputedValue {
                 node: error_node,
                 property: "justify-self",

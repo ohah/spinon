@@ -72,40 +72,6 @@ fn c11_1_root_html_fixed_grid_item_alignment_matches_all_expected_frames() {
     assert_eq!(checked_items, 42, "fixed alignment item count");
 }
 
-#[test]
-fn c11_1_root_html_rejected_item_alignment_does_not_publish_a_scene() {
-    let source = SOURCE.replace(
-        ".case-align-normal { align-items: normal; }",
-        ".case-align-normal { align-items: baseline; }",
-    );
-    assert_ne!(
-        source, SOURCE,
-        "the baseline control must change the fixture"
-    );
-    let (session, _) = RuntimeSession::new_runtime_gpu_with_root_html(&source)
-        .expect("parsed Root HTML rejection fixture should initialize");
-    let mut media = spinon_style::CssMediaEnvironment::MOBILE;
-    media.color_scheme = spinon_style::CssColorScheme::Light;
-    session
-        .set_root_html_environment(1280.0, 633.0, 1.0, media)
-        .expect("Root HTML metadata should configure the CSS environment");
-
-    let layout = session.wait_for_layout_snapshot(Duration::from_secs(5));
-    assert_eq!(
-        layout.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "baseline alignment must be rejected by projection"
-    );
-    assert!(
-        layout.error.is_some(),
-        "rejection should retain its diagnostic"
-    );
-    assert!(
-        layout.completed.is_none(),
-        "failed alignment projection must not publish a partial render scene"
-    );
-}
-
 fn assert_frame_for_color(
     scene: &spinon_render::RuntimeRenderSnapshot,
     expected_color: &str,

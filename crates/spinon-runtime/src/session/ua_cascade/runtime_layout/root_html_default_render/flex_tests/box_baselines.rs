@@ -1,4 +1,7 @@
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 use serde_json::Value;
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId, StyleRevision};
@@ -141,6 +144,7 @@ pub(super) fn compare_scene(html: &str, scene: &str, (from, to): (&str, &str), h
 fn collect(
     doc: &HostDocumentSnapshot,
     out: &LayoutOutput,
+    hidden: &BTreeSet<NodeId>,
     card: HostNodeHandle,
 ) -> (Vec<[f32; 4]>, Vec<f32>) {
     let origin = out.frames[&card.id()];
@@ -148,6 +152,9 @@ fn collect(
     let mut pending = vec![card];
     while let Some(handle) = pending.pop() {
         let id = handle.id();
+        if hidden.contains(&id) {
+            continue;
+        }
         if let Some(frame) = out.frames.get(&id) {
             let top = frame.y - origin.y;
             if handle != card && local_name(doc, handle).is_some_and(|n| n != "span") {
@@ -201,6 +208,12 @@ pub(super) fn compare_cases(
             })
             .collect();
         assert_eq!(cards.len(), items.len());
+        let hidden: BTreeSet<NodeId> = styles
+            .elements
+            .iter()
+            .filter(|style| style.properties["display"] == "none")
+            .map(|style| style.node_id)
+            .collect();
         let out = spinon_style_to_layout::compute_root_html_layout_with_resources(
             &doc,
             root,
@@ -221,7 +234,7 @@ pub(super) fn compare_cases(
                 frame.width,
                 frame.height,
             ];
-            let (boxes, baselines) = collect(&doc, &out, card);
+            let (boxes, baselines) = collect(&doc, &out, &hidden, card);
             let expected: Vec<Vec<f32>> = serde_json::from_value(item["boxes"].clone()).unwrap();
             if !near(&actual, &numbers(&item["box"]))
                 || !near(&[outer.width, outer.height], &numbers(&item["outer"]))

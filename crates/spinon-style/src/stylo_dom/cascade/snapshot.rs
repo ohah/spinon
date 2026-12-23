@@ -8,8 +8,6 @@ use spinon_core::{
 
 use crate::{ComputedBackgroundPaint, ComputedCssColor, CssParseDiagnostic, OpaqueCssSrgb};
 
-mod computed_css_math;
-
 /// CSS 계산에 적용할 viewport와 플랫폼 환경 snapshot 출처입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CssViewport {
@@ -262,10 +260,6 @@ pub enum ComputedCssGridAutoColumns {
 pub struct ComputedCssGridLayout {
     pub columns: Vec<ComputedCssGridTrackSize>,
     pub rows: Vec<ComputedCssGridTrackSize>,
-    /// Authored fixed `repeat()` group count, retained after the repeated tracks are expanded.
-    pub columns_fixed_repeat_group_count: usize,
-    /// Authored fixed `repeat()` group count, retained after the repeated tracks are expanded.
-    pub rows_fixed_repeat_group_count: usize,
     /// 반복이 있을 때 `columns`는 authored 순서로 fragment를 한 번 배치합니다.
     pub columns_auto_repeat: Option<ComputedCssGridAutoRepeat>,
     /// 반복이 있을 때 `rows`는 authored 순서로 fragment를 한 번 배치합니다.
@@ -566,6 +560,9 @@ pub struct ComputedElementStyle {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ComputedLayoutAspectRatio {
     pub ratio: f32,
+    /// 비율을 이루는 두 수입니다. 나눗셈의 반올림이 크기에 섞이지 않게 따로 남깁니다.
+    pub numerator: f32,
+    pub denominator: f32,
     pub sizing_box: ComputedAspectRatioSizingBox,
 }
 

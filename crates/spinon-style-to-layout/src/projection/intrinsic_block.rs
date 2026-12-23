@@ -18,7 +18,7 @@ pub(super) fn width_for_intrinsic_size(
     };
     if element.namespace() != HTML_NAMESPACE
         || has_own_intrinsic_size(element.local_name())
-        || !matches!(style.display, LayoutDisplay::Block | LayoutDisplay::Flex)
+        || !lays_out_boxes(style.display)
     {
         return None;
     }
@@ -26,7 +26,7 @@ pub(super) fn width_for_intrinsic_size(
         return None;
     };
     let owner = styles.get(&parent.id())?.display;
-    if !matches!(owner, LayoutDisplay::Block | LayoutDisplay::Flex) {
+    if !lays_out_boxes(owner) {
         return None;
     }
     let width = match style.width {
@@ -35,18 +35,25 @@ pub(super) fn width_for_intrinsic_size(
         _ if matches!(style.height, MinContent | MaxContent | FitContent) => style.width,
         _ => return None,
     };
-    content_is_measurable(snapshot, (handle, style.display), styles).then_some(width)
+    content_is_measurable(snapshot, handle, styles).then_some(width)
+}
+
+fn lays_out_boxes(display: LayoutDisplay) -> bool {
+    matches!(
+        display,
+        LayoutDisplay::Block | LayoutDisplay::Flex | LayoutDisplay::Grid
+    )
 }
 
 /// 보이는 자손의 너비를 모두 잴 수 있는지 확인한다. 태그 종류와 인라인 중첩 깊이는
 /// 문단 수집기가 따로 검사한다.
 fn content_is_measurable(
     snapshot: &HostDocumentSnapshot,
-    owner: (HostNodeHandle, LayoutDisplay),
+    owner: HostNodeHandle,
     styles: &BTreeMap<NodeId, LayoutStyle>,
 ) -> bool {
     let mut pending = vec![owner];
-    while let Some((parent, parent_display)) = pending.pop() {
+    while let Some(parent) = pending.pop() {
         let Some(children) = snapshot.children(parent) else {
             return false;
         };
@@ -68,17 +75,9 @@ fn content_is_measurable(
                 return false;
             }
             if element.local_name() == "img" {
-                // Grid 항목은 부모에 더하는 너비와 줄어들 수 있는 최소 너비가 다르다.
-                if !matches!(parent_display, LayoutDisplay::Block | LayoutDisplay::Flex)
-                    && [style.width, style.min_width, style.max_width]
-                        .into_iter()
-                        .any(depends_on_percentage)
-                {
-                    return false;
-                }
                 continue;
             }
-            pending.push((child, style.display));
+            pending.push(child);
         }
     }
     true
@@ -99,12 +98,5 @@ fn has_own_intrinsic_size(local_name: &str) -> bool {
             | "select"
             | "textarea"
             | "video"
-    )
-}
-
-fn depends_on_percentage(value: LayoutDimension) -> bool {
-    matches!(
-        value,
-        LayoutDimension::Percent(_) | LayoutDimension::Calc(_)
     )
 }

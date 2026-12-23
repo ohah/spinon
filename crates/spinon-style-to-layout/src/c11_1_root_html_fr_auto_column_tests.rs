@@ -205,51 +205,13 @@ fn parsed_root_html_fr_auto_columns_match_fixed_precomparison_scenes() {
 }
 
 #[test]
-fn parsed_root_html_fr_auto_columns_require_unconstrained_definite_width() {
-    for (width, extra, expected_property) in [
-        ("auto", "", "width"),
-        ("120px", "min-width:1px", "min-width"),
-        ("120px", "max-width:200px", "max-width"),
-        ("120px", "aspect-ratio:1", "aspect-ratio"),
-        ("calc(60px + 60px)", "", "width"),
-    ] {
-        let fixture = RootHtmlFrGrid::with_extra(width, "30px", "1fr", extra, &[1.0, 1.0]);
-        let result = fixture.compute();
-        if let Ok(output) = &result {
-            let style = output
-                .computed_styles
-                .elements
-                .iter()
-                .find(|style| style.node_id == fixture.grid.id())
-                .unwrap();
-            panic!(
-                "relative tracks unexpectedly accepted for width={width}{extra}: property={:?}, dimension={:?}, min={:?}/{:?}, max={:?}/{:?}, aspect={:?}, math={:?}",
-                style.properties.get("width"),
-                style.layout_dimensions.width,
-                style.properties.get("min-width"),
-                style.layout_dimensions.min_width,
-                style.properties.get("max-width"),
-                style.layout_dimensions.max_width,
-                style.layout_aspect_ratio,
-                style.layout_math_values
-            );
-        }
-        let error = result.unwrap_err();
-        assert!(
-            matches!(error, StyleLayoutError::UnsupportedComputedValue { property, .. } if property == expected_property),
-            "expected {expected_property}, got {error:?}"
-        );
-    }
-}
-
-#[test]
-fn parsed_root_html_css_invalid_fraction_falls_back_to_unsupported_auto_columns() {
+fn parsed_root_html_css_invalid_fraction_falls_back_to_auto_columns() {
     let fixture = RootHtmlFrGrid::new("120px", "30px", "-1fr", &[1.0, 1.0, 1.0]);
-    assert!(matches!(
-        fixture.compute(),
-        Err(StyleLayoutError::UnsupportedComputedValue {
-            property: "grid-auto-columns",
-            ..
-        })
-    ));
+    let output = fixture.compute().unwrap();
+    let frames = fixture
+        .items
+        .iter()
+        .map(|item| output.layout.frames[&item.id()])
+        .collect::<Vec<_>>();
+    assert_x_positions(&frames, &[0.0, 35.0, 80.0]);
 }

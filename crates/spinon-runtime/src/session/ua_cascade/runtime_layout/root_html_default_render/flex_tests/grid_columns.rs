@@ -119,15 +119,6 @@ fn grid_columns_zero_width_preserves_text_and_clip() {
         let html = format!(
             r#"{start}<body><div class="row"><div class="grid first" style="grid-template-columns:0% 1fr"><div class="text" style="overflow:{overflow}">H</div><div class="text">H</div></div><div class="label">H</div></div><main id="app">Spinon</main></body></html>"#
         );
-        // Grid 항목의 overflow:hidden은 아직 레이아웃 계약에 포함되지 않는다.
-        if overflow == "hidden" {
-            let layout = super::render(&html);
-            assert!(layout.completed.is_none());
-            let error = layout.error.unwrap();
-            assert_eq!(error.code, "unsupported_computed_value");
-            assert_eq!(error.property.as_deref(), Some("overflow-x"));
-            continue;
-        }
         let scene = super::scene_with_height(&html, 650.);
         let owner = &super::document_boxes(&scene)[4];
         let frame = owner.frame_css_px();
@@ -138,15 +129,16 @@ fn grid_columns_zero_width_preserves_text_and_clip() {
             .find(|t| t.node_id() == owner.node_id())
             .unwrap();
         assert!(!text.glyphs().is_empty());
-        assert!(text.clip_css_px().contains(frame.x() + 1., frame.y() + 2.));
-        // 너비가 0이어도 옆 칸과의 간격으로 넘친 글자는 Chrome처럼 입력을 받는다.
+        let visible = overflow == "visible";
         assert_eq!(
-            scene
-                .hit_test_css_point(frame.x() + 1., frame.y() + 2.)
-                .unwrap()
-                .node_id(),
-            owner.node_id()
+            text.clip_css_px().contains(frame.x() + 1., frame.y() + 2.),
+            visible
         );
+        // 너비가 0이어도 옆 칸과의 간격으로 넘친 글자는 Chrome처럼 입력을 받는다. 숨기면 받지 않는다.
+        let hit = scene
+            .hit_test_css_point(frame.x() + 1., frame.y() + 2.)
+            .unwrap();
+        assert_eq!(hit.node_id() == owner.node_id(), visible);
     }
 }
 

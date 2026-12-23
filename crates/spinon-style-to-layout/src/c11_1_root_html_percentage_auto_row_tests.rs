@@ -203,34 +203,6 @@ fn parsed_root_html_zero_and_over_hundred_percent_implicit_rows_keep_css_geometr
 }
 
 #[test]
-fn parsed_root_html_percentage_auto_rows_require_a_definite_unconstrained_height() {
-    for (height_rules, property) in [
-        ("height:auto", "height"),
-        ("height:100px;min-height:1px", "min-height"),
-        ("height:100px;max-height:120px", "max-height"),
-        ("height:100px;aspect-ratio:1", "aspect-ratio"),
-        ("height:calc(50px + 50px)", "height"),
-    ] {
-        let style = format!(
-            "display:grid;box-sizing:border-box;width:100px;{height_rules};grid-template-columns:40px 55px;grid-template-rows:20px;grid-auto-rows:10%;column-gap:5px;row-gap:5px;margin:0;padding:0"
-        );
-        let fixture = RootHtmlGridFixture::new(&style, &item_styles(&[20.0, 20.0]));
-        let error = fixture.compute().unwrap_err();
-        assert!(
-            matches!(
-                &error,
-                StyleLayoutError::UnsupportedComputedValue {
-                    node,
-                    property: actual,
-                    ..
-                } if *node == fixture.grid.id() && *actual == property
-            ),
-            "{height_rules} should reject {property}, got {error:?}"
-        );
-    }
-}
-
-#[test]
 fn parsed_root_html_percentage_auto_rows_and_percentage_gap_reach_taffy_geometry() {
     let fixture = RootHtmlGridFixture::new(
         "display:grid;box-sizing:border-box;width:100px;height:100px;grid-template-columns:40px 55px;grid-template-rows:20px;grid-auto-rows:10%;column-gap:5px;row-gap:5%;margin:0;padding:0",

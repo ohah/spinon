@@ -101,7 +101,6 @@ impl TaffyLayoutEngine {
             false,
             text_layout_engine,
         )?;
-        visual_tree.validate_root_html_intrinsic_gap_extents(input, &index)?;
         let raw_output = collect_frames(input, &index, &visual_tree, &BTreeMap::new())?;
         let adjustments = flow_frames
             .as_ref()
@@ -139,7 +138,6 @@ impl TaffyLayoutEngine {
         output.grid_item_intrinsic_inputs =
             visual_tree.collect_grid_item_intrinsic_inputs(output.revision)?;
         output.grid_track_sizing_traces = visual_tree.take_grid_track_sizing_traces()?;
-        crate::grid::normalize_repeated_text_layout_frames(input, &mut output)?;
         Ok(output)
     }
 }
@@ -577,7 +575,10 @@ fn collect_frames(
         }
         frames.insert(external_id, frame);
         if parent_id.is_some_and(|parent| {
-            input.nodes[index[&parent]].style.display == crate::LayoutDisplay::Flex
+            matches!(
+                input.nodes[index[&parent]].style.display,
+                crate::LayoutDisplay::Flex | crate::LayoutDisplay::Grid
+            )
         }) {
             flex_paint_order.insert(external_id, layout.order);
         }

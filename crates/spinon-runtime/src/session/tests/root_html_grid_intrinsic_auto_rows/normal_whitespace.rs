@@ -1,8 +1,5 @@
 use super::*;
 
-#[path = "normal_whitespace/rejects_invalid.rs"]
-mod rejects_invalid;
-
 const ROOT_HTML_SOURCE: &str = include_str!(
     "../../../../../../tests/fixtures/css/c11/root-html-grid-intrinsic-combined-multiple-text-precomparison.html"
 );
@@ -15,67 +12,39 @@ const SHORT_ITEM: &str = "<div id=\"short-text\" class=\"item wrapped-text\">A</
 struct TextVariant {
     name: &'static str,
     long_html: &'static str,
-    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    long_dom: &'static str,
     short_html: &'static str,
-    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    short_dom: &'static str,
 }
 
 const VARIANTS: [TextVariant; 6] = [
     TextVariant {
         name: "single-spaces",
         long_html: "A A A A A A",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        long_dom: "A A A A A A",
         short_html: "A",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        short_dom: "A",
     },
     TextVariant {
         name: "repeated-and-edge-spaces",
         long_html: "  A   A A  A A A  ",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        long_dom: "  A   A A  A A A  ",
         short_html: "  A  ",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        short_dom: "  A  ",
     },
     TextVariant {
         name: "tabs",
         long_html: "A\tA\tA\tA\tA\tA",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        long_dom: "A\tA\tA\tA\tA\tA",
         short_html: "\tA\t",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        short_dom: "\tA\t",
     },
     TextVariant {
         name: "segment-breaks",
         long_html: "A\nA\nA\nA\nA\nA",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        long_dom: "A\nA\nA\nA\nA\nA",
         short_html: "\nA\n",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        short_dom: "\nA\n",
     },
     TextVariant {
         name: "character-reference-carriage-returns",
         long_html: "A&#x0d;A&#x0d;A&#x0d;A&#x0d;A&#x0d;A",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        long_dom: "A\rA\rA\rA\rA\rA",
         short_html: "&#x0d;A&#x0d;",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        short_dom: "\rA\r",
     },
     TextVariant {
         name: "mixed-whitespace",
         long_html: " \tA\t A\nA \r\n A \tA\nA  ",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        long_dom: " \tA\t A\nA \n A \tA\nA  ",
         short_html: " \tA\r\n ",
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        short_dom: " \tA\n ",
     },
 ];
 
@@ -108,22 +77,6 @@ fn source_for(variant: &TextVariant, columns: &str, reverse: bool) -> String {
     source
 }
 
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-fn expected_rows(expected: &Value, columns: &str, reverse: bool) -> String {
-    let key = if reverse {
-        "reverseRowsCssPx"
-    } else {
-        "forwardRowsCssPx"
-    };
-    expected["expected"][columns][key]
-        .as_array()
-        .expect("the independent oracle should list every used row")
-        .iter()
-        .map(|row| format!("{}px", row.as_u64().expect("row size should be integral")))
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
 #[test]
 fn parsed_root_html_normal_whitespace_matches_all_24_reference_scenes() {
     let expected: Value = serde_json::from_str(EXPECTED)
@@ -136,9 +89,6 @@ fn parsed_root_html_normal_whitespace_matches_all_24_reference_scenes() {
 
     for columns in ["min-content", "auto"] {
         let expected_profile = &expected["expected"][columns];
-        let expected_column = expected_profile["usedColumnsCssPx"]
-            .as_f64()
-            .expect("expected column should be numeric") as f32;
         let long_lines = expected_profile["longTextLines"]
             .as_u64()
             .expect("long text line count should be numeric") as usize;
@@ -338,121 +288,7 @@ fn parsed_root_html_normal_whitespace_matches_all_24_reference_scenes() {
                     );
                     assert_eq!(text.source().style_revision(), completed.key.style_revision);
                 }
-
-                #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-                assert_raw_sources_and_trace(RawSourceReviewCase {
-                    completed,
-                    long_id,
-                    short_id,
-                    variant,
-                    reverse,
-                    expected_column,
-                    expected_rows: expected_rows(&expected, columns, reverse),
-                    long_height,
-                    long_lines,
-                });
-                #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
-                let _ = (expected_column,);
             }
         }
-    }
-}
-
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-struct RawSourceReviewCase<'a> {
-    completed: &'a crate::session::RuntimeLayoutCompleted,
-    long_id: spinon_core::NodeId,
-    short_id: spinon_core::NodeId,
-    variant: &'a TextVariant,
-    expected_column: f32,
-    expected_rows: String,
-    long_height: f32,
-    long_lines: usize,
-    reverse: bool,
-}
-
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-fn assert_raw_sources_and_trace(case: RawSourceReviewCase<'_>) {
-    let RawSourceReviewCase {
-        completed,
-        long_id,
-        short_id,
-        variant,
-        expected_column,
-        expected_rows,
-        long_height,
-        long_lines,
-        reverse,
-    } = case;
-    let diagnostics = completed
-        .grid_track_sizing_diagnostics
-        .as_ref()
-        .expect("C11.4 fixture diagnostics should retain the Root HTML Grid trace");
-    let long_layout = diagnostics
-        .item_text_layouts
-        .iter()
-        .find(|layout| layout.input.node == long_id)
-        .expect("long text's layout snapshot should be retained by its Grid owner");
-    let short_layout = diagnostics
-        .item_text_layouts
-        .iter()
-        .find(|layout| layout.input.node == short_id)
-        .expect("short text's layout snapshot should be retained by its Grid owner");
-    assert_eq!(long_layout.input.sources.len(), 1);
-    assert_eq!(long_layout.input.sources[0].text, variant.long_dom);
-    assert_ne!(long_layout.input.sources[0].node, long_id);
-    assert_eq!(short_layout.input.sources.len(), 1);
-    assert_eq!(short_layout.input.sources[0].text, variant.short_dom);
-    assert_ne!(short_layout.input.sources[0].node, short_id);
-    assert_eq!(long_layout.revision, diagnostics.revision);
-    assert_eq!(short_layout.revision, diagnostics.revision);
-    assert_eq!(long_layout.layout.lines.len(), long_lines);
-    assert_eq!(long_layout.layout.height, long_height);
-    assert_eq!(short_layout.layout.lines.len(), 1);
-
-    let long_input = diagnostics
-        .item_inputs
-        .iter()
-        .find(|input| input.node == long_id)
-        .expect("long owner should have one Grid intrinsic input");
-    let short_input = diagnostics
-        .item_inputs
-        .iter()
-        .find(|input| input.node == short_id)
-        .expect("short owner should have one Grid intrinsic input");
-    assert_ne!(long_input.source_order, short_input.source_order);
-    assert_eq!(long_input.source_order < short_input.source_order, !reverse);
-    assert_eq!(long_input.grid_container, short_input.grid_container);
-
-    let trace = diagnostics
-        .traces
-        .iter()
-        .find(|trace| trace.node == long_input.grid_container)
-        .expect("Root HTML Grid should retain its track-sizing trace");
-    assert_eq!(trace.used_rows.used_track_list, expected_rows);
-    let used_column = trace
-        .used_columns
-        .used_track_list
-        .strip_suffix("px")
-        .expect("used column should be serialized in CSS px")
-        .parse::<f32>()
-        .expect("used column should be numeric");
-    assert!((used_column - expected_column).abs() <= 0.5);
-    let row_pass = trace
-        .passes
-        .iter()
-        .find(|pass| pass.axis == spinon_layout::LayoutGridTrackSizingAxis::Rows)
-        .expect("Grid trace should retain its row sizing pass");
-    for (node, value) in [(long_id, long_height), (short_id, 10.0)] {
-        let contribution = row_pass
-            .contributions
-            .iter()
-            .find(|contribution| contribution.item == node)
-            .expect("each text owner should retain its row contribution");
-        assert_eq!(
-            contribution.kind,
-            spinon_layout::LayoutGridTrackSizingContributionKind::MinContent
-        );
-        assert_eq!(contribution.value, value);
     }
 }

@@ -41,8 +41,8 @@ pub(crate) fn c11_1_root_html_dense_placement_source(
             if cases.len() != C11_1_ROOT_HTML_DENSE_SCENE_IDS.len()
                 || matrix["summary"]["sceneCount"].as_u64() != Some(14)
                 || matrix["summary"]["implementationCandidateCount"].as_u64() != Some(14)
-                || matrix["summary"]["successCount"].as_u64() != Some(12)
-                || matrix["summary"]["expectedRejectCount"].as_u64() != Some(2)
+                || matrix["summary"]["successCount"].as_u64() != Some(13)
+                || matrix["summary"]["expectedRejectCount"].as_u64() != Some(1)
                 || matrix["summary"]["nodeCount"].as_u64() != Some(60)
             {
                 return Err("C11.1 Root HTML dense matrix 요약이 고정 계약과 다릅니다".to_owned());
@@ -109,7 +109,7 @@ pub(crate) fn c11_1_root_html_dense_placement_source(
                     ));
                 }
             }
-            if total_nodes != 60 || successes != 12 || expected_rejections != 2 {
+            if total_nodes != 60 || successes != 13 || expected_rejections != 1 {
                 return Err("C11.1 Root HTML dense 개별 장면과 요약이 일치하지 않습니다".to_owned());
             }
             Ok(matrix)

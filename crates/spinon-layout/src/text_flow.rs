@@ -9,21 +9,12 @@ pub(crate) enum TextParagraphInput {
     AnonymousGridText {
         grid_container: NodeId,
         paragraph: ParagraphInput,
-        root_html_default: bool,
         source_nodes: Vec<LayoutGridItemTextSource>,
     },
     Flow(TextFlowInput),
 }
 
 impl TextParagraphInput {
-    pub(crate) fn has_content(&self) -> bool {
-        match self {
-            Self::Paragraph(paragraph) => !paragraph.sources.is_empty(),
-            Self::AnonymousGridText { .. } => true,
-            Self::Flow(flow) => !flow.items.is_empty(),
-        }
-    }
-
     #[cfg(test)]
     pub(crate) fn paragraph(&self) -> Option<&ParagraphInput> {
         match self {

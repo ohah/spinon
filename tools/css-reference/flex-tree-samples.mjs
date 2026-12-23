@@ -50,9 +50,9 @@ function generator(seed) {
 
 /**
  * 각 문서는 Flex 컨테이너에 넣을 항목 한 개에서 세 개이며 두 겹까지 겹친다.
- * blockMargins를 켜면 블록의 자식과 이미지에도 자동 여백을 넣는다.
+ * blockMargins를 켜면 블록의 자식과 이미지에도 자동 여백을 넣는다. extra에는 상자에 더할 규칙을 넣는다.
  */
-export function flexTrees(count, png, seed, blockMargins = false) {
+export function flexTrees(count, png, seed, blockMargins = false, extra = []) {
   const next = generator(seed);
   const pick = values => values[Math.floor(next() * values.length)];
   const declare = rules => rules
@@ -66,7 +66,7 @@ export function flexTrees(count, png, seed, blockMargins = false) {
       if (blockMargins && next() < 0.3) style.push(pick(automatic));
       return '<img alt="" src="' + png + '" style="' + style.join(';') + '">';
     }
-    const style = declare(item);
+    const style = [...declare(item), ...declare(extra)];
     if (blockMargins && next() < 0.4) style.push(pick(automatic));
     else if (inFlex && next() < 0.14) style.push('margin-' + pick(['left', 'right', 'top', 'bottom']) + ':auto');
     let content;

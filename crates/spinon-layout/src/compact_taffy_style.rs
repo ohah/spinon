@@ -1,12 +1,12 @@
 use spinon_core::NodeId;
 use taffy::geometry::{Line, Point, Rect, Size};
 use taffy::style::{
-    AlignContent, AlignItems, AlignSelf, BlockContainerStyle, BlockItemStyle, BoxGenerationMode,
-    BoxSizing, Contain, Direction, Display, FlexDirection, FlexWrap, FlexboxContainerStyle,
-    FlexboxItemStyle, GenericGridTemplateComponent, GridAutoFlow, GridContainerStyle,
-    GridItemStyle, GridPlacement, GridTemplateArea, GridTemplateAreas, GridTemplateRepetition,
-    JustifyContent, LengthPercentage, LengthPercentageAuto, OofItemStyle, Overflow, Position,
-    TextAlign,
+    AlignContent, AlignItems, AlignItemsKeyword, AlignSelf, BlockContainerStyle, BlockItemStyle,
+    BoxGenerationMode, BoxSizing, Contain, Direction, Display, FlexDirection, FlexWrap,
+    FlexboxContainerStyle, FlexboxItemStyle, GenericGridTemplateComponent, GridAutoFlow,
+    GridContainerStyle, GridItemStyle, GridPlacement, GridTemplateArea, GridTemplateAreas,
+    GridTemplateRepetition, JustifyContent, LengthPercentage, LengthPercentageAuto, OofItemStyle,
+    Overflow, Position, PreferredRatio, TextAlign,
 };
 use taffy::{CoreStyle, Dimension, GridTemplateComponent, TrackSizingFunction};
 
@@ -33,6 +33,18 @@ fn grid_line_name_group<'a>(group: &'a Vec<String>) -> std::slice::Iter<'a, Stri
     group.iter()
 }
 
+/// `CompactTaffyStyle::ratio`를 읽는 방법이다. 값과 나누어 두어 구조체의 빈자리에 들어간다.
+#[derive(Copy, Clone, PartialEq)]
+enum RatioKind {
+    None,
+    /// Taffy가 처음부터 지원하던 비율이다. 이미지와 비교용 프로필이 쓰며 너비 쪽 값에 담는다.
+    Taffy,
+    /// 기본 HTML의 일반 상자에 지정한 `aspect-ratio`
+    Preferred,
+    /// 기본 HTML의 일반 상자에 지정한 `aspect-ratio: auto <ratio>`
+    PreferredContentBox,
+}
+
 /// Taffy `Style`은 모든 노드에 Grid track·line·area 필드를 포함합니다.
 /// 이 투영은 현재 Spinon 레이아웃 프로필이 사용하는 값만 보존합니다.
 #[derive(Clone)]
@@ -48,7 +60,8 @@ pub(super) struct CompactTaffyStyle {
     size: Size<Dimension>,
     min_size: Size<LengthPercentageAuto>,
     max_size: Size<LengthPercentageAuto>,
-    pub(super) aspect_ratio: Option<f32>,
+    ratio_kind: RatioKind,
+    ratio: Size<f32>,
     margin: Rect<LengthPercentageAuto>,
     padding: Rect<LengthPercentage>,
     border: Rect<LengthPercentage>,
@@ -75,7 +88,6 @@ pub(super) struct CompactTaffyStyle {
     grid_auto_columns: Vec<TrackSizingFunction>,
     grid_auto_flow: GridAutoFlow,
     track_sizing_trace_enabled: bool,
-    root_html_cyclic_calc_minimum_is_auto: bool,
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     fixture_cyclic_percentage_auto_repeat_enabled: bool,
     grid_row: Line<GridPlacement<String>>,
@@ -91,24 +103,24 @@ impl CompactTaffyStyle {
         self.size
     }
 
+    pub(super) fn set_preferred_ratio(&mut self, ratio: PreferredRatio) {
+        self.ratio_kind = if ratio.is_content_box {
+            RatioKind::PreferredContentBox
+        } else {
+            RatioKind::Preferred
+        };
+        self.ratio = Size {
+            width: ratio.width,
+            height: ratio.height,
+        };
+    }
+
     pub(super) fn disable_aspect_ratio(&mut self) {
-        self.aspect_ratio = None;
-    }
-
-    pub(super) fn set_min_height(&mut self, height: f32) {
-        self.min_size.height = LengthPercentageAuto::length(height);
-    }
-
-    pub(super) fn set_min_width(&mut self, width: f32) {
-        self.min_size.width = LengthPercentageAuto::length(width);
+        self.ratio_kind = RatioKind::None;
     }
 
     pub(super) fn set_track_sizing_trace_enabled(&mut self, enabled: bool) {
         self.track_sizing_trace_enabled = enabled;
-    }
-
-    pub(super) fn set_root_html_cyclic_calc_minimum_is_auto(&mut self, enabled: bool) {
-        self.root_html_cyclic_calc_minimum_is_auto = enabled;
     }
 
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -144,7 +156,7 @@ impl CompactTaffyStyle {
             height: LengthPercentageAuto::auto(),
         };
         self.max_size = self.min_size;
-        self.aspect_ratio = None;
+        self.ratio_kind = RatioKind::None;
     }
 
     pub(super) fn set_grid_item_placement(
@@ -179,7 +191,15 @@ impl From<taffy::Style> for CompactTaffyStyle {
             size: style.size,
             min_size: style.min_size,
             max_size: style.max_size,
-            aspect_ratio: style.aspect_ratio,
+            ratio_kind: if style.aspect_ratio.is_some() {
+                RatioKind::Taffy
+            } else {
+                RatioKind::None
+            },
+            ratio: Size {
+                width: style.aspect_ratio.unwrap_or(1.0),
+                height: 1.0,
+            },
             margin: style.margin,
             padding: style.padding,
             border: style.border,
@@ -206,7 +226,6 @@ impl From<taffy::Style> for CompactTaffyStyle {
             grid_auto_columns: style.grid_auto_columns,
             grid_auto_flow: style.grid_auto_flow,
             track_sizing_trace_enabled: false,
-            root_html_cyclic_calc_minimum_is_auto: false,
             #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
             fixture_cyclic_percentage_auto_repeat_enabled: false,
             grid_row: Line {
@@ -285,7 +304,46 @@ impl CoreStyle for CompactTaffyStyle {
     }
 
     fn aspect_ratio(&self) -> Option<f32> {
-        self.aspect_ratio
+        (self.ratio_kind == RatioKind::Taffy).then_some(self.ratio.width)
+    }
+
+    fn preferred_ratio(&self) -> Option<PreferredRatio> {
+        let is_content_box = self.ratio_kind == RatioKind::PreferredContentBox;
+        (is_content_box || self.ratio_kind == RatioKind::Preferred).then_some(PreferredRatio {
+            width: self.ratio.width,
+            height: self.ratio.height,
+            is_content_box,
+        })
+    }
+
+    fn wraps_columns(&self) -> bool {
+        self.display == Display::Flex
+            && self.flex_wrap != FlexWrap::NoWrap
+            && matches!(
+                self.flex_direction,
+                FlexDirection::Column | FlexDirection::ColumnReverse
+            )
+    }
+
+    fn stretches_ratio_child(&self, align_self: Option<AlignSelf>, is_replaced: bool) -> bool {
+        let keyword = align_self.unwrap_or(self.align_items).keyword;
+        match self.display {
+            Display::Flex => {
+                matches!(
+                    self.flex_direction,
+                    FlexDirection::Row | FlexDirection::RowReverse
+                ) && matches!(
+                    keyword,
+                    AlignItemsKeyword::Normal | AlignItemsKeyword::Stretch
+                )
+            }
+            // Grid의 `normal`은 이미지를 늘이지 않는다.
+            Display::Grid => {
+                keyword == AlignItemsKeyword::Stretch
+                    || keyword == AlignItemsKeyword::Normal && !is_replaced
+            }
+            _ => false,
+        }
     }
 
     fn margin(&self) -> Rect<LengthPercentageAuto> {
@@ -454,10 +512,6 @@ impl GridContainerStyle for CompactTaffyStyle {
 
     fn track_sizing_trace_enabled(&self) -> bool {
         self.track_sizing_trace_enabled
-    }
-
-    fn root_html_cyclic_calc_minimum_is_auto(&self) -> bool {
-        self.root_html_cyclic_calc_minimum_is_auto
     }
 
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]

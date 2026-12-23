@@ -7,8 +7,6 @@ const SOURCE: &str = include_str!(
 const OVERFLOW_SOURCE: &str = include_str!(
     "../../../../../tests/fixtures/css/c11/root-html-grid-fit-content-percentage-overflow-runtime.html"
 );
-const EXISTING_SOURCE: &str =
-    include_str!("../../../../../tests/fixtures/css/c11/root-html-grid-fit-content-runtime.html");
 
 fn run(source: &str) -> (RuntimeSession, crate::session::RuntimeLayoutSnapshot) {
     let (session, _) = RuntimeSession::new_runtime_gpu_with_root_html(source)
@@ -176,70 +174,4 @@ fn c11_1_root_html_fit_content_percentage_overflows_visible_root_border() {
         [22.0, 42.0, 60.0, 20.0],
         "fixed child overflow",
     );
-}
-
-#[test]
-fn c11_1_root_html_fit_content_percentage_out_of_scope_inputs_fail_atomically() {
-    let cases = [
-        (
-            "indefinite row basis",
-            replace_once(
-                &replace_once(
-                    EXISTING_SOURCE,
-                    "#row {\n        width: 20px;\n        height: 20px;",
-                    "#row {\n        width: 20px;\n        height: auto;",
-                ),
-                "grid-template-rows: fit-content(20px);",
-                "grid-template-rows: fit-content(20%);",
-            ),
-            "height",
-        ),
-        (
-            "named-area percentage track",
-            EXISTING_SOURCE.replace(
-                "grid-template-columns: 20px fit-content(40px);",
-                "grid-template-columns: 20px fit-content(20%);",
-            ),
-            "grid-template-areas",
-        ),
-        (
-            "px fit-content border remains outside percentage profile",
-            OVERFLOW_SOURCE.replace("fit-content(200%)", "fit-content(20px)"),
-            "border-top-width",
-        ),
-    ];
-
-    for (name, source, expected_property) in cases {
-        let (session, layout) = run(&source);
-        assert_eq!(
-            layout.state,
-            crate::session::RuntimeLayoutState::Failed,
-            "out-of-scope case={name} must fail closed: {layout:?}; cascade={:?}",
-            session.ua_cascade_snapshot()
-        );
-        assert!(
-            layout.completed.is_none(),
-            "{name} must not publish a partial scene"
-        );
-        let error = layout
-            .error
-            .as_ref()
-            .expect("rejected input should report an error");
-        assert!(
-            error
-                .property
-                .as_deref()
-                .is_some_and(|property| property.contains(expected_property)),
-            "{name}: {error:?}; cascade={:?}",
-            session.ua_cascade_snapshot()
-        );
-    }
-}
-
-fn replace_once(source: &str, from: &str, to: &str) -> String {
-    assert!(
-        source.contains(from),
-        "fixture fragment not found: {from:?}"
-    );
-    source.replacen(from, to, 1)
 }

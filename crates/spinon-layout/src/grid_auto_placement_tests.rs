@@ -16,6 +16,10 @@ use crate::{
 
 #[path = "grid_auto_placement/content_alignment_tests.rs"]
 mod content_alignment_tests;
+#[path = "grid_auto_placement/css_grid_limit_tests.rs"]
+mod css_grid_limit_tests;
+#[path = "grid_auto_placement/deep_nesting_tests.rs"]
+mod deep_nesting_tests;
 #[path = "grid_auto_placement/root_html_column_flow_calc_tests.rs"]
 mod root_html_column_flow_calc_tests;
 #[path = "grid_auto_placement/root_html_column_flow_fraction_tests.rs"]
@@ -123,7 +127,7 @@ fn root_html_column_flow_grid(item_count: usize) -> LayoutInput {
     container.auto_flow = GridAutoFlow::Column;
     container.auto_rows = GridAutoRows::Auto;
     container.auto_columns = GridAutoColumns::Auto;
-    container.placement_mode = GridPlacementMode::RootHtmlColumnFlowV1;
+    container.placement_mode = GridPlacementMode::Css;
     for (index, child) in input.nodes.iter_mut().skip(1).enumerate() {
         child.style.display = LayoutDisplay::Block;
         child.style.width = LayoutDimension::Fixed([30.0, 30.0, 70.0, 70.0, 10.0][index]);
@@ -158,7 +162,7 @@ fn root_html_column_flow_with_auto_columns(
     container.auto_flow = GridAutoFlow::Column;
     container.auto_rows = GridAutoRows::Auto;
     container.auto_columns = auto_columns;
-    container.placement_mode = GridPlacementMode::RootHtmlColumnFlowV1;
+    container.placement_mode = GridPlacementMode::Css;
     input
 }
 
@@ -202,16 +206,6 @@ fn root_html_column_flow_applies_each_gap_once_on_its_own_axis() {
             "node {node}"
         );
     }
-}
-
-#[test]
-fn root_html_column_flow_rejects_implicit_column_overflow_before_placement() {
-    let input = root_html_column_flow_grid(5);
-
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(crate::LayoutError::GridImplicitTrackRequired(node)) if node == id(1)
-    ));
 }
 
 #[test]
@@ -365,66 +359,6 @@ fn root_html_column_flow_percentage_columns_accept_a_definite_zero_width_basis()
 }
 
 #[test]
-fn root_html_column_flow_percentage_columns_reject_constrained_or_math_widths() {
-    let make_input = || {
-        root_html_column_flow_with_auto_columns(
-            8,
-            GridAutoColumns::TrackList(vec![GridTrackSize::Percentage(0.25)]),
-        )
-    };
-    let mut indefinite = make_input();
-    indefinite.nodes[0].style.width = LayoutDimension::Auto;
-    assert!(TaffyLayoutEngine.compute(&indefinite).is_err());
-
-    let mut minimum = make_input();
-    minimum.nodes[0].style.min_width = LayoutDimension::Fixed(1.0);
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&minimum),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle {
-            property: "min-width",
-            ..
-        })
-    ));
-
-    let mut maximum = make_input();
-    maximum.nodes[0].style.max_width = LayoutDimension::Fixed(200.0);
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&maximum),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle {
-            property: "max-width",
-            ..
-        })
-    ));
-
-    let mut ratio = make_input();
-    ratio.nodes[0].style.aspect_ratio = Some(1.0);
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&ratio),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle {
-            property: "aspect-ratio",
-            ..
-        })
-    ));
-}
-
-#[test]
-fn root_html_column_flow_percentage_columns_reject_aggregate_f32_overflow() {
-    let mut input = root_html_column_flow_with_auto_columns(
-        8,
-        GridAutoColumns::TrackList(vec![GridTrackSize::Percentage(1.0)]),
-    );
-    input.nodes[0].style.width = LayoutDimension::Fixed(f32::MAX);
-    input.viewport.width = f32::MAX;
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(crate::LayoutError::InvalidGridTrack {
-            property: "grid-auto-columns",
-            ..
-        })
-    ));
-}
-
-#[test]
 fn root_html_column_flow_keeps_implicit_sizing_when_explicit_cells_are_sufficient() {
     for auto_columns in [
         GridAutoColumns::Auto,
@@ -437,187 +371,6 @@ fn root_html_column_flow_keeps_implicit_sizing_when_explicit_cells_are_sufficien
         let input = root_html_column_flow_with_auto_columns(4, auto_columns);
         assert!(TaffyLayoutEngine.compute(&input).is_ok());
     }
-}
-
-#[test]
-fn root_html_column_flow_rejects_invalid_auto_column_tracks() {
-    let cases = [
-        (
-            GridAutoColumns::LengthPx(-1.0),
-            "negative scalar",
-            "invalid",
-        ),
-        (
-            GridAutoColumns::LengthPx(f32::NAN),
-            "non-finite scalar",
-            "invalid",
-        ),
-        (
-            GridAutoColumns::TrackList(Vec::new()),
-            "empty track list",
-            "list",
-        ),
-        (
-            GridAutoColumns::TrackList(vec![GridTrackSize::Percentage(-0.5)]),
-            "negative percentage track",
-            "invalid",
-        ),
-        (
-            GridAutoColumns::TrackList(vec![GridTrackSize::Percentage(f32::NAN)]),
-            "non-finite percentage track",
-            "invalid",
-        ),
-        (
-            GridAutoColumns::TrackList(vec![GridTrackSize::Auto]),
-            "intrinsic track",
-            "unsupported",
-        ),
-        (
-            GridAutoColumns::TrackList(vec![
-                GridTrackSize::LengthPx(1.0);
-                crate::GRID_MAX_TRACKS + 1
-            ]),
-            "oversized track list",
-            "limit",
-        ),
-    ];
-    for (auto_columns, label, expected) in cases {
-        let input = root_html_column_flow_with_auto_columns(5, auto_columns);
-        let result = TaffyLayoutEngine.compute(&input);
-        match expected {
-            "invalid" => assert!(
-                matches!(
-                    result,
-                    Err(LayoutError::InvalidGridTrack {
-                        property: "grid-auto-columns",
-                        ..
-                    })
-                ),
-                "{label}: {result:?}"
-            ),
-            "list" => assert!(
-                matches!(
-                    result,
-                    Err(LayoutError::InvalidGridTrackList {
-                        property: "grid-auto-columns",
-                        ..
-                    })
-                ),
-                "{label}: {result:?}"
-            ),
-            "unsupported" => assert!(
-                matches!(result, Err(LayoutError::UnsupportedGridAutoColumns { .. })),
-                "{label}: {result:?}"
-            ),
-            "limit" => assert!(
-                matches!(
-                    result,
-                    Err(LayoutError::GridTrackLimitExceeded {
-                        node,
-                        property: "grid-auto-columns",
-                        count: 10_001,
-                        maximum: 10_000,
-                    }) if node == id(1)
-                ),
-                "{label}: {result:?}"
-            ),
-            _ => unreachable!("test case must name its expected error"),
-        }
-    }
-}
-
-#[test]
-fn root_html_column_flow_rejects_required_implicit_columns_over_track_limit() {
-    let mut input = sparse_grid(1, 1, crate::GRID_MAX_TRACKS + 1);
-    input.nodes[0].style.width = LayoutDimension::Fixed(30.0);
-    input.nodes[0].style.height = LayoutDimension::Fixed(20.0);
-    input.viewport = Viewport {
-        width: 30.0,
-        height: 20.0,
-    };
-    for child in input.nodes.iter_mut().skip(1) {
-        child.style.display = LayoutDisplay::Block;
-    }
-    let container = input.grid_containers.get_mut(&id(1)).unwrap();
-    container.columns = vec![GridTrackSize::LengthPx(30.0)];
-    container.rows = vec![GridTrackSize::LengthPx(20.0)];
-    container.auto_flow = GridAutoFlow::Column;
-    container.auto_rows = GridAutoRows::Auto;
-    container.auto_columns = GridAutoColumns::LengthPx(10.0);
-    container.placement_mode = GridPlacementMode::RootHtmlColumnFlowV1;
-
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(LayoutError::GridTrackLimitExceeded {
-            node,
-            property: "grid-template-columns",
-            count: 10_001,
-            maximum: 10_000,
-        }) if node == id(1)
-    ));
-}
-
-#[test]
-fn root_html_column_flow_expanded_column_reservation_failure_recovers() {
-    let input = root_html_column_flow_with_auto_columns(
-        6,
-        GridAutoColumns::TrackList(vec![
-            GridTrackSize::LengthPx(15.0),
-            GridTrackSize::LengthPx(25.0),
-        ]),
-    );
-
-    std::thread::spawn(move || {
-        let engine = TaffyLayoutEngine;
-        let guard = inject_failure_once(GridReservationSite::ExpandedColumns);
-        let result = engine.compute(&input);
-        let observed_failure = crate::test_allocator::take_failure_observed();
-        assert!(
-            observed_failure,
-            "ExpandedColumns must hit a real reservation"
-        );
-        assert!(matches!(
-            result,
-            Err(LayoutError::GridAllocationFailure {
-                node,
-                property: "grid-template-columns"
-            }) if node == id(1)
-        ));
-        drop(guard);
-
-        let recovered = engine
-            .compute(&input)
-            .expect("the next layout on the same worker should recover");
-        assert!(recovered.frames.contains_key(&id(7)));
-        assert!(!crate::test_allocator::take_failure_observed());
-    })
-    .join()
-    .expect("implicit column allocation failure worker should recover");
-}
-
-#[test]
-fn root_html_column_flow_rejects_order_and_authored_placement() {
-    let mut ordered = root_html_column_flow_grid(4);
-    ordered.nodes[1].style.order = 1;
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&ordered),
-        Err(crate::LayoutError::UnsupportedGridOrder(node)) if node == id(2)
-    ));
-
-    let mut placed = root_html_column_flow_grid(4);
-    placed.grid_items.insert(
-        id(2),
-        placement(
-            GridPlacementInput::Auto,
-            GridPlacementInput::Auto,
-            GridPlacementInput::Line(1),
-            GridPlacementInput::Auto,
-        ),
-    );
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&placed),
-        Err(crate::LayoutError::InvalidGridPlacement { node, .. }) if node == id(2)
-    ));
 }
 
 #[test]
@@ -740,21 +493,6 @@ fn implicit_rows_repeat_fixed_track_size_and_keep_row_gap() {
 }
 
 #[test]
-fn grid_root_html_fixed_implicit_rows_reject_resource_limit_before_expansion() {
-    let mut input = sparse_grid(1, 1, super::GRID_MAX_TRACKS + 1);
-    input
-        .grid_containers
-        .get_mut(&id(1))
-        .unwrap()
-        .placement_mode = GridPlacementMode::RootHtmlImplicitRowsV1;
-
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(crate::LayoutError::GridImplicitTrackRequired(node)) if node == id(1)
-    ));
-}
-
-#[test]
 fn implicit_auto_sizing_and_explicit_column_overflow_fail_closed() {
     let mut implicit_auto_rows = sparse_grid(2, 1, 3);
     implicit_auto_rows
@@ -798,7 +536,7 @@ fn root_html_intrinsic_track_sizing_stretches_an_automatic_implicit_row() {
     container.columns = vec![GridTrackSize::LengthPx(40.0)];
     container.rows = vec![GridTrackSize::LengthPx(10.0)];
     container.auto_rows = GridAutoRows::Auto;
-    container.placement_mode = GridPlacementMode::RootHtmlAutoRowStretchV1;
+    container.placement_mode = GridPlacementMode::Css;
     container.track_sizing_trace_enabled = true;
 
     let output = TaffyLayoutEngine
@@ -964,26 +702,8 @@ fn root_html_two_implicit_auto_rows_respect_supported_content_alignment() {
         container.columns = vec![GridTrackSize::LengthPx(40.0)];
         container.rows = vec![GridTrackSize::LengthPx(10.0)];
         container.auto_rows = GridAutoRows::Auto;
-        container.placement_mode = GridPlacementMode::RootHtmlAutoRowStretchV1;
+        container.placement_mode = GridPlacementMode::Css;
         container.track_sizing_trace_enabled = true;
-
-        let index = input
-            .nodes
-            .iter()
-            .enumerate()
-            .map(|(index, node)| (node.id, index))
-            .collect::<BTreeMap<_, _>>();
-        super::validate_root_html_intrinsic_tracks_contract(
-            &input,
-            &index,
-            id(1),
-            input.nodes[0].style,
-            &input.grid_containers[&id(1)],
-            &BTreeMap::new(),
-        )
-        .unwrap_or_else(|error| {
-            panic!("intrinsic validation rejected {align_content:?}: {error:?}")
-        });
 
         let output = TaffyLayoutEngine.compute(&input).unwrap_or_else(|error| {
             panic!("alignment {align_content:?} should be accepted: {error:?}")
@@ -1094,7 +814,7 @@ fn root_html_auto_row_stretch_gap_matrix_matches_gutters_and_overflow() {
         container.columns = vec![GridTrackSize::LengthPx(40.0)];
         container.rows = vec![GridTrackSize::LengthPx(10.0)];
         container.auto_rows = GridAutoRows::Auto;
-        container.placement_mode = GridPlacementMode::RootHtmlAutoRowStretchV1;
+        container.placement_mode = GridPlacementMode::Css;
         container.track_sizing_trace_enabled = true;
         input
     };
@@ -1152,23 +872,6 @@ fn root_html_auto_row_stretch_gap_matrix_matches_gutters_and_overflow() {
                 unsupported => panic!("unexpected alignment profile variant {unsupported:?}"),
             };
             let input = make_input(align_content, row_gap);
-            let node_index = input
-                .nodes
-                .iter()
-                .enumerate()
-                .map(|(index, node)| (node.id, index))
-                .collect::<BTreeMap<_, _>>();
-            super::validate_root_html_intrinsic_tracks_contract(
-                &input,
-                &node_index,
-                id(1),
-                input.nodes[0].style,
-                &input.grid_containers[&id(1)],
-                &BTreeMap::new(),
-            )
-            .unwrap_or_else(|error| {
-                panic!("{name}, row-gap:{row_gap}px: contract rejected input: {error:?}")
-            });
             let output = TaffyLayoutEngine.compute(&input).unwrap_or_else(|error| {
                 panic!("{name}, row-gap:{row_gap}px: layout rejected input: {error:?}")
             });
@@ -1233,57 +936,10 @@ fn root_html_auto_row_stretch_gap_matrix_matches_gutters_and_overflow() {
     assert!(
         matches!(
             &unsupported_basis_result,
-            Err(LayoutError::UnsupportedGridContainerStyle {
-                node,
-                property,
-            }) if *node == id(1) && *property == "C11.4 RootHtmlAutoRowStretchV1 profile"
+            Err(LayoutError::NonFiniteFrame(_))
         ),
-        "oversized basis should fail the bounded profile, got {unsupported_basis_result:?}"
+        "넘친 간격은 유한하지 않은 좌표로 거부해야 합니다: {unsupported_basis_result:?}"
     );
-
-    for (property, gap) in [
-        (
-            "row-gap",
-            LayoutGap {
-                row: LayoutLengthPercentage::LengthPx(7.5001),
-                column: LayoutLengthPercentage::ZERO,
-            },
-        ),
-        (
-            "row-gap",
-            LayoutGap {
-                row: LayoutLengthPercentage::Percentage(f32::MAX),
-                column: LayoutLengthPercentage::ZERO,
-            },
-        ),
-        (
-            "column-gap",
-            LayoutGap {
-                row: LayoutLengthPercentage::ZERO,
-                column: LayoutLengthPercentage::Percentage(0.05),
-            },
-        ),
-        (
-            "column-gap",
-            LayoutGap {
-                row: LayoutLengthPercentage::ZERO,
-                column: LayoutLengthPercentage::LengthPx(0.5),
-            },
-        ),
-    ] {
-        let mut input = make_input(LayoutAlignContent::Normal, 0.0);
-        input.nodes[0].style.gap = gap;
-        assert!(
-            matches!(
-                TaffyLayoutEngine.compute(&input),
-                Err(crate::LayoutError::UnsupportedGridContainerStyle {
-                    node,
-                    property: rejected_property,
-                }) if node == id(1) && rejected_property == property
-            ),
-            "{property}={gap:?} must remain outside the bounded profile"
-        );
-    }
 }
 
 #[test]
@@ -1297,7 +953,7 @@ fn root_html_intrinsic_track_sizing_does_not_admit_automatic_implicit_rows() {
     container.columns = vec![GridTrackSize::LengthPx(40.0)];
     container.rows = vec![GridTrackSize::LengthPx(10.0)];
     container.auto_rows = GridAutoRows::Auto;
-    container.placement_mode = GridPlacementMode::RootHtmlIntrinsicTrackSizingV1;
+    container.placement_mode = GridPlacementMode::Css;
 
     let index = input
         .nodes
@@ -1412,25 +1068,6 @@ fn actual_grid_vec_reservation_failures_return_errors_and_recover_on_the_same_wo
             GridPlacementInput::Line(2),
         ),
     );
-    let mut fixed_row_list = sparse_grid(1, 1, 2);
-    let fixed_row_list_container = fixed_row_list.grid_containers.get_mut(&id(1)).unwrap();
-    fixed_row_list_container.auto_rows = GridAutoRows::TrackList(vec![
-        GridTrackSize::LengthPx(15.0),
-        GridTrackSize::LengthPx(25.0),
-    ]);
-    fixed_row_list_container.placement_mode = GridPlacementMode::RootHtmlImplicitRowsV1;
-    let mut percentage_row_list = sparse_grid(1, 1, 2);
-    let percentage_row_list_container =
-        percentage_row_list.grid_containers.get_mut(&id(1)).unwrap();
-    percentage_row_list_container.auto_rows =
-        GridAutoRows::TrackList(vec![GridTrackSize::Percentage(0.25)]);
-    percentage_row_list_container.placement_mode = GridPlacementMode::RootHtmlImplicitRowsV1;
-    for node in fixed_row_list.nodes.iter_mut().skip(1) {
-        node.style.display = LayoutDisplay::Block;
-    }
-    for node in percentage_row_list.nodes.iter_mut().skip(1) {
-        node.style.display = LayoutDisplay::Block;
-    }
 
     let cases = vec![
         (
@@ -1448,18 +1085,6 @@ fn actual_grid_vec_reservation_failures_return_errors_and_recover_on_the_same_wo
         (
             GridReservationSite::ExpandedRows,
             sparse_grid(1, 1, 2),
-            id(1),
-            "grid-template-rows",
-        ),
-        (
-            GridReservationSite::ExpandedRows,
-            fixed_row_list,
-            id(1),
-            "grid-template-rows",
-        ),
-        (
-            GridReservationSite::ExpandedRows,
-            percentage_row_list,
             id(1),
             "grid-template-rows",
         ),

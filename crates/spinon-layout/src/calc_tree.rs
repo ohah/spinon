@@ -16,7 +16,7 @@ use taffy::{
     MaybeResolve, NodeId as TaffyNodeId, RequestedAxis, RunMode, Size, SizingMode,
     TraversePartialTree, compute_block_layout, compute_cached_layout, compute_flexbox_layout,
     compute_grid_layout, compute_hidden_layout, compute_leaf_layout, compute_oof_layout,
-    compute_root_layout,
+    compute_root_layout, compute_with_preferred_ratio,
 };
 
 use self::intrinsic_measurements::GridItemIntrinsicMetadata;
@@ -60,6 +60,8 @@ struct Node {
     spinon_node: Option<SpinonNodeId>,
     flex_paragraph: bool,
     flex_grid: bool,
+    /// 트랙의 수를 배치한 뒤에 검사할 Grid인지
+    auto_repeat_grid: bool,
     relative_y: f32,
     children: Vec<TaffyNodeId>,
     style: CompactTaffyStyle,
@@ -118,6 +120,7 @@ impl Node {
             spinon_node,
             flex_paragraph: false,
             flex_grid: false,
+            auto_repeat_grid: false,
             relative_y: 0.,
             children,
             style,
@@ -287,8 +290,6 @@ impl CalcLayoutTree {
         }
         let grid_item_intrinsic_metadata =
             self::intrinsic_measurements::grid_item_metadata(input, index, flow_only);
-        let root_html_ratio_text_targets =
-            crate::grid::root_html_direct_text_aspect_ratio_text_item_targets(input);
 
         let mut nodes: Vec<Node> = Vec::with_capacity(next_synthetic_position + 1);
         for (position, external_id) in postorder.iter().copied().enumerate() {
@@ -360,7 +361,7 @@ impl CalcLayoutTree {
                         matches!(intrinsic, IntrinsicInputs::RootHtml(_)),
                     )
                 });
-            let mut style = to_taffy_style(
+            let style = to_taffy_style(
                 external_id,
                 source.style,
                 replaced_sizing.is_some(),
@@ -389,51 +390,13 @@ impl CalcLayoutTree {
                         }),
                 },
             )?;
-            // 이 placement mode의 가로 고정·세로 자동 대상은 한 줄 nowrap 텍스트입니다.
-            // Grid automatic minimum의 line box 높이를 Taffy에 전달해 비율 전이가 내용을 줄이지 않게 합니다.
-            if let Some(min_height) =
-                crate::grid::root_html_direct_text_aspect_ratio_auto_min_height(
-                    input,
-                    external_id,
-                    &root_html_ratio_text_targets,
-                )
-            {
-                style.set_min_height(min_height);
-            }
-            if let Some(paragraph) =
-                crate::grid::root_html_direct_text_aspect_ratio_auto_min_width_paragraph(
-                    input,
-                    external_id,
-                    &root_html_ratio_text_targets,
-                )
-            {
-                let engine = text_layout_engine
-                    .as_ref()
-                    .ok_or(LayoutError::MissingTextLayoutEngine(paragraph.node))?;
-                let intrinsic = engine
-                    .borrow_mut()
-                    .intrinsic_inline_sizes(paragraph)
-                    .map_err(LayoutError::TextLayout)?;
-                let min_width = intrinsic.min_content();
-                if !min_width.is_finite() || min_width < 0.0 {
-                    return Err(LayoutError::UnsupportedTextParagraph {
-                        node: paragraph.node,
-                        reason: "Root HTML direct-text Grid min-content width is not finite",
-                    });
-                }
-                style.set_min_width(min_width);
-                text_intrinsic_layouts
-                    .borrow_mut()
-                    .insert(engine_ids[&external_id], intrinsic);
-            }
             let order = u32::try_from(position).map_err(|_| LayoutError::TooManyNodes)?;
-            nodes.push(Node::new(
-                children,
-                style,
-                replaced_sizing,
-                order,
-                Some(external_id),
-            ));
+            let mut node = Node::new(children, style, replaced_sizing, order, Some(external_id));
+            node.auto_repeat_grid = input
+                .grid_containers
+                .get(&external_id)
+                .is_some_and(crate::grid::repeats_automatically);
+            nodes.push(node);
         }
 
         for (engine_id, owner, order) in synthetic_paragraph_styles {
@@ -516,6 +479,7 @@ impl CalcLayoutTree {
                 &tree.text_paragraphs,
                 &mut tree.grid_lines,
                 |node| tree.baseline_paths[index[&node]],
+                |node| crate::grid::is_css_grid(input, node),
             );
         }
         Ok(tree)
@@ -776,8 +740,6 @@ impl CalcLayoutTree {
                 passes,
                 used_columns,
                 used_rows,
-                #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-                row_normalization_trace: None,
             });
         }
         Ok(traces)
@@ -807,7 +769,7 @@ impl CalcLayoutTree {
         &mut self,
         node_id: TaffyNodeId,
         inputs: TaffyLayoutInput,
-        block_context: Option<&mut BlockContext<'_>>,
+        mut block_context: Option<&mut BlockContext<'_>>,
     ) -> TaffyLayoutOutput {
         if inputs.run_mode == RunMode::PerformHiddenLayout {
             return compute_hidden_layout(self, node_id);
@@ -816,207 +778,238 @@ impl CalcLayoutTree {
         compute_cached_layout(self, node_id, inputs, |tree, node_id, inputs| {
             let display = tree.node(node_id).style.display();
             let has_children = tree.child_count(node_id) > 0;
-            let mut output = match (display, has_children) {
-                (Display::None, _) => compute_hidden_layout(tree, node_id),
-                (Display::Block, true) => {
-                    compute_block_layout(tree, node_id, inputs, block_context)
-                }
-                (Display::FlowRoot, true) => compute_block_layout(tree, node_id, inputs, None),
-                (Display::Flex, true) => compute_flexbox_layout(tree, node_id, inputs),
-                (Display::Grid, _) => compute_grid_layout(tree, node_id, inputs),
-                (_, false) => {
-                    let mut inputs = inputs;
-                    let mut style = tree.node(node_id).style.clone();
-                    let inherent_size = inputs.sizing_mode == SizingMode::InherentSize;
-                    let parent_size = inputs.parent_size;
-                    let replaced_sizing = tree.node(node_id).replaced_sizing.map(|mut image| {
-                        if !inherent_size {
-                            // Flex가 항목의 기본 크기를 잴 때는 그 축의 제한을 나중에 적용한다.
-                            // 다른 축의 제한은 비율을 거쳐 기본 크기를 바꾸므로 남긴다.
-                            let auto = crate::LayoutDimension::Auto;
-                            match inputs.axis {
-                                RequestedAxis::Horizontal => {
-                                    (image.style.min_width, image.style.max_width) = (auto, auto);
-                                }
-                                RequestedAxis::Vertical => {
-                                    (image.style.min_height, image.style.max_height) = (auto, auto);
-                                }
-                                RequestedAxis::Both => {}
-                            }
-                        }
-                        if image.root_html_image {
-                            image.resolve_dimensions(
-                                &style,
-                                parent_size,
-                                inherent_size
-                                    && inputs.available_space.width == AvailableSpace::MinContent,
-                                |handle, basis| tree.resolve_calc_value(handle, basis),
-                            );
-                        }
-                        image
-                    });
-                    let used_replaced_size = if inherent_size {
-                        replaced_sizing.map(|input| {
-                            match resolve_used_size(
-                                input.node,
-                                input,
-                                inputs.known_dimensions,
-                                true,
-                                parent_size,
-                                inputs.available_space,
-                            ) {
-                                Ok(size) => size,
-                                Err(error) => {
-                                    tree.record_error(error);
-                                    replaced_sizing::UsedReplacedSize {
-                                        content_width: 0.0,
-                                        content_height: 0.0,
-                                        width: 0.0,
-                                        height: 0.0,
-                                    }
-                                }
-                            }
-                        })
-                    } else {
-                        None
-                    };
-                    if let Some(size) = used_replaced_size {
-                        style.set_used_replaced_border_box_size(size.width, size.height);
-                        inputs.known_dimensions = Size {
-                            width: Some(size.width),
-                            height: Some(size.height),
-                        };
+            // 비율이 있는 상자는 크기를 먼저 재고 마지막에 한 번 배치한다.
+            let resolves_height =
+                display == Display::Grid || display == Display::Flex && has_children;
+            let mut output = compute_with_preferred_ratio(
+                tree,
+                node_id,
+                inputs,
+                resolves_height,
+                |tree, inputs, is_final| match (display, has_children) {
+                    (Display::None, _) => compute_hidden_layout(tree, node_id),
+                    (Display::Block, true) => {
+                        let context = block_context.as_deref_mut().filter(|_| is_final);
+                        compute_block_layout(tree, node_id, inputs, context)
                     }
-                    let style_size = style
-                        .size()
-                        .maybe_resolve(inputs.parent_size, |value, basis| {
-                            tree.resolve_calc_value(value, basis)
-                        });
-                    if style_size.width.is_some() && style_size.height.is_some() {
-                        // Taffy 0.15's leaf path treats the preferred ratio as a minimum for
-                        // height even when both CSS sizes are definite. CSS leaves both sizes
-                        // untouched in that case, so keep the leaf path but disable that
-                        // incompatible post-measure adjustment.
-                        style.disable_aspect_ratio();
-                    }
-                    compute_leaf_layout(
-                        inputs,
-                        &style,
-                        |value, basis| tree.resolve_calc_value(value, basis),
-                        |known_dimensions, available_space| {
-                            if tree.text_paragraphs.contains_key(&node_id) {
-                                match tree.measure_text_box(
-                                    node_id,
-                                    inputs.known_dimensions.width,
-                                    available_space,
-                                ) {
-                                    Ok(measured) => {
-                                        if inherent_size {
-                                            tree.record_intrinsic_measurement(
-                                                node_id,
-                                                measured.source,
-                                                available_space,
-                                                known_dimensions,
-                                                parent_size,
-                                                measured.size,
-                                            );
-                                        }
-                                        measured.size
-                                    }
-                                    Err(error) => {
-                                        tree.record_error(error);
-                                        Size::ZERO
-                                    }
-                                }
-                            } else {
-                                replaced_sizing.map_or(Size::ZERO, |input| match resolve_used_size(
-                                    input.node,
-                                    input,
-                                    known_dimensions,
-                                    inherent_size,
-                                    parent_size,
-                                    available_space,
-                                ) {
-                                    Ok(size) => {
-                                        let content_size = Size {
-                                            width: size.content_width,
-                                            height: size.content_height,
-                                        };
-                                        if inherent_size {
-                                            tree.record_intrinsic_measurement(
-                                                node_id,
-                                                LayoutIntrinsicMeasurementSource::Replaced {
-                                                    natural: input.natural,
-                                                },
-                                                available_space,
-                                                known_dimensions,
-                                                parent_size,
-                                                content_size,
-                                            );
-                                        }
-                                        content_size
-                                    }
-                                    Err(error) => {
-                                        tree.record_error(error);
-                                        Size::ZERO
-                                    }
-                                })
-                            }
-                        },
-                    )
-                }
-            };
+                    (Display::FlowRoot, true) => compute_block_layout(tree, node_id, inputs, None),
+                    (Display::Flex, true) => compute_flexbox_layout(tree, node_id, inputs),
+                    (Display::Grid, _) => compute_grid_layout(tree, node_id, inputs),
+                    (_, false) => tree.compute_leaf_child(node_id, inputs),
+                },
+            );
 
-            if tree.node(node_id).replaced_sizing.is_some() {
-                // 높이가 0인 이미지도 빈 블록이 아니므로 위아래 여백을 합치지 않는다.
-                output.margins_can_collapse_through = false;
-            }
-
-            #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-            if let Some(spinon_node) = tree.node(node_id).spinon_node
-                && let Some(metadata) = tree.grid_item_intrinsic_metadata.get(&spinon_node)
-                && metadata.is_track_sizing
-                && (metadata.first_baseline_aligned || metadata.last_baseline_aligned)
-            {
-                match tree.baseline_for_track_sizing_text(node_id, output.size.width) {
-                    Ok(Some((first, last))) => {
-                        output.baselines.first = Some(first);
-                        output.baselines.last = Some(last);
-                    }
-                    Ok(None) => {}
-                    Err(error) => tree.record_error(error),
-                }
-            }
-
-            if inputs.run_mode == RunMode::PerformLayout && tree.node(node_id).flex_paragraph {
-                match tree.flex_text_measurement(
-                    node_id,
-                    output.size.width,
-                    inputs.parent_size.width,
-                ) {
-                    Ok(None) => {}
-                    Ok(Some(metrics)) => {
-                        output.baselines.first = Some(metrics.first);
-                        output.baselines.last = Some(metrics.last);
-                    }
-                    Err(error) => tree.record_error(error),
-                }
-            }
-
-            if inputs.run_mode == RunMode::PerformLayout {
-                if tree.node(node_id).flex_grid {
-                    match tree.grid_lines_for_layout(node_id) {
-                        Ok(lines) => output.baselines = lines,
-                        Err(error) => tree.record_error(error),
-                    }
-                }
-                tree.grid_lines.measured(node_id, output.baselines);
-                tree.record_relative_y(node_id, inputs.parent_size.height);
-                compute_oof_layout(tree, node_id, &mut output);
-            }
-
+            tree.finish_child_layout(node_id, inputs, &mut output);
             output
         })
+    }
+
+    /// 배치를 마친 상자의 기준선과 문서 흐름에서 빠진 자식의 자리를 정한다. 재귀하는 함수의 스택을 늘리지
+    /// 않도록 따로 둔다.
+    #[inline(never)]
+    fn finish_child_layout(
+        &mut self,
+        node_id: TaffyNodeId,
+        inputs: TaffyLayoutInput,
+        output: &mut TaffyLayoutOutput,
+    ) {
+        if self.node(node_id).replaced_sizing.is_some() {
+            // 높이가 0인 이미지도 빈 블록이 아니므로 위아래 여백을 합치지 않는다.
+            output.margins_can_collapse_through = false;
+        }
+
+        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
+        if let Some(spinon_node) = self.node(node_id).spinon_node
+            && let Some(metadata) = self.grid_item_intrinsic_metadata.get(&spinon_node)
+            && metadata.is_track_sizing
+            && (metadata.first_baseline_aligned || metadata.last_baseline_aligned)
+        {
+            match self.baseline_for_track_sizing_text(node_id, output.size.width) {
+                Ok(Some((first, last))) => {
+                    output.baselines.first = Some(first);
+                    output.baselines.last = Some(last);
+                }
+                Ok(None) => {}
+                Err(error) => self.record_error(error),
+            }
+        }
+
+        if inputs.run_mode == RunMode::PerformLayout && self.node(node_id).flex_paragraph {
+            match self.flex_text_measurement(node_id, output.size.width, inputs.parent_size.width) {
+                Ok(None) => {}
+                Ok(Some(metrics)) => {
+                    output.baselines.first = Some(metrics.first);
+                    output.baselines.last = Some(metrics.last);
+                }
+                Err(error) => self.record_error(error),
+            }
+        }
+
+        if inputs.run_mode == RunMode::PerformLayout {
+            if self.node(node_id).flex_grid {
+                match self.grid_lines_for_layout(node_id) {
+                    Ok(lines) => output.baselines = lines,
+                    Err(error) => self.record_error(error),
+                }
+            }
+            self.grid_lines.measured(node_id, output.baselines);
+            self.record_relative_y(node_id, inputs.parent_size.height);
+            compute_oof_layout(self, node_id, output);
+        }
+    }
+
+    /// 자식이 없는 상자와 문단, 이미지를 배치한다. 재귀하는 함수의 스택을 늘리지 않도록 따로 둔다.
+    #[inline(never)]
+    fn compute_leaf_child(
+        &mut self,
+        node_id: TaffyNodeId,
+        mut inputs: TaffyLayoutInput,
+    ) -> TaffyLayoutOutput {
+        let mut style = self.node(node_id).style.clone();
+        let inherent_size = inputs.sizing_mode == SizingMode::InherentSize;
+        let parent_size = inputs.parent_size;
+        let replaced_sizing = self.node(node_id).replaced_sizing.map(|mut image| {
+            if !inherent_size {
+                // Flex가 항목의 기본 크기를 잴 때는 그 축의 제한을 나중에 적용한다.
+                // 다른 축의 제한은 비율을 거쳐 기본 크기를 바꾸므로 남긴다.
+                let auto = crate::LayoutDimension::Auto;
+                match inputs.axis {
+                    RequestedAxis::Horizontal => {
+                        (image.style.min_width, image.style.max_width) = (auto, auto);
+                    }
+                    RequestedAxis::Vertical => {
+                        (image.style.min_height, image.style.max_height) = (auto, auto);
+                    }
+                    RequestedAxis::Both => {}
+                }
+            }
+            if image.root_html_image {
+                image.resolve_dimensions(
+                    &style,
+                    parent_size,
+                    inherent_size && inputs.available_space.width == AvailableSpace::MinContent,
+                    |handle, basis| self.resolve_calc_value(handle, basis),
+                );
+            }
+            image
+        });
+        let used_replaced_size = if inherent_size {
+            replaced_sizing.map(|input| {
+                match resolve_used_size(
+                    input.node,
+                    input,
+                    inputs.known_dimensions,
+                    true,
+                    parent_size,
+                    inputs.available_space,
+                ) {
+                    Ok(size) => size,
+                    Err(error) => {
+                        self.record_error(error);
+                        replaced_sizing::UsedReplacedSize {
+                            content_width: 0.0,
+                            content_height: 0.0,
+                            width: 0.0,
+                            height: 0.0,
+                        }
+                    }
+                }
+            })
+        } else {
+            None
+        };
+        if let Some(size) = used_replaced_size {
+            style.set_used_replaced_border_box_size(size.width, size.height);
+            inputs.known_dimensions = Size {
+                width: Some(size.width),
+                height: Some(size.height),
+            };
+        }
+        let style_size = style
+            .size()
+            .maybe_resolve(inputs.parent_size, |value, basis| {
+                self.resolve_calc_value(value, basis)
+            });
+        if style_size.width.is_some() && style_size.height.is_some() {
+            // Taffy 0.15's leaf path treats the preferred ratio as a minimum for
+            // height even when both CSS sizes are definite. CSS leaves both sizes
+            // untouched in that case, so keep the leaf path but disable that
+            // incompatible post-measure adjustment.
+            style.disable_aspect_ratio();
+        }
+        let text_width_limits = if inherent_size {
+            self.text_width_limits(&style, parent_size.width)
+        } else {
+            [None; 2]
+        };
+        compute_leaf_layout(
+            inputs,
+            &style,
+            |value, basis| self.resolve_calc_value(value, basis),
+            |known_dimensions, available_space| {
+                if self.text_paragraphs.contains_key(&node_id) {
+                    match self.measure_text_box(
+                        node_id,
+                        inputs.known_dimensions.width,
+                        text_width_limits,
+                        available_space,
+                    ) {
+                        Ok(measured) => {
+                            if inherent_size {
+                                self.record_intrinsic_measurement(
+                                    node_id,
+                                    measured.source,
+                                    available_space,
+                                    known_dimensions,
+                                    parent_size,
+                                    measured.size,
+                                );
+                            }
+                            measured.size
+                        }
+                        Err(error) => {
+                            self.record_error(error);
+                            Size::ZERO
+                        }
+                    }
+                } else {
+                    replaced_sizing.map_or(Size::ZERO, |input| {
+                        match resolve_used_size(
+                            input.node,
+                            input,
+                            known_dimensions,
+                            inherent_size,
+                            parent_size,
+                            available_space,
+                        ) {
+                            Ok(size) => {
+                                let content_size = Size {
+                                    width: size.content_width,
+                                    height: size.content_height,
+                                };
+                                if inherent_size {
+                                    self.record_intrinsic_measurement(
+                                        node_id,
+                                        LayoutIntrinsicMeasurementSource::Replaced {
+                                            natural: input.natural,
+                                        },
+                                        available_space,
+                                        known_dimensions,
+                                        parent_size,
+                                        content_size,
+                                    );
+                                }
+                                content_size
+                            }
+                            Err(error) => {
+                                self.record_error(error);
+                                Size::ZERO
+                            }
+                        }
+                    })
+                }
+            },
+        )
     }
 
     fn record_error(&self, error: LayoutError) {

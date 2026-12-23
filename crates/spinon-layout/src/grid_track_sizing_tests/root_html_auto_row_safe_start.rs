@@ -66,7 +66,7 @@ fn input_for(scene: &Value) -> LayoutInput {
         .grid_containers
         .get_mut(&id(1))
         .expect("Root Grid should exist");
-    container.placement_mode = GridPlacementMode::RootHtmlAutoRowStretchV1;
+    container.placement_mode = GridPlacementMode::Css;
     container.track_sizing_trace_enabled = true;
     if overflow {
         input.css_math.push(LayoutCssMathValue {
@@ -93,14 +93,6 @@ fn root_html_auto_row_safe_start_matches_chrome_and_independent_matrix() {
     for scene in scenes {
         let input = input_for(scene);
         let id_name = scene["id"].as_str().unwrap();
-        let content_alignment = scene["computed_align_content"].as_str().unwrap();
-        assert!(
-            super::super::root_html_intrinsic_align_content_is_supported(
-                alignment(content_alignment),
-                GridPlacementMode::RootHtmlAutoRowStretchV1
-            ),
-            "{content_alignment} should be admitted by this fixed profile"
-        );
         let output = TaffyLayoutEngine
             .compute(&input)
             .unwrap_or_else(|error| panic!("{id_name}: {error:?}"));
@@ -158,24 +150,6 @@ fn root_html_auto_row_safe_start_matches_chrome_and_independent_matrix() {
 }
 
 #[test]
-fn root_html_auto_row_baseline_remains_closed_for_legacy_intrinsic_profile() {
-    let mut input = input_for(&serde_json::from_str::<Value>(EXPECTED).unwrap()["scenes"][0]);
-    input.nodes[0].style.align_content = Some(LayoutAlignContent::FirstBaseline);
-    input
-        .grid_containers
-        .get_mut(&id(1))
-        .expect("Root Grid should exist")
-        .placement_mode = GridPlacementMode::RootHtmlIntrinsicTrackSizingV1;
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&input),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle {
-            node,
-            property: "align-content"
-        }) if node == id(1)
-    ));
-}
-
-#[test]
 fn root_html_auto_row_safe_flex_start_matches_chrome_and_independent_matrix() {
     let expected: Value = serde_json::from_str(FLEX_START_EXPECTED)
         .expect("safe flex-start expected values should be valid JSON");
@@ -203,13 +177,6 @@ fn root_html_auto_row_safe_flex_start_matches_chrome_and_independent_matrix() {
                 "item_y_px": expected_y,
             });
             let input = input_for(&scene);
-            assert!(
-                super::super::root_html_intrinsic_align_content_is_supported(
-                    alignment(alignment_value),
-                    GridPlacementMode::RootHtmlAutoRowStretchV1
-                ),
-                "{alignment_value} should be admitted by this fixed profile"
-            );
             let output = TaffyLayoutEngine
                 .compute(&input)
                 .unwrap_or_else(|error| panic!("{gap_case} / {alignment_value}: {error:?}"));

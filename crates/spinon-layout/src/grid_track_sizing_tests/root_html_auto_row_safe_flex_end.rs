@@ -56,7 +56,7 @@ fn input_for(alignment_value: &str, overflow: bool) -> LayoutInput {
         .grid_containers
         .get_mut(&id(1))
         .expect("Root Grid should exist");
-    container.placement_mode = GridPlacementMode::RootHtmlAutoRowStretchV1;
+    container.placement_mode = GridPlacementMode::Css;
     container.track_sizing_trace_enabled = true;
     if overflow {
         input.css_math.push(crate::LayoutCssMathValue {
@@ -90,13 +90,6 @@ fn root_html_auto_row_safe_flex_end_matches_chrome_and_independent_matrix() {
                 .as_array()
                 .expect("expected values should list item frames");
             let input = input_for(alignment_value, overflow);
-            assert!(
-                super::super::root_html_intrinsic_align_content_is_supported(
-                    alignment(alignment_value),
-                    GridPlacementMode::RootHtmlAutoRowStretchV1,
-                ),
-                "{alignment_value} should be admitted by this fixed profile"
-            );
             let output = TaffyLayoutEngine
                 .compute(&input)
                 .unwrap_or_else(|error| panic!("{gap_case} / {alignment_value}: {error:?}"));

@@ -1,13 +1,13 @@
 //! Implements the track sizing algorithm
 //! <https://www.w3.org/TR/css-grid-1/#layout-algorithm>
+use super::alignment::floor_grid_length;
 use super::types::{GridItem, GridTrack, GridTrackKind, TrackCounts};
 use super::{GridTrackSizingStageKind, GridTrackSizingTrace};
 use crate::geometry::{AbstractAxis, Line, Size};
 use crate::style::{AlignContent, AlignContentKeyword, AlignItemsKeyword, AvailableSpace};
-use crate::style_helpers::TaffyMinContent;
 use crate::tree::{LayoutPartialTree, LayoutPartialTreeExt, SizingMode};
 use crate::util::sys::{f32_max, f32_min, Vec};
-use crate::util::{FrontBackVecBuilder, MaybeMath, ResolveOrZero};
+use crate::util::{FrontBackVecBuilder, ResolveOrZero};
 use crate::CompactLength;
 
 /// Takes an axis, and a list of grid items sorted firstly by whether they cross a flex track
@@ -117,8 +117,8 @@ where
         )
     }
 
-    /// Compute the item's resolved margins for size contributions. Horizontal percentage margins always resolve
-    /// to zero if the container size is indefinite as otherwise this would introduce a cyclic dependency.
+    /// Compute the item's resolved margins for size contributions. Percentage margins resolve against the width of
+    /// the item's grid area, and to zero while that width is not known yet.
     #[inline(always)]
     fn margins_axis_sums_with_baseline_shims(
         &self,
@@ -201,20 +201,24 @@ where
             grid_area_size,
             self.inner_node_size,
         );
-        // 자동 최소 높이의 고정 상한은 기준선 보정량까지 포함합니다.
-        // 행을 여러 개 차지하면 내부 간격도 상한에 이미 반영돼 있습니다.
-        // 상한이 0인 경우에도 보정량 자체와 바깥 여백은 남깁니다.
-        let inner = match contribution.source {
-            super::GridTrackSizingMinimumContributionSource::AutomaticMinimum {
-                fixed_track_limit: Some(limit),
-                ..
-            } if self.axis == AbstractAxis::Block && item.baseline_shim > 0.0 => f32_min(
-                contribution.value,
-                f32_max(0.0, limit as f32 - item.baseline_shim),
-            ),
-            _ => contribution.value,
+        // Chrome은 내용의 높이에만 기준선 보정량을 더한다. 지정한 최소 높이나 0인 자동 최소 높이에는
+        // 더하지 않으므로 그 항목은 보정량만큼 행 밖으로 넘칠 수 있다.
+        let excludes_shim = self.axis == AbstractAxis::Block
+            && matches!(
+                contribution.source,
+                super::GridTrackSizingMinimumContributionSource::SpecifiedMinimum
+                    | super::GridTrackSizingMinimumContributionSource::OverflowAutomaticMinimum
+                    | super::GridTrackSizingMinimumContributionSource::AutomaticMinimum {
+                        content_based: false,
+                        ..
+                    }
+            );
+        let shim = if excludes_shim {
+            item.baseline_shim
+        } else {
+            0.0
         };
-        let value = inner + margin_axis_sums.get(self.axis);
+        let value = contribution.value + margin_axis_sums.get(self.axis) - shim;
         self.record_contribution(
             item,
             super::GridTrackSizingContributionKind::Minimum,
@@ -314,6 +318,29 @@ pub(super) fn compute_alignment_gutter_adjustment(
     0.0
 }
 
+/// Compute an additional amount to add to each spanned gutter when computing item's estimated size in the
+/// in the opposite axis based on the alignment, container size, and estimated track sizes in that axis
+///
+/// 트랙의 크기가 바뀌면 다시 계산해야 한다.
+pub(super) fn adjust_gutters_for_alignment(
+    alignment: AlignContent,
+    axis_inner_node_size: Option<f32>,
+    get_track_size_estimate: impl Fn(&GridTrack, Option<f32>) -> Option<f32>,
+    tracks: &mut [GridTrack],
+) {
+    if tracks.len() <= 3 {
+        return;
+    }
+    let adjustment = compute_alignment_gutter_adjustment(
+        alignment,
+        axis_inner_node_size,
+        get_track_size_estimate,
+        tracks,
+    );
+    let inner_gutters = tracks.iter_mut().skip(2).step_by(2);
+    inner_gutters.for_each(|track| track.content_alignment_adjustment = adjustment);
+}
+
 /// Convert origin-zero coordinates track placement in grid track vector indexes
 #[inline(always)]
 pub(super) fn resolve_item_track_indexes(
@@ -361,7 +388,6 @@ pub(super) fn track_sizing_algorithm<Tree: LayoutPartialTree>(
     tree: &mut Tree,
     axis: AbstractAxis,
     axis_min_size: Option<f32>,
-    axis_max_size: Option<f32>,
     axis_alignment: AlignContent,
     other_axis_alignment: AlignContent,
     available_grid_space: Size<AvailableSpace>,
@@ -377,7 +403,9 @@ pub(super) fn track_sizing_algorithm<Tree: LayoutPartialTree>(
 ) {
     // 11.4 Initialise Track sizes
     // Initialize each track’s base size and growth limit.
-    let percentage_basis = inner_node_size.get(axis).or(axis_min_size);
+    // 최소 크기만 정해진 컨테이너에서 백분율 트랙은 자동 크기로 계산한다. 컨테이너의 크기를
+    // 정한 뒤 다시 계산할 때 그 크기를 기준으로 쓴다.
+    let percentage_basis = inner_node_size.get(axis);
     if let Some(trace) = trace.as_deref_mut() {
         trace.begin_pass(axis, fixture_trace_context, percentage_basis);
     }
@@ -394,16 +422,23 @@ pub(super) fn track_sizing_algorithm<Tree: LayoutPartialTree>(
     for track in axis_tracks.iter_mut() {
         track.resolve_fit_content_limit(axis_inner_node_size, |val, basis| tree.calc(val, basis));
         if track.max_track_sizing_function.is_fit_content() {
-            track.fit_content_limit = super::alignment::floor_grid_length(track.fit_content_limit);
+            track.fit_content_limit = floor_grid_length(track.fit_content_limit);
         }
     }
     if let Some(trace) = trace.as_deref_mut() {
         trace.record_stage(GridTrackSizingStageKind::Initialize, axis_tracks);
     }
 
+    // 영역의 크기는 축마다 다르게 추정한다. 다른 축을 계산할 때 남긴 값을 쓰면 아직 정하지 않은
+    // 트랙이 정해진 크기처럼 보여 백분율 크기와 여백이 달라진다.
+    for item in items.iter_mut() {
+        item.grid_area_size_cache = None;
+    }
+
     // 11.5.1 Shim item baselines
-    if has_baseline_aligned_item {
-        resolve_item_baselines(tree, axis, items, inner_node_size);
+    // 기준선은 줄바꿈이 끝난 높이에서 나오므로 열 너비가 정해진 뒤 행을 계산할 때 구한다.
+    if has_baseline_aligned_item && axis == AbstractAxis::Block {
+        resolve_item_baselines(tree, axis_tracks, other_axis_tracks, items, inner_node_size);
     }
 
     // If all tracks have a fixed min track sizing function and base_size = growth_limit,
@@ -425,21 +460,12 @@ pub(super) fn track_sizing_algorithm<Tree: LayoutPartialTree>(
 
     // Pre-computations for 11.5 Resolve Intrinsic Track Sizes
 
-    // Compute an additional amount to add to each spanned gutter when computing item's estimated size in the
-    // in the opposite axis based on the alignment, container size, and estimated track sizes in that axis
-    let gutter_alignment_adjustment = compute_alignment_gutter_adjustment(
+    adjust_gutters_for_alignment(
         other_axis_alignment,
         inner_node_size.get(axis.other()),
         |track, basis| get_track_size_estimate(track, basis, tree),
         other_axis_tracks,
     );
-    if other_axis_tracks.len() > 3 {
-        let len = other_axis_tracks.len();
-        let inner_gutter_tracks = other_axis_tracks[2..len].iter_mut().step_by(2);
-        for track in inner_gutter_tracks {
-            track.content_alignment_adjustment = gutter_alignment_adjustment;
-        }
-    }
 
     // 11.5 Resolve Intrinsic Track Sizes
     resolve_intrinsic_track_sizes(
@@ -448,7 +474,6 @@ pub(super) fn track_sizing_algorithm<Tree: LayoutPartialTree>(
         axis_tracks,
         other_axis_tracks,
         items,
-        available_grid_space.get(axis),
         inner_node_size,
         get_track_size_estimate,
         trace.as_deref_mut(),
@@ -492,8 +517,6 @@ pub(super) fn track_sizing_algorithm<Tree: LayoutPartialTree>(
         axis_tracks,
         other_axis_tracks,
         items,
-        axis_min_size,
-        axis_max_size,
         axis_available_space_for_expansion,
         inner_node_size,
         get_track_size_estimate,
@@ -510,6 +533,7 @@ pub(super) fn track_sizing_algorithm<Tree: LayoutPartialTree>(
             axis_tracks,
             axis_min_size,
             axis_available_space_for_expansion,
+            percentage_basis.is_none(),
         );
     }
     if let Some(trace) = trace {
@@ -592,30 +616,21 @@ fn initialize_track_sizes(
         //     Note: Indefinite lengths cannot occur, as they’re treated as auto.
         // - An intrinsic sizing function
         //     Use an initial base size of zero.
-        let root_html_cyclic_calc_minimum_is_auto = track.cyclic_calc_minimum_is_auto
-            && axis_inner_node_size.is_none()
-            && percentage_basis.is_none();
-        let resolved_minimum = if root_html_cyclic_calc_minimum_is_auto {
-            // 이 opt-in profile은 cyclic calc 최소값 전체를 intrinsic 크기 계산에서 auto로 둡니다.
-            0.0
-        } else {
-            track
-                .min_track_sizing_function
-                .definite_value(track_percentage_basis, |val, basis| tree.calc(val, basis))
-                .or_else(|| {
-                    // 일반 Grid에서는 calc()의 절대 항을 보존합니다.
-                    (track.kind == GridTrackKind::Track
-                        && axis_inner_node_size.is_none()
-                        && track.min_track_sizing_function.uses_percentage())
-                    .then(|| {
-                        track
-                            .min_track_sizing_function
-                            .definite_value(Some(0.0), |val, basis| tree.calc(val, basis))
-                    })
-                    .flatten()
-                })
-                .unwrap_or(0.0)
+        // 백분율로 구한 길이는 Chrome처럼 1/64px 단위로 내린다. 트랙과 간격이 많으면 차이가 쌓인다.
+        let round = |value: f32, uses_percentage: bool| {
+            if uses_percentage {
+                floor_grid_length(value)
+            } else {
+                value
+            }
         };
+        // 기준이 없는 백분율은 calc()의 길이 항까지 포함해 `auto`로 다룬다.
+        let resolved_minimum = track
+            .min_track_sizing_function
+            .definite_value(track_percentage_basis, |val, basis| tree.calc(val, basis))
+            .map_or(0.0, |value| {
+                round(value, track.min_track_sizing_function.uses_percentage())
+            });
         // A cyclic percentage min track sizing function is treated as auto while the grid's
         // intrinsic size is calculated. Once it resolves, keep the intrinsic item contribution
         // already distributed to the track; reinitializing it to a smaller percentage minimum
@@ -639,7 +654,9 @@ fn initialize_track_sizes(
         track.growth_limit = track
             .max_track_sizing_function
             .definite_value(track_percentage_basis, |val, basis| tree.calc(val, basis))
-            .unwrap_or(f32::INFINITY);
+            .map_or(f32::INFINITY, |value| {
+                round(value, track.max_track_sizing_function.uses_percentage())
+            });
 
         // In all cases, if the growth limit is less than the base size, increase the growth limit to match the base size.
         if track.growth_limit < track.base_size {
@@ -652,15 +669,15 @@ fn initialize_track_sizes(
 /// 11.5.1 Shim baseline-aligned items so their intrinsic size contributions reflect their baseline alignment.
 fn resolve_item_baselines(
     tree: &mut impl LayoutPartialTree,
-    axis: AbstractAxis,
+    rows: &[GridTrack],
+    columns: &[GridTrack],
     items: &mut [GridItem],
     inner_node_size: Size<Option<f32>>,
 ) {
     // 여러 행에 걸친 항목은 첫 기준선은 시작 행에서, 마지막 기준선은
     // 끝 행에서 공유합니다. 배치할 때와 같은 행에 여유 높이를 반영합니다.
-    let other_axis = axis.other();
     let row_edge = |item: &GridItem| {
-        let placement = item.placement(other_axis);
+        let placement = item.placement(AbstractAxis::Block);
         if item.align_self.keyword == AlignItemsKeyword::LastBaseline {
             placement.end
         } else {
@@ -693,6 +710,7 @@ fn resolve_item_baselines(
 
         for item in row_items.iter_mut() {
             item.baseline_shim = 0.0;
+            item.uses_baseline_fallback = false;
         }
 
         // First- and last-baseline items have different baseline-sharing groups and shim edges.
@@ -701,8 +719,14 @@ fn resolve_item_baselines(
                 item.participates_in_baseline_alignment()
                     && item.align_self.keyword == baseline_kind
             };
+            // 혼자 있는 항목은 보정할 것이 없다. 다만 세로 백분율 때문에 대체 정렬을 쓰는지는 정해야
+            // 컨테이너의 기준선을 고를 때 이 항목을 뺄 수 있다.
             let row_baseline_item_count = row_items.iter().filter(participates_in_group).count();
-            if row_baseline_item_count <= 1 {
+            let has_cyclic_item = row_items
+                .iter()
+                .filter(participates_in_group)
+                .any(|item| item.has_cyclic_block_size_dependency());
+            if row_baseline_item_count == 0 || row_baseline_item_count == 1 && !has_cyclic_item {
                 continue;
             }
 
@@ -716,16 +740,49 @@ fn resolve_item_baselines(
                     continue;
                 }
 
-                let measured_size_and_baselines = tree.perform_child_layout(
+                // 행 높이는 아직 모르므로 세로 백분율은 자동으로 둔다.
+                let area = item
+                    .grid_area_size(
+                        AbstractAxis::Block,
+                        rows,
+                        columns,
+                        inner_node_size,
+                        |track, _| Some(track.base_size),
+                        &|val, basis| tree.calc(val, basis),
+                    )
+                    .with(AbstractAxis::Block, None);
+                let known_dimensions =
+                    item.known_dimensions_for_axis(AbstractAxis::Block, tree, area, area);
+                let margin_width = item
+                    .margins_axis_sums_with_baseline_shims(area.width, tree)
+                    .width;
+                let measured_size_and_baselines = tree.measure_child_baselines(
                     item.node,
-                    Size::NONE,
-                    inner_node_size,
-                    Size::MIN_CONTENT,
+                    known_dimensions,
+                    area,
+                    Size {
+                        width: area
+                            .width
+                            .map(|width| f32_max(width - margin_width, 0.0))
+                            .into(),
+                        height: AvailableSpace::MinContent,
+                    },
                     SizingMode::InherentSize,
                     Line::FALSE,
                 );
 
                 let height = measured_size_and_baselines.size.height;
+                let baselines = measured_size_and_baselines.baselines;
+                let own_baseline = if baseline_kind == AlignItemsKeyword::LastBaseline {
+                    baselines.last
+                } else {
+                    baselines.first
+                };
+                if own_baseline.is_none() && item.has_cyclic_block_size_dependency() {
+                    item.uses_baseline_fallback = true;
+                    item.baseline = None;
+                    continue;
+                }
 
                 // Scroll containers' baselines are determined from their content as if scrolled
                 // to the initial position, but are additionally clamped to their border box.
@@ -750,11 +807,11 @@ fn resolve_item_baselines(
                 let margin_top = item
                     .margin
                     .top
-                    .resolve_or_zero(inner_node_size.width, |val, basis| tree.calc(val, basis));
+                    .resolve_or_zero(area.width, |val, basis| tree.calc(val, basis));
                 let margin_bottom = item
                     .margin
                     .bottom
-                    .resolve_or_zero(inner_node_size.width, |val, basis| tree.calc(val, basis));
+                    .resolve_or_zero(area.width, |val, basis| tree.calc(val, basis));
                 item.baseline = Some(first_baseline);
                 item.baseline_alignment =
                     Some(if baseline_kind == AlignItemsKeyword::LastBaseline {
@@ -769,7 +826,7 @@ fn resolve_item_baselines(
                 .filter(participates_in_group)
                 .map(|item| item.baseline_alignment.unwrap_or(0.0))
                 .max_by(|a, b| a.total_cmp(b))
-                .unwrap();
+                .unwrap_or(0.0);
 
             // The selected side shim is represented by the item's baseline kind when Grid
             // contributions and final placement apply `baseline_shim`.
@@ -779,6 +836,7 @@ fn resolve_item_baselines(
                 {
                     item.baseline_shim = row_max_baseline - item.baseline_alignment.unwrap_or(0.0);
                     item.known_dimensions_cache = None;
+                    item.minimum_contribution_cache.height = None;
                 }
             }
         }
@@ -793,7 +851,6 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
     axis_tracks: &mut [GridTrack],
     other_axis_tracks: &[GridTrack],
     items: &mut [GridItem],
-    axis_available_grid_space: AvailableSpace,
     inner_node_size: Size<Option<f32>>,
     get_track_size_estimate: impl Fn(&GridTrack, Option<f32>, &Tree) -> Option<f32>,
     mut trace: Option<&mut GridTrackSizingTrace>,
@@ -875,33 +932,9 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
                         .min_track_sizing_function
                         .behaves_as_auto(axis_inner_node_size) =>
                     {
-                        let space = match axis_available_grid_space {
-                            // QUIRK: The spec says that:
-                            //
-                            //   If the grid container is being sized under a min- or max-content constraint, use the items’ limited
-                            //   min-content contributions in place of their minimum contributions here.
-                            //
-                            // However, in practice browsers only seem to apply this rule if the item is not a scroll container
-                            // (note that overflow:hidden counts as a scroll container), giving the automatic minimum size of scroll
-                            // containers (zero) precedence over the min-content contributions.
-                            AvailableSpace::MinContent | AvailableSpace::MaxContent
-                                if !item.overflow.get(axis).is_scroll_container() =>
-                            {
-                                let axis_minimum_size =
-                                    item_sizer.minimum_contribution(item, axis_tracks);
-                                let axis_min_content_size =
-                                    item_sizer.min_content_contribution(item, axis_tracks);
-                                let limit = track
-                                    .max_track_sizing_function
-                                    .definite_limit(axis_inner_node_size, |val, basis| {
-                                        item_sizer.calc(val, basis)
-                                    });
-                                axis_min_content_size
-                                    .maybe_min(limit)
-                                    .max(axis_minimum_size)
-                            }
-                            _ => item_sizer.minimum_contribution(item, axis_tracks),
-                        };
+                        // 명세는 min-content와 max-content 제약에서 제한된 내용 기여를 쓰라고 하지만,
+                        // Chrome은 이때도 항목의 최소 기여만 쓴다.
+                        let space = item_sizer.minimum_contribution(item, axis_tracks);
                         f32_max(track.base_size, space)
                     }
                     // Do nothing as it's not an intrinsic track sizing function
@@ -931,13 +964,12 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
                         fit_content_limit,
                     );
 
-                    // 행의 최소 높이를 직접 지정하면 자동 최소 높이가 대체됩니다.
-                    // 이때 내용 높이를 다시 하한으로 쓰면 자동 높이에서 상한이 사라집니다.
+                    // 최소 크기를 직접 지정하면 자동 최소 크기가 대체됩니다.
+                    // 이때 내용 크기를 다시 하한으로 쓰면 상한이 사라집니다.
                     match min_content_contribution {
                         Some(min_content_contribution)
                             if !item.overflow.get(axis).is_scroll_container()
-                                && (axis != AbstractAxis::Block
-                                    || item.min_size.height.is_auto()) =>
+                                && item.min_size.get(axis).is_auto() =>
                         {
                             Some(f32_max(min_content_contribution, max_content_contribution))
                         }
@@ -958,11 +990,15 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
                     let track = &mut axis_tracks[track_index as usize];
                     track.growth_limit_planned_increase =
                         f32_max(track.growth_limit_planned_increase, planned_increase);
+                    // 너비가 0인 항목만 있어도 성장 한도는 0으로 정해진다. 무한으로 남기면
+                    // 여러 트랙에 걸친 항목의 크기를 빈 트랙에도 나누게 된다.
+                    track.growth_limit_was_affected = true;
                 }
             }
 
             for track in axis_tracks.iter_mut() {
-                if track.growth_limit_planned_increase > 0.0 {
+                if track.growth_limit_was_affected {
+                    track.growth_limit_was_affected = false;
                     track.growth_limit = if track.growth_limit == f32::INFINITY {
                         track.growth_limit_planned_increase
                     } else {
@@ -992,109 +1028,41 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
         // 1. For intrinsic minimums:
         // First increase the base size of tracks with an intrinsic min track sizing function
         for item in batch.iter_mut() {
-            // 기준 크기를 모르는 동안 minmax(%, fr)의 하한도 auto처럼 내용 최소 크기를 받습니다.
+            // 기준 크기를 모르는 동안 백분율 하한도 auto처럼 내용 최소 크기를 받습니다.
             if !item.crosses_intrinsic_track(axis)
-                && !(is_flex
-                    && axis_inner_node_size.is_none()
+                && !(axis_inner_node_size.is_none()
                     && item.spans_track_matching(axis, axis_tracks, |track| {
-                        track.min_track_sizing_function.uses_percentage()
+                        track.kind == GridTrackKind::Track
+                            && track.min_track_sizing_function.uses_percentage()
                     }))
             {
                 continue;
             }
             // ...by distributing extra space as needed to accommodate these items’ minimum contributions.
             //
-            // QUIRK: The spec says that:
-            //
-            //   If the grid container is being sized under a min- or max-content constraint, use the items’ limited min-content contributions
-            //   in place of their minimum contributions here.
-            //
-            // However, in practice browsers only seem to apply this rule if the item is not a scroll container (note that overflow:hidden counts as
-            // a scroll container), giving the automatic minimum size of scroll containers (zero) precedence over the min-content contributions.
-            let mut limited_fit_rows = false;
-            let space = match axis_available_grid_space {
-                AvailableSpace::MinContent | AvailableSpace::MaxContent
-                    if !item.overflow.get(axis).is_scroll_container() =>
-                {
-                    let axis_minimum_size = item_sizer.minimum_contribution(item, axis_tracks);
-                    let axis_min_content_size =
-                        item_sizer.min_content_contribution(item, axis_tracks);
-                    let limit = item.spanned_track_limit(
-                        axis,
-                        axis_tracks,
-                        axis_inner_node_size,
-                        &|val, basis| item_sizer.calc(val, basis),
-                    );
-                    // 명시한 최소 높이보다 큰 내용 기여를 분배할 때는 합산 상한과
-                    // 각 행의 상한을 함께 지킵니다. 자동 최소 크기는 상한보다 클 수 있습니다.
-                    limited_fit_rows = axis == AbstractAxis::Block
-                        && !item.min_size.height.is_auto()
-                        && limit.is_some()
-                        && axis_minimum_size < axis_min_content_size
-                        && item.spans_track_matching(axis, axis_tracks, |track| {
-                            track.max_track_sizing_function.is_fit_content()
-                        });
-                    let limited_min_content = axis_min_content_size
-                        .maybe_min(limit)
-                        .max(axis_minimum_size);
-
-                    // For items crossing flexible tracks, browsers hand the content-derived contribution to
-                    // the flexible tracks only in proportion to the crossed flex factor sum, clamped at one
-                    // (CSS Grid 2, 12.5: "if the sum is less than one, distribute that proportion of
-                    // space"). The proportion applies to the space left after covering the spanned
-                    // inflexible tracks, and the item's minimum contribution acts as a floor on the result:
-                    // a definite size still spreads over `0fr` tracks in full. This is what lets a `0fr`
-                    // track holding a `min-height: 0` item collapse to zero, which the
-                    // `grid-template-rows: 0fr` to `1fr` collapse animation pattern relies on.
-                    if is_flex
-                        && axis == AbstractAxis::Block
-                        && item.span(axis) > 1
-                        && axis_tracks[item.track_range_excluding_lines(axis)]
-                            .iter()
-                            .filter(|track| track.is_flexible())
-                            .nth(1)
-                            .is_some()
-                    {
-                        // 행에 걸친 문단의 높이는 유연한 행의 비율을 정할 때 한 번 반영합니다.
-                        axis_minimum_size
-                    } else if is_flex {
-                        let spanned_tracks = &axis_tracks[item.track_range_excluding_lines(axis)];
-                        let inflexible_sizes: f32 = spanned_tracks
-                            .iter()
-                            .filter(|track| !track.is_flexible())
-                            .map(|track| track.base_size)
-                            .sum();
-                        let scale = f32_min(crossed_flex_factor_sum(spanned_tracks), 1.0);
-                        let excess = f32_max(limited_min_content - inflexible_sizes, 0.0);
-                        f32_max(axis_minimum_size, inflexible_sizes + excess * scale)
-                    } else {
-                        limited_min_content
-                    }
-                }
-                _ => item_sizer.minimum_contribution(item, axis_tracks),
-            };
+            // 명세는 min-content와 max-content 제약에서 제한된 내용 기여를 쓰라고 하지만,
+            // Chrome은 이때도 항목의 최소 기여만 쓴다.
+            let space = item_sizer.minimum_contribution(item, axis_tracks);
             let tracks = &mut axis_tracks[item.track_range_excluding_lines(axis)];
             if space > 0.0 {
+                // 기준을 모르는 백분율 간격은 0이다. 내용의 크기를 간격에 나누지 않는다.
                 let has_intrinsic_min_track_sizing_function = |track: &GridTrack| {
-                    track
-                        .min_track_sizing_function
-                        .definite_value(axis_inner_node_size, |val, basis| {
-                            item_sizer.calc(val, basis)
-                        })
-                        .is_none()
+                    track.kind == GridTrackKind::Track
+                        && track
+                            .min_track_sizing_function
+                            .definite_value(axis_inner_node_size, |val, basis| {
+                                item_sizer.calc(val, basis)
+                            })
+                            .is_none()
                 };
-                if limited_fit_rows || item.overflow.get(axis).is_scroll_container() {
+                if item.overflow.get(axis).is_scroll_container() {
                     distribute_item_space_to_base_size(
                         is_flex,
                         space,
                         tracks,
                         has_intrinsic_min_track_sizing_function,
                         GridTrack::fit_content_limited_growth_limit,
-                        if limited_fit_rows {
-                            IntrinsicContributionType::Maximum
-                        } else {
-                            IntrinsicContributionType::Minimum
-                        },
+                        IntrinsicContributionType::Minimum,
                     );
                 } else {
                     distribute_item_space_to_base_size(
@@ -1153,114 +1121,8 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
 
         // 3. For max-content minimums:
 
-        // If the grid container is being sized under a max-content constraint, continue to increase the base size of tracks with
-        // a min track sizing function of auto or max-content by distributing extra space as needed to account for these items'
-        // limited max-content contributions.
-
-        // Define fit_content_limited_growth_limit function. This is passed to the distribute_space_up_to_limits
-        // helper function, and is used to compute the limit to distribute up to for each track.
-        // Wrapping the method on GridTrack is necessary in order to resolve percentage fit-content arguments.
-        if axis_available_grid_space == AvailableSpace::MaxContent {
-            /// Whether a track:
-            ///   - has an Auto MIN track sizing function
-            ///   - Does not have a MinContent MAX track sizing function
-            ///
-            /// The latter condition was added in order to match Chrome. But I believe it is due to the provision
-            /// under minmax here https://www.w3.org/TR/css-grid-1/#track-sizes which states that:
-            ///
-            ///    "If the max is less than the min, then the max will be floored by the min (essentially yielding minmax(min, min))"
-            #[inline(always)]
-            fn has_auto_min_track_sizing_function(track: &GridTrack) -> bool {
-                track.min_track_sizing_function.is_auto()
-                    && !track.max_track_sizing_function.is_min_content()
-            }
-
-            /// Whether a track has a MaxContent min track sizing function
-            #[inline(always)]
-            fn has_max_content_min_track_sizing_function(track: &GridTrack) -> bool {
-                track.min_track_sizing_function.is_max_content()
-            }
-
-            for item in batch.iter_mut() {
-                if !item.spans_track_matching(axis, axis_tracks, |track| {
-                    has_auto_min_track_sizing_function(track)
-                        || has_max_content_min_track_sizing_function(track)
-                }) {
-                    continue;
-                }
-                // 여러 fr 트랙에 걸친 문단의 최대 크기는 expand_flexible_tracks에서
-                // 한 번만 분배합니다. 최소 크기에도 더하면 트랙 사이의 차이까지 확대됩니다.
-                if is_flex && item.span(axis) > 1 {
-                    let tracks = &axis_tracks[item.track_range_excluding_lines(axis)];
-                    let mut flexible = tracks
-                        .iter()
-                        .filter(|track| track.is_flexible() && track.flex_factor() > 0.0);
-                    if flexible.nth(1).is_some()
-                        && !tracks.iter().any(has_max_content_min_track_sizing_function)
-                    {
-                        continue;
-                    }
-                }
-                let axis_max_content_size = item_sizer.max_content_contribution(item, axis_tracks);
-                let limit = item.spanned_track_limit(
-                    axis,
-                    axis_tracks,
-                    axis_inner_node_size,
-                    &|val, basis| item_sizer.calc(val, basis),
-                );
-                let mut space = axis_max_content_size.maybe_min(limit);
-
-                // As for the intrinsic minimums above: scale the space beyond the spanned inflexible
-                // tracks by the crossed flex factor sum, clamped at one. Anchoring at the inflexible
-                // track sizes rather than the current base sizes keeps this pass from compounding with
-                // the scaling already applied to the min-content contribution.
-                if is_flex {
-                    let spanned_tracks = &axis_tracks[item.track_range_excluding_lines(axis)];
-                    let inflexible_sizes: f32 = spanned_tracks
-                        .iter()
-                        .filter(|track| !track.is_flexible())
-                        .map(|track| track.base_size)
-                        .sum();
-                    let scale = f32_min(crossed_flex_factor_sum(spanned_tracks), 1.0);
-                    space = inflexible_sizes + f32_max(space - inflexible_sizes, 0.0) * scale;
-                }
-                let tracks = &mut axis_tracks[item.track_range_excluding_lines(axis)];
-                if space > 0.0 {
-                    // If any of the tracks spanned by the item have a MaxContent min track sizing function then
-                    // distribute space only to those tracks. Otherwise distribute space to tracks with an Auto min
-                    // track sizing function.
-                    //
-                    // Note: this prioritisation of MaxContent over Auto is not mentioned in the spec (which suggests that
-                    // we ought to distribute space evenly between MaxContent and Auto tracks). But it is implemented like
-                    // this in both Chrome and Firefox (and it does have a certain logic to it), so we implement it too for
-                    // compatibility.
-                    //
-                    // See: https://www.w3.org/TR/css-grid-1/#track-size-max-content-min
-                    if tracks.iter().any(has_max_content_min_track_sizing_function) {
-                        distribute_item_space_to_base_size(
-                            is_flex,
-                            space,
-                            tracks,
-                            has_max_content_min_track_sizing_function,
-                            |_| f32::INFINITY,
-                            IntrinsicContributionType::Maximum,
-                        );
-                    } else {
-                        let fit_content_limited_growth_limit =
-                            move |track: &GridTrack| track.fit_content_limited_growth_limit();
-                        distribute_item_space_to_base_size(
-                            is_flex,
-                            space,
-                            tracks,
-                            has_auto_min_track_sizing_function,
-                            fit_content_limited_growth_limit,
-                            IntrinsicContributionType::Maximum,
-                        );
-                    }
-                }
-            }
-            flush_planned_base_size_increases(axis_tracks);
-        }
+        // Chrome은 컨테이너의 max-content 너비를 구할 때도 `auto` 하한을 가진 트랙의 기본 크기를
+        // 최대 내용 크기까지 키우지 않는다. 성장 한도에서만 반영한다.
 
         // In all cases, continue to increase the base size of tracks with a min track sizing function of max-content by distributing
         // extra space as needed to account for these items' max-content contributions.
@@ -1303,9 +1165,10 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
             // 5. For intrinsic maximums: Next increase the growth limit of tracks with an intrinsic max track sizing function by
             // distributing extra space as needed to account for these items' min-content contributions.
             let has_intrinsic_max_track_sizing_function = move |track: &GridTrack| {
-                !track
-                    .max_track_sizing_function
-                    .has_definite_value(axis_inner_node_size)
+                track.kind == GridTrackKind::Track
+                    && !track
+                        .max_track_sizing_function
+                        .has_definite_value(axis_inner_node_size)
             };
             for item in batch.iter_mut() {
                 if !item.spans_track_matching(
@@ -1332,7 +1195,8 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
             // fit-content() tracks by their fit-content() argument.
             let has_max_content_max_track_sizing_function = |track: &GridTrack| {
                 track.max_track_sizing_function.is_max_content_alike()
-                    || (track.max_track_sizing_function.uses_percentage()
+                    || (track.kind == GridTrackKind::Track
+                        && track.max_track_sizing_function.uses_percentage()
                         && axis_inner_node_size.is_none())
             };
             for item in batch.iter_mut() {
@@ -1374,16 +1238,6 @@ fn resolve_intrinsic_track_sizes<Tree: LayoutPartialTree>(
         .iter_mut()
         .filter(|track| track.growth_limit == f32::INFINITY)
         .for_each(|track| track.growth_limit = track.base_size);
-}
-
-/// The sum of the flex factors of the flexible tracks in an item's spanned track range
-#[inline(always)]
-fn crossed_flex_factor_sum(tracks: &[GridTrack]) -> f32 {
-    tracks
-        .iter()
-        .filter(|track| track.is_flexible())
-        .map(|track| track.flex_factor())
-        .sum()
 }
 
 /// 11.5.1. Distributing Extra Space Across Spanned Tracks
@@ -1658,8 +1512,6 @@ fn expand_flexible_tracks<Tree: LayoutPartialTree>(
     axis_tracks: &mut [GridTrack],
     other_axis_tracks: &[GridTrack],
     items: &mut [GridItem],
-    axis_min_size: Option<f32>,
-    axis_max_size: Option<f32>,
     axis_available_space_for_expansion: AvailableSpace,
     inner_node_size: Size<Option<f32>>,
     get_track_size_estimate: impl Fn(&GridTrack, Option<f32>, &Tree) -> Option<f32>,
@@ -1695,7 +1547,7 @@ fn expand_flexible_tracks<Tree: LayoutPartialTree>(
         // Otherwise, if the free space is an indefinite length:
         AvailableSpace::MaxContent => {
             // The used flex fraction is the maximum of:
-            let flex_fraction = f32_max(
+            f32_max(
                 // For each flexible track, if the flexible track’s flex factor is greater than one,
                 // the result of dividing the track’s base size by its flex factor; otherwise, the track’s base size.
                 axis_tracks
@@ -1730,43 +1582,28 @@ fn expand_flexible_tracks<Tree: LayoutPartialTree>(
                     })
                     .max_by(|a, b| a.total_cmp(b))
                     .unwrap_or(0.0),
-            );
+            )
 
-            // If using this flex fraction would cause the grid to be smaller than the grid container’s min-width/height (or larger than the
-            // grid container’s max-width/height), then redo this step, treating the free space as definite and the available grid space as equal
-            // to the grid container’s inner size when it’s sized to its min-width/height (max-width/height).
-            // (Note: min_size takes precedence over max_size)
-            let hypothetical_grid_size: f32 = axis_tracks
-                .iter()
-                .map(|track| {
-                    if track.max_track_sizing_function.is_fr() {
-                        let track_flex_factor = track.max_track_sizing_function.0.value();
-                        f32_max(track.base_size, track_flex_factor * flex_fraction)
-                    } else {
-                        track.base_size
-                    }
-                })
-                .sum();
-            let axis_min_size = axis_min_size.unwrap_or(0.0);
-            let axis_max_size = axis_max_size.unwrap_or(f32::INFINITY);
-            if hypothetical_grid_size < axis_min_size {
-                find_size_of_fr(axis_tracks, axis_min_size)
-            } else if hypothetical_grid_size > axis_max_size {
-                find_size_of_fr(axis_tracks, axis_max_size)
-            } else {
-                flex_fraction
-            }
+            // 최소·최대 크기에 걸리면 컨테이너의 크기를 정한 다음 그 크기로 트랙을 처음부터 다시 계산한다.
+            // 여기서 비율만 바꾸면 비율의 합이 1보다 작을 때 컨테이너까지 줄어든다.
         }
     };
 
     // For each flexible track, if the product of the used flex fraction and the track’s flex factor is greater
     // than the track’s base size, set its base size to that product.
+    // 1/64px 단위로 내리고 남은 길이는 다음 트랙으로 넘겨 전체 길이를 유지한다.
+    let mut leftover = 0.0_f64;
     for track in axis_tracks
         .iter_mut()
         .filter(|track| track.max_track_sizing_function.is_fr())
     {
-        let track_flex_factor = track.max_track_sizing_function.0.value();
-        track.base_size = f32_max(track.base_size, track_flex_factor * flex_fraction);
+        let factor = f64::from(track.max_track_sizing_function.0.value());
+        let share = factor * f64::from(flex_fraction) + leftover;
+        let size = floor_grid_length((share + 1e-5) as f32);
+        if size >= track.base_size {
+            track.base_size = size;
+            leftover = (share - f64::from(size)).max(0.0);
+        }
     }
 }
 
@@ -1785,6 +1622,10 @@ fn find_size_of_fr(tracks: &[GridTrack], space_to_fill: f32) -> f32 {
     // is less than the track’s base size, then we must restart this algorithm treating all such tracks as inflexible.
     // We therefore wrap the entire algorithm in a loop, with an hypothetical_fr_size of INFINITY such that the above
     // condition can never be true for the first iteration.
+    // 비율을 곱한 값과 기본 크기는 소수 끝자리가 다를 수 있다. 그 차이로 트랙을 비율 계산에서
+    // 빼면 합이 1보다 작아져 다른 트랙이 절반으로 줄 수 있으므로 1/256px보다 작은 차이는 무시한다.
+    let reaches =
+        |factor: f32, fr_size: f32, base_size: f32| factor * fr_size + 1.0 / 256.0 >= base_size;
     let mut hypothetical_fr_size = f32::INFINITY;
     let mut previous_iter_hypothetical_fr_size;
     // Every restart of the algorithm treats at least one more flexible track as inflexible, so a valid
@@ -1798,16 +1639,25 @@ fn find_size_of_fr(tracks: &[GridTrack], space_to_fill: f32) -> f32 {
         // We compute both of these in a single loop to avoid iterating over the data twice
         let mut used_space = 0.0_f64;
         let mut naive_flex_factor_sum = 0.0_f64;
+        let mut has_flexible_track = false;
         for track in tracks.iter() {
             // Tracks for which flex_factor * hypothetical_fr_size < track.base_size are treated as inflexible
             if track.max_track_sizing_function.is_fr()
-                && track.max_track_sizing_function.0.value() * hypothetical_fr_size
-                    >= track.base_size
+                && reaches(
+                    track.max_track_sizing_function.0.value(),
+                    hypothetical_fr_size,
+                    track.base_size,
+                )
             {
+                has_flexible_track = true;
                 naive_flex_factor_sum += f64::from(track.max_track_sizing_function.0.value());
             } else {
                 used_space += f64::from(track.base_size);
             };
+        }
+        // 모든 트랙이 기본 크기를 지키면 남은 공간을 나눌 트랙이 없다.
+        if !has_flexible_track {
+            return 0.0;
         }
         let leftover_space = f64::from(space_to_fill) - used_space;
         let flex_factor = naive_flex_factor_sum.max(1.0);
@@ -1822,8 +1672,12 @@ fn find_size_of_fr(tracks: &[GridTrack], space_to_fill: f32) -> f32 {
         let hypothetical_fr_size_is_valid = tracks.iter().all(|track| {
             if track.max_track_sizing_function.is_fr() {
                 let flex_factor = track.max_track_sizing_function.0.value();
-                flex_factor * hypothetical_fr_size >= track.base_size
-                    || flex_factor * previous_iter_hypothetical_fr_size < track.base_size
+                reaches(flex_factor, hypothetical_fr_size, track.base_size)
+                    || !reaches(
+                        flex_factor,
+                        previous_iter_hypothetical_fr_size,
+                        track.base_size,
+                    )
             } else {
                 true
             }
@@ -1844,11 +1698,16 @@ fn stretch_auto_tracks(
     axis_tracks: &mut [GridTrack],
     axis_min_size: Option<f32>,
     axis_available_space_for_expansion: AvailableSpace,
+    percentages_are_auto: bool,
 ) {
-    let num_auto_tracks = axis_tracks
-        .iter()
-        .filter(|track| track.max_track_sizing_function.is_auto())
-        .count();
+    // 크기가 정해지지 않은 축의 백분율 트랙은 `auto`이므로 함께 늘인다.
+    let is_auto = |track: &GridTrack| {
+        track.max_track_sizing_function.is_auto()
+            || percentages_are_auto
+                && track.kind == GridTrackKind::Track
+                && track.max_track_sizing_function.uses_percentage()
+    };
+    let num_auto_tracks = axis_tracks.iter().filter(|track| is_auto(track)).count();
     if num_auto_tracks > 0 {
         let used_space: f32 = GridTrack::total_base_size(axis_tracks);
 
@@ -1863,17 +1722,27 @@ fn stretch_auto_tracks(
             }
         };
         if free_space > 0.0 {
-            let extra_space_per_auto_track = free_space / num_auto_tracks as f32;
-            axis_tracks
-                .iter_mut()
-                .filter(|track| track.max_track_sizing_function.is_auto())
-                .for_each(|track| track.base_size += extra_space_per_auto_track);
+            let mut remaining_space = free_space;
+            let mut remaining_tracks = num_auto_tracks;
+            for track in axis_tracks.iter_mut().filter(|track| is_auto(track)) {
+                let share = if remaining_tracks == 1 {
+                    remaining_space
+                } else {
+                    floor_grid_length(remaining_space / remaining_tracks as f32)
+                };
+                track.base_size += share;
+                remaining_space -= share;
+                remaining_tracks -= 1;
+            }
         }
     }
 }
 
-/// Helper function for distributing space to tracks evenly
+/// Helper function for distributing space to tracks in proportion to their shares.
 /// Used by both distribute_item_space_to_base_size and maximise_tracks steps
+///
+/// Like Chrome, tracks are visited in order of growth potential. Each track takes its share of the space that is
+/// still left, floored to 1/64px, so the remainder is carried to the tracks that are visited later.
 #[inline(always)]
 fn distribute_space_up_to_limits(
     space_to_distribute: f32,
@@ -1883,64 +1752,76 @@ fn distribute_space_up_to_limits(
     track_affected_property: impl Fn(&GridTrack) -> f32,
     track_limit: impl Fn(&GridTrack) -> f32,
 ) -> f32 {
-    /// Define a small constant to avoid infinite loops due to rounding errors. Rather than stopping distributing
-    /// extra space when it gets to exactly zero, we will stop when it falls below this amount
-    const THRESHOLD: f32 = 0.01;
+    /// Space below this amount is a rounding error and is left undistributed.
+    const THRESHOLD: f32 = 0.0001;
 
-    // Each iteration freezes at least one track at its limit, so the loop always completes within
-    // `tracks.len() + 1` iterations. Non-finite values (which can arise from non-finite style inputs) can
-    // prevent any space from being distributed, so we bound the iteration count to guarantee termination.
-    let max_iterations = tracks.len() + 1;
-
-    let mut space_to_distribute = space_to_distribute;
-    for _ in 0..max_iterations {
-        if space_to_distribute <= THRESHOLD {
-            break;
-        }
-        let track_distribution_proportion_sum: f32 = tracks
-            .iter()
-            .filter(|track| {
-                track_affected_property(track) + track.item_incurred_increase < track_limit(track)
-            })
-            .filter(|track| track_is_affected(track))
-            .map(&track_distribution_proportion)
-            .sum();
-
-        if track_distribution_proportion_sum == 0.0 {
-            break;
-        }
-
-        // Compute item-incurred increase for this iteration
-        let min_increase_limit = tracks
-            .iter()
-            .filter(|track| {
-                track_affected_property(track) + track.item_incurred_increase < track_limit(track)
-            })
-            .filter(|track| track_is_affected(track))
-            .map(|track| {
-                (track_limit(track) - track_affected_property(track) - track.item_incurred_increase)
-                    / track_distribution_proportion(track)
-            })
-            .min_by(|a, b| a.total_cmp(b))
-            .unwrap(); // We will never pass an empty track list to this function
-        let iteration_item_incurred_increase = f32_min(
-            min_increase_limit,
-            space_to_distribute / track_distribution_proportion_sum,
-        );
-
-        for track in tracks.iter_mut().filter(|track| track_is_affected(track)) {
-            let increase = iteration_item_incurred_increase * track_distribution_proportion(track);
-            if increase > 0.0
-                && track_affected_property(track) + track.item_incurred_increase + increase
-                    <= track_limit(track) + THRESHOLD
-            {
-                track.item_incurred_increase += increase;
-                space_to_distribute -= increase;
-            }
-        }
+    if space_to_distribute <= THRESHOLD {
+        return space_to_distribute;
     }
 
+    let mut growable: Vec<GrowableTrack> = Vec::new();
+    for (index, track) in tracks.iter().enumerate() {
+        if !track_is_affected(track) {
+            continue;
+        }
+        let potential =
+            track_limit(track) - track_affected_property(track) - track.item_incurred_increase;
+        let share = track_distribution_proportion(track) as f64;
+        if potential > 0.0 && share > 0.0 {
+            growable.push(GrowableTrack {
+                index,
+                potential,
+                share,
+                remaining_shares: 0.0,
+            });
+        }
+    }
+    if !growable
+        .windows(2)
+        .all(|pair| pair[0].growth_order(&pair[1]).is_le())
+    {
+        growable.sort_by(GrowableTrack::growth_order);
+    }
+
+    let mut space_to_distribute = space_to_distribute;
+    // 남은 몫의 합은 뒤에서부터 더해 둔다. 전체에서 하나씩 빼면 몫의 차이가 아주 클 때 0이 된다.
+    let mut remaining_shares = 0.0;
+    for track in growable.iter_mut().rev() {
+        remaining_shares += track.share;
+        track.remaining_shares = remaining_shares;
+    }
+    let last = growable.len().saturating_sub(1);
+    for (order, track) in growable.iter().enumerate() {
+        let increase = if order == last {
+            space_to_distribute
+        } else {
+            let share = track.share / track.remaining_shares;
+            floor_grid_length((space_to_distribute as f64 * share) as f32)
+        };
+        let increase = f32_min(increase, track.potential);
+        space_to_distribute -= increase;
+        tracks[track.index].item_incurred_increase += increase;
+    }
     space_to_distribute
+}
+
+/// 남은 공간을 나눠 받을 트랙
+struct GrowableTrack {
+    /// 트랙의 순번
+    index: usize,
+    /// 한도까지 더 늘어날 수 있는 크기
+    potential: f32,
+    /// 공간을 나누는 몫
+    share: f64,
+    /// 자신과 뒤에 오는 트랙의 몫을 더한 값
+    remaining_shares: f64,
+}
+
+impl GrowableTrack {
+    /// Orders tracks by growth potential relative to their share, so that the first track to reach its limit comes first.
+    fn growth_order(&self, other: &Self) -> core::cmp::Ordering {
+        (self.potential as f64 / self.share).total_cmp(&(other.potential as f64 / other.share))
+    }
 }
 
 #[cfg(test)]
@@ -1950,6 +1831,27 @@ mod tests {
         GridTrack, IntrinsicContributionType,
     };
     use crate::style::{MaxTrackSizingFunction, MinTrackSizingFunction};
+
+    #[test]
+    fn huge_flex_factor_differences_keep_the_increase_finite() {
+        let mut tracks = [1e17, 1.0, 1.0].map(flexible_track);
+        for track in &mut tracks {
+            track.growth_limit = f32::INFINITY;
+        }
+        distribute_item_space_to_base_size(
+            true,
+            30.0,
+            &mut tracks,
+            |_| true,
+            |_| f32::INFINITY,
+            IntrinsicContributionType::Minimum,
+        );
+        let increase: f32 = tracks
+            .iter()
+            .map(|track| track.base_size_planned_increase)
+            .sum();
+        assert!((increase - 30.0).abs() < 1.0 / 64.0, "{increase}");
+    }
 
     fn flexible_track(factor: f32) -> GridTrack {
         GridTrack::new(

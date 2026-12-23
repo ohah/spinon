@@ -5,7 +5,8 @@ use spinon_core::NodeId;
 use crate::{
     FlexDirection, LayoutCalcId, LayoutDimension, LayoutDisplay, LayoutInput,
     LayoutLengthPercentage, LayoutNode, LayoutPosition, PositionedContainingBlockOwner,
-    RootSizingPolicy, error::LayoutError, positioning::collect_positioned_owners,
+    RootSizingPolicy, error::LayoutError, grid::is_css_grid,
+    positioning::collect_positioned_owners,
 };
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -138,15 +139,16 @@ pub(super) fn validate_spacing_percentage_bases(
             if id == input.root && node.style.display != LayoutDisplay::Grid {
                 validate_root_gap_percentage(node, &calc_percentages)?;
             }
-            // 블록과 Flex는 너비를 잴 때 자식의 백분율 여백을 0으로 보고, 정한 너비로 다시
-            // 배치한다. Grid와 절대 위치 상자는 기준 너비를 알 때만 받는다.
+            // 블록과 Flex, 일반 Grid는 너비를 잴 때 자식의 백분율 여백을 0으로 보고, 정한 너비로
+            // 다시 배치한다. 제한된 Grid와 절대 위치 상자는 기준 너비를 알 때만 받는다.
+            let css_grid = is_css_grid(input, id);
             let remeasures_spacing = !is_positioned
-                && node.style.display != LayoutDisplay::Grid
+                && (css_grid || node.style.display != LayoutDisplay::Grid)
                 && parent.is_some_and(|parent| {
                     matches!(
                         parent.style.display,
                         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::Flex
-                    )
+                    ) || is_css_grid(input, parent.id)
                 });
             if !remeasures_spacing {
                 validate_edge_percentages(node, sizing_parent_axes, &calc_percentages)?;
@@ -164,7 +166,9 @@ pub(super) fn validate_spacing_percentage_bases(
                 position_parent_axes,
                 &calc_percentages,
             )?;
-            validate_main_axis_gap(node, axes, &calc_percentages)?;
+            if !css_grid {
+                validate_main_axis_gap(node, axes, &calc_percentages)?;
+            }
         }
         definite.insert(id, axes);
         pending.extend(node.children.iter().rev().copied());

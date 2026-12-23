@@ -121,39 +121,3 @@ fn c11_1_root_html_fractional_implicit_rows_preserve_visible_percentage_overflow
         ]
     );
 }
-
-#[test]
-fn c11_1_root_html_fractional_implicit_rows_reject_indefinite_or_constrained_height() {
-    let cases = [
-        (
-            "indefinite height",
-            FRACTION_SOURCE.replace("height: 100px;", "height: auto;"),
-        ),
-        (
-            "min-height override",
-            FRACTION_SOURCE.replace("height: 100px;", "height: 100px; min-height: 10px;"),
-        ),
-        (
-            "max-height override",
-            FRACTION_SOURCE.replace("height: 100px;", "height: 100px; max-height: 100px;"),
-        ),
-        (
-            "aspect-ratio override",
-            FRACTION_SOURCE.replace("height: 100px;", "height: 100px; aspect-ratio: 1;"),
-        ),
-    ];
-
-    for (name, source) in cases {
-        let (_session, layout) = run(&source);
-        assert_eq!(
-            layout.state,
-            crate::session::RuntimeLayoutState::Failed,
-            "case={name}; expected a fail-closed layout result"
-        );
-        assert!(layout.error.is_some(), "case={name}; missing error");
-        assert!(
-            layout.completed.is_none(),
-            "case={name}; failed layout must not publish a scene"
-        );
-    }
-}

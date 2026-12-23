@@ -388,7 +388,6 @@ impl LayoutInput {
                         crate::TextParagraphInput::AnonymousGridText {
                             grid_container,
                             paragraph: item.paragraph.clone(),
-                            root_html_default: allow_root_html_anonymous_text,
                             source_nodes: item.source_nodes.clone(),
                         },
                     )

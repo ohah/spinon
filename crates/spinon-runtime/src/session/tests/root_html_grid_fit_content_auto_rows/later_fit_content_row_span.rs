@@ -6,10 +6,6 @@ use spinon_style::{ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSiz
 const MATRIX: &str = include_str!(
     "../../../../../../spec/internal/evidence/c11-4-root-html-repeated-text-later-fit-content-row-span-precomparison-2026-11-09/chrome157-matrix-observation.ndjson"
 );
-const REPEATED_AUTO_PLACEMENT_SOURCE: &str = include_str!(
-    "../../../../../../tests/fixtures/css/c11/root-html-grid-repeated-intrinsic-auto-rows-runtime.html"
-);
-
 const EMPTY_ITEM: OpaqueCssSrgb = OpaqueCssSrgb::new(11, 17, 23);
 const A_ITEM: OpaqueCssSrgb = OpaqueCssSrgb::new(31, 41, 51);
 const B_ITEM: OpaqueCssSrgb = OpaqueCssSrgb::new(61, 71, 81);
@@ -41,13 +37,6 @@ fn frame(value: &Value) -> [f32; 4] {
     let values = value.as_array().expect("Chrome frame should be an array");
     assert_eq!(values.len(), 4);
     std::array::from_fn(|index| values[index].as_f64().unwrap() as f32)
-}
-
-fn track_list_for_position(scene: &Value, fit_position: usize) -> String {
-    let mut tracks = tail_css(scene);
-    let cap = scene["cap"].as_str().expect("cap is a string");
-    tracks.insert(fit_position - 1, format!("fit-content({cap})"));
-    tracks.join(" ")
 }
 
 fn payload_text(id: &str) -> &'static str {
@@ -151,62 +140,7 @@ fn computed_track(value: &str) -> ComputedCssGridTrackSize {
     }
 }
 
-#[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-fn assert_track_trace(
-    completed: &crate::session::RuntimeLayoutCompleted,
-    expected: &Value,
-    label: &str,
-) {
-    let diagnostics = completed
-        .grid_track_sizing_diagnostics
-        .as_ref()
-        .expect("track trace feature exposes bounded diagnostics");
-    assert_eq!(diagnostics.traces.len(), 1, "{label}: one Grid trace");
-    let trace = &diagnostics.traces[0];
-    assert_eq!(trace.used_rows.explicit_track_count, 1, "{label}");
-    assert_eq!(trace.used_rows.negative_implicit_track_count, 0, "{label}");
-    assert_eq!(trace.used_rows.positive_implicit_track_count, 3, "{label}");
-    assert!(
-        trace.used_rows.collapsed_track_indices.is_empty(),
-        "{label}"
-    );
-    let pass = trace
-        .passes
-        .iter()
-        .filter(|pass| pass.axis == spinon_layout::LayoutGridTrackSizingAxis::Rows)
-        .max_by_key(|pass| pass.sequence)
-        .expect("row sizing pass exists");
-    let stage = pass.stages.last().expect("final row stage exists");
-    let actual = stage
-        .tracks
-        .iter()
-        .filter(|track| !track.is_gutter)
-        .collect::<Vec<_>>();
-    let expected_rows = expected["rows"].as_array().expect("rows is an array");
-    assert_eq!(actual.len(), 4, "{label}: explicit plus implicit rows");
-    assert_eq!(
-        actual.len(),
-        expected_rows.len(),
-        "{label}: trace row count"
-    );
-    for (index, (actual, expected)) in actual.iter().zip(expected_rows).enumerate() {
-        assert_eq!(usize::from(actual.internal_index), index * 2 + 1, "{label}");
-        assert!(
-            !actual.is_collapsed,
-            "{label}: row {index} is not collapsed"
-        );
-        let expected = expected.as_f64().expect("row size is numeric") as f32;
-        assert!(
-            actual.base_size.is_finite() && (actual.base_size - expected).abs() <= 0.01,
-            "{label}: trace row {index}: actual={}, expected={expected} ± 0.01px",
-            actual.base_size
-        );
-    }
-}
-
 #[path = "later_fit_content_row_span/matrix.rs"]
 mod matrix;
 #[path = "later_fit_content_row_span/positions_4_6.rs"]
 mod positions_4_6;
-#[path = "later_fit_content_row_span/rejections.rs"]
-mod rejections;

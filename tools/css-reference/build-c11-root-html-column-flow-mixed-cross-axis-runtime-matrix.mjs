@@ -10,7 +10,6 @@ const expectedPath = 'spec/internal/evidence/c11-root-html-grid-column-flow-mixe
 const capturePath = 'spec/internal/evidence/c11-root-html-grid-column-flow-mixed-precomparison-2026-11-04/capture.json';
 const screenshotPath = 'spec/internal/evidence/c11-root-html-grid-column-flow-mixed-precomparison-2026-11-04/chrome-156-agent-browser.png';
 const runtimePath = 'tests/fixtures/css/c11/root-html-grid-column-flow-mixed-cross-axis-runtime.html';
-const rejectionRuntimePath = 'tests/fixtures/css/c11/root-html-grid-column-flow-mixed-cross-axis-implicit-boundary-runtime.html';
 const outputPath = 'tests/fixtures/css/c11/root-html-grid-column-flow-mixed-cross-axis-runtime-matrix-v1.json';
 const generatorPath = 'tools/css-reference/build-c11-root-html-column-flow-mixed-cross-axis-runtime-matrix.mjs';
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -50,12 +49,11 @@ function rectObject(rect) {
 }
 
 export async function buildColumnFlowMixedCrossAxisRuntimeMatrix() {
-  const [expectedBytes, captureBytes, screenshotBytes, runtimeBytes, rejectionRuntimeBytes, generatorBytes] = await Promise.all([
+  const [expectedBytes, captureBytes, screenshotBytes, runtimeBytes, generatorBytes] = await Promise.all([
     readFile(resolve(repositoryRoot, expectedPath)),
     readFile(resolve(repositoryRoot, capturePath)),
     readFile(resolve(repositoryRoot, screenshotPath)),
     readFile(resolve(repositoryRoot, runtimePath)),
-    readFile(resolve(repositoryRoot, rejectionRuntimePath)),
     readFile(resolve(repositoryRoot, generatorPath)),
   ]);
   const expected = JSON.parse(expectedBytes.toString('utf8'));
@@ -72,22 +70,22 @@ export async function buildColumnFlowMixedCrossAxisRuntimeMatrix() {
   assert.equal(expected.scenes.length, capture.scenes.length);
 
   const parseErrors = [];
-  const documents = [runtimeBytes, rejectionRuntimeBytes].map((bytes) => parse(bytes.toString('utf8'), {
+  const document = parse(runtimeBytes.toString('utf8'), {
     onParseError: (error) => parseErrors.push(error.code),
-  }));
+  });
   assert.deepEqual(parseErrors, [], 'runtime fixture HTML parse errors');
-  const gridsById = new Map(documents.flatMap((document) =>
-    descendants(document, (node) => node.tagName === 'div'))
+  const gridsById = new Map(descendants(document, (node) => node.tagName === 'div')
     .map((node) => [attributes(node).id, node]).filter(([id]) => id));
 
-  const scenes = expected.scenes.map((expectedScene, index) => {
-    const chromeScene = capture.scenes[index];
-    assert.equal(chromeScene.id, expectedScene.id, `scene order ${index}`);
+  // 암묵 트랙 장면의 두 항목은 표본을 뽑는 화면 밖에 있어 호스트 시험에서만 비교한다.
+  const mobileScenes = expected.scenes.filter(({ id }) => id !== 'implicit-boundary-control');
+  const scenes = mobileScenes.map((expectedScene) => {
+    const chromeScene = capture.scenes.find(({ id }) => id === expectedScene.id);
+    assert.equal(expectedScene.productDisposition, 'positive');
     assert.deepEqual(chromeScene.rootCssPx, expectedScene.rootCssPx,
       `${expectedScene.id}: Chrome/independent root size`);
     assert.equal(chromeScene.autoFlow, 'column');
-    const grid = gridsById.get(expectedScene.productDisposition === 'positive'
-      ? `grid-${expectedScene.id}` : expectedScene.id);
+    const grid = gridsById.get(`grid-${expectedScene.id}`);
     assert.ok(grid, `${expectedScene.id}: runtime grid source missing`);
     const gridStyle = inlineStyle(grid);
     assert.equal(gridStyle.display, 'grid');
@@ -110,16 +108,12 @@ export async function buildColumnFlowMixedCrossAxisRuntimeMatrix() {
       const visibility = sourceStyle.visibility ?? 'visible';
       assert.equal(display, chromeItem.display, `${expectedScene.id}/${sourceID}: display`);
       assert.equal(visibility, chromeItem.visibility, `${expectedScene.id}/${sourceID}: visibility`);
-      const positive = expectedScene.productDisposition === 'positive';
-      const expectedChromeRect = positive
-        ? expectedFrames[sourceID] ?? null
-        : expectedScene.chromeFramesCssPx?.[sourceID] ?? null;
-      assert.deepEqual(chromeItem.frameCssPx, expectedChromeRect,
+      const expectedRect = expectedFrames[sourceID] ?? null;
+      assert.deepEqual(chromeItem.frameCssPx, expectedRect,
         `${expectedScene.id}/${sourceID}: Chrome/independent frame`);
-      const expectedRect = positive ? expectedFrames[sourceID] ?? null : null;
       if (display === 'none') assert.equal(expectedRect, null,
         `${expectedScene.id}/${sourceID}: display:none frame`);
-      else if (positive) assert.ok(expectedRect,
+      else assert.ok(expectedRect,
         `${expectedScene.id}/${sourceID}: participating item frame`);
       const item = {
         id: sourceID,
@@ -129,7 +123,7 @@ export async function buildColumnFlowMixedCrossAxisRuntimeMatrix() {
         frameCssPx: expectedRect,
         chromeFrameCssPx: chromeItem.frameCssPx,
       };
-      if (expectedScene.productDisposition === 'positive' && expectedRect) {
+      if (expectedRect) {
         const rect = rectObject(expectedRect);
         const rgba = visibility === 'hidden'
           ? [255, 255, 255, 255]
@@ -152,41 +146,26 @@ export async function buildColumnFlowMixedCrossAxisRuntimeMatrix() {
       return item;
     });
 
-    const positive = expectedScene.productDisposition === 'positive';
-    if (positive) {
-      assert.deepEqual(Object.keys(expectedFrames).sort(),
-        items.filter(({ frameCssPx }) => frameCssPx).map(({ id }) => id).sort(),
-        `${expectedScene.id}: every and only participating item has a frame`);
-    } else {
-      assert.equal(expectedScene.id, 'implicit-boundary-control');
-      assert.deepEqual(expectedScene.chromeResolvedTracks.columns, [40, 40, 40, 40, 40]);
-      assert.deepEqual(expectedScene.chromeResolvedTracks.rows, [30, 30, 30, 30]);
-    }
+    assert.deepEqual(Object.keys(expectedFrames).sort(),
+      items.filter(({ frameCssPx }) => frameCssPx).map(({ id }) => id).sort(),
+      `${expectedScene.id}: every and only participating item has a frame`);
     return {
       id: expectedScene.id,
-      outcome: positive ? 'success' : 'expected-rejection',
+      outcome: 'success',
       viewportCssPx: { width: expectedScene.rootCssPx[0], height: expectedScene.rootCssPx[1] },
       expectedRootCssPx: expectedScene.rootCssPx,
-      expectedTracks: expectedScene.tracks ?? expectedScene.explicitTracks,
+      expectedTracks: expectedScene.tracks,
       expectedFramesCssPx: expectedFrames,
       expectedNonParticipating: expectedScene.nonParticipating ?? [],
-      expectedDiagnostic: positive ? null : {
-        code: 'invalid_grid_placement',
-        property: 'grid-row-start',
-        nodeId: 16,
-      },
       items,
       pixelSamples: items.flatMap(({ pixelSample }) => pixelSample ? [pixelSample] : []),
       chromeReason: expectedScene.reason,
     };
   });
-  const successfulScenes = scenes.filter(({ outcome }) => outcome === 'success').length;
-  const rejectedScenes = scenes.length - successfulScenes;
   const participatingItems = scenes.flatMap(({ items }) => items)
     .filter(({ frameCssPx }) => frameCssPx).length;
   const pixelSamples = scenes.reduce((sum, scene) => sum + scene.pixelSamples.length, 0);
-  assert.equal(successfulScenes, 8);
-  assert.equal(rejectedScenes, 1);
+  assert.equal(scenes.length, 8);
   assert.equal(participatingItems, 31);
   assert.equal(pixelSamples, 31);
   return {
@@ -198,7 +177,6 @@ export async function buildColumnFlowMixedCrossAxisRuntimeMatrix() {
         browser: capture.browser, devicePixelRatio: capture.devicePixelRatio },
       chromeScreenshot: { path: screenshotPath, sha256: sha256(screenshotBytes) },
       runtimeFixture: { path: runtimePath, sha256: sha256(runtimeBytes) },
-      rejectionFixture: { path: rejectionRuntimePath, sha256: sha256(rejectionRuntimeBytes) },
       generator: { path: generatorPath, sha256: sha256(generatorBytes) },
     },
     spec: expected.spec,
@@ -206,8 +184,7 @@ export async function buildColumnFlowMixedCrossAxisRuntimeMatrix() {
     scenes,
     summary: {
       sceneCount: scenes.length,
-      successfulScenes,
-      expectedRejectScenes: rejectedScenes,
+      successfulScenes: scenes.length,
       participatingItems,
       pixelSampleCount: pixelSamples,
       geometryToleranceCssPx: 0,
@@ -225,7 +202,7 @@ async function main() {
   } else {
     await writeFile(target, output);
   }
-  process.stdout.write(`Root HTML mixed column-flow matrix: 9 scenes · 8 success · 1 expected reject · 31 items · 31 pixel samples · ${process.argv.includes('--check') ? 'verified' : 'generated'}\n`);
+  process.stdout.write(`Root HTML mixed column-flow matrix: 8 scenes · 31 items · 31 pixel samples · ${process.argv.includes('--check') ? 'verified' : 'generated'}\n`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

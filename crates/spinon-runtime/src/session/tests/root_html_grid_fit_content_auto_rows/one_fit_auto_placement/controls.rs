@@ -2,7 +2,6 @@ use spinon_style::{
     ComputedCssGridAutoRows, ComputedCssGridTrackLengthPercentage as TrackLength,
     ComputedCssGridTrackSize as TrackSize,
 };
-use std::time::Duration;
 
 #[test]
 fn parsed_root_html_one_fit_auto_minimum_accepts_unlisted_px_and_percentage_caps() {
@@ -93,73 +92,6 @@ fn parsed_root_html_one_fit_auto_minimum_accepts_unlisted_px_and_percentage_caps
             "{label}: {frame:?} below {floor}px floor"
         );
     }
-}
-
-#[test]
-fn parsed_root_html_one_fit_auto_minimum_rejects_then_recovers_same_session() {
-    use spinon_style::{CssColorScheme, CssMediaEnvironment};
-
-    const DARK_THREE_FIT_TRACK_LIST: &str =
-        "fit-content(10px) fit-content(20%) fit-content(30px) min-content max-content auto";
-    const DARK_UNLISTED_SIX_FIT_TRACK_LIST: &str = "fit-content(0px) fit-content(10px) fit-content(20%) fit-content(30px) fit-content(40px) fit-content(60px)";
-
-    let scene = super::auto_minimum_scenes()
-        .into_iter()
-        .find(|scene| {
-            scene["fitPosition"].as_u64() == Some(1)
-                && scene["cap"].as_str() == Some("0%")
-                && scene["align"].as_str() == Some("start")
-        })
-        .expect("one-fit zero cap start scene exists");
-    let source = super::source_for(&scene, true);
-    let source = super::super::replace_once(
-        &source,
-        DARK_THREE_FIT_TRACK_LIST,
-        DARK_UNLISTED_SIX_FIT_TRACK_LIST,
-    );
-    let (session, initial) = super::super::run(&source);
-    assert_eq!(initial.state, crate::session::RuntimeLayoutState::Ready);
-    let initial = initial.completed.expect("valid profile publishes layout");
-    let initial_key = initial.key;
-    let initial_frames = initial.frames.clone();
-
-    let mut media = CssMediaEnvironment::MOBILE;
-    media.color_scheme = CssColorScheme::Dark;
-    session
-        .set_root_html_environment(1280.0, 633.0, 1.0, media)
-        .expect("dark environment applies");
-    let rejected = session.wait_for_layout_snapshot(Duration::from_secs(5));
-    assert_eq!(
-        rejected.state,
-        crate::session::RuntimeLayoutState::Failed,
-        "the dark unlisted six-fit list fails closed: {:?}",
-        rejected.error
-    );
-    assert!(
-        rejected.completed.is_none(),
-        "invalid revision publishes no previous frames or render output"
-    );
-
-    media.color_scheme = CssColorScheme::Light;
-    session
-        .set_root_html_environment(1280.0, 633.0, 1.0, media)
-        .expect("light environment restores one-fit list");
-    let recovered = session.wait_for_layout_snapshot(Duration::from_secs(5));
-    assert_eq!(
-        recovered.state,
-        crate::session::RuntimeLayoutState::Ready,
-        "same-session recovery succeeds: {:?}",
-        recovered.error
-    );
-    let recovered = recovered
-        .completed
-        .expect("recovery publishes complete layout");
-    assert_ne!(recovered.key, initial_key, "recovery has a new revision");
-    assert_eq!(
-        recovered.frames, initial_frames,
-        "recovery restores every frame"
-    );
-    assert!(recovered.render_snapshot.is_some());
 }
 
 fn source_for_track_list(track_list: &str) -> String {

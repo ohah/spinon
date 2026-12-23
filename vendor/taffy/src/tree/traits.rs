@@ -495,6 +495,35 @@ pub(crate) trait LayoutPartialTreeExt: LayoutPartialTree {
         )
     }
 
+    /// 노드를 끝까지 배치해 크기와 기준선을 잰다. 부모는 나중에 노드를 다시 배치해야 한다.
+    #[inline(always)]
+    fn measure_child_baselines(
+        &mut self,
+        node_id: NodeId,
+        known_dimensions: Size<Option<f32>>,
+        parent_size: Size<Option<f32>>,
+        available_space: Size<AvailableSpace>,
+        sizing_mode: SizingMode,
+        vertical_margins_are_collapsible: Line<bool>,
+    ) -> LayoutOutput {
+        self.compute_child_layout(
+            node_id,
+            LayoutInput {
+                known_dimensions,
+                known_dimensions_are_definite: Size {
+                    width: true,
+                    height: true,
+                },
+                parent_size,
+                available_space,
+                sizing_mode,
+                axis: RequestedAxis::Both,
+                run_mode: RunMode::MeasureBaselines,
+                vertical_margins_are_collapsible,
+            },
+        )
+    }
+
     /// Alias to `resolve_calc_value` with a shorter function name
     #[inline(always)]
     #[cfg(feature = "calc")]

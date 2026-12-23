@@ -29,9 +29,10 @@ fn text_intrinsic_height_tracks_final_line_width() {
 }
 
 #[test]
-fn text_intrinsic_height_rejects_grid_parents_and_deep_inline_nesting() {
+fn text_intrinsic_height_rejects_deep_inline_nesting() {
     let prefix = HTML.split_once("<body>").unwrap().0;
-    for (parent, body) in [("block", "H<span><b><i>H</i></b></span>"), ("grid", "H")] {
+    {
+        let (parent, body) = ("block", "H<span><b><i>H</i></b></span>");
         let source = format!(
             r#"{prefix}<body><div style="display:{parent}"><div class="label" style="height:max-content">{body}</div></div><main id="app">Spinon 루트 HTML</main></body></html>"#
         );

@@ -32,8 +32,8 @@ pub(super) use self::fixture::{
 };
 
 use self::style::{
-    inline_run_style, paragraph_style, property, root_html_grid_text_paragraph_style,
-    runtime_text_color, unsupported_style, validate_frame,
+    inline_run_style, paragraph_style, property, runtime_text_color, unsupported_style,
+    validate_frame,
 };
 use self::tree::{collect_handles, validate_root, validate_visible_tree};
 
@@ -43,7 +43,6 @@ pub(super) struct Input {
     pub(super) inline_run_styles: BTreeMap<NodeId, InlineRunStyle>,
     pub(super) engine: TextLayoutEngine,
     style_colors: BTreeMap<NodeId, RuntimeSrgbColor>,
-    text_style_owners: BTreeMap<NodeId, NodeId>,
     node_handles: BTreeMap<NodeId, HostNodeHandle>,
     device_scale_factor: f32,
 }
@@ -66,10 +65,6 @@ impl Input {
             text_engine: &self.engine,
             intrinsic_sizes,
         })
-    }
-
-    pub(super) fn anonymous_grid_text_nodes(&self) -> std::collections::BTreeSet<NodeId> {
-        self.text_style_owners.keys().copied().collect()
     }
 }
 
@@ -121,8 +116,7 @@ pub(super) fn prepare(
     }
     validate_root(snapshot, root)?;
     let node_handles = collect_handles(snapshot, root)?;
-    let (visible_elements, anonymous_grid_text) =
-        validate_visible_tree(snapshot, root, &style_by_node)?;
+    let visible_elements = validate_visible_tree(snapshot, root, &style_by_node)?;
 
     let images = images::InlineImages::prepare(
         snapshot,
@@ -134,7 +128,6 @@ pub(super) fn prepare(
     let mut paragraph_styles = BTreeMap::new();
     let mut inline_run_styles = BTreeMap::new();
     let mut style_colors = BTreeMap::new();
-    let mut text_style_owners = BTreeMap::new();
     for style in styles.elements.iter() {
         if !visible_elements.contains(&style.node_id) {
             continue;
@@ -156,30 +149,12 @@ pub(super) fn prepare(
                 }
                 inline_run_styles.insert(style.node_id, inline_run_style(style)?);
             }
-            "flex" => {
+            "flex" | "grid" => {
                 let handle = node_handles[&style.node_id];
                 if snapshot.children(handle).into_iter().flatten().any(|child| {
                     matches!(snapshot.node(child).map(|node| node.kind()), Some(HostNodeKind::Text(text)) if !text.is_only_collapsible_html_whitespace())
                 }) {
                     paragraph_styles.insert(style.node_id, paragraph_style(style)?);
-                }
-            }
-            "grid" => {
-                if let Some(source) = anonymous_grid_text.get(&style.node_id) {
-                    paragraph_styles
-                        .insert(style.node_id, root_html_grid_text_paragraph_style(style)?);
-                    let color = style_colors[&style.node_id];
-                    if style_colors.insert(source.anchor, color).is_some()
-                        || text_style_owners
-                            .insert(source.anchor, style.node_id)
-                            .is_some()
-                    {
-                        return Err(layout_failure(
-                            "duplicate_root_html_default_render_text_owner",
-                            Some(source.anchor.get()),
-                            None,
-                        ));
-                    }
                 }
             }
             _ => {
@@ -194,7 +169,6 @@ pub(super) fn prepare(
         inline_run_styles,
         engine: TextLayoutEngine::new_for_runtime(),
         style_colors,
-        text_style_owners,
         node_handles,
         device_scale_factor: styles.viewport.device_scale_factor,
     })
@@ -274,28 +248,20 @@ pub(super) fn attach(
     let mut paragraphs = Vec::new();
     for (&node, text) in &output.layout.text_layouts {
         let frame = frame_of(node)?;
-        // 직접 배치한 문단은 콘텐츠 원점에서 시작한다.
-        let (owner, x, y) = match input.text_style_owners.get(&node) {
-            Some(&owner) => (owner, frame.x, frame.y),
-            None => {
-                let edges = output.layout.used_box_edges.get(&node).ok_or_else(|| {
-                    layout_failure(
-                        "root_html_default_render_owner_edges_missing",
-                        Some(node.get()),
-                        None,
-                    )
-                })?;
-                (
-                    node,
-                    frame.x + edges.border.left + edges.padding.left,
-                    frame.y + edges.border.top + edges.padding.top,
-                )
-            }
-        };
+        let edges = output.layout.used_box_edges.get(&node).ok_or_else(|| {
+            layout_failure(
+                "root_html_default_render_owner_edges_missing",
+                Some(node.get()),
+                None,
+            )
+        })?;
         paragraphs.push(Paragraph {
-            step: owner,
-            owner,
-            origin: [x, y],
+            step: node,
+            owner: node,
+            origin: [
+                frame.x + edges.border.left + edges.padding.left,
+                frame.y + edges.border.top + edges.padding.top,
+            ],
             offset: [0., 0.],
             text,
         });

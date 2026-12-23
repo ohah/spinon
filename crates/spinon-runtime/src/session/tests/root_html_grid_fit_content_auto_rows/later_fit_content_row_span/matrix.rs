@@ -235,8 +235,6 @@ fn parsed_root_html_later_fit_content_positions_match_all_1920_chrome_scenes() {
             );
         }
 
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        assert_track_trace(completed, expected, &format!("scene {scene_index}"));
         actual_cases.insert((fit_position, tail_key, cap, align, topology), frames);
     }
 

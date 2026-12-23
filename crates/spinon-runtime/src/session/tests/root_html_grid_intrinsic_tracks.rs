@@ -414,85 +414,17 @@ fn parsed_root_html_intrinsic_grid_rejects_unprojectable_percentage_gap_atomical
     assert_eq!(
         session.ua_cascade_snapshot().state,
         crate::session::RuntimeUaCascadeState::Ready,
-        "the parser and cascade finish before the projection rejects an unrepresentable percentage"
+        "the parser and cascade finish before layout rejects a gap that is too large"
     );
     assert_eq!(layout.state, crate::session::RuntimeLayoutState::Failed);
     let failure = layout
         .error
         .as_ref()
         .expect("an unprojectable percentage gutter should fail closed");
-    assert_eq!(failure.code, "unsupported_computed_value");
-    assert!(
-        failure
-            .property
-            .as_deref()
-            .is_some_and(|property| property.contains("column-gap"))
-    );
+    assert_eq!(failure.code, "layout_failed");
     assert!(
         layout.completed.is_none(),
         "an unrepresentable percentage gutter must not publish partial frames or paint"
-    );
-}
-
-#[test]
-fn parsed_root_html_intrinsic_grid_rejects_valid_calc_gap_atomically() {
-    let valid = "#both-gap .grid { gap: 10px; }";
-    let invalid = "#both-gap .grid { column-gap: calc(5px + 5px); row-gap: 10px; }";
-    let source = GAP_SOURCE.replacen(valid, invalid, 1);
-    assert_ne!(source, GAP_SOURCE, "the calc-gap mutation should match");
-
-    let (session, layout) = run(&source);
-    assert_eq!(
-        session.ua_cascade_snapshot().state,
-        crate::session::RuntimeUaCascadeState::Ready,
-        "calc() is valid CSS and must remain a computed-style value"
-    );
-    assert_eq!(layout.state, crate::session::RuntimeLayoutState::Failed);
-    let failure = layout
-        .error
-        .as_ref()
-        .expect("the fixed-px-only profile should reject a math-backed gap");
-    assert_eq!(failure.code, "layout_failed");
-    assert!(
-        failure
-            .property
-            .as_deref()
-            .is_some_and(|property| property.contains("column-gap"))
-    );
-    assert!(
-        layout.completed.is_none(),
-        "a rejected calc gutter must not publish partial frames or paint"
-    );
-}
-
-#[test]
-fn parsed_root_html_intrinsic_grid_rejects_overflowing_gutter_extent_atomically() {
-    let valid = "#both-gap .grid { gap: 10px; }";
-    let invalid = "#both-gap .grid { grid-template-columns: min-content min-content min-content; column-gap: 3.4028235e38px; row-gap: 10px; }";
-    let source = GAP_SOURCE.replacen(valid, invalid, 1);
-    assert_ne!(source, GAP_SOURCE, "the large-gap mutation should match");
-
-    let (session, layout) = run(&source);
-    assert_eq!(
-        session.ua_cascade_snapshot().state,
-        crate::session::RuntimeUaCascadeState::Ready,
-        "finite fixed px gaps are valid computed CSS even when the layout extent is unrepresentable"
-    );
-    assert_eq!(layout.state, crate::session::RuntimeLayoutState::Failed);
-    let failure = layout
-        .error
-        .as_ref()
-        .expect("aggregate gutter overflow should fail closed before publication");
-    assert_eq!(failure.code, "layout_failed");
-    assert!(
-        failure
-            .property
-            .as_deref()
-            .is_some_and(|property| property.contains("column-gap"))
-    );
-    assert!(
-        layout.completed.is_none(),
-        "aggregate gutter overflow must not publish frames or paint"
     );
 }
 
@@ -518,12 +450,6 @@ fn parsed_root_html_intrinsic_grid_rejects_unrepresentable_track_and_gutter_exte
         .as_ref()
         .expect("the unrepresentable track-plus-gutter extent should fail closed");
     assert_eq!(failure.code, "layout_failed");
-    assert!(
-        failure
-            .property
-            .as_deref()
-            .is_some_and(|property| property.contains("column-gap"))
-    );
     assert!(
         layout.completed.is_none(),
         "unrepresentable track-plus-gutter geometry must not publish partial frames or paint"
@@ -580,134 +506,15 @@ fn parsed_root_html_intrinsic_grid_ignores_invalid_negative_gap_declaration() {
 }
 
 #[test]
-fn parsed_root_html_intrinsic_grid_rejects_implicit_tracks_without_partial_publish() {
-    let valid = "#min-content .grid { grid-template-columns: min-content; }";
-    let invalid = "#min-content .grid { grid-template-columns: min-content; grid-auto-rows: 4px; align-content: normal; justify-content: normal; }";
-    let source = SOURCE.replacen(valid, invalid, 1);
-    assert_ne!(
-        source, SOURCE,
-        "the rejection mutation should match the fixture"
-    );
-
-    let (session, layout) = run(&source);
-    assert_eq!(layout.state, crate::session::RuntimeLayoutState::Failed);
-    let failure = layout
-        .error
-        .as_ref()
-        .expect("intrinsic tracks with implicit rows should report a bounded diagnostic");
-    assert_eq!(failure.code, "unsupported_computed_value");
-    assert_eq!(failure.property.as_deref(), Some("grid-auto-rows"));
-    assert!(
-        layout.completed.is_none(),
-        "an unsupported intrinsic composition must not publish partial layout frames or paint"
-    );
-
-    let cascade = session.ua_cascade_snapshot();
-    assert_eq!(cascade.state, crate::session::RuntimeUaCascadeState::Ready);
-    assert!(cascade.error.is_none());
-}
-
-#[test]
-fn parsed_root_html_intrinsic_grid_rejects_axes_gaps_and_box_edges() {
-    let valid = "#min-content .grid { grid-template-columns: min-content; }";
-    let cases = [
-        (
-            "#min-content .grid { grid-template-columns: min-content; height: auto; }",
-            "height",
-            "layout_failed",
-        ),
-        (
-            "#min-content .grid { grid-template-columns: min-content; width: auto; }",
-            "width",
-            "layout_failed",
-        ),
-        (
-            "#min-content .grid { grid-template-columns: min-content; width: 50%; }",
-            "width",
-            "layout_failed",
-        ),
-        (
-            "#min-content .grid { grid-template-columns: min-content; width: 0; }",
-            "width",
-            "layout_failed",
-        ),
-        (
-            "#min-content .grid { grid-template-columns: min-content; height: 0; }",
-            "height",
-            "layout_failed",
-        ),
-        (
-            "#min-content .grid { grid-template-columns: min-content; margin: 1px; }",
-            "margin",
-            "unsupported_computed_value",
-        ),
-        (
-            "#min-content .grid { grid-template-columns: min-content; padding: 1px; }",
-            "padding",
-            "unsupported_computed_value",
-        ),
-        (
-            "#min-content .grid { grid-template-columns: min-content; border-width: 1px; border-style: solid; }",
-            "border",
-            "unsupported_computed_value",
-        ),
-    ];
-
-    for (invalid, property, code) in cases {
-        let source = SOURCE.replacen(valid, invalid, 1);
-        assert_ne!(
-            source, SOURCE,
-            "the {property} mutation should match the fixture"
-        );
-
-        let (session, layout) = run(&source);
-        assert_eq!(layout.state, crate::session::RuntimeLayoutState::Failed);
-        let failure = layout
-            .error
-            .as_ref()
-            .unwrap_or_else(|| panic!("unsupported {property} should report a diagnostic"));
-        assert_eq!(failure.code, code, "{property}: {failure:?}");
-        assert!(failure.property.as_deref().is_some_and(|diagnostic| {
-            diagnostic.contains(property)
-                && (code == "unsupported_computed_value" || diagnostic.contains("Grid container"))
-        }));
-        assert!(
-            layout.completed.is_none(),
-            "unsupported {property} must not publish partial frames or paint"
-        );
-        assert_eq!(
-            session.ua_cascade_snapshot().state,
-            crate::session::RuntimeUaCascadeState::Ready
-        );
-    }
-}
-
-#[test]
-fn parsed_root_html_intrinsic_prefix_does_not_hide_later_track_overflow() {
-    let valid = "#min-content .grid { grid-template-columns: min-content; }";
-    let invalid =
-        "#min-content .grid { grid-template-columns: min-content 100% 3e38px; width: 3e38px; }";
-    let source = SOURCE.replacen(valid, invalid, 1);
-    assert_ne!(
-        source, SOURCE,
-        "the overflow mutation should match the fixture"
-    );
-
-    let (session, layout) = run(&source);
-    assert_eq!(layout.state, crate::session::RuntimeLayoutState::Failed);
-    let failure = layout
-        .error
-        .as_ref()
-        .expect("aggregate explicit track overflow should be diagnosed");
-    assert_eq!(failure.code, "unsupported_computed_value");
-    assert_eq!(failure.property.as_deref(), Some("grid-template-columns"));
-    assert!(
-        layout.completed.is_none(),
-        "an aggregate track overflow must not publish partial layout frames or paint"
-    );
-
-    assert_eq!(
-        session.ua_cascade_snapshot().state,
-        crate::session::RuntimeUaCascadeState::Ready
-    );
+fn parsed_root_html_intrinsic_grid_accepts_a_calc_gap() {
+    let length = "#both-gap .grid { gap: 10px; }";
+    let calc = "#both-gap .grid { gap: calc(5px + 5px) calc(12px - 2px); }";
+    let source = GAP_SOURCE.replacen(length, calc, 1);
+    assert_ne!(source, GAP_SOURCE, "the calc-gap change should match");
+    let frames = |source: &str| {
+        let (_, layout) = run(source);
+        let completed = layout.completed.expect("layout should complete");
+        Arc::clone(&completed.frames)
+    };
+    assert_eq!(frames(&source), frames(GAP_SOURCE));
 }

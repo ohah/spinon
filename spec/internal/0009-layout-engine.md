@@ -104,7 +104,7 @@ C14.3 내부 candidate는 보이는 연결 HTML namespace `img` leaf의 intrinsi
 - [블록과 이미지를 담은 상자](0081-c04-12-root-html-default-runtime.md#블록과-이미지를-담은-상자의-내재-크기)는 먼저 자식의 최소·최대 너비로 자신의 너비를 정합니다. 그 너비를 기준으로 자식의 백분율을 다시 해석한 뒤 줄과 높이를 계산합니다. 블록의 `fit-content`는 최대 너비가 남은 폭에 들어가면 최대 너비를, 아니면 최소 너비와 남은 폭 중 큰 값을 사용합니다.
 - 세로 Flex에서는 `min-content`와 `max-content` 너비를 구한 다음 높이를 측정합니다. 이 너비는 부모보다 넓을 수 있고 늘림 정렬로 바뀌지 않습니다. 최소·최대 너비 제한과 안쪽 여백, 테두리를 함께 반영합니다.
 - 블록 안 이미지의 최소 너비를 구할 때 부모 너비를 모르면 백분율로 정한 너비와 최대 너비를 0에서 계산합니다. 최대 너비를 구할 때는 백분율 너비를 자동 크기로 다루고 백분율 최대 너비를 적용하지 않습니다. 레이아웃이 축의 크기를 이미 정했으면 CSS 백분율을 다시 해석하지 않습니다. [규격의 이미지 최소 너비 규칙](https://www.w3.org/TR/css-sizing-3/#replaced-percentage-min-contribution)과 [비교 결과](evidence/block-intrinsic-size/README.md)를 참고합니다.
-- 내용을 확인하는 단계에서 자체 크기를 가진 입력 요소와 매체 요소, 안쪽 Grid의 백분율 이미지를 찾으면 `UnsupportedIntrinsicSizing`을 반환합니다. 근삿값이나 이전 화면으로 대신하지 않습니다.
+- 내용을 확인하는 단계에서 자체 크기를 가진 입력 요소와 매체 요소를 찾으면 `UnsupportedIntrinsicSizing`을 반환합니다. 근삿값이나 이전 화면으로 대신하지 않습니다.
 
 ### 버튼 내용의 정렬
 
@@ -132,14 +132,28 @@ C14.3 내부 candidate는 보이는 연결 HTML namespace `img` leaf의 intrinsi
 ### 자동 여백과 백분율 여백
 
 - [블록 자식의 자동 여백](0081-c04-12-root-html-default-runtime.md#자동-여백과-백분율-여백)은 기본 HTML 화면에서도 `spinon-style-to-layout`이 `auto` 그대로 넘기고 Taffy가 남은 너비를 나눕니다.
-- 부모가 블록이나 Flex이면 여백과 안쪽 여백의 백분율에 정해진 기준 너비가 없어도 됩니다. 너비를 재는 동안에는 백분율을 0으로 계산하고, 최종 배치에서 부모의 너비로 다시 계산합니다. `calc()`에 더한 길이는 두 단계에 모두 들어갑니다.
-- Grid 항목과 절대 위치 상자는 기준 너비를 모르면 지금처럼 `IndefinitePercentageBasis`를 반환합니다. Grid는 여백을 더해 트랙의 크기를 정하므로 같은 방식으로 다시 계산할 수 없습니다.
+- 부모가 블록, Flex나 일반 Grid이면 여백과 안쪽 여백의 백분율에 정해진 기준 너비가 없어도 됩니다. 너비를 재는 동안에는 백분율을 0으로 계산하고, 최종 배치에서 부모의 너비로 다시 계산합니다. `calc()`에 더한 길이는 두 단계에 모두 들어갑니다.
+- 고정 픽스처 프로필의 Grid 항목과 절대 위치 상자는 기준 너비를 모르면 `IndefinitePercentageBasis`를 반환합니다.
 - 백분율 안쪽 여백은 너비를 소수로 만듭니다. 문단을 잰 너비와 최종 너비의 차이가 1/64 CSS px보다 작으면 같은 너비로 보고 잰 결과를 사용합니다. 차이가 그 이상이면 전처럼 `TextLayoutWidthMismatch`를 반환합니다.
 - 이미지는 부모의 너비로 안쪽 여백을 px로 바꾼 뒤 크기와 비율을 계산합니다.
 
+### 기본 HTML의 Grid
+
+- 기본 HTML의 모든 Grid는 `GridPlacementMode::Css`를 씁니다. `spinon-style-to-layout`이 트랙 목록, 줄 이름, 영역, 자동 배치 값을 계산값 그대로 옮기고 vendored Taffy가 배치와 크기를 정합니다. [표시 규칙](0081-c04-12-root-html-default-runtime.md#기본-html의-grid-배치)은 만드는 사람을 위한 문서에 있습니다. 나머지 `GridPlacementMode`와 트랙 추적 기록은 고정 픽스처만 사용합니다.
+- 열을 먼저 정하고 행을 정합니다. 최소와 최대가 같은 길이인 행만 열을 정할 때 이미 높이를 압니다. 높이에 따라 너비가 달라지는 항목이 있으면 열과 행을 한 번 더 계산합니다. 규격과 다른 Chrome 159의 결과가 있으면 Chrome을 따릅니다. [Taffy 수정 목록](../../vendor/taffy/PATCHES.md)에 규칙별로 정리했습니다.
+- 엔진에 넘기기 전에 문서 흐름에서 빠진 항목이 없는지, 한 축의 줄이 10,000개를 넘지 않는지 검사합니다. 자동 반복이 있으면 반복 횟수가 정해진 뒤에 줄의 수를 다시 셉니다. 한도를 넘으면 `GridTrackLimitExceeded`, 빠진 항목이 있으면 `UnsupportedGridPositionedItem`을 반환합니다.
+- 크기를 잰 결과는 상자마다 저장해 다시 씁니다. 크기를 재는 방식이나 부모의 크기가 다르면 다른 결과로 취급합니다. 같은 상자를 깊이 겹쳐도 계산 횟수는 깊이에 비례합니다. 비율이 있는 Grid를 서로 겹치면 단계마다 두세 배로 늘어나며 Chrome 159도 같습니다.
+- 재귀하는 함수는 자식을 배치하는 동안 필요한 값만 스택에 둡니다. 개발 빌드에서도 자동 크기 Grid 1,024단계를 8 MiB 스택에서 배치합니다.
+
+### 기본 HTML 상자의 비율
+
+- `LayoutStyle.preferred_ratio`는 이미지가 아닌 상자의 비율입니다. 비율이 적용되는 상자가 내용 상자인지 `is_content_box`로 구분합니다. 이미지의 비율은 계속 `aspect_ratio`에 있습니다. 0 이하이거나 유한하지 않은 비율이면 `InvalidStyle`을 반환합니다.
+- 너비가 정해지면 높이를, 높이만 정해지면 너비를 비율로 구합니다. 두 방향 모두 1/64 CSS px 단위로 버립니다. 최소·최대 크기도 같은 방법으로 반대쪽 축에 옮깁니다.
+- 비율로 구한 높이는 자식의 백분율 높이와 Grid의 행, Flex의 줄을 정하는 기준입니다. 내용이 더 높아 상자가 늘어나도 자식의 백분율 높이는 늘어나기 전 높이로 계산합니다. [상자의 비율](0081-c04-12-root-html-default-runtime.md#상자의-비율)에서 결과를 확인할 수 있습니다.
+
 ### 겹친 상자의 순서
 
-- `LayoutOutput.flex_paint_order`는 Flex 항목을 그리는 순서입니다. 같은 컨테이너에서 값이 큰 항목이 위에 보입니다. `order`와 역방향 축, `wrap-reverse`를 반영하며 다른 컨테이너의 항목과 비교할 수는 없습니다.
+- `LayoutOutput.flex_paint_order`는 Flex와 Grid 항목을 그리는 순서입니다. 같은 컨테이너에서 값이 큰 항목이 위에 보입니다. `order`와 역방향 축, `wrap-reverse`를 반영하며 다른 컨테이너의 항목과 비교할 수는 없습니다.
 - `LayoutTextFlowSegment.beside_block`은 형제 블록 때문에 글자를 이름 없는 블록으로 감쌌는지 나타냅니다. 글자만 있는 버튼도 `text_flow_layouts`를 사용하지만 이 값은 `false`입니다.
 - `spinon-style-to-render`의 `root_html_paint_steps`가 두 값과 문서 순서로 상자와 내용의 순서를 정합니다. [그리는 순서와 입력](0081-c04-12-root-html-default-runtime.md#그리는-순서와-입력)에서 결과를 확인할 수 있습니다.
 
@@ -184,6 +198,7 @@ let layout = TaffyLayoutEngine.compute_with_root_html_images(
 | 입력 ID·연결 그래프가 잘못됨 | 해당 `MissingRoot`, `DuplicateNode`, `MissingChild`, `DuplicateChild`, `RootHasParent`, `MultipleParents`, `DetachedNode`, `Cycle`, `UnreachableNode` |
 | 루트 크기가 viewport와 다름 | `RootSizeMismatch` |
 | 유한하지 않은 길이·간격·grow 또는 음수 padding·gap·grow·shrink | `InvalidStyle` |
+| 일반 Grid의 한 축에 줄이 10,000개를 넘거나 문서 흐름에서 빠진 항목이 있음 | `GridTrackLimitExceeded`, `UnsupportedGridPositionedItem` |
 | Taffy가 오류를 반환하거나 계산 중 panic | `Taffy`, `TaffyPanicked` |
 | 계산 프레임 누락 또는 NaN·무한대 | `MissingComputedLayout`, `NonFiniteFrame` |
 

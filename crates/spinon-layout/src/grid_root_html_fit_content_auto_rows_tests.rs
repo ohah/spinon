@@ -108,7 +108,7 @@ fn input_with_cap(cap: GridTrackLengthPercentage, min_height: f32) -> LayoutInpu
                 rows: vec![GridTrackSize::LengthPx(10.0)],
                 auto_flow: GridAutoFlow::Row,
                 auto_rows: GridAutoRows::TrackList(vec![GridTrackSize::FitContent(cap)]),
-                placement_mode: GridPlacementMode::RootHtmlFitContentAutoRowsV1,
+                placement_mode: GridPlacementMode::Css,
                 track_sizing_trace_enabled: true,
                 ..GridContainerInput::default()
             },
@@ -178,16 +178,6 @@ fn hidden_siblings_do_not_shift_fit_content_minimum_checks() {
         let frame = &output.frames[&node];
         assert_eq!((frame.width, frame.height), (0.0, 0.0));
     }
-
-    // 항목별 제약 검사에 앞서 컨테이너가 허용하지 않는 조합을 거부합니다.
-    scene.nodes[3].style.min_height = LayoutDimension::Fixed(28.0);
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&scene),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle {
-            node,
-            property: "C11.4 fit-content implicit row list item profile",
-        }) if node == scene.root
-    ));
 }
 
 #[test]
@@ -228,143 +218,6 @@ fn root_html_fit_content_implicit_row_matches_cap_max_content_and_minimum_oracle
             close(frame.width, 40.0, "frame width");
             close(frame.height, expected_height, "frame height");
         }
-    }
-}
-
-#[test]
-fn root_html_fit_content_implicit_row_rejects_out_of_profile_inputs() {
-    for cap in [-1.0, f32::NAN, f32::INFINITY] {
-        let mut invalid_cap = input(24.0, 0.0);
-        invalid_cap
-            .grid_containers
-            .get_mut(&id(1))
-            .unwrap()
-            .auto_rows = GridAutoRows::TrackList(vec![GridTrackSize::FitContent(
-            GridTrackLengthPercentage::LengthPx(cap),
-        )]);
-        assert!(matches!(
-            TaffyLayoutEngine.compute(&invalid_cap),
-            Err(crate::LayoutError::UnsupportedGridAutoRows { node, .. }) if node == id(1)
-        ));
-    }
-
-    for cap in [-0.01, f32::NAN, f32::INFINITY] {
-        let percentage_cap = input_with_cap(GridTrackLengthPercentage::Percentage(cap), 0.0);
-        assert!(matches!(
-            TaffyLayoutEngine.compute(&percentage_cap),
-            Err(crate::LayoutError::UnsupportedGridAutoRows { node, .. }) if node == id(1)
-        ));
-    }
-
-    for tracks in [
-        Vec::new(),
-        vec![
-            GridTrackSize::LengthPx(12.0),
-            GridTrackSize::Percentage(0.1),
-        ],
-        vec![
-            GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(0.2)),
-            GridTrackSize::LengthPx(-1.0),
-        ],
-        vec![
-            GridTrackSize::FitContent(GridTrackLengthPercentage::Percentage(0.2)),
-            GridTrackSize::Percentage(f32::NAN),
-        ],
-    ] {
-        let mut invalid_list = input(24.0, 0.0);
-        invalid_list
-            .grid_containers
-            .get_mut(&id(1))
-            .unwrap()
-            .auto_rows = GridAutoRows::TrackList(tracks);
-        assert!(matches!(
-            TaffyLayoutEngine.compute(&invalid_list),
-            Err(crate::LayoutError::UnsupportedGridAutoRows { node, .. }) if node == id(1)
-        ));
-    }
-
-    let mut nonzero_gap = input(24.0, 0.0);
-    nonzero_gap.nodes[0].style.gap.row = LayoutLengthPercentage::LengthPx(1.0);
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&nonzero_gap),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle { node, .. }) if node == id(1)
-    ));
-
-    let mut mixed_rows = input(24.0, 0.0);
-    mixed_rows
-        .grid_containers
-        .get_mut(&id(1))
-        .unwrap()
-        .auto_rows = GridAutoRows::TrackList(vec![
-        GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(24.0)),
-        GridTrackSize::MinContent,
-        GridTrackSize::LengthPx(8.0),
-    ]);
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&mixed_rows),
-        Err(crate::LayoutError::UnsupportedGridAutoRows { node, .. }) if node == id(1)
-    ));
-
-    let mut oversized_list = input(24.0, 0.0);
-    let mut tracks = vec![GridTrackSize::LengthPx(1.0); crate::GRID_MAX_TRACKS + 1];
-    tracks[0] = GridTrackSize::FitContent(GridTrackLengthPercentage::LengthPx(24.0));
-    oversized_list
-        .grid_containers
-        .get_mut(&id(1))
-        .unwrap()
-        .auto_rows = GridAutoRows::TrackList(tracks);
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&oversized_list),
-        Err(crate::LayoutError::UnsupportedGridAutoRows { node, .. }) if node == id(1)
-    ));
-
-    let mut wrong_flow = input(24.0, 0.0);
-    wrong_flow
-        .grid_containers
-        .get_mut(&id(1))
-        .unwrap()
-        .auto_flow = GridAutoFlow::Column;
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&wrong_flow),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle { node, .. }) if node == id(1)
-    ));
-
-    let mut placed_item = input(24.0, 0.0);
-    placed_item.grid_items.insert(
-        id(3),
-        crate::GridItemInput {
-            row_start: crate::GridPlacementInput::Line(2),
-            row_end: crate::GridPlacementInput::Line(3),
-            column_start: crate::GridPlacementInput::Line(1),
-            column_end: crate::GridPlacementInput::Line(2),
-        },
-    );
-    assert!(matches!(
-        TaffyLayoutEngine.compute(&placed_item),
-        Err(crate::LayoutError::UnsupportedGridContainerStyle { node, .. }) if node == id(1)
-    ));
-}
-
-#[test]
-fn root_html_fit_content_auto_rows_validate_raw_line_name_groups() {
-    let mut canonical = input(24.0, 0.0);
-    let container = canonical.grid_containers.get_mut(&id(1)).unwrap();
-    container.columns_line_names = vec![Vec::new(), Vec::new()];
-    container.rows_line_names = vec![Vec::new(), Vec::new()];
-    assert!(TaffyLayoutEngine.compute(&canonical).is_ok());
-
-    for column_axis in [true, false] {
-        let mut malformed = input(24.0, 0.0);
-        let container = malformed.grid_containers.get_mut(&id(1)).unwrap();
-        if column_axis {
-            container.columns_line_names = vec![Vec::new(), vec![String::new()]];
-        } else {
-            container.rows_line_names = vec![Vec::new(), vec![String::new()]];
-        }
-        assert!(matches!(
-            TaffyLayoutEngine.compute(&malformed),
-            Err(crate::LayoutError::UnsupportedGridContainerStyle { node, .. }) if node == id(1)
-        ));
     }
 }
 

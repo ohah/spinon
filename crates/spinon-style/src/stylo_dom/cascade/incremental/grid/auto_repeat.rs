@@ -1,6 +1,6 @@
 use spinon_core::NodeId;
 use style::{
-    values::computed::{TrackList, TrackSize},
+    values::computed::TrackList,
     values::generics::grid::{RepeatCount, TrackListValue},
 };
 
@@ -13,8 +13,7 @@ use super::{
     MAX_COMPUTED_GRID_TRACKS, add_line_name_budget, auto_repeat_track_has_supported_fixed_size,
     copy_computed_line_name_groups, fail_integer_repeat_reservation_if_requested,
     line_name_groups_metadata_bytes, reserve_computed_tracks, reserve_integer_repeat_string,
-    reserve_integer_repeat_vec, track_size, track_size_is_valid,
-    track_size_with_root_html_bounded_minmax, unsupported_grid_value,
+    reserve_integer_repeat_vec, track_size, track_size_is_valid, unsupported_grid_value,
 };
 
 #[derive(Clone, Copy)]
@@ -27,8 +26,7 @@ struct FixedRepeatGroup {
 pub(super) struct AutoRepeatTrackOptions {
     pub(super) allow_intrinsic_tracks: bool,
     pub(super) allow_auto_repeat: bool,
-    pub(super) allow_root_html_auto_repeat: bool,
-    pub(super) allow_root_html_bounded_minmax_tracks: bool,
+    pub(super) allow_mixed_repeats: bool,
 }
 
 pub(super) fn computed_auto_repeat_tracks(
@@ -41,12 +39,14 @@ pub(super) fn computed_auto_repeat_tracks(
     let AutoRepeatTrackOptions {
         allow_intrinsic_tracks,
         allow_auto_repeat,
-        allow_root_html_auto_repeat,
-        allow_root_html_bounded_minmax_tracks,
+        allow_mixed_repeats,
     } = options;
+    let track_is_supported = |track: &ComputedCssGridTrackSize| {
+        allow_mixed_repeats || fixed_repeat_track_is_supported(track)
+    };
     let has_valid_outer_line_names =
         list.values.len().checked_add(1) == Some(list.line_names.len());
-    if (!allow_auto_repeat && !allow_root_html_auto_repeat) || !has_valid_outer_line_names {
+    if !allow_auto_repeat || !has_valid_outer_line_names {
         return Err(unsupported_grid_value(node, property, serialized));
     }
     if list.values.len() > MAX_COMPUTED_GRID_TRACKS {
@@ -97,28 +97,10 @@ pub(super) fn computed_auto_repeat_tracks(
     if auto_repeat.track_sizes.is_empty()
         || auto_repeat.track_sizes.len() > MAX_COMPUTED_GRID_TRACKS
         || auto_repeat.track_sizes.len().checked_add(1) != Some(auto_repeat.line_names.len())
-        || (!allow_intrinsic_tracks && !allow_root_html_auto_repeat)
+        || !allow_intrinsic_tracks
     {
         return Err(unsupported_grid_value(node, property, serialized));
     }
-    if allow_root_html_auto_repeat
-        && (list.values.len() != 1
-            || fixed_repeat_group_count != 0
-            || !(1..=2).contains(&auto_repeat.track_sizes.len())
-            || list.line_names.iter().any(|group| !group.is_empty())
-            || auto_repeat.line_names.iter().any(|group| !group.is_empty()))
-    {
-        return Err(unsupported_grid_value(node, property, serialized));
-    }
-    if allow_root_html_auto_repeat
-        && auto_repeat
-            .track_sizes
-            .iter()
-            .any(|size| !root_html_auto_repeat_track(size, allow_root_html_bounded_minmax_tracks))
-    {
-        return Err(unsupported_grid_value(node, property, serialized));
-    }
-
     let mut fixed_repeats = Vec::<Option<FixedRepeatGroup>>::new();
     if fixed_repeat_group_count > 0 {
         reserve_integer_repeat_vec(
@@ -141,12 +123,12 @@ pub(super) fn computed_auto_repeat_tracks(
                 .filter(|count| *count > 0)
                 .ok_or_else(|| unsupported_grid_value(node, property, serialized))?;
             if repeat.track_sizes.is_empty()
-                || repeat.track_sizes.len() > 2
+                || (repeat.track_sizes.len() > 2 && !allow_mixed_repeats)
                 || repeat.track_sizes.len().checked_add(1) != Some(repeat.line_names.len())
                 || repeat.track_sizes.iter().any(|size| {
                     !track_size(size, allow_intrinsic_tracks)
                         .as_ref()
-                        .is_some_and(fixed_repeat_track_is_supported)
+                        .is_some_and(track_is_supported)
                 })
             {
                 return Err(unsupported_grid_value(node, property, serialized));
@@ -252,16 +234,10 @@ pub(super) fn computed_auto_repeat_tracks(
             TrackListValue::TrackRepeat(repeat) if index == auto_repeat_index => {
                 auto_repeat_start = Some(tracks.len());
                 for size in repeat.track_sizes.iter() {
-                    let track = auto_repeat_track_size(
-                        size,
-                        property,
-                        allow_intrinsic_tracks,
-                        allow_root_html_auto_repeat,
-                        allow_root_html_bounded_minmax_tracks,
-                    )
-                    .filter(track_size_is_valid)
-                    .ok_or_else(|| unsupported_grid_value(node, property, serialized))?;
-                    if !auto_repeat_track_has_supported_fixed_size(&track) {
+                    let track = track_size(size, allow_intrinsic_tracks)
+                        .filter(track_size_is_valid)
+                        .ok_or_else(|| unsupported_grid_value(node, property, serialized))?;
+                    if !allow_mixed_repeats && !auto_repeat_track_has_supported_fixed_size(&track) {
                         return Err(unsupported_grid_value(node, property, serialized));
                     }
                     tracks.push(track);
@@ -275,7 +251,7 @@ pub(super) fn computed_auto_repeat_tracks(
                 for _ in 0..group.count {
                     for size in repeat.track_sizes.iter() {
                         let track = track_size(size, allow_intrinsic_tracks)
-                            .filter(fixed_repeat_track_is_supported)
+                            .filter(track_is_supported)
                             .ok_or_else(|| unsupported_grid_value(node, property, serialized))?;
                         if is_fixed_repeat_minmax_flex(&track) {
                             fixed_repeat_minmax_track_indices.push(tracks.len());
@@ -339,47 +315,6 @@ pub(super) fn computed_auto_repeat_tracks(
         single_bounded_fixed_repeat: false,
         single_bounded_auto_repeat,
     })
-}
-
-fn auto_repeat_track_size(
-    size: &TrackSize,
-    property: &'static str,
-    allow_intrinsic_tracks: bool,
-    allow_root_html_auto_repeat: bool,
-    allow_root_html_bounded_minmax_tracks: bool,
-) -> Option<ComputedCssGridTrackSize> {
-    if allow_root_html_auto_repeat {
-        track_size_with_root_html_bounded_minmax(
-            size,
-            property,
-            false,
-            false,
-            allow_root_html_bounded_minmax_tracks,
-            false,
-        )
-    } else {
-        track_size(size, allow_intrinsic_tracks)
-    }
-}
-
-fn root_html_auto_repeat_track(
-    size: &TrackSize,
-    allow_root_html_bounded_minmax_tracks: bool,
-) -> bool {
-    matches!(
-        auto_repeat_track_size(
-            size,
-            "grid-template-columns",
-            false,
-            true,
-            allow_root_html_bounded_minmax_tracks,
-        ),
-        Some(ComputedCssGridTrackSize::MinMax {
-            min: ComputedCssGridTrackBreadth::LengthPx(minimum)
-                | ComputedCssGridTrackBreadth::Percentage(minimum),
-            max: ComputedCssGridTrackBreadth::Fraction(1.0),
-        }) if minimum.is_finite() && minimum >= 0.0
-    )
 }
 
 fn fixed_repeat_track_is_supported(track: &ComputedCssGridTrackSize) -> bool {

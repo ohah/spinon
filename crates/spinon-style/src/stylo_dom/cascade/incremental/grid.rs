@@ -38,21 +38,23 @@ struct ComputedGridTracks {
 pub(super) struct GridLayoutProfileOptions {
     pub(super) allow_integer_repeat: bool,
     pub(super) allow_intrinsic_tracks: bool,
-    pub(super) allow_root_html_intrinsic_tracks: bool,
-    pub(super) allow_root_html_single_auto_row: bool,
-    pub(super) allow_root_html_bounded_minmax_tracks: bool,
-    pub(super) allow_root_html_fit_content_tracks: bool,
     pub(super) allow_auto_repeat: bool,
-    pub(super) allow_root_html_auto_repeat: bool,
     pub(super) allow_fixed_auto_track_lists: bool,
-    pub(super) allow_root_html_fixed_auto_row_lists: bool,
-    pub(super) allow_root_html_fixed_auto_column_lists: bool,
-    pub(super) allow_root_html_percentage_auto_row_lists: bool,
-    pub(super) allow_root_html_fraction_auto_row_lists: bool,
-    pub(super) allow_root_html_calc_auto_row_tracks: bool,
-    pub(super) allow_root_html_percentage_auto_column_lists: bool,
-    pub(super) allow_root_html_calc_auto_column_tracks: bool,
     pub(super) allow_template_areas: bool,
+    /// 자동 반복과 정수 반복을 함께 쓴 트랙 목록도 그대로 옮긴다.
+    pub(super) allow_mixed_repeats: bool,
+}
+
+impl GridLayoutProfileOptions {
+    /// CSS Grid의 트랙 목록을 계산값 그대로 옮긴다.
+    pub(super) const CSS: Self = Self {
+        allow_integer_repeat: true,
+        allow_intrinsic_tracks: true,
+        allow_auto_repeat: true,
+        allow_fixed_auto_track_lists: true,
+        allow_template_areas: true,
+        allow_mixed_repeats: true,
+    };
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -104,21 +106,10 @@ pub(super) fn computed_grid_layout(
     let GridLayoutProfileOptions {
         allow_integer_repeat,
         allow_intrinsic_tracks,
-        allow_root_html_intrinsic_tracks,
-        allow_root_html_single_auto_row,
-        allow_root_html_bounded_minmax_tracks,
-        allow_root_html_fit_content_tracks,
         allow_auto_repeat,
-        allow_root_html_auto_repeat,
         allow_fixed_auto_track_lists,
-        allow_root_html_fixed_auto_row_lists,
-        allow_root_html_fixed_auto_column_lists,
-        allow_root_html_percentage_auto_row_lists,
-        allow_root_html_fraction_auto_row_lists,
-        allow_root_html_calc_auto_row_tracks,
-        allow_root_html_percentage_auto_column_lists,
-        allow_root_html_calc_auto_column_tracks,
         allow_template_areas,
+        allow_mixed_repeats,
     } = options;
     let template_areas = if allow_template_areas {
         super::grid_areas::computed_grid_template_areas(
@@ -147,11 +138,8 @@ pub(super) fn computed_grid_layout(
         GridTrackComputeOptions {
             allow_integer_repeat,
             allow_intrinsic_tracks,
-            allow_root_html_intrinsic_tracks,
-            allow_root_html_bounded_minmax_tracks,
-            allow_root_html_fit_content_tracks,
             allow_auto_repeat,
-            allow_root_html_auto_repeat,
+            allow_mixed_repeats,
             allow_empty_tracks: template_areas.is_some()
                 && allow_integer_repeat
                 && !allow_intrinsic_tracks,
@@ -172,14 +160,9 @@ pub(super) fn computed_grid_layout(
         rows_value,
         GridTrackComputeOptions {
             allow_integer_repeat,
-            allow_intrinsic_tracks: allow_intrinsic_tracks
-                || (allow_root_html_single_auto_row && rows_value == "auto"),
-            allow_root_html_intrinsic_tracks: allow_root_html_intrinsic_tracks
-                && !(allow_root_html_single_auto_row && rows_value == "auto"),
-            allow_root_html_bounded_minmax_tracks,
-            allow_root_html_fit_content_tracks,
+            allow_intrinsic_tracks,
             allow_auto_repeat,
-            allow_root_html_auto_repeat,
+            allow_mixed_repeats,
             allow_empty_tracks: template_areas.is_some()
                 && allow_integer_repeat
                 && !allow_intrinsic_tracks,
@@ -188,7 +171,7 @@ pub(super) fn computed_grid_layout(
     let has_cross_axis_fixed_and_auto_repeat = (columns_has_fixed_repeat
         && rows_auto_repeat.is_some())
         || (rows_has_fixed_repeat && columns_auto_repeat.is_some());
-    if has_cross_axis_fixed_and_auto_repeat {
+    if has_cross_axis_fixed_and_auto_repeat && !allow_mixed_repeats {
         let bounded_cross_axis_combination = template_areas.is_some()
             && ((columns_auto_repeat.is_none()
                 && columns_fixed_repeat_group_count == 1
@@ -225,8 +208,7 @@ pub(super) fn computed_grid_layout(
     let allow_template_area_track_sizing =
         template_areas.is_some() && allow_fixed_auto_track_lists && !allow_intrinsic_tracks;
     let allow_typed_auto_track_sizes = allow_intrinsic_tracks || allow_template_area_track_sizing;
-    let allow_typed_auto_row_track_sizes =
-        allow_typed_auto_track_sizes || allow_root_html_intrinsic_tracks;
+    let allow_typed_auto_row_track_sizes = allow_typed_auto_track_sizes;
     let flow = computed.clone_grid_auto_flow();
     let auto_flow = match (
         flow.contains(GridAutoFlow::COLUMN),
@@ -243,11 +225,8 @@ pub(super) fn computed_grid_layout(
         property_value(properties, "grid-auto-rows"),
         ComputedGridAutoTrackListOptions {
             allow_typed_track_sizes: allow_typed_auto_row_track_sizes,
-            allow_fixed_track_lists: allow_fixed_auto_track_lists
-                || allow_root_html_fixed_auto_row_lists,
-            allow_percentage_track_lists: allow_root_html_percentage_auto_row_lists,
-            allow_fraction_track_lists: allow_root_html_fraction_auto_row_lists,
-            allow_calc_track_lists: allow_intrinsic_tracks || allow_root_html_calc_auto_row_tracks,
+            allow_fixed_track_lists: allow_fixed_auto_track_lists,
+            allow_calc_track_lists: allow_intrinsic_tracks,
             reservation_site: IntegerRepeatReservationSite::AutoRows,
         },
     )?;
@@ -257,15 +236,8 @@ pub(super) fn computed_grid_layout(
         property_value(properties, "grid-auto-columns"),
         ComputedGridAutoTrackListOptions {
             allow_typed_track_sizes: allow_typed_auto_track_sizes,
-            allow_fixed_track_lists: allow_fixed_auto_track_lists
-                || allow_root_html_fixed_auto_column_lists,
-            allow_percentage_track_lists: allow_root_html_percentage_auto_column_lists
-                && auto_flow == ComputedCssGridAutoFlow::Column,
-            allow_fraction_track_lists: allow_root_html_fixed_auto_column_lists
-                && auto_flow == ComputedCssGridAutoFlow::Column,
-            allow_calc_track_lists: allow_intrinsic_tracks
-                || (allow_root_html_calc_auto_column_tracks
-                    && auto_flow == ComputedCssGridAutoFlow::Column),
+            allow_fixed_track_lists: allow_fixed_auto_track_lists,
+            allow_calc_track_lists: allow_intrinsic_tracks,
             reservation_site: IntegerRepeatReservationSite::AutoColumns,
         },
     )?;
@@ -273,8 +245,6 @@ pub(super) fn computed_grid_layout(
     Ok(ComputedCssGridLayout {
         columns,
         rows,
-        columns_fixed_repeat_group_count,
-        rows_fixed_repeat_group_count,
         columns_auto_repeat,
         rows_auto_repeat,
         columns_line_names,
@@ -340,8 +310,6 @@ enum ComputedGridAutoTrackValue {
 struct ComputedGridAutoTrackListOptions {
     allow_typed_track_sizes: bool,
     allow_fixed_track_lists: bool,
-    allow_percentage_track_lists: bool,
-    allow_fraction_track_lists: bool,
     allow_calc_track_lists: bool,
     reservation_site: IntegerRepeatReservationSite,
 }
@@ -356,8 +324,6 @@ fn computed_grid_auto_track_list(
     let ComputedGridAutoTrackListOptions {
         allow_typed_track_sizes,
         allow_fixed_track_lists,
-        allow_percentage_track_lists,
-        allow_fraction_track_lists,
         allow_calc_track_lists,
         reservation_site,
     } = options;
@@ -388,39 +354,6 @@ fn computed_grid_auto_track_list(
                 {
                     ComputedGridAutoTrackValue::LengthPx(pixels)
                 }
-                Some(ComputedCssGridTrackSize::Percentage(percentage))
-                    if allow_percentage_track_lists
-                        && percentage.is_finite()
-                        && percentage >= 0.0 =>
-                {
-                    let mut tracks = Vec::new();
-                    reserve_computed_tracks(&mut tracks, 1, node, property, |tracks, count| {
-                        fail_integer_repeat_reservation_if_requested(reservation_site)?;
-                        tracks.try_reserve_exact(count).map_err(|_| ())
-                    })?;
-                    tracks.push(ComputedCssGridTrackSize::Percentage(percentage));
-                    ComputedGridAutoTrackValue::TrackList(tracks)
-                }
-                Some(ComputedCssGridTrackSize::Fraction(factor))
-                    if allow_fraction_track_lists && factor.is_finite() && factor >= 0.0 =>
-                {
-                    let mut tracks = Vec::new();
-                    reserve_computed_tracks(&mut tracks, 1, node, property, |tracks, count| {
-                        fail_integer_repeat_reservation_if_requested(reservation_site)?;
-                        tracks.try_reserve_exact(count).map_err(|_| ())
-                    })?;
-                    tracks.push(ComputedCssGridTrackSize::Fraction(factor));
-                    ComputedGridAutoTrackValue::TrackList(tracks)
-                }
-                Some(ComputedCssGridTrackSize::Calc(track)) if allow_calc_track_lists => {
-                    let mut tracks = Vec::new();
-                    reserve_computed_tracks(&mut tracks, 1, node, property, |tracks, count| {
-                        fail_integer_repeat_reservation_if_requested(reservation_site)?;
-                        tracks.try_reserve_exact(count).map_err(|_| ())
-                    })?;
-                    tracks.push(ComputedCssGridTrackSize::Calc(track));
-                    ComputedGridAutoTrackValue::TrackList(tracks)
-                }
                 _ => ComputedGridAutoTrackValue::Unsupported(serialized.to_owned()),
             });
         }
@@ -447,21 +380,6 @@ fn computed_grid_auto_track_list(
                     if pixels.is_finite() && pixels >= 0.0 =>
                 {
                     tracks.push(ComputedCssGridTrackSize::LengthPx(pixels))
-                }
-                ComputedCssGridTrackSize::Percentage(percentage)
-                    if allow_percentage_track_lists
-                        && percentage.is_finite()
-                        && percentage >= 0.0 =>
-                {
-                    tracks.push(ComputedCssGridTrackSize::Percentage(percentage));
-                }
-                ComputedCssGridTrackSize::Fraction(factor)
-                    if allow_fraction_track_lists && factor.is_finite() && factor >= 0.0 =>
-                {
-                    tracks.push(ComputedCssGridTrackSize::Fraction(factor));
-                }
-                ComputedCssGridTrackSize::Calc(_) if allow_calc_track_lists => {
-                    tracks.push(track);
                 }
                 _ => {
                     return Ok(ComputedGridAutoTrackValue::Unsupported(
@@ -579,11 +497,8 @@ fn computed_grid_placement(
 struct GridTrackComputeOptions {
     allow_integer_repeat: bool,
     allow_intrinsic_tracks: bool,
-    allow_root_html_intrinsic_tracks: bool,
-    allow_root_html_bounded_minmax_tracks: bool,
-    allow_root_html_fit_content_tracks: bool,
     allow_auto_repeat: bool,
-    allow_root_html_auto_repeat: bool,
+    allow_mixed_repeats: bool,
     allow_empty_tracks: bool,
 }
 
@@ -645,9 +560,7 @@ fn computed_grid_tracks(
             auto_repeat::AutoRepeatTrackOptions {
                 allow_intrinsic_tracks: options.allow_intrinsic_tracks,
                 allow_auto_repeat: options.allow_auto_repeat,
-                allow_root_html_auto_repeat: options.allow_root_html_auto_repeat,
-                allow_root_html_bounded_minmax_tracks: options
-                    .allow_root_html_bounded_minmax_tracks,
+                allow_mixed_repeats: options.allow_mixed_repeats,
             },
         );
     }
@@ -675,15 +588,8 @@ fn computed_grid_tracks(
                 return Err(unsupported_grid_value(node, property, serialized));
             };
             tracks.push(
-                track_size_with_root_html_bounded_minmax(
-                    size,
-                    property,
-                    options.allow_intrinsic_tracks,
-                    options.allow_root_html_intrinsic_tracks,
-                    options.allow_root_html_bounded_minmax_tracks,
-                    options.allow_root_html_fit_content_tracks,
-                )
-                .ok_or_else(|| unsupported_grid_value(node, property, serialized))?,
+                track_size(size, options.allow_intrinsic_tracks)
+                    .ok_or_else(|| unsupported_grid_value(node, property, serialized))?,
             );
         }
         return Ok(ComputedGridTracks {
@@ -708,14 +614,8 @@ fn computed_grid_tracks(
             )
         })
         .count();
-    let single_bounded_fixed_repeat = single_bounded_fixed_repeat(
-        &list,
-        property,
-        options.allow_intrinsic_tracks,
-        options.allow_root_html_intrinsic_tracks,
-        options.allow_root_html_bounded_minmax_tracks,
-        options.allow_root_html_fit_content_tracks,
-    );
+    let single_bounded_fixed_repeat =
+        single_bounded_fixed_repeat(&list, options.allow_intrinsic_tracks);
     expand_integer_repeats(&list, node, property, serialized, options).map(
         |(tracks, line_names)| ComputedGridTracks {
             tracks,
@@ -731,11 +631,7 @@ fn computed_grid_tracks(
 
 fn single_bounded_fixed_repeat(
     list: &style::values::computed::TrackList,
-    property: &'static str,
     allow_intrinsic_tracks: bool,
-    allow_root_html_intrinsic_tracks: bool,
-    allow_root_html_bounded_minmax_tracks: bool,
-    allow_root_html_fit_content_tracks: bool,
 ) -> bool {
     if list.values.len() != 1 {
         return false;
@@ -747,14 +643,7 @@ fn single_bounded_fixed_repeat(
         && (1..=2).contains(&repeat.track_sizes.len())
         && repeat.track_sizes.iter().all(|size| {
             matches!(
-                track_size_with_root_html_bounded_minmax(
-                    size,
-                    property,
-                    allow_intrinsic_tracks,
-                    allow_root_html_intrinsic_tracks,
-                    allow_root_html_bounded_minmax_tracks,
-                    allow_root_html_fit_content_tracks,
-                ),
+                track_size(size, allow_intrinsic_tracks),
                 Some(ComputedCssGridTrackSize::LengthPx(value))
                     if value.is_finite() && value >= 0.0
             )
@@ -862,17 +751,10 @@ fn expand_integer_repeats(
                     .ok_or_else(|| unsupported_grid_value(node, property, serialized))?;
                 if repeat.track_sizes.is_empty()
                     || repeat.track_sizes.len().checked_add(1) != Some(repeat.line_names.len())
-                    || repeat.track_sizes.iter().any(|size| {
-                        track_size_with_root_html_bounded_minmax(
-                            size,
-                            property,
-                            options.allow_intrinsic_tracks,
-                            options.allow_root_html_intrinsic_tracks,
-                            options.allow_root_html_bounded_minmax_tracks,
-                            options.allow_root_html_fit_content_tracks,
-                        )
-                        .is_none()
-                    })
+                    || repeat
+                        .track_sizes
+                        .iter()
+                        .any(|size| track_size(size, options.allow_intrinsic_tracks).is_none())
                 {
                     return Err(unsupported_grid_value(node, property, serialized));
                 }
@@ -938,15 +820,8 @@ fn expand_integer_repeats(
         match value {
             TrackListValue::TrackSize(size) => {
                 tracks.push(
-                    track_size_with_root_html_bounded_minmax(
-                        size,
-                        property,
-                        options.allow_intrinsic_tracks,
-                        options.allow_root_html_intrinsic_tracks,
-                        options.allow_root_html_bounded_minmax_tracks,
-                        options.allow_root_html_fit_content_tracks,
-                    )
-                    .ok_or_else(|| unsupported_grid_value(node, property, serialized))?,
+                    track_size(size, options.allow_intrinsic_tracks)
+                        .ok_or_else(|| unsupported_grid_value(node, property, serialized))?,
                 );
                 line_names.push(Vec::new());
             }
@@ -967,15 +842,9 @@ fn expand_integer_repeats(
                             property,
                         )?;
                         tracks.push(
-                            track_size_with_root_html_bounded_minmax(
-                                size,
-                                property,
-                                options.allow_intrinsic_tracks,
-                                options.allow_root_html_intrinsic_tracks,
-                                options.allow_root_html_bounded_minmax_tracks,
-                                options.allow_root_html_fit_content_tracks,
-                            )
-                            .ok_or_else(|| unsupported_grid_value(node, property, serialized))?,
+                            track_size(size, options.allow_intrinsic_tracks).ok_or_else(|| {
+                                unsupported_grid_value(node, property, serialized)
+                            })?,
                         );
                         line_names.push(Vec::new());
                     }
@@ -1120,24 +989,6 @@ fn reserve_computed_tracks(
 }
 
 fn track_size(size: &TrackSize, allow_intrinsic: bool) -> Option<ComputedCssGridTrackSize> {
-    track_size_with_root_html_bounded_minmax(
-        size,
-        "grid-template-columns",
-        allow_intrinsic,
-        false,
-        false,
-        false,
-    )
-}
-
-fn track_size_with_root_html_bounded_minmax(
-    size: &TrackSize,
-    property: &'static str,
-    allow_intrinsic: bool,
-    allow_root_html_intrinsic: bool,
-    allow_root_html_bounded_minmax: bool,
-    allow_root_html_fit_content: bool,
-) -> Option<ComputedCssGridTrackSize> {
     let track = match size {
         TrackSize::Breadth(breadth) => match track_breadth(breadth)? {
             ComputedCssGridTrackBreadth::LengthPx(value) => {
@@ -1150,24 +1001,16 @@ fn track_size_with_root_html_bounded_minmax(
             ComputedCssGridTrackBreadth::Fraction(value) => {
                 ComputedCssGridTrackSize::Fraction(value)
             }
-            ComputedCssGridTrackBreadth::Auto if allow_intrinsic || allow_root_html_intrinsic => {
-                ComputedCssGridTrackSize::Auto
-            }
-            ComputedCssGridTrackBreadth::MinContent
-                if allow_intrinsic || allow_root_html_intrinsic =>
-            {
+            ComputedCssGridTrackBreadth::Auto if allow_intrinsic => ComputedCssGridTrackSize::Auto,
+            ComputedCssGridTrackBreadth::MinContent if allow_intrinsic => {
                 ComputedCssGridTrackSize::MinContent
             }
-            ComputedCssGridTrackBreadth::MaxContent
-                if allow_intrinsic || allow_root_html_intrinsic =>
-            {
+            ComputedCssGridTrackBreadth::MaxContent if allow_intrinsic => {
                 ComputedCssGridTrackSize::MaxContent
             }
             _ => return None,
         },
-        TrackSize::Minmax(min, max)
-            if allow_intrinsic || allow_root_html_intrinsic || allow_root_html_bounded_minmax =>
-        {
+        TrackSize::Minmax(min, max) if allow_intrinsic => {
             let min = track_breadth(min)?;
             if matches!(min, ComputedCssGridTrackBreadth::Fraction(_)) {
                 return None;
@@ -1177,31 +1020,14 @@ fn track_size_with_root_html_bounded_minmax(
                 max: track_breadth(max)?,
             }
         }
-        TrackSize::FitContent(value) if allow_intrinsic || allow_root_html_fit_content => {
+        TrackSize::FitContent(value) if allow_intrinsic => {
             let TrackBreadth::Breadth(value) = value else {
                 return None;
             };
-            let track = ComputedCssGridTrackSize::FitContent(track_length_percentage(value)?);
-            let root_html_fit_content_is_supported = match &track {
-                ComputedCssGridTrackSize::FitContent(
-                    ComputedCssGridTrackLengthPercentage::LengthPx(value)
-                    | ComputedCssGridTrackLengthPercentage::Percentage(value),
-                ) => value.is_finite() && *value >= 0.0,
-                ComputedCssGridTrackSize::FitContent(
-                    ComputedCssGridTrackLengthPercentage::Calc(expression),
-                ) => root_html_fit_content_calc_is_supported(expression),
-                _ => false,
-            };
-            if allow_root_html_fit_content && !root_html_fit_content_is_supported {
-                return None;
-            }
-            track
+            ComputedCssGridTrackSize::FitContent(track_length_percentage(value)?)
         }
         TrackSize::Minmax(_, _) | TrackSize::FitContent(_) => return None,
     };
-    if allow_root_html_intrinsic && !root_html_explicit_track_is_supported(&track, property) {
-        return None;
-    }
     track_size_is_valid(&track).then_some(track)
 }
 
@@ -1280,88 +1106,6 @@ fn track_size_is_valid(track: &ComputedCssGridTrackSize) -> bool {
             ComputedCssGridTrackLengthPercentage::Calc(_) => true,
         },
     }
-}
-
-fn root_html_explicit_track_is_supported(
-    track: &ComputedCssGridTrackSize,
-    property: &'static str,
-) -> bool {
-    let finite_nonnegative = |value: f32| value.is_finite() && value >= 0.0;
-    let minimum_is_supported = |value: &ComputedCssGridTrackBreadth| match value {
-        ComputedCssGridTrackBreadth::LengthPx(value)
-        | ComputedCssGridTrackBreadth::Percentage(value) => finite_nonnegative(*value),
-        ComputedCssGridTrackBreadth::Auto
-        | ComputedCssGridTrackBreadth::MinContent
-        | ComputedCssGridTrackBreadth::MaxContent => true,
-        ComputedCssGridTrackBreadth::Fraction(_) | ComputedCssGridTrackBreadth::Calc(_) => false,
-    };
-    let maximum_is_supported = |value: &ComputedCssGridTrackBreadth| match value {
-        ComputedCssGridTrackBreadth::LengthPx(value)
-        | ComputedCssGridTrackBreadth::Percentage(value)
-        | ComputedCssGridTrackBreadth::Fraction(value) => finite_nonnegative(*value),
-        ComputedCssGridTrackBreadth::Auto
-        | ComputedCssGridTrackBreadth::MinContent
-        | ComputedCssGridTrackBreadth::MaxContent => true,
-        ComputedCssGridTrackBreadth::Calc(_) => false,
-    };
-    match track {
-        ComputedCssGridTrackSize::LengthPx(value)
-        | ComputedCssGridTrackSize::Percentage(value)
-        | ComputedCssGridTrackSize::Fraction(value) => finite_nonnegative(*value),
-        ComputedCssGridTrackSize::Auto
-        | ComputedCssGridTrackSize::MinContent
-        | ComputedCssGridTrackSize::MaxContent => true,
-        ComputedCssGridTrackSize::MinMax { min, max } => match (min, max) {
-            (
-                ComputedCssGridTrackBreadth::Calc(expression),
-                ComputedCssGridTrackBreadth::MaxContent,
-            ) => root_html_minmax_calc_minimum_is_supported(expression, property),
-            _ => minimum_is_supported(min) && maximum_is_supported(max),
-        },
-        ComputedCssGridTrackSize::FitContent(value) => match value {
-            ComputedCssGridTrackLengthPercentage::LengthPx(value)
-            | ComputedCssGridTrackLengthPercentage::Percentage(value) => finite_nonnegative(*value),
-            ComputedCssGridTrackLengthPercentage::Calc(expression) => {
-                root_html_fit_content_calc_is_supported(expression)
-            }
-        },
-        ComputedCssGridTrackSize::Calc(_) => false,
-    }
-}
-
-fn root_html_fit_content_calc_is_supported(expression: &ComputedCssMath) -> bool {
-    expression.is_root_html_supported_length_percentage_calc()
-        || expression.is_root_html_supported_fit_content_subtraction_calc()
-        || expression.is_root_html_supported_fit_content_length_minus_percentage_calc()
-}
-
-fn root_html_minmax_calc_minimum_is_supported(
-    expression: &ComputedCssMath,
-    property: &'static str,
-) -> bool {
-    let ComputedCssMath::Sum(terms) = expression else {
-        return false;
-    };
-    let expected_length = match property {
-        "grid-template-columns" => 4.0,
-        "grid-template-rows" => 2.0,
-        _ => return false,
-    };
-    matches!(
-        terms.as_slice(),
-        [ComputedCssMath::Percentage(percentage), ComputedCssMath::LengthPx(length)]
-            | [ComputedCssMath::LengthPx(length), ComputedCssMath::Percentage(percentage)]
-            if *percentage == 2.0 && *length == expected_length
-    ) || matches!(
-        terms.as_slice(),
-        [ComputedCssMath::Percentage(percentage), ComputedCssMath::Negate(length)]
-            if *percentage == 2.0
-                && matches!(length.as_ref(), ComputedCssMath::LengthPx(value) if *value == expected_length)
-    ) || matches!(
-        terms.as_slice(),
-        [ComputedCssMath::Percentage(percentage), ComputedCssMath::LengthPx(length)]
-            if *percentage == -0.2 && *length == 20.0
-    )
 }
 
 fn auto_repeat_track_has_supported_fixed_size(track: &ComputedCssGridTrackSize) -> bool {

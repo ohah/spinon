@@ -64,6 +64,10 @@ mod overflow_size;
 mod paint_phases;
 #[path = "flex_tests/pixels.rs"]
 mod pixels;
+#[path = "flex_tests/root_aspect_ratio.rs"]
+mod root_aspect_ratio;
+#[path = "flex_tests/root_grid.rs"]
+mod root_grid;
 
 use crate::host::HostDocumentBridge;
 use crate::session::ua_cascade::author_stylesheets::collect_runtime_author_stylesheets;
@@ -331,4 +335,31 @@ fn nested_and_inline_siblings_keep_distinct_text_owners() {
     assert_eq!(anonymous[5], anonymous[7]);
     assert_ne!(anonymous[5], anonymous[6]);
     assert_eq!(scene.texts().len(), 11);
+}
+
+#[test]
+fn preserved_spaces_widen_anonymous_text_but_do_not_make_items() {
+    // 글자 하나의 너비와 높이는 10px이다. 태그 사이의 공백과 줄바꿈은 보존해도 항목이 되지 않는다.
+    for display in ["flex", "grid;grid-template-columns:max-content max-content"] {
+        for (white_space, item_x) in [("pre", 50.), ("pre-line", 40.), ("nowrap", 60.)] {
+            let source = format!(
+                "<!doctype html><html><body style=\"margin:0;font:400 10px/20px Ahem\">\
+                 <div style=\"display:{display};white-space:{white_space}\">H  HH\nH\
+                 <div>X</div> \n </div></body></html>"
+            );
+            let scene = scene_for(&source);
+            let boxes = scene.boxes();
+            let anonymous = boxes
+                .iter()
+                .filter(|item| item.anonymous_text_owner().is_some())
+                .count();
+            assert_eq!(anonymous, 1, "{display} {white_space}");
+            let card = boxes
+                .iter()
+                .filter(|item| item.anonymous_text_owner().is_none())
+                .find(|item| item.frame_css_px().width() == 10.)
+                .unwrap();
+            assert_eq!(card.frame_css_px().x(), item_x, "{display} {white_space}");
+        }
+    }
 }

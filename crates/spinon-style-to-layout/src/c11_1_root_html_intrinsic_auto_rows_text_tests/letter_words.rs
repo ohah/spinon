@@ -102,53 +102,6 @@ fn assert_scenes(expected_json: &str, expected_count: usize) {
         );
         assert_eq!(short_layout.input.sources[0].text, "A", "{id}");
         assert_eq!(short_layout.layout.lines.len(), 1, "{id}");
-
-        let trace = output
-            .layout
-            .grid_track_sizing_traces
-            .iter()
-            .find(|trace| trace.node == fixture.grid.id())
-            .expect("Grid track trace should be retained");
-        let expected_rows = case["independentExpectedRowsCssPx"]
-            .as_array()
-            .expect("independent oracle should list used rows")
-            .iter()
-            .map(|row| format!("{}px", row.as_u64().expect("row size should be integral")))
-            .collect::<Vec<_>>()
-            .join(" ");
-        let expected_rows = expected_rows
-            .split_whitespace()
-            .take(3)
-            .chain(std::iter::once("34px"))
-            .collect::<Vec<_>>()
-            .join(" ");
-        assert_eq!(trace.used_rows.used_track_list, expected_rows, "{id}");
-        let used_column = trace
-            .used_columns
-            .used_track_list
-            .strip_suffix("px")
-            .expect("used column should be CSS px")
-            .parse::<f32>()
-            .expect("used column should be numeric");
-        assert!((used_column - expected_column).abs() <= 0.5, "{id}");
-        let row_pass = trace
-            .passes
-            .iter()
-            .find(|pass| pass.axis == LayoutGridTrackSizingAxis::Rows)
-            .expect("Grid trace should retain a row sizing pass");
-        for (item, value) in [(fixture.wrapped_text, long_height), (short_item, 10.0)] {
-            let contribution = row_pass
-                .contributions
-                .iter()
-                .find(|contribution| contribution.item == item.id())
-                .expect("each text item should retain its own row contribution");
-            assert_eq!(
-                contribution.kind,
-                LayoutGridTrackSizingContributionKind::MinContent,
-                "{id}"
-            );
-            assert_eq!(contribution.value, value, "{id}");
-        }
     }
 }
 

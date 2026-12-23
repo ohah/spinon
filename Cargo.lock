@@ -1769,6 +1769,7 @@ dependencies = [
 name = "spinon-layout"
 version = "0.1.0"
 dependencies = [
+ "flate2",
  "serde",
  "serde_json",
  "spinon-core",

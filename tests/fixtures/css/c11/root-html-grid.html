@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .grid { display:grid; width:304px; background-color:white; margin-bottom:12px; }
+    .card { box-sizing:border-box; display:block; font-family:sans-serif; font-size:16px; font-weight:400; line-height:24px; text-align:start; color:#142a46; padding:0; background-color:#a7d6ff; }
+    .cell { box-sizing:border-box; min-height:20px; background-color:#a7d6ff; }
+    .part { box-sizing:border-box; min-height:16px; background-color:#90dbc7; }
+    .mark { box-sizing:border-box; min-height:16px; background-color:#ffad52; }
+    #photos { grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); grid-auto-rows:40px; gap:8px; }
+    #page { grid-template:"head head head" 20px "side main aside" 1fr "side foot foot" auto / 56px minmax(0,1fr) max-content; height:112px; gap:4px; }
+    #table { grid-template-columns:[name] max-content [value] minmax(0,1fr) [action] auto [end]; gap:4px 8px; align-items:center; }
+    #lines { grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(3,20px); gap:4px; }
+    #chips { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:max-content; gap:6px; justify-content:space-between; }
+    #dense { grid-template-columns:repeat(6,1fr); grid-auto-rows:16px; grid-auto-flow:dense; gap:4px; }
+    #center { grid-template-columns:repeat(3,60px); height:72px; place-content:space-evenly center; place-items:center end; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="grid" id="photos"><div class="cell" id="first" style="grid-column:span 1"></div><div class="part"></div><div class="mark"></div><div class="cell"></div><div class="part"></div></div>
+  <div class="grid" id="page"><div class="mark" style="grid-area:head"></div><div class="part" style="grid-area:side"></div><div class="cell" style="grid-area:main"></div><div class="mark" style="grid-area:aside;width:40px"></div><div class="part" style="grid-area:foot"></div></div>
+  <div class="grid" id="table"><div class="part" style="width:48px"></div><div class="cell"></div><div class="mark" style="width:32px;height:28px"></div><div class="part" style="width:72px"></div><div class="cell" style="grid-column:value / end"></div><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mP4/9/hPymYgWQ8asGoBUPAAgagRhIwA6l41IJRCwa/BQB0u10uS0C3kQAAAABJRU5ErkJggg==" style="display:block;width:24px;height:16px"><div class="cell" style="grid-column:2 / -1;margin:0 auto;width:50%"></div></div>
+  <div class="grid" id="lines"><div class="cell" style="grid-area:1 / 1 / 3 / 3"></div><div class="mark" style="grid-column:-2 / -1;grid-row:1 / -1"></div><div class="part"></div><div class="part" style="grid-row:3;grid-column:1 / span 3"></div><div class="mark" style="grid-area:2 / 3;width:40px;order:1"></div><div class="cell" style="grid-area:2 / 3;margin-left:20px"></div></div>
+  <div class="grid" id="chips"><div class="part" style="width:52px"></div><div class="mark" style="width:84px"></div><div class="part" style="width:36px"></div><div class="mark" style="width:64px"></div></div>
+  <div class="grid" id="dense"><div class="cell" style="grid-column:span 4"></div><div class="mark" style="grid-column:span 3"></div><div class="part"></div><div class="part" style="grid-column:span 2;grid-row:span 2"></div><div class="part"></div></div>
+  <div class="grid" id="center"><div class="part" style="width:32px"></div><div class="cell" style="width:48px;align-self:stretch"></div><div class="mark" style="width:24px;justify-self:start"></div><div class="part" style="grid-column:1 / -1;width:50%"></div></div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

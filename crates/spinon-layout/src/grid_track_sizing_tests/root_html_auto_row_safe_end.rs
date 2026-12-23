@@ -68,7 +68,7 @@ fn make_input(align_content: &str, overflow: bool) -> LayoutInput {
         .grid_containers
         .get_mut(&id(1))
         .expect("Root Grid should exist");
-    container.placement_mode = GridPlacementMode::RootHtmlAutoRowStretchV1;
+    container.placement_mode = GridPlacementMode::Css;
     container.track_sizing_trace_enabled = true;
     if overflow {
         input.css_math.push(LayoutCssMathValue {
@@ -105,13 +105,6 @@ fn root_html_auto_row_safe_end_matches_chrome_and_independent_matrix() {
             .as_array()
             .expect("expected scene should list item y offsets");
         let input = make_input(align_content, overflow);
-        assert!(
-            super::super::root_html_intrinsic_align_content_is_supported(
-                alignment(align_content),
-                GridPlacementMode::RootHtmlAutoRowStretchV1
-            ),
-            "{align_content} should be admitted by this fixed profile"
-        );
         let output = TaffyLayoutEngine
             .compute(&input)
             .unwrap_or_else(|error| panic!("{group_name} / {align_content}: {error:?}"));

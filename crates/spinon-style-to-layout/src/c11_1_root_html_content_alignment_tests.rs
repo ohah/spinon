@@ -172,50 +172,10 @@ fn root_html_fixed_grid_safe_alignment_falls_back_and_unsafe_alignment_overflows
 }
 
 #[test]
-fn root_html_baseline_and_nonfixed_track_content_alignment_are_rejected() {
-    let baseline = GridFixture::new(240.0, 180.0, "first baseline|normal", 4);
-    let baseline_error = baseline.compute().expect_err("baseline must be rejected");
-    assert!(
-        matches!(
-            baseline_error,
-            StyleLayoutError::UnsupportedComputedValue {
-                property: "align-content",
-                ..
-            }
-        ),
-        "unexpected baseline rejection: {baseline_error:?}"
-    );
-
-    let nonfixed =
-        GridFixture::with_tracks(240.0, 180.0, "normal|center", 4, "40px 1fr", "30px 50px");
-    assert!(matches!(
-        nonfixed.compute(),
-        Err(StyleLayoutError::UnsupportedComputedValue {
-            property: "justify-content",
-            ..
-        })
-    ));
-
-    let unsupported_modifier = GridFixture::new(240.0, 180.0, "normal|safe start", 4);
-    let modifier_error = unsupported_modifier
-        .compute()
-        .expect_err("unreviewed safe modifier must be rejected");
-    assert!(
-        matches!(
-            modifier_error,
-            StyleLayoutError::UnsupportedComputedValue {
-                property: "justify-content",
-                ..
-            }
-        ),
-        "unexpected modifier rejection: {modifier_error:?}"
-    );
-}
-
-#[test]
-fn root_html_content_alignment_is_rejected_outside_eligible_grid() {
+fn root_html_block_ignores_justify_content_and_rejects_align_content() {
     for property in ["align-content", "justify-content"] {
         let mut fixture = GridFixture::new(240.0, 180.0, "normal|normal", 4);
+        let unaligned = fixture.compute().unwrap().layout.frames;
         let mut batch = DocumentChangeBatch::new(
             OwnerId::new(11_301).unwrap(),
             fixture.document.document_revision(),
@@ -230,12 +190,18 @@ fn root_html_content_alignment_is_rejected_outside_eligible_grid() {
         });
         fixture.document.commit(batch).unwrap();
 
-        assert!(matches!(
-            fixture.compute(),
-            Err(StyleLayoutError::UnsupportedComputedValue {
-                property: actual,
-                ..
-            }) if actual == property
-        ));
+        // `justify-content`는 블록에 효과가 없지만 `align-content`는 내용을 옮긴다.
+        let result = fixture.compute();
+        if property == "justify-content" {
+            assert_eq!(result.unwrap().layout.frames, unaligned);
+        } else {
+            assert!(matches!(
+                result,
+                Err(StyleLayoutError::UnsupportedComputedValue {
+                    property: "align-content",
+                    ..
+                })
+            ));
+        }
     }
 }

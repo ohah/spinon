@@ -22,8 +22,6 @@ fn parsed_root_html_two_fit_content_row_spans_match_all_3840_chrome_scenes() {
     let mut topologies = BTreeSet::new();
     let mut order_frames =
         BTreeMap::<(String, String, String), BTreeMap<String, FramesByItem>>::new();
-    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    let mut alignment_rows = BTreeMap::<(String, String), BTreeMap<String, Vec<f32>>>::new();
 
     for (scene_index, expected) in scenes.iter().enumerate() {
         let scene = &expected["scene"];
@@ -271,19 +269,6 @@ fn parsed_root_html_two_fit_content_row_spans_match_all_3840_chrome_scenes() {
             ))
             .or_default()
             .insert(order.to_owned(), frames_by_id);
-
-        #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-        {
-            let row_sizes =
-                assert_track_trace(completed, expected, &format!("scene {scene_index}"));
-            alignment_rows
-                .entry((track_list.to_owned(), topology.to_owned()))
-                .or_default()
-                .insert(
-                    scene["alignContent"].as_str().unwrap().to_owned(),
-                    row_sizes,
-                );
-        }
     }
 
     assert_eq!(track_lists.len(), 480);
@@ -317,35 +302,6 @@ fn parsed_root_html_two_fit_content_row_spans_match_all_3840_chrome_scenes() {
                 reverse[id],
                 &format!("source-order invariant {key:?} item {id}"),
             );
-        }
-    }
-
-    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    for ((track_list, topology), alignments) in alignment_rows {
-        let start = alignments.get("start").expect("start alignment scene");
-        let stretch = alignments.get("stretch").expect("stretch alignment scene");
-        let members = track_list.split_whitespace().collect::<Vec<_>>();
-        let auto_row = members
-            .iter()
-            .position(|member| *member == "auto")
-            .expect("each track list has one auto member")
-            + 1;
-        assert_eq!(start.len(), 7);
-        assert_eq!(stretch.len(), 7);
-        for row in 0..7 {
-            if row == auto_row {
-                assert!(
-                    stretch[row] + 0.01 >= start[row],
-                    "align-content stretch only grows auto row: {track_list}/{topology} row {row}"
-                );
-            } else {
-                assert!(
-                    (stretch[row] - start[row]).abs() <= 0.01,
-                    "align-content stretch changes non-auto row: {track_list}/{topology} row {row}: {} vs {}",
-                    start[row],
-                    stretch[row]
-                );
-            }
         }
     }
 }

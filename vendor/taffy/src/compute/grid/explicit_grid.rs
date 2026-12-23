@@ -28,9 +28,31 @@ pub(crate) enum AutoRepeatStrategy {
 }
 
 /// Compute the number of rows and columns in the explicit grid
+#[cfg(any(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
 pub(crate) fn compute_explicit_grid_size_in_axis(
     style: &impl GridContainerStyle,
     auto_fit_container_size: Option<f32>,
+    auto_fit_strategy: AutoRepeatStrategy,
+    resolve_calc_value: impl Fn(*const (), f32) -> f32,
+    axis: AbsoluteAxis,
+) -> (u16, u16) {
+    compute_explicit_grid_size_with_percentage_basis(
+        style,
+        auto_fit_container_size,
+        [auto_fit_container_size; 2],
+        auto_fit_strategy,
+        resolve_calc_value,
+        axis,
+    )
+}
+
+/// 최소 크기나 최대 크기로 반복 횟수를 정할 때 트랙과 간격의 백분율은 0으로 본다.
+/// 최소 크기가 있으면 트랙의 백분율만 최소 크기를 기준으로 한다. 앞의 값은 트랙, 뒤의 값은 간격의
+/// 기준이다.
+pub(crate) fn compute_explicit_grid_size_with_percentage_basis(
+    style: &impl GridContainerStyle,
+    auto_fit_container_size: Option<f32>,
+    [track_basis, gap_basis]: [Option<f32>; 2],
     auto_fit_strategy: AutoRepeatStrategy,
     resolve_calc_value: impl Fn(*const (), f32) -> f32,
     axis: AbsoluteAxis,
@@ -129,7 +151,7 @@ pub(crate) fn compute_explicit_grid_size_in_axis(
     let num_repetitions: u32 = match auto_fit_container_size {
         None => 1,
         Some(inner_container_size) => {
-            let parent_size = Some(inner_container_size);
+            let parent_size = Some(track_basis.unwrap_or(0.0));
 
             /// ...treating each track as its max track sizing function if that is definite or as its minimum track sizing function
             /// otherwise, flooring the max track sizing function by the min track sizing function if both are definite
@@ -177,7 +199,7 @@ pub(crate) fn compute_explicit_grid_size_in_axis(
             let gap_size = style
                 .gap()
                 .get_abs(axis)
-                .resolve_or_zero(Some(inner_container_size), &resolve_calc_value);
+                .resolve_or_zero(Some(gap_basis.unwrap_or(0.0)), &resolve_calc_value);
 
             // Compute the amount of space that a single repetition of the repeated track list takes.
             // CSS Grid applies the UA minimum to each repeated track for this count calculation

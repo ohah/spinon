@@ -251,105 +251,7 @@ fn root_html_grid_item_safe_alignment_falls_back_and_unsafe_alignment_overflows(
 }
 
 #[test]
-fn root_html_grid_item_alignment_rejects_baseline_and_out_of_profile_values() {
-    for (property, value) in [
-        ("align-items", "baseline"),
-        ("justify-items", "baseline"),
-        ("justify-items", "safe start"),
-    ] {
-        let fixture = GridFixture::new(
-            GridSpec {
-                width: 40.0,
-                height: 30.0,
-                columns: "40px",
-                rows: "30px",
-                alignment: &format!("{property}:{value}"),
-            },
-            ItemSpec {
-                width: 10.0,
-                height: 10.0,
-                alignment: "",
-                count: 1,
-            },
-        );
-        assert!(
-            matches!(
-                fixture.compute(),
-                Err(StyleLayoutError::UnsupportedComputedValue {
-                    property: actual_property,
-                    value: actual_value,
-                    ..
-                }) if actual_property == property && actual_value == value
-            ),
-            "{property}:{value} should fail closed"
-        );
-    }
-
-    for property in ["align-items", "justify-items"] {
-        let nonfixed = GridFixture::new(
-            GridSpec {
-                width: 80.0,
-                height: 30.0,
-                columns: "40px 1fr",
-                rows: "30px",
-                alignment: &format!("{property}:center"),
-            },
-            ItemSpec {
-                width: 10.0,
-                height: 10.0,
-                alignment: "",
-                count: 1,
-            },
-        );
-        let error = nonfixed.compute().unwrap_err();
-        assert!(
-            matches!(
-                &error,
-                StyleLayoutError::UnsupportedComputedValue {
-                    property: actual_property,
-                    value,
-                    ..
-                } if *actual_property == property && value == "center"
-            ),
-            "unexpected ineligible Grid error for {property}: {error:?}"
-        );
-    }
-}
-
-#[test]
-fn root_html_grid_item_alignment_rejects_unsupported_item_self_alignment_values() {
-    for (property, value) in [("align-self", "baseline"), ("justify-self", "safe start")] {
-        let fixture = GridFixture::new(
-            GridSpec {
-                width: 40.0,
-                height: 30.0,
-                columns: "40px",
-                rows: "30px",
-                alignment: "align-items:center;justify-items:center",
-            },
-            ItemSpec {
-                width: 10.0,
-                height: 10.0,
-                alignment: &format!("{property}:{value}"),
-                count: 1,
-            },
-        );
-        assert!(
-            matches!(
-                fixture.compute(),
-                Err(StyleLayoutError::UnsupportedComputedValue {
-                    property: actual_property,
-                    value: actual_value,
-                    ..
-                }) if actual_property == property && actual_value == value
-            ),
-            "{property}:{value} should remain rejected"
-        );
-    }
-}
-
-#[test]
-fn root_html_grid_item_alignment_is_rejected_outside_an_eligible_grid() {
+fn root_html_block_ignores_align_items_and_rejects_justify_items() {
     for property in ["align-items", "justify-items"] {
         let mut fixture = GridFixture::new(
             GridSpec {
@@ -366,20 +268,28 @@ fn root_html_grid_item_alignment_is_rejected_outside_an_eligible_grid() {
                 count: 1,
             },
         );
-        fixture.set_root_style(&format!(
-            "display:block;box-sizing:border-box;width:300px;height:200px;margin:0;padding:0;{property}:center"
-        ));
-        assert!(
-            matches!(
-                fixture.compute(),
-                Err(StyleLayoutError::UnsupportedComputedValue {
-                    property: actual_property,
-                    value,
-                    ..
-                }) if actual_property == property && value == "center"
-            ),
-            "{property} on a non-grid root must fail closed"
-        );
+        let block =
+            "display:block;box-sizing:border-box;width:300px;height:200px;margin:0;padding:0";
+        fixture.set_root_style(block);
+        let unaligned = fixture.compute().unwrap().layout.frames;
+        fixture.set_root_style(&format!("{block};{property}:center"));
+        // `align-items`는 블록에 효과가 없지만 `justify-items`는 자식을 옮긴다.
+        let result = fixture.compute();
+        if property == "align-items" {
+            assert_eq!(result.unwrap().layout.frames, unaligned);
+        } else {
+            assert!(
+                matches!(
+                    result,
+                    Err(StyleLayoutError::UnsupportedComputedValue {
+                        property: "justify-items",
+                        ref value,
+                        ..
+                    }) if value == "center"
+                ),
+                "블록의 justify-items는 자식을 옮기므로 거부해야 합니다"
+            );
+        }
     }
 }
 

@@ -1,0 +1,66 @@
+C07.4 · 기본 HTML 상자의 비율
+기준 커밋 30bd0c5ec
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+test result: ok. 503 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.46s
+cargo test --locked -p spinon-runtime
+test result: ok. 475 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1031.70s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+259 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+701 passed; 6 failed; 2 ignored
+실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 125, 50, 3, 2, 3, 4, 310, 104개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 884
+ℹ pass 879
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+구현 전 비교 · 제품 코드를 기준 커밋으로 되돌린 경우
+비율·크기·부모 조합 2,000개 · 일치 117, 좌표 불일치 0, 레이아웃 오류 1,883
+무작위 문서 600개 · 일치 69, 좌표 불일치 0, 레이아웃 오류 531
+
+구현 후 한 번 비교하고 저장하지 않은 문서
+무작위 문서 4,000개 · 3,858개 일치, 7개 불일치, 레이아웃 오류 135
+오류는 모두 크기가 정해지지 않은 Flex에 백분율 간격을 준 문서다.
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾸고 root_aspect_ratio 검사를 실행한 결과
+auto 비율을 box-sizing이 가리키는 상자에 적용함 · 조건 13건
+내용이 높아도 늘어나지 않음 · 조건 437건
+높이 제한을 너비로 옮기지 않음 · 조건 80건
+옮긴 길이를 1/64px 단위로 버리지 않음 · 조건 1건
+늘어난 높이를 자식 백분율의 기준으로 씀 · 조건 40건
+overflow:hidden 상자도 내용만큼 늘림 · 조건 41건
+최소 높이를 지정한 상자도 내용만큼 늘림 · 조건 48건
+비율로 구한 너비를 내용보다 좁게 둠 · 조건 145건
+normal 정렬에서도 비율보다 늘림을 우선함 · 조건 225건
+실험 코드는 되돌렸다.
+
+별도 사본에 주입한 오류와 root-html-aspect-ratio.test.mjs의 결과
+원본 · 통과 4, 실패 0
+변경 전 Android 화면 재사용 · 실패 1
+변경 뒤 iOS 화면 재사용 · 실패 1
+다른 문서의 화면 · 실패 1
+Android 좌표 원점 변경 · 실패 1
+렌더 트리 버전 불일치 · 실패 1
+변경 뒤 기준을 변경 전 값으로 바꿈 · 실패 1
+조건 하나를 다른 조건으로 바꿈 · 실패 1
+무작위 문서를 만드는 식 변경 · 실패 1
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, 두 앱 모두 상자 3개 제출
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

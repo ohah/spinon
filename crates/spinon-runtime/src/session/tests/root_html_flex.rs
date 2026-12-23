@@ -172,28 +172,10 @@ fn inline_style_shrinks_flex_items_by_scaled_basis_without_moving_the_fixed_item
 
 #[test]
 fn unsupported_flex_content_rejects_the_entire_scene() {
-    for (from, to, code) in [
-        (
-            "<div id=\"row\">",
-            "<div id=\"row\" style=\"white-space:pre\">",
-            "unsupported_root_html_default_render_style",
-        ),
-        (
-            "#row { height:",
-            "#row { writing-mode:vertical-rl;height:",
-            "cascade_failed",
-        ),
-        (
-            "#row { height:",
-            "#row { justify-items:center;height:",
-            "unsupported_computed_value",
-        ),
-    ] {
-        let changed = SOURCE.replace(from, to);
-        assert_ne!(changed, SOURCE);
-        let snapshot = measure(&changed);
-        assert_eq!(snapshot.state, RuntimeLayoutState::Failed, "{to}");
-        assert!(snapshot.completed.is_none());
-        assert_eq!(snapshot.error.unwrap().code, code, "{to}");
-    }
+    let changed = SOURCE.replace("#row { height:", "#row { writing-mode:vertical-rl;height:");
+    assert_ne!(changed, SOURCE);
+    let snapshot = measure(&changed);
+    assert_eq!(snapshot.state, RuntimeLayoutState::Failed);
+    assert!(snapshot.completed.is_none());
+    assert_eq!(snapshot.error.unwrap().code, "cascade_failed");
 }

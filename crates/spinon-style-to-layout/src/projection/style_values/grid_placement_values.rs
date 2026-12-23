@@ -9,6 +9,33 @@ use crate::StyleLayoutError;
 #[path = "grid_placement_values/named_line.rs"]
 mod named_line;
 
+/// 줄 번호와 이름을 계산값 그대로 옮긴다. 트랙 수를 정한 뒤 엔진이 줄을 찾는다.
+pub(super) fn project_css_grid_item(
+    node: NodeId,
+    placement: &ComputedCssGridItemPlacement,
+) -> Result<GridItemInput, StyleLayoutError> {
+    let (row_start, row_end, _) = named_line::project_axis_for_auto_repeat(
+        node,
+        "grid-row-start",
+        "grid-row-end",
+        &placement.row_start,
+        &placement.row_end,
+    )?;
+    let (column_start, column_end, _) = named_line::project_axis_for_auto_repeat(
+        node,
+        "grid-column-start",
+        "grid-column-end",
+        &placement.column_start,
+        &placement.column_end,
+    )?;
+    Ok(GridItemInput {
+        row_start,
+        row_end,
+        column_start,
+        column_end,
+    })
+}
+
 pub(super) fn project_grid_item_placement(
     node: NodeId,
     placement: &ComputedCssGridItemPlacement,

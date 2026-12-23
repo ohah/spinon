@@ -25,10 +25,16 @@ pub(crate) fn computed_layout_aspect_ratio(
     if ratio.is_degenerate() {
         return Ok(None);
     }
-    if value.auto && profile != ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 {
+    if value.auto
+        && !matches!(
+            profile,
+            ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
+                | ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+        )
+    {
         return Err(CssCascadeError::UnsupportedComputedAspectRatio {
             node,
-            reason: "auto <ratio>의 content-box 의미는 C11.4 direct-text fixture profile에서만 보존합니다"
+            reason: "auto <ratio>의 content-box 의미는 기본 HTML과 C11.4 direct-text fixture profile에서만 보존합니다"
                 .into(),
         });
     }
@@ -36,6 +42,12 @@ pub(crate) fn computed_layout_aspect_ratio(
     let numerator = (ratio.0).0;
     let denominator = (ratio.1).0;
     let width_over_height = numerator / denominator;
+    // Chrome은 나눈 값이 0이나 무한대가 되는 비율을 쓰지 않는다.
+    if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+        && (width_over_height == 0.0 || width_over_height.is_infinite())
+    {
+        return Ok(None);
+    }
     if !numerator.is_finite()
         || !denominator.is_finite()
         || numerator <= 0.0
@@ -51,6 +63,8 @@ pub(crate) fn computed_layout_aspect_ratio(
 
     Ok(Some(ComputedLayoutAspectRatio {
         ratio: width_over_height,
+        numerator,
+        denominator,
         sizing_box: if value.auto {
             ComputedAspectRatioSizingBox::ContentBox
         } else {

@@ -18,7 +18,8 @@ use super::{assert_span_stage_snapshots_with_expectation, multi_span_document};
 use expected::{assert_expected_scene_registry, row_axis_expectation};
 
 const ROOT_SIZE: f32 = 220.0;
-const TRACE_TOLERANCE: f32 = 1.0e-4;
+/// 기대값은 나누어떨어지지 않는 몫을 그대로 쓰지만 트랙 크기는 1/64px 단위다.
+const TRACE_TOLERANCE: f32 = 1.0 / 64.0;
 const CHROME_TOLERANCE: f32 = 1.0 / 64.0;
 const ROW_AXIS_EXPECTED_JSON: &str = include_str!(
     "../../../../spec/internal/evidence/c11-4-row-axis-span-stage-precomparison-2026-10-27/expected.json"

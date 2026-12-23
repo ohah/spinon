@@ -69,22 +69,3 @@ pub(super) fn compare_row_sizes(html: &str, json: &str, target: &str, steps: [(&
 fn grid_rows_measure_automatic_minimums_and_spans() {
     super::grid_columns::compare_track_cases(HTML, REFERENCE, 132, 780.);
 }
-
-#[test]
-fn grid_rows_outside_flex_or_with_indefinite_percentage_reject_alignment() {
-    let (start, _) = HTML.split_once("<body>").unwrap();
-    for (display, height, rows) in [
-        ("block", "104px", "1fr 1fr"),
-        ("block", "auto", "40% 1fr"),
-        ("flex", "50%", "1fr 1fr"),
-    ] {
-        let html = format!(
-            r#"{start}<body><div style="display:{display}"><div class="grid first" style="height:{height};grid-template-rows:{rows}"><div class="text">H</div></div></div><main id="app">Spinon</main></body></html>"#
-        );
-        let snapshot = super::render(&html);
-        assert!(snapshot.completed.is_none());
-        let error = snapshot.error.unwrap();
-        assert_eq!(error.code, "unsupported_computed_value");
-        assert_eq!(error.property.as_deref(), Some("align-items"));
-    }
-}

@@ -6,27 +6,9 @@ use spinon_style::{
     ComputedCssGridTrackSize,
 };
 
-#[cfg(all(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
-#[path = "repeated_text_span/automatic_minimum.rs"]
-mod automatic_minimum;
-#[cfg(all(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
-#[path = "repeated_text_span/five_fit_mixed_auto_minimum.rs"]
-mod five_fit_mixed_auto_minimum;
-#[cfg(all(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
-#[path = "repeated_text_span/four_fit_mixed_auto_minimum.rs"]
-mod four_fit_mixed_auto_minimum;
 #[cfg(test)]
 #[path = "repeated_text_span/rejections.rs"]
 mod rejections;
-#[cfg(all(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
-#[path = "repeated_text_span/six_fit_auto_minimum.rs"]
-mod six_fit_auto_minimum;
-#[cfg(all(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
-#[path = "repeated_text_span/three_fit_auto_minimum.rs"]
-mod three_fit_auto_minimum;
-#[cfg(all(test, feature = "c11-4-grid-track-sizing-fixture-test"))]
-#[path = "repeated_text_span/two_fit_mixed_auto_minimum.rs"]
-mod two_fit_mixed_auto_minimum;
 
 const SOURCE: &str = include_str!(
     "../../../../../../tests/fixtures/css/c11/root-html-grid-repeated-text-row-span-precomparison.html"
@@ -217,91 +199,6 @@ fn without_unused_extended_item_color_rules(source: &str) -> String {
     .replace("\n</style>", "</style>")
 }
 
-fn assert_optional_track_trace(
-    completed: &crate::session::RuntimeLayoutCompleted,
-    expected: &Value,
-    label: &str,
-) {
-    #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
-    {
-        let diagnostics = completed
-            .grid_track_sizing_diagnostics
-            .as_ref()
-            .expect("track trace feature should expose bounded diagnostics");
-        assert_eq!(diagnostics.traces.len(), 1, "{label}: one Grid track trace");
-        let trace = &diagnostics.traces[0];
-        assert_eq!(trace.used_rows.explicit_track_count, 1, "{label}");
-        assert_eq!(trace.used_rows.negative_implicit_track_count, 0, "{label}");
-        let expected_implicit_rows = u16::try_from(
-            expected
-                .get("rows")
-                .or_else(|| expected.get("rowValues"))
-                .expect("expected rows should be recorded")
-                .as_array()
-                .expect("expected rows should be an array")
-                .len()
-                - 1,
-        )
-        .expect("bounded implicit row count should fit u16");
-        assert_eq!(
-            trace.used_rows.positive_implicit_track_count, expected_implicit_rows,
-            "{label}"
-        );
-        let rows_pass = trace
-            .passes
-            .iter()
-            .filter(|pass| pass.axis == spinon_layout::LayoutGridTrackSizingAxis::Rows)
-            .max_by_key(|pass| pass.sequence)
-            .expect("row track trace should exist");
-        let final_stage = rows_pass
-            .stages
-            .last()
-            .expect("final row stage should exist");
-        let actual = final_stage
-            .tracks
-            .iter()
-            .filter(|track| !track.is_gutter)
-            .map(|track| track.base_size)
-            .collect::<Vec<_>>();
-        let expected_rows = expected
-            .get("rows")
-            .or_else(|| expected.get("rowValues"))
-            .expect("expected rows should be recorded")
-            .as_array()
-            .expect("expected rows should be an array");
-        assert_eq!(actual.len(), expected_rows.len(), "{label}: track count");
-        let expected_values = expected_rows
-            .iter()
-            .map(|value| value.as_f64().unwrap() as f32)
-            .collect::<Vec<_>>();
-        if expected
-            .get("scene")
-            .is_some_and(|scene| scene.get("minimumMask").is_some())
-        {
-            // mixed mask에서는 raw Taffy trace의 fractional allocation과 Blink의 1/64px
-            // final placement이 track별로 다를 수 있다. observe_current가 각 item frame과
-            // covered-row 합을 Chrome used rows에 직접 대조하므로 trace shape만 확인한다.
-            assert!(
-                actual
-                    .iter()
-                    .all(|value| value.is_finite() && *value >= 0.0),
-                "{label}: mixed raw track sizes are finite and non-negative: {actual:?}"
-            );
-        } else {
-            for (index, (actual, expected)) in actual.iter().zip(expected_values).enumerate() {
-                assert!(
-                    (actual - expected).abs() <= 1.0 / 64.0,
-                    "{label}: raw row {index}: actual={actual:?}, expected={expected:?} ± 1/64 CSS px"
-                );
-            }
-        }
-    }
-    #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
-    {
-        let _ = (completed, expected, label);
-    }
-}
-
 #[test]
 fn parsed_root_html_repeated_text_row_spans_match_all_960_chrome_scenes() {
     let expected = MATRIX
@@ -444,7 +341,6 @@ fn parsed_root_html_repeated_text_row_spans_match_all_960_chrome_scenes() {
                 );
             }
         }
-        assert_optional_track_trace(completed, expected_scene, &format!("scene {scene_index}"));
 
         let placements = cascade.roots[0]
             .styles

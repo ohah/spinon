@@ -1,7 +1,7 @@
 //! Alignment of tracks and final positioning of items
 use super::types::{
-    maybe_apply_aspect_ratio_to_constraint_size, maybe_apply_aspect_ratio_with_box_sizing,
-    GridTrack,
+    image_stretch_axes, keep_stretched_axes, maybe_apply_aspect_ratio_to_constraint_size,
+    maybe_apply_aspect_ratio_with_box_sizing, GridTrack,
 };
 use crate::compute::common::alignment::{
     apply_alignment_fallback, compute_alignment_offset, resolve_self_alignment_safety,
@@ -15,6 +15,7 @@ use crate::tree::{Layout, LayoutPartialTreeExt, NodeId, OofCandidates, SizingMod
 use crate::util::sys::f32_max;
 use crate::util::{MaybeMath, MaybeResolve, ResolveOrZero};
 
+use crate::compute::common::preferred_ratio::{RatioBox, RatioGridItem, StretchKind};
 #[cfg(feature = "content_size")]
 use crate::compute::common::scrollable_overflow::compute_scrollable_overflow_contribution;
 use crate::compute::common::sizing_keyword::{resolve_sizing_keyword, SizingKeywordResolution};
@@ -169,6 +170,8 @@ pub(super) fn align_and_position_item(
     container_alignment_styles: InBothAbsAxis<AlignItems>,
     baseline_shim: f32,
     direction: Direction,
+    // 내용에 맞춘 너비를 잴 때 쓰는 영역의 높이. 행의 높이를 모르고 잰 너비를 그대로 쓰면 `None`이다.
+    keyword_width_row_height: Option<f32>,
     container_border_box_width: f32,
     container_border: Rect<f32>,
     #[cfg(feature = "content_size")] container_is_scroll_container: bool,
@@ -224,6 +227,7 @@ pub(super) fn align_and_position_item(
     });
     let padding_border_size = (padding + border).sum_axes();
 
+    let preferred_ratio = RatioBox::new(&style, padding_border_size);
     let box_sizing = style.box_sizing();
     let box_sizing_adjustment = if box_sizing == BoxSizing::ContentBox {
         padding_border_size
@@ -235,9 +239,25 @@ pub(super) fn align_and_position_item(
     let preferred_size =
         size_style.maybe_resolve(containing_block_size, |val, basis| tree.calc(val, basis));
     let preferred_size = replaced_percentages(size_style, preferred_size, is_replaced);
-    let inherent_size = preferred_size
-        .maybe_apply_aspect_ratio(aspect_ratio)
-        .maybe_add(box_sizing_adjustment);
+    let item_margin = style.margin();
+    let stretched = image_stretch_axes(
+        is_replaced && !position.is_out_of_flow(),
+        size_style,
+        Size {
+            width: item_margin.left.is_auto() || item_margin.right.is_auto(),
+            height: item_margin.top.is_auto() || item_margin.bottom.is_auto(),
+        },
+        Size {
+            width: justify_self,
+            height: align_self,
+        },
+    );
+    let inherent_size = keep_stretched_axes(
+        preferred_size.maybe_apply_aspect_ratio(aspect_ratio),
+        preferred_size,
+        stretched,
+    )
+    .maybe_add(box_sizing_adjustment);
     let minimum_size = style
         .min_size()
         .maybe_resolve(containing_block_size, |val, basis| tree.calc(val, basis))
@@ -286,6 +306,7 @@ pub(super) fn align_and_position_item(
                 if inherent_size.height.is_some()
                     || size_style.height.is_sizing_keyword()
                     || aspect_ratio.is_some()
+                    || preferred_ratio.is_some()
                     || is_replaced
                 {
                     AlignSelf::START
@@ -362,6 +383,56 @@ pub(super) fn align_and_position_item(
         _ => Size::NONE,
     };
 
+    // 비율이 있는 일반 상자는 정렬 방식과 정해진 축에 따라 두 축을 함께 구한다.
+    let ratio_size = preferred_ratio
+        .filter(|_| !position.is_out_of_flow())
+        .map(|ratio| {
+            RatioGridItem {
+                ratio,
+                size: inherent_size,
+                min: minimum_size,
+                max: max_size,
+                area: grid_area_minus_item_margins_size.map(Some),
+                stretch: Size {
+                    width: StretchKind::new(
+                        justify_self.keyword,
+                        size_style.width,
+                        margin.left.is_none() || margin.right.is_none(),
+                    ),
+                    height: StretchKind::new(
+                        align_self.keyword,
+                        size_style.height,
+                        margin.top.is_none() || margin.bottom.is_none(),
+                    ),
+                },
+            }
+            .known_dimensions(false)
+        })
+        // 두 축을 모두 모르면 크기 키워드에 맞춰 항목을 잰다.
+        .filter(|size| *size != Size::NONE);
+    // 높이를 지정했거나 `align-self: stretch`로 늘였으면 너비를 비율로 구하되 내용보다 좁히지 않는다.
+    let ratio_size = ratio_size.map(|size| {
+        let measures_width = size.width.is_none() && size.height.is_some();
+        let measured_width = measures_width.then(|| {
+            tree.measure_child_size(
+                node,
+                size,
+                containing_block_size.map(Option::Some),
+                Size {
+                    width: AvailableSpace::MaxContent,
+                    height: AvailableSpace::Definite(grid_area_minus_item_margins_size.height),
+                },
+                SizingMode::InherentSize,
+                AbsoluteAxis::Horizontal,
+                Line::FALSE,
+            )
+        });
+        Size {
+            width: size.width.or(measured_width),
+            height: size.height,
+        }
+    });
+
     // If node is absolutely positioned and width is not set explicitly, then deduce it
     // from left, right and container_content_box if both are set.
     let width = inherent_size.width.or_else(|| {
@@ -377,13 +448,32 @@ pub(super) fn align_and_position_item(
         }
 
         if let Some(Some(resolution)) = keyword_width {
+            // 늘인 높이는 정해진 높이이므로 비율이 있는 자식의 너비가 달라질 수 있다.
+            let stretched_height = keyword_width_row_height
+                .filter(|_| {
+                    margin.top.is_some()
+                        && margin.bottom.is_some()
+                        && size_style.height.is_auto()
+                        && alignment_styles.vertical == AlignSelf::STRETCH
+                        && !position.is_out_of_flow()
+                })
+                .maybe_sub(margin.top)
+                .maybe_sub(margin.bottom)
+                .map(|height| (height - baseline_shim).max(0.0))
+                .maybe_clamp(min_size.height, max_size.height);
             return Some(match resolution {
                 SizingKeywordResolution::Exact(width) => width,
                 SizingKeywordResolution::Measure(available_width) => {
                     keyword_measured_size.width.unwrap_or_else(|| {
                         tree.measure_child_size(
                             node,
-                            Size::NONE,
+                            Size {
+                                width: None,
+                                height: inherent_size
+                                    .height
+                                    .maybe_clamp(min_size.height, max_size.height)
+                                    .or(stretched_height),
+                            },
                             containing_block_size.map(Option::Some),
                             Size {
                                 width: available_width,
@@ -416,14 +506,19 @@ pub(super) fn align_and_position_item(
     });
 
     // Reapply aspect ratio after stretch and absolute position width adjustments
-    let Size { width, height } = maybe_apply_aspect_ratio_with_box_sizing(
-        Size {
-            width,
-            height: inherent_size.height,
-        },
-        aspect_ratio,
-        box_sizing,
-        padding_border_size,
+    let size = Size {
+        width,
+        height: inherent_size.height,
+    };
+    let Size { width, height } = keep_stretched_axes(
+        maybe_apply_aspect_ratio_with_box_sizing(
+            size,
+            aspect_ratio,
+            box_sizing,
+            padding_border_size,
+        ),
+        size,
+        stretched,
     );
 
     let height = height.or_else(|| {
@@ -488,7 +583,8 @@ pub(super) fn align_and_position_item(
     );
 
     // Clamp size by min and max width/height
-    let Size { width, height } = Size { width, height }.maybe_clamp(min_size, max_size);
+    let Size { width, height } =
+        ratio_size.unwrap_or(Size { width, height }.maybe_clamp(min_size, max_size));
 
     // Layout node
     let size = if position.is_out_of_flow() && (width.is_none() || height.is_none()) {
@@ -654,7 +750,13 @@ pub(super) fn align_item_within_area(
     };
 
     let overflows = resolved_size + non_auto_margin.sum() > grid_area_size;
-    let alignment_keyword = resolve_self_alignment_safety(alignment_style, overflows);
+    // 자동 여백이 있으면 자기 정렬은 적용되지 않는다. 항목이 영역보다 크면 자동 여백이 0이 되므로
+    // 시작 위치에 둔다. 절대 위치 상자의 정적 위치는 기존 정렬을 그대로 쓴다.
+    let alignment_keyword = if auto_margin_count > 0 && !position.is_out_of_flow() {
+        AlignItemsKeyword::Start
+    } else {
+        resolve_self_alignment_safety(alignment_style, overflows)
+    };
 
     // Compute offset in the axis
     let alignment_based_offset = match alignment_keyword {

@@ -9,7 +9,7 @@ use taffy::prelude::{
 use taffy::style::{
     AlignContent, AlignContentKeyword, AlignItems, AlignItemsKeyword, AlignSelf,
     AlignmentSafety as TaffyAlignmentSafety, BoxSizing, Direction as TaffyDirection,
-    JustifyContent, Overflow, Position as TaffyPosition,
+    JustifyContent, Overflow, Position as TaffyPosition, PreferredRatio,
 };
 
 use crate::{
@@ -79,29 +79,9 @@ pub(super) fn to_taffy_style(
             .transpose()?
             .unwrap_or_default(),
     };
-    let root_html_cyclic_calc_minimum_is_auto = grid_input.container.is_some_and(|container| {
-        crate::grid::root_html_minmax_calc_minimum::is_supported_shape(container)
-            && (crate::grid::root_html_minmax_calc_minimum::allows_max_content_width(
-                style, container,
-            ) || crate::grid::root_html_minmax_calc_minimum::allows_max_content_height(
-                style, container,
-            ))
-    });
     let intrinsic_grid_normal_justification = grid_input.container.is_some_and(|container| {
         style.justify_content == LayoutJustifyContent::Normal
-            && (container
-                .placement_mode
-                .is_root_html_intrinsic_track_sizing()
-                || (container.columns.iter().any(|track| {
-                    matches!(
-                        track,
-                        GridTrackSize::Auto
-                            | GridTrackSize::MinMax {
-                                max: crate::GridTrackMaxSizingFunction::Auto,
-                                ..
-                            }
-                    )
-                }) && container.supports_flex_baselines(style)))
+            && container.placement_mode == crate::GridPlacementMode::Css
     });
     let (grid_auto_rows, grid_auto_columns) = match grid_input.container {
         Some(container) => (
@@ -128,7 +108,10 @@ pub(super) fn to_taffy_style(
         .transpose()?;
     let grid_template_column_names = grid_input
         .container
-        .filter(|container| container.columns_auto_repeat.is_some())
+        .filter(|container| {
+            container.columns_auto_repeat.is_some()
+                || container.placement_mode == crate::GridPlacementMode::Css
+        })
         .map(|container| {
             grid::copy_grid_line_names(node, "grid-template-columns", &container.columns_line_names)
         })
@@ -136,7 +119,10 @@ pub(super) fn to_taffy_style(
         .unwrap_or_default();
     let grid_template_row_names = grid_input
         .container
-        .filter(|container| container.rows_auto_repeat.is_some())
+        .filter(|container| {
+            container.rows_auto_repeat.is_some()
+                || container.placement_mode == crate::GridPlacementMode::Css
+        })
         .map(|container| {
             grid::copy_grid_line_names(node, "grid-template-rows", &container.rows_line_names)
         })
@@ -149,6 +135,11 @@ pub(super) fn to_taffy_style(
     };
     let align_items = to_taffy_align_items(style.align_items);
     let align_self = to_taffy_align_self(style.align_self);
+    let style_ratio = style.preferred_ratio.map(|ratio| PreferredRatio {
+        width: ratio.width,
+        height: ratio.height,
+        is_content_box: ratio.is_content_box,
+    });
     let style = Style {
         display: match style.display {
             LayoutDisplay::Inline => {
@@ -310,12 +301,18 @@ pub(super) fn to_taffy_style(
                 value => to_taffy_align_items(value),
             })
             .unwrap_or(AlignItems::NORMAL),
-        justify_self: to_taffy_justify_self(style.justify_self, item_is_replaced),
+        justify_self: to_taffy_align_self(style.justify_self),
         justify_content: if intrinsic_grid_normal_justification {
             // Grid의 normal 정렬은 남은 공간을 auto 열에 분배합니다.
             JustifyContent::STRETCH
         } else {
-            to_taffy_justify_content(style.justify_content, style.flex_direction, style.direction)
+            // Grid의 가로 정렬은 `flex-direction`과 상관없다.
+            let main_axis = if grid_input.container.is_some() {
+                FlexDirection::Row
+            } else {
+                style.flex_direction
+            };
+            to_taffy_justify_content(style.justify_content, main_axis, style.direction)
         },
         margin: Rect {
             top: to_taffy_length_percentage_auto(
@@ -372,6 +369,9 @@ pub(super) fn to_taffy_style(
         ..Default::default()
     };
     let mut compact = CompactTaffyStyle::from(style);
+    if let Some(ratio) = style_ratio {
+        compact.set_preferred_ratio(ratio);
+    }
     compact.set_grid_template_areas(node, grid_template_areas)?;
     // The auxiliary normal-flow pass is not returned as final layout diagnostics.
     let trace_enabled = !flow_only
@@ -380,7 +380,6 @@ pub(super) fn to_taffy_style(
                 || container.track_sizing_trace_enabled
         });
     compact.set_track_sizing_trace_enabled(trace_enabled);
-    compact.set_root_html_cyclic_calc_minimum_is_auto(root_html_cyclic_calc_minimum_is_auto);
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     compact.set_fixture_cyclic_percentage_auto_repeat_enabled(
         grid_input.fixture_cyclic_percentage_auto_repeat,
@@ -446,7 +445,8 @@ fn to_taffy_align_items(value: LayoutAlignItems) -> AlignItems {
 fn to_taffy_align_self(value: LayoutAlignSelf) -> Option<AlignSelf> {
     match value {
         LayoutAlignSelf::Auto => None,
-        LayoutAlignSelf::Normal | LayoutAlignSelf::Stretch => Some(AlignSelf::STRETCH),
+        LayoutAlignSelf::Normal => Some(AlignSelf::NORMAL),
+        LayoutAlignSelf::Stretch => Some(AlignSelf::STRETCH),
         LayoutAlignSelf::FlexStart => Some(AlignSelf::FLEX_START),
         LayoutAlignSelf::FlexEnd => Some(AlignSelf::FLEX_END),
         LayoutAlignSelf::Center => Some(AlignSelf::CENTER),
@@ -456,14 +456,6 @@ fn to_taffy_align_self(value: LayoutAlignSelf) -> Option<AlignSelf> {
             keyword: to_taffy_item_alignment_keyword(position),
             safety: to_taffy_alignment_safety(safety),
         }),
-    }
-}
-
-fn to_taffy_justify_self(value: LayoutAlignSelf, item_is_replaced: bool) -> Option<AlignSelf> {
-    match value {
-        LayoutAlignSelf::Auto if item_is_replaced => Some(AlignSelf::START),
-        LayoutAlignSelf::Auto => None,
-        value => to_taffy_align_self(value),
     }
 }
 

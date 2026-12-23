@@ -80,21 +80,12 @@ pub(super) fn from_styles(
                 steps.push(RootHtmlPaintStep::Box(id));
             }
             contents.push(Pending::Content(id));
-            let is_element = |child: &HostNodeHandle| {
-                document
-                    .node(*child)
-                    .is_some_and(|node| matches!(node.kind(), HostNodeKind::Element(_)))
-            };
             let mut children: Vec<_> = document.children(handle).into_iter().flatten().collect();
             match display {
-                Some("flex") => {
+                Some("flex" | "grid") => {
                     // 배치하지 않은 공백 텍스트에는 순서가 없다.
                     children.retain(|child| layout.flex_paint_order.contains_key(&child.id()));
                     children.sort_by_key(|child| layout.flex_paint_order[&child.id()]);
-                    contents.extend(children.into_iter().map(Pending::Item));
-                }
-                Some("grid") => {
-                    children.retain(is_element);
                     contents.extend(children.into_iter().map(Pending::Item));
                 }
                 _ => flow.extend(children.into_iter().rev()),
