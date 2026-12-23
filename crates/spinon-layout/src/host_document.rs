@@ -100,7 +100,7 @@ impl LayoutInput {
 
     /// 고정 text profile이 제공한 Block paragraph를 source order와 제한 inline span에 연결합니다.
     ///
-    /// 단락은 직접 텍스트와 두 단계까지의 인라인 HTML span을 수집합니다.
+    /// 단락은 직접 텍스트와 중첩한 인라인 HTML 요소를 수집합니다.
     /// 바로 아래의 Block과 Grid는 독립된 자식으로 유지하며 내부 텍스트를 부모 단락에 합치지 않습니다.
     pub fn from_host_document_with_text_paragraphs(
         snapshot: &HostDocumentSnapshot,

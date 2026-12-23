@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use parley::{InlineBox, InlineBoxKind, VerticalAlign};
 use spinon_core::NodeId;
 
-use crate::{ParagraphInput, TextLayoutError};
+use crate::{MAX_INLINE_DEPTH, ParagraphInput, TextLayoutError};
 
 #[derive(Clone)]
 struct InlineRange {
@@ -41,8 +41,8 @@ pub(super) fn prepare_inline_boxes(
     normalized: &crate::normalize::NormalizedText,
 ) -> Result<(Vec<InlineBox>, BTreeMap<u64, InlineBoundary>), TextLayoutError> {
     for source in &input.sources {
-        if let Some(&third_level_node) = source.inline_ancestors.get(2) {
-            return Err(TextLayoutError::UnsupportedInlineDepth(third_level_node));
+        if let Some(&too_deep) = source.inline_ancestors.get(MAX_INLINE_DEPTH) {
+            return Err(TextLayoutError::UnsupportedInlineDepth(too_deep));
         }
         let mut seen = BTreeSet::new();
         if source

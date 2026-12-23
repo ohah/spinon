@@ -7,6 +7,7 @@ use serde_json::Value;
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId, StyleRevision};
 use spinon_layout::{LayoutOutput, LayoutTextSnapshot, TextLine};
 use spinon_render::RuntimeRenderSnapshot;
+use spinon_style::ComputedElementStyle;
 use spinon_style_to_render::{CurrentLayoutInputs, build_runtime_render_snapshot};
 
 use super::prepared_html;
@@ -15,11 +16,16 @@ const CARD_FONTS: &str = r#"Ahem, "Noto Sans KR""#;
 const APP: &str = r#"<main id="app">Spinon 루트 HTML</main></body></html>"#;
 
 fn near(actual: &[f32], expected: &[f32]) -> bool {
+    near_with_ratio(actual, expected, 0.)
+}
+
+/// 0.1px에 기준값의 `ratio`배를 더한 차이까지 같은 값으로 본다.
+fn near_with_ratio(actual: &[f32], expected: &[f32], ratio: f32) -> bool {
     actual.len() == expected.len()
         && actual
             .iter()
             .zip(expected)
-            .all(|(a, b)| (a - b).abs() <= 0.1)
+            .all(|(a, b)| (a - b).abs() <= 0.1 + b.abs() * ratio)
 }
 
 fn numbers(value: &Value) -> Vec<f32> {
@@ -40,12 +46,15 @@ fn sorted(mut values: Vec<f32>) -> Vec<f32> {
     values
 }
 
-/// Ahem에 없는 한글은 기준 화면처럼 Noto Sans KR로 쓴다.
+/// Ahem에 없는 한글은 기준 화면처럼 Noto Sans KR로 쓴다. 인라인 요소의 글자도 문단과 같은 글꼴을 쓴다.
 fn use_korean_fallback(input: &mut super::super::Input) {
     for style in input.paragraph_styles.values_mut() {
         if style.font_family == "Ahem" {
             style.font_family = CARD_FONTS.into();
         }
+    }
+    for style in input.inline_run_styles.values_mut() {
+        style.font_family = CARD_FONTS.into();
     }
 }
 
@@ -76,15 +85,23 @@ pub(super) fn render(
 
 /// 화면에 그리는 상자와 글자의 기준선, 지정한 상자의 입력 대상을 Chrome 좌표와 비교한다.
 pub(super) fn compare_scene(html: &str, scene: &str, (from, to): (&str, &str), hits: &[usize]) {
+    assert_eq!(html.matches(from).count(), 1);
+    let changed = html.replace(from, to);
+    let measured = |name: &str| matches!(name, "div" | "button");
+    compare_states(html, &changed, scene, measured, hits);
+}
+
+/// 이름이 `measured`에 맞는 요소를 두 상태의 문서에서 차례로 비교한다.
+pub(super) fn compare_states(
+    html: &str,
+    changed: &str,
+    scene: &str,
+    measured: impl Fn(&str) -> bool,
+    hits: &[usize],
+) {
     let scene: Value = serde_json::from_str(scene).unwrap();
-    for state in ["initial", "changed", "initial"] {
-        let html = if state == "changed" {
-            assert_eq!(html.matches(from).count(), 1);
-            html.replace(from, to)
-        } else {
-            html.to_owned()
-        };
-        let (doc, input, rendered) = render(&html);
+    for (state, html) in [("initial", html), ("changed", changed), ("initial", html)] {
+        let (doc, input, rendered) = render(html);
         // 블록 자식을 사이에 둔 상자에는 문단이 여러 개 있다.
         let mut glyphs = BTreeMap::<NodeId, Vec<f32>>::new();
         for text in rendered.texts() {
@@ -98,7 +115,7 @@ pub(super) fn compare_scene(html: &str, scene: &str, (from, to): (&str, &str), h
             .iter()
             .filter(|b| {
                 let name = local_name(&doc, input.node_handles[&b.node_id()]);
-                matches!(name, Some("div" | "button"))
+                name.is_some_and(&measured)
             })
             .collect();
         let reference = scene[state].as_array().unwrap();
@@ -212,7 +229,7 @@ impl CardParts {
 fn collect(
     doc: &HostDocumentSnapshot,
     out: &LayoutOutput,
-    hidden: &BTreeSet<NodeId>,
+    [hidden, inline]: [&BTreeSet<NodeId>; 2],
     card: HostNodeHandle,
 ) -> CardParts {
     let origin = out.frames[&card.id()];
@@ -225,7 +242,7 @@ fn collect(
         }
         if let Some(frame) = out.frames.get(&id) {
             let top = frame.y - origin.y;
-            if handle != card && local_name(doc, handle).is_some_and(|n| n != "span") {
+            if handle != card && local_name(doc, handle).is_some() && !inline.contains(&id) {
                 parts
                     .boxes
                     .push([frame.x - origin.x, top, frame.width, frame.height]);
@@ -250,13 +267,49 @@ fn collect(
 }
 
 /// 두 목록에 같은 자리의 글자가 하나씩 짝지어 있는지 확인한다.
-fn same_texts(actual: &[[f32; 3]], expected: &Value) -> bool {
+fn same_texts(actual: &[[f32; 3]], expected: &Value, ratio: f32) -> bool {
     let mut expected: Vec<Vec<f32>> = serde_json::from_value(expected.clone()).unwrap();
     actual.len() == expected.len()
         && actual.iter().all(|text| {
-            let found = expected.iter().position(|item| near(text, item));
+            let found = expected
+                .iter()
+                .position(|item| near_with_ratio(text, item, ratio));
             found.map(|index| expected.swap_remove(index)).is_some()
         })
+}
+
+/// 카드 안에서 보이는 요소의 글꼴 모양과 굵기, 크기를 문서 순서대로 비교한다.
+fn same_fonts(
+    doc: &HostDocumentSnapshot,
+    styles: &BTreeMap<NodeId, ComputedElementStyle>,
+    card: HostNodeHandle,
+    expected: &Value,
+) -> bool {
+    let mut expected = expected.as_array().unwrap().iter();
+    let mut pending: Vec<_> = doc.children(card).unwrap().collect();
+    pending.reverse();
+    while let Some(handle) = pending.pop() {
+        let Some(style) = styles.get(&handle.id()) else {
+            continue;
+        };
+        if style.properties["display"] == "none" {
+            continue;
+        }
+        let Some(font) = expected.next() else {
+            return false;
+        };
+        let size = font[2].as_f64().unwrap() as f32;
+        if style.properties["font-style"] != font[0].as_str().unwrap()
+            || style.properties["font-weight"].parse() != Ok(font[1].as_f64().unwrap())
+            || (style.font_size_css_px - size).abs() > size * 0.001
+        {
+            return false;
+        }
+        let children = pending.len();
+        pending.extend(doc.children(handle).unwrap());
+        pending[children..].reverse();
+    }
+    expected.next().is_none()
 }
 
 /// 조건마다 부모와 카드, 안쪽 상자의 크기와 모든 줄의 기준선을 Chrome과 비교한다.
@@ -275,9 +328,6 @@ pub(super) fn compare_cases(
         let body: String = items.iter().map(&markup).collect();
         let (doc, root, styles, mut input) = prepared_html(&format!("{head}{body}{APP}"), 5000.);
         use_korean_fallback(&mut input);
-        for run in input.inline_run_styles.values_mut() {
-            run.font_family = CARD_FONTS.into();
-        }
         let viewport = styles.viewport;
         let cards: Vec<HostNodeHandle> = styles
             .elements
@@ -291,12 +341,16 @@ pub(super) fn compare_cases(
             })
             .collect();
         assert_eq!(cards.len(), items.len());
-        let hidden: BTreeSet<NodeId> = styles
-            .elements
-            .iter()
-            .filter(|style| style.properties["display"] == "none")
-            .map(|style| style.node_id)
-            .collect();
+        let [hidden, inline] = ["none", "inline"].map(|display| {
+            let elements = styles.elements.iter();
+            elements
+                .filter(|style| style.properties["display"] == display)
+                .map(|style| style.node_id)
+                .collect::<BTreeSet<NodeId>>()
+        });
+        let elements = styles.elements.iter();
+        let fonts = elements.map(|style| (style.node_id, style.clone()));
+        let fonts: BTreeMap<_, _> = fonts.collect();
         let out = spinon_style_to_layout::compute_root_html_layout_with_resources(
             &doc,
             root,
@@ -322,18 +376,25 @@ pub(super) fn compare_cases(
                 baselines,
                 texts,
                 words,
-            } = collect(&doc, &out, &hidden, card);
+            } = collect(&doc, &out, [&hidden, &inline], card);
             let expected: Vec<Vec<f32>> = serde_json::from_value(item["boxes"].clone()).unwrap();
+            // Stylo는 글자 크기를 정할 때마다 유효 숫자 10비트로 줄여서 0.05%까지 달라진다.
+            // 이런 글자가 있는 카드는 겹친 요소를 생각해 그 두 배까지 허용한다.
+            let ratio = if item["rounded"] == true { 0.001 } else { 0. };
+            let near = |a: &[f32], b: &[f32]| near_with_ratio(a, b, ratio);
             if !near(&actual, &numbers(&item["box"]))
                 || !near(&[outer.width, outer.height], &numbers(&item["outer"]))
                 || boxes.len() != expected.len()
                 || boxes.iter().zip(&expected).any(|(a, b)| !near(a, b))
                 || !near(&baselines, &sorted(numbers(&item["baselines"])))
+                || item
+                    .get("fonts")
+                    .is_some_and(|expected| !same_fonts(&doc, &fonts, card, expected))
                 || [("texts", &texts), ("words", &words)]
                     .into_iter()
                     .any(|(key, actual)| {
                         item.get(key)
-                            .is_some_and(|expected| !same_texts(actual, expected))
+                            .is_some_and(|expected| !same_texts(actual, expected, ratio))
                     })
             {
                 errors.push(format!(

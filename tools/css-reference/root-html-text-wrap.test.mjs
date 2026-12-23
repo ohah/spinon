@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
 import { decodeRgbaPng } from './read-png-rgba.mjs';
-import { compareSolidColors, hasColor } from './surface-colors.mjs';
+import { compareSolidColors, inkInLine } from './surface-colors.mjs';
 import { textWrapTrees } from './text-wrap-tree-samples.mjs';
 
 const name = 'root-html-text-wrap';
@@ -97,25 +97,6 @@ test('글자 쌍마다 줄을 나누는지 네 가지 속성값과 세 문맥에
   assert.ok(rows.every(row => /^[0-9a-f]{25}$/.test(row.split('\t')[3])));
 });
 
-/** 상자 안의 한 줄에서 글자의 양쪽에 남은 너비와, gap보다 넓은 틈으로 나눈 덩어리의 수를 CSS px로 구한다. 글자가 없으면 null이다. */
-function ink(image, [left, top, width], color, scale, origin, gap) {
-  const [first, last] = [left * scale + 1, (left + width) * scale - 1].map(Math.round);
-  const inked = [];
-  for (let x = first; x < last; ++x) {
-    for (let y = Math.round(origin + (top + 1) * scale); y < origin + (top + 23) * scale; ++y) {
-      if (hasColor(image, x, y, color, 40)) continue;
-      inked.push(x);
-      break;
-    }
-  }
-  if (!inked.length) return null;
-  return {
-    left: inked[0] / scale - left,
-    right: left + width - (inked.at(-1) + 1) / scale,
-    words: 1 + inked.filter((x, i) => i > 0 && x - inked[i - 1] - 1 >= gap * scale).length,
-  };
-}
-
 for (const platform of ['android', 'ios']) {
   test(platform + ' · 글자가 속성에 맞는 자리에서 다음 줄로 넘어간다', () => {
     const android = platform === 'android';
@@ -135,7 +116,7 @@ for (const platform of ['android', 'ios']) {
         assert.equal(rules.length, height / 24);
         for (const [line, rule] of rules.entries()) {
           const label = [state, platform, index, line].join(' ');
-          const found = ink(image, [x, y + 24 * line, width], color, report.scale, report.origin[1], rule?.gap ?? Infinity);
+          const found = inkInLine(image, [x, y + 24 * line, width, 24], color, report.scale, report.origin[1], rule?.gap ?? Infinity);
           if (!rule) {
             assert.equal(found, null, label + ' 빈 줄');
             continue;
@@ -146,7 +127,7 @@ for (const platform of ['android', 'ios']) {
             const [low, high] = rule[side];
             assert.ok(found[side] >= low && found[side] <= high, [label, side, found[side]].join(' '));
           }
-          if (rule.words) assert.equal(found.words, rule.words, label + ' 덩어리');
+          if (rule.words) assert.equal(found.words.length, rule.words, label + ' 덩어리');
         }
       }
     }

@@ -1024,6 +1024,8 @@ mod paragraph_style;
 mod line_breaks;
 #[path = "tests/spacing.rs"]
 mod spacing;
+#[path = "tests/styled_runs.rs"]
+mod styled_runs;
 #[path = "tests/text_align.rs"]
 mod text_align;
 

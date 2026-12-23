@@ -15,15 +15,43 @@
 - root element는 HTML namespace의 `html`이어야 하며 HostDocument의 generation/document/render-tree revision이 cascade, layout, raster, scene key와 일치해야 한다.
 - viewport와 device scale factor는 runtime environment API로 전달한다. Android/iOS 데모는 `320×240 CSS px`를 사용하고, OS light/dark scheme 변경 때 환경 revision과 계산 scene을 갱신한다. 캡처한 화면은 meta viewport, meta color-scheme, CSS `color-scheme` 및 `prefers-color-scheme` cascade를 같은 parsed source에서 확인한다.
 - `<meta name="viewport">`에서 얻은 layout viewport와 visual viewport를 분리해 유지한다. 이 기본 root HTML GPU host는 환경 snapshot의 `device_scale_factor`와 초기 `page_scale`을 environment revision에 묶어 root HTML render scene에 적용한다. scene revision이 snapshot과 다르거나 mapping이 없으면 scene publish를 거부한다. CSS layout, media query, scene CSS viewport와 hit-test frame은 CSS px로 남는다.
-- 화면 text는 Parley/Fontique Android system-font 또는 Apple CoreText backend를 사용한다. 테스트 fixture의 Ahem/Noto payload를 기본 artifact로 복사하지 않는다. 실제 선택 family와 glyph metrics는 대상 OS/font database에 따라 달라진다.
+- 화면 text는 Parley/Fontique Android system-font 또는 Apple CoreText backend를 사용한다. 테스트 fixture의 Ahem/Noto payload를 기본 artifact로 복사하지 않는다. 실제 선택 family와 glyph metrics는 대상 OS/font database에 따라 달라진다. Android의 `sans-serif`와 `system-ui`는 Roboto, `monospace`는 Droid Sans Mono를 쓴다. 시스템의 `fonts.xml`에 적힌 글꼴과 같다.
 
 ## 지원 subset
 
-- visible namespace는 HTML만 허용한다. visible `display:block` element는 기존 Block/paint profile을 사용한다. `display:none` subtree는 layout/paint에서 제외한다. visible inline element allowlist는 `span`, `strong`, `b`, `em`, `i`다.
+- visible namespace는 HTML만 허용한다. visible `display:block` element는 기존 Block/paint profile을 사용한다. `display:none` subtree는 layout/paint에서 제외한다. 쓸 수 있는 요소와 기본 스타일은 [요소의 기본 스타일](#요소의-기본-스타일)에서 정한다.
 - block-owned direct text와 nested inline run은 실제 HostDocument source order, UTF-16 source ranges, computed style, Taffy available width, Parley shaping과 glyph raster snapshot을 따른다.
 - computed `font-family`, positive `font-size`, numeric `font-weight`, `font-style: normal|italic|oblique`, `line-height: normal|<positive px>`를 사용한다. `normal` line height는 선택된 font metrics를 사용한다.
 - paragraph flow subset은 [`white-space`·`word-break`·`overflow-wrap`](#줄바꿈), `direction: ltr|rtl`, `line-break:auto`, [`text-align`](#글자-정렬), `text-transform:none`, `writing-mode:horizontal-tb`, [`letter-spacing`·`word-spacing`·`text-indent`](#글자-간격과-들여쓰기)다.
 - text color는 gamut mapping 후 encoded 8-bit sRGB에 정확히 놓여야 한다. display, text style/color, layout frame, font lookup, glyph raster, source mapping 또는 revision 검증이 실패하면 부분 render scene을 게시하지 않는다.
+
+### 요소의 기본 스타일
+
+`section`, `header`, `figure`, `pre` 같은 요소를 따로 꾸미지 않아도 Chrome과 같은 여백과 글꼴로 보인다. [규칙](../../crates/spinon-style/resources/ua/root-html-v0.css)은 UA origin에 들어가므로 작성자의 스타일이 언제나 이긴다.
+
+```html
+<figure>
+  <img src="data:image/png;base64,…" alt="" style="display:block; width:100%">
+  <figcaption><small>호수 <var>A</var> 지점</small></figcaption>
+</figure>
+<pre><code>let step = 2;
+walk(step);</code></pre>
+<aside id="notice" hidden>비가 와서 길이 미끄럽다.</aside>
+```
+
+| 쓰임 | 요소 |
+| --- | --- |
+| 블록 | `address` `article` `aside` `blockquote` `dd` `div` `dl` `dt` `figcaption` `figure` `footer` `h1`~`h6` `header` `hgroup` `main` `nav` `p` `pre` `search` `section` |
+| 인라인 | `abbr` `b` `big` `cite` `code` `data` `dfn` `em` `i` `kbd` `label` `samp` `small` `span` `strong` `time` `tt` `var`, 이름에 `-`가 있는 사용자 정의 요소 |
+
+- `font-family`가 `monospace` 하나뿐이면 글자 크기의 기본값은 13px다. `monospace, serif`처럼 다른 글꼴을 함께 쓰면 16px다.
+- 인라인 요소는 512단계까지 겹칠 수 있다. 초기 HTML은 문서 전체의 깊이가 256단계까지다. 인라인 요소의 위아래 `margin`은 줄의 위치를 바꾸지 않는다. 좌우 `margin`이 있으면 오류로 보고한다.
+- `hidden` 속성이 있는 요소는 자리를 차지하지 않는다. 작성자가 `display`를 지정하면 다시 보인다. `dir="rtl"`은 블록과 그 안의 글을 오른쪽에서 시작한다.
+- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `sub`, `sup`, `mark`, `u`, `s`, `br`, `hr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
+- `dir="auto"`, 인라인 요소의 `dir`, `hidden="until-found"`, `title`이 있는 `abbr`는 `unsupported_visible_root_html_attribute`로 보고한다. `property`에는 `dir: auto`처럼 속성과 값을 담는다.
+- 글자 크기는 유효 숫자 10비트로 줄어든다. 19.2px는 19.1875px가 되고 차이는 0.05%를 넘지 않는다. `font-size:large`처럼 이름으로 정한 크기에 비율을 곱한 뒤 `monospace`로 바꾸면 Chrome보다 크게 보인다.
+
+[요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
 
 ### 텍스트와 버튼의 내재 너비
 
@@ -50,7 +78,7 @@
 
 - 글자 크기가 바뀌면 새로 조판한 결과로 버튼의 너비와 형제의 위치, 터치 영역을 갱신한다. [비교 예제](evidence/inline-intrinsic-width/README.md)에서는 두 글자를 20px로 키우면 고정 글꼴에서 버튼이 108px에서 124px로 넓어진다. 시스템 글꼴에서는 이동 거리가 다르다.
 - 글꼴과 크기가 같은 구간을 함께 조판해도 각 글리프의 원문에 해당하는 색을 사용한다. 하나의 글리프에 서로 다른 색이 필요하면 그리기 오류를 반환한다.
-- 기존 문단의 인라인 요소(`span`, `strong`, `b`, `em`, `i`)와 최대 두 단계 중첩 범위를 유지한다. 빈 상자와 블록 자식이 섞인 내용의 너비는 [자식까지 포함한 계산](#블록과-이미지를-담은-상자의-내재-크기)으로 구한다.
+- 쓸 수 있는 인라인 요소와 중첩 범위는 [요소의 기본 스타일](#요소의-기본-스타일)을 따른다. 빈 상자와 블록 자식이 섞인 내용의 너비는 [자식까지 포함한 계산](#블록과-이미지를-담은-상자의-내재-크기)으로 구한다.
 
 ### 문단과 버튼의 내재 높이
 

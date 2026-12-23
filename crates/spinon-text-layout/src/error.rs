@@ -180,10 +180,9 @@ impl fmt::Display for TextLayoutError {
                 formatter,
                 "inline node {node}가 일관되지 않은 ancestor 경로에 나타납니다"
             ),
-            Self::UnsupportedInlineDepth(node) => write!(
-                formatter,
-                "inline node {node}가 C15.2a의 두 단계 nesting 한도를 넘었습니다"
-            ),
+            Self::UnsupportedInlineDepth(node) => {
+                write!(formatter, "inline node {node}가 중첩 한도를 넘었습니다")
+            }
             Self::InlineBoxIdOverflow => {
                 write!(formatter, "inline box ID 범위가 넘쳤습니다")
             }

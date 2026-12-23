@@ -179,9 +179,15 @@ impl FontMetricsProvider for FixedFontMetricsProvider {
 
     fn base_size_for_generic(
         &self,
-        _generic: style::values::computed::font::GenericFontFamily,
+        generic: style::values::computed::font::GenericFontFamily,
     ) -> Length {
-        Length::new(16.0)
+        use style::values::computed::font::GenericFontFamily;
+
+        // Chrome은 글꼴이 `monospace` 하나뿐이면 크기의 기본값을 13px로 잡는다.
+        match generic {
+            GenericFontFamily::Monospace => Length::new(13.0),
+            _ => Length::new(16.0),
+        }
     }
 }
 

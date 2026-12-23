@@ -4,7 +4,9 @@ use spinon_core::{
     DocumentChangeBatch, DocumentOperation, EnvironmentRevision, HostDocument, HostNodeHandle,
     HostParent, NodeId, OwnerId, StyleRevision,
 };
-use spinon_text_layout::{ParagraphStyle, TextLayoutEngine, TextLayoutSnapshot, WhiteSpaceMode};
+use spinon_text_layout::{
+    MAX_INLINE_DEPTH, ParagraphStyle, TextLayoutEngine, TextLayoutSnapshot, WhiteSpaceMode,
+};
 
 use crate::{
     LayoutBorder, LayoutDimension, LayoutDisplay, LayoutEdges, LayoutInput, LayoutLengthPercentage,
@@ -276,57 +278,60 @@ fn nested_wrap_keeps_start_and_end_edges_on_their_respective_fragments() {
 }
 
 #[test]
-fn inline_depth_above_two_levels_remains_an_explicit_diagnostic() {
-    let fixture = nested_fixture("X", 3);
-    let styles = vec![LayoutStyle::default(); 3]
-        .into_iter()
-        .map(|style| LayoutStyle {
-            display: LayoutDisplay::Inline,
-            ..style
-        })
-        .collect::<Vec<_>>();
-    let mut root_and_paragraph = BTreeMap::from([
-        (
-            fixture.root.id(),
-            LayoutStyle {
-                width: LayoutDimension::Fixed(30.0),
-                height: LayoutDimension::Fixed(80.0),
-                display: LayoutDisplay::Block,
-                ..LayoutStyle::default()
-            },
-        ),
-        (
+fn inline_depth_above_the_html_tree_limit_remains_an_explicit_diagnostic() {
+    for (depth, accepted) in [
+        (3, true),
+        (MAX_INLINE_DEPTH, true),
+        (MAX_INLINE_DEPTH + 1, false),
+    ] {
+        let fixture = nested_fixture("X", depth);
+        let mut root_and_paragraph = BTreeMap::from([
+            (
+                fixture.root.id(),
+                LayoutStyle {
+                    width: LayoutDimension::Fixed(30.0),
+                    height: LayoutDimension::Fixed(80.0),
+                    display: LayoutDisplay::Block,
+                    ..LayoutStyle::default()
+                },
+            ),
+            (
+                fixture.paragraph.id(),
+                LayoutStyle {
+                    width: LayoutDimension::Fixed(30.0),
+                    display: LayoutDisplay::Block,
+                    ..LayoutStyle::default()
+                },
+            ),
+        ]);
+        for span in &fixture.spans {
+            root_and_paragraph.insert(
+                span.id(),
+                LayoutStyle {
+                    display: LayoutDisplay::Inline,
+                    ..LayoutStyle::default()
+                },
+            );
+        }
+        let paragraph_styles = BTreeMap::from([(
             fixture.paragraph.id(),
-            LayoutStyle {
-                width: LayoutDimension::Fixed(30.0),
-                display: LayoutDisplay::Block,
-                ..LayoutStyle::default()
+            ParagraphStyle {
+                overflow_wrap: Default::default(),
+                writing_mode: spinon_core::WritingMode::HorizontalTb,
+                text_orientation: spinon_core::TextOrientation::Mixed,
+                font_family: "Ahem".to_owned(),
+                font_size: 10.0,
+                line_height: 10.0,
+                white_space: WhiteSpaceMode::Normal,
+                word_break: WordBreakMode::Normal,
+                direction: spinon_text_layout::TextDirection::Auto,
+                line_break: spinon_text_layout::LineBreakMode::Strict,
+                ligatures: spinon_text_layout::LigatureMode::Normal,
+                ..ParagraphStyle::default()
             },
-        ),
-    ]);
-    for (span, style) in fixture.spans.iter().zip(styles) {
-        root_and_paragraph.insert(span.id(), style);
-    }
-    let paragraph_styles = BTreeMap::from([(
-        fixture.paragraph.id(),
-        ParagraphStyle {
-            overflow_wrap: Default::default(),
-            writing_mode: spinon_core::WritingMode::HorizontalTb,
-            text_orientation: spinon_core::TextOrientation::Mixed,
-            font_family: "Ahem".to_owned(),
-            font_size: 10.0,
-            line_height: 10.0,
-            white_space: WhiteSpaceMode::Normal,
-            word_break: WordBreakMode::Normal,
-            direction: spinon_text_layout::TextDirection::Auto,
-            line_break: spinon_text_layout::LineBreakMode::Strict,
-            ligatures: spinon_text_layout::LigatureMode::Normal,
-            ..ParagraphStyle::default()
-        },
-    )]);
-    let snapshot = fixture.document.snapshot();
-    assert!(matches!(
-        LayoutInput::from_host_document_with_text_paragraphs(
+        )]);
+        let snapshot = fixture.document.snapshot();
+        let input = LayoutInput::from_host_document_with_text_paragraphs(
             &snapshot,
             fixture.root,
             Viewport {
@@ -337,8 +342,21 @@ fn inline_depth_above_two_levels_remains_an_explicit_diagnostic() {
             &paragraph_styles,
             StyleRevision::INITIAL,
             EnvironmentRevision::INITIAL,
-        ),
-        Err(crate::LayoutError::UnsupportedTextParagraph { node, .. })
-            if node == fixture.paragraph.id()
-    ));
+        );
+        if !accepted {
+            assert!(matches!(
+                input,
+                Err(crate::LayoutError::UnsupportedTextParagraph { node, .. })
+                    if node == fixture.paragraph.id()
+            ));
+            continue;
+        }
+        let output = TaffyLayoutEngine
+            .compute_with_text_layout_engine(&input.unwrap(), &text_engine())
+            .unwrap();
+        let layout = &output.text_layouts[&fixture.paragraph.id()].layout;
+        for span in &fixture.spans {
+            close_to(fragment(layout, span.id(), 0).rect.width, 10.0);
+        }
+    }
 }

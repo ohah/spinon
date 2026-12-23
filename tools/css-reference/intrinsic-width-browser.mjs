@@ -113,7 +113,7 @@ export function verifyReference(name, samples, measure, option, details = {}) {
       boxes.push(...evaluate('(' + measure + ')(' + JSON.stringify(samples.slice(i, i + 192)) + ',' + JSON.stringify(option) + ')'));
     }
     assert.equal(boxes.length, samples.length);
-    const results = samples.map((item, i) => ({ ...item, ...boxes[i] }));
+    const results = samples.map((item, i) => ({ ...item, ...boxes[i] })).filter(item => !item.tiny);
     if (capture) {
       writeFileSync(join(capture, 'scene.json'), JSON.stringify(input, null, 2) + '\n');
       writeFileSync(join(capture, 'cases.json'), '[\n' + results.map(v => '  ' + JSON.stringify(v)).join(',\n') + '\n]\n');

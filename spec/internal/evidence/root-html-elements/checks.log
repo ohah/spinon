@@ -1,0 +1,75 @@
+C04.12 · 요소의 기본 스타일
+기준 커밋 10ae2ba6b
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime
+488 passed; 0 failed; 2 ignored
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+Android 글꼴 설정과 예제의 본문 너비를 고치기 전에 실행했다. 고친 뒤에는 아래의 검사 전용 묶음으로 같은 검사를 다시 실행했다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+716 passed; 6 failed; 2 ignored
+실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+259 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 125, 51, 3, 2, 3, 4, 310, 112개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 901
+ℹ pass 896
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+상자를 재는 코드를 고친 뒤 이 코드를 쓰는 Chrome 기준 10개를 다시 쟀고 저장한 값과 모두 같았다.
+
+구현 전 비교 · 제품 코드를 기준 커밋으로 되돌린 경우
+요소의 조합 2,102개 · 일치 234, 좌표 불일치 134, 알지 못하는 요소 1,719, 인라인 세 단계 이상 8, 굵은 글자 겹침 7
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과
+인용문과 그림의 좌우 여백을 뺌 · 장면, 조합 검사 실패 (조합 335건)
+설명의 시작 여백을 뺌 · 장면, 조합 검사 실패 (조합 187건)
+겹친 목록의 위아래 여백을 남김 · 조합 검사 실패 (조합 2건)
+pre의 공백을 접음 · 장면, 조합 검사 실패 (조합 80건)
+고정폭 글꼴의 기본 크기를 16px로 둠 · 장면, 조합 검사 실패 (조합 589건)
+samp에 고정폭 글꼴을 쓰지 않음 · 조합 검사 실패 (조합 69건)
+address를 기울이지 않음 · 조합 검사 실패 (조합 297건)
+small의 크기를 줄이지 않음 · 조합 검사 실패 (조합 125건)
+hidden 속성을 무시함 · 장면, 조합 검사 실패 (조합 67건)
+dir 값의 대소문자를 구분함 · 조합 검사 실패 (조합 14건)
+h4의 위아래 여백을 1em으로 둠 · 조합 검사 실패 (조합 75건)
+noscript를 보임 · 오류 보고 검사 실패
+dir=auto를 무시함 · 오류 보고 검사 실패
+title이 있는 abbr를 밑줄 없이 그림 · 오류 보고 검사 실패
+details를 일반 상자로 그림 · 오류 보고 검사 실패
+인라인 요소의 위아래 여백을 오류로 봄 · 조합 검사 실패
+겹친 깊이를 두 단계로 제한함 · 깊이, 조합 검사 실패
+같은 묶음의 다음 스타일에서 글자를 처음부터 셈 · 조합, 묶음 검사 실패
+다른 스타일의 글자까지 요소의 영역에 넣음 · 묶음 검사 실패
+Android 글꼴 설정을 되돌리고 다시 찍은 화면 · 화면 검사 실패 (코드 두 줄의 끝이 4.2 CSS px 어긋남)
+실험 코드는 되돌렸다.
+
+별도 사본에 주입한 오류와 root-html-elements.test.mjs의 결과
+원본 · 통과 4, 실패 0
+변경 전 Android 화면 재사용 · 실패 1
+변경 뒤 iOS 화면 재사용 · 실패 1
+다른 문서의 화면 · 실패 1
+Android 좌표 원점 변경 · 실패 1
+렌더 트리 버전 불일치 · 실패 1
+변경 뒤 기준을 변경 전 값으로 바꿈 · 실패 3
+조건 하나를 다른 조건으로 바꿈 · 실패 1
+무작위 문서의 시드 변경 · 실패 1
+조건 하나 삭제 · 실패 1
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, 두 앱 모두 상자 3개 제출
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

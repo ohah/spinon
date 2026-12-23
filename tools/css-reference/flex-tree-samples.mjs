@@ -38,7 +38,7 @@ const automatic = ['margin:0 auto', 'margin:auto', 'margin-left:auto', 'margin-r
   'margin:0 calc(10% - 3px)', 'padding:calc(4% + 2px) 5px', 'margin:0 -6%'];
 
 // mulberry32
-function generator(seed) {
+export function generator(seed) {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;

@@ -1,5 +1,8 @@
 use spinon_core::{NodeId, TextOrientation, WritingMode};
 
+/// 인라인 요소를 중첩할 수 있는 깊이입니다. Chrome의 HTML 파서가 만드는 문서의 최대 깊이와 같습니다.
+pub const MAX_INLINE_DEPTH: usize = 512;
+
 /// 제한된 inline span의 CSS px 면별 크기입니다.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct InlineEdges {

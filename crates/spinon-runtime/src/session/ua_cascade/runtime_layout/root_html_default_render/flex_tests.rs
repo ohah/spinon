@@ -66,6 +66,8 @@ mod paint_phases;
 mod pixels;
 #[path = "flex_tests/root_aspect_ratio.rs"]
 mod root_aspect_ratio;
+#[path = "flex_tests/root_elements.rs"]
+mod root_elements;
 #[path = "flex_tests/root_grid.rs"]
 mod root_grid;
 #[path = "flex_tests/root_text_align.rs"]

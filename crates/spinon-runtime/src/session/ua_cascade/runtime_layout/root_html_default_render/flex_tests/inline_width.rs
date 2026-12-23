@@ -24,21 +24,13 @@ fn inline_intrinsic_width_measures_each_wrapped_line() {
 }
 
 #[test]
-fn inline_intrinsic_width_rejects_unsupported_inline_nesting() {
-    for content in [
-        "<span>H<div>H</div></span>",
-        "H<span><b><i>H</i></b></span>",
-    ] {
-        let prefix = HTML.split_once("<body>").unwrap().0;
-        let source = format!(
-            r#"{prefix}<body><div class="block"><div class="label max">{content}</div></div><main id="app">Spinon 루트 HTML</main></body></html>"#
-        );
-        let result = super::render(&source);
-        assert!(
-            result.completed.is_none() && result.error.is_some(),
-            "{content}"
-        );
-    }
+fn inline_intrinsic_width_rejects_a_block_inside_an_inline_element() {
+    let prefix = HTML.split_once("<body>").unwrap().0;
+    let source = format!(
+        r#"{prefix}<body><div class="block"><div class="label max"><span>H<div>H</div></span></div></div><main id="app">Spinon 루트 HTML</main></body></html>"#
+    );
+    let result = super::render(&source);
+    assert!(result.completed.is_none() && result.error.is_some());
 }
 
 #[test]

@@ -29,15 +29,15 @@ fn text_intrinsic_height_tracks_final_line_width() {
 }
 
 #[test]
-fn text_intrinsic_height_rejects_deep_inline_nesting() {
+fn text_intrinsic_height_accepts_deep_inline_nesting() {
     let prefix = HTML.split_once("<body>").unwrap().0;
-    {
-        let (parent, body) = ("block", "H<span><b><i>H</i></b></span>");
+    // 초기 HTML의 트리는 256단계까지 만들 수 있다.
+    for depth in [3, 240] {
+        let (open, close) = ("<span>".repeat(depth), "</span>".repeat(depth));
         let source = format!(
-            r#"{prefix}<body><div style="display:{parent}"><div class="label" style="height:max-content">{body}</div></div><main id="app">Spinon 루트 HTML</main></body></html>"#
+            r#"{prefix}<body><div><div class="label" style="height:max-content">H{open}H{close}</div></div><main id="app">Spinon 루트 HTML</main></body></html>"#
         );
         let snapshot = super::render(&source);
-        assert!(snapshot.completed.is_none(), "{parent} {body}");
-        assert!(snapshot.error.is_some(), "{parent} {body}");
+        assert!(snapshot.completed.is_some(), "{depth} {:?}", snapshot.error);
     }
 }

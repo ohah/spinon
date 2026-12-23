@@ -29,3 +29,27 @@ export function compareSolidColors(expected, solid, image, scale, top, label) {
   }
   return compared;
 }
+
+/** 상자 안의 한 줄에서 글자의 양쪽에 남은 너비를 CSS px로, gap보다 넓은 틈으로 나눈 덩어리의 열을 물리 픽셀로 구한다. 글자가 없으면 null이다. */
+export function inkInLine(image, [left, top, width, height], color, scale, origin, gap = Infinity) {
+  const [first, last] = [left * scale + 1, (left + width) * scale - 1].map(Math.round);
+  const inked = [];
+  for (let x = first; x < last; ++x) {
+    for (let y = Math.round(origin + (top + 1) * scale); y < origin + (top + height - 1) * scale; ++y) {
+      if (hasColor(image, x, y, color, 40)) continue;
+      inked.push(x);
+      break;
+    }
+  }
+  if (!inked.length) return null;
+  const words = [];
+  for (const x of inked) {
+    if (words.length && x - words.at(-1)[1] < gap * scale) words.at(-1)[1] = x + 1;
+    else words.push([x, x + 1]);
+  }
+  return {
+    left: inked[0] / scale - left,
+    right: left + width - (inked.at(-1) + 1) / scale,
+    words,
+  };
+}

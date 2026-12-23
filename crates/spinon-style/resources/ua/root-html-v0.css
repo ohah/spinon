@@ -1,0 +1,41 @@
+/*
+ * 기본 HTML 문서의 요소별 기본 스타일입니다.
+ *
+ * Chromium Blink의 html.css에서 지원하는 요소의 규칙만 옮겼습니다. 계산값은 Chrome 159와 비교합니다.
+ * 목록의 표시, 밑줄, 폼 컨트롤처럼 아직 그리지 못하는 모양은 넣지 않습니다.
+ */
+
+@namespace "http://www.w3.org/1999/xhtml";
+
+area, base, basefont, datalist, head, link, meta, noembed, noframes, noscript, param, rp, script, style, template,
+title, dialog:not([open]) { display: none; }
+
+html, address, article, aside, blockquote, dd, div, dl, dt, figcaption, figure, footer, h1, h2, h3, h4, h5, h6,
+header, hgroup, main, nav, p, pre, search, section { display: block; }
+
+body { display: block; margin: 8px; }
+p, dl, pre { margin-block: 1em; }
+blockquote, figure { margin-block: 1em; margin-inline: 40px; }
+dd { margin-inline-start: 40px; }
+:is(dir, dl, menu, ol, ul) :is(dir, dl, menu, ol, ul) { margin-block: 0; }
+
+h1, h2, h3, h4, h5, h6 { font-weight: bold; }
+h1 { font-size: 2em; margin-block: 0.67em; }
+h2 { font-size: 1.5em; margin-block: 0.83em; }
+h3 { font-size: 1.17em; margin-block: 1em; }
+h4 { margin-block: 1.33em; }
+h5 { font-size: 0.83em; margin-block: 1.67em; }
+h6 { font-size: 0.67em; margin-block: 2.33em; }
+
+strong, b { font-weight: bolder; }
+address, cite, dfn, em, i, var { font-style: italic; }
+big { font-size: larger; }
+small { font-size: smaller; }
+code, kbd, pre, samp, tt { font-family: monospace; }
+pre { white-space: pre; }
+
+button { text-align: center; text-indent: 0; letter-spacing: normal; word-spacing: normal; }
+
+[dir="ltr" i] { direction: ltr; }
+[dir="rtl" i] { direction: rtl; }
+[hidden]:not([hidden="until-found" i]) { display: none; }

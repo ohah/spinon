@@ -1,9 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
+use spinon_core::{HostDocumentSnapshot, HostElement, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_text_layout::{
-    InlineBoxStyle, InlineEdges, InlineRunStyle, ParagraphInput, ParagraphStyle, TextSource,
-    WhiteSpaceMode,
+    InlineBoxStyle, InlineEdges, InlineRunStyle, MAX_INLINE_DEPTH, ParagraphInput, ParagraphStyle,
+    TextSource, WhiteSpaceMode,
 };
 
 use crate::{
@@ -99,7 +99,7 @@ pub(super) fn collect(
             }
             let mut inline_styles = BTreeMap::new();
             let mut collector = ParagraphSourceCollector {
-                allow_flex_child: false,
+                root_html: false,
                 snapshot,
                 styles,
                 inline_nodes: &mut result.inline_nodes,
@@ -137,7 +137,7 @@ pub(super) fn collect(
 
         let mut inline_styles = BTreeMap::new();
         let mut collector = ParagraphSourceCollector {
-            allow_flex_child: allow_root_html_anonymous_text,
+            root_html: allow_root_html_anonymous_text,
             snapshot,
             styles,
             inline_nodes: &mut result.inline_nodes,
@@ -199,7 +199,8 @@ pub(super) fn collect(
 }
 
 struct ParagraphSourceCollector<'a> {
-    allow_flex_child: bool,
+    /// 기본 HTML의 문단입니다. Flex 자식을 받고, 인라인 요소의 이름은 런타임이 먼저 확인합니다.
+    root_html: bool,
     snapshot: &'a HostDocumentSnapshot,
     styles: &'a BTreeMap<NodeId, LayoutStyle>,
     inline_nodes: &'a mut BTreeSet<NodeId>,
@@ -209,6 +210,12 @@ struct ParagraphSourceCollector<'a> {
 }
 
 impl ParagraphSourceCollector<'_> {
+    fn is_supported_inline(&self, element: &HostElement) -> bool {
+        element.namespace() == "http://www.w3.org/1999/xhtml"
+            && (self.root_html
+                || matches!(element.local_name(), "span" | "strong" | "b" | "em" | "i"))
+    }
+
     fn collect(
         &mut self,
         paragraph: HostNodeHandle,
@@ -246,7 +253,7 @@ impl ParagraphSourceCollector<'_> {
                             self.excluded_layout_nodes,
                         )?;
                     } else if matches!(style.display, LayoutDisplay::Block | LayoutDisplay::Grid)
-                        || (self.allow_flex_child && style.display == LayoutDisplay::Flex)
+                        || (self.root_html && style.display == LayoutDisplay::Flex)
                     {
                         push_anonymous_paragraph(
                             &mut items,
@@ -258,10 +265,8 @@ impl ParagraphSourceCollector<'_> {
                         );
                         items.push(TextFlowItem::Block(handle.id()));
                         has_block_child = true;
-                    } else if is_supported_inline_text_element(
-                        element.namespace(),
-                        element.local_name(),
-                    ) && style.display == LayoutDisplay::Inline
+                    } else if self.is_supported_inline(element)
+                        && style.display == LayoutDisplay::Inline
                     {
                         self.collect_inline_span(handle, paragraph_id, Vec::new(), &mut sources)?;
                     } else {
@@ -337,23 +342,22 @@ impl ParagraphSourceCollector<'_> {
                         )?;
                         continue;
                     }
-                    if !is_supported_inline_text_element(element.namespace(), element.local_name())
-                    {
+                    if !self.is_supported_inline(element) {
                         return Err(LayoutError::UnsupportedTextParagraph {
                             node: paragraph_id,
-                            reason: "inline subtree는 HTML span/strong/b/em/i와 text만 포함할 수 있습니다",
+                            reason: "inline subtree는 지원하는 인라인 HTML 요소와 text만 포함할 수 있습니다",
                         });
                     }
-                    if ancestors.len() >= 2 {
+                    if ancestors.len() >= MAX_INLINE_DEPTH {
                         return Err(LayoutError::UnsupportedTextParagraph {
                             node: paragraph_id,
-                            reason: "C15.2a는 두 단계까지의 nested inline span만 지원합니다",
+                            reason: "인라인 요소를 512단계보다 깊게 중첩할 수 없습니다",
                         });
                     }
-                    let Some(inline_style) = fixed_inline_box_style(style) else {
+                    let Some(inline_style) = fixed_inline_box_style(style, self.root_html) else {
                         return Err(LayoutError::UnsupportedTextParagraph {
                             node: paragraph_id,
-                            reason: "inline span은 고정된 nonnegative px border/padding만 가질 수 있습니다",
+                            reason: "인라인 요소는 고정된 nonnegative px border/padding만 가질 수 있습니다",
                         });
                     };
                     if !inline_style_is_empty(inline_style) {
@@ -404,11 +408,6 @@ impl ParagraphSourceCollector<'_> {
     }
 }
 
-fn is_supported_inline_text_element(namespace: &str, local_name: &str) -> bool {
-    namespace == "http://www.w3.org/1999/xhtml"
-        && matches!(local_name, "span" | "strong" | "b" | "em" | "i")
-}
-
 fn push_anonymous_paragraph(
     items: &mut Vec<TextFlowItem>,
     owner: NodeId,
@@ -448,16 +447,12 @@ fn push_anonymous_paragraph(
     }));
 }
 
-fn fixed_inline_box_style(style: LayoutStyle) -> Option<InlineBoxStyle> {
+/// 가로로 쓰는 기본 HTML에서는 인라인 요소의 위아래 여백이 배치에 영향을 주지 않습니다.
+fn fixed_inline_box_style(style: LayoutStyle, root_html: bool) -> Option<InlineBoxStyle> {
+    let margin = style.margin;
     if style.display != LayoutDisplay::Inline
-        || [
-            style.margin.top,
-            style.margin.right,
-            style.margin.bottom,
-            style.margin.left,
-        ]
-        .into_iter()
-        .any(|edge| !zero_or_auto(edge))
+        || ![margin.left, margin.right].into_iter().all(zero_or_auto)
+        || !root_html && ![margin.top, margin.bottom].into_iter().all(zero_or_auto)
     {
         return None;
     }

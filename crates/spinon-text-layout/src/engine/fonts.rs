@@ -3,12 +3,32 @@ use std::sync::Arc;
 use linebender_resource_handle::Blob;
 use parley::{
     FontContext,
-    fontique::{Collection, CollectionOptions, SourceCache},
+    fontique::{Collection, CollectionOptions, GenericFamily, SourceCache},
 };
 
 use crate::{FontRegistryRevision, TextLayoutError, snapshot::FontRegistryToken};
 
 use super::TextLayoutEngine;
+
+/// 일반 글꼴 이름마다 Android의 `fonts.xml`이 정한 글꼴을 쓴다.
+///
+/// Fontique는 `monospace`의 글꼴을 찾지 못한다. `sans-serif`에는 Roboto Flex를 고르는데,
+/// 이 글꼴의 기울임 축에는 부호가 반대인 값을 넣어서 글자가 기울지 않는다.
+fn use_android_generic_families(collection: &mut Collection) {
+    for (generic, names) in [
+        (GenericFamily::SansSerif, ["Roboto", "Noto Sans"]),
+        (GenericFamily::SystemUi, ["Roboto", "Noto Sans"]),
+        (GenericFamily::Monospace, ["Droid Sans Mono", "Cutive Mono"]),
+    ] {
+        let families: Vec<_> = names
+            .into_iter()
+            .filter_map(|name| collection.family_id(name))
+            .collect();
+        if !families.is_empty() {
+            collection.set_generic_families(generic, families.into_iter());
+        }
+    }
+}
 
 impl TextLayoutEngine {
     /// 시스템 폰트 검색을 끈 font registry로 시작합니다.
@@ -29,10 +49,13 @@ impl TextLayoutEngine {
     }
 
     fn new_with_system_font_discovery(system_fonts: bool) -> Self {
-        let collection = Collection::new(CollectionOptions {
+        let mut collection = Collection::new(CollectionOptions {
             shared: false,
             system_fonts,
         });
+        if cfg!(target_os = "android") && system_fonts {
+            use_android_generic_families(&mut collection);
+        }
         Self {
             font_context: FontContext {
                 collection,

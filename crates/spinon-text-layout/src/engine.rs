@@ -18,7 +18,7 @@ mod line_breaks;
 mod raster;
 mod run_styles;
 
-use glyphs::positioned_glyphs_with_sources;
+use glyphs::{StyledGlyphs, positioned_glyphs_with_sources};
 use letter_spacing::visible_line_advance;
 
 use crate::{
@@ -233,11 +233,21 @@ impl TextLayoutEngine {
                 baseline: metrics.baseline,
             });
 
+            let mut cursor = glyphs::RunCursor::default();
             for item in line.items() {
                 match item {
                     PositionedLayoutItem::GlyphRun(glyph_run) => {
                         let run = glyph_run.run();
-                        let text_range = run.text_range();
+                        let StyledGlyphs {
+                            mut glyphs,
+                            text_range,
+                            cluster_range,
+                        } = positioned_glyphs_with_sources(
+                            &glyph_run,
+                            &mut cursor,
+                            &normalized,
+                            input.node,
+                        )?;
                         if !valid_text_range(&text_range, &normalized.text) {
                             return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                         }
@@ -278,8 +288,6 @@ impl TextLayoutEngine {
                         {
                             return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                         }
-                        let mut glyphs =
-                            positioned_glyphs_with_sources(&glyph_run, &normalized, input.node)?;
                         for glyph in &mut glyphs {
                             let start = glyph.cluster_text_range.start;
                             glyph.x += placed
@@ -290,7 +298,7 @@ impl TextLayoutEngine {
                         runs.push(TextRun {
                             line_index,
                             text_range: text_range.clone(),
-                            cluster_range: run.cluster_range(),
+                            cluster_range,
                             is_rtl: run.is_rtl(),
                             font_family: run_style.font_family.clone(),
                             font_size: run.font_size(),
@@ -319,6 +327,12 @@ impl TextLayoutEngine {
                             let cluster_range = cluster.text_range();
                             if !valid_text_range(&cluster_range, &normalized.text) {
                                 return Err(TextLayoutError::InvalidGlyphLayout(input.node));
+                            }
+                            // 같은 run의 다른 스타일은 자기 차례에 다룬다.
+                            if cluster_range.start < text_range.start
+                                || cluster_range.end > text_range.end
+                            {
+                                continue;
                             }
                             let cluster_sources =
                                 positioned_sources(&normalized.sources, &cluster_range);

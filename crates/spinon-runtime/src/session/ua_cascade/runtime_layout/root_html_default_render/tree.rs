@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
+use spinon_core::{HostDocumentSnapshot, HostElement, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_style::ComputedElementStyle;
 
 use super::super::{RuntimeLayoutFailure, layout_failure};
@@ -63,22 +63,21 @@ pub(super) fn validate_visible_tree(
                     Some(element.local_name().to_owned()),
                 ));
             }
-            if is_non_rendered_html_element(element.local_name()) {
+            if is_unsupported_html_element(element.local_name()) {
                 return Err(layout_failure(
                     "unsupported_visible_root_html_element",
                     Some(handle.id().get()),
                     Some(element.local_name().to_owned()),
                 ));
             }
-            if display == "inline"
-                && !matches!(element.local_name(), "span" | "strong" | "b" | "em" | "i")
-            {
+            if display == "inline" && !is_supported_inline_element(element.local_name()) {
                 return Err(layout_failure(
                     "unsupported_visible_root_html_inline_element",
                     Some(handle.id().get()),
                     Some(element.local_name().to_owned()),
                 ));
             }
+            validate_attributes(handle.id(), element, display == "inline")?;
         }
         if let Some(children) = snapshot.children(handle) {
             for child in children {
@@ -89,22 +88,46 @@ pub(super) fn validate_visible_tree(
     Ok(visible_elements)
 }
 
-fn is_non_rendered_html_element(local_name: &str) -> bool {
+/// `display`를 바꿔도 Chrome과 같은 모양을 그릴 수 없는 요소입니다.
+fn is_unsupported_html_element(local_name: &str) -> bool {
     matches!(
         local_name,
         "area"
             | "audio"
             | "base"
+            | "bdi"
+            | "bdo"
             | "br"
             | "canvas"
+            | "center"
+            | "datalist"
+            | "details"
+            | "dialog"
             | "embed"
+            | "fieldset"
+            | "font"
             | "hr"
             | "iframe"
             | "input"
+            | "legend"
             | "link"
+            | "marquee"
             | "meta"
+            | "meter"
+            | "nobr"
+            | "noscript"
             | "object"
+            | "optgroup"
+            | "option"
+            | "progress"
+            | "q"
+            | "rb"
+            | "rp"
+            | "rt"
+            | "rtc"
+            | "ruby"
             | "script"
+            | "select"
             | "source"
             | "style"
             | "svg"
@@ -112,6 +135,62 @@ fn is_non_rendered_html_element(local_name: &str) -> bool {
             | "track"
             | "video"
     )
+}
+
+/// 상자나 글꼴 말고는 기본 모양이 없는 인라인 요소입니다. 이름에 `-`가 있으면 사용자 정의 요소입니다.
+fn is_supported_inline_element(local_name: &str) -> bool {
+    matches!(
+        local_name,
+        "span"
+            | "strong"
+            | "b"
+            | "em"
+            | "i"
+            | "abbr"
+            | "big"
+            | "cite"
+            | "code"
+            | "data"
+            | "dfn"
+            | "kbd"
+            | "label"
+            | "samp"
+            | "small"
+            | "time"
+            | "tt"
+            | "var"
+    ) || local_name.contains('-')
+}
+
+/// 그대로 두면 Chrome과 다르게 보이는 속성을 찾습니다.
+fn validate_attributes(
+    node: NodeId,
+    element: &HostElement,
+    inline: bool,
+) -> Result<(), RuntimeLayoutFailure> {
+    for (name, value) in element.attributes() {
+        if name.namespace().is_some() {
+            continue;
+        }
+        let value = value.to_string_lossy();
+        let is = |keyword: &str| value.eq_ignore_ascii_case(keyword);
+        let unsupported = match name.local_name() {
+            // 글의 방향을 내용에서 정하거나 줄 안의 일부만 뒤집는 규칙은 아직 없다.
+            "dir" => is("auto") || inline && (is("ltr") || is("rtl")),
+            "hidden" => is("until-found"),
+            // Chrome은 `title`이 있는 약어에 점선 밑줄을 긋는다.
+            "title" => element.local_name() == "abbr",
+            _ => false,
+        };
+        if unsupported {
+            return Err(layout_failure(
+                "unsupported_visible_root_html_attribute",
+                Some(node.get()),
+                Some(format!("{}: {value}", name.local_name())),
+            ));
+        }
+    }
+    Ok(())
 }
 
 pub(super) fn collect_handles(
