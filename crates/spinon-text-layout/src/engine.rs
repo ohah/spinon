@@ -158,7 +158,8 @@ impl TextLayoutEngine {
             layout.break_all_lines(Some((line_break_width - input.style.font_size).max(0.0)));
         }
         layout.align(Alignment::Start, AlignmentOptions::default());
-        let layout_height = layout.height();
+        let trailing_empty_line = trailing_empty_line_height(&layout, &normalized.text);
+        let layout_height = layout.height() - trailing_empty_line.unwrap_or(0.0);
         if !layout_height.is_finite() || layout_height < 0.0 {
             return Err(TextLayoutError::InvalidGlyphLayout(input.node));
         }
@@ -166,8 +167,8 @@ impl TextLayoutEngine {
         let mut lines = Vec::new();
         let mut runs = Vec::new();
         let mut fragments = BTreeMap::<(NodeId, usize), TextRect>::new();
-        let line_count = layout.lines().len();
-        for (line_index, line) in layout.lines().enumerate() {
+        let line_count = layout.lines().len() - usize::from(trailing_empty_line.is_some());
+        for (line_index, line) in layout.lines().take(line_count).enumerate() {
             let metrics = line.metrics();
             let text_range = line.text_range();
             let line_ends_with_soft_hyphen = valid_text_range(&text_range, &normalized.text)
@@ -492,6 +493,15 @@ pub(super) fn valid_text_range(range: &Range<usize>, text: &str) -> bool {
         && range.end <= text.len()
         && text.is_char_boundary(range.start)
         && text.is_char_boundary(range.end)
+}
+
+/// 문단 끝의 강제 줄바꿈은 새 줄을 만들지 않는다. Parley가 그 뒤에 두는 빈 줄의 높이를 돌려준다.
+fn trailing_empty_line_height(layout: &parley::Layout<[u8; 4]>, text: &str) -> Option<f32> {
+    if !text.ends_with('\n') {
+        return None;
+    }
+    let line = layout.lines().last()?;
+    (layout.lines().len() > 1 && line.items().next().is_none()).then(|| line.metrics().line_height)
 }
 
 fn has_overwide_auto_hyphenated_line(

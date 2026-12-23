@@ -154,3 +154,24 @@ fn pre_wrap_tab_outside_the_fixed_ahem_profile_fails_closed() {
         Err(TextLayoutError::UnsupportedPreWrapTabProfile(node)) if node == nested.node
     ));
 }
+
+#[test]
+fn trailing_forced_break_does_not_add_a_line() {
+    let mut engine = engine();
+    for (white_space, text, lines) in [
+        (WhiteSpaceMode::Pre, "XX\n", 1),
+        (WhiteSpaceMode::Pre, "\n", 1),
+        (WhiteSpaceMode::Pre, "XX\n\n", 2),
+        (WhiteSpaceMode::Pre, "XX\n ", 2),
+        (WhiteSpaceMode::PreWrap, "XX\nX\n", 2),
+        (WhiteSpaceMode::PreLine, "XX \n", 1),
+    ] {
+        let mut input = pre_wrap(text);
+        input.style.white_space = white_space;
+        let layout = engine.layout_paragraph(&input, 100.0).unwrap();
+        assert_eq!(layout.lines.len(), lines, "{text:?}");
+        assert_eq!(layout.height, lines as f32 * 10.0, "{text:?}");
+        let sizes = engine.intrinsic_inline_sizes(&input).unwrap();
+        assert_eq!(sizes.max_content_height(), layout.height, "{text:?}");
+    }
+}

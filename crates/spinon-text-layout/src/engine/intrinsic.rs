@@ -86,7 +86,8 @@ impl TextLayoutEngine {
         layout.break_all_lines(None);
         let max_content = (
             max_content_inline_advance(&layout, input.node, letter_spacing)?,
-            layout.height(),
+            layout.height()
+                - super::trailing_empty_line_height(&layout, &normalized.text).unwrap_or(0.0),
         );
         let (inline_boundaries, mut min_layout) =
             if input.style.hyphens == Some(HyphensMode::Manual) {
