@@ -9,7 +9,8 @@ use crate::{
 };
 
 use super::{
-    ComputedStyleProfile, CssCascadeError, CssViewport, StyloDocumentView, compute_cascade,
+    ComputedStyleProfile, CssCascadeError, CssPageColorSchemes, CssViewport, StyloDocumentView,
+    compute_cascade,
     runtime_layout::{
         RUNTIME_FLEX_LAYOUT_AUTHOR_PROPERTIES, RUNTIME_FLEX_LAYOUT_PROPERTIES,
         runtime_flex_wrap_properties,
@@ -577,11 +578,19 @@ pub fn compute_runtime_root_html_text_paint_cascade_with_stylesheets(
     style_revision: StyleRevision,
 ) -> Result<super::ComputedStyleSnapshot, CssCascadeError> {
     let properties = runtime_root_html_text_paint_properties();
+    // 스타일 엔진은 `color-scheme:normal`을 OS의 설정으로 풀어서 바탕은 희고 글자도 흰 페이지가
+    // 생길 수 있다. 문서가 받는 화면을 뿌리에 적어 바탕과 글자가 같은 화면을 따르게 한다.
+    let schemes = match viewport.media_environment.page_color_schemes {
+        CssPageColorSchemes::Light => "light",
+        CssPageColorSchemes::Dark => "dark",
+        CssPageColorSchemes::LightAndDark => "light dark",
+    };
+    let page_rule = format!(":root {{ color-scheme: {schemes}; color: light-dark(#000, #fff); }}");
     let user_agent_stylesheets = [StylesheetSource {
         id: "ua:root-html-text-paint-v0".to_owned(),
         base_url: "https://spinon.invalid/ua/root-html-text-paint-v0.css".to_owned(),
         origin: CssOrigin::UserAgent,
-        css: ROOT_HTML_BLOCK_PAINT_UA_STYLESHEET.to_owned(),
+        css: format!("{ROOT_HTML_BLOCK_PAINT_UA_STYLESHEET}\n{page_rule}"),
     }];
     super::compute_cascade_with_additional_user_agent_stylesheets(
         view,

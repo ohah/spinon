@@ -4,6 +4,20 @@ use spinon_render_wgpu::{RuntimeRenderer, RuntimeRendererError};
 
 use super::{ERR_ARGUMENT, ERR_LAYOUT, ERR_STALE, RuntimeGpuHost, lock};
 
+/// 장면을 그리기 전에 화면을 지우는 색입니다.
+///
+/// 환경을 정한 뒤에 스크립트가 배경을 바꿀 수 있으므로 장면의 색을 먼저 씁니다. 장면이 없으면
+/// 환경을 정할 때의 색을 씁니다.
+pub(super) fn page_clear_color(
+    scene: Option<&spinon_render::RuntimeRenderSnapshot>,
+    environment: Option<[u8; 4]>,
+) -> [u8; 4] {
+    scene
+        .and_then(|scene| scene.page_background())
+        .or(environment)
+        .unwrap_or([0, 0, 0, 255])
+}
+
 impl RuntimeGpuHost {
     #[cfg(feature = "c04-12-root-html-block-paint-fixture-test")]
     fn root_html_block_paint_surface_samples(
@@ -370,7 +384,7 @@ impl RuntimeGpuHost {
         let clear_color = if c114_visibility_collapse_white_clear {
             [255, 255, 255, 255]
         } else if self.root_html_default_render {
-            lock(&self.root_html_canvas_color).unwrap_or([0, 0, 0, 255])
+            page_clear_color(snapshot, *lock(&self.root_html_canvas_color))
         } else {
             [0, 0, 0, 255]
         };

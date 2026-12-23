@@ -541,10 +541,11 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 색 이름과 16진수, `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, `color()`, `color-mix()`, 상대 색과 `currentColor`를 받는다.
 - 화면에는 sRGB로 칠한다. sRGB로 나타낼 수 없는 색은 Chrome처럼 채널마다 0과 1 사이로 자른다. 색조와 밝기를 지키도록 옮기는 CSS Color 4의 방법은 쓰지 않는다.
 - `rgb()`, `hsl()`과 16진수의 alpha는 8비트로 반올림한다. `oklch()`나 `color()`의 alpha는 그대로 쓴다.
-- `html`의 배경은 페이지 전체에 칠한다. `html`의 배경이 투명하면 `body`의 배경을 쓴다. 반투명하면 `color-scheme`의 바탕색인 흰색이나 `#121212` 위에 한 번만 칠한다.
+- `html`의 배경은 페이지 전체에 칠한다. `html`의 배경이 투명하면 `body`의 배경을 쓴다. 반투명하면 `color-scheme`의 바탕색인 흰색이나 `#121212` 위에 한 번만 칠한다. 스크립트가 배경을 바꾸면 다음 장면부터 반영한다.
+- 색을 정하지 않은 글자는 밝은 화면에서 검은색, 어두운 화면에서 흰색이다. `html`의 `color-scheme`을 따르고, 없으면 `<meta name="color-scheme">`을 따른다. 둘 다 없으면 OS의 설정과 관계없이 밝은 화면이다. `light-dark()`로 화면마다 다른 색을 정할 수 있다.
 - `ButtonFace`나 `CanvasText` 같은 시스템 색은 스타일 엔진이 정한 값으로 칠한다. Chrome과 다른 값이 있다. 그러데이션과 배경 그림은 받지 않는다.
 
-[색 57가지와 페이지 15가지](evidence/root-html-colors/README.md)에서 칠한 픽셀을 Chrome과 비교하고 남은 차이를 정리했다.
+[색 57가지와 페이지 15가지](evidence/root-html-colors/README.md)에서 칠한 픽셀을, [화면을 고르는 조건 208가지](evidence/root-html-color-scheme/README.md)에서 글자와 바탕의 색을 Chrome과 비교하고 남은 차이를 정리했다.
 
 ## 실패 경계와 비지원
 
@@ -567,5 +568,6 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 
 - 인수 없는 Android/iOS 기본 launch는 `examples/bootstrap/index.html`과 `root-app.js`를 같은 root HTML GPU host에서 사용한다. script의 `data-runtime=ready`, 최초 environment/layout/render 성공 뒤 scene을 게시한다. HTML bytes나 script marker가 없는 부분 화면은 성공 장면으로 보고하지 않는다.
 - 기본 host는 `set_root_html_environment()`의 반환 environment snapshot을 `resolve_root_html_canvas_for_environment()`에 넘겨 같은 environment revision의 computed `html`/`body` background 또는 scheme fallback을 구한다. 이 경로는 environment revision을 다시 증가시키지 않는다. root canvas 선택 실패는 새 scene을 게시하지 않고 environment operation 오류로 끝난다.
-- `RuntimeGpuHost::draw()`는 선택한 불투명 sRGB RGBA8을 `RuntimeRenderer::draw_if_with_srgb_clear_color()`에 전달한다. `Unorm` surface에는 encoded sRGB channel을, sRGB format에는 대응 linear channel을 전달한다. no-scene·normal paint·opacity compositor 경로가 같은 clear color를 공유한다. 다른 GPU host는 기존 opaque black clear를 유지한다.
+- 기본 HTML의 장면은 같은 규칙으로 구한 색을 `RuntimeRenderSnapshot::page_background()`에 담는다. 환경을 정한 뒤에 스크립트가 배경이나 `color-scheme`을 바꾸면 새 장면의 색도 바뀐다.
+- `RuntimeGpuHost::draw()`는 그리는 장면의 색을 쓰고, 장면이 없으면 환경을 정할 때 고른 색을 쓴다. 이 불투명 sRGB RGBA8을 `RuntimeRenderer::draw_if_with_srgb_clear_color()`에 전달한다. `Unorm` surface에는 encoded sRGB channel을, sRGB format에는 대응 linear channel을 전달한다. no-scene·normal paint·opacity compositor 경로가 같은 clear color를 공유한다. 다른 GPU host는 기존 opaque black clear를 유지한다.
 - CSS body background가 root canvas로 전파되어 app content GPU surface 전체에 보인다. 이것은 body element box가 전체 viewport로 커진다는 뜻이 아니며 status/navigation UI palette나 safe-area CSS를 바꾸지 않는다. Android API 37 ARM64 AVD 및 iPhone 17 Pro/iOS 26.2 Simulator의 light/dark 캡처는 content-edge sRGB 표본이 Chrome 155 기준과 같음을 확인했다. compositor 이후 pixel은 검사하지 않았다. [기본 app launch 캡처·로그·archive 대조](./evidence/c04-12-default-app-launch-2026-10-19/README.md) · [구현 계획](../../plan/c04-12-default-app-launch.md)

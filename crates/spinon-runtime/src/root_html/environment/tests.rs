@@ -1,11 +1,6 @@
-use super::{
-    ColorSchemeMetadata, RootHtmlEnvironmentMetadata, parse_color_scheme_metadata,
-    resolve_root_html_canvas_background, resolve_root_html_canvas_color_scheme,
-};
+use super::RootHtmlEnvironmentMetadata;
 use crate::root_html::ParsedRootHtml;
-use spinon_style::{
-    ComputedBackgroundPaint, ComputedSrgbColor, CssColorScheme, CssMediaEnvironment, OpaqueCssSrgb,
-};
+use spinon_style::{CssColorScheme, CssMediaEnvironment, CssPageColorSchemes};
 
 const MOBILE_DEFAULT: &str = include_str!(
     "../../../../../spec/internal/evidence/c04-root-html-document-environment-2026-10-17/mobile-default.html"
@@ -197,62 +192,7 @@ fn duplicate_color_scheme_metadata_is_detected_even_when_the_first_value_is_inva
     let metadata = RootHtmlEnvironmentMetadata::from_document(&parsed);
 
     assert!(metadata.has_duplicate_color_scheme_metadata());
-    assert_eq!(metadata.color_scheme, None);
-}
-
-#[test]
-fn root_canvas_scheme_uses_css_precedence_metadata_fallback_and_light_default() {
-    let dark = ColorSchemeMetadata {
-        light: false,
-        dark: true,
-        only: false,
-    };
-    let both = ColorSchemeMetadata {
-        light: true,
-        dark: true,
-        only: false,
-    };
-
-    assert_eq!(
-        resolve_root_html_canvas_color_scheme(Some(dark), "normal", CssColorScheme::Light),
-        Some(CssColorScheme::Dark)
-    );
-    assert_eq!(
-        resolve_root_html_canvas_color_scheme(Some(both), "normal", CssColorScheme::Dark),
-        Some(CssColorScheme::Dark)
-    );
-    assert_eq!(
-        resolve_root_html_canvas_color_scheme(None, "normal", CssColorScheme::Dark),
-        Some(CssColorScheme::Light)
-    );
-    assert_eq!(
-        resolve_root_html_canvas_color_scheme(
-            Some(ColorSchemeMetadata {
-                light: true,
-                dark: false,
-                only: false,
-            }),
-            "dark",
-            CssColorScheme::Light
-        ),
-        Some(CssColorScheme::Dark)
-    );
-}
-
-#[test]
-fn root_canvas_scheme_rejects_unknown_computed_values() {
-    assert_eq!(
-        resolve_root_html_canvas_color_scheme(None, "sepia", CssColorScheme::Light),
-        None
-    );
-}
-
-#[test]
-fn color_scheme_tokens_are_case_insensitive_and_reject_unknown_values() {
-    assert!(parse_color_scheme_metadata("ONLY Dark").is_some());
-    assert!(parse_color_scheme_metadata("light dark").is_some());
-    assert!(parse_color_scheme_metadata("dark sepia").is_none());
-    assert!(parse_color_scheme_metadata("only dark light").is_none());
+    assert_eq!(metadata.color_schemes, CssPageColorSchemes::Light);
 }
 
 #[test]
@@ -275,82 +215,4 @@ fn invalid_surface_inputs_fail_before_creating_a_css_viewport() {
             .resolve(1170.0, f32::INFINITY, 3.0, CssMediaEnvironment::MOBILE)
             .is_err()
     );
-}
-
-fn opaque_background(red: u8, green: u8, blue: u8) -> ComputedBackgroundPaint {
-    ComputedBackgroundPaint::Opaque(OpaqueCssSrgb { red, green, blue })
-}
-
-#[test]
-fn opaque_html_background_precedes_body_background_for_canvas() {
-    assert_eq!(
-        resolve_root_html_canvas_background(
-            opaque_background(18, 52, 86),
-            Some(opaque_background(171, 205, 239)),
-            CssColorScheme::Light,
-        ),
-        [18, 52, 86, 255]
-    );
-}
-
-#[test]
-fn opaque_body_background_propagates_when_html_background_is_transparent() {
-    assert_eq!(
-        resolve_root_html_canvas_background(
-            ComputedBackgroundPaint::Transparent,
-            Some(opaque_background(30, 140, 70)),
-            CssColorScheme::Dark,
-        ),
-        [30, 140, 70, 255]
-    );
-}
-
-#[test]
-fn transparent_html_and_body_backgrounds_use_the_selected_scheme_fallback() {
-    for (scheme, expected) in [
-        (CssColorScheme::Light, [255, 255, 255, 255]),
-        (CssColorScheme::Dark, [18, 18, 18, 255]),
-    ] {
-        assert_eq!(
-            resolve_root_html_canvas_background(
-                ComputedBackgroundPaint::Transparent,
-                Some(ComputedBackgroundPaint::Transparent),
-                scheme,
-            ),
-            expected
-        );
-        assert_eq!(
-            resolve_root_html_canvas_background(ComputedBackgroundPaint::Transparent, None, scheme,),
-            expected
-        );
-    }
-}
-
-#[test]
-fn partial_alpha_is_blended_over_the_scheme_color() {
-    let partial = ComputedBackgroundPaint::Translucent(ComputedSrgbColor {
-        red: 0.5,
-        green: 0.25,
-        blue: 0.125,
-        alpha: 0.5,
-    });
-    let opaque = opaque_background(18, 52, 86);
-    let transparent = ComputedBackgroundPaint::Transparent;
-    for (html, body, scheme, expected) in [
-        (opaque, Some(partial), CssColorScheme::Light, [18, 52, 86]),
-        (
-            transparent,
-            Some(partial),
-            CssColorScheme::Light,
-            [191, 159, 143],
-        ),
-        (partial, None, CssColorScheme::Light, [191, 159, 143]),
-        (partial, Some(opaque), CssColorScheme::Dark, [73, 41, 25]),
-    ] {
-        let [red, green, blue] = expected;
-        assert_eq!(
-            resolve_root_html_canvas_background(html, body, scheme),
-            [red, green, blue, 255]
-        );
-    }
 }

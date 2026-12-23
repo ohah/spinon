@@ -23,6 +23,6 @@
 
 ## 제외한 범위
 
-- `ButtonFace`, `CanvasText` 같은 시스템 색의 값과 어두운 화면의 기본 글자색
+- `ButtonFace`, `CanvasText` 같은 시스템 색의 값과 어두운 화면의 기본 글자색. 글자색은 [C19.5](c19-5-root-html-color-scheme.md)에서 다룬다.
 - sRGB보다 넓은 색을 그대로 보여 주는 화면
 - `opacity`, 그러데이션과 배경 그림

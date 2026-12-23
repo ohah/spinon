@@ -10,6 +10,7 @@ use super::StyloDocumentView;
 mod device;
 mod incremental;
 mod margin;
+mod page_background;
 mod runtime_block_display;
 mod runtime_grid;
 mod runtime_layout;
@@ -136,6 +137,7 @@ mod typed_css_math_tests;
 
 pub use margin::compute_flex_margin_cascade;
 pub use margin::compute_flex_media_environment_cascade;
+pub use page_background::{CssPageBackground, CssPageBackgroundError, CssPageColorSchemes};
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 pub use snapshot::ComputedCssZoom;
 pub use snapshot::{

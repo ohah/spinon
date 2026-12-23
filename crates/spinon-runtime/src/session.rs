@@ -1,6 +1,6 @@
 use crate::root_html::{
     ParsedRootHtml, RootHtmlEnvironmentMetadata, RootHtmlEnvironmentSnapshot,
-    resolve_root_html_canvas_background, resolve_root_html_environment,
+    resolve_root_html_environment,
 };
 #[cfg(test)]
 use crate::v8::{NodeCallback, TextCallback};
@@ -16,7 +16,7 @@ use crate::v8::{
 ))]
 use spinon_core::HostDocumentSnapshot;
 pub use spinon_core::TaskPriority;
-use spinon_style::CssColorScheme;
+use spinon_style::{CssColorScheme, CssPageBackgroundError};
 use std::ffi::CString;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, SyncSender};
@@ -849,43 +849,24 @@ impl RuntimeSession {
         {
             return Err(RootHtmlCanvasError::StaleSnapshot);
         }
-        let root_style = root
+        let node = |id| spinon_core::NodeId::new(id).ok_or(RootHtmlCanvasError::MissingRoot);
+        let background = root
             .styles
-            .elements
-            .iter()
-            .find(|element| element.node_id.get() == root.root_node_id)
-            .ok_or(RootHtmlCanvasError::MissingRootStyle)?;
-        let computed_root_value = root_style
-            .properties
-            .get("color-scheme")
-            .ok_or(RootHtmlCanvasError::MissingRootStyle)?;
-        let used_color_scheme = metadata
-            .resolve_canvas_color_scheme(computed_root_value, environment.prefers_color_scheme)
-            .ok_or(RootHtmlCanvasError::UnsupportedComputedColorScheme)?;
-        let html_background = root_style
-            .background_paint
-            .ok_or(RootHtmlCanvasError::MissingRootStyle)?;
-        let body_background = root
-            .body_node_id
-            .map(|body_node_id| {
-                root.styles
-                    .elements
-                    .iter()
-                    .find(|element| element.node_id.get() == body_node_id)
-                    .and_then(|element| element.background_paint)
-                    .ok_or(RootHtmlCanvasError::MissingRootStyle)
-            })
-            .transpose()?;
-        let color_rgba = resolve_root_html_canvas_background(
-            html_background,
-            body_background,
-            used_color_scheme,
-        );
+            .page_background(
+                node(root.root_node_id)?,
+                root.body_node_id.map(node).transpose()?,
+            )
+            .map_err(|error| match error {
+                CssPageBackgroundError::MissingStyle => RootHtmlCanvasError::MissingRootStyle,
+                CssPageBackgroundError::UnsupportedColorScheme => {
+                    RootHtmlCanvasError::UnsupportedComputedColorScheme
+                }
+            })?;
 
         Ok(RootHtmlCanvasSnapshot {
             environment,
-            used_color_scheme,
-            color_rgba,
+            used_color_scheme: background.color_scheme,
+            color_rgba: background.color_rgba,
             cascade_key: completed.key,
         })
     }

@@ -1,5 +1,6 @@
 #[cfg(feature = "c04-runtime-gpu-fixture-test")]
 use super::RUNTIME_CSS_C12_4_STACKING_FIXTURE_SOURCE;
+use super::renderer::page_clear_color;
 use super::{
     PresentationScenes, RUNTIME_CSS_C12_2_ABSOLUTE_BLOCK_FIXTURE_SOURCE, RootHtmlPageScaleMapping,
     RuntimeGpuHost, apply_root_html_page_scale, c12_3_fixed_runtime_script,
@@ -290,6 +291,16 @@ fn root_html_page_scale_mapping_applies_dpr_and_initial_scale_once() {
         assert_eq!(transform.physical_scale(), physical_scale);
         assert!(report.contains("page_scale_mapping=true"));
     }
+}
+
+#[test]
+fn page_is_cleared_with_the_color_of_the_drawn_scene() {
+    let (dark, light) = ([18, 18, 18, 255], [255, 255, 255, 255]);
+    let scene = empty_scene().with_page_background(light);
+    assert_eq!(page_clear_color(Some(&scene), Some(dark)), light);
+    assert_eq!(page_clear_color(Some(&empty_scene()), Some(dark)), dark);
+    assert_eq!(page_clear_color(None, Some(dark)), dark);
+    assert_eq!(page_clear_color(None, None), [0, 0, 0, 255]);
 }
 
 #[test]

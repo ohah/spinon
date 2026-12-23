@@ -1,0 +1,209 @@
+{
+  "inputSha256": "12cec84985d2c40fcb6407d9a8274dc76d741ec223d5bffa61407e74b4ad1df4",
+  "updateSha256": "ba395d23d464c5de5995a0869da4ec7f90f97a5e498c8624798bd850d37ae076",
+  "fontSha256": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+  "koreanSha256": "9e1d729e7e2b36f9ef439da102f8c134c10aabe46f1c843bf0aca5c043b86f76",
+  "folder": "c19",
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": [
+    360,
+    780,
+    1
+  ],
+  "initial": [
+    {
+      "baselines": [],
+      "box": [
+        16,
+        16,
+        328,
+        44
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [
+        43
+      ],
+      "box": [
+        32,
+        24,
+        296,
+        28
+      ],
+      "texts": [
+        [
+          32,
+          43,
+          149.766
+        ]
+      ]
+    },
+    {
+      "baselines": [
+        102
+      ],
+      "box": [
+        16,
+        76,
+        328,
+        42
+      ],
+      "texts": [
+        [
+          31,
+          102,
+          180.484
+        ]
+      ]
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        134,
+        328,
+        32
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        134,
+        56,
+        32
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        80,
+        134,
+        56,
+        32
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        144,
+        134,
+        56,
+        32
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        178,
+        328,
+        2
+      ],
+      "texts": []
+    }
+  ],
+  "changed": [
+    {
+      "baselines": [],
+      "box": [
+        16,
+        16,
+        328,
+        44
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [
+        43
+      ],
+      "box": [
+        32,
+        24,
+        296,
+        28
+      ],
+      "texts": [
+        [
+          32,
+          43,
+          149.766
+        ]
+      ]
+    },
+    {
+      "baselines": [
+        102
+      ],
+      "box": [
+        16,
+        76,
+        328,
+        42
+      ],
+      "texts": [
+        [
+          31,
+          102,
+          180.484
+        ]
+      ]
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        134,
+        328,
+        32
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        134,
+        56,
+        32
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        80,
+        134,
+        56,
+        32
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        144,
+        134,
+        56,
+        32
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        178,
+        328,
+        2
+      ],
+      "texts": []
+    }
+  ]
+}

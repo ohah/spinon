@@ -8,8 +8,8 @@ use spinon_core::{
 use style::context::QuirksMode;
 
 use super::{
-    CssCascadeError, CssColorScheme, CssMediaEnvironment, CssPointerCapabilities,
-    CssPrimaryPointer, CssViewport, compute_flex_margin_cascade,
+    CssCascadeError, CssColorScheme, CssMediaEnvironment, CssPageColorSchemes,
+    CssPointerCapabilities, CssPrimaryPointer, CssViewport, compute_flex_margin_cascade,
     compute_flex_media_environment_cascade,
 };
 use crate::stylo_dom::StyloDocumentView;
@@ -160,6 +160,7 @@ fn media_environment(value: &Value) -> CssMediaEnvironment {
     let all = &value["allPointers"];
     CssMediaEnvironment {
         color_scheme,
+        page_color_schemes: CssPageColorSchemes::Light,
         primary_pointer,
         primary_hover: value["primaryHover"].as_bool().unwrap(),
         all_pointers: CssPointerCapabilities {
@@ -219,6 +220,7 @@ fn mixed_and_absent_pointer_mappings_follow_stylo_022_media_features() {
             "no pointer",
             CssMediaEnvironment {
                 color_scheme: CssColorScheme::Light,
+                page_color_schemes: CssPageColorSchemes::Light,
                 primary_pointer: CssPrimaryPointer::None,
                 primary_hover: false,
                 all_pointers: CssPointerCapabilities {
@@ -244,6 +246,7 @@ fn mixed_and_absent_pointer_mappings_follow_stylo_022_media_features() {
             "mixed pointers",
             CssMediaEnvironment {
                 color_scheme: CssColorScheme::Dark,
+                page_color_schemes: CssPageColorSchemes::Light,
                 primary_pointer: CssPrimaryPointer::Coarse,
                 primary_hover: false,
                 all_pointers: CssPointerCapabilities {

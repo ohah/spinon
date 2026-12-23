@@ -4,7 +4,8 @@ use spinon_runtime::{
     RuntimeUaCascadeSnapshot,
 };
 use spinon_style::{
-    CssColorScheme, CssMediaEnvironment, CssPointerCapabilities, CssPrimaryPointer, CssViewport,
+    CssColorScheme, CssMediaEnvironment, CssPageColorSchemes, CssPointerCapabilities,
+    CssPrimaryPointer, CssViewport,
 };
 use std::collections::BTreeMap;
 use std::ffi::c_char;
@@ -88,6 +89,7 @@ fn media_environment_from_abi(
     }
     let environment = CssMediaEnvironment {
         color_scheme,
+        page_color_schemes: CssPageColorSchemes::default(),
         primary_pointer,
         primary_hover,
         all_pointers: CssPointerCapabilities {

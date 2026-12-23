@@ -8,6 +8,8 @@ use spinon_core::{
 
 use crate::{ComputedBackgroundPaint, ComputedCssColor, CssParseDiagnostic, OpaqueCssSrgb};
 
+use super::CssPageColorSchemes;
+
 /// CSS 계산에 적용할 viewport와 플랫폼 환경 snapshot 출처입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CssViewport {
@@ -83,6 +85,7 @@ pub struct CssPointerCapabilities {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct CssMediaEnvironment {
     pub color_scheme: CssColorScheme,
+    pub page_color_schemes: CssPageColorSchemes,
     pub primary_pointer: CssPrimaryPointer,
     pub primary_hover: bool,
     pub all_pointers: CssPointerCapabilities,
@@ -92,6 +95,7 @@ impl CssMediaEnvironment {
     /// 데스크톱 Chromium fixture의 기본 입력입니다.
     pub const DESKTOP: Self = Self {
         color_scheme: CssColorScheme::Light,
+        page_color_schemes: CssPageColorSchemes::Light,
         primary_pointer: CssPrimaryPointer::Fine,
         primary_hover: true,
         all_pointers: CssPointerCapabilities {
@@ -104,6 +108,7 @@ impl CssMediaEnvironment {
     /// 터치 중심 모바일 Chromium fixture의 기본 입력입니다.
     pub const MOBILE: Self = Self {
         color_scheme: CssColorScheme::Light,
+        page_color_schemes: CssPageColorSchemes::Light,
         primary_pointer: CssPrimaryPointer::Coarse,
         primary_hover: false,
         all_pointers: CssPointerCapabilities {

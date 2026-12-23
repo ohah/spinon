@@ -189,6 +189,7 @@ impl RuntimeRenderSnapshot {
             key,
             viewport_css_px,
             root_frame_css_px: None,
+            page_background: None,
             page_scale_transform: None,
             boxes: boxes.into(),
             base_boxes,
@@ -257,6 +258,7 @@ impl RuntimeRenderSnapshot {
             paint_commands,
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
+        snapshot.page_background = self.page_background;
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }
@@ -283,6 +285,7 @@ impl RuntimeRenderSnapshot {
             key,
             viewport_css_px: self.viewport_css_px,
             root_frame_css_px: self.root_frame_css_px,
+            page_background: self.page_background,
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
             base_boxes: Arc::clone(&self.base_boxes),
@@ -300,6 +303,7 @@ impl RuntimeRenderSnapshot {
             key: self.key.with_scroll_state_revision(revision),
             viewport_css_px: self.viewport_css_px,
             root_frame_css_px: self.root_frame_css_px,
+            page_background: self.page_background,
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
             base_boxes: Arc::clone(&self.base_boxes),
@@ -332,6 +336,17 @@ impl RuntimeRenderSnapshot {
     /// 루트의 배치 정보가 없는 장면에서는 첫 번째 그리기 요소로 대체하지 않는다.
     pub const fn root_frame_css_px(&self) -> Option<CssRect> {
         self.root_frame_css_px
+    }
+
+    /// 장면을 그리기 전에 화면 전체에 칠하는 sRGB 색을 정합니다.
+    pub fn with_page_background(mut self, color_rgba: [u8; 4]) -> Self {
+        self.page_background = Some(color_rgba);
+        self
+    }
+
+    /// 기본 HTML 장면에서 페이지로 번진 배경의 색입니다. 다른 장면에는 없습니다.
+    pub const fn page_background(&self) -> Option<[u8; 4]> {
+        self.page_background
     }
 
     pub fn boxes(&self) -> &[RuntimeRenderBox] {
@@ -385,6 +400,7 @@ impl RuntimeRenderSnapshot {
             self.paint_commands.to_vec(),
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
+        snapshot.page_background = self.page_background;
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }
@@ -451,6 +467,7 @@ impl RuntimeRenderSnapshot {
             self.paint_commands.to_vec(),
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
+        snapshot.page_background = self.page_background;
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }

@@ -4,7 +4,10 @@ use spinon_render::{
     CssRect, CssSize, OpaqueCssSrgb, RuntimePaint, RuntimeRenderBox, RuntimeRenderKey,
     RuntimeRenderSnapshot, RuntimeSrgbColor,
 };
-use spinon_style::{ComputedBackgroundPaint, ComputedStyleProfile};
+use spinon_style::{
+    ComputedBackgroundPaint, ComputedStyleProfile, ComputedStyleSnapshot, CssPageBackground,
+    CssPageBackgroundError,
+};
 
 mod border;
 pub use border::root_html_inline_paint;
@@ -103,9 +106,13 @@ pub fn build_runtime_render_snapshot(
     } else {
         RootHtmlOverflowClips::default()
     };
-    let canvas_owner = (styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
-        .then(|| canvas_background_owner(document, root, &styles_by_node))
-        .flatten();
+    let page_background = match styles.profile {
+        ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
+            Some(page_background(document, root, styles)?)
+        }
+        _ => None,
+    };
+    let page_owner = page_background.and_then(|background| background.owner);
     let mut boxes = Vec::with_capacity(order.paint_nodes.len());
     for node_id in order.paint_nodes {
         let frame = text_block_frames
@@ -151,7 +158,7 @@ pub fn build_runtime_render_snapshot(
             .ok_or(StyleRenderError::MissingBackgroundColor(node_id))?;
         let paint = match paint {
             // 페이지 전체에 이미 섞은 색을 상자에 한 번 더 섞지 않는다.
-            ComputedBackgroundPaint::Translucent(_) if canvas_owner == Some(node_id) => {
+            ComputedBackgroundPaint::Translucent(_) if page_owner == Some(node_id) => {
                 RuntimePaint::None
             }
             paint => computed_paint_to_runtime(paint)?,
@@ -185,36 +192,40 @@ pub fn build_runtime_render_snapshot(
         current.revision.environment(),
     )
     .with_intrinsic_size_revision(current.revision.intrinsic_size());
-    let snapshot = RuntimeRenderSnapshot::new(key, viewport_css_px, boxes)?;
+    let mut snapshot = RuntimeRenderSnapshot::new(key, viewport_css_px, boxes)?;
+    if let Some(background) = page_background {
+        snapshot = snapshot.with_page_background(background.color_rgba);
+    }
     attach_root_frame(snapshot, root, output)
 }
 
-/// 배경이 페이지 전체로 번지는 요소입니다. `html`의 배경이 투명하면 `body`입니다.
-fn canvas_background_owner(
+/// 페이지 전체에 칠할 배경과, 그 배경을 준 요소를 구합니다.
+fn page_background(
     document: &HostDocumentSnapshot,
     root: HostNodeHandle,
-    styles: &std::collections::BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
-) -> Option<NodeId> {
-    let is_transparent = |node: NodeId| {
-        let style = styles.get(&node);
-        style.is_none_or(|style| {
-            matches!(
-                style.background_paint,
-                None | Some(ComputedBackgroundPaint::Transparent)
-            )
+    styles: &ComputedStyleSnapshot,
+) -> Result<CssPageBackground, StyleRenderError> {
+    let body = document.children(root).and_then(|mut children| {
+        children.find(|child| {
+            document.node(*child).is_some_and(|node| {
+                matches!(node.kind(), spinon_core::HostNodeKind::Element(element)
+                    if element.namespace() == "http://www.w3.org/1999/xhtml"
+                        && element.local_name() == "body")
+            })
         })
-    };
-    if !is_transparent(root.id()) {
-        return Some(root.id());
-    }
-    let body = document.children(root)?.find(|child| {
-        document.node(*child).is_some_and(|node| {
-            matches!(node.kind(), spinon_core::HostNodeKind::Element(element)
-                if element.namespace() == "http://www.w3.org/1999/xhtml"
-                    && element.local_name() == "body")
-        })
-    })?;
-    Some(body.id()).filter(|body| !is_transparent(*body))
+    });
+    let root = root.id();
+    let background = styles.page_background(root, body.map(|body| body.id()));
+    background.map_err(|error| match error {
+        CssPageBackgroundError::MissingStyle => StyleRenderError::MissingComputedStyle(root),
+        CssPageBackgroundError::UnsupportedColorScheme => {
+            StyleRenderError::UnsupportedComputedValue {
+                node: root,
+                property: "color-scheme",
+                value: "페이지의 색 구성표".to_owned(),
+            }
+        }
+    })
 }
 
 pub(super) fn attach_root_frame(
