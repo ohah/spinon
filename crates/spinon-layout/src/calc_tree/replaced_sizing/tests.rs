@@ -1,4 +1,8 @@
 use super::constraints::{Constraints, clamp_replaced_ratio_size, normalize_max};
+use super::{ReplacedSizingInput, resolve_used_size};
+use crate::{LayoutDimension, LayoutIntrinsicSize, LayoutStyle};
+use spinon_core::NodeId;
+use taffy::{AvailableSpace, geometry::Size};
 
 #[test]
 fn css_22_replaced_ratio_min_max_table_covers_all_ten_violations() {
@@ -104,4 +108,45 @@ fn css_22_replaced_ratio_min_max_table_covers_all_ten_violations() {
 fn minimum_wins_when_maximum_is_smaller() {
     assert_eq!(normalize_max(Some(48.0), Some(30.0)), Some(48.0));
     assert_eq!(normalize_max(None, Some(30.0)), Some(30.0));
+}
+
+#[test]
+fn image_size_keywords_follow_the_ratio() {
+    // 원본이 24 × 16인 이미지. 다른 축의 크기나 제한은 키워드를 쓴 축에도 비율로 옮겨진다.
+    let used = |style| {
+        let node = NodeId::new(1).unwrap();
+        let natural = LayoutIntrinsicSize {
+            width: Some(24.0),
+            height: Some(16.0),
+            aspect_ratio: Some(1.5),
+        };
+        let input = ReplacedSizingInput::new(node, style, natural, true);
+        let available = Size {
+            width: AvailableSpace::Definite(200.0),
+            height: AvailableSpace::MaxContent,
+        };
+        let size = resolve_used_size(node, input, Size::NONE, true, Size::NONE, available).unwrap();
+        [size.width, size.height]
+    };
+    for keyword in [
+        LayoutDimension::MinContent,
+        LayoutDimension::MaxContent,
+        LayoutDimension::FitContent,
+    ] {
+        let style = LayoutStyle {
+            width: keyword,
+            ..LayoutStyle::default()
+        };
+        assert_eq!(used(style), [24.0, 16.0], "{keyword:?}");
+        let fixed = LayoutStyle {
+            height: LayoutDimension::Fixed(32.0),
+            ..style
+        };
+        assert_eq!(used(fixed), [48.0, 32.0], "{keyword:?}");
+        let limited = LayoutStyle {
+            max_height: LayoutDimension::Fixed(8.0),
+            ..style
+        };
+        assert_eq!(used(limited), [12.0, 8.0], "{keyword:?}");
+    }
 }

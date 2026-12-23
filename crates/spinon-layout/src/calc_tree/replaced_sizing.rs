@@ -135,6 +135,20 @@ pub(super) fn resolve_used_size(
             }
         }
     }
+    if input.root_html_image {
+        // 이미지의 `min-content`, `max-content`, `fit-content`는 모두 같은 크기이다.
+        // 반대 축의 크기나 제한이 정해지면 `auto`처럼 비율로 구한다.
+        for size in [&mut style.width, &mut style.height] {
+            if matches!(
+                size,
+                LayoutDimension::MinContent
+                    | LayoutDimension::MaxContent
+                    | LayoutDimension::FitContent
+            ) {
+                *size = LayoutDimension::Auto;
+            }
+        }
+    }
     let edges = edge_sums(node, style)?;
     let ratio = style
         .aspect_ratio
