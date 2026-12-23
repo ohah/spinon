@@ -68,6 +68,8 @@ mod pixels;
 mod root_aspect_ratio;
 #[path = "flex_tests/root_grid.rs"]
 mod root_grid;
+#[path = "flex_tests/root_text_align.rs"]
+mod root_text_align;
 
 use crate::host::HostDocumentBridge;
 use crate::session::ua_cascade::author_stylesheets::collect_runtime_author_stylesheets;

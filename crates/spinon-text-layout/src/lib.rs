@@ -11,8 +11,8 @@ pub use engine::TextLayoutEngine;
 pub use error::TextLayoutError;
 pub use model::{
     FontStyleMode, HyphensMode, InlineBoxStyle, InlineEdges, InlineRunStyle, LigatureMode,
-    LineBreakMode, OverflowWrapMode, ParagraphInput, ParagraphStyle, TabSize, TextDirection,
-    TextIndentFlags, TextSource, TextTransformMode, WhiteSpaceMode, WordBreakMode,
+    LineBreakMode, OverflowWrapMode, ParagraphInput, ParagraphStyle, TabSize, TextAlignMode,
+    TextDirection, TextIndentFlags, TextSource, TextTransformMode, WhiteSpaceMode, WordBreakMode,
 };
 pub use raster::{GlyphBitmap, GlyphBitmapContent, TextGlyphRaster, TextGlyphRasterSnapshot};
 pub use snapshot::{

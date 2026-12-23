@@ -66,7 +66,7 @@ pub use revision::{LayoutInputRevision, LayoutSourceRevision};
 pub use spinon_text_layout::{
     FontRegistryRevision, FontStyleMode, GlyphBitmap, GlyphBitmapContent, HyphensMode,
     InlineFragment, InlineRunStyle, LigatureMode, LineBreakMode, OverflowWrapMode, ParagraphInput,
-    ParagraphStyle, TabSize, TextDirection as TextParagraphDirection, TextGlyph,
+    ParagraphStyle, TabSize, TextAlignMode, TextDirection as TextParagraphDirection, TextGlyph,
     TextGlyphRasterSnapshot, TextIndentFlags, TextIntrinsicLogicalSizes, TextLayoutEngine,
     TextLayoutSnapshot, TextLine, TextRect, TextRun, TextSource, TextSourceRange,
     TextTransformMode, WhiteSpaceMode, WordBreakMode,

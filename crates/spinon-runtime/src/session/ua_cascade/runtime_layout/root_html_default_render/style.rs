@@ -1,7 +1,7 @@
 use spinon_core::NodeId;
 use spinon_layout::{
     FontStyleMode, InlineRunStyle, LayoutFrame, LigatureMode, LineBreakMode, ParagraphStyle,
-    TextParagraphDirection, TextTransformMode, WhiteSpaceMode, WordBreakMode,
+    TextAlignMode, TextParagraphDirection, TextTransformMode, WhiteSpaceMode, WordBreakMode,
 };
 use spinon_render::RuntimeSrgbColor;
 use spinon_style::ComputedElementStyle;
@@ -35,6 +35,7 @@ pub(super) fn paragraph_style(
         text_indent: 0.0,
         text_indent_flags: spinon_layout::TextIndentFlags::default(),
         text_transform: TextTransformMode::None,
+        text_align: text_align(style)?,
     })
 }
 
@@ -85,7 +86,6 @@ fn text_flow_style(
         "strict" => LineBreakMode::Strict,
         value => return Err(unsupported_style(style.node_id, "line-break", value)),
     };
-    require_property(style, "text-align", &["start"])?;
     require_property(style, "overflow-wrap", &["normal"])?;
     require_property(style, "text-transform", &["none"])?;
     require_property(style, "writing-mode", &["horizontal-tb"])?;
@@ -93,6 +93,18 @@ fn text_flow_style(
     require_zero_length_property(style, "word-spacing")?;
     require_zero_length_property(style, "text-indent")?;
     Ok((white_space, word_break, direction, line_break))
+}
+
+fn text_align(style: &ComputedElementStyle) -> Result<TextAlignMode, RuntimeLayoutFailure> {
+    Ok(match property(style, "text-align")? {
+        "start" => TextAlignMode::Start,
+        "end" => TextAlignMode::End,
+        "left" => TextAlignMode::Left,
+        "right" => TextAlignMode::Right,
+        "center" => TextAlignMode::Center,
+        "justify" => TextAlignMode::Justify,
+        value => return Err(unsupported_style(style.node_id, "text-align", value)),
+    })
 }
 
 fn white_space_mode(collapse: &str, wrap: &str) -> Option<WhiteSpaceMode> {

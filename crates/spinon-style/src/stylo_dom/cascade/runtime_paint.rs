@@ -209,6 +209,7 @@ h6 {
 head, base, meta, title, link, script, style { display: none; }
 strong, b { font-weight: bolder; }
 em, i { font-style: italic; }
+button { text-align: center; }
 "#;
 
 pub(super) const RUNTIME_BLOCK_IMAGE_AUTHOR_PROPERTIES: &[&str] = &[

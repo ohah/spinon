@@ -1018,6 +1018,9 @@ mod c15_3_raster;
 #[path = "tests/paragraph_style.rs"]
 mod paragraph_style;
 
+#[path = "tests/text_align.rs"]
+mod text_align;
+
 #[path = "tests/c11_4_break_spaces.rs"]
 mod c11_4_break_spaces;
 #[path = "tests/c11_4_hyphens.rs"]

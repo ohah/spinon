@@ -5,12 +5,13 @@ use std::{
 
 use serde_json::Value;
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId, StyleRevision};
-use spinon_layout::LayoutOutput;
+use spinon_layout::{LayoutOutput, LayoutTextSnapshot, TextLine};
 use spinon_render::RuntimeRenderSnapshot;
 use spinon_style_to_render::{CurrentLayoutInputs, build_runtime_render_snapshot};
 
 use super::prepared_html;
 
+const CARD_FONTS: &str = r#"Ahem, "Noto Sans KR""#;
 const APP: &str = r#"<main id="app">Spinon 루트 HTML</main></body></html>"#;
 
 fn near(actual: &[f32], expected: &[f32]) -> bool {
@@ -39,6 +40,15 @@ fn sorted(mut values: Vec<f32>) -> Vec<f32> {
     values
 }
 
+/// Ahem에 없는 한글은 기준 화면처럼 Noto Sans KR로 쓴다.
+fn use_korean_fallback(input: &mut super::super::Input) {
+    for style in input.paragraph_styles.values_mut() {
+        if style.font_family == "Ahem" {
+            style.font_family = CARD_FONTS.into();
+        }
+    }
+}
+
 /// 카드의 글자에만 Ahem을 쓰고, 화면에 그릴 상자와 글자를 만든다.
 pub(super) fn render(
     html: &str,
@@ -48,11 +58,7 @@ pub(super) fn render(
     RuntimeRenderSnapshot,
 ) {
     let (doc, root, styles, mut input) = prepared_html(html, 780.);
-    for p in input.paragraph_styles.values_mut() {
-        if p.font_family == "Ahem" {
-            p.font_family = "Ahem, \"Noto Sans KR\"".into();
-        }
-    }
+    use_korean_fallback(&mut input);
     let viewport = styles.viewport;
     let out = spinon_style_to_layout::compute_root_html_layout_with_resources(
         &doc,
@@ -140,15 +146,37 @@ pub(super) fn compare_scene(html: &str, scene: &str, (from, to): (&str, &str), h
     }
 }
 
-/// 카드 안의 상자와 글자 기준선을 카드의 왼쪽 위를 기준으로 모은다.
+/// 텍스트 노드가 줄마다 차지하는 왼쪽 끝과 기준선, 너비를 모은다.
+fn fragments(text: &LayoutTextSnapshot, [x, y]: [f32; 2]) -> Vec<[f32; 3]> {
+    let is_text = |node| text.input.sources.iter().any(|source| source.node == node);
+    text.layout
+        .inline_fragments
+        .iter()
+        .filter(|fragment| is_text(fragment.node))
+        .map(|fragment| {
+            let baseline = text.layout.lines[fragment.line_index].baseline;
+            [x + fragment.rect.x, y + baseline, fragment.rect.width]
+        })
+        .collect()
+}
+
+/// 보이는 글자가 있는 줄의 기준선입니다. Chrome에서 잰 기준선에도 빈 줄은 없습니다.
+fn visible_baselines(lines: &[TextLine], top: f32) -> impl Iterator<Item = f32> + '_ {
+    let visible = lines.iter().filter(|line| line.visible_width > 0.);
+    visible.map(move |line| top + line.baseline)
+}
+
+type CardParts = (Vec<[f32; 4]>, Vec<f32>, Vec<[f32; 3]>);
+
+/// 카드 안의 상자와 글자의 자리를 카드의 왼쪽 위를 기준으로 모은다.
 fn collect(
     doc: &HostDocumentSnapshot,
     out: &LayoutOutput,
     hidden: &BTreeSet<NodeId>,
     card: HostNodeHandle,
-) -> (Vec<[f32; 4]>, Vec<f32>) {
+) -> CardParts {
     let origin = out.frames[&card.id()];
-    let (mut boxes, mut baselines) = (Vec::new(), Vec::new());
+    let (mut boxes, mut baselines, mut texts) = (Vec::new(), Vec::new(), Vec::new());
     let mut pending = vec![card];
     while let Some(handle) = pending.pop() {
         let id = handle.id();
@@ -163,18 +191,31 @@ fn collect(
             if let Some(text) = out.text_layouts.get(&id) {
                 let edges = out.used_box_edges[&id];
                 let top = top + edges.border.top + edges.padding.top;
-                baselines.extend(text.layout.lines.iter().map(|line| top + line.baseline));
+                let left = frame.x - origin.x + edges.border.left + edges.padding.left;
+                baselines.extend(visible_baselines(&text.layout.lines, top));
+                texts.extend(fragments(text, [left, top]));
             }
             for segment in out.text_flow_layouts.get(&id).into_iter().flatten() {
                 let top = top + segment.frame.y;
-                let lines = &segment.snapshot.layout.lines;
-                baselines.extend(lines.iter().map(|line| top + line.baseline));
+                baselines.extend(visible_baselines(&segment.snapshot.layout.lines, top));
+                let left = frame.x - origin.x + segment.frame.x;
+                texts.extend(fragments(&segment.snapshot, [left, top]));
             }
         }
         let children: Vec<_> = doc.children(handle).unwrap().collect();
         pending.extend(children.into_iter().rev());
     }
-    (boxes, sorted(baselines))
+    (boxes, sorted(baselines), texts)
+}
+
+/// 두 목록에 같은 자리의 글자가 하나씩 짝지어 있는지 확인한다.
+fn same_texts(actual: &[[f32; 3]], expected: &Value) -> bool {
+    let mut expected: Vec<Vec<f32>> = serde_json::from_value(expected.clone()).unwrap();
+    actual.len() == expected.len()
+        && actual.iter().all(|text| {
+            let found = expected.iter().position(|item| near(text, item));
+            found.map(|index| expected.swap_remove(index)).is_some()
+        })
 }
 
 /// 조건마다 부모와 카드, 안쪽 상자의 크기와 모든 줄의 기준선을 Chrome과 비교한다.
@@ -192,8 +233,9 @@ pub(super) fn compare_cases(
     for items in cases.chunks(30) {
         let body: String = items.iter().map(&markup).collect();
         let (doc, root, styles, mut input) = prepared_html(&format!("{head}{body}{APP}"), 5000.);
+        use_korean_fallback(&mut input);
         for run in input.inline_run_styles.values_mut() {
-            run.font_family = "Ahem".into();
+            run.font_family = CARD_FONTS.into();
         }
         let viewport = styles.viewport;
         let cards: Vec<HostNodeHandle> = styles
@@ -234,16 +276,19 @@ pub(super) fn compare_cases(
                 frame.width,
                 frame.height,
             ];
-            let (boxes, baselines) = collect(&doc, &out, &hidden, card);
+            let (boxes, baselines, texts) = collect(&doc, &out, &hidden, card);
             let expected: Vec<Vec<f32>> = serde_json::from_value(item["boxes"].clone()).unwrap();
             if !near(&actual, &numbers(&item["box"]))
                 || !near(&[outer.width, outer.height], &numbers(&item["outer"]))
                 || boxes.len() != expected.len()
                 || boxes.iter().zip(&expected).any(|(a, b)| !near(a, b))
                 || !near(&baselines, &sorted(numbers(&item["baselines"])))
+                || item
+                    .get("texts")
+                    .is_some_and(|expected| !same_texts(&texts, expected))
             {
                 errors.push(format!(
-                    "{item} -> {actual:?} {boxes:?} {baselines:?} {} {}",
+                    "{item} -> {actual:?} {boxes:?} {baselines:?} {} {} {texts:?}",
                     outer.width, outer.height
                 ));
             }

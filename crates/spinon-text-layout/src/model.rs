@@ -143,6 +143,18 @@ pub enum TextTransformMode {
     FullSizeKana,
 }
 
+/// 줄 안에서 글자를 놓는 자리를 정하는 computed CSS `text-align` 값입니다.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum TextAlignMode {
+    #[default]
+    Start,
+    End,
+    Left,
+    Right,
+    Center,
+    Justify,
+}
+
 /// C15.3의 고정 paragraph base direction입니다.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum TextDirection {
@@ -206,6 +218,7 @@ pub struct ParagraphStyle {
     pub text_indent_flags: TextIndentFlags,
     /// 제한 text profile에서 layout용 normalized text에 적용하는 computed 변환입니다.
     pub text_transform: TextTransformMode,
+    pub text_align: TextAlignMode,
     pub white_space: WhiteSpaceMode,
     pub word_break: WordBreakMode,
     /// `Some`일 때만 C11.4의 제한된 soft-hyphen profile을 적용합니다.
@@ -284,6 +297,7 @@ impl Default for ParagraphStyle {
             text_indent: 0.0,
             text_indent_flags: TextIndentFlags::default(),
             text_transform: TextTransformMode::None,
+            text_align: TextAlignMode::Start,
             white_space: WhiteSpaceMode::Normal,
             word_break: WordBreakMode::Normal,
             hyphens: None,

@@ -488,6 +488,7 @@ fn anonymous_paragraph_style() -> ParagraphStyle {
         text_indent: 0.0,
         text_indent_flags: spinon_layout::TextIndentFlags::default(),
         text_transform: Default::default(),
+        text_align: Default::default(),
     }
 }
 

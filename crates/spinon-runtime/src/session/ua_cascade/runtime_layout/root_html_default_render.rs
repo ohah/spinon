@@ -352,7 +352,7 @@ pub(super) fn attach(
                 Some(error.to_string()),
             )
         })?
-        .with_hit_areas(hit_areas(&raster_input));
+        .with_hit_areas(hit_areas(&raster_input, offset_x));
         if texts.insert(paragraph.step, rendered).is_some() {
             return Err(layout_failure(
                 "duplicate_root_html_default_render_text_owner",
@@ -369,21 +369,18 @@ pub(super) fn attach(
 
 /// 글꼴의 ascent와 descent가 차지하는 구간마다 입력 영역을 만듭니다.
 /// Chrome처럼 줄 높이에 더해진 여백과 줄 끝에서 접힌 공백은 제외합니다.
-fn hit_areas(layout: &TextLayoutSnapshot) -> Vec<CssRect> {
-    let start_of = |line: usize| {
-        let runs = layout.runs.iter().filter(|run| run.line_index == line);
-        let glyphs = runs.flat_map(|run| &run.glyphs);
-        glyphs.map(|glyph| glyph.x).fold(f32::INFINITY, f32::min)
-    };
+fn hit_areas(layout: &TextLayoutSnapshot, offset_x: f32) -> Vec<CssRect> {
     let areas = layout.runs.iter().filter_map(|run| {
+        let line = layout.lines.get(run.line_index)?;
+        let start = line.visible_x + offset_x;
+        let end = start + line.visible_width;
         let left = run.glyphs.iter().map(|glyph| glyph.x);
         let right = run.glyphs.iter().map(|glyph| glyph.x + glyph.advance);
-        let left = left.fold(f32::INFINITY, f32::min);
-        let visible = start_of(run.line_index) + layout.lines.get(run.line_index)?.advance;
-        let width = right.fold(f32::NEG_INFINITY, f32::max).min(visible) - left;
+        let left = left.fold(f32::INFINITY, f32::min).max(start);
+        let right = right.fold(f32::NEG_INFINITY, f32::max).min(end);
         let (ascent, descent) = (run.font_metrics.ascent, run.font_metrics.descent);
         let (ascent, descent) = (ascent.round(), descent.round());
-        CssRect::new(left, run.baseline - ascent, width, ascent + descent).ok()
+        CssRect::new(left, run.baseline - ascent, right - left, ascent + descent).ok()
     });
     areas.collect()
 }

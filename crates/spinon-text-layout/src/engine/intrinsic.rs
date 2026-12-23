@@ -19,7 +19,7 @@ use crate::{
 #[cfg(feature = "c11-4-hyphens-auto-fixture-test")]
 use crate::normalize::auto_hyphenated_source;
 
-use super::{TextLayoutEngine, inline_boxes};
+use super::{TextLayoutEngine, align, inline_boxes};
 
 pub(super) struct BuiltParleyLayout {
     pub(super) normalized: crate::normalize::NormalizedText,
@@ -89,7 +89,7 @@ impl TextLayoutEngine {
             layout.height()
                 - super::trailing_empty_line_height(&layout, &normalized.text).unwrap_or(0.0),
         );
-        let (inline_boundaries, mut min_layout) =
+        let (min_text, inline_boundaries, mut min_layout) =
             if input.style.hyphens == Some(HyphensMode::Manual) {
                 // Parley preserves a soft-hyphen break opportunity but assigns U+00AD no
                 // advance. CSS min-content includes the visible U+2010 selected at that break.
@@ -101,11 +101,11 @@ impl TextLayoutEngine {
                     source.text = source.text.replace('\u{00ad}', "\u{2010}");
                 }
                 let BuiltParleyLayout {
+                    normalized,
                     inline_boundaries,
                     layout,
-                    ..
                 } = self.build_parley_layout(&manual_min_input, Vec::new())?;
-                (inline_boundaries, layout)
+                (normalized.text, inline_boundaries, layout)
             } else if input.style.hyphens == Some(HyphensMode::Auto) {
                 #[cfg(feature = "c11-4-hyphens-auto-fixture-test")]
                 {
@@ -116,11 +116,11 @@ impl TextLayoutEngine {
                             .ok_or(TextLayoutError::UnsupportedHyphensProfile(input.node))?;
                     }
                     let BuiltParleyLayout {
+                        normalized,
                         inline_boundaries,
                         layout,
-                        ..
                     } = self.build_parley_layout(&auto_min_input, Vec::new())?;
-                    (inline_boundaries, layout)
+                    (normalized.text, inline_boundaries, layout)
                 }
                 #[cfg(not(feature = "c11-4-hyphens-auto-fixture-test"))]
                 {
@@ -142,21 +142,17 @@ impl TextLayoutEngine {
                 if min_normalized.text != normalized.text {
                     return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                 }
-                (inline_boundaries, layout)
+                (min_normalized.text, inline_boundaries, layout)
             } else {
-                (inline_boundaries, layout)
+                (normalized.text, inline_boundaries, layout)
             };
         if matches!(input.style.white_space, WhiteSpaceMode::PreWithTabSize(_)) {
             min_layout.break_all_lines(None);
         } else {
             min_layout.break_all_lines(Some(0.0));
         }
-        let min_content_inline = min_content_inline_advance(
-            &min_layout,
-            &inline_boundaries,
-            input.node,
-            letter_spacing,
-        )?;
+        let min_content_inline =
+            min_content_inline_advance(&min_layout, &min_text, &inline_boundaries, input)?;
         let min_content_block = if input.style.white_space == WhiteSpaceMode::BreakSpaces {
             // break-spaces does not hang preserved end-of-line spaces. Reflow at the
             // computed min-content inline size so block size reflects those retained spaces.
@@ -417,13 +413,21 @@ fn supports_vertical_intrinsic_profile(input: &ParagraphInput) -> bool {
 
 fn min_content_inline_advance(
     layout: &parley::Layout<[u8; 4]>,
+    text: &str,
     inline_boundaries: &BTreeMap<u64, inline_boxes::InlineBoundary>,
-    paragraph: NodeId,
-    letter_spacing: f32,
+    input: &ParagraphInput,
 ) -> Result<f32, TextLayoutError> {
+    let paragraph = input.node;
     let mut lines = Vec::with_capacity(layout.len());
-    for line in layout.lines() {
+    for (index, line) in layout.lines().enumerate() {
         let metrics = line.metrics();
+        let range = line.text_range();
+        let soft_wrapped = index + 1 < layout.len()
+            && !text
+                .get(..range.end)
+                .is_some_and(|text| text.ends_with('\n'));
+        let trailing =
+            align::counted_trailing_advance(&line, text, input.style.white_space, soft_wrapped);
         let mut inline_width = 0.0;
         for item in line.items() {
             if let PositionedLayoutItem::InlineBox(positioned) = item {
@@ -436,13 +440,15 @@ fn min_content_inline_advance(
                 inline_width += positioned.width;
             }
         }
-        let advance = super::letter_spacing::visible_line_advance(metrics, letter_spacing)
-            - inline_width
-            + metrics.indent;
+        let advance =
+            super::letter_spacing::visible_line_advance(metrics, input.style.letter_spacing)
+                - trailing
+                - inline_width
+                + metrics.indent;
         if !advance.is_finite() {
             return Err(TextLayoutError::InvalidGlyphLayout(paragraph));
         }
-        lines.push((line.text_range(), advance));
+        lines.push((range, advance));
     }
 
     let mut line_advances = lines

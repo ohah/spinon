@@ -57,6 +57,10 @@ pub struct TextLine {
     pub advance: f32,
     pub indent: f32,
     pub hanging_advance: f32,
+    /// 정렬한 뒤 보이는 내용의 왼쪽 끝입니다. 줄 끝에서 접히거나 매달린 공백은 뺍니다.
+    pub visible_x: f32,
+    /// 보이는 내용의 너비입니다. 양쪽 맞춤으로 늘린 공백을 포함합니다.
+    pub visible_width: f32,
     pub line_top: f32,
     pub line_height: f32,
     pub baseline: f32,

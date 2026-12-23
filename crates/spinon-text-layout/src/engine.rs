@@ -8,6 +8,7 @@ use parley::{
 };
 use spinon_core::NodeId;
 
+mod align;
 mod fonts;
 mod glyphs;
 mod inline_boxes;
@@ -157,7 +158,14 @@ impl TextLayoutEngine {
             // the fixed profile's visible U+2010 only when the initial choice would overflow.
             layout.break_all_lines(Some((line_break_width - input.style.font_size).max(0.0)));
         }
-        layout.align(Alignment::Start, AlignmentOptions::default());
+        // 줄바꿈에 쓴 너비에는 여유가 들어 있다. 줄을 놓는 자리는 실제 상자 너비로 구한다.
+        layout.align(Alignment::Left, AlignmentOptions::default());
+        let alignment = align::Alignment {
+            align: input.style.text_align,
+            white_space: input.style.white_space,
+            rtl: layout.is_rtl(),
+            available_width,
+        };
         let trailing_empty_line = trailing_empty_line_height(&layout, &normalized.text);
         let layout_height = layout.height() - trailing_empty_line.unwrap_or(0.0);
         if !layout_height.is_finite() || layout_height < 0.0 {
@@ -204,11 +212,25 @@ impl TextLayoutEngine {
             {
                 return Err(TextLayoutError::InvalidGlyphLayout(input.node));
             }
+            let soft_wrapped =
+                line_index + 1 < line_count && !normalized.text[..text_range.end].ends_with('\n');
+            let placed = align::PlacedLine::new(
+                &line,
+                &normalized.text,
+                &alignment,
+                soft_wrapped,
+                visible_line_advance,
+            )
+            .filter(|line| line.visible_x.is_finite() && line.visible_width.is_finite())
+            .ok_or(TextLayoutError::InvalidGlyphLayout(input.node))?;
+            let (visible_x, visible_width) = (placed.visible_x, placed.visible_width);
             lines.push(TextLine {
                 text_range,
-                advance: visible_line_advance,
+                advance: placed.advance,
                 indent: metrics.indent,
                 hanging_advance: metrics.hanging_advance,
+                visible_x,
+                visible_width,
                 line_top: metrics.block_min_coord,
                 line_height: metrics.line_height,
                 baseline: metrics.baseline,
@@ -259,8 +281,15 @@ impl TextLayoutEngine {
                         {
                             return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                         }
-                        let glyphs =
+                        let mut glyphs =
                             positioned_glyphs_with_sources(&glyph_run, &normalized, input.node)?;
+                        for glyph in &mut glyphs {
+                            let start = glyph.cluster_text_range.start;
+                            glyph.x += placed
+                                .cluster(start)
+                                .ok_or(TextLayoutError::InvalidGlyphLayout(input.node))?
+                                .shift;
+                        }
                         runs.push(TextRun {
                             line_index,
                             text_range: text_range.clone(),
@@ -299,18 +328,23 @@ impl TextLayoutEngine {
                             let Some(x) = cluster.visual_offset() else {
                                 return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                             };
-                            let cluster_advance = cluster.advance();
+                            let aligned = placed.cluster(cluster_range.start);
+                            let aligned = aligned.unwrap_or_default();
+                            let x = x + aligned.shift - aligned.before;
+                            let cluster_advance =
+                                cluster.advance() + aligned.before + aligned.after;
                             if !x.is_finite() || !cluster_advance.is_finite() {
                                 return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                             }
-                            let width = cluster_advance
-                                .max(0.0)
-                                .min((visible_line_advance - x).max(0.0));
-                            if width == 0.0 {
+                            // 접히거나 매달린 공백은 조각에서 뺀다. 넘친 줄의 글자는 그대로 둔다.
+                            let left = x.max(visible_x);
+                            let right = (x + cluster_advance).min(visible_x + visible_width);
+                            let width = right - left;
+                            if width <= 0.0 {
                                 continue;
                             }
                             let rect = TextRect {
-                                x,
+                                x: left,
                                 y: run_baseline - run_box_ascent,
                                 width,
                                 height: run_style.line_height,
@@ -356,7 +390,7 @@ impl TextLayoutEngine {
                             return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                         }
                         let rect = TextRect {
-                            x: positioned.x,
+                            x: positioned.x + placed.shift_at(positioned.x),
                             y: positioned.y,
                             width: positioned.width,
                             height: positioned.height,

@@ -22,7 +22,7 @@
 - visible namespace는 HTML만 허용한다. visible `display:block` element는 기존 Block/paint profile을 사용한다. `display:none` subtree는 layout/paint에서 제외한다. visible inline element allowlist는 `span`, `strong`, `b`, `em`, `i`다.
 - block-owned direct text와 nested inline run은 실제 HostDocument source order, UTF-16 source ranges, computed style, Taffy available width, Parley shaping과 glyph raster snapshot을 따른다.
 - computed `font-family`, positive `font-size`, numeric `font-weight`, `font-style: normal|italic|oblique`, `line-height: normal|<positive px>`를 사용한다. `normal` line height는 선택된 font metrics를 사용한다.
-- paragraph flow subset은 `white-space` normal/nowrap/pre-line에 해당하는 computed collapse/wrap 조합, `word-break: normal|break-all`, `direction: ltr|rtl`, `line-break: auto|normal|strict`, `text-align:start`, `overflow-wrap:normal`, `text-transform:none`, `writing-mode:horizontal-tb`, zero/normal letter-spacing·word-spacing·text-indent다. `line-break:auto`는 현재 Parley adapter가 제공하는 고정 strict 정책으로 매핑한다.
+- paragraph flow subset은 `white-space` normal/nowrap/pre/pre-line에 해당하는 computed collapse/wrap 조합, `word-break: normal|break-all`, `direction: ltr|rtl`, `line-break: auto|normal|strict`, [`text-align`](#글자-정렬), `overflow-wrap:normal`, `text-transform:none`, `writing-mode:horizontal-tb`, zero/normal letter-spacing·word-spacing·text-indent다. `line-break:auto`는 현재 Parley adapter가 제공하는 고정 strict 정책으로 매핑한다.
 - text color는 gamut mapping 후 encoded 8-bit sRGB에 정확히 놓여야 한다. display, text style/color, layout frame, font lookup, glyph raster, source mapping 또는 revision 검증이 실패하면 부분 render scene을 게시하지 않는다.
 
 ### 텍스트와 버튼의 내재 너비
@@ -367,6 +367,23 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 연속 텍스트의 첫 유효 노드가 익명 항목의 배치와 그리기 ID다. 전체 텍스트 출처는 문단에 보존한다. DOM에 감싸는 요소가 추가되지 않는다. 익명 항목은 `order:0`, `flex:0 1 auto`로 형제들과 함께 배치한다. 같은 순위에서는 소스 순서를 유지한다.
 - `RuntimeRenderBox::anonymous_text`는 배경이 없는 항목을 만든다. `anonymous_text_owner()`는 컨테이너 ID를 반환하며 일반 상자에서는 `None`이다. 입력이 글자 영역에 맞으면 `hit_test_css_point`는 컨테이너를 반환한다. 컨테이너의 잘림을 글자와 입력에 함께 적용한다. 소유 상자가 앞에 없거나 소유자 자체가 익명 항목인 장면은 `TextOwnerMissing`으로 거부한다.
 - [Chrome 비교와 모바일 화면](evidence/flex-anonymous-text/README.md)에서 가로 행을 확인했다. 기기별 기본 글꼴 폭과 줄바꿈 위치는 다를 수 있다. Grid에 직접 쓴 글자도 같은 방법으로 항목이 된다.
+
+### 글자 정렬
+
+제목이나 버튼의 글자를 가운데에 놓거나 금액을 오른쪽에 맞출 때 `text-align`을 지정한다. 다음 제목은 상자의 가운데에 놓인다.
+
+```html
+<div style="width:304px; text-align:center">오늘의 추천</div>
+```
+
+- `start`, `end`, `left`, `right`, `center`, `justify`를 쓴다. 자식 요소가 값을 이어받는다. `button`은 값을 지정하지 않으면 부모와 상관없이 가운데에 맞춘다.
+- `direction:rtl`이면 `start`는 오른쪽, `end`는 왼쪽이다. 한글과 영문은 왼쪽에서 오른쪽으로 쓴 순서를 유지하고 줄만 옮긴다.
+- 자동으로 줄을 바꾼 곳의 공백은 정렬할 너비에 넣지 않는다. `white-space:pre`로 보존한 줄 끝의 공백은 넣는다.
+- 상자보다 긴 줄은 정렬하지 않고 줄이 시작하는 쪽에 붙인다. `text-align:center`인 한 줄 제목이 넘쳐도 첫 글자는 잘리지 않는다.
+- `justify`는 띄어쓰기 뒤와 한자·가나의 양옆을 넓혀 줄을 채운다. 한글은 띄어쓰기에서만 넓어진다. 마지막 줄과 줄바꿈 문자로 끝난 줄은 `start`와 같다.
+- 글자의 입력 영역도 함께 옮긴다. 옮기고 남은 자리를 누르면 글자가 속한 상자가 입력을 받는다.
+- `match-parent`는 부모의 정렬을 이어받는다. 부모가 `start`나 `end`이면 부모의 방향에 맞춰 `left`나 `right`로 바꾼다. Chrome 159는 이 값을 지원하지 않는다. 블록까지 옮기는 `-webkit-center` 같은 값은 `unsupported_root_html_default_render_style`로 거부한다.
+- `text-align-last`와 `text-justify`는 지원하지 않는다. `style` 속성에 쓰면 `unsupported_inline_property`, 스타일시트에 쓰면 `cascade_failed`를 보고한다. [Chrome과 모바일 비교](evidence/root-html-text-align/README.md)와 [계산 방법](0070-c15-1-inline-text-layout.md#글자-정렬)을 참고한다.
 
 ### 일반 블록의 실선
 

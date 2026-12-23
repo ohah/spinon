@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { margin:0; padding:16px; color:#142a46; background-color:#edf2f7; }
+    .row { display:flex; gap:8px; width:304px; margin-bottom:12px; }
+    .table { display:grid; grid-template-columns:1fr 56px 128px; row-gap:4px; width:304px; background-color:white; margin-bottom:12px; }
+    .card { box-sizing:border-box; display:block; font-family:sans-serif; font-size:16px; font-weight:400; line-height:24px; text-align:start; color:#142a46; padding:0; background-color:#a7d6ff; }
+    .label { box-sizing:border-box; font-family:sans-serif; font-size:16px; line-height:24px; color:#142a46; background-color:#a7d6ff; }
+    .part { background-color:#90dbc7; }
+    .mark { background-color:#ffad52; }
+    .text { width:304px; margin-bottom:12px; overflow:hidden; }
+    #after { width:304px; height:6px; background-color:#244878; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <div class="label text" id="title" style="height:24px;text-align:start">오늘의 추천</div>
+  <div class="row"><button class="label" style="flex:1;height:36px;padding:6px 0;border:0">전체</button><button class="label part" style="flex:1;height:36px;padding:6px 0;border:0">읽지 않음</button><button class="label mark" style="flex:1;height:36px;padding:6px 0;border:0">저장</button></div>
+  <div class="table"><div class="label" style="height:24px">배송비</div><div class="label part" style="height:24px;text-align:center">1개</div><div class="label" style="height:24px;text-align:end">3,000</div><div class="label" style="height:24px">합계</div><div class="label part" style="height:24px;text-align:center">12개</div><div class="label" style="height:24px;text-align:end">127,500</div></div>
+  <div class="label text" style="height:48px;text-align:justify">긴 글의 양쪽 끝을 가지런히 맞추면 낱말 사이의 간격이 조금씩 넓어진다. 마지막 줄은 그대로 둔다.</div>
+  <div class="label text part" style="height:48px;padding:0 0 0 64px;text-align:right">내일 만나요<div>오후 세 시</div></div>
+  <div class="label text" style="height:24px;direction:rtl">오른쪽에서 시작</div>
+  <div class="label text part" style="height:24px;direction:rtl;text-align:left">왼쪽으로 맞춤</div>
+  <div class="label text mark" style="width:96px;height:24px;white-space:nowrap;text-align:center">한 줄을 넘치는 긴 제목</div>
+  <div id="after"></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>
