@@ -164,6 +164,7 @@ fn paragraph(
     ParagraphInput {
         node: node_id,
         sources: vec![TextSource {
+            is_line_break: false,
             node: source_id,
             inline_ancestors: Vec::new(),
             text: text.to_owned(),

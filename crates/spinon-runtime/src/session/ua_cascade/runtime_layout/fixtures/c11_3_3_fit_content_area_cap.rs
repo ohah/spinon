@@ -106,6 +106,7 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare(
     let paragraph = ParagraphInput {
         node: children[1].id(),
         sources: vec![TextSource {
+            is_line_break: false,
             node: text_node.id(),
             inline_ancestors: Vec::new(),
             text: source,

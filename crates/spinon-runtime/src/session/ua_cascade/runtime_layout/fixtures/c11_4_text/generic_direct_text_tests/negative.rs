@@ -381,6 +381,7 @@ fn independent_font_registry_token_is_not_equated_by_numeric_revision() {
     let paragraph = ParagraphInput {
         node: item.id(),
         sources: vec![TextSource {
+            is_line_break: false,
             node: text_node.id(),
             inline_ancestors: Vec::new(),
             text: "A BC".to_owned(),

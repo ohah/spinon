@@ -1861,9 +1861,10 @@ fn runtime_frames(
                 None,
             ));
         };
-        if matches!(node.kind(), spinon_core::HostNodeKind::Text(_)) {
-            continue;
-        }
+        let element = match node.kind() {
+            spinon_core::HostNodeKind::Text(_) => continue,
+            spinon_core::HostNodeKind::Element(element) => element,
+        };
         let style = styles_by_node.get(&handle.id()).ok_or_else(|| {
             layout_failure("missing_computed_style", Some(handle.id().get()), None)
         })?;
@@ -1873,7 +1874,10 @@ fn runtime_frames(
         {
             continue;
         }
-        let include_frame = if root_html_text_profile {
+        let include_frame = if root_html_text_profile && element.is_html_line_break() {
+            // 글자 없이 `br`만 있는 이름 없는 상자는 첫 `br`이 대표한다.
+            output.frames.contains_key(&handle.id())
+        } else if root_html_text_profile {
             match display {
                 Some("inline") => false,
                 Some("block" | "flex" | "grid") => true,

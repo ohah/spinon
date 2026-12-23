@@ -47,7 +47,7 @@ walk(step);</code></pre>
 - `font-family`가 `monospace` 하나뿐이면 글자 크기의 기본값은 13px다. `monospace, serif`처럼 다른 글꼴을 함께 쓰면 16px다.
 - 인라인 요소는 512단계까지 겹칠 수 있다. 초기 HTML은 문서 전체의 깊이가 256단계까지다. 인라인 요소의 배경과 테두리, 여백은 [따로 정한다](#인라인-요소의-배경과-테두리).
 - `hidden` 속성이 있는 요소는 자리를 차지하지 않는다. 작성자가 `display`를 지정하면 다시 보인다. `dir="rtl"`은 블록과 그 안의 글을 오른쪽에서 시작한다.
-- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `a`, `sub`, `sup`, `br`, `hr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
+- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `a`, `sub`, `sup`, `wbr`, `hr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
 - `dir="auto"`, 인라인 요소의 `dir`, `hidden="until-found"`, `title`이 있는 `abbr`는 `unsupported_visible_root_html_attribute`로 보고한다. `property`에는 `dir: auto`처럼 속성과 값을 담는다.
 - 글자 크기는 유효 숫자 10비트로 줄어든다. 19.2px는 19.1875px가 되고 차이는 0.05%를 넘지 않는다. `font-size:large`처럼 이름으로 정한 크기에 비율을 곱한 뒤 `monospace`로 바꾸면 Chrome보다 크게 보인다.
 
@@ -71,6 +71,23 @@ walk(step);</code></pre>
 - `padding`과 `margin`에는 px와 px로 계산되는 길이를 쓴다. 백분율은 오류로 보고한다. 글자가 없는 요소에 여백이나 테두리가 있어도 오류로 보고한다.
 
 [조건 2,232개](evidence/root-html-inline-boxes/README.md)에서 요소가 줄마다 차지하는 상자와 글자의 자리를 Chrome과 비교했다.
+
+### 줄바꿈 요소
+
+`br`을 쓴 자리에서 줄을 바꾼다. 두 번 쓰면 빈 줄이 생긴다.
+
+```html
+<address>강원특별자치도 춘천시<br>스포츠타운길 399</address>
+```
+
+- `br`은 상자를 만들지 않고 부모의 글꼴과 줄 높이를 쓴다. `br`에 지정한 여백과 배경, 글자 크기는 무시한다. `display:none`이면 줄을 바꾸지 않고, 다른 `display`는 결과를 바꾸지 않는다.
+- 문단의 마지막 `br`은 줄을 더하지 않는다. `<p><br></p>`는 빈 줄 하나의 높이를 차지한다.
+- `br` 앞뒤의 공백은 사라진다. `white-space`가 `pre`, `pre-wrap`, `break-spaces`이면 남는다. `nowrap`에서도 줄을 바꾼다.
+- 여백이나 배경이 있는 요소 안에서 줄을 바꾸면 줄마다 상자를 그린다. 끝에 `br`이 있는 요소의 상자는 `br`이 있는 줄에서 끝난다.
+- Flex와 Grid 컨테이너에 직접 쓰면 앞뒤의 글자와 [한 항목](#컨테이너에-직접-쓴-글자)이 된다.
+- `clear` 속성은 적용하지 않는다.
+
+[조건 1,492개](evidence/root-html-line-break/README.md)에서 상자와 글자의 자리를 Chrome과 비교했다.
 
 ### 글자에 긋는 선
 
@@ -431,7 +448,7 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 이 예제에서는 ‘내역’, 숫자 요소, ‘건’이 각각 한 항목이다. 글자는 컨테이너의 글꼴, 줄 높이와 색을 이어받고 숫자는 자신의 스타일을 사용한다.
 
 - 가로 쓰기에서 `white-space`의 `normal`, `nowrap`, `pre`, `pre-line`을 지원한다. 공백과 줄바꿈만 있는 구간은 항목과 간격을 만들지 않는다. 줄바꿈 없는 공백(U+00A0)은 항목으로 남는다. `display:none` 요소는 구간을 나누지 않는다. `pre-wrap`과 `break-spaces`는 `unsupported_root_html_default_render_style`로 거부한다.
-- 연속 텍스트의 첫 유효 노드가 익명 항목의 배치와 그리기 ID다. 전체 텍스트 출처는 문단에 보존한다. DOM에 감싸는 요소가 추가되지 않는다. 익명 항목은 `order:0`, `flex:0 1 auto`로 형제들과 함께 배치한다. 같은 순위에서는 소스 순서를 유지한다.
+- 연속 텍스트의 첫 유효 노드가 익명 항목의 배치와 그리기 ID다. 글자 없이 `br`만 있으면 첫 `br`이 대신한다. 전체 텍스트 출처는 문단에 보존한다. DOM에 감싸는 요소가 추가되지 않는다. 익명 항목은 `order:0`, `flex:0 1 auto`로 형제들과 함께 배치한다. 같은 순위에서는 소스 순서를 유지한다.
 - `RuntimeRenderBox::anonymous_text`는 배경이 없는 항목을 만든다. `anonymous_text_owner()`는 컨테이너 ID를 반환하며 일반 상자에서는 `None`이다. 입력이 글자 영역에 맞으면 `hit_test_css_point`는 컨테이너를 반환한다. 컨테이너의 잘림을 글자와 입력에 함께 적용한다. 소유 상자가 앞에 없거나 소유자 자체가 익명 항목인 장면은 `TextOwnerMissing`으로 거부한다.
 - [Chrome 비교와 모바일 화면](evidence/flex-anonymous-text/README.md)에서 가로 행을 확인했다. 기기별 기본 글꼴 폭과 줄바꿈 위치는 다를 수 있다. Grid에 직접 쓴 글자도 같은 방법으로 항목이 된다.
 

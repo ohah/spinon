@@ -88,6 +88,11 @@ pub(super) fn validate_visible_tree(
     Ok(visible_elements)
 }
 
+/// 줄을 바꾸는 `br`인지 확인합니다.
+pub(super) fn is_line_break(kind: &HostNodeKind) -> bool {
+    matches!(kind, HostNodeKind::Element(element) if element.is_html_line_break())
+}
+
 /// `display`를 바꿔도 Chrome과 같은 모양을 그릴 수 없는 요소입니다.
 fn is_unsupported_html_element(local_name: &str) -> bool {
     matches!(
@@ -97,7 +102,6 @@ fn is_unsupported_html_element(local_name: &str) -> bool {
             | "base"
             | "bdi"
             | "bdo"
-            | "br"
             | "canvas"
             | "center"
             | "datalist"
@@ -144,6 +148,7 @@ fn is_supported_inline_element(local_name: &str) -> bool {
         "span"
             | "strong"
             | "b"
+            | "br"
             | "em"
             | "i"
             | "abbr"

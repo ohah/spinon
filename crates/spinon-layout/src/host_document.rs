@@ -437,6 +437,9 @@ impl LayoutInput {
                 .collect::<Vec<_>>();
             let mut children = Vec::with_capacity(child_handles.len());
             for child in &child_handles {
+                let anchor = anonymous_item_anchors
+                    .get(&handle.id())
+                    .and_then(|starts| starts.get(&child.id()));
                 let Some(child_node) = snapshot.node(*child) else {
                     return Err(LayoutError::MissingChild {
                         parent: handle.id(),
@@ -452,16 +455,14 @@ impl LayoutInput {
                         }
                         return Err(LayoutError::UnsupportedTextNode(child.id()));
                     }
-                    if !hidden
-                        && let Some(anchor) = anonymous_item_anchors
-                            .get(&handle.id())
-                            .and_then(|starts| starts.get(&child.id()))
-                    {
+                    if !hidden && let Some(anchor) = anchor {
                         children.push(*anchor);
                     }
                     continue;
                 }
                 if inline_nodes.contains(&child.id()) {
+                    // `br`만 있는 이름 없는 상자는 첫 `br`이 대표한다.
+                    children.extend(anchor);
                     continue;
                 }
                 if excluded_layout_nodes.contains(&child.id()) {

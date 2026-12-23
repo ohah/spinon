@@ -9,9 +9,9 @@ use spinon_style_to_layout::StyleLayoutOutput;
 /// 기본 HTML 화면에서 한 번에 그리는 부분입니다.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RootHtmlPaintStep {
-    /// 상자의 배경과 테두리. 글자를 감싼 이름 없는 상자는 첫 텍스트 노드가 가리킵니다.
+    /// 상자의 배경과 테두리. 글자를 감싼 이름 없는 상자는 첫 텍스트 노드나 `br`이 가리킵니다.
     Box(NodeId),
-    /// 요소에 직접 놓인 글자나 이미지. 블록과 섞인 글자는 첫 텍스트 노드가 가리킵니다.
+    /// 요소에 직접 놓인 글자나 이미지. 블록과 섞인 글자는 첫 텍스트 노드나 `br`이 가리킵니다.
     Content(NodeId),
 }
 
@@ -60,20 +60,25 @@ pub(super) fn from_styles(
         while let Some(handle) = flow.pop() {
             let id = handle.id();
             let node = document.node(handle).ok_or(StyleRenderError::InvalidRoot)?;
-            if matches!(node.kind(), HostNodeKind::Text(_)) {
+            let (display, is_text) = match node.kind() {
+                HostNodeKind::Text(_) => (None, true),
+                HostNodeKind::Element(element) => {
+                    let style = styles
+                        .get(&id)
+                        .ok_or(StyleRenderError::MissingComputedStyle(id))?;
+                    let display = style.properties.get("display").map(String::as_str);
+                    (display, element.is_html_line_break())
+                }
+            };
+            if display == Some("none") {
+                continue;
+            }
+            // 줄바꿈은 텍스트처럼 이름 없는 상자를 대표할 수 있다.
+            if is_text {
                 if handle == item || text_blocks.contains_key(&id) {
                     steps.push(RootHtmlPaintStep::Box(id));
                 }
                 contents.push(Pending::Content(id));
-                continue;
-            }
-            let display = styles
-                .get(&id)
-                .ok_or(StyleRenderError::MissingComputedStyle(id))?
-                .properties
-                .get("display")
-                .map(String::as_str);
-            if display == Some("none") {
                 continue;
             }
             if matches!(display, Some("block" | "flex" | "grid")) {

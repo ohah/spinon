@@ -56,6 +56,8 @@ mod inline_width;
 mod intrinsic_height;
 #[path = "flex_tests/intrinsic_width.rs"]
 mod intrinsic_width;
+#[path = "flex_tests/line_breaks.rs"]
+mod line_breaks;
 #[path = "flex_tests/line_positions.rs"]
 mod line_positions;
 #[path = "flex_tests/nested.rs"]

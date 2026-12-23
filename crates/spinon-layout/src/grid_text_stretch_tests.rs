@@ -99,6 +99,7 @@ fn grid_stretched_auto_height_text_box_may_exceed_paragraph_line_box() {
         .with_text_paragraphs([ParagraphInput {
             node: node(2),
             sources: vec![TextSource {
+                is_line_break: false,
                 node: node(3),
                 inline_ancestors: Vec::new(),
                 text: "XX XXXXXXX".to_owned(),
@@ -208,6 +209,7 @@ fn orthogonal_grid_row_uses_vertical_text_inline_intrinsic_size() {
         let paragraph_input = ParagraphInput {
             node: node(2),
             sources: vec![TextSource {
+                is_line_break: false,
                 node: node(3),
                 inline_ancestors: Vec::new(),
                 text: content.to_owned(),
@@ -459,6 +461,7 @@ fn grid_auto_height_with_zero_min_height_may_overflow_text_measure() {
         .with_text_paragraphs([ParagraphInput {
             node: node(2),
             sources: vec![TextSource {
+                is_line_break: false,
                 node: node(3),
                 inline_ancestors: Vec::new(),
                 text: "XX XXXXX".to_owned(),

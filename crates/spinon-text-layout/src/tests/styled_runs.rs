@@ -20,6 +20,7 @@ fn styled(parts: &[&str], family: &str, direction: TextDirection) -> ParagraphIn
         let id = index as u64 * 2;
         let (owner, text) = (node(id + 10), node(id + 11));
         input.sources.push(TextSource {
+            is_line_break: false,
             node: text,
             inline_ancestors: vec![owner],
             text: (*part).to_owned(),

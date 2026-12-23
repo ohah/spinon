@@ -276,6 +276,42 @@ fn text_block_frames(layout: &spinon_layout::LayoutOutput) -> TextBlockFrames {
         .collect()
 }
 
+/// 이름 없는 상자를 대표하는 텍스트 노드나 `br`이면 그 상자를 담은 요소를 돌려준다.
+fn anonymous_box_owner(
+    document: &HostDocumentSnapshot,
+    handle: HostNodeHandle,
+    styles: &std::collections::BTreeMap<NodeId, &spinon_style::ComputedElementStyle>,
+    layout: &spinon_layout::LayoutOutput,
+    text_blocks: &TextBlockFrames,
+) -> Result<Option<NodeId>, StyleRenderError> {
+    let id = handle.id();
+    if let Some((owner, _)) = text_blocks.get(&id) {
+        return Ok(Some(*owner));
+    }
+    let Some(paragraph) = layout.text_layouts.get(&id) else {
+        return Ok(None);
+    };
+    let Some(spinon_core::HostParent::Node(parent)) = document.parent(handle) else {
+        return Ok(None);
+    };
+    if !styles
+        .get(&parent.id())
+        .and_then(|style| style.properties.get("display"))
+        .is_some_and(|display| matches!(display.as_str(), "flex" | "grid"))
+    {
+        return Ok(None);
+    }
+    let is_blank = document.node(handle).is_some_and(|node| {
+        matches!(node.kind(), spinon_core::HostNodeKind::Text(text)
+            if text.is_only_collapsible_html_whitespace())
+    });
+    let mut sources = paragraph.input.sources.iter();
+    if is_blank || paragraph.input.node != id || !sources.any(|source| source.node == id) {
+        return Err(StyleRenderError::UnsupportedTextNode(id));
+    }
+    Ok(Some(parent.id()))
+}
+
 fn runtime_document_order(
     document: &HostDocumentSnapshot,
     root: HostNodeHandle,
@@ -323,28 +359,10 @@ fn runtime_document_order(
             if root_html_text_profile {
                 text_nodes.push(node.id());
                 if !ancestor_hidden
-                    && let Some(paragraph) = layout.text_layouts.get(&node.id())
-                    && let Some(spinon_core::HostParent::Node(parent)) = document.parent(handle)
-                    && styles
-                        .get(&parent.id())
-                        .and_then(|s| s.properties.get("display"))
-                        .is_some_and(|d| matches!(d.as_str(), "flex" | "grid"))
+                    && let Some(owner) =
+                        anonymous_box_owner(document, handle, styles, layout, text_blocks)?
                 {
-                    if text.is_only_collapsible_html_whitespace()
-                        || paragraph.input.node != node.id()
-                        || !paragraph
-                            .input
-                            .sources
-                            .iter()
-                            .any(|source| source.node == node.id())
-                    {
-                        return Err(StyleRenderError::UnsupportedTextNode(node.id()));
-                    }
-                    text_box_owners.insert(node.id(), parent.id());
-                    visible_nodes.insert(node.id());
-                }
-                if !ancestor_hidden && let Some((owner, _)) = text_blocks.get(&node.id()) {
-                    text_box_owners.insert(node.id(), *owner);
+                    text_box_owners.insert(node.id(), owner);
                     visible_nodes.insert(node.id());
                 }
             }
@@ -378,6 +396,20 @@ fn runtime_document_order(
             ancestor_hidden || style.properties.get("display").map(String::as_str) == Some("none");
         let display = style.properties.get("display").map(String::as_str);
         document_nodes.push(node.id());
+        // `br`은 `display`와 배경을 지정해도 자신의 상자를 만들지 않는다.
+        if root_html_text_profile
+            && matches!(node.kind(), spinon_core::HostNodeKind::Element(element)
+                if element.is_html_line_break())
+        {
+            if !hidden
+                && let Some(owner) =
+                    anonymous_box_owner(document, handle, styles, layout, text_blocks)?
+            {
+                text_box_owners.insert(node.id(), owner);
+                visible_nodes.insert(node.id());
+            }
+            continue;
+        }
         let absolute = style.properties.get("position").map(String::as_str) == Some("absolute");
         if !hidden
             && (!root_html_text_profile || matches!(display, Some("block" | "flex" | "grid")))

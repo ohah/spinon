@@ -4,7 +4,7 @@ import { read, runs, sha } from './flex-grid-width-checks.mjs';
 import { decodeRgbaPng } from './read-png-rgba.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
 import { hasColor } from './surface-colors.mjs';
-import { decorationContents, decorationSamples, decorations, decorationTrees } from './text-decoration-samples.mjs';
+import { brokenContents, decorationContents, decorationSamples, decorations, decorationTrees } from './text-decoration-samples.mjs';
 
 const name = 'root-html-text-decoration';
 const fixture = 'tests/fixtures/css/c15/' + name;
@@ -30,11 +30,12 @@ test('선을 비교한 조건이 생성기의 결과와 같다', () => {
   }
   const contents = decorationContents();
   const trees = Object.fromEntries(decorationTrees().map((html, i) => ['tree' + i, html]));
-  assert.deepEqual(lines.contents, { ...contents, ...trees });
-  const { samples, ...tables } = decorationSamples(contents, trees);
+  const broken = brokenContents();
+  assert.deepEqual(lines.contents, { ...contents, ...trees, ...broken });
+  const { samples, ...tables } = decorationSamples(contents, trees, broken);
   for (const [key, table] of Object.entries(tables)) assert.deepEqual(lines[key], table);
   const cases = JSON.parse(read(references + 'text-decoration-lines-cases.json'));
-  assert.equal(cases.length, 1445);
+  assert.equal(cases.length, 1615);
   assert.equal(Object.keys(contents).length, Object.keys(decorations).length * 12 + 5);
   assert.deepEqual(cases.map(({ lines, ...sample }) => sample), samples);
   // 화면에서 읽은 줄은 픽셀에 맞춰져 있다. 획이 꽉 찬 Ahem에서는 밑줄이 모두 가려질 수 있다.
@@ -42,7 +43,7 @@ test('선을 비교한 조건이 생성기의 결과와 같다', () => {
     assert.equal(lines.length, 3);
     assert.ok(lines.flat().every(([y, height]) => Number.isInteger(y) && Number.isInteger(height)));
   }
-  assert.equal(cases.filter(({ lines }) => lines.flat().length).length, 1349);
+  assert.equal(cases.filter(({ lines }) => lines.flat().length).length, 1517);
 });
 
 for (const platform of ['android', 'ios']) {

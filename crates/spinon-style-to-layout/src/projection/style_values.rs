@@ -286,6 +286,19 @@ pub(super) fn project_styles(
     });
     for element in snapshot.elements.iter() {
         let node = element.node_id;
+        if grid_nodes
+            .as_ref()
+            .is_some_and(|nodes| nodes.line_breaks.contains(&node))
+        {
+            let style = LayoutStyle {
+                display: spinon_layout::LayoutDisplay::Inline,
+                ..LayoutStyle::default()
+            };
+            if output.insert(node, style).is_some() {
+                return Err(StyleLayoutError::DuplicateComputedElement(node));
+            }
+            continue;
+        }
         let root_html_image = root_html
             && grid_nodes
                 .as_ref()
@@ -1152,6 +1165,8 @@ pub(super) fn project_styles(
 struct RuntimeGridNodes {
     flex_items: BTreeSet<NodeId>,
     hidden: BTreeSet<NodeId>,
+    /// 보이는 `br`. 상자를 만들지 않으므로 Flex·Grid 아이템이 아니고 자신의 스타일도 쓰지 않는다.
+    line_breaks: BTreeSet<NodeId>,
     /// 정해진 장면만 받는 profile의 Grid
     grid_containers: BTreeSet<NodeId>,
     grid_items: BTreeSet<NodeId>,
@@ -1222,10 +1237,20 @@ fn runtime_grid_nodes(
             continue;
         };
         for child in children {
+            let kind = tree.node(child).map(|n| n.kind());
+            if root_html
+                && !hidden
+                && matches!(kind, Some(HostNodeKind::Element(e)) if e.is_html_line_break())
+                && displays
+                    .get(&child.id())
+                    .is_some_and(|value| *value != "none")
+            {
+                nodes.line_breaks.insert(child.id());
+                continue;
+            }
             if root_html && !hidden && display == "flex" {
                 nodes.flex_items.insert(child.id());
             }
-            let kind = tree.node(child).map(|n| n.kind());
             let image = matches!(kind, Some(HostNodeKind::Element(e))
                 if e.local_name() == "img" && e.namespace() == HTML_NAMESPACE);
             if root_html && image {

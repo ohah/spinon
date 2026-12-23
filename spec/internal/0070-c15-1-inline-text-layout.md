@@ -24,7 +24,7 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 
 - `ParagraphStyle`: non-empty `font_family`, finite positive `font_size`, 유효한 내부 `line_height`, `WhiteSpaceMode::{Normal, NoWrap, Pre, PreWithTabSize(TabSize), PreLine, PreWrap, BreakSpaces}`, `WordBreakMode::{Normal, BreakAll, KeepAll, BreakWord}`, `OverflowWrapMode::{Normal, Anywhere, BreakWord}`. `OverflowWrapMode`의 기본값은 `Normal`이다. `TabSize`는 이 C11.4 anonymous Grid text profile에서 `1`, `2`, `4`, `8` space advance만 표현한다.
 - `WhiteSpaceMode::Pre`는 모든 공백을 보존하고 forced segment break를 줄바꿈으로 변환하며 soft wrap을 금지한다. 문단 끝의 강제 줄바꿈은 빈 줄을 더하지 않는다. `XX\n`은 한 줄, `XX\n\n`은 두 줄이다. 기본 preserved-tab stop은 8개의 U+0020 advance다. C11.4 anonymous Grid text opt-in fixture는 같은 고정 Ahem 10px/10px, weight 400, horizontal-tb/LTR, zero-spacing profile에서 computed unitless `tab-size:1`, `2`, `4`, `8`을 `WhiteSpaceMode::PreWithTabSize(TabSize)`로 전달한다. 값은 computed-style snapshot에서 읽고 fixture 장면의 기대값과 대조한다. stop은 현재 inline advance에서 다음 정지점까지의 U+0020 개수이며 forced segment break 뒤에는 0부터 다시 센다. 원본 tab의 UTF-16 범위는 확장된 paragraph UTF-8 공백 범위 전체에 연결된다. 다른 값·font·writing mode·spacing·inline structure의 tab은 `UnsupportedPreTabProfile(node)` 또는 C11.4 fixture의 style 오류로 닫는다. 이는 일반 CSS cascade나 앱 CSS admission을 추가하지 않는다. `PreWrap`과 `BreakSpaces`는 기본 HTML과 C11.4 fixture가 쓴다.
-- paragraph source: `TextSource { node, inline_ancestors, text }`. HostDocument 변환은 DOM UTF-16을 strict UTF-8로 변환하며 invalid surrogate를 거부한다.
+- paragraph source: `TextSource { node, inline_ancestors, text, is_line_break }`. `is_line_break`이면 `white-space`와 관계없이 [줄을 바꾼다](#br의-줄바꿈). HostDocument 변환은 DOM UTF-16을 strict UTF-8로 변환하며 invalid surrogate를 거부한다.
 - C15.1 inline element: paragraph 직속의 한 단계 HTML `span`; `LayoutDisplay::Inline`을 명시하고 나머지 `LayoutStyle` 필드는 기본값이어야 하며 paragraph의 font/layout style을 상속한다. 일반 `LayoutStyle::default()`의 `Flex` 표시와 다른 visible display는 inline으로 평탄화하지 않고 `UnsupportedTextParagraph(paragraph)`로 거부한다. 중첩 span, visible non-span, border·padding·margin·size·alternate direction 등 non-default box style도 거부한다.
 - C15.2a inline element: 512단계까지 겹친 HTML 인라인 요소; 각 요소는 `LayoutDisplay::Inline`이며 나머지 style은 상속형 기본값이어야 한다. 고정 px의 nonnegative border/padding만 허용하며 non-px padding과 margin, 음수 padding 또는 overflow 합계, 허용하지 않는 요소, 더 깊은 nesting, non-baseline `vertical-align`은 `UnsupportedTextParagraph`로 닫는다. 기본 HTML에서만 margin을 받고 위아래 margin은 무시한다. 다른 profile에서는 0이 아닌 margin을 거부한다. 장식된 owner에 visible text 범위가 없으면 `InlineBoxWithoutText(node)`다. 지원되는 span의 border/padding은 줄바꿈 입력과 line별 fragment에 포함하지만 vertical edge가 line box height를 늘리지는 않는다.
 - 두 profile 모두 `display:none` subtree를 unsupported-value 판정보다 먼저 제외한다. `LayoutDisplay::Inline`은 HostDocument의 text-only source 표시이며 독립 Taffy box로는 거부한다.
@@ -60,8 +60,19 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 - 끝나는 여백이 줄에 들어가지 않으면 그 앞의 낱말부터 다음 줄로 보낸다. 나눌 자리가 없으면 넘친 채로 둔다.
 - 요소가 공백으로 시작하고 여백이 줄을 넘을 때도 앞의 낱말부터 보낸다. 그 낱말이 줄의 처음에 있거나 낱말 안에서도 줄을 나눌 수 있으면 여백 바로 앞에서 나눈다.
 - 앞의 공백이 줄을 넘었고 요소의 첫 텍스트 노드가 공백뿐이면 시작하는 여백은 앞줄의 끝에 남는다. 들여 쓴 HTML의 `글 <b class="tag">\n <i>…`가 이런 모양이다.
-- 텍스트 노드에 낱말이 둘 이상 있고 줄을 나눌 수 있는 자리에서 끝나면, 최소 내용 너비를 구할 때 끝나는 여백을 마지막 낱말이 아니라 가장 긴 낱말에 더한다. 시작하는 여백이 붙은 첫 낱말은 따로 잰다.
+- 텍스트 노드에 낱말이 둘 이상 있고 줄을 나눌 수 있는 자리에서 끝나면, 최소 내용 너비를 구할 때 끝나는 여백을 마지막 낱말이 아니라 가장 긴 낱말에 더한다. 시작하는 여백이 붙은 첫 낱말은 따로 잰다. 강제 줄바꿈 바로 앞도 줄을 나눌 수 있는 자리로 보고, 그 줄바꿈과 앞의 줄바꿈 사이에 있는 낱말만 잰다.
 - 요소마다 스타일을 겹쳐서 `TreeBuilder`에 넣는다. 글자 없이 다른 요소만 감싼 요소의 `line-height`도 줄 높이에 들어간다.
+
+## br의 줄바꿈
+
+`br`은 `text`가 `"\n"`이고 `is_line_break`가 참인 `TextSource`다. `inline_ancestors`에는 `br`을 감싼 요소만 넣는다. 그래서 줄바꿈 문자는 부모의 글꼴과 줄 높이를 쓴다.
+
+- 공백을 접는 문단에서는 줄바꿈 앞의 공백을 버리고 뒤의 공백도 줄의 처음처럼 버린다. 버린 공백의 노드와 위치는 `sources`에 남는다. 공백을 보존하는 문단에서는 앞뒤의 공백을 그대로 둔다.
+- 공백을 미리 접어 두므로 줄바꿈이 있는 문단은 Parley에 `PreserveBreaks`로 넘긴다.
+- 문단의 마지막 줄바꿈 뒤에 생기는 빈 줄은 줄 수와 높이에서 뺀다.
+- 요소가 줄바꿈으로 끝나면 끝나는 여백은 줄바꿈과 같은 줄에 놓는다. 이 여백은 줄을 넘어도 앞의 낱말을 다음 줄로 보내지 않는다. 시작하는 여백 바로 뒤에 줄바꿈이 있으면 여백은 앞줄에 남고 다음 줄의 너비를 줄이지 않는다.
+
+[조건 1,492개](evidence/root-html-line-break/README.md)에서 줄과 상자의 자리를 Chrome과 비교했다.
 
 ## 줄이 놓이는 자리
 
@@ -74,6 +85,7 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 
 - 선은 `TextLayoutSnapshot.text_fragments`마다 긋는다. 한 줄에서 같은 텍스트 노드의 글자가 같은 방향으로 이어지는 구간이다. 양쪽 맞춤으로 넓어진 공백을 포함하고 줄 끝에서 접힌 공백은 뺀다. 줄 끝의 공백은 문단의 방향을 따른다.
 - `pre-wrap`의 줄 끝 공백이 문단의 너비를 넘거나, 한 텍스트 노드 안에서 줄이 나뉘면 공백은 따로 한 구간이 된다. 앞 글자의 획을 피하는 틈이 이 공백까지 이어지지 않는다.
+- `pre-wrap`과 `break-spaces`에서 문단의 처음이나 강제 줄바꿈 뒤에 있는 공백도 따로 한 구간이다. 그 줄의 첫 텍스트 노드에서만 나누고, 자동으로 나뉜 줄에서는 나누지 않는다.
 - 두께는 선을 그은 요소의 글자 크기의 10분의 1이나 지정한 길이, 글꼴에 적힌 밑줄의 두께다. 1픽셀보다 얇지 않게 하고 그릴 때 소수점을 버린다. 문단 바깥의 상자가 그은 선은 문단의 글꼴로 정한다.
 - 밑줄은 기준선에서 두께의 절반을 올림한 만큼 아래에 둔다. 윗줄은 글자의 위쪽 끝에 붙인다. 취소선은 글자의 위쪽 끝에서, 선을 그은 요소의 ascent의 3분의 2만큼 내려온 곳을 가운데로 둔다. 두 줄은 두께보다 1픽셀 더 떨어뜨린다.
 - 밑줄과 윗줄은 글자의 윤곽선과 만나는 곳을 비운다. 선에서 위아래로 반 픽셀씩 뺀 띠를 지나는 획의 왼쪽 끝과 오른쪽 끝을 찾고, 양옆을 두께만큼 더 비운다. 여백은 13픽셀을 넘지 않는다. 두 줄이면 두 선을 한 띠로 본다. 윤곽선은 64배 크기로 꺼내서 좌표를 반올림하는 오차를 줄인다.

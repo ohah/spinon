@@ -77,6 +77,7 @@ fn input(width: f32, text: &str, white_space: WhiteSpaceMode) -> LayoutInput {
     .with_text_paragraphs([ParagraphInput {
         node: node(2),
         sources: vec![TextSource {
+            is_line_break: false,
             node: node(3),
             inline_ancestors: Vec::new(),
             text: text.to_owned(),

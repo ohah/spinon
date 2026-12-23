@@ -188,8 +188,15 @@ fn fragments(text: &LayoutTextSnapshot, [x, y]: [f32; 2]) -> Vec<[f32; 3]> {
 }
 
 /// 보이는 글자가 있는 줄의 기준선입니다. Chrome에서 잰 기준선에도 빈 줄은 없습니다.
-fn visible_baselines(lines: &[TextLine], top: f32) -> impl Iterator<Item = f32> + '_ {
-    let visible = lines.iter().filter(|line| line.visible_width > 0.);
+/// 요소의 여백과 줄바꿈만 있는 줄도 뺍니다.
+fn visible_baselines<'a>(
+    text: &'a str,
+    lines: &'a [TextLine],
+    top: f32,
+) -> impl Iterator<Item = f32> + 'a {
+    let visible = lines
+        .iter()
+        .filter(|line| line.visible_width > 0. && &text[line.text_range.clone()] != "\n");
     visible.map(move |line| top + line.baseline)
 }
 
@@ -236,7 +243,9 @@ struct CardParts {
 impl CardParts {
     fn add_text(&mut self, text: &LayoutTextSnapshot, origin: [f32; 2]) {
         let lines = &text.layout.lines;
-        self.baselines.extend(visible_baselines(lines, origin[1]));
+        let content = &text.layout.text;
+        self.baselines
+            .extend(visible_baselines(content, lines, origin[1]));
         self.texts.extend(fragments(text, origin));
         self.words.extend(words(text, origin));
         for item in &text.layout.inline_boxes {
@@ -264,7 +273,9 @@ fn collect(
         }
         if let Some(frame) = out.frames.get(&id) {
             let top = frame.y - origin.y;
-            if handle != card && local_name(doc, handle).is_some() && !inline.contains(&id) {
+            // 글자 없이 `br`만 있는 이름 없는 상자는 첫 `br`이 대표한다. 요소의 상자가 아니다.
+            let is_box = local_name(doc, handle).is_some_and(|name| name != "br");
+            if handle != card && is_box && !inline.contains(&id) {
                 parts
                     .boxes
                     .push([frame.x - origin.x, top, frame.width, frame.height]);

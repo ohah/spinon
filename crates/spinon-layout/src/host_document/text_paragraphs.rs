@@ -252,6 +252,8 @@ impl ParagraphSourceCollector<'_> {
                             self.styles,
                             self.excluded_layout_nodes,
                         )?;
+                    } else if self.is_line_break(element) {
+                        self.push_line_break(handle.id(), Vec::new(), &mut sources);
                     } else if matches!(style.display, LayoutDisplay::Block | LayoutDisplay::Grid)
                         || (self.root_html && style.display == LayoutDisplay::Flex)
                     {
@@ -342,6 +344,10 @@ impl ParagraphSourceCollector<'_> {
                         )?;
                         continue;
                     }
+                    if self.is_line_break(element) {
+                        self.push_line_break(handle.id(), ancestors, sources);
+                        continue;
+                    }
                     if !self.is_supported_inline(element) {
                         return Err(LayoutError::UnsupportedTextParagraph {
                             node: paragraph_id,
@@ -379,6 +385,27 @@ impl ParagraphSourceCollector<'_> {
         Ok(())
     }
 
+    /// 기본 HTML의 `br`입니다. 숨기지 않았으면 `display`와 관계없이 줄을 바꿉니다.
+    fn is_line_break(&self, element: &HostElement) -> bool {
+        self.root_html && element.is_html_line_break()
+    }
+
+    /// 줄바꿈에는 자신의 스타일이 아니라 부모의 글꼴과 줄 높이를 씁니다.
+    fn push_line_break(
+        &mut self,
+        node: NodeId,
+        inline_ancestors: Vec<NodeId>,
+        sources: &mut Vec<TextSource>,
+    ) {
+        self.inline_nodes.insert(node);
+        sources.push(TextSource {
+            node,
+            inline_ancestors,
+            text: "\n".to_owned(),
+            is_line_break: true,
+        });
+    }
+
     fn push_text(
         &mut self,
         handle: HostNodeHandle,
@@ -399,6 +426,7 @@ impl ParagraphSourceCollector<'_> {
             .map_err(|_| LayoutError::InvalidTextEncoding(handle.id()))?;
         if !text.is_empty() {
             sources.push(TextSource {
+                is_line_break: false,
                 node: handle.id(),
                 inline_ancestors: ancestors,
                 text,

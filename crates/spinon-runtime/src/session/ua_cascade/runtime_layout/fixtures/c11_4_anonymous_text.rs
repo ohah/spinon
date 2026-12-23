@@ -1719,6 +1719,7 @@ mod tests {
             let input = ParagraphInput {
                 node: NodeId::new(1).unwrap(),
                 sources: vec![TextSource {
+                    is_line_break: false,
                     node: NodeId::new(2).unwrap(),
                     inline_ancestors: Vec::new(),
                     text: scene.text.to_owned(),
@@ -2105,6 +2106,7 @@ mod tests {
             let paragraph = ParagraphInput {
                 node: node_id,
                 sources: vec![TextSource {
+                    is_line_break: false,
                     node: node_id,
                     inline_ancestors: Vec::new(),
                     text: "XX XX".to_owned(),
@@ -2287,6 +2289,7 @@ mod tests {
                 let paragraph = ParagraphInput {
                     node: node_id,
                     sources: vec![TextSource {
+                        is_line_break: false,
                         node: node_id,
                         inline_ancestors: Vec::new(),
                         text: text.to_owned(),

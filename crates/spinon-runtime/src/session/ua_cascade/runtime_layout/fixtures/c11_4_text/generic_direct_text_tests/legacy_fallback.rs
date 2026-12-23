@@ -172,6 +172,7 @@ fn all_one_item_text_cases_reach_the_legacy_fallback_with_ahem_intrinsics() {
         let paragraph = ParagraphInput {
             node: item_node.id(),
             sources: vec![TextSource {
+                is_line_break: false,
                 node: direct_text(&fixture.snapshot, *item_node).id(),
                 inline_ancestors: Vec::new(),
                 text: case.content.to_owned(),

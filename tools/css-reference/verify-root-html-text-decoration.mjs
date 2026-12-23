@@ -5,13 +5,13 @@ import { join } from 'node:path';
 import { verifyBoxes } from './box-baseline-browser.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { measurePixelRows } from './pixel-rows-browser.mjs';
-import { decorationContents, decorationSamples, decorationTrees } from './text-decoration-samples.mjs';
+import { brokenContents, decorationContents, decorationSamples, decorationTrees } from './text-decoration-samples.mjs';
 
 verifyBoxes('root-html-text-decoration', [], { folder: 'c15', texts: true, scene: 'body *:not(main)', monospace: true, rules: [], tables: {} });
 
 const trees = Object.fromEntries(decorationTrees().map((html, i) => ['tree' + i, html]));
-const { samples, ...tables } = decorationSamples(decorationContents(), trees);
-const contents = { ...decorationContents(), ...trees };
+const { samples, ...tables } = decorationSamples(decorationContents(), trees, brokenContents());
+const contents = { ...decorationContents(), ...trees, ...brokenContents() };
 
 // 겹친 요소의 선은 서로 가린다. 깊이가 같은 선만 검게 남기고 세 번 찍는다.
 const depths = [0, 1, 2];

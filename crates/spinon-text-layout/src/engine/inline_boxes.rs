@@ -59,6 +59,8 @@ struct InlineBoxEvent {
     width: f32,
     kind: InlineBoxKind,
     follows_space: bool,
+    /// 줄바꿈 바로 뒤에서 끝나는 요소의 여백입니다. 줄바꿈과 같은 줄에 남습니다.
+    after_break: bool,
 }
 
 pub(super) struct InlineBoundary {
@@ -79,6 +81,8 @@ pub(super) struct InlineBoundary {
     pub(super) strut: (f32, f32),
     /// Parley에는 공백을 접지 않도록 모두 줄 안의 상자로 넣고, 만든 뒤에 이 종류로 바꿉니다.
     pub(super) kind: InlineBoxKind,
+    /// 줄바꿈 바로 뒤에서 끝나는 요소의 여백입니다. 줄바꿈과 같은 줄에 남습니다.
+    pub(super) after_break: bool,
 }
 
 pub(super) fn prepare_inline_boxes(
@@ -169,12 +173,18 @@ pub(super) fn prepare_inline_boxes(
         } else {
             (style.left_edge(), style.right_edge())
         };
+        let after_break = normalized.text[..range.text.end].ends_with('\n');
         for (edge, index, width) in [
             (InlineEdge::Start, range.text.start, start),
-            (InlineEdge::End, range.text.end, end),
+            (
+                InlineEdge::End,
+                range.text.end - usize::from(after_break),
+                end,
+            ),
         ] {
             if width != 0.0 {
                 events.push(InlineBoxEvent {
+                    after_break: after_break && edge == InlineEdge::End,
                     index,
                     edge,
                     depth: range.depth,
@@ -190,6 +200,7 @@ pub(super) fn prepare_inline_boxes(
     events.sort_by(|left, right| {
         left.index
             .cmp(&right.index)
+            .then_with(|| left.after_break.cmp(&right.after_break))
             .then_with(|| match (left.edge, right.edge) {
                 (InlineEdge::End, InlineEdge::Start) => std::cmp::Ordering::Less,
                 (InlineEdge::Start, InlineEdge::End) => std::cmp::Ordering::Greater,
@@ -222,11 +233,13 @@ pub(super) fn prepare_inline_boxes(
             width: tab.width,
             kind: InlineBoxKind::InFlow,
             follows_space: false,
+            after_break: false,
         });
     }
     events.sort_by(|left, right| {
         left.index
             .cmp(&right.index)
+            .then_with(|| left.after_break.cmp(&right.after_break))
             .then_with(|| match (left.edge, right.edge) {
                 (InlineEdge::End, InlineEdge::Start) => std::cmp::Ordering::Less,
                 (InlineEdge::Start, InlineEdge::End) => std::cmp::Ordering::Greater,
@@ -269,6 +282,7 @@ pub(super) fn prepare_inline_boxes(
                 follows_space: event.follows_space,
                 strut: (0.0, 0.0),
                 kind: event.kind,
+                after_break: event.after_break,
             },
         );
     }
@@ -281,6 +295,10 @@ pub(super) fn prepare_inline_boxes(
     let mut group = (usize::MAX, false, 0.0);
     for boundary in boundaries.values_mut().rev() {
         let (index, is_start) = (boundary.text_index, boundary.is_start);
+        // 줄바꿈 뒤에서 끝나는 여백은 줄을 넘어도 그대로 둔다.
+        if boundary.after_break {
+            continue;
+        }
         if (group.0, group.1) != (index, is_start) {
             group = (index, is_start, 0.0);
         }

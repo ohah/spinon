@@ -17,6 +17,7 @@ fn alignment_moves_inline_boxes_with_their_text() {
     let span = node(3);
     for (id, ancestors, text) in [(4, vec![span], "XX"), (5, Vec::new(), " XXXXXXXX")] {
         input.sources.push(crate::TextSource {
+            is_line_break: false,
             node: node(id),
             inline_ancestors: ancestors,
             text: text.into(),

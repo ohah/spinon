@@ -24,6 +24,7 @@ struct SourceCharacter {
     node: spinon_core::NodeId,
     source_utf16: Range<usize>,
     inline_ancestors: Vec<spinon_core::NodeId>,
+    is_line_break: bool,
 }
 
 pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLayoutError> {
@@ -40,6 +41,7 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
                 node: source.node,
                 source_utf16: utf16_offset..utf16_offset + unit_count,
                 inline_ancestors: source.inline_ancestors.clone(),
+                is_line_break: source.is_line_break,
             });
             utf16_offset += unit_count;
         }
@@ -96,7 +98,16 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
     let mut index = 0;
     while index < characters.len() {
         let source = &characters[index];
-        if preserves_spaces_and_breaks(input.style.white_space)
+        if source.is_line_break {
+            // 줄바꿈 앞뒤의 접을 수 있는 공백은 사라진다.
+            push_suppressed_sources(&mut result, &pending_spaces);
+            pending_spaces.clear();
+            push_character(&mut result, source, '\n');
+            line_start = true;
+            pre_wrap_column = 0;
+            pre_tab_inline_position = 0.0;
+            in_pre_tab_run = false;
+        } else if preserves_spaces_and_breaks(input.style.white_space)
             && is_segment_break(source.character)
         {
             let mut line_break_sources = vec![source.clone()];

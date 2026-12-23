@@ -9,7 +9,7 @@ use super::{RuntimeLayoutFailure, layout_failure};
 
 /// 글자를 장면에 넣고 상자, 이미지와 함께 Chrome과 같은 단계로 그리게 합니다.
 ///
-/// `texts`의 키는 글자가 놓인 요소이거나, 블록과 섞인 글자의 첫 텍스트 노드입니다.
+/// `texts`의 키는 글자가 놓인 요소이거나, 블록과 섞인 글자의 첫 텍스트 노드나 `br`입니다.
 /// 이미지는 `scene`에 미리 들어 있어야 합니다.
 pub(super) fn attach(
     snapshot: &HostDocumentSnapshot,

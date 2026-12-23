@@ -299,11 +299,13 @@ fn one_combining_cluster_can_preserve_sources_from_adjacent_dom_text_nodes() {
     );
     input.sources = vec![
         TextSource {
+            is_line_break: false,
             node: node(2),
             inline_ancestors: Vec::new(),
             text: "x".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: node(3),
             inline_ancestors: Vec::new(),
             text: "\u{0323}".to_owned(),

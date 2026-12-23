@@ -12,6 +12,7 @@ fn paragraph(text: &str) -> ParagraphInput {
     ParagraphInput {
         node: spinon_core::NodeId::new(1).unwrap(),
         sources: vec![TextSource {
+            is_line_break: false,
             node: spinon_core::NodeId::new(2).unwrap(),
             inline_ancestors: Vec::new(),
             text: text.to_owned(),
@@ -119,11 +120,13 @@ fn c114_unicode_capitalize_does_not_reset_across_adjacent_direct_text_nodes() {
     let mut input = paragraph("ßeta");
     input.sources = vec![
         TextSource {
+            is_line_break: false,
             node: spinon_core::NodeId::new(2).unwrap(),
             inline_ancestors: Vec::new(),
             text: "ß".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: spinon_core::NodeId::new(3).unwrap(),
             inline_ancestors: Vec::new(),
             text: "eta".to_owned(),

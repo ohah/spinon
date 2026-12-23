@@ -453,6 +453,7 @@ fn track_sizing_combines_explicit_auto_and_positive_implicit_tracks_with_text() 
     let paragraph = |owner, source| crate::ParagraphInput {
         node: owner,
         sources: vec![crate::TextSource {
+            is_line_break: false,
             node: source,
             inline_ancestors: Vec::new(),
             text: "\u{00a0}".to_owned(),

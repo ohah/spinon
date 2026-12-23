@@ -144,10 +144,13 @@ pub(super) fn break_lines<B: Brush>(
             }
         };
         previous = Some(line.reason);
-        // 줄의 끝에 남은 시작 여백은 다음 글자를 따라간다.
+        // 줄의 끝에 남은 시작 여백은 다음 글자를 따라간다. 강제로 바꾼 줄에서는 줄바꿈 문자가
+        // 그 뒤에 있으므로 여백도 줄에 남는다.
         carried = moved;
         for (x, boundary, stays) in starts {
-            if x != line.metrics.advance || line.reason == BreakReason::None {
+            if x != line.metrics.advance
+                || matches!(line.reason, BreakReason::None | BreakReason::Explicit)
+            {
                 continue;
             }
             if stays {

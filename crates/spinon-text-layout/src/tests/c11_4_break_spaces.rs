@@ -89,11 +89,13 @@ fn break_spaces_segment_break_split_across_sources_keeps_provenance() {
     let mut input = break_spaces("");
     input.sources = vec![
         TextSource {
+            is_line_break: false,
             node: node(2),
             inline_ancestors: Vec::new(),
             text: "X\r".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: node(4),
             inline_ancestors: Vec::new(),
             text: "\nX".to_owned(),

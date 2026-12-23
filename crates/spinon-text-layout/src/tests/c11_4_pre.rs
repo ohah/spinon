@@ -139,11 +139,13 @@ fn pre_tabs_keep_source_nodes_when_text_sources_are_joined() {
     let first = input.sources[0].clone();
     input.sources = vec![
         TextSource {
+            is_line_break: false,
             node: first.node,
             inline_ancestors: Vec::new(),
             text: "XX".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: spinon_core::NodeId::new(3).unwrap(),
             inline_ancestors: Vec::new(),
             text: "\tXX".to_owned(),
@@ -274,11 +276,13 @@ fn pre_numeric_tabs_keep_min_content_unwrapped_and_joined_source_ownership() {
     let mut joined = pre_with_tab_size("XX\tXX", TabSize::Number(2.0));
     joined.sources = vec![
         TextSource {
+            is_line_break: false,
             node: first.node,
             inline_ancestors: Vec::new(),
             text: "XX".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: spinon_core::NodeId::new(3).unwrap(),
             inline_ancestors: Vec::new(),
             text: "\tXX".to_owned(),

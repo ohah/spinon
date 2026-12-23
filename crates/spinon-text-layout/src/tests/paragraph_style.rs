@@ -170,6 +170,7 @@ fn paragraph_style_rejects_invalid_family_and_negative_or_non_finite_metrics() {
         let input = ParagraphInput {
             node,
             sources: vec![TextSource {
+                is_line_break: false,
                 node: source,
                 inline_ancestors: Vec::new(),
                 text: "X".to_owned(),
@@ -192,6 +193,7 @@ fn paragraph_style_allows_zero_line_height_and_keeps_text_lines_finite() {
     let input = ParagraphInput {
         node: NodeId::new(1).unwrap(),
         sources: vec![TextSource {
+            is_line_break: false,
             node: NodeId::new(2).unwrap(),
             inline_ancestors: Vec::new(),
             text: "X\nX".to_owned(),

@@ -72,11 +72,13 @@ fn pre_wrap_normalizes_segment_breaks_and_keeps_crlf_source_provenance() {
     let mut split = pre_wrap("");
     split.sources = vec![
         TextSource {
+            is_line_break: false,
             node: node(2),
             inline_ancestors: Vec::new(),
             text: "X\r".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: node(4),
             inline_ancestors: Vec::new(),
             text: "\nX".to_owned(),

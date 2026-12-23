@@ -265,6 +265,7 @@ impl TextLayoutEngine {
         } else {
             overflow_wrap
         };
+        let has_line_breaks = input.sources.iter().any(|source| source.is_line_break);
         let base = super::run_styles::owner_run_style(input, &[]);
         let root = TextStyle {
             font_family: base.font_family.as_str().into(),
@@ -306,6 +307,10 @@ impl TextLayoutEngine {
                 | WhiteSpaceMode::PreWithTabSize(_)
                 | WhiteSpaceMode::PreWrap => WhiteSpaceCollapse::Preserve,
                 WhiteSpaceMode::BreakSpaces => WhiteSpaceCollapse::BreakSpaces,
+                // 공백은 미리 접어 두었으므로 `br`이 넣은 줄바꿈만 지키면 된다.
+                WhiteSpaceMode::Normal | WhiteSpaceMode::NoWrap if has_line_breaks => {
+                    WhiteSpaceCollapse::PreserveBreaks
+                }
                 WhiteSpaceMode::Normal | WhiteSpaceMode::NoWrap => WhiteSpaceCollapse::Collapse,
             },
             ..TextStyle::default()
@@ -456,20 +461,22 @@ fn min_content_inline_advance(
         .collect::<Vec<_>>();
     for boundary in inline_boundaries.values() {
         // 앞의 공백과 합쳐진 공백으로 시작하는 요소의 여백은 앞줄에 남는다.
-        let line_index = if boundary.is_start && !boundary.follows_space {
-            lines
-                .iter()
-                .position(|(range, _)| range.end > boundary.text_index)
-        } else {
-            lines
-                .iter()
-                .rposition(|(range, _)| range.start < boundary.text_index)
-        }
-        .ok_or_else(|| {
-            TextLayoutError::InlineBoxWithoutText(
-                boundary.owners.first().copied().unwrap_or(paragraph),
-            )
-        })?;
+        // 줄바꿈 뒤에서 끝나는 여백은 그 줄바꿈이 있는 줄에 남는다.
+        let line_index =
+            if boundary.after_break || (boundary.is_start && !boundary.follows_space) {
+                lines
+                    .iter()
+                    .position(|(range, _)| range.end > boundary.text_index)
+            } else {
+                lines
+                    .iter()
+                    .rposition(|(range, _)| range.start < boundary.text_index)
+            }
+            .ok_or_else(|| {
+                TextLayoutError::InlineBoxWithoutText(
+                    boundary.owners.first().copied().unwrap_or(paragraph),
+                )
+            })?;
         line_advances[line_index] += boundary.width;
         if !line_advances[line_index].is_finite() {
             return Err(TextLayoutError::InvalidGlyphLayout(paragraph));
@@ -481,7 +488,7 @@ fn min_content_inline_advance(
         .fold(closing, f32::max))
 }
 
-/// Chrome은 텍스트 노드가 줄을 나눌 수 있는 자리에서 끝나면 끝나는 요소의 여백을 마지막
+/// Chrome은 텍스트 노드가 줄을 나눌 수 있는 자리나 강제 줄바꿈 앞에서 끝나면 끝나는 요소의 여백을 마지막
 /// 낱말이 아니라 그 노드의 가장 긴 낱말에 더합니다. `lines`는 낱말마다 나눈 줄입니다.
 fn closing_edges_on_the_widest_word(
     lines: &[(Range<usize>, f32)],
@@ -492,7 +499,10 @@ fn closing_edges_on_the_widest_word(
     let style = &input.style;
     if !matches!(
         style.white_space,
-        WhiteSpaceMode::Normal | WhiteSpaceMode::PreLine
+        WhiteSpaceMode::Normal
+            | WhiteSpaceMode::PreLine
+            | WhiteSpaceMode::PreWrap
+            | WhiteSpaceMode::BreakSpaces
     ) || !matches!(
         style.word_break,
         WordBreakMode::Normal | WordBreakMode::KeepAll
@@ -509,7 +519,10 @@ fn closing_edges_on_the_widest_word(
         // 합쳐진 공백은 앞에 있는 노드가 가진다.
         let sources = normalized.sources.iter();
         let mut sources = sources.filter(|source| !source.paragraph_utf8.is_empty());
-        let Some(last) = sources.find(|source| source.paragraph_utf8.end == end) else {
+        let Some(last) = sources.find(|source| {
+            let text = &source.paragraph_utf8;
+            text.start < end && end <= text.end
+        }) else {
             continue;
         };
         let nodes = normalized
@@ -517,11 +530,14 @@ fn closing_edges_on_the_widest_word(
             .iter()
             .filter(|other| other.node == last.node);
         let start = nodes.map(|source| source.paragraph_utf8.start).min();
-        let start = start.unwrap_or(end);
+        // 강제 줄바꿈의 앞뒤는 다른 글이다.
+        let line_start = normalized.text[..end].rfind('\n').map(|index| index + 1);
+        let start = start.unwrap_or(end).max(line_start.unwrap_or(0));
         let words = lines
             .iter()
             .filter(|(range, _)| range.start < end && start < range.end);
-        let ends_at_a_break = lines.iter().any(|(range, _)| range.end == end);
+        let ends_at_a_break = normalized.text[end..].starts_with('\n')
+            || lines.iter().any(|(range, _)| range.end == end);
         if ends_at_a_break && words.clone().count() > 1 {
             // 시작하는 여백이 붙은 첫 낱말은 따로 잰다.
             let opens = |range: &Range<usize>| {

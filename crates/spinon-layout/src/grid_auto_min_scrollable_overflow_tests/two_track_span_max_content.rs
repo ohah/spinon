@@ -158,6 +158,7 @@ fn run_case(case: &Case, text_engine: &TextLayoutEngine) {
     .with_text_paragraphs([ParagraphInput {
         node: item,
         sources: vec![TextSource {
+            is_line_break: false,
             node: text,
             inline_ancestors: Vec::new(),
             text: "XXXXXXXXXX".to_owned(),

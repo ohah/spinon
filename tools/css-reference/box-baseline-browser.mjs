@@ -120,7 +120,8 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
       ...rounded.has(card) && { rounded: true },
       box: frame(card, card.parentNode.getBoundingClientRect()),
       outer: frame(card.parentNode).slice(2),
-      boxes: [...card.querySelectorAll('*')]
+      // `br`은 `display`와 관계없이 상자가 아니라 줄바꿈이다.
+      boxes: [...card.querySelectorAll('*:not(br)')]
         .filter(element => !['none', 'inline'].includes(getComputedStyle(element).display))
         .map(element => frame(element, origin)),
       baselines: baselines(nodes, origin.y),

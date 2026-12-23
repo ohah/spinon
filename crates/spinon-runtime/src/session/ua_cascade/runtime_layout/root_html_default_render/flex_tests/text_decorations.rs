@@ -179,7 +179,7 @@ impl Comparison {
 fn lines_cover_the_same_pixels_as_chrome() {
     let scene: Value = serde_json::from_str(LINES).unwrap();
     let cases: Vec<Value> = serde_json::from_str(CASES).unwrap();
-    assert_eq!(cases.len(), 1445);
+    assert_eq!(cases.len(), 1615);
     let table = |name: &str, item: &Value, key: &str| {
         scene[name][item[key].as_str().unwrap()]
             .as_str()

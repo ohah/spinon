@@ -26,6 +26,7 @@ fn rows(text: &str, size: f32, decoration: TextDecoration<u8>, scale: f32) -> Ve
     let input = ParagraphInput {
         node: node(1),
         sources: vec![TextSource {
+            is_line_break: false,
             node: node(2),
             inline_ancestors: Vec::new(),
             text: text.to_owned(),

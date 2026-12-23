@@ -400,6 +400,8 @@ pub struct TextSource {
     pub node: NodeId,
     pub inline_ancestors: Vec<NodeId>,
     pub text: String,
+    /// `br`처럼 공백 처리 방식과 관계없이 줄을 바꿉니다. `text`는 `"\n"`이어야 합니다.
+    pub is_line_break: bool,
 }
 
 /// 하나의 Block 안에서 source order로 연결할 paragraph입니다.

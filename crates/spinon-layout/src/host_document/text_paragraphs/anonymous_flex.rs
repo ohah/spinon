@@ -3,7 +3,7 @@ use super::{
     ParagraphSourceCollector, ParagraphStyle, collect_hidden_layout_nodes,
 };
 
-/// 보이는 요소 사이의 텍스트를 모은다. 원본 텍스트 노드를 그대로 두고,
+/// 보이는 요소 사이의 텍스트와 `br`을 모은다. 원본 텍스트 노드를 그대로 두고,
 /// 접히지 않는 첫 글자를 가진 노드의 ID를 배치와 그리기에서만 사용한다.
 pub(super) fn collect(
     collector: &mut ParagraphSourceCollector<'_>,
@@ -17,6 +17,7 @@ pub(super) fn collect(
     let mut items = Vec::new();
     let mut sources = Vec::new();
     let mut anchor = None;
+    let mut line_break = None;
     for child in children.map(Some).chain([None]) {
         if let Some(child) = child {
             let node = snapshot
@@ -29,6 +30,8 @@ pub(super) fn collect(
                 collector.push_text(child, Vec::new(), &mut sources)?;
                 continue;
             }
+            let is_line_break = matches!(node.kind(), HostNodeKind::Element(element)
+                if collector.is_line_break(element));
             let child_style = collector
                 .styles
                 .get(&child.id())
@@ -42,8 +45,15 @@ pub(super) fn collect(
                 )?;
                 continue;
             }
+            if is_line_break {
+                // 줄바꿈은 글자처럼 앞뒤의 글자와 한 상자에 들어간다. 글자가 없으면 상자를 대표한다.
+                line_break.get_or_insert(child.id());
+                collector.push_line_break(child.id(), Vec::new(), &mut sources);
+                continue;
+            }
         }
-        if let Some(node) = anchor.take() {
+        if let Some(node) = anchor.take().or(line_break.take()) {
+            line_break = None;
             items.push(ParagraphInput {
                 node,
                 sources: std::mem::take(&mut sources),

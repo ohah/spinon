@@ -172,7 +172,7 @@ export function checkTextWidths(options) {
 
 // 설치한 앱의 문서·번들·리비전·제출 기록이 두 상태의 화면과 이어지는지 확인한다.
 // 긴 문서는 여러 번에 나눠 파싱하므로 첫 화면의 문서 버전이 2보다 크다.
-export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstRevision = 2, changes = 1, folder = 'c14' }) {
+export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstRevision = 2, changes = 1, treeChanges = changes, folder = 'c14' }) {
   const fixture = 'tests/fixtures/css/' + folder + '/' + name;
   const proof = 'spec/internal/evidence/' + name + '/';
   test(name + ' · 모바일 앱의 HTML, V8 변경과 실제 화면 제출이 같은 상태를 가리킨다', () => {
@@ -180,7 +180,7 @@ export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstR
     const changed = Buffer.concat([script, Buffer.from('\n'), read(fixture + '-update.js')]);
     const bundles = new Set();
     for (const state of states) {
-      const revision = firstRevision + (state === 'initial' ? 0 : changes);
+      const [revision, treeRevision] = [changes, treeChanges].map(count => firstRevision + (state === 'initial' ? 0 : count));
       const assets = [];
       for (const platform of ['android', 'ios']) {
         const report = JSON.parse(read(proof + state + '/' + platform + '.json'));
@@ -193,7 +193,7 @@ export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstR
         assert.match(report.boot, new RegExp('status=pass root_app_marker=ready status=0 layout=ready boxes=' + boxes + ' '));
         assert.match(report.boot, new RegExp(' document_revision=' + revision + ' '));
         assert.match(report.draw, new RegExp('status=0 presented boxes=' + boxes + ' '));
-        assert.match(report.draw, new RegExp(' document_revision=' + revision + ' render_tree_revision=' + revision + ' '));
+        assert.match(report.draw, new RegExp(' document_revision=' + revision + ' render_tree_revision=' + treeRevision + ' '));
         assert.match(report.draw, new RegExp('runtime_image_count=' + images + ' .*runtime_text_count=' + texts + ' glyph_batch_draw_count=[1-9]\\d*$'));
         assert.match(report.renderer, android ? /backend=Gl .*SwiftShader/ : /backend=Metal .*simulator/);
         assert.match(report.installedSha256, /^[a-f0-9]{64}$/);

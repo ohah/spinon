@@ -12,6 +12,7 @@ fn indented_lines_leave_room_for_inline_edges() {
         WordBreakMode::Normal,
     );
     let source = |id, owners: &[u64], text: &str| TextSource {
+        is_line_break: false,
         node: node(id),
         inline_ancestors: owners.iter().map(|owner| node(*owner)).collect(),
         text: text.to_owned(),

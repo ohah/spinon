@@ -940,6 +940,7 @@ mod tests {
             .intrinsic_logical_sizes(&ParagraphInput {
                 node,
                 sources: vec![TextSource {
+                    is_line_break: false,
                     node: NodeId::new(3).unwrap(),
                     inline_ancestors: Vec::new(),
                     text: "AB CDE F".to_owned(),

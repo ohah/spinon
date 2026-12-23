@@ -213,6 +213,11 @@ impl HostElement {
         &self.local_name
     }
 
+    /// HTML의 `br`인지 확인합니다. `br`은 상자를 만들지 않고 줄을 바꿉니다.
+    pub fn is_html_line_break(&self) -> bool {
+        self.namespace == "http://www.w3.org/1999/xhtml" && self.local_name == "br"
+    }
+
     pub fn attributes(&self) -> &BTreeMap<AttributeName, DomString> {
         &self.attributes
     }

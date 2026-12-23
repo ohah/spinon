@@ -571,6 +571,7 @@ fn rasterize_fixture_text(
     let paragraph = ParagraphInput {
         node: fixture.owner,
         sources: vec![TextSource {
+            is_line_break: false,
             node: fixture.owner,
             inline_ancestors: Vec::new(),
             text: fixture.content.to_owned(),

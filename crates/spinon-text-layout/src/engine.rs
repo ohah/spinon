@@ -29,7 +29,7 @@ use crate::{
     FontMetricsSnapshot, FontRegistryRevision, InlineBoxFragment, InlineFragment, ParagraphInput,
     TextGlyph, TextLayoutError, TextLayoutSnapshot, TextLine, TextNodeFragment, TextRect, TextRun,
     WhiteSpaceMode,
-    normalize::{overlapping_sources, positioned_sources},
+    normalize::{NormalizedText, overlapping_sources, positioned_sources},
     snapshot::FontRegistryToken,
 };
 
@@ -90,6 +90,7 @@ impl TextLayoutEngine {
             before_collapsible: false,
             follows_space: false,
             strut: (0.0, 0.0),
+            after_break: false,
             kind: InlineBoxKind::InFlow,
         };
         self.layout_paragraph_with_inline_items(input, available_width, vec![(marker, boundary)])
@@ -262,7 +263,7 @@ impl TextLayoutEngine {
             .filter(|line| line.visible_x.is_finite() && line.visible_width.is_finite())
             .ok_or(TextLayoutError::InvalidGlyphLayout(input.node))?;
             let (visible_x, visible_width) = (placed.visible_x, placed.visible_width);
-            let text_end = text_range.end;
+            let (text_start, text_end) = (text_range.start, text_range.end);
             lines.push(TextLine {
                 text_range,
                 advance: placed.advance,
@@ -290,6 +291,8 @@ impl TextLayoutEngine {
                                 source.node == node && source.paragraph_utf8.end > text_end
                             }))
             };
+            let leading_end =
+                separate_leading_spaces(input.style.white_space, &normalized, text_start);
             let first_run = runs.len();
             let mut cursor = glyphs::RunCursor::default();
             for item in line.items() {
@@ -361,10 +364,16 @@ impl TextLayoutEngine {
                                 run.is_rtl()
                             };
                             let owner = glyph.sources.first().map(|source| source.node);
-                            let hangs = is_trailing && owner.is_some_and(hangs_after);
+                            let spaces = if start < leading_end {
+                                SeparateSpaces::Leading
+                            } else if is_trailing && owner.is_some_and(hangs_after) {
+                                SeparateSpaces::Hanging
+                            } else {
+                                SeparateSpaces::No
+                            };
                             add_text_fragment(
                                 &mut text_fragments,
-                                (line_index, is_rtl, hangs),
+                                (line_index, is_rtl, spaces),
                                 glyph,
                                 cluster,
                                 (runs.len(), index),
@@ -564,8 +573,43 @@ impl Default for TextLayoutEngine {
     }
 }
 
-/// 줄의 번호와 글자의 방향, 줄 끝에 매달린 공백인지 여부입니다.
-type FragmentKind = (usize, bool, bool);
+/// 이웃한 글자와 떼어 놓는 공백인지 여부입니다.
+#[derive(Clone, Copy, PartialEq)]
+enum SeparateSpaces {
+    No,
+    Leading,
+    Hanging,
+}
+
+/// 줄의 번호와 글자의 방향, 떼어 놓는 공백인지 여부입니다.
+type FragmentKind = (usize, bool, SeparateSpaces);
+
+/// Chrome은 `pre-wrap`과 `break-spaces`에서 문단의 처음과 강제 줄바꿈 뒤에 있는 공백을 뒤의 글자와
+/// 떼어 놓습니다. 줄의 첫 텍스트 노드에서만 그렇게 합니다. 그 공백이 끝나는 위치를 돌려줍니다.
+fn separate_leading_spaces(
+    white_space: WhiteSpaceMode,
+    normalized: &NormalizedText,
+    line_start: usize,
+) -> usize {
+    let (before, line) = normalized.text.split_at(line_start);
+    let starts_anew = before.is_empty() || before.ends_with('\n');
+    if !starts_anew
+        || !matches!(
+            white_space,
+            WhiteSpaceMode::PreWrap | WhiteSpaceMode::BreakSpaces
+        )
+    {
+        return line_start;
+    }
+    let spaces = line.len() - line.trim_start_matches(' ').len();
+    let sources = normalized.sources.iter();
+    let first = sources
+        .clone()
+        .find(|source| source.paragraph_utf8.contains(&line_start));
+    let first_node = sources.filter(|source| first.is_some_and(|first| first.node == source.node));
+    let node_end = first_node.map(|source| source.paragraph_utf8.end).max();
+    node_end.map_or(line_start, |end| end.min(line_start + spaces))
+}
 
 /// 앞의 구간과 텍스트 노드, 종류가 같으면 구간을 늘리고 다르면 새로 시작합니다.
 fn add_text_fragment(

@@ -27,6 +27,7 @@ fn paragraph_with_locale(
     ParagraphInput {
         node: spinon_core::NodeId::new(1).unwrap(),
         sources: vec![TextSource {
+            is_line_break: false,
             node: spinon_core::NodeId::new(2).unwrap(),
             inline_ancestors: Vec::new(),
             text: text.to_owned(),

@@ -463,6 +463,7 @@ mod tests {
         let paragraph = ParagraphInput {
             node: spinon_node,
             sources: vec![TextSource {
+                is_line_break: false,
                 node: NodeId::new(11).unwrap(),
                 inline_ancestors: Vec::new(),
                 text: "XX XXXXXXX".to_owned(),

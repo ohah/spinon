@@ -30,6 +30,7 @@ fn paragraph(
     ParagraphInput {
         node: node(1),
         sources: vec![TextSource {
+            is_line_break: false,
             node: node(2),
             inline_ancestors: Vec::new(),
             text: text.to_owned(),
@@ -615,6 +616,7 @@ fn vertical_logical_intrinsics_reject_out_of_profile_text_style_and_topology() {
 
     let mut multiple_sources = vertical_paragraph("A");
     multiple_sources.sources.push(TextSource {
+        is_line_break: false,
         node: node(4),
         inline_ancestors: Vec::new(),
         text: "BC".to_owned(),
@@ -734,11 +736,13 @@ fn collapsed_space_and_pre_line_crlf_keep_all_source_code_units() {
     );
     collapsed.sources = vec![
         TextSource {
+            is_line_break: false,
             node: node(2),
             inline_ancestors: Vec::new(),
             text: "X ".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: node(4),
             inline_ancestors: vec![node(3)],
             text: "  X".to_owned(),
@@ -925,16 +929,19 @@ fn adjacent_text_nodes_keep_source_order_and_inline_fragments() {
     );
     input.sources = vec![
         TextSource {
+            is_line_break: false,
             node: node(2),
             inline_ancestors: Vec::new(),
             text: "X".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: node(4),
             inline_ancestors: vec![node(3)],
             text: "X".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: node(5),
             inline_ancestors: Vec::new(),
             text: "X".to_owned(),
@@ -969,6 +976,7 @@ fn adjacent_text_nodes_keep_source_order_and_inline_fragments() {
         WordBreakMode::Normal,
     );
     wrapped_span.sources = vec![TextSource {
+        is_line_break: false,
         node: node(12),
         inline_ancestors: vec![node(11)],
         text: "XX XX".to_owned(),

@@ -144,6 +144,14 @@ pub(super) fn prepare(
         let display = property(style, "display")?;
         let color = runtime_text_color(style)?;
         style_colors.insert(style.node_id, color);
+        let is_line_break = |node| {
+            let node = snapshot.node(node);
+            node.is_some_and(|node| tree::is_line_break(node.kind()))
+        };
+        if is_line_break(node_handles[&style.node_id]) {
+            // 줄바꿈은 부모의 글자와 함께 배치하고 자신의 스타일은 쓰지 않는다.
+            continue;
+        }
         if let Some(decoration) = decorations::decoration(style)? {
             decorations.insert(style.node_id, decoration);
         }
@@ -170,7 +178,8 @@ pub(super) fn prepare(
             "flex" | "grid" => {
                 let handle = node_handles[&style.node_id];
                 if snapshot.children(handle).into_iter().flatten().any(|child| {
-                    matches!(snapshot.node(child).map(|node| node.kind()), Some(HostNodeKind::Text(text)) if !text.is_only_collapsible_html_whitespace())
+                    is_line_break(child)
+                        || matches!(snapshot.node(child).map(|node| node.kind()), Some(HostNodeKind::Text(text)) if !text.is_only_collapsible_html_whitespace())
                 }) {
                     paragraph_styles.insert(style.node_id, paragraph_style(style)?);
                 }
@@ -639,6 +648,9 @@ fn validate_layout_text(
                 None,
             ));
         };
+        if source.is_line_break && tree::is_line_break(node.kind()) {
+            continue;
+        }
         let HostNodeKind::Text(data) = node.kind() else {
             return Err(layout_failure(
                 "root_html_default_render_text_source_mismatch",

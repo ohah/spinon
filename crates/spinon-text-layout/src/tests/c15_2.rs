@@ -17,11 +17,13 @@ fn roboto_metrics_keep_the_chrome_20px_24px_geometry() {
     );
     input.sources = vec![
         TextSource {
+            is_line_break: false,
             node: node(2),
             inline_ancestors: Vec::new(),
             text: "Hgyp".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: node(3),
             inline_ancestors: Vec::new(),
             text: "Hgyp".to_owned(),
@@ -216,16 +218,19 @@ fn noncontiguous_inline_owner_is_rejected_instead_of_decorating_intervening_text
     );
     input.sources = vec![
         TextSource {
+            is_line_break: false,
             node: node(2),
             inline_ancestors: vec![owner],
             text: "X".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: node(4),
             inline_ancestors: Vec::new(),
             text: "X".to_owned(),
         },
         TextSource {
+            is_line_break: false,
             node: node(5),
             inline_ancestors: vec![owner],
             text: "X".to_owned(),

@@ -64,6 +64,18 @@ export function decorationContents() {
   };
 }
 
+/** 선을 긋는 요소의 안과 끝에서 `br`로 줄을 바꾼 내용 */
+export function brokenContents() {
+  return Object.fromEntries(names.flatMap((name, i) => {
+    const one = (...children) => wrap(decorations[name], 0, ...children);
+    const two = (...children) => wrap(decorations[names[(i + 5) % names.length]], 1, ...children);
+    return [
+      [name + '-broken', 'ag ' + one('gypsy <br> jug' + two('py<br>') + 'gy<br>') + 'pq'],
+      [name + '-emptyLine', one('<br>ag' + two(' <br><br>gyp ') + '<br> ') + 'jq'],
+    ];
+  }));
+}
+
 /** 선을 긋는 요소를 아무렇게나 겹친 문단을 만든다. */
 export function decorationTrees(count = 400, seed = 20270111) {
   const next = generator(seed);
@@ -106,10 +118,10 @@ const sizes = {
  * 배치가 달라서 뺀다. 굵은 글꼴이 없는 Ahem은 획을 넓히는 너비가 다르고, 오른쪽에서 시작하는 문단은
  * 보존한 공백을 놓는 자리가 다르다.
  */
-export function decorationSamples(contents, trees) {
+export function decorationSamples(contents, trees, broken) {
   const at = (table, turn) => Object.keys(table)[Math.floor(turn) % Object.keys(table).length];
   let turn = 0;
-  const all = { ...contents, ...trees };
+  const all = { ...contents, ...trees, ...broken };
   const bold = content => all[content].includes('font-weight:700');
   const sample = content => {
     const font = at(fonts, turn) === 'blocks' && bold(content) ? 'text' : at(fonts, turn);
@@ -134,5 +146,6 @@ export function decorationSamples(contents, trees) {
   });
   const samples = Object.keys(contents).flatMap(content => Array.from({ length: 5 }, () => sample(content)));
   samples.push(...Object.keys(trees).map(tree));
+  samples.push(...Object.keys(broken).flatMap(content => Array.from({ length: 5 }, () => sample(content))));
   return { flows, aligns, directions, fonts, sizes, samples };
 }
