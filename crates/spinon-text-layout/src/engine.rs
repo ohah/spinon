@@ -113,7 +113,7 @@ impl TextLayoutEngine {
             mut inline_ranges,
             mut layout,
         } = self.build_parley_layout(input, additional_inline_items)?;
-        intrinsic::set_text_indent(&mut layout, &input.style, available_width);
+        let indent = intrinsic::set_text_indent(&mut layout, &input.style, available_width);
         let letter_spacing = input.style.suppressed_letter_spacing();
         if normalized.text.is_empty() {
             return Ok(TextLayoutSnapshot {
@@ -166,7 +166,8 @@ impl TextLayoutEngine {
                 boundary.strut = (above, height - above);
             }
         }
-        let starts = break_lines::break_lines(&mut layout, &inline_boundaries, break_width);
+        let starts =
+            break_lines::break_lines(&mut layout, &inline_boundaries, break_width, indent);
         for range in &mut inline_ranges {
             range.detached_start = starts.on_previous_line.contains(&range.node);
             range.moved_start = starts.on_next_line.contains(&range.node);

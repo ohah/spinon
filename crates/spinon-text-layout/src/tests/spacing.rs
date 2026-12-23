@@ -1,6 +1,59 @@
 use super::*;
 
 #[test]
+fn indented_lines_leave_room_for_inline_edges() {
+    // 들여쓰기 7.5px과 양쪽 여백 20px을 빼면 첫 줄에는 요소의 두 글자가 들어가지 않는다.
+    let mut input = paragraph(
+        "",
+        "Ahem",
+        15.0,
+        21.0,
+        WhiteSpaceMode::Normal,
+        WordBreakMode::Normal,
+    );
+    let source = |id, owners: &[u64], text: &str| TextSource {
+        node: node(id),
+        inline_ancestors: owners.iter().map(|owner| node(*owner)).collect(),
+        text: text.to_owned(),
+    };
+    input.sources = vec![
+        source(11, &[], "XX XX "),
+        source(12, &[2], "XX"),
+        source(13, &[], " XX XX"),
+    ];
+    let edges = InlineEdges {
+        left: 10.0,
+        right: 10.0,
+        ..Default::default()
+    };
+    input.inline_styles.insert(
+        node(2),
+        InlineBoxStyle {
+            padding: edges,
+            ..Default::default()
+        },
+    );
+    for (indent, percent, hanging, expected) in [
+        (0.0, 0.0, false, ["XX XX XX ", "XX XX"]),
+        (7.5, 0.0, false, ["XX XX ", "XX XX XX"]),
+        (0.0, 0.05, false, ["XX XX ", "XX XX XX"]),
+        (7.5, 0.0, true, ["XX XX XX ", "XX XX"]),
+        (-30.0, 0.0, false, ["XX XX XX ", "XX XX"]),
+    ] {
+        input.style.text_indent = indent;
+        input.style.text_indent_percent = percent;
+        input.style.text_indent_flags.hanging = hanging;
+        let layout = engine().layout_paragraph(&input, 140.0).unwrap();
+        let lines: Vec<_> = layout
+            .lines
+            .iter()
+            .map(|line| &layout.text[line.text_range.clone()])
+            .collect();
+        assert_eq!(lines, expected, "{indent} {percent} {hanging}");
+    }
+}
+
+#[test]
 fn lines_stack_by_their_exact_height() {
     let mut input = paragraph(
         "XX XX XX XX",

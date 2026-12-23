@@ -8,6 +8,7 @@ use parley::{
 use spinon_core::NodeId;
 
 use super::inline_boxes::InlineBoundary;
+use crate::TextIndentFlags;
 
 /// 첫 글자와 다른 줄에 시작하는 여백을 놓은 요소입니다.
 #[derive(Default)]
@@ -16,6 +17,29 @@ pub(super) struct SeparatedStarts {
     pub(super) on_previous_line: BTreeSet<NodeId>,
     /// 첫 공백은 앞줄에 매달리고 여백은 다음 줄로 넘어갔습니다.
     pub(super) on_next_line: BTreeSet<NodeId>,
+}
+
+/// 줄마다 적용하는 `text-indent`입니다.
+#[derive(Clone, Copy)]
+pub(super) struct LineIndent {
+    pub(super) amount: f32,
+    pub(super) flags: TextIndentFlags,
+}
+
+impl LineIndent {
+    /// 앞줄을 끝낸 이유에 따라 이 줄을 들여 쓰는 너비를 정합니다. 첫 줄의 앞에는 줄이 없습니다.
+    fn after(self, previous: Option<BreakReason>) -> f32 {
+        let is_first = match previous {
+            None => true,
+            Some(BreakReason::Explicit) => self.flags.each_line,
+            Some(_) => false,
+        };
+        if is_first == self.flags.hanging {
+            0.0
+        } else {
+            self.amount
+        }
+    }
 }
 
 /// 인라인 요소의 양 끝에 있는 여백과 테두리를 넣어 줄을 나눕니다.
@@ -32,6 +56,7 @@ pub(super) fn break_lines<B: Brush>(
     layout: &mut Layout<B>,
     boundaries: &BTreeMap<u64, InlineBoundary>,
     width: Option<f32>,
+    indent: LineIndent,
 ) -> SeparatedStarts {
     let mut separated = SeparatedStarts::default();
     let has_edges = layout
@@ -47,9 +72,12 @@ pub(super) fn break_lines<B: Brush>(
     breaker.state_mut().set_layout_max_advance(f32::INFINITY);
     // 앞줄에서 만났지만 글자와 함께 이 줄로 넘어온 시작 여백
     let mut carried = 0.0;
+    let mut previous = None;
     while !breaker.is_done() {
         let start = breaker.state().clone();
-        let full = width - carried;
+        // Parley는 줄에 넣을 너비에서 들여쓰기를 직접 뺀다. 여기서 재는 너비에는 들여쓰기가 없다.
+        let indent = indent.after(previous);
+        let full = width - carried - indent;
         let mut limit = full;
         let mut used = 0.0;
         let (mut shortened, mut overflows) = (false, false);
@@ -57,7 +85,7 @@ pub(super) fn break_lines<B: Brush>(
         let mut moved = 0.0;
         // 마지막 글자의 끝과, 그때까지 놓은 여백
         let mut text_end = (0.0, 0.0);
-        breaker.state_mut().set_line_max_advance(limit);
+        breaker.state_mut().set_line_max_advance(limit + indent);
         let line = loop {
             match breaker.break_next() {
                 Some(YieldData::InlineBoxBreak(item)) => {
@@ -77,7 +105,7 @@ pub(super) fn break_lines<B: Brush>(
                         text_end = (0.0, 0.0);
                         starts.clear();
                         breaker.revert_to(start.clone());
-                        breaker.state_mut().set_line_max_advance(limit);
+                        breaker.state_mut().set_line_max_advance(limit + indent);
                         continue;
                     }
                     // 낱말만으로 이미 넘친 줄에는 여백도 남는다.
@@ -89,7 +117,7 @@ pub(super) fn break_lines<B: Brush>(
                         separated.on_next_line.extend(boundary.owners.last());
                         let state = breaker.state_mut();
                         state.append_inline_box_to_line(item.advance, 0.0, 0.0);
-                        state.set_line_max_advance(limit - used);
+                        state.set_line_max_advance(limit - used + indent);
                         continue;
                     }
                     if ends_outside {
@@ -106,7 +134,7 @@ pub(super) fn break_lines<B: Brush>(
                     let (ascent, descent) = if stays { boundary.strut } else { (0.0, 0.0) };
                     let state = breaker.state_mut();
                     state.append_inline_box_to_line(item.advance, ascent, descent);
-                    state.set_line_max_advance(limit - used);
+                    state.set_line_max_advance(limit - used + indent);
                 }
                 Some(YieldData::LineBreak(line)) => break line,
                 Some(YieldData::MaxHeightExceeded(_)) | None => {
@@ -115,6 +143,7 @@ pub(super) fn break_lines<B: Brush>(
                 }
             }
         };
+        previous = Some(line.reason);
         // 줄의 끝에 남은 시작 여백은 다음 글자를 따라간다.
         carried = moved;
         for (x, boundary, stays) in starts {

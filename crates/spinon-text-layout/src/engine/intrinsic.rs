@@ -20,7 +20,7 @@ use crate::{
 #[cfg(feature = "c11-4-hyphens-auto-fixture-test")]
 use crate::normalize::auto_hyphenated_source;
 
-use super::{TextLayoutEngine, align, inline_boxes, line_breaks};
+use super::{TextLayoutEngine, align, break_lines::LineIndent, inline_boxes, line_breaks};
 
 pub(super) struct BuiltParleyLayout {
     pub(super) normalized: crate::normalize::NormalizedText,
@@ -358,14 +358,19 @@ pub(super) fn set_text_indent(
     layout: &mut parley::Layout<[u8; 4]>,
     style: &crate::ParagraphStyle,
     basis: f32,
-) {
+) -> LineIndent {
+    let indent = LineIndent {
+        amount: style.text_indent + style.text_indent_percent * basis,
+        flags: style.text_indent_flags,
+    };
     layout.set_text_indent(
-        style.text_indent + style.text_indent_percent * basis,
+        indent.amount,
         IndentOptions {
-            each_line: style.text_indent_flags.each_line,
-            hanging: style.text_indent_flags.hanging,
+            each_line: indent.flags.each_line,
+            hanging: indent.flags.hanging,
         },
     );
+    indent
 }
 
 fn supports_vertical_intrinsic_profile(input: &ParagraphInput) -> bool {
