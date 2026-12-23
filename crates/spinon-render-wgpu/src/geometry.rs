@@ -251,13 +251,27 @@ pub(crate) fn build_colored_geometry(
             f64::from(rect.y()) + f64::from(rect.height()),
         ]);
         let clip = intersection(mapping.snap_clip(render_box.clip_css_px()), surface);
-        let append = |vertices: &mut Vec<Vertex>, rect: [i32; 4], color: RuntimeSrgbColor| {
-            let rect = intersection(rect, clip);
-            append_colored_rect(vertices, rect, color, [width, height], color_encoding);
-        };
         let background = render_box.paint().color();
         let (border, radii) = (render_box.border(), render_box.corner_radii());
         let scale = <[f64; 2]>::from(mapping.surface_px_per_css());
+        let mask = scene.rounded_mask(render_box.rounded_clip(), scale);
+        let append = |vertices: &mut Vec<Vertex>, rect: [i32; 4], color: RuntimeSrgbColor| {
+            let rect = intersection(rect, clip);
+            if mask.is_empty() {
+                append_colored_rect(vertices, rect, color, [width, height], color_encoding);
+                return;
+            }
+            for piece in mask.split(rect) {
+                let color = faded(color, piece.coverage);
+                append_colored_rect(
+                    vertices,
+                    piece.edges,
+                    color,
+                    [width, height],
+                    color_encoding,
+                );
+            }
+        };
         // 화면 밖의 상자는 테두리와 둥근 모서리를 나누지 않는다.
         let is_visible = !is_empty(intersection(outer, clip));
         let mut border_rects = Vec::new();
@@ -282,6 +296,12 @@ pub(crate) fn build_colored_geometry(
         });
     }
     Ok(geometry)
+}
+
+/// 덮인 넓이만큼 비치게 한 색입니다.
+fn faded(color: RuntimeSrgbColor, coverage: f32) -> RuntimeSrgbColor {
+    let alpha = color.alpha() * coverage;
+    RuntimeSrgbColor::new(color.red(), color.green(), color.blue(), alpha).unwrap_or(color)
 }
 
 fn intersection(a: [i32; 4], b: [i32; 4]) -> [i32; 4] {

@@ -98,8 +98,7 @@ impl Rounded {
 
     /// 위, 오른쪽, 아래, 왼쪽에서 `insets`만큼 줄인 안쪽 상자입니다. 반지름도 그만큼 줄어듭니다. 줄어든
     /// 상자보다 반지름이 길면 곡선의 일부만 상자 안에 놓입니다.
-    fn inset(self, [top, right, bottom, left]: [i32; 4]) -> Self {
-        let [top, right, bottom, left] = [top, right, bottom, left].map(f64::from);
+    fn inset(self, [top, right, bottom, left]: [f64; 4]) -> Self {
         let corners = [[left, top], [right, top], [right, bottom], [left, bottom]];
         let mut radii = self.radii;
         for (radius, inset) in radii.iter_mut().zip(corners) {
@@ -308,7 +307,8 @@ impl Shape {
             }
         });
         let outer = Rounded::new([0.0; 2], size.map(f64::from), radii.scaled(scale));
-        let levels = DEPTHS.map(|depth| outer.inset(widths.map(|width| depth.of(width))));
+        let levels =
+            DEPTHS.map(|depth| outer.inset(widths.map(|width| f64::from(depth.of(width)))));
         let mut visible = bands.iter().zip(widths).filter(|(_, width)| *width > 0);
         let plain = |bands: &[Option<Band>; 2]| match bands {
             [Some(band), None] => Some(band.color),
@@ -432,6 +432,179 @@ impl Shape {
             (Some(color), Some(background)) => Some(over(color, background)),
             (color, background) => color.or(background),
         }
+    }
+}
+
+/// 내용을 둥글게 자르는 영역입니다. 상자의 안쪽 곡선까지 내용이 보입니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RuntimeRoundedClip {
+    frame: CssRect,
+    radii: RuntimeCornerRadii,
+    insets: [f32; 4],
+    parent: Option<u32>,
+}
+
+impl RuntimeRoundedClip {
+    /// `frame`과 `radii`는 테두리 상자의 자리와 모서리이고, `insets`는 위, 오른쪽, 아래, 왼쪽으로
+    /// 들어간 거리(CSS px)입니다. `parent`는 이 영역도 함께 자르는 바깥 영역의 번호입니다.
+    pub fn new(
+        frame: CssRect,
+        radii: RuntimeCornerRadii,
+        insets: [f32; 4],
+        parent: Option<u32>,
+    ) -> Result<Self, RuntimeRenderError> {
+        if !insets
+            .iter()
+            .all(|inset| inset.is_finite() && *inset >= 0.0)
+        {
+            return Err(RuntimeRenderError::InvalidClip);
+        }
+        Ok(Self {
+            frame,
+            radii,
+            insets,
+            parent,
+        })
+    }
+
+    pub const fn parent(self) -> Option<u32> {
+        self.parent
+    }
+}
+
+/// 여러 둥근 영역이 겹친 부분입니다. 단위는 기기의 픽셀입니다.
+#[derive(Clone, Debug, Default)]
+pub struct RuntimeRoundedMask(Vec<Rounded>);
+
+/// 둥근 영역에 걸친 사각형의 조각입니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RuntimeMaskedRect {
+    /// 왼쪽, 위, 오른쪽, 아래 끝
+    pub edges: [i32; 4],
+    /// 영역이 덮은 넓이의 비율
+    pub coverage: f32,
+}
+
+impl RuntimeRoundedMask {
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// 자르는 영역을 더합니다. `scale`은 CSS 1px이 차지하는 가로와 세로 픽셀 수입니다.
+    ///
+    /// Chrome처럼 테두리 상자를 픽셀에 맞춘 뒤 안쪽으로 들어갑니다. 안쪽 여백이 정수 개의 픽셀이
+    /// 아니면 영역의 끝이 픽셀 사이에 놓입니다.
+    pub fn push(&mut self, clip: RuntimeRoundedClip, scale: [f64; 2]) {
+        let RuntimeRoundedClip { frame, insets, .. } = clip;
+        let [left, top] = [frame.x(), frame.y()].map(f64::from);
+        let [right, bottom] = [
+            left + f64::from(frame.width()),
+            top + f64::from(frame.height()),
+        ];
+        let snap = |css: f64, scale: f64| f64::from(snap_to_pixel(css * scale));
+        let outer = Rounded::new(
+            [snap(left, scale[0]), snap(top, scale[1])],
+            [snap(right, scale[0]), snap(bottom, scale[1])],
+            clip.radii.scaled(scale),
+        );
+        let pixels = |index: usize| {
+            const SLACK: f64 = 1.0 / 1024.0;
+            let value = f64::from(insets[index]) * scale[(index + 1) % 2];
+            // CSS 좌표를 오가며 생긴 오차로 픽셀 경계에서 벗어나지 않게 한다.
+            let whole = value.round();
+            if (value - whole).abs() < SLACK {
+                whole
+            } else {
+                value
+            }
+        };
+        self.0.push(outer.inset([0, 1, 2, 3].map(pixels)));
+    }
+
+    /// 자리 `at`에서 시작하는 1픽셀 영역이 모든 영역과 겹치는지 확인합니다.
+    pub(super) fn touches(&self, at: [f64; 2]) -> bool {
+        self.0.iter().all(|shape| shape.touches(at))
+    }
+
+    /// 픽셀에 맞춘 사각형을 영역 안에 있는 조각으로 나눕니다. 곡선에서 떨어진 부분은 나누지 않습니다.
+    pub fn split(&self, [left, top, right, bottom]: [i32; 4]) -> Vec<RuntimeMaskedRect> {
+        let mut rects = Vec::new();
+        let within = |low: f64, value: i32, high: f64| {
+            let (low, high) = (low.floor(), high.ceil().max(low.floor()));
+            f64::from(value).clamp(low, high) as i32
+        };
+        let [mut left, mut top, mut right, mut bottom] = [left, top, right, bottom];
+        for Rounded { from, to, .. } in &self.0 {
+            (left, right) = (within(from[0], left, to[0]), within(from[0], right, to[0]));
+            (top, bottom) = (within(from[1], top, to[1]), within(from[1], bottom, to[1]));
+        }
+        let zones = self.uneven_rows([left, right]);
+        let mut row = top;
+        while row < bottom && left < right {
+            let end = if zones.iter().any(|zone| zone.contains(&row)) {
+                row + 1
+            } else {
+                let starts = zones.iter().map(|zone| zone.start);
+                let next = starts.filter(|start| *start > row).min();
+                next.unwrap_or(bottom).min(bottom)
+            };
+            let runs = self.runs(row, [left, right]);
+            rects.extend(runs.iter().map(|run| RuntimeMaskedRect {
+                edges: [run.from, row, run.to, end],
+                coverage: run.color.alpha(),
+            }));
+            row = end;
+        }
+        rects
+    }
+
+    /// 가로로 `left..right`인 사각형에서 덮인 넓이가 줄마다 달라지는 범위입니다. 곡선이 걸치거나
+    /// 영역의 위아래 끝이 픽셀 사이에 놓인 줄입니다.
+    fn uneven_rows(&self, [left, right]: [i32; 2]) -> Vec<std::ops::Range<i32>> {
+        let mut zones = Vec::new();
+        for Rounded { from, to, radii } in &self.0 {
+            for edge in [from[1], to[1]] {
+                if edge.fract() != 0.0 {
+                    zones.push(edge.floor() as i32..edge.ceil() as i32);
+                }
+            }
+            for (corner, [across, down]) in radii.iter().enumerate() {
+                let is_right = matches!(corner, 1 | 2);
+                let is_reached = if is_right {
+                    f64::from(right) > to[0] - across
+                } else {
+                    f64::from(left) < from[0] + across
+                };
+                if *down == 0.0 || !is_reached {
+                    continue;
+                }
+                zones.push(if corner < 2 {
+                    from[1].floor() as i32..(from[1] + down).ceil() as i32
+                } else {
+                    (to[1] - down).floor() as i32..to[1].ceil() as i32
+                });
+            }
+        }
+        zones
+    }
+
+    /// 한 줄에서 덮인 넓이가 같은 구간입니다. 넓이는 색의 alpha에 담습니다.
+    fn runs(&self, row: i32, [left, right]: [i32; 2]) -> Vec<Run> {
+        let mut cover = Cover::default();
+        let full = RuntimeSrgbColor::new(0.0, 0.0, 0.0, 1.0).ok();
+        for line in 0..LINES {
+            let y = f64::from(row) + (line as f64 + 0.5) / LINES as f64;
+            let whole = Some([f64::from(left), f64::from(right)]);
+            let span = self.0.iter().fold(whole, |span, shape| {
+                let ([left, right], [from, to]) = (span?, shape.span(y)?);
+                let span = [left.max(from), right.min(to)];
+                (span[0] < span[1]).then_some(span)
+            });
+            if let Some(span) = span {
+                cover.add(span, full);
+            }
+        }
+        cover.runs(LINES as f64)
     }
 }
 

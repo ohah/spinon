@@ -4,8 +4,8 @@ use bytemuck::cast_slice;
 use spinon_core::{EnvironmentRevision, HostDocument, NodeId, StyleRevision};
 use spinon_render::{
     CssAxisClip, CssClip, CssRect, CssSize, RuntimeGlyphBitmap, RuntimePaint, RuntimePaintCommand,
-    RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
-    RuntimeTextRect,
+    RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText,
+    RuntimeRoundedMask, RuntimeSrgbColor, RuntimeTextRect,
 };
 use std::sync::Arc;
 
@@ -104,7 +104,15 @@ fn glyph_vertices_clip_both_geometry_and_mask_coordinates_at_half_open_edge() {
     .unwrap();
     let mapping = CssToSurfaceMapping::new(&scene, 4, 4);
     let atlas = build_mask_atlas(&text, 16).unwrap().unwrap();
-    append_text_vertices(&mut vertices, &text, &atlas, mapping, false).unwrap();
+    append_text_vertices(
+        &mut vertices,
+        &text,
+        RuntimeRoundedMask::default(),
+        &atlas,
+        mapping,
+        false,
+    )
+    .unwrap();
     assert_eq!(vertices.len(), 6);
     assert_eq!(vertices[0].position, [0.0, 0.5]);
     assert_eq!(vertices[2].position, [0.5, 0.5]);
@@ -163,7 +171,15 @@ fn page_scale_maps_glyph_raster_and_clips_it_at_visual_viewport() {
     let atlas = build_mask_atlas(&scene.texts()[0], 1024).unwrap().unwrap();
     let mapping = CssToSurfaceMapping::new(&scene, 1170, 2532);
     let mut vertices = Vec::new();
-    append_text_vertices(&mut vertices, &scene.texts()[0], &atlas, mapping, false).unwrap();
+    append_text_vertices(
+        &mut vertices,
+        &scene.texts()[0],
+        RuntimeRoundedMask::default(),
+        &atlas,
+        mapping,
+        false,
+    )
+    .unwrap();
     let to_x_px = |ndc: f32| (ndc + 1.0) * 1170.0 / 2.0;
     let to_y_px = |ndc: f32| (1.0 - ndc) * 2532.0 / 2.0;
     assert!((to_x_px(vertices[0].position[0]) - 300.0).abs() < 0.001);
@@ -189,6 +205,7 @@ fn page_scale_maps_glyph_raster_and_clips_it_at_visual_viewport() {
     append_text_vertices(
         &mut clipped_vertices,
         &outside_text,
+        RuntimeRoundedMask::default(),
         &outside_atlas,
         mapping,
         false,
@@ -225,7 +242,15 @@ fn rectangles_are_drawn_between_glyphs_with_one_covered_pixel() {
     assert_eq!(atlas.pixels[0], 255);
 
     let mut vertices = Vec::new();
-    append_text_vertices(&mut vertices, &text, &atlas, mapping, false).unwrap();
+    append_text_vertices(
+        &mut vertices,
+        &text,
+        RuntimeRoundedMask::default(),
+        &atlas,
+        mapping,
+        false,
+    )
+    .unwrap();
     // 화면 밖의 사각형은 빠지고, 나머지는 지정한 글자 앞에 놓인다.
     let reds: Vec<_> = vertices.chunks(6).map(|quad| quad[0].color[0]).collect();
     let glyph = text.color().red();

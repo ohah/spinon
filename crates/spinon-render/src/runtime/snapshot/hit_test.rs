@@ -36,6 +36,7 @@ impl RuntimeRenderSnapshot {
                     let frame = item.frame_css_px();
                     let radii = item.corner_radii();
                     let is_inside = radii.is_zero() || radii.intersects(frame, query.at, scale);
+                    let is_inside = is_inside && self.is_unmasked(item.rounded_clip(), &query);
                     let target = (is_inside && query.covers(frame, clip)).then_some(item);
                     covering.extend(target);
                     ((below, 0), target)
@@ -48,9 +49,9 @@ impl RuntimeRenderSnapshot {
                 RuntimePaintCommand::DrawText { index } => {
                     let text = &self.texts[index];
                     let clip = text.clip_css_px();
-                    let owner = text
-                        .hit_areas_css_px()
-                        .any(|area| query.covers(area, clip))
+                    let is_inside = text.hit_areas_css_px().any(|area| query.covers(area, clip))
+                        && self.is_unmasked(text.rounded_clip(), &query);
+                    let owner = is_inside
                         .then(|| self.boxes.iter().find(|b| b.node_id() == text.node_id()));
                     ((below, sequence), owner.flatten())
                 }
@@ -67,6 +68,14 @@ impl RuntimeRenderSnapshot {
             Some(owner) => self.boxes.iter().find(|b| b.node_id() == owner),
             None => Some(hit),
         }
+    }
+}
+
+impl RuntimeRenderSnapshot {
+    /// 둥글게 잘려 나간 자리에서는 자식이 입력을 받지 않습니다.
+    fn is_unmasked(&self, clip: Option<u32>, query: &Query) -> bool {
+        let mask = self.rounded_mask(clip, [query.scale; 2]);
+        mask.is_empty() || mask.touches(query.at)
     }
 }
 

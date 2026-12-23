@@ -329,6 +329,11 @@ impl RuntimeRenderImage {
         Ok(self)
     }
 
+    /// 테두리 상자에서 콘텐츠 상자까지 위, 오른쪽, 아래, 왼쪽으로 들어간 거리입니다.
+    pub const fn content_insets_css_px(&self) -> [f32; 4] {
+        self.content_insets
+    }
+
     pub(super) fn validate_border(
         &self,
         border: super::RuntimeBorder,

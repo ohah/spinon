@@ -16,7 +16,7 @@ use super::scroll::{
 use super::{
     CssRect, CssSize, RuntimePageScaleTransform, RuntimePaintCommand, RuntimeRenderBox,
     RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey, RuntimeRenderSnapshot,
-    RuntimeRenderText,
+    RuntimeRenderText, RuntimeRoundedClip, RuntimeRoundedMask,
 };
 impl RuntimeRenderSnapshot {
     pub fn new(
@@ -190,6 +190,7 @@ impl RuntimeRenderSnapshot {
             viewport_css_px,
             root_frame_css_px: None,
             page_background: None,
+            rounded_clips: Arc::from([]),
             page_scale_transform: None,
             boxes: boxes.into(),
             base_boxes,
@@ -259,6 +260,7 @@ impl RuntimeRenderSnapshot {
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_background = self.page_background;
+        snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }
@@ -286,6 +288,7 @@ impl RuntimeRenderSnapshot {
             viewport_css_px: self.viewport_css_px,
             root_frame_css_px: self.root_frame_css_px,
             page_background: self.page_background,
+            rounded_clips: Arc::clone(&self.rounded_clips),
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
             base_boxes: Arc::clone(&self.base_boxes),
@@ -304,6 +307,7 @@ impl RuntimeRenderSnapshot {
             viewport_css_px: self.viewport_css_px,
             root_frame_css_px: self.root_frame_css_px,
             page_background: self.page_background,
+            rounded_clips: Arc::clone(&self.rounded_clips),
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
             base_boxes: Arc::clone(&self.base_boxes),
@@ -347,6 +351,37 @@ impl RuntimeRenderSnapshot {
     /// 기본 HTML 장면에서 페이지로 번진 배경의 색입니다. 다른 장면에는 없습니다.
     pub const fn page_background(&self) -> Option<[u8; 4]> {
         self.page_background
+    }
+
+    /// 상자와 글자가 번호로 가리키는 둥근 영역을 정합니다. 바깥 영역이 안쪽 영역보다 앞에 있어야 합니다.
+    pub fn with_rounded_clips(
+        mut self,
+        clips: Vec<RuntimeRoundedClip>,
+    ) -> Result<Self, RuntimeRenderError> {
+        let is_before = |parent: Option<u32>, end: usize| {
+            parent.is_none_or(|parent| usize::try_from(parent).is_ok_and(|parent| parent < end))
+        };
+        let is_ordered = clips
+            .iter()
+            .enumerate()
+            .all(|(index, clip)| is_before(clip.parent(), index));
+        let mut owners = self.boxes.iter().map(|item| item.rounded_clip());
+        if !is_ordered || !owners.all(|clip| is_before(clip, clips.len())) {
+            return Err(RuntimeRenderError::InvalidClip);
+        }
+        self.rounded_clips = clips.into();
+        Ok(self)
+    }
+
+    /// 번호가 `clip`인 영역과 그 바깥 영역이 겹친 부분입니다. `scale`은 CSS 1px이 차지하는 픽셀 수입니다.
+    pub fn rounded_mask(&self, clip: Option<u32>, scale: [f64; 2]) -> RuntimeRoundedMask {
+        let mut mask = RuntimeRoundedMask::default();
+        let mut next = clip;
+        while let Some(clip) = next.and_then(|index| self.rounded_clips.get(index as usize)) {
+            mask.push(*clip, scale);
+            next = clip.parent();
+        }
+        mask
     }
 
     pub fn boxes(&self) -> &[RuntimeRenderBox] {
@@ -401,6 +436,7 @@ impl RuntimeRenderSnapshot {
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_background = self.page_background;
+        snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }
@@ -468,6 +504,7 @@ impl RuntimeRenderSnapshot {
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_background = self.page_background;
+        snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }

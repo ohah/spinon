@@ -542,9 +542,10 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 테두리의 안쪽 곡선은 테두리의 너비만큼 반지름이 작다. 변마다 색과 모양이 다르면 모서리에서 나눈다.
 - 인라인 요소가 여러 줄에 걸치면 글의 처음과 끝에 있는 모서리만 둥글다.
 - 잘려 나간 모서리에서는 입력을 받지 않는다. 뒤에 있는 상자가 받는다.
-- `overflow`가 `visible`이 아닌 상자와 `img`에 둥근 모서리를 쓰면 새 장면을 게시하지 않는다.
+- `overflow:hidden`이면 자식과 글자, 이미지가 테두리의 안쪽 곡선에서 잘린다. 잘려 나간 자리를 누르면 자르는 상자가 입력을 받는다.
+- `img`는 콘텐츠 상자의 둥근 모서리에서 잘린다. `border-radius:50%`이면 원 모양의 사진이 된다. `object-fit`과 함께 쓸 수 있다.
 
-[상자 640개와 스타일 180가지, 점 3,600개](evidence/root-html-border-radius/README.md)를 Chrome과 비교하고 남은 차이를 정리했다.
+[둥근 상자](evidence/root-html-border-radius/README.md)와 [둥글게 자른 내용](evidence/root-html-rounded-clip/README.md)의 픽셀과 입력을 받는 점을 Chrome과 비교하고 남은 차이를 정리했다.
 
 ### 색
 

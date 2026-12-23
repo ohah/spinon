@@ -1,5 +1,5 @@
 use bytemuck::{Pod, Zeroable};
-use spinon_render::RuntimeRenderSnapshot;
+use spinon_render::{RuntimeRenderSnapshot, RuntimeRoundedClip, snap_to_pixel};
 use std::ops::Range;
 
 use super::CssToSurfaceMapping;
@@ -10,6 +10,8 @@ pub(crate) struct ImageVertex {
     pub(super) position: [f32; 2],
     pub(super) uv: [f32; 2],
     source_uv: [f32; 4],
+    /// 둥근 영역이 덮은 넓이의 비율
+    coverage: f32,
 }
 
 pub(crate) struct ImageGeometry {
@@ -110,13 +112,40 @@ pub(crate) fn build_image_geometry(
         if x1 > x0 && y1 > y0 {
             let u = |x: f64| ((x - object_x0) / (object_x1 - object_x0)).clamp(0.0, 1.0) as f32;
             let v = |y: f64| ((y - object_y0) / (object_y1 - object_y0)).clamp(0.0, 1.0) as f32;
-            append_image_quad(
-                &mut geometry.vertices,
-                [x0, y0, x1, y1],
-                [u(x0), v(y0), u(x1), v(y1)],
-                [u(left), v(top), u(right), v(bottom)],
-                mapping,
-            )?;
+            let mut append = |[x0, y0, x1, y1]: [f64; 4], coverage: f32| {
+                append_image_quad(
+                    &mut geometry.vertices,
+                    [x0, y0, x1, y1],
+                    [u(x0), v(y0), u(x1), v(y1)],
+                    [u(left), v(top), u(right), v(bottom)],
+                    coverage,
+                    mapping,
+                )
+            };
+            let (scale_x, scale_y) = mapping.surface_px_per_css();
+            let mut mask = scene.rounded_mask(render_box.rounded_clip(), [scale_x, scale_y]);
+            let radii = render_box.corner_radii();
+            if !radii.is_zero() {
+                // 이미지는 콘텐츠 상자의 둥근 모서리에서 잘린다.
+                let insets = image.content_insets_css_px();
+                let clip = RuntimeRoundedClip::new(outer, radii, insets, None);
+                mask.push(clip.map_err(|error| error.to_string())?, [scale_x, scale_y]);
+            }
+            if mask.is_empty() {
+                append([x0, y0, x1, y1], 1.0)?;
+            } else {
+                let edges = [x0 * scale_x, y0 * scale_y, x1 * scale_x, y1 * scale_y];
+                for piece in mask.split(edges.map(snap_to_pixel)) {
+                    let [left, top, right, bottom] = piece.edges.map(f64::from);
+                    let css = [
+                        left / scale_x,
+                        top / scale_y,
+                        right / scale_x,
+                        bottom / scale_y,
+                    ];
+                    append(css, piece.coverage)?;
+                }
+            }
         }
         let last = u32::try_from(geometry.vertices.len())
             .map_err(|_| "image 정점 index가 범위를 넘었습니다".to_owned())?;
@@ -130,6 +159,7 @@ fn append_image_quad(
     rect: [f64; 4],
     uv: [f32; 4],
     source_uv: [f32; 4],
+    coverage: f32,
     mapping: CssToSurfaceMapping,
 ) -> Result<(), String> {
     let [x0_css, y0_css, x1_css, y1_css] = rect;
@@ -161,21 +191,25 @@ fn append_image_quad(
     }
     let top_left = ImageVertex {
         source_uv,
+        coverage,
         position: [x0, y0],
         uv: [u0, v0],
     };
     let top_right = ImageVertex {
         source_uv,
+        coverage,
         position: [x1, y0],
         uv: [u1, v0],
     };
     let bottom_left = ImageVertex {
         source_uv,
+        coverage,
         position: [x0, y1],
         uv: [u0, v1],
     };
     let bottom_right = ImageVertex {
         source_uv,
+        coverage,
         position: [x1, y1],
         uv: [u1, v1],
     };

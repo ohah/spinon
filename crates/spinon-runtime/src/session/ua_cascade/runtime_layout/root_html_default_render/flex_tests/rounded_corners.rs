@@ -33,10 +33,24 @@ fn difference(a: [f64; 3], b: [f64; 3]) -> f64 {
 
 #[test]
 fn every_radius_syntax_rounds_the_same_corners_as_chrome() {
-    let reference: Value = serde_json::from_str(REFERENCE).unwrap();
+    compare_pixels(REFERENCE, 180);
+}
+
+#[test]
+fn rounded_boxes_clip_children_text_and_images_like_chrome() {
+    let reference = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/css/references/rounded-clip-pixels.json"
+    ));
+    compare_pixels(reference, 210);
+}
+
+/// 칸마다 요소 하나를 놓은 문서의 장면을 칠해 Chrome의 픽셀과 비교한다.
+fn compare_pixels(reference: &str, count: usize) {
+    let reference: Value = serde_json::from_str(reference).unwrap();
     let [width, height] = [0, 1].map(|index| reference["cell"][index].as_i64().unwrap() as i32);
     let cases = reference["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 180);
+    assert_eq!(cases.len(), count);
     let cells: String = cases
         .iter()
         .map(|case| {
@@ -57,7 +71,8 @@ fn every_radius_syntax_rounds_the_same_corners_as_chrome() {
         let top = number as i32 * height;
         let (mut count, mut sum) = (0, 0.);
         for y in 0..height {
-            for x in 0..width {
+            // 옆 칸의 곡선이 한 픽셀 번질 수 있어서 마지막 열은 비교하지 않는다.
+            for x in 0..width - 1 {
                 let actual = raster.at([x, top + y]);
                 let expected = expected[(y * width + x) as usize];
                 let off = difference(actual, expected);
@@ -109,15 +124,62 @@ fn rounder_card_keeps_every_box_in_place() {
 }
 
 #[test]
-fn rounded_clips_and_images_are_rejected() {
-    for (style, content) in [
-        ("overflow:hidden;border-radius:8px", "X"),
-        ("overflow:hidden;border-radius:50%", "X"),
-    ] {
-        let html = format!(
-            r#"<!doctype html><html><head></head><body><section style="{style}">{content}</section></body></html>"#
-        );
-        let failure = format!("{:?}", super::render(&html));
-        assert!(failure.contains("border-radius"), "{style} {failure}");
+fn clipped_children_receive_the_same_points_as_chrome() {
+    let reference: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/css/references/rounded-clip-hits.json"
+    )))
+    .unwrap();
+    let cases = reference["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 48);
+    let cells: String = cases
+        .iter()
+        .map(|case| case["html"].as_str().unwrap())
+        .collect();
+    let html = format!(
+        r#"<!doctype html><html><head></head><body style="margin:0">{cells}<main id="app">Spinon 루트 HTML</main></body></html>"#
+    );
+    let (document, _, _, input) = super::prepared_html(&html, 4000.);
+    let scene = super::scene_with_height(&html, 4000.);
+    let mut counts = [0; 3];
+    for (number, case) in cases.iter().enumerate() {
+        let hits = case["hits"].as_str().unwrap().bytes();
+        for (point, expected) in case["points"].as_array().unwrap().iter().zip(hits) {
+            let [x, y] = [0, 1].map(|index| point[index].as_f64().unwrap());
+            let y = y + 80. * number as f64;
+            let hit = scene.hit_test_css_point(x as f32, y as f32).unwrap();
+            let node = document.node(input.node_handles[&hit.node_id()]).unwrap();
+            let actual = match node.kind() {
+                spinon_core::HostNodeKind::Element(element) => match element.local_name() {
+                    "section" => b'1',
+                    "article" => b'2',
+                    _ => b'0',
+                },
+                _ => panic!("요소가 아닌 대상"),
+            };
+            assert_eq!(actual, expected, "{number} {point} {}", case["html"]);
+            counts[usize::from(actual - b'0')] += 1;
+        }
     }
+    assert!(counts.iter().all(|count| *count > 150), "{counts:?}");
+}
+
+#[test]
+fn rounder_photo_card_keeps_every_box_in_place() {
+    let html = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/css/c22/root-html-rounded-clip.html"
+    ));
+    let scene = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/css/references/root-html-rounded-clip.json"
+    ));
+    let before = r#"<article id="card">"#;
+    assert_eq!(html.matches(before).count(), 1);
+    let changed = html.replace(
+        before,
+        r#"<article id="card" style="border-radius:64px 64px 8px 8px">"#,
+    );
+    let measured = |name: &str| matches!(name, "article" | "img" | "p" | "ul" | "li" | "aside");
+    super::box_baselines::compare_states(html, &changed, scene, measured, &[3]);
 }

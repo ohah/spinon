@@ -111,8 +111,8 @@ impl RuntimeImageRenderer {
             label: Some("spinon-runtime-image-shader"),
             source: wgpu::ShaderSource::Wgsl(IMAGE_SHADER.into()),
         });
-        const ATTRIBUTES: [wgpu::VertexAttribute; 3] =
-            wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x2, 2 => Float32x4];
+        const ATTRIBUTES: [wgpu::VertexAttribute; 4] =
+            wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x2, 2 => Float32x4, 3 => Float32];
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("spinon-runtime-image-pipeline"),
             layout: Some(&pipeline_layout),

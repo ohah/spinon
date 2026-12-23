@@ -36,7 +36,10 @@ pub use presented_frame_registry::{
     RuntimeFrameId, RuntimePresentationToken, RuntimeSurfaceGeneration,
 };
 
-pub use rounded::{RuntimeCornerRadii, rounded_pixel_rects};
+pub use rounded::{
+    RuntimeCornerRadii, RuntimeMaskedRect, RuntimeRoundedClip, RuntimeRoundedMask,
+    rounded_pixel_rects,
+};
 pub use scroll::{
     RuntimeOverscrollBehavior, RuntimeScrollClipLayer, RuntimeScrollContainer,
     RuntimeScrollInputPolicy, RuntimeScrollRenderMetadata,
@@ -263,6 +266,7 @@ pub struct RuntimeRenderBox {
     paint: RuntimePaint,
     border: RuntimeBorder,
     corner_radii: RuntimeCornerRadii,
+    rounded_clip: Option<u32>,
     paint_order: u32,
     hit_test_order: u32,
     paint_clip_css_px: CssClip,
@@ -283,6 +287,7 @@ impl RuntimeRenderBox {
             anonymous_text_owner: None,
             border: RuntimeBorder::none(),
             corner_radii: RuntimeCornerRadii::NONE,
+            rounded_clip: None,
             paint_order,
             hit_test_order: paint_order,
             paint_clip_css_px: CssClip::unconstrained(),
@@ -359,6 +364,16 @@ impl RuntimeRenderBox {
         self.corner_radii
     }
 
+    /// 상자를 둥글게 자르는 영역의 번호를 정합니다.
+    pub const fn with_rounded_clip(mut self, clip: Option<u32>) -> Self {
+        self.rounded_clip = clip;
+        self
+    }
+
+    pub const fn rounded_clip(self) -> Option<u32> {
+        self.rounded_clip
+    }
+
     pub const fn paint_order(self) -> u32 {
         self.paint_order
     }
@@ -383,6 +398,7 @@ pub struct RuntimeRenderSnapshot {
     key: RuntimeRenderKey,
     root_frame_css_px: Option<CssRect>,
     page_background: Option<[u8; 4]>,
+    rounded_clips: Arc<[RuntimeRoundedClip]>,
     viewport_css_px: CssSize,
     page_scale_transform: Option<RuntimePageScaleTransform>,
     boxes: Arc<[RuntimeRenderBox]>,

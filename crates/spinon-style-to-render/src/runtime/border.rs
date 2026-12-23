@@ -1,9 +1,7 @@
 use spinon_render::{
     CssRect, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimeCornerRadii, RuntimePaint,
 };
-use spinon_style::{
-    ComputedBorderStyle, ComputedCssOverflow, ComputedElementStyle, ComputedStyleProfile,
-};
+use spinon_style::{ComputedBorderStyle, ComputedElementStyle, ComputedStyleProfile};
 
 use super::{StyleRenderError, computed_paint_to_runtime};
 
@@ -36,29 +34,14 @@ pub(super) fn corner_radii(
     let Some(radii) = &style.corner_radii else {
         return Ok(RuntimeCornerRadii::NONE);
     };
-    let unsupported = |value: &str| StyleRenderError::UnsupportedComputedValue {
-        node: style.node_id,
-        property: "border-radius",
-        value: value.to_owned(),
-    };
     let radii = radii
         .resolve_css_px([frame.width(), frame.height()])
-        .ok_or_else(|| unsupported("유한하지 않은 반지름"))?;
-    let radii = RuntimeCornerRadii::new(radii)?;
-    if radii.is_zero() {
-        return Ok(RuntimeCornerRadii::NONE);
-    }
-    // 둥근 모서리로 자식이나 그림을 자르지 못한다. 넘친 내용을 보여 주지 않고 거부한다.
-    let is_clipped = [style.layout_overflow_x, style.layout_overflow_y]
-        .iter()
-        .any(|overflow| !matches!(overflow, None | Some(ComputedCssOverflow::Visible)));
-    if is_clipped {
-        return Err(unsupported("overflow와 함께 쓴 둥근 모서리"));
-    }
-    if style.object_position.is_some() {
-        return Err(unsupported("이미지의 둥근 모서리"));
-    }
-    Ok(radii)
+        .ok_or_else(|| StyleRenderError::UnsupportedComputedValue {
+            node: style.node_id,
+            property: "border-radius",
+            value: "유한하지 않은 반지름".to_owned(),
+        })?;
+    Ok(RuntimeCornerRadii::new(radii)?)
 }
 
 /// 기본 HTML의 인라인 요소에 그릴 배경과 테두리입니다.

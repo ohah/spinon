@@ -260,6 +260,7 @@ pub(super) fn attach(
                 clips.contents(owner.element),
                 glyphs,
             )
+            .map(|text| text.with_rounded_clip(clips.rounded_contents(owner.element)))
             .map_err(|error| {
                 layout_failure(
                     "root_html_text_snapshot_failed",

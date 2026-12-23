@@ -2,6 +2,8 @@ struct ImageVertexOutput {
     @builtin(position) position: vec4<f32>,
     @location(0) uv: vec2<f32>,
     @location(1) @interpolate(flat) source_uv: vec4<f32>,
+    // 둥근 영역이 덮은 넓이의 비율
+    @location(2) @interpolate(flat) coverage: f32,
 };
 
 struct ImageOutputEncoding {
@@ -20,11 +22,13 @@ fn vs_image(
     @location(0) position: vec2<f32>,
     @location(1) uv: vec2<f32>,
     @location(2) source_uv: vec4<f32>,
+    @location(3) coverage: f32,
 ) -> ImageVertexOutput {
     var output: ImageVertexOutput;
     output.position = vec4<f32>(position, 0.0, 1.0);
     output.uv = uv;
     output.source_uv = source_uv;
+    output.coverage = coverage;
     return output;
 }
 
@@ -102,8 +106,7 @@ fn sample_linear_encoded(uv: vec2<f32>, source_uv: vec4<f32>) -> vec4<f32> {
     ) / 255.0;
 }
 
-@fragment
-fn fs_image(input: ImageVertexOutput) -> @location(0) vec4<f32> {
+fn image_color(input: ImageVertexOutput) -> vec4<f32> {
     if image_output_encoding.linear_encoded != 0u {
         let encoded = sample_linear_encoded(input.uv, input.source_uv);
         if image_output_encoding.encode_srgb != 0u {
@@ -130,4 +133,10 @@ fn fs_image(input: ImageVertexOutput) -> @location(0) vec4<f32> {
         return vec4<f32>(encoded, sampled.a);
     }
     return sampled;
+}
+
+@fragment
+fn fs_image(input: ImageVertexOutput) -> @location(0) vec4<f32> {
+    let color = image_color(input);
+    return vec4<f32>(color.rgb, color.a * input.coverage);
 }

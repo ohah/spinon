@@ -1,6 +1,12 @@
 use super::readback_runtime_scene_samples;
-use spinon_core::{EnvironmentRevision, HostDocument, NodeId, StyleRevision};
-use spinon_render::{CssAxisClip, RuntimeBorderStyle, RuntimeCornerRadii, rounded_pixel_rects};
+use spinon_core::{
+    EnvironmentRevision, HostDocument, IntrinsicSizeRevision, NodeId, StyleRevision,
+};
+use spinon_render::{
+    CssAxisClip, RuntimeBorderStyle, RuntimeCornerRadii, RuntimeImageObjectStyle,
+    RuntimeImageResourceKey, RuntimeRenderImage, RuntimeRoundedClip, RuntimeRoundedMask,
+    rounded_pixel_rects,
+};
 use spinon_render::{
     CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeGlyphBitmap,
     RuntimePaint, RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot,
@@ -616,6 +622,133 @@ fn draws_border_corners(radii: RuntimeCornerRadii, clip: CssClip) {
                 // 정밀 합성은 색을 섞기 전에 8비트로 버림한다.
                 assert!(difference <= 1.5, "{place:?} {pixel:?} {expected:?}");
             }
+        }
+    }
+}
+
+#[test]
+fn wgpu_readback_clips_boxes_glyphs_and_images_to_rounded_regions() {
+    let document = HostDocument::new().unwrap().snapshot();
+    let key = RuntimeRenderKey::new(
+        document.generation(),
+        document.document_revision(),
+        document.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    )
+    .with_intrinsic_size_revision(IntrinsicSizeRevision::INITIAL);
+    let color = |[red, green, blue, alpha]: [f32; 4]| {
+        RuntimeSrgbColor::new(red, green, blue, alpha).unwrap()
+    };
+    let (red, blue) = (color([1.0, 0.0, 0.0, 1.0]), color([0.0, 0.0, 1.0, 0.5]));
+    let rect = |x, y, width, height| CssRect::new(x, y, width, height).unwrap();
+    let node = |id| NodeId::new(id).unwrap();
+    let radii = |radius: f32| RuntimeCornerRadii::new([[radius; 2]; 4]).unwrap();
+    let clips = vec![
+        RuntimeRoundedClip::new(rect(0.0, 0.0, 40.0, 32.0), radii(14.0), [2.0; 4], None).unwrap(),
+        RuntimeRoundedClip::new(rect(10.0, 6.0, 40.0, 40.0), radii(16.0), [0.0; 4], Some(0))
+            .unwrap(),
+    ];
+    let boxes = vec![
+        RuntimeRenderBox::new(
+            node(1),
+            rect(0.0, 0.0, 40.0, 32.0),
+            RuntimePaint::Color(red),
+            0,
+        )
+        .with_rounded_clip(Some(0)),
+        RuntimeRenderBox::new(
+            node(2),
+            rect(4.0, 4.0, 36.0, 28.0),
+            RuntimePaint::Color(blue),
+            1,
+        )
+        .with_rounded_clip(Some(1)),
+        RuntimeRenderBox::new(node(3), rect(44.0, 2.0, 28.0, 28.0), RuntimePaint::None, 2)
+            .with_corner_radii(radii(14.0)),
+    ];
+    let image = RuntimeRenderImage::new_with_object_style(
+        node(3),
+        RuntimeImageResourceKey::new(
+            document.generation(),
+            document.document_revision(),
+            document.render_tree_revision(),
+            IntrinsicSizeRevision::INITIAL,
+        ),
+        1,
+        1,
+        Arc::from([0_u8, 255, 0, 255]),
+        RuntimeImageObjectStyle::parse("fill", "50% 50%", "auto").unwrap(),
+        StyleRevision::INITIAL,
+    )
+    .unwrap()
+    .with_content_insets_css_px(2.1, 2.1, 2.1, 2.1)
+    .unwrap();
+    let glyph = RuntimeGlyphBitmap::new(40, 20, 5, 0, 0, 0, Arc::from([255; 800])).unwrap();
+    let white = color([1.0; 4]);
+    let text = RuntimeRenderText::new(
+        node(1),
+        key,
+        0.0,
+        0.0,
+        2.5,
+        white,
+        CssClip::unconstrained(),
+        vec![glyph],
+    )
+    .unwrap()
+    .with_rounded_clip(Some(0));
+    let scene = RuntimeRenderSnapshot::new(key, CssSize::new(76.0, 32.0).unwrap(), boxes)
+        .unwrap()
+        .with_rounded_clips(clips)
+        .unwrap()
+        .with_images(vec![image])
+        .unwrap()
+        .with_texts_and_paint_commands(
+            vec![text],
+            vec![
+                RuntimePaintCommand::DrawBox { index: 0 },
+                RuntimePaintCommand::DrawText { index: 0 },
+                RuntimePaintCommand::DrawBox { index: 1 },
+                RuntimePaintCommand::DrawBox { index: 2 },
+                RuntimePaintCommand::DrawImage { index: 0 },
+            ],
+        )
+        .unwrap()
+        .with_page_scale_transform(2.5, 1.0)
+        .unwrap();
+    let [width, height] = [190_u32, 80];
+    let samples: Vec<_> = (0..height)
+        .flat_map(|y| (0..width).map(move |x| (x, y)))
+        .collect();
+    let mut expected = vec![[0.0_f64; 3]; samples.len()];
+    let mut fill = |mask: RuntimeRoundedMask, edges: [i32; 4], color: RuntimeSrgbColor| {
+        for piece in mask.split(edges) {
+            let [left, top, right, bottom] = piece.edges;
+            for (x, y) in (top..bottom).flat_map(|y| (left..right).map(move |x| (x, y))) {
+                let pixel = &mut expected[(y * 190 + x) as usize];
+                let alpha = f64::from(color.alpha() * piece.coverage);
+                let channels = [color.red(), color.green(), color.blue()];
+                for (value, channel) in pixel.iter_mut().zip(channels) {
+                    *value = *value * (1.0 - alpha) + f64::from(channel) * 255.0 * alpha;
+                }
+            }
+        }
+    };
+    let scale = [2.5; 2];
+    fill(scene.rounded_mask(Some(0), scale), [0, 0, 100, 80], red);
+    fill(scene.rounded_mask(Some(0), scale), [5, 0, 45, 20], white);
+    fill(scene.rounded_mask(Some(1), scale), [10, 10, 100, 80], blue);
+    // 이미지는 콘텐츠 상자에서 잘린다. 들어간 거리가 5.25픽셀이라 영역의 끝이 픽셀 사이에 놓인다.
+    let mut mask = RuntimeRoundedMask::default();
+    let clip = RuntimeRoundedClip::new(rect(44.0, 2.0, 28.0, 28.0), radii(14.0), [2.1; 4], None);
+    mask.push(clip.unwrap(), scale);
+    fill(mask, [115, 10, 175, 70], color([0.0, 1.0, 0.0, 1.0]));
+    let pixels = readback_runtime_scene_samples(&scene, width, height, &samples).unwrap();
+    for ((place, pixel), expected) in samples.iter().zip(&pixels).zip(&expected) {
+        for channel in 0..3 {
+            let difference = (f64::from(pixel[channel]) - expected[channel]).abs();
+            assert!(difference <= 1.5, "{place:?} {pixel:?} {expected:?}");
         }
     }
 }

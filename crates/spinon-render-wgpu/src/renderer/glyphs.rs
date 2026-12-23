@@ -3,7 +3,8 @@ use std::{collections::HashMap, ops::Range, sync::Arc};
 use bytemuck::{Pod, Zeroable};
 use sha2::{Digest, Sha256};
 use spinon_render::{
-    CssClip, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor, snap_text_origin,
+    CssClip, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedMask, RuntimeSrgbColor,
+    snap_text_origin, snap_to_pixel,
 };
 
 use crate::geometry::CssToSurfaceMapping;
@@ -239,6 +240,7 @@ impl RuntimeGlyphRenderer {
             append_text_vertices(
                 &mut geometry.vertices,
                 text,
+                scene.rounded_mask(text.rounded_clip(), mapping.surface_px_per_css().into()),
                 &atlas_data,
                 mapping,
                 self.encode_srgb_color,
@@ -324,6 +326,7 @@ impl RuntimeGlyphRenderer {
 fn append_text_vertices(
     vertices: &mut Vec<GlyphVertex>,
     text: &RuntimeRenderText,
+    mask: RuntimeRoundedMask,
     atlas: &MaskAtlasData,
     mapping: CssToSurfaceMapping,
     encode_srgb_color: bool,
@@ -336,7 +339,7 @@ fn append_text_vertices(
     );
     let origin_x = snap_origin(base_x, scale, scale_x);
     let origin_y = snap_origin(base_y, scale, scale_y);
-    let clip = QuadClip::new(text.clip_css_px(), mapping);
+    let clip = QuadClip::new(text.clip_css_px(), mask, mapping);
     let encode = |channel| {
         if encode_srgb_color {
             srgb_to_linear(channel)
@@ -438,11 +441,12 @@ impl Quad {
 /// 문단의 clip과 화면 안에 보이는 부분만 정점으로 만듭니다.
 struct QuadClip {
     visible: Quad,
+    mask: RuntimeRoundedMask,
     mapping: CssToSurfaceMapping,
 }
 
 impl QuadClip {
-    fn new(clip: CssClip, mapping: CssToSurfaceMapping) -> Self {
+    fn new(clip: CssClip, mask: RuntimeRoundedMask, mapping: CssToSurfaceMapping) -> Self {
         let [left, top, right, bottom] = mapping.snapped_clip_css(clip);
         let visible = Quad {
             left: left.max(0.0),
@@ -450,7 +454,11 @@ impl QuadClip {
             right: right.min(mapping.visible_width_css()),
             bottom: bottom.min(mapping.visible_height_css()),
         };
-        Self { visible, mapping }
+        Self {
+            visible,
+            mask,
+            mapping,
+        }
     }
 
     /// `uv`는 CSS px 좌표에 해당하는 atlas 좌표를 반환합니다.
@@ -470,6 +478,39 @@ impl QuadClip {
         if quad.is_empty() {
             return Ok(());
         }
+        if self.mask.is_empty() {
+            return self.push_visible(vertices, quad, color, &uv);
+        }
+        // 글자와 사각형의 끝은 픽셀에 맞춰져 있다.
+        let (scale_x, scale_y) = self.mapping.surface_px_per_css();
+        let edges = [
+            quad.left * scale_x,
+            quad.top * scale_y,
+            quad.right * scale_x,
+            quad.bottom * scale_y,
+        ];
+        for piece in self.mask.split(edges.map(snap_to_pixel)) {
+            let [left, top, right, bottom] = piece.edges.map(f64::from);
+            let quad = Quad {
+                left: left / scale_x,
+                top: top / scale_y,
+                right: right / scale_x,
+                bottom: bottom / scale_y,
+            };
+            let [red, green, blue, alpha] = color;
+            let color = [red, green, blue, alpha * piece.coverage];
+            self.push_visible(vertices, quad, color, &uv)?;
+        }
+        Ok(())
+    }
+
+    fn push_visible(
+        &self,
+        vertices: &mut Vec<GlyphVertex>,
+        quad: Quad,
+        color: [f32; 4],
+        uv: &impl Fn(f64, f64) -> [f64; 2],
+    ) -> Result<(), String> {
         let vertex = |x: f64, y: f64| -> Result<GlyphVertex, String> {
             let [u, v] = uv(x, y);
             Ok(GlyphVertex {

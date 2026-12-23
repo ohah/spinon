@@ -132,6 +132,7 @@ pub struct RuntimeRenderText {
     glyph_colors: Option<Arc<[RuntimeSrgbColor]>>,
     base_clip_css_px: CssClip,
     clip_css_px: CssClip,
+    rounded_clip: Option<u32>,
     glyphs: Arc<[RuntimeGlyphBitmap]>,
     rects: Arc<[RuntimeTextRect]>,
     /// origin을 기준으로 한 입력 영역
@@ -230,6 +231,7 @@ impl RuntimeRenderText {
             glyph_colors,
             base_clip_css_px: clip_css_px,
             clip_css_px,
+            rounded_clip: None,
             glyphs: glyphs.into(),
             rects: Arc::from([]),
             hit_areas: Arc::from([]),
@@ -266,6 +268,16 @@ impl RuntimeRenderText {
 
     pub const fn clip_css_px(&self) -> CssClip {
         self.clip_css_px
+    }
+
+    /// 글자를 둥글게 자르는 영역의 번호를 정합니다.
+    pub const fn with_rounded_clip(mut self, clip: Option<u32>) -> Self {
+        self.rounded_clip = clip;
+        self
+    }
+
+    pub const fn rounded_clip(&self) -> Option<u32> {
+        self.rounded_clip
     }
 
     pub(super) fn apply_scroll_transform(

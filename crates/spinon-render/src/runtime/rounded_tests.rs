@@ -208,3 +208,47 @@ fn broken_lines_keep_square_corners_on_the_cut_side() {
     assert_eq!(cut(false, true), [0., 2., 3., 0.]);
     assert_eq!(cut(false, false), [0.; 4]);
 }
+
+/// 배율이 2.625인 Chrome에서 안쪽 여백이 있는 원 모양 이미지의 왼쪽 끝 픽셀을 읽었다. 이미지의 색이
+/// 섞인 비율은 차례로 0.09, 0.41, 0.85이다.
+#[test]
+fn clips_can_end_between_pixels() {
+    let frame = CssRect::new(92., 0., 64., 64.).unwrap();
+    let radii = RuntimeCornerRadii::new([[32.; 2]; 4]).unwrap();
+    for (border, padding, left, coverage) in [
+        (7., 3., 256, 0.125),
+        (2., 2.5, 250, 0.4375),
+        (5., 5., 260, 0.875),
+    ] {
+        let inset = border / 2.625 + padding;
+        let clip = RuntimeRoundedClip::new(frame, radii, [inset; 4], None).unwrap();
+        let mut mask = RuntimeRoundedMask::default();
+        mask.push(clip, [2.625; 2]);
+        let pieces = mask.split([242, 84, 300, 85]);
+        assert_eq!(pieces[0].edges, [left, 84, left + 1, 85]);
+        assert!((pieces[0].coverage - coverage).abs() < 0.01, "{pieces:?}");
+        assert_eq!(pieces[1].edges, [left + 1, 84, 300, 85]);
+        assert_eq!(pieces[1].coverage, 1.);
+    }
+}
+
+#[test]
+fn masks_keep_rectangles_whole_away_from_curves() {
+    let frame = CssRect::new(10., 10., 40., 40.).unwrap();
+    let radii = RuntimeCornerRadii::new([[8.; 2], [0.; 2], [0.; 2], [0.; 2]]).unwrap();
+    let clip = RuntimeRoundedClip::new(frame, radii, [2.; 4], None).unwrap();
+    let mut mask = RuntimeRoundedMask::default();
+    mask.push(clip, [1.; 2]);
+    let whole = |edges| {
+        vec![RuntimeMaskedRect {
+            edges,
+            coverage: 1.,
+        }]
+    };
+    // 왼쪽 위 모서리에서 6픽셀 떨어진 곳은 나누지 않는다.
+    assert_eq!(mask.split([18, 12, 60, 60]), whole([18, 12, 48, 48]));
+    assert_eq!(mask.split([0, 18, 60, 60]), whole([12, 18, 48, 48]));
+    assert!(mask.split([0, 0, 12, 60]).is_empty());
+    assert!(mask.split([12, 12, 18, 18]).len() > 6);
+    assert!(RuntimeRoundedClip::new(frame, radii, [-1.; 4], None).is_err());
+}

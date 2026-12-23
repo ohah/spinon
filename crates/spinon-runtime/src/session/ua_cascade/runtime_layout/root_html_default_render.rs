@@ -412,6 +412,7 @@ pub(super) fn attach(
             glyphs,
         )
         .and_then(|text| text.with_rects(rects))
+        .map(|text| text.with_rounded_clip(clips.rounded_contents(owner)))
         .map_err(|error| {
             layout_failure(
                 "root_html_default_render_text_snapshot_failed",

@@ -1,0 +1,249 @@
+{
+  "inputSha256": "3e77ca26b6b4846cdbe60af316f955d8346e2dd224056834d19d66cb531a10fd",
+  "updateSha256": "94da88257d23479b7ffcadce6d44c1a0bbea20c56dfa0fb9324c886ee85a6eee",
+  "fontSha256": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+  "koreanSha256": "9e1d729e7e2b36f9ef439da102f8c134c10aabe46f1c843bf0aca5c043b86f76",
+  "folder": "c22",
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": [
+    360,
+    780,
+    1
+  ],
+  "initial": [
+    {
+      "baselines": [],
+      "box": [
+        16,
+        16,
+        328,
+        168
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        18,
+        18,
+        324,
+        120
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [
+        165
+      ],
+      "box": [
+        18,
+        138,
+        324,
+        44
+      ],
+      "texts": [
+        [
+          34,
+          165,
+          151.047
+        ]
+      ]
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        200,
+        328,
+        64
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        200,
+        64,
+        64
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        200,
+        64,
+        64
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        92,
+        200,
+        64,
+        64
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        92,
+        200,
+        64,
+        64
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        280,
+        328,
+        36
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [
+        303
+      ],
+      "box": [
+        16,
+        280,
+        235.359,
+        36
+      ],
+      "texts": [
+        [
+          32,
+          303,
+          108.172
+        ]
+      ]
+    }
+  ],
+  "changed": [
+    {
+      "baselines": [],
+      "box": [
+        16,
+        16,
+        328,
+        168
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        18,
+        18,
+        324,
+        120
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [
+        165
+      ],
+      "box": [
+        18,
+        138,
+        324,
+        44
+      ],
+      "texts": [
+        [
+          34,
+          165,
+          151.047
+        ]
+      ]
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        200,
+        328,
+        64
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        200,
+        64,
+        64
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        200,
+        64,
+        64
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        92,
+        200,
+        64,
+        64
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        92,
+        200,
+        64,
+        64
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        280,
+        328,
+        36
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [
+        303
+      ],
+      "box": [
+        16,
+        280,
+        235.359,
+        36
+      ],
+      "texts": [
+        [
+          32,
+          303,
+          108.172
+        ]
+      ]
+    }
+  ]
+}

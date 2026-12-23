@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use super::{HostDocumentSnapshot, HostNodeHandle, NodeId, StyleRenderError};
 use spinon_layout::LayoutOutput;
-use spinon_render::{CssAxisClip, CssClip};
+use spinon_render::{CssAxisClip, CssClip, CssRect, RuntimeRoundedClip};
 use spinon_style::{ComputedCssOverflow, ComputedElementStyle, ComputedStyleProfile};
 use spinon_style_to_layout::{StyleLayoutOutput, overflow_applies_to_viewport};
 
@@ -14,6 +14,12 @@ pub struct RootHtmlOverflowClips {
     contents: BTreeMap<NodeId, CssClip>,
     /// 조상이 상자의 배경, 테두리와 이미지를 자르는 범위
     boxes: BTreeMap<NodeId, CssClip>,
+    /// 모서리가 둥근 영역. 바깥 영역이 안쪽 영역보다 앞에 있다.
+    rounded: Vec<RuntimeRoundedClip>,
+    /// 상자 자신까지 포함해 내용을 자르는 둥근 영역의 번호
+    rounded_contents: BTreeMap<NodeId, u32>,
+    /// 조상이 상자를 자르는 둥근 영역의 번호
+    rounded_boxes: BTreeMap<NodeId, u32>,
 }
 
 impl RootHtmlOverflowClips {
@@ -43,8 +49,8 @@ impl RootHtmlOverflowClips {
         };
         let root_style = style_of(root.id())?;
         let mut clips = Self::default();
-        let mut pending = vec![(root, CssClip::unconstrained())];
-        while let Some((handle, outer)) = pending.pop() {
+        let mut pending = vec![(root, CssClip::unconstrained(), None)];
+        while let Some((handle, outer, outer_rounded)) = pending.pop() {
             let node = handle.id();
             let style = style_of(node)?;
             let display = style.properties.get("display").map(String::as_str);
@@ -52,21 +58,35 @@ impl RootHtmlOverflowClips {
                 continue;
             }
             let mut inner = outer;
+            let mut inner_rounded = outer_rounded;
+            if let Some(clip) = outer_rounded {
+                clips.rounded_boxes.insert(node, clip);
+            }
             if matches!(display, Some("block" | "flex" | "grid")) {
                 clips.boxes.insert(node, outer);
                 let own = own_clip(node, style, layout)?;
                 if !overflow_applies_to_viewport(document, root, root_style, node) {
                     inner = outer.intersect(own);
+                    let clip = rounded_clip(node, style, own, layout, outer_rounded)?;
+                    if let Some(clip) = clip {
+                        let index = u32::try_from(clips.rounded.len());
+                        inner_rounded =
+                            Some(index.map_err(|_| StyleRenderError::PaintOrderOverflow)?);
+                        clips.rounded.push(clip);
+                    }
                 }
             }
             clips.contents.insert(node, inner);
+            if let Some(clip) = inner_rounded {
+                clips.rounded_contents.insert(node, clip);
+            }
             pending.extend(
                 document
                     .children(handle)
                     .into_iter()
                     .flatten()
                     .filter(|child| styles.contains_key(&child.id()))
-                    .map(|child| (child, inner)),
+                    .map(|child| (child, inner, inner_rounded)),
             );
         }
         Ok(clips)
@@ -80,6 +100,45 @@ impl RootHtmlOverflowClips {
     pub fn contents(&self, owner: NodeId) -> CssClip {
         self.contents.get(&owner).copied().unwrap_or_default()
     }
+
+    pub(super) fn rounded_boxes(&self, node: NodeId) -> Option<u32> {
+        self.rounded_boxes.get(&node).copied()
+    }
+
+    /// 요소가 직접 가진 글자를 둥글게 자르는 영역의 번호입니다.
+    pub fn rounded_contents(&self, owner: NodeId) -> Option<u32> {
+        self.rounded_contents.get(&owner).copied()
+    }
+
+    pub(super) fn into_rounded(self) -> Vec<RuntimeRoundedClip> {
+        self.rounded
+    }
+}
+
+/// 둥근 상자가 내용을 자르는 영역입니다. 모서리가 각지면 없습니다.
+fn rounded_clip(
+    node: NodeId,
+    style: &ComputedElementStyle,
+    own: CssClip,
+    layout: &LayoutOutput,
+    parent: Option<u32>,
+) -> Result<Option<RuntimeRoundedClip>, StyleRenderError> {
+    if own == CssClip::unconstrained() {
+        return Ok(None);
+    }
+    let (Some(frame), Some(edges)) = (layout.frames.get(&node), layout.used_box_edges.get(&node))
+    else {
+        return Err(StyleRenderError::MissingLayoutFrame(node));
+    };
+    let frame = CssRect::new(frame.x, frame.y, frame.width, frame.height)
+        .map_err(|_| StyleRenderError::InvalidFrame(node))?;
+    let radii = super::border::corner_radii(style, frame)?;
+    if radii.is_zero() {
+        return Ok(None);
+    }
+    let border = edges.border;
+    let insets = [border.top, border.right, border.bottom, border.left];
+    Ok(Some(RuntimeRoundedClip::new(frame, radii, insets, parent)?))
 }
 
 /// 요소의 `overflow`가 정한 안쪽 여백 상자입니다. `visible`인 축은 제한하지 않습니다.

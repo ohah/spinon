@@ -1,0 +1,70 @@
+C22.3 · 둥글게 자르기
+기준 커밋 d5dd3c50c
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+260 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 136, 58, 3, 2, 3, 4, 313, 116개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+739 passed; 6 failed; 2 ignored
+실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 938
+ℹ pass 933
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+자른 상자 210개 · 모두 기준 안에 있음
+자르는 상자 둘레의 점 2,304개 · 모두 같음
+배율 2.625에서 영역의 끝이 픽셀 사이에 놓인 이미지 · 덮인 넓이가 같음
+Android 화면 · 글자와 곡선을 뺀 모든 픽셀의 채널 차이 3 이하
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과
+안쪽 상자의 반지름을 줄이지 않음 · 픽셀, 점 검사 실패
+바깥 영역을 무시함 · 픽셀 검사 실패
+바깥 영역을 잇지 않음 · 픽셀 검사 실패
+글자를 둥글게 자르지 않음 · 픽셀 검사 실패
+상자를 둥글게 자르지 않음 · 픽셀, 점 검사 실패
+자르는 상자의 배경도 안쪽에서 자름 · 픽셀, 점 검사 실패
+overflow가 없어도 자름 · 픽셀 검사 실패
+둥글게 잘린 자리에서도 자식이 입력을 받음 · 점 검사 실패
+곡선이 끝나는 줄을 곧은 부분과 합침 · 픽셀 검사 실패
+오른쪽 모서리를 왼쪽으로 봄 · 픽셀 검사 실패
+영역의 끝을 픽셀에 맞춤 · 소수 자리 검사 실패
+상자의 가장자리를 비치게 하지 않음 · GPU 검사 실패
+글자의 가장자리를 비치게 하지 않음 · GPU 검사 실패
+그림의 가장자리를 비치게 하지 않음 · GPU 검사 실패
+이미지를 테두리 상자에서 자름 · GPU 검사 실패
+이미지의 원본 좌표를 조각마다 새로 구함 · GPU, 이미지 검사 실패
+실험 코드는 되돌렸다.
+
+별도 사본에 주입한 오류와 root-html-rounded-clip.test.mjs의 결과
+원본 · 통과 4, 실패 0
+변경 전 Android 화면 재사용 · 실패 1
+다른 문서의 화면 · 실패 1
+Android 좌표 원점 변경 · 실패 1
+렌더 트리 버전 불일치 · 실패 1
+변경 뒤 기준에서 상자 하나를 뺌 · 실패 1
+상자와 점의 기준에서 조건 하나를 다른 조건으로 바꿈 · 각각 실패 1
+상자와 점의 기준에서 조건 하나 삭제 · 각각 실패 1
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, Android 앱은 상자 3개 제출
+iOS 앱은 빌드했지만 시뮬레이터가 실행 요청에 답하지 않아 화면을 확인하지 못함
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

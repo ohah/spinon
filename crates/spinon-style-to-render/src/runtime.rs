@@ -129,7 +129,8 @@ pub fn build_runtime_render_snapshot(
                 .map_err(|_| StyleRenderError::InvalidFrame(node_id))?;
             boxes.push(
                 RuntimeRenderBox::anonymous_text(node_id, owner, rect, paint_order)
-                    .with_clip(clips.contents(owner)),
+                    .with_clip(clips.contents(owner))
+                    .with_rounded_clip(clips.rounded_contents(owner)),
             );
             continue;
         }
@@ -164,7 +165,8 @@ pub fn build_runtime_render_snapshot(
             paint => computed_paint_to_runtime(paint)?,
         };
         let mut render_box = RuntimeRenderBox::new(node_id, frame_css_px, paint, paint_order)
-            .with_clip(clips.boxes(node_id));
+            .with_clip(clips.boxes(node_id))
+            .with_rounded_clip(clips.rounded_boxes(node_id));
         if let Some(border) = border::for_box(styles.profile, style)? {
             render_box = render_box.with_border(border);
         }
@@ -193,7 +195,8 @@ pub fn build_runtime_render_snapshot(
         current.revision.environment(),
     )
     .with_intrinsic_size_revision(current.revision.intrinsic_size());
-    let mut snapshot = RuntimeRenderSnapshot::new(key, viewport_css_px, boxes)?;
+    let mut snapshot = RuntimeRenderSnapshot::new(key, viewport_css_px, boxes)?
+        .with_rounded_clips(clips.into_rounded())?;
     if let Some(background) = page_background {
         snapshot = snapshot.with_page_background(background.color_rgba);
     }
