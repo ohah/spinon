@@ -14,6 +14,8 @@ mod color_schemes;
 mod colors;
 #[path = "flex_tests/container_size.rs"]
 mod container_size;
+#[path = "flex_tests/dashed_borders.rs"]
+mod dashed_borders;
 #[path = "flex_tests/grid.rs"]
 mod grid;
 #[path = "flex_tests/grid_auto_width.rs"]

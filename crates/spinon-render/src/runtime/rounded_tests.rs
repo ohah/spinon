@@ -24,7 +24,7 @@ fn scene(item: RuntimeRenderBox) -> RuntimeRenderSnapshot {
 }
 
 /// `border-radius`의 값을 상자의 크기에 맞춰 px로 바꾼다.
-fn radii(value: &str, size: [f32; 2]) -> RuntimeCornerRadii {
+pub(crate) fn radii(value: &str, size: [f32; 2]) -> RuntimeCornerRadii {
     let axis = |list: &str, length: f32| {
         let values: Vec<f32> = list
             .split_whitespace()

@@ -484,6 +484,8 @@ pub enum ComputedBorderStyle {
     Ridge,
     Inset,
     Outset,
+    Dashed,
+    Dotted,
 }
 
 impl ComputedBorderStyle {

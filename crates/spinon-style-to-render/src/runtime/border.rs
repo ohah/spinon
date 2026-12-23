@@ -97,6 +97,8 @@ fn runtime_border(style: &ComputedElementStyle) -> Result<RuntimeBorder, StyleRe
             ComputedBorderStyle::Ridge => RuntimeBorderStyle::Ridge,
             ComputedBorderStyle::Inset => RuntimeBorderStyle::Inset,
             ComputedBorderStyle::Outset => RuntimeBorderStyle::Outset,
+            ComputedBorderStyle::Dashed => RuntimeBorderStyle::Dashed,
+            ComputedBorderStyle::Dotted => RuntimeBorderStyle::Dotted,
         }))
     };
     let [top, right, bottom, left] = paint.styles;

@@ -8,6 +8,7 @@ use spinon_core::{
 use super::{CssRect, CssSize};
 
 mod border;
+mod dashes;
 mod error;
 mod image;
 mod paint;

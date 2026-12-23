@@ -990,7 +990,9 @@ pub(super) fn computed_root_html_border_paint(
             BorderStyle::Ridge => Some(ComputedBorderStyle::Ridge),
             BorderStyle::Inset => Some(ComputedBorderStyle::Inset),
             BorderStyle::Outset => Some(ComputedBorderStyle::Outset),
-            _ => None,
+            BorderStyle::Dashed => Some(ComputedBorderStyle::Dashed),
+            BorderStyle::Dotted => Some(ComputedBorderStyle::Dotted),
+            BorderStyle::None | BorderStyle::Hidden => None,
         },
     )
 }

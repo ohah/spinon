@@ -165,9 +165,8 @@ fn image_edges_keep_the_box_when_only_the_content_disappears() {
 #[test]
 fn image_edges_reject_unsupported_borders_without_publishing_the_sibling() {
     for style in [
-        "border-style:dotted",
-        "border-style:dashed",
         "border-image-repeat:round",
+        "border-image:linear-gradient(red, blue) 1",
     ] {
         let layout = render(&HTML.replace(".scaled {", &format!(".scaled {{ {style};")));
         assert_eq!(layout.state, crate::RuntimeLayoutState::Failed, "{style}");

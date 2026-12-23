@@ -1,4 +1,7 @@
+use std::sync::Arc;
+
 use super::border::{Side, Stripe};
+use super::dashes::{Dashes, Track};
 use super::{
     CssRect, RuntimeBorder, RuntimeBorderStyle, RuntimePixelRect, RuntimeRenderError,
     RuntimeSrgbColor, snap_to_pixel,
@@ -254,7 +257,7 @@ impl Depth {
 }
 
 /// 한 변에서 같은 색으로 이어지는 띠입니다.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 struct Band {
     from: Depth,
     to: Depth,
@@ -288,8 +291,23 @@ pub fn rounded_pixel_rects(
             });
         }
     };
+    let row = |row: i32| [row, row + 1];
+    if shape.has_dashes() {
+        // 점선은 줄마다 모양이 다르다. 똑같이 이어지는 줄만 합친다.
+        let mut start = 0;
+        let mut runs = shape.runs(row(0), LINES);
+        for next in 1..height {
+            let next_runs = shape.runs(row(next), LINES);
+            if next_runs != runs {
+                add([start, next], &runs);
+                (start, runs) = (next, next_runs);
+            }
+        }
+        add([start, height], &runs);
+        return rects;
+    }
     let (above, below) = shape.corner_rows();
-    let rows = |rows: std::ops::Range<i32>| rows.map(|row| [row, row + 1]);
+    let rows = |rows: std::ops::Range<i32>| rows.map(row);
     for row in rows(0..above) {
         add(row, &shape.runs(row, LINES));
     }
@@ -303,7 +321,7 @@ pub fn rounded_pixel_rects(
 }
 
 /// 한 줄에서 색이 같은 구간입니다.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 struct Run {
     from: i32,
     to: i32,
@@ -321,6 +339,14 @@ struct Shape {
     background: Option<RuntimeSrgbColor>,
     /// 네 변의 색이 같으면 모서리에서 변을 나누지 않는다.
     is_uniform: bool,
+    /// 점선인 변이 칠하는 자리. 곡선을 따라 똑같이 이어지는 변은 하나만 둔다.
+    dashes: [Option<Dashes>; 4],
+    /// 변마다 `dashes`에서 쓰는 번호
+    dash_index: [usize; 4],
+    /// 안쪽 모서리까지 둥근 변
+    is_bent: [bool; 4],
+    /// 모서리에서 나누지 않고 겹쳐 그리는 두 변. 앞의 변은 곧은 점선이다.
+    overlaps: [[bool; 4]; 4],
 }
 
 impl Shape {
@@ -361,14 +387,72 @@ impl Shape {
         };
         let first = visible.next().and_then(|(bands, _)| plain(bands));
         let is_uniform = first.is_some() && visible.all(|(bands, _)| plain(bands) == first);
+        // Chrome처럼 안쪽 모서리까지 둥근 변만 곡선을 따라 점선을 긋는다.
+        let is_bent = [[0, 1], [1, 2], [2, 3], [3, 0]].map(|corners| {
+            corners.iter().any(|&corner| {
+                let [across, down] = outer.radii[corner];
+                let [left_or_right, top_or_bottom] =
+                    [[3, 0], [1, 0], [1, 2], [3, 2]][corner].map(|side| f64::from(widths[side]));
+                across > 0.0 && (across > left_or_right || down > top_or_bottom)
+            })
+        });
+        let stroke = |index: usize| {
+            let next = widths[(index + 1) % 4].max(widths[(index + 3) % 4]);
+            widths[index].max(next)
+        };
+        let mut track = None;
+        let mut dashes = [0, 1, 2, 3].map(|index| {
+            let style = sides[index].dash_style()?;
+            bands[index][0]?;
+            if !is_bent[index] {
+                return Some(Dashes::straight(style, index, widths[index], size));
+            }
+            let track = track.get_or_insert_with(|| {
+                Arc::new(Track::new(
+                    outer.inset(widths.map(|width| f64::from(width / 2))),
+                ))
+            });
+            Some(Dashes::along(style, widths[index], stroke(index), track))
+        });
+        let has_dashes = dashes.each_ref().map(Option::is_some);
+        let dash_index = [0, 1, 2, 3].map(|index| {
+            let is_same = |other: &usize| {
+                is_bent[index]
+                    && is_bent[*other]
+                    && has_dashes[*other]
+                    && sides[index].style() == sides[*other].style()
+                    && widths[index] == widths[*other]
+                    && stroke(index) == stroke(*other)
+            };
+            (0..index).find(is_same).unwrap_or(index)
+        });
+        for (index, dashes) in dashes.iter_mut().enumerate() {
+            if dash_index[index] != index {
+                *dashes = None;
+            }
+        }
+        let overlaps = [0, 1, 2, 3].map(|a| {
+            [0, 1, 2, 3].map(|b| {
+                let is_same = sides[a].style() == sides[b].style() && bands[a][0] == bands[b][0];
+                a != b && has_dashes[a] && !is_bent[a] && is_same
+            })
+        });
         Self {
             size,
             widths,
             bands,
             levels,
             background,
-            is_uniform,
+            is_uniform: is_uniform && dashes.iter().all(Option::is_none),
+            dashes,
+            dash_index,
+            is_bent,
+            overlaps,
         }
+    }
+
+    fn has_dashes(&self) -> bool {
+        self.dashes.iter().any(Option::is_some)
     }
 
     /// 줄마다 따로 계산할 위쪽의 끝과 아래쪽의 시작입니다.
@@ -430,11 +514,47 @@ impl Shape {
         }
     }
 
+    /// 점선이 지나는 점의 색입니다. `side`는 점이 속한 변입니다.
+    fn dash_color_at(
+        &self,
+        point: [f64; 2],
+        side: usize,
+        dashes: &[Option<Dashes>; 4],
+    ) -> Option<RuntimeSrgbColor> {
+        let [width, height] = self.size.map(f64::from);
+        let depths = [point[1], width - point[0], height - point[1], point[0]];
+        let is_covered = |index: usize| {
+            let is_in_band = self.is_bent[index] || depths[index] < f64::from(self.widths[index]);
+            let dashes = dashes[self.dash_index[index]].as_ref();
+            is_in_band && dashes.is_some_and(|dashes| dashes.covers(point))
+        };
+        let mut covering = (0..4)
+            .filter(|index| *index == side || self.overlaps[*index][side])
+            .filter(|index| is_covered(*index));
+        covering
+            .next()
+            .and_then(|index| self.bands[index][0])
+            .map(|band| band.color)
+    }
+
     /// `rows`에 있는 줄을 `lines`개의 가로선으로 나눠 픽셀마다 색을 섞습니다.
     fn runs(&self, rows: [i32; 2], lines: usize) -> Vec<Run> {
         let mut cover = Cover::default();
         let mut at = Vec::new();
         let height = f64::from(rows[1] - rows[0]);
+        let near = |dashes: &Option<Dashes>| {
+            let dashes = dashes.as_ref()?;
+            Some(dashes.near_row(f64::from(rows[0])))
+        };
+        let dashes = self.dashes.each_ref().map(near);
+        let (above, below) = self.corner_rows();
+        let is_level = above <= rows[0]
+            && rows[1] <= below
+            && dashes
+                .iter()
+                .flatten()
+                .all(|dashes| dashes.is_level(f64::from(rows[0])));
+        let lines = if is_level { 1 } else { lines };
         for line in 0..lines {
             let y = f64::from(rows[0]) + (line as f64 + 0.5) / lines as f64 * height;
             let spans = self.levels.map(|level| level.span(y));
@@ -446,12 +566,18 @@ impl Shape {
             if !self.is_uniform {
                 self.add_side_boundaries(y, &mut at);
             }
+            for dashes in dashes.iter().flatten() {
+                dashes.add_boundaries(y, &mut at);
+            }
             at.retain(|x| (start..=end).contains(x));
             at.sort_by(f64::total_cmp);
             for pair in at.windows(2) {
                 let [from, to] = [pair[0], pair[1]];
                 if from < to {
-                    cover.add([from, to], self.color_at([(from + to) / 2.0, y], &spans));
+                    cover.add(
+                        [from, to],
+                        self.color_at([(from + to) / 2.0, y], &spans, &dashes),
+                    );
                 }
             }
         }
@@ -459,7 +585,12 @@ impl Shape {
     }
 
     /// 상자 안에 있는 점의 색입니다. 테두리는 배경 위에 섞습니다.
-    fn color_at(&self, point: [f64; 2], spans: &[Option<[f64; 2]>; 5]) -> Option<RuntimeSrgbColor> {
+    fn color_at(
+        &self,
+        point: [f64; 2],
+        spans: &[Option<[f64; 2]>; 5],
+        dashes: &[Option<Dashes>; 4],
+    ) -> Option<RuntimeSrgbColor> {
         let is_inside = |depth: Depth| {
             let span = spans[depth as usize];
             span.is_some_and(|[from, to]| from <= point[0] && point[0] <= to)
@@ -471,9 +602,19 @@ impl Shape {
             true => self.widths.iter().position(|width| *width > 0).unwrap_or(0),
             false => self.side_at(point),
         };
-        let bands = self.bands[side].iter().flatten();
-        let band = bands.filter(|band| is_inside(band.from) && !is_inside(band.to));
-        match (band.map(|band| band.color).next(), self.background) {
+        let border = match dashes.iter().any(Option::is_some) {
+            true => self.dash_color_at(point, side, dashes),
+            false => None,
+        };
+        let border = border.or_else(|| {
+            let bands = self.bands[side].iter().flatten();
+            let mut bands = bands.filter(|band| is_inside(band.from) && !is_inside(band.to));
+            let band = bands
+                .next()
+                .filter(|_| dashes[self.dash_index[side]].is_none());
+            band.map(|band| band.color)
+        });
+        match (border, self.background) {
             (Some(color), Some(background)) => Some(over(color, background)),
             (color, background) => color.or(background),
         }
@@ -780,4 +921,4 @@ impl Cover {
 
 #[cfg(test)]
 #[path = "rounded_tests.rs"]
-mod tests;
+pub(super) mod tests;

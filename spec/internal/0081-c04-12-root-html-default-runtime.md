@@ -518,14 +518,17 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 | `double` | 너비를 셋으로 나눠 바깥과 안쪽에 두 줄을 긋는다. 3픽셀보다 좁으면 `solid`와 같다 |
 | `inset`, `outset` | `inset`은 위와 왼쪽을, `outset`은 아래와 오른쪽을 어둡게 칠하고 반대쪽을 밝게 칠한다 |
 | `groove`, `ridge` | 너비의 바깥 절반과 안쪽 절반을 각각 `inset`과 `outset`, 또는 그 반대로 칠한다. 1픽셀이면 `solid`와 같다 |
+| `dashed` | 너비의 두 배인 선분을 너비만큼 띄워 놓는다. 3픽셀보다 좁으면 세 배와 두 배가 된다 |
+| `dotted` | 너비만 한 둥근 점을 너비만큼 띄워 놓는다. 3픽셀 이하이면 네모난 점이다 |
 
 - 너비는 기기의 픽셀 단위로 내림하고 적어도 1픽셀을 둔다. 배율이 2.625인 Android에서 `1px`은 2픽셀, `12px`은 31픽셀이다. 배치에도 내린 너비를 쓴다. 상자의 끝은 가장 가까운 픽셀 경계로 옮기고 반 픽셀은 오른쪽과 아래로 옮긴다. 그림과 잘린 글자의 끝도 같다.
 - [색](#색)은 배경과 같은 범위를 받는다. 반투명한 변 밑으로 상자의 배경이 비친다. 대각선이 지나는 픽셀은 두 변의 색을 넓이만큼 섞는다.
 - 색을 정하지 않으면 `color`를 쓴다. `inset`, `outset`, `groove`, `ridge`는 Chrome처럼 `#9a9a9a`와 `#eeeeee`를 쓴다. `hr`은 이 색의 `1px inset` 테두리로 그린다.
 - `none`과 `hidden`의 너비는 0이다. 투명한 변도 자리를 차지한다. 직접 문단은 테두리와 안쪽 여백의 안에서 시작한다.
-- `dotted`, `dashed`, `border-image`는 지원하지 않는다. 이런 테두리가 보이면 새 장면을 게시하지 않는다.
+- 점선은 변이 점이나 선분으로 시작해 끝나도록 간격을 조정한다. 안쪽 모서리까지 둥글면 곡선을 따라 한 바퀴 이어진다. 맞닿은 두 변의 모양과 색이 같으면 모서리에서 자르지 않는다.
+- `border-image`는 지원하지 않는다. 쓰면 새 장면을 게시하지 않는다.
 
-[상자 1,124개와 기기의 화면](evidence/root-html-border-shapes/README.md)에서 테두리의 픽셀을 Chrome과 비교했다. [처음 만든 단색 실선](evidence/root-html-block-borders/README.md)의 기록도 남아 있다.
+[상자 1,124개와 기기의 화면](evidence/root-html-border-shapes/README.md)에서 테두리의 픽셀을, [상자 540개와 문서 50가지](evidence/root-html-dashed-borders/README.md)에서 점선의 픽셀을 Chrome과 비교했다. [처음 만든 단색 실선](evidence/root-html-block-borders/README.md)의 기록도 남아 있다.
 
 ### 둥근 모서리
 

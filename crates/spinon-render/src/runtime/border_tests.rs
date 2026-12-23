@@ -46,6 +46,8 @@ pub(crate) fn border(sides: &Value) -> RuntimeBorder {
             "ridge" => RuntimeBorderStyle::Ridge,
             "inset" => RuntimeBorderStyle::Inset,
             "outset" => RuntimeBorderStyle::Outset,
+            "dashed" => RuntimeBorderStyle::Dashed,
+            "dotted" => RuntimeBorderStyle::Dotted,
             other => panic!("{other}"),
         };
         let width = side["width"].as_f64().unwrap() as f32;

@@ -33,7 +33,7 @@ fn difference(a: [f64; 3], b: [f64; 3]) -> f64 {
 
 #[test]
 fn every_radius_syntax_rounds_the_same_corners_as_chrome() {
-    compare_pixels(REFERENCE, 180);
+    compare_pixels(REFERENCE, 180, [115., 9.5]);
 }
 
 #[test]
@@ -42,11 +42,12 @@ fn rounded_boxes_clip_children_text_and_images_like_chrome() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/fixtures/css/references/rounded-clip-pixels.json"
     ));
-    compare_pixels(reference, 210);
+    compare_pixels(reference, 210, [115., 9.5]);
 }
 
-/// 칸마다 요소 하나를 놓은 문서의 장면을 칠해 Chrome의 픽셀과 비교한다.
-fn compare_pixels(reference: &str, count: usize) {
+/// 칸마다 요소 하나를 놓은 문서의 장면을 칠해 Chrome의 픽셀과 비교한다. `largest`와 `average`는 색이
+/// 섞인 픽셀에서 허용하는 차이다.
+pub(super) fn compare_pixels(reference: &str, count: usize, [largest, average]: [f64; 2]) {
     let reference: Value = serde_json::from_str(reference).unwrap();
     let [width, height] = [0, 1].map(|index| reference["cell"][index].as_i64().unwrap() as i32);
     let cases = reference["cases"].as_array().unwrap();
@@ -84,14 +85,14 @@ fn compare_pixels(reference: &str, count: usize) {
                 if is_flat {
                     assert!(off < 2.01, "{label} {x},{y} {actual:?} {expected:?}");
                 } else {
-                    assert!(off < 115., "{label} {x},{y} {actual:?} {expected:?}");
+                    assert!(off < largest, "{label} {x},{y} {actual:?} {expected:?}");
                     count += 1;
                     sum += off;
                 }
             }
         }
         assert!(
-            sum < 9.5 * f64::from(count),
+            sum < average * f64::from(count),
             "{label} {}",
             sum / f64::from(count)
         );

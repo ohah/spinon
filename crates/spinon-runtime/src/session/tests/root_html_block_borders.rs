@@ -110,9 +110,8 @@ fn paragraph_starts_inside_the_border_and_padding() {
 #[test]
 fn unsupported_borders_do_not_publish_a_partial_scene() {
     for rejected in [
-        "4px dashed red",
-        "4px dotted red",
         "4px solid red;border-image-repeat:round",
+        "4px dashed red;border-image:linear-gradient(red, blue) 1",
     ] {
         let snapshot = layout(&SOURCE.replace("4px solid #244878", rejected));
         assert_eq!(snapshot.state, RuntimeLayoutState::Failed, "{rejected}");

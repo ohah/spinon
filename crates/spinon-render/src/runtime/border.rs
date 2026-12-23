@@ -1,3 +1,4 @@
+use super::dashes::DashStyle;
 use super::{RuntimePaint, RuntimeRenderError, RuntimeSrgbColor};
 
 /// 테두리의 모양입니다. 너비가 0인 변에는 의미가 없습니다.
@@ -10,6 +11,8 @@ pub enum RuntimeBorderStyle {
     Ridge,
     Inset,
     Outset,
+    Dashed,
+    Dotted,
 }
 
 /// 한 물리 방향 테두리 변의 너비와 모양, 색입니다.
@@ -55,6 +58,14 @@ impl RuntimeBorderSide {
 
     pub const fn style(self) -> RuntimeBorderStyle {
         self.style
+    }
+
+    pub(super) const fn dash_style(self) -> Option<DashStyle> {
+        match self.style {
+            RuntimeBorderStyle::Dashed => Some(DashStyle::Dashed),
+            RuntimeBorderStyle::Dotted => Some(DashStyle::Dotted),
+            _ => None,
+        }
     }
 }
 
@@ -132,6 +143,15 @@ impl RuntimeBorder {
         [top, right, bottom, left]
     }
 
+    fn has_dashes(self) -> bool {
+        let sides = [self.top, self.right, self.bottom, self.left];
+        let is_visible = |side: &RuntimeBorderSide| {
+            side.width_css_px > 0.0 && side.paint.color().is_some_and(|color| color.alpha() > 0.0)
+        };
+        let mut visible = sides.iter().filter(|side| is_visible(side));
+        visible.any(|side| side.dash_style().is_some())
+    }
+
     /// 테두리를 기기 픽셀에 맞춘 사각형으로 나눕니다. 사각형은 서로 겹치지 않습니다.
     ///
     /// `outer`는 픽셀에 맞춘 테두리 상자의 왼쪽, 위, 오른쪽, 아래 끝이고 `scale`은 CSS 1px이
@@ -143,6 +163,9 @@ impl RuntimeBorder {
         let (width, height) = (right.saturating_sub(left), bottom.saturating_sub(top));
         if width <= 0 || height <= 0 {
             return rects;
+        }
+        if self.has_dashes() {
+            return super::rounded_pixel_rects(None, self, Default::default(), outer, scale);
         }
         let [top_width, right_width, bottom_width, left_width] =
             self.pixel_widths([width, height], scale);
