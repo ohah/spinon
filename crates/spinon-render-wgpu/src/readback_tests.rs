@@ -8,9 +8,9 @@ use spinon_render::{
     rounded_pixel_rects,
 };
 use spinon_render::{
-    CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeGlyphBitmap,
-    RuntimePaint, RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot,
-    RuntimeRenderText, RuntimeSrgbColor, RuntimeTextRect,
+    CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeBoxShadow,
+    RuntimeGlyphBitmap, RuntimePaint, RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderKey,
+    RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor, RuntimeTextRect,
 };
 use std::sync::Arc;
 
@@ -751,4 +751,110 @@ fn wgpu_readback_clips_boxes_glyphs_and_images_to_rounded_regions() {
             assert!(difference <= 1.5, "{place:?} {pixel:?} {expected:?}");
         }
     }
+}
+
+/// 셰이더로 적분한 그림자가 장면에서 구한 값과 같은지 픽셀마다 확인한다.
+#[test]
+fn wgpu_readback_draws_shadows_between_layers() {
+    let document = HostDocument::new().unwrap().snapshot();
+    let key = RuntimeRenderKey::new(
+        document.generation(),
+        document.document_revision(),
+        document.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    );
+    let color = |[red, green, blue, alpha]: [f32; 4]| {
+        RuntimeSrgbColor::new(red, green, blue, alpha).unwrap()
+    };
+    let shadow = |offset, blur, spread, channels, is_inset| {
+        let shadow = RuntimeBoxShadow::new(offset, blur, spread, color(channels)).unwrap();
+        shadow.with_inset(is_inset)
+    };
+    let shadows = vec![
+        shadow([0.0, 0.0], 0.0, 3.0, [1.0, 0.0, 0.0, 0.8], false),
+        shadow([4.0, 6.0], 12.0, 2.0, [1.0, 1.0, 1.0, 0.9], false),
+        shadow([2.0, 3.0], 8.0, 1.0, [0.0, 0.0, 1.0, 0.9], true),
+        shadow([-3.0, 0.0], 0.0, 0.0, [0.0, 1.0, 0.0, 0.5], true),
+        shadow([0.0, 2.0], 5.0, -2.0, [1.0, 0.5, 0.0, 1.0], false),
+    ];
+    let side = RuntimeBorderSide::new(2.0, RuntimePaint::Color(color([0.2, 0.2, 0.2, 1.0])));
+    let side = side.unwrap();
+    let radii = [[14.0, 14.0], [6.0, 20.0], [0.0, 0.0], [30.0, 8.0]];
+    let node = |id| NodeId::new(id).unwrap();
+    let boxes = vec![
+        RuntimeRenderBox::new(
+            node(1),
+            CssRect::new(16.0, 14.0, 44.0, 30.0).unwrap(),
+            RuntimePaint::Color(color([0.9, 0.8, 0.1, 1.0])),
+            0,
+        )
+        .with_border(RuntimeBorder::new(side, side, side, side))
+        .with_shadows(0..4),
+        RuntimeRenderBox::new(
+            node(2),
+            CssRect::new(80.0, 16.0, 50.0, 28.0).unwrap(),
+            RuntimePaint::None,
+            1,
+        )
+        .with_corner_radii(RuntimeCornerRadii::new(radii).unwrap())
+        .with_shadows(1..5),
+    ];
+    let scene = RuntimeRenderSnapshot::new(key, CssSize::new(144.0, 60.0).unwrap(), boxes)
+        .unwrap()
+        .with_box_shadows(shadows)
+        .unwrap()
+        .with_page_scale_transform(2.5, 1.0)
+        .unwrap();
+    let [width, height] = [360_u32, 150];
+    let samples: Vec<_> = (0..height)
+        .flat_map(|y| (0..width).map(move |x| (x, y)))
+        .collect();
+    let mut expected = vec![[0.0_f64; 3]; samples.len()];
+    let mut blend = |[x, y]: [i32; 2], color: RuntimeSrgbColor, share: f64| {
+        let pixel = &mut expected[(y * 360 + x) as usize];
+        let alpha = f64::from(color.alpha()) * share;
+        let channels = [color.red(), color.green(), color.blue()];
+        for (value, channel) in pixel.iter_mut().zip(channels) {
+            // 화면은 그릴 때마다 8비트로 반올림한다.
+            *value = (*value * (1.0 - alpha) + f64::from(channel) * 255.0 * alpha).round();
+        }
+    };
+    let inside = |[left, top, right, bottom]: [i32; 4]| {
+        (top..bottom).flat_map(move |y| (left..right).map(move |x| [x, y]))
+    };
+    let (bounds, scale) = ([0, 0, 360, 150], [2.5; 2]);
+    for (item, outer) in scene
+        .boxes()
+        .iter()
+        .zip([[40, 35, 150, 110], [200, 40, 325, 110]])
+    {
+        for is_inset in [false, true] {
+            if is_inset && let Some(color) = item.paint().color() {
+                inside(outer).for_each(|at| blend(at, color, 1.0));
+            }
+            for paint in scene.shadow_paints(item, outer, bounds, scale, is_inset) {
+                for piece in &paint.rects {
+                    for at in inside(piece.edges) {
+                        let center = at.map(|axis| f64::from(axis) + 0.5);
+                        let blur = paint.blur.map_or(1.0, |blur| blur.coverage_at(center));
+                        blend(at, paint.color, f64::from(piece.coverage) * blur);
+                    }
+                }
+            }
+        }
+        for rect in item.border().pixel_rects(outer, scale) {
+            inside(rect.edges).for_each(|at| blend(at, rect.color, 1.0));
+        }
+    }
+    let pixels = readback_runtime_scene_samples(&scene, width, height, &samples).unwrap();
+    let mut shades = std::collections::BTreeSet::new();
+    for ((place, pixel), expected) in samples.iter().zip(&pixels).zip(&expected) {
+        for channel in 0..3 {
+            let difference = (f64::from(pixel[channel]) - expected[channel]).abs();
+            assert!(difference < 2.01, "{place:?} {pixel:?} {expected:?}");
+        }
+        shades.insert(*pixel);
+    }
+    assert!(shades.len() > 500, "{}", shades.len());
 }

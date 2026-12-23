@@ -575,6 +575,8 @@ pub struct ComputedElementStyle {
     pub layout_border_paint: Option<ComputedBorderPaint>,
     /// 기본 HTML에서 하나라도 둥근 모서리가 있는 요소에만 설정하는 `border-radius` 값입니다.
     pub corner_radii: Option<crate::ComputedCornerRadii>,
+    /// 기본 HTML에서만 설정하는 `box-shadow` 값입니다. 위에 있는 것부터 놓습니다.
+    pub box_shadows: Vec<crate::ComputedBoxShadow>,
     /// Stylo가 reify한 layout 계산식입니다. 문자열이 아니라 Typed OM 트리에서 복사했습니다.
     pub layout_math_values: BTreeMap<String, ComputedCssMath>,
     /// S04 paint profile에서만 설정하는 Stylo 계산 배경색입니다.

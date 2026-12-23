@@ -7,6 +7,7 @@ use crate::renderer::glyphs::{PreparedGlyphs, RuntimeGlyphRenderer};
 
 use super::images::{PreparedImages, RuntimeImageRenderer};
 use super::precise_compositor::{PreciseCompositor, PreciseSceneDraw};
+use super::shadows::{PreparedShadows, ShadowRenderer};
 
 mod pipeline;
 
@@ -30,6 +31,7 @@ struct BoxDrawResources<'a> {
     prepared_images: &'a PreparedImages,
     glyph_renderer: &'a RuntimeGlyphRenderer,
     prepared_glyphs: &'a PreparedGlyphs,
+    prepared_shadows: Option<&'a PreparedShadows>,
 }
 
 pub(crate) struct OpacityGroupRenderer {
@@ -38,6 +40,7 @@ pub(crate) struct OpacityGroupRenderer {
     format: wgpu::TextureFormat,
     layers: Vec<OpacityLayer>,
     precise_compositor: Option<PreciseCompositor>,
+    shadow_renderer: ShadowRenderer,
 }
 
 impl OpacityGroupRenderer {
@@ -50,6 +53,7 @@ impl OpacityGroupRenderer {
             format,
             layers: Vec::new(),
             precise_compositor,
+            shadow_renderer: ShadowRenderer::new(device, format),
         }
     }
 
@@ -88,6 +92,9 @@ impl OpacityGroupRenderer {
         {
             return Ok(image_count);
         }
+        let prepared_shadows = self
+            .shadow_renderer
+            .prepare(device, scene, [width, height])?;
         let draw_resources = BoxDrawResources {
             scene,
             color_pipeline,
@@ -97,6 +104,7 @@ impl OpacityGroupRenderer {
             prepared_images,
             glyph_renderer,
             prepared_glyphs,
+            prepared_shadows: prepared_shadows.as_ref(),
         };
         let max_group_depth = maximum_group_depth(scene.paint_commands());
         if max_group_depth > MAX_OPACITY_GROUP_DEPTH {
@@ -323,13 +331,21 @@ fn draw_command<'pass>(
 ) -> usize {
     match command {
         RuntimePaintCommand::DrawBox { index } => {
-            if let Some(range) = resources.geometry.range_for_box(index)
-                && !range.is_empty()
-            {
-                pass.set_pipeline(resources.color_pipeline);
-                pass.set_vertex_buffer(0, resources.vertex_buffer.slice(..));
-                pass.draw(range, 0..1);
+            let draw_shadows = |pass: &mut wgpu::RenderPass<'pass>, is_inset| {
+                if let Some(shadows) = resources.prepared_shadows {
+                    shadows.draw(pass, index, is_inset);
+                }
+            };
+            // 안쪽 그림자는 테두리의 안쪽만 덮으므로 테두리보다 나중에 그려도 된다.
+            draw_shadows(pass, false);
+            for range in resources.geometry.layers_for_box(index) {
+                if !range.is_empty() {
+                    pass.set_pipeline(resources.color_pipeline);
+                    pass.set_vertex_buffer(0, resources.vertex_buffer.slice(..));
+                    pass.draw(range, 0..1);
+                }
             }
+            draw_shadows(pass, true);
             0
         }
         RuntimePaintCommand::DrawImage { index } => usize::from(

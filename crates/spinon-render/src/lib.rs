@@ -9,7 +9,7 @@ use spinon_core::{
 
 mod runtime;
 pub use runtime::{
-    CssAxisClip, CssClip, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle,
+    CssAxisClip, CssClip, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimeBoxShadow,
     RuntimeConfirmedFrame, RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry,
     RuntimeCornerRadii, RuntimeFrameId, RuntimeGestureAxes, RuntimeGlyphBitmap,
     RuntimeImageObjectFit, RuntimeImageObjectPosition, RuntimeImageObjectStyle,
@@ -25,8 +25,9 @@ pub use runtime::{
     RuntimeScrollGestureTerminalKind, RuntimeScrollInputPolicy, RuntimeScrollInputQueueAdmission,
     RuntimeScrollInputQueueDiagnostics, RuntimeScrollInputQueueError, RuntimeScrollInputQueueEvent,
     RuntimeScrollMomentumPhase, RuntimeScrollRenderMetadata, RuntimeScrollWheelSample,
-    RuntimeScrollWheelSource, RuntimeScrollWheelUnit, RuntimeSrgbColor, RuntimeSurfaceGeneration,
-    RuntimeTextRect, RuntimeTouchAction, rounded_pixel_rects, snap_text_origin, snap_to_pixel,
+    RuntimeScrollWheelSource, RuntimeScrollWheelUnit, RuntimeShadowBlur, RuntimeShadowPaint,
+    RuntimeSrgbColor, RuntimeSurfaceGeneration, RuntimeTextRect, RuntimeTouchAction,
+    rounded_pixel_rects, snap_text_origin, snap_to_pixel,
 };
 #[cfg(feature = "c12-5-sticky-fixture-test")]
 pub use runtime::{RuntimeStickyConstraint, RuntimeStickyEdge};

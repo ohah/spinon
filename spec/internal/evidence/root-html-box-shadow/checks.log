@@ -1,0 +1,71 @@
+C22.4 · 상자의 그림자
+기준 커밋 50bb6cc2a
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+260 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 137, 59, 3, 2, 3, 4, 313, 116개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+743 passed; 6 failed; 2 ignored
+실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 942
+ℹ pass 937
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+그림자 253개 · 모두 기준 안에 있음
+모서리의 적분 · 가로선 6,000개로 구한 값과 0.004 안에서 같음
+GPU로 그린 그림자 · 같은 식으로 구한 값과 채널 차이 2 이하
+Android 화면 · 글자와 곡선을 뺀 모든 픽셀의 채널 차이 4 이하
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과
+흐림 반지름을 표준 편차로 씀 · 픽셀 검사 실패
+번짐이 반지름보다 커도 그대로 더함 · 픽셀 검사 실패
+상자 뒤의 그림자가 비침 · 픽셀 검사 실패
+불투명한 상자의 곡선에서도 그림자를 뺌 · 픽셀 검사 실패
+안쪽 그림자를 테두리에서 시작함 · 픽셀 검사 실패
+그림자를 쓴 순서대로 겹침 · 픽셀 검사 실패
+크기가 없는 상자의 그림자를 뺌 · 픽셀 검사 실패
+둥글게 자르는 조상을 무시함 · 픽셀 검사 실패
+안쪽으로 좁힌 그림자가 넓어짐 · 픽셀 검사 실패
+안쪽 그림자를 바깥에 그림 · 픽셀 검사 실패
+빼는 상자의 끝에서 줄을 나누지 않음 · 픽셀 검사 실패
+옮긴 거리를 무시함 · 픽셀 검사 실패
+줄 안의 그림자를 말없이 버림 · 거부 검사 실패
+셰이더에서 안쪽 그림자를 뒤집지 않음 · GPU 검사 실패
+셰이더에서 모서리의 곡선을 무시함 · GPU 검사 실패
+셰이더에서 곡선을 한쪽만 적분함 · GPU 검사 실패
+안쪽 그림자를 배경 아래에 그림 · GPU 검사 실패
+실험 코드는 되돌렸다.
+
+별도 사본에 주입한 오류와 root-html-box-shadow.test.mjs의 결과
+원본 · 통과 4, 실패 0
+변경 전 Android 화면 재사용 · 실패 1
+다른 문서의 화면 · 실패 1
+Android 좌표 원점 변경 · 실패 1
+렌더 트리 버전 불일치 · 실패 1
+변경 뒤 기준에서 상자 하나를 뺌 · 실패 1
+그림자의 기준에서 조건 하나를 다른 조건으로 바꿈 · 실패 1
+그림자의 기준에서 조건 하나 삭제 · 실패 1
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, Android 앱은 상자 3개 제출
+iOS 앱은 빌드했지만 시뮬레이터가 실행 요청에 답하지 않아 화면을 확인하지 못함
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

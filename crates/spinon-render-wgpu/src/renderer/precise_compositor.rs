@@ -236,7 +236,8 @@ impl PreciseCompositor {
         group_depth: usize,
     ) {
         // 셰이더는 그리기 전의 화면을 읽어 섞는다. 서로 겹치는 배경과 테두리는 따로 그린다.
-        for range in geometry.layers_for_box(index) {
+        let layers = geometry.layers_for_box(index);
+        for range in layers.into_iter().filter(|range| !range.is_empty()) {
             self.draw_layer(device, encoder, range, vertex_buffer, group_depth);
         }
     }
@@ -457,6 +458,7 @@ impl PreciseCompositor {
         if !supports_surface_format(self.surface_format)
             || !draw.scene.images().is_empty()
             || !draw.scene.texts().is_empty()
+            || draw.scene.has_box_shadows()
             || !needs_precise_composition(draw.scene)
         {
             return false;

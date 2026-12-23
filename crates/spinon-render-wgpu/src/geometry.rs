@@ -6,7 +6,9 @@ use spinon_render::{
 use std::ops::Range;
 
 mod image;
+mod shadow;
 pub(crate) use image::{ImageGeometry, ImageVertex, build_image_geometry};
+pub(crate) use shadow::{ShadowGeometry, ShadowUniform, ShadowVertex, build_shadow_geometry};
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Pod, Zeroable)]
@@ -34,19 +36,11 @@ impl ColoredGeometry {
         }
     }
 
-    pub(crate) fn range_for_box(&self, index: usize) -> Option<Range<u32>> {
-        let ranges = self.ranges.get(index)?;
-        Some(ranges.background.start..ranges.border.end)
-    }
-
-    /// 아래에 있는 것부터 겹치지 않는 묶음으로 나눈 정점의 범위입니다.
-    pub(crate) fn layers_for_box(&self, index: usize) -> impl Iterator<Item = Range<u32>> {
-        let ranges = self.ranges.get(index);
-        let layers = ranges.map(|ranges| [ranges.background.clone(), ranges.border.clone()]);
-        layers
-            .into_iter()
-            .flatten()
-            .filter(|range| !range.is_empty())
+    /// 아래에 있는 배경과 그 위에 놓이는 테두리의 정점입니다. 둥근 상자는 배경에 테두리까지 담습니다.
+    pub(crate) fn layers_for_box(&self, index: usize) -> [Range<u32>; 2] {
+        self.ranges.get(index).map_or([0..0, 0..0], |ranges| {
+            [ranges.background.clone(), ranges.border.clone()]
+        })
     }
 }
 

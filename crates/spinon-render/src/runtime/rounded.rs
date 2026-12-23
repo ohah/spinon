@@ -57,7 +57,7 @@ impl RuntimeCornerRadii {
         Rounded::new(from, to, self.scaled([scale; 2])).touches(at)
     }
 
-    fn scaled(self, scale: [f64; 2]) -> [[f64; 2]; 4] {
+    pub(super) fn scaled(self, scale: [f64; 2]) -> [[f64; 2]; 4] {
         self.0
             .map(|[x, y]| [f64::from(x) * scale[0], f64::from(y) * scale[1]])
     }
@@ -65,15 +65,15 @@ impl RuntimeCornerRadii {
 
 /// 원점에서 잰 둥근 사각형입니다. `radii`는 왼쪽 위부터 시계 방향입니다.
 #[derive(Clone, Copy, Debug)]
-struct Rounded {
-    from: [f64; 2],
-    to: [f64; 2],
-    radii: [[f64; 2]; 4],
+pub(super) struct Rounded {
+    pub(super) from: [f64; 2],
+    pub(super) to: [f64; 2],
+    pub(super) radii: [[f64; 2]; 4],
 }
 
 impl Rounded {
     /// 이웃한 두 반지름의 합이 변보다 길면 네 모서리를 같은 비율로 줄입니다.
-    fn new(from: [f64; 2], to: [f64; 2], mut radii: [[f64; 2]; 4]) -> Self {
+    pub(super) fn new(from: [f64; 2], to: [f64; 2], mut radii: [[f64; 2]; 4]) -> Self {
         let [top_left, top_right, bottom_right, bottom_left] = radii;
         let size = [0, 1].map(|axis| (to[axis] - from[axis]).max(0.0));
         let ratio = [
@@ -98,7 +98,7 @@ impl Rounded {
 
     /// 위, 오른쪽, 아래, 왼쪽에서 `insets`만큼 줄인 안쪽 상자입니다. 반지름도 그만큼 줄어듭니다. 줄어든
     /// 상자보다 반지름이 길면 곡선의 일부만 상자 안에 놓입니다.
-    fn inset(self, [top, right, bottom, left]: [f64; 4]) -> Self {
+    pub(super) fn inset(self, [top, right, bottom, left]: [f64; 4]) -> Self {
         let corners = [[left, top], [right, top], [right, bottom], [left, bottom]];
         let mut radii = self.radii;
         for (radius, inset) in radii.iter_mut().zip(corners) {
@@ -114,8 +114,53 @@ impl Rounded {
         }
     }
 
+    pub(super) fn is_empty(self) -> bool {
+        self.from[0] >= self.to[0] || self.from[1] >= self.to[1]
+    }
+
+    pub(super) fn moved(self, offset: [f64; 2]) -> Self {
+        let shift = |point: [f64; 2]| [point[0] + offset[0], point[1] + offset[1]];
+        Self {
+            from: shift(self.from),
+            to: shift(self.to),
+            ..self
+        }
+    }
+
+    /// 가로와 세로로 `spread`만큼 넓힌 상자입니다. 음수이면 좁힙니다.
+    ///
+    /// 반지름보다 많이 넓히면 각진 모서리에 가까울수록 덜 둥글어집니다. 반지름이 0에서 조금 커질 때
+    /// 그림자의 모양이 갑자기 바뀌지 않도록 CSS가 정한 식입니다.
+    pub(super) fn spread(self, spread: [f64; 2]) -> Self {
+        let [across, down] = spread;
+        if across <= 0.0 {
+            return self.inset([-down, -across, -down, -across]);
+        }
+        let size = [0, 1].map(|axis| self.to[axis] - self.from[axis]);
+        let radii = self.radii.map(|radius| {
+            if radius.contains(&0.0) {
+                return radius;
+            }
+            let covered = 2.0 * (radius[0] / size[0]).min(radius[1] / size[1]);
+            [0, 1].map(|axis| {
+                let ratio = radius[axis] / spread[axis];
+                let lost = if ratio > 1.0 || covered > 1.0 {
+                    0.0
+                } else {
+                    (1.0 - ratio).powi(3) * (1.0 - covered.powi(3))
+                };
+                radius[axis] + spread[axis] * (1.0 - lost)
+            })
+        });
+        Self {
+            from: [self.from[0] - across, self.from[1] - down],
+            to: [self.to[0] + across, self.to[1] + down],
+            radii,
+        }
+    }
+
     /// 높이가 `y`인 가로선이 상자와 만나는 구간입니다.
-    fn span(self, y: f64) -> Option<[f64; 2]> {
+    pub(super) fn span(self, y: f64) -> Option<[f64; 2]> {
         if y <= self.from[1] || y >= self.to[1] {
             return None;
         }
@@ -474,7 +519,11 @@ impl RuntimeRoundedClip {
 
 /// 여러 둥근 영역이 겹친 부분입니다. 단위는 기기의 픽셀입니다.
 #[derive(Clone, Debug, Default)]
-pub struct RuntimeRoundedMask(Vec<Rounded>);
+pub struct RuntimeRoundedMask {
+    shapes: Vec<Rounded>,
+    /// 영역에서 빼는 상자
+    hole: Option<Rounded>,
+}
 
 /// 둥근 영역에 걸친 사각형의 조각입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -487,7 +536,17 @@ pub struct RuntimeMaskedRect {
 
 impl RuntimeRoundedMask {
     pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
+        self.shapes.is_empty() && self.hole.is_none()
+    }
+
+    /// 상자 안쪽만 남깁니다.
+    pub(super) fn keep(&mut self, shape: Rounded) {
+        self.shapes.push(shape);
+    }
+
+    /// 상자 안쪽을 뺍니다. 상자 하나만 뺄 수 있습니다.
+    pub(super) fn cut_out(&mut self, hole: Rounded) {
+        self.hole = Some(hole);
     }
 
     /// 자르는 영역을 더합니다. `scale`은 CSS 1px이 차지하는 가로와 세로 픽셀 수입니다.
@@ -518,12 +577,12 @@ impl RuntimeRoundedMask {
                 value
             }
         };
-        self.0.push(outer.inset([0, 1, 2, 3].map(pixels)));
+        self.keep(outer.inset([0, 1, 2, 3].map(pixels)));
     }
 
     /// 자리 `at`에서 시작하는 1픽셀 영역이 모든 영역과 겹치는지 확인합니다.
     pub(super) fn touches(&self, at: [f64; 2]) -> bool {
-        self.0.iter().all(|shape| shape.touches(at))
+        self.shapes.iter().all(|shape| shape.touches(at))
     }
 
     /// 픽셀에 맞춘 사각형을 영역 안에 있는 조각으로 나눕니다. 곡선에서 떨어진 부분은 나누지 않습니다.
@@ -534,7 +593,7 @@ impl RuntimeRoundedMask {
             f64::from(value).clamp(low, high) as i32
         };
         let [mut left, mut top, mut right, mut bottom] = [left, top, right, bottom];
-        for Rounded { from, to, .. } in &self.0 {
+        for Rounded { from, to, .. } in &self.shapes {
             (left, right) = (within(from[0], left, to[0]), within(from[0], right, to[0]));
             (top, bottom) = (within(from[1], top, to[1]), within(from[1], bottom, to[1]));
         }
@@ -562,11 +621,10 @@ impl RuntimeRoundedMask {
     /// 영역의 위아래 끝이 픽셀 사이에 놓인 줄입니다.
     fn uneven_rows(&self, [left, right]: [i32; 2]) -> Vec<std::ops::Range<i32>> {
         let mut zones = Vec::new();
-        for Rounded { from, to, radii } in &self.0 {
+        for Rounded { from, to, radii } in self.shapes.iter().chain(&self.hole) {
             for edge in [from[1], to[1]] {
-                if edge.fract() != 0.0 {
-                    zones.push(edge.floor() as i32..edge.ceil() as i32);
-                }
+                // 빼는 상자의 위아래 끝에서는 픽셀 경계에 놓여도 줄의 모양이 바뀐다.
+                zones.push(edge.floor() as i32..edge.ceil() as i32);
             }
             for (corner, [across, down]) in radii.iter().enumerate() {
                 let is_right = matches!(corner, 1 | 2);
@@ -595,13 +653,19 @@ impl RuntimeRoundedMask {
         for line in 0..LINES {
             let y = f64::from(row) + (line as f64 + 0.5) / LINES as f64;
             let whole = Some([f64::from(left), f64::from(right)]);
-            let span = self.0.iter().fold(whole, |span, shape| {
+            let span = self.shapes.iter().fold(whole, |span, shape| {
                 let ([left, right], [from, to]) = (span?, shape.span(y)?);
                 let span = [left.max(from), right.min(to)];
                 (span[0] < span[1]).then_some(span)
             });
-            if let Some(span) = span {
-                cover.add(span, full);
+            let Some([from, to]) = span else {
+                continue;
+            };
+            let hole = self.hole.and_then(|hole| hole.span(y)).unwrap_or([to; 2]);
+            for span in [[from, to.min(hole[0])], [from.max(hole[1]), to]] {
+                if span[0] < span[1] {
+                    cover.add(span, full);
+                }
             }
         }
         cover.runs(LINES as f64)

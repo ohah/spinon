@@ -22,6 +22,7 @@ mod precise_compositor;
 use paint_commands::OpacityGroupRenderer;
 mod presentation;
 use presentation::submit_and_present_frame;
+mod shadows;
 mod surface_readback;
 
 /// 내부 WGPU surface 진단에서 읽은 단일 색상 표본입니다.

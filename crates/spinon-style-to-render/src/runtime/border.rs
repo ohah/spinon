@@ -1,5 +1,6 @@
 use spinon_render::{
-    CssRect, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimeCornerRadii, RuntimePaint,
+    CssRect, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimeBoxShadow,
+    RuntimeCornerRadii, RuntimePaint,
 };
 use spinon_style::{ComputedBorderStyle, ComputedElementStyle, ComputedStyleProfile};
 
@@ -44,10 +45,31 @@ pub(super) fn corner_radii(
     Ok(RuntimeCornerRadii::new(radii)?)
 }
 
+/// 상자의 그림자입니다. 색이 투명한 그림자는 뺍니다.
+pub(super) fn box_shadows(
+    style: &ComputedElementStyle,
+) -> Result<Vec<RuntimeBoxShadow>, StyleRenderError> {
+    let mut shadows = Vec::with_capacity(style.box_shadows.len());
+    for shadow in &style.box_shadows {
+        if let Some(color) = computed_paint_to_runtime(shadow.color)?.color() {
+            let runtime = RuntimeBoxShadow::new(shadow.offset, shadow.blur, shadow.spread, color)?;
+            shadows.push(runtime.with_inset(shadow.is_inset));
+        }
+    }
+    Ok(shadows)
+}
+
 /// 기본 HTML의 인라인 요소에 그릴 배경과 테두리입니다.
 pub fn root_html_inline_paint(
     style: &ComputedElementStyle,
 ) -> Result<(RuntimePaint, RuntimeBorder), StyleRenderError> {
+    if !style.box_shadows.is_empty() {
+        return Err(StyleRenderError::UnsupportedComputedValue {
+            node: style.node_id,
+            property: "box-shadow",
+            value: "줄 안에 놓인 요소의 그림자".to_owned(),
+        });
+    }
     let background = style
         .background_paint
         .ok_or(StyleRenderError::MissingBackgroundColor(style.node_id))?;

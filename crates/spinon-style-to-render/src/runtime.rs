@@ -114,6 +114,7 @@ pub fn build_runtime_render_snapshot(
     };
     let page_owner = page_background.and_then(|background| background.owner);
     let mut boxes = Vec::with_capacity(order.paint_nodes.len());
+    let mut shadows = Vec::new();
     for node_id in order.paint_nodes {
         let frame = text_block_frames
             .get(&node_id)
@@ -145,6 +146,7 @@ pub fn build_runtime_render_snapshot(
             // 너비나 높이가 0이어도 문단은 상자 밖으로 그려질 수 있다.
             // 소유 상자를 남겨 글자의 그리기 순서와 overflow 잘림을 보존한다.
             || ((frame.width == 0.0 || frame.height == 0.0)
+                && style.box_shadows.is_empty()
                 && !text_containers.contains(&node_id)
                 && !(styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                     && (output.layout.text_layouts.contains_key(&node_id)
@@ -171,7 +173,9 @@ pub fn build_runtime_render_snapshot(
             render_box = render_box.with_border(border);
         }
         render_box = render_box.with_corner_radii(border::corner_radii(style, frame_css_px)?);
-        boxes.push(render_box);
+        let first = shadow_index(shadows.len())?;
+        shadows.extend(border::box_shadows(style)?);
+        boxes.push(render_box.with_shadows(first..shadow_index(shadows.len())?));
     }
 
     let current_source = current.revision.source();
@@ -196,11 +200,16 @@ pub fn build_runtime_render_snapshot(
     )
     .with_intrinsic_size_revision(current.revision.intrinsic_size());
     let mut snapshot = RuntimeRenderSnapshot::new(key, viewport_css_px, boxes)?
-        .with_rounded_clips(clips.into_rounded())?;
+        .with_rounded_clips(clips.into_rounded())?
+        .with_box_shadows(shadows)?;
     if let Some(background) = page_background {
         snapshot = snapshot.with_page_background(background.color_rgba);
     }
     attach_root_frame(snapshot, root, output)
+}
+
+fn shadow_index(count: usize) -> Result<u32, StyleRenderError> {
+    u32::try_from(count).map_err(|_| StyleRenderError::PaintOrderOverflow)
 }
 
 /// 페이지 전체에 칠할 배경과, 그 배경을 준 요소를 구합니다.

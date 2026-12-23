@@ -104,6 +104,7 @@ pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "border-start-end-radius",
     "border-end-end-radius",
     "border-end-start-radius",
+    "box-shadow",
     "background-color",
     "color",
     "color-scheme",
@@ -943,6 +944,32 @@ pub(super) fn computed_corner_radii(
         computed.clone_border_bottom_left_radius(),
     ]);
     (!radii.is_zero()).then_some(radii)
+}
+
+/// 기본 HTML 상자의 그림자입니다. 위에 있는 것부터 놓습니다.
+pub(super) fn computed_box_shadows(
+    computed: &ComputedValues,
+    node: NodeId,
+) -> Result<Vec<crate::ComputedBoxShadow>, CssCascadeError> {
+    let shadows = &computed.get_effects().box_shadow.0;
+    shadows
+        .iter()
+        .map(|shadow| {
+            let color = computed.resolve_color(&shadow.base.color);
+            let color = OpaqueCssSrgb::displayed_paint_from_absolute_color(color);
+            Ok(crate::ComputedBoxShadow {
+                offset: [shadow.base.horizontal.px(), shadow.base.vertical.px()],
+                blur: shadow.base.blur.px(),
+                spread: shadow.spread.px(),
+                color: color.map_err(|reason| CssCascadeError::UnsupportedComputedCssColor {
+                    node,
+                    property: "box-shadow",
+                    reason: reason.to_owned(),
+                })?,
+                is_inset: shadow.inset,
+            })
+        })
+        .collect()
 }
 
 /// 기본 HTML 화면의 테두리입니다. 입체로 보이는 모양과 반투명한 색도 받습니다.

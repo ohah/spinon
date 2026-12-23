@@ -17,6 +17,7 @@ mod scroll;
 mod scroll_gesture;
 mod scroll_gesture_session;
 mod scroll_input_queue;
+mod shadow;
 mod snapshot;
 mod text;
 mod viewport;
@@ -60,6 +61,7 @@ pub use scroll_input_queue::{
     RuntimeScrollInputQueueError, RuntimeScrollInputQueueEvent, RuntimeScrollMomentumPhase,
     RuntimeScrollWheelSample, RuntimeScrollWheelSource, RuntimeScrollWheelUnit,
 };
+pub use shadow::{RuntimeBoxShadow, RuntimeShadowBlur, RuntimeShadowPaint};
 pub use text::{RuntimeGlyphBitmap, RuntimeRenderText, RuntimeTextRect, snap_text_origin};
 pub use viewport::RuntimePageScaleTransform;
 
@@ -267,6 +269,8 @@ pub struct RuntimeRenderBox {
     border: RuntimeBorder,
     corner_radii: RuntimeCornerRadii,
     rounded_clip: Option<u32>,
+    /// 장면의 그림자 목록에서 이 상자의 것이 놓인 자리
+    shadows: [u32; 2],
     paint_order: u32,
     hit_test_order: u32,
     paint_clip_css_px: CssClip,
@@ -288,6 +292,7 @@ impl RuntimeRenderBox {
             border: RuntimeBorder::none(),
             corner_radii: RuntimeCornerRadii::NONE,
             rounded_clip: None,
+            shadows: [0; 2],
             paint_order,
             hit_test_order: paint_order,
             paint_clip_css_px: CssClip::unconstrained(),
@@ -374,6 +379,12 @@ impl RuntimeRenderBox {
         self.rounded_clip
     }
 
+    /// 장면의 그림자 목록에서 이 상자의 그림자가 놓인 자리를 정합니다.
+    pub const fn with_shadows(mut self, shadows: std::ops::Range<u32>) -> Self {
+        self.shadows = [shadows.start, shadows.end];
+        self
+    }
+
     pub const fn paint_order(self) -> u32 {
         self.paint_order
     }
@@ -399,6 +410,7 @@ pub struct RuntimeRenderSnapshot {
     root_frame_css_px: Option<CssRect>,
     page_background: Option<[u8; 4]>,
     rounded_clips: Arc<[RuntimeRoundedClip]>,
+    box_shadows: Arc<[RuntimeBoxShadow]>,
     viewport_css_px: CssSize,
     page_scale_transform: Option<RuntimePageScaleTransform>,
     boxes: Arc<[RuntimeRenderBox]>,

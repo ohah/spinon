@@ -330,6 +330,12 @@ pub(super) fn computed_element_output(
         grid_item_placement,
         layout_border,
         layout_border_paint,
+        box_shadows: match profile {
+            ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
+                runtime_paint::computed_box_shadows(computed, node_id)?
+            }
+            _ => Vec::new(),
+        },
         corner_radii: (profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
             .then(|| runtime_paint::computed_corner_radii(computed))
             .flatten(),

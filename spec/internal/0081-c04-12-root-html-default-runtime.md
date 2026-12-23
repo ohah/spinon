@@ -547,6 +547,24 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 
 [둥근 상자](evidence/root-html-border-radius/README.md)와 [둥글게 자른 내용](evidence/root-html-rounded-clip/README.md)의 픽셀과 입력을 받는 점을 Chrome과 비교하고 남은 차이를 정리했다.
 
+### 상자의 그림자
+
+`box-shadow`로 상자를 띄우거나 눌린 모양으로 만든다. 쉼표로 여러 그림자를 쓸 수 있고 먼저 쓴 것이 위에 놓인다.
+
+```html
+<article style="border-radius:20px; background-color:#fff; box-shadow:0 4px 10px rgb(0 0 0 / .3)">떠 있는 카드</article>
+<div style="border-radius:18px; background-color:#d5dde5; box-shadow:inset 0 2px 6px rgb(0 0 0 / .4)">눌린 단추</div>
+<div style="border-radius:18px; box-shadow:0 0 0 2px #fff, 0 0 0 5px #c9507a">테두리처럼 두른 띠</div>
+```
+
+- 옮긴 거리와 흐림 반지름, 번짐, 색, `inset`을 받는다. 색을 쓰지 않으면 글자의 색을 쓴다.
+- 바깥 그림자는 상자의 뒤에 그리지 않는다. 배경이 투명해도 그림자가 비치지 않는다. 안쪽 그림자는 배경 위, 자식 아래에 놓인다.
+- 번짐은 둥근 모서리의 반지름도 키운다. 번짐이 반지름보다 크면 작은 모서리일수록 덜 둥글어진다.
+- 그림자는 배치를 바꾸지 않고 입력을 받지 않는다. 조상의 `overflow:hidden`에서는 잘린다.
+- 줄 안에 놓인 요소에 그림자를 쓰면 새 장면을 게시하지 않는다.
+
+[그림자 253개](evidence/root-html-box-shadow/README.md)의 픽셀을 Chrome과 비교하고 남은 차이를 정리했다.
+
 ### 색
 
 배경과 글자, 테두리, 밑줄에 CSS Color 4의 색을 쓴다. 반투명한 색은 먼저 그린 색 위에 섞는다.

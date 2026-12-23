@@ -1,6 +1,7 @@
 use spinon_render::{
-    CssAxisClip, CssClip, CssRect, RuntimePaintCommand, RuntimePixelRect, RuntimeRenderSnapshot,
-    RuntimeRoundedClip, RuntimeRoundedMask, RuntimeSrgbColor, rounded_pixel_rects,
+    CssAxisClip, CssClip, CssRect, RuntimeMaskedRect, RuntimePaintCommand, RuntimePixelRect,
+    RuntimeRenderBox, RuntimeRenderSnapshot, RuntimeRoundedClip, RuntimeRoundedMask,
+    RuntimeSrgbColor, rounded_pixel_rects,
 };
 
 /// 배율이 1인 장면을 그리는 순서대로 섞은 화면이다. 채널은 0~255이다.
@@ -79,17 +80,40 @@ impl Raster {
         let outer = edges.map(|edge| edge.round() as i32);
         let (background, border) = (item.paint().color(), item.border());
         let radii = item.corner_radii();
+        self.draw_shadows(scene, &item, outer, false);
         if !radii.is_zero() {
             for rect in rounded_pixel_rects(background, border, radii, outer, [1., 1.]) {
                 self.fill_inside(rect.edges, rect.color, clip, &mask);
             }
+            self.draw_shadows(scene, &item, outer, true);
             return;
         }
         if let Some(color) = background {
             self.fill_inside(outer, color, clip, &mask);
         }
+        self.draw_shadows(scene, &item, outer, true);
         for RuntimePixelRect { edges, color } in border.pixel_rects(outer, [1., 1.]) {
             self.fill_inside(edges, color, clip, &mask);
+        }
+    }
+
+    fn draw_shadows(
+        &mut self,
+        scene: &RuntimeRenderSnapshot,
+        item: &RuntimeRenderBox,
+        outer: [i32; 4],
+        is_inset: bool,
+    ) {
+        let bounds = clipped([0, 0, self.size[0], self.size[1]], item.clip_css_px());
+        for paint in scene.shadow_paints(item, outer, bounds, [1.; 2], is_inset) {
+            for RuntimeMaskedRect { edges, coverage } in paint.rects {
+                let [left, top, right, bottom] = edges;
+                for (x, y) in (top..bottom).flat_map(|y| (left..right).map(move |x| (x, y))) {
+                    let center = [f64::from(x) + 0.5, f64::from(y) + 0.5];
+                    let blur = paint.blur.map_or(1., |blur| blur.coverage_at(center));
+                    self.blend([x, y], paint.color, f64::from(coverage) * blur);
+                }
+            }
         }
     }
 

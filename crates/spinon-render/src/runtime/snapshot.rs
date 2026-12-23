@@ -14,9 +14,9 @@ use super::scroll::{
     apply_scroll_state, scroll_offset_sum,
 };
 use super::{
-    CssRect, CssSize, RuntimePageScaleTransform, RuntimePaintCommand, RuntimeRenderBox,
-    RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey, RuntimeRenderSnapshot,
-    RuntimeRenderText, RuntimeRoundedClip, RuntimeRoundedMask,
+    CssRect, CssSize, RuntimeBoxShadow, RuntimePageScaleTransform, RuntimePaintCommand,
+    RuntimeRenderBox, RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey,
+    RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedClip, RuntimeRoundedMask,
 };
 impl RuntimeRenderSnapshot {
     pub fn new(
@@ -191,6 +191,7 @@ impl RuntimeRenderSnapshot {
             root_frame_css_px: None,
             page_background: None,
             rounded_clips: Arc::from([]),
+            box_shadows: Arc::from([]),
             page_scale_transform: None,
             boxes: boxes.into(),
             base_boxes,
@@ -261,6 +262,7 @@ impl RuntimeRenderSnapshot {
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
+        snapshot.box_shadows = Arc::clone(&self.box_shadows);
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }
@@ -289,6 +291,7 @@ impl RuntimeRenderSnapshot {
             root_frame_css_px: self.root_frame_css_px,
             page_background: self.page_background,
             rounded_clips: Arc::clone(&self.rounded_clips),
+            box_shadows: Arc::clone(&self.box_shadows),
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
             base_boxes: Arc::clone(&self.base_boxes),
@@ -308,6 +311,7 @@ impl RuntimeRenderSnapshot {
             root_frame_css_px: self.root_frame_css_px,
             page_background: self.page_background,
             rounded_clips: Arc::clone(&self.rounded_clips),
+            box_shadows: Arc::clone(&self.box_shadows),
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
             base_boxes: Arc::clone(&self.base_boxes),
@@ -384,6 +388,35 @@ impl RuntimeRenderSnapshot {
         mask
     }
 
+    /// 상자가 자리로 가리키는 그림자를 정합니다. 한 상자의 그림자는 위에 있는 것부터 놓습니다.
+    pub fn with_box_shadows(
+        mut self,
+        shadows: Vec<RuntimeBoxShadow>,
+    ) -> Result<Self, RuntimeRenderError> {
+        self.box_shadows = shadows.into();
+        let mut places = self.boxes.iter().map(|item| self.shadow_range(item));
+        if !places.all(|place| self.box_shadows.get(place).is_some()) {
+            return Err(RuntimeRenderError::InvalidBoxShadow);
+        }
+        Ok(self)
+    }
+
+    pub fn has_box_shadows(&self) -> bool {
+        !self.box_shadows.is_empty()
+    }
+
+    /// 상자의 그림자입니다. 위에 있는 것부터 놓여 있습니다.
+    pub fn box_shadows(&self, item: &RuntimeRenderBox) -> &[RuntimeBoxShadow] {
+        self.box_shadows
+            .get(self.shadow_range(item))
+            .unwrap_or_default()
+    }
+
+    fn shadow_range(&self, item: &RuntimeRenderBox) -> std::ops::Range<usize> {
+        let [start, end] = item.shadows.map(|at| at as usize);
+        start..end
+    }
+
     pub fn boxes(&self) -> &[RuntimeRenderBox] {
         &self.boxes
     }
@@ -437,6 +470,7 @@ impl RuntimeRenderSnapshot {
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
+        snapshot.box_shadows = Arc::clone(&self.box_shadows);
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }
@@ -505,6 +539,7 @@ impl RuntimeRenderSnapshot {
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
+        snapshot.box_shadows = Arc::clone(&self.box_shadows);
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }
