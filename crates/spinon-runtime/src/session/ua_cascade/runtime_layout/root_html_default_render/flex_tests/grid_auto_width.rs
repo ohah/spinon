@@ -93,3 +93,35 @@ fn grid_auto_width_rounds_after_adding_the_gap_and_fractional_columns() {
         );
     }
 }
+
+#[test]
+fn shrink_to_fit_items_keep_the_width_measured_before_the_row_height() {
+    // 행의 높이가 100px로 정해지면 안쪽 Grid의 행은 1개에서 3개로 늘지만, Chrome 159는 행이
+    // 1개일 때 잰 너비를 그대로 쓴다. 행의 높이가 처음부터 정해져 있으면 행 3개로 너비를 잰다.
+    let cells = "<div></div>".repeat(4);
+    for (style, rows, width) in [
+        ("justify-self:center", "auto", 80.),
+        ("justify-self:end", "auto", 80.),
+        ("margin:0 auto", "auto", 80.),
+        ("width:fit-content", "auto", 80.),
+        ("justify-self:center", "100px", 40.),
+    ] {
+        let html = format!(
+            r#"<!doctype html><html><body style="margin:0"><div style="display:grid;width:200px;grid-template:{rows} / auto 1fr"><div style="display:grid;{style};grid-auto-flow:column;grid-auto-columns:20px;grid-template-rows:repeat(auto-fill,30px)">{cells}</div><div style="height:100px"></div></div></body></html>"#
+        );
+        let scene = super::scene_for(&html);
+        let frames: Vec<_> = super::document_boxes(&scene)
+            .iter()
+            .map(|item| item.frame_css_px())
+            .map(|frame| [frame.x(), frame.y(), frame.width(), frame.height()])
+            .collect();
+        assert!(
+            frames.contains(&[0., 0., width, 100.]),
+            "{style} {rows} {frames:?}"
+        );
+        assert!(
+            frames.contains(&[20., 0., 20., 30.]),
+            "{style} {rows} {frames:?}"
+        );
+    }
+}

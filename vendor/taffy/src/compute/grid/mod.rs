@@ -1312,7 +1312,8 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
                     })
                     .is_none()
                 });
-        let keyword_width_row_height = if item.size.width.is_sizing_keyword()
+        let keyword_width_row_height = if (item.size.width.is_sizing_keyword()
+            || item.shrinks_to_fit_width())
             && (!item.crosses_indefinite_row
                 || !was_measured
                 || item.is_replaced
@@ -1336,6 +1337,7 @@ pub fn compute_grid_layout<Tree: LayoutGridContainer>(
             item.baseline_shim,
             direction,
             keyword_width_row_height,
+            item.shrinks_to_fit_width(),
             container_border_box.width,
             border,
             #[cfg(feature = "content_size")]

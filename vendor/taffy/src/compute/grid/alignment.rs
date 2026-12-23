@@ -9,7 +9,7 @@ use crate::compute::common::alignment::{
 use crate::geometry::{InBothAbsAxis, Line, Point, Rect, Size};
 use crate::style::{
     AlignContent, AlignContentKeyword, AlignItems, AlignItemsKeyword, AlignSelf, AvailableSpace,
-    CoreStyle, GridItemStyle, Overflow, Position,
+    CoreStyle, Dimension, GridItemStyle, Overflow, Position,
 };
 use crate::tree::{Layout, LayoutPartialTreeExt, NodeId, OofCandidates, SizingMode};
 use crate::util::sys::f32_max;
@@ -172,6 +172,8 @@ pub(super) fn align_and_position_item(
     direction: Direction,
     // 내용에 맞춘 너비를 잴 때 쓰는 영역의 높이. 행의 높이를 모르고 잰 너비를 그대로 쓰면 `None`이다.
     keyword_width_row_height: Option<f32>,
+    // 너비가 `auto`이고 영역에 맞춰 늘어나지 않아 `fit-content`처럼 정하는 항목이다.
+    shrinks_to_fit_width: bool,
     container_border_box_width: f32,
     container_border: Rect<f32>,
     #[cfg(feature = "content_size")] container_is_scroll_container: bool,
@@ -345,9 +347,14 @@ pub(super) fn align_and_position_item(
     // A size that is a sizing keyword (min-content, max-content, fit-content,
     // fit-content(...), stretch) either resolves to an exact size or is resolved
     // by measuring the item under the corresponding available space constraint
+    let width_style = if shrinks_to_fit_width {
+        Dimension::fit_content()
+    } else {
+        size_style.width
+    };
     let keyword_width = inherent_size.width.is_none().then(|| {
         resolve_sizing_keyword(
-            size_style.width,
+            width_style,
             Some(grid_area_minus_item_margins_size.width),
             Some(containing_block_size.width),
             |val, basis| tree.calc(val, basis),

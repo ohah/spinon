@@ -424,6 +424,16 @@ impl GridItem {
         }
     }
 
+    /// 너비가 `auto`이면서 영역에 맞춰 늘어나지 않아 내용에 맞춰지는 항목인지 돌려준다.
+    pub(in super::super) fn shrinks_to_fit_width(&self) -> bool {
+        let has_auto_margin = self.margin.left.is_auto() || self.margin.right.is_auto();
+        self.size.width.is_auto()
+            && (has_auto_margin || !self.is_stretch_aligned(self.justify_self))
+            && !self.is_replaced
+            && self.aspect_ratio.is_none()
+            && self.preferred_ratio.is_none()
+    }
+
     /// Compute the known_dimensions to be passed to the child sizing functions
     /// The key thing that is being done here is applying stretch alignment, which is necessary to
     /// allow percentage sizes further down the tree to resolve properly in some cases
