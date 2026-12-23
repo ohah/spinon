@@ -154,6 +154,7 @@ fn is_supported_inline_element(local_name: &str) -> bool {
             | "dfn"
             | "kbd"
             | "label"
+            | "mark"
             | "samp"
             | "small"
             | "time"

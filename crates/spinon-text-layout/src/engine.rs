@@ -4,11 +4,14 @@ use std::ops::Range;
 use parley::{
     FontContext, InlineBoxKind, LayoutContext,
     layout::{Alignment, AlignmentOptions, PositionedLayoutItem},
-    style::{FontFamilyName, FontStyle as ParleyFontStyle},
+    style::{
+        FontFamilyName, FontStyle as ParleyFontStyle, FontWeight, StyleProperty, WhiteSpaceCollapse,
+    },
 };
 use spinon_core::NodeId;
 
 mod align;
+mod break_lines;
 mod fonts;
 mod glyphs;
 mod inline_boxes;
@@ -22,8 +25,8 @@ use glyphs::{StyledGlyphs, positioned_glyphs_with_sources};
 use letter_spacing::visible_line_advance;
 
 use crate::{
-    FontMetricsSnapshot, FontRegistryRevision, InlineFragment, ParagraphInput, TextLayoutError,
-    TextLayoutSnapshot, TextLine, TextRect, TextRun,
+    FontMetricsSnapshot, FontRegistryRevision, InlineBoxFragment, InlineFragment, ParagraphInput,
+    TextGlyph, TextLayoutError, TextLayoutSnapshot, TextLine, TextRect, TextRun,
     normalize::{overlapping_sources, positioned_sources},
     snapshot::FontRegistryToken,
 };
@@ -80,6 +83,12 @@ impl TextLayoutEngine {
             width: marker.width,
             text_index: index,
             is_start: true,
+            group_width: None,
+            breaks_before: false,
+            before_collapsible: false,
+            follows_space: false,
+            strut: (0.0, 0.0),
+            kind: InlineBoxKind::InFlow,
         };
         self.layout_paragraph_with_inline_items(input, available_width, vec![(marker, boundary)])
     }
@@ -100,7 +109,8 @@ impl TextLayoutEngine {
         };
         let BuiltParleyLayout {
             normalized,
-            inline_boundaries,
+            mut inline_boundaries,
+            mut inline_ranges,
             mut layout,
         } = self.build_parley_layout(input, additional_inline_items)?;
         intrinsic::set_text_indent(&mut layout, &input.style, available_width);
@@ -123,6 +133,7 @@ impl TextLayoutEngine {
                 lines: Vec::new(),
                 runs: Vec::new(),
                 inline_fragments: Vec::new(),
+                inline_boxes: Vec::new(),
             });
         }
         let line_break_width = available_width + letter_spacing;
@@ -132,13 +143,33 @@ impl TextLayoutEngine {
         // Blink는 줄에 들어가는지 판단할 때만 1/64 CSS px 여유를 둡니다.
         // 실제 상자 너비와 문단 측정 캐시 키에는 이 값을 더하지 않습니다.
         let line_break_width = line_break_width.max(0.0) + 1.0 / 64.0;
-        if matches!(
-            input.style.white_space,
-            crate::WhiteSpaceMode::PreWithTabSize(_)
-        ) {
-            layout.break_all_lines(None);
-        } else {
-            layout.break_all_lines(Some(line_break_width));
+        let break_width = match input.style.white_space {
+            crate::WhiteSpaceMode::PreWithTabSize(_) => None,
+            _ => Some(line_break_width),
+        };
+        let owner_metrics = self.owner_metrics(input, &inline_ranges);
+        for boundary in inline_boundaries.values_mut() {
+            if !boundary.follows_space {
+                continue;
+            }
+            let owner = boundary.owners.last();
+            let mut ranges = inline_ranges.iter().zip(&owner_metrics);
+            let range = ranges.find(|(range, _)| Some(&range.node) == owner);
+            if let Some((range, &(ascent, descent))) = range {
+                let style = run_styles::owner_run_style(input, range.owners());
+                let above = run_styles::run_box_ascent(&style, ascent, descent);
+                let height = if style.line_height_is_normal {
+                    ascent + descent
+                } else {
+                    style.line_height
+                };
+                boundary.strut = (above, height - above);
+            }
+        }
+        let starts = break_lines::break_lines(&mut layout, &inline_boundaries, break_width);
+        for range in &mut inline_ranges {
+            range.detached_start = starts.on_previous_line.contains(&range.node);
+            range.moved_start = starts.on_next_line.contains(&range.node);
         }
         if input.style.hyphens == Some(crate::HyphensMode::Auto)
             && has_overwide_auto_hyphenated_line(
@@ -167,10 +198,10 @@ impl TextLayoutEngine {
             return Err(TextLayoutError::InvalidGlyphLayout(input.node));
         }
 
-        let keeps_hanging_spaces = input.style.white_space == crate::WhiteSpaceMode::PreWrap;
         let mut lines = Vec::new();
         let mut runs = Vec::new();
         let mut fragments = BTreeMap::<(NodeId, usize), TextRect>::new();
+        let mut inline_boxes = Vec::new();
         let line_count = layout.lines().len() - usize::from(trailing_empty_line.is_some());
         for (line_index, line) in layout.lines().take(line_count).enumerate() {
             let metrics = line.metrics();
@@ -217,6 +248,7 @@ impl TextLayoutEngine {
                 &alignment,
                 soft_wrapped,
                 visible_line_advance,
+                &inline_ranges,
             )
             .filter(|line| line.visible_x.is_finite() && line.visible_width.is_finite())
             .ok_or(TextLayoutError::InvalidGlyphLayout(input.node))?;
@@ -233,6 +265,7 @@ impl TextLayoutEngine {
                 baseline: metrics.baseline,
             });
 
+            let first_run = runs.len();
             let mut cursor = glyphs::RunCursor::default();
             for item in line.items() {
                 match item {
@@ -341,30 +374,23 @@ impl TextLayoutEngine {
                             };
                             let aligned = placed.cluster(cluster_range.start);
                             let aligned = aligned.unwrap_or_default();
+                            // `pre-wrap`은 공백을 보존하므로 줄 밖에 매달린 공백도 조각에 넣는다.
+                            if aligned.collapsed {
+                                continue;
+                            }
                             let x = x + aligned.shift - aligned.before;
                             let cluster_advance =
                                 cluster.advance() + aligned.before + aligned.after;
                             if !x.is_finite() || !cluster_advance.is_finite() {
                                 return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                             }
-                            // 접히거나 매달린 공백은 조각에서 뺀다. 넘친 줄의 글자는 그대로 둔다.
-                            // `pre-wrap`은 공백을 보존하므로 줄 밖에 매달린 공백도 조각에 넣는다.
-                            let (left, right) = if keeps_hanging_spaces {
-                                (x, x + cluster_advance)
-                            } else {
-                                (
-                                    x.max(visible_x),
-                                    (x + cluster_advance).min(visible_x + visible_width),
-                                )
-                            };
-                            let width = right - left;
-                            if width <= align::EPSILON {
+                            if cluster_advance <= align::EPSILON {
                                 continue;
                             }
                             let rect = TextRect {
-                                x: left,
+                                x,
                                 y: run_baseline - run_box_ascent,
-                                width,
+                                width: cluster_advance,
                                 height: run_style.line_height,
                             };
                             for source in cluster_sources {
@@ -375,17 +401,13 @@ impl TextLayoutEngine {
                                     line_index,
                                     rect,
                                 )?;
-                                for ancestor in source.inline_ancestors {
-                                    add_fragment(
-                                        &mut fragments,
-                                        input.node,
-                                        ancestor,
-                                        line_index,
-                                        rect,
-                                    )?;
-                                }
                             }
                         }
+                    }
+                    PositionedLayoutItem::InlineBox(positioned)
+                        if positioned.kind != InlineBoxKind::InFlow =>
+                    {
+                        continue;
                     }
                     PositionedLayoutItem::InlineBox(positioned) => {
                         if positioned.kind != InlineBoxKind::InFlow
@@ -419,6 +441,34 @@ impl TextLayoutEngine {
                     }
                 }
             }
+            let line_runs = &runs[first_run..];
+            for item in placed.boxes {
+                let range = &inline_ranges[item.range];
+                let (ascent, descent) = owner_metrics[item.range];
+                let top = metrics.baseline - ascent - range.style.block_start();
+                let bottom = metrics.baseline + descent + range.style.block_end();
+                let rect = TextRect {
+                    x: item.left,
+                    y: top,
+                    width: item.right - item.left,
+                    height: bottom - top,
+                };
+                add_fragment(&mut fragments, input.node, range.node, line_index, rect)?;
+                let starts_box =
+                    |glyph: &TextGlyph| item.clusters.contains(&glyph.cluster_text_range.start);
+                let first_glyph = line_runs.iter().enumerate().find_map(|(index, run)| {
+                    let glyph = run.glyphs.iter().position(starts_box)?;
+                    Some((first_run + index, glyph))
+                });
+                inline_boxes.push(InlineBoxFragment {
+                    node: range.node,
+                    line_index,
+                    rect,
+                    has_left_edge: item.has_left_edge,
+                    has_right_edge: item.has_right_edge,
+                    first_glyph: first_glyph.unwrap_or((runs.len(), 0)),
+                });
+            }
         }
 
         let max_line_advance = lines
@@ -427,17 +477,10 @@ impl TextLayoutEngine {
             .fold(0.0_f32, f32::max);
         let inline_fragments = fragments
             .into_iter()
-            .map(|((node, line_index), mut rect)| {
-                let style = input.inline_styles.get(&node).copied().unwrap_or_default();
-                let block_start = style.block_start();
-                let block_end = style.block_end();
-                rect.y -= block_start;
-                rect.height += block_start + block_end;
-                InlineFragment {
-                    node,
-                    line_index,
-                    rect,
-                }
+            .map(|((node, line_index), rect)| InlineFragment {
+                node,
+                line_index,
+                rect,
             })
             .collect::<Vec<_>>();
         if inline_fragments
@@ -463,6 +506,7 @@ impl TextLayoutEngine {
             lines,
             runs,
             inline_fragments,
+            inline_boxes,
         })
     }
 }
@@ -502,6 +546,52 @@ fn add_fragment(
 }
 
 impl TextLayoutEngine {
+    /// 요소마다 상자의 위아래 크기를 정하는 글꼴의 ascent와 descent를 구합니다.
+    ///
+    /// 글자를 대체 글꼴로 그려도 CSS는 목록에서 처음 쓸 수 있는 글꼴의 크기를 씁니다. 공백을
+    /// 그릴 수 있는 첫 글꼴이 그 글꼴입니다.
+    fn owner_metrics(
+        &mut self,
+        input: &ParagraphInput,
+        ranges: &[inline_boxes::InlineRange],
+    ) -> Vec<(f32, f32)> {
+        let mut known = Vec::<(crate::InlineRunStyle, (f32, f32))>::new();
+        ranges
+            .iter()
+            .map(|range| {
+                let style = run_styles::owner_run_style(input, range.owners());
+                if let Some((_, metrics)) = known.iter().find(|(other, _)| *other == style) {
+                    return *metrics;
+                }
+                let mut builder =
+                    self.layout_context
+                        .ranged_builder(&mut self.font_context, " ", 1.0, true);
+                builder.push_default(StyleProperty::FontFamily(style.font_family.as_str().into()));
+                builder.push_default(StyleProperty::FontSize(style.font_size));
+                builder.push_default(StyleProperty::FontWeight(FontWeight::new(
+                    style.font_weight,
+                )));
+                builder.push_default(StyleProperty::FontStyle(parley_font_style(
+                    style.font_style,
+                )));
+                builder.push_default(StyleProperty::WhiteSpaceCollapse(
+                    WhiteSpaceCollapse::Preserve,
+                ));
+                let mut layout: parley::Layout<[u8; 4]> = builder.build(" ");
+                layout.break_all_lines(None);
+                let metrics = layout
+                    .lines()
+                    .flat_map(|line| line.runs().collect::<Vec<_>>())
+                    .map(|run| *run.font_metrics())
+                    .next()
+                    .map(|metrics| (metrics.ascent.round(), metrics.descent.round()))
+                    .unwrap_or_default();
+                known.push((style, metrics));
+                metrics
+            })
+            .collect()
+    }
+
     fn font_family_list_available(&mut self, source: &str) -> bool {
         let Ok(families) = FontFamilyName::parse_css_list(source).collect::<Result<Vec<_>, _>>()
         else {

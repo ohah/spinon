@@ -32,7 +32,7 @@ fn numbers(value: &Value) -> Vec<f32> {
     serde_json::from_value(value.clone()).unwrap()
 }
 
-fn local_name(doc: &HostDocumentSnapshot, handle: HostNodeHandle) -> Option<&str> {
+pub(super) fn local_name(doc: &HostDocumentSnapshot, handle: HostNodeHandle) -> Option<&str> {
     match doc.node(handle).unwrap().kind() {
         HostNodeKind::Element(element) => Some(element.local_name()),
         _ => None,
@@ -214,6 +214,8 @@ struct CardParts {
     baselines: Vec<f32>,
     texts: Vec<[f32; 3]>,
     words: Vec<[f32; 3]>,
+    /// 인라인 요소마다 줄에서 차지하는 테두리 상자
+    inlines: BTreeMap<NodeId, Vec<Vec<f32>>>,
 }
 
 impl CardParts {
@@ -222,6 +224,11 @@ impl CardParts {
         self.baselines.extend(visible_baselines(lines, origin[1]));
         self.texts.extend(fragments(text, origin));
         self.words.extend(words(text, origin));
+        for item in &text.layout.inline_boxes {
+            let (x, y) = (origin[0] + item.rect.x, origin[1] + item.rect.y);
+            let rects = self.inlines.entry(item.node).or_default();
+            rects.push(vec![x, y, item.rect.width, item.rect.height]);
+        }
     }
 }
 
@@ -278,38 +285,74 @@ fn same_texts(actual: &[[f32; 3]], expected: &Value, ratio: f32) -> bool {
         })
 }
 
-/// 카드 안에서 보이는 요소의 글꼴 모양과 굵기, 크기를 문서 순서대로 비교한다.
-fn same_fonts(
+/// 카드 안에서 보이는 요소의 스타일을 문서 순서대로 모은다.
+fn visible_styles<'a>(
     doc: &HostDocumentSnapshot,
-    styles: &BTreeMap<NodeId, ComputedElementStyle>,
+    styles: &'a BTreeMap<NodeId, ComputedElementStyle>,
     card: HostNodeHandle,
-    expected: &Value,
-) -> bool {
-    let mut expected = expected.as_array().unwrap().iter();
+) -> Vec<&'a ComputedElementStyle> {
+    let mut visible = Vec::new();
     let mut pending: Vec<_> = doc.children(card).unwrap().collect();
     pending.reverse();
     while let Some(handle) = pending.pop() {
-        let Some(style) = styles.get(&handle.id()) else {
+        let style = styles.get(&handle.id());
+        let Some(style) = style.filter(|style| style.properties["display"] != "none") else {
             continue;
         };
-        if style.properties["display"] == "none" {
-            continue;
-        }
-        let Some(font) = expected.next() else {
-            return false;
-        };
-        let size = font[2].as_f64().unwrap() as f32;
-        if style.properties["font-style"] != font[0].as_str().unwrap()
-            || style.properties["font-weight"].parse() != Ok(font[1].as_f64().unwrap())
-            || (style.font_size_css_px - size).abs() > size * 0.001
-        {
-            return false;
-        }
+        visible.push(style);
         let children = pending.len();
         pending.extend(doc.children(handle).unwrap());
         pending[children..].reverse();
     }
-    expected.next().is_none()
+    visible
+}
+
+/// 요소마다 글꼴의 모양과 굵기, 크기를 비교한다.
+fn same_fonts(styles: &[&ComputedElementStyle], expected: &Value) -> bool {
+    let expected = expected.as_array().unwrap();
+    let same = |style: &ComputedElementStyle, font: &Value| {
+        let size = font[2].as_f64().unwrap() as f32;
+        style.properties["font-style"] == font[0].as_str().unwrap()
+            && style.properties["font-weight"].parse() == Ok(font[1].as_f64().unwrap())
+            && (style.font_size_css_px - size).abs() <= size * 0.001
+    };
+    styles.len() == expected.len()
+        && styles
+            .iter()
+            .zip(expected)
+            .all(|(style, font)| same(style, font))
+}
+
+/// 인라인 요소마다 줄에서 차지하는 테두리 상자를 비교한다.
+fn same_inlines(
+    styles: &[&ComputedElementStyle],
+    actual: &BTreeMap<NodeId, Vec<Vec<f32>>>,
+    expected: &Value,
+) -> bool {
+    // 너비가 없는 조각은 아무것도 그리지 않고, 맞닿은 조각은 하나와 똑같이 보인다.
+    let drawn = |rects: &[Vec<f32>]| -> Vec<Vec<f32>> {
+        let mut drawn = Vec::<Vec<f32>>::new();
+        for rect in rects.iter().filter(|rect| rect[2] > 0.) {
+            match drawn.last_mut() {
+                Some(last) if last[1] == rect[1] && (last[0] + last[2] - rect[0]).abs() < 0.01 => {
+                    last[2] += rect[2];
+                }
+                _ => drawn.push(rect.clone()),
+            }
+        }
+        drawn
+    };
+    let expected: Vec<Vec<Vec<f32>>> = serde_json::from_value(expected.clone()).unwrap();
+    let expected: Vec<_> = expected.iter().map(|rects| drawn(rects)).collect();
+    let inlines = styles.iter();
+    let inlines: Vec<_> = inlines
+        .filter(|style| style.properties["display"] == "inline")
+        .map(|style| drawn(actual.get(&style.node_id).map_or(&[], Vec::as_slice)))
+        .collect();
+    inlines.len() == expected.len()
+        && inlines.iter().zip(&expected).all(|(rects, expected)| {
+            rects.len() == expected.len() && rects.iter().zip(expected).all(|(a, b)| near(a, b))
+        })
 }
 
 /// 조건마다 부모와 카드, 안쪽 상자의 크기와 모든 줄의 기준선을 Chrome과 비교한다.
@@ -376,12 +419,14 @@ pub(super) fn compare_cases(
                 baselines,
                 texts,
                 words,
+                inlines,
             } = collect(&doc, &out, [&hidden, &inline], card);
             let expected: Vec<Vec<f32>> = serde_json::from_value(item["boxes"].clone()).unwrap();
             // Stylo는 글자 크기를 정할 때마다 유효 숫자 10비트로 줄여서 0.05%까지 달라진다.
             // 이런 글자가 있는 카드는 겹친 요소를 생각해 그 두 배까지 허용한다.
             let ratio = if item["rounded"] == true { 0.001 } else { 0. };
             let near = |a: &[f32], b: &[f32]| near_with_ratio(a, b, ratio);
+            let visible = visible_styles(&doc, &fonts, card);
             if !near(&actual, &numbers(&item["box"]))
                 || !near(&[outer.width, outer.height], &numbers(&item["outer"]))
                 || boxes.len() != expected.len()
@@ -389,7 +434,10 @@ pub(super) fn compare_cases(
                 || !near(&baselines, &sorted(numbers(&item["baselines"])))
                 || item
                     .get("fonts")
-                    .is_some_and(|expected| !same_fonts(&doc, &fonts, card, expected))
+                    .is_some_and(|expected| !same_fonts(&visible, expected))
+                || item
+                    .get("inlines")
+                    .is_some_and(|expected| !same_inlines(&visible, &inlines, expected))
                 || [("texts", &texts), ("words", &words)]
                     .into_iter()
                     .any(|(key, actual)| {
@@ -398,7 +446,7 @@ pub(super) fn compare_cases(
                     })
             {
                 errors.push(format!(
-                    "{item} -> {actual:?} {boxes:?} {baselines:?} {} {} {texts:?} {words:?}",
+                    "{item} -> {actual:?} {boxes:?} {baselines:?} {} {} {texts:?} {words:?} {inlines:?}",
                     outer.width, outer.height
                 ));
             }

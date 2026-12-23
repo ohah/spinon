@@ -1,4 +1,4 @@
-use spinon_render::{RuntimeBorder, RuntimeBorderSide};
+use spinon_render::{RuntimeBorder, RuntimeBorderSide, RuntimePaint};
 use spinon_style::{ComputedElementStyle, ComputedStyleProfile};
 
 use super::{StyleRenderError, computed_paint_to_runtime};
@@ -26,6 +26,22 @@ pub(super) fn for_box(
         validate_corners(style, border)?;
     }
     Ok(Some(border))
+}
+
+/// 기본 HTML의 인라인 요소에 그릴 배경과 테두리입니다.
+pub fn root_html_inline_paint(
+    style: &ComputedElementStyle,
+) -> Result<(RuntimePaint, RuntimeBorder), StyleRenderError> {
+    let background = style
+        .background_paint
+        .ok_or(StyleRenderError::MissingBackgroundColor(style.node_id))?;
+    let background = computed_paint_to_runtime(background)?;
+    if style.layout_border == Default::default() {
+        return Ok((background, RuntimeBorder::none()));
+    }
+    let border = runtime_border(style)?;
+    validate_corners(style, border)?;
+    Ok((background, border))
 }
 
 // 현재 GPU는 직사각형 네 개를 그린다. 맞닿은 두 색을 대각선으로 나눠야 하는

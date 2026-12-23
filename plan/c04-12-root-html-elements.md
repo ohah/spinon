@@ -34,6 +34,6 @@
 
 ## 제외한 범위
 
-- 목록의 표시, 링크와 `u`·`s`의 줄, `mark`의 배경, `sub`·`sup`의 위치, `br`, `hr`, 표와 폼 컨트롤
+- 목록의 표시, 링크와 `u`·`s`의 줄, `mark`의 배경([C15.4](c15-4-root-html-inline-boxes.md)에서 다룬다), `sub`·`sup`의 위치, `br`, `hr`, 표와 폼 컨트롤
 - `dir="auto"`, 인라인 요소의 `dir`, `bdi`, `bdo`, `hidden="until-found"`, `title`이 있는 `abbr`의 밑줄
-- `margin`과 `padding`이 있는 인라인 요소가 줄의 처음에 올 때의 자리
+- `margin`과 `padding`이 있는 인라인 요소가 줄의 처음에 올 때의 자리. [C15.4](c15-4-root-html-inline-boxes.md)에서 다룬다.

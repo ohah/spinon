@@ -1,17 +1,47 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    ops::Range,
+};
 
 use parley::{InlineBox, InlineBoxKind, VerticalAlign};
 use spinon_core::NodeId;
 
-use crate::{MAX_INLINE_DEPTH, ParagraphInput, TextLayoutError};
+use crate::{
+    InlineBoxStyle, MAX_INLINE_DEPTH, OverflowWrapMode, ParagraphInput, TextDirection,
+    TextLayoutError, WhiteSpaceMode, WordBreakMode,
+};
 
-#[derive(Clone)]
-struct InlineRange {
-    start: usize,
-    end: usize,
-    depth: usize,
+/// 문단 안의 인라인 요소와 그 글자의 범위입니다.
+pub(super) struct InlineRange {
+    pub(super) node: NodeId,
+    pub(super) text: Range<usize>,
+    pub(super) depth: usize,
+    pub(super) style: InlineBoxStyle,
+    /// 줄이 바뀔 때 시작하는 여백만 앞줄의 끝에 남았습니다.
+    pub(super) detached_start: bool,
+    /// 요소의 첫 공백은 앞줄에 매달리고 시작하는 여백은 다음 줄로 넘어갔습니다.
+    pub(super) moved_start: bool,
+    /// 요소의 첫 텍스트 노드가 공백뿐이고 앞에 있는 공백과 합쳐졌습니다.
+    follows_space: bool,
     order: usize,
     owners: Vec<NodeId>,
+}
+
+impl InlineRange {
+    pub(super) fn owners(&self) -> &[NodeId] {
+        &self.owners
+    }
+
+    pub(super) fn is_inside(&self, outer: &Self) -> bool {
+        self.depth > outer.depth && self.owners.get(outer.depth) == Some(&outer.node)
+    }
+}
+
+pub(super) struct PreparedInlineBoxes {
+    pub(super) boxes: Vec<InlineBox>,
+    pub(super) boundaries: BTreeMap<u64, InlineBoundary>,
+    /// 바깥 요소가 안쪽 요소보다 앞에 오도록 문서 순서로 놓습니다.
+    pub(super) ranges: Vec<InlineRange>,
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -27,6 +57,8 @@ struct InlineBoxEvent {
     order: usize,
     owners: Vec<NodeId>,
     width: f32,
+    kind: InlineBoxKind,
+    follows_space: bool,
 }
 
 pub(super) struct InlineBoundary {
@@ -34,12 +66,25 @@ pub(super) struct InlineBoundary {
     pub(super) width: f32,
     pub(super) text_index: usize,
     pub(super) is_start: bool,
+    /// 이 자리부터 이어지는 여백을 더한 너비입니다. 끝나는 여백과, 바로 뒤에 공백이 오는 시작
+    /// 여백은 다음 글자가 없어도 줄을 넘는지 확인해야 합니다.
+    pub(super) group_width: Option<f32>,
+    /// 낱말 안에서도 줄을 나눌 수 있는 문단에서는 줄을 넘는 시작 여백 바로 앞에서 나눕니다.
+    pub(super) breaks_before: bool,
+    /// 바로 뒤의 공백이 접히면 시작하는 여백을 공백과 다른 줄에 놓을 수 있습니다.
+    pub(super) before_collapsible: bool,
+    /// 앞의 공백과 합쳐진 텍스트 노드로 시작하는 요소의 여백입니다.
+    pub(super) follows_space: bool,
+    /// 요소의 글꼴과 `line-height`가 기준선의 위아래로 차지하는 크기입니다.
+    pub(super) strut: (f32, f32),
+    /// Parley에는 공백을 접지 않도록 모두 줄 안의 상자로 넣고, 만든 뒤에 이 종류로 바꿉니다.
+    pub(super) kind: InlineBoxKind,
 }
 
 pub(super) fn prepare_inline_boxes(
     input: &ParagraphInput,
     normalized: &crate::normalize::NormalizedText,
-) -> Result<(Vec<InlineBox>, BTreeMap<u64, InlineBoundary>), TextLayoutError> {
+) -> Result<PreparedInlineBoxes, TextLayoutError> {
     for source in &input.sources {
         if let Some(&too_deep) = source.inline_ancestors.get(MAX_INLINE_DEPTH) {
             return Err(TextLayoutError::UnsupportedInlineDepth(too_deep));
@@ -58,6 +103,14 @@ pub(super) fn prepare_inline_boxes(
 
     let mut ranges = BTreeMap::<NodeId, InlineRange>::new();
     let mut next_order = 0;
+    let mut owned = BTreeSet::new();
+    let sources = normalized.sources.iter();
+    let kept = sources.filter(|source| {
+        let range = &source.paragraph_utf8;
+        !range.is_empty() && owned.insert((range.start, range.end))
+    });
+    let kept: BTreeSet<_> = kept.map(|source| source.node).collect();
+    owned.clear();
     for source in &normalized.sources {
         if source.paragraph_utf8.start > source.paragraph_utf8.end
             || source.paragraph_utf8.end > normalized.text.len()
@@ -68,15 +121,25 @@ pub(super) fn prepare_inline_boxes(
         {
             return Err(TextLayoutError::InvalidInlineHierarchy(source.node));
         }
+        // 여러 요소의 공백이 하나로 합쳐지면 앞에 있는 요소가 그 공백을 가진다.
+        let mut text = source.paragraph_utf8.clone();
+        let shared = !text.is_empty() && !owned.insert((text.start, text.end));
+        if shared {
+            text.start = text.end;
+        }
         for (depth, &owner) in source.inline_ancestors.iter().enumerate() {
             let owners = source.inline_ancestors[..=depth].to_vec();
             let range = ranges.entry(owner).or_insert_with(|| {
                 let order = next_order;
                 next_order += 1;
                 InlineRange {
-                    start: source.paragraph_utf8.start,
-                    end: source.paragraph_utf8.end,
+                    node: owner,
+                    text: text.clone(),
                     depth,
+                    style: input.inline_styles.get(&owner).copied().unwrap_or_default(),
+                    detached_start: false,
+                    moved_start: false,
+                    follows_space: shared && !kept.contains(&source.node),
                     order,
                     owners: owners.clone(),
                 }
@@ -84,8 +147,8 @@ pub(super) fn prepare_inline_boxes(
             if range.depth != depth || range.owners != owners {
                 return Err(TextLayoutError::InvalidInlineHierarchy(owner));
             }
-            range.start = range.start.min(source.paragraph_utf8.start);
-            range.end = range.end.max(source.paragraph_utf8.end);
+            range.text.start = range.text.start.min(text.start);
+            range.text.end = range.text.end.max(text.end);
         }
     }
 
@@ -97,14 +160,20 @@ pub(super) fn prepare_inline_boxes(
         let Some(range) = ranges.get(&node) else {
             return Err(TextLayoutError::InlineBoxWithoutText(node));
         };
-        if range.start == range.end {
+        if range.text.is_empty() {
             return Err(TextLayoutError::InlineBoxWithoutText(node));
         }
+        // 오른쪽에서 왼쪽으로 쓰는 문단에서는 오른쪽 여백이 먼저 온다.
+        let (start, end) = if input.style.direction == TextDirection::Rtl {
+            (style.right_edge(), style.left_edge())
+        } else {
+            (style.left_edge(), style.right_edge())
+        };
         for (edge, index, width) in [
-            (InlineEdge::Start, range.start, style.inline_start()),
-            (InlineEdge::End, range.end, style.inline_end()),
+            (InlineEdge::Start, range.text.start, start),
+            (InlineEdge::End, range.text.end, end),
         ] {
-            if width > 0.0 {
+            if width != 0.0 {
                 events.push(InlineBoxEvent {
                     index,
                     edge,
@@ -112,6 +181,8 @@ pub(super) fn prepare_inline_boxes(
                     order: range.order,
                     owners: range.owners.clone(),
                     width,
+                    kind: InlineBoxKind::CustomOutOfFlow,
+                    follows_space: edge == InlineEdge::Start && range.follows_space,
                 });
             }
         }
@@ -149,6 +220,8 @@ pub(super) fn prepare_inline_boxes(
             order: usize::MAX,
             owners: Vec::new(),
             width: tab.width,
+            kind: InlineBoxKind::InFlow,
+            follows_space: false,
         });
     }
     events.sort_by(|left, right| {
@@ -174,7 +247,11 @@ pub(super) fn prepare_inline_boxes(
             id,
             kind: InlineBoxKind::InFlow,
             index: event.index,
-            width: event.width,
+            // 요소의 여백은 줄을 나눌 때와 글자를 놓을 때 직접 더한다.
+            width: match event.kind {
+                InlineBoxKind::InFlow => event.width,
+                _ => 0.0,
+            },
             height: 0.0,
             baseline: Some(0.0),
             vertical_align: VerticalAlign::BASELINE,
@@ -186,10 +263,42 @@ pub(super) fn prepare_inline_boxes(
                 width: event.width,
                 text_index: event.index,
                 is_start: event.edge == InlineEdge::Start,
+                group_width: None,
+                breaks_before: false,
+                before_collapsible: false,
+                follows_space: event.follows_space,
+                strut: (0.0, 0.0),
+                kind: event.kind,
             },
         );
     }
-    Ok((boxes, boundaries))
+    // 이어서 끝나거나 시작하는 요소의 여백을 뒤에서부터 더한다.
+    let wraps_anywhere = input.style.overflow_wrap != OverflowWrapMode::Normal
+        || matches!(
+            input.style.word_break,
+            WordBreakMode::BreakAll | WordBreakMode::BreakWord
+        );
+    let mut group = (usize::MAX, false, 0.0);
+    for boundary in boundaries.values_mut().rev() {
+        let (index, is_start) = (boundary.text_index, boundary.is_start);
+        if (group.0, group.1) != (index, is_start) {
+            group = (index, is_start, 0.0);
+        }
+        group.2 += boundary.width;
+        if !is_start || normalized.text[index..].starts_with(' ') {
+            boundary.group_width = Some(group.2);
+            boundary.before_collapsible =
+                is_start && input.style.white_space != WhiteSpaceMode::PreWrap;
+            boundary.breaks_before = boundary.before_collapsible && wraps_anywhere;
+        }
+    }
+    let mut ranges: Vec<_> = ranges.into_values().collect();
+    ranges.sort_by_key(|range| range.order);
+    Ok(PreparedInlineBoxes {
+        boxes,
+        boundaries,
+        ranges,
+    })
 }
 
 fn validate_inline_source_order(sources: &[crate::TextSourceRange]) -> Result<(), TextLayoutError> {

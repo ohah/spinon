@@ -5,6 +5,7 @@ use spinon_core::{EnvironmentRevision, HostDocument, NodeId, StyleRevision};
 use spinon_render::{
     CssAxisClip, CssClip, CssRect, CssSize, RuntimeGlyphBitmap, RuntimePaint, RuntimePaintCommand,
     RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
+    RuntimeTextRect,
 };
 use std::sync::Arc;
 
@@ -62,12 +63,14 @@ fn atlas_rows_keep_each_glyph_coverage_and_cache_dimensions_are_part_of_key() {
         width: 2,
         height: 3,
         placements: Vec::new(),
+        solid: None,
         pixels: atlas.pixels.clone(),
     };
     let same_bytes_same_shape = MaskAtlasData {
         width: atlas.width,
         height: atlas.height,
         placements: Vec::new(),
+        solid: None,
         pixels: atlas.pixels.clone(),
     };
     let key = |atlas: &MaskAtlasData| {
@@ -100,7 +103,8 @@ fn glyph_vertices_clip_both_geometry_and_mask_coordinates_at_half_open_edge() {
     )
     .unwrap();
     let mapping = CssToSurfaceMapping::new(&scene, 4, 4);
-    append_text_vertices(&mut vertices, &text, &[(0, 0)], 2, 2, mapping, false).unwrap();
+    let atlas = build_mask_atlas(&text, 16).unwrap().unwrap();
+    append_text_vertices(&mut vertices, &text, &atlas, mapping, false).unwrap();
     assert_eq!(vertices.len(), 6);
     assert_eq!(vertices[0].position, [0.0, 0.5]);
     assert_eq!(vertices[2].position, [0.5, 0.5]);
@@ -159,16 +163,7 @@ fn page_scale_maps_glyph_raster_and_clips_it_at_visual_viewport() {
     let atlas = build_mask_atlas(&scene.texts()[0], 1024).unwrap().unwrap();
     let mapping = CssToSurfaceMapping::new(&scene, 1170, 2532);
     let mut vertices = Vec::new();
-    append_text_vertices(
-        &mut vertices,
-        &scene.texts()[0],
-        &atlas.placements,
-        atlas.width,
-        atlas.height,
-        mapping,
-        false,
-    )
-    .unwrap();
+    append_text_vertices(&mut vertices, &scene.texts()[0], &atlas, mapping, false).unwrap();
     let to_x_px = |ndc: f32| (ndc + 1.0) * 1170.0 / 2.0;
     let to_y_px = |ndc: f32| (1.0 - ndc) * 2532.0 / 2.0;
     assert!((to_x_px(vertices[0].position[0]) - 300.0).abs() < 0.001);
@@ -194,14 +189,65 @@ fn page_scale_maps_glyph_raster_and_clips_it_at_visual_viewport() {
     append_text_vertices(
         &mut clipped_vertices,
         &outside_text,
-        &outside_atlas.placements,
-        outside_atlas.width,
-        outside_atlas.height,
+        &outside_atlas,
         mapping,
         false,
     )
     .unwrap();
     assert!(clipped_vertices.is_empty());
+}
+
+#[test]
+fn rectangles_are_drawn_between_glyphs_with_one_covered_pixel() {
+    let color = |red| RuntimeSrgbColor::new(red, 0.0, 0.0, 1.0).unwrap();
+    let rect = |x, before| {
+        let rect = CssRect::new(x, 0.0, 1.5, 2.0).unwrap();
+        RuntimeTextRect::new(rect, color(0.25 * (before + 1) as f32), before)
+    };
+    let glyphs = vec![bitmap(2, 2, &[255; 4]), bitmap(1, 1, &[255])];
+    let text = text(glyphs, CssClip::unconstrained());
+    let rects = vec![rect(0.0, 0), rect(1.0, 1), rect(9.0, 1), rect(2.0, 2)];
+    let text = text.with_rects(rects).unwrap();
+    let scene = RuntimeRenderSnapshot::new(
+        key(),
+        CssSize::new(4.0, 4.0).unwrap(),
+        vec![RuntimeRenderBox::new(
+            text.node_id(),
+            CssRect::new(0.0, 0.0, 4.0, 4.0).unwrap(),
+            RuntimePaint::None,
+            0,
+        )],
+    )
+    .unwrap();
+    let mapping = CssToSurfaceMapping::new(&scene, 4, 4);
+    let atlas = build_mask_atlas(&text, 16).unwrap().unwrap();
+    assert_eq!(atlas.solid, Some((0, 0)));
+    assert_eq!(atlas.pixels[0], 255);
+
+    let mut vertices = Vec::new();
+    append_text_vertices(&mut vertices, &text, &atlas, mapping, false).unwrap();
+    // 화면 밖의 사각형은 빠지고, 나머지는 지정한 글자 앞에 놓인다.
+    let reds: Vec<_> = vertices.chunks(6).map(|quad| quad[0].color[0]).collect();
+    let glyph = text.color().red();
+    assert_eq!(reds, [0.25, glyph, 0.5, glyph, 0.75]);
+    for quad in vertices.chunks(6).step_by(2) {
+        let center = [0.5 / atlas.width as f32, 0.5 / atlas.height as f32];
+        assert!(quad.iter().all(|vertex| vertex.uv == center));
+    }
+
+    let out_of_order = text.clone().with_rects(vec![rect(0.0, 1), rect(0.0, 0)]);
+    assert!(out_of_order.is_err());
+    assert!(text.clone().with_rects(vec![rect(0.0, 3)]).is_err());
+}
+
+#[test]
+fn a_rectangle_without_glyphs_still_creates_an_atlas() {
+    let rect = CssRect::new(0.0, 0.0, 1.0, 1.0).unwrap();
+    let color = RuntimeSrgbColor::new(1.0, 0.0, 0.0, 1.0).unwrap();
+    let text = text(Vec::new(), CssClip::unconstrained());
+    let text = text.with_rects(vec![RuntimeTextRect::new(rect, color, 0)]);
+    let atlas = build_mask_atlas(&text.unwrap(), 16).unwrap().unwrap();
+    assert_eq!((atlas.width, atlas.height, atlas.pixels), (1, 1, vec![255]));
 }
 
 #[test]

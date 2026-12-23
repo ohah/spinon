@@ -7,6 +7,7 @@ use spinon_render::{
 use spinon_style::{ComputedBackgroundPaint, ComputedStyleProfile};
 
 mod border;
+pub use border::root_html_inline_paint;
 mod flow;
 mod overflow;
 mod paint_steps;

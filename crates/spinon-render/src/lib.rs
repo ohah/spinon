@@ -24,7 +24,8 @@ pub use runtime::{
     RuntimeScrollInputPolicy, RuntimeScrollInputQueueAdmission, RuntimeScrollInputQueueDiagnostics,
     RuntimeScrollInputQueueError, RuntimeScrollInputQueueEvent, RuntimeScrollMomentumPhase,
     RuntimeScrollRenderMetadata, RuntimeScrollWheelSample, RuntimeScrollWheelSource,
-    RuntimeScrollWheelUnit, RuntimeSrgbColor, RuntimeSurfaceGeneration, RuntimeTouchAction,
+    RuntimeScrollWheelUnit, RuntimeSrgbColor, RuntimeSurfaceGeneration, RuntimeTextRect,
+    RuntimeTouchAction,
 };
 #[cfg(feature = "c12-5-sticky-fixture-test")]
 pub use runtime::{RuntimeStickyConstraint, RuntimeStickyEdge};

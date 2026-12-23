@@ -12,16 +12,21 @@ pub struct InlineEdges {
     pub left: f32,
 }
 
-/// C15.2a에서만 쓰는 고정 px inline border와 padding입니다.
+/// 인라인 요소의 고정 px 테두리와 여백입니다. 위아래 `margin`은 배치에 영향을 주지 않으므로 받지 않습니다.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct InlineBoxStyle {
     pub border: InlineEdges,
     pub padding: InlineEdges,
+    pub margin_left: f32,
+    pub margin_right: f32,
 }
 
 impl InlineBoxStyle {
     pub(crate) fn is_empty(self) -> bool {
-        self.border.is_zero() && self.padding.is_zero()
+        self.border.is_zero()
+            && self.padding.is_zero()
+            && self.margin_left == 0.0
+            && self.margin_right == 0.0
     }
 
     pub(crate) fn is_valid(self) -> bool {
@@ -37,18 +42,19 @@ impl InlineBoxStyle {
         ]
         .into_iter()
         .all(|edge| edge.is_finite() && edge >= 0.0)
-            && self.inline_start().is_finite()
-            && self.inline_end().is_finite()
+            && self.left_edge().is_finite()
+            && self.right_edge().is_finite()
             && self.block_start().is_finite()
             && self.block_end().is_finite()
     }
 
-    pub(crate) fn inline_start(self) -> f32 {
-        self.border.left + self.padding.left
+    /// 요소의 왼쪽 끝에서 글자까지의 너비입니다. `margin`이 음수이면 0보다 작을 수 있습니다.
+    pub(crate) fn left_edge(self) -> f32 {
+        self.margin_left + self.border.left + self.padding.left
     }
 
-    pub(crate) fn inline_end(self) -> f32 {
-        self.border.right + self.padding.right
+    pub(crate) fn right_edge(self) -> f32 {
+        self.margin_right + self.border.right + self.padding.right
     }
 
     pub(crate) fn block_start(self) -> f32 {

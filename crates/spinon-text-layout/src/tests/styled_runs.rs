@@ -83,7 +83,8 @@ fn styles_sharing_one_shaped_run_keep_their_own_glyphs_and_fragments() {
         }
         // 요소의 영역은 자기 줄 높이만큼이다. 합쳐서 그린 글자에 속한 요소는 앞 요소의 줄 높이를 따른다.
         if text != "office" {
-            for fragment in &layout.inline_fragments {
+            let fragments = layout.inline_fragments.iter();
+            for fragment in fragments.filter(|fragment| fragment.node.get() % 2 == 1) {
                 let index = (fragment.node.get() - 10) / 2;
                 close_to(fragment.rect.height, 28.0 + index as f32);
             }

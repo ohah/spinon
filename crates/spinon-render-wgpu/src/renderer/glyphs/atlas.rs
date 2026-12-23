@@ -12,6 +12,8 @@ pub(super) struct MaskAtlasData {
     pub(super) width: u32,
     pub(super) height: u32,
     pub(super) placements: Vec<(u32, u32)>,
+    /// 배경과 테두리를 칠할 때 읽는, 모두 덮인 픽셀의 자리입니다.
+    pub(super) solid: Option<(u32, u32)>,
     pub(super) pixels: Vec<u8>,
 }
 
@@ -20,10 +22,11 @@ pub(super) fn build_mask_atlas(
     max_dimension: u32,
 ) -> Result<Option<MaskAtlasData>, String> {
     let glyphs = text.glyphs();
-    if glyphs.is_empty() {
+    let has_rects = !text.rects().is_empty();
+    if glyphs.is_empty() && !has_rects {
         return Ok(None);
     }
-    let mut total_area = 0_u64;
+    let mut total_area = u64::from(has_rects);
     let mut max_width = 1_u32;
     for glyph in glyphs {
         let pixel_count = u64::from(glyph.width_px())
@@ -47,9 +50,10 @@ pub(super) fn build_mask_atlas(
     placements
         .try_reserve_exact(glyphs.len())
         .map_err(|_| "WGPU glyph atlas 배치 목록을 할당하지 못했습니다".to_owned())?;
-    let mut cursor_x = 0_u32;
+    let solid = has_rects.then_some((0, 0));
+    let mut cursor_x = u32::from(has_rects);
     let mut cursor_y = 0_u32;
-    let mut row_height = 0_u32;
+    let mut row_height = u32::from(has_rects);
     for glyph in glyphs {
         if cursor_x
             .checked_add(glyph.width_px())
@@ -85,6 +89,9 @@ pub(super) fn build_mask_atlas(
         .try_reserve_exact(byte_len)
         .map_err(|_| "WGPU glyph atlas pixel buffer를 할당하지 못했습니다".to_owned())?;
     pixels.resize(byte_len, 0);
+    if has_rects {
+        pixels[0] = u8::MAX;
+    }
     for (glyph, (x, y)) in glyphs.iter().zip(&placements) {
         let glyph_width = usize::try_from(glyph.width_px())
             .map_err(|_| "runtime glyph 폭이 host 크기로 변환되지 않습니다".to_owned())?;
@@ -107,6 +114,7 @@ pub(super) fn build_mask_atlas(
         width: atlas_width,
         height: atlas_height,
         placements,
+        solid,
         pixels,
     }))
 }

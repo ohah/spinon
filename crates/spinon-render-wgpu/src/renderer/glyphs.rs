@@ -2,12 +2,12 @@ use std::{collections::HashMap, ops::Range, sync::Arc};
 
 use bytemuck::{Pod, Zeroable};
 use sha2::{Digest, Sha256};
-use spinon_render::{RuntimeRenderSnapshot, RuntimeRenderText};
+use spinon_render::{CssClip, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor};
 
 use crate::geometry::CssToSurfaceMapping;
 
 mod atlas;
-use atlas::{GpuGlyphAtlas, build_mask_atlas, create_gpu_atlas};
+use atlas::{GpuGlyphAtlas, MaskAtlasData, build_mask_atlas, create_gpu_atlas};
 
 const GLYPH_SHADER: &str = include_str!("glyphs.wgsl");
 pub(super) const MAX_GLYPH_ATLAS_BYTES: usize = 64 * 1024 * 1024;
@@ -237,9 +237,7 @@ impl RuntimeGlyphRenderer {
             append_text_vertices(
                 &mut geometry.vertices,
                 text,
-                &atlas_data.placements,
-                atlas_data.width,
-                atlas_data.height,
+                &atlas_data,
                 mapping,
                 self.encode_srgb_color,
             )?;
@@ -320,20 +318,23 @@ impl RuntimeGlyphRenderer {
     }
 }
 
+/// 문단의 글자와 그 사이에 그리는 사각형을 그리는 순서대로 정점 목록에 넣습니다.
 fn append_text_vertices(
     vertices: &mut Vec<GlyphVertex>,
     text: &RuntimeRenderText,
-    placements: &[(u32, u32)],
-    atlas_width: u32,
-    atlas_height: u32,
+    atlas: &MaskAtlasData,
     mapping: CssToSurfaceMapping,
     encode_srgb_color: bool,
 ) -> Result<(), String> {
     let scale = f64::from(text.device_scale_factor());
     let (scale_x, scale_y) = mapping.surface_px_per_css();
-    let origin_x = snap_origin(f64::from(text.origin_x_css_px()), scale, scale_x);
-    let origin_y = snap_origin(f64::from(text.origin_y_css_px()), scale, scale_y);
-    let clip = text.clip_css_px();
+    let (base_x, base_y) = (
+        f64::from(text.origin_x_css_px()),
+        f64::from(text.origin_y_css_px()),
+    );
+    let origin_x = snap_origin(base_x, scale, scale_x);
+    let origin_y = snap_origin(base_y, scale, scale_y);
+    let clip = QuadClip::new(text.clip_css_px(), mapping);
     let encode = |channel| {
         if encode_srgb_color {
             srgb_to_linear(channel)
@@ -341,86 +342,148 @@ fn append_text_vertices(
             channel
         }
     };
+    let encode = |color: RuntimeSrgbColor| {
+        [
+            encode(color.red()),
+            encode(color.green()),
+            encode(color.blue()),
+            color.alpha(),
+        ]
+    };
+    let quads = text.glyphs().len().saturating_add(text.rects().len());
     vertices
-        .try_reserve(text.glyphs().len().saturating_mul(6))
+        .try_reserve(quads.saturating_mul(6))
         .map_err(|_| "WGPU glyph 정점 목록을 늘리지 못했습니다".to_owned())?;
-    for (glyph_index, (glyph, (atlas_x, atlas_y))) in
-        text.glyphs().iter().zip(placements).enumerate()
-    {
+    let size = [f64::from(atlas.width), f64::from(atlas.height)];
+    let mut rects = text.rects().iter().peekable();
+    let glyph_count = text.glyphs().len();
+    for glyph_index in 0..=glyph_count {
+        while let Some(rect) = rects.next_if(|rect| rect.before_glyph() <= glyph_index) {
+            let (x, y) = atlas.solid.unwrap_or_default();
+            // 사각형의 어디에서나 모두 덮인 픽셀 하나의 가운데를 읽는다.
+            let uv = [
+                (f64::from(x) + 0.5) / size[0],
+                (f64::from(y) + 0.5) / size[1],
+            ];
+            let css = rect.rect_css_px();
+            let (left, top) = (base_x + f64::from(css.x()), base_y + f64::from(css.y()));
+            let quad = Quad {
+                left,
+                top,
+                right: left + f64::from(css.width()),
+                bottom: top + f64::from(css.height()),
+            };
+            if quad.is_empty() {
+                continue;
+            }
+            clip.push(vertices, quad, encode(rect.color()), |_, _| uv)?;
+        }
+        let Some(glyph) = text.glyphs().get(glyph_index) else {
+            break;
+        };
+        let (atlas_x, atlas_y) = atlas.placements[glyph_index];
         let left_px = i64::from(glyph.origin_x_px()) + i64::from(glyph.left_px());
         let top_px = i64::from(glyph.baseline_y_px()) + i64::from(glyph.top_px());
         let left = origin_x + left_px as f64 / scale;
         let top = origin_y + top_px as f64 / scale;
-        let width = f64::from(glyph.width_px()) / scale;
-        let height = f64::from(glyph.height_px()) / scale;
-        let right = left + width;
-        let bottom = top + height;
-        if ![left, top, right, bottom].into_iter().all(f64::is_finite)
-            || width <= 0.0
-            || height <= 0.0
-        {
+        let quad = Quad {
+            left,
+            top,
+            right: left + f64::from(glyph.width_px()) / scale,
+            bottom: top + f64::from(glyph.height_px()) / scale,
+        };
+        if !quad.is_finite() || quad.is_empty() {
             return Err(format!(
                 "runtime glyph {}의 CSS 좌표가 유효하지 않습니다",
                 text.node_id()
             ));
         }
-        let visible_left = clip
-            .x()
-            .map_or(left, |axis| left.max(f64::from(axis.min())))
-            .max(0.0);
-        let visible_right = clip
-            .x()
-            .map_or(right, |axis| right.min(f64::from(axis.max())))
-            .min(mapping.visible_width_css());
-        let visible_top = clip
-            .y()
-            .map_or(top, |axis| top.max(f64::from(axis.min())))
-            .max(0.0);
-        let visible_bottom = clip
-            .y()
-            .map_or(bottom, |axis| bottom.min(f64::from(axis.max())))
-            .min(mapping.visible_height_css());
-        if visible_right <= visible_left || visible_bottom <= visible_top {
-            continue;
-        }
         let glyph_color = text
             .glyph_colors()
             .and_then(|colors| colors.get(glyph_index).copied())
             .unwrap_or_else(|| text.color());
-        let color = [
-            encode(glyph_color.red()),
-            encode(glyph_color.green()),
-            encode(glyph_color.blue()),
-            glyph_color.alpha(),
-        ];
-        let x0 = mapping.x_to_ndc_f64(visible_left)?;
-        let x1 = mapping.x_to_ndc_f64(visible_right)?;
-        let y0 = mapping.y_to_ndc_f64(visible_top)?;
-        let y1 = mapping.y_to_ndc_f64(visible_bottom)?;
-        let u0 = (f64::from(*atlas_x) + (visible_left - left) * scale) / f64::from(atlas_width);
-        let u1 = (f64::from(*atlas_x) + (visible_right - left) * scale) / f64::from(atlas_width);
-        let v0 = (f64::from(*atlas_y) + (visible_top - top) * scale) / f64::from(atlas_height);
-        let v1 = (f64::from(*atlas_y) + (visible_bottom - top) * scale) / f64::from(atlas_height);
-        let top_left = GlyphVertex {
-            position: [x0, y0],
-            uv: [u0 as f32, v0 as f32],
-            color,
+        clip.push(vertices, quad, encode(glyph_color), |x, y| {
+            [
+                (f64::from(atlas_x) + (x - left) * scale) / size[0],
+                (f64::from(atlas_y) + (y - top) * scale) / size[1],
+            ]
+        })?;
+    }
+    Ok(())
+}
+
+/// CSS px로 나타낸 사각형입니다.
+#[derive(Clone, Copy)]
+struct Quad {
+    left: f64,
+    top: f64,
+    right: f64,
+    bottom: f64,
+}
+
+impl Quad {
+    fn is_finite(self) -> bool {
+        [self.left, self.top, self.right, self.bottom]
+            .into_iter()
+            .all(f64::is_finite)
+    }
+
+    fn is_empty(self) -> bool {
+        self.right <= self.left || self.bottom <= self.top
+    }
+}
+
+/// 문단의 clip과 화면 안에 보이는 부분만 정점으로 만듭니다.
+struct QuadClip {
+    visible: Quad,
+    mapping: CssToSurfaceMapping,
+}
+
+impl QuadClip {
+    fn new(clip: CssClip, mapping: CssToSurfaceMapping) -> Self {
+        let (x, y) = (clip.x(), clip.y());
+        let visible = Quad {
+            left: x.map_or(0.0, |axis| f64::from(axis.min())).max(0.0),
+            right: x
+                .map_or(f64::INFINITY, |axis| f64::from(axis.max()))
+                .min(mapping.visible_width_css()),
+            top: y.map_or(0.0, |axis| f64::from(axis.min())).max(0.0),
+            bottom: y
+                .map_or(f64::INFINITY, |axis| f64::from(axis.max()))
+                .min(mapping.visible_height_css()),
         };
-        let top_right = GlyphVertex {
-            position: [x1, y0],
-            uv: [u1 as f32, v0 as f32],
-            color,
+        Self { visible, mapping }
+    }
+
+    /// `uv`는 CSS px 좌표에 해당하는 atlas 좌표를 반환합니다.
+    fn push(
+        &self,
+        vertices: &mut Vec<GlyphVertex>,
+        quad: Quad,
+        color: [f32; 4],
+        uv: impl Fn(f64, f64) -> [f64; 2],
+    ) -> Result<(), String> {
+        let quad = Quad {
+            left: quad.left.max(self.visible.left),
+            top: quad.top.max(self.visible.top),
+            right: quad.right.min(self.visible.right),
+            bottom: quad.bottom.min(self.visible.bottom),
         };
-        let bottom_left = GlyphVertex {
-            position: [x0, y1],
-            uv: [u0 as f32, v1 as f32],
-            color,
+        if quad.is_empty() {
+            return Ok(());
+        }
+        let vertex = |x: f64, y: f64| -> Result<GlyphVertex, String> {
+            let [u, v] = uv(x, y);
+            Ok(GlyphVertex {
+                position: [self.mapping.x_to_ndc_f64(x)?, self.mapping.y_to_ndc_f64(y)?],
+                uv: [u as f32, v as f32],
+                color,
+            })
         };
-        let bottom_right = GlyphVertex {
-            position: [x1, y1],
-            uv: [u1 as f32, v1 as f32],
-            color,
-        };
+        let top_left = vertex(quad.left, quad.top)?;
+        let top_right = vertex(quad.right, quad.top)?;
+        let bottom_left = vertex(quad.left, quad.bottom)?;
+        let bottom_right = vertex(quad.right, quad.bottom)?;
         vertices.extend_from_slice(&[
             top_left,
             bottom_left,
@@ -429,8 +492,8 @@ fn append_text_vertices(
             bottom_left,
             bottom_right,
         ]);
+        Ok(())
     }
-    Ok(())
 }
 
 /// 글자 원점을 표면의 픽셀 모서리에 맞춥니다.

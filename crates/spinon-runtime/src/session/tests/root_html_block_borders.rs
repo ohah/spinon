@@ -144,11 +144,17 @@ fn transparent_edges_keep_their_space_without_paint() {
 }
 
 #[test]
-fn inline_borders_without_inline_box_paint_are_rejected() {
-    let snapshot = layout(&SOURCE.replace(
-        "Spinon 루트 HTML",
-        "<span style='border:4px solid red'>Spinon</span>",
-    ));
+fn inline_borders_are_drawn_unless_adjacent_sides_have_different_colors() {
+    let inline = |style: &str| {
+        let span = format!("<span style='{style}'>Spinon</span>");
+        layout(&SOURCE.replace("Spinon 루트 HTML", &span))
+    };
+    let snapshot = inline("border:4px solid red");
+    let completed = snapshot.completed.unwrap();
+    let scene = completed.render_snapshot.as_ref().unwrap();
+    assert_eq!(scene.texts()[0].rects().len(), 4);
+
+    let snapshot = inline("border:4px solid;border-color:red blue");
     assert_eq!(snapshot.state, RuntimeLayoutState::Failed);
     assert!(snapshot.completed.is_none());
 }

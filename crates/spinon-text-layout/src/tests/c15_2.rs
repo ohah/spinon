@@ -112,6 +112,7 @@ fn invalid_inline_edges_and_overflowing_edge_sums_fail_closed() {
                 right: f32::MAX,
                 ..InlineEdges::default()
             },
+            ..InlineBoxStyle::default()
         },
         InlineBoxStyle::default(),
     ];

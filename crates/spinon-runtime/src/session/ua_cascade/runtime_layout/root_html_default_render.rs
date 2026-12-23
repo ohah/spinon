@@ -20,6 +20,8 @@ mod fixture;
 mod flex_tests;
 #[path = "root_html_default_render/images.rs"]
 mod images;
+#[path = "root_html_default_render/inline_paint.rs"]
+mod inline_paint;
 #[path = "root_html_default_render/style.rs"]
 mod style;
 #[path = "root_html_default_render/tree.rs"]
@@ -41,6 +43,7 @@ pub(super) struct Input {
     images: Option<images::InlineImages>,
     pub(super) paragraph_styles: BTreeMap<NodeId, ParagraphStyle>,
     pub(super) inline_run_styles: BTreeMap<NodeId, InlineRunStyle>,
+    inline_paints: BTreeMap<NodeId, inline_paint::InlinePaint>,
     pub(super) engine: TextLayoutEngine,
     style_colors: BTreeMap<NodeId, RuntimeSrgbColor>,
     node_handles: BTreeMap<NodeId, HostNodeHandle>,
@@ -127,6 +130,7 @@ pub(super) fn prepare(
     )?;
     let mut paragraph_styles = BTreeMap::new();
     let mut inline_run_styles = BTreeMap::new();
+    let mut inline_paints = BTreeMap::new();
     let mut style_colors = BTreeMap::new();
     for style in styles.elements.iter() {
         if !visible_elements.contains(&style.node_id) {
@@ -144,10 +148,16 @@ pub(super) fn prepare(
                 paragraph_styles.insert(style.node_id, paragraph_style(style)?);
             }
             "inline" => {
-                if style.layout_border != Default::default() {
-                    return Err(unsupported_style(style.node_id, "border", "inline"));
-                }
                 inline_run_styles.insert(style.node_id, inline_run_style(style)?);
+                let paint = spinon_style_to_render::root_html_inline_paint(style);
+                let paint = paint.map_err(|error| {
+                    layout_failure(
+                        "unsupported_root_html_default_render_inline_paint",
+                        Some(style.node_id.get()),
+                        Some(error.to_string()),
+                    )
+                })?;
+                inline_paints.insert(style.node_id, paint);
             }
             "flex" | "grid" => {
                 let handle = node_handles[&style.node_id];
@@ -167,6 +177,7 @@ pub(super) fn prepare(
         images,
         paragraph_styles,
         inline_run_styles,
+        inline_paints,
         engine: TextLayoutEngine::new_for_runtime(),
         style_colors,
         node_handles,
@@ -330,8 +341,23 @@ pub(super) fn attach(
                     Some(error.to_string()),
                 )
             })?;
-        let (glyphs, colors) = render_glyphs(source, &raster_input, &raster, &style_colors)?;
-        if glyphs.is_empty() {
+        let RenderedGlyphs {
+            glyphs,
+            colors,
+            places,
+        } = render_glyphs(source, &raster_input, &raster, &style_colors)?;
+        let boxes = &raster_input.inline_boxes;
+        let first_glyphs: Vec<_> = boxes
+            .iter()
+            .map(|item| places.partition_point(|place| *place < item.first_glyph))
+            .collect();
+        let rects = inline_paint::text_rects(
+            boxes,
+            &first_glyphs,
+            &input.inline_paints,
+            [offset_x, offset_y],
+        )?;
+        if glyphs.is_empty() && rects.is_empty() {
             continue;
         }
         let rendered = RuntimeRenderText::new_with_glyph_colors(
@@ -345,6 +371,7 @@ pub(super) fn attach(
             clips.contents(owner),
             glyphs,
         )
+        .and_then(|text| text.with_rects(rects))
         .map_err(|error| {
             layout_failure(
                 "root_html_default_render_text_snapshot_failed",
@@ -352,7 +379,7 @@ pub(super) fn attach(
                 Some(error.to_string()),
             )
         })?
-        .with_hit_areas(hit_areas(&raster_input, offset_x));
+        .with_hit_areas(hit_areas(&raster_input, [offset_x, offset_y]));
         if texts.insert(paragraph.step, rendered).is_some() {
             return Err(layout_failure(
                 "duplicate_root_html_default_render_text_owner",
@@ -368,8 +395,19 @@ pub(super) fn attach(
 }
 
 /// 글꼴의 ascent와 descent가 차지하는 구간마다 입력 영역을 만듭니다.
-/// Chrome처럼 줄 높이에 더해진 여백과 줄 끝에서 접힌 공백은 제외합니다.
-fn hit_areas(layout: &TextLayoutSnapshot, offset_x: f32) -> Vec<CssRect> {
+/// Chrome처럼 줄 높이에 더해진 여백과 줄 끝에서 접힌 공백은 제외합니다. 인라인 요소의 상자는
+/// 안쪽 여백과 테두리까지 입력을 받습니다.
+fn hit_areas(layout: &TextLayoutSnapshot, [offset_x, offset_y]: [f32; 2]) -> Vec<CssRect> {
+    let boxes = layout.inline_boxes.iter().filter_map(|item| {
+        let rect = item.rect;
+        CssRect::new(
+            rect.x + offset_x,
+            rect.y + offset_y,
+            rect.width,
+            rect.height,
+        )
+        .ok()
+    });
     let areas = layout.runs.iter().filter_map(|run| {
         let line = layout.lines.get(run.line_index)?;
         let start = line.visible_x + offset_x;
@@ -382,10 +420,17 @@ fn hit_areas(layout: &TextLayoutSnapshot, offset_x: f32) -> Vec<CssRect> {
         let (ascent, descent) = (ascent.round(), descent.round());
         CssRect::new(left, run.baseline - ascent, right - left, ascent + descent).ok()
     });
-    areas.collect()
+    areas.chain(boxes).collect()
 }
 
-type RenderedGlyphs = (Vec<RuntimeGlyphBitmap>, Vec<RuntimeSrgbColor>);
+/// 화면에 그릴 모양이 있는 글자입니다.
+#[derive(Default)]
+struct RenderedGlyphs {
+    glyphs: Vec<RuntimeGlyphBitmap>,
+    colors: Vec<RuntimeSrgbColor>,
+    /// 배치 결과에서 글자가 있던 `runs`의 번호와 그 안의 번호
+    places: Vec<(usize, usize)>,
+}
 
 fn render_glyphs(
     owner: NodeId,
@@ -393,7 +438,7 @@ fn render_glyphs(
     raster: &TextGlyphRasterSnapshot,
     style_colors: &BTreeMap<NodeId, RuntimeSrgbColor>,
 ) -> Result<RenderedGlyphs, RuntimeLayoutFailure> {
-    let (mut glyphs, mut colors) = (Vec::new(), Vec::new());
+    let mut result = RenderedGlyphs::default();
     if raster.paragraph != owner
         || raster.font_registry_revision != layout.font_registry_revision
         || raster.glyphs.len()
@@ -459,10 +504,11 @@ fn render_glyphs(
                 Some(error.to_string()),
             )
         })?;
-        glyphs.push(rendered);
-        colors.push(color);
+        result.glyphs.push(rendered);
+        result.colors.push(color);
+        result.places.push((glyph.run_index, glyph.glyph_index));
     }
-    Ok((glyphs, colors))
+    Ok(result)
 }
 
 fn glyph_color(

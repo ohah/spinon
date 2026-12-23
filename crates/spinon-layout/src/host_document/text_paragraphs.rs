@@ -451,8 +451,10 @@ fn push_anonymous_paragraph(
 fn fixed_inline_box_style(style: LayoutStyle, root_html: bool) -> Option<InlineBoxStyle> {
     let margin = style.margin;
     if style.display != LayoutDisplay::Inline
-        || ![margin.left, margin.right].into_iter().all(zero_or_auto)
-        || !root_html && ![margin.top, margin.bottom].into_iter().all(zero_or_auto)
+        || !root_html
+            && ![margin.top, margin.right, margin.bottom, margin.left]
+                .into_iter()
+                .all(zero_or_auto)
     {
         return None;
     }
@@ -478,10 +480,12 @@ fn fixed_inline_box_style(style: LayoutStyle, root_html: bool) -> Option<InlineB
             left: normalize_zero(border.left),
         },
         padding: edges,
+        margin_left: fixed_margin(margin.left)?,
+        margin_right: fixed_margin(margin.right)?,
     };
     let sums = [
-        inline.border.left + inline.padding.left,
-        inline.border.right + inline.padding.right,
+        inline.border.left + inline.padding.left + inline.margin_left,
+        inline.border.right + inline.padding.right + inline.margin_right,
         inline.border.top + inline.padding.top,
         inline.border.bottom + inline.padding.bottom,
     ];
@@ -493,6 +497,14 @@ fn zero_or_auto(value: LayoutLengthPercentage) -> bool {
         LayoutLengthPercentage::Auto => true,
         LayoutLengthPercentage::LengthPx(value) => value == 0.0,
         LayoutLengthPercentage::Percentage(_) | LayoutLengthPercentage::Calc(_) => false,
+    }
+}
+
+fn fixed_margin(value: LayoutLengthPercentage) -> Option<f32> {
+    match value {
+        LayoutLengthPercentage::Auto => Some(0.0),
+        LayoutLengthPercentage::LengthPx(value) => value.is_finite().then(|| normalize_zero(value)),
+        LayoutLengthPercentage::Percentage(_) | LayoutLengthPercentage::Calc(_) => None,
     }
 }
 
@@ -522,6 +534,8 @@ fn inline_style_is_empty(style: InlineBoxStyle) -> bool {
         style.padding.right,
         style.padding.bottom,
         style.padding.left,
+        style.margin_left,
+        style.margin_right,
     ]
     .into_iter()
     .all(|edge| edge == 0.0)

@@ -26,7 +26,7 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 - `WhiteSpaceMode::Pre`는 모든 공백을 보존하고 forced segment break를 줄바꿈으로 변환하며 soft wrap을 금지한다. 문단 끝의 강제 줄바꿈은 빈 줄을 더하지 않는다. `XX\n`은 한 줄, `XX\n\n`은 두 줄이다. 기본 preserved-tab stop은 8개의 U+0020 advance다. C11.4 anonymous Grid text opt-in fixture는 같은 고정 Ahem 10px/10px, weight 400, horizontal-tb/LTR, zero-spacing profile에서 computed unitless `tab-size:1`, `2`, `4`, `8`을 `WhiteSpaceMode::PreWithTabSize(TabSize)`로 전달한다. 값은 computed-style snapshot에서 읽고 fixture 장면의 기대값과 대조한다. stop은 현재 inline advance에서 다음 정지점까지의 U+0020 개수이며 forced segment break 뒤에는 0부터 다시 센다. 원본 tab의 UTF-16 범위는 확장된 paragraph UTF-8 공백 범위 전체에 연결된다. 다른 값·font·writing mode·spacing·inline structure의 tab은 `UnsupportedPreTabProfile(node)` 또는 C11.4 fixture의 style 오류로 닫는다. 이는 일반 CSS cascade나 앱 CSS admission을 추가하지 않는다. `PreWrap`과 `BreakSpaces`는 기본 HTML과 C11.4 fixture가 쓴다.
 - paragraph source: `TextSource { node, inline_ancestors, text }`. HostDocument 변환은 DOM UTF-16을 strict UTF-8로 변환하며 invalid surrogate를 거부한다.
 - C15.1 inline element: paragraph 직속의 한 단계 HTML `span`; `LayoutDisplay::Inline`을 명시하고 나머지 `LayoutStyle` 필드는 기본값이어야 하며 paragraph의 font/layout style을 상속한다. 일반 `LayoutStyle::default()`의 `Flex` 표시와 다른 visible display는 inline으로 평탄화하지 않고 `UnsupportedTextParagraph(paragraph)`로 거부한다. 중첩 span, visible non-span, border·padding·margin·size·alternate direction 등 non-default box style도 거부한다.
-- C15.2a inline element: 512단계까지 겹친 HTML 인라인 요소; 각 요소는 `LayoutDisplay::Inline`이며 나머지 style은 상속형 기본값이어야 한다. 고정 px의 nonnegative border/padding만 허용하며 margin, non-px padding, 음수 또는 overflow 합계, 허용하지 않는 요소, 더 깊은 nesting, non-baseline `vertical-align`은 `UnsupportedTextParagraph`로 닫는다. 기본 HTML에서는 위아래 margin을 무시하고 받는다. 장식된 owner에 visible text 범위가 없으면 `InlineBoxWithoutText(node)`다. 지원되는 span의 border/padding은 줄바꿈 입력과 line별 fragment에 포함하지만 vertical edge가 line box height를 늘리지는 않는다.
+- C15.2a inline element: 512단계까지 겹친 HTML 인라인 요소; 각 요소는 `LayoutDisplay::Inline`이며 나머지 style은 상속형 기본값이어야 한다. 고정 px의 nonnegative border/padding만 허용하며 non-px padding과 margin, 음수 padding 또는 overflow 합계, 허용하지 않는 요소, 더 깊은 nesting, non-baseline `vertical-align`은 `UnsupportedTextParagraph`로 닫는다. 기본 HTML에서만 margin을 받고 위아래 margin은 무시한다. 다른 profile에서는 0이 아닌 margin을 거부한다. 장식된 owner에 visible text 범위가 없으면 `InlineBoxWithoutText(node)`다. 지원되는 span의 border/padding은 줄바꿈 입력과 line별 fragment에 포함하지만 vertical edge가 line box height를 늘리지는 않는다.
 - 두 profile 모두 `display:none` subtree를 unsupported-value 판정보다 먼저 제외한다. `LayoutDisplay::Inline`은 HostDocument의 text-only source 표시이며 독립 Taffy box로는 거부한다.
 - shaping: Parley `0.12.0`을 고정 사용한다. 기본 overflow-wrap은 `normal`이며, 기본 HTML과 C11.4의 고정 Ahem anonymous Grid fixture가 computed `normal|anywhere|break-word`를 전달한다. `break-word`의 min-content 측정은 `normal` 기회를 쓰고 definite-width layout은 `break-word`를 유지한다. `text-align`은 [글자 정렬](#글자-정렬)을 따르고, C11.4와 C15 fixture는 기본값 `start`만 쓴다. writing direction은 horizontal 기본값만 사용한다. line-height는 CSS parser 결과가 아닌 fixture scalar다.
 - whitespace source map: `normal`/`nowrap`은 collapsible run을 하나의 output space로 줄이고 각 source code point를 같은 output byte range에 연결한다. 줄 경계에서 제거된 leading/trailing space는 zero-length output range에 남긴다. `pre-line`은 segment break를 `\n`으로 보존하며 CRLF 양쪽 source range를 모두 기록한다.
@@ -49,6 +49,19 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 - `text_indent_percent`는 들여쓰기에서 상자의 내용 너비에 비례하는 몫이다. `1.0`이 100%이며 `text_indent`에 더한다. 배치할 때는 실제 너비를 곱하고, min-content와 max-content를 잴 때는 0으로 본다.
 - 음수 간격이 글자보다 넓으면 줄의 너비를 0으로 둔다. 너비가 0.001px 이하인 인라인 조각은 만들지 않는다. 음수 간격과 공백을 더할 때 남는 소수 오차가 조각으로 나타나지 않게 한다.
 - 한 블록의 글자가 블록 자식으로 나뉘면 첫 문단만 들여 쓴다. 뒤의 문단에는 `text_indent`와 `text_indent_percent`를 0으로 넘긴다.
+
+## 인라인 요소의 상자
+
+`InlineBoxStyle`은 요소의 테두리와 안쪽 여백, 좌우 `margin`이다. `margin`은 음수일 수 있다. 결과는 `TextLayoutSnapshot.inline_boxes`에 그리는 순서로 담는다.
+
+- `InlineBoxFragment`는 요소가 한 줄에서 이어서 차지하는 테두리 상자다. `has_left_edge`와 `has_right_edge`는 요소의 양 끝이 이 조각에 있는지 나타내고, `first_glyph`는 이 상자 위에 처음 그리는 글자다. 방향이 다른 글이 섞이면 한 줄에서도 조각이 나뉜다.
+- 상자의 위아래는 요소에 적용되는 글꼴로 정한다. 공백을 그릴 수 있는 첫 글꼴의 ascent와 descent를 정수로 반올림한다.
+- 여백은 Parley에 너비가 0인 상자로 넣는다. Parley는 상자의 앞뒤에서 줄을 나누므로 `BreakLines`를 직접 돌리면서 상자를 만날 때마다 줄에 남은 너비를 줄인다. 글자는 놓을 때 앞에 있는 여백만큼 옮긴다.
+- 끝나는 여백이 줄에 들어가지 않으면 그 앞의 낱말부터 다음 줄로 보낸다. 나눌 자리가 없으면 넘친 채로 둔다.
+- 요소가 공백으로 시작하고 여백이 줄을 넘을 때도 앞의 낱말부터 보낸다. 그 낱말이 줄의 처음에 있거나 낱말 안에서도 줄을 나눌 수 있으면 여백 바로 앞에서 나눈다.
+- 앞의 공백이 줄을 넘었고 요소의 첫 텍스트 노드가 공백뿐이면 시작하는 여백은 앞줄의 끝에 남는다. 들여 쓴 HTML의 `글 <b class="tag">\n <i>…`가 이런 모양이다.
+- 텍스트 노드에 낱말이 둘 이상 있고 줄을 나눌 수 있는 자리에서 끝나면, 최소 내용 너비를 구할 때 끝나는 여백을 마지막 낱말이 아니라 가장 긴 낱말에 더한다. 시작하는 여백이 붙은 첫 낱말은 따로 잰다.
+- 요소마다 스타일을 겹쳐서 `TreeBuilder`에 넣는다. 글자 없이 다른 요소만 감싼 요소의 `line-height`도 줄 높이에 들어간다.
 
 ## 줄을 나누는 자리
 

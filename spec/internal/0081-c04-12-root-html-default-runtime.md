@@ -42,16 +42,35 @@ walk(step);</code></pre>
 | 쓰임 | 요소 |
 | --- | --- |
 | 블록 | `address` `article` `aside` `blockquote` `dd` `div` `dl` `dt` `figcaption` `figure` `footer` `h1`~`h6` `header` `hgroup` `main` `nav` `p` `pre` `search` `section` |
-| 인라인 | `abbr` `b` `big` `cite` `code` `data` `dfn` `em` `i` `kbd` `label` `samp` `small` `span` `strong` `time` `tt` `var`, 이름에 `-`가 있는 사용자 정의 요소 |
+| 인라인 | `abbr` `b` `big` `cite` `code` `data` `dfn` `em` `i` `kbd` `label` `mark` `samp` `small` `span` `strong` `time` `tt` `var`, 이름에 `-`가 있는 사용자 정의 요소 |
 
 - `font-family`가 `monospace` 하나뿐이면 글자 크기의 기본값은 13px다. `monospace, serif`처럼 다른 글꼴을 함께 쓰면 16px다.
-- 인라인 요소는 512단계까지 겹칠 수 있다. 초기 HTML은 문서 전체의 깊이가 256단계까지다. 인라인 요소의 위아래 `margin`은 줄의 위치를 바꾸지 않는다. 좌우 `margin`이 있으면 오류로 보고한다.
+- 인라인 요소는 512단계까지 겹칠 수 있다. 초기 HTML은 문서 전체의 깊이가 256단계까지다. 인라인 요소의 배경과 테두리, 여백은 [따로 정한다](#인라인-요소의-배경과-테두리).
 - `hidden` 속성이 있는 요소는 자리를 차지하지 않는다. 작성자가 `display`를 지정하면 다시 보인다. `dir="rtl"`은 블록과 그 안의 글을 오른쪽에서 시작한다.
-- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `sub`, `sup`, `mark`, `u`, `s`, `br`, `hr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
+- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `sub`, `sup`, `u`, `s`, `br`, `hr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
 - `dir="auto"`, 인라인 요소의 `dir`, `hidden="until-found"`, `title`이 있는 `abbr`는 `unsupported_visible_root_html_attribute`로 보고한다. `property`에는 `dir: auto`처럼 속성과 값을 담는다.
 - 글자 크기는 유효 숫자 10비트로 줄어든다. 19.2px는 19.1875px가 되고 차이는 0.05%를 넘지 않는다. `font-size:large`처럼 이름으로 정한 크기에 비율을 곱한 뒤 `monospace`로 바꾸면 Chrome보다 크게 보인다.
 
 [요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
+
+### 인라인 요소의 배경과 테두리
+
+문장 안의 요소에 배경과 테두리, 여백을 지정하면 글자를 감싸는 상자를 그린다. 요소가 여러 줄에 걸치면 줄마다 상자를 그리고, 여백과 세로 테두리는 요소가 시작하는 곳과 끝나는 곳에만 둔다. `mark`는 노란 배경에 검은 글자다.
+
+```html
+<p>
+  <mark>둘레길</mark>을 걸었다.
+  <span style="margin-right:4px; border:2px solid #244878; padding:2px 8px; background-color:#90dbc7">가을</span>
+</p>
+```
+
+- 상자의 높이는 요소의 글꼴로 정하고 `line-height`와 관계없다. 위아래의 `padding`과 테두리는 줄 사이를 넓히지 않아서 이웃한 줄과 겹칠 수 있다. 위아래 `margin`은 무시한다.
+- 좌우의 `padding`, 테두리, `margin`은 줄에서 자리를 차지하고 음수 `margin`도 쓸 수 있다. 끝나는 여백이 줄에 들어가지 않으면 그 앞의 낱말부터 다음 줄로 간다. 줄을 나누는 자세한 규칙은 [0070](0070-c15-1-inline-text-layout.md#인라인-요소의-상자)에 있다.
+- 줄의 앞에서부터 상자와 글자를 차례로 그린다. 뒤에 있는 요소의 배경이 앞의 글자와 겹치면 글자를 덮는다. 색은 블록의 배경, 테두리와 같은 범위를 받고, 맞닿은 변의 색이 다른 테두리는 오류로 보고한다.
+- 문단 밖으로 나온 상자도 문단의 요소가 입력을 받는다.
+- `padding`과 `margin`에는 px와 px로 계산되는 길이를 쓴다. 백분율은 오류로 보고한다. 글자가 없는 요소에 여백이나 테두리가 있어도 오류로 보고한다.
+
+[조건 2,232개](evidence/root-html-inline-boxes/README.md)에서 요소가 줄마다 차지하는 상자와 글자의 자리를 Chrome과 비교했다.
 
 ### 텍스트와 버튼의 내재 너비
 
@@ -450,7 +469,7 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 기본 HTML의 `display:block` 상자는 배치한 테두리 상자 안에 배경을 그리고 네 변을 그린다. 예를 들어 `<div style="border:4px solid #244878;border-width:4px 8px 12px 16px;padding:8px">내용</div>`의 직접 문단은 상자 왼쪽에서 24px, 위에서 12px 안쪽에 놓인다. 블록 사이에 끼어 있는 글자는 배치된 조각의 좌표를 유지한다.
 
 - `border`와 너비·모양·색의 물리 방향 속성에 대해 Stylo가 계산한 `solid`, `currentColor`, 완전 투명 또는 8비트 불투명 sRGB를 사용한다. `none`과 `hidden`의 사용 너비는 0이다. 투명한 실선은 공간을 차지한다.
-- 양의 너비가 있는 인라인 테두리, 서로 맞닿는 두 변의 다른 색, 점선·부분 투명 색·기본값이 아닌 테두리 이미지는 지원하지 않는다. 지원 범위를 벗어나면 해당 문서의 새 장면을 게시하지 않는다.
+- 서로 맞닿는 두 변의 다른 색, 점선·부분 투명 색·기본값이 아닌 테두리 이미지는 지원하지 않는다. 지원 범위를 벗어나면 해당 문서의 새 장면을 게시하지 않는다.
 - [Chrome과 Android·iOS 화면 비교](evidence/root-html-block-borders/README.md)는 축에 맞춘 정수 CSS px 상자와 지정된 내부 색 표본을 다룬다. 소수 너비, 둥근 모서리, 자손이 테두리 밖으로 넘칠 때의 잘림은 이 비교 범위에서 제외한다.
 
 ## 실패 경계와 비지원

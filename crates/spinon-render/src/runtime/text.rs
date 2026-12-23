@@ -76,6 +76,38 @@ impl RuntimeGlyphBitmap {
     }
 }
 
+/// 문단의 글자 사이에 그리는 단색 사각형입니다. 인라인 요소의 배경과 테두리에 씁니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RuntimeTextRect {
+    /// 문단의 원점을 기준으로 한 자리
+    rect: CssRect,
+    color: RuntimeSrgbColor,
+    before_glyph: usize,
+}
+
+impl RuntimeTextRect {
+    /// `before_glyph`번째 글자를 그리기 직전에 그립니다. 글자 수와 같으면 마지막에 그립니다.
+    pub const fn new(rect: CssRect, color: RuntimeSrgbColor, before_glyph: usize) -> Self {
+        Self {
+            rect,
+            color,
+            before_glyph,
+        }
+    }
+
+    pub const fn rect_css_px(self) -> CssRect {
+        self.rect
+    }
+
+    pub const fn color(self) -> RuntimeSrgbColor {
+        self.color
+    }
+
+    pub const fn before_glyph(self) -> usize {
+        self.before_glyph
+    }
+}
+
 /// 하나의 paragraph raster 결과를 revision·색·clip과 함께 paint snapshot에 보관합니다.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RuntimeRenderText {
@@ -91,6 +123,7 @@ pub struct RuntimeRenderText {
     base_clip_css_px: CssClip,
     clip_css_px: CssClip,
     glyphs: Arc<[RuntimeGlyphBitmap]>,
+    rects: Arc<[RuntimeTextRect]>,
     /// origin을 기준으로 한 입력 영역
     hit_areas: Arc<[CssRect]>,
 }
@@ -188,6 +221,7 @@ impl RuntimeRenderText {
             base_clip_css_px: clip_css_px,
             clip_css_px,
             glyphs: glyphs.into(),
+            rects: Arc::from([]),
             hit_areas: Arc::from([]),
         })
     }
@@ -243,6 +277,21 @@ impl RuntimeRenderText {
 
     pub fn glyphs(&self) -> &[RuntimeGlyphBitmap] {
         &self.glyphs
+    }
+
+    /// 글자 사이에 그릴 사각형을 그리는 순서대로 지정합니다.
+    pub fn with_rects(mut self, rects: Vec<RuntimeTextRect>) -> Result<Self, RuntimeRenderError> {
+        let in_order = rects.is_sorted_by_key(|rect| rect.before_glyph);
+        let last = rects.last().map_or(0, |rect| rect.before_glyph);
+        if !in_order || last > self.glyphs.len() || rects.len() > MAX_RUNTIME_GLYPHS {
+            return Err(RuntimeRenderError::InvalidTextGeometry);
+        }
+        self.rects = rects.into();
+        Ok(self)
+    }
+
+    pub fn rects(&self) -> &[RuntimeTextRect] {
+        &self.rects
     }
 
     /// 글자가 차지하는 사각형을 origin 기준으로 지정합니다. 상자 밖으로 넘친 글자도

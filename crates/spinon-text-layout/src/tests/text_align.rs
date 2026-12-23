@@ -32,6 +32,7 @@ fn alignment_moves_inline_boxes_with_their_text() {
         InlineBoxStyle {
             border: InlineEdges::default(),
             padding: sides,
+            ..InlineBoxStyle::default()
         },
     );
     for (align, direction, first, boxed, second) in [

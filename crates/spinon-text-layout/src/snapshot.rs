@@ -138,6 +138,21 @@ pub struct InlineFragment {
     pub rect: TextRect,
 }
 
+/// 인라인 요소가 한 줄에서 차지하는 테두리 상자입니다.
+///
+/// 방향이 다른 글이 섞이면 한 줄에서도 여러 조각으로 나뉩니다.
+#[derive(Clone, Debug, PartialEq)]
+pub struct InlineBoxFragment {
+    pub node: NodeId,
+    pub line_index: usize,
+    pub rect: TextRect,
+    /// 요소의 왼쪽과 오른쪽 끝이 이 조각에 있는지 나타냅니다. 줄이 바뀐 쪽에는 테두리와 안쪽 여백이 없습니다.
+    pub has_left_edge: bool,
+    pub has_right_edge: bool,
+    /// 이 상자 위에 처음 그리는 글자입니다. `runs`의 번호와 그 안의 글자 번호입니다.
+    pub first_glyph: (usize, usize),
+}
+
 /// 같은 paragraph와 font registry에서 계산한 CSS intrinsic inline sizes입니다.
 #[derive(Clone, Debug)]
 pub struct TextIntrinsicInlineSizes {
@@ -336,6 +351,8 @@ pub struct TextLayoutSnapshot {
     pub lines: Vec<TextLine>,
     pub runs: Vec<TextRun>,
     pub inline_fragments: Vec<InlineFragment>,
+    /// 그리는 순서로 놓은 인라인 요소의 상자
+    pub inline_boxes: Vec<InlineBoxFragment>,
 }
 
 impl PartialEq for TextLayoutSnapshot {
@@ -355,5 +372,6 @@ impl PartialEq for TextLayoutSnapshot {
             && self.lines == other.lines
             && self.runs == other.runs
             && self.inline_fragments == other.inline_fragments
+            && self.inline_boxes == other.inline_boxes
     }
 }

@@ -1,10 +1,10 @@
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, ops::Range};
 
 use parley::{
-    BaseDirection, IndentOptions,
+    BaseDirection, IndentOptions, InlineBoxKind,
     layout::PositionedLayoutItem,
     style::{
-        FontFeatures, FontWeight as ParleyFontWeight, LineHeight, OverflowWrap, StyleProperty,
+        FontFeatures, FontWeight as ParleyFontWeight, Language, OverflowWrap, TextStyle,
         TextWrapMode, WhiteSpaceCollapse,
     },
 };
@@ -13,7 +13,8 @@ use spinon_core::{NodeId, TextOrientation, WritingMode};
 use crate::{
     HyphensMode, LigatureMode, LineBreakMode, OverflowWrapMode, ParagraphInput, TextDirection,
     TextIntrinsicInlineSizes, TextIntrinsicLogicalSizes, TextLayoutError, TextTransformMode,
-    WhiteSpaceMode, WordBreakMode, normalize::normalize,
+    WhiteSpaceMode, WordBreakMode,
+    normalize::{NormalizedText, normalize},
 };
 
 #[cfg(feature = "c11-4-hyphens-auto-fixture-test")]
@@ -24,6 +25,7 @@ use super::{TextLayoutEngine, align, inline_boxes, line_breaks};
 pub(super) struct BuiltParleyLayout {
     pub(super) normalized: crate::normalize::NormalizedText,
     pub(super) inline_boundaries: BTreeMap<u64, inline_boxes::InlineBoundary>,
+    pub(super) inline_ranges: Vec<inline_boxes::InlineRange>,
     pub(super) layout: parley::Layout<[u8; 4]>,
 }
 
@@ -70,6 +72,7 @@ impl TextLayoutEngine {
             normalized,
             inline_boundaries,
             mut layout,
+            ..
         } = self.build_parley_layout(input, Vec::new())?;
         if normalized.text.is_empty() {
             return Ok(TextIntrinsicInlineSizes::new(
@@ -85,11 +88,11 @@ impl TextLayoutEngine {
         let letter_spacing = input.style.suppressed_letter_spacing();
         layout.break_all_lines(None);
         let max_content = (
-            max_content_inline_advance(&layout, input.node, letter_spacing)?,
+            max_content_inline_advance(&layout, &inline_boundaries, input.node, letter_spacing)?,
             layout.height()
                 - super::trailing_empty_line_height(&layout, &normalized.text).unwrap_or(0.0),
         );
-        let (min_text, inline_boundaries, mut min_layout) =
+        let (min_normalized, inline_boundaries, mut min_layout) =
             if input.style.hyphens == Some(HyphensMode::Manual) {
                 // Parley preserves a soft-hyphen break opportunity but assigns U+00AD no
                 // advance. CSS min-content includes the visible U+2010 selected at that break.
@@ -104,8 +107,9 @@ impl TextLayoutEngine {
                     normalized,
                     inline_boundaries,
                     layout,
+                    ..
                 } = self.build_parley_layout(&manual_min_input, Vec::new())?;
-                (normalized.text, inline_boundaries, layout)
+                (normalized, inline_boundaries, layout)
             } else if input.style.hyphens == Some(HyphensMode::Auto) {
                 #[cfg(feature = "c11-4-hyphens-auto-fixture-test")]
                 {
@@ -119,8 +123,9 @@ impl TextLayoutEngine {
                         normalized,
                         inline_boundaries,
                         layout,
+                        ..
                     } = self.build_parley_layout(&auto_min_input, Vec::new())?;
-                    (normalized.text, inline_boundaries, layout)
+                    (normalized, inline_boundaries, layout)
                 }
                 #[cfg(not(feature = "c11-4-hyphens-auto-fixture-test"))]
                 {
@@ -134,6 +139,7 @@ impl TextLayoutEngine {
                     normalized: min_normalized,
                     inline_boundaries,
                     layout,
+                    ..
                 } = self.build_parley_layout_with_overflow_wrap(
                     input,
                     Vec::new(),
@@ -142,9 +148,9 @@ impl TextLayoutEngine {
                 if min_normalized.text != normalized.text {
                     return Err(TextLayoutError::InvalidGlyphLayout(input.node));
                 }
-                (min_normalized.text, inline_boundaries, layout)
+                (min_normalized, inline_boundaries, layout)
             } else {
-                (normalized.text, inline_boundaries, layout)
+                (normalized, inline_boundaries, layout)
             };
         if matches!(input.style.white_space, WhiteSpaceMode::PreWithTabSize(_)) {
             min_layout.break_all_lines(None);
@@ -152,7 +158,7 @@ impl TextLayoutEngine {
             min_layout.break_all_lines(Some(0.0));
         }
         let min_content_inline =
-            min_content_inline_advance(&min_layout, &min_text, &inline_boundaries, input)?;
+            min_content_inline_advance(&min_layout, &min_normalized, &inline_boundaries, input)?;
         let min_content_block = if input.style.white_space == WhiteSpaceMode::BreakSpaces {
             // break-spaces does not hang preserved end-of-line spaces. Reflow at the
             // computed min-content inline size so block size reflects those retained spaces.
@@ -221,8 +227,11 @@ impl TextLayoutEngine {
         }
 
         let normalized = normalize(input)?;
-        let (mut inline_boxes, mut inline_boundaries) =
-            inline_boxes::prepare_inline_boxes(input, &normalized)?;
+        let inline_boxes::PreparedInlineBoxes {
+            boxes: mut inline_boxes,
+            boundaries: mut inline_boundaries,
+            ranges: inline_ranges,
+        } = inline_boxes::prepare_inline_boxes(input, &normalized)?;
         for (inline_box, boundary) in additional_inline_items {
             if inline_box.index > normalized.text.len()
                 || !normalized.text.is_char_boundary(inline_box.index)
@@ -240,34 +249,67 @@ impl TextLayoutEngine {
             return Ok(BuiltParleyLayout {
                 normalized,
                 inline_boundaries,
+                inline_ranges,
                 layout: parley::Layout::new(),
             });
         }
 
-        // Parley의 정수 metric quantization이 Blink의 정수 ascent/descent와 CSS line
-        // baseline 배치에 맞습니다. Shaped glyph advance는 계속 분수 CSS px로 보존됩니다.
-        let mut builder =
-            self.layout_context
-                .ranged_builder(&mut self.font_context, &normalized.text, 1.0, true);
-        builder.push_default(StyleProperty::FontFamily(
-            input.style.font_family.as_str().into(),
-        ));
-        builder.push_default(StyleProperty::FontSize(input.style.font_size));
-        builder.push_default(StyleProperty::LetterSpacing(input.style.letter_spacing));
-        builder.push_default(StyleProperty::WordSpacing(input.style.word_spacing));
-        builder.push_default(StyleProperty::FontWeight(ParleyFontWeight::new(
-            input.style.font_weight,
-        )));
-        builder.push_default(StyleProperty::FontStyle(super::parley_font_style(
-            input.style.font_style,
-        )));
-        builder.push_default(StyleProperty::LineHeight(
-            if input.style.line_height_is_normal {
-                LineHeight::MetricsRelative(1.0)
-            } else {
-                LineHeight::Absolute(input.style.line_height)
+        let locale = input.style.locale.as_deref().map(str::parse::<Language>);
+        let locale = locale
+            .transpose()
+            .map_err(|_| TextLayoutError::InvalidStyle("locale"))?;
+        let effective_overflow_wrap = if input.style.word_break == WordBreakMode::BreakWord {
+            // CSS Text gives word-break:break-word the effect of overflow-wrap:anywhere,
+            // regardless of the separately retained computed overflow-wrap property.
+            OverflowWrapMode::Anywhere
+        } else {
+            overflow_wrap
+        };
+        let base = super::run_styles::owner_run_style(input, &[]);
+        let root = TextStyle {
+            font_family: base.font_family.as_str().into(),
+            font_size: base.font_size,
+            letter_spacing: base.letter_spacing,
+            word_spacing: base.word_spacing,
+            font_weight: ParleyFontWeight::new(base.font_weight),
+            font_style: super::parley_font_style(base.font_style),
+            line_height: super::run_styles::parley_line_height(&base),
+            locale,
+            line_break: match input.style.line_break {
+                LineBreakMode::Loose => parley::style::LineBreak::Loose,
+                LineBreakMode::Normal => parley::style::LineBreak::Normal,
+                LineBreakMode::Strict => parley::style::LineBreak::Strict,
             },
-        ));
+            font_features: match input.style.ligatures {
+                LigatureMode::Normal => FontFeatures::empty(),
+                LigatureMode::None => FontFeatures::from(
+                    "\"liga\" off, \"clig\" off, \"dlig\" off, \"hlig\" off, \"calt\" off",
+                ),
+            },
+            overflow_wrap: match effective_overflow_wrap {
+                OverflowWrapMode::Normal => OverflowWrap::Normal,
+                OverflowWrapMode::Anywhere => OverflowWrap::Anywhere,
+                OverflowWrapMode::BreakWord => OverflowWrap::BreakWord,
+            },
+            text_wrap_mode: match input.style.white_space {
+                WhiteSpaceMode::NoWrap
+                | WhiteSpaceMode::Pre
+                | WhiteSpaceMode::PreWithTabSize(_) => TextWrapMode::NoWrap,
+                WhiteSpaceMode::Normal
+                | WhiteSpaceMode::PreLine
+                | WhiteSpaceMode::PreWrap
+                | WhiteSpaceMode::BreakSpaces => TextWrapMode::Wrap,
+            },
+            white_space_collapse: match input.style.white_space {
+                WhiteSpaceMode::PreLine => WhiteSpaceCollapse::PreserveBreaks,
+                WhiteSpaceMode::Pre
+                | WhiteSpaceMode::PreWithTabSize(_)
+                | WhiteSpaceMode::PreWrap => WhiteSpaceCollapse::Preserve,
+                WhiteSpaceMode::BreakSpaces => WhiteSpaceCollapse::BreakSpaces,
+                WhiteSpaceMode::Normal | WhiteSpaceMode::NoWrap => WhiteSpaceCollapse::Collapse,
+            },
+            ..TextStyle::default()
+        };
         let parley_word_break = match (input.style.text_transform, input.style.word_break) {
             // The exact opt-in full-width profile transforms the allowlisted ASCII
             // sequences into Unicode ID characters. Parley otherwise introduces
@@ -277,103 +319,35 @@ impl TextLayoutEngine {
             (TextTransformMode::FullWidth, WordBreakMode::Normal) => WordBreakMode::KeepAll,
             (_, mode) => mode,
         };
-        if let Some(locale) = input.style.locale.as_deref() {
-            let locale = locale
-                .parse::<parley::style::Language>()
-                .map_err(|_| TextLayoutError::InvalidStyle("locale"))?;
-            builder.push_default(StyleProperty::Locale(Some(locale)));
-        }
-        builder.push_default(StyleProperty::LineBreak(match input.style.line_break {
-            LineBreakMode::Loose => parley::style::LineBreak::Loose,
-            LineBreakMode::Normal => parley::style::LineBreak::Normal,
-            LineBreakMode::Strict => parley::style::LineBreak::Strict,
-        }));
-        if input.style.ligatures == LigatureMode::None {
-            builder.push_default(StyleProperty::FontFeatures(FontFeatures::from(
-                "\"liga\" off, \"clig\" off, \"dlig\" off, \"hlig\" off, \"calt\" off",
-            )));
-        }
-        let effective_overflow_wrap = if input.style.word_break == WordBreakMode::BreakWord {
-            // CSS Text gives word-break:break-word the effect of overflow-wrap:anywhere,
-            // regardless of the separately retained computed overflow-wrap property.
-            OverflowWrapMode::Anywhere
-        } else {
-            overflow_wrap
-        };
-        builder.push_default(StyleProperty::OverflowWrap(match effective_overflow_wrap {
-            OverflowWrapMode::Normal => OverflowWrap::Normal,
-            OverflowWrapMode::Anywhere => OverflowWrap::Anywhere,
-            OverflowWrapMode::BreakWord => OverflowWrap::BreakWord,
-        }));
-        builder.push_default(StyleProperty::TextWrapMode(match input.style.white_space {
-            WhiteSpaceMode::NoWrap | WhiteSpaceMode::Pre | WhiteSpaceMode::PreWithTabSize(_) => {
-                TextWrapMode::NoWrap
-            }
-            WhiteSpaceMode::Normal
-            | WhiteSpaceMode::PreLine
-            | WhiteSpaceMode::PreWrap
-            | WhiteSpaceMode::BreakSpaces => TextWrapMode::Wrap,
-        }));
-        builder.push_default(StyleProperty::WhiteSpaceCollapse(
-            match input.style.white_space {
-                WhiteSpaceMode::PreLine => WhiteSpaceCollapse::PreserveBreaks,
-                WhiteSpaceMode::Pre
-                | WhiteSpaceMode::PreWithTabSize(_)
-                | WhiteSpaceMode::PreWrap => WhiteSpaceCollapse::Preserve,
-                WhiteSpaceMode::BreakSpaces => WhiteSpaceCollapse::BreakSpaces,
-                WhiteSpaceMode::Normal | WhiteSpaceMode::NoWrap => WhiteSpaceCollapse::Collapse,
-            },
-        ));
-        for (range, style) in super::run_styles::inline_run_style_ranges(input, &normalized) {
-            builder.push(
-                StyleProperty::FontFamily(style.font_family.as_str().into()),
-                range.clone(),
-            );
-            builder.push(StyleProperty::FontSize(style.font_size), range.clone());
-            builder.push(
-                StyleProperty::FontWeight(ParleyFontWeight::new(style.font_weight)),
-                range.clone(),
-            );
-            builder.push(
-                StyleProperty::FontStyle(super::parley_font_style(style.font_style)),
-                range.clone(),
-            );
-            builder.push(
-                StyleProperty::LetterSpacing(style.letter_spacing),
-                range.clone(),
-            );
-            builder.push(
-                StyleProperty::WordSpacing(style.word_spacing),
-                range.clone(),
-            );
-            builder.push(
-                StyleProperty::LineHeight(if style.line_height_is_normal {
-                    LineHeight::MetricsRelative(1.0)
-                } else {
-                    LineHeight::Absolute(style.line_height)
-                }),
-                range,
-            );
-        }
         let line_breaks = line_breaks::chrome_line_breaks(
             &normalized.text,
             parley_word_break,
             input.style.line_break,
         );
+        // Parley의 정수 metric quantization이 Blink의 정수 ascent/descent와 CSS line
+        // baseline 배치에 맞습니다. Shaped glyph advance는 계속 분수 CSS px로 보존됩니다.
+        let mut builder =
+            self.layout_context
+                .tree_builder(&mut self.font_context, 1.0, true, &root);
         builder.set_line_break_override(Some(&line_breaks));
         builder.set_base_direction(match input.style.direction {
             TextDirection::Auto => BaseDirection::Auto,
             TextDirection::Ltr => BaseDirection::Ltr,
             TextDirection::Rtl => BaseDirection::Rtl,
         });
-        for inline_box in inline_boxes {
-            builder.push_inline_box(inline_box);
+        super::run_styles::push_content(&mut builder, input, &normalized, inline_boxes);
+        let (mut layout, text) = builder.build();
+        if text != normalized.text {
+            return Err(TextLayoutError::InvalidGlyphLayout(input.node));
         }
-        let mut layout = builder.build(&normalized.text);
+        for item in layout.inline_boxes_mut() {
+            item.kind = inline_boundaries[&item.id].kind;
+        }
         set_text_indent(&mut layout, &input.style, 0.0);
         Ok(BuiltParleyLayout {
             normalized,
             inline_boundaries,
+            inline_ranges,
             layout,
         })
     }
@@ -428,11 +402,12 @@ fn supports_vertical_intrinsic_profile(input: &ParagraphInput) -> bool {
 
 fn min_content_inline_advance(
     layout: &parley::Layout<[u8; 4]>,
-    text: &str,
+    normalized: &NormalizedText,
     inline_boundaries: &BTreeMap<u64, inline_boxes::InlineBoundary>,
     input: &ParagraphInput,
 ) -> Result<f32, TextLayoutError> {
     let paragraph = input.node;
+    let text = normalized.text.as_str();
     let mut lines = Vec::with_capacity(layout.len());
     for (index, line) in layout.lines().enumerate() {
         let metrics = line.metrics();
@@ -449,7 +424,9 @@ fn min_content_inline_advance(
                 let boundary = inline_boundaries
                     .get(&positioned.id)
                     .ok_or(TextLayoutError::UnexpectedInlineBox(paragraph))?;
-                if positioned.width.to_bits() != boundary.width.to_bits() {
+                if positioned.kind == InlineBoxKind::InFlow
+                    && positioned.width.to_bits() != boundary.width.to_bits()
+                {
                     return Err(TextLayoutError::InvalidGlyphLayout(paragraph));
                 }
                 inline_width += positioned.width;
@@ -467,12 +444,14 @@ fn min_content_inline_advance(
         lines.push((range, advance));
     }
 
+    let closing = closing_edges_on_the_widest_word(&lines, normalized, inline_boundaries, input);
     let mut line_advances = lines
         .iter()
         .map(|(_, advance)| *advance)
         .collect::<Vec<_>>();
     for boundary in inline_boundaries.values() {
-        let line_index = if boundary.is_start {
+        // 앞의 공백과 합쳐진 공백으로 시작하는 요소의 여백은 앞줄에 남는다.
+        let line_index = if boundary.is_start && !boundary.follows_space {
             lines
                 .iter()
                 .position(|(range, _)| range.end > boundary.text_index)
@@ -494,19 +473,82 @@ fn min_content_inline_advance(
     Ok(line_advances
         .into_iter()
         .map(|advance| advance.max(0.0))
-        .fold(0.0_f32, f32::max))
+        .fold(closing, f32::max))
+}
+
+/// Chrome은 텍스트 노드가 줄을 나눌 수 있는 자리에서 끝나면 끝나는 요소의 여백을 마지막
+/// 낱말이 아니라 그 노드의 가장 긴 낱말에 더합니다. `lines`는 낱말마다 나눈 줄입니다.
+fn closing_edges_on_the_widest_word(
+    lines: &[(Range<usize>, f32)],
+    normalized: &NormalizedText,
+    inline_boundaries: &BTreeMap<u64, inline_boxes::InlineBoundary>,
+    input: &ParagraphInput,
+) -> f32 {
+    let style = &input.style;
+    if !matches!(
+        style.white_space,
+        WhiteSpaceMode::Normal | WhiteSpaceMode::PreLine
+    ) || !matches!(
+        style.word_break,
+        WordBreakMode::Normal | WordBreakMode::KeepAll
+    ) || style.overflow_wrap == OverflowWrapMode::Anywhere
+    {
+        return 0.0;
+    }
+    let mut closing = BTreeMap::<usize, f32>::new();
+    for boundary in inline_boundaries.values().filter(|item| !item.is_start) {
+        *closing.entry(boundary.text_index).or_default() += boundary.width;
+    }
+    let mut widest = 0.0_f32;
+    for (end, edges) in closing {
+        // 합쳐진 공백은 앞에 있는 노드가 가진다.
+        let sources = normalized.sources.iter();
+        let mut sources = sources.filter(|source| !source.paragraph_utf8.is_empty());
+        let Some(last) = sources.find(|source| source.paragraph_utf8.end == end) else {
+            continue;
+        };
+        let nodes = normalized
+            .sources
+            .iter()
+            .filter(|other| other.node == last.node);
+        let start = nodes.map(|source| source.paragraph_utf8.start).min();
+        let start = start.unwrap_or(end);
+        let words = lines
+            .iter()
+            .filter(|(range, _)| range.start < end && start < range.end);
+        let ends_at_a_break = lines.iter().any(|(range, _)| range.end == end);
+        if ends_at_a_break && words.clone().count() > 1 {
+            // 시작하는 여백이 붙은 첫 낱말은 따로 잰다.
+            let opens = |range: &Range<usize>| {
+                let mut starts = inline_boundaries.values().filter(|item| item.is_start);
+                starts.any(|item| item.text_index == range.start)
+            };
+            let whole = words.filter(|(range, _)| start <= range.start && !opens(range));
+            let word = whole.map(|(_, advance)| *advance).fold(0.0, f32::max);
+            widest = widest.max(word + edges);
+        }
+    }
+    widest
 }
 
 fn max_content_inline_advance(
     layout: &parley::Layout<[u8; 4]>,
+    inline_boundaries: &BTreeMap<u64, inline_boxes::InlineBoundary>,
     paragraph: NodeId,
     letter_spacing: f32,
 ) -> Result<f32, TextLayoutError> {
     let mut max_advance = 0.0_f32;
     for line in layout.lines() {
         let metrics = line.metrics();
-        let advance =
-            super::letter_spacing::visible_line_advance(metrics, letter_spacing) + metrics.indent;
+        let edges = line.items().filter_map(|item| match item {
+            PositionedLayoutItem::InlineBox(item) if item.kind != InlineBoxKind::InFlow => {
+                Some(inline_boundaries.get(&item.id)?.width)
+            }
+            _ => None,
+        });
+        let advance = super::letter_spacing::visible_line_advance(metrics, letter_spacing)
+            + edges.sum::<f32>()
+            + metrics.indent;
         if !advance.is_finite() {
             return Err(TextLayoutError::InvalidGlyphLayout(paragraph));
         }

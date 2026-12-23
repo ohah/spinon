@@ -4,6 +4,8 @@ use parley::layout::Line;
 
 use crate::{TextAlignMode, WhiteSpaceMode};
 
+use super::inline_boxes::InlineRange;
+
 /// 좌표를 비교할 때 누적된 부동소수점 오차로 보는 크기입니다.
 pub(super) const EPSILON: f32 = 1.0e-3;
 
@@ -25,6 +27,20 @@ pub(super) struct PlacedLine {
     moves: Vec<(f32, f32)>,
     /// 글자 범위의 시작 위치마다 놓은 자리입니다.
     clusters: BTreeMap<usize, PlacedCluster>,
+    /// 인라인 요소가 이 줄에서 차지하는 자리입니다. 그리는 순서로 놓습니다.
+    pub(super) boxes: Vec<PlacedBox>,
+}
+
+/// 인라인 요소가 한 줄에서 이어서 차지하는 자리입니다.
+pub(super) struct PlacedBox {
+    /// `InlineRange` 목록의 번호
+    pub(super) range: usize,
+    pub(super) left: f32,
+    pub(super) right: f32,
+    pub(super) has_left_edge: bool,
+    pub(super) has_right_edge: bool,
+    /// 왼쪽부터 놓은 글자 가운데 이 상자에 들어가는 글자의 시작 위치
+    pub(super) clusters: Vec<usize>,
 }
 
 /// 정렬하면서 글자 하나를 옮기고 넓힌 크기입니다.
@@ -35,6 +51,8 @@ pub(super) struct PlacedCluster {
     /// 양쪽 맞춤이 글자의 왼쪽과 오른쪽에 더한 너비입니다.
     pub(super) before: f32,
     pub(super) after: f32,
+    /// 줄 끝에서 접혀 자리를 차지하지 않는 공백입니다.
+    pub(super) collapsed: bool,
 }
 
 struct Cluster {
@@ -52,6 +70,7 @@ impl PlacedLine {
         paragraph: &Alignment,
         soft_wrapped: bool,
         visible_advance: f32,
+        ranges: &[InlineRange],
     ) -> Option<Self> {
         let metrics = line.metrics();
         let rtl = paragraph.rtl;
@@ -61,8 +80,18 @@ impl PlacedLine {
 
         let end = hanging_start(line, text, paragraph.white_space, soft_wrapped);
         let trailing = |cluster: &Cluster| cluster.text.start >= end;
+        let collapses = paragraph.white_space != WhiteSpaceMode::PreWrap;
+        let edges = LineEdges::new(&clusters, line.text_range(), (end, collapses), rtl, ranges);
         let mut moves = Vec::new();
-        let mut advance = visible_advance;
+        let mut advance = visible_advance + edges.total;
+        if !soft_wrapped && !collapses && edges.total != 0.0 {
+            // 강제로 끝난 줄의 보존한 공백은 상자를 넘은 만큼만 매단다. Parley는 요소의 여백을
+            // 알지 못하므로 다시 계산한다.
+            advance += metrics.hanging_advance;
+            let outside = advance + metrics.indent - paragraph.available_width;
+            let spaces = trailing_spaces_width(&clusters, &line.text_range(), text);
+            advance -= outside.clamp(0.0, spaces);
+        }
         if metrics.hanging_advance == 0.0 {
             for cluster in clusters.iter().filter(|cluster| trailing(cluster)) {
                 moves.push((cluster.x + cluster.width, -cluster.width));
@@ -138,6 +167,7 @@ impl PlacedLine {
             visible_width,
             moves,
             clusters: BTreeMap::new(),
+            boxes: Vec::new(),
         };
         line.clusters = clusters
             .iter()
@@ -146,11 +176,17 @@ impl PlacedLine {
                     Some(x) => x - cluster.x,
                     None => line.shift_at(cluster.x),
                 };
+                let shift = shift + edges.offset(cluster.text.start);
                 let widened = widened.get(&cluster.text.start);
-                let placed = widened.copied().unwrap_or_default();
-                (cluster.text.start, PlacedCluster { shift, ..placed })
+                let placed = PlacedCluster {
+                    shift,
+                    collapsed: collapses && trailing(cluster),
+                    ..widened.copied().unwrap_or_default()
+                };
+                (cluster.text.start, placed)
             })
             .collect();
+        line.boxes = edges.place(&clusters, &line.clusters, ranges);
         Some(line)
     }
 
@@ -166,6 +202,288 @@ impl PlacedLine {
     /// 이 글자에서 시작하는 묶음을 놓은 자리입니다.
     pub(super) fn cluster(&self, text_start: usize) -> Option<PlacedCluster> {
         self.clusters.get(&text_start).copied()
+    }
+}
+
+/// 한 줄에 놓는 인라인 요소의 여백과 테두리입니다.
+struct LineEdges {
+    /// 왼쪽부터 놓은 글자의 시작 위치. 매달린 공백은 줄이 끝나는 쪽에 놓는다.
+    order: Vec<usize>,
+    groups: Vec<EdgeGroup>,
+    /// 시작하는 여백만 이 줄의 끝에 남은 요소의 `InlineRange` 번호. 바깥 요소가 앞에 온다.
+    tails: Vec<usize>,
+    /// 글자마다 앞에 있는 여백의 너비를 더한 값
+    offsets: BTreeMap<usize, f32>,
+    total: f32,
+    rtl: bool,
+}
+
+/// 한 요소의 글자가 이어지는 구간입니다. `order`의 첫 번호와 마지막 번호로 나타냅니다.
+struct EdgeGroup {
+    range: usize,
+    first: usize,
+    last: usize,
+    has_left: bool,
+    has_right: bool,
+}
+
+impl LineEdges {
+    /// `clusters`는 왼쪽부터 놓은 글자이고 `end`는 줄 끝에 매달린 공백이 시작하는 위치입니다.
+    /// `collapses`이면 그 공백은 접혀서 사라집니다.
+    fn new(
+        clusters: &[Cluster],
+        line: Range<usize>,
+        (end, collapses): (usize, bool),
+        rtl: bool,
+        ranges: &[InlineRange],
+    ) -> Self {
+        let mut order: Vec<_> = clusters.iter().map(|cluster| cluster.text.start).collect();
+        let mut hanging: Vec<_> = order
+            .iter()
+            .copied()
+            .filter(|start| *start >= end)
+            .collect();
+        order.retain(|start| *start < end);
+        hanging.sort_unstable();
+        if rtl {
+            hanging.reverse();
+            order.splice(0..0, hanging);
+        } else {
+            order.extend(hanging);
+        }
+
+        let (mut before, mut after) = (vec![0.0; order.len()], vec![0.0; order.len()]);
+        let has = |range: &InlineRange, visible: bool| {
+            let mut own = order.iter().filter(|start| range.text.contains(start));
+            own.any(|start| (!collapses || *start < end) == visible)
+        };
+        // 이 줄에는 접힌 공백만 있는 요소. 여백은 그 자리에 놓는다.
+        let empty = ranges.iter();
+        let empty: Vec<_> = empty
+            .filter(|range| has(range, false) && !has(range, true))
+            .collect();
+        let on_previous = |range: &InlineRange| {
+            range.detached_start && line.start < range.text.start && range.text.start <= line.end
+        };
+        let indices = 0..ranges.len();
+        let tails: Vec<_> = indices
+            .filter(|&index| on_previous(&ranges[index]))
+            .collect();
+        let mut groups = Vec::new();
+        for (index, range) in ranges.iter().enumerate() {
+            // 첫 공백이 앞줄에 매달렸으면 다음 글자가 있는 줄에서 시작한다.
+            let first = range.text.start + usize::from(range.moved_start);
+            let starts = line.contains(&first) && !range.detached_start;
+            let ends = line.start < range.text.end && range.text.end <= line.end;
+            let (left, right) = if rtl { (ends, starts) } else { (starts, ends) };
+            // 접힌 공백은 다른 글자가 없는 요소와 그 바깥 요소의 자리만 정한다.
+            let mut outside = empty
+                .iter()
+                .copied()
+                .chain(tails.iter().map(|&tail| &ranges[tail]));
+            let keeps_space = !has(range, true) || outside.any(|inner| inner.is_inside(range));
+            let begin = groups.len();
+            for (position, start) in order.iter().enumerate() {
+                let is_visible = !collapses || *start < end;
+                if !range.text.contains(start) || !is_visible && !keeps_space {
+                    continue;
+                }
+                match groups[begin..].last_mut() {
+                    Some(EdgeGroup { last, .. }) if *last + 1 == position => *last = position,
+                    _ => groups.push(EdgeGroup {
+                        range: index,
+                        first: position,
+                        last: position,
+                        has_left: false,
+                        has_right: false,
+                    }),
+                }
+            }
+            if let Some(group) = groups[begin..].first_mut().filter(|_| left) {
+                group.has_left = true;
+                before[group.first] += range.style.left_edge();
+            }
+            if let Some(group) = groups[begin..].last_mut().filter(|_| right) {
+                group.has_right = true;
+                after[group.last] += range.style.right_edge();
+            }
+        }
+        // 줄 끝에 남은 여백은 다른 글자와 여백의 바깥쪽에 놓는다.
+        let outside = if rtl {
+            before.first_mut()
+        } else {
+            after.last_mut()
+        };
+        if let Some(outside) = outside {
+            let widths = tails.iter().map(|&index| start_edge(&ranges[index], rtl));
+            *outside += widths.sum::<f32>();
+        }
+        let total = before.iter().chain(&after).sum();
+        // 매달린 공백은 보이는 내용의 바깥쪽에 있으므로 줄이 끝나는 쪽부터 잰다.
+        let mut passed = 0.0;
+        let offsets = order.iter().zip(before.iter().zip(&after));
+        let offsets = offsets
+            .map(|(&start, (before, after))| {
+                passed += before;
+                let hangs = start >= end;
+                let offset = match (hangs, rtl) {
+                    (true, false) => passed - total,
+                    _ => passed,
+                };
+                passed += after;
+                (start, offset)
+            })
+            .collect();
+        Self {
+            order,
+            groups,
+            tails,
+            offsets,
+            total,
+            rtl,
+        }
+    }
+
+    fn offset(&self, text_start: usize) -> f32 {
+        self.offsets.get(&text_start).copied().unwrap_or_default()
+    }
+
+    /// 요소마다 이어지는 구간의 테두리 상자를 구합니다.
+    fn place(
+        &self,
+        clusters: &[Cluster],
+        placed: &BTreeMap<usize, PlacedCluster>,
+        ranges: &[InlineRange],
+    ) -> Vec<PlacedBox> {
+        let sides: BTreeMap<_, _> = clusters
+            .iter()
+            .map(|cluster| {
+                let position = placed[&cluster.text.start];
+                let left = cluster.x + position.shift;
+                let right = left + cluster.width;
+                // 접힌 공백은 보이는 내용에 붙은 쪽에 너비 없이 놓는다.
+                let sides = match (position.collapsed, self.rtl) {
+                    (true, true) => (right, right),
+                    (true, false) => (left, left),
+                    _ => (left - position.before, right + position.after),
+                };
+                (cluster.text.start, sides)
+            })
+            .collect();
+        let mut groups: Vec<_> = self.groups.iter().collect();
+        groups.sort_by_key(|group| group.first);
+        let mut boxes = Vec::with_capacity(groups.len());
+        for group in &groups {
+            let own = &ranges[group.range];
+            // 같은 글자에서 시작하는 안쪽 요소의 여백은 이 상자 안에 있다.
+            let inner = groups
+                .iter()
+                .filter(|other| ranges[other.range].depth >= own.depth);
+            let mut left = sides[&self.order[group.first]].0;
+            let mut right = sides[&self.order[group.last]].1;
+            for other in inner {
+                let style = ranges[other.range].style;
+                if other.has_left && other.first == group.first {
+                    left -= style.left_edge();
+                }
+                if other.has_right && other.last == group.last {
+                    right += style.right_edge();
+                }
+            }
+            if group.has_left {
+                left += own.style.margin_left;
+            }
+            if group.has_right {
+                right -= own.style.margin_right;
+            }
+            // 이 요소 안에서 시작하는 요소의 여백이 줄 끝에 남았으면 그만큼 넓다.
+            let tails = self.tails.iter().map(|&index| &ranges[index]);
+            let tails = tails.filter(|tail| tail.is_inside(own));
+            let width: f32 = tails.map(|tail| start_edge(tail, self.rtl)).sum();
+            if self.rtl && group.first == 0 {
+                left -= width;
+            } else if !self.rtl && group.last + 1 == self.order.len() {
+                right += width;
+            }
+            boxes.push(PlacedBox {
+                range: group.range,
+                left,
+                right,
+                has_left_edge: group.has_left,
+                has_right_edge: group.has_right,
+                clusters: self.order[group.first..=group.last].to_vec(),
+            });
+        }
+        self.place_tails(&sides, &groups, ranges, &mut boxes);
+        boxes
+    }
+
+    /// 줄 끝에 남은 여백을 안쪽 요소일수록 바깥쪽에 놓습니다.
+    fn place_tails(
+        &self,
+        sides: &BTreeMap<usize, (f32, f32)>,
+        groups: &[&EdgeGroup],
+        ranges: &[InlineRange],
+        boxes: &mut Vec<PlacedBox>,
+    ) {
+        let edge = if self.rtl {
+            self.order.first()
+        } else {
+            self.order.last()
+        };
+        let Some((left, right)) = edge.map(|start| sides[start]) else {
+            return;
+        };
+        let ending = groups
+            .iter()
+            .map(|group| (group, ranges[group.range].style));
+        let ending: f32 = if self.rtl {
+            let ending = ending.filter(|(group, _)| group.has_left && group.first == 0);
+            ending.map(|(_, style)| style.left_edge()).sum()
+        } else {
+            let last = self.order.len() - 1;
+            let ending = ending.filter(|(group, _)| group.has_right && group.last == last);
+            ending.map(|(_, style)| style.right_edge()).sum()
+        };
+        // 줄이 끝나는 쪽으로 갈수록 커지는 거리로 계산한다.
+        let sign = if self.rtl { -1.0 } else { 1.0 };
+        let mut cursor = if self.rtl {
+            left - ending
+        } else {
+            right + ending
+        };
+        for (position, &index) in self.tails.iter().enumerate() {
+            let own = &ranges[index];
+            let width = start_edge(own, self.rtl);
+            let margin = if self.rtl {
+                own.style.margin_right
+            } else {
+                own.style.margin_left
+            };
+            let inner = self.tails[position + 1..]
+                .iter()
+                .map(|&index| &ranges[index]);
+            let inner = inner.filter(|tail| tail.is_inside(own));
+            let inner: f32 = inner.map(|tail| start_edge(tail, self.rtl)).sum();
+            let (from, to) = (cursor + sign * margin, cursor + sign * (width + inner));
+            boxes.push(PlacedBox {
+                range: index,
+                left: from.min(to),
+                right: from.max(to),
+                has_left_edge: !self.rtl,
+                has_right_edge: self.rtl,
+                clusters: Vec::new(),
+            });
+            cursor += sign * width;
+        }
+    }
+}
+
+fn start_edge(range: &InlineRange, rtl: bool) -> f32 {
+    if rtl {
+        range.style.right_edge()
+    } else {
+        range.style.left_edge()
     }
 }
 
@@ -188,6 +506,15 @@ fn clusters<B: parley::style::Brush>(line: &Line<'_, B>) -> Option<Vec<Cluster>>
         }
     }
     Some(clusters)
+}
+
+/// 줄 끝에 이어진 공백의 너비를 모두 더합니다.
+fn trailing_spaces_width(clusters: &[Cluster], line: &Range<usize>, text: &str) -> f32 {
+    let content = text.get(line.clone()).unwrap_or_default();
+    let content = content.trim_end_matches('\n').trim_end_matches([' ', '\t']);
+    let end = line.start + content.len();
+    let spaces = clusters.iter().filter(|cluster| cluster.text.start >= end);
+    spaces.map(|cluster| cluster.width).sum()
 }
 
 /// 줄 끝에 매달리는 공백이 시작하는 위치입니다. 매달리지 않으면 줄의 끝입니다.

@@ -3,10 +3,11 @@ import { verifyReference } from './intrinsic-width-browser.mjs';
 // 카드와 안쪽 블록의 상자, 줄마다의 글자 기준선을 잰다.
 // texts를 켜면 텍스트 노드마다 각 줄의 왼쪽 끝과 기준선, 너비도 잰다.
 // words를 켜면 공백으로 나눈 낱말마다 같은 값을 잰다.
+// inlines를 켜면 인라인 요소마다 줄에서 차지하는 테두리 상자를 잰다.
 // fonts를 켜면 보이는 요소마다 글꼴의 모양과 굵기, 크기를 적는다.
 // monospace를 켜면 이 글꼴의 요소를 크기는 그대로 두고 고정 글꼴로 바꾼 뒤에 잰다.
 // Chrome은 브라우저의 언어에 따라 6px나 10px보다 작은 글자를 키운다. 그런 글자가 있는 조건은 기준에서 뺀다.
-async function measure(cases, { rules, tables, container, wrappers, peers, texts, words, fonts, scene, monospace }) {
+async function measure(cases, { rules, tables, container, wrappers, peers, texts, words, fonts, inlines, scene, monospace }) {
   const round = value => Math.round(value * 1000) / 1000;
   const frame = (element, origin = { x: 0, y: 0 }) => {
     const { x, y, width, height } = element.getBoundingClientRect();
@@ -89,6 +90,9 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
     range.setEnd(node, word.index + word[0].length);
     return lineRects(origin);
   }));
+  const inlineRects = (parent, origin) => [...parent.querySelectorAll('*')]
+    .filter(element => getComputedStyle(element).display === 'inline').map(element => [...element.getClientRects()]
+      .map(({ x, y, width, height }) => [x - origin.x, y - origin.y, width, height].map(round)));
   if (!cases) {
     // 인라인 요소 안의 글자도 그 요소를 담은 블록의 글자로 센다.
     const display = element => getComputedStyle(element).display;
@@ -103,6 +107,7 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
       ...texts && {
         texts: fragments([...element.childNodes].filter(node => node.nodeType === 3), { x: 0, y: 0 }),
       },
+      ...inlines && { inlines: inlineRects(element, { x: 0, y: 0 }) },
     }));
   }
   return [...document.querySelectorAll('.card')].map(card => {
@@ -121,6 +126,7 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
       baselines: baselines(nodes, origin.y),
       ...texts && { texts: fragments(nodes, origin) },
       ...words && { words: wordFragments(nodes, origin) },
+      ...inlines && { inlines: inlineRects(card, origin) },
       ...fonts && {
         fonts: [...card.querySelectorAll('*')].filter(element => element.checkVisibility()).map(element => {
           const { fontStyle, fontWeight, fontSize } = getComputedStyle(element);
@@ -134,9 +140,9 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
 /** 조건표의 스타일을 합쳐 카드를 만들고 두 상태의 화면과 조건별 기준을 확인한다. */
 export function verifyBoxes(name, samples, options) {
   const {
-    rules, tables, container = '', wrappers = {}, peers = {}, folder, texts = false, words = false, fonts = false,
+    rules, tables, container = '', wrappers = {}, peers = {}, folder, texts = false, words = false, fonts = false, inlines = false,
     scene = 'body div,body button', monospace = false,
   } = options;
-  verifyReference(name, samples, measure, { rules, tables, container, wrappers, peers, texts, words, fonts, scene, monospace },
+  verifyReference(name, samples, measure, { rules, tables, container, wrappers, peers, texts, words, fonts, inlines, scene, monospace },
     folder ? { folder, ...tables } : tables);
 }

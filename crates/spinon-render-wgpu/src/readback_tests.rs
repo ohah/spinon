@@ -3,7 +3,7 @@ use spinon_core::{EnvironmentRevision, HostDocument, NodeId, StyleRevision};
 use spinon_render::{
     CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeGlyphBitmap,
     RuntimePaint, RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot,
-    RuntimeRenderText, RuntimeSrgbColor,
+    RuntimeRenderText, RuntimeSrgbColor, RuntimeTextRect,
 };
 use std::sync::Arc;
 
@@ -72,6 +72,84 @@ fn wgpu_readback_draws_coverage_masks_and_respects_css_clip_edge() {
     assert_eq!(pixels[4], [192, 48, 0, 255]);
     assert_eq!(pixels[5], [0, 0, 0, 255]);
     assert_eq!(pixels[6], [0, 0, 0, 255]);
+}
+
+/// 앞 글자와 겹치는 배경은 그 글자를 덮고, 뒤의 글자는 배경 위에 그린다.
+#[test]
+fn wgpu_readback_draws_inline_backgrounds_between_glyphs() {
+    let document = HostDocument::new().unwrap().snapshot();
+    let key = RuntimeRenderKey::new(
+        document.generation(),
+        document.document_revision(),
+        document.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    );
+    let node = NodeId::new(1).unwrap();
+    let base = RuntimeRenderSnapshot::new(
+        key,
+        CssSize::new(6.0, 4.0).unwrap(),
+        vec![RuntimeRenderBox::new(
+            node,
+            CssRect::new(0.0, 0.0, 6.0, 4.0).unwrap(),
+            RuntimePaint::None,
+            0,
+        )],
+    )
+    .unwrap();
+    let glyph = |x| {
+        let pixels = Arc::from([255_u8; 4]);
+        RuntimeGlyphBitmap::new(2, 2, x, 0, 0, 0, pixels).unwrap()
+    };
+    let color = |red, green, blue| RuntimeSrgbColor::new(red, green, blue, 1.0).unwrap();
+    let rect = |x, width, height, color, before| {
+        let rect = CssRect::new(x, 0.0, width, height).unwrap();
+        RuntimeTextRect::new(rect, color, before)
+    };
+    let text = RuntimeRenderText::new(
+        node,
+        base.key(),
+        0.0,
+        1.0,
+        1.0,
+        color(1.0, 1.0, 1.0),
+        CssClip::unconstrained(),
+        vec![glyph(0), glyph(2)],
+    )
+    .unwrap()
+    .with_rects(vec![
+        rect(0.0, 1.0, 3.0, color(1.0, 0.0, 0.0), 0),
+        rect(1.0, 4.0, 3.0, color(0.0, 0.0, 1.0), 1),
+        rect(5.0, 1.0, 1.0, color(0.0, 1.0, 0.0), 2),
+    ])
+    .unwrap();
+    let scene = base
+        .with_texts_and_paint_commands(
+            vec![text],
+            vec![
+                RuntimePaintCommand::DrawBox { index: 0 },
+                RuntimePaintCommand::DrawText { index: 0 },
+            ],
+        )
+        .unwrap();
+    let samples = [
+        (0, 0),
+        (0, 1),
+        (0, 3),
+        (1, 1),
+        (2, 1),
+        (4, 1),
+        (4, 3),
+        (5, 1),
+        (5, 2),
+    ];
+    let pixels = readback_runtime_scene_samples(&scene, 6, 4, &samples).unwrap();
+    let [black, white] = [[0, 0, 0, 255], [255; 4]];
+    let [red, green, blue] = [[255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]];
+    assert_eq!(
+        pixels,
+        [black, white, red, blue, white, blue, blue, green, black]
+    );
 }
 
 #[test]

@@ -592,6 +592,7 @@ fn vertical_logical_intrinsics_reject_out_of_profile_text_style_and_topology() {
         InlineBoxStyle {
             border: InlineEdges::default(),
             padding: InlineEdges::default(),
+            ..InlineBoxStyle::default()
         },
     );
     assert_vertical_intrinsic_rejected(&mut engine, &with_inline_style);
@@ -669,6 +670,7 @@ fn intrinsic_inline_sizes_include_inline_edges_and_pre_line_breaks() {
                     right: 4.0,
                     ..InlineEdges::default()
                 },
+                ..InlineBoxStyle::default()
             },
         );
         input

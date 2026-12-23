@@ -106,6 +106,7 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare_text_owners(
         images: None,
         paragraph_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
+        inline_paints: BTreeMap::new(),
         engine: engine.clone(),
         style_colors,
         node_handles,
