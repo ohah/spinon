@@ -173,7 +173,15 @@ pub(super) fn prepare(
                         Some(error.to_string()),
                     )
                 })?;
-                inline_paints.insert(style.node_id, paint);
+                let (background, border) = paint;
+                inline_paints.insert(
+                    style.node_id,
+                    inline_paint::InlinePaint {
+                        background,
+                        border,
+                        corner_radii: style.corner_radii.clone(),
+                    },
+                );
             }
             "flex" | "grid" => {
                 let handle = node_handles[&style.node_id];

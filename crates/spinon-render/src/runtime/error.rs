@@ -11,6 +11,7 @@ pub enum RuntimeRenderError {
     InvalidClip,
     InvalidPageScaleTransform,
     InvalidBorderWidth,
+    InvalidCornerRadius,
     InvalidPaintColor,
     InvalidScrollState,
     DuplicateScrollOwner(NodeId),
@@ -57,6 +58,9 @@ impl fmt::Display for RuntimeRenderError {
             ),
             Self::InvalidBorderWidth => {
                 formatter.write_str("runtime border 폭은 유한한 0 이상의 CSS px여야 합니다")
+            }
+            Self::InvalidCornerRadius => {
+                formatter.write_str("모서리의 반지름은 유한한 0 이상의 CSS px여야 합니다")
             }
             Self::InvalidPaintColor => {
                 formatter.write_str("runtime sRGB paint 채널과 alpha는 유한한 0..1 값이어야 합니다")

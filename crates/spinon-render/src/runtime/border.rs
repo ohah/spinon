@@ -115,6 +115,23 @@ impl RuntimeBorder {
         self.left
     }
 
+    /// 상자의 크기가 `size` 픽셀일 때 위, 오른쪽, 아래, 왼쪽 변이 차지하는 픽셀 수입니다.
+    pub(super) fn pixel_widths(self, [width, height]: [i32; 2], scale: [f64; 2]) -> [i32; 4] {
+        let pixels = |side: RuntimeBorderSide, scale: f64| {
+            let width = f64::from(side.width_css_px);
+            if width > 0.0 {
+                ((width * scale).round() as i32).max(1)
+            } else {
+                0
+            }
+        };
+        let top = pixels(self.top, scale[1]).min(height);
+        let bottom = pixels(self.bottom, scale[1]).min(height - top);
+        let left = pixels(self.left, scale[0]).min(width);
+        let right = pixels(self.right, scale[0]).min(width - left);
+        [top, right, bottom, left]
+    }
+
     /// 테두리를 기기 픽셀에 맞춘 사각형으로 나눕니다. 사각형은 서로 겹치지 않습니다.
     ///
     /// `outer`는 픽셀에 맞춘 테두리 상자의 왼쪽, 위, 오른쪽, 아래 끝이고 `scale`은 CSS 1px이
@@ -127,18 +144,8 @@ impl RuntimeBorder {
         if width <= 0 || height <= 0 {
             return rects;
         }
-        let pixels = |side: RuntimeBorderSide, scale: f64| {
-            let width = f64::from(side.width_css_px);
-            if width > 0.0 {
-                ((width * scale).round() as i32).max(1)
-            } else {
-                0
-            }
-        };
-        let top_width = pixels(self.top, scale[1]).min(height);
-        let bottom_width = pixels(self.bottom, scale[1]).min(height - top_width);
-        let left_width = pixels(self.left, scale[0]).min(width);
-        let right_width = pixels(self.right, scale[0]).min(width - left_width);
+        let [top_width, right_width, bottom_width, left_width] =
+            self.pixel_widths([width, height], scale);
         let [top_side, bottom_side] = [
             (self.top, top_width, true),
             (self.bottom, bottom_width, false),
@@ -222,21 +229,21 @@ fn add(rects: &mut Vec<RuntimePixelRect>, edges: [i32; 4], color: RuntimeSrgbCol
 
 /// 바깥쪽 끝에서 잰 깊이가 같은 색으로 이어지는 띠입니다.
 #[derive(Clone, Copy, PartialEq)]
-struct Stripe {
+pub(super) struct Stripe {
     from: i32,
     to: i32,
-    color: RuntimeSrgbColor,
+    pub(super) color: RuntimeSrgbColor,
 }
 
 /// 기기 픽셀로 바꾼 한 변입니다.
-struct Side {
+pub(super) struct Side {
     width: i32,
-    stripes: [Option<Stripe>; 2],
+    pub(super) stripes: [Option<Stripe>; 2],
 }
 
 impl Side {
     /// `leads`는 위쪽이나 왼쪽 변인지 나타냅니다.
-    fn new(side: RuntimeBorderSide, width: i32, leads: bool) -> Self {
+    pub(super) fn new(side: RuntimeBorderSide, width: i32, leads: bool) -> Self {
         let Some(color) = side.paint.color().filter(|_| width > 0) else {
             return Self {
                 width,
@@ -427,4 +434,4 @@ fn luminance(color: RuntimeSrgbColor) -> f64 {
 
 #[cfg(test)]
 #[path = "border_tests.rs"]
-mod tests;
+pub(super) mod tests;

@@ -168,6 +168,7 @@ pub fn build_runtime_render_snapshot(
         if let Some(border) = border::for_box(styles.profile, style)? {
             render_box = render_box.with_border(border);
         }
+        render_box = render_box.with_corner_radii(border::corner_radii(style, frame_css_px)?);
         boxes.push(render_box);
     }
 

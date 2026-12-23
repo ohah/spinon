@@ -1,6 +1,6 @@
 use super::readback_runtime_scene_samples;
 use spinon_core::{EnvironmentRevision, HostDocument, NodeId, StyleRevision};
-use spinon_render::RuntimeBorderStyle;
+use spinon_render::{CssAxisClip, RuntimeBorderStyle, RuntimeCornerRadii, rounded_pixel_rects};
 use spinon_render::{
     CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeGlyphBitmap,
     RuntimePaint, RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot,
@@ -524,6 +524,15 @@ fn glyphs_keep_every_row_and_column_at_half_pixel_origins() {
 
 #[test]
 fn wgpu_readback_draws_border_corners_and_translucent_sides() {
+    let radii = RuntimeCornerRadii::new([[9.0, 6.0], [0.0; 2], [12.0; 2], [4.0; 2]]).unwrap();
+    // 둥근 상자는 배경과 테두리를 한 겹으로 섞고, 조상의 잘림을 함께 적용한다.
+    let clip = CssClip::unconstrained().with_x(CssAxisClip::new(2.0, 20.0).unwrap());
+    draws_border_corners(RuntimeCornerRadii::NONE, CssClip::unconstrained());
+    draws_border_corners(radii, CssClip::unconstrained());
+    draws_border_corners(radii, clip);
+}
+
+fn draws_border_corners(radii: RuntimeCornerRadii, clip: CssClip) {
     let document = HostDocument::new().unwrap().snapshot();
     let key = RuntimeRenderKey::new(
         document.generation(),
@@ -557,7 +566,9 @@ fn wgpu_readback_draws_border_corners_and_translucent_sides() {
                 RuntimePaint::Color(background),
                 0,
             )
-            .with_border(border),
+            .with_border(border)
+            .with_corner_radii(radii)
+            .with_clip(clip),
         ],
     )
     .unwrap();
@@ -570,9 +581,13 @@ fn wgpu_readback_draws_border_corners_and_translucent_sides() {
     // 왼쪽 1.25와 위 2.5픽셀은 1과 3으로, 오른쪽 56.25와 아래 47.5픽셀은 56과 48로 간다.
     let outer = [1, 3, 56, 48];
     let mut expected = vec![[0.0_f64; 3]; samples.len()];
+    let [clip_left, clip_right] = match clip.x() {
+        Some(axis) => [axis.min(), axis.max()].map(|css| (css * 2.5) as i32),
+        None => [0, 60],
+    };
     let mut fill = |[left, top, right, bottom]: [i32; 4], color: RuntimeSrgbColor| {
         for y in top..bottom {
-            for x in left..right {
+            for x in left.max(clip_left)..right.min(clip_right) {
                 let pixel = &mut expected[(y * 60 + x) as usize];
                 let alpha = f64::from(color.alpha());
                 let channels = [color.red(), color.green(), color.blue()];
@@ -582,9 +597,16 @@ fn wgpu_readback_draws_border_corners_and_translucent_sides() {
             }
         }
     };
-    fill(outer, background);
-    for rect in border.pixel_rects(outer, [2.5, 2.5]) {
-        fill(rect.edges, rect.color);
+    let scale = [2.5, 2.5];
+    if radii.is_zero() {
+        fill(outer, background);
+        for rect in border.pixel_rects(outer, scale) {
+            fill(rect.edges, rect.color);
+        }
+    } else {
+        for rect in rounded_pixel_rects(Some(background), border, radii, outer, scale) {
+            fill(rect.edges, rect.color);
+        }
     }
     for scene in [&scene, &root_html] {
         let pixels = readback_runtime_scene_samples(scene, width, height, &samples).unwrap();

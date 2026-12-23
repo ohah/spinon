@@ -3,14 +3,19 @@ use std::collections::BTreeMap;
 use spinon_core::NodeId;
 use spinon_layout::{InlineBoxFragment, TextRect};
 use spinon_render::{
-    CssRect, RuntimeBorder, RuntimeBorderSide, RuntimePaint, RuntimePixelRect, RuntimeSrgbColor,
-    RuntimeTextRect, snap_to_pixel,
+    CssRect, RuntimeBorder, RuntimeBorderSide, RuntimeCornerRadii, RuntimePaint, RuntimePixelRect,
+    RuntimeSrgbColor, RuntimeTextRect, rounded_pixel_rects, snap_to_pixel,
 };
+use spinon_style::ComputedCornerRadii;
 
 use super::{RuntimeLayoutFailure, layout_failure};
 
-/// 인라인 요소의 배경과 테두리입니다.
-pub(super) type InlinePaint = (RuntimePaint, RuntimeBorder);
+/// 인라인 요소의 배경과 테두리, 둥근 모서리입니다.
+pub(super) struct InlinePaint {
+    pub(super) background: RuntimePaint,
+    pub(super) border: RuntimeBorder,
+    pub(super) corner_radii: Option<ComputedCornerRadii>,
+}
 
 /// 배치 결과에서 글자가 있는 `runs`의 번호와 그 안의 번호입니다.
 pub(super) type GlyphPlace = (usize, usize);
@@ -64,9 +69,10 @@ pub(super) fn box_rects(
     let mut last_place = GlyphPlace::default();
     for fragment in fragments {
         last_place = fragment.first_glyph.max(last_place);
-        let Some((background, border)) = paints.get(&fragment.node) else {
+        let Some(paint) = paints.get(&fragment.node) else {
             continue;
         };
+        let border = paint.border;
         let TextRect {
             x,
             y,
@@ -93,12 +99,25 @@ pub(super) fn box_rects(
             border.bottom(),
             edge(border.left(), fragment.has_left_edge),
         );
-        let background = background.color().map(|color| RuntimePixelRect {
-            edges: outer,
-            color,
-        });
-        let border = border.pixel_rects(outer, [scale, scale]);
-        for RuntimePixelRect { edges, color } in background.into_iter().chain(border) {
+        let background = paint.background.color();
+        // 백분율은 줄마다 나뉜 조각의 크기에서 구하고, 끊긴 쪽의 모서리는 각지게 그린다.
+        let radii = paint.corner_radii.as_ref();
+        let radii = radii.and_then(|radii| radii.resolve_css_px([width, height]));
+        let radii = radii
+            .and_then(|radii| RuntimeCornerRadii::new(radii).ok())
+            .unwrap_or_default()
+            .with_edges(fragment.has_left_edge, fragment.has_right_edge);
+        let boxes = if radii.is_zero() {
+            let background = background.map(|color| RuntimePixelRect {
+                edges: outer,
+                color,
+            });
+            let border = border.pixel_rects(outer, [scale, scale]);
+            background.into_iter().chain(border).collect()
+        } else {
+            rounded_pixel_rects(background, border, radii, outer, [scale, scale])
+        };
+        for RuntimePixelRect { edges, color } in boxes {
             let [left, top, right, bottom] = edges.map(|px| f64::from(px) / scale);
             if left >= right || top >= bottom {
                 continue;

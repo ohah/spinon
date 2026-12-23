@@ -18,7 +18,9 @@ impl RuntimeRenderSnapshot {
         {
             return None;
         }
-        let point = [hit_origin(x), hit_origin(y)];
+        let transform = self.page_scale_transform;
+        let scale = transform.map_or(1., |transform| f64::from(transform.physical_scale()));
+        let query = Query::new([x, y], scale);
         // 상자는 자기 순서로, 내용은 바로 앞에 그린 상자의 순서로 비교한다.
         // 같은 상자 위에 여러 내용이 있으면 나중에 그린 것이 위에 있다.
         let mut hit = None;
@@ -31,7 +33,10 @@ impl RuntimeRenderSnapshot {
                     let item = &self.boxes[index];
                     below = item.hit_test_order();
                     let clip = item.hit_test_clip_css_px();
-                    let target = covers(point, item.frame_css_px(), clip).then_some(item);
+                    let frame = item.frame_css_px();
+                    let radii = item.corner_radii();
+                    let is_inside = radii.is_zero() || radii.intersects(frame, query.at, scale);
+                    let target = (is_inside && query.covers(frame, clip)).then_some(item);
                     covering.extend(target);
                     ((below, 0), target)
                 }
@@ -45,7 +50,7 @@ impl RuntimeRenderSnapshot {
                     let clip = text.clip_css_px();
                     let owner = text
                         .hit_areas_css_px()
-                        .any(|area| covers(point, area, clip))
+                        .any(|area| query.covers(area, clip))
                         .then(|| self.boxes.iter().find(|b| b.node_id() == text.node_id()));
                     ((below, sequence), owner.flatten())
                 }
@@ -65,22 +70,32 @@ impl RuntimeRenderSnapshot {
     }
 }
 
-// Blink의 점 조회는 1/64 CSS px 단위로 내린 좌표에서 1×1 영역을 만듭니다.
-fn hit_origin(value: f32) -> f64 {
-    (f64::from(value) * 64.).floor() / 64.
+/// 점 조회에 쓰는 영역입니다. Blink처럼 기기의 1/64픽셀 단위로 내린 자리에서 1픽셀 크기로 만듭니다.
+struct Query {
+    /// 기기의 픽셀로 잰 왼쪽 위
+    at: [f64; 2],
+    scale: f64,
 }
 
-fn covers([x, y]: [f64; 2], area: CssRect, clip: CssClip) -> bool {
-    intersects(x, area.x(), area.width(), clip.x())
-        && intersects(y, area.y(), area.height(), clip.y())
-}
+impl Query {
+    fn new(point: [f32; 2], scale: f64) -> Self {
+        let at = point.map(|css| (f64::from(css) * scale * 64.).floor() / 64.);
+        Self { at, scale }
+    }
 
-fn intersects(query: f64, start: f32, length: f32, clip: Option<CssAxisClip>) -> bool {
-    let end = start + length;
-    let (lo, hi) = match clip {
-        Some(clip) => (start.max(clip.min()), end.min(clip.max())),
-        None => (start, end),
-    };
-    // 잘린 결과가 비어 있거나 경계만 맞닿을 때는 대상이 없습니다.
-    lo < hi && query < f64::from(hi) && query + 1. > f64::from(lo)
+    fn covers(&self, area: CssRect, clip: CssClip) -> bool {
+        self.intersects(0, area.x(), area.width(), clip.x())
+            && self.intersects(1, area.y(), area.height(), clip.y())
+    }
+
+    fn intersects(&self, axis: usize, start: f32, length: f32, clip: Option<CssAxisClip>) -> bool {
+        let end = start + length;
+        let (lo, hi) = match clip {
+            Some(clip) => (start.max(clip.min()), end.min(clip.max())),
+            None => (start, end),
+        };
+        let [from, to] = [lo, hi].map(|css| f64::from(css) * self.scale);
+        // 잘린 결과가 비어 있거나 경계만 맞닿을 때는 대상이 없습니다.
+        lo < hi && self.at[axis] < to && self.at[axis] + 1. > from
+    }
 }

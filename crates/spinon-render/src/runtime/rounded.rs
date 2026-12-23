@@ -1,0 +1,546 @@
+use super::border::{Side, Stripe};
+use super::{
+    CssRect, RuntimeBorder, RuntimeBorderStyle, RuntimePixelRect, RuntimeRenderError,
+    RuntimeSrgbColor, snap_to_pixel,
+};
+
+/// 한 줄을 나누는 가로선의 수. 곡선이 덮는 넓이를 이 선들의 평균으로 구합니다.
+const LINES: usize = 16;
+
+/// 모서리마다 정한 가로와 세로 반지름(CSS px)입니다. 왼쪽 위부터 시계 방향으로 놓습니다.
+///
+/// 이웃한 두 반지름의 합이 변보다 길 수 있습니다. 그릴 때 네 모서리를 같은 비율로 줄입니다.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RuntimeCornerRadii([[f32; 2]; 4]);
+
+impl RuntimeCornerRadii {
+    pub const NONE: Self = Self([[0.0; 2]; 4]);
+
+    pub fn new(radii: [[f32; 2]; 4]) -> Result<Self, RuntimeRenderError> {
+        let is_valid = |radius: &f32| radius.is_finite() && *radius >= 0.0;
+        if !radii.iter().flatten().all(is_valid) {
+            return Err(RuntimeRenderError::InvalidCornerRadius);
+        }
+        Ok(Self(radii))
+    }
+
+    /// 한 축의 반지름이 0인 모서리는 둥글지 않습니다.
+    pub fn is_zero(self) -> bool {
+        self.0.iter().all(|[x, y]| *x == 0.0 || *y == 0.0)
+    }
+
+    /// 줄이 바뀌어 끊긴 쪽의 모서리를 둥글지 않게 합니다.
+    pub fn with_edges(mut self, has_left_edge: bool, has_right_edge: bool) -> Self {
+        for (corner, exists) in [
+            (0, has_left_edge),
+            (1, has_right_edge),
+            (2, has_right_edge),
+            (3, has_left_edge),
+        ] {
+            if !exists {
+                self.0[corner] = [0.0; 2];
+            }
+        }
+        self
+    }
+
+    /// 기기의 픽셀로 잰 자리 `at`에서 시작하는 1픽셀 영역이 둥근 상자와 겹치는지 확인합니다.
+    /// Chrome처럼 상자를 픽셀에 맞춘 뒤 판정합니다.
+    pub(super) fn intersects(self, rect: CssRect, at: [f64; 2], scale: f64) -> bool {
+        let [left, top] = [rect.x(), rect.y()].map(f64::from);
+        let [right, bottom] = [
+            left + f64::from(rect.width()),
+            top + f64::from(rect.height()),
+        ];
+        let snap = |css: f64| f64::from(snap_to_pixel(css * scale));
+        let (from, to) = ([left, top].map(snap), [right, bottom].map(snap));
+        Rounded::new(from, to, self.scaled([scale; 2])).touches(at)
+    }
+
+    fn scaled(self, scale: [f64; 2]) -> [[f64; 2]; 4] {
+        self.0
+            .map(|[x, y]| [f64::from(x) * scale[0], f64::from(y) * scale[1]])
+    }
+}
+
+/// 원점에서 잰 둥근 사각형입니다. `radii`는 왼쪽 위부터 시계 방향입니다.
+#[derive(Clone, Copy, Debug)]
+struct Rounded {
+    from: [f64; 2],
+    to: [f64; 2],
+    radii: [[f64; 2]; 4],
+}
+
+impl Rounded {
+    /// 이웃한 두 반지름의 합이 변보다 길면 네 모서리를 같은 비율로 줄입니다.
+    fn new(from: [f64; 2], to: [f64; 2], mut radii: [[f64; 2]; 4]) -> Self {
+        let [top_left, top_right, bottom_right, bottom_left] = radii;
+        let size = [0, 1].map(|axis| (to[axis] - from[axis]).max(0.0));
+        let ratio = [
+            (size[0], top_left[0] + top_right[0]),
+            (size[1], top_right[1] + bottom_right[1]),
+            (size[0], bottom_right[0] + bottom_left[0]),
+            (size[1], bottom_left[1] + top_left[1]),
+        ]
+        .into_iter()
+        .filter(|(length, sum)| sum > length)
+        .map(|(length, sum)| length / sum)
+        .fold(1.0, f64::min);
+        // 한 축이 0인 모서리도 비율에는 들어가고, 곡선은 그리지 않는다.
+        for radius in &mut radii {
+            *radius = match radius.contains(&0.0) {
+                true => [0.0; 2],
+                false => radius.map(|length| length * ratio),
+            };
+        }
+        Self { from, to, radii }
+    }
+
+    /// 위, 오른쪽, 아래, 왼쪽에서 `insets`만큼 줄인 안쪽 상자입니다. 반지름도 그만큼 줄어듭니다. 줄어든
+    /// 상자보다 반지름이 길면 곡선의 일부만 상자 안에 놓입니다.
+    fn inset(self, [top, right, bottom, left]: [i32; 4]) -> Self {
+        let [top, right, bottom, left] = [top, right, bottom, left].map(f64::from);
+        let corners = [[left, top], [right, top], [right, bottom], [left, bottom]];
+        let mut radii = self.radii;
+        for (radius, inset) in radii.iter_mut().zip(corners) {
+            *radius = [0, 1].map(|axis| (radius[axis] - inset[axis]).max(0.0));
+            if radius.contains(&0.0) {
+                *radius = [0.0; 2];
+            }
+        }
+        Self {
+            from: [self.from[0] + left, self.from[1] + top],
+            to: [self.to[0] - right, self.to[1] - bottom],
+            radii,
+        }
+    }
+
+    /// 높이가 `y`인 가로선이 상자와 만나는 구간입니다.
+    fn span(self, y: f64) -> Option<[f64; 2]> {
+        if y <= self.from[1] || y >= self.to[1] {
+            return None;
+        }
+        // 변에서 곡선까지의 거리. `depth`는 모서리의 위나 아래 끝에서 잰 거리다.
+        let indent = |[x, y]: [f64; 2], depth: f64| {
+            if depth >= y {
+                return 0.0;
+            }
+            let height = (y - depth) / y;
+            x * (1.0 - (1.0 - height * height).max(0.0).sqrt())
+        };
+        let [top_left, top_right, bottom_right, bottom_left] = self.radii;
+        let (above, below) = (y - self.from[1], self.to[1] - y);
+        let left = self.from[0] + indent(top_left, above).max(indent(bottom_left, below));
+        let right = self.to[0] - indent(top_right, above).max(indent(bottom_right, below));
+        (left < right).then_some([left, right])
+    }
+
+    /// 점이 상자의 모서리와 곡선 사이에 있는지 확인합니다.
+    fn is_outside_corner(self, corner: usize, point: [f64; 2]) -> bool {
+        let radius = self.radii[corner];
+        let is_far = [matches!(corner, 1 | 2), corner >= 2];
+        // 곡선의 중심에서 모서리 쪽으로 잰 거리의 비율
+        let outward = [0, 1].map(|axis| {
+            let depth = match is_far[axis] {
+                true => self.to[axis] - point[axis],
+                false => point[axis] - self.from[axis],
+            };
+            1.0 - depth / radius[axis]
+        });
+        radius[0] > 0.0
+            && outward.iter().all(|ratio| *ratio > 0.0)
+            && outward[0] * outward[0] + outward[1] * outward[1] > 1.0
+    }
+
+    fn touches(self, [x, y]: [f64; 2]) -> bool {
+        let overlaps = |axis: usize, at: f64| at < self.to[axis] && at + 1.0 > self.from[axis];
+        if !overlaps(0, x) || !overlaps(1, y) {
+            return false;
+        }
+        let signs = [[1.0, 1.0], [-1.0, 1.0], [-1.0, -1.0], [1.0, -1.0]];
+        self.radii.iter().zip(signs).all(|(radius, sign)| {
+            if radius[0] == 0.0 {
+                return true;
+            }
+            // 모서리에서 상자 안쪽으로 잰 거리로 바꾸면 네 모서리의 계산이 같다.
+            let near = [x, y];
+            let deepest = [0, 1].map(|axis| {
+                if sign[axis] > 0.0 {
+                    near[axis] + 1.0 - self.from[axis]
+                } else {
+                    self.to[axis] - near[axis]
+                }
+            });
+            let outside = [0, 1].map(|axis| (1.0 - deepest[axis] / radius[axis]).max(0.0));
+            outside[0] * outside[0] + outside[1] * outside[1] < 1.0
+        })
+    }
+}
+
+/// 바깥쪽 끝에서 잰 깊이. 변마다 너비가 달라도 같은 비율의 자리를 가리킵니다.
+#[derive(Clone, Copy, PartialEq)]
+enum Depth {
+    Outer,
+    /// 두 줄 테두리에서 바깥 줄의 안쪽 끝
+    Third,
+    /// 두 줄 테두리에서 안쪽 줄의 바깥 끝
+    TwoThirds,
+    Half,
+    Inner,
+}
+
+const DEPTHS: [Depth; 5] = [
+    Depth::Outer,
+    Depth::Third,
+    Depth::TwoThirds,
+    Depth::Half,
+    Depth::Inner,
+];
+
+impl Depth {
+    fn of(self, width: i32) -> i32 {
+        match self {
+            Self::Outer => 0,
+            Self::Third => (width + 1) / 3,
+            Self::TwoThirds => width - (width + 1) / 3,
+            Self::Half => width / 2,
+            Self::Inner => width,
+        }
+    }
+}
+
+/// 한 변에서 같은 색으로 이어지는 띠입니다.
+#[derive(Clone, Copy)]
+struct Band {
+    from: Depth,
+    to: Depth,
+    color: RuntimeSrgbColor,
+}
+
+/// 둥근 상자의 배경과 테두리를 겹치지 않는 사각형으로 나눕니다.
+///
+/// `outer`는 픽셀에 맞춘 테두리 상자의 왼쪽, 위, 오른쪽, 아래 끝이고 `scale`은 CSS 1px이 차지하는
+/// 가로와 세로 픽셀 수입니다. 곡선이 지나는 픽셀은 덮인 넓이만큼 배경과 테두리의 색을 섞습니다.
+pub fn rounded_pixel_rects(
+    background: Option<RuntimeSrgbColor>,
+    border: RuntimeBorder,
+    radii: RuntimeCornerRadii,
+    outer: [i32; 4],
+    scale: [f64; 2],
+) -> Vec<RuntimePixelRect> {
+    let [left, top, right, bottom] = outer;
+    let (width, height) = (right.saturating_sub(left), bottom.saturating_sub(top));
+    if width <= 0 || height <= 0 {
+        return Vec::new();
+    }
+    let shape = Shape::new(background, border, radii, [width, height], scale);
+    let mut rects = Vec::new();
+    let mut add = |[from, to]: [i32; 2], runs: &[Run]| {
+        for run in runs {
+            let edges = [left + run.from, top + from, left + run.to, top + to];
+            rects.push(RuntimePixelRect {
+                edges,
+                color: run.color,
+            });
+        }
+    };
+    let (above, below) = shape.corner_rows();
+    let rows = |rows: std::ops::Range<i32>| rows.map(|row| [row, row + 1]);
+    for row in rows(0..above) {
+        add(row, &shape.runs(row, LINES));
+    }
+    if above < below {
+        add([above, below], &shape.runs([above, below], 1));
+    }
+    for row in rows(below.max(above)..height) {
+        add(row, &shape.runs(row, LINES));
+    }
+    rects
+}
+
+/// 한 줄에서 색이 같은 구간입니다.
+#[derive(Clone, Copy)]
+struct Run {
+    from: i32,
+    to: i32,
+    color: RuntimeSrgbColor,
+}
+
+/// 원점에 놓은 둥근 상자의 모양과 색입니다. 단위는 기기의 픽셀입니다.
+struct Shape {
+    size: [i32; 2],
+    /// 위, 오른쪽, 아래, 왼쪽 변의 너비
+    widths: [i32; 4],
+    bands: [[Option<Band>; 2]; 4],
+    /// `DEPTHS`의 순서로 놓은 안쪽 상자
+    levels: [Rounded; 5],
+    background: Option<RuntimeSrgbColor>,
+    /// 네 변의 색이 같으면 모서리에서 변을 나누지 않는다.
+    is_uniform: bool,
+}
+
+impl Shape {
+    fn new(
+        background: Option<RuntimeSrgbColor>,
+        border: RuntimeBorder,
+        radii: RuntimeCornerRadii,
+        size: [i32; 2],
+        scale: [f64; 2],
+    ) -> Self {
+        let sides = [border.top(), border.right(), border.bottom(), border.left()];
+        let widths = border.pixel_widths(size, scale);
+        let leads = [true, false, false, true];
+        let bands = [0, 1, 2, 3].map(|index| {
+            let side = sides[index];
+            let stripes = Side::new(side, widths[index], leads[index]).stripes;
+            let band = |from, to, color| Some(Band { from, to, color });
+            match stripes.map(|stripe| stripe.map(|Stripe { color, .. }| color)) {
+                [None, _] => [None; 2],
+                [Some(color), None] => [band(Depth::Outer, Depth::Inner, color), None],
+                [Some(first), Some(second)] if side.style() == RuntimeBorderStyle::Double => [
+                    band(Depth::Outer, Depth::Third, first),
+                    band(Depth::TwoThirds, Depth::Inner, second),
+                ],
+                [Some(first), Some(second)] => [
+                    band(Depth::Outer, Depth::Half, first),
+                    band(Depth::Half, Depth::Inner, second),
+                ],
+            }
+        });
+        let outer = Rounded::new([0.0; 2], size.map(f64::from), radii.scaled(scale));
+        let levels = DEPTHS.map(|depth| outer.inset(widths.map(|width| depth.of(width))));
+        let mut visible = bands.iter().zip(widths).filter(|(_, width)| *width > 0);
+        let plain = |bands: &[Option<Band>; 2]| match bands {
+            [Some(band), None] => Some(band.color),
+            _ => None,
+        };
+        let first = visible.next().and_then(|(bands, _)| plain(bands));
+        let is_uniform = first.is_some() && visible.all(|(bands, _)| plain(bands) == first);
+        Self {
+            size,
+            widths,
+            bands,
+            levels,
+            background,
+            is_uniform,
+        }
+    }
+
+    /// 줄마다 따로 계산할 위쪽의 끝과 아래쪽의 시작입니다.
+    fn corner_rows(&self) -> (i32, i32) {
+        let [top_left, top_right, bottom_right, bottom_left] = self.levels[0].radii;
+        let rows = |a: [f64; 2], b: [f64; 2], width: i32| {
+            (a[1].max(b[1]).ceil() as i32).max(width).min(self.size[1])
+        };
+        let above = rows(top_left, top_right, self.widths[0]);
+        let below = rows(bottom_left, bottom_right, self.widths[2]);
+        (above, self.size[1] - below)
+    }
+
+    /// 점이 어느 변에 속하는지 정합니다. 맞닿은 두 변은 바깥 모서리와 안쪽 모서리를 잇는 직선에서
+    /// 나눕니다.
+    fn side_at(&self, [x, y]: [f64; 2]) -> usize {
+        let [width, height] = self.size.map(f64::from);
+        let distances = [y, width - x, height - y, x];
+        let depths = [0, 1, 2, 3].map(|index| match self.widths[index] {
+            0 => f64::INFINITY,
+            side => distances[index] / f64::from(side),
+        });
+        let nearest = |sides: &[usize]| {
+            let less = |a: usize, b: usize| if depths[b] < depths[a] { b } else { a };
+            sides.iter().copied().reduce(less).unwrap_or(0)
+        };
+        let side = nearest(&[0, 1, 2, 3]);
+        if depths[side] <= 1.0 {
+            return side;
+        }
+        // 안쪽 모서리가 둥글면 두 변의 띠 바깥에도 테두리가 있다. 곡선 바깥에 놓인 모서리의 두 변만
+        // 비교한다.
+        let inner = self.levels[Depth::Inner as usize];
+        let corners = [[0, 3], [0, 1], [2, 1], [2, 3]];
+        for (corner, sides) in corners.iter().enumerate() {
+            if inner.is_outside_corner(corner, [x, y]) {
+                return nearest(sides);
+            }
+        }
+        side
+    }
+
+    /// 높이가 `y`인 가로선에서 변이 바뀔 수 있는 자리를 더합니다.
+    fn add_side_boundaries(&self, y: f64, at: &mut Vec<f64>) {
+        let [width, height] = self.size.map(f64::from);
+        let [top, right, bottom, left] = self.widths.map(f64::from);
+        at.extend([left, width - right]);
+        for (depth, side) in [(y, top), (height - y, bottom)] {
+            if side > 0.0 {
+                at.extend([depth * left / side, width - depth * right / side]);
+            }
+        }
+        for (radius, is_right) in self.levels[0].radii.iter().zip([false, true, true, false]) {
+            at.push(if is_right {
+                width - radius[0]
+            } else {
+                radius[0]
+            });
+        }
+    }
+
+    /// `rows`에 있는 줄을 `lines`개의 가로선으로 나눠 픽셀마다 색을 섞습니다.
+    fn runs(&self, rows: [i32; 2], lines: usize) -> Vec<Run> {
+        let mut cover = Cover::default();
+        let mut at = Vec::new();
+        let height = f64::from(rows[1] - rows[0]);
+        for line in 0..lines {
+            let y = f64::from(rows[0]) + (line as f64 + 0.5) / lines as f64 * height;
+            let spans = self.levels.map(|level| level.span(y));
+            let Some([start, end]) = spans[0] else {
+                continue;
+            };
+            at.clear();
+            at.extend(spans.iter().flatten().flatten());
+            if !self.is_uniform {
+                self.add_side_boundaries(y, &mut at);
+            }
+            at.retain(|x| (start..=end).contains(x));
+            at.sort_by(f64::total_cmp);
+            for pair in at.windows(2) {
+                let [from, to] = [pair[0], pair[1]];
+                if from < to {
+                    cover.add([from, to], self.color_at([(from + to) / 2.0, y], &spans));
+                }
+            }
+        }
+        cover.runs(lines as f64)
+    }
+
+    /// 상자 안에 있는 점의 색입니다. 테두리는 배경 위에 섞습니다.
+    fn color_at(&self, point: [f64; 2], spans: &[Option<[f64; 2]>; 5]) -> Option<RuntimeSrgbColor> {
+        let is_inside = |depth: Depth| {
+            let span = spans[depth as usize];
+            span.is_some_and(|[from, to]| from <= point[0] && point[0] <= to)
+        };
+        if is_inside(Depth::Inner) {
+            return self.background;
+        }
+        let side = match self.is_uniform {
+            true => self.widths.iter().position(|width| *width > 0).unwrap_or(0),
+            false => self.side_at(point),
+        };
+        let bands = self.bands[side].iter().flatten();
+        let band = bands.filter(|band| is_inside(band.from) && !is_inside(band.to));
+        match (band.map(|band| band.color).next(), self.background) {
+            (Some(color), Some(background)) => Some(over(color, background)),
+            (color, background) => color.or(background),
+        }
+    }
+}
+
+/// 두 색을 겹친 결과입니다.
+fn over(top: RuntimeSrgbColor, below: RuntimeSrgbColor) -> RuntimeSrgbColor {
+    let mut mix = Mix::default();
+    let alpha = f64::from(top.alpha());
+    mix.add(top, 1.0);
+    mix.add(below, 1.0 - alpha);
+    mix.color().unwrap_or(top)
+}
+
+/// alpha를 곱한 색의 합입니다.
+#[derive(Clone, Copy, Default, PartialEq)]
+struct Mix {
+    channels: [f64; 3],
+    alpha: f64,
+}
+
+impl Mix {
+    fn add(&mut self, color: RuntimeSrgbColor, weight: f64) {
+        let alpha = f64::from(color.alpha()) * weight;
+        let channels = [color.red(), color.green(), color.blue()];
+        for (sum, channel) in self.channels.iter_mut().zip(channels) {
+            *sum += f64::from(channel) * alpha;
+        }
+        self.alpha += alpha;
+    }
+
+    /// 거의 덮지 않은 픽셀에는 색이 없습니다.
+    fn color(self) -> Option<RuntimeSrgbColor> {
+        const NOTHING: f64 = 1.0 / 1024.0;
+        if self.alpha < NOTHING {
+            return None;
+        }
+        let [red, green, blue] = self
+            .channels
+            .map(|channel| (channel / self.alpha).clamp(0.0, 1.0) as f32);
+        // 덮은 넓이를 더하면서 생긴 오차 때문에 불투명한 픽셀이 비치지 않게 한다.
+        let alpha = if self.alpha > 1.0 - 1e-9 {
+            1.0
+        } else {
+            self.alpha as f32
+        };
+        RuntimeSrgbColor::new(red, green, blue, alpha).ok()
+    }
+}
+
+/// 한 줄에서 색마다 덮은 넓이의 변화입니다.
+///
+/// `at`에서 바뀐 양을 차례로 더하면 그 픽셀이 덮인 넓이가 됩니다.
+#[derive(Default)]
+struct Cover {
+    changes: Vec<(i32, usize, f64)>,
+    colors: Vec<RuntimeSrgbColor>,
+}
+
+impl Cover {
+    fn add(&mut self, [from, to]: [f64; 2], color: Option<RuntimeSrgbColor>) {
+        let Some(color) = color else {
+            return;
+        };
+        let known = self.colors.iter().position(|item| *item == color);
+        let index = known.unwrap_or_else(|| {
+            self.colors.push(color);
+            self.colors.len() - 1
+        });
+        for (x, sign) in [(from, 1.0), (to, -1.0)] {
+            let (pixel, part) = (x.floor(), x.fract());
+            self.changes
+                .push((pixel as i32, index, sign * (1.0 - part)));
+            if part > 0.0 {
+                self.changes.push((pixel as i32 + 1, index, sign * part));
+            }
+        }
+    }
+
+    fn runs(mut self, lines: f64) -> Vec<Run> {
+        self.changes.sort_by_key(|change| change.0);
+        let mut areas = vec![0.0; self.colors.len()];
+        let mut runs: Vec<Run> = Vec::new();
+        let mut changes = self.changes.iter().peekable();
+        while let Some(&&(at, ..)) = changes.peek() {
+            while let Some((_, index, area)) = changes.next_if(|change| change.0 == at) {
+                areas[*index] += area;
+            }
+            let Some(&&(next, ..)) = changes.peek() else {
+                break;
+            };
+            let mut mix = Mix::default();
+            for (color, area) in self.colors.iter().zip(&areas) {
+                mix.add(*color, (area / lines).max(0.0));
+            }
+            let Some(color) = mix.color() else {
+                continue;
+            };
+            match runs.last_mut() {
+                Some(run) if run.to == at && run.color == color => run.to = next,
+                _ => runs.push(Run {
+                    from: at,
+                    to: next,
+                    color,
+                }),
+            }
+        }
+        runs
+    }
+}
+
+#[cfg(test)]
+#[path = "rounded_tests.rs"]
+mod tests;

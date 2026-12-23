@@ -44,4 +44,4 @@
 ## 남은 차이
 
 - `groove`와 `ridge`의 너비가 홀수인 모서리에서 Chrome은 바깥 절반과 안쪽 절반의 대각선을 따로 정한다. 대각선 위의 픽셀이 조금 다르다.
-- `dotted`, `dashed`, 둥근 모서리, `border-image`는 지원하지 않는다. 반투명한 배경색은 [C19.4](../root-html-colors/README.md)에서 추가했다. 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- `dotted`, `dashed`, `border-image`는 지원하지 않는다. 둥근 모서리는 [C22.2](../root-html-border-radius/README.md)에서 추가했다. 반투명한 배경색은 [C19.4](../root-html-colors/README.md)에서 추가했다. 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.

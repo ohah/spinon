@@ -11,13 +11,14 @@ mod runtime;
 pub use runtime::{
     CssAxisClip, CssClip, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle,
     RuntimeConfirmedFrame, RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry,
-    RuntimeFrameId, RuntimeGestureAxes, RuntimeGlyphBitmap, RuntimeImageObjectFit,
-    RuntimeImageObjectPosition, RuntimeImageObjectStyle, RuntimeImageResourceKey,
-    RuntimeImageSampling, RuntimeOverscrollBehavior, RuntimePageScaleTransform, RuntimePaint,
-    RuntimePaintCommand, RuntimePixelRect, RuntimePresentationToken, RuntimeRenderBox,
-    RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey, RuntimeRenderSnapshot,
-    RuntimeRenderText, RuntimeScrollClipLayer, RuntimeScrollContainer, RuntimeScrollDeltaChange,
-    RuntimeScrollDeltaOutcome, RuntimeScrollGestureBegin, RuntimeScrollGestureBeginDisposition,
+    RuntimeCornerRadii, RuntimeFrameId, RuntimeGestureAxes, RuntimeGlyphBitmap,
+    RuntimeImageObjectFit, RuntimeImageObjectPosition, RuntimeImageObjectStyle,
+    RuntimeImageResourceKey, RuntimeImageSampling, RuntimeOverscrollBehavior,
+    RuntimePageScaleTransform, RuntimePaint, RuntimePaintCommand, RuntimePixelRect,
+    RuntimePresentationToken, RuntimeRenderBox, RuntimeRenderError, RuntimeRenderImage,
+    RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeScrollClipLayer,
+    RuntimeScrollContainer, RuntimeScrollDeltaChange, RuntimeScrollDeltaOutcome,
+    RuntimeScrollGestureBegin, RuntimeScrollGestureBeginDisposition,
     RuntimeScrollGestureCancelReason, RuntimeScrollGestureError, RuntimeScrollGestureIdentity,
     RuntimeScrollGestureInputQueue, RuntimeScrollGestureOutcome, RuntimeScrollGesturePanSample,
     RuntimeScrollGestureSession, RuntimeScrollGestureState, RuntimeScrollGestureTerminal,
@@ -25,7 +26,7 @@ pub use runtime::{
     RuntimeScrollInputQueueDiagnostics, RuntimeScrollInputQueueError, RuntimeScrollInputQueueEvent,
     RuntimeScrollMomentumPhase, RuntimeScrollRenderMetadata, RuntimeScrollWheelSample,
     RuntimeScrollWheelSource, RuntimeScrollWheelUnit, RuntimeSrgbColor, RuntimeSurfaceGeneration,
-    RuntimeTextRect, RuntimeTouchAction, snap_text_origin, snap_to_pixel,
+    RuntimeTextRect, RuntimeTouchAction, rounded_pixel_rects, snap_text_origin, snap_to_pixel,
 };
 #[cfg(feature = "c12-5-sticky-fixture-test")]
 pub use runtime::{RuntimeStickyConstraint, RuntimeStickyEdge};

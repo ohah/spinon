@@ -17,6 +17,7 @@ mod c10_flex_baseline_css;
 mod c11_4_hyphens_css;
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 mod c11_4_word_break_css;
+mod computed_corner_radii;
 mod computed_css_color;
 mod computed_object_position;
 mod container_relative_units;
@@ -27,6 +28,7 @@ mod stylesheet_registry;
 mod stylo_dom;
 mod wcag_contrast;
 
+pub use computed_corner_radii::ComputedCornerRadii;
 pub use computed_css_color::{ComputedCssColor, ComputedCssColorSpace};
 pub use computed_object_position::ComputedObjectPosition;
 pub use opaque_css_srgb::{ComputedBackgroundPaint, ComputedSrgbColor, OpaqueCssSrgb};

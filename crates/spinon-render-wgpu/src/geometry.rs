@@ -1,7 +1,7 @@
 use bytemuck::{Pod, Zeroable};
 use spinon_render::{
     CssAxisClip, CssClip, CssSize, RuntimePaint, RuntimeRenderSnapshot, RuntimeSrgbColor,
-    snap_to_pixel,
+    rounded_pixel_rects, snap_to_pixel,
 };
 use std::ops::Range;
 
@@ -255,16 +255,26 @@ pub(crate) fn build_colored_geometry(
             let rect = intersection(rect, clip);
             append_colored_rect(vertices, rect, color, [width, height], color_encoding);
         };
-        if let Some(color) = render_box.paint().color() {
-            append(&mut geometry.vertices, outer, color);
-        }
-        let border_start = end(&geometry.vertices)?;
-        // 화면 밖의 상자는 테두리를 나누지 않는다.
-        if !is_empty(intersection(outer, clip)) {
-            let (scale_x, scale_y) = mapping.surface_px_per_css();
-            for rect in render_box.border().pixel_rects(outer, [scale_x, scale_y]) {
+        let background = render_box.paint().color();
+        let (border, radii) = (render_box.border(), render_box.corner_radii());
+        let scale = <[f64; 2]>::from(mapping.surface_px_per_css());
+        // 화면 밖의 상자는 테두리와 둥근 모서리를 나누지 않는다.
+        let is_visible = !is_empty(intersection(outer, clip));
+        let mut border_rects = Vec::new();
+        if is_visible && !radii.is_zero() {
+            // 배경과 테두리의 색을 픽셀마다 섞었으므로 한 겹으로 그린다.
+            for rect in rounded_pixel_rects(background, border, radii, outer, scale) {
                 append(&mut geometry.vertices, rect.edges, rect.color);
             }
+        } else if let Some(color) = background.filter(|_| is_visible) {
+            append(&mut geometry.vertices, outer, color);
+            border_rects = border.pixel_rects(outer, scale);
+        } else if is_visible {
+            border_rects = border.pixel_rects(outer, scale);
+        }
+        let border_start = end(&geometry.vertices)?;
+        for rect in border_rects {
+            append(&mut geometry.vertices, rect.edges, rect.color);
         }
         geometry.ranges.push(BoxRanges {
             background: first..border_start,

@@ -172,7 +172,9 @@ export function checkTextWidths(options) {
 
 // 설치한 앱의 문서·번들·리비전·제출 기록이 두 상태의 화면과 이어지는지 확인한다.
 // 긴 문서는 여러 번에 나눠 파싱하므로 첫 화면의 문서 버전이 2보다 크다.
-export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstRevision = 2, changes = 1, treeChanges = changes, folder = 'c14' }) {
+// 아직 한쪽 기기에서만 확인한 문서는 platforms에 그 기기만 적는다.
+export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstRevision = 2, changes = 1, treeChanges = changes, folder = 'c14',
+  platforms = ['android', 'ios'] }) {
   const fixture = 'tests/fixtures/css/' + folder + '/' + name;
   const proof = 'spec/internal/evidence/' + name + '/';
   test(name + ' · 모바일 앱의 HTML, V8 변경과 실제 화면 제출이 같은 상태를 가리킨다', () => {
@@ -182,7 +184,7 @@ export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstR
     for (const state of states) {
       const [revision, treeRevision] = [changes, treeChanges].map(count => firstRevision + (state === 'initial' ? 0 : count));
       const assets = [];
-      for (const platform of ['android', 'ios']) {
+      for (const platform of platforms) {
         const report = JSON.parse(read(proof + state + '/' + platform + '.json'));
         const android = platform === 'android';
         assert.equal(report.inputSha256, chrome.inputSha256);
@@ -200,7 +202,7 @@ export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstR
         assert.match(report.bundleSha256, /^[a-f0-9]{64}$/);
         assets.push(report.bundleSha256);
       }
-      assert.equal(assets[0], assets[1]);
+      assert.equal(new Set(assets).size, 1);
       bundles.add(assets[0]);
     }
     assert.equal(bundles.size, 2);

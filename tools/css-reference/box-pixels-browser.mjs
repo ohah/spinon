@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { decodeRgbaPng } from './read-png-rgba.mjs';
 
 const columns = 40;
+let opened = 0;
 
 /** 이어지는 같은 값을 `[개수, 값, …]`으로 줄인다. */
 const shorten = values => values.reduce((list, value) => {
@@ -78,10 +79,11 @@ export function measureBoxEdges(boxes) {
 
 /**
  * 흰 바탕에 요소를 칸마다 하나씩 놓고 픽셀의 색을 읽는다. 요소는 칸의 왼쪽 위에 놓는다.
- * 결과는 `[[줄 수, [개수, 색, …]], …]`이고 색은 `rrggbb`이다.
+ * 결과는 `[[줄 수, [개수, 색, …]], …]`이고 색은 `rrggbb`이다. `style`은 요소에 적용할 스타일시트다.
  */
-export function measureBoxPixels(cards, [width, height]) {
-  const session = 'spinon-boxes-' + process.pid;
+export function measureBoxPixels(cards, [width, height], style = '') {
+  // 닫는 중인 브라우저에 다음 화면을 열지 않도록 부를 때마다 새 이름을 쓴다.
+  const session = 'spinon-boxes-' + process.pid + '-' + ++opened;
   const call = (...args) => execFileSync(process.env.AGENT_BROWSER_BIN || 'agent-browser',
     ['--session', session, ...args], { encoding: 'utf8', timeout: 60_000, maxBuffer: 4 * 1024 * 1024 });
   const temp = mkdtempSync(join(tmpdir(), 'spinon-boxes-'));
@@ -90,7 +92,7 @@ export function measureBoxPixels(cards, [width, height]) {
   const place = i => [i % columns * width, Math.floor(i / columns) * height];
   try {
     writeFileSync(path, '<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff}'
-      + '.cell{position:absolute;width:' + width + 'px;height:' + height + 'px;overflow:hidden}</style>'
+      + '.cell{position:absolute;width:' + width + 'px;height:' + height + 'px;overflow:hidden}' + style + '</style>'
       + cards.map((html, i) => {
         const [left, top] = place(i);
         return '<div class="cell" style="left:' + left + 'px;top:' + top + 'px">' + html + '</div>';
@@ -98,6 +100,7 @@ export function measureBoxPixels(cards, [width, height]) {
     call('open', pathToFileURL(path).href);
     call('set', 'viewport', ...size.map(String), '1');
     const evaluate = expression => JSON.parse(call('eval', expression));
+    evaluate('Promise.all([...document.fonts].map(font=>font.load())).then(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(1)))))');
     const agent = evaluate('navigator.userAgent');
     assert.match(agent, /Chrome\/159\./);
     assert.deepEqual(evaluate('[innerWidth,innerHeight,devicePixelRatio]'), [...size, 1]);

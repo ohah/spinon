@@ -95,6 +95,15 @@ pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "border-right-style",
     "border-bottom-style",
     "border-left-style",
+    "border-radius",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-bottom-right-radius",
+    "border-bottom-left-radius",
+    "border-start-start-radius",
+    "border-start-end-radius",
+    "border-end-end-radius",
+    "border-end-start-radius",
     "background-color",
     "color",
     "color-scheme",
@@ -921,6 +930,19 @@ pub(super) fn computed_c19_runtime_border_paint(
         OpaqueCssSrgb::c19_runtime_paint_from_absolute_color,
         |style| (style == BorderStyle::Solid).then_some(ComputedBorderStyle::Solid),
     )
+}
+
+/// 기본 HTML 상자의 둥근 모서리입니다. 네 모서리가 모두 각지면 없습니다.
+pub(super) fn computed_corner_radii(
+    computed: &ComputedValues,
+) -> Option<crate::ComputedCornerRadii> {
+    let radii = crate::ComputedCornerRadii([
+        computed.clone_border_top_left_radius(),
+        computed.clone_border_top_right_radius(),
+        computed.clone_border_bottom_right_radius(),
+        computed.clone_border_bottom_left_radius(),
+    ]);
+    (!radii.is_zero()).then_some(radii)
 }
 
 /// 기본 HTML 화면의 테두리입니다. 입체로 보이는 모양과 반투명한 색도 받습니다.

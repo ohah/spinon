@@ -527,6 +527,25 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 
 [상자 1,124개와 기기의 화면](evidence/root-html-border-shapes/README.md)에서 테두리의 픽셀을 Chrome과 비교했다. [처음 만든 단색 실선](evidence/root-html-block-borders/README.md)의 기록도 남아 있다.
 
+### 둥근 모서리
+
+`border-radius`로 배경과 테두리의 모서리를 둥글게 한다. 모서리마다 가로와 세로 반지름을 따로 정할 수 있다.
+
+```html
+<section style="padding:12px 20px; border:2px solid #244878; border-radius:24px">호수를 한 바퀴 돌았습니다</section>
+<aside style="border-radius:20px 20px 20px 4px; background-color:#244878; color:#fff">내일도 같이 걸을까요?</aside>
+<div style="width:48px; height:48px; border-radius:50%; background-color:#90dbc7"></div>
+```
+
+- 길이와 백분율, `calc()`, `min()`, `max()`를 받는다. 백분율은 테두리 상자의 너비와 높이에서 구한다. `border-start-start-radius` 같은 논리 방향의 속성도 쓴다.
+- 이웃한 반지름의 합이 변보다 길면 네 모서리를 같은 비율로 줄인다. `border-radius:999px`은 양 끝이 반원인 알약 모양이 된다.
+- 테두리의 안쪽 곡선은 테두리의 너비만큼 반지름이 작다. 변마다 색과 모양이 다르면 모서리에서 나눈다.
+- 인라인 요소가 여러 줄에 걸치면 글의 처음과 끝에 있는 모서리만 둥글다.
+- 잘려 나간 모서리에서는 입력을 받지 않는다. 뒤에 있는 상자가 받는다.
+- `overflow`가 `visible`이 아닌 상자와 `img`에 둥근 모서리를 쓰면 새 장면을 게시하지 않는다.
+
+[상자 640개와 스타일 180가지, 점 3,600개](evidence/root-html-border-radius/README.md)를 Chrome과 비교하고 남은 차이를 정리했다.
+
 ### 색
 
 배경과 글자, 테두리, 밑줄에 CSS Color 4의 색을 쓴다. 반투명한 색은 먼저 그린 색 위에 섞는다.

@@ -315,6 +315,7 @@ fn style(
         grid_item_placement,
         layout_border,
         layout_border_paint: None,
+        corner_radii: None,
         layout_math_values: BTreeMap::new(),
         background_color: None,
         background_paint: None,

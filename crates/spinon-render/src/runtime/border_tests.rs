@@ -13,7 +13,7 @@ fn channel(hex: &str, index: usize) -> f32 {
 }
 
 /// `#rrggbb`, `#rrggbbaa`, `transparent`를 색으로 바꾼다.
-fn paint(value: &str) -> RuntimePaint {
+pub(crate) fn paint(value: &str) -> RuntimePaint {
     let Some(hex) = value.strip_prefix('#') else {
         assert_eq!(value, "transparent");
         return RuntimePaint::None;
@@ -35,7 +35,7 @@ fn resolved_color(side: &Value) -> &str {
     }
 }
 
-fn border(sides: &Value) -> RuntimeBorder {
+pub(crate) fn border(sides: &Value) -> RuntimeBorder {
     let side = |index: usize| {
         let side = &sides[index];
         let style = match side["style"].as_str().unwrap() {
@@ -58,13 +58,13 @@ fn border(sides: &Value) -> RuntimeBorder {
 }
 
 /// 흰 바탕에 칠한 화면입니다. 채널은 0~255이다.
-struct Canvas {
-    size: [usize; 2],
-    pixels: Vec<[f64; 3]>,
+pub(crate) struct Canvas {
+    pub(crate) size: [usize; 2],
+    pub(crate) pixels: Vec<[f64; 3]>,
 }
 
 impl Canvas {
-    fn fill(&mut self, [left, top, right, bottom]: [i32; 4], color: RuntimeSrgbColor) {
+    pub(crate) fn fill(&mut self, [left, top, right, bottom]: [i32; 4], color: RuntimeSrgbColor) {
         let alpha = f64::from(color.alpha());
         for y in top..bottom {
             for x in left..right {
@@ -79,7 +79,7 @@ impl Canvas {
 }
 
 /// Chrome에서 읽은 `[줄 수, [개수, 색, …]]`을 픽셀로 편다.
-fn chrome_pixels(rows: &Value) -> Vec<[f64; 3]> {
+pub(crate) fn chrome_pixels(rows: &Value) -> Vec<[f64; 3]> {
     let mut pixels = Vec::new();
     for row in rows.as_array().unwrap() {
         let runs = row[1].as_array().unwrap();

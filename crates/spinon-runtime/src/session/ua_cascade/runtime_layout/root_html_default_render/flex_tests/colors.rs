@@ -1,7 +1,8 @@
 use std::time::Duration;
 
 use serde_json::Value;
-use spinon_render::{RuntimePaintCommand, RuntimeRenderSnapshot, RuntimeSrgbColor};
+
+use super::raster::Raster;
 
 const REFERENCE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -16,78 +17,6 @@ const OUT_OF_RANGE: [&str; 3] = [
     "oklch(80% .4 30 / .35)",
     "color(display-p3 1 .4 0 / .5)",
 ];
-
-fn blend(pixel: &mut [f64; 3], color: RuntimeSrgbColor, coverage: f64) {
-    let alpha = f64::from(color.alpha()) * coverage;
-    let channels = [color.red(), color.green(), color.blue()];
-    for (value, channel) in pixel.iter_mut().zip(channels) {
-        *value = *value * (1. - alpha) + f64::from(channel) * 255. * alpha;
-    }
-}
-
-/// 배율이 1인 장면을 그리는 순서대로 섞어 픽셀 하나의 색을 구한다.
-fn pixel_at(scene: &RuntimeRenderSnapshot, [x, y]: [i32; 2], canvas: [f64; 3]) -> [f64; 3] {
-    let mut pixel = canvas;
-    let inside = |[left, top, right, bottom]: [i32; 4]| {
-        (left..right).contains(&x) && (top..bottom).contains(&y)
-    };
-    for command in scene.paint_commands() {
-        match *command {
-            RuntimePaintCommand::DrawBox { index } => {
-                let item = scene.boxes()[index];
-                let rect = item.frame_css_px();
-                let outer = [
-                    rect.x(),
-                    rect.y(),
-                    rect.x() + rect.width(),
-                    rect.y() + rect.height(),
-                ]
-                .map(|edge| edge.round() as i32);
-                if let Some(color) = item.paint().color().filter(|_| inside(outer)) {
-                    blend(&mut pixel, color, 1.);
-                }
-                for rect in item.border().pixel_rects(outer, [1., 1.]) {
-                    if inside(rect.edges) {
-                        blend(&mut pixel, rect.color, 1.);
-                    }
-                }
-            }
-            RuntimePaintCommand::DrawText { index } => {
-                let text = &scene.texts()[index];
-                let origin = [text.origin_x_css_px(), text.origin_y_css_px()];
-                let [left, top] = origin.map(|edge| edge.round() as i32);
-                let mut rects = text.rects().iter().peekable();
-                for number in 0..=text.glyphs().len() {
-                    while let Some(item) = rects.next_if(|item| item.before_glyph() <= number) {
-                        let rect = item.rect_css_px();
-                        let (x0, y0) = (left as f32 + rect.x(), top as f32 + rect.y());
-                        let edges = [x0, y0, x0 + rect.width(), y0 + rect.height()];
-                        if inside(edges.map(|edge| edge.round() as i32)) {
-                            blend(&mut pixel, item.color(), 1.);
-                        }
-                    }
-                    let Some(glyph) = text.glyphs().get(number) else {
-                        continue;
-                    };
-                    let place = [
-                        x - left - glyph.origin_x_px() - glyph.left_px(),
-                        y - top - glyph.baseline_y_px() - glyph.top_px(),
-                    ];
-                    let size = [glyph.width_px() as i32, glyph.height_px() as i32];
-                    if (0..size[0]).contains(&place[0]) && (0..size[1]).contains(&place[1]) {
-                        let coverage = glyph.pixels()[(place[1] * size[0] + place[0]) as usize];
-                        let color = text
-                            .glyph_colors()
-                            .map_or(text.color(), |list| list[number]);
-                        blend(&mut pixel, color, f64::from(coverage) / 255.);
-                    }
-                }
-            }
-            _ => panic!("기본 HTML에 없는 그리기 명령: {command:?}"),
-        }
-    }
-    pixel
-}
 
 /// Chrome은 섞을 때마다 8비트로 줄인다. `limit`은 그 차이다.
 fn assert_near(actual: [f64; 3], expected: &Value, limit: f64, label: &str) {
@@ -130,12 +59,14 @@ fn every_color_syntax_paints_the_same_pixels_as_chrome() {
                 r#"<!doctype html><html><head><style>body {{ margin:0; color:{text_color} }} p {{ box-sizing:border-box; margin:0; width:24px; height:24px; font-family:Ahem; font-size:24px; line-height:24px }}</style></head><body>{cells}<main id="app">Spinon 루트 HTML</main></body></html>"#
             );
             let scene = super::scene_with_height(&html, CELL * 80.);
+            let height = CELL as i32 * colors.len() as i32;
+            let raster = Raster::new(&scene, [CELL as i32, height], [255.; 3]);
             for (index, color) in colors.iter().enumerate() {
                 if OUT_OF_RANGE.contains(&color.as_str()) {
                     continue;
                 }
                 let place = [at[0], at[1] + index as i32 * CELL as i32];
-                let actual = pixel_at(&scene, place, [255.; 3]);
+                let actual = raster.at(place);
                 let expected = &reference["painted"][name][row][index];
                 assert_near(actual, expected, 1.01, &format!("{name} {base} {color}"));
             }
@@ -187,12 +118,13 @@ fn page_backgrounds_fill_the_canvas_once() {
         let layout = session.wait_for_layout_snapshot(Duration::from_secs(5));
         let completed = layout.completed.expect("장면을 만들어야 합니다");
         let scene = completed.render_snapshot.as_ref().unwrap();
+        let raster = Raster::new(scene, [20, 80], [red, green, blue]);
         // 위쪽에는 body의 상자가 있고 아래쪽에는 페이지의 배경만 있다.
         for (place, expected) in [[10, 10], [10, 60]]
             .into_iter()
             .zip(expected.as_array().unwrap())
         {
-            let actual = pixel_at(scene, place, [red, green, blue]);
+            let actual = raster.at(place);
             assert_near(actual, expected, 0.6, &format!("{html} | {body} {place:?}"));
         }
     }

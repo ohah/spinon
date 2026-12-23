@@ -12,6 +12,7 @@ mod error;
 mod image;
 mod paint;
 mod presented_frame_registry;
+mod rounded;
 mod scroll;
 mod scroll_gesture;
 mod scroll_gesture_session;
@@ -35,6 +36,7 @@ pub use presented_frame_registry::{
     RuntimeFrameId, RuntimePresentationToken, RuntimeSurfaceGeneration,
 };
 
+pub use rounded::{RuntimeCornerRadii, rounded_pixel_rects};
 pub use scroll::{
     RuntimeOverscrollBehavior, RuntimeScrollClipLayer, RuntimeScrollContainer,
     RuntimeScrollInputPolicy, RuntimeScrollRenderMetadata,
@@ -260,6 +262,7 @@ pub struct RuntimeRenderBox {
     frame_css_px: CssRect,
     paint: RuntimePaint,
     border: RuntimeBorder,
+    corner_radii: RuntimeCornerRadii,
     paint_order: u32,
     hit_test_order: u32,
     paint_clip_css_px: CssClip,
@@ -279,6 +282,7 @@ impl RuntimeRenderBox {
             paint,
             anonymous_text_owner: None,
             border: RuntimeBorder::none(),
+            corner_radii: RuntimeCornerRadii::NONE,
             paint_order,
             hit_test_order: paint_order,
             paint_clip_css_px: CssClip::unconstrained(),
@@ -313,6 +317,12 @@ impl RuntimeRenderBox {
         self
     }
 
+    /// 배경과 테두리, 입력 영역의 모서리를 둥글게 합니다.
+    pub const fn with_corner_radii(mut self, radii: RuntimeCornerRadii) -> Self {
+        self.corner_radii = radii;
+        self
+    }
+
     pub const fn with_clip(mut self, clip_css_px: CssClip) -> Self {
         self.paint_clip_css_px = clip_css_px;
         self.hit_test_clip_css_px = clip_css_px;
@@ -343,6 +353,10 @@ impl RuntimeRenderBox {
 
     pub const fn border(self) -> RuntimeBorder {
         self.border
+    }
+
+    pub const fn corner_radii(self) -> RuntimeCornerRadii {
+        self.corner_radii
     }
 
     pub const fn paint_order(self) -> u32 {

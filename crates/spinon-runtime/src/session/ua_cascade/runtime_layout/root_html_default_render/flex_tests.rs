@@ -76,6 +76,8 @@ mod overflow_size;
 mod paint_phases;
 #[path = "flex_tests/pixels.rs"]
 mod pixels;
+#[path = "flex_tests/raster.rs"]
+mod raster;
 #[path = "flex_tests/root_aspect_ratio.rs"]
 mod root_aspect_ratio;
 #[path = "flex_tests/root_elements.rs"]
@@ -88,6 +90,8 @@ mod root_text_align;
 mod root_text_spacing;
 #[path = "flex_tests/root_text_wrap.rs"]
 mod root_text_wrap;
+#[path = "flex_tests/rounded_corners.rs"]
+mod rounded_corners;
 #[path = "flex_tests/text_decorations.rs"]
 mod text_decorations;
 
