@@ -2,6 +2,8 @@
 mod auto_margins;
 #[path = "flex_tests/block_intrinsic.rs"]
 mod block_intrinsic;
+#[path = "flex_tests/border_shapes.rs"]
+mod border_shapes;
 #[path = "flex_tests/box_baselines.rs"]
 mod box_baselines;
 #[path = "flex_tests/button_alignment.rs"]

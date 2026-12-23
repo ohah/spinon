@@ -111,8 +111,7 @@ fn paragraph_starts_inside_the_border_and_padding() {
 fn unsupported_borders_do_not_publish_a_partial_scene() {
     for rejected in [
         "4px dashed red",
-        "4px solid red;border-left-color:blue",
-        "4px solid rgba(10,20,30,0.5)",
+        "4px dotted red",
         "4px solid red;border-image-repeat:round",
     ] {
         let snapshot = layout(&SOURCE.replace("4px solid #244878", rejected));
@@ -144,19 +143,25 @@ fn transparent_edges_keep_their_space_without_paint() {
 }
 
 #[test]
-fn inline_borders_are_drawn_unless_adjacent_sides_have_different_colors() {
+fn inline_borders_join_different_colors_on_the_diagonal() {
     let inline = |style: &str| {
         let span = format!("<span style='{style}'>Spinon</span>");
         layout(&SOURCE.replace("Spinon 루트 HTML", &span))
     };
-    let snapshot = inline("border:4px solid red");
-    let completed = snapshot.completed.unwrap();
-    let scene = completed.render_snapshot.as_ref().unwrap();
-    assert_eq!(scene.texts()[0].rects().len(), 4);
-
-    let snapshot = inline("border:4px solid;border-color:red blue");
-    assert_eq!(snapshot.state, RuntimeLayoutState::Failed);
-    assert!(snapshot.completed.is_none());
+    let rects = |style: &str| {
+        let snapshot = inline(style);
+        let completed = snapshot.completed.unwrap();
+        let scene = completed.render_snapshot.as_ref().unwrap();
+        scene.texts()[0].rects().to_vec()
+    };
+    assert_eq!(rects("border:4px solid red").len(), 4);
+    let mixed = rects("border:4px solid;border-color:red blue");
+    // 모서리마다 두 색을 반씩 섞은 픽셀이 네 개 있다.
+    let half = mixed.iter().filter(|item| {
+        let color = item.color();
+        [color.red(), color.green(), color.blue()] == [0.5, 0., 0.5]
+    });
+    assert_eq!(half.count(), 16);
 }
 
 #[test]

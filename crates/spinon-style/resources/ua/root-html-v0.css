@@ -19,6 +19,8 @@ blockquote, figure { margin-block: 1em; margin-inline: 40px; }
 dd { margin-inline-start: 40px; }
 :is(dir, dl, menu, ol, ul) :is(dir, dl, menu, ol, ul) { margin-block: 0; }
 
+hr { display: block; margin: 0.5em auto; border: 1px inset; color: gray; overflow: hidden; }
+
 h1, h2, h3, h4, h5, h6 { font-weight: bold; }
 h1 { font-size: 2em; margin-block: 0.67em; }
 h2 { font-size: 1.5em; margin-block: 0.83em; }

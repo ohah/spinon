@@ -110,7 +110,6 @@ fn is_unsupported_html_element(local_name: &str) -> bool {
             | "embed"
             | "fieldset"
             | "font"
-            | "hr"
             | "iframe"
             | "input"
             | "legend"
@@ -191,6 +190,8 @@ fn validate_attributes(
             "hidden" => is("until-found"),
             // Chrome은 `title`이 있는 약어에 점선 밑줄을 긋는다.
             "title" => element.local_name() == "abbr",
+            // 스타일 대신 모양을 정하던 오래된 속성이다. 무시하면 Chrome과 다르게 보인다.
+            "align" | "color" | "noshade" | "size" | "width" => element.local_name() == "hr",
             _ => false,
         };
         if unsupported {

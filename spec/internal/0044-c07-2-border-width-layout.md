@@ -10,7 +10,7 @@
 
 Stylo가 요소·선택자·cascade 승자와 computed `BorderStyle`·custom property 값을 소유한다. 물리 네 면은 서로 독립적이다. 폭 정규화에는 DPR snapping 전 CSS px 값이 필요하다. Stylo가 serialize할 수 있는 선언은 그 선언 값을 사용하고, shorthand `var()`처럼 Stylo의 `UnparsedValue` 직렬화가 빈 문자열인 승자는 inline 속성 또는 Stylo `StyleRule`에 연결한 원문 declaration block에서 복구한다. `var()`는 Stylo computed custom property 값으로 해소하고 지원되는 CSS length·math를 typed numeric 값으로 계산한다. 이는 border width 원문 복구 경계이며 CSSOM 전체를 구현한다는 뜻은 아니다.
 
-고정 Chrome은 fractional 폭을 DPR 1·2에서 같은 정수 CSS px로 snap한다. DPR `2.625`의 추가 경계 관찰에서도 `1.9999px`는 `1px`, `2px`는 `2px`다. Stylo typed 값은 기기 scale에 맞춰 snapping한 뒤 CSS px로 환산하므로 정수 경계 직전의 원래 authored 값을 잃을 수 있다. 이 계약은 원문 또는 Stylo 선언 값을 CSS px로 복원한 뒤 양수 폭을 `max(1, floor(widthCssPx))`로 정규화한다. 정확한 0 및 `none`·`hidden`은 0이다. 이는 고정 Chrome 비교 규칙이며 다른 브라우저의 일반 규칙이라고 주장하지 않는다. 내부 computed side width 문자열과 Taffy border 입력은 같은 정규화 폭을 사용한다.
+고정 Chrome은 fractional 폭을 DPR 1·2에서 같은 정수 CSS px로 snap한다. DPR `2.625`의 추가 경계 관찰에서도 `1.9999px`는 `1px`, `2px`는 `2px`다. Stylo typed 값은 기기 scale에 맞춰 snapping한 뒤 CSS px로 환산하므로 정수 경계 직전의 원래 authored 값을 잃을 수 있다. 이 계약은 원문 또는 Stylo 선언 값을 CSS px로 복원한 뒤 양수 폭을 `max(1, floor(widthCssPx))`로 정규화한다. 정확한 0 및 `none`·`hidden`은 0이다. 이는 고정 Chrome 비교 규칙이며 다른 브라우저의 일반 규칙이라고 주장하지 않는다. DPR 2.625와 3의 관찰은 개발자 도구로 배율을 흉내 낸 화면에서 얻었다. 실제 배율로 띄운 Chrome은 기기의 픽셀 단위로 내림하므로, 기본 HTML 화면은 [그 규칙](0081-c04-12-root-html-default-runtime.md#테두리의-모양과-모서리)을 쓰고 이 계약의 고정된 장면만 CSS px 정수를 유지한다. 내부 computed side width 문자열과 Taffy border 입력은 같은 정규화 폭을 사용한다.
 
 ## 면별 사용 폭
 

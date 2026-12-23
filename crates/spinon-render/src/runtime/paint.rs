@@ -52,86 +52,21 @@ pub enum RuntimePaint {
     Color(RuntimeSrgbColor),
 }
 
-/// 단색으로 그릴 한 물리 방향 border 변입니다.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RuntimeBorderSide {
-    width_css_px: f32,
-    paint: RuntimePaint,
-}
-
-impl RuntimeBorderSide {
-    pub fn new(width_css_px: f32, paint: RuntimePaint) -> Result<Self, RuntimeRenderError> {
-        if !width_css_px.is_finite() || width_css_px < 0.0 {
-            return Err(RuntimeRenderError::InvalidBorderWidth);
+impl RuntimePaint {
+    /// 칠할 색입니다. 칠하지 않으면 `None`입니다.
+    pub fn color(self) -> Option<RuntimeSrgbColor> {
+        match self {
+            Self::None => None,
+            Self::Color(color) => Some(color),
+            Self::Opaque(color) => {
+                let channel = |value: u8| f32::from(value) / 255.0;
+                Some(RuntimeSrgbColor {
+                    red: channel(color.red()),
+                    green: channel(color.green()),
+                    blue: channel(color.blue()),
+                    alpha: 1.0,
+                })
+            }
         }
-        Ok(Self {
-            width_css_px,
-            paint,
-        })
-    }
-
-    pub const fn none() -> Self {
-        Self {
-            width_css_px: 0.0,
-            paint: RuntimePaint::None,
-        }
-    }
-
-    pub const fn width_css_px(self) -> f32 {
-        self.width_css_px
-    }
-
-    pub const fn paint(self) -> RuntimePaint {
-        self.paint
-    }
-}
-
-/// 네 면의 단색 CSS border geometry와 paint입니다.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RuntimeBorder {
-    top: RuntimeBorderSide,
-    right: RuntimeBorderSide,
-    bottom: RuntimeBorderSide,
-    left: RuntimeBorderSide,
-}
-
-impl RuntimeBorder {
-    pub const fn none() -> Self {
-        Self {
-            top: RuntimeBorderSide::none(),
-            right: RuntimeBorderSide::none(),
-            bottom: RuntimeBorderSide::none(),
-            left: RuntimeBorderSide::none(),
-        }
-    }
-
-    pub const fn new(
-        top: RuntimeBorderSide,
-        right: RuntimeBorderSide,
-        bottom: RuntimeBorderSide,
-        left: RuntimeBorderSide,
-    ) -> Self {
-        Self {
-            top,
-            right,
-            bottom,
-            left,
-        }
-    }
-
-    pub const fn top(self) -> RuntimeBorderSide {
-        self.top
-    }
-
-    pub const fn right(self) -> RuntimeBorderSide {
-        self.right
-    }
-
-    pub const fn bottom(self) -> RuntimeBorderSide {
-        self.bottom
-    }
-
-    pub const fn left(self) -> RuntimeBorderSide {
-        self.left
     }
 }

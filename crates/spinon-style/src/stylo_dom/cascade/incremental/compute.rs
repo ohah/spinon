@@ -639,6 +639,12 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                             is_html_image: element.is_html_image(),
                             math_values: source_math,
                             border_widths: source_border_widths,
+                            border_step_css_px: match profile {
+                                ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
+                                    1.0 / f64::from(viewport.device_scale_factor)
+                                }
+                                _ => 1.0,
+                            },
                             word_break_is_break_word,
                         },
                     )?;

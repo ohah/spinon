@@ -24,11 +24,11 @@ pub use cascade::{
 mod tests;
 
 pub use cascade::{
-    CascadeDiagnostic, ComputedAspectRatioSizingBox, ComputedBorderPaint, ComputedCssDimension,
-    ComputedCssEdges, ComputedCssGridArea, ComputedCssGridAutoColumns, ComputedCssGridAutoFlow,
-    ComputedCssGridAutoRepeat, ComputedCssGridAutoRepeatMode, ComputedCssGridAutoRows,
-    ComputedCssGridItemPlacement, ComputedCssGridLayout, ComputedCssGridPlacement,
-    ComputedCssGridTemplateAreas, ComputedCssGridTrackBreadth,
+    CascadeDiagnostic, ComputedAspectRatioSizingBox, ComputedBorderPaint, ComputedBorderStyle,
+    ComputedCssDimension, ComputedCssEdges, ComputedCssGridArea, ComputedCssGridAutoColumns,
+    ComputedCssGridAutoFlow, ComputedCssGridAutoRepeat, ComputedCssGridAutoRepeatMode,
+    ComputedCssGridAutoRows, ComputedCssGridItemPlacement, ComputedCssGridLayout,
+    ComputedCssGridPlacement, ComputedCssGridTemplateAreas, ComputedCssGridTrackBreadth,
     ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSize, ComputedCssMath,
     ComputedCssMaxSize, ComputedCssOpacity, ComputedCssOverflow, ComputedCssOverflowClipMargin,
     ComputedCssOverflowVisualBox, ComputedCssOverscrollBehavior, ComputedCssPosition,

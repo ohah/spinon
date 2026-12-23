@@ -1,9 +1,11 @@
 use spinon_core::{NodeId, StyleRevision};
-use style::properties::{ComputedValues, LonghandId, PropertyDeclarationId};
+use style::properties::{ComputedValues, LonghandId};
+use style::values::specified::border::BorderStyle;
+use style_traits::ToCss;
 
 use crate::{
-    ComputedBackgroundPaint, ComputedBorderPaint, ComputedCssColor, ComputedSrgbColor, CssOrigin,
-    OpaqueCssSrgb, StylesheetSource,
+    ComputedBackgroundPaint, ComputedBorderPaint, ComputedBorderStyle, ComputedCssColor,
+    ComputedSrgbColor, CssOrigin, OpaqueCssSrgb, StylesheetSource,
 };
 
 use super::{
@@ -880,6 +882,7 @@ pub(super) fn computed_runtime_border_paint(
         node,
         border,
         OpaqueCssSrgb::runtime_paint_from_absolute_color,
+        |style| (style == BorderStyle::Solid).then_some(ComputedBorderStyle::Solid),
     )
 }
 
@@ -893,6 +896,30 @@ pub(super) fn computed_c19_runtime_border_paint(
         node,
         border,
         OpaqueCssSrgb::c19_runtime_paint_from_absolute_color,
+        |style| (style == BorderStyle::Solid).then_some(ComputedBorderStyle::Solid),
+    )
+}
+
+/// 기본 HTML 화면의 테두리입니다. 입체로 보이는 모양과 반투명한 색도 받습니다.
+pub(super) fn computed_root_html_border_paint(
+    computed: &ComputedValues,
+    node: NodeId,
+    border: super::ComputedLayoutBorder,
+) -> Result<ComputedBorderPaint, CssCascadeError> {
+    computed_border_paint(
+        computed,
+        node,
+        border,
+        OpaqueCssSrgb::c19_runtime_paint_from_absolute_color,
+        |style| match style {
+            BorderStyle::Solid => Some(ComputedBorderStyle::Solid),
+            BorderStyle::Double => Some(ComputedBorderStyle::Double),
+            BorderStyle::Groove => Some(ComputedBorderStyle::Groove),
+            BorderStyle::Ridge => Some(ComputedBorderStyle::Ridge),
+            BorderStyle::Inset => Some(ComputedBorderStyle::Inset),
+            BorderStyle::Outset => Some(ComputedBorderStyle::Outset),
+            _ => None,
+        },
     )
 }
 
@@ -901,27 +928,33 @@ fn computed_border_paint(
     node: NodeId,
     border: super::ComputedLayoutBorder,
     convert_color: fn(style::color::AbsoluteColor) -> Result<ComputedBackgroundPaint, &'static str>,
+    convert_style: fn(BorderStyle) -> Option<ComputedBorderStyle>,
 ) -> Result<ComputedBorderPaint, CssCascadeError> {
     let side = |width: f32,
-                style_property: LonghandId,
-                color_property: &'static str,
                 style_name: &'static str,
+                style: BorderStyle,
+                color_property: &'static str,
                 color: style::values::computed::Color|
-     -> Result<ComputedBackgroundPaint, CssCascadeError> {
+     -> Result<(ComputedBackgroundPaint, ComputedBorderStyle), CssCascadeError> {
         if width <= 0.0 {
-            return Ok(ComputedBackgroundPaint::Transparent);
+            return Ok((
+                ComputedBackgroundPaint::Transparent,
+                ComputedBorderStyle::Solid,
+            ));
         }
-        let style =
-            computed.computed_value_to_string(PropertyDeclarationId::Longhand(style_property));
-        if style != "solid" {
-            return Err(CssCascadeError::UnsupportedComputedBorderStyle {
+        let style = convert_style(style).ok_or_else(|| {
+            CssCascadeError::UnsupportedComputedBorderStyle {
                 node,
                 property: style_name,
-                value: style,
-            });
-        }
+                value: style.to_css_string(),
+            }
+        })?;
         let color = match color {
             style::values::computed::Color::Absolute(color) => color,
+            // Chrome은 색을 정하지 않은 입체 테두리에 글자의 색 대신 정해진 회색을 쓴다.
+            style::values::computed::Color::CurrentColor if style.is_shaded() => {
+                style::color::AbsoluteColor::srgb_legacy(0xee, 0xee, 0xee, 1.0)
+            }
             style::values::computed::Color::CurrentColor => computed.clone_color(),
             _ => {
                 return Err(CssCascadeError::UnsupportedComputedBorderColor {
@@ -931,42 +964,50 @@ fn computed_border_paint(
                 });
             }
         };
-        convert_color(color).map_err(|reason| CssCascadeError::UnsupportedComputedBorderColor {
-            node,
-            property: color_property,
-            reason: reason.to_owned(),
-        })
+        let paint = convert_color(color).map_err(|reason| {
+            CssCascadeError::UnsupportedComputedBorderColor {
+                node,
+                property: color_property,
+                reason: reason.to_owned(),
+            }
+        })?;
+        Ok((paint, style))
     };
 
+    let (top, top_style) = side(
+        border.top,
+        "border-top-style",
+        computed.clone_border_top_style(),
+        "border-top-color",
+        computed.clone_border_top_color(),
+    )?;
+    let (right, right_style) = side(
+        border.right,
+        "border-right-style",
+        computed.clone_border_right_style(),
+        "border-right-color",
+        computed.clone_border_right_color(),
+    )?;
+    let (bottom, bottom_style) = side(
+        border.bottom,
+        "border-bottom-style",
+        computed.clone_border_bottom_style(),
+        "border-bottom-color",
+        computed.clone_border_bottom_color(),
+    )?;
+    let (left, left_style) = side(
+        border.left,
+        "border-left-style",
+        computed.clone_border_left_style(),
+        "border-left-color",
+        computed.clone_border_left_color(),
+    )?;
     Ok(ComputedBorderPaint {
-        top: side(
-            border.top,
-            LonghandId::BorderTopStyle,
-            "border-top-color",
-            "border-top-style",
-            computed.clone_border_top_color(),
-        )?,
-        right: side(
-            border.right,
-            LonghandId::BorderRightStyle,
-            "border-right-color",
-            "border-right-style",
-            computed.clone_border_right_color(),
-        )?,
-        bottom: side(
-            border.bottom,
-            LonghandId::BorderBottomStyle,
-            "border-bottom-color",
-            "border-bottom-style",
-            computed.clone_border_bottom_color(),
-        )?,
-        left: side(
-            border.left,
-            LonghandId::BorderLeftStyle,
-            "border-left-color",
-            "border-left-style",
-            computed.clone_border_left_color(),
-        )?,
+        top,
+        right,
+        bottom,
+        left,
+        styles: [top_style, right_style, bottom_style, left_style],
     })
 }
 

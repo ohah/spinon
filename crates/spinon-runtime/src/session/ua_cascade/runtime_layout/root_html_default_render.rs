@@ -380,6 +380,7 @@ pub(super) fn attach(
             &raster_input.inline_boxes,
             &input.inline_paints,
             paragraph.offset,
+            input.device_scale_factor,
         )?;
         if let Some(engine) = &mut decoration_engine {
             let element = anonymous_owners.get(&owner).copied().unwrap_or(owner);

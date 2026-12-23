@@ -7,6 +7,7 @@ use spinon_core::{
 
 use super::{CssRect, CssSize};
 
+mod border;
 mod error;
 mod image;
 mod paint;
@@ -19,13 +20,16 @@ mod snapshot;
 mod text;
 mod viewport;
 
+pub use border::{
+    RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimePixelRect, snap_to_pixel,
+};
 pub use error::RuntimeRenderError;
 pub use image::RuntimeImageResourceKey;
 pub use image::{
     RuntimeImageObjectFit, RuntimeImageObjectPosition, RuntimeImageObjectStyle,
     RuntimeImageSampling, RuntimeRenderImage,
 };
-pub use paint::{RuntimeBorder, RuntimeBorderSide, RuntimePaint, RuntimeSrgbColor};
+pub use paint::{RuntimePaint, RuntimeSrgbColor};
 pub use presented_frame_registry::{
     RuntimeConfirmedFrame, RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry,
     RuntimeFrameId, RuntimePresentationToken, RuntimeSurfaceGeneration,

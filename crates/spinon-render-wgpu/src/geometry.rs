@@ -1,5 +1,8 @@
 use bytemuck::{Pod, Zeroable};
-use spinon_render::{CssClip, CssSize, RuntimePaint, RuntimeRenderSnapshot};
+use spinon_render::{
+    CssAxisClip, CssClip, CssSize, RuntimePaint, RuntimeRenderSnapshot, RuntimeSrgbColor,
+    snap_to_pixel,
+};
 use std::ops::Range;
 
 mod image;
@@ -14,7 +17,13 @@ pub(crate) struct Vertex {
 
 pub(crate) struct ColoredGeometry {
     pub(crate) vertices: Vec<Vertex>,
-    ranges: Vec<Range<u32>>,
+    ranges: Vec<BoxRanges>,
+}
+
+/// 상자 하나의 정점입니다. 테두리의 조각끼리는 겹치지 않고 배경 위에 놓입니다.
+struct BoxRanges {
+    background: Range<u32>,
+    border: Range<u32>,
 }
 
 impl ColoredGeometry {
@@ -26,7 +35,18 @@ impl ColoredGeometry {
     }
 
     pub(crate) fn range_for_box(&self, index: usize) -> Option<Range<u32>> {
-        self.ranges.get(index).cloned()
+        let ranges = self.ranges.get(index)?;
+        Some(ranges.background.start..ranges.border.end)
+    }
+
+    /// 아래에 있는 것부터 겹치지 않는 묶음으로 나눈 정점의 범위입니다.
+    pub(crate) fn layers_for_box(&self, index: usize) -> impl Iterator<Item = Range<u32>> {
+        let ranges = self.ranges.get(index);
+        let layers = ranges.map(|ranges| [ranges.background.clone(), ranges.border.clone()]);
+        layers
+            .into_iter()
+            .flatten()
+            .filter(|range| !range.is_empty())
     }
 }
 
@@ -87,33 +107,51 @@ impl CssToSurfaceMapping {
         )
     }
 
-    pub(crate) fn x_to_ndc(self, css: f32) -> Result<f32, String> {
-        let ndc = if let Some(scale) = self.physical_scale {
-            (-1.0 + 2.0 * f64::from(css) * f64::from(scale) / f64::from(self.surface_width)) as f32
-        } else {
-            -1.0 + 2.0 * css / self.viewport.width()
-        };
-        if ndc.is_finite() {
-            Ok(ndc)
-        } else {
-            Err("CSS x 좌표를 유한한 WGPU 표면 좌표로 변환하지 못했습니다".to_owned())
-        }
+    /// CSS 좌표로 쓴 사각형의 네 끝을 가장 가까운 픽셀 경계로 옮깁니다. 반 픽셀은 오른쪽과 아래로
+    /// 옮깁니다. 이웃한 상자의 맞닿은 끝은 언제나 같은 자리로 가므로 틈이 생기지 않습니다.
+    fn snap(self, [left, top, right, bottom]: [f64; 4]) -> [i32; 4] {
+        let (scale_x, scale_y) = self.surface_px_per_css();
+        [
+            snap_to_pixel(left * scale_x),
+            snap_to_pixel(top * scale_y),
+            snap_to_pixel(right * scale_x),
+            snap_to_pixel(bottom * scale_y),
+        ]
     }
 
-    pub(crate) fn y_to_ndc(self, css: f32) -> Result<f32, String> {
-        let ndc = if let Some(scale) = self.physical_scale {
-            (1.0 - 2.0 * f64::from(css) * f64::from(scale) / f64::from(self.surface_height)) as f32
-        } else {
-            1.0 - 2.0 * css / self.viewport.height()
+    /// 잘라 낼 영역을 픽셀에 맞춥니다. 자르지 않는 쪽은 정수의 끝까지 열어 둡니다.
+    fn snap_clip(self, clip: CssClip) -> [i32; 4] {
+        let ends = |axis: Option<CssAxisClip>| {
+            axis.map_or((f64::NEG_INFINITY, f64::INFINITY), |axis| {
+                (f64::from(axis.min()), f64::from(axis.max()))
+            })
         };
-        if ndc.is_finite() {
-            Ok(ndc)
-        } else {
-            Err("CSS y 좌표를 유한한 WGPU 표면 좌표로 변환하지 못했습니다".to_owned())
-        }
+        let ((left, right), (top, bottom)) = (ends(clip.x()), ends(clip.y()));
+        self.snap([left, top, right, bottom])
     }
 
-    pub(crate) fn x_to_ndc_f64(self, css: f64) -> Result<f32, String> {
+    /// 사각형의 네 끝을 픽셀 경계로 옮긴 CSS 좌표입니다.
+    pub(crate) fn snapped_css(self, edges: [f64; 4]) -> [f64; 4] {
+        self.to_css(self.snap(edges))
+    }
+
+    /// 잘라 낼 영역의 네 끝을 픽셀 경계로 옮긴 CSS 좌표입니다.
+    pub(crate) fn snapped_clip_css(self, clip: CssClip) -> [f64; 4] {
+        self.to_css(self.snap_clip(clip))
+    }
+
+    fn to_css(self, edges: [i32; 4]) -> [f64; 4] {
+        let (scale_x, scale_y) = self.surface_px_per_css();
+        let [left, top, right, bottom] = edges.map(f64::from);
+        [
+            left / scale_x,
+            top / scale_y,
+            right / scale_x,
+            bottom / scale_y,
+        ]
+    }
+
+    pub(crate) fn x_to_ndc(self, css: f64) -> Result<f32, String> {
         let ndc = if let Some(scale) = self.physical_scale {
             -1.0 + 2.0 * css * f64::from(scale) / f64::from(self.surface_width)
         } else {
@@ -124,11 +162,11 @@ impl CssToSurfaceMapping {
         if ndc.is_finite() {
             Ok(ndc)
         } else {
-            Err("glyph x 좌표를 유한한 WGPU 표면 좌표로 변환하지 못했습니다".to_owned())
+            Err("CSS x 좌표를 유한한 WGPU 표면 좌표로 변환하지 못했습니다".to_owned())
         }
     }
 
-    pub(crate) fn y_to_ndc_f64(self, css: f64) -> Result<f32, String> {
+    pub(crate) fn y_to_ndc(self, css: f64) -> Result<f32, String> {
         let ndc = if let Some(scale) = self.physical_scale {
             1.0 - 2.0 * css * f64::from(scale) / f64::from(self.surface_height)
         } else {
@@ -140,7 +178,7 @@ impl CssToSurfaceMapping {
         if ndc.is_finite() {
             Ok(ndc)
         } else {
-            Err("glyph y 좌표를 유한한 WGPU 표면 좌표로 변환하지 못했습니다".to_owned())
+            Err("CSS y 좌표를 유한한 WGPU 표면 좌표로 변환하지 못했습니다".to_owned())
         }
     }
 }
@@ -199,127 +237,86 @@ pub(crate) fn build_colored_geometry(
         .try_reserve(scene.boxes().len())
         .map_err(|_| "WGPU geometry draw 범위를 할당하지 못했습니다".to_owned())?;
 
+    let surface = [0, 0, width.cast_signed(), height.cast_signed()];
+    let end = |vertices: &[Vertex]| {
+        u32::try_from(vertices.len()).map_err(|_| "WGPU 정점 index가 범위를 넘었습니다".to_owned())
+    };
     for render_box in scene.boxes() {
-        let first = u32::try_from(geometry.vertices.len())
-            .map_err(|_| "WGPU 정점 index가 범위를 넘었습니다".to_owned())?;
+        let first = end(&geometry.vertices)?;
         let rect = render_box.frame_css_px();
-        let clip = render_box.clip_css_px();
-        let x = rect.x();
-        let y = rect.y();
-        let right = x + rect.width();
-        let bottom = y + rect.height();
-        append_colored_rect(
-            &mut geometry.vertices,
-            [x, y, right, bottom],
-            render_box.paint(),
-            clip,
-            mapping,
-            color_encoding,
-        )?;
-
-        let border = render_box.border();
-        let top_width = border.top().width_css_px().min(rect.height());
-        let bottom_width = border
-            .bottom()
-            .width_css_px()
-            .min(rect.height() - top_width);
-        let left_width = border.left().width_css_px().min(rect.width());
-        let right_width = border.right().width_css_px().min(rect.width() - left_width);
-        append_colored_rect(
-            &mut geometry.vertices,
-            [x, y, right, y + top_width],
-            border.top().paint(),
-            clip,
-            mapping,
-            color_encoding,
-        )?;
-        append_colored_rect(
-            &mut geometry.vertices,
-            [
-                right - right_width,
-                y + top_width,
-                right,
-                bottom - bottom_width,
-            ],
-            border.right().paint(),
-            clip,
-            mapping,
-            color_encoding,
-        )?;
-        append_colored_rect(
-            &mut geometry.vertices,
-            [x, bottom - bottom_width, right, bottom],
-            border.bottom().paint(),
-            clip,
-            mapping,
-            color_encoding,
-        )?;
-        append_colored_rect(
-            &mut geometry.vertices,
-            [x, y + top_width, x + left_width, bottom - bottom_width],
-            border.left().paint(),
-            clip,
-            mapping,
-            color_encoding,
-        )?;
-        let last = u32::try_from(geometry.vertices.len())
-            .map_err(|_| "WGPU 정점 index가 범위를 넘었습니다".to_owned())?;
-        geometry.ranges.push(first..last);
+        let outer = mapping.snap([
+            f64::from(rect.x()),
+            f64::from(rect.y()),
+            f64::from(rect.x()) + f64::from(rect.width()),
+            f64::from(rect.y()) + f64::from(rect.height()),
+        ]);
+        let clip = intersection(mapping.snap_clip(render_box.clip_css_px()), surface);
+        let append = |vertices: &mut Vec<Vertex>, rect: [i32; 4], color: RuntimeSrgbColor| {
+            let rect = intersection(rect, clip);
+            append_colored_rect(vertices, rect, color, [width, height], color_encoding);
+        };
+        if let Some(color) = render_box.paint().color() {
+            append(&mut geometry.vertices, outer, color);
+        }
+        let border_start = end(&geometry.vertices)?;
+        // 화면 밖의 상자는 테두리를 나누지 않는다.
+        if !is_empty(intersection(outer, clip)) {
+            let (scale_x, scale_y) = mapping.surface_px_per_css();
+            for rect in render_box.border().pixel_rects(outer, [scale_x, scale_y]) {
+                append(&mut geometry.vertices, rect.edges, rect.color);
+            }
+        }
+        geometry.ranges.push(BoxRanges {
+            background: first..border_start,
+            border: border_start..end(&geometry.vertices)?,
+        });
     }
     Ok(geometry)
 }
 
+fn intersection(a: [i32; 4], b: [i32; 4]) -> [i32; 4] {
+    [
+        a[0].max(b[0]),
+        a[1].max(b[1]),
+        a[2].min(b[2]),
+        a[3].min(b[3]),
+    ]
+}
+
+fn is_empty([left, top, right, bottom]: [i32; 4]) -> bool {
+    left >= right || top >= bottom
+}
+
+/// `rect`는 표면의 픽셀로 잰 왼쪽, 위, 오른쪽, 아래 끝입니다.
 fn append_colored_rect(
     vertices: &mut Vec<Vertex>,
-    rect: [f32; 4],
-    paint: RuntimePaint,
-    clip: CssClip,
-    mapping: CssToSurfaceMapping,
+    rect: [i32; 4],
+    color: RuntimeSrgbColor,
+    [width, height]: [u32; 2],
     color_encoding: ColorEncoding,
-) -> Result<(), String> {
-    let (red, green, blue, alpha) = match paint {
-        RuntimePaint::None => return Ok(()),
-        RuntimePaint::Opaque(color) => (
-            f32::from(color.red()) / 255.0,
-            f32::from(color.green()) / 255.0,
-            f32::from(color.blue()) / 255.0,
-            1.0,
-        ),
-        RuntimePaint::Color(color) => (color.red(), color.green(), color.blue(), color.alpha()),
-    };
-    let [x, y, right, bottom] = rect;
-    let x0_css = clip.x().map_or(x, |axis| x.max(axis.min()));
-    let x1_css = clip.x().map_or(right, |axis| right.min(axis.max()));
-    let y0_css = clip.y().map_or(y, |axis| y.max(axis.min()));
-    let y1_css = clip.y().map_or(bottom, |axis| bottom.min(axis.max()));
-    if x1_css <= x0_css || y1_css <= y0_css {
-        return Ok(());
+) {
+    if is_empty(rect) {
+        return;
     }
-    let x0 = mapping.x_to_ndc(x0_css)?;
-    let x1 = mapping.x_to_ndc(x1_css)?;
-    let y0 = mapping.y_to_ndc(y0_css)?;
-    let y1 = mapping.y_to_ndc(y1_css)?;
+    let x = |px: i32| (-1.0 + 2.0 * f64::from(px) / f64::from(width)) as f32;
+    let y = |px: i32| (1.0 - 2.0 * f64::from(px) / f64::from(height)) as f32;
     let encode: fn(f32) -> f32 = match color_encoding {
         ColorEncoding::Linear => srgb_to_linear,
         ColorEncoding::Srgb => |channel| channel,
     };
-    let color = [encode(red), encode(green), encode(blue), alpha];
-    let top_left = Vertex {
-        position: [x0, y0],
+    let color = [
+        encode(color.red()),
+        encode(color.green()),
+        encode(color.blue()),
+        color.alpha(),
+    ];
+    let [left, top, right, bottom] = rect;
+    let vertex = |px: i32, py: i32| Vertex {
+        position: [x(px), y(py)],
         color,
     };
-    let top_right = Vertex {
-        position: [x1, y0],
-        color,
-    };
-    let bottom_left = Vertex {
-        position: [x0, y1],
-        color,
-    };
-    let bottom_right = Vertex {
-        position: [x1, y1],
-        color,
-    };
+    let (top_left, top_right) = (vertex(left, top), vertex(right, top));
+    let (bottom_left, bottom_right) = (vertex(left, bottom), vertex(right, bottom));
     vertices.extend_from_slice(&[
         top_left,
         bottom_left,
@@ -328,7 +325,6 @@ fn append_colored_rect(
         bottom_left,
         bottom_right,
     ]);
-    Ok(())
 }
 
 fn srgb_to_linear(encoded: f32) -> f32 {
@@ -350,7 +346,7 @@ mod tests {
         RuntimeRenderKey, RuntimeSrgbColor,
     };
 
-    use super::{ColorEncoding, build_image_geometry, build_vertices};
+    use super::{ColorEncoding, CssToSurfaceMapping, build_image_geometry, build_vertices};
     use std::sync::Arc;
 
     fn scene() -> spinon_render::RuntimeRenderSnapshot {
@@ -600,6 +596,41 @@ mod tests {
     }
 
     #[test]
+    fn boxes_cover_the_same_pixels_as_chrome_at_a_fractional_scale() {
+        let reference: serde_json::Value = serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/fixtures/css/references/border-pixels.json"
+        )))
+        .unwrap();
+        let mapping = CssToSurfaceMapping {
+            viewport: CssSize::new(400.0, 800.0).unwrap(),
+            surface_width: 1050,
+            surface_height: 2100,
+            physical_scale: Some(2.625),
+        };
+        let boxes = reference["boxes"].as_array().unwrap();
+        assert_eq!(boxes.len(), 144);
+        let mut halves = 0;
+        for (rect, expected) in boxes.iter().zip(reference["edges"].as_array().unwrap()) {
+            let [x, y, width, height] = [0, 1, 2, 3].map(|index| rect[index].as_f64().unwrap());
+            let edges = [x, y, x + width, y + height];
+            halves += edges
+                .iter()
+                .filter(|edge| (*edge * 2.625).fract() == 0.5)
+                .count();
+            let expected = [0, 1, 2, 3].map(|index| expected[index].as_i64().unwrap() as i32);
+            assert_eq!(mapping.snap(edges), expected, "{rect}");
+        }
+        assert!(halves > 20);
+        // 픽셀에 맞춘 테두리 옆의 상자는 CSS 좌표로 바꾸면서 생긴 오차 때문에 반 픽셀을 벗어난다.
+        for pixels in 1..200 {
+            let border = (f64::from(pixels) / 2.625) as f32;
+            let edge = f64::from(border + 4.0);
+            assert_eq!(mapping.snap([edge; 4]), [pixels + 11; 4], "{pixels}");
+        }
+    }
+
+    #[test]
     fn border_paint_uses_css_side_widths_and_the_ancestor_clip() {
         let document = HostDocument::new().unwrap();
         let source = document.snapshot();
@@ -633,13 +664,13 @@ mod tests {
             24,
             "ancestor clipping removes the left border quad"
         );
-        let right_border_first = vertices[12];
+        let right_border_first = vertices[18];
         assert!((right_border_first.position[0] - (-0.37)).abs() < 1.0e-6);
         assert!((right_border_first.position[1] - 0.825).abs() < 1.0e-6);
         assert!((right_border_first.color[0] - 240.0 / 255.0).abs() < f32::EPSILON);
         assert!((right_border_first.color[1] - 198.0 / 255.0).abs() < f32::EPSILON);
         assert!((right_border_first.color[2] - 116.0 / 255.0).abs() < f32::EPSILON);
-        let right_border_inner_edge = vertices[14];
+        let right_border_inner_edge = vertices[20];
         assert!((right_border_inner_edge.position[0] - (-0.35)).abs() < 1.0e-6);
     }
 

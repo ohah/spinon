@@ -1,0 +1,80 @@
+C22.1 · 테두리의 모양과 모서리
+기준 커밋 abcdda89a
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+259 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 129, 56, 3, 2, 3, 4, 311, 116개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+736 passed; 6 failed; 2 ignored
+실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 920
+ℹ pass 915
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+상자 1,124개의 픽셀 · 대각선 밖에서 다른 상자 0개
+테두리의 너비 · 배율 2.625, 3, 2에서 26가지씩, 모두 같음
+배율 2.625에서 상자의 끝 · 144개 모두 같음
+hr의 배치 · 조건 308개, 다른 조건 0개
+기기의 화면 · 글자가 있는 안쪽과 대각선을 뺀 모든 픽셀의 채널 차이 3 이하
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과
+반 픽셀을 위로 올림 · 상자의 끝, GPU 검사 실패
+정밀 합성에서 배경과 테두리를 함께 그림 · GPU 검사 실패
+대각선의 넓이를 반으로 봄 · 넓이, 픽셀 검사 실패
+가로와 세로의 넓이를 바꿈 · 픽셀 검사 실패
+색이 같은 모서리만 이어 그림을 빼먹음 · 너비, 픽셀 검사 실패 (451건)
+두 줄의 두께를 내림 · 픽셀 검사 실패 (45건)
+홀수 너비의 홈을 양쪽에서 같게 나눔 · 픽셀 검사 실패 (95건)
+1px 홈도 음영을 넣음 · 픽셀 검사 실패 (41건)
+어두운 쪽과 밝은 쪽을 바꿈 · 픽셀 검사 실패 (179건)
+거의 검은색을 따로 다루지 않음 · 픽셀 검사 실패 (189건)
+음영을 반올림함 · 픽셀 검사 실패 (63건)
+반투명한 색을 불투명하게 섞음 · 픽셀 검사 실패
+모서리에서 아래 변을 뒤집지 않음 · 픽셀 검사 실패 (539건)
+3px 두 줄을 나누지 않음 · 픽셀 검사 실패 (28건)
+스타일의 모양 순서를 뒤섞음 · 스타일 검사 실패
+hr의 자동 여백을 빼먹음 · hr 배치 검사 실패 (64건)
+hr의 오래된 속성을 무시함 · 받지 않는 값 검사 실패
+줄이 바뀐 쪽에도 세로 테두리를 그림 · 인라인 검사 실패
+반투명한 색을 거부함 · 스타일, 받지 않는 값 검사 실패
+검은색을 밝게 하지 않음 · 픽셀 검사 실패 (92건)
+거의 흰색도 더 밝게 함 · 픽셀 검사 실패 (94건)
+색을 정하지 않은 입체 테두리에 글자의 색을 씀 · 스타일 검사 실패
+반 픽셀의 오차를 흡수하지 않음 · 상자의 끝 검사 실패
+테두리의 너비를 CSS 픽셀로 내림 · 배율별 너비 검사 실패
+실험 코드는 되돌렸다.
+
+별도 사본에 주입한 오류와 root-html-border-shapes.test.mjs의 결과
+원본 · 통과 5, 실패 0
+변경 전 Android 화면 재사용 · 실패 1
+변경 뒤 iOS 화면 재사용 · 실패 1
+다른 문서의 화면 · 실패 1
+Android 좌표 원점 변경 · 실패 1
+렌더 트리 버전 불일치 · 실패 1
+변경 뒤 기준에서 상자 하나를 뺌 · 실패 1
+조건 하나를 다른 조건으로 바꿈 · 실패 1
+무작위 문서의 시드 변경 · 실패 1
+조건 하나 삭제 · 실패 1
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, 두 앱 모두 상자 3개 제출
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

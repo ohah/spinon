@@ -139,11 +139,11 @@ pub use margin::compute_flex_media_environment_cascade;
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 pub use snapshot::ComputedCssZoom;
 pub use snapshot::{
-    CascadeDiagnostic, ComputedAspectRatioSizingBox, ComputedBorderPaint, ComputedCssDimension,
-    ComputedCssEdges, ComputedCssGridArea, ComputedCssGridAutoColumns, ComputedCssGridAutoFlow,
-    ComputedCssGridAutoRepeat, ComputedCssGridAutoRepeatMode, ComputedCssGridAutoRows,
-    ComputedCssGridItemPlacement, ComputedCssGridLayout, ComputedCssGridPlacement,
-    ComputedCssGridTemplateAreas, ComputedCssGridTrackBreadth,
+    CascadeDiagnostic, ComputedAspectRatioSizingBox, ComputedBorderPaint, ComputedBorderStyle,
+    ComputedCssDimension, ComputedCssEdges, ComputedCssGridArea, ComputedCssGridAutoColumns,
+    ComputedCssGridAutoFlow, ComputedCssGridAutoRepeat, ComputedCssGridAutoRepeatMode,
+    ComputedCssGridAutoRows, ComputedCssGridItemPlacement, ComputedCssGridLayout,
+    ComputedCssGridPlacement, ComputedCssGridTemplateAreas, ComputedCssGridTrackBreadth,
     ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSize, ComputedCssMath,
     ComputedCssMaxSize, ComputedCssOpacity, ComputedCssOverflow, ComputedCssOverflowClipMargin,
     ComputedCssOverflowVisualBox, ComputedCssOverscrollBehavior, ComputedCssPosition,

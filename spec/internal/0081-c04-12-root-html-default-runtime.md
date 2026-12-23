@@ -41,14 +41,14 @@ walk(step);</code></pre>
 
 | 쓰임 | 요소 |
 | --- | --- |
-| 블록 | `address` `article` `aside` `blockquote` `dd` `div` `dl` `dt` `figcaption` `figure` `footer` `h1`~`h6` `header` `hgroup` `main` `nav` `p` `pre` `search` `section` |
+| 블록 | `address` `article` `aside` `blockquote` `dd` `div` `dl` `dt` `figcaption` `figure` `footer` `h1`~`h6` `header` `hgroup` `main` `nav` `p` `hr` `pre` `search` `section` |
 | 인라인 | `abbr` `b` `big` `cite` `code` `data` `del` `dfn` `em` `i` `ins` `kbd` `label` `mark` `s` `samp` `small` `span` `strike` `strong` `time` `tt` `u` `var`, 이름에 `-`가 있는 사용자 정의 요소 |
 
 - `font-family`가 `monospace` 하나뿐이면 글자 크기의 기본값은 13px다. `monospace, serif`처럼 다른 글꼴을 함께 쓰면 16px다.
 - 인라인 요소는 512단계까지 겹칠 수 있다. 초기 HTML은 문서 전체의 깊이가 256단계까지다. 인라인 요소의 배경과 테두리, 여백은 [따로 정한다](#인라인-요소의-배경과-테두리).
 - `hidden` 속성이 있는 요소는 자리를 차지하지 않는다. 작성자가 `display`를 지정하면 다시 보인다. `dir="rtl"`은 블록과 그 안의 글을 오른쪽에서 시작한다.
-- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `a`, `sub`, `sup`, `wbr`, `hr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
-- `dir="auto"`, 인라인 요소의 `dir`, `hidden="until-found"`, `title`이 있는 `abbr`는 `unsupported_visible_root_html_attribute`로 보고한다. `property`에는 `dir: auto`처럼 속성과 값을 담는다.
+- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `a`, `sub`, `sup`, `wbr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
+- `dir="auto"`, 인라인 요소의 `dir`, `hidden="until-found"`, `title`이 있는 `abbr`, `hr`의 `align`, `color`, `noshade`, `size`, `width`는 `unsupported_visible_root_html_attribute`로 보고한다. `property`에는 `dir: auto`처럼 속성과 값을 담는다.
 - 글자 크기는 유효 숫자 10비트로 줄어든다. 19.2px는 19.1875px가 되고 차이는 0.05%를 넘지 않는다. `font-size:large`처럼 이름으로 정한 크기에 비율을 곱한 뒤 `monospace`로 바꾸면 Chrome보다 크게 보인다.
 
 [요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
@@ -66,7 +66,7 @@ walk(step);</code></pre>
 
 - 상자의 높이는 요소의 글꼴로 정하고 `line-height`와 관계없다. 위아래의 `padding`과 테두리는 줄 사이를 넓히지 않아서 이웃한 줄과 겹칠 수 있다. 위아래 `margin`은 무시한다.
 - 좌우의 `padding`, 테두리, `margin`은 줄에서 자리를 차지하고 음수 `margin`도 쓸 수 있다. 끝나는 여백이 줄에 들어가지 않으면 그 앞의 낱말부터 다음 줄로 간다. 줄을 나누는 자세한 규칙은 [0070](0070-c15-1-inline-text-layout.md#인라인-요소의-상자)에 있다.
-- 줄의 앞에서부터 상자와 글자를 차례로 그린다. 뒤에 있는 요소의 배경이 앞의 글자와 겹치면 글자를 덮는다. 색은 블록의 배경, 테두리와 같은 범위를 받고, 맞닿은 변의 색이 다른 테두리는 오류로 보고한다.
+- 줄의 앞에서부터 상자와 글자를 차례로 그린다. 뒤에 있는 요소의 배경이 앞의 글자와 겹치면 글자를 덮는다. 색과 테두리의 모양은 [블록의 테두리](#테두리의-모양과-모서리)와 같은 범위를 받는다.
 - 문단 밖으로 나온 상자도 문단의 요소가 입력을 받는다.
 - `padding`과 `margin`에는 px와 px로 계산되는 길이를 쓴다. 백분율은 오류로 보고한다. 글자가 없는 요소에 여백이나 테두리가 있어도 오류로 보고한다.
 
@@ -501,13 +501,31 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 문단마다 한 값을 쓴다. `span`에 따로 지정한 줄바꿈 속성은 아직 적용하지 않고, 이때 오류도 보고하지 않는다.
 - `auto`가 아닌 `line-break`는 거부한다. `style` 속성에 쓰면 `unsupported_inline_property`, 스타일시트에 쓰면 `cascade_failed`를 보고한다. `word-break:break-word`는 스타일 엔진이 읽지 못한다. 같은 결과를 내는 `overflow-wrap:anywhere`를 쓴다. [Chrome과 모바일 비교](evidence/root-html-text-wrap/README.md)와 [줄을 나누는 방법](0070-c15-1-inline-text-layout.md#줄을-나누는-자리)을 참고한다.
 
-### 일반 블록의 실선
+### 테두리의 모양과 모서리
 
-기본 HTML의 `display:block` 상자는 배치한 테두리 상자 안에 배경을 그리고 네 변을 그린다. 예를 들어 `<div style="border:4px solid #244878;border-width:4px 8px 12px 16px;padding:8px">내용</div>`의 직접 문단은 상자 왼쪽에서 24px, 위에서 12px 안쪽에 놓인다. 블록 사이에 끼어 있는 글자는 배치된 조각의 좌표를 유지한다.
+상자는 배치한 테두리 상자 안에 배경을 그리고 그 위에 네 변을 그린다. 맞닿은 두 변의 모양이나 색이 다르면 모서리를 대각선으로 나눈다. 크기가 0인 상자에서 한 변에만 색을 주면 화살표가 된다.
 
-- `border`와 너비·모양·색의 물리 방향 속성에 대해 Stylo가 계산한 `solid`, `currentColor`, 완전 투명 또는 8비트 불투명 sRGB를 사용한다. `none`과 `hidden`의 사용 너비는 0이다. 투명한 실선은 공간을 차지한다.
-- 서로 맞닿는 두 변의 다른 색, 점선·부분 투명 색·기본값이 아닌 테두리 이미지는 지원하지 않는다. 지원 범위를 벗어나면 해당 문서의 새 장면을 게시하지 않는다.
-- [Chrome과 Android·iOS 화면 비교](evidence/root-html-block-borders/README.md)는 축에 맞춘 정수 CSS px 상자와 지정된 내부 색 표본을 다룬다. 소수 너비, 둥근 모서리, 자손이 테두리 밖으로 넘칠 때의 잘림은 이 비교 범위에서 제외한다.
+```html
+<figure style="margin:0; border:12px ridge #c9a26b; padding:8px 12px">둘레길에서 본 호수</figure>
+<hr>
+<nav style="width:0; height:0; border:12px solid transparent; border-bottom-color:#c9507a"></nav>
+<aside style="border:solid #244878; border-width:2px 2px 2px 14px; border-left-color:#c9507a">비가 오면 쉽니다.</aside>
+```
+
+| `border-style` | 그리는 모양 |
+| --- | --- |
+| `solid` | 한 색으로 채운다 |
+| `double` | 너비를 셋으로 나눠 바깥과 안쪽에 두 줄을 긋는다. 3픽셀보다 좁으면 `solid`와 같다 |
+| `inset`, `outset` | `inset`은 위와 왼쪽을, `outset`은 아래와 오른쪽을 어둡게 칠하고 반대쪽을 밝게 칠한다 |
+| `groove`, `ridge` | 너비의 바깥 절반과 안쪽 절반을 각각 `inset`과 `outset`, 또는 그 반대로 칠한다. 1픽셀이면 `solid`와 같다 |
+
+- 너비는 기기의 픽셀 단위로 내림하고 적어도 1픽셀을 둔다. 배율이 2.625인 Android에서 `1px`은 2픽셀, `12px`은 31픽셀이다. 배치에도 내린 너비를 쓴다. 상자의 끝은 가장 가까운 픽셀 경계로 옮기고 반 픽셀은 오른쪽과 아래로 옮긴다. 그림과 잘린 글자의 끝도 같다.
+- 색은 불투명하거나 반투명한 sRGB를 쓴다. 반투명한 변 밑으로 상자의 배경이 비친다. 대각선이 지나는 픽셀은 두 변의 색을 넓이만큼 섞는다.
+- 색을 정하지 않으면 `color`를 쓴다. `inset`, `outset`, `groove`, `ridge`는 Chrome처럼 `#9a9a9a`와 `#eeeeee`를 쓴다. `hr`은 이 색의 `1px inset` 테두리로 그린다.
+- `none`과 `hidden`의 너비는 0이다. 투명한 변도 자리를 차지한다. 직접 문단은 테두리와 안쪽 여백의 안에서 시작한다.
+- `dotted`, `dashed`, `border-image`는 지원하지 않는다. 이런 테두리가 보이면 새 장면을 게시하지 않는다.
+
+[상자 1,124개와 기기의 화면](evidence/root-html-border-shapes/README.md)에서 테두리의 픽셀을 Chrome과 비교했다. [처음 만든 단색 실선](evidence/root-html-block-borders/README.md)의 기록도 남아 있다.
 
 ## 실패 경계와 비지원
 

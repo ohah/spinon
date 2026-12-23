@@ -86,6 +86,10 @@ fn padding_change_moves_the_background_and_the_line_break() {
             let mut rects = Vec::new();
             for fragments in &inlines {
                 for (line, &[x, y, w, h]) in fragments.iter().enumerate() {
+                    // 상자는 픽셀에 맞춰 그린다.
+                    let [x, y, right, bottom] =
+                        [x, y, x + w, y + h].map(|edge| (edge + 0.5).floor());
+                    let (w, h) = (right - x, bottom - y);
                     let [top, right, bottom, left] = border;
                     let inner = h - top - bottom;
                     let left = if line == 0 { left } else { 0. };

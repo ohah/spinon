@@ -88,16 +88,19 @@ pub(crate) fn build_image_geometry(
                 image.node_id()
             ));
         }
+        // 테두리와 틈이 생기지 않도록 그림도 상자처럼 픽셀 경계에 맞춘다.
+        let snapped = |edges: [f32; 4]| mapping.snapped_css(edges.map(f64::from));
+        let [frame_x0, frame_y0, frame_x1, frame_y1] =
+            snapped([frame.x(), frame.y(), frame_right, frame_bottom]);
+        let [object_x0, object_y0, object_x1, object_y1] =
+            snapped([object.x(), object.y(), object_right, object_bottom]);
         // 콘텐츠 상자가 자른 원본 범위만 보간에 쓴다. 부모는 그릴 영역만 가린다.
-        let left = frame.x().max(object.x());
-        let top = frame.y().max(object.y());
-        let right = frame_right.min(object_right);
-        let bottom = frame_bottom.min(object_bottom);
-        let clip = render_box.clip_css_px();
-        let clip_x0 = clip.x().map_or(f32::NEG_INFINITY, |axis| axis.min());
-        let clip_x1 = clip.x().map_or(f32::INFINITY, |axis| axis.max());
-        let clip_y0 = clip.y().map_or(f32::NEG_INFINITY, |axis| axis.min());
-        let clip_y1 = clip.y().map_or(f32::INFINITY, |axis| axis.max());
+        let left = frame_x0.max(object_x0);
+        let top = frame_y0.max(object_y0);
+        let right = frame_x1.min(object_x1);
+        let bottom = frame_y1.min(object_y1);
+        let [clip_x0, clip_y0, clip_x1, clip_y1] =
+            mapping.snapped_clip_css(render_box.clip_css_px());
         let x0 = left.max(clip_x0);
         let x1 = right.min(clip_x1);
         let y0 = top.max(clip_y0);
@@ -105,8 +108,8 @@ pub(crate) fn build_image_geometry(
         let first = u32::try_from(geometry.vertices.len())
             .map_err(|_| "image 정점 index가 범위를 넘었습니다".to_owned())?;
         if x1 > x0 && y1 > y0 {
-            let u = |x: f32| ((x - object.x()) / object.width()).clamp(0.0, 1.0);
-            let v = |y: f32| ((y - object.y()) / object.height()).clamp(0.0, 1.0);
+            let u = |x: f64| ((x - object_x0) / (object_x1 - object_x0)).clamp(0.0, 1.0) as f32;
+            let v = |y: f64| ((y - object_y0) / (object_y1 - object_y0)).clamp(0.0, 1.0) as f32;
             append_image_quad(
                 &mut geometry.vertices,
                 [x0, y0, x1, y1],
@@ -124,7 +127,7 @@ pub(crate) fn build_image_geometry(
 
 fn append_image_quad(
     vertices: &mut Vec<ImageVertex>,
-    rect: [f32; 4],
+    rect: [f64; 4],
     uv: [f32; 4],
     source_uv: [f32; 4],
     mapping: CssToSurfaceMapping,
@@ -132,10 +135,8 @@ fn append_image_quad(
     let [x0_css, y0_css, x1_css, y1_css] = rect;
     let [u0, v0, u1, v1] = uv;
     let [left, top, right, bottom] = source_uv;
-    if ![x0_css, y0_css, x1_css, y1_css, u0, v0, u1, v1]
-        .into_iter()
-        .chain(source_uv)
-        .all(f32::is_finite)
+    if !rect.into_iter().all(f64::is_finite)
+        || !uv.into_iter().chain(source_uv).all(f32::is_finite)
         || x1_css <= x0_css
         || y1_css <= y0_css
         || left < 0.0

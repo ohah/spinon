@@ -1,0 +1,213 @@
+{
+  "inputSha256": "2b5ccbafd8b97e8f6d4422f7bd62bd15f139dce948ba32a3b889885fcbc14e70",
+  "updateSha256": "84e094495e43004c7e694986ac19d20f731a9b5895af592d464888777af85eea",
+  "fontSha256": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+  "koreanSha256": "9e1d729e7e2b36f9ef439da102f8c134c10aabe46f1c843bf0aca5c043b86f76",
+  "folder": "c22",
+  "contents": {
+    "plain": "<hr>",
+    "text": "HH<hr>HHH HH",
+    "twice": "<hr><hr>HH<hr>",
+    "blocks": "<div style=\"margin:0 0 11px\">HH</div><hr><div style=\"margin:3px 0 0\">HHH</div>",
+    "zeroMargin": "HH<hr style=\"margin:0\">HH",
+    "line": "HH<hr style=\"border:0;border-top:1px solid #244878\">HH",
+    "thick": "<hr style=\"border:solid #c9507a;border-width:3px 0 0 9px;height:4px\">HH",
+    "sized": "HH<hr style=\"width:40px;height:6px\">HH",
+    "percent": "<hr style=\"width:50%\">HH",
+    "left": "<hr style=\"width:33px;margin-left:0\">HH",
+    "right": "<hr style=\"width:33px;margin:4px 0 4px auto\">HH",
+    "borderBox": "<hr style=\"box-sizing:border-box;width:44px;height:7px;border-width:2px\">HH",
+    "color": "<hr style=\"color:#c9507a\"><div style=\"color:#244878\">HH<hr style=\"border-color:currentColor\"></div>",
+    "large": "<div style=\"font-size:31px;line-height:40px\">H<hr>H</div>",
+    "row": "<div style=\"display:flex;gap:4px\">HH<hr>HH</div>",
+    "rowGrow": "<div style=\"display:flex;gap:4px;align-items:center\">HH<hr style=\"flex:1;margin:0\">HH</div>",
+    "rowStretch": "<div style=\"display:flex\"><div style=\"height:33px\">H</div><hr style=\"margin:0 5px\"><div style=\"\">HH</div></div>",
+    "column": "<div style=\"display:flex;flex-direction:column\">HH<hr>HH<hr style=\"margin:3px 0\"></div>",
+    "grid": "<div style=\"display:grid;grid-template-columns:auto auto;gap:3px\"><hr><div style=\"\">HH</div><hr style=\"margin:0\"><div style=\"\">HH</div></div>",
+    "gridSpan": "<div style=\"display:grid;grid-template-columns:1fr 1fr\">H<div style=\"\">H</div><hr style=\"grid-column:1 / -1;margin:2px 0\"><div style=\"\">HH</div></div>",
+    "content": "<hr style=\"height:auto;border-width:2px\">HH",
+    "children": "<div style=\"border:2px outset #90dbc7;padding:3px\">HH<hr>HH</div>"
+  },
+  "aligns": {
+    "start": "",
+    "center": "text-align:center",
+    "end": "text-align:end"
+  },
+  "directions": {
+    "ltr": "",
+    "rtl": "direction:rtl"
+  },
+  "sizes": {
+    "auto": "",
+    "narrow": "width:70px",
+    "minContent": "width:min-content",
+    "maxContent": "width:max-content",
+    "height": "height:40px;width:110px",
+    "edges": "width:100px;padding:3px 11px 5px 7px;border:2px solid #244878",
+    "ridge": "width:120px;border:5px ridge #c9507a"
+  },
+  "layouts": {
+    "block": "display:block;width:150px",
+    "row": "display:flex;width:190px;align-items:flex-start",
+    "column": "display:flex;flex-direction:column;align-items:flex-start;width:150px",
+    "cell": "display:grid;grid-template-columns:auto 1fr;width:190px"
+  },
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": [
+    360,
+    780,
+    1
+  ],
+  "initial": [
+    {
+      "baselines": [
+        55
+      ],
+      "box": [
+        16,
+        16,
+        328,
+        68
+      ],
+      "texts": [
+        [
+          40,
+          55,
+          149.766
+        ]
+      ]
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        92,
+        328,
+        2
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [
+        131
+      ],
+      "box": [
+        16,
+        102,
+        328,
+        48
+      ],
+      "texts": [
+        [
+          34,
+          131,
+          105.609
+        ]
+      ]
+    },
+    {
+      "baselines": [],
+      "box": [
+        40,
+        150,
+        24,
+        24
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [
+        199
+      ],
+      "box": [
+        16,
+        174,
+        328,
+        40
+      ],
+      "texts": [
+        [
+          42,
+          199,
+          151.047
+        ]
+      ]
+    }
+  ],
+  "changed": [
+    {
+      "baselines": [
+        55
+      ],
+      "box": [
+        16,
+        16,
+        328,
+        68
+      ],
+      "texts": [
+        [
+          40,
+          55,
+          149.766
+        ]
+      ]
+    },
+    {
+      "baselines": [],
+      "box": [
+        16,
+        92,
+        328,
+        2
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [
+        131
+      ],
+      "box": [
+        16,
+        102,
+        328,
+        48
+      ],
+      "texts": [
+        [
+          34,
+          131,
+          105.609
+        ]
+      ]
+    },
+    {
+      "baselines": [],
+      "box": [
+        40,
+        150,
+        24,
+        24
+      ],
+      "texts": []
+    },
+    {
+      "baselines": [
+        199
+      ],
+      "box": [
+        16,
+        174,
+        328,
+        40
+      ],
+      "texts": [
+        [
+          42,
+          199,
+          151.047
+        ]
+      ]
+    }
+  ]
+}

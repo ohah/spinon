@@ -454,6 +454,7 @@ fn border_paint() -> ComputedBorderPaint {
         right: color,
         bottom: color,
         left: color,
+        styles: Default::default(),
     }
 }
 

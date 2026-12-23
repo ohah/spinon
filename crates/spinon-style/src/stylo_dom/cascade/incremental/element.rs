@@ -50,6 +50,7 @@ pub(super) fn computed_element_output(
         is_html_image,
         math_values: source_math,
         border_widths: source_border_widths,
+        border_step_css_px,
         word_break_is_break_word,
     } = source_overrides;
     let (background_color, background_paint) =
@@ -59,7 +60,7 @@ pub(super) fn computed_element_output(
     let text_decoration_color =
         runtime_paint::computed_text_decoration_color(profile, computed, node_id)?;
     let font_size_css_px = computed.get_font().clone_font_size().computed_size().px();
-    let layout_border = computed_layout_border(computed, &source_border_widths);
+    let layout_border = computed_layout_border(computed, &source_border_widths, border_step_css_px);
     let has_overflow = matches!(
         profile,
         ComputedStyleProfile::RuntimeBlockFlexOverflowClipV1
@@ -70,11 +71,16 @@ pub(super) fn computed_element_output(
     );
     let layout_border_paint = has_overflow
         .then(|| {
-            if profile == ComputedStyleProfile::C19BoxPaintOpacityV1 {
-                runtime_paint::computed_c19_runtime_border_paint(computed, node_id, layout_border)
-            } else {
-                runtime_paint::computed_runtime_border_paint(computed, node_id, layout_border)
-            }
+            let border_paint = match profile {
+                ComputedStyleProfile::C19BoxPaintOpacityV1 => {
+                    runtime_paint::computed_c19_runtime_border_paint
+                }
+                ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
+                    runtime_paint::computed_root_html_border_paint
+                }
+                _ => runtime_paint::computed_runtime_border_paint,
+            };
+            border_paint(computed, node_id, layout_border)
         })
         .transpose()?;
     let layout_position = match computed.clone_position() {
@@ -364,6 +370,8 @@ pub(super) struct ComputedElementSourceOverrides {
     pub(super) is_html_image: bool,
     pub(super) math_values: BTreeMap<String, ComputedCssMath>,
     pub(super) border_widths: BTreeMap<&'static str, f32>,
+    /// 테두리의 너비를 내림하는 단위입니다. 기본 HTML에서는 기기의 한 픽셀입니다.
+    pub(super) border_step_css_px: f64,
     pub(super) word_break_is_break_word: bool,
 }
 

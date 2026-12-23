@@ -1,3 +1,5 @@
+use std::ops::Range;
+
 use bytemuck::cast_slice;
 use spinon_render::{RuntimePaintCommand, RuntimeRenderSnapshot};
 use wgpu::util::DeviceExt;
@@ -233,12 +235,20 @@ impl PreciseCompositor {
         geometry: &ColoredGeometry,
         group_depth: usize,
     ) {
-        let Some(range) = geometry
-            .range_for_box(index)
-            .filter(|range| !range.is_empty())
-        else {
-            return;
-        };
+        // 셰이더는 그리기 전의 화면을 읽어 섞는다. 서로 겹치는 배경과 테두리는 따로 그린다.
+        for range in geometry.layers_for_box(index) {
+            self.draw_layer(device, encoder, range, vertex_buffer, group_depth);
+        }
+    }
+
+    fn draw_layer(
+        &mut self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        range: Range<u32>,
+        vertex_buffer: &wgpu::Buffer,
+        group_depth: usize,
+    ) {
         let layer = if group_depth == 0 {
             self.root
                 .as_mut()

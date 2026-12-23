@@ -469,13 +469,37 @@ pub struct ComputedLayoutBorder {
     pub left: f32,
 }
 
-/// C13.1 overflow-clip profile의 면별 단색 solid border paint입니다.
+/// 그릴 수 있는 테두리의 모양입니다. 너비가 0인 변은 `Solid`로 둡니다.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ComputedBorderStyle {
+    #[default]
+    Solid,
+    Double,
+    Groove,
+    Ridge,
+    Inset,
+    Outset,
+}
+
+impl ComputedBorderStyle {
+    /// 빛을 받는 쪽과 그늘진 쪽을 다른 색으로 그리는 모양인지 확인합니다.
+    pub const fn is_shaded(self) -> bool {
+        matches!(
+            self,
+            Self::Groove | Self::Ridge | Self::Inset | Self::Outset
+        )
+    }
+}
+
+/// 변마다 정한 테두리의 색과 모양입니다. 기본 HTML이 아닌 profile은 `Solid`만 받습니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ComputedBorderPaint {
     pub top: ComputedBackgroundPaint,
     pub right: ComputedBackgroundPaint,
     pub bottom: ComputedBackgroundPaint,
     pub left: ComputedBackgroundPaint,
+    /// 위, 오른쪽, 아래, 왼쪽의 순서입니다.
+    pub styles: [ComputedBorderStyle; 4],
 }
 
 /// Stylo Typed OM에서 소유형식으로 복사한 `<length-percentage>` 계산식입니다.

@@ -16,6 +16,7 @@ spinon-render = { path = "../spinon-render" }
 wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "metal", "vulkan", "gles", "wgsl"] }
 
 [dev-dependencies]
+serde_json = "=1.0.151"
 spinon-core = { path = "../spinon-core" }
 spinon-style = { path = "../spinon-style" }
 spinon-style-to-layout = { path = "../spinon-style-to-layout" }

@@ -443,16 +443,12 @@ struct QuadClip {
 
 impl QuadClip {
     fn new(clip: CssClip, mapping: CssToSurfaceMapping) -> Self {
-        let (x, y) = (clip.x(), clip.y());
+        let [left, top, right, bottom] = mapping.snapped_clip_css(clip);
         let visible = Quad {
-            left: x.map_or(0.0, |axis| f64::from(axis.min())).max(0.0),
-            right: x
-                .map_or(f64::INFINITY, |axis| f64::from(axis.max()))
-                .min(mapping.visible_width_css()),
-            top: y.map_or(0.0, |axis| f64::from(axis.min())).max(0.0),
-            bottom: y
-                .map_or(f64::INFINITY, |axis| f64::from(axis.max()))
-                .min(mapping.visible_height_css()),
+            left: left.max(0.0),
+            top: top.max(0.0),
+            right: right.min(mapping.visible_width_css()),
+            bottom: bottom.min(mapping.visible_height_css()),
         };
         Self { visible, mapping }
     }
@@ -477,7 +473,7 @@ impl QuadClip {
         let vertex = |x: f64, y: f64| -> Result<GlyphVertex, String> {
             let [u, v] = uv(x, y);
             Ok(GlyphVertex {
-                position: [self.mapping.x_to_ndc_f64(x)?, self.mapping.y_to_ndc_f64(y)?],
+                position: [self.mapping.x_to_ndc(x)?, self.mapping.y_to_ndc(y)?],
                 uv: [u as f32, v as f32],
                 color,
             })

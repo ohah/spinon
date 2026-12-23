@@ -34,6 +34,6 @@
 
 ## 제외한 범위
 
-- 목록의 표시, 링크의 색과 밑줄, `u`·`s`의 줄([C16.4](c16-4-root-html-text-decoration.md)에서 다룬다), `mark`의 배경([C15.4](c15-4-root-html-inline-boxes.md)에서 다룬다), `sub`·`sup`의 위치, `br`([C15.5](c15-5-root-html-line-break.md)에서 다룬다), `hr`, 표와 폼 컨트롤
+- 목록의 표시, 링크의 색과 밑줄, `u`·`s`의 줄([C16.4](c16-4-root-html-text-decoration.md)에서 다룬다), `mark`의 배경([C15.4](c15-4-root-html-inline-boxes.md)에서 다룬다), `sub`·`sup`의 위치, `br`([C15.5](c15-5-root-html-line-break.md)에서 다룬다), `hr`([C22.1](c22-1-root-html-border-shapes.md)에서 다룬다), 표와 폼 컨트롤
 - `dir="auto"`, 인라인 요소의 `dir`, `bdi`, `bdo`, `hidden="until-found"`, `title`이 있는 `abbr`의 밑줄
 - `margin`과 `padding`이 있는 인라인 요소가 줄의 처음에 올 때의 자리. [C15.4](c15-4-root-html-inline-boxes.md)에서 다룬다.

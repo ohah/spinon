@@ -1781,6 +1781,7 @@ dependencies = [
 name = "spinon-render"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
  "spinon-core",
 ]
 
@@ -1791,6 +1792,7 @@ dependencies = [
  "bytemuck",
  "pollster",
  "raw-window-handle",
+ "serde_json",
  "sha2",
  "spinon-core",
  "spinon-render",

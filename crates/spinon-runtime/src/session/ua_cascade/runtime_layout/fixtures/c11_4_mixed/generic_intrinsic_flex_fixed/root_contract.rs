@@ -148,5 +148,6 @@ pub(super) fn border_paint() -> ComputedBorderPaint {
         right: paint,
         bottom: paint,
         left: paint,
+        styles: Default::default(),
     }
 }
