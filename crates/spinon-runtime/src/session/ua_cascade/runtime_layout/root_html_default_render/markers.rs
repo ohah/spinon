@@ -4,7 +4,7 @@ use std::sync::Arc;
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_layout::{
     LayoutOutput, ParagraphInput, ParagraphStyle, TextAlignMode, TextLayoutEngine,
-    TextLayoutSnapshot, TextParagraphDirection, TextSource, WhiteSpaceMode,
+    TextLayoutSnapshot, TextParagraphDirection, TextSource, TextTransformMode, WhiteSpaceMode,
 };
 use spinon_render::{
     CssRect, RuntimeGlyphBitmap, RuntimeRenderKey, RuntimeRenderText, snap_text_origin,
@@ -157,6 +157,7 @@ pub(super) fn layout(
                 text_align: TextAlignMode::Start,
                 text_indent: 0.0,
                 text_indent_percent: 0.0,
+                text_transform: TextTransformMode::None,
                 ..paragraph.clone()
             },
             inline_styles: BTreeMap::new(),

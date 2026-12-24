@@ -40,7 +40,7 @@ pub(super) fn paragraph_style(
         text_indent,
         text_indent_percent,
         text_indent_flags: Default::default(),
-        text_transform: TextTransformMode::None,
+        text_transform: text_transform(style)?,
         text_align: text_align(style)?,
     })
 }
@@ -58,6 +58,17 @@ pub(super) fn inline_run_style(
         font_style: font_style(style)?,
         letter_spacing: spacing(style, "letter-spacing")?,
         word_spacing: spacing(style, "word-spacing")?,
+        text_transform: text_transform(style)?,
+    })
+}
+
+fn text_transform(style: &ComputedElementStyle) -> Result<TextTransformMode, RuntimeLayoutFailure> {
+    Ok(match property(style, "text-transform")? {
+        "none" => TextTransformMode::None,
+        "uppercase" => TextTransformMode::Uppercase,
+        "lowercase" => TextTransformMode::Lowercase,
+        "capitalize" => TextTransformMode::Capitalize,
+        value => return Err(unsupported_style(style.node_id, "text-transform", value)),
     })
 }
 
@@ -75,7 +86,6 @@ fn text_flow_style(
     };
     // 다른 값의 결과는 글의 언어에 따라 달라지는데 문단은 아직 언어를 받지 않는다.
     require_property(style, "line-break", &["auto"])?;
-    require_property(style, "text-transform", &["none"])?;
     require_property(style, "writing-mode", &["horizontal-tb"])?;
     Ok((white_space, direction))
 }

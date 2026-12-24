@@ -18,6 +18,7 @@ fn base_run_style(input: &ParagraphInput) -> InlineRunStyle {
         font_style: input.style.font_style,
         letter_spacing: input.style.letter_spacing,
         word_spacing: input.style.word_spacing,
+        text_transform: input.style.text_transform,
     }
 }
 

@@ -349,6 +349,7 @@ pub struct InlineRunStyle {
     pub font_style: FontStyleMode,
     pub letter_spacing: f32,
     pub word_spacing: f32,
+    pub text_transform: TextTransformMode,
 }
 
 impl InlineRunStyle {
@@ -390,6 +391,7 @@ impl Default for InlineRunStyle {
             font_style: FontStyleMode::Normal,
             letter_spacing: 0.0,
             word_spacing: 0.0,
+            text_transform: TextTransformMode::None,
         }
     }
 }

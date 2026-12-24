@@ -238,6 +238,7 @@ fn inline_run_style_still_rejects_zero_line_height() {
         font_style: crate::FontStyleMode::Normal,
         letter_spacing: 0.0,
         word_spacing: 0.0,
+        text_transform: Default::default(),
     };
 
     assert_eq!(style.validate(), Err("line-height"));

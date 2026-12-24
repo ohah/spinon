@@ -132,8 +132,8 @@ fn match_parent_uses_the_parent_side_and_unsupported_alignment_is_an_error() {
             "-webkit-center",
             "unsupported_root_html_default_render_style",
         ),
-        ("end;text-align-last:center", "unsupported_inline_property"),
-        ("end;text-justify:none", "unsupported_inline_property"),
+        ("end;text-align-last:center", "unsupported_computed_value"),
+        ("end;text-justify:none", "unsupported_computed_value"),
     ] {
         let layout = super::render(&html("", align));
         assert_eq!(layout.state, crate::RuntimeLayoutState::Failed);

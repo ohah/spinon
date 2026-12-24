@@ -28,6 +28,8 @@ mod c12_absolute;
 mod c12_fixed;
 #[path = "runtime_layout_tests/c18_3_object_fit.rs"]
 mod c18_3_object_fit;
+#[path = "runtime_layout_tests/root_html_initial_only.rs"]
+mod root_html_initial_only;
 
 use std::sync::Arc;
 

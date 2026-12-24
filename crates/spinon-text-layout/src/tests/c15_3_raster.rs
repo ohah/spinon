@@ -65,7 +65,11 @@ fn raster_snapshot_preserves_visible_glyphs_and_sources_across_c15_3_scripts() {
         assert_eq!(raster.device_scale_factor, 1.0);
         assert_eq!(
             raster.glyphs.len(),
-            layout.runs.iter().map(|run| run.glyphs.len()).sum()
+            layout
+                .runs
+                .iter()
+                .map(|run| run.glyphs.len())
+                .sum::<usize>()
         );
         for (raster_glyph, (run_index, glyph_index, glyph)) in
             raster
@@ -336,7 +340,7 @@ fn rasterizer_rejects_invalid_scale_stale_registry_and_corrupt_glyph_ids() {
         Err(TextLayoutError::GlyphRasterizationFailed {
             glyph_id,
             ..
-        }) if glyph_id == u16::MAX.into()
+        }) if glyph_id == u32::from(u16::MAX)
     ));
 
     let mut invalid_source = layout.clone();

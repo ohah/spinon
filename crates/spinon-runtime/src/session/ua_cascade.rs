@@ -768,10 +768,10 @@ fn publish_result(
             *style_cache = None;
             state.status = RuntimeUaCascadeState::Failed;
             state.completed = None;
-            state.error = Some(error);
             state.layout_status = RuntimeLayoutState::Failed;
             state.layout_completed = None;
-            state.layout_error = Some(layout_failure("cascade_failed", None, None));
+            state.layout_error = Some(layout_failure("cascade_failed", None, Some(error.clone())));
+            state.error = Some(error);
         }
     }
     drop(state);

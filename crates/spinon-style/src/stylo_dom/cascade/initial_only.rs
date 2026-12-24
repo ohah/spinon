@@ -1,0 +1,152 @@
+//! 지원하지 않는 속성을 초기값으로만 쓰는지 확인합니다.
+//!
+//! `font`와 `background` 같은 줄임 속성은 쓰지 않은 하위 속성까지 초기값으로 되돌립니다. `outline:none`처럼
+//! 기본 모양을 지우는 선언도 많습니다. 이런 선언은 화면을 바꾸지 않으므로 받습니다. `var()`를 넣은 값은
+//! 스타일을 계산해야 알 수 있어서, 계산한 값이 초기값과 다른 요소가 있을 때 거부합니다.
+
+use spinon_core::NodeId;
+use style::{
+    properties::{
+        ComputedValues, LonghandId, PropertyDeclaration, PropertyDeclarationBlock,
+        PropertyDeclarationId,
+    },
+    shared_lock::SharedRwLockReadGuard,
+    stylesheets::CssRule,
+};
+
+use super::CssCascadeError;
+use crate::{
+    stylesheet_registry::{CssOrigin, StylesheetRegistry},
+    stylo_dom::StyloDocumentView,
+};
+
+/// 짝이 되는 속성이 초기값이면 어떤 값이든 화면을 바꾸지 않는 속성입니다. 짝이 되는 속성은
+/// `outline-style`, `background-image`, `transform`, `animation-name`과 `transition`의 두 시간입니다. 이
+/// 속성에 다른 값을 쓰면 그 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다.
+const NO_EFFECT_ALONE: &[&str] = &[
+    "outline-color",
+    "outline-width",
+    "outline-offset",
+    "background-attachment",
+    "background-origin",
+    "background-position-x",
+    "background-position-y",
+    "background-repeat",
+    "background-size",
+    "transform-origin",
+    "animation-composition",
+    "animation-delay",
+    "animation-direction",
+    "animation-duration",
+    "animation-fill-mode",
+    "animation-iteration-count",
+    "animation-play-state",
+    "animation-timeline",
+    "animation-timing-function",
+    "transition-behavior",
+    "transition-property",
+    "transition-timing-function",
+];
+
+/// 지원하는 속성은 아니지만 초기값이면 받을 수 있는 선언인지 확인합니다.
+///
+/// 논리 속성은 이미 지원하는 물리 속성의 값을 바꾸므로 따로 다룹니다.
+pub(crate) fn may_be_initial(declaration: &PropertyDeclaration) -> bool {
+    matches!(declaration.id(), PropertyDeclarationId::Longhand(id) if !id.is_logical())
+}
+
+/// 계산한 값이 초기값이어야 하는 속성과 그 초기값입니다.
+pub(super) struct InitialOnly(Vec<(LonghandId, String)>);
+
+impl InitialOnly {
+    /// 작성자의 스타일에서 `allowed`에 없고 초기값이 아닐 수 있는 속성을 모읍니다.
+    pub(super) fn collect(
+        registry: &StylesheetRegistry,
+        view: &StyloDocumentView,
+        allowed: &[&str],
+        initial: &ComputedValues,
+        guard: &SharedRwLockReadGuard<'_>,
+    ) -> Self {
+        let mut found = Self(Vec::new());
+        let mut add = |block: &PropertyDeclarationBlock| {
+            for declaration in block.declarations() {
+                found.add(declaration, allowed, initial);
+            }
+        };
+        for (origin, sheet) in registry.iter_stylo_sheets() {
+            if origin == CssOrigin::Author {
+                let contents = sheet.0.contents.read_with(guard);
+                visit_rules(&contents.rules.read_with(guard).0, guard, &mut add);
+            }
+        }
+        let mut pending = vec![view.root_handle()];
+        while let Some(handle) = pending.pop() {
+            let element = view.element(handle);
+            let inline = element.and_then(|element| element.data().inline_style.as_ref());
+            if let Some(inline) = inline {
+                add(inline.read_with(guard));
+            }
+            let children = view.snapshot().children(handle).into_iter().flatten();
+            pending.extend(children.filter(|child| view.is_member(*child)));
+        }
+        found
+    }
+
+    fn add(
+        &mut self,
+        declaration: &PropertyDeclaration,
+        allowed: &[&str],
+        initial: &ComputedValues,
+    ) {
+        let PropertyDeclarationId::Longhand(id) = declaration.id() else {
+            return;
+        };
+        // `unset`과 `inherit`는 초기값인 부모와 자신의 값을 그대로 쓴다.
+        if allowed.contains(&id.name())
+            || NO_EFFECT_ALONE.contains(&id.name())
+            || !may_be_initial(declaration)
+            || declaration.get_css_wide_keyword().is_some()
+            || self.0.iter().any(|(known, _)| *known == id)
+        {
+            return;
+        }
+        let initial = initial.computed_value_to_string(PropertyDeclarationId::Longhand(id));
+        let mut value = String::new();
+        if declaration.to_css(&mut value).is_err() || value != initial {
+            self.0.push((id, initial));
+        }
+    }
+
+    pub(super) fn check(
+        &self,
+        computed: &ComputedValues,
+        node: NodeId,
+    ) -> Result<(), CssCascadeError> {
+        for (id, initial) in &self.0 {
+            let value = computed.computed_value_to_string(PropertyDeclarationId::Longhand(*id));
+            if value != *initial {
+                return Err(CssCascadeError::UnsupportedComputedProperty {
+                    node,
+                    property: id.name(),
+                    value,
+                });
+            }
+        }
+        Ok(())
+    }
+}
+
+fn visit_rules(
+    rules: &[CssRule],
+    guard: &SharedRwLockReadGuard<'_>,
+    add: &mut impl FnMut(&PropertyDeclarationBlock),
+) {
+    for rule in rules {
+        match rule {
+            CssRule::Style(rule) => add(rule.read_with(guard).block.read_with(guard)),
+            CssRule::Media(media) => visit_rules(&media.rules.read_with(guard).0, guard, add),
+            // 다른 규칙은 앞에서 거부한다.
+            _ => {}
+        }
+    }
+}

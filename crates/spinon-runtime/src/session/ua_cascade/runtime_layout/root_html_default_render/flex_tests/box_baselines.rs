@@ -47,7 +47,7 @@ fn sorted(mut values: Vec<f32>) -> Vec<f32> {
 }
 
 /// Ahem에 없는 한글은 기준 화면처럼 Noto Sans KR로 쓴다. 인라인 요소의 글자도 문단과 같은 글꼴을 쓴다.
-fn use_korean_fallback(input: &mut super::super::Input) {
+pub(super) fn use_korean_fallback(input: &mut super::super::Input) {
     for style in input.paragraph_styles.values_mut() {
         if style.font_family == "Ahem" {
             style.font_family = CARD_FONTS.into();

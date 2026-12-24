@@ -102,6 +102,8 @@ mod rounded_corners;
 mod shadows;
 #[path = "flex_tests/text_decorations.rs"]
 mod text_decorations;
+#[path = "flex_tests/text_transforms.rs"]
+mod text_transforms;
 #[path = "flex_tests/visibility.rs"]
 mod visibility;
 

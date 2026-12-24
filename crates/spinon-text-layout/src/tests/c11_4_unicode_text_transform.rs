@@ -152,15 +152,8 @@ fn c114_unicode_capitalize_does_not_reset_across_adjacent_direct_text_nodes() {
 }
 
 #[test]
-fn c114_unicode_capitalize_rejects_non_english_inline_and_unlisted_sources() {
+fn c114_unicode_capitalize_rejects_inline_and_unlisted_english_sources() {
     let mut engine = engine();
-    let mut other_language = paragraph("ßeta");
-    other_language.style.locale = Some("de".to_owned());
-    assert!(matches!(
-        engine.layout_paragraph(&other_language, 200.0),
-        Err(crate::TextLayoutError::UnsupportedTextTransformProfile(node)) if node == other_language.node
-    ));
-
     let mut preserved_white_space = paragraph("ßeta");
     preserved_white_space.style.white_space = WhiteSpaceMode::Pre;
     assert!(matches!(
@@ -176,14 +169,6 @@ fn c114_unicode_capitalize_rejects_non_english_inline_and_unlisted_sources() {
     assert!(matches!(
         engine.intrinsic_inline_sizes(&inline),
         Err(crate::TextLayoutError::UnsupportedTextTransformProfile(node)) if node == inline.node
-    ));
-
-    let mut non_ascii_uppercase = paragraph("éclair");
-    non_ascii_uppercase.style.text_transform = TextTransformMode::Uppercase;
-    assert!(matches!(
-        engine.layout_paragraph(&non_ascii_uppercase, 200.0),
-        Err(crate::TextLayoutError::UnsupportedTextTransformProfile(node))
-            if node == non_ascii_uppercase.node
     ));
 
     let unlisted = paragraph("ßeta!");

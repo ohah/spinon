@@ -55,7 +55,7 @@ s, strike, del { text-decoration: line-through; }
 code, kbd, pre, samp, tt { font-family: monospace; }
 pre { white-space: pre; }
 
-button { text-align: center; text-indent: 0; letter-spacing: normal; word-spacing: normal; }
+button { text-align: center; text-indent: 0; text-transform: none; letter-spacing: normal; word-spacing: normal; }
 
 [dir="ltr" i] { direction: ltr; }
 [dir="rtl" i] { direction: rtl; }

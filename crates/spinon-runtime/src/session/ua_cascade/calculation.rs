@@ -411,7 +411,13 @@ where
                 }
                 let cascade_started = Instant::now();
                 let (computed_root, view, reuse_stats) =
-                    compute_root(request, root, profile, &author_stylesheets)?;
+                    match compute_root(request, root, profile, &author_stylesheets) {
+                        Ok(computed) => computed,
+                        Err(RootFailure::Other(message)) => return Err(message),
+                        Err(RootFailure::UnsupportedStyle(message, failure)) => {
+                            return Ok(failed_calculation(message, failure));
+                        }
+                    };
                 cascade_duration_us =
                     cascade_duration_us.saturating_add(elapsed_microseconds(cascade_started));
                 cascade_recomputed_style_elements = cascade_recomputed_style_elements
@@ -494,21 +500,58 @@ fn first_node_past_layout_depth_limit(
 }
 
 fn tree_depth_failure(node: NodeId, depth: usize) -> RuntimeCalculation {
+    failed_calculation(
+        format!(
+            "레이아웃 트리 깊이 {depth}가 최대 {MAX_LAYOUT_TREE_DEPTH}를 초과했습니다 (노드 {node})"
+        ),
+        layout_failure("tree_depth_exceeded", Some(node.get()), None),
+    )
+}
+
+fn failed_calculation(message: String, failure: RuntimeLayoutFailure) -> RuntimeCalculation {
     RuntimeCalculation {
         roots: Vec::new().into(),
-        cascade_error: Some(format!(
-            "레이아웃 트리 깊이 {depth}가 최대 {MAX_LAYOUT_TREE_DEPTH}를 초과했습니다 (노드 {node})"
-        )),
+        cascade_error: Some(message),
         cascade_duration_us: 0,
         cascade_recomputed_style_elements: 0,
         cascade_reused_style_elements: 0,
         cascade_context_style_elements: 0,
-        layout: Err(layout_failure(
-            "tree_depth_exceeded",
-            Some(node.get()),
-            None,
-        )),
+        layout: Err(failure),
         layout_diagnostics: Vec::new(),
+    }
+}
+
+/// 문서의 스타일을 계산하지 못한 이유입니다.
+enum RootFailure {
+    /// 지원하지 않는 값을 쓴 요소와 속성을 알 수 있습니다.
+    UnsupportedStyle(String, RuntimeLayoutFailure),
+    Other(String),
+}
+
+impl From<String> for RootFailure {
+    fn from(message: String) -> Self {
+        Self::Other(message)
+    }
+}
+
+impl From<CssCascadeError> for RootFailure {
+    fn from(error: CssCascadeError) -> Self {
+        let message = error.to_string();
+        match error {
+            CssCascadeError::UnsupportedComputedProperty {
+                node,
+                property,
+                value,
+            } => Self::UnsupportedStyle(
+                message,
+                layout_failure(
+                    "unsupported_computed_value",
+                    Some(node.get()),
+                    Some(format!("{property}: {value}")),
+                ),
+            ),
+            _ => Self::Other(message),
+        }
     }
 }
 
@@ -594,7 +637,7 @@ fn compute_root(
         StyloDocumentView,
         RuntimeCascadeReuseStats,
     ),
-    String,
+    RootFailure,
 > {
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let c11_4_auto_minmax_span_overflow_root = calculation_profile
@@ -732,7 +775,7 @@ fn compute_root(
                 &previous.styles,
                 &dirty_root_ids,
             )
-            .map_err(|error| error.to_string())?
+            .map_err(RootFailure::from)?
         } else {
             None
         }
@@ -955,7 +998,7 @@ fn compute_root(
                 )
             }
         }
-        .map_err(|error: CssCascadeError| error.to_string())?;
+        .map_err(RootFailure::from)?;
         let full_count = styles.elements.len() as u64;
         (
             styles,
@@ -976,7 +1019,9 @@ fn compute_root(
         || styles.render_tree_revision.get() != request.key.render_tree_revision
         || styles.style_revision != request.key.style_revision
     {
-        return Err("Stylo 결과 revision이 요청 key와 다릅니다".to_owned());
+        return Err("Stylo 결과 revision이 요청 key와 다릅니다"
+            .to_owned()
+            .into());
     }
     Ok((
         RuntimeUaCascadeRoot {

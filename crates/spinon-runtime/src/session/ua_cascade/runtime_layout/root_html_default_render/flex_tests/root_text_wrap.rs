@@ -72,13 +72,13 @@ fn text_wrap_accepts_the_legacy_name_and_rejects_line_break() {
     for value in ["strict", "loose", "anywhere"] {
         let style = format!("line-break:{value}");
         let rule = format!(".text {{ {style}; ");
-        for (from, to, code) in [
-            (CHANGE.0, &style, "unsupported_inline_property"),
-            (".text { ", &rule, "cascade_failed"),
-        ] {
+        for (from, to) in [(CHANGE.0, &style), (".text { ", &rule)] {
             let layout = render(from, to);
             assert_eq!(layout.state, crate::RuntimeLayoutState::Failed, "{to}");
-            assert_eq!(layout.error.unwrap().code, code, "{to}");
+            let error = layout.error.unwrap();
+            assert_eq!(error.code, "unsupported_computed_value", "{to}");
+            assert!(error.node_id.is_some(), "{to}");
+            assert_eq!(error.property, Some(format!("line-break: {value}")));
         }
     }
 }

@@ -22,7 +22,7 @@
 - visible namespace는 HTML만 허용한다. visible `display:block` element는 기존 Block/paint profile을 사용한다. `display:none` subtree는 layout/paint에서 제외한다. 쓸 수 있는 요소와 기본 스타일은 [요소의 기본 스타일](#요소의-기본-스타일)에서 정한다.
 - block-owned direct text와 nested inline run은 실제 HostDocument source order, UTF-16 source ranges, computed style, Taffy available width, Parley shaping과 glyph raster snapshot을 따른다.
 - computed `font-family`, positive `font-size`, numeric `font-weight`, `font-style: normal|italic|oblique`, `line-height: normal|<positive px>`를 사용한다. `normal` line height는 선택된 font metrics를 사용한다. 글줄은 화면의 배율에 맞춰 [기기의 픽셀](0070-c15-1-inline-text-layout.md#줄이-놓이는-자리)에 놓는다.
-- paragraph flow subset은 [`white-space`·`word-break`·`overflow-wrap`](#줄바꿈), `direction: ltr|rtl`, `line-break:auto`, [`text-align`](#글자-정렬), `text-transform:none`, `writing-mode:horizontal-tb`, [`letter-spacing`·`word-spacing`·`text-indent`](#글자-간격과-들여쓰기)다.
+- paragraph flow subset은 [`white-space`·`word-break`·`overflow-wrap`](#줄바꿈), `direction: ltr|rtl`, `line-break:auto`, [`text-align`](#글자-정렬), [`text-transform`](#줄임-속성과-초기값), `writing-mode:horizontal-tb`, [`letter-spacing`·`word-spacing`·`text-indent`](#글자-간격과-들여쓰기)다.
 - text color는 gamut mapping 후 encoded 8-bit sRGB에 정확히 놓여야 한다. display, text style/color, layout frame, font lookup, glyph raster, source mapping 또는 revision 검증이 실패하면 부분 render scene을 게시하지 않는다.
 
 ### 요소의 기본 스타일
@@ -52,6 +52,24 @@ walk(step);</code></pre>
 - 글자 크기는 유효 숫자 10비트로 줄어든다. 19.2px는 19.1875px가 되고 차이는 0.05%를 넘지 않는다. `font-size:large`처럼 이름으로 정한 크기에 비율을 곱한 뒤 `monospace`로 바꾸면 Chrome보다 크게 보인다.
 
 [요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
+
+### 줄임 속성과 초기값
+
+`font`와 `background`는 쓰지 않은 하위 속성까지 초기값으로 되돌린다. 지원하지 않는 속성도 초기값으로만 쓰면 화면을 바꾸지 않으므로 받는다. 스타일시트와 `style` 속성에 같은 규칙을 쓴다.
+
+```html
+<style>
+  body { font: 16px/1.5 sans-serif; background: var(--page, #edf2f7); }
+  h2 { font: 600 13px/20px sans-serif; text-transform: uppercase; }
+  button { border: 0; outline: none; transition: none; font: inherit; }
+</style>
+```
+
+- 값이 초기값인지는 스타일을 계산한 뒤에 확인한다. 초기값이 아니면 `unsupported_computed_value`와 함께 요소의 번호와 `opacity: 0.5` 같은 속성과 값을 알려 준다. 그리지 않는 `display:none` 요소는 확인하지 않는다.
+- `content`가 있는 `::before`와 `::after`, `::marker`, `::first-letter`는 거부한다. `margin-inline` 같은 논리 속성도 아직 받지 않는다.
+- `text-transform`은 `none`, `uppercase`, `lowercase`, `capitalize`를 받는다. 요소마다 다르게 쓸 수 있고 화면에 그리는 글자만 바뀐다. 목록의 표시와 버튼은 바깥의 값을 이어받지 않는다. 문서의 언어에 따라 달라지는 규칙은 적용하지 않는다.
+
+[문단 834개](evidence/root-html-font-shorthand/README.md)의 글을 Chrome과 비교했고, 선언 30묶음을 받거나 거부하는지 확인했다.
 
 ### 목록
 

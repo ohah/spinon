@@ -195,7 +195,7 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
     }
     push_suppressed_sources(&mut result, &pending_spaces);
 
-    if input.style.text_transform != crate::TextTransformMode::None {
+    if text_transform::is_needed(input) {
         text_transform::apply(input, &mut result)?;
     }
 
@@ -217,7 +217,6 @@ fn supports_ascii_hyphen_digit_breaks(input: &ParagraphInput, text: &str) -> boo
         && input.style.word_break == crate::WordBreakMode::Normal
         && input.style.hyphens != Some(HyphensMode::Auto)
         && input.style.overflow_wrap == crate::OverflowWrapMode::Normal
-        && input.style.text_transform == crate::TextTransformMode::None
         && input.style.direction == crate::TextDirection::Ltr
         && input.style.writing_mode == spinon_core::WritingMode::HorizontalTb
         && input.sources.len() == 1
@@ -275,7 +274,17 @@ fn add_ascii_hyphen_digit_break_markers(
 }
 
 fn supports_text_transform_profile(input: &ParagraphInput, characters: &[SourceCharacter]) -> bool {
-    if input.style.text_transform == crate::TextTransformMode::None {
+    use crate::TextTransformMode;
+
+    let is_fixture = match input.style.text_transform {
+        TextTransformMode::FullWidth | TextTransformMode::FullSizeKana => true,
+        TextTransformMode::Capitalize => {
+            cfg!(feature = "c11-4-text-transform-unicode-fixture-test")
+                && input.style.locale.as_deref() == Some("en")
+        }
+        _ => false,
+    };
+    if !is_fixture {
         return true;
     }
     if !input.inline_styles.is_empty()
@@ -288,19 +297,17 @@ fn supports_text_transform_profile(input: &ParagraphInput, characters: &[SourceC
     }
 
     match input.style.text_transform {
-        crate::TextTransformMode::None => true,
-        crate::TextTransformMode::Uppercase | crate::TextTransformMode::Lowercase => {
-            characters.iter().all(|source| source.character.is_ascii())
+        TextTransformMode::None | TextTransformMode::Uppercase | TextTransformMode::Lowercase => {
+            true
         }
-        crate::TextTransformMode::Capitalize => {
+        TextTransformMode::Capitalize => {
             let ascii_words = characters
                 .iter()
                 .all(|source| source.character.is_ascii_alphabetic() || source.character == ' ');
             #[cfg(feature = "c11-4-text-transform-unicode-fixture-test")]
             {
                 ascii_words
-                    || (input.style.locale.as_deref() == Some("en")
-                        && input.style.white_space == WhiteSpaceMode::Normal
+                    || (input.style.white_space == WhiteSpaceMode::Normal
                         && supports_unicode_capitalize_source(input))
             }
             #[cfg(not(feature = "c11-4-text-transform-unicode-fixture-test"))]

@@ -1,12 +1,14 @@
 use cssparser::{Parser, Token};
 use style::{
-    properties::{PropertyDeclaration, PropertyDeclarationId},
+    properties::{PropertyDeclaration, PropertyDeclarationBlock, PropertyDeclarationId},
+    selector_parser::PseudoElement,
     shared_lock::SharedRwLockReadGuard,
-    stylesheets::CssRule,
+    stylesheets::{CssRule, StyleRule},
 };
 use style_traits::ToCss;
 
 use super::{CssOrigin, StylesheetRegistry};
+use crate::stylo_dom::may_be_initial;
 
 #[cfg(test)]
 mod tests;
@@ -21,8 +23,8 @@ struct AuthorFeaturePolicy {
     allow_background_color: bool,
     allow_property_registration: bool,
     allow_border_image_initial_resets: bool,
-    allow_border_color_currentcolor_resets: bool,
-    allow_background_shorthand_initial_resets: bool,
+    /// 목록에 없는 속성도 받습니다. 값이 초기값인지는 스타일을 계산한 뒤에 확인합니다.
+    allow_initial_values: bool,
     allow_visibility_collapse: bool,
     allow_visibility_variables: bool,
 }
@@ -119,8 +121,7 @@ pub(super) fn first_unsupported_author_feature_with_media(
             allow_background_color: false,
             allow_property_registration: false,
             allow_border_image_initial_resets: false,
-            allow_border_color_currentcolor_resets: false,
-            allow_background_shorthand_initial_resets: false,
+            allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
         },
@@ -143,8 +144,7 @@ pub(super) fn first_unsupported_runtime_author_feature_with_media(
             allow_background_color: false,
             allow_property_registration: false,
             allow_border_image_initial_resets: true,
-            allow_border_color_currentcolor_resets: false,
-            allow_background_shorthand_initial_resets: false,
+            allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
         },
@@ -167,8 +167,7 @@ pub(super) fn first_unsupported_runtime_root_html_text_paint_author_feature_with
             allow_background_color: false,
             allow_property_registration: false,
             allow_border_image_initial_resets: true,
-            allow_border_color_currentcolor_resets: true,
-            allow_background_shorthand_initial_resets: true,
+            allow_initial_values: true,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
         },
@@ -362,8 +361,7 @@ pub(super) fn first_unsupported_runtime_author_feature(
             allow_background_color,
             allow_property_registration: false,
             allow_border_image_initial_resets: true,
-            allow_border_color_currentcolor_resets: false,
-            allow_background_shorthand_initial_resets: false,
+            allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
         },
@@ -387,8 +385,7 @@ pub(super) fn first_unsupported_runtime_hyphens_author_feature(
             allow_background_color: false,
             allow_property_registration: false,
             allow_border_image_initial_resets: true,
-            allow_border_color_currentcolor_resets: false,
-            allow_background_shorthand_initial_resets: false,
+            allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
         },
@@ -412,8 +409,7 @@ pub(super) fn first_unsupported_runtime_registered_properties_author_feature(
             allow_background_color,
             allow_property_registration: true,
             allow_border_image_initial_resets: true,
-            allow_border_color_currentcolor_resets: false,
-            allow_background_shorthand_initial_resets: false,
+            allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
         },
@@ -438,8 +434,7 @@ pub(super) fn first_unsupported_runtime_layered_registered_properties_author_fea
             allow_background_color,
             allow_property_registration: true,
             allow_border_image_initial_resets: true,
-            allow_border_color_currentcolor_resets: false,
-            allow_background_shorthand_initial_resets: false,
+            allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables,
         },
@@ -464,8 +459,7 @@ fn first_unsupported_author_feature_with_layer_rules(
             allow_background_color: false,
             allow_property_registration: false,
             allow_border_image_initial_resets: false,
-            allow_border_color_currentcolor_resets: false,
-            allow_background_shorthand_initial_resets: false,
+            allow_initial_values: false,
             allow_visibility_collapse,
             allow_visibility_variables: false,
         },
@@ -764,6 +758,11 @@ fn unsupported_rule_feature(
                 return Some("중첩 CSS 규칙".to_owned());
             }
             let block = rule.block.read_with(guard);
+            if policy.allow_initial_values
+                && let Some(name) = unsupported_pseudo_element(rule, block)
+            {
+                return Some(format!("지원하지 않는 가상 요소 {name}"));
+            }
             for declaration in block.declarations() {
                 let property = declaration.id();
                 let name = match property {
@@ -792,10 +791,7 @@ fn unsupported_rule_feature(
                 if !(allowed
                     || (policy.allow_border_image_initial_resets
                         && is_border_image_initial(declaration, &name))
-                    || (policy.allow_border_color_currentcolor_resets
-                        && is_border_color_currentcolor_reset(declaration, &name))
-                    || (policy.allow_background_shorthand_initial_resets
-                        && is_background_shorthand_initial_reset(declaration, &name)))
+                    || (policy.allow_initial_values && may_be_initial(declaration)))
                     || unsupported_visibility_value
                 {
                     if unsupported_visibility_value {
@@ -811,6 +807,31 @@ fn unsupported_rule_feature(
     }
 }
 
+/// 그리지 못하는 가상 요소를 꾸미는 규칙이면 그 이름을 돌려줍니다.
+///
+/// `::before`와 `::after`는 `content`가 있을 때만 상자를 만듭니다. `::selection`이나 입력란의 가상 요소는
+/// 나타날 화면이 없으므로 결과를 바꾸지 않습니다.
+fn unsupported_pseudo_element(
+    rule: &StyleRule,
+    block: &PropertyDeclarationBlock,
+) -> Option<String> {
+    let makes_box = block.declarations().iter().any(|declaration| {
+        let mut value = String::new();
+        declaration.id().name() == "content"
+            && declaration.get_css_wide_keyword().is_none()
+            && (declaration.to_css(&mut value).is_err()
+                || !matches!(value.as_str(), "none" | "normal"))
+    });
+    let selectors = rule.selectors.slice().iter();
+    let unsupported = selectors.filter_map(|selector| selector.pseudo_element());
+    let mut unsupported = unsupported.filter(|pseudo| match pseudo {
+        PseudoElement::Before | PseudoElement::After => makes_box,
+        PseudoElement::Marker | PseudoElement::FirstLetter => !block.is_empty(),
+        _ => false,
+    });
+    unsupported.next().map(cssparser::ToCss::to_css_string)
+}
+
 pub(crate) fn is_border_image_initial(declaration: &PropertyDeclaration, name: &str) -> bool {
     let initial = match name {
         "border-image-outset" => "0",
@@ -823,35 +844,6 @@ pub(crate) fn is_border_image_initial(declaration: &PropertyDeclaration, name: &
     let mut serialized = String::new();
     declaration.to_css(&mut serialized).unwrap();
     serialized == initial
-}
-
-fn is_border_color_currentcolor_reset(declaration: &PropertyDeclaration, name: &str) -> bool {
-    if !matches!(
-        name,
-        "border-top-color" | "border-right-color" | "border-bottom-color" | "border-left-color"
-    ) {
-        return false;
-    }
-    let mut serialized = String::new();
-    declaration.to_css(&mut serialized).unwrap();
-    serialized.trim().eq_ignore_ascii_case("currentcolor")
-}
-
-fn is_background_shorthand_initial_reset(declaration: &PropertyDeclaration, name: &str) -> bool {
-    let initial = match name {
-        "background-attachment" => "scroll",
-        "background-clip" => "border-box",
-        "background-image" => "none",
-        "background-origin" => "padding-box",
-        "background-position-x" | "background-position-y" => "0%",
-        "background-repeat" => "repeat",
-        "background-repeat-x" | "background-repeat-y" => "repeat",
-        "background-size" => "auto",
-        _ => return false,
-    };
-    let mut serialized = String::new();
-    declaration.to_css(&mut serialized).unwrap();
-    serialized.trim().eq_ignore_ascii_case(initial)
 }
 
 fn supported_media_query_surface(source: &str) -> bool {

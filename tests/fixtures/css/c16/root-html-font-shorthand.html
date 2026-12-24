@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    :root { --card: #ffffff; --accent: #c9507a; }
+    body { width:328px; margin:0; padding:16px; color:#142a46; background:#edf2f7; font:16px/1.5 sans-serif; }
+    h1, h2, p { margin:0; }
+    h1 { font:bold 28px/1.3 sans-serif; text-transform:capitalize; }
+    h2 { font:600 13px/20px sans-serif; letter-spacing:1px; text-transform:uppercase; color:var(--accent); }
+    article { margin:12px 0; padding:12px 16px; border:0; border-radius:16px; outline:0; background:var(--card); transition:none; }
+    .code { font:italic 15px/24px sans-serif; text-transform:lowercase; }
+    span { text-transform:uppercase; }
+    b { text-transform:none; }
+    button { display:block; padding:8px 16px; border:0; border-radius:10px; outline:none; background:#244878 none; color:#ffffff; font:inherit; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <h1>lake side walk</h1>
+  <h2>Opening hours</h2>
+  <article id="notice" style="background:var(--card) none">
+    <p>Entry is <span>free on <b>Mondays</b> only</span>.</p>
+    <p class="code">Code LAKE-2026</p>
+    <p>문의는 <span>info</span> 창구에서 받습니다.</p>
+  </article>
+  <button>Get a ticket</button>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

@@ -13,6 +13,7 @@ use super::super::{
     device::{
         LayoutThreadState, acquire_stylo_preferences, initialize_stylo_preferences, make_device,
     },
+    initial_only::InitialOnly,
     margin::FLEX_MARGIN_AUTHOR_PROPERTIES,
     runtime_grid::{
         runtime_block_flex_grid_author_properties,
@@ -496,6 +497,15 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
     }
     let guards = StylesheetGuards::same(&guard);
     stylist.flush(&guards);
+    let initial_only = (profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1).then(|| {
+        InitialOnly::collect(
+            &registry,
+            view,
+            RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES,
+            stylist.device().default_computed_values(),
+            &guard,
+        )
+    });
 
     let _layout_state = LayoutThreadState::enter();
     let mut reuse_stats = RuntimeCascadeReuseStats::default();
@@ -653,6 +663,9 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                             .properties
                             .get("display")
                             .is_some_and(|value| value == "none");
+                    if !subtree_hidden && let Some(initial_only) = &initial_only {
+                        initial_only.check(&computed, node_id)?;
+                    }
                     elements.push(output);
                     reuse_stats.recomputed_style_elements += 1;
                 }

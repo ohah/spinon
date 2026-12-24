@@ -9,6 +9,7 @@ use crate::{StylesheetRegistryError, StylesheetSource};
 use super::StyloDocumentView;
 mod device;
 mod incremental;
+mod initial_only;
 mod margin;
 mod page_background;
 mod runtime_block_display;
@@ -23,6 +24,7 @@ mod snapshot;
 mod ua_baseline;
 
 pub(crate) use device::{acquire_standard_stylo_preferences, initialize_stylo_preferences};
+pub(crate) use initial_only::may_be_initial;
 
 pub use incremental::{
     RuntimeCascadeReuseStats, compute_runtime_incremental_cascade_with_stylesheets,
@@ -330,6 +332,12 @@ pub enum CssCascadeError {
         property: &'static str,
         value: String,
     },
+    /// 지원하지 않는 속성의 계산한 값이 초기값과 다릅니다.
+    UnsupportedComputedProperty {
+        node: NodeId,
+        property: &'static str,
+        value: String,
+    },
     /// C11.4에서 제한된 typed snapshot으로 변환할 수 없는 computed `writing-mode`입니다.
     UnsupportedComputedWritingMode {
         node: NodeId,
@@ -489,6 +497,14 @@ impl fmt::Display for CssCascadeError {
             } => write!(
                 formatter,
                 "노드 {node}의 Grid 속성 {property} 값 {value:?}를 현재 explicit-track profile로 표현할 수 없습니다"
+            ),
+            Self::UnsupportedComputedProperty {
+                node,
+                property,
+                value,
+            } => write!(
+                formatter,
+                "노드 {node}의 {property} 값 {value:?}를 지원하지 않습니다"
             ),
             Self::UnsupportedComputedWritingMode { node, value } => write!(
                 formatter,

@@ -34,6 +34,7 @@ fn styled(parts: &[&str], family: &str, direction: TextDirection) -> ParagraphIn
             font_style: FontStyleMode::Normal,
             letter_spacing: 0.0,
             word_spacing: 0.0,
+            text_transform: Default::default(),
         };
         input.inline_run_styles.insert(owner, style);
     }

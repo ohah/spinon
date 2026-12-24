@@ -1,6 +1,15 @@
 use std::{collections::BTreeMap, ops::Range};
 
-use crate::{ParagraphInput, TextLayoutError, TextTransformMode};
+use icu_casemap::{CaseMapper, options::TitlecaseOptions};
+use icu_locale_core::LanguageIdentifier;
+use icu_properties::{
+    CodePointMapData, CodePointSetData,
+    props::{Cased, GeneralCategory, GeneralCategoryGroup},
+};
+use icu_segmenter::{WordSegmenter, options::WordBreakInvariantOptions};
+use spinon_core::NodeId;
+
+use crate::{ParagraphInput, TextLayoutError, TextSourceRange, TextTransformMode};
 
 use super::NormalizedText;
 
@@ -14,66 +23,184 @@ struct CharacterOutput {
     output_utf8: Vec<Range<usize>>,
 }
 
+/// 문단이나 그 안의 요소가 글자를 바꾸는지 확인합니다.
+pub(super) fn is_needed(input: &ParagraphInput) -> bool {
+    let inlines = input.inline_run_styles.values();
+    let mut modes = inlines
+        .map(|style| style.text_transform)
+        .chain([input.style.text_transform]);
+    modes.any(|mode| mode != TextTransformMode::None)
+}
+
 pub(super) fn apply(
     input: &ParagraphInput,
     normalized: &mut NormalizedText,
 ) -> Result<(), TextLayoutError> {
-    let replacements = replacements(input, &normalized.text);
+    let replacements = fixture_replacements(input, &normalized.text)
+        .unwrap_or_else(|| case_replacements(input, normalized));
     if replacements.is_empty() {
         return Ok(());
     }
     apply_replacements(input, normalized, replacements)
 }
 
-fn replacements(_input: &ParagraphInput, text: &str) -> Vec<Replacement> {
-    match _input.style.text_transform {
-        TextTransformMode::None => Vec::new(),
-        TextTransformMode::Uppercase => text
-            .char_indices()
-            .filter_map(|(start, character)| {
-                let transformed = character.to_ascii_uppercase();
-                (transformed != character).then(|| Replacement {
-                    source_utf8: start..start + character.len_utf8(),
-                    text: transformed.to_string(),
-                })
-            })
-            .collect(),
-        TextTransformMode::Lowercase => text
-            .char_indices()
-            .filter_map(|(start, character)| {
-                let transformed = character.to_ascii_lowercase();
-                (transformed != character).then(|| Replacement {
-                    source_utf8: start..start + character.len_utf8(),
-                    text: transformed.to_string(),
-                })
-            })
-            .collect(),
-        TextTransformMode::Capitalize => {
-            #[cfg(feature = "c11-4-text-transform-unicode-fixture-test")]
-            if _input.style.locale.as_deref() == Some("en") {
-                return unicode_capitalize_replacements(text);
-            }
-            ascii_capitalize_replacements(text)
+/// 고정 장면에서만 쓰는 변환입니다.
+fn fixture_replacements(input: &ParagraphInput, text: &str) -> Option<Vec<Replacement>> {
+    #[cfg(feature = "c11-4-text-transform-unicode-fixture-test")]
+    match input.style.text_transform {
+        TextTransformMode::Capitalize if input.style.locale.as_deref() == Some("en") => {
+            return Some(unicode_capitalize_replacements(text));
         }
-        TextTransformMode::FullWidth => {
-            #[cfg(feature = "c11-4-text-transform-unicode-fixture-test")]
-            {
-                full_width_replacements(text)
-            }
-            #[cfg(not(feature = "c11-4-text-transform-unicode-fixture-test"))]
-            {
-                Vec::new()
-            }
+        TextTransformMode::FullWidth => return Some(full_width_replacements(text)),
+        TextTransformMode::FullSizeKana => return Some(full_size_kana_replacements(text)),
+        _ => {}
+    }
+    let _ = (input, text);
+    None
+}
+
+/// 텍스트 노드마다 가장 안쪽 요소의 `text-transform`으로 대문자나 소문자를 고릅니다.
+fn case_replacements(input: &ParagraphInput, normalized: &NormalizedText) -> Vec<Replacement> {
+    let mut replacements = Vec::new();
+    let mut previous = ' ';
+    for (range, source) in text_nodes(&normalized.sources) {
+        let text = &normalized.text[range.clone()];
+        let outputs = match transform_of(input, &source.inline_ancestors) {
+            TextTransformMode::Uppercase => uppercase(text),
+            TextTransformMode::Lowercase => lowercase(text),
+            TextTransformMode::Capitalize => capitalize(text, previous),
+            _ => Vec::new(),
+        };
+        replacements.extend(outputs.into_iter().map(|mut output| {
+            output.source_utf8.start += range.start;
+            output.source_utf8.end += range.start;
+            output
+        }));
+        previous = text.chars().next_back().unwrap_or(previous);
+    }
+    replacements
+}
+
+fn transform_of(input: &ParagraphInput, owners: &[NodeId]) -> TextTransformMode {
+    let mut styles = owners
+        .iter()
+        .rev()
+        .filter_map(|owner| input.inline_run_styles.get(owner));
+    styles
+        .next()
+        .map_or(input.style.text_transform, |style| style.text_transform)
+}
+
+/// 문단의 글자를 텍스트 노드마다 나눕니다. 두 노드가 함께 만든 공백은 앞의 노드에 넣습니다.
+fn text_nodes(sources: &[TextSourceRange]) -> Vec<(Range<usize>, &TextSourceRange)> {
+    let mut nodes = Vec::<(Range<usize>, &TextSourceRange)>::new();
+    for source in sources {
+        let covered = nodes.last().map_or(0, |(range, _)| range.end);
+        let (start, end) = (source.paragraph_utf8.start, source.paragraph_utf8.end);
+        if end <= covered || start >= end {
+            continue;
         }
-        TextTransformMode::FullSizeKana => {
-            #[cfg(feature = "c11-4-text-transform-unicode-fixture-test")]
-            {
-                full_size_kana_replacements(text)
+        match nodes.last_mut() {
+            Some((range, first)) if first.node == source.node => range.end = end,
+            _ => nodes.push((start.max(covered)..end, source)),
+        }
+    }
+    nodes
+}
+
+/// 바뀐 글자만 모읍니다.
+fn replacement(start: usize, character: char, text: String) -> Option<Replacement> {
+    let is_same = text.chars().eq([character]);
+    (!is_same).then(|| Replacement {
+        source_utf8: start..start + character.len_utf8(),
+        text,
+    })
+}
+
+fn uppercase(text: &str) -> Vec<Replacement> {
+    text.char_indices()
+        .filter_map(|(start, character)| {
+            replacement(start, character, character.to_uppercase().collect())
+        })
+        .collect()
+}
+
+fn lowercase(text: &str) -> Vec<Replacement> {
+    // 그리스 문자 시그마는 낱말의 끝에서 모양이 다르므로 글 전체를 바꾼 결과에서 읽는다.
+    let lowered = text.to_lowercase();
+    let mut offset = 0;
+    text.char_indices()
+        .filter_map(|(start, character)| {
+            let length: usize = match character {
+                'Σ' => 'σ'.len_utf8(),
+                _ => character.to_lowercase().map(char::len_utf8).sum(),
+            };
+            let output = lowered[offset..offset + length].to_owned();
+            offset += length;
+            replacement(start, character, output)
+        })
+        .collect()
+}
+
+/// 낱말의 첫 글자를 대문자로 바꿉니다. `previous`는 앞의 텍스트 노드가 끝난 글자이고, 이 글자에 이어지는
+/// 첫 낱말은 바꾸지 않습니다.
+///
+/// Chrome처럼 UAX #29로 낱말을 나누되, 글자 사이의 마침표와 쌍점, 한글과 다른 글자의 사이에서도 나눕니다.
+/// 낱말의 앞에 있는 부호는 건너뛰고, 숫자나 기호로 시작하는 낱말은 바꾸지 않습니다.
+fn capitalize(text: &str, previous: char) -> Vec<Replacement> {
+    let previous = CodePointMapData::<GeneralCategory>::new().get(previous);
+    let continues_word = GeneralCategoryGroup::Letter.contains(previous);
+    let before = if continues_word { 'a' } else { ' ' };
+    let characters = text.chars().map(|character| match character {
+        '\u{a0}' => ' ',
+        // 쉼표는 숫자만 잇는다.
+        '.' | ':' => ',',
+        // 한자는 이웃한 글자와 한 낱말이 되지 않는다.
+        '가'..='힣' => '一',
+        // 띄어 쓰지 않는 태국, 라오스, 미얀마, 크메르 문자는 이웃한 글자와 이어진다.
+        '\u{e00}'..='\u{eff}' | '\u{1000}'..='\u{109f}' | '\u{1780}'..='\u{17ff}'
+            if character.is_alphabetic() =>
+        {
+            'a'
+        }
+        _ => character,
+    });
+    let word_text: String = [before].into_iter().chain(characters).collect();
+    let segmenter =
+        WordSegmenter::new_for_non_complex_scripts(WordBreakInvariantOptions::default());
+    let starts: Vec<_> = segmenter.segment_str(&word_text).collect();
+    let mapper = CaseMapper::new();
+    let mut words = word_text.char_indices().skip(1);
+    let mut is_word_start = false;
+    text.char_indices()
+        .filter_map(|(start, character)| {
+            let (position, _) = words.next()?;
+            is_word_start |= starts.binary_search(&position).is_ok();
+            if !is_word_start || !can_start_word(character) {
+                return None;
             }
-            #[cfg(not(feature = "c11-4-text-transform-unicode-fixture-test"))]
-            {
-                Vec::new()
-            }
+            is_word_start = false;
+            let word_start = character.to_string();
+            let title = mapper.titlecase_segment_with_only_case_data_to_string(
+                &word_start,
+                &LanguageIdentifier::UNKNOWN,
+                TitlecaseOptions::default(),
+            );
+            replacement(start, character, title.into_owned())
+        })
+        .collect()
+}
+
+/// 글자와 숫자, 기호입니다. 다른 글자를 꾸미는 문자는 대소문자가 있을 때만 셉니다.
+fn can_start_word(character: char) -> bool {
+    match CodePointMapData::<GeneralCategory>::new().get(character) {
+        GeneralCategory::ModifierLetter => CodePointSetData::new::<Cased>().contains(character),
+        category => {
+            let groups = GeneralCategoryGroup::Letter
+                .union(GeneralCategoryGroup::Number)
+                .union(GeneralCategoryGroup::Symbol)
+                .union(GeneralCategoryGroup::PrivateUse);
+            groups.contains(category)
         }
     }
 }
@@ -179,34 +306,10 @@ fn full_size_kana_replacements(text: &str) -> Vec<Replacement> {
         .collect()
 }
 
-fn ascii_capitalize_replacements(text: &str) -> Vec<Replacement> {
-    let mut replacements = Vec::new();
-    let mut at_word_start = true;
-    for (start, character) in text.char_indices() {
-        if character == ' ' {
-            at_word_start = true;
-            continue;
-        }
-        if at_word_start {
-            let transformed = character.to_ascii_uppercase();
-            if transformed != character {
-                replacements.push(Replacement {
-                    source_utf8: start..start + character.len_utf8(),
-                    text: transformed.to_string(),
-                });
-            }
-        }
-        at_word_start = false;
-    }
-    replacements
-}
-
 #[cfg(feature = "c11-4-text-transform-unicode-fixture-test")]
 fn unicode_capitalize_replacements(text: &str) -> Vec<Replacement> {
-    use icu_casemap::{TitlecaseMapper, options::TitlecaseOptions};
+    use icu_casemap::TitlecaseMapper;
     use icu_locale_core::langid;
-    use icu_properties::{CodePointMapData, CodePointSetData, props::GeneralCategory};
-    use icu_segmenter::{WordSegmenter, options::WordBreakInvariantOptions};
 
     let segmenter =
         WordSegmenter::new_for_non_complex_scripts(WordBreakInvariantOptions::default());
@@ -250,8 +353,6 @@ fn unicode_capitalize_replacements(text: &str) -> Vec<Replacement> {
 
 #[cfg(feature = "c11-4-text-transform-unicode-fixture-test")]
 fn is_typographic_letter_unit(category: icu_properties::props::GeneralCategory) -> bool {
-    use icu_properties::props::GeneralCategory;
-
     matches!(
         category,
         GeneralCategory::UppercaseLetter
@@ -323,10 +424,12 @@ fn apply_replacements(
             continue;
         }
 
-        for output in character_outputs.iter().filter(|output| {
-            source.paragraph_utf8.start < output.source_utf8.end
-                && output.source_utf8.start < source.paragraph_utf8.end
-        }) {
+        let first = character_outputs
+            .partition_point(|output| output.source_utf8.end <= source.paragraph_utf8.start);
+        for output in character_outputs[first..]
+            .iter()
+            .take_while(|output| output.source_utf8.start < source.paragraph_utf8.end)
+        {
             for output_range in &output.output_utf8 {
                 let mut mapped = source.clone();
                 mapped.paragraph_utf8 = output_range.clone();

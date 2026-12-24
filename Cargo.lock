@@ -1883,6 +1883,7 @@ dependencies = [
  "icu_segmenter",
  "linebender_resource_handle",
  "parley",
+ "serde_json",
  "spinon-core",
  "swash",
 ]
