@@ -186,6 +186,7 @@ fn paragraph(
             word_break: WordBreakMode::Normal,
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     }

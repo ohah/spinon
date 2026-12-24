@@ -168,6 +168,11 @@ pub(super) fn baseline_paths(
     tree: &CalcLayoutTree,
 ) -> Vec<bool> {
     let mut needed = vec![false; input.nodes.len()];
+    for text in input.text_paragraphs.values() {
+        for id in text.boxes() {
+            needed[index[&id]] = true;
+        }
+    }
     for parent in postorder.iter().rev() {
         let node = &input.nodes[index[parent]];
         let row = node.style.display == LayoutDisplay::Flex

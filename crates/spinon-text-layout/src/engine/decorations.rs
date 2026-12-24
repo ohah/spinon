@@ -43,6 +43,9 @@ pub struct ParagraphDecorations<'a, C> {
     pub blocks: &'a [TextDecoration<C>],
     /// 문단 안의 요소가 긋는 선
     pub inlines: &'a BTreeMap<NodeId, TextDecoration<C>>,
+    /// `runs`의 글자마다, 그릴 때 배치한 자리에서 아래로 옮기는 거리(CSS px). 밑줄은 배치한 기준선에서, 나머지
+    /// 선은 그린 기준선에서 잽니다.
+    pub glyph_shifts: &'a [Vec<f32>],
 }
 
 /// 글자에 그은 선의 한 조각입니다.
@@ -254,7 +257,9 @@ impl TextLayoutEngine {
             }
             // 글자를 그리는 기준선은 픽셀에 맞춰져 있다. 선의 자리도 이 기준선에서 잰다.
             let exact_baseline = to_pixels(run.baseline, offset[1]);
-            let baseline = snap(exact_baseline);
+            let (run_index, glyph_index) = item.first_glyph;
+            let shift = decorations.glyph_shifts[run_index][glyph_index];
+            let baseline = snap(exact_baseline + f64::from(shift) * scale);
             let span = Span {
                 left: to_pixels(item.x, offset[0]),
                 right: to_pixels(item.x + item.width, offset[0]),

@@ -33,6 +33,7 @@ fn paragraph(text: &str) -> ParagraphInput {
             ligatures: LigatureMode::Normal,
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     }

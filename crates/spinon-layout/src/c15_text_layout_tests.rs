@@ -96,6 +96,7 @@ fn input(width: f32, text: &str, white_space: WhiteSpaceMode) -> LayoutInput {
             ligatures: spinon_text_layout::LigatureMode::Normal,
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     }])

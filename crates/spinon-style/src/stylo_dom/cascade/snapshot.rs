@@ -537,6 +537,9 @@ pub struct ComputedElementStyle {
     /// 상자를 블록으로 바꾸기 전의 `display`가 인라인이었는지 나타냅니다. 절대 위치 상자가 글 안에서
     /// 원래 있던 자리를 정합니다.
     pub is_inline_level: bool,
+    /// 기본 HTML에서 글 사이에 한 글자처럼 놓는 이미지와 `inline-block`, `inline-flex`, `inline-grid`인지
+    /// 나타냅니다. 이때 `properties`의 `display`는 `block`, `flex`, `grid` 가운데 하나입니다.
+    pub is_atomic_inline: bool,
     /// 기본 HTML의 img에서만 유지하는 맞춤 후 그림 위치입니다.
     pub object_position: Option<crate::ComputedObjectPosition>,
     /// C12.4 profile에서만 설정하는 typed `z-index` 값입니다.

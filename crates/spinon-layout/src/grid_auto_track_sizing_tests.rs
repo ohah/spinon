@@ -468,6 +468,7 @@ fn track_sizing_combines_explicit_auto_and_positive_implicit_tracks_with_text() 
             white_space: crate::WhiteSpaceMode::Normal,
             ..crate::ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     };

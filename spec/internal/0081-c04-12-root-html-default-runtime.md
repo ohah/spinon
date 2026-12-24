@@ -42,6 +42,7 @@ walk(step);</code></pre>
 | 쓰임 | 요소 |
 | --- | --- |
 | 블록 | `address` `article` `aside` `blockquote` `dd` `div` `dl` `dt` `figcaption` `figure` `footer` `h1`~`h6` `header` `hgroup` `main` `nav` `p` `hr` `pre` `search` `section` |
+| 글 사이의 상자 | `button` `img` |
 | 인라인 | `abbr` `b` `big` `cite` `code` `data` `del` `dfn` `em` `i` `ins` `kbd` `label` `mark` `s` `samp` `small` `span` `strike` `strong` `time` `tt` `u` `var`, 이름에 `-`가 있는 사용자 정의 요소 |
 
 - `font-family`가 `monospace` 하나뿐이면 글자 크기의 기본값은 13px다. `monospace, serif`처럼 다른 글꼴을 함께 쓰면 16px다.
@@ -52,6 +53,34 @@ walk(step);</code></pre>
 - 글자 크기는 유효 숫자 10비트로 줄어든다. 19.2px는 19.1875px가 되고 차이는 0.05%를 넘지 않는다. `font-size:large`처럼 이름으로 정한 크기에 비율을 곱한 뒤 `monospace`로 바꾸면 Chrome보다 크게 보인다.
 
 [요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
+
+### 글 사이의 이미지와 상자
+
+`img`와 `button`, `display`가 `inline-block`, `inline-flex`, `inline-grid`인 요소는 글 사이에 한 글자처럼 놓인다. 안쪽은 블록이나 Flex, Grid로 배치한다.
+
+```html
+<p>
+  <img src="data:image/png;base64,…" alt="" style="width:16px; height:16px"> 물을 아껴 주세요.
+  <span style="display:inline-block; padding:2px 12px; border-radius:14px">반그늘</span>
+  <button>담기</button>
+</p>
+```
+
+- 상자의 양옆에서는 문장 부호가 있어도 줄을 나눌 수 있다. 문단보다 넓은 상자도 한 줄에 둔다.
+- 너비를 정하지 않으면 내용에 맞추되 문단의 너비를 넘지 않는다. 백분율은 문단의 너비로 계산한다.
+- 줄에서는 기준선을 맞춘다. `vertical-align`은 기본값인 `baseline`만 받는다.
+
+| 상자 | 글의 기준선에 맞추는 자리 |
+| --- | --- |
+| `inline-block` | 마지막 줄. 넘친 내용을 자르면 바깥 여백의 아래쪽 끝 |
+| `inline-flex` `inline-grid` | 첫 줄 |
+| `button` | 마지막 줄. 글이 없으면 안쪽 여백 위의 끝 |
+| `img`, 글이 없는 상자 | 바깥 여백의 아래쪽 끝 |
+
+- 상자는 앞의 글 위에 그리고, 뒤의 글은 상자 위에 그린다. `position:relative`, `z-index`, `opacity`는 블록에 쓸 때와 같다.
+- 바깥 요소의 밑줄은 상자 안의 글에 이어지지 않는다.
+
+[글과 상자를 섞은 문단 608개](evidence/root-html-inline-block/README.md)의 자리와, 겹친 상자 260가지의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 반투명한 묶음
 
@@ -343,7 +372,7 @@ walk(step);</code></pre>
 - 블록의 배경과 테두리를 문서 순서로 모두 그린 다음 글자와 이미지를 그린다. 이미지의 배경과 테두리는 블록 단계에서 그린다.
 - Flex와 Grid 항목은 글자와 같은 단계에서 하나씩 그린다. 항목 안의 배경과 글자를 모두 그린 뒤 다음 항목으로 넘어간다. 그래서 바깥 상자를 `block`에서 `flex`로 바꾸면 넘친 자식이 다음 블록의 위로 올라온다.
 - Flex와 Grid의 항목은 `order` 순서로 그린다. `row-reverse`와 `column-reverse`에서는 뒤집고, `wrap-reverse`는 줄의 순서만 뒤집는다. `order`가 같은 Grid 항목은 문서 순서로 그린다.
-- 입력은 위에 보이는 쪽이 받는다. 위 예제에서 둘째 상자 위로 넘친 글자를 누르면 `note`가 받는다. 글자의 입력 영역은 글자 너비와 글꼴의 높이로 만든 사각형이라 획 사이의 빈 곳도 포함한다. 이미지는 테두리까지 그림과 같은 순서로 입력을 받는다.
+- 입력은 위에 보이는 쪽이 받는다. 위 예제에서 둘째 상자 위로 넘친 글자를 누르면 `note`가 받는다. 글자의 입력 영역은 글자 너비와 글꼴의 높이로 만든 사각형이라 획 사이의 빈 곳도 포함한다. 줄은 보이는 글의 너비와 줄 높이만큼 입력을 받는다. 이미지는 테두리까지 그림과 같은 순서로 입력을 받는다.
 - 글자와 블록을 한 상자에 섞으면 글자를 이름 없는 블록으로 감싼다. 이 블록은 아무것도 그리지 않지만, 줄이 끝난 오른쪽을 눌러도 부모 요소가 입력을 받는다.
 - `float`는 이 화면에서 지원하지 않는다. `opacity`는 [반투명한 묶음](#반투명한-묶음)을 따른다. `position`과 `z-index`는 [옮긴 상자와 겹치는 순서](#옮긴-상자와-겹치는-순서)를 따른다. [Chrome과 모바일 비교](evidence/paint-phases/README.md)에서 겹친 상자 32가지의 화면과 남은 차이를 확인할 수 있다.
 
@@ -455,7 +484,7 @@ Flex 컨테이너의 크기는 지정한 값, 최소·최대 크기와 안쪽 �
 </div>
 ```
 
-- HTML `img`의 계산된 `display`는 `block`이어야 한다. Flex의 직접 자식은 일반적으로 이 값으로 계산된다. 일반 블록 안에 둘 때는 `display:block`을 지정한다. 자식이 있는 이미지와 문장 중간의 인라인 이미지는 지원하지 않는다.
+- Flex의 직접 자식인 `img`는 블록으로 계산된다. 글과 같은 줄에 둔 이미지는 [글 사이의 이미지와 상자](#글-사이의-이미지와-상자)를 따른다. 자식이 있는 이미지는 지원하지 않는다.
 - [U05 입력과 한도](0061-u05-png-image-decode.md)를 적용한다. 레이아웃 작업 중 문서에 포함된 정적 PNG를 디코드한다. [같은 원본의 픽셀](0061-u05-png-image-decode.md#문서에-포함된-png-디코드-캐시)은 같은 세션의 CSS 작업 스레드에서 공유한다. `compute_root_html_layout_with_resources`는 문단과 이미지의 고유 크기를 `RootHtmlLayoutResources`로 함께 받아 계산한다. 문서에 속한 이미지에는 별도 로딩 완료가 없어 고유 크기 리비전의 초깃값을 사용한다. 문서 세대, 문서·렌더 트리·고유 크기 리비전 및 그리기 스타일이 현재 장면과 맞아야 한다.
 - `order`와 CSS 크기를 반영한다. `object-fit`, [길이와 수식으로 위치를 정할 수 있는 `object-position`](0066-c18-3-object-fit-position.md#기본-html의-이미지-위치), [`image-rendering`의 자동 보간과 최근접 샘플링](0066-c18-3-object-fit-position.md#기본-html의-이미지-샘플링)을 지원한다. `display:none`인 하위 트리는 읽지 않는다. `visibility:hidden` 또는 크기 한 축이 0이면 배치에는 참여하고 그리기 목록에서 빠진다.
 - 외부 주소, 비동기 로딩, 이미지 교체 이벤트, 대체 텍스트의 화면 표시를 제공하지 않는다. `srcset`, `sizes`, `loading` 속성은 `unsupported_root_html_image`로 거부한다. 미지원 그림 맞춤·위치·샘플링 값은 `unsupported_root_html_default_render_style` 오류다.

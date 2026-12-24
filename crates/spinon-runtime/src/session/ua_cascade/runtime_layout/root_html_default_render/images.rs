@@ -49,6 +49,7 @@ impl InlineImages {
             };
             if property(style, "display")? != "block"
                 || !matches!(parent_display, "block" | "flex" | "grid")
+                    && !(parent_display == "inline" && style.is_atomic_inline)
                 || snapshot
                     .children(handle)
                     .is_some_and(|mut c| c.next().is_some())

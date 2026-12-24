@@ -1651,13 +1651,19 @@ fn compute_layout_from_styles_with_text_and_grid_options(
             let out_of_flow = out_of_flow
                 .map(|element| (element.node_id, element.is_inline_level))
                 .collect();
+            let atomic = computed_styles.elements.iter();
+            let atomic = atomic.filter(|element| element.is_atomic_inline);
+            let inline_boxes = spinon_layout::HostInlineBoxes {
+                out_of_flow,
+                atomic: atomic.map(|element| element.node_id).collect(),
+            };
             LayoutInput::from_host_document_with_viewport_containing_block_and_root_html_default_grid_text_items(
                 snapshot,
                 root,
                 layout_viewport,
                 &styles,
                 text_styles,
-                &out_of_flow,
+                &inline_boxes,
                 computed_styles.style_revision,
                 viewport.environment_revision,
             )?

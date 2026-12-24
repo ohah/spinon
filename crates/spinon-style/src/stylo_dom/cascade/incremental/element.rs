@@ -223,6 +223,10 @@ pub(super) fn computed_element_output(
     if list_item.is_some() {
         computed_properties.insert("display".to_owned(), "block".to_owned());
     }
+    let is_atomic_inline = profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+        && computed_properties
+            .get_mut("display")
+            .is_some_and(|display| blockify_atomic_inline(display, is_html_image));
     let layout_suppressed = ancestor_hidden
         || computed_properties
             .get("display")
@@ -317,6 +321,7 @@ pub(super) fn computed_element_output(
         node_id,
         layout_position,
         is_inline_level: is_inline_level(computed.get_box().original_display),
+        is_atomic_inline,
         object_position: (is_html_image
             && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
             .then(|| crate::ComputedObjectPosition(computed.clone_object_position())),
@@ -625,6 +630,20 @@ pub(super) fn compute_element_style_with_math(
         source_border_widths,
         word_break_is_break_word,
     )
+}
+
+/// 글 사이에 한 글자처럼 놓는 상자이면 `display`를 안쪽을 배치하는 방법으로 바꿉니다. 이미지는 `inline`이어도
+/// 이런 상자입니다.
+fn blockify_atomic_inline(display: &mut String, is_html_image: bool) -> bool {
+    let inner = match display.as_str() {
+        "inline-block" => "block",
+        "inline-flex" => "flex",
+        "inline-grid" => "grid",
+        "inline" if is_html_image => "block",
+        _ => return false,
+    };
+    inner.clone_into(display);
+    true
 }
 
 fn is_inline_level(display: style::values::specified::Display) -> bool {

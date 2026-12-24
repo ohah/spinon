@@ -1,0 +1,22 @@
+{
+  "device": "Android API 37 ARM64 AVD",
+  "screen": [
+    1080,
+    2400
+  ],
+  "scale": 2.625,
+  "origin": [
+    0,
+    128
+  ],
+  "artifact": "base.apk",
+  "inputSha256": "7b2fb5e7dd353329cafe7a1a0f2965259a30632c0675fbb5146607e662fcd4d8",
+  "captureSha256": "7cf92a7344eba759a929e606500e9900f951cdc8b46d31b297542b8e8d5f5b5b",
+  "installedSha256": "20ec0fe7dff7ee18f3edce2a6944483a4018556a6bcfa600d9784683e5cc2385",
+  "route": "SPINON_ROOT_HTML_DEFAULT_APP_ROUTE source=index.html",
+  "boot": "SPINON_ROOT_HTML_DEFAULT_APP_BOOT status=pass root_app_marker=ready status=0 layout=ready boxes=21 generation=2 document_revision=4 environment_revision=0",
+  "draw": "SPINON_C0410_DRAW generation=2 status=0 presented boxes=21 environment_revision=0 document_revision=4 render_tree_revision=4 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x396.2857 runtime_image_count=1 image_draw_count=1 runtime_text_count=16 glyph_batch_draw_count=11",
+  "renderer": "SPINON_C0410_RENDERER=backend=Gl device=Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)) format=Rgba8Unorm size=1080x2209 selection=auto",
+  "sourceSha256": "4ce26dee94d8efb2e4be7640e4f79b756a3c1ccccb3e0ea91b66be9787721fba",
+  "bundleSha256": "c31c9c4fc3c353e5b2efd62dfa482d13b0779d58d124514f34c877440a860d7d"
+}

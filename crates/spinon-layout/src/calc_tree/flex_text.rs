@@ -24,6 +24,10 @@ pub(super) fn mark_paragraphs(
         let node = &nodes[i];
         match node.style.display() {
             Display::Flex => pending.extend(node.children.iter().copied()),
+            // 글 사이에 놓은 상자는 안쪽 글의 기준선을 바깥 글에 맞춘다.
+            Display::Block if paragraphs.contains_key(&TaffyNodeId::from(i)) => {
+                pending.extend(node.children.iter().copied());
+            }
             Display::Grid if node.spinon_node.is_some_and(&is_css_grid) => {
                 pending.push(TaffyNodeId::from(i));
             }

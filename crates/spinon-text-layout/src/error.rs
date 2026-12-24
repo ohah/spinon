@@ -46,6 +46,7 @@ pub enum TextLayoutError {
         text_range: Range<usize>,
     },
     InvalidInlineBoxStyle(NodeId),
+    InvalidParagraphBox(NodeId),
     InlineBoxWithoutText(NodeId),
     InvalidInlineHierarchy(NodeId),
     UnsupportedInlineDepth(NodeId),
@@ -167,6 +168,10 @@ impl fmt::Display for TextLayoutError {
             } => write!(
                 formatter,
                 "paragraph {paragraph}의 UTF-8 범위 {text_range:?}에 고정 글꼴 glyph가 없습니다"
+            ),
+            Self::InvalidParagraphBox(node) => write!(
+                formatter,
+                "글 사이에 놓은 상자 {node}의 크기나 자리가 유효하지 않습니다"
             ),
             Self::InvalidInlineBoxStyle(node) => write!(
                 formatter,

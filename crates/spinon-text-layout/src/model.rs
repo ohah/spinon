@@ -407,12 +407,28 @@ pub struct TextSource {
     pub is_line_break: bool,
 }
 
+/// 글 사이에 놓은 상자가 문단에서 차지하는 자리의 글자입니다. CSS도 이 글자가 있는 것으로 봅니다.
+pub const BOX_CHARACTER: char = '\u{fffc}';
+
+/// 글 사이에 한 글자처럼 놓는 상자의 크기입니다. 바깥 여백까지 더하므로 음수일 수도 있습니다.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct ParagraphBoxSize {
+    pub width: f32,
+    /// 상자가 글의 기준선 위로 차지하는 높이
+    pub ascent: f32,
+    /// 상자가 글의 기준선 아래로 차지하는 높이
+    pub descent: f32,
+}
+
 /// 하나의 Block 안에서 source order로 연결할 paragraph입니다.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ParagraphInput {
     pub node: NodeId,
     pub sources: Vec<TextSource>,
     pub style: ParagraphStyle,
+    /// 글 사이에 놓는 이미지와 `inline-block` 상자입니다. 상자마다 `BOX_CHARACTER` 한 글자가 든 source가
+    /// 있어야 합니다.
+    pub boxes: std::collections::BTreeMap<NodeId, ParagraphBoxSize>,
     /// 장식된 inline owner의 고정 px border/padding만 저장합니다.
     pub inline_styles: std::collections::BTreeMap<NodeId, InlineBoxStyle>,
     /// C15.2b에서 명시한 inline owner의 family/size/line-height override입니다.

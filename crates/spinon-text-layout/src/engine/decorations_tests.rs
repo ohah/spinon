@@ -37,14 +37,18 @@ fn rows(text: &str, size: f32, decoration: TextDecoration<u8>, scale: f32) -> Ve
             line_height: 60.0,
             ..Default::default()
         },
+        boxes: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     };
     let layout = engine.layout_paragraph(&input, 1000.0).unwrap();
     let baseline = (layout.lines[0].baseline * scale).round() as i32;
+    let runs = layout.runs.iter();
+    let shifts: Vec<_> = runs.map(|run| vec![0.0; run.glyphs.len()]).collect();
     let decorations = ParagraphDecorations {
         blocks: &[decoration],
         inlines: &BTreeMap::new(),
+        glyph_shifts: &shifts,
     };
     let rects = engine.decoration_rects(&input, &layout, decorations, [0.0; 2], scale);
     let mut rows: Vec<_> = rects

@@ -1,20 +1,74 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use spinon_core::NodeId;
-use spinon_layout::{InlineBoxFragment, TextRect};
+use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostParent, NodeId};
+use spinon_layout::{InlineBoxFragment, InlineRunStyle, TextRect};
 use spinon_render::{
     CssRect, RuntimeBorder, RuntimeBorderSide, RuntimeCornerRadii, RuntimePaint, RuntimePixelRect,
     RuntimeSrgbColor, RuntimeTextRect, rounded_pixel_rects, snap_to_pixel,
 };
-use spinon_style::ComputedCornerRadii;
+use spinon_style::{ComputedCornerRadii, ComputedElementStyle};
 
-use super::{RuntimeLayoutFailure, layout_failure};
+use super::{RuntimeLayoutFailure, layout_failure, property};
 
 /// 인라인 요소의 배경과 테두리, 둥근 모서리입니다.
 pub(super) struct InlinePaint {
     pub(super) background: RuntimePaint,
     pub(super) border: RuntimeBorder,
     pub(super) corner_radii: Option<ComputedCornerRadii>,
+}
+
+const MARGINS: [&str; 4] = ["margin-top", "margin-right", "margin-bottom", "margin-left"];
+const PADDINGS: [&str; 4] = [
+    "padding-top",
+    "padding-right",
+    "padding-bottom",
+    "padding-left",
+];
+
+/// 줄에서 자신의 상자를 만드는 인라인 요소를 찾습니다.
+///
+/// Chrome은 배경이나 테두리, 여백이 있는 요소와, 이미지나 `inline-block`을 바로 담은 요소, 바깥 여백이
+/// 있거나 글꼴의 크기가 다른 요소를 바로 담은 요소만 상자를 만듭니다. 나머지는 글자만 줄에 놓습니다.
+pub(super) fn boxed_inlines(
+    snapshot: &HostDocumentSnapshot,
+    handles: &BTreeMap<NodeId, HostNodeHandle>,
+    styles: &BTreeMap<NodeId, &ComputedElementStyle>,
+    fonts: &BTreeMap<NodeId, InlineRunStyle>,
+    paints: &BTreeMap<NodeId, InlinePaint>,
+) -> Result<BTreeSet<NodeId>, RuntimeLayoutFailure> {
+    let mut boxed = BTreeSet::new();
+    let has_edge = |style: &ComputedElementStyle, sides: [&'static str; 4]| {
+        for side in sides {
+            if !matches!(property(style, side)?, "0px" | "auto") {
+                return Ok(true);
+            }
+        }
+        Ok::<_, RuntimeLayoutFailure>(false)
+    };
+    for (node, style) in styles {
+        let is_inline = fonts.contains_key(node);
+        let has_margin = is_inline && has_edge(style, MARGINS)?;
+        let paint = paints.get(node);
+        let is_painted = paint.is_some_and(|paint| {
+            paint.background.color().is_some() || paint.border != RuntimeBorder::none()
+        });
+        if has_margin || is_painted || is_inline && has_edge(style, PADDINGS)? {
+            boxed.insert(*node);
+        }
+        let Some(HostParent::Node(parent)) = snapshot.parent(handles[node]) else {
+            continue;
+        };
+        let Some(outer) = fonts.get(&parent.id()) else {
+            continue;
+        };
+        let other_font = fonts.get(node).is_some_and(|font| {
+            (&font.font_family, font.font_size) != (&outer.font_family, outer.font_size)
+        });
+        if style.is_atomic_inline || has_margin || other_font {
+            boxed.insert(parent.id());
+        }
+    }
+    Ok(boxed)
 }
 
 /// 배치 결과에서 글자가 있는 `runs`의 번호와 그 안의 번호입니다.
@@ -34,6 +88,8 @@ pub(super) struct PlacedRect {
     pub(super) layer: Layer,
     pub(super) rect: CssRect,
     pub(super) color: RuntimeSrgbColor,
+    /// 이 사각형보다 먼저 그리는 글 사이의 상자의 개수
+    pub(super) part: usize,
 }
 
 /// 사각형을 그리는 순서로 놓습니다. `places`는 화면에 그리는 글자의 자리입니다.
@@ -140,6 +196,7 @@ pub(super) fn box_rects(
                 layer: Layer::InlineBox,
                 rect,
                 color,
+                part: fragment.placed_boxes_before,
             });
         }
     }

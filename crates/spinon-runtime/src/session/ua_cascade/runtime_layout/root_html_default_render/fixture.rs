@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_layout::TextLayoutEngine;
@@ -108,6 +108,8 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare_text_owners(
         inline_run_styles: BTreeMap::new(),
         inline_paints: BTreeMap::new(),
         decorations: BTreeMap::new(),
+        isolated: BTreeSet::new(),
+        boxed_inlines: BTreeSet::new(),
         engine: engine.clone(),
         style_colors,
         marker_sources: BTreeMap::new(),

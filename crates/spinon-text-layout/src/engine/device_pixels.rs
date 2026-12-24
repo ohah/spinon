@@ -91,6 +91,11 @@ fn scaled_input(input: &ParagraphInput, scale: f32) -> ParagraphInput {
         style.margin_left *= scale;
         style.margin_right *= scale;
     }
+    for size in input.boxes.values_mut() {
+        size.width *= scale;
+        size.ascent *= scale;
+        size.descent *= scale;
+    }
     input
 }
 
@@ -144,6 +149,9 @@ fn unscale(layout: &mut TextLayoutSnapshot, scale: f32) {
     }
     for fragment in &mut layout.inline_boxes {
         unscale_rect(&mut fragment.rect);
+    }
+    for item in &mut layout.placed_boxes {
+        unscale_rect(&mut item.rect);
     }
     for fragment in &mut layout.text_fragments {
         fragment.x /= scale;

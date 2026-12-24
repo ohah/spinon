@@ -85,6 +85,8 @@ pub(super) fn break_lines<B: Brush>(
         let mut moved = 0.0;
         // 마지막 글자의 끝과, 그때까지 놓은 여백
         let mut text_end = (0.0, 0.0);
+        let mut box_end = None;
+        let mut box_overflows = false;
         breaker.state_mut().set_line_max_advance(limit + indent);
         let line = loop {
             match breaker.break_next() {
@@ -93,16 +95,29 @@ pub(super) fn break_lines<B: Brush>(
                     if text_end.0 != item.advance {
                         text_end = (item.advance, used);
                     }
+                    if let Some(size) = boundary.placed {
+                        // 상자는 바로 앞의 글자로 이미 이 줄에 놓였다. 앞에서 시작한 여백도 줄에 남는다.
+                        starts.clear();
+                        box_end = Some(item.advance);
+                        box_overflows |= item.advance + used > full;
+                        let state = breaker.state_mut();
+                        state.append_inline_box_to_line(item.advance, size.ascent, size.descent);
+                        continue;
+                    }
                     let ends_outside = boundary
                         .group_width
                         .is_some_and(|width| item.advance > limit - used - width);
-                    if ends_outside && !shortened && !boundary.breaks_before {
+                    // 상자 뒤에서는 언제나 줄을 나눌 수 있으므로 상자는 이 줄에 두고 여백만 보낸다.
+                    let after_box = boundary.is_start && box_end == Some(item.advance);
+                    if ends_outside && !shortened && !boundary.breaks_before && !after_box {
                         // 여백이 들어가지 않으면 그 앞의 낱말부터 다음 줄로 보낸다.
                         shortened = true;
                         limit = item.advance + used - 1.0 / 128.0;
                         used = 0.0;
                         moved = 0.0;
                         text_end = (0.0, 0.0);
+                        box_end = None;
+                        box_overflows = false;
                         starts.clear();
                         breaker.revert_to(start.clone());
                         breaker.state_mut().set_line_max_advance(limit + indent);
@@ -110,7 +125,7 @@ pub(super) fn break_lines<B: Brush>(
                     }
                     // 낱말만으로 이미 넘친 줄에는 여백도 남는다.
                     let word_fits = item.advance > 0.0 && text_end.0 + text_end.1 <= full;
-                    if ends_outside && boundary.before_collapsible && word_fits {
+                    if ends_outside && boundary.before_collapsible && (word_fits || after_box) {
                         // 앞 낱말만 이 줄에 두고 여백과 뒤의 글자를 다음 줄로 보낸다.
                         limit = item.advance + used;
                         moved += boundary.width;
@@ -127,6 +142,8 @@ pub(super) fn break_lines<B: Brush>(
                     }
                     used += boundary.width;
                     let outside = overflows || text_end.0 + text_end.1 > limit;
+                    // 문단보다 넓은 상자 바로 뒤에서는 공백이 있어도 줄이 끝난다.
+                    let outside = outside && !box_overflows;
                     let stays = boundary.is_start && boundary.follows_space && outside;
                     if boundary.is_start {
                         starts.push((item.advance, boundary, stays));

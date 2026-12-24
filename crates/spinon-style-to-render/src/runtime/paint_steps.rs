@@ -8,7 +8,9 @@ use spinon_style::{ComputedElementStyle, ComputedStyleProfile};
 use spinon_style_to_layout::StyleLayoutOutput;
 
 mod layers;
+mod split;
 use layers::Layers;
+use split::{SplitParagraphs, is_atomic};
 
 /// 기본 HTML 화면에서 한 번에 그리는 부분입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -17,6 +19,11 @@ pub enum RootHtmlPaintStep {
     Box(NodeId),
     /// 요소에 직접 놓인 글자나 이미지. 블록과 섞인 글자는 첫 텍스트 노드나 `br`이 가리킵니다.
     Content(NodeId),
+    /// 글 사이에 상자가 있는 문단에서 상자 `part`개 뒤에 놓인 글자입니다. 문단은 첫 노드가 가리킵니다.
+    TextPart {
+        paragraph: NodeId,
+        part: usize,
+    },
     /// `EndGroup`까지 그린 것을 하나로 합친 뒤 이 불투명도로 섞습니다.
     BeginGroup {
         opacity: f32,
@@ -58,7 +65,8 @@ pub fn root_html_paint_steps(
 
 enum Pending {
     Content(NodeId),
-    /// 자손의 배경과 내용을 다른 상자와 섞지 않는 항목. Flex와 Grid의 항목이거나 층이다.
+    TextPart(NodeId, usize),
+    /// 자손의 배경과 내용을 다른 상자와 섞지 않는 항목. Flex와 Grid의 항목이거나 글 사이의 상자, 층이다.
     Item(HostNodeHandle),
     /// 자신의 상자를 그린 항목에서 흐름을 따라 놓인 자손
     Flow(HostNodeHandle),
@@ -73,6 +81,7 @@ pub(super) fn from_styles(
 ) -> Result<Vec<RootHtmlPaintStep>, StyleRenderError> {
     let text_blocks = super::text_block_frames(layout);
     let layers = Layers::collect(document, root, styles, layout)?;
+    let split = SplitParagraphs::collect(document, root, styles, layout);
     let mut steps = Vec::new();
     let mut pending = vec![Pending::Item(root)];
     let mut opacity_depth = 0;
@@ -85,6 +94,10 @@ pub(super) fn from_styles(
             }
             Pending::Content(node) => {
                 steps.push(RootHtmlPaintStep::Content(node));
+                continue;
+            }
+            Pending::TextPart(paragraph, part) => {
+                steps.push(RootHtmlPaintStep::TextPart { paragraph, part });
                 continue;
             }
             Pending::Item(item) => {
@@ -117,7 +130,18 @@ pub(super) fn from_styles(
         let mut flow = vec![item];
         while let Some(handle) = flow.pop() {
             let id = handle.id();
-            if handle != item && layers.contains(id) {
+            if handle != item
+                && let Some(boxes) = split.starting_at(id)
+            {
+                contents.push(Pending::TextPart(id, 0));
+                for (index, &handle) in boxes.iter().enumerate() {
+                    if !layers.contains(handle.id()) {
+                        contents.push(Pending::Item(handle));
+                    }
+                    contents.push(Pending::TextPart(id, index + 1));
+                }
+            }
+            if handle != item && (layers.contains(id) || is_atomic(id, styles)) {
                 continue;
             }
             let node = document.node(handle).ok_or(StyleRenderError::InvalidRoot)?;

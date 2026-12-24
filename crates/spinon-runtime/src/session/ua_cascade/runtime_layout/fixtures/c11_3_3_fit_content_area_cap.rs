@@ -112,6 +112,7 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare(
             text: source,
         }],
         style: paragraph_style.clone(),
+        boxes: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     };

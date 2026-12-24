@@ -1725,6 +1725,7 @@ mod tests {
                     text: scene.text.to_owned(),
                 }],
                 style,
+                boxes: Default::default(),
                 inline_styles: Default::default(),
                 inline_run_styles: Default::default(),
             };
@@ -2123,6 +2124,7 @@ mod tests {
                         flags: TextIndentFlags::default(),
                     },
                 ),
+                boxes: Default::default(),
                 inline_styles: BTreeMap::new(),
                 inline_run_styles: BTreeMap::new(),
             };
@@ -2295,6 +2297,7 @@ mod tests {
                         text: text.to_owned(),
                     }],
                     style,
+                    boxes: Default::default(),
                     inline_styles: BTreeMap::new(),
                     inline_run_styles: BTreeMap::new(),
                 };

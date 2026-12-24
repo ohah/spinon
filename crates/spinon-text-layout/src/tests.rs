@@ -49,6 +49,7 @@ fn paragraph(
             ligatures: crate::LigatureMode::Normal,
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     }
@@ -1030,6 +1031,8 @@ mod c15_3;
 #[path = "tests/c15_3_raster.rs"]
 mod c15_3_raster;
 
+#[path = "tests/paragraph_boxes.rs"]
+mod paragraph_boxes;
 #[path = "tests/paragraph_style.rs"]
 mod paragraph_style;
 

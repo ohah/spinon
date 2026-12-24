@@ -13,15 +13,15 @@ pub use engine::decorations::{
 };
 pub use error::TextLayoutError;
 pub use model::{
-    FontStyleMode, HyphensMode, InlineBoxStyle, InlineEdges, InlineRunStyle, LigatureMode,
-    LineBreakMode, MAX_INLINE_DEPTH, OverflowWrapMode, ParagraphInput, ParagraphStyle, TabSize,
-    TextAlignMode, TextDirection, TextIndentFlags, TextSource, TextTransformMode, WhiteSpaceMode,
-    WordBreakMode,
+    BOX_CHARACTER, FontStyleMode, HyphensMode, InlineBoxStyle, InlineEdges, InlineRunStyle,
+    LigatureMode, LineBreakMode, MAX_INLINE_DEPTH, OverflowWrapMode, ParagraphBoxSize,
+    ParagraphInput, ParagraphStyle, TabSize, TextAlignMode, TextDirection, TextIndentFlags,
+    TextSource, TextTransformMode, WhiteSpaceMode, WordBreakMode,
 };
 pub use raster::{GlyphBitmap, GlyphBitmapContent, TextGlyphRaster, TextGlyphRasterSnapshot};
 pub use snapshot::{
     FontMetricsSnapshot, FontRegistryRevision, InlineBoxFragment, InlineFragment,
-    LogicalIntrinsicSize, TextCaret, TextGlyph, TextIntrinsicInlineSizes,
+    LogicalIntrinsicSize, PlacedParagraphBox, TextCaret, TextGlyph, TextIntrinsicInlineSizes,
     TextIntrinsicLogicalSizes, TextLayoutSnapshot, TextLine, TextNodeFragment, TextRect, TextRun,
     TextSourceRange,
 };

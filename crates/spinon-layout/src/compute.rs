@@ -269,7 +269,10 @@ fn validate_text_paragraphs(
                 for item in &flow.items {
                     match item {
                         TextFlowItem::Paragraph(paragraph)
-                            if paragraph.node == id && !paragraph.sources.is_empty() => {}
+                            if paragraph.node == id && !paragraph.sources.is_empty() =>
+                        {
+                            flow_blocks.extend(item.boxes());
+                        }
                         TextFlowItem::Block(block) => {
                             if flow_blocks.contains(block) {
                                 return Err(LayoutError::UnsupportedTextParagraph {
@@ -322,6 +325,8 @@ fn validate_text_paragraphs(
                     .copied()
                     .filter(|child| !hidden.contains(child))
                     .collect::<Vec<_>>();
+                // 절대 위치 상자는 앞뒤의 글을 나누지 않아서, 글 사이의 상자보다 뒤에 적혀 있다.
+                flow_blocks.sort_by_key(|id| visible_children.iter().position(|child| child == id));
                 if flow_blocks.is_empty() || flow_blocks != visible_children {
                     return Err(LayoutError::UnsupportedTextParagraph {
                         node: id,
@@ -555,12 +560,15 @@ fn collect_frames(
                 )
             })
             .unwrap_or((0.0, 0.0));
+        let paragraph = tree.paragraph_origin(external_id);
         let frame = LayoutFrame {
             x: parent_x
+                + paragraph.x
                 + layout.location.x
                 + correction_x
                 + adjustments.get(&external_id).map_or(0.0, |value| value.0),
             y: parent_y
+                + paragraph.y
                 + layout.location.y
                 + correction_y
                 + adjustments.get(&external_id).map_or(0.0, |value| value.1),

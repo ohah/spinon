@@ -36,6 +36,7 @@ fn paragraph_with_text(language: &str, line_break: LineBreakMode, text: &str) ->
             ligatures: LigatureMode::Normal,
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     }

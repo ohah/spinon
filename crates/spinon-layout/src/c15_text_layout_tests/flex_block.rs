@@ -226,6 +226,7 @@ fn anonymous_paragraphs_around_an_empty_block_keep_both_lines() {
     tree.text_paragraphs.insert(
         owner,
         TextParagraphInput::Flow(TextFlowInput {
+            buttons: Default::default(),
             owner,
             items: vec![
                 TextFlowItem::Paragraph(paragraph),

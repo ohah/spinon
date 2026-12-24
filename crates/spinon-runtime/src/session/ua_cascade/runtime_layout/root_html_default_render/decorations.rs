@@ -1,6 +1,6 @@
 //! 글자에 긋는 선의 스타일을 읽고 문단마다 모읍니다.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostParent, NodeId};
 use spinon_layout::{DecorationThickness, TextDecoration};
@@ -60,16 +60,21 @@ pub(super) fn decoration(
     }))
 }
 
-/// 문단을 담은 상자와 그 바깥의 요소가 긋는 선을 바깥 요소부터 모읍니다.
+/// 문단을 담은 상자와 그 바깥의 요소가 긋는 선을 바깥 요소부터 모읍니다. `isolated`는 바깥의 선이 안쪽
+/// 글자에 이어지지 않는 상자입니다.
 pub(super) fn inherited(
     snapshot: &HostDocumentSnapshot,
     decorations: &BTreeMap<NodeId, Decoration>,
+    isolated: &BTreeSet<NodeId>,
     owner: HostNodeHandle,
 ) -> Vec<Decoration> {
     let mut result = Vec::new();
     let mut next = Some(owner);
     while let Some(handle) = next.filter(|_| !decorations.is_empty()) {
         result.extend(decorations.get(&handle.id()));
+        if isolated.contains(&handle.id()) {
+            break;
+        }
         next = match snapshot.parent(handle) {
             Some(HostParent::Node(parent)) => Some(parent),
             _ => None,

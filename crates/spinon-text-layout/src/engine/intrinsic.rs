@@ -1,4 +1,7 @@
-use std::{collections::BTreeMap, ops::Range};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    ops::Range,
+};
 
 use parley::{
     BaseDirection, IndentOptions, InlineBoxKind,
@@ -165,6 +168,12 @@ impl TextLayoutEngine {
             min_content_block_size(&min_layout, input.node)?
         };
         let min_content = (min_content_inline, min_content_block);
+        // 상자마다 가장 좁은 너비를 넣고 재면, 바깥 여백이 음수인 상자 때문에 낱말 하나보다 좁을 수 있다.
+        let max_content = if input.boxes.is_empty() {
+            max_content
+        } else {
+            (max_content.0.max(min_content.0), max_content.1)
+        };
         if !min_content.0.is_finite()
             || !max_content.0.is_finite()
             || !min_content.1.is_finite()
@@ -223,6 +232,19 @@ impl TextLayoutEngine {
             }
         }
 
+        for (&node, size) in &input.boxes {
+            let mut sources = input.sources.iter().filter(|source| source.node == node);
+            let is_one_character = sources.next().is_some_and(|source| {
+                source.text.chars().eq([crate::BOX_CHARACTER]) && !source.is_line_break
+            });
+            let sizes = [size.width, size.ascent, size.descent];
+            if !is_one_character
+                || sources.next().is_some()
+                || !sizes.into_iter().all(f32::is_finite)
+            {
+                return Err(TextLayoutError::InvalidParagraphBox(node));
+            }
+        }
         let normalized = normalize(input)?;
         let inline_boxes::PreparedInlineBoxes {
             boxes: mut inline_boxes,
@@ -321,10 +343,14 @@ impl TextLayoutEngine {
             (TextTransformMode::FullWidth, WordBreakMode::Normal) => WordBreakMode::KeepAll,
             (_, mode) => mode,
         };
+        let boxes = normalized.sources.iter();
+        let boxes = boxes.filter(|source| input.boxes.contains_key(&source.node));
+        let boxes = boxes.map(|source| source.paragraph_utf8.start).collect();
         let line_breaks = line_breaks::chrome_line_breaks(
             &normalized.text,
             parley_word_break,
             input.style.line_break,
+            &boxes,
         );
         // Parley의 정수 metric quantization이 Blink의 정수 ascent/descent와 CSS line
         // baseline 배치에 맞습니다. Shaped glyph advance는 계속 분수 CSS px로 보존됩니다.
@@ -444,6 +470,7 @@ fn min_content_inline_advance(
             input.style.suppressed_letter_spacing(),
         ) - trailing
             - inline_width
+            - empty_box_advance(&range, inline_boundaries)
             + metrics.indent;
         if !advance.is_finite() {
             return Err(TextLayoutError::InvalidGlyphLayout(paragraph));
@@ -456,24 +483,42 @@ fn min_content_inline_advance(
         .iter()
         .map(|(_, advance)| *advance)
         .collect::<Vec<_>>();
+    let boxes = inline_boundaries.values();
+    let boxes = boxes.filter(|boundary| boundary.placed.is_some());
+    let boxes: BTreeSet<_> = boxes.map(|boundary| boundary.text_index).collect();
     for boundary in inline_boundaries.values() {
+        // 상자 뒤에서는 언제나 줄을 나눈다. 바로 뒤에서 시작하는 요소의 첫 텍스트 노드가 공백 뒤에 낱말도 담고
+        // 있으면 여백은 그 낱말에 붙는다. 공백뿐이면 상자에 남는다.
+        let start = boundary.text_index;
+        let after_box =
+            boundary.is_start && boundary.before_collapsible && boxes.contains(&start) && {
+                let sources = normalized.sources.iter();
+                let mut first = sources.filter(|source| source.paragraph_utf8.contains(&start));
+                let node = first.next().map(|source| source.node);
+                let mut sources = normalized.sources.iter();
+                sources.any(|source| {
+                    Some(source.node) == node && source.paragraph_utf8.end > start + 1
+                })
+            };
         // 앞의 공백과 합쳐진 공백으로 시작하는 요소의 여백은 앞줄에 남는다.
         // 줄바꿈 뒤에서 끝나는 여백은 그 줄바꿈이 있는 줄에 남는다.
-        let line_index =
-            if boundary.after_break || (boundary.is_start && !boundary.follows_space) {
-                lines
-                    .iter()
-                    .position(|(range, _)| range.end > boundary.text_index)
-            } else {
-                lines
-                    .iter()
-                    .rposition(|(range, _)| range.start < boundary.text_index)
-            }
-            .ok_or_else(|| {
-                TextLayoutError::InlineBoxWithoutText(
-                    boundary.owners.first().copied().unwrap_or(paragraph),
-                )
-            })?;
+        let line_index = if after_box {
+            let next = lines.iter().position(|(range, _)| range.start > start);
+            next.or(lines.len().checked_sub(1))
+        } else if boundary.after_break || (boundary.is_start && !boundary.follows_space) {
+            lines
+                .iter()
+                .position(|(range, _)| range.end > boundary.text_index)
+        } else {
+            lines
+                .iter()
+                .rposition(|(range, _)| range.start < boundary.text_index)
+        }
+        .ok_or_else(|| {
+            TextLayoutError::InlineBoxWithoutText(
+                boundary.owners.first().copied().unwrap_or(paragraph),
+            )
+        })?;
         line_advances[line_index] += boundary.width;
         if !line_advances[line_index].is_finite() {
             return Err(TextLayoutError::InvalidGlyphLayout(paragraph));
@@ -508,7 +553,9 @@ fn closing_edges_on_the_widest_word(
         return 0.0;
     }
     let mut closing = BTreeMap::<usize, f32>::new();
-    for boundary in inline_boundaries.values().filter(|item| !item.is_start) {
+    // 앞의 공백과 합쳐진 공백으로 시작하는 요소의 여백도 앞의 글에 남는다.
+    let kept = |item: &&inline_boxes::InlineBoundary| !item.is_start || item.follows_space;
+    for boundary in inline_boundaries.values().filter(kept) {
         *closing.entry(boundary.text_index).or_default() += boundary.width;
     }
     let mut widest = 0.0_f32;
@@ -549,6 +596,18 @@ fn closing_edges_on_the_widest_word(
     widest
 }
 
+/// 빈 상자 뒤에서 줄을 나누려고 준 너비를 이 글자 범위에서 더한 값입니다.
+fn empty_box_advance(
+    range: &Range<usize>,
+    inline_boundaries: &BTreeMap<u64, inline_boxes::InlineBoundary>,
+) -> f32 {
+    let empty = inline_boundaries.values().filter(|boundary| {
+        let is_empty = boundary.placed.is_some_and(|size| size.width == 0.0);
+        is_empty && range.start < boundary.text_index && boundary.text_index <= range.end
+    });
+    empty.count() as f32 * super::run_styles::EMPTY_BOX_ADVANCE
+}
+
 fn max_content_inline_advance(
     layout: &parley::Layout<[u8; 4]>,
     inline_boundaries: &BTreeMap<u64, inline_boxes::InlineBoundary>,
@@ -566,6 +625,7 @@ fn max_content_inline_advance(
         });
         let advance = super::letter_spacing::visible_line_advance(metrics, letter_spacing)
             + edges.sum::<f32>()
+            - empty_box_advance(&line.text_range(), inline_boundaries)
             + metrics.indent;
         if !advance.is_finite() {
             return Err(TextLayoutError::InvalidGlyphLayout(paragraph));

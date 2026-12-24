@@ -8,6 +8,19 @@ use spinon_core::NodeId;
 
 use crate::{InlineRunStyle, ParagraphInput};
 
+/// Parley는 줄의 처음에서 너비가 0인 글자 뒤를 줄을 나눌 자리로 보지 않습니다. Chrome은 빈 상자 뒤에서도
+/// 나누므로 아주 좁은 너비를 주고, 줄을 놓을 때 다시 뺍니다.
+pub(super) const EMPTY_BOX_ADVANCE: f32 = 1.0 / 2048.0;
+
+/// 글 사이의 상자가 Parley에서 차지하는 너비입니다.
+fn box_advance(size: &crate::ParagraphBoxSize) -> f32 {
+    if size.width == 0.0 {
+        EMPTY_BOX_ADVANCE
+    } else {
+        size.width
+    }
+}
+
 fn base_run_style(input: &ParagraphInput) -> InlineRunStyle {
     InlineRunStyle {
         font_family: input.style.font_family.clone(),
@@ -102,6 +115,16 @@ pub(super) fn push_content(
             }
             open.push((ancestors[depth], pushed));
         }
+        let size = input.boxes.get(&source.node);
+        if let Some(size) = size {
+            // 글 사이의 상자는 글자 사이의 간격으로 너비만 차지한다. 높이는 줄을 나눌 때 더한다.
+            builder.push_style_modification_span(&[
+                StyleProperty::FontSize(0.0),
+                StyleProperty::LetterSpacing(box_advance(size)),
+                StyleProperty::WordSpacing(0.0),
+                StyleProperty::LineHeight(LineHeight::Absolute(0.0)),
+            ]);
+        }
         while cursor < end {
             while let Some(item) = boxes.next_if(|item| item.index <= cursor) {
                 builder.push_inline_box(item);
@@ -109,6 +132,9 @@ pub(super) fn push_content(
             let next = boxes.peek().map_or(end, |item| item.index.min(end));
             builder.push_text(&normalized.text[cursor..next]);
             cursor = next;
+        }
+        if size.is_some() {
+            builder.pop_style_span();
         }
     }
     builder.push_text(&normalized.text[cursor..]);

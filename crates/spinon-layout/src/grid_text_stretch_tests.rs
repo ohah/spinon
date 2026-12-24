@@ -114,6 +114,7 @@ fn grid_stretched_auto_height_text_box_may_exceed_paragraph_line_box() {
                 white_space: WhiteSpaceMode::Normal,
                 ..ParagraphStyle::default()
             },
+            boxes: Default::default(),
             inline_styles: BTreeMap::new(),
             inline_run_styles: BTreeMap::new(),
         }])
@@ -226,6 +227,7 @@ fn orthogonal_grid_row_uses_vertical_text_inline_intrinsic_size() {
                 line_break: spinon_text_layout::LineBreakMode::Normal,
                 ..ParagraphStyle::default()
             },
+            boxes: Default::default(),
             inline_styles: BTreeMap::new(),
             inline_run_styles: BTreeMap::new(),
         };
@@ -476,6 +478,7 @@ fn grid_auto_height_with_zero_min_height_may_overflow_text_measure() {
                 white_space: WhiteSpaceMode::Normal,
                 ..ParagraphStyle::default()
             },
+            boxes: Default::default(),
             inline_styles: BTreeMap::new(),
             inline_run_styles: BTreeMap::new(),
         }])

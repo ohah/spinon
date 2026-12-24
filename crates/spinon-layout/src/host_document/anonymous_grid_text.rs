@@ -32,7 +32,7 @@ impl LayoutInput {
                 inline_run_styles: Some(text_styles.inline_runs),
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: true,
-                root_html_out_of_flow: None,
+                root_html_boxes: None,
             },
         )
     }

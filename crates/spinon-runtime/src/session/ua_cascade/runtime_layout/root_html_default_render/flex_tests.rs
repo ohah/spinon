@@ -58,6 +58,8 @@ mod image_ratio;
 mod image_sampling;
 #[path = "flex_tests/images.rs"]
 mod images;
+#[path = "flex_tests/inline_atoms.rs"]
+mod inline_atoms;
 #[path = "flex_tests/inline_boxes.rs"]
 mod inline_boxes;
 #[path = "flex_tests/inline_png_cache.rs"]

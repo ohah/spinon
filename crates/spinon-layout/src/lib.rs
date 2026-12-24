@@ -53,7 +53,7 @@ pub use grid::{
     LayoutGridTrackSizingStageTrace, LayoutGridTrackSizingTrace, LayoutGridTrackSizingTrackState,
 };
 pub use grid_placement::{GridItemInput, GridPlacementInput};
-pub use host_document::HostTextStyleProfile;
+pub use host_document::{HostInlineBoxes, HostTextStyleProfile};
 pub use intrinsic_measurement::{
     LayoutGridItemIntrinsicAxisContributionInput, LayoutGridItemIntrinsicContributionInput,
     LayoutGridItemIntrinsicInput, LayoutGridItemIntrinsicSource, LayoutGridItemTextSource,
@@ -67,7 +67,7 @@ pub use spinon_text_layout::{
     DecorationRect, DecorationThickness, FontRegistryRevision, FontStyleMode, GlyphBitmap,
     GlyphBitmapContent, HyphensMode, InlineBoxFragment, InlineFragment, InlineRunStyle,
     LigatureMode, LineBreakMode, OverflowWrapMode, ParagraphDecorations, ParagraphInput,
-    ParagraphStyle, TabSize, TextAlignMode, TextDecoration,
+    ParagraphStyle, PlacedParagraphBox, TabSize, TextAlignMode, TextDecoration,
     TextDirection as TextParagraphDirection, TextGlyph, TextGlyphRasterSnapshot, TextIndentFlags,
     TextIntrinsicLogicalSizes, TextLayoutEngine, TextLayoutSnapshot, TextLine, TextRect, TextRun,
     TextSource, TextSourceRange, TextTransformMode, WhiteSpaceMode, WordBreakMode,

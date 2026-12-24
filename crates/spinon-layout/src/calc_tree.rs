@@ -1,6 +1,6 @@
 use std::{
     cell::RefCell,
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, HashSet},
     sync::Arc,
 };
 
@@ -36,6 +36,7 @@ mod flex_text;
 #[path = "calc_tree/grid.rs"]
 mod grid;
 mod grid_baseline;
+mod inline_boxes;
 #[path = "calc_tree/intrinsic_measurements.rs"]
 mod intrinsic_measurements;
 #[path = "calc_tree/out_of_flow.rs"]
@@ -65,6 +66,8 @@ struct Node {
     /// 트랙의 수를 배치한 뒤에 검사할 Grid인지
     auto_repeat_grid: bool,
     relative_y: f32,
+    /// `inline-block` 안에서 바깥 글에 맞추는 줄의 자리입니다. 글 사이에 상자가 있을 때만 구합니다.
+    line_y: Option<f32>,
     children: Vec<TaffyNodeId>,
     style: CompactTaffyStyle,
     replaced_sizing: Option<ReplacedSizingInput>,
@@ -124,6 +127,7 @@ impl Node {
             flex_grid: false,
             auto_repeat_grid: false,
             relative_y: 0.,
+            line_y: None,
             children,
             style,
             replaced_sizing,
@@ -151,6 +155,10 @@ pub(super) struct CalcLayoutTree {
     text_layout_engine: Option<RefCell<TextLayoutEngine>>,
     text_paragraphs: HashMap<TaffyNodeId, ParagraphInput>,
     text_flow_nodes: BTreeMap<SpinonNodeId, Vec<(usize, TaffyNodeId)>>,
+    /// 글 사이에 놓은 상자마다 그 상자가 든 문단입니다. 기본 HTML에서만 씁니다.
+    box_paragraphs: HashMap<TaffyNodeId, TaffyNodeId>,
+    /// 글 사이에 놓은 `button`입니다.
+    inline_buttons: HashSet<TaffyNodeId>,
     /// 블록마다, 그 안의 글 사이에서 흐름을 벗어난 상자입니다. 기본 HTML에서만 씁니다.
     anchored_boxes: HashMap<TaffyNodeId, Vec<out_of_flow::AnchoredBox>>,
     /// 절대 위치 상자의 기준 상자를 Taffy가 찾습니다.
@@ -426,6 +434,14 @@ impl CalcLayoutTree {
             nodes.push(node);
         }
 
+        let mut box_paragraphs = HashMap::new();
+        let flows = input.text_paragraphs.values();
+        let flows = flows.filter_map(|text| match text {
+            TextParagraphInput::Flow(flow) => Some(flow),
+            _ => None,
+        });
+        let inline_buttons = flows.flat_map(|flow| &flow.buttons);
+        let inline_buttons = inline_buttons.map(|id| engine_ids[id]).collect();
         for (engine_id, owner, order) in synthetic_paragraph_styles {
             let style = to_taffy_style(
                 owner,
@@ -449,8 +465,12 @@ impl CalcLayoutTree {
             if usize::from(engine_id) != nodes.len() {
                 return Err(LayoutError::TooManyNodes);
             }
-            let spinon_node = text_paragraphs[&engine_id].node;
-            nodes.push(Node::new(Vec::new(), style, None, order, Some(spinon_node)));
+            let paragraph = &text_paragraphs[&engine_id];
+            let sources = paragraph.sources.iter();
+            let boxes = sources.filter(|source| paragraph.boxes.contains_key(&source.node));
+            let boxes: Vec<_> = boxes.map(|source| engine_ids[&source.node]).collect();
+            box_paragraphs.extend(boxes.iter().map(|&item| (item, engine_id)));
+            nodes.push(Node::new(boxes, style, None, order, Some(paragraph.node)));
         }
 
         let needs_viewport_containing_block = !native_positions
@@ -492,6 +512,8 @@ impl CalcLayoutTree {
             text_layout_engine,
             text_paragraphs,
             text_flow_nodes,
+            box_paragraphs,
+            inline_buttons,
             anchored_boxes,
             native_positions,
             text_layouts: RefCell::new(HashMap::new()),
@@ -817,6 +839,9 @@ impl CalcLayoutTree {
                 resolves_height,
                 |tree, inputs, is_final| match (display, has_children) {
                     (Display::None, _) => compute_hidden_layout(tree, node_id),
+                    (Display::Block, true) if tree.text_paragraphs.contains_key(&node_id) => {
+                        tree.compute_paragraph_with_boxes(node_id, inputs)
+                    }
                     (Display::Block, true) => {
                         let context = block_context.as_deref_mut().filter(|_| is_final);
                         compute_block_layout(tree, node_id, inputs, context)
@@ -883,6 +908,9 @@ impl CalcLayoutTree {
             }
             self.grid_lines.measured(node_id, output.baselines);
             self.record_relative_y(node_id, inputs.parent_size.height);
+            if !self.box_paragraphs.is_empty() {
+                self.record_line_y(node_id, output);
+            }
             if let Err(error) = self.place_anchored_boxes(node_id, inputs.parent_size.width, output)
             {
                 self.record_error(error);

@@ -251,6 +251,7 @@ fn run_columns_case(case: &Case, text_engine: &TextLayoutEngine) {
             white_space: WhiteSpaceMode::Normal,
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     }])

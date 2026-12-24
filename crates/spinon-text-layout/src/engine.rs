@@ -28,8 +28,8 @@ use letter_spacing::visible_line_advance;
 
 use crate::{
     FontMetricsSnapshot, FontRegistryRevision, InlineBoxFragment, InlineFragment, ParagraphInput,
-    TextGlyph, TextLayoutError, TextLayoutSnapshot, TextLine, TextNodeFragment, TextRect, TextRun,
-    WhiteSpaceMode,
+    PlacedParagraphBox, TextGlyph, TextLayoutError, TextLayoutSnapshot, TextLine, TextNodeFragment,
+    TextRect, TextRun, WhiteSpaceMode,
     normalize::{NormalizedText, overlapping_sources, positioned_sources},
     snapshot::FontRegistryToken,
 };
@@ -86,6 +86,7 @@ impl TextLayoutEngine {
             follows_space: false,
             strut: (0.0, 0.0),
             after_break: false,
+            placed: None,
             kind: InlineBoxKind::InFlow,
         };
         self.layout_paragraph_with_inline_items(input, available_width, vec![(marker, boundary)])
@@ -132,6 +133,7 @@ impl TextLayoutEngine {
                 runs: Vec::new(),
                 inline_fragments: Vec::new(),
                 inline_boxes: Vec::new(),
+                placed_boxes: Vec::new(),
                 text_fragments: Vec::new(),
             });
         }
@@ -201,6 +203,13 @@ impl TextLayoutEngine {
         let mut runs = Vec::new();
         let mut fragments = BTreeMap::<(NodeId, usize), TextRect>::new();
         let mut inline_boxes = Vec::new();
+        let mut placed_boxes = Vec::<PlacedParagraphBox>::new();
+        let box_nodes: BTreeMap<_, _> = normalized
+            .sources
+            .iter()
+            .filter(|source| input.boxes.contains_key(&source.node))
+            .map(|source| (source.paragraph_utf8.start, source.node))
+            .collect();
         let mut text_fragments = Vec::new();
         let line_count = layout.lines().len() - usize::from(trailing_empty_line.is_some());
         let mut next_line_top = 0.0_f64;
@@ -289,9 +298,46 @@ impl TextLayoutEngine {
             let leading_end =
                 separate_leading_spaces(input.style.white_space, &normalized, text_start);
             let first_run = runs.len();
+            let first_box = placed_boxes.len();
             let mut cursor = glyphs::RunCursor::default();
             for item in line.items() {
                 match item {
+                    PositionedLayoutItem::GlyphRun(glyph_run)
+                        if box_nodes.contains_key(&glyph_run.run().text_range().start) =>
+                    {
+                        let run = glyph_run.run();
+                        for cluster in run.visual_clusters() {
+                            let text_range = cluster.text_range();
+                            let node = box_nodes.get(&text_range.start).copied();
+                            let place = placed.cluster(text_range.start);
+                            let (Some(node), Some(place), Some(x)) =
+                                (node, place, cluster.visual_offset())
+                            else {
+                                return Err(TextLayoutError::InvalidGlyphLayout(input.node));
+                            };
+                            // 너비가 같은 상자가 이어지면 한 run에 함께 들어간다.
+                            if placed_boxes[first_box..]
+                                .iter()
+                                .any(|item| item.node == node)
+                            {
+                                continue;
+                            }
+                            let size = input.boxes[&node];
+                            placed_boxes.push(PlacedParagraphBox {
+                                node,
+                                line_index,
+                                rect: TextRect {
+                                    x: x + place.shift,
+                                    y: metrics.baseline + line_shift - size.ascent,
+                                    width: size.width,
+                                    height: size.ascent + size.descent,
+                                },
+                                text_range,
+                                is_rtl: run.is_rtl(),
+                                next_glyph: (runs.len(), 0),
+                            });
+                        }
+                    }
                     PositionedLayoutItem::GlyphRun(glyph_run) => {
                         let run = glyph_run.run();
                         let StyledGlyphs {
@@ -501,11 +547,15 @@ impl TextLayoutEngine {
                     height: bottom - top,
                 };
                 add_fragment(&mut fragments, input.node, range.node, line_index, rect)?;
-                let starts_box =
-                    |glyph: &TextGlyph| item.clusters.contains(&glyph.cluster_text_range.start);
+                let is_inside = |start: usize| item.clusters.contains(&start);
+                let starts_box = |glyph: &TextGlyph| is_inside(glyph.cluster_text_range.start);
                 let first_glyph = line_runs.iter().enumerate().find_map(|(index, run)| {
                     let glyph = run.glyphs.iter().position(starts_box)?;
                     Some((first_run + index, glyph))
+                });
+                let first_glyph = first_glyph.unwrap_or((runs.len(), 0));
+                let placed_boxes_before = placed_boxes[first_box..].iter().position(|placed| {
+                    is_inside(placed.text_range.start) || placed.next_glyph > first_glyph
                 });
                 inline_boxes.push(InlineBoxFragment {
                     node: range.node,
@@ -513,7 +563,9 @@ impl TextLayoutEngine {
                     rect,
                     has_left_edge: item.has_left_edge,
                     has_right_edge: item.has_right_edge,
-                    first_glyph: first_glyph.unwrap_or((runs.len(), 0)),
+                    first_glyph,
+                    placed_boxes_before: placed_boxes_before
+                        .map_or(placed_boxes.len(), |index| first_box + index),
                 });
             }
         }
@@ -554,6 +606,7 @@ impl TextLayoutEngine {
             runs,
             inline_fragments,
             inline_boxes,
+            placed_boxes,
             text_fragments: text_fragments
                 .into_iter()
                 .map(|(.., fragment)| fragment)

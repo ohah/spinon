@@ -176,6 +176,7 @@ fn paragraph_style_rejects_invalid_family_and_negative_or_non_finite_metrics() {
                 text: "X".to_owned(),
             }],
             style,
+            boxes: Default::default(),
             inline_styles: Default::default(),
             inline_run_styles: Default::default(),
         };
@@ -213,6 +214,7 @@ fn paragraph_style_allows_zero_line_height_and_keeps_text_lines_finite() {
             ligatures: crate::LigatureMode::Normal,
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     };

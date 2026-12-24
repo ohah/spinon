@@ -34,6 +34,7 @@ fn paragraph(mode: OverflowWrapMode) -> ParagraphInput {
             line_break: crate::LineBreakMode::Normal,
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     }

@@ -160,6 +160,7 @@ pub(super) fn layout(
                 text_transform: TextTransformMode::None,
                 ..paragraph.clone()
             },
+            boxes: Default::default(),
             inline_styles: BTreeMap::new(),
             inline_run_styles: BTreeMap::new(),
         };

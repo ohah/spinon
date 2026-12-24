@@ -30,6 +30,7 @@ fn paragraph(text: &str, text_transform: TextTransformMode) -> ParagraphInput {
             text_transform,
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     }

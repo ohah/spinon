@@ -2,13 +2,13 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use spinon_core::{HostDocumentSnapshot, HostElement, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_text_layout::{
-    InlineBoxStyle, InlineEdges, InlineRunStyle, MAX_INLINE_DEPTH, ParagraphInput, ParagraphStyle,
-    TextSource, WhiteSpaceMode,
+    BOX_CHARACTER, InlineBoxStyle, InlineEdges, InlineRunStyle, MAX_INLINE_DEPTH, ParagraphBoxSize,
+    ParagraphInput, ParagraphStyle, TextSource, WhiteSpaceMode,
 };
 
 use crate::{
-    LayoutDisplay, LayoutError, LayoutGridItemTextSource, LayoutLengthPercentage, LayoutStyle,
-    TextAnchor, TextFlowInput, TextFlowItem, TextParagraphInput,
+    HostInlineBoxes, LayoutDisplay, LayoutError, LayoutGridItemTextSource, LayoutLengthPercentage,
+    LayoutStyle, TextAnchor, TextFlowInput, TextFlowItem, TextParagraphInput,
 };
 
 mod anonymous_flex;
@@ -24,7 +24,8 @@ pub(super) struct HostTextLayouts {
     pub inline_nodes: BTreeSet<NodeId>,
     pub text_source_nodes: BTreeSet<NodeId>,
     pub excluded_layout_nodes: BTreeSet<NodeId>,
-    /// 블록 바로 아래의 인라인 요소마다, 그 안에서 흐름을 벗어난 상자를 문서 순서로 놓습니다.
+    /// 블록 바로 아래의 인라인 요소마다, 그 안에서 흐름을 벗어나거나 글 사이에 놓인 상자를 문서 순서로
+    /// 놓습니다.
     pub lifted: BTreeMap<NodeId, Vec<NodeId>>,
     pub paragraphs: BTreeMap<NodeId, ParagraphInput>,
     pub flows: BTreeMap<NodeId, TextFlowInput>,
@@ -46,11 +47,11 @@ pub(super) fn collect(
     paragraph_styles: &BTreeMap<NodeId, ParagraphStyle>,
     inline_run_styles: &BTreeMap<NodeId, InlineRunStyle>,
     allow_c11_4_anonymous_grid_text_items: bool,
-    root_html_out_of_flow: Option<&BTreeMap<NodeId, bool>>,
+    root_html_boxes: Option<&HostInlineBoxes>,
 ) -> Result<HostTextLayouts, LayoutError> {
-    let allow_root_html_anonymous_text = root_html_out_of_flow.is_some();
-    let empty = BTreeMap::new();
-    let out_of_flow = root_html_out_of_flow.unwrap_or(&empty);
+    let allow_root_html_anonymous_text = root_html_boxes.is_some();
+    let empty = HostInlineBoxes::default();
+    let boxes = root_html_boxes.unwrap_or(&empty);
     let handles = collect_host_handles(snapshot, root)?;
     let mut result = HostTextLayouts::default();
 
@@ -107,12 +108,13 @@ pub(super) fn collect(
                 root_html: false,
                 snapshot,
                 styles,
-                out_of_flow,
+                boxes,
                 lifted: &mut result.lifted,
                 inline_nodes: &mut result.inline_nodes,
                 text_source_nodes: &mut result.text_source_nodes,
                 excluded_layout_nodes: &mut result.excluded_layout_nodes,
                 inline_styles: &mut inline_styles,
+                buttons: BTreeSet::new(),
             };
             let items = anonymous_grid::collect_anonymous_grid_items(
                 &mut collector,
@@ -147,12 +149,13 @@ pub(super) fn collect(
             root_html: allow_root_html_anonymous_text,
             snapshot,
             styles,
-            out_of_flow,
+            boxes,
             lifted: &mut result.lifted,
             inline_nodes: &mut result.inline_nodes,
             text_source_nodes: &mut result.text_source_nodes,
             excluded_layout_nodes: &mut result.excluded_layout_nodes,
             inline_styles: &mut inline_styles,
+            buttons: BTreeSet::new(),
         };
         if item_container {
             for paragraph in
@@ -212,13 +215,14 @@ struct ParagraphSourceCollector<'a> {
     root_html: bool,
     snapshot: &'a HostDocumentSnapshot,
     styles: &'a BTreeMap<NodeId, LayoutStyle>,
-    /// 흐름에서 빠진 요소와, 그 요소가 원래 인라인이었는지 여부입니다.
-    out_of_flow: &'a BTreeMap<NodeId, bool>,
+    boxes: &'a HostInlineBoxes,
     lifted: &'a mut BTreeMap<NodeId, Vec<NodeId>>,
     inline_nodes: &'a mut BTreeSet<NodeId>,
     text_source_nodes: &'a mut BTreeSet<NodeId>,
     excluded_layout_nodes: &'a mut BTreeSet<NodeId>,
     inline_styles: &'a mut BTreeMap<NodeId, InlineBoxStyle>,
+    /// 글 사이에 놓은 `button`
+    buttons: BTreeSet<NodeId>,
 }
 
 impl ParagraphSourceCollector<'_> {
@@ -267,7 +271,8 @@ impl ParagraphSourceCollector<'_> {
                         )?;
                     } else if self.is_line_break(element) {
                         self.push_line_break(handle.id(), Vec::new(), &mut sources);
-                    } else if let Some(&is_inline_level) = self.out_of_flow.get(&handle.id()) {
+                    } else if let Some(&is_inline_level) = self.boxes.out_of_flow.get(&handle.id())
+                    {
                         // 흐름을 벗어난 상자는 앞뒤의 글을 나누지 않는다.
                         anchors.push(TextAnchor {
                             node: handle.id(),
@@ -277,6 +282,8 @@ impl ParagraphSourceCollector<'_> {
                             is_inline_level,
                             style: paragraph_style.clone(),
                         });
+                    } else if self.boxes.atomic.contains(&handle.id()) {
+                        self.push_box(handle.id(), element, Vec::new(), &mut sources);
                     } else if matches!(style.display, LayoutDisplay::Block | LayoutDisplay::Grid)
                         || (self.root_html && style.display == LayoutDisplay::Flex)
                     {
@@ -286,6 +293,7 @@ impl ParagraphSourceCollector<'_> {
                             paragraph_style,
                             &mut sources,
                             &mut anchors,
+                            &self.boxes.atomic,
                             self.inline_styles,
                             inline_run_styles,
                         );
@@ -317,13 +325,17 @@ impl ParagraphSourceCollector<'_> {
             paragraph_style,
             &mut sources,
             &mut anchors,
+            &self.boxes.atomic,
             self.inline_styles,
             inline_run_styles,
         );
-        let has_anchor = |item: &TextFlowItem| matches!(item, TextFlowItem::OutOfFlow(_));
-        if has_block_child || items.iter().any(has_anchor) {
+        let holds_box = |item: &TextFlowItem| {
+            matches!(item, TextFlowItem::OutOfFlow(_)) || item.boxes().next().is_some()
+        };
+        if has_block_child || items.iter().any(holds_box) {
             Ok(TextParagraphInput::Flow(TextFlowInput {
                 owner: paragraph_id,
+                buttons: std::mem::take(&mut self.buttons),
                 items,
             }))
         } else {
@@ -335,6 +347,7 @@ impl ParagraphSourceCollector<'_> {
                     node: paragraph_id,
                     sources: Vec::new(),
                     style: paragraph_style.clone(),
+                    boxes: Default::default(),
                     inline_styles: BTreeMap::new(),
                     inline_run_styles: BTreeMap::new(),
                 })),
@@ -381,7 +394,7 @@ impl ParagraphSourceCollector<'_> {
                         self.push_line_break(handle.id(), ancestors, sources);
                         continue;
                     }
-                    if let Some(&is_inline_level) = self.out_of_flow.get(&handle.id()) {
+                    if let Some(&is_inline_level) = self.boxes.out_of_flow.get(&handle.id()) {
                         let lifted = self.lifted.entry(span.id()).or_default();
                         lifted.push(handle.id());
                         anchors.push(TextAnchor {
@@ -392,6 +405,12 @@ impl ParagraphSourceCollector<'_> {
                             is_inline_level,
                             style: paragraph_style.clone(),
                         });
+                        continue;
+                    }
+                    if self.boxes.atomic.contains(&handle.id()) {
+                        let lifted = self.lifted.entry(span.id()).or_default();
+                        lifted.push(handle.id());
+                        self.push_box(handle.id(), element, ancestors, sources);
                         continue;
                     }
                     if !self.is_supported_inline(element) {
@@ -434,6 +453,25 @@ impl ParagraphSourceCollector<'_> {
     /// 기본 HTML의 `br`입니다. 숨기지 않았으면 `display`와 관계없이 줄을 바꿉니다.
     fn is_line_break(&self, element: &HostElement) -> bool {
         self.root_html && element.is_html_line_break()
+    }
+
+    /// 글 사이의 상자는 문단에서 한 글자로 놓습니다. 크기는 배치할 때 정합니다.
+    fn push_box(
+        &mut self,
+        node: NodeId,
+        element: &HostElement,
+        inline_ancestors: Vec<NodeId>,
+        sources: &mut Vec<TextSource>,
+    ) {
+        if element.local_name() == "button" {
+            self.buttons.insert(node);
+        }
+        sources.push(TextSource {
+            node,
+            inline_ancestors,
+            text: BOX_CHARACTER.to_string(),
+            is_line_break: false,
+        });
     }
 
     /// 줄바꿈에는 자신의 스타일이 아니라 부모의 글꼴과 줄 높이를 씁니다.
@@ -482,12 +520,14 @@ impl ParagraphSourceCollector<'_> {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn push_anonymous_paragraph(
     items: &mut Vec<TextFlowItem>,
     owner: NodeId,
     style: &ParagraphStyle,
     sources: &mut Vec<TextSource>,
     anchors: &mut Vec<TextAnchor>,
+    atomic: &BTreeSet<NodeId>,
     inline_styles: &BTreeMap<NodeId, InlineBoxStyle>,
     inline_run_styles: &BTreeMap<NodeId, InlineRunStyle>,
 ) {
@@ -518,8 +558,12 @@ fn push_anonymous_paragraph(
         .iter()
         .flat_map(|source| source.inline_ancestors.iter().copied())
         .collect::<BTreeSet<_>>();
+    let boxes = sources.iter().map(|source| source.node);
+    let boxes = boxes.filter(|node| atomic.contains(node));
+    let boxes = boxes.map(|node| (node, ParagraphBoxSize::default()));
     items.push(TextFlowItem::Paragraph(ParagraphInput {
         node: owner,
+        boxes: boxes.collect(),
         sources,
         style,
         inline_styles: inline_styles

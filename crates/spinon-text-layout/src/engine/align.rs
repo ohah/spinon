@@ -2,9 +2,9 @@ use std::{collections::BTreeMap, ops::Range};
 
 use parley::layout::Line;
 
-use crate::{TextAlignMode, WhiteSpaceMode};
+use crate::{BOX_CHARACTER, TextAlignMode, WhiteSpaceMode};
 
-use super::inline_boxes::InlineRange;
+use super::{inline_boxes::InlineRange, run_styles::EMPTY_BOX_ADVANCE};
 
 /// 좌표를 비교할 때 누적된 부동소수점 오차로 보는 크기입니다.
 pub(super) const EPSILON: f32 = 1.0e-3;
@@ -91,6 +91,14 @@ impl PlacedLine {
             let outside = advance + metrics.indent - paragraph.available_width;
             let spaces = trailing_spaces_width(&clusters, &line.text_range(), text);
             advance -= outside.clamp(0.0, spaces);
+        }
+        for cluster in &clusters {
+            if cluster.width == EMPTY_BOX_ADVANCE
+                && first_char(text, cluster.text.start) == Some(BOX_CHARACTER)
+            {
+                moves.push((cluster.x + cluster.width, -cluster.width));
+                advance -= cluster.width;
+            }
         }
         if metrics.hanging_advance == 0.0 {
             for cluster in clusters.iter().filter(|cluster| trailing(cluster)) {

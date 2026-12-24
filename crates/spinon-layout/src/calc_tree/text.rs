@@ -484,6 +484,7 @@ mod tests {
                 word_break: WordBreakMode::Normal,
                 ..ParagraphStyle::default()
             },
+            boxes: Default::default(),
             inline_styles: BTreeMap::new(),
             inline_run_styles: BTreeMap::new(),
         };
@@ -525,6 +526,8 @@ mod tests {
             text_layout_engine: Some(RefCell::new(text_engine)),
             text_paragraphs: HashMap::from([(taffy_node, paragraph)]),
             text_flow_nodes: BTreeMap::new(),
+            box_paragraphs: HashMap::new(),
+            inline_buttons: Default::default(),
             anchored_boxes: HashMap::new(),
             native_positions: false,
             text_layouts: RefCell::new(HashMap::new()),

@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use spinon_core::{
     EnvironmentRevision, HostDocumentSnapshot, HostNodeHandle, HostNodeKind, HostParent, NodeId,
@@ -22,8 +22,17 @@ struct HostDocumentLayoutProfile<'a> {
     inline_run_styles: Option<&'a BTreeMap<NodeId, InlineRunStyle>>,
     ignore_collapsible_whitespace_text: bool,
     allow_c11_4_anonymous_grid_text_items: bool,
-    /// 기본 HTML에서만 씁니다. 흐름에서 빠진 요소와, 그 요소가 원래 인라인이었는지 여부입니다.
-    root_html_out_of_flow: Option<&'a BTreeMap<NodeId, bool>>,
+    /// 기본 HTML에서만 씁니다.
+    root_html_boxes: Option<&'a HostInlineBoxes>,
+}
+
+/// 기본 HTML의 글 사이에서 블록처럼 줄을 나누지 않는 상자입니다.
+#[derive(Clone, Debug, Default)]
+pub struct HostInlineBoxes {
+    /// 흐름에서 빠진 요소와, 그 요소가 원래 인라인이었는지 여부
+    pub out_of_flow: BTreeMap<NodeId, bool>,
+    /// 한 글자처럼 놓는 이미지와 `inline-block`, `inline-flex`, `inline-grid` 요소
+    pub atomic: BTreeSet<NodeId>,
 }
 
 /// HostDocument layout에서 paragraph와 inline run 스타일 입력을 함께 전달합니다.
@@ -151,7 +160,7 @@ impl LayoutInput {
                 inline_run_styles: Some(&inline_run_styles),
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                root_html_out_of_flow: None,
+                root_html_boxes: None,
             },
         )
     }
@@ -179,7 +188,7 @@ impl LayoutInput {
                 inline_run_styles: Some(text_styles.inline_runs),
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                root_html_out_of_flow: None,
+                root_html_boxes: None,
             },
         )
     }
@@ -207,7 +216,7 @@ impl LayoutInput {
                 inline_run_styles: Some(text_styles.inline_runs),
                 ignore_collapsible_whitespace_text: false,
                 allow_c11_4_anonymous_grid_text_items: false,
-                root_html_out_of_flow: None,
+                root_html_boxes: None,
             },
         )
     }
@@ -234,7 +243,7 @@ impl LayoutInput {
                 inline_run_styles: None,
                 ignore_collapsible_whitespace_text: false,
                 allow_c11_4_anonymous_grid_text_items: false,
-                root_html_out_of_flow: None,
+                root_html_boxes: None,
             },
         )
     }
@@ -261,13 +270,12 @@ impl LayoutInput {
                 inline_run_styles: None,
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                root_html_out_of_flow: None,
+                root_html_boxes: None,
             },
         )
     }
 
-    /// 기본 HTML의 익명 Flex 텍스트와 제한된 Grid 텍스트를 계산합니다. `out_of_flow`는 흐름에서 빠진
-    /// 요소와, 그 요소가 원래 인라인이었는지 여부입니다.
+    /// 기본 HTML의 익명 Flex 텍스트와 제한된 Grid 텍스트를 계산합니다.
     #[allow(clippy::too_many_arguments)]
     pub fn from_host_document_with_viewport_containing_block_and_root_html_default_grid_text_items(
         snapshot: &HostDocumentSnapshot,
@@ -275,7 +283,7 @@ impl LayoutInput {
         viewport: Viewport,
         styles: &BTreeMap<NodeId, LayoutStyle>,
         text_styles: HostTextStyleProfile<'_>,
-        out_of_flow: &BTreeMap<NodeId, bool>,
+        inline_boxes: &HostInlineBoxes,
         style_revision: StyleRevision,
         environment_revision: EnvironmentRevision,
     ) -> Result<Self, LayoutError> {
@@ -292,7 +300,7 @@ impl LayoutInput {
                 inline_run_styles: Some(text_styles.inline_runs),
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                root_html_out_of_flow: Some(out_of_flow),
+                root_html_boxes: Some(inline_boxes),
             },
         )
     }
@@ -312,7 +320,7 @@ impl LayoutInput {
             inline_run_styles,
             ignore_collapsible_whitespace_text,
             allow_c11_4_anonymous_grid_text_items,
-            root_html_out_of_flow,
+            root_html_boxes,
         } = profile;
         let root_node = snapshot
             .node(root)
@@ -334,7 +342,7 @@ impl LayoutInput {
                     paragraph_styles,
                     inline_run_styles,
                     allow_c11_4_anonymous_grid_text_items,
-                    root_html_out_of_flow,
+                    root_html_boxes,
                 )
             })
             .transpose()?

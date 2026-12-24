@@ -596,6 +596,7 @@ fn rasterize_fixture_text(
             text_indent_flags: spinon_layout::TextIndentFlags::default(),
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     };

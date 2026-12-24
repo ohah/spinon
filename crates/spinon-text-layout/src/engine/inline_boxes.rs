@@ -7,8 +7,8 @@ use parley::{InlineBox, InlineBoxKind, VerticalAlign};
 use spinon_core::NodeId;
 
 use crate::{
-    InlineBoxStyle, MAX_INLINE_DEPTH, OverflowWrapMode, ParagraphInput, TextDirection,
-    TextLayoutError, WhiteSpaceMode, WordBreakMode,
+    InlineBoxStyle, MAX_INLINE_DEPTH, OverflowWrapMode, ParagraphBoxSize, ParagraphInput,
+    TextDirection, TextLayoutError, WhiteSpaceMode, WordBreakMode,
 };
 
 /// 문단 안의 인라인 요소와 그 글자의 범위입니다.
@@ -61,6 +61,15 @@ struct InlineBoxEvent {
     follows_space: bool,
     /// 줄바꿈 바로 뒤에서 끝나는 요소의 여백입니다. 줄바꿈과 같은 줄에 남습니다.
     after_break: bool,
+    /// 바로 앞의 글자가 나타내는 상자의 높이
+    placed: Option<ParagraphBoxSize>,
+}
+
+impl InlineBoxEvent {
+    /// 상자의 높이는 그 상자를 나타내는 글자 바로 뒤에 붙입니다. 요소의 여백은 그다음에 옵니다.
+    fn rank(&self) -> (usize, bool, bool) {
+        (self.index, self.placed.is_none(), self.after_break)
+    }
 }
 
 pub(super) struct InlineBoundary {
@@ -83,6 +92,8 @@ pub(super) struct InlineBoundary {
     pub(super) kind: InlineBoxKind,
     /// 줄바꿈 바로 뒤에서 끝나는 요소의 여백입니다. 줄바꿈과 같은 줄에 남습니다.
     pub(super) after_break: bool,
+    /// 바로 앞의 글자가 나타내는 상자의 높이입니다. 요소의 여백에는 없습니다.
+    pub(super) placed: Option<ParagraphBoxSize>,
 }
 
 pub(super) fn prepare_inline_boxes(
@@ -157,6 +168,24 @@ pub(super) fn prepare_inline_boxes(
     }
 
     let mut events = Vec::new();
+    // 앞의 공백과 합쳐진 공백으로 시작하는 요소는 여백이 없어도 줄의 끝에 남아 줄 높이를 정할 수 있다.
+    for range in ranges.values() {
+        let has_event = input.inline_styles.contains_key(&range.node);
+        if range.follows_space && !has_event && !input.boxes.is_empty() {
+            events.push(InlineBoxEvent {
+                after_break: false,
+                placed: None,
+                index: range.text.start,
+                edge: InlineEdge::Start,
+                depth: range.depth,
+                order: range.order,
+                owners: range.owners.clone(),
+                width: 0.0,
+                kind: InlineBoxKind::CustomOutOfFlow,
+                follows_space: true,
+            });
+        }
+    }
     for (&node, &style) in &input.inline_styles {
         if !style.is_valid() || style.is_empty() {
             return Err(TextLayoutError::InvalidInlineBoxStyle(node));
@@ -185,6 +214,7 @@ pub(super) fn prepare_inline_boxes(
             if width != 0.0 {
                 events.push(InlineBoxEvent {
                     after_break: after_break && edge == InlineEdge::End,
+                    placed: None,
                     index,
                     edge,
                     depth: range.depth,
@@ -198,9 +228,8 @@ pub(super) fn prepare_inline_boxes(
         }
     }
     events.sort_by(|left, right| {
-        left.index
-            .cmp(&right.index)
-            .then_with(|| left.after_break.cmp(&right.after_break))
+        left.rank()
+            .cmp(&right.rank())
             .then_with(|| match (left.edge, right.edge) {
                 (InlineEdge::End, InlineEdge::Start) => std::cmp::Ordering::Less,
                 (InlineEdge::Start, InlineEdge::End) => std::cmp::Ordering::Greater,
@@ -234,12 +263,29 @@ pub(super) fn prepare_inline_boxes(
             kind: InlineBoxKind::InFlow,
             follows_space: false,
             after_break: false,
+            placed: None,
+        });
+    }
+    for source in &normalized.sources {
+        let Some(&size) = input.boxes.get(&source.node) else {
+            continue;
+        };
+        events.push(InlineBoxEvent {
+            index: source.paragraph_utf8.end,
+            edge: InlineEdge::End,
+            depth: 0,
+            order: usize::MAX,
+            owners: Vec::new(),
+            width: 0.0,
+            kind: InlineBoxKind::CustomOutOfFlow,
+            follows_space: false,
+            after_break: false,
+            placed: Some(size),
         });
     }
     events.sort_by(|left, right| {
-        left.index
-            .cmp(&right.index)
-            .then_with(|| left.after_break.cmp(&right.after_break))
+        left.rank()
+            .cmp(&right.rank())
             .then_with(|| match (left.edge, right.edge) {
                 (InlineEdge::End, InlineEdge::Start) => std::cmp::Ordering::Less,
                 (InlineEdge::Start, InlineEdge::End) => std::cmp::Ordering::Greater,
@@ -283,6 +329,7 @@ pub(super) fn prepare_inline_boxes(
                 strut: (0.0, 0.0),
                 kind: event.kind,
                 after_break: event.after_break,
+                placed: event.placed,
             },
         );
     }
@@ -296,7 +343,7 @@ pub(super) fn prepare_inline_boxes(
     for boundary in boundaries.values_mut().rev() {
         let (index, is_start) = (boundary.text_index, boundary.is_start);
         // 줄바꿈 뒤에서 끝나는 여백은 줄을 넘어도 그대로 둔다.
-        if boundary.after_break {
+        if boundary.after_break || boundary.placed.is_some() {
             continue;
         }
         if (group.0, group.1) != (index, is_start) {

@@ -39,6 +39,7 @@ fn paragraph(text: &str, hyphens: HyphensMode) -> ParagraphInput {
             locale: Some("en".to_owned()),
             ..ParagraphStyle::default()
         },
+        boxes: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     }

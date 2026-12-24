@@ -4,6 +4,7 @@
 //! 나머지에는 더 새로운 UAX #14를 쓰므로 `/`나 따옴표, 단위 기호 옆에서 결과가 다릅니다.
 //! `word-break`도 기본 규칙에서 일부 자리를 빼거나 더하는 방식이라 여기에서 처리합니다.
 
+use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use icu_properties::props::{EastAsianWidth, EnumeratedProperty, GeneralCategory, LineBreak};
@@ -12,6 +13,8 @@ use parley::{CHROMIUM_LINE_BREAK_OVERRIDE, LineBreakContext};
 use crate::{LineBreakMode, WordBreakMode};
 
 /// `text`에서 이어진 두 글자 사이를 나눌지 정하는 함수를 만듭니다. `None`이면 Parley를 따릅니다.
+/// `boxes`는 상자를 나타내는 글자가 시작하는 위치입니다. Chrome은 이미지나 `inline-block`의 양옆에서
+/// 문장 부호나 줄바꿈 없는 공백이 있어도 줄을 나눕니다.
 ///
 /// Parley는 강제 줄바꿈이 든 쌍만 빼고 앞에서부터 차례로 이 함수를 부릅니다. 뒤에 오는 글자까지
 /// 보고 정하는 규칙이 있어서 지금 어느 쌍을 보는지 셉니다.
@@ -19,8 +22,15 @@ pub(super) fn chrome_line_breaks(
     text: &str,
     word_break: WordBreakMode,
     line_break: LineBreakMode,
+    boxes: &BTreeSet<usize>,
 ) -> impl Fn(LineBreakContext) -> Option<bool> + Send + Sync + use<> {
     let chars: Vec<char> = text.chars().collect();
+    let boxes: Vec<bool> = if boxes.is_empty() {
+        Vec::new()
+    } else {
+        let starts = text.char_indices().map(|(start, _)| start);
+        starts.map(|start| boxes.contains(&start)).collect()
+    };
     let next = AtomicUsize::new(0);
     move |context| {
         let start = next.load(Ordering::Relaxed);
@@ -28,6 +38,10 @@ pub(super) fn chrome_line_breaks(
         let pair = [context.before, context.after];
         let index = start + pairs.position(|candidate| candidate == pair)?;
         next.store(index + 1, Ordering::Relaxed);
+        let is_box = |index: usize| boxes.get(index) == Some(&true);
+        if (is_box(index) || is_box(index + 1)) && !context.after.is_ascii_whitespace() {
+            return Some(true);
+        }
         let allowed = CHROMIUM_LINE_BREAK_OVERRIDE(context).or_else(|| {
             let next = chars.get(index + 2).copied();
             unicode_rule(&chars[..index], pair, next, line_break)

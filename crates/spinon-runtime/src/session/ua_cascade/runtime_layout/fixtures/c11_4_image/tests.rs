@@ -289,6 +289,7 @@ fn style(
         properties,
         layout_position: ComputedCssPosition::Static,
         is_inline_level: false,
+        is_atomic_inline: false,
         object_position: None,
         stacking_z_index: None,
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]

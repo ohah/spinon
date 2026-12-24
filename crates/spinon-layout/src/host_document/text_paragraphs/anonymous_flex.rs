@@ -58,6 +58,7 @@ pub(super) fn collect(
                 node,
                 sources: std::mem::take(&mut sources),
                 style: style.clone(),
+                boxes: Default::default(),
                 inline_styles: Default::default(),
                 inline_run_styles: Default::default(),
             });

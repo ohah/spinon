@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use spinon_core::NodeId;
 use spinon_text_layout::{ParagraphInput, ParagraphStyle};
 
@@ -15,6 +17,15 @@ pub(crate) enum TextParagraphInput {
 }
 
 impl TextParagraphInput {
+    /// 글 사이에 놓은 상자입니다.
+    pub(crate) fn boxes(&self) -> impl Iterator<Item = NodeId> + '_ {
+        let items = match self {
+            Self::Flow(flow) => flow.items.as_slice(),
+            Self::Paragraph(_) | Self::AnonymousGridText { .. } => &[],
+        };
+        items.iter().flat_map(TextFlowItem::boxes)
+    }
+
     #[cfg(test)]
     pub(crate) fn paragraph(&self) -> Option<&ParagraphInput> {
         match self {
@@ -30,6 +41,8 @@ impl TextParagraphInput {
 pub(crate) struct TextFlowInput {
     pub owner: NodeId,
     pub items: Vec<TextFlowItem>,
+    /// 글 사이에 놓은 `button`입니다. 넘친 내용을 잘라도 안쪽 글의 기준선을 바깥 글에 맞춥니다.
+    pub buttons: BTreeSet<NodeId>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -37,6 +50,20 @@ pub(crate) enum TextFlowItem {
     Paragraph(ParagraphInput),
     Block(NodeId),
     OutOfFlow(TextAnchor),
+}
+
+impl TextFlowItem {
+    /// 이 문단의 글 사이에 놓은 상자를 문서 순서로 돌려줍니다.
+    pub(crate) fn boxes(&self) -> impl Iterator<Item = NodeId> + '_ {
+        let paragraph = match self {
+            Self::Paragraph(paragraph) => Some(paragraph),
+            Self::Block(_) | Self::OutOfFlow(_) => None,
+        };
+        paragraph.into_iter().flat_map(|paragraph| {
+            let sources = paragraph.sources.iter().map(|source| source.node);
+            sources.filter(|node| paragraph.boxes.contains_key(node))
+        })
+    }
 }
 
 /// 문서의 흐름에서 빠진 상자가 글 사이에서 원래 있던 자리입니다.

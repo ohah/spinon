@@ -1,0 +1,66 @@
+C15.7 · 글 사이의 이미지와 상자
+기준 커밋 4eeb101e8
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+260 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 139, 60, 3, 2, 3, 4, 315, 125개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+787 passed; 6 failed; 2 ignored
+실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 983
+ℹ pass 978
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+글과 상자를 섞은 문단 608개 · 문단의 크기와 상자 3,055개의 자리, 글줄이 0.12px 미만으로 같음
+글과 겹친 상자 260가지 · 색이 섞이지 않은 픽셀의 차이 9 미만, 배율 2.625에서 80가지의 차이 10 미만
+점 289,160개 · 입력을 받는 요소가 모두 같음
+배율 2.625에서 밑줄이 덮는 행 12가지 · 같음
+글 사이의 상자를 60단계로 겹친 문서 · 10초 안에 배치
+Android 화면 · 두 상태에서 글자와 둥근 모서리의 곡선을 뺀 모든 픽셀이 채널 차이 3 이하, 곡선 위의 섞인 픽셀은 12 이하
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과
+넘친 내용을 자르는 상자도 줄을 맞춤 · 배율 2.625의 픽셀, 자리, 픽셀, 입력 검사 실패
+빈 단추의 아래쪽 끝을 맞춤 · 자리, 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+Flex의 마지막 줄을 맞춤 · 배율 2.625의 픽셀, 자리, 픽셀, 입력 검사 실패
+자르는 블록 안의 줄을 맞춤 · 자리 검사 실패
+상자를 남은 너비에 맞추지 않음 · 자리, 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+상대 위치를 옮기지 않음 · 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+상자 옆의 문장 부호와 떼지 않음 · 자리 검사 실패
+빈 상자 뒤에서 나누지 않음 · 자리, 픽셀 검사 실패
+상자 뒤의 여백을 상자와 함께 보냄 · 자리 검사 실패
+상자의 높이를 줄에 넣지 않음 · 두 상태, 배율 2.625의 픽셀, 자리, 픽셀, 입력 검사 실패
+줄보다 상자를 먼저 그림 · 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+뒤의 글을 상자보다 먼저 그림 · 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+바깥의 밑줄을 상자 안의 글에 이음 · 배율 2.625의 픽셀, 픽셀 검사 실패
+줄의 빈 곳이 입력을 받지 않음 · 배율이 있는 화면의 입력, 입력 검사 실패
+줄의 위쪽 끝을 픽셀에 맞추지 않음 · 배율 2.625의 픽셀, 픽셀 검사 실패
+상자를 만드는 인라인 요소를 구별하지 않음 · 배율 2.625의 픽셀 검사 실패
+밑줄을 그린 기준선에서 잼 · 밑줄 검사 실패
+세 가지는 처음에 잡지 못했다. 자르는 블록 안의 줄, 상자 뒤의 여백, 밑줄의 자리를 보는 조건을 더한 뒤 다시 실험했다.
+
+변조 실험 · 근거를 바꾼 사본
+이전 화면 재사용, 다른 문서의 화면, 좌표 원점 변경, 리비전 불일치, 상자 하나 삭제, 기준 세 가지에서 바뀌거나 지워진 조건 · 11가지 모두 검사 실패
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, Android 앱은 상자 3개 제출
+iOS 시뮬레이터용 앱은 이 코드로 빌드했다. 시뮬레이터가 실행 요청에 답하지 않아 화면은 확인하지 못했다
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

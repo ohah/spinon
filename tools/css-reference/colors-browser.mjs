@@ -19,10 +19,10 @@ const uses = {
 export const useNames = Object.keys(uses);
 
 /** 브라우저를 열어 HTML을 차례로 그리고 닫는다. */
-function withBrowser(name, use) {
+export function withBrowser(name, use) {
   const session = 'spinon-' + name + '-' + process.pid;
   const call = (...args) => execFileSync(process.env.AGENT_BROWSER_BIN || 'agent-browser',
-    ['--session', session, '--args', '--force-color-profile=srgb', ...args], { encoding: 'utf8', timeout: 60_000, maxBuffer: 4 * 1024 * 1024 });
+    ['--session', session, '--args', '--force-color-profile=srgb', ...args], { encoding: 'utf8', timeout: 60_000, maxBuffer: 16 * 1024 * 1024 });
   const temp = mkdtempSync(join(tmpdir(), 'spinon-colors-'));
   const [path, shot] = ['scene.html', 'shot.png'].map(name => join(temp, name));
   const open = html => {

@@ -352,6 +352,13 @@ struct RuntimeDocumentOrder {
 /// 상자이므로 글자가 없는 곳도 부모 요소로 입력을 받습니다.
 type TextBlockFrames = std::collections::BTreeMap<NodeId, (NodeId, LayoutFrame)>;
 
+/// 글 사이의 상자는 자신의 상자를 따로 그리므로 이름 없는 블록을 대표할 수 없습니다.
+fn anonymous_block_node(text: &spinon_layout::ParagraphInput) -> Option<NodeId> {
+    let mut sources = text.sources.iter();
+    let first = sources.find(|source| !text.boxes.contains_key(&source.node));
+    first.map(|source| source.node)
+}
+
 fn text_block_frames(layout: &spinon_layout::LayoutOutput) -> TextBlockFrames {
     let segments = layout.text_flow_layouts.iter();
     let segments = segments.flat_map(|(&owner, segments)| segments.iter().map(move |s| (owner, s)));
@@ -360,7 +367,7 @@ fn text_block_frames(layout: &spinon_layout::LayoutOutput) -> TextBlockFrames {
         // 공백만 있던 자리는 너비나 높이가 없다.
         .filter(|(_, segment)| segment.frame.width > 0. && segment.frame.height > 0.)
         .filter_map(|(owner, segment)| {
-            let first = segment.snapshot.input.sources.first()?.node;
+            let first = anonymous_block_node(&segment.snapshot.input)?;
             let origin = layout.frames.get(&owner)?;
             let frame = LayoutFrame {
                 x: origin.x + segment.frame.x,

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { width:328px; margin:0; padding:16px; color:#142a46; background:#edf2f7; font:16px/24px sans-serif; }
+    h1 { margin:0 0 12px; font:bold 22px/32px sans-serif; }
+    p { margin:0; }
+    article { margin:0 0 12px; padding:12px 16px; background:#ffffff; border-radius:12px; }
+    img { width:16px; height:16px; margin:0 4px 0 0; }
+    .tag { display:inline-block; margin:8px 6px 0 0; padding:2px 12px; color:#ffffff; background:#2f855a; border-radius:14px; }
+    .late { display:none; }
+    .count { display:inline-block; min-width:20px; padding:0 6px; color:#ffffff; background:#c9507a; border-radius:12px; text-align:center; }
+    .swatch { display:inline-block; width:36px; height:36px; margin:8px 8px 0 0; background:#90dbc7; border:2px solid #244878; }
+    button { margin:10px 8px 0 0; padding:8px 16px; color:#ffffff; background:#244878; border:0; border-radius:8px; font:16px/24px sans-serif; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <h1>화분 <span id="count" class="count">2</span></h1>
+  <article>
+    <p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQ0lEQVR42mNgoCXQb436D8IUaSbLEHTNJBmCSzNRhhDSjNcQYjVjNYRUzRiGUGwAxV6gSiBSJRqpkpCokpSpkpmIBQAtxuWxt4LVYAAAAABJRU5ErkJggg==" alt="">몬스테라는 물을 아껴 주세요.</p>
+    <span class="tag">반그늘</span><span class="tag">큰 잎</span><span class="tag">실내</span><span id="tag" class="tag late">새 잎이 났어요</span>
+  </article>
+  <article>
+    <p>화분 색을 고르세요.</p>
+    <span class="swatch"></span><span class="swatch"></span><span class="swatch"></span><br>
+    <button>담기</button><button>나중에</button>
+  </article>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

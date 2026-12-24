@@ -151,6 +151,20 @@ pub struct InlineBoxFragment {
     pub has_right_edge: bool,
     /// 이 상자 위에 처음 그리는 글자입니다. `runs`의 번호와 그 안의 글자 번호입니다.
     pub first_glyph: (usize, usize),
+    /// 이 상자보다 먼저 그리는 `placed_boxes`의 개수입니다.
+    pub placed_boxes_before: usize,
+}
+
+/// 글 사이에 한 글자처럼 놓은 상자의 자리입니다. 바깥 여백까지 더한 크기를 씁니다.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PlacedParagraphBox {
+    pub node: NodeId,
+    pub line_index: usize,
+    pub rect: TextRect,
+    pub text_range: Range<usize>,
+    pub is_rtl: bool,
+    /// 이 상자 다음에 그리는 글자입니다. `runs`의 번호와 그 안의 글자 번호입니다.
+    pub next_glyph: (usize, usize),
 }
 
 /// 한 줄에서 같은 텍스트 노드의 글자가 같은 방향으로 이어지는 구간입니다.
@@ -387,6 +401,8 @@ pub struct TextLayoutSnapshot {
     pub inline_fragments: Vec<InlineFragment>,
     /// 그리는 순서로 놓은 인라인 요소의 상자
     pub inline_boxes: Vec<InlineBoxFragment>,
+    /// 줄마다 왼쪽부터 놓은 이미지와 `inline-block` 상자
+    pub placed_boxes: Vec<PlacedParagraphBox>,
     /// 그리는 순서로 놓은 글자 구간
     pub text_fragments: Vec<TextNodeFragment>,
 }
@@ -409,13 +425,16 @@ impl PartialEq for TextLayoutSnapshot {
             && self.runs == other.runs
             && self.inline_fragments == other.inline_fragments
             && self.inline_boxes == other.inline_boxes
+            && self.placed_boxes == other.placed_boxes
             && self.text_fragments == other.text_fragments
     }
 }
 
 /// 한 줄에 놓인 글자와 그 글자가 속한 방향입니다.
-struct PlacedCluster<'a> {
-    glyph: &'a TextGlyph,
+struct PlacedCluster {
+    text: Range<usize>,
+    x: f32,
+    width: f32,
     is_rtl: bool,
 }
 
@@ -493,25 +512,37 @@ impl TextLayoutSnapshot {
     fn edge_after(&self, index: usize, line: &TextLine, end: usize, base: bool) -> (f32, bool) {
         let clusters = |index: usize| {
             let runs = self.runs.iter().filter(move |run| run.line_index == index);
-            runs.flat_map(|run| {
+            let glyphs = runs.flat_map(|run| {
                 let is_rtl = run.is_rtl;
                 let glyphs = run.glyphs.iter();
-                glyphs.map(move |glyph| PlacedCluster { glyph, is_rtl })
-            })
+                glyphs.map(move |glyph| PlacedCluster {
+                    text: glyph.cluster_text_range.clone(),
+                    x: glyph.x,
+                    width: glyph.advance,
+                    is_rtl,
+                })
+            });
+            let boxes = self.placed_boxes.iter();
+            let boxes = boxes.filter(move |item| item.line_index == index);
+            glyphs.chain(boxes.map(|item| PlacedCluster {
+                text: item.text_range.clone(),
+                x: item.rect.x,
+                width: item.rect.width,
+                is_rtl: item.is_rtl,
+            }))
         };
-        let range = |cluster: &PlacedCluster<'_>| cluster.glyph.cluster_text_range.clone();
         let mut placed: Vec<_> = clusters(index)
-            .filter(|cluster| range(cluster).end <= end)
+            .filter(|cluster| cluster.text.end <= end)
             .collect();
-        placed.sort_by_key(|cluster| range(cluster).start);
+        placed.sort_by_key(|cluster| cluster.text.start);
         let [left, right] = [line.visible_x, line.visible_x + line.visible_width];
         let Some(last) = placed.last() else {
             return (if base { right } else { left }, base);
         };
         let following = (index..self.lines.len())
             .flat_map(clusters)
-            .filter(|cluster| range(cluster).start >= end)
-            .min_by_key(|cluster| range(cluster).start);
+            .filter(|cluster| cluster.text.start >= end)
+            .min_by_key(|cluster| cluster.text.start);
         let following = following.map_or(base, |cluster| cluster.is_rtl);
         let is_rtl = if last.is_rtl == following {
             last.is_rtl
@@ -522,8 +553,7 @@ impl TextLayoutSnapshot {
         let passed = placed.iter().rev();
         let passed = passed.take_while(|cluster| cluster.is_rtl == last.is_rtl);
         let passed = passed.take(if last.is_rtl == is_rtl { 1 } else { usize::MAX });
-        let edges =
-            passed.map(|cluster| (cluster.glyph.x, cluster.glyph.x + cluster.glyph.advance));
+        let edges = passed.map(|cluster| (cluster.x, cluster.x + cluster.width));
         let x = if is_rtl {
             edges
                 .map(|(start, _)| start)

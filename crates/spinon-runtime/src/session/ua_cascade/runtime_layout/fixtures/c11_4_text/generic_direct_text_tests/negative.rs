@@ -387,6 +387,7 @@ fn independent_font_registry_token_is_not_equated_by_numeric_revision() {
             text: "A BC".to_owned(),
         }],
         style: input.paragraph_styles[&item.id()].clone(),
+        boxes: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     };
