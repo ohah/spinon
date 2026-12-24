@@ -255,7 +255,7 @@ pub(super) fn property<'a>(
         })
 }
 
-fn require_property(
+pub(super) fn require_property(
     style: &ComputedElementStyle,
     name: &'static str,
     allowed: &[&str],

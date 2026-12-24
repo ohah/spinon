@@ -45,6 +45,9 @@ fn rounded_boxes_clip_children_text_and_images_like_chrome() {
     compare_pixels(reference, 210, [2.01, 115., 9.5]);
 }
 
+/// macOS의 Chrome이 글자 옆의 한 픽셀에 번지게 칠하는 양. 글자만 다른 상자에 가려지면 이것만 남는다.
+const SMEAR: f64 = 0.06 * 255.;
+
 /// 칸마다 요소 하나를 놓은 문서의 장면을 칠해 Chrome의 픽셀과 비교한다. 허용하는 차이는 차례로 색이
 /// 섞이지 않은 픽셀, 섞인 픽셀, 섞인 픽셀의 평균이다. 기준에 `scale`이 있으면 그 배율의 화면에서 비교한다.
 pub(super) fn compare_pixels(reference: &str, count: usize, [flat, largest, average]: [f64; 3]) {
@@ -94,7 +97,8 @@ fn compare_page(
     });
     let size = [width, height * cases.len() as i32];
     let raster = Raster::new_at_scale(&scene, scale, size, [255.; 3]);
-    for (number, case) in cases.iter().enumerate() {
+    let mut wrong = Vec::new();
+    'cases: for (number, case) in cases.iter().enumerate() {
         let label = case["html"].as_str().unwrap();
         let expected = chrome_pixels(&case["pixels"]);
         let top = number as i32 * height;
@@ -115,21 +119,28 @@ fn compare_page(
                 let is_flat = near(x, width).all(|x| {
                     near(y, height).all(|y| difference(raster.at([x, top + y]), actual) < 0.5)
                 });
-                if is_flat {
-                    assert!(off < flat, "{label} {x},{y} {actual:?} {expected:?}");
-                } else {
-                    assert!(off < largest, "{label} {x},{y} {actual:?} {expected:?}");
+                let limit = match is_flat {
+                    true if raster.is_glyph_edge([x, top + y]) => flat.max(SMEAR),
+                    true => flat,
+                    false => largest,
+                };
+                if off >= limit {
+                    wrong.push(format!("{label} {x},{y} {actual:?} {expected:?}"));
+                    continue 'cases;
+                }
+                if !is_flat {
                     count += 1;
                     sum += off;
                 }
             }
         }
-        assert!(
-            count == 0 || sum < average * f64::from(count),
-            "{label} {}",
-            sum / f64::from(count)
-        );
+        let mean = sum / f64::from(count.max(1));
+        if mean >= average {
+            wrong.push(format!("{label} 평균 {mean}"));
+        }
     }
+    let list = wrong[..wrong.len().min(8)].join("\n");
+    assert!(wrong.is_empty(), "{}가지가 다름\n{list}", wrong.len());
 }
 
 #[test]

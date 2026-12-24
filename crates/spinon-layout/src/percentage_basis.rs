@@ -235,9 +235,10 @@ fn validate_position_percentage_bases(
     let Some(positioning) = positioning else {
         return Ok(());
     };
+    // 상대 위치에서 기준 높이를 모르는 백분율은 `auto`다. 배치 계산이 그렇게 푼다.
     if !matches!(
         positioning.position,
-        LayoutPosition::Relative | LayoutPosition::Absolute | LayoutPosition::Fixed
+        LayoutPosition::Absolute | LayoutPosition::Fixed
     ) {
         return Ok(());
     }

@@ -984,7 +984,8 @@ pub(super) fn project_styles(
             }
             grid_containers.insert(node, container);
         }
-        if supports_positioning(snapshot.profile) {
+        // 상자가 없는 요소는 배치하지 않으므로 어떤 `position`을 써도 된다.
+        if supports_positioning(snapshot.profile) && !is_hidden_root_html_subtree_node {
             positioning.insert(
                 node,
                 parse_positioning(

@@ -6,6 +6,9 @@ use spinon_layout::LayoutOutput;
 use spinon_style::{ComputedElementStyle, ComputedStyleProfile};
 use spinon_style_to_layout::StyleLayoutOutput;
 
+mod layers;
+use layers::Layers;
+
 /// 기본 HTML 화면에서 한 번에 그리는 부분입니다.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RootHtmlPaintStep {
@@ -19,7 +22,8 @@ pub enum RootHtmlPaintStep {
 ///
 /// [CSS 2 부록 E](https://www.w3.org/TR/CSS2/zindex.html#painting-order)에 따라 블록의 배경을
 /// 모두 그린 뒤 글자와 이미지를 그립니다. Flex와 Grid의 항목은 이 내용 단계에서
-/// 자손까지 한꺼번에 그립니다. 이 화면은 `position`과 `float`를 받지 않습니다.
+/// 자손까지 한꺼번에 그립니다. `position`이나 `z-index`로 층을 이룬 요소는 자신이 속한 쌓임 맥락에서
+/// 따로 그립니다. 이 화면은 `float`를 받지 않습니다.
 pub fn root_html_paint_steps(
     document: &HostDocumentSnapshot,
     root: HostNodeHandle,
@@ -34,8 +38,10 @@ pub fn root_html_paint_steps(
 
 enum Pending {
     Content(NodeId),
-    /// 자손의 배경과 내용을 다른 상자와 섞지 않는 항목
+    /// 자손의 배경과 내용을 다른 상자와 섞지 않는 항목. Flex와 Grid의 항목이거나 층이다.
     Item(HostNodeHandle),
+    /// 자신의 상자를 그린 항목에서 흐름을 따라 놓인 자손
+    Flow(HostNodeHandle),
 }
 
 pub(super) fn from_styles(
@@ -45,6 +51,7 @@ pub(super) fn from_styles(
     layout: &LayoutOutput,
 ) -> Result<Vec<RootHtmlPaintStep>, StyleRenderError> {
     let text_blocks = super::text_block_frames(layout);
+    let layers = Layers::collect(document, root, styles, layout)?;
     let mut steps = Vec::new();
     let mut pending = vec![Pending::Item(root)];
     while let Some(next) = pending.pop() {
@@ -53,12 +60,26 @@ pub(super) fn from_styles(
                 steps.push(RootHtmlPaintStep::Content(node));
                 continue;
             }
-            Pending::Item(item) => item,
+            Pending::Item(item) => {
+                // 쌓임 맥락은 자신의 상자 위에 음수 층, 흐름을 따라 놓인 자손, 나머지 층을 차례로 놓는다.
+                if makes_box(document, item, styles)? {
+                    steps.push(RootHtmlPaintStep::Box(item.id()));
+                }
+                let [below, above] = layers.of(item.id());
+                pending.extend(above.iter().rev().map(|&(_, layer)| Pending::Item(layer)));
+                pending.push(Pending::Flow(item));
+                pending.extend(below.iter().rev().map(|&(_, layer)| Pending::Item(layer)));
+                continue;
+            }
+            Pending::Flow(item) => item,
         };
         let mut contents = Vec::new();
         let mut flow = vec![item];
         while let Some(handle) = flow.pop() {
             let id = handle.id();
+            if handle != item && layers.contains(id) {
+                continue;
+            }
             let node = document.node(handle).ok_or(StyleRenderError::InvalidRoot)?;
             let (display, is_text) = match node.kind() {
                 HostNodeKind::Text(_) => (None, true),
@@ -75,23 +96,22 @@ pub(super) fn from_styles(
             }
             // 줄바꿈은 텍스트처럼 이름 없는 상자를 대표할 수 있다.
             if is_text {
-                if handle == item || text_blocks.contains_key(&id) {
+                if handle != item && text_blocks.contains_key(&id) {
                     steps.push(RootHtmlPaintStep::Box(id));
                 }
                 contents.push(Pending::Content(id));
                 continue;
             }
-            if matches!(display, Some("block" | "flex" | "grid")) {
+            if handle != item && matches!(display, Some("block" | "flex" | "grid")) {
                 steps.push(RootHtmlPaintStep::Box(id));
             }
             contents.push(Pending::Content(id));
-            let mut children: Vec<_> = document.children(handle).into_iter().flatten().collect();
+            let children = painted_children(document, handle, display, layout);
             match display {
                 Some("flex" | "grid") => {
-                    // 배치하지 않은 공백 텍스트에는 순서가 없다.
-                    children.retain(|child| layout.flex_paint_order.contains_key(&child.id()));
-                    children.sort_by_key(|child| layout.flex_paint_order[&child.id()]);
-                    contents.extend(children.into_iter().map(Pending::Item));
+                    let items = children.into_iter();
+                    let items = items.filter(|child| !layers.contains(child.id()));
+                    contents.extend(items.map(Pending::Item));
                 }
                 _ => flow.extend(children.into_iter().rev()),
             }
@@ -99,4 +119,38 @@ pub(super) fn from_styles(
         pending.extend(contents.into_iter().rev());
     }
     Ok(steps)
+}
+
+/// 그리는 순서로 놓은 자식입니다. Flex와 Grid는 `order`를 따릅니다.
+fn painted_children(
+    document: &HostDocumentSnapshot,
+    parent: HostNodeHandle,
+    display: Option<&str>,
+    layout: &LayoutOutput,
+) -> Vec<HostNodeHandle> {
+    let mut children: Vec<_> = document.children(parent).into_iter().flatten().collect();
+    if matches!(display, Some("flex" | "grid")) {
+        // 배치하지 않은 공백 텍스트에는 순서가 없다.
+        children.retain(|child| layout.flex_paint_order.contains_key(&child.id()));
+        children.sort_by_key(|child| layout.flex_paint_order[&child.id()]);
+    }
+    children
+}
+
+/// 항목이 상자를 그리는지 확인합니다. Flex와 Grid에 직접 놓인 글자는 이름 없는 상자를 만듭니다.
+fn makes_box(
+    document: &HostDocumentSnapshot,
+    item: HostNodeHandle,
+    styles: &BTreeMap<NodeId, &ComputedElementStyle>,
+) -> Result<bool, StyleRenderError> {
+    let node = document.node(item).ok_or(StyleRenderError::InvalidRoot)?;
+    let HostNodeKind::Element(element) = node.kind() else {
+        return Ok(true);
+    };
+    let style = styles
+        .get(&item.id())
+        .ok_or(StyleRenderError::MissingComputedStyle(item.id()))?;
+    let display = style.properties.get("display").map(String::as_str);
+    Ok(display != Some("none")
+        && (element.is_html_line_break() || matches!(display, Some("block" | "flex" | "grid"))))
 }

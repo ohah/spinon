@@ -49,7 +49,8 @@ impl RuntimeRenderSnapshot {
                 RuntimePaintCommand::DrawText { index } => {
                     let text = &self.texts[index];
                     let clip = text.clip_css_px();
-                    let is_inside = text.hit_areas_css_px().any(|area| query.covers(area, clip))
+                    let mut areas = text.hit_areas_css_px();
+                    let is_inside = areas.any(|area| query.covers_text(area, clip))
                         && self.is_unmasked(text.rounded_clip(), &query);
                     let owner = is_inside
                         .then(|| self.boxes.iter().find(|b| b.node_id() == text.node_id()));
@@ -97,13 +98,24 @@ impl Query {
             && self.intersects(1, area.y(), area.height(), clip.y())
     }
 
+    /// 글자는 오른쪽 끝을 기기의 픽셀에 맞춘 자리까지만 입력을 받습니다. 왼쪽 끝은 맞추어도 정수 픽셀의
+    /// 점에서 결과가 같습니다.
+    fn covers_text(&self, area: CssRect, clip: CssClip) -> bool {
+        self.at[0] < self.units(area.x() + area.width()).round() && self.covers(area, clip)
+    }
+
+    /// CSS 좌표를 기기의 픽셀로 바꾸고 Blink가 다루는 1/64픽셀에 맞춥니다.
+    fn units(&self, css: f32) -> f64 {
+        (f64::from(css) * self.scale * 64.).round() / 64.
+    }
+
     fn intersects(&self, axis: usize, start: f32, length: f32, clip: Option<CssAxisClip>) -> bool {
         let end = start + length;
         let (lo, hi) = match clip {
             Some(clip) => (start.max(clip.min()), end.min(clip.max())),
             None => (start, end),
         };
-        let [from, to] = [lo, hi].map(|css| f64::from(css) * self.scale);
+        let [from, to] = [lo, hi].map(|css| self.units(css));
         // 잘린 결과가 비어 있거나 경계만 맞닿을 때는 대상이 없습니다.
         lo < hi && self.at[axis] < to && self.at[axis] + 1. > from
     }

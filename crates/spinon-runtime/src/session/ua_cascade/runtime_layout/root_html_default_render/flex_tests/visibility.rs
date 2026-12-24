@@ -43,42 +43,12 @@ fn revealed_box_keeps_every_box_in_place() {
 
 #[test]
 fn hidden_elements_let_input_through_like_chrome() {
-    let reference: Value = serde_json::from_str(REFERENCE).unwrap();
-    let number = |value: &Value| value.as_i64().unwrap() as i32;
-    let [width, height] = [0, 1].map(|index| number(&reference["cell"][index]));
-    let step = number(&reference["step"]);
-    let style = reference["style"].as_str().unwrap();
-    let mut counts = [0; 2];
-    for case in reference["cases"].as_array().unwrap() {
-        let content = case["html"].as_str().unwrap();
-        let html = format!(
-            r#"<!doctype html><html><head><style>{style}</style></head><body><address style="overflow:hidden;font-style:normal;width:{width}px;height:{height}px">{content}</address><main id="app">Spinon 루트 HTML</main></body></html>"#
-        );
-        let (document, _, _, input) = super::prepared_html(&html, 400.);
-        let scene = super::scene_with_height(&html, 400.);
-        let points = (0..height / step).flat_map(|y| (0..width / step).map(move |x| (x, y)));
-        for ((x, y), expected) in points.zip(case["hits"].as_str().unwrap().chars()) {
-            let [x, y] = [x, y].map(|at| (at * step + step / 2) as f32);
-            let hit = scene.hit_test_css_point(x, y).unwrap();
-            let node = document.node(input.node_handles[&hit.node_id()]).unwrap();
-            let actual = match node.kind() {
-                spinon_core::HostNodeKind::Element(element) => element.local_name(),
-                _ => panic!("요소가 아닌 대상"),
-            };
-            let actual = if actual == "address" {
-                '-'
-            } else {
-                actual.chars().next().unwrap()
-            };
-            // 장면은 인라인 요소의 입력을 문단에 전달한다.
-            let expected = if matches!(expected, 'm' | 'b') && !content.contains("<button") {
-                'p'
-            } else {
-                expected
-            };
-            assert_eq!(actual, expected, "{content} {x},{y}");
-            counts[usize::from(actual == '-')] += 1;
+    let counts = super::input_targets::compare(REFERENCE, |content, target| {
+        // 장면은 인라인 요소의 입력을 문단에 전달한다.
+        match target {
+            'm' | 'b' if !content.contains("<button") => 'p',
+            target => target,
         }
-    }
+    });
     assert!(counts.iter().all(|count| *count > 4_000), "{counts:?}");
 }

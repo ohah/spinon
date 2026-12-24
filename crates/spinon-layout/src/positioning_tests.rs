@@ -284,23 +284,31 @@ fn malformed_position_inputs_fail_closed_before_frame_publication() {
 
     let mut rtl_child = fixed_block(child, vec![], 20.0, 10.0);
     rtl_child.style.direction = TextDirection::Rtl;
-    let rtl = TaffyLayoutEngine.compute(&input(
-        vec![fixed_block(root, vec![child], 100.0, 100.0), rtl_child],
-        BTreeMap::from([(
-            child,
-            LayoutPositioning {
-                position: LayoutPosition::Relative,
-                inset: LayoutEdges {
-                    left: LayoutLengthPercentage::length(1.0),
-                    ..LayoutEdges::auto()
+    let rtl = |position| {
+        TaffyLayoutEngine.compute(&input(
+            vec![
+                fixed_block(root, vec![child], 100.0, 100.0),
+                rtl_child.clone(),
+            ],
+            BTreeMap::from([(
+                child,
+                LayoutPositioning {
+                    position,
+                    inset: LayoutEdges {
+                        left: LayoutLengthPercentage::length(1.0),
+                        ..LayoutEdges::auto()
+                    },
                 },
-            },
-        )]),
-    ));
+            )]),
+        ))
+    };
     assert!(matches!(
-        rtl,
+        rtl(LayoutPosition::Absolute),
         Err(crate::LayoutError::UnsupportedPositioning { node, .. }) if node == child
     ));
+    // 상대 위치는 글의 방향과 관계없이 제자리에서 옮긴다.
+    let moved = rtl(LayoutPosition::Relative).unwrap();
+    assert_eq!(moved.frames[&child].x, moved.flow_frames[&child].x + 1.0);
 }
 
 #[test]

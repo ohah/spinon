@@ -62,6 +62,8 @@ mod inline_boxes;
 mod inline_png_cache;
 #[path = "flex_tests/inline_width.rs"]
 mod inline_width;
+#[path = "flex_tests/input_targets.rs"]
+mod input_targets;
 #[path = "flex_tests/intrinsic_height.rs"]
 mod intrinsic_height;
 #[path = "flex_tests/intrinsic_width.rs"]
@@ -102,6 +104,8 @@ mod root_text_wrap;
 mod rounded_corners;
 #[path = "flex_tests/shadows.rs"]
 mod shadows;
+#[path = "flex_tests/stacking.rs"]
+mod stacking;
 #[path = "flex_tests/text_decorations.rs"]
 mod text_decorations;
 #[path = "flex_tests/text_transforms.rs"]

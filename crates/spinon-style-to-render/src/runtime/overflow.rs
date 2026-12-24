@@ -7,7 +7,7 @@ use spinon_style::{ComputedCssOverflow, ComputedElementStyle, ComputedStyleProfi
 use spinon_style_to_layout::{StyleLayoutOutput, overflow_applies_to_viewport};
 
 /// 기본 HTML 화면에서 `overflow:hidden`이 그림과 입력을 자르는 범위입니다.
-/// 이 화면은 `position`을 받지 않으므로 모든 자손이 부모의 범위를 물려받습니다.
+/// 이 화면은 `absolute`와 `fixed`를 받지 않으므로 모든 자손이 부모의 범위를 물려받습니다.
 #[derive(Clone, Debug, Default)]
 pub struct RootHtmlOverflowClips {
     /// 상자 자신까지 포함해 내용을 자르는 범위

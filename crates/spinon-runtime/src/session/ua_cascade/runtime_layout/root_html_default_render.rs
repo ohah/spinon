@@ -41,8 +41,8 @@ pub(super) use self::fixture::{
 };
 
 use self::style::{
-    inline_run_style, paragraph_style, property, runtime_text_color, unsupported_style,
-    validate_frame,
+    inline_run_style, paragraph_style, property, require_property, runtime_text_color,
+    unsupported_style, validate_frame,
 };
 use self::tree::{collect_handles, validate_root, validate_visible_tree};
 
@@ -187,6 +187,8 @@ pub(super) fn prepare(
                 paragraph_styles.insert(style.node_id, paragraph_style(style)?);
             }
             "inline" => {
+                // 인라인 요소의 글자만 옮기는 배치는 아직 없다.
+                require_property(style, "position", &["static"])?;
                 inline_run_styles.insert(style.node_id, inline_run_style(style)?);
                 if !is_visible {
                     continue;

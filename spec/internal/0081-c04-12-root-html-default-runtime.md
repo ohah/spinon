@@ -53,6 +53,25 @@ walk(step);</code></pre>
 
 [요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
 
+### 옮긴 상자와 겹치는 순서
+
+`position:relative`와 `top`, `right`, `bottom`, `left`로 상자를 옮긴다. 원래 자리는 비워 두므로 다른 상자는 움직이지 않는다. 겹친 상자의 위아래는 `z-index`로 정한다.
+
+```html
+<section style="position:relative; z-index:0">
+  <article>호수 산책길</article>
+  <article style="position:relative; left:-20px; z-index:1; margin-top:-24px">공원 놀이터</article>
+</section>
+<aside style="position:relative; top:-14px">모두 세 곳</aside>
+```
+
+- `z-index`는 `position`을 정한 요소와 Flex, Grid의 항목에 적용한다. 다른 요소에서는 받고 무시한다. 정수이면 자손의 층을 자기 안에 가두고, `auto`이면 가두지 않는다.
+- 음수 층은 부모의 배경 위, 흐름을 따라 놓인 상자의 아래에 그린다. 값이 같으면 문서에서 뒤에 있는 요소가 위에 있다. 입력도 위에 그린 요소가 받는다.
+- 부모의 높이가 정해지지 않으면 백분율로 쓴 `top`과 `bottom`은 `auto`와 같다.
+- `absolute`, `fixed`, `sticky`와 인라인 요소의 `relative`는 거부한다. 상자를 만들지 않는 `display:none` 요소에서는 받고 무시한다.
+
+[겹친 상자 274가지의 픽셀과 점 328,800개의 입력](evidence/root-html-position/README.md)을 Chrome과 비교했다.
+
 ### 글의 방향을 따르는 크기와 여백
 
 `margin-inline`과 `padding-block`, `border-inline-start`, `inline-size`처럼 글이 시작하는 쪽과 끝나는 쪽으로 크기와 여백, 테두리를 정한다. 줄임 속성과 최소·최대 크기도 받는다.
@@ -65,7 +84,7 @@ walk(step);</code></pre>
 ```
 
 - 방향은 요소 자신의 `direction`으로 정한다. 물리 속성과 함께 쓰면 나중에 쓴 선언이 이긴다.
-- `position`을 지원하지 않으므로 `inset-inline`과 `top`은 받고 무시한다. Chrome에서도 `position:static`이면 결과가 같다.
+- `position`이 `static`이면 `inset-inline`과 `top`은 받고 무시한다.
 
 [상자 180개의 픽셀](evidence/root-html-logical-properties/README.md)을 배율 1과 2.625에서 Chrome과 비교했다.
 
@@ -82,7 +101,8 @@ walk(step);</code></pre>
 ```
 
 - 값이 초기값인지는 스타일을 계산한 뒤에 확인한다. 초기값이 아니면 `unsupported_computed_value`와 함께 요소의 번호와 `opacity: 0.5` 같은 속성과 값을 알려 준다. 그리지 않는 `display:none` 요소는 확인하지 않는다.
-- `content`가 있는 `::before`와 `::after`, `::marker`, `::first-letter`는 거부한다.- `text-transform`은 `none`, `uppercase`, `lowercase`, `capitalize`를 받는다. 요소마다 다르게 쓸 수 있고 화면에 그리는 글자만 바뀐다. 목록의 표시와 버튼은 바깥의 값을 이어받지 않는다. 문서의 언어에 따라 달라지는 규칙은 적용하지 않는다.
+- `content`가 있는 `::before`와 `::after`, `::marker`, `::first-letter`는 거부한다.
+- `text-transform`은 `none`, `uppercase`, `lowercase`, `capitalize`를 받는다. 요소마다 다르게 쓸 수 있고 화면에 그리는 글자만 바뀐다. 목록의 표시와 버튼은 바깥의 값을 이어받지 않는다. 문서의 언어에 따라 달라지는 규칙은 적용하지 않는다.
 
 [문단 834개](evidence/root-html-font-shorthand/README.md)의 글을 Chrome과 비교했고, 선언 30묶음을 받거나 거부하는지 확인했다.
 
@@ -287,7 +307,7 @@ walk(step);</code></pre>
 - Flex와 Grid의 항목은 `order` 순서로 그린다. `row-reverse`와 `column-reverse`에서는 뒤집고, `wrap-reverse`는 줄의 순서만 뒤집는다. `order`가 같은 Grid 항목은 문서 순서로 그린다.
 - 입력은 위에 보이는 쪽이 받는다. 위 예제에서 둘째 상자 위로 넘친 글자를 누르면 `note`가 받는다. 글자의 입력 영역은 글자 너비와 글꼴의 높이로 만든 사각형이라 획 사이의 빈 곳도 포함한다. 이미지는 테두리까지 그림과 같은 순서로 입력을 받는다.
 - 글자와 블록을 한 상자에 섞으면 글자를 이름 없는 블록으로 감싼다. 이 블록은 아무것도 그리지 않지만, 줄이 끝난 오른쪽을 눌러도 부모 요소가 입력을 받는다.
-- `position`, `float`, `z-index`, `opacity`는 이 화면에서 지원하지 않는다. [Chrome과 모바일 비교](evidence/paint-phases/README.md)에서 겹친 상자 32가지의 화면과 남은 차이를 확인할 수 있다.
+- `float`와 `opacity`는 이 화면에서 지원하지 않는다. `position`과 `z-index`는 [옮긴 상자와 겹치는 순서](#옮긴-상자와-겹치는-순서)를 따른다. [Chrome과 모바일 비교](evidence/paint-phases/README.md)에서 겹친 상자 32가지의 화면과 남은 차이를 확인할 수 있다.
 
 ### 기본 HTML의 Flex 배치
 

@@ -107,10 +107,12 @@ pub(super) fn validate_positioning(
                 reason: "레이아웃 root 자체의 out-of-flow 배치는 현재 profile에서 지원하지 않습니다",
             });
         }
-        if input.nodes[position].style.direction == TextDirection::Rtl {
+        if positioning.position != LayoutPosition::Relative
+            && input.nodes[position].style.direction == TextDirection::Rtl
+        {
             return Err(LayoutError::UnsupportedPositioning {
                 node: id,
-                reason: "relative·absolute·fixed inset은 현재 LTR subset만 지원합니다",
+                reason: "absolute·fixed inset은 현재 LTR subset만 지원합니다",
             });
         }
         if positioning.position == LayoutPosition::Fixed

@@ -66,7 +66,6 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
     for (css, property, value) in [
         ("opacity: .5", "opacity", "0.5"),
         ("float: left", "float", "left"),
-        ("position: relative", "position", "relative"),
         (
             "font: small-caps 16px serif",
             "font-variant-caps",
