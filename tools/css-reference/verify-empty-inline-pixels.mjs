@@ -11,7 +11,7 @@ const font = '@font-face{font-family:Ahem;src:url(data:font/ttf;base64,' + read(
 const cards = emptyCards();
 const scaled = scaledCards(cards);
 const { agent, results } = measureBoxPixels(cards, cell, font + cardStyle);
-const hits = measureHits(cards, cell, step, font + cardStyle, true, true);
+const hits = measureHits(cards, cell, step, font + cardStyle, true);
 const phone = measureBoxPixels(scaled, cell, font + cardStyle, scale);
 const file = (extra, cases) => '{"agent":' + JSON.stringify(agent) + ',"cell":' + JSON.stringify(cell) + extra + ',"style":' + JSON.stringify(cardStyle) + ',"cases":[\n' + cases.map(item => '  ' + JSON.stringify(item)).join(',\n') + '\n]}\n';
 const [capture] = process.argv.slice(2);

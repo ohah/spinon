@@ -13,6 +13,7 @@ mod border;
 pub use border::{root_html_inline_paint, root_html_outline};
 mod flow;
 mod overflow;
+mod page_extent;
 mod paint_steps;
 
 pub use overflow::RootHtmlOverflowClips;
@@ -229,12 +230,24 @@ pub fn build_runtime_render_snapshot(
         current.revision.environment(),
     )
     .with_intrinsic_size_revision(current.revision.intrinsic_size());
+    let page = match styles.profile {
+        ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => Some(page_extent::page_extent(
+            document,
+            root,
+            &styles_by_node,
+            &output.layout,
+        )?),
+        _ => None,
+    };
     let mut snapshot = RuntimeRenderSnapshot::new(key, viewport_css_px, boxes)?
         .with_rounded_clips(clips.into_rounded())?
         .with_box_shadows(shadows)?
         .with_outlines(outlines)?;
     if let Some(background) = page_background {
         snapshot = snapshot.with_page_background(background.color_rgba);
+    }
+    if let Some(page) = page {
+        snapshot = snapshot.with_page(page);
     }
     attach_root_frame(snapshot, root, output)
 }

@@ -14947,6 +14947,11 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
     private let presentationUpdateLock = NSLock()
     private let hostLifetime = C0410RuntimeGpuHostLifetime()
     private let canvasView = C0410RuntimeGpuCanvasView()
+    private let pageScrollView = PageScrollView()
+    /// 마지막으로 그린 문서의 자리와 끝 [x, y, 가로 끝, 세로 끝]. 단위는 기기의 픽셀이다.
+    private var pageScroll: [Int32] = [0, 0, 0, 0]
+    /// 사용자가 옮겼지만 아직 그리지 않은 자리
+    private var pageScrollTarget: (x: Int32, y: Int32)?
     private let resizeButton = UIButton(type: .system)
     private let customPropertiesButton = UIButton(type: .system)
     private let statusLabel = UILabel()
@@ -16154,6 +16159,11 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         }
 #endif
         view.addSubview(canvasView)
+        if defaultRootHtmlApplicationRequested {
+            pageScrollView.translatesAutoresizingMaskIntoConstraints = false
+            pageScrollView.onScroll = { [weak self] x, y in self?.scrollPage(toX: x, y: y) }
+            view.addSubview(pageScrollView)
+        }
 #if SPINON_ENABLE_C133_GESTURE_FIXTURE_TEST_1
         if c133GestureFixtureRequested {
             canvasView.isMultipleTouchEnabled = true
@@ -16354,6 +16364,10 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 canvasView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
                 canvasView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
                 canvasView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+                pageScrollView.leadingAnchor.constraint(equalTo: canvasView.leadingAnchor),
+                pageScrollView.trailingAnchor.constraint(equalTo: canvasView.trailingAnchor),
+                pageScrollView.topAnchor.constraint(equalTo: canvasView.topAnchor),
+                pageScrollView.bottomAnchor.constraint(equalTo: canvasView.bottomAnchor),
             ])
         } else {
             canvasWidthConstraint = canvasWidth
@@ -21374,6 +21388,48 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
     }
 #endif
 
+    private func scrollPage(toX x: Int32, y: Int32) {
+        stateLock.lock()
+        let current = pageScrollTarget ?? (pageScroll[0], pageScroll[1])
+        let isMoved = current != (x, y)
+        if isMoved { pageScrollTarget = (x, y) }
+        stateLock.unlock()
+        if isMoved { requestDraw() }
+    }
+
+    /// 그리기 직전에 render queue에서 문서를 옮기고, 새로 배치한 문서의 끝을 스크롤 보기에 알립니다.
+    private func applyPageScroll(_ handle: UInt64) {
+        stateLock.lock()
+        let before = pageScroll
+        let target = pageScrollTarget ?? (before[0], before[1])
+        pageScrollTarget = nil
+        let surfaceWidth = c111MetalDrawableSize.width
+        stateLock.unlock()
+        var after = before
+        let status = SpinonRunner.scrollRuntimeGpuPage(
+            handle,
+            deltaX: target.0 - before[0],
+            deltaY: target.1 - before[1],
+            position: &after
+        )
+        guard status == 0 else {
+            log("SPINON_C137_SCROLL_ERROR status=\(status)")
+            return
+        }
+        stateLock.lock()
+        pageScroll = after
+        stateLock.unlock()
+        guard after[2] != before[2] || after[3] != before[3] else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.canvasView.bounds.width > 0 else { return }
+            self.pageScrollView.setLimit(
+                x: after[2],
+                y: after[3],
+                pixelsPerPoint: surfaceWidth / self.canvasView.bounds.width
+            )
+        }
+    }
+
     private func drawLatestIfReady() throws {
         stateLock.lock()
         guard !closing, rendererReady, rendererSurfaceGeneration == surfaceGeneration,
@@ -21388,6 +21444,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             runShutdownProbeGate()
         }
         guard canUseSurfaceGeneration(generation) else { return }
+        if defaultRootHtmlApplicationRequested { applyPageScroll(handle) }
         if let capture = c131MetalPixelCapture,
            !c131MetalPixelCaptureComplete,
            !c131MetalPixelCaptureFailed,

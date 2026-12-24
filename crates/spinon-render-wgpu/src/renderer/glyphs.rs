@@ -242,7 +242,7 @@ impl RuntimeGlyphRenderer {
                 text,
                 scene.rounded_mask(text.rounded_clip(), mapping.surface_px_per_css().into()),
                 &atlas_data,
-                mapping,
+                mapping.scrolled(scene.node_scroll_px(text.node_id())),
                 self.encode_srgb_color,
             )?;
             let last_vertex = u32::try_from(geometry.vertices.len())
@@ -448,11 +448,12 @@ struct QuadClip {
 impl QuadClip {
     fn new(clip: CssClip, mask: RuntimeRoundedMask, mapping: CssToSurfaceMapping) -> Self {
         let [left, top, right, bottom] = mapping.snapped_clip_css(clip);
+        let screen = mapping.visible_css();
         let visible = Quad {
-            left: left.max(0.0),
-            top: top.max(0.0),
-            right: right.min(mapping.visible_width_css()),
-            bottom: bottom.min(mapping.visible_height_css()),
+            left: left.max(screen[0]),
+            top: top.max(screen[1]),
+            right: right.min(screen[2]),
+            bottom: bottom.min(screen[3]),
         };
         Self {
             visible,

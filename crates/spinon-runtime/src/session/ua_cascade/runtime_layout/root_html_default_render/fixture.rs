@@ -113,6 +113,7 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare_text_owners(
         outlined_inlines: BTreeSet::new(),
         engine: engine.clone(),
         style_colors,
+        corner_radii: BTreeMap::new(),
         marker_sources: BTreeMap::new(),
         markers: BTreeMap::new(),
         line_struts: BTreeMap::new(),

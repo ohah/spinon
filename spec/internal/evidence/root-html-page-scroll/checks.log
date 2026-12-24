@@ -1,0 +1,82 @@
+C13.7 · 화면보다 긴 문서 스크롤
+기준 커밋 e94432db2
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+262 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 144, 62, 3, 2, 3, 4, 315, 128개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+831 passed; 6 failed; 2 ignored
+6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 1009
+ℹ pass 1004
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+스크롤할 수 있는 범위 305가지 · 같음
+스크롤한 화면 60가지 · 배율 1에서 섞이지 않은 픽셀의 차이 9 미만, 배율 2.625에서 10 미만
+스크롤한 화면의 입력 · 점 72,000개 가운데 경계를 뺀 65,120개가 같음
+줄의 빈 곳 17가지 · 점 25,245개가 같음
+overflow를 준 문서 여덟 가지 · 휠로 움직이는 축이 같음
+기준에 없는 무작위 문서 · 범위 2,400가지는 모두 같음. 스크롤한 화면 480가지에서는 배율 2.625의 한 가지가 다름. 납작한 타원 테두리의 곡선에서 픽셀 하나의 차이가 11
+Android 화면 여섯 장 · 글자를 뺀 모든 픽셀이 채널 차이 3 이하
+스크롤한 Android 화면과 처음 화면의 같은 구간 · 글자까지 모두 같음
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과
+화면에 붙은 상자도 옮김 · 픽셀, 입력, 배율 2.625의 픽셀 검사 실패
+입력을 스크롤하지 않은 자리에서 찾음 · 입력 검사 실패
+끝을 픽셀에 맞추지 않고 버림 · 배율 2.625의 픽셀 검사 실패
+잘린 내용도 범위에 넣음 · 움직이는 축, 범위 검사 실패
+절대 위치 상자를 부모에 넘김 · 범위 검사 실패
+넘친 글을 세지 않음 · 픽셀, 입력, 배율 2.625의 픽셀, 범위 검사 실패
+크기가 없는 상자도 셈 · 범위 검사 실패
+fixed 상자도 셈 · 범위 검사 실패
+hidden인 축도 움직임 · 움직이는 축 검사 실패
+화면에 적용되는 값으로 body를 자름 · 움직이는 축, 범위 검사 실패
+빈 블록 뒤의 절대 위치에서 아래 여백을 뺌 · 범위 검사 실패
+줄의 빈 곳을 둥근 모서리 밖에서도 받음 · 줄의 빈 곳, 입력, 글 사이의 상자 검사 실패
+줄에 맞춘 모서리를 보지 않음 · 줄의 빈 곳, 입력 검사 실패
+옮긴 상자의 모서리를 보지 않음 · 줄의 빈 곳, 입력, 글 사이의 상자 검사 실패
+이름 없는 블록의 줄을 요소의 상자로 자름 · 줄의 빈 곳 검사 실패
+상자를 스크롤하지 않음 · WGPU 픽셀 검사 실패
+아우트라인을 스크롤하지 않음 · WGPU 픽셀 검사 실패
+그림자를 스크롤하지 않음 · WGPU 픽셀 검사 실패
+그림자의 범위를 스크롤하지 않음 · WGPU 픽셀 검사 실패
+이미지를 스크롤하지 않음 · WGPU 픽셀 검사 실패
+글자를 스크롤하지 않음 · WGPU 픽셀 검사 실패
+보이는 범위를 스크롤하지 않음 · WGPU 픽셀 검사 실패
+끝을 넘겨 스크롤함 (GPU) · WGPU 픽셀 검사 실패
+문서가 바뀌면 맨 위로 감 · 문서가 바뀐 뒤의 자리 검사 실패
+끝을 넘겨 스크롤함 (앱) · 문서가 바뀐 뒤의 자리 검사 실패
+움직일 수 없는 축도 옮김 · 앱에서 움직이는 축 검사 실패
+줄의 모서리를 상자의 크기로 계산함 · 줄의 빈 곳, 입력 검사 실패
+상자 사이에 글이 없는 줄의 빈 곳을 버림 · 글 사이의 상자 검사 실패
+이름 없는 블록의 줄에 요소의 모서리를 씀 · 줄의 빈 곳 검사 실패
+높이가 없는 html의 너비를 세지 않음 · 범위 검사 실패
+화면 밖으로 나간 상자도 셈 · 범위 검사 실패
+처음에 잡지 못한 세 가지 가운데 두 가지는 구별되는 카드를 더한 뒤 잡았다. 나머지 하나는 Chrome에 없는 조건이어서 코드에서 지웠다
+
+변조 실험 · 근거를 바꾼 사본
+이전 화면 재사용, 다른 문서의 화면, 좌표 원점 변경, 리비전 불일치, 상자 하나 삭제, 끈 화면을 끝 화면으로 재사용, 스크롤한 자리와 그리기 기록의 자리 변경, 다른 상태의 Chrome 화면, 기준 네 가지에서 바뀌거나 지워진 조건 · 17가지 모두 검사 실패
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, Android 앱은 상자 3개 제출
+iOS 시뮬레이터용 앱은 이 코드로 빌드했다. 시뮬레이터에서 앱의 화면이 열리지 않아 화면은 확인하지 못했다
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

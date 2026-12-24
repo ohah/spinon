@@ -121,6 +121,61 @@ fn hidden_root_size_is_published_and_restored_with_its_own_scene() {
     assert_eq!(previous.snapshot.root_frame_css_px(), Some(frame));
 }
 
+/// 301×100인 화면에 놓은, 크기가 `extent`인 문서
+fn page_scene(extent: [f32; 2], is_scrollable: [bool; 2]) -> RuntimeRenderSnapshot {
+    let page = spinon_render::RuntimePage::new(extent, is_scrollable, [].into()).unwrap();
+    empty_scene().with_page(page)
+}
+
+#[test]
+fn a_page_keeps_its_scroll_position_across_updates() {
+    let presentation = PresentationScenes::new();
+    let publish = |scene| {
+        let sequence = presentation.invalidate().unwrap();
+        assert!(presentation.publish(sequence, scene));
+    };
+    let position = |delta| {
+        let scroll = presentation.scroll_page_by(delta).unwrap();
+        [scroll.x, scroll.y, scroll.limit_x, scroll.limit_y]
+    };
+    assert!(presentation.scroll_page_by([0, 9]).is_none());
+    // 문서의 크기를 모르는 장면은 움직이지 않는다.
+    publish(empty_scene());
+    assert_eq!(position([5, 5]), [0; 4]);
+    publish(page_scene([341., 900.], [true; 2]));
+    assert_eq!(position([0, 0]), [0, 0, 40, 800]);
+    assert_eq!(position([-7, 300]), [0, 300, 40, 800]);
+    assert_eq!(position([i32::MAX, 90]), [40, 390, 40, 800]);
+    // 그리는 장면에도 같은 자리가 적힌다.
+    let current = || {
+        let (_, current) = presentation.lock_current();
+        current.as_ref().unwrap().snapshot.page_scroll_px()
+    };
+    assert_eq!(current(), [40, 390]);
+    publish(page_scene([341., 700.], [true; 2]));
+    assert_eq!(current(), [40, 390]);
+    // 짧아진 문서는 새 끝에서 멈추고, 다시 길어져도 그 자리에 머문다.
+    publish(page_scene([301., 250.], [true; 2]));
+    assert_eq!(current(), [0, 150]);
+    publish(page_scene([341., 900.], [true; 2]));
+    assert_eq!(current(), [0, 150]);
+    // 최신이 아니어서 버린 장면은 자리를 바꾸지 않는다.
+    let stale = presentation.invalidate().unwrap();
+    presentation.invalidate().unwrap();
+    assert!(!presentation.publish(stale, page_scene([301., 100.], [true; 2])));
+    assert_eq!(position([0, 1]), [0, 151, 40, 800]);
+}
+
+#[test]
+fn users_cannot_scroll_axes_that_the_page_hides() {
+    let presentation = PresentationScenes::new();
+    let sequence = presentation.invalidate().unwrap();
+    assert!(presentation.publish(sequence, page_scene([501., 900.], [false, true])));
+    let scroll = presentation.scroll_page_by([60, 70]).unwrap();
+    assert_eq!([scroll.x, scroll.y], [0, 70]);
+    assert_eq!([scroll.limit_x, scroll.limit_y], [0, 800]);
+}
+
 #[test]
 fn new_presentation_sequence_keeps_last_scene_and_accepts_only_current_publish() {
     let presentation = PresentationScenes::new();

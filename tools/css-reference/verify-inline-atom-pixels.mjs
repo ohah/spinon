@@ -25,7 +25,7 @@ for (const [name, cards, style, extra] of [
   ['vertical-align-pixels', aligned.cards(), alignCardStyle, ''],
 ]) {
   const { agent, results } = measureBoxPixels(cards, cell, font + style);
-  const hits = measureHits(cards, cell, step, font + style, true, true);
+  const hits = measureHits(cards, cell, step, font + style, true);
   const scaled = scaledCards(cards);
   const phone = measureBoxPixels(scaled, cell, font + style, scale);
   const file = (extra, cases) => '{"agent":' + JSON.stringify(agent) + ',"cell":' + JSON.stringify(cell) + extra + ',"style":' + JSON.stringify(style) + ',"cases":[\n' + cases.map(item => '  ' + JSON.stringify(item)).join(',\n') + '\n]}\n';

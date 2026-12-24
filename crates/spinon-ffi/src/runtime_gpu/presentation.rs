@@ -9,6 +9,16 @@ pub(super) struct PublishedRuntimeScene {
     pub(super) snapshot: Arc<RuntimeRenderSnapshot>,
 }
 
+/// 문서를 스크롤한 자리와 끝(기기의 픽셀)입니다. 사용자가 스크롤할 수 없는 축의 끝은 0입니다.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct SpinonPageScroll {
+    pub x: i32,
+    pub y: i32,
+    pub limit_x: i32,
+    pub limit_y: i32,
+}
+
 pub(super) struct PresentationScenes {
     sequence: AtomicU64,
     scene: Mutex<Option<PublishedRuntimeScene>>,
@@ -74,7 +84,7 @@ impl PresentationScenes {
     fn publish_inner(
         &self,
         sequence: u64,
-        snapshot: RuntimeRenderSnapshot,
+        mut snapshot: RuntimeRenderSnapshot,
         before_final_check: impl FnOnce(),
     ) -> bool {
         let mut scene = lock(&self.scene);
@@ -82,6 +92,10 @@ impl PresentationScenes {
             return false;
         }
         let previous = scene.take();
+        // 문서가 바뀌어도 읽던 자리에 머문다. 문서가 짧아졌으면 새 끝에서 멈춘다.
+        if let Some(previous) = &previous {
+            snapshot.set_page_scroll_px(previous.snapshot.page_scroll_px());
+        }
         *scene = Some(PublishedRuntimeScene {
             sequence,
             snapshot: Arc::new(snapshot),
@@ -93,6 +107,34 @@ impl PresentationScenes {
             return false;
         }
         true
+    }
+
+    /// 사용자가 끈 만큼 문서를 옮기고 옮긴 뒤의 자리를 돌려줍니다. 장면이 없으면 `None`입니다.
+    pub(super) fn scroll_page_by(&self, delta: [i32; 2]) -> Option<SpinonPageScroll> {
+        let mut scene = lock(&self.scene);
+        let snapshot = &mut scene.as_mut()?.snapshot;
+        let end = snapshot.page_scroll_limit_px();
+        let is_scrollable = snapshot
+            .page()
+            .map(spinon_render::RuntimePage::is_scrollable);
+        let limit = [0, 1].map(|axis| match is_scrollable {
+            Some(is_scrollable) if is_scrollable[axis] => end[axis],
+            _ => 0,
+        });
+        let before = snapshot.page_scroll_px();
+        let after = [0, 1].map(|axis| match limit[axis] {
+            0 => before[axis],
+            limit => before[axis].saturating_add(delta[axis]).clamp(0, limit),
+        });
+        if after != before {
+            Arc::make_mut(snapshot).set_page_scroll_px(after);
+        }
+        Some(SpinonPageScroll {
+            x: after[0],
+            y: after[1],
+            limit_x: limit[0],
+            limit_y: limit[1],
+        })
     }
 
     pub(super) fn lock_current(&self) -> (u64, MutexGuard<'_, Option<PublishedRuntimeScene>>) {

@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 /**
  * 칸마다 `step`픽셀 간격의 점에서 입력을 받는 요소의 첫 글자를 이어 붙인다. 칸 자신은 `-`이다.
  * `skipsEdges`이면 상하좌우 1픽셀 옆에서 대상이 달라지는 점을 `?`로 적는다. `skipsBlanks`이면 요소가 자신의
- * 상자와 글자 밖에서 입력을 받는 점도 `?`로 적는다. 줄이 상자의 위아래로 넘치면 Chrome은 그런 점을 만든다.
+ * 상자와 글자 밖에서 입력을 받는 점도 `?`로 적는다. 줄이 넘친 상자와, 줄임표로 가린 상자에 그런 점이 있다.
  */
 export function measureHits(cards, cell, step, style, skipsEdges = false, skipsBlanks = false) {
   // 점마다 다섯 번 묻는 화면은 나눠서 읽는다.

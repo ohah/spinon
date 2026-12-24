@@ -98,6 +98,13 @@ typedef struct SpinonRuntimeRootHtmlCanvas {
   uint64_t cascade_style_revision;
   uint64_t cascade_environment_revision;
 } SpinonRuntimeRootHtmlCanvas;
+/* 문서를 스크롤한 자리와 끝(기기의 픽셀). 사용자가 스크롤할 수 없는 축의 끝은 0입니다. */
+typedef struct SpinonPageScroll {
+  int32_t x;
+  int32_t y;
+  int32_t limit_x;
+  int32_t limit_y;
+} SpinonPageScroll;
 typedef enum SpinonTaskPriority {
   SPINON_TASK_PRIORITY_USER_BLOCKING = 0,
   SPINON_TASK_PRIORITY_USER_VISIBLE = 1,
@@ -817,6 +824,12 @@ int32_t spinon_runtime_gpu_host_resize(SpinonRuntimeGpuHost *host,
                                        char *output, size_t output_capacity);
 int32_t spinon_runtime_gpu_host_draw(SpinonRuntimeGpuHost *host,
                                      char *output, size_t output_capacity);
+/* 기본 문서를 기기의 픽셀만큼 스크롤하고 옮긴 뒤의 자리와 끝을 적습니다. draw와 같은 render queue에서
+   호출하며, 바뀐 자리는 다음 draw에 나타납니다. 이동량이 0이면 현재 자리만 읽습니다. */
+int32_t spinon_runtime_gpu_host_scroll_page_by(SpinonRuntimeGpuHost *host,
+                                               int32_t delta_x_px,
+                                               int32_t delta_y_px,
+                                               SpinonPageScroll *page_scroll);
 #if defined(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST) && \
     SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST && \
     defined(SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST) && \

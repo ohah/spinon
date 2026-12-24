@@ -17242,6 +17242,9 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             long host, Surface surface, int width, int height, int backend);
     private static native int nativeResizeSurface(long renderer, int width, int height);
     private static native byte[] nativeDrawSurface(long renderer);
+    /** 문서를 기기의 픽셀만큼 옮기고 position에 자리와 끝 {x, y, 가로 끝, 세로 끝}을 적습니다. */
+    private static native int nativeScrollPageBy(
+            long renderer, int deltaX, int deltaY, int[] position);
     private static native byte[] nativeRequestC192SurfacePixels(long renderer, int[] sampleXY);
     private static native byte[] nativeReadbackC192Offscreen(long renderer);
     private static native byte[] nativeInjectNextDrawFailure(long renderer);
@@ -17585,6 +17588,11 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     private long hostPresentationSequence;
     private boolean expandedSurface;
     private boolean pendingDraw;
+    /** 마지막으로 그린 문서의 자리와 끝 {x, y, 가로 끝, 세로 끝}. 단위는 기기의 픽셀이다. */
+    private final int[] pageScroll = new int[4];
+    /** 다음에 그릴 때 문서를 옮길 거리 */
+    private int pendingPageScrollX;
+    private int pendingPageScrollY;
     private boolean failureProbeStarted;
     private boolean shutdownProbeStarted;
     private boolean c1121GridRuntimeSummaryEmitted;
@@ -18644,6 +18652,19 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             if (c133TapProbeRequested) {
                 surfaceView.setOnClickListener(view -> onC133TapProbeClick());
             }
+        }
+        if (rootHtmlApplicationRequested) {
+            PageScrollGesture.install(surfaceView, new PageScrollGesture.Page() {
+                @Override
+                public int[] position() {
+                    return pageScrollTarget(0, 0);
+                }
+
+                @Override
+                public void scrollBy(int deltaX, int deltaY) {
+                    scrollPageBy(deltaX, deltaY);
+                }
+            });
         }
         surfaceView.setContentDescription(c153GlyphPaintProbeRequested
                 ? c153HostDocumentTextPaintProbeRequested
@@ -24488,6 +24509,42 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
         }
     }
 
+    /** 다음에 그릴 자리에서 더 옮긴 자리와 끝입니다. 문서의 끝을 넘지 않습니다. */
+    private int[] pageScrollTarget(int deltaX, int deltaY) {
+        synchronized (stateLock) {
+            int x = pageScroll[0] + pendingPageScrollX + deltaX;
+            int y = pageScroll[1] + pendingPageScrollY + deltaY;
+            return new int[] {
+                Math.max(0, Math.min(x, pageScroll[2])),
+                Math.max(0, Math.min(y, pageScroll[3])),
+                pageScroll[2],
+                pageScroll[3],
+            };
+        }
+    }
+
+    private void scrollPageBy(int deltaX, int deltaY) {
+        synchronized (stateLock) {
+            int[] before = pageScrollTarget(0, 0);
+            int[] after = pageScrollTarget(deltaX, deltaY);
+            if (after[0] == before[0] && after[1] == before[1]) return;
+            pendingPageScrollX = after[0] - pageScroll[0];
+            pendingPageScrollY = after[1] - pageScroll[1];
+        }
+        requestDraw();
+    }
+
+    /** 그리기 직전에 render queue에서 문서를 옮기고, 새로 배치한 문서의 끝을 읽습니다. */
+    private void applyPageScroll(long renderer) {
+        synchronized (stateLock) {
+            int status = nativeScrollPageBy(
+                    renderer, pendingPageScrollX, pendingPageScrollY, pageScroll);
+            if (status != 0) Log.e(TAG, "SPINON_C137_SCROLL_ERROR status=" + status);
+            pendingPageScrollX = 0;
+            pendingPageScrollY = 0;
+        }
+    }
+
     private void reconcileRenderState() {
         final boolean available;
         final long generation;
@@ -24593,6 +24650,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             }
             return;
         }
+        if (rootHtmlApplicationRequested) applyPageScroll(renderer);
         String result = decode(nativeDrawSurface(renderer));
         Log.i(TAG, "SPINON_C0410_DRAW generation=" + generation + " " + result);
         if (c192BoxPaintOpacityProbeRequested

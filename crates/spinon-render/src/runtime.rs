@@ -12,6 +12,7 @@ mod dashes;
 mod error;
 mod image;
 mod outline;
+mod page;
 mod paint;
 mod presented_frame_registry;
 mod rounded;
@@ -34,6 +35,7 @@ pub use image::{
     RuntimeImageSampling, RuntimeRenderImage,
 };
 pub use outline::RuntimeOutline;
+pub use page::RuntimePage;
 pub use paint::{RuntimePaint, RuntimeSrgbColor};
 pub use presented_frame_registry::{
     RuntimeConfirmedFrame, RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry,
@@ -65,7 +67,9 @@ pub use scroll_input_queue::{
     RuntimeScrollWheelSample, RuntimeScrollWheelSource, RuntimeScrollWheelUnit,
 };
 pub use shadow::{RuntimeBoxShadow, RuntimeShadowBlur, RuntimeShadowPaint};
-pub use text::{RuntimeGlyphBitmap, RuntimeRenderText, RuntimeTextRect, snap_text_origin};
+pub use text::{
+    RuntimeBlankArea, RuntimeGlyphBitmap, RuntimeRenderText, RuntimeTextRect, snap_text_origin,
+};
 pub use viewport::RuntimePageScaleTransform;
 
 #[cfg(test)]
@@ -420,6 +424,9 @@ impl RuntimeRenderBox {
 pub struct RuntimeRenderSnapshot {
     key: RuntimeRenderKey,
     root_frame_css_px: Option<CssRect>,
+    page: Option<Arc<RuntimePage>>,
+    /// 문서를 왼쪽과 위로 옮긴 거리(기기의 픽셀)
+    page_scroll_px: [i32; 2],
     page_background: Option<[u8; 4]>,
     rounded_clips: Arc<[RuntimeRoundedClip]>,
     box_shadows: Arc<[RuntimeBoxShadow]>,

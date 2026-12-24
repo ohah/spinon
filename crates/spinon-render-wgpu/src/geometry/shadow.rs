@@ -63,7 +63,6 @@ pub(crate) fn build_shadow_geometry(
         ranges: Vec::new(),
         boxes: Vec::with_capacity(scene.boxes().len()),
     };
-    let surface = [0, 0, width.cast_signed(), height.cast_signed()];
     for item in scene.boxes() {
         let rect = item.frame_css_px();
         let [left, top] = [rect.x(), rect.y()].map(f64::from);
@@ -72,12 +71,14 @@ pub(crate) fn build_shadow_geometry(
             top + f64::from(rect.height()),
         ];
         let outer = mapping.snap([left, top, right, bottom]);
-        let bounds = super::intersection(mapping.snap_clip(item.clip_css_px()), surface);
+        let mapping = mapping.scrolled(scene.node_scroll_px(item.node_id()));
+        let bounds =
+            super::intersection(mapping.snap_clip(item.clip_css_px()), mapping.visible_px());
         let scale = <[f64; 2]>::from(mapping.surface_px_per_css());
         let mut add = |is_inset| {
             let start = geometry.uniforms.len();
             for paint in scene.shadow_paints(item, outer, bounds, scale, is_inset) {
-                geometry.append(&paint, [width, height], color_encoding)?;
+                geometry.append(&paint, mapping, color_encoding)?;
             }
             Ok::<_, String>(start..geometry.uniforms.len())
         };
@@ -91,7 +92,7 @@ impl ShadowGeometry {
     fn append(
         &mut self,
         paint: &RuntimeShadowPaint,
-        [width, height]: [u32; 2],
+        mapping: CssToSurfaceMapping,
         color_encoding: ColorEncoding,
     ) -> Result<(), String> {
         let end = |vertices: &[ShadowVertex]| {
@@ -102,10 +103,7 @@ impl ShadowGeometry {
         for piece in &paint.rects {
             let [left, top, right, bottom] = piece.edges;
             let vertex = |x: i32, y: i32| ShadowVertex {
-                position: [
-                    (-1.0 + 2.0 * f64::from(x) / f64::from(width)) as f32,
-                    (1.0 - 2.0 * f64::from(y) / f64::from(height)) as f32,
-                ],
+                position: [mapping.px_to_ndc(x, 0), mapping.px_to_ndc(y, 1)],
                 coverage: piece.coverage,
             };
             let (top_left, top_right) = (vertex(left, top), vertex(right, top));
@@ -131,7 +129,8 @@ impl ShadowGeometry {
                 (blur.edges, blur.radii, blur.deviation, blur.is_inset)
             });
         self.uniforms.push(ShadowUniform {
-            edges: edges.map(|edge| edge as f32),
+            // 셰이더는 화면의 픽셀에서 흐림을 구한다.
+            edges: mapping.to_screen(edges),
             radii_x: radii.map(|radius| radius[0] as f32),
             radii_y: radii.map(|radius| radius[1] as f32),
             color: [

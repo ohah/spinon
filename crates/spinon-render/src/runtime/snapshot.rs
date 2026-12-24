@@ -14,10 +14,10 @@ use super::scroll::{
     apply_scroll_state, scroll_offset_sum,
 };
 use super::{
-    CssClip, CssRect, CssSize, RuntimeBoxShadow, RuntimeOutline, RuntimePageScaleTransform,
-    RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderError, RuntimeRenderImage,
-    RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedClip,
-    RuntimeRoundedMask,
+    CssClip, CssRect, CssSize, RuntimeBoxShadow, RuntimeOutline, RuntimePage,
+    RuntimePageScaleTransform, RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderError,
+    RuntimeRenderImage, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText,
+    RuntimeRoundedClip, RuntimeRoundedMask, snap_to_pixel,
 };
 impl RuntimeRenderSnapshot {
     pub fn new(
@@ -193,6 +193,8 @@ impl RuntimeRenderSnapshot {
             key,
             viewport_css_px,
             root_frame_css_px: None,
+            page: None,
+            page_scroll_px: [0; 2],
             page_background: None,
             rounded_clips: Arc::from([]),
             box_shadows: Arc::from([]),
@@ -294,6 +296,8 @@ impl RuntimeRenderSnapshot {
             Arc::clone(&self.outlines),
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
+        snapshot.page = self.page.clone();
+        snapshot.page_scroll_px = self.page_scroll_px;
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.box_shadows = Arc::clone(&self.box_shadows);
@@ -323,6 +327,8 @@ impl RuntimeRenderSnapshot {
             key,
             viewport_css_px: self.viewport_css_px,
             root_frame_css_px: self.root_frame_css_px,
+            page: self.page.clone(),
+            page_scroll_px: self.page_scroll_px,
             page_background: self.page_background,
             rounded_clips: Arc::clone(&self.rounded_clips),
             box_shadows: Arc::clone(&self.box_shadows),
@@ -344,6 +350,8 @@ impl RuntimeRenderSnapshot {
             key: self.key.with_scroll_state_revision(revision),
             viewport_css_px: self.viewport_css_px,
             root_frame_css_px: self.root_frame_css_px,
+            page: self.page.clone(),
+            page_scroll_px: self.page_scroll_px,
             page_background: self.page_background,
             rounded_clips: Arc::clone(&self.rounded_clips),
             box_shadows: Arc::clone(&self.box_shadows),
@@ -380,6 +388,51 @@ impl RuntimeRenderSnapshot {
     /// 루트의 배치 정보가 없는 장면에서는 첫 번째 그리기 요소로 대체하지 않는다.
     pub const fn root_frame_css_px(&self) -> Option<CssRect> {
         self.root_frame_css_px
+    }
+
+    pub fn with_page(mut self, page: RuntimePage) -> Self {
+        self.page = Some(Arc::new(page));
+        self
+    }
+
+    pub fn page(&self) -> Option<&RuntimePage> {
+        self.page.as_deref()
+    }
+
+    /// 문서를 끝까지 스크롤했을 때 옮긴 거리(기기의 픽셀)입니다. 화면보다 작은 축은 0입니다.
+    pub fn page_scroll_limit_px(&self) -> [i32; 2] {
+        let scale = self.page_scale_transform;
+        let scale = scale.map_or(1.0, |transform| f64::from(transform.physical_scale()));
+        let extent = self.page().map_or([0.0; 2], RuntimePage::extent_css_px);
+        let viewport = [self.viewport_css_px.width(), self.viewport_css_px.height()];
+        [0, 1].map(|axis| {
+            let [end, visible] = [extent[axis], viewport[axis]].map(f64::from);
+            (snap_to_pixel(end * scale) - snap_to_pixel(visible * scale)).max(0)
+        })
+    }
+
+    /// 문서를 왼쪽과 위로 옮긴 장면입니다. 배치와 글자의 모양은 그대로이고, 화면에 붙은 상자는 옮기지 않습니다.
+    pub fn with_page_scroll_px(mut self, scroll: [i32; 2]) -> Self {
+        self.set_page_scroll_px(scroll);
+        self
+    }
+
+    /// 문서의 끝을 넘는 자리는 끝으로 맞춥니다.
+    pub fn set_page_scroll_px(&mut self, scroll: [i32; 2]) {
+        let limit = self.page_scroll_limit_px();
+        self.page_scroll_px = [0, 1].map(|axis| scroll[axis].clamp(0, limit[axis]));
+    }
+
+    pub const fn page_scroll_px(&self) -> [i32; 2] {
+        self.page_scroll_px
+    }
+
+    /// 이 노드가 놓인 상자를 왼쪽과 위로 옮긴 거리입니다.
+    pub fn node_scroll_px(&self, node: NodeId) -> [i32; 2] {
+        match self.page() {
+            Some(page) if !page.is_fixed(node) => self.page_scroll_px,
+            _ => [0; 2],
+        }
     }
 
     /// 장면을 그리기 전에 화면 전체에 칠하는 sRGB 색을 정합니다.
@@ -524,6 +577,8 @@ impl RuntimeRenderSnapshot {
             Arc::clone(&self.outlines),
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
+        snapshot.page = self.page.clone();
+        snapshot.page_scroll_px = self.page_scroll_px;
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.box_shadows = Arc::clone(&self.box_shadows);
@@ -594,6 +649,8 @@ impl RuntimeRenderSnapshot {
             Arc::clone(&self.outlines),
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
+        snapshot.page = self.page.clone();
+        snapshot.page_scroll_px = self.page_scroll_px;
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.box_shadows = Arc::clone(&self.box_shadows);

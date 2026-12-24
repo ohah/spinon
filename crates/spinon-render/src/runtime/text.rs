@@ -2,7 +2,9 @@ use std::sync::Arc;
 
 use spinon_core::NodeId;
 
-use super::{CssClip, CssRect, RuntimeRenderError, RuntimeRenderKey, RuntimeSrgbColor};
+use super::{
+    CssClip, CssRect, RuntimeCornerRadii, RuntimeRenderError, RuntimeRenderKey, RuntimeSrgbColor,
+};
 
 /// WGPU가 한 글리프의 coverage mask로 사용할 고정 raster bitmap입니다.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -137,6 +139,20 @@ pub struct RuntimeRenderText {
     rects: Arc<[RuntimeTextRect]>,
     /// origin을 기준으로 한 입력 영역
     hit_areas: Arc<[CssRect]>,
+    /// origin을 기준으로 한, 글자가 없는 줄의 빈 곳
+    blank_areas: Arc<[RuntimeBlankArea]>,
+}
+
+/// 글자가 없어도 입력을 받는 줄의 빈 곳입니다.
+///
+/// Chrome처럼 줄의 영역과, 글을 담은 상자를 줄이 시작하는 자리로 옮긴 영역이 겹치는 곳에서 입력을 받습니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RuntimeBlankArea {
+    pub line: CssRect,
+    /// 글을 담은 상자의 모서리를 줄의 크기에 맞춘 것
+    pub line_radii: RuntimeCornerRadii,
+    pub container: CssRect,
+    pub container_radii: RuntimeCornerRadii,
 }
 
 impl RuntimeRenderText {
@@ -235,6 +251,7 @@ impl RuntimeRenderText {
             glyphs: glyphs.into(),
             rects: Arc::from([]),
             hit_areas: Arc::from([]),
+            blank_areas: Arc::from([]),
         })
     }
 
@@ -323,17 +340,33 @@ impl RuntimeRenderText {
         self
     }
 
+    /// 글자가 없는 줄의 빈 곳을 origin 기준으로 지정합니다.
+    pub fn with_blank_areas(mut self, areas: Vec<RuntimeBlankArea>) -> Self {
+        self.blank_areas = areas.into();
+        self
+    }
+
+    /// 스크롤을 반영한 화면 좌표의 빈 곳입니다.
+    pub(super) fn blank_areas_css_px(&self) -> impl Iterator<Item = RuntimeBlankArea> + '_ {
+        self.blank_areas.iter().filter_map(|area| {
+            Some(RuntimeBlankArea {
+                line: self.on_screen(area.line)?,
+                container: self.on_screen(area.container)?,
+                ..*area
+            })
+        })
+    }
+
+    fn on_screen(&self, area: CssRect) -> Option<CssRect> {
+        let (x, y) = (self.origin_x_css_px, self.origin_y_css_px);
+        CssRect::new(x + area.x(), y + area.y(), area.width(), area.height()).ok()
+    }
+
     /// 스크롤을 반영한 화면 좌표의 입력 영역입니다.
     pub fn hit_areas_css_px(&self) -> impl Iterator<Item = CssRect> + '_ {
-        self.hit_areas.iter().filter_map(|area| {
-            CssRect::new(
-                self.origin_x_css_px + area.x(),
-                self.origin_y_css_px + area.y(),
-                area.width(),
-                area.height(),
-            )
-            .ok()
-        })
+        self.hit_areas
+            .iter()
+            .filter_map(|area| self.on_screen(*area))
     }
 }
 

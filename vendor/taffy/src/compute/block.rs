@@ -2196,8 +2196,16 @@ fn perform_final_layout_on_in_flow_children(
                 active_collapsible_margin_set = active_collapsible_margin_set
                     .collapse_with_set(top_margin_set)
                     .collapse_with_set(bottom_margin_set);
-                y_offset_for_absolute =
-                    committed_y_offset + item_layout.size.height + y_margin_offset;
+                // Spinon: an absolutely positioned box after a self-collapsing item sits below all of the
+                // margins collapsed so far, including the bottom margin of that item.
+                let collapses_with_parent =
+                    is_collapsing_with_first_margin_set && own_margins_collapse_with_children.start;
+                y_offset_for_absolute = committed_y_offset
+                    + if collapses_with_parent {
+                        0.0
+                    } else {
+                        active_collapsible_margin_set.resolve()
+                    };
             } else {
                 committed_y_offset = location.y - inset_offset.y + item_layout.size.height;
                 // A self-collapsing item with clearance is not collapsed through (its margins do not collapse

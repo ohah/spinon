@@ -495,6 +495,15 @@ impl RuntimeGpuHost {
         };
         let runtime_image_count = snapshot.map_or(0, |scene| scene.images().len());
         let runtime_text_count = snapshot.map_or(0, |scene| scene.texts().len());
+        if self.root_html_default_render
+            && let Some(snapshot) = snapshot
+        {
+            let ([x, y], [end_x, end_y]) =
+                (snapshot.page_scroll_px(), snapshot.page_scroll_limit_px());
+            report.push_str(&format!(
+                " page_scroll_px={x},{y} page_scroll_limit_px={end_x},{end_y}"
+            ));
+        }
         report.push_str(&format!(
             " runtime_image_count={runtime_image_count} image_draw_count={image_draw_count} runtime_text_count={runtime_text_count} glyph_batch_draw_count={glyph_batch_draw_count}"
         ));

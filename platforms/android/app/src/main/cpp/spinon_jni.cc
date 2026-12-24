@@ -2336,6 +2336,24 @@ Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeResizeSurface(
   return status;
 }
 
+extern "C" JNIEXPORT jint JNICALL
+Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeScrollPageBy(
+    JNIEnv *env, jclass, jlong context_handle, jint delta_x, jint delta_y,
+    jintArray position) {
+  auto *context = reinterpret_cast<C0410RuntimeGpuContext *>(
+      static_cast<uintptr_t>(context_handle));
+  if (context == nullptr || position == nullptr || env->GetArrayLength(position) != 4) {
+    return -1;
+  }
+  SpinonPageScroll scroll{};
+  const int32_t status = spinon_runtime_gpu_host_scroll_page_by(
+      context->host, delta_x, delta_y, &scroll);
+  if (status != 0) return status;
+  const std::array<jint, 4> values{scroll.x, scroll.y, scroll.limit_x, scroll.limit_y};
+  env->SetIntArrayRegion(position, 0, static_cast<jsize>(values.size()), values.data());
+  return 0;
+}
+
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeDrawSurface(
     JNIEnv *env, jclass, jlong context_handle) {

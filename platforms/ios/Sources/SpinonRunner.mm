@@ -3259,6 +3259,27 @@ NSUInteger C131LogHitTestSamples(NSString *report, NSUInteger expectedCount,
 #endif
 }
 
++ (int32_t)scrollRuntimeGpuPage:(uint64_t)handle deltaX:(int32_t)deltaX
+                         deltaY:(int32_t)deltaY position:(int32_t *)position {
+#if defined(SPINON_ENABLE_C04_RUNTIME_GPU) && SPINON_ENABLE_C04_RUNTIME_GPU
+  auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(
+      static_cast<uintptr_t>(handle));
+  SpinonPageScroll scroll{};
+  const int32_t status =
+      spinon_runtime_gpu_host_scroll_page_by(host, deltaX, deltaY, &scroll);
+  if (status == 0) {
+    position[0] = scroll.x;
+    position[1] = scroll.y;
+    position[2] = scroll.limit_x;
+    position[3] = scroll.limit_y;
+  }
+  return status;
+#else
+  (void)handle; (void)deltaX; (void)deltaY; (void)position;
+  return -90;
+#endif
+}
+
 + (NSString *)drawRuntimeGpuWgpu:(uint64_t)handle {
 #if defined(SPINON_ENABLE_C04_RUNTIME_GPU) && SPINON_ENABLE_C04_RUNTIME_GPU
   auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(

@@ -269,6 +269,9 @@
 + (int32_t)resizeRuntimeGpuWgpu:(uint64_t)handle width:(uint32_t)width
                           height:(uint32_t)height;
 + (NSString *)drawRuntimeGpuWgpu:(uint64_t)handle;
+/* 기본 문서를 기기의 픽셀만큼 옮기고 자리와 끝 [x, y, 가로 끝, 세로 끝]을 적습니다. draw와 같은 queue에서 호출합니다. */
++ (int32_t)scrollRuntimeGpuPage:(uint64_t)handle deltaX:(int32_t)deltaX
+                         deltaY:(int32_t)deltaY position:(int32_t *)position;
 + (NSString *)requestRuntimeGpuSurfacePixelReadbackForTest:(uint64_t)handle
                                                         x:(uint32_t)x y:(uint32_t)y;
 + (NSString *)requestRuntimeGpuC11_1GridSurfacePixelsForTest:(uint64_t)handle

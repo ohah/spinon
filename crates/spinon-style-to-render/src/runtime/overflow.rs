@@ -85,8 +85,9 @@ impl RootHtmlOverflowClips {
             }
             if matches!(display, Some("block" | "flex" | "grid")) {
                 clips.boxes.insert(node, outer.area);
-                let own = own_clip(node, style, layout)?;
+                // 화면에 적용되는 값은 문서를 스크롤하는 방법만 정하고 자기 내용을 자르지 않는다.
                 if !overflow_applies_to_viewport(document, root, root_style, node) {
+                    let own = own_clip(node, style, layout)?;
                     inner.area = outer.area.intersect(own);
                     let clip = rounded_clip(node, style, own, layout, outer.rounded)?;
                     if let Some(clip) = clip {

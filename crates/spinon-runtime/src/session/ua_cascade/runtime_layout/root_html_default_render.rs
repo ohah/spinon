@@ -3,14 +3,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_layout::{
     GlyphBitmapContent, InlineRunStyle, LayoutFrame, LayoutTextSnapshot, ParagraphDecorations,
-    ParagraphStyle, PlacedParagraphBox, TextGlyph, TextGlyphRasterSnapshot, TextLayoutEngine,
-    TextLayoutSnapshot, TextSource, TextSourceRange,
+    ParagraphStyle, TextGlyph, TextGlyphRasterSnapshot, TextLayoutEngine, TextLayoutSnapshot,
+    TextSourceRange,
 };
 use spinon_render::{
     CssRect, RuntimeGlyphBitmap, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
     snap_text_origin,
 };
-use spinon_style::{ComputedCssVerticalAlign, ComputedStyleSnapshot};
+use spinon_style::{ComputedCornerRadii, ComputedCssVerticalAlign, ComputedStyleSnapshot};
 
 use super::{RuntimeLayoutFailure, layout_failure, root_html_contents};
 
@@ -24,6 +24,8 @@ mod fixture;
 #[cfg(test)]
 #[path = "root_html_default_render/flex_tests.rs"]
 mod flex_tests;
+#[path = "root_html_default_render/hit_areas.rs"]
+mod hit_areas;
 #[path = "root_html_default_render/images.rs"]
 mod images;
 #[path = "root_html_default_render/inline_paint.rs"]
@@ -68,6 +70,8 @@ pub(super) struct Input {
     outlined_inlines: BTreeSet<NodeId>,
     pub(super) engine: TextLayoutEngine,
     style_colors: StyleColors,
+    /// 글을 담은 상자의 둥근 모서리
+    corner_radii: BTreeMap<NodeId, ComputedCornerRadii>,
     marker_sources: BTreeMap<NodeId, markers::Source>,
     markers: BTreeMap<NodeId, markers::Marker>,
     line_struts: BTreeMap<NodeId, f32>,
@@ -121,8 +125,10 @@ struct Paragraph<'a> {
     owner: NodeId,
     origin: [f32; 2],
     offset: [f32; 2],
-    /// 줄을 담은 상자
+    /// 줄을 담은 상자. 블록과 섞인 글자는 글자를 담으려고 만든 상자이다.
     frame: LayoutFrame,
+    /// `frame`의 모서리
+    corner_radii: Option<&'a ComputedCornerRadii>,
     text: &'a LayoutTextSnapshot,
 }
 
@@ -181,6 +187,7 @@ pub(super) fn prepare(
     let mut isolated = BTreeSet::new();
     let mut line_endings = BTreeMap::new();
     let mut outlined_inlines = BTreeSet::new();
+    let mut corner_radii = BTreeMap::new();
     for style in styles.elements.iter() {
         if !visible_elements.contains(&style.node_id) {
             continue;
@@ -224,6 +231,8 @@ pub(super) fn prepare(
                     images.resources.images().contains_key(&style.node_id)
                 }) => {}
             "block" => {
+                let radii = style.corner_radii.clone();
+                corner_radii.extend(radii.map(|radii| (style.node_id, radii)));
                 paragraph_styles.insert(style.node_id, paragraph_style(style)?);
                 let root_style = style_by_node[&root.id()];
                 let ending = text_overflow::ending(snapshot, root, root_style, style)?;
@@ -305,6 +314,7 @@ pub(super) fn prepare(
         boxed_inlines,
         outlined_inlines,
         engine,
+        corner_radii,
         marker_sources,
         markers: BTreeMap::new(),
         line_struts: BTreeMap::new(),
@@ -408,6 +418,7 @@ pub(super) fn attach(
             ],
             offset: [0., 0.],
             frame,
+            corner_radii: input.corner_radii.get(&node),
             text,
         });
     }
@@ -426,7 +437,15 @@ pub(super) fn attach(
                 owner,
                 origin: [frame.x, frame.y],
                 offset: [segment.frame.x, segment.frame.y],
-                frame,
+                frame: if segment.beside_block {
+                    segment.frame
+                } else {
+                    frame
+                },
+                corner_radii: input
+                    .corner_radii
+                    .get(&owner)
+                    .filter(|_| !segment.beside_block),
                 text,
             });
         }
@@ -490,7 +509,7 @@ pub(super) fn attach(
                 }
             }
         }
-        let areas = hit_areas(
+        let areas = hit_areas::hit_areas(
             source,
             &raster_input,
             &paragraph,
@@ -560,15 +579,15 @@ pub(super) fn attach(
             let ((glyphs, colors), places): ((Vec<_>, Vec<_>), Vec<_>) = here.unzip();
             let rects = rects.extract_if(.., |rect| rect.part == part).collect();
             let rects = inline_paint::in_paint_order(rects, &places);
-            let areas = areas.iter().filter(|(index, _)| *index == part);
-            let areas: Vec<_> = areas.map(|(_, area)| *area).collect();
+            let (areas, blanks) = areas.of(part);
             // 숨긴 문단에는 다시 보이게 한 글자와 상자만 남는다.
             let first_color = colors
                 .first()
                 .copied()
                 .or_else(|| rects.first().map(|rect| rect.color()));
             // 상자 사이에 글이 없어도 줄의 빈 곳은 입력을 받는다.
-            let has_area = !raster_input.placed_boxes.is_empty() && !areas.is_empty();
+            let has_area =
+                !raster_input.placed_boxes.is_empty() && !(areas.is_empty() && blanks.is_empty());
             let Some(first_color) = first_color.or(owner_color.filter(|_| has_area)) else {
                 continue;
             };
@@ -592,7 +611,8 @@ pub(super) fn attach(
                     Some(error.to_string()),
                 )
             })?
-            .with_hit_areas(areas);
+            .with_hit_areas(areas)
+            .with_blank_areas(blanks);
             let is_split = !raster_input.placed_boxes.is_empty();
             let part = if is_split { part + 1 } else { 0 };
             if texts.insert((paragraph.step, part), rendered).is_some() {
@@ -704,94 +724,6 @@ fn decoration_rects(
             })
         })
         .collect()
-}
-
-/// 줄마다 보이는 글의 너비와 줄 높이만큼, 글꼴의 ascent와 descent가 차지하는 구간마다 입력 영역을 만듭니다.
-/// 줄은 글을 담은 상자의 안쪽에서만 입력을 받습니다.
-/// Chrome처럼 줄 끝에서 접힌 공백은 제외합니다. 인라인 요소의 상자는
-/// 안쪽 여백과 테두리까지 입력을 받습니다. 숨긴 글자와 요소는 입력을 받지 않습니다. 영역마다 앞에 놓인
-/// 글 사이의 상자의 개수를 함께 돌려줍니다.
-fn hit_areas(
-    owner: NodeId,
-    layout: &TextLayoutSnapshot,
-    paragraph: &Paragraph<'_>,
-    style_colors: &StyleColors,
-    scale: f32,
-) -> Result<Vec<(usize, CssRect)>, RuntimeLayoutFailure> {
-    let [offset_x, offset_y] = paragraph.offset;
-    let frame = paragraph.frame;
-    let top = frame.y - paragraph.origin[1];
-    let in_pixels = |length: f32| (length * scale).round() / scale;
-    let mut areas = Vec::new();
-    // 숨긴 상자에서 다시 보이게 한 글자는 줄의 빈 곳까지 입력을 받지 않는다.
-    let is_visible = !matches!(style_colors.get(&owner), Some(None));
-    for (index, line) in layout.lines.iter().enumerate().filter(|_| is_visible) {
-        let before = |item: &&PlacedParagraphBox| item.line_index < index;
-        let part = layout.placed_boxes.iter().take_while(before).count();
-        // 줄이 넘치면 글이 시작하는 쪽에서 상자의 너비까지만 입력을 받는다. 상자의 위아래로 넘친 줄에서는
-        // 글자만 입력을 받는다.
-        let start = line.visible_x + offset_x;
-        let end = start + line.visible_width.min(frame.width);
-        let above = (line.line_top + offset_y).max(top);
-        let below = (line.line_top + line.line_height + offset_y).min(top + frame.height);
-        if start < end && above < below {
-            let area = CssRect::new(start, above, end - start, below - above);
-            areas.extend(area.ok().map(|area| (part, area)));
-        }
-    }
-    for (index, run) in layout.runs.iter().enumerate() {
-        let Some(line) = layout.lines.get(run.line_index) else {
-            continue;
-        };
-        let part = part_of(layout, (index, 0));
-        // 상자나 글이 없는 요소가 있는 줄에서는 글자가 줄의 밖에 놓이기도 한다. 접힌 공백은 구간에 들어 있지
-        // 않다.
-        let mut sources = paragraph.text.input.sources.iter();
-        let is_split = !layout.placed_boxes.is_empty() || sources.any(TextSource::is_empty_element);
-        let is_placed = |glyph: usize| {
-            let place = (index, glyph);
-            let mut fragments = layout.text_fragments.iter();
-            !is_split || fragments.any(|item| (item.first_glyph..=item.last_glyph).contains(&place))
-        };
-        let (start, end) = if is_split {
-            (f32::NEG_INFINITY, f32::INFINITY)
-        } else {
-            let start = line.visible_x + offset_x;
-            (start, start + line.visible_width)
-        };
-        let (ascent, descent) = (run.font_metrics.ascent, run.font_metrics.descent);
-        let (ascent, descent) = (in_pixels(ascent), in_pixels(descent));
-        let mut is_visible = Vec::with_capacity(run.glyphs.len());
-        for (number, glyph) in run.glyphs.iter().enumerate() {
-            let color = glyph_color(owner, &glyph.sources, style_colors)?;
-            is_visible.push(color.is_some() && is_placed(number));
-        }
-        let glyphs: Vec<_> = run.glyphs.iter().zip(is_visible).collect();
-        for group in glyphs
-            .chunk_by(|a, b| a.1 == b.1)
-            .filter(|group| group[0].1)
-        {
-            let left = group.iter().map(|(glyph, _)| glyph.x);
-            let right = group.iter().map(|(glyph, _)| glyph.x + glyph.advance);
-            let left = left.fold(f32::INFINITY, f32::min).max(start);
-            let right = right.fold(f32::NEG_INFINITY, f32::max).min(end);
-            let area = CssRect::new(left, run.baseline - ascent, right - left, ascent + descent);
-            areas.extend(area.map(|area| (part, area)));
-        }
-    }
-    let boxes = layout.inline_boxes.iter();
-    let boxes = boxes.filter(|item| !matches!(style_colors.get(&item.node), Some(None)));
-    areas.extend(boxes.filter_map(|item| {
-        let rect = item.rect;
-        let area = CssRect::new(
-            rect.x + offset_x,
-            rect.y + offset_y,
-            rect.width,
-            rect.height,
-        );
-        Some((item.placed_boxes_before, area.ok()?))
-    }));
-    Ok(areas)
 }
 
 /// 화면에 그릴 모양이 있는 글자입니다.

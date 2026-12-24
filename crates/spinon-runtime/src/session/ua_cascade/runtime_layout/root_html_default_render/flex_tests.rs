@@ -78,6 +78,8 @@ mod intrinsic_height;
 mod intrinsic_width;
 #[path = "flex_tests/line_breaks.rs"]
 mod line_breaks;
+#[path = "flex_tests/line_hits.rs"]
+mod line_hits;
 #[path = "flex_tests/line_positions.rs"]
 mod line_positions;
 #[path = "flex_tests/lists.rs"]
@@ -94,6 +96,8 @@ mod outlines;
 mod overflow_clip;
 #[path = "flex_tests/overflow_size.rs"]
 mod overflow_size;
+#[path = "flex_tests/page_scroll.rs"]
+mod page_scroll;
 #[path = "flex_tests/paint_phases.rs"]
 mod paint_phases;
 #[path = "flex_tests/pixels.rs"]

@@ -9,8 +9,9 @@ use spinon_render::{
 };
 use spinon_render::{
     CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeBoxShadow,
-    RuntimeGlyphBitmap, RuntimeOutline, RuntimePaint, RuntimePaintCommand, RuntimeRenderBox,
-    RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor, RuntimeTextRect,
+    RuntimeGlyphBitmap, RuntimeOutline, RuntimePage, RuntimePaint, RuntimePaintCommand,
+    RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
+    RuntimeTextRect,
 };
 use std::sync::Arc;
 
@@ -963,4 +964,148 @@ fn wgpu_readback_draws_outlines_above_later_boxes() {
     let half = samples([&boxes[..], &faded].concat());
     let dim = [128, 0, 0, 255];
     assert_eq!(half, [dim, [128, 0, 128, 255], dim, black, blue, green]);
+}
+
+/// 문서를 옮긴 화면은 큰 화면에 통째로 그린 문서의 같은 구간과 같다. 화면에 붙은 상자는 움직이지 않는다.
+#[test]
+fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
+    let document = HostDocument::new().unwrap().snapshot();
+    let key = RuntimeRenderKey::new(
+        document.generation(),
+        document.document_revision(),
+        document.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    )
+    .with_intrinsic_size_revision(IntrinsicSizeRevision::INITIAL);
+    let color = |[red, green, blue, alpha]: [f32; 4]| {
+        RuntimeSrgbColor::new(red, green, blue, alpha).unwrap()
+    };
+    let rect = |x, y, width, height| CssRect::new(x, y, width, height).unwrap();
+    let node = |id| NodeId::new(id).unwrap();
+    let radii = |radius: f32| RuntimeCornerRadii::new([[radius; 2]; 4]).unwrap();
+    let paint = |channels| RuntimePaint::Color(color(channels));
+    let scene = |height: f32, badge_paint: RuntimePaint| {
+        let card = RuntimeRenderBox::new(
+            node(1),
+            rect(6.3, 20.4, 40.0, 30.5),
+            paint([0.9, 0.8, 0.2, 1.0]),
+            0,
+        );
+        let inner = RuntimeRenderBox::new(
+            node(2),
+            rect(3.0, 40.0, 50.0, 18.0),
+            paint([0.1, 0.4, 0.8, 0.7]),
+            1,
+        );
+        let clip = CssClip::unconstrained().with_y(CssAxisClip::new(41.3, 70.0).unwrap());
+        let photo =
+            RuntimeRenderBox::new(node(3), rect(50.0, 30.0, 20.0, 24.0), RuntimePaint::None, 2);
+        let badge = RuntimeRenderBox::new(node(4), rect(60.0, 2.0, 12.0, 9.0), badge_paint, 3);
+        let image = RuntimeRenderImage::new_with_object_style(
+            node(3),
+            RuntimeImageResourceKey::new(
+                document.generation(),
+                document.document_revision(),
+                document.render_tree_revision(),
+                IntrinsicSizeRevision::INITIAL,
+            ),
+            2,
+            2,
+            Arc::from([
+                0_u8, 255, 0, 255, 255, 0, 0, 255, 0, 0, 255, 255, 90, 90, 90, 255,
+            ]),
+            RuntimeImageObjectStyle::parse("fill", "50% 50%", "auto").unwrap(),
+            StyleRevision::INITIAL,
+        );
+        let mask: Vec<u8> = (0..120_u32).map(|index| (index * 37 % 256) as u8).collect();
+        let glyph = RuntimeGlyphBitmap::new(12, 10, 0, 0, 0, 0, Arc::from(mask)).unwrap();
+        let text = RuntimeRenderText::new(
+            node(1),
+            key,
+            10.0,
+            44.0,
+            2.5,
+            color([0.0, 0.0, 0.0, 1.0]),
+            CssClip::unconstrained(),
+            vec![glyph],
+        )
+        .unwrap()
+        .with_rects(vec![RuntimeTextRect::new(
+            rect(8.0, 1.0, 14.0, 6.0),
+            color([1.0, 1.0, 1.0, 0.5]),
+            1,
+        )])
+        .unwrap();
+        let shadow = RuntimeBoxShadow::new([2.0, 3.0], 9.0, 1.0, color([0.0, 0.2, 0.5, 0.9]));
+        let side = RuntimeBorderSide::new(2.0, paint([0.8, 0.3, 0.5, 1.0])).unwrap();
+        let side = side.with_style(RuntimeBorderStyle::Dashed);
+        let outline = RuntimeOutline::new(node(3), vec![rect(50.0, 30.0, 20.0, 24.0)], side, 1.0);
+        let round =
+            RuntimeRoundedClip::new(rect(3.0, 38.0, 44.0, 24.0), radii(9.0), [0.0; 4], None);
+        let page = RuntimePage::new([76.0, 80.0], [true; 2], [node(4)].into());
+        RuntimeRenderSnapshot::new(
+            key,
+            CssSize::new(76.0, height).unwrap(),
+            vec![
+                card.with_corner_radii(radii(8.0)).with_shadows(0..1),
+                inner.with_clip(clip).with_rounded_clip(Some(0)),
+                photo.with_corner_radii(radii(6.0)),
+                badge,
+            ],
+        )
+        .unwrap()
+        .with_rounded_clips(vec![round.unwrap()])
+        .unwrap()
+        .with_box_shadows(vec![shadow.unwrap()])
+        .unwrap()
+        .with_outlines(vec![outline.unwrap()])
+        .unwrap()
+        .with_page(page.unwrap())
+        .with_images(vec![image.unwrap()])
+        .unwrap()
+        .with_texts_and_paint_commands(
+            vec![text],
+            vec![
+                RuntimePaintCommand::DrawBox { index: 0 },
+                RuntimePaintCommand::DrawText { index: 0 },
+                RuntimePaintCommand::DrawBox { index: 1 },
+                RuntimePaintCommand::DrawBox { index: 2 },
+                RuntimePaintCommand::DrawImage { index: 0 },
+                RuntimePaintCommand::DrawOutline { index: 0 },
+                RuntimePaintCommand::DrawBox { index: 3 },
+            ],
+        )
+        .unwrap()
+        .with_page_scale_transform(2.5, 1.0)
+        .unwrap()
+    };
+    let [width, tall, short] = [190_u32, 200, 80];
+    let read = |scene: &RuntimeRenderSnapshot, height: u32| {
+        let points = (0..height).flat_map(|y| (0..width).map(move |x| (x, y)));
+        let points: Vec<_> = points.collect();
+        readback_runtime_scene_samples(scene, width, height, &points).unwrap()
+    };
+    let whole = read(&scene(80.0, RuntimePaint::None), tall);
+    let screen = scene(32.0, paint([0.9, 0.1, 0.4, 1.0]));
+    assert_eq!(screen.page_scroll_limit_px(), [0, 120]);
+    let top = read(&screen, short);
+    let is_badge =
+        |index: usize| (150..180).contains(&(index % 190)) && (5..28).contains(&(index / 190));
+    for scroll in [0, 1, 37, 53, 120] {
+        let moved = screen.clone().with_page_scroll_px([9, scroll]);
+        assert_eq!(moved.page_scroll_px(), [0, scroll]);
+        for (index, pixel) in read(&moved, short).into_iter().enumerate() {
+            let expected = match is_badge(index) {
+                true => top[index],
+                false => whole[index + scroll as usize * width as usize],
+            };
+            let place = [index % 190, index / 190];
+            // 이미지를 늘리면서 보간한 색은 화면의 자리에 따라 한 단계 다를 수 있다.
+            let is_same = pixel.iter().zip(expected).all(|(a, b)| a.abs_diff(b) <= 1);
+            assert!(is_same, "{scroll} {place:?} {pixel:?} {expected:?}");
+        }
+    }
+    let end = screen.with_page_scroll_px([0, 400]);
+    assert_eq!(end.page_scroll_px(), [0, 120]);
 }

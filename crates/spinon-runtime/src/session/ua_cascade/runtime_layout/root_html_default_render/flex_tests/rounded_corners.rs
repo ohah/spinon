@@ -98,11 +98,28 @@ fn compare_page(
     });
     let size = [width, height * cases.len() as i32];
     let raster = Raster::new_at_scale(&scene, scale, size, [255.; 3]);
-    let mut wrong = Vec::new();
-    'cases: for (number, case) in cases.iter().enumerate() {
-        let label = case["html"].as_str().unwrap();
-        let expected = chrome_pixels(&case["pixels"]);
+    let limits = [flat, largest, average];
+    let wrong = cases.iter().enumerate().filter_map(|(number, case)| {
         let top = number as i32 * height;
+        compare_card(&raster, case, [width, height], top, scale, limits)
+    });
+    let wrong: Vec<_> = wrong.collect();
+    let list = wrong[..wrong.len().min(8)].join("\n");
+    assert!(wrong.is_empty(), "{}가지가 다름\n{list}", wrong.len());
+}
+
+/// 위에서 `top`픽셀 내려온 자리에 칠한 문서를 Chrome의 픽셀과 비교하고, 다르면 처음 다른 픽셀을 돌려줍니다.
+pub(super) fn compare_card(
+    raster: &Raster,
+    case: &Value,
+    [width, height]: [i32; 2],
+    top: i32,
+    scale: f64,
+    [flat, largest, average]: [f64; 3],
+) -> Option<String> {
+    let label = case["html"].as_str().unwrap();
+    let expected = chrome_pixels(&case["pixels"]);
+    {
         let (mut count, mut sum) = (0, 0.);
         for y in 0..height {
             // 옆 칸의 곡선이 한 픽셀 번질 수 있어서 마지막 열은 비교하지 않는다.
@@ -126,8 +143,7 @@ fn compare_page(
                     false => largest,
                 };
                 if off >= limit {
-                    wrong.push(format!("{label} {x},{y} {actual:?} {expected:?}"));
-                    continue 'cases;
+                    return Some(format!("{label} {x},{y} {actual:?} {expected:?}"));
                 }
                 if !is_flat {
                     count += 1;
@@ -136,12 +152,8 @@ fn compare_page(
             }
         }
         let mean = sum / f64::from(count.max(1));
-        if mean >= average {
-            wrong.push(format!("{label} 평균 {mean}"));
-        }
+        (mean >= average).then(|| format!("{label} 평균 {mean}"))
     }
-    let list = wrong[..wrong.len().min(8)].join("\n");
-    assert!(wrong.is_empty(), "{}가지가 다름\n{list}", wrong.len());
 }
 
 #[test]

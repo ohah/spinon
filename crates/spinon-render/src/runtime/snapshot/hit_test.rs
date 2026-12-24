@@ -1,5 +1,5 @@
 use super::{RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderSnapshot};
-use crate::runtime::{CssAxisClip, CssClip, CssRect};
+use crate::runtime::{CssAxisClip, CssClip, CssRect, RuntimeBlankArea, RuntimeCornerRadii};
 
 #[cfg(test)]
 mod tests;
@@ -20,7 +20,12 @@ impl RuntimeRenderSnapshot {
         }
         let transform = self.page_scale_transform;
         let scale = transform.map_or(1., |transform| f64::from(transform.physical_scale()));
-        let query = Query::new([x, y], scale);
+        let on_screen = Query::new([x, y], scale);
+        let scrolled = on_screen.scrolled(self.page_scroll_px);
+        let query_for = |node| match self.node_scroll_px(node) {
+            [0, 0] => &on_screen,
+            _ => &scrolled,
+        };
         // 상자는 자기 순서로, 내용은 바로 앞에 그린 상자의 순서로 비교한다.
         // 같은 상자 위에 여러 내용이 있으면 나중에 그린 것이 위에 있다.
         let mut hit = None;
@@ -35,8 +40,9 @@ impl RuntimeRenderSnapshot {
                     let clip = item.hit_test_clip_css_px();
                     let frame = item.frame_css_px();
                     let radii = item.corner_radii();
+                    let query = query_for(item.node_id());
                     let is_inside = radii.is_zero() || radii.intersects(frame, query.at, scale);
-                    let is_inside = is_inside && self.is_unmasked(item.rounded_clip(), &query);
+                    let is_inside = is_inside && self.is_unmasked(item.rounded_clip(), query);
                     let target = (is_inside && query.covers(frame, clip)).then_some(item);
                     covering.extend(target);
                     ((below, 0), target)
@@ -49,9 +55,12 @@ impl RuntimeRenderSnapshot {
                 RuntimePaintCommand::DrawText { index } => {
                     let text = &self.texts[index];
                     let clip = text.clip_css_px();
+                    let query = query_for(text.node_id());
                     let mut areas = text.hit_areas_css_px();
-                    let is_inside = areas.any(|area| query.covers_text(area, clip))
-                        && self.is_unmasked(text.rounded_clip(), &query);
+                    let mut blanks = text.blank_areas_css_px();
+                    let is_inside = (areas.any(|area| query.covers_text(area, clip))
+                        || blanks.any(|area| query.covers_blank(&area, clip)))
+                        && self.is_unmasked(text.rounded_clip(), query);
                     let owner = is_inside
                         .then(|| self.boxes.iter().find(|b| b.node_id() == text.node_id()));
                     ((below, sequence), owner.flatten())
@@ -97,6 +106,15 @@ impl Query {
         Self { at, scale }
     }
 
+    /// 문서를 왼쪽과 위로 옮겼을 때 화면의 점이 가리키는 문서의 자리입니다.
+    fn scrolled(&self, scroll: [i32; 2]) -> Self {
+        let at = [0, 1].map(|axis| self.at[axis] + f64::from(scroll[axis]));
+        Self {
+            at,
+            scale: self.scale,
+        }
+    }
+
     fn covers(&self, area: CssRect, clip: CssClip) -> bool {
         self.intersects(0, area.x(), area.width(), clip.x())
             && self.intersects(1, area.y(), area.height(), clip.y())
@@ -109,6 +127,13 @@ impl Query {
         self.at[0] < snapped(area.x() + area.width())
             && self.at[1] < snapped(area.y() + area.height())
             && self.covers(area, clip)
+    }
+
+    fn covers_blank(&self, area: &RuntimeBlankArea, clip: CssClip) -> bool {
+        let touches = |rect, radii: RuntimeCornerRadii| radii.intersects(rect, self.at, self.scale);
+        self.covers_text(area.line, clip)
+            && touches(area.line, area.line_radii)
+            && touches(area.container, area.container_radii)
     }
 
     /// CSS 좌표를 기기의 픽셀로 바꾸고 Blink가 다루는 1/64픽셀에 맞춥니다.

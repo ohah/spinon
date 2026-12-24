@@ -8,6 +8,8 @@ use spinon_render::{
 pub(super) struct Raster {
     scale: f64,
     size: [i32; 2],
+    /// 지금 칠하는 것을 왼쪽과 위로 옮긴 거리
+    scroll: [i32; 2],
     pixels: Vec<[f64; 3]>,
     /// 글자의 가장자리에 있는 픽셀
     glyph_edges: Vec<bool>,
@@ -35,11 +37,22 @@ impl Raster {
         let mut raster = Self {
             scale,
             size,
+            scroll: [0; 2],
             pixels: vec![canvas; (size[0] * size[1]) as usize],
             glyph_edges: vec![false; (size[0] * size[1]) as usize],
             groups: Vec::new(),
         };
         for command in scene.paint_commands() {
+            let node = match *command {
+                RuntimePaintCommand::DrawBox { index } => Some(scene.boxes()[index].node_id()),
+                RuntimePaintCommand::DrawText { index } => Some(scene.texts()[index].node_id()),
+                RuntimePaintCommand::DrawImage { index } => Some(scene.images()[index].node_id()),
+                RuntimePaintCommand::DrawOutline { index } => {
+                    Some(scene.outlines()[index].node_id())
+                }
+                _ => None,
+            };
+            raster.scroll = node.map_or([0; 2], |node| scene.node_scroll_px(node));
             match *command {
                 RuntimePaintCommand::DrawBox { index } => raster.draw_box(scene, index),
                 RuntimePaintCommand::DrawText { index } => raster.draw_text(scene, index),
@@ -71,13 +84,14 @@ impl Raster {
         self.pixels[(y * self.size[0] + x) as usize]
     }
 
-    fn index(&self, [x, y]: [i32; 2]) -> Option<usize> {
+    fn index(&self, at: [i32; 2]) -> Option<usize> {
+        let [x, y] = [0, 1].map(|axis| at[axis] - self.scroll[axis]);
         let is_inside = (0..self.size[0]).contains(&x) && (0..self.size[1]).contains(&y);
         is_inside.then_some((y * self.size[0] + x) as usize)
     }
 
     pub(super) fn is_glyph_edge(&self, at: [i32; 2]) -> bool {
-        self.index(at).is_some_and(|index| self.glyph_edges[index])
+        self.glyph_edges[(at[1] * self.size[0] + at[0]) as usize]
     }
 
     fn blend(&mut self, at: [i32; 2], color: RuntimeSrgbColor, coverage: f64) {
@@ -119,8 +133,9 @@ impl Raster {
 
     fn fill(&mut self, edges: [i32; 4], color: RuntimeSrgbColor, coverage: f64) {
         let [left, top, right, bottom] = edges;
-        for y in top.max(0)..bottom.min(self.size[1]) {
-            for x in left.max(0)..right.min(self.size[0]) {
+        let [across, down] = self.scroll;
+        for y in top.max(down)..bottom.min(self.size[1] + down) {
+            for x in left.max(across)..right.min(self.size[0] + across) {
                 self.blend([x, y], color, coverage);
             }
         }
@@ -186,7 +201,9 @@ impl Raster {
         outer: [i32; 4],
         is_inset: bool,
     ) {
-        let bounds = self.clipped([0, 0, self.size[0], self.size[1]], item.clip_css_px());
+        let [left, top] = self.scroll;
+        let screen = [left, top, left + self.size[0], top + self.size[1]];
+        let bounds = self.clipped(screen, item.clip_css_px());
         for paint in scene.shadow_paints(item, outer, bounds, self.scales(), is_inset) {
             for RuntimeMaskedRect { edges, coverage } in paint.rects {
                 let [left, top, right, bottom] = edges;

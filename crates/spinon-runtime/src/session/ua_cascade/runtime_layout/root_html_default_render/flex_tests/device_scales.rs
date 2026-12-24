@@ -60,9 +60,8 @@ fn text_takes_input_for_whole_device_pixels_like_chrome() {
         for (index, [top, bottom]) in edges.into_iter().enumerate() {
             let text = &scene.texts()[index];
             let areas: Vec<_> = text.hit_areas_css_px().collect();
-            // 앞의 영역은 줄 상자이다. 여기서는 줄이 낮아서 글자의 영역 안에 있다.
-            assert_eq!(areas.len(), 2);
-            let area = areas[1];
+            assert_eq!(areas.len(), 1);
+            let area = areas[0];
             let origin = -80. * index as f64 - 40.;
             let edge = |css: f32| (origin + f64::from(css)) * scale;
             let actual = [edge(area.y()), edge(area.y() + area.height())];

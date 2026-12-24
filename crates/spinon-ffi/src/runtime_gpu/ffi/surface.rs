@@ -2,6 +2,7 @@ use super::{
     ERR_ARGUMENT, ERR_OUTPUT, RuntimeGpuHost, SpinonRuntimeGpuHost, raw_host, renderer_result,
     write_host_coded_result,
 };
+use crate::runtime_gpu::presentation::SpinonPageScroll;
 use std::ffi::{c_char, c_void};
 use std::ptr;
 
@@ -156,6 +157,27 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_draw(
         return ERR_ARGUMENT;
     };
     write_host_coded_result(host.draw(), output, output_capacity)
+}
+
+#[unsafe(no_mangle)]
+/// 기본 문서를 기기의 픽셀만큼 스크롤하고 옮긴 뒤의 자리와 끝을 `page_scroll`에 적습니다. 다시 배치하지
+/// 않으며, 바뀐 자리는 다음 draw에 나타납니다. 이동량이 0이면 현재 자리만 읽습니다.
+///
+/// # Safety
+/// `host`는 live GPU host이고 `page_scroll`은 쓸 수 있는 `SpinonPageScroll`을 가리켜야 합니다. draw가
+/// 장면을 잠그므로 draw와 같은 render queue에서 호출합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_scroll_page_by(
+    host: *mut SpinonRuntimeGpuHost,
+    delta_x_px: i32,
+    delta_y_px: i32,
+    page_scroll: *mut SpinonPageScroll,
+) -> i32 {
+    let Some(host) = raw_host(host).filter(|_| !page_scroll.is_null()) else {
+        return ERR_ARGUMENT;
+    };
+    let scroll = host.presentation.scroll_page_by([delta_x_px, delta_y_px]);
+    unsafe { page_scroll.write(scroll.unwrap_or_default()) };
+    0
 }
 
 #[unsafe(no_mangle)]

@@ -60,6 +60,7 @@ pub(crate) fn build_image_geometry(
             .iter()
             .find(|render_box| render_box.node_id() == image.node_id())
             .ok_or_else(|| format!("runtime image node {}가 장면에 없습니다", image.node_id()))?;
+        let mapping = mapping.scrolled(scene.node_scroll_px(render_box.node_id()));
         let outer = render_box.frame_css_px();
         // 그림을 자를 때도 맞춤 크기를 계산할 때와 같은 콘텐츠 경계를 씁니다.
         let frame = image

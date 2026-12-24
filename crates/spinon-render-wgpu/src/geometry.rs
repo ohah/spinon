@@ -62,6 +62,8 @@ pub(crate) struct CssToSurfaceMapping {
     surface_width: u32,
     surface_height: u32,
     physical_scale: Option<f32>,
+    /// 문서를 왼쪽과 위로 옮긴 거리. 자리는 옮기기 전의 픽셀로 맞추고 화면의 좌표로 바꿀 때만 뺀다.
+    scroll_px: [i32; 2],
 }
 
 impl CssToSurfaceMapping {
@@ -77,21 +79,42 @@ impl CssToSurfaceMapping {
             physical_scale: scene
                 .page_scale_transform()
                 .map(|transform| transform.physical_scale()),
+            scroll_px: [0; 2],
         }
     }
 
-    pub(crate) fn visible_width_css(self) -> f64 {
-        self.physical_scale.map_or_else(
-            || f64::from(self.viewport.width()),
-            |scale| f64::from(self.surface_width) / f64::from(scale),
-        )
+    pub(crate) fn scrolled(self, scroll_px: [i32; 2]) -> Self {
+        Self { scroll_px, ..self }
     }
 
-    pub(crate) fn visible_height_css(self) -> f64 {
-        self.physical_scale.map_or_else(
-            || f64::from(self.viewport.height()),
-            |scale| f64::from(self.surface_height) / f64::from(scale),
-        )
+    /// 화면에 보이는 문서의 왼쪽, 위, 오른쪽, 아래 픽셀입니다.
+    pub(crate) fn visible_px(self) -> [i32; 4] {
+        let [left, top] = self.scroll_px;
+        [
+            left,
+            top,
+            left + self.surface_width.cast_signed(),
+            top + self.surface_height.cast_signed(),
+        ]
+    }
+
+    /// 문서의 픽셀로 잰 왼쪽, 위, 오른쪽, 아래 끝을 화면의 픽셀로 바꿉니다.
+    pub(crate) fn to_screen(self, edges: [f64; 4]) -> [f32; 4] {
+        let [across, down] = self.scroll_px.map(f64::from);
+        let [left, top, right, bottom] = edges;
+        [left - across, top - down, right - across, bottom - down].map(|edge| edge as f32)
+    }
+
+    /// 문서의 픽셀을 표면 좌표로 바꿉니다. `axis`가 0이면 가로, 1이면 세로입니다.
+    pub(crate) fn px_to_ndc(self, px: i32, axis: usize) -> f32 {
+        let size = [self.surface_width, self.surface_height][axis];
+        let part = 2.0 * f64::from(px - self.scroll_px[axis]) / f64::from(size);
+        (if axis == 0 { part - 1.0 } else { 1.0 - part }) as f32
+    }
+
+    /// 화면에 보이는 문서의 왼쪽, 위, 오른쪽, 아래 끝(CSS px)입니다.
+    pub(crate) fn visible_css(self) -> [f64; 4] {
+        self.to_css(self.visible_px())
     }
 
     /// CSS 1px이 차지하는 표면 픽셀 수를 가로와 세로로 반환합니다.
@@ -153,9 +176,11 @@ impl CssToSurfaceMapping {
 
     pub(crate) fn x_to_ndc(self, css: f64) -> Result<f32, String> {
         let ndc = if let Some(scale) = self.physical_scale {
-            -1.0 + 2.0 * css * f64::from(scale) / f64::from(self.surface_width)
+            let surface_px = css * f64::from(scale) - f64::from(self.scroll_px[0]);
+            -1.0 + 2.0 * surface_px / f64::from(self.surface_width)
         } else {
-            let surface_px = css * f64::from(self.surface_width) / f64::from(self.viewport.width());
+            let surface_px = css * f64::from(self.surface_width) / f64::from(self.viewport.width())
+                - f64::from(self.scroll_px[0]);
             -1.0 + 2.0 * surface_px / f64::from(self.surface_width)
         };
         let ndc = ndc as f32;
@@ -168,10 +193,12 @@ impl CssToSurfaceMapping {
 
     pub(crate) fn y_to_ndc(self, css: f64) -> Result<f32, String> {
         let ndc = if let Some(scale) = self.physical_scale {
-            1.0 - 2.0 * css * f64::from(scale) / f64::from(self.surface_height)
+            let surface_px = css * f64::from(scale) - f64::from(self.scroll_px[1]);
+            1.0 - 2.0 * surface_px / f64::from(self.surface_height)
         } else {
-            let surface_px =
-                css * f64::from(self.surface_height) / f64::from(self.viewport.height());
+            let surface_px = css * f64::from(self.surface_height)
+                / f64::from(self.viewport.height())
+                - f64::from(self.scroll_px[1]);
             1.0 - 2.0 * surface_px / f64::from(self.surface_height)
         };
         let ndc = ndc as f32;
@@ -239,7 +266,6 @@ pub(crate) fn build_colored_geometry(
         .map_err(|_| "WGPU geometry draw 범위를 할당하지 못했습니다".to_owned())?;
 
     let scale = <[f64; 2]>::from(mapping.surface_px_per_css());
-    let surface = [0, 0, width.cast_signed(), height.cast_signed()];
     let end = |vertices: &[Vertex]| {
         u32::try_from(vertices.len()).map_err(|_| "WGPU 정점 index가 범위를 넘었습니다".to_owned())
     };
@@ -252,20 +278,17 @@ pub(crate) fn build_colored_geometry(
             f64::from(rect.x()) + f64::from(rect.width()),
             f64::from(rect.y()) + f64::from(rect.height()),
         ]);
-        let clip = intersection(mapping.snap_clip(render_box.clip_css_px()), surface);
+        let mapping = mapping.scrolled(scene.node_scroll_px(render_box.node_id()));
+        let clip = intersection(
+            mapping.snap_clip(render_box.clip_css_px()),
+            mapping.visible_px(),
+        );
         let background = render_box.paint().color();
         let (border, radii) = (render_box.border(), render_box.corner_radii());
         let mask = scene.rounded_mask(render_box.rounded_clip(), scale);
         let append = |vertices: &mut Vec<Vertex>, rect: [i32; 4], color: RuntimeSrgbColor| {
             let rect = intersection(rect, clip);
-            append_masked_rect(
-                vertices,
-                rect,
-                color,
-                &mask,
-                [width, height],
-                color_encoding,
-            );
+            append_masked_rect(vertices, rect, color, &mask, mapping, color_encoding);
         };
         // 화면 밖의 상자는 테두리와 둥근 모서리를 나누지 않는다.
         let is_visible = !is_empty(intersection(outer, clip));
@@ -292,7 +315,11 @@ pub(crate) fn build_colored_geometry(
     }
     for outline in scene.outlines() {
         let first = end(&geometry.vertices)?;
-        let clip = intersection(mapping.snap_clip(outline.clip_css_px()), surface);
+        let mapping = mapping.scrolled(scene.node_scroll_px(outline.node_id()));
+        let clip = intersection(
+            mapping.snap_clip(outline.clip_css_px()),
+            mapping.visible_px(),
+        );
         let mask = scene.rounded_mask(outline.rounded_clip(), scale);
         for rect in outline.pixel_rects(scale) {
             append_masked_rect(
@@ -300,7 +327,7 @@ pub(crate) fn build_colored_geometry(
                 intersection(rect.edges, clip),
                 rect.color,
                 &mask,
-                [width, height],
+                mapping,
                 color_encoding,
             );
         }
@@ -315,16 +342,16 @@ fn append_masked_rect(
     rect: [i32; 4],
     color: RuntimeSrgbColor,
     mask: &RuntimeRoundedMask,
-    size: [u32; 2],
+    mapping: CssToSurfaceMapping,
     color_encoding: ColorEncoding,
 ) {
     if mask.is_empty() {
-        append_colored_rect(vertices, rect, color, size, color_encoding);
+        append_colored_rect(vertices, rect, color, mapping, color_encoding);
         return;
     }
     for piece in mask.split(rect) {
         let color = faded(color, piece.coverage);
-        append_colored_rect(vertices, piece.edges, color, size, color_encoding);
+        append_colored_rect(vertices, piece.edges, color, mapping, color_encoding);
     }
 }
 
@@ -347,19 +374,19 @@ fn is_empty([left, top, right, bottom]: [i32; 4]) -> bool {
     left >= right || top >= bottom
 }
 
-/// `rect`는 표면의 픽셀로 잰 왼쪽, 위, 오른쪽, 아래 끝입니다.
+/// `rect`는 문서의 픽셀로 잰 왼쪽, 위, 오른쪽, 아래 끝입니다.
 fn append_colored_rect(
     vertices: &mut Vec<Vertex>,
     rect: [i32; 4],
     color: RuntimeSrgbColor,
-    [width, height]: [u32; 2],
+    mapping: CssToSurfaceMapping,
     color_encoding: ColorEncoding,
 ) {
     if is_empty(rect) {
         return;
     }
-    let x = |px: i32| (-1.0 + 2.0 * f64::from(px) / f64::from(width)) as f32;
-    let y = |px: i32| (1.0 - 2.0 * f64::from(px) / f64::from(height)) as f32;
+    let x = |px: i32| mapping.px_to_ndc(px, 0);
+    let y = |px: i32| mapping.px_to_ndc(px, 1);
     let encode: fn(f32) -> f32 = match color_encoding {
         ColorEncoding::Linear => srgb_to_linear,
         ColorEncoding::Srgb => |channel| channel,
@@ -667,6 +694,7 @@ mod tests {
             surface_width: 1050,
             surface_height: 2100,
             physical_scale: Some(2.625),
+            scroll_px: [0; 2],
         };
         let boxes = reference["boxes"].as_array().unwrap();
         assert_eq!(boxes.len(), 144);
