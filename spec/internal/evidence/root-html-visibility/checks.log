@@ -23,8 +23,8 @@ cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10�
 753 passed; 6 failed; 2 ignored
 실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
 node --test tools/css-reference/*.test.mjs
-ℹ tests 955,950
-ℹ pass NaN
+ℹ tests 955
+ℹ pass 950
 ℹ fail 5
 실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
 Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
