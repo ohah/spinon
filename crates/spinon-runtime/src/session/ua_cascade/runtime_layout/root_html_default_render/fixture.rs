@@ -93,7 +93,7 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare_text_owners(
                 None,
             ));
         }
-        if style_colors.insert(owner, color).is_some() {
+        if style_colors.insert(owner, Some(color)).is_some() {
             return Err(layout_failure(
                 "duplicate_fixture_text_owner",
                 Some(owner.get()),

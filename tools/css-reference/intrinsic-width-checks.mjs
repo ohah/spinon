@@ -172,7 +172,7 @@ export function checkTextWidths(options) {
 
 // 설치한 앱의 문서·번들·리비전·제출 기록이 두 상태의 화면과 이어지는지 확인한다.
 // 긴 문서는 여러 번에 나눠 파싱하므로 첫 화면의 문서 버전이 2보다 크다.
-// 아직 한쪽 기기에서만 확인한 문서는 platforms에 그 기기만 적는다.
+// 아직 한쪽 기기에서만 확인한 문서는 platforms에 그 기기만 적는다. 두 상태의 텍스트 수가 다르면 texts에 차례로 적는다.
 export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstRevision = 2, changes = 1, treeChanges = changes, folder = 'c14',
   platforms = ['android', 'ios'] }) {
   const fixture = 'tests/fixtures/css/' + folder + '/' + name;
@@ -196,7 +196,7 @@ export function checkMobileRuns({ name, chrome, boxes, texts, images = 0, firstR
         assert.match(report.boot, new RegExp(' document_revision=' + revision + ' '));
         assert.match(report.draw, new RegExp('status=0 presented boxes=' + boxes + ' '));
         assert.match(report.draw, new RegExp(' document_revision=' + revision + ' render_tree_revision=' + treeRevision + ' '));
-        assert.match(report.draw, new RegExp('runtime_image_count=' + images + ' .*runtime_text_count=' + texts + ' glyph_batch_draw_count=[1-9]\\d*$'));
+        assert.match(report.draw, new RegExp('runtime_image_count=' + images + ' .*runtime_text_count=' + [texts].flat().at(state === 'initial' ? 0 : -1) + ' glyph_batch_draw_count=[1-9]\\d*$'));
         assert.match(report.renderer, android ? /backend=Gl .*SwiftShader/ : /backend=Metal .*simulator/);
         assert.match(report.installedSha256, /^[a-f0-9]{64}$/);
         assert.match(report.bundleSha256, /^[a-f0-9]{64}$/);

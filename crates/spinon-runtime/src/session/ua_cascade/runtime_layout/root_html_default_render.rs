@@ -46,6 +46,9 @@ use self::style::{
 };
 use self::tree::{collect_handles, validate_root, validate_visible_tree};
 
+/// 요소마다 직접 가진 글자의 색입니다. `visibility`로 숨긴 요소에는 색이 없습니다.
+type StyleColors = BTreeMap<NodeId, Option<RuntimeSrgbColor>>;
+
 pub(super) struct Input {
     images: Option<images::InlineImages>,
     pub(super) paragraph_styles: BTreeMap<NodeId, ParagraphStyle>,
@@ -53,7 +56,7 @@ pub(super) struct Input {
     inline_paints: BTreeMap<NodeId, inline_paint::InlinePaint>,
     decorations: BTreeMap<NodeId, decorations::Decoration>,
     pub(super) engine: TextLayoutEngine,
-    style_colors: BTreeMap<NodeId, RuntimeSrgbColor>,
+    style_colors: StyleColors,
     marker_sources: BTreeMap<NodeId, markers::Source>,
     markers: BTreeMap<NodeId, markers::Marker>,
     line_struts: BTreeMap<NodeId, f32>,
@@ -162,7 +165,8 @@ pub(super) fn prepare(
         }
         let display = property(style, "display")?;
         let color = runtime_text_color(style)?;
-        style_colors.insert(style.node_id, color);
+        let is_visible = property(style, "visibility")? == "visible";
+        style_colors.insert(style.node_id, is_visible.then_some(color));
         let is_line_break = |node| {
             let node = snapshot.node(node);
             node.is_some_and(|node| tree::is_line_break(node.kind()))
@@ -184,6 +188,9 @@ pub(super) fn prepare(
             }
             "inline" => {
                 inline_run_styles.insert(style.node_id, inline_run_style(style)?);
+                if !is_visible {
+                    continue;
+                }
                 let paint = spinon_style_to_render::root_html_inline_paint(style);
                 let paint = paint.map_err(|error| {
                     layout_failure(
@@ -367,7 +374,7 @@ pub(super) fn attach(
             *offset += (exact - snapped) as f32;
         }
         let Paragraph { owner, text, .. } = paragraph;
-        let fallback_color = style_colors.get(&owner).copied().ok_or_else(|| {
+        let owner_color = style_colors.get(&owner).copied().ok_or_else(|| {
             layout_failure(
                 "root_html_default_render_owner_color_missing",
                 Some(owner.get()),
@@ -423,12 +430,25 @@ pub(super) fn attach(
             let element = anonymous_owners.get(&owner).copied().unwrap_or(owner);
             let blocks =
                 decorations::inherited(snapshot, &input.decorations, input.node_handles[&element]);
-            rects.extend(decoration_rects(engine, &paragraph, &blocks, input)?);
+            let lines = decoration_rects(engine, &paragraph, &blocks, input)?;
+            for line in lines {
+                let (run, glyph) = line.place;
+                let sources = &raster_input.runs[run].glyphs[glyph].sources;
+                if glyph_color(source, sources, &style_colors)?.is_some() {
+                    rects.push(line);
+                }
+            }
         }
         let rects = inline_paint::in_paint_order(rects, &places);
-        if glyphs.is_empty() && rects.is_empty() {
+        // 숨긴 문단에는 다시 보이게 한 글자와 상자만 남는다.
+        let first_color = colors
+            .first()
+            .copied()
+            .or_else(|| rects.first().map(|rect| rect.color()));
+        let Some(first_color) = first_color else {
             continue;
-        }
+        };
+        let fallback_color = owner_color.unwrap_or(first_color);
         let rendered = RuntimeRenderText::new_with_glyph_colors(
             owner,
             expected_key,
@@ -449,7 +469,12 @@ pub(super) fn attach(
                 Some(error.to_string()),
             )
         })?
-        .with_hit_areas(hit_areas(&raster_input, [offset_x, offset_y]));
+        .with_hit_areas(hit_areas(
+            source,
+            &raster_input,
+            [offset_x, offset_y],
+            &style_colors,
+        )?);
         if texts.insert(paragraph.step, rendered).is_some() {
             return Err(layout_failure(
                 "duplicate_root_html_default_render_text_owner",
@@ -508,9 +533,42 @@ fn decoration_rects(
 
 /// 글꼴의 ascent와 descent가 차지하는 구간마다 입력 영역을 만듭니다.
 /// Chrome처럼 줄 높이에 더해진 여백과 줄 끝에서 접힌 공백은 제외합니다. 인라인 요소의 상자는
-/// 안쪽 여백과 테두리까지 입력을 받습니다.
-fn hit_areas(layout: &TextLayoutSnapshot, [offset_x, offset_y]: [f32; 2]) -> Vec<CssRect> {
-    let boxes = layout.inline_boxes.iter().filter_map(|item| {
+/// 안쪽 여백과 테두리까지 입력을 받습니다. 숨긴 글자와 요소는 입력을 받지 않습니다.
+fn hit_areas(
+    owner: NodeId,
+    layout: &TextLayoutSnapshot,
+    [offset_x, offset_y]: [f32; 2],
+    style_colors: &StyleColors,
+) -> Result<Vec<CssRect>, RuntimeLayoutFailure> {
+    let mut areas = Vec::new();
+    for run in &layout.runs {
+        let Some(line) = layout.lines.get(run.line_index) else {
+            continue;
+        };
+        let start = line.visible_x + offset_x;
+        let end = start + line.visible_width;
+        let (ascent, descent) = (run.font_metrics.ascent, run.font_metrics.descent);
+        let (ascent, descent) = (ascent.round(), descent.round());
+        let mut is_visible = Vec::with_capacity(run.glyphs.len());
+        for glyph in &run.glyphs {
+            is_visible.push(glyph_color(owner, &glyph.sources, style_colors)?.is_some());
+        }
+        let glyphs: Vec<_> = run.glyphs.iter().zip(is_visible).collect();
+        for group in glyphs
+            .chunk_by(|a, b| a.1 == b.1)
+            .filter(|group| group[0].1)
+        {
+            let left = group.iter().map(|(glyph, _)| glyph.x);
+            let right = group.iter().map(|(glyph, _)| glyph.x + glyph.advance);
+            let left = left.fold(f32::INFINITY, f32::min).max(start);
+            let right = right.fold(f32::NEG_INFINITY, f32::max).min(end);
+            let area = CssRect::new(left, run.baseline - ascent, right - left, ascent + descent);
+            areas.extend(area);
+        }
+    }
+    let boxes = layout.inline_boxes.iter();
+    let boxes = boxes.filter(|item| !matches!(style_colors.get(&item.node), Some(None)));
+    areas.extend(boxes.filter_map(|item| {
         let rect = item.rect;
         CssRect::new(
             rect.x + offset_x,
@@ -519,20 +577,8 @@ fn hit_areas(layout: &TextLayoutSnapshot, [offset_x, offset_y]: [f32; 2]) -> Vec
             rect.height,
         )
         .ok()
-    });
-    let areas = layout.runs.iter().filter_map(|run| {
-        let line = layout.lines.get(run.line_index)?;
-        let start = line.visible_x + offset_x;
-        let end = start + line.visible_width;
-        let left = run.glyphs.iter().map(|glyph| glyph.x);
-        let right = run.glyphs.iter().map(|glyph| glyph.x + glyph.advance);
-        let left = left.fold(f32::INFINITY, f32::min).max(start);
-        let right = right.fold(f32::NEG_INFINITY, f32::max).min(end);
-        let (ascent, descent) = (run.font_metrics.ascent, run.font_metrics.descent);
-        let (ascent, descent) = (ascent.round(), descent.round());
-        CssRect::new(left, run.baseline - ascent, right - left, ascent + descent).ok()
-    });
-    areas.chain(boxes).collect()
+    }));
+    Ok(areas)
 }
 
 /// 화면에 그릴 모양이 있는 글자입니다.
@@ -547,7 +593,7 @@ fn render_glyphs(
     owner: NodeId,
     layout: &TextLayoutSnapshot,
     raster: &TextGlyphRasterSnapshot,
-    style_colors: &BTreeMap<NodeId, RuntimeSrgbColor>,
+    style_colors: &StyleColors,
 ) -> Result<RenderedGlyphs, RuntimeLayoutFailure> {
     let mut result = RenderedGlyphs::default();
     if raster.paragraph != owner
@@ -589,7 +635,7 @@ fn render_glyphs(
         }
         // 같은 글꼴로 조판한 구간 안에서도 글자마다 색상 소유자가 달라질 수 있다.
         let color = glyph_color(owner, &glyph.sources, style_colors)?;
-        let Some(bitmap) = glyph.bitmap.as_ref() else {
+        let (Some(color), Some(bitmap)) = (color, glyph.bitmap.as_ref()) else {
             continue;
         };
         if bitmap.content != GlyphBitmapContent::AlphaMask {
@@ -622,11 +668,12 @@ fn render_glyphs(
     Ok(result)
 }
 
+/// 글자의 색입니다. 숨긴 글자이면 `None`입니다.
 fn glyph_color(
     owner: NodeId,
     sources: &[TextSourceRange],
-    style_colors: &BTreeMap<NodeId, RuntimeSrgbColor>,
-) -> Result<RuntimeSrgbColor, RuntimeLayoutFailure> {
+    style_colors: &StyleColors,
+) -> Result<Option<RuntimeSrgbColor>, RuntimeLayoutFailure> {
     let mut color = None;
     for source in sources {
         let style_owner = source.inline_ancestors.last().copied().unwrap_or(owner);

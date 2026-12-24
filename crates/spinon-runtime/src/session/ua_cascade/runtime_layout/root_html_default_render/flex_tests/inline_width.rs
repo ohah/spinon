@@ -76,8 +76,8 @@ fn inline_intrinsic_width_rejects_conflicting_sources_in_one_glyph() {
     use spinon_render::RuntimeSrgbColor;
     let owner = NodeId::new(1).unwrap();
     let child = NodeId::new(2).unwrap();
-    let base = RuntimeSrgbColor::new(0., 0., 0., 1.).unwrap();
-    let accent = RuntimeSrgbColor::new(1., 0., 0., 1.).unwrap();
+    let base = RuntimeSrgbColor::new(0., 0., 0., 1.).ok();
+    let accent = RuntimeSrgbColor::new(1., 0., 0., 1.).ok();
     let sources = [
         TextSourceRange {
             node: NodeId::new(3).unwrap(),

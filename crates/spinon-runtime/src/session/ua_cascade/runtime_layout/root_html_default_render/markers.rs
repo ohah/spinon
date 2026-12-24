@@ -14,14 +14,13 @@ use spinon_style::{ComputedElementStyle, ComputedListMarker};
 use spinon_style_to_render::RootHtmlOverflowClips;
 
 use super::counters::{number_text, ordinals};
-use super::{Input, RuntimeLayoutFailure, layout_failure, property, unsupported_style};
+use super::{Input, RuntimeLayoutFailure, layout_failure, unsupported_style};
 
 /// 목록 항목의 바깥에 놓을 표시입니다.
 pub(super) struct Source {
     shape: Shape,
     /// 점이면 줄의 높이와 기준선을 잴 빈칸 하나입니다.
     text: String,
-    is_visible: bool,
     /// 표시가 놓일 줄이 항목 안에 없어서 한 줄만큼 높이를 두어야 합니다.
     needs_line: bool,
 }
@@ -30,7 +29,6 @@ pub(super) struct Source {
 pub(super) struct Marker {
     shape: Shape,
     text: TextLayoutSnapshot,
-    is_visible: bool,
     needs_line: bool,
 }
 
@@ -72,7 +70,7 @@ pub(super) fn sources(
     );
     let mut sources = BTreeMap::new();
     for (node, value) in values {
-        let (Some(style), Some(item)) = (styles.get(&node), item_of(node)) else {
+        let Some(item) = item_of(node) else {
             continue;
         };
         if item.has_image {
@@ -105,7 +103,6 @@ pub(super) fn sources(
             Source {
                 shape,
                 text,
-                is_visible: property(style, "visibility")? == "visible",
                 needs_line: !has_line(snapshot, handles[&node], visible),
             },
         );
@@ -181,7 +178,6 @@ pub(super) fn layout(
             Marker {
                 shape: source.shape,
                 text: layout(width)?,
-                is_visible: source.is_visible,
                 needs_line: source.needs_line,
             },
         );
@@ -210,7 +206,10 @@ pub(super) fn render(
     key: RuntimeRenderKey,
 ) -> Result<BTreeMap<NodeId, RuntimeRenderText>, RuntimeLayoutFailure> {
     let mut texts = BTreeMap::new();
-    for (&node, marker) in input.markers.iter().filter(|(_, marker)| marker.is_visible) {
+    for (&node, marker) in &input.markers {
+        let Some(color) = input.style_colors[&node] else {
+            continue;
+        };
         let failure = |detail: String| {
             layout_failure(
                 "root_html_default_render_marker_failed",
@@ -230,7 +229,6 @@ pub(super) fn render(
             .unwrap_or(frame.y + edges.border.top + edges.padding.top + line.baseline);
         let is_rtl = marker.text.direction == TextParagraphDirection::Rtl;
         let scale = f64::from(input.device_scale_factor);
-        let color = input.style_colors[&node];
         let top = baseline - line.baseline;
         let (origin, area, glyphs) = if marker.shape == Shape::Text {
             let width = line.advance;

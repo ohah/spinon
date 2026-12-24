@@ -1,12 +1,12 @@
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, NodeId};
 use spinon_layout::{LayoutFrame, LayoutSourceRevision};
 use spinon_render::{
-    CssRect, CssSize, OpaqueCssSrgb, RuntimePaint, RuntimeRenderBox, RuntimeRenderKey,
-    RuntimeRenderSnapshot, RuntimeSrgbColor,
+    CssAxisClip, CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimePaint, RuntimeRenderBox,
+    RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeSrgbColor,
 };
 use spinon_style::{
-    ComputedBackgroundPaint, ComputedStyleProfile, ComputedStyleSnapshot, CssPageBackground,
-    CssPageBackgroundError,
+    ComputedBackgroundPaint, ComputedElementStyle, ComputedStyleProfile, ComputedStyleSnapshot,
+    CssPageBackground, CssPageBackgroundError,
 };
 
 mod border;
@@ -125,38 +125,61 @@ pub fn build_runtime_render_snapshot(
         validate_runtime_frame(node_id, frame)?;
         let paint_order =
             u32::try_from(boxes.len()).map_err(|_| StyleRenderError::PaintOrderOverflow)?;
+        let is_root_html = styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1;
+        let is_hidden = |style: &ComputedElementStyle| {
+            let visibility = style.properties.get("visibility").map(String::as_str);
+            visibility == Some("hidden")
+                || visibility == Some("collapse")
+                    && (is_root_html
+                        || styles.profile
+                            == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1)
+        };
         if let Some(&owner) = order.text_box_owners.get(&node_id) {
             let rect = CssRect::new(frame.x, frame.y, frame.width, frame.height)
                 .map_err(|_| StyleRenderError::InvalidFrame(node_id))?;
-            boxes.push(
-                RuntimeRenderBox::anonymous_text(node_id, owner, rect, paint_order)
-                    .with_clip(clips.contents(owner))
-                    .with_rounded_clip(clips.rounded_contents(owner)),
-            );
+            let mut item = RuntimeRenderBox::anonymous_text(node_id, owner, rect, paint_order)
+                .with_clip(clips.contents(owner))
+                .with_rounded_clip(clips.rounded_contents(owner));
+            if styles_by_node
+                .get(&owner)
+                .is_some_and(|style| is_hidden(style))
+            {
+                item = item.with_hit_test_clip(nowhere()?);
+            }
+            boxes.push(item);
             continue;
         }
         let style = styles_by_node
             .get(&node_id)
             .ok_or(StyleRenderError::MissingComputedStyle(node_id))?;
-        let visibility = style.properties.get("visibility").map(String::as_str);
+        let owns_text = text_containers.contains(&node_id)
+            || is_root_html
+                && (output.layout.text_layouts.contains_key(&node_id)
+                    || output.layout.text_flow_layouts.contains_key(&node_id));
+        let is_hidden = is_hidden(style);
         if style.properties.get("display").map(String::as_str) == Some("none")
-            || visibility == Some("hidden")
-            || (styles.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
-                && visibility == Some("collapse"))
+            || is_hidden && !(is_root_html && owns_text)
             // 너비나 높이가 0이어도 문단은 상자 밖으로 그려질 수 있다.
             // 소유 상자를 남겨 글자의 그리기 순서와 overflow 잘림을 보존한다.
             || ((frame.width == 0.0 || frame.height == 0.0)
                 && style.box_shadows.is_empty()
                 && style.list_item.is_none()
-                && !text_containers.contains(&node_id)
-                && !(styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-                    && (output.layout.text_layouts.contains_key(&node_id)
-                        || output.layout.text_flow_layouts.contains_key(&node_id))))
+                && !owns_text)
         {
             continue;
         }
         let frame_css_px = CssRect::new(frame.x, frame.y, frame.width, frame.height)
             .map_err(|_| StyleRenderError::InvalidFrame(node_id))?;
+        if is_hidden {
+            // 안에 다시 보이는 글이 있을 수 있어 자리만 남긴다. 아무것도 칠하지 않고 입력도 받지 않는다.
+            let item =
+                RuntimeRenderBox::new(node_id, frame_css_px, RuntimePaint::None, paint_order)
+                    .with_clip(clips.boxes(node_id))
+                    .with_rounded_clip(clips.rounded_boxes(node_id))
+                    .with_hit_test_clip(nowhere()?);
+            boxes.push(item);
+            continue;
+        }
         let paint = style
             .background_paint
             .ok_or(StyleRenderError::MissingBackgroundColor(node_id))?;
@@ -207,6 +230,11 @@ pub fn build_runtime_render_snapshot(
         snapshot = snapshot.with_page_background(background.color_rgba);
     }
     attach_root_frame(snapshot, root, output)
+}
+
+/// 어떤 점도 들어 있지 않은 영역입니다.
+fn nowhere() -> Result<CssClip, StyleRenderError> {
+    Ok(CssClip::unconstrained().with_x(CssAxisClip::new(0.0, 0.0)?))
 }
 
 fn shadow_index(count: usize) -> Result<u32, StyleRenderError> {

@@ -20,7 +20,8 @@ function picture() {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', header),
     chunk('IDAT', deflateSync(Buffer.from(rows.flat()))), chunk('IEND', Buffer.alloc(0))]);
 }
-const source = 'data:image/png;base64,' + picture().toString('base64');
+/** 네 칸의 색이 다른 48×48 그림 */
+export const source = 'data:image/png;base64,' + picture().toString('base64');
 
 const radii = ['16px', '50%', '24px 4px', '40px / 12px', '999px', '0 30px 0 30px'];
 const borders = ['', 'border:4px solid #244878;', 'border:solid #c9507a;border-width:2px 8px 5px 1px;', 'border:6px double #244878;'];

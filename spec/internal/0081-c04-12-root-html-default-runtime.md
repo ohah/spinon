@@ -223,6 +223,23 @@ walk(step);</code></pre>
 - `html`의 `overflow`는 화면에 적용한다. `html`이 `visible`이면 `body`의 값도 화면에 적용하므로 `body`는 내용을 자르지 않는다. 둘 다 `hidden`이면 `body`가 직접 자른다.
 - Grid 컨테이너와 항목의 `hidden`도 같은 방법으로 자른다. `clip`, `scroll`, `auto`는 지원하지 않는 값으로 보고한다. [Chrome과 모바일 비교](evidence/overflow-box-size/README.md)와 [계산 방법](0009-layout-engine.md#넘친-내용과-크기)을 참고한다.
 
+### 숨긴 요소
+
+`visibility:hidden`은 자리를 그대로 두고 요소를 숨긴다. 자손은 `visible`로 다시 보일 수 있다. 자리까지 없애려면 `display:none`이나 `hidden` 속성을 쓴다.
+
+```html
+<section style="visibility:hidden; padding:12px; border:3px solid #244878">
+  <p>숨긴 첫 줄</p>
+  <p style="visibility:visible">다시 보이는 둘째 줄</p>
+</section>
+<p>빈칸을 채우세요: <mark style="visibility:hidden">왼쪽</mark> 길로 갑니다.</p>
+```
+
+- 배경과 테두리, 그림자, 글자, 글자에 긋는 선, 목록의 표시를 그리지 않는다. 숨긴 상자의 `overflow:hidden`은 다시 보이는 자손도 자른다.
+- 숨긴 요소는 입력을 받지 않고 뒤에 있는 요소가 받는다. `collapse`는 `hidden`과 같다.
+
+[문서 26가지의 픽셀과 점 19,656개](evidence/root-html-visibility/README.md)를 Chrome과 비교했다.
+
 ### 그리는 순서와 입력
 
 상자가 겹치면 [CSS 2 부록 E](https://www.w3.org/TR/CSS2/zindex.html#painting-order)의 순서로 그린다. 아래 예제에서 첫 상자를 넘친 글자는 둘째 상자의 주황색 배경 위에 보인다.

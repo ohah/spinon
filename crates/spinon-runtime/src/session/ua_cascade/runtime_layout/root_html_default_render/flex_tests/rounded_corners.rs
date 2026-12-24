@@ -92,7 +92,7 @@ pub(super) fn compare_pixels(reference: &str, count: usize, [flat, largest, aver
             }
         }
         assert!(
-            sum < average * f64::from(count),
+            count == 0 || sum < average * f64::from(count),
             "{label} {}",
             sum / f64::from(count)
         );

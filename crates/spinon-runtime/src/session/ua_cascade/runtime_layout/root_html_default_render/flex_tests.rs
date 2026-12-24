@@ -100,6 +100,8 @@ mod rounded_corners;
 mod shadows;
 #[path = "flex_tests/text_decorations.rs"]
 mod text_decorations;
+#[path = "flex_tests/visibility.rs"]
+mod visibility;
 
 use crate::host::HostDocumentBridge;
 use crate::session::ua_cascade::author_stylesheets::collect_runtime_author_stylesheets;
