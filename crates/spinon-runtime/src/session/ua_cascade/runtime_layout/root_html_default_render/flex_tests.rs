@@ -68,6 +68,8 @@ mod intrinsic_width;
 mod line_breaks;
 #[path = "flex_tests/line_positions.rs"]
 mod line_positions;
+#[path = "flex_tests/lists.rs"]
+mod lists;
 #[path = "flex_tests/nested.rs"]
 mod nested;
 #[path = "flex_tests/overflow_clip.rs"]
@@ -138,6 +140,20 @@ fn scene_for(source: &str) -> spinon_render::RuntimeRenderSnapshot {
 }
 
 fn prepared_html(
+    source: &str,
+    height_css_px: f32,
+) -> (
+    Arc<spinon_core::HostDocumentSnapshot>,
+    spinon_core::HostNodeHandle,
+    spinon_style::ComputedStyleSnapshot,
+    super::Input,
+) {
+    let mut prepared = prepared_html_without_markers(source, height_css_px);
+    prepared.3.layout_markers().unwrap();
+    prepared
+}
+
+fn prepared_html_without_markers(
     source: &str,
     height_css_px: f32,
 ) -> (

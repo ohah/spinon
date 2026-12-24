@@ -270,5 +270,13 @@ pub(super) fn attach(
             })?,
         );
     }
-    root_html_contents::attach(snapshot, root, output, &clips, scene, texts)
+    root_html_contents::attach(
+        snapshot,
+        root,
+        output,
+        &clips,
+        scene,
+        BTreeMap::new(),
+        texts,
+    )
 }

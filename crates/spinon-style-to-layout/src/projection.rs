@@ -506,6 +506,7 @@ pub fn compute_runtime_style_layout_with_root_html_grid_text_profiles(
             paragraph_styles,
             inline_run_styles,
             text_engine,
+            line_struts: &BTreeMap::new(),
             intrinsic_sizes: None,
         },
     )
@@ -516,6 +517,8 @@ pub struct RootHtmlLayoutResources<'a> {
     pub paragraph_styles: &'a BTreeMap<NodeId, ParagraphStyle>,
     pub inline_run_styles: &'a BTreeMap<NodeId, spinon_layout::InlineRunStyle>,
     pub text_engine: &'a TextLayoutEngine,
+    /// 글자가 없어도 한 줄만큼 높이를 두어야 하는 블록과 그 줄의 높이(CSS px)
+    pub line_struts: &'a BTreeMap<NodeId, f32>,
     pub intrinsic_sizes: Option<LayoutIntrinsicSizeSnapshot>,
 }
 
@@ -546,6 +549,7 @@ pub fn compute_root_html_layout_with_resources(
             resources.text_engine,
         )),
         StyleLayoutProjectionOptions {
+            line_struts: Some(resources.line_struts),
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: false,
@@ -635,6 +639,7 @@ pub fn compute_runtime_block_flex_grid_template_area_fit_content_cap_style_layou
         None,
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
+            line_struts: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: false,
@@ -801,6 +806,7 @@ pub fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_overflow_a
         Some(intrinsic_sizes),
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
+            line_struts: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: true,
@@ -853,6 +859,7 @@ fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_text_paragraph
         None,
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
+            line_struts: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: true,
@@ -1046,6 +1053,7 @@ pub fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_text_and_i
         Some(intrinsic_sizes),
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
+            line_struts: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: true,
@@ -1148,6 +1156,7 @@ fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_anonymous_text
             projection_input.text_engine,
         )),
         StyleLayoutProjectionOptions {
+            line_struts: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: true,
@@ -1221,6 +1230,7 @@ pub fn compute_runtime_style_layout_with_intrinsic_size_snapshot_for_c11_4_two_a
         Some(intrinsic_sizes),
         None,
         StyleLayoutProjectionOptions {
+            line_struts: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: false,
@@ -1344,6 +1354,7 @@ fn compute_layout_from_styles_with_grid_options(
         intrinsic_sizes,
         None,
         StyleLayoutProjectionOptions {
+            line_struts: None,
             reject_cascade_diagnostics,
             allow_implicit_named_lines,
             allow_c11_4_anonymous_grid_text_items: false,
@@ -1376,6 +1387,7 @@ fn compute_layout_from_styles_with_text(
         intrinsic_sizes,
         text_profile,
         StyleLayoutProjectionOptions {
+            line_struts: None,
             reject_cascade_diagnostics,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: false,
@@ -1391,8 +1403,34 @@ fn compute_layout_from_styles_with_text(
     )
 }
 
+/// 높이를 내용으로 정하는 블록에 한 줄이 들어갈 자리를 둡니다.
+fn reserve_line(style: &mut LayoutStyle, height: f32) {
+    use spinon_layout::{LayoutBoxSizing, LayoutDimension, LayoutLengthPercentage};
+
+    if style.height != LayoutDimension::Auto || style.max_height != LayoutDimension::Auto {
+        return;
+    }
+    let edges = match style.box_sizing {
+        LayoutBoxSizing::ContentBox => 0.0,
+        LayoutBoxSizing::BorderBox => {
+            let padding = [style.padding.top, style.padding.bottom].map(|edge| match edge {
+                LayoutLengthPercentage::LengthPx(length) => length,
+                _ => 0.0,
+            });
+            style.border.top + style.border.bottom + padding[0] + padding[1]
+        }
+    };
+    let own = match style.min_height {
+        LayoutDimension::Auto => 0.0,
+        LayoutDimension::Fixed(length) => length,
+        _ => return,
+    };
+    style.min_height = LayoutDimension::Fixed(own.max(height + edges));
+}
+
 #[derive(Clone, Copy)]
-struct StyleLayoutProjectionOptions {
+struct StyleLayoutProjectionOptions<'a> {
+    line_struts: Option<&'a BTreeMap<NodeId, f32>>,
     reject_cascade_diagnostics: bool,
     allow_implicit_named_lines: bool,
     allow_c11_4_anonymous_grid_text_items: bool,
@@ -1413,7 +1451,7 @@ fn compute_layout_from_styles_with_text_and_grid_options(
     viewport: CssViewport,
     intrinsic_sizes: Option<LayoutIntrinsicSizeSnapshot>,
     text_profile: Option<TextProjectionProfile<'_>>,
-    options: StyleLayoutProjectionOptions,
+    options: StyleLayoutProjectionOptions<'_>,
 ) -> Result<StyleLayoutOutput, StyleLayoutError> {
     assert_matching_revision(snapshot, &computed_styles, computed_styles.profile)?;
     if computed_styles.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
@@ -1559,6 +1597,11 @@ fn compute_layout_from_styles_with_text_and_grid_options(
             paragraphs,
         },
     )?;
+    for (node, height) in options.line_struts.into_iter().flatten() {
+        if let Some(style) = projected.styles.get_mut(node) {
+            reserve_line(style, *height);
+        }
+    }
     let styles = projected.styles;
     let positioning = projected.positioning;
     let grid_containers = projected.grid_containers;

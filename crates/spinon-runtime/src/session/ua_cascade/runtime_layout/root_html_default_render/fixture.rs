@@ -110,6 +110,9 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare_text_owners(
         decorations: BTreeMap::new(),
         engine: engine.clone(),
         style_colors,
+        marker_sources: BTreeMap::new(),
+        markers: BTreeMap::new(),
+        line_struts: BTreeMap::new(),
         node_handles,
         device_scale_factor: styles.viewport.device_scale_factor,
     })

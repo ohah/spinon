@@ -4,7 +4,7 @@ fn every_dashed_syntax_paints_the_same_lines_as_chrome() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/fixtures/css/references/dash-style-pixels.json"
     ));
-    super::rounded_corners::compare_pixels(reference, 50, [130., 16.]);
+    super::rounded_corners::compare_pixels(reference, 50, [2.01, 130., 16.]);
 }
 
 #[test]

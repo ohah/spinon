@@ -147,6 +147,7 @@ pub fn build_runtime_render_snapshot(
             // 소유 상자를 남겨 글자의 그리기 순서와 overflow 잘림을 보존한다.
             || ((frame.width == 0.0 || frame.height == 0.0)
                 && style.box_shadows.is_empty()
+                && style.list_item.is_none()
                 && !text_containers.contains(&node_id)
                 && !(styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                     && (output.layout.text_layouts.contains_key(&node_id)

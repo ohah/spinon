@@ -214,6 +214,13 @@ pub(super) fn computed_element_output(
             computed_aspect_ratio_serialization(computed),
         );
     }
+    // 목록 항목은 표시를 빼면 블록과 똑같이 배치한다.
+    let list_item = (profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
+        .then(|| runtime_paint::computed_list_item(computed))
+        .flatten();
+    if list_item.is_some() {
+        computed_properties.insert("display".to_owned(), "block".to_owned());
+    }
     let layout_suppressed = ancestor_hidden
         || computed_properties
             .get("display")
@@ -330,6 +337,7 @@ pub(super) fn computed_element_output(
         grid_item_placement,
         layout_border,
         layout_border_paint,
+        list_item,
         box_shadows: match profile {
             ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
                 runtime_paint::computed_box_shadows(computed, node_id)?

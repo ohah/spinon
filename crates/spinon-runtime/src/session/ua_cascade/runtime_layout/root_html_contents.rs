@@ -9,7 +9,7 @@ use super::{RuntimeLayoutFailure, layout_failure};
 
 /// 글자를 장면에 넣고 상자, 이미지와 함께 Chrome과 같은 단계로 그리게 합니다.
 ///
-/// `texts`의 키는 글자가 놓인 요소이거나, 블록과 섞인 글자의 첫 텍스트 노드나 `br`입니다.
+/// `markers`는 목록 항목의 표시이며 항목의 내용보다 먼저 그립니다. `texts`의 키는 글자가 놓인 요소이거나, 블록과 섞인 글자의 첫 텍스트 노드나 `br`입니다.
 /// 이미지는 `scene`에 미리 들어 있어야 합니다.
 pub(super) fn attach(
     snapshot: &HostDocumentSnapshot,
@@ -17,6 +17,7 @@ pub(super) fn attach(
     output: &StyleLayoutOutput,
     clips: &RootHtmlOverflowClips,
     scene: RuntimeRenderSnapshot,
+    mut markers: BTreeMap<NodeId, RuntimeRenderText>,
     mut texts: BTreeMap<NodeId, RuntimeRenderText>,
 ) -> Result<RuntimeRenderSnapshot, RuntimeLayoutFailure> {
     let failure = |error: String| layout_failure("root_html_paint_failed", None, Some(error));
@@ -48,7 +49,10 @@ pub(super) fn attach(
                 if let Some(&index) = images.get(&node) {
                     commands.push(RuntimePaintCommand::DrawImage { index });
                 }
-                if let Some(text) = texts.remove(&node) {
+                for text in [markers.remove(&node), texts.remove(&node)]
+                    .into_iter()
+                    .flatten()
+                {
                     commands.push(RuntimePaintCommand::DrawText {
                         index: ordered.len(),
                     });
@@ -57,7 +61,7 @@ pub(super) fn attach(
             }
         }
     }
-    if let Some(node) = texts.keys().next() {
+    if let Some(node) = markers.keys().chain(texts.keys()).next() {
         return Err(layout_failure(
             "root_html_text_paint_step_missing",
             Some(node.get()),

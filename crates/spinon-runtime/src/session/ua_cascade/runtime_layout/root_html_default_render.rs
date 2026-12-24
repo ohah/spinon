@@ -13,6 +13,8 @@ use spinon_style::ComputedStyleSnapshot;
 
 use super::{RuntimeLayoutFailure, layout_failure, root_html_contents};
 
+#[path = "root_html_default_render/counters.rs"]
+mod counters;
 #[path = "root_html_default_render/decorations.rs"]
 mod decorations;
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -25,6 +27,8 @@ mod flex_tests;
 mod images;
 #[path = "root_html_default_render/inline_paint.rs"]
 mod inline_paint;
+#[path = "root_html_default_render/markers.rs"]
+mod markers;
 #[path = "root_html_default_render/style.rs"]
 mod style;
 #[path = "root_html_default_render/tree.rs"]
@@ -50,11 +54,25 @@ pub(super) struct Input {
     decorations: BTreeMap<NodeId, decorations::Decoration>,
     pub(super) engine: TextLayoutEngine,
     style_colors: BTreeMap<NodeId, RuntimeSrgbColor>,
+    marker_sources: BTreeMap<NodeId, markers::Source>,
+    markers: BTreeMap<NodeId, markers::Marker>,
+    line_struts: BTreeMap<NodeId, f32>,
     node_handles: BTreeMap<NodeId, HostNodeHandle>,
     device_scale_factor: f32,
 }
 
 impl Input {
+    /// 목록의 표시를 조판합니다. 글꼴과 문단의 스타일을 정한 뒤 배치하기 전에 불러야 합니다.
+    pub(super) fn layout_markers(&mut self) -> Result<(), RuntimeLayoutFailure> {
+        self.markers = markers::layout(
+            &self.marker_sources,
+            &self.paragraph_styles,
+            &mut self.engine,
+        )?;
+        self.line_struts = markers::line_struts(&self.markers);
+        Ok(())
+    }
+
     pub(super) fn resources(
         &self,
     ) -> Result<
@@ -70,6 +88,7 @@ impl Input {
             paragraph_styles: &self.paragraph_styles,
             inline_run_styles: &self.inline_run_styles,
             text_engine: &self.engine,
+            line_struts: &self.line_struts,
             intrinsic_sizes,
         })
     }
@@ -198,6 +217,13 @@ pub(super) fn prepare(
         }
     }
 
+    let marker_sources = markers::sources(
+        snapshot,
+        root,
+        &style_by_node,
+        &node_handles,
+        &visible_elements,
+    )?;
     Ok(Input {
         images,
         paragraph_styles,
@@ -205,6 +231,9 @@ pub(super) fn prepare(
         inline_paints,
         decorations,
         engine: TextLayoutEngine::new_for_runtime(),
+        marker_sources,
+        markers: BTreeMap::new(),
+        line_struts: BTreeMap::new(),
         style_colors,
         node_handles,
         device_scale_factor: styles.viewport.device_scale_factor,
@@ -432,7 +461,8 @@ pub(super) fn attach(
     if let Some(images) = &input.images {
         scene = images.attach(snapshot, output, scene)?;
     }
-    root_html_contents::attach(snapshot, root, output, &clips, scene, texts)
+    let markers = markers::render(snapshot, input, &output.layout, &clips, expected_key)?;
+    root_html_contents::attach(snapshot, root, output, &clips, scene, markers, texts)
 }
 
 /// 문단의 글자에 긋는 선을 화면의 픽셀에 맞춰 구합니다.

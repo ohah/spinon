@@ -590,12 +590,10 @@ where
     }
     let root_html_default_render_input =
         if profile == super::calculation::RuntimeCalculationProfile::RootHtmlDefaultRender {
-            Some(root_html_default_render::prepare(
-                &request.snapshot,
-                root,
-                &styles,
-                images,
-            )?)
+            let mut input =
+                root_html_default_render::prepare(&request.snapshot, root, &styles, images)?;
+            input.layout_markers()?;
+            Some(input)
         } else {
             None
         };

@@ -105,6 +105,10 @@ pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "border-end-end-radius",
     "border-end-start-radius",
     "box-shadow",
+    "list-style",
+    "list-style-type",
+    "list-style-position",
+    "list-style-image",
     "background-color",
     "color",
     "color-scheme",
@@ -944,6 +948,35 @@ pub(super) fn computed_corner_radii(
         computed.clone_border_bottom_left_radius(),
     ]);
     (!radii.is_zero()).then_some(radii)
+}
+
+/// 기본 HTML에서 `display:list-item`인 블록의 표시입니다.
+pub(super) fn computed_list_item(computed: &ComputedValues) -> Option<crate::ComputedListItem> {
+    use style::counter_style::CounterStyle;
+    use style::values::specified::box_::{DisplayInside, DisplayOutside};
+
+    let display = computed.clone_display();
+    if !display.is_list_item()
+        || display.outside() != DisplayOutside::Block
+        || display.inside() != DisplayInside::Flow
+    {
+        return None;
+    }
+    let marker = match computed.clone_list_style_type().0 {
+        CounterStyle::None => crate::ComputedListMarker::None,
+        CounterStyle::Name(name) => crate::ComputedListMarker::Named(name.0.to_string()),
+        CounterStyle::String(text) => crate::ComputedListMarker::Text(text.0.to_string()),
+        CounterStyle::Symbols { .. } => crate::ComputedListMarker::Symbols,
+    };
+    Some(crate::ComputedListItem {
+        marker,
+        is_inside: computed.clone_list_style_position()
+            == style::computed_values::list_style_position::T::Inside,
+        has_image: !matches!(
+            computed.clone_list_style_image(),
+            style::values::computed::Image::None
+        ),
+    })
 }
 
 /// 기본 HTML 상자의 그림자입니다. 위에 있는 것부터 놓습니다.

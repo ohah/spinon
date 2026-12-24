@@ -30,7 +30,7 @@ const lists = markerLists();
 const markers = measureMarkers(lists);
 const font = '@font-face{font-family:Ahem;src:url(data:font/ttf;base64,' + read('tests/fixtures/resources/c15/Ahem.ttf').toString('base64') + ')}';
 const { agent, results } = measureBoxPixels(listCards, cell, font + styleSheet);
-const text = '{"agent":' + JSON.stringify(agent) + ',"lists":[\n' + lists.map((html, i) => '  ' + JSON.stringify({ html, markers: markers[i] })).join(',\n') + '\n]}\n';
+const text = '{"agent":' + JSON.stringify(agent) + ',"cases":[\n' + lists.map((html, i) => '  ' + JSON.stringify({ html, markers: markers[i] })).join(',\n') + '\n]}\n';
 const pixels = '{"agent":' + JSON.stringify(agent) + ',"cell":' + JSON.stringify(cell) + ',"style":' + JSON.stringify(styleSheet) + ',"cases":[\n'
   + listCards.map((html, i) => '  ' + JSON.stringify({ html, pixels: results[i] })).join(',\n') + '\n]}\n';
 const [capture] = process.argv.slice(2);

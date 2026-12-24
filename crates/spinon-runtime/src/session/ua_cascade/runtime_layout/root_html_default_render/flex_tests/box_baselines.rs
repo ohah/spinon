@@ -116,7 +116,12 @@ pub(super) fn compare_states(
         let (doc, input, rendered) = render(html);
         // 블록 자식을 사이에 둔 상자에는 문단이 여러 개 있다.
         let mut glyphs = BTreeMap::<NodeId, Vec<f32>>::new();
+        // 목록의 표시는 항목의 글보다 먼저 그린다. Chrome에서 잰 기준선에는 표시가 없다.
+        let mut markers: BTreeSet<NodeId> = input.markers.keys().copied().collect();
         for text in rendered.texts() {
+            if markers.remove(&text.node_id()) {
+                continue;
+            }
             let top = text.origin_y_css_px();
             let baselines = text.glyphs().iter();
             let baselines = baselines.map(|glyph| top + glyph.baseline_y_px() as f32);

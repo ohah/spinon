@@ -238,7 +238,7 @@ pub(super) fn project_styles(
     tree: &HostDocumentSnapshot,
     root: HostNodeHandle,
     snapshot: &ComputedStyleSnapshot,
-    options: super::StyleLayoutProjectionOptions,
+    options: super::StyleLayoutProjectionOptions<'_>,
     intrinsic_sizes: Option<&spinon_layout::LayoutIntrinsicSizeSnapshot>,
 ) -> Result<ProjectedStyles, StyleLayoutError> {
     let content_box_ratio_node = options.content_box_ratio_node.or_else(|| {

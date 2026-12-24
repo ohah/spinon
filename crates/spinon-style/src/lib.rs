@@ -20,6 +20,7 @@ mod c11_4_word_break_css;
 mod computed_box_shadow;
 mod computed_corner_radii;
 mod computed_css_color;
+mod computed_list_item;
 mod computed_object_position;
 mod container_relative_units;
 mod font_relative_units;
@@ -32,6 +33,7 @@ mod wcag_contrast;
 pub use computed_box_shadow::ComputedBoxShadow;
 pub use computed_corner_radii::ComputedCornerRadii;
 pub use computed_css_color::{ComputedCssColor, ComputedCssColorSpace};
+pub use computed_list_item::{ComputedListItem, ComputedListMarker};
 pub use computed_object_position::ComputedObjectPosition;
 pub use opaque_css_srgb::{ComputedBackgroundPaint, ComputedSrgbColor, OpaqueCssSrgb};
 pub use stylesheet_registry::{

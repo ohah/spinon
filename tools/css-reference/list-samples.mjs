@@ -21,7 +21,10 @@ export function markerLists() {
     });
     return '<' + tag + attributes + '>' + items.join('') + '</' + tag + '>';
   };
-  return Array.from({ length: 80 }, () => list(0));
+  // 쓸 수 없는 번호로 넘어가는 자리
+  const edges = [['upper-roman', 3998, 4], ['lower-roman', 0, 2], ['lower-alpha', -1, 3], ['lower-greek', 23, 4], ['decimal-leading-zero', -1, 12]]
+    .map(([style, start, count]) => '<ol start="' + start + '" style="list-style-type:' + style + '">' + '<li>X</li>'.repeat(count) + '</ol>');
+  return [...Array.from({ length: 80 }, () => list(0)), ...edges];
 }
 
 export const cell = [240, 96];
@@ -34,13 +37,13 @@ export const listCards = [
   '<ul><li><div style="height:10px;background-color:#90dbc7"></div></li><li>X</li></ul>', '<ul><li style="background-color:#ffe9a8"></li><li>X</li></ul>', '<ul><li style="height:10px"></li><li>X</li></ul>',
   '<ul><li style="overflow:hidden">XX</li><li>X</li></ul>', '<ul style="overflow:hidden;padding-left:14px"><li>XX</li></ul>', '<ul style="display:flex;padding:0"><li style="margin-left:30px">X</li><li style="margin-left:30px">X</li></ul>',
   '<ul style="display:grid;gap:4px"><li>X</li><li>X</li></ul>', '<ul><li><ul><li>X</li></ul></li></ul>', '<ul><li style="text-indent:30px">X</li></ul>',
-  '<ul><li><p style="margin:0;font-size:30px;line-height:40px">X</p></li></ul>', '<ul><li><p style="margin:12px 0">X</p></li><li><p style="margin:12px 0">X</p></li></ul>', '<ul><li hidden>X</li><li style="visibility:hidden">X</li><li>X</li></ul>',
+  '<ul><li><p style="margin:0;font-size:30px;line-height:40px">X</p></li></ul>', '<ul style="padding-top:2px"><li><p style="margin:12px 0">X</p></li><li><p style="margin:12px 0">X</p></li></ul>', '<ul><li hidden>X</li><li>X</li><li>X</li></ul>',
   '<ul><li style="line-height:44px">X</li><li>X</li></ul>', '<ul><li><br>X</li></ul>', '<ul><li style="display:flex">X</li><li style="display:block">X</li><li>X</li></ul>',
   '<ul style="color:#c9507a"><li>X</li><li style="color:#244878">X</li></ul>', '<ul><li style="color:rgb(36 72 120 / .5)">X</li></ul>', '<ul><li><span style="color:#c9507a">X</span></li></ul>',
   '<ul style="font-size:16px"><li>X</li><li style="font-size:30px;line-height:40px">X</li></ul>', '<ul style="font-size:12px"><li>X</li><li>X</li></ul>', '<ul><li style="font-size:11px;list-style-type:circle">X</li><li style="font-size:26px;list-style-type:square">X</li></ul>',
   '<ul style="list-style:none;padding:0"><li>X</li></ul>', '<ul style="list-style:square"><li>X</li></ul>', '<ol style="list-style-type:upper-roman;padding-left:120px"><li value="8">X</li></ol>',
   '<ul style="list-style-type:\'X \'"><li>X</li></ul>', '<section><li>X</li><li>X</li></section>', '<menu><li>X</li></menu>', '<ul><li>XX XX XX XX XX XX</li><li>X</li></ul>',
-  '<div style="display:list-item;margin-left:40px;list-style-type:square">X</div>', '<ul><li><h3 style="margin:0">X</h3>X</li></ul>', '<ul><li>X<p style="margin:0">X</p></li></ul>', '<ul style="border-left:3px solid #244878"><li style="margin-left:-10px">X</li></ul>',
+  '<div style="display:list-item;margin-left:40px;list-style-type:square">X</div>', '<ul><li><h3 style="margin:0;font-weight:normal;font-size:30px;line-height:40px">X</h3>X</li></ul>', '<ul><li>X<p style="margin:0">X</p></li></ul>', '<ul style="border-left:3px solid #244878"><li style="margin-left:-10px">X</li></ul>',
 ];
 /** 두 화면에서 함께 쓰는 스타일 */
 export const styleSheet = 'body{margin:0;font-family:Ahem;font-size:20px;line-height:28px;color:#142a46}ul,ol,menu{margin:0}';

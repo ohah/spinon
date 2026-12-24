@@ -316,6 +316,7 @@ fn style(
         layout_border,
         layout_border_paint: None,
         corner_radii: None,
+        list_item: None,
         box_shadows: Vec::new(),
         layout_math_values: BTreeMap::new(),
         background_color: None,

@@ -53,6 +53,26 @@ walk(step);</code></pre>
 
 [요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
 
+### 목록
+
+`ul`, `ol`, `menu`의 `li`에 점이나 번호를 붙인다. 표시는 항목의 테두리 상자 바깥에 놓이고 항목의 첫 줄에 맞춘다.
+
+```html
+<ol start="3" type="a">
+  <li>호수 입구에서 만납니다</li>
+  <li>다리를 건넙니다<ul><li>난간을 잡습니다</li></ul></li>
+  <li value="9">쉬어 갑니다</li>
+</ol>
+```
+
+- `list-style-type`에 `disc`, `circle`, `square`, `none`, `decimal`, `decimal-leading-zero`, `lower-alpha`, `upper-alpha`, `lower-latin`, `upper-latin`, `lower-roman`, `upper-roman`, `lower-greek`와 따옴표로 묶은 글을 쓴다. 점 목록은 깊이에 따라 `disc`, `circle`, `square`가 된다.
+- 번호는 가장 가까운 목록에서 센다. `start`, `reversed`, `value`, `type`을 받는다. 화면에 없는 항목과 `display`를 `block`으로 바꾼 `li`는 세지 않는다. 글자나 로마 숫자로 쓸 수 없는 번호는 십진수로 쓴다.
+- 안쪽 여백과 `text-align`은 표시를 움직이지 않는다. 글이 오른쪽에서 왼쪽으로 흐르면 표시가 오른쪽에 놓인다. 내용이 없는 항목도 한 줄만큼 높다.
+- 표시는 항목의 글자색을 쓰고, 누르면 항목이 입력을 받는다.
+- `list-style-position:inside`, `list-style-image`, `symbols()`와 다른 번호 이름을 쓰면 새 장면을 게시하지 않는다.
+
+[목록 85개의 표시 775개와 그림 44가지](evidence/root-html-lists/README.md)를 Chrome과 비교하고 남은 차이를 정리했다.
+
 ### 인라인 요소의 배경과 테두리
 
 문장 안의 요소에 배경과 테두리, 여백을 지정하면 글자를 감싸는 상자를 그린다. 요소가 여러 줄에 걸치면 줄마다 상자를 그리고, 여백과 세로 테두리는 요소가 시작하는 곳과 끝나는 곳에만 둔다. `mark`는 노란 배경에 검은 글자다.
