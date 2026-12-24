@@ -6,6 +6,7 @@
 
 use spinon_core::NodeId;
 use style::{
+    logical_geometry::WritingMode,
     properties::{
         ComputedValues, LonghandId, PropertyDeclaration, PropertyDeclarationBlock,
         PropertyDeclarationId,
@@ -21,8 +22,8 @@ use crate::{
 };
 
 /// 짝이 되는 속성이 초기값이면 어떤 값이든 화면을 바꾸지 않는 속성입니다. 짝이 되는 속성은
-/// `outline-style`, `background-image`, `transform`, `animation-name`과 `transition`의 두 시간입니다. 이
-/// 속성에 다른 값을 쓰면 그 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다.
+/// `outline-style`, `background-image`, `transform`, `position`, `animation-name`과 `transition`의 두
+/// 시간입니다. 이 속성에 다른 값을 쓰면 그 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다.
 const NO_EFFECT_ALONE: &[&str] = &[
     "outline-color",
     "outline-width",
@@ -34,6 +35,10 @@ const NO_EFFECT_ALONE: &[&str] = &[
     "background-repeat",
     "background-size",
     "transform-origin",
+    "top",
+    "right",
+    "bottom",
+    "left",
     "animation-composition",
     "animation-delay",
     "animation-direction",
@@ -47,13 +52,6 @@ const NO_EFFECT_ALONE: &[&str] = &[
     "transition-property",
     "transition-timing-function",
 ];
-
-/// 지원하는 속성은 아니지만 초기값이면 받을 수 있는 선언인지 확인합니다.
-///
-/// 논리 속성은 이미 지원하는 물리 속성의 값을 바꾸므로 따로 다룹니다.
-pub(crate) fn may_be_initial(declaration: &PropertyDeclaration) -> bool {
-    matches!(declaration.id(), PropertyDeclarationId::Longhand(id) if !id.is_logical())
-}
 
 /// 계산한 값이 초기값이어야 하는 속성과 그 초기값입니다.
 pub(super) struct InitialOnly(Vec<(LonghandId, String)>);
@@ -101,10 +99,11 @@ impl InitialOnly {
         let PropertyDeclarationId::Longhand(id) = declaration.id() else {
             return;
         };
+        // 논리 속성은 글의 방향에 따라 물리 속성의 값을 정한다. 이름이 같은 쪽인지는 여기서 중요하지 않다.
+        let id = id.to_physical(WritingMode::horizontal_tb());
         // `unset`과 `inherit`는 초기값인 부모와 자신의 값을 그대로 쓴다.
         if allowed.contains(&id.name())
             || NO_EFFECT_ALONE.contains(&id.name())
-            || !may_be_initial(declaration)
             || declaration.get_css_wide_keyword().is_some()
             || self.0.iter().any(|(known, _)| *known == id)
         {

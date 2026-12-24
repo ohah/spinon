@@ -1,5 +1,5 @@
 use spinon_core::{NodeId, StyleRevision};
-use style::properties::{ComputedValues, LonghandId, PropertyDeclarationId};
+use style::properties::{ComputedValues, LonghandId};
 use style::values::specified::border::BorderStyle;
 use style_traits::ToCss;
 
@@ -1135,16 +1135,6 @@ pub fn first_unsupported_runtime_root_html_block_paint_inline_property(
 ) -> Option<(NodeId, String)> {
     super::runtime_layout::first_unsupported_inline_property(view, |property| {
         RUNTIME_ROOT_HTML_BLOCK_PAINT_AUTHOR_PROPERTIES.contains(&property)
-    })
-}
-
-pub fn first_unsupported_runtime_root_html_text_paint_inline_property(
-    view: &StyloDocumentView,
-) -> Option<(NodeId, String)> {
-    super::runtime_layout::first_unsupported_inline_declaration(view, |declaration, property| {
-        RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES.contains(&property)
-            || matches!(declaration.id(), PropertyDeclarationId::Custom(_))
-            || super::initial_only::may_be_initial(declaration)
     })
 }
 

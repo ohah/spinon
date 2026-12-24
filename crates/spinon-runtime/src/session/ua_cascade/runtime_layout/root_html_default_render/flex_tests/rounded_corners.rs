@@ -52,6 +52,27 @@ pub(super) fn compare_pixels(reference: &str, count: usize, [flat, largest, aver
     let [width, height] = [0, 1].map(|index| reference["cell"][index].as_i64().unwrap() as i32);
     let cases = reference["cases"].as_array().unwrap();
     assert_eq!(cases.len(), count);
+    let style = reference["style"].as_str().unwrap();
+    let scale = reference["scale"].as_f64().unwrap_or(1.);
+    // 문서가 길면 f32 좌표의 오차가 반 픽셀에 놓인 변을 옮길 수 있다.
+    for cases in cases.chunks(if scale == 1. { cases.len() } else { 20 }) {
+        compare_page(
+            cases,
+            style,
+            [width, height],
+            scale,
+            [flat, largest, average],
+        );
+    }
+}
+
+fn compare_page(
+    cases: &[Value],
+    style: &str,
+    [width, height]: [i32; 2],
+    scale: f64,
+    [flat, largest, average]: [f64; 3],
+) {
     let cells: String = cases
         .iter()
         .map(|case| {
@@ -61,11 +82,9 @@ pub(super) fn compare_pixels(reference: &str, count: usize, [flat, largest, aver
             )
         })
         .collect();
-    let style = reference["style"].as_str().unwrap();
     let html = format!(
         r#"<!doctype html><html><head><style>{style}</style></head><body>{cells}<main id="app">Spinon 루트 HTML</main></body></html>"#
     );
-    let scale = reference["scale"].as_f64().unwrap_or(1.);
     let page = (height * cases.len() as i32 + 100) as f32;
     let scene = super::scene_on(&html, super::screen(page, scale as f32));
     let [width, height] = [width, height].map(|side| {

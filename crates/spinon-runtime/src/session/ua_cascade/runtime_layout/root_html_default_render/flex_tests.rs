@@ -72,6 +72,8 @@ mod line_breaks;
 mod line_positions;
 #[path = "flex_tests/lists.rs"]
 mod lists;
+#[path = "flex_tests/logical_properties.rs"]
+mod logical_properties;
 #[path = "flex_tests/nested.rs"]
 mod nested;
 #[path = "flex_tests/overflow_clip.rs"]

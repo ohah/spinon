@@ -53,6 +53,22 @@ walk(step);</code></pre>
 
 [요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
 
+### 글의 방향을 따르는 크기와 여백
+
+`margin-inline`과 `padding-block`, `border-inline-start`, `inline-size`처럼 글이 시작하는 쪽과 끝나는 쪽으로 크기와 여백, 테두리를 정한다. 줄임 속성과 최소·최대 크기도 받는다.
+
+```html
+<section dir="rtl">
+  <article style="max-inline-size:200px; padding-inline:14px 10px; border-inline-start:5px solid #244878">호수에서 만나요.</article>
+  <article style="max-inline-size:200px; margin-inline-start:auto">네, 곧 갈게요.</article>
+</section>
+```
+
+- 방향은 요소 자신의 `direction`으로 정한다. 물리 속성과 함께 쓰면 나중에 쓴 선언이 이긴다.
+- `position`을 지원하지 않으므로 `inset-inline`과 `top`은 받고 무시한다. Chrome에서도 `position:static`이면 결과가 같다.
+
+[상자 180개의 픽셀](evidence/root-html-logical-properties/README.md)을 배율 1과 2.625에서 Chrome과 비교했다.
+
 ### 줄임 속성과 초기값
 
 `font`와 `background`는 쓰지 않은 하위 속성까지 초기값으로 되돌린다. 지원하지 않는 속성도 초기값으로만 쓰면 화면을 바꾸지 않으므로 받는다. 스타일시트와 `style` 속성에 같은 규칙을 쓴다.
@@ -66,8 +82,7 @@ walk(step);</code></pre>
 ```
 
 - 값이 초기값인지는 스타일을 계산한 뒤에 확인한다. 초기값이 아니면 `unsupported_computed_value`와 함께 요소의 번호와 `opacity: 0.5` 같은 속성과 값을 알려 준다. 그리지 않는 `display:none` 요소는 확인하지 않는다.
-- `content`가 있는 `::before`와 `::after`, `::marker`, `::first-letter`는 거부한다. `margin-inline` 같은 논리 속성도 아직 받지 않는다.
-- `text-transform`은 `none`, `uppercase`, `lowercase`, `capitalize`를 받는다. 요소마다 다르게 쓸 수 있고 화면에 그리는 글자만 바뀐다. 목록의 표시와 버튼은 바깥의 값을 이어받지 않는다. 문서의 언어에 따라 달라지는 규칙은 적용하지 않는다.
+- `content`가 있는 `::before`와 `::after`, `::marker`, `::first-letter`는 거부한다.- `text-transform`은 `none`, `uppercase`, `lowercase`, `capitalize`를 받는다. 요소마다 다르게 쓸 수 있고 화면에 그리는 글자만 바뀐다. 목록의 표시와 버튼은 바깥의 값을 이어받지 않는다. 문서의 언어에 따라 달라지는 규칙은 적용하지 않는다.
 
 [문단 834개](evidence/root-html-font-shorthand/README.md)의 글을 Chrome과 비교했고, 선언 30묶음을 받거나 거부하는지 확인했다.
 

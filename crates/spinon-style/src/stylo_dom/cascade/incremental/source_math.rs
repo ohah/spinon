@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use style::{
+    logical_geometry::WritingMode,
     properties::{LonghandId, PropertyDeclaration, PropertyDeclarationId},
     rule_tree::StrongRuleNode,
     shared_lock::StylesheetGuards,
@@ -16,6 +17,7 @@ use super::{super::ComputedCssMath, dimensions::computed_math};
 pub(super) fn winning_layout_math_values(
     rules: &StrongRuleNode,
     guards: &StylesheetGuards<'_>,
+    writing_mode: WritingMode,
 ) -> BTreeMap<String, ComputedCssMath> {
     let mut seen = BTreeSet::<&'static str>::new();
     let mut output = BTreeMap::new();
@@ -35,13 +37,14 @@ pub(super) fn winning_layout_math_values(
             if node.cascade_level().is_important() != importance.important() {
                 continue;
             }
-            let Some(property) = layout_property(declaration) else {
+            let declaration = declaration.to_physical(writing_mode);
+            let Some(property) = layout_property(&declaration) else {
                 continue;
             };
             if !seen.insert(property) {
                 continue;
             }
-            if let Some(value) = specified_math(declaration) {
+            if let Some(value) = specified_math(&declaration) {
                 output.insert(property.to_owned(), value);
             }
         }

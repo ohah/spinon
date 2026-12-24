@@ -473,13 +473,10 @@ where
         super::calculation::RuntimeCalculationProfile::RootHtmlBlockPaint => {
             spinon_style::first_unsupported_runtime_root_html_block_paint_inline_property(&view)
         }
-        super::calculation::RuntimeCalculationProfile::RootHtmlDefaultRender => {
-            spinon_style::first_unsupported_runtime_root_html_text_paint_inline_property(&view)
-        }
+        // 지원하지 않는 값은 스타일을 계산하면서 거부했다.
+        super::calculation::RuntimeCalculationProfile::RootHtmlDefaultRender => None,
         #[cfg(feature = "c04-12-root-html-text-paint-fixture-test")]
-        super::calculation::RuntimeCalculationProfile::RootHtmlTextPaint => {
-            spinon_style::first_unsupported_runtime_root_html_text_paint_inline_property(&view)
-        }
+        super::calculation::RuntimeCalculationProfile::RootHtmlTextPaint => None,
         super::calculation::RuntimeCalculationProfile::BlockImage => {
             spinon_style::first_unsupported_runtime_block_image_inline_property(&view)
         }

@@ -1,7 +1,6 @@
 use super::super::{
     CssViewport, compute_runtime_root_html_text_paint_cascade_with_stylesheets,
     first_unsupported_runtime_root_html_block_paint_inline_property,
-    first_unsupported_runtime_root_html_text_paint_inline_property,
 };
 use super::view_for_inline_style;
 use crate::{ComputedAspectRatioSizingBox, ComputedStyleProfile};
@@ -11,10 +10,6 @@ fn aspect_ratio_is_typed_only_for_the_root_html_text_profile() {
     let (view, node) =
         view_for_inline_style("display:block;width:60px;height:auto;aspect-ratio:2 / 1");
 
-    assert_eq!(
-        first_unsupported_runtime_root_html_text_paint_inline_property(&view),
-        None
-    );
     assert_eq!(
         first_unsupported_runtime_root_html_block_paint_inline_property(&view),
         Some((node, "aspect-ratio".to_owned()))
@@ -60,11 +55,6 @@ fn positive_numeric_aspect_ratio_values_keep_their_typed_ratio_in_the_default_pr
     for (css_ratio, serialized, expected_ratio) in cases {
         let inline_style = format!("display:block;width:60px;height:auto;aspect-ratio:{css_ratio}");
         let (view, node) = view_for_inline_style(&inline_style);
-        assert_eq!(
-            first_unsupported_runtime_root_html_text_paint_inline_property(&view),
-            None,
-            "default text profile should admit {css_ratio}"
-        );
         assert_eq!(
             first_unsupported_runtime_root_html_block_paint_inline_property(&view),
             Some((node, "aspect-ratio".to_owned())),

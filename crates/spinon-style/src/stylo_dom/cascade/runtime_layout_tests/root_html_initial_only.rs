@@ -1,8 +1,5 @@
-use spinon_core::NodeId;
-
 use super::super::{
     CssCascadeError, CssViewport, compute_runtime_root_html_text_paint_cascade_with_stylesheets,
-    first_unsupported_runtime_root_html_text_paint_inline_property,
 };
 use super::view_for_inline_style;
 use crate::{CssOrigin, StylesheetSource};
@@ -17,10 +14,6 @@ fn rejected(css: &str) -> [Option<(&'static str, String)>; 2] {
     };
     [("", vec![sheet]), (css, Vec::new())].map(|(inline, sheets)| {
         let (view, node) = view_for_inline_style(inline);
-        assert_eq!(
-            first_unsupported_runtime_root_html_text_paint_inline_property(&view),
-            None
-        );
         let styles = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
             &view,
             &sheets,
@@ -65,6 +58,8 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         "outline: var(--missing, none)",
         // 숨긴 요소는 그리지 않는다.
         "display: none; opacity: .5",
+        "all: unset; display: block",
+        "top: 4px; inset: 0",
     ] {
         assert_eq!(rejected(css), [None, None], "{css}");
     }
@@ -128,12 +123,81 @@ fn media_rules_are_checked_only_while_they_apply() {
 }
 
 #[test]
-fn logical_properties_are_still_rejected_before_the_cascade() {
-    let (view, node): (_, NodeId) = view_for_inline_style("margin-inline-start: 4px");
-    assert_eq!(
-        first_unsupported_runtime_root_html_text_paint_inline_property(&view),
-        Some((node, "margin-inline-start".to_owned()))
-    );
+fn logical_properties_set_the_physical_side_of_the_writing_direction() {
+    let computed = |css: &str| {
+        let (view, node) = view_for_inline_style(css);
+        let styles = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+            &view,
+            &[],
+            CssViewport::C04_FIXTURE,
+            Default::default(),
+        )
+        .unwrap();
+        let mut elements = styles.elements.iter();
+        elements
+            .find(|element| element.node_id == node)
+            .unwrap()
+            .clone()
+    };
+    for (logical, left_to_right, right_to_left) in [
+        (
+            "margin-inline-start: 4px",
+            "margin-left: 4px",
+            "margin-right: 4px",
+        ),
+        (
+            "padding-inline: 1px 5%",
+            "padding: 0 5% 0 1px",
+            "padding: 0 1px 0 5%",
+        ),
+        (
+            "margin-block: 3px calc(1px + 2%)",
+            "margin: 3px 0 calc(1px + 2%)",
+            "margin: 3px 0 calc(1px + 2%)",
+        ),
+        (
+            "inline-size: calc(50% - 3px); max-block-size: 9px",
+            "width: calc(50% - 3px); max-height: 9px",
+            "width: calc(50% - 3px); max-height: 9px",
+        ),
+        (
+            "border-inline-start: 2.4px solid red",
+            "border-left: 2.4px solid red",
+            "border-right: 2.4px solid red",
+        ),
+        (
+            "border-inline-width: 2.4px 3.6px; border-style: solid",
+            "border-width: 3px 3.6px 3px 2.4px; border-style: solid",
+            "border-width: 3px 2.4px 3px 3.6px; border-style: solid",
+        ),
+        (
+            "--w: 1.7px; border-block: var(--w) solid",
+            "--w: 1.7px; border-top: 1.7px solid; border-bottom: 1.7px solid",
+            "--w: 1.7px; border-top: 1.7px solid; border-bottom: 1.7px solid",
+        ),
+        // 나중에 쓴 선언이 이긴다.
+        (
+            "margin-left: 9px; margin-inline: 2px",
+            "margin: 0 2px",
+            "margin: 0 2px",
+        ),
+        (
+            "margin-inline: 2px; margin-left: 9px",
+            "margin: 0 2px 0 9px",
+            "margin: 0 2px 0 9px",
+        ),
+        (
+            "border-inline-start: 5px solid; border-left: 2px solid",
+            "border-left: 2px solid",
+            "border-left: 2px solid; border-right: 5px solid",
+        ),
+    ] {
+        for (direction, physical) in [("ltr", left_to_right), ("rtl", right_to_left)] {
+            let [actual, expected] =
+                [logical, physical].map(|css| computed(&format!("direction: {direction}; {css}")));
+            assert_eq!(actual, expected, "{direction}; {logical}");
+        }
+    }
 }
 
 #[test]

@@ -6,9 +6,7 @@ mod node;
 mod selectors;
 mod style;
 
-pub(crate) use cascade::{
-    acquire_standard_stylo_preferences, initialize_stylo_preferences, may_be_initial,
-};
+pub(crate) use cascade::{acquire_standard_stylo_preferences, initialize_stylo_preferences};
 
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 pub use cascade::ComputedCssZoom;
@@ -89,7 +87,6 @@ pub use cascade::{
     first_unsupported_runtime_layout_inline_property,
     first_unsupported_runtime_root_html_block_paint_inline_property,
     first_unsupported_runtime_root_html_inline_property,
-    first_unsupported_runtime_root_html_text_paint_inline_property,
 };
 pub use document::{StyloDocument, StyloDocumentView, StyloDomError};
 pub use element::StyloElement;

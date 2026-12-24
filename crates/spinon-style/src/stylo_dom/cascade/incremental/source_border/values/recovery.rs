@@ -4,6 +4,7 @@ use cssparser::{Parser, Token};
 use style::{
     context::QuirksMode,
     custom_properties::ComputedCustomProperties,
+    logical_geometry::WritingMode,
     parser::{Parse, ParserContext},
     shared_lock::SharedRwLock,
     stylesheets::{Origin, UrlExtraData},
@@ -22,6 +23,7 @@ pub(super) fn recovered_border_widths(
     quirks_mode: QuirksMode,
     base_url: &Url,
     shared_lock: &SharedRwLock,
+    writing_mode: WritingMode,
 ) -> BTreeMap<(&'static str, bool), String> {
     let mut declarations = Vec::new();
     let mut raw_width_candidates = HashMap::<(&'static str, bool), Vec<String>>::new();
@@ -43,7 +45,7 @@ pub(super) fn recovered_border_widths(
             let guard = shared_lock.read();
             let single_block = single_block.read_with(&guard);
             for (declaration, importance) in single_block.declaration_importance_iter() {
-                let Some(property) = border_width_property(declaration) else {
+                let Some(property) = border_width_property(declaration, writing_mode) else {
                     continue;
                 };
                 let candidate =
@@ -82,7 +84,7 @@ pub(super) fn recovered_border_widths(
         .into_iter()
         .rev()
     {
-        let Some(property) = border_width_property(declaration) else {
+        let Some(property) = border_width_property(declaration, writing_mode) else {
             continue;
         };
         let important = importance.important();

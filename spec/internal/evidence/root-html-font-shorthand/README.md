@@ -38,4 +38,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 
 - 문서의 언어(`lang`)를 쓰지 않는다. 터키어의 `i`와 `İ`, 그리스어의 강세, 네덜란드어의 `IJ`처럼 언어마다 다른 규칙은 적용하지 않는다.
 - `text-transform: full-width`와 `full-size-kana`는 거부한다.
-- `margin-inline` 같은 논리 속성, `::before`의 `content`, `cursor`처럼 초기값이 아닌 값은 계속 거부한다. iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- `::before`의 `content`와 `cursor`처럼 초기값이 아닌 값은 계속 거부한다. 논리 속성은 [따로 구현했다](../root-html-logical-properties/README.md). iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.

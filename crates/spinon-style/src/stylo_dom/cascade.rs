@@ -24,7 +24,6 @@ mod snapshot;
 mod ua_baseline;
 
 pub(crate) use device::{acquire_standard_stylo_preferences, initialize_stylo_preferences};
-pub(crate) use initial_only::may_be_initial;
 
 pub use incremental::{
     RuntimeCascadeReuseStats, compute_runtime_incremental_cascade_with_stylesheets,
@@ -90,7 +89,6 @@ pub use runtime_paint::{
     first_unsupported_runtime_block_positioning_inline_property,
     first_unsupported_runtime_flex_paint_inline_property,
     first_unsupported_runtime_root_html_block_paint_inline_property,
-    first_unsupported_runtime_root_html_text_paint_inline_property,
 };
 pub use runtime_scroll_gesture::{
     compute_runtime_block_flex_scroll_gesture_cascade_with_stylesheets,

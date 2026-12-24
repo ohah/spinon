@@ -51,6 +51,7 @@ pub fn computed_border_width_values(
                         quirks_mode,
                         base_url,
                         shared_lock,
+                        computed.writing_mode,
                     )
                 });
                 declarations

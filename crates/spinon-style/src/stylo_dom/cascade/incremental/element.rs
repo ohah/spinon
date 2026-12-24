@@ -563,13 +563,6 @@ pub(super) fn compute_element_style_with_math(
     let rules = stylist
         .rule_tree()
         .compute_rule_node(&mut declarations, guards);
-    let source_math = winning_layout_math_values(&rules, guards);
-    let source_border_width_sources = winning_border_width_sources(
-        &rules,
-        guards,
-        element.data().inline_style.as_ref(),
-        stylesheet_sources,
-    );
     let word_break_is_break_word = match winning_word_break_source(
         &rules,
         guards,
@@ -583,7 +576,7 @@ pub(super) fn compute_element_style_with_math(
         Some(WordBreakSource::Other) => false,
     };
     let inputs = CascadeInputs {
-        rules: Some(rules),
+        rules: Some(rules.clone()),
         visited_rules: None,
         flags: matching_context.extra_data.cascade_input_flags,
         included_cascade_flags: RuleCascadeFlags::empty(),
@@ -600,6 +593,14 @@ pub(super) fn compute_element_style_with_math(
         None,
         &mut RuleCacheConditions::default(),
         &mut TreeCountingCaches::default(),
+    );
+    let source_math = winning_layout_math_values(&rules, guards, computed.writing_mode);
+    let source_border_width_sources = winning_border_width_sources(
+        &rules,
+        guards,
+        element.data().inline_style.as_ref(),
+        stylesheet_sources,
+        computed.writing_mode,
     );
     let length_context = CssLengthContext {
         font_size_css_px: f64::from(computed.get_font().clone_font_size().computed_size().px()),

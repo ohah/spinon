@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use style::{
+    logical_geometry::WritingMode,
     properties::{
         LonghandId, PropertyDeclaration, PropertyDeclarationBlock, PropertyDeclarationId,
     },
@@ -33,6 +34,7 @@ pub(super) fn winning_border_width_sources(
     guards: &StylesheetGuards<'_>,
     inline_style: Option<&Arc<Locked<PropertyDeclarationBlock>>>,
     stylesheet_sources: &HashMap<usize, String>,
+    writing_mode: WritingMode,
 ) -> BorderWidthSources {
     let mut seen = BTreeSet::<&'static str>::new();
     let mut output = BTreeMap::new();
@@ -52,7 +54,7 @@ pub(super) fn winning_border_width_sources(
             if node.cascade_level().is_important() != importance.important() {
                 continue;
             }
-            let Some(property) = border_width_property(declaration) else {
+            let Some(property) = border_width_property(declaration, writing_mode) else {
                 continue;
             };
             if !seen.insert(property) {
@@ -89,11 +91,15 @@ pub(super) fn winning_border_width_sources(
     output
 }
 
-fn border_width_property(declaration: &PropertyDeclaration) -> Option<&'static str> {
+/// 선언이 정하는 테두리 너비의 물리 속성 이름입니다. 논리 속성은 글의 방향에 따라 바뀝니다.
+fn border_width_property(
+    declaration: &PropertyDeclaration,
+    writing_mode: WritingMode,
+) -> Option<&'static str> {
     let PropertyDeclarationId::Longhand(id) = declaration.id() else {
         return None;
     };
-    match id {
+    match id.to_physical(writing_mode) {
         LonghandId::BorderTopWidth => Some("border-top-width"),
         LonghandId::BorderRightWidth => Some("border-right-width"),
         LonghandId::BorderBottomWidth => Some("border-bottom-width"),

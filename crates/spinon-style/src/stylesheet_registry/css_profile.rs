@@ -8,7 +8,6 @@ use style::{
 use style_traits::ToCss;
 
 use super::{CssOrigin, StylesheetRegistry};
-use crate::stylo_dom::may_be_initial;
 
 #[cfg(test)]
 mod tests;
@@ -779,6 +778,7 @@ fn unsupported_rule_feature(
                     PropertyDeclarationId::Longhand(_) => {
                         allowed_properties.contains(&name.as_str())
                             || (policy.allow_background_color && name == "background-color")
+                            || policy.allow_initial_values
                     }
                 };
                 let unsupported_visibility_value = name == "visibility"
@@ -790,8 +790,7 @@ fn unsupported_rule_feature(
                         && supports_runtime_visibility_variable_value(declaration));
                 if !(allowed
                     || (policy.allow_border_image_initial_resets
-                        && is_border_image_initial(declaration, &name))
-                    || (policy.allow_initial_values && may_be_initial(declaration)))
+                        && is_border_image_initial(declaration, &name)))
                     || unsupported_visibility_value
                 {
                     if unsupported_visibility_value {

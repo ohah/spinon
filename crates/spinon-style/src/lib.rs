@@ -107,7 +107,6 @@ pub use stylo_dom::{
     first_unsupported_runtime_layout_inline_property,
     first_unsupported_runtime_root_html_block_paint_inline_property,
     first_unsupported_runtime_root_html_inline_property,
-    first_unsupported_runtime_root_html_text_paint_inline_property,
 };
 pub use wcag_contrast::{FinalOpaqueSrgb, FinalOpaqueSrgbError, wcag_22_contrast_ratio};
 
