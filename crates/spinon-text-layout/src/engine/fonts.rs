@@ -64,6 +64,7 @@ impl TextLayoutEngine {
             layout_context: parley::LayoutContext::new(),
             font_registry_revision: FontRegistryRevision::default(),
             font_registry_token: FontRegistryToken::new(),
+            device_scale_factor: 1.0,
         }
     }
 

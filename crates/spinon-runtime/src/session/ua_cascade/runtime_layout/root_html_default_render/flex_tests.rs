@@ -16,6 +16,8 @@ mod colors;
 mod container_size;
 #[path = "flex_tests/dashed_borders.rs"]
 mod dashed_borders;
+#[path = "flex_tests/device_scales.rs"]
+mod device_scales;
 #[path = "flex_tests/grid.rs"]
 mod grid;
 #[path = "flex_tests/grid_auto_width.rs"]
@@ -150,14 +152,36 @@ fn prepared_html(
     spinon_style::ComputedStyleSnapshot,
     super::Input,
 ) {
-    let mut prepared = prepared_html_without_markers(source, height_css_px);
+    prepared_html_on(source, screen(height_css_px, 1.))
+}
+
+/// 너비가 360px인 화면입니다.
+fn screen(height_css_px: f32, device_scale_factor: f32) -> CssViewport {
+    CssViewport {
+        width_css_px: 360.,
+        height_css_px,
+        device_scale_factor,
+        ..CssViewport::C04_FIXTURE
+    }
+}
+
+fn prepared_html_on(
+    source: &str,
+    viewport: CssViewport,
+) -> (
+    Arc<spinon_core::HostDocumentSnapshot>,
+    spinon_core::HostNodeHandle,
+    spinon_style::ComputedStyleSnapshot,
+    super::Input,
+) {
+    let mut prepared = prepared_html_without_markers(source, viewport);
     prepared.3.layout_markers().unwrap();
     prepared
 }
 
 fn prepared_html_without_markers(
     source: &str,
-    height_css_px: f32,
+    viewport: CssViewport,
 ) -> (
     Arc<spinon_core::HostDocumentSnapshot>,
     spinon_core::HostNodeHandle,
@@ -172,11 +196,6 @@ fn prepared_html_without_markers(
     let root = snapshot.root_children().next().unwrap();
     let view = StyloDocumentView::new_html_shared(Arc::clone(&snapshot), root).unwrap();
     let sheets = collect_runtime_author_stylesheets(&snapshot).unwrap();
-    let viewport = CssViewport {
-        width_css_px: 360.,
-        height_css_px,
-        ..CssViewport::C04_FIXTURE
-    };
     let styles = spinon_style::compute_runtime_root_html_text_paint_cascade_with_stylesheets(
         &view,
         &sheets,
@@ -191,7 +210,12 @@ fn prepared_html_without_markers(
         &mut spinon_image::InlinePngCache::default(),
     )
     .unwrap();
+    let device_scale_factor = input.engine.device_scale_factor();
     input.engine = TextLayoutEngine::new_without_system_fonts();
+    input
+        .engine
+        .set_device_scale_factor(device_scale_factor)
+        .unwrap();
     input.engine.register_font("Ahem", FONT).unwrap();
     // 비교 대상 아래에 있는 앱 이름의 한글에만 대체 글꼴이 필요하다.
     input
@@ -214,8 +238,11 @@ fn prepared_html_without_markers(
 }
 
 fn scene_with_height(source: &str, height_css_px: f32) -> spinon_render::RuntimeRenderSnapshot {
-    let (snapshot, root, styles, input) = prepared_html(source, height_css_px);
-    let viewport = styles.viewport;
+    scene_on(source, screen(height_css_px, 1.))
+}
+
+fn scene_on(source: &str, viewport: CssViewport) -> spinon_render::RuntimeRenderSnapshot {
+    let (snapshot, root, styles, input) = prepared_html_on(source, viewport);
     let output = spinon_style_to_layout::compute_root_html_layout_with_resources(
         &snapshot,
         root,

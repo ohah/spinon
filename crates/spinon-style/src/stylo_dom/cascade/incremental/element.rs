@@ -50,7 +50,7 @@ pub(super) fn computed_element_output(
         is_html_image,
         math_values: source_math,
         border_widths: source_border_widths,
-        border_step_css_px,
+        device_pixel_css_px,
         word_break_is_break_word,
     } = source_overrides;
     let (background_color, background_paint) =
@@ -60,7 +60,8 @@ pub(super) fn computed_element_output(
     let text_decoration_color =
         runtime_paint::computed_text_decoration_color(profile, computed, node_id)?;
     let font_size_css_px = computed.get_font().clone_font_size().computed_size().px();
-    let layout_border = computed_layout_border(computed, &source_border_widths, border_step_css_px);
+    let layout_border =
+        computed_layout_border(computed, &source_border_widths, device_pixel_css_px);
     let has_overflow = matches!(
         profile,
         ComputedStyleProfile::RuntimeBlockFlexOverflowClipV1
@@ -296,7 +297,8 @@ pub(super) fn computed_element_output(
             )
         });
     if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-        && let Some(line_height) = line_height_in_layout_units(computed, font_size_css_px)
+        && let Some(line_height) =
+            line_height_in_layout_units(computed, font_size_css_px, device_pixel_css_px)
     {
         computed_properties.insert("line-height".to_owned(), format!("{line_height}px"));
     }
@@ -357,21 +359,27 @@ pub(super) fn computed_element_output(
     })
 }
 
-/// 줄 높이를 Chrome이 배치에 쓰는 1/64px 단위로 바꿉니다. `normal`이면 `None`입니다.
+/// 줄 높이를 Chrome이 배치에 쓰는 단위인 화면의 1/64픽셀로 바꿉니다. `normal`이면 `None`입니다.
 ///
 /// Chrome은 글자 크기의 배수로 쓴 높이는 이 단위보다 작은 부분을 버리고, 길이나 백분율로 쓴 높이는
 /// 반올림합니다. 줄이 많아지면 이 차이가 쌓여서 글자를 그리는 픽셀이 달라집니다.
-fn line_height_in_layout_units(computed: &ComputedValues, font_size_css_px: f32) -> Option<f32> {
+fn line_height_in_layout_units(
+    computed: &ComputedValues,
+    font_size_css_px: f32,
+    device_pixel_css_px: f64,
+) -> Option<f32> {
     use style::values::computed::LineHeight;
 
-    const UNITS_PER_PX: f32 = 64.0;
-    match computed.clone_line_height() {
-        LineHeight::Normal => None,
+    const UNITS_PER_PIXEL: f32 = 64.0;
+    let scale = (1.0 / device_pixel_css_px) as f32;
+    let units = match computed.clone_line_height() {
+        LineHeight::Normal => return None,
         LineHeight::Number(factor) => {
-            Some((factor.0 * font_size_css_px * UNITS_PER_PX).floor() / UNITS_PER_PX)
+            (factor.0 * (font_size_css_px * scale) * UNITS_PER_PIXEL).floor()
         }
-        LineHeight::Length(length) => Some((length.0.px() * UNITS_PER_PX).round() / UNITS_PER_PX),
-    }
+        LineHeight::Length(length) => (length.0.px() * scale * UNITS_PER_PIXEL).round(),
+    };
+    Some(units / UNITS_PER_PIXEL / scale)
 }
 
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -388,7 +396,7 @@ pub(super) struct ComputedElementSourceOverrides {
     pub(super) math_values: BTreeMap<String, ComputedCssMath>,
     pub(super) border_widths: BTreeMap<&'static str, f32>,
     /// 테두리의 너비를 내림하는 단위입니다. 기본 HTML에서는 기기의 한 픽셀입니다.
-    pub(super) border_step_css_px: f64,
+    pub(super) device_pixel_css_px: f64,
     pub(super) word_break_is_break_word: bool,
 }
 

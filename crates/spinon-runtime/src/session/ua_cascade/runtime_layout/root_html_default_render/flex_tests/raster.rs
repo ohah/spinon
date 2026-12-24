@@ -1,20 +1,34 @@
 use spinon_render::{
     CssAxisClip, CssClip, CssRect, RuntimeMaskedRect, RuntimePaintCommand, RuntimePixelRect,
     RuntimeRenderBox, RuntimeRenderSnapshot, RuntimeRoundedClip, RuntimeRoundedMask,
-    RuntimeSrgbColor, rounded_pixel_rects,
+    RuntimeSrgbColor, rounded_pixel_rects, snap_to_pixel,
 };
 
-/// 배율이 1인 장면을 그리는 순서대로 섞은 화면이다. 채널은 0~255이다.
+/// 장면을 그리는 순서대로 섞은 화면이다. 채널은 0~255이고 크기의 단위는 픽셀이다.
 pub(super) struct Raster {
+    scale: f64,
     size: [i32; 2],
     pixels: Vec<[f64; 3]>,
+    /// 글자의 가장자리에 있는 픽셀
+    glyph_edges: Vec<bool>,
 }
 
 impl Raster {
     pub(super) fn new(scene: &RuntimeRenderSnapshot, size: [i32; 2], canvas: [f64; 3]) -> Self {
+        Self::new_at_scale(scene, 1., size, canvas)
+    }
+
+    pub(super) fn new_at_scale(
+        scene: &RuntimeRenderSnapshot,
+        scale: f64,
+        size: [i32; 2],
+        canvas: [f64; 3],
+    ) -> Self {
         let mut raster = Self {
+            scale,
             size,
             pixels: vec![canvas; (size[0] * size[1]) as usize],
+            glyph_edges: vec![false; (size[0] * size[1]) as usize],
         };
         for command in scene.paint_commands() {
             match *command {
@@ -27,17 +41,34 @@ impl Raster {
         raster
     }
 
+    fn scales(&self) -> [f64; 2] {
+        [self.scale; 2]
+    }
+
+    fn snap(&self, css_px: f32) -> i32 {
+        snap_to_pixel(f64::from(css_px) * self.scale)
+    }
+
     pub(super) fn at(&self, [x, y]: [i32; 2]) -> [f64; 3] {
         self.pixels[(y * self.size[0] + x) as usize]
     }
 
-    fn blend(&mut self, [x, y]: [i32; 2], color: RuntimeSrgbColor, coverage: f64) {
-        if !(0..self.size[0]).contains(&x) || !(0..self.size[1]).contains(&y) {
+    fn index(&self, [x, y]: [i32; 2]) -> Option<usize> {
+        let is_inside = (0..self.size[0]).contains(&x) && (0..self.size[1]).contains(&y);
+        is_inside.then_some((y * self.size[0] + x) as usize)
+    }
+
+    pub(super) fn is_glyph_edge(&self, at: [i32; 2]) -> bool {
+        self.index(at).is_some_and(|index| self.glyph_edges[index])
+    }
+
+    fn blend(&mut self, at: [i32; 2], color: RuntimeSrgbColor, coverage: f64) {
+        let Some(index) = self.index(at) else {
             return;
-        }
+        };
         let alpha = f64::from(color.alpha()) * coverage;
         let channels = [color.red(), color.green(), color.blue()];
-        let pixel = &mut self.pixels[(y * self.size[0] + x) as usize];
+        let pixel = &mut self.pixels[index];
         for (value, channel) in pixel.iter_mut().zip(channels) {
             *value = *value * (1. - alpha) + f64::from(channel) * 255. * alpha;
         }
@@ -60,7 +91,7 @@ impl Raster {
         clip: CssClip,
         mask: &RuntimeRoundedMask,
     ) {
-        let edges = clipped(edges, clip);
+        let edges = self.clipped(edges, clip);
         if mask.is_empty() {
             self.fill(edges, color, 1.);
             return;
@@ -73,16 +104,16 @@ impl Raster {
     fn draw_box(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
         let item = scene.boxes()[index];
         let clip = item.clip_css_px();
-        let mask = scene.rounded_mask(item.rounded_clip(), [1.; 2]);
+        let mask = scene.rounded_mask(item.rounded_clip(), self.scales());
         let rect = item.frame_css_px();
         let [left, top] = [rect.x(), rect.y()];
         let edges = [left, top, left + rect.width(), top + rect.height()];
-        let outer = edges.map(|edge| edge.round() as i32);
+        let outer = edges.map(|edge| self.snap(edge));
         let (background, border) = (item.paint().color(), item.border());
         let radii = item.corner_radii();
         self.draw_shadows(scene, &item, outer, false);
         if !radii.is_zero() {
-            for rect in rounded_pixel_rects(background, border, radii, outer, [1., 1.]) {
+            for rect in rounded_pixel_rects(background, border, radii, outer, self.scales()) {
                 self.fill_inside(rect.edges, rect.color, clip, &mask);
             }
             self.draw_shadows(scene, &item, outer, true);
@@ -92,7 +123,7 @@ impl Raster {
             self.fill_inside(outer, color, clip, &mask);
         }
         self.draw_shadows(scene, &item, outer, true);
-        for RuntimePixelRect { edges, color } in border.pixel_rects(outer, [1., 1.]) {
+        for RuntimePixelRect { edges, color } in border.pixel_rects(outer, self.scales()) {
             self.fill_inside(edges, color, clip, &mask);
         }
     }
@@ -104,8 +135,8 @@ impl Raster {
         outer: [i32; 4],
         is_inset: bool,
     ) {
-        let bounds = clipped([0, 0, self.size[0], self.size[1]], item.clip_css_px());
-        for paint in scene.shadow_paints(item, outer, bounds, [1.; 2], is_inset) {
+        let bounds = self.clipped([0, 0, self.size[0], self.size[1]], item.clip_css_px());
+        for paint in scene.shadow_paints(item, outer, bounds, self.scales(), is_inset) {
             for RuntimeMaskedRect { edges, coverage } in paint.rects {
                 let [left, top, right, bottom] = edges;
                 for (x, y) in (top..bottom).flat_map(|y| (left..right).map(move |x| (x, y))) {
@@ -120,16 +151,16 @@ impl Raster {
     fn draw_text(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
         let text = &scene.texts()[index];
         let clip = text.clip_css_px();
-        let mask = scene.rounded_mask(text.rounded_clip(), [1.; 2]);
+        let mask = scene.rounded_mask(text.rounded_clip(), self.scales());
         let origin = [text.origin_x_css_px(), text.origin_y_css_px()];
-        let [left, top] = origin.map(|edge| edge.round() as i32);
+        let [left, top] = origin.map(|edge| self.snap(edge));
         let mut rects = text.rects().iter().peekable();
         for number in 0..=text.glyphs().len() {
             while let Some(item) = rects.next_if(|item| item.before_glyph() <= number) {
                 let rect = item.rect_css_px();
-                let (x, y) = (left as f32 + rect.x(), top as f32 + rect.y());
+                let (x, y) = (origin[0] + rect.x(), origin[1] + rect.y());
                 let edges = [x, y, x + rect.width(), y + rect.height()];
-                let edges = edges.map(|edge| edge.round() as i32);
+                let edges = edges.map(|edge| self.snap(edge));
                 self.fill_inside(edges, item.color(), clip, &mask);
             }
             let Some(glyph) = text.glyphs().get(number) else {
@@ -140,6 +171,7 @@ impl Raster {
             let x = left + glyph.origin_x_px() + glyph.left_px();
             let y = top + glyph.baseline_y_px() + glyph.top_px();
             let width = glyph.width_px() as i32;
+            self.mark_glyph_edges([x, y], width, glyph.pixels());
             for (index, coverage) in glyph.pixels().iter().enumerate() {
                 let index = index as i32;
                 let (x, y) = (x + index % width, y + index / width);
@@ -150,8 +182,31 @@ impl Raster {
         }
     }
 
-    /// 원래 크기로 그린 이미지만 받는다. 픽셀마다 원본의 색을 그대로 칠한다.
+    /// 글자가 닿은 픽셀과 그 둘레에서 다 덮지 않은 픽셀을 적어 둔다.
+    fn mark_glyph_edges(&mut self, [left, top]: [i32; 2], width: i32, pixels: &[u8]) {
+        let coverage = |x: i32, y: i32| {
+            let is_inside = (0..width).contains(&x) && y >= 0;
+            let index = is_inside.then_some((y * width + x) as usize);
+            index.and_then(|index| pixels.get(index)).copied()
+        };
+        for index in 0..pixels.len() as i32 {
+            let (x, y) = (index % width, index / width);
+            if coverage(x, y) < Some(8) {
+                continue;
+            }
+            for (x, y) in (y - 1..=y + 1).flat_map(|y| (x - 1..=x + 1).map(move |x| (x, y))) {
+                if coverage(x, y).unwrap_or(0) < 248
+                    && let Some(index) = self.index([left + x, top + y])
+                {
+                    self.glyph_edges[index] = true;
+                }
+            }
+        }
+    }
+
+    /// 배율이 1이고 원래 크기로 그린 이미지만 받는다. 픽셀마다 원본의 색을 그대로 칠한다.
     fn draw_image(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
+        assert_eq!(self.scale, 1.);
         let image = &scene.images()[index];
         let owner = scene
             .boxes()
@@ -166,11 +221,11 @@ impl Raster {
             size.map(|side| side as f32)
         );
         let content = image.content_rect_css_px(outer).unwrap();
-        let mut mask = scene.rounded_mask(item.rounded_clip(), [1.; 2]);
+        let mut mask = scene.rounded_mask(item.rounded_clip(), self.scales());
         if !item.corner_radii().is_zero() {
             let insets = image.content_insets_css_px();
             let clip = RuntimeRoundedClip::new(outer, item.corner_radii(), insets, None);
-            mask.push(clip.unwrap(), [1.; 2]);
+            mask.push(clip.unwrap(), self.scales());
         }
         let edges = |rect: CssRect| {
             let (x, y) = (rect.x(), rect.y());
@@ -188,17 +243,17 @@ impl Raster {
             self.fill_inside([x, y, x + 1, y + 1], color, item.clip_css_px(), &mask);
         }
     }
-}
 
-fn clipped([left, top, right, bottom]: [i32; 4], clip: CssClip) -> [i32; 4] {
-    let within = |low: i32, high: i32, axis: Option<CssAxisClip>| match axis {
-        Some(axis) => {
-            let [min, max] = [axis.min(), axis.max()].map(|edge| edge.round() as i32);
-            (low.max(min), high.min(max))
-        }
-        None => (low, high),
-    };
-    let ((left, right), (top, bottom)) =
-        (within(left, right, clip.x()), within(top, bottom, clip.y()));
-    [left, top, right, bottom]
+    fn clipped(&self, [left, top, right, bottom]: [i32; 4], clip: CssClip) -> [i32; 4] {
+        let within = |low: i32, high: i32, axis: Option<CssAxisClip>| match axis {
+            Some(axis) => {
+                let [min, max] = [axis.min(), axis.max()].map(|edge| self.snap(edge));
+                (low.max(min), high.min(max))
+            }
+            None => (low, high),
+        };
+        let ((left, right), (top, bottom)) =
+            (within(left, right, clip.x()), within(top, bottom, clip.y()));
+        [left, top, right, bottom]
+    }
 }

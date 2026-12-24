@@ -15,7 +15,8 @@ fn markers_say_the_same_words_as_chrome() {
         let html = format!(
             r#"<!doctype html><html><head></head><body>{content}<main id="app">Spinon 루트 HTML</main></body></html>"#
         );
-        let (snapshot, root, _, input) = super::prepared_html_without_markers(&html, 4000.);
+        let (snapshot, root, _, input) =
+            super::prepared_html_without_markers(&html, super::screen(4000., 1.));
         let mut actual = Vec::new();
         let mut pending = vec![root];
         while let Some(handle) = pending.pop() {

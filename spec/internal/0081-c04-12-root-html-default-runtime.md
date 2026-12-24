@@ -21,7 +21,7 @@
 
 - visible namespace는 HTML만 허용한다. visible `display:block` element는 기존 Block/paint profile을 사용한다. `display:none` subtree는 layout/paint에서 제외한다. 쓸 수 있는 요소와 기본 스타일은 [요소의 기본 스타일](#요소의-기본-스타일)에서 정한다.
 - block-owned direct text와 nested inline run은 실제 HostDocument source order, UTF-16 source ranges, computed style, Taffy available width, Parley shaping과 glyph raster snapshot을 따른다.
-- computed `font-family`, positive `font-size`, numeric `font-weight`, `font-style: normal|italic|oblique`, `line-height: normal|<positive px>`를 사용한다. `normal` line height는 선택된 font metrics를 사용한다.
+- computed `font-family`, positive `font-size`, numeric `font-weight`, `font-style: normal|italic|oblique`, `line-height: normal|<positive px>`를 사용한다. `normal` line height는 선택된 font metrics를 사용한다. 글줄은 화면의 배율에 맞춰 [기기의 픽셀](0070-c15-1-inline-text-layout.md#줄이-놓이는-자리)에 놓는다.
 - paragraph flow subset은 [`white-space`·`word-break`·`overflow-wrap`](#줄바꿈), `direction: ltr|rtl`, `line-break:auto`, [`text-align`](#글자-정렬), `text-transform:none`, `writing-mode:horizontal-tb`, [`letter-spacing`·`word-spacing`·`text-indent`](#글자-간격과-들여쓰기)다.
 - text color는 gamut mapping 후 encoded 8-bit sRGB에 정확히 놓여야 한다. display, text style/color, layout frame, font lookup, glyph raster, source mapping 또는 revision 검증이 실패하면 부분 render scene을 게시하지 않는다.
 

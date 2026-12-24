@@ -13,6 +13,7 @@ use spinon_core::NodeId;
 mod align;
 mod break_lines;
 pub(crate) mod decorations;
+mod device_pixels;
 mod fonts;
 mod glyphs;
 mod inline_boxes;
@@ -40,6 +41,8 @@ pub struct TextLayoutEngine {
     layout_context: LayoutContext,
     font_registry_revision: FontRegistryRevision,
     font_registry_token: FontRegistryToken,
+    /// 글을 그릴 화면의 배율
+    device_scale_factor: f32,
 }
 
 impl Clone for TextLayoutEngine {
@@ -49,20 +52,12 @@ impl Clone for TextLayoutEngine {
             layout_context: LayoutContext::new(),
             font_registry_revision: self.font_registry_revision,
             font_registry_token: self.font_registry_token.clone(),
+            device_scale_factor: self.device_scale_factor,
         }
     }
 }
 
 impl TextLayoutEngine {
-    /// 실제 Parley shaping과 line breaking을 거쳐 불변 paragraph snapshot을 만듭니다.
-    pub fn layout_paragraph(
-        &mut self,
-        input: &ParagraphInput,
-        available_width: f32,
-    ) -> Result<TextLayoutSnapshot, TextLayoutError> {
-        self.layout_paragraph_with_inline_items(input, available_width, Vec::new())
-    }
-
     #[cfg(test)]
     fn layout_paragraph_with_test_baseline_marker(
         &mut self,

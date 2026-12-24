@@ -45,7 +45,12 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
   };
   const [tiny, rounded] = [new Set(), new Set()];
   if (monospace) {
-    const elements = [...document.body.querySelectorAll('*')].map(element => [element, getComputedStyle(element).fontSize]);
+    const all = [...document.body.querySelectorAll('*')];
+    // 앞의 상태를 재면서 고정한 글꼴을 풀어야 바뀐 크기를 읽는다.
+    for (const { style } of all) {
+      for (const name of ['font-size', 'font-family']) if (style.getPropertyPriority(name) === 'important') style.removeProperty(name);
+    }
+    const elements = all.map(element => [element, getComputedStyle(element).fontSize]);
     for (const [element, size] of elements) {
       if (parseFloat(size) <= 10) tiny.add(element.closest('.card'));
       if (shortened(parseFloat(size))) rounded.add(element.closest('.card'));

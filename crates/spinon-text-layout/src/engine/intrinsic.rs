@@ -60,11 +60,8 @@ impl TextLayoutEngine {
         Ok(sizes.to_logical_sizes(input.style.writing_mode, input.style.text_orientation))
     }
 
-    /// 같은 paragraph와 font registry에서 CSS min-content/max-content inline size를 계산합니다.
-    ///
-    /// 최종 definite-width snapshot을 만들거나 캐시에 넣지 않습니다. Parley가 같은 입력을
-    /// 두 번 shape하고, 0px와 무제한 line-break 폭에서 각각 줄바꿈을 계산합니다.
-    pub fn intrinsic_inline_sizes(
+    /// 배율이 1인 화면에서 `intrinsic_inline_sizes`의 결과입니다.
+    pub(super) fn unscaled_intrinsic_inline_sizes(
         &mut self,
         input: &ParagraphInput,
     ) -> Result<TextIntrinsicInlineSizes, TextLayoutError> {

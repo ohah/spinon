@@ -310,6 +310,15 @@ impl TextIntrinsicInlineSizes {
         self.max_content_height
     }
 
+    /// 화면의 픽셀로 잰 크기를 CSS px로 바꿉니다.
+    pub(crate) fn divided_by(mut self, device_scale_factor: f32) -> Self {
+        self.min_content /= device_scale_factor;
+        self.max_content /= device_scale_factor;
+        self.min_content_height /= device_scale_factor;
+        self.max_content_height /= device_scale_factor;
+        self
+    }
+
     pub(crate) fn to_logical_sizes(
         &self,
         writing_mode: WritingMode,

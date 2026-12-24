@@ -1015,6 +1015,8 @@ fn supplementary_scalar_preserves_utf16_and_utf8_source_ranges() {
     assert_eq!(normalized.sources[0].paragraph_utf8, 0..4);
 }
 
+#[path = "tests/device_pixels.rs"]
+mod device_pixels;
 #[path = "tests/engine_boundaries.rs"]
 mod engine_boundaries;
 

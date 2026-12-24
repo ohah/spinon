@@ -78,9 +78,20 @@ pub(super) fn render_at_height(
     super::super::Input,
     RuntimeRenderSnapshot,
 ) {
-    let (doc, root, styles, mut input) = prepared_html(html, height);
+    render_on(html, super::screen(height, 1.))
+}
+
+/// [`render`]와 같고 화면이 다르다.
+pub(super) fn render_on(
+    html: &str,
+    viewport: spinon_style::CssViewport,
+) -> (
+    Arc<HostDocumentSnapshot>,
+    super::super::Input,
+    RuntimeRenderSnapshot,
+) {
+    let (doc, root, styles, mut input) = super::prepared_html_on(html, viewport);
     use_korean_fallback(&mut input);
-    let viewport = styles.viewport;
     let out = spinon_style_to_layout::compute_root_html_layout_with_resources(
         &doc,
         root,

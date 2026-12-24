@@ -7,7 +7,6 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { decodeRgbaPng } from './read-png-rgba.mjs';
 
-const columns = 40;
 let opened = 0;
 
 /** 이어지는 같은 값을 `[개수, 값, …]`으로 줄인다. */
@@ -16,6 +15,12 @@ const shorten = values => values.reduce((list, value) => {
   else list.push(1, value);
   return list;
 }, []);
+
+/**
+ * 화면의 배율을 정하는 인자. 개발자 도구로 배율을 흉내 내면 글과 상자를 CSS 픽셀에 맞춘 뒤 확대한다.
+ * 기기처럼 처음부터 배율을 정해 띄워야 한다.
+ */
+export const atScale = scale => scale === 1 ? [] : ['--args', '--force-device-scale-factor=' + scale];
 
 /** `scale`배인 화면에서 테두리의 너비(CSS px)마다 배치에 쓰는 픽셀 수를 잰다. */
 export function measureBorderWidths(widths, scale) {
@@ -80,12 +85,14 @@ export function measureBoxEdges(boxes) {
 /**
  * 흰 바탕에 요소를 칸마다 하나씩 놓고 픽셀의 색을 읽는다. 요소는 칸의 왼쪽 위에 놓는다.
  * 결과는 `[[줄 수, [개수, 색, …]], …]`이고 색은 `rrggbb`이다. `style`은 요소에 적용할 스타일시트다.
+ * `scale`은 화면의 배율이고, 칸의 크기는 정수 개의 픽셀이어야 한다.
  */
-export function measureBoxPixels(cards, [width, height], style = '') {
+export function measureBoxPixels(cards, [width, height], style = '', scale = 1) {
+  const columns = scale === 1 ? 40 : 8;
   // 닫는 중인 브라우저에 다음 화면을 열지 않도록 부를 때마다 새 이름을 쓴다.
   const session = 'spinon-boxes-' + process.pid + '-' + ++opened;
   const call = (...args) => execFileSync(process.env.AGENT_BROWSER_BIN || 'agent-browser',
-    ['--session', session, ...args], { encoding: 'utf8', timeout: 60_000, maxBuffer: 4 * 1024 * 1024 });
+    ['--session', session, ...atScale(scale), ...args], { encoding: 'utf8', timeout: 60_000, maxBuffer: 4 * 1024 * 1024 });
   const temp = mkdtempSync(join(tmpdir(), 'spinon-boxes-'));
   const [path, shot] = ['scene.html', 'shot.png'].map(name => join(temp, name));
   const size = [columns * width, Math.ceil(cards.length / columns) * height];
@@ -98,20 +105,21 @@ export function measureBoxPixels(cards, [width, height], style = '') {
         return '<div class="cell" style="left:' + left + 'px;top:' + top + 'px">' + html + '</div>';
       }).join(''));
     call('open', pathToFileURL(path).href);
-    call('set', 'viewport', ...size.map(String), '1');
+    call('set', 'viewport', ...size.map(String), String(scale));
     const evaluate = expression => JSON.parse(call('eval', expression));
     evaluate('Promise.all([...document.fonts].map(font=>font.load())).then(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(1)))))');
     const agent = evaluate('navigator.userAgent');
     assert.match(agent, /Chrome\/159\./);
-    assert.deepEqual(evaluate('[innerWidth,innerHeight,devicePixelRatio]'), [...size, 1]);
+    assert.deepEqual(evaluate('[innerWidth,innerHeight,devicePixelRatio]'), [...size, scale]);
     call('screenshot', shot);
     const image = decodeRgbaPng(readFileSync(shot));
-    assert.deepEqual([image.width, image.height], size);
+    assert.deepEqual([image.width, image.height], size.map(side => side * scale));
+    const pixels = [width, height].map(side => side * scale);
     const color = (x, y) => [...image.getPixel(x, y)].slice(0, 3).map(value => value.toString(16).padStart(2, '0')).join('');
     const results = cards.map((_, i) => {
-      const [left, top] = place(i);
-      const rows = Array.from({ length: height }, (_, y) =>
-        shorten(Array.from({ length: width }, (_, x) => color(left + x, top + y))));
+      const [left, top] = place(i).map(at => at * scale);
+      const rows = Array.from({ length: pixels[1] }, (_, y) =>
+        shorten(Array.from({ length: pixels[0] }, (_, x) => color(left + x, top + y))));
       const same = shorten(rows.map(row => JSON.stringify(row)));
       return Array.from({ length: same.length / 2 }, (_, n) => [same[2 * n], JSON.parse(same[2 * n + 1])]);
     });

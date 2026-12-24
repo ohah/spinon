@@ -77,7 +77,8 @@ Grid intrinsic track sizing 준비 단계는 같은 `ParagraphInput`·font regis
 ## 줄이 놓이는 자리
 
 - 줄은 `line-height`의 소수점까지 그대로 쌓는다. 줄이 시작하는 자리를 정수로 맞추지 않는다. 글자를 그릴 때만 [기준선을 픽셀에 맞춘다](0072-c15-3-wgpu-glyph-paint.md).
-- 기본 HTML은 Chrome처럼 줄 높이를 1/64px 단위로 바꾼다. 글자 크기의 배수로 쓴 높이는 나머지를 버리고 길이나 백분율로 쓴 높이는 반올림한다. [조건 972개](evidence/line-positions/README.md)에서 글자가 덮는 픽셀을 Chrome과 비교했다.
+- 기본 HTML은 Chrome처럼 줄 높이를 기기 픽셀의 1/64 단위로 바꾼다. 글자 크기의 배수로 쓴 높이는 나머지를 버리고 길이나 백분율로 쓴 높이는 반올림한다. 배율 1의 [조건 972개](evidence/line-positions/README.md)에서 글자가 덮는 픽셀을 Chrome과 비교했다.
+- `TextLayoutEngine::set_device_scale_factor`로 화면의 배율을 정하면 글꼴의 ascent와 descent, 줄의 위쪽 여백을 기기의 픽셀로 반올림한다. 모든 길이에 배율을 곱해 조판하고 결과를 다시 나누므로 입력과 결과의 단위는 CSS px 그대로다. 처음 값은 1이고 기본 HTML만 화면의 배율을 넣는다. 배율 2.625와 3의 [조건 1,080개](evidence/root-html-device-lines/README.md)를 비교했다.
 
 ## 글자에 긋는 선
 

@@ -224,6 +224,17 @@ pub(super) fn prepare(
         }
     }
 
+    let device_scale_factor = styles.viewport.device_scale_factor;
+    let mut engine = TextLayoutEngine::new_for_runtime();
+    engine
+        .set_device_scale_factor(device_scale_factor)
+        .map_err(|error| {
+            layout_failure(
+                "invalid_root_html_default_render_environment",
+                None,
+                Some(error.to_string()),
+            )
+        })?;
     let marker_sources = markers::sources(
         snapshot,
         root,
@@ -237,13 +248,13 @@ pub(super) fn prepare(
         inline_run_styles,
         inline_paints,
         decorations,
-        engine: TextLayoutEngine::new_for_runtime(),
+        engine,
         marker_sources,
         markers: BTreeMap::new(),
         line_struts: BTreeMap::new(),
         style_colors,
         node_handles,
-        device_scale_factor: styles.viewport.device_scale_factor,
+        device_scale_factor,
     })
 }
 
@@ -474,6 +485,7 @@ pub(super) fn attach(
             &raster_input,
             [offset_x, offset_y],
             &style_colors,
+            input.device_scale_factor,
         )?);
         if texts.insert(paragraph.step, rendered).is_some() {
             return Err(layout_failure(
@@ -539,7 +551,9 @@ fn hit_areas(
     layout: &TextLayoutSnapshot,
     [offset_x, offset_y]: [f32; 2],
     style_colors: &StyleColors,
+    scale: f32,
 ) -> Result<Vec<CssRect>, RuntimeLayoutFailure> {
+    let in_pixels = |length: f32| (length * scale).round() / scale;
     let mut areas = Vec::new();
     for run in &layout.runs {
         let Some(line) = layout.lines.get(run.line_index) else {
@@ -548,7 +562,7 @@ fn hit_areas(
         let start = line.visible_x + offset_x;
         let end = start + line.visible_width;
         let (ascent, descent) = (run.font_metrics.ascent, run.font_metrics.descent);
-        let (ascent, descent) = (ascent.round(), descent.round());
+        let (ascent, descent) = (in_pixels(ascent), in_pixels(descent));
         let mut is_visible = Vec::with_capacity(run.glyphs.len());
         for glyph in &run.glyphs {
             is_visible.push(glyph_color(owner, &glyph.sources, style_colors)?.is_some());

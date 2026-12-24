@@ -46,7 +46,7 @@ fn rounded_boxes_clip_children_text_and_images_like_chrome() {
 }
 
 /// 칸마다 요소 하나를 놓은 문서의 장면을 칠해 Chrome의 픽셀과 비교한다. 허용하는 차이는 차례로 색이
-/// 섞이지 않은 픽셀, 섞인 픽셀, 섞인 픽셀의 평균이다.
+/// 섞이지 않은 픽셀, 섞인 픽셀, 섞인 픽셀의 평균이다. 기준에 `scale`이 있으면 그 배율의 화면에서 비교한다.
 pub(super) fn compare_pixels(reference: &str, count: usize, [flat, largest, average]: [f64; 3]) {
     let reference: Value = serde_json::from_str(reference).unwrap();
     let [width, height] = [0, 1].map(|index| reference["cell"][index].as_i64().unwrap() as i32);
@@ -56,16 +56,25 @@ pub(super) fn compare_pixels(reference: &str, count: usize, [flat, largest, aver
         .iter()
         .map(|case| {
             let html = case["html"].as_str().unwrap();
-            format!(r#"<div style="width:{width}px;height:{height}px">{html}</div>"#)
+            format!(
+                r#"<div style="width:{width}px;height:{height}px;overflow:hidden">{html}</div>"#
+            )
         })
         .collect();
     let style = reference["style"].as_str().unwrap();
     let html = format!(
         r#"<!doctype html><html><head><style>{style}</style></head><body>{cells}<main id="app">Spinon 루트 HTML</main></body></html>"#
     );
+    let scale = reference["scale"].as_f64().unwrap_or(1.);
+    let page = (height * cases.len() as i32 + 100) as f32;
+    let scene = super::scene_on(&html, super::screen(page, scale as f32));
+    let [width, height] = [width, height].map(|side| {
+        let pixels = f64::from(side) * scale;
+        assert_eq!(pixels.fract(), 0., "칸은 정수 개의 픽셀이어야 한다");
+        pixels as i32
+    });
     let size = [width, height * cases.len() as i32];
-    let scene = super::scene_with_height(&html, size[1] as f32 + 100.);
-    let raster = Raster::new(&scene, size, [255.; 3]);
+    let raster = Raster::new_at_scale(&scene, scale, size, [255.; 3]);
     for (number, case) in cases.iter().enumerate() {
         let label = case["html"].as_str().unwrap();
         let expected = chrome_pixels(&case["pixels"]);
@@ -76,6 +85,11 @@ pub(super) fn compare_pixels(reference: &str, count: usize, [flat, largest, aver
             for x in 0..width - 1 {
                 let actual = raster.at([x, top + y]);
                 let expected = expected[(y * width + x) as usize];
+                // 배율이 크면 macOS의 Chrome은 글자의 가장자리를 한 픽셀 가까이 번지게 칠한다.
+                let is_blank = actual == [255.; 3] && expected == actual;
+                if scale != 1. && (is_blank || raster.is_glyph_edge([x, top + y])) {
+                    continue;
+                }
                 let off = difference(actual, expected);
                 let near = |at: i32, end: i32| (at - 1).max(0)..=(at + 1).min(end - 1);
                 // 둘레의 색이 모두 같은 픽셀은 섞지 않았으므로 Chrome과 같아야 한다.

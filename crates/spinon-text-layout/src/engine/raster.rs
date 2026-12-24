@@ -40,13 +40,7 @@ impl TextLayoutEngine {
         {
             return Err(TextLayoutError::ForeignFontRegistrySnapshot);
         }
-        if !device_scale_factor.is_finite()
-            || device_scale_factor <= 0.0
-            || device_scale_factor > MAX_DEVICE_SCALE_FACTOR
-        {
-            return Err(TextLayoutError::InvalidRasterScale);
-        }
-        Ok(())
+        check_device_scale_factor(device_scale_factor)
     }
 
     /// 현재 등록된 고정 글꼴로 shaped glyph를 device-pixel bitmap으로 만듭니다.
@@ -211,6 +205,14 @@ fn source_is_from_layout(
         }
     }
     false
+}
+
+pub(super) fn check_device_scale_factor(scale: f32) -> Result<(), TextLayoutError> {
+    if scale.is_finite() && scale > 0.0 && scale <= MAX_DEVICE_SCALE_FACTOR {
+        Ok(())
+    } else {
+        Err(TextLayoutError::InvalidRasterScale)
+    }
 }
 
 /// 가장 가까운 픽셀에 맞춥니다. 반 픽셀은 아래나 오른쪽으로 갑니다.

@@ -7,7 +7,7 @@ import { card, samples, tables } from './line-position-samples.mjs';
 import { measurePixelRows } from './pixel-rows-browser.mjs';
 
 const reference = 'tests/fixtures/css/references/root-html-line-positions.json';
-const { agent, results } = measurePixelRows(samples.map(card), ['button{background:none}'], { solid: true });
+const { agent, results } = measurePixelRows(samples.map(card), ['button{background:none}'], { solid: 0.5 });
 const output = {
   agent, fontSha256: sha(read('tests/fixtures/resources/c15/Ahem.ttf')), ...tables,
   cases: samples.map((sample, i) => ({ ...sample, rows: results[i][0] })),
