@@ -30,6 +30,7 @@ fn input(parts: &[Part]) -> ParagraphInput {
                     width,
                     ascent,
                     descent,
+                    margin_left: 0.0,
                 };
                 input.boxes.insert(id, size);
                 BOX_CHARACTER.to_string()

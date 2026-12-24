@@ -23,16 +23,17 @@ pub(crate) enum StyloPreferenceGuard {
     OrthogonalWritingMode {
         _guard: OrthogonalWritingModePreferenceGuard,
     },
-    ScrollGesture {
-        _guard: ScrollGesturePreferenceGuard,
+    Unimplemented {
+        _guard: UnimplementedPreferenceGuard,
     },
 }
 
-pub(crate) struct ScrollGesturePreferenceGuard {
+/// Stylo가 Servo 빌드에서 막아 둔 속성을 읽게 합니다. 지원하지 않는 속성은 읽은 뒤에 거부해야 합니다.
+pub(crate) struct UnimplementedPreferenceGuard {
     _guard: RwLockWriteGuard<'static, ()>,
 }
 
-impl ScrollGesturePreferenceGuard {
+impl UnimplementedPreferenceGuard {
     fn enter() -> Self {
         let guard = STYLO_PREFERENCE_LOCK
             .write()
@@ -42,7 +43,7 @@ impl ScrollGesturePreferenceGuard {
     }
 }
 
-impl Drop for ScrollGesturePreferenceGuard {
+impl Drop for UnimplementedPreferenceGuard {
     fn drop(&mut self) {
         stylo_static_prefs::set_pref!("layout.unimplemented", false);
     }
@@ -77,9 +78,10 @@ pub(super) fn acquire_stylo_preferences(
     profile: super::ComputedStyleProfile,
 ) -> StyloPreferenceGuard {
     match profile {
-        super::ComputedStyleProfile::RuntimeBlockFlexScrollGestureV1 => {
-            StyloPreferenceGuard::ScrollGesture {
-                _guard: ScrollGesturePreferenceGuard::enter(),
+        super::ComputedStyleProfile::RuntimeBlockFlexScrollGestureV1
+        | super::ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
+            StyloPreferenceGuard::Unimplemented {
+                _guard: enable_unimplemented_preferences(),
             }
         }
         super::ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 => {
@@ -99,8 +101,8 @@ pub(crate) fn acquire_standard_stylo_preferences() -> StyloPreferenceGuard {
     }
 }
 
-pub(super) fn enable_scroll_gesture_preferences() -> ScrollGesturePreferenceGuard {
-    ScrollGesturePreferenceGuard::enter()
+pub(crate) fn enable_unimplemented_preferences() -> UnimplementedPreferenceGuard {
+    UnimplementedPreferenceGuard::enter()
 }
 
 pub(super) fn enable_orthogonal_writing_mode_preferences() -> OrthogonalWritingModePreferenceGuard {

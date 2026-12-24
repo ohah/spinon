@@ -11,7 +11,8 @@ use style::shared_lock::SharedRwLock;
 use url::Url;
 
 use crate::stylo_dom::{
-    acquire_standard_stylo_preferences, element::StyloElementData, node::StyloNode,
+    acquire_standard_stylo_preferences, element::StyloElementData,
+    enable_unimplemented_preferences, node::StyloNode,
 };
 
 use super::{StyloElement, element::StyloElementRef};
@@ -100,6 +101,24 @@ impl StyloDocumentView {
         root: HostNodeHandle,
     ) -> Result<Self, StyloDomError> {
         Self::new_shared(snapshot, root, true, QuirksMode::NoQuirks)
+    }
+
+    /// 기본 HTML 화면에서 쓰는 view를 만듭니다. Stylo가 막아 둔 속성도 읽고, 지원하지 않으면 cascade에서
+    /// 거부합니다.
+    pub fn new_root_html_shared(
+        snapshot: Arc<HostDocumentSnapshot>,
+        root: HostNodeHandle,
+    ) -> Result<Self, StyloDomError> {
+        let _preferences = enable_unimplemented_preferences();
+        Self::build_shared_with_base_url(
+            snapshot,
+            root,
+            true,
+            QuirksMode::NoQuirks,
+            "https://spinon.invalid/document.html",
+            true,
+            false,
+        )
     }
 
     /// 문서 URL을 기준으로 inline style 속성을 파싱하는 Stylo view를 만듭니다.

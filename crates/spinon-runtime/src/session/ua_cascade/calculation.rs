@@ -82,6 +82,11 @@ fn is_root_html_paint_profile(profile: RuntimeCalculationProfile) -> bool {
     }
 }
 
+/// 기본 앱에서 HTML과 글자를 그리는 화면입니다.
+fn is_root_html_text_profile(profile: RuntimeCalculationProfile) -> bool {
+    is_root_html_paint_profile(profile) && profile != RuntimeCalculationProfile::RootHtmlBlockPaint
+}
+
 #[derive(Clone, Debug)]
 pub(super) struct RuntimeCalculation {
     pub(super) roots: Arc<[RuntimeUaCascadeRoot]>,
@@ -657,6 +662,8 @@ fn compute_root(
             Arc::clone(&request.snapshot),
             root,
         )
+    } else if is_root_html_text_profile(calculation_profile) {
+        StyloDocumentView::new_root_html_shared(Arc::clone(&request.snapshot), root)
     } else if is_root_html_paint_profile(calculation_profile) {
         StyloDocumentView::new_html_shared(Arc::clone(&request.snapshot), root)
     } else {
@@ -664,7 +671,9 @@ fn compute_root(
     }
     .map_err(|error| error.to_string())?;
     #[cfg(not(feature = "c11-4-grid-track-sizing-fixture-test"))]
-    let view = if is_root_html_paint_profile(calculation_profile) {
+    let view = if is_root_html_text_profile(calculation_profile) {
+        StyloDocumentView::new_root_html_shared(Arc::clone(&request.snapshot), root)
+    } else if is_root_html_paint_profile(calculation_profile) {
         StyloDocumentView::new_html_shared(Arc::clone(&request.snapshot), root)
     } else {
         StyloDocumentView::new_html_runtime_mount_shared(Arc::clone(&request.snapshot), root)

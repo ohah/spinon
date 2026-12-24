@@ -32,6 +32,8 @@ mod inline_paint;
 mod markers;
 #[path = "root_html_default_render/style.rs"]
 mod style;
+#[path = "root_html_default_render/text_overflow.rs"]
+mod text_overflow;
 #[path = "root_html_default_render/tree.rs"]
 mod tree;
 
@@ -65,12 +67,15 @@ pub(super) struct Input {
     marker_sources: BTreeMap<NodeId, markers::Source>,
     markers: BTreeMap<NodeId, markers::Marker>,
     line_struts: BTreeMap<NodeId, f32>,
+    /// 블록마다 넘친 줄의 끝에 놓을 글과, 그 글꼴로 조판한 것
+    line_endings: BTreeMap<NodeId, String>,
+    ellipses: BTreeMap<NodeId, TextLayoutSnapshot>,
     node_handles: BTreeMap<NodeId, HostNodeHandle>,
     device_scale_factor: f32,
 }
 
 impl Input {
-    /// 목록의 표시를 조판합니다. 글꼴과 문단의 스타일을 정한 뒤 배치하기 전에 불러야 합니다.
+    /// 목록의 표시와 줄의 끝에 놓을 `…`를 조판합니다. 글꼴과 문단의 스타일을 정한 뒤 배치하기 전에 불러야 합니다.
     pub(super) fn layout_markers(&mut self) -> Result<(), RuntimeLayoutFailure> {
         self.markers = markers::layout(
             &self.marker_sources,
@@ -78,6 +83,8 @@ impl Input {
             &mut self.engine,
         )?;
         self.line_struts = markers::line_struts(&self.markers);
+        self.ellipses =
+            text_overflow::layout(&self.line_endings, &self.paragraph_styles, &mut self.engine)?;
         Ok(())
     }
 
@@ -168,6 +175,7 @@ pub(super) fn prepare(
     let mut decorations = BTreeMap::new();
     let mut style_colors = BTreeMap::new();
     let mut isolated = BTreeSet::new();
+    let mut line_endings = BTreeMap::new();
     for style in styles.elements.iter() {
         if !visible_elements.contains(&style.node_id) {
             continue;
@@ -209,6 +217,9 @@ pub(super) fn prepare(
                 }) => {}
             "block" => {
                 paragraph_styles.insert(style.node_id, paragraph_style(style)?);
+                let root_style = style_by_node[&root.id()];
+                let ending = text_overflow::ending(snapshot, root, root_style, style)?;
+                line_endings.extend(ending.map(|ending| (style.node_id, ending)));
             }
             "inline" => {
                 // 인라인 요소의 글자만 옮기거나 따로 섞는 방법은 아직 없다.
@@ -288,6 +299,8 @@ pub(super) fn prepare(
         marker_sources,
         markers: BTreeMap::new(),
         line_struts: BTreeMap::new(),
+        line_endings,
+        ellipses: BTreeMap::new(),
         style_colors,
         node_handles,
         device_scale_factor,
@@ -413,6 +426,7 @@ pub(super) fn attach(
     // 선의 자리는 글꼴을 찾아야 알 수 있다. 엔진은 선이 있는 문서에서만 복사한다.
     let mut decoration_engine = (!input.decorations.is_empty()).then(|| input.engine.clone());
     let mut texts = BTreeMap::new();
+    let mut hidden_boxes = BTreeSet::new();
     let scale = f64::from(input.device_scale_factor);
     for mut paragraph in paragraphs {
         // 문단의 원점은 렌더러가 글자를 놓는 픽셀에 맞춘다. 그 차이를 더해 원래 자리를 지킨다.
@@ -440,6 +454,16 @@ pub(super) fn attach(
             text,
             output.layout.revision,
         )?;
+        let ellipsis = input.ellipses.get(&owner);
+        let shortened = ellipsis.map(|ellipsis| text_overflow::shorten(text, ellipsis));
+        let mut hidden_glyphs = BTreeSet::new();
+        let shortened = shortened.map(|shortened| {
+            hidden_boxes.extend(shortened.hidden_boxes);
+            hidden_glyphs = shortened.hidden_glyphs;
+            shortened.text
+        });
+        let text = shortened.as_ref().unwrap_or(text);
+        let paragraph = Paragraph { text, ..paragraph };
         let [offset_x, offset_y] = paragraph.offset;
         let mut raster_input = text.layout.clone();
         for run in &mut raster_input.runs {
@@ -507,7 +531,9 @@ pub(super) fn attach(
                 }
             }
         }
-        let glyphs = glyphs.into_iter().zip(colors).zip(places).map(Some);
+        let glyphs = glyphs.into_iter().zip(colors).zip(places);
+        let glyphs = glyphs.filter(|(_, place)| !hidden_glyphs.contains(place));
+        let glyphs = glyphs.map(Some);
         let mut glyphs: Vec<_> = glyphs.collect();
         // 글 사이의 상자를 앞의 글 위에 그리고 뒤의 글을 그 위에 그리도록 상자마다 나눈다.
         for part in 0..=raster_input.placed_boxes.len() {
@@ -565,7 +591,12 @@ pub(super) fn attach(
         scene = images.attach(snapshot, output, scene)?;
     }
     let markers = markers::render(snapshot, input, &output.layout, &clips, expected_key)?;
-    root_html_contents::attach(snapshot, root, output, &clips, scene, markers, texts)
+    let contents = root_html_contents::Contents {
+        markers,
+        texts,
+        hidden_boxes,
+    };
+    root_html_contents::attach(snapshot, root, output, &clips, scene, contents)
 }
 
 /// 글자마다 세로로 옮길 거리입니다.

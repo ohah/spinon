@@ -415,6 +415,7 @@ impl TextLayoutEngine {
                                     width: size.width,
                                     height: size.ascent + size.descent,
                                 },
+                                margin_left: size.margin_left,
                                 text_range,
                                 is_rtl: run.is_rtl(),
                                 next_glyph: (runs.len(), 0),
@@ -626,21 +627,31 @@ impl TextLayoutEngine {
                 let after = boxes.position(|placed| placed.next_glyph > glyph);
                 after.map_or(placed_boxes.len(), |index| first_box + index)
             };
-            // 글이 없는 요소는 바로 오른쪽에 놓인 글자나 상자보다 먼저 그린다.
+            // 글이 없는 요소와, 왼쪽으로 쓰는 줄에서 왼쪽에 놓이는 줄바꿈 문자나 접힌 공백은 바로 오른쪽에 놓인
+            // 글자나 상자보다 먼저 그린다.
             let mut empty_places = BTreeMap::new();
             let mut next = ((runs.len(), 0), placed_boxes.len());
-            let has_empty = normalized
-                .empties
-                .range(text_start..text_end)
-                .next()
-                .is_some();
+            let mut empties = normalized.empties.range(text_start..text_end);
+            let has_empty = empties.next().is_some() || layout.is_rtl();
+            let glyph_places: BTreeMap<_, _> = line_runs
+                .iter()
+                .enumerate()
+                .filter(|_| has_empty)
+                .flat_map(|(index, run)| {
+                    let glyphs = run.glyphs.iter().enumerate().rev();
+                    glyphs.map(move |(i, glyph)| {
+                        (glyph.cluster_text_range.start, (first_run + index, i))
+                    })
+                })
+                .collect();
             for start in placed.order.iter().rev().filter(|_| has_empty) {
-                if normalized.empties.contains(start) {
+                // 방향이 섞인 줄에서는 접힌 공백의 순번이 자리와 다르다.
+                let is_collapsed = placed.cluster(*start).is_some_and(|it| it.collapsed);
+                if normalized.empties.contains(start) || is_collapsed && layout.is_rtl() {
                     empty_places.insert(*start, next);
                     continue;
                 }
-                // 접힌 공백은 그리지 않는다. 방향이 섞인 줄에서는 순번이 자리와 다르다.
-                if placed.cluster(*start).is_some_and(|it| it.collapsed) {
+                if is_collapsed {
                     continue;
                 }
                 let mut boxes = placed_boxes[first_box..].iter();
@@ -649,14 +660,11 @@ impl TextLayoutEngine {
                     next = (placed_boxes[index].next_glyph, index);
                     continue;
                 }
-                let glyph = line_runs.iter().enumerate().find_map(|(index, run)| {
-                    let mut glyphs = run.glyphs.iter();
-                    let glyph =
-                        glyphs.position(|glyph| glyph.cluster_text_range.start == *start)?;
-                    Some((first_run + index, glyph))
-                });
-                if let Some(glyph) = glyph {
-                    next = (glyph, boxes_before(glyph));
+                match glyph_places.get(start) {
+                    Some(&glyph) => next = (glyph, boxes_before(glyph)),
+                    None => {
+                        empty_places.insert(*start, next);
+                    }
                 }
             }
             for item in placed.boxes {
@@ -698,6 +706,10 @@ impl TextLayoutEngine {
                     baseline,
                     has_left_edge: item.has_left_edge,
                     has_right_edge: item.has_right_edge,
+                    margins: [
+                        f32::from(item.has_left_edge) * range.style.margin_left,
+                        f32::from(item.has_right_edge) * range.style.margin_right,
+                    ],
                     first_glyph,
                     placed_boxes_before,
                 });

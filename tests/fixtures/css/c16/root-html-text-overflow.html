@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { width:328px; margin:0; padding:16px; color:#142a46; background:#edf2f7; font:18px/28px sans-serif; }
+    h1 { margin:0 0 12px; font:bold 22px/32px sans-serif; }
+    article { margin:0 0 12px; }
+    .row { display:flex; margin:0 0 8px; padding:10px 12px; background:#ffffff; border-radius:10px; }
+    .cover { flex:none; width:28px; height:28px; margin:0 12px 0 0; }
+    .title { flex:1; min-width:0; margin:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#c9507a; }
+    .title span { color:#142a46; }
+    .time { flex:none; margin:0 0 0 12px; font-size:14px; }
+    .tag { display:inline-block; width:20px; height:12px; background:#90dbc7; }
+    .dawn { background:#244878; }
+    .rain { background:#2f855a; }
+    .wave { background:#a9d18e; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <h1>재생 목록</h1>
+  <article id="list">
+    <section class="row"><i class="cover dawn"></i><p class="title"><span>산책</span></p><p class="time">3:42</p></section>
+    <section class="row"><i class="cover rain"></i><p class="title"><span>비 오는 날 창가에서 듣는 오래된 피아노 연주곡</span></p><p class="time">5:08</p></section>
+    <section class="row"><i class="cover wave"></i><p class="title"><span>여름밤 파도 소리</span> <b class="tag"></b></p><p class="time">4:15</p></section>
+  </article>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

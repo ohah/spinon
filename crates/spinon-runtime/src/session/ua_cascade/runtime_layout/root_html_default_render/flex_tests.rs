@@ -118,6 +118,8 @@ mod shadows;
 mod stacking;
 #[path = "flex_tests/text_decorations.rs"]
 mod text_decorations;
+#[path = "flex_tests/text_overflow.rs"]
+mod text_overflow;
 #[path = "flex_tests/text_transforms.rs"]
 mod text_transforms;
 #[path = "flex_tests/vertical_align.rs"]
@@ -214,7 +216,7 @@ fn prepared_html_without_markers(
             .snapshot(),
     );
     let root = snapshot.root_children().next().unwrap();
-    let view = StyloDocumentView::new_html_shared(Arc::clone(&snapshot), root).unwrap();
+    let view = StyloDocumentView::new_root_html_shared(Arc::clone(&snapshot), root).unwrap();
     let sheets = collect_runtime_author_stylesheets(&snapshot).unwrap();
     let styles = spinon_style::compute_runtime_root_html_text_paint_cascade_with_stylesheets(
         &view,

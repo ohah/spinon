@@ -213,6 +213,7 @@ walk(step);</code></pre>
 </style>
 ```
 
+- `appearance`, `scroll-behavior`, `backdrop-filter`처럼 지원하지 않는 속성도 같다.
 - 값이 초기값인지는 스타일을 계산한 뒤에 확인한다. 초기값이 아니면 `unsupported_computed_value`와 함께 요소의 번호와 `opacity: 0.5` 같은 속성과 값을 알려 준다. 그리지 않는 `display:none` 요소는 확인하지 않는다.
 - `content`가 있는 `::before`와 `::after`, `::marker`, `::first-letter`는 거부한다.
 - `text-transform`은 `none`, `uppercase`, `lowercase`, `capitalize`를 받는다. 요소마다 다르게 쓸 수 있고 화면에 그리는 글자만 바뀐다. 목록의 표시와 버튼은 바깥의 값을 이어받지 않는다. 문서의 언어에 따라 달라지는 규칙은 적용하지 않는다.
@@ -705,6 +706,24 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 음수 간격이 글자보다 넓으면 글자의 너비는 음수가 되지 않고 0이 된다.
 - `button`은 세 속성을 이어받지 않는다. 버튼에 직접 지정한 값은 적용한다.
 - 길이와 백분율을 더하거나 뺀 `calc()`까지 받는다. `min()`이나 `max()`가 남는 식은 `unsupported_root_html_default_render_style`로 거부한다. `text-indent`의 `hanging`과 `each-line`은 스타일 엔진이 읽지 못한다. `style` 속성에 쓰면 `cascade_diagnostics`, 스타일시트에 쓰면 `cascade_failed`를 보고한다. [Chrome과 모바일 비교](evidence/root-html-text-spacing/README.md)와 [계산 방법](0070-c15-1-inline-text-layout.md#글자-간격과-들여쓰기)을 참고한다.
+
+### 넘친 글 줄이기
+
+`text-overflow:ellipsis`는 상자의 너비를 넘은 줄을 `…`로 줄인다. `overflow:hidden`과 함께 쓴다.
+
+```html
+<section style="display:flex">
+  <p style="flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis">비 오는 날 창가에서 듣는 오래된 피아노 연주곡</p>
+  <p>5:08</p>
+</section>
+```
+
+- 글자는 `…`가 들어갈 만큼 자르고, 다 들어가지 않는 이미지와 상자는 통째로 숨긴다. 숨긴 상자는 입력도 받지 않는다. 줄의 첫 글자나 상자는 들어가지 않아도 남는다.
+- 문단의 높이와 자리는 바뀌지 않는다. 줄이 여럿이면 넘친 줄만 줄인다.
+- 블록에 직접 놓인 글에만 적용한다. Flex와 Grid에 직접 쓴 글은 줄지 않으므로 글을 요소로 감싼다.
+- `clip`과 `ellipsis`, 따옴표로 묶은 글을 받는다. 글을 쓰면 `…` 대신 그 글을 놓는다. 두 값은 `unsupported_root_html_default_render_style`로 보고한다.
+
+[카드 308가지](evidence/root-html-text-overflow/README.md)의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 줄바꿈
 

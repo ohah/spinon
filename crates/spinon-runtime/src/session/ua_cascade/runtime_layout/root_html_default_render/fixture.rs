@@ -115,6 +115,8 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare_text_owners(
         marker_sources: BTreeMap::new(),
         markers: BTreeMap::new(),
         line_struts: BTreeMap::new(),
+        line_endings: BTreeMap::new(),
+        ellipses: BTreeMap::new(),
         node_handles,
         device_scale_factor: styles.viewport.device_scale_factor,
     })

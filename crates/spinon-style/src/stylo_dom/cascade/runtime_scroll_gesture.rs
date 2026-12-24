@@ -7,7 +7,7 @@ use style::properties::LonghandId;
 
 use super::{
     ComputedStyleProfile, CssCascadeError, CssViewport, StyloDocumentView, compute_cascade,
-    device::enable_scroll_gesture_preferences,
+    device::enable_unimplemented_preferences,
     runtime_layout::first_unsupported_inline_declaration,
     runtime_overflow::{
         runtime_block_flex_overflow_clip_author_properties,
@@ -75,7 +75,7 @@ pub fn compute_runtime_block_flex_scroll_gesture_cascade_with_stylesheets(
     }
     let properties = runtime_block_flex_scroll_gesture_properties();
     let profile_view = {
-        let _preferences = enable_scroll_gesture_preferences();
+        let _preferences = enable_unimplemented_preferences();
         view.rebuilt_with_current_stylo_preferences()
             .map_err(CssCascadeError::StyloViewRebuild)?
     };
@@ -94,7 +94,7 @@ pub fn first_unsupported_runtime_block_flex_scroll_gesture_inline_property(
     view: &StyloDocumentView,
 ) -> Option<(NodeId, String)> {
     let allowed = runtime_block_flex_scroll_gesture_author_properties();
-    let _preferences = enable_scroll_gesture_preferences();
+    let _preferences = enable_unimplemented_preferences();
     let view = view
         .rebuilt_with_current_stylo_preferences()
         .expect("유효한 Stylo view의 고정 snapshot과 root는 다시 구성할 수 있어야 합니다");

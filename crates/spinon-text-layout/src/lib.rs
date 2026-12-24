@@ -6,6 +6,7 @@ mod model;
 mod normalize;
 mod raster;
 mod snapshot;
+mod truncate;
 
 pub use engine::TextLayoutEngine;
 pub use engine::decorations::{
@@ -25,3 +26,4 @@ pub use snapshot::{
     TextIntrinsicLogicalSizes, TextLayoutSnapshot, TextLine, TextNodeFragment, TextRect, TextRun,
     TextSourceRange,
 };
+pub use truncate::HiddenContent;

@@ -1,8 +1,15 @@
 use super::super::{
     CssCascadeError, CssViewport, compute_runtime_root_html_text_paint_cascade_with_stylesheets,
 };
-use super::view_for_inline_style;
-use crate::{CssOrigin, StylesheetSource};
+use crate::{CssOrigin, StylesheetSource, StyloDocumentView};
+
+/// 기본 HTML 화면에서 쓰는 view입니다.
+fn view_for_inline_style(style: &str) -> (StyloDocumentView, spinon_core::NodeId) {
+    let (view, node) = super::view_for_inline_style(style);
+    let snapshot = std::sync::Arc::new(view.snapshot().clone());
+    let view = StyloDocumentView::new_root_html_shared(snapshot, view.root_handle());
+    (view.unwrap(), node)
+}
 
 /// 같은 선언을 스타일시트와 `style` 속성에 차례로 넣어 거부한 속성과 값을 돌려준다.
 fn rejected(css: &str) -> [Option<(&'static str, String)>; 2] {
@@ -60,6 +67,11 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         "display: none; filter: blur(2px)",
         "all: unset; display: block",
         "top: 4px; inset: 0",
+        // Stylo가 막아 둔 속성도 초기값이면 받는다.
+        "text-overflow: ellipsis",
+        "appearance: none; zoom: 1; contain: none; scroll-behavior: auto",
+        "mask: none; mask-size: cover; backdrop-filter: none",
+        "overscroll-behavior: auto; counter-reset: none; animation-range-start: 10%",
     ] {
         assert_eq!(rejected(css), [None, None], "{css}");
     }
@@ -81,6 +93,16 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         ("transition: opacity 0s 1s", "transition-delay", "1s"),
         ("animation: spin 1s", "animation-name", "spin"),
         ("outline: 1px solid", "outline-style", "solid"),
+        ("appearance: button", "appearance", "button"),
+        ("backdrop-filter: blur(2px)", "backdrop-filter", "blur(2px)"),
+        ("contain: paint", "contain", "paint"),
+        ("counter-increment: item", "counter-increment", "item 1"),
+        ("overscroll-behavior: none", "overscroll-behavior-x", "none"),
+        ("scroll-behavior: smooth", "scroll-behavior", "smooth"),
+        ("scrollbar-width: none", "scrollbar-width", "none"),
+        ("text-underline-offset: 2px", "text-underline-offset", "2px"),
+        ("text-orientation: upright", "text-orientation", "upright"),
+        ("zoom: 2", "zoom", "2"),
         (
             "--shift: 4px; transform: translateX(var(--shift))",
             "transform",

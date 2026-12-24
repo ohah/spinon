@@ -135,6 +135,7 @@ pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "text-indent",
     "text-transform",
     "text-align",
+    "text-overflow",
     "vertical-align",
     "alignment-baseline",
     "baseline-shift",
@@ -353,6 +354,7 @@ pub(super) fn runtime_root_html_text_paint_properties() -> Vec<(&'static str, Lo
         ("text-indent", LonghandId::TextIndent),
         ("text-transform", LonghandId::TextTransform),
         ("text-align", LonghandId::TextAlign),
+        ("text-overflow", LonghandId::TextOverflow),
         ("text-decoration-line", LonghandId::TextDecorationLine),
         ("text-decoration-style", LonghandId::TextDecorationStyle),
         (

@@ -14,7 +14,7 @@ use super::scroll::{
     apply_scroll_state, scroll_offset_sum,
 };
 use super::{
-    CssRect, CssSize, RuntimeBoxShadow, RuntimePageScaleTransform, RuntimePaintCommand,
+    CssClip, CssRect, CssSize, RuntimeBoxShadow, RuntimePageScaleTransform, RuntimePaintCommand,
     RuntimeRenderBox, RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey,
     RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedClip, RuntimeRoundedMask,
 };
@@ -225,6 +225,28 @@ impl RuntimeRenderSnapshot {
         snapshot.images = images.into();
         snapshot.paint_commands = paint_commands.into();
         Ok(snapshot)
+    }
+
+    /// `is_hidden`인 노드의 상자와 이미지를 그리지 않고 입력도 받지 않게 합니다. 자리는 그대로 남습니다.
+    pub fn with_hidden_nodes(&self, is_hidden: impl Fn(&NodeId) -> bool) -> Self {
+        let nothing = CssClip::empty();
+        let hide = |boxes: &[RuntimeRenderBox]| {
+            let boxes = boxes.iter().map(|item| match is_hidden(&item.node_id) {
+                true => item.with_clip(nothing),
+                false => *item,
+            });
+            boxes.collect()
+        };
+        let metadata = self.base_boxes.iter().zip(self.scroll_metadata.iter());
+        let metadata = metadata.map(|(item, metadata)| match is_hidden(&item.node_id) {
+            true => metadata.clone().with_clip(nothing),
+            false => metadata.clone(),
+        });
+        let mut snapshot = self.clone();
+        snapshot.scroll_metadata = metadata.collect();
+        snapshot.boxes = hide(&self.boxes);
+        snapshot.base_boxes = hide(&self.base_boxes);
+        snapshot
     }
 
     /// Root HTML 환경에서 검증된 DPR·초기 page scale을 이 scene의 WGPU 투영에 연결합니다.

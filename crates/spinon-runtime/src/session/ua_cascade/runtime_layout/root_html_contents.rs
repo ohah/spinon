@@ -1,7 +1,8 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, NodeId};
 use spinon_render::{RuntimePaintCommand, RuntimeRenderSnapshot, RuntimeRenderText};
+use spinon_style::ComputedCssPosition;
 use spinon_style_to_layout::StyleLayoutOutput;
 use spinon_style_to_render::{RootHtmlOverflowClips, RootHtmlPaintStep, root_html_paint_steps};
 
@@ -11,9 +12,19 @@ use super::{RuntimeLayoutFailure, layout_failure};
 /// 앞에 놓인 상자의 개수에 1을 더합니다. 상자가 문단의 첫 노드이면 두 문단을 같은 노드가 가리킵니다.
 pub(super) type TextPart = (NodeId, usize);
 
+/// 장면에 넣을 글자와, 그리지 않을 상자입니다.
+#[derive(Default)]
+pub(super) struct Contents {
+    /// 목록 항목의 표시. 항목의 내용보다 먼저 그린다.
+    pub(super) markers: BTreeMap<NodeId, RuntimeRenderText>,
+    /// 키에서 노드는 글자가 놓인 요소이거나, 블록과 섞인 글자의 첫 노드이다.
+    pub(super) texts: BTreeMap<TextPart, RuntimeRenderText>,
+    /// 줄을 줄이면서 숨긴 상자. 안에 든 상자와 글도 그리지 않고 입력도 받지 않는다. 따로 그리는 층은 남는다.
+    pub(super) hidden_boxes: BTreeSet<NodeId>,
+}
+
 /// 글자를 장면에 넣고 상자, 이미지와 함께 Chrome과 같은 단계로 그리게 합니다.
 ///
-/// `markers`는 목록 항목의 표시이며 항목의 내용보다 먼저 그립니다. `texts`의 키에서 노드는 글자가 놓인 요소이거나, 블록과 섞인 글자의 첫 노드입니다.
 /// 이미지는 `scene`에 미리 들어 있어야 합니다.
 pub(super) fn attach(
     snapshot: &HostDocumentSnapshot,
@@ -21,10 +32,21 @@ pub(super) fn attach(
     output: &StyleLayoutOutput,
     clips: &RootHtmlOverflowClips,
     scene: RuntimeRenderSnapshot,
-    mut markers: BTreeMap<NodeId, RuntimeRenderText>,
-    mut texts: BTreeMap<TextPart, RuntimeRenderText>,
+    contents: Contents,
 ) -> Result<RuntimeRenderSnapshot, RuntimeLayoutFailure> {
     let failure = |error: String| layout_failure("root_html_paint_failed", None, Some(error));
+    let Contents {
+        mut markers,
+        mut texts,
+        hidden_boxes,
+    } = contents;
+    // 글은 자신을 담은 상자의 범위에 잘리므로 상자와 함께 숨는다.
+    let scene = if hidden_boxes.is_empty() {
+        scene
+    } else {
+        let hidden = hidden_nodes(snapshot, root, &layers(output), &hidden_boxes);
+        scene.with_hidden_nodes(|node| hidden.contains(node))
+    };
     let steps =
         root_html_paint_steps(snapshot, root, output).map_err(|e| failure(e.to_string()))?;
     let boxes: BTreeMap<NodeId, usize> = scene
@@ -103,4 +125,35 @@ pub(super) fn attach(
         }
     }
     Ok(scene)
+}
+
+/// `position`이나 `opacity`로 층을 이루어 따로 그리는 요소입니다.
+fn layers(output: &StyleLayoutOutput) -> BTreeSet<NodeId> {
+    let styles = output.computed_styles.elements.iter();
+    let layers = styles.filter(|style| {
+        let opacity = style.properties.get("opacity").map(String::as_str);
+        style.layout_position != ComputedCssPosition::Static || opacity != Some("1")
+    });
+    layers.map(|style| style.node_id).collect()
+}
+
+/// 숨긴 상자와, 그 안에 있어서 함께 그리지 않는 노드입니다. 안에 있는 층은 상자와 함께 숨지 않습니다.
+fn hidden_nodes(
+    snapshot: &HostDocumentSnapshot,
+    root: HostNodeHandle,
+    layers: &BTreeSet<NodeId>,
+    boxes: &BTreeSet<NodeId>,
+) -> BTreeSet<NodeId> {
+    let mut found = BTreeSet::new();
+    let mut pending = vec![(root, false)];
+    while let Some((handle, is_inside)) = pending.pop() {
+        let node = handle.id();
+        let is_inside = is_inside && !layers.contains(&node) || boxes.contains(&node);
+        if is_inside {
+            found.insert(node);
+        }
+        let children = snapshot.children(handle).into_iter().flatten();
+        pending.extend(children.map(|child| (child, is_inside)));
+    }
+    found
 }

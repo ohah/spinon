@@ -144,48 +144,57 @@ pub(super) fn layout(
         let Some(paragraph) = paragraph_styles.get(&node) else {
             continue;
         };
-        let input = ParagraphInput {
-            node,
-            sources: vec![TextSource {
-                node,
-                inline_ancestors: Vec::new(),
-                text: source.text.clone(),
-                is_line_break: false,
-            }],
-            style: ParagraphStyle {
-                white_space: WhiteSpaceMode::Pre,
-                text_align: TextAlignMode::Start,
-                text_indent: 0.0,
-                text_indent_percent: 0.0,
-                text_transform: TextTransformMode::None,
-                ..paragraph.clone()
-            },
-            boxes: Default::default(),
-            vertical_aligns: Default::default(),
-            inline_styles: BTreeMap::new(),
-            inline_run_styles: BTreeMap::new(),
-        };
-        let mut layout = |width: f32| {
-            engine.layout_paragraph(&input, width).map_err(|error| {
-                layout_failure(
-                    "root_html_default_render_marker_failed",
-                    Some(node.get()),
-                    Some(error.to_string()),
-                )
-            })
-        };
-        // 글자가 표시의 상자를 꼭 채우도록 너비를 먼저 잰다.
-        let width = line_advance(&layout(f32::MAX / 4.0)?);
         markers.insert(
             node,
             Marker {
                 shape: source.shape,
-                text: layout(width)?,
+                text: layout_line(node, &source.text, paragraph, engine)?,
                 needs_line: source.needs_line,
             },
         );
     }
     Ok(markers)
+}
+
+/// 문서에 없는 짧은 글을 요소의 글꼴로 한 줄에 조판합니다. 너비는 글자를 꼭 채웁니다.
+pub(super) fn layout_line(
+    node: NodeId,
+    text: &str,
+    paragraph: &ParagraphStyle,
+    engine: &mut TextLayoutEngine,
+) -> Result<TextLayoutSnapshot, RuntimeLayoutFailure> {
+    let input = ParagraphInput {
+        node,
+        sources: vec![TextSource {
+            node,
+            inline_ancestors: Vec::new(),
+            text: text.to_owned(),
+            is_line_break: false,
+        }],
+        style: ParagraphStyle {
+            white_space: WhiteSpaceMode::Pre,
+            text_align: TextAlignMode::Start,
+            text_indent: 0.0,
+            text_indent_percent: 0.0,
+            text_transform: TextTransformMode::None,
+            ..paragraph.clone()
+        },
+        boxes: Default::default(),
+        vertical_aligns: Default::default(),
+        inline_styles: BTreeMap::new(),
+        inline_run_styles: BTreeMap::new(),
+    };
+    let mut layout = |width: f32| {
+        engine.layout_paragraph(&input, width).map_err(|error| {
+            layout_failure(
+                "root_html_default_render_marker_failed",
+                Some(node.get()),
+                Some(error.to_string()),
+            )
+        })
+    };
+    let width = line_advance(&layout(f32::MAX / 4.0)?);
+    layout(width)
 }
 
 fn line_advance(text: &TextLayoutSnapshot) -> f32 {

@@ -1,0 +1,74 @@
+C16.6 · 넘친 글을 줄임표로 줄이기
+기준 커밋 0d12632c2
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+260 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 139, 60, 3, 2, 3, 4, 315, 128개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+813 passed; 6 failed; 2 ignored
+6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 999
+ℹ pass 994
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+넘친 줄을 줄인 카드 308가지 · 색이 섞이지 않은 픽셀의 차이 9 미만, 배율 2.625에서 80가지의 차이 10 미만
+점 357,572개 · 입력을 받는 요소가 모두 같음. 숨긴 상자 안에 글이 있는 카드 3가지는 뺌
+기준에 없는 무작위 카드 400가지씩 여덟 묶음 · 다른 카드가 나올 때마다 규칙을 고쳤고, 마지막으로 고친 뒤 돌린 한 묶음은 모두 같음
+글자와 글이 없는 요소 1만 2천 개를 줄인 문서 · 20초 안에 그림
+Android 화면 · 두 상태에서 긴 제목만 줄임표로 끝남. 글자와 둥근 모서리의 곡선을 뺀 모든 픽셀이 채널 차이 3 이하
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과
+오른쪽에서 왼쪽으로 쓰는 줄의 넘침을 오른쪽에서 잼 · 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+줄 끝에 남는 글이 없는 요소도 셈 · 픽셀 검사 실패
+줄바꿈 뒤에서 끝나는 여백도 셈 · 픽셀 검사 실패
+글이 없는 요소를 첫 항목으로 보지 않음 · 픽셀, 입력 검사 실패
+들어가지 않는 첫 상자도 숨김 · 배율 2.625의 픽셀, 픽셀 검사 실패
+상자의 왼쪽 여백을 한 번만 셈 · 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+첫 글자도 줄임표에 자리를 내줌 · 픽셀 검사 실패
+오른쪽에서 왼쪽으로 쓰는 줄에서 왼쪽 글자를 남김 · 배율 2.625의 픽셀, 픽셀 검사 실패
+상자 뒤의 줄임표를 문단의 색으로 그림 · 배율 2.625의 픽셀, 픽셀 검사 실패
+상자 뒤의 줄임표에도 선을 그음 · 픽셀 검사 실패
+줄임표를 첫 줄의 높이에 둠 · 배율 2.625의 픽셀, 픽셀 검사 실패
+낱말에 붙은 글이 없는 요소도 빼고 셈 · 픽셀 검사 실패
+줄바꿈 앞의 글이 없는 요소도 빼고 셈 · 픽셀 검사 실패
+요소의 바깥 여백을 빼고 셈 · 픽셀 검사 실패
+숨긴 글에도 선을 그음 · 픽셀 검사 실패
+넘친 글자를 숨기지 않음 · 배율 2.625의 픽셀, 픽셀 검사 실패
+줄을 나누는 문단과 나누지 않는 문단을 바꿔 봄 · 배율 2.625의 픽셀, 픽셀 검사 실패
+페이지에 직접 쓴 글도 줄임 · 페이지에 직접 쓴 글 검사 실패
+넘친 내용을 자르지 않아도 줄임 · 픽셀 검사 실패
+줄임표에도 글자 간격을 넣음 · 배율 2.625의 픽셀, 픽셀 검사 실패
+숨긴 상자 안의 층도 숨김 · 픽셀, 입력 검사 실패
+접힌 공백을 줄의 끝에 그림 · 픽셀 검사 실패
+줄바꿈 문자를 줄의 끝에 그림 · 픽셀 검사 실패
+숨긴 상자의 배경과 글을 그림 · 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+두 값을 하나로 읽음 · 따옴표로 묶은 글, 받지 않는 값 검사 실패
+따옴표로 묶은 글 대신 줄임표를 놓음 · 픽셀, 입력 검사 실패
+처음에 잡지 못한 네 가지 가운데 하나는 구별되는 카드를 더한 뒤 잡았고, 둘은 필요 없는 조건이라 코드에서 지웠다. 하나는 컴파일되지 않아 바꿔 넣는 코드를 고쳐 다시 실험했다.
+
+변조 실험 · 근거를 바꾼 사본
+이전 화면 재사용, 다른 문서의 화면, 좌표 원점 변경, 리비전 불일치, 상자 하나 삭제, 기준 두 가지에서 바뀌거나 지워진 조건 · 9가지 모두 검사 실패
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, Android 앱은 상자 3개 제출
+iOS 시뮬레이터용 앱은 이 코드로 빌드했다. 시뮬레이터에서 앱의 화면이 열리지 않아 화면은 확인하지 못했다
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

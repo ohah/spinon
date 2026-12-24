@@ -190,6 +190,14 @@ impl RuntimeScrollRenderMetadata {
         &self.clip_layers
     }
 
+    /// 지금까지의 범위를 `clip`으로 더 좁힙니다.
+    pub(super) fn with_clip(mut self, clip: CssClip) -> Self {
+        let layers = self.clip_layers.iter().cloned();
+        let added = RuntimeScrollClipLayer::new(clip, clip, Vec::new());
+        self.clip_layers = layers.chain([added]).collect();
+        self
+    }
+
     #[cfg(feature = "c12-5-sticky-fixture-test")]
     pub const fn sticky_constraint(&self) -> Option<&RuntimeStickyConstraint> {
         self.sticky_constraint.as_ref()

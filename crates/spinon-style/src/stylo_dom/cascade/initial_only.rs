@@ -22,7 +22,7 @@ use crate::{
 };
 
 /// 짝이 되는 속성이 초기값이면 어떤 값이든 화면을 바꾸지 않는 속성입니다. 짝이 되는 속성은
-/// `outline-style`, `background-image`, `transform`, `animation-name`과 `transition`의 두 시간입니다. 이
+/// `outline-style`, `background-image`, `mask-image`, `transform`, `animation-name`과 `transition`의 두 시간입니다. 이
 /// 속성에 다른 값을 쓰면 그 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다.
 const NO_EFFECT_ALONE: &[&str] = &[
     "outline-color",
@@ -42,8 +42,18 @@ const NO_EFFECT_ALONE: &[&str] = &[
     "animation-fill-mode",
     "animation-iteration-count",
     "animation-play-state",
+    "animation-range-end",
+    "animation-range-start",
     "animation-timeline",
     "animation-timing-function",
+    "mask-clip",
+    "mask-composite",
+    "mask-mode",
+    "mask-origin",
+    "mask-position-x",
+    "mask-position-y",
+    "mask-repeat",
+    "mask-size",
     "transition-behavior",
     "transition-property",
     "transition-timing-function",

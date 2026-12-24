@@ -149,6 +149,7 @@ impl CalcLayoutTree {
                 width: output.size.width + margin.left + margin.right,
                 ascent: margin.top + baseline.unwrap_or(output.size.height + margin.bottom),
                 descent: baseline.map_or(0.0, |y| output.size.height - y + margin.bottom),
+                margin_left: margin.left,
             };
             boxes.push(SizedBox {
                 id: child,

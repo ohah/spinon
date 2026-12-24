@@ -151,6 +151,8 @@ pub struct InlineBoxFragment {
     /// 요소의 왼쪽과 오른쪽 끝이 이 조각에 있는지 나타냅니다. 줄이 바뀐 쪽에는 테두리와 안쪽 여백이 없습니다.
     pub has_left_edge: bool,
     pub has_right_edge: bool,
+    /// 이 조각의 왼쪽과 오른쪽에 있는 바깥 여백
+    pub margins: [f32; 2],
     /// 이 상자 위에 처음 그리는 글자입니다. `runs`의 번호와 그 안의 글자 번호입니다.
     pub first_glyph: (usize, usize),
     /// 이 상자보다 먼저 그리는 `placed_boxes`의 개수입니다.
@@ -163,6 +165,8 @@ pub struct PlacedParagraphBox {
     pub node: NodeId,
     pub line_index: usize,
     pub rect: TextRect,
+    /// `rect`에 들어 있는 왼쪽 여백
+    pub margin_left: f32,
     pub text_range: Range<usize>,
     pub is_rtl: bool,
     /// 이 상자 다음에 그리는 글자입니다. `runs`의 번호와 그 안의 글자 번호입니다.

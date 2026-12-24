@@ -129,6 +129,15 @@ impl CssClip {
         Self { x: None, y: None }
     }
 
+    /// 아무 점도 들어 있지 않은 범위입니다.
+    pub const fn empty() -> Self {
+        let nowhere = Some(CssAxisClip { min: 0.0, max: 0.0 });
+        Self {
+            x: nowhere,
+            y: nowhere,
+        }
+    }
+
     pub const fn x(self) -> Option<CssAxisClip> {
         self.x
     }

@@ -276,7 +276,9 @@ pub(super) fn attach(
         output,
         &clips,
         scene,
-        BTreeMap::new(),
-        texts,
+        root_html_contents::Contents {
+            texts,
+            ..Default::default()
+        },
     )
 }
