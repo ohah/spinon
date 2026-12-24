@@ -155,8 +155,8 @@ fn unscale(layout: &mut TextLayoutSnapshot, scale: f32) {
     }
     for fragment in &mut layout.inline_boxes {
         fragment.baseline /= scale;
-        for margin in &mut fragment.margins {
-            *margin /= scale;
+        for edge in fragment.margins.iter_mut().chain(&mut fragment.insets) {
+            *edge /= scale;
         }
         unscale_rect(&mut fragment.rect);
     }

@@ -30,7 +30,7 @@ test('비교한 카드가 생성기의 결과와 같다', () => {
   assert.deepEqual([pixels.cell, pixels.step, pixels.style], [cell, step, cardStyle]);
   const cards = shortenedCards();
   assert.deepEqual(pixels.cases.map(({ html }) => html), cards);
-  assert.equal(cards.length, 308);
+  assert.equal(cards.length, 375);
   assert.equal(cards.filter(hidesText).length, 3);
   const hits = pixels.cases.map(({ hits }) => hits).join('');
   assert.equal(hits.length, cards.length * (cell[0] / step) * (cell[1] / step));

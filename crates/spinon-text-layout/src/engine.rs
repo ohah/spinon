@@ -710,6 +710,12 @@ impl TextLayoutEngine {
                         f32::from(item.has_left_edge) * range.style.margin_left,
                         f32::from(item.has_right_edge) * range.style.margin_right,
                     ],
+                    insets: [
+                        f32::from(item.has_left_edge)
+                            * (range.style.border.left + range.style.padding.left),
+                        f32::from(item.has_right_edge)
+                            * (range.style.border.right + range.style.padding.right),
+                    ],
                     first_glyph,
                     placed_boxes_before,
                 });

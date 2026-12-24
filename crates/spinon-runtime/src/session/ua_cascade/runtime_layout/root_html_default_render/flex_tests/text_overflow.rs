@@ -7,7 +7,7 @@ const PIXELS: &str = include_str!(concat!(
 
 #[test]
 fn shortened_lines_are_painted_like_chrome() {
-    super::rounded_corners::compare_pixels(PIXELS, 308, [9., 130., 30.]);
+    super::rounded_corners::compare_pixels(PIXELS, 375, [9., 130., 30.]);
 }
 
 #[test]
@@ -63,6 +63,24 @@ fn unsupported_values_are_reported() {
         assert_eq!(error.code, "unsupported_root_html_default_render_style");
         assert_eq!(error.property.unwrap(), format!("text-overflow: {value}"));
     }
+}
+
+/// 줄을 나누는 문단에서 상자 바로 뒤의 줄바꿈은 다음 줄로 넘어갈 수 있다. 그 앞의 여백 때문에 상자를 숨기지 않는다.
+#[test]
+fn a_box_before_a_padded_break_stays() {
+    let shows_box = |space: &str| {
+        let style = "body,p{margin:0;font:10px/16px Ahem}i{display:inline-block;width:70px;height:9px;background:#000}";
+        let own = format!("width:90px;overflow:hidden;white-space:{space};text-overflow:ellipsis");
+        let content = "XX<i></i><b style='padding:0 3px'><br>X</b>";
+        let html = format!(
+            "<!doctype html><html><head><style>{style}</style></head><body><p style='{own}'>{content}</p></body></html>"
+        );
+        let scene = super::scene_with_height(&html, 400.);
+        let mut boxes = scene.boxes().iter();
+        let item = boxes.find(|item| item.frame_css_px().height() == 9.);
+        item.unwrap().clip_css_px().contains(30., 8.)
+    };
+    assert_eq!(["normal", "nowrap"].map(shows_box), [true, false]);
 }
 
 /// `body`의 `overflow`는 화면에 적용되므로 `body`에 직접 쓴 글은 줄이지 않는다.

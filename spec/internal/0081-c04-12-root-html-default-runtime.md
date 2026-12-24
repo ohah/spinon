@@ -723,7 +723,7 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 블록에 직접 놓인 글에만 적용한다. Flex와 Grid에 직접 쓴 글은 줄지 않으므로 글을 요소로 감싼다.
 - `clip`과 `ellipsis`, 따옴표로 묶은 글을 받는다. 글을 쓰면 `…` 대신 그 글을 놓는다. 두 값은 `unsupported_root_html_default_render_style`로 보고한다.
 
-[카드 308가지](evidence/root-html-text-overflow/README.md)의 픽셀과 입력을 Chrome과 비교했다.
+[카드 375가지](evidence/root-html-text-overflow/README.md)의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 줄바꿈
 

@@ -45,6 +45,12 @@ const rareCards = [
   ...[words(8) + ' ' + '<em style="padding:0 9px"></em> ' + words(3), words(9) + '<em style="padding:0 9px"></em> ' + words(3), words(9) + '<em style="padding:0 9px"></em><br>' + words(3), box(90) + '<em style="padding:0 9px"></em><br>' + words(3), box(90) + '<em style="padding:0 9px"></em>' + words(3)].map(content => card('width:97px;white-space:normal', content)),
   // 줄바꿈을 품은 요소가 바로 뒤에서 끝나면 그 여백은 세지 않는다.
   ...['<b style="margin:0 5px">XXXX<br></b>', '<b><b style="margin:0 5px">XXXX</b><br></b>'].flatMap(content => ['', ';direction:rtl'].map(own => card('width:47px' + own, content))),
+  // 줄 끝에서 시작해 바로 줄바꿈을 품은 요소는 여는 여백만 센다.
+  ...['margin:0 0 0 8px', 'padding:0 0 0 8px', 'margin:0 8px 0 0;padding:0 8px 0 0', 'margin:0 -8px 0 8px;padding:0 9px 0 0'].flatMap(edge => ['', ';direction:rtl', ';white-space:normal'].map(own => card('width:90px' + own, words(9) + '<b style="' + edge + '"><br>X</b>'))),
+  ...['<b style="margin:0 0 0 8px"><b><br>X</b></b>', '<b style="margin:0 0 0 8px"></b><br>X', '<b style="margin:0 0 0 -8px"><b style="padding:0 0 0 12px"><br>X</b></b>'].map(content => card('width:90px', words(9) + content)),
+  // 줄바꿈을 품은 요소가 같은 줄에서 시작하고 끝난다. 글이 없는 요소가 줄바꿈의 앞에 있기도 하다.
+  ...['<b style="padding:0 8px 0 0"><br></b>', '<b style="padding:0 0 0 8px"><br></b>', '<b style="padding:0 1px"><b style="padding:0 8px"><br></b></b>', '<b style="padding:0 1px 0 0"><b style="padding:0 8px 0 0"><br></b></b>', '<b style="padding:0 8px"><b style="margin:0 -8px"><br></b></b>', '<b style="padding:0 2px"><em style="padding:0 5px"></em><br>X</b>']
+    .flatMap(content => ['', ';direction:rtl', ';white-space:normal', ';white-space:normal;direction:rtl'].map(own => card('width:90px' + own, words(9) + content))),
   // 오른쪽에서 왼쪽으로 쓰는 줄에서 줄바꿈이 든 요소의 배경은 자기 글자를 덮지 않는다.
   ...['', 'XXX' + box(14)].map(first => card('width:97px;direction:rtl', first + words(3) + '<b style="background-color:#90dbc7">XX<br></b>' + words(1))),
   card('width:97px;direction:rtl;white-space:normal', '<b style="background-color:#a9d18e">XXX</b>' + words(3) + '<b style="padding:0 7px"> XXX</b>'),
@@ -77,11 +83,15 @@ export function shortenedCards({ count = 220, seed = 20290301 } = {}) {
     if (kind < 0.92) return '<br>';
     return depth < 2 ? '<b' + style(edges()) + '>' + run(depth + 1, 3) + '</b>' : letters();
   };
+  // 줄바꿈을 바로 품은 요소
+  const broken = () => '<b' + style(edges()) + '><br>' + letters() + '</b>';
   const run = (depth, most) => Array.from({ length: 1 + Math.floor(next() * most) }, () => pick(['', '', ' ']) + item(depth)).join('');
   const section = () => card([
     'width:' + pick([44, 61, 80, 97, 110]) + 'px', next() < 0.2 && 'direction:rtl', next() < 0.2 && 'text-align:' + pick(['center', 'right', 'justify']),
     next() < 0.12 && 'letter-spacing:' + pick(['3px', '-1px']), next() < 0.12 && 'text-indent:' + pick(['14px', '-6px']), next() < 0.12 && 'padding:3px 9px',
     next() < 0.1 && 'white-space:' + pick(['normal', 'pre']), next() < 0.1 && 'text-decoration:underline', next() < 0.08 && 'line-height:9px',
   ].filter(Boolean).join(';'), run(0, 7));
-  return [...Array.from({ length: count }, section), ...rareCards];
+  // 줄 끝에서 요소가 시작하고 바로 줄바꿈이 오는 줄
+  const brokenSection = () => card('width:' + pick([44, 61, 80, 97, 110]) + 'px' + (next() < 0.3 ? ';direction:rtl' : '') + (next() < 0.2 ? ';white-space:normal' : ''), run(0, 4) + broken() + run(0, 2));
+  return [...Array.from({ length: count }, section), ...Array.from({ length: Math.ceil(count / 8) }, brokenSection), ...rareCards];
 }

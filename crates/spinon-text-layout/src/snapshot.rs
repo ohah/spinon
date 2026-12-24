@@ -153,6 +153,8 @@ pub struct InlineBoxFragment {
     pub has_right_edge: bool,
     /// 이 조각의 왼쪽과 오른쪽에 있는 바깥 여백
     pub margins: [f32; 2],
+    /// 이 조각의 왼쪽과 오른쪽에 있는 테두리와 안쪽 여백을 더한 너비
+    pub insets: [f32; 2],
     /// 이 상자 위에 처음 그리는 글자입니다. `runs`의 번호와 그 안의 글자 번호입니다.
     pub first_glyph: (usize, usize),
     /// 이 상자보다 먼저 그리는 `placed_boxes`의 개수입니다.

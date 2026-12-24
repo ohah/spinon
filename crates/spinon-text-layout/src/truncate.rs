@@ -66,10 +66,25 @@ impl TextLayoutSnapshot {
                 true => self.trailing_empty_elements(index),
                 false => BTreeSet::new(),
             };
-            // 줄바꿈을 품은 요소가 바로 뒤에서 끝나면 그 여백도 세지 않는다.
-            staying.extend(self.elements_around_break(index));
-            if !staying.is_empty() && outside(self.bounds_without(index, &staying)) <= UNIT {
-                continue;
+            // 줄바꿈을 품은 요소는 줄바꿈까지만 센다. 바로 뒤에서 끝나는 여백은 세지 않는다.
+            let around_break = self.elements_around_break(index);
+            staying.extend(&around_break);
+            if !staying.is_empty() {
+                let fits = |bounds| outside(bounds) <= UNIT;
+                // 상자나 공백 바로 뒤의 줄바꿈은 줄을 나누는 문단에서 다음 줄로 넘어갈 수 있으므로 세지 않는다.
+                let end = self.lines[index].text_range.end;
+                let is_loose = wraps
+                    && self.text[..end]
+                        .strip_suffix('\n')
+                        .is_some_and(|text| text.ends_with([' ', BOX_CHARACTER]));
+                let break_at = self
+                    .break_position(index, &around_break)
+                    .filter(|_| !is_loose);
+                if fits(self.bounds_without(index, &staying))
+                    && break_at.is_none_or(|x| fits([x, x]))
+                {
+                    continue;
+                }
             }
             let mut items = self.items_of(index);
             // 줄이 시작하는 쪽부터 잰 자리로 바꾼다.
@@ -194,6 +209,17 @@ impl TextLayoutSnapshot {
         let mut sources = self.sources.iter();
         let source = sources.find(|source| source.paragraph_utf8.contains(&(end - 1)));
         source.map_or(Vec::new(), |source| source.inline_ancestors.clone())
+    }
+
+    /// 줄바꿈을 품은 `elements`가 있을 때 줄바꿈이 놓인 자리입니다. 줄바꿈의 앞에 있는 글은 따로 세므로 글이
+    /// 없다고 보고 요소의 오른쪽에서 잽니다.
+    fn break_position(&self, line: usize, elements: &[NodeId]) -> Option<f32> {
+        let mut inner_first = elements.iter().rev();
+        inner_first.find_map(|node| {
+            let mut boxes = self.inline_boxes.iter();
+            let item = boxes.find(|item| item.node == *node && item.line_index == line)?;
+            Some(item.rect.x + item.rect.width - item.insets[1])
+        })
     }
 
     /// 줄에서 `excluded`를 뺀 글자와 상자, 인라인 요소의 왼쪽 끝과 오른쪽 끝입니다.
