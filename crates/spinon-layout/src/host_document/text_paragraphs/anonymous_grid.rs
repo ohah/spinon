@@ -150,6 +150,7 @@ fn flush_anonymous_grid_text_run(
         sources: std::mem::take(sources),
         style: paragraph_style.clone(),
         boxes: Default::default(),
+        vertical_aligns: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     };

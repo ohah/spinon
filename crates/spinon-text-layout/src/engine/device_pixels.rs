@@ -7,7 +7,7 @@
 use super::TextLayoutEngine;
 use crate::{
     InlineEdges, ParagraphInput, TextIntrinsicInlineSizes, TextLayoutError, TextLayoutSnapshot,
-    TextRect,
+    TextRect, VerticalAlign,
 };
 
 impl TextLayoutEngine {
@@ -91,6 +91,11 @@ fn scaled_input(input: &ParagraphInput, scale: f32) -> ParagraphInput {
         style.margin_left *= scale;
         style.margin_right *= scale;
     }
+    for align in input.vertical_aligns.aligns.values_mut() {
+        if let VerticalAlign::Length { px, .. } = align {
+            *px *= scale;
+        }
+    }
     for size in input.boxes.values_mut() {
         size.width *= scale;
         size.ascent *= scale;
@@ -148,6 +153,7 @@ fn unscale(layout: &mut TextLayoutSnapshot, scale: f32) {
         unscale_rect(&mut fragment.rect);
     }
     for fragment in &mut layout.inline_boxes {
+        fragment.baseline /= scale;
         unscale_rect(&mut fragment.rect);
     }
     for item in &mut layout.placed_boxes {

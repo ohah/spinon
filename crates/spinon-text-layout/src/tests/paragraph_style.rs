@@ -177,6 +177,7 @@ fn paragraph_style_rejects_invalid_family_and_negative_or_non_finite_metrics() {
             }],
             style,
             boxes: Default::default(),
+            vertical_aligns: Default::default(),
             inline_styles: Default::default(),
             inline_run_styles: Default::default(),
         };
@@ -215,6 +216,7 @@ fn paragraph_style_allows_zero_line_height_and_keeps_text_lines_finite() {
             ..ParagraphStyle::default()
         },
         boxes: Default::default(),
+        vertical_aligns: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     };

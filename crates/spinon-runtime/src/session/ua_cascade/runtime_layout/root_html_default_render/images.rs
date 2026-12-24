@@ -55,7 +55,17 @@ impl InlineImages {
                     .is_some_and(|mut c| c.next().is_some())
                 || element.attributes().keys().any(|name| {
                     name.namespace().is_none()
-                        && matches!(name.local_name(), "srcset" | "sizes" | "loading")
+                        && matches!(
+                            name.local_name(),
+                            "srcset"
+                                | "sizes"
+                                | "loading"
+                                // 스타일 대신 자리와 여백을 정하던 오래된 속성이다.
+                                | "align"
+                                | "border"
+                                | "hspace"
+                                | "vspace"
+                        )
                 })
             {
                 return Err(layout_failure(

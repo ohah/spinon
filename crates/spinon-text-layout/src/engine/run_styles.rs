@@ -6,7 +6,7 @@ use parley::{
 };
 use spinon_core::NodeId;
 
-use crate::{InlineRunStyle, ParagraphInput};
+use crate::{InlineRunStyle, ParagraphInput, VerticalAlign};
 
 /// Parley는 줄의 처음에서 너비가 0인 글자 뒤를 줄을 나눌 자리로 보지 않습니다. Chrome은 빈 상자 뒤에서도
 /// 나누므로 아주 좁은 너비를 주고, 줄을 놓을 때 다시 뺍니다.
@@ -101,7 +101,10 @@ pub(super) fn push_content(
         }
         for depth in common..ancestors.len() {
             let style = owner_run_style(input, &ancestors[..=depth]);
-            let pushed = style != owner_run_style(input, &ancestors[..depth]);
+            // 높이가 다른 글자는 글꼴이 같아도 나누어 놓는다.
+            let align = input.vertical_aligns.aligns.get(&ancestors[depth]);
+            let pushed = align.is_some_and(|align| *align != VerticalAlign::Baseline)
+                || style != owner_run_style(input, &ancestors[..depth]);
             if pushed {
                 builder.push_style_modification_span(&[
                     StyleProperty::FontFamily(style.font_family.as_str().into()),

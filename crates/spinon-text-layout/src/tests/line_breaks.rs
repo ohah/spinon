@@ -33,7 +33,11 @@ fn soft_wraps_between_character_pairs_match_chrome() {
             input.style.line_break = LineBreakMode::Normal;
         }
         // 글꼴에 없는 글자도 나뉘는 자리는 같다. 글리프를 확인하기 전의 배치를 쓴다.
-        let built = engine.build_parley_layout(&input, Vec::new());
+        let built = engine.build_parley_layout(
+            &input,
+            Vec::new(),
+            crate::engine::line_breaks::BreakPurpose::Lines,
+        );
         let BuiltParleyLayout {
             normalized,
             mut layout,

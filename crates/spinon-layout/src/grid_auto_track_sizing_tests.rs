@@ -469,6 +469,7 @@ fn track_sizing_combines_explicit_auto_and_positive_implicit_tracks_with_text() 
             ..crate::ParagraphStyle::default()
         },
         boxes: Default::default(),
+        vertical_aligns: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     };

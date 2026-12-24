@@ -22,6 +22,7 @@ mod letter_spacing;
 mod line_breaks;
 mod raster;
 mod run_styles;
+mod vertical_align;
 
 use glyphs::{StyledGlyphs, positioned_glyphs_with_sources};
 use letter_spacing::visible_line_advance;
@@ -84,6 +85,7 @@ impl TextLayoutEngine {
             breaks_before: false,
             before_collapsible: false,
             follows_space: false,
+            leads_with_space: false,
             strut: (0.0, 0.0),
             after_break: false,
             placed: None,
@@ -111,7 +113,11 @@ impl TextLayoutEngine {
             mut inline_boundaries,
             mut inline_ranges,
             mut layout,
-        } = self.build_parley_layout(input, additional_inline_items)?;
+        } = self.build_parley_layout(
+            input,
+            additional_inline_items,
+            line_breaks::BreakPurpose::Lines,
+        )?;
         let indent = intrinsic::set_text_indent(&mut layout, &input.style, available_width);
         let letter_spacing = input.style.suppressed_letter_spacing();
         if normalized.text.is_empty() {
@@ -167,6 +173,7 @@ impl TextLayoutEngine {
                 boundary.strut = (above, height - above);
             }
         }
+        let aligned = self.aligned_paragraph(input, &normalized, &inline_ranges)?;
         let starts = break_lines::break_lines(&mut layout, &inline_boundaries, break_width, indent);
         for range in &mut inline_ranges {
             range.detached_start = starts.on_previous_line.contains(&range.node);
@@ -218,7 +225,6 @@ impl TextLayoutEngine {
             // Parley는 줄이 시작하는 자리를 정수로 맞춘다. CSS의 줄은 높이의 소수점까지 쌓인다.
             let line_top = next_line_top as f32;
             let line_shift = line_top - metrics.block_min_coord;
-            next_line_top += f64::from(metrics.line_height);
             let text_range = line.text_range();
             let line_ends_with_soft_hyphen = valid_text_range(&text_range, &normalized.text)
                 && normalized.text[..text_range.end].ends_with('\u{00ad}');
@@ -268,6 +274,47 @@ impl TextLayoutEngine {
             .ok_or(TextLayoutError::InvalidGlyphLayout(input.node))?;
             let (visible_x, visible_width) = (placed.visible_x, placed.visible_width);
             let (text_start, text_end) = (text_range.start, text_range.end);
+            let aligned_line = aligned.as_ref().map(|paragraph| {
+                // 첫 공백만 앞줄에 매달린 요소는 다음 줄에서 시작한다.
+                let moved = inline_ranges
+                    .iter()
+                    .filter(|range| range.moved_start && text_range.contains(&range.text.start));
+                let moved: Vec<_> = moved.map(|range| range.node).collect();
+                let elements = placed.boxes.iter();
+                let elements = elements.filter(|item| {
+                    let owners = inline_ranges[item.range].owners();
+                    owners.iter().all(|owner| !moved.contains(owner))
+                });
+                let is_visible = |item: &align::PlacedBox| {
+                    let mut clusters = item.clusters.iter();
+                    clusters.any(|start| placed.cluster(*start).is_some_and(|it| !it.collapsed))
+                };
+                let mut on_line = BTreeMap::new();
+                for item in elements {
+                    let node = inline_ranges[item.range].node;
+                    *on_line.entry(node).or_default() |= is_visible(item);
+                }
+                let boxes = box_nodes.range(text_range.clone());
+                paragraph.line(&vertical_align::LineContent {
+                    end: text_range.end,
+                    elements: on_line,
+                    boxes: boxes.map(|(_, node)| *node).collect(),
+                    fonts: &vertical_align::normal_fonts(&line, input, &normalized),
+                })
+            });
+            let line_height = aligned_line
+                .as_ref()
+                .map_or(metrics.line_height, |line| line.height);
+            next_line_top += f64::from(line_height);
+            // Parley가 놓은 줄의 기준선에서 실제 기준선까지의 거리
+            let line_shift = aligned_line
+                .as_ref()
+                .map_or(line_shift, |line| line_top + line.ascent - metrics.baseline);
+            let baseline = metrics.baseline + line_shift;
+            let lowered = |node: Option<NodeId>| {
+                let line = aligned_line.as_ref().zip(node);
+                line.map_or(0.0, |(line, node)| line.lowered(node))
+            };
             lines.push(TextLine {
                 text_range,
                 advance: placed.advance,
@@ -276,8 +323,8 @@ impl TextLayoutEngine {
                 visible_x,
                 visible_width,
                 line_top,
-                line_height: metrics.line_height,
-                baseline: metrics.baseline + line_shift,
+                line_height,
+                baseline,
             });
 
             let content_end = normalized.text[..text_end]
@@ -328,7 +375,7 @@ impl TextLayoutEngine {
                                 line_index,
                                 rect: TextRect {
                                     x: x + place.shift,
-                                    y: metrics.baseline + line_shift - size.ascent,
+                                    y: baseline + lowered(Some(node)) - size.ascent,
                                     width: size.width,
                                     height: size.ascent + size.descent,
                                 },
@@ -378,7 +425,10 @@ impl TextLayoutEngine {
                             ..run_style.clone()
                         };
                         let synthesis = run.synthesis();
-                        let run_baseline = glyph_run.baseline() + line_shift;
+                        let owner = run_sources.first();
+                        let owner = owner.and_then(|source| source.inline_ancestors.last());
+                        let run_shift = line_shift + lowered(owner.copied());
+                        let run_baseline = glyph_run.baseline() + run_shift;
                         let run_box_ascent = run_styles::run_box_ascent(
                             &resolved_run_style,
                             font_metrics.ascent,
@@ -396,7 +446,7 @@ impl TextLayoutEngine {
                                 .cluster(start)
                                 .ok_or(TextLayoutError::InvalidGlyphLayout(input.node))?;
                             glyph.x += cluster.shift;
-                            glyph.y += line_shift;
+                            glyph.y += run_shift;
                             // 줄 끝의 공백은 문단의 방향을 따른다 (UAX #9 L1).
                             let is_trailing = start >= content_end;
                             let is_rtl = if is_trailing {
@@ -537,7 +587,7 @@ impl TextLayoutEngine {
             for item in placed.boxes {
                 let range = &inline_ranges[item.range];
                 let (ascent, descent) = owner_metrics[item.range];
-                let baseline = metrics.baseline + line_shift;
+                let baseline = baseline + lowered(Some(range.node));
                 let top = baseline - ascent - range.style.block_start();
                 let bottom = baseline + descent + range.style.block_end();
                 let rect = TextRect {
@@ -561,6 +611,7 @@ impl TextLayoutEngine {
                     node: range.node,
                     line_index,
                     rect,
+                    baseline,
                     has_left_edge: item.has_left_edge,
                     has_right_edge: item.has_right_edge,
                     first_glyph,
@@ -599,7 +650,7 @@ impl TextLayoutEngine {
             text_transform: input.style.text_transform,
             ligatures: input.style.ligatures,
             width: max_line_advance,
-            height: layout_height,
+            height: aligned.map_or(layout_height, |_| next_line_top as f32),
             text: normalized.text,
             sources: normalized.sources,
             lines,

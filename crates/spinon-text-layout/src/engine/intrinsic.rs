@@ -23,7 +23,10 @@ use crate::{
 #[cfg(feature = "c11-4-hyphens-auto-fixture-test")]
 use crate::normalize::auto_hyphenated_source;
 
-use super::{TextLayoutEngine, align, break_lines::LineIndent, inline_boxes, line_breaks};
+use super::{
+    TextLayoutEngine, align, break_lines::LineIndent, inline_boxes, line_breaks,
+    line_breaks::BreakPurpose,
+};
 
 pub(super) struct BuiltParleyLayout {
     pub(super) normalized: crate::normalize::NormalizedText,
@@ -73,7 +76,7 @@ impl TextLayoutEngine {
             inline_boundaries,
             mut layout,
             ..
-        } = self.build_parley_layout(input, Vec::new())?;
+        } = self.build_parley_layout(input, Vec::new(), BreakPurpose::Widths)?;
         if normalized.text.is_empty() {
             return Ok(TextIntrinsicInlineSizes::new(
                 input.node,
@@ -92,66 +95,68 @@ impl TextLayoutEngine {
             layout.height()
                 - super::trailing_empty_line_height(&layout, &normalized.text).unwrap_or(0.0),
         );
-        let (min_normalized, inline_boundaries, mut min_layout) =
-            if input.style.hyphens == Some(HyphensMode::Manual) {
-                // Parley preserves a soft-hyphen break opportunity but assigns U+00AD no
-                // advance. CSS min-content includes the visible U+2010 selected at that break.
-                // The fixed C11.4 profile has one UTF-16 unit per replacement, and this copy is
-                // used only for measurement; source/document text remains unchanged.
-                let mut manual_min_input = input.clone();
-                manual_min_input.style.hyphens = None;
-                for source in &mut manual_min_input.sources {
-                    source.text = source.text.replace('\u{00ad}', "\u{2010}");
+        let (min_normalized, inline_boundaries, mut min_layout) = if input.style.hyphens
+            == Some(HyphensMode::Manual)
+        {
+            // Parley preserves a soft-hyphen break opportunity but assigns U+00AD no
+            // advance. CSS min-content includes the visible U+2010 selected at that break.
+            // The fixed C11.4 profile has one UTF-16 unit per replacement, and this copy is
+            // used only for measurement; source/document text remains unchanged.
+            let mut manual_min_input = input.clone();
+            manual_min_input.style.hyphens = None;
+            for source in &mut manual_min_input.sources {
+                source.text = source.text.replace('\u{00ad}', "\u{2010}");
+            }
+            let BuiltParleyLayout {
+                normalized,
+                inline_boundaries,
+                layout,
+                ..
+            } = self.build_parley_layout(&manual_min_input, Vec::new(), BreakPurpose::Widths)?;
+            (normalized, inline_boundaries, layout)
+        } else if input.style.hyphens == Some(HyphensMode::Auto) {
+            #[cfg(feature = "c11-4-hyphens-auto-fixture-test")]
+            {
+                let mut auto_min_input = input.clone();
+                auto_min_input.style.hyphens = None;
+                for source in &mut auto_min_input.sources {
+                    source.text = auto_hyphenated_source(&source.text, '\u{2010}')
+                        .ok_or(TextLayoutError::UnsupportedHyphensProfile(input.node))?;
                 }
                 let BuiltParleyLayout {
                     normalized,
                     inline_boundaries,
                     layout,
                     ..
-                } = self.build_parley_layout(&manual_min_input, Vec::new())?;
+                } = self.build_parley_layout(&auto_min_input, Vec::new(), BreakPurpose::Widths)?;
                 (normalized, inline_boundaries, layout)
-            } else if input.style.hyphens == Some(HyphensMode::Auto) {
-                #[cfg(feature = "c11-4-hyphens-auto-fixture-test")]
-                {
-                    let mut auto_min_input = input.clone();
-                    auto_min_input.style.hyphens = None;
-                    for source in &mut auto_min_input.sources {
-                        source.text = auto_hyphenated_source(&source.text, '\u{2010}')
-                            .ok_or(TextLayoutError::UnsupportedHyphensProfile(input.node))?;
-                    }
-                    let BuiltParleyLayout {
-                        normalized,
-                        inline_boundaries,
-                        layout,
-                        ..
-                    } = self.build_parley_layout(&auto_min_input, Vec::new())?;
-                    (normalized, inline_boundaries, layout)
-                }
-                #[cfg(not(feature = "c11-4-hyphens-auto-fixture-test"))]
-                {
-                    return Err(TextLayoutError::UnsupportedHyphensProfile(input.node));
-                }
-            } else if input.style.overflow_wrap == OverflowWrapMode::BreakWord {
-                // CSS Text excludes break-word emergency opportunities from min-content sizing.
-                // Parley uses BreakWord for definite-width emergency wrapping, so measure this
-                // one intrinsic pass with Normal while retaining the computed mode elsewhere.
-                let BuiltParleyLayout {
-                    normalized: min_normalized,
-                    inline_boundaries,
-                    layout,
-                    ..
-                } = self.build_parley_layout_with_overflow_wrap(
-                    input,
-                    Vec::new(),
-                    OverflowWrapMode::Normal,
-                )?;
-                if min_normalized.text != normalized.text {
-                    return Err(TextLayoutError::InvalidGlyphLayout(input.node));
-                }
-                (min_normalized, inline_boundaries, layout)
-            } else {
-                (normalized, inline_boundaries, layout)
-            };
+            }
+            #[cfg(not(feature = "c11-4-hyphens-auto-fixture-test"))]
+            {
+                return Err(TextLayoutError::UnsupportedHyphensProfile(input.node));
+            }
+        } else if input.style.overflow_wrap == OverflowWrapMode::BreakWord {
+            // CSS Text excludes break-word emergency opportunities from min-content sizing.
+            // Parley uses BreakWord for definite-width emergency wrapping, so measure this
+            // one intrinsic pass with Normal while retaining the computed mode elsewhere.
+            let BuiltParleyLayout {
+                normalized: min_normalized,
+                inline_boundaries,
+                layout,
+                ..
+            } = self.build_parley_layout_with_overflow_wrap(
+                input,
+                Vec::new(),
+                BreakPurpose::Widths,
+                OverflowWrapMode::Normal,
+            )?;
+            if min_normalized.text != normalized.text {
+                return Err(TextLayoutError::InvalidGlyphLayout(input.node));
+            }
+            (min_normalized, inline_boundaries, layout)
+        } else {
+            (normalized, inline_boundaries, layout)
+        };
         if matches!(input.style.white_space, WhiteSpaceMode::PreWithTabSize(_)) {
             min_layout.break_all_lines(None);
         } else {
@@ -200,10 +205,12 @@ impl TextLayoutEngine {
         &mut self,
         input: &ParagraphInput,
         additional_inline_items: Vec<(parley::InlineBox, inline_boxes::InlineBoundary)>,
+        purpose: BreakPurpose,
     ) -> Result<BuiltParleyLayout, TextLayoutError> {
         self.build_parley_layout_with_overflow_wrap(
             input,
             additional_inline_items,
+            purpose,
             input.style.overflow_wrap,
         )
     }
@@ -212,6 +219,7 @@ impl TextLayoutEngine {
         &mut self,
         input: &ParagraphInput,
         additional_inline_items: Vec<(parley::InlineBox, inline_boxes::InlineBoundary)>,
+        purpose: BreakPurpose,
         overflow_wrap: OverflowWrapMode,
     ) -> Result<BuiltParleyLayout, TextLayoutError> {
         input
@@ -351,6 +359,7 @@ impl TextLayoutEngine {
             parley_word_break,
             input.style.line_break,
             &boxes,
+            purpose,
         );
         // Parley의 정수 metric quantization이 Blink의 정수 ascent/descent와 CSS line
         // baseline 배치에 맞습니다. Shaped glyph advance는 계속 분수 CSS px로 보존됩니다.
@@ -547,7 +556,7 @@ fn closing_edges_on_the_widest_word(
             | WhiteSpaceMode::BreakSpaces
     ) || !matches!(
         style.word_break,
-        WordBreakMode::Normal | WordBreakMode::KeepAll
+        WordBreakMode::Normal | WordBreakMode::KeepAll | WordBreakMode::BreakAll
     ) || style.overflow_wrap == OverflowWrapMode::Anywhere
     {
         return 0.0;
@@ -580,8 +589,13 @@ fn closing_edges_on_the_widest_word(
         let words = lines
             .iter()
             .filter(|(range, _)| range.start < end && start < range.end);
+        // 글자마다 나누는 문단에서는 공백으로 끝날 때만 마지막 낱말과 떼어 놓는다.
+        let mut texts = input.sources.iter();
+        let text = texts.find(|source| source.node == last.node);
+        let ends_with_space = text.is_some_and(|source| source.text.ends_with([' ', '\n', '\t']));
+        let may_end = style.word_break != WordBreakMode::BreakAll || ends_with_space;
         let ends_at_a_break = normalized.text[end..].starts_with('\n')
-            || lines.iter().any(|(range, _)| range.end == end);
+            || may_end && lines.iter().any(|(range, _)| range.end == end);
         if ends_at_a_break && words.clone().count() > 1 {
             // 시작하는 여백이 붙은 첫 낱말은 따로 잰다.
             let opens = |range: &Range<usize>| {

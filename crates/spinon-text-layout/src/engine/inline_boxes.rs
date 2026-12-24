@@ -7,8 +7,8 @@ use parley::{InlineBox, InlineBoxKind, VerticalAlign};
 use spinon_core::NodeId;
 
 use crate::{
-    InlineBoxStyle, MAX_INLINE_DEPTH, OverflowWrapMode, ParagraphBoxSize, ParagraphInput,
-    TextDirection, TextLayoutError, WhiteSpaceMode, WordBreakMode,
+    BOX_CHARACTER, InlineBoxStyle, MAX_INLINE_DEPTH, OverflowWrapMode, ParagraphBoxSize,
+    ParagraphInput, TextDirection, TextLayoutError, WhiteSpaceMode, WordBreakMode,
 };
 
 /// 문단 안의 인라인 요소와 그 글자의 범위입니다.
@@ -86,6 +86,8 @@ pub(super) struct InlineBoundary {
     pub(super) before_collapsible: bool,
     /// 앞의 공백과 합쳐진 텍스트 노드로 시작하는 요소의 여백입니다.
     pub(super) follows_space: bool,
+    /// 요소의 첫 텍스트 노드는 공백뿐이고 뒤에 다른 내용이 이어집니다.
+    pub(super) leads_with_space: bool,
     /// 요소의 글꼴과 `line-height`가 기준선의 위아래로 차지하는 크기입니다.
     pub(super) strut: (f32, f32),
     /// Parley에는 공백을 접지 않도록 모두 줄 안의 상자로 넣고, 만든 뒤에 이 종류로 바꿉니다.
@@ -169,9 +171,14 @@ pub(super) fn prepare_inline_boxes(
 
     let mut events = Vec::new();
     // 앞의 공백과 합쳐진 공백으로 시작하는 요소는 여백이 없어도 줄의 끝에 남아 줄 높이를 정할 수 있다.
+    // 상자 뒤에서 공백으로 시작하는 요소는 뒤에 다른 글자가 있으면 반대로 다음 줄에서 시작할 수 있다.
     for range in ranges.values() {
         let has_event = input.inline_styles.contains_key(&range.node);
-        if range.follows_space && !has_event && !input.boxes.is_empty() {
+        let (before, after) = normalized.text.split_at(range.text.start);
+        let has_more = range.text.len() > 1;
+        let follows_box = before.ends_with(BOX_CHARACTER) && after.starts_with(' ') && has_more;
+        let is_separable = range.follows_space || follows_box;
+        if is_separable && !has_event && !input.boxes.is_empty() {
             events.push(InlineBoxEvent {
                 after_break: false,
                 placed: None,
@@ -182,7 +189,7 @@ pub(super) fn prepare_inline_boxes(
                 owners: range.owners.clone(),
                 width: 0.0,
                 kind: InlineBoxKind::CustomOutOfFlow,
-                follows_space: true,
+                follows_space: range.follows_space,
             });
         }
     }
@@ -298,6 +305,19 @@ pub(super) fn prepare_inline_boxes(
             })
     });
 
+    let spaced = ranges.values().filter(|range| {
+        let start = range.text.start;
+        let sources = normalized.sources.iter();
+        let mut inside = sources.filter(|source| source.paragraph_utf8.contains(&start));
+        let Some(first) = inside.next() else {
+            return false;
+        };
+        let mut sources = normalized.sources.iter();
+        let has_word = sources
+            .any(|source| source.node == first.node && source.paragraph_utf8.end > start + 1);
+        normalized.text[start..].starts_with(' ') && !has_word && range.text.len() > 1
+    });
+    let spaced: BTreeSet<_> = spaced.map(|range| range.node).collect();
     let mut boxes = Vec::with_capacity(events.len());
     let mut boundaries = BTreeMap::new();
     for (index, event) in events.into_iter().enumerate() {
@@ -315,6 +335,9 @@ pub(super) fn prepare_inline_boxes(
             baseline: Some(0.0),
             vertical_align: VerticalAlign::BASELINE,
         });
+        let owner = event.owners.last();
+        let leads_with_space =
+            event.edge == InlineEdge::Start && owner.is_some_and(|owner| spaced.contains(owner));
         boundaries.insert(
             id,
             InlineBoundary {
@@ -326,6 +349,7 @@ pub(super) fn prepare_inline_boxes(
                 breaks_before: false,
                 before_collapsible: false,
                 follows_space: event.follows_space,
+                leads_with_space,
                 strut: (0.0, 0.0),
                 kind: event.kind,
                 after_break: event.after_break,

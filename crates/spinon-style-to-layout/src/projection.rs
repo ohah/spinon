@@ -17,11 +17,11 @@ use spinon_layout::LineBreakMode;
 use spinon_layout::{
     LayoutDisplay, LayoutEdges, LayoutEngine, LayoutError, LayoutFrame, LayoutInput,
     LayoutIntrinsicSizeSnapshot, LayoutOutput, LayoutSourceRevision, LayoutStyle, ParagraphStyle,
-    TaffyLayoutEngine, TextLayoutEngine, Viewport,
+    TaffyLayoutEngine, TextLayoutEngine, VerticalAlign, Viewport,
 };
 use spinon_style::{
-    ComputedCssPosition, ComputedStyleProfile, ComputedStyleSnapshot, CssViewport,
-    StylesheetSource, StyloDocumentView, compute_flex_alignment_cascade,
+    ComputedCssPosition, ComputedCssVerticalAlign, ComputedStyleProfile, ComputedStyleSnapshot,
+    CssViewport, StylesheetSource, StyloDocumentView, compute_flex_alignment_cascade,
     compute_flex_alignment_layers_cascade, compute_flex_layout_cascade,
     compute_flex_margin_cascade,
     compute_runtime_block_flex_grid_auto_placement_cascade_with_stylesheets,
@@ -508,6 +508,7 @@ pub fn compute_runtime_style_layout_with_root_html_grid_text_profiles(
             inline_run_styles,
             text_engine,
             line_struts: &BTreeMap::new(),
+            boxed_inlines: &BTreeSet::new(),
             intrinsic_sizes: None,
         },
     )
@@ -517,6 +518,8 @@ pub fn compute_runtime_style_layout_with_root_html_grid_text_profiles(
 pub struct RootHtmlLayoutResources<'a> {
     pub paragraph_styles: &'a BTreeMap<NodeId, ParagraphStyle>,
     pub inline_run_styles: &'a BTreeMap<NodeId, spinon_layout::InlineRunStyle>,
+    /// 배경이나 여백이 있어 줄에서 자기 상자를 만드는 인라인 요소
+    pub boxed_inlines: &'a BTreeSet<NodeId>,
     pub text_engine: &'a TextLayoutEngine,
     /// 글자가 없어도 한 줄만큼 높이를 두어야 하는 블록과 그 줄의 높이(CSS px)
     pub line_struts: &'a BTreeMap<NodeId, f32>,
@@ -551,6 +554,7 @@ pub fn compute_root_html_layout_with_resources(
         )),
         StyleLayoutProjectionOptions {
             line_struts: Some(resources.line_struts),
+            boxed_inlines: Some(resources.boxed_inlines),
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: false,
@@ -641,6 +645,7 @@ pub fn compute_runtime_block_flex_grid_template_area_fit_content_cap_style_layou
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
             line_struts: None,
+            boxed_inlines: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: false,
@@ -808,6 +813,7 @@ pub fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_overflow_a
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
             line_struts: None,
+            boxed_inlines: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: true,
@@ -861,6 +867,7 @@ fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_text_paragraph
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
             line_struts: None,
+            boxed_inlines: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: true,
@@ -1055,6 +1062,7 @@ pub fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_text_and_i
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
             line_struts: None,
+            boxed_inlines: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: true,
@@ -1158,6 +1166,7 @@ fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_anonymous_text
         )),
         StyleLayoutProjectionOptions {
             line_struts: None,
+            boxed_inlines: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: true,
@@ -1232,6 +1241,7 @@ pub fn compute_runtime_style_layout_with_intrinsic_size_snapshot_for_c11_4_two_a
         None,
         StyleLayoutProjectionOptions {
             line_struts: None,
+            boxed_inlines: None,
             reject_cascade_diagnostics: true,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: false,
@@ -1356,6 +1366,7 @@ fn compute_layout_from_styles_with_grid_options(
         None,
         StyleLayoutProjectionOptions {
             line_struts: None,
+            boxed_inlines: None,
             reject_cascade_diagnostics,
             allow_implicit_named_lines,
             allow_c11_4_anonymous_grid_text_items: false,
@@ -1389,6 +1400,7 @@ fn compute_layout_from_styles_with_text(
         text_profile,
         StyleLayoutProjectionOptions {
             line_struts: None,
+            boxed_inlines: None,
             reject_cascade_diagnostics,
             allow_implicit_named_lines: false,
             allow_c11_4_anonymous_grid_text_items: false,
@@ -1432,6 +1444,7 @@ fn reserve_line(style: &mut LayoutStyle, height: f32) {
 #[derive(Clone, Copy)]
 struct StyleLayoutProjectionOptions<'a> {
     line_struts: Option<&'a BTreeMap<NodeId, f32>>,
+    boxed_inlines: Option<&'a BTreeSet<NodeId>>,
     reject_cascade_diagnostics: bool,
     allow_implicit_named_lines: bool,
     allow_c11_4_anonymous_grid_text_items: bool,
@@ -1653,9 +1666,18 @@ fn compute_layout_from_styles_with_text_and_grid_options(
                 .collect();
             let atomic = computed_styles.elements.iter();
             let atomic = atomic.filter(|element| element.is_atomic_inline);
+            let vertical_aligns = computed_styles.elements.iter();
+            let vertical_aligns = vertical_aligns.filter_map(|element| {
+                let align = vertical_align(element.vertical_align?);
+                (align != VerticalAlign::Baseline).then_some((element.node_id, align))
+            });
             let inline_boxes = spinon_layout::HostInlineBoxes {
                 out_of_flow,
                 atomic: atomic.map(|element| element.node_id).collect(),
+                vertical_aligns: spinon_layout::VerticalAligns {
+                    aligns: vertical_aligns.collect(),
+                    boxed: options.boxed_inlines.cloned().unwrap_or_default(),
+                },
             };
             LayoutInput::from_host_document_with_viewport_containing_block_and_root_html_default_grid_text_items(
                 snapshot,
@@ -2136,6 +2158,20 @@ fn has_only_block_ancestors(
         parent = snapshot.parent(ancestor);
     }
     matches!(parent, Some(HostParent::Root))
+}
+
+fn vertical_align(align: ComputedCssVerticalAlign) -> VerticalAlign {
+    match align {
+        ComputedCssVerticalAlign::Baseline => VerticalAlign::Baseline,
+        ComputedCssVerticalAlign::Sub => VerticalAlign::Sub,
+        ComputedCssVerticalAlign::Super => VerticalAlign::Super,
+        ComputedCssVerticalAlign::TextTop => VerticalAlign::TextTop,
+        ComputedCssVerticalAlign::TextBottom => VerticalAlign::TextBottom,
+        ComputedCssVerticalAlign::Middle => VerticalAlign::Middle,
+        ComputedCssVerticalAlign::Top => VerticalAlign::Top,
+        ComputedCssVerticalAlign::Bottom => VerticalAlign::Bottom,
+        ComputedCssVerticalAlign::Length { px, percent } => VerticalAlign::Length { px, percent },
+    }
 }
 
 fn zero_display_none_frames(

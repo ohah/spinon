@@ -179,6 +179,7 @@ fn all_one_item_text_cases_reach_the_legacy_fallback_with_ahem_intrinsics() {
             }],
             style: paragraph_style.clone(),
             boxes: Default::default(),
+            vertical_aligns: Default::default(),
             inline_styles: BTreeMap::new(),
             inline_run_styles: BTreeMap::new(),
         };

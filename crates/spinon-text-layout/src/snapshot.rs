@@ -146,6 +146,8 @@ pub struct InlineBoxFragment {
     pub node: NodeId,
     pub line_index: usize,
     pub rect: TextRect,
+    /// 문단의 위쪽 끝에서 요소의 기준선까지의 거리
+    pub baseline: f32,
     /// 요소의 왼쪽과 오른쪽 끝이 이 조각에 있는지 나타냅니다. 줄이 바뀐 쪽에는 테두리와 안쪽 여백이 없습니다.
     pub has_left_edge: bool,
     pub has_right_edge: bool,

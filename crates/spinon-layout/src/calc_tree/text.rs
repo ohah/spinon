@@ -485,6 +485,7 @@ mod tests {
                 ..ParagraphStyle::default()
             },
             boxes: Default::default(),
+            vertical_aligns: Default::default(),
             inline_styles: BTreeMap::new(),
             inline_run_styles: BTreeMap::new(),
         };

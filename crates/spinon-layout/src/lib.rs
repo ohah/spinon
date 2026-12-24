@@ -70,7 +70,8 @@ pub use spinon_text_layout::{
     ParagraphStyle, PlacedParagraphBox, TabSize, TextAlignMode, TextDecoration,
     TextDirection as TextParagraphDirection, TextGlyph, TextGlyphRasterSnapshot, TextIndentFlags,
     TextIntrinsicLogicalSizes, TextLayoutEngine, TextLayoutSnapshot, TextLine, TextRect, TextRun,
-    TextSource, TextSourceRange, TextTransformMode, WhiteSpaceMode, WordBreakMode,
+    TextSource, TextSourceRange, TextTransformMode, VerticalAlign, VerticalAligns, WhiteSpaceMode,
+    WordBreakMode,
 };
 pub use style::{
     AlignmentSafety, ContentAlignmentPosition, FlexDirection, FlexWrap, ItemAlignmentPosition,

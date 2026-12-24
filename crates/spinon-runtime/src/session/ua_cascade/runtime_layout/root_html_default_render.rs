@@ -10,7 +10,7 @@ use spinon_render::{
     CssRect, RuntimeGlyphBitmap, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
     snap_text_origin,
 };
-use spinon_style::ComputedStyleSnapshot;
+use spinon_style::{ComputedCssVerticalAlign, ComputedStyleSnapshot};
 
 use super::{RuntimeLayoutFailure, layout_failure, root_html_contents};
 
@@ -95,6 +95,7 @@ impl Input {
         Ok(spinon_style_to_layout::RootHtmlLayoutResources {
             paragraph_styles: &self.paragraph_styles,
             inline_run_styles: &self.inline_run_styles,
+            boxed_inlines: &self.boxed_inlines,
             text_engine: &self.engine,
             line_struts: &self.line_struts,
             intrinsic_sizes,
@@ -189,6 +190,14 @@ pub(super) fn prepare(
         );
         if style.is_atomic_inline || is_out_of_flow {
             isolated.insert(style.node_id);
+        }
+        // 백분율은 상자의 `line-height`에서 잰다. `normal`의 높이는 글꼴이 정한다.
+        let is_relative = matches!(
+            style.vertical_align,
+            Some(ComputedCssVerticalAlign::Length { percent, .. }) if percent != 0.0
+        );
+        if style.is_atomic_inline && is_relative {
+            inline_run_styles.insert(style.node_id, inline_run_style(style)?);
         }
         if let Some(decoration) = decorations::decoration(style)? {
             decorations.insert(style.node_id, decoration);

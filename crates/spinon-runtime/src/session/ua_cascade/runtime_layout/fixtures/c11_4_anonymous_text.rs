@@ -1726,6 +1726,7 @@ mod tests {
                 }],
                 style,
                 boxes: Default::default(),
+                vertical_aligns: Default::default(),
                 inline_styles: Default::default(),
                 inline_run_styles: Default::default(),
             };
@@ -2125,6 +2126,7 @@ mod tests {
                     },
                 ),
                 boxes: Default::default(),
+                vertical_aligns: Default::default(),
                 inline_styles: BTreeMap::new(),
                 inline_run_styles: BTreeMap::new(),
             };
@@ -2298,6 +2300,7 @@ mod tests {
                     }],
                     style,
                     boxes: Default::default(),
+                    vertical_aligns: Default::default(),
                     inline_styles: BTreeMap::new(),
                     inline_run_styles: BTreeMap::new(),
                 };

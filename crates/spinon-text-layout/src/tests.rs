@@ -50,6 +50,7 @@ fn paragraph(
             ..ParagraphStyle::default()
         },
         boxes: Default::default(),
+        vertical_aligns: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     }
@@ -1046,6 +1047,8 @@ mod styled_runs;
 mod text_align;
 #[path = "tests/text_transform.rs"]
 mod text_transform;
+#[path = "tests/vertical_align.rs"]
+mod vertical_align;
 
 #[path = "tests/c11_4_break_spaces.rs"]
 mod c11_4_break_spaces;

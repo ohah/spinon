@@ -38,6 +38,7 @@ fn rows(text: &str, size: f32, decoration: TextDecoration<u8>, scale: f32) -> Ve
             ..Default::default()
         },
         boxes: Default::default(),
+        vertical_aligns: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     };

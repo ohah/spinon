@@ -116,6 +116,8 @@ mod stacking;
 mod text_decorations;
 #[path = "flex_tests/text_transforms.rs"]
 mod text_transforms;
+#[path = "flex_tests/vertical_align.rs"]
+mod vertical_align;
 #[path = "flex_tests/visibility.rs"]
 mod visibility;
 

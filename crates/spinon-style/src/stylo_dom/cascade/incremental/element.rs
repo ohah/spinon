@@ -33,6 +33,7 @@ use super::source_border::{
 use super::source_math::winning_layout_math_values;
 use super::source_word_break::{WordBreakSource, winning_word_break_source};
 use super::spacing::{computed_layout_insets, computed_layout_spacing};
+use super::vertical_align::computed_vertical_align;
 use super::{
     computed_aspect_ratio_serialization, computed_layout_aspect_ratio, computed_layout_border,
 };
@@ -227,6 +228,13 @@ pub(super) fn computed_element_output(
         && computed_properties
             .get_mut("display")
             .is_some_and(|display| blockify_atomic_inline(display, is_html_image));
+    let is_inline = profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+        && computed_properties
+            .get("display")
+            .is_some_and(|display| display == "inline");
+    let vertical_align = (is_inline || is_atomic_inline)
+        .then(|| computed_vertical_align(computed, node_id))
+        .transpose()?;
     let layout_suppressed = ancestor_hidden
         || computed_properties
             .get("display")
@@ -322,6 +330,7 @@ pub(super) fn computed_element_output(
         layout_position,
         is_inline_level: is_inline_level(computed.get_box().original_display),
         is_atomic_inline,
+        vertical_align,
         object_position: (is_html_image
             && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
             .then(|| crate::ComputedObjectPosition(computed.clone_object_position())),

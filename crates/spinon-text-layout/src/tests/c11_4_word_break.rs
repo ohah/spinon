@@ -49,6 +49,7 @@ fn paragraph_with_locale(
             ..ParagraphStyle::default()
         },
         boxes: Default::default(),
+        vertical_aligns: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     }

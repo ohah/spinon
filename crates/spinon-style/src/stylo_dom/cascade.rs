@@ -149,11 +149,11 @@ pub use snapshot::{
     ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSize, ComputedCssMath,
     ComputedCssMaxSize, ComputedCssOpacity, ComputedCssOverflow, ComputedCssOverflowClipMargin,
     ComputedCssOverflowVisualBox, ComputedCssOverscrollBehavior, ComputedCssPosition,
-    ComputedCssSpacingValue, ComputedCssTouchAction, ComputedCssVisibility, ComputedCssZIndex,
-    ComputedElementStyle, ComputedLayoutAspectRatio, ComputedLayoutBorder,
-    ComputedLayoutDimensions, ComputedLayoutInsets, ComputedLayoutSpacing, ComputedStyleProfile,
-    ComputedStyleSnapshot, CssColorScheme, CssMediaEnvironment, CssPointerCapabilities,
-    CssPrimaryPointer, CssViewport, FixedContainingBlockEffect,
+    ComputedCssSpacingValue, ComputedCssTouchAction, ComputedCssVerticalAlign,
+    ComputedCssVisibility, ComputedCssZIndex, ComputedElementStyle, ComputedLayoutAspectRatio,
+    ComputedLayoutBorder, ComputedLayoutDimensions, ComputedLayoutInsets, ComputedLayoutSpacing,
+    ComputedStyleProfile, ComputedStyleSnapshot, CssColorScheme, CssMediaEnvironment,
+    CssPointerCapabilities, CssPrimaryPointer, CssViewport, FixedContainingBlockEffect,
 };
 pub use ua_baseline::compute_supported_elements_ua_cascade;
 

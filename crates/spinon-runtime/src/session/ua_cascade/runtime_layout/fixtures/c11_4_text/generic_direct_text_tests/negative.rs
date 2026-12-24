@@ -388,6 +388,7 @@ fn independent_font_registry_token_is_not_equated_by_numeric_revision() {
         }],
         style: input.paragraph_styles[&item.id()].clone(),
         boxes: Default::default(),
+        vertical_aligns: Default::default(),
         inline_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
     };

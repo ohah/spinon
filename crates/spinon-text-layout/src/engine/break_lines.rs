@@ -7,7 +7,7 @@ use parley::{
 };
 use spinon_core::NodeId;
 
-use super::inline_boxes::InlineBoundary;
+use super::{inline_boxes::InlineBoundary, run_styles::EMPTY_BOX_ADVANCE};
 use crate::TextIndentFlags;
 
 /// 첫 글자와 다른 줄에 시작하는 여백을 놓은 요소입니다.
@@ -87,6 +87,8 @@ pub(super) fn break_lines<B: Brush>(
         let mut text_end = (0.0, 0.0);
         let mut box_end = None;
         let mut box_overflows = false;
+        // 마지막에 놓은 상자가 비었으면 여백 때문에 그 상자만 다음 줄로 보낼 때 앞의 상자까지 보내지 않는다.
+        let mut step = 1.0 / 128.0;
         breaker.state_mut().set_line_max_advance(limit + indent);
         let line = loop {
             match breaker.break_next() {
@@ -100,6 +102,11 @@ pub(super) fn break_lines<B: Brush>(
                         starts.clear();
                         box_end = Some(item.advance);
                         box_overflows |= item.advance + used > full;
+                        step = if size.width == 0.0 {
+                            EMPTY_BOX_ADVANCE / 2.0
+                        } else {
+                            1.0 / 128.0
+                        };
                         let state = breaker.state_mut();
                         state.append_inline_box_to_line(item.advance, size.ascent, size.descent);
                         continue;
@@ -112,7 +119,12 @@ pub(super) fn break_lines<B: Brush>(
                     if ends_outside && !shortened && !boundary.breaks_before && !after_box {
                         // 여백이 들어가지 않으면 그 앞의 낱말부터 다음 줄로 보낸다.
                         shortened = true;
-                        limit = item.advance + used - 1.0 / 128.0;
+                        limit = item.advance + used;
+                        limit -= if box_end == Some(item.advance) {
+                            step
+                        } else {
+                            1.0 / 128.0
+                        };
                         used = 0.0;
                         moved = 0.0;
                         text_end = (0.0, 0.0);
@@ -125,6 +137,8 @@ pub(super) fn break_lines<B: Brush>(
                     }
                     // 낱말만으로 이미 넘친 줄에는 여백도 남는다.
                     let word_fits = item.advance > 0.0 && text_end.0 + text_end.1 <= full;
+                    // 줄에 낱말 하나만 있고 요소의 첫 텍스트 노드가 공백뿐이면 여백은 넘친 채로 남는다.
+                    let word_fits = word_fits && !boundary.leads_with_space;
                     if ends_outside && boundary.before_collapsible && (word_fits || after_box) {
                         // 앞 낱말만 이 줄에 두고 여백과 뒤의 글자를 다음 줄로 보낸다.
                         limit = item.advance + used;
@@ -141,6 +155,9 @@ pub(super) fn break_lines<B: Brush>(
                         overflows = true;
                     }
                     used += boundary.width;
+                    if !boundary.is_start && box_end == Some(item.advance) {
+                        box_overflows |= item.advance + used > full;
+                    }
                     let outside = overflows || text_end.0 + text_end.1 > limit;
                     // 문단보다 넓은 상자 바로 뒤에서는 공백이 있어도 줄이 끝난다.
                     let outside = outside && !box_overflows;

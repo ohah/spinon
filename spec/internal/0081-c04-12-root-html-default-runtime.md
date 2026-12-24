@@ -43,12 +43,12 @@ walk(step);</code></pre>
 | --- | --- |
 | 블록 | `address` `article` `aside` `blockquote` `dd` `div` `dl` `dt` `figcaption` `figure` `footer` `h1`~`h6` `header` `hgroup` `main` `nav` `p` `hr` `pre` `search` `section` |
 | 글 사이의 상자 | `button` `img` |
-| 인라인 | `abbr` `b` `big` `cite` `code` `data` `del` `dfn` `em` `i` `ins` `kbd` `label` `mark` `s` `samp` `small` `span` `strike` `strong` `time` `tt` `u` `var`, 이름에 `-`가 있는 사용자 정의 요소 |
+| 인라인 | `abbr` `b` `big` `cite` `code` `data` `del` `dfn` `em` `i` `ins` `kbd` `label` `mark` `s` `samp` `small` `span` `strike` `strong` `sub` `sup` `time` `tt` `u` `var`, 이름에 `-`가 있는 사용자 정의 요소 |
 
 - `font-family`가 `monospace` 하나뿐이면 글자 크기의 기본값은 13px다. `monospace, serif`처럼 다른 글꼴을 함께 쓰면 16px다.
 - 인라인 요소는 512단계까지 겹칠 수 있다. 초기 HTML은 문서 전체의 깊이가 256단계까지다. 인라인 요소의 배경과 테두리, 여백은 [따로 정한다](#인라인-요소의-배경과-테두리).
 - `hidden` 속성이 있는 요소는 자리를 차지하지 않는다. 작성자가 `display`를 지정하면 다시 보인다. `dir="rtl"`은 블록과 그 안의 글을 오른쪽에서 시작한다.
-- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `a`, `sub`, `sup`, `wbr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
+- 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `a`, `wbr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
 - `dir="auto"`, 인라인 요소의 `dir`, `hidden="until-found"`, `title`이 있는 `abbr`, `hr`의 `align`, `color`, `noshade`, `size`, `width`는 `unsupported_visible_root_html_attribute`로 보고한다. `property`에는 `dir: auto`처럼 속성과 값을 담는다.
 - 글자 크기는 유효 숫자 10비트로 줄어든다. 19.2px는 19.1875px가 되고 차이는 0.05%를 넘지 않는다. `font-size:large`처럼 이름으로 정한 크기에 비율을 곱한 뒤 `monospace`로 바꾸면 Chrome보다 크게 보인다.
 
@@ -68,7 +68,8 @@ walk(step);</code></pre>
 
 - 상자의 양옆에서는 문장 부호가 있어도 줄을 나눌 수 있다. 문단보다 넓은 상자도 한 줄에 둔다.
 - 너비를 정하지 않으면 내용에 맞추되 문단의 너비를 넘지 않는다. 백분율은 문단의 너비로 계산한다.
-- 줄에서는 기준선을 맞춘다. `vertical-align`은 기본값인 `baseline`만 받는다.
+- 상자 앞의 줄바꿈 없는 공백이나 여는 괄호, 따옴표는 내용의 너비를 잴 때만 상자와 붙인다.
+- 줄에서는 기준선을 맞춘다. 다른 자리에 놓으려면 [`vertical-align`](#줄-안에서-위아래로-맞추기)을 쓴다.
 
 | 상자 | 글의 기준선에 맞추는 자리 |
 | --- | --- |
@@ -80,7 +81,36 @@ walk(step);</code></pre>
 - 상자는 앞의 글 위에 그리고, 뒤의 글은 상자 위에 그린다. `position:relative`, `z-index`, `opacity`는 블록에 쓸 때와 같다.
 - 바깥 요소의 밑줄은 상자 안의 글에 이어지지 않는다.
 
-[글과 상자를 섞은 문단 608개](evidence/root-html-inline-block/README.md)의 자리와, 겹친 상자 260가지의 픽셀과 입력을 Chrome과 비교했다.
+[글과 상자를 섞은 문단 775개](evidence/root-html-inline-block/README.md)의 자리와, 겹친 상자 260가지의 픽셀과 입력을 Chrome과 비교했다.
+
+### 줄 안에서 위아래로 맞추기
+
+글 사이의 상자와 인라인 요소에 `vertical-align`을 쓴다. `sub`와 `sup`는 기본으로 한 단계 작은 글자를 아래와 위에 놓는다.
+
+```html
+<p>
+  <img src="data:image/png;base64,…" alt="" style="width:48px; height:48px; vertical-align:middle">
+  H<sub>2</sub>O 300<sup>mL</sup>
+  <span style="display:inline-block; vertical-align:top">새 잎</span>
+</p>
+```
+
+| 값 | 맞추는 자리 |
+| --- | --- |
+| `baseline` | 부모의 기준선 |
+| `middle` | 부모의 기준선에서 `x` 높이의 절반만큼 위 |
+| `sub` `super` | 부모 글자 크기의 1/5만큼 아래, 1/3만큼 위. 화면의 1픽셀을 더 옮긴다 |
+| `text-top` `text-bottom` | 부모 글꼴의 위쪽 끝과 아래쪽 끝 |
+| 길이, 백분율 | 부모의 기준선에서 그만큼 위. 음수이면 아래. 백분율은 자신의 `line-height`에서 잰다 |
+| `top` `bottom` | 줄의 위쪽 끝과 아래쪽 끝 |
+
+- 옮긴 글과 상자가 들어가도록 줄이 높아진다. 줄보다 높은 상자를 `top`이나 `bottom`에 맞추면 반대쪽으로 줄을 넓힌다.
+- 바깥 요소의 밑줄은 옮긴 글 아래에서도 똑바로 이어진다. 윗줄과 취소선은 옮긴 글을 따라간다.
+- 블록과 Flex, Grid의 항목에서는 효과가 없으므로 어떤 값이든 받는다.
+- `middle 5px`처럼 기준을 둘 이상 쓴 값과 `first`, `center`는 `unsupported_computed_value`로 보고한다. Chrome은 이런 선언을 버린다. `min()`과 `max()`에 백분율을 섞은 값도 아직 받지 않는다.
+- `img`의 `align`, `border`, `hspace`, `vspace` 속성은 `unsupported_root_html_image`로 보고한다.
+
+[위아래로 옮긴 문단 457개](evidence/root-html-vertical-align/README.md)의 자리와, 겹친 카드 240가지의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 반투명한 묶음
 

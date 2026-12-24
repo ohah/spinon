@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use spinon_core::{HostDocumentSnapshot, HostElement, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_text_layout::{
     BOX_CHARACTER, InlineBoxStyle, InlineEdges, InlineRunStyle, MAX_INLINE_DEPTH, ParagraphBoxSize,
-    ParagraphInput, ParagraphStyle, TextSource, WhiteSpaceMode,
+    ParagraphInput, ParagraphStyle, TextSource, VerticalAligns, WhiteSpaceMode,
 };
 
 use crate::{
@@ -293,7 +293,7 @@ impl ParagraphSourceCollector<'_> {
                             paragraph_style,
                             &mut sources,
                             &mut anchors,
-                            &self.boxes.atomic,
+                            self.boxes,
                             self.inline_styles,
                             inline_run_styles,
                         );
@@ -325,7 +325,7 @@ impl ParagraphSourceCollector<'_> {
             paragraph_style,
             &mut sources,
             &mut anchors,
-            &self.boxes.atomic,
+            self.boxes,
             self.inline_styles,
             inline_run_styles,
         );
@@ -348,6 +348,7 @@ impl ParagraphSourceCollector<'_> {
                     sources: Vec::new(),
                     style: paragraph_style.clone(),
                     boxes: Default::default(),
+                    vertical_aligns: Default::default(),
                     inline_styles: BTreeMap::new(),
                     inline_run_styles: BTreeMap::new(),
                 })),
@@ -527,7 +528,7 @@ fn push_anonymous_paragraph(
     style: &ParagraphStyle,
     sources: &mut Vec<TextSource>,
     anchors: &mut Vec<TextAnchor>,
-    atomic: &BTreeSet<NodeId>,
+    boxes: &HostInlineBoxes,
     inline_styles: &BTreeMap<NodeId, InlineBoxStyle>,
     inline_run_styles: &BTreeMap<NodeId, InlineRunStyle>,
 ) {
@@ -558,12 +559,21 @@ fn push_anonymous_paragraph(
         .iter()
         .flat_map(|source| source.inline_ancestors.iter().copied())
         .collect::<BTreeSet<_>>();
-    let boxes = sources.iter().map(|source| source.node);
-    let boxes = boxes.filter(|node| atomic.contains(node));
-    let boxes = boxes.map(|node| (node, ParagraphBoxSize::default()));
+    let atomic = sources.iter().map(|source| source.node);
+    let atomic: BTreeMap<_, _> = atomic
+        .filter(|node| boxes.atomic.contains(node))
+        .map(|node| (node, ParagraphBoxSize::default()))
+        .collect();
+    let is_inside = |node: &NodeId| owners.contains(node) || atomic.contains_key(node);
+    let VerticalAligns { aligns, boxed } = &boxes.vertical_aligns;
+    let aligns = aligns.iter().filter(|(node, _)| is_inside(node));
+    let boxed = boxed.iter().filter(|node| is_inside(node));
     items.push(TextFlowItem::Paragraph(ParagraphInput {
         node: owner,
-        boxes: boxes.collect(),
+        vertical_aligns: VerticalAligns {
+            aligns: aligns.map(|(&node, &align)| (node, align)).collect(),
+            boxed: boxed.copied().collect(),
+        },
         sources,
         style,
         inline_styles: inline_styles
@@ -573,9 +583,10 @@ fn push_anonymous_paragraph(
             .collect(),
         inline_run_styles: inline_run_styles
             .iter()
-            .filter(|(node, _)| owners.contains(node))
+            .filter(|(node, _)| is_inside(node))
             .map(|(&node, style)| (node, style.clone()))
             .collect(),
+        boxes: atomic,
     }));
     items.extend(anchors);
 }

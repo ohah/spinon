@@ -49,6 +49,8 @@ strong, b { font-weight: bolder; }
 address, cite, dfn, em, i, var { font-style: italic; }
 big { font-size: larger; }
 small { font-size: smaller; }
+sub { vertical-align: sub; font-size: smaller; }
+sup { vertical-align: super; font-size: smaller; }
 mark { background-color: yellow; color: black; }
 u, ins { text-decoration: underline; }
 s, strike, del { text-decoration: line-through; }

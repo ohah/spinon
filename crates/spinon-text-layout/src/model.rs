@@ -420,6 +420,35 @@ pub struct ParagraphBoxSize {
     pub descent: f32,
 }
 
+/// 글 사이의 요소나 상자를 줄 안에서 위아래로 놓는 자리입니다. CSS의 `vertical-align`입니다.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum VerticalAlign {
+    #[default]
+    Baseline,
+    Sub,
+    Super,
+    TextTop,
+    TextBottom,
+    Middle,
+    Top,
+    Bottom,
+    /// 기준선을 위로 올리는 거리입니다. `percent`는 요소의 `line-height`에 대한 비율이며 `1.0`이
+    /// 100%입니다.
+    Length {
+        px: f32,
+        percent: f32,
+    },
+}
+
+/// 문단의 요소와 상자를 줄 안에서 위아래로 놓는 데 쓰는 값입니다.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct VerticalAligns {
+    /// 기준선에 맞추지 않는 인라인 요소와 상자의 자리
+    pub aligns: std::collections::BTreeMap<NodeId, VerticalAlign>,
+    /// 배경이나 여백이 있어 줄에서 자기 상자를 만드는 인라인 요소
+    pub boxed: std::collections::BTreeSet<NodeId>,
+}
+
 /// 하나의 Block 안에서 source order로 연결할 paragraph입니다.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ParagraphInput {
@@ -429,6 +458,7 @@ pub struct ParagraphInput {
     /// 글 사이에 놓는 이미지와 `inline-block` 상자입니다. 상자마다 `BOX_CHARACTER` 한 글자가 든 source가
     /// 있어야 합니다.
     pub boxes: std::collections::BTreeMap<NodeId, ParagraphBoxSize>,
+    pub vertical_aligns: VerticalAligns,
     /// 장식된 inline owner의 고정 px border/padding만 저장합니다.
     pub inline_styles: std::collections::BTreeMap<NodeId, InlineBoxStyle>,
     /// C15.2b에서 명시한 inline owner의 family/size/line-height override입니다.

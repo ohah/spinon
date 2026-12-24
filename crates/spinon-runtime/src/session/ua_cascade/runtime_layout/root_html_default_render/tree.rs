@@ -165,6 +165,8 @@ fn is_supported_inline_element(local_name: &str) -> bool {
             | "samp"
             | "small"
             | "strike"
+            | "sub"
+            | "sup"
             | "time"
             | "tt"
             | "u"

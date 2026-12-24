@@ -27,7 +27,7 @@ test('비교한 문서가 생성기의 결과와 같다', () => {
   assert.match(reference.agent, /Chrome\/159\./);
   assert.deepEqual([reference.image, reference.style], [image, styleSheet]);
   assert.deepEqual(reference.cases.map(({ html }) => html), atomParagraphs());
-  assert.equal(reference.cases.length, 608);
+  assert.equal(reference.cases.length, 775);
   const cards = atomCards();
   const pixels = JSON.parse(read(references + 'inline-atom-pixels.json'));
   assert.deepEqual([pixels.cell, pixels.step, pixels.style], [cell, step, cardStyle]);

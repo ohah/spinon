@@ -4,7 +4,7 @@ use spinon_core::{
     EnvironmentRevision, HostDocumentSnapshot, HostNodeHandle, HostNodeKind, HostParent, NodeId,
     StyleRevision,
 };
-use spinon_text_layout::{InlineRunStyle, ParagraphStyle};
+use spinon_text_layout::{InlineRunStyle, ParagraphStyle, VerticalAligns};
 
 use crate::{
     LayoutError, LayoutInput, LayoutInputRevision, LayoutNode, LayoutSourceRevision, LayoutStyle,
@@ -33,6 +33,7 @@ pub struct HostInlineBoxes {
     pub out_of_flow: BTreeMap<NodeId, bool>,
     /// 한 글자처럼 놓는 이미지와 `inline-block`, `inline-flex`, `inline-grid` 요소
     pub atomic: BTreeSet<NodeId>,
+    pub vertical_aligns: VerticalAligns,
 }
 
 /// HostDocument layout에서 paragraph와 inline run 스타일 입력을 함께 전달합니다.

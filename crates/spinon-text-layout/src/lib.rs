@@ -16,7 +16,7 @@ pub use model::{
     BOX_CHARACTER, FontStyleMode, HyphensMode, InlineBoxStyle, InlineEdges, InlineRunStyle,
     LigatureMode, LineBreakMode, MAX_INLINE_DEPTH, OverflowWrapMode, ParagraphBoxSize,
     ParagraphInput, ParagraphStyle, TabSize, TextAlignMode, TextDirection, TextIndentFlags,
-    TextSource, TextTransformMode, WhiteSpaceMode, WordBreakMode,
+    TextSource, TextTransformMode, VerticalAlign, VerticalAligns, WhiteSpaceMode, WordBreakMode,
 };
 pub use raster::{GlyphBitmap, GlyphBitmapContent, TextGlyphRaster, TextGlyphRasterSnapshot};
 pub use snapshot::{

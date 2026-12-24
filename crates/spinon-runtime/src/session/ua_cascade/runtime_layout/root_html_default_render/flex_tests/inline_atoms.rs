@@ -129,7 +129,12 @@ fn sorted<const N: usize>(mut values: Vec<[f32; N]>) -> Vec<[f32; N]> {
 
 #[test]
 fn boxes_and_text_share_lines_like_chrome() {
-    let reference: Value = serde_json::from_str(REFERENCE).unwrap();
+    compare_paragraphs(REFERENCE, 3000);
+}
+
+/// 문단의 크기와 상자, 글자의 자리를 Chrome에서 잰 값과 비교합니다. 상자는 `least_boxes`개보다 많아야 합니다.
+pub(super) fn compare_paragraphs(reference: &str, least_boxes: usize) {
+    let reference: Value = serde_json::from_str(reference).unwrap();
     let style = reference["style"].as_str().unwrap();
     let image = reference["image"].as_str().unwrap();
     let cases = reference["cases"].as_array().unwrap();
@@ -183,7 +188,7 @@ fn boxes_and_text_share_lines_like_chrome() {
     }
     let list = wrong[..wrong.len().min(12)].join("\n");
     assert!(wrong.is_empty(), "{}가지가 다름\n{list}", wrong.len());
-    assert!(boxes > 1000, "{boxes}");
+    assert!(boxes > least_boxes, "{boxes}");
 }
 
 const PIXELS: &str = include_str!(concat!(

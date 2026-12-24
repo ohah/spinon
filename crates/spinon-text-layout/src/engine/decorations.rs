@@ -255,26 +255,41 @@ impl TextLayoutEngine {
             if applied.is_empty() {
                 continue;
             }
-            // 글자를 그리는 기준선은 픽셀에 맞춰져 있다. 선의 자리도 이 기준선에서 잰다.
+            // 글자를 그리는 기준선은 픽셀에 맞춰져 있다. 선의 자리는 맞추기 전의 기준선에서 재고, 선마다 따로
+            // 픽셀에 맞춘다.
             let exact_baseline = to_pixels(run.baseline, offset[1]);
             let (run_index, glyph_index) = item.first_glyph;
             let shift = decorations.glyph_shifts[run_index][glyph_index];
-            let baseline = snap(exact_baseline + f64::from(shift) * scale);
+            let painted = exact_baseline + f64::from(shift) * scale;
+            let baseline = snap(painted);
+            // f32로 계산한 좌표의 오차는 버린다.
+            let fraction = ((painted - baseline) * 64.0).round() / 64.0;
             let span = Span {
                 left: to_pixels(item.x, offset[0]),
                 right: to_pixels(item.x + item.width, offset[0]),
                 baseline,
             };
-            let text_top = -self.font_pixels(input, owners, scale, &mut fonts).ascent;
-            let ink = skip_ink::GlyphInk::new(layout, item, offset[0], scale);
+            let ascent = self.font_pixels(input, owners, scale, &mut fonts).ascent;
+            let text_top = fraction - ascent;
+            let ink = skip_ink::GlyphInk::new(layout, item, offset[0], fraction, scale);
             let mut gaps = Vec::new();
             let mut above_text = Vec::new();
+            // Chrome은 글자를 위아래로 옮겨도 밑줄을 그은 요소의 기준선에서 밑줄의 자리를 잰다. 나머지 선은
+            // 글자를 따라간다.
+            let underlined_from = |depth: usize| {
+                let owner = depth.checked_sub(1).map(|depth| owners[depth]);
+                let mut elements = layout.inline_boxes.iter();
+                let element = elements
+                    .find(|item| Some(item.node) == owner && item.line_index == run.line_index);
+                let line = layout.lines[run.line_index].baseline;
+                to_pixels(element.map_or(line, |item| item.baseline), offset[1])
+            };
             for (decoration, depth) in applied {
                 let color = decoration.color;
                 let is_double = decoration.is_double;
                 let font = self.font_pixels(input, &owners[..depth], scale, &mut fonts);
                 let thickness = font.thickness(decoration.thickness, scale);
-                let shift = exact_baseline - baseline;
+                let shift = underlined_from(depth) - baseline;
                 let underline = Line::underline(thickness, is_double, shift);
                 let overline = Line::overline(thickness, is_double, text_top);
                 let below_text = [

@@ -34,6 +34,7 @@ fn paragraph(text: &str) -> ParagraphInput {
             ..ParagraphStyle::default()
         },
         boxes: Default::default(),
+        vertical_aligns: Default::default(),
         inline_styles: Default::default(),
         inline_run_styles: Default::default(),
     }

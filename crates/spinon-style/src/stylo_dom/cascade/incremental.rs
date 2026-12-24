@@ -111,6 +111,8 @@ mod source_math;
 mod source_word_break;
 #[path = "incremental/spacing.rs"]
 mod spacing;
+#[path = "incremental/vertical_align.rs"]
+mod vertical_align;
 pub(super) use aspect_ratio::{computed_aspect_ratio_serialization, computed_layout_aspect_ratio};
 pub(super) use border::computed_layout_border;
 pub(super) use compute::{CascadeComputeRequest, compute_cascade_with_reuse};

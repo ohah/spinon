@@ -6,7 +6,7 @@ use spinon_render::{
     CssRect, RuntimeBorder, RuntimeBorderSide, RuntimeCornerRadii, RuntimePaint, RuntimePixelRect,
     RuntimeSrgbColor, RuntimeTextRect, rounded_pixel_rects, snap_to_pixel,
 };
-use spinon_style::{ComputedCornerRadii, ComputedElementStyle};
+use spinon_style::{ComputedCornerRadii, ComputedCssVerticalAlign as Align, ComputedElementStyle};
 
 use super::{RuntimeLayoutFailure, layout_failure, property};
 
@@ -27,8 +27,9 @@ const PADDINGS: [&str; 4] = [
 
 /// 줄에서 자신의 상자를 만드는 인라인 요소를 찾습니다.
 ///
-/// Chrome은 배경이나 테두리, 여백이 있는 요소와, 이미지나 `inline-block`을 바로 담은 요소, 바깥 여백이
-/// 있거나 글꼴의 크기가 다른 요소를 바로 담은 요소만 상자를 만듭니다. 나머지는 글자만 줄에 놓습니다.
+/// Chrome은 배경이나 테두리, 여백이 있는 요소와, 이미지나 `inline-block`을 바로 담은 요소, 바깥 여백이나
+/// `vertical-align`이 있거나 글꼴의 크기가 다른 요소를 바로 담은 요소만 상자를 만듭니다. 나머지는 글자만
+/// 줄에 놓습니다.
 pub(super) fn boxed_inlines(
     snapshot: &HostDocumentSnapshot,
     handles: &BTreeMap<NodeId, HostNodeHandle>,
@@ -46,7 +47,7 @@ pub(super) fn boxed_inlines(
         Ok::<_, RuntimeLayoutFailure>(false)
     };
     for (node, style) in styles {
-        let is_inline = fonts.contains_key(node);
+        let is_inline = !style.is_atomic_inline && fonts.contains_key(node);
         let has_margin = is_inline && has_edge(style, MARGINS)?;
         let paint = paints.get(node);
         let is_painted = paint.is_some_and(|paint| {
@@ -58,14 +59,24 @@ pub(super) fn boxed_inlines(
         let Some(HostParent::Node(parent)) = snapshot.parent(handles[node]) else {
             continue;
         };
-        let Some(outer) = fonts.get(&parent.id()) else {
+        let parent = parent.id();
+        if styles
+            .get(&parent)
+            .is_some_and(|parent| parent.is_atomic_inline)
+        {
+            continue;
+        }
+        let Some(outer) = fonts.get(&parent) else {
             continue;
         };
         let other_font = fonts.get(node).is_some_and(|font| {
             (&font.font_family, font.font_size) != (&outer.font_family, outer.font_size)
         });
-        if style.is_atomic_inline || has_margin || other_font {
-            boxed.insert(parent.id());
+        let is_aligned = style
+            .vertical_align
+            .is_some_and(|align| align != Align::Baseline);
+        if style.is_atomic_inline || has_margin || other_font || is_aligned {
+            boxed.insert(parent);
         }
     }
     Ok(boxed)

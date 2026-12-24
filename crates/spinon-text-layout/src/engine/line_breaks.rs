@@ -12,9 +12,19 @@ use parley::{CHROMIUM_LINE_BREAK_OVERRIDE, LineBreakContext};
 
 use crate::{LineBreakMode, WordBreakMode};
 
+/// 줄을 나눌 자리를 쓰는 곳입니다.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum BreakPurpose {
+    /// 정해진 너비에 글을 놓습니다.
+    Lines,
+    /// 내용의 가장 좁은 너비와 가장 넓은 너비를 잽니다.
+    Widths,
+}
+
 /// `text`에서 이어진 두 글자 사이를 나눌지 정하는 함수를 만듭니다. `None`이면 Parley를 따릅니다.
 /// `boxes`는 상자를 나타내는 글자가 시작하는 위치입니다. Chrome은 이미지나 `inline-block`의 양옆에서
-/// 문장 부호나 줄바꿈 없는 공백이 있어도 줄을 나눕니다.
+/// 문장 부호나 줄바꿈 없는 공백이 있어도 줄을 나눕니다. 다만 너비를 잴 때는 상자 앞의 여는 괄호나
+/// 따옴표, 줄바꿈 없는 공백을 상자와 떼지 않습니다.
 ///
 /// Parley는 강제 줄바꿈이 든 쌍만 빼고 앞에서부터 차례로 이 함수를 부릅니다. 뒤에 오는 글자까지
 /// 보고 정하는 규칙이 있어서 지금 어느 쌍을 보는지 셉니다.
@@ -23,6 +33,7 @@ pub(super) fn chrome_line_breaks(
     word_break: WordBreakMode,
     line_break: LineBreakMode,
     boxes: &BTreeSet<usize>,
+    purpose: BreakPurpose,
 ) -> impl Fn(LineBreakContext) -> Option<bool> + Send + Sync + use<> {
     let chars: Vec<char> = text.chars().collect();
     let boxes: Vec<bool> = if boxes.is_empty() {
@@ -39,6 +50,9 @@ pub(super) fn chrome_line_breaks(
         let index = start + pairs.position(|candidate| candidate == pair)?;
         next.store(index + 1, Ordering::Relaxed);
         let is_box = |index: usize| boxes.get(index) == Some(&true);
+        if is_box(index + 1) && purpose == BreakPurpose::Widths && joins_next(context.before) {
+            return Some(false);
+        }
         if (is_box(index) || is_box(index + 1)) && !context.after.is_ascii_whitespace() {
             return Some(true);
         }
@@ -54,6 +68,18 @@ pub(super) fn chrome_line_breaks(
             _ => allowed,
         }
     }
+}
+
+/// 뒤에 무엇이 와도 떼지 않는 글자인지 여부입니다.
+fn joins_next(value: char) -> bool {
+    matches!(
+        class(value),
+        LineBreak::Glue
+            | LineBreak::WordJoiner
+            | LineBreak::OpenPunctuation
+            | LineBreak::Quotation
+            | LineBreak::ZWJ
+    )
 }
 
 /// ICU4X가 아직 따르지 않는 UAX #14의 규칙입니다.

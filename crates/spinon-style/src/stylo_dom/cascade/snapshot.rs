@@ -528,6 +528,24 @@ pub enum ComputedCssMath {
     },
 }
 
+/// 줄 안에서 요소나 상자를 위아래로 놓는 자리입니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ComputedCssVerticalAlign {
+    Baseline,
+    Sub,
+    Super,
+    TextTop,
+    TextBottom,
+    Middle,
+    Top,
+    Bottom,
+    /// 기준선을 위로 올리는 거리입니다. `percent`는 `line-height`에 대한 비율이며 `1.0`이 100%입니다.
+    Length {
+        px: f32,
+        percent: f32,
+    },
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ComputedElementStyle {
     pub node_id: NodeId,
@@ -540,6 +558,9 @@ pub struct ComputedElementStyle {
     /// 기본 HTML에서 글 사이에 한 글자처럼 놓는 이미지와 `inline-block`, `inline-flex`, `inline-grid`인지
     /// 나타냅니다. 이때 `properties`의 `display`는 `block`, `flex`, `grid` 가운데 하나입니다.
     pub is_atomic_inline: bool,
+    /// 기본 HTML의 글 사이에 놓는 요소와 상자의 `vertical-align`입니다. 다른 요소에서는 효과가 없으므로 비워
+    /// 둡니다.
+    pub vertical_align: Option<ComputedCssVerticalAlign>,
     /// 기본 HTML의 img에서만 유지하는 맞춤 후 그림 위치입니다.
     pub object_position: Option<crate::ComputedObjectPosition>,
     /// C12.4 profile에서만 설정하는 typed `z-index` 값입니다.

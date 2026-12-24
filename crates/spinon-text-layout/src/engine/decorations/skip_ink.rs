@@ -29,6 +29,8 @@ pub(super) struct GlyphInk<'a> {
     first: (usize, usize),
     last: (usize, usize),
     offset_x: f32,
+    /// 그리는 기준선에서 픽셀에 맞추기 전의 기준선까지의 거리
+    fraction: f64,
     scale: f64,
 }
 
@@ -39,6 +41,7 @@ impl<'a> GlyphInk<'a> {
         layout: &'a TextLayoutSnapshot,
         fragment: &TextNodeFragment,
         offset_x: f32,
+        fraction: f64,
         scale: f64,
     ) -> Self {
         Self {
@@ -46,6 +49,7 @@ impl<'a> GlyphInk<'a> {
             first: fragment.first_glyph,
             last: fragment.last_glyph,
             offset_x,
+            fraction,
             scale,
         }
     }
@@ -83,7 +87,8 @@ impl<'a> GlyphInk<'a> {
                     continue;
                 }
                 let x = (f64::from(glyph.x) + f64::from(self.offset_x)) * self.scale;
-                let y = f64::from(glyph.y - run.baseline) * self.scale;
+                // 획은 픽셀에 맞추기 전의 자리에서 찾는다.
+                let y = f64::from(glyph.y - run.baseline) * self.scale + self.fraction;
                 let Some(outline) = outlines.outline(glyph.id) else {
                     continue;
                 };
