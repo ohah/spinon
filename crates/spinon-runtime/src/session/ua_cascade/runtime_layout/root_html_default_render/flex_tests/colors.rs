@@ -97,8 +97,13 @@ fn fading_card_keeps_every_box_in_place() {
 #[test]
 fn page_backgrounds_fill_the_canvas_once() {
     let reference: Value = serde_json::from_str(REFERENCE).unwrap();
+    compare_pages(&reference, 15, 0.6);
+}
+
+/// `html`과 `body`의 스타일마다 body의 상자와 페이지의 배경을 Chrome의 색과 비교한다.
+pub(super) fn compare_pages(reference: &Value, count: usize, limit: f64) {
     let pages: Vec<[String; 2]> = serde_json::from_value(reference["pages"].clone()).unwrap();
-    assert_eq!(pages.len(), 15);
+    assert_eq!(pages.len(), count);
     for ([html, body], expected) in pages.iter().zip(reference["canvases"].as_array().unwrap()) {
         let source = format!(
             r#"<!doctype html><html style="{html}"><head><meta name="viewport" content="width=device-width"></head><body style="margin:0;height:20px;{body}"></body></html>"#
@@ -125,7 +130,12 @@ fn page_backgrounds_fill_the_canvas_once() {
             .zip(expected.as_array().unwrap())
         {
             let actual = raster.at(place);
-            assert_near(actual, expected, 0.6, &format!("{html} | {body} {place:?}"));
+            assert_near(
+                actual,
+                expected,
+                limit,
+                &format!("{html} | {body} {place:?}"),
+            );
         }
     }
 }

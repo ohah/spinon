@@ -48,23 +48,23 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         "outline: 0; outline-offset: 2px",
         "background: center / cover no-repeat #fff",
         "transform-origin: 0 0",
-        "transform: none; filter: none; opacity: 1; float: none; position: static",
+        "transform: none; filter: none; mix-blend-mode: normal; float: none; position: static",
         "animation: none; transition: none; will-change: auto",
         "vertical-align: baseline; text-shadow: none",
         // 뒤의 선언이 초기값으로 되돌린다.
-        "opacity: .5; opacity: 1",
+        "filter: blur(2px); filter: none",
         "--card: #101820; background: var(--card)",
         "--size: 20px; font: var(--size) serif",
         "outline: var(--missing, none)",
         // 숨긴 요소는 그리지 않는다.
-        "display: none; opacity: .5",
+        "display: none; filter: blur(2px)",
         "all: unset; display: block",
         "top: 4px; inset: 0",
     ] {
         assert_eq!(rejected(css), [None, None], "{css}");
     }
     for (css, property, value) in [
-        ("opacity: .5", "opacity", "0.5"),
+        ("filter: blur(2px)", "filter", "blur(2px)"),
         ("float: left", "float", "left"),
         (
             "font: small-caps 16px serif",
@@ -109,7 +109,7 @@ fn media_rules_are_checked_only_while_they_apply() {
             id: "media".to_owned(),
             base_url: "https://spinon.invalid/index.html".to_owned(),
             origin: CssOrigin::Author,
-            css: format!("@media (min-width: {width}) {{ div {{ opacity: .5 }} }}"),
+            css: format!("@media (min-width: {width}) {{ div {{ filter: blur(2px) }} }}"),
         };
         let styles = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
             &view_for_inline_style("").0,

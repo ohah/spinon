@@ -533,7 +533,7 @@ fn runtime_document_order(
                 .into_iter()
                 .filter_map(|step| match step {
                     RootHtmlPaintStep::Box(node) => Some(node),
-                    RootHtmlPaintStep::Content(_) => None,
+                    _ => None,
                 }),
         );
     } else {

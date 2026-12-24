@@ -53,6 +53,23 @@ walk(step);</code></pre>
 
 [요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
 
+### 반투명한 묶음
+
+`opacity`를 쓴 요소는 자손까지 하나로 합친 뒤 뒤에 있는 그림과 섞는다. 겹친 자손끼리는 비치지 않는다.
+
+```html
+<article style="position:relative; opacity:.45">
+  <div></div>
+  <p style="position:absolute; top:4px; left:48px">품절</p>
+</article>
+```
+
+- 새 쌓임 맥락을 만든다. `position`이 없어도 `z-index: 0`인 층으로 그린다. `0`이어도 입력을 받는다.
+- `html`의 불투명도는 페이지로 번진 배경까지, `body`의 불투명도는 자신의 상자와 내용까지 적용한다.
+- 인라인 요소와, 여덟 단계보다 깊게 겹친 묶음은 거부한다.
+
+[묶음을 섞은 문서 240가지](evidence/root-html-opacity/README.md)의 픽셀과 입력을 Chrome과 비교했다.
+
 ### 기준 상자와 화면에 붙인 상자
 
 `position:absolute`는 `position`을 정한 가장 가까운 조상에, `position:fixed`는 화면에 상자를 붙인다. 흐름에서 자리를 차지하지 않으므로 다른 상자는 움직이지 않는다.
@@ -328,7 +345,7 @@ walk(step);</code></pre>
 - Flex와 Grid의 항목은 `order` 순서로 그린다. `row-reverse`와 `column-reverse`에서는 뒤집고, `wrap-reverse`는 줄의 순서만 뒤집는다. `order`가 같은 Grid 항목은 문서 순서로 그린다.
 - 입력은 위에 보이는 쪽이 받는다. 위 예제에서 둘째 상자 위로 넘친 글자를 누르면 `note`가 받는다. 글자의 입력 영역은 글자 너비와 글꼴의 높이로 만든 사각형이라 획 사이의 빈 곳도 포함한다. 이미지는 테두리까지 그림과 같은 순서로 입력을 받는다.
 - 글자와 블록을 한 상자에 섞으면 글자를 이름 없는 블록으로 감싼다. 이 블록은 아무것도 그리지 않지만, 줄이 끝난 오른쪽을 눌러도 부모 요소가 입력을 받는다.
-- `float`와 `opacity`는 이 화면에서 지원하지 않는다. `position`과 `z-index`는 [옮긴 상자와 겹치는 순서](#옮긴-상자와-겹치는-순서)를 따른다. [Chrome과 모바일 비교](evidence/paint-phases/README.md)에서 겹친 상자 32가지의 화면과 남은 차이를 확인할 수 있다.
+- `float`는 이 화면에서 지원하지 않는다. `opacity`는 [반투명한 묶음](#반투명한-묶음)을 따른다. `position`과 `z-index`는 [옮긴 상자와 겹치는 순서](#옮긴-상자와-겹치는-순서)를 따른다. [Chrome과 모바일 비교](evidence/paint-phases/README.md)에서 겹친 상자 32가지의 화면과 남은 차이를 확인할 수 있다.
 
 ### 기본 HTML의 Flex 배치
 

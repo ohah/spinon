@@ -18,8 +18,9 @@ const uses = {
 };
 export const useNames = Object.keys(uses);
 
-export function measureColors(colors, bases, textColor, pages) {
-  const session = 'spinon-colors-' + process.pid;
+/** 브라우저를 열어 HTML을 차례로 그리고 닫는다. */
+function withBrowser(name, use) {
+  const session = 'spinon-' + name + '-' + process.pid;
   const call = (...args) => execFileSync(process.env.AGENT_BROWSER_BIN || 'agent-browser',
     ['--session', session, '--args', '--force-color-profile=srgb', ...args], { encoding: 'utf8', timeout: 60_000, maxBuffer: 4 * 1024 * 1024 });
   const temp = mkdtempSync(join(tmpdir(), 'spinon-colors-'));
@@ -32,8 +33,30 @@ export function measureColors(colors, bases, textColor, pages) {
     call('screenshot', shot);
     return decodeRgbaPng(readFileSync(shot));
   };
-  const pixel = (image, x, y) => [...image.getPixel(x, y)].slice(0, 3);
   try {
+    return use({ call, open, capture });
+  } finally {
+    try { call('close'); } finally { rmSync(temp, { recursive: true, force: true }); }
+  }
+}
+
+const pixel = (image, x, y) => [...image.getPixel(x, y)].slice(0, 3);
+
+/** `[html의 스타일, body의 스타일]`마다 body의 상자가 있는 위쪽과 페이지의 배경만 있는 아래쪽의 색을 읽는다. */
+export function measurePages(pages) {
+  return withBrowser('pages', ({ call, open, capture }) => {
+    call('open', 'about:blank');
+    call('set', 'viewport', '360', '640', '1');
+    return pages.map(([html, body]) => {
+      open('<html style="' + html + '"><body style="margin:0;height:20px;' + body + '"></body></html>');
+      const page = capture();
+      return [pixel(page, 10, 10), pixel(page, 10, 60)];
+    });
+  });
+}
+
+export function measureColors(colors, bases, textColor, pages) {
+  const result = withBrowser('colors', ({ call, open, capture }) => {
     const font = read('tests/fixtures/resources/c15/Ahem.ttf').toString('base64');
     const rows = useNames.flatMap(use => bases.map(base => [use, base]));
     open('<style>@font-face{font-family:Ahem;src:url(data:font/ttf;base64,' + font + ')}body{margin:0;color:' + textColor
@@ -51,14 +74,7 @@ export function measureColors(colors, bases, textColor, pages) {
       const y = rows.findIndex(row => row[0] === use && row[1] === base);
       return colors.map((_, x) => pixel(image, x * cell + uses[use].at[0], y * cell + uses[use].at[1]));
     })]));
-    const canvases = pages.map(([html, body]) => {
-      open('<html style="' + html + '"><body style="margin:0;height:20px;' + body + '"></body></html>');
-      const page = capture();
-      // 위쪽에는 body의 상자가 있고 아래쪽에는 페이지의 배경만 있다.
-      return [pixel(page, 10, 10), pixel(page, 10, 60)];
-    });
-    return { agent, painted, canvases };
-  } finally {
-    try { call('close'); } finally { rmSync(temp, { recursive: true, force: true }); }
-  }
+    return { agent, painted };
+  });
+  return { ...result, canvases: measurePages(pages) };
 }

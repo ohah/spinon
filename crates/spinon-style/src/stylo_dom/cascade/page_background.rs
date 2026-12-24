@@ -52,13 +52,15 @@ impl CssPageColorSchemes {
 }
 
 /// 페이지 전체에 칠하는 배경입니다.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CssPageBackground {
     pub color_scheme: CssColorScheme,
     /// 화면의 바탕색 위에 섞은 불투명한 색
     pub color_rgba: [u8; 4],
     /// 배경이 번진 요소. `html`과 `body`의 배경이 모두 투명하면 없습니다.
     pub owner: Option<NodeId>,
+    /// `html`이 반투명하면 배경을 바탕색에 섞지 않고 `html`의 묶음 안에서 가장 먼저 칠합니다.
+    pub in_root_group: Option<ComputedBackgroundPaint>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -98,10 +100,20 @@ impl ComputedStyleSnapshot {
         if background == ComputedBackgroundPaint::Transparent {
             owner = None;
         }
+        // `html`의 불투명도는 페이지로 번진 배경까지 적용된다. `body`의 불투명도는 적용되지 않는다.
+        let is_translucent = root
+            .stacking_opacity
+            .is_some_and(|opacity| opacity.value() < 1.0);
+        let (canvas, in_root_group) = if is_translucent && owner.is_some() {
+            (ComputedBackgroundPaint::Transparent, Some(background))
+        } else {
+            (background, None)
+        };
         Ok(CssPageBackground {
             color_scheme,
-            color_rgba: blended(background, color_scheme),
+            color_rgba: blended(canvas, color_scheme),
             owner,
+            in_root_group,
         })
     }
 }

@@ -117,6 +117,7 @@ pub(super) fn computed_element_output(
             | ComputedStyleProfile::RuntimeBlockFlexOverflowClipV1
             | ComputedStyleProfile::C19BoxPaintOpacityV1
             | ComputedStyleProfile::RuntimeBlockFlexScrollGestureV1
+            | ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
     )
     .then(|| {
         let opacity = computed.clone_opacity();

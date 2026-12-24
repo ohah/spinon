@@ -116,7 +116,9 @@ fn paint(scene: &RuntimeRenderSnapshot, height: usize) -> Vec<(Color, bool)> {
                     fill([left, top, size[0], size[1]], text.clip_css_px(), color);
                 }
             }
-            RuntimePaintCommand::BeginGroup { .. } | RuntimePaintCommand::EndGroup => {
+            RuntimePaintCommand::BeginGroup { .. }
+            | RuntimePaintCommand::FillGroup { .. }
+            | RuntimePaintCommand::EndGroup => {
                 unreachable!()
             }
         }

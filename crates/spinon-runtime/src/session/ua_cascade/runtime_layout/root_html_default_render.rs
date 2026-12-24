@@ -187,8 +187,9 @@ pub(super) fn prepare(
                 paragraph_styles.insert(style.node_id, paragraph_style(style)?);
             }
             "inline" => {
-                // 인라인 요소의 글자만 옮기는 배치는 아직 없다.
+                // 인라인 요소의 글자만 옮기거나 따로 섞는 방법은 아직 없다.
                 require_property(style, "position", &["static"])?;
+                require_property(style, "opacity", &["1"])?;
                 inline_run_styles.insert(style.node_id, inline_run_style(style)?);
                 if !is_visible {
                     continue;

@@ -164,12 +164,30 @@ impl OpacityGroupRenderer {
 
         let mut active_groups = Vec::with_capacity(max_group_depth);
         let mut image_draw_count = 0;
-        for command in scene.paint_commands() {
-            match *command {
+        // 이어서 그리는 상자와 글자는 한 번의 렌더 패스에 모은다.
+        let is_draw = |command: &RuntimePaintCommand| {
+            !matches!(
+                command,
+                RuntimePaintCommand::BeginGroup { .. }
+                    | RuntimePaintCommand::FillGroup { .. }
+                    | RuntimePaintCommand::EndGroup
+            )
+        };
+        let runs = scene
+            .paint_commands()
+            .chunk_by(|a, b| is_draw(a) && is_draw(b));
+        for commands in runs {
+            match commands[0] {
                 RuntimePaintCommand::BeginGroup { opacity } => {
                     let depth = active_groups.len();
-                    clear_layer(encoder, &self.layers[depth].view);
+                    clear_layer(encoder, &self.layers[depth].view, wgpu::Color::TRANSPARENT);
                     active_groups.push(opacity);
+                }
+                RuntimePaintCommand::FillGroup { color } => {
+                    if let Some(depth) = active_groups.len().checked_sub(1) {
+                        let layer = &self.layers[depth].view;
+                        clear_layer(encoder, layer, premultiplied(color));
+                    }
                 }
                 RuntimePaintCommand::DrawBox { .. }
                 | RuntimePaintCommand::DrawImage { .. }
@@ -194,7 +212,9 @@ impl OpacityGroupRenderer {
                         occlusion_query_set: None,
                         multiview_mask: None,
                     });
-                    image_draw_count += draw_command(&mut pass, &draw_resources, *command);
+                    for command in commands {
+                        image_draw_count += draw_command(&mut pass, &draw_resources, *command);
+                    }
                 }
                 RuntimePaintCommand::EndGroup => {
                     let Some(opacity) = active_groups.pop() else {
@@ -303,7 +323,8 @@ fn maximum_group_depth(commands: &[RuntimePaintCommand]) -> usize {
                 maximum = maximum.max(depth);
             }
             RuntimePaintCommand::EndGroup => depth -= 1,
-            RuntimePaintCommand::DrawBox { .. }
+            RuntimePaintCommand::FillGroup { .. }
+            | RuntimePaintCommand::DrawBox { .. }
             | RuntimePaintCommand::DrawImage { .. }
             | RuntimePaintCommand::DrawText { .. } => {}
         }
@@ -359,11 +380,24 @@ fn draw_command<'pass>(
                 .draw_text(pass, resources.prepared_glyphs, index);
             0
         }
-        RuntimePaintCommand::BeginGroup { .. } | RuntimePaintCommand::EndGroup => 0,
+        RuntimePaintCommand::BeginGroup { .. }
+        | RuntimePaintCommand::FillGroup { .. }
+        | RuntimePaintCommand::EndGroup => 0,
     }
 }
 
-fn clear_layer(encoder: &mut wgpu::CommandEncoder, target: &wgpu::TextureView) {
+/// 묶음의 색에는 불투명도를 미리 곱해 둔다.
+pub(super) fn premultiplied(color: spinon_render::RuntimeSrgbColor) -> wgpu::Color {
+    let alpha = f64::from(color.alpha());
+    wgpu::Color {
+        r: f64::from(color.red()) * alpha,
+        g: f64::from(color.green()) * alpha,
+        b: f64::from(color.blue()) * alpha,
+        a: alpha,
+    }
+}
+
+fn clear_layer(encoder: &mut wgpu::CommandEncoder, target: &wgpu::TextureView, color: wgpu::Color) {
     let _pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
         label: Some("spinon-runtime-opacity-group-clear"),
         color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -371,12 +405,7 @@ fn clear_layer(encoder: &mut wgpu::CommandEncoder, target: &wgpu::TextureView) {
             depth_slice: None,
             resolve_target: None,
             ops: wgpu::Operations {
-                load: wgpu::LoadOp::Clear(wgpu::Color {
-                    r: 0.0,
-                    g: 0.0,
-                    b: 0.0,
-                    a: 0.0,
-                }),
+                load: wgpu::LoadOp::Clear(color),
                 store: wgpu::StoreOp::Store,
             },
         })],

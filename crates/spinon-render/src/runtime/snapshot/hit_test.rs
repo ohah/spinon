@@ -56,7 +56,9 @@ impl RuntimeRenderSnapshot {
                         .then(|| self.boxes.iter().find(|b| b.node_id() == text.node_id()));
                     ((below, sequence), owner.flatten())
                 }
-                RuntimePaintCommand::BeginGroup { .. } | RuntimePaintCommand::EndGroup => continue,
+                RuntimePaintCommand::BeginGroup { .. }
+                | RuntimePaintCommand::FillGroup { .. }
+                | RuntimePaintCommand::EndGroup => continue,
             };
             if let Some(target) = target
                 && hit.is_none_or(|(current, _)| current < order)

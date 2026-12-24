@@ -10,7 +10,7 @@ use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_layout::LayoutOutput;
 use spinon_style::{ComputedCssPosition, ComputedElementStyle};
 
-use super::painted_children;
+use super::{opacity_of, painted_children};
 use crate::StyleRenderError;
 
 /// `z-index`와 그 층을 이룬 요소입니다. `auto`는 0으로 놓습니다.
@@ -54,14 +54,15 @@ impl Layers {
             } else {
                 None
             };
-            if handle != root && (is_positioned || z_index.is_some()) {
+            let is_translucent = opacity_of(id, styles) < 1.0;
+            if handle != root && (is_positioned || z_index.is_some() || is_translucent) {
                 found.members.insert(id);
                 let layers = found.contexts.entry(context).or_default();
                 layers.push((z_index.unwrap_or(0), handle));
             }
-            // 화면에 고정한 요소는 `auto`여도 새 맥락을 만든다.
+            // 화면에 고정하거나 반투명한 요소는 `auto`여도 새 맥락을 만든다.
             let is_fixed = style.layout_position == ComputedCssPosition::Fixed;
-            let context = if z_index.is_some() || is_fixed {
+            let context = if z_index.is_some() || is_fixed || is_translucent {
                 id
             } else {
                 context

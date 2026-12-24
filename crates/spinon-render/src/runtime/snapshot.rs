@@ -587,8 +587,18 @@ fn validate_paint_commands(
     let mut next_box = 0_usize;
     let mut next_text = 0_usize;
     let mut group_depth = 0_usize;
+    let mut previous = None;
     for command in commands {
+        let starts_group = matches!(
+            previous.replace(*command),
+            Some(RuntimePaintCommand::BeginGroup { .. })
+        );
         match *command {
+            RuntimePaintCommand::FillGroup { .. } => {
+                if !starts_group {
+                    return Err(RuntimeRenderError::InvalidPaintCommands);
+                }
+            }
             RuntimePaintCommand::BeginGroup { opacity } => {
                 if !opacity.is_finite() || !(0.0..=1.0).contains(&opacity) {
                     return Err(RuntimeRenderError::InvalidPaintCommands);

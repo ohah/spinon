@@ -59,6 +59,13 @@ pub(super) fn attach(
                     ordered.push(text);
                 }
             }
+            RootHtmlPaintStep::BeginGroup { opacity } => {
+                commands.push(RuntimePaintCommand::BeginGroup { opacity });
+            }
+            RootHtmlPaintStep::FillGroup(color) => {
+                commands.push(RuntimePaintCommand::FillGroup { color });
+            }
+            RootHtmlPaintStep::EndGroup => commands.push(RuntimePaintCommand::EndGroup),
         }
     }
     if let Some(node) = markers.keys().chain(texts.keys()).next() {

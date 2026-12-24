@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use super::{HostDocumentSnapshot, HostNodeHandle, NodeId, StyleRenderError};
 use spinon_core::HostNodeKind;
 use spinon_layout::LayoutOutput;
+use spinon_render::RuntimeSrgbColor;
 use spinon_style::{ComputedElementStyle, ComputedStyleProfile};
 use spinon_style_to_layout::StyleLayoutOutput;
 
@@ -10,20 +11,32 @@ mod layers;
 use layers::Layers;
 
 /// 기본 HTML 화면에서 한 번에 그리는 부분입니다.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum RootHtmlPaintStep {
     /// 상자의 배경과 테두리. 글자를 감싼 이름 없는 상자는 첫 텍스트 노드나 `br`이 가리킵니다.
     Box(NodeId),
     /// 요소에 직접 놓인 글자나 이미지. 블록과 섞인 글자는 첫 텍스트 노드나 `br`이 가리킵니다.
     Content(NodeId),
+    /// `EndGroup`까지 그린 것을 하나로 합친 뒤 이 불투명도로 섞습니다.
+    BeginGroup {
+        opacity: f32,
+    },
+    /// 반투명한 `html`의 묶음에서 가장 먼저 칠하는 페이지의 배경입니다.
+    FillGroup(RuntimeSrgbColor),
+    EndGroup,
 }
+
+/// 겹쳐 쓸 수 있는 `opacity`의 단계입니다. 단계마다 화면 크기의 그림을 하나씩 만들므로 태블릿에서도
+/// 메모리가 모자라지 않게 제한합니다.
+const MAX_OPACITY_DEPTH: usize = 8;
 
 /// 배경과 내용을 그리는 순서를 구합니다.
 ///
 /// [CSS 2 부록 E](https://www.w3.org/TR/CSS2/zindex.html#painting-order)에 따라 블록의 배경을
 /// 모두 그린 뒤 글자와 이미지를 그립니다. Flex와 Grid의 항목은 이 내용 단계에서
 /// 자손까지 한꺼번에 그립니다. `position`이나 `z-index`로 층을 이룬 요소는 자신이 속한 쌓임 맥락에서
-/// 따로 그립니다. 이 화면은 `float`를 받지 않습니다.
+/// 따로 그리고, `opacity`가 있으면 자손까지 한 묶음으로 섞습니다. 이 화면은 `float`를 받지
+/// 않습니다.
 pub fn root_html_paint_steps(
     document: &HostDocumentSnapshot,
     root: HostNodeHandle,
@@ -33,7 +46,14 @@ pub fn root_html_paint_steps(
         return Err(StyleRenderError::UnsupportedRuntimeProfile);
     }
     let styles = crate::adapter::indexed_styles(&output.computed_styles)?;
-    from_styles(document, root, &styles, &output.layout)
+    let mut steps = from_styles(document, root, &styles, &output.layout)?;
+    let background = super::page_background(document, root, &output.computed_styles)?;
+    if let Some(paint) = background.in_root_group
+        && let Some(color) = super::computed_paint_to_runtime(paint)?.color()
+    {
+        steps.insert(1, RootHtmlPaintStep::FillGroup(color));
+    }
+    Ok(steps)
 }
 
 enum Pending {
@@ -42,6 +62,7 @@ enum Pending {
     Item(HostNodeHandle),
     /// 자신의 상자를 그린 항목에서 흐름을 따라 놓인 자손
     Flow(HostNodeHandle),
+    EndGroup,
 }
 
 pub(super) fn from_styles(
@@ -54,13 +75,32 @@ pub(super) fn from_styles(
     let layers = Layers::collect(document, root, styles, layout)?;
     let mut steps = Vec::new();
     let mut pending = vec![Pending::Item(root)];
+    let mut opacity_depth = 0;
     while let Some(next) = pending.pop() {
         let item = match next {
+            Pending::EndGroup => {
+                steps.push(RootHtmlPaintStep::EndGroup);
+                opacity_depth -= 1;
+                continue;
+            }
             Pending::Content(node) => {
                 steps.push(RootHtmlPaintStep::Content(node));
                 continue;
             }
             Pending::Item(item) => {
+                let opacity = opacity_of(item.id(), styles);
+                if opacity < 1.0 {
+                    if opacity_depth == MAX_OPACITY_DEPTH {
+                        return Err(StyleRenderError::UnsupportedComputedValue {
+                            node: item.id(),
+                            property: "opacity",
+                            value: format!("{MAX_OPACITY_DEPTH}단계보다 깊게 겹친 {opacity}"),
+                        });
+                    }
+                    opacity_depth += 1;
+                    steps.push(RootHtmlPaintStep::BeginGroup { opacity });
+                    pending.push(Pending::EndGroup);
+                }
                 // 쌓임 맥락은 자신의 상자 위에 음수 층, 흐름을 따라 놓인 자손, 나머지 층을 차례로 놓는다.
                 if makes_box(document, item, styles)? {
                     steps.push(RootHtmlPaintStep::Box(item.id()));
@@ -119,6 +159,12 @@ pub(super) fn from_styles(
         pending.extend(contents.into_iter().rev());
     }
     Ok(steps)
+}
+
+/// 요소의 `opacity`입니다. 이름 없는 상자에는 없습니다.
+fn opacity_of(node: NodeId, styles: &BTreeMap<NodeId, &ComputedElementStyle>) -> f32 {
+    let opacity = styles.get(&node).and_then(|style| style.stacking_opacity);
+    opacity.map_or(1.0, |opacity| opacity.value())
 }
 
 /// 그리는 순서로 놓은 자식입니다. Flex와 Grid는 `order`를 따릅니다.

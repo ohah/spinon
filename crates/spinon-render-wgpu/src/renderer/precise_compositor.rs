@@ -5,6 +5,7 @@ use spinon_render::{RuntimePaintCommand, RuntimeRenderSnapshot};
 use wgpu::util::DeviceExt;
 
 use crate::geometry::ColoredGeometry;
+use crate::renderer::paint_commands::premultiplied;
 
 mod layer;
 mod limits;
@@ -178,6 +179,12 @@ impl PreciseCompositor {
                         },
                     );
                     active_groups.push(opacity);
+                }
+                RuntimePaintCommand::FillGroup { color } => {
+                    if let Some(depth) = active_groups.len().checked_sub(1) {
+                        let layer = self.groups[depth].current_view();
+                        clear_layer(encoder, layer, premultiplied(color));
+                    }
                 }
                 RuntimePaintCommand::DrawBox { index } => {
                     self.draw_box(

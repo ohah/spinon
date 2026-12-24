@@ -313,9 +313,60 @@ fn page_scale_readback_preserves_css_clip_border_order_and_opacity_groups() {
             [255, 0, 0, 255],
             [0, 0, 0, 255],
             [0, 0, 0, 255],
-            [0, 127, 0, 255],
+            // 묶음을 8비트로 모은 뒤 섞는다. Chrome도 이 색을 128로 올린다.
+            [0, 128, 0, 255],
         ]
     );
+}
+
+/// 묶음의 바닥을 채우면 상자가 없는 자리까지 칠하고, 안쪽 묶음은 그 위에서 섞는다.
+#[test]
+fn wgpu_readback_fills_the_whole_group_before_its_boxes() {
+    let document = HostDocument::new().unwrap().snapshot();
+    let key = RuntimeRenderKey::new(
+        document.generation(),
+        document.document_revision(),
+        document.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    );
+    let item = |id: u64, x: f32, color: [u8; 3]| {
+        let [red, green, blue] = color;
+        RuntimeRenderBox::new(
+            NodeId::new(id).unwrap(),
+            CssRect::new(x, 0.0, 10.0, 10.0).unwrap(),
+            RuntimePaint::Opaque(OpaqueCssSrgb::new(red, green, blue)),
+            id as u32 - 1,
+        )
+    };
+    let red = RuntimeSrgbColor::new(1.0, 0.0, 0.0, 1.0).unwrap();
+    let scene = RuntimeRenderSnapshot::new(
+        key,
+        CssSize::new(40.0, 20.0).unwrap(),
+        vec![item(1, 0.0, [0, 255, 0]), item(2, 20.0, [0, 0, 255])],
+    )
+    .unwrap()
+    .with_page_scale_transform(2.0, 1.0)
+    .unwrap()
+    .with_texts_and_paint_commands(
+        Vec::new(),
+        vec![
+            RuntimePaintCommand::BeginGroup { opacity: 0.5 },
+            RuntimePaintCommand::FillGroup { color: red },
+            RuntimePaintCommand::DrawBox { index: 0 },
+            RuntimePaintCommand::BeginGroup { opacity: 0.5 },
+            RuntimePaintCommand::DrawBox { index: 1 },
+            RuntimePaintCommand::EndGroup,
+            RuntimePaintCommand::EndGroup,
+        ],
+    )
+    .unwrap();
+    let points = [(5, 5), (30, 5), (50, 5), (70, 35)];
+    let samples = readback_runtime_scene_samples(&scene, 80, 40, &points).unwrap();
+    assert_eq!(samples[0], [0, 128, 0, 255]);
+    assert_eq!(samples[1], [128, 0, 0, 255]);
+    assert_eq!(samples[2], [64, 0, 64, 255]);
+    assert_eq!(samples[3], [128, 0, 0, 255]);
 }
 
 #[test]

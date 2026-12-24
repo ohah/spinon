@@ -135,6 +135,13 @@ fn runtime_paint_commands_validate_group_balance_and_box_order() {
         vec![RuntimePaintCommand::BeginGroup { opacity: 0.5 }],
         vec![RuntimePaintCommand::EndGroup],
         vec![RuntimePaintCommand::BeginGroup { opacity: f32::NAN }],
+        // 묶음을 시작한 바로 뒤에만 바닥을 채울 수 있다.
+        vec![
+            RuntimePaintCommand::FillGroup {
+                color: RuntimeSrgbColor::new(1.0, 0.0, 0.0, 1.0).unwrap(),
+            },
+            RuntimePaintCommand::DrawBox { index: 0 },
+        ],
         vec![
             RuntimePaintCommand::BeginGroup { opacity: 0.5 },
             RuntimePaintCommand::DrawBox { index: 1 },

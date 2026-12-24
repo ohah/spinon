@@ -11,6 +11,14 @@ pub(super) struct Raster {
     pixels: Vec<[f64; 3]>,
     /// 글자의 가장자리에 있는 픽셀
     glyph_edges: Vec<bool>,
+    /// 아직 섞지 않은 반투명한 묶음. 안쪽 묶음이 뒤에 있다.
+    groups: Vec<Group>,
+}
+
+/// 칠한 줄만 만들어 두는 투명한 그림이다. 색에는 불투명도를 미리 곱해 둔다.
+struct Group {
+    opacity: f64,
+    rows: std::collections::BTreeMap<i32, Vec<[f64; 4]>>,
 }
 
 impl Raster {
@@ -29,15 +37,24 @@ impl Raster {
             size,
             pixels: vec![canvas; (size[0] * size[1]) as usize],
             glyph_edges: vec![false; (size[0] * size[1]) as usize],
+            groups: Vec::new(),
         };
         for command in scene.paint_commands() {
             match *command {
                 RuntimePaintCommand::DrawBox { index } => raster.draw_box(scene, index),
                 RuntimePaintCommand::DrawText { index } => raster.draw_text(scene, index),
                 RuntimePaintCommand::DrawImage { index } => raster.draw_image(scene, index),
-                _ => panic!("기본 HTML에 없는 그리기 명령: {command:?}"),
+                RuntimePaintCommand::BeginGroup { opacity } => raster.groups.push(Group {
+                    opacity: f64::from(opacity),
+                    rows: Default::default(),
+                }),
+                RuntimePaintCommand::FillGroup { color } => {
+                    raster.fill([0, 0, size[0], size[1]], color, 1.);
+                }
+                RuntimePaintCommand::EndGroup => raster.end_group(),
             }
         }
+        assert!(raster.groups.is_empty());
         raster
     }
 
@@ -68,9 +85,34 @@ impl Raster {
         };
         let alpha = f64::from(color.alpha()) * coverage;
         let channels = [color.red(), color.green(), color.blue()];
-        let pixel = &mut self.pixels[index];
-        for (value, channel) in pixel.iter_mut().zip(channels) {
-            *value = *value * (1. - alpha) + f64::from(channel) * 255. * alpha;
+        let [red, green, blue] = channels.map(|channel| f64::from(channel) * 255. * alpha);
+        self.put(index, [red, green, blue, alpha]);
+    }
+
+    /// 불투명도를 미리 곱한 색을 가장 안쪽 묶음이나 화면에 섞는다.
+    fn put(&mut self, index: usize, [red, green, blue, alpha]: [f64; 4]) {
+        let width = self.size[0] as usize;
+        let mix = |value: &mut f64, channel: f64| *value = *value * (1. - alpha) + channel;
+        if let Some(group) = self.groups.last_mut() {
+            let row = group.rows.entry((index / width) as i32);
+            let pixel = &mut row.or_insert_with(|| vec![[0.; 4]; width])[index % width];
+            for (value, channel) in pixel.iter_mut().zip([red, green, blue, alpha]) {
+                mix(value, channel);
+            }
+            return;
+        }
+        for (value, channel) in self.pixels[index].iter_mut().zip([red, green, blue]) {
+            mix(value, channel);
+        }
+    }
+
+    fn end_group(&mut self) {
+        let group = self.groups.pop().unwrap();
+        for (row, pixels) in group.rows {
+            for (x, pixel) in pixels.into_iter().enumerate() {
+                let index = row as usize * self.size[0] as usize + x;
+                self.put(index, pixel.map(|channel| channel * group.opacity));
+            }
         }
     }
 

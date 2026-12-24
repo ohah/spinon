@@ -13,7 +13,8 @@ pub(super) fn maximum_group_depth(commands: &[RuntimePaintCommand]) -> usize {
                 maximum = maximum.max(depth);
             }
             RuntimePaintCommand::EndGroup => depth -= 1,
-            RuntimePaintCommand::DrawBox { .. }
+            RuntimePaintCommand::FillGroup { .. }
+            | RuntimePaintCommand::DrawBox { .. }
             | RuntimePaintCommand::DrawImage { .. }
             | RuntimePaintCommand::DrawText { .. } => {}
         }
@@ -56,10 +57,12 @@ pub(super) fn needs_precise_composition(scene: &RuntimeRenderSnapshot) -> bool {
     let has_group = scene.paint_commands().iter().any(
         |command| matches!(command, RuntimePaintCommand::BeginGroup { opacity } if *opacity < 1.0),
     );
-    // 정밀 합성은 상자마다 화면 전체를 복사한다. 기본 HTML 화면에서는 반투명한 상자를 글자가 있는
+    // 정밀 합성은 상자마다 화면 전체를 복사한다. 기본 HTML 화면에서는 반투명한 상자와 묶음을 글자가 있는
     // 장면처럼 GPU로 바로 섞는다.
-    let is_root_html = scene.page_scale_transform().is_some();
-    has_group || !is_root_html && scene.boxes().iter().any(|render_box| {
+    if scene.page_scale_transform().is_some() {
+        return false;
+    }
+    has_group || scene.boxes().iter().any(|render_box| {
         let alpha_is_partial = |paint: RuntimePaint| {
             matches!(paint, RuntimePaint::Color(color) if color.alpha() < 1.0)
         };

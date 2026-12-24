@@ -32,8 +32,8 @@ export function elementCards(image) {
   ];
 }
 
-/** 서로 겹치는 상자에 `position:relative`와 `z-index`를 섞는다. */
-export function stackingCards({ count = 260, seed = 20271226, positions = ['relative'] } = {}) {
+/** 서로 겹치는 상자에 `position:relative`와 `z-index`를 섞는다. `opacities`를 주면 불투명도도 섞는다. */
+export function stackingCards({ count = 260, seed = 20271226, positions = ['relative'], opacities = [] } = {}) {
   const next = generator(seed);
   const pick = values => values[Math.floor(next() * values.length)];
   const px = (low, high) => low + Math.floor(next() * (high - low + 1)) + 'px';
@@ -52,6 +52,7 @@ export function stackingCards({ count = 260, seed = 20271226, positions = ['rela
         isPositioned && next() < 0.75 && pick(['left', 'left', 'right']) + ':' + inset(),
         isPositioned && next() < 0.15 && 'left:' + px(-10, 20) + ';right:' + px(-10, 20),
         (isPositioned || isItem || next() < 0.1) && next() < 0.6 && 'z-index:' + pick(['-2', '-1', '-1', '0', '1', '1', '2', 'auto']),
+        opacities.length && next() < 0.4 && 'opacity:' + pick(opacities),
         next() < 0.12 && 'overflow:hidden', next() < 0.1 && 'padding:4px', next() < 0.1 && 'border:2px solid #142a46',
         isItem && next() < 0.2 && 'order:' + pick(['-1', '1']), isItem && 'flex:none',
       ];

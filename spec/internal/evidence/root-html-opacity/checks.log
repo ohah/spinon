@@ -1,0 +1,54 @@
+C19.6 · 반투명한 묶음
+기준 커밋 580199cea
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+260 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 139, 60, 3, 2, 3, 4, 315, 118개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+780 passed; 6 failed; 2 ignored
+실패 6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 979
+ℹ pass 974
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+묶음을 섞은 문서 240가지 · 색이 섞이지 않은 픽셀과 점 275,636개의 입력이 같음
+html과 body의 불투명도와 페이지의 배경 8가지 · 같음
+실제 GPU로 묶음의 바닥을 칠한 픽셀 · 예상한 색과 같음
+Android 화면 · 663,810픽셀 가운데 둥근 모서리의 120픽셀까지만 채널 차이 3 초과, 최대 8
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과
+반투명한 요소가 층을 이루지 않음 · 픽셀, 입력, 배경, 거부 검사 실패
+반투명한 요소가 새 맥락을 만들지 않음 · 픽셀, 입력, 거부 검사 실패
+묶음을 상자보다 늦게 시작 · 상태, 픽셀, 입력, 배경, 거부 검사 실패
+html의 배경을 묶음에 넣지 않음 · 배경 검사 실패
+페이지의 배경에 불투명도를 미리 곱함 · 배경 검사 실패
+인라인 요소의 불투명도를 무시 · 거부 검사 실패
+묶음의 깊이를 제한하지 않음 · 거부 검사 실패
+GPU에서 묶음의 바닥을 칠하지 않음 · GPU 픽셀 검사 실패
+
+변조 실험 · 근거를 바꾼 사본
+이전 화면 재사용, 다른 문서의 화면, 좌표 원점 변경, 리비전 불일치, 바뀌거나 지워진 조건 · 7가지 모두 검사 실패
+
+기본 앱 복원 후 패키지 검사
+APK와 iOS 앱의 기본 HTML 및 번들 일치, Android 앱은 상자 3개 제출
+iOS 앱은 시뮬레이터용으로 빌드했다. 시뮬레이터가 실행 요청에 답하지 않아 화면을 확인하지 못했다
+Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출

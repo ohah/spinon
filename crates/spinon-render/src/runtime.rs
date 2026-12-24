@@ -429,10 +429,22 @@ pub struct RuntimeRenderSnapshot {
 /// 상자의 배경보다 나중에 그릴 수 있습니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum RuntimePaintCommand {
-    BeginGroup { opacity: f32 },
-    DrawBox { index: usize },
-    DrawImage { index: usize },
-    DrawText { index: usize },
+    BeginGroup {
+        opacity: f32,
+    },
+    /// 묶음의 바닥 전체를 한 색으로 채웁니다. `BeginGroup` 바로 뒤에만 옵니다.
+    FillGroup {
+        color: RuntimeSrgbColor,
+    },
+    DrawBox {
+        index: usize,
+    },
+    DrawImage {
+        index: usize,
+    },
+    DrawText {
+        index: usize,
+    },
     EndGroup,
 }
 
