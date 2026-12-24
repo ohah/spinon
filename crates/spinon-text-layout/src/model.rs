@@ -49,11 +49,12 @@ impl InlineBoxStyle {
     }
 
     /// 요소의 왼쪽 끝에서 글자까지의 너비입니다. `margin`이 음수이면 0보다 작을 수 있습니다.
-    pub(crate) fn left_edge(self) -> f32 {
+    pub fn left_edge(self) -> f32 {
         self.margin_left + self.border.left + self.padding.left
     }
 
-    pub(crate) fn right_edge(self) -> f32 {
+    /// 글자에서 요소의 오른쪽 끝까지의 너비입니다.
+    pub fn right_edge(self) -> f32 {
         self.margin_right + self.border.right + self.padding.right
     }
 

@@ -53,15 +53,19 @@ impl LayoutIntrinsicSize {
 #[derive(Clone, Copy)]
 pub(super) enum IntrinsicInputs<'a> {
     Standard(Option<&'a LayoutIntrinsicSizeSnapshot>),
-    RootHtml(&'a LayoutIntrinsicSizeSnapshot),
+    RootHtml(Option<&'a LayoutIntrinsicSizeSnapshot>),
 }
 
 impl<'a> IntrinsicInputs<'a> {
     pub(super) fn snapshot(self) -> Option<&'a LayoutIntrinsicSizeSnapshot> {
         match self {
-            Self::Standard(snapshot) => snapshot,
-            Self::RootHtml(snapshot) => Some(snapshot),
+            Self::Standard(snapshot) | Self::RootHtml(snapshot) => snapshot,
         }
+    }
+
+    /// 절대 위치 상자를 Taffy가 직접 놓는 화면인지 확인합니다.
+    pub(super) fn is_root_html(self) -> bool {
+        matches!(self, Self::RootHtml(_))
     }
 
     pub(super) fn contains(self, node: &NodeId) -> bool {
@@ -69,7 +73,7 @@ impl<'a> IntrinsicInputs<'a> {
     }
 
     pub(super) fn decoded_image(self, node: NodeId) -> bool {
-        let Self::RootHtml(snapshot) = self else {
+        let Self::RootHtml(Some(snapshot)) = self else {
             return false;
         };
         snapshot.sizes.get(&node).is_some_and(|size| {

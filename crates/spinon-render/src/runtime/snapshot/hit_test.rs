@@ -98,10 +98,13 @@ impl Query {
             && self.intersects(1, area.y(), area.height(), clip.y())
     }
 
-    /// 글자는 오른쪽 끝을 기기의 픽셀에 맞춘 자리까지만 입력을 받습니다. 왼쪽 끝은 맞추어도 정수 픽셀의
-    /// 점에서 결과가 같습니다.
+    /// 글자는 오른쪽과 아래쪽 끝을 기기의 픽셀에 맞춘 자리까지만 입력을 받습니다. 왼쪽 끝은 맞추어도 정수
+    /// 픽셀의 점에서 결과가 같습니다.
     fn covers_text(&self, area: CssRect, clip: CssClip) -> bool {
-        self.at[0] < self.units(area.x() + area.width()).round() && self.covers(area, clip)
+        let snapped = |css: f32| self.units(css).round();
+        self.at[0] < snapped(area.x() + area.width())
+            && self.at[1] < snapped(area.y() + area.height())
+            && self.covers(area, clip)
     }
 
     /// CSS 좌표를 기기의 픽셀로 바꾸고 Blink가 다루는 1/64픽셀에 맞춥니다.

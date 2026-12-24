@@ -46,7 +46,8 @@ fn rounded_boxes_clip_children_text_and_images_like_chrome() {
 }
 
 /// macOS의 Chrome이 글자 옆의 한 픽셀에 번지게 칠하는 양. 글자만 다른 상자에 가려지면 이것만 남는다.
-const SMEAR: f64 = 0.06 * 255.;
+/// 같은 자리의 글자가 겹치면 두 번 번진다.
+const SMEAR: f64 = 2. * 0.06 * 255.;
 
 /// 칸마다 요소 하나를 놓은 문서의 장면을 칠해 Chrome의 픽셀과 비교한다. 허용하는 차이는 차례로 색이
 /// 섞이지 않은 픽셀, 섞인 픽셀, 섞인 픽셀의 평균이다. 기준에 `scale`이 있으면 그 배율의 화면에서 비교한다.

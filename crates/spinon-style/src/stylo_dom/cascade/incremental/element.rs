@@ -315,6 +315,7 @@ pub(super) fn computed_element_output(
     Ok(ComputedElementStyle {
         node_id,
         layout_position,
+        is_inline_level: is_inline_level(computed.get_box().original_display),
         object_position: (is_html_image
             && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
             .then(|| crate::ComputedObjectPosition(computed.clone_object_position())),
@@ -623,4 +624,13 @@ pub(super) fn compute_element_style_with_math(
         source_border_widths,
         word_break_is_break_word,
     )
+}
+
+fn is_inline_level(display: style::values::specified::Display) -> bool {
+    use style::values::specified::Display;
+
+    display == Display::Inline
+        || display == Display::InlineBlock
+        || display == Display::InlineFlex
+        || display == Display::InlineGrid
 }

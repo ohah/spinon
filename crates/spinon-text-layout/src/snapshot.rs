@@ -353,6 +353,19 @@ impl PartialEq for TextIntrinsicInlineSizes {
     }
 }
 
+/// 글 사이의 한 자리입니다. 문단의 왼쪽 위에서 잰 CSS px입니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TextCaret {
+    /// 앞 글자가 끝난 자리입니다. 글이 없는 줄이면 `None`입니다.
+    pub x: Option<f32>,
+    /// 이 자리의 글이 오른쪽에서 왼쪽으로 흐릅니다.
+    pub is_rtl: bool,
+    pub line_top: f32,
+    pub line_bottom: f32,
+    /// 같은 줄에서 앞에 있는 글자가 없습니다.
+    pub starts_line: bool,
+}
+
 /// Taffy measure와 최종 layout이 같은 width에서 사용해야 하는 immutable 결과입니다.
 #[derive(Clone, Debug)]
 pub struct TextLayoutSnapshot {
@@ -397,5 +410,128 @@ impl PartialEq for TextLayoutSnapshot {
             && self.inline_fragments == other.inline_fragments
             && self.inline_boxes == other.inline_boxes
             && self.text_fragments == other.text_fragments
+    }
+}
+
+/// 한 줄에 놓인 글자와 그 글자가 속한 방향입니다.
+struct PlacedCluster<'a> {
+    glyph: &'a TextGlyph,
+    is_rtl: bool,
+}
+
+impl TextLayoutSnapshot {
+    /// `preceding`에 있는 텍스트 노드와 줄바꿈이 모두 끝난 자리를 찾습니다. 글이 없는 문단에는 자리가
+    /// 없습니다.
+    ///
+    /// 줄 끝에서 접힌 공백은 세지 않습니다. `wraps`이면 줄을 나눌 수 있는 글입니다. 이때 줄 끝의 공백이나
+    /// 마지막 낱말이 줄에 들어가지 않으면 자리는 다음 줄의 처음입니다.
+    pub fn caret_after(&self, preceding: &[NodeId], wraps: bool) -> Option<TextCaret> {
+        let ended = self.sources.iter();
+        let ended = ended.filter(|source| preceding.contains(&source.node));
+        let end = ended.map(|source| source.paragraph_utf8.end).max();
+        let end = end.unwrap_or(0);
+        let before = &self.text[..end];
+        let is_rtl = self.direction == TextDirection::Rtl;
+        let line = if before.is_empty() || before.ends_with('\n') {
+            None
+        } else {
+            let mut lines = self.lines.iter().enumerate();
+            let line = lines.rfind(|(_, line)| line.text_range.start < end);
+            line.filter(|(index, line)| !wraps || !self.breaks_after(*index, line, end))
+        };
+        let Some((index, line)) = line else {
+            let next = self.lines.iter().find(|line| line.text_range.start >= end);
+            let Some(line) = next else {
+                // 마지막 줄바꿈 뒤에 글자가 없으면 줄도 없다.
+                let last = self.lines.last()?;
+                let bottom = last.line_top + last.line_height;
+                return Some(TextCaret {
+                    x: None,
+                    is_rtl,
+                    line_top: bottom,
+                    line_bottom: bottom,
+                    starts_line: true,
+                });
+            };
+            let right = line.visible_x + line.visible_width;
+            return Some(TextCaret {
+                x: Some(if is_rtl { right } else { line.visible_x }),
+                is_rtl,
+                line_top: line.line_top,
+                line_bottom: line.line_top + line.line_height,
+                starts_line: true,
+            });
+        };
+        let (x, is_rtl) = self.edge_after(index, line, end, is_rtl);
+        Some(TextCaret {
+            x: Some(x),
+            is_rtl,
+            line_top: line.line_top,
+            line_bottom: line.line_top + line.line_height,
+            starts_line: false,
+        })
+    }
+
+    /// 줄의 마지막 공백이나 문단의 마지막 낱말이 문단의 너비를 넘었는지 확인합니다.
+    fn breaks_after(&self, index: usize, line: &TextLine, end: usize) -> bool {
+        let full = self.available_width + 1. / 64.;
+        let used = line.indent.max(0.) + line.visible_width;
+        let Some(next) = self.lines.get(index + 1) else {
+            return end == self.text.len() && used > full;
+        };
+        if next.text_range.start != end || !self.text[..end].ends_with(' ') {
+            return false;
+        }
+        let runs = self.runs.iter().filter(|run| run.line_index == index);
+        let mut glyphs = runs.flat_map(|run| &run.glyphs);
+        let space = glyphs.find(|glyph| glyph.cluster_text_range.end == end);
+        let space = space.map_or(0., |glyph| glyph.advance);
+        used + space > full
+    }
+
+    /// 앞 글자의 끝과, 그 자리에서 글이 흐르는 방향입니다. 앞뒤 글자의 방향이 다르면 문단의 방향을 따릅니다.
+    fn edge_after(&self, index: usize, line: &TextLine, end: usize, base: bool) -> (f32, bool) {
+        let clusters = |index: usize| {
+            let runs = self.runs.iter().filter(move |run| run.line_index == index);
+            runs.flat_map(|run| {
+                let is_rtl = run.is_rtl;
+                let glyphs = run.glyphs.iter();
+                glyphs.map(move |glyph| PlacedCluster { glyph, is_rtl })
+            })
+        };
+        let range = |cluster: &PlacedCluster<'_>| cluster.glyph.cluster_text_range.clone();
+        let mut placed: Vec<_> = clusters(index)
+            .filter(|cluster| range(cluster).end <= end)
+            .collect();
+        placed.sort_by_key(|cluster| range(cluster).start);
+        let [left, right] = [line.visible_x, line.visible_x + line.visible_width];
+        let Some(last) = placed.last() else {
+            return (if base { right } else { left }, base);
+        };
+        let following = (index..self.lines.len())
+            .flat_map(clusters)
+            .filter(|cluster| range(cluster).start >= end)
+            .min_by_key(|cluster| range(cluster).start);
+        let following = following.map_or(base, |cluster| cluster.is_rtl);
+        let is_rtl = if last.is_rtl == following {
+            last.is_rtl
+        } else {
+            base
+        };
+        // 방향이 다른 글이 앞에 있으면 그 글 전체를 지나간다.
+        let passed = placed.iter().rev();
+        let passed = passed.take_while(|cluster| cluster.is_rtl == last.is_rtl);
+        let passed = passed.take(if last.is_rtl == is_rtl { 1 } else { usize::MAX });
+        let edges =
+            passed.map(|cluster| (cluster.glyph.x, cluster.glyph.x + cluster.glyph.advance));
+        let x = if is_rtl {
+            edges
+                .map(|(start, _)| start)
+                .fold(right, f32::min)
+                .max(left)
+        } else {
+            edges.map(|(_, end)| end).fold(left, f32::max).min(right)
+        };
+        (x, is_rtl)
     }
 }

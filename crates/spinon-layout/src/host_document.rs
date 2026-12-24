@@ -22,7 +22,8 @@ struct HostDocumentLayoutProfile<'a> {
     inline_run_styles: Option<&'a BTreeMap<NodeId, InlineRunStyle>>,
     ignore_collapsible_whitespace_text: bool,
     allow_c11_4_anonymous_grid_text_items: bool,
-    allow_root_html_anonymous_text: bool,
+    /// 기본 HTML에서만 씁니다. 흐름에서 빠진 요소와, 그 요소가 원래 인라인이었는지 여부입니다.
+    root_html_out_of_flow: Option<&'a BTreeMap<NodeId, bool>>,
 }
 
 /// HostDocument layout에서 paragraph와 inline run 스타일 입력을 함께 전달합니다.
@@ -150,7 +151,7 @@ impl LayoutInput {
                 inline_run_styles: Some(&inline_run_styles),
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_anonymous_text: false,
+                root_html_out_of_flow: None,
             },
         )
     }
@@ -178,7 +179,7 @@ impl LayoutInput {
                 inline_run_styles: Some(text_styles.inline_runs),
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_anonymous_text: false,
+                root_html_out_of_flow: None,
             },
         )
     }
@@ -206,7 +207,7 @@ impl LayoutInput {
                 inline_run_styles: Some(text_styles.inline_runs),
                 ignore_collapsible_whitespace_text: false,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_anonymous_text: false,
+                root_html_out_of_flow: None,
             },
         )
     }
@@ -233,7 +234,7 @@ impl LayoutInput {
                 inline_run_styles: None,
                 ignore_collapsible_whitespace_text: false,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_anonymous_text: false,
+                root_html_out_of_flow: None,
             },
         )
     }
@@ -260,18 +261,21 @@ impl LayoutInput {
                 inline_run_styles: None,
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_anonymous_text: false,
+                root_html_out_of_flow: None,
             },
         )
     }
 
-    /// 기본 HTML의 익명 Flex 텍스트와 제한된 Grid 텍스트를 계산합니다.
+    /// 기본 HTML의 익명 Flex 텍스트와 제한된 Grid 텍스트를 계산합니다. `out_of_flow`는 흐름에서 빠진
+    /// 요소와, 그 요소가 원래 인라인이었는지 여부입니다.
+    #[allow(clippy::too_many_arguments)]
     pub fn from_host_document_with_viewport_containing_block_and_root_html_default_grid_text_items(
         snapshot: &HostDocumentSnapshot,
         root: HostNodeHandle,
         viewport: Viewport,
         styles: &BTreeMap<NodeId, LayoutStyle>,
         text_styles: HostTextStyleProfile<'_>,
+        out_of_flow: &BTreeMap<NodeId, bool>,
         style_revision: StyleRevision,
         environment_revision: EnvironmentRevision,
     ) -> Result<Self, LayoutError> {
@@ -288,7 +292,7 @@ impl LayoutInput {
                 inline_run_styles: Some(text_styles.inline_runs),
                 ignore_collapsible_whitespace_text: true,
                 allow_c11_4_anonymous_grid_text_items: false,
-                allow_root_html_anonymous_text: true,
+                root_html_out_of_flow: Some(out_of_flow),
             },
         )
     }
@@ -308,7 +312,7 @@ impl LayoutInput {
             inline_run_styles,
             ignore_collapsible_whitespace_text,
             allow_c11_4_anonymous_grid_text_items,
-            allow_root_html_anonymous_text,
+            root_html_out_of_flow,
         } = profile;
         let root_node = snapshot
             .node(root)
@@ -330,7 +334,7 @@ impl LayoutInput {
                     paragraph_styles,
                     inline_run_styles,
                     allow_c11_4_anonymous_grid_text_items,
-                    allow_root_html_anonymous_text,
+                    root_html_out_of_flow,
                 )
             })
             .transpose()?
@@ -339,6 +343,7 @@ impl LayoutInput {
         let inline_nodes = text_paragraphs_input.inline_nodes;
         let text_source_nodes = text_paragraphs_input.text_source_nodes;
         let excluded_layout_nodes = text_paragraphs_input.excluded_layout_nodes;
+        let lifted = text_paragraphs_input.lifted;
         let anonymous_grid_items = text_paragraphs_input.anonymous_grid_items;
         let mut text_paragraphs = text_paragraphs_input
             .paragraphs
@@ -463,6 +468,8 @@ impl LayoutInput {
                 if inline_nodes.contains(&child.id()) {
                     // `br`만 있는 이름 없는 상자는 첫 `br`이 대표한다.
                     children.extend(anchor);
+                    // 인라인 요소 안에서 흐름을 벗어난 상자는 블록의 자식으로 놓는다.
+                    children.extend(lifted.get(&child.id()).into_iter().flatten());
                     continue;
                 }
                 if excluded_layout_nodes.contains(&child.id()) {

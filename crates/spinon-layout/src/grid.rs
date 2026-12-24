@@ -629,7 +629,8 @@ pub(super) fn validate_grid_layout(
             return Err(LayoutError::MissingGridContainer(node.id));
         };
         if container.placement_mode == GridPlacementMode::Css {
-            css::validate(input, index, node, container, &hidden)?;
+            let accepts_positioned = intrinsic.is_root_html();
+            css::validate(input, index, node, container, &hidden, accepts_positioned)?;
             continue;
         }
         let template_area_track_sizing = container.template_areas.is_some()

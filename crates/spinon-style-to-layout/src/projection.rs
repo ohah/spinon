@@ -20,9 +20,10 @@ use spinon_layout::{
     TaffyLayoutEngine, TextLayoutEngine, Viewport,
 };
 use spinon_style::{
-    ComputedStyleProfile, ComputedStyleSnapshot, CssViewport, StylesheetSource, StyloDocumentView,
-    compute_flex_alignment_cascade, compute_flex_alignment_layers_cascade,
-    compute_flex_layout_cascade, compute_flex_margin_cascade,
+    ComputedCssPosition, ComputedStyleProfile, ComputedStyleSnapshot, CssViewport,
+    StylesheetSource, StyloDocumentView, compute_flex_alignment_cascade,
+    compute_flex_alignment_layers_cascade, compute_flex_layout_cascade,
+    compute_flex_margin_cascade,
     compute_runtime_block_flex_grid_auto_placement_cascade_with_stylesheets,
     compute_runtime_block_flex_grid_cascade_with_stylesheets,
     compute_runtime_block_flex_grid_dense_auto_placement_cascade_with_stylesheets,
@@ -1640,12 +1641,23 @@ fn compute_layout_from_styles_with_text_and_grid_options(
                 && options.allow_c11_4_anonymous_grid_text_items)
         );
         if options.allow_root_html_default_grid_text_items {
+            let elements = computed_styles.elements.iter();
+            let out_of_flow = elements.filter(|element| {
+                matches!(
+                    element.layout_position,
+                    ComputedCssPosition::Absolute | ComputedCssPosition::Fixed
+                )
+            });
+            let out_of_flow = out_of_flow
+                .map(|element| (element.node_id, element.is_inline_level))
+                .collect();
             LayoutInput::from_host_document_with_viewport_containing_block_and_root_html_default_grid_text_items(
                 snapshot,
                 root,
                 layout_viewport,
                 &styles,
                 text_styles,
+                &out_of_flow,
                 computed_styles.style_revision,
                 viewport.environment_revision,
             )?
@@ -1772,10 +1784,11 @@ fn compute_layout_from_styles_with_text_and_grid_options(
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let grid_container_inputs = input.grid_containers().clone();
     let mut layout = match (text_profile, intrinsic_sizes) {
-        (Some((_, _, text_engine)), Some(sizes))
-            if computed_styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 =>
+        (Some((_, _, text_engine)), images)
+            if computed_styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+                && (images.is_some() || options.allow_root_html_default_grid_text_items) =>
         {
-            TaffyLayoutEngine.compute_with_root_html_images(&input, &sizes, text_engine)?
+            TaffyLayoutEngine.compute_root_html(&input, images.as_ref(), text_engine)?
         }
         (Some((_, _, text_engine)), Some(intrinsic_sizes)) => TaffyLayoutEngine
             .compute_with_intrinsic_size_snapshot_and_text_layout_engine(

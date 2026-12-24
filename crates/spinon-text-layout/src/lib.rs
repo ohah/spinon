@@ -21,6 +21,7 @@ pub use model::{
 pub use raster::{GlyphBitmap, GlyphBitmapContent, TextGlyphRaster, TextGlyphRasterSnapshot};
 pub use snapshot::{
     FontMetricsSnapshot, FontRegistryRevision, InlineBoxFragment, InlineFragment,
-    LogicalIntrinsicSize, TextGlyph, TextIntrinsicInlineSizes, TextIntrinsicLogicalSizes,
-    TextLayoutSnapshot, TextLine, TextNodeFragment, TextRect, TextRun, TextSourceRange,
+    LogicalIntrinsicSize, TextCaret, TextGlyph, TextIntrinsicInlineSizes,
+    TextIntrinsicLogicalSizes, TextLayoutSnapshot, TextLine, TextNodeFragment, TextRect, TextRun,
+    TextSourceRange,
 };

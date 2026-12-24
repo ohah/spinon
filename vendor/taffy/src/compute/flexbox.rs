@@ -1178,11 +1178,22 @@ fn generate_anonymous_flex_items(
                 preferred_ratio: RatioBox::new(&child_style, pb_sum),
 
                 relative_inset: if child_style.position() == Position::Relative {
-                    let inset = child_style
-                        .inset()
-                        .zip_size(constants.node_inner_size, |p, s| {
-                            p.maybe_resolve(s, |val, basis| tree.calc(val, basis))
-                        });
+                    // 내용으로 정한 높이는 백분율의 기준이 아니다.
+                    let height_is_definite = if constants.dir.is_row() {
+                        constants.has_definite_cross_size
+                    } else {
+                        constants.has_definite_main_size
+                    };
+                    let basis = Size {
+                        height: constants
+                            .node_inner_size
+                            .height
+                            .filter(|_| height_is_definite),
+                        ..constants.node_inner_size
+                    };
+                    let inset = child_style.inset().zip_size(basis, |p, s| {
+                        p.maybe_resolve(s, |val, basis| tree.calc(val, basis))
+                    });
                     resolve_relative_inset(inset, constants)
                 } else {
                     Size::ZERO

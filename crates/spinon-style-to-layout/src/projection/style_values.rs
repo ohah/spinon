@@ -1005,8 +1005,10 @@ pub(super) fn project_styles(
                         || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
                         || snapshot.profile
                             == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
-                        || supports_runtime_flex,
-                    snapshot.profile == ComputedStyleProfile::RuntimeBlockPositioningV1
+                        || supports_runtime_flex
+                        || root_html,
+                    root_html
+                        || snapshot.profile == ComputedStyleProfile::RuntimeBlockPositioningV1
                         || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexStackingV1
                         || supports_overflow_clip(snapshot.profile)
                         || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridV1

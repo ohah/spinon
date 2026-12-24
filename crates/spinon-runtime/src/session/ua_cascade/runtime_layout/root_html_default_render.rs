@@ -387,6 +387,8 @@ pub(super) fn attach(
             *offset += (exact - snapped) as f32;
         }
         let Paragraph { owner, text, .. } = paragraph;
+        // Flex와 Grid에 직접 넣은 글자는 텍스트 노드가 소유한다. 자르는 범위는 그 부모 요소가 정한다.
+        let element = anonymous_owners.get(&owner).copied().unwrap_or(owner);
         let owner_color = style_colors.get(&owner).copied().ok_or_else(|| {
             layout_failure(
                 "root_html_default_render_owner_color_missing",
@@ -440,7 +442,6 @@ pub(super) fn attach(
             input.device_scale_factor,
         )?;
         if let Some(engine) = &mut decoration_engine {
-            let element = anonymous_owners.get(&owner).copied().unwrap_or(owner);
             let blocks =
                 decorations::inherited(snapshot, &input.decorations, input.node_handles[&element]);
             let lines = decoration_rects(engine, &paragraph, &blocks, input)?;
@@ -470,11 +471,11 @@ pub(super) fn attach(
             input.device_scale_factor,
             fallback_color,
             colors,
-            clips.contents(owner),
+            clips.contents(element),
             glyphs,
         )
         .and_then(|text| text.with_rects(rects))
-        .map(|text| text.with_rounded_clip(clips.rounded_contents(owner)))
+        .map(|text| text.with_rounded_clip(clips.rounded_contents(element)))
         .map_err(|error| {
             layout_failure(
                 "root_html_default_render_text_snapshot_failed",

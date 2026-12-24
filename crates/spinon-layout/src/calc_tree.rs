@@ -10,7 +10,7 @@ use spinon_text_layout::{
     TextLayoutSnapshot,
 };
 use taffy::{
-    AvailableSpace, BlockContext, Cache, CacheTree, DetailedLayoutInfo, Display, Layout,
+    AvailableSpace, BlockContext, Cache, CacheTree, CoreStyle, DetailedLayoutInfo, Display, Layout,
     LayoutBlockContainer, LayoutContainingBlock, LayoutFlexboxContainer,
     LayoutInput as TaffyLayoutInput, LayoutOutput as TaffyLayoutOutput, LayoutPartialTree,
     MaybeResolve, NodeId as TaffyNodeId, RequestedAxis, RunMode, Size, SizingMode,
@@ -29,7 +29,7 @@ use crate::{
     grid_placement::normalize_grid_layout,
     intrinsic_size::IntrinsicInputs,
     positioning::collect_positioned_owners,
-    taffy_style::{to_taffy_style, viewport_block_containing_style},
+    taffy_style::{PositionMode, to_taffy_style, viewport_block_containing_style},
 };
 
 mod flex_text;
@@ -38,6 +38,8 @@ mod grid;
 mod grid_baseline;
 #[path = "calc_tree/intrinsic_measurements.rs"]
 mod intrinsic_measurements;
+#[path = "calc_tree/out_of_flow.rs"]
+mod out_of_flow;
 #[path = "calc_tree/replaced_sizing.rs"]
 mod replaced_sizing;
 #[path = "calc_tree/text.rs"]
@@ -149,6 +151,10 @@ pub(super) struct CalcLayoutTree {
     text_layout_engine: Option<RefCell<TextLayoutEngine>>,
     text_paragraphs: HashMap<TaffyNodeId, ParagraphInput>,
     text_flow_nodes: BTreeMap<SpinonNodeId, Vec<(usize, TaffyNodeId)>>,
+    /// 블록마다, 그 안의 글 사이에서 흐름을 벗어난 상자입니다. 기본 HTML에서만 씁니다.
+    anchored_boxes: HashMap<TaffyNodeId, Vec<out_of_flow::AnchoredBox>>,
+    /// 절대 위치 상자의 기준 상자를 Taffy가 찾습니다.
+    native_positions: bool,
     text_layouts: RefCell<HashMap<TaffyNodeId, BTreeMap<u32, TextLayoutSnapshot>>>,
     text_intrinsic_layouts: RefCell<HashMap<TaffyNodeId, TextIntrinsicInlineSizes>>,
     text_intrinsic_logical_layouts: RefCell<HashMap<TaffyNodeId, TextIntrinsicLogicalSizes>>,
@@ -253,7 +259,7 @@ impl CalcLayoutTree {
                     .enumerate()
                     .filter_map(|(item_index, item)| match item {
                         TextFlowItem::Paragraph(paragraph) => Some((item_index, paragraph)),
-                        TextFlowItem::Block(_) => None,
+                        TextFlowItem::Block(_) | TextFlowItem::OutOfFlow(_) => None,
                     })
                     .collect(),
             };
@@ -279,7 +285,8 @@ impl CalcLayoutTree {
             .collect::<BTreeMap<_, _>>();
         let normalized_grid = normalize_grid_layout(input, index)?;
         let mut viewport_children = Vec::new();
-        if !flow_only {
+        let native_positions = intrinsic.is_root_html();
+        if !flow_only && !native_positions {
             reparent_out_of_flow_children(
                 input,
                 index,
@@ -291,6 +298,7 @@ impl CalcLayoutTree {
         let grid_item_intrinsic_metadata =
             self::intrinsic_measurements::grid_item_metadata(input, index, flow_only);
 
+        let mut anchored_boxes = HashMap::<_, Vec<_>>::new();
         let mut nodes: Vec<Node> = Vec::with_capacity(next_synthetic_position + 1);
         for (position, external_id) in postorder.iter().copied().enumerate() {
             let source = &input.nodes[index[&external_id]];
@@ -311,6 +319,19 @@ impl CalcLayoutTree {
                             children.push(*engine_id);
                         }
                         TextFlowItem::Block(child) => children.push(engine_ids[child]),
+                        TextFlowItem::OutOfFlow(anchor) => {
+                            let child = engine_ids[&anchor.node];
+                            children.push(child);
+                            let mut paragraphs = text_flow_nodes[&external_id].iter();
+                            let paragraph =
+                                paragraphs.find(|(index, _)| Some(*index) == anchor.paragraph);
+                            let boxes = anchored_boxes.entry(engine_ids[&external_id]);
+                            boxes.or_default().push(out_of_flow::AnchoredBox {
+                                child,
+                                paragraph: paragraph.map(|(_, id)| *id),
+                                anchor: anchor.clone(),
+                            });
+                        }
                     }
                 }
             } else {
@@ -330,10 +351,16 @@ impl CalcLayoutTree {
                 input.text_paragraphs.get(&external_id),
                 Some(TextParagraphInput::Flow(_))
             ) {
-                // CSS order 값이 같으면 원본 순서를 유지하도록 안정 정렬합니다.
+                // CSS order 값이 같으면 원본 순서를 유지하도록 안정 정렬합니다. 기본 HTML의 절대 위치
+                // 자식은 CSS대로 order를 0으로 보고 그리는 순서를 정합니다.
                 children.sort_by_key(|child| {
                     let child_id = postorder[usize::from(*child)];
-                    input.nodes[index[&child_id]].style.order
+                    let position = CoreStyle::position(&nodes[usize::from(*child)].style);
+                    if native_positions && position.is_out_of_flow() {
+                        0
+                    } else {
+                        input.nodes[index[&child_id]].style.order
+                    }
                 });
             }
             let positioning = input
@@ -366,7 +393,7 @@ impl CalcLayoutTree {
                 source.style,
                 replaced_sizing.is_some(),
                 positioning,
-                flow_only,
+                PositionMode::new(native_positions, flow_only),
                 &calc_handles,
                 crate::taffy_style::GridTaffyStyleInput {
                     container: input.grid_containers.get(&external_id),
@@ -408,7 +435,7 @@ impl CalcLayoutTree {
                 },
                 false,
                 crate::LayoutPositioning::default(),
-                flow_only,
+                PositionMode::new(native_positions, flow_only),
                 &calc_handles,
                 crate::taffy_style::GridTaffyStyleInput {
                     container: None,
@@ -426,13 +453,13 @@ impl CalcLayoutTree {
             nodes.push(Node::new(Vec::new(), style, None, order, Some(spinon_node)));
         }
 
-        let needs_viewport_containing_block = input.root_sizing
-            == RootSizingPolicy::BlockFormatting
-            || input
-                .positioning
-                .get(&input.root)
-                .is_some_and(|positioning| positioning.position == LayoutPosition::Relative)
-            || !viewport_children.is_empty();
+        let needs_viewport_containing_block = !native_positions
+            && (input.root_sizing == RootSizingPolicy::BlockFormatting
+                || input
+                    .positioning
+                    .get(&input.root)
+                    .is_some_and(|positioning| positioning.position == LayoutPosition::Relative)
+                || !viewport_children.is_empty());
         let viewport_root = if needs_viewport_containing_block {
             let position = nodes.len();
             let engine_id = checked_taffy_id(position)?;
@@ -465,6 +492,8 @@ impl CalcLayoutTree {
             text_layout_engine,
             text_paragraphs,
             text_flow_nodes,
+            anchored_boxes,
+            native_positions,
             text_layouts: RefCell::new(HashMap::new()),
             text_intrinsic_layouts,
             text_intrinsic_logical_layouts: RefCell::new(HashMap::new()),
@@ -854,6 +883,10 @@ impl CalcLayoutTree {
             }
             self.grid_lines.measured(node_id, output.baselines);
             self.record_relative_y(node_id, inputs.parent_size.height);
+            if let Err(error) = self.place_anchored_boxes(node_id, inputs.parent_size.width, output)
+            {
+                self.record_error(error);
+            }
             compute_oof_layout(self, node_id, output);
         }
     }

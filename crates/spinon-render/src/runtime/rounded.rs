@@ -199,8 +199,9 @@ impl Rounded {
             && outward[0] * outward[0] + outward[1] * outward[1] > 1.0
     }
 
+    /// 자리에서 시작하는 1픽셀 영역이 겹치는지 확인합니다. Blink처럼 맞닿기만 해도 겹친 것으로 봅니다.
     fn touches(self, [x, y]: [f64; 2]) -> bool {
-        let overlaps = |axis: usize, at: f64| at < self.to[axis] && at + 1.0 > self.from[axis];
+        let overlaps = |axis: usize, at: f64| at <= self.to[axis] && at + 1.0 >= self.from[axis];
         if !overlaps(0, x) || !overlaps(1, y) {
             return false;
         }
@@ -219,7 +220,7 @@ impl Rounded {
                 }
             });
             let outside = [0, 1].map(|axis| (1.0 - deepest[axis] / radius[axis]).max(0.0));
-            outside[0] * outside[0] + outside[1] * outside[1] < 1.0
+            outside[0] * outside[0] + outside[1] * outside[1] <= 1.0 + 1e-6
         })
     }
 }

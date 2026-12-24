@@ -1,13 +1,26 @@
 // 점마다 입력을 받는 요소를 Chrome에서 읽는다.
+import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-/** 칸마다 `step`픽셀 간격의 점에서 입력을 받는 요소의 첫 글자를 이어 붙인다. 칸 자신은 `-`이다. */
-export function measureHits(cards, cell, step, style) {
-  const session = 'spinon-visible-' + process.pid;
+/**
+ * 칸마다 `step`픽셀 간격의 점에서 입력을 받는 요소의 첫 글자를 이어 붙인다. 칸 자신은 `-`이다.
+ * `skipsEdges`이면 상하좌우 1픽셀 옆에서 대상이 달라지는 점을 `?`로 적는다.
+ */
+export function measureHits(cards, cell, step, style, skipsEdges = false) {
+  // 점마다 다섯 번 묻는 화면은 나눠서 읽는다.
+  const size = skipsEdges ? 60 : cards.length;
+  const pages = Array.from({ length: Math.ceil(cards.length / size) }, (_, i) => measurePage(i, cards.slice(i * size, (i + 1) * size), cell, step, style, skipsEdges));
+  const hits = pages.flat();
+  assert.equal(hits.length, cards.length);
+  return hits;
+}
+
+function measurePage(page, cards, cell, step, style, skipsEdges) {
+  const session = 'spinon-hits-' + process.pid + '-' + page;
   const call = (...args) => execFileSync(process.env.AGENT_BROWSER_BIN || 'agent-browser', ['--session', session, ...args], { encoding: 'utf8', timeout: 60_000, maxBuffer: 16 * 1024 * 1024 });
   const temp = mkdtempSync(join(tmpdir(), 'spinon-visible-'));
   const path = join(temp, 'scene.html');
@@ -17,7 +30,7 @@ export function measureHits(cards, cell, step, style) {
     call('open', pathToFileURL(path).href);
     call('set', 'viewport', '360', String(cards.length * cell[1]), '1');
     return JSON.parse(JSON.parse(call('eval', 'document.fonts.load("16px Ahem").then(()=>JSON.stringify([...document.querySelectorAll("i")].map(card=>{const r=card.getBoundingClientRect();let text="";'
-      + 'for(let y=' + step / 2 + ';y<' + cell[1] + ';y+=' + step + ')for(let x=' + step / 2 + ';x<' + cell[0] + ';x+=' + step + '){const e=document.elementFromPoint(x,r.y+y);text+=e===card?"-":e.localName[0]}return text})))')));
+      + 'for(let y=' + step / 2 + ';y<' + cell[1] + ';y+=' + step + ')for(let x=' + step / 2 + ';x<' + cell[0] + ';x+=' + step + '){const at=(dx,dy)=>document.elementFromPoint(x+dx,r.y+y+dy);const e=at(0,0);text+=' + (skipsEdges ? '[[1,0],[-1,0],[0,1],[0,-1]].some(d=>at(...d)!==e)?"?":' : '') + 'e===card?"-":e.localName[0]}return text})))')));
   } finally {
     try { call('close'); } finally { rmSync(temp, { recursive: true, force: true }); }
   }

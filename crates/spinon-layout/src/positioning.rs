@@ -86,9 +86,11 @@ pub(super) fn collect_fixed_owners(
     owners
 }
 
+/// `is_native`이면 Taffy가 기준 상자와 정적 위치를 찾으므로 글의 방향과 `auto`를 제한하지 않습니다.
 pub(super) fn validate_positioning(
     input: &LayoutInput,
     index: &BTreeMap<NodeId, usize>,
+    is_native: bool,
 ) -> Result<(), LayoutError> {
     for (&id, positioning) in &input.positioning {
         let Some(&position) = index.get(&id) else {
@@ -107,7 +109,8 @@ pub(super) fn validate_positioning(
                 reason: "레이아웃 root 자체의 out-of-flow 배치는 현재 profile에서 지원하지 않습니다",
             });
         }
-        if positioning.position != LayoutPosition::Relative
+        if !is_native
+            && positioning.position != LayoutPosition::Relative
             && input.nodes[position].style.direction == TextDirection::Rtl
         {
             return Err(LayoutError::UnsupportedPositioning {
@@ -115,7 +118,8 @@ pub(super) fn validate_positioning(
                 reason: "absolute·fixed inset은 현재 LTR subset만 지원합니다",
             });
         }
-        if positioning.position == LayoutPosition::Fixed
+        if !is_native
+            && positioning.position == LayoutPosition::Fixed
             && ((positioning.inset.left == LayoutLengthPercentage::Auto
                 && positioning.inset.right == LayoutLengthPercentage::Auto)
                 || (positioning.inset.top == LayoutLengthPercentage::Auto

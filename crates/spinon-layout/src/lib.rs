@@ -79,7 +79,7 @@ pub use style::{
     LayoutLengthPercentage, LayoutOverflow, LayoutPosition, LayoutPositioning,
     LayoutPreferredRatio, LayoutStyle, TextDirection, Viewport,
 };
-pub(crate) use text_flow::{TextFlowInput, TextFlowItem, TextParagraphInput};
+pub(crate) use text_flow::{TextAnchor, TextFlowInput, TextFlowItem, TextParagraphInput};
 
 /// 부모와 자식 ID 순서 및 레이아웃 스타일을 묶은 입력 노드입니다.
 #[derive(Clone, Debug, PartialEq)]
@@ -367,9 +367,9 @@ fn validate(
         return Err(LayoutError::UnreachableNode(*id));
     }
 
-    validate_positioning(input, &index)?;
+    validate_positioning(input, &index, intrinsic.is_root_html())?;
     validate_css_math_bindings(input)?;
-    let definite_axes = validate_spacing_percentage_bases(input, &index)?;
+    let definite_axes = validate_spacing_percentage_bases(input, &index, intrinsic.is_root_html())?;
     grid::validate_grid_layout(input, &index, &definite_axes, intrinsic)?;
 
     Ok(index)

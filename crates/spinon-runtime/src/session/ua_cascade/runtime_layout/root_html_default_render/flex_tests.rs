@@ -1,3 +1,5 @@
+#[path = "flex_tests/absolute.rs"]
+mod absolute;
 #[path = "flex_tests/auto_margins.rs"]
 mod auto_margins;
 #[path = "flex_tests/block_intrinsic.rs"]

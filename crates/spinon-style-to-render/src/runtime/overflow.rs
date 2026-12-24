@@ -3,11 +3,14 @@ use std::collections::BTreeMap;
 use super::{HostDocumentSnapshot, HostNodeHandle, NodeId, StyleRenderError};
 use spinon_layout::LayoutOutput;
 use spinon_render::{CssAxisClip, CssClip, CssRect, RuntimeRoundedClip};
-use spinon_style::{ComputedCssOverflow, ComputedElementStyle, ComputedStyleProfile};
+use spinon_style::{
+    ComputedCssOverflow, ComputedCssPosition, ComputedElementStyle, ComputedStyleProfile,
+};
 use spinon_style_to_layout::{StyleLayoutOutput, overflow_applies_to_viewport};
 
 /// 기본 HTML 화면에서 `overflow:hidden`이 그림과 입력을 자르는 범위입니다.
-/// 이 화면은 `absolute`와 `fixed`를 받지 않으므로 모든 자손이 부모의 범위를 물려받습니다.
+/// 자손은 부모가 아니라 자신의 기준 상자에서 범위를 물려받습니다. 그래서 절대 위치 상자는 자신과 기준
+/// 상자 사이에 있는 요소에 잘리지 않습니다.
 #[derive(Clone, Debug, Default)]
 pub struct RootHtmlOverflowClips {
     /// 상자 자신까지 포함해 내용을 자르는 범위
@@ -20,6 +23,20 @@ pub struct RootHtmlOverflowClips {
     rounded_contents: BTreeMap<NodeId, u32>,
     /// 조상이 상자를 자르는 둥근 영역의 번호
     rounded_boxes: BTreeMap<NodeId, u32>,
+}
+
+/// 요소가 물려주는 직사각형 범위와 둥근 영역의 번호입니다.
+#[derive(Clone, Copy, Default)]
+struct Clip {
+    area: CssClip,
+    rounded: Option<u32>,
+}
+
+/// 자손이 기준 상자에 따라 물려받는 범위입니다. 화면을 기준으로 하는 `fixed`는 잘리지 않습니다.
+#[derive(Clone, Copy, Default)]
+struct Inherited {
+    in_flow: Clip,
+    absolute: Clip,
 }
 
 impl RootHtmlOverflowClips {
@@ -49,35 +66,46 @@ impl RootHtmlOverflowClips {
         };
         let root_style = style_of(root.id())?;
         let mut clips = Self::default();
-        let mut pending = vec![(root, CssClip::unconstrained(), None)];
-        while let Some((handle, outer, outer_rounded)) = pending.pop() {
+        let mut pending = vec![(root, Inherited::default())];
+        while let Some((handle, inherited)) = pending.pop() {
             let node = handle.id();
             let style = style_of(node)?;
             let display = style.properties.get("display").map(String::as_str);
             if display == Some("none") {
                 continue;
             }
+            let outer = match style.layout_position {
+                ComputedCssPosition::Fixed => Clip::default(),
+                ComputedCssPosition::Absolute => inherited.absolute,
+                _ => inherited.in_flow,
+            };
             let mut inner = outer;
-            let mut inner_rounded = outer_rounded;
-            if let Some(clip) = outer_rounded {
+            if let Some(clip) = outer.rounded {
                 clips.rounded_boxes.insert(node, clip);
             }
             if matches!(display, Some("block" | "flex" | "grid")) {
-                clips.boxes.insert(node, outer);
+                clips.boxes.insert(node, outer.area);
                 let own = own_clip(node, style, layout)?;
                 if !overflow_applies_to_viewport(document, root, root_style, node) {
-                    inner = outer.intersect(own);
-                    let clip = rounded_clip(node, style, own, layout, outer_rounded)?;
+                    inner.area = outer.area.intersect(own);
+                    let clip = rounded_clip(node, style, own, layout, outer.rounded)?;
                     if let Some(clip) = clip {
                         let index = u32::try_from(clips.rounded.len());
-                        inner_rounded =
+                        inner.rounded =
                             Some(index.map_err(|_| StyleRenderError::PaintOrderOverflow)?);
                         clips.rounded.push(clip);
                     }
                 }
             }
-            clips.contents.insert(node, inner);
-            if let Some(clip) = inner_rounded {
+            clips.contents.insert(node, inner.area);
+            let inherited = Inherited {
+                in_flow: inner,
+                absolute: match style.layout_position {
+                    ComputedCssPosition::Static => inherited.absolute,
+                    _ => inner,
+                },
+            };
+            if let Some(clip) = inner.rounded {
                 clips.rounded_contents.insert(node, clip);
             }
             pending.extend(
@@ -86,7 +114,7 @@ impl RootHtmlOverflowClips {
                     .into_iter()
                     .flatten()
                     .filter(|child| styles.contains_key(&child.id()))
-                    .map(|child| (child, inner, inner_rounded)),
+                    .map(|child| (child, inherited)),
             );
         }
         Ok(clips)

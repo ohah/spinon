@@ -55,16 +55,16 @@ impl TaffyLayoutEngine {
         )
     }
 
-    /// 기본 HTML에서 이미지의 자연 크기와 CSS 크기 제한을 함께 계산합니다.
-    pub fn compute_with_root_html_images(
+    /// 기본 HTML을 배치합니다. 이미지가 있으면 자연 크기와 CSS 크기 제한을 함께 계산합니다.
+    pub fn compute_root_html(
         &self,
         input: &LayoutInput,
-        snapshot: &LayoutIntrinsicSizeSnapshot,
+        images: Option<&LayoutIntrinsicSizeSnapshot>,
         text_layout_engine: &TextLayoutEngine,
     ) -> Result<LayoutOutput, LayoutError> {
         self.compute_with_measurements(
             input,
-            IntrinsicInputs::RootHtml(snapshot),
+            IntrinsicInputs::RootHtml(images),
             Some(text_layout_engine),
         )
     }
@@ -80,7 +80,7 @@ impl TaffyLayoutEngine {
         validate_intrinsic_sizes(input, &index, intrinsic)?;
         validate_text_paragraphs(input, &index, text_layout_engine.is_some())?;
         let postorder = postorder(input, &index)?;
-        let flow_frames = if needs_flow_pass(input) {
+        let flow_frames = if !intrinsic.is_root_html() && needs_flow_pass(input) {
             let flow_tree = compute_tree(
                 input,
                 &index,
@@ -307,6 +307,7 @@ fn validate_text_paragraphs(
                             }
                             flow_blocks.push(*block);
                         }
+                        TextFlowItem::OutOfFlow(anchor) => flow_blocks.push(anchor.node),
                         TextFlowItem::Paragraph(_) => {
                             return Err(LayoutError::UnsupportedTextParagraph {
                                 node: id,
@@ -528,6 +529,10 @@ fn collect_frames(
     let mut frames = BTreeMap::new();
     let mut used_box_edges = BTreeMap::new();
     let mut flex_paint_order = BTreeMap::new();
+    let nodes = input.nodes.iter();
+    let children = nodes.flat_map(|node| node.children.iter().map(move |child| (*child, node.id)));
+    // 절대 위치 상자의 좌표는 기준 상자에서 재지만, 그리는 순서는 문서의 부모가 정한다.
+    let source_parents: BTreeMap<_, _> = children.collect();
     let mut pending = tree
         .root_children(input.root)
         .into_iter()
@@ -539,7 +544,9 @@ fn collect_frames(
         let layout = tree
             .layout(engine_id)
             .ok_or(LayoutError::MissingComputedLayout(external_id))?;
+        // 절대 위치 상자의 음수 여백은 CSS대로 계산되어 있다.
         let (correction_x, correction_y) = parent_id
+            .filter(|_| !tree.is_hoisted(external_id))
             .map(|parent_id| {
                 negative_cross_axis_auto_margin_offset_correction(
                     input.nodes[index[&parent_id]].style,
@@ -574,9 +581,10 @@ fn collect_frames(
             return Err(LayoutError::NonFiniteFrame(external_id));
         }
         frames.insert(external_id, frame);
-        if parent_id.is_some_and(|parent| {
+        let source_parent = parent_id.and(source_parents.get(&external_id));
+        if source_parent.is_some_and(|parent| {
             matches!(
-                input.nodes[index[&parent]].style.display,
+                input.nodes[index[parent]].style.display,
                 crate::LayoutDisplay::Flex | crate::LayoutDisplay::Grid
             )
         }) {
@@ -599,8 +607,12 @@ fn collect_frames(
                 },
             },
         );
+        let hoisted = tree.positioned_descendants(external_id);
+        pending.extend(hoisted.map(|child| (child, frame.x, frame.y, Some(external_id))));
         for &child in tree.layout_children(external_id).iter().rev() {
-            pending.push((child, frame.x, frame.y, Some(external_id)));
+            if !tree.is_hoisted(child) {
+                pending.push((child, frame.x, frame.y, Some(external_id)));
+            }
         }
     }
     Ok(LayoutOutput {

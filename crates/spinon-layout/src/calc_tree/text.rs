@@ -8,7 +8,7 @@ use taffy::{AvailableSpace, NodeId as TaffyNodeId, Size};
 
 use crate::{
     LayoutError, LayoutInput, LayoutIntrinsicMeasurementSource, LayoutTextFlowSegment,
-    LayoutTextSnapshot, TextParagraphInput,
+    LayoutTextSnapshot, TextFlowItem, TextParagraphInput,
 };
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 use crate::{LayoutGridItemIntrinsicInput, LayoutGridItemIntrinsicSource, LayoutInputRevision};
@@ -169,7 +169,12 @@ impl CalcLayoutTree {
             let mut owner_segments = Vec::with_capacity(segments.len());
             let beside_block = matches!(
                 input.text_paragraphs.get(&owner),
-                Some(TextParagraphInput::Flow(flow)) if flow.items.len() > 1
+                Some(TextParagraphInput::Flow(flow)) if flow
+                    .items
+                    .iter()
+                    .filter(|item| !matches!(item, TextFlowItem::OutOfFlow(_)))
+                    .nth(1)
+                    .is_some()
             );
             for &(item_index, engine_id) in segments {
                 let paragraph = &self.text_paragraphs[&engine_id];
@@ -421,7 +426,7 @@ impl CalcLayoutTree {
 
 /// 최종 너비에서 잰 문단을 찾는다. 안쪽 여백이 소수이면 빼는 순서에 따라 끝자리가
 /// 달라지므로 1/64px보다 가까운 너비는 같은 너비로 본다.
-fn measured_at(
+pub(super) fn measured_at(
     by_width: &BTreeMap<u32, TextLayoutSnapshot>,
     width: f32,
 ) -> Option<&TextLayoutSnapshot> {
@@ -489,7 +494,7 @@ mod tests {
             item_style,
             false,
             crate::LayoutPositioning::default(),
-            false,
+            crate::taffy_style::PositionMode::Reparented,
             &BTreeMap::new(),
             crate::taffy_style::GridTaffyStyleInput {
                 container: None,
@@ -520,6 +525,8 @@ mod tests {
             text_layout_engine: Some(RefCell::new(text_engine)),
             text_paragraphs: HashMap::from([(taffy_node, paragraph)]),
             text_flow_nodes: BTreeMap::new(),
+            anchored_boxes: HashMap::new(),
+            native_positions: false,
             text_layouts: RefCell::new(HashMap::new()),
             text_intrinsic_layouts: RefCell::new(HashMap::new()),
             text_intrinsic_logical_layouts: RefCell::new(HashMap::new()),

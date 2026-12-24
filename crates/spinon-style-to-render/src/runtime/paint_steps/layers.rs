@@ -59,9 +59,21 @@ impl Layers {
                 let layers = found.contexts.entry(context).or_default();
                 layers.push((z_index.unwrap_or(0), handle));
             }
-            let context = if z_index.is_some() { id } else { context };
+            // 화면에 고정한 요소는 `auto`여도 새 맥락을 만든다.
+            let is_fixed = style.layout_position == ComputedCssPosition::Fixed;
+            let context = if z_index.is_some() || is_fixed {
+                id
+            } else {
+                context
+            };
             let is_container = matches!(display, Some("flex" | "grid"));
-            let children = painted_children(document, handle, display, layout);
+            let mut children = painted_children(document, handle, display, layout);
+            if is_container {
+                // 층은 배치한 순서가 아니라 `order`를 적용한 문서의 순서로 놓는다.
+                let source: Vec<_> = document.children(handle).into_iter().flatten().collect();
+                let position = |child: &HostNodeHandle| source.iter().position(|it| it == child);
+                children.sort_by_cached_key(|child| (order_of(child, styles), position(child)));
+            }
             let children = children.into_iter().rev();
             pending.extend(children.map(|child| (child, context, is_container)));
         }
@@ -102,4 +114,16 @@ fn z_index(style: &ComputedElementStyle) -> Result<Option<i32>, StyleRenderError
             value: value.clone(),
         });
     z_index.map(Some)
+}
+
+/// Flex와 Grid에서 자식의 `order`입니다. 절대 위치 자식은 0으로 봅니다.
+fn order_of(child: &HostNodeHandle, styles: &BTreeMap<NodeId, &ComputedElementStyle>) -> i32 {
+    let style = styles.get(&child.id()).filter(|style| {
+        !matches!(
+            style.layout_position,
+            ComputedCssPosition::Absolute | ComputedCssPosition::Fixed
+        )
+    });
+    let order = style.and_then(|style| style.properties.get("order"));
+    order.and_then(|order| order.parse().ok()).unwrap_or(0)
 }

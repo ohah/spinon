@@ -288,6 +288,7 @@ fn style(
         node_id: NodeId::new(11_414).expect("non-zero fixture node id"),
         properties,
         layout_position: ComputedCssPosition::Static,
+        is_inline_level: false,
         object_position: None,
         stacking_z_index: None,
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]

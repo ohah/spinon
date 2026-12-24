@@ -815,7 +815,24 @@ pub(crate) fn layout_oof_box<Tree: LayoutContainingBlock>(
                 SizingMode::ContentSize,
                 Line::FALSE,
             );
-            known_dimensions.unwrap_or(measured_size)
+            let mut size = known_dimensions.unwrap_or(measured_size);
+            let width = size.width.maybe_clamp(min_size.width, max_size.width);
+            // 최소·최대 너비가 잰 너비를 바꾸면 줄이 다르게 나뉘므로 높이를 다시 잰다.
+            if known_dimensions.height.is_none() && width != size.width {
+                size = tree.measure_child_size_both(
+                    candidate.node,
+                    Size {
+                        width: Some(width),
+                        height: None,
+                    },
+                    area_size.map(Some),
+                    available_space,
+                    SizingMode::ContentSize,
+                    Line::FALSE,
+                );
+                size.width = width;
+            }
+            size
         }
     }
     .maybe_clamp(min_size, max_size);

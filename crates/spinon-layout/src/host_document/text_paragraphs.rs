@@ -8,7 +8,7 @@ use spinon_text_layout::{
 
 use crate::{
     LayoutDisplay, LayoutError, LayoutGridItemTextSource, LayoutLengthPercentage, LayoutStyle,
-    TextFlowInput, TextFlowItem, TextParagraphInput,
+    TextAnchor, TextFlowInput, TextFlowItem, TextParagraphInput,
 };
 
 mod anonymous_flex;
@@ -24,6 +24,8 @@ pub(super) struct HostTextLayouts {
     pub inline_nodes: BTreeSet<NodeId>,
     pub text_source_nodes: BTreeSet<NodeId>,
     pub excluded_layout_nodes: BTreeSet<NodeId>,
+    /// 블록 바로 아래의 인라인 요소마다, 그 안에서 흐름을 벗어난 상자를 문서 순서로 놓습니다.
+    pub lifted: BTreeMap<NodeId, Vec<NodeId>>,
     pub paragraphs: BTreeMap<NodeId, ParagraphInput>,
     pub flows: BTreeMap<NodeId, TextFlowInput>,
     pub anonymous_flex_items: Vec<(NodeId, crate::LayoutNode)>,
@@ -44,8 +46,11 @@ pub(super) fn collect(
     paragraph_styles: &BTreeMap<NodeId, ParagraphStyle>,
     inline_run_styles: &BTreeMap<NodeId, InlineRunStyle>,
     allow_c11_4_anonymous_grid_text_items: bool,
-    allow_root_html_anonymous_text: bool,
+    root_html_out_of_flow: Option<&BTreeMap<NodeId, bool>>,
 ) -> Result<HostTextLayouts, LayoutError> {
+    let allow_root_html_anonymous_text = root_html_out_of_flow.is_some();
+    let empty = BTreeMap::new();
+    let out_of_flow = root_html_out_of_flow.unwrap_or(&empty);
     let handles = collect_host_handles(snapshot, root)?;
     let mut result = HostTextLayouts::default();
 
@@ -102,6 +107,8 @@ pub(super) fn collect(
                 root_html: false,
                 snapshot,
                 styles,
+                out_of_flow,
+                lifted: &mut result.lifted,
                 inline_nodes: &mut result.inline_nodes,
                 text_source_nodes: &mut result.text_source_nodes,
                 excluded_layout_nodes: &mut result.excluded_layout_nodes,
@@ -140,6 +147,8 @@ pub(super) fn collect(
             root_html: allow_root_html_anonymous_text,
             snapshot,
             styles,
+            out_of_flow,
+            lifted: &mut result.lifted,
             inline_nodes: &mut result.inline_nodes,
             text_source_nodes: &mut result.text_source_nodes,
             excluded_layout_nodes: &mut result.excluded_layout_nodes,
@@ -203,6 +212,9 @@ struct ParagraphSourceCollector<'a> {
     root_html: bool,
     snapshot: &'a HostDocumentSnapshot,
     styles: &'a BTreeMap<NodeId, LayoutStyle>,
+    /// 흐름에서 빠진 요소와, 그 요소가 원래 인라인이었는지 여부입니다.
+    out_of_flow: &'a BTreeMap<NodeId, bool>,
+    lifted: &'a mut BTreeMap<NodeId, Vec<NodeId>>,
     inline_nodes: &'a mut BTreeSet<NodeId>,
     text_source_nodes: &'a mut BTreeSet<NodeId>,
     excluded_layout_nodes: &'a mut BTreeSet<NodeId>,
@@ -230,6 +242,7 @@ impl ParagraphSourceCollector<'_> {
             .collect::<Vec<_>>();
         let mut items = Vec::new();
         let mut sources = Vec::new();
+        let mut anchors = Vec::new();
         let mut has_block_child = false;
 
         for handle in children {
@@ -254,6 +267,16 @@ impl ParagraphSourceCollector<'_> {
                         )?;
                     } else if self.is_line_break(element) {
                         self.push_line_break(handle.id(), Vec::new(), &mut sources);
+                    } else if let Some(&is_inline_level) = self.out_of_flow.get(&handle.id()) {
+                        // 흐름을 벗어난 상자는 앞뒤의 글을 나누지 않는다.
+                        anchors.push(TextAnchor {
+                            node: handle.id(),
+                            paragraph: None,
+                            preceding: sources.len(),
+                            inline_ancestors: Vec::new(),
+                            is_inline_level,
+                            style: paragraph_style.clone(),
+                        });
                     } else if matches!(style.display, LayoutDisplay::Block | LayoutDisplay::Grid)
                         || (self.root_html && style.display == LayoutDisplay::Flex)
                     {
@@ -262,6 +285,7 @@ impl ParagraphSourceCollector<'_> {
                             paragraph_id,
                             paragraph_style,
                             &mut sources,
+                            &mut anchors,
                             self.inline_styles,
                             inline_run_styles,
                         );
@@ -270,7 +294,13 @@ impl ParagraphSourceCollector<'_> {
                     } else if self.is_supported_inline(element)
                         && style.display == LayoutDisplay::Inline
                     {
-                        self.collect_inline_span(handle, paragraph_id, Vec::new(), &mut sources)?;
+                        self.collect_inline_span(
+                            handle,
+                            paragraph_id,
+                            paragraph_style,
+                            &mut sources,
+                            &mut anchors,
+                        )?;
                     } else {
                         return Err(LayoutError::UnsupportedTextParagraph {
                             node: paragraph_id,
@@ -286,10 +316,12 @@ impl ParagraphSourceCollector<'_> {
             paragraph_id,
             paragraph_style,
             &mut sources,
+            &mut anchors,
             self.inline_styles,
             inline_run_styles,
         );
-        if has_block_child {
+        let has_anchor = |item: &TextFlowItem| matches!(item, TextFlowItem::OutOfFlow(_));
+        if has_block_child || items.iter().any(has_anchor) {
             Ok(TextParagraphInput::Flow(TextFlowInput {
                 owner: paragraph_id,
                 items,
@@ -318,10 +350,11 @@ impl ParagraphSourceCollector<'_> {
         &mut self,
         span: HostNodeHandle,
         paragraph_id: NodeId,
-        ancestors: Vec<NodeId>,
+        paragraph_style: &ParagraphStyle,
         sources: &mut Vec<TextSource>,
+        anchors: &mut Vec<TextAnchor>,
     ) -> Result<(), LayoutError> {
-        let mut pending = vec![(span, ancestors)];
+        let mut pending = vec![(span, Vec::new())];
         while let Some((handle, ancestors)) = pending.pop() {
             let node = self
                 .snapshot
@@ -346,6 +379,19 @@ impl ParagraphSourceCollector<'_> {
                     }
                     if self.is_line_break(element) {
                         self.push_line_break(handle.id(), ancestors, sources);
+                        continue;
+                    }
+                    if let Some(&is_inline_level) = self.out_of_flow.get(&handle.id()) {
+                        let lifted = self.lifted.entry(span.id()).or_default();
+                        lifted.push(handle.id());
+                        anchors.push(TextAnchor {
+                            node: handle.id(),
+                            paragraph: None,
+                            preceding: sources.len(),
+                            inline_ancestors: ancestors,
+                            is_inline_level,
+                            style: paragraph_style.clone(),
+                        });
                         continue;
                     }
                     if !self.is_supported_inline(element) {
@@ -441,17 +487,31 @@ fn push_anonymous_paragraph(
     owner: NodeId,
     style: &ParagraphStyle,
     sources: &mut Vec<TextSource>,
+    anchors: &mut Vec<TextAnchor>,
     inline_styles: &BTreeMap<NodeId, InlineBoxStyle>,
     inline_run_styles: &BTreeMap<NodeId, InlineRunStyle>,
 ) {
-    if sources.is_empty() {
-        return;
-    }
     let mut style = style.clone();
-    if !items.is_empty() {
+    if items
+        .iter()
+        .any(|item| !matches!(item, TextFlowItem::OutOfFlow(_)))
+    {
         // 들여쓰기는 블록의 첫 줄에만 적용한다. 블록 자식 뒤의 글자는 첫 줄이 아니다.
         style.text_indent = 0.0;
         style.text_indent_percent = 0.0;
+    }
+    let paragraph = (!sources.is_empty()).then_some(items.len());
+    let anchors = std::mem::take(anchors).into_iter();
+    let anchors = anchors.map(|anchor| {
+        TextFlowItem::OutOfFlow(TextAnchor {
+            paragraph,
+            ..anchor
+        })
+    });
+    let anchors: Vec<_> = anchors.collect();
+    if sources.is_empty() {
+        items.extend(anchors);
+        return;
     }
     let sources = std::mem::take(sources);
     let owners = sources
@@ -473,6 +533,7 @@ fn push_anonymous_paragraph(
             .map(|(&node, style)| (node, style.clone()))
             .collect(),
     }));
+    items.extend(anchors);
 }
 
 /// 가로로 쓰는 기본 HTML에서는 인라인 요소의 위아래 여백이 배치에 영향을 주지 않습니다.

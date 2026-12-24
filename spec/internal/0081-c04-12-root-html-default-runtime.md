@@ -53,6 +53,27 @@ walk(step);</code></pre>
 
 [요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
 
+### 기준 상자와 화면에 붙인 상자
+
+`position:absolute`는 `position`을 정한 가장 가까운 조상에, `position:fixed`는 화면에 상자를 붙인다. 흐름에서 자리를 차지하지 않으므로 다른 상자는 움직이지 않는다.
+
+```html
+<section style="position:relative; height:120px">
+  <p style="position:absolute; top:-8px; right:10px">새 사진</p>
+  <p style="position:absolute; inset:auto 0 0">물안개 낀 호수</p>
+</section>
+<footer style="position:fixed; right:16px; bottom:16px">지도 보기</footer>
+```
+
+- 마주 보는 두 위치를 정하고 크기를 `auto`로 두면 그 사이를 채운다. 하나만 정하면 내용만큼 줄어든다. `margin:auto`로 가운데에 놓을 수 있다.
+- 위치를 정하지 않으면 원래 있던 자리에 놓는다. 원래 인라인이던 요소는 앞 글자의 바로 뒤에, 블록이던 요소는 그 줄의 아래에 놓는다. 앞뒤의 글은 이어진다.
+- 백분율은 기준 상자의 안쪽 여백 상자에서 계산한다. 높이를 내용으로 정한 기준 상자도 된다.
+- `overflow:hidden`은 기준 상자이거나 그 조상일 때만 자른다. `fixed`는 잘리지 않는다.
+- `fixed`는 `z-index`가 없어도 자손의 층을 자기 안에 가둔다. Flex와 Grid에 직접 넣은 절대 위치 요소는 `order`를 0으로 보고 쌓는다.
+- 화면을 스크롤할 수 없으므로 `sticky`는 거부한다.
+
+[절대 위치 상자 318가지의 픽셀과 입력, 글 사이의 자리 868가지](evidence/root-html-absolute/README.md)를 Chrome과 비교했다.
+
 ### 옮긴 상자와 겹치는 순서
 
 `position:relative`와 `top`, `right`, `bottom`, `left`로 상자를 옮긴다. 원래 자리는 비워 두므로 다른 상자는 움직이지 않는다. 겹친 상자의 위아래는 `z-index`로 정한다.
@@ -68,7 +89,7 @@ walk(step);</code></pre>
 - `z-index`는 `position`을 정한 요소와 Flex, Grid의 항목에 적용한다. 다른 요소에서는 받고 무시한다. 정수이면 자손의 층을 자기 안에 가두고, `auto`이면 가두지 않는다.
 - 음수 층은 부모의 배경 위, 흐름을 따라 놓인 상자의 아래에 그린다. 값이 같으면 문서에서 뒤에 있는 요소가 위에 있다. 입력도 위에 그린 요소가 받는다.
 - 부모의 높이가 정해지지 않으면 백분율로 쓴 `top`과 `bottom`은 `auto`와 같다.
-- `absolute`, `fixed`, `sticky`와 인라인 요소의 `relative`는 거부한다. 상자를 만들지 않는 `display:none` 요소에서는 받고 무시한다.
+- `sticky`와 인라인 요소의 `relative`는 거부한다. 상자를 만들지 않는 `display:none` 요소에서는 받고 무시한다.
 
 [겹친 상자 274가지의 픽셀과 점 328,800개의 입력](evidence/root-html-position/README.md)을 Chrome과 비교했다.
 

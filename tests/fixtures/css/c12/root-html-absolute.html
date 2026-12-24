@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { width:328px; margin:0; padding:64px 16px 72px; color:#142a46; background:#edf2f7; font:16px/24px sans-serif; }
+    header { position:fixed; z-index:1; inset:0 0 auto; height:48px; background:#244878; color:#ffffff; }
+    h1 { margin:0; padding:8px 16px; font:bold 22px/32px sans-serif; }
+    p { margin:0; }
+    section { position:relative; height:120px; background:#90dbc7; border-radius:12px; }
+    .badge { position:absolute; top:-8px; right:10px; padding:2px 10px; color:#ffffff; background:#c9507a; border-radius:14px; }
+    .caption { position:absolute; inset:auto 0 0; padding:6px 12px; background:#d5dde5; }
+    nav { display:flex; position:relative; margin:12px 0; }
+    button { border:0; border-radius:0; padding:6px 14px; background:#ffe9a8; color:#142a46; font:16px/24px sans-serif; }
+    ul { display:none; position:absolute; top:100%; left:12px; width:150px; margin:4px 0 0; padding:0; list-style:none; background:#ffffff; border:2px solid #244878; }
+    li { padding:4px 12px; }
+    article { height:88px; padding:10px 12px; background:#ffffff; }
+    footer { position:fixed; right:16px; bottom:16px; padding:8px 18px; background:#c9507a; color:#ffffff; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <header><h1>여행 사진</h1></header>
+  <section><p class="caption">물안개 낀 호수</p><p class="badge">새 사진</p></section>
+  <nav><button>정렬</button><ul id="sort"><li>최근 순서</li><li>이름 순서</li></ul></nav>
+  <article><p>호수 둘레를 한 바퀴 걸었다.</p></article>
+  <footer>지도 보기</footer>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

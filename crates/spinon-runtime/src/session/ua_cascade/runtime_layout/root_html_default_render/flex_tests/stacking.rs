@@ -40,17 +40,13 @@ fn unsupported_positions_are_reported_only_when_they_make_a_box() {
         let layout = super::render(&format!("<!doctype html><html><body>{body}</body></html>"));
         layout.error.and_then(|error| error.property)
     };
-    for position in ["absolute", "fixed", "sticky"] {
-        let style = format!("position:{position};top:0;left:0");
-        let shown = format!(r#"<p style="{style}">글</p>"#);
-        let reported = failure(&shown).unwrap();
-        assert!(reported.starts_with("position"), "{position} {reported}");
-        for hidden in [
-            format!(r#"<p style="display:none;{style}">글</p>"#),
-            format!(r#"<div hidden>{shown}</div>"#),
-        ] {
-            assert_eq!(failure(&hidden), None, "{hidden}");
-        }
+    let shown = r#"<p style="position:sticky;top:0">글</p>"#;
+    assert_eq!(failure(shown).as_deref(), Some("position"));
+    for hidden in [
+        r#"<p style="display:none;position:sticky;top:0">글</p>"#.to_owned(),
+        format!(r#"<div hidden>{shown}</div>"#),
+    ] {
+        assert_eq!(failure(&hidden), None, "{hidden}");
     }
     let inline = r#"<p>글 <span style="position:relative;top:2px">위</span></p>"#;
     assert_eq!(failure(inline).as_deref(), Some("position: relative"));

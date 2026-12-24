@@ -36,12 +36,43 @@ pub(super) struct GridTaffyStyleInput<'a> {
     pub(super) fixture_cyclic_percentage_auto_repeat: bool,
 }
 
+/// 위치를 Taffy에 넘기는 방법입니다.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum PositionMode {
+    /// 절대 위치 상자도 흐름에 넣어 정적 위치를 구합니다.
+    Flow,
+    /// 절대 위치 상자는 이미 기준 상자의 자식으로 옮겼습니다.
+    Reparented,
+    /// 기준 상자와 정적 위치를 Taffy가 찾습니다. 기본 HTML에서 씁니다.
+    Native,
+}
+
+impl PositionMode {
+    pub(super) fn new(is_native: bool, flow_only: bool) -> Self {
+        match (is_native, flow_only) {
+            (true, _) => Self::Native,
+            (false, true) => Self::Flow,
+            (false, false) => Self::Reparented,
+        }
+    }
+
+    fn position(self, position: LayoutPosition) -> TaffyPosition {
+        match (self, position) {
+            (Self::Native, LayoutPosition::Static) => TaffyPosition::Static,
+            (Self::Native, LayoutPosition::Fixed) => TaffyPosition::Fixed,
+            (Self::Reparented | Self::Native, LayoutPosition::Absolute)
+            | (Self::Reparented | Self::Flow, LayoutPosition::Fixed) => TaffyPosition::Absolute,
+            _ => TaffyPosition::Relative,
+        }
+    }
+}
+
 pub(super) fn to_taffy_style(
     node: NodeId,
     style: LayoutStyle,
     item_is_replaced: bool,
     positioning: LayoutPositioning,
-    flow_only: bool,
+    position_mode: PositionMode,
     calc_handles: &BTreeMap<LayoutCalcId, *const ()>,
     grid_input: GridTaffyStyleInput<'_>,
 ) -> Result<CompactTaffyStyle, LayoutError> {
@@ -128,11 +159,12 @@ pub(super) fn to_taffy_style(
         })
         .transpose()?
         .unwrap_or_default();
-    let inset = if !flow_only && positioning.position != LayoutPosition::Static {
-        positioning.inset
-    } else {
-        LayoutEdges::auto()
-    };
+    let inset =
+        if position_mode != PositionMode::Flow && positioning.position != LayoutPosition::Static {
+            positioning.inset
+        } else {
+            LayoutEdges::auto()
+        };
     let align_items = to_taffy_align_items(style.align_items);
     let align_self = to_taffy_align_self(style.align_self);
     let style_ratio = style.preferred_ratio.map(|ratio| PreferredRatio {
@@ -167,11 +199,7 @@ pub(super) fn to_taffy_style(
             x: to_taffy_overflow(style.overflow_x),
             y: to_taffy_overflow(style.overflow_y),
         },
-        position: match (flow_only, positioning.position) {
-            (false, LayoutPosition::Absolute | LayoutPosition::Fixed)
-            | (true, LayoutPosition::Fixed) => TaffyPosition::Absolute,
-            _ => TaffyPosition::Relative,
-        },
+        position: position_mode.position(positioning.position),
         inset: Rect {
             top: to_taffy_length_percentage_auto(
                 node,
@@ -374,7 +402,7 @@ pub(super) fn to_taffy_style(
     }
     compact.set_grid_template_areas(node, grid_template_areas)?;
     // The auxiliary normal-flow pass is not returned as final layout diagnostics.
-    let trace_enabled = !flow_only
+    let trace_enabled = position_mode != PositionMode::Flow
         && grid_input.container.is_some_and(|container| {
             container.placement_mode == crate::GridPlacementMode::TrackSizing
                 || container.track_sizing_trace_enabled

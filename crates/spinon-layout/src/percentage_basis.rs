@@ -18,6 +18,7 @@ pub(super) struct DefiniteAxes {
 pub(super) fn validate_spacing_percentage_bases(
     input: &LayoutInput,
     index: &BTreeMap<NodeId, usize>,
+    is_native: bool,
 ) -> Result<BTreeMap<NodeId, DefiniteAxes>, LayoutError> {
     let calc_percentages = input
         .css_math
@@ -69,7 +70,8 @@ pub(super) fn validate_spacing_percentage_bases(
                 LayoutPosition::Absolute | LayoutPosition::Fixed
             )
         }) {
-            if input.positioning[&id].position == LayoutPosition::Fixed {
+            // Taffy는 기준 상자의 크기를 정한 뒤에 절대 위치 상자를 배치하므로 백분율의 기준을 언제나 안다.
+            if is_native || input.positioning[&id].position == LayoutPosition::Fixed {
                 owner_axes(PositionedContainingBlockOwner::Viewport, &definite)
             } else {
                 owner_axes(positioned_owners[&id], &definite)

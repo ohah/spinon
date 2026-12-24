@@ -18,6 +18,7 @@ pub(super) fn validate(
     node: &LayoutNode,
     container: &GridContainerInput,
     hidden: &BTreeMap<NodeId, bool>,
+    accepts_positioned: bool,
 ) -> Result<(), LayoutError> {
     for (property, tracks) in [
         ("grid-template-columns", container.columns.as_slice()),
@@ -53,7 +54,11 @@ pub(super) fn validate(
             position,
             Some(LayoutPosition::Absolute | LayoutPosition::Fixed)
         ) {
-            return Err(LayoutError::UnsupportedGridPositionedItem(*child));
+            if !accepts_positioned {
+                return Err(LayoutError::UnsupportedGridPositionedItem(*child));
+            }
+            // 흐름을 벗어난 상자는 칸을 차지하지 않으므로 트랙을 늘리지 않는다.
+            continue;
         }
         let auto = GridItemInput::default();
         let item = input.grid_items.get(child).unwrap_or(&auto);

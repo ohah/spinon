@@ -20,6 +20,10 @@ pub(super) fn compare(reference: &str, owner: impl Fn(&str, char) -> char) -> [u
         let scene = super::scene_with_height(&html, 400.);
         let points = (0..height / step).flat_map(|y| (0..width / step).map(move |x| (x, y)));
         for ((x, y), expected) in points.zip(case["hits"].as_str().unwrap().chars()) {
+            // 바로 옆에서 대상이 달라지는 점이다.
+            if expected == '?' {
+                continue;
+            }
             let [x, y] = [x, y].map(|at| (at * step + step / 2) as f32);
             let hit = scene.hit_test_css_point(x, y).unwrap();
             let node = document.node(input.node_handles[&hit.node_id()]).unwrap();
