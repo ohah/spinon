@@ -86,7 +86,7 @@ impl PlacedLine {
         let rtl = paragraph.rtl;
         let left = metrics.offset + if rtl { metrics.hanging_advance } else { 0.0 };
         let mut clusters = clusters(line)?;
-        place_empties(&mut clusters, paragraph.empties);
+        place_empties(&mut clusters, paragraph.empties, text);
         clusters.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.rank.cmp(&b.rank)));
 
         let end = hanging_start(line, text, paragraph.white_space, soft_wrapped);
@@ -517,7 +517,7 @@ fn start_edge(range: &InlineRange, rtl: bool) -> f32 {
 
 /// 글이 없는 요소를 바로 뒤에 오는 글자의 앞에 놓습니다. Chrome은 방향이 다른 글이 섞인 줄에서 요소를 뒤의
 /// 글자와 같은 방향으로 봅니다.
-fn place_empties(clusters: &mut [Cluster], empties: &BTreeSet<usize>) {
+fn place_empties(clusters: &mut [Cluster], empties: &BTreeSet<usize>, text: &str) {
     if empties.is_empty() {
         return;
     }
@@ -526,6 +526,11 @@ fn place_empties(clusters: &mut [Cluster], empties: &BTreeSet<usize>) {
     let mut first = clusters.len();
     for index in (0..clusters.len()).rev() {
         if !empties.contains(&clusters[index].text.start) {
+            if clusters[index].is_rtl && first_char(text, clusters[index].text.start) == Some('\n')
+            {
+                // 줄바꿈 문자는 너비가 없어서 앞의 요소와 자리가 같다. 왼쪽으로 끝나는 줄에서는 요소의 왼쪽에 둔다.
+                clusters[index].rank = 0;
+            }
             let Cluster {
                 is_rtl, x, width, ..
             } = clusters[index];

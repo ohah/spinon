@@ -5,7 +5,7 @@
 ## 구현 전 비교 모델
 
 - Chrome 159에서 [HTML](../tests/fixtures/css/c15/root-html-inline-block.html)과 [변경 코드](../tests/fixtures/css/c15/root-html-inline-block-update.js)를 사용한다. 꼬리표를 보이게 하면 넘친 꼬리표가 다음 줄로 넘어가고 아래의 카드가 내려가야 한다.
-- [글과 상자를 섞은 문단 775개](../tests/fixtures/css/references/inline-atoms.json)에서 문단의 크기와 상자의 자리, 글줄의 왼쪽과 위, 너비를 비교한다. 정렬, 들여쓰기, 줄 높이, 글자 간격, 쓰는 방향, 공백과 줄바꿈 규칙, 최소와 최대 너비를 섞는다.
+- [글과 상자를 섞은 문단 779개](../tests/fixtures/css/references/inline-atoms.json)에서 문단의 크기와 상자의 자리, 글줄의 왼쪽과 위, 너비를 비교한다. 정렬, 들여쓰기, 줄 높이, 글자 간격, 쓰는 방향, 공백과 줄바꿈 규칙, 최소와 최대 너비를 섞는다.
 - [글과 겹친 상자 260가지](../tests/fixtures/css/references/inline-atom-pixels.json)의 픽셀과 입력을 비교한다. 음수 여백과 상대 위치로 앞뒤의 글과 겹치게 한다. 앞의 80가지는 배율 2.625에서도 비교한다.
 - 모바일 화면은 글자와 둥근 모서리를 뺀 모든 픽셀을 두 상태에서 같은 배율의 Chrome 화면과 비교한다.
 

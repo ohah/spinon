@@ -38,6 +38,8 @@ const rareParagraphs = [
   '<section style="width:100px"><i style="width:120px;height:5px"></i> <span style="padding:0 4px"> <i style="width:20px;height:5px"></i></span></section>',
   '<section style="width:100px"><i style="width:95px;height:5px"></i> <span style="padding:0 4px"> <i style="width:20px;height:5px"></i></span></section>',
   '<section style="width:min-content"><i style="width:60px;height:5px"></i><span style="padding-left:6px"> XX</span></section>',
+  // 끝나는 여백만 있는 요소도 앞줄의 끝에서 시작할 수 있다.
+  ...[['ltr', 'padding-right:6px'], ['rtl', 'padding-left:6px']].flatMap(([direction, style]) => ['', 'padding:0 3px'].map(inner => '<section style="width:100px;direction:' + direction + '">XXXXXXXXXXXXX <span style="' + style + '"><span style="' + inner + '"> <i style="width:33px;height:5px"></i> X</span></span>X</section>')),
 ];
 
 const tall = (align, style = '') => '<i style="width:10px;height:20px;vertical-align:' + align + ';' + style + '"></i>';
@@ -122,8 +124,8 @@ export function atomParagraphs({ count = 600, seed = 20280104, isAligned = false
     return '<section style="' + style.filter(Boolean).join(';') + '">' + run(0, 7, false) + '</section>';
   };
   const paragraphs = Array.from({ length: count }, paragraph);
-  // 문단보다 넓은 상자 뒤의 보존한 공백과, 오른쪽에서 왼쪽으로 쓰는 문단의 강제 줄바꿈은 아직 Chrome과 다르다.
-  return isAligned ? [...paragraphs.filter(html => !/pre-wrap|direction:rtl.*<br>/.test(html)), ...alignedParagraphs] : [...paragraphs, ...rareParagraphs];
+  // 문단보다 넓은 상자 뒤의 보존한 공백은 아직 Chrome과 다르다.
+  return isAligned ? [...paragraphs.filter(html => !/pre-wrap/.test(html)), ...alignedParagraphs] : [...paragraphs, ...rareParagraphs];
 }
 
 export const cell = [160, 120];

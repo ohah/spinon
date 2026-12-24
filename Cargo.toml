@@ -1,8 +1,11 @@
 [workspace]
 members = ["crates/spinon-core", "crates/spinon-layout", "crates/spinon-runtime", "crates/spinon-style", "crates/spinon-style-to-layout", "crates/spinon-style-to-render", "crates/spinon-render", "crates/spinon-render-wgpu", "crates/spinon-ffi", "crates/spinon-image", "crates/spinon-text-layout"]
-exclude = ["spikes/style-layout", "spikes/wgpu-backend", "vendor/taffy"]
+exclude = ["spikes/style-layout", "spikes/wgpu-backend", "vendor/taffy", "vendor/parley_engine"]
 resolver = "2"
 
 # 재귀 배치의 호출당 스택 사용을 줄여 8 MiB CSS 작업 스레드에서 깊이 1,024를 처리한다.
 [profile.dev.package.spinon-layout]
 opt-level = 1
+
+[patch.crates-io]
+parley_engine = { path = "vendor/parley_engine" }

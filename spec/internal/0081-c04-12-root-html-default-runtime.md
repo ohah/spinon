@@ -81,7 +81,7 @@ walk(step);</code></pre>
 - 상자는 앞의 글 위에 그리고, 뒤의 글은 상자 위에 그린다. `position:relative`, `z-index`, `opacity`는 블록에 쓸 때와 같다.
 - 바깥 요소의 밑줄은 상자 안의 글에 이어지지 않는다.
 
-[글과 상자를 섞은 문단 775개](evidence/root-html-inline-block/README.md)의 자리와, 겹친 상자 260가지의 픽셀과 입력을 Chrome과 비교했다.
+[글과 상자를 섞은 문단 779개](evidence/root-html-inline-block/README.md)의 자리와, 겹친 상자 260가지의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 줄 안에서 위아래로 맞추기
 
@@ -110,7 +110,7 @@ walk(step);</code></pre>
 - `middle 5px`처럼 기준을 둘 이상 쓴 값과 `first`, `center`는 `unsupported_computed_value`로 보고한다. Chrome은 이런 선언을 버린다. `min()`과 `max()`에 백분율을 섞은 값도 아직 받지 않는다.
 - `img`의 `align`, `border`, `hspace`, `vspace` 속성은 `unsupported_root_html_image`로 보고한다.
 
-[위아래로 옮긴 문단 457개](evidence/root-html-vertical-align/README.md)의 자리와, 겹친 카드 240가지의 픽셀과 입력을 Chrome과 비교했다.
+[위아래로 옮긴 문단 477개](evidence/root-html-vertical-align/README.md)의 자리와, 겹친 카드 240가지의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 반투명한 묶음
 
@@ -168,6 +168,22 @@ walk(step);</code></pre>
 - `sticky`와 인라인 요소의 `relative`는 거부한다. 상자를 만들지 않는 `display:none` 요소에서는 받고 무시한다.
 
 [겹친 상자 274가지의 픽셀과 점 328,800개의 입력](evidence/root-html-position/README.md)을 Chrome과 비교했다.
+
+### 방향이 섞인 글
+
+`dir`이나 `direction`으로 문단의 방향을 정한다. 방향이 다른 글자와 숫자, 문장 부호가 섞이면 유니코드 양방향 알고리즘의 순서로 놓는다.
+
+```html
+<p dir="rtl">
+  حافلة 12 (الميناء)<br>
+  Airport <img src="data:image/png;base64,…" alt="" style="width:12px; height:12px">
+</p>
+```
+
+- `br`이나 보존한 줄바꿈 문자로 줄을 바꾸면 줄마다 순서를 따로 정한다. 줄 끝의 문장 부호와 상자는 다음 줄의 글자에 영향을 받지 않는다.
+- `dir`은 블록에 쓴다. 인라인 요소의 `dir`과 `dir="auto"`는 `unsupported_visible_root_html_attribute`, `bdi`와 `bdo`는 `unsupported_visible_root_html_element`, `unicode-bidi`는 `unsupported_computed_value`로 보고한다.
+
+[문단 832개](evidence/root-html-bidi-text/README.md)에서 글자가 놓인 순서를 Chrome과 비교했다.
 
 ### 글의 방향을 따르는 크기와 여백
 
@@ -258,7 +274,7 @@ walk(step);</code></pre>
 - 공백 뒤에 있으면 줄을 넘어도 그 줄에 남는다. 낱말의 바로 뒤에 붙어 있으면 그 낱말과 함께 다음 줄로 간다.
 - 공백만 넣은 요소도 그 공백이 앞의 공백과 합쳐지거나 줄의 처음에서 사라지면 글이 없는 요소가 된다. `display:none`이거나 `position:absolute`인 자식만 있는 요소도 같다.
 
-[문단 1,224개](evidence/root-html-empty-inline/README.md)의 자리와, 겹친 카드 203가지의 픽셀과 입력을 Chrome과 비교했다.
+[문단 1,239개](evidence/root-html-empty-inline/README.md)의 자리와, 겹친 카드 203가지의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 줄바꿈 요소
 

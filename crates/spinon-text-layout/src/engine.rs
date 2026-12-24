@@ -298,9 +298,12 @@ impl TextLayoutEngine {
             let (text_start, text_end) = (text_range.start, text_range.end);
             let aligned_line = aligned.as_ref().map(|paragraph| {
                 // 첫 공백만 앞줄에 매달린 요소는 다음 줄에서 시작한다.
-                let moved = inline_ranges
-                    .iter()
-                    .filter(|range| range.moved_start && text_range.contains(&range.text.start));
+                let moved = inline_ranges.iter().filter(|range| {
+                    let start = range.text.start;
+                    let is_split =
+                        text_range.contains(&start) && !text_range.contains(&(start + 1));
+                    range.moved_start && is_split
+                });
                 let moved: Vec<_> = moved.map(|range| range.node).collect();
                 let elements = placed.boxes.iter();
                 let elements = elements.filter(|item| {

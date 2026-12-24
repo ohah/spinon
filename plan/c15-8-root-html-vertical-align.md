@@ -5,7 +5,7 @@
 ## 구현 전 비교 모델
 
 - Chrome 159에서 [HTML](../tests/fixtures/css/c15/root-html-vertical-align.html)과 [변경 코드](../tests/fixtures/css/c15/root-html-vertical-align-update.js)를 사용한다. 꼬리표를 줄의 아래로 내리고 물의 양을 16px 올리면, 물의 양이 있는 줄이 높아지고 아래의 카드가 내려가야 한다.
-- [문단 457개](../tests/fixtures/css/references/vertical-align.json)에서 문단의 크기와 상자의 자리, 글줄의 왼쪽과 위, 너비를 비교한다. 상자와 인라인 요소에 `vertical-align`의 모든 값을 섞고, 겹친 요소와 줄 높이, 줄바꿈을 함께 바꾼다.
+- [문단 477개](../tests/fixtures/css/references/vertical-align.json)에서 문단의 크기와 상자의 자리, 글줄의 왼쪽과 위, 너비를 비교한다. 상자와 인라인 요소에 `vertical-align`의 모든 값을 섞고, 겹친 요소와 줄 높이, 줄바꿈을 함께 바꾼다.
 - [위아래로 옮겨 겹친 카드 240가지](../tests/fixtures/css/references/vertical-align-pixels.json)의 픽셀과 입력을 비교한다. 80가지는 배율 2.625에서도 비교한다.
 - 모바일 화면은 글자와 둥근 모서리를 뺀 모든 픽셀을 두 상태에서 같은 배율의 Chrome 화면과 비교한다.
 

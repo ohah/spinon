@@ -188,13 +188,27 @@ pub(super) fn prepare_inline_boxes(
     let is_space = |text: &Range<usize>| {
         normalized.text.get(text.clone()) == Some(" ") && !normalized.empties.contains(&text.start)
     };
+    // 요소가 시작하는 쪽과 끝나는 쪽의 여백. 오른쪽에서 왼쪽으로 쓰는 문단에서는 오른쪽 여백이 먼저 온다.
+    let edges_of = |style: &InlineBoxStyle| {
+        if input.style.direction == TextDirection::Rtl {
+            (style.right_edge(), style.left_edge())
+        } else {
+            (style.left_edge(), style.right_edge())
+        }
+    };
+    // 공백뿐인 요소는 끝나는 여백이 넘치면 앞의 낱말과 함께 넘어가므로 시작한 자리도 표시한다.
+    let marks_start = |style: &InlineBoxStyle, text: &Range<usize>| {
+        let (start, end) = edges_of(style);
+        start != 0.0 || end != 0.0 && is_space(text)
+    };
     // 앞의 공백과 합쳐진 공백으로 시작하는 요소는 여백이 없어도 줄의 끝에 남아 줄 높이를 정할 수 있다.
     // 상자 뒤에서 공백으로 시작하는 요소는 뒤에 다른 글자가 있으면 반대로 다음 줄에서 시작할 수 있다.
     for range in ranges.values() {
         if normalized.is_empty_range(&range.text) {
             continue;
         }
-        let has_event = input.inline_styles.contains_key(&range.node);
+        let style = input.inline_styles.get(&range.node);
+        let has_event = style.is_some_and(|style| marks_start(style, &range.text));
         let start = normalized.skip_empties(range.text.start);
         let (before, after) = (
             &normalized.text[..normalized.before_empties(range.text.start)],
@@ -239,12 +253,7 @@ pub(super) fn prepare_inline_boxes(
         if normalized.is_empty_range(&range.text) {
             continue;
         }
-        // 오른쪽에서 왼쪽으로 쓰는 문단에서는 오른쪽 여백이 먼저 온다.
-        let (start, end) = if input.style.direction == TextDirection::Rtl {
-            (style.right_edge(), style.left_edge())
-        } else {
-            (style.left_edge(), style.right_edge())
-        };
+        let (start, end) = edges_of(&style);
         let after_break = normalized.text[..range.text.end].ends_with('\n');
         for (edge, index, width) in [
             (InlineEdge::Start, range.text.start, start),
@@ -254,9 +263,11 @@ pub(super) fn prepare_inline_boxes(
                 end,
             ),
         ] {
-            // 공백뿐인 요소는 끝나는 여백이 넘치면 앞의 낱말과 함께 넘어가므로 시작한 자리도 표시한다.
-            let marks_space = edge == InlineEdge::Start && end != 0.0 && is_space(&range.text);
-            if width != 0.0 || marks_space {
+            let is_marked = match edge {
+                InlineEdge::Start => marks_start(&style, &range.text),
+                InlineEdge::End => width != 0.0,
+            };
+            if is_marked {
                 events.push(InlineBoxEvent {
                     after_break: after_break && edge == InlineEdge::End,
                     placed: None,

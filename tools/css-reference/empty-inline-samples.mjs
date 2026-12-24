@@ -22,6 +22,8 @@ const rareParagraphs = [
   ['', 'XXXXXXXXX' + wrap('padding:0 6px 0 0', 'X ') + wrap('', wide + 'XXXX')],
   // 끝나는 여백도 앞의 빈 요소를 따라간다.
   ...['XXXXX XXXX ' + flat, 'XXXXX XXXX' + flat, 'XXXXX XXXX ' + flat + ' '].flatMap(content => ['', 'X', ' X', '<br>X'].map(rest => ['', wrap('padding:0 12px 0 0', content) + rest])),
+  // 오른쪽에서 왼쪽으로 쓰는 줄에서 줄바꿈 문자는 앞의 요소보다 왼쪽에 있다.
+  ...['XXX' + wide + wrap('padding:0 0 0 6px', '<br> ') + ' ', 'XXX' + wrap('padding:0 20px 0 0', ' ' + wide + '<br> '), wide + ' ' + wrap('padding:0 20px 0 0', '<br> XX')].map(content => ['direction:rtl', content]),
   // 상자 뒤의 요소는 상자와 함께 남고, 줄을 넘었으면 강제 줄바꿈만 다음 줄로 넘어간다.
   ...['', 'white-space:nowrap', 'white-space:pre-line'].flatMap(style => [wide, narrow, ' ' + wide + ' ', wide + flat, wrap('padding:0 1px', wide)].flatMap(item => ['', 'X', '<br>X'].map(rest => [style, 'XXXXXX ' + atom(24) + item + rest]))),
   ...[atom(120), atom(94)].flatMap(box => [flat, wide].flatMap(item => ['X', '<br>X'].map(rest => ['', box + item + rest]))),
@@ -103,8 +105,7 @@ export function emptyParagraphs({ count = 600, seed = 20290110 } = {}) {
     next() < 0.1 && 'direction:rtl', next() < 0.06 && 'overflow-wrap:anywhere', next() < 0.06 && 'word-break:break-all',
   ]) + '>' + run(0, 7) + '</section>';
   const paragraphs = Array.from({ length: count }, paragraph);
-  // 오른쪽에서 왼쪽으로 쓰는 문단의 강제 줄바꿈은 아직 Chrome과 다르다.
-  return [...paragraphs.filter(html => !/direction:rtl.*<br>/.test(html)), ...rareParagraphs];
+  return [...paragraphs, ...rareParagraphs];
 }
 
 export const cell = [160, 120];

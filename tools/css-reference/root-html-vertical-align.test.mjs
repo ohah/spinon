@@ -28,7 +28,7 @@ test('비교한 문서가 생성기의 결과와 같다', () => {
   assert.match(reference.agent, /Chrome\/159\./);
   assert.deepEqual([reference.image, reference.style], [image, alignStyleSheet]);
   assert.deepEqual(reference.cases.map(({ html }) => html), aligned.paragraphs());
-  assert.equal(reference.cases.length, 457);
+  assert.equal(reference.cases.length, 477);
   const cards = aligned.cards();
   const pixels = JSON.parse(read(references + 'vertical-align-pixels.json'));
   assert.deepEqual([pixels.cell, pixels.step, pixels.style], [cell, step, alignCardStyle]);

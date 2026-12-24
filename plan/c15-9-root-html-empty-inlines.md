@@ -5,7 +5,7 @@
 ## 구현 전 비교 모델
 
 - Chrome 159에서 [HTML](../tests/fixtures/css/c15/root-html-empty-inline.html)과 [변경 코드](../tests/fixtures/css/c15/root-html-empty-inline-update.js)를 사용한다. 도시 사이의 선과 막대를 글 없는 요소로 그린다. 첫 구간의 선을 늘이면 마지막 도시가 다음 줄로 넘어가고 아래의 카드가 28px 내려가야 한다.
-- [문단 1,224개](../tests/fixtures/css/references/empty-inlines.json)에서 문단의 크기와, 요소가 줄마다 차지하는 상자, 글줄의 자리를 비교한다. 600개는 요소와 글, 상자, 강제 줄바꿈을 무작위로 섞고 나머지는 규칙을 하나씩 담는다.
+- [문단 1,239개](../tests/fixtures/css/references/empty-inlines.json)에서 문단의 크기와, 요소가 줄마다 차지하는 상자, 글줄의 자리를 비교한다. 600개는 요소와 글, 상자, 강제 줄바꿈을 무작위로 섞고 나머지는 규칙을 하나씩 담는다.
 - [글이 없는 요소가 앞뒤와 겹치는 카드 203가지](../tests/fixtures/css/references/empty-inline-pixels.json)의 픽셀과 입력을 비교한다. 80가지는 배율 2.625에서도 비교한다.
 - 모바일 화면은 글자와 둥근 모서리를 뺀 모든 픽셀을 두 상태에서 같은 배율의 Chrome 화면과 비교한다.
 

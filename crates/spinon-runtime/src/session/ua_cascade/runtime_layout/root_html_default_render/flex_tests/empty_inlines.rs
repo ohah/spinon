@@ -248,6 +248,23 @@ fn a_longer_leg_wraps_the_last_city() {
     super::box_baselines::compare_states(html, &changed, scene, measured, &[0, 2, 4]);
 }
 
+/// 줄보다 넓은 상자 뒤에서 글이 없는 요소와 공백으로 시작하는 요소는 통째로 다음 줄에 놓인다.
+#[test]
+fn an_element_after_a_wide_box_stays_on_one_line() {
+    let box_of = |width: u32| format!("<i style='width:{width}px;height:5px'></i>");
+    let html = format!(
+        "<!doctype html><html><head><style>body{{margin:0}}body,section,span,em,i{{font:10px/10px Ahem}}i{{display:inline-block}}</style></head><body><section style='width:90px'>{}<span style='padding:0 6px'><em></em> {}XX</span></section></body></html>",
+        box_of(103),
+        box_of(8),
+    );
+    let placed = paragraphs(&html).unwrap();
+    assert_eq!(placed[0].size, [90., 20.]);
+    let [outer] = placed[0].inlines[0][..] else {
+        panic!("{placed:?}");
+    };
+    assert_eq!([outer[0], outer[1]], [0., 10.]);
+}
+
 /// 글이 없는 요소를 깊게 겹치거나 많이 늘어놓아도 배치하는 시간이 크게 늘지 않는다.
 #[test]
 fn many_empty_elements_are_laid_out_in_time() {
