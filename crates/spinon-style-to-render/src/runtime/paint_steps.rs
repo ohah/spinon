@@ -8,8 +8,10 @@ use spinon_style::{ComputedElementStyle, ComputedStyleProfile};
 use spinon_style_to_layout::StyleLayoutOutput;
 
 mod layers;
+mod outlines;
 mod split;
 use layers::Layers;
+use outlines::InlineOutlines;
 use split::{SplitParagraphs, is_atomic};
 
 /// 기본 HTML 화면에서 한 번에 그리는 부분입니다.
@@ -24,6 +26,8 @@ pub enum RootHtmlPaintStep {
         paragraph: NodeId,
         part: usize,
     },
+    /// 요소를 두르는 아우트라인. 흐름을 따라 놓인 요소의 선은 글자와 이미지를 모두 그린 다음에 그립니다.
+    Outline(NodeId),
     /// `EndGroup`까지 그린 것을 하나로 합친 뒤 이 불투명도로 섞습니다.
     BeginGroup {
         opacity: f32,
@@ -41,7 +45,7 @@ const MAX_OPACITY_DEPTH: usize = 8;
 ///
 /// [CSS 2 부록 E](https://www.w3.org/TR/CSS2/zindex.html#painting-order)에 따라 블록의 배경을
 /// 모두 그린 뒤 글자와 이미지를 그립니다. Flex와 Grid의 항목은 이 내용 단계에서
-/// 자손까지 한꺼번에 그립니다. `position`이나 `z-index`로 층을 이룬 요소는 자신이 속한 쌓임 맥락에서
+/// 자손까지 한꺼번에 그립니다. 아우트라인은 내용 단계가 끝난 다음에 안쪽 요소부터 그립니다. `position`이나 `z-index`로 층을 이룬 요소는 자신이 속한 쌓임 맥락에서
 /// 따로 그리고, `opacity`가 있으면 자손까지 한 묶음으로 섞습니다. 이 화면은 `float`를 받지
 /// 않습니다.
 pub fn root_html_paint_steps(
@@ -66,6 +70,7 @@ pub fn root_html_paint_steps(
 enum Pending {
     Content(NodeId),
     TextPart(NodeId, usize),
+    Outline(NodeId),
     /// 자손의 배경과 내용을 다른 상자와 섞지 않는 항목. Flex와 Grid의 항목이거나 글 사이의 상자, 층이다.
     Item(HostNodeHandle),
     /// 자신의 상자를 그린 항목에서 흐름을 따라 놓인 자손
@@ -82,6 +87,7 @@ pub(super) fn from_styles(
     let text_blocks = super::text_block_frames(layout);
     let layers = Layers::collect(document, root, styles, layout)?;
     let split = SplitParagraphs::collect(document, root, styles, layout);
+    let mut inline_outlines = InlineOutlines::collect(styles, layout);
     let mut steps = Vec::new();
     let mut pending = vec![Pending::Item(root)];
     let mut opacity_depth = 0;
@@ -98,6 +104,10 @@ pub(super) fn from_styles(
             }
             Pending::TextPart(paragraph, part) => {
                 steps.push(RootHtmlPaintStep::TextPart { paragraph, part });
+                continue;
+            }
+            Pending::Outline(node) => {
+                steps.push(RootHtmlPaintStep::Outline(node));
                 continue;
             }
             Pending::Item(item) => {
@@ -127,8 +137,16 @@ pub(super) fn from_styles(
             Pending::Flow(item) => item,
         };
         let mut contents = Vec::new();
-        let mut flow = vec![item];
-        while let Some(handle) = flow.pop() {
+        let mut outlines = Vec::new();
+        let mut flow = vec![Visit::Enter(item)];
+        while let Some(visit) = flow.pop() {
+            let handle = match visit {
+                Visit::Enter(handle) => handle,
+                Visit::Leave(node) => {
+                    inline_outlines.add(&mut outlines, node);
+                    continue;
+                }
+            };
             let id = handle.id();
             if handle != item
                 && let Some(boxes) = split.starting_at(id)
@@ -170,6 +188,9 @@ pub(super) fn from_styles(
                 steps.push(RootHtmlPaintStep::Box(id));
             }
             contents.push(Pending::Content(id));
+            if styles.get(&id).is_some_and(|style| style.outline.is_some()) {
+                flow.push(Visit::Leave(id));
+            }
             let children = painted_children(document, handle, display, layout);
             match display {
                 Some("flex" | "grid") => {
@@ -177,12 +198,20 @@ pub(super) fn from_styles(
                     let items = items.filter(|child| !layers.contains(child.id()));
                     contents.extend(items.map(Pending::Item));
                 }
-                _ => flow.extend(children.into_iter().rev()),
+                _ => flow.extend(children.into_iter().rev().map(Visit::Enter)),
             }
         }
+        contents.extend(outlines.into_iter().map(Pending::Outline));
         pending.extend(contents.into_iter().rev());
     }
     Ok(steps)
+}
+
+/// 흐름을 따라 놓인 자손을 차례로 찾는 단계입니다.
+enum Visit {
+    Enter(HostNodeHandle),
+    /// 자손을 모두 찾은, 아우트라인이 있는 요소
+    Leave(NodeId),
 }
 
 /// 요소의 `opacity`입니다. 이름 없는 상자에는 없습니다.

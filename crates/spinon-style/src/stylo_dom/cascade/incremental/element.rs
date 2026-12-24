@@ -362,6 +362,13 @@ pub(super) fn computed_element_output(
             }
             _ => Vec::new(),
         },
+        outline: match profile {
+            ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 if !layout_suppressed => {
+                let width = source_border_widths.get("outline-width").copied();
+                runtime_paint::computed_outline(computed, node_id, width, device_pixel_css_px)?
+            }
+            _ => None,
+        },
         corner_radii: (profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
             .then(|| runtime_paint::computed_corner_radii(computed))
             .flatten(),

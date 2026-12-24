@@ -13,6 +13,7 @@ pub enum RuntimeRenderError {
     InvalidBorderWidth,
     InvalidCornerRadius,
     InvalidBoxShadow,
+    InvalidOutline,
     InvalidPaintColor,
     InvalidScrollState,
     DuplicateScrollOwner(NodeId),
@@ -65,6 +66,8 @@ impl fmt::Display for RuntimeRenderError {
             }
             Self::InvalidBoxShadow => formatter
                 .write_str("그림자의 길이는 유한해야 하고 흐림 반지름은 0 이상이어야 합니다"),
+            Self::InvalidOutline => formatter
+                .write_str("아우트라인은 두르는 영역이 있고 거리가 유한하며 스크롤하지 않는 장면에만 둘 수 있습니다"),
             Self::InvalidPaintColor => {
                 formatter.write_str("runtime sRGB paint 채널과 alpha는 유한한 0..1 값이어야 합니다")
             }

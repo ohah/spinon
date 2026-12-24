@@ -56,7 +56,9 @@ impl RuntimeRenderSnapshot {
                         .then(|| self.boxes.iter().find(|b| b.node_id() == text.node_id()));
                     ((below, sequence), owner.flatten())
                 }
-                RuntimePaintCommand::BeginGroup { .. }
+                // 아우트라인은 입력을 받지 않는다.
+                RuntimePaintCommand::DrawOutline { .. }
+                | RuntimePaintCommand::BeginGroup { .. }
                 | RuntimePaintCommand::FillGroup { .. }
                 | RuntimePaintCommand::EndGroup => continue,
             };

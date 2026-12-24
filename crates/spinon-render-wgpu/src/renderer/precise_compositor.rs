@@ -196,8 +196,10 @@ impl PreciseCompositor {
                         active_groups.len(),
                     );
                 }
-                RuntimePaintCommand::DrawImage { .. } | RuntimePaintCommand::DrawText { .. } => {
-                    unreachable!("image and text scenes are excluded from the precise compositor")
+                RuntimePaintCommand::DrawImage { .. }
+                | RuntimePaintCommand::DrawText { .. }
+                | RuntimePaintCommand::DrawOutline { .. } => {
+                    unreachable!("이미지와 글자, 아우트라인이 있는 장면은 여기서 그리지 않는다")
                 }
                 RuntimePaintCommand::EndGroup => {
                     let Some(opacity) = active_groups.pop() else {
@@ -466,6 +468,7 @@ impl PreciseCompositor {
             || !draw.scene.images().is_empty()
             || !draw.scene.texts().is_empty()
             || draw.scene.has_box_shadows()
+            || !draw.scene.outlines().is_empty()
             || !needs_precise_composition(draw.scene)
         {
             return false;

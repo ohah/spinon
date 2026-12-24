@@ -1,6 +1,6 @@
 //! 지원하지 않는 속성을 초기값으로만 쓰는지 확인합니다.
 //!
-//! `font`와 `background` 같은 줄임 속성은 쓰지 않은 하위 속성까지 초기값으로 되돌립니다. `outline:none`처럼
+//! `font`와 `background` 같은 줄임 속성은 쓰지 않은 하위 속성까지 초기값으로 되돌립니다. `transition:none`처럼
 //! 기본 모양을 지우는 선언도 많습니다. 이런 선언은 화면을 바꾸지 않으므로 받습니다. `var()`를 넣은 값은
 //! 스타일을 계산해야 알 수 있어서, 계산한 값이 초기값과 다른 요소가 있을 때 거부합니다.
 
@@ -22,12 +22,9 @@ use crate::{
 };
 
 /// 짝이 되는 속성이 초기값이면 어떤 값이든 화면을 바꾸지 않는 속성입니다. 짝이 되는 속성은
-/// `outline-style`, `background-image`, `mask-image`, `transform`, `animation-name`과 `transition`의 두 시간입니다. 이
-/// 속성에 다른 값을 쓰면 그 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다.
+/// `background-image`, `mask-image`, `transform`, `animation-name`과 `transition`의 두 시간입니다. 이 속성에
+/// 다른 값을 쓰면 그 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다.
 const NO_EFFECT_ALONE: &[&str] = &[
-    "outline-color",
-    "outline-width",
-    "outline-offset",
     "background-attachment",
     "background-origin",
     "background-position-x",

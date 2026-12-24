@@ -44,6 +44,7 @@ impl Raster {
                 RuntimePaintCommand::DrawBox { index } => raster.draw_box(scene, index),
                 RuntimePaintCommand::DrawText { index } => raster.draw_text(scene, index),
                 RuntimePaintCommand::DrawImage { index } => raster.draw_image(scene, index),
+                RuntimePaintCommand::DrawOutline { index } => raster.draw_outline(scene, index),
                 RuntimePaintCommand::BeginGroup { opacity } => raster.groups.push(Group {
                     opacity: f64::from(opacity),
                     rows: Default::default(),
@@ -167,6 +168,14 @@ impl Raster {
         self.draw_shadows(scene, &item, outer, true);
         for RuntimePixelRect { edges, color } in border.pixel_rects(outer, self.scales()) {
             self.fill_inside(edges, color, clip, &mask);
+        }
+    }
+
+    fn draw_outline(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
+        let outline = &scene.outlines()[index];
+        let mask = scene.rounded_mask(outline.rounded_clip(), self.scales());
+        for RuntimePixelRect { edges, color } in outline.pixel_rects(self.scales()) {
+            self.fill_inside(edges, color, outline.clip_css_px(), &mask);
         }
     }
 

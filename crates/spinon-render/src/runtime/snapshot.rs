@@ -14,9 +14,10 @@ use super::scroll::{
     apply_scroll_state, scroll_offset_sum,
 };
 use super::{
-    CssClip, CssRect, CssSize, RuntimeBoxShadow, RuntimePageScaleTransform, RuntimePaintCommand,
-    RuntimeRenderBox, RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey,
-    RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedClip, RuntimeRoundedMask,
+    CssClip, CssRect, CssSize, RuntimeBoxShadow, RuntimeOutline, RuntimePageScaleTransform,
+    RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderError, RuntimeRenderImage,
+    RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedClip,
+    RuntimeRoundedMask,
 };
 impl RuntimeRenderSnapshot {
     pub fn new(
@@ -107,6 +108,7 @@ impl RuntimeRenderSnapshot {
             Vec::new(),
             texts,
             paint_commands,
+            Arc::from([]),
         )
     }
 
@@ -120,8 +122,10 @@ impl RuntimeRenderSnapshot {
         images: Vec<RuntimeRenderImage>,
         mut texts: Vec<RuntimeRenderText>,
         paint_commands: Vec<RuntimePaintCommand>,
+        outlines: Arc<[RuntimeOutline]>,
     ) -> Result<Self, RuntimeRenderError> {
-        validate_paint_commands(&paint_commands, base_boxes.len(), images.len(), texts.len())?;
+        let counts = [base_boxes.len(), images.len(), texts.len(), outlines.len()];
+        validate_paint_commands(&paint_commands, counts)?;
         let mut node_ids = BTreeMap::new();
         let mut hit_test_orders = BTreeSet::new();
         for (index, render_box) in base_boxes.iter().enumerate() {
@@ -192,6 +196,7 @@ impl RuntimeRenderSnapshot {
             page_background: None,
             rounded_clips: Arc::from([]),
             box_shadows: Arc::from([]),
+            outlines,
             page_scale_transform: None,
             boxes: boxes.into(),
             base_boxes,
@@ -244,6 +249,12 @@ impl RuntimeRenderSnapshot {
         });
         let mut snapshot = self.clone();
         snapshot.scroll_metadata = metadata.collect();
+        let outlines = self.outlines.iter().cloned();
+        let outlines = outlines.map(|outline| match is_hidden(&outline.node_id()) {
+            true => outline.with_clip(nothing, None),
+            false => outline,
+        });
+        snapshot.outlines = outlines.collect();
         snapshot.boxes = hide(&self.boxes);
         snapshot.base_boxes = hide(&self.base_boxes);
         snapshot
@@ -280,6 +291,7 @@ impl RuntimeRenderSnapshot {
             self.images.to_vec(),
             texts,
             paint_commands,
+            Arc::clone(&self.outlines),
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_background = self.page_background;
@@ -314,6 +326,7 @@ impl RuntimeRenderSnapshot {
             page_background: self.page_background,
             rounded_clips: Arc::clone(&self.rounded_clips),
             box_shadows: Arc::clone(&self.box_shadows),
+            outlines: Arc::clone(&self.outlines),
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
             base_boxes: Arc::clone(&self.base_boxes),
@@ -334,6 +347,7 @@ impl RuntimeRenderSnapshot {
             page_background: self.page_background,
             rounded_clips: Arc::clone(&self.rounded_clips),
             box_shadows: Arc::clone(&self.box_shadows),
+            outlines: Arc::clone(&self.outlines),
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
             base_boxes: Arc::clone(&self.base_boxes),
@@ -439,6 +453,25 @@ impl RuntimeRenderSnapshot {
         start..end
     }
 
+    /// 그리기 명령이 번호로 가리키는 아우트라인을 정합니다. 스크롤하는 장면에서는 함께 움직이지 않으므로 받지
+    /// 않습니다.
+    pub fn with_outlines(
+        mut self,
+        outlines: Vec<RuntimeOutline>,
+    ) -> Result<Self, RuntimeRenderError> {
+        let mut clips = outlines.iter().filter_map(RuntimeOutline::rounded_clip);
+        let is_scrolled = !self.scroll_containers.is_empty() && !outlines.is_empty();
+        if is_scrolled || !clips.all(|clip| self.rounded_clips.get(clip as usize).is_some()) {
+            return Err(RuntimeRenderError::InvalidOutline);
+        }
+        self.outlines = outlines.into();
+        Ok(self)
+    }
+
+    pub fn outlines(&self) -> &[RuntimeOutline] {
+        &self.outlines
+    }
+
     pub fn boxes(&self) -> &[RuntimeRenderBox] {
         &self.boxes
     }
@@ -488,6 +521,7 @@ impl RuntimeRenderSnapshot {
             self.images.to_vec(),
             self.texts.to_vec(),
             self.paint_commands.to_vec(),
+            Arc::clone(&self.outlines),
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_background = self.page_background;
@@ -557,6 +591,7 @@ impl RuntimeRenderSnapshot {
             self.images.to_vec(),
             self.texts.to_vec(),
             self.paint_commands.to_vec(),
+            Arc::clone(&self.outlines),
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page_background = self.page_background;
@@ -601,11 +636,10 @@ fn validate_images(
 
 fn validate_paint_commands(
     commands: &[RuntimePaintCommand],
-    box_count: usize,
-    image_count: usize,
-    text_count: usize,
+    [box_count, image_count, text_count, outline_count]: [usize; 4],
 ) -> Result<(), RuntimeRenderError> {
     let mut drawn_images = BTreeSet::new();
+    let mut drawn_outlines = BTreeSet::new();
     let mut next_box = 0_usize;
     let mut next_text = 0_usize;
     let mut group_depth = 0_usize;
@@ -649,6 +683,11 @@ fn validate_paint_commands(
                 next_text = next_text
                     .checked_add(1)
                     .ok_or(RuntimeRenderError::InvalidPaintCommands)?;
+            }
+            RuntimePaintCommand::DrawOutline { index } => {
+                if index >= outline_count || !drawn_outlines.insert(index) {
+                    return Err(RuntimeRenderError::InvalidPaintCommands);
+                }
             }
             RuntimePaintCommand::EndGroup => {
                 if group_depth == 0 {

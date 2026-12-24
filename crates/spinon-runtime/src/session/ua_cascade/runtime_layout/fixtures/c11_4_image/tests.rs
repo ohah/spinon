@@ -321,6 +321,7 @@ fn style(
         corner_radii: None,
         list_item: None,
         box_shadows: Vec::new(),
+        outline: None,
         layout_math_values: BTreeMap::new(),
         background_color: None,
         background_paint: None,

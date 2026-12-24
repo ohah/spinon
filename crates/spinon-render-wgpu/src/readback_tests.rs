@@ -9,8 +9,8 @@ use spinon_render::{
 };
 use spinon_render::{
     CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeBoxShadow,
-    RuntimeGlyphBitmap, RuntimePaint, RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderKey,
-    RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor, RuntimeTextRect,
+    RuntimeGlyphBitmap, RuntimeOutline, RuntimePaint, RuntimePaintCommand, RuntimeRenderBox,
+    RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor, RuntimeTextRect,
 };
 use std::sync::Arc;
 
@@ -908,4 +908,59 @@ fn wgpu_readback_draws_shadows_between_layers() {
         shades.insert(*pixel);
     }
     assert!(shades.len() > 500, "{}", shades.len());
+}
+
+/// 아우트라인은 명령의 차례에 그리므로 뒤에 놓인 상자 위에 보인다. 자른 범위 밖은 그리지 않고 묶음의 불투명도를 따른다.
+#[test]
+fn wgpu_readback_draws_outlines_above_later_boxes() {
+    let document = HostDocument::new().unwrap().snapshot();
+    let key = RuntimeRenderKey::new(
+        document.generation(),
+        document.document_revision(),
+        document.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    );
+    let item = |id: u64, frame: CssRect, [red, green, blue]: [u8; 3]| {
+        let paint = RuntimePaint::Opaque(OpaqueCssSrgb::new(red, green, blue));
+        RuntimeRenderBox::new(NodeId::new(id).unwrap(), frame, paint, id as u32 - 1)
+    };
+    let small = CssRect::new(5.0, 5.0, 10.0, 10.0).unwrap();
+    let wide = CssRect::new(15.0, 0.0, 20.0, 20.0).unwrap();
+    let red = RuntimeSrgbColor::new(1.0, 0.0, 0.0, 1.0).unwrap();
+    let side = RuntimeBorderSide::new(2.0, RuntimePaint::Color(red)).unwrap();
+    let outline = RuntimeOutline::new(NodeId::new(1).unwrap(), vec![small], side, 1.0).unwrap();
+    let clip = CssClip::unconstrained().with_y(CssAxisClip::new(0.0, 17.0).unwrap());
+    let scene = RuntimeRenderSnapshot::new(
+        key,
+        CssSize::new(40.0, 20.0).unwrap(),
+        vec![item(1, small, [0, 255, 0]), item(2, wide, [0, 0, 255])],
+    )
+    .unwrap()
+    .with_page_scale_transform(2.0, 1.0)
+    .unwrap()
+    .with_outlines(vec![outline.with_clip(clip, None)])
+    .unwrap();
+    let boxes = [
+        RuntimePaintCommand::DrawBox { index: 0 },
+        RuntimePaintCommand::DrawBox { index: 1 },
+    ];
+    let line = RuntimePaintCommand::DrawOutline { index: 0 };
+    let faded = [
+        RuntimePaintCommand::BeginGroup { opacity: 0.5 },
+        line,
+        RuntimePaintCommand::EndGroup,
+    ];
+    let points = [(6, 20), (34, 20), (20, 33), (20, 35), (31, 20), (20, 20)];
+    let samples = |commands: Vec<RuntimePaintCommand>| {
+        let scene = scene.with_texts_and_paint_commands(Vec::new(), commands);
+        readback_runtime_scene_samples(&scene.unwrap(), 80, 40, &points).unwrap()
+    };
+    let (red, blue) = ([255, 0, 0, 255], [0, 0, 255, 255]);
+    let (black, green) = ([0, 0, 0, 255], [0, 255, 0, 255]);
+    let solid = samples([&boxes[..], &[line]].concat());
+    assert_eq!(solid, [red, red, red, black, blue, green]);
+    let half = samples([&boxes[..], &faded].concat());
+    let dim = [128, 0, 0, 255];
+    assert_eq!(half, [dim, [128, 0, 128, 255], dim, black, blue, green]);
 }

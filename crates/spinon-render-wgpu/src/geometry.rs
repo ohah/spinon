@@ -1,7 +1,7 @@
 use bytemuck::{Pod, Zeroable};
 use spinon_render::{
-    CssAxisClip, CssClip, CssSize, RuntimePaint, RuntimeRenderSnapshot, RuntimeSrgbColor,
-    rounded_pixel_rects, snap_to_pixel,
+    CssAxisClip, CssClip, CssSize, RuntimePaint, RuntimeRenderSnapshot, RuntimeRoundedMask,
+    RuntimeSrgbColor, rounded_pixel_rects, snap_to_pixel,
 };
 use std::ops::Range;
 
@@ -20,6 +20,7 @@ pub(crate) struct Vertex {
 pub(crate) struct ColoredGeometry {
     pub(crate) vertices: Vec<Vertex>,
     ranges: Vec<BoxRanges>,
+    outlines: Vec<Range<u32>>,
 }
 
 /// 상자 하나의 정점입니다. 테두리의 조각끼리는 겹치지 않고 배경 위에 놓입니다.
@@ -33,6 +34,7 @@ impl ColoredGeometry {
         Self {
             vertices: Vec::new(),
             ranges: Vec::new(),
+            outlines: Vec::new(),
         }
     }
 
@@ -41,6 +43,10 @@ impl ColoredGeometry {
         self.ranges.get(index).map_or([0..0, 0..0], |ranges| {
             [ranges.background.clone(), ranges.border.clone()]
         })
+    }
+
+    pub(crate) fn outline(&self, index: usize) -> Range<u32> {
+        self.outlines.get(index).cloned().unwrap_or(0..0)
     }
 }
 
@@ -221,6 +227,7 @@ pub(crate) fn build_colored_geometry(
     let mut geometry = ColoredGeometry {
         vertices: Vec::new(),
         ranges: Vec::new(),
+        outlines: Vec::new(),
     };
     geometry
         .vertices
@@ -231,6 +238,7 @@ pub(crate) fn build_colored_geometry(
         .try_reserve(scene.boxes().len())
         .map_err(|_| "WGPU geometry draw 범위를 할당하지 못했습니다".to_owned())?;
 
+    let scale = <[f64; 2]>::from(mapping.surface_px_per_css());
     let surface = [0, 0, width.cast_signed(), height.cast_signed()];
     let end = |vertices: &[Vertex]| {
         u32::try_from(vertices.len()).map_err(|_| "WGPU 정점 index가 범위를 넘었습니다".to_owned())
@@ -247,24 +255,17 @@ pub(crate) fn build_colored_geometry(
         let clip = intersection(mapping.snap_clip(render_box.clip_css_px()), surface);
         let background = render_box.paint().color();
         let (border, radii) = (render_box.border(), render_box.corner_radii());
-        let scale = <[f64; 2]>::from(mapping.surface_px_per_css());
         let mask = scene.rounded_mask(render_box.rounded_clip(), scale);
         let append = |vertices: &mut Vec<Vertex>, rect: [i32; 4], color: RuntimeSrgbColor| {
             let rect = intersection(rect, clip);
-            if mask.is_empty() {
-                append_colored_rect(vertices, rect, color, [width, height], color_encoding);
-                return;
-            }
-            for piece in mask.split(rect) {
-                let color = faded(color, piece.coverage);
-                append_colored_rect(
-                    vertices,
-                    piece.edges,
-                    color,
-                    [width, height],
-                    color_encoding,
-                );
-            }
+            append_masked_rect(
+                vertices,
+                rect,
+                color,
+                &mask,
+                [width, height],
+                color_encoding,
+            );
         };
         // 화면 밖의 상자는 테두리와 둥근 모서리를 나누지 않는다.
         let is_visible = !is_empty(intersection(outer, clip));
@@ -289,7 +290,42 @@ pub(crate) fn build_colored_geometry(
             border: border_start..end(&geometry.vertices)?,
         });
     }
+    for outline in scene.outlines() {
+        let first = end(&geometry.vertices)?;
+        let clip = intersection(mapping.snap_clip(outline.clip_css_px()), surface);
+        let mask = scene.rounded_mask(outline.rounded_clip(), scale);
+        for rect in outline.pixel_rects(scale) {
+            append_masked_rect(
+                &mut geometry.vertices,
+                intersection(rect.edges, clip),
+                rect.color,
+                &mask,
+                [width, height],
+                color_encoding,
+            );
+        }
+        geometry.outlines.push(first..end(&geometry.vertices)?);
+    }
     Ok(geometry)
+}
+
+/// 둥근 영역 안에 있는 부분만 더합니다.
+fn append_masked_rect(
+    vertices: &mut Vec<Vertex>,
+    rect: [i32; 4],
+    color: RuntimeSrgbColor,
+    mask: &RuntimeRoundedMask,
+    size: [u32; 2],
+    color_encoding: ColorEncoding,
+) {
+    if mask.is_empty() {
+        append_colored_rect(vertices, rect, color, size, color_encoding);
+        return;
+    }
+    for piece in mask.split(rect) {
+        let color = faded(color, piece.coverage);
+        append_colored_rect(vertices, piece.edges, color, size, color_encoding);
+    }
 }
 
 /// 덮인 넓이만큼 비치게 한 색입니다.

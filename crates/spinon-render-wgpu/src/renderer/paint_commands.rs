@@ -191,7 +191,8 @@ impl OpacityGroupRenderer {
                 }
                 RuntimePaintCommand::DrawBox { .. }
                 | RuntimePaintCommand::DrawImage { .. }
-                | RuntimePaintCommand::DrawText { .. } => {
+                | RuntimePaintCommand::DrawText { .. }
+                | RuntimePaintCommand::DrawOutline { .. } => {
                     let destination = active_groups
                         .len()
                         .checked_sub(1)
@@ -326,7 +327,8 @@ fn maximum_group_depth(commands: &[RuntimePaintCommand]) -> usize {
             RuntimePaintCommand::FillGroup { .. }
             | RuntimePaintCommand::DrawBox { .. }
             | RuntimePaintCommand::DrawImage { .. }
-            | RuntimePaintCommand::DrawText { .. } => {}
+            | RuntimePaintCommand::DrawText { .. }
+            | RuntimePaintCommand::DrawOutline { .. } => {}
         }
     }
     maximum
@@ -360,11 +362,7 @@ fn draw_command<'pass>(
             // 안쪽 그림자는 테두리의 안쪽만 덮으므로 테두리보다 나중에 그려도 된다.
             draw_shadows(pass, false);
             for range in resources.geometry.layers_for_box(index) {
-                if !range.is_empty() {
-                    pass.set_pipeline(resources.color_pipeline);
-                    pass.set_vertex_buffer(0, resources.vertex_buffer.slice(..));
-                    pass.draw(range, 0..1);
-                }
+                draw_colored(pass, resources, range);
             }
             draw_shadows(pass, true);
             0
@@ -380,9 +378,25 @@ fn draw_command<'pass>(
                 .draw_text(pass, resources.prepared_glyphs, index);
             0
         }
+        RuntimePaintCommand::DrawOutline { index } => {
+            draw_colored(pass, resources, resources.geometry.outline(index));
+            0
+        }
         RuntimePaintCommand::BeginGroup { .. }
         | RuntimePaintCommand::FillGroup { .. }
         | RuntimePaintCommand::EndGroup => 0,
+    }
+}
+
+fn draw_colored<'pass>(
+    pass: &mut wgpu::RenderPass<'pass>,
+    resources: &'pass BoxDrawResources<'pass>,
+    range: std::ops::Range<u32>,
+) {
+    if !range.is_empty() {
+        pass.set_pipeline(resources.color_pipeline);
+        pass.set_vertex_buffer(0, resources.vertex_buffer.slice(..));
+        pass.draw(range, 0..1);
     }
 }
 

@@ -88,6 +88,8 @@ mod logical_properties;
 mod nested;
 #[path = "flex_tests/opacity.rs"]
 mod opacity;
+#[path = "flex_tests/outlines.rs"]
+mod outlines;
 #[path = "flex_tests/overflow_clip.rs"]
 mod overflow_clip;
 #[path = "flex_tests/overflow_size.rs"]

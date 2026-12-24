@@ -1,6 +1,7 @@
 use spinon_core::{NodeId, StyleRevision};
 use style::properties::{ComputedValues, LonghandId};
 use style::values::specified::border::BorderStyle;
+use style::values::specified::outline::OutlineStyle;
 use style_traits::ToCss;
 
 use crate::{
@@ -11,6 +12,7 @@ use crate::{
 use super::{
     ComputedStyleProfile, CssCascadeError, CssPageColorSchemes, CssViewport, StyloDocumentView,
     compute_cascade,
+    incremental::used_width,
     runtime_layout::{
         RUNTIME_FLEX_LAYOUT_AUTHOR_PROPERTIES, RUNTIME_FLEX_LAYOUT_PROPERTIES,
         runtime_flex_wrap_properties,
@@ -105,6 +107,11 @@ pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "border-end-end-radius",
     "border-end-start-radius",
     "box-shadow",
+    "outline",
+    "outline-color",
+    "outline-offset",
+    "outline-style",
+    "outline-width",
     "list-style",
     "list-style-type",
     "list-style-position",
@@ -1031,18 +1038,60 @@ pub(super) fn computed_root_html_border_paint(
         node,
         border,
         OpaqueCssSrgb::displayed_paint_from_absolute_color,
-        |style| match style {
-            BorderStyle::Solid => Some(ComputedBorderStyle::Solid),
-            BorderStyle::Double => Some(ComputedBorderStyle::Double),
-            BorderStyle::Groove => Some(ComputedBorderStyle::Groove),
-            BorderStyle::Ridge => Some(ComputedBorderStyle::Ridge),
-            BorderStyle::Inset => Some(ComputedBorderStyle::Inset),
-            BorderStyle::Outset => Some(ComputedBorderStyle::Outset),
-            BorderStyle::Dashed => Some(ComputedBorderStyle::Dashed),
-            BorderStyle::Dotted => Some(ComputedBorderStyle::Dotted),
-            BorderStyle::None | BorderStyle::Hidden => None,
-        },
+        root_html_border_style,
     )
+}
+
+fn root_html_border_style(style: BorderStyle) -> Option<ComputedBorderStyle> {
+    match style {
+        BorderStyle::Solid => Some(ComputedBorderStyle::Solid),
+        BorderStyle::Double => Some(ComputedBorderStyle::Double),
+        BorderStyle::Groove => Some(ComputedBorderStyle::Groove),
+        BorderStyle::Ridge => Some(ComputedBorderStyle::Ridge),
+        BorderStyle::Inset => Some(ComputedBorderStyle::Inset),
+        BorderStyle::Outset => Some(ComputedBorderStyle::Outset),
+        BorderStyle::Dashed => Some(ComputedBorderStyle::Dashed),
+        BorderStyle::Dotted => Some(ComputedBorderStyle::Dotted),
+        BorderStyle::None | BorderStyle::Hidden => None,
+    }
+}
+
+/// 기본 HTML 요소의 아우트라인입니다. 선이 없으면 `None`입니다. `auto`의 모양은 운영체제마다 달라서 받지
+/// 않습니다. `source_width`는 Stylo가 픽셀에 맞추기 전의 너비입니다.
+pub(super) fn computed_outline(
+    computed: &ComputedValues,
+    node: NodeId,
+    source_width: Option<f32>,
+    device_pixel_css_px: f64,
+) -> Result<Option<crate::ComputedOutline>, CssCascadeError> {
+    let style = match computed.clone_outline_style() {
+        OutlineStyle::Auto => {
+            return Err(CssCascadeError::UnsupportedComputedProperty {
+                node,
+                property: "outline-style",
+                value: "auto".to_owned(),
+            });
+        }
+        OutlineStyle::BorderStyle(style) => root_html_border_style(style),
+    };
+    let width = source_width.unwrap_or_else(|| computed.clone_outline_width().0.to_f32_px());
+    let width = used_width(width, style.is_none(), device_pixel_css_px);
+    let Some(style) = style.filter(|_| width > 0.0) else {
+        return Ok(None);
+    };
+    let offset = computed.clone_outline_offset().to_f32_px();
+    let color = computed.resolve_color(&computed.clone_outline_color());
+    let color = OpaqueCssSrgb::displayed_paint_from_absolute_color(color);
+    Ok(Some(crate::ComputedOutline {
+        width,
+        offset: used_width(offset.abs(), false, device_pixel_css_px).copysign(offset),
+        color: color.map_err(|reason| CssCascadeError::UnsupportedComputedCssColor {
+            node,
+            property: "outline-color",
+            reason: reason.to_owned(),
+        })?,
+        style,
+    }))
 }
 
 fn computed_border_paint(

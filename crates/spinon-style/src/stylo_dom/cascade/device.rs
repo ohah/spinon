@@ -29,6 +29,7 @@ pub(crate) enum StyloPreferenceGuard {
 }
 
 /// Stylo가 Servo 빌드에서 막아 둔 속성을 읽게 합니다. 지원하지 않는 속성은 읽은 뒤에 거부해야 합니다.
+/// `outline-offset`은 Stylo가 기기의 픽셀에 맞추지 않은 값으로 읽습니다.
 pub(crate) struct UnimplementedPreferenceGuard {
     _guard: RwLockWriteGuard<'static, ()>,
 }
@@ -39,6 +40,7 @@ impl UnimplementedPreferenceGuard {
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         stylo_static_prefs::set_pref!("layout.unimplemented", true);
+        stylo_static_prefs::set_pref!("layout.css.outline-offset.snapping", 0);
         Self { _guard: guard }
     }
 }
@@ -46,6 +48,7 @@ impl UnimplementedPreferenceGuard {
 impl Drop for UnimplementedPreferenceGuard {
     fn drop(&mut self) {
         stylo_static_prefs::set_pref!("layout.unimplemented", false);
+        stylo_static_prefs::set_pref!("layout.css.outline-offset.snapping", 1);
     }
 }
 

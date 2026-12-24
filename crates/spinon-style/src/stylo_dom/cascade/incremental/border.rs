@@ -45,7 +45,12 @@ pub(crate) fn computed_layout_border(
     }
 }
 
-fn used_width(computed_width_css_px: f32, style_is_none_or_hidden: bool, step_css_px: f64) -> f32 {
+/// 보이는 테두리나 아우트라인의 너비를 기기의 픽셀에 맞춥니다.
+pub(crate) fn used_width(
+    computed_width_css_px: f32,
+    style_is_none_or_hidden: bool,
+    step_css_px: f64,
+) -> f32 {
     if !computed_width_css_px.is_finite() || computed_width_css_px < 0.0 {
         // 손상된 typed value를 style gate나 floor가 0/1px으로 숨기지 않게 둡니다.
         // Layout DTO 검증이 node·side 오류로 전체 계산을 거부합니다.

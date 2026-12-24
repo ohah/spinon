@@ -28,7 +28,7 @@ pub(super) fn recovered_border_widths(
     let mut declarations = Vec::new();
     let mut raw_width_candidates = HashMap::<(&'static str, bool), Vec<String>>::new();
     for (name, value) in inline_declarations(source) {
-        if !name.starts_with("border") {
+        if !name.starts_with("border") && !name.starts_with("outline") {
             continue;
         }
         let mut budget = 256;
@@ -162,7 +162,11 @@ fn raw_width_value_for_declaration(
 
     if matches!(
         name,
-        "border-top-width" | "border-right-width" | "border-bottom-width" | "border-left-width"
+        "border-top-width"
+            | "border-right-width"
+            | "border-bottom-width"
+            | "border-left-width"
+            | "outline-width"
     ) {
         return (components.len() == 1
             && is_border_width_component(&components[0], base_url, quirks_mode))
@@ -171,7 +175,7 @@ fn raw_width_value_for_declaration(
 
     if matches!(
         name,
-        "border" | "border-top" | "border-right" | "border-bottom" | "border-left"
+        "border" | "border-top" | "border-right" | "border-bottom" | "border-left" | "outline"
     ) {
         return components
             .into_iter()

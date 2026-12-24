@@ -1,6 +1,6 @@
 use spinon_render::{
     CssRect, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimeBoxShadow,
-    RuntimeCornerRadii, RuntimePaint,
+    RuntimeCornerRadii, RuntimeOutline, RuntimePaint,
 };
 use spinon_style::{ComputedBorderStyle, ComputedElementStyle, ComputedStyleProfile};
 
@@ -59,6 +59,42 @@ pub(super) fn box_shadows(
     Ok(shadows)
 }
 
+/// 요소를 두르는 아우트라인입니다. `areas`는 두르는 영역이고, 여러 개이면 합친 모양의 바깥을 두릅니다.
+pub fn root_html_outline(
+    style: &ComputedElementStyle,
+    areas: Vec<CssRect>,
+) -> Result<Option<RuntimeOutline>, StyleRenderError> {
+    let Some(outline) = style.outline else {
+        return Ok(None);
+    };
+    let paint = computed_paint_to_runtime(outline.color)?;
+    if paint.color().is_none() {
+        return Ok(None);
+    }
+    let radii = match areas.as_slice() {
+        [area] => corner_radii(style, *area)?,
+        _ => {
+            let is_plain = matches!(
+                outline.style,
+                ComputedBorderStyle::Solid | ComputedBorderStyle::Double
+            );
+            if !is_plain || style.corner_radii.is_some() {
+                return Err(StyleRenderError::UnsupportedComputedValue {
+                    node: style.node_id,
+                    property: "outline",
+                    value: "여러 줄에 걸치거나 상자를 품은 요소의 둥근 선이나 점선, 입체 선"
+                        .to_owned(),
+                });
+            }
+            RuntimeCornerRadii::NONE
+        }
+    };
+    let side = RuntimeBorderSide::new(outline.width, paint)?;
+    let side = side.with_style(runtime_border_style(outline.style));
+    let outline = RuntimeOutline::new(style.node_id, areas, side, outline.offset)?;
+    Ok(Some(outline.with_corner_radii(radii)))
+}
+
 /// 기본 HTML의 인라인 요소에 그릴 배경과 테두리입니다.
 pub fn root_html_inline_paint(
     style: &ComputedElementStyle,
@@ -90,16 +126,7 @@ fn runtime_border(style: &ComputedElementStyle) -> Result<RuntimeBorder, StyleRe
     let widths = style.layout_border;
     let side = |width, color, style| -> Result<RuntimeBorderSide, StyleRenderError> {
         let side = RuntimeBorderSide::new(width, computed_paint_to_runtime(color)?)?;
-        Ok(side.with_style(match style {
-            ComputedBorderStyle::Solid => RuntimeBorderStyle::Solid,
-            ComputedBorderStyle::Double => RuntimeBorderStyle::Double,
-            ComputedBorderStyle::Groove => RuntimeBorderStyle::Groove,
-            ComputedBorderStyle::Ridge => RuntimeBorderStyle::Ridge,
-            ComputedBorderStyle::Inset => RuntimeBorderStyle::Inset,
-            ComputedBorderStyle::Outset => RuntimeBorderStyle::Outset,
-            ComputedBorderStyle::Dashed => RuntimeBorderStyle::Dashed,
-            ComputedBorderStyle::Dotted => RuntimeBorderStyle::Dotted,
-        }))
+        Ok(side.with_style(runtime_border_style(style)))
     };
     let [top, right, bottom, left] = paint.styles;
     Ok(RuntimeBorder::new(
@@ -108,4 +135,17 @@ fn runtime_border(style: &ComputedElementStyle) -> Result<RuntimeBorder, StyleRe
         side(widths.bottom, paint.bottom, bottom)?,
         side(widths.left, paint.left, left)?,
     ))
+}
+
+fn runtime_border_style(style: ComputedBorderStyle) -> RuntimeBorderStyle {
+    match style {
+        ComputedBorderStyle::Solid => RuntimeBorderStyle::Solid,
+        ComputedBorderStyle::Double => RuntimeBorderStyle::Double,
+        ComputedBorderStyle::Groove => RuntimeBorderStyle::Groove,
+        ComputedBorderStyle::Ridge => RuntimeBorderStyle::Ridge,
+        ComputedBorderStyle::Inset => RuntimeBorderStyle::Inset,
+        ComputedBorderStyle::Outset => RuntimeBorderStyle::Outset,
+        ComputedBorderStyle::Dashed => RuntimeBorderStyle::Dashed,
+        ComputedBorderStyle::Dotted => RuntimeBorderStyle::Dotted,
+    }
 }

@@ -808,6 +808,23 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 
 [그림자 253개](evidence/root-html-box-shadow/README.md)의 픽셀을 Chrome과 비교하고 남은 차이를 정리했다.
 
+### 요소를 두르는 선
+
+`outline`으로 고른 항목을 두른다. 테두리와 달리 자리를 차지하지 않아서 켜고 꺼도 화면이 움직이지 않는다.
+
+```html
+<article style="border-radius:12px; outline:3px solid #244878; outline-offset:3px">고른 요금제</article>
+<p>가족과 함께 쓰면 <b style="outline:2px solid #c9507a">매달 2,000원을</b> 돌려받습니다.</p>
+```
+
+- 모양과 색은 테두리와 똑같이 쓴다. `outline-offset`은 상자에서 선까지의 거리이고, 음수이면 상자의 안쪽에 그린다. 둥근 상자는 둥글게 두른다.
+- 선은 같은 층의 글과 이미지보다 위에 놓인다. `position`이나 `z-index`로 층을 이룬 요소는 선을 덮는다.
+- 자신의 `overflow:hidden`은 선을 자르지 않고 조상의 것은 자른다. 입력은 받지 않는다.
+- 여러 줄에 걸친 인라인 요소는 합친 모양의 바깥을 두른다. 이때는 `solid`와 `double`만 쓸 수 있고 `border-radius`를 함께 쓸 수 없다. 다른 모양은 `unsupported_root_html_default_render_outline`으로 보고한다.
+- `auto`는 운영체제마다 모양이 달라서 받지 않는다. `unsupported_computed_value`로 보고한다.
+
+[카드 697가지](evidence/root-html-outline/README.md)의 픽셀을 Chrome과 비교했다.
+
 ### 색
 
 배경과 글자, 테두리, 밑줄에 CSS Color 4의 색을 쓴다. 반투명한 색은 먼저 그린 색 위에 섞는다.

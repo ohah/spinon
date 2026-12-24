@@ -27,7 +27,7 @@ const PADDINGS: [&str; 4] = [
 
 /// 줄에서 자신의 상자를 만드는 인라인 요소를 찾습니다.
 ///
-/// Chrome은 배경이나 테두리, 여백이 있는 요소와, 이미지나 `inline-block`을 바로 담은 요소, 바깥 여백이나
+/// Chrome은 배경이나 테두리, 아우트라인, 여백이 있는 요소와, 이미지나 `inline-block`을 바로 담은 요소, 바깥 여백이나
 /// `vertical-align`이 있거나 글꼴의 크기가 다른 요소를 바로 담은 요소만 상자를 만듭니다. 나머지는 글자만
 /// 줄에 놓습니다.
 pub(super) fn boxed_inlines(
@@ -53,7 +53,8 @@ pub(super) fn boxed_inlines(
         let is_painted = paint.is_some_and(|paint| {
             paint.background.color().is_some() || paint.border != RuntimeBorder::none()
         });
-        if has_margin || is_painted || is_inline && has_edge(style, PADDINGS)? {
+        let is_outlined = is_inline && style.outline.is_some();
+        if has_margin || is_painted || is_outlined || is_inline && has_edge(style, PADDINGS)? {
             boxed.insert(*node);
         }
         let Some(HostParent::Node(parent)) = snapshot.parent(handles[node]) else {

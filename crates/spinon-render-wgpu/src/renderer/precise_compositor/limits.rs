@@ -16,7 +16,8 @@ pub(super) fn maximum_group_depth(commands: &[RuntimePaintCommand]) -> usize {
             RuntimePaintCommand::FillGroup { .. }
             | RuntimePaintCommand::DrawBox { .. }
             | RuntimePaintCommand::DrawImage { .. }
-            | RuntimePaintCommand::DrawText { .. } => {}
+            | RuntimePaintCommand::DrawText { .. }
+            | RuntimePaintCommand::DrawOutline { .. } => {}
         }
     }
     maximum

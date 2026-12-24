@@ -11,6 +11,7 @@ mod border;
 mod dashes;
 mod error;
 mod image;
+mod outline;
 mod paint;
 mod presented_frame_registry;
 mod rounded;
@@ -32,6 +33,7 @@ pub use image::{
     RuntimeImageObjectFit, RuntimeImageObjectPosition, RuntimeImageObjectStyle,
     RuntimeImageSampling, RuntimeRenderImage,
 };
+pub use outline::RuntimeOutline;
 pub use paint::{RuntimePaint, RuntimeSrgbColor};
 pub use presented_frame_registry::{
     RuntimeConfirmedFrame, RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry,
@@ -421,6 +423,7 @@ pub struct RuntimeRenderSnapshot {
     page_background: Option<[u8; 4]>,
     rounded_clips: Arc<[RuntimeRoundedClip]>,
     box_shadows: Arc<[RuntimeBoxShadow]>,
+    outlines: Arc<[RuntimeOutline]>,
     viewport_css_px: CssSize,
     page_scale_transform: Option<RuntimePageScaleTransform>,
     boxes: Arc<[RuntimeRenderBox]>,
@@ -452,6 +455,9 @@ pub enum RuntimePaintCommand {
         index: usize,
     },
     DrawText {
+        index: usize,
+    },
+    DrawOutline {
         index: usize,
     },
     EndGroup,

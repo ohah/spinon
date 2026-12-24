@@ -61,6 +61,12 @@ pub(super) fn attach(
         .enumerate()
         .map(|(index, image)| (image.node_id(), index))
         .collect();
+    let outlines: BTreeMap<NodeId, usize> = scene
+        .outlines()
+        .iter()
+        .enumerate()
+        .map(|(index, outline)| (outline.node_id(), index))
+        .collect();
     let mut ordered = Vec::with_capacity(texts.len());
     let mut commands = Vec::with_capacity(boxes.len() + images.len() + texts.len());
     for step in steps {
@@ -93,6 +99,12 @@ pub(super) fn attach(
                     ordered.push(text);
                 }
             }
+            // 색이 투명하거나 숨긴 요소의 선은 장면에 없다.
+            RootHtmlPaintStep::Outline(node) => commands.extend(
+                outlines
+                    .get(&node)
+                    .map(|&index| RuntimePaintCommand::DrawOutline { index }),
+            ),
             RootHtmlPaintStep::BeginGroup { opacity } => {
                 commands.push(RuntimePaintCommand::BeginGroup { opacity });
             }

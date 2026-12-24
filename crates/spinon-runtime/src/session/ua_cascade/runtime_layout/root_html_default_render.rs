@@ -30,6 +30,8 @@ mod images;
 mod inline_paint;
 #[path = "root_html_default_render/markers.rs"]
 mod markers;
+#[path = "root_html_default_render/outlines.rs"]
+mod outlines;
 #[path = "root_html_default_render/style.rs"]
 mod style;
 #[path = "root_html_default_render/text_overflow.rs"]
@@ -62,6 +64,8 @@ pub(super) struct Input {
     isolated: BTreeSet<NodeId>,
     /// 줄에서 자신의 상자를 만드는 인라인 요소. 글자를 세로로 픽셀에 맞추는 기준이 된다.
     boxed_inlines: BTreeSet<NodeId>,
+    /// 아우트라인을 그릴 인라인 요소
+    outlined_inlines: BTreeSet<NodeId>,
     pub(super) engine: TextLayoutEngine,
     style_colors: StyleColors,
     marker_sources: BTreeMap<NodeId, markers::Source>,
@@ -176,6 +180,7 @@ pub(super) fn prepare(
     let mut style_colors = BTreeMap::new();
     let mut isolated = BTreeSet::new();
     let mut line_endings = BTreeMap::new();
+    let mut outlined_inlines = BTreeSet::new();
     for style in styles.elements.iter() {
         if !visible_elements.contains(&style.node_id) {
             continue;
@@ -198,6 +203,9 @@ pub(super) fn prepare(
         );
         if style.is_atomic_inline || is_out_of_flow {
             isolated.insert(style.node_id);
+        }
+        if outlines::is_outlined_inline(style)? {
+            outlined_inlines.insert(style.node_id);
         }
         // 백분율은 상자의 `line-height`에서 잰다. `normal`의 높이는 글꼴이 정한다.
         let is_relative = matches!(
@@ -295,6 +303,7 @@ pub(super) fn prepare(
         decorations,
         isolated,
         boxed_inlines,
+        outlined_inlines,
         engine,
         marker_sources,
         markers: BTreeMap::new(),
@@ -427,6 +436,7 @@ pub(super) fn attach(
     let mut decoration_engine = (!input.decorations.is_empty()).then(|| input.engine.clone());
     let mut texts = BTreeMap::new();
     let mut hidden_boxes = BTreeSet::new();
+    let mut outline_areas = outlines::Areas::default();
     let scale = f64::from(input.device_scale_factor);
     for mut paragraph in paragraphs {
         // 문단의 원점은 렌더러가 글자를 놓는 픽셀에 맞춘다. 그 차이를 더해 원래 자리를 지킨다.
@@ -531,6 +541,13 @@ pub(super) fn attach(
                 }
             }
         }
+        outline_areas.collect(
+            element,
+            &raster_input,
+            [0, 1].map(|axis| paragraph.origin[axis] + paragraph.offset[axis]),
+            &input.outlined_inlines,
+            &output.layout.frames,
+        )?;
         let glyphs = glyphs.into_iter().zip(colors).zip(places);
         let glyphs = glyphs.filter(|(_, place)| !hidden_glyphs.contains(place));
         let glyphs = glyphs.map(Some);
@@ -590,6 +607,15 @@ pub(super) fn attach(
     if let Some(images) = &input.images {
         scene = images.attach(snapshot, output, scene)?;
     }
+    let mut outlines = scene.outlines().to_vec();
+    outlines.extend(outline_areas.into_outlines(output, &clips)?);
+    scene = scene.with_outlines(outlines).map_err(|error| {
+        layout_failure(
+            "root_html_default_render_outline_failed",
+            None,
+            Some(error.to_string()),
+        )
+    })?;
     let markers = markers::render(snapshot, input, &output.layout, &clips, expected_key)?;
     let contents = root_html_contents::Contents {
         markers,

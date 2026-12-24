@@ -10,7 +10,7 @@ use spinon_style::{
 };
 
 mod border;
-pub use border::root_html_inline_paint;
+pub use border::{root_html_inline_paint, root_html_outline};
 mod flow;
 mod overflow;
 mod paint_steps;
@@ -115,6 +115,7 @@ pub fn build_runtime_render_snapshot(
     let page_owner = page_background.and_then(|background| background.owner);
     let mut boxes = Vec::with_capacity(order.paint_nodes.len());
     let mut shadows = Vec::new();
+    let mut outlines = Vec::new();
     for node_id in order.paint_nodes {
         let frame = text_block_frames
             .get(&node_id)
@@ -163,6 +164,7 @@ pub fn build_runtime_render_snapshot(
             // 소유 상자를 남겨 글자의 그리기 순서와 overflow 잘림을 보존한다.
             || ((frame.width == 0.0 || frame.height == 0.0)
                 && style.box_shadows.is_empty()
+                && style.outline.is_none()
                 && style.list_item.is_none()
                 && !owns_text)
         {
@@ -200,6 +202,10 @@ pub fn build_runtime_render_snapshot(
         let first = shadow_index(shadows.len())?;
         shadows.extend(border::box_shadows(style)?);
         boxes.push(render_box.with_shadows(first..shadow_index(shadows.len())?));
+        if let Some(outline) = root_html_outline(style, vec![frame_css_px])? {
+            let rounded_clip = clips.rounded_boxes(node_id);
+            outlines.push(outline.with_clip(clips.boxes(node_id), rounded_clip));
+        }
     }
 
     let current_source = current.revision.source();
@@ -225,7 +231,8 @@ pub fn build_runtime_render_snapshot(
     .with_intrinsic_size_revision(current.revision.intrinsic_size());
     let mut snapshot = RuntimeRenderSnapshot::new(key, viewport_css_px, boxes)?
         .with_rounded_clips(clips.into_rounded())?
-        .with_box_shadows(shadows)?;
+        .with_box_shadows(shadows)?
+        .with_outlines(outlines)?;
     if let Some(background) = page_background {
         snapshot = snapshot.with_page_background(background.color_rgba);
     }

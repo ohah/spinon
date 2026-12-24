@@ -15,7 +15,7 @@ pub use adapter::{
 pub use error::StyleRenderError;
 pub use runtime::{
     RootHtmlOverflowClips, RootHtmlPaintStep, build_runtime_render_snapshot,
-    build_runtime_render_snapshot_with_scroll_requests, root_html_inline_paint,
+    build_runtime_render_snapshot_with_scroll_requests, root_html_inline_paint, root_html_outline,
     root_html_paint_steps,
 };
 #[cfg(feature = "c13-1-overflow-clip-worker-test")]

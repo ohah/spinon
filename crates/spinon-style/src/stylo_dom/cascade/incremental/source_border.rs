@@ -91,7 +91,7 @@ pub(super) fn winning_border_width_sources(
     output
 }
 
-/// 선언이 정하는 테두리 너비의 물리 속성 이름입니다. 논리 속성은 글의 방향에 따라 바뀝니다.
+/// 선언이 정하는 테두리나 아우트라인 너비의 물리 속성 이름입니다. 논리 속성은 글의 방향에 따라 바뀝니다.
 fn border_width_property(
     declaration: &PropertyDeclaration,
     writing_mode: WritingMode,
@@ -104,6 +104,7 @@ fn border_width_property(
         LonghandId::BorderRightWidth => Some("border-right-width"),
         LonghandId::BorderBottomWidth => Some("border-bottom-width"),
         LonghandId::BorderLeftWidth => Some("border-left-width"),
+        LonghandId::OutlineWidth => Some("outline-width"),
         _ => None,
     }
 }
