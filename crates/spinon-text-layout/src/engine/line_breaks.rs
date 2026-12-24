@@ -4,13 +4,14 @@
 //! 나머지에는 더 새로운 UAX #14를 쓰므로 `/`나 따옴표, 단위 기호 옆에서 결과가 다릅니다.
 //! `word-break`도 기본 규칙에서 일부 자리를 빼거나 더하는 방식이라 여기에서 처리합니다.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use icu_properties::props::{EastAsianWidth, EnumeratedProperty, GeneralCategory, LineBreak};
+use icu_segmenter::{LineSegmenter, options::LineBreakOptions};
 use parley::{CHROMIUM_LINE_BREAK_OVERRIDE, LineBreakContext};
 
-use crate::{LineBreakMode, WordBreakMode};
+use crate::{BOX_CHARACTER, LineBreakMode, WordBreakMode};
 
 /// 줄을 나눌 자리를 쓰는 곳입니다.
 #[derive(Clone, Copy, PartialEq)]
@@ -21,10 +22,21 @@ pub(super) enum BreakPurpose {
     Widths,
 }
 
+/// 문단의 글자 가운데 규칙이 다른 것의 위치입니다.
+#[derive(Default)]
+pub(super) struct SpecialCharacters {
+    /// 상자를 나타내는 글자
+    pub(super) boxes: BTreeSet<usize>,
+    /// 글이 없는 요소를 나타내는 공백
+    pub(super) empties: BTreeSet<usize>,
+    /// `empties` 가운데 바로 앞에서 시작한 요소의 안에 있어서 뒤의 글자와 이어진 것
+    pub(super) leading: BTreeSet<usize>,
+}
+
 /// `text`에서 이어진 두 글자 사이를 나눌지 정하는 함수를 만듭니다. `None`이면 Parley를 따릅니다.
-/// `boxes`는 상자를 나타내는 글자가 시작하는 위치입니다. Chrome은 이미지나 `inline-block`의 양옆에서
-/// 문장 부호나 줄바꿈 없는 공백이 있어도 줄을 나눕니다. 다만 너비를 잴 때는 상자 앞의 여는 괄호나
-/// 따옴표, 줄바꿈 없는 공백을 상자와 떼지 않습니다.
+/// Chrome은 이미지나 `inline-block`의 양옆에서 문장 부호나 줄바꿈 없는 공백이 있어도 줄을 나눕니다. 다만
+/// 너비를 잴 때는 상자 앞의 여는 괄호나 따옴표, 줄바꿈 없는 공백을 상자와 떼지 않습니다. 글이 없는 요소는
+/// 없는 것으로 보고 앞뒤의 글자로 정하며, 나눌 수 있으면 요소 뒤에서 나눕니다.
 ///
 /// Parley는 강제 줄바꿈이 든 쌍만 빼고 앞에서부터 차례로 이 함수를 부릅니다. 뒤에 오는 글자까지
 /// 보고 정하는 규칙이 있어서 지금 어느 쌍을 보는지 셉니다.
@@ -32,41 +44,150 @@ pub(super) fn chrome_line_breaks(
     text: &str,
     word_break: WordBreakMode,
     line_break: LineBreakMode,
-    boxes: &BTreeSet<usize>,
+    special: &SpecialCharacters,
     purpose: BreakPurpose,
 ) -> impl Fn(LineBreakContext) -> Option<bool> + Send + Sync + use<> {
-    let chars: Vec<char> = text.chars().collect();
-    let boxes: Vec<bool> = if boxes.is_empty() {
-        Vec::new()
-    } else {
-        let starts = text.char_indices().map(|(start, _)| start);
-        starts.map(|start| boxes.contains(&start)).collect()
+    let starts: Vec<usize> = text.char_indices().map(|(start, _)| start).collect();
+    let flags = |places: &BTreeSet<usize>| -> Vec<bool> {
+        starts.iter().map(|start| places.contains(start)).collect()
     };
+    let rules = Rules {
+        chars: text.chars().collect(),
+        boxes: flags(&special.boxes),
+        word_break,
+        line_break,
+        purpose,
+    };
+    let (empties, leading) = (flags(&special.empties), flags(&special.leading));
+    let gaps = empty_gaps(&rules.chars, &empties, &leading, purpose);
     let next = AtomicUsize::new(0);
     move |context| {
         let start = next.load(Ordering::Relaxed);
-        let mut pairs = chars[start..].windows(2);
+        let mut pairs = rules.chars[start..].windows(2);
         let pair = [context.before, context.after];
         let index = start + pairs.position(|candidate| candidate == pair)?;
         next.store(index + 1, Ordering::Relaxed);
-        let is_box = |index: usize| boxes.get(index) == Some(&true);
-        if is_box(index + 1) && purpose == BreakPurpose::Widths && joins_next(context.before) {
+        match gaps.get(&index) {
+            // 상자 뒤에서는 요소가 공백으로 이어져도 요소의 앞에서 나눌 수 있다.
+            Some(gap) => Some(
+                index + 1 == gap.splits[0] && gap.follows_box(&rules.boxes)
+                    || gap.splits.contains(&(index + 1)) && rules.may_split(context, gap),
+            ),
+            None => rules.between(context, index, index + 1),
+        }
+    }
+}
+
+/// 글이 없는 요소가 사이에 있는 두 글자입니다.
+#[derive(Clone, Copy)]
+struct EmptyGap {
+    left: Option<usize>,
+    right: Option<usize>,
+    /// 나눌 수 있으면 이 글자들의 앞에서 나눈다.
+    splits: [usize; 2],
+}
+
+impl EmptyGap {
+    /// 상자 바로 뒤에서 시작해 다음 글자까지 이어지는 요소가 있는지 여부입니다.
+    fn follows_box(&self, boxes: &[bool]) -> bool {
+        self.splits[0] < self.splits[1] && self.left.is_some_and(|left| boxes[left])
+    }
+}
+
+/// 글이 없는 요소와 이어진 글자 쌍마다, 요소를 빼고 앞뒤에 있는 글자를 찾습니다.
+fn empty_gaps(
+    chars: &[char],
+    empties: &[bool],
+    leading: &[bool],
+    purpose: BreakPurpose,
+) -> BTreeMap<usize, EmptyGap> {
+    let mut result = BTreeMap::new();
+    let mut index = 0;
+    while index < empties.len() {
+        let start = index;
+        while index < empties.len() && empties[index] {
+            index += 1;
+        }
+        if start == index {
+            index += 1;
+            continue;
+        }
+        let end = index;
+        // 너비를 잴 때는 요소가 언제나 앞의 글에 남는다.
+        let mut inside = (start..end).filter(|_| purpose == BreakPurpose::Lines);
+        let first = inside.find(|&index| leading[index]);
+        // 공백이나 상자 뒤에서는 그것이 줄 밖으로 나갔는지에 따라 나누는 자리가 달라진다.
+        let left = start.checked_sub(1).map(|left| chars[left]);
+        let after_space = matches!(left, Some(' ' | '\t' | BOX_CHARACTER));
+        let gap = EmptyGap {
+            left: start.checked_sub(1),
+            right: (end < empties.len()).then_some(end),
+            splits: [
+                first.unwrap_or(end),
+                if after_space {
+                    end
+                } else {
+                    first.unwrap_or(end)
+                },
+            ],
+        };
+        result.extend((start.saturating_sub(1)..end).map(|index| (index, gap)));
+    }
+    result
+}
+
+struct Rules {
+    chars: Vec<char>,
+    boxes: Vec<bool>,
+    word_break: WordBreakMode,
+    line_break: LineBreakMode,
+    purpose: BreakPurpose,
+}
+
+impl Rules {
+    /// `left`와 `right`번째 글자가 이어져 있을 때 그 사이를 나눌지 정합니다.
+    fn between(&self, context: LineBreakContext, left: usize, right: usize) -> Option<bool> {
+        let pair = [self.chars[left], self.chars[right]];
+        let [before, after] = pair;
+        if self.boxes[right] && self.purpose == BreakPurpose::Widths && joins_next(before) {
             return Some(false);
         }
-        if (is_box(index) || is_box(index + 1)) && !context.after.is_ascii_whitespace() {
+        if (self.boxes[left] || self.boxes[right]) && !after.is_ascii_whitespace() {
             return Some(true);
         }
         let allowed = CHROMIUM_LINE_BREAK_OVERRIDE(context).or_else(|| {
-            let next = chars.get(index + 2).copied();
-            unicode_rule(&chars[..index], pair, next, line_break)
+            let next = self.chars.get(right + 1).copied();
+            unicode_rule(&self.chars[..left], pair, next, self.line_break)
         });
-        match word_break {
+        match self.word_break {
             WordBreakMode::KeepAll if pair.iter().all(|value| value.is_alphanumeric()) => {
                 Some(false)
             }
-            WordBreakMode::BreakAll => break_all_rule(&chars[..index], pair).or(allowed),
+            WordBreakMode::BreakAll => break_all_rule(&self.chars[..left], pair).or(allowed),
             _ => allowed,
         }
+    }
+
+    fn may_split(&self, mut context: LineBreakContext, gap: &EmptyGap) -> bool {
+        let (Some(left), Some(right)) = (gap.left, gap.right) else {
+            return false;
+        };
+        let [before, after] = [self.chars[left], self.chars[right]];
+        if before == '\n' || after.is_ascii_whitespace() {
+            return false;
+        }
+        if matches!(before, ' ' | '\t') {
+            return true;
+        }
+        context.before_before = left.checked_sub(1).map(|index| self.chars[index]);
+        context.before = before;
+        context.after = after;
+        self.between(context, left, right).unwrap_or_else(|| {
+            let text = String::from_iter([before, after]);
+            let segmenter = LineSegmenter::new_for_non_complex_scripts(LineBreakOptions::default());
+            let mut breaks = segmenter.segment_str(&text);
+            breaks.any(|index| index == before.len_utf8())
+        })
     }
 }
 

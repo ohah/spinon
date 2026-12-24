@@ -9,7 +9,8 @@ use spinon_core::NodeId;
 
 use super::{TextLayoutEngine, inline_boxes::InlineRange, run_styles};
 use crate::{
-    InlineRunStyle, ParagraphInput, TextLayoutError, VerticalAlign, normalize::NormalizedText,
+    InlineEdges, InlineRunStyle, ParagraphInput, TextLayoutError, VerticalAlign,
+    normalize::NormalizedText,
 };
 
 /// 기준선의 위와 아래로 차지하는 높이입니다.
@@ -107,8 +108,9 @@ struct Member {
     extent: Extent,
     line_height: f32,
     font: ElementFont,
-    /// 배경이나 여백이 있어 줄에서 자기 상자를 만드는 요소인지 여부
-    is_boxed: bool,
+    /// 배경이나 여백이 있어 줄에서 자기 상자를 만드는 요소가, 줄의 끝을 정할 때 차지하는 크기. Chrome은
+    /// 글꼴의 높이에 위아래 테두리를 더한 뒤 줄 높이에 맞춘다.
+    boxed: Option<Extent>,
     /// 끝나는 글자의 위치와 깊이. 먼저 끝나는 것부터 놓는다.
     end: usize,
     depth: usize,
@@ -202,7 +204,7 @@ impl TextLayoutEngine {
             return Ok(None);
         }
         let mut fonts = Vec::<(InlineRunStyle, parley::FontMetrics)>::new();
-        let mut member = |style: InlineRunStyle, node, parent, end, depth| {
+        let mut member = |style: InlineRunStyle, node, parent, end, depth, border: InlineEdges| {
             let known = fonts.iter().find(|(other, _)| *other == style);
             let font = match known {
                 Some((_, font)) => *font,
@@ -233,15 +235,22 @@ impl TextLayoutEngine {
                     // x의 높이가 적혀 있지 않은 글꼴에서는 브라우저처럼 어림한다.
                     x_height: font.x_height.unwrap_or(text.ascent * 0.56),
                 },
-                is_boxed: input.vertical_aligns.boxed.contains(&node),
+                boxed: input.vertical_aligns.boxed.contains(&node).then(|| {
+                    let bordered = Extent {
+                        ascent: text.ascent + border.top,
+                        descent: text.descent + border.bottom,
+                    };
+                    bordered.with_leading(line_height)
+                }),
                 end,
                 depth,
             };
             fonts.push((style, font));
             Ok::<_, TextLayoutError>(member)
         };
+        let no_border = InlineEdges::default();
         let base = run_styles::owner_run_style(input, &[]);
-        let mut members = vec![member(base, input.node, 0, usize::MAX, 0)?];
+        let mut members = vec![member(base, input.node, 0, usize::MAX, 0, no_border)?];
         let mut indices = BTreeMap::from([(input.node, 0)]);
         for range in ranges {
             let owners = range.owners();
@@ -251,7 +260,15 @@ impl TextLayoutEngine {
                 .map_or(0, |outer| indices[&owners[outer]]);
             let style = run_styles::owner_run_style(input, owners);
             indices.insert(range.node, members.len());
-            members.push(member(style, range.node, parent, range.text.end, depth)?);
+            let border = range.style.border;
+            members.push(member(
+                style,
+                range.node,
+                parent,
+                range.text.end,
+                depth,
+                border,
+            )?);
         }
         for source in &normalized.sources {
             let Some(size) = input.boxes.get(&source.node) else {
@@ -263,7 +280,7 @@ impl TextLayoutEngine {
             let style = input.inline_run_styles.get(&source.node).cloned();
             let style = style.unwrap_or_else(|| run_styles::owner_run_style(input, owners));
             let end = source.paragraph_utf8.end;
-            let own = member(style, source.node, parent, end, usize::MAX)?;
+            let own = member(style, source.node, parent, end, usize::MAX, no_border)?;
             indices.insert(source.node, members.len());
             members.push(Member {
                 extent: Extent {
@@ -309,8 +326,7 @@ impl AlignedParagraph {
             let extent = item.extent;
             let font = &self.members[own.parent].font;
             let distance = item.align.distance_below(font, extent, own.line_height);
-            let is_boxed = own.is_boxed && !item.is_empty;
-            boxed.close(place, parent, is_boxed.then_some(own.extent));
+            boxed.close(place, parent, own.boxed.filter(|_| !item.is_empty));
             boxed.lower(place, distance);
             items[place].lowered = distance;
             items[parent].extent = items[parent].extent.union(extent.lowered(distance));
@@ -354,7 +370,7 @@ impl AlignedParagraph {
             // Chrome은 접힌 공백만 남기고 다음 줄로 이어지는 요소를 이 줄에서는 옮기지 않는다. 자기 상자를
             // 만드는 요소는 옮긴다.
             let is_empty = content.elements.get(&own.node) == Some(&false);
-            let stays = own.end > content.end && !own.is_boxed && is_empty;
+            let stays = own.end > content.end && own.boxed.is_none() && is_empty;
             items.push(Item {
                 member,
                 align: if stays {
@@ -380,7 +396,7 @@ impl AlignedParagraph {
 
 /// 자기 상자를 만드는 요소 가운데 이미 끝난 것입니다.
 struct BoxedElements {
-    /// 끝난 순서로 놓은 요소의 줄 높이가 지금 놓인 자리에서 차지하는 크기
+    /// 끝난 순서로 놓은 요소의 `Member::boxed`를 지금 놓인 자리로 옮긴 것
     extents: Vec<Extent>,
     /// 항목마다 그 안에서 끝난 요소가 `extents`에서 차지하는 범위
     inside: Vec<Option<Range<usize>>>,

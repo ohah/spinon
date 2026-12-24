@@ -20,6 +20,8 @@ mod container_size;
 mod dashed_borders;
 #[path = "flex_tests/device_scales.rs"]
 mod device_scales;
+#[path = "flex_tests/empty_inlines.rs"]
+mod empty_inlines;
 #[path = "flex_tests/grid.rs"]
 mod grid;
 #[path = "flex_tests/grid_auto_width.rs"]

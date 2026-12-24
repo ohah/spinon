@@ -44,4 +44,4 @@
 
 macOS의 Chrome은 Helvetica, Times, Courier의 ascent를 15% 키운다. Spinon은 글꼴의 값을 그대로 쓰므로 iOS에서 이 글꼴의 배경 높이와 `line-height:normal`이 다를 수 있다.
 
-백분율 여백, `border-radius`, `box-decoration-break`, 글자가 없는 요소의 여백과 테두리는 지원하지 않는다. 실기기와 하드웨어 GPU, 모바일 화면의 실제 터치 입력은 이번 범위에 포함하지 않았다.
+백분율 여백과 `border-radius`, `box-decoration-break`는 지원하지 않는다. 글자가 없는 요소는 [따로 비교했다](../root-html-empty-inline/README.md). 실기기와 하드웨어 GPU, 모바일 화면의 실제 터치 입력은 이번 범위에 포함하지 않았다.

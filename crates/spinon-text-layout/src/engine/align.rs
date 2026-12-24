@@ -1,4 +1,7 @@
-use std::{collections::BTreeMap, ops::Range};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    ops::Range,
+};
 
 use parley::layout::Line;
 
@@ -10,11 +13,13 @@ use super::{inline_boxes::InlineRange, run_styles::EMPTY_BOX_ADVANCE};
 pub(super) const EPSILON: f32 = 1.0e-3;
 
 /// 줄을 정렬하는 데 필요한 문단의 값입니다.
-pub(super) struct Alignment {
+pub(super) struct Alignment<'a> {
     pub(super) align: TextAlignMode,
     pub(super) white_space: WhiteSpaceMode,
     pub(super) rtl: bool,
     pub(super) available_width: f32,
+    /// 글이 없는 요소를 나타내는 공백의 위치
+    pub(super) empties: &'a BTreeSet<usize>,
 }
 
 /// 정렬한 줄에서 글자와 인라인 상자가 놓이는 자리입니다.
@@ -29,6 +34,8 @@ pub(super) struct PlacedLine {
     clusters: BTreeMap<usize, PlacedCluster>,
     /// 인라인 요소가 이 줄에서 차지하는 자리입니다. 그리는 순서로 놓습니다.
     pub(super) boxes: Vec<PlacedBox>,
+    /// 왼쪽부터 놓은 글자의 시작 위치
+    pub(super) order: Vec<usize>,
 }
 
 /// 인라인 요소가 한 줄에서 이어서 차지하는 자리입니다.
@@ -56,6 +63,9 @@ pub(super) struct PlacedCluster {
 }
 
 struct Cluster {
+    is_rtl: bool,
+    /// 너비가 없는 요소와 글자의 자리가 같을 때, 왼쪽에 놓는 순서
+    rank: u8,
     text: Range<usize>,
     x: f32,
     width: f32,
@@ -67,7 +77,7 @@ impl PlacedLine {
     pub(super) fn new<B: parley::style::Brush>(
         line: &Line<'_, B>,
         text: &str,
-        paragraph: &Alignment,
+        paragraph: &Alignment<'_>,
         soft_wrapped: bool,
         visible_advance: f32,
         ranges: &[InlineRange],
@@ -76,7 +86,8 @@ impl PlacedLine {
         let rtl = paragraph.rtl;
         let left = metrics.offset + if rtl { metrics.hanging_advance } else { 0.0 };
         let mut clusters = clusters(line)?;
-        clusters.sort_by(|a, b| a.x.total_cmp(&b.x));
+        place_empties(&mut clusters, paragraph.empties);
+        clusters.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.rank.cmp(&b.rank)));
 
         let end = hanging_start(line, text, paragraph.white_space, soft_wrapped);
         let trailing = |cluster: &Cluster| cluster.text.start >= end;
@@ -115,13 +126,19 @@ impl PlacedLine {
         let mut gaps: Vec<_> = visible
             .windows(2)
             .filter_map(|pair| {
+                if paragraph.empties.contains(&pair[0].text.start) {
+                    return None;
+                }
                 let side = stretched_side(text, &pair[0].text, &pair[1].text)?;
                 Some((pair[0].x + pair[0].width, side))
             })
             .collect();
         if rtl {
             // 줄 끝에 남긴 공백도 넓힌다. 공백으로 시작하는 줄은 넓힐 곳을 하나 줄인다.
-            let is_space = |start| matches!(first_char(text, start), Some(' ' | '\u{a0}'));
+            let is_space = |start| {
+                let character = first_char(text, start);
+                matches!(character, Some(' ' | '\u{a0}')) && !paragraph.empties.contains(&start)
+            };
             if let Some(last) = visible.last().filter(|last| is_space(last.text.start)) {
                 gaps.push((last.x + last.width, Side::After(last.text.start)));
             }
@@ -166,7 +183,8 @@ impl PlacedLine {
                 visible_x + visible_width + outside
             };
             hanging_x.insert(cluster.text.start, x);
-            outside += cluster.width;
+            // 접힌 공백은 자리를 차지하지 않는다.
+            outside += if collapses { 0.0 } else { cluster.width };
         }
 
         let mut line = Self {
@@ -176,6 +194,7 @@ impl PlacedLine {
             moves,
             clusters: BTreeMap::new(),
             boxes: Vec::new(),
+            order: Vec::new(),
         };
         line.clusters = clusters
             .iter()
@@ -195,6 +214,7 @@ impl PlacedLine {
             })
             .collect();
         line.boxes = edges.place(&clusters, &line.clusters, ranges);
+        line.order = edges.order;
         Some(line)
     }
 
@@ -495,6 +515,44 @@ fn start_edge(range: &InlineRange, rtl: bool) -> f32 {
     }
 }
 
+/// 글이 없는 요소를 바로 뒤에 오는 글자의 앞에 놓습니다. Chrome은 방향이 다른 글이 섞인 줄에서 요소를 뒤의
+/// 글자와 같은 방향으로 봅니다.
+fn place_empties(clusters: &mut [Cluster], empties: &BTreeSet<usize>) {
+    if empties.is_empty() {
+        return;
+    }
+    clusters.sort_by_key(|cluster| cluster.text.start);
+    let mut next = None;
+    let mut first = clusters.len();
+    for index in (0..clusters.len()).rev() {
+        if !empties.contains(&clusters[index].text.start) {
+            let Cluster {
+                is_rtl, x, width, ..
+            } = clusters[index];
+            next = Some((is_rtl, if is_rtl { x + width } else { x }));
+            first = index;
+            continue;
+        }
+        // 줄의 끝에 있는 요소는 글자의 바깥쪽에, 나머지는 바로 뒤의 글자 쪽에 놓는다.
+        let is_rtl = match next {
+            Some((is_rtl, x)) => {
+                clusters[index].x = x;
+                clusters[index].rank = if is_rtl { 1 } else { 2 };
+                is_rtl
+            }
+            None => {
+                let is_rtl = clusters[index].is_rtl;
+                clusters[index].rank = if is_rtl { 0 } else { 4 };
+                is_rtl
+            }
+        };
+        // 오른쪽에서 왼쪽으로 놓는 글자의 앞은 오른쪽이다. 이어진 요소도 뒤의 것부터 왼쪽에 놓는다.
+        if is_rtl {
+            clusters[index..first].rotate_left(1);
+        }
+    }
+}
+
 fn clusters<B: parley::style::Brush>(line: &Line<'_, B>) -> Option<Vec<Cluster>> {
     let mut clusters = Vec::new();
     for run in line.runs() {
@@ -506,6 +564,8 @@ fn clusters<B: parley::style::Brush>(line: &Line<'_, B>) -> Option<Vec<Cluster>>
             };
             let width = cluster.advance();
             clusters.push(Cluster {
+                is_rtl: run.is_rtl(),
+                rank: 3,
                 text: cluster.text_range(),
                 x: start,
                 width,

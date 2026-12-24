@@ -20,6 +20,7 @@ mod inline_boxes;
 mod intrinsic;
 mod letter_spacing;
 mod line_breaks;
+mod line_marks;
 mod raster;
 mod run_styles;
 mod vertical_align;
@@ -77,6 +78,8 @@ impl TextLayoutEngine {
             vertical_align: parley::VerticalAlign::BASELINE,
         };
         let boundary = inline_boxes::InlineBoundary {
+            mark: None,
+            is_space: false,
             owners: vec![marker_node],
             width: marker.width,
             text_index: index,
@@ -89,6 +92,7 @@ impl TextLayoutEngine {
             strut: (0.0, 0.0),
             after_break: false,
             placed: None,
+            empty_element: None,
             kind: InlineBoxKind::InFlow,
         };
         self.layout_paragraph_with_inline_items(input, available_width, vec![(marker, boundary)])
@@ -152,6 +156,12 @@ impl TextLayoutEngine {
         let line_break_width = line_break_width.max(0.0) + 1.0 / 64.0;
         let break_width = match input.style.white_space {
             crate::WhiteSpaceMode::PreWithTabSize(_) => None,
+            // 줄을 나누지 않는 문단에서는 여백이 넘쳐도 요소를 옮기지 않는다.
+            crate::WhiteSpaceMode::NoWrap | crate::WhiteSpaceMode::Pre
+                if !inline_boundaries.is_empty() =>
+            {
+                None
+            }
             _ => Some(line_break_width),
         };
         let owner_metrics = self.owner_metrics(input, &inline_ranges);
@@ -199,6 +209,7 @@ impl TextLayoutEngine {
             white_space: input.style.white_space,
             rtl: layout.is_rtl(),
             available_width,
+            empties: &normalized.empties,
         };
         let trailing_empty_line = trailing_empty_line_height(&layout, &normalized.text);
         let layout_height = layout.height() - trailing_empty_line.unwrap_or(0.0);
@@ -216,6 +227,17 @@ impl TextLayoutEngine {
             .iter()
             .filter(|source| input.boxes.contains_key(&source.node))
             .map(|source| (source.paragraph_utf8.start, source.node))
+            .collect();
+        // 글이 없는 요소의 자리와 그 요소
+        let empty_owners: BTreeMap<_, _> = normalized
+            .sources
+            .iter()
+            .filter(|source| normalized.empties.contains(&source.paragraph_utf8.start))
+            .filter(|source| !source.paragraph_utf8.is_empty())
+            .filter_map(|source| {
+                let owner = source.inline_ancestors.last()?;
+                Some((source.paragraph_utf8.start, *owner))
+            })
             .collect();
         let mut text_fragments = Vec::new();
         let line_count = layout.lines().len() - usize::from(trailing_empty_line.is_some());
@@ -287,7 +309,12 @@ impl TextLayoutEngine {
                 });
                 let is_visible = |item: &align::PlacedBox| {
                     let mut clusters = item.clusters.iter();
-                    clusters.any(|start| placed.cluster(*start).is_some_and(|it| !it.collapsed))
+                    // 글이 없는 요소는 자기를 감싼 요소에게만 내용이다.
+                    let node = inline_ranges[item.range].node;
+                    clusters.any(|start| match empty_owners.get(start) {
+                        Some(owner) => *owner != node,
+                        None => placed.cluster(*start).is_some_and(|it| !it.collapsed),
+                    })
                 };
                 let mut on_line = BTreeMap::new();
                 for item in elements {
@@ -346,15 +373,21 @@ impl TextLayoutEngine {
                 separate_leading_spaces(input.style.white_space, &normalized, text_start);
             let first_run = runs.len();
             let first_box = placed_boxes.len();
+            let is_placeholder = |start: usize| {
+                box_nodes.contains_key(&start) || normalized.empties.contains(&start)
+            };
             let mut cursor = glyphs::RunCursor::default();
             for item in line.items() {
                 match item {
                     PositionedLayoutItem::GlyphRun(glyph_run)
-                        if box_nodes.contains_key(&glyph_run.run().text_range().start) =>
+                        if is_placeholder(glyph_run.run().text_range().start) =>
                     {
                         let run = glyph_run.run();
                         for cluster in run.visual_clusters() {
                             let text_range = cluster.text_range();
+                            if normalized.empties.contains(&text_range.start) {
+                                continue;
+                            }
                             let node = box_nodes.get(&text_range.start).copied();
                             let place = placed.cluster(text_range.start);
                             let (Some(node), Some(place), Some(x)) =
@@ -584,6 +617,45 @@ impl TextLayoutEngine {
                 }
             }
             let line_runs = &runs[first_run..];
+            // 이 글자보다 먼저 그리는 상자의 개수
+            let boxes_before = |glyph: (usize, usize)| {
+                let mut boxes = placed_boxes[first_box..].iter();
+                let after = boxes.position(|placed| placed.next_glyph > glyph);
+                after.map_or(placed_boxes.len(), |index| first_box + index)
+            };
+            // 글이 없는 요소는 바로 오른쪽에 놓인 글자나 상자보다 먼저 그린다.
+            let mut empty_places = BTreeMap::new();
+            let mut next = ((runs.len(), 0), placed_boxes.len());
+            let has_empty = normalized
+                .empties
+                .range(text_start..text_end)
+                .next()
+                .is_some();
+            for start in placed.order.iter().rev().filter(|_| has_empty) {
+                if normalized.empties.contains(start) {
+                    empty_places.insert(*start, next);
+                    continue;
+                }
+                // 접힌 공백은 그리지 않는다. 방향이 섞인 줄에서는 순번이 자리와 다르다.
+                if placed.cluster(*start).is_some_and(|it| it.collapsed) {
+                    continue;
+                }
+                let mut boxes = placed_boxes[first_box..].iter();
+                if let Some(index) = boxes.position(|placed| placed.text_range.start == *start) {
+                    let index = first_box + index;
+                    next = (placed_boxes[index].next_glyph, index);
+                    continue;
+                }
+                let glyph = line_runs.iter().enumerate().find_map(|(index, run)| {
+                    let mut glyphs = run.glyphs.iter();
+                    let glyph =
+                        glyphs.position(|glyph| glyph.cluster_text_range.start == *start)?;
+                    Some((first_run + index, glyph))
+                });
+                if let Some(glyph) = glyph {
+                    next = (glyph, boxes_before(glyph));
+                }
+            }
             for item in placed.boxes {
                 let range = &inline_ranges[item.range];
                 let (ascent, descent) = owner_metrics[item.range];
@@ -593,20 +665,29 @@ impl TextLayoutEngine {
                 let rect = TextRect {
                     x: item.left,
                     y: top,
-                    width: item.right - item.left,
+                    // 안에 든 요소의 음수 여백이 크면 너비가 0보다 작아진다. Chrome은 0으로 본다.
+                    width: (item.right - item.left).max(0.0),
                     height: bottom - top,
                 };
                 add_fragment(&mut fragments, input.node, range.node, line_index, rect)?;
+                // 안에 든 글자와 상자, 글이 없는 요소 가운데 가장 먼저 그리는 것의 앞에 그린다.
                 let is_inside = |start: usize| item.clusters.contains(&start);
                 let starts_box = |glyph: &TextGlyph| is_inside(glyph.cluster_text_range.start);
-                let first_glyph = line_runs.iter().enumerate().find_map(|(index, run)| {
+                let glyph = line_runs.iter().enumerate().find_map(|(index, run)| {
                     let glyph = run.glyphs.iter().position(starts_box)?;
-                    Some((first_run + index, glyph))
+                    let place = (first_run + index, glyph);
+                    Some((place, boxes_before(place)))
                 });
-                let first_glyph = first_glyph.unwrap_or((runs.len(), 0));
-                let placed_boxes_before = placed_boxes[first_box..].iter().position(|placed| {
-                    is_inside(placed.text_range.start) || placed.next_glyph > first_glyph
-                });
+                let boxes = placed_boxes.iter().enumerate().skip(first_box);
+                let mut boxes = boxes.filter(|(_, placed)| is_inside(placed.text_range.start));
+                let placed_box = boxes
+                    .next()
+                    .map(|(index, placed)| (placed.next_glyph, index));
+                let empties = item.clusters.iter();
+                let empties = empties.filter_map(|start| empty_places.get(start).copied());
+                let first = empties.chain(glyph).chain(placed_box).min();
+                let (first_glyph, placed_boxes_before) =
+                    first.unwrap_or(((runs.len(), 0), placed_boxes.len()));
                 inline_boxes.push(InlineBoxFragment {
                     node: range.node,
                     line_index,
@@ -615,8 +696,7 @@ impl TextLayoutEngine {
                     has_left_edge: item.has_left_edge,
                     has_right_edge: item.has_right_edge,
                     first_glyph,
-                    placed_boxes_before: placed_boxes_before
-                        .map_or(placed_boxes.len(), |index| first_box + index),
+                    placed_boxes_before,
                 });
             }
         }

@@ -2,10 +2,11 @@ use std::ops::Range;
 
 use parley::{
     InlineBox, TreeBuilder,
-    style::{FontWeight, LineHeight, StyleProperty},
+    style::{FontWeight, LineHeight, StyleProperty, WhiteSpaceCollapse},
 };
 use spinon_core::NodeId;
 
+use super::line_breaks::BreakPurpose;
 use crate::{InlineRunStyle, ParagraphInput, VerticalAlign};
 
 /// Parley는 줄의 처음에서 너비가 0인 글자 뒤를 줄을 나눌 자리로 보지 않습니다. Chrome은 빈 상자 뒤에서도
@@ -79,7 +80,10 @@ pub(super) fn push_content(
     input: &ParagraphInput,
     normalized: &crate::normalize::NormalizedText,
     mut boxes: Vec<InlineBox>,
+    purpose: BreakPurpose,
 ) {
+    let splits = (purpose == BreakPurpose::Lines).then(|| normalized.splitting_empties());
+    let splits = splits.unwrap_or_default();
     boxes.sort_by_key(|item| item.index);
     let mut boxes = boxes.into_iter().peekable();
     let mut cursor = 0;
@@ -118,14 +122,25 @@ pub(super) fn push_content(
             }
             open.push((ancestors[depth], pushed));
         }
-        let size = input.boxes.get(&source.node);
+        let is_empty = normalized.empties.contains(&source.paragraph_utf8.start);
+        let size = input.boxes.get(&source.node).map(box_advance);
+        let size = size.or(is_empty.then_some(0.0));
         if let Some(size) = size {
-            // 글 사이의 상자는 글자 사이의 간격으로 너비만 차지한다. 높이는 줄을 나눌 때 더한다.
+            // 글 사이의 상자는 글자 사이의 간격으로 너비만 차지한다. 높이는 줄을 나눌 때 더한다. 글이 없는 요소는
+            // 너비도 없다.
             builder.push_style_modification_span(&[
                 StyleProperty::FontSize(0.0),
-                StyleProperty::LetterSpacing(box_advance(size)),
+                StyleProperty::LetterSpacing(size),
                 StyleProperty::WordSpacing(0.0),
                 StyleProperty::LineHeight(LineHeight::Absolute(0.0)),
+                // 앞뒤의 공백과 합치지 않는다. 앞에서 줄을 나눌 수 있는 것은 줄 밖에 매달리지도 않는다.
+                StyleProperty::WhiteSpaceCollapse(
+                    if splits.contains(&source.paragraph_utf8.start) {
+                        WhiteSpaceCollapse::BreakSpaces
+                    } else {
+                        WhiteSpaceCollapse::Preserve
+                    },
+                ),
             ]);
         }
         while cursor < end {

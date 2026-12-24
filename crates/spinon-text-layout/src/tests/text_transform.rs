@@ -65,7 +65,11 @@ fn words_are_transformed_like_chrome() {
         let input = transformed(case);
         let normalized = normalize(&input).unwrap();
         let expected = case["text"].as_str().unwrap();
-        if normalized.text.trim() != expected.trim() {
+        // 접힌 공백만 든 요소는 글이 없는 요소로 남는다. 글자만 비교한다.
+        let text = normalized.text.char_indices();
+        let text = text.filter(|(start, _)| !normalized.empties.contains(start));
+        let text: String = text.map(|(_, character)| character).collect();
+        if text.trim() != expected.trim() {
             errors.push(format!(
                 "{}\n  Chrome {expected}\n  Spinon {}",
                 case["html"], normalized.text

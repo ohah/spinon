@@ -29,6 +29,19 @@ impl InlineBoxStyle {
             && self.margin_right == 0.0
     }
 
+    /// 가로로 여백과 테두리가 없습니다.
+    pub(crate) fn is_flat(self) -> bool {
+        self.is_flat_on_left() && self.is_flat_on_right()
+    }
+
+    pub(crate) fn is_flat_on_left(self) -> bool {
+        self.margin_left == 0.0 && self.border.left == 0.0 && self.padding.left == 0.0
+    }
+
+    pub(crate) fn is_flat_on_right(self) -> bool {
+        self.margin_right == 0.0 && self.border.right == 0.0 && self.padding.right == 0.0
+    }
+
     pub(crate) fn is_valid(self) -> bool {
         [
             self.border.top,
@@ -397,7 +410,8 @@ impl Default for InlineRunStyle {
     }
 }
 
-/// 텍스트 노드와 그 텍스트를 감싸는 상속형 inline span 경로입니다.
+/// 텍스트 노드와 그 텍스트를 감싸는 상속형 inline span 경로입니다. 글이 없는 요소는 `node`에 요소 자신을,
+/// `text`에 빈 글을 적습니다.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TextSource {
     pub node: NodeId,
@@ -405,6 +419,13 @@ pub struct TextSource {
     pub text: String,
     /// `br`처럼 공백 처리 방식과 관계없이 줄을 바꿉니다. `text`는 `"\n"`이어야 합니다.
     pub is_line_break: bool,
+}
+
+impl TextSource {
+    /// 글이 없는 인라인 요소입니다. `node`가 요소 자신이고 `text`가 비어 있습니다.
+    pub fn is_empty_element(&self) -> bool {
+        self.text.is_empty() && self.inline_ancestors.last() == Some(&self.node)
+    }
 }
 
 /// 글 사이에 놓은 상자가 문단에서 차지하는 자리의 글자입니다. CSS도 이 글자가 있는 것으로 봅니다.

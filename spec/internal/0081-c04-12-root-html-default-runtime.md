@@ -238,9 +238,27 @@ walk(step);</code></pre>
 - 좌우의 `padding`, 테두리, `margin`은 줄에서 자리를 차지하고 음수 `margin`도 쓸 수 있다. 끝나는 여백이 줄에 들어가지 않으면 그 앞의 낱말부터 다음 줄로 간다. 줄을 나누는 자세한 규칙은 [0070](0070-c15-1-inline-text-layout.md#인라인-요소의-상자)에 있다.
 - 줄의 앞에서부터 상자와 글자를 차례로 그린다. 뒤에 있는 요소의 배경이 앞의 글자와 겹치면 글자를 덮는다. 색과 테두리의 모양은 [블록의 테두리](#테두리의-모양과-모서리)와 같은 범위를 받는다.
 - 문단 밖으로 나온 상자도 문단의 요소가 입력을 받는다.
-- `padding`과 `margin`에는 px와 px로 계산되는 길이를 쓴다. 백분율은 오류로 보고한다. 글자가 없는 요소에 여백이나 테두리가 있어도 오류로 보고한다.
+- `padding`과 `margin`에는 px와 px로 계산되는 길이를 쓴다. 백분율은 오류로 보고한다.
 
 [조건 2,232개](evidence/root-html-inline-boxes/README.md)에서 요소가 줄마다 차지하는 상자와 글자의 자리를 Chrome과 비교했다.
+
+### 글이 없는 인라인 요소
+
+글을 넣지 않은 `span`에도 배경과 여백, 테두리가 있다. 색인의 색 표시나 막대, 구분선을 글 사이에 그릴 수 있다.
+
+```html
+<p>
+  <span style="margin-right:6px; padding:0 6px; background-color:#2f855a"></span>도착
+  서울<span style="margin:0 8px; padding:0 12px; border-top:4px solid #244878; line-height:4px"></span>대전
+</p>
+```
+
+- 상자의 너비는 좌우의 `padding`과 테두리를 더한 것이고, 높이는 글이 있을 때처럼 요소의 글꼴로 정한다. 줄의 높이에는 요소의 `line-height`와 `vertical-align`을 쓴다.
+- 좌우에 여백이나 테두리가 있어야 줄이 생긴다. 문단에 여백이 없는 요소만 있으면 문단의 높이는 0이다.
+- 공백 뒤에 있으면 줄을 넘어도 그 줄에 남는다. 낱말의 바로 뒤에 붙어 있으면 그 낱말과 함께 다음 줄로 간다.
+- 공백만 넣은 요소도 그 공백이 앞의 공백과 합쳐지거나 줄의 처음에서 사라지면 글이 없는 요소가 된다. `display:none`이거나 `position:absolute`인 자식만 있는 요소도 같다.
+
+[문단 1,224개](evidence/root-html-empty-inline/README.md)의 자리와, 겹친 카드 203가지의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 줄바꿈 요소
 

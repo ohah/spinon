@@ -1,8 +1,14 @@
-use std::{collections::BTreeSet, ops::Range};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    ops::Range,
+};
 
 use crate::{HyphensMode, ParagraphInput, TextLayoutError, TextSourceRange, WhiteSpaceMode};
 
+mod empties;
 mod text_transform;
+
+use empties::{EMPTY_ELEMENT, Gap, drop_empty_line, push_empty_element};
 
 #[cfg(feature = "c11-4-hyphens-auto-fixture-test")]
 use hypher::{Lang, hyphenate};
@@ -11,6 +17,8 @@ pub(crate) struct NormalizedText {
     pub text: String,
     pub sources: Vec<TextSourceRange>,
     pub tab_advances: Vec<TabAdvance>,
+    /// 글이 없는 요소를 나타내는 공백의 위치. 너비가 없고 앞뒤의 글을 나누지 않는다.
+    pub empties: BTreeSet<usize>,
 }
 
 pub(crate) struct TabAdvance {
@@ -25,13 +33,23 @@ struct SourceCharacter {
     source_utf16: Range<usize>,
     inline_ancestors: Vec<spinon_core::NodeId>,
     is_line_break: bool,
+    is_empty_element: bool,
 }
 
 pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLayoutError> {
     let mut characters = Vec::new();
+    let mut bounds = BTreeMap::<_, (usize, usize)>::new();
     for source in &input.sources {
-        if source.text.is_empty() {
-            continue;
+        let first = characters.len();
+        if source.is_empty_element() {
+            characters.push(SourceCharacter {
+                character: EMPTY_ELEMENT,
+                node: source.node,
+                source_utf16: 0..0,
+                inline_ancestors: source.inline_ancestors.clone(),
+                is_line_break: false,
+                is_empty_element: true,
+            });
         }
         let mut utf16_offset = 0;
         for character in source.text.chars() {
@@ -42,8 +60,15 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
                 source_utf16: utf16_offset..utf16_offset + unit_count,
                 inline_ancestors: source.inline_ancestors.clone(),
                 is_line_break: source.is_line_break,
+                is_empty_element: false,
             });
             utf16_offset += unit_count;
+        }
+        if characters.len() > first {
+            let last = characters.len() - 1;
+            for &owner in &source.inline_ancestors {
+                bounds.entry(owner).or_insert((first, last)).1 = last;
+            }
         }
     }
 
@@ -89,6 +114,11 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
         text: String::new(),
         sources: Vec::new(),
         tab_advances: Vec::new(),
+        empties: BTreeSet::new(),
+    };
+    let mut gap = Gap {
+        has_space: false,
+        bounds,
     };
     let mut pending_spaces = Vec::new();
     let mut line_start = true;
@@ -98,9 +128,28 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
     let mut index = 0;
     while index < characters.len() {
         let source = &characters[index];
-        if source.is_line_break {
+        if source.is_empty_element {
+            // 글이 없는 요소의 앞뒤에 있는 공백은 하나로 합친다. 줄의 끝에 있으면 사라진다.
+            let breaks_line = |next: &SourceCharacter| {
+                next.is_line_break
+                    || input.style.white_space == WhiteSpaceMode::PreLine
+                        && is_segment_break(next.character)
+            };
+            let next = characters[index..].iter().find(|next| {
+                breaks_line(next) || !next.is_empty_element && !is_collapsible_space(next.character)
+            });
+            let ends_line = next.is_none_or(breaks_line);
+            if line_start || ends_line || gap.has_space || pending_spaces.is_empty() {
+                gap.suppress(&mut result, &pending_spaces);
+            } else {
+                gap.collapse(&mut result, &pending_spaces);
+            }
+            pending_spaces.clear();
+            push_empty_element(&mut result, source);
+        } else if source.is_line_break {
             // 줄바꿈 앞뒤의 접을 수 있는 공백은 사라진다.
-            push_suppressed_sources(&mut result, &pending_spaces);
+            gap.suppress(&mut result, &pending_spaces);
+            gap.has_space = false;
             pending_spaces.clear();
             push_character(&mut result, source, '\n');
             line_start = true;
@@ -165,7 +214,8 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
         } else if input.style.white_space == WhiteSpaceMode::PreLine
             && is_segment_break(source.character)
         {
-            push_suppressed_sources(&mut result, &pending_spaces);
+            gap.suppress(&mut result, &pending_spaces);
+            gap.has_space = false;
             pending_spaces.clear();
             let mut line_break_sources = vec![source.clone()];
             line_start = true;
@@ -179,21 +229,22 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
             }
             push_character_sources(&mut result, &line_break_sources, '\n');
         } else if is_collapsible_space(source.character) {
-            pending_spaces.push(source.clone());
+            pending_spaces.push((index, source.clone()));
         } else {
-            if !line_start && !pending_spaces.is_empty() {
-                push_collapsed_space(&mut result, &pending_spaces);
-                pending_spaces.clear();
+            if !line_start && !pending_spaces.is_empty() && !gap.has_space {
+                gap.collapse(&mut result, &pending_spaces);
             } else {
-                push_suppressed_sources(&mut result, &pending_spaces);
-                pending_spaces.clear();
+                gap.suppress(&mut result, &pending_spaces);
             }
+            pending_spaces.clear();
+            gap.has_space = false;
             push_character(&mut result, source, source.character);
             line_start = false;
         }
         index += 1;
     }
-    push_suppressed_sources(&mut result, &pending_spaces);
+    gap.suppress(&mut result, &pending_spaces);
+    drop_empty_line(input, &mut result);
 
     if text_transform::is_needed(input) {
         text_transform::apply(input, &mut result)?;
@@ -681,10 +732,6 @@ fn is_segment_break(character: char) -> bool {
 
 fn push_character(result: &mut NormalizedText, source: &SourceCharacter, character: char) {
     push_character_sources(result, std::slice::from_ref(source), character);
-}
-
-fn push_collapsed_space(result: &mut NormalizedText, sources: &[SourceCharacter]) {
-    push_character_sources(result, sources, ' ');
 }
 
 fn push_suppressed_sources(result: &mut NormalizedText, sources: &[SourceCharacter]) {

@@ -6,6 +6,8 @@ use std::{
 use parley::{InlineBox, InlineBoxKind, VerticalAlign};
 use spinon_core::NodeId;
 
+use super::line_marks::{self, EmptyElement, LineMark};
+
 use crate::{
     BOX_CHARACTER, InlineBoxStyle, MAX_INLINE_DEPTH, OverflowWrapMode, ParagraphBoxSize,
     ParagraphInput, TextDirection, TextLayoutError, WhiteSpaceMode, WordBreakMode,
@@ -63,6 +65,9 @@ struct InlineBoxEvent {
     after_break: bool,
     /// 바로 앞의 글자가 나타내는 상자의 높이
     placed: Option<ParagraphBoxSize>,
+    /// 글이 없는 요소의 양쪽 여백을 더한 것입니다.
+    is_empty_element: bool,
+    mark: Option<LineMark>,
 }
 
 impl InlineBoxEvent {
@@ -88,6 +93,8 @@ pub(super) struct InlineBoundary {
     pub(super) follows_space: bool,
     /// 요소의 첫 텍스트 노드는 공백뿐이고 뒤에 다른 내용이 이어집니다.
     pub(super) leads_with_space: bool,
+    /// 공백 말고는 아무것도 없는 요소입니다.
+    pub(super) is_space: bool,
     /// 요소의 글꼴과 `line-height`가 기준선의 위아래로 차지하는 크기입니다.
     pub(super) strut: (f32, f32),
     /// Parley에는 공백을 접지 않도록 모두 줄 안의 상자로 넣고, 만든 뒤에 이 종류로 바꿉니다.
@@ -96,6 +103,10 @@ pub(super) struct InlineBoundary {
     pub(super) after_break: bool,
     /// 바로 앞의 글자가 나타내는 상자의 높이입니다. 요소의 여백에는 없습니다.
     pub(super) placed: Option<ParagraphBoxSize>,
+    /// 글이 없는 요소의 양쪽 여백을 더한 것이거나, 그 요소 바로 뒤에서 끝나는 여백입니다.
+    pub(super) empty_element: Option<EmptyElement>,
+    /// 바로 뒤에 놓는 빈 요소나 상자의 표시입니다. 표시이면 여백이 없습니다.
+    pub(super) mark: Option<LineMark>,
 }
 
 pub(super) fn prepare_inline_boxes(
@@ -144,6 +155,10 @@ pub(super) fn prepare_inline_boxes(
         if shared {
             text.start = text.end;
         }
+        // 합쳐진 공백과의 사이에 글이 없는 요소가 있으면 빈 범위로 남는다.
+        let before = normalized.before_empties(text.start);
+        let merges = text.is_empty() && before < text.start;
+        let merges = shared || merges && normalized.text[..before].ends_with(' ');
         for (depth, &owner) in source.inline_ancestors.iter().enumerate() {
             let owners = source.inline_ancestors[..=depth].to_vec();
             let range = ranges.entry(owner).or_insert_with(|| {
@@ -156,7 +171,7 @@ pub(super) fn prepare_inline_boxes(
                     style: input.inline_styles.get(&owner).copied().unwrap_or_default(),
                     detached_start: false,
                     moved_start: false,
-                    follows_space: shared && !kept.contains(&source.node),
+                    follows_space: merges && !kept.contains(&source.node),
                     order,
                     owners: owners.clone(),
                 }
@@ -170,11 +185,21 @@ pub(super) fn prepare_inline_boxes(
     }
 
     let mut events = Vec::new();
+    let is_space = |text: &Range<usize>| {
+        normalized.text.get(text.clone()) == Some(" ") && !normalized.empties.contains(&text.start)
+    };
     // 앞의 공백과 합쳐진 공백으로 시작하는 요소는 여백이 없어도 줄의 끝에 남아 줄 높이를 정할 수 있다.
     // 상자 뒤에서 공백으로 시작하는 요소는 뒤에 다른 글자가 있으면 반대로 다음 줄에서 시작할 수 있다.
     for range in ranges.values() {
+        if normalized.is_empty_range(&range.text) {
+            continue;
+        }
         let has_event = input.inline_styles.contains_key(&range.node);
-        let (before, after) = normalized.text.split_at(range.text.start);
+        let start = normalized.skip_empties(range.text.start);
+        let (before, after) = (
+            &normalized.text[..normalized.before_empties(range.text.start)],
+            &normalized.text[start..],
+        );
         let has_more = range.text.len() > 1;
         let follows_box = before.ends_with(BOX_CHARACTER) && after.starts_with(' ') && has_more;
         let is_separable = range.follows_space || follows_box;
@@ -182,6 +207,8 @@ pub(super) fn prepare_inline_boxes(
             events.push(InlineBoxEvent {
                 after_break: false,
                 placed: None,
+                is_empty_element: false,
+                mark: None,
                 index: range.text.start,
                 edge: InlineEdge::Start,
                 depth: range.depth,
@@ -201,7 +228,16 @@ pub(super) fn prepare_inline_boxes(
             return Err(TextLayoutError::InlineBoxWithoutText(node));
         };
         if range.text.is_empty() {
+            if input.sources.iter().any(|source| {
+                source.inline_ancestors.contains(&node) && source.text.trim_ascii().is_empty()
+            }) {
+                // 여백이 없는 빈 줄에만 있던 요소다. 줄과 함께 사라진다.
+                continue;
+            }
             return Err(TextLayoutError::InlineBoxWithoutText(node));
+        }
+        if normalized.is_empty_range(&range.text) {
+            continue;
         }
         // 오른쪽에서 왼쪽으로 쓰는 문단에서는 오른쪽 여백이 먼저 온다.
         let (start, end) = if input.style.direction == TextDirection::Rtl {
@@ -218,10 +254,14 @@ pub(super) fn prepare_inline_boxes(
                 end,
             ),
         ] {
-            if width != 0.0 {
+            // 공백뿐인 요소는 끝나는 여백이 넘치면 앞의 낱말과 함께 넘어가므로 시작한 자리도 표시한다.
+            let marks_space = edge == InlineEdge::Start && end != 0.0 && is_space(&range.text);
+            if width != 0.0 || marks_space {
                 events.push(InlineBoxEvent {
                     after_break: after_break && edge == InlineEdge::End,
                     placed: None,
+                    is_empty_element: false,
+                    mark: None,
                     index,
                     edge,
                     depth: range.depth,
@@ -234,21 +274,57 @@ pub(super) fn prepare_inline_boxes(
             }
         }
     }
-    events.sort_by(|left, right| {
-        left.rank()
-            .cmp(&right.rank())
-            .then_with(|| match (left.edge, right.edge) {
-                (InlineEdge::End, InlineEdge::Start) => std::cmp::Ordering::Less,
-                (InlineEdge::Start, InlineEdge::End) => std::cmp::Ordering::Greater,
-                (InlineEdge::Start, InlineEdge::Start) => left.depth.cmp(&right.depth),
-                (InlineEdge::End, InlineEdge::End) => right.depth.cmp(&left.depth),
+    // 글이 없는 요소는 여백을 모두 더해 요소 뒤에 놓는다. 줄을 나눌 때 앞의 글에 붙는다.
+    for &start in &normalized.empties {
+        let sources = normalized.sources.iter();
+        let mut sources = sources.filter(|source| source.paragraph_utf8.start == start);
+        let source = sources.find(|source| !source.paragraph_utf8.is_empty());
+        let Some(source) = source else {
+            continue;
+        };
+        let closes = |owner: &&NodeId| {
+            ranges.get(*owner).is_some_and(|range| {
+                range.text.end == start + 1 && normalized.is_empty_range(&range.text)
             })
-            .then_with(|| match (left.edge, right.edge) {
-                (InlineEdge::End, InlineEdge::End) => right.order.cmp(&left.order),
-                _ => left.order.cmp(&right.order),
-            })
-    });
-
+        };
+        let owners = source.inline_ancestors.iter().filter(closes);
+        let styles = owners.filter_map(|owner| input.inline_styles.get(owner));
+        let width = styles
+            .map(|style| style.left_edge() + style.right_edge())
+            .sum();
+        events.push(InlineBoxEvent {
+            index: start + 1,
+            edge: InlineEdge::End,
+            depth: usize::MAX,
+            order: usize::MAX,
+            owners: source.inline_ancestors.clone(),
+            width,
+            kind: InlineBoxKind::CustomOutOfFlow,
+            follows_space: false,
+            after_break: false,
+            placed: None,
+            is_empty_element: true,
+            mark: None,
+        });
+    }
+    let ends = events.iter().filter(|event| event.edge == InlineEdge::End);
+    let ends: Vec<_> = ends.map(|event| (event.index, event.width)).collect();
+    for (index, mark) in line_marks::line_marks(input, normalized, &ends) {
+        events.push(InlineBoxEvent {
+            index,
+            edge: InlineEdge::Start,
+            depth: usize::MAX,
+            order: usize::MAX,
+            owners: Vec::new(),
+            width: 0.0,
+            kind: InlineBoxKind::CustomOutOfFlow,
+            follows_space: false,
+            after_break: false,
+            placed: None,
+            is_empty_element: false,
+            mark: Some(mark),
+        });
+    }
     for tab in &normalized.tab_advances {
         if tab.width == 0.0 {
             continue;
@@ -271,6 +347,8 @@ pub(super) fn prepare_inline_boxes(
             follows_space: false,
             after_break: false,
             placed: None,
+            is_empty_element: false,
+            mark: None,
         });
     }
     for source in &normalized.sources {
@@ -288,6 +366,8 @@ pub(super) fn prepare_inline_boxes(
             follows_space: false,
             after_break: false,
             placed: Some(size),
+            is_empty_element: false,
+            mark: None,
         });
     }
     events.sort_by(|left, right| {
@@ -315,7 +395,7 @@ pub(super) fn prepare_inline_boxes(
         let mut sources = normalized.sources.iter();
         let has_word = sources
             .any(|source| source.node == first.node && source.paragraph_utf8.end > start + 1);
-        normalized.text[start..].starts_with(' ') && !has_word && range.text.len() > 1
+        normalized.text[start..].starts_with(' ') && !has_word
     });
     let spaced: BTreeSet<_> = spaced.map(|range| range.node).collect();
     let mut boxes = Vec::with_capacity(events.len());
@@ -336,8 +416,17 @@ pub(super) fn prepare_inline_boxes(
             vertical_align: VerticalAlign::BASELINE,
         });
         let owner = event.owners.last();
+        // 글이 없는 요소 바로 뒤에서 끝나는 요소의 여백도 그 요소처럼 놓는다.
+        let is_after_empty = event.is_empty_element
+            || event.edge == InlineEdge::End
+                && event.placed.is_none()
+                && event.kind == InlineBoxKind::CustomOutOfFlow
+                && event.index > 0
+                && normalized.empties.contains(&(event.index - 1));
         let leads_with_space =
             event.edge == InlineEdge::Start && owner.is_some_and(|owner| spaced.contains(owner));
+        let range = owner.and_then(|owner| ranges.get(owner));
+        let is_space = range.is_some_and(|range| is_space(&range.text));
         boundaries.insert(
             id,
             InlineBoundary {
@@ -350,10 +439,14 @@ pub(super) fn prepare_inline_boxes(
                 before_collapsible: false,
                 follows_space: event.follows_space,
                 leads_with_space,
+                is_space,
                 strut: (0.0, 0.0),
                 kind: event.kind,
                 after_break: event.after_break,
                 placed: event.placed,
+                mark: event.mark,
+                empty_element: is_after_empty
+                    .then(|| EmptyElement::new(input, normalized, event.index)),
             },
         );
     }
@@ -374,10 +467,13 @@ pub(super) fn prepare_inline_boxes(
             group = (index, is_start, 0.0);
         }
         group.2 += boundary.width;
-        if !is_start || normalized.text[index..].starts_with(' ') {
+        let next = normalized.skip_empties(index);
+        let rest = &normalized.text[next..];
+        if !is_start || rest.starts_with([' ', '\n']) {
             boundary.group_width = Some(group.2);
-            boundary.before_collapsible =
-                is_start && input.style.white_space != WhiteSpaceMode::PreWrap;
+            boundary.before_collapsible = is_start
+                && rest.starts_with(' ')
+                && input.style.white_space != WhiteSpaceMode::PreWrap;
             boundary.breaks_before = boundary.before_collapsible && wraps_anywhere;
         }
     }

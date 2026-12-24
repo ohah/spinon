@@ -78,12 +78,20 @@ impl TextLayoutEngine {
             ..
         } = self.build_parley_layout(input, Vec::new(), BreakPurpose::Widths)?;
         if normalized.text.is_empty() {
+            // Chrome은 줄이 없어도 요소가 하나라도 있으면 들여쓰기를 너비로 센다.
+            let sources = &mut input.sources.iter();
+            let has_element = sources.any(|source| !source.inline_ancestors.is_empty());
+            let width = if has_element && !input.style.text_indent_flags.hanging {
+                input.style.text_indent.max(0.0)
+            } else {
+                0.0
+            };
             return Ok(TextIntrinsicInlineSizes::new(
                 input.node,
                 self.font_registry_revision(),
                 self.font_registry_token.clone(),
-                0.0,
-                0.0,
+                width,
+                width,
                 0.0,
                 0.0,
             ));
@@ -353,12 +361,16 @@ impl TextLayoutEngine {
         };
         let boxes = normalized.sources.iter();
         let boxes = boxes.filter(|source| input.boxes.contains_key(&source.node));
-        let boxes = boxes.map(|source| source.paragraph_utf8.start).collect();
+        let special = line_breaks::SpecialCharacters {
+            boxes: boxes.map(|source| source.paragraph_utf8.start).collect(),
+            empties: normalized.empties.clone(),
+            leading: normalized.leading_empties(),
+        };
         let line_breaks = line_breaks::chrome_line_breaks(
             &normalized.text,
             parley_word_break,
             input.style.line_break,
-            &boxes,
+            &special,
             purpose,
         );
         // Parley의 정수 metric quantization이 Blink의 정수 ascent/descent와 CSS line
@@ -372,7 +384,7 @@ impl TextLayoutEngine {
             TextDirection::Ltr => BaseDirection::Ltr,
             TextDirection::Rtl => BaseDirection::Rtl,
         });
-        super::run_styles::push_content(&mut builder, input, &normalized, inline_boxes);
+        super::run_styles::push_content(&mut builder, input, &normalized, inline_boxes, purpose);
         let (mut layout, text) = builder.build();
         if text != normalized.text {
             return Err(TextLayoutError::InvalidGlyphLayout(input.node));
@@ -484,14 +496,16 @@ fn min_content_inline_advance(
         if !advance.is_finite() {
             return Err(TextLayoutError::InvalidGlyphLayout(paragraph));
         }
-        lines.push((range, advance));
+        lines.push(WordLine {
+            text: range,
+            advance,
+            is_indented: metrics.indent != 0.0,
+        });
     }
 
-    let closing = closing_edges_on_the_widest_word(&lines, normalized, inline_boundaries, input);
-    let mut line_advances = lines
-        .iter()
-        .map(|(_, advance)| *advance)
-        .collect::<Vec<_>>();
+    let (closing, measured) =
+        closing_edges_on_the_widest_word(&lines, normalized, inline_boundaries, input);
+    let mut line_advances = lines.iter().map(|line| line.advance).collect::<Vec<_>>();
     let boxes = inline_boundaries.values();
     let boxes = boxes.filter(|boundary| boundary.placed.is_some());
     let boxes: BTreeSet<_> = boxes.map(|boundary| boundary.text_index).collect();
@@ -499,8 +513,10 @@ fn min_content_inline_advance(
         // 상자 뒤에서는 언제나 줄을 나눈다. 바로 뒤에서 시작하는 요소의 첫 텍스트 노드가 공백 뒤에 낱말도 담고
         // 있으면 여백은 그 낱말에 붙는다. 공백뿐이면 상자에 남는다.
         let start = boundary.text_index;
-        let after_box =
-            boundary.is_start && boundary.before_collapsible && boxes.contains(&start) && {
+        let after_box = boundary.is_start
+            && boundary.before_collapsible
+            && boxes.contains(&normalized.before_empties(start))
+            && {
                 let sources = normalized.sources.iter();
                 let mut first = sources.filter(|source| source.paragraph_utf8.contains(&start));
                 let node = first.next().map(|source| source.node);
@@ -512,16 +528,16 @@ fn min_content_inline_advance(
         // 앞의 공백과 합쳐진 공백으로 시작하는 요소의 여백은 앞줄에 남는다.
         // 줄바꿈 뒤에서 끝나는 여백은 그 줄바꿈이 있는 줄에 남는다.
         let line_index = if after_box {
-            let next = lines.iter().position(|(range, _)| range.start > start);
+            let next = lines.iter().position(|line| line.text.start > start);
             next.or(lines.len().checked_sub(1))
         } else if boundary.after_break || (boundary.is_start && !boundary.follows_space) {
             lines
                 .iter()
-                .position(|(range, _)| range.end > boundary.text_index)
+                .position(|line| line.text.end > boundary.text_index)
         } else {
             lines
                 .iter()
-                .rposition(|(range, _)| range.start < boundary.text_index)
+                .rposition(|line| line.text.start < boundary.text_index)
         }
         .ok_or_else(|| {
             TextLayoutError::InlineBoxWithoutText(
@@ -535,18 +551,28 @@ fn min_content_inline_advance(
     }
     Ok(line_advances
         .into_iter()
-        .map(|advance| advance.max(0.0))
+        .enumerate()
+        .filter(|(index, _)| !measured.contains(index))
+        .map(|(_, advance)| advance.max(0.0))
         .fold(closing, f32::max))
 }
 
-/// Chrome은 텍스트 노드가 줄을 나눌 수 있는 자리나 강제 줄바꿈 앞에서 끝나면 끝나는 요소의 여백을 마지막
-/// 낱말이 아니라 그 노드의 가장 긴 낱말에 더합니다. `lines`는 낱말마다 나눈 줄입니다.
+/// 낱말마다 나눈 줄 하나입니다.
+struct WordLine {
+    text: Range<usize>,
+    advance: f32,
+    is_indented: bool,
+}
+
+/// Chrome은 텍스트 노드가 줄을 나눌 수 있는 자리나 강제 줄바꿈 앞에서 끝나면, 뒤에 이어지는 여백과 글이 없는
+/// 요소를 마지막 낱말이 아니라 그 노드의 가장 긴 낱말에 더합니다. 그렇게 잰 너비와, 한꺼번에 잰 줄을 돌려줍니다.
 fn closing_edges_on_the_widest_word(
-    lines: &[(Range<usize>, f32)],
+    lines: &[WordLine],
     normalized: &NormalizedText,
     inline_boundaries: &BTreeMap<u64, inline_boxes::InlineBoundary>,
     input: &ParagraphInput,
-) -> f32 {
+) -> (f32, BTreeSet<usize>) {
+    let mut measured = BTreeSet::new();
     let style = &input.style;
     if !matches!(
         style.white_space,
@@ -559,13 +585,19 @@ fn closing_edges_on_the_widest_word(
         WordBreakMode::Normal | WordBreakMode::KeepAll | WordBreakMode::BreakAll
     ) || style.overflow_wrap == OverflowWrapMode::Anywhere
     {
-        return 0.0;
+        return (0.0, measured);
     }
     let mut closing = BTreeMap::<usize, f32>::new();
-    // 앞의 공백과 합쳐진 공백으로 시작하는 요소의 여백도 앞의 글에 남는다.
-    let kept = |item: &&inline_boxes::InlineBoundary| !item.is_start || item.follows_space;
+    // 앞의 공백과 합쳐진 공백이나 글이 없는 요소, 강제 줄바꿈으로 시작하는 요소의 여백도 앞의 글에 남는다.
+    let kept = |item: &&inline_boxes::InlineBoundary| {
+        !item.is_start
+            || item.follows_space
+            || normalized.empties.contains(&item.text_index)
+            || normalized.text[item.text_index..].starts_with('\n')
+    };
     for boundary in inline_boundaries.values().filter(kept) {
-        *closing.entry(boundary.text_index).or_default() += boundary.width;
+        let end = normalized.before_empties(boundary.text_index);
+        *closing.entry(end).or_default() += boundary.width;
     }
     let mut widest = 0.0_f32;
     for (end, edges) in closing {
@@ -588,26 +620,40 @@ fn closing_edges_on_the_widest_word(
         let start = start.unwrap_or(end).max(line_start.unwrap_or(0));
         let words = lines
             .iter()
-            .filter(|(range, _)| range.start < end && start < range.end);
+            .enumerate()
+            .filter(|(_, line)| line.text.start < end && start < line.text.end);
         // 글자마다 나누는 문단에서는 공백으로 끝날 때만 마지막 낱말과 떼어 놓는다.
         let mut texts = input.sources.iter();
         let text = texts.find(|source| source.node == last.node);
         let ends_with_space = text.is_some_and(|source| source.text.ends_with([' ', '\n', '\t']));
         let may_end = style.word_break != WordBreakMode::BreakAll || ends_with_space;
-        let ends_at_a_break = normalized.text[end..].starts_with('\n')
-            || may_end && lines.iter().any(|(range, _)| range.end == end);
+        let ends_line = |line: &WordLine| normalized.before_empties(line.text.end) == end;
+        let ends_at_a_break = normalized.text[normalized.skip_empties(end)..].starts_with('\n')
+            || may_end && lines.iter().any(ends_line);
         if ends_at_a_break && words.clone().count() > 1 {
-            // 시작하는 여백이 붙은 첫 낱말은 따로 잰다.
-            let opens = |range: &Range<usize>| {
-                let mut starts = inline_boundaries.values().filter(|item| item.is_start);
-                starts.any(|item| item.text_index == range.start)
+            // 앞에 여백이나 들여쓰기가 있는 첫 낱말은 따로 잰다.
+            let opens = |line: &WordLine| {
+                let first = normalized.skip_empties(line.text.start);
+                let mut items = inline_boundaries.values().filter(|item| item.width != 0.0);
+                let leads = items.any(|item| {
+                    let is_before = (line.text.start..=first).contains(&item.text_index);
+                    let is_empty =
+                        item.empty_element.is_some() && item.text_index > line.text.start;
+                    is_before && (item.is_start && !item.follows_space || is_empty)
+                });
+                leads || line.is_indented
             };
-            let whole = words.filter(|(range, _)| start <= range.start && !opens(range));
-            let word = whole.map(|(_, advance)| *advance).fold(0.0, f32::max);
+            let first = |line: &WordLine| normalized.skip_empties(line.text.start);
+            let whole = words.filter(|(_, line)| start <= first(line) && !opens(line));
+            let mut word = 0.0_f32;
+            for (index, line) in whole {
+                word = word.max(line.advance);
+                measured.insert(index);
+            }
             widest = widest.max(word + edges);
         }
     }
-    widest
+    (widest, measured)
 }
 
 /// 빈 상자 뒤에서 줄을 나누려고 준 너비를 이 글자 범위에서 더한 값입니다.

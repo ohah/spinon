@@ -115,6 +115,27 @@ fn ahem_text_indent_flags_follow_soft_and_forced_break_line_sets() {
     }
 }
 
+#[test]
+fn hanging_indent_adds_no_width_without_text() {
+    let mut input = paragraph(
+        "",
+        "Ahem",
+        10.0,
+        10.0,
+        WhiteSpaceMode::Normal,
+        WordBreakMode::Normal,
+    );
+    let node = input.sources[0].node;
+    input.sources[0].inline_ancestors = vec![node];
+    input.style.text_indent = 10.0;
+    for (hanging, width) in [(false, 10.0), (true, 0.0)] {
+        input.style.text_indent_flags.hanging = hanging;
+        let sizes = engine().intrinsic_inline_sizes(&input).unwrap();
+        close_to(sizes.min_content(), width);
+        close_to(sizes.max_content(), width);
+    }
+}
+
 fn forced_line_indents(flags: TextIndentFlags) -> [f32; 2] {
     match (flags.each_line, flags.hanging) {
         (false, false) => [10.0, 0.0],

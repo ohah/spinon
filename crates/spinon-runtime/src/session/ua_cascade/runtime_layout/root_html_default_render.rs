@@ -4,7 +4,7 @@ use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_layout::{
     GlyphBitmapContent, InlineRunStyle, LayoutFrame, LayoutTextSnapshot, ParagraphDecorations,
     ParagraphStyle, PlacedParagraphBox, TextGlyph, TextGlyphRasterSnapshot, TextLayoutEngine,
-    TextLayoutSnapshot, TextSourceRange,
+    TextLayoutSnapshot, TextSource, TextSourceRange,
 };
 use spinon_render::{
     CssRect, RuntimeGlyphBitmap, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
@@ -687,8 +687,10 @@ fn hit_areas(
             continue;
         };
         let part = part_of(layout, (index, 0));
-        // 상자가 있는 줄에서는 글자가 줄의 처음보다 앞에 놓이기도 한다. 접힌 공백은 구간에 들어 있지 않다.
-        let is_split = !layout.placed_boxes.is_empty();
+        // 상자나 글이 없는 요소가 있는 줄에서는 글자가 줄의 밖에 놓이기도 한다. 접힌 공백은 구간에 들어 있지
+        // 않다.
+        let mut sources = paragraph.text.input.sources.iter();
+        let is_split = !layout.placed_boxes.is_empty() || sources.any(TextSource::is_empty_element);
         let is_placed = |glyph: usize| {
             let place = (index, glyph);
             let mut fragments = layout.text_fragments.iter();
@@ -892,9 +894,9 @@ fn validate_layout_text(
         if source.is_line_break && tree::is_line_break(node.kind()) {
             continue;
         }
-        if text.input.boxes.contains_key(&source.node)
-            && matches!(node.kind(), HostNodeKind::Element(_))
-        {
+        let is_placeholder =
+            text.input.boxes.contains_key(&source.node) || source.is_empty_element();
+        if is_placeholder && matches!(node.kind(), HostNodeKind::Element(_)) {
             continue;
         }
         let HostNodeKind::Text(data) = node.kind() else {

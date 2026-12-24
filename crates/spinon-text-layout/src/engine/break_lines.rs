@@ -2,12 +2,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use parley::{
     InlineBoxKind, Layout,
-    layout::{BreakReason, YieldData},
+    layout::{BreakLines, BreakReason, BreakerState, YieldData},
     style::Brush,
 };
 use spinon_core::NodeId;
 
-use super::{inline_boxes::InlineBoundary, run_styles::EMPTY_BOX_ADVANCE};
+use super::{inline_boxes::InlineBoundary, line_marks::LineMark, run_styles::EMPTY_BOX_ADVANCE};
 use crate::TextIndentFlags;
 
 /// 첫 글자와 다른 줄에 시작하는 여백을 놓은 요소입니다.
@@ -40,6 +40,49 @@ impl LineIndent {
             self.amount
         }
     }
+}
+
+/// 한 줄을 채우는 동안 바뀌는 값입니다. 줄을 처음부터 다시 채울 때 함께 되돌립니다.
+#[derive(Default)]
+struct LineProgress<'a> {
+    /// 이 줄에 놓은 여백
+    used: f32,
+    /// 앞 낱말만 남기고 다음 줄로 보낸 여백
+    moved: f32,
+    /// 시작하는 여백의 자리와, 앞줄의 끝에 남는지 여부
+    starts: Vec<(f32, &'a InlineBoundary, bool)>,
+    /// 마지막 글자의 끝과, 그때까지 놓은 여백. 앞의 글에 붙은 빈 요소도 글로 본다.
+    text_end: (f32, f32),
+    /// 마지막 글자의 끝과 그 앞에 놓은 여백을 더한 자리
+    word_end: f32,
+    /// `word_end`에 바로 뒤에서 끝나는 요소의 여백까지 더한 자리
+    closed_end: f32,
+    /// 공백뿐인 요소 앞에 있는 글자의 끝
+    before_space: Option<f32>,
+    /// 마지막에 놓은 상자의 끝
+    box_end: Option<f32>,
+    box_overflows: bool,
+    /// 바로 다음에 놓을 상자가 줄을 넘어도 되는 너비
+    overhang: f32,
+    /// 다음 낱말과 함께 넘어갈 수 있는 빈 요소의 자리와, 그때 있던 시작 여백의 개수와 상태
+    before_empty: Option<(f32, usize, BreakerState)>,
+    /// 강제 줄바꿈 바로 앞에 있는 빈 요소를 놓기 전의 상태
+    before_last: Option<BreakerState>,
+}
+
+impl LineProgress<'_> {
+    /// `x`에 다음 낱말과 함께 넘어갈 수 있는 빈 요소가 있으면 그 앞으로 되돌릴 상태를 꺼냅니다.
+    fn split_before_empty(&mut self, x: f32) -> Option<BreakerState> {
+        let (_, kept, state) = self.before_empty.take_if(|(at, _, _)| *at == x)?;
+        self.starts.truncate(kept);
+        Some(state)
+    }
+}
+
+/// 강제 줄바꿈 바로 앞에 있는 빈 요소까지만 놓고 줄을 끝냅니다. `state`는 그 요소를 놓기 전의 상태입니다.
+fn end_after_empty<B: Brush>(breaker: &mut BreakLines<'_, B>, state: BreakerState) {
+    breaker.revert_to(state);
+    breaker.break_next_with_length(1);
 }
 
 /// 인라인 요소의 양 끝에 있는 여백과 테두리를 넣어 줄을 나눕니다.
@@ -79,14 +122,11 @@ pub(super) fn break_lines<B: Brush>(
         let indent = indent.after(previous);
         let full = width - carried - indent;
         let mut limit = full;
-        let mut used = 0.0;
+        let mut place = LineProgress::default();
         let (mut shortened, mut overflows) = (false, false);
-        let mut starts = Vec::new();
-        let mut moved = 0.0;
-        // 마지막 글자의 끝과, 그때까지 놓은 여백
-        let mut text_end = (0.0, 0.0);
-        let mut box_end = None;
-        let mut box_overflows = false;
+        let mut shortened_by_empty = false;
+        let mut in_word = false;
+        let mut returns = false;
         // 마지막에 놓은 상자가 비었으면 여백 때문에 그 상자만 다음 줄로 보낼 때 앞의 상자까지 보내지 않는다.
         let mut step = 1.0 / 128.0;
         breaker.state_mut().set_line_max_advance(limit + indent);
@@ -94,14 +134,44 @@ pub(super) fn break_lines<B: Brush>(
             match breaker.break_next() {
                 Some(YieldData::InlineBoxBreak(item)) => {
                     let boundary = &boundaries[&item.inline_box_id];
-                    if text_end.0 != item.advance {
-                        text_end = (item.advance, used);
+                    if place.text_end.0 != item.advance {
+                        place.text_end = (item.advance, place.used);
+                        place.word_end = item.advance + place.used;
+                        place.closed_end = place.word_end;
+                    }
+                    if boundary.mark == Some(LineMark::LastEmptyBeforeBreak) {
+                        place.before_last = Some(breaker.state().clone());
+                        let state = breaker.state_mut();
+                        state.append_inline_box_to_line(item.advance, 0.0, 0.0);
+                        continue;
+                    }
+                    if let Some(LineMark::BoxOverhang(width)) = boundary.mark {
+                        place.overhang = width;
+                        let state = breaker.state_mut();
+                        state.append_inline_box_to_line(item.advance, 0.0, 0.0);
+                        state.set_line_max_advance(limit - place.used + width + indent);
+                        continue;
+                    }
+                    if boundary.mark == Some(LineMark::SplitsBeforeEmpty) {
+                        if place.closed_end > full && !place.box_overflows {
+                            // 공백이 줄 밖으로 나갔으면 다음 낱말을 품은 요소도 이 줄에서 시작한다.
+                            place.starts.clear();
+                        } else if !returns && item.advance > 0.0 {
+                            place.before_empty =
+                                Some((item.advance, place.starts.len(), breaker.state().clone()));
+                        }
+                        let state = breaker.state_mut();
+                        state.append_inline_box_to_line(item.advance, 0.0, 0.0);
+                        // 바로 뒤의 빈 요소는 줄을 넘어도 매달리지 않으므로, 음수를 넣으면 여기서 줄이 끝난다.
+                        state.set_line_max_advance(if returns { -1.0 } else { f32::MAX });
+                        continue;
                     }
                     if let Some(size) = boundary.placed {
                         // 상자는 바로 앞의 글자로 이미 이 줄에 놓였다. 앞에서 시작한 여백도 줄에 남는다.
-                        starts.clear();
-                        box_end = Some(item.advance);
-                        box_overflows |= item.advance + used > full;
+                        place.starts.clear();
+                        place.box_end = Some(item.advance);
+                        let overhang = std::mem::take(&mut place.overhang);
+                        place.box_overflows |= item.advance + place.used > full + overhang;
                         step = if size.width == 0.0 {
                             EMPTY_BOX_ADVANCE / 2.0
                         } else {
@@ -109,44 +179,79 @@ pub(super) fn break_lines<B: Brush>(
                         };
                         let state = breaker.state_mut();
                         state.append_inline_box_to_line(item.advance, size.ascent, size.descent);
+                        if overhang > 0.0 {
+                            state.set_line_max_advance(limit - place.used + indent);
+                        }
                         continue;
+                    }
+                    if let Some(element) = boundary.empty_element
+                        && element.is_detached
+                    {
+                        // 공백 뒤에 있는 글이 없는 요소는 줄을 넘어도 그 줄에 남는다. 다음 글자부터 줄을 나눈다.
+                        place.used += boundary.width;
+                        let is_outside = item.advance + place.used > full;
+                        place.box_overflows |= is_outside && place.box_end == Some(item.advance);
+                        if is_outside && let Some(state) = place.split_before_empty(item.advance) {
+                            returns = true;
+                            breaker.revert_to(state);
+                            continue;
+                        }
+                        if is_outside && element.ends_line && place.box_end == Some(item.advance) {
+                            // 상자 뒤에서 줄을 넘은 요소는 남고 줄바꿈 문자만 다음 줄로 넘어간다.
+                            if let Some(state) = place.before_last.take() {
+                                end_after_empty(&mut breaker, state);
+                                break None;
+                            }
+                        }
+                        let state = breaker.state_mut();
+                        state.append_inline_box_to_line(item.advance, 0.0, 0.0);
+                        state.set_line_max_advance(limit - place.used + indent);
+                        continue;
+                    }
+                    if boundary.is_space && boundary.is_start {
+                        place.before_space = Some(place.word_end);
                     }
                     let ends_outside = boundary
                         .group_width
-                        .is_some_and(|width| item.advance > limit - used - width);
+                        .is_some_and(|width| item.advance > limit - place.used - width);
                     // 상자 뒤에서는 언제나 줄을 나눌 수 있으므로 상자는 이 줄에 두고 여백만 보낸다.
-                    let after_box = boundary.is_start && box_end == Some(item.advance);
+                    let after_box = boundary.is_start && place.box_end == Some(item.advance);
                     if ends_outside && !shortened && !boundary.breaks_before && !after_box {
                         // 여백이 들어가지 않으면 그 앞의 낱말부터 다음 줄로 보낸다.
                         shortened = true;
-                        limit = item.advance + used;
-                        limit -= if box_end == Some(item.advance) {
+                        shortened_by_empty = boundary.empty_element.is_some();
+                        // 공백뿐인 요소의 공백까지는 들어가고 끝나는 여백이 넘치면 그 앞의 낱말을 보낸다.
+                        let before_space = place.before_space.filter(|_| {
+                            boundary.is_space && !boundary.is_start && place.word_end <= full
+                        });
+                        limit = before_space.unwrap_or(place.word_end);
+                        limit -= if place.box_end == Some(item.advance) {
                             step
                         } else {
                             1.0 / 128.0
                         };
-                        used = 0.0;
-                        moved = 0.0;
-                        text_end = (0.0, 0.0);
-                        box_end = None;
-                        box_overflows = false;
-                        starts.clear();
+                        place = LineProgress::default();
                         breaker.revert_to(start.clone());
                         breaker.state_mut().set_line_max_advance(limit + indent);
                         continue;
                     }
                     // 낱말만으로 이미 넘친 줄에는 여백도 남는다.
-                    let word_fits = item.advance > 0.0 && text_end.0 + text_end.1 <= full;
-                    // 줄에 낱말 하나만 있고 요소의 첫 텍스트 노드가 공백뿐이면 여백은 넘친 채로 남는다.
-                    let word_fits = word_fits && !boundary.leads_with_space;
-                    if ends_outside && boundary.before_collapsible && (word_fits || after_box) {
+                    let word_fits =
+                        item.advance > 0.0 && place.text_end.0 + place.text_end.1 <= full;
+                    // 줄에 낱말 하나만 있고 요소의 첫 텍스트 노드가 공백뿐이면 여백은 넘친 채로 남는다. 상자
+                    // 뒤에서는 요소가 통째로 공백일 때만 남는다.
+                    if ends_outside
+                        && boundary.before_collapsible
+                        && (word_fits && !boundary.leads_with_space
+                            || after_box && !boundary.is_space)
+                    {
                         // 앞 낱말만 이 줄에 두고 여백과 뒤의 글자를 다음 줄로 보낸다.
-                        limit = item.advance + used;
-                        moved += boundary.width;
+                        limit = item.advance + place.used;
+                        place.moved += boundary.width;
                         separated.on_next_line.extend(boundary.owners.last());
                         let state = breaker.state_mut();
                         state.append_inline_box_to_line(item.advance, 0.0, 0.0);
-                        state.set_line_max_advance(limit - used + indent);
+                        state.set_line_max_advance(limit - place.used + indent);
                         continue;
                     }
                     if ends_outside {
@@ -154,37 +259,78 @@ pub(super) fn break_lines<B: Brush>(
                         limit = full;
                         overflows = true;
                     }
-                    used += boundary.width;
-                    if !boundary.is_start && box_end == Some(item.advance) {
-                        box_overflows |= item.advance + used > full;
+                    place.used += boundary.width;
+                    if !boundary.is_start && place.box_end == Some(item.advance) {
+                        place.box_overflows |= item.advance + place.used > full;
                     }
-                    let outside = overflows || text_end.0 + text_end.1 > limit;
+                    // 공백뿐인 요소의 여백은 넘쳐도 뒤의 요소를 이 줄에 붙들지 않는다.
+                    if !boundary.is_start && boundary.empty_element.is_none() && !boundary.is_space
+                    {
+                        place.closed_end = item.advance + place.used;
+                    }
+                    if let Some(element) = boundary.empty_element {
+                        if in_word && element.ends_line && item.advance + place.used > full {
+                            // 낱말 안에서밖에 나눌 수 없어서 넘친 요소 뒤에서도 줄바꿈 문자만 넘어간다.
+                            if let Some(state) = place.before_last.take() {
+                                end_after_empty(&mut breaker, state);
+                                break None;
+                            }
+                        }
+                        // 앞의 글에 붙은 요소는 글처럼 줄에 남는다.
+                        place.text_end = (item.advance, place.used);
+                    }
+                    let outside = overflows || place.text_end.0 + place.text_end.1 > limit;
                     // 문단보다 넓은 상자 바로 뒤에서는 공백이 있어도 줄이 끝난다.
-                    let outside = outside && !box_overflows;
+                    let outside = outside && !place.box_overflows;
                     let stays = boundary.is_start && boundary.follows_space && outside;
                     if boundary.is_start {
-                        starts.push((item.advance, boundary, stays));
+                        place.starts.push((item.advance, boundary, stays));
                     }
                     let (ascent, descent) = if stays { boundary.strut } else { (0.0, 0.0) };
                     let state = breaker.state_mut();
                     state.append_inline_box_to_line(item.advance, ascent, descent);
-                    state.set_line_max_advance(limit - used + indent);
+                    state.set_line_max_advance(limit - place.used + indent);
                 }
-                Some(YieldData::LineBreak(line)) => break line,
+                Some(YieldData::LineBreak(line)) => {
+                    if line.reason == BreakReason::Regular
+                        && let Some(state) = place.split_before_empty(line.metrics.advance)
+                    {
+                        // 다음 낱말이 들어가지 않았으면 그 낱말을 품은 요소의 앞에서 줄을 나눈다.
+                        returns = true;
+                        breaker.revert_to(state);
+                        continue;
+                    }
+                    if line.reason == BreakReason::Emergency && shortened_by_empty {
+                        // 낱말 안에서밖에 나눌 수 없으면 빈 요소는 넘친 채로 낱말에 남는다.
+                        shortened_by_empty = false;
+                        in_word = true;
+                        limit = full;
+                        place = LineProgress::default();
+                        breaker.revert_to(start.clone());
+                        breaker.state_mut().set_line_max_advance(limit + indent);
+                        continue;
+                    }
+                    break Some(line);
+                }
                 Some(YieldData::MaxHeightExceeded(_)) | None => {
                     breaker.finish();
                     return separated;
                 }
             }
         };
-        previous = Some(line.reason);
+        previous = Some(
+            line.as_ref()
+                .map_or(BreakReason::Regular, |line| line.reason),
+        );
         // 줄의 끝에 남은 시작 여백은 다음 글자를 따라간다. 강제로 바꾼 줄에서는 줄바꿈 문자가
         // 그 뒤에 있으므로 여백도 줄에 남는다.
-        carried = moved;
-        for (x, boundary, stays) in starts {
-            if x != line.metrics.advance
-                || matches!(line.reason, BreakReason::None | BreakReason::Explicit)
-            {
+        carried = place.moved;
+        for (x, boundary, stays) in place.starts {
+            let follows = line.as_ref().is_some_and(|line| {
+                let is_forced = matches!(line.reason, BreakReason::None | BreakReason::Explicit);
+                x == line.metrics.advance && !is_forced
+            });
+            if !follows {
                 continue;
             }
             if stays {

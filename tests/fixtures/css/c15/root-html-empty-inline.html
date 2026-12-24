@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { width:328px; margin:0; padding:16px; color:#142a46; background:#edf2f7; font:20px/28px sans-serif; }
+    h1 { margin:0 0 12px; font:bold 22px/32px sans-serif; }
+    p { margin:0; }
+    article { margin:0 0 12px; padding:12px 16px; background:#ffffff; border-radius:12px; }
+    .leg { margin:0 8px; padding:0 12px; border-top:4px solid #244878; line-height:4px; vertical-align:-12px; }
+    .part { padding:0 30px; line-height:32px; }
+    .dot { margin:0 6px 0 0; padding:0 6px; }
+    .done { background:#2f855a; }
+    .moving { background:#90dbc7; }
+    .wait { background:#c9507a; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <h1>배송 현황</h1>
+  <article id="route">
+    <p>서울<span id="leg" class="leg"></span>대전<span class="leg"></span>부산</p>
+  </article>
+  <article id="progress">
+    <p><span id="done" class="part done"></span><span class="part moving"></span><span class="part wait"></span></p>
+  </article>
+  <article>
+    <p><span class="dot done"></span>도착 <span class="dot moving"></span>이동 <span class="dot wait"></span>대기</p>
+  </article>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

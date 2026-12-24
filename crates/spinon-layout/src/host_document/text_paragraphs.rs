@@ -438,6 +438,15 @@ impl ParagraphSourceCollector<'_> {
                     self.inline_nodes.insert(handle.id());
                     let mut next_ancestors = ancestors;
                     next_ancestors.push(handle.id());
+                    if self.root_html && self.has_no_inline_content(handle) {
+                        // 글이 없어도 여백과 배경, 줄 높이가 있다.
+                        sources.push(TextSource {
+                            node: handle.id(),
+                            inline_ancestors: next_ancestors.clone(),
+                            text: String::new(),
+                            is_line_break: false,
+                        });
+                    }
                     let children = self
                         .snapshot
                         .children(handle)
@@ -449,6 +458,23 @@ impl ParagraphSourceCollector<'_> {
             }
         }
         Ok(())
+    }
+
+    /// 인라인 요소의 바로 아래에 글이나 요소, 글 사이의 상자가 없는지 여부입니다.
+    fn has_no_inline_content(&self, handle: HostNodeHandle) -> bool {
+        let mut children = self.snapshot.children(handle).into_iter().flatten();
+        !children.any(|child| {
+            let is_shown = |id: NodeId| {
+                let style = self.styles.get(&id);
+                style.is_some_and(|style| style.display != LayoutDisplay::None)
+                    && !self.boxes.out_of_flow.contains_key(&id)
+            };
+            match self.snapshot.node(child).map(|node| node.kind()) {
+                Some(HostNodeKind::Text(text)) => !text.code_units().is_empty(),
+                Some(HostNodeKind::Element(_)) => is_shown(child.id()),
+                _ => false,
+            }
+        })
     }
 
     /// 기본 HTML의 `br`입니다. 숨기지 않았으면 `display`와 관계없이 줄을 바꿉니다.
