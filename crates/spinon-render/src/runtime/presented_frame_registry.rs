@@ -93,11 +93,12 @@ impl RuntimeConfirmedFrame {
         Arc::clone(&self.snapshot)
     }
 
-    /// 기존 snapshot hit-test 규칙으로 확인된 frame의 CSS point target을 반환합니다.
+    /// 기존 snapshot hit-test 규칙으로 확인된 frame의 CSS point target을 반환합니다. `::before`나 `::after`가 만든
+    /// 상자이면 그 상자를 가진 요소를 돌려줍니다.
     pub fn hit_test_css_point(&self, x: f32, y: f32) -> Option<NodeId> {
         self.snapshot
             .hit_test_css_point(x, y)
-            .map(|render_box| render_box.node_id())
+            .map(|render_box| render_box.node_id().originating_element())
     }
 }
 

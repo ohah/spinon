@@ -13,7 +13,7 @@ use style::{
     properties::{ComputedValues, FirstLineReparenting, LonghandId, PropertyDeclarationId},
     rule_cache::RuleCacheConditions,
     rule_tree::RuleCascadeFlags,
-    selector_parser::SelectorImpl,
+    selector_parser::{PseudoElement, SelectorImpl},
     shared_lock::StylesheetGuards,
     stylist::{RuleInclusion, Stylist},
 };
@@ -350,6 +350,8 @@ pub(super) fn computed_element_output(
         layout_position,
         is_inline_level: is_inline_level(computed.get_box().original_display),
         is_atomic_inline,
+        before: None,
+        after: None,
         block_kind: match (is_text_column, is_flow_root) {
             (true, _) => ComputedBlockKind::WebkitBox,
             (false, true) => ComputedBlockKind::FlowRoot,
@@ -572,6 +574,7 @@ pub(super) fn compute_element_style(
     let (computed, _, _, word_break_is_break_word) = compute_element_style_with_math(
         stylist,
         element,
+        None,
         guards,
         parent_style,
         parent_word_break_is_break_word,
@@ -581,9 +584,12 @@ pub(super) fn compute_element_style(
     (computed, word_break_is_break_word)
 }
 
+/// `pseudo`가 있으면 요소 대신 그 가상 요소의 스타일을 계산합니다. 이때 `parent_style`은 요소의 스타일입니다.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn compute_element_style_with_math(
     stylist: &Stylist,
     element: StyloElement<'_>,
+    pseudo: Option<&PseudoElement>,
     guards: &StylesheetGuards<'_>,
     parent_style: Option<&ComputedValues>,
     parent_word_break_is_break_word: bool,
@@ -596,8 +602,13 @@ pub(super) fn compute_element_style_with_math(
     bool,
 ) {
     let mut selector_caches = SelectorCaches::default();
+    let matching_mode = match pseudo {
+        None => MatchingMode::Normal,
+        // 선택자의 끝에 있는 가상 요소를 뺀 나머지를 요소에 맞춘다.
+        Some(_) => MatchingMode::ForStatelessPseudoElement,
+    };
     let mut matching_context = MatchingContext::<SelectorImpl>::new(
-        MatchingMode::Normal,
+        matching_mode,
         None,
         &mut selector_caches,
         element.view.quirks_mode(),
@@ -607,8 +618,8 @@ pub(super) fn compute_element_style_with_math(
     let mut declarations = ApplicableDeclarationList::new();
     stylist.push_applicable_declarations(
         element,
-        None,
-        element.style_attribute(),
+        pseudo,
+        element.style_attribute().filter(|_| pseudo.is_none()),
         None,
         Default::default(),
         RuleInclusion::All,
@@ -618,11 +629,19 @@ pub(super) fn compute_element_style_with_math(
     let rules = stylist
         .rule_tree()
         .compute_rule_node(&mut declarations, guards);
+    // 가상 요소에는 `style` 속성이 없다.
+    let (inline_style, inline_style_text) = match pseudo {
+        None => (
+            element.data().inline_style.as_ref(),
+            element.data().inline_style_text.as_deref(),
+        ),
+        Some(_) => (None, None),
+    };
     let word_break_is_break_word = match winning_word_break_source(
         &rules,
         guards,
-        element.data().inline_style.as_ref(),
-        element.data().inline_style_text.as_deref(),
+        inline_style,
+        inline_style_text,
         stylesheet_sources,
     ) {
         Some(WordBreakSource::BreakWord) => true,
@@ -638,7 +657,7 @@ pub(super) fn compute_element_style_with_math(
     };
     let computed = stylist.cascade_style_and_visited(
         Some(element),
-        None,
+        pseudo,
         &inputs,
         guards,
         parent_style,
@@ -653,7 +672,7 @@ pub(super) fn compute_element_style_with_math(
     let source_border_width_sources = winning_border_width_sources(
         &rules,
         guards,
-        element.data().inline_style.as_ref(),
+        inline_style,
         stylesheet_sources,
         computed.writing_mode,
     );
@@ -667,7 +686,7 @@ pub(super) fn compute_element_style_with_math(
         &source_border_width_sources,
         &computed,
         element.view.quirks_mode(),
-        element.data().inline_style_text.as_deref(),
+        inline_style_text,
         element.view.document_base_url(),
         element.view.shared_lock(),
         length_context,

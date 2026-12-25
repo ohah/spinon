@@ -18,6 +18,54 @@ impl NodeId {
     pub const fn get(self) -> u64 {
         self.0.get()
     }
+
+    /// 스타일이 요소에 덧붙인 상자나 글의 ID입니다. 문서는 1부터 차례로 번호를 나눠 주므로 가장 높은 비트를 쓴
+    /// 번호와 겹치지 않습니다. 요소의 번호가 너무 크면 만들지 못합니다.
+    pub(crate) const fn generated(self, slot: GeneratedSlot) -> Option<Self> {
+        if self.get() >= GENERATED >> SLOT_BITS {
+            return None;
+        }
+        Self::new(GENERATED | self.get() << SLOT_BITS | slot as u64)
+    }
+
+    pub(crate) const fn generated_slot(self) -> Option<GeneratedSlot> {
+        if self.get() < GENERATED {
+            return None;
+        }
+        Some(match self.get() % (1 << SLOT_BITS) {
+            0 => GeneratedSlot::BeforeBox,
+            1 => GeneratedSlot::BeforeItem,
+            2 => GeneratedSlot::BeforeText,
+            3 => GeneratedSlot::AfterBox,
+            4 => GeneratedSlot::AfterItem,
+            _ => GeneratedSlot::AfterText,
+        })
+    }
+
+    /// 스타일이 덧붙인 상자나 글이면 그것을 가진 요소이고, 아니면 자신입니다.
+    pub const fn originating_element(self) -> Self {
+        if self.get() < GENERATED {
+            return self;
+        }
+        match Self::new((self.get() & !GENERATED) >> SLOT_BITS) {
+            Some(element) => element,
+            None => self,
+        }
+    }
+}
+
+const GENERATED: u64 = 1 << 63;
+const SLOT_BITS: u32 = 3;
+
+/// 요소 하나에 덧붙일 수 있는 노드입니다.
+#[derive(Clone, Copy)]
+pub(crate) enum GeneratedSlot {
+    BeforeBox,
+    BeforeItem,
+    BeforeText,
+    AfterBox,
+    AfterItem,
+    AfterText,
 }
 
 impl fmt::Display for NodeId {

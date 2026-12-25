@@ -1,4 +1,4 @@
-use spinon_core::{NodeId, StyleRevision, TextOrientation, WritingMode};
+use spinon_core::{GeneratedPlace, NodeId, StyleRevision, TextOrientation, WritingMode};
 use style::{
     properties::{LonghandId, PropertyDeclarationId},
     shared_lock::StylesheetGuards,
@@ -7,9 +7,9 @@ use style::{
 use url::Url;
 
 use super::super::{
-    CascadeDiagnostic, ComputedStyleProfile, ComputedStyleSnapshot, CssCascadeError, CssViewport,
-    FLEX_ALIGNMENT_AUTHOR_PROPERTIES, FLEX_LAYOUT_AUTHOR_PROPERTIES, UA_STYLESHEET_ID,
-    UA_STYLESHEET_URL,
+    CascadeDiagnostic, ComputedGeneratedBox, ComputedStyleProfile, ComputedStyleSnapshot,
+    CssCascadeError, CssViewport, FLEX_ALIGNMENT_AUTHOR_PROPERTIES, FLEX_LAYOUT_AUTHOR_PROPERTIES,
+    UA_STYLESHEET_ID, UA_STYLESHEET_URL,
     device::{
         LayoutThreadState, acquire_stylo_preferences, initialize_stylo_preferences, make_device,
     },
@@ -39,7 +39,7 @@ use super::{
         ComputedElementSourceOverrides, compute_element_style, compute_element_style_with_math,
         computed_element_output,
     },
-    is_runtime_layout_profile,
+    generated, is_runtime_layout_profile,
     reuse::make_reuse_plan,
     validate_synthetic_document_box,
 };
@@ -596,6 +596,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                     compute_element_style_with_math(
                         &stylist,
                         element,
+                        None,
                         &guards,
                         parent_style.as_deref(),
                         parent_word_break_is_break_word,
@@ -640,7 +641,13 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                     reuse_stats.reused_style_elements += 1;
                     reuse_stats.context_style_elements += 1;
                 } else {
-                    let output = computed_element_output(
+                    let device_pixel_css_px = match profile {
+                        ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
+                            1.0 / f64::from(viewport.device_scale_factor)
+                        }
+                        _ => 1.0,
+                    };
+                    let mut output = computed_element_output(
                         properties,
                         profile,
                         &computed,
@@ -650,12 +657,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                             is_html_image: element.is_html_image(),
                             math_values: source_math,
                             border_widths: source_border_widths,
-                            device_pixel_css_px: match profile {
-                                ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
-                                    1.0 / f64::from(viewport.device_scale_factor)
-                                }
-                                _ => 1.0,
-                            },
+                            device_pixel_css_px,
                             word_break_is_break_word,
                         },
                     )?;
@@ -666,6 +668,62 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                             .is_some_and(|value| value == "none");
                     if !subtree_hidden && let Some(initial_only) = &initial_only {
                         initial_only.check(&computed, node_id)?;
+                        generated::check_own_content(&computed, node_id)?;
+                        // 이미지와 줄바꿈에는 덧붙일 내용이 없다.
+                        let has_content = !element.is_html_image() && !element.is_html_line_break();
+                        for (place, pseudo) in generated::PLACES.iter().filter(|_| has_content) {
+                            let (style, math_values, border_widths, word_break_is_break_word) =
+                                compute_element_style_with_math(
+                                    &stylist,
+                                    element,
+                                    Some(pseudo),
+                                    &guards,
+                                    Some(&computed),
+                                    word_break_is_break_word,
+                                    viewport,
+                                    &stylesheet_border_sources,
+                                );
+                            let Some(id) = place.node_id(node_id) else {
+                                continue;
+                            };
+                            let Some(text) = generated::text(&style, id)? else {
+                                continue;
+                            };
+                            if style.clone_display().is_none() {
+                                continue;
+                            }
+                            initial_only.check(&style, id)?;
+                            let output_style = |style: &_, id, math_values, border_widths| {
+                                computed_element_output(
+                                    properties,
+                                    profile,
+                                    style,
+                                    id,
+                                    false,
+                                    ComputedElementSourceOverrides {
+                                        is_html_image: false,
+                                        math_values,
+                                        border_widths,
+                                        device_pixel_css_px,
+                                        word_break_is_break_word,
+                                    },
+                                )
+                            };
+                            let item = generated::item_style(&stylist, &style, &text)
+                                .zip(place.item_id(node_id))
+                                .map(|(style, id)| {
+                                    output_style(&style, id, Default::default(), Default::default())
+                                })
+                                .transpose()?;
+                            let style = output_style(&style, id, math_values, border_widths)?;
+                            let mut item = ComputedGeneratedBox { text, style, item };
+                            generated::replace_empty_table(&mut item);
+                            let item = Some(Box::new(item));
+                            match place {
+                                GeneratedPlace::Before => output.before = item,
+                                GeneratedPlace::After => output.after = item,
+                            }
+                        }
                     }
                     elements.push(output);
                     reuse_stats.recomputed_style_elements += 1;

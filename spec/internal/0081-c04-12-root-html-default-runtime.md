@@ -215,7 +215,7 @@ walk(step);</code></pre>
 
 - `appearance`, `scroll-behavior`, `backdrop-filter`처럼 지원하지 않는 속성도 같다.
 - 값이 초기값인지는 스타일을 계산한 뒤에 확인한다. 초기값이 아니면 `unsupported_computed_value`와 함께 요소의 번호와 `opacity: 0.5` 같은 속성과 값을 알려 준다. 그리지 않는 `display:none` 요소는 확인하지 않는다.
-- `content`가 있는 `::before`와 `::after`, `::marker`, `::first-letter`는 거부한다.
+- `::marker`와 `::first-letter`는 거부한다. `::before`와 `::after`는 [상자를 덧붙이는 데](#요소의-앞뒤에-상자-덧붙이기) 쓴다.
 - `-moz-`, `-ms-`, `-o-`, `-khtml-`로 시작하는 속성과 값, 선택자는 Chrome도 읽지 않으므로 무시한다. `-moz-osx-font-smoothing`이 있는 초기화 스타일을 그대로 쓸 수 있다.
 - `-webkit-text-stroke`나 `-webkit-box-reflect`처럼 Chrome이 그리는 `-webkit-` 속성은 화면이 같은 값일 때만 받는다. 다른 값이면 스타일시트에서는 `cascade_failed`, `style` 속성에서는 `cascade_diagnostics`와 함께 적힌 자리를 알려 준다. 요소마다 기본값이 다른 `-webkit-margin-before` 같은 옛 이름은 언제나 거부한다. `-webkit-font-smoothing`처럼 휴대전화의 화면에 영향이 없는 속성은 받고 무시한다.
 - `text-transform`은 `none`, `uppercase`, `lowercase`, `capitalize`를 받는다. 요소마다 다르게 쓸 수 있고 화면에 그리는 글자만 바뀐다. 목록의 표시와 버튼은 바깥의 값을 이어받지 않는다. 문서의 언어에 따라 달라지는 규칙은 적용하지 않는다.
@@ -428,6 +428,28 @@ HTML이 화면보다 길면 손가락으로 끌거나 던져서 아래쪽을 본
 - Android는 휠로도 움직인다. 안쪽 상자의 스크롤, Android의 스크롤 막대, `scroll` 이벤트와 `scrollTo()`는 아직 없다.
 
 [스크롤 범위 305가지, 스크롤한 화면 60가지의 픽셀과 입력](evidence/root-html-page-scroll/README.md)을 Chrome과 비교했다.
+
+### 요소의 앞뒤에 상자 덧붙이기
+
+`::before`와 `::after`는 요소의 내용 앞과 뒤에 상자를 하나씩 덧붙인다. 문서를 바꾸지 않고 머리표나 꼬리표를 그릴 때 쓴다.
+
+```html
+<style>
+  .done::after { content:"끝남"; margin-left:8px; padding:2px 6px; color:#ffffff; background:#2f855a; border-radius:4px; }
+  .price::before { content:attr(data-label) " "; }
+</style>
+<p class="done">주문 확인</p>
+<p class="price" data-label="합계">12,000원</p>
+```
+
+- `content`에는 따옴표로 묶은 글과 `attr()`를 쓴다. 여러 개를 이어 쓸 수 있다. 빈 글이면 장식만 그린다.
+- 덧붙인 상자는 요소의 첫 자식 앞이나 마지막 자식 뒤에 놓은 `span`처럼 배치한다. `display`와 `position`, 크기, 배경, 테두리를 요소와 똑같이 쓴다. Flex와 Grid에서는 항목이 된다.
+- 상자를 누르면 그 상자를 가진 요소가 입력을 받는다. JavaScript로 읽는 문서에는 상자가 나타나지 않는다.
+- 받지 않는 값이면 상자를 가진 요소의 번호와 `::before position: relative`처럼 가상 요소의 이름을 붙인 이유를 알려 준다. `counter()`, 따옴표, 그림은 아직 받지 않는다.
+- 이미지와 `br`에는 상자를 덧붙이지 않는다.
+- `clear`는 받는다. `float`를 받지 않으므로 화면을 바꾸지 않는다. `display:table`은 글도 꾸밈도 없는 덧붙인 상자에만 쓸 수 있고, 자식의 위아래 여백을 가두는 데만 쓰인다.
+
+[카드 462가지](evidence/root-html-generated-content/README.md)의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 숨긴 요소
 
@@ -764,7 +786,7 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 
 `display:flow-root`는 자식의 위아래 여백을 상자 안에 가둔다. 첫 문단의 여백이 배경 밖으로 나가는 것을 막을 때 쓴다.
 
-[카드 489가지](evidence/root-html-line-clamp/README.md)의 픽셀과 입력을 Chrome과 비교했다.
+[카드 507가지](evidence/root-html-line-clamp/README.md)의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 줄바꿈
 

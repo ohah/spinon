@@ -79,7 +79,11 @@ impl CalcLayoutTree {
                     let margins = self.inline_edges_before(item);
                     origin.x + if is_rtl { x - margins } else { x + margins }
                 }
-                _ => self.empty_line_edge(block, parent_width, width, &item.anchor),
+                // 마지막 줄바꿈 뒤에 있는 상자는 들여 쓰지 않는다.
+                _ => {
+                    let indents = caret.is_none();
+                    self.empty_line_edge(block, parent_width, width, &item.anchor, indents)
+                }
             };
             let edge = if is_rtl {
                 AxisStaticEdge::End
@@ -138,13 +142,14 @@ impl CalcLayoutTree {
         closed.chain(opened).sum()
     }
 
-    /// 글이 없는 블록에서 정렬과 들여쓰기로 정한 자리입니다. Chrome처럼 첫 줄이 아니어도 들여 씁니다.
+    /// 글이 없는 자리에서 정렬과 들여쓰기로 정한 곳입니다. Chrome처럼 첫 줄이 아니어도 들여 씁니다.
     fn empty_line_edge(
         &self,
         block: TaffyNodeId,
         parent_width: Option<f32>,
         width: f32,
         anchor: &TextAnchor,
+        indents: bool,
     ) -> f32 {
         let style = &self.node(block).style;
         let resolve = |value, basis| self.resolve_calc_value(value, basis);
@@ -164,6 +169,7 @@ impl CalcLayoutTree {
             TextAlignMode::Start | TextAlignMode::Justify => 0.0,
         };
         let indent = text.text_indent + text.text_indent_percent * content;
+        let indent = if indents { indent } else { 0.0 };
         left + offset + if is_rtl { -indent } else { indent }
     }
 }

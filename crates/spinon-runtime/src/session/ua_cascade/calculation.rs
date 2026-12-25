@@ -1,12 +1,15 @@
 use super::author_stylesheets::collect_runtime_author_stylesheets;
 use super::runtime_layout::{
     RuntimeLayoutContext, RuntimeLayoutFailure, compute_runtime_layout, layout_failure,
+    root_html_default_render::generated,
 };
 use super::{
     CascadeDiagnostic, RuntimeLayoutCompleted, RuntimeUaCascadeRoot, WorkRequest,
     elapsed_microseconds, key_for_with_style_revision,
 };
-use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, HostParent, NodeId};
+use spinon_core::{
+    GeneratedPlace, HostDocumentSnapshot, HostNodeHandle, HostNodeKind, HostParent, NodeId,
+};
 use spinon_layout::MAX_LAYOUT_TREE_DEPTH;
 #[cfg(feature = "c19-2-box-paint-opacity-fixture-test")]
 use spinon_style::compute_c19_box_paint_opacity_cascade_with_stylesheets;
@@ -442,6 +445,21 @@ where
         }
     }
 
+    let generated = layout_context
+        .as_mut()
+        .filter(|_| profile == RuntimeCalculationProfile::RootHtmlDefaultRender)
+        .and_then(|(_, _, styles)| generated::insert(&request.snapshot, styles));
+    let generated = generated.map(|snapshot| WorkRequest {
+        key: request.key,
+        snapshot,
+        viewport: request.viewport,
+        previous_snapshot: None,
+        force_full: true,
+        invalidation: None,
+        previous_styles: None,
+    });
+    let request = generated.as_ref().unwrap_or(request);
+
     let layout = compute_runtime_layout(
         request,
         roots.len(),
@@ -450,7 +468,8 @@ where
         images,
         profile,
         render_snapshot_builder,
-    );
+    )
+    .map_err(name_originating_element);
 
     Ok(RuntimeCalculation {
         roots: roots.into(),
@@ -504,6 +523,28 @@ fn first_node_past_layout_depth_limit(
     Ok(None)
 }
 
+/// 덧붙인 상자에서 생긴 오류를 그 상자를 가진 요소와 가상 요소의 이름으로 알립니다.
+fn name_originating_element(mut failure: RuntimeLayoutFailure) -> RuntimeLayoutFailure {
+    let node = failure.node_id.and_then(NodeId::new);
+    if let Some((node, place)) = node.and_then(|node| Some((node, GeneratedPlace::of(node)?))) {
+        let name = match place {
+            GeneratedPlace::Before => "::before",
+            GeneratedPlace::After => "::after",
+        };
+        failure.node_id = Some(node.originating_element().get());
+        let element = node.originating_element().to_string();
+        failure.property = Some(match failure.property {
+            // 이유에 덧붙인 상자의 번호가 적혀 있기도 하다.
+            Some(property) => {
+                let property = property.replace(&node.to_string(), &element);
+                format!("{name} {property}")
+            }
+            None => name.to_owned(),
+        });
+    }
+    failure
+}
+
 fn tree_depth_failure(node: NodeId, depth: usize) -> RuntimeCalculation {
     failed_calculation(
         format!(
@@ -540,20 +581,23 @@ impl From<String> for RootFailure {
 }
 
 impl From<CssCascadeError> for RootFailure {
-    fn from(error: CssCascadeError) -> Self {
+    fn from(mut error: CssCascadeError) -> Self {
+        let mut failed_node = None;
+        if let CssCascadeError::UnsupportedComputedProperty { node, .. } = &mut error {
+            failed_node = Some(*node);
+            *node = node.originating_element();
+        }
         let message = error.to_string();
         match error {
             CssCascadeError::UnsupportedComputedProperty {
-                node,
-                property,
-                value,
+                property, value, ..
             } => Self::UnsupportedStyle(
                 message,
-                layout_failure(
+                name_originating_element(layout_failure(
                     "unsupported_computed_value",
-                    Some(node.get()),
+                    failed_node.map(NodeId::get),
                     Some(format!("{property}: {value}")),
-                ),
+                )),
             ),
             _ => Self::Other(message),
         }

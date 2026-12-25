@@ -221,6 +221,11 @@ impl<'a> StyloElement<'a> {
         self.view.element_data(self.element_ref)
     }
 
+    pub(super) fn is_html_line_break(self) -> bool {
+        self.host_element()
+            .is_some_and(HostElement::is_html_line_break)
+    }
+
     pub(super) fn is_html_image(self) -> bool {
         self.view.is_html_document()
             && atom_text(&self.local_name().0) == "img"

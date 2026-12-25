@@ -223,6 +223,15 @@ fn logical_properties_set_the_physical_side_of_the_writing_direction() {
     }
 }
 
+/// 보통 요소의 `content`는 그림일 때만 화면을 바꾼다.
+#[test]
+fn a_picture_that_would_replace_an_element_is_rejected() {
+    for found in rejected("content: url(https://spinon.invalid/a.png)") {
+        assert_eq!(found.map(|(property, _)| property), Some("content"));
+    }
+    assert_eq!(rejected("content: 'x'"), [None, None]);
+}
+
 #[test]
 fn pseudo_elements_that_would_change_the_screen_are_rejected() {
     let compute = |css: &str| {
@@ -243,15 +252,16 @@ fn pseudo_elements_that_would_change_the_screen_are_rejected() {
         "*, *::before, *::after { box-sizing: border-box }",
         "div::before { content: none; color: red }",
         "div::after { content: initial }",
+        "div::before { content: 'x'; clear: both }",
+        "div:after { content: '' }",
+        "div::before { content: var(--missing) }",
+        "div { content: 'x'; clear: left }",
         "::selection { color: red }",
         "input::placeholder { color: gray }",
     ] {
         assert!(compute(css).is_ok(), "{css}");
     }
     for (css, name) in [
-        ("div::before { content: 'x' }", "::before"),
-        ("div:after { content: '' }", "::after"),
-        ("div::before { content: var(--missing) }", "::before"),
         ("@media all { p, li::marker { color: red } }", "::marker"),
         ("p::first-letter { color: red }", "::first-letter"),
     ] {

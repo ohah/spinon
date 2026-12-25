@@ -1,14 +1,17 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use spinon_core::{HostDocumentSnapshot, HostElement, HostNodeHandle, HostNodeKind, NodeId};
+use spinon_core::{
+    DomString, HostDocumentSnapshot, HostElement, HostNodeHandle, HostNodeKind, NodeId,
+};
 use spinon_text_layout::{
     BOX_CHARACTER, InlineBoxStyle, InlineEdges, InlineRunStyle, MAX_INLINE_DEPTH, ParagraphBoxSize,
     ParagraphInput, ParagraphStyle, TextSource, VerticalAligns, WhiteSpaceMode,
 };
 
 use crate::{
-    HostInlineBoxes, LayoutDisplay, LayoutError, LayoutGridItemTextSource, LayoutLengthPercentage,
-    LayoutStyle, TextAnchor, TextFlowInput, TextFlowItem, TextParagraphInput,
+    HostInlineBoxes, LayoutBlockKind, LayoutDisplay, LayoutError, LayoutGridItemTextSource,
+    LayoutLengthPercentage, LayoutStyle, TextAnchor, TextFlowInput, TextFlowItem,
+    TextParagraphInput,
 };
 
 mod anonymous_flex;
@@ -248,6 +251,17 @@ impl ParagraphSourceCollector<'_> {
         let mut sources = Vec::new();
         let mut anchors = Vec::new();
         let mut has_block_child = false;
+        // Chrome은 `-webkit-box`에 직접 놓인 공백만 있는 글을 그리지 않는다. 글이나 줄바꿈 바로 뒤에서만 그린다.
+        let keeps_breaks = !matches!(
+            paragraph_style.white_space,
+            WhiteSpaceMode::Normal | WhiteSpaceMode::NoWrap
+        );
+        // 바로 앞에 있는 글이 공백으로 끝나는지 여부
+        let mut previous_text = None;
+        let drops_spaces = self
+            .styles
+            .get(&paragraph_id)
+            .is_some_and(|style| style.block_kind == LayoutBlockKind::WebkitBox);
 
         for handle in children {
             let node = self
@@ -255,7 +269,17 @@ impl ParagraphSourceCollector<'_> {
                 .node(handle)
                 .ok_or(LayoutError::InvalidHostDocumentRoot(handle.id()))?;
             match node.kind() {
-                HostNodeKind::Text(_) => self.push_text(handle, Vec::new(), &mut sources)?,
+                HostNodeKind::Text(text)
+                    if drops_spaces
+                        && text.is_only_collapsible_html_whitespace()
+                        && previous_text
+                            .is_none_or(|ends_with_space| ends_with_space && !keeps_breaks) => {}
+                HostNodeKind::Text(text) => {
+                    let last = text.code_units().last().copied();
+                    let last = DomString::from_utf16(last.as_slice());
+                    previous_text = Some(last.is_only_collapsible_html_whitespace());
+                    self.push_text(handle, Vec::new(), &mut sources)?;
+                }
                 HostNodeKind::Element(element) => {
                     let style = self
                         .styles
@@ -270,6 +294,7 @@ impl ParagraphSourceCollector<'_> {
                             self.excluded_layout_nodes,
                         )?;
                     } else if self.is_line_break(element) {
+                        previous_text = Some(true);
                         self.push_line_break(handle.id(), Vec::new(), &mut sources);
                     } else if let Some(&is_inline_level) = self.boxes.out_of_flow.get(&handle.id())
                     {
@@ -283,6 +308,7 @@ impl ParagraphSourceCollector<'_> {
                             style: paragraph_style.clone(),
                         });
                     } else if self.boxes.atomic.contains(&handle.id()) {
+                        previous_text = None;
                         self.push_box(handle.id(), element, Vec::new(), &mut sources);
                     } else if matches!(style.display, LayoutDisplay::Block | LayoutDisplay::Grid)
                         || (self.root_html && style.display == LayoutDisplay::Flex)
@@ -302,6 +328,7 @@ impl ParagraphSourceCollector<'_> {
                     } else if self.is_supported_inline(element)
                         && style.display == LayoutDisplay::Inline
                     {
+                        previous_text = None;
                         self.collect_inline_span(
                             handle,
                             paragraph_id,

@@ -24,6 +24,8 @@ mod fixture;
 #[cfg(test)]
 #[path = "root_html_default_render/flex_tests.rs"]
 mod flex_tests;
+#[path = "root_html_default_render/generated.rs"]
+pub(in crate::session::ua_cascade) mod generated;
 #[path = "root_html_default_render/hit_areas.rs"]
 mod hit_areas;
 #[path = "root_html_default_render/images.rs"]

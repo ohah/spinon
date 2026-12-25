@@ -33,6 +33,8 @@ const rareCards = [
   // 효과가 없는 상자와, 줄 수를 정하지 않은 상자
   ...['display:block', 'display:flow-root', 'display:flex', 'display:grid'].map(style => card('width:100px;overflow:visible;' + style, 'XXXX XXXX XXX XXXX XX XXXXX XXXX')),
   ...['none', 'initial', 'unset', 'var(--none)'].map(lines => card('width:100px;-webkit-line-clamp:' + lines, long)), card('width:60px;-webkit-line-clamp:none;white-space:nowrap;text-overflow:ellipsis', long), card('width:100px;-webkit-line-clamp:none;text-align:center;-webkit-box-pack:start', 'XX<br>XXXX'),
+  // 줄 수를 정하지 않은 상자에 직접 놓인 공백만 있는 글은 버린다.
+  ...['<b>XX</b> <b>XX</b>', 'X <b>XX</b> <b>XX</b> X', '<b>XX</b>\n<kbd style="width:9px;height:9px"></kbd> <b>XX</b>', '<b>XX </b> <b>XX</b>', '<b>X <b>X</b> <b>X</b></b>', '<b>XX</b> <br> <b>XX</b>'].flatMap(content => ['none', 'none;white-space:pre', '2'].map(lines => card('width:100px;-webkit-line-clamp:' + lines, content))),
   // 정렬과 방향은 줄임표를 놓기 전의 자리를 쓴다.
   ...['text-align:center', 'text-align:right', 'text-align:justify', 'direction:rtl', 'direction:rtl;text-align:center', 'text-indent:20px', 'text-indent:-20px', 'letter-spacing:2px', 'word-spacing:4px', 'line-height:9px', 'line-height:23px'].map(style => card('width:100px;' + style, long)),
   // 줄바꿈으로 끝난 줄과 빈 줄

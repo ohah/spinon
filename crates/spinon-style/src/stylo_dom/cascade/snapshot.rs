@@ -558,6 +558,18 @@ pub enum ComputedBlockKind {
     WebkitBox,
 }
 
+/// `::before`나 `::after`가 요소의 내용 앞뒤에 덧붙이는 상자입니다.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ComputedGeneratedBox {
+    /// `content`가 정한 글입니다. 비어 있어도 상자는 만듭니다.
+    pub text: String,
+    /// `node_id`는 [`spinon_core::GeneratedPlace::node_id`]로 만든 번호입니다.
+    pub style: ComputedElementStyle,
+    /// flex나 grid 상자의 글이 비었거나 공백뿐일 때 글을 감싸는 익명 블록의 스타일입니다. 보통 글이면 빈 글로는
+    /// 항목을 만들지 않지만 `content`의 글은 만들고, 이 항목이 상자의 기준선을 정합니다.
+    pub item: Option<ComputedElementStyle>,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ComputedElementStyle {
     pub node_id: NodeId,
@@ -572,6 +584,9 @@ pub struct ComputedElementStyle {
     pub is_atomic_inline: bool,
     /// 기본 HTML에서 `properties`의 `display`가 `block`일 때 어떤 블록인지 나타냅니다.
     pub block_kind: ComputedBlockKind,
+    /// 기본 HTML에서 내용의 앞과 뒤에 덧붙이는 상자입니다. 그리지 않는 요소에서는 비워 둡니다.
+    pub before: Option<Box<ComputedGeneratedBox>>,
+    pub after: Option<Box<ComputedGeneratedBox>>,
     /// 기본 HTML의 `-webkit-line-clamp`로 정한, 높이에 넣는 줄의 수입니다. 이 상자는 `FlowRoot`입니다.
     pub max_lines: Option<std::num::NonZeroU32>,
     /// 기본 HTML의 글 사이에 놓는 요소와 상자의 `vertical-align`입니다. 다른 요소에서는 효과가 없으므로 비워

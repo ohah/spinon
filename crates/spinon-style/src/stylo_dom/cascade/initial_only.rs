@@ -22,7 +22,7 @@ use crate::{
 };
 
 /// 짝이 되는 속성이 초기값이면 어떤 값이든 화면을 바꾸지 않는 속성입니다. 짝이 되는 속성은
-/// `background-image`, `mask-image`, `transform`, `animation-name`과 `transition`의 두 시간입니다. 이 속성에
+/// `background-image`, `mask-image`, `transform`, `float`, `animation-name`과 `transition`의 두 시간입니다. 이 속성에
 /// 다른 값을 쓰면 그 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다.
 const NO_EFFECT_ALONE: &[&str] = &[
     "background-attachment",
@@ -32,6 +32,7 @@ const NO_EFFECT_ALONE: &[&str] = &[
     "background-repeat",
     "background-size",
     "transform-origin",
+    "clear",
     "animation-composition",
     "animation-delay",
     "animation-direction",
@@ -105,7 +106,9 @@ impl InitialOnly {
         // 논리 속성은 글의 방향에 따라 물리 속성의 값을 정한다. 이름이 같은 쪽인지는 여기서 중요하지 않다.
         let id = id.to_physical(WritingMode::horizontal_tb());
         // `unset`과 `inherit`는 초기값인 부모와 자신의 값을 그대로 쓴다.
+        // `content`는 가상 요소의 상자를 만들므로 따로 확인한다.
         if allowed.contains(&id.name())
+            || id == LonghandId::Content
             || NO_EFFECT_ALONE.contains(&id.name())
             || declaration.get_css_wide_keyword().is_some()
             || self.0.iter().any(|(known, _)| *known == id)

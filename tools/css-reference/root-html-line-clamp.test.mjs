@@ -32,7 +32,7 @@ test('비교한 카드가 생성기의 결과와 같다', () => {
   assert.deepEqual([pixels.cell, pixels.step, pixels.style], [cell, step, cardStyle]);
   const cards = allCards();
   assert.deepEqual(pixels.cases.map(({ html }) => html), cards);
-  assert.deepEqual([cards.length, clampedCards().length], [489, 399]);
+  assert.deepEqual([cards.length, clampedCards().length], [507, 417]);
   const hits = pixels.cases.map(({ hits }) => hits).join('');
   assert.equal(hits.length, cards.length * (cell[0] / step) * (cell[1] / step));
   assert.ok(hits.split('?').length - 1 < hits.length / 10);

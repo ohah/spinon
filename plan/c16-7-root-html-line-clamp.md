@@ -4,7 +4,7 @@
 
 ## 구현 전 비교 모델
 
-- [카드 489가지](../tests/fixtures/css/references/line-clamp.json)의 픽셀과 입력을 받는 요소를 Chrome 159와 비교한다. 줄 수를 정한 카드가 399가지, `flow-root`와 보통 블록을 겹쳐 놓은 카드가 90가지다. [배율 2.625](../tests/fixtures/css/references/line-clamp-2.625.json)에서는 80가지의 픽셀을 비교한다.
+- [카드 507가지](../tests/fixtures/css/references/line-clamp.json)의 픽셀과 입력을 받는 요소를 Chrome 159와 비교한다. 줄 수를 정한 카드가 417가지, `flow-root`와 보통 블록을 겹쳐 놓은 카드가 90가지다. [배율 2.625](../tests/fixtures/css/references/line-clamp-2.625.json)에서는 80가지의 픽셀을 비교한다.
 - [HTML](../tests/fixtures/css/c16/root-html-line-clamp.html)과 [변경 코드](../tests/fixtures/css/c16/root-html-line-clamp-update.js)를 사용한다. 두 줄만 보이던 첫 소식을 펼치면 네 줄이 모두 보이고 아래의 소식이 그만큼 내려가야 한다.
 
 ## 구현 전 관찰
@@ -16,7 +16,7 @@
 - 줄임표의 자리는 줄을 정렬하기 전에 정한다. 그래서 가운데나 오른쪽으로 정렬한 줄에서는 줄임표가 상자의 밖으로 나가기도 한다.
 - 줄바꿈으로 끝난 줄에서는 줄바꿈이 있던 자리에 놓는다. 줄바꿈을 품은 요소가 있으면 그 여백의 앞이다.
 - 안에 블록이 있으면 블록 안의 줄까지 이어서 센다. 글 사이에 놓은 상자 안의 줄은 세지 않는다.
-- 줄 수를 `none`으로 되돌리면 `-webkit-box`가 그대로 남는다. 글만 있으면 보통 블록과 같은 모양이지만 `text-overflow`의 효과가 없고, 바깥의 줄에는 마지막 줄 대신 첫 줄을 맞춘다.
+- 줄 수를 `none`으로 되돌리면 `-webkit-box`가 그대로 남는다. 글만 있으면 보통 블록과 같은 모양이지만 `text-overflow`의 효과가 없고, 바깥의 줄에는 마지막 줄 대신 첫 줄을 맞춘다. 상자에 직접 놓인 공백만 있는 글은 버리므로 두 인라인 요소 사이의 간격이 사라진다. 글이나 줄바꿈의 바로 뒤에 있으면 남긴다.
 - `flow-root`는 자식의 위아래 여백을 상자 안에 가둔다. 비어 있어도 자신의 위아래 여백을 합치지 않는다.
 
 ## 그리는 방법

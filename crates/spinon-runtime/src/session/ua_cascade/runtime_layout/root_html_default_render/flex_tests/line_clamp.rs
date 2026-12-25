@@ -10,7 +10,7 @@ const PIXELS: &str = include_str!(concat!(
 
 #[test]
 fn clamped_lines_are_painted_like_chrome() {
-    super::rounded_corners::compare_pixels(PIXELS, 489, [9., 130., 30.]);
+    super::rounded_corners::compare_pixels(PIXELS, 507, [9., 130., 30.]);
 }
 
 #[test]

@@ -114,6 +114,8 @@ mod spacing;
 #[path = "incremental/vertical_align.rs"]
 mod vertical_align;
 
+mod generated;
+
 mod webkit_box;
 pub(super) use aspect_ratio::{computed_aspect_ratio_serialization, computed_layout_aspect_ratio};
 pub(super) use border::{computed_layout_border, used_width};

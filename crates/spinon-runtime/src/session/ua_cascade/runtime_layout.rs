@@ -40,7 +40,7 @@ mod fixtures;
 #[path = "runtime_layout/root_html_contents.rs"]
 mod root_html_contents;
 #[path = "runtime_layout/root_html_default_render.rs"]
-mod root_html_default_render;
+pub(super) mod root_html_default_render;
 #[cfg(feature = "c04-12-root-html-text-paint-fixture-test")]
 #[path = "runtime_layout/root_html_text_paint.rs"]
 mod root_html_text_paint;

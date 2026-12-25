@@ -69,6 +69,19 @@ fn confirmation_publishes_exact_snapshot_and_existing_hit_test_target() {
     assert_eq!(confirmed.hit_test_css_point(2.0, 2.0), None);
 }
 
+/// `::before`가 만든 상자를 누르면 그 상자를 가진 요소가 입력을 받는다.
+#[test]
+fn generated_boxes_hit_their_element() {
+    let element = NodeId::new(12).unwrap();
+    let generated = spinon_core::GeneratedPlace::Before
+        .node_id(element)
+        .unwrap();
+    let mut registry = registry(1, 2);
+    let submitted = registry.submit(snapshot(generated.get(), 0.0)).unwrap();
+    let confirmed = registry.confirm_presented(&submitted).unwrap();
+    assert_eq!(confirmed.hit_test_css_point(2.0, 2.0), Some(element));
+}
+
 #[test]
 fn newer_pending_frame_keeps_previous_confirmation_until_it_is_confirmed() {
     let mut registry = registry(1, 2);

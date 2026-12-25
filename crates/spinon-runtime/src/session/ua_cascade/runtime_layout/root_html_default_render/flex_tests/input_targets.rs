@@ -4,6 +4,16 @@ use serde_json::Value;
 
 /// 기준에 적힌 요소의 첫 글자를 `owner`로 바꿔 비교하고, 요소가 받은 점과 칸이 받은 점의 수를 돌려줍니다.
 pub(super) fn compare(reference: &str, owner: impl Fn(&str, char) -> char) -> [usize; 2] {
+    compare_with(reference, |html, actual, expected| {
+        actual == owner(html, expected)
+    })
+}
+
+/// 점마다 입력을 받은 요소와 기준에 적힌 요소의 첫 글자를 `is_same`으로 비교합니다.
+pub(super) fn compare_with(
+    reference: &str,
+    is_same: impl Fn(&str, char, char) -> bool,
+) -> [usize; 2] {
     let reference: Value = serde_json::from_str(reference).unwrap();
     let number = |value: &Value| value.as_i64().unwrap() as i32;
     let [width, height] = [0, 1].map(|index| number(&reference["cell"][index]));
@@ -26,7 +36,9 @@ pub(super) fn compare(reference: &str, owner: impl Fn(&str, char) -> char) -> [u
             }
             let [x, y] = [x, y].map(|at| (at * step + step / 2) as f32);
             let hit = scene.hit_test_css_point(x, y).unwrap();
-            let node = document.node(input.node_handles[&hit.node_id()]).unwrap();
+            let node = document
+                .node(input.node_handles[&hit.node_id().originating_element()])
+                .unwrap();
             let actual = match node.kind() {
                 spinon_core::HostNodeKind::Element(element) => element.local_name(),
                 _ => panic!("요소가 아닌 대상"),
@@ -36,8 +48,7 @@ pub(super) fn compare(reference: &str, owner: impl Fn(&str, char) -> char) -> [u
             } else {
                 actual.chars().next().unwrap()
             };
-            let expected = owner(content, expected);
-            if actual != expected {
+            if !is_same(content, actual, expected) {
                 wrong.push(format!("{index}: {x},{y} {actual} != {expected} {content}"));
                 break;
             }

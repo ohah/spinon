@@ -808,23 +808,14 @@ fn unsupported_rule_feature(
 
 /// 그리지 못하는 가상 요소를 꾸미는 규칙이면 그 이름을 돌려줍니다.
 ///
-/// `::before`와 `::after`는 `content`가 있을 때만 상자를 만듭니다. `::selection`이나 입력란의 가상 요소는
-/// 나타날 화면이 없으므로 결과를 바꾸지 않습니다.
+/// `::selection`이나 입력란의 가상 요소는 나타날 화면이 없으므로 결과를 바꾸지 않습니다.
 fn unsupported_pseudo_element(
     rule: &StyleRule,
     block: &PropertyDeclarationBlock,
 ) -> Option<String> {
-    let makes_box = block.declarations().iter().any(|declaration| {
-        let mut value = String::new();
-        declaration.id().name() == "content"
-            && declaration.get_css_wide_keyword().is_none()
-            && (declaration.to_css(&mut value).is_err()
-                || !matches!(value.as_str(), "none" | "normal"))
-    });
     let selectors = rule.selectors.slice().iter();
     let unsupported = selectors.filter_map(|selector| selector.pseudo_element());
     let mut unsupported = unsupported.filter(|pseudo| match pseudo {
-        PseudoElement::Before | PseudoElement::After => makes_box,
         PseudoElement::Marker | PseudoElement::FirstLetter => !block.is_empty(),
         _ => false,
     });

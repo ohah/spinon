@@ -291,6 +291,8 @@ fn style(
         is_inline_level: false,
         is_atomic_inline: false,
         block_kind: Default::default(),
+        before: None,
+        after: None,
         max_lines: None,
         vertical_align: None,
         object_position: None,

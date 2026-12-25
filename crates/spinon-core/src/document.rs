@@ -1,4 +1,5 @@
 mod collection;
+mod generated;
 mod mutation;
 mod snapshot;
 mod types;
@@ -7,11 +8,15 @@ mod types;
 mod collection_tests;
 
 #[cfg(test)]
+mod generated_tests;
+
+#[cfg(test)]
 mod reservation_tests;
 #[cfg(test)]
 mod tests;
 
 pub use collection::CollectionPlan;
+pub use generated::{GeneratedBox, GeneratedPlace};
 pub use snapshot::HostDocumentSnapshot;
 pub use types::{
     AttributeName, DocumentChangeBatch, DocumentError, DocumentErrorKind, DocumentGeneration,

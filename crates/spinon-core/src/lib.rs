@@ -10,8 +10,8 @@ pub use batch::{Change, ChangeBatch, CommitReceipt, Operation};
 pub use document::{
     AttributeName, CollectionPlan, DocumentChangeBatch, DocumentError, DocumentErrorKind,
     DocumentGeneration, DocumentOperation, DocumentReceipt, DocumentRevision, DomString,
-    ElementState, HostDocument, HostDocumentSnapshot, HostElement, HostNode, HostNodeHandle,
-    HostNodeKind, HostParent, OwnerId, RenderTreeRevision,
+    ElementState, GeneratedBox, GeneratedPlace, HostDocument, HostDocumentSnapshot, HostElement,
+    HostNode, HostNodeHandle, HostNodeKind, HostParent, OwnerId, RenderTreeRevision,
 };
 pub use error::{CommitError, CommitErrorKind};
 pub use id::{

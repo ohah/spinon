@@ -153,10 +153,11 @@ pub use snapshot::{
     ComputedCssMath, ComputedCssMaxSize, ComputedCssOpacity, ComputedCssOverflow,
     ComputedCssOverflowClipMargin, ComputedCssOverflowVisualBox, ComputedCssOverscrollBehavior,
     ComputedCssPosition, ComputedCssSpacingValue, ComputedCssTouchAction, ComputedCssVerticalAlign,
-    ComputedCssVisibility, ComputedCssZIndex, ComputedElementStyle, ComputedLayoutAspectRatio,
-    ComputedLayoutBorder, ComputedLayoutDimensions, ComputedLayoutInsets, ComputedLayoutSpacing,
-    ComputedStyleProfile, ComputedStyleSnapshot, CssColorScheme, CssMediaEnvironment,
-    CssPointerCapabilities, CssPrimaryPointer, CssViewport, FixedContainingBlockEffect,
+    ComputedCssVisibility, ComputedCssZIndex, ComputedElementStyle, ComputedGeneratedBox,
+    ComputedLayoutAspectRatio, ComputedLayoutBorder, ComputedLayoutDimensions,
+    ComputedLayoutInsets, ComputedLayoutSpacing, ComputedStyleProfile, ComputedStyleSnapshot,
+    CssColorScheme, CssMediaEnvironment, CssPointerCapabilities, CssPrimaryPointer, CssViewport,
+    FixedContainingBlockEffect,
 };
 pub use ua_baseline::compute_supported_elements_ua_cascade;
 

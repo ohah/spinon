@@ -24,6 +24,8 @@ mod dashed_borders;
 mod device_scales;
 #[path = "flex_tests/empty_inlines.rs"]
 mod empty_inlines;
+#[path = "flex_tests/generated_content.rs"]
+mod generated_content;
 #[path = "flex_tests/gradients.rs"]
 mod gradients;
 #[path = "flex_tests/grid.rs"]
@@ -228,13 +230,15 @@ fn prepared_html_without_markers(
     let root = snapshot.root_children().next().unwrap();
     let view = StyloDocumentView::new_root_html_shared(Arc::clone(&snapshot), root).unwrap();
     let sheets = collect_runtime_author_stylesheets(&snapshot).unwrap();
-    let styles = spinon_style::compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+    let mut styles = spinon_style::compute_runtime_root_html_text_paint_cascade_with_stylesheets(
         &view,
         &sheets,
         viewport,
         StyleRevision::INITIAL,
     )
     .unwrap();
+    let generated = super::generated::insert(&snapshot, &mut styles);
+    let snapshot = generated.unwrap_or(snapshot);
     let mut input = super::prepare(
         &snapshot,
         root,
