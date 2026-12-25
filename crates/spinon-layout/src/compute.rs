@@ -533,6 +533,8 @@ fn collect_frames(
 ) -> Result<LayoutOutput, LayoutError> {
     let mut frames = BTreeMap::new();
     let mut used_box_edges = BTreeMap::new();
+    let mut relative_offsets = BTreeMap::new();
+    let mut grid_areas = BTreeMap::new();
     let mut flex_paint_order = BTreeMap::new();
     let nodes = input.nodes.iter();
     let children = nodes.flat_map(|node| node.children.iter().map(move |child| (*child, node.id)));
@@ -613,8 +615,21 @@ fn collect_frames(
                     bottom: layout.border.bottom,
                     left: layout.border.left,
                 },
+                margin: crate::LayoutBorder {
+                    top: layout.margin.top,
+                    right: layout.margin.right,
+                    bottom: layout.margin.bottom,
+                    left: layout.margin.left,
+                },
             },
         );
+        let relative = tree.relative_offset(external_id);
+        if relative.x != 0.0 || relative.y != 0.0 {
+            relative_offsets.insert(external_id, [relative.x, relative.y]);
+        }
+        if let Some(area) = tree.grid_area(external_id) {
+            grid_areas.insert(external_id, area);
+        }
         let hoisted = tree.positioned_descendants(external_id);
         pending.extend(hoisted.map(|child| (child, frame.x, frame.y, Some(external_id))));
         for &child in tree.layout_children(external_id).iter().rev() {
@@ -626,6 +641,8 @@ fn collect_frames(
     Ok(LayoutOutput {
         revision: input.revision,
         flow_frames: frames.clone(),
+        relative_offsets,
+        grid_areas,
         used_box_edges,
         positioned_owners: BTreeMap::new(),
         fixed_owners: BTreeMap::new(),

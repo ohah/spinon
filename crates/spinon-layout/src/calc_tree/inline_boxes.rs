@@ -299,7 +299,7 @@ impl CalcLayoutTree {
                     (true, false) => child.line_y.map(|y| y.clamp(0.0, height)),
                     (false, _) => child.line_y,
                 };
-                line.map(|y| child.layout.location.y - child.relative_y + y)
+                line.map(|y| child.layout.location.y - child.relative.y + y)
             })
         };
         self.node_mut(id).line_y = line;

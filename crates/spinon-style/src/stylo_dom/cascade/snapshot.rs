@@ -608,7 +608,7 @@ pub struct ComputedElementStyle {
     pub layout_overflow_y: Option<ComputedCssOverflow>,
     /// C13.1 profile에서만 설정하는 typed `overflow-clip-margin` 값입니다.
     pub overflow_clip_margin: Option<ComputedCssOverflowClipMargin>,
-    /// C13.3 style profile에서만 설정하는 물리 축 overscroll 정책입니다.
+    /// C13.3 style profile과 기본 HTML에서만 설정하는 물리 축 overscroll 정책입니다.
     pub input_overscroll_behavior_x: Option<ComputedCssOverscrollBehavior>,
     pub input_overscroll_behavior_y: Option<ComputedCssOverscrollBehavior>,
     /// C13.3 style profile에서만 설정하는 제한 direct-pan 정책입니다.

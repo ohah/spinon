@@ -201,6 +201,10 @@ pub struct LayoutOutput {
     pub used_box_edges: BTreeMap<NodeId, LayoutUsedBoxEdges>,
     /// 상대 inset을 모두 중립화한 normal-flow 기준 프레임입니다.
     pub flow_frames: BTreeMap<NodeId, LayoutFrame>,
+    /// `position:relative`로 자신만 옮긴 거리입니다. 옮기지 않은 상자는 없습니다.
+    pub relative_offsets: BTreeMap<NodeId, [f32; 2]>,
+    /// 상자의 왼쪽 위에서 잰, Grid의 행과 열이 차지한 왼쪽, 위, 오른쪽, 아래 끝입니다.
+    pub grid_areas: BTreeMap<NodeId, [f32; 4]>,
     /// 각 box가 사용할 수 있는 가장 가까운 relative containing block입니다.
     pub positioned_owners: BTreeMap<NodeId, PositionedContainingBlockOwner>,
     /// CSS fixed box의 viewport owner를 absolute owner와 별도로 보존합니다.
@@ -245,6 +249,7 @@ pub struct LayoutTextFlowSegment {
 pub struct LayoutUsedBoxEdges {
     pub padding: LayoutBorder,
     pub border: LayoutBorder,
+    pub margin: LayoutBorder,
 }
 
 /// 계산 트리 안에서 nearest positioned containing block이 되는 owner입니다.

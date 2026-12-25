@@ -1,6 +1,7 @@
 use spinon_core::{NodeId, WritingMode};
 use taffy::{
-    CoreStyle, Display, LayoutPartialTree, MaybeResolve, NodeId as TaffyNodeId, ResolveOrZero,
+    CoreStyle, Display, LayoutPartialTree, LengthPercentageAuto, MaybeResolve,
+    NodeId as TaffyNodeId, Point, ResolveOrZero, Size,
 };
 
 use super::{CalcLayoutTree, Node};
@@ -81,19 +82,31 @@ impl CalcLayoutTree {
         self.paragraph_baselines(id, content, border.top + padding.top)
     }
 
-    pub(super) fn record_relative_y(&mut self, id: TaffyNodeId, height: Option<f32>) {
+    /// `position:relative`로 옮긴 거리를 적어 둡니다.
+    pub(super) fn record_relative(&mut self, id: TaffyNodeId, parent: Size<Option<f32>>) {
         let style = &self.node(id).style;
         let inset = style.inset();
-        if style.position().is_out_of_flow() || (inset.top.is_auto() && inset.bottom.is_auto()) {
+        let is_static = [inset.left, inset.top, inset.right, inset.bottom]
+            .iter()
+            .all(|side| side.is_auto());
+        if style.position().is_out_of_flow() || is_static {
             return;
         }
         let resolve = |value, basis| self.resolve_calc_value(value, basis);
-        let offset = inset
-            .top
-            .maybe_resolve(height, resolve)
-            .or_else(|| inset.bottom.maybe_resolve(height, resolve).map(|v| -v))
-            .unwrap_or(0.);
-        self.node_mut(id).relative_y = offset;
+        let offset = |start: LengthPercentageAuto, end: LengthPercentageAuto, basis| {
+            let start: Option<f32> = start.maybe_resolve(basis, resolve);
+            let end: Option<f32> = end.maybe_resolve(basis, resolve);
+            start.or(end.map(|end| -end)).unwrap_or(0.)
+        };
+        self.node_mut(id).relative = Point {
+            x: offset(inset.left, inset.right, parent.width),
+            y: offset(inset.top, inset.bottom, parent.height),
+        };
+    }
+
+    /// `position:relative`로 옮긴 거리입니다.
+    pub(crate) fn relative_offset(&self, id: NodeId) -> Point<f32> {
+        self.node(self.engine_id(id)).relative
     }
 
     /// 정적 위치를 구하는 단계에서는 절대 위치 항목도 흐름에 들어갑니다.
@@ -105,7 +118,7 @@ impl CalcLayoutTree {
 
     pub(crate) fn flow_y(&self, id: NodeId) -> f32 {
         let item = self.node(self.engine_ids[&id]);
-        item.layout.location.y - item.relative_y
+        item.layout.location.y - item.relative.y
     }
 
     /// 최종 좌표에서 문단을 독립적으로 확인합니다. 블록을 벗어날 때만 그 블록의
@@ -169,7 +182,7 @@ impl CalcLayoutTree {
                 return Ok(result);
             };
             if let Some(pair) = result {
-                let y = layout.location.y - item.relative_y;
+                let y = layout.location.y - item.relative.y;
                 let inherited = parent.get_or_insert(BaselineMetrics {
                     first: y + pair.first,
                     last: y + pair.last,

@@ -8,19 +8,17 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.widget.OverScroller;
 
-/** 기본 문서를 끌고 던지는 동작과 휠을 기기 픽셀의 이동량으로 바꿉니다. UI 스레드에서만 사용합니다. */
+/** 기본 문서와 그 안의 스크롤 상자를 끌고 던지는 동작과 휠을 기기 픽셀의 이동량으로 바꿉니다. UI 스레드에서만 사용합니다. */
 final class PageScrollGesture extends GestureDetector.SimpleOnGestureListener
         implements View.OnTouchListener, View.OnGenericMotionListener, Runnable {
-    /** 스크롤할 문서입니다. */
-    interface Page {
-        /** 문서의 자리와 끝 {x, y, 가로 끝, 세로 끝}입니다. 아직 그리지 않은 이동량도 더한 값입니다. */
-        int[] position();
-
-        void scrollBy(int deltaX, int deltaY);
-    }
+    /** 한 방향으로 이만큼 더 많이 끌면 손을 뗄 때까지 그 축으로만 움직입니다. Chrome의 값입니다. */
+    private static final float AXIS_LOCK_RATIO = 1.25f;
+    /** 휠을 이만큼(ms) 쉬면 스크롤할 대상을 다시 찾습니다. */
+    private static final long WHEEL_PAUSE = 500;
 
     private final View view;
-    private final Page page;
+    private final ScrollTracker tracker;
+    private final Runnable draw;
     private final GestureDetector detector;
     private final OverScroller scroller;
     private final float touchSlop;
@@ -30,14 +28,20 @@ final class PageScrollGesture extends GestureDetector.SimpleOnGestureListener
     /** 옮기지 못하고 남은 1픽셀 미만의 거리 */
     private float restX;
     private float restY;
+    private boolean locksX;
+    private boolean locksY;
     private int flungX;
     private int flungY;
+    /** 대상을 찾으면 던질 속도. 던질 것이 없으면 null이다. */
+    private int[] pendingFling;
+    private long lastWheel;
 
-    private PageScrollGesture(View view, Page page) {
+    private PageScrollGesture(View view, ScrollTracker tracker, Runnable draw) {
         Context context = view.getContext();
         ViewConfiguration configuration = ViewConfiguration.get(context);
         this.view = view;
-        this.page = page;
+        this.tracker = tracker;
+        this.draw = draw;
         detector = new GestureDetector(context, this);
         scroller = new OverScroller(context);
         touchSlop = configuration.getScaledTouchSlop();
@@ -45,8 +49,9 @@ final class PageScrollGesture extends GestureDetector.SimpleOnGestureListener
         wheelY = configuration.getScaledVerticalScrollFactor();
     }
 
-    static void install(View view, Page page) {
-        PageScrollGesture gesture = new PageScrollGesture(view, page);
+    /** draw는 옮긴 자리를 화면에 그리도록 요청합니다. */
+    static void install(View view, ScrollTracker tracker, Runnable draw) {
+        PageScrollGesture gesture = new PageScrollGesture(view, tracker, draw);
         view.setOnTouchListener(gesture);
         view.setOnGenericMotionListener(gesture);
     }
@@ -60,7 +65,9 @@ final class PageScrollGesture extends GestureDetector.SimpleOnGestureListener
     public boolean onGenericMotion(View moved, MotionEvent event) {
         if (event.getActionMasked() != MotionEvent.ACTION_SCROLL
                 || !event.isFromSource(InputDevice.SOURCE_CLASS_POINTER)) return false;
-        scroller.forceFinished(true);
+        stop();
+        if (event.getEventTime() - lastWheel > WHEEL_PAUSE) tracker.start(event.getX(), event.getY());
+        lastWheel = event.getEventTime();
         scrollBy(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * wheelX,
                 -event.getAxisValue(MotionEvent.AXIS_VSCROLL) * wheelY);
         return true;
@@ -68,10 +75,11 @@ final class PageScrollGesture extends GestureDetector.SimpleOnGestureListener
 
     @Override
     public boolean onDown(MotionEvent event) {
-        scroller.forceFinished(true);
+        stop();
+        tracker.start(event.getX(), event.getY());
         isFirstMove = true;
-        restX = 0;
-        restY = 0;
+        locksX = false;
+        locksY = false;
         return true;
     }
 
@@ -83,29 +91,44 @@ final class PageScrollGesture extends GestureDetector.SimpleOnGestureListener
             isFirstMove = false;
             float distance = (float) Math.hypot(distanceX, distanceY);
             kept = distance > touchSlop ? 1 - touchSlop / distance : 0;
+            locksX = Math.abs(distanceY) > Math.abs(distanceX) * AXIS_LOCK_RATIO;
+            locksY = Math.abs(distanceX) > Math.abs(distanceY) * AXIS_LOCK_RATIO;
         }
-        scrollBy(distanceX * kept, distanceY * kept);
+        scrollBy(locksX ? 0 : distanceX * kept, locksY ? 0 : distanceY * kept);
         return true;
     }
 
     @Override
     public boolean onFling(MotionEvent down, MotionEvent up, float velocityX, float velocityY) {
-        int[] position = page.position();
-        flungX = position[0];
-        flungY = position[1];
-        scroller.fling(flungX, flungY, Math.round(-velocityX), Math.round(-velocityY),
-                0, position[2], 0, position[3]);
+        pendingFling = new int[] {
+            locksX ? 0 : Math.round(-velocityX), locksY ? 0 : Math.round(-velocityY),
+        };
+        // 끌기로 인정받자마자 손을 떼면 1픽셀을 옮겨 그 방향의 대상을 찾는다.
+        if (tracker.isStill()) move(Integer.signum(pendingFling[0]), Integer.signum(pendingFling[1]));
         view.postOnAnimation(this);
         return true;
     }
 
-    /** 던진 문서를 화면이 갱신될 때마다 옮깁니다. */
+    /** 던진 대상을 화면이 갱신될 때마다 옮깁니다. */
     @Override
     public void run() {
+        if (pendingFling != null) {
+            // 빠르게 던지면 대상을 찾기 전에 손을 뗀다. 끝을 알아야 던질 수 있다.
+            if (tracker.isFinding()) {
+                view.postOnAnimation(this);
+                return;
+            }
+            int[] position = tracker.position();
+            flungX = position[0];
+            flungY = position[1];
+            scroller.fling(flungX, flungY, pendingFling[0], pendingFling[1],
+                    position[2], position[4], position[3], position[5]);
+            pendingFling = null;
+        }
         if (!scroller.computeScrollOffset()) return;
         int x = scroller.getCurrX();
         int y = scroller.getCurrY();
-        page.scrollBy(x - flungX, y - flungY);
+        move(x - flungX, y - flungY);
         flungX = x;
         flungY = y;
         view.postOnAnimation(this);
@@ -118,6 +141,17 @@ final class PageScrollGesture extends GestureDetector.SimpleOnGestureListener
         int y = (int) restY;
         restX -= x;
         restY -= y;
-        page.scrollBy(x, y);
+        move(x, y);
+    }
+
+    private void move(int deltaX, int deltaY) {
+        if (tracker.scrollBy(deltaX, deltaY)) draw.run();
+    }
+
+    private void stop() {
+        scroller.forceFinished(true);
+        pendingFling = null;
+        restX = 0;
+        restY = 0;
     }
 }

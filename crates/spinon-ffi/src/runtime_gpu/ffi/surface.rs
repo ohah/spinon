@@ -2,7 +2,7 @@ use super::{
     ERR_ARGUMENT, ERR_OUTPUT, RuntimeGpuHost, SpinonRuntimeGpuHost, raw_host, renderer_result,
     write_host_coded_result,
 };
-use crate::runtime_gpu::presentation::SpinonPageScroll;
+use crate::runtime_gpu::presentation::SpinonScroll;
 use std::ffi::{c_char, c_void};
 use std::ptr;
 
@@ -160,23 +160,52 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_draw(
 }
 
 #[unsafe(no_mangle)]
-/// 기본 문서를 기기의 픽셀만큼 스크롤하고 옮긴 뒤의 자리와 끝을 `page_scroll`에 적습니다. 다시 배치하지
-/// 않으며, 바뀐 자리는 다음 draw에 나타납니다. 이동량이 0이면 현재 자리만 읽습니다.
+/// 화면의 점(기기의 픽셀)에서 내용을 왼쪽과 위로 옮기려고 할 때 움직일 대상을 찾아 `scroll`에 적습니다. 손가락을
+/// 뗄 때까지 이 대상을 `spinon_runtime_gpu_host_scroll_by`로 옮깁니다.
 ///
 /// # Safety
-/// `host`는 live GPU host이고 `page_scroll`은 쓸 수 있는 `SpinonPageScroll`을 가리켜야 합니다. draw가
-/// 장면을 잠그므로 draw와 같은 render queue에서 호출합니다.
-pub unsafe extern "C" fn spinon_runtime_gpu_host_scroll_page_by(
+/// `host`는 live GPU host이고 `scroll`은 쓸 수 있는 `SpinonScroll`을 가리켜야 합니다. draw가 장면을 잠그므로
+/// draw와 같은 render queue에서 호출합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_scroll_target_at(
     host: *mut SpinonRuntimeGpuHost,
+    x_px: f32,
+    y_px: f32,
     delta_x_px: i32,
     delta_y_px: i32,
-    page_scroll: *mut SpinonPageScroll,
+    scroll: *mut SpinonScroll,
 ) -> i32 {
-    let Some(host) = raw_host(host).filter(|_| !page_scroll.is_null()) else {
+    let Some(host) = raw_host(host).filter(|_| !scroll.is_null()) else {
         return ERR_ARGUMENT;
     };
-    let scroll = host.presentation.scroll_page_by([delta_x_px, delta_y_px]);
-    unsafe { page_scroll.write(scroll.unwrap_or_default()) };
+    let target = host
+        .presentation
+        .scroll_target_at([x_px, y_px], [delta_x_px, delta_y_px]);
+    unsafe { scroll.write(target.unwrap_or_default()) };
+    0
+}
+
+#[unsafe(no_mangle)]
+/// 문서나 스크롤 상자를 기기의 픽셀만큼 스크롤하고 옮긴 뒤의 자리와 끝을 `scroll`에 적습니다. `target`이 0이면
+/// 문서입니다. 다시 배치하지 않으며, 바뀐 자리는 다음 draw에 나타납니다. 이동량이 0이면 현재 자리만 읽습니다. 상자가
+/// 문서에서 없어졌으면 문서의 자리를 적습니다.
+///
+/// # Safety
+/// `host`는 live GPU host이고 `scroll`은 쓸 수 있는 `SpinonScroll`을 가리켜야 합니다. draw가 장면을 잠그므로
+/// draw와 같은 render queue에서 호출합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_scroll_by(
+    host: *mut SpinonRuntimeGpuHost,
+    target: u64,
+    delta_x_px: i32,
+    delta_y_px: i32,
+    scroll: *mut SpinonScroll,
+) -> i32 {
+    let Some(host) = raw_host(host).filter(|_| !scroll.is_null()) else {
+        return ERR_ARGUMENT;
+    };
+    let moved = host
+        .presentation
+        .scroll_by(target, [delta_x_px, delta_y_px]);
+    unsafe { scroll.write(moved.unwrap_or_default()) };
     0
 }
 

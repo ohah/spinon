@@ -60,7 +60,8 @@ pub(crate) fn build_image_geometry(
             .iter()
             .find(|render_box| render_box.node_id() == image.node_id())
             .ok_or_else(|| format!("runtime image node {}가 장면에 없습니다", image.node_id()))?;
-        let mapping = mapping.scrolled(scene.node_scroll_px(render_box.node_id()));
+        let place = scene.box_place(render_box.node_id());
+        let mapping = mapping.placed(place);
         let outer = render_box.frame_css_px();
         // 그림을 자를 때도 맞춤 크기를 계산할 때와 같은 콘텐츠 경계를 씁니다.
         let frame = image
@@ -104,10 +105,11 @@ pub(crate) fn build_image_geometry(
         let bottom = frame_y1.min(object_y1);
         let [clip_x0, clip_y0, clip_x1, clip_y1] =
             mapping.snapped_clip_css(render_box.clip_css_px());
-        let x0 = left.max(clip_x0);
-        let x1 = right.min(clip_x1);
-        let y0 = top.max(clip_y0);
-        let y1 = bottom.min(clip_y1);
+        let screen = mapping.visible_css();
+        let x0 = left.max(clip_x0).max(screen[0]);
+        let x1 = right.min(clip_x1).min(screen[2]);
+        let y0 = top.max(clip_y0).max(screen[1]);
+        let y1 = bottom.min(clip_y1).min(screen[3]);
         let first = u32::try_from(geometry.vertices.len())
             .map_err(|_| "image 정점 index가 범위를 넘었습니다".to_owned())?;
         if x1 > x0 && y1 > y0 {
@@ -124,13 +126,14 @@ pub(crate) fn build_image_geometry(
                 )
             };
             let (scale_x, scale_y) = mapping.surface_px_per_css();
-            let mut mask = scene.rounded_mask(render_box.rounded_clip(), [scale_x, scale_y]);
+            let mut mask = place.rounded_mask(render_box.rounded_clip(), [scale_x, scale_y]);
             let radii = render_box.corner_radii();
             if !radii.is_zero() {
                 // 이미지는 콘텐츠 상자의 둥근 모서리에서 잘린다.
                 let insets = image.content_insets_css_px();
                 let clip = RuntimeRoundedClip::new(outer, radii, insets, None);
-                mask.push(clip.map_err(|error| error.to_string())?, [scale_x, scale_y]);
+                let clip = clip.map_err(|error| error.to_string())?;
+                mask.push(clip, [scale_x, scale_y], [0; 2]);
             }
             if mask.is_empty() {
                 append([x0, y0, x1, y1], 1.0)?;

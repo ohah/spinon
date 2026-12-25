@@ -1,6 +1,9 @@
 //! 제조사 접두사가 붙은 선언을 Chrome처럼 다룹니다.
 
-use cssparser::{Parser, ParserState, Token};
+use cssparser::{
+    AtRuleParser, CowRcStr, ParseError, Parser, ParserState, QualifiedRuleParser, StyleSheetParser,
+    Token,
+};
 
 use crate::{
     css_declarations::{drain, visit_declarations},
@@ -110,6 +113,112 @@ fn is_plain(input: &mut Parser<'_>, plain: &[&str]) -> bool {
         let is_global = !plain.is_empty() && GLOBAL.contains(&value.as_str());
         is_global || plain.contains(&value.as_str())
     })
+}
+
+/// 스크롤 막대를 숨기기만 하는 `::-webkit-scrollbar` 규칙이 시작하는 줄과 열입니다. 막대를 그리지 않으므로 화면이
+/// Chrome과 같습니다. 막대의 폭이나 색을 바꾸는 규칙은 넣지 않습니다.
+pub(crate) fn hidden_scrollbar_rules(source: &str) -> Vec<(u32, u32)> {
+    let mut found = ScrollbarRules(Vec::new());
+    for _ in StyleSheetParser::new(&mut Parser::new(source), &mut found) {}
+    found.0
+}
+
+struct ScrollbarRules(Vec<(u32, u32)>);
+
+impl<'i> QualifiedRuleParser<'i> for ScrollbarRules {
+    /// 선택자가 모두 스크롤 막대를 가리키는지 여부
+    type Prelude = bool;
+    type QualifiedRule = ();
+    type Error = ();
+
+    fn parse_prelude(&mut self, input: &mut Parser<'i>) -> Result<bool, ParseError<()>> {
+        // 선택자마다 끝에서 이어진 `::-webkit-scrollbar`의 토큰 수
+        let (mut matched, mut is_all) = (0, true);
+        while !input.is_exhausted() {
+            let is_block = match input.next_including_whitespace()? {
+                Token::Comma => {
+                    is_all &= matched == 3;
+                    matched = 0;
+                    false
+                }
+                Token::Colon => {
+                    matched = if matched == 1 { 2 } else { 1 };
+                    false
+                }
+                Token::Ident(name) => {
+                    let is_bar = name.eq_ignore_ascii_case("-webkit-scrollbar");
+                    matched = if matched == 2 && is_bar { 3 } else { 0 };
+                    false
+                }
+                Token::WhiteSpace(_) => {
+                    matched = if matched == 3 { 3 } else { 0 };
+                    false
+                }
+                Token::Function(_)
+                | Token::ParenthesisBlock
+                | Token::CurlyBracketBlock
+                | Token::SquareBracketBlock => true,
+                _ => {
+                    matched = 0;
+                    false
+                }
+            };
+            if is_block {
+                matched = 0;
+                input.parse_nested_block(drain)?;
+            }
+        }
+        Ok(is_all && matched == 3)
+    }
+
+    fn parse_block(
+        &mut self,
+        is_scrollbar: bool,
+        start: &ParserState,
+        input: &mut Parser<'i>,
+    ) -> Result<(), ParseError<()>> {
+        let from = input.position();
+        drain(input)?;
+        let mut is_hidden = is_scrollbar;
+        let body = input.slice_from(from);
+        visit_declarations(body, false, &mut |name, input, _| {
+            let values: &[&str] = match name.to_ascii_lowercase().as_str() {
+                "display" => &["none"],
+                "width" | "height" => &["0", "0px"],
+                _ => &[],
+            };
+            is_hidden &= !values.is_empty() && is_plain(input, values);
+        });
+        if is_hidden {
+            let location = start.source_location();
+            self.0.push((location.line, location.column));
+        }
+        Ok(())
+    }
+}
+
+impl<'i> AtRuleParser<'i> for ScrollbarRules {
+    type Prelude = ();
+    type AtRule = ();
+    type Error = ();
+
+    fn parse_prelude(
+        &mut self,
+        _: CowRcStr<'i>,
+        input: &mut Parser<'i>,
+    ) -> Result<(), ParseError<()>> {
+        drain(input)
+    }
+
+    fn parse_block(
+        &mut self,
+        _: (),
+        _: &ParserState,
+        input: &mut Parser<'i>,
+    ) -> Result<(), ParseError<()>> {
+        for _ in StyleSheetParser::new(input, self) {}
+        Ok(())
+    }
 }
 
 fn diagnostic(name: &str, start: &ParserState) -> CssParseDiagnostic {

@@ -1,5 +1,7 @@
 use super::{RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderSnapshot};
-use crate::runtime::{CssAxisClip, CssClip, CssRect, RuntimeBlankArea, RuntimeCornerRadii};
+use crate::runtime::{
+    CssAxisClip, CssClip, CssRect, RuntimeBlankArea, RuntimeCornerRadii, RuntimeScrollPlace,
+};
 
 #[cfg(test)]
 mod tests;
@@ -18,13 +20,12 @@ impl RuntimeRenderSnapshot {
         {
             return None;
         }
-        let transform = self.page_scale_transform;
-        let scale = transform.map_or(1., |transform| f64::from(transform.physical_scale()));
+        let scale = self.physical_scale();
         let on_screen = Query::new([x, y], scale);
-        let scrolled = on_screen.scrolled(self.page_scroll_px);
-        let query_for = |node| match self.node_scroll_px(node) {
-            [0, 0] => &on_screen,
-            _ => &scrolled,
+        // 스크롤 상자의 창 밖에 있는 내용은 입력을 받지 않는다.
+        let is_in_ports = |place: RuntimeScrollPlace<'_>| {
+            let mut ports = place.ports();
+            ports.all(|(clip, scroll)| on_screen.scrolled(scroll).is_in(clip))
         };
         // 상자는 자기 순서로, 내용은 바로 앞에 그린 상자의 순서로 비교한다.
         // 같은 상자 위에 여러 내용이 있으면 나중에 그린 것이 위에 있다.
@@ -40,10 +41,13 @@ impl RuntimeRenderSnapshot {
                     let clip = item.hit_test_clip_css_px();
                     let frame = item.frame_css_px();
                     let radii = item.corner_radii();
-                    let query = query_for(item.node_id());
-                    let is_inside = radii.is_zero() || radii.intersects(frame, query.at, scale);
-                    let is_inside = is_inside && self.is_unmasked(item.rounded_clip(), query);
-                    let target = (is_inside && query.covers(frame, clip)).then_some(item);
+                    let place = self.box_place(item.node_id());
+                    let query = on_screen.scrolled(place.scroll_px());
+                    let is_inside = query.covers(frame, clip)
+                        && (radii.is_zero() || radii.intersects(frame, query.at, scale))
+                        && is_unmasked(place, item.rounded_clip(), &query)
+                        && is_in_ports(place);
+                    let target = is_inside.then_some(item);
                     covering.extend(target);
                     ((below, 0), target)
                 }
@@ -55,12 +59,14 @@ impl RuntimeRenderSnapshot {
                 RuntimePaintCommand::DrawText { index } => {
                     let text = &self.texts[index];
                     let clip = text.clip_css_px();
-                    let query = query_for(text.node_id());
+                    let place = self.text_place(text.node_id());
+                    let query = on_screen.scrolled(place.scroll_px());
                     let mut areas = text.hit_areas_css_px();
                     let mut blanks = text.blank_areas_css_px();
                     let is_inside = (areas.any(|area| query.covers_text(area, clip))
                         || blanks.any(|area| query.covers_blank(&area, clip)))
-                        && self.is_unmasked(text.rounded_clip(), query);
+                        && is_unmasked(place, text.rounded_clip(), &query)
+                        && is_in_ports(place);
                     let owner = is_inside
                         .then(|| self.boxes.iter().find(|b| b.node_id() == text.node_id()));
                     ((below, sequence), owner.flatten())
@@ -85,12 +91,10 @@ impl RuntimeRenderSnapshot {
     }
 }
 
-impl RuntimeRenderSnapshot {
-    /// 둥글게 잘려 나간 자리에서는 자식이 입력을 받지 않습니다.
-    fn is_unmasked(&self, clip: Option<u32>, query: &Query) -> bool {
-        let mask = self.rounded_mask(clip, [query.scale; 2]);
-        mask.is_empty() || mask.touches(query.at)
-    }
+/// 둥글게 잘려 나간 자리에서는 자식이 입력을 받지 않습니다.
+fn is_unmasked(place: RuntimeScrollPlace<'_>, clip: Option<u32>, query: &Query) -> bool {
+    let mask = place.rounded_mask(clip, [query.scale; 2]);
+    mask.is_empty() || mask.touches(query.at)
 }
 
 /// 점 조회에 쓰는 영역입니다. Blink처럼 기기의 1/64픽셀 단위로 내린 자리에서 1픽셀 크기로 만듭니다.
@@ -113,6 +117,17 @@ impl Query {
             at,
             scale: self.scale,
         }
+    }
+
+    /// 점이 자르는 범위의 안에 있는지 여부입니다.
+    fn is_in(&self, clip: CssClip) -> bool {
+        let is_in = |axis: usize, clip: Option<CssAxisClip>| {
+            clip.is_none_or(|clip| {
+                let [from, to] = [clip.min(), clip.max()].map(|css| self.units(css));
+                clip.min() < clip.max() && self.at[axis] < to && self.at[axis] + 1. > from
+            })
+        };
+        is_in(0, clip.x()) && is_in(1, clip.y())
     }
 
     fn covers(&self, area: CssRect, clip: CssClip) -> bool {

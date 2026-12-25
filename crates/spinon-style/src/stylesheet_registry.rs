@@ -485,6 +485,13 @@ fn source_diagnostics(
         });
         diagnostic.column = place.column;
     }
+    if is_stylesheet {
+        let hidden = crate::prefixed_css::hidden_scrollbar_rules(source);
+        diagnostics.retain(|diagnostic| {
+            let place = (diagnostic.line, diagnostic.column);
+            !(diagnostic.message.starts_with("Invalid rule: '") && hidden.contains(&place))
+        });
+    }
     diagnostics.extend(crate::prefixed_css::undrawn_declarations(
         source,
         is_stylesheet,

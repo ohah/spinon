@@ -67,7 +67,7 @@ const PAGES: &str = include_str!(concat!(
     "/../../tests/fixtures/css/references/scrolled-pages.json"
 ));
 
-/// 문서와, 기준에 적힌 만큼 스크롤한 장면을 차례로 넘긴다.
+/// 문서와, 기준에 적힌 만큼 문서와 상자를 스크롤한 장면을 차례로 넘긴다.
 fn each_page(
     reference: &Value,
     mut check: impl FnMut(&Value, &str, spinon_render::RuntimeRenderSnapshot),
@@ -89,13 +89,23 @@ fn each_page(
         // 화면의 끝을 넘겨 요청한 자리는 끝에서 멈춘다.
         let scroll = [0, 1].map(|axis| case["scroll"][axis].as_f64().unwrap());
         let pixels = scroll.map(|css| (css * scale).round() as i32);
-        let scrolled = scene.with_page_scroll_px(pixels);
+        let mut scrolled = scene.with_page_scroll_px(pixels);
         assert_eq!(scrolled.page_scroll_px(), pixels, "{content}");
+        if let Some(boxes) = case["boxes"].as_array() {
+            let lists = super::scroll_boxes::lists(&html, cell[1]);
+            assert_eq!(lists.len(), boxes.len());
+            for (node, at) in lists.into_iter().zip(boxes) {
+                let at = [0, 1].map(|axis| (at[axis].as_f64().unwrap() * scale).round() as i32);
+                let target = spinon_render::RuntimeScrollTarget::Box(node);
+                scrolled.set_scroll_px(target, at);
+                assert_eq!(scrolled.scroll_state(target).unwrap().at, at, "{content}");
+            }
+        }
         check(case, &html, scrolled);
     }
 }
 
-fn compare_scrolled(reference: &str, limits: [f64; 3]) {
+pub(super) fn compare_scrolled(reference: &str, limits: [f64; 3]) {
     let reference: Value = serde_json::from_str(reference).unwrap();
     let scale = reference["scale"].as_f64().unwrap();
     let size = [0, 1].map(|axis| (reference["cell"][axis].as_f64().unwrap() * scale) as i32);
@@ -134,7 +144,12 @@ fn scrolled_pages_are_painted_like_chrome_on_a_phone_screen() {
 
 #[test]
 fn scrolled_pages_receive_input_like_chrome() {
-    let reference: Value = serde_json::from_str(PAGES).unwrap();
+    assert!(compare_hits(PAGES) > 40_000);
+}
+
+/// 점마다 입력을 받는 요소를 비교하고, 비교한 점의 수를 돌려준다.
+pub(super) fn compare_hits(reference: &str) -> usize {
+    let reference: Value = serde_json::from_str(reference).unwrap();
     let [width, height] = [0, 1].map(|axis| reference["cell"][axis].as_i64().unwrap() as usize);
     let step = reference["step"].as_i64().unwrap() as usize;
     let (mut count, mut wrong) = (0, Vec::new());
@@ -183,7 +198,7 @@ fn scrolled_pages_receive_input_like_chrome() {
 {list}",
         wrong.len()
     );
-    assert!(count > 40_000, "{count}");
+    count
 }
 
 /// 첫 소식을 접고 마지막 소식을 늘리면 뒤의 상자가 함께 옮겨지고, 화면에 붙은 상자는 제자리에 있다.

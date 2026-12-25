@@ -19,6 +19,7 @@ mod paint;
 mod presented_frame_registry;
 mod rounded;
 mod scroll;
+mod scroll_boxes;
 mod scroll_gesture;
 mod scroll_gesture_session;
 mod scroll_input_queue;
@@ -62,6 +63,10 @@ pub use scroll::{
 };
 #[cfg(feature = "c12-5-sticky-fixture-test")]
 pub use scroll::{RuntimeStickyConstraint, RuntimeStickyEdge};
+pub use scroll_boxes::{
+    RuntimeScrollBox, RuntimeScrollBoxes, RuntimeScrollPlace, RuntimeScrollState,
+    RuntimeScrollTarget,
+};
 pub use scroll_gesture::{RuntimeScrollDeltaChange, RuntimeScrollDeltaOutcome};
 pub use scroll_gesture_session::{
     RuntimeGestureAxes, RuntimeScrollGestureBegin, RuntimeScrollGestureCancelReason,
@@ -449,8 +454,7 @@ pub struct RuntimeRenderSnapshot {
     key: RuntimeRenderKey,
     root_frame_css_px: Option<CssRect>,
     page: Option<Arc<RuntimePage>>,
-    /// 문서를 왼쪽과 위로 옮긴 거리(기기의 픽셀)
-    page_scroll_px: [i32; 2],
+    scroll: scroll_boxes::ScrollPositions,
     page_background: Option<[u8; 4]>,
     rounded_clips: Arc<[RuntimeRoundedClip]>,
     box_shadows: Arc<[RuntimeBoxShadow]>,

@@ -188,7 +188,9 @@ impl RuntimeRenderSnapshot {
                 Some(color) if color.alpha() == 1.0 => border_box.inset([1.0; 4]),
                 _ => border_box,
             },
-            mask: self.rounded_mask(item.rounded_clip(), scale),
+            mask: self
+                .box_place(item.node_id())
+                .rounded_mask(item.rounded_clip(), scale),
             bounds,
             scale,
         };

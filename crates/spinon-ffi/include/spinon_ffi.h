@@ -98,13 +98,17 @@ typedef struct SpinonRuntimeRootHtmlCanvas {
   uint64_t cascade_style_revision;
   uint64_t cascade_environment_revision;
 } SpinonRuntimeRootHtmlCanvas;
-/* 문서를 스크롤한 자리와 끝(기기의 픽셀). 사용자가 스크롤할 수 없는 축의 끝은 0입니다. */
-typedef struct SpinonPageScroll {
+/* 스크롤하는 대상의 자리와 움직일 수 있는 끝(기기의 픽셀). target이 0이면 문서이고, 아니면 문서 안의 스크롤 상자입니다.
+   사용자가 움직일 수 없는 축의 끝은 지금 자리입니다. */
+typedef struct SpinonScroll {
+  uint64_t target;
   int32_t x;
   int32_t y;
-  int32_t limit_x;
-  int32_t limit_y;
-} SpinonPageScroll;
+  int32_t start_x;
+  int32_t start_y;
+  int32_t end_x;
+  int32_t end_y;
+} SpinonScroll;
 typedef enum SpinonTaskPriority {
   SPINON_TASK_PRIORITY_USER_BLOCKING = 0,
   SPINON_TASK_PRIORITY_USER_VISIBLE = 1,
@@ -824,12 +828,19 @@ int32_t spinon_runtime_gpu_host_resize(SpinonRuntimeGpuHost *host,
                                        char *output, size_t output_capacity);
 int32_t spinon_runtime_gpu_host_draw(SpinonRuntimeGpuHost *host,
                                      char *output, size_t output_capacity);
-/* 기본 문서를 기기의 픽셀만큼 스크롤하고 옮긴 뒤의 자리와 끝을 적습니다. draw와 같은 render queue에서
-   호출하며, 바뀐 자리는 다음 draw에 나타납니다. 이동량이 0이면 현재 자리만 읽습니다. */
-int32_t spinon_runtime_gpu_host_scroll_page_by(SpinonRuntimeGpuHost *host,
-                                               int32_t delta_x_px,
-                                               int32_t delta_y_px,
-                                               SpinonPageScroll *page_scroll);
+/* 화면의 점(기기의 픽셀)에서 내용을 delta만큼 왼쪽과 위로 옮기려고 할 때 움직일 대상을 찾습니다. 손가락을 뗄 때까지 이
+   대상을 옮깁니다. draw와 같은 render queue에서 호출합니다. */
+int32_t spinon_runtime_gpu_host_scroll_target_at(SpinonRuntimeGpuHost *host,
+                                                 float x_px, float y_px,
+                                                 int32_t delta_x_px,
+                                                 int32_t delta_y_px,
+                                                 SpinonScroll *scroll);
+/* 대상을 기기의 픽셀만큼 스크롤하고 옮긴 뒤의 자리와 끝을 적습니다. draw와 같은 render queue에서 호출하며, 바뀐 자리는
+   다음 draw에 나타납니다. 이동량이 0이면 현재 자리만 읽습니다. 상자가 없어졌으면 문서의 자리를 적습니다. */
+int32_t spinon_runtime_gpu_host_scroll_by(SpinonRuntimeGpuHost *host,
+                                          uint64_t target, int32_t delta_x_px,
+                                          int32_t delta_y_px,
+                                          SpinonScroll *scroll);
 #if defined(SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST) && \
     SPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST && \
     defined(SPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST) && \

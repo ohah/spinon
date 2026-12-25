@@ -128,6 +128,8 @@ mod root_text_spacing;
 mod root_text_wrap;
 #[path = "flex_tests/rounded_corners.rs"]
 mod rounded_corners;
+#[path = "flex_tests/scroll_boxes.rs"]
+mod scroll_boxes;
 #[path = "flex_tests/shadows.rs"]
 mod shadows;
 #[path = "flex_tests/stacking.rs"]

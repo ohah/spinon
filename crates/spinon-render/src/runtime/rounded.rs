@@ -676,6 +676,7 @@ pub struct RuntimeRoundedClip {
     radii: RuntimeCornerRadii,
     insets: [f32; 4],
     parent: Option<u32>,
+    scroll_box: Option<u32>,
 }
 
 impl RuntimeRoundedClip {
@@ -698,7 +699,18 @@ impl RuntimeRoundedClip {
             radii,
             insets,
             parent,
+            scroll_box: None,
         })
+    }
+
+    /// 이 영역을 움직이는 가장 안쪽 스크롤 상자의 번호를 정합니다.
+    pub const fn with_scroll_box(mut self, scroll_box: Option<u32>) -> Self {
+        self.scroll_box = scroll_box;
+        self
+    }
+
+    pub const fn scroll_box(self) -> Option<u32> {
+        self.scroll_box
     }
 
     pub const fn parent(self) -> Option<u32> {
@@ -738,21 +750,22 @@ impl RuntimeRoundedMask {
         self.hole = Some(hole);
     }
 
-    /// 자르는 영역을 더합니다. `scale`은 CSS 1px이 차지하는 가로와 세로 픽셀 수입니다.
+    /// 자르는 영역을 `shift`만큼 옮겨 더합니다. `scale`은 CSS 1px이 차지하는 가로와 세로 픽셀 수입니다.
     ///
     /// Chrome처럼 테두리 상자를 픽셀에 맞춘 뒤 안쪽으로 들어갑니다. 안쪽 여백이 정수 개의 픽셀이
     /// 아니면 영역의 끝이 픽셀 사이에 놓입니다.
-    pub fn push(&mut self, clip: RuntimeRoundedClip, scale: [f64; 2]) {
+    pub fn push(&mut self, clip: RuntimeRoundedClip, scale: [f64; 2], shift: [i32; 2]) {
         let RuntimeRoundedClip { frame, insets, .. } = clip;
         let [left, top] = [frame.x(), frame.y()].map(f64::from);
         let [right, bottom] = [
             left + f64::from(frame.width()),
             top + f64::from(frame.height()),
         ];
-        let snap = |css: f64, scale: f64| f64::from(snap_to_pixel(css * scale));
+        let snap =
+            |css: f64, axis: usize| f64::from(snap_to_pixel(css * scale[axis]) + shift[axis]);
         let outer = Rounded::new(
-            [snap(left, scale[0]), snap(top, scale[1])],
-            [snap(right, scale[0]), snap(bottom, scale[1])],
+            [snap(left, 0), snap(top, 1)],
+            [snap(right, 0), snap(bottom, 1)],
             clip.radii.scaled(scale),
         );
         let pixels = |index: usize| {

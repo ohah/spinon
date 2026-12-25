@@ -2336,22 +2336,52 @@ Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeResizeSurface(
   return status;
 }
 
+namespace {
+
+constexpr jsize kScrollStateLength = 7;
+
+/* 스크롤 상태를 {대상, x, y, 시작 x, 시작 y, 끝 x, 끝 y}로 적습니다. */
+void WriteScrollState(JNIEnv *env, const SpinonScroll &scroll, jlongArray state) {
+  const std::array<jlong, kScrollStateLength> values{
+      static_cast<jlong>(scroll.target), scroll.x, scroll.y, scroll.start_x,
+      scroll.start_y, scroll.end_x, scroll.end_y};
+  env->SetLongArrayRegion(state, 0, kScrollStateLength, values.data());
+}
+
+}  // namespace
+
 extern "C" JNIEXPORT jint JNICALL
-Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeScrollPageBy(
-    JNIEnv *env, jclass, jlong context_handle, jint delta_x, jint delta_y,
-    jintArray position) {
+Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeFindScrollTarget(
+    JNIEnv *env, jclass, jlong context_handle, jfloat x, jfloat y, jint delta_x,
+    jint delta_y, jlongArray state) {
   auto *context = reinterpret_cast<C0410RuntimeGpuContext *>(
       static_cast<uintptr_t>(context_handle));
-  if (context == nullptr || position == nullptr || env->GetArrayLength(position) != 4) {
+  if (context == nullptr || state == nullptr ||
+      env->GetArrayLength(state) != kScrollStateLength) {
     return -1;
   }
-  SpinonPageScroll scroll{};
-  const int32_t status = spinon_runtime_gpu_host_scroll_page_by(
-      context->host, delta_x, delta_y, &scroll);
-  if (status != 0) return status;
-  const std::array<jint, 4> values{scroll.x, scroll.y, scroll.limit_x, scroll.limit_y};
-  env->SetIntArrayRegion(position, 0, static_cast<jsize>(values.size()), values.data());
-  return 0;
+  SpinonScroll scroll{};
+  const int32_t status = spinon_runtime_gpu_host_scroll_target_at(
+      context->host, x, y, delta_x, delta_y, &scroll);
+  if (status == 0) WriteScrollState(env, scroll, state);
+  return status;
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeScrollBy(
+    JNIEnv *env, jclass, jlong context_handle, jlong target, jint delta_x,
+    jint delta_y, jlongArray state) {
+  auto *context = reinterpret_cast<C0410RuntimeGpuContext *>(
+      static_cast<uintptr_t>(context_handle));
+  if (context == nullptr || state == nullptr ||
+      env->GetArrayLength(state) != kScrollStateLength) {
+    return -1;
+  }
+  SpinonScroll scroll{};
+  const int32_t status = spinon_runtime_gpu_host_scroll_by(
+      context->host, static_cast<uint64_t>(target), delta_x, delta_y, &scroll);
+  if (status == 0) WriteScrollState(env, scroll, state);
+  return status;
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL

@@ -14948,10 +14948,10 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
     private let hostLifetime = C0410RuntimeGpuHostLifetime()
     private let canvasView = C0410RuntimeGpuCanvasView()
     private let pageScrollView = PageScrollView()
-    /// 마지막으로 그린 문서의 자리와 끝 [x, y, 가로 끝, 세로 끝]. 단위는 기기의 픽셀이다.
-    private var pageScroll: [Int32] = [0, 0, 0, 0]
+    /// 마지막으로 그렸을 때 스크롤하던 대상의 자리와 끝
+    private var scrollTarget = ScrollTarget()
     /// 사용자가 옮겼지만 아직 그리지 않은 자리
-    private var pageScrollTarget: (x: Int32, y: Int32)?
+    private var pendingScroll: SIMD2<Int32>?
     private let resizeButton = UIButton(type: .system)
     private let customPropertiesButton = UIButton(type: .system)
     private let statusLabel = UILabel()
@@ -16161,7 +16161,9 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         view.addSubview(canvasView)
         if defaultRootHtmlApplicationRequested {
             pageScrollView.translatesAutoresizingMaskIntoConstraints = false
-            pageScrollView.onScroll = { [weak self] x, y in self?.scrollPage(toX: x, y: y) }
+            pageScrollView.onScroll = { [weak self] target, at in self?.scroll(target, to: at) }
+            pageScrollView.onRetarget = { [weak self] target in self?.retargetScroll(target) }
+            pageScrollView.onTouch = { [weak self] point in self?.findScrollTargets(at: point) }
             view.addSubview(pageScrollView)
         }
 #if SPINON_ENABLE_C133_GESTURE_FIXTURE_TEST_1
@@ -21388,46 +21390,100 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
     }
 #endif
 
-    private func scrollPage(toX x: Int32, y: Int32) {
+    private func scroll(_ target: UInt64, to at: SIMD2<Int32>) {
         stateLock.lock()
-        let current = pageScrollTarget ?? (pageScroll[0], pageScroll[1])
-        let isMoved = current != (x, y)
-        if isMoved { pageScrollTarget = (x, y) }
+        // 문서가 바뀌어 상자가 없어졌으면 문서의 자리를 받을 때까지 기다린다.
+        let isMoved = target == scrollTarget.id && (pendingScroll ?? scrollTarget.at) != at
+        if isMoved { pendingScroll = at }
         stateLock.unlock()
         if isMoved { requestDraw() }
     }
 
-    /// 그리기 직전에 render queue에서 문서를 옮기고, 새로 배치한 문서의 끝을 스크롤 보기에 알립니다.
-    private func applyPageScroll(_ handle: UInt64) {
+    private func retargetScroll(_ target: ScrollTarget) {
         stateLock.lock()
-        let before = pageScroll
-        let target = pageScrollTarget ?? (before[0], before[1])
-        pageScrollTarget = nil
-        let surfaceWidth = c111MetalDrawableSize.width
+        scrollTarget = target
+        pendingScroll = nil
         stateLock.unlock()
-        var after = before
-        let status = SpinonRunner.scrollRuntimeGpuPage(
-            handle,
-            deltaX: target.0 - before[0],
-            deltaY: target.1 - before[1],
-            position: &after
+    }
+
+    /// 손가락이 닿은 점에서 방향마다 움직일 대상을 render queue에서 찾습니다. 손가락이 끌기로 인정받을 만큼 움직이기
+    /// 전에 끝납니다.
+    private func findScrollTargets(at point: CGPoint) {
+        guard let scale = surfacePixelsPerPoint() else { return }
+        pageScrollView.pixelsPerPoint = scale
+        renderQueue.async { [weak self] in
+            guard let self else { return }
+            self.stateLock.lock()
+            let handle = self.closing ? 0 : self.hostHandle
+            self.stateLock.unlock()
+            guard handle != 0 else { return }
+            let targets = PageScrollView.directions.compactMap { direction in
+                Self.scrollTarget { state in
+                    SpinonRunner.findRuntimeGpuScrollTarget(
+                        handle,
+                        x: Float(point.x * scale),
+                        y: Float(point.y * scale),
+                        deltaX: direction.x,
+                        deltaY: direction.y,
+                        state: state
+                    )
+                }
+            }
+            DispatchQueue.main.async { self.pageScrollView.candidates = targets }
+        }
+    }
+
+    /// 상태를 {대상, x, y, 시작 x, 시작 y, 끝 x, 끝 y}로 적는 함수를 불러 대상으로 바꿉니다.
+    private static func scrollTarget(
+        _ read: (UnsafeMutablePointer<Int64>) -> Int32
+    ) -> ScrollTarget? {
+        var state = [Int64](repeating: 0, count: 7)
+        guard read(&state) == 0 else { return nil }
+        let pair = { (index: Int) in
+            SIMD2(Int32(truncatingIfNeeded: state[index]), Int32(truncatingIfNeeded: state[index + 1]))
+        }
+        return ScrollTarget(
+            id: UInt64(bitPattern: state[0]), at: pair(1), start: pair(3), end: pair(5)
         )
-        guard status == 0 else {
-            log("SPINON_C137_SCROLL_ERROR status=\(status)")
+    }
+
+    /// 그리기 직전에 render queue에서 대상을 옮기고, 새로 배치한 내용의 끝을 스크롤 보기에 알립니다.
+    private func applyScroll(_ handle: UInt64) {
+        stateLock.lock()
+        let before = scrollTarget
+        let delta = (pendingScroll ?? before.at) &- before.at
+        pendingScroll = nil
+        stateLock.unlock()
+        let moved = Self.scrollTarget { state in
+            SpinonRunner.scrollRuntimeGpu(
+                handle, target: before.id, deltaX: delta.x, deltaY: delta.y, state: state
+            )
+        }
+        guard let after = moved else {
+            log("SPINON_C137_SCROLL_ERROR")
             return
         }
         stateLock.lock()
-        pageScroll = after
+        // 그리는 동안 다른 대상을 끌기 시작했으면 그 대상을 둔다.
+        let isCurrent = scrollTarget.id == before.id
+        if isCurrent { scrollTarget = after }
         stateLock.unlock()
-        guard after[2] != before[2] || after[3] != before[3] else { return }
+        let isResized = after.id != before.id || after.start != before.start || after.end != before.end
+        guard isCurrent, isResized else { return }
         DispatchQueue.main.async { [weak self] in
-            guard let self, self.canvasView.bounds.width > 0 else { return }
-            self.pageScrollView.setLimit(
-                x: after[2],
-                y: after[3],
-                pixelsPerPoint: surfaceWidth / self.canvasView.bounds.width
-            )
+            guard let self, let scale = self.surfacePixelsPerPoint() else { return }
+            self.pageScrollView.pixelsPerPoint = scale
+            self.pageScrollView.update(after)
         }
+    }
+
+    /// 화면의 1pt가 차지하는 기기의 픽셀 수입니다. 아직 배치하지 않았으면 없습니다.
+    private func surfacePixelsPerPoint() -> CGFloat? {
+        stateLock.lock()
+        let width = c111MetalDrawableSize.width
+        stateLock.unlock()
+        guard width > 0, canvasView.bounds.width > 0 else { return nil }
+        return width / canvasView.bounds.width
     }
 
     private func drawLatestIfReady() throws {
@@ -21444,7 +21500,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             runShutdownProbeGate()
         }
         guard canUseSurfaceGeneration(generation) else { return }
-        if defaultRootHtmlApplicationRequested { applyPageScroll(handle) }
+        if defaultRootHtmlApplicationRequested { applyScroll(handle) }
         if let capture = c131MetalPixelCapture,
            !c131MetalPixelCaptureComplete,
            !c131MetalPixelCaptureFailed,

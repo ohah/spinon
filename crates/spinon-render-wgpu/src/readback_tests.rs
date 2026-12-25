@@ -5,7 +5,7 @@ use spinon_core::{
 use spinon_render::{
     CssAxisClip, RuntimeBorderStyle, RuntimeCornerRadii, RuntimeImageObjectStyle,
     RuntimeImageResourceKey, RuntimeRenderImage, RuntimeRoundedClip, RuntimeRoundedMask,
-    rounded_pixel_rects,
+    RuntimeScrollBox, RuntimeScrollBoxes, RuntimeScrollTarget, rounded_pixel_rects,
 };
 use spinon_render::{
     CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeBoxShadow,
@@ -788,13 +788,14 @@ fn wgpu_readback_clips_boxes_glyphs_and_images_to_rounded_regions() {
         }
     };
     let scale = [2.5; 2];
-    fill(scene.rounded_mask(Some(0), scale), [0, 0, 100, 80], red);
-    fill(scene.rounded_mask(Some(0), scale), [5, 0, 45, 20], white);
-    fill(scene.rounded_mask(Some(1), scale), [10, 10, 100, 80], blue);
+    let place = scene.box_place(spinon_core::NodeId::new(1).unwrap());
+    fill(place.rounded_mask(Some(0), scale), [0, 0, 100, 80], red);
+    fill(place.rounded_mask(Some(0), scale), [5, 0, 45, 20], white);
+    fill(place.rounded_mask(Some(1), scale), [10, 10, 100, 80], blue);
     // 이미지는 콘텐츠 상자에서 잘린다. 들어간 거리가 5.25픽셀이라 영역의 끝이 픽셀 사이에 놓인다.
     let mut mask = RuntimeRoundedMask::default();
     let clip = RuntimeRoundedClip::new(rect(44.0, 2.0, 28.0, 28.0), radii(14.0), [2.1; 4], None);
-    mask.push(clip.unwrap(), scale);
+    mask.push(clip.unwrap(), scale, [0; 2]);
     fill(mask, [115, 10, 175, 70], color([0.0, 1.0, 0.0, 1.0]));
     let pixels = readback_runtime_scene_samples(&scene, width, height, &samples).unwrap();
     for ((place, pixel), expected) in samples.iter().zip(&pixels).zip(&expected) {
@@ -966,7 +967,8 @@ fn wgpu_readback_draws_outlines_above_later_boxes() {
     assert_eq!(half, [dim, [128, 0, 128, 255], dim, black, blue, green]);
 }
 
-/// 문서를 옮긴 화면은 큰 화면에 통째로 그린 문서의 같은 구간과 같다. 화면에 붙은 상자는 움직이지 않는다.
+/// 문서를 옮긴 화면은 큰 화면에 통째로 그린 문서의 같은 구간과 같다. 화면에 붙은 상자는 움직이지 않는다. 스크롤 상자를
+/// 움직이면 상자의 창에 같은 구간이 보이고, 창 밖에는 아무것도 그리지 않는다.
 #[test]
 fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
     let document = HostDocument::new().unwrap().snapshot();
@@ -985,7 +987,7 @@ fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
     let node = |id| NodeId::new(id).unwrap();
     let radii = |radius: f32| RuntimeCornerRadii::new([[radius; 2]; 4]).unwrap();
     let paint = |channels| RuntimePaint::Color(color(channels));
-    let scene = |height: f32, badge_paint: RuntimePaint| {
+    let scene = |height: f32, badge_paint: RuntimePaint, boxes: RuntimeScrollBoxes| {
         let card = RuntimeRenderBox::new(
             node(1),
             rect(6.3, 20.4, 40.0, 30.5),
@@ -1043,7 +1045,10 @@ fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
         let outline = RuntimeOutline::new(node(3), vec![rect(50.0, 30.0, 20.0, 24.0)], side, 1.0);
         let round =
             RuntimeRoundedClip::new(rect(3.0, 38.0, 44.0, 24.0), radii(9.0), [0.0; 4], None);
+        let inside = (!boxes.boxes().is_empty()).then_some(0);
+        let round = round.unwrap().with_scroll_box(inside);
         let page = RuntimePage::new([76.0, 80.0], [true; 2], [node(4)].into());
+        let page = page.unwrap().with_scroll_boxes(boxes);
         RuntimeRenderSnapshot::new(
             key,
             CssSize::new(76.0, height).unwrap(),
@@ -1055,13 +1060,13 @@ fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
             ],
         )
         .unwrap()
-        .with_rounded_clips(vec![round.unwrap()])
+        .with_rounded_clips(vec![round])
         .unwrap()
         .with_box_shadows(vec![shadow.unwrap()])
         .unwrap()
         .with_outlines(vec![outline.unwrap()])
         .unwrap()
-        .with_page(page.unwrap())
+        .with_page(page)
         .with_images(vec![image.unwrap()])
         .unwrap()
         .with_texts_and_paint_commands(
@@ -1086,8 +1091,9 @@ fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
         let points: Vec<_> = points.collect();
         readback_runtime_scene_samples(scene, width, height, &points).unwrap()
     };
-    let whole = read(&scene(80.0, RuntimePaint::None), tall);
-    let screen = scene(32.0, paint([0.9, 0.1, 0.4, 1.0]));
+    let still = RuntimeScrollBoxes::default;
+    let whole = read(&scene(80.0, RuntimePaint::None, still()), tall);
+    let screen = scene(32.0, paint([0.9, 0.1, 0.4, 1.0]), still());
     assert_eq!(screen.page_scroll_limit_px(), [0, 120]);
     let top = read(&screen, short);
     let is_badge =
@@ -1108,4 +1114,42 @@ fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
     }
     let end = screen.with_page_scroll_px([0, 400]);
     assert_eq!(end.page_scroll_px(), [0, 120]);
+
+    let port = rect(4.0, 22.0, 44.0, 30.0);
+    let clip = CssClip::unconstrained()
+        .with_x(CssAxisClip::new(4.0, 48.0).unwrap())
+        .with_y(CssAxisClip::new(22.0, 52.0).unwrap());
+    let scroller = RuntimeScrollBox::new(
+        node(9),
+        None,
+        clip,
+        port,
+        [4.0, 22.0, 76.0, 80.0],
+        [true; 2],
+    );
+    let inside = [1, 2, 3].map(|id| (node(id), 0));
+    let boxes = RuntimeScrollBoxes::new(
+        vec![scroller.unwrap()],
+        inside.into(),
+        [(node(1), 0)].into(),
+    );
+    let mut screen = scene(80.0, RuntimePaint::None, boxes.unwrap());
+    let target = RuntimeScrollTarget::Box(node(9));
+    assert_eq!(screen.scroll_state(target).unwrap().end, [70, 70]);
+    for at in [[0, 0], [13, 0], [0, 41], [7, 33], [70, 70]] {
+        screen.set_scroll_px(target, at);
+        for (index, pixel) in read(&screen, tall).into_iter().enumerate() {
+            let place = [index % 190, index / 190];
+            let is_inside = (10..120).contains(&place[0]) && (55..130).contains(&place[1]);
+            let [x, y] = [0, 1].map(|axis| place[axis] + at[axis] as usize);
+            // 왼쪽 위의 구석에는 아무것도 없다.
+            let expected = if is_inside {
+                whole[y * 190 + x]
+            } else {
+                whole[0]
+            };
+            let is_same = pixel.iter().zip(expected).all(|(a, b)| a.abs_diff(b) <= 1);
+            assert!(is_same, "{at:?} {place:?} {pixel:?} {expected:?}");
+        }
+    }
 }

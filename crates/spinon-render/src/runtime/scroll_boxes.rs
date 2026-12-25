@@ -1,0 +1,368 @@
+//! 문서 안에서 내용을 스크롤하는 상자입니다.
+//!
+//! 상자를 스크롤해도 다시 배치하지 않습니다. 상자 안의 그림을 기기의 정수 픽셀만큼 옮겨 그리고, 상자의 창 밖으로 나간
+//! 부분을 자릅니다.
+
+use std::{collections::BTreeMap, sync::Arc};
+
+use spinon_core::NodeId;
+
+use super::{
+    CssClip, CssRect, RuntimeRenderError, RuntimeRenderSnapshot, RuntimeRoundedMask, snap_to_pixel,
+};
+
+/// 내용을 스크롤하는 상자 하나입니다. 좌표는 모두 스크롤하지 않았을 때 문서의 CSS px입니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RuntimeScrollBox {
+    node: NodeId,
+    parent: Option<u32>,
+    clip: CssClip,
+    port: CssRect,
+    reach: [f32; 4],
+    is_scrollable: [bool; 2],
+    is_contained: [bool; 2],
+}
+
+impl RuntimeScrollBox {
+    /// `port`는 테두리의 안쪽이고, `reach`는 스크롤해서 볼 수 있는 왼쪽, 위, 오른쪽, 아래 끝입니다. `clip`은 상자를
+    /// 담은 좌표에서 내용을 자르는 범위입니다. `parent`는 이 상자를 함께 움직이는 바깥 스크롤 상자의 번호이고,
+    /// `is_scrollable`은 손가락으로 움직일 수 있는 축입니다.
+    pub fn new(
+        node: NodeId,
+        parent: Option<u32>,
+        clip: CssClip,
+        port: CssRect,
+        reach: [f32; 4],
+        is_scrollable: [bool; 2],
+    ) -> Result<Self, RuntimeRenderError> {
+        if !reach.iter().all(|edge| edge.is_finite()) {
+            return Err(RuntimeRenderError::InvalidScrollState);
+        }
+        Ok(Self {
+            node,
+            parent,
+            clip,
+            port,
+            reach,
+            is_scrollable,
+            is_contained: [false; 2],
+        })
+    }
+
+    /// 끝까지 움직였을 때 바깥 상자를 움직이지 않는 축을 정합니다. CSS의 `overscroll-behavior`입니다.
+    pub const fn with_containment(mut self, is_contained: [bool; 2]) -> Self {
+        self.is_contained = is_contained;
+        self
+    }
+
+    pub const fn node_id(&self) -> NodeId {
+        self.node
+    }
+
+    /// 테두리의 안쪽입니다.
+    pub const fn port_css_px(&self) -> CssRect {
+        self.port
+    }
+
+    /// 스크롤해서 볼 수 있는 왼쪽, 위, 오른쪽, 아래 끝(CSS px)입니다.
+    pub const fn reach_css_px(&self) -> [f32; 4] {
+        self.reach
+    }
+
+    pub const fn is_scrollable(&self) -> [bool; 2] {
+        self.is_scrollable
+    }
+
+    /// 처음 자리에서 왼쪽과 위로, 오른쪽과 아래로 움직일 수 있는 거리(기기의 픽셀)입니다.
+    ///
+    /// Chrome처럼 내용과 창의 크기를 따로 반올림합니다. 상자가 놓인 자리와는 관계없습니다. 내용이 왼쪽이나 위로 넘치면
+    /// 그쪽 끝은 내림으로 정하므로, 소수 픽셀이 남으면 반대쪽으로 1픽셀 더 움직일 수 있습니다.
+    fn ends_px(&self, scale: f64) -> [[i32; 2]; 2] {
+        // Blink는 크기를 1/64픽셀 단위로 다룬다.
+        let units = |css: f64| (css * scale * 64.0).round() / 64.0;
+        let start = [self.port.x(), self.port.y()].map(f64::from);
+        let size = [self.port.width(), self.port.height()].map(f64::from);
+        [0, 1].map(|axis| {
+            let [from, to] = [self.reach[axis], self.reach[axis + 2]].map(f64::from);
+            let hidden = snap_to_pixel(units(to - from)) - snap_to_pixel(units(size[axis]));
+            let before = units(start[axis] - from).floor().max(0.0) as i32;
+            [-before, (hidden - before).max(0)]
+        })
+    }
+}
+
+/// 문서의 스크롤 상자와, 상자마다 함께 움직이는 요소입니다.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct RuntimeScrollBoxes {
+    /// 바깥 상자가 안쪽 상자보다 앞에 있다.
+    boxes: Vec<RuntimeScrollBox>,
+    /// 요소의 상자를 움직이는 가장 안쪽 스크롤 상자의 번호
+    frames: BTreeMap<NodeId, u32>,
+    /// 요소에 직접 놓인 글을 움직이는 가장 안쪽 스크롤 상자의 번호
+    contents: BTreeMap<NodeId, u32>,
+}
+
+impl RuntimeScrollBoxes {
+    pub fn new(
+        boxes: Vec<RuntimeScrollBox>,
+        frames: BTreeMap<NodeId, u32>,
+        contents: BTreeMap<NodeId, u32>,
+    ) -> Result<Self, RuntimeRenderError> {
+        let is_known = |index: &u32, end: usize| (*index as usize) < end;
+        let mut owners = boxes.iter().enumerate();
+        let is_ordered =
+            owners.all(|(index, item)| item.parent.is_none_or(|parent| is_known(&parent, index)));
+        let mut inside = frames.values().chain(contents.values());
+        if !is_ordered || !inside.all(|index| is_known(index, boxes.len())) {
+            return Err(RuntimeRenderError::InvalidScrollState);
+        }
+        Ok(Self {
+            boxes,
+            frames,
+            contents,
+        })
+    }
+
+    pub fn boxes(&self) -> &[RuntimeScrollBox] {
+        &self.boxes
+    }
+
+    fn find(&self, node: NodeId) -> Option<usize> {
+        self.boxes.iter().position(|item| item.node == node)
+    }
+
+    /// 번호가 `inside`인 상자부터 바깥으로 이어지는 상자의 번호입니다.
+    fn chain(&self, inside: Option<u32>) -> impl Iterator<Item = usize> + '_ {
+        let next = |index: &usize| self.boxes[*index].parent.map(|parent| parent as usize);
+        std::iter::successors(inside.map(|index| index as usize), next)
+    }
+}
+
+/// 문서와 스크롤 상자를 왼쪽과 위로 옮긴 거리(기기의 픽셀)입니다.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(super) struct ScrollPositions {
+    pub(super) page: [i32; 2],
+    /// 스크롤 상자마다 옮긴 거리. 비어 있으면 모두 처음 자리에 있다.
+    boxes: Arc<[[i32; 2]]>,
+}
+
+impl ScrollPositions {
+    fn of(&self, index: usize) -> [i32; 2] {
+        self.boxes.get(index).copied().unwrap_or_default()
+    }
+}
+
+/// 손가락으로 움직이는 대상입니다.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RuntimeScrollTarget {
+    Page,
+    Box(NodeId),
+}
+
+/// 스크롤한 자리와 움직일 수 있는 끝(기기의 픽셀)입니다. 사용자가 움직일 수 없는 축의 끝은 지금 자리입니다.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct RuntimeScrollState {
+    pub at: [i32; 2],
+    pub start: [i32; 2],
+    pub end: [i32; 2],
+}
+
+/// 요소의 상자나 글이 스크롤에 따라 놓이는 자리입니다.
+#[derive(Clone, Copy)]
+pub struct RuntimeScrollPlace<'a> {
+    scene: &'a RuntimeRenderSnapshot,
+    is_fixed: bool,
+    inside: Option<u32>,
+}
+
+impl<'a> RuntimeScrollPlace<'a> {
+    /// 왼쪽과 위로 옮긴 거리(기기의 픽셀)입니다.
+    pub fn scroll_px(self) -> [i32; 2] {
+        self.scroll_from(self.inside)
+    }
+
+    fn scroll_from(self, inside: Option<u32>) -> [i32; 2] {
+        let page = match self.is_fixed {
+            true => [0; 2],
+            false => self.scene.scroll.page,
+        };
+        self.scene.box_scroll_px(page, inside)
+    }
+
+    /// 이 자리를 담은 스크롤 상자가 내용을 자르는 범위와, 그 범위를 옮긴 거리입니다. 안쪽 상자부터 놓입니다.
+    pub fn ports(self) -> impl Iterator<Item = (CssClip, [i32; 2])> + 'a {
+        let boxes = self.scene.scroll_boxes();
+        let chain = boxes.into_iter().flat_map(move |boxes| {
+            let chain = boxes.chain(self.inside);
+            chain.map(|index| &boxes.boxes[index])
+        });
+        chain.map(move |item| (item.clip, self.scroll_from(item.parent)))
+    }
+
+    /// 번호가 `clip`인 둥근 영역과 그 바깥 영역이 겹친 부분입니다. 스크롤하지 않은 문서의 픽셀로 나타냅니다.
+    pub fn rounded_mask(self, clip: Option<u32>, scale: [f64; 2]) -> RuntimeRoundedMask {
+        let own = self.scroll_px();
+        self.scene.rounded_mask_at(clip, scale, |inside| {
+            // 스크롤 상자의 둥근 모서리는 내용과 함께 움직이지 않는다.
+            let clip = self.scroll_from(inside);
+            [0, 1].map(|axis| own[axis] - clip[axis])
+        })
+    }
+}
+
+impl RuntimeRenderSnapshot {
+    /// 이 요소의 상자가 놓이는 자리입니다. 이름 없는 글자 항목은 글자를 가진 요소의 내용과 함께 움직입니다.
+    pub fn box_place(&self, node: NodeId) -> RuntimeScrollPlace<'_> {
+        self.place(node, |boxes| boxes.frames.get(&node).copied())
+    }
+
+    /// 이 요소에 직접 놓인 글의 자리입니다.
+    pub fn text_place(&self, owner: NodeId) -> RuntimeScrollPlace<'_> {
+        self.place(owner, |boxes| boxes.contents.get(&owner).copied())
+    }
+
+    fn place(
+        &self,
+        node: NodeId,
+        inside: impl Fn(&RuntimeScrollBoxes) -> Option<u32>,
+    ) -> RuntimeScrollPlace<'_> {
+        RuntimeScrollPlace {
+            scene: self,
+            is_fixed: self.page().is_none_or(|page| page.is_fixed(node)),
+            inside: self.scroll_boxes().and_then(inside),
+        }
+    }
+
+    pub fn scroll_boxes(&self) -> Option<&RuntimeScrollBoxes> {
+        self.page().map(|page| page.scroll_boxes())
+    }
+
+    fn box_scroll_px(&self, page: [i32; 2], inside: Option<u32>) -> [i32; 2] {
+        let boxes = self.scroll_boxes().into_iter();
+        let chain = boxes.flat_map(|boxes| boxes.chain(inside));
+        chain.fold(page, |sum, index| {
+            let own = self.scroll.of(index);
+            [0, 1].map(|axis| sum[axis] + own[axis])
+        })
+    }
+
+    /// 화면의 점(CSS px)에서 손가락을 움직이기 시작했을 때 스크롤할 대상입니다. `delta`는 내용을 왼쪽과 위로 옮기려는
+    /// 거리입니다.
+    ///
+    /// Chrome처럼 점에 있는 상자부터 바깥으로 가면서, 그 방향으로 더 움직일 수 있는 첫 상자를 고릅니다. 바깥으로 넘기지
+    /// 않는 상자를 만나면 끝에 있어도 그 상자에서 멈춥니다. 손가락을 뗄 때까지 대상을 바꾸지 않습니다.
+    pub fn scroll_target_at(&self, x: f32, y: f32, delta: [i32; 2]) -> RuntimeScrollTarget {
+        let Some(boxes) = self.scroll_boxes().filter(|boxes| !boxes.boxes.is_empty()) else {
+            return RuntimeScrollTarget::Page;
+        };
+        let hit = self.hit_test_css_point(x, y).map(|item| item.node_id());
+        // 스크롤 상자를 누르면 그 상자부터 본다.
+        let inside = hit.and_then(|node| {
+            let own = boxes.find(node).and_then(|index| u32::try_from(index).ok());
+            own.or_else(|| boxes.frames.get(&node).copied())
+        });
+        let mut chain = boxes.chain(inside).map(|index| &boxes.boxes[index]);
+        let target = chain.find(|item| {
+            let state = self.scroll_state(RuntimeScrollTarget::Box(item.node));
+            let stops = (0..2).any(|axis| delta[axis] != 0 && item.is_contained[axis]);
+            stops || state.is_some_and(|state| state.can_move(delta))
+        });
+        target.map_or(RuntimeScrollTarget::Page, |item| {
+            RuntimeScrollTarget::Box(item.node)
+        })
+    }
+
+    /// 대상을 스크롤한 자리입니다. 문서에 없는 상자이면 `None`입니다.
+    pub fn scroll_state(&self, target: RuntimeScrollTarget) -> Option<RuntimeScrollState> {
+        let (at, ends, is_scrollable) = match target {
+            RuntimeScrollTarget::Page => {
+                let ends = self.page_scroll_limit_px().map(|end| [0, end]);
+                (self.scroll.page, ends, self.page()?.is_scrollable())
+            }
+            RuntimeScrollTarget::Box(node) => {
+                let boxes = self.scroll_boxes()?;
+                let index = boxes.find(node)?;
+                let item = &boxes.boxes[index];
+                let ends = item.ends_px(self.physical_scale());
+                (self.scroll.of(index), ends, item.is_scrollable)
+            }
+        };
+        let end_at = |side: usize| {
+            [0, 1].map(|axis| match is_scrollable[axis] {
+                true => ends[axis][side],
+                false => at[axis],
+            })
+        };
+        Some(RuntimeScrollState {
+            at,
+            start: end_at(0),
+            end: end_at(1),
+        })
+    }
+
+    /// 사용자가 끈 만큼 대상을 옮깁니다. 끝을 넘지 않습니다.
+    pub fn scroll_by(
+        &mut self,
+        target: RuntimeScrollTarget,
+        delta: [i32; 2],
+    ) -> Option<RuntimeScrollState> {
+        let state = self.scroll_state(target)?;
+        let at = state.moved(delta);
+        if at != state.at {
+            self.set_scroll_px(target, at);
+        }
+        Some(RuntimeScrollState { at, ..state })
+    }
+
+    /// 대상을 이 자리로 옮깁니다. 움직일 수 있는 범위를 넘으면 끝에 맞춥니다.
+    pub fn set_scroll_px(&mut self, target: RuntimeScrollTarget, at: [i32; 2]) {
+        let RuntimeScrollTarget::Box(node) = target else {
+            self.set_page_scroll_px(at);
+            return;
+        };
+        let scale = self.physical_scale();
+        let Some(boxes) = self.scroll_boxes() else {
+            return;
+        };
+        let Some(index) = boxes.find(node) else {
+            return;
+        };
+        let ends = boxes.boxes[index].ends_px(scale);
+        let mut positions = self.scroll.boxes.to_vec();
+        positions.resize(boxes.boxes.len(), [0; 2]);
+        positions[index] = [0, 1].map(|axis| at[axis].clamp(ends[axis][0], ends[axis][1]));
+        self.scroll.boxes = positions.into();
+    }
+
+    /// 앞의 장면에서 스크롤한 자리를 이어받습니다. 상자는 요소로 찾습니다.
+    pub fn keep_scroll_from(&mut self, previous: &Self) {
+        self.set_page_scroll_px(previous.scroll.page);
+        let boxes = previous.scroll_boxes().into_iter();
+        let nodes = boxes.flat_map(|boxes| boxes.boxes.iter().map(|item| item.node));
+        for (index, node) in nodes.enumerate() {
+            let at = previous.scroll.of(index);
+            if at != [0; 2] {
+                self.set_scroll_px(RuntimeScrollTarget::Box(node), at);
+            }
+        }
+    }
+}
+
+impl RuntimeScrollState {
+    /// 이만큼 옮긴 자리입니다. 끝을 넘지 않습니다.
+    pub fn moved(&self, delta: [i32; 2]) -> [i32; 2] {
+        [0, 1].map(|axis| {
+            let moved = self.at[axis].saturating_add(delta[axis]);
+            moved.min(self.end[axis]).max(self.start[axis])
+        })
+    }
+
+    /// 이 방향으로 더 움직일 수 있는지 여부입니다.
+    fn can_move(&self, delta: [i32; 2]) -> bool {
+        (0..2).any(|axis| match delta[axis] {
+            0 => false,
+            delta if delta < 0 => self.at[axis] > self.start[axis],
+            _ => self.at[axis] < self.end[axis],
+        })
+    }
+}

@@ -1,4 +1,5 @@
-use spinon_render::RuntimeRenderSnapshot;
+use spinon_core::NodeId;
+use spinon_render::{RuntimeRenderSnapshot, RuntimeScrollState, RuntimeScrollTarget};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -9,14 +10,36 @@ pub(super) struct PublishedRuntimeScene {
     pub(super) snapshot: Arc<RuntimeRenderSnapshot>,
 }
 
-/// 문서를 스크롤한 자리와 끝(기기의 픽셀)입니다. 사용자가 스크롤할 수 없는 축의 끝은 0입니다.
+/// 스크롤하는 대상의 자리와 움직일 수 있는 끝(기기의 픽셀)입니다. 사용자가 움직일 수 없는 축의 끝은 지금 자리입니다.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub struct SpinonPageScroll {
+pub struct SpinonScroll {
+    /// 0이면 문서이고, 아니면 문서 안의 스크롤 상자입니다.
+    pub target: u64,
     pub x: i32,
     pub y: i32,
-    pub limit_x: i32,
-    pub limit_y: i32,
+    pub start_x: i32,
+    pub start_y: i32,
+    pub end_x: i32,
+    pub end_y: i32,
+}
+
+impl SpinonScroll {
+    fn new(target: RuntimeScrollTarget, state: RuntimeScrollState) -> Self {
+        let ([x, y], [start_x, start_y], [end_x, end_y]) = (state.at, state.start, state.end);
+        Self {
+            target: match target {
+                RuntimeScrollTarget::Page => 0,
+                RuntimeScrollTarget::Box(node) => node.get(),
+            },
+            x,
+            y,
+            start_x,
+            start_y,
+            end_x,
+            end_y,
+        }
+    }
 }
 
 pub(super) struct PresentationScenes {
@@ -94,7 +117,7 @@ impl PresentationScenes {
         let previous = scene.take();
         // 문서가 바뀌어도 읽던 자리에 머문다. 문서가 짧아졌으면 새 끝에서 멈춘다.
         if let Some(previous) = &previous {
-            snapshot.set_page_scroll_px(previous.snapshot.page_scroll_px());
+            snapshot.keep_scroll_from(&previous.snapshot);
         }
         *scene = Some(PublishedRuntimeScene {
             sequence,
@@ -109,32 +132,40 @@ impl PresentationScenes {
         true
     }
 
-    /// 사용자가 끈 만큼 문서를 옮기고 옮긴 뒤의 자리를 돌려줍니다. 장면이 없으면 `None`입니다.
-    pub(super) fn scroll_page_by(&self, delta: [i32; 2]) -> Option<SpinonPageScroll> {
+    /// 화면의 점(기기의 픽셀)에서 내용을 `delta`만큼 왼쪽과 위로 옮기려고 할 때 움직일 대상을 찾습니다. 장면이 없으면
+    /// `None`입니다.
+    pub(super) fn scroll_target_at(
+        &self,
+        point: [f32; 2],
+        delta: [i32; 2],
+    ) -> Option<SpinonScroll> {
+        let scene = lock(&self.scene);
+        let snapshot = &scene.as_ref()?.snapshot;
+        let transform = snapshot.page_scale_transform();
+        let scale = transform.map_or(1.0, |transform| transform.physical_scale());
+        let [x, y] = point.map(|px| px / scale);
+        let target = snapshot.scroll_target_at(x, y, delta);
+        let state = snapshot.scroll_state(target).unwrap_or_default();
+        Some(SpinonScroll::new(target, state))
+    }
+
+    /// 사용자가 끈 만큼 대상을 옮기고 옮긴 뒤의 자리를 돌려줍니다. 상자가 문서에서 없어졌으면 문서의 자리를 돌려주고
+    /// 아무것도 옮기지 않습니다. 장면이 없으면 `None`입니다.
+    pub(super) fn scroll_by(&self, target: u64, delta: [i32; 2]) -> Option<SpinonScroll> {
         let mut scene = lock(&self.scene);
         let snapshot = &mut scene.as_mut()?.snapshot;
-        let end = snapshot.page_scroll_limit_px();
-        let is_scrollable = snapshot
-            .page()
-            .map(spinon_render::RuntimePage::is_scrollable);
-        let limit = [0, 1].map(|axis| match is_scrollable {
-            Some(is_scrollable) if is_scrollable[axis] => end[axis],
-            _ => 0,
-        });
-        let before = snapshot.page_scroll_px();
-        let after = [0, 1].map(|axis| match limit[axis] {
-            0 => before[axis],
-            limit => before[axis].saturating_add(delta[axis]).clamp(0, limit),
-        });
-        if after != before {
-            Arc::make_mut(snapshot).set_page_scroll_px(after);
-        }
-        Some(SpinonPageScroll {
-            x: after[0],
-            y: after[1],
-            limit_x: limit[0],
-            limit_y: limit[1],
-        })
+        let mut target =
+            NodeId::new(target).map_or(RuntimeScrollTarget::Page, RuntimeScrollTarget::Box);
+        let state = match snapshot.scroll_state(target) {
+            // 자리만 읽을 때는 장면을 복사하지 않는다.
+            Some(state) if state.moved(delta) == state.at => state,
+            Some(_) => Arc::make_mut(snapshot).scroll_by(target, delta)?,
+            None => {
+                target = RuntimeScrollTarget::Page;
+                snapshot.scroll_state(target).unwrap_or_default()
+            }
+        };
+        Some(SpinonScroll::new(target, state))
     }
 
     pub(super) fn lock_current(&self) -> (u64, MutexGuard<'_, Option<PublishedRuntimeScene>>) {

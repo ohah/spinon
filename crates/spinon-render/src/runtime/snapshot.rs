@@ -18,7 +18,7 @@ use super::{
     CssClip, CssRect, CssSize, RuntimeBoxShadow, RuntimeOutline, RuntimePage,
     RuntimePageScaleTransform, RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderError,
     RuntimeRenderImage, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText,
-    RuntimeRoundedClip, RuntimeRoundedMask, snap_to_pixel,
+    RuntimeRoundedClip, RuntimeRoundedMask, scroll_boxes::ScrollPositions, snap_to_pixel,
 };
 impl RuntimeRenderSnapshot {
     pub fn new(
@@ -195,7 +195,7 @@ impl RuntimeRenderSnapshot {
             viewport_css_px,
             root_frame_css_px: None,
             page: None,
-            page_scroll_px: [0; 2],
+            scroll: ScrollPositions::default(),
             page_background: None,
             rounded_clips: Arc::from([]),
             box_shadows: Arc::from([]),
@@ -299,7 +299,7 @@ impl RuntimeRenderSnapshot {
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page = self.page.clone();
-        snapshot.page_scroll_px = self.page_scroll_px;
+        snapshot.scroll = self.scroll.clone();
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.box_shadows = Arc::clone(&self.box_shadows);
@@ -331,7 +331,7 @@ impl RuntimeRenderSnapshot {
             viewport_css_px: self.viewport_css_px,
             root_frame_css_px: self.root_frame_css_px,
             page: self.page.clone(),
-            page_scroll_px: self.page_scroll_px,
+            scroll: self.scroll.clone(),
             page_background: self.page_background,
             rounded_clips: Arc::clone(&self.rounded_clips),
             box_shadows: Arc::clone(&self.box_shadows),
@@ -355,7 +355,7 @@ impl RuntimeRenderSnapshot {
             viewport_css_px: self.viewport_css_px,
             root_frame_css_px: self.root_frame_css_px,
             page: self.page.clone(),
-            page_scroll_px: self.page_scroll_px,
+            scroll: self.scroll.clone(),
             page_background: self.page_background,
             rounded_clips: Arc::clone(&self.rounded_clips),
             box_shadows: Arc::clone(&self.box_shadows),
@@ -404,10 +404,15 @@ impl RuntimeRenderSnapshot {
         self.page.as_deref()
     }
 
+    /// CSS 1px이 차지하는 기기의 픽셀 수입니다.
+    pub(super) fn physical_scale(&self) -> f64 {
+        let scale = self.page_scale_transform;
+        scale.map_or(1.0, |transform| f64::from(transform.physical_scale()))
+    }
+
     /// 문서를 끝까지 스크롤했을 때 옮긴 거리(기기의 픽셀)입니다. 화면보다 작은 축은 0입니다.
     pub fn page_scroll_limit_px(&self) -> [i32; 2] {
-        let scale = self.page_scale_transform;
-        let scale = scale.map_or(1.0, |transform| f64::from(transform.physical_scale()));
+        let scale = self.physical_scale();
         let extent = self.page().map_or([0.0; 2], RuntimePage::extent_css_px);
         let viewport = [self.viewport_css_px.width(), self.viewport_css_px.height()];
         [0, 1].map(|axis| {
@@ -425,19 +430,11 @@ impl RuntimeRenderSnapshot {
     /// 문서의 끝을 넘는 자리는 끝으로 맞춥니다.
     pub fn set_page_scroll_px(&mut self, scroll: [i32; 2]) {
         let limit = self.page_scroll_limit_px();
-        self.page_scroll_px = [0, 1].map(|axis| scroll[axis].clamp(0, limit[axis]));
+        self.scroll.page = [0, 1].map(|axis| scroll[axis].clamp(0, limit[axis]));
     }
 
     pub const fn page_scroll_px(&self) -> [i32; 2] {
-        self.page_scroll_px
-    }
-
-    /// 이 노드가 놓인 상자를 왼쪽과 위로 옮긴 거리입니다.
-    pub fn node_scroll_px(&self, node: NodeId) -> [i32; 2] {
-        match self.page() {
-            Some(page) if !page.is_fixed(node) => self.page_scroll_px,
-            _ => [0; 2],
-        }
+        self.scroll.page
     }
 
     /// 장면을 그리기 전에 화면 전체에 칠하는 sRGB 색을 정합니다.
@@ -471,12 +468,18 @@ impl RuntimeRenderSnapshot {
         Ok(self)
     }
 
-    /// 번호가 `clip`인 영역과 그 바깥 영역이 겹친 부분입니다. `scale`은 CSS 1px이 차지하는 픽셀 수입니다.
-    pub fn rounded_mask(&self, clip: Option<u32>, scale: [f64; 2]) -> RuntimeRoundedMask {
+    /// 번호가 `clip`인 영역과 그 바깥 영역이 겹친 부분입니다. `scale`은 CSS 1px이 차지하는 픽셀 수이고,
+    /// `shift`는 스크롤 상자의 번호를 받아 그 상자에 담긴 영역을 옮길 거리(기기의 픽셀)를 돌려줍니다.
+    pub(super) fn rounded_mask_at(
+        &self,
+        clip: Option<u32>,
+        scale: [f64; 2],
+        shift: impl Fn(Option<u32>) -> [i32; 2],
+    ) -> RuntimeRoundedMask {
         let mut mask = RuntimeRoundedMask::default();
         let mut next = clip;
         while let Some(clip) = next.and_then(|index| self.rounded_clips.get(index as usize)) {
-            mask.push(*clip, scale);
+            mask.push(*clip, scale, shift(clip.scroll_box()));
             next = clip.parent();
         }
         mask
@@ -583,7 +586,7 @@ impl RuntimeRenderSnapshot {
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page = self.page.clone();
-        snapshot.page_scroll_px = self.page_scroll_px;
+        snapshot.scroll = self.scroll.clone();
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.box_shadows = Arc::clone(&self.box_shadows);
@@ -656,7 +659,7 @@ impl RuntimeRenderSnapshot {
         )?;
         snapshot.root_frame_css_px = self.root_frame_css_px;
         snapshot.page = self.page.clone();
-        snapshot.page_scroll_px = self.page_scroll_px;
+        snapshot.scroll = self.scroll.clone();
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.box_shadows = Arc::clone(&self.box_shadows);

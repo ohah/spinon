@@ -168,9 +168,11 @@ pub(super) fn computed_element_output(
         }
     });
     let has_scroll_gesture = profile == ComputedStyleProfile::RuntimeBlockFlexScrollGestureV1;
-    let input_overscroll_behavior_x = has_scroll_gesture
+    let has_overscroll =
+        has_scroll_gesture || profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1;
+    let input_overscroll_behavior_x = has_overscroll
         .then(|| computed_overscroll_behavior(computed.clone_overscroll_behavior_x()));
-    let input_overscroll_behavior_y = has_scroll_gesture
+    let input_overscroll_behavior_y = has_overscroll
         .then(|| computed_overscroll_behavior(computed.clone_overscroll_behavior_y()));
     let input_touch_action =
         has_scroll_gesture.then(|| computed_touch_action(computed.clone_touch_action()));

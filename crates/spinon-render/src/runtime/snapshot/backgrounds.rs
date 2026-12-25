@@ -35,7 +35,7 @@ impl RuntimeRenderSnapshot {
         if layers.is_empty() {
             return Vec::new();
         }
-        let place = RuntimeBackgroundPlace {
+        let background = RuntimeBackgroundPlace {
             layers,
             color: item.paint().color(),
             frame: item.frame_css_px(),
@@ -45,8 +45,9 @@ impl RuntimeRenderSnapshot {
             frame_radii: item.corner_radii(),
             is_inline: false,
         };
-        let mask = self.rounded_mask(item.rounded_clip(), scale);
-        place.paints_inside(&mask, bounds, self.page_px(scale), scale)
+        let place = self.box_place(item.node_id());
+        let mask = place.rounded_mask(item.rounded_clip(), scale);
+        background.paints_inside(&mask, bounds, self.page_px(scale), scale)
     }
 
     /// 문단의 글자 사이에 놓은 그러데이션에서 보이는 자리와 덮인 비율입니다. 자리는 문서의 픽셀로 잽니다.
@@ -59,7 +60,8 @@ impl RuntimeRenderSnapshot {
         bounds: [i32; 4],
         scale: [f64; 2],
     ) -> Vec<RuntimeMaskedRect> {
-        let mask = self.rounded_mask(text.rounded_clip(), scale);
+        let place = self.text_place(text.node_id());
+        let mask = place.rounded_mask(text.rounded_clip(), scale);
         let [across, down] = origin;
         let rects = background.paint.rects.iter().map(|rect| {
             let [left, top, right, bottom] = rect.edges;

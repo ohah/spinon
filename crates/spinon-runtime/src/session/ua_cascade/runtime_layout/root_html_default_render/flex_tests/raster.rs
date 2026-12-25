@@ -1,7 +1,8 @@
 use spinon_render::{
     CssAxisClip, CssClip, CssRect, RuntimeBackgroundPaint, RuntimeMaskedRect, RuntimePaintCommand,
     RuntimePixelRect, RuntimeRenderBox, RuntimeRenderSnapshot, RuntimeRoundedClip,
-    RuntimeRoundedMask, RuntimeSrgbColor, RuntimeTextStep, rounded_pixel_rects, snap_to_pixel,
+    RuntimeRoundedMask, RuntimeScrollPlace, RuntimeSrgbColor, RuntimeTextStep, rounded_pixel_rects,
+    snap_to_pixel,
 };
 
 /// 장면을 그리는 순서대로 섞은 화면이다. 채널은 0~255이고 크기의 단위는 픽셀이다.
@@ -10,6 +11,8 @@ pub(super) struct Raster {
     size: [i32; 2],
     /// 지금 칠하는 것을 왼쪽과 위로 옮긴 거리
     scroll: [i32; 2],
+    /// 지금 칠하는 것이 보이는 화면의 왼쪽, 위, 오른쪽, 아래 픽셀. 스크롤 상자 안에서는 그 상자의 창이다.
+    view: [i32; 4],
     pixels: Vec<[f64; 3]>,
     /// 글자의 가장자리에 있는 픽셀
     glyph_edges: Vec<bool>,
@@ -38,21 +41,28 @@ impl Raster {
             scale,
             size,
             scroll: [0; 2],
+            view: [0, 0, size[0], size[1]],
             pixels: vec![canvas; (size[0] * size[1]) as usize],
             glyph_edges: vec![false; (size[0] * size[1]) as usize],
             groups: Vec::new(),
         };
         for command in scene.paint_commands() {
-            let node = match *command {
-                RuntimePaintCommand::DrawBox { index } => Some(scene.boxes()[index].node_id()),
-                RuntimePaintCommand::DrawText { index } => Some(scene.texts()[index].node_id()),
-                RuntimePaintCommand::DrawImage { index } => Some(scene.images()[index].node_id()),
+            let place = match *command {
+                RuntimePaintCommand::DrawBox { index } => {
+                    Some(scene.box_place(scene.boxes()[index].node_id()))
+                }
+                RuntimePaintCommand::DrawText { index } => {
+                    Some(scene.text_place(scene.texts()[index].node_id()))
+                }
+                RuntimePaintCommand::DrawImage { index } => {
+                    Some(scene.box_place(scene.images()[index].node_id()))
+                }
                 RuntimePaintCommand::DrawOutline { index } => {
-                    Some(scene.outlines()[index].node_id())
+                    Some(scene.box_place(scene.outlines()[index].node_id()))
                 }
                 _ => None,
             };
-            raster.scroll = node.map_or([0; 2], |node| scene.node_scroll_px(node));
+            raster.place(place);
             match *command {
                 RuntimePaintCommand::DrawBox { index } => raster.draw_box(scene, index),
                 RuntimePaintCommand::DrawText { index } => raster.draw_text(scene, index),
@@ -72,6 +82,22 @@ impl Raster {
         raster
     }
 
+    /// 그리는 것이 스크롤에 따라 놓이는 자리와 보이는 범위를 정한다.
+    fn place(&mut self, place: Option<RuntimeScrollPlace<'_>>) {
+        self.scroll = [0; 2];
+        self.view = [0, 0, self.size[0], self.size[1]];
+        let Some(place) = place else {
+            return;
+        };
+        for (clip, scroll) in place.ports() {
+            self.scroll = scroll;
+            let [left, top, right, bottom] = self.clipped(self.screen(), clip);
+            let [across, down] = scroll;
+            self.view = [left - across, top - down, right - across, bottom - down];
+        }
+        self.scroll = place.scroll_px();
+    }
+
     fn scales(&self) -> [f64; 2] {
         [self.scale; 2]
     }
@@ -86,7 +112,8 @@ impl Raster {
 
     fn index(&self, at: [i32; 2]) -> Option<usize> {
         let [x, y] = [0, 1].map(|axis| at[axis] - self.scroll[axis]);
-        let is_inside = (0..self.size[0]).contains(&x) && (0..self.size[1]).contains(&y);
+        let [left, top, right, bottom] = self.view;
+        let is_inside = (left..right).contains(&x) && (top..bottom).contains(&y);
         is_inside.then_some((y * self.size[0] + x) as usize)
     }
 
@@ -133,9 +160,9 @@ impl Raster {
 
     fn fill(&mut self, edges: [i32; 4], color: RuntimeSrgbColor, coverage: f64) {
         let [left, top, right, bottom] = edges;
-        let [across, down] = self.scroll;
-        for y in top.max(down)..bottom.min(self.size[1] + down) {
-            for x in left.max(across)..right.min(self.size[0] + across) {
+        let screen = self.screen();
+        for y in top.max(screen[1])..bottom.min(screen[3]) {
+            for x in left.max(screen[0])..right.min(screen[2]) {
                 self.blend([x, y], color, coverage);
             }
         }
@@ -162,7 +189,8 @@ impl Raster {
     fn draw_box(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
         let item = scene.boxes()[index];
         let clip = item.clip_css_px();
-        let mask = scene.rounded_mask(item.rounded_clip(), self.scales());
+        let place = scene.box_place(item.node_id());
+        let mask = place.rounded_mask(item.rounded_clip(), self.scales());
         let rect = item.frame_css_px();
         let [left, top] = [rect.x(), rect.y()];
         let edges = [left, top, left + rect.width(), top + rect.height()];
@@ -210,10 +238,9 @@ impl Raster {
         }
     }
 
-    /// 화면에 보이는 문서의 왼쪽, 위, 오른쪽, 아래 끝
+    /// 화면에 보이는 내용의 왼쪽, 위, 오른쪽, 아래 끝
     fn screen(&self) -> [i32; 4] {
-        let [left, top] = self.scroll;
-        [left, top, left + self.size[0], top + self.size[1]]
+        [0, 1, 2, 3].map(|side| self.view[side] + self.scroll[side % 2])
     }
 
     /// `paint`는 `origin`에서 잰 픽셀에 놓여 있다.
@@ -239,7 +266,8 @@ impl Raster {
 
     fn draw_outline(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
         let outline = &scene.outlines()[index];
-        let mask = scene.rounded_mask(outline.rounded_clip(), self.scales());
+        let place = scene.box_place(outline.node_id());
+        let mask = place.rounded_mask(outline.rounded_clip(), self.scales());
         for RuntimePixelRect { edges, color } in outline.pixel_rects(self.scales()) {
             self.fill_inside(edges, color, outline.clip_css_px(), &mask);
         }
@@ -252,9 +280,7 @@ impl Raster {
         outer: [i32; 4],
         is_inset: bool,
     ) {
-        let [left, top] = self.scroll;
-        let screen = [left, top, left + self.size[0], top + self.size[1]];
-        let bounds = self.clipped(screen, item.clip_css_px());
+        let bounds = self.clipped(self.screen(), item.clip_css_px());
         for paint in scene.shadow_paints(item, outer, bounds, self.scales(), is_inset) {
             for RuntimeMaskedRect { edges, coverage } in paint.rects {
                 let [left, top, right, bottom] = edges;
@@ -270,7 +296,8 @@ impl Raster {
     fn draw_text(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
         let text = &scene.texts()[index];
         let clip = text.clip_css_px();
-        let mask = scene.rounded_mask(text.rounded_clip(), self.scales());
+        let place = scene.text_place(text.node_id());
+        let mask = place.rounded_mask(text.rounded_clip(), self.scales());
         let origin = [text.origin_x_css_px(), text.origin_y_css_px()];
         let [left, top] = origin.map(|edge| self.snap(edge));
         for step in text.steps() {
@@ -351,11 +378,12 @@ impl Raster {
             size.map(|side| side as f32)
         );
         let content = image.content_rect_css_px(outer).unwrap();
-        let mut mask = scene.rounded_mask(item.rounded_clip(), self.scales());
+        let place = scene.box_place(item.node_id());
+        let mut mask = place.rounded_mask(item.rounded_clip(), self.scales());
         if !item.corner_radii().is_zero() {
             let insets = image.content_insets_css_px();
             let clip = RuntimeRoundedClip::new(outer, item.corner_radii(), insets, None);
-            mask.push(clip.unwrap(), self.scales());
+            mask.push(clip.unwrap(), self.scales(), [0; 2]);
         }
         let edges = |rect: CssRect| {
             let (x, y) = (rect.x(), rect.y());

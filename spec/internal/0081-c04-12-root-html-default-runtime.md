@@ -214,7 +214,7 @@ walk(step);</code></pre>
 </style>
 ```
 
-- `appearance`, `scroll-behavior`, `backdrop-filter`처럼 지원하지 않는 속성도 같다.
+- `appearance`, `contain`, `backdrop-filter`처럼 지원하지 않는 속성도 같다.
 - 값이 초기값인지는 스타일을 계산한 뒤에 확인한다. 초기값이 아니면 `unsupported_computed_value`와 함께 요소의 번호와 `opacity: 0.5` 같은 속성과 값을 알려 준다. 그리지 않는 `display:none` 요소는 확인하지 않는다.
 - `::marker`와 `::first-letter`는 거부한다. `::before`와 `::after`는 [상자를 덧붙이는 데](#요소의-앞뒤에-상자-덧붙이기) 쓴다.
 - `-moz-`, `-ms-`, `-o-`, `-khtml-`로 시작하는 속성과 값, 선택자는 Chrome도 읽지 않으므로 무시한다. `-moz-osx-font-smoothing`이 있는 초기화 스타일을 그대로 쓸 수 있다.
@@ -395,7 +395,7 @@ walk(step);</code></pre>
 
 ### 낮은 상자와 숨기는 내용
 
-상자가 내용보다 작으면 `overflow`의 값에 따라 넘친 내용을 그대로 보이거나 자른다. 기본 HTML 화면은 `visible`과 `hidden`을 지원한다.
+상자가 내용보다 작으면 `overflow`의 값에 따라 넘친 내용을 그대로 보이거나 자른다. 기본 HTML 화면은 `visible`과 `hidden`, [스크롤하는 `auto`와 `scroll`](#문서-안의-스크롤-상자)을 지원한다.
 
 ```html
 <div style="display:flex; flex-direction:column; width:120px; height:48px">
@@ -409,7 +409,7 @@ walk(step);</code></pre>
 - `hidden`인 Flex 항목은 최소 내용 크기보다 작아질 수 있다. baseline 정렬에서 글자의 기준선이 상자 밖에 있으면 상자의 가장자리를 기준선으로 쓴다.
 - `hidden`은 글자, 안쪽 블록과 이미지를 테두리 안쪽에서 자르고 잘린 곳에서는 입력을 받지 않는다. 여러 겹이면 모든 범위가 겹치는 부분만 보인다. 상자 자신의 배경과 테두리는 그대로 보인다.
 - `html`의 `overflow`는 화면에 적용한다. `html`이 `visible`이면 `body`의 값도 화면에 적용하므로 `body`는 내용을 자르지 않는다. 둘 다 `hidden`이면 `body`가 직접 자른다.
-- Grid 컨테이너와 항목의 `hidden`도 같은 방법으로 자른다. `clip`, `scroll`, `auto`는 지원하지 않는 값으로 보고한다. [Chrome과 모바일 비교](evidence/overflow-box-size/README.md)와 [계산 방법](0009-layout-engine.md#넘친-내용과-크기)을 참고한다.
+- Grid 컨테이너와 항목의 `hidden`도 같은 방법으로 자른다. `clip`은 지원하지 않는 값으로 보고한다. [Chrome과 모바일 비교](evidence/overflow-box-size/README.md)와 [계산 방법](0009-layout-engine.md#넘친-내용과-크기)을 참고한다.
 
 ### 화면보다 긴 문서
 
@@ -426,9 +426,35 @@ HTML이 화면보다 길면 손가락으로 끌거나 던져서 아래쪽을 본
 - 스크롤은 기기의 픽셀 단위로 멈춘다. 다시 배치하지 않으므로 글자와 상자의 모양은 어느 자리에서도 같다.
 - 누른 자리는 스크롤한 만큼 옮겨서 찾는다. 화면에 붙은 상자는 그대로 입력을 받는다.
 - 문서를 바꾸거나 화면의 테마가 바뀌어도 보던 자리에 머문다. 문서가 짧아져 그 자리가 없어지면 새 끝에서 멈춘다.
-- Android는 휠로도 움직인다. 안쪽 상자의 스크롤, Android의 스크롤 막대, `scroll` 이벤트와 `scrollTo()`는 아직 없다.
+- 한 방향으로 뚜렷하게 끌면 손을 뗄 때까지 그 축으로만 움직인다.
+- Android는 휠로도 움직인다. Android의 스크롤 막대, `scroll` 이벤트와 `scrollTo()`는 아직 없다.
 
 [스크롤 범위 305가지, 스크롤한 화면 60가지의 픽셀과 입력](evidence/root-html-page-scroll/README.md)을 Chrome과 비교했다.
+
+### 문서 안의 스크롤 상자
+
+크기를 정한 상자에 `overflow:auto`나 `scroll`을 쓰면 넘친 내용을 그 상자 안에서 끌고 던져서 본다. 한 축에만 쓸 수도 있다.
+
+```html
+<nav style="display:flex; gap:8px; overflow-x:auto">
+  <span style="flex:none; padding:8px 16px">전체</span>
+  <span style="flex:none; padding:8px 16px">커피</span>
+</nav>
+<ul style="height:312px; overflow-y:auto; border-radius:14px">
+  <li>아메리카노</li>
+</ul>
+```
+
+- 내용이 상자보다 작으면 움직이지 않는다. 안쪽 여백은 끝까지 스크롤했을 때 내용의 뒤에도 남는다.
+- 손가락을 처음 움직인 방향으로 더 움직일 수 있는, 가장 안쪽의 상자가 움직인다. 위의 메뉴를 위아래로 끌면 문서가 움직인다. 목록이 끝에 닿아도 손을 뗄 때까지는 목록에 머물고, 새로 끌면 바깥이 움직인다.
+- `overscroll-behavior:contain`이나 `none`을 쓰면 끝에서 새로 끌어도 바깥을 움직이지 않는다.
+- 둥근 모서리는 제자리에서 내용을 자른다. 상자 밖을 기준으로 놓은 `absolute`와 `fixed` 상자는 함께 움직이지 않고 잘리지도 않는다.
+- `direction:rtl`이나 `row-reverse`, `column-reverse`이면 처음에 오른쪽이나 아래 끝을 보이고 반대쪽으로 움직인다.
+- 문서를 바꿔도 상자마다 보던 자리에 머문다. 내용이 짧아지면 새 끝에서 멈춘다.
+- 스크롤 막대는 그리지 않는다. 그래서 막대를 숨기는 `scrollbar-width:none`과 `::-webkit-scrollbar { display:none }`은 받고, 막대의 폭이나 색을 바꾸는 값은 보고한다. `scroll-behavior:smooth`와 `touch-action:manipulation`도 지금은 결과가 같아서 받는다.
+- `scroll-snap-type`과 `position:sticky`, `scrollTop`과 `scrollTo()`는 아직 없다.
+
+[상자 564개의 범위, 스크롤한 화면 98가지의 픽셀과 입력](evidence/root-html-scroll-boxes/README.md)을 Chrome과 비교했다.
 
 ### 요소의 앞뒤에 상자 덧붙이기
 

@@ -71,7 +71,7 @@ pub(crate) fn build_shadow_geometry(
             top + f64::from(rect.height()),
         ];
         let outer = mapping.snap([left, top, right, bottom]);
-        let mapping = mapping.scrolled(scene.node_scroll_px(item.node_id()));
+        let mapping = mapping.placed(scene.box_place(item.node_id()));
         let bounds =
             super::intersection(mapping.snap_clip(item.clip_css_px()), mapping.visible_px());
         let scale = <[f64; 2]>::from(mapping.surface_px_per_css());

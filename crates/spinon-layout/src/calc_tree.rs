@@ -13,7 +13,7 @@ use taffy::{
     AvailableSpace, BlockContext, Cache, CacheTree, CoreStyle, DetailedLayoutInfo, Display, Layout,
     LayoutBlockContainer, LayoutContainingBlock, LayoutFlexboxContainer,
     LayoutInput as TaffyLayoutInput, LayoutOutput as TaffyLayoutOutput, LayoutPartialTree,
-    MaybeResolve, NodeId as TaffyNodeId, RequestedAxis, RunMode, Size, SizingMode,
+    MaybeResolve, NodeId as TaffyNodeId, Point, RequestedAxis, RunMode, Size, SizingMode,
     TraversePartialTree, compute_block_layout, compute_cached_layout, compute_flexbox_layout,
     compute_grid_layout, compute_hidden_layout, compute_leaf_layout, compute_oof_layout,
     compute_root_layout, compute_with_preferred_ratio,
@@ -65,7 +65,8 @@ struct Node {
     flex_grid: bool,
     /// 트랙의 수를 배치한 뒤에 검사할 Grid인지
     auto_repeat_grid: bool,
-    relative_y: f32,
+    /// `position:relative`로 옮긴 거리
+    relative: Point<f32>,
     /// `inline-block` 안에서 바깥 글에 맞추는 줄의 자리입니다. 글 사이에 상자가 있을 때만 구합니다.
     line_y: Option<f32>,
     children: Vec<TaffyNodeId>,
@@ -126,7 +127,7 @@ impl Node {
             flex_paragraph: false,
             flex_grid: false,
             auto_repeat_grid: false,
-            relative_y: 0.,
+            relative: Point::ZERO,
             line_y: None,
             children,
             style,
@@ -567,6 +568,26 @@ impl CalcLayoutTree {
         self.calc_error.get_mut().take()
     }
 
+    /// 상자의 왼쪽 위에서 잰, Grid의 행과 열이 차지한 왼쪽, 위, 오른쪽, 아래 끝입니다.
+    pub(super) fn grid_area(&self, id: SpinonNodeId) -> Option<[f32; 4]> {
+        let node = self.node(self.engine_id(id));
+        let DetailedLayoutInfo::Grid(info) = &node.detailed_layout_info else {
+            return None;
+        };
+        let ends = |tracks: &taffy::DetailedGridTracksInfo<String>| {
+            // 행이나 열이 하나도 없는 축에는 선만 하나 있다.
+            let line = tracks.empty_axis_line.map(|line| [line; 2]);
+            let (first, last) = (tracks.positions.first(), tracks.positions.last());
+            // 오른쪽에서 왼쪽으로 쓰면 첫 열이 가장 오른쪽에 있다.
+            let ends = first.zip(last);
+            let ends =
+                ends.map(|(first, last)| [first.start.min(last.start), first.end.max(last.end)]);
+            ends.or(line)
+        };
+        let ([left, right], [top, bottom]) = (ends(&info.columns)?, ends(&info.rows)?);
+        Some([left, top, right, bottom])
+    }
+
     pub(super) fn take_grid_track_sizing_traces(
         &mut self,
     ) -> Result<Vec<crate::LayoutGridTrackSizingTrace>, LayoutError> {
@@ -907,7 +928,7 @@ impl CalcLayoutTree {
                 }
             }
             self.grid_lines.measured(node_id, output.baselines);
-            self.record_relative_y(node_id, inputs.parent_size.height);
+            self.record_relative(node_id, inputs.parent_size);
             if !self.box_paragraphs.is_empty() {
                 self.record_line_y(node_id, output);
             }

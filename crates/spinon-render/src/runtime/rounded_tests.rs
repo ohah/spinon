@@ -223,7 +223,7 @@ fn clips_can_end_between_pixels() {
         let inset = border / 2.625 + padding;
         let clip = RuntimeRoundedClip::new(frame, radii, [inset; 4], None).unwrap();
         let mut mask = RuntimeRoundedMask::default();
-        mask.push(clip, [2.625; 2]);
+        mask.push(clip, [2.625; 2], [0; 2]);
         let pieces = mask.split([242, 84, 300, 85]);
         assert_eq!(pieces[0].edges, [left, 84, left + 1, 85]);
         assert!((pieces[0].coverage - coverage).abs() < 0.01, "{pieces:?}");
@@ -238,7 +238,7 @@ fn masks_keep_rectangles_whole_away_from_curves() {
     let radii = RuntimeCornerRadii::new([[8.; 2], [0.; 2], [0.; 2], [0.; 2]]).unwrap();
     let clip = RuntimeRoundedClip::new(frame, radii, [2.; 4], None).unwrap();
     let mut mask = RuntimeRoundedMask::default();
-    mask.push(clip, [1.; 2]);
+    mask.push(clip, [1.; 2], [0; 2]);
     let whole = |edges| {
         vec![RuntimeMaskedRect {
             edges,

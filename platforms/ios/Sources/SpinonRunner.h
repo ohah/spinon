@@ -269,9 +269,15 @@
 + (int32_t)resizeRuntimeGpuWgpu:(uint64_t)handle width:(uint32_t)width
                           height:(uint32_t)height;
 + (NSString *)drawRuntimeGpuWgpu:(uint64_t)handle;
-/* 기본 문서를 기기의 픽셀만큼 옮기고 자리와 끝 [x, y, 가로 끝, 세로 끝]을 적습니다. draw와 같은 queue에서 호출합니다. */
-+ (int32_t)scrollRuntimeGpuPage:(uint64_t)handle deltaX:(int32_t)deltaX
-                         deltaY:(int32_t)deltaY position:(int32_t *)position;
+/* 화면의 점(기기의 픽셀)에서 이 방향으로 스크롤할 대상을 찾아 {대상, x, y, 시작 x, 시작 y, 끝 x, 끝 y}를 적습니다.
+   draw와 같은 queue에서 호출합니다. */
++ (int32_t)findRuntimeGpuScrollTarget:(uint64_t)handle x:(float)x y:(float)y
+                               deltaX:(int32_t)deltaX deltaY:(int32_t)deltaY
+                                state:(int64_t *)state;
+/* 대상을 기기의 픽셀만큼 옮기고 같은 상태를 적습니다. target이 0이면 문서입니다. */
++ (int32_t)scrollRuntimeGpu:(uint64_t)handle target:(uint64_t)target
+                     deltaX:(int32_t)deltaX deltaY:(int32_t)deltaY
+                      state:(int64_t *)state;
 + (NSString *)requestRuntimeGpuSurfacePixelReadbackForTest:(uint64_t)handle
                                                         x:(uint32_t)x y:(uint32_t)y;
 + (NSString *)requestRuntimeGpuC11_1GridSurfacePixelsForTest:(uint64_t)handle

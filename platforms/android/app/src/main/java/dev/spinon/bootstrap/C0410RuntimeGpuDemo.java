@@ -17242,9 +17242,12 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             long host, Surface surface, int width, int height, int backend);
     private static native int nativeResizeSurface(long renderer, int width, int height);
     private static native byte[] nativeDrawSurface(long renderer);
-    /** 문서를 기기의 픽셀만큼 옮기고 position에 자리와 끝 {x, y, 가로 끝, 세로 끝}을 적습니다. */
-    private static native int nativeScrollPageBy(
-            long renderer, int deltaX, int deltaY, int[] position);
+    /** 화면의 점에서 이 방향으로 스크롤할 대상을 찾아 {대상, x, y, 시작 x, 시작 y, 끝 x, 끝 y}를 적습니다. */
+    private static native int nativeFindScrollTarget(
+            long renderer, float x, float y, int deltaX, int deltaY, long[] state);
+    /** 대상을 기기의 픽셀만큼 옮기고 같은 상태를 적습니다. */
+    private static native int nativeScrollBy(
+            long renderer, long target, int deltaX, int deltaY, long[] state);
     private static native byte[] nativeRequestC192SurfacePixels(long renderer, int[] sampleXY);
     private static native byte[] nativeReadbackC192Offscreen(long renderer);
     private static native byte[] nativeInjectNextDrawFailure(long renderer);
@@ -17588,11 +17591,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     private long hostPresentationSequence;
     private boolean expandedSurface;
     private boolean pendingDraw;
-    /** 마지막으로 그린 문서의 자리와 끝 {x, y, 가로 끝, 세로 끝}. 단위는 기기의 픽셀이다. */
-    private final int[] pageScroll = new int[4];
-    /** 다음에 그릴 때 문서를 옮길 거리 */
-    private int pendingPageScrollX;
-    private int pendingPageScrollY;
+    private final ScrollTracker scrollTracker = new ScrollTracker();
     private boolean failureProbeStarted;
     private boolean shutdownProbeStarted;
     private boolean c1121GridRuntimeSummaryEmitted;
@@ -18654,17 +18653,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             }
         }
         if (rootHtmlApplicationRequested) {
-            PageScrollGesture.install(surfaceView, new PageScrollGesture.Page() {
-                @Override
-                public int[] position() {
-                    return pageScrollTarget(0, 0);
-                }
-
-                @Override
-                public void scrollBy(int deltaX, int deltaY) {
-                    scrollPageBy(deltaX, deltaY);
-                }
-            });
+            PageScrollGesture.install(surfaceView, scrollTracker, this::requestDraw);
         }
         surfaceView.setContentDescription(c153GlyphPaintProbeRequested
                 ? c153HostDocumentTextPaintProbeRequested
@@ -24509,40 +24498,20 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
         }
     }
 
-    /** 다음에 그릴 자리에서 더 옮긴 자리와 끝입니다. 문서의 끝을 넘지 않습니다. */
-    private int[] pageScrollTarget(int deltaX, int deltaY) {
-        synchronized (stateLock) {
-            int x = pageScroll[0] + pendingPageScrollX + deltaX;
-            int y = pageScroll[1] + pendingPageScrollY + deltaY;
-            return new int[] {
-                Math.max(0, Math.min(x, pageScroll[2])),
-                Math.max(0, Math.min(y, pageScroll[3])),
-                pageScroll[2],
-                pageScroll[3],
-            };
-        }
-    }
+    /** 그리기 직전에 render queue에서 문서와 스크롤 상자를 옮깁니다. */
+    private void applyScroll(long renderer) {
+        int status = scrollTracker.apply(new ScrollTracker.Scene() {
+            @Override
+            public int find(float x, float y, int deltaX, int deltaY, long[] state) {
+                return nativeFindScrollTarget(renderer, x, y, deltaX, deltaY, state);
+            }
 
-    private void scrollPageBy(int deltaX, int deltaY) {
-        synchronized (stateLock) {
-            int[] before = pageScrollTarget(0, 0);
-            int[] after = pageScrollTarget(deltaX, deltaY);
-            if (after[0] == before[0] && after[1] == before[1]) return;
-            pendingPageScrollX = after[0] - pageScroll[0];
-            pendingPageScrollY = after[1] - pageScroll[1];
-        }
-        requestDraw();
-    }
-
-    /** 그리기 직전에 render queue에서 문서를 옮기고, 새로 배치한 문서의 끝을 읽습니다. */
-    private void applyPageScroll(long renderer) {
-        synchronized (stateLock) {
-            int status = nativeScrollPageBy(
-                    renderer, pendingPageScrollX, pendingPageScrollY, pageScroll);
-            if (status != 0) Log.e(TAG, "SPINON_C137_SCROLL_ERROR status=" + status);
-            pendingPageScrollX = 0;
-            pendingPageScrollY = 0;
-        }
+            @Override
+            public int move(long target, int deltaX, int deltaY, long[] state) {
+                return nativeScrollBy(renderer, target, deltaX, deltaY, state);
+            }
+        });
+        if (status != 0) Log.e(TAG, "SPINON_C137_SCROLL_ERROR status=" + status);
     }
 
     private void reconcileRenderState() {
@@ -24650,7 +24619,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             }
             return;
         }
-        if (rootHtmlApplicationRequested) applyPageScroll(renderer);
+        if (rootHtmlApplicationRequested) applyScroll(renderer);
         String result = decode(nativeDrawSurface(renderer));
         Log.i(TAG, "SPINON_C0410_DRAW generation=" + generation + " " + result);
         if (c192BoxPaintOpacityProbeRequested

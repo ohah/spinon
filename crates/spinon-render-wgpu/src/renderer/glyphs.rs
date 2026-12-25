@@ -243,12 +243,13 @@ impl RuntimeGlyphRenderer {
                 self.cache.insert(atlas_key, Arc::clone(&atlas));
                 atlas
             };
+            let place = scene.text_place(text.node_id());
             let cuts = append_text_vertices(
                 &mut geometry.vertices,
                 text,
-                scene.rounded_mask(text.rounded_clip(), mapping.surface_px_per_css().into()),
+                place.rounded_mask(text.rounded_clip(), mapping.surface_px_per_css().into()),
                 &atlas_data,
-                mapping.scrolled(scene.node_scroll_px(text.node_id())),
+                mapping.placed(place),
                 self.encode_srgb_color,
             )?;
             let last_vertex = u32::try_from(geometry.vertices.len())

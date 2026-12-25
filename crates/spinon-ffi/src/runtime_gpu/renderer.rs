@@ -503,6 +503,20 @@ impl RuntimeGpuHost {
             report.push_str(&format!(
                 " page_scroll_px={x},{y} page_scroll_limit_px={end_x},{end_y}"
             ));
+            let boxes = snapshot
+                .scroll_boxes()
+                .map_or(&[][..], |boxes| boxes.boxes());
+            if !boxes.is_empty() {
+                let places = boxes.iter().map(|item| {
+                    let target = spinon_render::RuntimeScrollTarget::Box(item.node_id());
+                    let state = snapshot.scroll_state(target).unwrap_or_default();
+                    let ([x, y], [end_x, end_y]) = (state.at, state.end);
+                    format!("{x},{y}/{end_x},{end_y}")
+                });
+                // 상자를 문서 순서로 놓고 자리와 끝을 적는다.
+                let places: Vec<_> = places.take(16).collect();
+                report.push_str(&format!(" scroll_boxes_px={}", places.join(";")));
+            }
         }
         report.push_str(&format!(
             " runtime_image_count={runtime_image_count} image_draw_count={image_draw_count} runtime_text_count={runtime_text_count} glyph_batch_draw_count={glyph_batch_draw_count}"

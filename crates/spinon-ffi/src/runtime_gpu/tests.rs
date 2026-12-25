@@ -135,10 +135,11 @@ fn a_page_keeps_its_scroll_position_across_updates() {
         assert!(presentation.publish(sequence, scene));
     };
     let position = |delta| {
-        let scroll = presentation.scroll_page_by(delta).unwrap();
-        [scroll.x, scroll.y, scroll.limit_x, scroll.limit_y]
+        let scroll = presentation.scroll_by(0, delta).unwrap();
+        assert_eq!([scroll.target, scroll.start_x as u64], [0; 2]);
+        [scroll.x, scroll.y, scroll.end_x, scroll.end_y]
     };
-    assert!(presentation.scroll_page_by([0, 9]).is_none());
+    assert!(presentation.scroll_by(0, [0, 9]).is_none());
     // 문서의 크기를 모르는 장면은 움직이지 않는다.
     publish(empty_scene());
     assert_eq!(position([5, 5]), [0; 4]);
@@ -166,14 +167,61 @@ fn a_page_keeps_its_scroll_position_across_updates() {
     assert_eq!(position([0, 1]), [0, 151, 40, 800]);
 }
 
+/// 문서에서 없어진 상자를 움직이려 하면 문서의 자리를 돌려주고 아무것도 옮기지 않는다.
+#[test]
+fn a_removed_scroll_box_falls_back_to_the_page() {
+    let node = spinon_core::NodeId::new(7).unwrap();
+    let scene = |height: f32| {
+        let rect = |x, y, width, height| spinon_render::CssRect::new(x, y, width, height).unwrap();
+        let item = spinon_render::RuntimeScrollBox::new(
+            node,
+            None,
+            spinon_render::CssClip::unconstrained(),
+            rect(0., 0., 90., 60.),
+            [0., 0., 90., height],
+            [true; 2],
+        );
+        let boxes = vec![item.unwrap()];
+        let boxes = spinon_render::RuntimeScrollBoxes::new(boxes, [].into(), [].into());
+        let page = spinon_render::RuntimePage::new([301., 900.], [true; 2], [].into()).unwrap();
+        empty_scene().with_page(page.with_scroll_boxes(boxes.unwrap()))
+    };
+    let presentation = PresentationScenes::new();
+    let publish = |scene| {
+        let sequence = presentation.invalidate().unwrap();
+        assert!(presentation.publish(sequence, scene));
+    };
+    let position = |target, delta| {
+        let scroll = presentation.scroll_by(target, delta).unwrap();
+        (
+            scroll.target,
+            [scroll.x, scroll.y],
+            [scroll.end_x, scroll.end_y],
+        )
+    };
+    publish(scene(260.));
+    assert_eq!(position(7, [5, 120]), (7, [0, 120], [0, 200]));
+    assert_eq!(position(0, [0, 30]), (0, [0, 30], [0, 800]));
+    // 다시 배치해도 상자의 자리를 지키고, 짧아지면 새 끝에서 멈춘다.
+    publish(scene(400.));
+    assert_eq!(position(7, [0, 0]), (7, [0, 120], [0, 340]));
+    publish(scene(100.));
+    assert_eq!(position(7, [0, 0]), (7, [0, 40], [0, 40]));
+    publish(page_scene([301., 900.], [true; 2]));
+    assert_eq!(position(7, [0, 50]), (0, [0, 30], [0, 800]));
+    // 상자가 없는 점에서는 문서를 움직인다.
+    let target = presentation.scroll_target_at([10., 10.], [0, 9]).unwrap();
+    assert_eq!([target.target, target.y as u64], [0, 30]);
+}
+
 #[test]
 fn users_cannot_scroll_axes_that_the_page_hides() {
     let presentation = PresentationScenes::new();
     let sequence = presentation.invalidate().unwrap();
     assert!(presentation.publish(sequence, page_scene([501., 900.], [false, true])));
-    let scroll = presentation.scroll_page_by([60, 70]).unwrap();
+    let scroll = presentation.scroll_by(0, [60, 70]).unwrap();
     assert_eq!([scroll.x, scroll.y], [0, 70]);
-    assert_eq!([scroll.limit_x, scroll.limit_y], [0, 800]);
+    assert_eq!([scroll.end_x, scroll.end_y], [0, 800]);
 }
 
 #[test]

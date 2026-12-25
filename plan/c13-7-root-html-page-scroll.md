@@ -36,5 +36,6 @@
 
 ## 포함하지 않는 것
 
-- 문서 안의 스크롤 상자(`overflow:auto`, `scroll`), Android의 스크롤 막대, 스크롤 스냅, `position:sticky`
+- 문서 안의 스크롤 상자(`overflow:auto`, `scroll`). [C13.8](c13-8-root-html-scroll-boxes.md)에서 다룬다.
+- Android의 스크롤 막대, 스크롤 스냅, `position:sticky`
 - JavaScript의 `scroll` 이벤트와 `scrollTo()`. 이름과 호출 시점을 정하는 공개 API라서 따로 다룬다.

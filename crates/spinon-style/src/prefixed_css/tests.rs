@@ -1,4 +1,4 @@
-use super::{DRAWN, is_for_another_browser, undrawn_declarations};
+use super::{DRAWN, hidden_scrollbar_rules, is_for_another_browser, undrawn_declarations};
 
 fn found(source: &str, is_stylesheet: bool) -> Vec<(u32, u32, String)> {
     let found = undrawn_declarations(source, is_stylesheet).into_iter();
@@ -104,5 +104,34 @@ fn declarations_for_other_browsers_are_ignored() {
         ("Invalid keyframe: '-moz-x'".to_owned(), false),
     ] {
         assert_eq!(is_for_another_browser(&message), expected, "{message}");
+    }
+}
+
+#[test]
+fn rules_that_only_hide_scrollbars_are_found() {
+    for source in [
+        "::-webkit-scrollbar { display: none }",
+        "ul::-webkit-scrollbar{display:none!important}",
+        "*::-WebKit-Scrollbar , .a[b='::'] > nav::-webkit-scrollbar { width:0; height:0px }",
+        "::-webkit-scrollbar {}",
+    ] {
+        assert_eq!(hidden_scrollbar_rules(source), [(0, 1)], "{source}");
+    }
+    let sheet =
+        "p { color: red }\n@media (width > 1px) {\n  nav::-webkit-scrollbar { display: none }\n}";
+    assert_eq!(hidden_scrollbar_rules(sheet), [(2, 3)]);
+    for source in [
+        // 막대의 모양을 바꾸거나 다른 요소도 함께 바꾼다.
+        "::-webkit-scrollbar { width: 4px }",
+        "::-webkit-scrollbar { display: none; background: red }",
+        "::-webkit-scrollbar-thumb { display: none }",
+        "nav, nav::-webkit-scrollbar { display: none }",
+        "nav::-webkit-scrollbar, nav { display: none }",
+        "nav::-webkit-scrollbar:hover { display: none }",
+        "nav:-webkit-scrollbar { display: none }",
+        "nav { display: none }",
+        "/* ::-webkit-scrollbar { display: none } */ nav { color: red }",
+    ] {
+        assert_eq!(hidden_scrollbar_rules(source), [], "{source}");
     }
 }

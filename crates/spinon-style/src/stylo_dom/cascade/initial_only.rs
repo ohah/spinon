@@ -57,6 +57,16 @@ const NO_EFFECT_ALONE: &[&str] = &[
     "transition-timing-function",
 ];
 
+/// 초기값이 아니어도 받는 값입니다. 스크롤 막대와 두 번 눌러 확대하기, 스크립트로 스크롤하기가 아직 없어서 화면과 입력이
+/// 초기값과 같습니다. `overscroll-behavior`는 스크롤할 상자를 고를 때 씁니다.
+const SAME_RESULT: &[(&str, &[&str])] = &[
+    ("overscroll-behavior-x", &["contain", "none"]),
+    ("overscroll-behavior-y", &["contain", "none"]),
+    ("scroll-behavior", &["smooth"]),
+    ("scrollbar-width", &["none"]),
+    ("touch-action", &["manipulation"]),
+];
+
 /// 계산한 값이 초기값이어야 하는 속성과 그 초기값입니다.
 pub(super) struct InitialOnly(Vec<(LonghandId, String)>);
 
@@ -129,7 +139,9 @@ impl InitialOnly {
     ) -> Result<(), CssCascadeError> {
         for (id, initial) in &self.0 {
             let value = computed.computed_value_to_string(PropertyDeclarationId::Longhand(*id));
-            if value != *initial {
+            let same = SAME_RESULT.iter().find(|(name, _)| *name == id.name());
+            let is_same = same.is_some_and(|(_, values)| values.contains(&value.as_str()));
+            if value != *initial && !is_same {
                 return Err(CssCascadeError::UnsupportedComputedProperty {
                     node,
                     property: id.name(),

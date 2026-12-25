@@ -14,8 +14,8 @@ mod border;
 pub use border::{RootHtmlInlinePaint, root_html_inline_paint, root_html_outline};
 mod flow;
 mod overflow;
-mod page_extent;
 mod paint_steps;
+mod scroll_extent;
 
 pub use overflow::RootHtmlOverflowClips;
 pub use paint_steps::{RootHtmlPaintStep, root_html_paint_steps};
@@ -255,12 +255,12 @@ pub fn build_runtime_render_snapshot(
     )
     .with_intrinsic_size_revision(current.revision.intrinsic_size());
     let page = match styles.profile {
-        ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => Some(page_extent::page_extent(
-            document,
-            root,
-            &styles_by_node,
-            &output.layout,
-        )?),
+        ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
+            let extents =
+                scroll_extent::scroll_extents(document, root, &styles_by_node, &output.layout)?;
+            let boxes = clips.scroll_boxes(&extents)?;
+            Some(extents.page.with_scroll_boxes(boxes))
+        }
         _ => None,
     };
     let mut snapshot = RuntimeRenderSnapshot::new(key, viewport_css_px, boxes)?

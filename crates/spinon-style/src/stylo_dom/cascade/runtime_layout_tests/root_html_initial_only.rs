@@ -74,6 +74,9 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         "mask: none; mask-size: cover; backdrop-filter: none",
         "background-clip: content-box; background-attachment: fixed",
         "overscroll-behavior: auto; counter-reset: none; animation-range-start: 10%",
+        // 지금은 초기값과 결과가 같거나 스크롤할 상자를 고를 때 쓴다.
+        "overscroll-behavior: contain none; scroll-behavior: smooth",
+        "scrollbar-width: none; touch-action: manipulation",
     ] {
         assert_eq!(rejected(css), [None, None], "{css}");
     }
@@ -99,9 +102,8 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         ("backdrop-filter: blur(2px)", "backdrop-filter", "blur(2px)"),
         ("contain: paint", "contain", "paint"),
         ("counter-increment: item", "counter-increment", "item 1"),
-        ("overscroll-behavior: none", "overscroll-behavior-x", "none"),
-        ("scroll-behavior: smooth", "scroll-behavior", "smooth"),
-        ("scrollbar-width: none", "scrollbar-width", "none"),
+        ("scrollbar-width: thin", "scrollbar-width", "thin"),
+        ("touch-action: pan-y", "touch-action", "pan-y"),
         ("text-underline-offset: 2px", "text-underline-offset", "2px"),
         ("text-orientation: upright", "text-orientation", "upright"),
         ("zoom: 2", "zoom", "2"),

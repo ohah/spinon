@@ -17,7 +17,7 @@ const shorten = values => values.reduce((list, value) => {
 
 /**
  * 문서마다 스크롤한 자리와 화면의 픽셀을 읽는다. 문서는 `html`과 `body`의 스타일, `body`의 내용과 스크롤할 자리를 담는다.
- * `step`을 주면 그 간격으로 입력을 받는 요소의 첫 글자도 읽는다.
+ * `boxes`가 있으면 문서의 `ul`을 차례로 그 자리로 스크롤한다. `step`을 주면 그 간격으로 입력을 받는 요소의 첫 글자도 읽는다.
  */
 export function measurePages(pages, { style, cell, at, step = 0 }) {
   const session = 'spinon-pages-' + process.pid + '-' + String(at).replace('.', '-');
@@ -28,9 +28,9 @@ export function measurePages(pages, { style, cell, at, step = 0 }) {
   try {
     // 문서마다 화면이 따로 있어야 하므로 iframe에 담는다. 스크롤 막대는 모바일처럼 자리를 차지하지 않게 숨긴다.
     writeFileSync(path, '<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{position:absolute;border:0;width:' + cell[0] + 'px;height:' + cell[1] + 'px}</style><body></body><script>'
-      + 'const pages=' + JSON.stringify(pages) + ',style=' + JSON.stringify(style + '::-webkit-scrollbar{display:none}') + ';window.ready=Promise.all(pages.map(async({html,root="",body="",scroll},i)=>{const f=document.createElement("iframe");'
+      + 'const pages=' + JSON.stringify(pages) + ',style=' + JSON.stringify(style + '::-webkit-scrollbar{display:none}') + ';window.ready=Promise.all(pages.map(async({html,root="",body="",scroll,boxes=[]},i)=>{const f=document.createElement("iframe");'
       + 'f.style.left=i%' + columns + '*' + cell[0] + '+"px";f.style.top=Math.floor(i/' + columns + ')*' + cell[1] + '+"px";document.body.append(f);const d=f.contentDocument;d.open();'
-      + 'd.write("<!doctype html><html style=\\""+root+"\\"><head><style>"+style+"</style></head><body style=\\""+body+"\\">"+html+"</body></html>");d.close();await Promise.all([...d.fonts].map(x=>x.load()));await d.fonts.ready;f.contentWindow.scrollTo(...scroll)}));</script>');
+      + 'd.write("<!doctype html><html style=\\""+root+"\\"><head><style>"+style+"</style></head><body style=\\""+body+"\\">"+html+"</body></html>");d.close();await Promise.all([...d.fonts].map(x=>x.load()));await d.fonts.ready;f.contentWindow.scrollTo(...scroll);[...d.querySelectorAll("ul")].forEach((s,n)=>boxes[n]&&s.scrollTo(...boxes[n]))}));</script>');
     call('open', pathToFileURL(path).href);
     call('set', 'viewport', ...size.map(String), String(at));
     const evaluate = expression => JSON.parse(call('eval', expression));
@@ -39,7 +39,7 @@ export function measurePages(pages, { style, cell, at, step = 0 }) {
     const states = JSON.parse(evaluate('JSON.stringify([...document.querySelectorAll("iframe")].map(f=>{const w=f.contentWindow,d=f.contentDocument;let hits="";const name=e=>e===d.body?"B":e===d.documentElement?"H":e.localName[0];'
       + 'const blank=(e,x,y)=>{const holds=r=>r.left<=x&&x<r.right&&r.top<=y&&y<r.bottom;if([...e.getClientRects()].some(holds))return false;return ![...e.childNodes].some(n=>{if(n.nodeType!==3)return false;const r=d.createRange();r.selectNodeContents(n);return[...r.getClientRects()].some(holds)})};'
       + 'if(' + step + ')for(let y=' + step / 2 + ';y<' + cell[1] + ';y+=' + step + ')for(let x=' + step / 2 + ';x<' + cell[0] + ';x+=' + step + '){const e=d.elementFromPoint(x,y);hits+=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>d.elementFromPoint(x+a,y+b)!==e)||e!==d.documentElement&&blank(e,x,y)?"?":name(e)}'
-      + 'return{at:[w.scrollX,w.scrollY],hits}}))'));
+      + 'return{at:[w.scrollX,w.scrollY],...d.querySelector("ul")&&{boxes:[...d.querySelectorAll("ul")].map(s=>[s.scrollLeft,s.scrollTop])},hits}}))'));
     call('screenshot', shot);
     const image = decodeRgbaPng(readFileSync(shot));
     assert.deepEqual([image.width, image.height], size.map(side => side * at));

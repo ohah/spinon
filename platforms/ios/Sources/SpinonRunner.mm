@@ -1,8 +1,10 @@
 #import "SpinonRunner.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstring>
+#include <iterator>
 #include <memory>
 #include <new>
 #include <vector>
@@ -3259,23 +3261,50 @@ NSUInteger C131LogHitTestSamples(NSString *report, NSUInteger expectedCount,
 #endif
 }
 
-+ (int32_t)scrollRuntimeGpuPage:(uint64_t)handle deltaX:(int32_t)deltaX
-                         deltaY:(int32_t)deltaY position:(int32_t *)position {
+#if defined(SPINON_ENABLE_C04_RUNTIME_GPU) && SPINON_ENABLE_C04_RUNTIME_GPU
+/* 스크롤 상태를 {대상, x, y, 시작 x, 시작 y, 끝 x, 끝 y}로 적습니다. */
+static void WriteScrollState(const SpinonScroll &scroll, int64_t *state) {
+  const int64_t values[] = {static_cast<int64_t>(scroll.target),
+                            scroll.x,
+                            scroll.y,
+                            scroll.start_x,
+                            scroll.start_y,
+                            scroll.end_x,
+                            scroll.end_y};
+  std::copy(std::begin(values), std::end(values), state);
+}
+#endif
+
++ (int32_t)findRuntimeGpuScrollTarget:(uint64_t)handle x:(float)x y:(float)y
+                               deltaX:(int32_t)deltaX deltaY:(int32_t)deltaY
+                                state:(int64_t *)state {
 #if defined(SPINON_ENABLE_C04_RUNTIME_GPU) && SPINON_ENABLE_C04_RUNTIME_GPU
   auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(
       static_cast<uintptr_t>(handle));
-  SpinonPageScroll scroll{};
-  const int32_t status =
-      spinon_runtime_gpu_host_scroll_page_by(host, deltaX, deltaY, &scroll);
-  if (status == 0) {
-    position[0] = scroll.x;
-    position[1] = scroll.y;
-    position[2] = scroll.limit_x;
-    position[3] = scroll.limit_y;
-  }
+  SpinonScroll scroll{};
+  const int32_t status = spinon_runtime_gpu_host_scroll_target_at(
+      host, x, y, deltaX, deltaY, &scroll);
+  if (status == 0) WriteScrollState(scroll, state);
   return status;
 #else
-  (void)handle; (void)deltaX; (void)deltaY; (void)position;
+  (void)handle; (void)x; (void)y; (void)deltaX; (void)deltaY; (void)state;
+  return -90;
+#endif
+}
+
++ (int32_t)scrollRuntimeGpu:(uint64_t)handle target:(uint64_t)target
+                     deltaX:(int32_t)deltaX deltaY:(int32_t)deltaY
+                      state:(int64_t *)state {
+#if defined(SPINON_ENABLE_C04_RUNTIME_GPU) && SPINON_ENABLE_C04_RUNTIME_GPU
+  auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(
+      static_cast<uintptr_t>(handle));
+  SpinonScroll scroll{};
+  const int32_t status =
+      spinon_runtime_gpu_host_scroll_by(host, target, deltaX, deltaY, &scroll);
+  if (status == 0) WriteScrollState(scroll, state);
+  return status;
+#else
+  (void)handle; (void)target; (void)deltaX; (void)deltaY; (void)state;
   return -90;
 #endif
 }

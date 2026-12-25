@@ -254,7 +254,7 @@ impl CalcLayoutTree {
         }
         for (id, key, offset, margin) in members {
             let item = self.node_mut(id);
-            item.layout.location.y = targets[&key] - offset + item.relative_y;
+            item.layout.location.y = targets[&key] - offset + item.relative.y;
             if key.1 == Last {
                 item.layout.margin.bottom = margin;
             } else {
@@ -274,7 +274,7 @@ impl CalcLayoutTree {
         self.align_grid_cells(grid)?;
         let line = |edge: Edge| {
             let item = self.node(edge.id);
-            Ok::<_, LayoutError>(item.layout.location.y - item.relative_y + self.cell_offset(edge)?)
+            Ok::<_, LayoutError>(item.layout.location.y - item.relative.y + self.cell_offset(edge)?)
         };
         Ok(Baselines {
             first: Some(line(first)?),

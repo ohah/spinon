@@ -1,7 +1,7 @@
 use bytemuck::{Pod, Zeroable};
 use spinon_render::{
     CssAxisClip, CssClip, CssSize, RuntimePaint, RuntimeRenderSnapshot, RuntimeRoundedMask,
-    RuntimeSrgbColor, rounded_pixel_rects, snap_to_pixel,
+    RuntimeScrollPlace, RuntimeSrgbColor, rounded_pixel_rects, snap_to_pixel,
 };
 use std::ops::Range;
 
@@ -64,8 +64,10 @@ pub(crate) struct CssToSurfaceMapping {
     surface_width: u32,
     surface_height: u32,
     physical_scale: Option<f32>,
-    /// 문서를 왼쪽과 위로 옮긴 거리. 자리는 옮기기 전의 픽셀로 맞추고 화면의 좌표로 바꿀 때만 뺀다.
+    /// 내용을 왼쪽과 위로 옮긴 거리. 자리는 옮기기 전의 픽셀로 맞추고 화면의 좌표로 바꿀 때만 뺀다.
     scroll_px: [i32; 2],
+    /// 내용이 보이는 화면의 왼쪽, 위, 오른쪽, 아래 픽셀. 스크롤 상자 안에서는 그 상자의 창으로 좁아진다.
+    view_px: [i32; 4],
 }
 
 impl CssToSurfaceMapping {
@@ -82,22 +84,32 @@ impl CssToSurfaceMapping {
                 .page_scale_transform()
                 .map(|transform| transform.physical_scale()),
             scroll_px: [0; 2],
+            view_px: [
+                0,
+                0,
+                surface_width.cast_signed(),
+                surface_height.cast_signed(),
+            ],
         }
     }
 
-    pub(crate) fn scrolled(self, scroll_px: [i32; 2]) -> Self {
-        Self { scroll_px, ..self }
+    /// 문서와 스크롤 상자가 움직인 만큼 옮기고, 스크롤 상자의 창 밖은 보이지 않게 합니다.
+    pub(crate) fn placed(self, place: RuntimeScrollPlace<'_>) -> Self {
+        let view_px = place.ports().fold(self.view_px, |view, (clip, scroll)| {
+            let port = self.snap_clip(clip);
+            let on_screen = |side: usize| port[side].saturating_sub(scroll[side % 2]);
+            intersection(view, [0, 1, 2, 3].map(on_screen))
+        });
+        Self {
+            scroll_px: place.scroll_px(),
+            view_px,
+            ..self
+        }
     }
 
-    /// 화면에 보이는 문서의 왼쪽, 위, 오른쪽, 아래 픽셀입니다.
+    /// 화면에 보이는 내용의 왼쪽, 위, 오른쪽, 아래 픽셀입니다. 스크롤하지 않은 문서의 픽셀로 잽니다.
     pub(crate) fn visible_px(self) -> [i32; 4] {
-        let [left, top] = self.scroll_px;
-        [
-            left,
-            top,
-            left + self.surface_width.cast_signed(),
-            top + self.surface_height.cast_signed(),
-        ]
+        [0, 1, 2, 3].map(|side| self.view_px[side].saturating_add(self.scroll_px[side % 2]))
     }
 
     /// 문서의 픽셀로 잰 왼쪽, 위, 오른쪽, 아래 끝을 화면의 픽셀로 바꿉니다.
@@ -280,14 +292,15 @@ pub(crate) fn build_colored_geometry(
             f64::from(rect.x()) + f64::from(rect.width()),
             f64::from(rect.y()) + f64::from(rect.height()),
         ]);
-        let mapping = mapping.scrolled(scene.node_scroll_px(render_box.node_id()));
+        let place = scene.box_place(render_box.node_id());
+        let mapping = mapping.placed(place);
         let clip = intersection(
             mapping.snap_clip(render_box.clip_css_px()),
             mapping.visible_px(),
         );
         let background = render_box.paint().color();
         let (border, radii) = (render_box.border(), render_box.corner_radii());
-        let mask = scene.rounded_mask(render_box.rounded_clip(), scale);
+        let mask = place.rounded_mask(render_box.rounded_clip(), scale);
         let append = |vertices: &mut Vec<Vertex>, rect: [i32; 4], color: RuntimeSrgbColor| {
             let rect = intersection(rect, clip);
             append_masked_rect(vertices, rect, color, &mask, mapping, color_encoding);
@@ -320,12 +333,13 @@ pub(crate) fn build_colored_geometry(
     }
     for outline in scene.outlines() {
         let first = end(&geometry.vertices)?;
-        let mapping = mapping.scrolled(scene.node_scroll_px(outline.node_id()));
+        let place = scene.box_place(outline.node_id());
+        let mapping = mapping.placed(place);
         let clip = intersection(
             mapping.snap_clip(outline.clip_css_px()),
             mapping.visible_px(),
         );
-        let mask = scene.rounded_mask(outline.rounded_clip(), scale);
+        let mask = place.rounded_mask(outline.rounded_clip(), scale);
         for rect in outline.pixel_rects(scale) {
             append_masked_rect(
                 &mut geometry.vertices,
@@ -700,6 +714,7 @@ mod tests {
             surface_height: 2100,
             physical_scale: Some(2.625),
             scroll_px: [0; 2],
+            view_px: [0, 0, 1050, 2100],
         };
         let boxes = reference["boxes"].as_array().unwrap();
         assert_eq!(boxes.len(), 144);

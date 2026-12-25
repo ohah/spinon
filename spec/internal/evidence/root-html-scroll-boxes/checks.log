@@ -1,0 +1,89 @@
+C13.8 · 문서 안의 스크롤 상자
+기준 커밋 ff9bc8dd4
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+263 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 41, 20, 27, 146, 70, 3, 2, 3, 4, 328, 132개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+873 passed; 7 failed; 2 ignored
+6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+나머지 하나는 지원하지 않는 값의 예로 overflow:auto를 쓰던 C11.1의 검사다. 예를 overflow:clip으로 바꾸고 그 검사를 다시 돌려 통과했다.
+이 검사를 시작한 뒤에 여백을 세는 코드를 줄이고 표본을 더했다. 스크롤 상자와 페이지 스크롤의 검사 14개와 위의 다른 크레이트는 마지막 코드로 다시 돌렸고 모두 통과했다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 1030
+ℹ pass 1025
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+상자 564개를 움직일 수 있는 범위 · 배율 1과 2.625에서 모두 같음. 사용자가 움직일 수 있는 축은 두 배율을 합쳐 1,654개
+스크롤한 화면 98가지의 픽셀 · 배율 1과 2.625에서 모두 같음
+스크롤한 화면에서 입력을 받는 요소 · 점 110,435개가 모두 같음
+휠로 움직이는 대상 24가지 · 모두 같음
+기준에 없는 무작위 문서 1,200가지의 범위 · 모두 같음
+기준에 없는 무작위 화면 360가지 · 배율 1의 픽셀과 입력은 모두 같음. 배율 2.625에서 한 가지가 다름
+Android 화면 여덟 장 · 글자를 뺀 픽셀. 둥근 모서리의 곡선을 뺀 모든 픽셀이 채널 차이 3 이하
+앱 묶음 · 기본 앱의 APK와 iOS 앱에 검사용 HTML과 기준이 들어 있지 않음
+iOS 시뮬레이터용 앱 · 빌드 성공. 화면은 확인하지 못함
+
+반대 실험 · 규칙을 하나씩 틀리게 바꿨을 때 달라진 조건의 수와 실패한 검사. 픽셀과 입력은 차례로 적었다
+바깥 상자가 움직인 거리로 창을 옮기지 않음 · 22가지가 다름, 17가지가 다름
+둥근 모서리를 내용과 함께 옮김 · 19가지가 다름, 18가지가 다름
+안쪽 상자의 거리만 더함 · 28가지가 다름, 22가지가 다름
+왼쪽 끝을 올림 · 39개가 다름 / 1554
+넘친 크기를 한 번에 반올림 · 132개가 다름 / 1554
+움직일 수 없어도 안쪽 상자를 고름 · a_menu_moves_inside_its_page
+누른 스크롤 상자를 건너뜀 · a_menu_moves_inside_its_page
+overscroll-behavior를 무시 · contained_boxes_do_not_move_their_page
+문서를 바꾸면 처음 자리로 감 · boxes_keep_their_positions_in_a_new_layout
+안쪽 여백을 더하지 않음 · 148개가 다름 / 1554
+relative로 옮긴 거리를 셈 · 16개가 다름 / 1554
+Grid의 행과 열을 세지 않음 · 8개가 다름 / 1554
+블록과 섞인 글의 줄을 셈 · 2개가 다름 / 1650
+음수 여백을 끝까지 셈 · 2개가 다름 / 1654
+마지막 자식의 여백을 합치지 않음 · 6개가 다름 / 1650
+빈 블록을 보통 블록으로 봄 · 8개가 다름 / 1554
+내용이 왼쪽으로 넘치는 것을 무시 · 42개가 다름 / 1554
+글 사이의 상자를 따로 셈 · 2개가 다름 / 1650
+넓이가 없는 내용을 셈 · 4개가 다름 / 1650
+볼 수 없는 쪽을 셈 · 180개가 다름 / 1554
+창을 내용의 좌표에도 남김 · 53가지가 다름, 55가지가 다름
+기준 상자를 무시 · 22가지가 다름, 23가지가 다름
+이름 없는 글자 항목을 빼먹음 · 11가지가 다름, 5가지가 다름
+둥근 모서리의 상자를 적지 않음 · 9가지가 다름, 8가지가 다름
+창 밖에서도 입력을 받음 · 67가지가 다름
+WGPU에서 창 밖을 자르지 않음 · wgpu_readback_scrolls_the_page_by_whole_pixels
+WGPU에서 내용을 옮기지 않음 · wgpu_readback_scrolls_the_page_by_whole_pixels
+실험하면서 규칙을 하나씩 담은 상자와 화면을 더했으므로 앞쪽 실험은 조건이 더 적다.
+
+변조 실험 · 사본의 기준과 기록을 바꾼 결과
+변경 전 Android 화면 재사용 | pass 3 fail 1
+다른 문서의 화면 | pass 3 fail 1
+Android 좌표 원점 변경 | pass 3 fail 1
+렌더 트리 버전 불일치 | pass 3 fail 1
+변경 뒤 기준에서 상자 하나를 뺌 | pass 3 fail 1
+그린 글의 수를 바꿈 | pass 3 fail 1
+끈 화면을 끝 화면으로 재사용 | pass 3 fail 1
+메뉴의 자리를 1픽셀 바꿈 | pass 3 fail 1
+그리기 기록의 자리를 바꿈 | pass 3 fail 1
+다른 상태의 Chrome 화면 | pass 3 fail 1
+변경 코드의 클래스 이름을 바꿈 | pass 2 fail 2
+scroll-boxes.json에서 조건 하나를 바꾸거나 지우거나 값 하나를 뺌 | 세 번 모두 pass 3 fail 1
+scrolled-boxes.json에서 조건 하나를 바꾸거나 지우거나 픽셀 하나를 뺌 | 세 번 모두 pass 3 fail 1
+scrolled-boxes-2.625.json에서 조건 하나를 바꾸거나 지우거나 픽셀 하나를 뺌 | 세 번 모두 pass 3 fail 1

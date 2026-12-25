@@ -644,7 +644,7 @@ fn c11_1_invalid_area_declaration_uses_css_cascade_fallback() {
 fn c11_1_failed_new_environment_does_not_retain_a_stale_named_area_scene() {
     let responsive = SOURCE.replace(
         "  </style>",
-        "  @media (max-width: 500px) { [data-area=\"header\"] { overflow: auto; } }\n  </style>",
+        "  @media (max-width: 500px) { [data-area=\"header\"] { overflow: clip; } }\n  </style>",
     );
     let (session, initial) = run(&responsive);
     assert_eq!(
