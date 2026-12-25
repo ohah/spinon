@@ -233,9 +233,9 @@ impl StylesheetRegistry {
             base_url: normalized_base_url,
             origin: source.origin,
             source_order: self.stylesheets.len(),
+            diagnostics: with_undrawn(diagnostics.take(), &source.css, true),
             source: source.css,
             sheet: DocumentStyleSheet(Arc::new(stylesheet)),
-            diagnostics: diagnostics.take(),
         };
 
         self.ids.insert(registered.id.clone());
@@ -457,7 +457,22 @@ pub(super) fn parse_inline_style_attribute(
         quirks_mode,
         CssRuleType::Style,
     );
-    (Arc::new(shared_lock.wrap(declarations)), diagnostics.take())
+    let diagnostics = with_undrawn(diagnostics.take(), source, false);
+    (Arc::new(shared_lock.wrap(declarations)), diagnostics)
+}
+
+/// Stylo가 알리지 않은 선언을 진단에 더하고 원문의 차례로 놓습니다.
+fn with_undrawn(
+    mut diagnostics: Vec<CssParseDiagnostic>,
+    source: &str,
+    is_stylesheet: bool,
+) -> Vec<CssParseDiagnostic> {
+    diagnostics.extend(crate::prefixed_css::undrawn_declarations(
+        source,
+        is_stylesheet,
+    ));
+    diagnostics.sort_by_key(|diagnostic| (diagnostic.line, diagnostic.column));
+    diagnostics
 }
 
 impl Default for StylesheetRegistry {

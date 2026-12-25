@@ -216,6 +216,8 @@ walk(step);</code></pre>
 - `appearance`, `scroll-behavior`, `backdrop-filter`처럼 지원하지 않는 속성도 같다.
 - 값이 초기값인지는 스타일을 계산한 뒤에 확인한다. 초기값이 아니면 `unsupported_computed_value`와 함께 요소의 번호와 `opacity: 0.5` 같은 속성과 값을 알려 준다. 그리지 않는 `display:none` 요소는 확인하지 않는다.
 - `content`가 있는 `::before`와 `::after`, `::marker`, `::first-letter`는 거부한다.
+- `-moz-`, `-ms-`, `-o-`, `-khtml-`로 시작하는 속성과 값, 선택자는 Chrome도 읽지 않으므로 무시한다. `-moz-osx-font-smoothing`이 있는 초기화 스타일을 그대로 쓸 수 있다.
+- `-webkit-text-stroke`나 `-webkit-box-reflect`처럼 Chrome이 그리는 `-webkit-` 속성은 화면이 같은 값일 때만 받는다. 다른 값이면 스타일시트에서는 `cascade_failed`, `style` 속성에서는 `cascade_diagnostics`와 함께 적힌 자리를 알려 준다. 요소마다 기본값이 다른 `-webkit-margin-before` 같은 옛 이름은 언제나 거부한다. `-webkit-font-smoothing`처럼 휴대전화의 화면에 영향이 없는 속성은 받고 무시한다.
 - `text-transform`은 `none`, `uppercase`, `lowercase`, `capitalize`를 받는다. 요소마다 다르게 쓸 수 있고 화면에 그리는 글자만 바뀐다. 목록의 표시와 버튼은 바깥의 값을 이어받지 않는다. 문서의 언어에 따라 달라지는 규칙은 적용하지 않는다.
 
 [문단 834개](evidence/root-html-font-shorthand/README.md)의 글을 Chrome과 비교했고, 선언 30묶음을 받거나 거부하는지 확인했다.

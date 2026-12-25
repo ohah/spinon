@@ -7,9 +7,10 @@ use super::css_profile::{
     is_invalid_root_html_negative_fraction_track_diagnostic,
 };
 
-/// Stylo가 이미 버린 선언 중 기본 HTML에서 이전 선언으로 복귀하는 경우입니다.
+/// Stylo가 이미 버린 선언 중 기본 HTML에서 이전 선언으로 복귀하는 경우입니다. Chrome도 읽지 않는 선언입니다.
 pub(crate) fn ignored_inline_diagnostic(message: &str) -> bool {
-    invalid_image_declaration(message)
+    crate::prefixed_css::is_for_another_browser(message)
+        || invalid_image_declaration(message)
         || is_invalid_fixed_px_gap_declaration_diagnostic(message)
         || is_invalid_root_html_negative_fraction_track_diagnostic(message)
         || is_invalid_root_html_grid_self_alignment_declaration_diagnostic(message)

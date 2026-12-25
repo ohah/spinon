@@ -39,9 +39,8 @@ iOS는 시뮬레이터용 앱을 빌드했고 화면은 아직 확인하지 못�
 
 ## 남은 차이
 
-- 배경 그림(`url()`)과 `background-attachment:fixed`, `background-clip:text`, `background-blend-mode`는 받지 않는다. 이유를 알리며 거부한다.
+- 배경 그림(`url()`)과 `background-attachment:fixed`, `background-clip:text`, `background-blend-mode`, `box-decoration-break:clone`은 받지 않는다. 이유를 알리며 거부한다.
 - 옛 문법 `-webkit-gradient()`에 좌표를 쓰면 스타일 엔진이 방향만 남긴다. 좌표 사이가 아니라 상자 전체에 걸쳐 그려진다.
 - `longer hue`로 섞으면서 가운데 색의 자리를 정하면, Chrome은 나눈 구간마다 먼 길로 돌아 색상환을 여러 번 지난다. 이 화면은 한 번만 돈다.
-- 스타일 엔진이 접두사가 붙은 모르는 속성을 알리지 않아서 `-webkit-box-decoration-break:clone`은 무시된다. 접두사가 없는 속성은 거부한다.
 - 왼쪽에만 테두리가 있는 타원 모양의 상자와 둥근 점선 테두리는 곡선의 가장자리에서 섞인 픽셀이 다르다. 그러데이션이 없어도 생기는 차이다.
 - iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
