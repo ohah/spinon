@@ -70,7 +70,7 @@ pub enum CssPageBackgroundError {
 }
 
 impl ComputedStyleSnapshot {
-    /// `html`의 배경을 페이지에 칠하고, 투명하면 `body`의 배경을 칠합니다.
+    /// `html`의 배경을 페이지에 칠하고, 색과 그러데이션이 모두 없으면 `body`의 배경을 칠합니다.
     pub fn page_background(
         &self,
         html: NodeId,
@@ -91,15 +91,18 @@ impl ComputedStyleSnapshot {
                 .ok_or(CssPageBackgroundError::UnsupportedColorScheme)?,
         };
         let color_scheme = schemes.resolve(environment.color_scheme);
+        let is_empty = |node, background| {
+            let layers = style(node).map(|style| &style.backgrounds.layers);
+            background == ComputedBackgroundPaint::Transparent
+                && layers.is_none_or(|layers| layers.is_empty())
+        };
         let mut owner = Some(html);
         let mut background = paint(html)?;
-        if background == ComputedBackgroundPaint::Transparent {
+        if is_empty(html, background) {
             owner = body;
             background = body.map_or(Ok(background), paint)?;
         }
-        if background == ComputedBackgroundPaint::Transparent {
-            owner = None;
-        }
+        owner = owner.filter(|owner| !is_empty(*owner, background));
         // `html`의 불투명도는 페이지로 번진 배경까지 적용된다. `body`의 불투명도는 적용되지 않는다.
         let is_translucent = root
             .stacking_opacity

@@ -1,10 +1,10 @@
 use spinon_render::{
-    CssRect, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimeBoxShadow,
-    RuntimeCornerRadii, RuntimeOutline, RuntimePaint,
+    CssRect, RuntimeBackgroundLayer, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle,
+    RuntimeBoxShadow, RuntimeCornerRadii, RuntimeOutline, RuntimePaint,
 };
 use spinon_style::{ComputedBorderStyle, ComputedElementStyle, ComputedStyleProfile};
 
-use super::{StyleRenderError, computed_paint_to_runtime};
+use super::{StyleRenderError, background, computed_paint_to_runtime};
 
 pub(super) fn for_box(
     profile: ComputedStyleProfile,
@@ -96,9 +96,17 @@ pub fn root_html_outline(
 }
 
 /// 기본 HTML의 인라인 요소에 그릴 배경과 테두리입니다.
+pub struct RootHtmlInlinePaint {
+    pub background: RuntimePaint,
+    /// 배경에 놓은 그러데이션. 위에 있는 것부터 놓고, 테두리와 안쪽 여백의 너비는 비워 둔다.
+    pub layers: Vec<RuntimeBackgroundLayer>,
+    pub border: RuntimeBorder,
+}
+
+/// 기본 HTML의 인라인 요소에 그릴 배경과 테두리를 구합니다.
 pub fn root_html_inline_paint(
     style: &ComputedElementStyle,
-) -> Result<(RuntimePaint, RuntimeBorder), StyleRenderError> {
+) -> Result<RootHtmlInlinePaint, StyleRenderError> {
     if !style.box_shadows.is_empty() {
         return Err(StyleRenderError::UnsupportedComputedValue {
             node: style.node_id,
@@ -109,11 +117,17 @@ pub fn root_html_inline_paint(
     let background = style
         .background_paint
         .ok_or(StyleRenderError::MissingBackgroundColor(style.node_id))?;
-    let background = computed_paint_to_runtime(background)?;
-    if style.layout_border == Default::default() {
-        return Ok((background, RuntimeBorder::none()));
-    }
-    Ok((background, runtime_border(style)?))
+    let mut background = computed_paint_to_runtime(background)?;
+    let layers = background::layers(&style.backgrounds, Default::default(), &mut background)?;
+    let border = match style.layout_border == Default::default() {
+        true => RuntimeBorder::none(),
+        false => runtime_border(style)?,
+    };
+    Ok(RootHtmlInlinePaint {
+        background,
+        layers,
+        border,
+    })
 }
 
 fn runtime_border(style: &ComputedElementStyle) -> Result<RuntimeBorder, StyleRenderError> {

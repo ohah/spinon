@@ -356,6 +356,12 @@ pub(super) fn computed_element_output(
         layout_border,
         layout_border_paint,
         list_item,
+        backgrounds: match profile {
+            ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 if !layout_suppressed => {
+                runtime_paint::computed_backgrounds(computed, node_id)?
+            }
+            _ => Default::default(),
+        },
         box_shadows: match profile {
             ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
                 runtime_paint::computed_box_shadows(computed, node_id)?

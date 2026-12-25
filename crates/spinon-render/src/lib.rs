@@ -9,17 +9,21 @@ use spinon_core::{
 
 mod runtime;
 pub use runtime::{
-    CssAxisClip, CssClip, RuntimeBlankArea, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle,
-    RuntimeBoxShadow, RuntimeConfirmedFrame, RuntimeConfirmedFrameError,
-    RuntimeConfirmedFrameRegistry, RuntimeCornerRadii, RuntimeFrameId, RuntimeGestureAxes,
-    RuntimeGlyphBitmap, RuntimeImageObjectFit, RuntimeImageObjectPosition, RuntimeImageObjectStyle,
-    RuntimeImageResourceKey, RuntimeImageSampling, RuntimeMaskedRect, RuntimeOutline,
+    CssAxisClip, CssClip, RuntimeBackgroundBox, RuntimeBackgroundEdges, RuntimeBackgroundFill,
+    RuntimeBackgroundLayer, RuntimeBackgroundPaint, RuntimeBackgroundPlace,
+    RuntimeBackgroundRepeat, RuntimeBackgroundTile, RuntimeBlankArea, RuntimeBorder,
+    RuntimeBorderSide, RuntimeBorderStyle, RuntimeBoxShadow, RuntimeConfirmedFrame,
+    RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry, RuntimeCornerRadii, RuntimeFrameId,
+    RuntimeGestureAxes, RuntimeGlyphBitmap, RuntimeGradient, RuntimeGradientDirection,
+    RuntimeGradientField, RuntimeGradientShape, RuntimeGradientStop, RuntimeImageObjectFit,
+    RuntimeImageObjectPosition, RuntimeImageObjectStyle, RuntimeImageResourceKey,
+    RuntimeImageSampling, RuntimeLength, RuntimeMaskedRect, RuntimeOutline,
     RuntimeOverscrollBehavior, RuntimePage, RuntimePageScaleTransform, RuntimePaint,
-    RuntimePaintCommand, RuntimePixelRect, RuntimePresentationToken, RuntimeRenderBox,
-    RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey, RuntimeRenderSnapshot,
-    RuntimeRenderText, RuntimeRoundedClip, RuntimeRoundedMask, RuntimeScrollClipLayer,
-    RuntimeScrollContainer, RuntimeScrollDeltaChange, RuntimeScrollDeltaOutcome,
-    RuntimeScrollGestureBegin, RuntimeScrollGestureBeginDisposition,
+    RuntimePaintCommand, RuntimePixelRect, RuntimePlacedGradient, RuntimePresentationToken,
+    RuntimeRadialSize, RuntimeRenderBox, RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey,
+    RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedClip, RuntimeRoundedMask,
+    RuntimeScrollClipLayer, RuntimeScrollContainer, RuntimeScrollDeltaChange,
+    RuntimeScrollDeltaOutcome, RuntimeScrollGestureBegin, RuntimeScrollGestureBeginDisposition,
     RuntimeScrollGestureCancelReason, RuntimeScrollGestureError, RuntimeScrollGestureIdentity,
     RuntimeScrollGestureInputQueue, RuntimeScrollGestureOutcome, RuntimeScrollGesturePanSample,
     RuntimeScrollGestureSession, RuntimeScrollGestureState, RuntimeScrollGestureTerminal,
@@ -27,8 +31,8 @@ pub use runtime::{
     RuntimeScrollInputQueueDiagnostics, RuntimeScrollInputQueueError, RuntimeScrollInputQueueEvent,
     RuntimeScrollMomentumPhase, RuntimeScrollRenderMetadata, RuntimeScrollWheelSample,
     RuntimeScrollWheelSource, RuntimeScrollWheelUnit, RuntimeShadowBlur, RuntimeShadowPaint,
-    RuntimeSrgbColor, RuntimeSurfaceGeneration, RuntimeTextRect, RuntimeTouchAction,
-    rounded_pixel_rects, snap_text_origin, snap_to_pixel,
+    RuntimeSrgbColor, RuntimeSurfaceGeneration, RuntimeTextBackground, RuntimeTextRect,
+    RuntimeTextStep, RuntimeTouchAction, rounded_pixel_rects, snap_text_origin, snap_to_pixel,
 };
 #[cfg(feature = "c12-5-sticky-fixture-test")]
 pub use runtime::{RuntimeStickyConstraint, RuntimeStickyEdge};

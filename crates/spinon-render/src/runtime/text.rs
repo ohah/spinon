@@ -3,7 +3,8 @@ use std::sync::Arc;
 use spinon_core::NodeId;
 
 use super::{
-    CssClip, CssRect, RuntimeCornerRadii, RuntimeRenderError, RuntimeRenderKey, RuntimeSrgbColor,
+    CssClip, CssRect, RuntimeBackgroundPaint, RuntimeCornerRadii, RuntimeRenderError,
+    RuntimeRenderKey, RuntimeSrgbColor,
 };
 
 /// WGPU가 한 글리프의 coverage mask로 사용할 고정 raster bitmap입니다.
@@ -120,6 +121,24 @@ impl RuntimeTextRect {
     }
 }
 
+/// 문단의 글자 사이에 그리는 그러데이션입니다. 인라인 요소의 배경에 씁니다.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RuntimeTextBackground {
+    /// 문단의 원점에서 잰 픽셀에 칠한다.
+    pub paint: RuntimeBackgroundPaint,
+    /// 먼저 그릴 사각형과 글자의 개수
+    pub after_rects: usize,
+    pub before_glyph: usize,
+}
+
+/// 문단에서 차례로 그리는 것의 번호입니다.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RuntimeTextStep {
+    Rect(usize),
+    Background(usize),
+    Glyph(usize),
+}
+
 /// 하나의 paragraph raster 결과를 revision·색·clip과 함께 paint snapshot에 보관합니다.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RuntimeRenderText {
@@ -137,6 +156,7 @@ pub struct RuntimeRenderText {
     rounded_clip: Option<u32>,
     glyphs: Arc<[RuntimeGlyphBitmap]>,
     rects: Arc<[RuntimeTextRect]>,
+    backgrounds: Arc<[RuntimeTextBackground]>,
     /// origin을 기준으로 한 입력 영역
     hit_areas: Arc<[CssRect]>,
     /// origin을 기준으로 한, 글자가 없는 줄의 빈 곳
@@ -250,6 +270,7 @@ impl RuntimeRenderText {
             rounded_clip: None,
             glyphs: glyphs.into(),
             rects: Arc::from([]),
+            backgrounds: Arc::from([]),
             hit_areas: Arc::from([]),
             blank_areas: Arc::from([]),
         })
@@ -331,6 +352,44 @@ impl RuntimeRenderText {
 
     pub fn rects(&self) -> &[RuntimeTextRect] {
         &self.rects
+    }
+
+    /// 글자와 사각형 사이에 그릴 그러데이션을 그리는 순서대로 지정합니다. 사각형을 먼저 지정해야 합니다.
+    pub fn with_backgrounds(
+        mut self,
+        backgrounds: Vec<RuntimeTextBackground>,
+    ) -> Result<Self, RuntimeRenderError> {
+        let place = |item: &RuntimeTextBackground| (item.after_rects, item.before_glyph);
+        let in_order = backgrounds.is_sorted_by_key(place);
+        let (rects, glyphs) = backgrounds.last().map_or((0, 0), place);
+        if !in_order || rects > self.rects.len() || glyphs > self.glyphs.len() {
+            return Err(RuntimeRenderError::InvalidTextGeometry);
+        }
+        self.backgrounds = backgrounds.into();
+        Ok(self)
+    }
+
+    pub fn backgrounds(&self) -> &[RuntimeTextBackground] {
+        &self.backgrounds
+    }
+
+    /// 사각형과 그러데이션, 글자를 그리는 순서입니다.
+    pub fn steps(&self) -> impl Iterator<Item = RuntimeTextStep> + '_ {
+        let (mut rects, mut backgrounds, mut glyphs) = (0, 0, 0);
+        std::iter::from_fn(move || {
+            let next = self.backgrounds.get(backgrounds);
+            if next.is_some_and(|next| next.after_rects <= rects && next.before_glyph <= glyphs) {
+                backgrounds += 1;
+                return Some(RuntimeTextStep::Background(backgrounds - 1));
+            }
+            let next = self.rects.get(rects);
+            if next.is_some_and(|next| next.before_glyph <= glyphs) {
+                rects += 1;
+                return Some(RuntimeTextStep::Rect(rects - 1));
+            }
+            glyphs += 1;
+            (glyphs <= self.glyphs.len()).then_some(RuntimeTextStep::Glyph(glyphs - 1))
+        })
     }
 
     /// 글자가 차지하는 사각형을 origin 기준으로 지정합니다. 상자 밖으로 넘친 글자도

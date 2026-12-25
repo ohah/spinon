@@ -22,7 +22,8 @@ pub(super) fn build_mask_atlas(
     max_dimension: u32,
 ) -> Result<Option<MaskAtlasData>, String> {
     let glyphs = text.glyphs();
-    let has_rects = !text.rects().is_empty();
+    // 그러데이션만 있는 문단도 그릴 차례를 정할 자리가 필요하다.
+    let has_rects = !text.rects().is_empty() || !text.backgrounds().is_empty();
     if glyphs.is_empty() && !has_rects {
         return Ok(None);
     }

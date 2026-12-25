@@ -13,6 +13,7 @@ pub enum RuntimeRenderError {
     InvalidBorderWidth,
     InvalidCornerRadius,
     InvalidBoxShadow,
+    InvalidGradient,
     InvalidOutline,
     InvalidPaintColor,
     InvalidScrollState,
@@ -64,6 +65,7 @@ impl fmt::Display for RuntimeRenderError {
             Self::InvalidCornerRadius => {
                 formatter.write_str("모서리의 반지름은 유한한 0 이상의 CSS px여야 합니다")
             }
+            Self::InvalidGradient => formatter.write_str("그러데이션의 값이 올바르지 않습니다"),
             Self::InvalidBoxShadow => formatter
                 .write_str("그림자의 길이는 유한해야 하고 흐림 반지름은 0 이상이어야 합니다"),
             Self::InvalidOutline => formatter

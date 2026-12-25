@@ -4,9 +4,10 @@ use bytemuck::{Pod, Zeroable};
 use sha2::{Digest, Sha256};
 use spinon_render::{
     CssClip, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedMask, RuntimeSrgbColor,
-    snap_text_origin, snap_to_pixel,
+    RuntimeTextStep, snap_text_origin, snap_to_pixel,
 };
 
+use super::backgrounds::PreparedBackgrounds;
 use crate::geometry::CssToSurfaceMapping;
 
 mod atlas;
@@ -27,11 +28,14 @@ struct GlyphVertex {
 struct GlyphGeometry {
     vertices: Vec<GlyphVertex>,
     ranges: Vec<Range<u32>>,
+    cuts: Vec<Vec<u32>>,
     atlases: Vec<Option<Arc<GpuGlyphAtlas>>>,
 }
 
 pub(crate) struct PreparedGlyphs {
     ranges: Vec<Range<u32>>,
+    /// 문단마다, 그러데이션을 그리기 전에 그릴 정점의 끝
+    cuts: Vec<Vec<u32>>,
     atlases: Vec<Option<Arc<GpuGlyphAtlas>>>,
     batch_draw_count: usize,
 }
@@ -178,6 +182,7 @@ impl RuntimeGlyphRenderer {
             self.vertex_count = 0;
             return Ok(PreparedGlyphs {
                 ranges: Vec::new(),
+                cuts: Vec::new(),
                 atlases: Vec::new(),
                 batch_draw_count: 0,
             });
@@ -204,6 +209,7 @@ impl RuntimeGlyphRenderer {
             let atlas_data = build_mask_atlas(text, max_dimension)?;
             let Some(atlas_data) = atlas_data else {
                 geometry.atlases.push(None);
+                geometry.cuts.push(Vec::new());
                 geometry.ranges.push(first_vertex..first_vertex);
                 continue;
             };
@@ -237,7 +243,7 @@ impl RuntimeGlyphRenderer {
                 self.cache.insert(atlas_key, Arc::clone(&atlas));
                 atlas
             };
-            append_text_vertices(
+            let cuts = append_text_vertices(
                 &mut geometry.vertices,
                 text,
                 scene.rounded_mask(text.rounded_clip(), mapping.surface_px_per_css().into()),
@@ -248,6 +254,7 @@ impl RuntimeGlyphRenderer {
             let last_vertex = u32::try_from(geometry.vertices.len())
                 .map_err(|_| "WGPU glyph vertex index가 범위를 넘었습니다".to_owned())?;
             geometry.ranges.push(first_vertex..last_vertex);
+            geometry.cuts.push(cuts);
             geometry.atlases.push(Some(atlas));
         }
         self.upload_vertices(device, queue, &geometry.vertices)?;
@@ -258,6 +265,7 @@ impl RuntimeGlyphRenderer {
             .count();
         Ok(PreparedGlyphs {
             ranges: geometry.ranges,
+            cuts: geometry.cuts,
             atlases: geometry.atlases,
             batch_draw_count,
         })
@@ -307,22 +315,38 @@ impl RuntimeGlyphRenderer {
         &'pass self,
         pass: &mut wgpu::RenderPass<'pass>,
         prepared: &'pass PreparedGlyphs,
+        backgrounds: Option<&'pass PreparedBackgrounds>,
         index: usize,
     ) {
-        let Some(range) = prepared.ranges.get(index).filter(|range| !range.is_empty()) else {
+        let Some(range) = prepared.ranges.get(index) else {
             return;
         };
         let Some(Some(atlas)) = prepared.atlases.get(index) else {
             return;
         };
-        pass.set_pipeline(&self.pipeline);
-        pass.set_bind_group(0, &atlas.bind_group, &[]);
-        pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
-        pass.draw(range.clone(), 0..1);
+        let draw = |pass: &mut wgpu::RenderPass<'pass>, range: Range<u32>| {
+            if range.is_empty() {
+                return;
+            }
+            pass.set_pipeline(&self.pipeline);
+            pass.set_bind_group(0, &atlas.bind_group, &[]);
+            pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
+            pass.draw(range, 0..1);
+        };
+        let mut start = range.start;
+        for (number, cut) in prepared.cuts[index].iter().enumerate() {
+            draw(pass, start..*cut);
+            if let Some(backgrounds) = backgrounds {
+                backgrounds.draw_in_text(pass, index, number);
+            }
+            start = *cut;
+        }
+        draw(pass, start..range.end);
     }
 }
 
-/// 문단의 글자와 그 사이에 그리는 사각형을 그리는 순서대로 정점 목록에 넣습니다.
+/// 문단의 글자와 그 사이에 그리는 사각형을 그리는 순서대로 정점 목록에 넣고, 그러데이션을 그릴 자리를 정점의
+/// 번호로 반환합니다.
 fn append_text_vertices(
     vertices: &mut Vec<GlyphVertex>,
     text: &RuntimeRenderText,
@@ -330,7 +354,7 @@ fn append_text_vertices(
     atlas: &MaskAtlasData,
     mapping: CssToSurfaceMapping,
     encode_srgb_color: bool,
-) -> Result<(), String> {
+) -> Result<Vec<u32>, String> {
     let scale = f64::from(text.device_scale_factor());
     let (scale_x, scale_y) = mapping.surface_px_per_css();
     let (base_x, base_y) = (
@@ -360,32 +384,38 @@ fn append_text_vertices(
         .try_reserve(quads.saturating_mul(6))
         .map_err(|_| "WGPU glyph 정점 목록을 늘리지 못했습니다".to_owned())?;
     let size = [f64::from(atlas.width), f64::from(atlas.height)];
-    let mut rects = text.rects().iter().peekable();
-    let glyph_count = text.glyphs().len();
-    for glyph_index in 0..=glyph_count {
-        while let Some(rect) = rects.next_if(|rect| rect.before_glyph() <= glyph_index) {
-            let (x, y) = atlas.solid.unwrap_or_default();
-            // 사각형의 어디에서나 모두 덮인 픽셀 하나의 가운데를 읽는다.
-            let uv = [
-                (f64::from(x) + 0.5) / size[0],
-                (f64::from(y) + 0.5) / size[1],
-            ];
-            let css = rect.rect_css_px();
-            let (left, top) = (base_x + f64::from(css.x()), base_y + f64::from(css.y()));
-            let quad = Quad {
-                left,
-                top,
-                right: left + f64::from(css.width()),
-                bottom: top + f64::from(css.height()),
-            };
-            if quad.is_empty() {
+    let mut cuts = Vec::with_capacity(text.backgrounds().len());
+    for step in text.steps() {
+        let glyph_index = match step {
+            RuntimeTextStep::Background(_) => {
+                let cut = u32::try_from(vertices.len());
+                cuts.push(cut.map_err(|_| "WGPU glyph 정점 번호가 범위를 넘었습니다".to_owned())?);
                 continue;
             }
-            clip.push(vertices, quad, encode(rect.color()), |_, _| uv)?;
-        }
-        let Some(glyph) = text.glyphs().get(glyph_index) else {
-            break;
+            RuntimeTextStep::Rect(index) => {
+                let rect = text.rects()[index];
+                let (x, y) = atlas.solid.unwrap_or_default();
+                // 사각형의 어디에서나 모두 덮인 픽셀 하나의 가운데를 읽는다.
+                let uv = [
+                    (f64::from(x) + 0.5) / size[0],
+                    (f64::from(y) + 0.5) / size[1],
+                ];
+                let css = rect.rect_css_px();
+                let (left, top) = (base_x + f64::from(css.x()), base_y + f64::from(css.y()));
+                let quad = Quad {
+                    left,
+                    top,
+                    right: left + f64::from(css.width()),
+                    bottom: top + f64::from(css.height()),
+                };
+                if !quad.is_empty() {
+                    clip.push(vertices, quad, encode(rect.color()), |_, _| uv)?;
+                }
+                continue;
+            }
+            RuntimeTextStep::Glyph(index) => index,
         };
+        let glyph = &text.glyphs()[glyph_index];
         let (atlas_x, atlas_y) = atlas.placements[glyph_index];
         let left_px = i64::from(glyph.origin_x_px()) + i64::from(glyph.left_px());
         let top_px = i64::from(glyph.baseline_y_px()) + i64::from(glyph.top_px());
@@ -414,7 +444,7 @@ fn append_text_vertices(
             ]
         })?;
     }
-    Ok(())
+    Ok(cuts)
 }
 
 /// CSS px로 나타낸 사각형입니다.

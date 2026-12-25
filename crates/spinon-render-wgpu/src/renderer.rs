@@ -16,12 +16,14 @@ pub(crate) mod glyphs;
 pub(crate) use glyphs::RuntimeGlyphRenderer;
 
 mod backend;
-use backend::{android_auto_backend_order, backend_from_abi, choose_sdr_format, color_encoding};
+pub(crate) use backend::color_encoding;
+use backend::{android_auto_backend_order, backend_from_abi, choose_sdr_format};
 pub(crate) mod paint_commands;
 mod precise_compositor;
 use paint_commands::OpacityGroupRenderer;
 mod presentation;
 use presentation::submit_and_present_frame;
+mod backgrounds;
 mod shadows;
 mod surface_readback;
 
@@ -604,6 +606,7 @@ impl RuntimeRenderer {
             self.opacity_group_renderer
                 .draw_scene(
                     &self.device,
+                    &self.queue,
                     &mut encoder,
                     scene,
                     &view,

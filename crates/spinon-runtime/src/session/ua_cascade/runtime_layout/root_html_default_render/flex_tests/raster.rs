@@ -1,7 +1,7 @@
 use spinon_render::{
-    CssAxisClip, CssClip, CssRect, RuntimeMaskedRect, RuntimePaintCommand, RuntimePixelRect,
-    RuntimeRenderBox, RuntimeRenderSnapshot, RuntimeRoundedClip, RuntimeRoundedMask,
-    RuntimeSrgbColor, rounded_pixel_rects, snap_to_pixel,
+    CssAxisClip, CssClip, CssRect, RuntimeBackgroundPaint, RuntimeMaskedRect, RuntimePaintCommand,
+    RuntimePixelRect, RuntimeRenderBox, RuntimeRenderSnapshot, RuntimeRoundedClip,
+    RuntimeRoundedMask, RuntimeSrgbColor, RuntimeTextStep, rounded_pixel_rects, snap_to_pixel,
 };
 
 /// 장면을 그리는 순서대로 섞은 화면이다. 채널은 0~255이고 크기의 단위는 픽셀이다.
@@ -169,20 +169,71 @@ impl Raster {
         let outer = edges.map(|edge| self.snap(edge));
         let (background, border) = (item.paint().color(), item.border());
         let radii = item.corner_radii();
+        let scales = self.scales();
         self.draw_shadows(scene, &item, outer, false);
-        if !radii.is_zero() {
-            for rect in rounded_pixel_rects(background, border, radii, outer, self.scales()) {
-                self.fill_inside(rect.edges, rect.color, clip, &mask);
-            }
-            self.draw_shadows(scene, &item, outer, true);
-            return;
-        }
-        if let Some(color) = background {
-            self.fill_inside(outer, color, clip, &mask);
-        }
-        self.draw_shadows(scene, &item, outer, true);
-        for RuntimePixelRect { edges, color } in border.pixel_rects(outer, self.scales()) {
+        let has_layers = item.has_backgrounds();
+        let [under, over] = if radii.is_zero() {
+            let background = background.map(|color| RuntimePixelRect {
+                edges: outer,
+                color,
+            });
+            [
+                background.into_iter().collect(),
+                border.pixel_rects(outer, scales),
+            ]
+        } else if has_layers {
+            // 배경색은 층과 함께 합쳐서 칠한다.
+            [
+                Vec::new(),
+                rounded_pixel_rects(None, border, radii, outer, scales),
+            ]
+        } else {
+            [
+                rounded_pixel_rects(background, border, radii, outer, scales),
+                Vec::new(),
+            ]
+        };
+        for RuntimePixelRect { edges, color } in under {
             self.fill_inside(edges, color, clip, &mask);
+        }
+        self.draw_backgrounds(scene, &item);
+        self.draw_shadows(scene, &item, outer, true);
+        for RuntimePixelRect { edges, color } in over {
+            self.fill_inside(edges, color, clip, &mask);
+        }
+    }
+
+    fn draw_backgrounds(&mut self, scene: &RuntimeRenderSnapshot, item: &RuntimeRenderBox) {
+        let bounds = self.clipped(self.screen(), item.clip_css_px());
+        for paint in scene.background_paints(item, bounds, self.scales()) {
+            self.draw_background(&paint, &paint.rects, [0; 2]);
+        }
+    }
+
+    /// 화면에 보이는 문서의 왼쪽, 위, 오른쪽, 아래 끝
+    fn screen(&self) -> [i32; 4] {
+        let [left, top] = self.scroll;
+        [left, top, left + self.size[0], top + self.size[1]]
+    }
+
+    /// `paint`는 `origin`에서 잰 픽셀에 놓여 있다.
+    fn draw_background(
+        &mut self,
+        paint: &RuntimeBackgroundPaint,
+        rects: &[RuntimeMaskedRect],
+        origin: [i32; 2],
+    ) {
+        for RuntimeMaskedRect { edges, coverage } in rects {
+            let [left, top, right, bottom] = *edges;
+            for (x, y) in (top..bottom).flat_map(|y| (left..right).map(move |x| (x, y))) {
+                let Some(index) = self.index([x, y]) else {
+                    continue;
+                };
+                let [red, green, blue, alpha] = paint
+                    .color_at([x - origin[0], y - origin[1]])
+                    .map(|channel| channel * f64::from(*coverage));
+                self.put(index, [red * 255., green * 255., blue * 255., alpha]);
+            }
         }
     }
 
@@ -222,18 +273,29 @@ impl Raster {
         let mask = scene.rounded_mask(text.rounded_clip(), self.scales());
         let origin = [text.origin_x_css_px(), text.origin_y_css_px()];
         let [left, top] = origin.map(|edge| self.snap(edge));
-        let mut rects = text.rects().iter().peekable();
-        for number in 0..=text.glyphs().len() {
-            while let Some(item) = rects.next_if(|item| item.before_glyph() <= number) {
-                let rect = item.rect_css_px();
-                let (x, y) = (origin[0] + rect.x(), origin[1] + rect.y());
-                let edges = [x, y, x + rect.width(), y + rect.height()];
-                let edges = edges.map(|edge| self.snap(edge));
-                self.fill_inside(edges, item.color(), clip, &mask);
-            }
-            let Some(glyph) = text.glyphs().get(number) else {
-                continue;
+        for step in text.steps() {
+            let number = match step {
+                RuntimeTextStep::Rect(index) => {
+                    let item = text.rects()[index];
+                    let rect = item.rect_css_px();
+                    let (x, y) = (origin[0] + rect.x(), origin[1] + rect.y());
+                    let edges = [x, y, x + rect.width(), y + rect.height()];
+                    let edges = edges.map(|edge| self.snap(edge));
+                    self.fill_inside(edges, item.color(), clip, &mask);
+                    continue;
+                }
+                RuntimeTextStep::Background(index) => {
+                    let background = &text.backgrounds()[index];
+                    let bounds = self.clipped(self.screen(), clip);
+                    let scales = self.scales();
+                    let rects =
+                        scene.text_background_rects(text, background, [left, top], bounds, scales);
+                    self.draw_background(&background.paint, &rects, [left, top]);
+                    continue;
+                }
+                RuntimeTextStep::Glyph(index) => index,
             };
+            let glyph = &text.glyphs()[number];
             let colors = text.glyph_colors();
             let color = colors.map_or(text.color(), |list| list[number]);
             let x = left + glyph.origin_x_px() + glyph.left_px();

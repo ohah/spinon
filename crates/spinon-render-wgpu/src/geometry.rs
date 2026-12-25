@@ -5,8 +5,10 @@ use spinon_render::{
 };
 use std::ops::Range;
 
+mod background;
 mod image;
 mod shadow;
+pub(crate) use background::{BackgroundGeometry, BackgroundVertex};
 pub(crate) use image::{ImageGeometry, ImageVertex, build_image_geometry};
 pub(crate) use shadow::{ShadowGeometry, ShadowUniform, ShadowVertex, build_shadow_geometry};
 
@@ -293,7 +295,10 @@ pub(crate) fn build_colored_geometry(
         // 화면 밖의 상자는 테두리와 둥근 모서리를 나누지 않는다.
         let is_visible = !is_empty(intersection(outer, clip));
         let mut border_rects = Vec::new();
-        if is_visible && !radii.is_zero() {
+        if is_visible && !radii.is_zero() && render_box.has_backgrounds() {
+            // 배경색은 그러데이션과 함께 합쳐서 칠한다.
+            border_rects = rounded_pixel_rects(None, border, radii, outer, scale);
+        } else if is_visible && !radii.is_zero() {
             // 배경과 테두리의 색을 픽셀마다 섞었으므로 한 겹으로 그린다.
             for rect in rounded_pixel_rects(background, border, radii, outer, scale) {
                 append(&mut geometry.vertices, rect.edges, rect.color);

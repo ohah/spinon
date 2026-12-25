@@ -606,6 +606,8 @@ pub struct ComputedElementStyle {
     pub corner_radii: Option<crate::ComputedCornerRadii>,
     /// 기본 HTML의 목록 항목에만 설정하는 표시입니다. 이때 `display`의 계산값은 `block`으로 둡니다.
     pub list_item: Option<crate::ComputedListItem>,
+    /// 기본 HTML에서만 설정하는 배경의 그러데이션과, 배경색을 칠하는 자리입니다.
+    pub backgrounds: crate::ComputedBackgroundLayers,
     /// 기본 HTML에서만 설정하는 `box-shadow` 값입니다. 위에 있는 것부터 놓습니다.
     pub box_shadows: Vec<crate::ComputedBoxShadow>,
     /// 기본 HTML에서만 설정하는 `outline` 값입니다. 보이지 않으면 없습니다.

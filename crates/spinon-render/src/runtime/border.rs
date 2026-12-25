@@ -60,6 +60,19 @@ impl RuntimeBorderSide {
         self.style
     }
 
+    /// 빈틈없이 불투명해서 아래의 배경이 보이지 않는지 여부입니다.
+    pub(super) fn hides_background(self) -> bool {
+        let is_opaque = self.paint.color().is_some_and(|color| color.alpha() == 1.0);
+        self.width_css_px > 0.0
+            && is_opaque
+            && !matches!(
+                self.style,
+                RuntimeBorderStyle::Double
+                    | RuntimeBorderStyle::Dashed
+                    | RuntimeBorderStyle::Dotted
+            )
+    }
+
     pub(super) const fn dash_style(self) -> Option<DashStyle> {
         match self.style {
             RuntimeBorderStyle::Dashed => Some(DashStyle::Dashed),

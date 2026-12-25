@@ -5,6 +5,7 @@ use wgpu::util::DeviceExt;
 use crate::geometry::ColoredGeometry;
 use crate::renderer::glyphs::{PreparedGlyphs, RuntimeGlyphRenderer};
 
+use super::backgrounds::{BackgroundRenderer, PreparedBackgrounds};
 use super::images::{PreparedImages, RuntimeImageRenderer};
 use super::precise_compositor::{PreciseCompositor, PreciseSceneDraw};
 use super::shadows::{PreparedShadows, ShadowRenderer};
@@ -32,6 +33,7 @@ struct BoxDrawResources<'a> {
     glyph_renderer: &'a RuntimeGlyphRenderer,
     prepared_glyphs: &'a PreparedGlyphs,
     prepared_shadows: Option<&'a PreparedShadows>,
+    prepared_backgrounds: Option<&'a PreparedBackgrounds>,
 }
 
 pub(crate) struct OpacityGroupRenderer {
@@ -41,6 +43,7 @@ pub(crate) struct OpacityGroupRenderer {
     layers: Vec<OpacityLayer>,
     precise_compositor: Option<PreciseCompositor>,
     shadow_renderer: ShadowRenderer,
+    background_renderer: BackgroundRenderer,
 }
 
 impl OpacityGroupRenderer {
@@ -54,6 +57,7 @@ impl OpacityGroupRenderer {
             layers: Vec::new(),
             precise_compositor,
             shadow_renderer: ShadowRenderer::new(device, format),
+            background_renderer: BackgroundRenderer::new(device, format),
         }
     }
 
@@ -61,6 +65,7 @@ impl OpacityGroupRenderer {
     pub(crate) fn draw_scene(
         &mut self,
         device: &wgpu::Device,
+        queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
         scene: &RuntimeRenderSnapshot,
         target: &wgpu::TextureView,
@@ -95,6 +100,9 @@ impl OpacityGroupRenderer {
         let prepared_shadows = self
             .shadow_renderer
             .prepare(device, scene, [width, height])?;
+        let prepared_backgrounds =
+            self.background_renderer
+                .prepare(device, queue, scene, [width, height])?;
         let draw_resources = BoxDrawResources {
             scene,
             color_pipeline,
@@ -105,6 +113,7 @@ impl OpacityGroupRenderer {
             glyph_renderer,
             prepared_glyphs,
             prepared_shadows: prepared_shadows.as_ref(),
+            prepared_backgrounds: prepared_backgrounds.as_ref(),
         };
         let max_group_depth = maximum_group_depth(scene.paint_commands());
         if max_group_depth > MAX_OPACITY_GROUP_DEPTH {
@@ -361,9 +370,12 @@ fn draw_command<'pass>(
             };
             // 안쪽 그림자는 테두리의 안쪽만 덮으므로 테두리보다 나중에 그려도 된다.
             draw_shadows(pass, false);
-            for range in resources.geometry.layers_for_box(index) {
-                draw_colored(pass, resources, range);
+            let [background, border] = resources.geometry.layers_for_box(index);
+            draw_colored(pass, resources, background);
+            if let Some(backgrounds) = resources.prepared_backgrounds {
+                backgrounds.draw(pass, index);
             }
+            draw_colored(pass, resources, border);
             draw_shadows(pass, true);
             0
         }
@@ -373,9 +385,12 @@ fn draw_command<'pass>(
                 .draw_image(pass, resources.prepared_images, index),
         ),
         RuntimePaintCommand::DrawText { index } => {
-            resources
-                .glyph_renderer
-                .draw_text(pass, resources.prepared_glyphs, index);
+            resources.glyph_renderer.draw_text(
+                pass,
+                resources.prepared_glyphs,
+                resources.prepared_backgrounds,
+                index,
+            );
             0
         }
         RuntimePaintCommand::DrawOutline { index } => {

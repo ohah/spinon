@@ -468,6 +468,7 @@ impl PreciseCompositor {
             || !draw.scene.images().is_empty()
             || !draw.scene.texts().is_empty()
             || draw.scene.has_box_shadows()
+            || draw.scene.has_backgrounds()
             || !draw.scene.outlines().is_empty()
             || !needs_precise_composition(draw.scene)
         {

@@ -9,8 +9,9 @@ use spinon_style::{
     CssPageBackground, CssPageBackgroundError,
 };
 
+mod background;
 mod border;
-pub use border::{root_html_inline_paint, root_html_outline};
+pub use border::{RootHtmlInlinePaint, root_html_inline_paint, root_html_outline};
 mod flow;
 mod overflow;
 mod page_extent;
@@ -114,8 +115,15 @@ pub fn build_runtime_render_snapshot(
         _ => None,
     };
     let page_owner = page_background.and_then(|background| background.owner);
+    let edges_of = |node| output.layout.used_box_edges.get(&node).copied();
+    // `body`에서 번진 그러데이션도 `html` 상자를 기준으로 놓는다.
+    let page_layers = page_owner.and_then(|owner| styles_by_node.get(&owner));
+    let page_layers = page_layers.map_or(Ok(Vec::new()), |style| {
+        background::page_layers(&style.backgrounds, edges_of(root.id()).unwrap_or_default())
+    })?;
     let mut boxes = Vec::with_capacity(order.paint_nodes.len());
     let mut shadows = Vec::new();
+    let mut backgrounds = Vec::new();
     let mut outlines = Vec::new();
     for node_id in order.paint_nodes {
         let frame = text_block_frames
@@ -159,24 +167,33 @@ pub fn build_runtime_render_snapshot(
                 && (output.layout.text_layouts.contains_key(&node_id)
                     || output.layout.text_flow_layouts.contains_key(&node_id));
         let is_hidden = is_hidden(style);
+        let holds_page_layers = node_id == root.id() && !page_layers.is_empty();
         if style.properties.get("display").map(String::as_str) == Some("none")
-            || is_hidden && !(is_root_html && owns_text)
+            || is_hidden && !(is_root_html && owns_text) && !holds_page_layers
             // 너비나 높이가 0이어도 문단은 상자 밖으로 그려질 수 있다.
             // 소유 상자를 남겨 글자의 그리기 순서와 overflow 잘림을 보존한다.
             || ((frame.width == 0.0 || frame.height == 0.0)
                 && style.box_shadows.is_empty()
                 && style.outline.is_none()
                 && style.list_item.is_none()
-                && !owns_text)
+                && !owns_text
+                && !holds_page_layers)
         {
             continue;
         }
         let frame_css_px = CssRect::new(frame.x, frame.y, frame.width, frame.height)
             .map_err(|_| StyleRenderError::InvalidFrame(node_id))?;
+        let first_layer = list_index(backgrounds.len())?;
+        if holds_page_layers {
+            backgrounds.extend(page_layers.iter().cloned());
+        }
         if is_hidden {
-            // 안에 다시 보이는 글이 있을 수 있어 자리만 남긴다. 아무것도 칠하지 않고 입력도 받지 않는다.
+            // 안에 다시 보이는 글이 있을 수 있어 자리만 남긴다. 페이지에 번진 배경 말고는 아무것도 칠하지 않고
+            // 입력도 받지 않는다.
+            let layers = first_layer..list_index(backgrounds.len())?;
             let item =
                 RuntimeRenderBox::new(node_id, frame_css_px, RuntimePaint::None, paint_order)
+                    .with_backgrounds(layers)
                     .with_clip(clips.boxes(node_id))
                     .with_rounded_clip(clips.rounded_boxes(node_id))
                     .with_hit_test_clip(nowhere()?);
@@ -186,23 +203,30 @@ pub fn build_runtime_render_snapshot(
         let paint = style
             .background_paint
             .ok_or(StyleRenderError::MissingBackgroundColor(node_id))?;
-        let paint = match paint {
-            // 페이지 전체에 이미 섞은 색을 상자에 한 번 더 섞지 않는다.
-            ComputedBackgroundPaint::Translucent(_) if page_owner == Some(node_id) => {
-                RuntimePaint::None
-            }
-            paint => computed_paint_to_runtime(paint)?,
+        // 페이지 전체에 이미 칠한 배경을 상자에 한 번 더 칠하지 않는다.
+        let is_spread = page_owner == Some(node_id)
+            && (!page_layers.is_empty()
+                || matches!(paint, ComputedBackgroundPaint::Translucent(_)));
+        let mut paint = match is_spread {
+            true => RuntimePaint::None,
+            false => computed_paint_to_runtime(paint)?,
         };
+        if !is_spread {
+            let edges = edges_of(node_id).unwrap_or_default();
+            backgrounds.extend(background::layers(&style.backgrounds, edges, &mut paint)?);
+        }
+        let layers = first_layer..list_index(backgrounds.len())?;
         let mut render_box = RuntimeRenderBox::new(node_id, frame_css_px, paint, paint_order)
             .with_clip(clips.boxes(node_id))
-            .with_rounded_clip(clips.rounded_boxes(node_id));
+            .with_rounded_clip(clips.rounded_boxes(node_id))
+            .with_backgrounds(layers);
         if let Some(border) = border::for_box(styles.profile, style)? {
             render_box = render_box.with_border(border);
         }
         render_box = render_box.with_corner_radii(border::corner_radii(style, frame_css_px)?);
-        let first = shadow_index(shadows.len())?;
+        let first = list_index(shadows.len())?;
         shadows.extend(border::box_shadows(style)?);
-        boxes.push(render_box.with_shadows(first..shadow_index(shadows.len())?));
+        boxes.push(render_box.with_shadows(first..list_index(shadows.len())?));
         if let Some(outline) = root_html_outline(style, vec![frame_css_px])? {
             let rounded_clip = clips.rounded_boxes(node_id);
             outlines.push(outline.with_clip(clips.boxes(node_id), rounded_clip));
@@ -242,6 +266,7 @@ pub fn build_runtime_render_snapshot(
     let mut snapshot = RuntimeRenderSnapshot::new(key, viewport_css_px, boxes)?
         .with_rounded_clips(clips.into_rounded())?
         .with_box_shadows(shadows)?
+        .with_backgrounds(backgrounds)?
         .with_outlines(outlines)?;
     if let Some(background) = page_background {
         snapshot = snapshot.with_page_background(background.color_rgba);
@@ -257,7 +282,7 @@ fn nowhere() -> Result<CssClip, StyleRenderError> {
     Ok(CssClip::unconstrained().with_x(CssAxisClip::new(0.0, 0.0)?))
 }
 
-fn shadow_index(count: usize) -> Result<u32, StyleRenderError> {
+fn list_index(count: usize) -> Result<u32, StyleRenderError> {
     u32::try_from(count).map_err(|_| StyleRenderError::PaintOrderOverflow)
 }
 

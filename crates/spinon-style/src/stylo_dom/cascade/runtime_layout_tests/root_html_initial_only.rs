@@ -72,6 +72,7 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         "text-overflow: ellipsis",
         "appearance: none; zoom: 1; contain: none; scroll-behavior: auto",
         "mask: none; mask-size: cover; backdrop-filter: none",
+        "background-clip: content-box; background-attachment: fixed",
         "overscroll-behavior: auto; counter-reset: none; animation-range-start: 10%",
     ] {
         assert_eq!(rejected(css), [None, None], "{css}");
@@ -86,9 +87,9 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         ),
         ("font-kerning: none", "font-kerning", "none"),
         (
-            "background-clip: content-box",
-            "background-clip",
-            "content-box",
+            "background: linear-gradient(red, blue) fixed",
+            "background-attachment",
+            "화면에 붙은 배경",
         ),
         ("transition: opacity .2s", "transition-duration", "0.2s"),
         ("transition: opacity 0s 1s", "transition-delay", "1s"),

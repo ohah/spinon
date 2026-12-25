@@ -17,6 +17,7 @@ mod c10_flex_baseline_css;
 mod c11_4_hyphens_css;
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 mod c11_4_word_break_css;
+mod computed_background;
 mod computed_box_shadow;
 mod computed_corner_radii;
 mod computed_css_color;
@@ -31,6 +32,11 @@ mod stylesheet_registry;
 mod stylo_dom;
 mod wcag_contrast;
 
+pub use computed_background::{
+    ComputedBackgroundBox, ComputedBackgroundLayer, ComputedBackgroundLayers,
+    ComputedBackgroundRepeat, ComputedGradient, ComputedGradientShape, ComputedGradientStop,
+    ComputedLength, ComputedRadialSize,
+};
 pub use computed_box_shadow::ComputedBoxShadow;
 pub use computed_corner_radii::ComputedCornerRadii;
 pub use computed_css_color::{ComputedCssColor, ComputedCssColorSpace};

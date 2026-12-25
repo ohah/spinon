@@ -254,12 +254,13 @@ pub(super) fn prepare(
                         Some(error.to_string()),
                     )
                 })?;
-                let (background, border) = paint;
                 inline_paints.insert(
                     style.node_id,
                     inline_paint::InlinePaint {
-                        background,
-                        border,
+                        background: paint.background,
+                        layers: paint.layers,
+                        is_rtl: property(style, "direction")? == "rtl",
+                        border: paint.border,
                         corner_radii: style.corner_radii.clone(),
                     },
                 );
@@ -541,6 +542,7 @@ pub(super) fn attach(
         let mut rects = inline_paint::box_rects(
             &raster_input.inline_boxes,
             &input.inline_paints,
+            &text.input.inline_styles,
             paragraph.offset,
             input.device_scale_factor,
         )?;
@@ -578,13 +580,17 @@ pub(super) fn attach(
             let here = here.filter_map(|item| item.take_if(|(_, place)| is_here(*place)));
             let ((glyphs, colors), places): ((Vec<_>, Vec<_>), Vec<_>) = here.unzip();
             let rects = rects.extract_if(.., |rect| rect.part == part).collect();
-            let rects = inline_paint::in_paint_order(rects, &places);
+            let (rects, backgrounds) = inline_paint::in_paint_order(rects, &places);
             let (areas, blanks) = areas.of(part);
             // 숨긴 문단에는 다시 보이게 한 글자와 상자만 남는다.
             let first_color = colors
                 .first()
                 .copied()
-                .or_else(|| rects.first().map(|rect| rect.color()));
+                .or_else(|| rects.first().map(|rect| rect.color()))
+                .or_else(|| {
+                    let _ = backgrounds.first()?;
+                    RuntimeSrgbColor::new(0., 0., 0., 1.).ok()
+                });
             // 상자 사이에 글이 없어도 줄의 빈 곳은 입력을 받는다.
             let has_area =
                 !raster_input.placed_boxes.is_empty() && !(areas.is_empty() && blanks.is_empty());
@@ -602,7 +608,7 @@ pub(super) fn attach(
                 clips.contents(element),
                 glyphs,
             )
-            .and_then(|text| text.with_rects(rects))
+            .and_then(|text| text.with_rects(rects)?.with_backgrounds(backgrounds))
             .map(|text| text.with_rounded_clip(clips.rounded_contents(element)))
             .map_err(|error| {
                 layout_failure(
@@ -717,9 +723,11 @@ fn decoration_rects(
                 } else {
                     inline_paint::Layer::LineBelowText
                 },
-                rect: CssRect::new(rect.x, rect.y, rect.width, rect.height)
-                    .map_err(|error| failure(error.to_string()))?,
-                color: item.color,
+                fill: inline_paint::Fill::Color(
+                    CssRect::new(rect.x, rect.y, rect.width, rect.height)
+                        .map_err(|error| failure(error.to_string()))?,
+                    item.color,
+                ),
                 part: part_of(&text.layout, item.glyph),
             })
         })

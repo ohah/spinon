@@ -1,0 +1,91 @@
+use super::RuntimeRenderSnapshot;
+use crate::runtime::{
+    RuntimeBackgroundLayer, RuntimeBackgroundPaint, RuntimeBackgroundPlace, RuntimeMaskedRect,
+    RuntimeRenderBox, RuntimeRenderError, RuntimeRenderText, RuntimeTextBackground, snap_to_pixel,
+};
+
+impl RuntimeRenderSnapshot {
+    /// 상자가 자리로 가리키는 배경의 그러데이션을 정합니다. 한 상자의 것은 위에 있는 것부터 놓습니다.
+    pub fn with_backgrounds(
+        mut self,
+        layers: Vec<RuntimeBackgroundLayer>,
+    ) -> Result<Self, RuntimeRenderError> {
+        self.backgrounds = layers.into();
+        let mut places = self.boxes.iter().map(background_range);
+        if !places.all(|place| self.backgrounds.get(place).is_some()) {
+            return Err(RuntimeRenderError::InvalidGradient);
+        }
+        Ok(self)
+    }
+
+    pub fn has_backgrounds(&self) -> bool {
+        !self.backgrounds.is_empty() || self.texts.iter().any(|text| !text.backgrounds().is_empty())
+    }
+
+    /// 상자의 배경에 놓은 그러데이션을 아래에 있는 것부터 구합니다. `bounds`는 조상과 화면이 자른 범위이고
+    /// `scale`은 CSS 1px이 차지하는 가로와 세로 픽셀 수입니다.
+    pub fn background_paints(
+        &self,
+        item: &RuntimeRenderBox,
+        bounds: [i32; 4],
+        scale: [f64; 2],
+    ) -> Vec<RuntimeBackgroundPaint> {
+        let layers = self.backgrounds.get(background_range(item));
+        let layers = layers.unwrap_or_default();
+        if layers.is_empty() {
+            return Vec::new();
+        }
+        let place = RuntimeBackgroundPlace {
+            layers,
+            color: item.paint().color(),
+            frame: item.frame_css_px(),
+            part: item.frame_css_px(),
+            border: item.border(),
+            radii: item.corner_radii(),
+            frame_radii: item.corner_radii(),
+            is_inline: false,
+        };
+        let mask = self.rounded_mask(item.rounded_clip(), scale);
+        place.paints_inside(&mask, bounds, self.page_px(scale), scale)
+    }
+
+    /// 문단의 글자 사이에 놓은 그러데이션에서 보이는 자리와 덮인 비율입니다. 자리는 문서의 픽셀로 잽니다.
+    /// `origin`은 문단의 원점이 놓인 픽셀이고 `bounds`는 조상과 화면이 자른 범위입니다.
+    pub fn text_background_rects(
+        &self,
+        text: &RuntimeRenderText,
+        background: &RuntimeTextBackground,
+        origin: [i32; 2],
+        bounds: [i32; 4],
+        scale: [f64; 2],
+    ) -> Vec<RuntimeMaskedRect> {
+        let mask = self.rounded_mask(text.rounded_clip(), scale);
+        let [across, down] = origin;
+        let rects = background.paint.rects.iter().map(|rect| {
+            let [left, top, right, bottom] = rect.edges;
+            RuntimeMaskedRect {
+                edges: [left + across, top + down, right + across, bottom + down],
+                ..*rect
+            }
+        });
+        rects
+            .flat_map(|rect| mask.split_covered(rect, bounds))
+            .collect()
+    }
+
+    /// 스크롤해서 볼 수 있는 부분까지 담은 문서의 너비와 높이입니다. 화면보다 작지 않습니다.
+    fn page_px(&self, scale: [f64; 2]) -> [f64; 2] {
+        let viewport = [self.viewport_css_px.width(), self.viewport_css_px.height()];
+        let extent = self.page.as_ref().map(|page| page.extent_css_px());
+        let extent = extent.unwrap_or(viewport);
+        [0, 1].map(|axis| {
+            let length = f64::from(viewport[axis].max(extent[axis]));
+            f64::from(snap_to_pixel(length * scale[axis]))
+        })
+    }
+}
+
+fn background_range(item: &RuntimeRenderBox) -> std::ops::Range<usize> {
+    let [start, end] = item.backgrounds.map(|at| at as usize);
+    start..end
+}

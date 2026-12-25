@@ -1,0 +1,147 @@
+use super::super::rounded::rounded_background_rects;
+use super::super::{
+    CssRect, RuntimeBorder, RuntimeCornerRadii, RuntimeMaskedRect, RuntimeRoundedMask,
+    RuntimeSrgbColor, snap_to_pixel,
+};
+use super::{
+    RuntimeBackgroundBox, RuntimeBackgroundFill, RuntimeBackgroundLayer, RuntimeBackgroundPaint,
+    bounding_rect,
+};
+
+/// 그러데이션을 칠할 상자입니다. 단위는 CSS px입니다.
+#[derive(Clone, Copy)]
+pub struct RuntimeBackgroundPlace<'a> {
+    /// 위에 있는 것부터 놓은 층
+    pub layers: &'a [RuntimeBackgroundLayer],
+    /// 층 아래에 있는 배경색. 모서리가 둥글면 층과 함께 합쳐서 칠하고, 각지면 칠하지 않는다.
+    pub color: Option<RuntimeSrgbColor>,
+    /// 그림의 자리를 정하는 테두리 상자. 여러 줄에 걸친 인라인 요소에서는 모든 줄을 이어 붙인 상자다.
+    pub frame: CssRect,
+    /// 칠할 테두리 상자. 여러 줄에 걸친 인라인 요소에서는 한 줄에 놓인 조각이다.
+    pub part: CssRect,
+    pub border: RuntimeBorder,
+    pub radii: RuntimeCornerRadii,
+    /// 테두리 안쪽에서 자르는 층의 모서리. 여러 줄에 걸친 인라인 요소에서는 백분율을 `frame`에서 잰다.
+    pub frame_radii: RuntimeCornerRadii,
+    /// 줄 안에 놓인 요소인지 여부. Chrome은 이때 둥근 곡선에서 층과 테두리를 하나씩 따로 섞는다.
+    pub is_inline: bool,
+}
+
+impl RuntimeBackgroundPlace<'_> {
+    /// 다른 상자에 잘리지 않은 배경을 아래에 있는 것부터 구합니다. `scale`은 CSS 1px이 차지하는 가로와 세로
+    /// 픽셀 수입니다.
+    pub fn paints(&self, scale: [f64; 2]) -> Vec<RuntimeBackgroundPaint> {
+        let bounds = outer_px(self.part, scale);
+        self.paints_inside(&RuntimeRoundedMask::default(), bounds, [0.0; 2], scale)
+    }
+
+    /// 조상과 화면이 자른 배경을 아래에 있는 것부터 구합니다. `page`는 문서의 너비와 높이(픽셀)입니다.
+    pub(in crate::runtime) fn paints_inside(
+        &self,
+        mask: &RuntimeRoundedMask,
+        bounds: [i32; 4],
+        page: [f64; 2],
+        scale: [f64; 2],
+    ) -> Vec<RuntimeBackgroundPaint> {
+        let fill =
+            |layer: &RuntimeBackgroundLayer| layer.fill(self.frame, self.border, page, scale);
+        let mut paints = Vec::new();
+        // 페이지에 번진 층은 상자의 테두리와 둥근 모서리를 따르지 않는다.
+        let is_on_page = |layer: &&RuntimeBackgroundLayer| layer.clip == RuntimeBackgroundBox::Page;
+        let on_page = self.layers.iter().rev().filter(is_on_page);
+        let fills: Vec<_> = on_page.filter_map(fill).collect();
+        let edges = bounding_rect(&fills, bounds);
+        if edges[0] < edges[2] && edges[1] < edges[3] {
+            let rects = vec![RuntimeMaskedRect {
+                edges,
+                coverage: 1.0,
+            }];
+            paints.push(RuntimeBackgroundPaint { rects, fills });
+        }
+        let is_round = !self.radii.is_zero();
+        let is_curved_line = is_round && self.is_inline;
+        // 배경색도 층과 함께 합쳐야 곡선에서 한 번만 섞인다.
+        let mut together = Vec::new();
+        if let Some(color) = self.color.filter(|_| is_round) {
+            let color =
+                RuntimeBackgroundLayer::solid(color, Default::default(), Default::default());
+            together.extend(fill(&color));
+        }
+        let outer = outer_px(self.part, scale);
+        let add_together = |paints: &mut Vec<_>, fills: Vec<RuntimeBackgroundFill>| {
+            let area = bounding_rect(&fills, bounds);
+            let whole = RuntimeMaskedRect {
+                edges: outer,
+                coverage: 1.0,
+            };
+            let rects: Vec<_> = if is_curved_line {
+                let curved = mask.with_inset(self.part, self.radii, [0.0; 4], scale);
+                curved.split_covered(whole, area)
+            } else if is_round {
+                let rects = rounded_background_rects(self.border, self.radii, outer, scale);
+                let rects = rects.into_iter();
+                rects
+                    .flat_map(|rect| mask.split_covered(rect, area))
+                    .collect()
+            } else {
+                mask.split_covered(whole, area)
+            };
+            if !rects.is_empty() && !fills.is_empty() {
+                paints.push(RuntimeBackgroundPaint { rects, fills });
+            }
+        };
+        let flush = |paints: &mut Vec<_>, fills: Vec<RuntimeBackgroundFill>| {
+            if !is_curved_line {
+                add_together(paints, fills);
+                return;
+            }
+            for fill in fills {
+                add_together(paints, vec![fill]);
+            }
+        };
+        let layers = self.layers.iter().rev();
+        for layer in layers.filter(|layer| !is_on_page(layer)) {
+            let Some(fill) = fill(layer) else {
+                continue;
+            };
+            let insets = layer.clip_insets(scale);
+            // Chrome은 줄 안에 놓인 요소에서 안쪽 상자로 자르는 층의 모서리를 언제나 이어 붙인 상자에서 구한다.
+            let is_inner = match self.is_inline {
+                true => layer.clip != RuntimeBackgroundBox::Border,
+                false => insets != [0.0; 4],
+            };
+            if !is_round || !is_inner {
+                together.push(fill);
+                continue;
+            }
+            // 테두리 안쪽에서 둥글게 자르는 층은 바깥 곡선에 닿지 않으므로 따로 칠한다.
+            flush(&mut paints, std::mem::take(&mut together));
+            let inner = mask.with_inset(self.frame, self.frame_radii, insets, scale);
+            let area = bounding_rect(std::slice::from_ref(&fill), bounds);
+            let whole = RuntimeMaskedRect {
+                edges: outer,
+                coverage: 1.0,
+            };
+            let rects = inner.split_covered(whole, area);
+            if !rects.is_empty() {
+                paints.push(RuntimeBackgroundPaint {
+                    rects,
+                    fills: vec![fill],
+                });
+            }
+        }
+        flush(&mut paints, together);
+        paints
+    }
+}
+
+/// 픽셀에 맞춘 상자의 왼쪽, 위, 오른쪽, 아래 끝입니다.
+fn outer_px(frame: CssRect, scale: [f64; 2]) -> [i32; 4] {
+    let snap = |css: f32, scale: f64| snap_to_pixel(f64::from(css) * scale);
+    [
+        snap(frame.x(), scale[0]),
+        snap(frame.y(), scale[1]),
+        snap(frame.x() + frame.width(), scale[0]),
+        snap(frame.y() + frame.height(), scale[1]),
+    ]
+}

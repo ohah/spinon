@@ -38,7 +38,7 @@ pub(super) fn choose_sdr_format(
     })
 }
 
-pub(super) fn color_encoding(format: wgpu::TextureFormat) -> ColorEncoding {
+pub(crate) fn color_encoding(format: wgpu::TextureFormat) -> ColorEncoding {
     if format.is_srgb() {
         ColorEncoding::Linear
     } else {

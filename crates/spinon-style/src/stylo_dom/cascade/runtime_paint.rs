@@ -107,6 +107,14 @@ pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "border-end-end-radius",
     "border-end-start-radius",
     "box-shadow",
+    "background-attachment",
+    "background-clip",
+    "background-image",
+    "background-origin",
+    "background-position-x",
+    "background-position-y",
+    "background-repeat",
+    "background-size",
     "outline",
     "outline-color",
     "outline-offset",
@@ -998,6 +1006,20 @@ pub(super) fn computed_list_item(computed: &ComputedValues) -> Option<crate::Com
             computed.clone_list_style_image(),
             style::values::computed::Image::None
         ),
+    })
+}
+
+/// 기본 HTML 상자의 배경에 놓는 그러데이션과, 배경색을 칠하는 자리입니다.
+pub(super) fn computed_backgrounds(
+    computed: &ComputedValues,
+    node: NodeId,
+) -> Result<crate::ComputedBackgroundLayers, CssCascadeError> {
+    crate::ComputedBackgroundLayers::from_computed(computed).map_err(|(property, reason)| {
+        CssCascadeError::UnsupportedComputedProperty {
+            node,
+            property,
+            value: reason.to_owned(),
+        }
     })
 }
 

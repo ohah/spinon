@@ -1,0 +1,194 @@
+// 상자의 배경에 놓은 그러데이션. 픽셀마다 층을 모두 합친 색을 구한다.
+// spinon-render의 RuntimeBackgroundPaint::color_at과 같은 식을 쓴다.
+
+// 층과 색을 차례로 담은 값
+@group(0) @binding(0) var values: texture_2d<f32>;
+
+struct Settings {
+    // 표면이 선형으로 바꾼 색을 받으면 1
+    is_linear: f32,
+    padding: vec3<f32>,
+};
+
+@group(0) @binding(1) var<uniform> settings: Settings;
+
+struct BackgroundVertexOutput {
+    @builtin(position) position: vec4<f32>,
+    @location(0) @interpolate(flat) coverage: f32,
+    @location(1) @interpolate(flat) offset: vec2<f32>,
+    @location(2) @interpolate(flat) fills: vec2<u32>,
+};
+
+@vertex
+fn vs_background(
+    @location(0) position: vec2<f32>,
+    @location(1) coverage: f32,
+    @location(2) offset: vec2<f32>,
+    @location(3) fills: vec2<u32>,
+) -> BackgroundVertexOutput {
+    var output: BackgroundVertexOutput;
+    output.position = vec4<f32>(position, 0.0, 1.0);
+    output.coverage = coverage;
+    output.offset = offset;
+    output.fills = fills;
+    return output;
+}
+
+const FILL_VALUES: u32 = 6u;
+const TURN: f32 = 6.2831853;
+// 경계에 정확히 놓인 점이 계산의 오차로 다른 쪽에 놓이지 않게 하는 차이
+const TIE: f32 = 0.00001;
+
+fn value_at(index: u32) -> vec4<f32> {
+    let width = textureDimensions(values).x;
+    return textureLoad(values, vec2<u32>(index % width, index / width), 0);
+}
+
+struct Gradient {
+    field: vec4<f32>,
+    kind: f32,
+    repeats: f32,
+    first_stop: u32,
+    stop_count: u32,
+};
+
+fn wrapped(value: f32, period: f32) -> f32 {
+    return value - floor(value / period) * period;
+}
+
+// 한 점이 그러데이션의 어디에 놓이는지
+fn place(gradient: Gradient, point: vec2<f32>) -> f32 {
+    let field = gradient.field;
+    if gradient.kind < 0.5 {
+        return field.x * point.x + field.y * point.y + field.z;
+    }
+    if gradient.kind < 1.5 {
+        return length((point - field.xy) * field.zw);
+    }
+    let arm = point - field.xy;
+    let turn = atan2(arm.x, -arm.y) / TURN;
+    // 시작하는 각도에 정확히 놓인 점은 한 바퀴를 돈 끝으로 본다.
+    let part = wrapped(turn - field.z, 1.0);
+    return select(part, part + 1.0, part < TIE);
+}
+
+// 불투명도를 곱한 색
+fn gradient_color(gradient: Gradient, point: vec2<f32>) -> vec4<f32> {
+    let last = gradient.stop_count - 1u;
+    let first_offset = value_at(gradient.first_stop).x;
+    let last_offset = value_at(gradient.first_stop + 2u * last).x;
+    var at = place(gradient, point);
+    if gradient.repeats > 0.5 {
+        let span = last_offset - first_offset;
+        let part = wrapped(at - first_offset, span);
+        at = first_offset + select(part, 0.0, span - part < TIE);
+    }
+    if at >= last_offset {
+        return value_at(gradient.first_stop + 2u * last + 1u);
+    }
+    if at < first_offset {
+        return value_at(gradient.first_stop + 1u);
+    }
+    // 점의 바로 앞에 있는 색을 반씩 줄여 찾는다.
+    var low = 0u;
+    var high = last;
+    while high - low > 1u {
+        let middle = (low + high) / 2u;
+        if value_at(gradient.first_stop + 2u * middle).x <= at {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+    let start = value_at(gradient.first_stop + 2u * low).x;
+    let end = value_at(gradient.first_stop + 2u * high).x;
+    let before = value_at(gradient.first_stop + 2u * low + 1u);
+    let after = value_at(gradient.first_stop + 2u * high + 1u);
+    return mix(before, after, clamp((at - start) / (end - start), 0.0, 1.0));
+}
+
+// 한 축에서 픽셀에 섞을 이웃한 두 칸
+struct Samples {
+    // 그림의 시작에서 잰 자리
+    at: vec2<f32>,
+    weight: vec2<f32>,
+    // 그림이 칸을 덮은 비율
+    covered: vec2<f32>,
+};
+
+fn samples(tile: vec4<f32>, filled: f32, pixel: f32) -> Samples {
+    let center = pixel + 0.5 - tile.x;
+    if tile.y == 0.0 {
+        return Samples(vec2<f32>(center), vec2<f32>(1.0, 0.0), vec2<f32>(1.0));
+    }
+    let at = center * tile.z - 0.5;
+    let near = floor(at);
+    let share = at - near;
+    let cells = vec2<f32>(wrapped(near, tile.y), wrapped(near + 1.0, tile.y));
+    let covered = clamp(vec2<f32>(filled) - cells, vec2<f32>(0.0), vec2<f32>(1.0));
+    // 그림이 일부만 덮은 칸은 그림의 끝에 있는 색으로 칠한다.
+    let inside = min(cells + 0.5, vec2<f32>(filled));
+    return Samples(inside * tile.w, vec2<f32>(1.0 - share, share), covered);
+}
+
+// 그림이 칸을 덮은 비율. 적게 덮인 쪽을 따르고, 두 축이 모두 반보다 적게 덮이면 모서리를 팔각형처럼 깎는다.
+fn corner_coverage(across: f32, down: f32) -> f32 {
+    let cut = 0.41421356 * max(0.5 - max(across, down), 0.0);
+    return max(min(across, down) - cut, 0.0);
+}
+
+fn fill_color(first: u32, pixel: vec2<f32>) -> vec4<f32> {
+    let area = value_at(first);
+    let shown = clamp(min(pixel + 1.0, area.zw) - max(pixel, area.xy), vec2<f32>(0.0), vec2<f32>(1.0));
+    let covered = shown.x * shown.y;
+    if covered <= 0.0 {
+        return vec4<f32>(0.0);
+    }
+    let kinds = value_at(first + 3u);
+    let stops = value_at(first + 5u);
+    let gradient = Gradient(
+        value_at(first + 4u),
+        kinds.z,
+        kinds.w,
+        u32(stops.x),
+        u32(stops.y),
+    );
+    let across = samples(value_at(first + 1u), kinds.x, pixel.x);
+    let down = samples(value_at(first + 2u), kinds.y, pixel.y);
+    var color = vec4<f32>(0.0);
+    for (var row = 0u; row < 2u; row += 1u) {
+        for (var column = 0u; column < 2u; column += 1u) {
+            let inside = corner_coverage(across.covered[column], down.covered[row]);
+            let weight = across.weight[column] * down.weight[row] * inside;
+            if weight > 0.0 {
+                let at = vec2<f32>(across.at[column], down.at[row]);
+                color += gradient_color(gradient, at) * weight;
+            }
+        }
+    }
+    return color * covered;
+}
+
+fn to_linear(encoded: vec3<f32>) -> vec3<f32> {
+    let low = encoded / 12.92;
+    let high = pow((encoded + 0.055) / 1.055, vec3<f32>(2.4));
+    return select(high, low, encoded <= vec3<f32>(0.04045));
+}
+
+@fragment
+fn fs_background(input: BackgroundVertexOutput) -> @location(0) vec4<f32> {
+    let pixel = floor(input.position.xy) + input.offset;
+    var color = vec4<f32>(0.0);
+    for (var index = 0u; index < input.fills.y; index += 1u) {
+        let over = fill_color(input.fills.x + index * FILL_VALUES, pixel);
+        color = color * (1.0 - over.a) + over;
+    }
+    if color.a <= 0.0 {
+        return vec4<f32>(0.0);
+    }
+    var straight = clamp(color.rgb / color.a, vec3<f32>(0.0), vec3<f32>(1.0));
+    if settings.is_linear > 0.5 {
+        straight = to_linear(straight);
+    }
+    return vec4<f32>(straight, color.a * input.coverage);
+}

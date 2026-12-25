@@ -3,11 +3,11 @@ use std::time::Duration;
 
 use spinon_render::RuntimeRenderSnapshot;
 
-use crate::geometry::{ColorEncoding, build_colored_geometry};
+use crate::geometry::build_colored_geometry;
 use crate::renderer::RuntimeGlyphRenderer;
-use crate::renderer::create_pipeline;
 use crate::renderer::images::RuntimeImageRenderer;
 use crate::renderer::paint_commands::OpacityGroupRenderer;
+use crate::renderer::{color_encoding, create_pipeline};
 
 /// 같은 runtime scene·shader·geometry 경로를 headless texture에 그려 표본을 읽습니다.
 /// 앱 공개 API가 아니라 고정 Chromium fixture 검증용입니다.
@@ -17,6 +17,18 @@ pub fn readback_runtime_scene_samples(
     width: u32,
     height: u32,
     sample_points: &[(u32, u32)],
+) -> Result<Vec<[u8; 4]>, String> {
+    // Match the runtime surface path: an 8-bit UNORM attachment advertised as sRGB.
+    // This keeps source-over composition in encoded sRGB values, as on the captured browser path.
+    let format = wgpu::TextureFormat::Rgba8Unorm;
+    readback_samples_as(scene, [width, height], sample_points, format)
+}
+
+fn readback_samples_as(
+    scene: &RuntimeRenderSnapshot,
+    [width, height]: [u32; 2],
+    sample_points: &[(u32, u32)],
+    format: wgpu::TextureFormat,
 ) -> Result<Vec<[u8; 4]>, String> {
     if width == 0 || height == 0 {
         return Err("WGPU readback 표면 크기는 0보다 커야 합니다".to_owned());
@@ -45,9 +57,6 @@ pub fn readback_runtime_scene_samples(
     }))
     .map_err(|error| format!("headless WGPU device를 만들지 못했습니다: {error}"))?;
 
-    let format = wgpu::TextureFormat::Rgba8Unorm;
-    // Match the runtime surface path: an 8-bit UNORM attachment advertised as sRGB.
-    // This keeps source-over composition in encoded sRGB values, as on the captured browser path.
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("spinon-runtime-scene-readback-target"),
         size: wgpu::Extent3d {
@@ -69,7 +78,7 @@ pub fn readback_runtime_scene_samples(
     let prepared_images = image_renderer.prepare(&device, &queue, Some(scene), width, height)?;
     let mut glyph_renderer = RuntimeGlyphRenderer::new(&device, format)?;
     let prepared_glyphs = glyph_renderer.prepare(&device, &queue, Some(scene), width, height)?;
-    let geometry = build_colored_geometry(scene, width, height, ColorEncoding::Srgb)?;
+    let geometry = build_colored_geometry(scene, width, height, color_encoding(format))?;
     let bytes = bytemuck::cast_slice(&geometry.vertices);
     let vertex_buffer_size = u64::try_from(
         bytes
@@ -111,6 +120,7 @@ pub fn readback_runtime_scene_samples(
     });
     opacity_group_renderer.draw_scene(
         &device,
+        &queue,
         &mut encoder,
         scene,
         &view,
@@ -189,3 +199,7 @@ pub fn readback_runtime_scene_samples(
 #[cfg(all(test, target_os = "macos"))]
 #[path = "readback_tests.rs"]
 mod tests;
+
+#[cfg(all(test, target_os = "macos"))]
+#[path = "background_readback_tests.rs"]
+mod background_tests;

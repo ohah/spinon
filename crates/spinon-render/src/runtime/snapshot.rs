@@ -1,3 +1,4 @@
+mod backgrounds;
 mod hit_test;
 
 use std::{
@@ -198,6 +199,7 @@ impl RuntimeRenderSnapshot {
             page_background: None,
             rounded_clips: Arc::from([]),
             box_shadows: Arc::from([]),
+            backgrounds: Arc::from([]),
             outlines,
             page_scale_transform: None,
             boxes: boxes.into(),
@@ -301,6 +303,7 @@ impl RuntimeRenderSnapshot {
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.box_shadows = Arc::clone(&self.box_shadows);
+        snapshot.backgrounds = Arc::clone(&self.backgrounds);
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }
@@ -332,6 +335,7 @@ impl RuntimeRenderSnapshot {
             page_background: self.page_background,
             rounded_clips: Arc::clone(&self.rounded_clips),
             box_shadows: Arc::clone(&self.box_shadows),
+            backgrounds: Arc::clone(&self.backgrounds),
             outlines: Arc::clone(&self.outlines),
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
@@ -355,6 +359,7 @@ impl RuntimeRenderSnapshot {
             page_background: self.page_background,
             rounded_clips: Arc::clone(&self.rounded_clips),
             box_shadows: Arc::clone(&self.box_shadows),
+            backgrounds: Arc::clone(&self.backgrounds),
             outlines: Arc::clone(&self.outlines),
             page_scale_transform: self.page_scale_transform,
             boxes: Arc::clone(&self.boxes),
@@ -582,6 +587,7 @@ impl RuntimeRenderSnapshot {
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.box_shadows = Arc::clone(&self.box_shadows);
+        snapshot.backgrounds = Arc::clone(&self.backgrounds);
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }
@@ -654,6 +660,7 @@ impl RuntimeRenderSnapshot {
         snapshot.page_background = self.page_background;
         snapshot.rounded_clips = Arc::clone(&self.rounded_clips);
         snapshot.box_shadows = Arc::clone(&self.box_shadows);
+        snapshot.backgrounds = Arc::clone(&self.backgrounds);
         snapshot.page_scale_transform = self.page_scale_transform;
         Ok(snapshot)
     }

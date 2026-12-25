@@ -320,6 +320,7 @@ fn style(
         layout_border_paint: None,
         corner_radii: None,
         list_item: None,
+        backgrounds: Default::default(),
         box_shadows: Vec::new(),
         outline: None,
         layout_math_values: BTreeMap::new(),

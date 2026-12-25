@@ -844,6 +844,25 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 
 [카드 697가지](evidence/root-html-outline/README.md)의 픽셀을 Chrome과 비교했다.
 
+### 그러데이션 배경
+
+`linear-gradient()`, `radial-gradient()`, `conic-gradient()`와 되풀이하는 `repeating-` 함수를 배경에 쓴다.
+
+```html
+<article style="border-radius:16px; background:linear-gradient(135deg, #244878, #c9507a)">이번 달 8.4GB</article>
+<section style="height:14px; background:linear-gradient(90deg, #c9507a 42%, #ffffff 42%)"></section>
+<p>오늘 안에 <b style="background:linear-gradient(transparent 55%, #ffe9a8 55%)">친구에게 선물하면</b> 두 배로 돌려받습니다.</p>
+```
+
+- 색의 자리와 가운데 색의 자리, 각도와 모서리, 원의 크기와 중심을 정한다. 색은 [배경색](#색)과 같은 범위를 받고, `in oklch`처럼 섞을 색 공간을 고를 수 있다.
+- `background-position`, `background-size`, `background-repeat`, `background-origin`, `background-clip`으로 놓을 자리와 되풀이하는 방법을 정한다. 쉼표로 여러 층을 겹치면 먼저 쓴 것이 위에 있다. 배경색은 맨 아래 층의 `background-clip`을 따른다.
+- 그림은 배경색 위, 안쪽 그림자와 테두리 아래에 놓인다. 둥근 상자와 [스크롤](#화면보다-긴-문서)에서도 자리가 어긋나지 않는다.
+- `html`의 그림은 페이지 전체에 번진다. `html`에 색과 그림이 모두 없으면 `body`의 것이 번진다. 그림의 자리는 언제나 `html` 상자에서 잰다. 문서가 화면보다 짧으면 `html`의 높이만큼씩 되풀이되므로, 화면을 한 번에 채우려면 `html`에 `height:100%`를 쓴다.
+- 여러 줄에 걸친 인라인 요소에서는 모든 줄을 한 줄로 이어 붙인 상자에 그림을 놓는다. 색이 첫 줄에서 다음 줄로 이어진다.
+- `url()` 같은 그림, `background-attachment:fixed`를 쓴 그림, `background-blend-mode`, 접두사가 붙은 옛 문법, `min()`처럼 기준 길이에 따라 식이 바뀌는 자리는 `unsupported_computed_value`로 보고한다. `background-clip:text`와 문법에 맞지 않는 값은 `cascade_diagnostics`로 보고한다.
+
+[카드와 문서 750가지](evidence/root-html-gradients/README.md)의 픽셀을 Chrome과 비교하고 남은 차이를 정리했다.
+
 ### 색
 
 배경과 글자, 테두리, 밑줄에 CSS Color 4의 색을 쓴다. 반투명한 색은 먼저 그린 색 위에 섞는다.
@@ -858,9 +877,9 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 색 이름과 16진수, `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, `color()`, `color-mix()`, 상대 색과 `currentColor`를 받는다.
 - 화면에는 sRGB로 칠한다. sRGB로 나타낼 수 없는 색은 Chrome처럼 채널마다 0과 1 사이로 자른다. 색조와 밝기를 지키도록 옮기는 CSS Color 4의 방법은 쓰지 않는다.
 - `rgb()`, `hsl()`과 16진수의 alpha는 8비트로 반올림한다. `oklch()`나 `color()`의 alpha는 그대로 쓴다.
-- `html`의 배경은 페이지 전체에 칠한다. `html`의 배경이 투명하면 `body`의 배경을 쓴다. 반투명하면 `color-scheme`의 바탕색인 흰색이나 `#121212` 위에 한 번만 칠한다. 스크립트가 배경을 바꾸면 다음 장면부터 반영한다.
+- `html`의 배경은 페이지 전체에 칠한다. `html`의 배경이 투명하고 [그러데이션](#그러데이션-배경)도 없으면 `body`의 배경을 쓴다. 반투명하면 `color-scheme`의 바탕색인 흰색이나 `#121212` 위에 한 번만 칠한다. 스크립트가 배경을 바꾸면 다음 장면부터 반영한다.
 - 색을 정하지 않은 글자는 밝은 화면에서 검은색, 어두운 화면에서 흰색이다. `html`의 `color-scheme`을 따르고, 없으면 `<meta name="color-scheme">`을 따른다. 둘 다 없으면 OS의 설정과 관계없이 밝은 화면이다. `light-dark()`로 화면마다 다른 색을 정할 수 있다.
-- `ButtonFace`나 `CanvasText` 같은 시스템 색은 스타일 엔진이 정한 값으로 칠한다. Chrome과 다른 값이 있다. 그러데이션과 배경 그림은 받지 않는다.
+- `ButtonFace`나 `CanvasText` 같은 시스템 색은 스타일 엔진이 정한 값으로 칠한다. Chrome과 다른 값이 있다.
 
 [색 57가지와 페이지 15가지](evidence/root-html-colors/README.md)에서 칠한 픽셀을, [화면을 고르는 조건 208가지](evidence/root-html-color-scheme/README.md)에서 글자와 바탕의 색을 Chrome과 비교하고 남은 차이를 정리했다.
 

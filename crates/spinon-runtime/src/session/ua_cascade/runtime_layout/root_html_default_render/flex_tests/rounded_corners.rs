@@ -8,7 +8,7 @@ const REFERENCE: &str = include_str!(concat!(
 ));
 
 /// Chrome에서 읽은 `[줄 수, [개수, 색, …]]`을 픽셀로 편다.
-fn chrome_pixels(rows: &Value) -> Vec<[f64; 3]> {
+pub(super) fn chrome_pixels(rows: &Value) -> Vec<[f64; 3]> {
     let channel = |hex: &str, index: usize| u8::from_str_radix(&hex[2 * index..][..2], 16).unwrap();
     let mut pixels = Vec::new();
     for row in rows.as_array().unwrap() {
@@ -26,7 +26,7 @@ fn chrome_pixels(rows: &Value) -> Vec<[f64; 3]> {
     pixels
 }
 
-fn difference(a: [f64; 3], b: [f64; 3]) -> f64 {
+pub(super) fn difference(a: [f64; 3], b: [f64; 3]) -> f64 {
     let channels = a.iter().zip(b).map(|(a, b)| (a - b).abs());
     channels.fold(0., f64::max)
 }
@@ -70,13 +70,13 @@ pub(super) fn compare_pixels(reference: &str, count: usize, [flat, largest, aver
     }
 }
 
-fn compare_page(
+/// 칸마다 요소 하나를 놓은 문서를 위에서부터 이어 칠하고, 칸의 크기를 픽셀로 돌려줍니다.
+pub(super) fn raster_of_cards(
     cases: &[Value],
     style: &str,
     [width, height]: [i32; 2],
     scale: f64,
-    [flat, largest, average]: [f64; 3],
-) {
+) -> (Raster, [i32; 2]) {
     let cells: String = cases
         .iter()
         .map(|case| {
@@ -97,7 +97,20 @@ fn compare_page(
         pixels as i32
     });
     let size = [width, height * cases.len() as i32];
-    let raster = Raster::new_at_scale(&scene, scale, size, [255.; 3]);
+    (
+        Raster::new_at_scale(&scene, scale, size, [255.; 3]),
+        [width, height],
+    )
+}
+
+fn compare_page(
+    cases: &[Value],
+    style: &str,
+    cell: [i32; 2],
+    scale: f64,
+    [flat, largest, average]: [f64; 3],
+) {
+    let (raster, [width, height]) = raster_of_cards(cases, style, cell, scale);
     let limits = [flat, largest, average];
     let wrong = cases.iter().enumerate().filter_map(|(number, case)| {
         let top = number as i32 * height;

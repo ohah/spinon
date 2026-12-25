@@ -65,13 +65,13 @@ pub use intrinsic_size::{LayoutIntrinsicSize, LayoutIntrinsicSizeSnapshot};
 pub use revision::{LayoutInputRevision, LayoutSourceRevision};
 pub use spinon_text_layout::{
     DecorationRect, DecorationThickness, FontRegistryRevision, FontStyleMode, GlyphBitmap,
-    GlyphBitmapContent, HyphensMode, InlineBoxFragment, InlineFragment, InlineRunStyle,
-    LigatureMode, LineBreakMode, OverflowWrapMode, ParagraphDecorations, ParagraphInput,
-    ParagraphStyle, PlacedParagraphBox, TabSize, TextAlignMode, TextDecoration,
-    TextDirection as TextParagraphDirection, TextGlyph, TextGlyphRasterSnapshot, TextIndentFlags,
-    TextIntrinsicLogicalSizes, TextLayoutEngine, TextLayoutSnapshot, TextLine, TextRect, TextRun,
-    TextSource, TextSourceRange, TextTransformMode, VerticalAlign, VerticalAligns, WhiteSpaceMode,
-    WordBreakMode,
+    GlyphBitmapContent, HyphensMode, InlineBoxFragment, InlineBoxStyle, InlineEdges,
+    InlineFragment, InlineRunStyle, LigatureMode, LineBreakMode, OverflowWrapMode,
+    ParagraphDecorations, ParagraphInput, ParagraphStyle, PlacedParagraphBox, TabSize,
+    TextAlignMode, TextDecoration, TextDirection as TextParagraphDirection, TextGlyph,
+    TextGlyphRasterSnapshot, TextIndentFlags, TextIntrinsicLogicalSizes, TextLayoutEngine,
+    TextLayoutSnapshot, TextLine, TextRect, TextRun, TextSource, TextSourceRange,
+    TextTransformMode, VerticalAlign, VerticalAligns, WhiteSpaceMode, WordBreakMode,
 };
 pub use style::{
     AlignmentSafety, ContentAlignmentPosition, FlexDirection, FlexWrap, ItemAlignmentPosition,

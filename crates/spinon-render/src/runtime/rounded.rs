@@ -276,12 +276,24 @@ pub fn rounded_pixel_rects(
     outer: [i32; 4],
     scale: [f64; 2],
 ) -> Vec<RuntimePixelRect> {
+    pixel_rects(background, border, radii, outer, scale, false)
+}
+
+fn pixel_rects(
+    background: Option<RuntimeSrgbColor>,
+    border: RuntimeBorder,
+    radii: RuntimeCornerRadii,
+    outer: [i32; 4],
+    scale: [f64; 2],
+    shows_gaps: bool,
+) -> Vec<RuntimePixelRect> {
     let [left, top, right, bottom] = outer;
     let (width, height) = (right.saturating_sub(left), bottom.saturating_sub(top));
     if width <= 0 || height <= 0 {
         return Vec::new();
     }
-    let shape = Shape::new(background, border, radii, [width, height], scale);
+    let mut shape = Shape::new(background, border, radii, [width, height], scale);
+    shape.shows_gaps = shows_gaps;
     let mut rects = Vec::new();
     let mut add = |[from, to]: [i32; 2], runs: &[Run]| {
         for run in runs {
@@ -321,6 +333,40 @@ pub fn rounded_pixel_rects(
     rects
 }
 
+/// 둥근 상자의 테두리 아래에 배경을 먼저 그릴 때 픽셀마다 배경이 덮는 비율입니다.
+///
+/// Chrome은 배경과 테두리를 합친 다음 바깥 곡선에서 한 번만 섞습니다. 배경 위에 테두리만 따로 그려도 결과가
+/// 같도록, 테두리에 가려 보이지 않는 만큼 배경을 덜 칠합니다.
+pub(super) fn rounded_background_rects(
+    border: RuntimeBorder,
+    radii: RuntimeCornerRadii,
+    outer: [i32; 4],
+    scale: [f64; 2],
+) -> Vec<RuntimeMaskedRect> {
+    let shares = pixel_rects(None, border, radii, outer, scale, true);
+    let rects = shares.into_iter().map(|rect| {
+        // 색의 빨강에는 상자 안에서 테두리가 덮지 않은 비율이 들어 있다.
+        let covered = f64::from(rect.color.alpha());
+        let shown = f64::from(rect.color.red()) * covered;
+        let rest = 1.0 - covered + shown;
+        RuntimeMaskedRect {
+            edges: rect.edges,
+            coverage: if rest > 0.0 {
+                (shown / rest) as f32
+            } else {
+                0.0
+            },
+        }
+    });
+    rects.filter(|rect| rect.coverage > 0.0).collect()
+}
+
+/// 테두리의 색에서 아래가 비치는 비율을 빨강에 담습니다.
+fn gap(border: Option<RuntimeSrgbColor>) -> Option<RuntimeSrgbColor> {
+    let shown = 1.0 - border.map_or(0.0, RuntimeSrgbColor::alpha);
+    RuntimeSrgbColor::new(shown, 0.0, 0.0, 1.0).ok()
+}
+
 /// 한 줄에서 색이 같은 구간입니다.
 #[derive(Clone, Copy, PartialEq)]
 struct Run {
@@ -348,6 +394,8 @@ struct Shape {
     is_bent: [bool; 4],
     /// 모서리에서 나누지 않고 겹쳐 그리는 두 변. 앞의 변은 곧은 점선이다.
     overlaps: [[bool; 4]; 4],
+    /// 색 대신 테두리가 덮지 않은 비율을 빨강에 담는다.
+    shows_gaps: bool,
 }
 
 impl Shape {
@@ -449,6 +497,7 @@ impl Shape {
             dash_index,
             is_bent,
             overlaps,
+            shows_gaps: false,
         }
     }
 
@@ -575,10 +624,8 @@ impl Shape {
             for pair in at.windows(2) {
                 let [from, to] = [pair[0], pair[1]];
                 if from < to {
-                    cover.add(
-                        [from, to],
-                        self.color_at([(from + to) / 2.0, y], &spans, &dashes),
-                    );
+                    let color = self.color_at([(from + to) / 2.0, y], &spans, &dashes);
+                    cover.add([from, to], if self.shows_gaps { gap(color) } else { color });
                 }
             }
         }
@@ -720,6 +767,56 @@ impl RuntimeRoundedMask {
             }
         };
         self.keep(outer.inset([0, 1, 2, 3].map(pixels)));
+    }
+
+    /// 테두리 상자에서 `insets`만큼 들어간 둥근 상자로 한 번 더 자릅니다. `insets`의 단위는 기기의
+    /// 픽셀이고 위, 오른쪽, 아래, 왼쪽의 차례로 놓습니다.
+    pub(super) fn with_inset(
+        &self,
+        frame: CssRect,
+        radii: RuntimeCornerRadii,
+        insets: [f64; 4],
+        scale: [f64; 2],
+    ) -> Self {
+        let snap = |css: f32, scale: f64| f64::from(snap_to_pixel(f64::from(css) * scale));
+        let outer = Rounded::new(
+            [snap(frame.x(), scale[0]), snap(frame.y(), scale[1])],
+            [
+                snap(frame.x() + frame.width(), scale[0]),
+                snap(frame.y() + frame.height(), scale[1]),
+            ],
+            radii.scaled(scale),
+        );
+        let mut mask = self.clone();
+        mask.keep(outer.inset(insets));
+        mask
+    }
+
+    /// 덮인 비율이 있는 사각형에서 `area`와 이 영역 안에 있는 조각만 남깁니다.
+    pub(super) fn split_covered(
+        &self,
+        rect: RuntimeMaskedRect,
+        area: [i32; 4],
+    ) -> Vec<RuntimeMaskedRect> {
+        let [left, top, right, bottom] = rect.edges;
+        let edges = [
+            left.max(area[0]),
+            top.max(area[1]),
+            right.min(area[2]),
+            bottom.min(area[3]),
+        ];
+        if edges[0] >= edges[2] || edges[1] >= edges[3] {
+            return Vec::new();
+        }
+        if self.is_empty() {
+            return vec![RuntimeMaskedRect { edges, ..rect }];
+        }
+        let pieces = self.split(edges).into_iter();
+        let pieces = pieces.map(|piece| RuntimeMaskedRect {
+            coverage: piece.coverage * rect.coverage,
+            ..piece
+        });
+        pieces.collect()
     }
 
     /// 자리 `at`에서 시작하는 1픽셀 영역이 모든 영역과 겹치는지 확인합니다.
