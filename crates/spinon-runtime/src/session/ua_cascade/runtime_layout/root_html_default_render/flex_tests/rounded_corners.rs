@@ -125,10 +125,24 @@ fn compare_page(
 pub(super) fn compare_card(
     raster: &Raster,
     case: &Value,
+    size: [i32; 2],
+    top: i32,
+    scale: f64,
+    limits: [f64; 3],
+) -> Option<String> {
+    compare_away_from_text(raster, case, size, top, scale, limits, f64::INFINITY)
+}
+
+/// `compare_card`와 같지만 글자의 가장자리가 아닌 픽셀은 `apart`보다 적게 달라야 합니다. 옅은 배경이 한 픽셀 어긋난
+/// 것도 찾습니다.
+pub(super) fn compare_away_from_text(
+    raster: &Raster,
+    case: &Value,
     [width, height]: [i32; 2],
     top: i32,
     scale: f64,
     [flat, largest, average]: [f64; 3],
+    apart: f64,
 ) -> Option<String> {
     let label = case["html"].as_str().unwrap();
     let expected = chrome_pixels(&case["pixels"]);
@@ -153,7 +167,8 @@ pub(super) fn compare_card(
                 let limit = match is_flat {
                     true if raster.is_glyph_edge([x, top + y]) => flat.max(SMEAR),
                     true => flat,
-                    false => largest,
+                    false if raster.is_glyph_edge([x, top + y]) => largest,
+                    false => largest.min(apart),
                 };
                 if off >= limit {
                     return Some(format!("{label} {x},{y} {actual:?} {expected:?}"));

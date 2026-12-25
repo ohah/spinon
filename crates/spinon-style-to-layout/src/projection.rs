@@ -1800,9 +1800,20 @@ fn compute_layout_from_styles_with_text_and_grid_options(
         .iter()
         .map(|node| node.id)
         .collect::<BTreeSet<_>>();
+    let is_root_html = computed_styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1;
+    let is_relative = |value: &spinon_layout::LayoutPositioning| {
+        value.position == spinon_layout::LayoutPosition::Relative
+    };
+    let has_relative = is_root_html && positioning.values().any(is_relative);
+    let inlines = has_relative.then(|| input.inline_elements());
     let positioning = positioning
         .into_iter()
-        .filter(|(node, _)| layout_node_ids.contains(node))
+        .filter(|(node, value)| {
+            let is_inline = inlines
+                .as_ref()
+                .is_some_and(|inlines| inlines.contains(node));
+            layout_node_ids.contains(node) || is_inline && is_relative(value)
+        })
         .collect();
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let css_math = projected.css_math.clone();

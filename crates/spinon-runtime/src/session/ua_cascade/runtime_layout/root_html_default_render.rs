@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_layout::{
@@ -11,8 +12,12 @@ use spinon_render::{
     RuntimeSrgbColor, RuntimeSubpixel, snap_text_origin,
 };
 use spinon_style::{ComputedCornerRadii, ComputedCssVerticalAlign, ComputedStyleSnapshot};
+use spinon_style_to_render::InlineLayers;
 
-use super::{RuntimeLayoutFailure, layout_failure, root_html_contents};
+use super::{
+    RuntimeLayoutFailure, layout_failure,
+    root_html_contents::{self, TextPart},
+};
 
 #[path = "root_html_default_render/counters.rs"]
 mod counters;
@@ -32,6 +37,8 @@ mod hit_areas;
 mod images;
 #[path = "root_html_default_render/inline_paint.rs"]
 mod inline_paint;
+#[path = "root_html_default_render/layers.rs"]
+mod layers;
 #[path = "root_html_default_render/markers.rs"]
 mod markers;
 #[path = "root_html_default_render/outlines.rs"]
@@ -72,6 +79,10 @@ pub(super) struct Input {
     boxed_inlines: BTreeSet<NodeId>,
     /// 아우트라인을 그릴 인라인 요소
     outlined_inlines: BTreeSet<NodeId>,
+    /// 쌓임 맥락을 만든 요소
+    contexts: BTreeSet<NodeId>,
+    /// 옮기거나 반투명해서 따로 그리는 인라인 요소
+    inline_layers: BTreeSet<NodeId>,
     pub(super) engine: TextLayoutEngine,
     style_colors: StyleColors,
     /// 글을 담은 상자의 둥근 모서리
@@ -135,6 +146,10 @@ struct Paragraph<'a> {
     /// `frame`의 모서리
     corner_radii: Option<&'a ComputedCornerRadii>,
     text: &'a LayoutTextSnapshot,
+    /// 상자나 층이 있으면 나눠 그리는, 블록 안에서 흐르는 문단인지 여부
+    is_flow: bool,
+    /// 형제 블록이 있어 이름 없는 블록으로 감싼 문단인지 여부
+    is_beside_block: bool,
 }
 
 pub(super) fn prepare(
@@ -192,6 +207,8 @@ pub(super) fn prepare(
     let mut isolated = BTreeSet::new();
     let mut line_endings = BTreeMap::new();
     let mut outlined_inlines = BTreeSet::new();
+    let mut inline_layers = BTreeSet::new();
+    let mut contexts = BTreeSet::new();
     let mut corner_radii = BTreeMap::new();
     for style in styles.elements.iter() {
         if !visible_elements.contains(&style.node_id) {
@@ -209,12 +226,19 @@ pub(super) fn prepare(
             // 줄바꿈은 부모의 글자와 함께 배치하고 자신의 스타일은 쓰지 않는다.
             continue;
         }
+        let handle = node_handles[&style.node_id];
+        if layers::forms_context(snapshot, handle, style, &style_by_node)? {
+            contexts.insert(style.node_id);
+        }
         let is_out_of_flow = matches!(
             style.layout_position,
             spinon_style::ComputedCssPosition::Absolute | spinon_style::ComputedCssPosition::Fixed
         );
         if style.is_atomic_inline || is_out_of_flow {
             isolated.insert(style.node_id);
+        }
+        if style.layout_position == spinon_style::ComputedCssPosition::Absolute {
+            tree::validate_containing_block(snapshot, handle, &style_by_node)?;
         }
         if outlines::is_outlined_inline(style)? {
             outlined_inlines.insert(style.node_id);
@@ -245,9 +269,11 @@ pub(super) fn prepare(
                 line_endings.extend(endings.map(|endings| (style.node_id, endings)));
             }
             "inline" => {
-                // 인라인 요소의 글자만 옮기거나 따로 섞는 방법은 아직 없다.
-                require_property(style, "position", &["static"])?;
-                require_property(style, "opacity", &["1"])?;
+                // 줄 안에서 붙는 요소는 아직 그릴 수 없다.
+                require_property(style, "position", &["static", "relative"])?;
+                if spinon_style_to_render::is_inline_layer(style) {
+                    inline_layers.insert(style.node_id);
+                }
                 inline_run_styles.insert(style.node_id, inline_run_style(style)?);
                 if !is_visible {
                     continue;
@@ -286,13 +312,15 @@ pub(super) fn prepare(
         }
     }
 
-    let boxed_inlines = inline_paint::boxed_inlines(
+    let mut boxed_inlines = inline_paint::boxed_inlines(
         snapshot,
         &node_handles,
         &style_by_node,
         &inline_run_styles,
         &inline_paints,
     )?;
+    // 층을 이룬 요소는 배경이 없어도 줄에서 상자를 만든다.
+    boxed_inlines.extend(&inline_layers);
     let device_scale_factor = styles.viewport.device_scale_factor;
     let mut engine = TextLayoutEngine::new_for_runtime();
     engine
@@ -320,6 +348,8 @@ pub(super) fn prepare(
         isolated,
         boxed_inlines,
         outlined_inlines,
+        contexts,
+        inline_layers,
         engine,
         corner_radii,
         marker_sources,
@@ -427,6 +457,8 @@ pub(super) fn attach(
             frame,
             corner_radii: input.corner_radii.get(&node),
             text,
+            is_flow: false,
+            is_beside_block: false,
         });
     }
     for (&owner, segments) in &output.layout.text_flow_layouts {
@@ -454,6 +486,8 @@ pub(super) fn attach(
                     .get(&owner)
                     .filter(|_| !segment.beside_block),
                 text,
+                is_flow: true,
+                is_beside_block: segment.beside_block,
             });
         }
     }
@@ -464,14 +498,23 @@ pub(super) fn attach(
     let mut hidden_boxes = BTreeSet::new();
     let mut outline_areas = outlines::Areas::default();
     let scale = f64::from(input.device_scale_factor);
-    // 붙은 상자의 글은 상자가 놓일 수 있는 소수 자리마다 따로 그린다.
-    let paragraphs = paragraphs.into_iter().flat_map(|paragraph| {
-        let rests = drawn_rests(&scene, paragraph.owner, scale);
-        rests.into_iter().map(move |rest| (paragraph, rest))
-    });
-    let paragraphs: Vec<_> = paragraphs.collect();
-    for (mut paragraph, rest) in paragraphs {
+    // 붙은 상자의 글은 상자가 놓일 수 있는 소수 자리마다 따로 그리고, 층을 이룬 인라인 요소의 글은 층마다 따로 그린다.
+    let mut drawn = Vec::new();
+    for paragraph in &paragraphs {
+        let is_layer = |node| input.inline_layers.contains(&node);
+        let layers = Rc::new(InlineLayers::collect(paragraph.text, is_layer));
+        for rest in drawn_rests(&scene, paragraph.owner, scale) {
+            for layer in std::iter::once(None).chain(layers.iter().map(Some)) {
+                drawn.push((*paragraph, rest, Rc::clone(&layers), layer));
+            }
+        }
+    }
+    for (mut paragraph, rest, layers, layer) in drawn {
         let moved = rest.css_px(scale);
+        let offset = layer.and_then(|layer| output.layout.inline_offsets.get(&layer));
+        let [across, down] = offset.copied().unwrap_or_default();
+        paragraph.offset[0] += across;
+        paragraph.offset[1] += down;
         // 문단의 원점은 렌더러가 글자를 놓는 픽셀에 맞춘다. 그 차이를 더해 원래 자리를 지킨다.
         let places = paragraph.origin.iter_mut().zip(&mut paragraph.offset);
         for ((origin, offset), moved) in places.zip(moved) {
@@ -508,8 +551,15 @@ pub(super) fn attach(
         });
         let text = shortened.as_ref().unwrap_or(text);
         let paragraph = Paragraph { text, ..paragraph };
+        let is_split =
+            paragraph.is_flow && !(text.layout.placed_boxes.is_empty() && layers.is_empty());
         let [offset_x, offset_y] = paragraph.offset;
         let mut raster_input = text.layout.clone();
+        if !layers.is_empty() {
+            let boxes = &mut raster_input.inline_boxes;
+            boxes.retain(|item| layers.of(item.node) == layer);
+            hidden_glyphs.extend(layers::glyphs_outside(&raster_input, &layers, layer));
+        }
         for run in &mut raster_input.runs {
             run.baseline += offset_y;
             for glyph in &mut run.glyphs {
@@ -524,7 +574,7 @@ pub(super) fn attach(
                 }
             }
         }
-        let areas = hit_areas::hit_areas(
+        let mut areas = hit_areas::hit_areas(
             source,
             &raster_input,
             &paragraph,
@@ -532,6 +582,9 @@ pub(super) fn attach(
             &style_colors,
             input.device_scale_factor,
         )?;
+        if layer.is_some() {
+            areas.remove_blanks();
+        }
         let top = f64::from(paragraph.origin[1]) + f64::from(offset_y);
         let shifts = vertical_shifts(input, text, top, scale);
         for (run, shifts) in raster_input.runs.iter_mut().zip(&shifts) {
@@ -541,7 +594,9 @@ pub(super) fn attach(
         }
         let raster = input
             .engine
-            .rasterize_glyphs(&raster_input, input.device_scale_factor)
+            .rasterize_some_glyphs(&raster_input, input.device_scale_factor, |place| {
+                !hidden_glyphs.contains(&place)
+            })
             .map_err(|error| {
                 layout_failure(
                     "root_html_default_render_raster_failed",
@@ -568,10 +623,14 @@ pub(super) fn attach(
                 &input.isolated,
                 input.node_handles[&element],
             );
-            let lines = decoration_rects(engine, &paragraph, &shifts, &blocks, input)?;
+            let offsets = &output.layout.inline_offsets;
+            let lines = decoration_rects(engine, &paragraph, &shifts, offsets, &blocks, input)?;
             for line in lines {
                 let (run, glyph) = line.place;
                 let sources = &raster_input.runs[run].glyphs[glyph].sources;
+                if layers.around(&sources[0].inline_ancestors) != layer {
+                    continue;
+                }
                 if glyph_color(source, sources, &style_colors)?.is_some() {
                     rects.push(line);
                 }
@@ -581,6 +640,7 @@ pub(super) fn attach(
             outline_areas.collect(
                 element,
                 &raster_input,
+                layer,
                 [0, 1].map(|axis| paragraph.origin[axis] + paragraph.offset[axis]),
                 &input.outlined_inlines,
                 &output.layout.frames,
@@ -608,9 +668,9 @@ pub(super) fn attach(
                     let _ = backgrounds.first()?;
                     RuntimeSrgbColor::new(0., 0., 0., 1.).ok()
                 });
-            // 상자 사이에 글이 없어도 줄의 빈 곳은 입력을 받는다.
-            let has_area =
-                !raster_input.placed_boxes.is_empty() && !(areas.is_empty() && blanks.is_empty());
+            // 상자와 층 사이에 글이 없어도 줄의 빈 곳은 입력을 받는다.
+            let has_area = !(raster_input.placed_boxes.is_empty() && layers.is_empty())
+                && !(areas.is_empty() && blanks.is_empty());
             let Some(first_color) = first_color.or(owner_color.filter(|_| has_area)) else {
                 continue;
             };
@@ -635,17 +695,21 @@ pub(super) fn attach(
                 )
             })?
             .with_hit_areas(areas)
-            .with_blank_areas(blanks);
-            let is_split = !raster_input.placed_boxes.is_empty();
-            let part = if is_split { part + 1 } else { 0 };
+            .with_blank_areas(blanks)
+            .with_blanks_behind(!paragraph.is_beside_block && input.contexts.contains(&owner));
+            let part = match layer {
+                Some(node) => TextPart::Layer(node, part),
+                None if is_split => TextPart::Split(paragraph.step, part),
+                None => TextPart::Whole(paragraph.step),
+            };
             if !rest.is_zero() {
                 // 원래 자리의 글을 먼저 그렸다.
-                if let Some(text) = texts.get_mut(&(paragraph.step, part)) {
+                if let Some(text) = texts.get_mut(&part) {
                     text.add_drawn_at(rest, rendered);
                 }
                 continue;
             }
-            if texts.insert((paragraph.step, part), rendered).is_some() {
+            if texts.insert(part, rendered).is_some() {
                 return Err(layout_failure(
                     "duplicate_root_html_default_render_text_owner",
                     Some(owner.get()),
@@ -731,6 +795,7 @@ fn decoration_rects(
     engine: &mut TextLayoutEngine,
     paragraph: &Paragraph<'_>,
     glyph_shifts: &[Vec<f32>],
+    inline_offsets: &BTreeMap<NodeId, [f32; 2]>,
     blocks: &[decorations::Decoration],
     input: &Input,
 ) -> Result<Vec<inline_paint::PlacedRect>, RuntimeLayoutFailure> {
@@ -746,6 +811,7 @@ fn decoration_rects(
         blocks,
         inlines: &input.decorations,
         glyph_shifts,
+        inline_offsets,
     };
     let text = paragraph.text;
     engine

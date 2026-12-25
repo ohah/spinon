@@ -1,7 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use spinon_core::{HostDocumentSnapshot, HostElement, HostNodeHandle, HostNodeKind, NodeId};
-use spinon_style::ComputedElementStyle;
+use spinon_core::{
+    HostDocumentSnapshot, HostElement, HostNodeHandle, HostNodeKind, HostParent, NodeId,
+};
+use spinon_style::{ComputedCssPosition as Position, ComputedElementStyle};
 
 use super::super::{RuntimeLayoutFailure, layout_failure};
 use super::style::{property, unsupported_style};
@@ -86,6 +88,31 @@ pub(super) fn validate_visible_tree(
         }
     }
     Ok(visible_elements)
+}
+
+/// 줄 안의 요소를 기준으로 놓는 절대 위치 상자는 아직 배치할 수 없습니다.
+pub(super) fn validate_containing_block(
+    snapshot: &HostDocumentSnapshot,
+    handle: HostNodeHandle,
+    styles: &BTreeMap<NodeId, &ComputedElementStyle>,
+) -> Result<(), RuntimeLayoutFailure> {
+    let mut outer = snapshot.parent(handle);
+    while let Some(HostParent::Node(parent)) = outer {
+        let style = styles.get(&parent.id());
+        if let Some(style) = style.filter(|style| style.layout_position != Position::Static) {
+            let is_inline = !style.is_atomic_inline && property(style, "display")? == "inline";
+            return match is_inline {
+                true => Err(unsupported_style(
+                    handle.id(),
+                    "position",
+                    "absolute (기준이 되는 요소가 display:inline)",
+                )),
+                false => Ok(()),
+            };
+        }
+        outer = snapshot.parent(parent);
+    }
+    Ok(())
 }
 
 pub(super) fn is_button(snapshot: &HostDocumentSnapshot, handle: HostNodeHandle) -> bool {

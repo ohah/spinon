@@ -28,5 +28,5 @@
 
 - `counter()`와 `counters()`, `open-quote` 같은 따옴표, `url()` 그림
 - `::marker`와 `::first-letter`, `::first-line`
-- 줄 안에 놓인 상자의 `position:relative`와 `opacity`. 보통 인라인 요소에서도 아직 받지 않는다.
+- 줄 안에 놓인 상자의 `position:relative`와 `opacity`. 보통 인라인 요소와 함께 [C12.10](c12-10-root-html-inline-relative.md)에서 다룬다.
 - 문단과 다른 `white-space`를 쓴 인라인 상자. [C15.10](c15-10-root-html-inline-white-space.md)에서 보통 인라인 요소와 함께 다룬다.

@@ -44,6 +44,6 @@ iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬
 ## 남은 차이
 
 - `counter()`와 `counters()`, 따옴표, `url()` 그림은 받지 않는다. 이유를 알리며 거부한다.
-- 줄 안에 놓인 상자의 `position:relative`와 `opacity`, 인라인 요소 안에 만든 블록도 거부한다. 보통 요소에서도 받지 않는 조합이다.
+- 인라인 요소 안에 만든 블록은 거부한다. 보통 요소에서도 받지 않는 조합이다. 줄 안에 놓인 상자의 `position:relative`와 `opacity`는 [C12.10](../root-html-inline-relative/README.md)부터 받는다.
 - 인라인 상자에 따로 쓴 `white-space`와 `content:"\a"; white-space:pre`로 줄을 바꾸는 방법은 [C15.10](../root-html-inline-white-space/README.md)에서 지원한다.
 - iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.

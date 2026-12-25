@@ -129,7 +129,8 @@ impl VerticalAlign {
             Self::TextBottom => parent.text.descent - extent.descent,
             Self::Middle => {
                 let center = truncated((extent.ascent - extent.descent) / 2.0);
-                center - truncated(parent.x_height / 2.0)
+                // 글자 높이의 절반은 버리지 않고 가장 가까운 1/64px에 맞춘다.
+                center - (parent.x_height / 2.0 * 64.0).round() / 64.0
             }
             Self::Length { px, percent } => -truncated(px + percent * line_height),
         }
@@ -200,6 +201,8 @@ impl TextLayoutEngine {
         normalized: &NormalizedText,
         ranges: &[InlineRange],
     ) -> Result<Option<AlignedParagraph>, TextLayoutError> {
+        // 요소의 여백이나 글이 없는 요소는 Parley에 크기가 없는 상자로 넣는다.
+        let has_items = !ranges.is_empty();
         let base = super::run_styles::owner_run_style(input, &[]);
         let same_height = |style: &InlineRunStyle| {
             style.font_family == base.font_family
@@ -212,6 +215,7 @@ impl TextLayoutEngine {
         if input.vertical_aligns.aligns.is_empty()
             && input.boxes.is_empty()
             && input.inline_run_styles.values().all(same_height)
+            && !(has_items && self.is_tighter_than_text(&base))
         {
             return Ok(None);
         }
@@ -303,6 +307,19 @@ impl TextLayoutEngine {
             });
         }
         Ok(Some(AlignedParagraph { members, indices }))
+    }
+}
+
+impl TextLayoutEngine {
+    /// 줄이 낮아서 글자의 위나 아래가 기준선을 넘어 줄어드는지 여부입니다. Parley는 크기가 없는 상자가 있는 줄을
+    /// 기준선보다 줄이지 않습니다.
+    fn is_tighter_than_text(&mut self, style: &InlineRunStyle) -> bool {
+        let font = self.first_font_metrics(style);
+        font.filter(|_| !style.line_height_is_normal)
+            .is_some_and(|font| {
+                let extent = Extent::of_font(&font).with_leading(style.line_height);
+                extent.ascent < 0.0 || extent.descent < 0.0
+            })
     }
 }
 

@@ -997,7 +997,9 @@ impl Cover {
             self.colors.len() - 1
         });
         for (x, sign) in [(from, 1.0), (to, -1.0)] {
-            let (pixel, part) = (x.floor(), x.fract());
+            // 글의 배경은 문단의 왼쪽이나 위로 나가면 자리가 음수이다.
+            let pixel = x.floor();
+            let part = x - pixel;
             self.changes
                 .push((pixel as i32, index, sign * (1.0 - part)));
             if part > 0.0 {

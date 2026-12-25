@@ -43,24 +43,19 @@ fn restocked_card_becomes_opaque_without_moving() {
     super::box_baselines::compare_states(html, &changed, scene, measured, &[0, 4, 5, 8, 9]);
 }
 
-/// 인라인 요소와 여덟 단계보다 깊은 묶음은 요소와 속성을 밝혀 거부한다.
+/// 여덟 단계보다 깊은 묶음은 요소와 속성을 밝혀 거부한다. 인라인 요소도 한 단계로 센다.
 #[test]
 fn unsupported_opacity_is_reported() {
     let failure = |body: &str| {
         let layout = super::render(&format!("<!doctype html><html><body>{body}</body></html>"));
         layout.error.and_then(|error| error.property)
     };
-    let inline = |opacity: &str| {
-        failure(&format!(
-            r#"<p>글 <span style="opacity:{opacity}">흐린 글</span></p>"#
-        ))
+    let nested = |name: &str, depth: usize| {
+        let open = format!(r#"<{name} style="opacity:.9">"#).repeat(depth);
+        failure(&format!("{open}글{}", format!("</{name}>").repeat(depth)))
     };
-    assert_eq!(inline("1"), None);
-    assert_eq!(inline(".5").as_deref(), Some("opacity: 0.5"));
-    let nested = |depth: usize| {
-        let open = r#"<div style="opacity:.9">"#.repeat(depth);
-        failure(&format!("{open}글{}", "</div>".repeat(depth)))
-    };
-    assert_eq!(nested(8), None);
-    assert_eq!(nested(9).as_deref(), Some("opacity"));
+    for name in ["div", "span"] {
+        assert_eq!(nested(name, 8), None);
+        assert_eq!(nested(name, 9).as_deref(), Some("opacity"));
+    }
 }

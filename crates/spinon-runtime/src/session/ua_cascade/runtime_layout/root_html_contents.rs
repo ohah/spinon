@@ -8,16 +8,22 @@ use spinon_style_to_render::{RootHtmlOverflowClips, RootHtmlPaintStep, root_html
 
 use super::{RuntimeLayoutFailure, layout_failure};
 
-/// 문단을 가리키는 노드와 그 문단에서 한 번에 그리는 부분입니다. 글 사이에 상자가 없는 문단은 0이고, 있으면
-/// 앞에 놓인 상자의 개수에 1을 더합니다. 상자가 문단의 첫 노드이면 두 문단을 같은 노드가 가리킵니다.
-pub(super) type TextPart = (NodeId, usize);
+/// 한 번에 그리는 글자입니다. 번호는 문단에서 앞에 놓인 상자의 개수입니다.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum TextPart {
+    /// 나누지 않는 문단. 글자가 놓인 요소이거나, 블록과 섞인 글자의 첫 노드가 가리킨다.
+    Whole(NodeId),
+    /// 상자나 층이 있어서 나눠 그리는 문단. 상자가 문단의 첫 노드이면 상자 안의 문단도 같은 노드가 가리킨다.
+    Split(NodeId, usize),
+    /// 층을 이룬 인라인 요소의 글자
+    Layer(NodeId, usize),
+}
 
 /// 장면에 넣을 글자와, 그리지 않을 상자입니다.
 #[derive(Default)]
 pub(super) struct Contents {
     /// 목록 항목의 표시. 항목의 내용보다 먼저 그린다.
     pub(super) markers: BTreeMap<NodeId, RuntimeRenderText>,
-    /// 키에서 노드는 글자가 놓인 요소이거나, 블록과 섞인 글자의 첫 노드이다.
     pub(super) texts: BTreeMap<TextPart, RuntimeRenderText>,
     /// 줄을 줄이면서 숨긴 상자. 안에 든 상자와 글도 그리지 않고 입력도 받지 않는다. 따로 그리는 층은 남는다.
     pub(super) hidden_boxes: BTreeSet<NodeId>,
@@ -40,12 +46,14 @@ pub(super) fn attach(
         mut texts,
         hidden_boxes,
     } = contents;
-    // 글은 자신을 담은 상자의 범위에 잘리므로 상자와 함께 숨는다.
-    let scene = if hidden_boxes.is_empty() {
-        scene
-    } else {
-        let hidden = hidden_nodes(snapshot, root, &layers(output), &hidden_boxes);
-        scene.with_hidden_nodes(|node| hidden.contains(node))
+    // 글은 자신을 담은 상자의 범위에 잘리므로 상자와 함께 숨는다. 층을 이룬 인라인 요소의 글은 남는다.
+    let hidden = match hidden_boxes.is_empty() {
+        true => BTreeSet::new(),
+        false => hidden_nodes(snapshot, root, &layers(output), &hidden_boxes),
+    };
+    let scene = match hidden.is_empty() {
+        true => scene,
+        false => scene.with_hidden_nodes(|node| hidden.contains(node)),
     };
     let steps =
         root_html_paint_steps(snapshot, root, output).map_err(|e| failure(e.to_string()))?;
@@ -81,7 +89,7 @@ pub(super) fn attach(
                 if let Some(&index) = images.get(&node) {
                     commands.push(RuntimePaintCommand::DrawImage { index });
                 }
-                for text in [markers.remove(&node), texts.remove(&(node, 0))]
+                for text in [markers.remove(&node), texts.remove(&TextPart::Whole(node))]
                     .into_iter()
                     .flatten()
                 {
@@ -91,8 +99,21 @@ pub(super) fn attach(
                     ordered.push(text);
                 }
             }
-            RootHtmlPaintStep::TextPart { paragraph, part } => {
-                if let Some(text) = texts.remove(&(paragraph, part + 1)) {
+            RootHtmlPaintStep::TextPart {
+                paragraph: node,
+                part,
+            }
+            | RootHtmlPaintStep::LayerText { layer: node, part } => {
+                let part = match step {
+                    RootHtmlPaintStep::LayerText { .. } => TextPart::Layer(node, part),
+                    _ => TextPart::Split(node, part),
+                };
+                if let Some(text) = texts.remove(&part) {
+                    let outlives = matches!(part, TextPart::Layer(..) if !hidden.contains(&node));
+                    let text = match outlives && hidden.contains(&text.node_id()) {
+                        true => text.outliving_owner(),
+                        false => text,
+                    };
                     commands.push(RuntimePaintCommand::DrawText {
                         index: ordered.len(),
                     });
@@ -114,7 +135,9 @@ pub(super) fn attach(
             RootHtmlPaintStep::EndGroup => commands.push(RuntimePaintCommand::EndGroup),
         }
     }
-    let paragraphs = texts.keys().map(|(node, _)| node);
+    let paragraphs = texts.keys().map(|part| match part {
+        TextPart::Whole(node) | TextPart::Split(node, _) | TextPart::Layer(node, _) => node,
+    });
     if let Some(node) = markers.keys().chain(paragraphs).next() {
         return Err(layout_failure(
             "root_html_text_paint_step_missing",
@@ -125,7 +148,8 @@ pub(super) fn attach(
     let scene = scene
         .with_texts_and_paint_commands(ordered, commands)
         .map_err(|e| failure(e.to_string()))?;
-    for text in scene.texts() {
+    let texts = scene.texts().iter().filter(|text| !text.outlives_owner());
+    for text in texts {
         let owner = text.node_id();
         let clip = scene.boxes()[boxes[&owner]].clip_css_px();
         if text.clip_css_px() != clip.intersect(clips.contents(owner)) {

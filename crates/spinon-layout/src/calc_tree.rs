@@ -37,6 +37,7 @@ mod flex_text;
 mod grid;
 mod grid_baseline;
 mod inline_boxes;
+mod inline_relative;
 #[path = "calc_tree/intrinsic_measurements.rs"]
 mod intrinsic_measurements;
 #[path = "calc_tree/out_of_flow.rs"]
@@ -162,6 +163,8 @@ pub(super) struct CalcLayoutTree {
     inline_buttons: HashSet<TaffyNodeId>,
     /// 블록마다, 그 안의 글 사이에서 흐름을 벗어난 상자입니다. 기본 HTML에서만 씁니다.
     anchored_boxes: HashMap<TaffyNodeId, Vec<out_of_flow::AnchoredBox>>,
+    /// 문단마다 `position:relative`로 옮긴 인라인 요소입니다. 기본 HTML에서만 씁니다.
+    moved_inlines: HashMap<TaffyNodeId, inline_relative::MovedInlines>,
     /// 절대 위치 상자의 기준 상자를 Taffy가 찾습니다.
     native_positions: bool,
     text_layouts: RefCell<HashMap<TaffyNodeId, BTreeMap<u32, TextLayoutSnapshot>>>,
@@ -252,8 +255,10 @@ impl CalcLayoutTree {
         for (&owner, text_input) in &input.text_paragraphs {
             let paragraphs = match text_input {
                 // 블록의 내용 정렬은 자식을 옮긴다. 글자만 있으면 옮길 문단을 자식으로 둔다.
+                // 인라인 요소를 옮긴 거리의 백분율은 블록의 안쪽 크기에서 구하므로 이때도 자식으로 둔다.
                 TextParagraphInput::Paragraph(paragraph)
-                    if aligns_block_content(&input.nodes[index[&owner]].style) =>
+                    if aligns_block_content(&input.nodes[index[&owner]].style)
+                        || inline_relative::has_moved(input, paragraph) =>
                 {
                     vec![(0, paragraph)]
                 }
@@ -500,6 +505,7 @@ impl CalcLayoutTree {
             None
         };
 
+        let moved_inlines = inline_relative::collect(input, &text_paragraphs, &calc_handles)?;
         let mut tree = Self {
             nodes,
             grid_lines: grid_baseline::GridLines::default(),
@@ -516,6 +522,7 @@ impl CalcLayoutTree {
             box_paragraphs,
             inline_buttons,
             anchored_boxes,
+            moved_inlines,
             native_positions,
             text_layouts: RefCell::new(HashMap::new()),
             text_intrinsic_layouts,
@@ -892,6 +899,10 @@ impl CalcLayoutTree {
             // 높이가 0인 이미지도 빈 블록이 아니므로 위아래 여백을 합치지 않는다.
             output.margins_can_collapse_through = false;
         }
+        if output.margins_can_collapse_through && self.has_lines(node_id) {
+            // `line-height:0`인 줄도 마찬가지이다.
+            output.margins_can_collapse_through = false;
+        }
 
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         if let Some(spinon_node) = self.node(node_id).spinon_node
@@ -929,6 +940,11 @@ impl CalcLayoutTree {
             }
             self.grid_lines.measured(node_id, output.baselines);
             self.record_relative(node_id, inputs.parent_size);
+            if self.child_count(node_id) == 0 {
+                let width = Some(output.size.width);
+                let height = inputs.parent_size.height;
+                self.move_inlines(node_id, Size { width, height });
+            }
             if !self.box_paragraphs.is_empty() {
                 self.record_line_y(node_id, output);
             }

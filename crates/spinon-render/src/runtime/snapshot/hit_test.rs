@@ -65,13 +65,17 @@ impl RuntimeRenderSnapshot {
                     let query = on_screen.scrolled(place.scroll_px());
                     let mut areas = text.hit_areas_css_px();
                     let mut blanks = text.blank_areas_css_px();
-                    let is_inside = (areas.any(|area| query.covers_text(area, clip))
+                    let is_on_text = areas.any(|area| query.covers_text(area, clip));
+                    let is_inside = (is_on_text
                         || blanks.any(|area| query.covers_blank(&area, clip)))
                         && is_unmasked(place, text.rounded_clip(), &query)
                         && is_in_ports(place);
                     let owner = is_inside
                         .then(|| self.boxes.iter().find(|b| b.node_id() == text.node_id()));
-                    ((below, sequence), owner.flatten())
+                    let owner = owner.flatten();
+                    let is_behind = text.has_blanks_behind() && !is_on_text;
+                    let behind = owner.filter(|_| is_behind).map(|b| (b.hit_test_order(), 0));
+                    (behind.unwrap_or((below, sequence)), owner)
                 }
                 // 아우트라인은 입력을 받지 않는다.
                 RuntimePaintCommand::DrawOutline { .. }

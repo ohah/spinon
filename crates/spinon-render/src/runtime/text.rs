@@ -154,6 +154,8 @@ pub struct RuntimeRenderText {
     base_clip_css_px: CssClip,
     clip_css_px: CssClip,
     rounded_clip: Option<u32>,
+    /// 글을 담은 상자를 숨겨도 남는지 여부
+    outlives_owner: bool,
     glyphs: Arc<[RuntimeGlyphBitmap]>,
     rects: Arc<[RuntimeTextRect]>,
     backgrounds: Arc<[RuntimeTextBackground]>,
@@ -161,6 +163,8 @@ pub struct RuntimeRenderText {
     hit_areas: Arc<[CssRect]>,
     /// origin을 기준으로 한, 글자가 없는 줄의 빈 곳
     blank_areas: Arc<[RuntimeBlankArea]>,
+    /// 줄의 빈 곳이 글이 아니라 글을 담은 상자의 차례에 입력을 받는지 여부
+    has_blanks_behind: bool,
     /// 1픽셀 미만으로 옮긴 자리에 맞춰 그려 둔 글
     elsewhere: Arc<Vec<(RuntimeSubpixel, Self)>>,
 }
@@ -270,11 +274,13 @@ impl RuntimeRenderText {
             base_clip_css_px: clip_css_px,
             clip_css_px,
             rounded_clip: None,
+            outlives_owner: false,
             glyphs: glyphs.into(),
             rects: Arc::from([]),
             backgrounds: Arc::from([]),
             hit_areas: Arc::from([]),
             blank_areas: Arc::from([]),
+            has_blanks_behind: false,
             elsewhere: Arc::default(),
         })
     }
@@ -321,6 +327,16 @@ impl RuntimeRenderText {
         self.rounded_clip
     }
 
+    /// 글을 담은 상자를 숨겨도 글은 그립니다. 상자와 따로 그리는 층의 글에 씁니다.
+    pub const fn outliving_owner(mut self) -> Self {
+        self.outlives_owner = true;
+        self
+    }
+
+    pub const fn outlives_owner(&self) -> bool {
+        self.outlives_owner
+    }
+
     pub(super) fn apply_scroll_transform(
         &mut self,
         scroll_x_css_px: f32,
@@ -334,7 +350,11 @@ impl RuntimeRenderText {
         }
         self.origin_x_css_px = origin_x_css_px;
         self.origin_y_css_px = origin_y_css_px;
-        self.clip_css_px = self.base_clip_css_px.intersect(owner_clip_css_px);
+        // 상자를 자르는 범위는 글을 자르는 범위에도 들어 있다.
+        self.clip_css_px = match self.outlives_owner {
+            true => self.base_clip_css_px,
+            false => self.base_clip_css_px.intersect(owner_clip_css_px),
+        };
         Ok(())
     }
 
@@ -406,6 +426,17 @@ impl RuntimeRenderText {
     pub fn with_blank_areas(mut self, areas: Vec<RuntimeBlankArea>) -> Self {
         self.blank_areas = areas.into();
         self
+    }
+
+    /// 줄의 빈 곳은 글을 담은 상자의 차례에 입력을 받게 합니다. 상자가 쌓임 맥락을 만들면 그 안에서 음수 층이 빈 곳
+    /// 위에 있습니다.
+    pub const fn with_blanks_behind(mut self, is_behind: bool) -> Self {
+        self.has_blanks_behind = is_behind;
+        self
+    }
+
+    pub(super) const fn has_blanks_behind(&self) -> bool {
+        self.has_blanks_behind
     }
 
     /// `rest`만큼 옮긴 자리에 맞춰 그린 글을 넣어 둡니다.

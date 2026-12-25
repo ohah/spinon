@@ -20,6 +20,11 @@ pub(super) struct HitAreas {
 }
 
 impl HitAreas {
+    /// 줄의 빈 곳은 문단의 나머지에만 남깁니다. 따로 그리는 층은 글자와 요소만 입력을 받습니다.
+    pub(super) fn remove_blanks(&mut self) {
+        self.blanks.clear();
+    }
+
     /// 상자를 `part`개 지난 뒤의 영역입니다.
     pub(super) fn of(&self, part: usize) -> (Vec<CssRect>, Vec<RuntimeBlankArea>) {
         fn here<T: Copy>(areas: &[(usize, T)], part: usize) -> Vec<T> {

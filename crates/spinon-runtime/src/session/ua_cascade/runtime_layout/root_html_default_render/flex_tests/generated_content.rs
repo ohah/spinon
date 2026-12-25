@@ -85,9 +85,9 @@ fn unsupported_boxes_name_their_element() {
         ),
         ("content:'x';float:left", computed, "::before float: left"),
         (
-            "content:'x';position:relative",
+            "content:'x';position:sticky",
             drawn,
-            "::before position: relative",
+            "::before position: sticky",
         ),
         (
             "content:'x';display:table",

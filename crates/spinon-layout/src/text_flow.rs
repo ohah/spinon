@@ -17,6 +17,21 @@ pub(crate) enum TextParagraphInput {
 }
 
 impl TextParagraphInput {
+    /// 글이 든 문단입니다.
+    pub(crate) fn paragraphs(&self) -> impl Iterator<Item = &ParagraphInput> {
+        let (paragraph, items) = match self {
+            Self::Paragraph(paragraph) | Self::AnonymousGridText { paragraph, .. } => {
+                (Some(paragraph), &[][..])
+            }
+            Self::Flow(flow) => (None, flow.items.as_slice()),
+        };
+        let flow = items.iter().filter_map(|item| match item {
+            TextFlowItem::Paragraph(paragraph) => Some(paragraph),
+            TextFlowItem::Block(_) | TextFlowItem::OutOfFlow(_) => None,
+        });
+        paragraph.into_iter().chain(flow)
+    }
+
     /// 글 사이에 놓은 상자입니다.
     pub(crate) fn boxes(&self) -> impl Iterator<Item = NodeId> + '_ {
         let items = match self {

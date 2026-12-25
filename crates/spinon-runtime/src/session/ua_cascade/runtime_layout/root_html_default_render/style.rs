@@ -211,7 +211,7 @@ fn line_height(style: &ComputedElementStyle) -> Result<(f32, bool), RuntimeLayou
         return Ok((0.0, true));
     }
     let line_height = parse_css_px(value)
-        .filter(|line_height| line_height.is_finite() && *line_height > 0.0)
+        .filter(|line_height| line_height.is_finite() && *line_height >= 0.0)
         .ok_or_else(|| unsupported_style(style.node_id, "line-height", value))?;
     Ok((line_height, false))
 }

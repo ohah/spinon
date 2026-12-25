@@ -31,11 +31,13 @@ struct Area {
 }
 
 impl Areas {
-    /// `origin`은 문단의 왼쪽 위입니다.
+    /// 문단에서 한 번에 그리는 부분의 영역을 모읍니다. `layer`가 있으면 그 층이고, `layout`에는 그 층의 인라인 상자만
+    /// 있습니다. `origin`은 옮긴 거리를 더한 문단의 왼쪽 위입니다.
     pub(super) fn collect(
         &mut self,
         container: NodeId,
         layout: &TextLayoutSnapshot,
+        layer: Option<NodeId>,
         origin: [f32; 2],
         outlined: &BTreeSet<NodeId>,
         frames: &BTreeMap<NodeId, LayoutFrame>,
@@ -49,12 +51,24 @@ impl Areas {
             area.rects.push(rect);
             Ok::<_, RuntimeLayoutFailure>(())
         };
+        // 바깥 요소의 선은 층을 이룬 안쪽 요소까지 두른다.
+        let mut ancestors = layout.sources.iter().map(|source| &source.inline_ancestors);
+        let around = ancestors.find_map(|ancestors| {
+            let index = ancestors.iter().position(|node| Some(*node) == layer)?;
+            Some(&ancestors[..index])
+        });
         for item in &layout.inline_boxes {
-            if outlined.contains(&item.node) {
+            let outer = around.filter(|_| Some(item.node) == layer);
+            let nodes = outer.unwrap_or_default().iter().chain([&item.node]);
+            for node in nodes.filter(|node| outlined.contains(node)) {
                 let rect = item.rect;
                 let (x, y) = (origin[0] + rect.x, origin[1] + rect.y);
-                add(item.node, [x, y, rect.width, rect.height])?;
+                add(*node, [x, y, rect.width, rect.height])?;
             }
+        }
+        if layer.is_some() {
+            // 글 사이의 상자는 문단의 나머지와 함께 모두 셌다.
+            return Ok(());
         }
         for placed in &layout.placed_boxes {
             let mut sources = layout.sources.iter();

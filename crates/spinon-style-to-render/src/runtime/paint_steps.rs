@@ -7,12 +7,15 @@ use spinon_render::RuntimeSrgbColor;
 use spinon_style::{ComputedElementStyle, ComputedStyleProfile};
 use spinon_style_to_layout::StyleLayoutOutput;
 
+mod inline_layers;
 mod layers;
 mod outlines;
 mod split;
+pub use inline_layers::InlineLayers;
 use layers::Layers;
+pub use layers::{forms_context, is_inline_layer};
 use outlines::InlineOutlines;
-use split::{SplitParagraphs, is_atomic};
+use split::{Piece, SplitParagraphs, is_atomic};
 
 /// 기본 HTML 화면에서 한 번에 그리는 부분입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -24,6 +27,11 @@ pub enum RootHtmlPaintStep {
     /// 글 사이에 상자가 있는 문단에서 상자 `part`개 뒤에 놓인 글자입니다. 문단은 첫 노드가 가리킵니다.
     TextPart {
         paragraph: NodeId,
+        part: usize,
+    },
+    /// 층을 이룬 인라인 요소의 글자와 배경에서, 문단의 상자 `part`개 뒤에 놓인 부분입니다.
+    LayerText {
+        layer: NodeId,
         part: usize,
     },
     /// 요소를 두르는 아우트라인. 흐름을 따라 놓인 요소의 선은 글자와 이미지를 모두 그린 다음에 그립니다.
@@ -70,6 +78,7 @@ pub fn root_html_paint_steps(
 enum Pending {
     Content(NodeId),
     TextPart(NodeId, usize),
+    LayerText(NodeId, usize),
     Outline(NodeId),
     /// 자손의 배경과 내용을 다른 상자와 섞지 않는 항목. Flex와 Grid의 항목이거나 글 사이의 상자, 층이다.
     Item(HostNodeHandle),
@@ -106,6 +115,10 @@ pub(super) fn from_styles(
                 steps.push(RootHtmlPaintStep::TextPart { paragraph, part });
                 continue;
             }
+            Pending::LayerText(layer, part) => {
+                steps.push(RootHtmlPaintStep::LayerText { layer, part });
+                continue;
+            }
             Pending::Outline(node) => {
                 steps.push(RootHtmlPaintStep::Outline(node));
                 continue;
@@ -136,7 +149,9 @@ pub(super) fn from_styles(
             }
             Pending::Flow(item) => item,
         };
-        let mut contents = Vec::new();
+        let mut contents = pieces(split.layer(item.id()), &layers, |part| {
+            Pending::LayerText(item.id(), part)
+        });
         let mut outlines = Vec::new();
         let mut flow = vec![Visit::Enter(item)];
         while let Some(visit) = flow.pop() {
@@ -149,15 +164,15 @@ pub(super) fn from_styles(
             };
             let id = handle.id();
             if handle != item
-                && let Some(boxes) = split.starting_at(id)
+                && let Some(paragraph) = split.starting_at(id)
             {
-                contents.push(Pending::TextPart(id, 0));
-                for (index, &handle) in boxes.iter().enumerate() {
-                    if !layers.contains(handle.id()) {
-                        contents.push(Pending::Item(handle));
-                    }
-                    contents.push(Pending::TextPart(id, index + 1));
-                }
+                let first = paragraph.first;
+                let block = paragraph.block;
+                let block = block.filter(|block| text_blocks.contains_key(block));
+                steps.extend(block.map(RootHtmlPaintStep::Box));
+                contents.extend(pieces(&paragraph.pieces, &layers, |part| {
+                    Pending::TextPart(first, part)
+                }));
             }
             if handle != item && (layers.contains(id) || is_atomic(id, styles)) {
                 continue;
@@ -178,7 +193,8 @@ pub(super) fn from_styles(
             }
             // 줄바꿈은 텍스트처럼 이름 없는 상자를 대표할 수 있다.
             if is_text {
-                if handle != item && text_blocks.contains_key(&id) {
+                let is_block = text_blocks.contains_key(&id) && !split.is_block_in_layer(id);
+                if handle != item && is_block {
                     steps.push(RootHtmlPaintStep::Box(id));
                 }
                 contents.push(Pending::Content(id));
@@ -205,6 +221,15 @@ pub(super) fn from_styles(
         pending.extend(contents.into_iter().rev());
     }
     Ok(steps)
+}
+
+/// 문단의 조각을 그릴 차례로 바꿉니다. 층을 이룬 상자는 뺍니다.
+fn pieces(pieces: &[Piece], layers: &Layers, text: impl Fn(usize) -> Pending) -> Vec<Pending> {
+    let pieces = pieces.iter().filter_map(move |piece| match *piece {
+        Piece::Text(part) => Some(text(part)),
+        Piece::Box(handle) => (!layers.contains(handle.id())).then_some(Pending::Item(handle)),
+    });
+    pieces.collect()
 }
 
 /// 흐름을 따라 놓인 자손을 차례로 찾는 단계입니다.

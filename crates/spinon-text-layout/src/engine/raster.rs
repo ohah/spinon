@@ -49,6 +49,17 @@ impl TextLayoutEngine {
         layout: &TextLayoutSnapshot,
         device_scale_factor: f32,
     ) -> Result<TextGlyphRasterSnapshot, TextLayoutError> {
+        self.rasterize_some_glyphs(layout, device_scale_factor, |_| true)
+    }
+
+    /// `rasterize_glyphs`와 같지만 `is_drawn`이 고른 글자의 그림만 만듭니다. `is_drawn`은 `runs`의 번호와 그 안의
+    /// 번호를 받습니다. 나머지 글자에는 그림이 없습니다.
+    pub fn rasterize_some_glyphs(
+        &self,
+        layout: &TextLayoutSnapshot,
+        device_scale_factor: f32,
+        is_drawn: impl Fn((usize, usize)) -> bool,
+    ) -> Result<TextGlyphRasterSnapshot, TextLayoutError> {
         self.check_snapshot(layout, device_scale_factor)?;
 
         let glyph_count = layout
@@ -127,7 +138,9 @@ impl TextLayoutEngine {
                         Angle::ZERO,
                     )));
                 }
-                let bitmap = match renderer.render(&mut scaler, glyph_id) {
+                let is_drawn = is_drawn((run_index, glyph_index));
+                let image = is_drawn.then(|| renderer.render(&mut scaler, glyph_id));
+                let bitmap = match image.flatten() {
                     Some(image) => checked_bitmap(image, layout.paragraph, glyph.id)?,
                     None => None,
                 };

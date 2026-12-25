@@ -4,10 +4,13 @@ use spinon_core::NodeId;
 use spinon_layout::{LayoutOutput, TextLayoutSnapshot};
 use spinon_style::ComputedElementStyle;
 
-/// 문단마다 아우트라인이 있는 인라인 요소를 그리는 순서입니다.
+use super::{InlineLayers, is_inline_layer};
+
+/// 아우트라인이 있는 인라인 요소를 그리는 순서입니다. 한꺼번에 그리는 요소끼리 묶습니다.
 pub(super) struct InlineOutlines {
-    paragraphs: Vec<Vec<NodeId>>,
-    /// 요소가 놓인 문단의 번호
+    /// 문단마다, 그리고 문단에서 층을 이룬 요소마다 하나씩 놓은 묶음
+    groups: Vec<Vec<NodeId>>,
+    /// 요소가 든 묶음의 번호
     places: BTreeMap<NodeId, usize>,
 }
 
@@ -22,22 +25,30 @@ impl InlineOutlines {
         };
         let flows = layout.text_flow_layouts.values().flatten();
         let flows = flows.map(|segment| &segment.snapshot);
-        let mut paragraphs = Vec::new();
+        let is_layer = |node| {
+            let style = styles.get(&node);
+            style.is_some_and(|style| is_inline_layer(style))
+        };
+        let mut groups = Vec::new();
         let mut places = BTreeMap::new();
         for text in layout.text_layouts.values().chain(flows) {
-            let order = paint_order(&text.layout, is_outlined);
-            if !order.is_empty() {
-                places.extend(order.iter().map(|node| (*node, paragraphs.len())));
-                paragraphs.push(order);
+            let inline_layers = InlineLayers::collect(text, is_layer);
+            for layer in std::iter::once(None).chain(inline_layers.iter().map(Some)) {
+                let is_here = |node: &NodeId| is_outlined(node) && inline_layers.of(*node) == layer;
+                let order = paint_order(&text.layout, is_here);
+                if !order.is_empty() {
+                    places.extend(order.iter().map(|node| (*node, groups.len())));
+                    groups.push(order);
+                }
             }
         }
-        Self { paragraphs, places }
+        Self { groups, places }
     }
 
-    /// 안쪽 요소부터 놓은 순서에 요소를 더합니다. 인라인 요소는 같은 문단의 요소를 한꺼번에 더합니다.
+    /// 안쪽 요소부터 놓은 순서에 요소를 더합니다. 인라인 요소는 같은 묶음의 요소를 한꺼번에 더합니다.
     pub(super) fn add(&mut self, order: &mut Vec<NodeId>, node: NodeId) {
         match self.places.get(&node) {
-            Some(&place) => order.append(&mut self.paragraphs[place]),
+            Some(&place) => order.append(&mut self.groups[place]),
             None => order.push(node),
         }
     }

@@ -100,7 +100,7 @@ pub(super) fn scroll_extents(
                 whole = with_texts(node, area, layout)?;
             } else {
                 let text = layout.text_layouts.get(&node);
-                whole = with_text(text, [frame.x, frame.y], area);
+                whole = with_text(text, [frame.x, frame.y], area, layout);
             }
             let index = items.len();
             items.push(Item {
@@ -327,7 +327,7 @@ impl ScrolledArea {
             )
         });
         for (text, [x, y], block) in own.chain(segments) {
-            for [left, top, right, bottom] in text_areas(text) {
+            for [left, top, right, bottom] in text_areas(text, &layout.inline_offsets) {
                 result.add([x + left, y + top, x + right, y + bottom]);
             }
             if let Some(block) = block {
@@ -434,36 +434,47 @@ fn with_texts(node: NodeId, area: Area, layout: &LayoutOutput) -> Result<Area, S
             x + edges.border.left + edges.padding.left,
             y + edges.border.top + edges.padding.top,
         ];
-        area = with_text(Some(text), origin, area);
+        area = with_text(Some(text), origin, area, layout);
     }
     for segment in layout.text_flow_layouts.get(&node).into_iter().flatten() {
         let origin = [x + segment.frame.x, y + segment.frame.y];
-        area = with_text(Some(&segment.snapshot), origin, area);
+        area = with_text(Some(&segment.snapshot), origin, area, layout);
     }
     Ok(area)
 }
 
 /// 문단의 줄과 인라인 요소를 합칩니다. 줄은 바깥 여백까지 넣은 내용의 너비만큼 차지합니다.
-fn with_text(text: Option<&LayoutTextSnapshot>, [x, y]: [f32; 2], area: Area) -> Area {
+fn with_text(
+    text: Option<&LayoutTextSnapshot>,
+    [x, y]: [f32; 2],
+    area: Area,
+    layout: &LayoutOutput,
+) -> Area {
     let Some(text) = text else {
         return area;
     };
-    text_areas(text).fold(area, |area, [left, top, right, bottom]| {
+    text_areas(text, &layout.inline_offsets).fold(area, |area, [left, top, right, bottom]| {
         joined(area, [x + left, y + top, x + right, y + bottom])
     })
 }
 
 /// 문단의 줄과 인라인 요소가 차지한 자리입니다. 너비나 높이가 없는 것은 뺍니다.
-fn text_areas(text: &LayoutTextSnapshot) -> impl Iterator<Item = Area> + '_ {
+/// 옮긴 인라인 요소는 줄에 원래 있던 자리와 옮긴 자리를 모두 셉니다.
+fn text_areas<'a>(
+    text: &'a LayoutTextSnapshot,
+    offsets: &'a BTreeMap<NodeId, [f32; 2]>,
+) -> impl Iterator<Item = Area> + 'a {
     let layout = &text.layout;
     let lines = layout.lines.iter().map(|line| {
         let right = line.visible_x + line.visible_width;
         let bottom = line.line_top + line.line_height;
         [line.visible_x, line.line_top, right, bottom]
     });
-    let boxes = layout.inline_boxes.iter().map(|item| {
+    let boxes = layout.inline_boxes.iter().map(move |item| {
         let rect = item.rect;
-        [rect.x, rect.y, rect.x + rect.width, rect.y + rect.height]
+        let [x, y] = offsets.get(&item.node).copied().unwrap_or_default();
+        let [left, top] = [rect.x + x, rect.y + y];
+        [left, top, left + rect.width, top + rect.height]
     });
     let visible = lines.chain(boxes);
     visible.filter(|area| area[0] < area[2] && area[1] < area[3])

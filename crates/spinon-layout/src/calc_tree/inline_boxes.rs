@@ -2,13 +2,15 @@
 //!
 //! 상자의 크기는 Taffy가 정하고 줄은 글 배치 엔진이 나눕니다. 상자는 문단에서 한 글자처럼 다룹니다.
 
+use std::collections::BTreeMap;
+
 use spinon_core::NodeId;
-use spinon_text_layout::{ParagraphBoxSize, ParagraphInput, TextLayoutSnapshot};
+use spinon_text_layout::{ParagraphBoxSize, ParagraphInput, TextDirection, TextLayoutSnapshot};
 use taffy::{
     AvailableSpace, Baselines, CoreStyle, Dimension, Display, Layout,
     LayoutInput as TaffyLayoutInput, LayoutOutput as TaffyLayoutOutput, LayoutPartialTree, Line,
-    MaybeResolve, NodeId as TaffyNodeId, OofCandidates, Point, Rect, RequestedAxis, ResolveOrZero,
-    RunMode, Size, SizingMode,
+    NodeId as TaffyNodeId, OofCandidates, Point, Rect, RequestedAxis, ResolveOrZero, RunMode, Size,
+    SizingMode,
 };
 
 use super::CalcLayoutTree;
@@ -92,7 +94,12 @@ impl CalcLayoutTree {
             },
         );
         if inputs.run_mode == RunMode::PerformLayout {
-            output.oof_candidates = self.place_boxes(boxes, &text, width, inputs.parent_size)?;
+            let content = Size {
+                width: Some(width),
+                height: inputs.parent_size.height,
+            };
+            self.move_inlines(id, content);
+            output.oof_candidates = self.place_boxes(id, boxes, &text, content)?;
             let mut layouts = self.text_layouts.borrow_mut();
             layouts.entry(id).or_default().insert(width.to_bits(), text);
         }
@@ -320,11 +327,19 @@ impl CalcLayoutTree {
     /// 줄에서 정해진 자리에 상자를 놓고, 이 문단이 기준이 아닌 절대 위치 자손을 모읍니다.
     fn place_boxes(
         &mut self,
+        id: TaffyNodeId,
         boxes: Vec<SizedBox>,
         text: &TextLayoutSnapshot,
-        width: f32,
-        parent: Size<Option<f32>>,
+        content: Size<Option<f32>>,
     ) -> Result<OofCandidates, LayoutError> {
+        let width = content.width;
+        let paragraph = &self.text_paragraphs[&id];
+        let is_rtl = paragraph.style.direction == TextDirection::Rtl;
+        let sources = paragraph.sources.iter();
+        let sources = sources.filter(|source| paragraph.boxes.contains_key(&source.node));
+        let around =
+            sources.filter_map(|source| Some((source.node, *source.inline_ancestors.last()?)));
+        let around: BTreeMap<_, _> = around.collect();
         let mut candidates = OofCandidates::new();
         for (order, mut item) in boxes.into_iter().enumerate() {
             let mut placed = text.placed_boxes.iter();
@@ -332,29 +347,20 @@ impl CalcLayoutTree {
             let placed = placed.ok_or(LayoutError::MissingComputedLayout(item.node))?;
             let resolve = |value, basis| self.resolve_calc_value(value, basis);
             let style = &self.node(item.id).style;
-            let inset = style.inset();
-            let offset =
-                |start: Option<f32>, end: Option<f32>| start.or(end.map(|end| -end)).unwrap_or(0.0);
-            let relative = Point {
-                x: offset(
-                    inset.left.maybe_resolve(Some(width), resolve),
-                    inset.right.maybe_resolve(Some(width), resolve),
-                ),
-                y: offset(
-                    inset.top.maybe_resolve(parent.height, resolve),
-                    inset.bottom.maybe_resolve(parent.height, resolve),
-                ),
-            };
+            // 바깥의 인라인 요소가 옮겨 가면 상자도 함께 간다.
+            let own = self.inline_inset_offset(style.inset(), content, is_rtl);
+            let outer = around.get(&item.node);
+            let outer = outer.map_or(Point::ZERO, |&node| self.inline_offset(id, node));
             let layout = Layout {
                 order: u32::try_from(order).map_err(|_| LayoutError::TooManyNodes)?,
                 location: Point {
-                    x: placed.rect.x + item.margin.left + relative.x,
-                    y: placed.rect.y + item.margin.top + relative.y,
+                    x: placed.rect.x + item.margin.left + own.x + outer.x,
+                    y: placed.rect.y + item.margin.top + own.y + outer.y,
                 },
                 size: item.output.size,
                 scrollbar_size: Size::ZERO,
-                border: style.border().resolve_or_zero(Some(width), resolve),
-                padding: style.padding().resolve_or_zero(Some(width), resolve),
+                border: style.border().resolve_or_zero(width, resolve),
+                padding: style.padding().resolve_or_zero(width, resolve),
                 margin: item.margin,
             };
             if !item.output.oof_candidates.is_empty() {

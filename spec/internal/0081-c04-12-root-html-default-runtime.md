@@ -21,7 +21,7 @@
 
 - visible namespace는 HTML만 허용한다. visible `display:block` element는 기존 Block/paint profile을 사용한다. `display:none` subtree는 layout/paint에서 제외한다. 쓸 수 있는 요소와 기본 스타일은 [요소의 기본 스타일](#요소의-기본-스타일)에서 정한다.
 - block-owned direct text와 nested inline run은 실제 HostDocument source order, UTF-16 source ranges, computed style, Taffy available width, Parley shaping과 glyph raster snapshot을 따른다.
-- computed `font-family`, positive `font-size`, numeric `font-weight`, `font-style: normal|italic|oblique`, `line-height: normal|<positive px>`를 사용한다. `normal` line height는 선택된 font metrics를 사용한다. 글줄은 화면의 배율에 맞춰 [기기의 픽셀](0070-c15-1-inline-text-layout.md#줄이-놓이는-자리)에 놓는다.
+- computed `font-family`, positive `font-size`, numeric `font-weight`, `font-style: normal|italic|oblique`, `line-height: normal|<0 이상의 px>`를 사용한다. `normal` line height는 선택된 font metrics를 사용한다. 글줄은 화면의 배율에 맞춰 [기기의 픽셀](0070-c15-1-inline-text-layout.md#줄이-놓이는-자리)에 놓는다.
 - paragraph flow subset은 [`white-space`·`word-break`·`overflow-wrap`](#줄바꿈), `direction: ltr|rtl`, `line-break:auto`, [`text-align`](#글자-정렬), [`text-transform`](#줄임-속성과-초기값), `writing-mode:horizontal-tb`, [`letter-spacing`·`word-spacing`·`text-indent`](#글자-간격과-들여쓰기)다.
 - text color는 gamut mapping 후 encoded 8-bit sRGB에 정확히 놓여야 한다. display, text style/color, layout frame, font lookup, glyph raster, source mapping 또는 revision 검증이 실패하면 부분 render scene을 게시하지 않는다.
 
@@ -125,7 +125,7 @@ walk(step);</code></pre>
 
 - 새 쌓임 맥락을 만든다. `position`이 없어도 `z-index: 0`인 층으로 그린다. `0`이어도 입력을 받는다.
 - `html`의 불투명도는 페이지로 번진 배경까지, `body`의 불투명도는 자신의 상자와 내용까지 적용한다.
-- 인라인 요소와, 여덟 단계보다 깊게 겹친 묶음은 거부한다.
+- 여덟 단계보다 깊게 겹친 묶음은 거부한다. 인라인 요소에 쓰는 방법은 [따로 정한다](#줄-안의-요소-옮기기).
 
 [묶음을 섞은 문서 240가지](evidence/root-html-opacity/README.md)의 픽셀과 입력을 Chrome과 비교했다.
 
@@ -142,7 +142,7 @@ walk(step);</code></pre>
 ```
 
 - 마주 보는 두 위치를 정하고 크기를 `auto`로 두면 그 사이를 채운다. 하나만 정하면 내용만큼 줄어든다. `margin:auto`로 가운데에 놓을 수 있다.
-- 위치를 정하지 않으면 원래 있던 자리에 놓는다. 원래 인라인이던 요소는 앞 글자의 바로 뒤에, 블록이던 요소는 그 줄의 아래에 놓는다. 앞뒤의 글은 이어진다.
+- 위치를 정하지 않으면 원래 있던 자리에 놓는다. 원래 인라인이던 요소는 앞 글자의 바로 뒤에, 블록이던 요소는 그 줄의 아래에 놓는다. 블록이던 요소가 줄의 맨 앞에 있으면 줄의 위쪽 끝에 놓는다. 앞뒤의 글은 이어진다.
 - 백분율은 기준 상자의 안쪽 여백 상자에서 계산한다. 높이를 내용으로 정한 기준 상자도 된다.
 - `overflow:hidden`은 기준 상자이거나 그 조상일 때만 자른다. `fixed`는 잘리지 않는다.
 - `fixed`는 `z-index`가 없어도 자손의 층을 자기 안에 가둔다. Flex와 Grid에 직접 넣은 절대 위치 요소는 `order`를 0으로 보고 쌓는다.
@@ -164,9 +164,28 @@ walk(step);</code></pre>
 - `z-index`는 `position`을 정한 요소와 Flex, Grid의 항목에 적용한다. 다른 요소에서는 받고 무시한다. 정수이면 자손의 층을 자기 안에 가두고, `auto`이면 가두지 않는다.
 - 음수 층은 부모의 배경 위, 흐름을 따라 놓인 상자의 아래에 그린다. 값이 같으면 문서에서 뒤에 있는 요소가 위에 있다. 입력도 위에 그린 요소가 받는다.
 - 부모의 높이가 정해지지 않으면 백분율로 쓴 `top`과 `bottom`은 `auto`와 같다.
-- 인라인 요소의 `relative`는 거부한다. 상자를 만들지 않는 `display:none` 요소에서는 받고 무시한다.
+- 쌓임 맥락을 만든 상자에 바로 놓인 글에서는, 줄의 빈 곳보다 음수 층이 먼저 입력을 받는다.
+- 인라인 요소는 [줄 안에서 옮긴다](#줄-안의-요소-옮기기). 상자를 만들지 않는 `display:none` 요소에서는 받고 무시한다.
 
 [겹친 상자 274가지의 픽셀과 점 328,800개의 입력](evidence/root-html-position/README.md)을 Chrome과 비교했다.
+
+### 줄 안의 요소 옮기기
+
+인라인 요소에도 `position:relative`와 `opacity`를 쓴다. 제목 옆의 표시를 조금 올리거나, 문장에서 품절된 이름만 흐리게 할 때 쓴다. 널리 쓰는 초기화 CSS도 `sub`와 `sup`를 이 방법으로 옮긴다.
+
+```html
+<h1>오늘의 커피<span style="position:relative; top:-8px; left:4px">신규</span></h1>
+<p>원두 20g<sup style="position:relative; top:-.5em; line-height:0; vertical-align:baseline">1</sup></p>
+<p>아메리카노 <span style="opacity:.35">품절</span></p>
+```
+
+- 줄은 옮기기 전의 자리로 나눈다. 앞뒤의 글은 움직이지 않고 줄도 높아지지 않는다. 요소 안에 있는 글과 배경, 이미지와 `inline-block`은 함께 옮긴다. 겹쳐 쓰면 거리를 더한다.
+- 백분율은 문단을 담은 블록의 안쪽 크기에서 구한다. 블록의 높이가 내용에 달렸으면 백분율로 쓴 `top`과 `bottom`은 `auto`와 같다. `left`와 `right`를 모두 쓰면 글을 시작하는 쪽을 따른다.
+- 요소는 문단의 나머지 글과 따로, [층의 순서](#옮긴-상자와-겹치는-순서)대로 그린다. `z-index`도 쓸 수 있다. 바깥 요소가 그은 밑줄은 옮기지 않고, 윗줄과 취소선은 글을 따라간다. 바깥 요소를 두르는 선은 옮긴 요소까지 두른다.
+- `text-overflow`로 넣은 줄임표는 제자리에 있다. 줄임표에 가려진 상자 안에서도 옮긴 글은 보인다. 스크롤 범위에는 옮긴 자리도 들어간다.
+- 줄 안의 요소를 기준으로 놓는 `position:absolute`는 거부하고, 상자의 번호와 함께 `position: absolute (기준이 되는 요소가 display:inline)`을 알려 준다. 기준이 될 요소에 `display:inline-block`을 쓰면 된다.
+
+[옮기고 겹친 문서 150가지의 픽셀과 입력, 스크롤 범위](evidence/root-html-inline-relative/README.md)를 Chrome과 비교했다.
 
 ### 방향이 섞인 글
 
@@ -498,7 +517,7 @@ HTML이 화면보다 길면 손가락으로 끌거나 던져서 아래쪽을 본
 - `content`에는 따옴표로 묶은 글과 `attr()`를 쓴다. 여러 개를 이어 쓸 수 있다. 빈 글이면 장식만 그린다.
 - 덧붙인 상자는 요소의 첫 자식 앞이나 마지막 자식 뒤에 놓은 `span`처럼 배치한다. `display`와 `position`, 크기, 배경, 테두리를 요소와 똑같이 쓴다. Flex와 Grid에서는 항목이 된다.
 - 상자를 누르면 그 상자를 가진 요소가 입력을 받는다. JavaScript로 읽는 문서에는 상자가 나타나지 않는다.
-- 받지 않는 값이면 상자를 가진 요소의 번호와 `::before position: relative`처럼 가상 요소의 이름을 붙인 이유를 알려 준다. `counter()`, 따옴표, 그림은 아직 받지 않는다.
+- 받지 않는 값이면 상자를 가진 요소의 번호와 `::before position: sticky`처럼 가상 요소의 이름을 붙인 이유를 알려 준다. `counter()`, 따옴표, 그림은 아직 받지 않는다.
 - 이미지와 `br`에는 상자를 덧붙이지 않는다.
 - `clear`는 받는다. `float`를 받지 않으므로 화면을 바꾸지 않는다. `display:table`은 글도 꾸밈도 없는 덧붙인 상자에만 쓸 수 있고, 자식의 위아래 여백을 가두는 데만 쓰인다.
 

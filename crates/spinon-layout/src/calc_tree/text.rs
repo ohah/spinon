@@ -126,6 +126,16 @@ impl CalcLayoutTree {
         Ok(Some((first, last)))
     }
 
+    /// 글이 놓인 줄이 있는지 여부입니다. 접힌 공백만 있으면 줄이 없습니다.
+    pub(super) fn has_lines(&self, id: TaffyNodeId) -> bool {
+        let layouts = self.text_layouts.borrow();
+        let mut layouts = layouts
+            .get(&id)
+            .into_iter()
+            .flat_map(|widths| widths.values());
+        layouts.any(|layout| !layout.lines.is_empty())
+    }
+
     pub(crate) fn final_text_layouts(
         &self,
         input: &LayoutInput,
@@ -531,6 +541,7 @@ mod tests {
             box_paragraphs: HashMap::new(),
             inline_buttons: Default::default(),
             anchored_boxes: HashMap::new(),
+            moved_inlines: HashMap::new(),
             native_positions: false,
             text_layouts: RefCell::new(HashMap::new()),
             text_intrinsic_layouts: RefCell::new(HashMap::new()),

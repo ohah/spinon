@@ -309,9 +309,20 @@ impl Raster {
                     let item = text.rects()[index];
                     let rect = item.rect_css_px();
                     let (x, y) = (origin[0] + rect.x(), origin[1] + rect.y());
-                    let edges = [x, y, x + rect.width(), y + rect.height()];
-                    let edges = edges.map(|edge| self.snap(edge));
+                    let exact = [x, y, x + rect.width(), y + rect.height()];
+                    let edges = exact.map(|edge| self.snap(edge));
                     self.fill_inside(edges, item.color(), clip, &mask);
+                    // 밑줄의 양 끝은 글자의 자리를 따르므로 픽셀을 다 덮지 않는다.
+                    for end in [exact[0], exact[2]].map(|end| f64::from(end) * self.scale) {
+                        if (end - end.round()).abs() < 0.01 {
+                            continue;
+                        }
+                        for row in edges[1]..edges[3] {
+                            if let Some(index) = self.index([end.floor() as i32, row]) {
+                                self.glyph_edges[index] = true;
+                            }
+                        }
+                    }
                     continue;
                 }
                 RuntimeTextStep::Background(index) => {
@@ -364,9 +375,8 @@ impl Raster {
         }
     }
 
-    /// 배율이 1이고 원래 크기로 그린 이미지만 받는다. 픽셀마다 원본의 색을 그대로 칠한다.
+    /// 한 가지 색의 이미지이거나, 배율이 1이고 원래 크기로 그린 이미지만 받는다. 픽셀마다 원본의 색을 그대로 칠한다.
     fn draw_image(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
-        assert_eq!(self.scale, 1.);
         let image = &scene.images()[index];
         let owner = scene
             .boxes()
@@ -375,11 +385,6 @@ impl Raster {
         let item = owner.unwrap();
         let outer = item.frame_css_px();
         let object = image.object_rect_css_px(outer).unwrap();
-        let size = [image.width(), image.height()].map(|side| side as i32);
-        assert_eq!(
-            [object.width(), object.height()],
-            size.map(|side| side as f32)
-        );
         let content = image.content_rect_css_px(outer).unwrap();
         let place = scene.box_place(item.node_id());
         let mut mask = place.rounded_mask(item.rounded_clip(), self.scales());
@@ -392,6 +397,25 @@ impl Raster {
             let (x, y) = (rect.x(), rect.y());
             [x, y, x + rect.width(), y + rect.height()].map(|edge| edge.round() as i32)
         };
+        let mut texels = image.rgba8().chunks(4);
+        let color = |texel: &[u8]| {
+            let [red, green, blue, alpha] = [0, 1, 2, 3].map(|at| f32::from(texel[at]) / 255.);
+            RuntimeSrgbColor::new(red, green, blue, alpha).unwrap()
+        };
+        let first = texels.next().unwrap();
+        if texels.all(|texel| texel == first) {
+            let (x, y) = (content.x(), content.y());
+            let edges = [x, y, x + content.width(), y + content.height()];
+            let edges = edges.map(|edge| self.snap(edge));
+            self.fill_inside(edges, color(first), item.clip_css_px(), &mask);
+            return;
+        }
+        assert_eq!(self.scale, 1.);
+        let size = [image.width(), image.height()].map(|side| side as i32);
+        assert_eq!(
+            [object.width(), object.height()],
+            size.map(|side| side as f32)
+        );
         let ([left, top, ..], bounds) = (edges(object), edges(content));
         for (index, texel) in image.rgba8().chunks(4).enumerate() {
             let index = index as i32;
@@ -399,9 +423,12 @@ impl Raster {
             if x < bounds[0] || y < bounds[1] || x >= bounds[2] || y >= bounds[3] {
                 continue;
             }
-            let [red, green, blue, alpha] = [0, 1, 2, 3].map(|at| f32::from(texel[at]) / 255.);
-            let color = RuntimeSrgbColor::new(red, green, blue, alpha).unwrap();
-            self.fill_inside([x, y, x + 1, y + 1], color, item.clip_css_px(), &mask);
+            self.fill_inside(
+                [x, y, x + 1, y + 1],
+                color(texel),
+                item.clip_css_px(),
+                &mask,
+            );
         }
     }
 

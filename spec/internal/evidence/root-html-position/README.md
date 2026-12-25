@@ -32,7 +32,7 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 
 ## 남은 차이
 
-- 인라인 요소의 `position: relative`는 거부한다. `absolute`와 `fixed`는 [C12.7](../root-html-absolute/README.md), `sticky`는 [C12.9](../root-html-sticky/README.md)에서 다룬다.
+- 인라인 요소의 `position: relative`는 [C12.10](../root-html-inline-relative/README.md), `absolute`와 `fixed`는 [C12.7](../root-html-absolute/README.md), `sticky`는 [C12.9](../root-html-sticky/README.md)에서 다룬다.
 - 상자의 변이 정확히 반 픽셀에 놓이면 Chrome과 한 픽셀 다를 수 있다. Chrome은 백분율을 계산할 때마다 1/64픽셀 단위로 내린다.
 - macOS의 Chrome은 글자 옆의 한 픽셀을 5%쯤 번지게 칠한다. 이 픽셀은 채널 차이 15까지 같은 것으로 보았다.
 - iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.

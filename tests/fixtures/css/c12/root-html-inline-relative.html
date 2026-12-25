@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { width:360px; margin:0; color:#142a46; background-color:#edf2f7; font-family:sans-serif; font-size:16px; line-height:24px; }
+    h1 { margin:20px 20px 8px; font-size:22px; line-height:32px; }
+    p { margin:0 20px 12px; }
+    article { margin:0 16px 16px; padding:16px 0 4px; border-radius:14px; background-color:#ffffff; }
+    /* 널리 쓰는 초기화 CSS의 규칙 */
+    sub, sup { position:relative; font-size:75%; line-height:0; vertical-align:baseline; }
+    sup { top:-.5em; }
+    sub { bottom:-.25em; }
+    .new { position:relative; top:-8px; left:4px; padding:3px 9px; border-radius:10px; color:#ffffff; background-color:#c9507a; font-size:12px; line-height:20px; }
+    .tag { position:relative; padding:4px 14px; border:2px solid #ffffff; border-radius:14px; background-color:#bee3f8; font-size:13px; }
+    .tag.two { left:-10px; background-color:#f6e2a8; }
+    .tag.three { left:-20px; background-color:#c6f6d5; }
+    .tag.top { z-index:1; }
+    .out { opacity:.35; }
+    .dot { display:inline-block; width:12px; height:12px; margin:0 4px; border-radius:6px; background-color:#c9507a; }
+    .bar { height:8px; border-radius:4px; background-color:#d5dde5; line-height:8px; }
+    .knob { position:relative; left:60%; }
+    .knob i { display:inline-block; width:20px; height:20px; margin:-6px 0; border-radius:10px; background-color:#244878; vertical-align:top; }
+    .code { padding:0 8px; border-bottom:2px solid #244878; background-color:#e2e8f0; }
+    .up { position:relative; bottom:6px; }
+    main { padding:8px 16px; text-align:center; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <h1>오늘의 커피<span class="new" id="new">신규</span></h1>
+  <article>
+    <p>원두 20g<sup>1</sup>을 물 93℃<sub>±2</sub>에서 30초<sup>2</sup> 동안 내린다.</p>
+    <p><span class="tag top" id="first">고소한 맛</span><span class="tag two" id="second">산미</span><span class="tag three">디카페인</span></p>
+    <p>진하기 <span class="code">H<sub>2</sub>O <span class="up">10</span></span> 배</p>
+    <p class="bar"><span class="knob" id="knob"><i></i></span></p>
+    <p>아메리카노 <span class="out" id="out"><i class="dot"></i>품절</span></p>
+  </article>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

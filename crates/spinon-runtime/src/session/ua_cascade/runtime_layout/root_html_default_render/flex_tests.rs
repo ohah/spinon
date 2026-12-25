@@ -74,6 +74,8 @@ mod inline_boxes;
 mod inline_direction;
 #[path = "flex_tests/inline_png_cache.rs"]
 mod inline_png_cache;
+#[path = "flex_tests/inline_relative.rs"]
+mod inline_relative;
 #[path = "flex_tests/inline_white_space.rs"]
 mod inline_white_space;
 #[path = "flex_tests/inline_width.rs"]

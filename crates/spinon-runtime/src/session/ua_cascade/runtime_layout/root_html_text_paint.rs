@@ -249,7 +249,7 @@ pub(super) fn attach(
             })?;
         let glyphs = text::runtime_glyphs(owner.element, owner.text, &layout.layout, &raster)?;
         texts.insert(
-            (owner.element, 0),
+            root_html_contents::TextPart::Whole(owner.element),
             RuntimeRenderText::new(
                 owner.element,
                 expected_key,

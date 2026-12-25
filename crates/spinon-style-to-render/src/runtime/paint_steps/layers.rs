@@ -60,15 +60,9 @@ impl Layers {
                 let layers = found.contexts.entry(context).or_default();
                 layers.push((z_index.unwrap_or(0), handle));
             }
-            // 화면이나 창에 붙거나 반투명한 요소는 `auto`여도 새 맥락을 만든다.
-            let is_stuck = matches!(
-                style.layout_position,
-                ComputedCssPosition::Fixed | ComputedCssPosition::Sticky
-            );
-            let context = if z_index.is_some() || is_stuck || is_translucent {
-                id
-            } else {
-                context
+            let context = match forms_context(style, is_item)? {
+                true => id,
+                false => context,
             };
             let is_container = matches!(display, Some("flex" | "grid"));
             let mut children = painted_children(document, handle, display, layout);
@@ -98,6 +92,35 @@ impl Layers {
     pub(super) fn contains(&self, node: NodeId) -> bool {
         self.members.contains(&node)
     }
+}
+
+/// 요소가 새 쌓임 맥락을 만드는지 여부입니다. `is_item`이면 Flex나 Grid의 항목입니다. 화면이나 창에 붙거나 반투명한
+/// 요소는 `z-index`가 `auto`여도 만듭니다.
+pub fn forms_context(
+    style: &ComputedElementStyle,
+    is_item: bool,
+) -> Result<bool, StyleRenderError> {
+    let position = style.layout_position;
+    let is_stuck = matches!(
+        position,
+        ComputedCssPosition::Fixed | ComputedCssPosition::Sticky
+    );
+    let takes_index = position != ComputedCssPosition::Static || is_item;
+    let is_translucent = style
+        .stacking_opacity
+        .is_some_and(|opacity| opacity.value() < 1.0);
+    Ok(is_stuck || is_translucent || takes_index && z_index(style)?.is_some())
+}
+
+/// 줄 안의 다른 글과 따로 그리는 인라인 요소입니다. `position:relative`이거나 반투명합니다.
+pub fn is_inline_layer(style: &ComputedElementStyle) -> bool {
+    let is = |name: &str, value: &str| style.properties.get(name).is_some_and(|v| v == value);
+    let is_translucent = style
+        .stacking_opacity
+        .is_some_and(|opacity| opacity.value() < 1.0);
+    is("display", "inline")
+        && !style.is_atomic_inline
+        && (style.layout_position != ComputedCssPosition::Static || is_translucent)
 }
 
 /// `auto`이면 `None`입니다.

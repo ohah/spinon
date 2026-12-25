@@ -145,7 +145,19 @@ impl LayoutInput {
         self
     }
 
-    /// Typed position과 inset 값을 일반 크기·Flex 스타일과 별도로 연결합니다.
+    /// 문단에 든 인라인 요소입니다. 배치할 상자가 아니므로 `nodes`에는 없습니다.
+    pub fn inline_elements(&self) -> BTreeSet<NodeId> {
+        let paragraphs = self
+            .text_paragraphs
+            .values()
+            .flat_map(|text| text.paragraphs());
+        let sources = paragraphs.flat_map(|paragraph| &paragraph.sources);
+        let elements = sources.flat_map(|source| &source.inline_ancestors);
+        elements.copied().collect()
+    }
+
+    /// Typed position과 inset 값을 일반 크기·Flex 스타일과 별도로 연결합니다. 기본 HTML에서는 옮긴 인라인
+    /// 요소도 넣습니다.
     pub fn with_positioning(mut self, values: BTreeMap<NodeId, LayoutPositioning>) -> Self {
         self.positioning = values;
         self
@@ -203,6 +215,9 @@ pub struct LayoutOutput {
     pub flow_frames: BTreeMap<NodeId, LayoutFrame>,
     /// `position:relative`로 자신만 옮긴 거리입니다. 옮기지 않은 상자는 없습니다.
     pub relative_offsets: BTreeMap<NodeId, [f32; 2]>,
+    /// `position:relative`로 옮긴 인라인 요소와 그 안의 인라인 요소가 줄에서 옮겨 간 거리입니다. 바깥 요소가 옮긴
+    /// 거리도 더합니다. 옮기지 않은 요소는 없습니다.
+    pub inline_offsets: BTreeMap<NodeId, [f32; 2]>,
     /// 상자의 왼쪽 위에서 잰, Grid의 행과 열이 차지한 왼쪽, 위, 오른쪽, 아래 끝입니다.
     pub grid_areas: BTreeMap<NodeId, [f32; 4]>,
     /// 각 box가 사용할 수 있는 가장 가까운 relative containing block입니다.

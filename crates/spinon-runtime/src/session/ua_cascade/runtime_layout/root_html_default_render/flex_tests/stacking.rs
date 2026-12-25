@@ -48,8 +48,6 @@ fn unsupported_positions_are_reported_only_when_they_make_a_box() {
     ] {
         assert_eq!(failure(&hidden), None, "{hidden}");
     }
-    let inline = r#"<p>글 <span style="position:relative;top:2px">위</span></p>"#;
-    assert_eq!(failure(inline).as_deref(), Some("position: relative"));
     for accepted in [
         // `position`이 없으면 자리와 층을 바꾸지 않는다.
         r#"<p style="top:4px;z-index:3">글 <span style="z-index:3">위</span></p>"#,

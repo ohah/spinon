@@ -1,7 +1,7 @@
 use spinon_core::{NodeId, WritingMode};
 use taffy::{
     CoreStyle, Display, LayoutPartialTree, LengthPercentageAuto, MaybeResolve,
-    NodeId as TaffyNodeId, Point, ResolveOrZero, Size,
+    NodeId as TaffyNodeId, Point, Rect, ResolveOrZero, Size,
 };
 
 use super::{CalcLayoutTree, Node};
@@ -92,16 +92,31 @@ impl CalcLayoutTree {
         if style.position().is_out_of_flow() || is_static {
             return;
         }
+        self.node_mut(id).relative = self.inset_offset(inset, parent, false);
+    }
+
+    /// `parent` 안에서 옮긴 거리입니다. 양쪽을 모두 정하면 위쪽과, 글을 시작하는 쪽을 따릅니다.
+    pub(super) fn inset_offset(
+        &self,
+        inset: Rect<LengthPercentageAuto>,
+        parent: Size<Option<f32>>,
+        is_rtl: bool,
+    ) -> Point<f32> {
         let resolve = |value, basis| self.resolve_calc_value(value, basis);
-        let offset = |start: LengthPercentageAuto, end: LengthPercentageAuto, basis| {
-            let start: Option<f32> = start.maybe_resolve(basis, resolve);
-            let end: Option<f32> = end.maybe_resolve(basis, resolve);
-            start.or(end.map(|end| -end)).unwrap_or(0.)
+        let left: Option<f32> = inset.left.maybe_resolve(parent.width, resolve);
+        let right: Option<f32> = inset.right.maybe_resolve(parent.width, resolve);
+        let top: Option<f32> = inset.top.maybe_resolve(parent.height, resolve);
+        let bottom: Option<f32> = inset.bottom.maybe_resolve(parent.height, resolve);
+        let (right, bottom) = (right.map(|edge| -edge), bottom.map(|edge| -edge));
+        let x = if is_rtl {
+            right.or(left)
+        } else {
+            left.or(right)
         };
-        self.node_mut(id).relative = Point {
-            x: offset(inset.left, inset.right, parent.width),
-            y: offset(inset.top, inset.bottom, parent.height),
-        };
+        Point {
+            x: x.unwrap_or(0.),
+            y: top.or(bottom).unwrap_or(0.),
+        }
     }
 
     /// `position:relative`로 옮긴 거리입니다.

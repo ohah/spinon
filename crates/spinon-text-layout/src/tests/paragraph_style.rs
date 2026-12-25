@@ -232,11 +232,11 @@ fn paragraph_style_allows_zero_line_height_and_keeps_text_lines_finite() {
 }
 
 #[test]
-fn inline_run_style_still_rejects_zero_line_height() {
-    let style = crate::InlineRunStyle {
+fn inline_run_style_accepts_zero_but_not_negative_line_height() {
+    let style = |line_height| crate::InlineRunStyle {
         font_family: "Ahem".to_owned(),
         font_size: 10.0,
-        line_height: 0.0,
+        line_height,
         line_height_is_normal: false,
         font_weight: 400.0,
         font_style: crate::FontStyleMode::Normal,
@@ -245,5 +245,8 @@ fn inline_run_style_still_rejects_zero_line_height() {
         ..Default::default()
     };
 
-    assert_eq!(style.validate(), Err("line-height"));
+    assert_eq!(style(0.0).validate(), Ok(()));
+    for line_height in [-1.0, f32::INFINITY, f32::NAN] {
+        assert_eq!(style(line_height).validate(), Err("line-height"));
+    }
 }

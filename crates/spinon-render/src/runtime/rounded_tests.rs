@@ -252,3 +252,20 @@ fn masks_keep_rectangles_whole_away_from_curves() {
     assert!(mask.split([12, 12, 18, 18]).len() > 6);
     assert!(RuntimeRoundedClip::new(frame, radii, [-1.; 4], None).is_err());
 }
+
+/// 글의 배경은 문단의 왼쪽이나 위로 나갈 수 있다. 원점을 지나도 모양은 같다.
+#[test]
+fn curves_keep_their_shape_left_of_and_above_the_origin() {
+    let radii = RuntimeCornerRadii::new([[4.; 2]; 4]).unwrap();
+    let pieces = |shift: i32| {
+        let frame = CssRect::new(20. - shift as f32, 20. - shift as f32, 24., 16.).unwrap();
+        let clip = RuntimeRoundedClip::new(frame, radii, [0.; 4], None).unwrap();
+        let mut mask = RuntimeRoundedMask::default();
+        mask.push(clip, [1.; 2], [0; 2]);
+        let pieces = mask.split([-60, -60, 60, 60]).into_iter();
+        let pieces = pieces.map(|piece| (piece.edges.map(|edge| edge + shift), piece.coverage));
+        pieces.collect::<Vec<_>>()
+    };
+    assert!(pieces(0).iter().any(|(_, coverage)| *coverage < 1.));
+    assert_eq!(pieces(50), pieces(0));
+}

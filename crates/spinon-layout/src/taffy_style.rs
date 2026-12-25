@@ -201,32 +201,7 @@ pub(super) fn to_taffy_style(
             y: to_taffy_overflow(style.overflow_y),
         },
         position: position_mode.position(positioning.position),
-        inset: Rect {
-            top: to_taffy_length_percentage_auto(
-                node,
-                LayoutCssMathProperty::Top,
-                inset.top,
-                calc_handles,
-            )?,
-            right: to_taffy_length_percentage_auto(
-                node,
-                LayoutCssMathProperty::Right,
-                inset.right,
-                calc_handles,
-            )?,
-            bottom: to_taffy_length_percentage_auto(
-                node,
-                LayoutCssMathProperty::Bottom,
-                inset.bottom,
-                calc_handles,
-            )?,
-            left: to_taffy_length_percentage_auto(
-                node,
-                LayoutCssMathProperty::Left,
-                inset.left,
-                calc_handles,
-            )?,
-        },
+        inset: to_taffy_inset(node, inset, calc_handles)?,
         size: Size {
             width: to_taffy_dimension(
                 node,
@@ -635,6 +610,22 @@ fn to_taffy_length_percentage_auto(
             node, property, id, handles,
         )?)),
     }
+}
+
+/// `position`으로 옮길 거리입니다.
+pub(super) fn to_taffy_inset(
+    node: NodeId,
+    inset: LayoutEdges,
+    handles: &BTreeMap<LayoutCalcId, *const ()>,
+) -> Result<Rect<LengthPercentageAuto>, LayoutError> {
+    use LayoutCssMathProperty::{Bottom, Left, Right, Top};
+    let side = |property, value| to_taffy_length_percentage_auto(node, property, value, handles);
+    Ok(Rect {
+        top: side(Top, inset.top)?,
+        right: side(Right, inset.right)?,
+        bottom: side(Bottom, inset.bottom)?,
+        left: side(Left, inset.left)?,
+    })
 }
 
 fn to_taffy_dimension(

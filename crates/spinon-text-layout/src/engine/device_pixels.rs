@@ -30,7 +30,7 @@ impl TextLayoutEngine {
         available_width: f32,
     ) -> Result<TextLayoutSnapshot, TextLayoutError> {
         let scale = self.device_scale_factor;
-        if scale == 1.0 {
+        if scale == 1.0 && input.inline_styles.is_empty() {
             return self.layout_paragraph_with_inline_items(input, available_width, Vec::new());
         }
         let mut layout = self.layout_paragraph_with_inline_items(
@@ -53,11 +53,22 @@ impl TextLayoutEngine {
         input: &ParagraphInput,
     ) -> Result<TextIntrinsicInlineSizes, TextLayoutError> {
         let scale = self.device_scale_factor;
-        if scale == 1.0 {
+        if scale == 1.0 && input.inline_styles.is_empty() {
             return self.unscaled_intrinsic_inline_sizes(input);
         }
         let sizes = self.unscaled_intrinsic_inline_sizes(&scaled_input(input, scale))?;
         Ok(sizes.divided_by(scale))
+    }
+}
+
+/// Chrome처럼 픽셀의 1/64보다 작은 부분을 버립니다.
+fn in_layout_units(px: f32) -> f32 {
+    let units = px * 64.0;
+    // 아주 큰 길이에는 버릴 부분이 없다.
+    if units.is_finite() {
+        units.trunc() / 64.0
+    } else {
+        px
     }
 }
 
@@ -85,11 +96,12 @@ fn scaled_input(input: &ParagraphInput, scale: f32) -> ParagraphInput {
                 left,
             } = edges;
             for edge in [top, right, bottom, left] {
-                *edge *= scale;
+                *edge = in_layout_units(*edge * scale);
             }
         }
-        style.margin_left *= scale;
-        style.margin_right *= scale;
+        for margin in [&mut style.margin_left, &mut style.margin_right] {
+            *margin = in_layout_units(*margin * scale);
+        }
     }
     for align in input.vertical_aligns.aligns.values_mut() {
         if let VerticalAlign::Length { px, .. } = align {

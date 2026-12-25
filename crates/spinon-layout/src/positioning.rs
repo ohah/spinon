@@ -92,10 +92,16 @@ pub(super) fn validate_positioning(
     index: &BTreeMap<NodeId, usize>,
     is_native: bool,
 ) -> Result<(), LayoutError> {
+    let has_inlines = is_native && input.positioning.keys().any(|id| !index.contains_key(id));
+    let inlines = has_inlines.then(|| input.inline_elements());
     for (&id, positioning) in &input.positioning {
-        let Some(&position) = index.get(&id) else {
+        let is_inline = inlines
+            .as_ref()
+            .is_some_and(|inlines| inlines.contains(&id));
+        let position = index.get(&id).copied();
+        if position.is_none() && !(is_inline && positioning.position == LayoutPosition::Relative) {
             return Err(LayoutError::UnknownPositioningNode(id));
-        };
+        }
         if positioning.position == LayoutPosition::Static {
             continue;
         }
@@ -111,7 +117,8 @@ pub(super) fn validate_positioning(
         }
         if !is_native
             && positioning.position != LayoutPosition::Relative
-            && input.nodes[position].style.direction == TextDirection::Rtl
+            && position
+                .is_some_and(|position| input.nodes[position].style.direction == TextDirection::Rtl)
         {
             return Err(LayoutError::UnsupportedPositioning {
                 node: id,

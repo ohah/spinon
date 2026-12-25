@@ -4,10 +4,10 @@
 //! 글줄에서 찾아 Taffy에 넘깁니다.
 
 use spinon_core::NodeId;
-use spinon_text_layout::{TextAlignMode, TextCaret, TextDirection};
+use spinon_text_layout::{ParagraphInput, TextAlignMode, TextCaret, TextDirection, TextSource};
 use taffy::{
     AxisStaticEdge, AxisStaticPosition, CoreStyle, Display, LayoutOutput as TaffyLayoutOutput,
-    LayoutPartialTree, NodeId as TaffyNodeId, ResolveOrZero,
+    LayoutPartialTree, NodeId as TaffyNodeId, Point, ResolveOrZero,
 };
 
 use super::CalcLayoutTree;
@@ -19,6 +19,17 @@ pub(super) struct AnchoredBox {
     /// 앞뒤의 글을 배치한 문단입니다.
     pub(super) paragraph: Option<TaffyNodeId>,
     pub(super) anchor: TextAnchor,
+}
+
+/// 흐름을 벗어난 상자의 앞에 있는 글입니다. 상자밖에 없어서 글이 없는 요소로 남긴 바깥 요소는 뺍니다.
+fn preceding<'a>(
+    input: &'a ParagraphInput,
+    anchor: &'a TextAnchor,
+) -> impl DoubleEndedIterator<Item = &'a TextSource> {
+    let sources = input.sources[..anchor.preceding].iter();
+    sources.filter(|source| {
+        !(source.is_empty_element() && anchor.inline_ancestors.contains(&source.node))
+    })
 }
 
 impl CalcLayoutTree {
@@ -54,19 +65,33 @@ impl CalcLayoutTree {
                 continue;
             };
             let origin = item.paragraph.map(|id| self.node(id).layout.location);
+            // 옮긴 인라인 요소 안에 있던 상자는 원래 자리도 함께 옮긴다.
+            let around = item.anchor.inline_ancestors.last();
+            let moved = match (item.paragraph, around) {
+                (Some(paragraph), Some(&node)) => self.inline_offset(paragraph, node),
+                _ => Point::ZERO,
+            };
+            for (area, moved) in [
+                (&mut candidate.static_position.x.area, moved.x),
+                (&mut candidate.static_position.y.area, moved.y),
+            ] {
+                area.start += moved;
+                area.end += moved;
+            }
             let caret = match item.paragraph {
                 Some(paragraph) => self.caret(paragraph, &item.anchor)?,
                 None => None,
             };
-            if let (Some(origin), Some(caret)) = (origin, caret) {
-                let below = !item.anchor.is_inline_level && !caret.starts_line;
+            if let (Some(paragraph), Some(origin), Some(caret)) = (item.paragraph, origin, caret) {
+                let below = !item.anchor.is_inline_level
+                    && (!caret.starts_line || self.follows_box(paragraph, &item.anchor));
                 let y = if below {
                     caret.line_bottom
                 } else {
                     caret.line_top
                 };
                 candidate.static_position.y =
-                    AxisStaticPosition::from_edge(origin.y + y, AxisStaticEdge::Start);
+                    AxisStaticPosition::from_edge(origin.y + y + moved.y, AxisStaticEdge::Start);
             }
             if !item.anchor.is_inline_level {
                 continue;
@@ -90,7 +115,7 @@ impl CalcLayoutTree {
             } else {
                 AxisStaticEdge::Start
             };
-            candidate.static_position.x = AxisStaticPosition::from_edge(x, edge);
+            candidate.static_position.x = AxisStaticPosition::from_edge(x + moved.x, edge);
         }
         Ok(())
     }
@@ -102,7 +127,16 @@ impl CalcLayoutTree {
         anchor: &TextAnchor,
     ) -> Result<Option<TextCaret>, LayoutError> {
         let input = &self.text_paragraphs[&paragraph];
-        let preceding = input.sources[..anchor.preceding].iter();
+        let preceding = preceding(input, anchor);
+        // 배경이나 여백이 없는 빈 요소는 줄을 차지하지 않는다.
+        let boxed = &input.vertical_aligns.boxed;
+        let preceding = preceding.filter(|source| {
+            !source.is_empty_element()
+                || source
+                    .inline_ancestors
+                    .iter()
+                    .any(|node| boxed.contains(node))
+        });
         let preceding: Vec<_> = preceding.map(|source| source.node).collect();
         let layouts = self.text_layouts.borrow();
         let width = self.node(paragraph).layout.size.width;
@@ -114,13 +148,24 @@ impl CalcLayoutTree {
         Ok(layout.caret_after(&preceding, wraps))
     }
 
+    /// 상자를 담은 요소 가운데 상자 바로 앞에서 시작해, 줄에 자기 상자를 만든 것이 있는지 여부입니다.
+    fn follows_box(&self, paragraph: TaffyNodeId, anchor: &TextAnchor) -> bool {
+        let input = &self.text_paragraphs[&paragraph];
+        let mut around = anchor.inline_ancestors.iter();
+        around.any(|node| {
+            let mut preceding = preceding(input, anchor);
+            input.vertical_aligns.boxed.contains(node)
+                && !preceding.any(|source| source.inline_ancestors.contains(node))
+        })
+    }
+
     /// 앞 글자와 상자 사이에서 끝나거나 시작하는 인라인 요소의 여백과 테두리입니다.
     fn inline_edges_before(&self, item: &AnchoredBox) -> f32 {
         let Some(paragraph) = item.paragraph else {
             return 0.0;
         };
         let input = &self.text_paragraphs[&paragraph];
-        let before = input.sources[..item.anchor.preceding].last();
+        let before = preceding(input, &item.anchor).last();
         let before = before.map_or(&[][..], |source| &source.inline_ancestors);
         let around = &item.anchor.inline_ancestors;
         let shared = before.iter().zip(around).take_while(|(a, b)| a == b);

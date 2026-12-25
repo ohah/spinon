@@ -46,6 +46,8 @@ pub struct ParagraphDecorations<'a, C> {
     /// `runs`의 글자마다, 그릴 때 배치한 자리에서 아래로 옮기는 거리(CSS px). 밑줄은 배치한 기준선에서, 나머지
     /// 선은 그린 기준선에서 잽니다.
     pub glyph_shifts: &'a [Vec<f32>],
+    /// 문단 안의 요소가 줄에서 옮겨 간 거리(CSS px). 바깥 요소가 옮긴 거리도 더한다.
+    pub inline_offsets: &'a BTreeMap<NodeId, [f32; 2]>,
 }
 
 /// 글자에 그은 선의 한 조각입니다.
@@ -282,7 +284,22 @@ impl TextLayoutEngine {
                 let element = elements
                     .find(|item| Some(item.node) == owner && item.line_index == run.line_index);
                 let line = layout.lines[run.line_index].baseline;
-                to_pixels(element.map_or(line, |item| item.baseline), offset[1])
+                let baseline = element.map_or(line, |item| item.baseline);
+                // `offset`에는 글자를 옮긴 거리가 들어 있다. 밑줄은 자신을 그은 요소가 옮긴 만큼만 옮긴다.
+                let moved = owner.map_or(0.0, |owner| {
+                    decorating_offset(
+                        input,
+                        layout,
+                        decorations.inline_offsets,
+                        owner,
+                        run.line_index,
+                    )
+                });
+                let own = owners
+                    .last()
+                    .and_then(|owner| decorations.inline_offsets.get(owner));
+                let moved = moved - own.map_or(0.0, |offset| offset[1]);
+                to_pixels(baseline + moved, offset[1])
             };
             for (decoration, depth) in applied {
                 let color = decoration.color;
@@ -346,6 +363,48 @@ impl TextLayoutEngine {
         known.push((style, font));
         font
     }
+}
+
+/// 밑줄을 그은 요소가 아래로 옮겨 간 거리입니다. Chrome은 줄에 자기 상자를 만들지 않는 요소의 자리를, 그 줄에서
+/// 요소 안에 처음 놓인 글이나 상자에서 구합니다.
+fn decorating_offset(
+    input: &ParagraphInput,
+    layout: &TextLayoutSnapshot,
+    offsets: &BTreeMap<NodeId, [f32; 2]>,
+    owner: NodeId,
+    line: usize,
+) -> f32 {
+    if offsets.is_empty() {
+        return 0.0;
+    }
+    let offset = |node: &NodeId| offsets.get(node).map_or(0.0, |offset| offset[1]);
+    let boxed = &input.vertical_aligns.boxed;
+    if boxed.contains(&owner) {
+        return offset(&owner);
+    }
+    let has_box = |node: &&NodeId| {
+        let mut boxes = layout.inline_boxes.iter();
+        boxed.contains(*node) && boxes.any(|item| item.node == **node && item.line_index == line)
+    };
+    let has_text = |node: NodeId| {
+        layout.text_fragments.iter().any(|item| {
+            let run = &layout.runs[item.first_glyph.0];
+            run.line_index == line && run.glyphs[item.first_glyph.1].sources[0].node == node
+        })
+    };
+    for source in &layout.sources {
+        let mut inside = source.inline_ancestors.iter();
+        if !inside.any(|node| *node == owner) {
+            continue;
+        }
+        if let Some(inner) = inside.find(has_box) {
+            return offset(inner);
+        }
+        if has_text(source.node) {
+            break;
+        }
+    }
+    offset(&owner)
 }
 
 #[cfg(test)]

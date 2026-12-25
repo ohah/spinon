@@ -19,7 +19,9 @@ mod scroll_extent;
 mod sticky;
 
 pub use overflow::RootHtmlOverflowClips;
-pub use paint_steps::{RootHtmlPaintStep, root_html_paint_steps};
+pub use paint_steps::{
+    InlineLayers, RootHtmlPaintStep, forms_context, is_inline_layer, root_html_paint_steps,
+};
 
 use crate::adapter::{
     indexed_styles, validate_revisions, validate_runtime_layout_nodes, validate_style_node_set,

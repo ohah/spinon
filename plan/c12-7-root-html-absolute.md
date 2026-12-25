@@ -21,4 +21,4 @@
 
 - 기본 HTML에서는 `position`을 Taffy에 그대로 넘긴다. 기준 상자를 찾고 크기와 여백을 정하는 일은 Taffy가 한다. 다른 프로필이 쓰던 두 번의 배치는 하지 않는다.
 - 글 사이에 있던 상자는 문단을 나누지 않는다. 문단을 배치한 뒤 글줄에서 자리를 찾아 Taffy에 넘긴다.
-- `sticky`와 인라인 요소의 `relative`는 계속 거부한다.
+- `sticky`와 인라인 요소의 `relative`는 계속 거부한다. 각각 [C12.9](c12-9-root-html-sticky.md)와 [C12.10](c12-10-root-html-inline-relative.md)에서 다룬다.

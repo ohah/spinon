@@ -1,0 +1,83 @@
+C12.10 · 줄 안의 요소 옮기기와 반투명
+기준 커밋 3ebec7fec
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+263 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 41, 20, 27, 148, 72, 3, 2, 3, 4, 328, 132개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+884 passed; 7 failed; 2 ignored
+6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다. 나머지 하나는 인라인 요소의 relative를 거부하는지 보던 unsupported_positions_are_reported_only_when_they_make_a_box다. 이제 받으므로 그 조건을 뺐고, flex_tests::stacking 4개를 다시 돌려 모두 통과했다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 1038
+ℹ pass 1033
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+문서 150가지의 픽셀 · 배율 1과 2.625에서 모두 같음
+입력을 받는 요소 · 점 46,285개가 모두 같음
+스크롤 범위 · 150가지가 모두 같음
+기준에 없는 무작위 문서 348가지 · 두 배율에서 347가지가 같음. 한 가지는 둥근 테두리의 이음새에서 섞인 색만 다름
+Android 화면 두 장 · 글자를 뺀 픽셀. 둥근 모서리의 곡선 위에서 섞인 픽셀 250개 이하를 뺀 모든 픽셀이 채널 차이 3 이하
+앱 묶음 · 기본 앱의 APK와 iOS 앱에 검사용 HTML과 기준이 들어 있지 않음
+iOS 시뮬레이터용 앱 · 빌드 성공. 화면은 확인하지 못함
+
+반대 실험 · 규칙을 하나씩 틀리게 바꿨을 때 실패한 검사와 달라진 조건의 수
+x높이의 절반을 버림 · 배율 1의 픽셀, 1가지가 다름
+옮긴 거리의 끝자리를 버리지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 1가지가 다름
+RTL에서도 왼쪽을 따름 · 배율 1의 픽셀, 입력, 배율 2.625의 픽셀, 5가지가 다름, 1곳이 다름, 5가지가 다름
+바깥 요소가 옮긴 거리를 더하지 않음 · 배율 1의 픽셀, 입력, 배율 2.625의 픽셀, 25가지가 다름, 13곳이 다름, 25가지가 다름
+상자를 함께 옮기지 않음 · todays_coffee_moves_its_badge_and_knob, 배율 1의 픽셀, 입력, 배율 2.625의 픽셀, 9가지가 다름, 21곳이 다름, 9가지가 다름
+높이의 백분율을 0으로 봄 · 배율 1의 픽셀, 입력, 배율 2.625의 픽셀, 14가지가 다름, 2곳이 다름, 14가지가 다름
+층이 상자를 만들지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀, 3가지가 다름, 2가지가 다름
+밑줄이 글자를 따라감 · 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 1가지가 다름
+밑줄의 기준을 요소에서만 구함 · 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 1가지가 다름
+여백의 끝자리를 버리지 않음 · 배율 1의 픽셀, 1가지가 다름
+반투명한 인라인 요소를 따로 그리지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀, 입력, 27가지가 다름, 27가지가 다름, 1곳이 다름
+이름 없는 상자를 층의 차례에 그림 · 배율 2.625의 픽셀, 배율 1의 픽셀, 입력
+층의 상자를 문단에서도 그림 · todays_coffee_moves_its_badge_and_knob, 배율 2.625의 픽셀, 배율 1의 픽셀, 입력
+흐름을 벗어난 상자의 원래 자리를 옮기지 않음 · 배율 1의 픽셀, 입력, 배율 2.625의 픽셀, 14가지가 다름, 8곳이 다름, 14가지가 다름
+앞에서 시작한 상자를 무시 · 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 1가지가 다름
+상자만 담은 바깥 요소를 앞의 글로 봄 · 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 1가지가 다름
+높이가 0인 줄의 여백을 합침 · 배율 1의 픽셀, 입력, 배율 2.625의 픽셀, 18가지가 다름, 970곳이 다름, 18가지가 다름
+글자보다 낮은 줄을 Parley에 맡김 · 배율 1의 픽셀, 입력, 배율 2.625의 픽셀, 6가지가 다름, 348곳이 다름, 6가지가 다름
+바깥 아우트라인이 옮긴 요소를 두르지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀, 6가지가 다름, 7가지가 다름
+아우트라인을 층마다 나누지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 1가지가 다름
+가려진 상자와 함께 층의 글도 숨김 · 배율 1의 픽셀, 입력, 배율 2.625의 픽셀, 1가지가 다름, 4곳이 다름, 1가지가 다름
+층도 줄의 빈 곳에서 입력을 받음 · 배율 2.625의 픽셀, 배율 1의 픽셀, 입력
+빈 곳을 음수 층보다 위에서 받음 · 입력, 2곳이 다름
+문서의 크기에 옮긴 요소를 세지 않음 · 입력, 4곳이 다름
+음수 좌표의 곡선을 틀리게 나눔 · 배율 2.625의 픽셀, 1가지가 다름
+인라인 요소를 기준으로 삼는 절대 위치를 받음 · absolute_boxes_inside_a_moved_inline_are_reported
+줄에서 요소를 옮기지 않음 · todays_coffee_moves_its_badge_and_knob, 배율 1의 픽셀, 배율 2.625의 픽셀, 입력, 76가지가 다름, 76가지가 다름, 71곳이 다름
+바깥 층의 글까지 층마다 그림 · todays_coffee_moves_its_badge_and_knob, 배율 2.625의 픽셀, 배율 1의 픽셀, 입력
+음수 좌표의 곡선을 틀리게 나눔 · spinon-render의 curves_keep_their_shape_left_of_and_above_the_origin도 실패
+
+검사 방해 실험 · 사본의 자료를 바꿨을 때 네 검사 가운데 실패한 수
+원본 · 0
+변경 전 Android 화면 재사용 · 1
+다른 문서의 화면 · 1
+Android 좌표 원점 변경 · 1
+렌더 트리 버전 불일치 · 1
+그린 글의 수를 바꿈 · 1
+다른 상태의 Chrome 화면 · 1
+변경 뒤 기준에서 상자 하나를 뺌 · 1
+손잡이의 자리를 바꿈 · 1
+변경 코드의 자리를 바꿈 · 2
+두 기준 파일에서 조건을 바꾸거나 지우고 픽셀 한 줄을 지움 · 여섯 번 모두 1

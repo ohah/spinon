@@ -642,6 +642,7 @@ fn collect_frames(
         revision: input.revision,
         flow_frames: frames.clone(),
         relative_offsets,
+        inline_offsets: tree.inline_offsets(),
         grid_areas,
         used_box_edges,
         positioned_owners: BTreeMap::new(),
