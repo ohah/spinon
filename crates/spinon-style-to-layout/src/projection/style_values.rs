@@ -2,13 +2,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_layout::{
-    FlexDirection, GridContainerInput, GridItemInput, LayoutBorder, LayoutBoxSizing,
-    LayoutDimension, LayoutEdges, LayoutGap, LayoutLengthPercentage, LayoutOverflow,
-    LayoutPositioning, LayoutPreferredRatio, LayoutStyle, TextDirection,
+    FlexDirection, GridContainerInput, GridItemInput, LayoutBlockKind, LayoutBorder,
+    LayoutBoxSizing, LayoutDimension, LayoutEdges, LayoutGap, LayoutLengthPercentage,
+    LayoutOverflow, LayoutPositioning, LayoutPreferredRatio, LayoutStyle, TextDirection,
 };
 use spinon_style::{
-    ComputedAspectRatioSizingBox, ComputedCssDimension, ComputedCssMaxSize, ComputedCssOverflow,
-    ComputedCssPosition, ComputedElementStyle, ComputedStyleProfile, ComputedStyleSnapshot,
+    ComputedAspectRatioSizingBox, ComputedBlockKind, ComputedCssDimension, ComputedCssMaxSize,
+    ComputedCssOverflow, ComputedCssPosition, ComputedElementStyle, ComputedStyleProfile,
+    ComputedStyleSnapshot,
 };
 
 mod css_grid;
@@ -526,6 +527,11 @@ pub(super) fn project_styles(
             || options.allow_c11_4_overflow_auto_minimum_fixture;
         let mut style = LayoutStyle {
             display,
+            block_kind: match element.block_kind {
+                ComputedBlockKind::Flow => LayoutBlockKind::Flow,
+                ComputedBlockKind::FlowRoot => LayoutBlockKind::FlowRoot,
+                ComputedBlockKind::WebkitBox => LayoutBlockKind::WebkitBox,
+            },
             overflow_x: if projects_overflow {
                 parse_overflow(node, "overflow-x", element.layout_overflow_x)?
             } else {

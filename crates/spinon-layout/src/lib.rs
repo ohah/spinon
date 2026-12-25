@@ -66,7 +66,7 @@ pub use revision::{LayoutInputRevision, LayoutSourceRevision};
 pub use spinon_text_layout::{
     DecorationRect, DecorationThickness, FontRegistryRevision, FontStyleMode, GlyphBitmap,
     GlyphBitmapContent, HyphensMode, InlineBoxFragment, InlineBoxStyle, InlineEdges,
-    InlineFragment, InlineRunStyle, LigatureMode, LineBreakMode, OverflowWrapMode,
+    InlineFragment, InlineRunStyle, LigatureMode, LineBreakMode, LineEndings, OverflowWrapMode,
     ParagraphDecorations, ParagraphInput, ParagraphStyle, PlacedParagraphBox, TabSize,
     TextAlignMode, TextDecoration, TextDirection as TextParagraphDirection, TextGlyph,
     TextGlyphRasterSnapshot, TextIndentFlags, TextIntrinsicLogicalSizes, TextLayoutEngine,
@@ -75,10 +75,10 @@ pub use spinon_text_layout::{
 };
 pub use style::{
     AlignmentSafety, ContentAlignmentPosition, FlexDirection, FlexWrap, ItemAlignmentPosition,
-    JustifyContentPosition, LayoutAlignContent, LayoutAlignItems, LayoutAlignSelf, LayoutBorder,
-    LayoutBoxSizing, LayoutDimension, LayoutDisplay, LayoutEdges, LayoutGap, LayoutJustifyContent,
-    LayoutLengthPercentage, LayoutOverflow, LayoutPosition, LayoutPositioning,
-    LayoutPreferredRatio, LayoutStyle, TextDirection, Viewport,
+    JustifyContentPosition, LayoutAlignContent, LayoutAlignItems, LayoutAlignSelf, LayoutBlockKind,
+    LayoutBorder, LayoutBoxSizing, LayoutDimension, LayoutDisplay, LayoutEdges, LayoutGap,
+    LayoutJustifyContent, LayoutLengthPercentage, LayoutOverflow, LayoutPosition,
+    LayoutPositioning, LayoutPreferredRatio, LayoutStyle, TextDirection, Viewport,
 };
 pub(crate) use text_flow::{TextAnchor, TextFlowInput, TextFlowItem, TextParagraphInput};
 

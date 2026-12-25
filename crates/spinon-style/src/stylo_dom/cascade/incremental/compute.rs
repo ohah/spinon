@@ -460,6 +460,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
 
     let device = make_device(view.quirks_mode(), viewport);
     let mut stylist = Stylist::new(device, view.quirks_mode());
+    super::webkit_box::register_properties(&mut stylist);
     let mut elements = Vec::new();
     let mut writing_styles = Vec::new();
     let mut diagnostics = Vec::new();

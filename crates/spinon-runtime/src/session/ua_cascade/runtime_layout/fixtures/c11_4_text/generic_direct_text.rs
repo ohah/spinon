@@ -893,6 +893,7 @@ fn paragraph_style_for_with_baseline_alias(
         text_indent_flags: spinon_layout::TextIndentFlags::default(),
         text_transform: Default::default(),
         text_align: Default::default(),
+        max_lines: None,
     })
 }
 

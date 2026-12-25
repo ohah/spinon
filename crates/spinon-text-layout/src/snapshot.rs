@@ -400,6 +400,7 @@ pub struct TextLayoutSnapshot {
     pub overflow_wrap: OverflowWrapMode,
     pub text_transform: TextTransformMode,
     pub ligatures: LigatureMode,
+    pub max_lines: Option<std::num::NonZeroU32>,
     pub width: f32,
     pub height: f32,
     pub text: String,
@@ -425,6 +426,7 @@ impl PartialEq for TextLayoutSnapshot {
             && self.overflow_wrap == other.overflow_wrap
             && self.text_transform == other.text_transform
             && self.ligatures == other.ligatures
+            && self.max_lines == other.max_lines
             && self.width == other.width
             && self.height == other.height
             && self.text == other.text
@@ -447,6 +449,14 @@ struct PlacedCluster {
 }
 
 impl TextLayoutSnapshot {
+    /// 문단의 높이에 넣은 줄입니다. 나머지 줄은 문단의 아래로 넘칩니다.
+    pub fn counted_lines(&self) -> &[TextLine] {
+        let limit = self
+            .max_lines
+            .map_or(usize::MAX, |count| count.get() as usize);
+        &self.lines[..self.lines.len().min(limit)]
+    }
+
     /// `preceding`에 있는 텍스트 노드와 줄바꿈이 모두 끝난 자리를 찾습니다. 글이 없는 문단에는 자리가
     /// 없습니다.
     ///

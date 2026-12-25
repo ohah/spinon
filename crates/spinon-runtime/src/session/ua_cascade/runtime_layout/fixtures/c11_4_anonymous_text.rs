@@ -1621,6 +1621,7 @@ fn anonymous_paragraph_style(
         ligatures: LigatureMode::Normal,
         text_transform: TextTransformMode::None,
         text_align: Default::default(),
+        max_lines: None,
         hyphens: None,
     }
 }
@@ -2289,6 +2290,7 @@ mod tests {
                     text_indent_flags: spinon_layout::TextIndentFlags::default(),
                     text_transform: Default::default(),
                     text_align: Default::default(),
+                    max_lines: None,
                 };
                 let paragraph = ParagraphInput {
                     node: node_id,

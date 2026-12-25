@@ -42,6 +42,7 @@ pub(super) fn paragraph_style(
         text_indent_flags: Default::default(),
         text_transform: text_transform(style)?,
         text_align: text_align(style)?,
+        max_lines: style.max_lines,
     })
 }
 

@@ -1,0 +1,120 @@
+//! `display:-webkit-box`에서 `-webkit-line-clamp`로 보일 줄의 수를 읽습니다.
+
+use std::num::NonZeroU32;
+
+use cssparser::{Parser, Token};
+use style::{
+    Atom,
+    context::QuirksMode,
+    custom_properties::Name,
+    parser::{Parse, ParserContext},
+    properties::ComputedValues,
+    stylesheets::{Origin, UrlExtraData},
+    stylist::Stylist,
+    values::specified::Integer,
+};
+use style_traits::ParsingMode;
+use url::Url;
+
+use crate::webkit_box_css::{ALIGN, DISPLAY, LINES, ORIENT, PACK};
+
+pub(super) enum WebkitBox {
+    /// 줄 수를 정한 상자. Chrome은 `flow-root`로 배치한다.
+    Clamped(NonZeroU32),
+    /// 자식을 위에서부터 쌓고 너비를 채우는 상자. 글만 있으면 블록과 같다.
+    Column,
+    /// 자식을 옆으로 늘어놓거나 다르게 맞추는 상자
+    Other,
+}
+
+/// 줄 수와 맞추는 방법을 자손에게 이어지지 않는 속성으로 등록합니다.
+pub(super) fn register_properties(stylist: &mut Stylist) {
+    let Ok(url) = Url::parse("https://spinon.invalid/") else {
+        return;
+    };
+    let url = UrlExtraData::from(url);
+    for name in [LINES, ORIENT, PACK, ALIGN] {
+        stylist.register_custom_property(&url, name, "*", false, None);
+    }
+}
+
+/// `display:-webkit-box`인 요소이면 어떻게 배치하는지 정합니다.
+pub(super) fn webkit_box(computed: &ComputedValues) -> Option<WebkitBox> {
+    let is_marked = custom_value(computed, DISPLAY).is_some_and(|value| value == "box");
+    let is_webkit_box = is_marked && computed.clone_display().is_list_item();
+    is_webkit_box.then(|| {
+        let is_one_of = |name, words: &[&str]| {
+            let value = custom_value(computed, name)?;
+            Some(words.iter().any(|word| value.eq_ignore_ascii_case(word)))
+        };
+        if !is_one_of(ORIENT, &["block-axis", "vertical"]).unwrap_or(false) {
+            return WebkitBox::Other;
+        }
+        let lines = custom_value(computed, LINES);
+        if let Some(lines) = lines.and_then(|value| line_count(&value)) {
+            return WebkitBox::Clamped(lines);
+        }
+        let is_plain = is_one_of(PACK, &["start"]).unwrap_or(true)
+            && is_one_of(ALIGN, &["stretch"]).unwrap_or(true);
+        if is_plain {
+            WebkitBox::Column
+        } else {
+            WebkitBox::Other
+        }
+    })
+}
+
+fn custom_value(computed: &ComputedValues, name: &str) -> Option<String> {
+    let name = Name::from(Atom::from(name.strip_prefix("--")?));
+    let value = computed.custom_properties().get_for_cssom(&name)?;
+    Some(value.to_variable_value().css_text().trim().to_owned())
+}
+
+/// 계산식의 결과는 반올림하고, 1보다 작으면 1로 봅니다. 그냥 쓴 수는 1보다 작으면 효과가 없습니다.
+fn line_count(value: &str) -> Option<NonZeroU32> {
+    let url = UrlExtraData::from(Url::parse("https://spinon.invalid/").ok()?);
+    let context = ParserContext::new(
+        Origin::Author,
+        &url,
+        None,
+        ParsingMode::DEFAULT,
+        QuirksMode::NoQuirks,
+        Default::default(),
+        None,
+        None,
+        Default::default(),
+    );
+    let mut input = Parser::new(value);
+    let is_literal = matches!(Parser::new(value).next(), Ok(Token::Number { .. }));
+    let lines = input.parse_entirely(|input| Integer::parse(&context, input));
+    let lines = lines.ok()?.resolve()?;
+    let lines = if is_literal { lines } else { lines.max(1) };
+    NonZeroU32::new(u32::try_from(lines).ok()?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::line_count;
+
+    #[test]
+    fn line_counts_follow_chrome() {
+        for (value, lines) in [
+            ("2", Some(2)),
+            ("+3", Some(3)),
+            ("0", None),
+            ("-1", None),
+            ("1.5", None),
+            ("none", None),
+            ("2 3", None),
+            ("", None),
+            ("calc(1 + 1)", Some(2)),
+            ("calc(1.4)", Some(1)),
+            ("calc(1.6)", Some(2)),
+            ("calc(0)", Some(1)),
+            ("min(-2, 3)", Some(1)),
+            ("calc(2px)", None),
+        ] {
+            assert_eq!(line_count(value).map(u32::from), lines, "{value}");
+        }
+    }
+}

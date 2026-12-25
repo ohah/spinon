@@ -262,6 +262,8 @@ pub struct ParagraphStyle {
     pub text_orientation: TextOrientation,
     pub line_break: LineBreakMode,
     pub ligatures: LigatureMode,
+    /// 문단의 높이에 넣는 줄의 수입니다. 나머지 줄은 문단의 아래로 넘칩니다.
+    pub max_lines: Option<std::num::NonZeroU32>,
 }
 
 /// 제한 text profile에서 `text-indent`의 `hanging`·`each-line` 동작을 보존합니다.
@@ -338,6 +340,7 @@ impl Default for ParagraphStyle {
             text_indent_flags: TextIndentFlags::default(),
             text_transform: TextTransformMode::None,
             text_align: TextAlignMode::Start,
+            max_lines: None,
             white_space: WhiteSpaceMode::Normal,
             word_break: WordBreakMode::Normal,
             hyphens: None,

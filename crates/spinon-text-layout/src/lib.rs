@@ -26,4 +26,4 @@ pub use snapshot::{
     TextIntrinsicLogicalSizes, TextLayoutSnapshot, TextLine, TextNodeFragment, TextRect, TextRun,
     TextSourceRange,
 };
-pub use truncate::HiddenContent;
+pub use truncate::{HiddenContent, LineEndings};

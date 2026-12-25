@@ -367,6 +367,7 @@ fn debug_raw_runtime_output(
             text_indent_flags: spinon_layout::TextIndentFlags::default(),
             text_transform: Default::default(),
             text_align: Default::default(),
+            max_lines: None,
         },
     )]);
     let mut engine = TextLayoutEngine::new_without_system_fonts();

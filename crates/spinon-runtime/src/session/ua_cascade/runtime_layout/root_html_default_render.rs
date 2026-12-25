@@ -40,6 +40,8 @@ mod style;
 mod text_overflow;
 #[path = "root_html_default_render/tree.rs"]
 mod tree;
+#[path = "root_html_default_render/webkit_box.rs"]
+mod webkit_box;
 
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 pub(super) use self::fixture::{
@@ -75,9 +77,9 @@ pub(super) struct Input {
     marker_sources: BTreeMap<NodeId, markers::Source>,
     markers: BTreeMap<NodeId, markers::Marker>,
     line_struts: BTreeMap<NodeId, f32>,
-    /// 블록마다 넘친 줄의 끝에 놓을 글과, 그 글꼴로 조판한 것
-    line_endings: BTreeMap<NodeId, String>,
-    ellipses: BTreeMap<NodeId, TextLayoutSnapshot>,
+    /// 블록마다 줄의 끝에 놓을 글과, 그 글꼴로 조판한 것
+    line_endings: BTreeMap<NodeId, text_overflow::Endings<String>>,
+    ellipses: BTreeMap<NodeId, text_overflow::Endings<TextLayoutSnapshot>>,
     node_handles: BTreeMap<NodeId, HostNodeHandle>,
     device_scale_factor: f32,
 }
@@ -234,9 +236,10 @@ pub(super) fn prepare(
                 let radii = style.corner_radii.clone();
                 corner_radii.extend(radii.map(|radii| (style.node_id, radii)));
                 paragraph_styles.insert(style.node_id, paragraph_style(style)?);
+                webkit_box::validate(snapshot, node_handles[&style.node_id], &style_by_node)?;
                 let root_style = style_by_node[&root.id()];
-                let ending = text_overflow::ending(snapshot, root, root_style, style)?;
-                line_endings.extend(ending.map(|ending| (style.node_id, ending)));
+                let endings = text_overflow::endings(snapshot, root, root_style, style)?;
+                line_endings.extend(endings.map(|endings| (style.node_id, endings)));
             }
             "inline" => {
                 // 인라인 요소의 글자만 옮기거나 따로 섞는 방법은 아직 없다.
@@ -484,8 +487,8 @@ pub(super) fn attach(
             text,
             output.layout.revision,
         )?;
-        let ellipsis = input.ellipses.get(&owner);
-        let shortened = ellipsis.map(|ellipsis| text_overflow::shorten(text, ellipsis));
+        let endings = input.ellipses.get(&owner);
+        let shortened = endings.map(|endings| text_overflow::shorten(text, endings));
         let mut hidden_glyphs = BTreeSet::new();
         let shortened = shortened.map(|shortened| {
             hidden_boxes.extend(shortened.hidden_boxes);
@@ -514,6 +517,7 @@ pub(super) fn attach(
             source,
             &raster_input,
             &paragraph,
+            &hidden_glyphs,
             &style_colors,
             input.device_scale_factor,
         )?;

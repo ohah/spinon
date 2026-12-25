@@ -80,6 +80,8 @@ mod intrinsic_height;
 mod intrinsic_width;
 #[path = "flex_tests/line_breaks.rs"]
 mod line_breaks;
+#[path = "flex_tests/line_clamp.rs"]
+mod line_clamp;
 #[path = "flex_tests/line_hits.rs"]
 mod line_hits;
 #[path = "flex_tests/line_positions.rs"]

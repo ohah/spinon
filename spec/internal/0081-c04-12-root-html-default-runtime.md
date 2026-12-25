@@ -746,6 +746,26 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 
 [카드 375가지](evidence/root-html-text-overflow/README.md)의 픽셀과 입력을 Chrome과 비교했다.
 
+### 글의 줄 수 정하기
+
+`-webkit-line-clamp`는 정한 수만큼의 줄만 보이고 마지막 줄의 끝에 `…`를 놓는다. 네 선언을 함께 쓴다.
+
+```html
+<p style="display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden">
+  강을 따라 걷는 길이 넓어졌다. 쉬어 갈 의자도 놓았고, 밤에는 등이 켜진다.
+</p>
+```
+
+- 상자의 높이에는 정한 수만큼의 줄만 들어간다. 글이 더 짧으면 그만큼 낮아지고 `…`도 놓지 않는다. `height`와 `max-height`, 안쪽 여백은 보통 블록과 같다.
+- `overflow:hidden`을 빼면 나머지 줄이 상자의 아래로 넘쳐 보인다.
+- `-webkit-line-clamp:none`으로 되돌리면 글이 모두 보인다. 펼치기 단추를 만들 때 쓴다.
+- 상자에는 글과 인라인 요소, 글 사이의 이미지와 상자만 넣을 수 있다. 블록을 넣거나 버튼에 쓰면 `unsupported_root_html_default_render_style`로 `-webkit-line-clamp: 2`를 알려 준다.
+- `display:-webkit-box`를 다른 용도로 쓰면 거부한다. `display:-webkit-box; display:flex`처럼 뒤에 표준 값을 쓰는 것은 받는다.
+
+`display:flow-root`는 자식의 위아래 여백을 상자 안에 가둔다. 첫 문단의 여백이 배경 밖으로 나가는 것을 막을 때 쓴다.
+
+[카드 489가지](evidence/root-html-line-clamp/README.md)의 픽셀과 입력을 Chrome과 비교했다.
+
 ### 줄바꿈
 
 긴 주소가 상자를 넘지 않게 하려면 `overflow-wrap:anywhere`를, 한국어를 띄어쓰기에서만 나누려면 `word-break:keep-all`을 지정한다. 둘을 함께 쓰면 띄어쓰기에서 먼저 나누고, 상자보다 긴 낱말만 가운데에서 나눈다.

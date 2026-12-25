@@ -88,6 +88,11 @@ pub(super) fn validate_visible_tree(
     Ok(visible_elements)
 }
 
+pub(super) fn is_button(snapshot: &HostDocumentSnapshot, handle: HostNodeHandle) -> bool {
+    let kind = snapshot.node(handle).map(|node| node.kind());
+    matches!(kind, Some(HostNodeKind::Element(element)) if element.namespace() == HTML_NAMESPACE && element.local_name() == "button")
+}
+
 /// 줄을 바꾸는 `br`인지 확인합니다.
 pub(super) fn is_line_break(kind: &HostNodeKind) -> bool {
     matches!(kind, HostNodeKind::Element(element) if element.is_html_line_break())

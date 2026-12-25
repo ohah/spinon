@@ -12,7 +12,7 @@ use taffy::{
 };
 
 use super::CalcLayoutTree;
-use crate::LayoutError;
+use crate::{LayoutBlockKind, LayoutError, compact_taffy_style::CompactTaffyStyle};
 
 /// 줄에 놓기 전에 배치한 상자입니다.
 struct SizedBox {
@@ -88,7 +88,7 @@ impl CalcLayoutTree {
             Rect::ZERO,
             Baselines {
                 first: text.lines.first().map(|line| line.baseline),
-                last: text.lines.last().map(|line| line.baseline),
+                last: text.counted_lines().last().map(|line| line.baseline),
             },
         );
         if inputs.run_mode == RunMode::PerformLayout {
@@ -274,12 +274,16 @@ impl CalcLayoutTree {
 
     /// 상자의 위쪽 끝에서 잰 줄의 자리를 적어 둡니다. 자식을 모두 배치한 뒤에 부릅니다.
     ///
-    /// `inline-block`은 가장 마지막에 있는 줄을 씁니다. 그 자리에 Flex나 Grid가 있으면 첫 줄을 쓰고, 넘친
+    /// `inline-block`은 가장 마지막에 있는 줄을 씁니다. 그 자리에 Flex나 Grid, `-webkit-box`가 있으면 첫 줄을 쓰고, 넘친
     /// 내용을 자르는 블록이 있으면 그 블록의 아래쪽 끝을 씁니다.
     pub(super) fn record_line_y(&mut self, id: TaffyNodeId, output: &TaffyLayoutOutput) {
         let node = self.node(id);
-        let is_flow = node.style.display() == Display::Block && !node.children.is_empty();
-        let line = if node.style.display() != Display::Block {
+        // Flex와 Grid, `-webkit-box`는 첫 줄을 쓴다.
+        let is_block = |style: &CompactTaffyStyle| {
+            style.display() == Display::Block && style.block_kind != LayoutBlockKind::WebkitBox
+        };
+        let is_flow = is_block(&node.style) && !node.children.is_empty();
+        let line = if !is_block(&node.style) {
             output.baselines.first
         } else if !is_flow || self.text_paragraphs.contains_key(&id) {
             output.baselines.last
@@ -290,9 +294,9 @@ impl CalcLayoutTree {
                 if style.display() == Display::None || style.position().is_out_of_flow() {
                     return None;
                 }
-                let line = match (style.overflow().y.is_scroll_container(), style.display()) {
-                    (true, Display::Block) => Some(height),
-                    (true, _) => child.line_y.map(|y| y.clamp(0.0, height)),
+                let line = match (style.overflow().y.is_scroll_container(), is_block(style)) {
+                    (true, true) => Some(height),
+                    (true, false) => child.line_y.map(|y| y.clamp(0.0, height)),
                     (false, _) => child.line_y,
                 };
                 line.map(|y| child.layout.location.y - child.relative_y + y)

@@ -290,6 +290,8 @@ fn style(
         layout_position: ComputedCssPosition::Static,
         is_inline_level: false,
         is_atomic_inline: false,
+        block_kind: Default::default(),
+        max_lines: None,
         vertical_align: None,
         object_position: None,
         stacking_z_index: None,

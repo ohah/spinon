@@ -110,6 +110,8 @@ pub struct RegisteredStylesheet {
     origin: CssOrigin,
     source_order: usize,
     source: String,
+    /// Stylo가 알려 준 자리를 `source`의 자리로 바꾸는 표
+    places: crate::webkit_box_css::Places,
     sheet: DocumentStyleSheet,
     diagnostics: Vec<CssParseDiagnostic>,
 }
@@ -217,8 +219,9 @@ impl StylesheetRegistry {
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         let parser_css = crate::c11_4_hyphens_css::normalize_css_hyphens(&parser_css, true)
             .unwrap_or_else(|_| source.css.clone());
+        let engine_css = crate::webkit_box_css::for_engine(parser_css, true);
         let stylesheet = Stylesheet::from_str(
-            &parser_css,
+            &engine_css.css,
             UrlExtraData::from(base_url),
             source.origin.as_stylo_origin(),
             Arc::new(self.shared_lock.wrap(MediaList::empty())),
@@ -233,8 +236,14 @@ impl StylesheetRegistry {
             base_url: normalized_base_url,
             origin: source.origin,
             source_order: self.stylesheets.len(),
-            diagnostics: with_undrawn(diagnostics.take(), &source.css, true),
+            diagnostics: source_diagnostics(
+                diagnostics.take(),
+                &engine_css.places,
+                &source.css,
+                true,
+            ),
             source: source.css,
+            places: engine_css.places,
             sheet: DocumentStyleSheet(Arc::new(stylesheet)),
         };
 
@@ -450,23 +459,32 @@ pub(super) fn parse_inline_style_attribute(
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
     let parser_source = crate::c11_4_hyphens_css::normalize_css_hyphens(&parser_source, false)
         .unwrap_or_else(|_| source.to_owned());
+    let engine_css = crate::webkit_box_css::for_engine(parser_source, false);
     let declarations = parse_style_attribute(
-        &parser_source,
+        &engine_css.css,
         &UrlExtraData::from(base_url.clone()),
         Some(&diagnostics),
         quirks_mode,
         CssRuleType::Style,
     );
-    let diagnostics = with_undrawn(diagnostics.take(), source, false);
+    let diagnostics = source_diagnostics(diagnostics.take(), &engine_css.places, source, false);
     (Arc::new(shared_lock.wrap(declarations)), diagnostics)
 }
 
-/// Stylo가 알리지 않은 선언을 진단에 더하고 원문의 차례로 놓습니다.
-fn with_undrawn(
+/// 진단의 자리를 원문에 맞추고, Stylo가 알리지 않은 선언을 더해 원문의 차례로 놓습니다.
+fn source_diagnostics(
     mut diagnostics: Vec<CssParseDiagnostic>,
+    places: &crate::webkit_box_css::Places,
     source: &str,
     is_stylesheet: bool,
 ) -> Vec<CssParseDiagnostic> {
+    for diagnostic in &mut diagnostics {
+        let place = places.original(SourceLocation {
+            line: diagnostic.line,
+            column: diagnostic.column,
+        });
+        diagnostic.column = place.column;
+    }
     diagnostics.extend(crate::prefixed_css::undrawn_declarations(
         source,
         is_stylesheet,

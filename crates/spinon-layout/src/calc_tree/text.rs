@@ -113,7 +113,8 @@ impl CalcLayoutTree {
             });
         }
         let first = snapshot.lines.first().expect("line count checked").baseline;
-        let last = snapshot.lines.last().expect("line count checked").baseline;
+        let last = snapshot.counted_lines().last();
+        let last = last.expect("line count checked").baseline;
         for baseline in [first, last] {
             if !baseline.is_finite() || baseline < 0.0 || baseline > snapshot.height {
                 return Err(LayoutError::UnsupportedTextParagraph {

@@ -19,7 +19,8 @@ pub(super) fn declaration_sources(stylesheets: &[RegisteredStylesheet]) -> HashM
         let offsets = SourceOffsetIndex::new(source);
         let guard = stylesheet.sheet.0.shared_lock.read();
         let rules = stylesheet.sheet.contents(&guard).rules.read_with(&guard);
-        collect_rule_sources(&rules.0, source, &offsets, &guard, &mut sources);
+        let place = |location| stylesheet.places.original(location);
+        collect_rule_sources(&rules.0, source, &offsets, &place, &guard, &mut sources);
     }
     sources
 }
@@ -28,6 +29,7 @@ fn collect_rule_sources(
     rules: &[CssRule],
     source: &str,
     offsets: &SourceOffsetIndex,
+    place: &dyn Fn(SourceLocation) -> SourceLocation,
     guard: &SharedRwLockReadGuard<'_>,
     sources: &mut HashMap<usize, String>,
 ) {
@@ -37,12 +39,12 @@ fn collect_rule_sources(
             if (has_border_width(&style_rule.block, guard)
                 || has_word_break(&style_rule.block, guard))
                 && let Some(declarations) =
-                    declaration_block_source(source, style_rule.source_location, offsets)
+                    declaration_block_source(source, place(style_rule.source_location), offsets)
             {
                 sources.insert(style_rule.block.raw_ptr().as_ptr() as usize, declarations);
             }
         }
-        collect_rule_sources(rule.children(guard), source, offsets, guard, sources);
+        collect_rule_sources(rule.children(guard), source, offsets, place, guard, sources);
     }
 }
 
@@ -330,6 +332,29 @@ mod tests {
             sources
                 .values()
                 .any(|source| { source.contains("border-width: 0.3333333333vh") })
+        );
+    }
+
+    /// 엔진에 넘기는 글에 표식을 끼워 넣어도 뒤에 있는 규칙의 원문을 찾는다.
+    #[test]
+    fn declaration_sources_after_inserted_marks_are_found() {
+        let css =
+            ".a{display:-webkit-box}.b{display:list-item;border-width:3px}.c{border-width:4px}";
+        let mut registry = super::super::StylesheetRegistry::new();
+        registry
+            .append(StylesheetSource {
+                id: "marks".to_owned(),
+                base_url: "https://spinon.invalid/marks.css".to_owned(),
+                origin: CssOrigin::Author,
+                css: css.to_owned(),
+            })
+            .unwrap();
+        let sources = registry.raw_style_declaration_sources();
+        let mut sources: Vec<_> = sources.into_values().collect();
+        sources.sort();
+        assert_eq!(
+            sources,
+            ["border-width:4px", "display:list-item;border-width:3px"]
         );
     }
 

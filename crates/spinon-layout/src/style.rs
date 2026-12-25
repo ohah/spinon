@@ -87,6 +87,18 @@ pub enum LayoutDisplay {
     None,
 }
 
+/// 블록을 부모와 이웃에 잇는 방법입니다.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum LayoutBlockKind {
+    /// 위아래 여백을 자식이나 이웃과 합치는 보통 블록
+    #[default]
+    Flow,
+    /// 여백을 합치지 않는 `display:flow-root`
+    FlowRoot,
+    /// 글만 담은 `display:-webkit-box`. `FlowRoot`와 같지만 마지막 줄 대신 첫 줄을 기준선으로 쓴다.
+    WebkitBox,
+}
+
 /// 제한 runtime profile에서 보존하는 CSS overflow 축 값입니다.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum LayoutOverflow {
@@ -343,6 +355,8 @@ pub struct LayoutPreferredRatio {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LayoutStyle {
     pub display: LayoutDisplay,
+    /// 기본 HTML에서 `display`가 `Block`일 때 어떤 블록인지 나타냅니다.
+    pub block_kind: LayoutBlockKind,
     pub overflow_x: LayoutOverflow,
     pub overflow_y: LayoutOverflow,
     pub box_sizing: LayoutBoxSizing,
@@ -498,6 +512,7 @@ impl Default for LayoutStyle {
             max_height: LayoutDimension::Auto,
             aspect_ratio: None,
             preferred_ratio: None,
+            block_kind: LayoutBlockKind::Flow,
             order: 0,
             flex_basis: LayoutDimension::Auto,
             flex_direction: FlexDirection::Column,

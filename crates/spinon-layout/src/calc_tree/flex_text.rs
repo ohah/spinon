@@ -224,7 +224,8 @@ impl CalcLayoutTree {
             // 모두 접힌 공백은 줄을 만들지 않아 빈 항목과 같은 경계를 사용합니다.
             return Ok(None);
         }
-        let (Some(first), Some(last)) = (snapshot.lines.first(), snapshot.lines.last()) else {
+        let lines = snapshot.counted_lines();
+        let (Some(first), Some(last)) = (lines.first(), lines.last()) else {
             return Err(LayoutError::UnsupportedBaseline {
                 node,
                 reason: "Flex 텍스트 문단에 기준선을 가진 줄이 없습니다",

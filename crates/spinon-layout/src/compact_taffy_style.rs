@@ -10,6 +10,8 @@ use taffy::style::{
 };
 use taffy::{CoreStyle, Dimension, GridTemplateComponent, TrackSizingFunction};
 
+use crate::LayoutBlockKind;
+
 type GridTemplateReference<'a> =
     GenericGridTemplateComponent<String, &'a GridTemplateRepetition<String>>;
 type GridTemplateIterator<'a> = std::iter::Map<
@@ -50,6 +52,8 @@ enum RatioKind {
 #[derive(Clone)]
 pub(super) struct CompactTaffyStyle {
     pub(super) display: Display,
+    /// `display`가 `Block`일 때 어떤 블록인지 나타낸다.
+    pub(super) block_kind: LayoutBlockKind,
     item_is_replaced: bool,
     box_sizing: BoxSizing,
     direction: Direction,
@@ -181,6 +185,7 @@ impl From<taffy::Style> for CompactTaffyStyle {
     fn from(style: taffy::Style) -> Self {
         Self {
             display: style.display,
+            block_kind: LayoutBlockKind::Flow,
             item_is_replaced: style.item_is_replaced,
             box_sizing: style.box_sizing,
             direction: style.direction,
@@ -252,7 +257,7 @@ impl CoreStyle for CompactTaffyStyle {
     }
 
     fn is_block(&self) -> bool {
-        self.display == Display::Block
+        self.display == Display::Block && self.block_kind == LayoutBlockKind::Flow
     }
 
     fn is_grid(&self) -> bool {

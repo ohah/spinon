@@ -175,9 +175,13 @@ pub(super) fn box_rects(
     device_scale_factor: f32,
 ) -> Result<Vec<PlacedRect>, RuntimeLayoutFailure> {
     let mut rects = Vec::new();
-    let mut last_place = GlyphPlace::default();
-    for (fragment, strip) in fragments.iter().zip(strips(fragments)) {
-        last_place = fragment.first_glyph.max(last_place);
+    // 오른쪽에서 왼쪽으로 쓰는 줄의 끝에 남긴 공백은 맨 왼쪽에 놓이지만 글자들보다 나중에 그린다. 그 공백을 담은
+    // 조각은 뒤에 있는 조각과 함께 앞으로 당긴다. 배경은 자기 글자보다 먼저 그리기만 하면 된다.
+    let mut places: Vec<_> = fragments.iter().map(|item| item.first_glyph).collect();
+    for index in (1..places.len()).rev() {
+        places[index - 1] = places[index - 1].min(places[index]);
+    }
+    for ((fragment, strip), place) in fragments.iter().zip(strips(fragments)).zip(places) {
         let Some(paint) = paints.get(&fragment.node) else {
             continue;
         };
@@ -191,7 +195,7 @@ pub(super) fn box_rects(
             )
         })?;
         rects.extend(fills.into_iter().map(|fill| PlacedRect {
-            place: last_place,
+            place,
             layer: Layer::InlineBox,
             fill,
             part: fragment.placed_boxes_before,

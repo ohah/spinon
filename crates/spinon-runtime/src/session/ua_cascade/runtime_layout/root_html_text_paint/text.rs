@@ -39,6 +39,7 @@ pub(super) fn paragraph_style(
         text_indent_flags: spinon_layout::TextIndentFlags::default(),
         text_transform: Default::default(),
         text_align: Default::default(),
+        max_lines: None,
         hyphens: None,
     })
 }

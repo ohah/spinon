@@ -1,10 +1,15 @@
 //! 문단에서 입력을 받는 영역입니다.
 
+use std::collections::BTreeSet;
+
 use spinon_core::NodeId;
 use spinon_layout::{PlacedParagraphBox, TextLayoutSnapshot, TextSource};
 use spinon_render::{CssRect, RuntimeBlankArea, RuntimeCornerRadii};
 
-use super::{Paragraph, RuntimeLayoutFailure, StyleColors, glyph_color, layout_failure, part_of};
+use super::{
+    Paragraph, RuntimeLayoutFailure, StyleColors, glyph_color, inline_paint::GlyphPlace,
+    layout_failure, part_of,
+};
 
 /// 문단이 입력을 받는 영역입니다. 영역마다 앞에 놓인 글 사이의 상자의 개수를 함께 둡니다.
 pub(super) struct HitAreas {
@@ -46,11 +51,12 @@ fn corner_radii(
 
 /// 줄마다 글이 놓인 너비와 줄 높이만큼의 빈 곳과, 글꼴의 ascent와 descent가 차지하는 구간의 영역을 만듭니다.
 /// Chrome처럼 줄 끝에서 접힌 공백은 제외합니다. 인라인 요소의 상자는 안쪽 여백과 테두리까지 입력을
-/// 받습니다. 숨긴 글자와 요소는 입력을 받지 않습니다.
+/// 받습니다. 숨긴 글자와 요소는 입력을 받지 않습니다. `hidden`은 줄임표 뒤에 숨긴 글자입니다.
 pub(super) fn hit_areas(
     owner: NodeId,
     layout: &TextLayoutSnapshot,
     paragraph: &Paragraph<'_>,
+    hidden: &BTreeSet<GlyphPlace>,
     style_colors: &StyleColors,
     scale: f32,
 ) -> Result<HitAreas, RuntimeLayoutFailure> {
@@ -95,7 +101,10 @@ pub(super) fn hit_areas(
             let mut fragments = layout.text_fragments.iter();
             !is_split || fragments.any(|item| (item.first_glyph..=item.last_glyph).contains(&place))
         };
-        let (start, end) = if is_split {
+        // 정렬한 줄에서는 줄임표가 줄의 밖에 놓이기도 한다.
+        let text_end = layout.lines.last().map_or(0, |line| line.text_range.end);
+        let is_ellipsis = run.text_range.start >= text_end;
+        let (start, end) = if is_split || is_ellipsis {
             (f32::NEG_INFINITY, f32::INFINITY)
         } else {
             let start = line.visible_x + offset_x;
@@ -106,7 +115,8 @@ pub(super) fn hit_areas(
         let mut is_visible = Vec::with_capacity(run.glyphs.len());
         for (number, glyph) in run.glyphs.iter().enumerate() {
             let color = glyph_color(owner, &glyph.sources, style_colors)?;
-            is_visible.push(color.is_some() && is_placed(number));
+            let is_hidden = hidden.contains(&(index, number));
+            is_visible.push(color.is_some() && !is_hidden && is_placed(number));
         }
         let glyphs: Vec<_> = run.glyphs.iter().zip(is_visible).collect();
         for group in glyphs

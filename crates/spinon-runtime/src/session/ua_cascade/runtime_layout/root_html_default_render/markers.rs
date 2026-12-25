@@ -174,6 +174,7 @@ pub(super) fn layout_line(
         style: ParagraphStyle {
             white_space: WhiteSpaceMode::Pre,
             text_align: TextAlignMode::Start,
+            max_lines: None,
             text_indent: 0.0,
             text_indent_percent: 0.0,
             text_transform: TextTransformMode::None,

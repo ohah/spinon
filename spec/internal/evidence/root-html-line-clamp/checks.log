@@ -1,0 +1,96 @@
+C16.7 · 글의 줄 수 정하기
+기준 커밋 95fa65c1e
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+262 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 38, 20, 27, 145, 70, 3, 2, 3, 4, 326, 128개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+852 passed; 6 failed; 2 ignored
+6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 1017
+ℹ pass 1012
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+카드 489가지의 픽셀과 점 547,591개의 입력 · 모두 같음
+배율 2.625 · 80가지의 픽셀이 같음
+기준에 없는 무작위 카드 2,100가지 · 픽셀 6가지, 입력 6가지가 다름. 겹치는 것을 빼면 8가지이고 모두 줄 수를 정하지 않아도 다름
+기준에 없는 flow-root 카드 1,400가지 · 모두 같음
+배율 2.625의 무작위 카드 270가지 · 모두 같음
+문서를 스크롤할 수 있는 범위 220가지 · 219가지가 같음. 하나는 오른쪽으로 정렬한 줄임표가 상자의 밖으로 나간 문서
+Android 화면 · 글자를 뺀 픽셀. 둥근 모서리의 곡선을 뺀 모든 픽셀이 채널 차이 3 이하
+앱 묶음 · 기본 앱의 APK와 iOS 앱에 검사용 HTML과 기준이 들어 있지 않음
+iOS 시뮬레이터용 앱 · 빌드 성공. 화면은 확인하지 못함
+
+반대 실험 · 규칙을 하나씩 틀리게 바꾼 결과
+화면이 같은 값도 알림 · 접두사 규칙 검사 실패
+-o- 접두사 · 접두사 규칙 검사 실패
+옛 여백의 initial · 접두사 규칙 검사 실패
+!important를 무시 · 목록 항목의 표식, 선언 바꾸기 검사 실패
+전역 값의 표식 · 목록 항목의 표식 검사 실패
+var의 표식 · 목록 항목의 표식 검사 실패
+자리 되돌리기 · 오류의 자리 검사 실패
+읽을 수 없는 값 · 읽을 수 없는 값 검사 실패
+0줄 · 읽을 수 없는 값 검사 실패
+계산식의 최솟값 · 줄 수 읽기 검사 실패
+원문의 자리 · 원문 찾기 검사 실패
+접두사가 없는 시트의 표식 · 이긴 선언 검사 실패
+줄 수가 이어짐 · 이긴 선언 검사 실패
+마지막 줄에도 줄임표 · 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+줄임표의 차례 · 픽셀 검사 실패
+줄바꿈의 자리 · 배율 2.625의 픽셀, 픽셀 검사 실패
+정렬한 거리 · 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+들여쓰기 · 배율 2.625의 픽셀, 픽셀 검사 실패
+늘린 공백 · 픽셀 검사 실패
+문단의 높이 · 이긴 선언, 두 상태, 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+flow-root의 여백 · 두 상태, 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+-webkit-box의 기준선 · 픽셀 검사 실패
+문단의 마지막 기준선 · 픽셀 검사 실패
+남은 자리를 내림하지 않음 · 픽셀 검사 실패
+-webkit-box의 text-overflow · 픽셀 검사 실패
+버튼을 거부하지 않음 · 받지 않는 상자 검사 실패
+인라인 요소 안의 블록을 지나침 · 받지 않는 상자 검사 실패
+줄 수가 없는 상자의 절대 위치 자식 · 받지 않는 상자 검사 실패
+숨긴 글자의 입력 · 입력 검사 실패
+남긴 공백의 배경 · 픽셀 검사 실패
+여백을 남긴 요소의 바깥 요소를 빠뜨림 · 픽셀, 입력 검사 실패
+상자에 목록의 표시를 붙임 · 픽셀, 입력 검사 실패
+flow-root 넘기기 · 두 상태, 배율 2.625의 픽셀, 픽셀, 입력 검사 실패
+표식만 있어도 상자로 봄 · 두 상태, 입력, 배율 2.625의 픽셀, 받지 않는 상자, 이긴 선언, 픽셀, 긴 문단 검사 실패
+상자 밖의 줄임표 · 입력 검사 실패
+줄바꿈을 품은 요소의 오른쪽 끝에서 잼 · 픽셀, 입력 검사 실패
+줄바꿈을 품은 요소의 여백을 무시 · 픽셀 검사 실패
+
+변조 실험 · 사본의 기준과 기록을 바꾼 결과
+변경 전 Android 화면 재사용 | pass 3 fail 1
+다른 문서의 화면 | pass 3 fail 1
+Android 좌표 원점 변경 | pass 3 fail 1
+렌더 트리 버전 불일치 | pass 3 fail 1
+변경 뒤 기준에서 상자 하나를 뺌 | pass 2 fail 2
+그린 글의 수를 바꿈 | pass 3 fail 1
+다른 상태의 Chrome 화면 | pass 3 fail 1
+변경 코드의 클래스 이름을 바꿈 | pass 2 fail 2
+line-clamp.json에서 조건 하나를 다른 조건으로 바꿈 | pass 3 fail 1
+line-clamp.json에서 조건 하나 삭제 | pass 3 fail 1
+line-clamp.json에서 픽셀 하나 삭제 | pass 3 fail 1
+line-clamp-2.625.json에서 조건 하나를 다른 조건으로 바꿈 | pass 3 fail 1
+line-clamp-2.625.json에서 조건 하나 삭제 | pass 3 fail 1
+line-clamp-2.625.json에서 픽셀 하나 삭제 | pass 3 fail 1

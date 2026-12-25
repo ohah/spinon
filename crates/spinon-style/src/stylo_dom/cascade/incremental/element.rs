@@ -21,10 +21,11 @@ use style::{
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 use super::super::ComputedCssZoom;
 use super::super::{
-    ComputedCssMath, ComputedCssOpacity, ComputedCssOverflow, ComputedCssOverflowClipMargin,
-    ComputedCssOverflowVisualBox, ComputedCssOverscrollBehavior, ComputedCssPosition,
-    ComputedCssTouchAction, ComputedCssVisibility, ComputedCssZIndex, ComputedElementStyle,
-    ComputedStyleProfile, CssCascadeError, CssViewport, FixedContainingBlockEffect, runtime_paint,
+    ComputedBlockKind, ComputedCssMath, ComputedCssOpacity, ComputedCssOverflow,
+    ComputedCssOverflowClipMargin, ComputedCssOverflowVisualBox, ComputedCssOverscrollBehavior,
+    ComputedCssPosition, ComputedCssTouchAction, ComputedCssVisibility, ComputedCssZIndex,
+    ComputedElementStyle, ComputedStyleProfile, CssCascadeError, CssViewport,
+    FixedContainingBlockEffect, runtime_paint,
 };
 use super::dimensions::{computed_layout_dimensions, computed_layout_math_values};
 use super::source_border::{
@@ -34,6 +35,7 @@ use super::source_math::winning_layout_math_values;
 use super::source_word_break::{WordBreakSource, winning_word_break_source};
 use super::spacing::{computed_layout_insets, computed_layout_spacing};
 use super::vertical_align::computed_vertical_align;
+use super::webkit_box::{WebkitBox, webkit_box};
 use super::{
     computed_aspect_ratio_serialization, computed_layout_aspect_ratio, computed_layout_border,
 };
@@ -217,13 +219,31 @@ pub(super) fn computed_element_output(
             computed_aspect_ratio_serialization(computed),
         );
     }
+    let is_root_html = profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1;
+    let webkit_box = webkit_box(computed);
+    let max_lines = match webkit_box {
+        Some(WebkitBox::Clamped(lines)) if is_root_html => Some(lines),
+        _ => None,
+    };
+    let is_text_column = is_root_html && matches!(webkit_box, Some(WebkitBox::Column));
     // 목록 항목은 표시를 빼면 블록과 똑같이 배치한다.
-    let list_item = (profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
+    let list_item = (is_root_html && webkit_box.is_none())
         .then(|| runtime_paint::computed_list_item(computed))
         .flatten();
-    if list_item.is_some() {
+    if max_lines.is_some() || is_text_column {
+        computed_properties.insert("display".to_owned(), "flow-root".to_owned());
+    } else if webkit_box.is_some() {
+        computed_properties.insert("display".to_owned(), "-webkit-box".to_owned());
+    } else if list_item.is_some() {
         computed_properties.insert("display".to_owned(), "block".to_owned());
     }
+    // 여백을 자식과 합치지 않는 것을 빼면 블록과 똑같이 배치한다.
+    let is_flow_root = is_root_html
+        && computed_properties
+            .get_mut("display")
+            .filter(|display| *display == "flow-root")
+            .map(|display| "block".clone_into(display))
+            .is_some();
     let is_atomic_inline = profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
         && computed_properties
             .get_mut("display")
@@ -330,6 +350,12 @@ pub(super) fn computed_element_output(
         layout_position,
         is_inline_level: is_inline_level(computed.get_box().original_display),
         is_atomic_inline,
+        block_kind: match (is_text_column, is_flow_root) {
+            (true, _) => ComputedBlockKind::WebkitBox,
+            (false, true) => ComputedBlockKind::FlowRoot,
+            (false, false) => ComputedBlockKind::Flow,
+        },
+        max_lines,
         vertical_align,
         object_position: (is_html_image
             && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)

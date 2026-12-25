@@ -546,6 +546,18 @@ pub enum ComputedCssVerticalAlign {
     },
 }
 
+/// 기본 HTML의 블록을 부모와 이웃에 잇는 방법입니다.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ComputedBlockKind {
+    /// 위아래 여백을 자식이나 이웃과 합치는 보통 블록
+    #[default]
+    Flow,
+    /// `display:flow-root`
+    FlowRoot,
+    /// 줄 수를 정하지 않은 `display:-webkit-box`. 글만 담을 수 있으며 `FlowRoot`처럼 배치한다.
+    WebkitBox,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ComputedElementStyle {
     pub node_id: NodeId,
@@ -558,6 +570,10 @@ pub struct ComputedElementStyle {
     /// 기본 HTML에서 글 사이에 한 글자처럼 놓는 이미지와 `inline-block`, `inline-flex`, `inline-grid`인지
     /// 나타냅니다. 이때 `properties`의 `display`는 `block`, `flex`, `grid` 가운데 하나입니다.
     pub is_atomic_inline: bool,
+    /// 기본 HTML에서 `properties`의 `display`가 `block`일 때 어떤 블록인지 나타냅니다.
+    pub block_kind: ComputedBlockKind,
+    /// 기본 HTML의 `-webkit-line-clamp`로 정한, 높이에 넣는 줄의 수입니다. 이 상자는 `FlowRoot`입니다.
+    pub max_lines: Option<std::num::NonZeroU32>,
     /// 기본 HTML의 글 사이에 놓는 요소와 상자의 `vertical-align`입니다. 다른 요소에서는 효과가 없으므로 비워
     /// 둡니다.
     pub vertical_align: Option<ComputedCssVerticalAlign>,

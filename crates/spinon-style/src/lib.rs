@@ -33,6 +33,7 @@ mod s04_color_syntax;
 mod stylesheet_registry;
 mod stylo_dom;
 mod wcag_contrast;
+mod webkit_box_css;
 
 pub use computed_background::{
     ComputedBackgroundBox, ComputedBackgroundLayer, ComputedBackgroundLayers,
@@ -53,15 +54,15 @@ pub use stylesheet_registry::{
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 pub use stylo_dom::ComputedCssZoom;
 pub use stylo_dom::{
-    CascadeDiagnostic, ComputedAspectRatioSizingBox, ComputedBorderPaint, ComputedBorderStyle,
-    ComputedCssDimension, ComputedCssEdges, ComputedCssGridArea, ComputedCssGridAutoColumns,
-    ComputedCssGridAutoFlow, ComputedCssGridAutoRepeat, ComputedCssGridAutoRepeatMode,
-    ComputedCssGridAutoRows, ComputedCssGridItemPlacement, ComputedCssGridLayout,
-    ComputedCssGridPlacement, ComputedCssGridTemplateAreas, ComputedCssGridTrackBreadth,
-    ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSize, ComputedCssMath,
-    ComputedCssMaxSize, ComputedCssOpacity, ComputedCssOverflow, ComputedCssOverflowClipMargin,
-    ComputedCssOverflowVisualBox, ComputedCssOverscrollBehavior, ComputedCssPosition,
-    ComputedCssSpacingValue, ComputedCssTouchAction, ComputedCssVerticalAlign,
+    CascadeDiagnostic, ComputedAspectRatioSizingBox, ComputedBlockKind, ComputedBorderPaint,
+    ComputedBorderStyle, ComputedCssDimension, ComputedCssEdges, ComputedCssGridArea,
+    ComputedCssGridAutoColumns, ComputedCssGridAutoFlow, ComputedCssGridAutoRepeat,
+    ComputedCssGridAutoRepeatMode, ComputedCssGridAutoRows, ComputedCssGridItemPlacement,
+    ComputedCssGridLayout, ComputedCssGridPlacement, ComputedCssGridTemplateAreas,
+    ComputedCssGridTrackBreadth, ComputedCssGridTrackLengthPercentage, ComputedCssGridTrackSize,
+    ComputedCssMath, ComputedCssMaxSize, ComputedCssOpacity, ComputedCssOverflow,
+    ComputedCssOverflowClipMargin, ComputedCssOverflowVisualBox, ComputedCssOverscrollBehavior,
+    ComputedCssPosition, ComputedCssSpacingValue, ComputedCssTouchAction, ComputedCssVerticalAlign,
     ComputedCssVisibility, ComputedCssZIndex, ComputedElementStyle, ComputedLayoutAspectRatio,
     ComputedLayoutBorder, ComputedLayoutDimensions, ComputedLayoutInsets, ComputedLayoutSpacing,
     ComputedStyleProfile, ComputedStyleSnapshot, CssCascadeError, CssColorScheme,

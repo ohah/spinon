@@ -135,6 +135,7 @@ impl TextLayoutEngine {
                 overflow_wrap: input.style.overflow_wrap,
                 text_transform: input.style.text_transform,
                 ligatures: input.style.ligatures,
+                max_lines: input.style.max_lines,
                 width: 0.0,
                 height: 0.0,
                 text: normalized.text,
@@ -321,6 +322,11 @@ impl TextLayoutEngine {
                 };
                 let mut on_line = BTreeMap::new();
                 for item in elements {
+                    // 여백만 이 줄에 남긴 요소의 바깥 요소는 자기 상자가 없어도 이 줄에서 시작한다.
+                    let owners = inline_ranges[item.range].owners();
+                    for owner in owners {
+                        on_line.entry(*owner).or_insert(false);
+                    }
                     let node = inline_ranges[item.range].node;
                     *on_line.entry(node).or_default() |= is_visible(item);
                 }
@@ -750,8 +756,14 @@ impl TextLayoutEngine {
             overflow_wrap: input.style.overflow_wrap,
             text_transform: input.style.text_transform,
             ligatures: input.style.ligatures,
+            max_lines: input.style.max_lines,
             width: max_line_advance,
-            height: aligned.map_or(layout_height, |_| next_line_top as f32),
+            height: input
+                .style
+                .max_lines
+                .and_then(|count| lines.get(count.get() as usize))
+                .map(|line| line.line_top)
+                .unwrap_or_else(|| aligned.map_or(layout_height, |_| next_line_top as f32)),
             text: normalized.text,
             sources: normalized.sources,
             lines,

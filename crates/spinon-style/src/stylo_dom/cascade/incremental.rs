@@ -113,6 +113,8 @@ mod source_word_break;
 mod spacing;
 #[path = "incremental/vertical_align.rs"]
 mod vertical_align;
+
+mod webkit_box;
 pub(super) use aspect_ratio::{computed_aspect_ratio_serialization, computed_layout_aspect_ratio};
 pub(super) use border::{computed_layout_border, used_width};
 pub(super) use compute::{CascadeComputeRequest, compute_cascade_with_reuse};

@@ -454,6 +454,7 @@ pub(super) fn ahem_paragraph_style() -> ParagraphStyle {
         text_indent_flags: spinon_layout::TextIndentFlags::default(),
         text_transform: Default::default(),
         text_align: Default::default(),
+        max_lines: None,
     }
 }
 

@@ -1,19 +1,48 @@
-//! 상자의 너비를 넘은 줄을 `text-overflow:ellipsis`로 줄입니다.
+//! 상자의 너비를 넘은 줄을 `text-overflow:ellipsis`로, 줄 수를 넘은 글을 `-webkit-line-clamp`로 줄입니다.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, NodeId};
 use spinon_layout::{
-    LayoutTextSnapshot, ParagraphStyle, TextLayoutEngine, TextLayoutSnapshot, WhiteSpaceMode,
+    LayoutTextSnapshot, LineEndings, ParagraphStyle, TextLayoutEngine, TextLayoutSnapshot,
+    WhiteSpaceMode,
 };
-use spinon_style::{ComputedCssOverflow, ComputedElementStyle};
+use spinon_style::{ComputedBlockKind, ComputedCssOverflow, ComputedElementStyle};
 
 use super::{RuntimeLayoutFailure, inline_paint::GlyphPlace, markers, property, unsupported_style};
 
 const ELLIPSIS: &str = "…";
 
-/// 요소에 직접 놓인 줄이 넘쳤을 때 끝에 놓을 글입니다. 넘친 내용을 자르는 블록에서만 효과가 있습니다.
-pub(super) fn ending(
+/// 요소에 직접 놓인 줄의 끝에 놓을 글입니다.
+#[derive(Clone, Default)]
+pub(super) struct Endings<Line> {
+    /// 상자의 너비를 넘은 줄에 놓는다.
+    overflowing: Option<Line>,
+    /// 줄 수를 정한 상자에서 마지막으로 보이는 줄에 놓는다. 뒤에 줄이 더 있을 때만 쓴다.
+    last_counted: Option<Line>,
+}
+
+/// 줄의 끝에 놓을 글이 하나라도 있으면 돌려줍니다.
+pub(super) fn endings(
+    snapshot: &HostDocumentSnapshot,
+    root: HostNodeHandle,
+    root_style: &ComputedElementStyle,
+    style: &ComputedElementStyle,
+) -> Result<Option<Endings<String>>, RuntimeLayoutFailure> {
+    let endings = Endings {
+        overflowing: overflow_ending(snapshot, root, root_style, style)?,
+        last_counted: style.max_lines.map(|_| ELLIPSIS.to_owned()),
+    };
+    if style.block_kind == ComputedBlockKind::WebkitBox {
+        // Chrome은 글을 이름 없는 자식에 담으므로 `text-overflow`의 효과가 없다.
+        return Ok(None);
+    }
+    let has_any = endings.overflowing.is_some() || endings.last_counted.is_some();
+    Ok(has_any.then_some(endings))
+}
+
+/// `text-overflow`가 정한 글입니다. 넘친 내용을 자르는 블록에서만 효과가 있습니다.
+fn overflow_ending(
     snapshot: &HostDocumentSnapshot,
     root: HostNodeHandle,
     root_style: &ComputedElementStyle,
@@ -62,12 +91,12 @@ fn quoted(value: &str) -> Option<String> {
 
 /// 요소마다 줄의 끝에 놓을 글을 그 요소의 글꼴로 조판합니다. 글꼴에 `…`가 없으면 마침표 셋을 씁니다.
 pub(super) fn layout(
-    endings: &BTreeMap<NodeId, String>,
+    endings: &BTreeMap<NodeId, Endings<String>>,
     paragraph_styles: &BTreeMap<NodeId, ParagraphStyle>,
     engine: &mut TextLayoutEngine,
-) -> Result<BTreeMap<NodeId, TextLayoutSnapshot>, RuntimeLayoutFailure> {
+) -> Result<BTreeMap<NodeId, Endings<TextLayoutSnapshot>>, RuntimeLayoutFailure> {
     let mut result = BTreeMap::new();
-    for (&node, ending) in endings {
+    for (&node, endings) in endings {
         let Some(paragraph) = paragraph_styles.get(&node) else {
             continue;
         };
@@ -76,30 +105,47 @@ pub(super) fn layout(
             word_spacing: 0.0,
             ..paragraph.clone()
         };
-        let mut line = |text: &str| markers::layout_line(node, text, &style, engine);
-        let mut laid_out = line(ending);
-        if laid_out.is_err() && ending == ELLIPSIS {
-            laid_out = line("...");
-        }
-        result.insert(node, laid_out?);
+        let mut line = |ending: &Option<String>| {
+            let Some(ending) = ending else {
+                return Ok(None);
+            };
+            let mut line = |text: &str| markers::layout_line(node, text, &style, engine);
+            let mut laid_out = line(ending);
+            if laid_out.is_err() && ending == ELLIPSIS {
+                laid_out = line("...");
+            }
+            laid_out.map(Some)
+        };
+        let laid_out = Endings {
+            overflowing: line(&endings.overflowing)?,
+            last_counted: line(&endings.last_counted)?,
+        };
+        result.insert(node, laid_out);
     }
     Ok(result)
 }
 
-/// 넘친 줄을 줄인 문단입니다.
+/// 줄을 줄인 문단입니다.
 pub(super) struct Shortened {
     pub(super) text: LayoutTextSnapshot,
     pub(super) hidden_glyphs: BTreeSet<GlyphPlace>,
     pub(super) hidden_boxes: BTreeSet<NodeId>,
 }
 
-pub(super) fn shorten(text: &LayoutTextSnapshot, ellipsis: &TextLayoutSnapshot) -> Shortened {
+pub(super) fn shorten(
+    text: &LayoutTextSnapshot,
+    endings: &Endings<TextLayoutSnapshot>,
+) -> Shortened {
     let mut text = text.clone();
     let wraps = !matches!(
         text.input.style.white_space,
         WhiteSpaceMode::NoWrap | WhiteSpaceMode::Pre | WhiteSpaceMode::PreWithTabSize(_)
     );
-    let hidden = text.layout.truncate_lines(ellipsis, wraps);
+    let endings = LineEndings {
+        overflowing: endings.overflowing.as_ref(),
+        last_counted: endings.last_counted.as_ref(),
+    };
+    let hidden = text.layout.truncate_lines(endings, wraps);
     Shortened {
         text,
         hidden_glyphs: hidden.glyphs,
