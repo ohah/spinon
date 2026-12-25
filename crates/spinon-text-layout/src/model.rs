@@ -19,9 +19,21 @@ pub struct InlineBoxStyle {
     pub padding: InlineEdges,
     pub margin_left: f32,
     pub margin_right: f32,
+    /// 요소의 `direction`입니다. 여러 줄에 걸친 요소의 시작하는 여백이 놓이는 쪽을 정합니다. `Auto`이면 문단의 방향을
+    /// 따릅니다.
+    pub direction: TextDirection,
 }
 
 impl InlineBoxStyle {
+    /// 시작하는 여백이 오른쪽에 있는지 여부입니다.
+    pub(crate) fn starts_on_right(self, paragraph_is_rtl: bool) -> bool {
+        match self.direction {
+            TextDirection::Auto => paragraph_is_rtl,
+            TextDirection::Ltr => false,
+            TextDirection::Rtl => true,
+        }
+    }
+
     pub(crate) fn is_empty(self) -> bool {
         self.border.is_zero()
             && self.padding.is_zero()

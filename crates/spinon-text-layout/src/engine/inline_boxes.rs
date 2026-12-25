@@ -196,9 +196,9 @@ pub(super) fn prepare_inline_boxes(
     let is_space = |text: &Range<usize>| {
         normalized.text.get(text.clone()) == Some(" ") && !normalized.empties.contains(&text.start)
     };
-    // 요소가 시작하는 쪽과 끝나는 쪽의 여백. 오른쪽에서 왼쪽으로 쓰는 문단에서는 오른쪽 여백이 먼저 온다.
+    // 요소가 시작하는 쪽과 끝나는 쪽의 여백. 오른쪽에서 왼쪽으로 쓰는 요소에서는 오른쪽 여백이 먼저 온다.
     let edges_of = |style: &InlineBoxStyle| {
-        if input.style.direction == TextDirection::Rtl {
+        if style.starts_on_right(input.style.direction == TextDirection::Rtl) {
             (style.right_edge(), style.left_edge())
         } else {
             (style.left_edge(), style.right_edge())

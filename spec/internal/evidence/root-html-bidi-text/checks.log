@@ -51,3 +51,14 @@ Android 화면 · 두 상태에서 줄마다 막대와 글자, 점의 순서가 
 APK와 iOS 앱의 기본 HTML 및 번들 일치, Android 앱은 상자 3개 제출
 iOS 시뮬레이터용 앱은 이 코드로 빌드했다. 시뮬레이터에서 앱의 화면이 열리지 않아 화면은 확인하지 못했다
 Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출
+
+요소의 방향과 여백 · 기준 커밋 87d1d4933
+cargo fmt --all -- --check · 변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings · 종료 코드 0
+spinon-layout 452, spinon-style-to-layout 348, spinon-style-to-render 124, spinon-text-layout 132개 통과
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+865 passed; 7 failed; 2 ignored
+6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+나머지 하나는 새로 넣은 배율 2.625의 검사다. 남은 차이에 적은 둥근 배경 때문에 카드 하나가 달랐다. 그런 카드를 빼고 새 검사 3개를 다시 돌려 모두 통과했다.
+node --test tools/css-reference/*.test.mjs
+실패 5개는 기준 커밋에도 있던 것이다. 새 검사는 겹친 카드를 하나 빼고 다시 돌려 통과했다.

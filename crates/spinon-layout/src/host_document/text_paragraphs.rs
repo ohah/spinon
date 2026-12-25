@@ -10,8 +10,8 @@ use spinon_text_layout::{
 
 use crate::{
     HostInlineBoxes, LayoutBlockKind, LayoutDisplay, LayoutError, LayoutGridItemTextSource,
-    LayoutLengthPercentage, LayoutStyle, TextAnchor, TextFlowInput, TextFlowItem,
-    TextParagraphInput,
+    LayoutLengthPercentage, LayoutStyle, TextAnchor, TextDirection, TextFlowInput, TextFlowItem,
+    TextParagraphDirection, TextParagraphInput,
 };
 
 mod anonymous_flex;
@@ -679,6 +679,12 @@ fn fixed_inline_box_style(style: LayoutStyle, root_html: bool) -> Option<InlineB
         padding: edges,
         margin_left: fixed_margin(margin.left)?,
         margin_right: fixed_margin(margin.right)?,
+        // 기본 HTML이 아닌 화면은 요소의 방향을 따로 받지 않는다.
+        direction: match root_html {
+            true if style.direction == TextDirection::Rtl => TextParagraphDirection::Rtl,
+            true => TextParagraphDirection::Ltr,
+            false => TextParagraphDirection::Auto,
+        },
     };
     let sums = [
         inline.border.left + inline.padding.left + inline.margin_left,

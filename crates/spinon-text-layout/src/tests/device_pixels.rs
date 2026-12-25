@@ -78,6 +78,7 @@ fn whole_pixel_paragraphs_do_not_change_with_the_device_scale() {
             },
             margin_left: 9.0,
             margin_right: -3.0,
+            direction: crate::TextDirection::Auto,
         },
     );
     input.inline_run_styles.insert(

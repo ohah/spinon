@@ -181,6 +181,7 @@ walk(step);</code></pre>
 ```
 
 - `br`이나 보존한 줄바꿈 문자로 줄을 바꾸면 줄마다 순서를 따로 정한다. 줄 끝의 문장 부호와 상자는 다음 줄의 글자에 영향을 받지 않는다.
+- 인라인 요소에 `direction`만 쓰면 글자의 차례는 그대로이고, 요소가 여러 줄에 걸칠 때 처음과 끝의 여백과 테두리가 놓이는 쪽만 바뀐다. `rtl`인 요소는 첫 줄의 오른쪽에서 시작해 마지막 줄의 왼쪽에서 끝난다. [카드 499가지](evidence/root-html-bidi-text/README.md#요소의-방향과-여백)의 픽셀과 입력을 Chrome과 비교했다.
 - `dir`은 블록에 쓴다. 인라인 요소의 `dir`과 `dir="auto"`는 `unsupported_visible_root_html_attribute`, `bdi`와 `bdo`는 `unsupported_visible_root_html_element`, `unicode-bidi`는 `unsupported_computed_value`로 보고한다.
 
 [문단 832개](evidence/root-html-bidi-text/README.md)에서 글자가 놓인 순서를 Chrome과 비교했다.
@@ -823,7 +824,7 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - `nowrap` 요소의 끝에 있는 공백 뒤에서는 줄을 나누지 않는다. 요소의 바깥에도 공백을 쓰면 나눈다.
 - 줄을 나누지 않는 요소가 줄에 들어가지 않으면 통째로 다음 줄로 간다. 그래도 들어가지 않으면 넘친 채로 둔다.
 - `pre`와 `pre-wrap` 요소는 자기 안의 공백과 줄바꿈을 지킨다. `::before`와 `::after`에서 `content:"\a"`와 함께 쓰면 그 자리에서 줄을 바꾼다.
-- 요소에 쓴 `dir`과 `unicode-bidi`는 거부한다. `direction`만 쓰면 Chrome처럼 글자의 차례는 그대로이지만, 여러 줄에 걸친 요소의 좌우 여백은 아직 문단의 방향으로 놓는다.
+- 요소에 쓴 `dir`과 `unicode-bidi`는 거부한다. `direction`만 쓰면 Chrome처럼 [여백이 놓이는 쪽](#방향이-섞인-글)만 바뀐다.
 
 [카드 778가지](evidence/root-html-inline-white-space/README.md)의 픽셀과 입력을 Chrome과 비교했다.
 

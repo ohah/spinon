@@ -70,6 +70,8 @@ mod images;
 mod inline_atoms;
 #[path = "flex_tests/inline_boxes.rs"]
 mod inline_boxes;
+#[path = "flex_tests/inline_direction.rs"]
+mod inline_direction;
 #[path = "flex_tests/inline_png_cache.rs"]
 mod inline_png_cache;
 #[path = "flex_tests/inline_white_space.rs"]

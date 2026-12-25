@@ -321,7 +321,10 @@ impl LineEdges {
             let first = range.text.start + usize::from(range.moved_start);
             let starts = line.contains(&first) && !range.detached_start;
             let ends = line.start < range.text.end && range.text.end <= line.end;
-            let (left, right) = if rtl { (ends, starts) } else { (starts, ends) };
+            let (left, right) = match range.style.starts_on_right(rtl) {
+                true => (ends, starts),
+                false => (starts, ends),
+            };
             // 접힌 공백은 다른 글자가 없는 요소와 그 바깥 요소의 자리만 정한다.
             let mut outside = empty
                 .iter()
@@ -500,23 +503,29 @@ impl LineEdges {
         for (position, &index) in self.tails.iter().enumerate() {
             let own = &ranges[index];
             let width = start_edge(own, self.rtl);
-            let margin = if self.rtl {
-                own.style.margin_right
-            } else {
-                own.style.margin_left
+            let on_right = own.style.starts_on_right(self.rtl);
+            // 줄과 방향이 다른 요소의 여백은 줄이 끝나는 쪽에 있다.
+            let (margin, outer) = match (on_right, self.rtl) {
+                (true, true) => (own.style.margin_right, 0.0),
+                (true, false) => (0.0, own.style.margin_right),
+                (false, true) => (0.0, own.style.margin_left),
+                (false, false) => (own.style.margin_left, 0.0),
             };
             let inner = self.tails[position + 1..]
                 .iter()
                 .map(|&index| &ranges[index]);
             let inner = inner.filter(|tail| tail.is_inside(own));
             let inner: f32 = inner.map(|tail| start_edge(tail, self.rtl)).sum();
-            let (from, to) = (cursor + sign * margin, cursor + sign * (width + inner));
+            let (from, to) = (
+                cursor + sign * margin,
+                cursor + sign * (width + inner - outer),
+            );
             boxes.push(PlacedBox {
                 range: index,
                 left: from.min(to),
                 right: from.max(to),
-                has_left_edge: !self.rtl,
-                has_right_edge: self.rtl,
+                has_left_edge: !on_right,
+                has_right_edge: on_right,
                 clusters: Vec::new(),
             });
             cursor += sign * width;
@@ -525,7 +534,7 @@ impl LineEdges {
 }
 
 fn start_edge(range: &InlineRange, rtl: bool) -> f32 {
-    if rtl {
+    if range.style.starts_on_right(rtl) {
         range.style.right_edge()
     } else {
         range.style.left_edge()

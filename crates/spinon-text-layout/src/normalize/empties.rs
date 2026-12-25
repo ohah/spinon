@@ -193,7 +193,7 @@ pub(super) fn drop_empty_line(input: &ParagraphInput, result: &mut NormalizedTex
         if !before.any(|source| source.inline_ancestors.contains(owner)) {
             return !style.is_flat();
         }
-        if input.style.direction == TextDirection::Rtl {
+        if style.starts_on_right(input.style.direction == TextDirection::Rtl) {
             !style.is_flat_on_left()
         } else {
             !style.is_flat_on_right()
