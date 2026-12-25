@@ -7,8 +7,8 @@ use parley::{
     BaseDirection, IndentOptions, InlineBoxKind,
     layout::PositionedLayoutItem,
     style::{
-        FontFeatures, FontWeight as ParleyFontWeight, Language, OverflowWrap, TextStyle,
-        TextWrapMode, WhiteSpaceCollapse,
+        FontFeatures, FontWeight as ParleyFontWeight, Language, TextStyle, TextWrapMode,
+        WhiteSpaceCollapse,
     },
 };
 use spinon_core::{NodeId, TextOrientation, WritingMode};
@@ -322,11 +322,7 @@ impl TextLayoutEngine {
                     "\"liga\" off, \"clig\" off, \"dlig\" off, \"hlig\" off, \"calt\" off",
                 ),
             },
-            overflow_wrap: match effective_overflow_wrap {
-                OverflowWrapMode::Normal => OverflowWrap::Normal,
-                OverflowWrapMode::Anywhere => OverflowWrap::Anywhere,
-                OverflowWrapMode::BreakWord => OverflowWrap::BreakWord,
-            },
+            overflow_wrap: super::run_styles::parley_overflow_wrap(effective_overflow_wrap),
             text_wrap_mode: match input.style.white_space {
                 WhiteSpaceMode::NoWrap
                 | WhiteSpaceMode::Pre
@@ -367,7 +363,7 @@ impl TextLayoutEngine {
             leading: normalized.leading_empties(),
         };
         let line_breaks = line_breaks::chrome_line_breaks(
-            &normalized.text,
+            &normalized,
             parley_word_break,
             input.style.line_break,
             &special,
@@ -470,8 +466,13 @@ fn min_content_inline_advance(
             && !text
                 .get(..range.end)
                 .is_some_and(|text| text.ends_with('\n'));
-        let trailing =
-            align::counted_trailing_advance(&line, text, input.style.white_space, soft_wrapped);
+        let trailing = align::counted_trailing_advance(&line, normalized, soft_wrapped);
+        let skipped: f32 = line
+            .runs()
+            .flat_map(|run| run.visual_clusters().collect::<Vec<_>>())
+            .filter(|cluster| normalized.is_skipped_in_min_content(cluster.text_range().start))
+            .map(|cluster| cluster.advance())
+            .sum();
         let mut inline_width = 0.0;
         for item in line.items() {
             if let PositionedLayoutItem::InlineBox(positioned) = item {
@@ -490,6 +491,7 @@ fn min_content_inline_advance(
             metrics,
             input.style.suppressed_letter_spacing(),
         ) - trailing
+            - skipped
             - inline_width
             - empty_box_advance(&range, inline_boundaries)
             + metrics.indent;
@@ -509,7 +511,9 @@ fn min_content_inline_advance(
     let boxes = inline_boundaries.values();
     let boxes = boxes.filter(|boundary| boundary.placed.is_some());
     let boxes: BTreeSet<_> = boxes.map(|boundary| boundary.text_index).collect();
-    for boundary in inline_boundaries.values() {
+    // 표시에는 여백이 없다.
+    let edges = inline_boundaries.values();
+    for boundary in edges.filter(|boundary| boundary.mark.is_none()) {
         // 상자 뒤에서는 언제나 줄을 나눈다. 바로 뒤에서 시작하는 요소의 첫 텍스트 노드가 공백 뒤에 낱말도 담고
         // 있으면 여백은 그 낱말에 붙는다. 공백뿐이면 상자에 남는다.
         let start = boundary.text_index;

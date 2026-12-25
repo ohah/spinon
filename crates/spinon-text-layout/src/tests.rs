@@ -612,7 +612,7 @@ fn vertical_logical_intrinsics_reject_out_of_profile_text_style_and_topology() {
             font_style: crate::FontStyleMode::Normal,
             letter_spacing: 0.0,
             word_spacing: 0.0,
-            text_transform: Default::default(),
+            ..Default::default()
         },
     );
     assert_vertical_intrinsic_rejected(&mut engine, &with_inline_run_style);
@@ -1037,6 +1037,8 @@ mod paragraph_boxes;
 #[path = "tests/paragraph_style.rs"]
 mod paragraph_style;
 
+#[path = "tests/inline_white_space.rs"]
+mod inline_white_space;
 #[path = "tests/line_breaks.rs"]
 mod line_breaks;
 #[path = "tests/spacing.rs"]

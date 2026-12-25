@@ -99,6 +99,18 @@ pub enum WhiteSpaceMode {
     BreakSpaces,
 }
 
+impl WhiteSpaceMode {
+    /// 이어진 공백과 줄바꿈을 그대로 두는지 여부입니다.
+    pub(crate) fn preserves_spaces(self) -> bool {
+        !matches!(self, Self::Normal | Self::NoWrap | Self::PreLine)
+    }
+
+    /// 줄을 나눌 수 있는지 여부입니다.
+    pub fn wraps(self) -> bool {
+        !matches!(self, Self::NoWrap | Self::Pre | Self::PreWithTabSize(_))
+    }
+}
+
 /// C11.4 익명 Grid `pre` fixture에서 허용하는 computed CSS `tab-size` 값입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum TabSize {
@@ -367,6 +379,9 @@ pub struct InlineRunStyle {
     pub letter_spacing: f32,
     pub word_spacing: f32,
     pub text_transform: TextTransformMode,
+    pub white_space: WhiteSpaceMode,
+    pub word_break: WordBreakMode,
+    pub overflow_wrap: OverflowWrapMode,
 }
 
 impl InlineRunStyle {
@@ -409,6 +424,9 @@ impl Default for InlineRunStyle {
             letter_spacing: 0.0,
             word_spacing: 0.0,
             text_transform: TextTransformMode::None,
+            white_space: WhiteSpaceMode::Normal,
+            word_break: WordBreakMode::Normal,
+            overflow_wrap: OverflowWrapMode::Normal,
         }
     }
 }
@@ -489,4 +507,11 @@ pub struct ParagraphInput {
     pub inline_styles: std::collections::BTreeMap<NodeId, InlineBoxStyle>,
     /// C15.2b에서 명시한 inline owner의 family/size/line-height override입니다.
     pub inline_run_styles: std::collections::BTreeMap<NodeId, InlineRunStyle>,
+}
+
+impl ParagraphInput {
+    /// 바깥 요소부터 놓은 `owners`의 가장 안쪽에 있는 글의 공백 처리 방법입니다.
+    pub fn white_space_in(&self, owners: &[NodeId]) -> WhiteSpaceMode {
+        crate::wrapping::WrapStyle::of(self, owners).white_space
+    }
 }

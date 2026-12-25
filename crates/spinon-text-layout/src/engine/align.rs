@@ -5,9 +5,15 @@ use std::{
 
 use parley::layout::Line;
 
-use crate::{BOX_CHARACTER, TextAlignMode, WhiteSpaceMode};
+use crate::{BOX_CHARACTER, TextAlignMode, WhiteSpaceMode, normalize::NormalizedText};
 
 use super::{inline_boxes::InlineRange, run_styles::EMPTY_BOX_ADVANCE};
+use justify::{Side, stretched_places};
+use trailing::{move_kept_spaces, trailing_spaces, trailing_spaces_width};
+
+mod justify;
+mod trailing;
+pub(super) use trailing::counted_trailing_advance;
 
 /// 좌표를 비교할 때 누적된 부동소수점 오차로 보는 크기입니다.
 pub(super) const EPSILON: f32 = 1.0e-3;
@@ -15,11 +21,9 @@ pub(super) const EPSILON: f32 = 1.0e-3;
 /// 줄을 정렬하는 데 필요한 문단의 값입니다.
 pub(super) struct Alignment<'a> {
     pub(super) align: TextAlignMode,
-    pub(super) white_space: WhiteSpaceMode,
+    pub(super) normalized: &'a NormalizedText,
     pub(super) rtl: bool,
     pub(super) available_width: f32,
-    /// 글이 없는 요소를 나타내는 공백의 위치
-    pub(super) empties: &'a BTreeSet<usize>,
 }
 
 /// 정렬한 줄에서 글자와 인라인 상자가 놓이는 자리입니다.
@@ -76,7 +80,6 @@ impl PlacedLine {
     /// `visible_advance`는 Parley가 줄 밖에 매단 공백을 이미 뺀 너비입니다.
     pub(super) fn new<B: parley::style::Brush>(
         line: &Line<'_, B>,
-        text: &str,
         paragraph: &Alignment<'_>,
         soft_wrapped: bool,
         visible_advance: f32,
@@ -84,18 +87,47 @@ impl PlacedLine {
     ) -> Option<Self> {
         let metrics = line.metrics();
         let rtl = paragraph.rtl;
-        let left = metrics.offset + if rtl { metrics.hanging_advance } else { 0.0 };
+        let normalized = paragraph.normalized;
+        let (text, wrapping) = (normalized.text.as_str(), &normalized.wrapping);
+        // 글자마다 규칙이 다르면 Parley가 줄 밖에 매단 공백이 실제와 다를 수 있어서 매단 공백을 직접 뺀다.
         let mut clusters = clusters(line)?;
-        place_empties(&mut clusters, paragraph.empties, text);
+        let (end, kept) = trailing_spaces(line, &clusters, paragraph, soft_wrapped, ranges);
+        let recounts = wrapping.is_mixed() && (soft_wrapped || end < line.text_range().end);
+        let is_outside = rtl && !recounts;
+        let left = metrics.offset
+            + if is_outside {
+                metrics.hanging_advance
+            } else {
+                0.0
+            };
+        place_empties(&mut clusters, &normalized.empties, text);
         clusters.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.rank.cmp(&b.rank)));
+        let reordered = if soft_wrapped {
+            move_kept_spaces(&mut clusters, normalized, line.text_range().start..end, rtl)
+        } else {
+            BTreeMap::new()
+        };
 
-        let end = hanging_start(line, text, paragraph.white_space, soft_wrapped);
         let trailing = |cluster: &Cluster| cluster.text.start >= end;
-        let collapses = paragraph.white_space != WhiteSpaceMode::PreWrap;
-        let edges = LineEdges::new(&clusters, line.text_range(), (end, collapses), rtl, ranges);
+        let keeps_space = |start: usize| wrapping.at(start).white_space == WhiteSpaceMode::PreWrap;
+        let collapses = |start: usize| {
+            !keeps_space(start) && !kept.contains(&start) && !text[start..].starts_with('\n')
+        };
+        let is_visible = |start: usize| start < end || !collapses(start);
+        let edges = LineEdges::new(
+            &clusters,
+            line.text_range(),
+            (end, &is_visible),
+            rtl,
+            ranges,
+        );
         let mut moves = Vec::new();
         let mut advance = visible_advance + edges.total;
-        if !soft_wrapped && !collapses && edges.total != 0.0 {
+        if recounts {
+            advance += metrics.hanging_advance;
+        }
+        let last = clusters.iter().map(|cluster| cluster.text.start).max();
+        if !soft_wrapped && !recounts && last.is_some_and(keeps_space) && edges.total != 0.0 {
             // 강제로 끝난 줄의 보존한 공백은 상자를 넘은 만큼만 매단다. Parley는 요소의 여백을
             // 알지 못하므로 다시 계산한다.
             advance += metrics.hanging_advance;
@@ -111,7 +143,7 @@ impl PlacedLine {
                 advance -= cluster.width;
             }
         }
-        if metrics.hanging_advance == 0.0 {
+        if recounts || metrics.hanging_advance == 0.0 {
             for cluster in clusters.iter().filter(|cluster| trailing(cluster)) {
                 moves.push((cluster.x + cluster.width, -cluster.width));
                 advance -= cluster.width;
@@ -123,29 +155,7 @@ impl PlacedLine {
             .iter()
             .filter(|cluster| !trailing(cluster))
             .collect();
-        let mut gaps: Vec<_> = visible
-            .windows(2)
-            .filter_map(|pair| {
-                if paragraph.empties.contains(&pair[0].text.start) {
-                    return None;
-                }
-                let side = stretched_side(text, &pair[0].text, &pair[1].text)?;
-                Some((pair[0].x + pair[0].width, side))
-            })
-            .collect();
-        if rtl {
-            // 줄 끝에 남긴 공백도 넓힌다. 공백으로 시작하는 줄은 넓힐 곳을 하나 줄인다.
-            let is_space = |start| {
-                let character = first_char(text, start);
-                matches!(character, Some(' ' | '\u{a0}')) && !paragraph.empties.contains(&start)
-            };
-            if let Some(last) = visible.last().filter(|last| is_space(last.text.start)) {
-                gaps.push((last.x + last.width, Side::After(last.text.start)));
-            }
-            if is_space(line.text_range().start) {
-                gaps.pop();
-            }
-        }
+        let gaps = stretched_places(&visible, normalized, rtl);
         let justified = paragraph.align == TextAlignMode::Justify
             && soft_wrapped
             && space > 0.0
@@ -184,7 +194,11 @@ impl PlacedLine {
             };
             hanging_x.insert(cluster.text.start, x);
             // 접힌 공백은 자리를 차지하지 않는다.
-            outside += if collapses { 0.0 } else { cluster.width };
+            outside += if collapses(cluster.text.start) {
+                0.0
+            } else {
+                cluster.width
+            };
         }
 
         let mut line = Self {
@@ -203,16 +217,20 @@ impl PlacedLine {
                     Some(x) => x - cluster.x,
                     None => line.shift_at(cluster.x),
                 };
-                let shift = shift + edges.offset(cluster.text.start);
+                let start = cluster.text.start;
+                let shift = shift + edges.offset(start) + reordered.get(&start).unwrap_or(&0.0);
                 let widened = widened.get(&cluster.text.start);
                 let placed = PlacedCluster {
                     shift,
-                    collapsed: collapses && trailing(cluster),
+                    collapsed: !is_visible(cluster.text.start),
                     ..widened.copied().unwrap_or_default()
                 };
                 (cluster.text.start, placed)
             })
             .collect();
+        for cluster in &mut clusters {
+            cluster.x -= reordered.get(&cluster.text.start).unwrap_or(&0.0);
+        }
         line.boxes = edges.place(&clusters, &line.clusters, ranges);
         line.order = edges.order;
         Some(line)
@@ -257,11 +275,11 @@ struct EdgeGroup {
 
 impl LineEdges {
     /// `clusters`는 왼쪽부터 놓은 글자이고 `end`는 줄 끝에 매달린 공백이 시작하는 위치입니다.
-    /// `collapses`이면 그 공백은 접혀서 사라집니다.
+    /// `is_visible`은 접혀서 사라지지 않은 글자인지 알려 줍니다.
     fn new(
         clusters: &[Cluster],
         line: Range<usize>,
-        (end, collapses): (usize, bool),
+        (end, is_visible): (usize, &dyn Fn(usize) -> bool),
         rtl: bool,
         ranges: &[InlineRange],
     ) -> Self {
@@ -283,7 +301,7 @@ impl LineEdges {
         let (mut before, mut after) = (vec![0.0; order.len()], vec![0.0; order.len()]);
         let has = |range: &InlineRange, visible: bool| {
             let mut own = order.iter().filter(|start| range.text.contains(start));
-            own.any(|start| (!collapses || *start < end) == visible)
+            own.any(|start| is_visible(*start) == visible)
         };
         // 이 줄에는 접힌 공백만 있는 요소. 여백은 그 자리에 놓는다.
         let empty = ranges.iter();
@@ -312,8 +330,7 @@ impl LineEdges {
             let keeps_space = !has(range, true) || outside.any(|inner| inner.is_inside(range));
             let begin = groups.len();
             for (position, start) in order.iter().enumerate() {
-                let is_visible = !collapses || *start < end;
-                if !range.text.contains(start) || !is_visible && !keeps_space {
+                if !range.text.contains(start) || !is_visible(*start) && !keeps_space {
                     continue;
                 }
                 match groups[begin..].last_mut() {
@@ -581,94 +598,8 @@ fn clusters<B: parley::style::Brush>(line: &Line<'_, B>) -> Option<Vec<Cluster>>
     Some(clusters)
 }
 
-/// 줄 끝에 이어진 공백의 너비를 모두 더합니다.
-fn trailing_spaces_width(clusters: &[Cluster], line: &Range<usize>, text: &str) -> f32 {
-    let content = text.get(line.clone()).unwrap_or_default();
-    let content = content.trim_end_matches('\n').trim_end_matches([' ', '\t']);
-    let end = line.start + content.len();
-    let spaces = clusters.iter().filter(|cluster| cluster.text.start >= end);
-    spaces.map(|cluster| cluster.width).sum()
-}
-
-/// 줄 끝에 매달리는 공백이 시작하는 위치입니다. 매달리지 않으면 줄의 끝입니다.
-fn hanging_start<B: parley::style::Brush>(
-    line: &Line<'_, B>,
-    text: &str,
-    white_space: WhiteSpaceMode,
-    soft_wrapped: bool,
-) -> usize {
-    let range = line.text_range();
-    if !soft_wrapped || white_space == WhiteSpaceMode::BreakSpaces {
-        return range.end;
-    }
-    // 인라인 상자만 있는 줄에는 글자 범위가 없다.
-    text.get(range.clone()).map_or(range.end, |content| {
-        range.start + content.trim_end_matches([' ', '\t']).len()
-    })
-}
-
-/// 줄 끝에서 빼야 하는데 Parley의 줄 너비에 남아 있는 공백의 너비입니다.
-///
-/// Parley는 공백이 문단과 방향이 다른 글자에 붙어 있으면 줄 밖에 매달지 않습니다
-/// (UAX #9 L1).
-pub(super) fn counted_trailing_advance<B: parley::style::Brush>(
-    line: &Line<'_, B>,
-    text: &str,
-    white_space: WhiteSpaceMode,
-    soft_wrapped: bool,
-) -> f32 {
-    if line.metrics().hanging_advance != 0.0 {
-        return 0.0;
-    }
-    let start = hanging_start(line, text, white_space, soft_wrapped);
-    let clusters = line.runs().flat_map(|run| {
-        run.visual_clusters()
-            .filter(|cluster| cluster.text_range().start >= start)
-            .map(|cluster| cluster.advance())
-            .collect::<Vec<_>>()
-    });
-    clusters.sum()
-}
-
-/// 양쪽 맞춤에서 넓어지는 글자의 시작 위치와 방향입니다.
-enum Side {
-    After(usize),
-    Before(usize),
-}
-
-/// 양쪽 맞춤이 두 글자 사이를 넓히는지 판단합니다. 공백 뒤와 한자·가나의 양옆이 넓어집니다.
-fn stretched_side(text: &str, left: &Range<usize>, right: &Range<usize>) -> Option<Side> {
-    let (before, after) = (
-        first_char(text, left.start)?,
-        first_char(text, right.start)?,
-    );
-    if matches!(before, ' ' | '\t' | '\u{a0}') || is_cjk(before) {
-        Some(Side::After(left.start))
-    } else {
-        is_cjk(after).then_some(Side::Before(right.start))
-    }
-}
-
 fn first_char(text: &str, start: usize) -> Option<char> {
     text.get(start..)?.chars().next()
-}
-
-/// 띄어쓰기 없이 이어 쓰는 한자와 가나, 전각 문장 부호입니다. 한글은 띄어쓰기에서만 넓힙니다.
-fn is_cjk(value: char) -> bool {
-    matches!(value,
-        '\u{2e80}'..='\u{2fdf}'
-        | '\u{2ff0}'..='\u{3029}'
-        | '\u{3031}'..='\u{3098}'
-        | '\u{309b}'..='\u{312f}'
-        | '\u{3190}'..='\u{31ef}'
-        | '\u{3200}'..='\u{9fff}'
-        | '\u{f900}'..='\u{faff}'
-        | '\u{fe30}'..='\u{fe6f}'
-        | '\u{ff00}'..='\u{ff0c}'
-        | '\u{ff0e}'..='\u{ff1a}'
-        | '\u{ff1d}'
-        | '\u{ff1f}'..='\u{ff9d}'
-        | '\u{20000}'..='\u{3ffff}')
 }
 
 /// 정렬한 줄에서 보이는 내용이 시작하는 x 좌표입니다. `space`는 남은 너비이고 넘치면 음수입니다.

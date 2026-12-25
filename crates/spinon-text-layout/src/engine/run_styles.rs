@@ -1,13 +1,16 @@
 use std::ops::Range;
 
 use parley::{
-    InlineBox, TreeBuilder,
+    InlineBox, OverflowWrap, TextWrapMode, TreeBuilder,
     style::{FontWeight, LineHeight, StyleProperty, WhiteSpaceCollapse},
 };
 use spinon_core::NodeId;
 
 use super::line_breaks::BreakPurpose;
-use crate::{InlineRunStyle, ParagraphInput, VerticalAlign};
+use crate::{
+    InlineRunStyle, OverflowWrapMode, ParagraphInput, VerticalAlign, WhiteSpaceMode,
+    normalize::NormalizedText,
+};
 
 /// Parley는 줄의 처음에서 너비가 0인 글자 뒤를 줄을 나눌 자리로 보지 않습니다. Chrome은 빈 상자 뒤에서도
 /// 나누므로 아주 좁은 너비를 주고, 줄을 놓을 때 다시 뺍니다.
@@ -33,6 +36,9 @@ fn base_run_style(input: &ParagraphInput) -> InlineRunStyle {
         letter_spacing: input.style.letter_spacing,
         word_spacing: input.style.word_spacing,
         text_transform: input.style.text_transform,
+        white_space: input.style.white_space,
+        word_break: input.style.word_break,
+        overflow_wrap: input.style.overflow_wrap,
     }
 }
 
@@ -148,7 +154,11 @@ pub(super) fn push_content(
                 builder.push_inline_box(item);
             }
             let next = boxes.peek().map_or(end, |item| item.index.min(end));
-            builder.push_text(&normalized.text[cursor..next]);
+            if normalized.wrapping.is_mixed() {
+                push_wrapped_text(builder, normalized, cursor..next, size.is_some(), purpose);
+            } else {
+                builder.push_text(&normalized.text[cursor..next]);
+            }
             cursor = next;
         }
         if size.is_some() {
@@ -158,6 +168,73 @@ pub(super) fn push_content(
     builder.push_text(&normalized.text[cursor..]);
     for item in boxes {
         builder.push_inline_box(item);
+    }
+}
+
+pub(super) fn parley_overflow_wrap(mode: OverflowWrapMode) -> OverflowWrap {
+    match mode {
+        OverflowWrapMode::Normal => OverflowWrap::Normal,
+        OverflowWrapMode::Anywhere => OverflowWrap::Anywhere,
+        OverflowWrapMode::BreakWord => OverflowWrap::BreakWord,
+    }
+}
+
+/// 요소마다 규칙이 다른 문단의 글을 넣습니다. Parley는 앞 글자의 `TextWrapMode`와 뒤 글자의
+/// `OverflowWrap`으로 두 글자 사이를 나눌지 정하므로 글자마다 구해서 넘깁니다.
+fn push_wrapped_text(
+    builder: &mut TreeBuilder<'_, [u8; 4]>,
+    normalized: &NormalizedText,
+    range: Range<usize>,
+    is_placeholder: bool,
+    purpose: BreakPurpose,
+) {
+    let style_at = |start: usize| {
+        let wrap = if normalized.wraps_after(start) {
+            TextWrapMode::Wrap
+        } else {
+            TextWrapMode::NoWrap
+        };
+        let emergency = match normalized.emergency_before(start) {
+            // 내용의 너비를 잴 때는 `break-word`로 나누지 않는다.
+            OverflowWrapMode::BreakWord if purpose == BreakPurpose::Widths => {
+                OverflowWrapMode::Normal
+            }
+            mode => mode,
+        };
+        // 공백은 미리 접어 두었으므로 줄바꿈 문자만 지키면 된다. Parley는 보존한 줄바꿈 앞의 접히는 공백을 지운다.
+        let before_break = normalized.text[start..].starts_with(" \n")
+            && normalized.wrapping.at(start).collapses_spaces();
+        let collapse = match normalized.wrapping.at(start).white_space {
+            _ if before_break => WhiteSpaceCollapse::Preserve,
+            WhiteSpaceMode::Normal | WhiteSpaceMode::NoWrap | WhiteSpaceMode::PreLine => {
+                WhiteSpaceCollapse::PreserveBreaks
+            }
+            WhiteSpaceMode::BreakSpaces => WhiteSpaceCollapse::BreakSpaces,
+            WhiteSpaceMode::Pre | WhiteSpaceMode::PreWithTabSize(_) | WhiteSpaceMode::PreWrap => {
+                WhiteSpaceCollapse::Preserve
+            }
+        };
+        // 상자와 글이 없는 요소의 공백 규칙은 부르는 쪽에서 정했다.
+        let collapse = (!is_placeholder).then_some(collapse);
+        (wrap, parley_overflow_wrap(emergency), collapse)
+    };
+    let text = &normalized.text[range.clone()];
+    let mut starts = text.char_indices().map(|(index, _)| range.start + index);
+    let mut first = range.start;
+    while first < range.end {
+        let style = style_at(first);
+        let next = starts.find(|&start| start > first && style_at(start) != style);
+        let next = next.unwrap_or(range.end);
+        let (wrap, overflow, collapse) = style;
+        let mut properties = vec![
+            StyleProperty::TextWrapMode(wrap),
+            StyleProperty::OverflowWrap(overflow),
+        ];
+        properties.extend(collapse.map(StyleProperty::WhiteSpaceCollapse));
+        builder.push_style_modification_span(&properties);
+        builder.push_text(&normalized.text[first..next]);
+        builder.pop_style_span();
+        first = next;
     }
 }
 

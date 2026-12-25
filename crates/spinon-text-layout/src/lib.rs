@@ -7,6 +7,7 @@ mod normalize;
 mod raster;
 mod snapshot;
 mod truncate;
+mod wrapping;
 
 pub use engine::TextLayoutEngine;
 pub use engine::decorations::{

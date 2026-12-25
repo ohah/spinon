@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 
 use parley::{
@@ -89,6 +89,9 @@ impl TextLayoutEngine {
             before_collapsible: false,
             follows_space: false,
             leads_with_space: false,
+            before_dropped: false,
+            after_unwrapped: false,
+            before_break: false,
             strut: (0.0, 0.0),
             after_break: false,
             placed: None,
@@ -159,7 +162,7 @@ impl TextLayoutEngine {
             crate::WhiteSpaceMode::PreWithTabSize(_) => None,
             // 줄을 나누지 않는 문단에서는 여백이 넘쳐도 요소를 옮기지 않는다.
             crate::WhiteSpaceMode::NoWrap | crate::WhiteSpaceMode::Pre
-                if !inline_boundaries.is_empty() =>
+                if !inline_boundaries.is_empty() && !normalized.wrapping.is_mixed() =>
             {
                 None
             }
@@ -190,6 +193,15 @@ impl TextLayoutEngine {
             range.detached_start = starts.on_previous_line.contains(&range.node);
             range.moved_start = starts.on_next_line.contains(&range.node);
         }
+        if normalized.wrapping.is_mixed() {
+            // 새 줄의 처음에서 사라지는 공백에서 시작한 요소는 여백이 없어도 다음 줄에서 시작한다.
+            let ends: BTreeSet<_> = layout.lines().map(|line| line.text_range().end).collect();
+            for range in &mut inline_ranges {
+                let (start, len) = (range.text.start, range.text.len());
+                range.moved_start |=
+                    len > 1 && ends.contains(&(start + 1)) && normalized.is_dropped_space(start);
+            }
+        }
         if input.style.hyphens == Some(crate::HyphensMode::Auto)
             && has_overwide_auto_hyphenated_line(
                 &layout,
@@ -207,10 +219,9 @@ impl TextLayoutEngine {
         layout.align(Alignment::Left, AlignmentOptions::default());
         let alignment = align::Alignment {
             align: input.style.text_align,
-            white_space: input.style.white_space,
+            normalized: &normalized,
             rtl: layout.is_rtl(),
             available_width,
-            empties: &normalized.empties,
         };
         let trailing_empty_line = trailing_empty_line_height(&layout, &normalized.text);
         let layout_height = layout.height() - trailing_empty_line.unwrap_or(0.0);
@@ -287,7 +298,6 @@ impl TextLayoutEngine {
                 line_index + 1 < line_count && !normalized.text[..text_range.end].ends_with('\n');
             let placed = align::PlacedLine::new(
                 &line,
-                &normalized.text,
                 &alignment,
                 soft_wrapped,
                 visible_line_advance,
@@ -371,15 +381,15 @@ impl TextLayoutEngine {
             let hangs_after = |node: NodeId| {
                 let overflows = metrics.indent + metrics.advance > available_width + 1.0 / 64.0;
                 let mut sources = normalized.sources.iter();
-                input.style.white_space == WhiteSpaceMode::PreWrap
-                    && (overflows
-                        || soft_wrapped
-                            && sources.any(|source| {
-                                source.node == node && source.paragraph_utf8.end > text_end
-                            }))
+                overflows
+                    || soft_wrapped
+                        && sources.any(|source| {
+                            source.node == node && source.paragraph_utf8.end > text_end
+                        })
             };
-            let leading_end =
-                separate_leading_spaces(input.style.white_space, &normalized, text_start);
+            let keeps_space =
+                |start: usize| normalized.wrapping.at(start).white_space == WhiteSpaceMode::PreWrap;
+            let leading_end = separate_leading_spaces(&normalized, text_start);
             let first_run = runs.len();
             let first_box = placed_boxes.len();
             let is_placeholder = |start: usize| {
@@ -500,7 +510,10 @@ impl TextLayoutEngine {
                             let owner = glyph.sources.first().map(|source| source.node);
                             let spaces = if start < leading_end {
                                 SeparateSpaces::Leading
-                            } else if is_trailing && owner.is_some_and(hangs_after) {
+                            } else if is_trailing
+                                && keeps_space(start)
+                                && owner.is_some_and(hangs_after)
+                            {
                                 SeparateSpaces::Hanging
                             } else {
                                 SeparateSpaces::No
@@ -798,16 +811,12 @@ type FragmentKind = (usize, bool, SeparateSpaces);
 
 /// Chrome은 `pre-wrap`과 `break-spaces`에서 문단의 처음과 강제 줄바꿈 뒤에 있는 공백을 뒤의 글자와
 /// 떼어 놓습니다. 줄의 첫 텍스트 노드에서만 그렇게 합니다. 그 공백이 끝나는 위치를 돌려줍니다.
-fn separate_leading_spaces(
-    white_space: WhiteSpaceMode,
-    normalized: &NormalizedText,
-    line_start: usize,
-) -> usize {
+fn separate_leading_spaces(normalized: &NormalizedText, line_start: usize) -> usize {
     let (before, line) = normalized.text.split_at(line_start);
     let starts_anew = before.is_empty() || before.ends_with('\n');
     if !starts_anew
         || !matches!(
-            white_space,
+            normalized.wrapping.at(line_start).white_space,
             WhiteSpaceMode::PreWrap | WhiteSpaceMode::BreakSpaces
         )
     {

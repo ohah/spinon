@@ -801,8 +801,31 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - `word-break`에는 `normal`, `keep-all`, `break-all`을 쓴다. `keep-all`은 한글과 한자 사이를 나누지 않는다. 띄어쓰기와 문장 부호 뒤에서는 나눈다.
 - `overflow-wrap`에는 `normal`, `anywhere`, `break-word`를 쓴다. `word-wrap`도 같은 뜻이다. `anywhere`와 `break-word`는 상자보다 긴 낱말을 나누는 결과가 같고, 내용으로 너비를 정할 때 다르다. `min-content`에서 `anywhere`는 글자 하나의 너비까지, `break-word`는 가장 긴 낱말의 너비까지 줄어든다.
 - 속성을 지정하지 않은 글도 Chrome과 같은 자리에서 나눈다. 주소의 `/` 뒤에서는 나누지 않고, `한“글`은 따옴표 앞에서 나눈다. 일본어의 작은 가나와 장음 앞에서도 나눈다.
-- 문단마다 한 값을 쓴다. `span`에 따로 지정한 줄바꿈 속성은 아직 적용하지 않고, 이때 오류도 보고하지 않는다.
+- 세 속성은 문단 안의 요소에도 쓴다. 나뉘면 안 되는 날짜나 가격은 [`nowrap`으로 묶는다](#요소마다-다른-줄바꿈).
 - `auto`가 아닌 `line-break`는 거부한다. `style` 속성에 쓰면 `unsupported_inline_property`, 스타일시트에 쓰면 `cascade_failed`를 보고한다. `word-break:break-word`는 스타일 엔진이 읽지 못한다. 같은 결과를 내는 `overflow-wrap:anywhere`를 쓴다. [Chrome과 모바일 비교](evidence/root-html-text-wrap/README.md)와 [줄을 나누는 방법](0070-c15-1-inline-text-layout.md#줄을-나누는-자리)을 참고한다.
+
+### 요소마다 다른 줄바꿈
+
+문단 안의 요소에 `white-space`와 `word-break`, `overflow-wrap`을 쓰면 그 요소의 글에만 적용한다.
+
+```html
+<style>
+  .day { white-space:nowrap; }
+  .label::after { content:"\a"; white-space:pre; }
+  .link { overflow-wrap:anywhere; }
+</style>
+<p>늦어도 <span class="day">12월 28일 월요일</span>에는 문 앞에 놓아 둡니다.</p>
+<p><b class="label">받는 사람</b>김하늘</p>
+<p>영수증 <span class="link">https://spinon.example/orders/20261225/receipt</span></p>
+```
+
+- 두 글자 사이에서 줄을 나눌 수 있는지는 앞 글자의 요소가 정한다. 그 요소가 줄을 나누지 않으면 요소가 끝난 자리에서 바깥의 규칙으로 정한다. `nowrap` 요소를 둘 이어 놓으면 두 요소의 사이에서는 나눈다.
+- `nowrap` 요소의 끝에 있는 공백 뒤에서는 줄을 나누지 않는다. 요소의 바깥에도 공백을 쓰면 나눈다.
+- 줄을 나누지 않는 요소가 줄에 들어가지 않으면 통째로 다음 줄로 간다. 그래도 들어가지 않으면 넘친 채로 둔다.
+- `pre`와 `pre-wrap` 요소는 자기 안의 공백과 줄바꿈을 지킨다. `::before`와 `::after`에서 `content:"\a"`와 함께 쓰면 그 자리에서 줄을 바꾼다.
+- 요소에 쓴 `dir`과 `unicode-bidi`는 거부한다. `direction`만 쓰면 Chrome처럼 글자의 차례는 그대로이지만, 여러 줄에 걸친 요소의 좌우 여백은 아직 문단의 방향으로 놓는다.
+
+[카드 778가지](evidence/root-html-inline-white-space/README.md)의 픽셀과 입력을 Chrome과 비교했다.
 
 ### 테두리의 모양과 모서리
 

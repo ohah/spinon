@@ -11,7 +11,9 @@ use std::{
 use spinon_core::NodeId;
 
 use super::{NormalizedText, SourceCharacter, push_character, push_suppressed_sources};
-use crate::{BOX_CHARACTER, ParagraphInput, TextDirection, TextSourceRange};
+use crate::{
+    BOX_CHARACTER, ParagraphInput, TextDirection, TextSourceRange, wrapping::BREAK_CHARACTER,
+};
 
 /// 글이 없는 요소가 문단에서 차지하는 자리의 글자입니다. 접힌 공백처럼 너비가 없습니다.
 pub(super) const EMPTY_ELEMENT: char = ' ';
@@ -81,6 +83,10 @@ impl NormalizedText {
 pub(super) struct Gap {
     /// 이 사이에 공백 하나를 이미 놓았는지 여부
     pub(super) has_space: bool,
+    /// 놓은 공백에서 줄을 나눌 수 없는지 여부. 줄을 나누는 요소의 공백이 합쳐지면 그 자리에서 나눈다.
+    pub(super) needs_break: bool,
+    /// 줄을 나누는 글자를 마지막으로 넣은 텍스트 노드
+    pub(super) broken_in: Option<NodeId>,
     /// 요소마다 처음과 마지막 글자의 번호
     pub(super) bounds: BTreeMap<NodeId, (usize, usize)>,
 }
@@ -88,13 +94,15 @@ pub(super) struct Gap {
 impl Gap {
     /// 접힌 공백을 버립니다. 공백밖에 없던 요소는 글이 없는 요소로 남깁니다. `spaces`에는 글자의 번호도 있습니다.
     pub(super) fn suppress(
-        &self,
+        &mut self,
         result: &mut NormalizedText,
         spaces: &[(usize, SourceCharacter)],
     ) {
         let first = spaces.first().map_or(0, |(index, _)| *index);
         for (index, space) in spaces {
-            push_suppressed_sources(result, std::slice::from_ref(space));
+            if !self.has_space || !self.push_break(result, space) {
+                push_suppressed_sources(result, std::slice::from_ref(space));
+            }
             self.keep_blank_elements(result, first, *index, space);
         }
     }
@@ -109,9 +117,12 @@ impl Gap {
         let (first, first_space) = &spaces[0];
         push_character(result, first_space, ' ');
         self.has_space = true;
+        self.needs_break = !first_space.white_space.wraps();
         let shared = result.text.len() - 1..result.text.len();
         for (index, space) in &spaces[1..] {
-            if shared.end == result.text.len() {
+            if self.push_break(result, space) {
+                // 이 공백이 줄을 나누는 글자를 가진다.
+            } else if shared.end == result.text.len() {
                 result.sources.push(TextSourceRange {
                     node: space.node,
                     source_utf16: space.source_utf16.clone(),
@@ -123,6 +134,18 @@ impl Gap {
             }
             self.keep_blank_elements(result, first + 1, *index, space);
         }
+    }
+
+    /// 놓은 공백에서 줄을 나눌 수 없고 이 공백에서는 나눌 수 있으면, 줄을 나누는 글자를 넣고 `true`를 돌려줍니다.
+    /// 텍스트 노드마다 하나씩 넣습니다.
+    fn push_break(&mut self, result: &mut NormalizedText, space: &SourceCharacter) -> bool {
+        let is_new = self.broken_in != Some(space.node);
+        let is_needed = self.needs_break && space.white_space.wraps() && is_new;
+        if is_needed {
+            push_character(result, space, BREAK_CHARACTER);
+            self.broken_in = Some(space.node);
+        }
+        is_needed
     }
 
     /// `first`번째 글자 뒤에서 시작해 이 공백에서 끝나는 요소가 있으면 글이 없는 요소로 남깁니다.

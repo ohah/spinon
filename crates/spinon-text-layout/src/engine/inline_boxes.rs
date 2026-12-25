@@ -11,6 +11,7 @@ use super::line_marks::{self, EmptyElement, LineMark};
 use crate::{
     BOX_CHARACTER, InlineBoxStyle, MAX_INLINE_DEPTH, OverflowWrapMode, ParagraphBoxSize,
     ParagraphInput, TextDirection, TextLayoutError, WhiteSpaceMode, WordBreakMode,
+    wrapping::BREAK_CHARACTER,
 };
 
 /// 문단 안의 인라인 요소와 그 글자의 범위입니다.
@@ -93,6 +94,13 @@ pub(super) struct InlineBoundary {
     pub(super) follows_space: bool,
     /// 요소의 첫 텍스트 노드는 공백뿐이고 뒤에 다른 내용이 이어집니다.
     pub(super) leads_with_space: bool,
+    /// 새 줄의 처음에서 사라지는 공백으로 시작하는 요소의 여백입니다. 공백의 앞에서 줄을 나눈 것으로 봅니다.
+    pub(super) before_dropped: bool,
+    /// 바로 앞의 낱말이 줄을 나누지 않는 요소에 있는지 여부입니다. 그 낱말이 줄을 넘었으면 뒤에서 시작하는 요소는 다음
+    /// 줄로 넘어갑니다.
+    pub(super) after_unwrapped: bool,
+    /// 줄을 나누는 글자로 시작하는 요소의 여백입니다. 그 글자와 함께 앞줄에 남습니다.
+    pub(super) before_break: bool,
     /// 공백 말고는 아무것도 없는 요소입니다.
     pub(super) is_space: bool,
     /// 요소의 글꼴과 `line-height`가 기준선의 위아래로 차지하는 크기입니다.
@@ -217,7 +225,7 @@ pub(super) fn prepare_inline_boxes(
         let has_more = range.text.len() > 1;
         let follows_box = before.ends_with(BOX_CHARACTER) && after.starts_with(' ') && has_more;
         let is_separable = range.follows_space || follows_box;
-        if is_separable && !has_event && !input.boxes.is_empty() {
+        if is_separable && !has_event {
             events.push(InlineBoxEvent {
                 after_break: false,
                 placed: None,
@@ -436,6 +444,11 @@ pub(super) fn prepare_inline_boxes(
                 && normalized.empties.contains(&(event.index - 1));
         let leads_with_space =
             event.edge == InlineEdge::Start && owner.is_some_and(|owner| spaced.contains(owner));
+        // 줄을 나누지 않는 글이 넘쳤으면 뒤의 공백과 합쳐진 요소도 앞줄에 남지 않는다.
+        let words = normalized.text[..event.index].trim_end_matches([' ', BREAK_CHARACTER]);
+        let last_word = words.char_indices().next_back();
+        let after_unwrapped = normalized.wrapping.is_mixed()
+            && last_word.is_some_and(|(index, _)| !normalized.wrapping.at(index).wraps());
         let range = owner.and_then(|owner| ranges.get(owner));
         let is_space = range.is_some_and(|range| is_space(&range.text));
         boundaries.insert(
@@ -448,25 +461,32 @@ pub(super) fn prepare_inline_boxes(
                 group_width: None,
                 breaks_before: false,
                 before_collapsible: false,
-                follows_space: event.follows_space,
+                follows_space: event.follows_space && !after_unwrapped,
                 leads_with_space,
+                before_dropped: event.edge == InlineEdge::Start
+                    && event.mark.is_none()
+                    && normalized.is_dropped_space(event.index),
+                after_unwrapped,
+                before_break: normalized.text[event.index..].starts_with(BREAK_CHARACTER),
                 is_space,
                 strut: (0.0, 0.0),
                 kind: event.kind,
                 after_break: event.after_break,
                 placed: event.placed,
                 mark: event.mark,
-                empty_element: is_after_empty
-                    .then(|| EmptyElement::new(input, normalized, event.index)),
+                empty_element: is_after_empty.then(|| EmptyElement::new(normalized, event.index)),
             },
         );
     }
     // 이어서 끝나거나 시작하는 요소의 여백을 뒤에서부터 더한다.
-    let wraps_anywhere = input.style.overflow_wrap != OverflowWrapMode::Normal
-        || matches!(
-            input.style.word_break,
-            WordBreakMode::BreakAll | WordBreakMode::BreakWord
-        );
+    let wraps_anywhere = |index: usize| {
+        let before = normalized.text[..index].chars().next_back();
+        let start = index - before.map_or(0, char::len_utf8);
+        let style = normalized.wrapping.at(start);
+        style.wraps()
+            && (style.emergency() != OverflowWrapMode::Normal
+                || style.word_break == WordBreakMode::BreakAll)
+    };
     let mut group = (usize::MAX, false, 0.0);
     for boundary in boundaries.values_mut().rev() {
         let (index, is_start) = (boundary.text_index, boundary.is_start);
@@ -480,12 +500,13 @@ pub(super) fn prepare_inline_boxes(
         group.2 += boundary.width;
         let next = normalized.skip_empties(index);
         let rest = &normalized.text[next..];
-        if !is_start || rest.starts_with([' ', '\n']) {
+        if !is_start || rest.starts_with([' ', '\n', BREAK_CHARACTER]) {
             boundary.group_width = Some(group.2);
             boundary.before_collapsible = is_start
                 && rest.starts_with(' ')
-                && input.style.white_space != WhiteSpaceMode::PreWrap;
-            boundary.breaks_before = boundary.before_collapsible && wraps_anywhere;
+                && normalized.wrapping.at(next).white_space != WhiteSpaceMode::PreWrap;
+            boundary.breaks_before =
+                boundary.before_dropped || boundary.before_collapsible && wraps_anywhere(index);
         }
     }
     let mut ranges: Vec<_> = ranges.into_values().collect();

@@ -72,6 +72,8 @@ mod inline_atoms;
 mod inline_boxes;
 #[path = "flex_tests/inline_png_cache.rs"]
 mod inline_png_cache;
+#[path = "flex_tests/inline_white_space.rs"]
+mod inline_white_space;
 #[path = "flex_tests/inline_width.rs"]
 mod inline_width;
 #[path = "flex_tests/input_targets.rs"]

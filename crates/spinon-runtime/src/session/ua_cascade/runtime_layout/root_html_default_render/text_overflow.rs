@@ -5,7 +5,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, NodeId};
 use spinon_layout::{
     LayoutTextSnapshot, LineEndings, ParagraphStyle, TextLayoutEngine, TextLayoutSnapshot,
-    WhiteSpaceMode,
 };
 use spinon_style::{ComputedBlockKind, ComputedCssOverflow, ComputedElementStyle};
 
@@ -137,10 +136,7 @@ pub(super) fn shorten(
     endings: &Endings<TextLayoutSnapshot>,
 ) -> Shortened {
     let mut text = text.clone();
-    let wraps = !matches!(
-        text.input.style.white_space,
-        WhiteSpaceMode::NoWrap | WhiteSpaceMode::Pre | WhiteSpaceMode::PreWithTabSize(_)
-    );
+    let wraps = text.input.style.white_space.wraps();
     let endings = LineEndings {
         overflowing: endings.overflowing.as_ref(),
         last_counted: endings.last_counted.as_ref(),

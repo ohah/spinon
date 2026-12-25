@@ -35,6 +35,9 @@ fn styled(parts: &[&str], family: &str, direction: TextDirection) -> ParagraphIn
             letter_spacing: 0.0,
             word_spacing: 0.0,
             text_transform: Default::default(),
+            white_space: input.style.white_space,
+            word_break: input.style.word_break,
+            overflow_wrap: input.style.overflow_wrap,
         };
         input.inline_run_styles.insert(owner, style);
     }

@@ -42,6 +42,16 @@ impl LineIndent {
     }
 }
 
+/// 줄에 놓은 시작 여백입니다.
+struct PlacedStart<'a> {
+    x: f32,
+    boundary: &'a InlineBoundary,
+    /// 앞줄의 끝에 남는지 여부
+    stays: bool,
+    /// 앞의 글이 이미 줄을 넘었는지 여부
+    is_outside: bool,
+}
+
 /// 한 줄을 채우는 동안 바뀌는 값입니다. 줄을 처음부터 다시 채울 때 함께 되돌립니다.
 #[derive(Default)]
 struct LineProgress<'a> {
@@ -49,8 +59,8 @@ struct LineProgress<'a> {
     used: f32,
     /// 앞 낱말만 남기고 다음 줄로 보낸 여백
     moved: f32,
-    /// 시작하는 여백의 자리와, 앞줄의 끝에 남는지 여부
-    starts: Vec<(f32, &'a InlineBoundary, bool)>,
+    /// 다음 줄로 넘어갈 수 있는 시작 여백
+    starts: Vec<PlacedStart<'a>>,
     /// 마지막 글자의 끝과, 그때까지 놓은 여백. 앞의 글에 붙은 빈 요소도 글로 본다.
     text_end: (f32, f32),
     /// 마지막 글자의 끝과 그 앞에 놓은 여백을 더한 자리
@@ -68,6 +78,10 @@ struct LineProgress<'a> {
     before_empty: Option<(f32, usize, BreakerState)>,
     /// 강제 줄바꿈 바로 앞에 있는 빈 요소를 놓기 전의 상태
     before_last: Option<BreakerState>,
+    /// 새 줄의 처음에서 사라지는 공백의 끝과 그 공백의 위치
+    dropped_end: Option<(f32, usize)>,
+    /// 줄을 나눌 수 없는 글 뒤에서 끝나는 음수 여백. 그 글까지는 이만큼 줄을 넘어도 된다.
+    loose: f32,
 }
 
 impl LineProgress<'_> {
@@ -145,15 +159,40 @@ pub(super) fn break_lines<B: Brush>(
                         state.append_inline_box_to_line(item.advance, 0.0, 0.0);
                         continue;
                     }
-                    if let Some(LineMark::BoxOverhang(width)) = boundary.mark {
-                        place.overhang = width;
+                    if let Some(LineMark::Loose(width)) = boundary.mark {
+                        place.loose = width;
                         let state = breaker.state_mut();
                         state.append_inline_box_to_line(item.advance, 0.0, 0.0);
                         state.set_line_max_advance(limit - place.used + width + indent);
                         continue;
                     }
+                    if boundary.mark == Some(LineMark::EndsAfterSpace) {
+                        let state = breaker.state_mut();
+                        state.append_inline_box_to_line(item.advance, 0.0, 0.0);
+                        if item.advance + place.used > full {
+                            breaker.break_next_with_length(1);
+                            break None;
+                        }
+                        continue;
+                    }
+                    if boundary.mark == Some(LineMark::AfterDroppedSpace) {
+                        place.dropped_end = Some((item.advance, boundary.text_index - 1));
+                        let state = breaker.state_mut();
+                        state.append_inline_box_to_line(item.advance, 0.0, 0.0);
+                        continue;
+                    }
+                    if let Some(LineMark::BoxOverhang(width)) = boundary.mark {
+                        place.overhang = width;
+                        let state = breaker.state_mut();
+                        state.append_inline_box_to_line(item.advance, 0.0, 0.0);
+                        state.set_line_max_advance(
+                            limit - place.used + place.loose + width + indent,
+                        );
+                        continue;
+                    }
                     if boundary.mark == Some(LineMark::SplitsBeforeEmpty) {
-                        if place.closed_end > full && !place.box_overflows {
+                        let stays = !place.box_overflows && !boundary.after_unwrapped;
+                        if place.closed_end > full && stays {
                             // 공백이 줄 밖으로 나갔으면 다음 낱말을 품은 요소도 이 줄에서 시작한다.
                             place.starts.clear();
                         } else if !returns && item.advance > 0.0 {
@@ -180,7 +219,7 @@ pub(super) fn break_lines<B: Brush>(
                         let state = breaker.state_mut();
                         state.append_inline_box_to_line(item.advance, size.ascent, size.descent);
                         if overhang > 0.0 {
-                            state.set_line_max_advance(limit - place.used + indent);
+                            state.set_line_max_advance(limit - place.used + place.loose + indent);
                         }
                         continue;
                     }
@@ -205,15 +244,15 @@ pub(super) fn break_lines<B: Brush>(
                         }
                         let state = breaker.state_mut();
                         state.append_inline_box_to_line(item.advance, 0.0, 0.0);
-                        state.set_line_max_advance(limit - place.used + indent);
+                        state.set_line_max_advance(limit - place.used + place.loose + indent);
                         continue;
                     }
                     if boundary.is_space && boundary.is_start {
                         place.before_space = Some(place.word_end);
                     }
-                    let ends_outside = boundary
-                        .group_width
-                        .is_some_and(|width| item.advance > limit - place.used - width);
+                    let ends_outside = boundary.group_width.is_some_and(|width| {
+                        item.advance > limit + place.loose - place.used - width
+                    });
                     // 상자 뒤에서는 언제나 줄을 나눌 수 있으므로 상자는 이 줄에 두고 여백만 보낸다.
                     let after_box = boundary.is_start && place.box_end == Some(item.advance);
                     if ends_outside && !shortened && !boundary.breaks_before && !after_box {
@@ -242,7 +281,7 @@ pub(super) fn break_lines<B: Brush>(
                     // 뒤에서는 요소가 통째로 공백일 때만 남는다.
                     if ends_outside
                         && boundary.before_collapsible
-                        && (word_fits && !boundary.leads_with_space
+                        && (word_fits && (!boundary.leads_with_space || boundary.before_dropped)
                             || after_box && !boundary.is_space)
                     {
                         // 앞 낱말만 이 줄에 두고 여백과 뒤의 글자를 다음 줄로 보낸다.
@@ -251,7 +290,7 @@ pub(super) fn break_lines<B: Brush>(
                         separated.on_next_line.extend(boundary.owners.last());
                         let state = breaker.state_mut();
                         state.append_inline_box_to_line(item.advance, 0.0, 0.0);
-                        state.set_line_max_advance(limit - place.used + indent);
+                        state.set_line_max_advance(limit - place.used + place.loose + indent);
                         continue;
                     }
                     if ends_outside {
@@ -259,6 +298,7 @@ pub(super) fn break_lines<B: Brush>(
                         limit = full;
                         overflows = true;
                     }
+                    let was_outside = item.advance + place.used > full + place.loose;
                     place.used += boundary.width;
                     if !boundary.is_start && place.box_end == Some(item.advance) {
                         place.box_overflows |= item.advance + place.used > full;
@@ -283,13 +323,18 @@ pub(super) fn break_lines<B: Brush>(
                     // 문단보다 넓은 상자 바로 뒤에서는 공백이 있어도 줄이 끝난다.
                     let outside = outside && !place.box_overflows;
                     let stays = boundary.is_start && boundary.follows_space && outside;
-                    if boundary.is_start {
-                        place.starts.push((item.advance, boundary, stays));
+                    if boundary.is_start && !boundary.before_break {
+                        place.starts.push(PlacedStart {
+                            x: item.advance,
+                            boundary,
+                            stays,
+                            is_outside: was_outside,
+                        });
                     }
                     let (ascent, descent) = if stays { boundary.strut } else { (0.0, 0.0) };
                     let state = breaker.state_mut();
                     state.append_inline_box_to_line(item.advance, ascent, descent);
-                    state.set_line_max_advance(limit - place.used + indent);
+                    state.set_line_max_advance(limit - place.used + place.loose + indent);
                 }
                 Some(YieldData::LineBreak(line)) => {
                     if line.reason == BreakReason::Regular
@@ -325,10 +370,21 @@ pub(super) fn break_lines<B: Brush>(
         // 줄의 끝에 남은 시작 여백은 다음 글자를 따라간다. 강제로 바꾼 줄에서는 줄바꿈 문자가
         // 그 뒤에 있으므로 여백도 줄에 남는다.
         carried = place.moved;
-        for (x, boundary, stays) in place.starts {
+        for start in place.starts {
+            let PlacedStart {
+                x, boundary, stays, ..
+            } = start;
+            let may_drop = boundary.before_dropped || boundary.after_unwrapped && start.is_outside;
+            let is_dropped = may_drop
+                && place.dropped_end.is_some_and(|(end, space)| {
+                    space == boundary.text_index
+                        && line
+                            .as_ref()
+                            .is_some_and(|line| end == line.metrics.advance)
+                });
             let follows = line.as_ref().is_some_and(|line| {
                 let is_forced = matches!(line.reason, BreakReason::None | BreakReason::Explicit);
-                x == line.metrics.advance && !is_forced
+                (x == line.metrics.advance || is_dropped) && !is_forced
             });
             if !follows {
                 continue;
@@ -336,6 +392,9 @@ pub(super) fn break_lines<B: Brush>(
             if stays {
                 separated.on_previous_line.extend(boundary.owners.last());
             } else {
+                if is_dropped {
+                    separated.on_next_line.extend(boundary.owners.last());
+                }
                 carried += boundary.width;
             }
         }

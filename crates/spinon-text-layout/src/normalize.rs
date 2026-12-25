@@ -3,7 +3,10 @@ use std::{
     ops::Range,
 };
 
-use crate::{HyphensMode, ParagraphInput, TextLayoutError, TextSourceRange, WhiteSpaceMode};
+use crate::{
+    HyphensMode, ParagraphInput, TextLayoutError, TextSourceRange, WhiteSpaceMode,
+    wrapping::{WrapStyle, Wrapping},
+};
 
 mod empties;
 mod text_transform;
@@ -19,6 +22,8 @@ pub(crate) struct NormalizedText {
     pub tab_advances: Vec<TabAdvance>,
     /// 글이 없는 요소를 나타내는 공백의 위치. 너비가 없고 앞뒤의 글을 나누지 않는다.
     pub empties: BTreeSet<usize>,
+    /// 글자마다 적용하는 공백과 줄바꿈 규칙
+    pub wrapping: Wrapping,
 }
 
 pub(crate) struct TabAdvance {
@@ -34,6 +39,23 @@ struct SourceCharacter {
     inline_ancestors: Vec<spinon_core::NodeId>,
     is_line_break: bool,
     is_empty_element: bool,
+    white_space: WhiteSpaceMode,
+}
+
+impl SourceCharacter {
+    /// 앞뒤의 공백과 합치는 공백인지 여부입니다.
+    fn is_collapsible(&self) -> bool {
+        !self.white_space.preserves_spaces() && is_collapsible_space(self.character)
+    }
+
+    /// 줄을 바꾸는 글자인지 여부입니다.
+    fn breaks_line(&self) -> bool {
+        let collapses = matches!(
+            self.white_space,
+            WhiteSpaceMode::Normal | WhiteSpaceMode::NoWrap
+        );
+        self.is_line_break || !collapses && is_segment_break(self.character)
+    }
 }
 
 pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLayoutError> {
@@ -41,6 +63,7 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
     let mut bounds = BTreeMap::<_, (usize, usize)>::new();
     for source in &input.sources {
         let first = characters.len();
+        let white_space = WrapStyle::of(input, &source.inline_ancestors).white_space;
         if source.is_empty_element() {
             characters.push(SourceCharacter {
                 character: EMPTY_ELEMENT,
@@ -49,6 +72,7 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
                 inline_ancestors: source.inline_ancestors.clone(),
                 is_line_break: false,
                 is_empty_element: true,
+                white_space,
             });
         }
         let mut utf16_offset = 0;
@@ -61,6 +85,7 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
                 inline_ancestors: source.inline_ancestors.clone(),
                 is_line_break: source.is_line_break,
                 is_empty_element: false,
+                white_space,
             });
             utf16_offset += unit_count;
         }
@@ -89,12 +114,17 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
         }
     }
 
-    let has_tabs = characters.iter().any(|source| source.character == '\t');
-    let preserve_pre_tabs = matches!(
-        input.style.white_space,
-        WhiteSpaceMode::Pre | WhiteSpaceMode::PreWithTabSize(_)
-    ) && has_tabs;
-    let preserve_pre_wrap_tabs = input.style.white_space == WhiteSpaceMode::PreWrap && has_tabs;
+    let has_tab = |is_own: fn(WhiteSpaceMode) -> bool| {
+        let mut tabs = characters.iter().filter(|source| source.character == '\t');
+        tabs.any(|source| is_own(source.white_space))
+    };
+    let preserve_pre_tabs = has_tab(|mode| {
+        matches!(
+            mode,
+            WhiteSpaceMode::Pre | WhiteSpaceMode::PreWithTabSize(_)
+        )
+    });
+    let preserve_pre_wrap_tabs = has_tab(|mode| mode == WhiteSpaceMode::PreWrap);
     if preserve_pre_tabs && !supports_pre_tab_profile(input, &characters) {
         return Err(TextLayoutError::UnsupportedPreTabProfile(input.node));
     }
@@ -102,9 +132,7 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
     if preserve_pre_wrap_tabs && !supports_pre_wrap_tab_profile(input, &characters) {
         return Err(TextLayoutError::UnsupportedPreWrapTabProfile(input.node));
     }
-    if input.style.white_space == WhiteSpaceMode::BreakSpaces
-        && characters.iter().any(|source| source.character == '\t')
-    {
+    if has_tab(|mode| mode == WhiteSpaceMode::BreakSpaces) {
         return Err(TextLayoutError::UnsupportedBreakSpacesTabProfile(
             input.node,
         ));
@@ -115,9 +143,12 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
         sources: Vec::new(),
         tab_advances: Vec::new(),
         empties: BTreeSet::new(),
+        wrapping: Wrapping::uniform(input),
     };
     let mut gap = Gap {
         has_space: false,
+        needs_break: false,
+        broken_in: None,
         bounds,
     };
     let mut pending_spaces = Vec::new();
@@ -130,15 +161,10 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
         let source = &characters[index];
         if source.is_empty_element {
             // 글이 없는 요소의 앞뒤에 있는 공백은 하나로 합친다. 줄의 끝에 있으면 사라진다.
-            let breaks_line = |next: &SourceCharacter| {
-                next.is_line_break
-                    || input.style.white_space == WhiteSpaceMode::PreLine
-                        && is_segment_break(next.character)
-            };
             let next = characters[index..].iter().find(|next| {
-                breaks_line(next) || !next.is_empty_element && !is_collapsible_space(next.character)
+                next.breaks_line() || !next.is_empty_element && !next.is_collapsible()
             });
-            let ends_line = next.is_none_or(breaks_line);
+            let ends_line = next.is_none_or(SourceCharacter::breaks_line);
             if line_start || ends_line || gap.has_space || pending_spaces.is_empty() {
                 gap.suppress(&mut result, &pending_spaces);
             } else {
@@ -147,7 +173,10 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
             pending_spaces.clear();
             push_empty_element(&mut result, source);
         } else if source.is_line_break {
-            // 줄바꿈 앞뒤의 접을 수 있는 공백은 사라진다.
+            // 줄바꿈 앞뒤의 접을 수 있는 공백은 사라진다. 공백을 보존하는 요소의 줄바꿈은 보존한 줄바꿈과 같다.
+            if source.white_space.preserves_spaces() {
+                keep_spaces_before(&mut result, &mut gap, &mut pending_spaces, &mut line_start);
+            }
             gap.suppress(&mut result, &pending_spaces);
             gap.has_space = false;
             pending_spaces.clear();
@@ -156,9 +185,10 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
             pre_wrap_column = 0;
             pre_tab_inline_position = 0.0;
             in_pre_tab_run = false;
-        } else if preserves_spaces_and_breaks(input.style.white_space)
-            && is_segment_break(source.character)
-        {
+        } else if source.white_space.preserves_spaces() && is_segment_break(source.character) {
+            // 보존한 줄바꿈의 앞에 있는 접히는 공백은 줄을 놓을 때 사라지고 내용의 너비를 잴 때는 남는다.
+            keep_spaces_before(&mut result, &mut gap, &mut pending_spaces, &mut line_start);
+            line_start = true;
             let mut line_break_sources = vec![source.clone()];
             if source.character == '\r'
                 && characters
@@ -172,8 +202,10 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
             pre_wrap_column = 0;
             pre_tab_inline_position = 0.0;
             in_pre_tab_run = false;
-        } else if preserve_tabs && source.character == '\t' {
-            if let WhiteSpaceMode::PreWithTabSize(tab_size) = input.style.white_space {
+        } else if preserve_tabs && source.character == '\t' && source.white_space.preserves_spaces()
+        {
+            keep_spaces_before(&mut result, &mut gap, &mut pending_spaces, &mut line_start);
+            if let WhiteSpaceMode::PreWithTabSize(tab_size) = source.white_space {
                 let width = pre_tab_advance(
                     tab_size,
                     input.style.font_size,
@@ -197,12 +229,13 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
                 push_expanded_tab(&mut result, source, spaces);
                 pre_wrap_column += spaces;
             }
-        } else if preserves_spaces_and_breaks(input.style.white_space) {
+        } else if source.white_space.preserves_spaces() {
+            keep_spaces_before(&mut result, &mut gap, &mut pending_spaces, &mut line_start);
             push_character(&mut result, source, source.character);
             if preserve_tabs {
                 pre_wrap_column += 1;
             }
-            if matches!(input.style.white_space, WhiteSpaceMode::PreWithTabSize(_)) {
+            if matches!(source.white_space, WhiteSpaceMode::PreWithTabSize(_)) {
                 if source.character == 'X' || source.character == ' ' {
                     pre_tab_inline_position += input.style.font_size;
                     if !pre_tab_inline_position.is_finite() {
@@ -211,7 +244,7 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
                 }
                 in_pre_tab_run = false;
             }
-        } else if input.style.white_space == WhiteSpaceMode::PreLine
+        } else if source.white_space == WhiteSpaceMode::PreLine
             && is_segment_break(source.character)
         {
             gap.suppress(&mut result, &pending_spaces);
@@ -231,15 +264,8 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
         } else if is_collapsible_space(source.character) {
             pending_spaces.push((index, source.clone()));
         } else {
-            if !line_start && !pending_spaces.is_empty() && !gap.has_space {
-                gap.collapse(&mut result, &pending_spaces);
-            } else {
-                gap.suppress(&mut result, &pending_spaces);
-            }
-            pending_spaces.clear();
-            gap.has_space = false;
+            keep_spaces_before(&mut result, &mut gap, &mut pending_spaces, &mut line_start);
             push_character(&mut result, source, source.character);
-            line_start = false;
         }
         index += 1;
     }
@@ -258,7 +284,25 @@ pub(crate) fn normalize(input: &ParagraphInput) -> Result<NormalizedText, TextLa
         add_auto_hyphenation_markers(&mut result, input)?;
     }
 
+    result.wrapping = Wrapping::new(input, &result.text, &result.sources);
     Ok(result)
+}
+
+/// 글자를 놓기 전에, 그 앞에 이어진 접히는 공백을 하나로 합칩니다. 줄의 처음이면 버립니다.
+fn keep_spaces_before(
+    result: &mut NormalizedText,
+    gap: &mut Gap,
+    spaces: &mut Vec<(usize, SourceCharacter)>,
+    line_start: &mut bool,
+) {
+    if !*line_start && !spaces.is_empty() && !gap.has_space {
+        gap.collapse(result, spaces);
+    } else {
+        gap.suppress(result, spaces);
+    }
+    spaces.clear();
+    gap.has_space = false;
+    *line_start = false;
 }
 
 fn supports_ascii_hyphen_digit_breaks(input: &ParagraphInput, text: &str) -> bool {
@@ -445,16 +489,6 @@ fn supports_unicode_capitalize_source(input: &ParagraphInput) -> bool {
             | "«élan»"
             | "49ers"
             | "ßeta   éclair"
-    )
-}
-
-fn preserves_spaces_and_breaks(mode: WhiteSpaceMode) -> bool {
-    matches!(
-        mode,
-        WhiteSpaceMode::Pre
-            | WhiteSpaceMode::PreWithTabSize(_)
-            | WhiteSpaceMode::PreWrap
-            | WhiteSpaceMode::BreakSpaces
     )
 }
 

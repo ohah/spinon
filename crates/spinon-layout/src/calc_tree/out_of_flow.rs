@@ -4,7 +4,7 @@
 //! 글줄에서 찾아 Taffy에 넘깁니다.
 
 use spinon_core::NodeId;
-use spinon_text_layout::{TextAlignMode, TextCaret, TextDirection, WhiteSpaceMode};
+use spinon_text_layout::{TextAlignMode, TextCaret, TextDirection};
 use taffy::{
     AxisStaticEdge, AxisStaticPosition, CoreStyle, Display, LayoutOutput as TaffyLayoutOutput,
     LayoutPartialTree, NodeId as TaffyNodeId, ResolveOrZero,
@@ -110,10 +110,7 @@ impl CalcLayoutTree {
             .get(&paragraph)
             .and_then(|by_width| super::text::measured_at(by_width, width))
             .ok_or(LayoutError::TextLayoutWidthMismatch(input.node))?;
-        let wraps = !matches!(
-            input.style.white_space,
-            WhiteSpaceMode::NoWrap | WhiteSpaceMode::Pre | WhiteSpaceMode::PreWithTabSize(_)
-        );
+        let wraps = input.white_space_in(&anchor.inline_ancestors).wraps();
         Ok(layout.caret_after(&preceding, wraps))
     }
 

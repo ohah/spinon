@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use spinon_core::NodeId;
-use spinon_layout::{PlacedParagraphBox, TextLayoutSnapshot, TextSource};
+use spinon_layout::{PlacedParagraphBox, TextLayoutSnapshot};
 use spinon_render::{CssRect, RuntimeBlankArea, RuntimeCornerRadii};
 
 use super::{
@@ -88,27 +88,16 @@ pub(super) fn hit_areas(
     }
     let mut areas = Vec::new();
     for (index, run) in layout.runs.iter().enumerate() {
-        let Some(line) = layout.lines.get(run.line_index) else {
-            continue;
-        };
         let part = part_of(layout, (index, 0));
-        // 상자나 글이 없는 요소가 있는 줄에서는 글자가 줄의 밖에 놓이기도 한다. 접힌 공백은 구간에 들어 있지
-        // 않다.
-        let mut sources = paragraph.text.input.sources.iter();
-        let is_split = !layout.placed_boxes.is_empty() || sources.any(TextSource::is_empty_element);
+        let fragments = layout.text_fragments.iter();
+        let fragments =
+            fragments.filter(|item| (item.first_glyph.0..=item.last_glyph.0).contains(&index));
+        let fragments: Vec<_> = fragments.collect();
+        // 접힌 공백은 구간에 들어 있지 않다.
         let is_placed = |glyph: usize| {
             let place = (index, glyph);
-            let mut fragments = layout.text_fragments.iter();
-            !is_split || fragments.any(|item| (item.first_glyph..=item.last_glyph).contains(&place))
-        };
-        // 정렬한 줄에서는 줄임표가 줄의 밖에 놓이기도 한다.
-        let text_end = layout.lines.last().map_or(0, |line| line.text_range.end);
-        let is_ellipsis = run.text_range.start >= text_end;
-        let (start, end) = if is_split || is_ellipsis {
-            (f32::NEG_INFINITY, f32::INFINITY)
-        } else {
-            let start = line.visible_x + offset_x;
-            (start, start + line.visible_width)
+            let mut fragments = fragments.iter();
+            fragments.any(|item| (item.first_glyph..=item.last_glyph).contains(&place))
         };
         let (ascent, descent) = (run.font_metrics.ascent, run.font_metrics.descent);
         let (ascent, descent) = (in_pixels(ascent), in_pixels(descent));
@@ -125,8 +114,8 @@ pub(super) fn hit_areas(
         {
             let left = group.iter().map(|(glyph, _)| glyph.x);
             let right = group.iter().map(|(glyph, _)| glyph.x + glyph.advance);
-            let left = left.fold(f32::INFINITY, f32::min).max(start);
-            let right = right.fold(f32::NEG_INFINITY, f32::max).min(end);
+            let left = left.fold(f32::INFINITY, f32::min);
+            let right = right.fold(f32::NEG_INFINITY, f32::max);
             let area = CssRect::new(left, run.baseline - ascent, right - left, ascent + descent);
             areas.extend(area.map(|area| (part, area)));
         }

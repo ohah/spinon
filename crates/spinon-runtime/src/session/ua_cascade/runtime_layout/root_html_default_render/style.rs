@@ -50,6 +50,8 @@ pub(super) fn inline_run_style(
     style: &ComputedElementStyle,
 ) -> Result<InlineRunStyle, RuntimeLayoutFailure> {
     let (line_height, line_height_is_normal) = line_height(style)?;
+    let (white_space, _) = text_flow_style(style)?;
+    let (word_break, overflow_wrap) = word_wrap(style)?;
     Ok(InlineRunStyle {
         font_family: property(style, "font-family")?.to_owned(),
         font_size: style.font_size_css_px,
@@ -60,6 +62,9 @@ pub(super) fn inline_run_style(
         letter_spacing: spacing(style, "letter-spacing")?,
         word_spacing: spacing(style, "word-spacing")?,
         text_transform: text_transform(style)?,
+        white_space,
+        word_break,
+        overflow_wrap,
     })
 }
 

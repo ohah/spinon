@@ -11,7 +11,9 @@ use icu_properties::props::{EastAsianWidth, EnumeratedProperty, GeneralCategory,
 use icu_segmenter::{LineSegmenter, options::LineBreakOptions};
 use parley::{CHROMIUM_LINE_BREAK_OVERRIDE, LineBreakContext};
 
-use crate::{BOX_CHARACTER, LineBreakMode, WordBreakMode};
+use crate::{
+    BOX_CHARACTER, LineBreakMode, WordBreakMode, normalize::NormalizedText, wrapping::Boundary,
+};
 
 /// 줄을 나눌 자리를 쓰는 곳입니다.
 #[derive(Clone, Copy, PartialEq)]
@@ -33,6 +35,9 @@ pub(super) struct SpecialCharacters {
     pub(super) leading: BTreeSet<usize>,
 }
 
+/// 요소마다 규칙이 다른 문단에서, 글자의 번호로 찾는 두 글자 사이의 규칙입니다.
+type Boundaries = BTreeMap<(usize, usize), Boundary>;
+
 /// `text`에서 이어진 두 글자 사이를 나눌지 정하는 함수를 만듭니다. `None`이면 Parley를 따릅니다.
 /// Chrome은 이미지나 `inline-block`의 양옆에서 문장 부호나 줄바꿈 없는 공백이 있어도 줄을 나눕니다. 다만
 /// 너비를 잴 때는 상자 앞의 여는 괄호나 따옴표, 줄바꿈 없는 공백을 상자와 떼지 않습니다. 글이 없는 요소는
@@ -41,25 +46,41 @@ pub(super) struct SpecialCharacters {
 /// Parley는 강제 줄바꿈이 든 쌍만 빼고 앞에서부터 차례로 이 함수를 부릅니다. 뒤에 오는 글자까지
 /// 보고 정하는 규칙이 있어서 지금 어느 쌍을 보는지 셉니다.
 pub(super) fn chrome_line_breaks(
-    text: &str,
+    normalized: &NormalizedText,
     word_break: WordBreakMode,
     line_break: LineBreakMode,
     special: &SpecialCharacters,
     purpose: BreakPurpose,
 ) -> impl Fn(LineBreakContext) -> Option<bool> + Send + Sync + use<> {
+    let text = normalized.text.as_str();
     let starts: Vec<usize> = text.char_indices().map(|(start, _)| start).collect();
     let flags = |places: &BTreeSet<usize>| -> Vec<bool> {
         starts.iter().map(|start| places.contains(start)).collect()
     };
+    let chars: Vec<char> = text.chars().collect();
+    let (empties, leading) = (flags(&special.empties), flags(&special.leading));
+    let gaps = empty_gaps(&chars, &empties, &leading, purpose);
+    let boundaries = normalized.wrapping.is_mixed().then(|| {
+        let around_empties = gaps.values().filter_map(|gap| gap.left.zip(gap.right));
+        let pairs = (1..starts.len()).map(|right| (right - 1, right));
+        let pairs = pairs.chain(around_empties);
+        let pairs = pairs.map(|(left, right)| {
+            let mut boundary = normalized.boundary(starts[left], starts[right]);
+            if purpose == BreakPurpose::Widths {
+                boundary.always &= !normalized.is_skipped_in_min_content(starts[left]);
+            }
+            ((left, right), boundary)
+        });
+        pairs.collect::<Boundaries>()
+    });
     let rules = Rules {
-        chars: text.chars().collect(),
+        chars,
         boxes: flags(&special.boxes),
         word_break,
         line_break,
         purpose,
+        boundaries,
     };
-    let (empties, leading) = (flags(&special.empties), flags(&special.leading));
-    let gaps = empty_gaps(&rules.chars, &empties, &leading, purpose);
     let next = AtomicUsize::new(0);
     move |context| {
         let start = next.load(Ordering::Relaxed);
@@ -70,10 +91,10 @@ pub(super) fn chrome_line_breaks(
         match gaps.get(&index) {
             // 상자 뒤에서는 요소가 공백으로 이어져도 요소의 앞에서 나눌 수 있다.
             Some(gap) => Some(
-                index + 1 == gap.splits[0] && gap.follows_box(&rules.boxes)
+                index + 1 == gap.splits[0] && gap.follows_box(&rules.boxes) && rules.may_wrap(gap)
                     || gap.splits.contains(&(index + 1)) && rules.may_split(context, gap),
             ),
-            None => rules.between(context, index, index + 1),
+            None => rules.split(context, index, index + 1),
         }
     }
 }
@@ -142,24 +163,65 @@ struct Rules {
     word_break: WordBreakMode,
     line_break: LineBreakMode,
     purpose: BreakPurpose,
+    /// 요소마다 규칙이 다른 문단에서만 채웁니다.
+    boundaries: Option<Boundaries>,
 }
 
 impl Rules {
-    /// `left`와 `right`번째 글자가 이어져 있을 때 그 사이를 나눌지 정합니다.
-    fn between(&self, context: LineBreakContext, left: usize, right: usize) -> Option<bool> {
+    /// 두 글자를 감싼 요소의 규칙에 따라 그 사이를 나눌지 정합니다.
+    fn split(&self, context: LineBreakContext, left: usize, right: usize) -> Option<bool> {
+        let Some(boundaries) = &self.boundaries else {
+            return self.between(context, left, right, self.word_break, false);
+        };
+        let boundary = &boundaries[&(left, right)];
+        if boundary.always {
+            return Some(true);
+        }
+        let mut result = Some(false);
+        for rule in &boundary.rules {
+            let word_break = rule.style.word_break;
+            match self.between(context, left, right, word_break, rule.after_element) {
+                Some(true) => return Some(true),
+                Some(false) => {}
+                None => result = None,
+            }
+        }
+        result
+    }
+
+    fn may_wrap(&self, gap: &EmptyGap) -> bool {
+        let pair = gap.left.zip(gap.right);
+        let boundary = self
+            .boundaries
+            .as_ref()
+            .zip(pair)
+            .map(|(boundaries, pair)| &boundaries[&pair]);
+        boundary.is_none_or(Boundary::may_wrap)
+    }
+
+    /// `left`와 `right`번째 글자가 이어져 있을 때 그 사이를 나눌지 정합니다. `after_element`이면 상자도 글자처럼 봅니다.
+    fn between(
+        &self,
+        context: LineBreakContext,
+        left: usize,
+        right: usize,
+        word_break: WordBreakMode,
+        after_element: bool,
+    ) -> Option<bool> {
         let pair = [self.chars[left], self.chars[right]];
         let [before, after] = pair;
         if self.boxes[right] && self.purpose == BreakPurpose::Widths && joins_next(before) {
             return Some(false);
         }
-        if (self.boxes[left] || self.boxes[right]) && !after.is_ascii_whitespace() {
+        let is_box = self.boxes[left] || self.boxes[right];
+        if is_box && !after_element && !after.is_ascii_whitespace() {
             return Some(true);
         }
         let allowed = CHROMIUM_LINE_BREAK_OVERRIDE(context).or_else(|| {
             let next = self.chars.get(right + 1).copied();
             unicode_rule(&self.chars[..left], pair, next, self.line_break)
         });
-        match self.word_break {
+        match word_break {
             WordBreakMode::KeepAll if pair.iter().all(|value| value.is_alphanumeric()) => {
                 Some(false)
             }
@@ -173,7 +235,7 @@ impl Rules {
             return false;
         };
         let [before, after] = [self.chars[left], self.chars[right]];
-        if before == '\n' || after.is_ascii_whitespace() {
+        if before == '\n' || after.is_ascii_whitespace() || !self.may_wrap(gap) {
             return false;
         }
         if matches!(before, ' ' | '\t') {
@@ -182,7 +244,7 @@ impl Rules {
         context.before_before = left.checked_sub(1).map(|index| self.chars[index]);
         context.before = before;
         context.after = after;
-        self.between(context, left, right).unwrap_or_else(|| {
+        self.split(context, left, right).unwrap_or_else(|| {
             let text = String::from_iter([before, after]);
             let segmenter = LineSegmenter::new_for_non_complex_scripts(LineBreakOptions::default());
             let mut breaks = segmenter.segment_str(&text);

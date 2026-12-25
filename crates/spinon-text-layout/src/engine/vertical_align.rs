@@ -200,7 +200,19 @@ impl TextLayoutEngine {
         normalized: &NormalizedText,
         ranges: &[InlineRange],
     ) -> Result<Option<AlignedParagraph>, TextLayoutError> {
-        if input.vertical_aligns.aligns.is_empty() && input.boxes.is_empty() {
+        let base = super::run_styles::owner_run_style(input, &[]);
+        let same_height = |style: &InlineRunStyle| {
+            style.font_family == base.font_family
+                && style.font_size == base.font_size
+                && style.font_weight == base.font_weight
+                && style.font_style == base.font_style
+                && style.line_height == base.line_height
+                && style.line_height_is_normal == base.line_height_is_normal
+        };
+        if input.vertical_aligns.aligns.is_empty()
+            && input.boxes.is_empty()
+            && input.inline_run_styles.values().all(same_height)
+        {
             return Ok(None);
         }
         let mut fonts = Vec::<(InlineRunStyle, parley::FontMetrics)>::new();
