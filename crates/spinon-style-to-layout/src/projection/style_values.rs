@@ -17,6 +17,7 @@ mod flex_values;
 mod grid_placement_values;
 mod grid_values;
 mod positioning_values;
+pub use positioning_values::sticky_distances;
 mod primitive_values;
 mod root_html_images;
 mod spacing_values;
@@ -1029,6 +1030,7 @@ pub(super) fn project_styles(
                             == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1,
                     cfg!(feature = "c12-5-sticky-fixture-test")
                         && snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexOverflowClipV1,
+                    root_html,
                 )?,
             );
         }

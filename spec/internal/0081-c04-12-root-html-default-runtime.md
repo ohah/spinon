@@ -146,7 +146,6 @@ walk(step);</code></pre>
 - 백분율은 기준 상자의 안쪽 여백 상자에서 계산한다. 높이를 내용으로 정한 기준 상자도 된다.
 - `overflow:hidden`은 기준 상자이거나 그 조상일 때만 자른다. `fixed`는 잘리지 않는다.
 - `fixed`는 `z-index`가 없어도 자손의 층을 자기 안에 가둔다. Flex와 Grid에 직접 넣은 절대 위치 요소는 `order`를 0으로 보고 쌓는다.
-- `sticky`는 아직 거부한다.
 
 [절대 위치 상자 318가지의 픽셀과 입력, 글 사이의 자리 868가지](evidence/root-html-absolute/README.md)를 Chrome과 비교했다.
 
@@ -165,7 +164,7 @@ walk(step);</code></pre>
 - `z-index`는 `position`을 정한 요소와 Flex, Grid의 항목에 적용한다. 다른 요소에서는 받고 무시한다. 정수이면 자손의 층을 자기 안에 가두고, `auto`이면 가두지 않는다.
 - 음수 층은 부모의 배경 위, 흐름을 따라 놓인 상자의 아래에 그린다. 값이 같으면 문서에서 뒤에 있는 요소가 위에 있다. 입력도 위에 그린 요소가 받는다.
 - 부모의 높이가 정해지지 않으면 백분율로 쓴 `top`과 `bottom`은 `auto`와 같다.
-- `sticky`와 인라인 요소의 `relative`는 거부한다. 상자를 만들지 않는 `display:none` 요소에서는 받고 무시한다.
+- 인라인 요소의 `relative`는 거부한다. 상자를 만들지 않는 `display:none` 요소에서는 받고 무시한다.
 
 [겹친 상자 274가지의 픽셀과 점 328,800개의 입력](evidence/root-html-position/README.md)을 Chrome과 비교했다.
 
@@ -447,14 +446,41 @@ HTML이 화면보다 길면 손가락으로 끌거나 던져서 아래쪽을 본
 
 - 내용이 상자보다 작으면 움직이지 않는다. 안쪽 여백은 끝까지 스크롤했을 때 내용의 뒤에도 남는다.
 - 손가락을 처음 움직인 방향으로 더 움직일 수 있는, 가장 안쪽의 상자가 움직인다. 위의 메뉴를 위아래로 끌면 문서가 움직인다. 목록이 끝에 닿아도 손을 뗄 때까지는 목록에 머물고, 새로 끌면 바깥이 움직인다.
-- `overscroll-behavior:contain`이나 `none`을 쓰면 끝에서 새로 끌어도 바깥을 움직이지 않는다.
+- `overscroll-behavior:contain`이나 `none`을 쓰면 끝에서 새로 끌어도 바깥을 움직이지 않는다. 손가락으로 움직일 수 없는 `overflow:hidden`에서도 바깥을 막는다.
 - 둥근 모서리는 제자리에서 내용을 자른다. 상자 밖을 기준으로 놓은 `absolute`와 `fixed` 상자는 함께 움직이지 않고 잘리지도 않는다.
 - `direction:rtl`이나 `row-reverse`, `column-reverse`이면 처음에 오른쪽이나 아래 끝을 보이고 반대쪽으로 움직인다.
 - 문서를 바꿔도 상자마다 보던 자리에 머문다. 내용이 짧아지면 새 끝에서 멈춘다.
 - 스크롤 막대는 그리지 않는다. 그래서 막대를 숨기는 `scrollbar-width:none`과 `::-webkit-scrollbar { display:none }`은 받고, 막대의 폭이나 색을 바꾸는 값은 보고한다. `scroll-behavior:smooth`와 `touch-action:manipulation`도 지금은 결과가 같아서 받는다.
-- `scroll-snap-type`과 `position:sticky`, `scrollTop`과 `scrollTo()`는 아직 없다.
+- `scroll-snap-type`, `scrollTop`과 `scrollTo()`는 아직 없다.
 
 [상자 564개의 범위, 스크롤한 화면 98가지의 픽셀과 입력](evidence/root-html-scroll-boxes/README.md)을 Chrome과 비교했다.
+
+### 스크롤해도 붙어 있는 상자
+
+`position:sticky`는 흐름에 놓인 상자가 화면이나 스크롤 상자의 가장자리에 닿으면 거기에 붙인다. 부모의 끝이 오면 함께 밀려난다. 날짜별로 나눈 목록에서 지금 보는 날짜를 위에 남길 때 쓴다.
+
+```html
+<section>
+  <h2 style="position:sticky; top:56px">12월 26일 토요일</h2>
+  <article>아메리카노</article>
+  <article>카페 라테</article>
+</section>
+<section>
+  <h2 style="position:sticky; top:56px">12월 25일 금요일</h2>
+  <article>콜드 브루</article>
+</section>
+<footer style="position:sticky; bottom:0">이번 달 합계</footer>
+```
+
+- 원래 자리를 그대로 차지하므로 붙어도 다른 상자가 움직이지 않는다. `top`, `right`, `bottom`, `left`를 모두 `auto`로 두면 붙지 않는다.
+- 가장 가까운 스크롤 상자에 붙고, 없으면 화면에 붙는다. `overflow:hidden`인 조상도 스크롤 상자로 보므로, 그 안의 상자는 문서를 스크롤해도 붙지 않는다.
+- 거리는 스크롤 상자의 안쪽 여백 안에서 잰다. 백분율은 그 안쪽의 크기로 계산하고 `calc()`도 받는다.
+- 부모의 내용 상자를 벗어나지 않는다. 스크롤 상자에 바로 담으면 내용의 끝까지 붙어 있어서, 뒤에 오는 상자가 앞의 상자를 덮는다. Grid의 항목은 칸이 아니라 Grid 전체를 따라간다.
+- 마주 보는 두 쪽을 모두 정했는데 자리가 모자라면 위와 왼쪽을 지킨다.
+- 안에 놓은 `absolute`의 기준 상자가 되고, `z-index`가 없어도 자손의 층을 자기 안에 가둔다.
+- 인라인 요소에는 아직 쓸 수 없다. 어느 요소인지 밝혀 거부한다. `inline-block`은 된다.
+
+[스크롤한 문서 193가지의 픽셀과 입력](evidence/root-html-sticky/README.md)을 Chrome과 비교했다.
 
 ### 요소의 앞뒤에 상자 덧붙이기
 

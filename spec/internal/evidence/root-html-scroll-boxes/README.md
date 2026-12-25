@@ -48,9 +48,8 @@ iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬
 
 ## 남은 차이
 
-- 상자의 스크롤 막대, 끝에서 늘어나는 효과, 스크롤 스냅, `position:sticky`, `scroll` 이벤트와 `scrollTop`, `scrollTo()`는 아직 없다.
+- 상자의 스크롤 막대, 끝에서 늘어나는 효과, 스크롤 스냅, `scroll` 이벤트와 `scrollTop`, `scrollTo()`는 아직 없다. `position:sticky`는 [C12.9](../root-html-sticky/README.md)에서 다룬다.
 - iOS의 문서 스크롤 막대는 `scrollbar-width:none`이나 `::-webkit-scrollbar { display:none }`을 써도 보인다.
-- `overscroll-behavior`는 사용자가 움직일 수 있는 상자에서만 쓴다. `overflow:hidden`인 상자에서는 바깥을 막지 않는다.
 - 대상을 고를 때 끝에 닿은 상자를 누르면, 움직인 것이 없어도 한 번 다시 그린다.
 - 위치나 불투명도를 정한 상자의 테두리 위에서는 Chrome이 안쪽 요소에 입력을 준다. 이 화면은 자르는 상자가 받는다. [C13.1](../../0060-c13-1-overflow-clip.md)에서 관찰한 동작이고 스크롤과 관계없다.
 - 오른쪽에서 왼쪽으로 쓰는 상자의 폭이 소수 픽셀이면, 배율 2.625에서 글자나 상자의 끝이 1픽셀 다를 때가 있다.

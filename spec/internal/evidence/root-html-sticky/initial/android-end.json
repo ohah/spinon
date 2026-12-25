@@ -1,0 +1,35 @@
+{
+  "device": "Android API 37 ARM64 AVD",
+  "screen": [
+    1080,
+    2400
+  ],
+  "scale": 2.625,
+  "origin": [
+    0,
+    128
+  ],
+  "gesture": "문서를 위로 여섯 번 던져 끝까지 움직임",
+  "pageScrollPx": [
+    0,
+    1773
+  ],
+  "pageScrollLimitPx": [
+    0,
+    1773
+  ],
+  "scrollBoxesPx": [
+    [
+      [
+        0,
+        479
+      ],
+      [
+        0,
+        780
+      ]
+    ]
+  ],
+  "captureSha256": "598dead7b00725fd06f4ae975eb84bcc75828e19e6006e12e15c8cf9011535be",
+  "draw": "SPINON_C0410_DRAW generation=2 status=0 presented boxes=75 environment_revision=0 document_revision=3 render_tree_revision=3 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x1516.762 page_scroll_px=0,1773 page_scroll_limit_px=0,1773 scroll_boxes_px=0,479/0,780 runtime_image_count=0 image_draw_count=0 runtime_text_count=51 glyph_batch_draw_count=28"
+}

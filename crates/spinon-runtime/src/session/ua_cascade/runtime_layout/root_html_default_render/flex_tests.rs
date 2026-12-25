@@ -134,6 +134,8 @@ mod scroll_boxes;
 mod shadows;
 #[path = "flex_tests/stacking.rs"]
 mod stacking;
+#[path = "flex_tests/sticky.rs"]
+mod sticky;
 #[path = "flex_tests/text_decorations.rs"]
 mod text_decorations;
 #[path = "flex_tests/text_overflow.rs"]

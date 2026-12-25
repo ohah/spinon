@@ -37,11 +37,12 @@ impl RuntimeRenderSnapshot {
             let (order, target) = match *command {
                 RuntimePaintCommand::DrawBox { index } => {
                     let item = &self.boxes[index];
-                    below = item.hit_test_order();
-                    let clip = item.hit_test_clip_css_px();
-                    let frame = item.frame_css_px();
-                    let radii = item.corner_radii();
                     let place = self.box_place(item.node_id());
+                    let shown = place.shown_box(item);
+                    below = item.hit_test_order();
+                    let clip = shown.hit_test_clip_css_px();
+                    let frame = shown.frame_css_px();
+                    let radii = item.corner_radii();
                     let query = on_screen.scrolled(place.scroll_px());
                     let is_inside = query.covers(frame, clip)
                         && (radii.is_zero() || radii.intersects(frame, query.at, scale))
@@ -58,8 +59,9 @@ impl RuntimeRenderSnapshot {
                 }
                 RuntimePaintCommand::DrawText { index } => {
                     let text = &self.texts[index];
-                    let clip = text.clip_css_px();
                     let place = self.text_place(text.node_id());
+                    let text = &*place.shown_text(text);
+                    let clip = text.clip_css_px();
                     let query = on_screen.scrolled(place.scroll_px());
                     let mut areas = text.hit_areas_css_px();
                     let mut blanks = text.blank_areas_css_px();

@@ -1,4 +1,4 @@
-//! 문서 안에서 내용을 스크롤하는 상자입니다.
+//! 문서 안에서 내용을 움직이는 상자입니다. 내용을 스크롤하는 상자와, 스크롤해도 창의 가장자리에 붙어 있는 상자가 있습니다.
 //!
 //! 상자를 스크롤해도 다시 배치하지 않습니다. 상자 안의 그림을 기기의 정수 픽셀만큼 옮겨 그리고, 상자의 창 밖으로 나간
 //! 부분을 자릅니다.
@@ -8,7 +8,7 @@ use std::{collections::BTreeMap, sync::Arc};
 use spinon_core::NodeId;
 
 use super::{
-    CssClip, CssRect, RuntimeRenderError, RuntimeRenderSnapshot, RuntimeRoundedMask, snap_to_pixel,
+    CssClip, CssRect, RuntimeRenderError, RuntimeRenderSnapshot, RuntimeStickyBox, snap_to_pixel,
 };
 
 /// 내용을 스크롤하는 상자 하나입니다. 좌표는 모두 스크롤하지 않았을 때 문서의 CSS px입니다.
@@ -24,6 +24,10 @@ pub struct RuntimeScrollBox {
 }
 
 impl RuntimeScrollBox {
+    pub(super) const fn parent(&self) -> Option<u32> {
+        self.parent
+    }
+
     /// `port`는 테두리의 안쪽이고, `reach`는 스크롤해서 볼 수 있는 왼쪽, 위, 오른쪽, 아래 끝입니다. `clip`은 상자를
     /// 담은 좌표에서 내용을 자르는 범위입니다. `parent`는 이 상자를 함께 움직이는 바깥 스크롤 상자의 번호이고,
     /// `is_scrollable`은 손가락으로 움직일 수 있는 축입니다.
@@ -91,49 +95,83 @@ impl RuntimeScrollBox {
     }
 }
 
-/// 문서의 스크롤 상자와, 상자마다 함께 움직이는 요소입니다.
+/// 자신에게 담긴 내용을 움직이는 상자입니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum RuntimeMover {
+    Scroll(RuntimeScrollBox),
+    Sticky(RuntimeStickyBox),
+}
+
+impl RuntimeMover {
+    pub(super) fn parent(&self) -> Option<u32> {
+        match self {
+            Self::Scroll(item) => item.parent,
+            Self::Sticky(item) => item.parent,
+        }
+    }
+
+    pub(super) fn clip(&self) -> CssClip {
+        match self {
+            Self::Scroll(item) => item.clip,
+            Self::Sticky(item) => item.clip,
+        }
+    }
+
+    fn scroll_box(&self) -> Option<&RuntimeScrollBox> {
+        match self {
+            Self::Scroll(item) => Some(item),
+            Self::Sticky(_) => None,
+        }
+    }
+}
+
+/// 문서에서 내용을 움직이는 상자와, 상자마다 함께 움직이는 요소입니다.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RuntimeScrollBoxes {
     /// 바깥 상자가 안쪽 상자보다 앞에 있다.
-    boxes: Vec<RuntimeScrollBox>,
-    /// 요소의 상자를 움직이는 가장 안쪽 스크롤 상자의 번호
-    frames: BTreeMap<NodeId, u32>,
-    /// 요소에 직접 놓인 글을 움직이는 가장 안쪽 스크롤 상자의 번호
-    contents: BTreeMap<NodeId, u32>,
+    pub(super) movers: Vec<RuntimeMover>,
+    /// 요소의 상자를 움직이는 가장 안쪽 상자의 번호
+    pub(super) frames: BTreeMap<NodeId, u32>,
+    /// 요소에 직접 놓인 글을 움직이는 가장 안쪽 상자의 번호
+    pub(super) contents: BTreeMap<NodeId, u32>,
 }
 
 impl RuntimeScrollBoxes {
     pub fn new(
-        boxes: Vec<RuntimeScrollBox>,
+        movers: Vec<RuntimeMover>,
         frames: BTreeMap<NodeId, u32>,
         contents: BTreeMap<NodeId, u32>,
     ) -> Result<Self, RuntimeRenderError> {
         let is_known = |index: &u32, end: usize| (*index as usize) < end;
-        let mut owners = boxes.iter().enumerate();
+        let mut parents = movers.iter().map(RuntimeMover::parent).enumerate();
         let is_ordered =
-            owners.all(|(index, item)| item.parent.is_none_or(|parent| is_known(&parent, index)));
+            parents.all(|(index, parent)| parent.is_none_or(|parent| is_known(&parent, index)));
         let mut inside = frames.values().chain(contents.values());
-        if !is_ordered || !inside.all(|index| is_known(index, boxes.len())) {
+        if !is_ordered || !inside.all(|index| is_known(index, movers.len())) {
             return Err(RuntimeRenderError::InvalidScrollState);
         }
         Ok(Self {
-            boxes,
+            movers,
             frames,
             contents,
         })
     }
 
-    pub fn boxes(&self) -> &[RuntimeScrollBox] {
-        &self.boxes
+    /// 사용자가 움직일 수 있는 스크롤 상자입니다.
+    pub fn boxes(&self) -> impl Iterator<Item = &RuntimeScrollBox> {
+        let boxes = self.movers.iter().filter_map(RuntimeMover::scroll_box);
+        boxes.filter(|item| item.is_scrollable != [false; 2])
     }
 
-    fn find(&self, node: NodeId) -> Option<usize> {
-        self.boxes.iter().position(|item| item.node == node)
+    fn find(&self, node: NodeId) -> Option<(usize, &RuntimeScrollBox)> {
+        let movers = self.movers.iter().enumerate();
+        let mut boxes = movers.filter_map(|(index, item)| Some((index, item.scroll_box()?)));
+        boxes.find(|(_, item)| item.node == node)
     }
 
     /// 번호가 `inside`인 상자부터 바깥으로 이어지는 상자의 번호입니다.
-    fn chain(&self, inside: Option<u32>) -> impl Iterator<Item = usize> + '_ {
-        let next = |index: &usize| self.boxes[*index].parent.map(|parent| parent as usize);
+    pub(super) fn chain(&self, inside: Option<u32>) -> impl Iterator<Item = usize> + '_ {
+        let next = |index: &usize| self.movers[*index].parent().map(|parent| parent as usize);
         std::iter::successors(inside.map(|index| index as usize), next)
     }
 }
@@ -142,12 +180,12 @@ impl RuntimeScrollBoxes {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct ScrollPositions {
     pub(super) page: [i32; 2],
-    /// 스크롤 상자마다 옮긴 거리. 비어 있으면 모두 처음 자리에 있다.
+    /// 스크롤 상자마다 옮긴 거리. 비어 있으면 모두 처음 자리에 있다. 붙은 상자의 자리는 쓰지 않는다.
     boxes: Arc<[[i32; 2]]>,
 }
 
 impl ScrollPositions {
-    fn of(&self, index: usize) -> [i32; 2] {
+    pub(super) fn of(&self, index: usize) -> [i32; 2] {
         self.boxes.get(index).copied().unwrap_or_default()
     }
 }
@@ -167,83 +205,9 @@ pub struct RuntimeScrollState {
     pub end: [i32; 2],
 }
 
-/// 요소의 상자나 글이 스크롤에 따라 놓이는 자리입니다.
-#[derive(Clone, Copy)]
-pub struct RuntimeScrollPlace<'a> {
-    scene: &'a RuntimeRenderSnapshot,
-    is_fixed: bool,
-    inside: Option<u32>,
-}
-
-impl<'a> RuntimeScrollPlace<'a> {
-    /// 왼쪽과 위로 옮긴 거리(기기의 픽셀)입니다.
-    pub fn scroll_px(self) -> [i32; 2] {
-        self.scroll_from(self.inside)
-    }
-
-    fn scroll_from(self, inside: Option<u32>) -> [i32; 2] {
-        let page = match self.is_fixed {
-            true => [0; 2],
-            false => self.scene.scroll.page,
-        };
-        self.scene.box_scroll_px(page, inside)
-    }
-
-    /// 이 자리를 담은 스크롤 상자가 내용을 자르는 범위와, 그 범위를 옮긴 거리입니다. 안쪽 상자부터 놓입니다.
-    pub fn ports(self) -> impl Iterator<Item = (CssClip, [i32; 2])> + 'a {
-        let boxes = self.scene.scroll_boxes();
-        let chain = boxes.into_iter().flat_map(move |boxes| {
-            let chain = boxes.chain(self.inside);
-            chain.map(|index| &boxes.boxes[index])
-        });
-        chain.map(move |item| (item.clip, self.scroll_from(item.parent)))
-    }
-
-    /// 번호가 `clip`인 둥근 영역과 그 바깥 영역이 겹친 부분입니다. 스크롤하지 않은 문서의 픽셀로 나타냅니다.
-    pub fn rounded_mask(self, clip: Option<u32>, scale: [f64; 2]) -> RuntimeRoundedMask {
-        let own = self.scroll_px();
-        self.scene.rounded_mask_at(clip, scale, |inside| {
-            // 스크롤 상자의 둥근 모서리는 내용과 함께 움직이지 않는다.
-            let clip = self.scroll_from(inside);
-            [0, 1].map(|axis| own[axis] - clip[axis])
-        })
-    }
-}
-
 impl RuntimeRenderSnapshot {
-    /// 이 요소의 상자가 놓이는 자리입니다. 이름 없는 글자 항목은 글자를 가진 요소의 내용과 함께 움직입니다.
-    pub fn box_place(&self, node: NodeId) -> RuntimeScrollPlace<'_> {
-        self.place(node, |boxes| boxes.frames.get(&node).copied())
-    }
-
-    /// 이 요소에 직접 놓인 글의 자리입니다.
-    pub fn text_place(&self, owner: NodeId) -> RuntimeScrollPlace<'_> {
-        self.place(owner, |boxes| boxes.contents.get(&owner).copied())
-    }
-
-    fn place(
-        &self,
-        node: NodeId,
-        inside: impl Fn(&RuntimeScrollBoxes) -> Option<u32>,
-    ) -> RuntimeScrollPlace<'_> {
-        RuntimeScrollPlace {
-            scene: self,
-            is_fixed: self.page().is_none_or(|page| page.is_fixed(node)),
-            inside: self.scroll_boxes().and_then(inside),
-        }
-    }
-
     pub fn scroll_boxes(&self) -> Option<&RuntimeScrollBoxes> {
         self.page().map(|page| page.scroll_boxes())
-    }
-
-    fn box_scroll_px(&self, page: [i32; 2], inside: Option<u32>) -> [i32; 2] {
-        let boxes = self.scroll_boxes().into_iter();
-        let chain = boxes.flat_map(|boxes| boxes.chain(inside));
-        chain.fold(page, |sum, index| {
-            let own = self.scroll.of(index);
-            [0, 1].map(|axis| sum[axis] + own[axis])
-        })
     }
 
     /// 화면의 점(CSS px)에서 손가락을 움직이기 시작했을 때 스크롤할 대상입니다. `delta`는 내용을 왼쪽과 위로 옮기려는
@@ -252,16 +216,19 @@ impl RuntimeRenderSnapshot {
     /// Chrome처럼 점에 있는 상자부터 바깥으로 가면서, 그 방향으로 더 움직일 수 있는 첫 상자를 고릅니다. 바깥으로 넘기지
     /// 않는 상자를 만나면 끝에 있어도 그 상자에서 멈춥니다. 손가락을 뗄 때까지 대상을 바꾸지 않습니다.
     pub fn scroll_target_at(&self, x: f32, y: f32, delta: [i32; 2]) -> RuntimeScrollTarget {
-        let Some(boxes) = self.scroll_boxes().filter(|boxes| !boxes.boxes.is_empty()) else {
+        let Some(boxes) = self.scroll_boxes().filter(|boxes| !boxes.movers.is_empty()) else {
             return RuntimeScrollTarget::Page;
         };
         let hit = self.hit_test_css_point(x, y).map(|item| item.node_id());
         // 스크롤 상자를 누르면 그 상자부터 본다.
         let inside = hit.and_then(|node| {
-            let own = boxes.find(node).and_then(|index| u32::try_from(index).ok());
+            let own = boxes
+                .find(node)
+                .and_then(|(index, _)| u32::try_from(index).ok());
             own.or_else(|| boxes.frames.get(&node).copied())
         });
-        let mut chain = boxes.chain(inside).map(|index| &boxes.boxes[index]);
+        let chain = boxes.chain(inside);
+        let mut chain = chain.filter_map(|index| boxes.movers[index].scroll_box());
         let target = chain.find(|item| {
             let state = self.scroll_state(RuntimeScrollTarget::Box(item.node));
             let stops = (0..2).any(|axis| delta[axis] != 0 && item.is_contained[axis]);
@@ -281,8 +248,7 @@ impl RuntimeRenderSnapshot {
             }
             RuntimeScrollTarget::Box(node) => {
                 let boxes = self.scroll_boxes()?;
-                let index = boxes.find(node)?;
-                let item = &boxes.boxes[index];
+                let (index, item) = boxes.find(node)?;
                 let ends = item.ends_px(self.physical_scale());
                 (self.scroll.of(index), ends, item.is_scrollable)
             }
@@ -324,12 +290,12 @@ impl RuntimeRenderSnapshot {
         let Some(boxes) = self.scroll_boxes() else {
             return;
         };
-        let Some(index) = boxes.find(node) else {
+        let Some((index, item)) = boxes.find(node) else {
             return;
         };
-        let ends = boxes.boxes[index].ends_px(scale);
+        let ends = item.ends_px(scale);
         let mut positions = self.scroll.boxes.to_vec();
-        positions.resize(boxes.boxes.len(), [0; 2]);
+        positions.resize(boxes.movers.len(), [0; 2]);
         positions[index] = [0, 1].map(|axis| at[axis].clamp(ends[axis][0], ends[axis][1]));
         self.scroll.boxes = positions.into();
     }
@@ -338,11 +304,11 @@ impl RuntimeRenderSnapshot {
     pub fn keep_scroll_from(&mut self, previous: &Self) {
         self.set_page_scroll_px(previous.scroll.page);
         let boxes = previous.scroll_boxes().into_iter();
-        let nodes = boxes.flat_map(|boxes| boxes.boxes.iter().map(|item| item.node));
-        for (index, node) in nodes.enumerate() {
-            let at = previous.scroll.of(index);
-            if at != [0; 2] {
-                self.set_scroll_px(RuntimeScrollTarget::Box(node), at);
+        for item in boxes.flat_map(RuntimeScrollBoxes::boxes) {
+            let target = RuntimeScrollTarget::Box(item.node);
+            let at = previous.scroll_state(target).map(|state| state.at);
+            if let Some(at) = at.filter(|at| *at != [0; 2]) {
+                self.set_scroll_px(target, at);
             }
         }
     }

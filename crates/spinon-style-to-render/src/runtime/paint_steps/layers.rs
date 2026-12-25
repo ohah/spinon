@@ -60,9 +60,12 @@ impl Layers {
                 let layers = found.contexts.entry(context).or_default();
                 layers.push((z_index.unwrap_or(0), handle));
             }
-            // 화면에 고정하거나 반투명한 요소는 `auto`여도 새 맥락을 만든다.
-            let is_fixed = style.layout_position == ComputedCssPosition::Fixed;
-            let context = if z_index.is_some() || is_fixed || is_translucent {
+            // 화면이나 창에 붙거나 반투명한 요소는 `auto`여도 새 맥락을 만든다.
+            let is_stuck = matches!(
+                style.layout_position,
+                ComputedCssPosition::Fixed | ComputedCssPosition::Sticky
+            );
+            let context = if z_index.is_some() || is_stuck || is_translucent {
                 id
             } else {
                 context

@@ -4,14 +4,15 @@ use spinon_core::{
 };
 use spinon_render::{
     CssAxisClip, RuntimeBorderStyle, RuntimeCornerRadii, RuntimeImageObjectStyle,
-    RuntimeImageResourceKey, RuntimeRenderImage, RuntimeRoundedClip, RuntimeRoundedMask,
-    RuntimeScrollBox, RuntimeScrollBoxes, RuntimeScrollTarget, rounded_pixel_rects,
+    RuntimeImageResourceKey, RuntimeMover, RuntimeRenderImage, RuntimeRoundedClip,
+    RuntimeRoundedMask, RuntimeScrollBox, RuntimeScrollBoxes, RuntimeScrollTarget,
+    rounded_pixel_rects,
 };
 use spinon_render::{
     CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeBoxShadow,
     RuntimeGlyphBitmap, RuntimeOutline, RuntimePage, RuntimePaint, RuntimePaintCommand,
     RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
-    RuntimeTextRect,
+    RuntimeStickyBox, RuntimeTextRect,
 };
 use std::sync::Arc;
 
@@ -967,10 +968,13 @@ fn wgpu_readback_draws_outlines_above_later_boxes() {
     assert_eq!(half, [dim, [128, 0, 128, 255], dim, black, blue, green]);
 }
 
-/// 문서를 옮긴 화면은 큰 화면에 통째로 그린 문서의 같은 구간과 같다. 화면에 붙은 상자는 움직이지 않는다. 스크롤 상자를
-/// 움직이면 상자의 창에 같은 구간이 보이고, 창 밖에는 아무것도 그리지 않는다.
-#[test]
-fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
+/// 모든 종류의 그림을 놓은 장면입니다. 마지막 상자만 화면에 붙어 있고, 나머지는 `by`만큼 옮긴 자리에 놓습니다.
+fn painted_scene(
+    by: [f32; 2],
+    height: f32,
+    badge_paint: RuntimePaint,
+    boxes: RuntimeScrollBoxes,
+) -> RuntimeRenderSnapshot {
     let document = HostDocument::new().unwrap().snapshot();
     let key = RuntimeRenderKey::new(
         document.generation(),
@@ -987,104 +991,116 @@ fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
     let node = |id| NodeId::new(id).unwrap();
     let radii = |radius: f32| RuntimeCornerRadii::new([[radius; 2]; 4]).unwrap();
     let paint = |channels| RuntimePaint::Color(color(channels));
-    let scene = |height: f32, badge_paint: RuntimePaint, boxes: RuntimeScrollBoxes| {
-        let card = RuntimeRenderBox::new(
-            node(1),
-            rect(6.3, 20.4, 40.0, 30.5),
-            paint([0.9, 0.8, 0.2, 1.0]),
-            0,
-        );
-        let inner = RuntimeRenderBox::new(
-            node(2),
-            rect(3.0, 40.0, 50.0, 18.0),
-            paint([0.1, 0.4, 0.8, 0.7]),
-            1,
-        );
-        let clip = CssClip::unconstrained().with_y(CssAxisClip::new(41.3, 70.0).unwrap());
-        let photo =
-            RuntimeRenderBox::new(node(3), rect(50.0, 30.0, 20.0, 24.0), RuntimePaint::None, 2);
-        let badge = RuntimeRenderBox::new(node(4), rect(60.0, 2.0, 12.0, 9.0), badge_paint, 3);
-        let image = RuntimeRenderImage::new_with_object_style(
-            node(3),
-            RuntimeImageResourceKey::new(
-                document.generation(),
-                document.document_revision(),
-                document.render_tree_revision(),
-                IntrinsicSizeRevision::INITIAL,
-            ),
-            2,
-            2,
-            Arc::from([
-                0_u8, 255, 0, 255, 255, 0, 0, 255, 0, 0, 255, 255, 90, 90, 90, 255,
-            ]),
-            RuntimeImageObjectStyle::parse("fill", "50% 50%", "auto").unwrap(),
-            StyleRevision::INITIAL,
-        );
-        let mask: Vec<u8> = (0..120_u32).map(|index| (index * 37 % 256) as u8).collect();
-        let glyph = RuntimeGlyphBitmap::new(12, 10, 0, 0, 0, 0, Arc::from(mask)).unwrap();
-        let text = RuntimeRenderText::new(
-            node(1),
-            key,
-            10.0,
-            44.0,
-            2.5,
-            color([0.0, 0.0, 0.0, 1.0]),
-            CssClip::unconstrained(),
-            vec![glyph],
-        )
-        .unwrap()
-        .with_rects(vec![RuntimeTextRect::new(
-            rect(8.0, 1.0, 14.0, 6.0),
-            color([1.0, 1.0, 1.0, 0.5]),
-            1,
-        )])
-        .unwrap();
-        let shadow = RuntimeBoxShadow::new([2.0, 3.0], 9.0, 1.0, color([0.0, 0.2, 0.5, 0.9]));
-        let side = RuntimeBorderSide::new(2.0, paint([0.8, 0.3, 0.5, 1.0])).unwrap();
-        let side = side.with_style(RuntimeBorderStyle::Dashed);
-        let outline = RuntimeOutline::new(node(3), vec![rect(50.0, 30.0, 20.0, 24.0)], side, 1.0);
-        let round =
-            RuntimeRoundedClip::new(rect(3.0, 38.0, 44.0, 24.0), radii(9.0), [0.0; 4], None);
-        let inside = (!boxes.boxes().is_empty()).then_some(0);
-        let round = round.unwrap().with_scroll_box(inside);
-        let page = RuntimePage::new([76.0, 80.0], [true; 2], [node(4)].into());
-        let page = page.unwrap().with_scroll_boxes(boxes);
-        RuntimeRenderSnapshot::new(
-            key,
-            CssSize::new(76.0, height).unwrap(),
-            vec![
-                card.with_corner_radii(radii(8.0)).with_shadows(0..1),
-                inner.with_clip(clip).with_rounded_clip(Some(0)),
-                photo.with_corner_radii(radii(6.0)),
-                badge,
-            ],
-        )
-        .unwrap()
-        .with_rounded_clips(vec![round])
-        .unwrap()
-        .with_box_shadows(vec![shadow.unwrap()])
-        .unwrap()
-        .with_outlines(vec![outline.unwrap()])
-        .unwrap()
-        .with_page(page)
-        .with_images(vec![image.unwrap()])
-        .unwrap()
-        .with_texts_and_paint_commands(
-            vec![text],
-            vec![
-                RuntimePaintCommand::DrawBox { index: 0 },
-                RuntimePaintCommand::DrawText { index: 0 },
-                RuntimePaintCommand::DrawBox { index: 1 },
-                RuntimePaintCommand::DrawBox { index: 2 },
-                RuntimePaintCommand::DrawImage { index: 0 },
-                RuntimePaintCommand::DrawOutline { index: 0 },
-                RuntimePaintCommand::DrawBox { index: 3 },
-            ],
-        )
-        .unwrap()
-        .with_page_scale_transform(2.5, 1.0)
-        .unwrap()
-    };
+    let moved = |x: f32, y: f32, width, height| rect(x + by[0], y + by[1], width, height);
+    let card = RuntimeRenderBox::new(
+        node(1),
+        moved(6.3, 20.4, 40.0, 30.5),
+        paint([0.9, 0.8, 0.2, 1.0]),
+        0,
+    );
+    let inner = RuntimeRenderBox::new(
+        node(2),
+        moved(3.0, 40.0, 50.0, 18.0),
+        paint([0.1, 0.4, 0.8, 0.7]),
+        1,
+    );
+    let clip =
+        CssClip::unconstrained().with_y(CssAxisClip::new(41.3 + by[1], 70.0 + by[1]).unwrap());
+    let photo = RuntimeRenderBox::new(
+        node(3),
+        moved(50.0, 30.0, 20.0, 24.0),
+        RuntimePaint::None,
+        2,
+    );
+    let badge = RuntimeRenderBox::new(node(4), rect(60.0, 2.0, 12.0, 9.0), badge_paint, 3);
+    let image = RuntimeRenderImage::new_with_object_style(
+        node(3),
+        RuntimeImageResourceKey::new(
+            document.generation(),
+            document.document_revision(),
+            document.render_tree_revision(),
+            IntrinsicSizeRevision::INITIAL,
+        ),
+        2,
+        2,
+        Arc::from([
+            0_u8, 255, 0, 255, 255, 0, 0, 255, 0, 0, 255, 255, 90, 90, 90, 255,
+        ]),
+        RuntimeImageObjectStyle::parse("fill", "50% 50%", "auto").unwrap(),
+        StyleRevision::INITIAL,
+    );
+    let mask: Vec<u8> = (0..120_u32).map(|index| (index * 37 % 256) as u8).collect();
+    let glyph = RuntimeGlyphBitmap::new(12, 10, 0, 0, 0, 0, Arc::from(mask)).unwrap();
+    let text = RuntimeRenderText::new(
+        node(1),
+        key,
+        10.0 + by[0],
+        44.0 + by[1],
+        2.5,
+        color([0.0, 0.0, 0.0, 1.0]),
+        CssClip::unconstrained(),
+        vec![glyph],
+    )
+    .unwrap()
+    .with_rects(vec![RuntimeTextRect::new(
+        rect(8.0, 1.0, 14.0, 6.0),
+        color([1.0, 1.0, 1.0, 0.5]),
+        1,
+    )])
+    .unwrap();
+    let shadow = RuntimeBoxShadow::new([2.0, 3.0], 9.0, 1.0, color([0.0, 0.2, 0.5, 0.9]));
+    let side = RuntimeBorderSide::new(2.0, paint([0.8, 0.3, 0.5, 1.0])).unwrap();
+    let side = side.with_style(RuntimeBorderStyle::Dashed);
+    let outline = RuntimeOutline::new(node(3), vec![moved(50.0, 30.0, 20.0, 24.0)], side, 1.0);
+    let round = RuntimeRoundedClip::new(moved(3.0, 38.0, 44.0, 24.0), radii(9.0), [0.0; 4], None);
+    let inside = (boxes != RuntimeScrollBoxes::default()).then_some(0);
+    let round = round.unwrap().with_scroll_box(inside);
+    let page = RuntimePage::new([76.0, 80.0], [true; 2], [node(4)].into());
+    let page = page.unwrap().with_scroll_boxes(boxes);
+    RuntimeRenderSnapshot::new(
+        key,
+        CssSize::new(76.0, height).unwrap(),
+        vec![
+            card.with_corner_radii(radii(8.0)).with_shadows(0..1),
+            inner.with_clip(clip).with_rounded_clip(Some(0)),
+            photo.with_corner_radii(radii(6.0)),
+            badge,
+        ],
+    )
+    .unwrap()
+    .with_rounded_clips(vec![round])
+    .unwrap()
+    .with_box_shadows(vec![shadow.unwrap()])
+    .unwrap()
+    .with_outlines(vec![outline.unwrap()])
+    .unwrap()
+    .with_page(page)
+    .with_images(vec![image.unwrap()])
+    .unwrap()
+    .with_texts_and_paint_commands(
+        vec![text],
+        vec![
+            RuntimePaintCommand::DrawBox { index: 0 },
+            RuntimePaintCommand::DrawText { index: 0 },
+            RuntimePaintCommand::DrawBox { index: 1 },
+            RuntimePaintCommand::DrawBox { index: 2 },
+            RuntimePaintCommand::DrawImage { index: 0 },
+            RuntimePaintCommand::DrawOutline { index: 0 },
+            RuntimePaintCommand::DrawBox { index: 3 },
+        ],
+    )
+    .unwrap()
+    .with_page_scale_transform(2.5, 1.0)
+    .unwrap()
+}
+
+/// 문서를 옮긴 화면은 큰 화면에 통째로 그린 문서의 같은 구간과 같다. 화면에 붙은 상자는 움직이지 않는다. 스크롤 상자를
+/// 움직이면 상자의 창에 같은 구간이 보이고, 창 밖에는 아무것도 그리지 않는다.
+#[test]
+fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
+    let rect = |x, y, width, height| CssRect::new(x, y, width, height).unwrap();
+    let node = |id| NodeId::new(id).unwrap();
+    let scene = |height, badge_paint, boxes| painted_scene([0.0; 2], height, badge_paint, boxes);
     let [width, tall, short] = [190_u32, 200, 80];
     let read = |scene: &RuntimeRenderSnapshot, height: u32| {
         let points = (0..height).flat_map(|y| (0..width).map(move |x| (x, y)));
@@ -1093,7 +1109,8 @@ fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
     };
     let still = RuntimeScrollBoxes::default;
     let whole = read(&scene(80.0, RuntimePaint::None, still()), tall);
-    let screen = scene(32.0, paint([0.9, 0.1, 0.4, 1.0]), still());
+    let red = RuntimeSrgbColor::new(0.9, 0.1, 0.4, 1.0).unwrap();
+    let screen = scene(32.0, RuntimePaint::Color(red), still());
     assert_eq!(screen.page_scroll_limit_px(), [0, 120]);
     let top = read(&screen, short);
     let is_badge =
@@ -1129,7 +1146,7 @@ fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
     );
     let inside = [1, 2, 3].map(|id| (node(id), 0));
     let boxes = RuntimeScrollBoxes::new(
-        vec![scroller.unwrap()],
+        vec![RuntimeMover::Scroll(scroller.unwrap())],
         inside.into(),
         [(node(1), 0)].into(),
     );
@@ -1151,5 +1168,45 @@ fn wgpu_readback_scrolls_the_page_by_whole_pixels() {
             let is_same = pixel.iter().zip(expected).all(|(a, b)| a.abs_diff(b) <= 1);
             assert!(is_same, "{at:?} {place:?} {pixel:?} {expected:?}");
         }
+    }
+}
+
+/// `boxes`의 상자와 `texts`의 글을 오른쪽과 아래로 `by`만큼 옮긴 자리에 붙입니다.
+pub(super) fn stuck_boxes(boxes: &[u64], texts: &[u64], by: [f32; 2]) -> RuntimeScrollBoxes {
+    let far = 9_999.0;
+    let sticky = RuntimeStickyBox::new(
+        None,
+        CssClip::unconstrained(),
+        [0.0, 0.0, 1.0, 1.0],
+        [-far, -far, far, far],
+        [Some(by[0]), Some(by[1]), None, None],
+    );
+    let inside = |nodes: &[u64]| {
+        let nodes = nodes.iter().map(|id| (NodeId::new(*id).unwrap(), 0));
+        nodes.collect::<std::collections::BTreeMap<_, _>>()
+    };
+    let movers = vec![RuntimeMover::Sticky(sticky.unwrap())];
+    RuntimeScrollBoxes::new(movers, inside(boxes), inside(texts)).unwrap()
+}
+
+/// 창의 가장자리에 붙은 상자는 처음부터 그 자리에 놓은 상자와 같게 그린다. 소수 자리에서도 픽셀에 맞춘 결과가 같다.
+#[test]
+fn wgpu_readback_paints_sticky_boxes_where_they_stick() {
+    let points = (0..200).flat_map(|y| (0..190).map(move |x| (x, y)));
+    let points: Vec<_> = points.collect();
+    let read = |scene: &_| readback_runtime_scene_samples(scene, 190, 200, &points).unwrap();
+    let first = read(&painted_scene(
+        [0.0; 2],
+        80.0,
+        RuntimePaint::None,
+        RuntimeScrollBoxes::default(),
+    ));
+    for by in [[0.0, 4.0], [3.3, 5.5], [0.1, 9.1]] {
+        let still = RuntimeScrollBoxes::default();
+        let expected = read(&painted_scene(by, 80.0, RuntimePaint::None, still));
+        let boxes = stuck_boxes(&[1, 2, 3], &[1], by);
+        let shown = read(&painted_scene([0.0; 2], 80.0, RuntimePaint::None, boxes));
+        assert!(shown == expected, "{by:?}");
+        assert!(shown != first, "{by:?}");
     }
 }

@@ -3,7 +3,7 @@ use spinon_core::NodeId;
 use super::rounded::Rounded;
 use super::{
     CssClip, CssRect, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimeCornerRadii,
-    RuntimePixelRect, RuntimeRenderError, rounded_pixel_rects, snap_to_pixel,
+    RuntimePixelRect, RuntimeRenderError, moved_rect, rounded_pixel_rects, snap_to_pixel,
 };
 
 /// 요소를 두르는 선입니다. 자리를 차지하지 않고 입력도 받지 않습니다. 길이의 단위는 CSS px입니다.
@@ -55,6 +55,16 @@ impl RuntimeOutline {
 
     pub const fn node_id(&self) -> NodeId {
         self.node_id
+    }
+
+    /// 두르는 영역과 자르는 범위를 오른쪽과 아래로 옮깁니다.
+    pub(super) fn moved_by(&self, by: [f32; 2]) -> Self {
+        let areas = self.areas.iter().map(|area| moved_rect(*area, by));
+        Self {
+            areas: areas.collect(),
+            clip: self.clip.moved_by(by),
+            ..self.clone()
+        }
     }
 
     pub fn areas_css_px(&self) -> &[CssRect] {

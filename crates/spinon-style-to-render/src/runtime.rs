@@ -16,6 +16,7 @@ mod flow;
 mod overflow;
 mod paint_steps;
 mod scroll_extent;
+mod sticky;
 
 pub use overflow::RootHtmlOverflowClips;
 pub use paint_steps::{RootHtmlPaintStep, root_html_paint_steps};
@@ -258,7 +259,8 @@ pub fn build_runtime_render_snapshot(
         ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
             let extents =
                 scroll_extent::scroll_extents(document, root, &styles_by_node, &output.layout)?;
-            let boxes = clips.scroll_boxes(&extents)?;
+            let boxes =
+                clips.scroll_boxes(&extents, &styles_by_node, &output.layout, viewport_css_px)?;
             Some(extents.page.with_scroll_boxes(boxes))
         }
         _ => None,

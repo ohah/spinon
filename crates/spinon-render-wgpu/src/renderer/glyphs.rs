@@ -246,7 +246,7 @@ impl RuntimeGlyphRenderer {
             let place = scene.text_place(text.node_id());
             let cuts = append_text_vertices(
                 &mut geometry.vertices,
-                text,
+                &place.shown_text(text),
                 place.rounded_mask(text.rounded_clip(), mapping.surface_px_per_css().into()),
                 &atlas_data,
                 mapping.placed(place),

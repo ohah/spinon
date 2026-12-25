@@ -7,7 +7,7 @@ use spinon_layout::{
     TextLayoutSnapshot, TextParagraphDirection, TextSource, TextTransformMode, WhiteSpaceMode,
 };
 use spinon_render::{
-    CssRect, RuntimeGlyphBitmap, RuntimeRenderKey, RuntimeRenderText, snap_text_origin,
+    CssRect, RuntimeGlyphBitmap, RuntimeRenderSnapshot, RuntimeRenderText, snap_text_origin,
     snap_to_pixel,
 };
 use spinon_style::{ComputedElementStyle, ComputedListMarker};
@@ -216,10 +216,15 @@ pub(super) fn render(
     input: &Input,
     output: &LayoutOutput,
     clips: &RootHtmlOverflowClips,
-    key: RuntimeRenderKey,
+    scene: &RuntimeRenderSnapshot,
 ) -> Result<BTreeMap<NodeId, RuntimeRenderText>, RuntimeLayoutFailure> {
     let mut texts = BTreeMap::new();
-    for (&node, marker) in &input.markers {
+    let scale = f64::from(input.device_scale_factor);
+    let places = input.markers.iter().flat_map(|(node, marker)| {
+        let rests = super::drawn_rests(scene, *node, scale).into_iter();
+        rests.map(move |rest| (*node, marker, rest))
+    });
+    for (node, marker, rest) in places {
         let Some(color) = input.style_colors[&node] else {
             continue;
         };
@@ -238,18 +243,20 @@ pub(super) fn render(
         let Some(line) = marker.text.lines.first() else {
             continue;
         };
+        let moved = rest.css_px(scale);
+        let [across, down] = moved.map(|edge| edge as f32);
         let baseline = first_baseline(snapshot, input.node_handles[&node], output)
             .unwrap_or(frame.y + edges.border.top + edges.padding.top + line.baseline);
+        let baseline = baseline + down;
         let is_rtl = marker.text.direction == TextParagraphDirection::Rtl;
-        let scale = f64::from(input.device_scale_factor);
+        let edge = match is_rtl {
+            true => frame.x + frame.width + across,
+            false => frame.x + across,
+        };
         let top = baseline - line.baseline;
         let (origin, area, glyphs) = if marker.shape == Shape::Text {
             let width = line.advance;
-            let left = if is_rtl {
-                frame.x + frame.width
-            } else {
-                frame.x - width
-            };
+            let left = if is_rtl { edge } else { edge - width };
             let origin = [left, top].map(|edge| snap_text_origin(f64::from(edge), scale) as f32);
             let mut text = marker.text.clone();
             for run in &mut text.runs {
@@ -271,11 +278,6 @@ pub(super) fn render(
                 .runs
                 .first()
                 .map_or(0.0, |run| f64::from(run.font_metrics.ascent) * scale);
-            let edge = if is_rtl {
-                frame.x + frame.width
-            } else {
-                frame.x
-            };
             let edge = snap_to_pixel(f64::from(edge) * scale);
             let baseline = snap_to_pixel(f64::from(baseline) * scale);
             let symbol = Symbol::new(ascent.round() as i32, edge, baseline, is_rtl);
@@ -296,19 +298,24 @@ pub(super) fn render(
         );
         let text = RuntimeRenderText::new_with_glyph_colors(
             node,
-            key,
+            scene.key(),
             origin[0],
             origin[1],
             input.device_scale_factor,
             color,
             colors,
-            clips.contents(node),
+            super::moved_clip(clips.contents(node), moved),
             glyphs,
         )
         .map(|text| text.with_rounded_clip(clips.rounded_contents(node)))
         .map_err(|error| failure(error.to_string()))?
         .with_hit_areas(area.into_iter().collect());
-        texts.insert(node, text);
+        if rest.is_zero() {
+            texts.insert(node, text);
+        } else if let Some(drawn) = texts.get_mut(&node) {
+            // 원래 자리의 표시를 먼저 그렸다.
+            drawn.add_drawn_at(rest, text);
+        }
     }
     Ok(texts)
 }

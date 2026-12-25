@@ -51,7 +51,7 @@
 
 ## 남은 차이
 
-- `justify-items`와 `justify-self`의 `baseline`, 서브그리드, 절대·고정·`sticky` 위치 항목은 오류로 보고한다. 백분율 간격을 준 Flex의 크기가 정해지지 않은 경우도 같다.
+- `justify-items`와 `justify-self`의 `baseline`, 서브그리드는 오류로 보고한다. 절대·고정·`sticky` 위치 항목은 뒤에 [C12.7](../root-html-absolute/README.md)과 [C12.9](../root-html-sticky/README.md)에서 받게 되었다. 백분율 간격을 준 Flex의 크기가 정해지지 않은 경우도 같다.
 - 세로 Flex 안에서 높이가 줄어드는 Grid는 Chrome과 열의 너비나 행의 위치가 다를 때가 있다. `auto-fill` 행이나 `minmax(길이, 길이)` 행이 있고, 부모의 최대 높이 때문에 처음 잰 높이와 마지막 높이가 다른 경우다. 이런 배치만 모은 문서 800개 중 3개가 달랐다.
 - Chrome은 앞에서 잰 크기를 저장해 두고 다시 쓴다. 크기를 잰 순서에 따라 결과가 달라지는 일부 문서에서 Spinon과 다르다.
 - 여러 열을 차지하는 항목이 있고 열을 최대 크기까지 늘릴 공간이 모자라면 Chrome은 공간을 남긴다. `justify-content:start`인 120px Grid의 첫 칸에 `H H`, 다음 두 칸에 걸쳐 `HHH H`를 놓으면 첫 열이 34.66px이고 5.34px이 빈다. 명세는 한도에 닿지 않은 열에 남은 공간을 나누도록 정하므로 Spinon의 첫 열은 40px이다.

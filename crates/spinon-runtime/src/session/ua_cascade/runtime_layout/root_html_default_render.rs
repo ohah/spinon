@@ -7,8 +7,8 @@ use spinon_layout::{
     TextSourceRange,
 };
 use spinon_render::{
-    CssRect, RuntimeGlyphBitmap, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
-    snap_text_origin,
+    CssClip, CssRect, RuntimeGlyphBitmap, RuntimeRenderSnapshot, RuntimeRenderText,
+    RuntimeSrgbColor, RuntimeSubpixel, snap_text_origin,
 };
 use spinon_style::{ComputedCornerRadii, ComputedCssVerticalAlign, ComputedStyleSnapshot};
 
@@ -123,6 +123,7 @@ impl Input {
 }
 
 /// 한 번에 그리는 문단입니다. 블록과 섞인 글자는 블록 앞뒤가 서로 다른 문단입니다.
+#[derive(Clone, Copy)]
 struct Paragraph<'a> {
     /// 그리기 순서에서 문단의 자리를 가리키는 노드
     step: NodeId,
@@ -459,14 +460,22 @@ pub(super) fn attach(
 
     // 선의 자리는 글꼴을 찾아야 알 수 있다. 엔진은 선이 있는 문서에서만 복사한다.
     let mut decoration_engine = (!input.decorations.is_empty()).then(|| input.engine.clone());
-    let mut texts = BTreeMap::new();
+    let mut texts = BTreeMap::<_, RuntimeRenderText>::new();
     let mut hidden_boxes = BTreeSet::new();
     let mut outline_areas = outlines::Areas::default();
     let scale = f64::from(input.device_scale_factor);
-    for mut paragraph in paragraphs {
+    // 붙은 상자의 글은 상자가 놓일 수 있는 소수 자리마다 따로 그린다.
+    let paragraphs = paragraphs.into_iter().flat_map(|paragraph| {
+        let rests = drawn_rests(&scene, paragraph.owner, scale);
+        rests.into_iter().map(move |rest| (paragraph, rest))
+    });
+    let paragraphs: Vec<_> = paragraphs.collect();
+    for (mut paragraph, rest) in paragraphs {
+        let moved = rest.css_px(scale);
         // 문단의 원점은 렌더러가 글자를 놓는 픽셀에 맞춘다. 그 차이를 더해 원래 자리를 지킨다.
-        for (origin, offset) in paragraph.origin.iter_mut().zip(&mut paragraph.offset) {
-            let exact = f64::from(*origin);
+        let places = paragraph.origin.iter_mut().zip(&mut paragraph.offset);
+        for ((origin, offset), moved) in places.zip(moved) {
+            let exact = f64::from(*origin) + moved;
             let snapped = snap_text_origin(exact, scale);
             *origin = snapped as f32;
             *offset += (exact - snapped) as f32;
@@ -568,13 +577,15 @@ pub(super) fn attach(
                 }
             }
         }
-        outline_areas.collect(
-            element,
-            &raster_input,
-            [0, 1].map(|axis| paragraph.origin[axis] + paragraph.offset[axis]),
-            &input.outlined_inlines,
-            &output.layout.frames,
-        )?;
+        if rest.is_zero() {
+            outline_areas.collect(
+                element,
+                &raster_input,
+                [0, 1].map(|axis| paragraph.origin[axis] + paragraph.offset[axis]),
+                &input.outlined_inlines,
+                &output.layout.frames,
+            )?;
+        }
         let glyphs = glyphs.into_iter().zip(colors).zip(places);
         let glyphs = glyphs.filter(|(_, place)| !hidden_glyphs.contains(place));
         let glyphs = glyphs.map(Some);
@@ -611,7 +622,7 @@ pub(super) fn attach(
                 input.device_scale_factor,
                 owner_color.unwrap_or(first_color),
                 colors,
-                clips.contents(element),
+                moved_clip(clips.contents(element), moved),
                 glyphs,
             )
             .and_then(|text| text.with_rects(rects)?.with_backgrounds(backgrounds))
@@ -627,6 +638,13 @@ pub(super) fn attach(
             .with_blank_areas(blanks);
             let is_split = !raster_input.placed_boxes.is_empty();
             let part = if is_split { part + 1 } else { 0 };
+            if !rest.is_zero() {
+                // 원래 자리의 글을 먼저 그렸다.
+                if let Some(text) = texts.get_mut(&(paragraph.step, part)) {
+                    text.add_drawn_at(rest, rendered);
+                }
+                continue;
+            }
             if texts.insert((paragraph.step, part), rendered).is_some() {
                 return Err(layout_failure(
                     "duplicate_root_html_default_render_text_owner",
@@ -648,13 +666,27 @@ pub(super) fn attach(
             Some(error.to_string()),
         )
     })?;
-    let markers = markers::render(snapshot, input, &output.layout, &clips, expected_key)?;
+    let markers = markers::render(snapshot, input, &output.layout, &clips, &scene)?;
     let contents = root_html_contents::Contents {
         markers,
         texts,
         hidden_boxes,
     };
     root_html_contents::attach(snapshot, root, output, &clips, scene, contents)
+}
+
+/// `owner`의 글을 그릴 자리입니다. 원래 자리가 가장 앞에 있고, 붙은 상자 안에서는 상자가 놓일 수 있는 소수 자리가
+/// 뒤따릅니다.
+fn drawn_rests(scene: &RuntimeRenderSnapshot, owner: NodeId, scale: f64) -> Vec<RuntimeSubpixel> {
+    let mut rests = vec![RuntimeSubpixel::default()];
+    rests.extend(scene.text_place(owner).subpixels(scale));
+    rests
+}
+
+/// 글과 함께 옮긴, 글을 자르는 범위입니다.
+fn moved_clip(clip: CssClip, moved: [f64; 2]) -> CssClip {
+    let [across, down] = moved.map(|edge| edge as f32);
+    clip.translated(across, down).unwrap_or(clip)
 }
 
 /// 글자마다 세로로 옮길 거리입니다.

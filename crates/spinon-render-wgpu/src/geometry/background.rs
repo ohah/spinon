@@ -57,7 +57,9 @@ impl BackgroundGeometry {
         };
         for item in scene.boxes() {
             let start = geometry.next_vertex()?;
-            let mapping = mapping.placed(scene.box_place(item.node_id()));
+            let place = scene.box_place(item.node_id());
+            let item = &place.shown_box(item);
+            let mapping = mapping.placed(place);
             let bounds =
                 super::intersection(mapping.snap_clip(item.clip_css_px()), mapping.visible_px());
             if !super::is_empty(bounds) {
@@ -69,7 +71,9 @@ impl BackgroundGeometry {
             geometry.boxes.push(start..end);
         }
         for text in scene.texts() {
-            let mapping = mapping.placed(scene.text_place(text.node_id()));
+            let place = scene.text_place(text.node_id());
+            let text = &*place.shown_text(text);
+            let mapping = mapping.placed(place);
             let bounds =
                 super::intersection(mapping.snap_clip(text.clip_css_px()), mapping.visible_px());
             let origin = [text.origin_x_css_px(), text.origin_y_css_px()];

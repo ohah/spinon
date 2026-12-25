@@ -25,7 +25,7 @@ final class PageScrollGesture extends GestureDetector.SimpleOnGestureListener
     private final float wheelX;
     private final float wheelY;
     private boolean isFirstMove;
-    /** 옮기지 못하고 남은 1픽셀 미만의 거리 */
+    /** 정수 픽셀로 옮기고 남은 거리 */
     private float restX;
     private float restY;
     private boolean locksX;
@@ -137,8 +137,9 @@ final class PageScrollGesture extends GestureDetector.SimpleOnGestureListener
     private void scrollBy(float deltaX, float deltaY) {
         restX += deltaX;
         restY += deltaY;
-        int x = (int) restX;
-        int y = (int) restY;
+        // 버리면 41픽셀이 40.99999로 계산되었을 때 1픽셀을 덜 움직인다.
+        int x = Math.round(restX);
+        int y = Math.round(restY);
         restX -= x;
         restY -= y;
         move(x, y);

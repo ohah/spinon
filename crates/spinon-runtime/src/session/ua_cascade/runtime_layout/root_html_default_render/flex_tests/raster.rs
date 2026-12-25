@@ -187,9 +187,10 @@ impl Raster {
     }
 
     fn draw_box(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
-        let item = scene.boxes()[index];
-        let clip = item.clip_css_px();
+        let item = &scene.boxes()[index];
         let place = scene.box_place(item.node_id());
+        let item = place.shown_box(item);
+        let clip = item.clip_css_px();
         let mask = place.rounded_mask(item.rounded_clip(), self.scales());
         let rect = item.frame_css_px();
         let [left, top] = [rect.x(), rect.y()];
@@ -267,6 +268,7 @@ impl Raster {
     fn draw_outline(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
         let outline = &scene.outlines()[index];
         let place = scene.box_place(outline.node_id());
+        let outline = place.shown_outline(outline);
         let mask = place.rounded_mask(outline.rounded_clip(), self.scales());
         for RuntimePixelRect { edges, color } in outline.pixel_rects(self.scales()) {
             self.fill_inside(edges, color, outline.clip_css_px(), &mask);
@@ -295,8 +297,9 @@ impl Raster {
 
     fn draw_text(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
         let text = &scene.texts()[index];
-        let clip = text.clip_css_px();
         let place = scene.text_place(text.node_id());
+        let text = &*place.shown_text(text);
+        let clip = text.clip_css_px();
         let mask = place.rounded_mask(text.rounded_clip(), self.scales());
         let origin = [text.origin_x_css_px(), text.origin_y_css_px()];
         let [left, top] = origin.map(|edge| self.snap(edge));

@@ -22,7 +22,7 @@ C10.3.4는 PR #125, C12.2는 PR #130, C10.3.5는 PR #132로 병합했다. C12.3�
 
 ## 현재 경계와 구조 결정
 
-- CSS position/inset은 `LayoutStyle` 필드가 아니라 NodeId별 `LayoutPositioning` 입력으로 전달된다. runtime projection은 제한된 `static`·`relative`와 Block/Flex `absolute` 경로를 지원한다. 계산 트리는 absolute 자식을 containing-block owner 아래에 배치할 수 있지만 HostDocument source parent는 보존한다. C12.3은 뷰포트 기준 `fixed`를 제한적으로 지원한다. C12.5의 `sticky`는 전용 검증 빌드에서만 허용한다. 지원 범위 밖의 조합은 오류로 거부한다.
+- CSS position/inset은 `LayoutStyle` 필드가 아니라 NodeId별 `LayoutPositioning` 입력으로 전달된다. runtime projection은 제한된 `static`·`relative`와 Block/Flex `absolute` 경로를 지원한다. 계산 트리는 absolute 자식을 containing-block owner 아래에 배치할 수 있지만 HostDocument source parent는 보존한다. C12.3은 뷰포트 기준 `fixed`를 제한적으로 지원한다. C12.5의 `sticky`는 전용 검증 빌드에서만 허용한다. 기본 HTML에서는 [C12.9](c12-9-root-html-sticky.md)가 다룬다. 지원 범위 밖의 조합은 오류로 거부한다.
 - Cargo.lock은 Taffy `0.14.0`을 고정한다. 그 버전의 `Position`은 `Relative`와 `Absolute` 두 값이며 CSS의 `static`, `fixed`, `sticky`를 모델링하지 않는다. 기본값도 CSS `static`이 아닌 Taffy `Relative`다. 그러므로 CSS `static`을 Taffy 기본 `Relative`에 그대로 맡기면 안 된다.
 - source/DOM parent, normal-flow formatting parent, absolute containing-block owner, Flex static-position owner, paint traversal은 별도 관계다. HostDocument 자식 벡터를 재부모화하거나 하나의 Taffy parent를 네 관계의 SSOT로 취급하지 않는다. Style-to-layout 입력에 필요한 owner ID를 보존하고, adapter가 geometry를 계산한 뒤 NodeId별 최종 frame과 paint 입력을 만든다.
 - 레이아웃 요청의 root가 HostRoot보다 아래인 경우에도 실제 containing block을 찾는 데 필요한 ancestor computed style·border/padding·revision을 입력에 보존한다. owner가 계산 subtree 밖에 있어도 root viewport로 바꾸지 않으며, owner snapshot이 없으면 명시 오류를 낸다.

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { width:360px; margin:0; color:#142a46; background-color:#edf2f7; font-family:sans-serif; font-size:14px; line-height:24px; }
+    header { position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; padding:12px 16px; color:#ffffff; background-color:#244878; line-height:32px; }
+    h1 { margin:0; font-size:18px; line-height:32px; }
+    h2 { position:sticky; top:56px; z-index:1; margin:0 0 8px; padding:8px 16px; background-color:#bee3f8; font-size:13px; line-height:20px; }
+    section { padding:0 0 8px; }
+    article { display:flex; justify-content:space-between; margin:0 16px 8px; padding:14px 16px; border-radius:12px; background-color:#ffffff; box-shadow:0 2px 8px rgb(20 42 70 / .18); }
+    p { margin:0; }
+    i { font-style:normal; }
+    article i { color:#c9507a; }
+    ul { height:240px; margin:0 16px 8px; padding:0; overflow-y:auto; border-radius:14px; background-color:#ffffff; list-style:none; }
+    li { padding:12px 16px; border-bottom:1px solid #d5dde5; }
+    .kind { position:sticky; top:0; padding:4px 16px; background-color:#90dbc7; font-size:12px; }
+    footer { position:sticky; bottom:0; z-index:2; display:flex; justify-content:space-between; padding:12px 16px; border-top:1px solid #d5dde5; background-color:#ffffff; }
+    main { padding:16px; text-align:center; }
+    .compact header { padding:4px 16px; }
+    .compact h2 { top:40px; }
+    .big { padding:40px 16px; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <header><h1>주문 내역</h1><i>12월</i></header>
+  <section>
+    <h2>12월 26일 토요일</h2>
+    <article><p>아메리카노</p><i>4,500원</i></article>
+    <article><p>카페 라테</p><i>5,000원</i></article>
+    <article><p>소금빵</p><i>3,800원</i></article>
+    <article><p>유자차</p><i>5,500원</i></article>
+  </section>
+  <section>
+    <h2>12월 25일 금요일</h2>
+    <ul>
+      <li class="kind">커피</li>
+      <li>콜드 브루</li>
+      <li>바닐라 라테</li>
+      <li>에스프레소</li>
+      <li class="kind">차</li>
+      <li>얼그레이</li>
+      <li>캐모마일</li>
+      <li>녹차</li>
+      <li class="kind">빵</li>
+      <li>치즈 케이크</li>
+      <li>초코 쿠키</li>
+      <li>크루아상</li>
+    </ul>
+    <article><p>성탄절 묶음</p><i>32,000원</i></article>
+  </section>
+  <section>
+    <h2>12월 24일 목요일</h2>
+    <article><p>한라봉 주스</p><i>6,500원</i></article>
+    <article><p>당근 케이크</p><i>7,200원</i></article>
+    <article><p>원두 200그램</p><i>15,000원</i></article>
+    <article><p>핫초코</p><i>5,800원</i></article>
+    <article><p>머그잔</p><i>18,000원</i></article>
+  </section>
+  <section>
+    <h2>12월 23일 수요일</h2>
+    <article><p>카페 모카</p><i>5,800원</i></article>
+    <article><p>레모네이드</p><i>6,000원</i></article>
+    <article><p>호두 파이</p><i>6,400원</i></article>
+    <article><p>텀블러</p><i>24,000원</i></article>
+    <article><p>자몽차</p><i>5,500원</i></article>
+  </section>
+  <footer><p>이번 달 합계</p><i>151,000원</i></footer>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

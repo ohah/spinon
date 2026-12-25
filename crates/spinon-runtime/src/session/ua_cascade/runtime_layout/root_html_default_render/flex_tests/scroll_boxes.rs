@@ -28,7 +28,7 @@ fn scroll_boxes_reach_the_same_ends_as_chrome() {
             };
             let scene = super::scene_on(&html, viewport);
             let scene = scene.with_page_scale_transform(scale, 1.).unwrap();
-            let boxes = scene.scroll_boxes().unwrap().boxes();
+            let boxes: Vec<_> = scene.scroll_boxes().unwrap().boxes().collect();
             let expected = case[name].as_array().unwrap();
             for (index, node) in lists(&html, height).into_iter().enumerate() {
                 let Some(item) = boxes.iter().find(|item| item.node_id() == node) else {
@@ -125,7 +125,7 @@ fn a_menu_moves_inside_its_page() {
 
     let (document, input, mut scene) = super::box_baselines::render(html);
     let [menus, list] = ["nav", "ul"].map(|name| {
-        let mut boxes = scene.scroll_boxes().unwrap().boxes().iter();
+        let mut boxes = scene.scroll_boxes().unwrap().boxes();
         let own = boxes.find(|item| {
             let node = document.node(input.node_handles[&item.node_id()]).unwrap();
             matches!(node.kind(), HostNodeKind::Element(element) if element.local_name() == name)
@@ -224,6 +224,26 @@ fn contained_boxes_do_not_move_their_page() {
             target(1),
             "{inner}"
         );
+    }
+}
+
+/// 손가락으로 움직일 수 없는 상자도 `overscroll-behavior`를 정하면 바깥을 막는다.
+#[test]
+fn hidden_boxes_with_containment_hold_the_page() {
+    for (css, is_held) in [
+        ("overflow:hidden", false),
+        ("overflow:hidden;overscroll-behavior:contain", true),
+        ("overflow:hidden;overscroll-behavior:none", true),
+        ("overscroll-behavior:contain", false),
+    ] {
+        let html = format!(
+            r#"<!doctype html><html><head><style>p{{margin:0}}</style></head><body style="margin:0"><div style="height:200px;{css}"><p style="height:400px"></p></div><p style="height:3000px"></p><main id="app">Spinon 루트 HTML</main></body></html>"#
+        );
+        let mut scene = super::scene_on(&html, super::screen(400., 1.));
+        let target = scene.scroll_target_at(100., 100., [0, 120]);
+        assert_eq!(target != RuntimeScrollTarget::Page, is_held, "{css}");
+        let state = scene.scroll_by(target, [0, 120]).unwrap();
+        assert_eq!(state.at, [0, if is_held { 0 } else { 120 }], "{css}");
     }
 }
 

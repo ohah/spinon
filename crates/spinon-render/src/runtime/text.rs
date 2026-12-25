@@ -4,7 +4,7 @@ use spinon_core::NodeId;
 
 use super::{
     CssClip, CssRect, RuntimeBackgroundPaint, RuntimeCornerRadii, RuntimeRenderError,
-    RuntimeRenderKey, RuntimeSrgbColor,
+    RuntimeRenderKey, RuntimeSrgbColor, RuntimeSubpixel,
 };
 
 /// WGPU가 한 글리프의 coverage mask로 사용할 고정 raster bitmap입니다.
@@ -161,6 +161,8 @@ pub struct RuntimeRenderText {
     hit_areas: Arc<[CssRect]>,
     /// origin을 기준으로 한, 글자가 없는 줄의 빈 곳
     blank_areas: Arc<[RuntimeBlankArea]>,
+    /// 1픽셀 미만으로 옮긴 자리에 맞춰 그려 둔 글
+    elsewhere: Arc<Vec<(RuntimeSubpixel, Self)>>,
 }
 
 /// 글자가 없어도 입력을 받는 줄의 빈 곳입니다.
@@ -273,6 +275,7 @@ impl RuntimeRenderText {
             backgrounds: Arc::from([]),
             hit_areas: Arc::from([]),
             blank_areas: Arc::from([]),
+            elsewhere: Arc::default(),
         })
     }
 
@@ -403,6 +406,26 @@ impl RuntimeRenderText {
     pub fn with_blank_areas(mut self, areas: Vec<RuntimeBlankArea>) -> Self {
         self.blank_areas = areas.into();
         self
+    }
+
+    /// `rest`만큼 옮긴 자리에 맞춰 그린 글을 넣어 둡니다.
+    pub fn add_drawn_at(&mut self, rest: RuntimeSubpixel, text: Self) {
+        Arc::make_mut(&mut self.elsewhere).push((rest, text));
+    }
+
+    pub(super) fn drawn_at(&self, rest: RuntimeSubpixel) -> Option<&Self> {
+        let mut drawn = self.elsewhere.iter();
+        drawn.find_map(|(at, text)| (*at == rest).then_some(text))
+    }
+
+    /// 글과 자르는 범위를 오른쪽과 아래로 옮깁니다.
+    pub(super) fn moved_by(&self, by: [f32; 2]) -> Self {
+        Self {
+            origin_x_css_px: self.origin_x_css_px + by[0],
+            origin_y_css_px: self.origin_y_css_px + by[1],
+            clip_css_px: self.clip_css_px.moved_by(by),
+            ..self.clone()
+        }
     }
 
     /// 스크롤을 반영한 화면 좌표의 빈 곳입니다.

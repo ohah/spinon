@@ -169,12 +169,13 @@ pub(super) fn compare_hits(reference: &str) -> usize {
                     _ => panic!("요소가 아닌 대상"),
                 }
             });
-            // 문서가 화면보다 작은 곳은 Chrome에서 html이 입력을 받는다. 인라인 요소를 누르면 문단이 받는다.
+            // 문서가 화면보다 작은 곳은 Chrome에서 html이 입력을 받는다. 인라인 요소를 누르면 글을 담은 상자가 받는다.
+            let actual = name.unwrap_or('H');
             let expected = match expected {
+                'b' | 'e' if matches!(actual, 'h' | 's') => actual,
                 'b' | 'e' => 'p',
                 expected => expected,
             };
-            let actual = name.unwrap_or('H');
             if expected == '?' {
                 continue;
             }

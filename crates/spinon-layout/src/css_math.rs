@@ -97,6 +97,11 @@ impl LayoutCssMath {
         self.resolve(0., property).ok()
     }
 
+    /// 백분율의 기준이 `basis`일 때의 길이입니다. 계산할 수 없는 식이면 `None`을 반환합니다.
+    pub fn length_at(&self, basis: f32, property: LayoutCssMathProperty) -> Option<f32> {
+        self.resolve(basis, property).ok()
+    }
+
     pub(crate) fn resolve(
         &self,
         basis: f32,

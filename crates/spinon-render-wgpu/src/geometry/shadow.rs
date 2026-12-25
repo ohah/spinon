@@ -64,6 +64,8 @@ pub(crate) fn build_shadow_geometry(
         boxes: Vec::with_capacity(scene.boxes().len()),
     };
     for item in scene.boxes() {
+        let place = scene.box_place(item.node_id());
+        let item = &place.shown_box(item);
         let rect = item.frame_css_px();
         let [left, top] = [rect.x(), rect.y()].map(f64::from);
         let [right, bottom] = [
@@ -71,7 +73,7 @@ pub(crate) fn build_shadow_geometry(
             top + f64::from(rect.height()),
         ];
         let outer = mapping.snap([left, top, right, bottom]);
-        let mapping = mapping.placed(scene.box_place(item.node_id()));
+        let mapping = mapping.placed(place);
         let bounds =
             super::intersection(mapping.snap_clip(item.clip_css_px()), mapping.visible_px());
         let scale = <[f64; 2]>::from(mapping.surface_px_per_css());

@@ -181,7 +181,7 @@ fn a_removed_scroll_box_falls_back_to_the_page() {
             [0., 0., 90., height],
             [true; 2],
         );
-        let boxes = vec![item.unwrap()];
+        let boxes = vec![spinon_render::RuntimeMover::Scroll(item.unwrap())];
         let boxes = spinon_render::RuntimeScrollBoxes::new(boxes, [].into(), [].into());
         let page = spinon_render::RuntimePage::new([301., 900.], [true; 2], [].into()).unwrap();
         empty_scene().with_page(page.with_scroll_boxes(boxes.unwrap()))

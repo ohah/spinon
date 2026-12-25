@@ -3,10 +3,14 @@ use std::collections::BTreeMap;
 use super::{HostDocumentSnapshot, HostNodeHandle, NodeId, StyleRenderError};
 use spinon_layout::LayoutOutput;
 use spinon_render::{
-    CssAxisClip, CssClip, CssRect, RuntimeRoundedClip, RuntimeScrollBox, RuntimeScrollBoxes,
+    CssAxisClip, CssClip, CssRect, CssSize, RuntimeMover, RuntimeRoundedClip, RuntimeScrollBox,
+    RuntimeScrollBoxes, RuntimeStickyBox,
 };
 
-use super::scroll_extent::ScrollExtents;
+use super::{
+    scroll_extent::ScrollExtents,
+    sticky::{StickyPlace, contracted, edges_of, padding_of},
+};
 use spinon_style::{
     ComputedCssOverflow, ComputedCssOverscrollBehavior, ComputedCssPosition, ComputedElementStyle,
     ComputedStyleProfile,
@@ -29,32 +33,42 @@ pub struct RootHtmlOverflowClips {
     rounded_contents: BTreeMap<NodeId, u32>,
     /// 조상이 상자를 자르는 둥근 영역의 번호
     rounded_boxes: BTreeMap<NodeId, u32>,
-    /// 스크롤 상자. 바깥 상자가 안쪽 상자보다 앞에 있다.
-    scrolls: Vec<ScrollBox>,
-    /// 요소의 상자를 움직이는 스크롤 상자의 번호
-    scrolled_boxes: BTreeMap<NodeId, u32>,
-    /// 요소의 내용을 움직이는 스크롤 상자의 번호
-    scrolled_contents: BTreeMap<NodeId, u32>,
+    /// 내용을 움직이는 상자. 바깥 상자가 안쪽 상자보다 앞에 있다.
+    movers: Vec<Mover>,
+    /// 요소의 상자를 움직이는 상자의 번호
+    moved_boxes: BTreeMap<NodeId, u32>,
+    /// 요소의 내용을 움직이는 상자의 번호
+    moved_contents: BTreeMap<NodeId, u32>,
 }
 
-/// 스크롤 상자와, 바깥 좌표에서 내용을 자르는 범위입니다.
+/// 내용을 움직이는 상자와, 바깥 좌표에서 내용을 자르는 범위입니다.
 #[derive(Clone, Copy, Debug)]
-struct ScrollBox {
+struct Mover {
     node: NodeId,
     parent: Option<u32>,
     clip: CssClip,
-    port: CssRect,
-    is_scrollable: [bool; 2],
-    is_contained: [bool; 2],
+    kind: MoverKind,
 }
 
-/// 요소가 물려주는 직사각형 범위와 둥근 영역, 스크롤 상자의 번호입니다. 범위에는 그 스크롤 상자의 안쪽에서 자른 것만
-/// 넣습니다.
+#[derive(Clone, Copy, Debug)]
+enum MoverKind {
+    /// 스크롤하거나 넘친 내용을 자르는 상자
+    Scroll {
+        port: CssRect,
+        is_scrollable: [bool; 2],
+        is_contained: [bool; 2],
+    },
+    /// 창의 가장자리에 붙는 상자. `container`는 상자를 담은 블록이다.
+    Sticky { container: NodeId },
+}
+
+/// 요소가 물려주는 직사각형 범위와 둥근 영역, 내용을 움직이는 상자의 번호입니다. 범위에는 그 상자의 안쪽에서 자른
+/// 것만 넣습니다.
 #[derive(Clone, Copy, Default)]
 struct Clip {
     area: CssClip,
     rounded: Option<u32>,
-    scroll: Option<u32>,
+    mover: Option<u32>,
 }
 
 /// 자손이 기준 상자에 따라 물려받는 범위입니다. 화면을 기준으로 하는 `fixed`는 잘리지 않습니다.
@@ -90,26 +104,34 @@ impl RootHtmlOverflowClips {
                 .ok_or(StyleRenderError::MissingComputedStyle(node))
         };
         let root_style = style_of(root.id())?;
+        let has_sticky = styles
+            .values()
+            .any(|style| style.layout_position == ComputedCssPosition::Sticky);
         let mut clips = Self::default();
-        let mut pending = vec![(root, Inherited::default())];
-        while let Some((handle, inherited)) = pending.pop() {
+        // 요소와, 물려받는 범위, 요소를 담은 블록
+        let mut pending = vec![(root, Inherited::default(), root.id())];
+        while let Some((handle, inherited, container)) = pending.pop() {
             let node = handle.id();
             let style = style_of(node)?;
             let display = style.properties.get("display").map(String::as_str);
             if display == Some("none") {
                 continue;
             }
-            let outer = match style.layout_position {
+            let mut outer = match style.layout_position {
                 ComputedCssPosition::Fixed => Clip::default(),
                 ComputedCssPosition::Absolute => inherited.absolute,
                 _ => inherited.in_flow,
             };
+            if style.layout_position == ComputedCssPosition::Sticky {
+                let kind = MoverKind::Sticky { container };
+                outer = clips.moved_by(node, outer, kind)?;
+            }
             let mut inner = outer;
             if let Some(clip) = outer.rounded {
                 clips.rounded_boxes.insert(node, clip);
             }
-            if let Some(scroll) = outer.scroll {
-                clips.scrolled_boxes.insert(node, scroll);
+            if let Some(scroll) = outer.mover {
+                clips.moved_boxes.insert(node, scroll);
             }
             if matches!(display, Some("block" | "flex" | "grid")) {
                 clips.boxes.insert(node, outer.area);
@@ -120,21 +142,20 @@ impl RootHtmlOverflowClips {
                     let clip = rounded_clip(node, style, own, layout, outer.rounded)?;
                     if let Some(clip) = clip {
                         inner.rounded = Some(list_index(clips.rounded.len())?);
-                        clips.rounded.push(clip.with_scroll_box(outer.scroll));
+                        clips.rounded.push(clip.with_scroll_box(outer.mover));
                     }
-                    let is_scrollable = scrollable_axes(style);
-                    if is_scrollable != [false; 2] {
-                        let scroll = ScrollBox {
-                            node,
-                            parent: outer.scroll,
-                            clip: inner.area,
+                    let (is_scrollable, is_contained) =
+                        (scrollable_axes(style), contained_axes(style));
+                    // 스크롤하지 않는 상자도 안에 있는 상자가 붙는 기준이 되고, 바깥이 움직이는 것을 막을 수 있다.
+                    let is_listed =
+                        has_sticky || is_scrollable != [false; 2] || is_contained != [false; 2];
+                    if is_listed && own != CssClip::unconstrained() {
+                        let kind = MoverKind::Scroll {
                             port: padding_box(node, layout)?,
                             is_scrollable,
-                            is_contained: contained_axes(style),
+                            is_contained,
                         };
-                        inner.scroll = Some(list_index(clips.scrolls.len())?);
-                        inner.area = CssClip::unconstrained();
-                        clips.scrolls.push(scroll);
+                        inner = clips.moved_by(node, inner, kind)?;
                     }
                 }
             }
@@ -149,19 +170,26 @@ impl RootHtmlOverflowClips {
             if let Some(clip) = inner.rounded {
                 clips.rounded_contents.insert(node, clip);
             }
-            if let Some(scroll) = inner.scroll {
-                clips.scrolled_contents.insert(node, scroll);
+            if let Some(scroll) = inner.mover {
+                clips.moved_contents.insert(node, scroll);
                 // 이름 없는 글자 항목에는 스타일이 없다.
                 let children = document.children(handle).into_iter().flatten();
                 let texts = children.map(|child| child.id());
                 for text in texts.filter(|text| !styles.contains_key(text)) {
-                    clips.scrolled_boxes.insert(text, scroll);
-                    clips.scrolled_contents.insert(text, scroll);
+                    clips.moved_boxes.insert(text, scroll);
+                    clips.moved_contents.insert(text, scroll);
                 }
             }
             let children = document.children(handle).into_iter().flatten();
             let children = children.filter(|child| styles.contains_key(&child.id()));
-            let children: Vec<_> = children.map(|child| (child, inherited)).collect();
+            // 인라인 요소에 담긴 상자도 그 요소를 담은 블록에 담겨 있다.
+            let container = if display == Some("inline") {
+                container
+            } else {
+                node
+            };
+            let children = children.map(|child| (child, inherited, container));
+            let children: Vec<_> = children.collect();
             // 문서 순서로 꺼내도록 거꾸로 쌓는다.
             pending.extend(children.into_iter().rev());
         }
@@ -186,30 +214,97 @@ impl RootHtmlOverflowClips {
         self.rounded_contents.get(&owner).copied()
     }
 
-    /// 스크롤 상자와, 상자마다 함께 움직이는 요소를 꺼냅니다.
+    /// `node`가 움직이는 내용이 물려받는 범위입니다. 지금까지 자른 범위는 함께 움직이지 않도록 상자에 적어 둡니다.
+    fn moved_by(
+        &mut self,
+        node: NodeId,
+        outer: Clip,
+        kind: MoverKind,
+    ) -> Result<Clip, StyleRenderError> {
+        let index = list_index(self.movers.len())?;
+        self.movers.push(Mover {
+            node,
+            parent: outer.mover,
+            clip: outer.area,
+            kind,
+        });
+        Ok(Clip {
+            area: CssClip::unconstrained(),
+            mover: Some(index),
+            ..outer
+        })
+    }
+
+    /// 내용을 움직이는 상자와, 상자마다 함께 움직이는 요소를 꺼냅니다.
     pub(super) fn scroll_boxes(
         &self,
         extents: &ScrollExtents,
+        styles: &BTreeMap<NodeId, &ComputedElementStyle>,
+        layout: &LayoutOutput,
+        viewport: CssSize,
     ) -> Result<RuntimeScrollBoxes, StyleRenderError> {
-        let boxes = self.scrolls.iter().map(|scroll| {
-            let reach = extents.boxes.get(&scroll.node);
-            let reach = reach.ok_or(StyleRenderError::MissingLayoutFrame(scroll.node))?;
-            let ScrollBox {
+        let reach_of = |node: NodeId| {
+            let reach = extents.boxes.get(&node).copied();
+            reach.ok_or(StyleRenderError::MissingLayoutFrame(node))
+        };
+        let movers = self.movers.iter().map(|mover| {
+            let Mover {
                 node,
                 parent,
                 clip,
-                port,
-                is_scrollable,
-                is_contained,
-            } = *scroll;
-            let item = RuntimeScrollBox::new(node, parent, clip, port, *reach, is_scrollable);
-            Ok::<_, StyleRenderError>(item?.with_containment(is_contained))
+                kind,
+            } = *mover;
+            match kind {
+                MoverKind::Scroll {
+                    port,
+                    is_scrollable,
+                    is_contained,
+                } => {
+                    let reach = reach_of(node)?;
+                    let item =
+                        RuntimeScrollBox::new(node, parent, clip, port, reach, is_scrollable);
+                    Ok(RuntimeMover::Scroll(item?.with_containment(is_contained)))
+                }
+                MoverKind::Sticky { container } => {
+                    let place = StickyPlace {
+                        node,
+                        port: self.nearest_port(parent, layout, viewport)?,
+                        container: match extents.boxes.get(&container) {
+                            // 스크롤 상자가 바로 담으면 내용의 끝까지 갈 수 있다.
+                            Some(reach) => *reach,
+                            None => edges_of(padding_box(container, layout)?),
+                        },
+                        padding: padding_of(container, layout)?,
+                    };
+                    let [frame, bounds] = place.frame_and_bounds(styles, layout)?;
+                    let limits = place.limits(styles)?;
+                    let item = RuntimeStickyBox::new(parent, clip, frame, bounds, limits);
+                    Ok::<_, StyleRenderError>(RuntimeMover::Sticky(item?))
+                }
+            }
         });
         Ok(RuntimeScrollBoxes::new(
-            boxes.collect::<Result<_, _>>()?,
-            self.scrolled_boxes.clone(),
-            self.scrolled_contents.clone(),
+            movers.collect::<Result<_, _>>()?,
+            self.moved_boxes.clone(),
+            self.moved_contents.clone(),
         )?)
+    }
+
+    /// `parent`부터 바깥으로 가면서 만나는 첫 스크롤 상자의, 안쪽 여백을 뺀 창입니다. 없으면 화면입니다.
+    fn nearest_port(
+        &self,
+        parent: Option<u32>,
+        layout: &LayoutOutput,
+        viewport: CssSize,
+    ) -> Result<[f32; 4], StyleRenderError> {
+        let mut next = parent;
+        while let Some(mover) = next.and_then(|index| self.movers.get(index as usize)) {
+            if let MoverKind::Scroll { port, .. } = mover.kind {
+                return Ok(contracted(edges_of(port), padding_of(mover.node, layout)?));
+            }
+            next = mover.parent;
+        }
+        Ok([0.0, 0.0, viewport.width(), viewport.height()])
     }
 
     pub(super) fn into_rounded(self) -> Vec<RuntimeRoundedClip> {

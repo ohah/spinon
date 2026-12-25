@@ -709,6 +709,14 @@ impl RuntimeRoundedClip {
         self
     }
 
+    /// 영역을 오른쪽과 아래로 옮깁니다.
+    pub(super) fn moved_by(self, by: [f32; 2]) -> Self {
+        Self {
+            frame: super::moved_rect(self.frame, by),
+            ..self
+        }
+    }
+
     pub const fn scroll_box(self) -> Option<u32> {
         self.scroll_box
     }

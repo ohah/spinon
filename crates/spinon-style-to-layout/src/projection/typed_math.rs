@@ -59,6 +59,15 @@ impl CssMathProjector {
     }
 }
 
+/// 백분율의 기준이 `basis`일 때 계산식의 길이입니다.
+pub(super) fn length_at(
+    expression: &ComputedCssMath,
+    basis: f32,
+    property: LayoutCssMathProperty,
+) -> Option<f32> {
+    owned_math(expression).length_at(basis, property)
+}
+
 fn owned_math(value: &ComputedCssMath) -> LayoutCssMath {
     match value {
         ComputedCssMath::Number(value) => LayoutCssMath::Number(*value),

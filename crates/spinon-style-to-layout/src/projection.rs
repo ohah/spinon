@@ -55,6 +55,7 @@ mod intrinsic_block;
 mod validation;
 mod viewport_overflow;
 
+pub use style_values::sticky_distances;
 pub use viewport_overflow::overflow_applies_to_viewport;
 
 /// 같은 document snapshot에서 계산한 제한 CSS style과 Taffy layout 결과입니다.

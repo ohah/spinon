@@ -503,9 +503,8 @@ impl RuntimeGpuHost {
             report.push_str(&format!(
                 " page_scroll_px={x},{y} page_scroll_limit_px={end_x},{end_y}"
             ));
-            let boxes = snapshot
-                .scroll_boxes()
-                .map_or(&[][..], |boxes| boxes.boxes());
+            let boxes = snapshot.scroll_boxes().into_iter();
+            let boxes: Vec<_> = boxes.flat_map(|boxes| boxes.boxes()).collect();
             if !boxes.is_empty() {
                 let places = boxes.iter().map(|item| {
                     let target = spinon_render::RuntimeScrollTarget::Box(item.node_id());

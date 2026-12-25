@@ -8,10 +8,10 @@ use spinon_render::{
     RuntimeGradientDirection, RuntimeGradientShape, RuntimeGradientStop, RuntimeLength,
     RuntimePage, RuntimePaint, RuntimePaintCommand, RuntimeRadialSize, RuntimeRenderBox,
     RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedClip,
-    RuntimeSrgbColor, RuntimeTextBackground, RuntimeTextRect,
+    RuntimeScrollBoxes, RuntimeSrgbColor, RuntimeTextBackground, RuntimeTextRect,
 };
 
-use super::{readback_runtime_scene_samples, readback_samples_as};
+use super::{readback_runtime_scene_samples, readback_samples_as, tests::stuck_boxes};
 
 fn length(part: f32, css_px: f32) -> RuntimeLength {
     RuntimeLength { part, css_px }
@@ -163,6 +163,11 @@ const ROUND_CLIPPED: u32 = 9;
 
 /// 상자마다 그러데이션을 하나씩 놓고, 마지막 두 상자에는 여러 층과 둥근 모서리를 놓는다.
 fn scene(scale: f32, height: f32) -> RuntimeRenderSnapshot {
+    scene_at([0.0; 2], scale, height)
+}
+
+/// 상자를 `by`만큼 옮긴 자리에 놓습니다. 둥글게 자르는 조상은 옮기지 않습니다.
+fn scene_at(by: [f32; 2], scale: f32, height: f32) -> RuntimeRenderSnapshot {
     let document = HostDocument::new().unwrap().snapshot();
     let key = RuntimeRenderKey::new(
         document.generation(),
@@ -183,8 +188,8 @@ fn scene(scale: f32, height: f32) -> RuntimeRenderSnapshot {
     for index in 0..single + 2 {
         let (column, row) = (index % 4, index / 4);
         let frame = CssRect::new(
-            column as f32 * 44.0 + 1.5,
-            row as f32 * 34.0 + 1.25,
+            column as f32 * 44.0 + 1.5 + by[0],
+            row as f32 * 34.0 + 1.25 + by[1],
             40.0,
             30.0,
         );
@@ -311,6 +316,28 @@ fn wgpu_readback_scrolls_gradients_by_whole_pixels() {
             .filter(|(a, b)| a.iter().zip(*b).any(|(a, b)| a.abs_diff(*b) > 1))
             .count();
         assert!(wrong <= 2, "{scroll} {wrong}");
+    }
+}
+
+/// 붙은 상자의 그러데이션은 처음부터 그 자리에 놓은 것과 같다.
+#[test]
+fn wgpu_readback_paints_gradients_of_sticky_boxes() {
+    let read = |scene: &RuntimeRenderSnapshot| {
+        let size = [450, 350];
+        readback_runtime_scene_samples(scene, size[0], size[1], &all_pixels(size)).unwrap()
+    };
+    let first = scene(2.5, 140.0);
+    let nodes = first.boxes().iter().map(|item| item.node_id().get());
+    let nodes: Vec<_> = nodes.collect();
+    for by in [[0.0, 4.0], [3.3, 5.5]] {
+        let page = RuntimePage::new([180.0, 140.0], [true; 2], [].into()).unwrap();
+        let page = page.with_scroll_boxes(stuck_boxes(&nodes, &[], by));
+        let shown = read(&first.clone().with_page(page));
+        let expected = read(&scene_at(by, 2.5, 140.0));
+        let pixels = shown.iter().zip(&expected);
+        // 색이 갑자기 바뀌는 경계가 픽셀의 가운데를 지나면 계산의 오차가 어느 쪽인지 정한다.
+        let wrong = pixels.filter(|(a, b)| a.iter().zip(*b).any(|(a, b)| a.abs_diff(*b) > 1));
+        assert_eq!(wrong.count(), 0, "{by:?}");
     }
 }
 
@@ -467,42 +494,42 @@ fn wgpu_readback_paints_gradients_between_glyphs() {
     let glyph = RuntimeGlyphBitmap::new(20, 20, 0, 0, 0, 0, vec![255_u8; 400].into()).unwrap();
     // 첫 그러데이션(0~20), 노란 사각형(4~8), 흰 글자(0~10), 둘째 그러데이션(6~26)의 차례로 그린다.
     let yellow = RuntimeTextRect::new(css(4.0, 0.0, 4.0, 10.0), color([1.0, 1.0, 0.0, 1.0]), 0);
-    let text = RuntimeRenderText::new(
-        NodeId::new(1).unwrap(),
-        base.key(),
-        5.3,
-        8.2,
-        SCALE as f32,
-        color([1.0; 4]),
-        CssClip::unconstrained(),
-        vec![glyph],
-    )
-    .unwrap()
-    .with_rects(vec![yellow])
-    .unwrap()
-    .with_backgrounds(vec![
-        background(0.0, &under, 0, 0),
-        background(6.0, &over, 1, 1),
-    ])
-    .unwrap()
-    .with_rounded_clip(Some(0));
+    let text = |by: [f32; 2]| {
+        RuntimeRenderText::new(
+            NodeId::new(1).unwrap(),
+            base.key(),
+            5.3 + by[0],
+            8.2 + by[1],
+            SCALE as f32,
+            color([1.0; 4]),
+            CssClip::unconstrained(),
+            vec![glyph.clone()],
+        )
+        .unwrap()
+        .with_rects(vec![yellow])
+        .unwrap()
+        .with_backgrounds(vec![
+            background(0.0, &under, 0, 0),
+            background(6.0, &over, 1, 1),
+        ])
+        .unwrap()
+        .with_rounded_clip(Some(0))
+    };
     let round = RuntimeCornerRadii::new([[4.0; 2]; 4]).unwrap();
     let clip = RuntimeRoundedClip::new(css(5.0, 8.0, 40.0, 10.0), round, [0.0; 4], None).unwrap();
-    let page = RuntimePage::new([60.0, 80.0], [true; 2], [].into()).unwrap();
-    let scene = base
-        .with_rounded_clips(vec![clip])
-        .unwrap()
-        .with_page(page)
-        .with_page_scale_transform(SCALE as f32, 1.0)
-        .unwrap()
-        .with_texts_and_paint_commands(
-            vec![text],
-            vec![
-                RuntimePaintCommand::DrawBox { index: 0 },
-                RuntimePaintCommand::DrawText { index: 0 },
-            ],
-        )
-        .unwrap();
+    let build = |by, boxes| {
+        let page = RuntimePage::new([60.0, 80.0], [true; 2], [].into()).unwrap();
+        let scene = base.clone().with_rounded_clips(vec![clip]).unwrap();
+        let scene = scene.with_page(page.with_scroll_boxes(boxes));
+        let scene = scene.with_page_scale_transform(SCALE as f32, 1.0).unwrap();
+        let commands = vec![
+            RuntimePaintCommand::DrawBox { index: 0 },
+            RuntimePaintCommand::DrawText { index: 0 },
+        ];
+        let scene = scene.with_texts_and_paint_commands(vec![text(by)], commands);
+        scene.unwrap()
+    };
+    let scene = build([0.0; 2], RuntimeScrollBoxes::default());
     // 문단의 원점은 (11, 16)픽셀이다. 가운데 행을 읽는다.
     let points: Vec<_> = [15, 40, 21, 25, 30, 48, 61, 70].map(|x| (x, 26)).into();
     let read =
@@ -551,6 +578,12 @@ fn wgpu_readback_paints_gradients_between_glyphs() {
         .collect();
     let above: Vec<_> = below.iter().map(|(x, y)| (*x, y - 9)).collect();
     assert!(read(&moved, &above) == read(&scene, &below));
+    // 붙은 글의 그러데이션은 처음부터 그 자리에 놓은 것과 같다.
+    for by in [[0.0, 2.0], [3.3, 1.4]] {
+        let shown = read(&build([0.0; 2], stuck_boxes(&[], &[1], by)), &below);
+        assert!(shown == read(&build(by, RuntimeScrollBoxes::default()), &below));
+        assert!(shown != read(&scene, &below));
+    }
 }
 
 /// 글자가 없는 문단에도 그러데이션을 그리고, 테두리와 배경색 사이의 차례를 지킵니다.

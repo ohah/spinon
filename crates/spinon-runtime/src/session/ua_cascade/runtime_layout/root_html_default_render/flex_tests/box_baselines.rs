@@ -114,7 +114,7 @@ pub(super) fn compare_scene(html: &str, scene: &str, (from, to): (&str, &str), h
     compare_states(html, &changed, scene, measured, hits);
 }
 
-/// 이름이 `measured`에 맞는 요소를 두 상태의 문서에서 차례로 비교한다.
+/// 이름이 `measured`에 맞는 요소를 두 상태의 문서에서 차례로 비교한다. 자리는 화면에서 잰다.
 pub(super) fn compare_states(
     html: &str,
     changed: &str,
@@ -133,7 +133,9 @@ pub(super) fn compare_states(
             if markers.remove(&text.node_id()) {
                 continue;
             }
-            let top = text.origin_y_css_px();
+            let place = rendered.text_place(text.node_id());
+            let text = &*place.shown_text(text);
+            let top = text.origin_y_css_px() - place.scroll_px()[1] as f32;
             let baselines = text.glyphs().iter();
             let baselines = baselines.map(|glyph| top + glyph.baseline_y_px() as f32);
             glyphs.entry(text.node_id()).or_default().extend(baselines);
@@ -149,8 +151,10 @@ pub(super) fn compare_states(
         let reference = scene[state].as_array().unwrap();
         assert_eq!(boxes.len(), reference.len(), "{state}");
         for (index, (b, sample)) in boxes.iter().zip(reference).enumerate() {
-            let r = b.frame_css_px();
-            let actual = [r.x(), r.y(), r.width(), r.height()];
+            let place = rendered.box_place(b.node_id());
+            let r = place.shown_box(b).frame_css_px();
+            let [across, down] = place.scroll_px().map(|px| px as f32);
+            let actual = [r.x() - across, r.y() - down, r.width(), r.height()];
             let expected = numbers(&sample["box"]);
             assert!(
                 near(&actual, &expected),

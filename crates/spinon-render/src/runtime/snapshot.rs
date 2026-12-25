@@ -469,17 +469,18 @@ impl RuntimeRenderSnapshot {
     }
 
     /// 번호가 `clip`인 영역과 그 바깥 영역이 겹친 부분입니다. `scale`은 CSS 1px이 차지하는 픽셀 수이고,
-    /// `shift`는 스크롤 상자의 번호를 받아 그 상자에 담긴 영역을 옮길 거리(기기의 픽셀)를 돌려줍니다.
+    /// `place`는 영역이 놓이는 자리와 그 영역을 옮길 거리(기기의 픽셀)를 돌려줍니다.
     pub(super) fn rounded_mask_at(
         &self,
         clip: Option<u32>,
         scale: [f64; 2],
-        shift: impl Fn(Option<u32>) -> [i32; 2],
+        place: impl Fn(RuntimeRoundedClip) -> (RuntimeRoundedClip, [i32; 2]),
     ) -> RuntimeRoundedMask {
         let mut mask = RuntimeRoundedMask::default();
         let mut next = clip;
         while let Some(clip) = next.and_then(|index| self.rounded_clips.get(index as usize)) {
-            mask.push(*clip, scale, shift(clip.scroll_box()));
+            let (shown, shift) = place(*clip);
+            mask.push(shown, scale, shift);
             next = clip.parent();
         }
         mask

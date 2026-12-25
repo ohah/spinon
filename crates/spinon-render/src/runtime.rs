@@ -23,8 +23,10 @@ mod scroll_boxes;
 mod scroll_gesture;
 mod scroll_gesture_session;
 mod scroll_input_queue;
+mod scroll_place;
 mod shadow;
 mod snapshot;
+mod sticky_box;
 mod text;
 mod viewport;
 
@@ -64,8 +66,7 @@ pub use scroll::{
 #[cfg(feature = "c12-5-sticky-fixture-test")]
 pub use scroll::{RuntimeStickyConstraint, RuntimeStickyEdge};
 pub use scroll_boxes::{
-    RuntimeScrollBox, RuntimeScrollBoxes, RuntimeScrollPlace, RuntimeScrollState,
-    RuntimeScrollTarget,
+    RuntimeMover, RuntimeScrollBox, RuntimeScrollBoxes, RuntimeScrollState, RuntimeScrollTarget,
 };
 pub use scroll_gesture::{RuntimeScrollDeltaChange, RuntimeScrollDeltaOutcome};
 pub use scroll_gesture_session::{
@@ -81,7 +82,9 @@ pub use scroll_input_queue::{
     RuntimeScrollInputQueueError, RuntimeScrollInputQueueEvent, RuntimeScrollMomentumPhase,
     RuntimeScrollWheelSample, RuntimeScrollWheelSource, RuntimeScrollWheelUnit,
 };
+pub use scroll_place::{RuntimeScrollPlace, RuntimeSubpixel};
 pub use shadow::{RuntimeBoxShadow, RuntimeShadowBlur, RuntimeShadowPaint};
+pub use sticky_box::RuntimeStickyBox;
 pub use text::{
     RuntimeBlankArea, RuntimeGlyphBitmap, RuntimeRenderText, RuntimeTextBackground,
     RuntimeTextRect, RuntimeTextStep, snap_text_origin,
@@ -139,6 +142,17 @@ impl CssAxisClip {
     }
 }
 
+/// 오른쪽과 아래로 옮긴 사각형입니다.
+fn moved_rect(rect: CssRect, [across, down]: [f32; 2]) -> CssRect {
+    let moved = CssRect::new(
+        rect.x() + across,
+        rect.y() + down,
+        rect.width(),
+        rect.height(),
+    );
+    moved.unwrap_or(rect)
+}
+
 /// 누적한 CSS overflow clipping bounds입니다. 생략된 축은 제한하지 않습니다.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct CssClip {
@@ -194,6 +208,11 @@ impl CssClip {
             (None, None) => None,
         };
         Self { x, y }
+    }
+
+    /// 오른쪽과 아래로 옮긴 범위입니다.
+    fn moved_by(self, [across, down]: [f32; 2]) -> Self {
+        self.translated(across, down).unwrap_or(self)
     }
 
     pub fn translated(self, x_css_px: f32, y_css_px: f32) -> Result<Self, RuntimeRenderError> {
@@ -377,6 +396,16 @@ impl RuntimeRenderBox {
     pub const fn with_hit_test_clip(mut self, clip_css_px: CssClip) -> Self {
         self.hit_test_clip_css_px = clip_css_px;
         self
+    }
+
+    /// 상자와 자르는 범위를 오른쪽과 아래로 옮깁니다.
+    fn moved_by(self, by: [f32; 2]) -> Self {
+        Self {
+            frame_css_px: moved_rect(self.frame_css_px, by),
+            paint_clip_css_px: self.paint_clip_css_px.moved_by(by),
+            hit_test_clip_css_px: self.hit_test_clip_css_px.moved_by(by),
+            ..self
+        }
     }
 
     pub const fn with_frame_css_px(mut self, frame_css_px: CssRect) -> Self {

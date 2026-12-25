@@ -285,6 +285,8 @@ pub(crate) fn build_colored_geometry(
     };
     for render_box in scene.boxes() {
         let first = end(&geometry.vertices)?;
+        let place = scene.box_place(render_box.node_id());
+        let render_box = &place.shown_box(render_box);
         let rect = render_box.frame_css_px();
         let outer = mapping.snap([
             f64::from(rect.x()),
@@ -292,7 +294,6 @@ pub(crate) fn build_colored_geometry(
             f64::from(rect.x()) + f64::from(rect.width()),
             f64::from(rect.y()) + f64::from(rect.height()),
         ]);
-        let place = scene.box_place(render_box.node_id());
         let mapping = mapping.placed(place);
         let clip = intersection(
             mapping.snap_clip(render_box.clip_css_px()),
@@ -334,6 +335,7 @@ pub(crate) fn build_colored_geometry(
     for outline in scene.outlines() {
         let first = end(&geometry.vertices)?;
         let place = scene.box_place(outline.node_id());
+        let outline = &*place.shown_outline(outline);
         let mapping = mapping.placed(place);
         let clip = intersection(
             mapping.snap_clip(outline.clip_css_px()),

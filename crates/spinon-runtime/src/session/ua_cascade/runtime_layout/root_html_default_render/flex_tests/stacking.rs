@@ -40,10 +40,10 @@ fn unsupported_positions_are_reported_only_when_they_make_a_box() {
         let layout = super::render(&format!("<!doctype html><html><body>{body}</body></html>"));
         layout.error.and_then(|error| error.property)
     };
-    let shown = r#"<p style="position:sticky;top:0">글</p>"#;
-    assert_eq!(failure(shown).as_deref(), Some("position"));
+    let shown = r#"<p>글 <i style="position:sticky;top:0">위</i></p>"#;
+    assert_eq!(failure(shown).as_deref(), Some("position: sticky"));
     for hidden in [
-        r#"<p style="display:none;position:sticky;top:0">글</p>"#.to_owned(),
+        r#"<p>글 <i style="display:none;position:sticky;top:0">위</i></p>"#.to_owned(),
         format!(r#"<div hidden>{shown}</div>"#),
     ] {
         assert_eq!(failure(&hidden), None, "{hidden}");

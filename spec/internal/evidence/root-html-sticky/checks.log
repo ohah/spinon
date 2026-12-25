@@ -1,0 +1,78 @@
+C12.9 · 기본 HTML의 position:sticky
+기준 커밋 da3046382
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+263 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 41, 20, 27, 147, 72, 3, 2, 3, 4, 328, 132개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+880 passed; 6 failed; 2 ignored
+6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+처음 돌렸을 때는 875개가 통과했다. 붙은 상자가 없는 문서에서도 자르는 상자를 움직이는 상자의 목록에 넣어, 글이 직접 가진 자르는 범위를 보는 검사 다섯 개가 실패했다. 필요한 문서에서만 넣도록 좁히고 다시 돌렸다. 레이아웃과 스타일 계산 묶음은 그 전의 코드로 돌렸고, spinon-style-to-render와 그리기, FFI 묶음은 마지막 코드로 다시 돌려 모두 통과했다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 1034
+ℹ pass 1029
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+스크롤한 문서 193가지의 픽셀 · 배율 1과 2.625에서 모두 같음
+스크롤한 문서에서 입력을 받는 요소 · 점 220,230개가 모두 같음
+기준에 없는 무작위 문서 900가지 · 배율 1의 픽셀과 입력, 배율 2.625의 픽셀이 모두 같음. 이 가운데 270가지에는 겹친 붙은 상자가 있음
+overflow:hidden인 상자의 overscroll-behavior · 휠을 돌려 확인한 여섯 가지에서 바깥이 움직이는지 여부가 같음
+Android 화면 여덟 장 · 글자를 뺀 픽셀. 둥근 모서리의 곡선 위에서 섞인 픽셀 70개 이하를 뺀 모든 픽셀이 채널 차이 3 이하
+앱 묶음 · 기본 앱의 APK와 iOS 앱에 검사용 HTML과 기준이 들어 있지 않음
+iOS 시뮬레이터용 앱 · 빌드 성공. 화면은 확인하지 못함
+
+반대 실험 · 규칙을 하나씩 틀리게 바꿨을 때 달라진 조건의 수나 실패한 검사. 조건의 수는 배율 1의 픽셀, 입력, 배율 2.625의 픽셀 순서다
+위와 왼쪽을 먼저 지키지 않음 · 9, 9, 9가지가 다름
+담은 블록의 끝을 무시 · 20, 18, 20가지가 다름. dates_stay_below_the_header도 실패
+소수 자리를 버림 · 픽셀 2가지와 27가지가 다름
+그려 둔 글을 쓰지 않음 · 배율 2.625의 픽셀 8가지가 다름
+바깥의 붙은 상자가 옮긴 거리를 빼지 않음 · 20, 20, 20가지가 다름
+가장 가까운 스크롤 상자를 지나 문서까지 봄 · 25, 24, 25가지가 다름
+창의 안쪽 여백을 빼지 않음 · 9, 6, 9가지가 다름
+자르기만 하는 상자를 건너뜀 · 1, 1, 1가지가 다름
+바깥 여백을 지키지 않음 · 2, 2, 2가지가 다름. dates_stay_below_the_header도 실패
+auto 여백을 지킴 · 1, 1, 1가지가 다름
+스크롤 상자에 바로 담겨도 창의 끝에서 멈춤 · 9, 9, 9가지가 다름
+담은 블록의 안쪽 여백을 무시 · 3, 3, 3가지가 다름. dates_stay_below_the_header도 실패
+인라인 요소를 담은 블록으로 봄 · 세 검사가 모두 실패
+쌓임 맥락을 만들지 않음 · 1, 1, 1가지가 다름
+자르는 범위를 소수 자리로 옮기지 않음 · 배율 2.625의 픽셀 1가지가 다름
+아우트라인을 소수 자리로 옮기지 않음 · 배율 2.625의 픽셀 4가지가 다름
+입력에서 상자, 글, 둥근 모서리의 소수 자리를 버림 · 세 번 모두 sticky_boxes_receive_input_where_they_stick
+WGPU에서 상자, 아우트라인, 이미지, 그림자, 글자의 소수 자리를 버림 · 다섯 번 모두 wgpu_readback_paints_sticky_boxes_where_they_stick
+WGPU에서 그러데이션의 소수 자리를 버림 · wgpu_readback_paints_gradients_of_sticky_boxes
+WGPU에서 글 사이 그러데이션의 소수 자리를 버림 · wgpu_readback_paints_gradients_between_glyphs
+처음에는 겹친 상자와 자르기만 하는 상자, 소수 자리의 입력을 틀리게 바꿔도 검사가 통과했다. 규칙이 드러나는 문서와 검사를 더한 뒤 다시 실험했다. 앞쪽 실험은 조건이 더 적다.
+
+변조 실험 · 사본의 기준과 기록을 바꾼 결과
+변경 전 Android 화면 재사용 | pass 3 fail 1
+다른 문서의 화면 | pass 3 fail 1
+Android 좌표 원점 변경 | pass 3 fail 1
+렌더 트리 버전 불일치 | pass 3 fail 1
+변경 뒤 기준에서 상자 하나를 뺌 | pass 2 fail 2
+그린 글의 수를 바꿈 | pass 3 fail 1
+끈 화면을 끝 화면으로 재사용 | pass 3 fail 1
+목록의 자리를 1픽셀 바꿈 | pass 3 fail 1
+그리기 기록의 자리를 바꿈 | pass 3 fail 1
+다른 상태의 Chrome 화면 | pass 3 fail 1
+변경 코드의 클래스 이름을 바꿈 | pass 2 fail 2
+sticky-pages.json에서 조건 하나를 바꾸거나 지우거나 픽셀 하나를 뺌 | 세 번 모두 pass 3 fail 1
+sticky-pages-2.625.json에서 조건 하나를 바꾸거나 지우거나 픽셀 하나를 뺌 | 세 번 모두 pass 3 fail 1

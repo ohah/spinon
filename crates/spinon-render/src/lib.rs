@@ -17,7 +17,7 @@ pub use runtime::{
     RuntimeGestureAxes, RuntimeGlyphBitmap, RuntimeGradient, RuntimeGradientDirection,
     RuntimeGradientField, RuntimeGradientShape, RuntimeGradientStop, RuntimeImageObjectFit,
     RuntimeImageObjectPosition, RuntimeImageObjectStyle, RuntimeImageResourceKey,
-    RuntimeImageSampling, RuntimeLength, RuntimeMaskedRect, RuntimeOutline,
+    RuntimeImageSampling, RuntimeLength, RuntimeMaskedRect, RuntimeMover, RuntimeOutline,
     RuntimeOverscrollBehavior, RuntimePage, RuntimePageScaleTransform, RuntimePaint,
     RuntimePaintCommand, RuntimePixelRect, RuntimePlacedGradient, RuntimePresentationToken,
     RuntimeRadialSize, RuntimeRenderBox, RuntimeRenderError, RuntimeRenderImage, RuntimeRenderKey,
@@ -32,9 +32,9 @@ pub use runtime::{
     RuntimeScrollInputQueueError, RuntimeScrollInputQueueEvent, RuntimeScrollMomentumPhase,
     RuntimeScrollPlace, RuntimeScrollRenderMetadata, RuntimeScrollState, RuntimeScrollTarget,
     RuntimeScrollWheelSample, RuntimeScrollWheelSource, RuntimeScrollWheelUnit, RuntimeShadowBlur,
-    RuntimeShadowPaint, RuntimeSrgbColor, RuntimeSurfaceGeneration, RuntimeTextBackground,
-    RuntimeTextRect, RuntimeTextStep, RuntimeTouchAction, rounded_pixel_rects, snap_text_origin,
-    snap_to_pixel,
+    RuntimeShadowPaint, RuntimeSrgbColor, RuntimeStickyBox, RuntimeSubpixel,
+    RuntimeSurfaceGeneration, RuntimeTextBackground, RuntimeTextRect, RuntimeTextStep,
+    RuntimeTouchAction, rounded_pixel_rects, snap_text_origin, snap_to_pixel,
 };
 #[cfg(feature = "c12-5-sticky-fixture-test")]
 pub use runtime::{RuntimeStickyConstraint, RuntimeStickyEdge};
