@@ -112,3 +112,43 @@ fn places_after_a_longer_declaration_go_back_to_the_source() {
         );
     }
 }
+
+/// 배경을 자르는 `text`만 바꾸고, 끼워 넣은 글자 뒤의 자리는 원문의 자리로 되돌린다.
+#[test]
+fn text_clips_borrow_an_unused_name() {
+    assert_eq!(
+        css("background-clip:text;-webkit-background-clip: TEXT , border-box!important"),
+        "background-clip:border-area;-webkit-background-clip: border-area , border-box!important"
+    );
+    assert_eq!(
+        css("BACKGROUND: linear-gradient(red,blue) text, url(text) #fff"),
+        "BACKGROUND: linear-gradient(red,blue) border-area, url(text) #fff"
+    );
+    // 작성자가 쓴 `border-area`는 읽지 못하게 한다. 다른 속성과 이스케이프한 이름은 그대로 둔다.
+    assert_eq!(
+        css("background-clip:border-area;user-select:text;background-clip:t\\65xt"),
+        "background-clip:unsupported;user-select:text;background-clip:t\\65xt"
+    );
+    let engine = for_engine("background-clip:text;color:nonsense".to_owned(), false);
+    let color = engine.css.find("color").unwrap() as u32;
+    let place = |column| {
+        let place = SourceLocation { line: 0, column };
+        engine.places.original(place).column
+    };
+    // 열은 1부터 센다.
+    assert_eq!(place(color + 1), 22);
+    assert_eq!(place(1), 1);
+}
+
+#[test]
+fn text_fill_colors_become_a_custom_property() {
+    assert_eq!(
+        css("-webkit-text-fill-color:transparent;-WEBKIT-TEXT-FILL-COLOR:rgb(1 2 3)!important"),
+        "--ebkit-text-fill-color:transparent;--ebkit-text-fill-color:rgb(1 2 3)!important"
+    );
+    // Chrome이 버리는 값은 읽지 않는다.
+    assert_eq!(
+        css("-webkit-text-fill-color:3px"),
+        "-webkit-text-fill-color:3px"
+    );
+}

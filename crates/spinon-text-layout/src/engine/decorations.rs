@@ -64,6 +64,8 @@ pub struct DecorationRect<C> {
     pub glyph: (usize, usize),
     /// 참이면 `glyph` 위에, 거짓이면 아래에 그립니다.
     pub is_above_text: bool,
+    /// 왼쪽 끝과 오른쪽 끝이 글자의 획을 피해 끊겼으면, 픽셀에 맞추기 전의 끝(CSS px)
+    pub cuts: [Option<f32>; 2],
 }
 
 /// 선을 긋는 글꼴의 크기입니다. 단위는 화면의 픽셀입니다.
@@ -332,6 +334,7 @@ impl TextLayoutEngine {
                         color,
                         glyph: item.first_glyph,
                         is_above_text: false,
+                        cuts: cuts(piece, &gaps, scale),
                     }));
                 }
                 if decoration.line_through {
@@ -342,6 +345,7 @@ impl TextLayoutEngine {
                         color,
                         glyph: item.last_glyph,
                         is_above_text: true,
+                        cuts: [None; 2],
                     }));
                 }
             }
@@ -373,6 +377,19 @@ impl TextLayoutEngine {
         known.push((style, font));
         font
     }
+}
+
+/// 선의 조각이 획을 피해 끊긴 끝에서, 픽셀에 맞추기 전의 자리입니다.
+fn cuts(piece: PixelRect, gaps: &[Gap], scale: f64) -> [Option<f32>; 2] {
+    let nearest = |edge: f64, exact: fn(&Gap) -> f64| {
+        let mut exact = gaps.iter().map(exact);
+        let found = exact.find(|gap| (gap + 0.5).floor() == edge)?;
+        Some((found / scale) as f32)
+    };
+    [
+        nearest(piece.left, |gap| gap.right),
+        nearest(piece.right, |gap| gap.left),
+    ]
 }
 
 /// 밑줄을 그은 요소가 아래로 옮겨 간 거리입니다. Chrome은 줄에 자기 상자를 만들지 않는 요소의 자리를, 그 줄에서

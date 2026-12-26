@@ -1,0 +1,54 @@
+C22.8 · 글자로 오려 낸 배경
+기준 커밋 d53312799
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+265 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 41, 20, 27, 157, 76, 3, 2, 3, 4, 342, 132개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+924 passed; 6 failed; 2 ignored
+6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 1096
+ℹ pass 1091
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+규칙을 하나씩 틀리게 바꾼 실험 · 15가지를 모두 찾았다
+인라인 요소의 배경을 오리지 않음 · 스크롤한 문서 · 배율 1, 스크롤한 문서 · 배율 2.625, 배율 1의 픽셀, 배율 2.625의 픽셀 · 9가지가 다름, 9가지가 다름, 46가지가 다름, 46가지가 다름
+흐름을 벗어난 상자의 글도 셈 · 거부하는 값, 배율 1의 픽셀, 배율 2.625의 픽셀 · 1가지가 다름, 1가지가 다름
+번호로 배경을 드러내지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀 · 1가지가 다름, 1가지가 다름
+점도 배경을 드러냄 · 배율 1의 픽셀, 배율 2.625의 픽셀 · 1가지가 다름, 1가지가 다름
+밑줄로 배경을 드러내지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀 · 25가지가 다름, 26가지가 다름
+겹친 글자를 더하기만 함 · 겹친 글자의 비율
+안쪽 상자를 스크롤한 만큼 옮김 · 스크롤한 문서 · 배율 1, 스크롤한 문서 · 배율 2.625 · 2가지가 다름, 2가지가 다름
+테두리 상자 밖의 배경도 그림 · 스크롤한 문서 · 배율 1, 스크롤한 문서 · 배율 2.625, 배율 1의 픽셀, 배율 2.625의 픽셀 · 19가지가 다름, 19가지가 다름, 195가지가 다름, 195가지가 다름
+글자를 칠하는 색을 보지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀 · 66가지가 다름, 66가지가 다름
+밑줄이 글자를 칠하는 색을 따르지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀 · 17가지가 다름, 18가지가 다름
+정한 밑줄의 색도 바꿈 · 배율 1의 픽셀, 배율 2.625의 픽셀 · 1가지가 다름, 1가지가 다름
+획을 피한 자리를 옮기기 전에 맞춤 · 옮기고 키운 상자 · 배율 1, 옮기고 키운 상자 · 배율 2.625 · 2가지가 다름, 2가지가 다름
+셰이더가 마스크의 자리를 바꿔 읽음 · GPU로 칠한 픽셀
+배경색의 자르는 방법을 첫 층에서 가져옴 · 배율 1의 픽셀, 배율 2.625의 픽셀 · 2가지가 다름, 2가지가 다름
+선의 양 끝을 가까운 픽셀에 맞춤 · 선이 덮는 영역 · 어긋난 가장자리가 2,003개에서 23,363개로 늘어남
+
+기준에 없는 무작위 문서
+씨앗 세 개로 만든 387가지를 배율 1과 2.625에서 비교했다. 배율 1에서는 모두 같고, 2.625에서는 381가지가 같다.
+다른 여섯은 밑줄이나 취소선이 픽셀 사이에서 끝날 때 Chrome이 위아래에 남기는 옅은 자국 때문이다.
+
+근거를 틀리게 바꾼 실험 · 23가지를 모두 찾았다
+다른 상태와 다른 문서의 화면, 좌표 원점, 렌더 트리 버전, 그린 글의 수, 기준에서 빠지거나 옮긴 상자, 바꾸지 않은 V8 코드, 바뀌거나 지워진 조건과 픽셀

@@ -251,7 +251,7 @@ walk(step);</code></pre>
 - 줄 안의 요소에는 적용하지 않는다. `inline-block`과 이미지에는 적용한다.
 - 돌리기와 기울이기, 뒤집기, 가로와 세로를 다르게 키우기, 원근은 `unsupported_computed_value`로 요소와 속성을 알려 준다. `rotate(0deg)`나 `scaleX(1)`처럼 결과가 그대로인 값은 받는다. 변환한 상자 안에서 글 사이의 요소에 놓은 그러데이션도 거부한다.
 
-[옮기고 키운 문서 296가지와 스크롤한 문서 79가지의 픽셀과 입력](evidence/root-html-transform/README.md)을 Chrome과 비교했다.
+[옮기고 키운 문서 299가지와 스크롤한 문서 79가지의 픽셀과 입력](evidence/root-html-transform/README.md)을 Chrome과 비교했다.
 
 ### 방향이 섞인 글
 
@@ -1096,9 +1096,27 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 - 그림은 배경색 위, 안쪽 그림자와 테두리 아래에 놓인다. 둥근 상자와 [스크롤](#화면보다-긴-문서)에서도 자리가 어긋나지 않는다.
 - `html`의 그림은 페이지 전체에 번진다. `html`에 색과 그림이 모두 없으면 `body`의 것이 번진다. 그림의 자리는 언제나 `html` 상자에서 잰다. 문서가 화면보다 짧으면 `html`의 높이만큼씩 되풀이되므로, 화면을 한 번에 채우려면 `html`에 `height:100%`를 쓴다.
 - 여러 줄에 걸친 인라인 요소에서는 모든 줄을 한 줄로 이어 붙인 상자에 그림을 놓는다. 색이 첫 줄에서 다음 줄로 이어진다.
-- `url()` 같은 그림, `background-attachment:fixed`를 쓴 그림, `background-blend-mode`, 접두사가 붙은 옛 문법, `min()`처럼 기준 길이에 따라 식이 바뀌는 자리는 `unsupported_computed_value`로 보고한다. `background-clip:text`와 문법에 맞지 않는 값은 `cascade_diagnostics`로 보고한다.
+- `url()` 같은 그림, `background-attachment:fixed`를 쓴 그림, `background-blend-mode`, 접두사가 붙은 옛 문법, `min()`처럼 기준 길이에 따라 식이 바뀌는 자리는 `unsupported_computed_value`로 보고한다. 문법에 맞지 않는 값과 `background-clip:border-area`는 `cascade_diagnostics`로 보고한다.
 
 [카드와 문서 750가지](evidence/root-html-gradients/README.md)의 픽셀을 Chrome과 비교하고 남은 차이를 정리했다.
+
+### 글자로 오려 낸 배경
+
+`background-clip:text`로 배경을 글자 모양으로 오려 낸다. 글자를 투명하게 하면 그러데이션을 입힌 제목이 된다. `-webkit-background-clip`도 같다.
+
+```html
+<h1><span style="background:linear-gradient(90deg, #c9507a, #244878); background-clip:text; color:transparent">여름 원두 축제</span></h1>
+<p style="background:linear-gradient(#f6ad55, #c9507a) text, #142a46; color:transparent">30%</p>
+<b style="-webkit-text-fill-color:#c9507a">오늘 밤까지</b>
+```
+
+- 요소와 자손의 글이 덮은 자리에만 칠하고, 테두리 상자를 벗어난 글에는 칠하지 않는다. 글의 색과 불투명도는 보지 않는다. 글은 배경을 칠한 다음에 자기 색으로 그린다.
+- 밑줄과 줄임표, 목록의 번호도 배경을 드러낸다. 숨긴 글과 이미지, 목록의 점, `absolute`와 `fixed` 상자에 든 글은 드러내지 않는다.
+- 쉼표로 겹친 층마다 자르는 방법을 정한다. 배경색은 맨 아래 층을 따른다. 여러 줄에 걸친 인라인 요소에서는 색이 다음 줄로 이어진다. `html`이나 `body`에서 페이지로 번진 배경은 오려 내지 않는다.
+- `-webkit-text-fill-color`는 글자와 밑줄, 목록의 표시를 칠하는 색을 정하고 자손에게 이어진다. `currentcolor`를 쓰는 테두리는 `color`를 따른다.
+- `background-clip`의 값을 `var()`로 정하면 `cascade_diagnostics`로, 오려 낼 요소 안에 [옮기거나 키운 상자](#옮기고-키운-상자)가 있으면 `unsupported_root_html_default_render_style`로 보고한다. 요소 자신은 옮기거나 키워도 된다.
+
+[글자로 오려 낸 문서 230가지와 스크롤한 문서 20가지의 픽셀과 입력](evidence/root-html-background-clip-text/README.md)을 Chrome과 비교했다.
 
 ### 색
 

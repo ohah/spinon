@@ -13,6 +13,7 @@ mod dashes;
 mod error;
 mod gradient;
 mod image;
+mod ink;
 mod native_button;
 mod outline;
 mod page;
@@ -51,6 +52,7 @@ pub use image::{
     RuntimeImageObjectFit, RuntimeImageObjectPosition, RuntimeImageObjectStyle,
     RuntimeImageSampling, RuntimeRenderImage,
 };
+pub use ink::{RuntimeInk, RuntimeInkMask, RuntimeTextInk};
 pub use native_button::RuntimeNativeButton;
 pub use outline::RuntimeOutline;
 pub use page::RuntimePage;

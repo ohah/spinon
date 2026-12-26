@@ -1,7 +1,8 @@
-//! `display:-webkit-box`와, 그것과 함께 쓰는 `-webkit-line-clamp`를 스타일 엔진에 전합니다.
+//! `display:-webkit-box`와 함께 쓰는 `-webkit-line-clamp`, `background-clip:text`를 스타일 엔진에 전합니다.
 //!
 //! 스타일 엔진은 이 선언들을 모르고 버린다. 그래서 읽기 전에 아는 이름으로 바꾼다. `display`는 `list-item`을
-//! 빌리고 바로 앞에 표식을 적어 진짜 `list-item`과 구별한다. 나머지는 사용자 지정 속성으로 읽는다.
+//! 빌리고 바로 앞에 표식을 적어 진짜 `list-item`과 구별한다. 배경을 자르는 `text`는 쓰지 않는 `border-area`를
+//! 빌린다. 나머지는 사용자 지정 속성으로 읽는다.
 
 use cssparser::{Parser, ParserState, SourceLocation, Token};
 
@@ -18,6 +19,8 @@ pub(crate) const LINES: &str = "--ebkit-line-clamp";
 pub(crate) const ORIENT: &str = "--ebkit-box-orient";
 pub(crate) const PACK: &str = "--ebkit-box-pack";
 pub(crate) const ALIGN: &str = "--ebkit-box-align";
+/// 글자를 칠할 색을 담는 사용자 지정 속성입니다. 자손에게 이어집니다.
+pub(crate) const FILL: &str = "--ebkit-text-fill-color";
 /// 밑줄이 글자의 획을 피하는지 담는 사용자 지정 속성입니다. 자손에게 이어집니다.
 pub(crate) const SKIP_INK: &str = "--xt-decoration-skip-ink";
 
@@ -55,7 +58,7 @@ impl Places {
 pub(crate) fn for_engine(source: String, is_stylesheet: bool) -> EngineCss {
     let lower = source.to_ascii_lowercase();
     // 바꿀 선언이 없으면 원문을 그대로 읽는다.
-    if !["-webkit-", "display", "skip-ink"]
+    if !["-webkit-", "background", "display", "skip-ink"]
         .iter()
         .any(|name| lower.contains(name))
     {
@@ -69,6 +72,11 @@ pub(crate) fn for_engine(source: String, is_stylesheet: bool) -> EngineCss {
         let (name, start) = (declaration.name, declaration.start);
         if name.eq_ignore_ascii_case("display") {
             edits.extend(display_edits(input, start));
+        } else if BACKGROUNDS
+            .iter()
+            .any(|known| name.eq_ignore_ascii_case(known))
+        {
+            edits.extend(clip_edits(input));
         } else if let Some(edit) = renamed(name, input, start, &lower) {
             edits.push(edit);
         } else {
@@ -162,6 +170,7 @@ fn renamed(name: &str, input: &mut Parser<'_>, start: &ParserState, lower: &str)
         "-webkit-box-align" => (ALIGN, |token| {
             is_word(token, &["baseline", "center", "end", "start", "stretch"])
         }),
+        "-webkit-text-fill-color" => (FILL, is_color),
         "text-decoration-skip-ink" => (SKIP_INK, |token| is_word(token, &["auto", "none"])),
         _ => return None,
     };
@@ -175,6 +184,40 @@ fn renamed(name: &str, input: &mut Parser<'_>, start: &ParserState, lower: &str)
         place,
         text: custom,
     })
+}
+
+/// 배경을 자르는 방법을 적을 수 있는 속성입니다.
+const BACKGROUNDS: [&str; 3] = ["-webkit-background-clip", "background", "background-clip"];
+
+/// 배경을 자르는 `text`를 `border-area`로 바꿉니다. 원문의 `border-area`는 읽지 못하게 합니다.
+fn clip_edits(input: &mut Parser<'_>) -> Vec<Edit> {
+    let mut edits = Vec::new();
+    loop {
+        input.skip_whitespace();
+        let place = input.current_source_location();
+        let from = input.position().byte_index();
+        let Ok(token) = input.next() else {
+            return edits;
+        };
+        let is_text = is_word(token, &["text"]);
+        let is_area = is_word(token, &["border-area"]);
+        let end = input.position().byte_index();
+        let edit = |start, end, text| Edit {
+            start,
+            end,
+            place,
+            text,
+        };
+        // 이스케이프한 이름은 길이가 다르다.
+        match end - from {
+            4 if is_text => {
+                edits.push(edit(from, from, "border-"));
+                edits.push(edit(from, end, "area"));
+            }
+            11 if is_area => edits.push(edit(from, end, "unsupported")),
+            _ => {}
+        }
+    }
 }
 
 /// `-webkit-box`를 빌린 값으로 바꾸고, `display`의 결과가 `list-item`일 수 있으면 앞에 표식을 적습니다.
@@ -252,6 +295,14 @@ fn is_single(input: &mut Parser<'_>, is_valid: fn(&Token) -> bool) -> bool {
 fn is_global(word: &str) -> bool {
     let words = ["inherit", "initial", "revert", "revert-layer", "unset"];
     words.iter().any(|known| word.eq_ignore_ascii_case(known))
+}
+
+/// 색일 수 있는 값인지 확인합니다. 모르는 이름은 계산할 때 거부합니다.
+fn is_color(token: &Token) -> bool {
+    matches!(
+        token,
+        Token::Hash(_) | Token::IDHash(_) | Token::Ident(_) | Token::Function(_)
+    )
 }
 
 fn is_line_count(token: &Token) -> bool {

@@ -1,7 +1,7 @@
 use bytemuck::{Pod, Zeroable};
 use spinon_render::{
-    RuntimeBackgroundFill, RuntimeGradientField, RuntimeMaskedRect, RuntimeRenderSnapshot,
-    snap_text_origin,
+    RuntimeBackgroundFill, RuntimeGradientField, RuntimeInk, RuntimeInkMask, RuntimeMaskedRect,
+    RuntimeRenderSnapshot, snap_text_origin,
 };
 use std::ops::Range;
 
@@ -31,7 +31,9 @@ pub(crate) struct BackgroundGeometry {
 }
 
 /// 층 하나가 차지하는 값의 수입니다. `background.wgsl`의 `FILL_VALUES`와 같습니다.
-const FILL_VALUES: usize = 6;
+const FILL_VALUES: usize = 7;
+/// 값 하나에 담는 픽셀의 수입니다. `background.wgsl`의 `INK_PIXELS`와 같습니다.
+const INK_PIXELS: usize = 12;
 
 impl BackgroundGeometry {
     pub(crate) fn vertices_for_box(&self, index: usize) -> Range<u32> {
@@ -83,10 +85,10 @@ impl BackgroundGeometry {
             let mut ranges = Vec::with_capacity(text.backgrounds().len());
             for background in text.backgrounds() {
                 let start = geometry.next_vertex()?;
-                if !super::is_empty(bounds) {
-                    let rects =
-                        scene.text_background_rects(text, background, origin, bounds, scale);
-                    geometry.append(&rects, &background.paint.fills, origin, mapping)?;
+                let paint = (!super::is_empty(bounds))
+                    .then(|| scene.text_background_paint(text, background, origin, bounds, scale));
+                if let Some(paint) = paint.flatten() {
+                    geometry.append(&paint.rects, &paint.fills, origin, mapping)?;
                 }
                 ranges.push(start..geometry.next_vertex()?);
             }
@@ -121,13 +123,23 @@ impl BackgroundGeometry {
         };
         let first = self.values.len();
         let mut stops = first + FILL_VALUES * fills.len();
+        let mut inks = stops
+            + fills
+                .iter()
+                .map(|fill| 2 * fill.gradient.stops.len())
+                .sum::<usize>();
         for fill in fills {
-            self.push_fill(fill, [left, top], number(stops)?);
+            self.push_fill(fill, [left, top], number(stops)?, number(inks)?);
             stops += 2 * fill.gradient.stops.len();
+            inks += ink_of(fill).map_or(0, |ink| ink.coverage.len().div_ceil(INK_PIXELS));
         }
         for (offset, color) in fills.iter().flat_map(|fill| &fill.gradient.stops) {
             self.values.push([*offset as f32, 0.0, 0.0, 0.0]);
             self.values.push(color.map(|channel| channel as f32));
+        }
+        for ink in fills.iter().filter_map(ink_of) {
+            self.values
+                .extend(ink.coverage.chunks(INK_PIXELS).map(packed));
         }
         let fills = [number(first)?, number(fills.len())?];
         let [across, down] = [0, 1].map(|axis| mapping.scroll_px[axis] - origin[axis]);
@@ -154,7 +166,19 @@ impl BackgroundGeometry {
         Ok(())
     }
 
-    fn push_fill(&mut self, fill: &RuntimeBackgroundFill, base: [i32; 2], first_stop: u32) {
+    fn push_fill(
+        &mut self,
+        fill: &RuntimeBackgroundFill,
+        base: [i32; 2],
+        first_stop: u32,
+        first_ink: u32,
+    ) {
+        let ink = ink_of(fill).map(|ink| {
+            let [across, down] = [0, 1].map(|axis| (ink.edges[axis] - base[axis]) as f32);
+            let height = (ink.edges[3] - ink.edges[1]) as f32;
+            (height, [across, down, first_ink as f32, ink.width() as f32])
+        });
+        let (ink_height, ink) = ink.unwrap_or_default();
         let [left, top] = base.map(f64::from);
         let area = fill.area;
         let single = |value: f64| value as f32;
@@ -182,9 +206,28 @@ impl BackgroundGeometry {
             [
                 first_stop as f32,
                 fill.gradient.stops.len() as f32,
-                0.0,
+                ink_height,
                 0.0,
             ],
+            ink,
         ]);
     }
+}
+
+fn ink_of(fill: &RuntimeBackgroundFill) -> Option<&RuntimeInkMask> {
+    match &fill.ink {
+        Some(RuntimeInk::Mask(mask)) => Some(mask),
+        _ => None,
+    }
+}
+
+/// 픽셀 열두 개의 비율을 성분마다 셋씩 담습니다. 실수는 2의 24제곱까지의 정수를 정확히 담습니다.
+fn packed(coverage: &[u8]) -> [f32; 4] {
+    let mut value = [0.0; 4];
+    for (channel, coverage) in value.iter_mut().zip(coverage.chunks(3)) {
+        let bytes = coverage.iter().rev();
+        let packed = bytes.fold(0_u32, |packed, byte| packed << 8 | u32::from(*byte));
+        *channel = packed as f32;
+    }
+    value
 }

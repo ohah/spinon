@@ -219,7 +219,8 @@ fn line_height(style: &ComputedElementStyle) -> Result<(f32, bool), RuntimeLayou
 pub(super) fn runtime_text_color(
     style: &ComputedElementStyle,
 ) -> Result<RuntimeSrgbColor, RuntimeLayoutFailure> {
-    let color = style.computed_color.ok_or_else(|| {
+    let color = style.text_fill_color.or(style.computed_color);
+    let color = color.ok_or_else(|| {
         layout_failure(
             "missing_root_html_default_render_color",
             Some(style.node_id.get()),

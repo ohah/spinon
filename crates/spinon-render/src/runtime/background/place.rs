@@ -1,6 +1,8 @@
+use spinon_core::NodeId;
+
 use super::super::rounded::rounded_background_rects;
 use super::super::{
-    CssRect, RuntimeBorder, RuntimeCornerRadii, RuntimeMaskedRect, RuntimePixelMap,
+    CssRect, RuntimeBorder, RuntimeCornerRadii, RuntimeInk, RuntimeMaskedRect, RuntimePixelMap,
     RuntimeRoundedMask, RuntimeScreenMask, RuntimeSrgbColor, snap_edges,
 };
 use super::{
@@ -23,6 +25,8 @@ pub struct RuntimeBackgroundPlace<'a> {
     pub radii: RuntimeCornerRadii,
     /// 테두리 안쪽에서 자르는 층의 모서리. 여러 줄에 걸친 인라인 요소에서는 백분율을 `frame`에서 잰다.
     pub frame_radii: RuntimeCornerRadii,
+    /// 배경을 가진 요소. 글자로 오려 낸 층은 이 요소의 글을 찾는다.
+    pub owner: NodeId,
     /// 줄 안에 놓인 요소인지 여부. Chrome은 이때 둥근 곡선에서 층과 테두리를 하나씩 따로 섞는다.
     pub is_inline: bool,
 }
@@ -46,7 +50,7 @@ impl RuntimeBackgroundPlace<'_> {
         let outer = outer_px(self.part, scale);
         let mut paints = Vec::new();
         for layer in self.layers.iter().rev() {
-            let Some(fill) = layer.fill(self.frame, self.border, page, scale) else {
+            let Some(fill) = self.fill(layer, page, scale) else {
                 continue;
             };
             let (fill, area) = fill.mapped(map);
@@ -81,6 +85,21 @@ impl RuntimeBackgroundPlace<'_> {
         paints
     }
 
+    /// 층을 놓을 자리와 색입니다.
+    fn fill(
+        &self,
+        layer: &RuntimeBackgroundLayer,
+        page: [f64; 2],
+        scale: [f64; 2],
+    ) -> Option<RuntimeBackgroundFill> {
+        let fill = layer.fill(self.frame, self.border, page, scale)?;
+        let is_text = layer.clip == RuntimeBackgroundBox::Text;
+        Some(RuntimeBackgroundFill {
+            ink: is_text.then_some(RuntimeInk::Of(self.owner)),
+            ..fill
+        })
+    }
+
     /// 위, 오른쪽, 아래, 왼쪽의 테두리에서 배경을 빈틈없이 가리는 두께(기기의 픽셀)입니다.
     fn hidden_insets(&self, outer: [i32; 4], scale: [f64; 2]) -> [f64; 4] {
         let border = self.border;
@@ -100,8 +119,7 @@ impl RuntimeBackgroundPlace<'_> {
         page: [f64; 2],
         scale: [f64; 2],
     ) -> Vec<RuntimeBackgroundPaint> {
-        let fill =
-            |layer: &RuntimeBackgroundLayer| layer.fill(self.frame, self.border, page, scale);
+        let fill = |layer: &RuntimeBackgroundLayer| self.fill(layer, page, scale);
         let mut paints = Vec::new();
         // 페이지에 번진 층은 상자의 테두리와 둥근 모서리를 따르지 않는다.
         let is_on_page = |layer: &&RuntimeBackgroundLayer| layer.clip == RuntimeBackgroundBox::Page;
@@ -164,7 +182,10 @@ impl RuntimeBackgroundPlace<'_> {
             let insets = layer.clip_insets(scale);
             // Chrome은 줄 안에 놓인 요소에서 안쪽 상자로 자르는 층의 모서리를 언제나 이어 붙인 상자에서 구한다.
             let is_inner = match self.is_inline {
-                true => layer.clip != RuntimeBackgroundBox::Border,
+                true => !matches!(
+                    layer.clip,
+                    RuntimeBackgroundBox::Border | RuntimeBackgroundBox::Text
+                ),
                 false => insets != [0.0; 4],
             };
             if !is_round || !is_inner {

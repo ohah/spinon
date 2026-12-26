@@ -93,6 +93,8 @@ pub enum ComputedBackgroundBox {
     Border,
     Padding,
     Content,
+    /// 요소의 글이 덮은 자리. 칠할 자리에만 쓴다.
+    Text,
 }
 
 /// 배경 그림 한 층입니다.
@@ -138,11 +140,11 @@ impl ComputedBackgroundLayers {
         let clips = &background.background_clip.0;
         let count = background.background_image.0.len();
         let clip_at = |index: usize| match clips[index % clips.len()] {
-            BackgroundClip::BorderBox => Ok(ComputedBackgroundBox::Border),
-            BackgroundClip::PaddingBox => Ok(ComputedBackgroundBox::Padding),
-            BackgroundClip::ContentBox => Ok(ComputedBackgroundBox::Content),
-            #[allow(unreachable_patterns)]
-            _ => Err(("background-clip", "글자나 테두리 모양으로 자르는 배경")),
+            BackgroundClip::BorderBox => ComputedBackgroundBox::Border,
+            BackgroundClip::PaddingBox => ComputedBackgroundBox::Padding,
+            BackgroundClip::ContentBox => ComputedBackgroundBox::Content,
+            // 원문의 `text`를 이 이름으로 바꿔 읽었다.
+            BackgroundClip::BorderArea => ComputedBackgroundBox::Text,
         };
         let mut layers = Vec::new();
         for (index, image) in background.background_image.0.iter().enumerate() {
@@ -174,12 +176,12 @@ impl ComputedBackgroundLayers {
                     Origin::PaddingBox => ComputedBackgroundBox::Padding,
                     Origin::ContentBox => ComputedBackgroundBox::Content,
                 },
-                clip: clip_at(index)?,
+                clip: clip_at(index),
             });
         }
         Ok(Self {
             layers,
-            color_clip: clip_at(count.saturating_sub(1))?,
+            color_clip: clip_at(count.saturating_sub(1)),
         })
     }
 }

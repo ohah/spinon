@@ -38,7 +38,7 @@ use super::source_math::winning_layout_math_values;
 use super::source_word_break::{WordBreakSource, winning_word_break_source};
 use super::spacing::{computed_layout_insets, computed_layout_spacing};
 use super::vertical_align::computed_vertical_align;
-use super::webkit_box::{WebkitBox, crosses_ink, webkit_box};
+use super::webkit_box::{WebkitBox, crosses_ink, text_fill, webkit_box};
 use super::{
     computed_aspect_ratio_serialization, computed_layout_aspect_ratio, computed_layout_border,
 };
@@ -64,8 +64,12 @@ pub(super) fn computed_element_output(
         runtime_paint::computed_background_for_profile(profile, computed, node_id)?;
     let (computed_color, computed_background_color) =
         runtime_paint::computed_color_for_profile(profile, computed, node_id)?;
+    let text_fill_color = (profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
+        .then(|| runtime_paint::computed_text_fill_color(text_fill(computed), node_id))
+        .transpose()?
+        .flatten();
     let text_decoration_color =
-        runtime_paint::computed_text_decoration_color(profile, computed, node_id)?;
+        runtime_paint::computed_text_decoration_color(profile, computed, node_id, text_fill_color)?;
     let font_size_css_px = computed.get_font().clone_font_size().computed_size().px();
     let layout_border =
         computed_layout_border(computed, &source_border_widths, device_pixel_css_px);
@@ -436,6 +440,7 @@ pub(super) fn computed_element_output(
         computed_color,
         computed_background_color,
         text_decoration_color,
+        text_fill_color,
     })
 }
 

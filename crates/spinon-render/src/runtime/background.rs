@@ -5,8 +5,8 @@ mod tests;
 pub use place::RuntimeBackgroundPlace;
 
 use super::{
-    CssRect, RuntimeBorder, RuntimeGradient, RuntimeLength, RuntimeMaskedRect, RuntimePixelMap,
-    RuntimePlacedGradient, RuntimeSrgbColor, snap_to_pixel,
+    CssRect, RuntimeBorder, RuntimeGradient, RuntimeInk, RuntimeLength, RuntimeMaskedRect,
+    RuntimePixelMap, RuntimePlacedGradient, RuntimeSrgbColor, snap_to_pixel,
 };
 
 /// 그림을 한 축에서 반복하는 방법입니다.
@@ -43,6 +43,8 @@ pub enum RuntimeBackgroundBox {
     Border,
     Padding,
     Content,
+    /// 요소의 글이 덮은 자리. 칠할 자리에만 쓰고, 테두리 상자를 벗어나지 않는다.
+    Text,
     /// 문서 전체. `html`이나 `body`에서 페이지로 번진 배경을 칠할 자리에만 쓴다.
     Page,
 }
@@ -63,7 +65,9 @@ impl RuntimeBackgroundEdges {
             let [border, padding] =
                 [border[side], padding[side]].map(|width| whole(f64::from(width) * scale));
             match area {
-                RuntimeBackgroundBox::Border | RuntimeBackgroundBox::Page => 0.0,
+                RuntimeBackgroundBox::Border
+                | RuntimeBackgroundBox::Text
+                | RuntimeBackgroundBox::Page => 0.0,
                 RuntimeBackgroundBox::Padding => border,
                 RuntimeBackgroundBox::Content => border + padding,
             }
@@ -74,7 +78,9 @@ impl RuntimeBackgroundEdges {
     /// 같은 자리다.
     fn is_snapped(self, area: RuntimeBackgroundBox) -> bool {
         match area {
-            RuntimeBackgroundBox::Border | RuntimeBackgroundBox::Page => false,
+            RuntimeBackgroundBox::Border
+            | RuntimeBackgroundBox::Text
+            | RuntimeBackgroundBox::Page => false,
             RuntimeBackgroundBox::Padding => true,
             RuntimeBackgroundBox::Content => self.padding == [0.0; 4],
         }
@@ -103,6 +109,8 @@ pub struct RuntimeBackgroundFill {
     pub area: [f64; 4],
     pub tiles: [RuntimeBackgroundTile; 2],
     pub gradient: RuntimePlacedGradient,
+    /// 층을 오려 낼 글. 없으면 모두 칠한다.
+    pub ink: Option<RuntimeInk>,
 }
 
 /// 한 번에 칠할 배경입니다. 단위는 기기의 픽셀입니다.
@@ -149,6 +157,7 @@ impl RuntimeBackgroundFill {
             ],
             tiles,
             gradient: self.gradient.scaled(map.scale()),
+            ink: self.ink,
         };
         (fill, area)
     }
@@ -157,8 +166,14 @@ impl RuntimeBackgroundFill {
     fn color_at(&self, pixel: [i32; 2]) -> [f64; 4] {
         let [left, top, right, bottom] = self.area;
         let [x, y] = pixel.map(f64::from);
+        let ink = match &self.ink {
+            Some(RuntimeInk::Mask(mask)) => mask.at(pixel),
+            Some(RuntimeInk::Of(_)) => 0.0,
+            None => 1.0,
+        };
         let covered = ((x + 1.0).min(right) - x.max(left)).clamp(0.0, 1.0)
-            * ((y + 1.0).min(bottom) - y.max(top)).clamp(0.0, 1.0);
+            * ((y + 1.0).min(bottom) - y.max(top)).clamp(0.0, 1.0)
+            * ink;
         let mut color = [0.0; 4];
         if covered == 0.0 {
             return color;
@@ -375,6 +390,7 @@ impl RuntimeBackgroundLayer {
             area: [across.area[0], down.area[0], across.area[1], down.area[1]].map(whole),
             tiles: [&across, &down].map(|placed| placed.tile_axis(is_single)),
             gradient: self.gradient.place([across.tile, down.tile], scale[0]),
+            ink: None,
         })
     }
 
@@ -422,7 +438,10 @@ impl RuntimeBackgroundLayer {
                 };
                 // 테두리가 없거나 배경을 가리면 칠할 자리도 테두리의 안쪽 끝에서 시작한다.
                 let is_snapped = self.edges.is_snapped(self.clip)
-                    || self.clip == RuntimeBackgroundBox::Border && is_covered;
+                    || matches!(
+                        self.clip,
+                        RuntimeBackgroundBox::Border | RuntimeBackgroundBox::Text
+                    ) && is_covered;
                 match is_snapped {
                     true => origin,
                     false => clip[0] + origin - exact_clip[0],

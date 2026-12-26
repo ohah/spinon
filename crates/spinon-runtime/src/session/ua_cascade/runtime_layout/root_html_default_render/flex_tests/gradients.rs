@@ -313,7 +313,12 @@ fn unsupported_backgrounds_are_reported() {
                 "{};box-decoration-break:clone",
                 "unsupported_computed_value",
             ),
-            ("{};background-clip:text", "cascade_diagnostics"),
+            ("{};background-clip:border-area", "cascade_diagnostics"),
+            (
+                "{};-webkit-background-clip:border-area",
+                "cascade_diagnostics",
+            ),
+            ("background:red border-area", "cascade_diagnostics"),
             (
                 "background:linear-gradient(red 10% 20% 30%,blue)",
                 "cascade_diagnostics",
@@ -329,6 +334,9 @@ fn unsupported_backgrounds_are_reported() {
             "--c:red;background:linear-gradient(var(--c) 2em,blue 10vw) 0 0/2rem 5vh",
             "background-image:none,linear-gradient(red,blue)",
             "background-attachment:fixed",
+            "background:linear-gradient(red,blue);background-clip:text",
+            "background:linear-gradient(red,blue);-webkit-background-clip:text",
+            "background:linear-gradient(red,blue) text,red",
         ] {
             assert_eq!(failure(tag, style), None, "{tag} {style}");
         }

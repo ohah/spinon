@@ -294,6 +294,7 @@ fn style(
         before: None,
         after: None,
         max_lines: None,
+        text_fill_color: None,
         vertical_align: None,
         object_position: None,
         stacking_z_index: None,

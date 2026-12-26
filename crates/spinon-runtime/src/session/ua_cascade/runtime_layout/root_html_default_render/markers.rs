@@ -329,6 +329,17 @@ pub(super) fn render(
         .map(|text| text.with_rounded_clip(clips.rounded_contents(node)))
         .map_err(|error| failure(error.to_string()))?
         .with_hit_areas(area.into_iter().map(|area| (area, node)).collect());
+        // 번호는 글이라서 바깥 요소의 배경을 드러낸다. 점은 드러내지 않는다.
+        let text = if marker.shape == Shape::Text {
+            let owners = input
+                .clip_text
+                .around(snapshot, &input.node_handles, node)?;
+            let glyphs = text.glyphs().iter().map(|_| owners.clone());
+            let inks = super::clip_text::inks(glyphs, []);
+            text.with_inks(inks)
+        } else {
+            text
+        };
         if stuck.is_zero() {
             texts.insert(node, text);
         } else if let Some(drawn) = texts.get_mut(&node) {

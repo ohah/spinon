@@ -35,7 +35,7 @@ test('변환한 상자만 옮겨 가고 앞뒤의 상자는 움직이지 않는�
 });
 
 test('비교한 문서가 생성기의 결과와 같다', () => {
-  const groups = [['transform-pages', transformPages(), transformStyle, 296], ['transform-scrolled', scrolledPages(), scrolledStyle, 79]];
+  const groups = [['transform-pages', transformPages(), transformStyle, 299], ['transform-scrolled', scrolledPages(), scrolledStyle, 79]];
   for (const [file, pages, style, count] of groups) {
     assert.equal(pages.length, count);
     for (const own of [1, scale]) {

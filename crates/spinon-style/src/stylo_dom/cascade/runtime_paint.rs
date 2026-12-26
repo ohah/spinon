@@ -508,16 +508,40 @@ pub(super) fn computed_background_for_profile(
     }
 }
 
-/// 글자에 긋는 선의 색입니다. 지정하지 않으면 요소의 글자색을 씁니다.
+/// `-webkit-text-fill-color`의 색입니다. 읽지 못한 값은 요소를 밝혀 거부합니다.
+pub(super) fn computed_text_fill_color(
+    fill: Result<Option<style::color::AbsoluteColor>, String>,
+    node: NodeId,
+) -> Result<Option<ComputedCssColor>, CssCascadeError> {
+    let property = "-webkit-text-fill-color";
+    let fill = fill.map_err(|value| CssCascadeError::UnsupportedComputedProperty {
+        node,
+        property,
+        value,
+    })?;
+    let color = fill.map(ComputedCssColor::from_absolute_color).transpose();
+    color.map_err(|reason| CssCascadeError::UnsupportedComputedCssColor {
+        node,
+        property,
+        reason: reason.to_owned(),
+    })
+}
+
+/// 글자에 긋는 선의 색입니다. 지정하지 않으면 글자를 칠하는 색을 씁니다.
 pub(super) fn computed_text_decoration_color(
     profile: ComputedStyleProfile,
     computed: &ComputedValues,
     node: NodeId,
+    fill: Option<ComputedCssColor>,
 ) -> Result<Option<ComputedCssColor>, CssCascadeError> {
     if profile != ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
         return Ok(None);
     }
-    let color = computed.resolve_color(&computed.clone_text_decoration_color());
+    let own = computed.clone_text_decoration_color();
+    if let (true, Some(fill)) = (own.is_currentcolor(), fill) {
+        return Ok(Some(fill));
+    }
+    let color = computed.resolve_color(&own);
     let color = ComputedCssColor::from_absolute_color(color).map_err(|reason| {
         CssCascadeError::UnsupportedComputedCssColor {
             node,

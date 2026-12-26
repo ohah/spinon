@@ -388,9 +388,11 @@ impl Raster {
                     let background = &text.backgrounds()[index];
                     let bounds = self.clipped(self.screen(), clip);
                     let scales = self.scales();
-                    let rects =
-                        scene.text_background_rects(text, background, [left, top], bounds, scales);
-                    self.draw_background(&background.paint, &rects, [left, top]);
+                    let paint =
+                        scene.text_background_paint(text, background, [left, top], bounds, scales);
+                    if let Some(paint) = paint {
+                        self.draw_background(&paint, &paint.rects, [left, top]);
+                    }
                     continue;
                 }
                 RuntimeTextStep::Glyph(index) => index,

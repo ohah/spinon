@@ -110,23 +110,40 @@ fn differences(a: &[[f64; 2]], b: &[[f64; 2]]) -> Vec<[f64; 2]> {
     found
 }
 
-/// 글자를 그리는 원점에서부터 잰 선을 화면 좌표로 옮긴다.
+/// 글자를 그리는 원점에서부터 잰 선을 화면 좌표로 옮긴다. 양 끝에서 픽셀의 일부만 덮은 조각은 덮은 만큼만 센다.
 fn lines(text: &RuntimeRenderText) -> impl Iterator<Item = ([f64; 4], usize)> + '_ {
     let origin = [text.origin_x_css_px(), text.origin_y_css_px()].map(f64::from);
-    text.rects().iter().filter_map(move |item| {
-        let color = item.color();
-        // 요소의 배경은 선의 색과 다르다.
-        let color = [color.red(), color.green(), color.blue()];
-        let depth = LINE_COLORS.iter().position(|line| *line == color)?;
-        let rect = item.rect_css_px();
-        let place = [
-            origin[0] + f64::from(rect.x()),
-            origin[1] + f64::from(rect.y()),
-            f64::from(rect.width()),
-            f64::from(rect.height()),
-        ];
-        Some((place, depth))
-    })
+    // 한 선의 조각은 왼쪽부터 놓여 있다. 바로 다음 조각이 오른쪽에 이어지면 왼쪽 끝이다.
+    let goes_on = |index: usize| {
+        let piece = text.rects()[index].rect_css_px();
+        text.rects().get(index + 1).is_some_and(|next| {
+            let next = next.rect_css_px();
+            (next.x() - piece.x() - 1.).abs() < 0.01 && next.y() == piece.y()
+        })
+    };
+    text.rects()
+        .iter()
+        .enumerate()
+        .filter_map(move |(index, item)| {
+            let covered = f64::from(item.color().alpha());
+            let hidden = if covered < 1. && goes_on(index) {
+                1. - covered
+            } else {
+                0.
+            };
+            let color = item.color();
+            // 요소의 배경은 선의 색과 다르다.
+            let color = [color.red(), color.green(), color.blue()];
+            let depth = LINE_COLORS.iter().position(|line| *line == color)?;
+            let rect = item.rect_css_px();
+            let place = [
+                origin[0] + f64::from(rect.x()) + hidden,
+                origin[1] + f64::from(rect.y()),
+                f64::from(rect.width()) * covered,
+                f64::from(rect.height()),
+            ];
+            Some((place, depth))
+        })
 }
 
 /// Chrome에서 읽은 `[y, 높이, 왼쪽, 오른쪽, …]`을 픽셀 줄로 편다.
@@ -258,7 +275,7 @@ fn thicker_underline_keeps_boxes_and_glyphs_in_place() {
     super::box_baselines::compare_states(HTML, &changed, SCENE, measured, &[0, 1, 2]);
 }
 
-/// 글자에 긋는 선을 색과 그 앞에 그린 글자 수로 나타낸다.
+/// 글자에 긋는 선을 색과 그 앞에 그린 글자 수로 나타낸다. 양 끝에서 픽셀의 일부만 덮은 조각은 뺀다.
 fn painted(scene: &RuntimeRenderSnapshot) -> Vec<([u8; 4], usize)> {
     let rects = scene.texts()[0].rects().iter().map(|item| {
         let color = item.color();
@@ -266,7 +283,9 @@ fn painted(scene: &RuntimeRenderSnapshot) -> Vec<([u8; 4], usize)> {
         let color = channels.map(|channel| (channel * 255.).round() as u8);
         (color, item.before_glyph())
     });
-    rects.collect()
+    rects
+        .filter(|(color, _)| [0x80, 255].contains(&color[3]))
+        .collect()
 }
 
 fn paragraph(content: &str) -> String {

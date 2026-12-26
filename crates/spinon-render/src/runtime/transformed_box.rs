@@ -79,6 +79,13 @@ pub struct RuntimePixelMap {
     shift: [f64; 2],
 }
 
+impl Default for RuntimePixelMap {
+    /// 아무것도 옮기지 않는 변환입니다.
+    fn default() -> Self {
+        Self::moved([0.0; 2])
+    }
+}
+
 impl RuntimePixelMap {
     pub(super) const fn moved(shift: [f64; 2]) -> Self {
         Self { scale: 1.0, shift }

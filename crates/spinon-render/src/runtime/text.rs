@@ -4,7 +4,7 @@ use spinon_core::NodeId;
 
 use super::{
     CssClip, CssRect, RuntimeBackgroundPaint, RuntimeCornerRadii, RuntimeRenderError,
-    RuntimeRenderKey, RuntimeSrgbColor, RuntimeSubpixel,
+    RuntimeRenderKey, RuntimeSrgbColor, RuntimeSubpixel, RuntimeTextInk,
 };
 
 /// WGPU가 한 글리프의 coverage mask로 사용할 고정 raster bitmap입니다.
@@ -159,6 +159,8 @@ pub struct RuntimeRenderText {
     glyphs: Arc<[RuntimeGlyphBitmap]>,
     rects: Arc<[RuntimeTextRect]>,
     backgrounds: Arc<[RuntimeTextBackground]>,
+    /// 배경을 글자로 오려 내는 요소마다, 이 문단에서 쓸 글자와 선
+    inks: Arc<[RuntimeTextInk]>,
     /// origin을 기준으로 한 입력 영역과 그 자리의 가장 안쪽 요소. 위에 있는 것을 뒤에 놓는다.
     hit_areas: Arc<[(CssRect, NodeId)]>,
     /// origin을 기준으로 한, 글자가 없는 줄의 빈 곳
@@ -278,6 +280,7 @@ impl RuntimeRenderText {
             glyphs: glyphs.into(),
             rects: Arc::from([]),
             backgrounds: Arc::from([]),
+            inks: Arc::from([]),
             hit_areas: Arc::from([]),
             blank_areas: Arc::from([]),
             has_blanks_behind: false,
@@ -394,6 +397,16 @@ impl RuntimeRenderText {
 
     pub fn backgrounds(&self) -> &[RuntimeTextBackground] {
         &self.backgrounds
+    }
+
+    /// 배경을 오려 낼 글자와 선을 요소마다 지정합니다. 없는 번호는 쓰지 않습니다.
+    pub fn with_inks(mut self, inks: Vec<RuntimeTextInk>) -> Self {
+        self.inks = inks.into();
+        self
+    }
+
+    pub fn inks(&self) -> &[RuntimeTextInk] {
+        &self.inks
     }
 
     /// 사각형과 그러데이션, 글자를 그리는 순서입니다.

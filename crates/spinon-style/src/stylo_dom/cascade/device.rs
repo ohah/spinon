@@ -115,6 +115,8 @@ pub(super) fn enable_orthogonal_writing_mode_preferences() -> OrthogonalWritingM
 /// Stylo preference는 프로세스 전역이므로 파서·cascade 진입마다 사용값을 다시 고정합니다.
 pub(crate) fn initialize_stylo_preferences() {
     stylo_static_prefs::set_pref!("layout.grid.enabled", true);
+    // 원문의 `background-clip:text`를 이 값으로 바꿔 읽는다.
+    stylo_static_prefs::set_pref!("layout.css.background-clip.border-area.enabled", true);
 }
 
 pub(super) fn make_device(quirks_mode: QuirksMode, viewport: CssViewport) -> Device {

@@ -8,7 +8,7 @@ use spinon_render::{
     RuntimeGradientDirection, RuntimeGradientShape, RuntimeGradientStop, RuntimeLength,
     RuntimePage, RuntimePaint, RuntimePaintCommand, RuntimeRadialSize, RuntimeRenderBox,
     RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedClip,
-    RuntimeScrollBoxes, RuntimeSrgbColor, RuntimeTextBackground, RuntimeTextRect,
+    RuntimeScrollBoxes, RuntimeSrgbColor, RuntimeTextBackground, RuntimeTextInk, RuntimeTextRect,
 };
 
 use super::{readback_runtime_scene_samples, readback_samples_as, tests::stuck_boxes};
@@ -464,6 +464,7 @@ fn wgpu_readback_paints_gradients_between_glyphs() {
     let degrees = RuntimeGradientShape::Linear(RuntimeGradientDirection::Degrees(90.0));
     let place = |x: f32, layers: &[RuntimeBackgroundLayer]| {
         let place = RuntimeBackgroundPlace {
+            owner: NodeId::new(1).unwrap(),
             layers,
             color: None,
             frame: css(x, 0.0, 20.0, 10.0),
@@ -597,6 +598,7 @@ fn wgpu_readback_paints_gradients_in_empty_inline_boxes() {
         false,
     ))];
     let place = RuntimeBackgroundPlace {
+        owner: NodeId::new(1).unwrap(),
         layers: &layers,
         color: None,
         frame: css(0.0, 0.0, 20.0, 10.0),
@@ -660,4 +662,112 @@ fn wgpu_readback_paints_gradients_in_empty_inline_boxes() {
     let shown = readback_runtime_scene_samples(&scene, 60, 40, &points).unwrap();
     let [red, green, black] = [[255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 0, 255]];
     assert_eq!(shown, [red, green, red, red, green, black]);
+}
+
+/// 글자로 오려 낸 층은 셰이더에서도 spinon-render의 식과 같다. 글자의 색은 투명하다. 마스크의 너비가 값 하나에 담는
+/// 픽셀 수로 나누어떨어지지 않아도 되고, 스크롤해서 일부만 보여도 된다.
+#[test]
+fn wgpu_readback_reveals_gradients_through_text() {
+    let document = HostDocument::new().unwrap().snapshot();
+    let key = RuntimeRenderKey::new(
+        document.generation(),
+        document.document_revision(),
+        document.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    );
+    let node = |id| NodeId::new(id).unwrap();
+    let angle = |degrees| RuntimeGradientShape::Linear(RuntimeGradientDirection::Degrees(degrees));
+    let text_layer = |degrees, stops: [[f32; 4]; 2]| RuntimeBackgroundLayer {
+        clip: RuntimeBackgroundBox::Text,
+        ..layer(gradient(
+            angle(degrees),
+            &stops.map(|stop| (Some(stop), None)),
+            false,
+        ))
+    };
+    let glyph = |x: i32, y: i32, seed: u32| {
+        let pixels: Vec<u8> = (0..17 * 11)
+            .map(|index: u32| (index * seed % 256) as u8)
+            .collect();
+        RuntimeGlyphBitmap::new(17, 11, x, y, 0, 0, pixels.into()).unwrap()
+    };
+    let glyphs = vec![
+        glyph(0, 0, 37),
+        glyph(12, 4, 91),
+        glyph(30, 20, 53),
+        glyph(3, 24, 201),
+    ];
+    let text = RuntimeRenderText::new(
+        node(1),
+        key,
+        4.0,
+        5.0,
+        1.0,
+        color([0.0; 4]),
+        CssClip::unconstrained(),
+        glyphs,
+    );
+    // 셋째 글자는 배경을 드러내지 않는다.
+    let ink = RuntimeTextInk {
+        owner: node(1),
+        glyphs: vec![0, 1, 3],
+        rects: vec![],
+    };
+    let frame = CssRect::new(2.0, 3.0, 45.0, 34.0).unwrap();
+    let item = RuntimeRenderBox::new(node(1), frame, RuntimePaint::None, 0).with_backgrounds(0..3);
+    let page = RuntimePage::new([60.0, 80.0], [true; 2], Default::default());
+    let scene = RuntimeRenderSnapshot::new(key, CssSize::new(60.0, 40.0).unwrap(), vec![item])
+        .unwrap()
+        .with_backgrounds(vec![
+            text_layer(30.0, [RED, [0.0, 0.0, 1.0, 0.5]]),
+            text_layer(120.0, [GREEN, RED]),
+            RuntimeBackgroundLayer {
+                size: [Some(length(0.0, 9.0)), Some(length(0.0, 7.0))],
+                ..layer(gradient(
+                    angle(0.0),
+                    &[(Some([0.2, 0.2, 0.2, 1.0]), None), (Some(GREEN), None)],
+                    false,
+                ))
+            },
+        ])
+        .unwrap()
+        .with_page(page.unwrap())
+        .with_texts_and_paint_commands(
+            vec![text.unwrap().with_inks(vec![ink])],
+            vec![
+                RuntimePaintCommand::DrawBox { index: 0 },
+                RuntimePaintCommand::DrawText { index: 0 },
+            ],
+        )
+        .unwrap()
+        .with_page_scale_transform(1.0, 1.0)
+        .unwrap();
+    let samples = all_pixels([60, 40]);
+    for scroll in [0, 9] {
+        let scene = scene.clone().with_page_scroll_px([0, scroll]);
+        let mut expected = vec![[0.0_f64; 3]; samples.len()];
+        let mut revealed = 0;
+        for paint in
+            scene.background_paints(&scene.boxes()[0], [0, scroll, 60, 40 + scroll], [1.0; 2])
+        {
+            for rect in &paint.rects {
+                let [left, top, right, bottom] = rect.edges;
+                for (x, y) in (top..bottom).flat_map(|y| (left..right).map(move |x| (x, y))) {
+                    let over = paint.color_at([x, y]);
+                    let pixel = &mut expected[((y - scroll) * 60 + x) as usize];
+                    for (channel, value) in pixel.iter_mut().zip(over) {
+                        *channel = *channel * (1.0 - over[3]) + value * 255.0;
+                    }
+                    revealed += usize::from(over[0] > 0.3);
+                }
+            }
+        }
+        assert!(revealed > 100, "{revealed}");
+        let pixels = readback_runtime_scene_samples(&scene, 60, 40, &samples).unwrap();
+        for ((place, pixel), expected) in samples.iter().zip(&pixels).zip(&expected) {
+            let is_same = (0..3).all(|at| (f64::from(pixel[at]) - expected[at]).abs() <= 1.6);
+            assert!(is_same, "{scroll} {place:?} {pixel:?} {expected:?}");
+        }
+    }
 }

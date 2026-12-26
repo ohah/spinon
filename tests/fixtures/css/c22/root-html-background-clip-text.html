@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { width:360px; margin:0; color:#142a46; background-color:#edf2f7; font-family:sans-serif; font-size:16px; line-height:24px; }
+    h1 { margin:20px 20px 14px; font-size:36px; line-height:46px; word-break:keep-all; }
+    /* 제목의 글자만 물들인다. 여러 줄에 걸치면 줄을 이어 붙인 너비로 칠한다 */
+    .shine { background:linear-gradient(90deg, #c9507a, #244878); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .shine.cool { background-image:linear-gradient(90deg, #2f855a, #6b46c1); }
+    article { margin:0 16px 14px; padding:16px 18px; border-radius:14px; background-color:#ffffff; }
+    /* 위의 층은 글자에, 아래의 층은 상자에 칠한다 */
+    .sale { background:linear-gradient(#f6ad55, #c9507a) text, linear-gradient(120deg, #142a46, #244878); color:transparent; font-size:52px; font-weight:700; line-height:60px; }
+    .sale.big { background:linear-gradient(#90dbc7, #63b3ed) text, linear-gradient(120deg, #244878, #142a46); }
+    .meter { margin:0; font-size:32px; line-height:40px; background:linear-gradient(90deg, #2f855a, #f6ad55 60%, #c9507a); background-clip:text; -webkit-text-fill-color:transparent; }
+    .meter.low { background-image:linear-gradient(90deg, #c9507a, #cbd5e0); }
+    p { margin:0; }
+    .now { background-color:#c9507a; background-clip:text; color:transparent; font-weight:700; text-decoration:underline; }
+    .now.done { background-color:#a0aec0; }
+    ol { margin:8px 0 0; padding:0 0 0 24px; }
+    /* 번호까지 함께 물들인다. 글자의 색을 정한 항목은 그 색으로 보인다 */
+    ol.steps { background:linear-gradient(#244878, #c9507a); background-clip:text; color:transparent; }
+    .picked { color:#2f855a; }
+    main { padding:4px 16px; text-align:center; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <h1><span class="shine" id="title">여름 원두 축제, 지금 시작해요</span></h1>
+  <article class="sale" id="sale">30%</article>
+  <article>
+    <p class="meter" id="meter">■■■■■</p>
+    <p>할인은 <b class="now" id="now">오늘 밤까지</b>예요.</p>
+    <ol class="steps" id="steps"><li>원두를 담아요</li><li id="second">쿠폰을 골라요</li><li>받을 날을 정해요</li></ol>
+  </article>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

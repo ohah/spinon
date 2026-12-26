@@ -43,27 +43,30 @@ impl RuntimeRenderSnapshot {
             border: item.border(),
             radii: item.corner_radii(),
             frame_radii: item.corner_radii(),
+            owner: item.node_id(),
             is_inline: false,
         };
         let place = self.box_place(item.node_id());
         if let Some(map) = place.map() {
             let mask = place.screen_mask(item.clip_css_px(), item.rounded_clip(), scale);
-            return background.mapped_paints(map, &mask, self.page_px(scale), scale);
+            let paints = background.mapped_paints(map, &mask, self.page_px(scale), scale);
+            return self.with_ink_masks(paints, place, [0; 2], scale);
         }
         let mask = place.rounded_mask(item.rounded_clip(), scale);
-        background.paints_inside(&mask, bounds, self.page_px(scale), scale)
+        let paints = background.paints_inside(&mask, bounds, self.page_px(scale), scale);
+        self.with_ink_masks(paints, place, [0; 2], scale)
     }
 
-    /// 문단의 글자 사이에 놓은 그러데이션에서 보이는 자리와 덮인 비율입니다. 자리는 문서의 픽셀로 잽니다.
-    /// `origin`은 문단의 원점이 놓인 픽셀이고 `bounds`는 조상과 화면이 자른 범위입니다.
-    pub fn text_background_rects(
+    /// 문단의 글자 사이에 놓은 그러데이션에서 보이는 부분입니다. 칠할 자리는 문서의 픽셀로, 층은 `origin`에서 잽니다.
+    /// `origin`은 문단의 원점이 놓인 픽셀이고 `bounds`는 조상과 화면이 자른 범위입니다. 보이지 않으면 없습니다.
+    pub fn text_background_paint(
         &self,
         text: &RuntimeRenderText,
         background: &RuntimeTextBackground,
         origin: [i32; 2],
         bounds: [i32; 4],
         scale: [f64; 2],
-    ) -> Vec<RuntimeMaskedRect> {
+    ) -> Option<RuntimeBackgroundPaint> {
         let place = self.text_place(text.node_id());
         let mask = place.rounded_mask(text.rounded_clip(), scale);
         let [across, down] = origin;
@@ -74,9 +77,13 @@ impl RuntimeRenderSnapshot {
                 ..*rect
             }
         });
-        rects
-            .flat_map(|rect| mask.split_covered(rect, bounds))
-            .collect()
+        let paint = RuntimeBackgroundPaint {
+            rects: rects
+                .flat_map(|rect| mask.split_covered(rect, bounds))
+                .collect(),
+            fills: background.paint.fills.clone(),
+        };
+        self.with_ink_masks(vec![paint], place, origin, scale).pop()
     }
 
     /// 스크롤해서 볼 수 있는 부분까지 담은 문서의 너비와 높이입니다. 화면보다 작지 않습니다.

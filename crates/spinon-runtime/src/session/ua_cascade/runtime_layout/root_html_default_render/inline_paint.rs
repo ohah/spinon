@@ -108,6 +108,9 @@ pub(super) enum Fill {
     Gradient(RuntimeBackgroundPaint),
 }
 
+/// 글자에 그은 선이 드러내는 배경의 주인과 픽셀을 덮은 비율입니다.
+pub(super) type LineInk = (Vec<NodeId>, u8);
+
 /// 글자 사이에 그리는 사각형입니다. `place`와 `layer`의 순서로 그립니다.
 pub(super) struct PlacedRect {
     pub(super) place: GlyphPlace,
@@ -115,15 +118,24 @@ pub(super) struct PlacedRect {
     pub(super) fill: Fill,
     /// 이 사각형보다 먼저 그리는 글 사이의 상자의 개수
     pub(super) part: usize,
+    /// 글자에 그은 선이 아니면 비어 있습니다.
+    pub(super) ink: LineInk,
+    /// 글자에 그은 선의 왼쪽 끝과 오른쪽 끝이 획을 피해 끊겼으면, 픽셀에 맞추기 전의 끝(CSS px)
+    pub(super) cuts: [Option<f32>; 2],
 }
 
-/// 사각형을 그리는 순서로 놓습니다. `places`는 화면에 그리는 글자의 자리입니다.
+/// 사각형과 그것이 드러내는 배경의 주인, 그러데이션을 그리는 순서로 놓습니다. `places`는 화면에 그리는 글자의
+/// 자리입니다.
 pub(super) fn in_paint_order(
     mut rects: Vec<PlacedRect>,
     places: &[GlyphPlace],
-) -> (Vec<RuntimeTextRect>, Vec<RuntimeTextBackground>) {
+) -> (
+    Vec<RuntimeTextRect>,
+    Vec<LineInk>,
+    Vec<RuntimeTextBackground>,
+) {
     rects.sort_by_key(|item| (item.place, item.layer));
-    let (mut colors, mut gradients) = (Vec::new(), Vec::new());
+    let (mut colors, mut inks, mut gradients) = (Vec::new(), Vec::new(), Vec::new());
     for item in rects {
         let is_above = item.layer == Layer::LineAboveText;
         let before_glyph =
@@ -131,6 +143,7 @@ pub(super) fn in_paint_order(
         match item.fill {
             Fill::Color(rect, color) => {
                 colors.push(RuntimeTextRect::new(rect, color, before_glyph));
+                inks.push(item.ink);
             }
             Fill::Gradient(paint) => gradients.push(RuntimeTextBackground {
                 paint,
@@ -139,7 +152,7 @@ pub(super) fn in_paint_order(
             }),
         }
     }
-    (colors, gradients)
+    (colors, inks, gradients)
 }
 
 /// 줄마다 나뉜 조각을 한 줄로 이어 붙였을 때, 조각마다 앞에 놓인 너비와 전체의 너비를 구합니다.
@@ -215,6 +228,8 @@ pub(super) fn box_rects(
             layer: Layer::InlineBox,
             fill,
             part: fragment.placed_boxes_before,
+            ink: Default::default(),
+            cuts: [None; 2],
         }));
     }
     Ok(rects)
@@ -290,6 +305,7 @@ fn fills(
         border,
         radii,
         frame_radii: radii_in([total, height]).unwrap_or_default(),
+        owner: fragment.node,
         is_inline: true,
     };
     let mut gradients = place.paints(scales);

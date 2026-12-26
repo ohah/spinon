@@ -72,6 +72,7 @@ fn area(area: ComputedBackgroundBox) -> RuntimeBackgroundBox {
         ComputedBackgroundBox::Border => RuntimeBackgroundBox::Border,
         ComputedBackgroundBox::Padding => RuntimeBackgroundBox::Padding,
         ComputedBackgroundBox::Content => RuntimeBackgroundBox::Content,
+        ComputedBackgroundBox::Text => RuntimeBackgroundBox::Text,
     }
 }
 

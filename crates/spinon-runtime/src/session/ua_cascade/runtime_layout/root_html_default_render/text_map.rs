@@ -1,7 +1,7 @@
 use spinon_layout::TextLayoutSnapshot;
 use spinon_render::{
     CssRect, RuntimeBorder, RuntimeCornerRadii, RuntimePixelMap, RuntimePixelRect,
-    RuntimeScreenMask, RuntimeSrgbColor,
+    RuntimeScreenMask, RuntimeSrgbColor, snap_to_pixel,
 };
 
 /// 변환한 상자 안에 있는 글을 옮기는 방법입니다.
@@ -40,16 +40,37 @@ impl TextMap {
         scale
     }
 
-    /// 글과 함께 그리는 선을 옮겨서 칠할 조각입니다. 자리는 문단의 원점에서 잽니다.
+    /// 글과 함께 그리는 선을 옮겨서 칠할 조각과, 조각이 픽셀을 덮은 비율입니다. 자리는 문단의 원점에서 잽니다.
     pub(super) fn line_pieces(
         &self,
         rect: CssRect,
         color: RuntimeSrgbColor,
-    ) -> Vec<(CssRect, RuntimeSrgbColor)> {
+        cuts: [Option<f32>; 2],
+    ) -> Vec<(CssRect, RuntimeSrgbColor, u8)> {
         let [left, top, right, bottom] = rect.edges_px([f64::from(self.scale); 2]);
         let [across, down] = self.origin;
         let edges = [left + across, top + down, right + across, bottom + down];
-        self.relative(self.map.pieces(edges, color))
+        let with_alpha = |alpha| {
+            let faded = RuntimeSrgbColor::new(color.red(), color.green(), color.blue(), alpha);
+            faded.unwrap_or(color)
+        };
+        // 투명한 선도 배경은 드러내므로 덮인 비율을 불투명한 색으로 구한다.
+        let mut edges = self.map.edges(edges);
+        for (side, cut) in [0, 2].into_iter().zip(cuts) {
+            // Chrome은 획을 피한 자리를 옮긴 다음에 픽셀에 맞춘다.
+            if let Some(cut) = cut {
+                let exact = f64::from(cut) * f64::from(self.scale) + across;
+                edges[side] = f64::from(snap_to_pixel(self.map.point([exact, 0.0])[0]));
+            }
+        }
+        let pieces = RuntimeScreenMask::default().fill(edges, with_alpha(1.0));
+        let pieces = self.relative(pieces).into_iter();
+        let pieces = pieces.map(|(area, solid)| {
+            let covered = solid.alpha();
+            let color = with_alpha(color.alpha() * covered);
+            (area, color, (covered * 255.0).round() as u8)
+        });
+        pieces.collect()
     }
 
     /// 인라인 요소의 배경색과 테두리를 옮겨서 칠할 조각입니다. `outer`는 문단의 원점에서 잰 픽셀입니다.

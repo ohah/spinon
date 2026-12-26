@@ -21,10 +21,10 @@ fn drawn_webkit_properties_are_reported_where_they_are_written() {
         [(0, 13, message("-webkit-text-stroke"))]
     );
     // 겹친 규칙과 조건 안에서도 찾는다. 이름의 대소문자는 구별하지 않는다.
-    let sheet = "p { color: red }\n@media (width > 1px) {\n  p { b { -WEBKIT-Text-Fill-Color: red !important } } }";
+    let sheet = "p { color: red }\n@media (width > 1px) {\n  p { b { -WEBKIT-Text-Emphasis: dot !important } } }";
     assert_eq!(
         found(sheet, true),
-        [(2, 11, message("-webkit-text-fill-color"))]
+        [(2, 11, message("-webkit-text-emphasis"))]
     );
 }
 
@@ -33,7 +33,9 @@ fn values_that_change_nothing_are_not_reported() {
     for source in [
         "-webkit-text-stroke: 0",
         "-webkit-text-stroke:0px!important",
-        "-webkit-text-fill-color: currentColor",
+        "-webkit-text-emphasis: none",
+        // 글자를 칠하는 색은 그릴 수 있다.
+        "-webkit-text-fill-color: red",
         "-webkit-box-decoration-break: slice",
         "-webkit-line-break: initial",
         // 글자 외곽선의 색은 너비가 없으면 보이지 않는다.
@@ -48,6 +50,14 @@ fn values_that_change_nothing_are_not_reported() {
         "/* -webkit-text-stroke: 1px */ color: red",
     ] {
         assert_eq!(found(source, false), [], "{source}");
+    }
+    // 변수로 정한 자르는 방법은 `text`일 수 있다.
+    for (source, count) in [
+        ("background-clip: var(--clip)", 1),
+        ("-webkit-background-clip: var(--clip, text)", 1),
+        ("background-clip: text; background: var(--card)", 0),
+    ] {
+        assert_eq!(found(source, false).len(), count, "{source}");
     }
     // 요소마다 기본값이 다르면 0도 화면을 바꾼다.
     assert_eq!(found("-webkit-margin-before: 0", false).len(), 1);

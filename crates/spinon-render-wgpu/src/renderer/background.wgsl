@@ -34,7 +34,9 @@ fn vs_background(
     return output;
 }
 
-const FILL_VALUES: u32 = 6u;
+const FILL_VALUES: u32 = 7u;
+// 값 하나에 담은 픽셀의 수. 성분마다 세 픽셀의 비율을 256진수로 담는다.
+const INK_PIXELS: u32 = 12u;
 const TURN: f32 = 6.2831853;
 // 경계에 정확히 놓인 점이 계산의 오차로 다른 쪽에 놓이지 않게 하는 차이
 const TIE: f32 = 0.00001;
@@ -137,10 +139,27 @@ fn corner_coverage(across: f32, down: f32) -> f32 {
     return max(min(across, down) - cut, 0.0);
 }
 
+// 층을 오려 낸 글이 픽셀을 덮은 비율. 너비가 0이면 오려 내지 않는다.
+fn ink_coverage(first: u32, pixel: vec2<f32>) -> f32 {
+    let mask = value_at(first + 6u);
+    if mask.w < 0.5 {
+        return 1.0;
+    }
+    let size = vec2<f32>(mask.w, value_at(first + 5u).z);
+    let at = pixel - mask.xy;
+    if any(at < vec2<f32>(0.0)) || any(at >= size) {
+        return 0.0;
+    }
+    let index = u32(at.y) * u32(mask.w) + u32(at.x);
+    let part = index % INK_PIXELS;
+    let packed = u32(value_at(u32(mask.z) + index / INK_PIXELS)[part / 3u]);
+    return f32((packed >> (8u * (part % 3u))) & 255u) / 255.0;
+}
+
 fn fill_color(first: u32, pixel: vec2<f32>) -> vec4<f32> {
     let area = value_at(first);
     let shown = clamp(min(pixel + 1.0, area.zw) - max(pixel, area.xy), vec2<f32>(0.0), vec2<f32>(1.0));
-    let covered = shown.x * shown.y;
+    let covered = shown.x * shown.y * ink_coverage(first, pixel);
     if covered <= 0.0 {
         return vec4<f32>(0.0);
     }

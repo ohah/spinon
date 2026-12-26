@@ -1,22 +1,23 @@
-//! `display:-webkit-box`에서 `-webkit-line-clamp`로 보일 줄의 수를 읽습니다.
+//! `display:-webkit-box`에서 `-webkit-line-clamp`로 보일 줄의 수와, 글자를 칠할 색을 읽습니다.
 
 use std::num::NonZeroU32;
 
 use cssparser::{Parser, Token};
 use style::{
     Atom,
+    color::AbsoluteColor,
     context::QuirksMode,
     custom_properties::Name,
     parser::{Parse, ParserContext},
     properties::ComputedValues,
     stylesheets::{Origin, UrlExtraData},
     stylist::Stylist,
-    values::specified::Integer,
+    values::specified::{Color, Integer},
 };
 use style_traits::ParsingMode;
 use url::Url;
 
-use crate::webkit_box_css::{ALIGN, DISPLAY, LINES, ORIENT, PACK, SKIP_INK};
+use crate::webkit_box_css::{ALIGN, DISPLAY, FILL, LINES, ORIENT, PACK, SKIP_INK};
 
 pub(super) enum WebkitBox {
     /// 줄 수를 정한 상자. Chrome은 `flow-root`로 배치한다.
@@ -69,6 +70,21 @@ pub(super) fn crosses_ink(computed: &ComputedValues) -> bool {
     custom_value(computed, SKIP_INK).is_some_and(|value| value.eq_ignore_ascii_case("none"))
 }
 
+/// `-webkit-text-fill-color`로 정한 글자의 색입니다. `currentcolor`이면 글자색을 그대로 쓰므로 없습니다. 읽지 못하면 값을
+/// 돌려줍니다.
+pub(super) fn text_fill(computed: &ComputedValues) -> Result<Option<AbsoluteColor>, String> {
+    let Some(value) = custom_value(computed, FILL) else {
+        return Ok(None);
+    };
+    let color = with_context(|context| {
+        let mut input = Parser::new(&value);
+        let color = input.parse_entirely(|input| Color::parse(context, input));
+        color.ok()?.to_computed_color(None).ok()
+    });
+    let color = color.flatten().ok_or(value)?;
+    Ok((!color.is_currentcolor()).then(|| computed.resolve_color(&color)))
+}
+
 fn custom_value(computed: &ComputedValues, name: &str) -> Option<String> {
     let name = Name::from(Atom::from(name.strip_prefix("--")?));
     let value = computed.custom_properties().get_for_cssom(&name)?;
@@ -77,6 +93,19 @@ fn custom_value(computed: &ComputedValues, name: &str) -> Option<String> {
 
 /// 계산식의 결과는 반올림하고, 1보다 작으면 1로 봅니다. 그냥 쓴 수는 1보다 작으면 효과가 없습니다.
 fn line_count(value: &str) -> Option<NonZeroU32> {
+    let is_literal = matches!(Parser::new(value).next(), Ok(Token::Number { .. }));
+    let lines = with_context(|context| {
+        let mut input = Parser::new(value);
+        let lines = input.parse_entirely(|input| Integer::parse(context, input));
+        lines.ok()?.resolve()
+    });
+    let lines = lines.flatten()?;
+    let lines = if is_literal { lines } else { lines.max(1) };
+    NonZeroU32::new(u32::try_from(lines).ok()?)
+}
+
+/// 작성자의 스타일에서처럼 값을 읽습니다.
+fn with_context<T>(parse: impl FnOnce(&ParserContext) -> T) -> Option<T> {
     let url = UrlExtraData::from(Url::parse("https://spinon.invalid/").ok()?);
     let context = ParserContext::new(
         Origin::Author,
@@ -89,12 +118,7 @@ fn line_count(value: &str) -> Option<NonZeroU32> {
         None,
         Default::default(),
     );
-    let mut input = Parser::new(value);
-    let is_literal = matches!(Parser::new(value).next(), Ok(Token::Number { .. }));
-    let lines = input.parse_entirely(|input| Integer::parse(&context, input));
-    let lines = lines.ok()?.resolve()?;
-    let lines = if is_literal { lines } else { lines.max(1) };
-    NonZeroU32::new(u32::try_from(lines).ok()?)
+    Some(parse(&context))
 }
 
 #[cfg(test)]

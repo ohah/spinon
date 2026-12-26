@@ -70,7 +70,6 @@ const DRAWN: &[(&str, &[&str])] = &[
     ("text-combine", &["none"]),
     ("text-emphasis", &["none"]),
     ("text-emphasis-style", &["none"]),
-    ("text-fill-color", &["currentcolor"]),
     ("text-orientation", &["mixed", "vertical-right"]),
     ("text-stroke", &["0", "0px"]),
     ("text-stroke-width", &["0", "0px"]),
@@ -94,13 +93,26 @@ pub(crate) fn undrawn_declarations(source: &str, is_stylesheet: bool) -> Vec<Css
             index.ok().map(|index| DRAWN[index].1)
         });
         let is_unused = declaration.selectors.is_some_and(is_only_for_controls);
-        if let Some(plain) = known.filter(|_| !is_unused)
-            && !is_plain(input, plain)
-        {
+        // 변수에 담긴 `text`는 스타일 엔진이 아는 이름으로 바꾸지 못한다.
+        let is_clip = matches!(name.as_str(), "background-clip" | "-webkit-background-clip");
+        let is_undrawn = match known {
+            Some(plain) => !is_unused && !is_plain(input, plain),
+            None => is_clip && has_variable(input),
+        };
+        if is_undrawn {
             found.push(diagnostic(&name, declaration.start));
         }
     });
     found
+}
+
+fn has_variable(input: &mut Parser<'_>) -> bool {
+    while let Ok(token) = input.next() {
+        if matches!(token, Token::Function(name) if name.eq_ignore_ascii_case("var")) {
+            return true;
+        }
+    }
+    false
 }
 
 /// 화면이 달라지지 않는 값인지 여부입니다.

@@ -8,8 +8,8 @@ use spinon_layout::{
     TextSourceRange,
 };
 use spinon_render::{
-    CssClip, CssRect, RuntimeGlyphBitmap, RuntimeRenderSnapshot, RuntimeRenderText,
-    RuntimeSrgbColor, RuntimeSubpixel, snap_text_origin,
+    CssClip, CssRect, RuntimeGlyphBitmap, RuntimePixelMap, RuntimeRenderSnapshot,
+    RuntimeRenderText, RuntimeSrgbColor, RuntimeSubpixel, snap_text_origin,
 };
 use spinon_style::{ComputedCornerRadii, ComputedCssVerticalAlign, ComputedStyleSnapshot};
 use spinon_style_to_render::InlineLayers;
@@ -19,6 +19,8 @@ use super::{
     root_html_contents::{self, TextPart},
 };
 
+#[path = "root_html_default_render/clip_text.rs"]
+mod clip_text;
 #[path = "root_html_default_render/counters.rs"]
 mod counters;
 #[path = "root_html_default_render/decorations.rs"]
@@ -81,6 +83,8 @@ pub(super) struct Input {
     isolated: BTreeSet<NodeId>,
     /// 밑줄이 획을 피하지 않는 글을 가진 요소
     crossed: BTreeSet<NodeId>,
+    /// 배경을 글자로 오려 내는 요소
+    clip_text: clip_text::ClipText,
     /// 줄에서 자신의 상자를 만드는 인라인 요소. 글자를 세로로 픽셀에 맞추는 기준이 된다.
     boxed_inlines: BTreeSet<NodeId>,
     /// 아우트라인을 그릴 인라인 요소
@@ -217,10 +221,12 @@ pub(super) fn prepare(
     let mut inline_layers = BTreeSet::new();
     let mut contexts = BTreeSet::new();
     let mut corner_radii = BTreeMap::new();
+    let mut clip_text = clip_text::ClipText::default();
     for style in styles.elements.iter() {
         if !visible_elements.contains(&style.node_id) {
             continue;
         }
+        clip_text.add(style);
         let display = property(style, "display")?;
         let color = runtime_text_color(style)?;
         let is_visible = property(style, "visibility")? == "visible";
@@ -354,6 +360,7 @@ pub(super) fn prepare(
         decorations,
         isolated,
         crossed,
+        clip_text,
         boxed_inlines,
         outlined_inlines,
         contexts,
@@ -628,6 +635,11 @@ pub(super) fn attach(
             colors,
             places,
         } = render_glyphs(source, &raster_input, &raster, &style_colors)?;
+        let outer = input
+            .clip_text
+            .around(snapshot, &input.node_handles, element)?;
+        let ink_of =
+            |layout: &TextLayoutSnapshot, place| input.clip_text.of_glyph(&outer, layout, place);
         let mut rects = inline_paint::box_rects(
             &raster_input.inline_boxes,
             &input.inline_paints,
@@ -647,7 +659,15 @@ pub(super) fn attach(
             let lines = decoration_rects(
                 engine, &paragraph, element, &shifts, offsets, &blocks, input,
             )?;
+            // 선의 양 끝은 픽셀 사이에 놓일 수 있다. 옮기지 않은 글에서도 걸친 만큼 옅게 칠한다.
+            let still = TextMap::new(
+                RuntimePixelMap::default(),
+                paragraph.origin,
+                input.device_scale_factor,
+            );
+            let lines_map = map.as_ref().unwrap_or(&still);
             for line in lines {
+                let ink = ink_of(&raster_input, line.place);
                 let (run, glyph) = line.place;
                 let sources = &raster_input.runs[run].glyphs[glyph].sources;
                 if layers.around(&sources[0].inline_ancestors) != layer {
@@ -656,16 +676,17 @@ pub(super) fn attach(
                 if glyph_color(source, sources, &style_colors)?.is_none() {
                     continue;
                 }
-                match (&map, line.fill) {
-                    (Some(map), Fill::Color(area, color)) => {
-                        let pieces = map.line_pieces(area, color).into_iter();
-                        rects.extend(pieces.map(|(area, color)| inline_paint::PlacedRect {
-                            fill: Fill::Color(area, color),
-                            ..line
-                        }));
-                    }
-                    (_, fill) => rects.push(inline_paint::PlacedRect { fill, ..line }),
-                }
+                let Fill::Color(area, color) = line.fill else {
+                    continue;
+                };
+                let pieces = lines_map.line_pieces(area, color, line.cuts).into_iter();
+                rects.extend(
+                    pieces.map(|(area, color, covered)| inline_paint::PlacedRect {
+                        fill: Fill::Color(area, color),
+                        ink: (ink.clone(), covered),
+                        ..line
+                    }),
+                );
             }
         }
         if stuck.is_zero() {
@@ -689,7 +710,9 @@ pub(super) fn attach(
             let here = here.filter_map(|item| item.take_if(|(_, place)| is_here(*place)));
             let ((glyphs, colors), places): ((Vec<_>, Vec<_>), Vec<_>) = here.unzip();
             let rects = rects.extract_if(.., |rect| rect.part == part).collect();
-            let (rects, backgrounds) = inline_paint::in_paint_order(rects, &places);
+            let (rects, rect_inks, backgrounds) = inline_paint::in_paint_order(rects, &places);
+            let glyph_inks = places.iter().map(|place| ink_of(&raster_input, *place));
+            let inks = clip_text::inks(glyph_inks, rect_inks);
             let (areas, blanks) = areas.of(part);
             // 숨긴 문단에는 다시 보이게 한 글자와 상자만 남는다.
             let first_color = colors
@@ -722,6 +745,7 @@ pub(super) fn attach(
                 glyphs,
             )
             .and_then(|text| text.with_rects(rects)?.with_backgrounds(backgrounds))
+            .map(|text| text.with_inks(inks))
             .map(|text| text.with_rounded_clip(clips.rounded_contents(element)))
             .map_err(|error| {
                 layout_failure(
@@ -860,6 +884,8 @@ fn decoration_rects(
         .map(|item| {
             let rect = item.rect;
             Ok(inline_paint::PlacedRect {
+                ink: Default::default(),
+                cuts: item.cuts,
                 place: item.glyph,
                 layer: if item.is_above_text {
                     inline_paint::Layer::LineAboveText

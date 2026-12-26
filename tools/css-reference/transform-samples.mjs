@@ -39,6 +39,8 @@ const cases = [
   // 글과 밑줄, 인라인 요소, 목록, 이미지
   ...['translate(.4px,.3px)', 'scale(1.23)', 'scale(.83)'].flatMap(value => ['<u>XX</u> X', 'X<span style="background:#f6ad55;padding:0 3px">X</span>', 'X<i style="display:inline-block;background:#f6ad55">X</i>', '<img src="' + image + '" width="14" height="10"> X', 'XXXX XXXX X'].map(inner => card('transform:' + value, inner))),
   ...['scale(1.13)', 'translate(3.5px,1px)'].map(value => '<ul style="margin:0;transform:' + value + '"><li>X</li><li>XX</li></ul>'), '<ol style="margin:0;transform:scale(1.13)"><li>X</li><li>XX</li></ol>',
+  // 밑줄의 양 끝과 획을 피한 자리
+  ...['translate(.4px)', 'translate(.6px)', 'scale(1.23)'].map(value => card('width:90px;text-decoration:underline;transform:' + value, '&nbsp;X&nbsp;')),
   card('transform:scale(.73);overflow:hidden;white-space:nowrap;text-overflow:ellipsis', 'XXXXXXXXX'),
   // 줄 안의 요소에는 적용하지 않고 글 사이의 상자에는 적용한다
   '<p>X<span style="transform:scale(.83);background:#e2e8f0">X</span>X</p>', ...['translateY(-3.3px)', 'scale(.83)', 'translate(50%)'].map(value => '<p>X<i style="display:inline-block;background:#f6ad55;transform:' + value + '">X</i>X</p>'), '<p>X <img style="transform:scale(1.53)" src="' + image + '" width="14" height="10"> X</p>',
@@ -55,7 +57,7 @@ const cases = [
 ];
 
 /** 옮기고 키운 상자와 글을 섞은 문서를 무작위로 만든다. */
-export function transformPages({ count = 296, seed = 20300110 } = {}) {
+export function transformPages({ count = 299, seed = 20300110 } = {}) {
   const next = generator(seed);
   const pick = values => values[Math.floor(next() * values.length)];
   const some = (chance, values) => next() < chance ? pick(values) : '';
