@@ -185,6 +185,27 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_scroll_target_at(
 }
 
 #[unsafe(no_mangle)]
+/// 화면의 점(기기의 픽셀)에 마우스 포인터가 있을 때의 모양을 `cursor`에 적습니다. 값은 `SpinonCursor`입니다. 장면이
+/// 없으면 `SPINON_CURSOR_AUTO`입니다.
+///
+/// # Safety
+/// `host`는 live GPU host이고 `cursor`는 쓸 수 있는 정수를 가리켜야 합니다. draw가 장면을 잠그므로 draw와 같은 render
+/// queue에서 호출합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_cursor_at(
+    host: *mut SpinonRuntimeGpuHost,
+    x_px: f32,
+    y_px: f32,
+    cursor: *mut u32,
+) -> i32 {
+    let Some(host) = raw_host(host).filter(|_| !cursor.is_null()) else {
+        return ERR_ARGUMENT;
+    };
+    let found = host.presentation.cursor_at([x_px, y_px]);
+    unsafe { cursor.write(found.index()) };
+    0
+}
+
+#[unsafe(no_mangle)]
 /// 문서나 스크롤 상자를 기기의 픽셀만큼 스크롤하고 옮긴 뒤의 자리와 끝을 `scroll`에 적습니다. `target`이 0이면
 /// 문서입니다. 다시 배치하지 않으며, 바뀐 자리는 다음 draw에 나타납니다. 이동량이 0이면 현재 자리만 읽습니다. 상자가
 /// 문서에서 없어졌으면 문서의 자리를 적습니다.

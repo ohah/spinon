@@ -39,6 +39,31 @@ pub(super) fn text(
     Ok(Some(text))
 }
 
+/// 너비가 없는 글자만 담아 띄운 상자인지 여부입니다. sanitize.css는 화면을 읽어 주는 프로그램에 목록임을 알리려고
+/// `content:"\200B"; float:left`를 씁니다. 자리도 그림도 없으므로 만들지 않아도 화면이 같습니다.
+pub(super) fn is_invisible_float(computed: &ComputedValues, text: &str) -> bool {
+    const PLAIN: [(LonghandId, &str); 12] = [
+        (LonghandId::Width, "auto"),
+        (LonghandId::Height, "auto"),
+        (LonghandId::MarginLeft, "0px"),
+        (LonghandId::MarginRight, "0px"),
+        (LonghandId::PaddingTop, "0px"),
+        (LonghandId::PaddingRight, "0px"),
+        (LonghandId::PaddingBottom, "0px"),
+        (LonghandId::PaddingLeft, "0px"),
+        (LonghandId::BorderTopStyle, "none"),
+        (LonghandId::BorderRightStyle, "none"),
+        (LonghandId::BorderBottomStyle, "none"),
+        (LonghandId::BorderLeftStyle, "none"),
+    ];
+    let is_plain = |(id, value): (LonghandId, &str)| {
+        computed.computed_value_to_string(PropertyDeclarationId::Longhand(id)) == value
+    };
+    computed.get_box().clone_float().is_floating()
+        && text.chars().all(|character| character == '\u{200b}')
+        && PLAIN.into_iter().all(is_plain)
+}
+
 /// flex나 grid 상자에서 `text`를 감쌀 익명 블록의 스타일입니다. 보통 글처럼 배치해도 되면 `None`입니다.
 pub(super) fn item_style(
     stylist: &Stylist,

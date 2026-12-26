@@ -25,13 +25,17 @@ mod computed_list_item;
 mod computed_object_position;
 mod computed_outline;
 mod container_relative_units;
+mod control_parts_css;
 mod css_declarations;
 mod font_relative_units;
+mod media_css;
 mod opaque_css_srgb;
 mod prefixed_css;
 mod s04_color_syntax;
 mod stylesheet_registry;
 mod stylo_dom;
+mod supports_css;
+mod unread_css;
 mod wcag_contrast;
 mod webkit_box_css;
 

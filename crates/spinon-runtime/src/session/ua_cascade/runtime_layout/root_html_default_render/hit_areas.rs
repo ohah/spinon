@@ -15,8 +15,8 @@ use super::{
 pub(super) struct HitAreas {
     /// 글자가 없는 줄의 빈 곳
     blanks: Vec<(usize, RuntimeBlankArea)>,
-    /// 글자와 인라인 요소
-    areas: Vec<(usize, CssRect)>,
+    /// 글자와 인라인 요소의 상자. 위에 있는 것을 뒤에 놓는다.
+    areas: Vec<(usize, (CssRect, NodeId))>,
 }
 
 impl HitAreas {
@@ -26,7 +26,7 @@ impl HitAreas {
     }
 
     /// 상자를 `part`개 지난 뒤의 영역입니다.
-    pub(super) fn of(&self, part: usize) -> (Vec<CssRect>, Vec<RuntimeBlankArea>) {
+    pub(super) fn of(&self, part: usize) -> (Vec<(CssRect, NodeId)>, Vec<RuntimeBlankArea>) {
         fn here<T: Copy>(areas: &[(usize, T)], part: usize) -> Vec<T> {
             let areas = areas.iter().filter(|(index, _)| *index == part);
             areas.map(|(_, area)| *area).collect()
@@ -56,9 +56,11 @@ fn corner_radii(
 
 /// 줄마다 글이 놓인 너비와 줄 높이만큼의 빈 곳과, 글꼴의 ascent와 descent가 차지하는 구간의 영역을 만듭니다.
 /// Chrome처럼 줄 끝에서 접힌 공백은 제외합니다. 인라인 요소의 상자는 안쪽 여백과 테두리까지 입력을
-/// 받습니다. 숨긴 글자와 요소는 입력을 받지 않습니다. `hidden`은 줄임표 뒤에 숨긴 글자입니다.
+/// 받습니다. 숨긴 글자와 요소는 입력을 받지 않습니다. `hidden`은 줄임표 뒤에 숨긴 글자이고, `element_of_owner`는
+/// 인라인 요소 밖에 있는 글이 가리키는 요소입니다.
 pub(super) fn hit_areas(
     owner: NodeId,
+    element_of_owner: NodeId,
     layout: &TextLayoutSnapshot,
     paragraph: &Paragraph<'_>,
     hidden: &BTreeSet<GlyphPlace>,
@@ -91,6 +93,7 @@ pub(super) fn hit_areas(
             blanks.push((part, area));
         }
     }
+    // 먼저 그리는 것부터 차례를 붙인다. 상자의 차례는 자기 위에 처음 그리는 글자와 같다.
     let mut areas = Vec::new();
     for (index, run) in layout.runs.iter().enumerate() {
         let part = part_of(layout, (index, 0));
@@ -106,23 +109,27 @@ pub(super) fn hit_areas(
         };
         let (ascent, descent) = (run.font_metrics.ascent, run.font_metrics.descent);
         let (ascent, descent) = (in_pixels(ascent), in_pixels(descent));
-        let mut is_visible = Vec::with_capacity(run.glyphs.len());
+        // 입력을 받는 글자가 가리키는 가장 안쪽 요소
+        let mut targets = Vec::with_capacity(run.glyphs.len());
         for (number, glyph) in run.glyphs.iter().enumerate() {
             let color = glyph_color(owner, &glyph.sources, style_colors)?;
             let is_hidden = hidden.contains(&(index, number));
-            is_visible.push(color.is_some() && !is_hidden && is_placed(number));
+            let is_shown = color.is_some() && !is_hidden && is_placed(number);
+            let source = glyph.sources.first();
+            let element = source.and_then(|source| source.inline_ancestors.last());
+            targets.push(is_shown.then(|| element.copied().unwrap_or(element_of_owner)));
         }
-        let glyphs: Vec<_> = run.glyphs.iter().zip(is_visible).collect();
-        for group in glyphs
-            .chunk_by(|a, b| a.1 == b.1)
-            .filter(|group| group[0].1)
-        {
-            let left = group.iter().map(|(glyph, _)| glyph.x);
-            let right = group.iter().map(|(glyph, _)| glyph.x + glyph.advance);
+        let glyphs: Vec<_> = run.glyphs.iter().zip(targets).enumerate().collect();
+        for group in glyphs.chunk_by(|(_, a), (_, b)| a.1 == b.1) {
+            let (first, (_, Some(element))) = group[0] else {
+                continue;
+            };
+            let left = group.iter().map(|(_, (glyph, _))| glyph.x);
+            let right = group.iter().map(|(_, (glyph, _))| glyph.x + glyph.advance);
             let left = left.fold(f32::INFINITY, f32::min);
             let right = right.fold(f32::NEG_INFINITY, f32::max);
             let area = CssRect::new(left, run.baseline - ascent, right - left, ascent + descent);
-            areas.extend(area.map(|area| (part, area)));
+            areas.extend(area.map(|area| ((index, first), part, (area, element))));
         }
     }
     let boxes = layout.inline_boxes.iter();
@@ -135,7 +142,14 @@ pub(super) fn hit_areas(
             rect.width,
             rect.height,
         );
-        Some((item.placed_boxes_before, area.ok()?))
+        let area = (area.ok()?, item.node);
+        Some((item.first_glyph, item.placed_boxes_before, area))
     }));
-    Ok(HitAreas { blanks, areas })
+    // 차례가 같으면 글자와 바깥 상자, 안쪽 상자의 차례로 둔다. 글자의 요소는 가장 안쪽 상자의 요소와 같다.
+    areas.sort_by_key(|(place, ..)| *place);
+    let areas = areas.into_iter().map(|(_, part, area)| (part, area));
+    Ok(HitAreas {
+        blanks,
+        areas: areas.collect(),
+    })
 }

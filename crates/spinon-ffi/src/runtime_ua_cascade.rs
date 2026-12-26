@@ -97,6 +97,7 @@ fn media_environment_from_abi(
             fine: all_pointer_flags & 0b010 != 0,
             hover: all_pointer_flags & 0b100 != 0,
         },
+        reduced_motion: false,
     };
     CssViewport {
         media_environment: environment,

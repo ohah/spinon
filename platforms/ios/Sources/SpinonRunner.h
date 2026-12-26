@@ -110,6 +110,8 @@
 + (uint64_t)createRuntimeGpuHostWithC12_4SurfaceReadbackFixture;
 + (uint64_t)createRuntimeGpuHostWithC10_3_5PositionedFlexFixture;
 + (uint64_t)beginRuntimeGpuPresentationUpdate:(uint64_t)handle;
+/// 다음 환경 갱신부터 CSS의 `prefers-reduced-motion`에 쓸 설정입니다.
++ (void)setRuntimeGpuReducedMotion:(uint64_t)handle isReduced:(BOOL)isReduced;
 + (NSString *)setRuntimeGpuEnvironment:(uint64_t)handle width:(float)width
                                 height:(float)height scale:(float)scale dark:(BOOL)dark;
 + (NSString *)evalRuntimeGpuFixture:(uint64_t)handle;

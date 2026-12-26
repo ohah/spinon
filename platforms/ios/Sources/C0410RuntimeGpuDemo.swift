@@ -15786,6 +15786,8 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
     private var c1123GridRuntimeSummaryEmitted = false
     private var displayScale: Float = 1
     private var darkMode = false
+    /// 기기의 "동작 줄이기" 설정. 메인 스레드에서만 읽을 수 있어서 바뀔 때마다 적어 둔다.
+    private var isReducedMotion = false
     private var runtimePresentationLane: C0410LatestTaskLane?
     private var renderDrawLane: C0410LatestTaskLane?
 
@@ -15794,6 +15796,12 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         displayScale = Float(UIScreen.main.scale)
         darkMode = traitCollection.userInterfaceStyle == .dark
         view.backgroundColor = UIColor(red: 0.055, green: 0.075, blue: 0.12, alpha: 1)
+        if defaultRootHtmlApplicationRequested {
+            isReducedMotion = UIAccessibility.isReduceMotionEnabled
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(reduceMotionDidChange),
+                name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
+        }
 
         let title = UILabel()
         title.adjustsFontSizeToFitWidth = c153HostDocumentTextPaintArgumentRequested
@@ -16526,6 +16534,23 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
         } else {
             ensureRenderer(width: Int(size.width), height: Int(size.height))
         }
+    }
+
+    /// 기기의 "동작 줄이기" 설정이 바뀌면 CSS의 `prefers-reduced-motion`을 다시 계산합니다.
+    @objc private func reduceMotionDidChange() {
+        stateLock.lock()
+        isReducedMotion = UIAccessibility.isReduceMotionEnabled
+        stateLock.unlock()
+        refreshEnvironment()
+    }
+
+    /// 기본 문서에만 기기의 "동작 줄이기" 설정을 전합니다.
+    private func applyReducedMotion(_ handle: UInt64) {
+        guard defaultRootHtmlApplicationRequested else { return }
+        stateLock.lock()
+        let isReduced = isReducedMotion
+        stateLock.unlock()
+        SpinonRunner.setRuntimeGpuReducedMotion(handle, isReduced: isReduced)
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -18359,6 +18384,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
                 || c132ScrollFixtureRequested
                 || c133GestureFixtureRequested || imagePaintProbeRequested
                 ? 1 : environmentInputs.scale
+        applyReducedMotion(handle)
         var environment = SpinonRunner.setRuntimeGpuEnvironment(
             handle,
             width: defaultRootHtmlApplicationRequested || rootHtmlBlockPaintProbeRequested
@@ -20018,6 +20044,7 @@ final class C0410RuntimeGpuDemoViewController: UIViewController {
             }
         }
 #endif
+        applyReducedMotion(handle)
         let report = SpinonRunner.setRuntimeGpuEnvironment(
             handle,
             width: defaultRootHtmlApplicationRequested || rootHtmlBlockPaintProbeRequested

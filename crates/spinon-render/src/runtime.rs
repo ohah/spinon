@@ -17,6 +17,7 @@ mod native_button;
 mod outline;
 mod page;
 mod paint;
+mod pointer;
 mod presented_frame_registry;
 mod rounded;
 mod scroll;
@@ -52,6 +53,7 @@ pub use native_button::RuntimeNativeButton;
 pub use outline::RuntimeOutline;
 pub use page::RuntimePage;
 pub use paint::{RuntimePaint, RuntimeSrgbColor};
+pub use pointer::{RuntimeCursor, RuntimePointer};
 pub use presented_frame_registry::{
     RuntimeConfirmedFrame, RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry,
     RuntimeFrameId, RuntimePresentationToken, RuntimeSurfaceGeneration,

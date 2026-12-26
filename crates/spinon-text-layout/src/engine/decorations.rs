@@ -2,7 +2,7 @@
 //!
 //! 선의 두께와 자리는 화면의 픽셀에 맞춥니다. 그래서 글자의 배치와 달리 화면 배율을 함께 받습니다.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use spinon_core::NodeId;
 
@@ -48,6 +48,10 @@ pub struct ParagraphDecorations<'a, C> {
     pub glyph_shifts: &'a [Vec<f32>],
     /// 문단 안의 요소가 줄에서 옮겨 간 거리(CSS px). 바깥 요소가 옮긴 거리도 더한다.
     pub inline_offsets: &'a BTreeMap<NodeId, [f32; 2]>,
+    /// 밑줄과 윗줄이 획을 피하지 않는 글을 가진 문단 안의 요소
+    pub crossed_inlines: &'a BTreeSet<NodeId>,
+    /// 문단에 바로 놓인 글의 획도 피하지 않는지 여부
+    pub is_crossed: bool,
 }
 
 /// 글자에 그은 선의 한 조각입니다.
@@ -273,6 +277,10 @@ impl TextLayoutEngine {
             };
             let ascent = self.font_pixels(input, owners, scale, &mut fonts).ascent;
             let text_top = fraction - ascent;
+            // 선을 그은 요소가 아니라 글을 가진 요소의 값을 따른다.
+            let is_crossed = owners.last().map_or(decorations.is_crossed, |owner| {
+                decorations.crossed_inlines.contains(owner)
+            });
             let ink = skip_ink::GlyphInk::new(layout, item, offset[0], fraction, scale);
             let mut gaps = Vec::new();
             let mut above_text = Vec::new();
@@ -315,7 +323,9 @@ impl TextLayoutEngine {
                 ];
                 for line in below_text.into_iter().flatten() {
                     // 앞의 선이 피한 글자는 뒤의 선도 피한다.
-                    gaps.extend(ink.gaps(line.bounds(), thickness)?);
+                    if !is_crossed {
+                        gaps.extend(ink.gaps(line.bounds(), thickness)?);
+                    }
                     let pieces = span.pieces(&line, &gaps).into_iter();
                     result.extend(pieces.map(|piece| DecorationRect {
                         rect: piece.to_css(scale),

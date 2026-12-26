@@ -16,7 +16,7 @@ use style::{
 use style_traits::ParsingMode;
 use url::Url;
 
-use crate::webkit_box_css::{ALIGN, DISPLAY, LINES, ORIENT, PACK};
+use crate::webkit_box_css::{ALIGN, DISPLAY, LINES, ORIENT, PACK, SKIP_INK};
 
 pub(super) enum WebkitBox {
     /// 줄 수를 정한 상자. Chrome은 `flow-root`로 배치한다.
@@ -62,6 +62,11 @@ pub(super) fn webkit_box(computed: &ComputedValues) -> Option<WebkitBox> {
             WebkitBox::Other
         }
     })
+}
+
+/// 밑줄이 글자의 획을 피하지 않는지 여부입니다. `text-decoration-skip-ink:none`입니다.
+pub(super) fn crosses_ink(computed: &ComputedValues) -> bool {
+    custom_value(computed, SKIP_INK).is_some_and(|value| value.eq_ignore_ascii_case("none"))
 }
 
 fn custom_value(computed: &ComputedValues, name: &str) -> Option<String> {

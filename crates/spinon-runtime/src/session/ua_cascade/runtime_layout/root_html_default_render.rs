@@ -75,6 +75,8 @@ pub(super) struct Input {
     decorations: BTreeMap<NodeId, decorations::Decoration>,
     /// 바깥 요소의 밑줄이 안쪽 글자에 이어지지 않는 상자. 글 사이에 놓였거나 흐름을 벗어났다.
     isolated: BTreeSet<NodeId>,
+    /// 밑줄이 획을 피하지 않는 글을 가진 요소
+    crossed: BTreeSet<NodeId>,
     /// 줄에서 자신의 상자를 만드는 인라인 요소. 글자를 세로로 픽셀에 맞추는 기준이 된다.
     boxed_inlines: BTreeSet<NodeId>,
     /// 아우트라인을 그릴 인라인 요소
@@ -205,6 +207,7 @@ pub(super) fn prepare(
     let mut decorations = BTreeMap::new();
     let mut style_colors = BTreeMap::new();
     let mut isolated = BTreeSet::new();
+    let mut crossed = BTreeSet::new();
     let mut line_endings = BTreeMap::new();
     let mut outlined_inlines = BTreeSet::new();
     let mut inline_layers = BTreeSet::new();
@@ -239,6 +242,9 @@ pub(super) fn prepare(
         }
         if style.layout_position == spinon_style::ComputedCssPosition::Absolute {
             tree::validate_containing_block(snapshot, handle, &style_by_node)?;
+        }
+        if style.crosses_ink {
+            crossed.insert(style.node_id);
         }
         if outlines::is_outlined_inline(style)? {
             outlined_inlines.insert(style.node_id);
@@ -346,6 +352,7 @@ pub(super) fn prepare(
         inline_paints,
         decorations,
         isolated,
+        crossed,
         boxed_inlines,
         outlined_inlines,
         contexts,
@@ -576,6 +583,7 @@ pub(super) fn attach(
         }
         let mut areas = hit_areas::hit_areas(
             source,
+            element,
             &raster_input,
             &paragraph,
             &hidden_glyphs,
@@ -624,7 +632,9 @@ pub(super) fn attach(
                 input.node_handles[&element],
             );
             let offsets = &output.layout.inline_offsets;
-            let lines = decoration_rects(engine, &paragraph, &shifts, offsets, &blocks, input)?;
+            let lines = decoration_rects(
+                engine, &paragraph, element, &shifts, offsets, &blocks, input,
+            )?;
             for line in lines {
                 let (run, glyph) = line.place;
                 let sources = &raster_input.runs[run].glyphs[glyph].sources;
@@ -790,10 +800,11 @@ fn part_of(layout: &TextLayoutSnapshot, place: inline_paint::GlyphPlace) -> usiz
     boxes.partition_point(|item| item.next_glyph <= place)
 }
 
-/// 문단의 글자에 긋는 선을 화면의 픽셀에 맞춰 구합니다.
+/// 문단의 글자에 긋는 선을 화면의 픽셀에 맞춰 구합니다. `element`는 문단에 바로 놓인 글을 가진 요소입니다.
 fn decoration_rects(
     engine: &mut TextLayoutEngine,
     paragraph: &Paragraph<'_>,
+    element: NodeId,
     glyph_shifts: &[Vec<f32>],
     inline_offsets: &BTreeMap<NodeId, [f32; 2]>,
     blocks: &[decorations::Decoration],
@@ -812,6 +823,8 @@ fn decoration_rects(
         inlines: &input.decorations,
         glyph_shifts,
         inline_offsets,
+        crossed_inlines: &input.crossed,
+        is_crossed: input.crossed.contains(&element),
     };
     let text = paragraph.text;
     engine

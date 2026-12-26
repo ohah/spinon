@@ -118,6 +118,10 @@ mod paint_phases;
 mod pixels;
 #[path = "flex_tests/raster.rs"]
 mod raster;
+#[path = "flex_tests/reset_rules.rs"]
+mod reset_rules;
+#[path = "flex_tests/resets.rs"]
+mod resets;
 #[path = "flex_tests/root_aspect_ratio.rs"]
 mod root_aspect_ratio;
 #[path = "flex_tests/root_elements.rs"]

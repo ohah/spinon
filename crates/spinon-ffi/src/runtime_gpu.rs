@@ -11,14 +11,7 @@ use spinon_runtime::{
 use spinon_style::{CssColorScheme, CssMediaEnvironment};
 #[cfg(feature = "c13-3-gesture-fixture-test")]
 use std::sync::Arc;
-#[cfg(any(
-    feature = "c13-2-scroll-fixture-test",
-    feature = "c18-1-image-paint-fixture-test",
-    feature = "c18-2-alpha-image-compositing-fixture-test",
-    feature = "c18-3-object-fit-position-fixture-test",
-    feature = "c18-4-image-fixture-test"
-))]
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
@@ -139,6 +132,8 @@ struct RuntimeGpuHost {
     renderer: Mutex<Option<RuntimeRenderer>>,
     root_html_canvas_color: Mutex<Option<[u8; 4]>>,
     root_html_page_scale: Mutex<Option<RootHtmlPageScaleMapping>>,
+    /// 기기에서 움직임을 줄이도록 설정했는지 여부. 다음 환경 갱신부터 쓴다.
+    reduced_motion: AtomicBool,
     pending_uikit_surface: Mutex<Option<PendingRuntimeSurface>>,
 }
 
@@ -337,6 +332,7 @@ impl RuntimeGpuHost {
             renderer: Mutex::new(None),
             root_html_canvas_color: Mutex::new(None),
             root_html_page_scale: Mutex::new(None),
+            reduced_motion: AtomicBool::new(false),
             pending_uikit_surface: Mutex::new(None),
         }
     }
@@ -726,6 +722,11 @@ impl RuntimeGpuHost {
         ))
     }
 
+    /// 다음 환경 갱신부터 CSS의 `prefers-reduced-motion`에 씁니다.
+    fn set_reduced_motion(&self, is_reduced: bool) {
+        self.reduced_motion.store(is_reduced, Ordering::Release);
+    }
+
     fn set_environment(
         &self,
         width_css_px: f32,
@@ -761,6 +762,7 @@ impl RuntimeGpuHost {
         } else {
             CssColorScheme::Light
         };
+        environment.reduced_motion = self.reduced_motion.load(Ordering::Acquire);
         let root_html_environment_active = self.root_html_default_render
             || {
                 #[cfg(feature = "c04-12-root-html-block-paint-fixture-test")]

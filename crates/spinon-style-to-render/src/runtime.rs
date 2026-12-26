@@ -15,6 +15,7 @@ pub use border::{RootHtmlInlinePaint, root_html_inline_paint, root_html_outline}
 mod flow;
 mod overflow;
 mod paint_steps;
+mod pointer;
 mod scroll_extent;
 mod sticky;
 
@@ -269,7 +270,8 @@ pub fn build_runtime_render_snapshot(
                 scroll_extent::scroll_extents(document, root, &styles_by_node, &output.layout)?;
             let boxes =
                 clips.scroll_boxes(&extents, &styles_by_node, &output.layout, viewport_css_px)?;
-            Some(extents.page.with_scroll_boxes(boxes))
+            let page = extents.page.with_scroll_boxes(boxes);
+            Some(page.with_pointer(pointer::pointer(&styles_by_node)?))
         }
         _ => None,
     };

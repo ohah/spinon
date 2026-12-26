@@ -8,6 +8,7 @@ use cssparser::{
 use crate::{
     css_declarations::{drain, visit_declarations},
     stylesheet_registry::CssParseDiagnostic,
+    unread_css::is_only_for_controls,
 };
 
 /// Chrome 159가 화면에 반영하지만 스타일 엔진이 알리지 않고 버리는 속성과, 있어도 화면이 같은 값입니다.
@@ -86,23 +87,24 @@ const FOREIGN: [&str; 4] = ["-khtml-", "-moz-", "-ms-", "-o-"];
 /// Chrome은 화면에 반영하지만 아직 그리지 못하는 선언입니다.
 pub(crate) fn undrawn_declarations(source: &str, is_stylesheet: bool) -> Vec<CssParseDiagnostic> {
     let mut found = Vec::new();
-    visit_declarations(source, is_stylesheet, &mut |name, input, start| {
-        let name = name.to_ascii_lowercase();
+    visit_declarations(source, is_stylesheet, |declaration, input| {
+        let name = declaration.name.to_ascii_lowercase();
         let known = name.strip_prefix("-webkit-").and_then(|own| {
             let index = DRAWN.binary_search_by_key(&own, |(known, _)| known);
             index.ok().map(|index| DRAWN[index].1)
         });
-        if let Some(plain) = known
+        let is_unused = declaration.selectors.is_some_and(is_only_for_controls);
+        if let Some(plain) = known.filter(|_| !is_unused)
             && !is_plain(input, plain)
         {
-            found.push(diagnostic(&name, start));
+            found.push(diagnostic(&name, declaration.start));
         }
     });
     found
 }
 
 /// 화면이 달라지지 않는 값인지 여부입니다.
-fn is_plain(input: &mut Parser<'_>, plain: &[&str]) -> bool {
+pub(crate) fn is_plain(input: &mut Parser<'_>, plain: &[&str]) -> bool {
     input.skip_whitespace();
     let start = input.position();
     let value = input.parse_until_before(cssparser::Delimiter::Bang, |value| {
@@ -181,8 +183,8 @@ impl<'i> QualifiedRuleParser<'i> for ScrollbarRules {
         drain(input)?;
         let mut is_hidden = is_scrollbar;
         let body = input.slice_from(from);
-        visit_declarations(body, false, &mut |name, input, _| {
-            let values: &[&str] = match name.to_ascii_lowercase().as_str() {
+        visit_declarations(body, false, |declaration, input| {
+            let values: &[&str] = match declaration.name.to_ascii_lowercase().as_str() {
                 "display" => &["none"],
                 "width" | "height" => &["0", "0px"],
                 _ => &[],

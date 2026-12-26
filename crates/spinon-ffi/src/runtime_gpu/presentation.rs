@@ -1,5 +1,7 @@
 use spinon_core::NodeId;
-use spinon_render::{RuntimeRenderSnapshot, RuntimeScrollState, RuntimeScrollTarget};
+use spinon_render::{
+    RuntimeCursor, RuntimeRenderSnapshot, RuntimeScrollState, RuntimeScrollTarget,
+};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -141,12 +143,21 @@ impl PresentationScenes {
     ) -> Option<SpinonScroll> {
         let scene = lock(&self.scene);
         let snapshot = &scene.as_ref()?.snapshot;
-        let transform = snapshot.page_scale_transform();
-        let scale = transform.map_or(1.0, |transform| transform.physical_scale());
-        let [x, y] = point.map(|px| px / scale);
+        let [x, y] = css_point(snapshot, point);
         let target = snapshot.scroll_target_at(x, y, delta);
         let state = snapshot.scroll_state(target).unwrap_or_default();
         Some(SpinonScroll::new(target, state))
+    }
+
+    /// 화면의 점(기기의 픽셀)에 마우스 포인터가 있을 때의 모양입니다.
+    pub(super) fn cursor_at(&self, point: [f32; 2]) -> RuntimeCursor {
+        let scene = lock(&self.scene);
+        let snapshot = scene.as_ref().map(|scene| &scene.snapshot);
+        let cursor = snapshot.map(|snapshot| {
+            let [x, y] = css_point(snapshot, point);
+            snapshot.cursor_at(x, y)
+        });
+        cursor.unwrap_or_default()
     }
 
     /// 사용자가 끈 만큼 대상을 옮기고 옮긴 뒤의 자리를 돌려줍니다. 상자가 문서에서 없어졌으면 문서의 자리를 돌려주고
@@ -173,4 +184,11 @@ impl PresentationScenes {
         let scene = lock(&self.scene);
         (sequence, scene)
     }
+}
+
+/// 기기의 픽셀로 잰 점을 화면의 CSS 좌표로 바꿉니다.
+fn css_point(snapshot: &RuntimeRenderSnapshot, point: [f32; 2]) -> [f32; 2] {
+    let transform = snapshot.page_scale_transform();
+    let scale = transform.map_or(1.0, |transform| transform.physical_scale());
+    point.map(|px| px / scale)
 }

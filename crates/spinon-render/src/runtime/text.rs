@@ -159,8 +159,8 @@ pub struct RuntimeRenderText {
     glyphs: Arc<[RuntimeGlyphBitmap]>,
     rects: Arc<[RuntimeTextRect]>,
     backgrounds: Arc<[RuntimeTextBackground]>,
-    /// origin을 기준으로 한 입력 영역
-    hit_areas: Arc<[CssRect]>,
+    /// origin을 기준으로 한 입력 영역과 그 자리의 가장 안쪽 요소. 위에 있는 것을 뒤에 놓는다.
+    hit_areas: Arc<[(CssRect, NodeId)]>,
     /// origin을 기준으로 한, 글자가 없는 줄의 빈 곳
     blank_areas: Arc<[RuntimeBlankArea]>,
     /// 줄의 빈 곳이 글이 아니라 글을 담은 상자의 차례에 입력을 받는지 여부
@@ -415,9 +415,10 @@ impl RuntimeRenderText {
         })
     }
 
-    /// 글자가 차지하는 사각형을 origin 기준으로 지정합니다. 상자 밖으로 넘친 글자도
-    /// 이 영역에서 소유 요소의 입력을 받습니다. 지정하지 않으면 상자만 입력을 받습니다.
-    pub fn with_hit_areas(mut self, areas: Vec<CssRect>) -> Self {
+    /// 글자가 차지하는 사각형을 origin 기준으로 지정합니다. 상자 밖으로 넘친 글자도 이 영역에서 소유 요소의 입력을
+    /// 받습니다. 영역마다 가장 안쪽 요소를 함께 적고, 겹치면 뒤에 놓은 것이 위에 있습니다. 지정하지 않으면 상자만
+    /// 입력을 받습니다.
+    pub fn with_hit_areas(mut self, areas: Vec<(CssRect, NodeId)>) -> Self {
         self.hit_areas = areas.into();
         self
     }
@@ -477,9 +478,13 @@ impl RuntimeRenderText {
 
     /// 스크롤을 반영한 화면 좌표의 입력 영역입니다.
     pub fn hit_areas_css_px(&self) -> impl Iterator<Item = CssRect> + '_ {
-        self.hit_areas
-            .iter()
-            .filter_map(|area| self.on_screen(*area))
+        self.hit_targets_css_px().map(|(area, _)| area)
+    }
+
+    /// 입력 영역과 그 자리의 가장 안쪽 요소입니다.
+    pub(super) fn hit_targets_css_px(&self) -> impl Iterator<Item = (CssRect, NodeId)> + '_ {
+        let areas = self.hit_areas.iter();
+        areas.filter_map(|(area, node)| Some((self.on_screen(*area)?, *node)))
     }
 }
 

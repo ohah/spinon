@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use spinon_core::NodeId;
 
-use super::{RuntimeRenderError, RuntimeScrollBoxes};
+use super::{RuntimePointer, RuntimeRenderError, RuntimeScrollBoxes};
 
 /// 화면보다 큰 문서를 스크롤하는 데 필요한 값입니다.
 #[derive(Clone, Debug, PartialEq)]
@@ -11,6 +11,7 @@ pub struct RuntimePage {
     is_scrollable: [bool; 2],
     fixed: BTreeSet<NodeId>,
     scroll_boxes: RuntimeScrollBoxes,
+    pointer: RuntimePointer,
 }
 
 impl RuntimePage {
@@ -29,6 +30,7 @@ impl RuntimePage {
             is_scrollable,
             fixed,
             scroll_boxes: RuntimeScrollBoxes::default(),
+            pointer: RuntimePointer::default(),
         })
     }
 
@@ -40,6 +42,16 @@ impl RuntimePage {
 
     pub const fn scroll_boxes(&self) -> &RuntimeScrollBoxes {
         &self.scroll_boxes
+    }
+
+    /// 요소마다 마우스 포인터의 모양과 입력을 받는지 여부를 정합니다.
+    pub fn with_pointer(mut self, pointer: RuntimePointer) -> Self {
+        self.pointer = pointer;
+        self
+    }
+
+    pub const fn pointer(&self) -> &RuntimePointer {
+        &self.pointer
     }
 
     pub const fn extent_css_px(&self) -> [f32; 2] {

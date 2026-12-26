@@ -18,6 +18,8 @@ pub(crate) const LINES: &str = "--ebkit-line-clamp";
 pub(crate) const ORIENT: &str = "--ebkit-box-orient";
 pub(crate) const PACK: &str = "--ebkit-box-pack";
 pub(crate) const ALIGN: &str = "--ebkit-box-align";
+/// 밑줄이 글자의 획을 피하는지 담는 사용자 지정 속성입니다. 자손에게 이어집니다.
+pub(crate) const SKIP_INK: &str = "--xt-decoration-skip-ink";
 
 /// 엔진이 읽을 글과, 그 글에서의 자리를 원문의 자리로 되돌리는 표입니다.
 pub(crate) struct EngineCss {
@@ -53,7 +55,7 @@ impl Places {
 pub(crate) fn for_engine(source: String, is_stylesheet: bool) -> EngineCss {
     let lower = source.to_ascii_lowercase();
     // 바꿀 선언이 없으면 원문을 그대로 읽는다.
-    if !["-webkit-", "display"]
+    if !["-webkit-", "display", "skip-ink"]
         .iter()
         .any(|name| lower.contains(name))
     {
@@ -63,11 +65,14 @@ pub(crate) fn for_engine(source: String, is_stylesheet: bool) -> EngineCss {
         };
     }
     let mut edits = Vec::new();
-    let is_complete = visit_declarations(&source, is_stylesheet, &mut |name, input, start| {
+    let is_complete = visit_declarations(&source, is_stylesheet, |declaration, input| {
+        let (name, start) = (declaration.name, declaration.start);
         if name.eq_ignore_ascii_case("display") {
             edits.extend(display_edits(input, start));
+        } else if let Some(edit) = renamed(name, input, start, &lower) {
+            edits.push(edit);
         } else {
-            edits.extend(renamed(name, input, start, &lower));
+            edits.extend(plain_values(input, start));
         }
     });
     if !is_complete {
@@ -103,6 +108,42 @@ struct Edit {
     text: &'static str,
 }
 
+/// Chrome이 받는 접두사 붙은 값과, 엔진이 아는 이름입니다. 길이가 같습니다.
+const VALUES: [(&str, &str); 9] = [
+    ("-webkit-auto", "start       "),
+    ("-webkit-fit-content", "fit-content        "),
+    ("-webkit-grab", "grab        "),
+    ("-webkit-grabbing", "grabbing        "),
+    ("-webkit-match-parent", "match-parent        "),
+    ("-webkit-max-content", "max-content        "),
+    ("-webkit-min-content", "min-content        "),
+    ("-webkit-zoom-in", "zoom-in        "),
+    ("-webkit-zoom-out", "zoom-out        "),
+];
+
+/// 접두사가 붙은 값을 엔진이 아는 이름으로 바꿉니다.
+fn plain_values(input: &mut Parser<'_>, start: &ParserState) -> Vec<Edit> {
+    let mut edits = Vec::new();
+    loop {
+        input.skip_whitespace();
+        let from = input.position().byte_index();
+        let Ok(token) = input.next() else {
+            return edits;
+        };
+        let known = VALUES.iter().find(|(name, _)| is_word(token, &[name]));
+        let end = input.position().byte_index();
+        // 이스케이프한 이름은 길이가 다르다.
+        if let Some((_, text)) = known.filter(|(_, text)| text.len() == end - from) {
+            edits.push(Edit {
+                start: from,
+                end,
+                place: start.source_location(),
+                text,
+            });
+        }
+    }
+}
+
 /// 사용자 지정 속성으로 이름을 바꿉니다. 이름의 길이는 같습니다.
 fn renamed(name: &str, input: &mut Parser<'_>, start: &ParserState, lower: &str) -> Option<Edit> {
     let place = start.source_location();
@@ -121,6 +162,7 @@ fn renamed(name: &str, input: &mut Parser<'_>, start: &ParserState, lower: &str)
         "-webkit-box-align" => (ALIGN, |token| {
             is_word(token, &["baseline", "center", "end", "start", "stretch"])
         }),
+        "text-decoration-skip-ink" => (SKIP_INK, |token| is_word(token, &["auto", "none"])),
         _ => return None,
     };
     let end = start + custom.len();

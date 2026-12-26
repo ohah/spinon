@@ -1644,6 +1644,16 @@ NSUInteger C131LogHitTestSamples(NSString *report, NSUInteger expectedCount,
 #endif
 }
 
++ (void)setRuntimeGpuReducedMotion:(uint64_t)handle isReduced:(BOOL)isReduced {
+#if defined(SPINON_ENABLE_C04_RUNTIME_GPU) && SPINON_ENABLE_C04_RUNTIME_GPU
+  auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(
+      static_cast<uintptr_t>(handle));
+  spinon_runtime_gpu_host_set_reduced_motion(host, isReduced ? 1 : 0);
+#else
+  (void)handle; (void)isReduced;
+#endif
+}
+
 + (NSString *)setRuntimeGpuEnvironment:(uint64_t)handle
                                   width:(float)width
                                  height:(float)height

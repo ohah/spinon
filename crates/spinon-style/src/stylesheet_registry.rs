@@ -48,6 +48,11 @@ impl CssOrigin {
     }
 }
 
+/// 스타일 엔진이 모르는 속성의 진단이 끝나는 글입니다.
+const UNKNOWN: &str = "', UnknownProperty";
+/// 엔진은 모르지만 화면이 같은 속성의 진단이 끝나는 글입니다. 기본 HTML에서는 넘어갑니다.
+pub(super) const UNUSED: &str = "', NoVisibleEffect";
+
 /// Stylo parser가 반환한 CSS 진단입니다.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CssParseDiagnostic {
@@ -153,6 +158,30 @@ impl RegisteredStylesheet {
     }
 }
 
+/// 기본 HTML의 조건 규칙에 답할 때 보는 것입니다.
+pub(crate) struct RootHtmlConditions {
+    pub(crate) media: crate::CssMediaEnvironment,
+    pub(crate) drawn: crate::stylo_dom::DrawnDeclarations,
+}
+
+impl RootHtmlConditions {
+    fn for_engine(&self, css: String, base_url: &Url) -> (String, Vec<CssParseDiagnostic>) {
+        let (css, undecided) = crate::media_css::for_engine(css, self.media);
+        let is_drawn = |declaration: &str| {
+            let css = crate::webkit_box_css::for_engine(declaration.to_owned(), false).css;
+            let block = parse_style_attribute(
+                &css,
+                &UrlExtraData::from(base_url.clone()),
+                None,
+                QuirksMode::NoQuirks,
+                CssRuleType::Style,
+            );
+            self.drawn.contains(&block)
+        };
+        (crate::supports_css::for_engine(css, &is_drawn), undecided)
+    }
+}
+
 /// 한 문서에 속한 불변 stylesheet 목록입니다.
 ///
 /// 이 초기 계층은 Stylo stylesheet 파싱과 출처·등록 순서 보존을 소유합니다.
@@ -161,6 +190,8 @@ pub struct StylesheetRegistry {
     shared_lock: SharedRwLock,
     ids: HashSet<String>,
     stylesheets: Vec<RegisteredStylesheet>,
+    /// 기본 HTML에서 미디어 기능과 `@supports`에 답할 때 보는 것
+    root_html: Option<RootHtmlConditions>,
 }
 
 impl StylesheetRegistry {
@@ -174,7 +205,14 @@ impl StylesheetRegistry {
             shared_lock,
             ids: HashSet::new(),
             stylesheets: Vec::new(),
+            root_html: None,
         }
+    }
+
+    /// 기본 HTML의 스타일시트를 읽습니다. 스타일 엔진이 모르는 미디어 기능과 조건에 Chrome처럼 답합니다.
+    pub(crate) fn for_root_html(mut self, conditions: RootHtmlConditions) -> Self {
+        self.root_html = Some(conditions);
+        self
     }
 
     /// stylesheet를 Stylo에 파싱하고 등록 순서 끝에 추가합니다.
@@ -219,6 +257,11 @@ impl StylesheetRegistry {
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         let parser_css = crate::c11_4_hyphens_css::normalize_css_hyphens(&parser_css, true)
             .unwrap_or_else(|_| source.css.clone());
+        let parser_css = crate::control_parts_css::for_engine(parser_css);
+        let (parser_css, undecided) = match &self.root_html {
+            Some(conditions) => conditions.for_engine(parser_css, &base_url),
+            None => (parser_css, Vec::new()),
+        };
         let engine_css = crate::webkit_box_css::for_engine(parser_css, true);
         let stylesheet = Stylesheet::from_str(
             &engine_css.css,
@@ -237,7 +280,7 @@ impl StylesheetRegistry {
             origin: source.origin,
             source_order: self.stylesheets.len(),
             diagnostics: source_diagnostics(
-                diagnostics.take(),
+                [diagnostics.take(), undecided].concat(),
                 &engine_css.places,
                 &source.css,
                 true,
@@ -491,6 +534,15 @@ fn source_diagnostics(
             let place = (diagnostic.line, diagnostic.column);
             !(diagnostic.message.starts_with("Invalid rule: '") && hidden.contains(&place))
         });
+    }
+    let unused = crate::unread_css::unused_declarations(source, is_stylesheet);
+    for diagnostic in &mut diagnostics {
+        let place = (diagnostic.line, diagnostic.column);
+        if let Some(message) = diagnostic.message.strip_suffix(UNKNOWN)
+            && unused.contains(&place)
+        {
+            diagnostic.message = format!("{message}{UNUSED}");
+        }
     }
     diagnostics.extend(crate::prefixed_css::undrawn_declarations(
         source,

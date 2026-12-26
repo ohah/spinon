@@ -89,6 +89,8 @@ pub struct CssMediaEnvironment {
     pub primary_pointer: CssPrimaryPointer,
     pub primary_hover: bool,
     pub all_pointers: CssPointerCapabilities,
+    /// 기기에서 움직임을 줄이도록 설정했는지 여부입니다. CSS의 `prefers-reduced-motion`입니다.
+    pub reduced_motion: bool,
 }
 
 impl CssMediaEnvironment {
@@ -103,6 +105,7 @@ impl CssMediaEnvironment {
             fine: true,
             hover: true,
         },
+        reduced_motion: false,
     };
 
     /// 터치 중심 모바일 Chromium fixture의 기본 입력입니다.
@@ -116,6 +119,7 @@ impl CssMediaEnvironment {
             fine: false,
             hover: false,
         },
+        reduced_motion: false,
     };
 
     pub(crate) fn is_valid(self) -> bool {
@@ -596,6 +600,8 @@ pub struct ComputedElementStyle {
     pub after: Option<Box<ComputedGeneratedBox>>,
     /// 기본 HTML의 `-webkit-line-clamp`로 정한, 높이에 넣는 줄의 수입니다. 이 상자는 `FlowRoot`입니다.
     pub max_lines: Option<std::num::NonZeroU32>,
+    /// 기본 HTML에서 밑줄과 윗줄이 이 요소에 있는 글자의 획을 피하지 않는지 여부입니다.
+    pub crosses_ink: bool,
     /// 기본 HTML의 글 사이에 놓는 요소와 상자의 `vertical-align`입니다. 다른 요소에서는 효과가 없으므로 비워
     /// 둡니다.
     pub vertical_align: Option<ComputedCssVerticalAlign>,

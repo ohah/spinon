@@ -10,7 +10,7 @@ use spinon_core::{HostDocumentSnapshot, HostNodeHandle, HostNodeKind, NodeId};
 use spinon_layout::LayoutOutput;
 use spinon_style::{ComputedCssPosition, ComputedElementStyle};
 
-use super::{opacity_of, painted_children};
+use super::painted_children;
 use crate::StyleRenderError;
 
 /// `z-index`와 그 층을 이룬 요소입니다. `auto`는 0으로 놓습니다.
@@ -54,8 +54,8 @@ impl Layers {
             } else {
                 None
             };
-            let is_translucent = opacity_of(id, styles) < 1.0;
-            if handle != root && (is_positioned || z_index.is_some() || is_translucent) {
+            // 반투명한 묶음과 `isolation:isolate`는 `position`이 없어도 `z-index:0`인 층으로 그린다.
+            if handle != root && (is_positioned || z_index.is_some() || is_isolated(style)) {
                 found.members.insert(id);
                 let layers = found.contexts.entry(context).or_default();
                 layers.push((z_index.unwrap_or(0), handle));
@@ -94,7 +94,7 @@ impl Layers {
     }
 }
 
-/// 요소가 새 쌓임 맥락을 만드는지 여부입니다. `is_item`이면 Flex나 Grid의 항목입니다. 화면이나 창에 붙거나 반투명한
+/// 요소가 새 쌓임 맥락을 만드는지 여부입니다. `is_item`이면 Flex나 Grid의 항목입니다. 화면이나 창에 붙거나 따로 묶는
 /// 요소는 `z-index`가 `auto`여도 만듭니다.
 pub fn forms_context(
     style: &ComputedElementStyle,
@@ -106,21 +106,23 @@ pub fn forms_context(
         ComputedCssPosition::Fixed | ComputedCssPosition::Sticky
     );
     let takes_index = position != ComputedCssPosition::Static || is_item;
-    let is_translucent = style
-        .stacking_opacity
-        .is_some_and(|opacity| opacity.value() < 1.0);
-    Ok(is_stuck || is_translucent || takes_index && z_index(style)?.is_some())
+    Ok(is_stuck || is_isolated(style) || takes_index && z_index(style)?.is_some())
 }
 
-/// 줄 안의 다른 글과 따로 그리는 인라인 요소입니다. `position:relative`이거나 반투명합니다.
-pub fn is_inline_layer(style: &ComputedElementStyle) -> bool {
-    let is = |name: &str, value: &str| style.properties.get(name).is_some_and(|v| v == value);
+/// 반투명하거나 `isolation:isolate`여서 자손까지 한 묶음으로 그리는 요소인지 여부입니다.
+fn is_isolated(style: &ComputedElementStyle) -> bool {
     let is_translucent = style
         .stacking_opacity
         .is_some_and(|opacity| opacity.value() < 1.0);
+    is_translucent || style.properties.get("isolation").map(String::as_str) == Some("isolate")
+}
+
+/// 줄 안의 다른 글과 따로 그리는 인라인 요소입니다. `position:relative`이거나 반투명하거나 `isolation:isolate`입니다.
+pub fn is_inline_layer(style: &ComputedElementStyle) -> bool {
+    let is = |name: &str, value: &str| style.properties.get(name).is_some_and(|v| v == value);
     is("display", "inline")
         && !style.is_atomic_inline
-        && (style.layout_position != ComputedCssPosition::Static || is_translucent)
+        && (style.layout_position != ComputedCssPosition::Static || is_isolated(style))
 }
 
 /// `auto`이면 `None`입니다.

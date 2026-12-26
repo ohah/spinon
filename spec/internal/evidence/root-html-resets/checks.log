@@ -1,0 +1,101 @@
+C04.13 · 초기화 CSS와 규칙 묶기
+기준 커밋 109bee6ee
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+265 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 41, 20, 27, 147, 73, 3, 2, 3, 4, 340, 132개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+905 passed; 7 failed; 2 ignored
+6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다. 하나는 다른 빌드와 겹쳐 20초를 넘긴 시간 검사다. 따로 돌리면 통과하고, 기준 커밋과 견준 명령어 수는 1% 안에서 같다.
+이 검사를 하는 동안 규칙 안에 적은 @starting-style을 받게 고쳤다. 그 뒤 이름에 matrix가 있는 39개를 빼고 다시 실행했다.
+867 passed; 6 failed; 2 ignored
+6개는 위와 같다. 시간 검사는 모두 통과했다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 1050
+ℹ pass 1045
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+초기화 CSS 아홉 가지를 넣은 문서 54가지의 픽셀 · 배율 1과 2.625에서 모두 같음
+규칙을 섞은 문서 120가지의 픽셀 · 배율 1과 2.625에서 모두 같음
+입력을 받는 가장 안쪽 요소와 그 요소의 cursor · 점 38,048개가 모두 같음
+기준에 없는 규칙 문서 490가지 · 두 배율에서 모두 같음. 그 가운데 294가지의 점 115,832개도 입력이 같음
+기준에 없는 초기화 CSS 문서 270가지 · 두 배율의 540번 가운데 네 번이 다름. 버튼이나 글의 배경 끝이 한 픽셀 옮겨 감
+스타일 엔진이 읽지 못하는 속성 219가지에 넣은 선언 1,302개 · 화면이 달라진 선언 87개를 받지 않음
+측정용 Chrome을 밝은 화면으로 고정한 뒤 다시 잰 기존 기준 일곱 묶음 · 모두 그대로임
+Android 화면 두 장 · 글자를 뺀 98만 픽셀. 둥근 모서리의 곡선 위에서 섞인 픽셀 336개 이하를 뺀 모든 픽셀이 채널 차이 3 이하
+Android에서 움직임 줄이기를 켬 · 그 조건의 규칙이 정한 줄만 바뀌고, 끄면 처음과 같음
+Android에 붙인 가상 마우스 · 도움말 글자에서 help, 버튼에서 pointer, 잠근 버튼에서 not-allowed. 잠금을 풀면 pointer
+앱 묶음 · 기본 앱의 APK와 iOS 앱에 검사용 HTML과 초기화 CSS가 들어 있지 않음
+iOS 시뮬레이터용 앱 · 빌드 성공. 화면은 확인하지 못함
+
+반대 실험 · 규칙을 하나씩 틀리게 바꿨을 때 실패한 검사와 달라진 조건의 수
+겹친 자리에서 아래에 있는 인라인 요소를 고름 · 입력, 141곳이 다름
+글의 pointer-events를 보지 않음 · 입력, 40곳이 다름
+상자의 pointer-events를 보지 않음 · 입력, 2867곳이 다름
+입력 영역을 그린 순서로 놓지 않음 · 입력, 3곳이 다름
+글을 감싼 바깥 요소를 고름 · 입력, 136곳이 다름
+인라인 요소의 상자를 문단의 것으로 봄 · 입력, 352곳이 다름
+포인터의 모양을 문단에서 읽음 · 입력, 428곳이 다름
+버튼의 기본 cursor를 지움 · 입력, 598곳이 다름
+isolation을 무시 · 배율 1의 픽셀, 배율 2.625의 픽셀, 4가지가 다름, 4가지가 다름
+줄 안의 isolation을 무시 · 배율 1의 픽셀, 배율 2.625의 픽셀, 2가지가 다름, 2가지가 다름
+isolation이 쌓임 맥락을 만들지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀, 4가지가 다름, 4가지가 다름
+밑줄이 언제나 획을 피함 · 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 1가지가 다름
+획을 피할지를 바깥 요소에서 읽음 · 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 1가지가 다름
+움직임 줄이기 설정을 거꾸로 읽음 · motion_rules_follow_the_device_setting
+조건이 틀린 @supports의 규칙도 확인 · grouped_rules_are_checked_only_while_they_apply
+중첩 규칙의 거부를 무시 · grouped_rules_are_checked_only_while_they_apply
+중첩 규칙 뒤에 적은 선언을 확인하지 않음 · grouped_rules_are_checked_only_while_they_apply
+묶음 안의 규칙을 확인하지 않음 · grouped_rules_are_checked_only_while_they_apply
+@scope를 조용히 넘김 · grouped_rules_are_checked_only_while_they_apply
+@keyframes를 거부 · grouped_rules_are_checked_only_while_they_apply
+Chrome이 아는 -webkit- 속성을 모르는 이름으로 봄 · declarations_without_a_visible_effect_are_found_where_they_are_written
+너비가 없는 글자를 띄운 상자를 거부 · invisible_floats_are_dropped
+-webkit-grab을 읽지 않음 · cursors_made_of_pictures_are_rejected
+-webkit-match-parent를 읽지 않음 · undrawn_values_fall_back_in_supports
+컨트롤의 안쪽과 다른 요소를 함께 가리키는 규칙을 지움 · control_parts_become_selectors_of_the_same_length
+@supports의 답을 거꾸로 함 · answers_follow_what_can_be_drawn
+@supports가 li::marker에 맞다고 답함 · answers_follow_what_can_be_drawn
+@supports가 height:stretch에 맞다고 답함 · undrawn_values_fall_back_in_supports
+@supports가 display:contents에 맞다고 답함 · undrawn_values_fall_back_in_supports
+display-mode를 모르는 기능으로 봄 · undecided_features_are_reported_where_they_are_written
+기기의 픽셀을 CSS 좌표로 바꾸지 않음 · cursors_are_found_with_device_pixels
+헤더의 번호와 다른 차례로 이름을 둠 · cursors_have_the_numbers_of_the_header
+요소의 cursor를 장면에 적지 않음 · 입력, 6634곳이 다름
+@supports가 overflow-y:clip에 맞다고 답함 · undrawn_values_fall_back_in_supports
+@supports가 var()를 넣은 값에 틀리다고 답함 · undrawn_values_fall_back_in_supports
+규칙 안에 적은 @starting-style을 거부 · grouped_rules_are_checked_only_while_they_apply
+
+검사 방해 실험 · 사본의 자료를 바꿨을 때 일곱 검사(포인터 표를 보는 검사는 뺌) 가운데 실패한 수
+원본 · 0
+변경 전 Android 화면 재사용 · 1
+다른 문서의 화면 · 2
+Android 좌표 원점 변경 · 1
+렌더 트리 버전 불일치 · 1
+그린 글의 수를 바꿈 · 1
+다른 상태의 Chrome 화면 · 1
+변경 뒤 기준에서 상자 하나를 뺌 · 1
+버튼의 자리를 바꿈 · 1
+변경 코드에서 새 소식을 켜지 않음 · 2
+화면에 넣은 초기화 CSS를 고침 · 1
+움직임을 줄인 화면 대신 처음 화면 · 1
+움직임을 줄인 화면 대신 변경 후 화면 · 1
+네 기준 파일에서 조건을 바꾸거나 지우고 픽셀 한 줄을 지움 · 열두 번 모두 1

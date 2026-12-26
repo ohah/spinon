@@ -150,7 +150,7 @@ walk(step);</code></pre>
 </article>
 ```
 
-- 새 쌓임 맥락을 만든다. `position`이 없어도 `z-index: 0`인 층으로 그린다. `0`이어도 입력을 받는다.
+- 새 쌓임 맥락을 만든다. `position`이 없어도 `z-index: 0`인 층으로 그린다. `0`이어도 입력을 받는다. 흐리게 하지 않고 층만 묶으려면 `isolation:isolate`를 쓴다. 음수 층으로 놓은 자손이 이 요소의 뒤로 가지 않는다.
 - `html`의 불투명도는 페이지로 번진 배경까지, `body`의 불투명도는 자신의 상자와 내용까지 적용한다.
 - 여덟 단계보다 깊게 겹친 묶음은 거부한다. 인라인 요소에 쓰는 방법은 [따로 정한다](#줄-안의-요소-옮기기).
 
@@ -268,6 +268,37 @@ walk(step);</code></pre>
 
 [문단 834개](evidence/root-html-font-shorthand/README.md)의 글을 Chrome과 비교했고, 선언 30묶음을 받거나 거부하는지 확인했다.
 
+### 초기화 CSS와 규칙 묶기
+
+`normalize.css`나 Tailwind의 `preflight.css` 같은 초기화 CSS를 고치지 않고 넣는다. 규칙은 `@layer`와 `@media`, `@supports`로 묶거나 다른 규칙 안에 적는다.
+
+```html
+<style>
+  @layer base, components;
+  @layer base { button { border: 0; background: none; font: inherit; } }
+  @layer components {
+    .card { padding: 16px; & > button { cursor: pointer; } }
+    .locked { cursor: not-allowed; & > * { opacity: .4; pointer-events: none; } }
+    @media (prefers-reduced-motion: reduce) { .banner { background: #fbb6ce; } }
+  }
+</style>
+```
+
+- 지원하지 않는 선언이 있어도 조건이 맞지 않는 규칙 안이면 받는다. 조건이 맞는 규칙과 층, 중첩 규칙 안에서는 바깥에 쓴 것과 똑같이 거부한다.
+- `@supports`에는 이 화면에 그릴 수 있는지 답한다. `(backdrop-filter: blur(4px))`처럼 Chrome은 그리고 이 화면은 그리지 못하는 선언을 물으면 틀리다. 그래서 페이지가 준비한 다른 모양을 쓴다.
+- `@media`의 기능은 Chrome과 같은 것을 읽고, Chrome도 모르는 기능은 틀린 것으로 본다. 앱에서 어떻게 답할지 정하지 않은 `display-mode`와 `device-posture`, `-webkit-transform-3d`는 `cascade_failed`로 보고한다.
+- `prefers-reduced-motion`은 기기의 접근성 설정을 따른다. Android의 "애니메이션 삭제"와 iOS의 "동작 줄이기"다. 앱을 쓰는 중에 바꿔도 다시 그린다.
+- `@property`로 등록한 사용자 지정 속성은 형식과 초기값, 상속 여부를 따른다. `@page`와 `@keyframes`, `@starting-style`처럼 멈춘 화면을 바꾸지 않는 규칙과 Chrome도 모르는 규칙은 넘어간다. `@container`, `@counter-style`, `@font-face`, `@function`, `@import`, `@namespace`, `@scope`는 `cascade_failed`로 보고한다.
+- 스타일 엔진이 읽지 못하는 속성은 화면이 같은 값만 받는다. `text-size-adjust:100%`와 `hyphens:manual`이 그렇다. `user-select`와 `caret-color`, `tab-size`, `quotes`도 아직 화면이 달라지지 않으므로 받는다.
+- `input`과 `select`, `textarea`, `meter`, `progress`에만 쓰는 규칙은 이 요소들이 화면에 없으므로 내용과 관계없이 받는다. `::-webkit-search-decoration`처럼 컨트롤의 안쪽을 가리키는 선택자도 받는다.
+
+`cursor`와 `pointer-events`는 [입력을 받는 가장 안쪽 요소](#그리는-순서와-입력)를 기준으로 삼는다.
+
+- `cursor`는 마우스를 연결한 Android 기기에서 포인터의 모양을 바꾼다. 키워드를 모두 받고, `auto`는 글자 위에서도 화살표다. `url()`은 `unsupported_computed_value`로 보고한다. iOS에서는 포인터의 모양이 바뀌지 않는다.
+- `pointer-events:none`을 쓴 요소의 자리에서는 아래에 있는 요소가 입력을 받는다. 자손에 `auto`를 쓰면 그 자손은 다시 받는다. `visible` 같은 SVG의 값은 받지 않는다.
+
+[초기화 CSS 아홉 가지를 넣은 문서 54가지와 규칙을 섞은 문서 120가지](evidence/root-html-resets/README.md)를 Chrome과 비교했다.
+
 ### 목록
 
 `ul`, `ol`, `menu`의 `li`에 점이나 번호를 붙인다. 표시는 항목의 테두리 상자 바깥에 놓이고 항목의 첫 줄에 맞춘다.
@@ -354,11 +385,11 @@ walk(step);</code></pre>
 ```
 
 - 두께는 글자 크기의 10분의 1이다. `3px`이나 `12%`, `from-font`로 바꿀 수 있고 1픽셀보다 얇아지지 않는다. 두께와 자리는 기기의 픽셀에 맞춘다.
-- 밑줄과 윗줄은 `g`나 `y`처럼 선과 겹치는 글자를 피해서 끊긴다. 한글과 한자에서는 끊기지 않는다. 취소선은 모든 글자 위에 긋는다.
+- 밑줄과 윗줄은 `g`나 `y`처럼 선과 겹치는 글자를 피해서 끊긴다. 한글과 한자에서는 끊기지 않는다. `text-decoration-skip-ink:none`을 쓴 글에서는 획 위로 이어 긋는다. `all`은 받지 않는다. 취소선은 모든 글자 위에 긋는다.
 - 색을 지정하지 않으면 선을 그은 요소의 글자색을 쓴다. 안쪽 요소의 글자색이 달라도 바깥 요소의 선은 색이 바뀌지 않는다. 투명한 색을 쓸 수 있다.
 - 바깥 요소의 선은 안쪽 요소의 글자에도 이어진다. 안쪽에 `text-decoration:none`을 써도 지워지지 않는다. 블록과 Flex, Grid에 지정하면 안의 문단에도 긋는다.
 - 배경, 밑줄과 윗줄, 글자, 취소선의 순서로 그린다. 요소의 좌우 여백에는 선이 없다.
-- `solid`와 `double`을 받는다. `dotted`, `dashed`, `wavy`는 `unsupported_root_html_default_render_style`로 보고한다. `text-underline-offset`과 `text-decoration-skip-ink`는 `style` 속성에 쓰면 `cascade_diagnostics`, 스타일시트에 쓰면 `cascade_failed`를 보고한다.
+- `solid`와 `double`을 받는다. `dotted`, `dashed`, `wavy`는 `unsupported_root_html_default_render_style`로, `text-underline-offset`의 길이는 `unsupported_computed_value`로 보고한다.
 
 [조건 1,445개](evidence/root-html-text-decoration/README.md)에서 선이 덮는 픽셀을 Chrome의 화면과 비교했다. 자리를 구하는 방법은 [0070](0070-c15-1-inline-text-layout.md#글자에-긋는-선)에 있다.
 
@@ -580,6 +611,7 @@ HTML이 화면보다 길면 손가락으로 끌거나 던져서 아래쪽을 본
 - Flex와 Grid 항목은 글자와 같은 단계에서 하나씩 그린다. 항목 안의 배경과 글자를 모두 그린 뒤 다음 항목으로 넘어간다. 그래서 바깥 상자를 `block`에서 `flex`로 바꾸면 넘친 자식이 다음 블록의 위로 올라온다.
 - Flex와 Grid의 항목은 `order` 순서로 그린다. `row-reverse`와 `column-reverse`에서는 뒤집고, `wrap-reverse`는 줄의 순서만 뒤집는다. `order`가 같은 Grid 항목은 문서 순서로 그린다.
 - 입력은 위에 보이는 쪽이 받는다. 위 예제에서 둘째 상자 위로 넘친 글자를 누르면 `note`가 받는다. 글자의 입력 영역은 글자 너비와 글꼴의 높이로 만든 사각형이라 획 사이의 빈 곳도 포함한다. 줄은 보이는 글의 너비와 줄 높이만큼 입력을 받는다. 글자가 없는 자리는 상자의 둥근 모서리 안에서만 받는다. 이미지는 테두리까지 그림과 같은 순서로 입력을 받는다.
+- 눌린 자리에서 가장 안쪽 요소를 찾는다. 글을 감싼 인라인 요소도 대상이다. 여백과 테두리가 이웃한 글과 겹치면 나중에 그린 쪽이 받는다.
 - 글자와 블록을 한 상자에 섞으면 글자를 이름 없는 블록으로 감싼다. 이 블록은 아무것도 그리지 않지만, 줄이 끝난 오른쪽을 눌러도 부모 요소가 입력을 받는다.
 - `float`는 이 화면에서 지원하지 않는다. `opacity`는 [반투명한 묶음](#반투명한-묶음)을 따른다. `position`과 `z-index`는 [옮긴 상자와 겹치는 순서](#옮긴-상자와-겹치는-순서)를 따른다. [Chrome과 모바일 비교](evidence/paint-phases/README.md)에서 겹친 상자 32가지의 화면과 남은 차이를 확인할 수 있다.
 

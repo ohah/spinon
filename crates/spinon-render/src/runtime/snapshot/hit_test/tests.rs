@@ -95,7 +95,7 @@ fn scene(by: [f32; 2], boxes: RuntimeScrollBoxes) -> RuntimeRenderSnapshot {
     .with_texts_and_paint_commands(
         vec![
             text.unwrap()
-                .with_hit_areas(vec![size(1.1, 0.7, 24.0, 8.2)]),
+                .with_hit_areas(vec![(size(1.1, 0.7, 24.0, 8.2), node(3))]),
         ],
         vec![
             RuntimePaintCommand::DrawBox { index: 0 },

@@ -1,3 +1,5 @@
+use spinon_core::NodeId;
+
 use super::{RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderSnapshot};
 use crate::runtime::{
     CssAxisClip, CssClip, CssRect, RuntimeBlankArea, RuntimeCornerRadii, RuntimeScrollPlace,
@@ -10,6 +12,20 @@ impl RuntimeRenderSnapshot {
     /// 화면 안에서 입력 영역과 겹친 상자 중 입력 순서가 가장 높은 대상을 반환합니다.
     /// 글자와 이미지는 그리는 순서대로, 먼저 그린 상자보다 위에서 입력을 받습니다.
     pub fn hit_test_css_point(&self, x: f32, y: f32) -> Option<&RuntimeRenderBox> {
+        let (hit, _) = self.hit_test(x, y)?;
+        match hit.anonymous_text_owner() {
+            Some(owner) => self.boxes.iter().find(|b| b.node_id() == owner),
+            None => Some(hit),
+        }
+    }
+
+    /// 화면의 점에서 입력을 받는 가장 안쪽 요소입니다. 글 위에서는 글을 감싼 인라인 요소입니다.
+    pub fn hit_test_element(&self, x: f32, y: f32) -> Option<NodeId> {
+        self.hit_test(x, y).map(|(_, element)| element)
+    }
+
+    /// 입력을 받는 상자와 그 자리의 가장 안쪽 요소입니다.
+    fn hit_test(&self, x: f32, y: f32) -> Option<(&RuntimeRenderBox, NodeId)> {
         // 화면 포함 여부만 반올림합니다. 상자 판정에는 소수 좌표를 보존합니다.
         if !x.is_finite()
             || !y.is_finite()
@@ -27,6 +43,10 @@ impl RuntimeRenderSnapshot {
             let mut ports = place.ports();
             ports.all(|(clip, scroll)| on_screen.scrolled(scroll).is_in(clip))
         };
+        // `pointer-events:none`인 요소의 자리에서는 아래에 있는 요소가 입력을 받는다.
+        let ignored = self.page().map(|page| &page.pointer().ignored);
+        let is_ignored = |node: &NodeId| ignored.is_some_and(|ignored| ignored.contains(node));
+        let with_element = |item| (item, element_of(item));
         // 상자는 자기 순서로, 내용은 바로 앞에 그린 상자의 순서로 비교한다.
         // 같은 상자 위에 여러 내용이 있으면 나중에 그린 것이 위에 있다.
         let mut hit = None;
@@ -50,12 +70,12 @@ impl RuntimeRenderSnapshot {
                         && is_in_ports(place);
                     let target = is_inside.then_some(item);
                     covering.extend(target);
-                    ((below, 0), target)
+                    ((below, 0), target.map(with_element))
                 }
                 RuntimePaintCommand::DrawImage { index } => {
                     let node = self.images[index].node_id();
                     let owner = covering.iter().find(|b| b.node_id() == node);
-                    ((below, sequence), owner.copied())
+                    ((below, sequence), owner.copied().map(with_element))
                 }
                 RuntimePaintCommand::DrawText { index } => {
                     let text = &self.texts[index];
@@ -63,9 +83,12 @@ impl RuntimeRenderSnapshot {
                     let text = &*place.shown_text(text);
                     let clip = text.clip_css_px();
                     let query = on_screen.scrolled(place.scroll_px());
-                    let mut areas = text.hit_areas_css_px();
+                    let areas = text.hit_targets_css_px();
+                    let areas = areas
+                        .filter(|(area, node)| query.covers_text(*area, clip) && !is_ignored(node));
                     let mut blanks = text.blank_areas_css_px();
-                    let is_on_text = areas.any(|area| query.covers_text(area, clip));
+                    let element = areas.last().map(|(_, node)| node);
+                    let is_on_text = element.is_some();
                     let is_inside = (is_on_text
                         || blanks.any(|area| query.covers_blank(&area, clip)))
                         && is_unmasked(place, text.rounded_clip(), &query)
@@ -75,7 +98,9 @@ impl RuntimeRenderSnapshot {
                     let owner = owner.flatten();
                     let is_behind = text.has_blanks_behind() && !is_on_text;
                     let behind = owner.filter(|_| is_behind).map(|b| (b.hit_test_order(), 0));
-                    (behind.unwrap_or((below, sequence)), owner)
+                    let target =
+                        owner.map(|item| (item, element.unwrap_or_else(|| element_of(item))));
+                    (behind.unwrap_or((below, sequence)), target)
                 }
                 // 아우트라인은 입력을 받지 않는다.
                 RuntimePaintCommand::DrawOutline { .. }
@@ -83,18 +108,19 @@ impl RuntimeRenderSnapshot {
                 | RuntimePaintCommand::FillGroup { .. }
                 | RuntimePaintCommand::EndGroup => continue,
             };
-            if let Some(target) = target
+            if let Some(target) = target.filter(|(_, element)| !is_ignored(element))
                 && hit.is_none_or(|(current, _)| current < order)
             {
                 hit = Some((order, target));
             }
         }
-        let (_, hit) = hit?;
-        match hit.anonymous_text_owner() {
-            Some(owner) => self.boxes.iter().find(|b| b.node_id() == owner),
-            None => Some(hit),
-        }
+        hit.map(|(_, target)| target)
     }
+}
+
+/// 상자가 나타내는 요소입니다. 이름 없는 상자에서는 그 상자를 담은 요소입니다.
+fn element_of(item: &RuntimeRenderBox) -> NodeId {
+    item.anonymous_text_owner().unwrap_or(item.node_id())
 }
 
 /// 둥글게 잘려 나간 자리에서는 자식이 입력을 받지 않습니다.

@@ -167,8 +167,10 @@ pub(super) fn attach(
 fn layers(output: &StyleLayoutOutput) -> BTreeSet<NodeId> {
     let styles = output.computed_styles.elements.iter();
     let layers = styles.filter(|style| {
-        let opacity = style.properties.get("opacity").map(String::as_str);
-        style.layout_position != ComputedCssPosition::Static || opacity != Some("1")
+        let is = |name: &str, value: &str| style.properties.get(name).is_some_and(|v| v == value);
+        style.layout_position != ComputedCssPosition::Static
+            || !is("opacity", "1")
+            || is("isolation", "isolate")
     });
     layers.map(|style| style.node_id).collect()
 }

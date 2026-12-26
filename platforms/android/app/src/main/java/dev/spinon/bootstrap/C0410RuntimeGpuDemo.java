@@ -17155,6 +17155,8 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     private static native byte[] nativeC124WorkerStackResidencySample(long host);
     private static native long nativeCreateC1035PositionedFlexHost();
     private static native long nativeBeginPresentationUpdate(long host);
+    /** 다음 환경 갱신부터 CSS의 prefers-reduced-motion에 쓸 설정입니다. */
+    private static native void nativeSetReducedMotion(long host, boolean isReduced);
     private static native byte[] nativeSetEnvironment(
             long host, float widthCssPx, float heightCssPx, float scale, boolean dark);
     private static native byte[] nativeEvalFixture(long host);
@@ -17245,6 +17247,8 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     /** 화면의 점에서 이 방향으로 스크롤할 대상을 찾아 {대상, x, y, 시작 x, 시작 y, 끝 x, 끝 y}를 적습니다. */
     private static native int nativeFindScrollTarget(
             long renderer, float x, float y, int deltaX, int deltaY, long[] state);
+    /** 화면의 점에 쓸 마우스 포인터의 모양입니다. 찾지 못하면 -1입니다. */
+    private static native int nativeCursorAt(long renderer, float x, float y);
     /** 대상을 기기의 픽셀만큼 옮기고 같은 상태를 적습니다. */
     private static native int nativeScrollBy(
             long renderer, long target, int deltaX, int deltaY, long[] state);
@@ -17592,6 +17596,9 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
     private boolean expandedSurface;
     private boolean pendingDraw;
     private final ScrollTracker scrollTracker = new ScrollTracker();
+    /** 기본 문서를 그릴 때만 있다. */
+    private PointerCursor pointerCursor;
+    private ReducedMotion reducedMotion;
     private boolean failureProbeStarted;
     private boolean shutdownProbeStarted;
     private boolean c1121GridRuntimeSummaryEmitted;
@@ -18654,6 +18661,9 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
         }
         if (rootHtmlApplicationRequested) {
             PageScrollGesture.install(surfaceView, scrollTracker, this::requestDraw);
+            pointerCursor = PointerCursor.install(surfaceView, this::requestCursor);
+            reducedMotion = ReducedMotion.watch(
+                    activity.getContentResolver(), mainHandler, this::refreshEnvironment);
         }
         surfaceView.setContentDescription(c153GlyphPaintProbeRequested
                 ? c153HostDocumentTextPaintProbeRequested
@@ -19353,6 +19363,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                 || c1132GridNamedLinesRequested || c1133GridTemplateAreasRequested
                 || c114GridTrackSizingRequested
                 ? 1.0f : density;
+        applyReducedMotion(host);
         String environment = decode(nativeSetEnvironment(
                 host,
                 (rootHtmlApplicationRequested || rootHtmlBlockPaintProbeRequested
@@ -24018,6 +24029,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
                     ? 1.0f : density;
         }
         if (!isCurrentPresentation(generation, sequence)) return;
+        applyReducedMotion(host);
         String result = decode(nativeSetEnvironment(
                 host,
                 (rootHtmlApplicationRequested || rootHtmlBlockPaintProbeRequested
@@ -24498,6 +24510,22 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
         }
     }
 
+    /** 기본 문서에만 기기의 움직임 줄이기 설정을 전합니다. */
+    private void applyReducedMotion(long host) {
+        if (!rootHtmlApplicationRequested) return;
+        nativeSetReducedMotion(host, ReducedMotion.isOn(activity.getContentResolver()));
+    }
+
+    /** 다시 그리지 않고 마우스 포인터의 모양만 찾습니다. */
+    private void requestCursor() {
+        renderLane.request();
+    }
+
+    private void applyCursor(long renderer) {
+        if (pointerCursor == null) return;
+        pointerCursor.apply((x, y) -> nativeCursorAt(renderer, x, y));
+    }
+
     /** 그리기 직전에 render queue에서 문서와 스크롤 상자를 옮깁니다. */
     private void applyScroll(long renderer) {
         int status = scrollTracker.apply(new ScrollTracker.Scene() {
@@ -24617,11 +24645,14 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             if (shutdownProbeRequested) {
                 Log.i(TAG, "SPINON_C0410_SHUTDOWN_PROBE_DRAW_DROPPED generation=" + generation);
             }
+            applyCursor(renderer);
             return;
         }
         if (rootHtmlApplicationRequested) applyScroll(renderer);
         String result = decode(nativeDrawSurface(renderer));
         Log.i(TAG, "SPINON_C0410_DRAW generation=" + generation + " " + result);
+        // 스크롤하거나 다시 배치하면 포인터 아래의 요소가 바뀐다.
+        applyCursor(renderer);
         if (c192BoxPaintOpacityProbeRequested
                 && result.contains("surface_pixel_samples_json=")) {
             invokeC192CaptureAdapter("logPixelSamples", result, "SURFACE");
@@ -25635,6 +25666,7 @@ final class C0410RuntimeGpuDemo extends LinearLayout implements SurfaceHolder.Ca
             cancelC133Gesture(3, "activity-destroy");
             resetC133TouchState(true);
         }
+        if (reducedMotion != null) reducedMotion.stop();
         beginPresentationUpdate();
         synchronized (stateLock) {
             if (closing) return;

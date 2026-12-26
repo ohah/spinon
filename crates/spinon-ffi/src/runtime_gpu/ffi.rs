@@ -113,6 +113,23 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_begin_presentation_update(
 }
 
 #[unsafe(no_mangle)]
+/// 기기에서 움직임을 줄이도록 설정했는지 여부를 정합니다. CSS의 `prefers-reduced-motion`이고, 다음에 부르는
+/// `spinon_runtime_gpu_host_set_environment`부터 씁니다.
+///
+/// # Safety
+/// `host`는 살아 있는 GPU host여야 합니다. 같은 host의 해제와 경합시키면 안 됩니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_set_reduced_motion(
+    host: *mut SpinonRuntimeGpuHost,
+    is_reduced: i32,
+) -> i32 {
+    let Some(host) = raw_host(host).filter(|_| matches!(is_reduced, 0 | 1)) else {
+        return ERR_ARGUMENT;
+    };
+    host.set_reduced_motion(is_reduced == 1);
+    0
+}
+
+#[unsafe(no_mangle)]
 /// CSS viewport와 색상 체계를 설정하고 해당 장면 계산이 끝날 때까지 기다립니다.
 /// 제한 시간은 CSS 레이아웃 결과 대기에만 적용하며, V8 JavaScript 실행을 취소하지 않습니다.
 ///

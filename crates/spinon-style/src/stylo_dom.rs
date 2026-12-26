@@ -8,7 +8,7 @@ mod selectors;
 mod style;
 
 pub(crate) use cascade::{
-    acquire_standard_stylo_preferences, enable_unimplemented_preferences,
+    DrawnDeclarations, acquire_standard_stylo_preferences, enable_unimplemented_preferences,
     initialize_stylo_preferences,
 };
 

@@ -168,6 +168,7 @@ fn media_environment(value: &Value) -> CssMediaEnvironment {
             fine: all["fine"].as_bool().unwrap(),
             hover: all["hover"].as_bool().unwrap(),
         },
+        reduced_motion: false,
     }
 }
 
@@ -228,6 +229,7 @@ fn mixed_and_absent_pointer_mappings_follow_stylo_022_media_features() {
                     fine: false,
                     hover: false,
                 },
+                reduced_motion: false,
             },
             [
                 ("pointer-none", "none"),
@@ -254,6 +256,7 @@ fn mixed_and_absent_pointer_mappings_follow_stylo_022_media_features() {
                     fine: true,
                     hover: true,
                 },
+                reduced_motion: false,
             },
             [
                 ("pointer-none", "block"),

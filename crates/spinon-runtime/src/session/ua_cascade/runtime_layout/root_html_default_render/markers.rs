@@ -309,7 +309,7 @@ pub(super) fn render(
         )
         .map(|text| text.with_rounded_clip(clips.rounded_contents(node)))
         .map_err(|error| failure(error.to_string()))?
-        .with_hit_areas(area.into_iter().collect());
+        .with_hit_areas(area.into_iter().map(|area| (area, node)).collect());
         if rest.is_zero() {
             texts.insert(node, text);
         } else if let Some(drawn) = texts.get_mut(&node) {

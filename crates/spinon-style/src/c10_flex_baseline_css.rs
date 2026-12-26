@@ -12,7 +12,8 @@ pub(crate) fn invalidate_chrome_unsupported_last_baseline(
     stylesheet: bool,
 ) -> String {
     let mut offsets = Vec::new();
-    let is_complete = visit_declarations(source, stylesheet, &mut |name, input, _| {
+    let is_complete = visit_declarations(source, stylesheet, |declaration, input| {
+        let name = declaration.name;
         let is_alignment = ["align-content", "place-content"]
             .iter()
             .any(|known| name.eq_ignore_ascii_case(known));

@@ -23,6 +23,8 @@ mod s04;
 mod snapshot;
 mod ua_baseline;
 
+pub(crate) use initial_only::DrawnDeclarations;
+
 pub(crate) use device::{
     acquire_standard_stylo_preferences, enable_unimplemented_preferences,
     initialize_stylo_preferences,

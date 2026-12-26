@@ -396,6 +396,48 @@ fn root_html_page_scale_mapping_applies_dpr_and_initial_scale_once() {
     }
 }
 
+/// 헤더의 번호는 포인터 모양의 차례와 같다.
+#[test]
+fn cursors_have_the_numbers_of_the_header() {
+    let header = include_str!("../../include/spinon_ffi.h");
+    let numbers = header.lines().filter_map(|line| {
+        let (name, number) = line
+            .trim()
+            .strip_prefix("SPINON_CURSOR_")?
+            .split_once(" = ")?;
+        let number: u32 = number.trim_end_matches(',').parse().unwrap();
+        Some((name.to_lowercase().replace('_', "-"), number))
+    });
+    let names = spinon_render::RuntimeCursor::names().iter();
+    let expected = names
+        .zip(0..)
+        .map(|(name, number)| ((*name).to_owned(), number));
+    assert_eq!(numbers.collect::<Vec<_>>(), expected.collect::<Vec<_>>());
+}
+
+/// 점은 기기의 픽셀로 받는다.
+#[test]
+fn cursors_are_found_with_device_pixels() {
+    let node = spinon_core::NodeId::new(7).unwrap();
+    let rect = spinon_render::CssRect::new(0., 0., 301., 40.).unwrap();
+    let paint = spinon_render::RuntimePaint::Opaque(spinon_render::OpaqueCssSrgb::new(18, 52, 86));
+    let item = spinon_render::RuntimeRenderBox::new(node, rect, paint, 0);
+    let mut pointer = spinon_render::RuntimePointer::default();
+    let help = spinon_render::RuntimeCursor::from_name("help").unwrap();
+    pointer.cursors.insert(node, help);
+    let page = spinon_render::RuntimePage::new([301., 100.], [true; 2], [].into()).unwrap();
+    let (key, size) = (empty_scene().key(), CssSize::new(301., 100.).unwrap());
+    let scene = RuntimeRenderSnapshot::new(key, size, vec![item]).unwrap();
+    let scene = scene.with_page(page.with_pointer(pointer));
+    let presentation = PresentationScenes::new();
+    let cursor_at = |y| presentation.cursor_at([600., y]).name();
+    assert_eq!(cursor_at(20.), "auto");
+    let sequence = presentation.invalidate().unwrap();
+    let scene = scene.with_page_scale_transform(2., 1.).unwrap();
+    assert!(presentation.publish(sequence, scene));
+    assert_eq!([79., 81.].map(cursor_at), ["help", "auto"]);
+}
+
 #[test]
 fn page_is_cleared_with_the_color_of_the_drawn_scene() {
     let (dark, light) = ([18, 18, 18, 255], [255, 255, 255, 255]);

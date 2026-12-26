@@ -38,7 +38,7 @@ use super::source_math::winning_layout_math_values;
 use super::source_word_break::{WordBreakSource, winning_word_break_source};
 use super::spacing::{computed_layout_insets, computed_layout_spacing};
 use super::vertical_align::computed_vertical_align;
-use super::webkit_box::{WebkitBox, webkit_box};
+use super::webkit_box::{WebkitBox, crosses_ink, webkit_box};
 use super::{
     computed_aspect_ratio_serialization, computed_layout_aspect_ratio, computed_layout_border,
 };
@@ -370,6 +370,7 @@ pub(super) fn computed_element_output(
             (false, false) => ComputedBlockKind::Flow,
         },
         max_lines,
+        crosses_ink: is_root_html && crosses_ink(computed),
         vertical_align,
         object_position: (is_html_image
             && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)

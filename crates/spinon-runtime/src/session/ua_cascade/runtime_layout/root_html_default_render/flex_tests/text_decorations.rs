@@ -324,7 +324,8 @@ fn unsupported_line_styles_do_not_publish_a_scene() {
         ("text-decoration:underline dashed", false),
         ("text-decoration:underline min(1px, 5%)", false),
         ("text-underline-offset:4px", false),
-        ("text-decoration-skip-ink:none", false),
+        ("text-decoration-skip-ink:none", true),
+        ("text-decoration-skip-ink:all", false),
     ] {
         // 실제 실행 경로에는 고정 글꼴이 없으므로 시스템 글꼴로 그린다.
         let html = paragraph(&format!(r#"<span style="{style}">ab</span>"#));

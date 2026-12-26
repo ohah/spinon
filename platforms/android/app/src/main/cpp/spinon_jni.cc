@@ -1030,6 +1030,15 @@ Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeBeginPresentationUpdate(
   return static_cast<jlong>(spinon_runtime_gpu_host_begin_presentation_update(host));
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeSetReducedMotion(
+    JNIEnv *, jclass, jlong host_handle, jboolean is_reduced) {
+  auto *host = reinterpret_cast<SpinonRuntimeGpuHost *>(
+      static_cast<uintptr_t>(host_handle));
+  spinon_runtime_gpu_host_set_reduced_motion(host,
+                                             is_reduced == JNI_TRUE ? 1 : 0);
+}
+
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeSetEnvironment(
     JNIEnv *env, jclass, jlong host_handle, jfloat width_css_px,
@@ -2365,6 +2374,18 @@ Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeFindScrollTarget(
       context->host, x, y, delta_x, delta_y, &scroll);
   if (status == 0) WriteScrollState(env, scroll, state);
   return status;
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_dev_spinon_bootstrap_C0410RuntimeGpuDemo_nativeCursorAt(
+    JNIEnv *, jclass, jlong context_handle, jfloat x, jfloat y) {
+  auto *context = reinterpret_cast<C0410RuntimeGpuContext *>(
+      static_cast<uintptr_t>(context_handle));
+  if (context == nullptr) return -1;
+  uint32_t cursor = SPINON_CURSOR_AUTO;
+  const int32_t status =
+      spinon_runtime_gpu_host_cursor_at(context->host, x, y, &cursor);
+  return status == 0 ? static_cast<jint>(cursor) : -1;
 }
 
 extern "C" JNIEXPORT jint JNICALL

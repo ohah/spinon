@@ -13,7 +13,7 @@ use super::super::{
     device::{
         LayoutThreadState, acquire_stylo_preferences, initialize_stylo_preferences, make_device,
     },
-    initial_only::InitialOnly,
+    initial_only::{DrawnDeclarations, InitialOnly},
     margin::FLEX_MARGIN_AUTHOR_PROPERTIES,
     runtime_grid::{
         runtime_block_flex_grid_author_properties,
@@ -48,6 +48,7 @@ use crate::{
     CssOrigin, StylesheetRegistry, StylesheetSource, UA_STYLESHEET,
     container_relative_units::first_container_relative_unit,
     font_relative_units::first_font_metric_unit, s04_color_syntax::first_invalid_background_color,
+    stylesheet_registry::RootHtmlConditions,
 };
 
 pub(in crate::stylo_dom::cascade) struct CascadeComputeRequest<'a> {
@@ -100,6 +101,16 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
     }
 
     let mut registry = StylesheetRegistry::with_shared_lock(view.shared_lock().clone());
+    if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+        let device = make_device(view.quirks_mode(), viewport);
+        registry = registry.for_root_html(RootHtmlConditions {
+            media: viewport.media_environment,
+            drawn: DrawnDeclarations {
+                initial: device.default_computed_values_arc().clone(),
+                allowed: RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES,
+            },
+        });
+    }
     registry.append_with_stylo_preferences_held(StylesheetSource {
         id: UA_STYLESHEET_ID.to_owned(),
         base_url: Url::parse(UA_STYLESHEET_URL)
@@ -160,7 +171,9 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                     });
                 }
             }
-            match first_font_metric_unit(&source.css) {
+            // 폼 컨트롤의 안쪽만 가리키는 규칙은 화면과 관계없다.
+            let css = crate::control_parts_css::for_engine(source.css.clone());
+            match first_font_metric_unit(&css) {
                 Ok(Some(unit)) => {
                     return Err(CssCascadeError::UnsupportedFontMetricUnit {
                         source_id: source.id.clone(),
@@ -698,7 +711,9 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                             let Some(text) = generated::text(&style, id)? else {
                                 continue;
                             };
-                            if style.clone_display().is_none() {
+                            if style.clone_display().is_none()
+                                || generated::is_invisible_float(&style, &text)
+                            {
                                 continue;
                             }
                             initial_only.check(&style, id)?;

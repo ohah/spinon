@@ -5,6 +5,7 @@
 //! 스타일을 계산해야 알 수 있어서, 계산한 값이 초기값과 다른 요소가 있을 때 거부합니다.
 
 use spinon_core::NodeId;
+use style::servo_arc::Arc;
 use style::{
     logical_geometry::WritingMode,
     properties::{
@@ -23,7 +24,8 @@ use crate::{
 
 /// 짝이 되는 속성이 초기값이면 어떤 값이든 화면을 바꾸지 않는 속성입니다. 짝이 되는 속성은
 /// `background-image`, `mask-image`, `transform`, `float`, `animation-name`과 `transition`의 두 시간입니다. 이 속성에
-/// 다른 값을 쓰면 그 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다.
+/// 다른 값을 쓰면 그 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다. `quotes`는 따옴표를 넣는 `content`가,
+/// `tab-size`는 그대로 둔 탭이, `caret-color`는 고칠 수 있는 글이 있어야 보이고 모두 거부합니다.
 const NO_EFFECT_ALONE: &[&str] = &[
     "background-attachment",
     "background-origin",
@@ -33,6 +35,9 @@ const NO_EFFECT_ALONE: &[&str] = &[
     "background-size",
     "transform-origin",
     "clear",
+    "caret-color",
+    "quotes",
+    "tab-size",
     "animation-composition",
     "animation-delay",
     "animation-direction",
@@ -57,9 +62,9 @@ const NO_EFFECT_ALONE: &[&str] = &[
     "transition-timing-function",
 ];
 
-/// 초기값이 아니어도 받는 값입니다. 스크롤 막대와 두 번 눌러 확대하기, 스크립트로 스크롤하기가 아직 없어서 화면과 입력이
-/// 초기값과 같습니다. `appearance`는 버튼의 모양을 고를 때 쓰고, 컨트롤의 이름을 적으면 `auto`와 같습니다.
-/// `overscroll-behavior`는 스크롤할 상자를 고를 때 씁니다.
+/// 초기값이 아니어도 받는 값입니다. 스크롤 막대와 두 번 눌러 확대하기, 스크립트로 스크롤하기, 글을 골라 복사하기가 아직
+/// 없어서 화면과 입력이 초기값과 같습니다. `appearance`는 버튼의 모양을 고를 때 쓰고, 컨트롤의 이름을
+/// 적으면 `auto`와 같습니다. `overscroll-behavior`는 스크롤할 상자를 고를 때 씁니다.
 const SAME_RESULT: &[(&str, &[&str])] = &[
     (
         "appearance",
@@ -85,8 +90,56 @@ const SAME_RESULT: &[(&str, &[&str])] = &[
     ("overscroll-behavior-y", &["contain", "none"]),
     ("scroll-behavior", &["smooth"]),
     ("scrollbar-width", &["none"]),
+    ("text-rendering", &["optimizelegibility"]),
     ("touch-action", &["manipulation"]),
+    ("user-select", &["all", "none", "text"]),
 ];
+
+/// 읽을 수 있지만 그리지 못하는 값입니다. 요소를 배치하거나 그릴 때 거부합니다.
+const UNDRAWN: &[(&str, &[&str])] = &[
+    ("display", &["contents", "inline-table", "table"]),
+    ("height", &["stretch"]),
+    ("overflow-x", &["clip"]),
+    ("overflow-y", &["clip"]),
+    ("width", &["stretch"]),
+];
+
+/// `@supports`가 묻는 선언 가운데 이 화면에 그릴 수 있는 것입니다.
+pub(crate) struct DrawnDeclarations {
+    pub(super) initial: Arc<ComputedValues>,
+    pub(super) allowed: &'static [&'static str],
+}
+
+impl DrawnDeclarations {
+    /// `var()`를 넣은 값은 Chrome처럼 언제나 받습니다.
+    pub(crate) fn contains(&self, block: &PropertyDeclarationBlock) -> bool {
+        let is_drawn = |declaration: &PropertyDeclaration| {
+            let PropertyDeclarationId::Longhand(id) = declaration.id() else {
+                return true;
+            };
+            if matches!(declaration, PropertyDeclaration::WithVariables(_))
+                || declaration.get_css_wide_keyword().is_some()
+            {
+                return true;
+            }
+            let id = id.to_physical(WritingMode::horizontal_tb());
+            let mut value = String::new();
+            if declaration.to_css(&mut value).is_err() {
+                return false;
+            }
+            let has = |list: &[(&str, &[&str])]| {
+                let known = list.iter().find(|(name, _)| *name == id.name());
+                known.is_some_and(|(_, values)| values.contains(&value.as_str()))
+            };
+            let initial = self
+                .initial
+                .computed_value_to_string(PropertyDeclarationId::Longhand(id));
+            let is_known = self.allowed.contains(&id.name()) && !has(UNDRAWN);
+            is_known || value == initial || has(SAME_RESULT)
+        };
+        !block.is_empty() && block.declarations().iter().all(is_drawn)
+    }
+}
 
 /// 계산한 값이 초기값이어야 하는 속성과 그 초기값입니다.
 pub(super) struct InitialOnly(Vec<(LonghandId, String)>);
@@ -182,9 +235,11 @@ fn visit_rules(
     for rule in rules {
         match rule {
             CssRule::Style(rule) => add(rule.read_with(guard).block.read_with(guard)),
-            CssRule::Media(media) => visit_rules(&media.rules.read_with(guard).0, guard, add),
-            // 다른 규칙은 앞에서 거부한다.
+            CssRule::NestedDeclarations(rule) => {
+                add(rule.read_with(guard).block.read_with(guard));
+            }
             _ => {}
         }
+        visit_rules(rule.children(guard), guard, add);
     }
 }

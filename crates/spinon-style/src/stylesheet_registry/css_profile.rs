@@ -26,6 +26,8 @@ struct AuthorFeaturePolicy {
     allow_initial_values: bool,
     allow_visibility_collapse: bool,
     allow_visibility_variables: bool,
+    /// 규칙을 묶는 모든 방법과, 화면을 바꾸지 않는 규칙을 받습니다.
+    allow_groups: bool,
 }
 
 pub(super) fn first_unsupported_author_feature(
@@ -123,6 +125,7 @@ pub(super) fn first_unsupported_author_feature_with_media(
             allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
+            allow_groups: false,
         },
     )
 }
@@ -146,6 +149,7 @@ pub(super) fn first_unsupported_runtime_author_feature_with_media(
             allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
+            allow_groups: false,
         },
     )
 }
@@ -169,6 +173,7 @@ pub(super) fn first_unsupported_runtime_root_html_text_paint_author_feature_with
             allow_initial_values: true,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
+            allow_groups: true,
         },
     )
 }
@@ -199,26 +204,26 @@ pub(super) fn first_unsupported_runtime_root_html_system_color(
 }
 
 fn rule_contains_system_color(rule: &CssRule, guard: &SharedRwLockReadGuard<'_>) -> bool {
+    let has_nested = |rule: &CssRule| {
+        let nested = rule.children(guard).iter();
+        nested
+            .clone()
+            .any(|nested| rule_contains_system_color(nested, guard))
+    };
     match rule {
-        CssRule::Style(rule) => {
-            let rule = rule.read_with(guard);
-            let block = rule.block.read_with(guard);
-            block.declarations().iter().any(|declaration| {
+        CssRule::Style(style) => {
+            let style = style.read_with(guard);
+            let block = style.block.read_with(guard);
+            let own = block.declarations().iter().any(|declaration| {
                 let relevant = match declaration.id() {
                     PropertyDeclarationId::Longhand(id) => id.name() == "background-color",
                     PropertyDeclarationId::Custom(_) => true,
                 };
                 relevant && declaration_contains_css_system_color(declaration)
-            })
+            });
+            own || has_nested(rule)
         }
-        CssRule::Media(media) => {
-            let rules = media.rules.read_with(guard);
-            rules
-                .0
-                .iter()
-                .any(|nested| rule_contains_system_color(nested, guard))
-        }
-        _ => false,
+        rule => has_nested(rule),
     }
 }
 
@@ -363,6 +368,7 @@ pub(super) fn first_unsupported_runtime_author_feature(
             allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
+            allow_groups: false,
         },
     )
 }
@@ -387,6 +393,7 @@ pub(super) fn first_unsupported_runtime_hyphens_author_feature(
             allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
+            allow_groups: false,
         },
     )
 }
@@ -411,6 +418,7 @@ pub(super) fn first_unsupported_runtime_registered_properties_author_feature(
             allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables: false,
+            allow_groups: false,
         },
     )
 }
@@ -436,6 +444,7 @@ pub(super) fn first_unsupported_runtime_layered_registered_properties_author_fea
             allow_initial_values: false,
             allow_visibility_collapse: false,
             allow_visibility_variables,
+            allow_groups: false,
         },
     )
 }
@@ -461,6 +470,7 @@ fn first_unsupported_author_feature_with_layer_rules(
             allow_initial_values: false,
             allow_visibility_collapse,
             allow_visibility_variables: false,
+            allow_groups: false,
         },
     )
 }
@@ -478,6 +488,7 @@ fn first_unsupported_author_feature_with_rules(
     {
         // Stylo 0.22 exposes these typed parser events through stable diagnostic prefixes.
         if policy.allow_media
+            && !policy.allow_groups
             && stylesheet
                 .diagnostics
                 .iter()
@@ -727,7 +738,34 @@ fn unsupported_rule_feature(
     allowed_properties: &[&str],
     policy: AuthorFeaturePolicy,
 ) -> Option<String> {
+    if policy.allow_groups
+        && let Some(name) = undrawn_rule(rule)
+    {
+        return Some(format!("지원하지 않는 규칙 {name}"));
+    }
     match rule {
+        // 조건에는 스타일 엔진이 답한다. 맞지 않는 `@supports`의 규칙은 쓰지 않는다.
+        CssRule::Supports(supports) if policy.allow_groups && !supports.enabled => None,
+        CssRule::Media(_)
+        | CssRule::Supports(_)
+        | CssRule::LayerBlock(_)
+        | CssRule::LayerStatement(_)
+        | CssRule::Property(_)
+        | CssRule::Keyframes(_)
+        | CssRule::FontFeatureValues(_)
+        | CssRule::FontPaletteValues(_)
+        | CssRule::Page(_)
+        | CssRule::PositionTry(_)
+        | CssRule::StartingStyle(_)
+        | CssRule::ViewTransition(_)
+            if policy.allow_groups =>
+        {
+            rule.children(guard).iter().find_map(|nested| {
+                unsupported_rule_feature(nested, guard, allowed_properties, policy)
+            })
+        }
+        // 안쪽 규칙의 뒤에 이어서 적은 선언이다. 기본 HTML에서는 값을 계산한 뒤에 확인한다.
+        CssRule::NestedDeclarations(_) if policy.allow_groups => None,
         CssRule::LayerStatement(_) if policy.allow_layers => None,
         CssRule::LayerBlock(layer) if policy.allow_layers => {
             let rules = layer.rules.read_with(guard);
@@ -753,8 +791,17 @@ fn unsupported_rule_feature(
         }
         CssRule::Style(rule) => {
             let rule = rule.read_with(guard);
-            if rule.rules.is_some() {
-                return Some("중첩 CSS 규칙".to_owned());
+            if let Some(rules) = &rule.rules {
+                if !policy.allow_groups {
+                    return Some("중첩 CSS 규칙".to_owned());
+                }
+                let rules = rules.read_with(guard);
+                let nested = rules.0.iter().find_map(|nested| {
+                    unsupported_rule_feature(nested, guard, allowed_properties, policy)
+                });
+                if nested.is_some() {
+                    return nested;
+                }
             }
             let block = rule.block.read_with(guard);
             if policy.allow_initial_values
@@ -803,6 +850,19 @@ fn unsupported_rule_feature(
         }
         CssRule::Property(_) if policy.allow_property_registration => None,
         _ => Some("at-rule 또는 비스타일 규칙".to_owned()),
+    }
+}
+
+/// 화면을 바꾸지만 아직 받지 못하는 규칙이면 그 이름을 돌려줍니다.
+fn undrawn_rule(rule: &CssRule) -> Option<&'static str> {
+    match rule {
+        CssRule::Container(_) => Some("@container"),
+        CssRule::CounterStyle(_) => Some("@counter-style"),
+        CssRule::FontFace(_) => Some("@font-face"),
+        CssRule::Import(_) => Some("@import"),
+        CssRule::Namespace(_) => Some("@namespace"),
+        CssRule::Scope(_) => Some("@scope"),
+        _ => None,
     }
 }
 

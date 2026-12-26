@@ -104,6 +104,13 @@ fn reverted_rules_do_not_count_as_decoration() {
     assert!(!is_native(
         "button{background:red!important}.b{background:revert}"
     ));
+    let layers = "@layer one{button{background:red}}@layer two{.b{background:";
+    assert!(!is_native(&format!("{layers}revert-layer}}}}")));
+    assert!(is_native(&format!("{layers}revert}}}}")));
+    assert!(is_native("@layer two{.b{background:revert-layer}}"));
+    assert!(!is_native(
+        "@layer one{.b{background:red}}.b{background:revert-layer}"
+    ));
 }
 
 /// 단추의 값은 Chrome 159의 UA 스타일시트와 같다.

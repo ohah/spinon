@@ -109,6 +109,45 @@ typedef struct SpinonScroll {
   int32_t end_x;
   int32_t end_y;
 } SpinonScroll;
+/* 마우스 포인터의 모양. CSS cursor의 이름과 같습니다. */
+typedef enum SpinonCursor {
+  SPINON_CURSOR_AUTO = 0,
+  SPINON_CURSOR_DEFAULT = 1,
+  SPINON_CURSOR_NONE = 2,
+  SPINON_CURSOR_CONTEXT_MENU = 3,
+  SPINON_CURSOR_HELP = 4,
+  SPINON_CURSOR_POINTER = 5,
+  SPINON_CURSOR_PROGRESS = 6,
+  SPINON_CURSOR_WAIT = 7,
+  SPINON_CURSOR_CELL = 8,
+  SPINON_CURSOR_CROSSHAIR = 9,
+  SPINON_CURSOR_TEXT = 10,
+  SPINON_CURSOR_VERTICAL_TEXT = 11,
+  SPINON_CURSOR_ALIAS = 12,
+  SPINON_CURSOR_COPY = 13,
+  SPINON_CURSOR_MOVE = 14,
+  SPINON_CURSOR_NO_DROP = 15,
+  SPINON_CURSOR_NOT_ALLOWED = 16,
+  SPINON_CURSOR_GRAB = 17,
+  SPINON_CURSOR_GRABBING = 18,
+  SPINON_CURSOR_ALL_SCROLL = 19,
+  SPINON_CURSOR_COL_RESIZE = 20,
+  SPINON_CURSOR_ROW_RESIZE = 21,
+  SPINON_CURSOR_N_RESIZE = 22,
+  SPINON_CURSOR_E_RESIZE = 23,
+  SPINON_CURSOR_S_RESIZE = 24,
+  SPINON_CURSOR_W_RESIZE = 25,
+  SPINON_CURSOR_NE_RESIZE = 26,
+  SPINON_CURSOR_NW_RESIZE = 27,
+  SPINON_CURSOR_SE_RESIZE = 28,
+  SPINON_CURSOR_SW_RESIZE = 29,
+  SPINON_CURSOR_EW_RESIZE = 30,
+  SPINON_CURSOR_NS_RESIZE = 31,
+  SPINON_CURSOR_NESW_RESIZE = 32,
+  SPINON_CURSOR_NWSE_RESIZE = 33,
+  SPINON_CURSOR_ZOOM_IN = 34,
+  SPINON_CURSOR_ZOOM_OUT = 35,
+} SpinonCursor;
 typedef enum SpinonTaskPriority {
   SPINON_TASK_PRIORITY_USER_BLOCKING = 0,
   SPINON_TASK_PRIORITY_USER_VISIBLE = 1,
@@ -596,6 +635,10 @@ SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_c10_3_5_positioned_flex_fixtur
    호출자가 다른 함수에 전달하지 않습니다. 성공 여부 확인 외 용도로 보관하지 마세요. */
 uint64_t spinon_runtime_gpu_host_begin_presentation_update(
     SpinonRuntimeGpuHost *host);
+/* 기기에서 움직임을 줄이도록 설정했는지 여부(0 또는 1)입니다. CSS의 prefers-reduced-motion이고, 다음에 부르는
+   spinon_runtime_gpu_host_set_environment부터 씁니다. */
+int32_t spinon_runtime_gpu_host_set_reduced_motion(SpinonRuntimeGpuHost *host,
+                                                   int32_t is_reduced);
 /* `layout_timeout_millis`는 CSS 계산 결과 대기만 제한합니다. */
 int32_t spinon_runtime_gpu_host_set_environment(
     SpinonRuntimeGpuHost *host, float width_css_px, float height_css_px,
@@ -835,6 +878,11 @@ int32_t spinon_runtime_gpu_host_scroll_target_at(SpinonRuntimeGpuHost *host,
                                                  int32_t delta_x_px,
                                                  int32_t delta_y_px,
                                                  SpinonScroll *scroll);
+/* 화면의 점(기기의 픽셀)에 마우스 포인터가 있을 때의 모양(SpinonCursor)을 적습니다. draw와 같은 render queue에서
+   호출합니다. */
+int32_t spinon_runtime_gpu_host_cursor_at(SpinonRuntimeGpuHost *host,
+                                          float x_px, float y_px,
+                                          uint32_t *cursor);
 /* 대상을 기기의 픽셀만큼 스크롤하고 옮긴 뒤의 자리와 끝을 적습니다. draw와 같은 render queue에서 호출하며, 바뀐 자리는
    다음 draw에 나타납니다. 이동량이 0이면 현재 자리만 읽습니다. 상자가 없어졌으면 문서의 자리를 적습니다. */
 int32_t spinon_runtime_gpu_host_scroll_by(SpinonRuntimeGpuHost *host,

@@ -111,6 +111,7 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare_text_owners(
         isolated: BTreeSet::new(),
         boxed_inlines: BTreeSet::new(),
         outlined_inlines: BTreeSet::new(),
+        crossed: BTreeSet::new(),
         contexts: BTreeSet::new(),
         inline_layers: BTreeSet::new(),
         engine: engine.clone(),

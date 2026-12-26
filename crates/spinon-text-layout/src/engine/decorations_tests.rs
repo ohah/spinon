@@ -51,6 +51,8 @@ fn rows(text: &str, size: f32, decoration: TextDecoration<u8>, scale: f32) -> Ve
         inlines: &BTreeMap::new(),
         glyph_shifts: &shifts,
         inline_offsets: &BTreeMap::new(),
+        crossed_inlines: &Default::default(),
+        is_crossed: false,
     };
     let rects = engine.decoration_rects(&input, &layout, decorations, [0.0; 2], scale);
     let mut rows: Vec<_> = rects

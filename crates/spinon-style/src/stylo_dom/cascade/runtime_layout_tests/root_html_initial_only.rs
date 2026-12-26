@@ -80,6 +80,9 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         // 지금은 초기값과 결과가 같거나 스크롤할 상자를 고를 때 쓴다.
         "overscroll-behavior: contain none; scroll-behavior: smooth",
         "scrollbar-width: none; touch-action: manipulation",
+        "appearance: button; user-select: none; text-rendering: optimizeLegibility",
+        // 따옴표를 넣는 `content`와 그대로 둔 탭, 고칠 수 있는 글이 없다.
+        "quotes: none; tab-size: 4; caret-color: red",
     ] {
         assert_eq!(rejected(css), [None, None], "{css}");
     }
@@ -101,6 +104,11 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         ("transition: opacity 0s 1s", "transition-delay", "1s"),
         ("animation: spin 1s", "animation-name", "spin"),
         ("outline: 1px auto", "outline-style", "auto"),
+        (
+            "text-rendering: geometricPrecision",
+            "text-rendering",
+            "geometricprecision",
+        ),
         ("backdrop-filter: blur(2px)", "backdrop-filter", "blur(2px)"),
         ("contain: paint", "contain", "paint"),
         ("counter-increment: item", "counter-increment", "item 1"),
@@ -130,22 +138,64 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
     }
 }
 
+/// 스타일시트를 그릴 수 있는지 확인한다.
+fn compute(css: &str) -> Result<(), CssCascadeError> {
+    let sheet = StylesheetSource {
+        id: "sheet".to_owned(),
+        base_url: "https://spinon.invalid/index.html".to_owned(),
+        origin: CssOrigin::Author,
+        css: css.to_owned(),
+    };
+    let styles = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+        &view_for_inline_style("").0,
+        &[sheet],
+        CssViewport::C04_FIXTURE,
+        Default::default(),
+    );
+    styles.map(|_| ())
+}
+
 #[test]
-fn media_rules_are_checked_only_while_they_apply() {
-    for (width, is_rejected) in [("1px", true), ("9999px", false)] {
-        let sheet = StylesheetSource {
-            id: "media".to_owned(),
-            base_url: "https://spinon.invalid/index.html".to_owned(),
-            origin: CssOrigin::Author,
-            css: format!("@media (min-width: {width}) {{ div {{ filter: blur(2px) }} }}"),
-        };
-        let styles = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
-            &view_for_inline_style("").0,
-            &[sheet],
-            CssViewport::C04_FIXTURE,
-            Default::default(),
-        );
-        assert_eq!(styles.is_err(), is_rejected, "{width}");
+fn grouped_rules_are_checked_only_while_they_apply() {
+    for css in [
+        "@media (min-width: 9999px) { div { filter: blur(2px) } }",
+        "@media print { div { filter: blur(2px) } }",
+        "@media (nonsense) { div { filter: blur(2px) } }",
+        // 그리지 못하는 선언을 묻는 조건은 틀리다. 그 안의 규칙은 읽지 않는다.
+        "@supports (nonsense: 1) { div { filter: blur(2px) } }",
+        "@supports (filter: blur(2px)) { div { filter: blur(2px) } ::marker { color: red } }",
+        "@supports (height: stretch) { div { height: stretch } }",
+        "@supports (display: contents) { div { display: contents } }",
+        "div { @supports not (display: flex) { filter: blur(2px) } }",
+        "div { @media print { filter: blur(2px) } color: red }",
+        "@layer base, theme; @layer base { div { color: red } }",
+        // 인쇄와 움직임에만 쓰는 규칙과 Chrome도 모르는 규칙이다.
+        "@page { margin: 1cm } @keyframes turn { to { opacity: 0 } } @nonsense { div { top: 0 } }",
+        "@property --size { syntax: '<length>'; inherits: false; initial-value: 1px }",
+        "@starting-style { div { opacity: 0 } }",
+        "div { @starting-style { opacity: 0 } @nonsense x; @nonsense { top: 0 } color: red }",
+    ] {
+        assert!(compute(css).is_ok(), "{css} {:?}", compute(css));
+    }
+    for css in [
+        "@media (min-width: 1px) { div { filter: blur(2px) } }",
+        "@supports (display: flex) { div { filter: blur(2px) } }",
+        "@supports (display: flex) { li::marker { color: red } }",
+        "@layer base { @layer inner { div { filter: blur(2px) } } }",
+        ":root { &:is(div) { filter: blur(2px) } }",
+        ":root { li::marker { color: red } }",
+        "div { p { color: red } filter: blur(2px) }",
+        "div { @media (min-width: 1px) { filter: blur(2px) } }",
+        "@container (min-width: 1px) { div { color: red } }",
+        "div { @container (min-width: 1px) { color: red } }",
+        "div { @starting-style { opacity: 0 } filter: blur(2px) }",
+        "@counter-style dots { system: cyclic; symbols: '*' }",
+        "@font-face { font-family: a; src: url(a.ttf) }",
+        "@import 'a.css';",
+        "@namespace a url(https://spinon.invalid/a);",
+        "@scope (div) { p { color: red } }",
+    ] {
+        assert!(compute(css).is_err(), "{css}");
     }
 }
 
@@ -238,20 +288,6 @@ fn a_picture_that_would_replace_an_element_is_rejected() {
 
 #[test]
 fn pseudo_elements_that_would_change_the_screen_are_rejected() {
-    let compute = |css: &str| {
-        let sheet = StylesheetSource {
-            id: "pseudo".to_owned(),
-            base_url: "https://spinon.invalid/index.html".to_owned(),
-            origin: CssOrigin::Author,
-            css: css.to_owned(),
-        };
-        compute_runtime_root_html_text_paint_cascade_with_stylesheets(
-            &view_for_inline_style("").0,
-            &[sheet],
-            CssViewport::C04_FIXTURE,
-            Default::default(),
-        )
-    };
     for css in [
         "*, *::before, *::after { box-sizing: border-box }",
         "div::before { content: none; color: red }",

@@ -59,6 +59,30 @@ fn hidden_boxes_are_not_checked() {
     assert_eq!(layout_of(html).error, None);
 }
 
+/// 자리도 그림도 없는 띄운 상자는 만들지 않는다. 글이나 여백이 있으면 거부한다.
+#[test]
+fn invisible_floats_are_dropped() {
+    let failure = |style: &str| {
+        let html = format!(
+            r"<!doctype html><html><head><style>nav li::before{{float:left;{style}}}</style></head><body><nav><ul><li>x</li></ul></nav></body></html>"
+        );
+        layout_of(&html).error.and_then(|error| error.property)
+    };
+    assert_eq!(failure(r"content:'\200B'"), None);
+    assert_eq!(failure("content:''"), None);
+    let refused = Some("::before float: left");
+    for style in [
+        "content:'x'",
+        r"content:'\200B x'",
+        r"content:'\200B';padding-left:4px",
+        r"content:'\200B';width:4px",
+        r"content:'\200B';border:1px solid",
+        r"content:'\200B';margin-right:4px",
+    ] {
+        assert_eq!(failure(style).as_deref(), refused, "{style}");
+    }
+}
+
 fn layout_of(html: &str) -> crate::RuntimeLayoutSnapshot {
     let (session, _) = crate::RuntimeSession::new_runtime_gpu_with_root_html(html).unwrap();
     session
