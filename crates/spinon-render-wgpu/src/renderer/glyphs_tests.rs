@@ -107,7 +107,7 @@ fn glyph_vertices_clip_both_geometry_and_mask_coordinates_at_half_open_edge() {
     append_text_vertices(
         &mut vertices,
         &text,
-        RuntimeRoundedMask::default(),
+        (text.clip_css_px(), RuntimeRoundedMask::default()),
         &atlas,
         mapping,
         false,
@@ -174,7 +174,10 @@ fn page_scale_maps_glyph_raster_and_clips_it_at_visual_viewport() {
     append_text_vertices(
         &mut vertices,
         &scene.texts()[0],
-        RuntimeRoundedMask::default(),
+        (
+            scene.texts()[0].clip_css_px(),
+            RuntimeRoundedMask::default(),
+        ),
         &atlas,
         mapping,
         false,
@@ -205,7 +208,7 @@ fn page_scale_maps_glyph_raster_and_clips_it_at_visual_viewport() {
     append_text_vertices(
         &mut clipped_vertices,
         &outside_text,
-        RuntimeRoundedMask::default(),
+        (outside_text.clip_css_px(), RuntimeRoundedMask::default()),
         &outside_atlas,
         mapping,
         false,
@@ -245,7 +248,7 @@ fn rectangles_are_drawn_between_glyphs_with_one_covered_pixel() {
     append_text_vertices(
         &mut vertices,
         &text,
-        RuntimeRoundedMask::default(),
+        (text.clip_css_px(), RuntimeRoundedMask::default()),
         &atlas,
         mapping,
         false,

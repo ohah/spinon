@@ -167,7 +167,7 @@ pub(super) fn to_taffy_style(
         };
     let align_items = to_taffy_align_items(style.align_items);
     let align_self = to_taffy_align_self(style.align_self);
-    let block_kind = style.block_kind;
+    let (block_kind, holds_fixed) = (style.block_kind, style.holds_fixed);
     let style_ratio = style.preferred_ratio.map(|ratio| PreferredRatio {
         width: ratio.width,
         height: ratio.height,
@@ -374,6 +374,9 @@ pub(super) fn to_taffy_style(
     };
     let mut compact = CompactTaffyStyle::from(style);
     compact.block_kind = block_kind;
+    if holds_fixed {
+        compact.hold_fixed();
+    }
     if let Some(ratio) = style_ratio {
         compact.set_preferred_ratio(ratio);
     }

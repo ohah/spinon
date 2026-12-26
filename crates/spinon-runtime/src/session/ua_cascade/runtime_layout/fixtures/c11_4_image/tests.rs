@@ -300,6 +300,7 @@ fn style(
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         c11_4_zoom: None,
         stacking_opacity: None,
+        transform: None,
         stacking_visibility: None,
         layout_overflow_x: None,
         layout_overflow_y: None,

@@ -30,6 +30,7 @@ mod shadow;
 mod snapshot;
 mod sticky_box;
 mod text;
+mod transformed_box;
 mod viewport;
 
 pub use background::{
@@ -94,6 +95,7 @@ pub use text::{
     RuntimeBlankArea, RuntimeGlyphBitmap, RuntimeRenderText, RuntimeTextBackground,
     RuntimeTextRect, RuntimeTextStep, snap_text_origin,
 };
+pub use transformed_box::{RuntimePixelMap, RuntimeScreenMask, RuntimeTransformedBox};
 pub use viewport::RuntimePageScaleTransform;
 
 #[cfg(test)]
@@ -195,6 +197,22 @@ impl CssClip {
     pub fn with_y(mut self, clip: CssAxisClip) -> Self {
         self.y = Some(self.y.map_or(clip, |current| current.intersect(clip)));
         self
+    }
+
+    /// 기기 픽셀로 잰 왼쪽, 위, 오른쪽, 아래 끝입니다. 제한하지 않는 축은 아주 멀리까지 엽니다. 두 축을 모두 제한하지 않으면
+    /// 없습니다.
+    fn edges_px(self, scale: [f64; 2]) -> Option<[f64; 4]> {
+        const FAR: f64 = (1 << 24) as f64;
+        if self == Self::unconstrained() {
+            return None;
+        }
+        let ends = |axis: Option<CssAxisClip>, scale: f64| {
+            axis.map_or([-FAR, FAR], |axis| {
+                [axis.min, axis.max].map(|edge| f64::from(edge) * scale)
+            })
+        };
+        let ([left, right], [top, bottom]) = (ends(self.x, scale[0]), ends(self.y, scale[1]));
+        Some([left, top, right, bottom])
     }
 
     pub fn contains(self, x: f32, y: f32) -> bool {

@@ -1,7 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, NodeId};
-use spinon_style::{ComputedCssPosition, ComputedElementStyle, ComputedStyleSnapshot};
+use spinon_style::{
+    ComputedCssPosition, ComputedElementStyle, ComputedStyleProfile, ComputedStyleSnapshot,
+};
 
 use crate::StyleLayoutError;
 
@@ -10,6 +12,10 @@ pub(super) fn validate_fixed_ancestor_effects(
     root: HostNodeHandle,
     snapshot: &ComputedStyleSnapshot,
 ) -> Result<(), StyleLayoutError> {
+    // 기본 HTML에서는 변환한 상자가 고정 상자의 기준이 된다. 나머지 효과는 스타일을 계산할 때 거부한다.
+    if snapshot.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+        return Ok(());
+    }
     let mut computed = BTreeMap::<NodeId, &ComputedElementStyle>::new();
     for element in snapshot.elements.iter() {
         computed.entry(element.node_id).or_insert(element);

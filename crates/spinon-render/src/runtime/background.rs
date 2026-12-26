@@ -5,7 +5,7 @@ mod tests;
 pub use place::RuntimeBackgroundPlace;
 
 use super::{
-    CssRect, RuntimeBorder, RuntimeGradient, RuntimeLength, RuntimeMaskedRect,
+    CssRect, RuntimeBorder, RuntimeGradient, RuntimeLength, RuntimeMaskedRect, RuntimePixelMap,
     RuntimePlacedGradient, RuntimeSrgbColor, snap_to_pixel,
 };
 
@@ -130,6 +130,29 @@ impl RuntimeBackgroundPaint {
 }
 
 impl RuntimeBackgroundFill {
+    /// 변환한 자리에 놓은 층과, 칠할 자리의 네 끝입니다. 덮인 비율은 칠할 조각에 따로 적으므로 층의 자리는 넉넉하게 엽니다.
+    pub(super) fn mapped(self, map: RuntimePixelMap) -> (Self, [f64; 4]) {
+        let area = map.edges(self.area);
+        let start = map.point(self.tiles.map(|tile| tile.start));
+        let mut tiles = self.tiles;
+        for (tile, start) in tiles.iter_mut().zip(start) {
+            tile.start = start;
+            tile.density /= map.scale();
+            tile.cell_px *= map.scale();
+        }
+        let fill = Self {
+            area: [
+                area[0].floor(),
+                area[1].floor(),
+                area[2].ceil(),
+                area[3].ceil(),
+            ],
+            tiles,
+            gradient: self.gradient.scaled(map.scale()),
+        };
+        (fill, area)
+    }
+
     /// Chrome은 되풀이하는 그림을 정수 개의 칸으로 그려 두고 이웃한 칸을 섞어 늘어놓습니다.
     fn color_at(&self, pixel: [i32; 2]) -> [f64; 4] {
         let [left, top, right, bottom] = self.area;
@@ -186,7 +209,7 @@ impl RuntimeBackgroundTile {
 /// 가로와 세로에서 덮인 비율로 구한, 그림이 칸을 덮은 비율입니다.
 ///
 /// Chrome은 적게 덮인 쪽을 따르고, 두 축이 모두 반보다 적게 덮이면 모서리를 팔각형처럼 깎습니다.
-fn corner_coverage(across: f64, down: f64) -> f64 {
+pub(super) fn corner_coverage(across: f64, down: f64) -> f64 {
     let (less, more) = (across.min(down), across.max(down));
     let cut = (std::f64::consts::SQRT_2 - 1.0) * (0.5 - more).max(0.0);
     (less - cut).max(0.0)
@@ -286,7 +309,7 @@ impl RuntimeBackgroundLayer {
     }
 
     /// 층을 놓을 자리와 색을 구합니다. `page`는 문서의 너비와 높이(픽셀)입니다. 보이지 않으면 `None`입니다.
-    fn fill(
+    pub(super) fn fill(
         &self,
         frame: CssRect,
         border: RuntimeBorder,
@@ -356,7 +379,7 @@ impl RuntimeBackgroundLayer {
     }
 
     /// 칠할 자리가 테두리 상자에서 들어간 거리입니다. 단위는 기기의 픽셀입니다.
-    fn clip_insets(&self, scale: [f64; 2]) -> [f64; 4] {
+    pub(super) fn clip_insets(&self, scale: [f64; 2]) -> [f64; 4] {
         self.edges.insets(self.clip, scale)
     }
 

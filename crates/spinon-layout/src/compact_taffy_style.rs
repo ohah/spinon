@@ -2,11 +2,11 @@ use spinon_core::NodeId;
 use taffy::geometry::{Line, Point, Rect, Size};
 use taffy::style::{
     AlignContent, AlignItems, AlignItemsKeyword, AlignSelf, BlockContainerStyle, BlockItemStyle,
-    BoxGenerationMode, BoxSizing, Contain, Direction, Display, FlexDirection, FlexWrap,
-    FlexboxContainerStyle, FlexboxItemStyle, GenericGridTemplateComponent, GridAutoFlow,
-    GridContainerStyle, GridItemStyle, GridPlacement, GridTemplateArea, GridTemplateAreas,
-    GridTemplateRepetition, JustifyContent, LengthPercentage, LengthPercentageAuto, OofItemStyle,
-    Overflow, Position, PreferredRatio, TextAlign,
+    BoxGenerationMode, BoxSizing, Contain, ContainingBlockClaims, Direction, Display,
+    FlexDirection, FlexWrap, FlexboxContainerStyle, FlexboxItemStyle, GenericGridTemplateComponent,
+    GridAutoFlow, GridContainerStyle, GridItemStyle, GridPlacement, GridTemplateArea,
+    GridTemplateAreas, GridTemplateRepetition, JustifyContent, LengthPercentage,
+    LengthPercentageAuto, OofItemStyle, Overflow, Position, PreferredRatio, TextAlign,
 };
 use taffy::{CoreStyle, Dimension, GridTemplateComponent, TrackSizingFunction};
 
@@ -47,6 +47,15 @@ enum RatioKind {
     PreferredContentBox,
 }
 
+/// 배치에서 따로 다루는 상자의 종류이다. 대체 요소에는 자손이 없으므로 한 상자가 둘을 겸하지 않는다.
+#[derive(Copy, Clone, PartialEq)]
+enum BoxRole {
+    Plain,
+    Replaced,
+    /// `position`과 관계없이 `absolute`와 `fixed` 자손의 기준이 되는 상자
+    Holder,
+}
+
 /// Taffy `Style`은 모든 노드에 Grid track·line·area 필드를 포함합니다.
 /// 이 투영은 현재 Spinon 레이아웃 프로필이 사용하는 값만 보존합니다.
 #[derive(Clone)]
@@ -54,7 +63,7 @@ pub(super) struct CompactTaffyStyle {
     pub(super) display: Display,
     /// `display`가 `Block`일 때 어떤 블록인지 나타낸다.
     pub(super) block_kind: LayoutBlockKind,
-    item_is_replaced: bool,
+    role: BoxRole,
     box_sizing: BoxSizing,
     direction: Direction,
     overflow: Point<Overflow>,
@@ -117,6 +126,13 @@ impl CompactTaffyStyle {
             width: ratio.width,
             height: ratio.height,
         };
+    }
+
+    /// `absolute`와 `fixed` 자손의 기준으로 삼습니다.
+    pub(super) fn hold_fixed(&mut self) {
+        if self.role == BoxRole::Plain {
+            self.role = BoxRole::Holder;
+        }
     }
 
     pub(super) fn disable_aspect_ratio(&mut self) {
@@ -186,7 +202,10 @@ impl From<taffy::Style> for CompactTaffyStyle {
         Self {
             display: style.display,
             block_kind: LayoutBlockKind::Flow,
-            item_is_replaced: style.item_is_replaced,
+            role: match style.item_is_replaced {
+                true => BoxRole::Replaced,
+                false => BoxRole::Plain,
+            },
             box_sizing: style.box_sizing,
             direction: style.direction,
             overflow: style.overflow,
@@ -265,11 +284,11 @@ impl CoreStyle for CompactTaffyStyle {
     }
 
     fn is_compressible_replaced(&self) -> bool {
-        self.item_is_replaced
+        self.role == BoxRole::Replaced
     }
 
     fn is_replaced(&self) -> bool {
-        self.item_is_replaced
+        self.role == BoxRole::Replaced
     }
 
     fn box_sizing(&self) -> BoxSizing {
@@ -290,6 +309,14 @@ impl CoreStyle for CompactTaffyStyle {
 
     fn position(&self) -> Position {
         self.position
+    }
+
+    fn is_containing_block(&self) -> ContainingBlockClaims {
+        let is_holder = self.role == BoxRole::Holder;
+        ContainingBlockClaims {
+            absolute: is_holder || self.position.is_positioned(),
+            fixed: is_holder,
+        }
     }
 
     fn inset(&self) -> Rect<LengthPercentageAuto> {

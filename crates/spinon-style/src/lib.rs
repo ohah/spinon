@@ -24,6 +24,7 @@ mod computed_css_color;
 mod computed_list_item;
 mod computed_object_position;
 mod computed_outline;
+mod computed_transform;
 mod container_relative_units;
 mod control_parts_css;
 mod css_declarations;
@@ -50,6 +51,7 @@ pub use computed_css_color::{ComputedCssColor, ComputedCssColorSpace};
 pub use computed_list_item::{ComputedListItem, ComputedListMarker};
 pub use computed_object_position::ComputedObjectPosition;
 pub use computed_outline::ComputedOutline;
+pub use computed_transform::{ComputedTransform, CssAxisTransform};
 pub use opaque_css_srgb::{ComputedBackgroundPaint, ComputedSrgbColor, OpaqueCssSrgb};
 pub use stylesheet_registry::{
     CssOrigin, CssParseDiagnostic, RegisteredStylesheet, StylesheetRegistry,

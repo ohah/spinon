@@ -54,7 +54,7 @@ impl Layers {
             } else {
                 None
             };
-            // 반투명한 묶음과 `isolation:isolate`는 `position`이 없어도 `z-index:0`인 층으로 그린다.
+            // 반투명한 묶음과 변환한 상자, `isolation:isolate`는 `position`이 없어도 `z-index:0`인 층으로 그린다.
             if handle != root && (is_positioned || z_index.is_some() || is_isolated(style)) {
                 found.members.insert(id);
                 let layers = found.contexts.entry(context).or_default();
@@ -109,12 +109,15 @@ pub fn forms_context(
     Ok(is_stuck || is_isolated(style) || takes_index && z_index(style)?.is_some())
 }
 
-/// 반투명하거나 `isolation:isolate`여서 자손까지 한 묶음으로 그리는 요소인지 여부입니다.
+/// 반투명하거나 변환했거나 `isolation:isolate`여서 자손까지 한 묶음으로 그리는 요소인지 여부입니다.
 fn is_isolated(style: &ComputedElementStyle) -> bool {
     let is_translucent = style
         .stacking_opacity
         .is_some_and(|opacity| opacity.value() < 1.0);
-    is_translucent || style.properties.get("isolation").map(String::as_str) == Some("isolate")
+    let is_transformed = style.transform.is_some();
+    is_translucent
+        || is_transformed
+        || style.properties.get("isolation").map(String::as_str) == Some("isolate")
 }
 
 /// 줄 안의 다른 글과 따로 그리는 인라인 요소입니다. `position:relative`이거나 반투명하거나 `isolation:isolate`입니다.

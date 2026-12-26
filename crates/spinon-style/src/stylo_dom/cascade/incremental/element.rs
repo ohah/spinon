@@ -267,6 +267,9 @@ pub(super) fn computed_element_output(
     let vertical_align = (is_inline || is_atomic_inline)
         .then(|| computed_vertical_align(computed, node_id))
         .transpose()?;
+    if is_root_html && runtime_paint::will_change_isolates(computed) {
+        computed_properties.insert("isolation".to_owned(), "isolate".to_owned());
+    }
     let layout_suppressed = ancestor_hidden
         || computed_properties
             .get("display")
@@ -379,6 +382,12 @@ pub(super) fn computed_element_output(
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         c11_4_zoom,
         stacking_opacity,
+        // 줄 안의 요소는 변환하지 않는다.
+        transform: if is_root_html && !layout_suppressed && !is_inline {
+            runtime_paint::computed_transform(computed, node_id)?
+        } else {
+            None
+        },
         stacking_visibility,
         layout_overflow_x,
         layout_overflow_y,

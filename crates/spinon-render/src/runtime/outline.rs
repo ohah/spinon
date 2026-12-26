@@ -83,24 +83,41 @@ impl RuntimeOutline {
         self.rounded_clip
     }
 
-    /// 선을 기기 픽셀에 맞춘 사각형으로 나눕니다. `scale`은 CSS 1px이 차지하는 가로와 세로 픽셀 수입니다.
-    pub fn pixel_rects(&self, scale: [f64; 2]) -> Vec<RuntimePixelRect> {
+    /// 기기의 픽셀로 잰 선의 너비와, 영역에서 떨어진 거리입니다. 선이 없으면 `None`입니다.
+    fn width_and_offset(&self, scale: [f64; 2]) -> Option<[i32; 2]> {
         let width = f64::from(self.side.width_css_px());
-        if width <= 0.0 {
-            return Vec::new();
-        }
-        let width = ((width * scale[0]).round() as i32).max(1);
         // 거리는 스타일을 계산할 때 이미 픽셀에 맞췄다.
         let offset = (f64::from(self.offset) * scale[0]).round() as i32;
+        (width > 0.0).then(|| [((width * scale[0]).round() as i32).max(1), offset])
+    }
+
+    /// 상자 하나를 두르는 선을, 배율이 1인 테두리와 그 모서리, 테두리 상자로 바꿉니다. 단위는 기기의 픽셀입니다.
+    pub(super) fn frame(
+        &self,
+        scale: [f64; 2],
+    ) -> Option<(RuntimeBorder, RuntimeCornerRadii, [i32; 4])> {
+        let [area] = &self.areas[..] else {
+            return None;
+        };
+        let [width, offset] = self.width_and_offset(scale)?;
+        self.around_one(snapped(*area, scale), width, offset, scale)
+    }
+
+    /// 선을 기기 픽셀에 맞춘 사각형으로 나눕니다. `scale`은 CSS 1px이 차지하는 가로와 세로 픽셀 수입니다.
+    pub fn pixel_rects(&self, scale: [f64; 2]) -> Vec<RuntimePixelRect> {
+        let Some([width, offset]) = self.width_and_offset(scale) else {
+            return Vec::new();
+        };
         let areas = self.areas.iter().map(|area| snapped(*area, scale));
         let areas: Vec<_> = areas.collect();
-        if let [area] = areas.as_slice() {
-            let [left, top, right, bottom] = *area;
-            // Chrome은 크기가 없는 상자의 선이 상자 밖으로 나오지 않으면 그리지 않는다.
-            if (left == right || top == bottom) && offset + width <= 0 {
+        if let [_] = areas.as_slice() {
+            let Some((border, radii, outer)) = self.frame(scale) else {
                 return Vec::new();
-            }
-            return self.around_one(*area, width, offset, scale);
+            };
+            return match radii.is_zero() {
+                true => border.pixel_rects(outer, [1.0; 2]),
+                false => rounded_pixel_rects(None, border, radii, outer, [1.0; 2]),
+            };
         }
         let Some(color) = self.side.paint().color() else {
             return Vec::new();
@@ -124,16 +141,19 @@ impl RuntimeOutline {
         width: i32,
         offset: i32,
         scale: [f64; 2],
-    ) -> Vec<RuntimePixelRect> {
+    ) -> Option<(RuntimeBorder, RuntimeCornerRadii, [i32; 4])> {
+        let [left, top, right, bottom] = area;
+        // Chrome은 크기가 없는 상자의 선이 상자 밖으로 나오지 않으면 그리지 않는다.
+        if (left == right || top == bottom) && offset + width <= 0 {
+            return None;
+        }
         // 픽셀로 바꾼 길이를 그대로 쓰도록 배율이 1인 테두리로 그린다.
-        let side = RuntimeBorderSide::new(width as f32, self.side.paint());
-        let Ok(side) = side.map(|side| side.with_style(self.side.style())) else {
-            return Vec::new();
-        };
+        let side = RuntimeBorderSide::new(width as f32, self.side.paint()).ok()?;
+        let side = side.with_style(self.side.style());
         let border = RuntimeBorder::new(side, side, side, side);
         let outer = grown(moved(area, offset), width);
         if self.radii.is_zero() {
-            return border.pixel_rects(outer, [1.0; 2]);
+            return Some((border, RuntimeCornerRadii::NONE, outer));
         }
         let [left, top, right, bottom] = area.map(f64::from);
         let inner = Rounded::new([left, top], [right, bottom], self.radii.scaled(scale));
@@ -144,7 +164,7 @@ impl RuntimeOutline {
             false => [0, 1].map(|axis| (radius[axis] + by[axis]).max(0.0) as f32),
         });
         let radii = RuntimeCornerRadii::new(radii).unwrap_or_default();
-        rounded_pixel_rects(None, border, radii, outer, [1.0; 2])
+        Some((border, radii, outer))
     }
 }
 

@@ -45,6 +45,8 @@ mod markers;
 mod outlines;
 #[path = "root_html_default_render/style.rs"]
 mod style;
+#[path = "root_html_default_render/text_map.rs"]
+mod text_map;
 #[path = "root_html_default_render/text_overflow.rs"]
 mod text_overflow;
 #[path = "root_html_default_render/tree.rs"]
@@ -58,10 +60,12 @@ pub(super) use self::fixture::{
     prepare_text_owners as prepare_fixture_text_owners,
 };
 
+use self::inline_paint::Fill;
 use self::style::{
     inline_run_style, paragraph_style, property, require_property, runtime_text_color,
     unsupported_style, validate_frame,
 };
+use self::text_map::TextMap;
 use self::tree::{collect_handles, validate_root, validate_visible_tree};
 
 /// 요소마다 직접 가진 글자의 색입니다. `visibility`로 숨긴 요소에는 색이 없습니다.
@@ -513,8 +517,9 @@ pub(super) fn attach(
             }
         }
     }
-    for (mut paragraph, rest, layers, layer) in drawn {
-        let moved = rest.css_px(scale);
+    for (mut paragraph, stuck, layers, layer) in drawn {
+        let (moved, map) = scene.text_place(paragraph.owner).still(stuck, scale);
+        let moved = moved.map(f64::from);
         let offset = layer.and_then(|layer| output.layout.inline_offsets.get(&layer));
         let [across, down] = offset.copied().unwrap_or_default();
         paragraph.offset[0] += across;
@@ -597,9 +602,18 @@ pub(super) fn attach(
                 glyph.y += shift;
             }
         }
+        // 변환한 자리의 글은 바뀐 크기로 그린다. 원점은 그대로 두고 글자의 자리를 옮긴다.
+        let map = map.map(|map| TextMap::new(map, paragraph.origin, input.device_scale_factor));
+        let raster_scale = match &map {
+            Some(map) => map.apply(&mut raster_input),
+            None => input.device_scale_factor,
+        };
+        if raster_scale == 0.0 {
+            continue;
+        }
         let raster = input
             .engine
-            .rasterize_some_glyphs(&raster_input, input.device_scale_factor, |place| {
+            .rasterize_some_glyphs(&raster_input, raster_scale, |place| {
                 !hidden_glyphs.contains(&place)
             })
             .map_err(|error| {
@@ -620,6 +634,7 @@ pub(super) fn attach(
             &text.input.inline_styles,
             paragraph.offset,
             input.device_scale_factor,
+            map.as_ref(),
         )?;
         if let Some(engine) = &mut decoration_engine {
             let blocks = decorations::inherited(
@@ -638,12 +653,22 @@ pub(super) fn attach(
                 if layers.around(&sources[0].inline_ancestors) != layer {
                     continue;
                 }
-                if glyph_color(source, sources, &style_colors)?.is_some() {
-                    rects.push(line);
+                if glyph_color(source, sources, &style_colors)?.is_none() {
+                    continue;
+                }
+                match (&map, line.fill) {
+                    (Some(map), Fill::Color(area, color)) => {
+                        let pieces = map.line_pieces(area, color).into_iter();
+                        rects.extend(pieces.map(|(area, color)| inline_paint::PlacedRect {
+                            fill: Fill::Color(area, color),
+                            ..line
+                        }));
+                    }
+                    (_, fill) => rects.push(inline_paint::PlacedRect { fill, ..line }),
                 }
             }
         }
-        if rest.is_zero() {
+        if stuck.is_zero() {
             outline_areas.collect(
                 element,
                 &raster_input,
@@ -689,7 +714,11 @@ pub(super) fn attach(
                 input.device_scale_factor,
                 owner_color.unwrap_or(first_color),
                 colors,
-                moved_clip(clips.contents(element), moved),
+                // 변환한 자리에서는 그릴 때 자르는 범위도 함께 옮긴다.
+                moved_clip(
+                    clips.contents(element),
+                    if map.is_some() { [0.0; 2] } else { moved },
+                ),
                 glyphs,
             )
             .and_then(|text| text.with_rects(rects)?.with_backgrounds(backgrounds))
@@ -709,10 +738,10 @@ pub(super) fn attach(
                 None if is_split => TextPart::Split(paragraph.step, part),
                 None => TextPart::Whole(paragraph.step),
             };
-            if !rest.is_zero() {
+            if !stuck.is_zero() {
                 // 원래 자리의 글을 먼저 그렸다.
                 if let Some(text) = texts.get_mut(&part) {
-                    text.add_drawn_at(rest, rendered);
+                    text.add_drawn_at(stuck, rendered);
                 }
                 continue;
             }

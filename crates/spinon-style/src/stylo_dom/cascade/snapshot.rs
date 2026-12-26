@@ -614,6 +614,9 @@ pub struct ComputedElementStyle {
     pub c11_4_zoom: Option<ComputedCssZoom>,
     /// C19.2 runtime stacking profile에서 가져온 computed `opacity`입니다.
     pub stacking_opacity: Option<ComputedCssOpacity>,
+    /// 기본 HTML의 상자에 쓴 `transform`과 `translate`, `scale`입니다. `will-change:transform`처럼 자리만 잡아 둔 상자에도
+    /// 있습니다. 있으면 쌓임 맥락을 만들고, 안에 있는 `absolute`와 `fixed` 상자의 기준이 됩니다.
+    pub transform: Option<crate::ComputedTransform>,
     /// C12.4 profile에서만 설정하는 typed `visibility` 값입니다.
     pub stacking_visibility: Option<ComputedCssVisibility>,
     /// C13.1 profile에서만 설정하는 typed overflow 축 값입니다.

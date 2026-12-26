@@ -131,7 +131,7 @@ pub(super) fn compare_states(
             }
             let place = rendered.text_place(text.node_id());
             let text = &*place.shown_text(text);
-            let top = text.origin_y_css_px() - place.scroll_px()[1] as f32;
+            let top = text.origin_y_css_px() - place.text_scroll_px()[1] as f32;
             let baselines = text.glyphs().iter();
             let baselines = baselines.map(|glyph| top + glyph.baseline_y_px() as f32);
             glyphs.entry(text.node_id()).or_default().extend(baselines);
@@ -150,7 +150,14 @@ pub(super) fn compare_states(
             let place = rendered.box_place(b.node_id());
             let r = place.shown_box(b).frame_css_px();
             let [across, down] = place.scroll_px().map(|px| px as f32);
-            let actual = [r.x() - across, r.y() - down, r.width(), r.height()];
+            let actual = match place.map() {
+                Some(map) => {
+                    let edges = [r.x(), r.y(), r.x() + r.width(), r.y() + r.height()];
+                    let [left, top, right, bottom] = map.edges(edges.map(f64::from));
+                    [left, top, right - left, bottom - top].map(|px| px as f32)
+                }
+                None => [r.x() - across, r.y() - down, r.width(), r.height()],
+            };
             let expected = numbers(&sample["box"]);
             assert!(
                 near(&actual, &expected),

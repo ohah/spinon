@@ -74,8 +74,7 @@ pub(crate) fn build_shadow_geometry(
         ];
         let outer = mapping.snap([left, top, right, bottom]);
         let mapping = mapping.placed(place);
-        let bounds =
-            super::intersection(mapping.snap_clip(item.clip_css_px()), mapping.visible_px());
+        let bounds = mapping.box_bounds(place, item.clip_css_px());
         let scale = <[f64; 2]>::from(mapping.surface_px_per_css());
         let mut add = |is_inset| {
             let start = geometry.uniforms.len();

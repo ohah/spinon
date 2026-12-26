@@ -244,12 +244,13 @@ impl RuntimeGlyphRenderer {
                 atlas
             };
             let place = scene.text_place(text.node_id());
+            let shown = place.shown_text(text);
             let cuts = append_text_vertices(
                 &mut geometry.vertices,
-                &place.shown_text(text),
-                place.rounded_mask(text.rounded_clip(), mapping.surface_px_per_css().into()),
+                &shown,
+                place.text_clip(&shown, mapping.surface_px_per_css().into()),
                 &atlas_data,
-                mapping.placed(place),
+                mapping.placed_text(place),
                 self.encode_srgb_color,
             )?;
             let last_vertex = u32::try_from(geometry.vertices.len())
@@ -351,7 +352,7 @@ impl RuntimeGlyphRenderer {
 fn append_text_vertices(
     vertices: &mut Vec<GlyphVertex>,
     text: &RuntimeRenderText,
-    mask: RuntimeRoundedMask,
+    (clip, mask): (CssClip, RuntimeRoundedMask),
     atlas: &MaskAtlasData,
     mapping: CssToSurfaceMapping,
     encode_srgb_color: bool,
@@ -364,7 +365,7 @@ fn append_text_vertices(
     );
     let origin_x = snap_origin(base_x, scale, scale_x);
     let origin_y = snap_origin(base_y, scale, scale_y);
-    let clip = QuadClip::new(text.clip_css_px(), mask, mapping);
+    let clip = QuadClip::new(clip, mask, mapping);
     let encode = |channel| {
         if encode_srgb_color {
             srgb_to_linear(channel)

@@ -107,6 +107,22 @@ impl CssToSurfaceMapping {
         }
     }
 
+    /// 미리 그려 둔 글이 놓인 자리로 옮깁니다.
+    pub(crate) fn placed_text(self, place: RuntimeScrollPlace<'_>) -> Self {
+        Self {
+            scroll_px: place.text_scroll_px(),
+            ..self.placed(place)
+        }
+    }
+
+    /// 상자의 그림자와 배경을 그릴 범위입니다. 변환한 상자에서는 칠할 조각이 자르는 범위를 이미 따릅니다.
+    pub(crate) fn box_bounds(self, place: RuntimeScrollPlace<'_>, clip: CssClip) -> [i32; 4] {
+        match place.map() {
+            Some(_) => self.view_px,
+            None => intersection(self.snap_clip(clip), self.visible_px()),
+        }
+    }
+
     /// 화면에 보이는 내용의 왼쪽, 위, 오른쪽, 아래 픽셀입니다. 스크롤하지 않은 문서의 픽셀로 잽니다.
     pub(crate) fn visible_px(self) -> [i32; 4] {
         [0, 1, 2, 3].map(|side| self.view_px[side].saturating_add(self.scroll_px[side % 2]))
@@ -284,6 +300,23 @@ pub(crate) fn build_colored_geometry(
     };
     for render_box in scene.boxes() {
         let first = end(&geometry.vertices)?;
+        if let Some(layers) = scene.mapped_box(render_box, scale) {
+            // 조각의 자리는 이미 화면의 픽셀이다.
+            let mut starts = [first; 3];
+            for (index, rects) in layers.into_iter().enumerate() {
+                for rect in rects {
+                    let edges = intersection(rect.edges, mapping.view_px);
+                    let vertices = &mut geometry.vertices;
+                    append_colored_rect(vertices, edges, rect.color, mapping, color_encoding);
+                }
+                starts[index + 1] = end(&geometry.vertices)?;
+            }
+            geometry.ranges.push(BoxRanges {
+                background: starts[0]..starts[1],
+                border: starts[1]..starts[2],
+            });
+            continue;
+        }
         let place = scene.box_place(render_box.node_id());
         let render_box = &place.shown_box(render_box);
         let rect = render_box.frame_css_px();
@@ -338,6 +371,15 @@ pub(crate) fn build_colored_geometry(
     }
     for outline in scene.outlines() {
         let first = end(&geometry.vertices)?;
+        if let Some(rects) = scene.mapped_outline(outline, scale) {
+            for rect in rects {
+                let edges = intersection(rect.edges, mapping.view_px);
+                let vertices = &mut geometry.vertices;
+                append_colored_rect(vertices, edges, rect.color, mapping, color_encoding);
+            }
+            geometry.outlines.push(first..end(&geometry.vertices)?);
+            continue;
+        }
         let place = scene.box_place(outline.node_id());
         let outline = &*place.shown_outline(outline);
         let mapping = mapping.placed(place);

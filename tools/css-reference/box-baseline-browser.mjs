@@ -60,21 +60,33 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
 
   // Ahem의 윗부분은 글자 크기의 0.8배이며 Chrome은 이를 정수로 반올림한다.
   const range = document.createRange();
+  // 키운 상자 안에서는 원래 크기에서 반올림한 다음 키운다.
+  const growth = node => {
+    let ratio = 1;
+    for (let element = node.parentElement; element; element = element.parentElement) {
+      const { transform, scale } = getComputedStyle(element);
+      ratio *= new DOMMatrix(transform).a * (parseFloat(scale) || 1);
+    }
+    return ratio;
+  };
+  const baselineOf = (rect, ratio) => rect.y + Math.round(rect.height / ratio * 0.8) * ratio;
   const baselines = (nodes, top) => {
     const values = new Set();
     for (const node of nodes) {
       range.selectNodeContents(node);
+      const ratio = growth(node);
       for (const rect of range.getClientRects()) {
-        if (rect.width > 0) values.add(round(rect.y + Math.round(rect.height * 0.8) - top));
+        if (rect.width > 0) values.add(round(baselineOf(rect, ratio) - top));
       }
     }
     return [...values].sort((a, b) => a - b);
   };
   const lineRects = origin => {
     const lines = new Map();
+    const ratio = growth(range.startContainer);
     for (const rect of range.getClientRects()) {
       if (rect.width <= 0) continue;
-      const y = round(rect.y + Math.round(rect.height * 0.8) - origin.y);
+      const y = round(baselineOf(rect, ratio) - origin.y);
       const [left, right] = lines.get(y) ?? [Infinity, -Infinity];
       lines.set(y, [Math.min(left, rect.left), Math.max(right, rect.right)]);
     }

@@ -12,7 +12,7 @@ use spinon_render::{
     CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeBoxShadow,
     RuntimeGlyphBitmap, RuntimeOutline, RuntimePage, RuntimePaint, RuntimePaintCommand,
     RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeSrgbColor,
-    RuntimeStickyBox, RuntimeTextRect,
+    RuntimeStickyBox, RuntimeTextRect, RuntimeTransformedBox,
 };
 use std::sync::Arc;
 
@@ -1301,5 +1301,148 @@ fn wgpu_readback_paints_sticky_boxes_where_they_stick() {
         let shown = read(&painted_scene([0.0; 2], 80.0, RuntimePaint::None, boxes));
         assert!(shown == expected, "{by:?}");
         assert!(shown != first, "{by:?}");
+    }
+}
+
+/// 상자 1, 2, 3과 글 1을 담은 상자를 `scale`배로 키우고 `shift`만큼 옮깁니다.
+fn transformed(scale: f64, shift: [f64; 2]) -> RuntimeScrollBoxes {
+    let item = RuntimeTransformedBox::new(None, CssClip::unconstrained(), [0.0; 2], scale, shift);
+    let inside = |ids: &[u64]| {
+        let nodes = ids.iter().map(|id| (NodeId::new(*id).unwrap(), 0));
+        nodes.collect::<std::collections::BTreeMap<_, _>>()
+    };
+    let movers = vec![RuntimeMover::Transform(item.unwrap())];
+    RuntimeScrollBoxes::new(movers, inside(&[1, 2, 3]), inside(&[1])).unwrap()
+}
+
+/// 정수 픽셀만큼 옮긴 상자와 글은 처음부터 그 자리에 놓은 것과 같게 그린다.
+#[test]
+fn wgpu_readback_moves_boxes_by_whole_pixels() {
+    let points = (0..200).flat_map(|y| (0..190).map(move |x| (x, y)));
+    let points: Vec<_> = points.collect();
+    let read = |scene: &_| readback_runtime_scene_samples(scene, 190, 200, &points).unwrap();
+    let still = RuntimeScrollBoxes::default;
+    let first = read(&painted_scene([0.0; 2], 80.0, RuntimePaint::None, still()));
+    for by in [[2.0, 4.0], [-1.2, 0.4]] {
+        let expected = read(&painted_scene(by, 80.0, RuntimePaint::None, still()));
+        let boxes = transformed(1.0, by.map(f64::from));
+        let shown = read(&painted_scene([0.0; 2], 80.0, RuntimePaint::None, boxes));
+        let is_same = |(shown, expected): (&[u8; 4], &[u8; 4])| {
+            let mut channels = shown.iter().zip(expected);
+            channels.all(|(shown, expected)| shown.abs_diff(*expected) <= 1)
+        };
+        assert!(shown.iter().zip(&expected).all(is_same), "{by:?}");
+        assert!(shown != first, "{by:?}");
+    }
+}
+
+/// 배율이 1인 화면에서 상자를 두 배로 키우면 배율이 2인 화면과 같게 그린다. 반 픽셀만 옮기면 가장자리가 반만 덮인다.
+#[test]
+fn wgpu_readback_scales_boxes_borders_shadows_and_images() {
+    let rect = |x, y, width, height| CssRect::new(x, y, width, height).unwrap();
+    let node = |id| NodeId::new(id).unwrap();
+    let paint = |[red, green, blue]: [f32; 3]| {
+        RuntimePaint::Color(RuntimeSrgbColor::new(red, green, blue, 1.0).unwrap())
+    };
+    let radii = |radius: f32| RuntimeCornerRadii::new([[radius; 2]; 4]).unwrap();
+    let scene = |boxes: RuntimeScrollBoxes, page_scale: f32| {
+        let document = HostDocument::new().unwrap().snapshot();
+        let sizes = IntrinsicSizeRevision::INITIAL;
+        let key = RuntimeRenderKey::new(
+            document.generation(),
+            document.document_revision(),
+            document.render_tree_revision(),
+            StyleRevision::INITIAL,
+            EnvironmentRevision::INITIAL,
+        )
+        .with_intrinsic_size_revision(sizes);
+        let side = RuntimeBorderSide::new(2.0, paint([0.1, 0.3, 0.5])).unwrap();
+        let card = RuntimeRenderBox::new(
+            node(1),
+            rect(8.0, 6.0, 30.0, 20.0),
+            paint([0.9, 0.8, 0.2]),
+            0,
+        );
+        let frame = RuntimeRenderBox::new(
+            node(2),
+            rect(48.0, 8.0, 24.0, 16.0),
+            paint([0.2, 0.7, 0.4]),
+            1,
+        );
+        let photo =
+            RuntimeRenderBox::new(node(3), rect(12.0, 34.0, 20.0, 18.0), RuntimePaint::None, 2);
+        let shadow = RuntimeBoxShadow::new(
+            [1.0, 2.0],
+            4.0,
+            1.0,
+            RuntimeSrgbColor::new(0.0, 0.2, 0.5, 0.9).unwrap(),
+        );
+        let source = RuntimeImageResourceKey::new(
+            document.generation(),
+            document.document_revision(),
+            document.render_tree_revision(),
+            sizes,
+        );
+        let pixels = [
+            0_u8, 255, 0, 255, 255, 0, 0, 255, 0, 0, 255, 255, 90, 90, 90, 255,
+        ];
+        let image = RuntimeRenderImage::new_with_object_style(
+            node(3),
+            source,
+            2,
+            2,
+            Arc::from(pixels),
+            RuntimeImageObjectStyle::parse("fill", "50% 50%", "auto").unwrap(),
+            StyleRevision::INITIAL,
+        );
+        let page = RuntimePage::new([80.0, 60.0], [true; 2], Default::default());
+        RuntimeRenderSnapshot::new(
+            key,
+            CssSize::new(160.0 / page_scale, 120.0 / page_scale).unwrap(),
+            vec![
+                card.with_corner_radii(radii(6.0)).with_shadows(0..1),
+                frame.with_border(RuntimeBorder::new(side, side, side, side)),
+                photo.with_corner_radii(radii(4.0)),
+            ],
+        )
+        .unwrap()
+        .with_box_shadows(vec![shadow.unwrap()])
+        .unwrap()
+        .with_page(page.unwrap().with_scroll_boxes(boxes))
+        .with_images(vec![image.unwrap()])
+        .unwrap()
+        .with_page_scale_transform(page_scale, 1.0)
+        .unwrap()
+    };
+    let points = (0..120).flat_map(|y| (0..160).map(move |x| (x, y)));
+    let points: Vec<_> = points.collect();
+    let read = |scene: &_| readback_runtime_scene_samples(scene, 160, 120, &points).unwrap();
+    let expected = read(&scene(RuntimeScrollBoxes::default(), 2.0));
+    let shown = read(&scene(transformed(2.0, [0.0; 2]), 1.0));
+    for (index, (shown, expected)) in shown.iter().zip(&expected).enumerate() {
+        let is_same = shown.iter().zip(expected).all(|(a, b)| a.abs_diff(*b) <= 3);
+        assert!(
+            is_same,
+            "{} {} {shown:?} {expected:?}",
+            index % 160,
+            index / 160
+        );
+    }
+    let still = read(&scene(RuntimeScrollBoxes::default(), 1.0));
+    assert!(shown != still);
+
+    // 테두리의 왼쪽 끝은 x = 48이다. 배경은 검정이다.
+    let half = read(&scene(transformed(1.0, [0.5, 0.0]), 1.0));
+    let at = |pixels: &[[u8; 4]], x: usize| pixels[16 * 160 + x];
+    let line = at(&still, 48);
+    assert_eq!(at(&half, 49), line);
+    // 배경을 반만 칠한 위에 테두리를 반만 칠한다.
+    let (fill, faded) = (at(&still, 60), at(&half, 48));
+    for channel in 0..3 {
+        let expected = line[channel] / 2 + fill[channel] / 4;
+        assert!(
+            faded[channel].abs_diff(expected) <= 2,
+            "{faded:?} {expected}"
+        );
     }
 }

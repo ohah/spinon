@@ -4,7 +4,7 @@ use super::{HostDocumentSnapshot, HostNodeHandle, NodeId, StyleRenderError};
 use spinon_layout::LayoutOutput;
 use spinon_render::{
     CssAxisClip, CssClip, CssRect, CssSize, RuntimeMover, RuntimeRoundedClip, RuntimeScrollBox,
-    RuntimeScrollBoxes, RuntimeStickyBox,
+    RuntimeScrollBoxes, RuntimeStickyBox, RuntimeTransformedBox,
 };
 
 use super::{
@@ -57,9 +57,12 @@ enum MoverKind {
         port: CssRect,
         is_scrollable: [bool; 2],
         is_contained: [bool; 2],
+        is_round: bool,
     },
     /// 창의 가장자리에 붙는 상자. `container`는 상자를 담은 블록이다.
     Sticky { container: NodeId },
+    /// 옮기거나 키운 상자
+    Transform,
 }
 
 /// 요소가 물려주는 직사각형 범위와 둥근 영역, 내용을 움직이는 상자의 번호입니다. 범위에는 그 상자의 안쪽에서 자른
@@ -76,6 +79,8 @@ struct Clip {
 struct Inherited {
     in_flow: Clip,
     absolute: Clip,
+    /// 변환한 조상이 있으면 `fixed`도 그 안에 놓인다.
+    fixed: Clip,
 }
 
 impl RootHtmlOverflowClips {
@@ -118,13 +123,16 @@ impl RootHtmlOverflowClips {
                 continue;
             }
             let mut outer = match style.layout_position {
-                ComputedCssPosition::Fixed => Clip::default(),
+                ComputedCssPosition::Fixed => inherited.fixed,
                 ComputedCssPosition::Absolute => inherited.absolute,
                 _ => inherited.in_flow,
             };
             if style.layout_position == ComputedCssPosition::Sticky {
                 let kind = MoverKind::Sticky { container };
                 outer = clips.moved_by(node, outer, kind)?;
+            }
+            if style.transform.is_some() {
+                outer = clips.moved_by(node, outer, MoverKind::Transform)?;
             }
             let mut inner = outer;
             if let Some(clip) = outer.rounded {
@@ -140,6 +148,7 @@ impl RootHtmlOverflowClips {
                     let own = own_clip(node, style, layout)?;
                     inner.area = outer.area.intersect(own);
                     let clip = rounded_clip(node, style, own, layout, outer.rounded)?;
+                    let is_round = clip.is_some();
                     if let Some(clip) = clip {
                         inner.rounded = Some(list_index(clips.rounded.len())?);
                         clips.rounded.push(clip.with_scroll_box(outer.mover));
@@ -154,6 +163,7 @@ impl RootHtmlOverflowClips {
                             port: padding_box(node, layout)?,
                             is_scrollable,
                             is_contained,
+                            is_round,
                         };
                         inner = clips.moved_by(node, inner, kind)?;
                     }
@@ -163,8 +173,12 @@ impl RootHtmlOverflowClips {
             let inherited = Inherited {
                 in_flow: inner,
                 absolute: match style.layout_position {
-                    ComputedCssPosition::Static => inherited.absolute,
+                    ComputedCssPosition::Static if style.transform.is_none() => inherited.absolute,
                     _ => inner,
+                },
+                fixed: match style.transform {
+                    None => inherited.fixed,
+                    Some(_) => inner,
                 },
             };
             if let Some(clip) = inner.rounded {
@@ -259,11 +273,13 @@ impl RootHtmlOverflowClips {
                     port,
                     is_scrollable,
                     is_contained,
+                    is_round,
                 } => {
                     let reach = reach_of(node)?;
                     let item =
                         RuntimeScrollBox::new(node, parent, clip, port, reach, is_scrollable);
-                    Ok(RuntimeMover::Scroll(item?.with_containment(is_contained)))
+                    let item = item?.with_containment(is_contained);
+                    Ok(RuntimeMover::Scroll(item.with_round_window(is_round)))
                 }
                 MoverKind::Sticky { container } => {
                     let place = StickyPlace {
@@ -280,6 +296,28 @@ impl RootHtmlOverflowClips {
                     let limits = place.limits(styles)?;
                     let item = RuntimeStickyBox::new(parent, clip, frame, bounds, limits);
                     Ok::<_, StyleRenderError>(RuntimeMover::Sticky(item?))
+                }
+                MoverKind::Transform => {
+                    let frame = layout.frames.get(&node);
+                    let frame = frame.ok_or(StyleRenderError::MissingLayoutFrame(node))?;
+                    let size = [frame.width, frame.height];
+                    let style = styles.get(&node).and_then(|style| style.transform.as_ref());
+                    let style = style.ok_or(StyleRenderError::MissingComputedStyle(node))?;
+                    let transform = style.resolve_css_px(size);
+                    let transform = transform.ok_or(StyleRenderError::InvalidFrame(node))?;
+                    let item = RuntimeTransformedBox::new(
+                        parent,
+                        clip,
+                        [frame.x, frame.y],
+                        transform.scale,
+                        transform.shift,
+                    )?;
+                    let item = if style.is_promoted {
+                        item.with_own_layer()
+                    } else {
+                        item
+                    };
+                    Ok(RuntimeMover::Transform(item))
                 }
             }
         });

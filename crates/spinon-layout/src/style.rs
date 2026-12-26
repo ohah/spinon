@@ -252,7 +252,31 @@ pub struct LayoutEdges {
     pub left: LayoutLengthPercentage,
 }
 
+/// 화면 픽셀의 1/64보다 작은 부분을 버립니다. 소수 오차 때문에 한 단위가 모자라지는 않습니다.
+fn layout_units(px: f32, scale: f32) -> f32 {
+    let units = 64.0 * f64::from(scale);
+    let count = f64::from(px) * units;
+    let nearest = count.round();
+    let is_whole = (count - nearest).abs() < 1.0 / 128.0;
+    ((if is_whole { nearest } else { count.trunc() }) / units) as f32
+}
+
 impl LayoutEdges {
+    fn in_layout_units(self, scale: f32) -> Self {
+        let truncated = |edge| match edge {
+            LayoutLengthPercentage::LengthPx(px) => {
+                LayoutLengthPercentage::LengthPx(layout_units(px, scale))
+            }
+            edge => edge,
+        };
+        Self {
+            top: truncated(self.top),
+            right: truncated(self.right),
+            bottom: truncated(self.bottom),
+            left: truncated(self.left),
+        }
+    }
+
     pub const fn auto() -> Self {
         Self {
             top: LayoutLengthPercentage::Auto,
@@ -282,6 +306,14 @@ pub struct LayoutPositioning {
 }
 
 impl LayoutPositioning {
+    /// px로 쓴 거리에서 화면 픽셀의 1/64보다 작은 부분을 버립니다.
+    pub fn in_layout_units(self, scale: f32) -> Self {
+        Self {
+            inset: self.inset.in_layout_units(scale),
+            ..self
+        }
+    }
+
     pub(crate) fn calc_values(self) -> impl Iterator<Item = (LayoutCssMathProperty, LayoutCalcId)> {
         let values = if self.position == LayoutPosition::Static {
             Vec::new()
@@ -357,6 +389,8 @@ pub struct LayoutStyle {
     pub display: LayoutDisplay,
     /// 기본 HTML에서 `display`가 `Block`일 때 어떤 블록인지 나타냅니다.
     pub block_kind: LayoutBlockKind,
+    /// 기본 HTML에서 `transform`을 쓴 상자입니다. 안에 있는 `absolute`와 `fixed` 상자의 기준이 됩니다.
+    pub holds_fixed: bool,
     pub overflow_x: LayoutOverflow,
     pub overflow_y: LayoutOverflow,
     pub box_sizing: LayoutBoxSizing,
@@ -399,6 +433,29 @@ pub struct LayoutStyle {
 }
 
 impl LayoutStyle {
+    /// px로 쓴 길이에서 Chrome의 배치 단위인 화면 픽셀의 1/64보다 작은 부분을 버립니다. `scale`은 CSS 1px이 차지하는
+    /// 픽셀 수입니다.
+    pub fn in_layout_units(mut self, scale: f32) -> Self {
+        let dimensions = [
+            &mut self.width,
+            &mut self.height,
+            &mut self.min_width,
+            &mut self.max_width,
+            &mut self.min_height,
+            &mut self.max_height,
+            &mut self.flex_basis,
+        ];
+        for dimension in dimensions {
+            if let LayoutDimension::Fixed(px) = dimension {
+                *px = layout_units(*px, scale);
+            }
+        }
+        for edges in [&mut self.margin, &mut self.padding] {
+            *edges = edges.in_layout_units(scale);
+        }
+        self
+    }
+
     pub(crate) fn calc_values(self) -> impl Iterator<Item = (LayoutCssMathProperty, LayoutCalcId)> {
         [
             (LayoutCssMathProperty::Width, calc_dimension(self.width)),
@@ -513,6 +570,7 @@ impl Default for LayoutStyle {
             aspect_ratio: None,
             preferred_ratio: None,
             block_kind: LayoutBlockKind::Flow,
+            holds_fixed: false,
             order: 0,
             flex_basis: LayoutDimension::Auto,
             flex_direction: FlexDirection::Column,

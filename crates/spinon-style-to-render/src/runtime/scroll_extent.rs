@@ -19,6 +19,8 @@ struct Item {
     /// 부모와 함께 흐르는 상자이면 부모의 번호
     in_flow: Option<usize>,
     area: Option<Area>,
+    /// 변환한 상자이면 자리를 옮길 비율과 거리
+    transform: Option<(f32, [f32; 2])>,
     /// 넘친 부분을 자르는 상자이면 그 안쪽의 범위
     scrolled: Option<ScrolledArea>,
     /// 흐름을 따라 놓인 마지막 자식
@@ -58,18 +60,20 @@ pub(super) fn scroll_extents(
         .ok_or(StyleRenderError::MissingComputedStyle(root.id()))?;
     let mut fixed = BTreeSet::new();
     let mut items: Vec<Item> = Vec::new();
-    // 흐름을 따라 놓인 자식과 절대 위치 자식의 기준 상자, 화면에 붙었는지 여부
-    let mut pending = vec![(root, None, None, false)];
-    while let Some((handle, in_flow, absolute, mut is_fixed)) = pending.pop() {
+    // 흐름을 따라 놓인 자식과 절대 위치 자식, 고정 자식의 기준 상자와, 화면에 붙었는지 여부
+    let mut pending = vec![(root, [None; 3], false)];
+    while let Some((handle, [in_flow, absolute, holder], mut is_fixed)) = pending.pop() {
         let node = handle.id();
         let style = styles.get(&node).copied();
         let position = style.map(|style| style.layout_position);
-        let is_own_fixed = position == Some(ComputedCssPosition::Fixed);
+        // 변환한 상자 안에 있는 `fixed`는 화면이 아니라 그 상자에 붙는다.
+        let is_held = position == Some(ComputedCssPosition::Fixed) && holder.is_some();
+        let is_own_fixed = position == Some(ComputedCssPosition::Fixed) && !is_held;
         is_fixed |= is_own_fixed;
         if is_fixed {
             fixed.insert(node);
         }
-        let mut inherited = (in_flow, absolute);
+        let mut inherited = [in_flow, absolute, holder];
         if let Some(frame) = layout.frames.get(&node)
             && style.is_none_or(|style| {
                 style.properties.get("display").map(String::as_str) != Some("none")
@@ -86,9 +90,10 @@ pub(super) fn scroll_extents(
                     != [Some(ComputedCssOverflow::Visible); 2]
                     && !overflow_applies_to_viewport(document, root, root_style, node)
             });
-            let is_absolute = position == Some(ComputedCssPosition::Absolute);
+            let is_absolute = position == Some(ComputedCssPosition::Absolute) || is_held;
             let container = match position {
                 _ if is_own_fixed => None,
+                _ if is_held => holder,
                 _ if is_absolute => absolute,
                 _ => in_flow,
             };
@@ -113,19 +118,24 @@ pub(super) fn scroll_extents(
                 }),
                 // 화면에 붙은 상자는 문서를 넓히지 않지만 그 안의 상자는 스크롤할 수 있다.
                 area: (!is_own_fixed).then_some(whole),
+                transform: transform_of(style, area),
                 scrolled,
                 last_child: None,
             });
-            inherited.0 = Some(index);
-            if position != Some(ComputedCssPosition::Static) {
-                inherited.1 = Some(index);
+            let holds = style.is_some_and(|style| style.transform.is_some());
+            inherited[0] = Some(index);
+            if holds || position != Some(ComputedCssPosition::Static) {
+                inherited[1] = Some(index);
+            }
+            if holds {
+                inherited[2] = Some(index);
             }
         } else if position == Some(ComputedCssPosition::Relative) {
             // 줄 안의 요소를 기준으로 놓은 상자는 그 요소를 담은 블록과 함께 스크롤한다.
-            inherited.1 = in_flow;
+            inherited[1] = in_flow;
         }
         let children = document.children(handle).into_iter().flatten();
-        pending.extend(children.map(|child| (child, inherited.0, inherited.1, is_fixed)));
+        pending.extend(children.map(|child| (child, inherited, is_fixed)));
     }
     // `html`은 다른 상자와 달리 너비나 높이가 없어도 센다.
     let frame = layout.frames.get(&root.id());
@@ -185,9 +195,12 @@ pub(super) fn scroll_extents(
         if let Some(scrolled) = items[index].scrolled.take() {
             boxes.insert(node, scrolled.finish());
         }
-        let Some(area) = items[index].area.take() else {
+        let Some(mut area) = items[index].area.take() else {
             continue;
         };
+        if let Some((scale, shift)) = items[index].transform {
+            area = [0, 1, 2, 3].map(|side| area[side] * scale + shift[side % 2]);
+        }
         if area[0] >= area[2] || area[1] >= area[3] {
             continue;
         }
@@ -212,6 +225,18 @@ pub(super) fn scroll_extents(
         page: RuntimePage::new(extent, axes, fixed)?,
         boxes,
     })
+}
+
+/// 변환한 상자에서 문서의 자리 `p`를 `p * scale + shift`로 옮기는 비율과 거리입니다. `frame`은 변환하기 전의 테두리 상자입니다.
+fn transform_of(
+    style: Option<&ComputedElementStyle>,
+    [left, top, right, bottom]: Area,
+) -> Option<(f32, [f32; 2])> {
+    let transform = style?.transform.as_ref()?;
+    let it = transform.resolve_css_px([right - left, bottom - top])?;
+    let shift = [left, top].map(f64::from);
+    let shift = [0, 1].map(|axis| shift[axis] * (1.0 - it.scale) + it.shift[axis]);
+    Some((it.scale as f32, shift.map(|px| px as f32)))
 }
 
 /// 부모와 함께 흐르는 상자입니다.

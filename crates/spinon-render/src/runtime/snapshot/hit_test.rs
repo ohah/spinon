@@ -38,10 +38,23 @@ impl RuntimeRenderSnapshot {
         }
         let scale = self.physical_scale();
         let on_screen = Query::new([x, y], scale);
-        // 스크롤 상자의 창 밖에 있는 내용은 입력을 받지 않는다.
-        let is_in_ports = |place: RuntimeScrollPlace<'_>| {
+        // 스크롤 상자의 창이나 둥근 영역 밖에 있는 내용은 입력을 받지 않는다.
+        let is_shown = |place: RuntimeScrollPlace<'_>, clip: Option<u32>, query: &Query| {
+            if place.map().is_some() {
+                let mask = place.screen_mask(CssClip::unconstrained(), clip, [scale; 2]);
+                return mask.touches(on_screen.at);
+            }
             let mut ports = place.ports();
-            ports.all(|(clip, scroll)| on_screen.scrolled(scroll).is_in(clip))
+            is_unmasked(place, clip, query)
+                && ports.all(|(clip, scroll)| on_screen.scrolled(scroll).is_in(clip))
+        };
+        // 화면의 점이 변환하고 스크롤하기 전의 문서에서 가리키는 자리
+        let local = |place: RuntimeScrollPlace<'_>| match place.map() {
+            Some(map) => {
+                let at = map.inverse_point(on_screen.at)?;
+                Some(Query { at, scale })
+            }
+            None => Some(on_screen.scrolled(place.scroll_px())),
         };
         // `pointer-events:none`인 요소의 자리에서는 아래에 있는 요소가 입력을 받는다.
         let ignored = self.page().map(|page| &page.pointer().ignored);
@@ -63,11 +76,11 @@ impl RuntimeRenderSnapshot {
                     let clip = shown.hit_test_clip_css_px();
                     let frame = shown.frame_css_px();
                     let radii = item.corner_radii();
-                    let query = on_screen.scrolled(place.scroll_px());
-                    let is_inside = query.covers(frame, clip)
-                        && (radii.is_zero() || radii.intersects(frame, query.at, scale))
-                        && is_unmasked(place, item.rounded_clip(), &query)
-                        && is_in_ports(place);
+                    let is_inside = local(place).is_some_and(|query| {
+                        query.covers(frame, clip)
+                            && (radii.is_zero() || radii.intersects(frame, query.at, scale))
+                            && is_shown(place, item.rounded_clip(), &query)
+                    });
                     let target = is_inside.then_some(item);
                     covering.extend(target);
                     ((below, 0), target.map(with_element))
@@ -82,7 +95,9 @@ impl RuntimeRenderSnapshot {
                     let place = self.text_place(text.node_id());
                     let text = &*place.shown_text(text);
                     let clip = text.clip_css_px();
-                    let query = on_screen.scrolled(place.scroll_px());
+                    let Some(query) = local(place) else {
+                        continue;
+                    };
                     let areas = text.hit_targets_css_px();
                     let areas = areas
                         .filter(|(area, node)| query.covers_text(*area, clip) && !is_ignored(node));
@@ -91,8 +106,7 @@ impl RuntimeRenderSnapshot {
                     let is_on_text = element.is_some();
                     let is_inside = (is_on_text
                         || blanks.any(|area| query.covers_blank(&area, clip)))
-                        && is_unmasked(place, text.rounded_clip(), &query)
-                        && is_in_ports(place);
+                        && is_shown(place, text.rounded_clip(), &query);
                     let owner = is_inside
                         .then(|| self.boxes.iter().find(|b| b.node_id() == text.node_id()));
                     let owner = owner.flatten();

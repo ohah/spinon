@@ -118,9 +118,9 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         ("text-orientation: upright", "text-orientation", "upright"),
         ("zoom: 2", "zoom", "2"),
         (
-            "--shift: 4px; transform: translateX(var(--shift))",
+            "--turn: 4deg; transform: rotate(var(--turn))",
             "transform",
-            "translateX(4px)",
+            "rotate(4deg)",
         ),
         (
             "--card: url(a.png); background: var(--card)",

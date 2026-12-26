@@ -1,7 +1,7 @@
 use super::rounded::Rounded;
 use super::{
-    RuntimeMaskedRect, RuntimeRenderBox, RuntimeRenderError, RuntimeRenderSnapshot,
-    RuntimeRoundedMask, RuntimeSrgbColor,
+    RuntimeMaskedRect, RuntimePixelMap, RuntimeRenderBox, RuntimeRenderError,
+    RuntimeRenderSnapshot, RuntimeRoundedMask, RuntimeScreenMask, RuntimeSrgbColor,
 };
 
 /// 표준 편차의 이 배수보다 먼 곳에는 그림자가 닿지 않는다고 봅니다.
@@ -174,23 +174,28 @@ impl RuntimeRenderSnapshot {
         let widths = item
             .border()
             .pixel_widths([right - left, bottom - top], scale);
-        let edges = outer.map(f64::from);
-        let border_box = Rounded::new(
-            [edges[0], edges[1]],
-            [edges[2], edges[3]],
-            item.corner_radii().scaled(scale),
-        );
+        let place = self.box_place(item.node_id());
+        let map = place.map();
+        let screen = map.map(|_| place.screen_mask(item.clip_css_px(), item.rounded_clip(), scale));
+        let mask = match &screen {
+            Some(screen) => screen.clone().moved([0; 2]),
+            None => place.rounded_mask(item.rounded_clip(), scale),
+        };
+        let map = map.unwrap_or(RuntimePixelMap::moved([0.0; 2]));
+        let border_box = map.rounded(outer, item.corner_radii().scaled(scale));
+        let widths = widths.map(|width| f64::from(width) * map.scale());
+        let scale = scale.map(|scale| scale * map.scale());
         let source = Source {
             border_box,
-            padding_box: border_box.inset(widths.map(f64::from)),
+            padding_box: border_box.inset(widths),
             // 불투명한 배경의 곡선은 그림자 위에 섞는다. 그림자를 한 픽셀 안쪽까지 그려 둔다.
             hole: match item.paint().color() {
                 Some(color) if color.alpha() == 1.0 => border_box.inset([1.0; 4]),
                 _ => border_box,
-            },
-            mask: self
-                .box_place(item.node_id())
-                .rounded_mask(item.rounded_clip(), scale),
+            }
+            .snapped(),
+            mask,
+            screen,
             bounds,
             scale,
         };
@@ -211,6 +216,8 @@ struct Source {
     /// 바깥 그림자가 보이지 않는 자리
     hole: Rounded,
     mask: RuntimeRoundedMask,
+    /// 변환한 상자에서 그림자가 보이는 영역
+    screen: Option<RuntimeScreenMask>,
     bounds: [i32; 4],
     scale: [f64; 2],
 }
@@ -220,6 +227,17 @@ impl Source {
         let shape = self.border_box.spread(self.pixels([shadow.spread; 2]));
         let shape = shape.moved(self.pixels(shadow.offset));
         let deviation = self.deviation(shadow);
+        // 넓이가 없는 상자에는 뺄 자리가 없다.
+        let hole = match self.hole.is_empty() {
+            true => Some([0.0; 4]),
+            false => self.hole.flat_edges(),
+        };
+        if let Some(screen) = &self.screen
+            && deviation == 0.0
+            && let (Some(outer), Some(hole)) = (shape.flat_edges(), hole)
+        {
+            return paint(shadow, screen.ring(outer, hole), shape, deviation);
+        }
         let mut mask = self.mask.clone();
         mask.cut_out(self.hole);
         let mut bounds = self.bounds;
@@ -247,7 +265,7 @@ impl Source {
         let shape = self.padding_box.spread(self.pixels([-shadow.spread; 2]));
         let mut deviation = self.deviation(shadow);
         let mut mask = self.mask.clone();
-        mask.keep(self.padding_box);
+        mask.keep(self.padding_box.snapped());
         let is_filled = shape.is_empty();
         let shape = shape.moved(self.pixels(shadow.offset));
         if is_filled {

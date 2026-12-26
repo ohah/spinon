@@ -1,4 +1,5 @@
 mod backgrounds;
+pub(super) use backgrounds::background_range;
 mod hit_test;
 
 use std::{
@@ -477,13 +478,22 @@ impl RuntimeRenderSnapshot {
         place: impl Fn(RuntimeRoundedClip) -> (RuntimeRoundedClip, [i32; 2]),
     ) -> RuntimeRoundedMask {
         let mut mask = RuntimeRoundedMask::default();
-        let mut next = clip;
-        while let Some(clip) = next.and_then(|index| self.rounded_clips.get(index as usize)) {
-            let (shown, shift) = place(*clip);
+        for clip in self.rounded_clips(clip) {
+            let (shown, shift) = place(clip);
             mask.push(shown, scale, shift);
-            next = clip.parent();
         }
         mask
+    }
+
+    /// 번호가 `clip`인 영역부터 바깥으로 이어지는 영역입니다.
+    pub(super) fn rounded_clips(
+        &self,
+        clip: Option<u32>,
+    ) -> impl Iterator<Item = RuntimeRoundedClip> + '_ {
+        let find = |index: u32| self.rounded_clips.get(index as usize).copied();
+        std::iter::successors(clip.and_then(find), move |clip| {
+            clip.parent().and_then(find)
+        })
     }
 
     /// 상자가 자리로 가리키는 그림자를 정합니다. 한 상자의 그림자는 위에 있는 것부터 놓습니다.

@@ -528,6 +528,7 @@ pub(super) fn project_styles(
             || options.allow_c11_4_overflow_auto_minimum_fixture;
         let mut style = LayoutStyle {
             display,
+            holds_fixed: element.transform.is_some(),
             block_kind: match element.block_kind {
                 ComputedBlockKind::Flow => LayoutBlockKind::Flow,
                 ComputedBlockKind::FlowRoot => LayoutBlockKind::FlowRoot,
@@ -913,6 +914,9 @@ pub(super) fn project_styles(
             style.min_height = content_box_constraint(style.min_height, vertical_edges, node)?;
             style.max_height = content_box_constraint(style.max_height, vertical_edges, node)?;
         }
+        if root_html {
+            style = style.in_layout_units(snapshot.viewport.device_scale_factor);
+        }
         if grid_nodes
             .as_ref()
             .is_some_and(|nodes| nodes.hidden.contains(&node))
@@ -993,46 +997,46 @@ pub(super) fn project_styles(
         }
         // 상자가 없는 요소는 배치하지 않으므로 어떤 `position`을 써도 된다.
         if supports_positioning(snapshot.profile) && !is_hidden_root_html_subtree_node {
-            positioning.insert(
-                node,
-                parse_positioning(
-                    element,
-                    &mut math,
-                    snapshot.profile == ComputedStyleProfile::RuntimeBlockImageV1
-                        || snapshot.profile == ComputedStyleProfile::RuntimeBlockPositioningV1
-                        || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexStackingV1
-                        || supports_overflow_clip(snapshot.profile)
-                        || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridV1
-                        || snapshot.profile
-                            == ComputedStyleProfile::RuntimeBlockFlexGridPlacementV1
-                        || snapshot.profile
-                            == ComputedStyleProfile::RuntimeBlockFlexGridAutoPlacementV1
-                        || snapshot.profile
-                            == ComputedStyleProfile::RuntimeBlockFlexGridAutoPlacementDenseV1
-                        || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
-                        || snapshot.profile
-                            == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
-                        || supports_runtime_flex
-                        || root_html,
-                    root_html
-                        || snapshot.profile == ComputedStyleProfile::RuntimeBlockPositioningV1
-                        || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexStackingV1
-                        || supports_overflow_clip(snapshot.profile)
-                        || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridV1
-                        || snapshot.profile
-                            == ComputedStyleProfile::RuntimeBlockFlexGridPlacementV1
-                        || snapshot.profile
-                            == ComputedStyleProfile::RuntimeBlockFlexGridAutoPlacementV1
-                        || snapshot.profile
-                            == ComputedStyleProfile::RuntimeBlockFlexGridAutoPlacementDenseV1
-                        || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
-                        || snapshot.profile
-                            == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1,
-                    cfg!(feature = "c12-5-sticky-fixture-test")
-                        && snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexOverflowClipV1,
-                    root_html,
-                )?,
-            );
+            let placed = parse_positioning(
+                element,
+                &mut math,
+                snapshot.profile == ComputedStyleProfile::RuntimeBlockImageV1
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockPositioningV1
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexStackingV1
+                    || supports_overflow_clip(snapshot.profile)
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridV1
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridPlacementV1
+                    || snapshot.profile
+                        == ComputedStyleProfile::RuntimeBlockFlexGridAutoPlacementV1
+                    || snapshot.profile
+                        == ComputedStyleProfile::RuntimeBlockFlexGridAutoPlacementDenseV1
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1
+                    || supports_runtime_flex
+                    || root_html,
+                root_html
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockPositioningV1
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexStackingV1
+                    || supports_overflow_clip(snapshot.profile)
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridV1
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridPlacementV1
+                    || snapshot.profile
+                        == ComputedStyleProfile::RuntimeBlockFlexGridAutoPlacementV1
+                    || snapshot.profile
+                        == ComputedStyleProfile::RuntimeBlockFlexGridAutoPlacementDenseV1
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
+                    || snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1,
+                cfg!(feature = "c12-5-sticky-fixture-test")
+                    && snapshot.profile == ComputedStyleProfile::RuntimeBlockFlexOverflowClipV1,
+                root_html,
+            )?;
+            let scale = snapshot.viewport.device_scale_factor;
+            let placed = if root_html {
+                placed.in_layout_units(scale)
+            } else {
+                placed
+            };
+            positioning.insert(node, placed);
         }
         if css_grid_item && let Some(placement) = &element.grid_item_placement {
             grid_items.insert(node, project_css_grid_item(node, placement)?);

@@ -27,6 +27,11 @@ impl ImageGeometry {
         }
     }
 
+    fn end(&self) -> Result<u32, String> {
+        let end = u32::try_from(self.vertices.len());
+        end.map_err(|_| "image 정점 index가 범위를 넘었습니다".to_owned())
+    }
+
     pub(crate) fn range_for_image(&self, index: usize) -> Option<Range<u32>> {
         self.ranges.get(index).cloned()
     }
@@ -104,6 +109,48 @@ pub(crate) fn build_image_geometry(
         let top = frame_y0.max(object_y0);
         let right = frame_x1.min(object_x1);
         let bottom = frame_y1.min(object_y1);
+        let u = |x: f64| ((x - object_x0) / (object_x1 - object_x0)).clamp(0.0, 1.0) as f32;
+        let v = |y: f64| ((y - object_y0) / (object_y1 - object_y0)).clamp(0.0, 1.0) as f32;
+        let source_uv = [u(left), v(top), u(right), v(bottom)];
+        let scale = <[f64; 2]>::from(mapping.surface_px_per_css());
+        let shown = [
+            left * scale[0],
+            top * scale[1],
+            right * scale[0],
+            bottom * scale[1],
+        ];
+        let insets = image.content_insets_css_px();
+        let mapped = scene.mapped_image(render_box, shown.map(snap_to_pixel), insets, scale);
+        if let Some((map, pieces)) = mapped {
+            let first = geometry.end()?;
+            for piece in pieces {
+                let edges = super::intersection(piece.edges, mapping.visible_px());
+                if super::is_empty(edges) || right <= left || bottom <= top {
+                    continue;
+                }
+                let [x0, y0, x1, y1] = edges.map(f64::from);
+                // 조각의 끝이 변환하기 전의 그림에서 가리키는 자리
+                let local = |x: f64, y: f64| map.inverse_point([x, y]).unwrap_or_default();
+                let ([u0, v0], [u1, v1]) = (local(x0, y0), local(x1, y1));
+                let uv = [
+                    u(u0 / scale[0]).max(source_uv[0]),
+                    v(v0 / scale[1]).max(source_uv[1]),
+                    u(u1 / scale[0]).min(source_uv[2]),
+                    v(v1 / scale[1]).min(source_uv[3]),
+                ];
+                let css = [x0 / scale[0], y0 / scale[1], x1 / scale[0], y1 / scale[1]];
+                append_image_quad(
+                    &mut geometry.vertices,
+                    css,
+                    uv,
+                    source_uv,
+                    piece.coverage,
+                    mapping,
+                )?;
+            }
+            geometry.ranges.push(first..geometry.end()?);
+            continue;
+        }
         let [clip_x0, clip_y0, clip_x1, clip_y1] =
             mapping.snapped_clip_css(render_box.clip_css_px());
         let screen = mapping.visible_css();
@@ -111,17 +158,14 @@ pub(crate) fn build_image_geometry(
         let x1 = right.min(clip_x1).min(screen[2]);
         let y0 = top.max(clip_y0).max(screen[1]);
         let y1 = bottom.min(clip_y1).min(screen[3]);
-        let first = u32::try_from(geometry.vertices.len())
-            .map_err(|_| "image 정점 index가 범위를 넘었습니다".to_owned())?;
+        let first = geometry.end()?;
         if x1 > x0 && y1 > y0 {
-            let u = |x: f64| ((x - object_x0) / (object_x1 - object_x0)).clamp(0.0, 1.0) as f32;
-            let v = |y: f64| ((y - object_y0) / (object_y1 - object_y0)).clamp(0.0, 1.0) as f32;
             let mut append = |[x0, y0, x1, y1]: [f64; 4], coverage: f32| {
                 append_image_quad(
                     &mut geometry.vertices,
                     [x0, y0, x1, y1],
                     [u(x0), v(y0), u(x1), v(y1)],
-                    [u(left), v(top), u(right), v(bottom)],
+                    source_uv,
                     coverage,
                     mapping,
                 )
@@ -131,7 +175,6 @@ pub(crate) fn build_image_geometry(
             let radii = render_box.corner_radii();
             if !radii.is_zero() {
                 // 이미지는 콘텐츠 상자의 둥근 모서리에서 잘린다.
-                let insets = image.content_insets_css_px();
                 let clip = RuntimeRoundedClip::new(outer, radii, insets, None);
                 let clip = clip.map_err(|error| error.to_string())?;
                 mask.push(clip, [scale_x, scale_y], [0; 2]);
@@ -152,9 +195,7 @@ pub(crate) fn build_image_geometry(
                 }
             }
         }
-        let last = u32::try_from(geometry.vertices.len())
-            .map_err(|_| "image 정점 index가 범위를 넘었습니다".to_owned())?;
-        geometry.ranges.push(first..last);
+        geometry.ranges.push(first..geometry.end()?);
     }
     Ok(geometry)
 }

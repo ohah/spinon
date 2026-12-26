@@ -147,8 +147,31 @@ fn scrolled_pages_receive_input_like_chrome() {
     assert!(compare_hits(PAGES) > 40_000);
 }
 
-/// 점마다 입력을 받는 요소를 비교하고, 비교한 점의 수를 돌려준다.
+/// 점마다 입력을 받는 상자를 비교하고, 비교한 점의 수를 돌려준다.
 pub(super) fn compare_hits(reference: &str) -> usize {
+    let target = |scene: &spinon_render::RuntimeRenderSnapshot, x: f32, y: f32| {
+        scene.hit_test_css_point(x, y).map(|hit| hit.node_id())
+    };
+    compare_targets(reference, target, |expected, actual| match expected {
+        // 인라인 요소를 누르면 글을 담은 상자가 받는다.
+        'b' | 'e' if matches!(actual, 'h' | 's') => actual,
+        'b' | 'e' => 'p',
+        expected => expected,
+    })
+}
+
+/// [`compare_hits`]와 같고 인라인 요소도 구별한다.
+pub(super) fn compare_elements(reference: &str) -> usize {
+    let target =
+        |scene: &spinon_render::RuntimeRenderSnapshot, x: f32, y: f32| scene.hit_test_element(x, y);
+    compare_targets(reference, target, |expected, _| expected)
+}
+
+fn compare_targets(
+    reference: &str,
+    target: impl Fn(&spinon_render::RuntimeRenderSnapshot, f32, f32) -> Option<spinon_core::NodeId>,
+    adjusted: impl Fn(char, char) -> char,
+) -> usize {
     let reference: Value = serde_json::from_str(reference).unwrap();
     let [width, height] = [0, 1].map(|axis| reference["cell"][axis].as_i64().unwrap() as usize);
     let step = reference["step"].as_i64().unwrap() as usize;
@@ -158,8 +181,8 @@ pub(super) fn compare_hits(reference: &str) -> usize {
         let points = (0..height / step).flat_map(|y| (0..width / step).map(move |x| [x, y]));
         for (at, expected) in points.zip(case["hits"].as_str().unwrap().chars()) {
             let [x, y] = at.map(|at| (at * step + step / 2) as f32);
-            let name = scene.hit_test_css_point(x, y).map(|hit| {
-                let node = document.node(input.node_handles[&hit.node_id()]).unwrap();
+            let name = target(&scene, x, y).map(|hit| {
+                let node = document.node(input.node_handles[&hit]).unwrap();
                 match node.kind() {
                     spinon_core::HostNodeKind::Element(element) => match element.local_name() {
                         "body" => 'B',
@@ -169,13 +192,9 @@ pub(super) fn compare_hits(reference: &str) -> usize {
                     _ => panic!("요소가 아닌 대상"),
                 }
             });
-            // 문서가 화면보다 작은 곳은 Chrome에서 html이 입력을 받는다. 인라인 요소를 누르면 글을 담은 상자가 받는다.
+            // 문서가 화면보다 작은 곳은 Chrome에서 html이 입력을 받는다.
             let actual = name.unwrap_or('H');
-            let expected = match expected {
-                'b' | 'e' if matches!(actual, 'h' | 's') => actual,
-                'b' | 'e' => 'p',
-                expected => expected,
-            };
+            let expected = adjusted(expected, actual);
             if expected == '?' {
                 continue;
             }

@@ -46,6 +46,10 @@ impl RuntimeRenderSnapshot {
             is_inline: false,
         };
         let place = self.box_place(item.node_id());
+        if let Some(map) = place.map() {
+            let mask = place.screen_mask(item.clip_css_px(), item.rounded_clip(), scale);
+            return background.mapped_paints(map, &mask, self.page_px(scale), scale);
+        }
         let mask = place.rounded_mask(item.rounded_clip(), scale);
         background.paints_inside(&mask, bounds, self.page_px(scale), scale)
     }
@@ -87,7 +91,7 @@ impl RuntimeRenderSnapshot {
     }
 }
 
-fn background_range(item: &RuntimeRenderBox) -> std::ops::Range<usize> {
+pub(in crate::runtime) fn background_range(item: &RuntimeRenderBox) -> std::ops::Range<usize> {
     let [start, end] = item.backgrounds.map(|at| at as usize);
     start..end
 }

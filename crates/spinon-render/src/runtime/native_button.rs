@@ -1,7 +1,7 @@
 //! 꾸미지 않은 `button`의 모양입니다. Chrome이 Android와 Linux에서 그리는 방법을 그대로 따릅니다.
 
 use super::rounded::Rounded;
-use super::{RuntimePixelRect, RuntimeSrgbColor};
+use super::{RuntimePixelMap, RuntimePixelRect, RuntimeSrgbColor, snap_to_pixel};
 
 /// 한 픽셀을 나누는 가로선의 수. 곡선이 덮는 넓이를 이 선들의 평균으로 구합니다.
 const LINES: i32 = 16;
@@ -50,27 +50,40 @@ impl RuntimeNativeButton {
             });
             return rect.into_iter().collect();
         }
-        let zoom = scale[0].min(scale[1]);
-        let (shape, corner) = Shape::new(size, zoom);
-        let mut rects: Vec<RuntimePixelRect> = Vec::new();
-        for [from, to] in cells(size[1], corner) {
-            let first = rects.len();
-            for [start, end] in cells(size[0], corner) {
-                let Some(color) = shape.color(&look, [start, from]) else {
-                    continue;
-                };
-                match rects[first..].last_mut() {
-                    Some(last) if last.edges[2] == left + start && last.color == color => {
-                        last.edges[2] = left + end;
-                    }
-                    _ => rects.push(RuntimePixelRect {
-                        edges: [left + start, top + from, left + end, top + to],
-                        color,
-                    }),
-                }
-            }
+        let (shape, corner) = Shape::new(size, scale[0].min(scale[1]));
+        shape.rects(&look, [left, top], size, corner)
+    }
+
+    /// 픽셀에 맞춘 단추를 옮기거나 키워서 단색 사각형으로 나눕니다. 테두리의 너비는 키우기 전에 정합니다.
+    pub(super) fn mapped_rects(
+        self,
+        outer: [i32; 4],
+        scale: [f64; 2],
+        map: RuntimePixelMap,
+    ) -> Vec<RuntimePixelRect> {
+        let [left, top, right, bottom] = outer;
+        let size = [right.saturating_sub(left), bottom.saturating_sub(top)];
+        if size.iter().any(|length| *length < SMALLEST) {
+            let rects = self.pixel_rects(outer, scale).into_iter();
+            return rects
+                .flat_map(|rect| map.pieces(rect.edges.map(f64::from), rect.color))
+                .collect();
         }
-        rects
+        let (shape, corner) = Shape::new(size, scale[0].min(scale[1]));
+        let start = [left, top].map(f64::from);
+        let [from, to] = [[0.0; 2], size.map(f64::from)]
+            .map(|at| map.point([at[0] + start[0], at[1] + start[1]]));
+        // Chrome은 옮긴 테두리 상자를 가장 가까운 픽셀에 맞춘 범위 밖에는 칠하지 않는다.
+        let origin = from.map(snap_to_pixel);
+        let size = [0, 1].map(|axis| snap_to_pixel(to[axis]) - origin[axis]);
+        if size.iter().any(|length| *length <= 0) {
+            return Vec::new();
+        }
+        let back = origin.map(|edge| -f64::from(edge));
+        let shape = shape.each(|part| map.shape(part.moved(start)).moved(back));
+        // 곡선이 지나는 픽셀에, 양 끝에서 조금만 덮은 픽셀까지 하나씩 나눈다.
+        let corner = (f64::from(corner) * map.scale()).ceil() as i32 + 1;
+        shape.rects(&self.look(), origin, size, corner)
     }
 
     fn look(self) -> Look {
@@ -135,6 +148,44 @@ impl Shape {
         (shape, (radius + half).ceil() as i32)
     }
 
+    fn each(self, change: impl Fn(Rounded) -> Rounded) -> Self {
+        Self {
+            fill: change(self.fill),
+            outer: change(self.outer),
+            inner: change(self.inner),
+        }
+    }
+
+    /// 픽셀 `origin`에서 시작하는 `size` 크기의 자리를 겹치지 않는 사각형으로 나눕니다. `corner`는 양 끝에서 픽셀마다
+    /// 나눌 너비입니다.
+    fn rects(
+        &self,
+        look: &Look,
+        [left, top]: [i32; 2],
+        size: [i32; 2],
+        corner: i32,
+    ) -> Vec<RuntimePixelRect> {
+        let mut rects: Vec<RuntimePixelRect> = Vec::new();
+        for [from, to] in cells(size[1], corner) {
+            let first = rects.len();
+            for [start, end] in cells(size[0], corner) {
+                let Some(color) = self.color(look, [start, from]) else {
+                    continue;
+                };
+                match rects[first..].last_mut() {
+                    Some(last) if last.edges[2] == left + start && last.color == color => {
+                        last.edges[2] = left + end;
+                    }
+                    _ => rects.push(RuntimePixelRect {
+                        edges: [left + start, top + from, left + end, top + to],
+                        color,
+                    }),
+                }
+            }
+        }
+        rects
+    }
+
     fn color(&self, look: &Look, at: [i32; 2]) -> Option<RuntimeSrgbColor> {
         let [fill, outer, inner] = [self.fill, self.outer, self.inner].map(|s| coverage(s, at));
         let under = look.under.map(|paint| (paint, fill));
@@ -173,3 +224,7 @@ fn blend(layers: impl IntoIterator<Item = (Paint, f64)>) -> Option<RuntimeSrgbCo
     let [red, green, blue] = [red, green, blue].map(channel);
     RuntimeSrgbColor::new(red, green, blue, alpha.min(1.0) as f32).ok()
 }
+
+#[cfg(test)]
+#[path = "native_button_tests.rs"]
+mod tests;

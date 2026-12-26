@@ -3,8 +3,8 @@ use std::sync::Arc;
 use super::border::{SAMPLES, Side, Stripe};
 use super::dashes::{Dashes, Track};
 use super::{
-    CssRect, RuntimeBorder, RuntimeBorderStyle, RuntimePixelRect, RuntimeRenderError,
-    RuntimeSrgbColor, snap_edges,
+    CssRect, RuntimeBorder, RuntimeBorderStyle, RuntimePixelMap, RuntimePixelRect,
+    RuntimeRenderError, RuntimeSrgbColor, snap_edges,
 };
 
 /// 한 줄을 나누는 가로선의 수. 곡선이 덮는 넓이를 이 선들의 평균으로 구합니다.
@@ -109,6 +109,31 @@ impl Rounded {
             from: [self.from[0] + left, self.from[1] + top],
             to: [self.to[0] - right, self.to[1] - bottom],
             radii,
+        }
+    }
+
+    /// 모서리가 각지고 넓이가 있으면 왼쪽, 위, 오른쪽, 아래 끝입니다.
+    pub(super) fn flat_edges(self) -> Option<[f64; 4]> {
+        let is_flat = self.radii.iter().all(|radius| radius.contains(&0.0));
+        (is_flat && !self.is_empty()).then_some([
+            self.from[0],
+            self.from[1],
+            self.to[0],
+            self.to[1],
+        ])
+    }
+
+    /// 각진 상자이면 가장 가까운 픽셀에 맞춘 상자입니다. Chrome은 각진 영역으로 그림자를 자를 때 픽셀의 일부만 남기지
+    /// 않습니다.
+    pub(super) fn snapped(self) -> Self {
+        if self.flat_edges().is_none() {
+            return self;
+        }
+        let near = |point: [f64; 2]| point.map(|edge| (edge + 0.5).floor());
+        Self {
+            from: near(self.from),
+            to: near(self.to),
+            ..self
         }
     }
 
@@ -819,6 +844,26 @@ impl RuntimeRoundedClip {
         self.scroll_box
     }
 
+    /// 픽셀에 맞춘 테두리 상자를 옮긴 다음 안쪽으로 들어간 모양입니다.
+    pub(super) fn shape(self, map: RuntimePixelMap, scale: [f64; 2]) -> Rounded {
+        let outer = map.rounded(
+            snap_edges(self.frame.edges_px(scale)),
+            self.radii.scaled(scale),
+        );
+        let pixels = |index: usize| {
+            const SLACK: f64 = 1.0 / 1024.0;
+            let value = f64::from(self.insets[index]) * scale[(index + 1) % 2];
+            // CSS 좌표를 오가며 생긴 오차로 픽셀 경계에서 벗어나지 않게 한다.
+            let whole = value.round();
+            if (value - whole).abs() < SLACK {
+                whole
+            } else {
+                value
+            }
+        };
+        outer.inset([0, 1, 2, 3].map(|index| pixels(index) * map.scale()))
+    }
+
     pub const fn parent(self) -> Option<u32> {
         self.parent
     }
@@ -851,6 +896,13 @@ impl RuntimeRoundedMask {
         self.shapes.push(shape);
     }
 
+    pub(super) fn moved(mut self, by: [f64; 2]) -> Self {
+        for shape in self.shapes.iter_mut().chain(&mut self.hole) {
+            *shape = shape.moved(by);
+        }
+        self
+    }
+
     /// 상자 안쪽을 뺍니다. 상자 하나만 뺄 수 있습니다.
     pub(super) fn cut_out(&mut self, hole: Rounded) {
         self.hole = Some(hole);
@@ -861,26 +913,8 @@ impl RuntimeRoundedMask {
     /// Chrome처럼 테두리 상자를 픽셀에 맞춘 뒤 안쪽으로 들어갑니다. 안쪽 여백이 정수 개의 픽셀이
     /// 아니면 영역의 끝이 픽셀 사이에 놓입니다.
     pub fn push(&mut self, clip: RuntimeRoundedClip, scale: [f64; 2], shift: [i32; 2]) {
-        let RuntimeRoundedClip { frame, insets, .. } = clip;
-        let [left, top, right, bottom] = snap_edges(frame.edges_px(scale));
-        let shifted = |x: i32, y: i32| [f64::from(x + shift[0]), f64::from(y + shift[1])];
-        let outer = Rounded::new(
-            shifted(left, top),
-            shifted(right, bottom),
-            clip.radii.scaled(scale),
-        );
-        let pixels = |index: usize| {
-            const SLACK: f64 = 1.0 / 1024.0;
-            let value = f64::from(insets[index]) * scale[(index + 1) % 2];
-            // CSS 좌표를 오가며 생긴 오차로 픽셀 경계에서 벗어나지 않게 한다.
-            let whole = value.round();
-            if (value - whole).abs() < SLACK {
-                whole
-            } else {
-                value
-            }
-        };
-        self.keep(outer.inset([0, 1, 2, 3].map(pixels)));
+        let map = RuntimePixelMap::moved(shift.map(f64::from));
+        self.keep(clip.shape(map, scale));
     }
 
     /// 테두리 상자에서 `insets`만큼 들어간 둥근 상자로 한 번 더 자릅니다. `insets`의 단위는 기기의

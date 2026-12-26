@@ -63,6 +63,9 @@ impl Raster {
                 _ => None,
             };
             raster.place(place);
+            if let (RuntimePaintCommand::DrawText { .. }, Some(place)) = (command, place) {
+                raster.scroll = place.text_scroll_px();
+            }
             match *command {
                 RuntimePaintCommand::DrawBox { index } => raster.draw_box(scene, index),
                 RuntimePaintCommand::DrawText { index } => raster.draw_text(scene, index),
@@ -192,8 +195,42 @@ impl Raster {
 
     fn draw_box(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
         let item = &scene.boxes()[index];
+        let mapped = scene.mapped_box(item, self.scales());
         let place = scene.box_place(item.node_id());
         let item = place.shown_box(item);
+        if let Some([under, over]) = mapped {
+            let outer = snap_edges(item.frame_css_px().edges_px(self.scales()));
+            let screen = self.screen();
+            let border = item.border();
+            let sides = [border.top(), border.right(), border.bottom(), border.left()];
+            let is_plain = item.corner_radii().is_zero()
+                && sides.iter().all(|side| side.paint() == sides[0].paint());
+            // 옮긴 곡선과, 색이 다른 테두리가 만나는 자리에서는 덮인 비율을 구하는 식이 Chrome과 조금 다르다.
+            for rect in under.iter().chain(&over).filter(|_| !is_plain) {
+                self.mark_partial(rect);
+            }
+            self.draw_shadows_in(scene, &item, outer, screen, false);
+            for RuntimePixelRect { edges, color } in under {
+                self.fill(edges, color, 1.);
+            }
+            for paint in scene.background_paints(&item, screen, self.scales()) {
+                for RuntimeMaskedRect { edges, coverage } in
+                    paint.rects.iter().filter(|_| !is_plain)
+                {
+                    let color = RuntimeSrgbColor::new(0., 0., 0., *coverage).unwrap();
+                    self.mark_partial(&RuntimePixelRect {
+                        edges: *edges,
+                        color,
+                    });
+                }
+                self.draw_background(&paint, &paint.rects, [0; 2]);
+            }
+            self.draw_shadows_in(scene, &item, outer, screen, true);
+            for RuntimePixelRect { edges, color } in over {
+                self.fill(edges, color, 1.);
+            }
+            return;
+        }
         let clip = item.clip_css_px();
         let mask = place.rounded_mask(item.rounded_clip(), self.scales());
         let rect = item.frame_css_px();
@@ -273,6 +310,12 @@ impl Raster {
 
     fn draw_outline(&mut self, scene: &RuntimeRenderSnapshot, index: usize) {
         let outline = &scene.outlines()[index];
+        if let Some(rects) = scene.mapped_outline(outline, self.scales()) {
+            for RuntimePixelRect { edges, color } in rects {
+                self.fill(edges, color, 1.);
+            }
+            return;
+        }
         let place = scene.box_place(outline.node_id());
         let outline = place.shown_outline(outline);
         let mask = place.rounded_mask(outline.rounded_clip(), self.scales());
@@ -289,6 +332,17 @@ impl Raster {
         is_inset: bool,
     ) {
         let bounds = self.clipped(self.screen(), item.clip_css_px());
+        self.draw_shadows_in(scene, item, outer, bounds, is_inset);
+    }
+
+    fn draw_shadows_in(
+        &mut self,
+        scene: &RuntimeRenderSnapshot,
+        item: &RuntimeRenderBox,
+        outer: [i32; 4],
+        bounds: [i32; 4],
+        is_inset: bool,
+    ) {
         for paint in scene.shadow_paints(item, outer, bounds, self.scales(), is_inset) {
             for RuntimeMaskedRect { edges, coverage } in paint.rects {
                 let [left, top, right, bottom] = edges;
@@ -305,8 +359,7 @@ impl Raster {
         let text = &scene.texts()[index];
         let place = scene.text_place(text.node_id());
         let text = &*place.shown_text(text);
-        let clip = text.clip_css_px();
-        let mask = place.rounded_mask(text.rounded_clip(), self.scales());
+        let (clip, mask) = place.text_clip(text, self.scales());
         let origin = [text.origin_x_css_px(), text.origin_y_css_px()];
         let [left, top] = origin.map(|edge| self.snap(edge));
         for step in text.steps() {
@@ -359,6 +412,19 @@ impl Raster {
         }
     }
 
+    /// 배경과 테두리가 다 덮지 않은 픽셀을 적어 둔다.
+    fn mark_partial(&mut self, rect: &RuntimePixelRect) {
+        let [left, top, right, bottom] = rect.edges;
+        if rect.color.alpha() == 1. {
+            return;
+        }
+        for (x, y) in (top..bottom).flat_map(|y| (left..right).map(move |x| (x, y))) {
+            if let Some(index) = self.index([x, y]) {
+                self.glyph_edges[index] = true;
+            }
+        }
+    }
+
     /// 글자가 닿은 픽셀과 그 둘레에서 다 덮지 않은 픽셀을 적어 둔다.
     fn mark_glyph_edges(&mut self, [left, top]: [i32; 2], width: i32, pixels: &[u8]) {
         let coverage = |x: i32, y: i32| {
@@ -388,11 +454,11 @@ impl Raster {
             .boxes()
             .iter()
             .find(|item| item.node_id() == image.node_id());
-        let item = owner.unwrap();
+        let place = scene.box_place(image.node_id());
+        let item = &place.shown_box(owner.unwrap());
         let outer = item.frame_css_px();
         let object = image.object_rect_css_px(outer).unwrap();
         let content = image.content_rect_css_px(outer).unwrap();
-        let place = scene.box_place(item.node_id());
         let mut mask = place.rounded_mask(item.rounded_clip(), self.scales());
         if !item.corner_radii().is_zero() {
             let insets = image.content_insets_css_px();
@@ -413,6 +479,20 @@ impl Raster {
             let (x, y) = (content.x(), content.y());
             let edges = [x, y, x + content.width(), y + content.height()];
             let edges = self.snap_edges(edges);
+            let insets = image.content_insets_css_px();
+            if let Some((_, pieces)) = scene.mapped_image(item, edges, insets, self.scales()) {
+                for piece in pieces {
+                    self.fill(piece.edges, color(first), f64::from(piece.coverage));
+                    if !item.corner_radii().is_zero() {
+                        let color = RuntimeSrgbColor::new(0., 0., 0., piece.coverage).unwrap();
+                        self.mark_partial(&RuntimePixelRect {
+                            edges: piece.edges,
+                            color,
+                        });
+                    }
+                }
+                return;
+            }
             self.fill_inside(edges, color(first), item.clip_css_px(), &mask);
             return;
         }

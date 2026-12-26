@@ -60,8 +60,7 @@ impl BackgroundGeometry {
             let place = scene.box_place(item.node_id());
             let item = &place.shown_box(item);
             let mapping = mapping.placed(place);
-            let bounds =
-                super::intersection(mapping.snap_clip(item.clip_css_px()), mapping.visible_px());
+            let bounds = mapping.box_bounds(place, item.clip_css_px());
             if !super::is_empty(bounds) {
                 for paint in scene.background_paints(item, bounds, scale) {
                     geometry.append(&paint.rects, &paint.fills, [0; 2], mapping)?;

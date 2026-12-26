@@ -1,7 +1,7 @@
 use super::super::rounded::rounded_background_rects;
 use super::super::{
-    CssRect, RuntimeBorder, RuntimeCornerRadii, RuntimeMaskedRect, RuntimeRoundedMask,
-    RuntimeSrgbColor, snap_edges,
+    CssRect, RuntimeBorder, RuntimeCornerRadii, RuntimeMaskedRect, RuntimePixelMap,
+    RuntimeRoundedMask, RuntimeScreenMask, RuntimeSrgbColor, snap_edges,
 };
 use super::{
     RuntimeBackgroundBox, RuntimeBackgroundFill, RuntimeBackgroundLayer, RuntimeBackgroundPaint,
@@ -33,6 +33,63 @@ impl RuntimeBackgroundPlace<'_> {
     pub fn paints(&self, scale: [f64; 2]) -> Vec<RuntimeBackgroundPaint> {
         let bounds = outer_px(self.part, scale);
         self.paints_inside(&RuntimeRoundedMask::default(), bounds, [0.0; 2], scale)
+    }
+
+    /// 변환한 배경을 아래에 있는 것부터 구합니다. 배경색은 따로 칠합니다. `page`는 문서의 너비와 높이(픽셀)입니다.
+    pub(in crate::runtime) fn mapped_paints(
+        &self,
+        map: RuntimePixelMap,
+        mask: &RuntimeScreenMask,
+        page: [f64; 2],
+        scale: [f64; 2],
+    ) -> Vec<RuntimeBackgroundPaint> {
+        let outer = outer_px(self.part, scale);
+        let mut paints = Vec::new();
+        for layer in self.layers.iter().rev() {
+            let Some(fill) = layer.fill(self.frame, self.border, page, scale) else {
+                continue;
+            };
+            let (fill, area) = fill.mapped(map);
+            let rects = match self.radii.is_zero() {
+                true => {
+                    // 불투명한 실선 테두리에 가린 자리에는 칠하지 않는다. 덜 덮은 픽셀에서 비치지 않는다.
+                    let hidden = self.hidden_insets(outer, scale);
+                    let [left, top, right, bottom] = map.edges([
+                        f64::from(outer[0]) + hidden[3],
+                        f64::from(outer[1]) + hidden[0],
+                        f64::from(outer[2]) - hidden[1],
+                        f64::from(outer[3]) - hidden[2],
+                    ]);
+                    mask.pieces([
+                        area[0].max(left),
+                        area[1].max(top),
+                        area[2].min(right),
+                        area[3].min(bottom),
+                    ])
+                }
+                false => {
+                    let insets = layer.clip_insets(scale).map(|px| px * map.scale());
+                    let shape = map.rounded(outer, self.radii.scaled(scale));
+                    mask.rounded_pieces(shape.inset(insets), area)
+                }
+            };
+            if !rects.is_empty() {
+                let fills = vec![fill];
+                paints.push(RuntimeBackgroundPaint { rects, fills });
+            }
+        }
+        paints
+    }
+
+    /// 위, 오른쪽, 아래, 왼쪽의 테두리에서 배경을 빈틈없이 가리는 두께(기기의 픽셀)입니다.
+    fn hidden_insets(&self, outer: [i32; 4], scale: [f64; 2]) -> [f64; 4] {
+        let border = self.border;
+        let sides = [border.top(), border.right(), border.bottom(), border.left()];
+        let widths = border.pixel_widths([outer[2] - outer[0], outer[3] - outer[1]], scale);
+        [0, 1, 2, 3].map(|side| match sides[side].hides_background() {
+            true => f64::from(widths[side]),
+            false => 0.0,
+        })
     }
 
     /// 조상과 화면이 자른 배경을 아래에 있는 것부터 구합니다. `page`는 문서의 너비와 높이(픽셀)입니다.

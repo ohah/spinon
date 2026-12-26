@@ -8,7 +8,8 @@ use std::{collections::BTreeMap, sync::Arc};
 use spinon_core::NodeId;
 
 use super::{
-    CssClip, CssRect, RuntimeRenderError, RuntimeRenderSnapshot, RuntimeStickyBox, snap_to_pixel,
+    CssClip, CssRect, RuntimeRenderError, RuntimeRenderSnapshot, RuntimeStickyBox,
+    RuntimeTransformedBox, snap_to_pixel,
 };
 
 /// 내용을 스크롤하는 상자 하나입니다. 좌표는 모두 스크롤하지 않았을 때 문서의 CSS px입니다.
@@ -21,13 +22,10 @@ pub struct RuntimeScrollBox {
     reach: [f32; 4],
     is_scrollable: [bool; 2],
     is_contained: [bool; 2],
+    is_round: bool,
 }
 
 impl RuntimeScrollBox {
-    pub(super) const fn parent(&self) -> Option<u32> {
-        self.parent
-    }
-
     /// `port`는 테두리의 안쪽이고, `reach`는 스크롤해서 볼 수 있는 왼쪽, 위, 오른쪽, 아래 끝입니다. `clip`은 상자를
     /// 담은 좌표에서 내용을 자르는 범위입니다. `parent`는 이 상자를 함께 움직이는 바깥 스크롤 상자의 번호이고,
     /// `is_scrollable`은 손가락으로 움직일 수 있는 축입니다.
@@ -50,6 +48,7 @@ impl RuntimeScrollBox {
             reach,
             is_scrollable,
             is_contained: [false; 2],
+            is_round: false,
         })
     }
 
@@ -57,6 +56,16 @@ impl RuntimeScrollBox {
     pub const fn with_containment(mut self, is_contained: [bool; 2]) -> Self {
         self.is_contained = is_contained;
         self
+    }
+
+    /// 창의 모서리가 둥근지 여부를 정합니다.
+    pub const fn with_round_window(mut self, is_round: bool) -> Self {
+        self.is_round = is_round;
+        self
+    }
+
+    pub(super) const fn is_round(&self) -> bool {
+        self.is_round
     }
 
     pub const fn node_id(&self) -> NodeId {
@@ -75,6 +84,14 @@ impl RuntimeScrollBox {
 
     pub const fn is_scrollable(&self) -> [bool; 2] {
         self.is_scrollable
+    }
+
+    /// 손가락으로 움직일 내용이 있으면, 픽셀에 맞춘 창의 왼쪽 위 귀퉁이(기기의 픽셀)입니다.
+    pub(super) fn moving_origin_px(&self, scale: f64) -> Option<[f64; 2]> {
+        let ends = self.ends_px(scale);
+        let is_moving = (0..2).any(|axis| self.is_scrollable[axis] && ends[axis] != [0; 2]);
+        let origin = [self.port.x(), self.port.y()];
+        is_moving.then(|| origin.map(|css| f64::from(snap_to_pixel(f64::from(css) * scale))))
     }
 
     /// 처음 자리에서 왼쪽과 위로, 오른쪽과 아래로 움직일 수 있는 거리(기기의 픽셀)입니다.
@@ -100,6 +117,7 @@ impl RuntimeScrollBox {
 pub enum RuntimeMover {
     Scroll(RuntimeScrollBox),
     Sticky(RuntimeStickyBox),
+    Transform(RuntimeTransformedBox),
 }
 
 impl RuntimeMover {
@@ -107,6 +125,7 @@ impl RuntimeMover {
         match self {
             Self::Scroll(item) => item.parent,
             Self::Sticky(item) => item.parent,
+            Self::Transform(item) => item.parent,
         }
     }
 
@@ -114,13 +133,14 @@ impl RuntimeMover {
         match self {
             Self::Scroll(item) => item.clip,
             Self::Sticky(item) => item.clip,
+            Self::Transform(item) => item.clip,
         }
     }
 
     fn scroll_box(&self) -> Option<&RuntimeScrollBox> {
         match self {
             Self::Scroll(item) => Some(item),
-            Self::Sticky(_) => None,
+            Self::Sticky(_) | Self::Transform(_) => None,
         }
     }
 }
@@ -167,6 +187,18 @@ impl RuntimeScrollBoxes {
         let movers = self.movers.iter().enumerate();
         let mut boxes = movers.filter_map(|(index, item)| Some((index, item.scroll_box()?)));
         boxes.find(|(_, item)| item.node == node)
+    }
+
+    /// 내용이 층 하나에 담겨 스크롤하고 창의 모서리가 각진 상자의 번호와, 픽셀에 맞춘 창과 내용의 끝입니다.
+    pub(super) fn layer_of(&self, node: NodeId, scale: f64) -> Option<(u32, [[f64; 4]; 2])> {
+        let (index, item) = self.find(node)?;
+        item.moving_origin_px(scale).filter(|_| !item.is_round())?;
+        let port = item.port;
+        let end = [port.x() + port.width(), port.y() + port.height()];
+        let window = [port.x(), port.y(), end[0], end[1]];
+        let edges = [window, item.reach]
+            .map(|edges| edges.map(|css| f64::from(snap_to_pixel(f64::from(css) * scale))));
+        Some((u32::try_from(index).ok()?, edges))
     }
 
     /// 번호가 `inside`인 상자부터 바깥으로 이어지는 상자의 번호입니다.

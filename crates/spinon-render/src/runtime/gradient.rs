@@ -232,6 +232,22 @@ pub struct RuntimePlacedGradient {
 }
 
 impl RuntimePlacedGradient {
+    /// 그림을 `by`배로 키웁니다.
+    pub(super) fn scaled(self, by: f64) -> Self {
+        let field = match self.field {
+            RuntimeGradientField::Linear([across, down, start]) => {
+                RuntimeGradientField::Linear([across / by, down / by, start])
+            }
+            RuntimeGradientField::Radial([x, y, across, down]) => {
+                RuntimeGradientField::Radial([x * by, y * by, across / by, down / by])
+            }
+            RuntimeGradientField::Conic([x, y, from]) => {
+                RuntimeGradientField::Conic([x * by, y * by, from])
+            }
+        };
+        Self { field, ..self }
+    }
+
     /// 한 점의 색입니다. 불투명도를 곱한 빨강, 초록, 파랑과 불투명도를 차례로 놓습니다.
     pub fn color_at(&self, point: [f64; 2]) -> [f64; 4] {
         let (Some(first), Some(last)) = (self.stops.first(), self.stops.last()) else {

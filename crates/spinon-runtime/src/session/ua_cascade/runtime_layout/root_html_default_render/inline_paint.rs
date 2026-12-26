@@ -10,7 +10,7 @@ use spinon_render::{
 };
 use spinon_style::{ComputedCornerRadii, ComputedCssVerticalAlign as Align, ComputedElementStyle};
 
-use super::{RuntimeLayoutFailure, layout_failure, property};
+use super::{RuntimeLayoutFailure, layout_failure, property, text_map::TextMap};
 
 /// 인라인 요소의 배경과 테두리, 둥근 모서리입니다.
 pub(super) struct InlinePaint {
@@ -173,6 +173,7 @@ pub(super) fn box_rects(
     styles: &BTreeMap<NodeId, InlineBoxStyle>,
     offset: [f32; 2],
     device_scale_factor: f32,
+    map: Option<&TextMap>,
 ) -> Result<Vec<PlacedRect>, RuntimeLayoutFailure> {
     let mut rects = Vec::new();
     // 오른쪽에서 왼쪽으로 쓰는 줄의 끝에 남긴 공백은 맨 왼쪽에 놓이지만 글자들보다 나중에 그린다. 그 공백을 담은
@@ -186,7 +187,22 @@ pub(super) fn box_rects(
             continue;
         };
         let style = styles.get(&fragment.node);
-        let fills = fills(fragment, strip, paint, style, offset, device_scale_factor);
+        if map.is_some() && !paint.layers.is_empty() {
+            return Err(layout_failure(
+                "unsupported_root_html_default_render_style",
+                Some(fragment.node.get()),
+                Some("transform (글 사이의 그러데이션)".to_owned()),
+            ));
+        }
+        let fills = fills(
+            fragment,
+            strip,
+            paint,
+            style,
+            offset,
+            device_scale_factor,
+            map,
+        );
         let fills = fills.map_err(|error| {
             layout_failure(
                 "root_html_default_render_inline_box_invalid",
@@ -213,6 +229,7 @@ fn fills(
     style: Option<&InlineBoxStyle>,
     offset: [f32; 2],
     device_scale_factor: f32,
+    map: Option<&TextMap>,
 ) -> Result<Vec<Fill>, RuntimeRenderError> {
     let TextRect {
         x,
@@ -258,6 +275,12 @@ fn fills(
         false => before,
     };
     let color = paint.background.color();
+    if let Some(map) = map {
+        let pieces = map.box_pieces(color, border, radii, outer).into_iter();
+        return Ok(pieces
+            .map(|(area, color)| Fill::Color(area, color))
+            .collect());
+    }
     let layers = with_edges(&paint.layers, style);
     let place = RuntimeBackgroundPlace {
         layers: &layers,

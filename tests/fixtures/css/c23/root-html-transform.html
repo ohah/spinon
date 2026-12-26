@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { width:360px; margin:0; color:#142a46; background-color:#edf2f7; font-family:sans-serif; font-size:16px; line-height:24px; }
+    b { font-weight:400; }
+    header { position:relative; width:94px; margin:18px 20px 12px; }
+    h1 { margin:0; font-size:22px; line-height:32px; }
+    /* 글의 오른쪽 위 귀퉁이에 가운데를 맞춘 숫자 */
+    .count { position:absolute; left:100%; top:0; width:24px; border-radius:12px; color:#ffffff; background-color:#c9507a; font-size:12px; line-height:24px; text-align:center; transform:translate(-50%,-25%); }
+    /* 액자 안에서 확대한 그림 */
+    .photo { overflow:hidden; height:96px; margin:0 16px 14px; border-radius:12px; background-color:#ffffff; }
+    .view { position:relative; height:96px; background-color:#bee3f8; }
+    .view.near { transform:scale(1.35); transform-origin:30% 60%; }
+    .sun, .hill { position:absolute; }
+    .sun { left:60px; top:20px; width:36px; height:36px; border-radius:18px; background-color:#f6ad55; }
+    .hill { left:110px; right:-20px; bottom:-10px; height:50px; border-radius:40px 40px 0 0; background-color:#68a17b; }
+    article { margin:0 16px 10px; padding:10px 14px; border-radius:12px; background-color:#ffffff; }
+    /* 누르고 있는 항목은 조금 작아진다 */
+    article.press { background-color:#dbe7f5; transform:scale(.96); }
+    article p { margin:0; }
+    .tools { display:flex; align-items:center; margin:16px 16px 20px; }
+    .switch { flex:none; width:44px; padding:3px; border-radius:15px; background-color:#a0aec0; }
+    .switch.on { background-color:#2f855a; }
+    .knob { width:24px; height:24px; border-radius:12px; background-color:#ffffff; }
+    .switch.on .knob { transform:translateX(20px); }
+    .bar { flex:1; overflow:hidden; height:10px; margin-left:20px; border-radius:5px; background-color:#cbd5e0; }
+    .done { height:10px; border-radius:5px; background-color:#244878; transform:translateX(-62.5%); }
+    /* 가운데에 놓은 창과 아래에서 올라오는 판 */
+    .stage { position:relative; overflow:hidden; width:320px; height:176px; margin:0 16px; border-radius:12px; background-color:#5d6b7c; }
+    .dialog { position:absolute; left:50%; top:50%; width:215px; padding:13px 14px; border:1px solid #244878; border-radius:10px; background-color:#ffffff; box-shadow:0 6px 0 #142a46; transform:translate(-50%,-50%); }
+    .dialog.back { transform:translate(-50%,-72%) scale(.85); }
+    .dialog p { margin:0; }
+    .sheet { position:absolute; left:0; right:0; bottom:0; padding:12px 16px; border-radius:14px 14px 0 0; background-color:#f6e2a8; transform:translateY(100%); }
+    .sheet.open { transform:none; }
+    main { padding:12px 16px; text-align:center; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <header><h1>장바구니</h1><b class="count" id="count">2</b></header>
+  <div class="photo"><div class="view near" id="view"><b class="sun"></b><b class="hill"></b></div></div>
+  <article id="cold"><p>콜드브루 1병</p></article>
+  <article id="bean" class="press"><p>에티오피아 원두 200g</p></article>
+  <div class="tools"><div class="switch on" id="switch"><div class="knob"></div></div><div class="bar"><div class="done" id="done"></div></div></div>
+  <div class="stage"><div class="dialog" id="dialog"><p>쿠폰을 쓸까요?</p><p>1,000원을 아껴요.</p></div><div class="sheet" id="sheet">받는 곳을 골라 주세요</div></div>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

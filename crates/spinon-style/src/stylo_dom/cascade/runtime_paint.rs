@@ -1,5 +1,5 @@
 use spinon_core::{NodeId, StyleRevision};
-use style::properties::{ComputedValues, LonghandId};
+use style::properties::{ComputedValues, LonghandId, PropertyDeclarationId};
 use style::values::specified::border::BorderStyle;
 use style::values::specified::outline::OutlineStyle;
 use style_traits::ToCss;
@@ -138,6 +138,12 @@ pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "isolation",
     "pointer-events",
     "opacity",
+    "transform",
+    "transform-origin",
+    "translate",
+    "rotate",
+    "scale",
+    "will-change",
     "font-family",
     "font-size",
     "font-weight",
@@ -986,6 +992,80 @@ pub(super) fn computed_corner_radii(
         computed.clone_border_bottom_left_radius(),
     ]);
     (!radii.is_zero()).then_some(radii)
+}
+
+/// `will-change`에 적은 이름 가운데, 그 속성을 쓴 것처럼 쌓임 맥락을 만들고 고정 상자의 기준이 되는 것입니다.
+const WILL_CHANGE_CONTAINERS: &[&str] = &[
+    "transform",
+    "translate",
+    "rotate",
+    "scale",
+    "perspective",
+    "transform-style",
+    "offset-path",
+    "filter",
+    "backdrop-filter",
+    "contain",
+];
+
+/// `will-change`에 적은 이름 가운데 쌓임 맥락만 만드는 것입니다.
+const WILL_CHANGE_CONTEXTS: &[&str] = &[
+    "opacity",
+    "isolation",
+    "position",
+    "clip-path",
+    "mask",
+    "mask-image",
+    "-webkit-mask",
+    "mix-blend-mode",
+    "view-transition-name",
+];
+
+fn will_change(computed: &ComputedValues, names: &[&str]) -> bool {
+    let value =
+        computed.computed_value_to_string(PropertyDeclarationId::Longhand(LonghandId::WillChange));
+    value.split(',').any(|name| names.contains(&name.trim()))
+}
+
+/// 기본 HTML의 상자를 옮기거나 키우는 변환입니다. 자리만 잡아 둔 상자에도 있습니다.
+pub(super) fn computed_transform(
+    computed: &ComputedValues,
+    node: NodeId,
+) -> Result<Option<crate::ComputedTransform>, CssCascadeError> {
+    let names = [
+        ("transform", LonghandId::Transform),
+        ("translate", LonghandId::Translate),
+        ("rotate", LonghandId::Rotate),
+        ("scale", LonghandId::Scale),
+    ];
+    let value = |id| computed.computed_value_to_string(PropertyDeclarationId::Longhand(id));
+    if names.iter().all(|(_, id)| value(*id) == "none")
+        && !will_change(computed, WILL_CHANGE_CONTAINERS)
+    {
+        return Ok(None);
+    }
+    let origin = computed.clone_transform_origin();
+    let transform = crate::ComputedTransform::new(
+        &computed.clone_translate(),
+        &computed.clone_rotate(),
+        &computed.clone_scale(),
+        &computed.clone_transform().0,
+        [origin.horizontal, origin.vertical],
+        will_change(computed, &["transform", "rotate", "scale"]),
+    );
+    transform.map(Some).map_err(|property| {
+        let id = names.iter().find(|(name, _)| *name == property);
+        CssCascadeError::UnsupportedComputedProperty {
+            node,
+            property,
+            value: id.map(|(_, id)| value(*id)).unwrap_or_default(),
+        }
+    })
+}
+
+/// `will-change:opacity`처럼 쌓임 맥락만 만드는 요소인지 여부입니다. `isolation:isolate`와 결과가 같습니다.
+pub(super) fn will_change_isolates(computed: &ComputedValues) -> bool {
+    will_change(computed, WILL_CHANGE_CONTEXTS)
 }
 
 /// 기본 HTML에서 `display:list-item`인 블록의 표시입니다.

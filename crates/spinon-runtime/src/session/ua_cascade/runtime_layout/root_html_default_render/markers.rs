@@ -14,7 +14,7 @@ use spinon_style::{ComputedElementStyle, ComputedListMarker};
 use spinon_style_to_render::RootHtmlOverflowClips;
 
 use super::counters::{number_text, ordinals};
-use super::{Input, RuntimeLayoutFailure, layout_failure, unsupported_style};
+use super::{Input, RuntimeLayoutFailure, layout_failure, text_map::TextMap, unsupported_style};
 
 /// 목록 항목의 바깥에 놓을 표시입니다.
 pub(super) struct Source {
@@ -224,7 +224,7 @@ pub(super) fn render(
         let rests = super::drawn_rests(scene, *node, scale).into_iter();
         rests.map(move |rest| (*node, marker, rest))
     });
-    for (node, marker, rest) in places {
+    for (node, marker, stuck) in places {
         let Some(color) = input.style_colors[&node] else {
             continue;
         };
@@ -243,8 +243,8 @@ pub(super) fn render(
         let Some(line) = marker.text.lines.first() else {
             continue;
         };
-        let moved = rest.css_px(scale);
-        let [across, down] = moved.map(|edge| edge as f32);
+        let (moved, map) = scene.text_place(node).still(stuck, scale);
+        let [across, down] = moved;
         let baseline = first_baseline(snapshot, input.node_handles[&node], output)
             .unwrap_or(frame.y + edges.border.top + edges.padding.top + line.baseline);
         let baseline = baseline + down;
@@ -266,9 +266,17 @@ pub(super) fn render(
                     glyph.y += top - origin[1];
                 }
             }
+            let map = map.map(|map| TextMap::new(map, origin, input.device_scale_factor));
+            let raster_scale = match &map {
+                Some(map) => map.apply(&mut text),
+                None => input.device_scale_factor,
+            };
+            if raster_scale == 0.0 {
+                continue;
+            }
             let raster = input
                 .engine
-                .rasterize_glyphs(&text, input.device_scale_factor)
+                .rasterize_glyphs(&text, raster_scale)
                 .map_err(|error| failure(error.to_string()))?;
             let rendered = super::render_glyphs(node, &text, &raster, &input.style_colors)?;
             (origin, [left, width], rendered.glyphs)
@@ -282,7 +290,11 @@ pub(super) fn render(
             let baseline = snap_to_pixel(f64::from(baseline) * scale);
             let symbol = Symbol::new(ascent.round() as i32, edge, baseline, is_rtl);
             let area = [symbol.area[0], symbol.area[1]].map(|px| (f64::from(px) / scale) as f32);
-            let glyph = symbol.glyph(marker.shape);
+            let map = map.map(|map| TextMap::new(map, [0.0; 2], input.device_scale_factor));
+            if map.as_ref().is_some_and(|map| map.growth() == 0.0) {
+                continue;
+            }
+            let glyph = symbol.glyph(marker.shape, map.as_ref());
             let glyph = glyph.map_err(|error| failure(error.to_string()))?;
             ([0.0; 2], area, vec![glyph])
         };
@@ -304,17 +316,24 @@ pub(super) fn render(
             input.device_scale_factor,
             color,
             colors,
-            super::moved_clip(clips.contents(node), moved),
+            super::moved_clip(
+                clips.contents(node),
+                if map.is_some() {
+                    [0.0; 2]
+                } else {
+                    moved.map(f64::from)
+                },
+            ),
             glyphs,
         )
         .map(|text| text.with_rounded_clip(clips.rounded_contents(node)))
         .map_err(|error| failure(error.to_string()))?
         .with_hit_areas(area.into_iter().map(|area| (area, node)).collect());
-        if rest.is_zero() {
+        if stuck.is_zero() {
             texts.insert(node, text);
         } else if let Some(drawn) = texts.get_mut(&node) {
             // 원래 자리의 표시를 먼저 그렸다.
-            drawn.add_drawn_at(rest, text);
+            drawn.add_drawn_at(stuck, text);
         }
     }
     Ok(texts)
@@ -379,37 +398,58 @@ impl Symbol {
         }
     }
 
-    fn glyph(&self, shape: Shape) -> Result<RuntimeGlyphBitmap, spinon_render::RuntimeRenderError> {
+    /// `map`이 있으면 픽셀에 맞춘 점을 옮긴 자리에서 다시 그립니다.
+    fn glyph(
+        &self,
+        shape: Shape,
+        map: Option<&TextMap>,
+    ) -> Result<RuntimeGlyphBitmap, spinon_render::RuntimeRenderError> {
+        let growth = map.map_or(1.0, TextMap::growth);
+        let place = |px: [i32; 2]| {
+            let px = px.map(f64::from);
+            map.map_or(px, |map| map.point(px))
+        };
         // 원의 선은 지름의 안팎으로 반 픽셀씩 걸친다.
-        let margin = i32::from(shape == Shape::Circle);
-        let side = (self.size + 2 * margin).max(1);
-        let center = f64::from(side) / 2.0;
-        let radius = f64::from(self.size) / 2.0;
-        let is_inside = |distance: f64| match shape {
-            Shape::Circle => (distance - radius).abs() <= 0.5,
-            Shape::Disc => distance <= radius,
-            _ => true,
+        let half_line = if shape == Shape::Circle {
+            growth / 2.0
+        } else {
+            0.0
+        };
+        let radius = f64::from(self.size) * growth / 2.0;
+        let center = place([self.left, self.top]).map(|edge| edge + radius);
+        let reach = radius + half_line;
+        let first = center.map(|center| (center - reach).floor() as i32);
+        let last = center.map(|center| (center + reach).ceil() as i32);
+        let [width, height] = [0, 1].map(|axis| (last[axis] - first[axis]).max(1));
+        let is_inside = |x: f64, y: f64| match shape {
+            Shape::Circle => (x.hypot(y) - radius).abs() <= half_line,
+            Shape::Disc => x.hypot(y) <= radius,
+            _ => x.abs().max(y.abs()) <= radius,
         };
         const STEPS: i32 = 16;
-        let pixels: Vec<u8> = (0..side * side)
+        let pixels: Vec<u8> = (0..width * height)
             .map(|index| {
                 let covered = (0..STEPS * STEPS).filter(|step| {
-                    let at = |pixel: i32, step: i32| {
-                        f64::from(pixel) + (f64::from(step) + 0.5) / f64::from(STEPS) - center
+                    let at = |axis: usize, pixel: i32, step: i32| {
+                        let inside = (f64::from(step) + 0.5) / f64::from(STEPS);
+                        f64::from(first[axis] + pixel) + inside - center[axis]
                     };
-                    let x = at(index % side, step % STEPS);
-                    is_inside(x.hypot(at(index / side, step / STEPS)))
+                    is_inside(
+                        at(0, index % width, step % STEPS),
+                        at(1, index / width, step / STEPS),
+                    )
                 });
                 (covered.count() as f64 * 255.0 / f64::from(STEPS * STEPS)).round() as u8
             })
             .collect();
+        let baseline = place([0, self.baseline])[1].round() as i32;
         RuntimeGlyphBitmap::new(
-            side as u32,
-            side as u32,
-            self.left - margin,
-            self.baseline,
+            width as u32,
+            height as u32,
+            first[0],
+            baseline,
             0,
-            self.top - margin - self.baseline,
+            first[1] - baseline,
             Arc::from(pixels),
         )
     }
