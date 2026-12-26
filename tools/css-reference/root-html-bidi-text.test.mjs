@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bidiParagraphs, bidiStyleSheet } from './bidi-text-samples.mjs';
-import { differentPixels, loadScreens, platforms } from './device-pixels.mjs';
+import { differentPixels, loadScreens, platforms, textAreas } from './device-pixels.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
 
@@ -58,14 +58,13 @@ function columns(screens, scale, origin, [top, bottom], color) {
   return [found[0], found.at(-1)];
 }
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 줄마다 막대와 글자, 점이 글의 방향대로 놓이고 나머지 픽셀은 같은 배율의 Chrome과 같다', () => {
     const { scale, origin } = platforms[platform];
     for (const state of ['initial', 'changed']) {
       const screens = loadScreens(proof, platform, state);
-      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 292], hidden[state], 3);
+      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 292], textAreas(proof, platform, state, hidden[state]), 3);
       // 다른 것은 둥근 모서리의 곡선 위에서 섞인 픽셀이다.
       assert.ok(different.length < 200, platform + ' ' + state + ' ' + different.length);
       assert.deepEqual(different.filter(([, , difference]) => difference > 12), [], platform + ' ' + state);

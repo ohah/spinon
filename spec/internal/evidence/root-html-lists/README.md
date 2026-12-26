@@ -4,7 +4,7 @@
 
 `<ul>`, `<ol>`, `<li>`를 그대로 쓰면 점과 번호가 붙는다. 겹친 목록은 깊이에 따라 점의 모양이 달라진다. V8 코드로 `start`를 바꾸면 번호만 바뀌고 글과 상자는 움직이지 않는다.
 
-![번호를 바꾸기 전과 후의 Chrome과 Android 화면](compare.png)
+![번호를 바꾸기 전과 후의 Chrome과 Android, iOS 화면](compare.png)
 
 구현 전에는 이 문서의 화면 전체가 오류로 끝났다.
 
@@ -19,11 +19,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터가 앱 실행 요청에 답하지 않았고 기본 설정 앱도 열리지 않았다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 비교와 재현
 
@@ -38,4 +39,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 - 항목 안의 첫 블록이 항목보다 작은 글꼴이나 줄 높이를 쓰면 Chrome은 표시의 기준선에 맞춰 그 블록을 조금 내린다. Spinon은 블록을 그대로 두고 표시를 맞춘다.
 - 이 화면을 찍을 때는 글줄이 Chrome보다 1~2픽셀 위에 놓였다. 표시는 같은 줄의 글과 함께 놓이므로 둘의 간격은 같다. 글줄의 자리는 [기기의 픽셀에 맞춘 글줄](../root-html-device-lines/README.md)에서 고쳤다.
 - 숫자의 너비를 똑같이 맞추는 `tabular-nums`를 표시에 적용하지 않는다. Android의 기본 글꼴은 원래 숫자의 너비가 같다.
-- `list-style-position:inside`, `list-style-image`, `symbols()`, `::marker`, 한글과 한자를 비롯한 다른 번호 이름은 지원하지 않는다. iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- `list-style-position:inside`, `list-style-image`, `symbols()`, `::marker`, 한글과 한자를 비롯한 다른 번호 이름은 지원하지 않는다. 실기기와 하드웨어 GPU에서는 확인하지 않았다.

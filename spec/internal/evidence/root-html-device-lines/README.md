@@ -12,18 +12,19 @@
 | 배경과 테두리, 선, 목록의 표시를 그린 그림 | 184 | 184 |
 | 글자가 입력을 받는 위아래 끝 | 20 | 20 |
 
-![Chrome과 Android에서 그린 아홉 줄](compare.png)
+![Chrome과 Android, iOS에서 그린 아홉 줄](compare.png)
 
 - Android 화면의 아홉 줄에서 첫 글자가 끝나는 픽셀이 같은 배율로 띄운 Chrome과 모두 같다. [고치기 전 화면](before/android.png)에서는 아홉 줄이 모두 한 픽셀씩 어긋났다. 형광 표시의 네 변, 밑줄이 차지하는 줄, 목록에 그린 점의 자리도 같다.
 - [HTML](../../../../tests/fixtures/css/c15/root-html-device-lines.html)은 같고 변경 후 앱은 시작할 때 [V8 코드](../../../../tests/fixtures/css/c15/root-html-device-lines-update.js)로 본문의 크기를 18px로 바꾼다. Android에서 변경 전과 후를 각각 설치해 실행했다. 두 상태 모두 상자 14개와 텍스트 12개를 그렸다. 기본 앱으로 복원한 뒤에는 상자 3개가 그려졌다.
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터가 앱 실행 요청에 답하지 않았고 기본 설정 앱도 열리지 않았다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 비교와 재현
 

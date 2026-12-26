@@ -4,7 +4,7 @@
 
 제목 옆의 개수, 글 앞의 그림, 꼬리표, 색 견본, 단추를 글과 같은 줄에 놓는다. V8 코드로 숨긴 꼬리표를 보이게 하면 줄에 들어가지 않는 꼬리표가 다음 줄로 넘어가고 아래의 카드가 내려간다.
 
-![꼬리표를 보이게 하기 전과 뒤의 Chrome과 Android](compare.png)
+![꼬리표를 보이게 하기 전과 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -21,11 +21,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터가 앱 실행 요청에 답하지 않았고 기본 설정 앱도 열리지 않았다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 비교에서 뺄 글자의 자리도 그 화면에서 쟀다.
 
 ## 함께 고친 것
 
@@ -47,4 +48,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 
 - 바깥 여백이 음수여서 너비가 0보다 작아진 상자는 줄을 나누는 자리가 Chrome과 다를 수 있다.
 - 줄이 높이를 정한 상자의 위아래로 넘치면 Chrome은 글자가 없는 곳에서도 입력을 받는 경우가 있다. 이 화면은 글자와 상자만 입력을 받는다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

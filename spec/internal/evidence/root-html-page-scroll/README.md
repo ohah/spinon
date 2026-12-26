@@ -4,7 +4,7 @@
 
 소식 열 개를 담은 HTML을 손가락으로 끌고 던진다. 머리글과 오른쪽 아래의 단추는 화면에 붙어 있고 소식만 움직인다. V8 코드로 첫 소식을 접고 마지막 소식을 늘린 문서에서도 새 끝까지 움직이는지 확인한다.
 
-![처음, 끈 뒤, 끝까지 던진 뒤의 Chrome과 Android](compare.png)
+![처음, 끈 뒤, 끝까지 던진 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -15,6 +15,7 @@
 | [줄의 빈 곳에서 입력을 받는 요소](../../../../tests/fixtures/css/references/line-hits.json) · 점 25,245개 | 17 | 17 |
 
 - Android 에뮬레이터에서 600픽셀을 끌면 579픽셀 움직인다. 끌기로 인정받을 때까지의 8dp는 움직이지 않는다. 던지면 끝에서 멈추고, 끝에서 더 끌어도 다시 그리지 않는다.
+- iOS 시뮬레이터에서는 220pt를 끌면 끌기로 인정받을 때까지의 10pt를 뺀 210pt가 움직인다.
 - 기기에서 손가락으로 움직인 자리와 같은 픽셀로 Chrome을 스크롤해 비교했다. 처음, 끈 뒤, 끝까지 던진 뒤를 두 상태에서 본 여섯 화면 모두 글자를 뺀 88만 픽셀 이상이 채널 차이 3 이하다. 둥근 모서리와 흐린 그림자도 같다.
 - `html`과 `body`에 `overflow`를 준 여덟 가지에서, Chrome의 휠로 움직이는 축과 손가락으로 움직일 수 있는 축이 같다.
 - 스크롤한 화면은 처음 화면의 같은 구간과 글자까지 픽셀이 같다.
@@ -24,11 +25,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [처음](chrome-initial.png) · [끈 뒤](chrome-initial-dragged.png) · [끝](chrome-initial-end.png) | [처음](chrome-changed.png) · [끈 뒤](chrome-changed-dragged.png) · [끝](chrome-changed-end.png) |
 | Chrome 159 · 배율 2.625 | [처음](chrome-initial-2.625.png) · [끈 뒤](chrome-initial-2.625-dragged.png) · [끝](chrome-initial-2.625-end.png) | [처음](chrome-changed-2.625.png) · [끈 뒤](chrome-changed-2.625-dragged.png) · [끝](chrome-changed-2.625-end.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [처음](initial/android.png) · [끈 뒤](initial/android-dragged.png) · [끝](initial/android-end.png) · [기록](initial/android.json) | [처음](changed/android.png) · [끈 뒤](changed/android-dragged.png) · [끝](changed/android-end.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [처음](initial/ios.png) · [끈 뒤](initial/ios-dragged.png) · [끝](initial/ios-end.png) · [기록](initial/ios.json) | [처음](changed/ios.png) · [끈 뒤](changed/ios-dragged.png) · [끝](changed/ios-end.png) · [기록](changed/ios.json) |
 
-iOS는 앱을 빌드하는 것까지만 확인했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 비교에서 뺄 글자의 자리도 그 화면에서 쟀다. 끌고 던진 자리도 Chrome에서 똑같이 맞췄다.
 
 ## 함께 고친 것
 
@@ -54,4 +56,4 @@ iOS는 앱을 빌드하는 것까지만 확인했다. 이 Mac의 iOS 26.2 시뮬
 - 위치를 정한 상자가 넘친 내용을 자르면, Chrome에서는 테두리 위에서도 안쪽 요소가 입력을 받는다. 이 화면은 자르는 상자가 받는다. [C13.1](../../0060-c13-1-overflow-clip.md)에서 관찰한 동작이고 스크롤과 관계없다.
 - `text-overflow`로 가린 상자 가까이의 빈 곳에서 입력을 받는 요소가 Chrome과 다른 카드가 있다. 줄임표 자리를 누르면 Chrome은 가린 상자에 입력을 주기도 한다.
 - 화면 낭독기의 스크롤 동작은 연결하지 않았다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { differentPixels, loadScreens, platforms } from './device-pixels.mjs';
+import { differentPixels, loadScreens, platforms, textAreas } from './device-pixels.mjs';
 import { cardStyle, cell, emptyCards, emptyParagraphs, emptyStyleSheet, scale as phoneScale, scaledCards, step } from './empty-inline-samples.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
@@ -49,14 +49,13 @@ const texts = {
   changed: [heading, [31, 72, 70, 128], [239, 72, 279, 100], [49, 232, 89, 260], [108, 232, 149, 260], [168, 232, 208, 260]],
 };
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 글자와 둥근 모서리를 뺀 모든 픽셀이 선을 늘이기 전과 뒤에 같은 배율의 Chrome과 같다', () => {
     const { scale, origin } = platforms[platform];
     for (const [state, down] of [['initial', 0], ['changed', 28]]) {
       const screens = loadScreens(proof, platform, state);
-      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 250 + down], texts[state], 3);
+      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 250 + down], textAreas(proof, platform, state, texts[state]), 3);
       // 다른 것은 둥근 모서리의 곡선 위에서 섞인 픽셀이다.
       assert.ok(different.length < 200, platform + ' ' + state + ' ' + different.length);
       assert.deepEqual(different.filter(([, , difference]) => difference > 12), [], platform + ' ' + state);

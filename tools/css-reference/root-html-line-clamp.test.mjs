@@ -69,8 +69,7 @@ function edges({ device }, { scale, origin }, top, color) {
   return found.length ? [found[0], found.at(-1)] : undefined;
 }
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 정한 줄까지만 보이고 뒤에 글이 더 있는 소식만 줄임표로 끝난다', () => {
     const place = platforms[platform];

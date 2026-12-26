@@ -34,8 +34,7 @@ test('비교한 문서가 생성기의 결과와 같다', () => {
 /** 글자가 있는 자리. 배지의 너비는 글꼴을 따르므로 배지의 오른쪽까지 넣는다. 단위는 CSS px이다. */
 const texts = [[16, 16, 110, 48], [70, 62, 118, 94], [144, 80, 226, 104], [144, 104, 200, 128], [144, 188, 226, 212], [144, 212, 200, 236], [48, 252, 220, 276]];
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 글자와 둥근 모서리를 뺀 모든 픽셀이 카드를 또렷하게 하기 전과 뒤에 같은 배율의 Chrome과 같다', () => {
     const { scale, origin } = platforms[platform];

@@ -4,7 +4,7 @@
 
 주문 안내의 날짜는 `nowrap`으로 묶어 통째로 다음 줄에 놓고, 가게의 주소는 `keep-all`로 띄어쓰기에서만 나눈다. 받는 사람의 이름은 `::after`에 넣은 줄바꿈으로 다음 줄에 놓고, 쿠폰에 적은 공백 세 칸은 `pre`로 지킨다. V8 코드로 날짜를 풀면 첫 줄부터 채워지고, 상자에서 잘리던 확인 번호를 글자 사이에서 나누면 마지막 상자가 한 줄 높아진다.
 
-![줄바꿈을 바꾸기 전과 뒤의 Chrome과 Android](compare.png)
+![줄바꿈을 바꾸기 전과 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -20,11 +20,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 함께 고친 것
 
@@ -48,4 +49,4 @@ iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬
 - 줄을 나누지 않는 요소의 끝 공백이 새 줄의 처음에서 사라지면, 그 요소의 오른쪽 여백은 앞줄에 남는다. Chrome은 새 줄에 놓는다.
 - 보존한 공백만 있는 줄에서 요소가 시작하고 오른쪽으로 맞추면 요소의 왼쪽 여백이 보이지 않을 때가 있다.
 - `auto`가 아닌 `line-break`와 요소에 쓴 `dir`, `unicode-bidi`는 거부한다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

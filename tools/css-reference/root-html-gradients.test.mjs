@@ -51,8 +51,7 @@ const curves = [[14, 58, 346, 114], [14, 126, 346, 144], [14, 228, 90, 304]];
 /** 막대와 원 그래프에서 상태마다 색이 다른 자리 */
 const samples = [[200, 135], [26, 280]];
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 카드와 막대, 원 그래프, 두 줄에 걸친 글, 페이지의 배경을 Chrome과 같은 색으로 칠한다', () => {
     const { scale: own, origin } = platforms[platform];

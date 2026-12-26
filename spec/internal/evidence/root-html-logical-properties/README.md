@@ -4,7 +4,7 @@
 
 `margin-inline-start`처럼 글이 시작하는 쪽과 끝나는 쪽으로 여백과 테두리, 크기를 정한다. V8 코드로 글의 방향만 바꾸면 같은 스타일의 말풍선이 좌우로 뒤집힌다.
 
-![왼쪽에서 시작하는 화면과 오른쪽에서 시작하는 화면의 Chrome과 Android](compare.png)
+![왼쪽에서 시작하는 화면과 오른쪽에서 시작하는 화면의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -17,11 +17,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터가 앱 실행 요청에 답하지 않았고 기본 설정 앱도 열리지 않았다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 비교와 재현
 
@@ -36,4 +37,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 
 - 세로쓰기는 지원하지 않는다. 그래서 `block` 방향은 언제나 위에서 아래다.
 - 테두리가 만나는 대각선의 픽셀은 색을 섞는 비율이 조금 달라서 채널 차이가 60까지 났다. 실선끼리 만나는 자리는 [C28.1](../root-html-buttons/README.md)에서 맞췄다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

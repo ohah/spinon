@@ -63,8 +63,7 @@ const colors = {
 };
 const rgb = color => color.match(/\w\w/g).map(value => parseInt(value, 16));
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 초기화 CSS와 층, 중첩 규칙을 쓴 화면을 Chrome과 똑같이 그린다', () => {
     const { scale: own, origin } = platforms[platform];
@@ -84,24 +83,26 @@ for (const platform of confirmed) {
   });
 }
 
-test('android · 움직임을 줄이면 그 조건의 규칙이 정한 줄만 바뀐다', () => {
-  const { scale: own, origin } = platforms.android;
-  const [before, reduced] = ['', '-reduced-motion'].map(suffix => decodeRgbaPng(read(proof + 'initial/android' + suffix + '.png')));
-  const [left, top, right, bottom] = [16, 388, 344, 428].map(side => Math.round(side * own));
-  let changed = 0;
-  // 위의 시계와 아래의 막대는 앱이 그리지 않는다.
-  for (let y = origin; y < before.height - 70; y++) {
-    for (let x = 0; x < before.width; x++) {
-      const [from, to] = [before, reduced].map(image => [...image.getPixel(x, y)].join());
-      if (from === to) continue;
-      const isInside = x >= left && x < right && y >= origin + top && y < origin + bottom;
-      assert.ok(isInside, [x, y, from, to].join(' '));
-      changed++;
+for (const platform of confirmed) {
+  test(platform + ' · 움직임을 줄이면 그 조건의 규칙이 정한 줄만 바뀐다', () => {
+    const { scale: own, origin } = platforms[platform];
+    const [before, reduced] = ['', '-reduced-motion'].map(suffix => decodeRgbaPng(read(proof + 'initial/' + platform + suffix + '.png')));
+    const [left, top, right, bottom] = [16, 388, 344, 428].map(side => Math.round(side * own));
+    let changed = 0;
+    // 위의 시계와 아래의 막대는 앱이 그리지 않는다.
+    for (let y = origin; y < before.height - 110; y++) {
+      for (let x = 0; x < before.width; x++) {
+        const [from, to] = [before, reduced].map(image => [...image.getPixel(x, y)].join());
+        if (from === to) continue;
+        const isInside = x >= left && x < right && y >= origin + top && y < origin + bottom;
+        assert.ok(isInside, [x, y, from, to].join(' '));
+        changed++;
+      }
     }
-  }
-  assert.ok(changed > 85_000, String(changed));
-  assert.deepEqual([...reduced.getPixel(800, origin + Math.round(408 * own))].slice(0, 3), rgb('#fbb6ce'));
-});
+    assert.ok(changed > 85_000, String(changed));
+    assert.deepEqual([...reduced.getPixel(Math.round(300 * own), origin + Math.round(408 * own))].slice(0, 3), rgb('#fbb6ce'));
+  });
+}
 
 test('Android의 포인터 모양이 C 헤더의 번호마다 하나씩 있다', () => {
   const header = read('crates/spinon-ffi/include/spinon_ffi.h').toString();

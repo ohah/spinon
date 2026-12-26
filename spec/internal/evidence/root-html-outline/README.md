@@ -4,7 +4,7 @@
 
 고른 요금제를 굵은 `outline`으로 두른다. V8 코드로 다른 요금제를 고르면 선만 옮겨 가고 상자와 글은 움직이지 않는다. 두 줄에 걸친 글과, 상자의 안쪽에 그린 점선도 함께 확인한다.
 
-![고른 요금제를 바꾸기 전과 뒤의 Chrome과 Android](compare.png)
+![고른 요금제를 바꾸기 전과 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -23,11 +23,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 비교에서 뺄 글자의 자리도 그 화면에서 쟀다.
 
 ## 비교와 재현
 
@@ -45,4 +46,4 @@ iOS 화면은 아직 확인하지 못했다. 이 Mac의 iOS 26.2 시뮬레이터
 - `opacity` 묶음의 맨 끝에 놓인 작은 상자의 안쪽 선이 상자 밖으로 나오면, Chrome은 나온 부분을 자른다. 이 화면은 자르지 않는다. 무작위 카드에서 두 가지가 이 경우였다.
 - 줄 끝에서 글이 없는 요소를 앞줄과 다음 줄 가운데 어디에 두는지가 Chrome과 다른 문단이 있다. 무작위 카드에서 세 가지가 이 경우였다. 아우트라인이 없어도 생기는 차이다.
 - 글자 위에 상자가 겹친 자리에서 macOS의 Chrome이 글자를 한 픽셀 번지게 칠한 카드가 한 가지 있었다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

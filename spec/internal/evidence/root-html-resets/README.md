@@ -4,7 +4,7 @@
 
 알림 설정 화면이다. Tailwind 4의 [`preflight.css`](../../../../tests/fixtures/css/resets/tailwind-4-preflight.css)를 `@layer base`에 그대로 넣고, 카드와 버튼은 다른 층의 중첩 규칙으로 꾸민다. V8 코드로 새 소식을 켜고 문자 메시지의 잠금을 풀어도 상자는 움직이지 않는다.
 
-![처음과 변경 후의 Chrome과 Android](compare.png)
+![처음과 변경 후의 Chrome과 Android, iOS](compare.png)
 
 구현 전에는 초기화 CSS 아홉 가지 가운데 `normalize.css`와 `modern-normalize`만 화면을 그렸다. 나머지 일곱 가지는 `cursor:pointer`나 `prefers-reduced-motion`, `resize`에서 오류로 끝났다.
 
@@ -26,21 +26,22 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
-| Android · 움직임 줄이기를 켬 | [화면](initial/android-reduced-motion.png) | |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
+| 움직임 줄이기를 켬 | [Android](initial/android-reduced-motion.png) · [iOS](initial/ios-reduced-motion.png) | |
 
-iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 마우스와 움직임 줄이기
 
-에뮬레이터에 가상 마우스를 붙여 세 곳에 올렸다. 위는 변경 전, 아래는 변경 후다.
+Android 에뮬레이터에 가상 마우스를 붙여 세 곳에 올렸다. 위는 변경 전, 아래는 변경 후다.
 
 ![도움말 글자와 받기 버튼, 잠근 버튼 위의 포인터](pointers.png)
 
 - 문단 안의 "도움말" 글자에서는 `help`, 버튼에서는 `pointer`가 보인다. 잠근 줄의 버튼은 `pointer-events:none`이라 줄에 정한 `not-allowed`가 보이고, 잠금을 풀면 `pointer`로 바뀐다.
-- 앱이 떠 있을 때 접근성 설정의 "애니메이션 삭제"를 켜자 "화면 움직임" 줄만 분홍색이 됐다. 끄자 처음과 모든 픽셀이 같아졌다.
+- 앱이 떠 있을 때 Android의 "애니메이션 삭제"와 iOS의 "동작 줄이기"를 켜자 "화면 움직임" 줄만 분홍색이 됐다. 끄자 처음과 모든 픽셀이 같아졌다.
 
 ## 함께 바꾼 것
 
@@ -61,4 +62,4 @@ iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬
 - 글꼴의 ascent나 descent가 정확히 반 픽셀이면 줄 높이가 1픽셀 다르다. 글의 너비가 1/64픽셀 다를 때 상자의 끝이 한 픽셀 옮겨 가기도 한다. 모두 시험용 글꼴 `Ahem`으로 비교하면서 찾았다.
 - `text-wrap:balance`와 `pretty`, `@container`, `@font-face`는 아직 거부한다.
 - 웹 앱이 화면 전체로 떠 있는지 묻는 `display-mode`에 앱에서 어떻게 답할지 정하지 않았다.
-- iOS에서는 포인터의 모양이 바뀌지 않는다. 시뮬레이터에서는 화면을 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- iOS에서는 포인터의 모양이 바뀌지 않는다. 실기기와 하드웨어 GPU에서는 확인하지 않았다.

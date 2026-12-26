@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buttonPages, buttonStyle, cell, scale } from './button-samples.mjs';
-import { differentPixels, loadScreens, platforms } from './device-pixels.mjs';
+import { differentPixels, loadScreens, platforms, textAreas } from './device-pixels.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
 
@@ -50,22 +50,21 @@ const texts = [
   ...[[176, 78], [256, 78], [176, 126], [256, 126], [176, 174], [256, 174], [256, 222], [176, 310], [256, 310]].map(([x, y]) => [x + 12, y + 8, x + 60, y + 28]),
   [130, 390, 230, 418],
 ];
-/** 버튼의 면과 선의 색 */
+/** 버튼의 면과 선의 색. 못 쓰는 버튼의 선은 배율에 따라 면과 겹치는 너비가 달라서 색도 다르다. */
 const colors = {
   shared: [[260, 82, '#efefef'], [290, 78.2, '#767676'], [260, 130, '#244878'], [180, 178, '#efefef'], [260, 226, '#eeeeee'], [290, 222.2, '#d6d6d6'], [260, 314, '#363636']],
   initial: [[180, 82, '#efefef'], [210, 78.2, '#767676'], [180, 314, '#6b6b6b'], [40, 390, '#efefef']],
   changed: [[180, 82, '#eeeeee'], [210, 78.2, '#d6d6d6'], [180, 314, '#363636'], [40, 390, '#c6f6d5']],
 };
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 기본 버튼과 꾸민 버튼을 Chrome과 똑같이 그린다', () => {
     const { scale: own, origin } = platforms[platform];
     for (const state of ['initial', 'changed']) {
       const label = platform + ' ' + state;
       const screens = loadScreens(proof, platform, state);
-      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 440], texts, 3);
+      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 440], textAreas(proof, platform, state, texts), 3);
       // 둥근 모서리의 곡선 위에서 섞인 픽셀만 조금 다르다. 어두운 카드의 왼쪽 위 곡선은 Chrome이 네 점만 찍어 칠해서
       // 오른쪽과도 다르다.
       const [left, top, right, bottom] = [16, 292, 30, 306].map(side => side * own);
@@ -73,7 +72,8 @@ for (const platform of confirmed) {
       assert.deepEqual(different.filter(at => at[2] > (isUneven(at) ? 80 : 30)).slice(0, 5), [], label);
       assert.ok(different.length < 400, label + ' ' + different.length);
       assert.ok(compared > 900_000, label + ' ' + compared);
-      for (const [x, y, color] of [...colors.shared, ...colors[state]]) {
+      for (const [x, y, common] of [...colors.shared, ...colors[state]]) {
+        const color = platform === 'ios' && common === '#d6d6d6' ? '#cfcfcf' : common;
         const at = [...screens.device.getPixel(Math.round(x * own), origin + Math.round(y * own))].slice(0, 3);
         const expected = color.match(/\w\w/g).map(value => parseInt(value, 16));
         assert.ok(at.every((value, i) => Math.abs(value - expected[i]) <= 2), label + ' ' + [x, y, color, at]);

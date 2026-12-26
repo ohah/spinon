@@ -45,8 +45,7 @@ test('비교한 카드가 생성기의 결과와 같다', () => {
 
 const colors = { day: [144, 219, 199], coupon: [255, 233, 168], link: [201, 80, 122] };
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 날짜와 번호가 묶인 채로 넘어가고, 풀면 앞줄부터 찬다', () => {
     const { scale, origin } = platforms[platform];

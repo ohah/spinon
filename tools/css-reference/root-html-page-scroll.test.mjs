@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { differentPixels, loadScreens, platforms } from './device-pixels.mjs';
+import { differentPixels, loadScreens, platforms, textAreas } from './device-pixels.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
 import * as lines from './line-hit-samples.mjs';
@@ -85,8 +85,7 @@ function screensAt(platform, state, at) {
   return { scroll: y / own, end: report.pageScrollLimitPx[1], device: decodeRgbaPng(png), chrome: decodeRgbaPng(read(proof + 'chrome-' + state + suffix + '-' + at + '.png')) };
 }
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 끌고 던진 문서를 같은 자리로 스크롤한 Chrome과 똑같이 그린다', () => {
     const { scale: own, origin } = platforms[platform];
@@ -94,10 +93,10 @@ for (const platform of confirmed) {
       for (const at of ['', 'dragged', 'end']) {
         const screens = screensAt(platform, state, at);
         const label = [platform, state, at, screens.scroll].join(' ');
-        // 600픽셀을 끌면 끌기로 인정받을 때까지의 8dp를 뺀 만큼 움직인다.
-        if (at === 'dragged') assert.equal(Math.round(screens.scroll * own), 600 - Math.round(8 * own), label);
+        // Android는 600픽셀, iOS는 220pt를 끌었다. 끌기로 인정받을 때까지의 8dp와 10pt는 움직이지 않는다.
+        if (at === 'dragged') assert.equal(Math.round(screens.scroll * own), platform === 'ios' ? 210 * own : 600 - Math.round(8 * own), label);
         if (at === 'end') assert.equal(Math.round(screens.scroll * own), screens.end, label);
-        const { compared, different } = differentPixels(screens, platform, visible, texts(state, screens.scroll), 3);
+        const { compared, different } = differentPixels(screens, platform, visible, textAreas(proof, platform, at ? state + '-' + at : state, texts(state, screens.scroll)), 3);
         // 둥근 모서리와 흐린 그림자까지 같다.
         assert.deepEqual(different.slice(0, 5), [], label);
         assert.ok(compared > 850_000, label + ' ' + compared);

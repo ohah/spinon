@@ -55,8 +55,7 @@ function layout(scale) {
   };
 }
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 칠한 픽셀이 곡선 밖에서 같은 배율의 Chrome과 같다', () => {
     const { scale } = platforms[platform];

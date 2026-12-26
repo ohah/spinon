@@ -4,7 +4,7 @@
 
 데이터 사용량을 보여 주는 화면이다. 페이지와 카드, 막대, 원 그래프, 두 줄에 걸친 글의 배경에 그러데이션을 쓴다. V8 코드로 저녁의 색과 늘어난 사용량으로 바꾸면 색만 바뀌고 상자와 글은 움직이지 않는다.
 
-![사용량을 바꾸기 전과 뒤의 Chrome과 Android](compare.png)
+![사용량을 바꾸기 전과 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 배율 2.625 |
 | --- | ---: | ---: |
@@ -22,11 +22,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS는 시뮬레이터용 앱을 빌드했고 화면은 아직 확인하지 못했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 비교와 재현
 
@@ -43,4 +44,4 @@ iOS는 시뮬레이터용 앱을 빌드했고 화면은 아직 확인하지 못�
 - 옛 문법 `-webkit-gradient()`에 좌표를 쓰면 스타일 엔진이 방향만 남긴다. 좌표 사이가 아니라 상자 전체에 걸쳐 그려진다.
 - `longer hue`로 섞으면서 가운데 색의 자리를 정하면, Chrome은 나눈 구간마다 먼 길로 돌아 색상환을 여러 번 지난다. 이 화면은 한 번만 돈다.
 - 왼쪽에만 테두리가 있는 타원 모양의 상자와 둥근 점선 테두리는 곡선의 가장자리에서 섞인 픽셀이 다르다. 그러데이션이 없어도 생기는 차이다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

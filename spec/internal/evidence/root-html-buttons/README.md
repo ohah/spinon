@@ -4,7 +4,7 @@
 
 주문을 바꾸는 화면이다. 크기만 정한 버튼과 배경이나 테두리를 정한 버튼, 못 쓰는 버튼, 어두운 카드 안의 버튼을 놓는다. V8 코드로 두 버튼을 잠그고 결제 버튼을 꾸며도 상자는 움직이지 않는다.
 
-![처음과 변경 후의 Chrome과 Android](compare.png)
+![처음과 변경 후의 Chrome과 Android, iOS](compare.png)
 
 구현 전에는 꾸미지 않은 버튼이 배경과 테두리, 안쪽 여백 없이 글자만 보였다.
 
@@ -24,11 +24,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 비교에서 뺄 글자의 자리도 그 화면에서 쟀다.
 
 ## 함께 바꾼 것
 
@@ -52,4 +53,4 @@ iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬
 - `background-color:var(--none, revert)`처럼 변수의 대체값으로 되돌리면 Chrome은 기본 모양을 그리지만 이 화면은 꾸민 버튼으로 본다.
 - 글꼴의 ascent나 descent가 정확히 반 픽셀이면 Chrome은 버리고 이 화면은 올려서 줄 높이가 1픽셀 다르다. 시험용 글꼴 `Ahem`의 20px 글자를 배율 2.625로 그릴 때 생긴다.
 - `disabled` 속성을 지우는 `removeAttribute()`는 DOM에 아직 없다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

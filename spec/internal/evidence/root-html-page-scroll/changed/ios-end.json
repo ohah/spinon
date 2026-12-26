@@ -1,0 +1,23 @@
+{
+  "device": "iPhone 17 Pro, iOS 26.2 Simulator",
+  "screen": [
+    1206,
+    2622
+  ],
+  "scale": 3,
+  "origin": [
+    0,
+    186
+  ],
+  "gesture": "위로 여러 번 던져 끝까지 스크롤",
+  "pageScrollPx": [
+    0,
+    1050
+  ],
+  "pageScrollLimitPx": [
+    0,
+    1050
+  ],
+  "captureSha256": "3e2bd98c0c702a98b13f3a050efbf030ab355334bb02698c0c94bc219c32f5c9",
+  "draw": "SPINON_C0410_DRAW generation=1 status=0 presented boxes=37 environment_revision=0 document_revision=4 render_tree_revision=4 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=402x1128 page_scroll_px=0,1050 page_scroll_limit_px=0,1050 runtime_image_count=0 image_draw_count=0 runtime_text_count=22 glyph_batch_draw_count=16"
+}

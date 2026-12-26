@@ -4,7 +4,7 @@
 
 `font` 하나로 글꼴과 크기, 줄 높이를 정하고 `background` 하나로 배경을 정한다. `text-transform`은 화면의 글자만 대문자나 소문자로 바꾸고 문서의 글은 그대로 둔다. V8 코드로 안내문의 글꼴과 배경, 대소문자를 한꺼번에 바꾸면 버튼이 새 높이만큼 내려간다.
 
-![안내문의 모양을 바꾸기 전과 후의 Chrome과 Android 화면](compare.png)
+![안내문의 모양을 바꾸기 전과 후의 Chrome과 Android, iOS 화면](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -18,11 +18,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터가 앱 실행 요청에 답하지 않았고 기본 설정 앱도 열리지 않았다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 비교와 재현
 
@@ -38,4 +39,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 
 - 문서의 언어(`lang`)를 쓰지 않는다. 터키어의 `i`와 `İ`, 그리스어의 강세, 네덜란드어의 `IJ`처럼 언어마다 다른 규칙은 적용하지 않는다.
 - `text-transform: full-width`와 `full-size-kana`는 거부한다.
-- `::before`의 `content`와 `cursor`처럼 초기값이 아닌 값은 계속 거부한다. 논리 속성은 [따로 구현했다](../root-html-logical-properties/README.md). iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- `::before`의 `content`와 `cursor`처럼 초기값이 아닌 값은 계속 거부한다. 논리 속성은 [따로 구현했다](../root-html-logical-properties/README.md). 실기기와 하드웨어 GPU에서는 확인하지 않았다.

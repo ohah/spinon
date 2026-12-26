@@ -33,8 +33,7 @@ const curves = [[16, 16, 112, 72, 12], [132, 16, 228, 72, 12], [248, 16, 344, 72
   [183, 207, 349, 253, 23], [186, 210, 346, 250, 20], [188, 212, 344, 248, 18], [16, 272, 344, 340, 16]];
 const texts = [[30, 114, 330, 170]];
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 그림자의 픽셀이 곡선 밖에서 같은 배율의 Chrome과 같다', () => {
     const { scale } = platforms[platform];

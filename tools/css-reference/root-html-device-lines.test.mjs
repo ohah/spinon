@@ -62,8 +62,7 @@ function textLines(body) {
 const isInk = ([red]) => red < 120;
 const isMark = color => color.join() === '144,219,199';
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 글줄과 배경, 밑줄, 목록의 점이 같은 배율의 Chrome과 같은 픽셀에 놓인다', () => {
     const { scale, origin } = platforms[platform];

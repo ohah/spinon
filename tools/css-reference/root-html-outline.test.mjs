@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { differentPixels, loadScreens, platforms } from './device-pixels.mjs';
+import { differentPixels, loadScreens, platforms, textAreas } from './device-pixels.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
 import { cardStyle, cell, outlineCards, scale, useCards } from './outline-samples.mjs';
@@ -41,20 +41,20 @@ const texts = [[16, 16, 90, 46], [32, 68, 80, 100], [270, 68, 330, 100], [32, 13
 /** 고른 요금제와 다른 요금제의 선에서 바깥 끝. 둥근 모서리의 곡선은 섞인 픽셀이 조금 다를 수 있다. */
 const rings = [[10, 54, 350, 114], [10, 118, 350, 178]];
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 고른 요금제와 두 줄에 걸친 글, 안쪽 점선을 Chrome과 같은 자리에 두른다', () => {
     const { scale: own, origin } = platforms[platform];
     for (const state of ['initial', 'changed']) {
       const screens = loadScreens(proof, platform, state);
-      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 330], texts, 3);
+      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 330], textAreas(proof, platform, state, texts), 3);
       const onCurve = ([x, y]) => rings.some(([left, top, right, bottom]) => {
         const [across, down] = [Math.min(x - left * own, right * own - x), Math.min(y - top * own, bottom * own - y)];
         return across >= -1 && down >= -1 && across <= 19 * own && down <= 19 * own;
       });
       // 점선에서는 선분 끝의 섞인 픽셀만 조금 다르다. 선분의 자리가 한 픽셀 어긋나면 색이 통째로 달라진다.
-      const isDashEnd = ([, y, off]) => off < 20 && [[266, 268], [308, 310]].some(([top, bottom]) => y >= top * own - 1 && y <= bottom * own + 1);
+      const isWithin = (at, sides) => sides.some(([from, to]) => at >= from * own - 1 && at <= to * own + 1);
+      const isDashEnd = ([x, y, off]) => off < 20 && (isWithin(y, [[266, 268], [308, 310]]) || isWithin(x, [[22, 24], [336, 338]]));
       assert.deepEqual(different.filter(pixel => !onCurve(pixel) && !isDashEnd(pixel)).slice(0, 5), [], platform + ' ' + state);
       const curves = different.filter(onCurve).map(pixel => pixel[2]);
       assert.ok(curves.length < 400 && Math.max(0, ...curves) < 100, [platform, state, curves.length, Math.max(0, ...curves)].join(' '));

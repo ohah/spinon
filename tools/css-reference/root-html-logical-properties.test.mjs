@@ -42,8 +42,7 @@ const texts = {
   changed: [[16, 16, 344, 48], [198, 80, 314, 104], [160, 130, 256, 154], [238, 174, 304, 198], [16, 219, 200, 246]],
 };
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 글자를 뺀 모든 픽셀이 두 방향에서 같은 배율의 Chrome과 같다', () => {
     const { scale, origin } = platforms[platform];

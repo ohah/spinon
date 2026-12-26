@@ -64,3 +64,8 @@ Flex의 마지막 줄을 맞춤 · 배율 2.625의 픽셀, 자리, 픽셀, 입�
 APK와 iOS 앱의 기본 HTML 및 번들 일치, Android 앱은 상자 3개 제출
 iOS 시뮬레이터용 앱은 이 코드로 빌드했다. 시뮬레이터가 실행 요청에 답하지 않아 화면은 확인하지 못했다
 Android 공유 라이브러리와 자산, iOS 앱 파일에서 검사용 HTML, 변경 코드, 기준 JSON의 앞부분, 검사 함수 이름 미검출
+
+2026-12-26에 더한 iOS 확인
+iPhone 17 Pro 시뮬레이터 · iOS 26.2. 커밋 c3789b0ee에 담긴 코드로 변경 전과 후의 앱을 각각 설치해 실행함. 상자 20개와 21개 제출
+node --test tools/css-reference/root-html-inline-block.test.mjs · 통과 5, 실패 0
+사본에서 iOS의 변경 후 화면을 다른 상태의 화면으로 바꾸면 검사가 실패함

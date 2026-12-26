@@ -59,8 +59,7 @@ function columns({ device }, { scale, origin }, [top, bottom], color, end) {
   return found;
 }
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 넘친 제목만 줄임표로 끝나고, 들어가지 않는 표시는 숨는다', () => {
     const place = platforms[platform];

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { differentPixels, loadScreens, platforms } from './device-pixels.mjs';
+import { differentPixels, loadScreens, platforms, textAreas } from './device-pixels.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
 import { decodeRgbaPng } from './read-png-rgba.mjs';
@@ -53,7 +53,7 @@ test('비교한 문서가 생성기의 결과와 같다', () => {
 /** 합계는 화면의 높이에 따라 자리가 달라서 그 위까지만 비교한다. */
 const visible = [0, 0, 360, 690];
 /** 문서가 놓이는 표면의 높이(기기의 픽셀) */
-const surface = { android: 2209 };
+const surface = { android: 2209, ios: 2334 };
 
 /** 글자가 놓인 곳. 글꼴이 플랫폼마다 달라서 비교하지 않는다. 붙은 상자의 자리는 규칙대로 다시 계산한다. */
 function texts(state, [page, list]) {
@@ -94,23 +94,23 @@ function screensAt(platform, state, at) {
   return { pixels, scroll: [y, list[1]].map(px => px / own), device: decodeRgbaPng(png), chrome: decodeRgbaPng(read(proof + 'chrome-' + state + suffix + '-' + at + '.png')) };
 }
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 손가락으로 움직인 주문 내역을 같은 자리로 스크롤한 Chrome과 똑같이 그린다', () => {
     const { scale: own, origin } = platforms[platform];
-    // 끌기로 인정받을 때까지의 8dp는 움직이지 않는다.
-    const moved = px => px - Math.round(8 * own);
+    // Android는 문서를 700픽셀, 목록을 500픽셀 끌었고 iOS는 260pt와 180pt 끌었다. 끌기로 인정받을 때까지의 8dp와 10pt는 움직이지
+    // 않는다.
+    const [onPage, onList] = platform === 'ios' ? [250 * own, 170 * own] : [700, 500].map(px => px - Math.round(8 * own));
     for (const state of ['initial', 'changed']) {
       const [[, , , bar]] = boxesOf(state, 'header');
       for (const at of ['', 'dragged', 'list', 'end']) {
         const screens = screensAt(platform, state, at);
         const label = [platform, state, at, screens.scroll].join(' ');
         const { page, list, ends } = screens.pixels ?? {};
-        if (at === 'dragged') assert.deepEqual([page, list], [moved(700), 0], label);
-        if (at === 'list') assert.deepEqual([page, list], [moved(700), moved(500)], label);
-        if (at === 'end') assert.deepEqual([page, list], [ends[0], moved(500)], label);
-        const { compared, different } = differentPixels(screens, platform, visible, texts(state, screens.scroll), 3);
+        if (at === 'dragged') assert.deepEqual([page, list], [onPage, 0], label);
+        if (at === 'list') assert.deepEqual([page, list], [onPage, onList], label);
+        if (at === 'end') assert.deepEqual([page, list], [ends[0], onList], label);
+        const { compared, different } = differentPixels(screens, platform, visible, textAreas(proof, platform, at ? state + '-' + at : state, texts(state, screens.scroll)), 3);
         assert.deepEqual(different.filter(([, , difference]) => difference > 8).slice(0, 5), [], label);
         assert.ok(different.length < 100, label + ' ' + different.length);
         assert.ok(compared > 1_200_000, label + ' ' + compared);

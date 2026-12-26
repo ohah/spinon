@@ -4,7 +4,7 @@
 
 배지와 설명은 사진에, 메뉴는 단추에, 위의 막대와 아래의 단추는 화면에 붙어 있다. V8 코드로 메뉴를 펼치면 아래의 글을 밀지 않고 덮는다.
 
-![메뉴를 펼치기 전과 뒤의 Chrome과 Android](compare.png)
+![메뉴를 펼치기 전과 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -21,11 +21,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터가 앱 실행 요청에 답하지 않았고 기본 설정 앱도 열리지 않았다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 비교에서 뺄 글자의 자리도 그 화면에서 쟀다.
 
 ## 함께 고친 것
 
@@ -49,4 +50,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 - 오른쪽에서 왼쪽으로 쓰는 문단에 라틴 글이 있고 그 사이에서 줄이 바뀌면, 위치를 정하지 않은 상자의 자리가 Chrome과 다를 수 있다.
 - 넘친 내용을 자르는 절대 위치 상자에서 테두리를 누르면 그 상자가 입력을 받는다. Chrome은 잘려 나간 자식에게 입력을 준다.
 - 상자의 변이 정확히 반 픽셀에 놓이면 Chrome과 한 픽셀 다를 수 있다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

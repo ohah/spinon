@@ -4,7 +4,7 @@
 
 커피를 소개하는 카드다. 제목 옆의 표시와 첨자, 겹친 꼬리표, 막대의 손잡이를 줄 안에서 옮기고 품절된 이름을 흐리게 한다. V8 코드로 표시를 내리고 둘째 꼬리표를 앞으로 꺼내고 손잡이를 옮기고 품절을 풀어도, 앞뒤의 글은 움직이지 않는다.
 
-![처음과 변경 후의 Chrome과 Android](compare.png)
+![처음과 변경 후의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -21,11 +21,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 비교에서 뺄 글자의 자리도 그 화면에서 쟀다.
 
 ## 함께 바꾼 것
 
@@ -50,4 +51,4 @@ iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬
 - 인라인 요소를 기준으로 놓는 `position:absolute`와 인라인 요소의 `sticky`는 요소를 밝혀 거부한다.
 - 닫는 여백 바로 앞에 위치를 정하지 않은 `fixed` 상자가 있고 그 여백만 줄에 들어가지 않으면, Chrome은 앞의 낱말을 그 줄에 두지만 이 화면은 다음 줄로 넘긴다.
 - 오른쪽에서 왼쪽으로 쓰는 문단에서 줄 끝의 공백 뒤에 글이 없는 요소가 있으면, Chrome은 바깥 요소의 배경 일부까지 함께 옮긴다. 이 화면은 바깥 요소의 배경을 제자리에 둔다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

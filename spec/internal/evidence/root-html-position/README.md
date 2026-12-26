@@ -4,7 +4,7 @@
 
 `position: relative`로 상자를 제자리에서 옮기고 `z-index`로 위아래를 정한다. V8 코드로 가운데 카드를 왼쪽으로 옮기고 맨 위로 올리면, 원래 자리는 비어 있고 다음 카드를 덮는다.
 
-![가운데 카드를 올리기 전과 뒤의 Chrome과 Android](compare.png)
+![가운데 카드를 올리기 전과 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -16,11 +16,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터가 앱 실행 요청에 답하지 않았고 기본 설정 앱도 열리지 않았다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 비교와 재현
 
@@ -35,4 +36,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 - 인라인 요소의 `position: relative`는 [C12.10](../root-html-inline-relative/README.md), `absolute`와 `fixed`는 [C12.7](../root-html-absolute/README.md), `sticky`는 [C12.9](../root-html-sticky/README.md)에서 다룬다.
 - 상자의 변이 정확히 반 픽셀에 놓이면 Chrome과 한 픽셀 다를 수 있다. Chrome은 백분율을 계산할 때마다 1/64픽셀 단위로 내린다.
 - macOS의 Chrome은 글자 옆의 한 픽셀을 5%쯤 번지게 칠한다. 이 픽셀은 채널 차이 15까지 같은 것으로 보았다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

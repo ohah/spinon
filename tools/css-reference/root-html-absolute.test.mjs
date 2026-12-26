@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { absoluteCards, anchorCases, cell, elementCards, fixedCases, pointCases, rootCases, scale, scaledCount, step, styleSheet, turnedCases } from './absolute-samples.mjs';
-import { differentPixels, loadScreens, platforms } from './device-pixels.mjs';
+import { differentPixels, loadScreens, platforms, textAreas } from './device-pixels.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
 import { source } from './rounded-clip-samples.mjs';
@@ -48,17 +48,18 @@ test('비교한 문서가 생성기의 결과와 같다', () => {
 const texts = [[16, 8, 110, 40], [262, 54, 336, 86], [28, 154, 130, 178], [30, 202, 60, 226], [72, 196, 76, 232], [28, 254, 250, 278]];
 const menuTexts = [[42, 242, 110, 266], [42, 274, 110, 298]];
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 글자를 뺀 모든 픽셀이 메뉴를 펼치기 전과 뒤에 같은 배율의 Chrome과 같다', () => {
     const { scale, origin } = platforms[platform];
     for (const state of ['initial', 'changed']) {
       const isOpen = state === 'changed';
       const screens = loadScreens(proof, platform, state);
-      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 350], isOpen ? [...texts, ...menuTexts] : texts, 3);
-      assert.deepEqual(different.slice(0, 5), [], platform + ' ' + state);
-      assert.ok(compared > 700_000, String(compared));
+      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 350], textAreas(proof, platform, state, isOpen ? [...texts, ...menuTexts] : texts), 3);
+      // iOS에서는 배지의 둥근 모서리도 비교한다. 곡선 위에서 섞인 픽셀만 조금 다르다.
+      const limit = platform === 'ios' ? 8 : 0;
+      assert.deepEqual(different.filter(([, , difference]) => difference > limit).slice(0, 5), [], platform + ' ' + state);
+      assert.ok(different.length < 200 && compared > 700_000, [different.length, compared].join(' '));
       const at = (x, y) => screens.device.getPixel(x, y).slice(0, 3).join();
       const color = (x, y) => at(Math.round(x * scale), origin + Math.round(y * scale));
       // 화면 위의 막대, 사진 위로 나온 배지, 사진 아래의 설명, 메뉴의 테두리가 놓이는 자리다.

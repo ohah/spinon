@@ -32,8 +32,7 @@
 ## 플랫폼
 
 - 끌기와 던지기는 각 플랫폼의 기본 속도를 따른다. Android는 `OverScroller`로 계산하고 마우스 휠도 받는다.
-- iOS는 문서 위에 놓은 투명한 `UIScrollView`가 움직임을 계산하고 막대도 그린다. 시뮬레이터 화면을 열 수 없어 앱 빌드까지만 확인한다.
-
+- iOS는 문서 위에 놓은 투명한 `UIScrollView`가 움직임을 계산하고 막대도 그린다.
 ## 포함하지 않는 것
 
 - 문서 안의 스크롤 상자(`overflow:auto`, `scroll`). [C13.8](c13-8-root-html-scroll-boxes.md)에서 다룬다.

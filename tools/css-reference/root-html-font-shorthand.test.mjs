@@ -33,8 +33,7 @@ function textLines(body) {
   return { lines: lines.map(([x, y, height]) => [x, y, x < 32 ? 344 : 328, y + height]), article: [16, 84.4, 344, bottom, 16], button: [16, bottom + 12, 128.44, bottom + 52, 10] };
 }
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 글과 상자가 같은 배율의 Chrome과 같은 자리에 놓인다', () => {
     const { scale, origin } = platforms[platform];

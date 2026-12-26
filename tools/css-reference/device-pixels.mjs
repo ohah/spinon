@@ -23,6 +23,14 @@ export function loadScreens(proof, platform, state) {
 }
 
 /**
+ * 글자가 놓인 자리. `state`에는 스크롤한 화면의 이름을 이어 적을 수 있다. iOS는 글꼴이 달라서 `shoot-ios-fonts.mjs`가 같은 글꼴로 배치한 Chrome에서 잰 자리를 쓰고, 다른 기기에서는
+ * 문서마다 적은 `areas`를 쓴다.
+ */
+export function textAreas(proof, platform, state, areas) {
+  return platform === 'ios' ? JSON.parse(read(proof + 'chrome-ios-text.json'))[state] : areas;
+}
+
+/**
  * `area` 안에서 채널의 차이가 `limit`보다 큰 픽셀을 `[x, y, 차이]`로 모은다. 플랫폼마다 글꼴이 달라서
  * 글자가 있는 `hidden`은 비교하지 않는다. 영역은 CSS px로 쓴 `[왼쪽, 위, 오른쪽, 아래]`이다.
  */

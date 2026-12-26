@@ -4,7 +4,7 @@
 
 테두리가 있는 카드, 겹친 원, 한 모서리만 뾰족한 말풍선, 줄이 바뀌는 노란 배경, 알약 모양의 진행 막대를 그린다. V8 코드로 카드의 `border-radius`를 바꾸면 카드의 모서리만 달라지고 상자는 움직이지 않는다.
 
-![카드의 모서리를 바꾸기 전과 후의 Chrome과 Android 화면](compare.png)
+![카드의 모서리를 바꾸기 전과 후의 Chrome과 Android, iOS 화면](compare.png)
 
 구현 전에는 이 문서의 화면 전체가 오류로 끝났다.
 
@@ -21,11 +21,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터가 앱 실행 요청에 답하지 않았고 기본 설정 앱도 열리지 않았다. GPU 검사는 iOS와 같은 Metal로 그리지만 앱에서 확인한 것은 아니다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 함께 고친 오류
 
@@ -44,4 +45,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 
 - 안쪽 곡선의 반지름이 안쪽 상자보다 길면 Chrome은 변마다 다른 방법으로 자른다. 나뭇잎처럼 마주 보는 두 모서리만 크게 둥글리고 테두리를 굵게 하면 안쪽 빈 곳의 모양이 조금 다르다.
 - 반투명한 `groove`나 `ridge`가 한 변에만 있으면 Chrome은 안쪽 절반을 바깥쪽 색 위에 겹쳐 더 진하게 칠한다. Spinon은 겹치지 않는다.
-- `overflow`로 둥글게 자르기와 이미지의 둥근 모서리는 [C22.3](../root-html-rounded-clip/README.md)에서, 상자의 그림자는 [C22.4](../root-html-box-shadow/README.md)에서 추가했다. iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- `overflow`로 둥글게 자르기와 이미지의 둥근 모서리는 [C22.3](../root-html-rounded-clip/README.md)에서, 상자의 그림자는 [C22.4](../root-html-box-shadow/README.md)에서 추가했다. 실기기와 하드웨어 GPU에서는 확인하지 않았다.

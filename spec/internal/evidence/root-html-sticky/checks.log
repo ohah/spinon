@@ -76,3 +76,9 @@ Android 좌표 원점 변경 | pass 3 fail 1
 변경 코드의 클래스 이름을 바꿈 | pass 2 fail 2
 sticky-pages.json에서 조건 하나를 바꾸거나 지우거나 픽셀 하나를 뺌 | 세 번 모두 pass 3 fail 1
 sticky-pages-2.625.json에서 조건 하나를 바꾸거나 지우거나 픽셀 하나를 뺌 | 세 번 모두 pass 3 fail 1
+
+2026-12-26에 더한 iOS 확인
+iPhone 17 Pro 시뮬레이터 · iOS 26.2. 커밋 c3789b0ee에 가로 끌기 수정을 더한 코드로 변경 전과 후의 앱을 각각 설치해 실행함. 상자 75개 제출
+idb로 손가락을 끌고 던짐. 끈 거리에서 10pt를 뺀 만큼 움직임
+node --test tools/css-reference/root-html-sticky.test.mjs · 통과 5, 실패 0
+사본에서 iOS의 변경 후 화면을 다른 상태의 화면으로 바꾸면 검사가 실패함

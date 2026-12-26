@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { differentPixels, loadScreens, platforms } from './device-pixels.mjs';
+import { differentPixels, loadScreens, platforms, textAreas } from './device-pixels.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
 import { decodeRgbaPng } from './read-png-rgba.mjs';
@@ -88,13 +88,12 @@ function screensAt(platform, state, at) {
   return { pixels, scroll: [y, menu[0], list[1]].map(px => px / own), device: decodeRgbaPng(png), chrome: decodeRgbaPng(read(proof + 'chrome-' + state + suffix + '-' + at + '.png')) };
 }
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 손가락으로 움직인 메뉴와 목록을 같은 자리로 스크롤한 Chrome과 똑같이 그린다', () => {
     const { scale: own } = platforms[platform];
-    // 400픽셀을 끌면 끌기로 인정받을 때까지의 8dp를 뺀 만큼 움직인다.
-    const dragged = 400 - Math.round(8 * own);
+    // Android는 400픽셀, iOS는 150pt를 끌었다. 끌기로 인정받을 때까지의 8dp와 10pt는 움직이지 않는다.
+    const dragged = platform === 'ios' ? 140 * own : 400 - Math.round(8 * own);
     for (const state of ['initial', 'changed']) {
       for (const at of ['', 'across', 'dragged', 'end']) {
         const screens = screensAt(platform, state, at);
@@ -102,12 +101,12 @@ for (const platform of confirmed) {
         const { page, menu, list, ends } = screens.pixels ?? {};
         if (at === 'across') assert.deepEqual([page, menu, list], [0, dragged, 0], label);
         if (at === 'dragged') assert.deepEqual([page, menu, list], [0, dragged, dragged], label);
-        // 목록이 끝에 닿은 뒤에 새로 던지면 문서가 움직인다. 바꾼 뒤의 문서는 화면보다 짧다.
+        // 목록이 끝에 닿은 뒤에 새로 던지면 문서가 움직인다. 바꾼 뒤의 문서는 Android의 화면보다 짧다.
         if (at === 'end') assert.deepEqual([page, menu, list], [ends[0], dragged, ends[2]], label);
-        if (at === 'end') assert.equal(ends[0] > 0, state === 'initial', label);
-        const { compared, different } = differentPixels(screens, platform, visible, texts(state, screens.scroll), 3);
+        if (at === 'end') assert.equal(ends[0] > 0, state === 'initial' || platform === 'ios', label);
+        const { compared, different } = differentPixels(screens, platform, visible, textAreas(proof, platform, at ? state + '-' + at : state, texts(state, screens.scroll)), 3);
         // 다른 것은 둥근 모서리의 곡선 위에서 섞인 픽셀이다. 모서리에서 잘린 항목은 배경과 두 번 섞인다.
-        assert.ok(different.length < 400, label + ' ' + different.length);
+        assert.ok(different.length < (platform === 'ios' ? 600 : 400), label + ' ' + different.length);
         assert.deepEqual(different.filter(([, , difference]) => difference > 20), [], label);
         assert.ok(compared > 950_000, label + ' ' + compared);
       }

@@ -32,6 +32,11 @@ final class PageScrollView: UIScrollView, UIScrollViewDelegate {
         didSet { if pixelsPerPoint != oldValue { showsPosition() } }
     }
     private var isRetargeting = false
+    /// 손가락이 닿고 아직 끌지 않은 동안입니다. UIKit은 닿은 순간에 내용이 넘치는 방향의 끌기만 알아보는데 그때는 어느
+    /// 대상을 끌지 모르므로, 두 방향 모두 조금 넘치게 둡니다.
+    private var isUndecided = false {
+        didSet { if isUndecided != oldValue { updateContentSize() } }
+    }
     private var lastTouch: TimeInterval = -1
 
     override init(frame: CGRect) {
@@ -65,6 +70,7 @@ final class PageScrollView: UIScrollView, UIScrollViewDelegate {
         if hit != nil, let event, event.type == .touches, event.timestamp != lastTouch {
             lastTouch = event.timestamp
             candidates = []
+            isUndecided = true
             onTouch?(CGPoint(x: point.x - bounds.minX, y: point.y - bounds.minY))
         }
         return hit
@@ -75,8 +81,19 @@ final class PageScrollView: UIScrollView, UIScrollViewDelegate {
         return super.gestureRecognizerShouldBegin(recognizer)
     }
 
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesEnded(touches, with: event)
+        isUndecided = false
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesCancelled(touches, with: event)
+        isUndecided = false
+    }
+
     /// 끌기 시작한 방향의 대상으로 바꿉니다. 손가락을 왼쪽으로 끌면 내용의 오른쪽을 봅니다.
     private func retarget() {
+        defer { isUndecided = false }
         guard candidates.count == Self.directions.count else { return }
         let velocity = panGestureRecognizer.velocity(in: self)
         let isHorizontal = abs(velocity.x) > abs(velocity.y)
@@ -109,7 +126,10 @@ final class PageScrollView: UIScrollView, UIScrollViewDelegate {
             x: CGFloat(target.end.x - target.start.x) / pixelsPerPoint,
             y: CGFloat(target.end.y - target.start.y) / pixelsPerPoint
         )
-        let size = CGSize(width: bounds.width + end.x, height: bounds.height + end.y)
+        let least: CGFloat = isUndecided ? 1 : 0
+        let size = CGSize(
+            width: bounds.width + max(end.x, least), height: bounds.height + max(end.y, least)
+        )
         guard contentSize != size else { return }
         contentSize = size
         if contentOffset.x > end.x || contentOffset.y > end.y {

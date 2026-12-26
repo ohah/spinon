@@ -4,7 +4,7 @@
 
 카페의 메뉴를 옆으로 넘기고, 가격 목록을 상자 안에서 위아래로 움직인다. V8 코드로 목록을 낮추고 마지막 메뉴를 늘린 문서에서도 새 끝까지 움직이는지 확인한다.
 
-![처음, 메뉴를 끈 뒤, 목록을 끈 뒤, 끝까지 던진 뒤의 Chrome과 Android](compare.png)
+![처음, 메뉴를 끈 뒤, 목록을 끈 뒤, 끝까지 던진 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -18,17 +18,19 @@
 - 화면 98가지에서는 상자 130개와 문서 17개를 움직였다. 입력은 점 117,600개 가운데 상하좌우 1픽셀 옆에서 대상이 달라지는 점을 빼고 비교했다.
 - 기준에 없는 무작위 문서도 비교했다. 1,200가지에 놓은 상자의 범위는 모두 같다. 스크롤한 화면 360가지에서는 배율 2.625의 한 가지가 달랐다. 남은 차이에 적은, 오른쪽에서 왼쪽으로 쓰는 상자다.
 - Android 에뮬레이터에서 메뉴를 옆으로 400픽셀 끌면 379픽셀 움직인다. 끌기로 인정받을 때까지의 8dp는 움직이지 않는다. 메뉴에서 위로 끌면 문서가 움직이고, 목록에서 위로 던지면 목록이 끝까지 움직인 뒤 새로 던질 때부터 문서가 움직인다.
+- iOS 시뮬레이터에서는 150pt를 끌면 끌기로 인정받을 때까지의 10pt를 뺀 140pt가 움직인다. 처음 확인했을 때는 메뉴가 옆으로 끌리지 않았다. UIKit은 손가락이 닿은 순간의 내용 크기를 보고 끌 수 있는 방향을 정하는데, 그때는 아직 문서의 크기였다. 닿아 있는 동안 두 방향을 모두 열어 두게 고쳤다.
 - 기기에서 손가락으로 움직인 자리와 같은 픽셀로 Chrome을 스크롤해 비교했다. 처음, 메뉴를 끈 뒤, 목록을 끈 뒤, 끝까지 던진 뒤를 두 상태에서 본 여덟 화면 모두 글자를 뺀 95만 픽셀 이상이 채널 차이 3 이하다. 둥근 모서리의 곡선 위에서 섞인 픽셀만 18까지 다르다.
 - 마우스 휠로도 목록이 움직였다. 손으로 실행해 그리기 기록에서 자리를 읽었다.
 - [HTML](../../../../tests/fixtures/css/c13/root-html-scroll-boxes.html)은 같고 변경 후 앱은 시작할 때 [V8 코드](../../../../tests/fixtures/css/c13/root-html-scroll-boxes-update.js)로 클래스를 바꾼다. Android에서 변경 전과 후를 각각 설치해 실행했다. 두 상태 모두 상자 56개를 그렸다. 기본 앱으로 복원한 뒤에는 상자 3개가 그려졌다.
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [처음](chrome-initial.png) · [메뉴](chrome-initial-across.png) · [목록](chrome-initial-dragged.png) · [끝](chrome-initial-end.png) | [처음](chrome-changed.png) · [메뉴](chrome-changed-across.png) · [목록](chrome-changed-dragged.png) · [끝](chrome-changed-end.png) |
 | Chrome 159 · 배율 2.625 | [처음](chrome-initial-2.625.png) · [메뉴](chrome-initial-2.625-across.png) · [목록](chrome-initial-2.625-dragged.png) · [끝](chrome-initial-2.625-end.png) | [처음](chrome-changed-2.625.png) · [메뉴](chrome-changed-2.625-across.png) · [목록](chrome-changed-2.625-dragged.png) · [끝](chrome-changed-2.625-end.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [처음](initial/android.png) · [메뉴](initial/android-across.png) · [목록](initial/android-dragged.png) · [끝](initial/android-end.png) · [기록](initial/android.json) | [처음](changed/android.png) · [메뉴](changed/android-across.png) · [목록](changed/android-dragged.png) · [끝](changed/android-end.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [처음](initial/ios.png) · [메뉴](initial/ios-across.png) · [목록](initial/ios-dragged.png) · [끝](initial/ios-end.png) · [기록](initial/ios.json) | [처음](changed/ios.png) · [메뉴](changed/ios-across.png) · [목록](changed/ios-dragged.png) · [끝](changed/ios-end.png) · [기록](changed/ios.json) |
 
-iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다. 스크롤 보기 하나로 여러 상자를 움직이는 코드는 손가락으로 확인해야 한다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 비교에서 뺄 글자의 자리도 그 화면에서 쟀다. 끌고 던진 자리도 Chrome에서 똑같이 맞췄다.
 
 ## 함께 바꾼 것
 
@@ -54,4 +56,4 @@ iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬
 - 위치나 불투명도를 정한 상자의 테두리 위에서는 Chrome이 안쪽 요소에 입력을 준다. 이 화면은 자르는 상자가 받는다. [C13.1](../../0060-c13-1-overflow-clip.md)에서 관찰한 동작이고 스크롤과 관계없다.
 - 오른쪽에서 왼쪽으로 쓰는 상자의 폭이 소수 픽셀이면, 배율 2.625에서 글자나 상자의 끝이 1픽셀 다를 때가 있다.
 - 화면 낭독기의 스크롤 동작은 연결하지 않았다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

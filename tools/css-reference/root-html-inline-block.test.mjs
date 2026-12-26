@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { differentPixels, loadScreens, platforms } from './device-pixels.mjs';
+import { differentPixels, loadScreens, platforms, textAreas } from './device-pixels.mjs';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { atomCards, atomParagraphs, cardStyle, cell, image, scale as phoneScale, scaledCards, step, styleSheet, underlineCards } from './inline-atom-samples.mjs';
 import { checkMobileRuns } from './intrinsic-width-checks.mjs';
@@ -48,14 +48,13 @@ const texts = {
   changed: [[16, 16, 60, 48], [72, 18, 96, 46], [51, 72, 246, 96], [43, 104, 90, 132], [117, 104, 154, 132], [181, 104, 213, 132], [43, 140, 142, 168], ...second.map(([x0, y0, x1, y1]) => [x0, y0 + 36, x1, y1 + 36])],
 };
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 글자와 둥근 모서리를 뺀 모든 픽셀이 꼬리표를 보이게 하기 전과 뒤에 같은 배율의 Chrome과 같다', () => {
     const { scale, origin } = platforms[platform];
     for (const [state, shift, count] of [['initial', 0, '201,80,122'], ['changed', 36, '47,133,90']]) {
       const screens = loadScreens(proof, platform, state);
-      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 310 + shift], texts[state], 3);
+      const { compared, different } = differentPixels(screens, platform, [0, 0, 360, 310 + shift], textAreas(proof, platform, state, texts[state]), 3);
       // 둥근 상자가 여섯 개보다 많아서 곡선 위의 섞인 픽셀도 많다. 그림과 네모난 상자는 모두 같다.
       assert.ok(different.length < 700, platform + ' ' + state + ' ' + different.length);
       assert.deepEqual(different.filter(([, , difference]) => difference > 12), [], platform + ' ' + state);

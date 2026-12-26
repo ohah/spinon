@@ -46,8 +46,7 @@ function inkBox(image, top, [left, from, right, to]) {
   return box;
 }
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 점의 크기와 자리, 글과의 간격이 같은 배율의 Chrome과 같다', () => {
     const { scale, origin } = platforms[platform];

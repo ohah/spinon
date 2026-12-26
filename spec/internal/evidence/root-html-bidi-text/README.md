@@ -4,7 +4,7 @@
 
 정류장 안내판에 영문과 아랍어, 숫자를 쓴다. V8 코드로 안내판의 `dir`을 `rtl`로 바꾸면 줄 앞의 막대는 오른쪽 끝으로, 글 뒤의 점은 글의 왼쪽으로 간다. 고치기 전에는 첫 두 줄의 점과 둘째, 셋째 줄의 막대가 반대쪽에 있었다.
 
-![방향을 바꾸기 전과 뒤의 Chrome과 Android](compare.png)
+![방향을 바꾸기 전과 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 | 고치기 전 |
 | --- | ---: | ---: | ---: |
@@ -18,11 +18,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 비교에서 뺄 글자의 자리도 그 화면에서 쟀다.
 
 ## 함께 고친 것
 
@@ -58,4 +59,4 @@ iOS 화면은 아직 확인하지 못했다. 이 Mac의 iOS 26.2 시뮬레이터
 
 - 인라인 요소의 `dir`과 `bdi`, `bdo`, `unicode-bidi`, `dir="auto"`는 지원하지 않는다. 쓰면 오류로 보고한다.
 - 오른쪽에서 왼쪽으로 쓰는 줄의 끝에 `pre-wrap`의 공백이 남아 둥근 인라인 요소가 한 줄에서 둘로 나뉘면, Chrome은 배경의 모서리를 둥글리지 않는다. 스피논은 둥글린다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

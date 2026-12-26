@@ -36,8 +36,7 @@ test('겹친 상자의 순서를 비교한 문서가 생성기의 결과와 같�
 /** 글자가 있는 자리. 단위는 CSS px이다. */
 const texts = park => [[16, 16, 130, 48], [40, 96, 120, 120], [park, 144, park + 80, 168], [136, 192, 216, 216], [222, 240, 304, 264]];
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 글자를 뺀 모든 픽셀이 카드를 올리기 전과 뒤에 같은 배율의 Chrome과 같다', () => {
     const { scale, origin } = platforms[platform];

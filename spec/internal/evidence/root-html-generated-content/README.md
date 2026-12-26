@@ -4,7 +4,7 @@
 
 배송 단계의 점과 선, 꼬리표, 제목의 머리표, 금액의 이름과 단위를 모두 `::before`와 `::after`로 그린다. V8 코드로 세 번째 단계를 끝내면 점이 채워지고 꼬리표가 생긴다. 금액의 이름은 속성에서 읽으므로 속성을 바꾸면 따라 바뀐다.
 
-![단계를 끝내기 전과 뒤의 Chrome과 Android](compare.png)
+![단계를 끝내기 전과 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -19,11 +19,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 함께 고친 것
 
@@ -46,4 +47,4 @@ iOS는 앱을 빌드하는 데까지만 확인했다. 이 Mac의 iOS 26.2 시뮬
 - `counter()`와 `counters()`, 따옴표, `url()` 그림은 받지 않는다. 이유를 알리며 거부한다.
 - 인라인 요소 안에 만든 블록은 거부한다. 보통 요소에서도 받지 않는 조합이다. 줄 안에 놓인 상자의 `position:relative`와 `opacity`는 [C12.10](../root-html-inline-relative/README.md)부터 받는다.
 - 인라인 상자에 따로 쓴 `white-space`와 `content:"\a"; white-space:pre`로 줄을 바꾸는 방법은 [C15.10](../root-html-inline-white-space/README.md)에서 지원한다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

@@ -4,7 +4,7 @@
 
 사진과 글이 있는 카드에 `overflow:hidden`과 `border-radius`를 쓰면 사진의 모서리가 카드를 따라 잘린다. 이미지에 `border-radius:50%`를 쓰면 원 모양이 되고, 테두리와 안쪽 여백이 있으면 그 안쪽에서 잘린다. V8 코드로 카드의 모서리를 바꾸면 사진도 새 곡선에서 잘리고 상자는 움직이지 않는다.
 
-![카드의 모서리를 바꾸기 전과 후의 Chrome과 Android 화면](compare.png)
+![카드의 모서리를 바꾸기 전과 후의 Chrome과 Android, iOS 화면](compare.png)
 
 구현 전에는 이 문서의 화면 전체가 오류로 끝났다.
 
@@ -19,11 +19,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터가 앱 실행 요청에 답하지 않았고 기본 설정 앱도 열리지 않았다. GPU 검사는 iOS와 같은 Metal로 그리지만 앱에서 확인한 것은 아니다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 비교와 재현
 
@@ -38,4 +39,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 
 - 영역이 겹친 픽셀에서 Chrome은 두 영역의 비율을 곱하고 Spinon은 겹친 넓이를 구한다. 두 곡선이 한 픽셀에서 만나는 자리만 다르다.
 - [C22.2의 남은 차이](../root-html-border-radius/README.md#남은-차이) 가운데 안쪽 곡선이 안쪽 상자보다 긴 경우는 자르는 모양에도 해당한다.
-- `clip-path`, `mask`, 스크롤하는 상자는 지원하지 않는다. iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- `clip-path`, `mask`, 스크롤하는 상자는 지원하지 않는다. 실기기와 하드웨어 GPU에서는 확인하지 않았다.

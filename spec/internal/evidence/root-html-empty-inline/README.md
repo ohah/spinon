@@ -4,7 +4,7 @@
 
 도시 사이의 선과 막대, 색인의 색 표시를 글 없는 `span`으로 그린다. V8 코드로 첫 구간의 선을 늘이면 마지막 도시가 다음 줄로 넘어가고 아래의 카드가 28px 내려간다. 전에는 이 화면 전체가 오류로 끝났다.
 
-![선을 늘이기 전과 뒤의 Chrome과 Android](compare.png)
+![선을 늘이기 전과 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -20,11 +20,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않았다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 비교에서 뺄 글자의 자리도 그 화면에서 쟀다.
 
 ## 함께 고친 것
 
@@ -56,4 +57,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 - `overflow-wrap:anywhere`나 `word-break:break-all`에서 줄을 넘은 요소가 `br`로 시작하거나 `br` 앞에 있으면 나누는 자리가 다를 수 있다.
 - 내용에 맞춘 너비를 잴 때 글 뒤에 음수 여백이 여러 겹으로 이어지면 너비가 다를 수 있다.
 - 오른쪽에서 왼쪽으로 쓰는 줄에서 두 겹 이상의 요소가 음수 여백이 있는 글이 없는 요소로 함께 끝나면, Chrome은 안쪽 요소의 상자에서만 그 여백을 빼지 않는다. 여러 조각으로 나뉜 요소의 밑줄은 Chrome이 위쪽 여백을 빼먹은 자리에 그어서 비교하지 않았다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

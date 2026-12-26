@@ -4,7 +4,7 @@
 
 재생 목록에서 긴 제목을 한 줄로 줄인다. V8 코드로 목록을 좁히면 긴 제목이 더 줄고, 마지막 제목의 뒤에 있는 표시가 숨는다. 줄임표만 다른 색으로 그려 자리를 구별했다.
 
-![목록을 좁히기 전과 뒤의 Chrome과 Android](compare.png)
+![목록을 좁히기 전과 뒤의 Chrome과 Android, iOS](compare.png)
 
 | 비교 | 조건 | 같음 |
 | --- | ---: | ---: |
@@ -19,11 +19,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 이 Mac의 iOS 26.2 시뮬레이터에서는 기본 설정 앱도 화면이 열리지 않는다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 함께 고친 것
 
@@ -45,4 +46,4 @@ iOS 화면은 아직 확인하지 못했다. 이 Mac의 iOS 26.2 시뮬레이터
 - 줄을 나누는 문단에서 상자나 공백까지 줄이 꽉 찬 뒤 여백이 있는 요소가 바로 줄바꿈을 품으면, Chrome은 그 줄바꿈을 다음 줄로 넘긴다. 이 화면은 앞줄에 둔다. 줄임표를 쓰지 않아도 생기는 차이다.
 - 방향이 다른 글이 한 줄에 섞이면 잘리는 쪽이 다를 수 있다. 비교하지 않았다.
 - 글꼴에 `…`가 없으면 마침표 셋을 쓰게 했지만, 시험할 글꼴이 없어서 확인하지 못했다.
-- iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 실기기와 하드웨어 GPU에서는 확인하지 않았다.

@@ -4,7 +4,7 @@
 
 `visibility:hidden`을 쓴 요소는 자리만 차지한다. 안에서 `visible`로 되돌린 자손은 보인다. V8 코드로 상자를 보이게 해도 아무것도 움직이지 않는다.
 
-![숨긴 상자를 보이게 하기 전과 후의 Chrome과 Android 화면](compare.png)
+![숨긴 상자를 보이게 하기 전과 후의 Chrome과 Android, iOS 화면](compare.png)
 
 고치기 전에는 글이 있는 블록을 숨기면 화면 전체가 `root_html_paint_failed`로 끝났고, 숨긴 `span`의 글자는 그대로 보였다.
 
@@ -18,11 +18,12 @@
 
 | 실행 | 변경 전 | 변경 후 |
 | --- | --- | --- |
-| Chrome 159 · 배율 3 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
+| Chrome 159 · 배율 3 · iOS의 글꼴 | [화면](chrome-initial.png) | [화면](chrome-changed.png) |
 | Chrome 159 · 배율 2.625 | [화면](chrome-initial-2.625.png) | [화면](chrome-changed-2.625.png) |
 | Android ARM64 에뮬레이터 · ANGLE과 SwiftShader | [화면](initial/android.png) · [기록](initial/android.json) | [화면](changed/android.png) · [기록](changed/android.json) |
+| iPhone 17 Pro 시뮬레이터 · Metal | [화면](initial/ios.png) · [기록](initial/ios.json) | [화면](changed/ios.png) · [기록](changed/ios.json) |
 
-iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 시뮬레이터가 앱 실행 요청에 답하지 않았고 기본 설정 앱도 열리지 않았다.
+iOS 화면은 2026-12-26에 iPhone 17 Pro 시뮬레이터(iOS 26.2)에서 확인했다. 배율 3의 Chrome은 [앱과 같은 글꼴](../../../../tools/css-reference/shoot-ios-fonts.mjs)로 배치했고, 글자의 자리는 Android와 같은 기준으로 뺐다.
 
 ## 비교와 재현
 
@@ -35,4 +36,4 @@ iOS 화면은 아직 확인하지 못했다. 2026-12-24에 이 Mac의 iOS 26.2 �
 ## 남은 차이
 
 - 장면은 `mark` 같은 인라인 요소가 받은 입력을 문단에 전달한다. 숨기지 않은 인라인 요소도 같다.
-- 표의 행과 열을 없애는 `collapse`는 표를 지원하지 않아 확인하지 않았다. iOS 시뮬레이터에서는 확인하지 못했고, 실기기와 하드웨어 GPU는 이번 범위에 포함하지 않았다.
+- 표의 행과 열을 없애는 `collapse`는 표를 지원하지 않아 확인하지 않았다. 실기기와 하드웨어 GPU에서는 확인하지 않았다.

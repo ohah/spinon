@@ -32,8 +32,7 @@ const texts = [[30, 28, 330, 84], [34, 127, 330, 183], [30, 226, 330, 254]];
 /** 둥근 모서리가 있는 상자. `[왼쪽, 위, 오른쪽, 아래, 반지름]` */
 const curves = [[16, 16, 344, 96, 16], [16, 112, 344, 197.4, 16]];
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 숨긴 상자의 자리가 비어 있고 나머지는 같은 배율의 Chrome과 같다', () => {
     const { scale, origin } = platforms[platform];

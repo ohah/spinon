@@ -43,8 +43,7 @@ test('비교한 카드가 생성기의 결과와 같다', () => {
 
 const colors = { mark: [201, 80, 122], done: [47, 133, 90], line: [169, 184, 201], paper: [255, 255, 255] };
 
-// iOS 시뮬레이터에서는 아직 확인하지 못했다.
-const confirmed = ['android'];
+const confirmed = ['android', 'ios'];
 for (const platform of confirmed) {
   test(platform + ' · 덧붙인 머리표와 선, 점, 꼬리표가 제자리에 있다', () => {
     const { scale, origin } = platforms[platform];
