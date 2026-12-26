@@ -6,7 +6,7 @@ use spinon_render::{
     CssRect, RuntimeBackgroundEdges, RuntimeBackgroundLayer, RuntimeBackgroundPaint,
     RuntimeBackgroundPlace, RuntimeBorder, RuntimeBorderSide, RuntimeCornerRadii,
     RuntimeMaskedRect, RuntimePaint, RuntimePixelRect, RuntimeRenderError, RuntimeSrgbColor,
-    RuntimeTextBackground, RuntimeTextRect, rounded_pixel_rects, snap_to_pixel,
+    RuntimeTextBackground, RuntimeTextRect, rounded_pixel_rects, snap_edges,
 };
 use spinon_style::{ComputedCornerRadii, ComputedCssVerticalAlign as Align, ComputedElementStyle};
 
@@ -225,14 +225,12 @@ fn fills(
         let rect = CssRect::new(x + offset[0], y + offset[1], width, height);
         rect.map_err(|_| RuntimeRenderError::InvalidTextGeometry)
     };
-    let snap =
-        |css: f32, offset: f32| snap_to_pixel((f64::from(css) + f64::from(offset)) * scales[0]);
-    let outer = [
-        snap(x, offset[0]),
-        snap(y, offset[1]),
-        snap(x + width, offset[0]),
-        snap(y + height, offset[1]),
-    ];
+    let outer = snap_edges([
+        (f64::from(x) + f64::from(offset[0])) * scales[0],
+        (f64::from(y) + f64::from(offset[1])) * scales[1],
+        (f64::from(x + width) + f64::from(offset[0])) * scales[0],
+        (f64::from(y + height) + f64::from(offset[1])) * scales[1],
+    ]);
     // 줄이 바뀐 쪽에는 세로 테두리가 없다.
     let edge = |side, exists| {
         if exists {

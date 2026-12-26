@@ -76,7 +76,7 @@ impl TextFlowItem {
         };
         paragraph.into_iter().flat_map(|paragraph| {
             let sources = paragraph.sources.iter().map(|source| source.node);
-            sources.filter(|node| paragraph.boxes.contains_key(node))
+            sources.filter(|node| paragraph.boxes.get(node).is_some_and(|size| !size.is_break))
         })
     }
 }

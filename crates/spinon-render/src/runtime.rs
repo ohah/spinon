@@ -37,7 +37,8 @@ pub use background::{
     RuntimeBackgroundPaint, RuntimeBackgroundPlace, RuntimeBackgroundRepeat, RuntimeBackgroundTile,
 };
 pub use border::{
-    RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimePixelRect, snap_to_pixel,
+    RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimePixelRect, snap_edges,
+    snap_to_pixel,
 };
 pub use error::RuntimeRenderError;
 pub use gradient::{

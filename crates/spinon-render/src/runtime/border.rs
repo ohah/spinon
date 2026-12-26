@@ -258,6 +258,20 @@ pub fn snap_to_pixel(px: f64) -> i32 {
     (px + 0.5 + SLACK).floor() as i32
 }
 
+/// 기기 픽셀로 잰 사각형의 왼쪽, 위, 오른쪽, 아래 끝을 [`snap_to_pixel`]로 옮깁니다. 이웃한 상자의 맞닿은 끝은 언제나
+/// 같은 자리로 가므로 틈이 생기지 않습니다. 가는 상자가 사라지지 않도록, 1/16픽셀보다 넓으면 적어도 한 픽셀을 차지합니다.
+pub fn snap_edges([left, top, right, bottom]: [f64; 4]) -> [i32; 4] {
+    let snap = |start: f64, end: f64| {
+        let (first, last) = (snap_to_pixel(start), snap_to_pixel(end));
+        // 크기는 1/64픽셀 단위로 버린 다음에 견준다.
+        let units = ((end - start) * 64.0 + 1.0 / 128.0).floor();
+        let is_thin = first == last && units > 4.0;
+        (first, last.saturating_add(i32::from(is_thin)))
+    };
+    let ((left, right), (top, bottom)) = (snap(left, right), snap(top, bottom));
+    [left, top, right, bottom]
+}
+
 fn add(rects: &mut Vec<RuntimePixelRect>, edges: [i32; 4], color: RuntimeSrgbColor) {
     if edges[0] < edges[2] && edges[1] < edges[3] {
         rects.push(RuntimePixelRect { edges, color });

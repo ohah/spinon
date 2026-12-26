@@ -474,6 +474,8 @@ pub struct ParagraphBoxSize {
     pub descent: f32,
     /// `width`에 들어 있는 왼쪽 여백
     pub margin_left: f32,
+    /// 줄을 나눌 자리만 만듭니다. 크기가 없고, 놓은 상자에 넣지 않습니다.
+    pub is_break: bool,
 }
 
 /// 글 사이의 요소나 상자를 줄 안에서 위아래로 놓는 자리입니다. CSS의 `vertical-align`입니다.

@@ -4,7 +4,7 @@ use super::border::{SAMPLES, Side, Stripe};
 use super::dashes::{Dashes, Track};
 use super::{
     CssRect, RuntimeBorder, RuntimeBorderStyle, RuntimePixelRect, RuntimeRenderError,
-    RuntimeSrgbColor, snap_to_pixel,
+    RuntimeSrgbColor, snap_edges,
 };
 
 /// 한 줄을 나누는 가로선의 수. 곡선이 덮는 넓이를 이 선들의 평균으로 구합니다.
@@ -50,14 +50,9 @@ impl RuntimeCornerRadii {
     /// 기기의 픽셀로 잰 자리 `at`에서 시작하는 1픽셀 영역이 둥근 상자와 겹치는지 확인합니다.
     /// Chrome처럼 상자를 픽셀에 맞춘 뒤 판정합니다.
     pub(super) fn intersects(self, rect: CssRect, at: [f64; 2], scale: f64) -> bool {
-        let [left, top] = [rect.x(), rect.y()].map(f64::from);
-        let [right, bottom] = [
-            left + f64::from(rect.width()),
-            top + f64::from(rect.height()),
-        ];
-        let snap = |css: f64| f64::from(snap_to_pixel(css * scale));
-        let (from, to) = ([left, top].map(snap), [right, bottom].map(snap));
-        Rounded::new(from, to, self.scaled([scale; 2])).touches(at)
+        let edges = snap_edges(rect.edges_px([scale; 2]));
+        let [left, top, right, bottom] = edges.map(f64::from);
+        Rounded::new([left, top], [right, bottom], self.scaled([scale; 2])).touches(at)
     }
 
     pub(super) fn scaled(self, scale: [f64; 2]) -> [[f64; 2]; 4] {
@@ -867,16 +862,11 @@ impl RuntimeRoundedMask {
     /// 아니면 영역의 끝이 픽셀 사이에 놓입니다.
     pub fn push(&mut self, clip: RuntimeRoundedClip, scale: [f64; 2], shift: [i32; 2]) {
         let RuntimeRoundedClip { frame, insets, .. } = clip;
-        let [left, top] = [frame.x(), frame.y()].map(f64::from);
-        let [right, bottom] = [
-            left + f64::from(frame.width()),
-            top + f64::from(frame.height()),
-        ];
-        let snap =
-            |css: f64, axis: usize| f64::from(snap_to_pixel(css * scale[axis]) + shift[axis]);
+        let [left, top, right, bottom] = snap_edges(frame.edges_px(scale));
+        let shifted = |x: i32, y: i32| [f64::from(x + shift[0]), f64::from(y + shift[1])];
         let outer = Rounded::new(
-            [snap(left, 0), snap(top, 1)],
-            [snap(right, 0), snap(bottom, 1)],
+            shifted(left, top),
+            shifted(right, bottom),
             clip.radii.scaled(scale),
         );
         let pixels = |index: usize| {
@@ -902,15 +892,8 @@ impl RuntimeRoundedMask {
         insets: [f64; 4],
         scale: [f64; 2],
     ) -> Self {
-        let snap = |css: f32, scale: f64| f64::from(snap_to_pixel(f64::from(css) * scale));
-        let outer = Rounded::new(
-            [snap(frame.x(), scale[0]), snap(frame.y(), scale[1])],
-            [
-                snap(frame.x() + frame.width(), scale[0]),
-                snap(frame.y() + frame.height(), scale[1]),
-            ],
-            radii.scaled(scale),
-        );
+        let [left, top, right, bottom] = snap_edges(frame.edges_px(scale)).map(f64::from);
+        let outer = Rounded::new([left, top], [right, bottom], radii.scaled(scale));
         let mut mask = self.clone();
         mask.keep(outer.inset(insets));
         mask

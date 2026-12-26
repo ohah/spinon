@@ -611,19 +611,23 @@ pub(crate) fn layout_oof_box<Tree: LayoutContainingBlock>(
     let left = child_style
         .inset()
         .left
-        .maybe_resolve(area_width, |val, basis| tree.calc(val, basis));
+        .maybe_resolve(area_width, |val, basis| tree.calc(val, basis))
+        .map(|inset| tree.snap_inset(inset));
     let right = child_style
         .inset()
         .right
-        .maybe_resolve(area_width, |val, basis| tree.calc(val, basis));
+        .maybe_resolve(area_width, |val, basis| tree.calc(val, basis))
+        .map(|inset| tree.snap_inset(inset));
     let top = child_style
         .inset()
         .top
-        .maybe_resolve(area_height, |val, basis| tree.calc(val, basis));
+        .maybe_resolve(area_height, |val, basis| tree.calc(val, basis))
+        .map(|inset| tree.snap_inset(inset));
     let bottom = child_style
         .inset()
         .bottom
-        .maybe_resolve(area_height, |val, basis| tree.calc(val, basis));
+        .maybe_resolve(area_height, |val, basis| tree.calc(val, basis))
+        .map(|inset| tree.snap_inset(inset));
 
     // Compute known dimensions from min/max/inherent size styles
     let size_style = child_style.size();

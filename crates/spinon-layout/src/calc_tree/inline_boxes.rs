@@ -157,6 +157,7 @@ impl CalcLayoutTree {
                 ascent: margin.top + baseline.unwrap_or(output.size.height + margin.bottom),
                 descent: baseline.map_or(0.0, |y| output.size.height - y + margin.bottom),
                 margin_left: margin.left,
+                is_break: false,
             };
             boxes.push(SizedBox {
                 id: child,
@@ -337,8 +338,8 @@ impl CalcLayoutTree {
         let is_rtl = paragraph.style.direction == TextDirection::Rtl;
         let sources = paragraph.sources.iter();
         let sources = sources.filter(|source| paragraph.boxes.contains_key(&source.node));
-        let around =
-            sources.filter_map(|source| Some((source.node, *source.inline_ancestors.last()?)));
+        // 상자를 담은 인라인 요소. 바깥 요소부터 놓는다.
+        let around = sources.map(|source| (source.node, source.inline_ancestors.clone()));
         let around: BTreeMap<_, _> = around.collect();
         let mut candidates = OofCandidates::new();
         for (order, mut item) in boxes.into_iter().enumerate() {
@@ -349,7 +350,7 @@ impl CalcLayoutTree {
             let style = &self.node(item.id).style;
             // 바깥의 인라인 요소가 옮겨 가면 상자도 함께 간다.
             let own = self.inline_inset_offset(style.inset(), content, is_rtl);
-            let outer = around.get(&item.node);
+            let outer = around.get(&item.node).and_then(|around| around.last());
             let outer = outer.map_or(Point::ZERO, |&node| self.inline_offset(id, node));
             let layout = Layout {
                 order: u32::try_from(order).map_err(|_| LayoutError::TooManyNodes)?,
@@ -364,6 +365,11 @@ impl CalcLayoutTree {
                 margin: item.margin,
             };
             if !item.output.oof_candidates.is_empty() {
+                let inside = item.output.oof_candidates.as_slice().iter();
+                let inside: Vec<_> = inside.map(|candidate| candidate.node).collect();
+                if let Some(ancestors) = around.get(&item.node) {
+                    self.inline_containers.contain(&inside, id, ancestors);
+                }
                 item.output.oof_candidates.translate(layout.location);
                 candidates.append(&mut item.output.oof_candidates);
             }

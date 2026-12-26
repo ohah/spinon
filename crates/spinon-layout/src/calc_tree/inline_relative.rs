@@ -97,7 +97,18 @@ impl CalcLayoutTree {
         offset.copied().unwrap_or(Point::ZERO)
     }
 
-    /// 줄에 놓인 것을 옮긴 거리입니다. Chrome처럼 화면 픽셀의 1/64보다 작은 부분은 버립니다.
+    /// Chrome처럼 화면 픽셀의 1/64보다 작은 부분을 버립니다. 계산하면서 생긴 소수 오차 때문에 한 단위가 모자라지는
+    /// 않습니다.
+    pub(super) fn truncated(&self, px: f32) -> f32 {
+        let engine = self.text_layout_engine.as_ref();
+        let unit = 64.0 * engine.map_or(1.0, |engine| engine.borrow().device_scale_factor());
+        let count = px * unit;
+        let nearest = count.round();
+        let is_whole = (count - nearest).abs() < 1.0 / 128.0;
+        (if is_whole { nearest } else { count.trunc() }) / unit
+    }
+
+    /// 줄에 놓인 것을 옮긴 거리입니다.
     pub(super) fn inline_inset_offset(
         &self,
         inset: Rect<LengthPercentageAuto>,
@@ -105,11 +116,10 @@ impl CalcLayoutTree {
         is_rtl: bool,
     ) -> Point<f32> {
         let Point { x, y } = self.inset_offset(inset, content, is_rtl);
-        let engine = self.text_layout_engine.as_ref();
-        let scale = engine.map_or(1.0, |engine| engine.borrow().device_scale_factor());
-        let unit = 64.0 * scale;
-        let [x, y] = [x, y].map(|px| (px * unit).trunc() / unit);
-        Point { x, y }
+        Point {
+            x: self.truncated(x),
+            y: self.truncated(y),
+        }
     }
 
     /// 문단을 배치한 뒤, 문단에 든 인라인 요소가 옮겨 간 거리를 적어 둡니다. 바깥 요소가 옮긴 거리도 더합니다.

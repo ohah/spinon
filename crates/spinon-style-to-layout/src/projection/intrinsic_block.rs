@@ -22,15 +22,25 @@ pub(super) fn width_for_intrinsic_size(
     {
         return None;
     }
-    let HostParent::Node(parent) = snapshot.parent(handle)? else {
-        return None;
+    let display_of_parent = |handle| {
+        let HostParent::Node(parent) = snapshot.parent(handle)? else {
+            return None;
+        };
+        Some((parent, styles.get(&parent.id())?.display))
     };
-    let owner = styles.get(&parent.id())?.display;
-    if !lays_out_boxes(owner) {
+    let (mut owner, parent_display) = display_of_parent(handle)?;
+    let mut display = parent_display;
+    // 인라인 요소에 담긴 상자는 그 요소를 담은 블록에 놓인다.
+    while display == LayoutDisplay::Inline {
+        (owner, display) = display_of_parent(owner)?;
+    }
+    if !lays_out_boxes(display) {
         return None;
     }
     let width = match style.width {
-        Auto if element.local_name() == "button" && owner == LayoutDisplay::Block => FitContent,
+        Auto if element.local_name() == "button" && parent_display == LayoutDisplay::Block => {
+            FitContent
+        }
         MinContent | MaxContent | FitContent => style.width,
         _ if matches!(style.height, MinContent | MaxContent | FitContent) => style.width,
         _ => return None,

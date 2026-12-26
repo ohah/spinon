@@ -2,7 +2,7 @@ use spinon_render::{
     CssAxisClip, CssClip, CssRect, RuntimeBackgroundPaint, RuntimeMaskedRect, RuntimePaintCommand,
     RuntimePixelRect, RuntimeRenderBox, RuntimeRenderSnapshot, RuntimeRoundedClip,
     RuntimeRoundedMask, RuntimeScrollPlace, RuntimeSrgbColor, RuntimeTextStep, rounded_pixel_rects,
-    snap_to_pixel,
+    snap_edges, snap_to_pixel,
 };
 
 /// 장면을 그리는 순서대로 섞은 화면이다. 채널은 0~255이고 크기의 단위는 픽셀이다.
@@ -106,6 +106,10 @@ impl Raster {
         snap_to_pixel(f64::from(css_px) * self.scale)
     }
 
+    fn snap_edges(&self, edges: [f32; 4]) -> [i32; 4] {
+        snap_edges(edges.map(|edge| f64::from(edge) * self.scale))
+    }
+
     pub(super) fn at(&self, [x, y]: [i32; 2]) -> [f64; 3] {
         self.pixels[(y * self.size[0] + x) as usize]
     }
@@ -195,7 +199,7 @@ impl Raster {
         let rect = item.frame_css_px();
         let [left, top] = [rect.x(), rect.y()];
         let edges = [left, top, left + rect.width(), top + rect.height()];
-        let outer = edges.map(|edge| self.snap(edge));
+        let outer = self.snap_edges(edges);
         let (background, border) = (item.paint().color(), item.border());
         let radii = item.corner_radii();
         let scales = self.scales();
@@ -312,7 +316,7 @@ impl Raster {
                     let rect = item.rect_css_px();
                     let (x, y) = (origin[0] + rect.x(), origin[1] + rect.y());
                     let exact = [x, y, x + rect.width(), y + rect.height()];
-                    let edges = exact.map(|edge| self.snap(edge));
+                    let edges = self.snap_edges(exact);
                     self.fill_inside(edges, item.color(), clip, &mask);
                     // 밑줄의 양 끝은 글자의 자리를 따르므로 픽셀을 다 덮지 않는다.
                     for end in [exact[0], exact[2]].map(|end| f64::from(end) * self.scale) {
@@ -408,7 +412,7 @@ impl Raster {
         if texels.all(|texel| texel == first) {
             let (x, y) = (content.x(), content.y());
             let edges = [x, y, x + content.width(), y + content.height()];
-            let edges = edges.map(|edge| self.snap(edge));
+            let edges = self.snap_edges(edges);
             self.fill_inside(edges, color(first), item.clip_css_px(), &mask);
             return;
         }

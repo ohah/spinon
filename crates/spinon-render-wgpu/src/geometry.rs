@@ -1,7 +1,7 @@
 use bytemuck::{Pod, Zeroable};
 use spinon_render::{
     CssAxisClip, CssClip, CssSize, RuntimePaint, RuntimeRenderSnapshot, RuntimeRoundedMask,
-    RuntimeScrollPlace, RuntimeSrgbColor, rounded_pixel_rects, snap_to_pixel,
+    RuntimeScrollPlace, RuntimeSrgbColor, rounded_pixel_rects, snap_edges,
 };
 use std::ops::Range;
 
@@ -144,16 +144,15 @@ impl CssToSurfaceMapping {
         )
     }
 
-    /// CSS 좌표로 쓴 사각형의 네 끝을 가장 가까운 픽셀 경계로 옮깁니다. 반 픽셀은 오른쪽과 아래로
-    /// 옮깁니다. 이웃한 상자의 맞닿은 끝은 언제나 같은 자리로 가므로 틈이 생기지 않습니다.
+    /// CSS 좌표로 쓴 사각형의 네 끝을 가장 가까운 픽셀 경계로 옮깁니다.
     fn snap(self, [left, top, right, bottom]: [f64; 4]) -> [i32; 4] {
         let (scale_x, scale_y) = self.surface_px_per_css();
-        [
-            snap_to_pixel(left * scale_x),
-            snap_to_pixel(top * scale_y),
-            snap_to_pixel(right * scale_x),
-            snap_to_pixel(bottom * scale_y),
-        ]
+        snap_edges([
+            left * scale_x,
+            top * scale_y,
+            right * scale_x,
+            bottom * scale_y,
+        ])
     }
 
     /// 잘라 낼 영역을 픽셀에 맞춥니다. 자르지 않는 쪽은 정수의 끝까지 열어 둡니다.

@@ -253,7 +253,7 @@ impl TextLayoutSnapshot {
         let sources = self.sources.iter();
         let sources = sources.filter(|source| !source.paragraph_utf8.is_empty());
         let empties: BTreeMap<_, _> = sources
-            .filter(|source| is_empty_element(source))
+            .filter(|source| source.is_empty_element())
             .map(|source| (source.paragraph_utf8.start, source))
             .collect();
         let range = self.lines[line].text_range.clone();
@@ -343,7 +343,7 @@ impl TextLayoutSnapshot {
         sources.any(|source| {
             let at = source.paragraph_utf8.start;
             let mut boxes = self.inline_boxes.iter();
-            is_empty_element(source)
+            source.is_empty_element()
                 && (start..before).contains(&at)
                 && boxes.any(|item| {
                     item.node == source.node && item.line_index == line && item.rect.width > 0.0
@@ -498,11 +498,6 @@ impl TextLayoutSnapshot {
             self.runs.push(run);
         }
     }
-}
-
-/// 글이 없는 인라인 요소는 자신이 글을 가진 것으로 적혀 있습니다.
-fn is_empty_element(source: &TextSourceRange) -> bool {
-    source.inline_ancestors.last() == Some(&source.node)
 }
 
 fn shifted(range: &Range<usize>, base: usize) -> Range<usize> {

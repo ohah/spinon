@@ -65,8 +65,19 @@ fn moved_and_translucent_inlines_receive_input_like_chrome() {
     assert!(count > 40_000, "{count}");
 }
 
-/// 입력을 받는 요소와 문서의 크기를 비교하고, 비교한 곳의 수를 돌려준다.
+/// 입력을 받는 상자와 문서의 크기를 비교하고, 비교한 곳의 수를 돌려준다.
 pub(super) fn compare_hits(reference: &str) -> usize {
+    compare_targets(reference, |scene, x, y| {
+        let hit = scene.hit_test_css_point(x, y);
+        hit.map(|hit| hit.node_id())
+    })
+}
+
+/// [`compare_hits`]와 같고, 비교할 요소를 `target`으로 찾는다.
+pub(super) fn compare_targets(
+    reference: &str,
+    target: fn(&spinon_render::RuntimeRenderSnapshot, f32, f32) -> Option<spinon_core::NodeId>,
+) -> usize {
     let reference: Value = serde_json::from_str(reference).unwrap();
     let [width, height] = [0, 1].map(|axis| reference["cell"][axis].as_i64().unwrap() as usize);
     let step = reference["step"].as_i64().unwrap() as usize;
@@ -106,9 +117,8 @@ pub(super) fn compare_hits(reference: &str) -> usize {
                 continue;
             }
             let [x, y] = at.map(|at| (at * step + step / 2) as f32);
-            let hit = scene.hit_test_css_point(x, y);
-            let name = hit.map(|hit| {
-                let node = document.node(input.node_handles[&hit.node_id()]).unwrap();
+            let name = target(&scene, x, y).map(|hit| {
+                let node = document.node(input.node_handles[&hit]).unwrap();
                 let spinon_core::HostNodeKind::Element(element) = node.kind() else {
                     panic!("요소가 아닌 대상");
                 };
@@ -125,28 +135,6 @@ pub(super) fn compare_hits(reference: &str) -> usize {
     let list = wrong[..wrong.len().min(8)].join("\n");
     assert!(wrong.is_empty(), "{}곳이 다름\n{list}", wrong.len());
     count
-}
-
-/// 줄 안의 요소를 기준으로 놓는 절대 위치 상자는 아직 놓지 못하므로 상자를 밝혀 거부한다.
-#[test]
-fn absolute_boxes_inside_a_moved_inline_are_reported() {
-    let failure = |body: &str| {
-        let html = format!("<!doctype html><html><body>{body}</body></html>");
-        super::render(&html).error.and_then(|error| error.property)
-    };
-    let inside = r#"<p><span style="position:relative">X<b><i style="position:absolute;top:0">X</i></b></span></p>"#;
-    let value = "position: absolute (기준이 되는 요소가 display:inline)";
-    assert_eq!(failure(inside).as_deref(), Some(value));
-    // 기준이 되는 요소가 상자이거나, 옮긴 요소가 안쪽에 있으면 놓을 수 있다.
-    for accepted in [
-        r#"<p style="position:relative">X<i style="position:absolute;top:0">X</i></p>"#,
-        r#"<p><span style="position:relative;display:inline-block">X<i style="position:absolute;top:0">X</i></span></p>"#,
-        r#"<p><i style="position:absolute;top:0"><b style="position:relative;top:1px">X</b></i></p>"#,
-        r#"<p><span style="opacity:.5">X<i style="position:absolute;top:0">X</i></span></p>"#,
-        r#"<p><span style="position:relative">X<i style="position:fixed;top:0">X</i></span></p>"#,
-    ] {
-        assert_eq!(failure(accepted), None, "{accepted}");
-    }
 }
 
 /// 옮긴 표시와 손잡이의 자리, 첨자의 기준선, 앞으로 꺼낸 꼬리표가 입력을 받는 자리를 본다.

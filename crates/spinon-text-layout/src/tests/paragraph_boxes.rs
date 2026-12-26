@@ -27,6 +27,7 @@ fn input(parts: &[Part]) -> ParagraphInput {
             Text(text) => text.to_owned(),
             Box(width, ascent, descent) => {
                 let size = ParagraphBoxSize {
+                    is_break: false,
                     width,
                     ascent,
                     descent,

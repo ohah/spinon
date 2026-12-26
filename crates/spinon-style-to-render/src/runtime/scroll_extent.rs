@@ -120,6 +120,9 @@ pub(super) fn scroll_extents(
             if position != Some(ComputedCssPosition::Static) {
                 inherited.1 = Some(index);
             }
+        } else if position == Some(ComputedCssPosition::Relative) {
+            // 줄 안의 요소를 기준으로 놓은 상자는 그 요소를 담은 블록과 함께 스크롤한다.
+            inherited.1 = in_flow;
         }
         let children = document.children(handle).into_iter().flatten();
         pending.extend(children.map(|child| (child, inherited.0, inherited.1, is_fixed)));

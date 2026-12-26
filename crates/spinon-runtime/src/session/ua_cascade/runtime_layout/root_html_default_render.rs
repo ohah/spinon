@@ -240,9 +240,6 @@ pub(super) fn prepare(
         if style.is_atomic_inline || is_out_of_flow {
             isolated.insert(style.node_id);
         }
-        if style.layout_position == spinon_style::ComputedCssPosition::Absolute {
-            tree::validate_containing_block(snapshot, handle, &style_by_node)?;
-        }
         if style.crosses_ink {
             crossed.insert(style.node_id);
         }

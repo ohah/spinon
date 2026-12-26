@@ -595,19 +595,16 @@ fn push_anonymous_paragraph(
         style.text_indent_percent = 0.0;
     }
     let paragraph = (!sources.is_empty()).then_some(items.len());
-    let anchors = std::mem::take(anchors).into_iter();
-    let anchors = anchors.map(|anchor| {
-        TextFlowItem::OutOfFlow(TextAnchor {
-            paragraph,
-            ..anchor
-        })
-    });
-    let anchors: Vec<_> = anchors.collect();
+    let mut anchors = std::mem::take(anchors);
+    for anchor in &mut anchors {
+        anchor.paragraph = paragraph;
+    }
     if sources.is_empty() {
-        items.extend(anchors);
+        items.extend(anchors.into_iter().map(TextFlowItem::OutOfFlow));
         return;
     }
-    let sources = std::mem::take(sources);
+    let mut sources = std::mem::take(sources);
+    continue_after_breaks(&mut sources, &mut anchors);
     let owners = sources
         .iter()
         .flat_map(|source| source.inline_ancestors.iter().copied())
@@ -621,7 +618,7 @@ fn push_anonymous_paragraph(
     let VerticalAligns { aligns, boxed } = &boxes.vertical_aligns;
     let aligns = aligns.iter().filter(|(node, _)| is_inside(node));
     let boxed = boxed.iter().filter(|node| is_inside(node));
-    items.push(TextFlowItem::Paragraph(ParagraphInput {
+    let mut paragraph = ParagraphInput {
         node: owner,
         vertical_aligns: VerticalAligns {
             aligns: aligns.map(|(&node, &align)| (node, align)).collect(),
@@ -640,8 +637,109 @@ fn push_anonymous_paragraph(
             .map(|(&node, style)| (node, style.clone()))
             .collect(),
         boxes: atomic,
-    }));
-    items.extend(anchors);
+    };
+    break_before_edges(&mut paragraph, &mut anchors);
+    items.push(TextFlowItem::Paragraph(paragraph));
+    items.extend(anchors.into_iter().map(TextFlowItem::OutOfFlow));
+}
+
+/// 요소의 글이 줄바꿈으로 끝나고 흐름을 벗어난 상자가 뒤따르면, 요소는 다음 줄에서도 한 자리를 차지합니다. 그 자리에 글이
+/// 없는 요소를 넣어 줄 높이와 요소의 조각에 반영합니다.
+fn continue_after_breaks(sources: &mut Vec<TextSource>, anchors: &mut [TextAnchor]) {
+    for index in 0..anchors.len() {
+        let at = anchors[index].preceding;
+        let Some(&outer) = anchors[index].inline_ancestors.last() else {
+            continue;
+        };
+        let is_inside = |source: &TextSource| source.inline_ancestors.contains(&outer);
+        let is_after_break = sources[..at]
+            .last()
+            .is_some_and(|source| source.is_line_break && is_inside(source));
+        if !is_after_break || sources[at..].iter().any(is_inside) {
+            continue;
+        }
+        sources.insert(
+            at,
+            TextSource {
+                node: outer,
+                inline_ancestors: anchors[index].inline_ancestors.clone(),
+                text: String::new(),
+                is_line_break: false,
+            },
+        );
+        for later in &mut anchors[index + 1..] {
+            later.preceding += usize::from(later.preceding > at);
+        }
+    }
+}
+
+/// 글이 흐름을 벗어난 상자로 끝나고 뒤에 요소의 여백만 남으면, Chrome은 줄을 넘친 여백을 상자가 있던 자리에서 다음 줄로
+/// 보냅니다. 여백의 뒤가 문단의 끝이거나 글 사이의 상자일 때만 그렇게 합니다. 같은 자리에서 나누도록 크기가 없는 상자를
+/// 넣습니다.
+fn break_before_edges(paragraph: &mut ParagraphInput, anchors: &mut [TextAnchor]) {
+    for index in 0..anchors.len() {
+        let TextAnchor {
+            node,
+            preceding: at,
+            ..
+        } = anchors[index];
+        let owners = &anchors[index].inline_ancestors;
+        let sources = &paragraph.sources;
+        let follows_word = at.checked_sub(1).is_some_and(|before| {
+            let last = sources[before].text.chars().next_back();
+            last.is_some_and(|last| !last.is_whitespace())
+        });
+        if !follows_word {
+            continue;
+        }
+        let rest = &sources[at..];
+        let is_blank = |source: &TextSource| source.text.trim_ascii().is_empty();
+        let ends = rest
+            .iter()
+            .all(|source| is_blank(source) && !source.is_line_break);
+        let next = rest.iter().position(|source| !source.text.is_empty());
+        let next = next.unwrap_or(rest.len());
+        let meets_box = rest
+            .get(next)
+            .and_then(|source| paragraph.boxes.get(&source.node))
+            .is_some_and(|size| !size.is_break);
+        if !ends && !meets_box {
+            continue;
+        }
+        // 상자와 다음 글 사이에서 끝나는 요소의 닫는 여백과, 그 사이에 있는 글이 없는 요소의 여백
+        let is_rtl = paragraph.style.direction == spinon_text_layout::TextDirection::Rtl;
+        let style = |node: &NodeId| paragraph.inline_styles.get(node);
+        let closed = owners.iter().filter(|node| {
+            !rest
+                .iter()
+                .any(|source| source.inline_ancestors.contains(node))
+        });
+        let closed = closed.filter_map(style).map(|style| match is_rtl {
+            true => style.left_edge(),
+            false => style.right_edge(),
+        });
+        let empties = rest[..next].iter().filter_map(|source| style(&source.node));
+        let empties = empties.map(|style| style.left_edge() + style.right_edge());
+        let width: f32 = closed.chain(empties).sum();
+        if width <= 0.0 {
+            continue;
+        }
+        let source = TextSource {
+            node,
+            inline_ancestors: owners.clone(),
+            text: BOX_CHARACTER.to_string(),
+            is_line_break: false,
+        };
+        paragraph.sources.insert(at, source);
+        let size = ParagraphBoxSize {
+            is_break: true,
+            ..Default::default()
+        };
+        paragraph.boxes.insert(node, size);
+        for later in &mut anchors[index + 1..] {
+            later.preceding += usize::from(later.preceding > at);
+        }
+    }
 }
 
 /// 가로로 쓰는 기본 HTML에서는 인라인 요소의 위아래 여백이 배치에 영향을 주지 않습니다.

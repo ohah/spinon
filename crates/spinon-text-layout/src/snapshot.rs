@@ -4,6 +4,7 @@ use spinon_core::{NodeId, TextOrientation, WritingMode};
 
 use crate::{
     FontStyleMode, LigatureMode, LineBreakMode, OverflowWrapMode, TextDirection, TextTransformMode,
+    WhiteSpaceMode,
 };
 
 /// 같은 font registry 입력에서 생성한 revision입니다.
@@ -39,6 +40,13 @@ pub struct TextSourceRange {
     pub source_utf16: Range<usize>,
     pub paragraph_utf8: Range<usize>,
     pub inline_ancestors: Vec<NodeId>,
+}
+
+impl TextSourceRange {
+    /// 글이 없는 인라인 요소입니다. 이런 요소는 자신이 글을 가진 것으로 적혀 있습니다.
+    pub fn is_empty_element(&self) -> bool {
+        self.inline_ancestors.last() == Some(&self.node)
+    }
 }
 
 /// CSS px 단위의 line content bounds입니다.
@@ -392,6 +400,8 @@ pub struct TextCaret {
     pub line_bottom: f32,
     /// 같은 줄에서 앞에 있는 글자가 없습니다.
     pub starts_line: bool,
+    /// 이 줄이 시작하는 글자의 위치입니다.
+    pub line_start: usize,
 }
 
 /// Taffy measure와 최종 layout이 같은 width에서 사용해야 하는 immutable 결과입니다.
@@ -466,9 +476,15 @@ impl TextLayoutSnapshot {
     /// `preceding`에 있는 텍스트 노드와 줄바꿈이 모두 끝난 자리를 찾습니다. 글이 없는 문단에는 자리가
     /// 없습니다.
     ///
-    /// 줄 끝에서 접힌 공백은 세지 않습니다. `wraps`이면 줄을 나눌 수 있는 글입니다. 이때 줄 끝의 공백이나
-    /// 마지막 낱말이 줄에 들어가지 않으면 자리는 다음 줄의 처음입니다.
-    pub fn caret_after(&self, preceding: &[NodeId], wraps: bool) -> Option<TextCaret> {
+    /// 줄 끝에서 접힌 공백은 세지 않습니다. `white_space`가 줄을 나눌 수 있는 글이면, 줄 끝의 공백이나
+    /// 마지막 낱말이 줄에 들어가지 않고 바로 뒤에서 줄이 나뉘면 자리는 다음 줄의 처음입니다. 앞의 글과 이 자리 사이에서
+    /// 시작하는 요소가 있으면(`opens`) 줄이 나뉠 때 언제나 다음 줄로 넘어갑니다.
+    pub fn caret_after(
+        &self,
+        preceding: &[NodeId],
+        white_space: WhiteSpaceMode,
+        opens: bool,
+    ) -> Option<TextCaret> {
         let ended = self.sources.iter();
         let ended = ended.filter(|source| preceding.contains(&source.node));
         let end = ended.map(|source| source.paragraph_utf8.end).max();
@@ -480,7 +496,9 @@ impl TextLayoutSnapshot {
         } else {
             let mut lines = self.lines.iter().enumerate();
             let line = lines.rfind(|(_, line)| line.text_range.start < end);
-            line.filter(|(index, line)| !wraps || !self.breaks_after(*index, line, end))
+            line.filter(|(index, line)| {
+                !white_space.wraps() || !self.breaks_after(*index, line, end, opens)
+            })
         };
         let Some((index, line)) = line else {
             let next = self.lines.iter().find(|line| line.text_range.start >= end);
@@ -494,6 +512,7 @@ impl TextLayoutSnapshot {
                     line_top: bottom,
                     line_bottom: bottom,
                     starts_line: true,
+                    line_start: self.text.len(),
                 });
             };
             let right = line.visible_x + line.visible_width;
@@ -503,37 +522,51 @@ impl TextLayoutSnapshot {
                 line_top: line.line_top,
                 line_bottom: line.line_top + line.line_height,
                 starts_line: true,
+                line_start: line.text_range.start,
             });
         };
-        let (x, is_rtl) = self.edge_after(index, line, end, is_rtl);
+        let collapses = !white_space.preserves_spaces();
+        let (x, is_rtl) = self.edge_after(index, end, collapses, is_rtl);
         Some(TextCaret {
             x: Some(x),
             is_rtl,
             line_top: line.line_top,
             line_bottom: line.line_top + line.line_height,
             starts_line: false,
+            line_start: line.text_range.start,
         })
     }
 
-    /// 줄의 마지막 공백이나 문단의 마지막 낱말이 문단의 너비를 넘었는지 확인합니다.
-    fn breaks_after(&self, index: usize, line: &TextLine, end: usize) -> bool {
+    /// `end`에서 줄이 나뉘고, 그 앞의 공백이나 낱말이 문단의 너비를 넘었는지 확인합니다.
+    fn breaks_after(&self, index: usize, line: &TextLine, end: usize, opens: bool) -> bool {
         let full = self.available_width + 1. / 64.;
         let used = line.indent.max(0.) + line.visible_width;
+        // 줄이 나뉘는 자리와의 사이에는 글이 없는 요소가 있어도 된다.
+        let empties = self
+            .sources
+            .iter()
+            .filter(|source| source.is_empty_element());
+        let after = empties.fold(end, |end, source| {
+            let range = &source.paragraph_utf8;
+            if range.contains(&end) { range.end } else { end }
+        });
         let Some(next) = self.lines.get(index + 1) else {
-            return end == self.text.len() && used > full;
+            return after == self.text.len() && used > full;
         };
-        if next.text_range.start != end || !self.text[..end].ends_with(' ') {
-            return false;
+        if next.text_range.start != after || opens {
+            return next.text_range.start == after;
         }
         let runs = self.runs.iter().filter(|run| run.line_index == index);
         let mut glyphs = runs.flat_map(|run| &run.glyphs);
-        let space = glyphs.find(|glyph| glyph.cluster_text_range.end == end);
+        let space = glyphs
+            .find(|glyph| self.text[..end].ends_with(' ') && glyph.cluster_text_range.end == end);
         let space = space.map_or(0., |glyph| glyph.advance);
         used + space > full
     }
 
     /// 앞 글자의 끝과, 그 자리에서 글이 흐르는 방향입니다. 앞뒤 글자의 방향이 다르면 문단의 방향을 따릅니다.
-    fn edge_after(&self, index: usize, line: &TextLine, end: usize, base: bool) -> (f32, bool) {
+    fn edge_after(&self, index: usize, end: usize, collapses: bool, base: bool) -> (f32, bool) {
+        let line = &self.lines[index];
         let clusters = |index: usize| {
             let runs = self.runs.iter().filter(move |run| run.line_index == index);
             let glyphs = runs.flat_map(|run| {
@@ -559,6 +592,16 @@ impl TextLayoutSnapshot {
             .filter(|cluster| cluster.text.end <= end)
             .collect();
         placed.sort_by_key(|cluster| cluster.text.start);
+        // 줄 끝에 매달린 공백은 세지 않는다. 그 뒤에서 끝나는 요소의 여백은 앞의 글자에 붙는다.
+        let hangs = collapses && line.text_range.end == end;
+        while hangs
+            && placed.len() > 1
+            && placed
+                .last()
+                .is_some_and(|cluster| self.text[cluster.text.clone()] == *" ")
+        {
+            placed.pop();
+        }
         let [left, right] = [line.visible_x, line.visible_x + line.visible_width];
         let Some(last) = placed.last() else {
             return (if base { right } else { left }, base);
@@ -579,12 +622,9 @@ impl TextLayoutSnapshot {
         let passed = passed.take(if last.is_rtl == is_rtl { 1 } else { usize::MAX });
         let edges = passed.map(|cluster| (cluster.x, cluster.x + cluster.width));
         let x = if is_rtl {
-            edges
-                .map(|(start, _)| start)
-                .fold(right, f32::min)
-                .max(left)
+            edges.map(|(start, _)| start).fold(right, f32::min)
         } else {
-            edges.map(|(_, end)| end).fold(left, f32::max).min(right)
+            edges.map(|(_, end)| end).fold(left, f32::max)
         };
         (x, is_rtl)
     }

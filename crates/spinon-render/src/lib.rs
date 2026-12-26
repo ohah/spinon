@@ -35,7 +35,7 @@ pub use runtime::{
     RuntimeScrollWheelSample, RuntimeScrollWheelSource, RuntimeScrollWheelUnit, RuntimeShadowBlur,
     RuntimeShadowPaint, RuntimeSrgbColor, RuntimeStickyBox, RuntimeSubpixel,
     RuntimeSurfaceGeneration, RuntimeTextBackground, RuntimeTextRect, RuntimeTextStep,
-    RuntimeTouchAction, rounded_pixel_rects, snap_text_origin, snap_to_pixel,
+    RuntimeTouchAction, rounded_pixel_rects, snap_edges, snap_text_origin, snap_to_pixel,
 };
 #[cfg(feature = "c12-5-sticky-fixture-test")]
 pub use runtime::{RuntimeStickyConstraint, RuntimeStickyEdge};
@@ -110,6 +110,19 @@ impl CssRect {
 
     pub const fn height(self) -> f32 {
         self.height
+    }
+
+    /// 기기 픽셀로 잰 왼쪽, 위, 오른쪽, 아래 끝입니다. `scale`은 CSS 1px이 차지하는 가로와 세로 픽셀 수입니다.
+    pub fn edges_px(self, scale: [f64; 2]) -> [f64; 4] {
+        let [left, top] = [self.x, self.y].map(f64::from);
+        let [width, height] = [self.width, self.height].map(f64::from);
+        let [across, down] = scale;
+        [
+            left * across,
+            top * down,
+            (left + width) * across,
+            (top + height) * down,
+        ]
     }
 }
 

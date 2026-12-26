@@ -542,6 +542,7 @@ mod tests {
             inline_buttons: Default::default(),
             anchored_boxes: HashMap::new(),
             moved_inlines: HashMap::new(),
+            inline_containers: Default::default(),
             native_positions: false,
             text_layouts: RefCell::new(HashMap::new()),
             text_intrinsic_layouts: RefCell::new(HashMap::new()),

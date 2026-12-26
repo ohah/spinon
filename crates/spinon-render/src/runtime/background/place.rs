@@ -1,7 +1,7 @@
 use super::super::rounded::rounded_background_rects;
 use super::super::{
     CssRect, RuntimeBorder, RuntimeCornerRadii, RuntimeMaskedRect, RuntimeRoundedMask,
-    RuntimeSrgbColor, snap_to_pixel,
+    RuntimeSrgbColor, snap_edges,
 };
 use super::{
     RuntimeBackgroundBox, RuntimeBackgroundFill, RuntimeBackgroundLayer, RuntimeBackgroundPaint,
@@ -137,11 +137,5 @@ impl RuntimeBackgroundPlace<'_> {
 
 /// 픽셀에 맞춘 상자의 왼쪽, 위, 오른쪽, 아래 끝입니다.
 fn outer_px(frame: CssRect, scale: [f64; 2]) -> [i32; 4] {
-    let snap = |css: f32, scale: f64| snap_to_pixel(f64::from(css) * scale);
-    [
-        snap(frame.x(), scale[0]),
-        snap(frame.y(), scale[1]),
-        snap(frame.x() + frame.width(), scale[0]),
-        snap(frame.y() + frame.height(), scale[1]),
-    ]
+    snap_edges(frame.edges_px(scale))
 }

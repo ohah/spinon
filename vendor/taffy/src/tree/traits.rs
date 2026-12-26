@@ -224,6 +224,13 @@ pub trait LayoutContainingBlock: LayoutPartialTree {
     /// Interpreted in the containing block's axes (see [`LayoutPartialTree::get_core_container_style`]).
     fn get_oof_item_style(&self, node_id: NodeId) -> Self::OofItemStyle<'_>;
 
+    /// Snap a resolved inset of an out-of-flow box to the unit the host positions boxes in.
+    /// The default implementation keeps the value.
+    #[inline(always)]
+    fn snap_inset(&self, inset: f32) -> f32 {
+        inset
+    }
+
     /// Clear the list of out-of-flow (absolute/fixed) boxes whose containing block is `node_id`.
     ///
     /// This is called (exactly once) for each node laid out with `RunMode::PerformLayout`, before

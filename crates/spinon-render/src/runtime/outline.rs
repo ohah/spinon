@@ -3,7 +3,7 @@ use spinon_core::NodeId;
 use super::rounded::Rounded;
 use super::{
     CssClip, CssRect, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimeCornerRadii,
-    RuntimePixelRect, RuntimeRenderError, moved_rect, rounded_pixel_rects, snap_to_pixel,
+    RuntimePixelRect, RuntimeRenderError, moved_rect, rounded_pixel_rects, snap_edges,
 };
 
 /// 요소를 두르는 선입니다. 자리를 차지하지 않고 입력도 받지 않습니다. 길이의 단위는 CSS px입니다.
@@ -149,15 +149,7 @@ impl RuntimeOutline {
 }
 
 fn snapped(area: CssRect, scale: [f64; 2]) -> [i32; 4] {
-    let [left, top] = [area.x(), area.y()].map(f64::from);
-    let right = left + f64::from(area.width());
-    let bottom = top + f64::from(area.height());
-    [
-        snap_to_pixel(left * scale[0]),
-        snap_to_pixel(top * scale[1]),
-        snap_to_pixel(right * scale[0]),
-        snap_to_pixel(bottom * scale[1]),
-    ]
+    snap_edges(area.edges_px(scale))
 }
 
 /// 영역의 네 변을 바깥으로 옮깁니다. 안쪽으로 많이 옮기면 영역의 가운데에서 멈춥니다.

@@ -37,6 +37,7 @@ mod flex_text;
 mod grid;
 mod grid_baseline;
 mod inline_boxes;
+mod inline_containers;
 mod inline_relative;
 #[path = "calc_tree/intrinsic_measurements.rs"]
 mod intrinsic_measurements;
@@ -165,6 +166,8 @@ pub(super) struct CalcLayoutTree {
     anchored_boxes: HashMap<TaffyNodeId, Vec<out_of_flow::AnchoredBox>>,
     /// 문단마다 `position:relative`로 옮긴 인라인 요소입니다. 기본 HTML에서만 씁니다.
     moved_inlines: HashMap<TaffyNodeId, inline_relative::MovedInlines>,
+    /// 절대 위치 상자의 기준이 되는 인라인 요소입니다. 기본 HTML에서만 씁니다.
+    inline_containers: inline_containers::InlineContainers,
     /// 절대 위치 상자의 기준 상자를 Taffy가 찾습니다.
     native_positions: bool,
     text_layouts: RefCell<HashMap<TaffyNodeId, BTreeMap<u32, TextLayoutSnapshot>>>,
@@ -473,7 +476,10 @@ impl CalcLayoutTree {
             }
             let paragraph = &text_paragraphs[&engine_id];
             let sources = paragraph.sources.iter();
-            let boxes = sources.filter(|source| paragraph.boxes.contains_key(&source.node));
+            let boxes = sources.filter(|source| {
+                let size = paragraph.boxes.get(&source.node);
+                size.is_some_and(|size| !size.is_break)
+            });
             let boxes: Vec<_> = boxes.map(|source| engine_ids[&source.node]).collect();
             box_paragraphs.extend(boxes.iter().map(|&item| (item, engine_id)));
             nodes.push(Node::new(boxes, style, None, order, Some(paragraph.node)));
@@ -506,6 +512,11 @@ impl CalcLayoutTree {
         };
 
         let moved_inlines = inline_relative::collect(input, &text_paragraphs, &calc_handles)?;
+        let inline_containers = if native_positions {
+            inline_containers::InlineContainers::collect(input, &text_paragraphs, &anchored_boxes)
+        } else {
+            Default::default()
+        };
         let mut tree = Self {
             nodes,
             grid_lines: grid_baseline::GridLines::default(),
@@ -523,6 +534,7 @@ impl CalcLayoutTree {
             inline_buttons,
             anchored_boxes,
             moved_inlines,
+            inline_containers,
             native_positions,
             text_layouts: RefCell::new(HashMap::new()),
             text_intrinsic_layouts,
@@ -952,7 +964,12 @@ impl CalcLayoutTree {
             {
                 self.record_error(error);
             }
+            let in_inlines = self.place_in_inlines(node_id, output);
             compute_oof_layout(self, node_id, output);
+            match in_inlines {
+                Ok(placed) => self.add_hoisted_children(node_id, &placed),
+                Err(error) => self.record_error(error),
+            }
         }
     }
 
@@ -1293,6 +1310,14 @@ impl LayoutContainingBlock for CalcLayoutTree {
 
     fn get_oof_item_style(&self, node_id: TaffyNodeId) -> Self::OofItemStyle<'_> {
         &self.node(node_id).style
+    }
+
+    fn snap_inset(&self, inset: f32) -> f32 {
+        if self.native_positions {
+            self.truncated(inset)
+        } else {
+            inset
+        }
     }
 
     fn clear_hoisted_children(&mut self, node_id: TaffyNodeId) {

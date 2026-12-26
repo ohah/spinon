@@ -422,6 +422,9 @@ impl TextLayoutEngine {
                                 continue;
                             }
                             let size = input.boxes[&node];
+                            if size.is_break {
+                                continue;
+                            }
                             placed_boxes.push(PlacedParagraphBox {
                                 node,
                                 line_index,
@@ -651,7 +654,8 @@ impl TextLayoutEngine {
             let mut empty_places = BTreeMap::new();
             let mut next = ((runs.len(), 0), placed_boxes.len());
             let mut empties = normalized.empties.range(text_start..text_end);
-            let has_empty = empties.next().is_some() || layout.is_rtl();
+            let has_break = input.boxes.values().any(|size| size.is_break);
+            let has_empty = empties.next().is_some() || layout.is_rtl() || has_break;
             let glyph_places: BTreeMap<_, _> = line_runs
                 .iter()
                 .enumerate()
