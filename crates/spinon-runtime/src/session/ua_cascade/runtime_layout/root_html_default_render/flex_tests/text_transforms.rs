@@ -72,7 +72,7 @@ fn shorthands_change_the_font_and_background_at_once() {
 #[test]
 fn markers_and_buttons_keep_their_own_case() {
     // Chrome의 기본 스타일은 목록의 표시와 버튼에 `text-transform:none`을 쓴다.
-    let html = r#"<!doctype html><html><body style="text-transform:uppercase"><ul style="list-style-type:'p'"><li>p</li></ul><button style="display:block">p</button><p>p</p><main id="app">Spinon 루트 HTML</main></body></html>"#;
+    let html = r#"<!doctype html><html><body style="text-transform:uppercase"><ul style="list-style-type:'p'"><li>p</li></ul><button style="display:block;font:inherit">p</button><p>p</p><main id="app">Spinon 루트 HTML</main></body></html>"#;
     let (_, _, scene) = super::box_baselines::render(html);
     // Ahem의 p는 기준선 아래만 칠하고 P는 글자 상자를 가득 칠한다.
     let heights = scene

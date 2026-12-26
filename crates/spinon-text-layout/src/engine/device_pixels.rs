@@ -30,7 +30,7 @@ impl TextLayoutEngine {
         available_width: f32,
     ) -> Result<TextLayoutSnapshot, TextLayoutError> {
         let scale = self.device_scale_factor;
-        if scale == 1.0 && input.inline_styles.is_empty() {
+        if is_in_pixels(input, scale) {
             return self.layout_paragraph_with_inline_items(input, available_width, Vec::new());
         }
         let mut layout = self.layout_paragraph_with_inline_items(
@@ -53,11 +53,12 @@ impl TextLayoutEngine {
         input: &ParagraphInput,
     ) -> Result<TextIntrinsicInlineSizes, TextLayoutError> {
         let scale = self.device_scale_factor;
-        if scale == 1.0 && input.inline_styles.is_empty() {
-            return self.unscaled_intrinsic_inline_sizes(input);
+        if is_in_pixels(input, scale) {
+            let sizes = self.unscaled_intrinsic_inline_sizes(input)?;
+            return Ok(with_whole_units(sizes, input));
         }
         let sizes = self.unscaled_intrinsic_inline_sizes(&scaled_input(input, scale))?;
-        Ok(sizes.divided_by(scale))
+        Ok(with_whole_units(sizes, input).divided_by(scale))
     }
 }
 
@@ -72,17 +73,64 @@ fn in_layout_units(px: f32) -> f32 {
     }
 }
 
+/// 글만 있는 문단의 너비를 1/64픽셀 단위로 올립니다. 글 사이의 상자는 이미 이 단위로 버림한 너비를 가집니다.
+fn with_whole_units(
+    sizes: TextIntrinsicInlineSizes,
+    input: &ParagraphInput,
+) -> TextIntrinsicInlineSizes {
+    if input.boxes.is_empty() {
+        sizes.with_widths(up_to_layout_units)
+    } else {
+        sizes
+    }
+}
+
+/// 글의 너비를 Chrome처럼 픽셀의 1/64 단위로 올립니다. 글이 자신에게 맞춘 상자에서 넘치지 않습니다.
+fn up_to_layout_units(px: f32) -> f32 {
+    // 글자의 너비를 더하면서 생긴 오차로는 올리지 않는다.
+    const SLACK: f32 = 1.0 / 64.0;
+    let units = px * 64.0;
+    if units.is_finite() {
+        (units - SLACK).ceil() / 64.0
+    } else {
+        px
+    }
+}
+
+/// 화면의 픽셀로 잰 글자 크기입니다. Chrome처럼 1/64픽셀 단위로 반올림합니다.
+fn font_size_in_pixels(css_px: f32, scale: f32) -> f32 {
+    let px = css_px * scale;
+    let units = px * 64.0;
+    if units.is_finite() {
+        units.round() / 64.0
+    } else {
+        px
+    }
+}
+
+/// 길이를 바꾸지 않고 그대로 조판해도 되는지 여부입니다.
+fn is_in_pixels(input: &ParagraphInput, scale: f32) -> bool {
+    let runs = input
+        .inline_run_styles
+        .values()
+        .map(|style| style.font_size);
+    let mut sizes = std::iter::once(input.style.font_size).chain(runs);
+    scale == 1.0
+        && input.inline_styles.is_empty()
+        && sizes.all(|size| font_size_in_pixels(size, 1.0) == size)
+}
+
 fn scaled_input(input: &ParagraphInput, scale: f32) -> ParagraphInput {
     let mut input = input.clone();
     let style = &mut input.style;
-    style.font_size *= scale;
+    style.font_size = font_size_in_pixels(style.font_size, scale);
     style.line_height *= scale;
     style.letter_spacing *= scale;
     style.word_spacing *= scale;
     style.text_indent *= scale;
     // 탭의 간격은 배율이 1인 고정 장면에서만 쓴다.
     for style in input.inline_run_styles.values_mut() {
-        style.font_size *= scale;
+        style.font_size = font_size_in_pixels(style.font_size, scale);
         style.line_height *= scale;
         style.letter_spacing *= scale;
         style.word_spacing *= scale;

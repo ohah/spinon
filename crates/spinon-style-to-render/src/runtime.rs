@@ -1,8 +1,8 @@
 use spinon_core::{HostDocumentSnapshot, HostNodeHandle, NodeId};
 use spinon_layout::{LayoutFrame, LayoutSourceRevision};
 use spinon_render::{
-    CssAxisClip, CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimePaint, RuntimeRenderBox,
-    RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeSrgbColor,
+    CssAxisClip, CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeNativeButton, RuntimePaint,
+    RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeSrgbColor,
 };
 use spinon_style::{
     ComputedBackgroundPaint, ComputedElementStyle, ComputedStyleProfile, ComputedStyleSnapshot,
@@ -226,7 +226,13 @@ pub fn build_runtime_render_snapshot(
         if let Some(border) = border::for_box(styles.profile, style)? {
             render_box = render_box.with_border(border);
         }
-        render_box = render_box.with_corner_radii(border::corner_radii(style, frame_css_px)?);
+        let button = style.native_button.map(|button| RuntimeNativeButton {
+            is_dark: button.is_dark,
+            is_disabled: button.is_disabled,
+        });
+        render_box = render_box
+            .with_corner_radii(border::corner_radii(style, frame_css_px)?)
+            .with_native_button(button);
         let first = list_index(shadows.len())?;
         shadows.extend(border::box_shadows(style)?);
         boxes.push(render_box.with_shadows(first..list_index(shadows.len())?));

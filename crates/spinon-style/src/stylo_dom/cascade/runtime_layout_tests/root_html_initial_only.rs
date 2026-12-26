@@ -70,6 +70,9 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         "top: 4px; inset: 0",
         // Stylo가 막아 둔 속성도 초기값이면 받는다.
         "text-overflow: ellipsis",
+        "appearance: auto",
+        "appearance: button",
+        "-webkit-appearance: none",
         "appearance: none; zoom: 1; contain: none; scroll-behavior: auto",
         "mask: none; mask-size: cover; backdrop-filter: none",
         "background-clip: content-box; background-attachment: fixed",
@@ -98,7 +101,6 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         ("transition: opacity 0s 1s", "transition-delay", "1s"),
         ("animation: spin 1s", "animation-name", "spin"),
         ("outline: 1px auto", "outline-style", "auto"),
-        ("appearance: button", "appearance", "button"),
         ("backdrop-filter: blur(2px)", "backdrop-filter", "blur(2px)"),
         ("contain: paint", "contain", "paint"),
         ("counter-increment: item", "counter-increment", "item 1"),

@@ -180,6 +180,7 @@ fn is_supported_inline_element(local_name: &str) -> bool {
             | "strong"
             | "b"
             | "br"
+            | "button"
             | "em"
             | "i"
             | "abbr"

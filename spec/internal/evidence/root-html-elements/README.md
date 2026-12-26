@@ -31,7 +31,7 @@
 2. `cargo test --locked -p spinon-runtime --lib -- flex_tests::root_elements`로 [호스트 비교](../../../../crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render/flex_tests/root_elements.rs)를, `cargo test --locked -p spinon-text-layout --lib -- styled_runs`로 [함께 조판한 글자의 구분](../../../../crates/spinon-text-layout/src/tests/styled_runs.rs)을 검사한다. 규칙 열아홉 가지를 하나씩 틀리게 바꾸면 모두 하나 이상의 검사가 실패한다.
 3. `node --test tools/css-reference/root-html-elements.test.mjs`로 [모바일 화면과 제출 기록](../../../../tools/css-reference/root-html-elements.test.mjs)을 검사한다. 이전 화면 재사용, 다른 문서의 화면, 좌표 원점 변경, 리비전 불일치, 바뀌거나 지워진 조건을 별도 사본에 주입해 검사가 실패하는지 확인했다.
 
-좌표의 허용 오차는 0.1 CSS px다. 글자 크기를 유효 숫자 10비트로 줄이면 값이 달라지는 조건에서는 기준값의 0.1%를 더 허용한다. Stylo가 19.2px를 19.1875px로 바꾸기 때문이다. h4~h6는 여백의 소수 오차가 겹친 깊이만큼 쌓여서 무작위 문서에 넣지 않고 조합 표에서만 비교했다.
+좌표의 허용 오차는 0.1 CSS px다. 처음에는 Stylo가 19.2px를 19.1875px로 줄이는 조건에서 기준값의 0.1%를 더 허용했다. [C28.1](../root-html-buttons/README.md)에서 적힌 크기를 되찾게 고친 뒤로는 허용하지 않는다. h4~h6는 여백의 소수 오차가 겹친 깊이만큼 쌓여서 무작위 문서에 넣지 않고 조합 표에서만 비교했다.
 
 ## 남은 차이
 

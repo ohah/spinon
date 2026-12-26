@@ -807,6 +807,7 @@ R05 Android 수집 supervisor와 direct-touch join 분석기를 추가했다. �
 - [ ] **C26 표·float·다단** — table formatting, caption/cell sizing, float·clear, multicolumn·column balancing을 추가하고 앱 UI 결과를 비교한다. 상위: S02, X16.
 - [ ] **C27 고급 Grid·containment·스크롤 연동** — subgrid·masonry 등 기준 Chromium에 포함된 Grid 동작, containment·content-visibility·scroll-linked animation과 anchor positioning을 분류·구현한다. 상위: S02, X09, X16.
 - [ ] **C28 SVG·폼 컨트롤 CSS** — SVG presentation/style, appearance·accent color·placeholder·selection·focus ring 등 HTML/SVG 요소의 UA style과 상태를 구현한다. 상위: R01, U06, U08, X16.
+  - [ ] **C28.1 버튼의 기본 모양** — 꾸미지 않은 `button`을 Chrome의 단추로 그리고, 배경이나 테두리를 정한 버튼은 정한 대로 그린다. 못 쓰는 버튼과 어두운 화면의 모양, `:disabled`와 `:enabled`를 포함한다. 문서 150가지의 픽셀과 점 47,284개의 입력, 스크롤 범위가 Chrome 159와 같다. Android 에뮬레이터에서 확인했고 iOS는 앱 빌드까지만 확인했다. 누르거나 포커스가 있을 때의 모양과 다른 폼 컨트롤은 남아 있다. [계획](../plan/c28-1-root-html-buttons.md) · [계약 0081](internal/0081-c04-12-root-html-default-runtime.md#버튼의-기본-모양) · [화면과 검사](internal/evidence/root-html-buttons/README.md)
 - [ ] **C29 CSSOM과 런타임 변경** — `Element.style`·`CSSStyleDeclaration`의 읽기/쓰기, CSSStyleSheet 조회·생명주기·규칙 변경, `getComputedStyle()`·박스 조회·관찰자와 각 API의 캐시·동기화 시점을 DOM façade에 연결한다. `id`·`class` 등 DOM 속성 변경과 내부/framework inline style 입력은 C03~C05에서 단계적으로 연결할 수 있지만, 전체 CSSOM 지원을 뜻하지 않는다. 상위: R03, S03, U02, X06.
 
 ### P4 · 100% 기준 적합성 종료

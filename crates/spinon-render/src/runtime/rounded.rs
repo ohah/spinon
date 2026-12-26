@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use super::border::{Side, Stripe};
+use super::border::{SAMPLES, Side, Stripe};
 use super::dashes::{Dashes, Track};
 use super::{
     CssRect, RuntimeBorder, RuntimeBorderStyle, RuntimePixelRect, RuntimeRenderError,
@@ -375,6 +375,28 @@ struct Run {
     color: RuntimeSrgbColor,
 }
 
+/// 한 줄의 왼쪽 끝과 오른쪽 끝에 있는 픽셀에서 네 점이 속한 변의 수입니다.
+struct SampledCorners {
+    /// 왼쪽 모서리가 끝나는 열
+    left: i32,
+    /// 오른쪽 모서리가 시작하는 열
+    right: i32,
+    counts: Vec<[u8; 4]>,
+}
+
+impl SampledCorners {
+    fn at(&self, column: i32) -> Option<[u8; 4]> {
+        let index = if column < self.left {
+            column
+        } else if column >= self.right {
+            column - self.right + self.left
+        } else {
+            return None;
+        };
+        self.counts.get(usize::try_from(index).ok()?).copied()
+    }
+}
+
 /// 원점에 놓은 둥근 상자의 모양과 색입니다. 단위는 기기의 픽셀입니다.
 struct Shape {
     size: [i32; 2],
@@ -435,7 +457,8 @@ impl Shape {
             _ => None,
         };
         let first = visible.next().and_then(|(bands, _)| plain(bands));
-        let is_uniform = first.is_some() && visible.all(|(bands, _)| plain(bands) == first);
+        let is_uniform =
+            widths == [0; 4] || first.is_some() && visible.all(|(bands, _)| plain(bands) == first);
         // Chrome처럼 안쪽 모서리까지 둥근 변만 곡선을 따라 점선을 긋는다.
         let is_bent = [[0, 1], [1, 2], [2, 3], [3, 0]].map(|corners| {
             corners.iter().any(|&corner| {
@@ -526,7 +549,11 @@ impl Shape {
             side => distances[index] / f64::from(side),
         });
         let nearest = |sides: &[usize]| {
-            let less = |a: usize, b: usize| if depths[b] < depths[a] { b } else { a };
+            // 대각선 위에 놓인 점은 대각선의 오른쪽에 있는 변의 것이다.
+            let less = |a: usize, b: usize| {
+                let is_nearer = depths[b] < depths[a] || depths[b] == depths[a] && [a, b] == [0, 1];
+                if is_nearer { b } else { a }
+            };
             sides.iter().copied().reduce(less).unwrap_or(0)
         };
         let side = nearest(&[0, 1, 2, 3]);
@@ -543,6 +570,60 @@ impl Shape {
             }
         }
         side
+    }
+
+    /// `row`번째 줄에서 두 변이 만날 수 있는 픽셀마다 Chrome처럼 네 점을 찍어 어느 변의 것인지 셉니다.
+    fn sample_corners(&self, row: i32) -> SampledCorners {
+        let [_, right, _, left] = self.widths;
+        let [top_left, top_right, bottom_right, bottom_left] = self.levels[0].radii;
+        let columns =
+            |a: [f64; 2], b: [f64; 2], side: i32| (a[0].max(b[0]).ceil() as i32).max(side);
+        let width = self.size[0];
+        let left = columns(top_left, bottom_left, left).min(width);
+        let right = (width - columns(top_right, bottom_right, right)).max(left);
+        let pixels = (0..left).chain(right..width);
+        SampledCorners {
+            left,
+            right,
+            counts: pixels.map(|column| self.sample([column, row])).collect(),
+        }
+    }
+
+    /// 픽셀에 찍은 네 점이 속한 변을 셉니다.
+    fn sample(&self, pixel: [i32; 2]) -> [u8; 4] {
+        let [column, row] = pixel.map(f64::from);
+        let mut counts = [0; 4];
+        for [x, y] in SAMPLES {
+            counts[self.side_at([column + x, row + y])] += 1;
+        }
+        counts
+    }
+
+    /// 픽셀에서 테두리가 칠하는 색입니다. 두 변이 만나는 픽셀은 네 점의 비율로 섞습니다.
+    fn sampled_border(
+        &self,
+        counts: [u8; 4],
+        is_inside: impl Fn(Depth) -> bool,
+    ) -> Option<RuntimeSrgbColor> {
+        let mut sum = [0.0; 4];
+        for (count, bands) in counts.into_iter().zip(&self.bands) {
+            let mut bands = bands.iter().flatten();
+            let Some(band) = bands.find(|band| is_inside(band.from) && !is_inside(band.to)) else {
+                continue;
+            };
+            let color = band.color;
+            let alpha = f64::from(color.alpha()) * f64::from(count) / SAMPLES.len() as f64;
+            let channels = [color.red(), color.green(), color.blue(), 1.0];
+            for (sum, channel) in sum.iter_mut().zip(channels) {
+                *sum += f64::from(channel) * alpha;
+            }
+        }
+        let [red, green, blue, alpha] = sum;
+        if alpha <= 0.0 {
+            return None;
+        }
+        let [red, green, blue] = [red, green, blue].map(|sum| (sum / alpha).min(1.0) as f32);
+        RuntimeSrgbColor::new(red, green, blue, alpha.min(1.0) as f32).ok()
     }
 
     /// 높이가 `y`인 가로선에서 변이 바뀔 수 있는 자리를 더합니다.
@@ -605,6 +686,8 @@ impl Shape {
                 .flatten()
                 .all(|dashes| dashes.is_level(f64::from(rows[0])));
         let lines = if is_level { 1 } else { lines };
+        let corners =
+            (!self.is_uniform && !self.has_dashes()).then(|| self.sample_corners(rows[0]));
         for line in 0..lines {
             let y = f64::from(rows[0]) + (line as f64 + 0.5) / lines as f64 * height;
             let spans = self.levels.map(|level| level.span(y));
@@ -613,8 +696,11 @@ impl Shape {
             };
             at.clear();
             at.extend(spans.iter().flatten().flatten());
-            if !self.is_uniform {
+            if self.has_dashes() {
                 self.add_side_boundaries(y, &mut at);
+            } else if let Some(corners) = &corners {
+                let (left, right) = (0..=corners.left, corners.right..=self.size[0]);
+                at.extend(left.chain(right).map(f64::from));
             }
             for dashes in dashes.iter().flatten() {
                 dashes.add_boundaries(y, &mut at);
@@ -624,7 +710,8 @@ impl Shape {
             for pair in at.windows(2) {
                 let [from, to] = [pair[0], pair[1]];
                 if from < to {
-                    let color = self.color_at([(from + to) / 2.0, y], &spans, &dashes);
+                    let color =
+                        self.color_at([(from + to) / 2.0, y], &spans, &dashes, corners.as_ref());
                     cover.add([from, to], if self.shows_gaps { gap(color) } else { color });
                 }
             }
@@ -638,6 +725,7 @@ impl Shape {
         point: [f64; 2],
         spans: &[Option<[f64; 2]>; 5],
         dashes: &[Option<Dashes>; 4],
+        corners: Option<&SampledCorners>,
     ) -> Option<RuntimeSrgbColor> {
         let is_inside = |depth: Depth| {
             let span = spans[depth as usize];
@@ -645,6 +733,14 @@ impl Shape {
         };
         if is_inside(Depth::Inner) {
             return self.background;
+        }
+        if let Some(corners) = corners {
+            let column = point[0].floor() as i32;
+            let counts = corners.at(column);
+            // 모서리에서 떨어진 곳에는 한 변만 있다.
+            let counts = counts.unwrap_or_else(|| self.sample([column, point[1].floor() as i32]));
+            let border = self.sampled_border(counts, is_inside);
+            return blend_over(border, self.background);
         }
         let side = match self.is_uniform {
             true => self.widths.iter().position(|width| *width > 0).unwrap_or(0),
@@ -662,10 +758,17 @@ impl Shape {
                 .filter(|_| dashes[self.dash_index[side]].is_none());
             band.map(|band| band.color)
         });
-        match (border, self.background) {
-            (Some(color), Some(background)) => Some(over(color, background)),
-            (color, background) => color.or(background),
-        }
+        blend_over(border, self.background)
+    }
+}
+
+fn blend_over(
+    color: Option<RuntimeSrgbColor>,
+    background: Option<RuntimeSrgbColor>,
+) -> Option<RuntimeSrgbColor> {
+    match (color, background) {
+        (Some(color), Some(background)) => Some(over(color, background)),
+        (color, background) => color.or(background),
     }
 }
 

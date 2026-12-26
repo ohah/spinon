@@ -10,13 +10,15 @@ use style::{
     shared_lock::{Locked, StylesheetGuards},
 };
 
+use super::reverted::Reverted;
+
 #[path = "source_border/numeric.rs"]
 mod numeric;
 #[path = "source_border/values.rs"]
 mod values;
 
-pub(super) use numeric::CssLengthContext;
-pub(super) use values::computed_border_width_values;
+pub(super) use numeric::{CssLengthContext, evaluate_length};
+pub(super) use values::{computed_border_width_values, parse_resolved};
 
 type BorderWidthSources = BTreeMap<&'static str, BorderWidthSource>;
 
@@ -38,6 +40,7 @@ pub(super) fn winning_border_width_sources(
 ) -> BorderWidthSources {
     let mut seen = BTreeSet::<&'static str>::new();
     let mut output = BTreeMap::new();
+    let mut reverted = Reverted::default();
 
     for node in rules.self_and_ancestors() {
         let Some(source) = node.style_source() else {
@@ -54,10 +57,10 @@ pub(super) fn winning_border_width_sources(
             if node.cascade_level().is_important() != importance.important() {
                 continue;
             }
-            let Some(property) = border_width_property(declaration, writing_mode) else {
+            let Some((id, property)) = border_width_longhand(declaration, writing_mode) else {
                 continue;
             };
-            if !seen.insert(property) {
+            if reverted.drops(id, declaration, node) || !seen.insert(property) {
                 continue;
             }
 
@@ -91,20 +94,30 @@ pub(super) fn winning_border_width_sources(
     output
 }
 
-/// 선언이 정하는 테두리나 아우트라인 너비의 물리 속성 이름입니다. 논리 속성은 글의 방향에 따라 바뀝니다.
+/// 선언이 정하는 테두리나 아우트라인 너비의 물리 속성 이름입니다.
 fn border_width_property(
     declaration: &PropertyDeclaration,
     writing_mode: WritingMode,
 ) -> Option<&'static str> {
+    border_width_longhand(declaration, writing_mode).map(|(_, name)| name)
+}
+
+/// 선언이 정하는 테두리나 아우트라인 너비의 물리 속성과 이름입니다. 논리 속성은 글의 방향에 따라 바뀝니다.
+fn border_width_longhand(
+    declaration: &PropertyDeclaration,
+    writing_mode: WritingMode,
+) -> Option<(LonghandId, &'static str)> {
     let PropertyDeclarationId::Longhand(id) = declaration.id() else {
         return None;
     };
-    match id.to_physical(writing_mode) {
-        LonghandId::BorderTopWidth => Some("border-top-width"),
-        LonghandId::BorderRightWidth => Some("border-right-width"),
-        LonghandId::BorderBottomWidth => Some("border-bottom-width"),
-        LonghandId::BorderLeftWidth => Some("border-left-width"),
-        LonghandId::OutlineWidth => Some("outline-width"),
-        _ => None,
-    }
+    let id = id.to_physical(writing_mode);
+    let name = match id {
+        LonghandId::BorderTopWidth => "border-top-width",
+        LonghandId::BorderRightWidth => "border-right-width",
+        LonghandId::BorderBottomWidth => "border-bottom-width",
+        LonghandId::BorderLeftWidth => "border-left-width",
+        LonghandId::OutlineWidth => "outline-width",
+        _ => return None,
+    };
+    Some((id, name))
 }

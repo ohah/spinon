@@ -12,6 +12,8 @@ mod border_shapes;
 mod box_baselines;
 #[path = "flex_tests/button_alignment.rs"]
 mod button_alignment;
+#[path = "flex_tests/buttons.rs"]
+mod buttons;
 #[path = "flex_tests/color_schemes.rs"]
 mod color_schemes;
 #[path = "flex_tests/colors.rs"]

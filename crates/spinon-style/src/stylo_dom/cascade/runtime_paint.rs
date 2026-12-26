@@ -630,11 +630,13 @@ pub fn compute_runtime_root_html_text_paint_cascade_with_stylesheets(
         CssPageColorSchemes::LightAndDark => "light dark",
     };
     let page_rule = format!(":root {{ color-scheme: {schemes}; color: light-dark(#000, #fff); }}");
+    // 이 화면에서만 읽을 수 있는 속성이다.
+    let button_rule = "button { appearance: auto; }";
     let user_agent_stylesheets = [StylesheetSource {
         id: "ua:root-html-text-paint-v0".to_owned(),
         base_url: "https://spinon.invalid/ua/root-html-text-paint-v0.css".to_owned(),
         origin: CssOrigin::UserAgent,
-        css: format!("{ROOT_HTML_BLOCK_PAINT_UA_STYLESHEET}\n{page_rule}"),
+        css: format!("{ROOT_HTML_BLOCK_PAINT_UA_STYLESHEET}\n{page_rule}\n{button_rule}"),
     }];
     super::compute_cascade_with_additional_user_agent_stylesheets(
         view,

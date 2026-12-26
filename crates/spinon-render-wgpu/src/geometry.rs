@@ -309,7 +309,12 @@ pub(crate) fn build_colored_geometry(
         // 화면 밖의 상자는 테두리와 둥근 모서리를 나누지 않는다.
         let is_visible = !is_empty(intersection(outer, clip));
         let mut border_rects = Vec::new();
-        if is_visible && !radii.is_zero() && render_box.has_backgrounds() {
+        if let Some(button) = render_box.native_button() {
+            let rects = is_visible.then(|| button.pixel_rects(outer, scale));
+            for rect in rects.into_iter().flatten() {
+                append(&mut geometry.vertices, rect.edges, rect.color);
+            }
+        } else if is_visible && !radii.is_zero() && render_box.has_backgrounds() {
             // 배경색은 그러데이션과 함께 합쳐서 칠한다.
             border_rects = rounded_pixel_rects(None, border, radii, outer, scale);
         } else if is_visible && !radii.is_zero() {

@@ -169,7 +169,7 @@ impl RuntimeBorder {
     ///
     /// `outer`는 픽셀에 맞춘 테두리 상자의 왼쪽, 위, 오른쪽, 아래 끝이고 `scale`은 CSS 1px이
     /// 차지하는 가로와 세로 픽셀 수입니다. 맞닿은 두 변은 바깥 모서리와 안쪽 모서리를 잇는
-    /// 대각선에서 나눕니다. 대각선이 지나는 픽셀은 두 변이 덮는 넓이만큼 색을 섞습니다.
+    /// 대각선에서 나눕니다. 대각선이 지나는 픽셀은 Chrome처럼 네 점을 찍어 색을 섞습니다.
     pub fn pixel_rects(self, outer: [i32; 4], scale: [f64; 2]) -> Vec<RuntimePixelRect> {
         let mut rects = Vec::new();
         let [left, top, right, bottom] = outer;
@@ -199,6 +199,7 @@ impl RuntimeBorder {
                 let corner = Corner {
                     horizontal,
                     vertical,
+                    flips: [flips_x, flips_y],
                 };
                 if corner.is_continuous() {
                     continue;
@@ -328,10 +329,20 @@ impl Side {
     }
 }
 
+/// Chrome이 맞닿은 두 변을 나눌 때 픽셀마다 찍는 점입니다. GPU가 정한 표준 위치입니다.
+pub(super) const SAMPLES: [[f64; 2]; 4] = [
+    [0.375, 0.125],
+    [0.875, 0.375],
+    [0.125, 0.625],
+    [0.625, 0.875],
+];
+
 /// 가로 변과 세로 변이 만나는 모서리입니다. 좌표는 바깥 모서리에서 안쪽으로 잽니다.
 struct Corner<'a> {
     horizontal: &'a Side,
     vertical: &'a Side,
+    /// 오른쪽과 아래쪽 모서리인지 여부
+    flips: [bool; 2],
 }
 
 impl Corner<'_> {
@@ -343,6 +354,23 @@ impl Corner<'_> {
                 .horizontal
                 .fill()
                 .is_some_and(|fill| self.vertical.fill() == Some(fill))
+    }
+
+    /// 픽셀에 찍은 네 점 가운데 대각선을 기준으로 가로 변 쪽에 있는 비율입니다.
+    fn horizontal_share(&self, pixel: [i32; 2]) -> f64 {
+        let widths = [self.vertical.width, self.horizontal.width].map(f64::from);
+        let is_horizontal = |sample: &&[f64; 2]| {
+            let [across, down] = [0, 1].map(|axis| {
+                let inside = match self.flips[axis] {
+                    true => 1.0 - sample[axis],
+                    false => sample[axis],
+                };
+                (f64::from(pixel[axis]) + inside) / widths[axis]
+            });
+            // 대각선 위에 놓인 점은 대각선의 오른쪽에 있는 변의 것이다.
+            down < across || down == across && !self.flips[0]
+        };
+        SAMPLES.iter().filter(is_horizontal).count() as f64 / SAMPLES.len() as f64
     }
 
     fn add_to(&self, rects: &mut Vec<RuntimePixelRect>, place: impl Fn([i32; 4]) -> [i32; 4]) {
@@ -358,7 +386,7 @@ impl Corner<'_> {
                 add(rects, place(edges), stripe.color);
             }
             for column in from..to {
-                let share = horizontal_share([column, depth], [width, height]);
+                let share = self.horizontal_share([column, depth]);
                 if let Some(color) = mixed(row_color, self.vertical.color_at(column), share) {
                     add(rects, place([column, depth, column + 1, depth + 1]), color);
                 }
@@ -368,23 +396,6 @@ impl Corner<'_> {
             }
         }
     }
-}
-
-/// 픽셀에서 대각선을 기준으로 가로 변 쪽에 있는 넓이입니다.
-fn horizontal_share([column, row]: [i32; 2], [width, height]: [i32; 2]) -> f64 {
-    let slope = f64::from(height) / f64::from(width);
-    // 0과 1 사이로 자른 직선을 적분한 값
-    let integral = |x: i32| {
-        let value = f64::from(x) * slope - f64::from(row);
-        if value <= 0.0 {
-            0.0
-        } else if value < 1.0 {
-            value * value / 2.0
-        } else {
-            value - 0.5
-        }
-    };
-    ((integral(column + 1) - integral(column)) / slope).clamp(0.0, 1.0)
 }
 
 /// 두 색을 넓이의 비율로 섞습니다. 투명한 쪽은 뒤에 있는 색을 그대로 비춥니다.

@@ -155,9 +155,9 @@ pub use snapshot::{
     ComputedCssPosition, ComputedCssSpacingValue, ComputedCssTouchAction, ComputedCssVerticalAlign,
     ComputedCssVisibility, ComputedCssZIndex, ComputedElementStyle, ComputedGeneratedBox,
     ComputedLayoutAspectRatio, ComputedLayoutBorder, ComputedLayoutDimensions,
-    ComputedLayoutInsets, ComputedLayoutSpacing, ComputedStyleProfile, ComputedStyleSnapshot,
-    CssColorScheme, CssMediaEnvironment, CssPointerCapabilities, CssPrimaryPointer, CssViewport,
-    FixedContainingBlockEffect,
+    ComputedLayoutInsets, ComputedLayoutSpacing, ComputedNativeButton, ComputedStyleProfile,
+    ComputedStyleSnapshot, CssColorScheme, CssMediaEnvironment, CssPointerCapabilities,
+    CssPrimaryPointer, CssViewport, FixedContainingBlockEffect,
 };
 pub use ua_baseline::compute_supported_elements_ua_cascade;
 

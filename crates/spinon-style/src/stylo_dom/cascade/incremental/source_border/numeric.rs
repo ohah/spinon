@@ -6,12 +6,25 @@ pub(in crate::stylo_dom::cascade::incremental) struct CssLengthContext {
     pub root_font_size_css_px: f64,
     pub viewport_width_css_px: f64,
     pub viewport_height_css_px: f64,
+    /// 백분율의 기준입니다. 없으면 백분율을 받지 않습니다.
+    pub percentage_basis_css_px: Option<f64>,
 }
 
 #[derive(Clone, Copy)]
 pub(super) enum CssNumeric {
     Number(f64),
     Length(f64),
+}
+
+/// 길이로 계산되는 식의 값입니다. 읽지 못하는 단위가 있거나 식이 너무 길면 `None`입니다.
+pub(in crate::stylo_dom::cascade::incremental) fn evaluate_length(
+    value: &NumericValue,
+    context: CssLengthContext,
+) -> Option<f64> {
+    match evaluate_css_length(value, context, 0, &mut 256)? {
+        CssNumeric::Length(px) => Some(px),
+        CssNumeric::Number(_) => None,
+    }
 }
 
 pub(super) fn evaluate_css_length(
@@ -36,6 +49,10 @@ pub(super) fn evaluate_css_length(
                 "q" => Some(CssNumeric::Length(value * (96.0 / 101.6))),
                 "pt" => Some(CssNumeric::Length(value * (96.0 / 72.0))),
                 "pc" => Some(CssNumeric::Length(value * 16.0)),
+                "percent" => {
+                    let basis = context.percentage_basis_css_px;
+                    basis.map(|basis| CssNumeric::Length(value * basis / 100.0))
+                }
                 "em" => Some(CssNumeric::Length(value * context.font_size_css_px)),
                 "rem" => Some(CssNumeric::Length(value * context.root_font_size_css_px)),
                 "vw" | "lvw" | "svw" | "dvw" | "vi" | "lvi" | "svi" | "dvi" => Some(

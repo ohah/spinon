@@ -570,6 +570,13 @@ pub struct ComputedGeneratedBox {
     pub item: Option<ComputedElementStyle>,
 }
 
+/// 작성자가 배경과 테두리, 둥근 모서리를 정하지 않아 운영체제의 단추처럼 그리는 `button`입니다.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ComputedNativeButton {
+    pub is_dark: bool,
+    pub is_disabled: bool,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ComputedElementStyle {
     pub node_id: NodeId,
@@ -635,6 +642,8 @@ pub struct ComputedElementStyle {
     pub layout_border_paint: Option<ComputedBorderPaint>,
     /// 기본 HTML에서 하나라도 둥근 모서리가 있는 요소에만 설정하는 `border-radius` 값입니다.
     pub corner_radii: Option<crate::ComputedCornerRadii>,
+    /// 기본 HTML에서 꾸미지 않은 `button`에만 설정합니다. 배치에는 `layout_border`를 쓰고 그릴 때만 모양을 바꿉니다.
+    pub native_button: Option<ComputedNativeButton>,
     /// 기본 HTML의 목록 항목에만 설정하는 표시입니다. 이때 `display`의 계산값은 `block`으로 둡니다.
     pub list_item: Option<crate::ComputedListItem>,
     /// 기본 HTML에서만 설정하는 배경의 그러데이션과, 배경색을 칠하는 자리입니다.

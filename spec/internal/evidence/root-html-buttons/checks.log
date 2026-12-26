@@ -1,0 +1,96 @@
+C28.1 · 버튼의 기본 모양
+기준 커밋 d851d5f9e
+
+도구 및 테스트 결과
+cargo fmt --all -- --check
+변경 없음
+cargo clippy --locked --workspace --all-targets -- -D warnings
+종료 코드 0
+cargo test --locked -p spinon-style-to-layout -p spinon-layout -p spinon-style-to-render
+spinon-layout · 452 passed; 0 failed; 1 ignored
+spinon-style-to-layout · 348 passed; 0 failed; 0 ignored
+spinon-style-to-render · 124 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-layout --features c11-4-grid-track-sizing-fixture-test
+504 passed; 0 failed; 1 ignored
+cargo test --locked -p spinon-runtime (통합 검사)
+3 passed; 0 failed; 0 ignored
+16 passed; 0 failed; 0 ignored
+cargo test --locked -p spinon-ffi --features (검사 전용 기능 15개)
+263 passed; 0 failed; 3 ignored
+cargo test --locked -p spinon-render -p spinon-render-wgpu -p spinon-ffi -p spinon-style -p spinon-core -p spinon-image -p spinon-text-layout
+모든 묶음이 통과했다. 통과한 검사는 41, 20, 27, 147, 73, 3, 2, 3, 4, 328, 132개다.
+cargo test --locked -p spinon-runtime --lib --features (검사 전용 기능 10개)
+891 passed; 9 failed; 2 ignored
+6개는 기준 커밋에서도 같은 이름으로 실패한다. C04.12 2개, C11.4 4개다. 나머지 셋 가운데 둘은 고쳤다. 검사 전용 화면이 UA 스타일시트의 appearance를 읽지 못해서 이 규칙을 기본 HTML 화면에만 넣었고, 바깥의 글자 크기를 이어받는다고 보던 버튼 검사에는 font:inherit를 적었다. 다른 하나는 다른 빌드와 겹쳐 20초를 넘긴 시간 검사다.
+고친 뒤 이름에 matrix가 있는 39개를 빼고 다시 실행했다.
+855 passed; 7 failed; 2 ignored
+6개는 위와 같고, 하나는 앱 빌드와 겹쳐 시간을 넘긴 검사다. 이름에 in_time이 있는 검사 7개만 다시 돌리면 모두 통과한다.
+node --test tools/css-reference/*.test.mjs
+ℹ tests 1042
+ℹ pass 1037
+ℹ fail 5
+실패 5개는 기준 커밋에도 있던 것으로 이번 변경과 관계없다.
+Android·iOS 화면 경계, C11.3.2 진입 경로, C11.4 capitalize, C13.3 탭 경로, iOS 탭과 끌기 준비
+
+Chrome과 비교
+문서 150가지의 픽셀 · 배율 1과 2.625에서 모두 같음
+입력을 받는 요소 · 점 47,284개가 모두 같음
+스크롤 범위 · 150가지가 모두 같음
+:disabled와 :enabled에 맞는 요소 · 46개가 모두 같음
+글자 크기 11가지의 너비와 줄 높이 · 배율 2.625에서 모두 같음
+기준에 없는 무작위 문서 356가지 · 배율 1에서 모두 같음. 배율 2.625에서 349가지가 같음. 여섯 가지는 Chrome이 네 점으로 칠한 단추 모서리의 픽셀만, 한 가지는 밑줄이 끊기는 자리의 한 픽셀만 다름
+요소의 조합 2,102개 · 글자 크기에 걸어 둔 허용 오차 없이 모두 같음
+색이 다른 실선이 만나는 대각선 · 상자 557개에서 모두 같음
+Android 화면 두 장 · 글자를 뺀 92만 픽셀. 둥근 모서리의 곡선 위에서 섞인 픽셀 350개 이하를 뺀 모든 픽셀이 채널 차이 3 이하
+앱 묶음 · 기본 앱의 APK와 iOS 앱에 검사용 HTML과 기준이 들어 있지 않음
+iOS 시뮬레이터용 앱 · 빌드 성공. 화면은 확인하지 못함
+
+반대 실험 · 규칙을 하나씩 틀리게 바꿨을 때 실패한 검사와 달라진 조건의 수
+안쪽 여백을 다르게 줌 · default_buttons_have_the_metrics_of_chrome, 배율 1의 픽셀, 배율 2.625의 픽셀, 입력, 144가지가 다름, 144가지가 다름, 1046곳이 다름
+어두운 화면의 면을 밝게 둠 · default_buttons_have_the_metrics_of_chrome, the_order_screen_locks_and_decorates_buttons, 배율 1의 픽셀, 배율 2.625의 픽셀, 40가지가 다름, 40가지가 다름
+바깥의 글자 크기를 이어받음 · default_buttons_have_the_metrics_of_chrome, font_sizes_are_not_rounded, the_order_screen_locks_and_decorates_buttons, 배율 1의 픽셀, 배율 2.625의 픽셀, 입력, 146가지가 다름, 146가지가 다름, 9036곳이 다름
+못 쓰는 버튼의 글자를 흐리게 하지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀, 106가지가 다름, 106가지가 다름
+background-repeat도 꾸민 것으로 봄 · only_boxes_drawn_by_the_author_lose_the_native_look, 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 1가지가 다름
+논리 속성을 무시 · only_boxes_drawn_by_the_author_lose_the_native_look, 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 1가지가 다름
+appearance:none을 무시 · only_boxes_drawn_by_the_author_lose_the_native_look, the_order_screen_locks_and_decorates_buttons, 배율 1의 픽셀, 입력, 배율 2.625의 픽셀, 13가지가 다름, 48곳이 다름, 13가지가 다름
+되돌린 선언도 꾸민 것으로 봄 · reverted_rules_do_not_count_as_decoration, only_boxes_drawn_by_the_author_lose_the_native_look, 배율 1의 픽셀, 배율 2.625의 픽셀, 3가지가 다름, 3가지가 다름
+인라인 버튼을 상자로 바꾸지 않음 · 배율 1의 픽셀, 배율 2.625의 픽셀, 입력
+어두운 화면을 구분하지 않음 · default_buttons_have_the_metrics_of_chrome, the_order_screen_locks_and_decorates_buttons, 배율 1의 픽셀, 배율 2.625의 픽셀, 19가지가 다름, 19가지가 다름
+제목 안의 버튼도 잠금 · disabled_controls_follow_their_fieldset_and_select
+목록의 잠금을 항목에 잇지 않음 · disabled_controls_follow_their_fieldset_and_select
+둘째 legend도 제목으로 봄 · disabled_controls_follow_their_fieldset_and_select
+:enabled가 다른 요소에도 맞음 · disabled_controls_follow_their_fieldset_and_select
+되돌리기가 앞선 규칙을 지우지 않음 · font_sizes_are_not_rounded, reverted_rules_do_not_count_as_decoration
+되돌린 테두리 너비를 찾지 않음 · 배율 2.625의 픽셀, 2가지가 다름
+글자 크기를 되돌리지 않음 · font_sizes_are_not_rounded, default_buttons_have_the_metrics_of_chrome, 배율 2.625의 픽셀, 81가지가 다름
+em으로 적은 길이는 되돌리지 않음 · font_sizes_are_not_rounded, 배율 2.625의 픽셀, 7가지가 다름
+고정폭 글꼴의 기준을 바꾸지 않음 · font_sizes_are_not_rounded
+이름으로 정한 크기를 잊음 · font_sizes_are_not_rounded, element_defaults_match_boxes_and_text_positions, 86건
+변수로 정한 크기를 읽지 않음 · font_sizes_are_not_rounded
+화면 픽셀로 바꾼 글자 크기를 반올림하지 않음 · font_sizes_are_rounded_on_device_pixels
+줄 높이에 반올림한 글자 크기를 쓰지 않음 · 배율 2.625의 픽셀, 2가지가 다름
+상자가 섞인 글의 너비도 올림 · boxes_and_text_share_lines_like_chrome, 1가지가 다름
+글의 너비를 버림 · 배율 2.625의 픽셀, 76가지가 다름
+선의 너비를 반올림 · 배율 2.625의 픽셀, 114가지가 다름
+반지름을 내림하지 않음 · 배율 2.625의 픽셀, 87가지가 다름
+작은 버튼에도 선을 그림 · 배율 1의 픽셀, 2가지가 다름
+못 쓰는 버튼의 아래 면을 빼놓음 · 배율 1의 픽셀, 배율 2.625의 픽셀, 66가지가 다름, 67가지가 다름
+면을 선의 바깥까지 채움 · 배율 1의 픽셀, 배율 2.625의 픽셀, 1가지가 다름, 15가지가 다름
+GPU가 기본 모양을 그리지 않음 · wgpu_readback_draws_native_buttons_like_chrome
+대각선 위의 점을 언제나 가로 변으로 침 · borders_paint_the_same_pixels_as_chrome
+네 점의 위치를 옮김 · borders_paint_the_same_pixels_as_chrome
+둥근 모서리에서 변을 넓이로 나눔 · rounded_boxes_paint_nearly_the_same_pixels_as_chrome
+컨트롤의 이름을 거부 · unsupported_properties_are_accepted_only_with_their_initial_values
+
+검사 방해 실험 · 사본의 자료를 바꿨을 때 네 검사 가운데 실패한 수
+원본 · 0
+변경 전 Android 화면 재사용 · 1
+다른 문서의 화면 · 1
+Android 좌표 원점 변경 · 1
+렌더 트리 버전 불일치 · 1
+그린 글의 수를 바꿈 · 1
+다른 상태의 Chrome 화면 · 1
+변경 뒤 기준에서 상자 하나를 뺌 · 1
+버튼의 자리를 바꿈 · 1
+변경 코드에서 켜기를 잠그지 않음 · 2
+두 기준 파일에서 조건을 바꾸거나 지우고 픽셀 한 줄을 지움 · 여섯 번 모두 1

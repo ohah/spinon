@@ -38,12 +38,7 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
       document.body.append(wrapper);
     }
   }
-  // Stylo는 글자 크기를 유효 숫자 10비트로 줄인다. 값이 달라지는 카드는 따로 표시한다.
-  const shortened = size => {
-    const step = 2 ** (Math.floor(Math.log2(size)) - 9);
-    return Math.abs(Math.round(size / step) * step - size) > 1e-4;
-  };
-  const [tiny, rounded] = [new Set(), new Set()];
+  const tiny = new Set();
   if (monospace) {
     const all = [...document.body.querySelectorAll('*')];
     // 앞의 상태를 재면서 고정한 글꼴을 풀어야 바뀐 크기를 읽는다.
@@ -53,7 +48,6 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
     const elements = all.map(element => [element, getComputedStyle(element).fontSize]);
     for (const [element, size] of elements) {
       if (parseFloat(size) <= 10) tiny.add(element.closest('.card'));
-      if (shortened(parseFloat(size))) rounded.add(element.closest('.card'));
       element.style.setProperty('font-size', size, 'important');
       element.style.setProperty('font-family', 'Ahem,"Noto Sans KR"', 'important');
     }
@@ -122,7 +116,6 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
     while (walker.nextNode()) nodes.push(walker.currentNode);
     return {
       ...tiny.has(card) && { tiny: true },
-      ...rounded.has(card) && { rounded: true },
       box: frame(card, card.parentNode.getBoundingClientRect()),
       outer: frame(card.parentNode).slice(2),
       // `br`은 `display`와 관계없이 상자가 아니라 줄바꿈이다.

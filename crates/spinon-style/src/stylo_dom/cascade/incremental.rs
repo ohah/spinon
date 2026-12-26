@@ -101,10 +101,16 @@ mod grid_areas;
 pub(in crate::stylo_dom::cascade) use grid_areas::{
     GridTemplateAreasReservationSite, inject_grid_template_areas_reservation_failure,
 };
+#[path = "incremental/native_button.rs"]
+mod native_button;
 #[path = "incremental/reuse.rs"]
 mod reuse;
+#[path = "incremental/reverted.rs"]
+mod reverted;
 #[path = "incremental/source_border.rs"]
 mod source_border;
+#[path = "incremental/source_font_size.rs"]
+mod source_font_size;
 #[path = "incremental/source_math.rs"]
 mod source_math;
 #[path = "incremental/source_word_break.rs"]

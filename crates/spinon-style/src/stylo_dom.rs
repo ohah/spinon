@@ -1,6 +1,7 @@
 mod cascade;
 mod document;
 mod element;
+mod form_controls;
 mod image_dimensions;
 mod node;
 mod selectors;
@@ -38,8 +39,8 @@ pub use cascade::{
     ComputedCssPosition, ComputedCssSpacingValue, ComputedCssTouchAction, ComputedCssVerticalAlign,
     ComputedCssVisibility, ComputedCssZIndex, ComputedElementStyle, ComputedGeneratedBox,
     ComputedLayoutAspectRatio, ComputedLayoutBorder, ComputedLayoutDimensions,
-    ComputedLayoutInsets, ComputedLayoutSpacing, ComputedStyleProfile, ComputedStyleSnapshot,
-    CssCascadeError, CssColorScheme, CssMediaEnvironment, CssPageBackground,
+    ComputedLayoutInsets, ComputedLayoutSpacing, ComputedNativeButton, ComputedStyleProfile,
+    ComputedStyleSnapshot, CssCascadeError, CssColorScheme, CssMediaEnvironment, CssPageBackground,
     CssPageBackgroundError, CssPageColorSchemes, CssPointerCapabilities, CssPrimaryPointer,
     CssViewport, FixedContainingBlockEffect, RuntimeCascadeReuseStats,
     compute_c19_box_paint_opacity_cascade_with_stylesheets,

@@ -323,6 +323,7 @@ fn style(
         layout_border,
         layout_border_paint: None,
         corner_radii: None,
+        native_button: None,
         list_item: None,
         backgrounds: Default::default(),
         box_shadows: Vec::new(),

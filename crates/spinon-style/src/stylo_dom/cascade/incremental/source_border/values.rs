@@ -12,13 +12,10 @@ use style::{
     typed_om::{ToTyped, TypedValue},
     values::specified::BorderSideWidth,
 };
-use style_traits::ParsingMode;
+use style_traits::{ParseError, ParsingMode};
 use url::Url;
 
-use super::{
-    BorderWidthSources, CssLengthContext,
-    numeric::{CssNumeric, evaluate_css_length},
-};
+use super::{BorderWidthSources, CssLengthContext, numeric::evaluate_length};
 use recovery::recovered_border_widths;
 
 #[path = "values/recovery.rs"]
@@ -71,6 +68,31 @@ fn specified_css_px(
     quirks_mode: QuirksMode,
     length_context: CssLengthContext,
 ) -> Option<f32> {
+    let width = parse_resolved(source, custom_properties, quirks_mode, |context, parser| {
+        BorderSideWidth::parse(context, parser)
+    });
+    match width?.to_typed_value()? {
+        TypedValue::Keyword(keyword) => match &*keyword.0 {
+            "thin" => Some(1.0),
+            "medium" => Some(3.0),
+            "thick" => Some(5.0),
+            _ => None,
+        },
+        TypedValue::Numeric(value) => {
+            let px = evaluate_length(&value, length_context)?;
+            (px.is_finite() && px >= 0.0).then_some(px as f32)
+        }
+        _ => None,
+    }
+}
+
+/// `var()`를 풀고 읽은 값입니다. 풀리지 않거나 너무 길면 `None`입니다.
+pub fn parse_resolved<T>(
+    source: &str,
+    custom_properties: &ComputedCustomProperties,
+    quirks_mode: QuirksMode,
+    parse: impl FnOnce(&ParserContext, &mut Parser) -> Result<T, ParseError>,
+) -> Option<T> {
     let mut budget = 256;
     let mut resolving = BTreeSet::new();
     let resolved = resolve_variables(source, custom_properties, &mut resolving, 0, &mut budget)?;
@@ -91,25 +113,7 @@ fn specified_css_px(
         Default::default(),
     );
     let mut parser = Parser::new(&resolved);
-    let width = parser
-        .parse_entirely(|parser| BorderSideWidth::parse(&context, parser))
-        .ok()?;
-
-    match width.to_typed_value()? {
-        TypedValue::Keyword(keyword) => match &*keyword.0 {
-            "thin" => Some(1.0),
-            "medium" => Some(3.0),
-            "thick" => Some(5.0),
-            _ => None,
-        },
-        TypedValue::Numeric(value) => {
-            match evaluate_css_length(&value, length_context, 0, &mut 256)? {
-                CssNumeric::Length(px) if px.is_finite() && px >= 0.0 => Some(px as f32),
-                _ => None,
-            }
-        }
-        _ => None,
-    }
+    parser.parse_entirely(|parser| parse(&context, parser)).ok()
 }
 
 fn resolve_variables(

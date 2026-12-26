@@ -40,6 +40,7 @@ use super::{
         computed_element_output,
     },
     generated, is_runtime_layout_profile,
+    native_button::{has_control_look, native_button},
     reuse::make_reuse_plan,
     validate_synthetic_document_box,
 };
@@ -602,6 +603,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                         parent_word_break_is_break_word,
                         viewport,
                         &stylesheet_border_sources,
+                        profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
                     );
                 subtree_word_break_is_break_word = word_break_is_break_word;
                 if profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 {
@@ -659,8 +661,14 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                             border_widths: source_border_widths,
                             device_pixel_css_px,
                             word_break_is_break_word,
+                            has_control_look: profile
+                                == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+                                && has_control_look(element, &computed),
                         },
                     )?;
+                    if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
+                        output.native_button = native_button(element, &computed, &guards);
+                    }
                     subtree_hidden = ancestor_hidden
                         || output
                             .properties
@@ -682,6 +690,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                                     word_break_is_break_word,
                                     viewport,
                                     &stylesheet_border_sources,
+                                    profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
                                 );
                             let Some(id) = place.node_id(node_id) else {
                                 continue;
@@ -706,6 +715,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                                         border_widths,
                                         device_pixel_css_px,
                                         word_break_is_break_word,
+                                        has_control_look: false,
                                     },
                                 )
                             };

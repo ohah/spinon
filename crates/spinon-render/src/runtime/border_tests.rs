@@ -181,9 +181,10 @@ fn borders_paint_the_same_pixels_as_chrome() {
         errors.len(),
         errors.join("\n")
     );
-    // Chrome은 픽셀마다 네 점을 찍어 섞고, 모양이 다른 두 변은 잘라 낸 가장자리를 한 번 더 섞는다.
-    assert!(blended > 50_000 && difference / f64::from(blended) < 0.013);
-    assert!(largest[0] < 0.29 && largest[1] < 0.51, "{largest:?}");
+    // 실선이 만나는 대각선은 Chrome과 같다. 모양이 다른 두 변은 Chrome이 잘라 낸 가장자리를 한 번 더 섞는다.
+    let average = difference / f64::from(blended);
+    assert!(blended > 50_000 && average < 0.003, "{average}");
+    assert!(largest[0] < 1.01 / 255. && largest[1] < 0.51, "{largest:?}");
 }
 
 fn side(width: f32, [red, green, blue]: [u8; 3]) -> RuntimeBorderSide {
@@ -213,30 +214,6 @@ fn same_colors_are_drawn_with_four_rectangles() {
             [38, 21, 40, 47],
         ]
     );
-}
-
-#[test]
-fn diagonal_pixels_are_split_by_area() {
-    // 점을 촘촘히 찍어 센 넓이와 비교한다.
-    for size @ [width, height] in [[1, 1], [7, 3], [3, 7], [5, 5], [2, 9]] {
-        for row in 0..height {
-            for column in 0..width {
-                let steps = 400;
-                let inside = (0..steps * steps)
-                    .filter(|index| {
-                        let place = |origin: i32, step: i32| {
-                            f64::from(origin) + (f64::from(step) + 0.5) / f64::from(steps)
-                        };
-                        let (x, y) = (place(column, index % steps), place(row, index / steps));
-                        y * f64::from(width) < x * f64::from(height)
-                    })
-                    .count();
-                let expected = inside as f64 / f64::from(steps * steps);
-                let share = horizontal_share([column, row], size);
-                assert!((share - expected).abs() < 0.003, "{size:?} {column} {row}");
-            }
-        }
-    }
 }
 
 #[test]

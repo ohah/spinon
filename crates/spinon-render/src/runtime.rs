@@ -13,6 +13,7 @@ mod dashes;
 mod error;
 mod gradient;
 mod image;
+mod native_button;
 mod outline;
 mod page;
 mod paint;
@@ -47,6 +48,7 @@ pub use image::{
     RuntimeImageObjectFit, RuntimeImageObjectPosition, RuntimeImageObjectStyle,
     RuntimeImageSampling, RuntimeRenderImage,
 };
+pub use native_button::RuntimeNativeButton;
 pub use outline::RuntimeOutline;
 pub use page::RuntimePage;
 pub use paint::{RuntimePaint, RuntimeSrgbColor};
@@ -319,6 +321,7 @@ pub struct RuntimeRenderBox {
     paint: RuntimePaint,
     border: RuntimeBorder,
     corner_radii: RuntimeCornerRadii,
+    native_button: Option<RuntimeNativeButton>,
     rounded_clip: Option<u32>,
     /// 장면의 그림자 목록에서 이 상자의 것이 놓인 자리
     shadows: [u32; 2],
@@ -344,6 +347,7 @@ impl RuntimeRenderBox {
             anonymous_text_owner: None,
             border: RuntimeBorder::none(),
             corner_radii: RuntimeCornerRadii::NONE,
+            native_button: None,
             rounded_clip: None,
             shadows: [0; 2],
             backgrounds: [0; 2],
@@ -387,6 +391,12 @@ impl RuntimeRenderBox {
         self
     }
 
+    /// 배경과 테두리 대신 단추의 모양을 그립니다. 그림자와 입력 영역은 그대로 상자를 따릅니다.
+    pub const fn with_native_button(mut self, button: Option<RuntimeNativeButton>) -> Self {
+        self.native_button = button;
+        self
+    }
+
     pub const fn with_clip(mut self, clip_css_px: CssClip) -> Self {
         self.paint_clip_css_px = clip_css_px;
         self.hit_test_clip_css_px = clip_css_px;
@@ -427,6 +437,10 @@ impl RuntimeRenderBox {
 
     pub const fn border(self) -> RuntimeBorder {
         self.border
+    }
+
+    pub const fn native_button(self) -> Option<RuntimeNativeButton> {
+        self.native_button
     }
 
     pub const fn corner_radii(self) -> RuntimeCornerRadii {

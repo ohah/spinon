@@ -58,8 +58,29 @@ const NO_EFFECT_ALONE: &[&str] = &[
 ];
 
 /// 초기값이 아니어도 받는 값입니다. 스크롤 막대와 두 번 눌러 확대하기, 스크립트로 스크롤하기가 아직 없어서 화면과 입력이
-/// 초기값과 같습니다. `overscroll-behavior`는 스크롤할 상자를 고를 때 씁니다.
+/// 초기값과 같습니다. `appearance`는 버튼의 모양을 고를 때 쓰고, 컨트롤의 이름을 적으면 `auto`와 같습니다.
+/// `overscroll-behavior`는 스크롤할 상자를 고를 때 씁니다.
 const SAME_RESULT: &[(&str, &[&str])] = &[
+    (
+        "appearance",
+        &[
+            "auto",
+            "button",
+            "checkbox",
+            "listbox",
+            "menulist",
+            "menulist-button",
+            "meter",
+            "progress-bar",
+            "push-button",
+            "radio",
+            "searchfield",
+            "slider-horizontal",
+            "square-button",
+            "textarea",
+            "textfield",
+        ],
+    ),
     ("overscroll-behavior-x", &["contain", "none"]),
     ("overscroll-behavior-y", &["contain", "none"]),
     ("scroll-behavior", &["smooth"]),

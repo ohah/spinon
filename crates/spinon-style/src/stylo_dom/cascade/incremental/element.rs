@@ -12,10 +12,11 @@ use style::{
     dom::TElement,
     properties::{ComputedValues, FirstLineReparenting, LonghandId, PropertyDeclarationId},
     rule_cache::RuleCacheConditions,
-    rule_tree::RuleCascadeFlags,
+    rule_tree::{RuleCascadeFlags, StrongRuleNode},
     selector_parser::{PseudoElement, SelectorImpl},
     shared_lock::StylesheetGuards,
     stylist::{RuleInclusion, Stylist},
+    values::specified::font::KeywordInfo,
 };
 
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -28,9 +29,11 @@ use super::super::{
     FixedContainingBlockEffect, runtime_paint,
 };
 use super::dimensions::{computed_layout_dimensions, computed_layout_math_values};
+use super::native_button::control_display;
 use super::source_border::{
     CssLengthContext, computed_border_width_values, winning_border_width_sources,
 };
+use super::source_font_size::{inheriting_font_size, unrounded_font_size, with_font_size};
 use super::source_math::winning_layout_math_values;
 use super::source_word_break::{WordBreakSource, winning_word_break_source};
 use super::spacing::{computed_layout_insets, computed_layout_spacing};
@@ -55,6 +58,7 @@ pub(super) fn computed_element_output(
         border_widths: source_border_widths,
         device_pixel_css_px,
         word_break_is_break_word,
+        has_control_look,
     } = source_overrides;
     let (background_color, background_paint) =
         runtime_paint::computed_background_for_profile(profile, computed, node_id)?;
@@ -229,7 +233,7 @@ pub(super) fn computed_element_output(
     };
     let is_text_column = is_root_html && matches!(webkit_box, Some(WebkitBox::Column));
     // 목록 항목은 표시를 빼면 블록과 똑같이 배치한다.
-    let list_item = (is_root_html && webkit_box.is_none())
+    let list_item = (is_root_html && webkit_box.is_none() && !has_control_look)
         .then(|| runtime_paint::computed_list_item(computed))
         .flatten();
     if max_lines.is_some() || is_text_column {
@@ -238,6 +242,12 @@ pub(super) fn computed_element_output(
         computed_properties.insert("display".to_owned(), "-webkit-box".to_owned());
     } else if list_item.is_some() {
         computed_properties.insert("display".to_owned(), "block".to_owned());
+    }
+    if has_control_look
+        && let Some(display) = computed_properties.get_mut("display")
+        && let Some(control) = control_display(display)
+    {
+        control.clone_into(display);
     }
     // 여백을 자식과 합치지 않는 것을 빼면 블록과 똑같이 배치한다.
     let is_flow_root = is_root_html
@@ -385,6 +395,7 @@ pub(super) fn computed_element_output(
         grid_item_placement,
         layout_border,
         layout_border_paint,
+        native_button: None,
         list_item,
         backgrounds: match profile {
             ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 if !layout_suppressed => {
@@ -434,7 +445,9 @@ fn line_height_in_layout_units(
     let units = match computed.clone_line_height() {
         LineHeight::Normal => return None,
         LineHeight::Number(factor) => {
-            (factor.0 * (font_size_css_px * scale) * UNITS_PER_PIXEL).floor()
+            // 글자 크기도 이 단위로 반올림해서 쓴다.
+            let font_size = (font_size_css_px * scale * UNITS_PER_PIXEL).round();
+            (factor.0 * font_size).floor()
         }
         LineHeight::Length(length) => (length.0.px() * scale * UNITS_PER_PIXEL).round(),
     };
@@ -457,6 +470,8 @@ pub(super) struct ComputedElementSourceOverrides {
     /// 테두리의 너비를 내림하는 단위입니다. 기본 HTML에서는 기기의 한 픽셀입니다.
     pub(super) device_pixel_css_px: f64,
     pub(super) word_break_is_break_word: bool,
+    /// 운영체제의 모양을 따르는 폼 컨트롤인지 여부입니다.
+    pub(super) has_control_look: bool,
 }
 
 fn computed_overflow(value: style::values::computed::Overflow) -> ComputedCssOverflow {
@@ -582,11 +597,28 @@ pub(super) fn compute_element_style(
         parent_word_break_is_break_word,
         viewport,
         stylesheet_sources,
+        false,
     );
     (computed, word_break_is_break_word)
 }
 
+/// 요소에 적은 길이를 읽을 때 쓰는 기준입니다.
+fn length_context(
+    stylist: &Stylist,
+    computed: &ComputedValues,
+    viewport: CssViewport,
+) -> CssLengthContext {
+    CssLengthContext {
+        font_size_css_px: f64::from(computed.get_font().clone_font_size().computed_size().px()),
+        root_font_size_css_px: f64::from(stylist.device().root_font_size().px()),
+        viewport_width_css_px: f64::from(viewport.width_css_px),
+        viewport_height_css_px: f64::from(viewport.height_css_px),
+        percentage_basis_css_px: None,
+    }
+}
+
 /// `pseudo`가 있으면 요소 대신 그 가상 요소의 스타일을 계산합니다. 이때 `parent_style`은 요소의 스타일입니다.
+/// `keeps_font_size`이면 스타일 엔진이 반올림한 글자 크기를 적힌 값으로 되돌립니다.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn compute_element_style_with_math(
     stylist: &Stylist,
@@ -597,6 +629,7 @@ pub(super) fn compute_element_style_with_math(
     parent_word_break_is_break_word: bool,
     viewport: CssViewport,
     stylesheet_sources: &HashMap<usize, String>,
+    keeps_font_size: bool,
 ) -> (
     style::servo_arc::Arc<ComputedValues>,
     BTreeMap<String, ComputedCssMath>,
@@ -651,25 +684,53 @@ pub(super) fn compute_element_style_with_math(
         Some(WordBreakSource::Revert | WordBreakSource::RevertLayer) => false,
         Some(WordBreakSource::Other) => false,
     };
-    let inputs = CascadeInputs {
-        rules: Some(rules.clone()),
-        visited_rules: None,
-        flags: matching_context.extra_data.cascade_input_flags,
-        included_cascade_flags: RuleCascadeFlags::empty(),
+    let flags = matching_context.extra_data.cascade_input_flags;
+    let cascade = |rules: &StrongRuleNode, inherited: Option<&ComputedValues>| {
+        let inputs = CascadeInputs {
+            rules: Some(rules.clone()),
+            visited_rules: None,
+            flags,
+            included_cascade_flags: RuleCascadeFlags::empty(),
+        };
+        stylist.cascade_style_and_visited(
+            Some(element),
+            pseudo,
+            &inputs,
+            guards,
+            inherited,
+            parent_style,
+            FirstLineReparenting::No,
+            &Default::default(),
+            None,
+            &mut RuleCacheConditions::default(),
+            &mut TreeCountingCaches::default(),
+        )
     };
-    let computed = stylist.cascade_style_and_visited(
-        Some(element),
-        pseudo,
-        &inputs,
-        guards,
-        parent_style,
-        parent_style,
-        FirstLineReparenting::No,
-        &Default::default(),
-        None,
-        &mut RuleCacheConditions::default(),
-        &mut TreeCountingCaches::default(),
-    );
+    let mut computed = cascade(&rules, parent_style);
+    let context = length_context(stylist, &computed, viewport);
+    if keeps_font_size
+        && let Some(size) = unrounded_font_size(
+            &computed,
+            parent_style,
+            guards,
+            context,
+            element.view.quirks_mode(),
+        )
+    {
+        let keyword = computed.get_font().clone_font_size().keyword_info;
+        computed = match parent_style {
+            Some(parent) => {
+                let lock = element.view.shared_lock();
+                let rules = inheriting_font_size(stylist, &rules, lock, guards);
+                cascade(
+                    &rules,
+                    Some(&with_font_size(parent, size, KeywordInfo::none())),
+                )
+            }
+            None => computed.clone(),
+        };
+        computed = with_font_size(&computed, size, keyword);
+    }
     let source_math = winning_layout_math_values(&rules, guards, computed.writing_mode);
     let source_border_width_sources = winning_border_width_sources(
         &rules,
@@ -678,12 +739,7 @@ pub(super) fn compute_element_style_with_math(
         stylesheet_sources,
         computed.writing_mode,
     );
-    let length_context = CssLengthContext {
-        font_size_css_px: f64::from(computed.get_font().clone_font_size().computed_size().px()),
-        root_font_size_css_px: f64::from(stylist.device().root_font_size().px()),
-        viewport_width_css_px: f64::from(viewport.width_css_px),
-        viewport_height_css_px: f64::from(viewport.height_css_px),
-    };
+    let length_context = length_context(stylist, &computed, viewport);
     let source_border_widths = computed_border_width_values(
         &source_border_width_sources,
         &computed,

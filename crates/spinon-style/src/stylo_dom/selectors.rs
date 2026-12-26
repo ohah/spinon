@@ -146,7 +146,14 @@ impl SelectorsElement for StyloElement<'_> {
         match pseudo {
             NonTSPseudoClass::Active => self.has_state(stylo_dom::ElementState::ACTIVE),
             NonTSPseudoClass::Checked => self.has_state(stylo_dom::ElementState::CHECKED),
-            NonTSPseudoClass::Disabled => self.has_state(stylo_dom::ElementState::DISABLED),
+            NonTSPseudoClass::Disabled => {
+                self.has_state(stylo_dom::ElementState::DISABLED) || self.is_disabled()
+            }
+            NonTSPseudoClass::Enabled => {
+                self.can_be_disabled()
+                    && !self.has_state(stylo_dom::ElementState::DISABLED)
+                    && !self.is_disabled()
+            }
             NonTSPseudoClass::Focus => self.has_state(stylo_dom::ElementState::FOCUS),
             NonTSPseudoClass::FocusVisible => self.has_state(stylo_dom::ElementState::FOCUSRING),
             NonTSPseudoClass::FocusWithin => self.subtree_has_focus(),

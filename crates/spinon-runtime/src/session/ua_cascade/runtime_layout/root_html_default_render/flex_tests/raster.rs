@@ -201,7 +201,9 @@ impl Raster {
         let scales = self.scales();
         self.draw_shadows(scene, &item, outer, false);
         let has_layers = item.has_backgrounds();
-        let [under, over] = if radii.is_zero() {
+        let [under, over] = if let Some(button) = item.native_button() {
+            [button.pixel_rects(outer, scales), Vec::new()]
+        } else if radii.is_zero() {
             let background = background.map(|color| RuntimePixelRect {
                 edges: outer,
                 color,

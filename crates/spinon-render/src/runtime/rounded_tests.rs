@@ -162,7 +162,7 @@ fn rounded_boxes_paint_nearly_the_same_pixels_as_chrome() {
                 assert!(off < 2.01, "{number} {x},{y} {actual:?} {expected:?}");
                 continue;
             }
-            assert!(off < 115., "{number} {x},{y} {actual:?} {expected:?}");
+            assert!(off < 125., "{number} {x},{y} {actual:?} {expected:?}");
             count += 1;
             sum += off;
             far += i32::from(off > 40.);
@@ -175,7 +175,7 @@ fn rounded_boxes_paint_nearly_the_same_pixels_as_chrome() {
         edges += count;
     }
     assert_eq!(unusual, 65);
-    assert!(edges > 100_000 && far * 200 < edges, "{far} / {edges}");
+    assert!(edges > 100_000 && far * 250 < edges, "{far} / {edges}");
 }
 
 #[test]

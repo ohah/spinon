@@ -15,17 +15,13 @@ use super::prepared_html;
 const CARD_FONTS: &str = r#"Ahem, "Noto Sans KR""#;
 const APP: &str = r#"<main id="app">Spinon 루트 HTML</main></body></html>"#;
 
+/// 0.1px까지 다른 값은 같은 값으로 본다.
 fn near(actual: &[f32], expected: &[f32]) -> bool {
-    near_with_ratio(actual, expected, 0.)
-}
-
-/// 0.1px에 기준값의 `ratio`배를 더한 차이까지 같은 값으로 본다.
-fn near_with_ratio(actual: &[f32], expected: &[f32], ratio: f32) -> bool {
     actual.len() == expected.len()
         && actual
             .iter()
             .zip(expected)
-            .all(|(a, b)| (a - b).abs() <= 0.1 + b.abs() * ratio)
+            .all(|(a, b)| (a - b).abs() <= 0.1)
 }
 
 fn numbers(value: &Value) -> Vec<f32> {
@@ -320,13 +316,11 @@ fn collect(
 }
 
 /// 두 목록에 같은 자리의 글자가 하나씩 짝지어 있는지 확인한다.
-fn same_texts(actual: &[[f32; 3]], expected: &Value, ratio: f32) -> bool {
+fn same_texts(actual: &[[f32; 3]], expected: &Value) -> bool {
     let mut expected: Vec<Vec<f32>> = serde_json::from_value(expected.clone()).unwrap();
     actual.len() == expected.len()
         && actual.iter().all(|text| {
-            let found = expected
-                .iter()
-                .position(|item| near_with_ratio(text, item, ratio));
+            let found = expected.iter().position(|item| near(text, item));
             found.map(|index| expected.swap_remove(index)).is_some()
         })
 }
@@ -468,10 +462,6 @@ pub(super) fn compare_cases(
                 inlines,
             } = collect(&doc, &out, [&hidden, &inline], card);
             let expected: Vec<Vec<f32>> = serde_json::from_value(item["boxes"].clone()).unwrap();
-            // Stylo는 글자 크기를 정할 때마다 유효 숫자 10비트로 줄여서 0.05%까지 달라진다.
-            // 이런 글자가 있는 카드는 겹친 요소를 생각해 그 두 배까지 허용한다.
-            let ratio = if item["rounded"] == true { 0.001 } else { 0. };
-            let near = |a: &[f32], b: &[f32]| near_with_ratio(a, b, ratio);
             let visible = visible_styles(&doc, &fonts, card);
             if !near(&actual, &numbers(&item["box"]))
                 || !near(&[outer.width, outer.height], &numbers(&item["outer"]))
@@ -488,7 +478,7 @@ pub(super) fn compare_cases(
                     .into_iter()
                     .any(|(key, actual)| {
                         item.get(key)
-                            .is_some_and(|expected| !same_texts(actual, expected, ratio))
+                            .is_some_and(|expected| !same_texts(actual, expected))
                     })
             {
                 errors.push(format!(

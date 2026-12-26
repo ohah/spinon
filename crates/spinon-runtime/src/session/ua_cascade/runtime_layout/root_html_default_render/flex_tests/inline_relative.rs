@@ -7,7 +7,8 @@ const PAGES: &str = include_str!(concat!(
     "/../../tests/fixtures/css/references/inline-relative-pages.json"
 ));
 
-fn compare(reference: &str, limits: [f64; 3]) {
+/// `limit`은 글자와 곡선에서 떨어진 픽셀의 기준이고, 문서의 내용에 따라 정합니다.
+pub(super) fn compare_pages(reference: &str, limits: [f64; 3], limit: impl Fn(&str) -> f64) {
     let reference: Value = serde_json::from_str(reference).unwrap();
     let scale = reference["scale"].as_f64().unwrap();
     let cell = [0, 1].map(|axis| reference["cell"][axis].as_f64().unwrap());
@@ -27,11 +28,21 @@ fn compare(reference: &str, limits: [f64; 3]) {
         let scene = scene.with_page_scale_transform(scale as f32, 1.).unwrap();
         let raster = super::raster::Raster::new_at_scale(&scene, scale, size, [255.; 3]);
         wrong.extend(super::rounded_corners::compare_away_from_text(
-            &raster, case, size, 0, scale, limits, 20.,
+            &raster,
+            case,
+            size,
+            0,
+            scale,
+            limits,
+            limit(content),
         ));
     }
     let list = wrong[..wrong.len().min(8)].join("\n");
     assert!(wrong.is_empty(), "{}가지가 다름\n{list}", wrong.len());
+}
+
+fn compare(reference: &str, limits: [f64; 3]) {
+    compare_pages(reference, limits, |_| 20.);
 }
 
 #[test]
@@ -50,7 +61,13 @@ fn moved_and_translucent_inlines_are_painted_like_chrome_on_a_phone_screen() {
 
 #[test]
 fn moved_and_translucent_inlines_receive_input_like_chrome() {
-    let reference: Value = serde_json::from_str(PAGES).unwrap();
+    let count = compare_hits(PAGES);
+    assert!(count > 40_000, "{count}");
+}
+
+/// 입력을 받는 요소와 문서의 크기를 비교하고, 비교한 곳의 수를 돌려준다.
+pub(super) fn compare_hits(reference: &str) -> usize {
+    let reference: Value = serde_json::from_str(reference).unwrap();
     let [width, height] = [0, 1].map(|axis| reference["cell"][axis].as_i64().unwrap() as usize);
     let step = reference["step"].as_i64().unwrap() as usize;
     let style = reference["style"].as_str().unwrap();
@@ -106,8 +123,8 @@ fn moved_and_translucent_inlines_receive_input_like_chrome() {
         }
     }
     let list = wrong[..wrong.len().min(8)].join("\n");
-    assert!(count > 40_000, "{count}");
     assert!(wrong.is_empty(), "{}곳이 다름\n{list}", wrong.len());
+    count
 }
 
 /// 줄 안의 요소를 기준으로 놓는 절대 위치 상자는 아직 놓지 못하므로 상자를 밝혀 거부한다.

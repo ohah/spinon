@@ -50,7 +50,7 @@ walk(step);</code></pre>
 - `hidden` 속성이 있는 요소는 자리를 차지하지 않는다. 작성자가 `display`를 지정하면 다시 보인다. `dir="rtl"`은 블록과 그 안의 글을 오른쪽에서 시작한다.
 - 기본 모양을 아직 그리지 못하는 요소가 화면에 보이면 `unsupported_visible_root_html_element` 또는 `unsupported_visible_root_html_inline_element`로 보고한다. `a`, `wbr`, `q`, `details`, 폼 컨트롤이 여기에 속한다. 인라인이 기본인 요소는 `display:block`을 지정하면 받지만 줄이나 배경 같은 기본 모양은 그리지 않는다.
 - `dir="auto"`, 인라인 요소의 `dir`, `hidden="until-found"`, `title`이 있는 `abbr`, `hr`의 `align`, `color`, `noshade`, `size`, `width`는 `unsupported_visible_root_html_attribute`로 보고한다. `property`에는 `dir: auto`처럼 속성과 값을 담는다.
-- 글자 크기는 유효 숫자 10비트로 줄어든다. 19.2px는 19.1875px가 되고 차이는 0.05%를 넘지 않는다. `font-size:large`처럼 이름으로 정한 크기에 비율을 곱한 뒤 `monospace`로 바꾸면 Chrome보다 크게 보인다.
+- 글자 크기는 화면 픽셀의 1/64 단위로 반올림해 글자와 줄 높이에 쓴다. `em`으로 적은 다른 길이는 반올림하지 않은 크기를 따른다. `font-size:large`처럼 이름으로 정한 크기에 비율을 곱한 뒤 `monospace`로 바꾸면 Chrome보다 크게 보인다.
 
 [요소의 조합 2,102개](evidence/root-html-elements/README.md)에서 상자와 줄, 글자의 자리와 글꼴을 Chrome과 비교했다.
 
@@ -82,6 +82,33 @@ walk(step);</code></pre>
 - 바깥 요소의 밑줄은 상자 안의 글에 이어지지 않는다.
 
 [글과 상자를 섞은 문단 779개](evidence/root-html-inline-block/README.md)의 자리와, 겹친 상자 260가지의 픽셀과 입력을 Chrome과 비교했다.
+
+### 버튼의 기본 모양
+
+`button`은 꾸미지 않아도 Chrome의 기본 단추로 보인다. 크기와 글꼴, 안쪽 여백, 글자색, 그림자만 정하면 이 모양이 남는다. 배경이나 테두리, 둥근 모서리를 하나라도 정하면 CSS로 그린 상자가 된다.
+
+```html
+<button>더하기</button>
+<button disabled>준비 중</button>
+<button style="border:0; border-radius:10px; background-color:#244878; color:#fff">결제하기</button>
+```
+
+| 버튼 | 면 | 선 | 글자 |
+| --- | --- | --- | --- |
+| 밝은 화면 | `#efefef` | `#767676` | `#000000` |
+| 어두운 화면 | `#6b6b6b` | 면과 같음 | `#ffffff` |
+| 밝은 화면에서 `disabled` | 반투명한 `#efefef` | 반투명한 `#767676` | `#101010`의 30% |
+| 어두운 화면에서 `disabled` | `#363636` | 면과 같음 | `#ffffff`의 30% |
+
+- 기본 글꼴은 `13.3333px sans-serif`이고 바깥의 글꼴과 줄 높이를 이어받지 않는다. 안쪽 여백은 `1px 6px`, 테두리는 `2px outset`이다. 기본 모양의 선은 1px이지만 배치에는 2px 테두리를 쓴다.
+- `background-color`와 `background-image`, `border-color`처럼 배경과 테두리에 속한 속성을 쓰면 기본 모양이 사라진다. `background-repeat`만 예외다. 기본값과 같은 값을 써도 사라지고, `revert`로 되돌리면 다시 나온다.
+- `appearance:none`은 기본 모양만 없앤다. 회색 배경과 돌출된 테두리는 남는다. `auto`와 `button` 같은 컨트롤의 이름도 받는다.
+- `appearance`가 `none`이 아니면 `display:inline`은 `inline-block`으로, `table`과 `list-item`은 `block`으로 배치한다.
+- `disabled`는 값과 관계없이 속성이 있으면 적용한다. 선택자에는 `:disabled`와 `:enabled`를 쓴다. `removeAttribute()`가 아직 없어서 V8 코드로 속성을 지울 수는 없다.
+- 어두운 화면의 모양은 버튼이나 바깥 요소의 `color-scheme`을 따른다.
+- 누르고 있거나 포커스가 있을 때의 모양은 아직 그리지 않는다.
+
+[버튼을 놓은 문서 150가지의 픽셀과 입력, 스크롤 범위](evidence/root-html-buttons/README.md)를 Chrome과 비교했다.
 
 ### 줄 안에서 위아래로 맞추기
 
@@ -232,7 +259,7 @@ walk(step);</code></pre>
 </style>
 ```
 
-- `appearance`, `contain`, `backdrop-filter`처럼 지원하지 않는 속성도 같다.
+- `contain`, `backdrop-filter`처럼 지원하지 않는 속성도 같다.
 - 값이 초기값인지는 스타일을 계산한 뒤에 확인한다. 초기값이 아니면 `unsupported_computed_value`와 함께 요소의 번호와 `opacity: 0.5` 같은 속성과 값을 알려 준다. 그리지 않는 `display:none` 요소는 확인하지 않는다.
 - `::marker`와 `::first-letter`는 거부한다. `::before`와 `::after`는 [상자를 덧붙이는 데](#요소의-앞뒤에-상자-덧붙이기) 쓴다.
 - `-moz-`, `-ms-`, `-o-`, `-khtml-`로 시작하는 속성과 값, 선택자는 Chrome도 읽지 않으므로 무시한다. `-moz-osx-font-smoothing`이 있는 초기화 스타일을 그대로 쓸 수 있다.
@@ -920,7 +947,7 @@ C14.8은 기본 HTML의 디코드된 정적 PNG에서 `min-width`, `max-width`, 
 | `dotted` | 너비만 한 둥근 점을 너비만큼 띄워 놓는다. 3픽셀 이하이면 네모난 점이다 |
 
 - 너비는 기기의 픽셀 단위로 내림하고 적어도 1픽셀을 둔다. 배율이 2.625인 Android에서 `1px`은 2픽셀, `12px`은 31픽셀이다. 배치에도 내린 너비를 쓴다. 상자의 끝은 가장 가까운 픽셀 경계로 옮기고 반 픽셀은 오른쪽과 아래로 옮긴다. 그림과 잘린 글자의 끝도 같다.
-- [색](#색)은 배경과 같은 범위를 받는다. 반투명한 변 밑으로 상자의 배경이 비친다. 대각선이 지나는 픽셀은 두 변의 색을 넓이만큼 섞는다.
+- [색](#색)은 배경과 같은 범위를 받는다. 반투명한 변 밑으로 상자의 배경이 비친다. 대각선이 지나는 픽셀은 네 점을 찍어 두 변의 색을 섞는다.
 - 색을 정하지 않으면 `color`를 쓴다. `inset`, `outset`, `groove`, `ridge`는 Chrome처럼 `#9a9a9a`와 `#eeeeee`를 쓴다. `hr`은 이 색의 `1px inset` 테두리로 그린다.
 - `none`과 `hidden`의 너비는 0이다. 투명한 변도 자리를 차지한다. 직접 문단은 테두리와 안쪽 여백의 안에서 시작한다.
 - 점선은 변이 점이나 선분으로 시작해 끝나도록 간격을 조정한다. 안쪽 모서리까지 둥글면 곡선을 따라 한 바퀴 이어진다. 맞닿은 두 변의 모양과 색이 같으면 모서리에서 자르지 않는다.

@@ -4,9 +4,9 @@ use spinon_core::{
 };
 use spinon_render::{
     CssAxisClip, RuntimeBorderStyle, RuntimeCornerRadii, RuntimeImageObjectStyle,
-    RuntimeImageResourceKey, RuntimeMover, RuntimeRenderImage, RuntimeRoundedClip,
-    RuntimeRoundedMask, RuntimeScrollBox, RuntimeScrollBoxes, RuntimeScrollTarget,
-    rounded_pixel_rects,
+    RuntimeImageResourceKey, RuntimeMover, RuntimeNativeButton, RuntimeRenderImage,
+    RuntimeRoundedClip, RuntimeRoundedMask, RuntimeScrollBox, RuntimeScrollBoxes,
+    RuntimeScrollTarget, rounded_pixel_rects,
 };
 use spinon_render::{
     CssClip, CssRect, CssSize, OpaqueCssSrgb, RuntimeBorder, RuntimeBorderSide, RuntimeBoxShadow,
@@ -674,6 +674,99 @@ fn draws_border_corners(radii: RuntimeCornerRadii, clip: CssClip) {
                 let difference = (f64::from(pixel[channel]) - expected[channel]).abs();
                 // 정밀 합성은 색을 섞기 전에 8비트로 버림한다.
                 assert!(difference <= 1.5, "{place:?} {pixel:?} {expected:?}");
+            }
+        }
+    }
+}
+
+/// Chrome 159에서 빨간 바탕에 놓은 버튼의 모서리 픽셀을 배율 1로 쟀다.
+#[test]
+fn wgpu_readback_draws_native_buttons_like_chrome() {
+    let document = HostDocument::new().unwrap().snapshot();
+    let key = RuntimeRenderKey::new(
+        document.generation(),
+        document.document_revision(),
+        document.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    );
+    let paint = |red, green, blue| RuntimePaint::Opaque(OpaqueCssSrgb::new(red, green, blue));
+    // 배경과 테두리, 모서리는 단추의 모양이 대신한다.
+    let border = RuntimeBorderSide::new(2.0, paint(0, 0, 255)).unwrap();
+    let radii = RuntimeCornerRadii::new([[9.0; 2]; 4]).unwrap();
+    for (is_dark, is_disabled, width, expected) in [
+        (
+            false,
+            false,
+            20,
+            [
+                [0xe81414, 0x936a6a, 0x767676],
+                [0x936a6a, 0xbdbdbd, 0xefefef],
+                [0x767676, 0xefefef, 0xefefef],
+            ],
+        ),
+        (
+            false,
+            true,
+            20,
+            [
+                [0xf80606, 0xdb3030, 0xcf4747],
+                [0xdb3030, 0xdf6363, 0xee6060],
+                [0xcf4747, 0xee6060, 0xee6060],
+            ],
+        ),
+        (
+            true,
+            true,
+            20,
+            [
+                [0xdd0909, 0x4e3030, 0x363636],
+                [0x4e3030, 0x363636, 0x363636],
+                [0x363636, 0x363636, 0x363636],
+            ],
+        ),
+        (false, false, 4, [[0xefefef; 3]; 3]),
+        (false, true, 4, [[0xfa4848; 3]; 3]),
+        (true, false, 4, [[0x6b6b6b; 3]; 3]),
+    ] {
+        let rect = |x, y, width, height| CssRect::new(x, y, width, height).unwrap();
+        let red = RuntimeRenderBox::new(
+            NodeId::new(1).unwrap(),
+            rect(0.0, 0.0, 32.0, 24.0),
+            paint(255, 0, 0),
+            0,
+        );
+        let button = RuntimeNativeButton {
+            is_dark,
+            is_disabled,
+        };
+        let item = RuntimeRenderBox::new(
+            NodeId::new(2).unwrap(),
+            rect(4.0, 3.0, width as f32, 16.0),
+            paint(0, 0, 255),
+            1,
+        )
+        .with_border(RuntimeBorder::new(border, border, border, border))
+        .with_corner_radii(radii)
+        .with_native_button(Some(button));
+        let size = CssSize::new(32.0, 24.0).unwrap();
+        let scene = RuntimeRenderSnapshot::new(key, size, vec![red, item]).unwrap();
+        let places: Vec<(u32, u32)> = (0..3).flat_map(|y| (0..3).map(move |x| (x, y))).collect();
+        // 네 모서리의 모양은 뒤집어 놓은 것처럼 같다.
+        for (flips_x, flips_y) in [(false, false), (true, false), (false, true), (true, true)] {
+            let at = |(x, y): &(u32, u32)| {
+                let x = if flips_x { 3 + width - x } else { 4 + x };
+                (x, if flips_y { 18 - y } else { 3 + y })
+            };
+            let samples: Vec<_> = places.iter().map(at).collect();
+            let pixels = readback_runtime_scene_samples(&scene, 32, 24, &samples).unwrap();
+            for ((x, y), pixel) in places.iter().zip(&pixels) {
+                let expected: u32 = expected[*y as usize][*x as usize];
+                for (channel, shift) in [16, 8, 0].into_iter().enumerate() {
+                    let expected = f64::from((expected >> shift) & 0xff);
+                    let difference = (f64::from(pixel[channel]) - expected).abs();
+                    assert!(difference <= 8.0, "{button:?} {x},{y} {pixel:?} {expected}");
+                }
             }
         }
     }
