@@ -195,6 +195,7 @@ fn is_candidate(style: &ComputedElementStyle, frame: LayoutFrame) -> bool {
         && !is("isolation", "isolate")
         && !(is("display", "inline") && !style.is_atomic_inline)
         && style.layout_position == ComputedCssPosition::Static
+        && style.clip_path.is_none()
         && style.color_filters.is_empty()
         && style.transform.is_none()
         && is_opaque

@@ -138,6 +138,7 @@ pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "isolation",
     "pointer-events",
     "opacity",
+    "clip-path",
     "filter",
     "transform",
     "transform-origin",

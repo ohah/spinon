@@ -116,6 +116,7 @@ fn is_isolated(style: &ComputedElementStyle) -> bool {
         .is_some_and(|opacity| opacity.value() < 1.0);
     let is_transformed = style.transform.is_some();
     is_translucent
+        || style.clip_path.is_some()
         || !style.color_filters.is_empty()
         || is_transformed
         || style.properties.get("isolation").map(String::as_str) == Some("isolate")

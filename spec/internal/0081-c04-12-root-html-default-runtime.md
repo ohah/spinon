@@ -289,6 +289,21 @@ walk(step);</code></pre>
 
 [Chrome 159, Android와 iOS에서 비교한 색과 입력](evidence/root-html-color-filters/README.md)에는 검사한 지점과 기기별 차이가 있다.
 
+### 도형으로 자른 상자
+
+다음 상자에서는 왼쪽으로 치우친 원 안에 든 부분만 보인다. 원 바깥을 눌러도 이 상자나 안에 있는 글이 입력을 받지 않는다.
+
+```html
+<div style="width:104px; height:64px; background:#2e7197; clip-path:circle(25% at 30% 50%)">
+  <p>오늘</p>
+</div>
+```
+
+- 일반 HTML 상자에서 `clip-path:none`, `inset()`과 그 안의 `round`, `circle()`, `ellipse()`를 받는다. 기준 상자는 테두리 상자다. 폭과 높이가 정해지면 `ComputedClipPath::resolve_css_px`가 기준 상자의 왼쪽 위에서 잰 사각형과 모서리 네 곳의 반지름을 돌려준다. 원의 백분율 반지름은 대각선 길이를 √2로 나눈 값을 기준으로 한다. 타원은 각 축의 길이를 쓴다.
+- 도형은 쌓임 맥락을 만든다. 배치나 위치 기준은 바꾸지 않는다. `RuntimeRoundedClip`으로 도형 안에서만 상자와 자손을 그리며 `absolute`와 `fixed` 자손에도 같은 도형을 적용한다. 기존 `overflow` 영역과 도형이 겹친 부분만 보인다. 너비나 높이가 0이면 그림과 입력이 모두 사라진다.
+- 지원하지 않는 도형과 다른 기준 상자, 글줄에 걸친 일반 인라인은 `UnsupportedComputedProperty`에서 `clip-path`를 보고한다. 문서 루트의 도형은 그리는 범위를 구할 때 `UnsupportedComputedValue`로 거부한다. 다각형, SVG 경로와 마스크는 이 범위에 포함하지 않는다.
+- 기기 픽셀에 경계를 맞추므로 곡선 가장자리의 색과 입력이 Chrome과 다를 수 있다. [비교한 지점과 두 앱의 화면](evidence/root-html-clip-path/README.md)에 제외 기준을 적었다.
+
 ### 방향이 섞인 글
 
 `dir`이나 `direction`으로 문단의 방향을 정한다. 방향이 다른 글자와 숫자, 문장 부호가 섞이면 유니코드 양방향 알고리즘의 순서로 놓는다.

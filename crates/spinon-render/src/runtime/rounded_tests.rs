@@ -269,3 +269,12 @@ fn curves_keep_their_shape_left_of_and_above_the_origin() {
     assert!(pieces(0).iter().any(|(_, coverage)| *coverage < 1.));
     assert_eq!(pieces(50), pieces(0));
 }
+
+#[test]
+fn empty_clip_never_catches_a_pixel_straddling_its_edge() {
+    let pixel = [[19.5, 19.5], [20.5, 20.5]];
+    for end in [[20., 60.], [60., 20.], [20., 20.]] {
+        assert!(!Rounded::new([20., 20.], end, [[0.; 2]; 4]).touches(pixel));
+    }
+    assert!(Rounded::new([20., 20.], [21., 21.], [[0.; 2]; 4]).touches(pixel));
+}

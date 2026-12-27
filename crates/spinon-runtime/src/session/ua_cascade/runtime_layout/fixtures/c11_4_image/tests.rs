@@ -301,6 +301,7 @@ fn style(
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         c11_4_zoom: None,
         stacking_opacity: None,
+        clip_path: None,
         color_filters: Vec::new(),
         transform: None,
         stacking_visibility: None,

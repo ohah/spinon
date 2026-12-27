@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    main { display:none; }
+    body { width:360px; margin:0; background:#f6f9fc; color:#153c55; font:16px/24px sans-serif; }
+    h1 { margin:0 12px; font-size:22px; line-height:56px; }
+    section { display:flex; gap:12px; margin:0 0 16px 12px; }
+    aside { background:#d7e3ee; }
+    article, aside { width:104px; height:64px; }
+    article { position:relative; background:#2e7197; }
+    div { position:absolute; left:20px; top:14px; width:64px; height:36px; background:#f59e51; }
+    .edge { clip-path:inset(8px 24px 16px 12px); }
+    .pill { clip-path:inset(10% 8% round 40px); }
+    .corner { clip-path:inset(0 round 50% 4px 28px 0 / 60% 0 28px 0); }
+    .disc { clip-path:circle(); }
+    .small { clip-path:circle(25% at 30% 50%); }
+    .large { clip-path:circle(farthest-side at 25% 65%); }
+    .oval { clip-path:ellipse(44% 40%); }
+    .offset { clip-path:ellipse(closest-side farthest-side at 70% 60%); }
+    .nested { clip-path:inset(5px 10px round 20px); }
+    .nested div { clip-path:circle(16px at 35% 50%); }
+    .empty { clip-path:inset(0 90% 0 40%); }
+    .calc { --gap:18px; clip-path:inset(5px calc(12% + var(--gap)) round 20%); }
+    .swap .edge { clip-path:inset(0 16%); }
+    .swap .pill { clip-path:ellipse(); }
+    .swap .corner { clip-path:inset(8px round 20px); }
+    .swap .disc { clip-path:none; }
+    .swap .small { clip-path:circle(28px at 70% 50%); }
+    .swap .large { clip-path:circle(closest-side at 60% 50%); }
+    .swap .oval { clip-path:ellipse(25% 50% at 75% 50%); }
+    .swap .offset { clip-path:ellipse(farthest-side closest-side at 30% 40%); }
+    .swap .nested div { clip-path:circle(16px at 65% 50%); }
+    .swap .empty { clip-path:inset(-10%); }
+    .swap .calc { --gap:2px; }
+    .swap .plain { clip-path:circle(0); }
+  </style>
+</head>
+<body>
+  <h1>도형으로 자른 상자</h1>
+  <section>
+    <aside><article class="edge"><div></div></article></aside>
+    <aside><article class="pill"><div></div></article></aside>
+    <aside><article class="corner"><div></div></article></aside>
+  </section>
+  <section>
+    <aside><article class="disc"><div></div></article></aside>
+    <aside><article class="small"><div></div></article></aside>
+    <aside><article class="large"><div></div></article></aside>
+  </section>
+  <section>
+    <aside><article class="oval"><div></div></article></aside>
+    <aside><article class="offset"><div></div></article></aside>
+    <aside><article class="nested"><div></div></article></aside>
+  </section>
+  <section>
+    <aside><article class="empty"><div></div></article></aside>
+    <aside><article class="calc"><div></div></article></aside>
+    <aside><article class="plain"><div></div></article></aside>
+  </section>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

@@ -228,7 +228,7 @@ impl Rounded {
     /// 왼쪽 위가 `near`이고 오른쪽 아래가 `far`인 영역이 겹치는지 확인합니다. Blink처럼 맞닿기만 해도 겹친 것으로 봅니다.
     pub(super) fn touches(self, [near, far]: [[f64; 2]; 2]) -> bool {
         let overlaps = |axis: usize| near[axis] <= self.to[axis] && far[axis] >= self.from[axis];
-        if !overlaps(0) || !overlaps(1) {
+        if self.is_empty() || !overlaps(0) || !overlaps(1) {
             return false;
         }
         let signs = [[1.0, 1.0], [-1.0, 1.0], [-1.0, -1.0], [1.0, -1.0]];

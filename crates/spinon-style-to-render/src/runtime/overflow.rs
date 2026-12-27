@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+mod clip_path;
+
 use super::{HostDocumentSnapshot, HostNodeHandle, NodeId, StyleRenderError};
 use spinon_layout::LayoutOutput;
 use spinon_render::{
@@ -20,7 +22,7 @@ use spinon_style_to_layout::{StyleLayoutOutput, overflow_applies_to_viewport};
 /// 기본 HTML 화면에서 `visible`이 아닌 `overflow`가 그림과 입력을 자르는 범위입니다. 스크롤 상자의 내용은 자르는 범위를
 /// 스크롤 상자에 따로 적습니다.
 /// 자손은 부모가 아니라 자신의 기준 상자에서 범위를 물려받습니다. 그래서 절대 위치 상자는 자신과 기준
-/// 상자 사이에 있는 요소에 잘리지 않습니다.
+/// 상자 사이에 있는 요소의 `overflow`에는 잘리지 않습니다. `clip-path`는 기준과 관계없이 자손도 자릅니다.
 #[derive(Clone, Debug, Default)]
 pub struct RootHtmlOverflowClips {
     /// 상자 자신까지 포함해 내용을 자르는 범위
@@ -133,6 +135,24 @@ impl RootHtmlOverflowClips {
             }
             if style.transform.is_some() {
                 outer = clips.moved_by(node, outer, MoverKind::Transform)?;
+            }
+            let mut inherited = inherited;
+            if let Some(path) = &style.clip_path {
+                if handle == root {
+                    return Err(StyleRenderError::UnsupportedComputedValue {
+                        node,
+                        property: "clip-path",
+                        value: "문서 루트의 도형".into(),
+                    });
+                }
+                clip_path::apply(
+                    &mut clips.rounded,
+                    node,
+                    layout,
+                    path,
+                    &mut outer,
+                    &mut inherited,
+                )?;
             }
             let mut inner = outer;
             if let Some(clip) = outer.rounded {

@@ -19,6 +19,7 @@ mod c11_4_hyphens_css;
 mod c11_4_word_break_css;
 mod computed_background;
 mod computed_box_shadow;
+mod computed_clip_path;
 mod computed_corner_radii;
 mod computed_css_color;
 mod computed_list_item;
@@ -46,6 +47,7 @@ pub use computed_background::{
     ComputedLength, ComputedRadialSize,
 };
 pub use computed_box_shadow::ComputedBoxShadow;
+pub use computed_clip_path::{ComputedClipPath, ResolvedClipPath};
 pub use computed_corner_radii::ComputedCornerRadii;
 pub use computed_css_color::{ComputedCssColor, ComputedCssColorSpace};
 pub use computed_list_item::{ComputedListItem, ComputedListMarker};

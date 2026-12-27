@@ -123,6 +123,9 @@ impl DrawnDeclarations {
                 return true;
             }
             let id = id.to_physical(WritingMode::horizontal_tb());
+            if id == LonghandId::ClipPath && self.allowed.contains(&"clip-path") {
+                return crate::computed_clip_path::supports_declaration(declaration);
+            }
             if id == LonghandId::Filter && self.allowed.contains(&"filter") {
                 return super::color_filters::supports(declaration);
             }

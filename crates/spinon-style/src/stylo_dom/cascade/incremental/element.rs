@@ -386,6 +386,19 @@ pub(super) fn computed_element_output(
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         c11_4_zoom,
         stacking_opacity,
+        clip_path: if is_root_html && !layout_suppressed {
+            crate::ComputedClipPath::from_style(computed, is_inline).map_err(|_| {
+                CssCascadeError::UnsupportedComputedProperty {
+                    node: node_id,
+                    property: "clip-path",
+                    value: computed.computed_value_to_string(PropertyDeclarationId::Longhand(
+                        LonghandId::ClipPath,
+                    )),
+                }
+            })?
+        } else {
+            None
+        },
         color_filters: if is_root_html && !layout_suppressed {
             super::super::color_filters::computed(computed, node_id)?
         } else {

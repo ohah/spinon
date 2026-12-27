@@ -14,6 +14,8 @@ mod box_baselines;
 mod button_alignment;
 #[path = "flex_tests/buttons.rs"]
 mod buttons;
+#[path = "flex_tests/clip_path.rs"]
+mod clip_path;
 #[path = "flex_tests/clip_text.rs"]
 mod clip_text;
 #[path = "flex_tests/color_filters.rs"]
