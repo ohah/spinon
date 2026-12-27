@@ -17,6 +17,7 @@ test('C11.4 capitalize keeps the fixed English/ASCII boundary and layout-only so
     review: 'spec/internal/evidence/c11-4-anonymous-grid-text-transform-capitalize-plan-review-20-2026-11-01.md',
     fixture: 'tests/fixtures/css/c11/grid-track-sizing-c114-anonymous-text-transform-capitalize.html',
     textLayout: 'crates/spinon-text-layout/src/normalize.rs',
+    transform: 'crates/spinon-text-layout/src/normalize/text_transform.rs',
     textLayoutTest: 'crates/spinon-text-layout/src/tests/c11_4_text_transform.rs',
     ffi: 'crates/spinon-ffi/src/runtime_gpu/fixtures/c11_4/anonymous_text_items/computed_text_transform.rs',
     runtime: 'crates/spinon-runtime/src/session/ua_cascade/runtime_layout/fixtures/c11_4_anonymous_text/text_transform.rs',
@@ -62,7 +63,11 @@ test('C11.4 capitalize keeps the fixed English/ASCII boundary and layout-only so
 
   assert.match(text.textLayout, /TextTransformMode::Capitalize/);
   assert.match(text.textLayout, /is_ascii_alphabetic\(\)/);
-  assert.match(text.textLayout, /capitalize_word_start/);
+  assert.match(text.textLayout, /text_transform::apply\(input, &mut result\)/);
+  assert.match(text.transform, /TextTransformMode::Capitalize => capitalize\(text, previous\)/);
+  assert.match(text.transform, /segmenter\.segment_str\(&word_text\)[\s\S]*?if !is_word_start \|\| !can_start_word\(character\) \{\s*return None;\s*\}\s*is_word_start = false;/);
+  assert.match(text.textLayoutTest, /assert_eq!\(mapped\.source_utf16, index\.\.index \+ 1\)/);
+  assert.match(text.textLayoutTest, /assert_eq!\(mapped\.paragraph_utf8, expected_paragraph_range\)/);
   assert.match(text.textLayoutTest, /capitaliz(?:e|es).*source.ranges|capitalize.*preserves.ranges/is);
   assert.match(text.capture, /process\.argv\[4\]/);
   assert.match(text.capture, /scene\.runtimeSceneId/);

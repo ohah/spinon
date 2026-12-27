@@ -126,7 +126,14 @@ test('Android와 iOS runtime viewport가 고정 fixture 크기 대신 surface bo
 
   assert.match(ios, /viewportWidthCssPx\s*=\s*Float\(viewportSize\.width\)/);
   assert.match(ios, /viewportHeightCssPx\s*=\s*Float\(viewportSize\.height\)/);
-  assert.match(ios, /return\s*\(viewportWidthCssPx,\s*viewportHeightCssPx,\s*displayScale,\s*darkMode\)/);
+  // 최초 환경과 표면 갱신에서 검사 전용 경로를 빼면 두 곳 모두 실제 화면의 값으로 끝나야 한다.
+  const initial = ios.match(/private func currentEnvironment\(\)[^{]+\{\s*stateLock\.lock\(\)\s*defer \{ stateLock\.unlock\(\) \}\s*return\s*\(([^()]*)\)/)?.[1];
+  const updated = ios.match(/environmentInputs\s*=\s*\(([^()]*)\)\s*stateLock\.unlock\(\)/)?.[1];
+  for (const tuple of [initial, updated]) {
+    assert.ok(tuple, 'iOS 화면 환경을 찾지 못했습니다');
+    const defaults = tuple.split(',').map(field => field.split(':').at(-1).trim());
+    assert.deepEqual(defaults, ['viewportWidthCssPx', 'viewportHeightCssPx', 'displayScale', 'darkMode']);
+  }
   assert.match(ios, /presentationSequence\s*==\s*sequence/);
   assert.match(ios, /표면 크기 전환/);
   assert.match(ios, /expandedSurface\s*\?\s*341\s*:\s*301/);

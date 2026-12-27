@@ -22,9 +22,11 @@ test('C13.3 tap probe stays on the explicit opt-in fixture route', async () => {
   assert.match(activity,
     /spinon_c133_tap_probe[\s\S]*?SPINON_C133_GESTURE_FIXTURE_TEST/);
   assert.match(ios,
-    /c133TapProbeRequested && !c133GestureFixtureRequested/);
+    /if \(c133TapProbeRequested \|\| c133WheelProbeRequested\)\s*&& !c133GestureFixtureRequested \{[^{}]*reason=probe-requires-fixture-route[^{}]*\breturn\s*\}/);
   assert.match(ios,
-    /tap-probe-requires-scenario-3-or-4/);
+    /#if !SPINON_ENABLE_C133_GESTURE_FIXTURE_TEST_1\s*if c133GestureFixtureRequested \|\| c133TapProbeRequested \|\| c133WheelProbeRequested \{[^{}]*SPINON_C133_DISABLED[^{}]*\breturn\s*\}/);
+  assert.match(ios,
+    /if c133TapProbeRequested\s*&& \(c133GesturePolicyScenarioArguments\.count != 1\s*\|\| !\[3, 4\]\.contains\(c133GesturePolicyScenarioID\)\) \{[^{}]*tap-probe-requires-scenario-3-or-4[^{}]*\breturn\s*\}/);
 });
 
 test('Android counts only guarded View.OnClickListener activations and forwards accepted touch streams', async () => {
@@ -67,7 +69,7 @@ test('iOS tap waits for pan failure and configures pan from computed touch-actio
   assert.match(ios,
     /recognizer\.state == \.recognized[\s\S]*?c133TapActivationCount \+= 1/);
   assert.match(ios,
-    /tap-probe-requires-fixture-route/);
+    /if c133TapProbeRequested \{[^{}]*tapRecognizer\.require\(toFail: recognizer\)[^{}]*addGestureRecognizer\(tapRecognizer\)/);
 });
 
 test('tap plan has twenty distinct pre-implementation failure perspectives', async () => {

@@ -169,10 +169,15 @@ test('Android·iOS C11.3.2 진입과 거부 경로가 고정 scene 및 run ID를
     /isC1132GridNamedLinePixelSamples\(pixelMatrixSamples\)/);
   assert.match(androidDemo.toString('utf8'),
     /C1132_GRID_NAMED_LINE_REJECT_SCENE_ID/);
-  const runtimeDispatch = iosAppDelegate.toString('utf8')
-    .match(/let runRuntimeGpu =([\s\S]*?)\n\s*let runR05AttributionProbe/)?.[1];
-  assert.ok(runtimeDispatch, 'iOS AppDelegate runtime GPU routing declaration is missing');
-  assert.match(runtimeDispatch, /arguments\.contains\("--spinon-c1132-grid-named-lines"\)/);
+  const app = iosAppDelegate.toString('utf8');
+  const base = app.match(/let runRuntimeGpuBase = ([^\n]+(?:\n\s*\|\|[^\n]+)*)/)?.[1];
+  assert.ok(base, 'iOS 공통 GPU 진입 조건이 없습니다');
+  assert.match(base, /\|\| arguments\.contains\("--spinon-c1132-grid-named-lines"\)/);
+  const routes = app.match(/#if SPINON_ENABLE_C18_IMAGE_PAINT_FIXTURE_TEST_1\s+let runRuntimeGpu = ([\s\S]*?)#else\s+let runRuntimeGpu = ([^\n]+)\s*#endif/);
+  assert.ok(routes, '이미지 검사 기능을 켜고 끈 빌드를 모두 확인합니다');
+  assert.match(routes[1], /^runRuntimeGpuBase\s*\|\|/);
+  assert.equal(routes[2].trim(), 'runRuntimeGpuBase');
+  assert.match(app, /if runRuntimeGpu \{[^{}]*window\.rootViewController = C0410RuntimeGpuDemoViewController\(\)/);
   assert.match(iosDemo.toString('utf8'),
     /hasFixedC1132NamedLineSamples\(samples\)/);
   assert.match(iosDemo.toString('utf8'),
