@@ -76,6 +76,7 @@ function router(initial,resolve,driver) {
   driver.connect?.(publish,close);
   return Object.freeze({
     current() { open(); return current; },
+    canBack() { open(); return !pending && driver.canBack(); },
     push:to=>move(to,false),
     replace:to=>move(to,true),
     back() {

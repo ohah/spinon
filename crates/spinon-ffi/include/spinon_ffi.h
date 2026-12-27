@@ -356,6 +356,10 @@ int32_t spinon_runtime_gpu_host_replace_style(SpinonRuntimeGpuHost *host,
     char *output, size_t output_capacity);
 #endif
 void spinon_runtime_gpu_controls_free(char *controls);
+/* controls의 backSequence와 같은 버튼의 id를 전달합니다. 성공하면 다시 draw합니다. */
+int32_t spinon_runtime_gpu_host_system_back(SpinonRuntimeGpuHost *host,
+    uint64_t sequence, uint64_t node, uint64_t timeout_ms,
+    char *output, size_t output_capacity);
 /* 직전 draw에서 받은 입력 노드와 UTF-16 코드 유닛을 전달하고 성공 뒤 draw합니다. */
 int32_t spinon_runtime_gpu_host_edit_text(SpinonRuntimeGpuHost *host,
     uint64_t node, const uint16_t *text, size_t length, uint64_t timeout_ms,

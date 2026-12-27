@@ -45,6 +45,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native void destroy(long ptr);
     private static native byte[] controls(long ptr);
     private static native boolean edit(long ptr, long node, String text);
+    private static native boolean systemBack(long ptr, long sequence, long node);
     private static native boolean drag(long ptr, float x, float y, int dx, int dy, boolean start);
 
     private static native boolean preview();
@@ -163,6 +164,47 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         return ++epoch;
     }
 
+    private long backNode;
+    private long backSequence;
+    private Object backCallback;
+    private boolean resumed;
+
+    // API 30~32에서는 새 콜백 형식을 로드하지 않는다.
+    private static final class BackApi33 {
+        static Object register(SpinonActivity owner) {
+            android.window.OnBackInvokedCallback callback = owner::goBack;
+            owner.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+            return callback;
+        }
+        static void remove(SpinonActivity owner, Object callback) {
+            owner.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                    (android.window.OnBackInvokedCallback)callback);
+        }
+    }
+
+    private void updateBackCallback() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        boolean enabled = resumed && backNode != 0;
+        if (enabled && backCallback == null) backCallback = BackApi33.register(this);
+        else if (!enabled && backCallback != null) {
+            BackApi33.remove(this, backCallback);
+            backCallback = null;
+        }
+    }
+
+    private void goBack() {
+        if (!resumed || !ready || backNode == 0 || !holder.getSurface().isValid()) return;
+        long token = invalidateFrame(), node = backNode, sequence = backSequence;
+        render.post(() -> complete(token, systemBack(host, sequence, node)));
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() {
+        if (backNode == 0) super.onBackPressed();
+        else goBack();
+    }
+
     private void press(float px, float py) {
         if (!ready) return;
         if (getCurrentFocus() instanceof EditText) {
@@ -193,6 +235,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             if (!ready) {
                 for (View view : elements.values()) frame.removeView(view);
                 elements.clear();
+                backNode = 0;
+                updateBackCallback();
             }
         });
     }
@@ -327,6 +371,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         int width = holder.getSurfaceFrame().width();
         int height = holder.getSurfaceFrame().height();
         int previous = View.NO_ID;
+        long target = 0, sequence = 0;
         for (int i=0; i<controls.length(); i++) {
             JSONObject c = controls.getJSONObject(i);
             long node = c.getLong("id");
@@ -342,6 +387,11 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 right = Math.min(width, right);
                 bottom = Math.min(height, bottom);
                 if (left >= right || top >= bottom) continue;
+            }
+            if (kind.equals("button") && c.has("backSequence") && !c.getBoolean("disabled")
+                    && !(preview() && picking())) {
+                target = node;
+                sequence = c.getLong("backSequence");
             }
             live.add(node);
             View view = elements.get(node);
@@ -377,6 +427,9 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             frame.removeView(entry.getValue());
             return true;
         });
+        backNode = target;
+        backSequence = sequence;
+        updateBackCallback();
         if (notice != null) notice.bringToFront();
     }
 
@@ -392,6 +445,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     }
 
     @Override public void surfaceDestroyed(SurfaceHolder holder) {
+        backNode = 0;
+        updateBackCallback();
         invalidateFrame();
         // 콜백 반환 뒤에는 렌더 큐가 이 표면을 사용하지 않도록 한다.
         CountDownLatch done = new CountDownLatch(1);
@@ -449,10 +504,14 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
 
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
+        updateBackCallback();
         if (preview()) frame.post(checkStyle);
     }
 
     @Override protected void onPause() {
+        resumed = false;
+        updateBackCallback();
         frame.removeCallbacks(checkStyle);
         stopCoast();
         if (velocity != null) velocity.recycle();

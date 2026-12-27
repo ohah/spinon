@@ -27,8 +27,22 @@ router.close();
 - subscribe(fn)은 해제 함수를 반환한다. 초기 호출은 없으며 이동 시 등록 순서대로 호출한다. 해제는 여러 번 해도 된다. 구독자의 예외는 다른 구독자 호출 후 AggregateError로 전달하고 확정된 기록은 유지한다. close()는 구독과 기록 소유권을 해제한다. 웹 브라우저의 방문 기록은 지우지 않는다.
 - RouterError.code는 경로 오류 INVALID_URL·ROUTES·UNREGISTERED, 브라우저·소유권 오류 BROWSER·OWNER, 구독자 오류 SUBSCRIBER, 이동 중 BUSY, 종료 후 CLOSED다. 브라우저 기록 쓰기 자체가 실패하면 원래 예외를 전달한다. 다른 소유자의 기록으로 popstate가 발생하면 라우터를 닫고 오류를 알린다.
 
+## Android 시스템 뒤로 가기
+
+2026-12-28 · `0.1.0-draft` · [예제](../../packages/cli/examples/history/App.jsx) · [두 번들러와 대조군](../internal/evidence/u13-android-back-2026-12-28/README.md)
+
+`router.canBack(): boolean`은 현재 앱이 돌아갈 수 있는 이전 방문 항목이 있는지 반환한다. 이동 후 구독자에서도 읽을 수 있다. 웹에서 popstate 대기 중에는 false다. 종료 뒤에는 CLOSED, 브라우저 기록 소유권이 달라지면 OWNER다. 화면을 구독 중인 React 컴포넌트에서 반환값으로 버튼을 제어한다.
+
+```jsx
+{router.canBack() && <button data-spinon-back="true" onClick={() => router.back()}>목록으로</button>}
+```
+
+모바일 문서 어댑터는 button의 문자열 true와 클릭 처리기를 확인한다. 지정하지 않으려면 속성을 생략하거나 null을 쓴다. 잘못된 값이나 처리기 누락은 TypeError다. 웹에서는 기존 History를 사용한다. Android는 현재 컨트롤 중 지정한 활성 버튼이 하나이고 화면 영역이 남을 때 콜백을 등록한다. 중복 지정, 비활성 버튼만 있는 경우, 선택 모드와 미지정 상태는 OS 기본 동작을 따른다. 앱이 첫 위치에서 버튼을 해제한다. 앱 일시 중지나 표면 제거 때는 콜백을 해제한다.
+
+내부 C 인터페이스 [spinon_runtime_gpu_host_system_back](../../crates/spinon-ffi/include/spinon_ffi.h)은 controls의 backSequence와 해당 버튼의 id를 받는다. 제출한 화면과 대상이 일치할 때만 클릭 처리기를 한 번 실행하고 다음 장면을 준비한다. 잘못된 인자 또는 지난 화면의 요청은 거부한다. 새 화면은 호스트가 그린 뒤에 표시된다. [대상 재검사](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/back.rs)에서 버튼의 중앙 좌표나 별도 방문 스택을 사용하지 않는다.
+
 ## 복원과 제한
 
-방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·화면 제목과 접근성 포커스는 앱이 별도로 관리한다. OS 뒤로 가기와 외부 딥링크 수신, 동적 경로 패턴과 타사 라우터 연동은 제공하지 않는다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.
+방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·화면 제목과 접근성 포커스는 앱이 별도로 관리한다. 외부 딥링크 수신, 동적 경로 패턴과 타사 라우터 연동은 제공하지 않는다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.
 
 [세 플랫폼의 동작 근거](../internal/evidence/u10-location-history-2026-12-28/README.md) · 2026-12-28 첫 계약, 이전 절차 없음.

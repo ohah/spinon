@@ -78,6 +78,13 @@ Java_dev_spinon_counter_SpinonActivity_controls(JNIEnv *env, jclass, jlong ptr) 
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
+Java_dev_spinon_counter_SpinonActivity_systemBack(JNIEnv *, jclass, jlong ptr, jlong sequence, jlong node) {
+  auto *a = app(ptr);
+  return a->result(a->mounted && !spinon_runtime_gpu_host_system_back(
+      a->host, sequence, node, a->timeout, a->report, sizeof(a->report)) && a->draw());
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
 Java_dev_spinon_counter_SpinonActivity_edit(JNIEnv *env, jclass, jlong ptr, jlong node, jstring text) {
   auto *a = app(ptr);
   auto value = env->GetStringChars(text, nullptr);

@@ -1,0 +1,50 @@
+{
+  "mode": "disabled",
+  "bundler": "vite",
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.pbff6066c5afd852d"
+  },
+  "pid": "24215",
+  "steps": [
+    [
+      "initial",
+      "처음 목록"
+    ],
+    [
+      "pushed",
+      "상세 42"
+    ],
+    [
+      "replaced",
+      "상세 43"
+    ]
+  ],
+  "foreground": false,
+  "native": "27a6a820ff494713c490cf675957a71179ccf8edd5fb81b5b8379301a502928c",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 385901,
+      "sha256": "b05140b4b6144b843d8dabe13fd01c0ce7f280fbd255bce0fb91436707ea21cd"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 646076,
+      "sha256": "f72071df01ed15a5d091b7913b57691eecca34eeeadc2da0b3227163965f7efd"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 523,
+      "sha256": "6538deba5efde5a7b5fcd96a78cff74ca4f21c45ebcce166b92fcb0e62c1c2f5"
+    }
+  ]
+}

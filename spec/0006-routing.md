@@ -14,6 +14,7 @@
 | --- | --- | --- |
 | `push(to)` | 현재 사이트의 새 방문 항목과 URL을 만든다. | 새 화면 항목을 앱 스택에 넣는다. |
 | `replace(to)` | 현재 방문 항목과 URL을 바꾼다. | 현재 화면 항목을 교체한다. |
+| `canBack()` | 현재 소유한 이전 앱 항목이 있고 이동 완료를 기다리지 않을 때 참이다. | 메모리 기록에 이전 항목이 있을 때 참이다. |
 | `back()` | 이전 방문 항목으로 이동을 요청한다. | 앱 스택의 이전 화면으로 이동을 요청한다. |
 | `current()` / `subscribe()` | 현재 위치를 읽고 변경을 구독한다. | 동일한 형태의 위치를 읽고 변경을 구독한다. |
 
@@ -44,6 +45,9 @@
 관련 공식 문서: [React Router 메모리 라우터](https://reactrouter.com/api/data-routers/createMemoryRouter), [TanStack Router 기록 유형](https://tanstack.com/router/latest/docs/guide/history-types), [TanStack Router 설치 요구 사항](https://tanstack.com/router/latest/docs/quick-start), [Vue Router 기록 모드](https://router.vuejs.org/guide/essentials/history-mode), [Vue Router 링크 확장](https://router.vuejs.org/guide/advanced/extending-router-link), [SvelteKit 라우팅](https://svelte.dev/docs/kit/routing).
 
 ## 플랫폼 입력
+
+[Android 시스템 뒤로 가기](api/router.md#android-시스템-뒤로-가기)는 문서 앱이 지정한 한 버튼을 실행한다. 첫 화면에서 지정하지 않으면 플랫폼 기본 동작을 따른다. [가상 기기 비교](internal/evidence/u13-android-back-2026-12-28/README.md)
+
 
 - 앱 시작 URL 또는 딥링크를 첫 위치로 변환한다. 지원하지 않는 경로는 앱이 등록한 오류 화면으로 보낸다.
 - Android 시스템 뒤로 가기와 iOS의 뒤로 가기 동작은 앱 스택에 이전 항목이 있으면 라우터로 전달한다. 루트 화면에서의 종료·무시·상위 앱 전달 정책은 플랫폼별로 명시한다.

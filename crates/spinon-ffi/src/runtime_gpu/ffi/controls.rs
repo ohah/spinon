@@ -1,3 +1,4 @@
+mod back;
 mod list;
 
 use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
@@ -9,8 +10,13 @@ use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 use std::ptr;
 
-fn controls(doc: &HostDocumentSnapshot, scene: &RuntimeRenderSnapshot) -> Vec<serde_json::Value> {
+fn controls(
+    doc: &HostDocumentSnapshot,
+    scene: &RuntimeRenderSnapshot,
+    sequence: u64,
+) -> Vec<serde_json::Value> {
     let mut out = Vec::new();
+    let mut targets = Vec::new();
     let scale = scene
         .page_scale_transform()
         .map_or(1., |m| m.physical_scale());
@@ -82,9 +88,18 @@ fn controls(doc: &HostDocumentSnapshot, scene: &RuntimeRenderSnapshot) -> Vec<se
         if label.is_empty() && kind != "input" {
             continue;
         }
+        if kind == "button"
+            && attr("disabled").is_none()
+            && attr("data-spinon-back").as_deref() == Some("true")
+        {
+            targets.push(out.len());
+        }
         out.push(json!({"id": node.get(), "kind":kind, "label":label, "disabled":attr("disabled").is_some(),
             "value":attr("value").unwrap_or_default(), "placeholder":attr("placeholder").unwrap_or_default(),
             "x":x, "y":y, "width":w, "height":h}));
+    }
+    if let [index] = targets.as_slice() {
+        out[*index]["backSequence"] = json!(sequence);
     }
     out
 }
@@ -155,7 +170,7 @@ impl RuntimeGpuHost {
             .as_ref()
             .filter(|s| s.presented && s.sequence == seq)?;
         let doc = self.session.document_for_scene(scene.snapshot.key())?;
-        let data = serde_json::to_string(&controls(&doc, &scene.snapshot)).ok()?;
+        let data = serde_json::to_string(&controls(&doc, &scene.snapshot, seq)).ok()?;
         (self.presentation_sequence() == seq)
             .then(|| CString::new(data).ok())
             .flatten()

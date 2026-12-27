@@ -1080,6 +1080,13 @@ fn edits_and_taps_share_a_single_presented_frame() {
     assert_eq!(scenes.take_edit(node), Some((seq + 1, key)));
     assert!(scenes.take_edit(node).is_none());
     assert!(scenes.take_tap([1., 1.]).is_err());
+    let seq = publish();
+    assert!(scenes.take_control(node, Some(seq + 1)).is_none());
+    assert!(scenes.take_control(other, Some(seq)).is_none());
+    assert_eq!(scenes.take_control(node, Some(seq)), Some((seq + 1, key)));
+    assert!(scenes.take_control(node, Some(seq)).is_none());
+    assert!(scenes.take_edit(node).is_none());
+    assert!(scenes.take_tap([1., 1.]).is_err());
     publish();
     scenes.take_tap([1., 1.]).unwrap();
     assert!(scenes.take_edit(node).is_none());

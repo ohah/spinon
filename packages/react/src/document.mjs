@@ -23,6 +23,14 @@ function attributes(type, props, sourceAttribute) {
       attrs.set(key, value);
       continue;
     }
+    if (type === 'button' && key === 'data-spinon-back') {
+      if (value == null) continue;
+      if (value !== 'true' || typeof props.onClick !== 'function') {
+        throw new TypeError('data-spinon-back에는 문자열 true와 onClick이 필요합니다');
+      }
+      attrs.set(key, value);
+      continue;
+    }
     if (type === 'div' && key === 'onViewportChange') {
       if (value != null) {
         if (typeof value !== 'function') throw new TypeError('onViewportChange는 함수여야 합니다');

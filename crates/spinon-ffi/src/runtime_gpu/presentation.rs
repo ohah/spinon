@@ -186,12 +186,22 @@ impl PresentationScenes {
     }
 
     pub(super) fn take_edit(&self, node: NodeId) -> Option<(u64, spinon_render::RuntimeRenderKey)> {
+        self.take_control(node, None)
+    }
+
+    pub(super) fn take_control(
+        &self,
+        node: NodeId,
+        expected: Option<u64>,
+    ) -> Option<(u64, spinon_render::RuntimeRenderKey)> {
         let scene = lock(&self.scene);
         let _commit = lock(&self.present_commit);
         let current = scene
             .as_ref()
             .filter(|s| s.presented && s.sequence == self.sequence())?;
-        if !current.snapshot.boxes().iter().any(|b| b.node_id() == node) {
+        if expected.is_some_and(|sequence| sequence != current.sequence)
+            || !current.snapshot.boxes().iter().any(|b| b.node_id() == node)
+        {
             return None;
         }
         let next = current.sequence.checked_add(1)?;

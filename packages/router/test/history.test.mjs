@@ -25,7 +25,7 @@ test('메모리에서 중복 검색 조건, 교체와 반복 방문을 구분한
   assert.equal(r.push('/%ED%95%9C%EA%B8%80').href,encodeURI('/한글'));
   r.close();
   r.close();
-  for(const act of [r.current,r.back,()=>r.push('/'),()=>r.subscribe(()=>{})])
+  for(const act of [r.current,r.canBack,r.back,()=>r.push('/'),()=>r.subscribe(()=>{})])
     assert.throws(act,problem('CLOSED'));
 });
 
@@ -95,13 +95,17 @@ test('웹은 실제 기록 변경 통지에 맞춰 이동하며 한 소유자만
   assert.throws(()=>createBrowserRouter({routes,browser}),problem('OWNER'));
   const first=r.current(),log=[];
   r.subscribe(e=>log.push(e.href));
+  assert.equal(r.canBack(),false);
   const second=r.push('/feed?q=a');
+  assert.equal(r.canBack(),true);
   assert.equal(r.back(),true);
   assert.equal(r.current(),second);
+  assert.equal(r.canBack(),false);
   assert.throws(()=>r.back(),problem('BUSY'));
   assert.throws(()=>r.replace('/'),problem('BUSY'));
   browser.pop(0);
   assert.equal(r.current().key,first.key);
+  assert.equal(r.canBack(),false);
   assert.equal(r.back(),false);
   browser.pop(1);
   assert.equal(r.current().key,second.key);
@@ -132,4 +136,19 @@ test('브라우저 쓰기나 이동 요청 실패 후 다시 시도할 수 있�
   browser.history.back=()=>{ throw Error('이동 실패'); };
   assert.throws(()=>r.back(),/이동 실패/);
   assert.equal(r.replace('/feed/42').pathname,'/feed/42');
+});
+
+test('메모리 기록은 구독 중에도 새 위치에서 돌아갈 수 있는지 알려준다',()=>{
+  const r=createMemoryRouter({routes});
+  const states=[];
+  r.subscribe(()=>states.push(r.canBack()));
+  assert.equal(r.canBack(),false);
+  r.replace('/feed');
+  r.push('/feed/42');
+  r.replace('/feed');
+  r.push('/');
+  r.back();
+  r.back();
+  assert.deepEqual(states,[false,true,true,true,true,false]);
+  assert.equal(r.back(),false);
 });

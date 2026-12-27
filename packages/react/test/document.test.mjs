@@ -234,3 +234,16 @@ test('문서의 높이와 화면 콜백은 div의 제한된 속성만 받는다'
   assert.throws(()=>fixture().root.render(h('button',{onViewportChange:()=>{}})),/지원하지 않는 속성/);
   assert.throws(()=>fixture().root.render(h('div',{onViewportChange:123})),/함수/);
 });
+
+test('뒤로 가기는 명시한 버튼에만 붙이고 해제할 때 속성을 제거한다',()=>{
+  const key='data-spinon-back';
+  const {root,batches}=fixture();
+  const button=value=>h('button',{[key]:value,onClick:()=>{}},'돌아가기');
+  root.render(button('true'));
+  assert.ok(batches.at(-1).some(op=>op.type==='setAttribute' && op.name===key && op.value==='true'));
+  root.render(button(null));
+  assert.ok(batches.at(-1).some(op=>op.type==='removeAttribute' && op.name===key));
+  for (const value of [true,1,'false','']) assert.throws(()=>fixture().root.render(button(value)),/data-spinon-back/);
+  assert.throws(()=>fixture().root.render(h('button',{[key]:'true'})),/onClick/);
+  assert.throws(()=>fixture().root.render(h('div',{[key]:'true'})),/지원하지 않는 속성/);
+});

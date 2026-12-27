@@ -7,6 +7,7 @@ export type Location = Readonly<{
 }>;
 export interface Router {
   current(): Location;
+  canBack(): boolean;
   push(to: string): Location;
   replace(to: string): Location;
   back(): boolean;
