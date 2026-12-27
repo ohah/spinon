@@ -1,0 +1,101 @@
+{
+  "mode": "disabled",
+  "bundler": "vite",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon Refresh",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.p05815bbb91cacbc0"
+  },
+  "steps": [
+    [
+      "root",
+      "처음 목록",
+      [
+        2,
+        466,
+        282,
+        466
+      ]
+    ],
+    [
+      "initial",
+      "처음 목록",
+      "상세 열기"
+    ],
+    [
+      "pushed",
+      "상세 42",
+      "상세 교체"
+    ],
+    [
+      "replaced",
+      "상세 43",
+      [
+        130,
+        466,
+        370,
+        466
+      ]
+    ],
+    [
+      "center",
+      "상세 43",
+      [
+        18,
+        466,
+        282,
+        466
+      ]
+    ],
+    [
+      "outside",
+      "상세 43",
+      [
+        2,
+        466,
+        68,
+        466
+      ]
+    ],
+    [
+      "short",
+      "상세 43",
+      [
+        2,
+        466,
+        282,
+        466
+      ]
+    ],
+    [
+      "ignored",
+      "상세 43",
+      null
+    ]
+  ],
+  "native": "51702665ab0ecc40a74e90d5137f68e5757f283d23307f137ec0caceec0d1215",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 385901,
+      "sha256": "b05140b4b6144b843d8dabe13fd01c0ce7f280fbd255bce0fb91436707ea21cd"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 646076,
+      "sha256": "f72071df01ed15a5d091b7913b57691eecca34eeeadc2da0b3227163965f7efd"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 523,
+      "sha256": "6538deba5efde5a7b5fcd96a78cff74ca4f21c45ebcce166b92fcb0e62c1c2f5"
+    }
+  ]
+}

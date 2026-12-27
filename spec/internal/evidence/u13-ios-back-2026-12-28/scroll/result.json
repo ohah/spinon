@@ -1,0 +1,131 @@
+{
+  "mode": "scroll",
+  "bundler": "vite",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon Refresh",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.paca9edbed9f06588"
+  },
+  "steps": [
+    [
+      "root",
+      "처음 목록",
+      [
+        2,
+        466,
+        282,
+        466
+      ]
+    ],
+    [
+      "initial",
+      "처음 목록",
+      "상세 열기"
+    ],
+    [
+      "pushed",
+      "상세 42",
+      "상세 교체"
+    ],
+    [
+      "replaced",
+      "상세 43",
+      [
+        130,
+        466,
+        370,
+        466
+      ]
+    ],
+    [
+      "center",
+      "상세 43",
+      [
+        18,
+        466,
+        282,
+        466
+      ]
+    ],
+    [
+      "outside",
+      "상세 43",
+      [
+        2,
+        466,
+        68,
+        466
+      ]
+    ],
+    [
+      "short",
+      "상세 43",
+      [
+        2,
+        726,
+        2,
+        162
+      ]
+    ],
+    [
+      "scrolled",
+      "상세 끝",
+      [
+        2,
+        162,
+        2,
+        726
+      ]
+    ],
+    [
+      "top",
+      "상세 43",
+      [
+        2,
+        466,
+        282,
+        466
+      ]
+    ],
+    [
+      "returned",
+      "처음 목록",
+      "상세 열기"
+    ],
+    [
+      "again",
+      "상세 42",
+      "목록으로"
+    ],
+    [
+      "button",
+      "처음 목록",
+      null
+    ]
+  ],
+  "native": "8bad258f8eb4ebf958d2297511f5a7ef867d0ab4b3bda711151bf82db449abd8",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 386140,
+      "sha256": "c4647e1a3d868a9bb49d8f1311758b79c2c5330a79c9e0085f79359b28b15209"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 646349,
+      "sha256": "c892c2c8f54e8555238f9c068eeb963957dda927007a4627b85f8ebf761c3ae9"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 550,
+      "sha256": "0064027bb0947579b895261e1d5f0d78ee04e7dd693cc94afc260a507f7cd383"
+    }
+  ]
+}

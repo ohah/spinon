@@ -46,7 +46,7 @@
 
 ## 플랫폼 입력
 
-[Android 시스템 뒤로 가기](api/router.md#android-시스템-뒤로-가기)는 문서 앱이 지정한 한 버튼을 실행한다. 첫 화면에서 지정하지 않으면 플랫폼 기본 동작을 따른다. [가상 기기 비교](internal/evidence/u13-android-back-2026-12-28/README.md)
+[Android 시스템 뒤로 가기](api/router.md#android-시스템-뒤로-가기)는 문서 앱이 지정한 한 버튼을 실행한다. 첫 화면에서 지정하지 않으면 플랫폼 기본 동작을 따른다. [iOS 왼쪽 가장자리](api/router.md#ios-왼쪽-가장자리)도 같은 버튼과 연결하고 첫 화면에서는 앱을 유지한다. [가상 기기 비교](internal/evidence/u13-android-back-2026-12-28/README.md)
 
 
 - 앱 시작 URL 또는 딥링크를 첫 위치로 변환한다. 지원하지 않는 경로는 앱이 등록한 오류 화면으로 보낸다.

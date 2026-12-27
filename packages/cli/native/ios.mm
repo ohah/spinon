@@ -35,6 +35,9 @@
   CGFloat _scale;
   BOOL _dark;
   BOOL _dragging;
+  UIPanGestureRecognizer *_back;
+  uint64_t _backNode, _backSequence;
+  NSUInteger _backStart;
   CADisplayLink *_coast;
   CFTimeInterval _start, _last;
   double _velocity;
@@ -60,6 +63,12 @@
   self.isAccessibilityElement = NO;
   UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tap:)];
   UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(pan:)];
+  _back = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(back:)];
+  _back.maximumNumberOfTouches = 1;
+  _back.delegate = self;
+  _back.enabled = NO;
+  [self addGestureRecognizer:_back];
+  [pan requireGestureRecognizerToFail:_back];
   tap.delegate = self;
   pan.delegate = self;
   [self addGestureRecognizer:tap];
@@ -76,6 +85,7 @@
 
 - (void)resign:(NSNotification *)notification {
   _dragging = NO;
+  _backStart = 0;
   [self stopCoast];
 }
 
@@ -116,7 +126,10 @@
 #endif
 
 - (void)willMoveToWindow:(UIWindow *)window {
-  if (!window) [self stopCoast];
+  if (!window) {
+    _backStart = 0;
+    [self stopCoast];
+  }
 #ifdef SPINON_CLI_PREVIEW
   [_styleTimer invalidate];
   if (window) {
@@ -183,6 +196,7 @@
     if ([old isKindOfClass:SpinonList.class]) [old removeFromSuperview];
   }
   NSMutableSet *removed = [NSMutableSet setWithArray:_fields.allKeys];
+  _backNode = 0;
   for (NSDictionary *control in controls) {
     NSNumber *node = control[@"id"];
     NSString *kind = control[@"kind"];
@@ -250,6 +264,10 @@
       item.accessibilityTraits = button ? UIAccessibilityTraitButton : link ? UIAccessibilityTraitLink :
           [kind isEqualToString:@"img"] ? UIAccessibilityTraitImage : UIAccessibilityTraitStaticText;
       if (!enabled) item.accessibilityTraits |= UIAccessibilityTraitNotEnabled;
+      if (enabled && button && control[@"backSequence"]) {
+        _backNode = node.unsignedLongLongValue;
+        _backSequence = [control[@"backSequence"] unsignedLongLongValue];
+      }
       if (enabled && (button || link)) {
         __weak SpinonView *weakView = self;
         NSUInteger epoch = _epoch;
@@ -263,6 +281,10 @@
       [items addObject:item];
     }
   }
+#ifdef SPINON_CLI_PREVIEW
+  if (kPick) _backNode = 0;
+#endif
+  _back.enabled = _backNode != 0;
   for (NSNumber *node in removed) {
     [_fields[node] removeFromSuperview];
     [_fields removeObjectForKey:node];
@@ -297,7 +319,43 @@
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldReceiveTouch:(UITouch *)touch {
   if (touch.view != self) [self stopCoast];
+  if (gesture == _back) {
+    CGFloat x = [touch locationInView:self].x;
+    return touch.view == self && x >= 0 && x <= 16;
+  }
   return touch.view == self;
+}
+
+- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gesture {
+  if (gesture != _back) return YES;
+  CGPoint v = [_back velocityInView:self];
+  return _ready && _backNode && _down == _epoch && v.x > std::abs(v.y);
+}
+
+- (void)back:(UIPanGestureRecognizer *)gesture {
+  if (gesture.state == UIGestureRecognizerStateBegan) {
+    _backStart = _epoch;
+    return;
+  }
+  if (gesture.state == UIGestureRecognizerStateChanged) return;
+  NSUInteger start = _backStart;
+  _backStart = 0;
+  if (gesture.state != UIGestureRecognizerStateEnded || !_ready || !_backNode ||
+      !start || start != _epoch || !self.window ||
+      UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+  CGPoint delta = [gesture translationInView:self];
+  if (delta.x < self.bounds.size.width / 4 || delta.x <= std::abs(delta.y)) return;
+  [self stopCoast];
+  [self endEditing:YES];
+  _ready = NO;
+  uint64_t sequence = _backSequence, node = _backNode;
+  NSUInteger epoch = ++_epoch;
+  dispatch_async(_render, ^{
+    AppHost *app = self->_app.get();
+    BOOL ok = app->mounted && !spinon_runtime_gpu_host_system_back(app->host, sequence, node,
+        app->timeout, app->report, sizeof(app->report)) && app->draw();
+    [self finish:epoch success:ok];
+  });
 }
 
 - (void)pan:(UIPanGestureRecognizer *)gesture {

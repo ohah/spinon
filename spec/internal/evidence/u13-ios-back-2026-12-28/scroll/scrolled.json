@@ -1,0 +1,24 @@
+[
+  {
+    "role": "AXApplication",
+    "label": "스피논",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    },
+    "enabled": true
+  },
+  {
+    "role": "AXStaticText",
+    "label": "상세 끝",
+    "frame": {
+      "y": 750,
+      "x": 28,
+      "width": 346,
+      "height": 42
+    },
+    "enabled": true
+  }
+]
