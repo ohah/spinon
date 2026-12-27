@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const combinations=['web','android','ios'].flatMap(p=>['vite','rspack'].map(b=>[p,b]));
+const expected=[
+  ['initial','기록 없음','',false,false],
+  ['typed','입력 73','73',true,false],
+  ['saved','저장 1회','73',false,true],
+  ['repeated','저장 1회','73',false,true],
+  ['reset','기록 없음','',false,false],
+];
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+const project=new URL('../examples/record/',import.meta.url);
+const inputs=['App.jsx','App.css','spinon.json','../../../../assets/spinon-icon-192.png',
+  '../../scripts/check-record.mjs','../../scripts/record-host.mjs'];
+const roles={
+  android:{input:'android.widget.EditText',button:'android.widget.Button',img:'android.widget.ImageView',
+    p:'android.widget.TextView',a:'android.widget.TextView',ul:'android.widget.ListView'},
+  ios:{input:'AXTextField',button:'AXButton',img:'AXImage',p:'AXStaticText',a:'AXLink',ul:'AXGroup'},
+};
+
+export function verifyObservation(platform,tree,[stage,status,code,enabled,saved]) {
+  const web=platform==='web';
+  function find(tag,label) {
+    const rows=tree.filter(n=>n.label===label && (web ? n.tag===tag : n.role===roles[platform][tag]));
+    assert.equal(rows.length,1,platform+' '+stage+' '+tag+' '+label);
+    return rows[0];
+  }
+  find('p','출석 기록');
+  find('p',status);
+  const field=find('input','번호');
+  assert.ok(field.value===code || (!code && [null,'번호'].includes(field.value)));
+  assert.equal(find('button','저장').enabled,enabled);
+  const image=find('img','스피논');
+  const link=find('a','다시 쓰기');
+  if (web) {
+    const order=['div/main','div/div','img/div','p/div','input/div','button/div','span/button','p/div','ul/div'];
+    if (saved) order.push('li/ul','p/li');
+    assert.deepEqual(tree.map(n=>n.tag+'/'+n.parent),[...order,'a/div']);
+    assert.equal(image.image,192);
+    find('span','저장');
+    if (saved) assert.equal(find('p','참가자 73').parent,'li');
+  } else {
+    const lists=tree.filter(n=>n.role===roles[platform].ul);
+    assert.equal(lists.length,Number(saved));
+    if (platform==='android') {
+      assert.equal(link.value,link.label);
+      if (saved) find('p','참가자 73');
+    } else if (saved) {
+      const [{roleDescription,rowAtCenter:row}]=lists;
+      assert.equal(roleDescription,'list');
+      assert.equal(row.role,'AXStaticText');
+      assert.equal(row.label,'참가자 73');
+    }
+  }
+  if (!saved) assert.ok(!tree.some(n=>n.label==='참가자 73'));
+}
+
+export function verifyMatrix(root) {
+  const hashes=Object.fromEntries(inputs.map(name=>[name,digest(readFileSync(new URL(name,project)))]));
+  const scenario='SC-HTML-001',version='0.1.0-draft';
+  const results=combinations.map(([platform,bundler])=>{
+    const dir=join(root,platform+'-'+bundler);
+    const read=name=>readFileSync(join(dir,name));
+    const raw=read('result.json');
+    const result=JSON.parse(raw);
+    const web=platform==='web';
+    for (const [key,value] of Object.entries({scenario,version,platform,bundler,mode:'production',renderer:'document'}))
+      assert.equal(result[key],value,key);
+    assert.deepEqual(result.hashes,hashes);
+    assert.deepEqual(result.files.map(f=>f.name),['app.js','app.js.map',web?'index.html':'shell.html']);
+    for (const file of result.files) assert.match(file.sha256,/^[a-f0-9]{64}$/);
+    if (!web) assert.match(result.native,/^[a-f0-9]{64}$/);
+    assert.equal(result.frames.length,expected.length);
+    const snapshots=[];
+    for (const [i,step] of expected.entries()) {
+      const {stage,status,code,enabled,saved,screen,tree}=result.frames[i];
+      assert.deepEqual([stage,status,code,enabled,saved],step);
+      const nodes=read(stage+'.json'), pixels=read(stage+'.png');
+      assert.equal(digest(nodes),tree);
+      assert.equal(digest(pixels),screen);
+      assert.equal(pixels.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+      verifyObservation(platform,JSON.parse(nodes),step);
+      if (web) {
+        const ax=read(stage+'.png.txt').toString('utf8');
+        assert.ok(ax.includes('link "다시 쓰기"'));
+        assert.equal(ax.includes('listitem'),saved);
+        if (saved) assert.ok(ax.includes('ListMarker'));
+        snapshots.push(digest(ax));
+      }
+    }
+    return {platform,bundler,report:digest(raw),...(web && {snapshots})};
+  });
+  return {scenario,version,hashes,results};
+}

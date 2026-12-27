@@ -120,6 +120,8 @@
 
 2026-12-28 추가. 버전 `0.1.0-draft`. [0002](0002-ui-tree-events.md)·[0003](0003-web-surface.md)·[0004](0004-runtime-build.md)와 X16·R01·S08에 속한다. [사전 판정](../plan/x16-html-flow.md)과 [빌드·입력·원본 근거](internal/evidence/x16-html-2026-12-28/README.md)에 초기 상태와 일치 조건을 고정했다. 웹·Android AVD·iOS Simulator에서 Vite와 Rspack의 지정 입력 흐름을 통과했다. Android에서 버튼으로 노출된 링크는 [후속 검사](internal/evidence/u08-android-link-2026-12-28/README.md)에서 텍스트 범위와 활성화를 별도로 확인했다. 모바일의 [단순 목록과 행](internal/evidence/u08-lists-2026-12-28/README.md)은 Android의 행 정보와 iOS의 그룹·좌표 조회를 대조했다. 최초 일곱 제안의 미실행 상태는 유지한다.
 
+[재현 명령](internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)은 같은 예제로 세 플랫폼의 두 번들러를 모두 실행한다. [요소별 검증 범위](api/html-observations.md)와 함께 각 단계의 화면·트리와 비활성 값, 예제·검사기의 해시를 기록했다.
+
 ## 버전·변경 이력
 
 이 카탈로그와 시나리오 ID는 공개 적합성 계약의 초안 버전 `0.1.0-draft`에 속한다. 문서 ID `0009` 및 시나리오 ID `SC-*`는 변경 가능한 제품 버전이 아니다. 시나리오 입력·oracle·pass criteria가 달라지면 이력과 fixture hash를 남긴다. 지원 버전 숫자 변경은 사용자가 출시·호환성 정책을 정한 뒤에만 한다.

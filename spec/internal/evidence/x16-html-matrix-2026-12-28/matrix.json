@@ -1,0 +1,58 @@
+{
+  "scenario": "SC-HTML-001",
+  "version": "0.1.0-draft",
+  "hashes": {
+    "App.jsx": "6e2b26faf2d4f2e5a8a6ec13a7c0ff3caf1682c450f6180a5100706509da0973",
+    "App.css": "fc0e22586b259c2d89ff2e084d8d2c6048123d82c2d6762d35a0b9c07cede076",
+    "spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+    "../../../../assets/spinon-icon-192.png": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+    "../../scripts/check-record.mjs": "f849a149a087c8845b72cabb94ffa3fa802e3b647cf9535a3c0871a0a14bcfae",
+    "../../scripts/record-host.mjs": "201e7ce793dcfc49c5b6e7eac4c1f41bb06533516a3b0076a33d10916ca88577"
+  },
+  "results": [
+    {
+      "platform": "web",
+      "bundler": "vite",
+      "report": "21dc86c9cffe0c32659b9d4786c1402ab1e5b1895f94139e7bd33bffc1c5fc18",
+      "snapshots": [
+        "d8349e9dafc385c32b093654169f7306cd9b3d780698dd9db8c9d1f63e9b2519",
+        "0810ee38af0514dc7a28019b2e5dd78a16ae04b3b1709e935896b9596ae34752",
+        "f9470694d45788227fdc36b01738839f4ceb368a2d3cce24f490ee44c0da0363",
+        "f9470694d45788227fdc36b01738839f4ceb368a2d3cce24f490ee44c0da0363",
+        "d8349e9dafc385c32b093654169f7306cd9b3d780698dd9db8c9d1f63e9b2519"
+      ]
+    },
+    {
+      "platform": "web",
+      "bundler": "rspack",
+      "report": "f72fae27dbef7d7da493793c46bf6c9c055e75651682cb1de31f4447689a2782",
+      "snapshots": [
+        "d8349e9dafc385c32b093654169f7306cd9b3d780698dd9db8c9d1f63e9b2519",
+        "0810ee38af0514dc7a28019b2e5dd78a16ae04b3b1709e935896b9596ae34752",
+        "f9470694d45788227fdc36b01738839f4ceb368a2d3cce24f490ee44c0da0363",
+        "f9470694d45788227fdc36b01738839f4ceb368a2d3cce24f490ee44c0da0363",
+        "d8349e9dafc385c32b093654169f7306cd9b3d780698dd9db8c9d1f63e9b2519"
+      ]
+    },
+    {
+      "platform": "android",
+      "bundler": "vite",
+      "report": "13bc02b6ad24e18c7690a88f42b80f8d14789c2ae00adc6f81aba0f1db84a1b7"
+    },
+    {
+      "platform": "android",
+      "bundler": "rspack",
+      "report": "7f8a732c79eb985a50c93b3466d1e874975c9c1a2c148242ce99dc127d43347c"
+    },
+    {
+      "platform": "ios",
+      "bundler": "vite",
+      "report": "286a05f21ca43677884f5ab0d289005b0363b890b92dae102712d527f3cc98b3"
+    },
+    {
+      "platform": "ios",
+      "bundler": "rspack",
+      "report": "4ffbcf6abedf26e55efacdce001e68a121c7743e997e4773abecd45e90cfe880"
+    }
+  ]
+}

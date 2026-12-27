@@ -25,7 +25,7 @@
 
 표의 나머지 7개 태그는 첫 수직 구현에서 제외하고 같은 첫 릴리스의 후속 구현 단계에 둔다. 인벤토리의 나머지 104개 요소는 이번 앱 작성 대상에 포함하지 않는다. 합성 문서와 정적 빌드 입력의 내부 처리는 별개다. 다른 HTML 요소의 장기 호환 목표는 유지한다. 현재 [공개 지원 완료 API](api/index.md)는 0개다.
 
-[내부 React 문서 어댑터](internal/0102-react-document.md)에서 아홉 태그의 구조·일부 속성·키 이동을 [Chrome과 모바일 세션에서 비교했다](internal/evidence/r01-react-document-2026-12-28/README.md). 화면 배치, 기본 동작과 접근성의 제품 판정은 남아 있다.
+[내부 React 문서 어댑터](internal/0102-react-document.md)에서 아홉 태그의 구조·일부 속성·키 이동을 [Chrome과 모바일 세션에서 비교했다](internal/evidence/r01-react-document-2026-12-28/README.md). [SC-HTML-001](internal/evidence/x16-html-matrix-2026-12-28/README.md)에서 입력·저장·초기화 결과를 [요소별로 정리했다](api/html-observations.md). 화면 배치, 기본 동작과 접근성의 제품 판정은 남아 있다.
 
 ## HTML 요소 인벤토리와 매핑 후보
 
