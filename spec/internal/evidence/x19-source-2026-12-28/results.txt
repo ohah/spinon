@@ -1,0 +1,6 @@
+web vite button [(8, 5), (8, 5), (10, 7)]
+web rspack button [(8, 5), (8, 5), (10, 7)]
+ios vite button [(8, 5), (8, 5), (10, 7)]
+ios rspack button [(8, 5), (8, 5), (10, 7)]
+android vite button [(8, 5), (8, 5), (10, 7)]
+android rspack button [(8, 5), (8, 5), (10, 7)]

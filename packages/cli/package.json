@@ -13,6 +13,7 @@
     "@babel/traverse": "7.29.20",
     "@modelcontextprotocol/sdk": "1.29.0",
     "zod": "4.4.3",
+    "magic-string": "0.30.21",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-reconciler": "0.33.0",

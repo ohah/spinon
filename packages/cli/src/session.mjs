@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { mkdirSync, readdirSync, renameSync, rmSync, readFileSync, writeFileSync, lstatSync } from 'node:fs';
+import { resolveLocations } from './source-locations.mjs';
 import { demand } from './common.mjs';
 
 function storage(create=false) {
@@ -18,6 +19,7 @@ function projectKey(path) {
 }
 
 export function publish(target, id, emit, directory=process.cwd()) {
+  let locations;
   const session = randomBytes(12).toString('hex');
   const path = join(storage(true),session+'.json');
   const state = {session, project:projectKey(directory), owner:process.pid, ...target, app:id, revision:0, generation:0, events:[], builds:[], tree:null};
@@ -31,7 +33,8 @@ export function publish(target, id, emit, directory=process.cwd()) {
   return {
     record,
     get generation() { return state.generation; },
-    build(report) {
+    build(report, table) {
+      locations = table;
       state.generation++;
       state.tree = null;
       const {buildMs,files,execution,bundler='vite',diagnostics=[]} = report;
@@ -47,7 +50,7 @@ export function publish(target, id, emit, directory=process.cwd()) {
     },
     document(data) {
       state.revision++;
-      state.tree = {...data,revision:state.revision,generation:state.generation};
+      state.tree = {...data,nodes:resolveLocations(data.nodes,locations),revision:state.revision,generation:state.generation};
       // 노드 배열은 최신본 하나만 보관하고 로그에는 제출 요약만 남긴다.
       const {source,frame,submitUs,nodes} = data;
       record('document-frame',{source,frame,submitUs,count:nodes.length});

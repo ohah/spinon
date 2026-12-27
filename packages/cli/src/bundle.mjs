@@ -61,7 +61,8 @@ export function spinonPlugin(directory, mobile, renderer, part) {
       if (id !== '\0spinon:entry.jsx') return;
       const entry = "import App from 'spinon:app';\n";
       if (mobile && renderer === 'document') {
-        return entry + "import {createAppRoot} from 'spinon:host'; createAppRoot().render(<App />);";
+        const args = part?.inspect ? "globalThis.spinon, false, 'data-spinon-source'" : '';
+        return entry + "import {createAppRoot} from 'spinon:host'; createAppRoot(" + args + ").render(<App />);";
       }
       return entry + (mobile
         ? "import {createButtonRoot} from 'spinon:host'; const root = createButtonRoot(); globalThis.example = {counter() { root.render(<App />); }};"
@@ -79,7 +80,8 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
-  const boundary = hostBoundary(directory,platform,graph);
+  const locations = part && !part.host ? new Map() : undefined;
+  const boundary = hostBoundary(directory,platform,graph,locations);
   demand(!part || (!graph && mode === 'development' && renderer === 'document'),
     'USAGE','React 교체는 개발용 문서 앱에서만 사용합니다.');
   const checked = new Set();
@@ -172,7 +174,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   const page = shell ? shell.replace(/<\/body><\/html>$/,'<script src="./app.js"></script></body></html>') : html;
   if (!mobile) files.push(file('index.html',page));
   if (mobile && shell) files.push(file('shell.html',shell));
-  return {code, map, ...(refresh && { refresh }), html:page, shell, css, report:{schemaVersion:1, platform, mode, bundler, renderer, files, modules, ...boundary.result(),
+  return {code, map, locations, ...(refresh && { refresh }), html:page, shell, css, report:{schemaVersion:1, platform, mode, bundler, renderer, files, modules, ...boundary.result(),
     finishedAt:new Date().toISOString(),buildMs:Math.round(performance.now()-start)}};
 }
 

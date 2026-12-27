@@ -37,7 +37,7 @@ export function treeReceiver(session, reporter) {
   };
 }
 
-// 이 함수는 개발 서버가 브라우저에 전달한다. 텍스트, 속성 문자열, 입력값은 읽지 않는다.
+// 텍스트와 입력값은 읽지 않는다. 원본 위치는 지정한 속성의 숫자만 전송한다.
 export async function observeDocument(endpoint, identity) {
   const response = await fetch(endpoint,{method:'POST',body:'open'}).catch(()=>null);
   if (!response?.ok) return;
@@ -67,7 +67,10 @@ export async function observeDocument(endpoint, identity) {
         const background = rgba.length>=3 ? [rgba[0]/255,rgba[1]/255,rgba[2]/255,rgba[3]??1] : null;
         layout = [[rect.x,rect.y,rect.width,rect.height],null,null,background];
       }
-      rows.push([id,parent,tag,el.disabled===true,layout]);
+      const row = [id,parent,tag,el.disabled===true,layout];
+      const marker = el.getAttribute?.('data-spinon-source');
+      if (/^[1-9]\d{0,14}$/.test(marker) && Number(marker) < 2**48) row.push(Number(marker));
+      rows.push(row);
       for (let child=el.lastChild;child;child=child.previousSibling) {
         if (child.nodeType===8) continue;
         if (stack.length+rows.length>=256) return post(JSON.stringify([++frame]));

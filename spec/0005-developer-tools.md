@@ -20,7 +20,7 @@ V8 Inspector 연결은 JavaScript 중단점·스택·콘솔·프로파일링을 
 
 [개발 문서 트리](internal/0113-document-inspect.md)는 웹과 두 모바일의 최근 구조, 역할과 영역을 CLI와 MCP로 제공한다.
 
-UI 조사 도구는 화면 노드와 원본 TSX/JS 위치를 소스맵·빌드 메타데이터로 연결하고 계산된 스타일·박스 모델·규칙 적용 결과를 표시한다. [빌드 분석 도구](api/analysis.md)는 Vite·Rspack의 JS 청크·CSS·에셋 크기 및 빌드 단계 시간을 버전 있는 출력 형식으로 제공한다. 두 도구 모두 개발 빌드에서만 연결한다.
+UI 조사 도구는 [원본 JSX·TSX 시작 태그](internal/0117-source-locations.md)와 화면 노드를 연결한다. 계산된 스타일·박스 모델·규칙 적용 결과도 표시하는 것이 목표다. [빌드 분석 도구](api/analysis.md)는 Vite·Rspack의 JS 청크·CSS·에셋 크기 및 빌드 단계 시간을 버전 있는 출력 형식으로 제공한다. 두 도구 모두 개발 빌드에서만 연결한다.
 
 ## MCP
 

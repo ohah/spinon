@@ -13,7 +13,7 @@ export const shared = {
 export function bootstrap(mobile) {
   const init = "import {start} from 'spinon:refresh';\n";
   return init + (mobile
-    ? "import {createAppRoot} from 'spinon:host'; start(createAppRoot(globalThis.spinon, true), run => run());"
+    ? "import {createAppRoot} from 'spinon:host'; start(createAppRoot(globalThis.spinon, true, 'data-spinon-source'), run => run());"
     : "import {createRoot} from 'react-dom/client'; import {flushSync} from 'react-dom'; start(createRoot(document.getElementById('app')), flushSync);");
 }
 
@@ -85,7 +85,8 @@ export function components(dir) {
 }
 
 export function devCompiler(compile, dir, platform, bundler, renderer) {
-  const build = part => compile(dir, platform, 'development', bundler, false, renderer, part);
+  const build = part => compile(dir, platform, 'development', bundler, false, renderer,
+    part ?? (renderer === 'document' ? { inspect: true } : undefined));
   let host;
   return async () => {
     if (renderer !== 'document') return build();

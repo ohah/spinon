@@ -124,6 +124,8 @@ node packages/cli/src/main.mjs inspect node "$NODE" --session "$SESSION" --revis
 
 [개발 문서 조사](../internal/0113-document-inspect.md)는 main 아래의 구조·역할·범위와 단색 배경을 반환한다. source가 dom이면 브라우저 CSS 픽셀, gpu-submit이면 기기 표면 물리 픽셀로 bounds를 해석한다. 모바일은 그리기와 터치 판정 순서 및 제출 호출 시간도 보고한다. 이전 화면 번호·없는 노드·조회할 장면이 없을 때는 STALE(8)이다.
 
+2026-12-28부터 [문서 앱의 원본 위치](../internal/0117-source-locations.md)를 확인한 노드는 location도 반환한다. [컴포넌트 예제](../../packages/cli/examples/components/App.jsx)의 버튼을 조회하면 `{"file":"parts/Counter.tsx","line":8,"column":5}`다. 행과 UTF-16 열은 1부터 센다. 원본 태그를 확인할 수 없는 노드에는 필드가 없다. dev 전용 data-spinon-source 속성은 앱에서 사용하지 않는다. [세 플랫폼의 CLI·MCP 응답](../internal/evidence/x19-source-2026-12-28/README.md)
+
 ## 실행 범위
 
 - [구현](../../packages/cli/src/main.mjs)은 web을 기본 대상으로 사용한다. devices와 doctor는 지정을 생략하면 세 대상을 조회한다. 기기 실행 시 준비된 대상이 정확히 하나여야 한다. 복수 대상은 `--device`로 한정한다. iOS는 `SPINON_SIM_DEVICE_SET`으로 별도 기기 집합을 선택할 수 있다.

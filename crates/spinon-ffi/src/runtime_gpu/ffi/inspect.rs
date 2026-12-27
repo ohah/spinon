@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 use std::ptr;
 
-// 원문과 속성값은 수집하지 않는다. 앱 셸 아래의 알려진 태그와 배치 숫자만 보낸다.
+// 앱 본문은 제외하고 개발 번들에서 부여한 숫자 표식만 선택한다.
 fn inspect(host: &RuntimeGpuHost) -> Option<CString> {
     let (sequence, current) = host.presentation.lock_current();
     let scene = current
@@ -27,14 +27,22 @@ fn inspect(host: &RuntimeGpuHost) -> Option<CString> {
     let mut nodes = Vec::new();
     while let Some((handle, parent)) = pending.pop() {
         let id = handle.id().get();
-        let (tag, disabled) = match doc.node(handle)?.kind() {
+        let (tag, disabled, marker) = match doc.node(handle)?.kind() {
             HostNodeKind::Element(e) => (
                 e.local_name(),
                 e.attributes()
                     .keys()
                     .any(|a| a.namespace().is_none() && a.local_name() == "disabled"),
+                e.attributes().iter().find_map(|(name, value)| {
+                    if name.namespace().is_some() || name.local_name() != "data-spinon-source" {
+                        return None;
+                    }
+                    let raw = value.to_string_lossy();
+                    let key = raw.parse::<u64>().ok()?;
+                    (key > 0 && key < (1_u64 << 48) && raw == key.to_string()).then_some(key)
+                }),
             ),
-            HostNodeKind::Text(_) => ("#text", false),
+            HostNodeKind::Text(_) => ("#text", false, None),
         };
         let app = parent != 0 || tag == "main";
         if app {
@@ -79,7 +87,11 @@ fn inspect(host: &RuntimeGpuHost) -> Option<CString> {
                     fill
                 ]))
             });
-            nodes.push(json!([id, parent, tag, disabled, layout]));
+            nodes.push(if let Some(source) = marker {
+                json!([id, parent, tag, disabled, layout, source])
+            } else {
+                json!([id, parent, tag, disabled, layout])
+            });
         }
         if let Some(children) = doc.children(handle) {
             let first = pending.len();

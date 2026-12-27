@@ -28,11 +28,12 @@ function decodeNodes(rows, web) {
   const seen = new Set();
   const nodes = [];
   for (const row of rows) {
-    if (!tuple(row,5)) return null;
+    if (!tuple(row,5) && !(tuple(row,6) && natural(row[5]) && row[5] > 0 && row[5] < 2**48)) return null;
     const [node,parent,tag,disabled,layout] = row;
     if (!natural(node) || !node || seen.has(node) || !roles.has(tag) || typeof disabled !== 'boolean') return null;
     if (!seen.size ? parent !== 0 || tag !== 'main' : !seen.has(parent) || tag === 'main') return null;
     const entry = {node,parent,tag,role:roles.get(tag),disabled,bounds:null};
+    if (row.length === 6) entry.sourceKey = row[5];
     if (layout !== null) {
       if (!tuple(layout,4)) return null;
       const [bounds,paintOrder,hitTestOrder,background] = layout;

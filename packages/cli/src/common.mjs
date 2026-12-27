@@ -62,7 +62,7 @@ export function diagnostics(platform, { javascriptOnly = false } = {}) {
   const checks = [];
   const check = (id, ok, hint) => checks.push({id, ok:Boolean(ok), ...(ok ? {} : {hint})});
   check('node', Number(process.versions.node.split('.')[0]) >= 24, 'Node 24 이상을 사용하세요.');
-  for (const name of ['react','react-dom','react-reconciler','react-refresh','vite','@rspack/core','@babel/parser','@babel/traverse']) {
+  for (const name of ['react','react-dom','react-reconciler','react-refresh','magic-string','vite','@rspack/core','@babel/parser','@babel/traverse']) {
     const path = new URL('../node_modules/' + name + '/package.json', import.meta.url);
     const expected = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).dependencies[name];
     let found;

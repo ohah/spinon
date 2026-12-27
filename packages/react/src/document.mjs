@@ -7,7 +7,7 @@ const fields = new Map([
   ['img', ['src', 'alt']], ['p', []], ['a', ['href']], ['ul', []], ['li', []],
 ]);
 
-function attributes(type, props) {
+function attributes(type, props, sourceAttribute) {
   const allowed = fields.get(type);
   if (!allowed) throw new TypeError('지원하지 않는 요소 ' + type);
   if ((type === 'img' || type === 'input') && props.children != null) {
@@ -19,6 +19,10 @@ function attributes(type, props) {
   let viewport = null;
   for (const [key, value] of Object.entries(props)) {
     if (key === 'children') continue;
+    if (key === sourceAttribute && typeof value === 'string' && /^[1-9]\d{0,14}$/.test(value)) {
+      attrs.set(key, value);
+      continue;
+    }
     if (type === 'div' && key === 'onViewportChange') {
       if (value != null) {
         if (typeof value !== 'function') throw new TypeError('onViewportChange는 함수여야 합니다');
@@ -125,7 +129,7 @@ function prepare(container, previous, allocate) {
 }
 
 // 앱 셸은 파서가 만든 기존 노드다. 외부 키를 상수로 가정하거나 기존 자식을 덮지 않는다.
-export function createAppRoot(host = globalThis.spinon, refresh = false) {
+export function createAppRoot(host = globalThis.spinon, refresh = false, sourceAttribute = null) {
   const read = (kind, id, index = 0, name = '') => host.__internal.readDocument(kind, id, index, name);
   function child(parent, tag) {
     const count = read(3, parent).value;
@@ -139,14 +143,14 @@ export function createAppRoot(host = globalThis.spinon, refresh = false) {
   if (read(7, id, 0, 'id').text !== 'app' || read(3, id).value !== 0) {
     throw new TypeError('앱에는 비어 있는 main#app 요소가 필요합니다');
   }
-  return createRoot(host, id, refresh);
+  return createRoot(host, id, refresh, sourceAttribute);
 }
 
 export function createDocumentRoot(host = globalThis.spinon) {
   return createRoot(host, 0);
 }
 
-function createRoot(host, id, refresh = false) {
+function createRoot(host, id, refresh = false, sourceAttribute = null) {
   const commit = host.__internal.claimRenderer();
   const allocate = () => host.__internal.readDocument(8, 0, 0, '').value;
   const container = { id, children: [], attrs: new Map() };
@@ -172,7 +176,7 @@ function createRoot(host, id, refresh = false) {
     } catch (cause) { fail(cause); }
   }
   function propsFor(type, props) {
-    try { return attributes(type, props); }
+    try { return attributes(type, props, sourceAttribute); }
     catch (cause) { fail(cause); throw cause; }
   }
   const renderer = reconciler({

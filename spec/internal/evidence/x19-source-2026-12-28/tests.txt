@@ -1,0 +1,24 @@
+CLI, React, router
+ℹ tests 86
+ℹ suites 0
+ℹ pass 86
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7929.5215
+React production
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.26375
+cargo test --locked -p spinon-ffi --features cli-document-preview --lib
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+Clippy workspace
+    Finished `dev` profile [unoptimized] target(s) in 32.21s
+Clippy cli-document-preview
+    Finished `dev` profile [unoptimized] target(s) in 0.88s

@@ -2,6 +2,7 @@ import { isBuiltin } from 'node:module';
 import { isAbsolute, relative, sep } from 'node:path';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
+import { markElements } from './source-locations.mjs';
 import { Diagnostic } from './common.mjs';
 
 const browser = new Set(['window','open','location','history','frames','parent','top','opener',
@@ -19,7 +20,7 @@ const property = path=>{
 const literal = n=>n?.type==='StringLiteral' ? n.value :
   n?.type==='TemplateLiteral' && !n.expressions.length ? n.quasis[0].value.cooked : null;
 
-function findReferences(code,file,mobile,syntax,graph) {
+function findReferences(code,file,mobile,syntax,graph,elements) {
   const plugins = [];
   if (/\.[cm]?tsx?$/.test(file)) plugins.push('typescript');
   if (/\.[jt]sx$/.test(file)) plugins.push('jsx');
@@ -80,6 +81,7 @@ function findReferences(code,file,mobile,syntax,graph) {
         specifier(path.get('arguments.0'));
     },
     JSXOpeningElement(path) {
+      if (path.isJSXOpeningElement() && path.node.name.type === 'JSXIdentifier') elements?.push(path.node);
       if (mobile && path.get('name').isJSXIdentifier({name:'canvas'})) record(path.get('name'),'canvas','browser-global');
     },
     ReferencedIdentifier(path) {
@@ -97,7 +99,7 @@ function findReferences(code,file,mobile,syntax,graph) {
 }
 
 // 실행 여부를 알 수 없는 전역 접근은 경고한다. 내장 모듈 해석 실패는 빌드 오류로 돌려준다.
-export function hostBoundary(root,platform,graph=false) {
+export function hostBoundary(root,platform,graph=false,locations) {
   const diagnostics = [];
   const syntax = new Map();
   let failure;
@@ -109,7 +111,11 @@ export function hostBoundary(root,platform,graph=false) {
         if (!isAbsolute(id) || !/\.[cm]?[jt]sx?$/.test(id)) return;
         const file = relative(root,id).split(sep).join('/');
         if (/^\.\.\//.test(file) || file.split('/').includes('node_modules')) return;
-        try { diagnostics.push(...findReferences(code,file,platform!=='web',syntax,graph)); }
+        const elements = locations && /\.[jt]sx$/.test(file) ? [] : null;
+        try {
+          diagnostics.push(...findReferences(code,file,platform!=='web',syntax,graph,elements));
+          if (elements) return markElements(code, id, file, elements, locations);
+        }
         catch (error) {
           if (!(error instanceof Diagnostic)) throw error;
           // 번들러가 throw된 객체의 code를 PLUGIN_ERROR로 바꾸므로 원본과 분리한다.
