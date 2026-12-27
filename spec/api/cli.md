@@ -32,11 +32,26 @@ node packages/cli/src/main.mjs logs --platform web --limit 10 --json
 node packages/cli/src/main.mjs profile --platform web --json
 ```
 
+## React 문서 빌드
+
+`build --renderer document`는 [같은 React 예제](../../packages/cli/examples/document/App.jsx)와 [App.css](../../packages/cli/examples/document/App.css)를 웹과 모바일 화면으로 빌드한다. 새 프로젝트를 만들면 `spinon.json`에 `"renderer":"document"`가 기록돼 build와 analyze가 같은 렌더러를 사용한다. 기존 프로젝트도 두 명령에 `--renderer document`를 지정하면 해당 실행에 적용된다.
+
+```sh
+bun run spinon create studio --renderer document
+bun run spinon build --project studio --platform web --out studio-web
+bun run spinon build --project studio --platform android --out studio-android
+bun run spinon build --project studio --platform ios --out studio-ios --bundler rspack
+```
+
+- 웹은 `index.html`을 연다. 모바일은 각각 개발용 `Spinon.apk`와 Simulator용 `Spinon.app`을 설치해 사용한다. 예제는 Start를 누르면 Active가 되고 Reset을 누르면 Ready로 돌아온다. 모바일에서 JS와 `shell.html`은 앱에 내장되며 `report.json`에 각 파일의 크기와 해시를 기록한다. CLI 응답의 native.id가 생성한 앱 식별자다. Android의 시작 Activity는 `dev.spinon.counter.SpinonActivity`다.
+- 선택 사항인 `App.css`는 프로젝트 루트에서 읽는다. JSX에서 별도 import할 필요가 없다. UTF-8 일반 파일만 허용한다. 스타일 종료 태그, NUL, 심볼릭 링크와 1 MiB를 넘는 전체 문서는 PROJECT(3)로 거절한다. 모바일에서 지원하는 CSS와 요소 조합은 [GPU 문서 범위](../internal/0108-react-gpu.md)를 따른다. 빌드 성공만으로 레이아웃과 입력 동작을 보장하지 않는다.
+- 현재 문서 프로젝트는 create·build·analyze에서 지원한다. dev·graph로 문서 프로젝트를 실행하거나 잘못된 렌더러 옵션을 전달하면 USAGE(2)다. 설정 파일에서 알 수 없는 renderer 값은 PROJECT(3)다. Vite와 Rspack의 [화면 비교 결과](../internal/evidence/s05-react-gpu-2026-12-28/README.md)를 참조한다.
+
 ## 실행 범위
 
 - [구현](../../packages/cli/src/main.mjs)은 web을 기본 대상으로 사용한다. devices와 doctor는 지정을 생략하면 세 대상을 조회한다. 기기 실행 시 준비된 대상이 정확히 하나여야 한다. 복수 대상은 `--device`로 한정한다. iOS는 `SPINON_SIM_DEVICE_SET`으로 별도 기기 집합을 선택할 수 있다.
 - 모바일은 Apple Silicon macOS에 Xcode, 고정 V8 리비전과 대상별 정적 라이브러리, Rust 대상이 필요하다. Android는 SDK 36, 고정 NDK, JDK 17과 ARM64 에뮬레이터가 필요하다. doctor는 설치 확인용이며 컴파일·부팅·서명 성공까지 보장하지 않는다. 자동 설치하지 않는다.
-- [빌드](../../packages/cli/src/bundle.mjs) 결과는 app.js, app.js.map, report.json과 플랫폼별 index.html, Counter.apk 또는 Counter.app이다. 웹과 내장 V8이 App.jsx의 기본 내보내기를 각각 마운트한다. 모바일은 현재 [숫자 버튼](../internal/0099-counter-app.md) 한 개만 그린다. 0~999의 값이 클릭마다 갱신되어야 한다. 별도 CSS 파일과 청크·에셋 로드는 미지원이다. 모바일 JS는 8 MiB까지다. 화면 확인과 입력에는 CLI의 dev가 필요하다. build의 모바일 결과는 단독 배포용이 아니다.
+- 설정과 옵션에 렌더러를 지정하지 않은 [기본 빌드](../../packages/cli/src/bundle.mjs) 결과는 app.js, app.js.map, report.json과 플랫폼별 index.html, Counter.apk 또는 Counter.app이다. 웹과 내장 V8이 App.jsx의 기본 내보내기를 각각 마운트한다. 모바일은 현재 [숫자 버튼](../internal/0099-counter-app.md) 한 개만 그린다. 0~999의 값이 클릭마다 갱신되어야 한다. 별도 CSS 파일과 청크·에셋 로드는 미지원이다. 모바일 JS는 8 MiB까지다. 화면 확인과 입력에는 CLI의 dev가 필요하다. build의 모바일 결과는 단독 배포용이 아니다.
 - [개발 실행](../../packages/cli/src/dev.mjs)은 Vite의 파일 감시를 사용한다. 웹은 127.0.0.1에서만 서비스한다. Android·iOS는 각 실행에 임의 앱 ID를 만들고, 수정 후 앱 전용 파일을 교체하고 새 프로세스를 시작한다. 소스 빌드 오류는 현재 화면을 유지하고 파일·행·열을 보고한다. 다음 정상 빌드에서 전체 리로드한다. 네이티브 코드 변경은 재실행이 필요하다. 첫 빌드 실패나 OS의 앱 실행 실패는 명령을 종료한다. 생성 도중 실패하면 부분 결과가 남을 수 있다.
 - [모바일 확인](../../packages/cli/src/native.mjs)은 전용 가상 기기의 OS 화면을 로컬 임시 경로에 캡처한다. 버튼과 프레임 표식을 검사한 뒤 PNG를 지운다. 다른 앱이나 알림이 가리면 확인이 늦어지거나 실패할 수 있다. 개발 화면에서만 [버튼 역할·현재 숫자·접근성 영역](../internal/0100-counter-accessibility.md)을 노출한다. 웹 버튼의 접근성 이름은 DOM 본문이다. SIGINT·SIGTERM으로 종료하면 서버와 현재 세션을 닫고 이번에 설치한 앱을 제거한다. 강제 종료·기기 연결 해제 시 정리가 남을 수 있다.
 

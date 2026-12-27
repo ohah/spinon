@@ -7,12 +7,25 @@ target="${2:?Cargo 출력 디렉터리 절대 경로 필요}"
 [[ "$out" = /* && "$target" = /* ]]
 v8="${SPINON_V8_DIR:-$root/build/v8-source/v8}"
 test "$(git -C "$v8" rev-parse HEAD)" = "$(cat "$root/tools/v8/v8-revision.txt")"
-[[ "${SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:-0}" = 1 ]]
+mode="${3:-counter}"
+src="$PWD"
+name=Counter
+define=SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST
+if [[ "$mode" = document ]]; then
+  [[ "${SPINON_CLI_PLATFORM:-both}" != both && "${SPINON_CLI_PREVIEW:-0}" = 0 ]]
+  src="$root/packages/cli/native"
+  name=Spinon
+  define=SPINON_ENABLE_C04_RUNTIME_GPU
+else
+  [[ "$mode" = counter && "${SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:-0}" = 1 ]]
+fi
 platform="${SPINON_CLI_PLATFORM:-both}"
 [[ "$platform" = both || "$platform" = android || "$platform" = ios ]]
 mkdir "$out"
-env -u IPHONEOS_DEPLOYMENT_TARGET xcrun --sdk macosx clang++ -std=c++20 -O2 check.cc -framework ImageIO -framework CoreFoundation -framework CoreGraphics -o "$out/check"
-app="$out/Counter.app"
+if [[ "$mode" = counter ]]; then
+  env -u IPHONEOS_DEPLOYMENT_TARGET xcrun --sdk macosx clang++ -std=c++20 -O2 check.cc -framework ImageIO -framework CoreFoundation -framework CoreGraphics -o "$out/check"
+fi
+app="$out/$name.app"
 mkdir -p "$app" "$out/classes" "$out/lib/arm64-v8a"
 # 경로 주석까지 세션 실행기와 동일하게 만들기 위해 같은 곳에서 빌드한다.
 if [[ "$platform" = both ]]; then
@@ -22,21 +35,25 @@ else
   mkdir "$out/scripts"
   cp "$SPINON_CLI_RENDERER" "$out/scripts/renderer.inc"
 fi
-common=(-DSPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST=1 -I"$out/scripts" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
+common=(-D"$define"=1 -I"$out/scripts" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
   -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
 if [[ "${SPINON_CLI_PREVIEW:-0}" = 1 && "$platform" != both ]]; then
   common+=(-DSPINON_CLI_PREVIEW=1 -I"$PWD")
 fi
 if [[ "$platform" != android ]]; then
   cp Info.plist "$app"
+  if [[ "$mode" = document ]]; then
+    plutil -replace CFBundleName -string 스피논 "$app/Info.plist"
+    plutil -replace CFBundleExecutable -string "$name" "$app/Info.plist"
+  fi
   if [[ "$platform" = ios ]]; then
     plutil -replace CFBundleIdentifier -string "$SPINON_CLI_ID" "$app/Info.plist"
   fi
   xcrun --sdk iphonesimulator clang++ -target arm64-apple-ios18.0-simulator \
-    -isysroot "$(xcrun --sdk iphonesimulator --show-sdk-path)" -fobjc-arc "${common[@]}" ios.mm \
+    -isysroot "$(xcrun --sdk iphonesimulator --show-sdk-path)" -fobjc-arc "${common[@]}" "$src/ios.mm" \
     "$target/aarch64-apple-ios-sim/release/libspinon_ffi.a" "$v8/out/boson-ios-sim/obj/libv8_monolith.a" \
     -framework Metal -framework QuartzCore -framework UIKit -framework CoreText -framework CoreGraphics -framework BrowserEngineCore \
-    -framework CoreFoundation -framework Foundation -o "$app/Counter"
+    -framework CoreFoundation -framework Foundation -o "$app/$name"
   codesign -s - "$app"
 fi
 if [[ "$platform" = ios ]]; then exit 0; fi
@@ -49,7 +66,7 @@ lib="$obj/buildtools/third_party"
   -fexperimental-relative-c++-abi-vtables -nostdinc++ -shared -fvisibility=hidden \
   -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE \
   -I"$v8/buildtools/third_party/libc++" -isystem "$v8/third_party/libc++/src/include" \
-  -isystem "$v8/third_party/libc++abi/src/include" "${common[@]}" android.cc \
+  -isystem "$v8/third_party/libc++abi/src/include" "${common[@]}" "$src/android.cc" \
   "$target/aarch64-linux-android/release/libspinon_ffi.a" "$obj/libv8_monolith.a" \
   "$lib/libc++/libc++.a" "$lib/libc++abi/libc++abi.a" \
   "$ndk"/lib/clang/*/lib/linux/aarch64/libunwind.a "-fuse-ld=$llvm/ld.lld" \
@@ -58,13 +75,16 @@ lib="$obj/buildtools/third_party"
   -nostdlib++ --unwindlib=none -landroid -llog -ldl -o "$out/lib/arm64-v8a/libcounter.so"
 bt="$sdk/build-tools/36.0.0"
 jar="$sdk/platforms/android-36/android.jar"
-javac --release 17 -classpath "$jar" -d "$out/classes" CounterActivity.java
+javac --release 17 -classpath "$jar" -d "$out/classes" "$src/${name}Activity.java"
 "$bt/d8" --lib "$jar" --min-api 30 --output "$out" "$out"/classes/dev/spinon/counter/*.class
 manifest=AndroidManifest.xml
 if [[ "$platform" = android ]]; then
   manifest="$out/AndroidManifest.xml"
+  label="스피논 카운터 시험"
+  if [[ "$mode" = document ]]; then label=스피논; fi
   sed -e "s/package=\"dev.spinon.counter\"/package=\"$SPINON_CLI_ID\"/" \
-    -e 's/name="\.CounterActivity"/name="dev.spinon.counter.CounterActivity"/' AndroidManifest.xml > "$manifest"
+    -e "s/name=\"\\.CounterActivity\"/name=\"dev.spinon.counter.${name}Activity\"/" \
+    -e "s/스피논 카운터 시험/$label/" AndroidManifest.xml > "$manifest"
 else
   mkdir "$out/inspector"
   javac --release 17 -classpath "$jar" -d "$out/inspector" inspector/Inspector.java
@@ -79,8 +99,8 @@ cd "$out"
 # 임시 시험용 서명은 이 디렉터리에서만 생성한다.
 keytool -genkeypair -keystore test.p12 -alias temporary -keyalg RSA -keysize 2048 \
   -storepass android -validity 1 -dname CN=SpinonCounter
-"$bt/apksigner" sign --ks test.p12 --ks-pass pass:android --out Counter.apk aligned.apk
-"$bt/apksigner" verify Counter.apk
+"$bt/apksigner" sign --ks test.p12 --ks-pass pass:android --out "$name.apk" aligned.apk
+"$bt/apksigner" verify "$name.apk"
 if [[ "$platform" != both ]]; then exit 0; fi
 "$bt/apksigner" sign --ks test.p12 --ks-pass pass:android --out Inspector.apk inspector/aligned.apk
 "$bt/apksigner" verify Inspector.apk

@@ -20,7 +20,7 @@
 
 | 경로 | 내용 |
 | --- | --- |
-| project | 설정 버전 1, App.jsx, 플랫폼 목록, numeric-button 호스트 |
+| project | 설정 버전 1, App.jsx, 플랫폼 목록, 설정에 따라 numeric-button 또는 [document](cli.md#react-문서-빌드) 호스트 |
 | devices | 웹 local, Android 에뮬레이터, iOS 시뮬레이터 ID·상태 |
 | sessions | 해당 프로젝트의 활성 세션과 세대·화면 순번 |
 | builds | 활성 세션별 최근 20회 [번들러](cli.md#번들러-선택)와 JS 처리 시간·JS 크기·해시 |

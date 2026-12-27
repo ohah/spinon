@@ -7,8 +7,8 @@ use super::{
     RuntimeControl, SpinonDocumentCollectionStats, SpinonV8Runtime, TaskScheduler,
     current_thread_id, lock,
 };
+use super::{DispatchTarget, InitialDocument};
 use crate::host::{HostDocumentBridge, collect_callback, commit_callback, query_callback};
-use crate::root_html::ParsedRootHtml;
 use crate::v8::{
     spinon_v8_current_thread_id, spinon_v8_runtime_cancel_termination, spinon_v8_runtime_dispatch,
     spinon_v8_runtime_document_collection_stats, spinon_v8_runtime_enable_tasks,
@@ -30,14 +30,19 @@ pub(super) struct CallbackState {
 }
 
 impl CallbackState {
-    fn new(root_html: Option<ParsedRootHtml>) -> Result<Self, String> {
+    fn new(root_html: Option<InitialDocument>) -> Result<Self, String> {
         Ok(Self {
             callback_count: 0,
             created_nodes: 0,
             last_node_id: 0,
             callback_thread_id: 0,
             document: match root_html {
-                Some(parsed) => HostDocumentBridge::new_with_parsed_root_html(parsed)?,
+                Some(InitialDocument::Dom(parsed)) => {
+                    HostDocumentBridge::new_with_parsed_root_html(parsed, false)?
+                }
+                Some(InitialDocument::Renderer(parsed)) => {
+                    HostDocumentBridge::new_with_parsed_root_html(parsed, true)?
+                }
                 None => HostDocumentBridge::new()?,
             },
         })
@@ -103,7 +108,7 @@ pub(super) fn actor_loop(
     scheduler: Arc<TaskScheduler>,
     control: Arc<Mutex<RuntimeControl>>,
     ua_cascade: RuntimeUaCascadeHandle,
-    root_html: Option<ParsedRootHtml>,
+    root_html: Option<InitialDocument>,
     ready: mpsc::Sender<Result<u64, String>>,
 ) {
     let mut callbacks = match CallbackState::new(root_html) {
@@ -303,10 +308,37 @@ pub(super) fn actor_loop(
             Command::Dispatch {
                 sequence,
                 trace_cookie,
-                node_id,
+                target,
                 caller_thread_id,
                 reply,
             } => {
+                let node_id = match target {
+                    DispatchTarget::External(id) => id,
+                    DispatchTarget::Presented(key, node) => {
+                        match callbacks.document.presented_target(key, node) {
+                            Ok(Some(id)) => id,
+                            result => {
+                                let (status, report) = if result.is_err() {
+                                    (
+                                        super::ERR_ARGUMENT,
+                                        "입력 대상과 현재 문서가 일치하지 않습니다",
+                                    )
+                                } else {
+                                    (0, "클릭할 대상이 없습니다")
+                                };
+                                send_reply(
+                                    reply,
+                                    OperationResponse {
+                                        status,
+                                        report: report.to_owned(),
+                                    },
+                                    trace_cookie,
+                                );
+                                continue;
+                            }
+                        }
+                    }
+                };
                 let actor_started_at = Instant::now();
                 let generation = match begin_execution(&control, runtime) {
                     Ok(generation) => generation,

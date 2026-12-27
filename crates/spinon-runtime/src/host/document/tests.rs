@@ -578,3 +578,93 @@ fn failed_renderer_commit_never_publishes_a_partial_root_or_reuses_ids() {
     assert!(bridge.commit_for(owner, &[text(2, "1")]).is_err());
     assert_eq!(bridge.next_external_id().unwrap(), 3);
 }
+
+fn render_key(bridge: &HostDocumentBridge) -> spinon_render::RuntimeRenderKey {
+    let doc = bridge.snapshot();
+    spinon_render::RuntimeRenderKey::new(
+        doc.generation(),
+        doc.document_revision(),
+        doc.render_tree_revision(),
+        spinon_core::StyleRevision::INITIAL,
+        spinon_core::EnvironmentRevision::INITIAL,
+    )
+}
+
+#[test]
+fn presented_child_resolves_live_renderer_button_and_uses_external_key() {
+    let parsed = crate::root_html::ParsedRootHtml::parse(
+        "<!doctype html><html><body><main></main></body></html>",
+    )
+    .unwrap();
+    let mut bridge = HostDocumentBridge::new_with_parsed_root_html(parsed, true).unwrap();
+    let main = bridge.handles.iter().find_map(|(&id, &handle)| {
+        matches!(bridge.snapshot().node(handle).unwrap().kind(), HostNodeKind::Element(e) if e.local_name()=="main").then_some(id)
+    }).unwrap();
+    let skipped = bridge.next_external_id().unwrap();
+    let button = bridge.next_external_id().unwrap();
+    let child = bridge.next_external_id().unwrap();
+    bridge
+        .commit_renderer(&[
+            element(button, "button"),
+            element(child, "span"),
+            Operation::Append {
+                parent: button,
+                node: child,
+            },
+            Operation::Append {
+                parent: main,
+                node: button,
+            },
+        ])
+        .unwrap();
+    let key = render_key(&bridge);
+    let span = bridge.handle(child).unwrap().id();
+    assert_ne!(bridge.handle(button).unwrap().id().get(), button as u64);
+    assert_eq!(bridge.presented_target(key, span), Ok(Some(button)));
+    assert_eq!(
+        bridge.presented_target(key, bridge.handle(main).unwrap().id()),
+        Ok(None)
+    );
+    assert!(
+        bridge
+            .commit(&[
+                element(skipped, "p"),
+                Operation::Append {
+                    parent: main,
+                    node: skipped
+                }
+            ])
+            .is_err()
+    );
+    bridge
+        .commit_renderer(&[Operation::SetAttribute {
+            node: button,
+            name: "disabled".into(),
+            value: vec![],
+        }])
+        .unwrap();
+    assert!(bridge.presented_target(key, span).is_err());
+    assert_eq!(bridge.presented_target(render_key(&bridge), span), Ok(None));
+    bridge
+        .commit_renderer(&[Operation::Remove {
+            parent: main,
+            node: button,
+        }])
+        .unwrap();
+    assert!(bridge.presented_target(render_key(&bridge), span).is_err());
+}
+
+#[test]
+fn ordinary_dom_nodes_never_dispatch_as_renderer_targets() {
+    let bridge = HostDocumentBridge::new_with_root_html(
+        "<!doctype html><html><body><button>OK</button></body></html>",
+    )
+    .unwrap();
+    for handle in bridge.handles.values() {
+        assert!(
+            bridge
+                .presented_target(render_key(&bridge), handle.id())
+                .is_err()
+        );
+    }
+}

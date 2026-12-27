@@ -1,0 +1,35 @@
+- main "StudioReadyStartReset" [ref=e1] clickable [onclick]
+  - button "Start" [ref=e2]
+  - button "Reset" [ref=e3]
+✓ Screenshot saved to /private/tmp/spinon-react.wOEJLpE7/web-ready.png
+✓ Done
+- main "StudioActiveStartReset" [ref=e1] clickable [onclick]
+  - button "Start" [disabled, ref=e2]
+  - button "Reset" [ref=e3]
+Studio
+
+Active
+
+Start
+Reset
+✓ Screenshot saved to /private/tmp/spinon-react.wOEJLpE7/web-active.png
+✓ Done
+✓ Done
+Studio
+
+Active
+
+Start
+Reset
+- main "StudioActiveStartReset" [ref=e1] clickable [onclick]
+  - button "Start" [disabled, ref=e2]
+  - button "Reset" [ref=e3]
+✓ Done
+Studio
+
+Ready
+
+Start
+Reset
+✓ Screenshot saved to /private/tmp/spinon-react.wOEJLpE7/web-reset.png
+✓ Browser closed

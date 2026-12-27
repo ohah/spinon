@@ -52,6 +52,47 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_new_with_root_html(
     output: *mut c_char,
     output_capacity: usize,
 ) -> *mut SpinonRuntimeGpuHost {
+    unsafe {
+        new_html_host(
+            source,
+            source_length,
+            output,
+            output_capacity,
+            RuntimeGpuHost::new_with_root_html,
+        )
+    }
+}
+
+#[unsafe(no_mangle)]
+/// 초기 HTML과 이후 앱 변경을 같은 렌더러가 소유하는 GPU 세션입니다.
+///
+/// # Safety
+/// source는 source_length 바이트 동안 읽을 수 있고 output은 output_capacity 바이트 동안
+/// 쓸 수 있어야 합니다. 두 버퍼는 호출 동안 유효해야 합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_new_app(
+    source: *const u8,
+    source_length: usize,
+    output: *mut c_char,
+    output_capacity: usize,
+) -> *mut SpinonRuntimeGpuHost {
+    unsafe {
+        new_html_host(
+            source,
+            source_length,
+            output,
+            output_capacity,
+            RuntimeGpuHost::new_app,
+        )
+    }
+}
+
+unsafe fn new_html_host(
+    source: *const u8,
+    source_length: usize,
+    output: *mut c_char,
+    output_capacity: usize,
+    create: fn(&str) -> Result<(RuntimeGpuHost, String), String>,
+) -> *mut SpinonRuntimeGpuHost {
     if output.is_null() || output_capacity == 0 {
         return ptr::null_mut();
     }
@@ -86,7 +127,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_new_with_root_html(
             return ptr::null_mut();
         }
     };
-    let (host, report) = match RuntimeGpuHost::new_with_root_html(source) {
+    let (host, report) = match create(source) {
         Ok(host) => host,
         Err(error) => {
             crate::write_report(output, output_capacity, &error);
@@ -191,6 +232,30 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_eval(
         Ok(report) => write_host_status(0, report, output, output_capacity),
         Err((status, report)) => write_host_status(status, report, output, output_capacity),
     }
+}
+
+#[unsafe(no_mangle)]
+/// 제출한 GPU 장면의 물리 픽셀에 탭을 전달하고 최신 레이아웃을 기다립니다.
+///
+/// # Safety
+/// host는 호출 중 유효해야 하며 해제와 경합하지 않아야 합니다. draw와 같은 큐에서
+/// 호출하며 output은 호출 동안 output_capacity 바이트를 쓸 수 있어야 합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_tap(
+    host: *mut SpinonRuntimeGpuHost,
+    x_px: f32,
+    y_px: f32,
+    layout_timeout_millis: u64,
+    output: *mut c_char,
+    output_capacity: usize,
+) -> i32 {
+    let Some(host) = raw_host(host).filter(|_| !output.is_null() && output_capacity > 0) else {
+        return ERR_ARGUMENT;
+    };
+    write_host_coded_result(
+        host.tap([x_px, y_px], layout_timeout_millis),
+        output,
+        output_capacity,
+    )
 }
 
 fn write_host_coded_result(

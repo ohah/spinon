@@ -9,7 +9,7 @@ node packages/cli/src/main.mjs create demo
 node packages/cli/src/main.mjs analyze --project demo --platform android --bundler rspack --out report --json
 ```
 
-[명령](../../packages/cli/src/main.mjs)은 JS development 번들 한 개와 원본 소스맵, 웹일 때 HTML을 생성한다. 일반 보고서 report.json과 별도로 [분석기](../../packages/cli/src/analysis.mjs)가 analysis.json을 쓴다. 성공 시 종료 코드 0과 동일한 JSON을 반환한다. `--json`에서는 CLI의 data에 담는다. 앱 실행이나 네이티브 빌드가 없으므로 Android SDK와 Xcode가 없어도 JS를 분석할 수 있다.
+[명령](../../packages/cli/src/main.mjs)은 JS development 번들 한 개와 원본 소스맵, 웹일 때 HTML을 생성한다. [문서 렌더러](cli.md#react-문서-빌드)는 모바일의 shell.html도 HTML에 집계한다. 문서에 삽입한 CSS 크기는 HTML에 포함된다. 일반 보고서 report.json과 별도로 [분석기](../../packages/cli/src/analysis.mjs)가 analysis.json을 쓴다. 성공 시 종료 코드 0과 동일한 JSON을 반환한다. `--json`에서는 CLI의 data에 담는다. 앱 실행이나 네이티브 빌드가 없으므로 Android SDK와 Xcode가 없어도 JS를 분석할 수 있다.
 
 - schemaVersion은 정수 1이다. platform·bundler·mode가 대상을 구분한다. files는 이름 name, kind, 압축 전 원본 bytes와 소문자 sha256을 포함한다. totals에는 javascript·stylesheet·image·font·sourceMap·html마다 count와 bytes가 있다. 빈 종류는 둘 다 0이다.
 - 최상위 bytes는 소스맵을 포함한 파일 크기 합계다. 보고서 자체는 제외한다. 설치 크기나 전송량과 다르다. stages.bundleMs는 컴파일 호출부터 반환까지, writeMs는 출력 디렉터리와 번들·소스맵·일반 보고서 저장까지의 단조 시계 경과 시간이다. 분석 JSON 자체의 기록과 명령행 준비는 제외한다.

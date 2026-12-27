@@ -365,7 +365,7 @@ impl RuntimeGpuHost {
     }
 
     pub(super) fn draw(&self) -> Result<String, (i32, String)> {
-        let (sequence, scene) = self.presentation.lock_current();
+        let (sequence, mut scene) = self.presentation.lock_current();
         if scene
             .as_ref()
             .is_some_and(|published| published.sequence > sequence)
@@ -566,6 +566,9 @@ impl RuntimeGpuHost {
                 " root_html_text_sample_surface_xy={encoded_points}"
             ));
         }
+        if let Some(current) = scene.as_mut() {
+            current.presented = current.sequence == sequence;
+        }
         Ok(report)
     }
 
@@ -614,6 +617,9 @@ impl RuntimeGpuHost {
     }
 
     pub(super) fn destroy_renderer(&self) -> Result<(), (i32, String)> {
+        if let Some(current) = self.presentation.lock_current().1.as_mut() {
+            current.presented = false;
+        }
         let renderer = lock(&self.renderer).take();
         let pending = lock(&self.pending_uikit_surface).take();
         drop(renderer);

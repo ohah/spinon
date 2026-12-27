@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 export const version = '0.1.0';
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
 export const host = join(root, 'spikes/js-compat/counter-app');
+export const documentHost = join(root,'packages/react/src/document.mjs');
 export const sdk = process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || join(homedir(), 'Library/Android/sdk');
 export const adb = join(sdk, 'platform-tools/adb');
 export const v8 = resolve(process.env.SPINON_V8_DIR || join(root, 'build/v8-source/v8'));
@@ -38,6 +39,10 @@ export function run(bin, args, options = {}) {
 }
 
 export function project(path) {
+  return projectInfo(path).directory;
+}
+
+export function projectInfo(path) {
   const directory = resolve(path ?? '.');
   try {
     const path = join(directory, 'spinon.json');
@@ -46,9 +51,10 @@ export function project(path) {
     const config = JSON.parse(readFileSync(path,'utf8'));
     const file = join(directory, 'App.jsx');
     if (config?.schemaVersion === 1 && config.entry === 'App.jsx' && lstatSync(file).isFile() &&
-        realpathSync(file) === join(realpathSync(directory), 'App.jsx')) return realpathSync(directory);
+        (config.renderer === undefined || config.renderer === 'document') &&
+        realpathSync(file) === join(realpathSync(directory), 'App.jsx')) return {directory:realpathSync(directory),renderer:config.renderer};
   } catch {}
-  throw new Diagnostic('PROJECT', 'spinon.json 버전 1과 App.jsx가 있는 프로젝트를 지정하세요.');
+  throw new Diagnostic('PROJECT', 'spinon.json 버전 1과 App.jsx를 확인하세요. renderer는 생략하거나 document를 지정하세요.');
 }
 
 export function diagnostics(platform, { javascriptOnly = false } = {}) {

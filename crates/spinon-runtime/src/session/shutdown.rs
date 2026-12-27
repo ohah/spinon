@@ -429,7 +429,7 @@ mod tests {
                     Command::Dispatch {
                         sequence: 2,
                         trace_cookie: 1002,
-                        node_id: 9,
+                        target: crate::session::DispatchTarget::External(9),
                         caller_thread_id: 202,
                         reply: dispatch_reply,
                     },

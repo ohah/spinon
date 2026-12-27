@@ -1,15 +1,32 @@
 import { createRequire } from 'node:module';
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { lstatSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, isAbsolute, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { hostBoundary } from './boundary.mjs';
-import { Diagnostic, demand, host } from './common.mjs';
+import { Diagnostic, demand, host, documentHost } from './common.mjs';
 
 const require = createRequire(import.meta.url);
 const router = require.resolve('@spinon/router');
 const packages = /^(react|react-dom|react-reconciler|scheduler)(\/[^.]+)?$/;
 const html = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>스피논</title><main id="app"></main><script src="./app.js"></script></html>\n';
+function appShell(directory) {
+  const file = join(directory,'App.css');
+  const stat = lstatSync(file,{throwIfNoEntry:false});
+  let css = '';
+  if (stat) {
+    demand(stat.isFile() && stat.size <= 1048576,'PROJECT','App.css는 1 MiB 이하의 일반 파일이어야 합니다.');
+    try { css = new TextDecoder('utf-8',{fatal:true}).decode(readFileSync(file)); }
+    catch { throw new Diagnostic('PROJECT','App.css를 UTF-8로 읽을 수 없습니다.'); }
+    demand(!/<\/style|\0/i.test(css),'PROJECT','App.css에 스타일 종료 태그나 NUL을 사용할 수 없습니다.');
+  }
+  const shell = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
+    css + '</style></head><body><main id="app"></main></body></html>';
+  demand(Buffer.byteLength(shell)<=1048576,'PROJECT','앱 문서의 전체 크기는 1 MiB 이하여야 합니다.');
+  return shell;
+}
+
 const nameFor = (file, base) => {
+  if (resolve(base,file) === documentHost) return 'spinon/document.mjs';
   if (resolve(base,file) === router) return 'spinon/router.mjs';
   if (file === join(host,'../button-host.mjs')) return 'spinon/host';
   if (file === join(base,'.spinon-entry.jsx')) return 'spinon/entry.jsx';
@@ -22,7 +39,7 @@ const nameFor = (file, base) => {
 };
 
 // 같은 진입점을 웹에서는 React DOM, 모바일에서는 Rust 문서를 소유하는 호스트에 연결한다.
-export function spinonPlugin(directory, mobile) {
+export function spinonPlugin(directory, mobile, renderer) {
   return {
     name:'spinon-react',
     enforce:'pre',
@@ -31,12 +48,15 @@ export function spinonPlugin(directory, mobile) {
       if (id === 'spinon:host') return '\0' + id;
       if (id === 'spinon:app') return join(directory,'App.jsx');
       if (id === '@spinon/router') return router;
-      if (packages.test(id)) return require.resolve(id);
+      if (id === 'react-reconciler/constants.js' || packages.test(id)) return require.resolve(id);
     },
     load(id) {
-      if (id === '\0spinon:host') return readFileSync(join(host,'../button-host.mjs'),'utf8');
+      if (id === '\0spinon:host') return readFileSync(renderer === 'document' ? documentHost : join(host,'../button-host.mjs'),'utf8');
       if (id !== '\0spinon:entry.jsx') return;
       const entry = "import App from 'spinon:app';\n";
+      if (mobile && renderer === 'document') {
+        return entry + "import {createAppRoot} from 'spinon:host'; createAppRoot().render(<App />);";
+      }
       return entry + (mobile
         ? "import {createButtonRoot} from 'spinon:host'; const root = createButtonRoot(); globalThis.example = {counter() { root.render(<App />); }};"
         : "import {createRoot} from 'react-dom/client'; createRoot(document.getElementById('app')).render(<App />);");
@@ -44,12 +64,14 @@ export function spinonPlugin(directory, mobile) {
   };
 }
 
-export async function compile(directory, platform, mode, bundler='vite', graph=false) {
+export async function compile(directory, platform, mode, bundler='vite', graph=false, renderer) {
+  demand(!renderer || (renderer === 'document' && !graph),'USAGE','문서 앱은 단일 번들만 지원합니다.');
+  const shell = renderer ? appShell(directory) : undefined;
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
   const boundary = hostBoundary(directory,platform,graph);
-  const plugin = spinonPlugin(directory,mobile);
+  const plugin = spinonPlugin(directory,mobile,renderer);
   // 모듈 진입점은 별도의 호스트 스크립트가 없어도 첫 렌더링을 시작한다.
   const virtual = '\0spinon:entry.jsx';
   const entrySource = plugin.load(virtual) + (graph && mobile ? '\nglobalThis.example.counter();\n' : '');
@@ -57,7 +79,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   try {
     if (bundler==='rspack') {
       const {rspackBuild} = await import('./rspack.mjs');
-      chunk = await rspackBuild({directory,mode,source:entrySource,boundary,nameFor,graph});
+      chunk = await rspackBuild({directory,mode,source:entrySource,boundary,nameFor,graph,renderer});
     } else {
       const {build} = await import('vite');
       const result = await build({
@@ -108,8 +130,10 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   const map = chunk.map.toString();
   const file = (name, data) => ({name,bytes:Buffer.byteLength(data), sha256:createHash('sha256').update(data).digest('hex')});
   const files = [file('app.js',code),file('app.js.map',map)];
-  if (!mobile) files.push(file('index.html',html));
-  return {code, map, html, report:{schemaVersion:1, platform, mode, bundler, files, modules, ...boundary.result(),
+  const page = shell ? shell.replace(/<\/body><\/html>$/,'<script src="./app.js"></script></body></html>') : html;
+  if (!mobile) files.push(file('index.html',page));
+  if (mobile && shell) files.push(file('shell.html',shell));
+  return {code, map, html:page, shell, report:{schemaVersion:1, platform, mode, bundler, renderer, files, modules, ...boundary.result(),
     finishedAt:new Date().toISOString(),buildMs:Math.round(performance.now()-start)}};
 }
 
@@ -119,5 +143,6 @@ export function writeBundle(dir, bundle) {
   put('app.js',bundle.code);
   put('app.js.map',bundle.map);
   if (bundle.report.platform === 'web') put('index.html',bundle.html);
+  else if (bundle.shell) put('shell.html',bundle.shell);
   put('report.json',JSON.stringify(bundle.report,null,2)+'\n');
 }

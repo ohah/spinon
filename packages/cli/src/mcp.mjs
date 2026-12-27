@@ -2,7 +2,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { demand, Diagnostic, devices, diagnostics, exits, project, version } from './common.mjs';
+import { demand, Diagnostic, devices, diagnostics, exits, project, projectInfo, version } from './common.mjs';
 import { query } from './session.mjs';
 
 function respond(command, action) {
@@ -32,8 +32,8 @@ async function serve(directory) {
     }));
   }
   resource('project','현재 프로젝트의 설정 버전과 개발 대상',()=>{
-    project(directory);
-    return {schemaVersion:1,entry:'App.jsx',platforms:targets(),host:'numeric-button'};
+    const {renderer} = projectInfo(directory);
+    return {schemaVersion:1,entry:'App.jsx',platforms:targets(),host:renderer ?? 'numeric-button'};
   });
   resource('sessions','현재 프로젝트에서 실행 중인 세션',summary);
   resource('devices','로컬 브라우저와 가상 기기 목록',()=>({devices:targets().flatMap(devices)}));

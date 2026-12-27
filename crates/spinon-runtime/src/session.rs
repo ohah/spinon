@@ -183,6 +183,16 @@ enum RuntimeCssProfile {
     BlockFlexGridTrackSizingFixture,
 }
 
+enum InitialDocument {
+    Dom(ParsedRootHtml),
+    Renderer(ParsedRootHtml),
+}
+
+enum DispatchTarget {
+    External(i32),
+    Presented(spinon_render::RuntimeRenderKey, spinon_core::NodeId),
+}
+
 enum Command {
     Button(Box<button::QueuedButton>),
     Eval {
@@ -195,7 +205,7 @@ enum Command {
     Dispatch {
         sequence: u64,
         trace_cookie: u32,
-        node_id: i32,
+        target: DispatchTarget,
         caller_thread_id: u64,
         reply: SyncSender<OperationResponse>,
     },
@@ -364,6 +374,18 @@ impl RuntimeSession {
         )
     }
 
+    /// 처음부터 렌더러가 소유하는 앱 문서입니다. 일반 DOM 쓰기와 소유권을 공유하지 않습니다.
+    pub fn new_runtime_gpu_app(source: &str) -> Result<(Self, String), String> {
+        let parsed = ParsedRootHtml::parse(source)?;
+        let environment = RootHtmlEnvironmentMetadata::from_document(&parsed);
+        Self::start(
+            RuntimeCssProfile::RootHtmlDefaultRender,
+            Some(InitialDocument::Renderer(parsed)),
+            Some(environment),
+            TaskScheduler::new(),
+        )
+    }
+
     /// 일반 root HTML을 기본 GPU runtime layout·paint 경로에 연결합니다.
     pub fn new_runtime_gpu_with_root_html(source: &str) -> Result<(Self, String), String> {
         let parsed = ParsedRootHtml::parse(source)?;
@@ -507,7 +529,7 @@ impl RuntimeSession {
     ) -> Result<(Self, String), String> {
         Self::start(
             profile,
-            root_html,
+            root_html.map(InitialDocument::Dom),
             root_html_environment,
             TaskScheduler::new(),
         )
@@ -515,7 +537,7 @@ impl RuntimeSession {
 
     fn start(
         profile: RuntimeCssProfile,
-        root_html: Option<ParsedRootHtml>,
+        root_html: Option<InitialDocument>,
         root_html_environment: Option<RootHtmlEnvironmentMetadata>,
         scheduler: TaskScheduler,
     ) -> Result<(Self, String), String> {
@@ -666,13 +688,29 @@ impl RuntimeSession {
 
     /// 등록된 JavaScript 이벤트 함수를 지정한 우선순위로 호출합니다.
     pub fn dispatch(&self, node_id: i32, priority: TaskPriority) -> OperationResponse {
+        self.dispatch_target(DispatchTarget::External(node_id), priority)
+    }
+
+    /// 표시한 장면의 대상은 V8 소유 스레드에서 문서 버전과 연결 상태를 다시 확인합니다.
+    pub fn dispatch_presented(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+    ) -> OperationResponse {
+        self.dispatch_target(
+            DispatchTarget::Presented(key, node),
+            TaskPriority::UserBlocking,
+        )
+    }
+
+    fn dispatch_target(&self, target: DispatchTarget, priority: TaskPriority) -> OperationResponse {
         submit(
             self,
             priority,
             |sequence, caller_thread_id, trace_cookie, reply| Command::Dispatch {
                 sequence,
                 trace_cookie,
-                node_id,
+                target,
                 caller_thread_id,
                 reply,
             },

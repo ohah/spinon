@@ -1,0 +1,9 @@
+body { margin: 0; background: #eef3fa; color: #172942; }
+.panel { padding: 28px; }
+p { margin: 0 0 16px; font-size: 22px; line-height: 32px; }
+.title { font-size: 30px; line-height: 42px; }
+.active { color: #007464; }
+button { display: block; margin: 0 0 14px; width: 248px; height: 56px;
+  border: none; border-radius: 14px; font-size: 20px; color: white; background: #254cdc; }
+button:disabled { background: #63728c; }
+#reset { background: #12423f; }

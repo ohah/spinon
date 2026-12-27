@@ -31,7 +31,7 @@ export function analysis({ bundler, platform, mode, files, bundleMs, writeMs }) 
 }
 
 export function saveAnalysis(out, report, bundleMs, writeMs) {
-  const types = { 'app.js': 'javascript', 'app.js.map': 'sourceMap', 'index.html': 'html' };
+  const types = { 'app.js': 'javascript', 'app.js.map': 'sourceMap', 'index.html': 'html', 'shell.html': 'html' };
   const files = report.files.map(f => ({ ...f, kind: types[f.name] }));
   return persist(out,analysis({ ...report, files, bundleMs, writeMs }));
 }

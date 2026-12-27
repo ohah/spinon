@@ -1026,3 +1026,29 @@ fn runtime_scene_readback_matches_the_fixed_chromium_color_samples() {
 }
 
 mod turned_scroll;
+
+#[test]
+fn tap_requires_one_current_presented_frame_and_rejects_unpainted_scroll() {
+    let scenes = PresentationScenes::new();
+    let tap = || scenes.take_tap([1., 2.]);
+    assert!(tap().is_err());
+    let publish = || {
+        let sequence = scenes.invalidate().unwrap();
+        assert!(scenes.publish(sequence, page_scene([341., 900.], [true; 2])));
+        assert!(tap().is_err());
+        scenes.lock_current().1.as_mut().unwrap().presented = true;
+        sequence
+    };
+    let first = publish();
+    assert_eq!(tap().unwrap().0, first + 1);
+    assert!(tap().is_err());
+    publish();
+    scenes.invalidate().unwrap();
+    assert!(tap().is_err());
+    publish();
+    scenes.scroll_by(0, [0, 12]).unwrap();
+    assert!(tap().is_err());
+    publish();
+    scenes.scroll_by(0, [0, 0]).unwrap();
+    assert!(tap().is_ok());
+}

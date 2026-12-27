@@ -1,0 +1,14 @@
+aarch64-linux-android document
+0000000000000000 T spinon_runtime_gpu_host_new_app
+0000000000000000 T spinon_runtime_gpu_host_tap
+0
+aarch64-apple-ios-sim document
+00000000000020e0 T _spinon_runtime_gpu_host_new_app
+0000000000002210 T _spinon_runtime_gpu_host_tap
+0
+aarch64-linux-android counter
+0000000000000000 T spinon_s05_counter_new
+1
+aarch64-apple-ios-sim counter
+00000000000015f0 T _spinon_s05_counter_new
+1

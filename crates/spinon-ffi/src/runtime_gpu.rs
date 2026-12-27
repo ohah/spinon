@@ -215,6 +215,7 @@ fn apply_root_html_page_scale(
     ))
 }
 
+#[derive(Default)]
 struct WaitAndPublishOptions {
     include_node_frame_report: bool,
     #[cfg(feature = "c13-1-overflow-clip-fixture-test")]
@@ -246,6 +247,38 @@ impl RuntimeGpuHost {
         let mut host = Self::from_session(session);
         host.root_html_default_render = true;
         Ok((host, report))
+    }
+
+    fn new_app(source: &str) -> Result<(Self, String), String> {
+        let (session, report) = RuntimeSession::new_runtime_gpu_app(source)?;
+        let mut host = Self::from_session(session);
+        host.root_html_default_render = true;
+        Ok((host, report))
+    }
+
+    fn tap(&self, point: [f32; 2], timeout: u64) -> Result<String, (i32, String)> {
+        if timeout == 0 || point.iter().any(|v| !v.is_finite() || *v < 0.0) {
+            return Err((
+                ERR_ARGUMENT,
+                "탭 위치 또는 제한 시간이 잘못됐습니다".to_owned(),
+            ));
+        }
+        let _operation = lock(&self.operation);
+        let (sequence, key, node) = self
+            .presentation
+            .take_tap(point)
+            .map_err(|e| (ERR_STALE, e.to_owned()))?;
+        let report = if let Some(node) = node {
+            let response = self.session.dispatch_presented(key, node);
+            if response.status != 0 {
+                return Err((response.status, response.report));
+            }
+            response.report
+        } else {
+            "입력 대상 없음".to_owned()
+        };
+        let ready = self.wait_and_publish(sequence, timeout, WaitAndPublishOptions::default())?;
+        Ok(format!("{report} {ready}"))
     }
 
     fn from_session(session: RuntimeSession) -> Self {

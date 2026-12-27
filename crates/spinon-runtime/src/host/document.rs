@@ -136,6 +136,56 @@ impl HostDocumentBridge {
         self.commit_for(self.renderer, operations)
     }
 
+    /// 내부 노드 번호와 JS 키는 예약 후 취소 등으로 서로 다를 수 있다.
+    pub(crate) fn presented_target(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+    ) -> Result<Option<i32>, &'static str> {
+        use spinon_core::{HostNodeKind, HostParent};
+        let snapshot = self.snapshot();
+        if key.generation() != snapshot.generation()
+            || key.document_revision() != snapshot.document_revision()
+            || key.render_tree_revision() != snapshot.render_tree_revision()
+        {
+            return Err("문서 버전 불일치");
+        }
+        let mut handle = self
+            .external_ids
+            .keys()
+            .find(|h| h.id() == node)
+            .copied()
+            .ok_or("알 수 없는 노드")?;
+        if !snapshot.is_connected(handle) {
+            return Err("분리된 노드");
+        }
+        loop {
+            let current = snapshot.node(handle).ok_or("누락된 노드")?;
+            if current.owner() != self.renderer {
+                return Err("다른 소유자");
+            }
+            if let HostNodeKind::Element(element) = current.kind()
+                && element.namespace() == "http://www.w3.org/1999/xhtml"
+                && matches!(element.local_name(), "button" | "a")
+            {
+                if element.local_name() == "button"
+                    && element
+                        .attributes()
+                        .keys()
+                        .any(|name| name.namespace().is_none() && name.local_name() == "disabled")
+                {
+                    return Ok(None);
+                }
+                return self.external_id(handle).map(Some).ok_or("누락된 JS 키");
+            }
+            match snapshot.parent(handle) {
+                Some(HostParent::Node(parent)) => handle = parent,
+                Some(HostParent::Root) => return Ok(None),
+                None => return Err("누락된 부모"),
+            }
+        }
+    }
+
     pub(crate) fn button_external_id(
         &self,
         click: spinon_render::RuntimeButtonClick,

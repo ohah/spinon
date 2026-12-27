@@ -6,10 +6,12 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8 } from './common.mjs';
 
-export function nativeBuild(platform, code, directory, dev) {
+export function nativeBuild(platform, code, directory, dev, shell) {
+  const document = shell !== undefined;
+  demand(!(document && dev),'USAGE','문서 렌더러는 build에서만 사용할 수 있습니다.');
   const target = resolve(process.env.CARGO_TARGET_DIR || join(root,'target'));
   const id = 'dev.spinon.preview.p' + randomBytes(8).toString('hex');
-  const env = {...process.env, SPINON_V8_DIR:v8, SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:'1',
+  const env = {...process.env, SPINON_V8_DIR:v8, SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:document ? '0' : '1',
     SPINON_CLI_PREVIEW:dev ? '1' : '0', SPINON_CLI_PLATFORM:platform, SPINON_CLI_ID:id,
     CARGO_TARGET_DIR:target, CARGO_PROFILE_RELEASE_PANIC:'abort', IPHONEOS_DEPLOYMENT_TARGET:'18.0',
     CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER:join(ndk,'aarch64-linux-android29-clang'),
@@ -18,17 +20,19 @@ export function nativeBuild(platform, code, directory, dev) {
     AR_aarch64_linux_android:join(ndk,'llvm-ar')};
   const work = mkdtempSync(join(tmpdir(),'spinon-native-'));
   const raw = join(work,'native');
-  const app = platform === 'ios' ? 'Counter.app' : 'Counter.apk';
+  const app = (document ? 'Spinon' : 'Counter') + (platform === 'ios' ? '.app' : '.apk');
   try {
     // 컴파일러 원시 문자열의 종료 구분자가 앱 본문에 있어도 혼동하지 않는다.
     const token = 'S' + randomBytes(7).toString('hex');
     demand(!code.includes(')' + token + '"') && !code.includes('\0') && Buffer.byteLength(code) <= 8388608,
       'BUILD','앱 번들 크기 또는 문자열을 확인하세요. 한도는 8 MiB입니다.');
     env.SPINON_CLI_RENDERER = join(work,'renderer.inc');
-    writeFileSync(env.SPINON_CLI_RENDERER, 'static constexpr char kRenderer[] = R"'+token+'('+code+')'+token+'";\n');
+    const literal = (name,value) => 'static constexpr char '+name+'[] = R"'+token+'('+value+')'+token+'";\n';
+    if (document) demand(!shell.includes(')' + token + '"') && !shell.includes('\0'),'BUILD','앱 문서 문자열을 확인하세요.');
+    writeFileSync(env.SPINON_CLI_RENDERER, literal('kRenderer',code) + (document ? literal('kShell',shell) : ''));
     const commands = [
-      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features','s05-counter-app-fixture-test']],
-      ['bash',[join(host,'build.sh'),raw,target]],
+      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? 'c04-runtime-gpu' : 's05-counter-app-fixture-test']],
+      ['bash',[join(host,'build.sh'),raw,target,...(document ? ['document'] : [])]],
     ];
     for (const [cmd,args] of commands) {
       const result = run(cmd,args,{cwd:root,env,timeout:1200000});
@@ -39,7 +43,7 @@ export function nativeBuild(platform, code, directory, dev) {
       }
     }
     cpSync(join(raw,app),join(directory,app),{recursive:true});
-    copyFileSync(join(raw,'check'),join(directory,'check'));
+    if (!document) copyFileSync(join(raw,'check'),join(directory,'check'));
     writeFileSync(join(directory,'preview.json'),JSON.stringify({id,app,dev})+'\n');
     return {app,id};
   } finally {

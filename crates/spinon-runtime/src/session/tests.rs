@@ -1207,7 +1207,7 @@ fn bounded_scheduler_selects_priority_then_fifo_and_drains_on_stop() {
         let command = Command::Dispatch {
             sequence: node_id as u64,
             trace_cookie: node_id as u32,
-            node_id,
+            target: crate::session::DispatchTarget::External(node_id),
             caller_thread_id: 0,
             reply,
         };
@@ -1219,7 +1219,11 @@ fn bounded_scheduler_selects_priority_then_fifo_and_drains_on_stop() {
         let Some(super::scheduler::ReadyTask::Command(command)) = scheduler.receive(None) else {
             panic!("대기 작업을 받아야 합니다");
         };
-        if let Command::Dispatch { node_id, .. } = command.command {
+        if let Command::Dispatch {
+            target: crate::session::DispatchTarget::External(node_id),
+            ..
+        } = command.command
+        {
             order.push(node_id);
         }
     }
@@ -1234,7 +1238,7 @@ fn bounded_scheduler_selects_priority_then_fifo_and_drains_on_stop() {
             Command::Dispatch {
                 sequence: 7,
                 trace_cookie: 7,
-                node_id: 7,
+                target: crate::session::DispatchTarget::External(7),
                 caller_thread_id: 0,
                 reply,
             },

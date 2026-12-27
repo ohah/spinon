@@ -64,7 +64,7 @@ fn timer_competes_at_its_due_time_and_never_overtakes_input() {
         let command = Command::Dispatch {
             sequence: 1,
             trace_cookie: 1,
-            node_id,
+            target: crate::session::DispatchTarget::External(node_id),
             caller_thread_id: 0,
             reply,
         };
@@ -81,7 +81,10 @@ fn timer_competes_at_its_due_time_and_never_overtakes_input() {
     push(TaskPriority::UserBlocking, 4);
     let take = |at| match scheduler.receive(at) {
         Some(ReadyTask::Command(task)) => match task.command {
-            Command::Dispatch { node_id, .. } => node_id,
+            Command::Dispatch {
+                target: crate::session::DispatchTarget::External(node_id),
+                ..
+            } => node_id,
             _ => panic!("입력 명령이 필요합니다"),
         },
         Some(ReadyTask::Frame(_)) => panic!("기본 세션에 프레임 요청이 없습니다"),

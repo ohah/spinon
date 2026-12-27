@@ -9,6 +9,7 @@ use super::lock;
 
 pub(super) struct PublishedRuntimeScene {
     pub(super) sequence: u64,
+    pub(super) presented: bool,
     pub(super) snapshot: Arc<RuntimeRenderSnapshot>,
 }
 
@@ -123,6 +124,7 @@ impl PresentationScenes {
         }
         *scene = Some(PublishedRuntimeScene {
             sequence,
+            presented: false,
             snapshot: Arc::new(snapshot),
         });
         before_final_check();
@@ -164,19 +166,45 @@ impl PresentationScenes {
     /// 아무것도 옮기지 않습니다. 장면이 없으면 `None`입니다.
     pub(super) fn scroll_by(&self, target: u64, delta: [i32; 2]) -> Option<SpinonScroll> {
         let mut scene = lock(&self.scene);
-        let snapshot = &mut scene.as_mut()?.snapshot;
+        let published = scene.as_mut()?;
+        let snapshot = &mut published.snapshot;
         let mut target =
             NodeId::new(target).map_or(RuntimeScrollTarget::Page, RuntimeScrollTarget::Box);
         let state = match snapshot.scroll_state_on_screen(target) {
             // 자리만 읽을 때는 장면을 복사하지 않는다.
             Some(state) if state.moved(delta) == state.at => state,
-            Some(_) => Arc::make_mut(snapshot).drag(target, delta)?,
+            Some(_) => {
+                published.presented = false;
+                Arc::make_mut(snapshot).drag(target, delta)?
+            }
             None => {
                 target = RuntimeScrollTarget::Page;
                 snapshot.scroll_state(target).unwrap_or_default()
             }
         };
         Some(SpinonScroll::new(target, state))
+    }
+
+    /// 실제로 제출한 장면에서만 한 번 대상을 고른다. 좌표 조회와 순번 교체 사이에 다른 갱신을 허용하지 않는다.
+    pub(super) fn take_tap(
+        &self,
+        point: [f32; 2],
+    ) -> Result<(u64, spinon_render::RuntimeRenderKey, Option<NodeId>), &'static str> {
+        let scene = lock(&self.scene);
+        let _commit = lock(&self.present_commit);
+        let current = scene
+            .as_ref()
+            .filter(|s| s.presented && s.sequence == self.sequence())
+            .ok_or("현재 화면에 제출한 장면이 없습니다")?;
+        let snapshot = &current.snapshot;
+        let [x, y] = css_point(snapshot, point);
+        let node = snapshot.hit_test_element(x, y);
+        let next = current
+            .sequence
+            .checked_add(1)
+            .ok_or("화면 순번이 소진됐습니다")?;
+        self.sequence.store(next, Ordering::Release);
+        Ok((next, snapshot.key(), node))
     }
 
     pub(super) fn lock_current(&self) -> (u64, MutexGuard<'_, Option<PublishedRuntimeScene>>) {

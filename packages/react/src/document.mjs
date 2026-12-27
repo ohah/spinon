@@ -62,14 +62,14 @@ function prepare(container, previous, allocate) {
   function visit(instance) {
     const old = previous.get(instance);
     const { type, text, children, attrs, click } = instance;
-    const id = instance === container ? 0 : old?.id ?? allocate();
+    const id = instance === container ? container.id : old?.id ?? allocate();
     next.set(instance, { id, text, attrs, children: children.slice() });
     if (type === '#text') {
       if (!old) ops.push({ type: 'createText', id, data: text });
       else if (old.text !== text) ops.push({ type: 'setText', node: id, data: text });
       return;
     }
-    if (!old && id) ops.push({ type: 'createElement', id, name: type, namespace: html });
+    if (!old && instance !== container) ops.push({ type: 'createElement', id, name: type, namespace: html });
     for (const name of old?.attrs.keys() ?? []) {
       if (!attrs.has(name)) ops.push({ type: 'removeAttribute', node: id, name });
     }
@@ -99,10 +99,32 @@ function prepare(container, previous, allocate) {
   return { next, handlers, ops };
 }
 
+// 앱 셸은 파서가 만든 기존 노드다. 외부 키를 상수로 가정하거나 기존 자식을 덮지 않는다.
+export function createAppRoot(host = globalThis.spinon) {
+  const read = (kind, id, index = 0, name = '') => host.__internal.readDocument(kind, id, index, name);
+  function child(parent, tag) {
+    const count = read(3, parent).value;
+    for (let i = 0; i < count; ++i) {
+      const id = read(4, parent, i).value;
+      if (read(1, id).text.toLowerCase() === tag) return id;
+    }
+    throw new TypeError('앱 문서에 필요한 요소가 없습니다 ' + tag);
+  }
+  const id = child(child(child(0, 'html'), 'body'), 'main');
+  if (read(7, id, 0, 'id').text !== 'app' || read(3, id).value !== 0) {
+    throw new TypeError('앱에는 비어 있는 main#app 요소가 필요합니다');
+  }
+  return createRoot(host, id);
+}
+
 export function createDocumentRoot(host = globalThis.spinon) {
+  return createRoot(host, 0);
+}
+
+function createRoot(host, id) {
   const commit = host.__internal.claimRenderer();
   const allocate = () => host.__internal.readDocument(8, 0, 0, '').value;
-  const container = { children: [], attrs: new Map() };
+  const container = { id, children: [], attrs: new Map() };
   const context = {};
   let current = new Map();
   let handlers = new Map();

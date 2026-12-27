@@ -108,3 +108,18 @@ test('세션·리비전·노드와 로그 수명 및 재시작 경계를 유지�
   } finally {s.close();}
   assert.throws(()=>query('inspect',{session}),{code:'STALE'});
 });
+
+test('문서 프로젝트 설정을 build와 analyze가 읽고 미지원 경로는 미리 거절한다', t => {
+  const base=work(t), dir=join(base,'문서 앱'), web=join(base,'web'), out=join(base,'out');
+  assert.equal(call(0,'create',dir,'--renderer','document').renderer,'document');
+  call(3,'create',dir,'--renderer','document');
+  call(0,'build','--project',dir,'--out',web);
+  assert.equal(JSON.parse(readFileSync(join(web,'report.json'))).renderer,'document');
+  assert.ok(readFileSync(join(web,'index.html'),'utf8').includes(readFileSync(join(dir,'App.css'),'utf8')));
+  call(2,'dev','--project',dir);
+  call(2,'graph','--project',dir,'--platform','ios','--out',out,'--app-id','sample','--runtime-id','sample');
+  const result=call(0,'analyze','--project',dir,'--out',out,'--platform','ios');
+  assert.equal(result.totals.html.bytes, readFileSync(join(out,'shell.html')).length);
+  writeFileSync(join(dir,'spinon.json'),'{"schemaVersion":1,"entry":"App.jsx","renderer":"bad"}');
+  call(3,'build','--project',dir,'--out',join(base,'bad'));
+});

@@ -139,3 +139,14 @@ if (process.env.SPINON_COMPARE_PROJECT) test('세 대상의 CLI와 로컬 MCP �
     console.log(s.platform, 'revision',revision,'value',tree.data.nodes[0].value,'tree node logs profile ok');
   }
 });
+
+test('문서 예제를 만든 프로젝트의 MCP 리소스는 문서 호스트를 보고한다', async t => {
+  const base=mkdtempSync(join(tmpdir(),'spinon-mcp-doc-'));
+  t.after(()=>rmSync(base,{recursive:true,force:true}));
+  const dir=join(base,'project');
+  cli('create',dir,'--renderer','document');
+  const client=await connect(dir);
+  try {
+    assert.equal((await resource(client,'project')).data.host,'document');
+  } finally { await client.close(); }
+});

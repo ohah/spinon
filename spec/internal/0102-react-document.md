@@ -14,4 +14,4 @@ root.unmount();
 - React가 커밋할 때 새 노드를 만들고 기존 노드의 속성·문자열·순서를 바꾸는 명령을 Rust에 한 묶음으로 보낸다. 같은 키와 타입으로 유지된 인스턴스는 ID를 유지한다. 성공해야 처리기를 게시한다. 함수만 바꾸면 문서 revision은 유지한다.
 - button·a의 onClick만 노드 ID로 전달하며 인자는 없다. 비활성 버튼과 분리된 대상은 무시한다. 노드 선택·기본 동작·이벤트 전파·포커스는 이 경로에서 처리하지 않는다.
 - 다른 이름·값 타입, 자식 제약 위반과 잘못된 문서 루트는 TypeError다. 문서 검증이나 Rust 커밋이 실패하면 루트를 폐쇄하고 이후 입력을 막는다. 새 세션이 필요하다. inspect()로 성공한 변경 묶음 수, 문서·렌더 트리 revision 문자열 쌍, 처리기 대상 ID와 실패 여부를 읽는다.
-- 웹은 React DOM을 사용한다. [비교 기록](evidence/r01-react-document-2026-12-28/README.md)은 Android·iOS의 논리 문서 경계를 다룬다. CLI 모바일 앱의 숫자 버튼 제한, 화면 표시, 공개 React API와 [제품 적합성](../0003-web-surface.md)은 별도로 검증한다.
+- 웹은 React DOM을 사용한다. [비교 기록](evidence/r01-react-document-2026-12-28/README.md)은 Android·iOS의 논리 문서 경계를 다룬다. CLI의 [문서 빌드와 GPU 화면](0108-react-gpu.md), 공개 React API와 [제품 적합성](../0003-web-surface.md)은 별도로 검증한다.

@@ -107,3 +107,37 @@ for (const [name, element, error] of [
     assert.equal(root.inspect().failed, true);
   });
 }
+
+test('이미 만들어진 main#app을 찾아 마운트하고 해제 뒤에 셸을 보존한다', async () => {
+  const {createAppRoot} = await import('../src/document.mjs');
+  let id = 101;
+  let batch;
+  let occupied = true;
+  const nodes = new Map([[0,['#document',71]], [71,['HTML',24,8]], [24,['HEAD']], [8,['BODY',53]], [53,['MAIN']]]);
+  const host = {
+    onEvent() {},
+    __internal: {
+      readDocument(kind, key, i, attr) {
+        if (kind === 8) return {value:id++};
+        const [text,...children] = nodes.get(key);
+        if (kind === 3) return {value: key === 53 && occupied ? 1 : children.length};
+        if (kind === 4) return {value: children[i]};
+        if (kind === 7 && key === 53 && attr === 'id') return {text:'app'};
+        assert.equal(kind,1);
+        return {text};
+      },
+      claimRenderer: () => ops => {
+        batch = ops;
+        return {documentRevision:1n,renderTreeRevision:1n};
+      },
+    },
+  };
+  assert.throws(() => createAppRoot(host), /비어 있는/);
+  occupied = false;
+  const app = createAppRoot(host);
+  app.render(h('div'));
+  assert.deepEqual(batch.map(op => op.type), ['createElement','append']);
+  assert.deepEqual(batch.at(-1),{type:'append',parent:53,node:101});
+  app.unmount();
+  assert.deepEqual(batch,[{type:'remove',parent:53,node:101}]);
+});

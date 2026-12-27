@@ -4,11 +4,19 @@ use crate::root_html::{ParsedNodeKind, ParsedRootHtml};
 impl HostDocumentBridge {
     #[cfg(test)]
     pub(crate) fn new_with_root_html(source: &str) -> Result<Self, String> {
-        Self::new_with_parsed_root_html(ParsedRootHtml::parse(source)?)
+        Self::new_with_parsed_root_html(ParsedRootHtml::parse(source)?, false)
     }
 
-    pub(crate) fn new_with_parsed_root_html(parsed: ParsedRootHtml) -> Result<Self, String> {
+    pub(crate) fn new_with_parsed_root_html(
+        parsed: ParsedRootHtml,
+        renderer_owned: bool,
+    ) -> Result<Self, String> {
         let mut bridge = Self::new()?;
+        let owner = if renderer_owned {
+            bridge.renderer
+        } else {
+            bridge.owner
+        };
         let mut operations = Vec::with_capacity(MAX_BATCH_OPERATIONS);
         let mut pending = parsed
             .root_children()
@@ -30,6 +38,7 @@ impl HostDocumentBridge {
                 } => {
                     let id = bridge.next_external_id()?;
                     push_operation(
+                        owner,
                         &mut bridge,
                         &mut operations,
                         DocumentBatchOperation::CreateElement {
@@ -40,6 +49,7 @@ impl HostDocumentBridge {
                     )?;
                     for (name, value) in attributes {
                         push_operation(
+                            owner,
                             &mut bridge,
                             &mut operations,
                             DocumentBatchOperation::SetAttribute {
@@ -50,6 +60,7 @@ impl HostDocumentBridge {
                         )?;
                     }
                     push_operation(
+                        owner,
                         &mut bridge,
                         &mut operations,
                         DocumentBatchOperation::Append {
@@ -62,6 +73,7 @@ impl HostDocumentBridge {
                 ParsedNodeKind::Text(text) => {
                     let id = bridge.next_external_id()?;
                     push_operation(
+                        owner,
                         &mut bridge,
                         &mut operations,
                         DocumentBatchOperation::CreateText {
@@ -70,6 +82,7 @@ impl HostDocumentBridge {
                         },
                     )?;
                     push_operation(
+                        owner,
                         &mut bridge,
                         &mut operations,
                         DocumentBatchOperation::Append {
@@ -83,29 +96,31 @@ impl HostDocumentBridge {
                 }
             }
         }
-        flush(&mut bridge, &mut operations)?;
+        flush(owner, &mut bridge, &mut operations)?;
         Ok(bridge)
     }
 }
 
 fn push_operation(
+    owner: spinon_core::OwnerId,
     bridge: &mut HostDocumentBridge,
     operations: &mut Vec<DocumentBatchOperation>,
     operation: DocumentBatchOperation,
 ) -> Result<(), String> {
     operations.push(operation);
     if operations.len() == MAX_BATCH_OPERATIONS {
-        flush(bridge, operations)?;
+        flush(owner, bridge, operations)?;
     }
     Ok(())
 }
 
 fn flush(
+    owner: spinon_core::OwnerId,
     bridge: &mut HostDocumentBridge,
     operations: &mut Vec<DocumentBatchOperation>,
 ) -> Result<(), String> {
     if !operations.is_empty() {
-        bridge.commit(operations)?;
+        bridge.commit_for(owner, operations)?;
         operations.clear();
     }
     Ok(())

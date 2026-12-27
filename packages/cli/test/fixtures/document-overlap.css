@@ -1,0 +1,3 @@
+#start { position: relative; z-index: 2; }
+#start:disabled { z-index: 0; }
+#reset { position: relative; top: -38px; z-index: 1; }
