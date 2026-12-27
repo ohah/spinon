@@ -51,7 +51,7 @@ export function project(path) {
   throw new Diagnostic('PROJECT', 'spinon.json 버전 1과 App.jsx가 있는 프로젝트를 지정하세요.');
 }
 
-export function diagnostics(platform) {
+export function diagnostics(platform, { javascriptOnly = false } = {}) {
   const checks = [];
   const check = (id, ok, hint) => checks.push({id, ok:Boolean(ok), ...(ok ? {} : {hint})});
   check('node', Number(process.versions.node.split('.')[0]) >= 24, 'Node 24 이상을 사용하세요.');
@@ -62,6 +62,7 @@ export function diagnostics(platform) {
     try { found = JSON.parse(readFileSync(path)).version; } catch {}
     check(name, found === expected, '저장소에서 bun install --frozen-lockfile을 실행하세요.');
   }
+  if (javascriptOnly) return {platform, ready:checks.every(c => c.ok), checks};
   if (platform !== 'web') {
     check('host', process.platform === 'darwin' && process.arch === 'arm64', 'Apple Silicon macOS에서 실행하세요.');
     check('cargo', run('cargo',['--version']).ok, 'Rust 도구를 설치하세요.');
