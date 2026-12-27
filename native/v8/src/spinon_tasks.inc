@@ -52,6 +52,7 @@ void RegisterTimer(const v8::FunctionCallbackInfo<v8::Value> &args) {
   const auto id = ++runtime->last_timer_id;
   const bool repeat = args.Data()->IsTrue();
   auto &timer = runtime->timers[id];
+  timer.internal = args.Data()->IsNull();
   timer.callback.Reset(isolate, args[0].As<v8::Function>());
   for (int i = 2; i < args.Length(); ++i) {
     timer.arguments.emplace_back(isolate, args[i]);
@@ -67,8 +68,25 @@ void ClearTimer(const v8::FunctionCallbackInfo<v8::Value> &args) {
   auto *runtime = static_cast<SpinonV8Runtime *>(isolate->GetData(0));
   int32_t id;
   if (args[0]->Int32Value(isolate->GetCurrentContext()).To(&id)) {
-    runtime->timers.erase(id);
+    auto found = runtime->timers.find(id);
+    if (found != runtime->timers.end() && !found->second.internal) runtime->timers.erase(found);
   }
+}
+
+bool InstallAbortSignals(v8::Isolate *iso, v8::Local<v8::Context> context) {
+  constexpr char kSource[] =
+#include "spinon_abort_facade.inc"
+  ;
+  v8::TryCatch caught(iso);
+  v8::Local<v8::Script> script;
+  v8::Local<v8::Value> setup;
+  v8::Local<v8::Function> schedule;
+  if (!v8::Script::Compile(context, v8::String::NewFromUtf8Literal(iso, kSource)).ToLocal(&script) ||
+      !script->Run(context).ToLocal(&setup) || !setup->IsFunction() ||
+      !v8::Function::New(context, RegisterTimer, v8::Null(iso), 2, v8::ConstructorBehavior::kThrow)
+           .ToLocal(&schedule)) return false;
+  v8::Local<v8::Value> args[] = {schedule};
+  return !setup.As<v8::Function>()->Call(context, context->Global(), 1, args).IsEmpty();
 }
 
 void InvokeMicrotask(const v8::FunctionCallbackInfo<v8::Value> &args) {
@@ -130,7 +148,8 @@ extern "C" int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime) {
                            install("clearInterval", ClearTimer, false) &&
                            install("queueMicrotask", QueueMicrotask, false) &&
                            InstallPerformanceClock(runtime, context) &&
-                           InstallTaskDiagnostics(isolate, context);
+                           InstallTaskDiagnostics(isolate, context) &&
+                           InstallAbortSignals(isolate, context);
   return runtime->tasks_enabled ? 0 : -1;
 }
 

@@ -1,0 +1,268 @@
+R"SPINONJS((function(schedule) {
+  'use strict';
+  const listeners = new WeakMap(), signals = new WeakMap(), controllers = new WeakMap();
+  const events = new WeakMap(), token = {};
+  const Exception = DOMException, report = console.error.bind(console);
+  const apply = Reflect.apply, now = performance.now.bind(performance);
+  const fail = () => { throw new TypeError('잘못된 인수 또는 수신자입니다'); };
+  const signalOf = s => signals.get(s) || fail();
+  const eventOf = e => events.get(e) || fail();
+  const listOf = target => listeners.get(target) || fail();
+  const text = value => typeof value === 'symbol' ? fail() : String(value);
+  const object = x => x !== null && (typeof x === 'object' || typeof x === 'function');
+  function exception(name, code) {
+    const e = new Exception(name === 'AbortError' ? 'signal is aborted without reason' :
+      'signal timed out', name);
+    Object.defineProperty(e, 'code', {value:code, configurable:true});
+    return e;
+  }
+
+  // 노드 트리 없이 단일 대상에서 실행되는 취소 이벤트만 다룬다.
+  class Event {
+    constructor(type, init = undefined) {
+      if (!arguments.length || (init != null && !object(init))) fail();
+      events.set(this, {
+        type:text(type), bubbles:!!init?.bubbles, cancelable:!!init?.cancelable,
+        composed:!!init?.composed, target:null, current:null, trusted:false,
+        stopped:false, immediate:false, cancelled:false, passive:false,
+        time:now()
+      });
+      Object.defineProperty(this, 'isTrusted', {enumerable:true, get() {return eventOf(this).trusted;}});
+    }
+    get type() { return eventOf(this).type; }
+    get timeStamp() { return eventOf(this).time; }
+    get bubbles() { return eventOf(this).bubbles; }
+    get cancelable() { return eventOf(this).cancelable; }
+    get composed() { return eventOf(this).composed; }
+    get defaultPrevented() { return eventOf(this).cancelled; }
+    get target() { return eventOf(this).target; }
+    get currentTarget() { return eventOf(this).current; }
+    get eventPhase() { return eventOf(this).current ? 2 : 0; }
+    composedPath() { const x = eventOf(this); return x.current ? [x.current] : []; }
+    preventDefault() {
+      const x = eventOf(this);
+      if (x.cancelable && !x.passive) x.cancelled = true;
+    }
+    stopPropagation() { eventOf(this).stopped = true; }
+    stopImmediatePropagation() { eventOf(this).stopped = eventOf(this).immediate = true; }
+  }
+
+  // 참조가 끊긴 파생 신호의 링크와 리스너 제거 예약은 관찰 대상까지 붙들지 않는다.
+  const release = new FinalizationRegistry(({owner,row,field}) => {
+    const target = owner.deref();
+    if (!target) return;
+    signalOf(target)[field].delete(row.deref());
+    retain(target);
+  });
+  function track(child, owner, row, field) {
+    release.register(child, {owner:new WeakRef(owner), row:new WeakRef(row), field}, row);
+  }
+  function retain(target) {
+    const state = signals.get(target);
+    if (!state) return;
+    const keep = listOf(target).length || state.removals.size;
+    for (const link of state.links) link.keep = keep ? target : null;
+  }
+  function remove(target, row) {
+    if (row.removed) return;
+    row.removed = true;
+    const list = listOf(target);
+    list.splice(list.indexOf(row), 1);
+    if (row.guard) {
+      const guard = row.guard.deref();
+      release.unregister(row.action);
+      if (guard) {
+        signalOf(guard).removals.delete(row.action);
+        retain(guard);
+      }
+    }
+    retain(target);
+  }
+  function dispatch(target, e, trusted) {
+    const state = eventOf(e), list = listOf(target);
+    if (state.current) throw new Exception('이미 전송 중입니다', 'InvalidStateError');
+    state.trusted = trusted;
+    state.target = state.current = target;
+    try {
+      for (const row of list.slice()) {
+        if (state.immediate) break;
+        if (row.removed || row.type !== state.type) continue;
+        if (row.once) remove(target, row);
+        state.passive = row.passive;
+        try {
+          if (typeof row.fn === 'function') apply(row.fn, target, [e]);
+          else apply(row.fn.handleEvent, row.fn, [e]);
+        } catch (err) {
+          report(err);
+        }
+      }
+    } finally {
+      state.current = null;
+      state.passive = state.immediate = state.stopped = false;
+    }
+    return !state.cancelled;
+  }
+  class EventTarget {
+    constructor() { listeners.set(this, []); }
+    addEventListener(type, fn, opts = undefined) {
+      const list = listOf(this);
+      if (arguments.length < 2) fail();
+      const name = text(type);
+      if (fn != null && !object(fn)) fail();
+      const dict = object(opts);
+      const capture = dict ? !!opts.capture : !!opts;
+      const once = dict && !!opts.once, passive = dict && !!opts.passive;
+      const guard = dict ? opts.signal : undefined;
+      if (guard !== undefined && signalOf(guard).aborted) return;
+      if (fn == null || list.some(r => !r.handler && r.type === name && r.fn === fn &&
+          r.capture === capture)) return;
+      const row = {type:name, fn, capture, once, passive, removed:false};
+      list.push(row);
+      if (guard !== undefined) {
+        row.guard = new WeakRef(guard);
+        row.action = {target:new WeakRef(this), row:new WeakRef(row)};
+        signalOf(guard).removals.add(row.action);
+        track(this, guard, row.action, 'removals');
+        retain(guard);
+      }
+      retain(this);
+    }
+    removeEventListener(type, fn, opts = undefined) {
+      const list = listOf(this);
+      if (arguments.length < 2 || (fn != null && !object(fn))) fail();
+      const name = text(type);
+      const capture = object(opts) ? !!opts.capture : !!opts;
+      const row = list.find(r => !r.handler && r.type === name && r.fn === fn && r.capture === capture);
+      if (row) remove(this,row);
+    }
+    dispatchEvent(e) { return dispatch(this,e,false); }
+  }
+
+  function finish(s) {
+    const state = signalOf(s);
+    for (const link of state.links) {
+      release.unregister(link);
+      const owner = link.owner.deref();
+      if (owner) signalOf(owner).dependents.delete(link);
+      link.keep = null;
+    }
+    state.links.clear();
+    for (const action of state.removals) {
+      const target = action.target.deref(), row = action.row.deref();
+      if (target && row) remove(target,row);
+    }
+    state.removals.clear();
+    dispatch(s,new Event('abort'),true);
+  }
+  function mark(s, reason) {
+    const state = signalOf(s);
+    state.aborted = true;
+    state.reason = reason;
+  }
+  function abort(s, reason) {
+    const state = signalOf(s);
+    if (state.aborted) return;
+    if (reason === undefined) reason = exception('AbortError',20);
+    mark(s,reason);
+    // 첫 리스너가 다시 취소하더라도 모든 파생 신호에 최초 사유가 보인다.
+    const queue = [s];
+    for (const link of state.dependents) {
+      const child = link.child.deref();
+      if (child && !signalOf(child).aborted) {
+        mark(child,reason);
+        queue.push(child);
+      }
+    }
+    state.dependents.clear();
+    for (const item of queue) finish(item);
+  }
+  function timeout(s, ms) {
+    const part = Math.min(ms, 2147483647);
+    schedule(() => {
+      if (ms > part) timeout(s, ms - part);
+      else abort(s,exception('TimeoutError',23));
+    }, part);
+  }
+  class AbortSignal extends EventTarget {
+    constructor(key = undefined) {
+      if (key !== token) fail();
+      super();
+      signals.set(this, {aborted:false, reason:undefined, handler:null, derived:false,
+        dependents:new Set(), links:new Set(), removals:new Set()});
+    }
+    static abort(reason = undefined) {
+      const s = new AbortSignal(token);
+      mark(s, reason === undefined ? exception('AbortError',20) : reason);
+      return s;
+    }
+    static timeout(milliseconds) {
+      const ms = Math.trunc(+milliseconds);
+      if (!Number.isFinite(ms) || ms < 0 || ms >= 2**64) fail();
+      const s = new AbortSignal(token);
+      timeout(s,ms);
+      return s;
+    }
+    static any(inputs) {
+      if (!object(inputs)) fail();
+      const all = [];
+      for (const input of inputs) {
+        signalOf(input);
+        all.push(input);
+      }
+      const result = new AbortSignal(token), state = signalOf(result);
+      state.derived = true;
+      const sources = new Set();
+      for (const input of all) {
+        const x = signalOf(input);
+        if (x.aborted) {
+          mark(result, x.reason);
+          return result;
+        }
+        if (!x.derived) sources.add(input);
+        else for (const link of x.links) {
+          const owner = link.owner.deref();
+          if (owner) sources.add(owner);
+        }
+      }
+      for (const owner of sources) {
+        const link = {owner:new WeakRef(owner), child:new WeakRef(result), keep:null};
+        state.links.add(link);
+        signalOf(owner).dependents.add(link);
+        track(result, owner, link, 'dependents');
+      }
+      return result;
+    }
+    get aborted() { return signalOf(this).aborted; }
+    get reason() { return signalOf(this).reason; }
+    throwIfAborted() {
+      const state = signalOf(this);
+      if (state.aborted) throw state.reason;
+    }
+    get onabort() { return signalOf(this).handler?.fn ?? null; }
+    set onabort(fn) {
+      const state = signalOf(this);
+      if (typeof fn !== 'function') {
+        if (state.handler) remove(this,state.handler);
+        state.handler = null;
+      } else if (state.handler) state.handler.fn = fn;
+      else {
+        state.handler = {type:'abort', fn, handler:true, removed:false};
+        listOf(this).push(state.handler);
+        retain(this);
+      }
+    }
+  }
+  class AbortController {
+    constructor() { controllers.set(this,new AbortSignal(token)); }
+    get signal() { return controllers.get(this) || fail(); }
+    abort(reason = undefined) { abort(controllers.get(this) || fail(),reason); }
+  }
+  for (const ctor of [Event, EventTarget, AbortSignal, AbortController]) {
+    const proto = ctor.prototype;
+    for (const key of Object.getOwnPropertyNames(proto)) {
+      if (key !== 'constructor') Object.defineProperty(proto,key,{enumerable:true});
+    }
+    Object.defineProperty(proto,Symbol.toStringTag,{value:ctor.name, configurable:true});
+    Object.defineProperty(globalThis,ctor.name,{value:ctor, writable:true, configurable:true});
+  }
+}))SPINONJS"

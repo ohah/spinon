@@ -27,6 +27,7 @@
 
 using TimerClock = std::chrono::steady_clock;
 struct SpinonTimer {
+  bool internal = false;
   TimerClock::time_point due;
   std::chrono::milliseconds period{};
   v8::Global<v8::Function> callback;

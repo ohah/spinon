@@ -58,10 +58,12 @@ void Wait(const Session &session, const std::string &condition) {
 #include "timer-lifecycle-checks.inc"
 #include "scheduler-checks.inc"
 #include "frame-checks.inc"
+#include "abort-checks.inc"
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 9) return 2;
+  if (argc != 10) return 2;
+  CheckAbort(Read(argv[9]));
   Check(Eval(Open(), Read(argv[7])) == 0, "주소와 쿼리");
   std::puts("url=match chrome=53 standard_node=5");
   Check(Eval(Open(), Read(argv[8])) == 0, "문자 변환");

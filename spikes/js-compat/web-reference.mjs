@@ -10,6 +10,7 @@ const source = readFileSync(new URL(name + '.js', import.meta.url), 'utf8');
 try {
   run('open', 'about:blank');
   run('eval', source);
+  if (name === 'abort') run('wait', '--fn', 'typeof globalThis.abortCheck === "string"');
   const result = JSON.parse(run('eval', 'JSON.parse(globalThis[' + JSON.stringify(name + 'Check') + '])'));
   assert.ok(Array.isArray(result) && result.length);
   console.log(JSON.stringify(result));
