@@ -1,0 +1,21 @@
+Sun Dec 27 14:09:50 KST 2026
+Darwin arm64
+v24.20.0
+1.4.2
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+기준 7b1a511caf500a07762b905365e6c780bf01612c
+$ node verify.mjs && node verify-build-path.mjs
+CSS 변환 경계 12개 확인 완료
+<실행>/sample-final.json: 2개 클래스 변환, 선언 10개, 경고 0개
+노드 1: x=0, y=0, 너비=320, 높이=240
+노드 2: x=16, y=16, 너비=288, 높이=208
+독립 실행 두 번의 줄별 JSON 원본 SHA-256
+a290fd39f0c5d9f6dcc96523a25d6c33677208d9666d12ecd7bcf7d611d25c46  <실행>/final.jsonl
+a290fd39f0c5d9f6dcc96523a25d6c33677208d9666d12ecd7bcf7d611d25c46  <실행>/final-check.jsonl
+기본 입력을 변환한 결과와 기존 파일
+83c2f74e00d92a5789ce4cb405263fb0f875e8e64fe9fff228a4accff233ae5a  <실행>/sample-final.json
+83c2f74e00d92a5789ce4cb405263fb0f875e8e64fe9fff228a4accff233ae5a  spikes/style-layout/styles.json
+새로 만든 Tailwind CSS와 기존 파일
+c11cf6cff5c8e4b3053da8d328cda229884a6b59f9b4f3910d5b1a1f2023740b  spikes/tailwind-generated-css/.output/generated.css
+c11cf6cff5c8e4b3053da8d328cda229884a6b59f9b4f3910d5b1a1f2023740b  spec/internal/evidence/r14-tailwind-css-2026-10-16/tailwind-v4.3.3-generated.css

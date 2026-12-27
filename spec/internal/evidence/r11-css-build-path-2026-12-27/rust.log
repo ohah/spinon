@@ -1,0 +1,26 @@
+    Finished `test` profile [optimized] target(s) in 0.25s
+     Running unittests src/lib.rs (<실행>/target/debug/build/spinon-style-layout-spike/a891751d818e7069/out/spinon_style_layout_spike-a891751d818e7069)
+
+running 5 tests
+test r10::tests::viewport_and_pixel_scale_must_be_positive_and_finite ... ok
+test r10::tests::text_measurement_callback_wraps_a_leaf_under_finite_width ... ok
+test r10::tests::external_node_ids_stay_mapped_through_incremental_layout ... ok
+test r10::tests::rtl_reverses_the_start_edge_of_a_flex_row ... ok
+test r10::tests::report_identifies_synthetic_text_metrics_and_layout_costs ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (<실행>/target/debug/build/spinon-style-layout-spike/6e2aeae4bb590f45/out/spinon_style_layout_spike-6e2aeae4bb590f45)
+
+running 3 tests
+test tests::reject_invalid_gap_from_json ... ok
+test tests::reject_negative_width_from_json ... ok
+test tests::reject_unsupported_style_key ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests spinon_style_layout_spike
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

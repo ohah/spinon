@@ -3,7 +3,7 @@
   "type": "module",
   "scripts": {
     "build:styles": "node compile-css.mjs",
-    "verify": "node verify.mjs"
+    "verify": "node verify.mjs && node verify-build-path.mjs"
   },
   "dependencies": {
     "lightningcss": "1.33.0"

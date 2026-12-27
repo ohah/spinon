@@ -555,7 +555,7 @@
         ['R08','GPU 출력 위험 실험','wgpu Android Vulkan·GLES 및 iOS Metal에서 사각형 출력을 확인했다. 실기기 GPU·IME·화면 낭독기·백엔드 복구 검증은 남아 있다.'],
         ['R09','iOS 배포·OTA 정책 범위','V8·CSS 해석·원격 JS 업데이트에 적용될 지침과 기능 변경 한계를 공식 문서로 검토한다.'],
         ['R10','Taffy 적합성 실험','노드 ID·텍스트 측정·좌표 반올림·RTL·갱신 비용을 작은 화면에서 확인한다.'],
-        ['R11','CSS 빌드 경로 실험','Vite·Rspack C02.2 fixture adapter에서 입력 JS graph와 최종 emitted ESM을 검증해 <a href="https://github.com/ohah/spinon/pull/32">PR #32</a>로 병합했다. C02.3은 같은 build의 JS 출력 bytes와 CSS·font·image graph join을 fixture에서 검증해 <a href="https://github.com/ohah/spinon/pull/33">draft PR #33</a>에 올렸다. 일반 plugin·resolver 호환, 임의 앱 coverage, 제품 API·모바일 CSS 적용·OTA와 Lightning CSS 변환의 Stylo·Chromium 동등성은 남아 있다.'],
+        ['R11','CSS 빌드 경로 실험','Lightning CSS로 단일 클래스와 일부 Flex 속성을 버전 1 JSON으로 바꾸고 Taffy에서 좌표를 확인했습니다. 지원하지 않는 규칙과 쓰기 중단도 검사했습니다. 제품은 Stylo로 CSS를 계산합니다. Vite와 Rspack 번들 연결은 C02에서 다룹니다.'],
         ['R12','JS 라이브러리 호환 표','V8의 ECMAScript 기능과 별도 호스트 API를 구분하고 React·Vite 및 전이 의존성이 요구하는 이벤트 루프·타이머·Fetch·URL·저장소 API를 조사한다. 세부 항목은 공식 J01–J18 목록을 따른다.'],
         ['R13','플랫폼 생명주기·GPU 복구 실험','화면 회전·백그라운드 복귀·표면 재생성·GPU 자원 손실에서 최소 화면과 입력을 복구할 수 있는지 확인한다.'],
         ['R14','Tailwind 생성 CSS 실험','작은 유틸리티 묶음을 빌드해 생성 CSS의 선택자·변수·계층·Preflight를 모바일 변환기로 판정한다.'],

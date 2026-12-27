@@ -43,6 +43,8 @@ C23.3은 [색상 필터 비교 계획](../plan/c23-3-root-html-color-filters.md)
 
 C23.4는 [도형 비교 계획](../plan/c23-4-root-html-clip-path.md)에 따라 직사각형과 둥근 모서리, 원과 타원으로 잘린 영역의 색과 입력 대상을 Chrome에서 측정한다. 같은 위치에서 두 앱의 색을 확인한다.
 
+R11은 [변환 실험의 사전 판정 기준](../plan/r11-css-build-path-verification.md)에 따라 Lightning CSS 1.33.0의 AST와 버전 1 JSON, Rust 소비자 좌표를 대조한다. 혼합 선언, 구문 오류, 경고, 쓰기 중단과 입력 경로 보호를 따로 확인한다.
+
 2026-10-23 C11.4 auto-repeat fixed `calc()` minimum의 구현 전 판정은 [계획](../plan/c11-4-auto-repeat-calc-minimum.md), [6-scene fixture](../tests/fixtures/css/c11/grid-auto-repeat-calc-minimum-c114.html), [Chrome 156 관찰과 규범 독립 계산](internal/evidence/c11-4-auto-repeat-calc-minimum-precomparison-2026-10-23/README.md)에 고정한다. 적용 범위는 positive finite absolute-length calc가 최소값인 `minmax(calc(),1fr)`이며, percent/zero/intrinsic·일반 CSS admission은 제외한다. 이는 계획 oracle이며 Spinon 구현 결과가 아니다.
 2026-10-24 C11.4 fixed-repeat + auto-repeat 혼합의 구현 전 oracle, 9개 columns/rows scene, 200px axis 계산, Chrome 156 관찰 및 허용 오차는 [계획](../plan/c11-4-auto-repeat-fixed-repeat.md)과 [사전 비교 근거](internal/evidence/c11-4-auto-repeat-fixed-repeat-precomparison-2026-10-24/README.md)에 고정한다. Stylo computed AST에서 finite nonnegative `LengthPx`로 정규화되는 1~2개 track을 scope로 삼으며, constant absolute `calc()`도 이 type으로 정규화되면 포함한다. 현재 Spinon 지원 결과가 아니며 계획/oracle 단계다.
 2026-10-25 C11.4 `height:max-content` row-axis cyclic percentage auto-repeat은 [Chrome 156 관측 및 독립 계산](internal/evidence/c11-4-cyclic-row-percentage-auto-repeat-precomparison-2026-10-25/README.md)에서 target의 1개 row `[8px]`, definite 40px control의 `[20px,20px]`를 고정한다. target의 `repeat(auto-fill, minmax(0px, 50%))`는 final percentage 해소 뒤 재확장되지 않는다. 이는 Spinon runtime 결과가 아니며 opt-in runtime/Simulator 판정은 미완료다.

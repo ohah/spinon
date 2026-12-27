@@ -1,0 +1,10 @@
+{"node":"v24.20.0","lightningcss":"1.33.0","source":"f2151ab9534cd2dd8f343bc10a25b267636b296818bb81422ac304ebe0a8944b","lock":"34b613f25802725aca7da4684078ea09460220c21f1aba9cae2586d5966ae380"}
+{"source":".x{display:inline-flex}","warnings":[],"status":0,"output":{"version":1,"styles":{"x":{"display":"flex"}}}}
+{"source":".x{width:1px;width:2px}","warnings":[],"status":0,"output":{"version":1,"styles":{"x":{"width":2}}}}
+{"source":".x{width:@@@}","warnings":[],"status":1,"diagnostic":"Error: unparsed: 이 실험에서는 지원하지 않습니다","output":null}
+{"source":".x{width:2px;.y{height:1px}}","warnings":[],"status":1,"diagnostic":"Error: 이 실험에서는 단일 클래스 선택자만 지원합니다","output":null}
+{"source":"@unknown foo;","warnings":[{"message":"Unknown at rule: @unknown","type":"AtRuleInvalid","value":"unknown","loc":{"filename":"case-4.css","line":1,"column":9}}],"status":1,"diagnostic":"Error: unknown: 이 실험에서는 일반 스타일 규칙만 지원합니다","output":null}
+{"source":".x { display:flex; broken }","parser":"Unexpected end of input","status":1,"diagnostic":"SyntaxError: Unexpected end of input","output":null}
+{"source":".x { width:50%; display:flex }","warnings":[],"status":1,"diagnostic":"Error: width: 이 실험에서는 px 값만 지원합니다","output":null}
+{"source":".x{display:flex;width:calc(5px + 7px)}","warnings":[],"status":0,"output":{"version":1,"styles":{"x":{"display":"flex","width":12}}}}
+{"source":".x{display:flex; padding:6px;gap:10px 20px}","warnings":[],"status":0,"output":{"version":1,"styles":{"x":{"display":"flex","padding":{"top":6,"right":6,"bottom":6,"left":6},"gap":{"row":10,"column":20}}}}}
