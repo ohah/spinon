@@ -237,19 +237,29 @@ impl HostDocumentBridge {
             .ok_or(spinon_render::RuntimeButtonInputError::TargetDetached)
     }
 
-    fn commit_for(
-        &mut self,
-        owner: OwnerId,
-        operations: &[DocumentBatchOperation],
-    ) -> Result<SpinonDocumentReceipt, String> {
+    fn validate_batch(&mut self, operations: &[DocumentBatchOperation]) -> Result<(), String> {
         self.consume_creation_ids(operations)?;
         if operations.len() > MAX_BATCH_OPERATIONS {
             return Err(format!(
                 "문서 변경 묶음은 최대 {MAX_BATCH_OPERATIONS}개 작업까지 허용합니다"
             ));
         }
-        batch::validate_string_limits(operations)?;
+        batch::validate_string_limits(operations)
+    }
 
+    fn publish_stage(&mut self, stage: DocumentStage) {
+        self.handles = stage.handles;
+        self.external_ids = stage.external_ids;
+        self.string_usage = stage.string_usage;
+        self.string_units = stage.string_units;
+    }
+
+    fn commit_for(
+        &mut self,
+        owner: OwnerId,
+        operations: &[DocumentBatchOperation],
+    ) -> Result<SpinonDocumentReceipt, String> {
+        self.validate_batch(operations)?;
         let mut stage = DocumentStage {
             handles: self.handles.clone(),
             external_ids: self.external_ids.clone(),
@@ -262,10 +272,7 @@ impl HostDocumentBridge {
         }));
         match result {
             Ok(Ok(receipt)) => {
-                self.handles = stage.handles;
-                self.external_ids = stage.external_ids;
-                self.string_usage = stage.string_usage;
-                self.string_units = stage.string_units;
+                self.publish_stage(stage);
                 let mut receipt = SpinonDocumentReceipt::from(receipt);
                 receipt.node_count = self.handles.len() as u64;
                 Ok(receipt)

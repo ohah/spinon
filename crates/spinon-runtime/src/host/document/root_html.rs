@@ -172,7 +172,18 @@ fn flush(
     operations: &mut Vec<DocumentBatchOperation>,
 ) -> Result<(), String> {
     if !operations.is_empty() {
-        bridge.commit_for(owner, operations)?;
+        // 아직 호출자에게 건네지 않은 새 문서다. 어느 묶음에서든 실패하면 생성자와
+        // 문서를 함께 버리므로 이전 묶음까지의 색인을 복제하지 않고 이어 쓸 수 있다.
+        bridge.validate_batch(operations)?;
+        let mut stage = super::DocumentStage {
+            handles: std::mem::take(&mut bridge.handles),
+            external_ids: std::mem::take(&mut bridge.external_ids),
+            string_usage: std::mem::take(&mut bridge.string_usage),
+            string_units: bridge.string_units,
+            reserved: Vec::with_capacity(operations.len()),
+        };
+        bridge.build_and_commit(owner, operations, &mut stage)?;
+        bridge.publish_stage(stage);
         operations.clear();
     }
     Ok(())
@@ -242,6 +253,60 @@ mod tests {
                 .to_string_lossy(),
             "화면"
         );
+    }
+
+    #[test]
+    fn initial_batches_preserve_ids_owners_and_utf16_usage() {
+        let body = "<p id='가'>😀</p>".repeat(300);
+        let html = format!("<!doctype html><html><head></head><body>{body}</body></html>");
+        for renderer_owned in [true, false] {
+            let parsed = super::ParsedRootHtml::parse(&html).unwrap();
+            let mut bridge =
+                HostDocumentBridge::new_with_parsed_root_html(parsed, renderer_owned).unwrap();
+            let owner = if renderer_owned {
+                bridge.renderer
+            } else {
+                bridge.owner
+            };
+            let document = &bridge.document;
+            // html, head, body 각 두 작업과 300쌍의 다섯 작업을 256개씩 확정한다.
+            assert_eq!(document.document_revision().get(), 6);
+            assert_eq!(document.render_tree_revision().get(), 6);
+            assert!(bridge.reserved_external_ids.is_empty());
+            let ns = "http://www.w3.org/1999/xhtml".len();
+            assert_eq!(
+                bridge.string_units(),
+                3 * ns + 12 + 300 * (ns + 1 + 2 + 1 + 2)
+            );
+            let body = bridge.handle(3).unwrap();
+            let children = document.children(body).unwrap().collect::<Vec<_>>();
+            assert_eq!(children.len(), 300);
+            for (index, node) in children.into_iter().enumerate() {
+                let key = 4 + 2 * index as i32;
+                assert_eq!(bridge.handle(key), Some(node));
+                assert_eq!(bridge.external_id(node), Some(key));
+                assert_eq!(document.node(node).unwrap().owner(), owner);
+                let text = bridge.handle(key + 1).unwrap();
+                assert_eq!(document.parent(text), Some(HostParent::Node(node)));
+                assert_eq!(document.text_content(node).unwrap().to_string_lossy(), "😀");
+                assert_eq!(bridge.external_id(text), Some(key + 1));
+            }
+            assert_eq!(bridge.next_external_id().unwrap(), 604);
+        }
+    }
+
+    #[test]
+    fn failed_late_initial_batch_cannot_escape_or_change_a_fresh_document() {
+        let html = format!(
+            "<!doctype html><body>{}<p {}='x'>끝</p></body>",
+            "<p>가</p>".repeat(180),
+            "a".repeat(1025)
+        );
+        let error = HostDocumentBridge::new_with_root_html(&html).unwrap_err();
+        assert!(error.contains("1024"), "{error}");
+        let mut next =
+            HostDocumentBridge::new_with_root_html("<!doctype html><p>새 문서</p>").unwrap();
+        assert_eq!(next.next_external_id().unwrap(), 6);
     }
 
     #[test]

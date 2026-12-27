@@ -1,0 +1,16 @@
+running 1 test
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::many_clamped_paragraphs_are_painted_in_time ... FAILED
+
+failures:
+
+---- session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::many_clamped_paragraphs_are_painted_in_time stdout ----
+
+thread 'session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::many_clamped_paragraphs_are_painted_in_time' (212504116) panicked at crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render/flex_tests/line_clamp.rs:219:5:
+23.567717625s
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::many_clamped_paragraphs_are_painted_in_time
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 747 filtered out; finished in 23.57s
