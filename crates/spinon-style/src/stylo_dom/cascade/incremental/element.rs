@@ -365,6 +365,8 @@ pub(super) fn computed_element_output(
         }
     }
     Ok(ComputedElementStyle {
+        #[cfg(feature = "cli-document-inspect")]
+        matched_rules: None,
         node_id,
         layout_position,
         is_inline_level: is_inline_level(computed.get_box().original_display),

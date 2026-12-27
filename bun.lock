@@ -22,6 +22,7 @@
         "@rspack/core": "2.2.7",
         "@spinon/router": "workspace:*",
         "magic-string": "0.30.21",
+        "postcss": "8.5.35",
         "react": "19.2.8",
         "react-dom": "19.2.8",
         "react-reconciler": "0.33.0",

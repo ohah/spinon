@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { mkdirSync, readdirSync, renameSync, rmSync, readFileSync, writeFileSync, lstatSync } from 'node:fs';
+import { ruleTable, explainRules } from './css-rules.mjs';
 import { resolveLocations } from './source-locations.mjs';
 import { demand } from './common.mjs';
 
@@ -19,7 +20,7 @@ function projectKey(path) {
 }
 
 export function publish(target, id, emit, directory=process.cwd(), pick=false) {
-  let locations;
+  let locations, rules;
   const session = randomBytes(12).toString('hex');
   const path = join(storage(true),session+'.json');
   const state = {session, project:projectKey(directory), owner:process.pid, ...target, app:id, revision:0, generation:0, events:[], builds:[], tree:null};
@@ -33,7 +34,8 @@ export function publish(target, id, emit, directory=process.cwd(), pick=false) {
   return {
     record,
     get generation() { return state.generation; },
-    build(report, table) {
+    build(report, table, css) {
+      rules = pick ? ruleTable(css) : null;
       locations = table;
       state.generation++;
       state.tree = null;
@@ -54,7 +56,15 @@ export function publish(target, id, emit, directory=process.cwd(), pick=false) {
         delete data.selected;
       }
       state.revision++;
-      state.tree = {...data,nodes:resolveLocations(data.nodes,locations),revision:state.revision,generation:state.generation};
+      const resolved = resolveLocations(data.nodes,locations);
+      for (const node of resolved) {
+        const match = node.ruleMatch;
+        delete node.ruleMatch;
+        if (node.node !== data.selected) continue;
+        const declarations = explainRules(rules,match,node);
+        if (declarations) node.declarations = declarations;
+      }
+      state.tree = {...data,nodes:resolved,revision:state.revision,generation:state.generation};
       // 노드 배열은 최신본 하나만 보관하고 로그에는 제출 요약만 남긴다.
       const {source,frame,submitUs,nodes} = data;
       record('document-frame',{source,frame,submitUs,count:nodes.length});

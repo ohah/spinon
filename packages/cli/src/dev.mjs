@@ -182,7 +182,7 @@ export async function dev(directory, device, options, emit) {
     const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick) : null;
     if (ctrl.signal.aborted) return;
     session = publish(device,pkg?.id || 'web',emit,directory,options.pick);
-    session.build(initial.report,initial.locations);
+    session.build(initial.report,initial.locations,initial.css);
     let runtime = runtimeReporter(session,initial);
     if (mobile) {
       app = preview(device,work,pkg);
@@ -214,7 +214,7 @@ export async function dev(directory, device, options, emit) {
             if (mobile && preserve && failure) app.diagnostic(null);
             const reset = !preserve && !!active.refresh;
             active = next;
-            session.build(next.report,next.locations);
+            session.build(next.report,next.locations,next.css);
             if (refresh) recordRefresh(session, !mobile ? 'available' : preserve ? 'accepted' : 'fallback');
             else if (reset && !styleOnly) recordRefresh(session, 'reset');
             if (styleOnly) session.record(!mobile ? 'style-available' : preserve ? 'style-update' : 'style-fallback');

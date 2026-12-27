@@ -118,6 +118,8 @@ node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bun
 
 요소에 [스타일과 상자](../internal/0117-source-locations.md#스타일과-상자)가 있으면 computed.fontSize로 글자 크기를, boxModel.contentSize로 콘텐츠의 너비와 높이를 CSS 픽셀로 읽는다. boxModel.padding은 위·오른쪽·아래·왼쪽 순서다. 예를 들어 Android 2.625배에서 너비 280 CSS 픽셀은 bounds의 너비 735에 해당한다.
 
+선택한 요소의 [declarations](../internal/0117-source-locations.md#선택한-요소의-css-선언)가 있으면 App.css의 행과 열에서 선언을 찾을 수 있다. 예를 들어 `{"file":"App.css","line":4,"column":10,"property":"color","important":false,"status":"overridden","reason":"order"}`는 같은 중요도·명시도에서 나중에 쓴 선언이 이겼다는 뜻이다.
+
 실행 중인 dev와 같은 계정에서 sessions의 session과 revision을 읽는다. tree로 확인한 node 번호를 같은 revision과 함께 사용한다.
 
 ```sh

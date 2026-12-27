@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [features]
+cli-document-inspect = []
 c11-4-grid-track-sizing-fixture-test = []
 
 [dependencies]

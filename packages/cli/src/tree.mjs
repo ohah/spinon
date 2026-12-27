@@ -36,7 +36,7 @@ const allowed = (value, choices) => value === null || choices.includes(value);
 const rgba = color => vector(color,4) && color.every(c=>c>=0 && c<=1);
 
 function decodeDetails(raw) {
-  if (!tuple(raw,12)) return null;
+  if (!tuple(raw,12) && !tuple(raw,13)) return null;
   const [box,fontSize,color,display,boxSizing,position,opacity,visibility,overflowX,overflowY,zIndex,pointerEvents] = raw;
   if (!Number.isFinite(fontSize) || fontSize<0 || (color !== null && !rgba(color)) ||
       !allowed(display,['none','contents','block','inline','inline-block','flex','inline-flex','grid','inline-grid','list-item','flow-root']) ||
@@ -74,6 +74,12 @@ function decodeNodes(rows, web) {
       const details = decodeDetails(row[6]);
       if (!details || tag === '#text') return null;
       Object.assign(entry,details);
+      if (row[6].length === 13) {
+        const match = row[6][12];
+        if (!tuple(match,2) || !natural(match[0]) || !match[0] || match[0]>32 ||
+            !natural(match[1]) || match[1]>=2**match[0]) return null;
+        entry.ruleMatch = match;
+      }
     }
     if (layout !== null) {
       if (!tuple(layout,4)) return null;

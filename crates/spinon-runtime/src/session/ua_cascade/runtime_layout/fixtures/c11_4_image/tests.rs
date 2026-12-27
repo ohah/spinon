@@ -285,6 +285,8 @@ fn style(
     grid_item_placement: Option<ComputedCssGridItemPlacement>,
 ) -> ComputedElementStyle {
     ComputedElementStyle {
+        #[cfg(feature = "cli-document-inspect")]
+        matched_rules: None,
         node_id: NodeId::new(11_414).expect("non-zero fixture node id"),
         properties,
         layout_position: ComputedCssPosition::Static,

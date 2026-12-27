@@ -52,7 +52,8 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
     let mut nodes = Vec::new();
     while let Some((handle, parent)) = pending.pop() {
         let id = handle.id().get();
-        let (tag, disabled, marker) = match doc.node(handle)?.kind() {
+        let kind = doc.node(handle)?.kind();
+        let (tag, disabled, marker) = match kind {
             HostNodeKind::Element(e) => (
                 e.local_name(),
                 e.attributes()
@@ -117,7 +118,20 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
             });
             let details = styles.get(&handle.id()).map(|style| {
                 let size = boxes.get(&handle.id()).map(|item| item.frame_css_px());
-                style::details(style, size, layout.used_box_edges.get(&handle.id()))
+                let mut values =
+                    style::details(style, size, layout.used_box_edges.get(&handle.id()));
+                if selected == id
+                    && let Some(rules) = style.matched_rules
+                    && let HostNodeKind::Element(el) = kind
+                    && !el
+                        .attributes()
+                        .keys()
+                        .any(|a| a.namespace().is_none() && a.local_name() == "style")
+                    && let Some(array) = values.as_array_mut()
+                {
+                    array.push(json!(rules));
+                }
+                values
             });
             nodes.push(if let Some(details) = details {
                 json!([id, parent, tag, disabled, geometry, marker, details])

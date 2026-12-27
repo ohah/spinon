@@ -95,6 +95,21 @@ export async function observeDocument(endpoint, identity) {
       keyword(style.overflowX,overflow),keyword(style.overflowY,overflow),z,
       keyword(style.pointerEvents,['none','auto'])];
   }
+  function matched(el) {
+    if (el.hasAttribute('style') || document.styleSheets.length !== 1) return;
+    try {
+      const sheet = document.styleSheets[0];
+      const rules = sheet.cssRules;
+      if (sheet.disabled || sheet.ownerNode !== document.querySelector('head > style') ||
+          !rules.length || rules.length>32) return;
+      let bits = 0;
+      for (let i=0;i<rules.length;i++) {
+        if (!(rules[i] instanceof CSSStyleRule)) return;
+        if (el.matches(rules[i].selectorText)) bits |= 1<<i;
+      }
+      return [rules.length,bits>>>0];
+    } catch { return; }
+  }
   function capture() {
     pending = 0;
     const rows = [];
@@ -116,7 +131,10 @@ export async function observeDocument(endpoint, identity) {
       if (/^[1-9]\d{0,14}$/.test(marker) && Number(marker) < 2**48) row.push(Number(marker));
       if (style) {
         if (row.length === 5) row.push(null);
-        row.push(details(style,layout));
+        const data = details(style,layout);
+        const rules = el === picked && matched(el);
+        if (rules) data.push(rules);
+        row.push(data);
       }
       rows.push(row);
       for (let child=el.lastChild;child;child=child.previousSibling) {

@@ -27,3 +27,12 @@
 - computed는 fontSize(CSS px), color(0~1 sRGB RGBA), display, boxSizing, position, opacity, visibility, overflowX, overflowY, zIndex, pointerEvents를 담는다. 각 엔진이 수집한 범위에 따라 null일 수 있다. 모바일에서는 실제로 계산한 키워드·숫자만 옮긴다. 웹에서는 CSSOM의 rgb와 rgba를 읽으며 다른 색 표기는 null이다. 색은 최종 합성 결과와 다를 수 있다.
 - boxModel의 borderSize와 contentSize는 [너비, 높이], margin·border·padding은 [위, 오른쪽, 아래, 왼쪽]이다. 모두 변환 전 CSS 픽셀이다. contentSize는 테두리 상자에서 테두리와 안쪽 여백을 빼고 각 축을 0 이상으로 제한한다. 스크롤바·여백 상쇄·인라인 줄 조각의 실제 잉크 영역은 나타내지 않는다. 배치 상자나 사방 값을 얻지 못하면 boxModel은 null이다.
 - [개발용 배치 결과](../../crates/spinon-runtime/src/session/ua_cascade/runtime_layout.rs)는 cli-document-inspect를 켰을 때만 Taffy 사용값을 보존한다. [캐시](../../crates/spinon-runtime/src/session/ua_cascade/calculation.rs)는 같은 배치의 값을 공유한다. 렌더 키의 스크롤 외 입력과 확정된 스타일·배치 키가 해당 장면과 일치해야 한다. 스크롤로 바뀌는 화면상의 bounds에는 기존 단위가 유지된다.
+
+## 선택한 요소의 CSS 선언
+
+[우선순위 대조](evidence/x19-rules-2026-12-28/README.md) · [개발 서버](../../packages/cli/src/css-rules.mjs) · [Stylo 규칙 연결](../../crates/spinon-style/src/stylo_dom/cascade/incremental/inspect.rs)
+
+- dev --pick에서 선택한 요소의 declarations에는 App.css의 속성 이름(property), 선언 시작 위치(file, line, column), important와 status가 있다. 일치하는 규칙에서 우선한 선언은 winner, 우선순위에서 밀린 선언은 overridden, 선택자가 맞지 않은 선언은 unmatched다. overridden의 reason은 중요도(importance), 명시도(specificity), 작성 순서(order) 중 승자와 처음 갈리는 기준이다. 최종 계산값을 확인한 속성에 한해 그 속성의 다른 후보도 보여 준다.
+- 개발용 모바일 스타일 계산에서 Stylo 규칙 트리가 참조한 작성자 선언 블록을 해당 시트의 순서에 연결한다. 웹에서는 한 장의 활성 시트에서 Element.matches로 대조한다. 선택한 요소에 인라인 스타일이 없을 때 상세 배열의 열세 번째에 규칙 수와 일치 비트 집합을 보낼 수 있다. 첫 규칙은 최하위 비트에 해당한다. 비트 집합·선택자·지정값·클래스 문자열은 조회 응답에 담지 않는다.
+- 개발 서버가 PostCSS 8.5.35로 읽는 범위는 빌드 시점 App.css의 UTF-16 65,536단위 이내, 최상위 스타일 규칙 32개 이내, 조사 속성 선언 128개 이내다. 태그·전체·단일 클래스·단일 ID와 명시도가 같은 단순 선택자 목록만 다룬다. 이스케이프, 중첩, at-rule, all, 애니메이션과 전환이 있으면 생략한다. 앱이 CSSOM을 직접 바꾸거나 표식을 조작한 경우는 다루지 않는다.
+- color는 6자리 16진수, font-size는 음수가 아닌 px, opacity는 0~1의 십진수, display·box-sizing·position·pointer-events는 허용한 키워드만 받는다. font 약식이 있으면 font-size를 생략한다. 지원하지 않는 값이나 승자와 실제 계산값의 불일치가 있으면 해당 속성을 생략한다. 작성자 규칙 수가 다르거나 선택이 해제되면 목록을 연결하지 않는다. 전체 상속 경로·사용자 에이전트 규칙·파싱 오류의 추적은 남아 있다.

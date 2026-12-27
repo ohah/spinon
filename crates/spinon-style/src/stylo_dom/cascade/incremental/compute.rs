@@ -152,6 +152,8 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
             }
         }
     }
+    #[cfg(feature = "cli-document-inspect")]
+    let inspector = super::inspect::Rules::read(&registry);
     let stylesheet_border_sources = registry.raw_style_declaration_sources();
     if is_runtime_layout_profile(profile) {
         for source in author_stylesheets {
@@ -681,6 +683,10 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                     )?;
                     if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
                         output.native_button = native_button(element, &computed, &guards);
+                        #[cfg(feature = "cli-document-inspect")]
+                        if let Some(rules) = &inspector {
+                            output.matched_rules = rules.matched(&computed);
+                        }
                     }
                     subtree_hidden = ancestor_hidden
                         || output

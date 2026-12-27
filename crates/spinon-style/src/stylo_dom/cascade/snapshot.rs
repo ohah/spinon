@@ -583,6 +583,9 @@ pub struct ComputedNativeButton {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ComputedElementStyle {
+    /// 개발용 단일 작성자 시트의 규칙 수와 Stylo가 일치시킨 규칙의 비트 집합입니다.
+    #[cfg(feature = "cli-document-inspect")]
+    pub matched_rules: Option<(u8, u32)>,
     pub node_id: NodeId,
     pub properties: BTreeMap<String, String>,
     /// `properties`와 같은 cascade 결과에서 추출한 typed CSS position입니다.

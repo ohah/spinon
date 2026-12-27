@@ -101,6 +101,9 @@ mod grid_areas;
 pub(in crate::stylo_dom::cascade) use grid_areas::{
     GridTemplateAreasReservationSite, inject_grid_template_areas_reservation_failure,
 };
+#[path = "incremental/inspect.rs"]
+#[cfg(feature = "cli-document-inspect")]
+mod inspect;
 #[path = "incremental/native_button.rs"]
 mod native_button;
 #[path = "incremental/reuse.rs"]
