@@ -312,11 +312,25 @@ pub(super) fn actor_loop(
                 caller_thread_id,
                 reply,
             } => {
-                let node_id = match target {
-                    DispatchTarget::External(id) => id,
+                let (node_id, text) = match target {
+                    DispatchTarget::External(id) => (id, None),
+                    DispatchTarget::Text(key, node, value) => {
+                        let Some(id) = callbacks.document.presented_text_target(key, node) else {
+                            send_reply(
+                                reply,
+                                OperationResponse {
+                                    status: super::ERR_ARGUMENT,
+                                    report: "만료되거나 비활성인 입력 대상입니다".into(),
+                                },
+                                trace_cookie,
+                            );
+                            continue;
+                        };
+                        (id, Some(value))
+                    }
                     DispatchTarget::Presented(key, node) => {
                         match callbacks.document.presented_target(key, node) {
-                            Ok(Some(id)) => id,
+                            Ok(Some(id)) => (id, None),
                             result => {
                                 let (status, report) = if result.is_err() {
                                     (
@@ -358,7 +372,18 @@ pub(super) fn actor_loop(
                 callbacks.reset_operation();
                 let document_revision_before = callbacks.document.document_revision();
                 let started_at = Instant::now();
-                let v8_result = unsafe { spinon_v8_runtime_dispatch(runtime, node_id) };
+                let v8_result = match text {
+                    // 빈 문자열과 클릭의 null 포인터를 구별한다. V8은 호출 안에서만 문자열을 읽는다.
+                    Some(value) => unsafe {
+                        crate::v8::spinon_v8_runtime_dispatch_text(
+                            runtime,
+                            node_id,
+                            if value.is_empty() { &0 } else { value.as_ptr() },
+                            value.len() as i32,
+                        )
+                    },
+                    None => unsafe { spinon_v8_runtime_dispatch(runtime, node_id) },
+                };
                 let v8_call_us = started_at.elapsed().as_micros();
                 let snapshot_submission =
                     publish_document_change(&callbacks, &ua_cascade, document_revision_before);

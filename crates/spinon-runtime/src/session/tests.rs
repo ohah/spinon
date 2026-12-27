@@ -163,6 +163,16 @@ pub extern "C" fn spinon_v8_runtime_eval(
 }
 
 #[unsafe(no_mangle)]
+extern "C" fn spinon_v8_runtime_dispatch_text(
+    _runtime: *mut super::SpinonV8Runtime,
+    _node_id: i32,
+    _text: *const u16,
+    _length: i32,
+) -> i32 {
+    -1
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn spinon_v8_runtime_dispatch(
     runtime: *mut super::SpinonV8Runtime,
     node_id: i32,

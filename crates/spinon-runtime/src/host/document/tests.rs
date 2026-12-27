@@ -668,3 +668,63 @@ fn ordinary_dom_nodes_never_dispatch_as_renderer_targets() {
         );
     }
 }
+
+#[test]
+fn text_edits_require_the_same_live_enabled_renderer_field() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    let input = b.next_external_id().unwrap();
+    let button = b.next_external_id().unwrap();
+    b.commit_renderer(&[
+        element(button, "button"),
+        element(input, "input"),
+        Operation::Append {
+            parent: 0,
+            node: button,
+        },
+        Operation::Append {
+            parent: button,
+            node: input,
+        },
+    ])
+    .unwrap();
+    let field = b.handle(input).unwrap().id();
+    let key = render_key(&b);
+    assert_eq!(b.presented_text_target(key, field), Some(input));
+    assert_eq!(
+        b.presented_text_target(key, b.handle(button).unwrap().id()),
+        None
+    );
+    b.commit_renderer(&[Operation::SetAttribute {
+        node: input,
+        name: "disabled".into(),
+        value: vec![],
+    }])
+    .unwrap();
+    assert_eq!(b.presented_text_target(render_key(&b), field), None);
+    b.commit_renderer(&[Operation::RemoveAttribute {
+        node: input,
+        name: "disabled".into(),
+    }])
+    .unwrap();
+    assert_eq!(b.presented_text_target(key, field), None);
+    assert_eq!(b.presented_text_target(render_key(&b), field), Some(input));
+    b.commit_renderer(&[Operation::SetAttribute {
+        node: input,
+        name: "type".into(),
+        value: "password".encode_utf16().collect(),
+    }])
+    .unwrap();
+    assert_eq!(b.presented_text_target(render_key(&b), field), None);
+    b.commit_renderer(&[
+        Operation::RemoveAttribute {
+            node: input,
+            name: "type".into(),
+        },
+        Operation::Remove {
+            parent: button,
+            node: input,
+        },
+    ])
+    .unwrap();
+    assert_eq!(b.presented_text_target(render_key(&b), field), None);
+}

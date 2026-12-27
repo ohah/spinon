@@ -46,3 +46,17 @@ test('문서가 아닌 진입점, CSS 태그 탈출, 깨진 UTF-8과 링크는 �
   symlinkSync(join(dir,'App.jsx'),css);
   await assert.rejects(build(false),{code:'PROJECT'});
 });
+
+test('문서 앱의 로컬 PNG는 웹과 모바일의 단일 JS에 원본 바이트로 들어간다', async t => {
+  const dir = project(t);
+  const png = readFileSync(new URL('../../../assets/spinon-icon-192.png',import.meta.url));
+  writeFileSync(join(dir, 'icon.png'), png);
+  writeFileSync(join(dir, 'App.jsx'), "import icon from './icon.png'; export default () => <img src={icon} />;");
+  for (const bundler of ['vite','rspack']) {
+    for (const platform of ['web','android','ios']) {
+      const result = await compile(dir,platform,'production',bundler,false,'document');
+      assert.ok(result.code.includes('data:image/png;base64,' + png.toString('base64')));
+      assert.equal(result.report.files.some(f => f.name.endsWith('.png')),false);
+    }
+  }
+});

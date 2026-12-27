@@ -391,6 +391,16 @@ mod tests {
     }
 
     #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_dispatch_text(
+        _runtime: *mut TestV8Runtime,
+        _node_id: i32,
+        _text: *const u16,
+        _length: i32,
+    ) -> i32 {
+        -1
+    }
+
+    #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_dispatch(_runtime: *mut TestV8Runtime, _node_id: i32) -> i32 {
         -1
     }

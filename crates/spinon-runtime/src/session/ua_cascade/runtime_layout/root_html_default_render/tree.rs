@@ -63,7 +63,11 @@ pub(super) fn validate_visible_tree(
                     Some(element.local_name().to_owned()),
                 ));
             }
-            if is_unsupported_html_element(element.local_name()) {
+            // 앱 문서에서만 크기가 정해진 단일 행 입력 상자를 플랫폼 편집기에 연결한다.
+            let native_field = node.owner().get() == crate::host::RENDERER_OWNER
+                && crate::host::is_text_input(element)
+                && display == "block";
+            if !native_field && is_unsupported_html_element(element.local_name()) {
                 return Err(layout_failure(
                     "unsupported_visible_root_html_element",
                     Some(handle.id().get()),

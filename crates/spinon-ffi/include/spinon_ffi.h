@@ -339,6 +339,14 @@ SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new(char *output,
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_app(
     const uint8_t *source, size_t source_length, char *output,
     size_t output_capacity);
+/* 렌더 큐에서 직전 draw의 컨트롤 JSON을 읽습니다. 성공 시 반환한 문자열은
+   spinon_runtime_gpu_controls_free에 한 번 넘깁니다. 오류 시 NULL입니다. */
+char *spinon_runtime_gpu_host_controls(SpinonRuntimeGpuHost *host);
+void spinon_runtime_gpu_controls_free(char *controls);
+/* 직전 draw에서 받은 입력 노드와 UTF-16 코드 유닛을 전달하고 성공 뒤 draw합니다. */
+int32_t spinon_runtime_gpu_host_edit_text(SpinonRuntimeGpuHost *host,
+    uint64_t node, const uint16_t *text, size_t length, uint64_t timeout_ms,
+    char *output, size_t output_capacity);
 /* draw와 같은 큐에서 표시한 장면의 물리 픽셀을 전달합니다. 성공 뒤 다시 draw합니다. */
 int32_t spinon_runtime_gpu_host_tap(
     SpinonRuntimeGpuHost *host, float x_px, float y_px,

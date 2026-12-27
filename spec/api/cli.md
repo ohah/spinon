@@ -45,6 +45,7 @@ bun run spinon build --project studio --platform ios --out studio-ios --bundler 
 
 - 웹은 `index.html`을 연다. 모바일은 각각 개발용 `Spinon.apk`와 Simulator용 `Spinon.app`을 설치해 사용한다. 예제는 Start를 누르면 Active가 되고 Reset을 누르면 Ready로 돌아온다. 모바일에서 JS와 `shell.html`은 앱에 내장되며 `report.json`에 각 파일의 크기와 해시를 기록한다. CLI 응답의 native.id가 생성한 앱 식별자다. Android의 시작 Activity는 `dev.spinon.counter.SpinonActivity`다.
 - 선택 사항인 `App.css`는 프로젝트 루트에서 읽는다. JSX에서 별도 import할 필요가 없다. UTF-8 일반 파일만 허용한다. 스타일 종료 태그, NUL, 심볼릭 링크와 1 MiB를 넘는 전체 문서는 PROJECT(3)로 거절한다. 모바일에서 지원하는 CSS와 요소 조합은 [GPU 문서 범위](../internal/0108-react-gpu.md)를 따른다. 빌드 성공만으로 레이아웃과 입력 동작을 보장하지 않는다.
+- 예제의 경로를 `--project packages/cli/examples/form` 또는 `--project packages/cli/examples/feed`로 바꾸면 한 줄 편집·끌기와 한글 검색·상세 화면을 확인할 수 있다. 피드의 PNG는 저장소 assets에서 가져오고 Vite·Rspack 모두 단일 JS에 포함한다. 모바일 입력 종류와 편집기 표시 범위는 [0109](../internal/0109-document-controls.md)를 따른다.
 - 현재 문서 프로젝트는 create·build·analyze에서 지원한다. dev·graph로 문서 프로젝트를 실행하거나 잘못된 렌더러 옵션을 전달하면 USAGE(2)다. 설정 파일에서 알 수 없는 renderer 값은 PROJECT(3)다. Vite와 Rspack의 [화면 비교 결과](../internal/evidence/s05-react-gpu-2026-12-28/README.md)를 참조한다.
 
 ## 실행 범위

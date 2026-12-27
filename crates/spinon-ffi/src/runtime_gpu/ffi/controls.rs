@@ -1,0 +1,159 @@
+use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
+use crate::runtime_gpu::{ERR_STALE, RuntimeGpuHost, WaitAndPublishOptions, lock};
+use serde_json::json;
+use spinon_core::{HostDocumentSnapshot, HostNodeKind, NodeId};
+use spinon_render::RuntimeRenderSnapshot;
+use std::collections::BTreeMap;
+use std::ffi::{CString, c_char};
+use std::ptr;
+
+fn controls(doc: &HostDocumentSnapshot, scene: &RuntimeRenderSnapshot) -> Vec<serde_json::Value> {
+    let mut out = Vec::new();
+    let scale = scene
+        .page_scale_transform()
+        .map_or(1., |m| m.physical_scale());
+    let boxes = scene
+        .boxes()
+        .iter()
+        .map(|b| (b.node_id(), b))
+        .collect::<BTreeMap<_, _>>();
+    let mut pending: Vec<_> = doc.root_children().collect();
+    pending.reverse();
+    while let Some(handle) = pending.pop() {
+        let Some(HostNodeKind::Element(element)) = doc.node(handle).map(|n| n.kind()) else {
+            continue;
+        };
+        let kind = element.local_name();
+        if !matches!(kind, "button" | "input" | "a" | "img" | "p") {
+            if let Some(children) = doc.children(handle) {
+                let start = pending.len();
+                pending.extend(children);
+                pending[start..].reverse();
+            }
+            continue;
+        }
+        if kind == "p"
+            && let Some(children) = doc.children(handle)
+        {
+            let start = pending.len();
+            pending.extend(children);
+            pending[start..].reverse();
+        }
+        let node = handle.id();
+        let Some(item) = boxes.get(&node) else {
+            continue;
+        };
+        let place = scene.box_place(node);
+        // 회전된 상자는 축에 평행한 네이티브 편집기로 정확히 덮을 수 없다.
+        if place.map().is_some() {
+            continue;
+        }
+        let frame = place.shown_box(item).frame_css_px();
+        let [dx, dy] = place.scroll_px();
+        let (x, y) = (frame.x() * scale - dx as f32, frame.y() * scale - dy as f32);
+        let (w, h) = (frame.width() * scale, frame.height() * scale);
+        if w <= 0. || h <= 0. {
+            continue;
+        }
+        let attr = |key: &str| {
+            element
+                .attributes()
+                .iter()
+                .find(|(name, _)| name.namespace().is_none() && name.local_name() == key)
+                .map(|(_, v)| v.to_string_lossy())
+        };
+        let label = attr("aria-label")
+            .or_else(|| attr("alt"))
+            .or_else(|| attr("placeholder"))
+            .or_else(|| doc.text_content(handle).map(|t| t.to_string_lossy()))
+            .unwrap_or_default();
+        if label.is_empty() && kind != "input" {
+            continue;
+        }
+        out.push(json!({"id": node.get(), "kind":kind, "label":label, "disabled":attr("disabled").is_some(),
+            "value":attr("value").unwrap_or_default(), "placeholder":attr("placeholder").unwrap_or_default(),
+            "x":x, "y":y, "width":w, "height":h}));
+    }
+    out
+}
+
+impl RuntimeGpuHost {
+    fn controls_json(&self) -> Option<CString> {
+        let (seq, scene) = self.presentation.lock_current();
+        let scene = scene
+            .as_ref()
+            .filter(|s| s.presented && s.sequence == seq)?;
+        let doc = self.session.document_for_scene(scene.snapshot.key())?;
+        let data = serde_json::to_string(&controls(&doc, &scene.snapshot)).ok()?;
+        (self.presentation_sequence() == seq)
+            .then(|| CString::new(data).ok())
+            .flatten()
+    }
+
+    fn edit_text(
+        &self,
+        node: NodeId,
+        value: Vec<u16>,
+        timeout: u64,
+    ) -> Result<String, (i32, String)> {
+        let _operation = lock(&self.operation);
+        let (sequence, key) = self
+            .presentation
+            .take_edit(node)
+            .ok_or_else(|| (ERR_STALE, "현재 화면의 입력 대상이 아닙니다".to_owned()))?;
+        let result = self.session.dispatch_text(key, node, value);
+        if result.status != 0 {
+            return Err((result.status, result.report));
+        }
+        self.wait_and_publish(sequence, timeout, WaitAndPublishOptions::default())
+    }
+}
+
+#[unsafe(no_mangle)]
+/// 화면에 제출한 컨트롤의 위치와 이름을 UTF-8 JSON 배열로 복사합니다.
+///
+/// # Safety
+/// host가 유효한 동안 draw와 같은 큐에서 호출합니다. 반환한 문자열은 호출자가 해제합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_controls(
+    host: *mut SpinonRuntimeGpuHost,
+) -> *mut c_char {
+    raw_host(host)
+        .and_then(RuntimeGpuHost::controls_json)
+        .map_or(ptr::null_mut(), CString::into_raw)
+}
+
+#[unsafe(no_mangle)]
+/// 컨트롤 문자열을 반환합니다.
+///
+/// # Safety
+/// null 또는 controls가 반환했고 아직 해제하지 않은 원본 포인터만 받습니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_controls_free(data: *mut c_char) {
+    if !data.is_null() {
+        drop(unsafe { CString::from_raw(data) });
+    }
+}
+
+#[unsafe(no_mangle)]
+/// 현재 화면의 한 줄 입력에 플랫폼 편집값을 전달합니다.
+///
+/// # Safety
+/// host는 렌더 큐에서만 사용하고 해제와 경합하지 않습니다. text는 length개의 UTF-16 유닛을
+/// 읽을 수 있어야 하며 output은 capacity 바이트를 쓸 수 있어야 합니다. 버퍼는 호출 동안 유효합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_edit_text(
+    host: *mut SpinonRuntimeGpuHost,
+    node: u64,
+    text: *const u16,
+    length: usize,
+    timeout: u64,
+    output: *mut c_char,
+    capacity: usize,
+) -> i32 {
+    let (Some(host), Some(node)) = (raw_host(host), NodeId::new(node)) else {
+        return ERR_ARGUMENT;
+    };
+    if text.is_null() || length > 1_048_576 || timeout == 0 || output.is_null() || capacity == 0 {
+        return ERR_ARGUMENT;
+    }
+    let value = unsafe { std::slice::from_raw_parts(text, length) }.to_vec();
+    write_host_coded_result(host.edit_text(node, value, timeout), output, capacity)
+}

@@ -1052,3 +1052,38 @@ fn tap_requires_one_current_presented_frame_and_rejects_unpainted_scroll() {
     scenes.scroll_by(0, [0, 0]).unwrap();
     assert!(tap().is_ok());
 }
+
+#[test]
+fn edits_and_taps_share_a_single_presented_frame() {
+    let scenes = PresentationScenes::new();
+    let node = spinon_core::NodeId::new(7).unwrap();
+    let other = spinon_core::NodeId::new(8).unwrap();
+    let key = empty_scene().key();
+    let publish = || {
+        let size = CssSize::new(301., 100.).unwrap();
+        let rect = spinon_render::CssRect::new(0., 0., 90., 40.).unwrap();
+        let item =
+            spinon_render::RuntimeRenderBox::new(node, rect, spinon_render::RuntimePaint::None, 0);
+        let page = spinon_render::RuntimePage::new([301., 900.], [true; 2], [].into()).unwrap();
+        let scene = RuntimeRenderSnapshot::new(key, size, vec![item])
+            .unwrap()
+            .with_page(page);
+        let seq = scenes.invalidate().unwrap();
+        assert!(scenes.publish(seq, scene));
+        assert!(scenes.take_edit(node).is_none());
+        scenes.lock_current().1.as_mut().unwrap().presented = true;
+        seq
+    };
+    assert!(scenes.take_edit(node).is_none());
+    let seq = publish();
+    assert!(scenes.take_edit(other).is_none());
+    assert_eq!(scenes.take_edit(node), Some((seq + 1, key)));
+    assert!(scenes.take_edit(node).is_none());
+    assert!(scenes.take_tap([1., 1.]).is_err());
+    publish();
+    scenes.take_tap([1., 1.]).unwrap();
+    assert!(scenes.take_edit(node).is_none());
+    publish();
+    scenes.scroll_by(0, [0, 10]).unwrap();
+    assert!(scenes.take_edit(node).is_none());
+}

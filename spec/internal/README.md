@@ -235,6 +235,7 @@ Runtime GPU 픽스처 모듈·제품 빌드 경계: [작업 계획](../../plan/r
 | [0105 · 번들러 그래프](0105-bundler-graph.md) | 빌드 객체와 모바일 로컬 읽기 | X01·C02 [네 조합](evidence/x01-bundler-graph-2026-12-28/README.md) |
 | [0106 · 로컬 모듈 실행](0106-v8-modules.md) | Rust 세션과 V8의 모듈 연결·평가 | J13·X01 [웹과 모바일 실행](evidence/j13-v8-modules-2026-12-28/README.md) |
 | [0107 · 오프라인 복구](0107-offline-recovery.md) | 서명 검증과 시작 실패 시 복구·장애 보고 | D02·D04 [네 조합](evidence/d04-offline-recovery-2026-12-28/README.md) |
+| [0109 · 문서 앱의 편집과 스크롤](0109-document-controls.md) | 한 줄 입력과 접근성, 로컬 이미지·검색·상세와 회전 | U05~U09·U11 [웹·모바일 기록](evidence/u06-document-controls-2026-12-28/README.md) |
 | [0108 · React 문서의 GPU 표시](0108-react-gpu.md) | 앱 문서 소유권과 그리기 순서에 따른 탭 | S05·S06·S07 [웹·모바일 화면](evidence/s05-react-gpu-2026-12-28/README.md) |
 | [R13 · 플랫폼 생명주기·GPU 복구](r13-platform-gpu-recovery.md) | wgpu 실험 ABI, 플랫폼 표면 수명과 복구 경계 | 실험 전용 |
 

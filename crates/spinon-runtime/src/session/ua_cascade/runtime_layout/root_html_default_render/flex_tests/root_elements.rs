@@ -71,6 +71,11 @@ fn elements_and_attributes_that_would_look_different_are_reported() {
             "details",
         ),
         ("<dialog open>H</dialog>", "element", "dialog"),
+        (
+            "<input type='text' style='display:block'>",
+            "element",
+            "input",
+        ),
         ("<p>H<a>H</a></p>", "inline_element", "a"),
         ("<p dir='AUTO'>H</p>", "attribute", "dir: AUTO"),
         ("<p>H<span dir='rtl'>H</span></p>", "attribute", "dir: rtl"),

@@ -142,6 +142,9 @@ typedef struct SpinonModuleGraph {
 int32_t spinon_v8_runtime_eval_graph(SpinonV8Runtime *runtime,
                                      const SpinonModuleGraph *graph);
 int32_t spinon_v8_runtime_dispatch(SpinonV8Runtime *runtime, int32_t node_id);
+/* 문자열은 이 호출 동안만 빌린다. 길이 단위는 UTF-16 코드 유닛이다. */
+int32_t spinon_v8_runtime_dispatch_text(SpinonV8Runtime *runtime, int32_t node_id,
+                                        const uint16_t *text, int32_t length);
 /* V8가 허용하는 다른 스레드 통지 경로입니다. 성공 0, 잘못된 런타임·단계 -1. */
 int32_t spinon_v8_runtime_notify_memory_pressure(SpinonV8Runtime *runtime,
                                                 int32_t level);

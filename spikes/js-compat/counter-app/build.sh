@@ -81,9 +81,14 @@ manifest=AndroidManifest.xml
 if [[ "$platform" = android ]]; then
   manifest="$out/AndroidManifest.xml"
   label="스피논 카운터 시험"
-  if [[ "$mode" = document ]]; then label=스피논; fi
+  config=""
+  if [[ "$mode" = document ]]; then
+    label=스피논
+    # 표면 크기는 SpinonActivity가 갱신하고 V8과 검색·편집 상태는 유지한다.
+    config=' android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"'
+  fi
   sed -e "s/package=\"dev.spinon.counter\"/package=\"$SPINON_CLI_ID\"/" \
-    -e "s/name=\"\\.CounterActivity\"/name=\"dev.spinon.counter.${name}Activity\"/" \
+    -e "s/name=\"\\.CounterActivity\"/name=\"dev.spinon.counter.${name}Activity\"$config/" \
     -e "s/스피논 카운터 시험/$label/" AndroidManifest.xml > "$manifest"
 else
   mkdir "$out/inspector"

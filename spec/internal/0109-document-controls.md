@@ -1,0 +1,32 @@
+# 0109 · 문서 앱의 편집·스크롤과 접근성
+
+**계약 버전** `0.1.0-draft` · U05~U09·U11 · 개발용 문서 앱
+
+[모바일 GPU 화면](0108-react-gpu.md)에 기본 한 줄 편집기를 덧붙인다. [예제](../../packages/cli/examples/form/App.jsx)는 검색어 대신 입력 자체를 출력하고 [피드](../../packages/cli/examples/feed/App.jsx)는 같은 값을 제목 필터로 쓴다.
+
+```jsx
+const [query, setQuery] = useState('');
+return <input type="text" value={query} placeholder="검색" aria-label="제목 검색"
+  onChange={event => setQuery(event.currentTarget.value)} />;
+```
+
+## 편집기와 이벤트
+
+- 웹은 React DOM, Android는 EditText, iOS는 UITextField를 쓴다. 모바일은 앱 렌더러 소유이며 type이 생략되거나 text인 input과 `display: block`, 명시한 너비와 높이가 있는 평면 상자를 대상으로 한다. 다른 일반 HTML 경로의 입력 제한은 유지한다. 배경·테두리는 GPU에서 그리고 내부 글자·선택·조합과 키보드는 OS에 맡긴다. 편집기 글꼴·안쪽 여백·색상은 플랫폼 기본값과 호스트 설정을 쓴다.
+- 같은 노드에는 같은 편집기를 유지한다. 연속 편집은 직렬 큐로 보내고 UI에는 최신 응답만 적용한다. 값이 같거나 조합 중이면 다시 쓰지 않는다. 입력을 그대로 반영하는 제어 컴포넌트에 한정한다. 조합 중 값 변환, 다중 행·암호, 중첩 클립·겹침·회전된 편집기, 키보드로 가려진 입력의 자동 스크롤은 보장하지 않는다.
+- [문서 어댑터](0102-react-document.md)는 버튼·링크의 인자 없는 호출과 UTF-16 전체 편집값 전달을 구분한다. input의 onChange에 제공하는 target과 currentTarget은 같은 value 객체다. 빈 문자열도 변경이다. 분리·비활성·교체된 대상은 처리하지 않는다. DOM 합성 이벤트, composition 이벤트, 키 단위 취소는 제공하지 않는다.
+
+## 네이티브 경계
+
+[C 선언](../../crates/spinon-ffi/include/spinon_ffi.h)과 [구현](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)은 c04-runtime-gpu 사용 시 유효하다. 호스트, 표면, 렌더 큐와 오류 버퍼의 수명은 0108과 같다.
+
+1. draw 성공 뒤 같은 큐에서 `spinon_runtime_gpu_host_controls(host)`를 호출한다. 방금 제출한 장면과 일치하는 문서가 없거나 실패하면 null이다. 성공하면 UTF-8 JSON 배열을 복사하고 원본을 `spinon_runtime_gpu_controls_free`로 한 번만 반환한다. 이 배열은 편집 중인 값을 담으므로 로그로 남기지 않는다.
+2. 각 항목은 내부 노드 번호 id, kind, label, value, placeholder, disabled와 표면 기준 물리 픽셀 x·y·width·height를 담는다. 일반 문서 순서로 input, button, a, img, p의 배치 상자를 찾고 라벨은 aria-label·alt·placeholder·문자열 순으로 선택한다. 변환된 상자와 면적 없는 상자는 제외한다. Android는 프레임의 시스템 여백, iOS는 안전 영역과 배율을 반영한다. 플랫폼 접근성 트리에 일반 뷰 또는 UIAccessibilityElement를 노출한다.
+3. `spinon_runtime_gpu_host_edit_text(host, id, text, length, timeout_ms, output, capacity)`는 null이 아닌 UTF-16 버퍼와 유닛 수(0~1,048,576)를 받는다. 0인 제한 시간·용량, 잘못된 포인터·ID, 미제출·만료 장면, 소유권·종류·상태 불일치, JS 예외와 레이아웃 실패는 0 이외의 오류다. 호출 내내 읽기·쓰기 버퍼가 유효해야 한다. 한 장면은 편집과 탭 중 한 번만 소비한다. 성공(0)하면 새 draw와 컨트롤 조회가 필요하다. 실패한 이벤트는 재전송하지 않는다.
+4. 표면에서 끌기를 시작하면 scroll_target_at으로 대상을 정하고 이후 scroll_by와 draw로 갱신한다. 드래그와 탭을 구분한다. Android 문서 모드는 회전과 크기 변경 때 같은 세션의 표면을 다시 연결한다. OS가 프로세스를 종료하면 앱을 새로 시작한다.
+
+## 로컬 자료와 검증
+
+문서 앱의 정적 PNG import는 Vite와 Rspack에서 data URL로 JS에 들어간다. 속성·커밋의 UTF-16 크기 제한과 [정적 PNG 디코드 제한](0061-u05-png-image-decode.md)이 그대로 적용된다. 원격 요청과 임의 파일 경로는 이 기능에 포함되지 않는다.
+
+[계획](../../plan/u06-document-controls.md) 및 [동작 기록](evidence/u06-document-controls-2026-12-28/README.md)에 환경과 비교 절차를 남긴다. 스크롤 관성·가상화, 접근성 읽기 순서 전체와 보조 기술의 실제 동작, 실기기 검증은 남아 있다.

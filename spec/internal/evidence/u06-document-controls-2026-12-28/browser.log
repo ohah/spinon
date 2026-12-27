@@ -1,0 +1,33 @@
+✓ Done
+Studio
+
+한글🙂
+
+Clear
+Done
+✓ Screenshot saved to /private/tmp/spinon-forms.Q6gxIr2Y/web-input.png
+- main "Studio한글🙂ClearDone" [ref=e1] clickable [onclick]
+  - textbox "Name" [ref=e2]: 한글🙂
+  - button "Clear" [ref=e3]
+  - button "Done" [ref=e4]
+✓ Done
+Studio
+
+Ready
+
+Clear
+Done
+✓ Done
+✓ Screenshot saved to /private/tmp/spinon-forms.Q6gxIr2Y/web-scroll.png
+- main "StudioReadyClearDone" [ref=e1] clickable [onclick]
+  - textbox "Name" [ref=e2]
+  - button "Clear" [ref=e3]
+  - button "Done" [ref=e4]
+✓ Done
+Studio
+
+Done
+
+Clear
+Done
+✓ Browser closed

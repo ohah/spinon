@@ -2,6 +2,7 @@
 
 #include "spinon_ffi.h"
 #include "renderer.inc"
+#include <string>
 
 // render 큐에서만 접근한다. 표면이 바뀌어도 같은 세션을 유지한다.
 struct AppHost {
@@ -31,6 +32,27 @@ struct AppHost {
 
   bool tap(float x, float y) {
     return mounted && !spinon_runtime_gpu_host_tap(host, x, y, timeout, report, sizeof(report)) && draw();
+  }
+
+  std::string controls() {
+    char *json = spinon_runtime_gpu_host_controls(host);
+    if (!json) return {};
+    std::string result(json);
+    spinon_runtime_gpu_controls_free(json);
+    return result;
+  }
+
+  bool edit(uint64_t node, const uint16_t *value, size_t length) {
+    static constexpr uint16_t empty = 0;
+    return mounted && !spinon_runtime_gpu_host_edit_text(host, node, length ? value : &empty, length,
+                                                         timeout, report, sizeof(report)) && draw();
+  }
+
+  SpinonScroll scroll{};
+  bool drag(float x, float y, int dx, int dy, bool start) {
+    if (!mounted) return false;
+    if (start && spinon_runtime_gpu_host_scroll_target_at(host, x, y, dx, dy, &scroll)) return false;
+    return !spinon_runtime_gpu_host_scroll_by(host, scroll.target, dx, dy, &scroll) && draw();
   }
 
   bool draw() {

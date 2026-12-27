@@ -482,6 +482,21 @@ impl RuntimeUaCascadeHandle {
         Ok(revision)
     }
 
+    pub(super) fn document_for_scene(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+    ) -> Option<Arc<HostDocumentSnapshot>> {
+        let state = lock(&self.shared.state);
+        let request = state.requested?;
+        let doc = state.document.as_ref()?;
+        (doc.generation() == key.generation()
+            && doc.document_revision() == key.document_revision()
+            && doc.render_tree_revision() == key.render_tree_revision()
+            && request.environment_revision == key.environment_revision().get()
+            && request.style_revision == key.style_revision())
+        .then(|| doc.clone())
+    }
+
     pub(super) fn snapshot(&self) -> RuntimeUaCascadeSnapshot {
         let state = lock(&self.shared.state);
         RuntimeUaCascadeSnapshot {

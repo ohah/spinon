@@ -185,6 +185,20 @@ impl PresentationScenes {
         Some(SpinonScroll::new(target, state))
     }
 
+    pub(super) fn take_edit(&self, node: NodeId) -> Option<(u64, spinon_render::RuntimeRenderKey)> {
+        let scene = lock(&self.scene);
+        let _commit = lock(&self.present_commit);
+        let current = scene
+            .as_ref()
+            .filter(|s| s.presented && s.sequence == self.sequence())?;
+        if !current.snapshot.boxes().iter().any(|b| b.node_id() == node) {
+            return None;
+        }
+        let next = current.sequence.checked_add(1)?;
+        self.sequence.store(next, Ordering::Release);
+        Some((next, current.snapshot.key()))
+    }
+
     /// 실제로 제출한 장면에서만 한 번 대상을 고른다. 좌표 조회와 순번 교체 사이에 다른 갱신을 허용하지 않는다.
     pub(super) fn take_tap(
         &self,

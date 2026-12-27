@@ -2,7 +2,7 @@ mod document;
 
 pub(crate) use document::{
     DocumentCollectCallback, DocumentCommitCallback, DocumentQueryCallback, HostDocumentBridge,
-    collect_callback, commit_callback, query_callback,
+    RENDERER_OWNER, collect_callback, commit_callback, is_text_input, query_callback,
 };
 
 #[cfg(test)]

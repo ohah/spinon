@@ -141,3 +141,49 @@ test('이미 만들어진 main#app을 찾아 마운트하고 해제 뒤에 셸�
   app.unmount();
   assert.deepEqual(batch,[{type:'remove',parent:53,node:101}]);
 });
+
+test('제어 입력은 조합 단계와 빈 문자열을 그대로 반영하고 버튼과 이벤트를 섞지 않는다', () => {
+  const values = [];
+  function App() {
+    const [value, set] = useState('');
+    return h('div', null, h('input',{type:'text',value,'aria-label':'검색',placeholder:'검색어',
+      onChange(event) {
+        assert.equal(event.target,event.currentTarget);
+        values.push(event.target.value);
+        set(event.target.value);
+      }}), h('p', null, value || 'Ready'), h('button', {onClick:()=>set('')}, 'Clear'));
+  }
+  const {root,event,batches} = fixture();
+  root.render(h(App));
+  const samples = ['ㅎ','하','한','한ㄱ','한그','한글','한그','', "a'\\🙂\0"];
+  for (const value of samples) {
+    event(2,value);
+    assert.deepEqual(batches.at(-1),[
+      {type:'setAttribute',node:2,name:'value',value},
+      {type:'setText',node:4,data:value || 'Ready'},
+    ]);
+  }
+  const n = batches.length;
+  event(2);
+  event(5,'버튼에는 문자를 전달하지 않는다');
+  assert.equal(batches.length,n);
+  event(5);
+  assert.equal(batches.at(-1)[0].value,'');
+  assert.deepEqual(values,samples);
+});
+
+test('교체·해제된 입력과 비활성 입력은 이전 변경 처리기를 호출하지 않는다', () => {
+  const {root,event} = fixture();
+  const values = [];
+  const input = (key,disabled) => h('input',{key,disabled,value:'',onChange:e=>values.push(e.target.value)});
+  root.render(input('a',false));
+  event(1,'a');
+  root.render(input('a',true));
+  event(1,'off');
+  root.render(input('b',false));
+  event(1,'old');
+  event(2,'b');
+  root.unmount();
+  event(2,'gone');
+  assert.deepEqual(values,['a','b']);
+});

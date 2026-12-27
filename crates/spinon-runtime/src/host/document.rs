@@ -7,6 +7,7 @@ pub(crate) const MAX_BATCH_OPERATIONS: usize = 256;
 const MAX_PENDING_EXTERNAL_IDS: usize = MAX_BATCH_OPERATIONS;
 const MAX_DOCUMENT_STRING_UNITS: usize = 16_777_216;
 const MAX_NAME_UNITS: usize = 1024;
+pub(crate) const RENDERER_OWNER: u64 = 2;
 const MAX_VALUE_UNITS: usize = 1_048_576;
 const MAX_BATCH_STRING_UNITS: usize = 1_048_576;
 
@@ -104,6 +105,16 @@ struct DocumentStage {
     reserved: Vec<HostNodeHandle>,
 }
 
+pub(crate) fn is_text_input(element: &spinon_core::HostElement) -> bool {
+    element.namespace() == "http://www.w3.org/1999/xhtml"
+        && element.local_name() == "input"
+        && element.attributes().iter().all(|(attr, value)| {
+            attr.namespace().is_some()
+                || attr.local_name() != "type"
+                || value.to_string_lossy().eq_ignore_ascii_case("text")
+        })
+}
+
 impl HostDocumentBridge {
     pub(crate) fn new() -> Result<Self, String> {
         let document = HostDocument::new().map_err(|error| error.to_string())?;
@@ -111,7 +122,7 @@ impl HostDocumentBridge {
         Ok(Self {
             document,
             owner,
-            renderer: OwnerId::new(2)
+            renderer: OwnerId::new(RENDERER_OWNER)
                 .ok_or_else(|| "렌더러 소유자 ID가 잘못되었습니다".to_owned())?,
             handles: BTreeMap::new(),
             external_ids: BTreeMap::new(),
@@ -134,6 +145,36 @@ impl HostDocumentBridge {
         operations: &[DocumentBatchOperation],
     ) -> Result<SpinonDocumentReceipt, String> {
         self.commit_for(self.renderer, operations)
+    }
+
+    pub(crate) fn presented_text_target(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+    ) -> Option<i32> {
+        let doc = self.snapshot();
+        let handle = *self.external_ids.keys().find(|h| h.id() == node)?;
+        if doc.generation() != key.generation()
+            || doc.document_revision() != key.document_revision()
+            || doc.render_tree_revision() != key.render_tree_revision()
+            || !doc.is_connected(handle)
+        {
+            return None;
+        }
+        let current = doc.node(handle)?;
+        let spinon_core::HostNodeKind::Element(input) = current.kind() else {
+            return None;
+        };
+        if current.owner() != self.renderer
+            || !is_text_input(input)
+            || input
+                .attributes()
+                .keys()
+                .any(|attr| attr.namespace().is_none() && attr.local_name() == "disabled")
+        {
+            return None;
+        }
+        self.external_id(handle)
     }
 
     /// 내부 노드 번호와 JS 키는 예약 후 취소 등으로 서로 다를 수 있다.

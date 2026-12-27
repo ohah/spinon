@@ -53,3 +53,29 @@ extern "C" JNIEXPORT void JNICALL
 Java_dev_spinon_counter_SpinonActivity_destroy(JNIEnv *, jclass, jlong ptr) {
   delete app(ptr);
 }
+
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_dev_spinon_counter_SpinonActivity_controls(JNIEnv *env, jclass, jlong ptr) {
+  const auto json = app(ptr)->controls();
+  if (json.empty() || json.size() > INT32_MAX) return nullptr;
+  auto bytes = env->NewByteArray(static_cast<jsize>(json.size()));
+  if (bytes) env->SetByteArrayRegion(bytes, 0, static_cast<jsize>(json.size()),
+                                     reinterpret_cast<const jbyte *>(json.data()));
+  return bytes;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_dev_spinon_counter_SpinonActivity_edit(JNIEnv *env, jclass, jlong ptr, jlong node, jstring text) {
+  auto *a = app(ptr);
+  auto value = env->GetStringChars(text, nullptr);
+  if (!value) return false;
+  bool ok = a->edit(node, value, env->GetStringLength(text));
+  env->ReleaseStringChars(text, value);
+  return a->result(ok);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_dev_spinon_counter_SpinonActivity_drag(JNIEnv *, jclass, jlong ptr, jfloat x, jfloat y,
+                                           jint dx, jint dy, jboolean start) {
+  return app(ptr)->drag(x, y, dx, dy, start);
+}

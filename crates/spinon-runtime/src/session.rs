@@ -191,6 +191,11 @@ enum InitialDocument {
 enum DispatchTarget {
     External(i32),
     Presented(spinon_render::RuntimeRenderKey, spinon_core::NodeId),
+    Text(
+        spinon_render::RuntimeRenderKey,
+        spinon_core::NodeId,
+        Vec<u16>,
+    ),
 }
 
 enum Command {
@@ -701,6 +706,33 @@ impl RuntimeSession {
             DispatchTarget::Presented(key, node),
             TaskPriority::UserBlocking,
         )
+    }
+
+    /// 현재 문서의 단일 행 입력에 UTF-16 값을 전달합니다. JS 코드로 해석하지 않습니다.
+    pub fn dispatch_text(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+        value: Vec<u16>,
+    ) -> OperationResponse {
+        if value.len() > 1_048_576 {
+            return OperationResponse {
+                status: ERR_ARGUMENT,
+                report: "입력 길이 초과".to_owned(),
+            };
+        }
+        self.dispatch_target(
+            DispatchTarget::Text(key, node, value),
+            TaskPriority::UserBlocking,
+        )
+    }
+
+    /// 장면과 같은 문서의 읽기 전용 참조입니다. 갱신 중인 다른 문서는 돌려주지 않습니다.
+    pub fn document_for_scene(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+    ) -> Option<Arc<spinon_core::HostDocumentSnapshot>> {
+        self.ua_cascade.handle().document_for_scene(key)
     }
 
     fn dispatch_target(&self, target: DispatchTarget, priority: TaskPriority) -> OperationResponse {

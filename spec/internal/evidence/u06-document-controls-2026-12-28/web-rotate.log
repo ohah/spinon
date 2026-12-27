@@ -1,0 +1,16 @@
+✓
+  file:///Volumes/SpinonBuild/forms.abMDab39/web2/index.html
+✓ Done
+✓ Done
+✓ Done
+- main "작업 노트노트 1개초기화01   /   입력한글이 한 글자가 되기까지" [ref=e1] clickable [onclick]
+  - textbox "제목 검색" [ref=e2]: 한글
+  - button "초기화" [ref=e3]
+  - button "한글이 한 글자가 되기까지" [ref=e4]
+✓ Screenshot saved to /private/tmp/spinon-forms.Q6gxIr2Y/web-landscape.png
+✓ Done
+- main "작업 노트노트 1개초기화01   /   입력한글이 한 글자가 되기까지" [ref=e1] clickable [onclick]
+  - textbox "제목 검색" [ref=e2]: 한글
+  - button "초기화" [ref=e3]
+  - button "한글이 한 글자가 되기까지" [ref=e4]
+✓ Browser closed

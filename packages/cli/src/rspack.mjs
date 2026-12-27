@@ -50,6 +50,7 @@ export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=
     plugins:[plugin],infrastructureLogging:{level:'error'},
     resolve:{alias,extensions:['.js','.jsx','.ts','.tsx','.mjs','.json']},
     module:{rules:[
+      ...(renderer === 'document' ? [{test:/\.png$/i,type:'asset/inline'}] : []),
       {test:/\.[cm]?[jt]sx?$/,exclude:/node_modules/,enforce:'pre',loader},
       {test:/\.[cm]?jsx?$/,exclude:/node_modules/,use:[swc({syntax:'ecmascript',jsx:true})]},
       {test:/\.[cm]?tsx?$/,exclude:/node_modules/,use:[swc({syntax:'typescript',tsx:true})]},

@@ -1,0 +1,35 @@
+- main "작업 노트노트 3개초기화01   /   입력한글이 한 글자가 되기까지02   /   디자인밤에도 편안한 화면03   /   레이아웃여백으로 묶는 문장" [ref=e1] clickable [onclick]
+  - textbox "제목 검색" [ref=e2]
+  - button "초기화" [disabled, ref=e3]
+  - button "한글이 한 글자가 되기까지" [ref=e4]
+  - button "밤에도 편안한 화면" [ref=e5]
+  - button "여백으로 묶는 문장" [ref=e6]
+192
+✓ Done
+- main "작업 노트노트 0개초기화검색 결과가 없습니다." [ref=e1] clickable [onclick]
+  - textbox "제목 검색" [ref=e2]: 없는제목
+  - button "초기화" [ref=e3]
+✓ Done
+- main "작업 노트노트 1개초기화01   /   입력한글이 한 글자가 되기까지" [ref=e1] clickable [onclick]
+  - textbox "제목 검색" [ref=e2]: 한글
+  - button "초기화" [ref=e3]
+  - button "한글이 한 글자가 되기까지" [ref=e4]
+✓ Screenshot saved to /private/tmp/spinon-forms.Q6gxIr2Y/web-filter.png
+✓ Done
+- main "작업 노트01   /   입력한글이 한 글자가 되기까지ㅎ을 쓰고 ㅏ를 붙이면 하가 됩니다. 여기에 ㄴ을 더하면 한이 되죠. 검색창에서 한 글자씩 지워 보세요.목록으로" [ref=e1] clickable [onclick]
+  - button "목록으로" [ref=e2]
+✓ Screenshot saved to /private/tmp/spinon-forms.Q6gxIr2Y/web-detail.png
+✓ Done
+- main "작업 노트노트 1개초기화01   /   입력한글이 한 글자가 되기까지" [ref=e1] clickable [onclick]
+  - textbox "제목 검색" [ref=e2]: 한글
+  - button "초기화" [ref=e3]
+  - button "한글이 한 글자가 되기까지" [ref=e4]
+"한글"
+✓ Done
+- main "작업 노트노트 3개초기화01   /   입력한글이 한 글자가 되기까지02   /   디자인밤에도 편안한 화면03   /   레이아웃여백으로 묶는 문장" [ref=e1] clickable [onclick]
+  - textbox "제목 검색" [ref=e2]
+  - button "초기화" [disabled, ref=e3]
+  - button "한글이 한 글자가 되기까지" [ref=e4]
+  - button "밤에도 편안한 화면" [ref=e5]
+  - button "여백으로 묶는 문장" [ref=e6]
+✓ Browser closed

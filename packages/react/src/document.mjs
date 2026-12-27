@@ -3,7 +3,7 @@ import { ConcurrentRoot, DefaultEventPriority, NoEventPriority } from 'react-rec
 
 const html = 'http://www.w3.org/1999/xhtml';
 const fields = new Map([
-  ['div', []], ['button', ['disabled']], ['span', []], ['input', ['type', 'value', 'disabled']],
+  ['div', []], ['button', ['disabled']], ['span', []], ['input', ['type', 'value', 'disabled', 'placeholder']],
   ['img', ['src', 'alt']], ['p', []], ['a', ['href']], ['ul', []], ['li', []],
 ]);
 
@@ -15,14 +15,20 @@ function attributes(type, props) {
   }
   const attrs = new Map();
   let click = null;
+  let change = null;
   for (const [key, value] of Object.entries(props)) {
     if (key === 'children') continue;
+    if (key === 'onChange' && type === 'input') {
+      if (value != null && typeof value !== 'function') throw new TypeError('onChange는 함수여야 합니다');
+      change = value ?? null;
+      continue;
+    }
     if (key === 'onClick' && (type === 'button' || type === 'a')) {
       if (value != null && typeof value !== 'function') throw new TypeError('onClick은 함수여야 합니다');
       click = value ?? null;
       continue;
     }
-    if (key !== 'id' && key !== 'className' && !allowed.includes(key)) {
+    if (key !== 'id' && key !== 'className' && key !== 'aria-label' && !allowed.includes(key)) {
       throw new TypeError('지원하지 않는 속성 ' + type + '.' + key);
     }
     if (value == null) continue;
@@ -34,7 +40,7 @@ function attributes(type, props) {
       attrs.set(key === 'className' ? 'class' : key, value);
     }
   }
-  return { attrs, click: attrs.has('disabled') ? null : click };
+  return { attrs, click: attrs.has('disabled') ? null : click, change: attrs.has('disabled') ? null : change };
 }
 
 function remove(parent, child) {
@@ -61,7 +67,7 @@ function prepare(container, previous, allocate) {
   const ops = [];
   function visit(instance) {
     const old = previous.get(instance);
-    const { type, text, children, attrs, click } = instance;
+    const { type, text, children, attrs, click, change } = instance;
     const id = instance === container ? container.id : old?.id ?? allocate();
     next.set(instance, { id, text, attrs, children: children.slice() });
     if (type === '#text') {
@@ -76,7 +82,7 @@ function prepare(container, previous, allocate) {
     for (const [name, value] of attrs) {
       if (old?.attrs.get(name) !== value) ops.push({ type: 'setAttribute', node: id, name, value });
     }
-    if (click) handlers.set(id, click);
+    if (click || change) handlers.set(id, {click, change});
     const retained = new Set(children);
     const order = [];
     for (const child of old?.children ?? []) {
@@ -188,11 +194,16 @@ function createRoot(host, id) {
     noTimeout: -1,
   });
   const root = renderer.createContainer(container, ConcurrentRoot, null, false, null, '', fail, fail, fail, null);
-  host.onEvent(id => {
+  host.onEvent((id, value) => {
     if (error) return;
     const handler = handlers.get(id);
     if (!handler) return;
-    renderer.flushSyncFromReconciler(() => handler());
+    const { click, change } = handler;
+    if (value === undefined && click) renderer.flushSyncFromReconciler(() => click());
+    if (typeof value === 'string' && change) {
+      const target = {value};
+      renderer.flushSyncFromReconciler(() => change({target, currentTarget:target}));
+    }
     if (error) throw error;
   });
   function render(element) {

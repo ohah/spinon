@@ -8,6 +8,7 @@ use std::str;
 #[path = "ffi/tests.rs"]
 mod tests;
 
+mod controls;
 #[cfg(feature = "c04-runtime-gpu-fixture-test")]
 mod fixtures;
 mod surface;
