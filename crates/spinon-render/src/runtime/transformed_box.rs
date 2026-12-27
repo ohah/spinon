@@ -2,25 +2,27 @@
 
 use super::background::corner_coverage;
 use super::snapshot::background_range;
+use super::turned::{Part, Turned, gathered};
 use super::{
     CssClip, RuntimeBorder, RuntimeBorderStyle, RuntimeCornerRadii, RuntimeMaskedRect,
-    RuntimeOutline, RuntimePixelRect, RuntimeRenderBox, RuntimeRenderError, RuntimeRenderSnapshot,
-    RuntimeRoundedClip, RuntimeRoundedMask, RuntimeSrgbColor, rounded::Rounded,
-    rounded_pixel_rects, snap_edges, snap_to_pixel,
+    RuntimeOutline, RuntimePixelMap, RuntimePixelRect, RuntimeRenderBox, RuntimeRenderError,
+    RuntimeRenderSnapshot, RuntimeRoundedClip, RuntimeRoundedMask, RuntimeSrgbColor,
+    rounded::Rounded, rounded_pixel_rects, snap_edges, snap_to_pixel,
 };
 
-/// 자신과 자손을 함께 옮기거나 키우는 상자입니다.
+/// 자신과 자손을 함께 옮기고 돌리고 키우는 상자입니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RuntimeTransformedBox {
     pub(super) parent: Option<u32>,
     pub(super) clip: CssClip,
     /// 변환하기 전의 왼쪽 위 자리(CSS px)
     origin: [f64; 2],
-    scale: f64,
-    /// 왼쪽 위에서 잰 자리에 `scale`을 곱한 다음 더할 거리(CSS px)
+    /// 왼쪽 위에서 잰 자리에 곱할 `[a, b, c, d]`
+    matrix: [f64; 4],
+    /// 곱한 다음에 더할 거리(CSS px)
     shift: [f64; 2],
-    /// 원점을 픽셀에 맞추면서 남은 소수를 버리는지 여부
-    drops_rest: bool,
+    /// 원점을 픽셀에 맞추면서 남은 소수를 가로와 세로에서 버리는지 여부
+    drops_rest: [bool; 2],
 }
 
 impl RuntimeTransformedBox {
@@ -28,140 +30,58 @@ impl RuntimeTransformedBox {
         parent: Option<u32>,
         clip: CssClip,
         origin: [f32; 2],
-        scale: f64,
+        matrix: [f64; 4],
         shift: [f64; 2],
     ) -> Result<Self, RuntimeRenderError> {
         let origin = origin.map(f64::from);
-        let mut numbers = origin.into_iter().chain(shift).chain([scale]);
-        if !numbers.all(f64::is_finite) || scale < 0.0 {
+        let mut numbers = origin.into_iter().chain(shift).chain(matrix);
+        if !numbers.all(f64::is_finite) {
             return Err(RuntimeRenderError::InvalidScrollState);
         }
         Ok(Self {
             parent,
             clip,
             origin,
-            scale,
+            matrix,
             shift,
-            drops_rest: scale != 1.0,
+            drops_rest: match matrix {
+                [a, 0.0, 0.0, d] => [a != 1.0, d != 1.0],
+                _ => [true; 2],
+            },
         })
     }
 
     /// `will-change:transform`으로 따로 그리는 상자입니다. 크기를 바꾸지 않아도 원점의 소수를 버립니다.
     pub const fn with_own_layer(mut self) -> Self {
-        self.drops_rest = true;
+        self.drops_rest = [true; 2];
         self
     }
 
     /// 안쪽의 자리를 바깥의 자리로 옮기는 변환과, 안쪽 자리를 픽셀에 맞추기 전에 더할 거리입니다. `rest`는 바깥에서 더할
     /// 거리이고 `scale`은 CSS 1px이 차지하는 픽셀 수입니다.
     ///
-    /// Chrome은 원점을 픽셀에 맞추면서 남은 소수를 옮기기만 할 때 자손의 자리에 잇고, 크기를 바꾸면 버립니다.
+    /// Chrome은 원점을 픽셀에 맞추면서 남은 소수를, 크기를 바꾸지 않은 축에서만 자손의 자리에 잇습니다. 돌리거나 기울이면
+    /// 두 축에서 모두 버립니다.
     pub(super) fn pixel_map(self, rest: [f64; 2], scale: f64) -> (RuntimePixelMap, [f64; 2]) {
         let exact = [0, 1].map(|axis| self.origin[axis] * scale + rest[axis]);
         let origin = exact.map(|px| f64::from(snap_to_pixel(px)));
-        let shift = [0, 1].map(|axis| origin[axis] * (1.0 - self.scale) + self.shift[axis] * scale);
-        let map = RuntimePixelMap {
-            scale: self.scale,
-            shift,
-        };
-        let rest = match self.drops_rest {
-            true => [0, 1].map(|axis| rest[axis] + origin[axis] - exact[axis]),
-            false => rest,
-        };
+        let turned = RuntimePixelMap::new(self.matrix, [0.0; 2]);
+        let moved = turned.point(origin);
+        let map = turned
+            .then_moved([0, 1].map(|axis| origin[axis] - moved[axis] + self.shift[axis] * scale));
+        let rest = [0, 1].map(|axis| match self.drops_rest[axis] {
+            true => rest[axis] + origin[axis] - exact[axis],
+            false => rest[axis],
+        });
         (map, rest)
     }
 }
 
-/// 픽셀에 맞춘 자리 `p`를 `p * scale + shift`로 옮기는 변환입니다. 단위는 기기의 픽셀입니다.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RuntimePixelMap {
-    scale: f64,
-    shift: [f64; 2],
-}
-
-impl Default for RuntimePixelMap {
-    /// 아무것도 옮기지 않는 변환입니다.
-    fn default() -> Self {
-        Self::moved([0.0; 2])
-    }
-}
-
 impl RuntimePixelMap {
-    pub(super) const fn moved(shift: [f64; 2]) -> Self {
-        Self { scale: 1.0, shift }
-    }
-
-    /// `origin`을 그대로 두고 키운 다음 `by`만큼 옮깁니다.
-    #[cfg(test)]
-    pub(super) fn scaled_at(origin: [f64; 2], scale: f64, by: [f64; 2]) -> Self {
-        let shift = [0, 1].map(|axis| origin[axis] * (1.0 - scale) + by[axis]);
-        Self { scale, shift }
-    }
-
-    /// `inner`로 옮긴 다음 이 변환으로 옮깁니다.
-    pub(super) fn after(self, inner: Self) -> Self {
-        Self {
-            scale: self.scale * inner.scale,
-            shift: self.point(inner.shift),
-        }
-    }
-
-    /// `point`가 가장 가까운 픽셀에 놓이도록 조금 더 옮긴 변환입니다.
-    pub(super) fn snapped_at(self, point: [f64; 2]) -> Self {
-        let at = self.point(point);
-        let shift =
-            [0, 1].map(|axis| self.shift[axis] + f64::from(snap_to_pixel(at[axis])) - at[axis]);
-        Self { shift, ..self }
-    }
-
-    /// 크기를 바꾸지 않고 정수 픽셀만큼 옮기기만 하면 그 거리입니다.
-    pub(super) fn whole_shift(self) -> Option<[i32; 2]> {
-        const SLACK: f64 = 1.0 / 1024.0;
-        let is_whole = |px: f64| (px - px.round()).abs() < SLACK;
-        (self.scale == 1.0 && self.shift.into_iter().all(is_whole))
-            .then(|| self.shift.map(|px| px.round() as i32))
-    }
-
-    pub fn scale(self) -> f64 {
-        self.scale
-    }
-
-    /// 크기가 같은 변환보다 왼쪽과 위로 더 옮긴 정수 거리입니다.
-    pub(super) fn shift_from(self, other: Self) -> [i32; 2] {
-        [0, 1].map(|axis| (other.shift[axis] - self.shift[axis]).round() as i32)
-    }
-
-    pub fn point(self, point: [f64; 2]) -> [f64; 2] {
-        [0, 1].map(|axis| point[axis] * self.scale + self.shift[axis])
-    }
-
-    /// 화면의 자리를 변환하기 전의 자리로 되돌립니다. 크기가 0이면 없습니다.
-    pub fn inverse_point(self, point: [f64; 2]) -> Option<[f64; 2]> {
-        (self.scale > 0.0).then(|| [0, 1].map(|axis| (point[axis] - self.shift[axis]) / self.scale))
-    }
-
-    pub fn edges(self, [left, top, right, bottom]: [f64; 4]) -> [f64; 4] {
-        let ([left, top], [right, bottom]) = (self.point([left, top]), self.point([right, bottom]));
-        [left, top, right, bottom]
-    }
-
-    /// 픽셀에 맞춘 둥근 상자를 옮긴 모양입니다. `radii`의 단위도 기기의 픽셀입니다.
-    pub(super) fn rounded(self, edges: [i32; 4], radii: [[f64; 2]; 4]) -> Rounded {
-        let [left, top, right, bottom] = edges.map(f64::from);
-        self.shape(Rounded::new([left, top], [right, bottom], radii))
-    }
-
-    pub(super) fn shape(self, shape: Rounded) -> Rounded {
-        Rounded {
-            from: self.point(shape.from),
-            to: self.point(shape.to),
-            radii: shape.radii.map(|radius| radius.map(|px| px * self.scale)),
-        }
-    }
-
     /// 사각형을 옮겨서 칠할 조각입니다. 자리는 픽셀에 맞추지 않습니다.
     pub fn pieces(self, edges: [f64; 4], color: RuntimeSrgbColor) -> Vec<RuntimePixelRect> {
-        tinted(covered_pieces(self.edges(edges)), color)
+        let mask = RuntimeScreenMask::default();
+        tinted(mask.moved_pieces(self, edges), color)
     }
 
     /// 픽셀에 맞춘 사각형을 옮겨서 `mask` 안에 칠할 조각입니다.
@@ -170,6 +90,10 @@ impl RuntimePixelMap {
         rects: Vec<RuntimePixelRect>,
         mask: &RuntimeScreenMask,
     ) -> Vec<RuntimePixelRect> {
+        if !self.is_upright() {
+            let parts = rects.into_iter().map(Part::Rect);
+            return mask.cut(gathered(parts, self, whole_edges(mask.area)));
+        }
         let rects = rects.into_iter();
         rects
             .flat_map(|rect| mask.fill(self.edges(rect.edges.map(f64::from)), rect.color))
@@ -187,9 +111,12 @@ impl RuntimePixelMap {
         scale: [f64; 2],
         mask: &RuntimeScreenMask,
     ) -> [Vec<RuntimePixelRect>; 2] {
+        if !self.is_upright() {
+            return self.turned_box_pieces(background, border, radii, outer, scale, mask);
+        }
         let size = [outer[2] - outer[0], outer[3] - outer[1]];
         let widths = border.pixel_widths(size, scale);
-        let widths = widths.map(|width| f64::from(width) * self.scale);
+        let widths = widths.map(|width| f64::from(width) * self.scale());
         let edges = self.edges(outer.map(f64::from));
         if radii.is_zero() {
             let background = background.map(|color| mask.fill(edges, color));
@@ -197,7 +124,7 @@ impl RuntimePixelMap {
                 Some((color, style)) => {
                     let bands = bands_of(style, border.pixel_widths(size, scale));
                     let bands = bands.into_iter().flat_map(|band| {
-                        let [from, to] = band.map(|widths| widths.map(|px| px * self.scale));
+                        let [from, to] = band.map(|widths| widths.map(|px| px * self.scale()));
                         let is_even = from == [from[0]; 4] && to == [to[0]; 4];
                         let outer = inset(edges, from);
                         match is_even {
@@ -214,10 +141,7 @@ impl RuntimePixelMap {
         let shape = self.rounded(outer, radii.scaled(scale));
         let bounds = whole_edges(edges);
         let background = background.map(|color| {
-            // 불투명한 테두리 밖으로 배경의 색이 배어 나오지 않게 테두리의 가운데까지만 칠한다.
-            let sides = [border.top(), border.right(), border.bottom(), border.left()];
-            let is_hidden = sides.into_iter().all(|side| side.hides_background());
-            let inset = widths.map(|width| if is_hidden { width / 2.0 } else { 0.0 });
+            let inset = hidden_half(border, widths);
             let mut inside = RuntimeRoundedMask::default();
             inside.keep(shape.inset(inset));
             mask.cut(tinted(inside.split(bounds), color))
@@ -239,6 +163,69 @@ impl RuntimePixelMap {
         };
         [background.unwrap_or_default(), border]
     }
+
+    /// 돌리거나 기울인 상자의 `box_pieces`입니다.
+    fn turned_box_pieces(
+        self,
+        background: Option<RuntimeSrgbColor>,
+        border: RuntimeBorder,
+        radii: RuntimeCornerRadii,
+        outer: [i32; 4],
+        scale: [f64; 2],
+        mask: &RuntimeScreenMask,
+    ) -> [Vec<RuntimePixelRect>; 2] {
+        let widths = border.pixel_widths([outer[2] - outer[0], outer[3] - outer[1]], scale);
+        let shape = Rounded::of(outer, radii.scaled(scale));
+        let background = background.map(|color| {
+            let inset = match radii.is_zero() {
+                true => [0.0; 4],
+                false => hidden_half(border, widths.map(f64::from)),
+            };
+            tinted(mask.turned_pieces(self, shape.inset(inset), None), color)
+        });
+        let line = even_line(border)
+            .filter(|(_, style)| radii.is_zero() || *style == RuntimeBorderStyle::Solid);
+        let border = match line {
+            Some((color, style)) => {
+                let bands = bands_of(style, widths).into_iter();
+                let bands = bands.flat_map(|band| {
+                    let width = band[1][0] - band[0][0];
+                    let is_even = band[0] == [band[0][0]; 4] && band[1] == [band[1][0]; 4];
+                    let thin = width * self.scale();
+                    if radii.is_zero() && is_even && thin < 1.0 {
+                        // 1픽셀보다 가는 선은 가운데가 같은 1픽셀 두께의 선으로 넓히고 그만큼 옅게 칠한다.
+                        let more = (1.0 / self.scale() - width) / 2.0;
+                        let [from, to] = [band[0][0] - more, band[1][0] + more];
+                        let hole = shape.inset([to; 4]);
+                        let mut line = mask.turned_pieces(self, shape.inset([from; 4]), Some(hole));
+                        for piece in &mut line {
+                            piece.coverage *= thin as f32;
+                        }
+                        return line;
+                    }
+                    let [from, hole] = band.map(|widths| shape.inset(widths));
+                    mask.turned_pieces(self, from, Some(hole))
+                });
+                tinted(bands.collect(), color)
+            }
+            None if radii.is_zero() => match border.quads(outer, scale) {
+                Some(quads) => {
+                    let parts = quads.into_iter().map(Part::Quad);
+                    mask.cut(gathered(parts, self, whole_edges(mask.area)))
+                }
+                None => self.fill(border.pixel_rects(outer, scale), mask),
+            },
+            None => self.fill(rounded_pixel_rects(None, border, radii, outer, scale), mask),
+        };
+        [background.unwrap_or_default(), border]
+    }
+}
+
+/// 불투명한 테두리 밖으로 둥근 배경의 색이 배어 나오지 않게 테두리의 가운데까지만 칠할 때, 네 변에서 들어갈 거리입니다.
+fn hidden_half(border: RuntimeBorder, widths: [f64; 4]) -> [f64; 4] {
+    let sides = [border.top(), border.right(), border.bottom(), border.left()];
+    let is_hidden = sides.into_iter().all(|side| side.hides_background());
+    widths.map(|width| if is_hidden { width / 2.0 } else { 0.0 })
 }
 
 /// 보이는 변이 모두 같은 색의 실선이거나 두 줄이면 그 색과 모양입니다. 이음매 없이 한 번에 칠합니다.
@@ -420,8 +407,92 @@ impl Default for RuntimeScreenMask {
 }
 
 impl RuntimeScreenMask {
+    /// `bounds` 안쪽만 남깁니다.
+    pub(super) fn inside(mut self, bounds: [i32; 4]) -> Self {
+        self.keep_rect(bounds.map(f64::from));
+        self
+    }
+
     pub(super) fn keep_rect(&mut self, edges: [f64; 4]) {
         self.area = shared(self.area, edges);
+    }
+
+    /// 픽셀에 맞춘 모양을 `map`으로 옮긴 영역만 남깁니다.
+    pub(super) fn keep_shape(&mut self, shape: Rounded, map: RuntimePixelMap) {
+        match map.is_upright() {
+            true => self.rounded.keep(map.shape(shape)),
+            false => self.rounded.keep_turned(shape, map),
+        }
+    }
+
+    /// 사각형을 옮긴 자리가 이 영역 안에서 덮은 픽셀과 그 비율입니다.
+    pub fn moved_pieces(&self, map: RuntimePixelMap, edges: [f64; 4]) -> Vec<RuntimeMaskedRect> {
+        if map.is_upright() {
+            return self.pieces(map.edges(edges));
+        }
+        let [left, top, right, bottom] = edges;
+        let shape = Rounded::new([left, top], [right, bottom], Default::default());
+        self.turned_pieces(map, shape, None)
+    }
+
+    /// 돌리거나 기울인 모양에서 `hole`을 뺀 자리가 이 영역 안에서 덮은 픽셀과 그 비율입니다.
+    ///
+    /// Chrome은 같은 변환 안에서 자르는 영역과는 비율을 곱하지 않고 작은 쪽을 씁니다.
+    pub(super) fn turned_pieces(
+        &self,
+        map: RuntimePixelMap,
+        shape: Rounded,
+        hole: Option<Rounded>,
+    ) -> Vec<RuntimeMaskedRect> {
+        let hole = hole.map(|hole| Turned::hole(map, hole, f64::min));
+        self.turned_with(map, shape, hole, |covered, hole| covered - hole)
+    }
+
+    /// 돌리거나 기울인 모양에서 `hole`의 바깥에 있는 자리입니다. 두 모양의 가장자리가 만나는 픽셀에서는 비율을 곱합니다.
+    pub(super) fn turned_pieces_outside(
+        &self,
+        map: RuntimePixelMap,
+        shape: Rounded,
+        hole: Option<Rounded>,
+    ) -> Vec<RuntimeMaskedRect> {
+        let hole = hole.map(|hole| Turned::hole(map, hole, |across, down| across * down));
+        self.turned_with(map, shape, hole, |covered, hole| covered * (1.0 - hole))
+    }
+
+    fn turned_with(
+        &self,
+        map: RuntimePixelMap,
+        shape: Rounded,
+        hole: Option<Turned>,
+        cut: fn(f64, f64) -> f64,
+    ) -> Vec<RuntimeMaskedRect> {
+        if shape.is_empty() {
+            return Vec::new();
+        }
+        let (own, rounded) = self.rounded.clone().without_turned(map);
+        let own = own.unwrap_or_else(|| Turned::new(map)).keep(shape);
+        let hole = hole.as_ref().map(|hole| (hole, cut));
+        let pieces = own.pieces(hole, whole_edges(self.area));
+        let rest = Self {
+            area: self.area,
+            rounded,
+        };
+        rest.within(pieces)
+    }
+
+    /// 픽셀마다 덮인 비율까지 셈한 조각에서 영역 안에 있는 것만 남깁니다.
+    fn within(&self, pieces: Vec<RuntimeMaskedRect>) -> Vec<RuntimeMaskedRect> {
+        let covers = covered_pieces(self.area);
+        let pieces = pieces.into_iter().flat_map(|piece| {
+            let covers = covers.iter();
+            covers.filter_map(move |cover| {
+                Some(RuntimeMaskedRect {
+                    edges: overlap(piece.edges, cover.edges)?,
+                    coverage: piece.coverage * cover.coverage,
+                })
+            })
+        });
+        self.inside_rounded(pieces.collect())
     }
 
     /// 자리 `at`에서 시작하는 1픽셀 영역이 이 영역과 겹치는지 확인합니다.
@@ -510,15 +581,10 @@ impl RuntimeScreenMask {
         let pieces = pieces.into_iter().flat_map(|piece| {
             let covers = covers.iter();
             covers.filter_map(move |cover| {
-                let edges = [
-                    piece.edges[0].max(cover.edges[0]),
-                    piece.edges[1].max(cover.edges[1]),
-                    piece.edges[2].min(cover.edges[2]),
-                    piece.edges[3].min(cover.edges[3]),
-                ];
-                let is_shared = edges[0] < edges[2] && edges[1] < edges[3];
-                let color = is_shared.then(|| faded(piece.color, cover.coverage))?;
-                Some(RuntimePixelRect { edges, color })
+                Some(RuntimePixelRect {
+                    edges: overlap(piece.edges, cover.edges)?,
+                    color: faded(piece.color, cover.coverage),
+                })
             })
         });
         self.cut_rounded(pieces.collect())
@@ -533,6 +599,17 @@ impl RuntimeScreenMask {
             .flat_map(|rect| tinted(self.rounded.split(rect.edges), rect.color))
             .collect()
     }
+}
+
+/// 겹친 자리입니다. 겹치지 않으면 없습니다.
+fn overlap(a: [i32; 4], b: [i32; 4]) -> Option<[i32; 4]> {
+    let edges = [
+        a[0].max(b[0]),
+        a[1].max(b[1]),
+        a[2].min(b[2]),
+        a[3].min(b[3]),
+    ];
+    (edges[0] < edges[2] && edges[1] < edges[3]).then_some(edges)
 }
 
 pub(super) fn shared(a: [f64; 4], b: [f64; 4]) -> [f64; 4] {
@@ -565,9 +642,21 @@ impl RuntimeRenderSnapshot {
         let mask = place.screen_mask(item.clip_css_px(), item.rounded_clip(), scale);
         let outer = snap_edges(item.frame_css_px().edges_px(scale));
         Some(match item.native_button() {
-            Some(button) => {
+            Some(button) if map.is_upright() => {
                 let rects = button.mapped_rects(outer, scale, map);
                 [mask.cut(rects), Vec::new()]
+            }
+            Some(button) => {
+                let mut mask = mask;
+                if map.keeps_axes() {
+                    // Chrome은 옮긴 테두리 상자를 가장 가까운 픽셀에 맞춘 범위 밖에는 칠하지 않는다.
+                    let edges = map.edges(outer.map(f64::from));
+                    mask.keep_rect(edges.map(|edge| f64::from(snap_to_pixel(edge))));
+                }
+                [
+                    map.fill(button.pixel_rects(outer, scale), &mask),
+                    Vec::new(),
+                ]
             }
             None => {
                 let (color, radii) = (item.paint().color(), item.corner_radii());
@@ -601,9 +690,9 @@ impl RuntimeRenderSnapshot {
         let radii = item.corner_radii();
         if !radii.is_zero() {
             let clip = RuntimeRoundedClip::new(item.frame_css_px(), radii, insets, None).ok()?;
-            mask.rounded.keep(clip.shape(map, scale));
+            mask.keep_shape(clip.shape(scale), map);
         }
-        Some((map, mask.pieces(map.edges(shown.map(f64::from)))))
+        Some((map, mask.moved_pieces(map, shown.map(f64::from))))
     }
 
     /// 변환한 상자를 두르는 선을 화면의 픽셀로 나눈 조각입니다. 변환하지 않았으면 없습니다.

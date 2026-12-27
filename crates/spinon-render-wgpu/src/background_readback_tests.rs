@@ -4,11 +4,12 @@ use spinon_core::{EnvironmentRevision, HostDocument, NodeId, StyleRevision};
 use spinon_render::{
     CssClip, CssRect, CssSize, RuntimeBackgroundBox, RuntimeBackgroundEdges,
     RuntimeBackgroundLayer, RuntimeBackgroundPlace, RuntimeBackgroundRepeat, RuntimeBorder,
-    RuntimeBorderSide, RuntimeCornerRadii, RuntimeGlyphBitmap, RuntimeGradient,
+    RuntimeBorderSide, RuntimeBoxShadow, RuntimeCornerRadii, RuntimeGlyphBitmap, RuntimeGradient,
     RuntimeGradientDirection, RuntimeGradientShape, RuntimeGradientStop, RuntimeLength,
-    RuntimePage, RuntimePaint, RuntimePaintCommand, RuntimeRadialSize, RuntimeRenderBox,
-    RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedClip,
-    RuntimeScrollBoxes, RuntimeSrgbColor, RuntimeTextBackground, RuntimeTextInk, RuntimeTextRect,
+    RuntimeMover, RuntimePage, RuntimePaint, RuntimePaintCommand, RuntimeRadialSize,
+    RuntimeRenderBox, RuntimeRenderKey, RuntimeRenderSnapshot, RuntimeRenderText,
+    RuntimeRoundedClip, RuntimeScrollBoxes, RuntimeSrgbColor, RuntimeTextBackground,
+    RuntimeTextInk, RuntimeTextRect, RuntimeTransformedBox,
 };
 
 use super::{readback_runtime_scene_samples, readback_samples_as, tests::stuck_boxes};
@@ -768,6 +769,117 @@ fn wgpu_readback_reveals_gradients_through_text() {
         for ((place, pixel), expected) in samples.iter().zip(&pixels).zip(&expected) {
             let is_same = (0..3).all(|at| (f64::from(pixel[at]) - expected[at]).abs() <= 1.6);
             assert!(is_same, "{scroll} {place:?} {pixel:?} {expected:?}");
+        }
+    }
+}
+
+/// 돌리고 기울인 상자의 그러데이션과 흐린 그림자도 셰이더가 spinon-render의 식과 같게 칠한다.
+#[test]
+fn wgpu_readback_turns_gradients_and_shadows() {
+    let document = HostDocument::new().unwrap().snapshot();
+    let key = RuntimeRenderKey::new(
+        document.generation(),
+        document.document_revision(),
+        document.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    );
+    let node = NodeId::new(1).unwrap();
+    let frame = CssRect::new(30.0, 20.0, 40.0, 24.0).unwrap();
+    let shadow = |offset, blur, spread, channels, is_inset| {
+        let shadow = RuntimeBoxShadow::new(offset, blur, spread, color(channels));
+        shadow.unwrap().with_inset(is_inset)
+    };
+    let stops = [(Some(RED), None), (Some([0.0, 0.0, 1.0, 0.5]), None)];
+    let angle = RuntimeGradientShape::Linear(RuntimeGradientDirection::Degrees(30.0));
+    let layers = vec![
+        RuntimeBackgroundLayer {
+            size: [Some(length(0.0, 9.0)), Some(length(0.0, 7.0))],
+            ..layer(gradient(angle, &stops, false))
+        },
+        layer(gradient(
+            RuntimeGradientShape::Linear(RuntimeGradientDirection::Degrees(75.0)),
+            &[(Some(GREEN), None), (Some([0.9, 0.9, 0.2, 1.0]), None)],
+            false,
+        )),
+    ];
+    for matrix in [[0.8, 0.5, -0.4, 0.9], [-1.2, 0.0, 0.0, 0.7]] {
+        let item = RuntimeRenderBox::new(node, frame, RuntimePaint::None, 0)
+            .with_corner_radii(RuntimeCornerRadii::new([[6.0; 2]; 4]).unwrap())
+            .with_shadows(0..2)
+            .with_backgrounds(0..2);
+        let moved = RuntimeTransformedBox::new(
+            None,
+            CssClip::unconstrained(),
+            [30.0, 20.0],
+            matrix,
+            [if matrix[0] < 0.0 { 44.0 } else { 9.3 }, 4.6],
+        );
+        let movers = vec![RuntimeMover::Transform(moved.unwrap())];
+        let inside = std::collections::BTreeMap::from([(node, 0)]);
+        let boxes = RuntimeScrollBoxes::new(movers, inside.clone(), inside).unwrap();
+        let page = RuntimePage::new([110.0, 90.0], [true; 2], Default::default());
+        let size = CssSize::new(110.0, 90.0).unwrap();
+        let scene = RuntimeRenderSnapshot::new(key, size, vec![item])
+            .unwrap()
+            .with_box_shadows(vec![
+                shadow([3.0, 4.0], 9.0, 2.0, [1.0, 1.0, 1.0, 0.9], false),
+                shadow([0.0; 2], 8.0, 0.0, [0.0, 0.2, 0.4, 0.8], true),
+            ])
+            .unwrap()
+            .with_backgrounds(layers.clone())
+            .unwrap()
+            .with_page(page.unwrap().with_scroll_boxes(boxes))
+            .with_page_scale_transform(1.0, 1.0)
+            .unwrap();
+        let samples = all_pixels([110, 90]);
+        let mut expected = vec![[0.0_f64; 3]; samples.len()];
+        let mut blend = |[x, y]: [i32; 2], over: [f64; 4]| {
+            for (channel, value) in expected[(y * 110 + x) as usize].iter_mut().zip(over) {
+                *channel = (*channel * (1.0 - over[3]) + value * 255.0).round();
+            }
+        };
+        let (item, bounds) = (&scene.boxes()[0], [0, 0, 110, 90]);
+        let inside = |[left, top, right, bottom]: [i32; 4]| {
+            let rows = top.max(0)..bottom.min(90);
+            rows.flat_map(move |y| (left.max(0)..right.min(110)).map(move |x| [x, y]))
+        };
+        let mut blurred = 0;
+        for is_inset in [false, true] {
+            if is_inset {
+                for paint in scene.background_paints(item, bounds, [1.0; 2]) {
+                    for rect in &paint.rects {
+                        for at in inside(rect.edges) {
+                            let over = paint.color_at(at);
+                            blend(at, over.map(|value| value * f64::from(rect.coverage)));
+                        }
+                    }
+                }
+            }
+            for paint in scene.shadow_paints(item, [30, 20, 70, 44], bounds, [1.0; 2], is_inset) {
+                let blur = paint.blur.unwrap();
+                let alpha = f64::from(paint.color.alpha());
+                let channels = [
+                    paint.color.red(),
+                    paint.color.green(),
+                    paint.color.blue(),
+                    1.0,
+                ];
+                for rect in &paint.rects {
+                    for at in inside(rect.edges) {
+                        let share = blur.coverage_at(at.map(|edge| f64::from(edge) + 0.5));
+                        let share = alpha * share * f64::from(rect.coverage);
+                        blurred += usize::from(share > 0.1);
+                        blend(at, channels.map(|channel| f64::from(channel) * share));
+                    }
+                }
+            }
+        }
+        assert!(blurred > 800, "{blurred}");
+        let pixels = readback_runtime_scene_samples(&scene, 110, 90, &samples).unwrap();
+        for ((place, pixel), expected) in samples.iter().zip(&pixels).zip(&expected) {
+            let is_same = (0..3).all(|at| (f64::from(pixel[at]) - expected[at]).abs() <= 3.0);
+            assert!(is_same, "{matrix:?} {place:?} {pixel:?} {expected:?}");
         }
     }
 }

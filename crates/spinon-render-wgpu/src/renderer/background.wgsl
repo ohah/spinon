@@ -34,7 +34,7 @@ fn vs_background(
     return output;
 }
 
-const FILL_VALUES: u32 = 7u;
+const FILL_VALUES: u32 = 9u;
 // 값 하나에 담은 픽셀의 수. 성분마다 세 픽셀의 비율을 256진수로 담는다.
 const INK_PIXELS: u32 = 12u;
 const TURN: f32 = 6.2831853;
@@ -118,8 +118,8 @@ struct Samples {
     covered: vec2<f32>,
 };
 
-fn samples(tile: vec4<f32>, filled: f32, pixel: f32) -> Samples {
-    let center = pixel + 0.5 - tile.x;
+fn samples(tile: vec4<f32>, filled: f32, point: f32) -> Samples {
+    let center = point - tile.x;
     if tile.y == 0.0 {
         return Samples(vec2<f32>(center), vec2<f32>(1.0, 0.0), vec2<f32>(1.0));
     }
@@ -156,6 +156,17 @@ fn ink_coverage(first: u32, pixel: vec2<f32>) -> f32 {
     return f32((packed >> (8u * (part % 3u))) & 255u) / 255.0;
 }
 
+// 픽셀의 가운데가 그림에서 놓이는 자리. 돌리거나 기울인 층이면 변환하기 전의 자리로 되돌린다.
+fn local_point(first: u32, pixel: vec2<f32>) -> vec2<f32> {
+    let center = pixel + 0.5;
+    let base = value_at(first + 8u);
+    if base.z < 0.5 {
+        return center;
+    }
+    let back = value_at(first + 7u);
+    return back.xy * center.x + back.zw * center.y + base.xy;
+}
+
 fn fill_color(first: u32, pixel: vec2<f32>) -> vec4<f32> {
     let area = value_at(first);
     let shown = clamp(min(pixel + 1.0, area.zw) - max(pixel, area.xy), vec2<f32>(0.0), vec2<f32>(1.0));
@@ -172,8 +183,9 @@ fn fill_color(first: u32, pixel: vec2<f32>) -> vec4<f32> {
         u32(stops.x),
         u32(stops.y),
     );
-    let across = samples(value_at(first + 1u), kinds.x, pixel.x);
-    let down = samples(value_at(first + 2u), kinds.y, pixel.y);
+    let point = local_point(first, pixel);
+    let across = samples(value_at(first + 1u), kinds.x, point.x);
+    let down = samples(value_at(first + 2u), kinds.y, point.y);
     var color = vec4<f32>(0.0);
     for (var row = 0u; row < 2u; row += 1u) {
         for (var column = 0u; column < 2u; column += 1u) {

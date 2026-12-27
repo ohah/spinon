@@ -7,7 +7,9 @@ use spinon_core::NodeId;
 use super::{
     CssClip, RuntimeMover, RuntimeOutline, RuntimePixelMap, RuntimeRenderBox,
     RuntimeRenderSnapshot, RuntimeRenderText, RuntimeRoundedMask, RuntimeScreenMask,
-    RuntimeScrollBoxes, RuntimeStickyBox, snap_edges,
+    RuntimeScrollBoxes, RuntimeStickyBox,
+    rounded::Rounded,
+    snap_edges,
     sticky_box::SUBPIXELS,
     transformed_box::{shared, whole_edges},
 };
@@ -275,10 +277,23 @@ impl<'a> RuntimeScrollPlace<'a> {
         scale: [f64; 2],
     ) -> RuntimeScreenMask {
         let mut mask = RuntimeScreenMask::default();
+        if !self.moved(self.inside).map().is_upright() {
+            // 돌리거나 기울인 모양은 줄마다 세므로 화면 밖은 세지 않는다.
+            let viewport = self.scene.viewport_css_px;
+            let size = [viewport.width(), viewport.height()].map(f64::from);
+            let [right, bottom] = [0, 1].map(|axis| (size[axis] * scale[axis]).ceil());
+            mask.keep_rect([0.0, 0.0, right, bottom]);
+        }
         let mut keep = |area: CssClip, moved: &Moved, is_layer: bool| {
             if let Some(edges) = area.edges_px(scale) {
-                let edges = moved.map().edges(snap_edges(edges).map(f64::from));
-                mask.keep_rect(match is_layer && moved.map().scale() == 1.0 {
+                let map = moved.map();
+                let edges = snap_edges(edges);
+                if !map.is_upright() {
+                    mask.keep_shape(Rounded::of(edges, Default::default()), map);
+                    return;
+                }
+                let edges = map.edges(edges.map(f64::from));
+                mask.keep_rect(match is_layer && map.only_moves() {
                     true => whole_edges(edges).map(f64::from),
                     false => edges,
                 });
@@ -297,15 +312,15 @@ impl<'a> RuntimeScrollPlace<'a> {
         }
         for clip in self.scene.rounded_clips(clip) {
             let moved = self.moved(clip.scroll_box());
-            let shape = clip.moved_by(moved.rest_css).shape(moved.map(), scale);
-            mask.rounded.keep(shape);
+            let shape = clip.moved_by(moved.rest_css).shape(scale);
+            mask.keep_shape(shape, moved.map());
         }
         mask
     }
 
     /// `node`가 옮기기만 한 스크롤 상자이면, 스크롤하는 내용을 담은 층이 창 안에서 보이는 자리입니다.
     pub(super) fn layer_window(self, node: NodeId, scale: f64) -> Option<[f64; 4]> {
-        let outside = self.map().filter(|map| map.scale() == 1.0)?;
+        let outside = self.map().filter(|map| map.only_moves())?;
         let (index, [window, content]) = self.scene.scroll_boxes()?.layer_of(node, scale)?;
         let window = whole_edges(outside.edges(window)).map(f64::from);
         let content = self.moved(Some(index)).map().edges(content);

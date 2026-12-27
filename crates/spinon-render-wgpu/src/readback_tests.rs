@@ -1306,7 +1306,13 @@ fn wgpu_readback_paints_sticky_boxes_where_they_stick() {
 
 /// 상자 1, 2, 3과 글 1을 담은 상자를 `scale`배로 키우고 `shift`만큼 옮깁니다.
 fn transformed(scale: f64, shift: [f64; 2]) -> RuntimeScrollBoxes {
-    let item = RuntimeTransformedBox::new(None, CssClip::unconstrained(), [0.0; 2], scale, shift);
+    let item = RuntimeTransformedBox::new(
+        None,
+        CssClip::unconstrained(),
+        [0.0; 2],
+        [scale, 0.0, 0.0, scale],
+        shift,
+    );
     let inside = |ids: &[u64]| {
         let nodes = ids.iter().map(|id| (NodeId::new(*id).unwrap(), 0));
         nodes.collect::<std::collections::BTreeMap<_, _>>()
@@ -1444,5 +1450,87 @@ fn wgpu_readback_scales_boxes_borders_shadows_and_images() {
             faded[channel].abs_diff(expected) <= 2,
             "{faded:?} {expected}"
         );
+    }
+}
+
+/// 이미지를 90도의 배수로 돌리면 돌리지 않은 이미지의 픽셀이 자리만 바꾼다.
+#[test]
+fn wgpu_readback_turns_images() {
+    let node = NodeId::new(1).unwrap();
+    let scene = |boxes: RuntimeScrollBoxes| {
+        let document = HostDocument::new().unwrap().snapshot();
+        let sizes = IntrinsicSizeRevision::INITIAL;
+        let key = RuntimeRenderKey::new(
+            document.generation(),
+            document.document_revision(),
+            document.render_tree_revision(),
+            StyleRevision::INITIAL,
+            EnvironmentRevision::INITIAL,
+        )
+        .with_intrinsic_size_revision(sizes);
+        let frame = CssRect::new(6.0, 4.0, 20.0, 20.0).unwrap();
+        let photo = RuntimeRenderBox::new(node, frame, RuntimePaint::None, 0);
+        let source = RuntimeImageResourceKey::new(
+            document.generation(),
+            document.document_revision(),
+            document.render_tree_revision(),
+            sizes,
+        );
+        let pixels = [
+            0_u8, 255, 0, 255, 255, 0, 0, 255, 0, 0, 255, 255, 90, 90, 90, 255,
+        ];
+        let image = RuntimeRenderImage::new_with_object_style(
+            node,
+            source,
+            2,
+            2,
+            Arc::from(pixels),
+            RuntimeImageObjectStyle::parse("fill", "50% 50%", "auto").unwrap(),
+            StyleRevision::INITIAL,
+        );
+        let page = RuntimePage::new([40.0, 30.0], [true; 2], Default::default());
+        RuntimeRenderSnapshot::new(key, CssSize::new(40.0, 30.0).unwrap(), vec![photo])
+            .unwrap()
+            .with_page(page.unwrap().with_scroll_boxes(boxes))
+            .with_images(vec![image.unwrap()])
+            .unwrap()
+            .with_page_scale_transform(1.0, 1.0)
+            .unwrap()
+    };
+    let points = (0..30).flat_map(|y| (0..40).map(move |x| (x, y)));
+    let points: Vec<_> = points.collect();
+    let read = |scene: &_| readback_runtime_scene_samples(scene, 40, 30, &points).unwrap();
+    let still = read(&scene(RuntimeScrollBoxes::default()));
+    // 상자 안에서 잰 자리와, 돌리기 전에 그 자리에 있던 픽셀
+    type Source = fn(usize, usize) -> [usize; 2];
+    let turns: [([f64; 4], [f64; 2], Source); 3] = [
+        ([0.0, 1.0, -1.0, 0.0], [20.0, 0.0], |x, y| [y, 19 - x]),
+        ([-1.0, 0.0, 0.0, -1.0], [20.0, 20.0], |x, y| {
+            [19 - x, 19 - y]
+        }),
+        ([-1.0, 0.0, 0.0, 1.0], [20.0, 0.0], |x, y| [19 - x, y]),
+    ];
+    for (matrix, shift, source) in turns {
+        let origin = [6.0, 4.0];
+        let item =
+            RuntimeTransformedBox::new(None, CssClip::unconstrained(), origin, matrix, shift);
+        let inside = std::collections::BTreeMap::from([(node, 0)]);
+        let movers = vec![RuntimeMover::Transform(item.unwrap())];
+        let boxes = RuntimeScrollBoxes::new(movers, inside.clone(), inside).unwrap();
+        let shown = read(&scene(boxes));
+        assert!(shown != still, "{matrix:?}");
+        for (index, pixel) in shown.iter().enumerate() {
+            let (x, y) = (index % 40, index / 40);
+            let is_inside = (6..26).contains(&x) && (4..24).contains(&y);
+            let expected = match is_inside {
+                true => {
+                    let [x, y] = source(x - 6, y - 4);
+                    still[(y + 4) * 40 + x + 6]
+                }
+                false => still[index],
+            };
+            let is_same = pixel.iter().zip(expected).all(|(a, b)| a.abs_diff(b) <= 2);
+            assert!(is_same, "{matrix:?} {x} {y} {pixel:?} {expected:?}");
+        }
     }
 }

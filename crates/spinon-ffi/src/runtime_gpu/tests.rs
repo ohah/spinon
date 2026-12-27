@@ -1,10 +1,12 @@
-#[cfg(feature = "c04-runtime-gpu-fixture-test")]
-use super::RUNTIME_CSS_C12_4_STACKING_FIXTURE_SOURCE;
 use super::renderer::page_clear_color;
 use super::{
-    PresentationScenes, RUNTIME_CSS_C12_2_ABSOLUTE_BLOCK_FIXTURE_SOURCE, RootHtmlPageScaleMapping,
-    RuntimeGpuHost, apply_root_html_page_scale, c12_3_fixed_runtime_script,
-    c12_3_fixed_supported_nodes, scene_matches_layout_key,
+    PresentationScenes, RootHtmlPageScaleMapping, apply_root_html_page_scale,
+    scene_matches_layout_key,
+};
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
+use super::{
+    RUNTIME_CSS_C12_2_ABSOLUTE_BLOCK_FIXTURE_SOURCE, RUNTIME_CSS_C12_4_STACKING_FIXTURE_SOURCE,
+    RuntimeGpuHost, c12_3_fixed_runtime_script, c12_3_fixed_supported_nodes,
 };
 use spinon_core::{EnvironmentRevision, HostDocument, StyleRevision};
 use spinon_render::{CssSize, RuntimeRenderKey, RuntimeRenderSnapshot};
@@ -510,6 +512,7 @@ fn root_html_page_scale_rejects_physical_scale_underflow_to_zero() {
     assert!(error.1.contains("mapping 생성 실패"));
 }
 
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
 #[test]
 #[ignore = "호스트 V8 바인딩이 초기화되지 않는 환경에서는 Android·iOS fixture 실행으로 검증합니다"]
 fn c12_2_absolute_runtime_frames_match_the_pinned_chromium_geometry() {
@@ -585,6 +588,7 @@ fn c12_2_absolute_runtime_frames_match_the_pinned_chromium_geometry() {
     }
 }
 
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
 #[test]
 fn c12_3_runtime_fixture_is_a_parent_closed_inventory_subset() {
     let nodes = c12_3_fixed_supported_nodes().unwrap();
@@ -614,6 +618,7 @@ fn c12_3_runtime_fixture_is_a_parent_closed_inventory_subset() {
     assert!(!source.contains("will-change:"));
 }
 
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
 #[test]
 #[ignore = "C12.3 V8 runtime frame comparison runs on the Android device and iOS Simulator"]
 fn c12_3_fixed_runtime_frames_match_chromium_across_dpr_and_resize() {
@@ -692,6 +697,7 @@ fn c12_3_fixed_runtime_frames_match_chromium_across_dpr_and_resize() {
     );
 }
 
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
 fn reported_environment_revision(report: &str) -> u64 {
     report
         .split_once("environment_revision=")
@@ -701,6 +707,7 @@ fn reported_environment_revision(report: &str) -> u64 {
         .unwrap()
 }
 
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
 fn assert_c12_3_report_matches(
     report: &str,
     expected_nodes: &[serde_json::Value],
@@ -772,6 +779,7 @@ fn assert_c12_3_report_matches(
     }
 }
 
+#[cfg(feature = "c04-runtime-gpu-fixture-test")]
 fn parse_node_frames(report: &str) -> Vec<(usize, u64, f32, f32, f32, f32)> {
     let Some(frames) = report
         .split_once(" node_frames_css_px=[")
@@ -1016,3 +1024,5 @@ fn runtime_scene_readback_matches_the_fixed_chromium_color_samples() {
             .expect("빈 runtime root의 WGPU clear readback");
     assert_eq!(clear_sample, [[0, 0, 0, 255]]);
 }
+
+mod turned_scroll;

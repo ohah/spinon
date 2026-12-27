@@ -31,7 +31,7 @@ pub(crate) struct BackgroundGeometry {
 }
 
 /// 층 하나가 차지하는 값의 수입니다. `background.wgsl`의 `FILL_VALUES`와 같습니다.
-const FILL_VALUES: usize = 7;
+const FILL_VALUES: usize = 9;
 /// 값 하나에 담는 픽셀의 수입니다. `background.wgsl`의 `INK_PIXELS`와 같습니다.
 const INK_PIXELS: usize = 12;
 
@@ -191,16 +191,19 @@ impl BackgroundGeometry {
             RuntimeGradientField::Conic([x, y, from]) => (2.0, [x, y, from, 0.0]),
         };
         let repeats = if fill.gradient.repeats { 1.0 } else { 0.0 };
+        // 돌리거나 기울인 층의 그림은 변환하기 전의 자리에서 잰다.
+        let start = [0, 1].map(|axis| match fill.back {
+            Some(_) => fill.tiles[axis].start,
+            None => fill.tiles[axis].start - [left, top][axis],
+        });
+        let [a, b, c, d, ..] = fill.back.map_or([0.0; 6], |back| back.values());
+        let base = fill.back.map(|back| back.point([left, top]));
+        let is_turned = if base.is_some() { 1.0 } else { 0.0 };
+        let [x, y] = base.unwrap_or_default();
         self.values.extend([
             [area[0] - left, area[1] - top, area[2] - left, area[3] - top].map(single),
-            [
-                across.start - left,
-                across.cells,
-                across.density,
-                across.cell_px,
-            ]
-            .map(single),
-            [down.start - top, down.cells, down.density, down.cell_px].map(single),
+            [start[0], across.cells, across.density, across.cell_px].map(single),
+            [start[1], down.cells, down.density, down.cell_px].map(single),
             [across.filled, down.filled, kind, repeats].map(single),
             field.map(single),
             [
@@ -210,6 +213,8 @@ impl BackgroundGeometry {
                 0.0,
             ],
             ink,
+            [a, b, c, d].map(single),
+            [x, y, is_turned, 0.0].map(single),
         ]);
     }
 }

@@ -274,9 +274,10 @@ pub(super) fn render(
             if raster_scale == 0.0 {
                 continue;
             }
+            let turn = map.as_ref().and_then(TextMap::glyph_turn);
             let raster = input
                 .engine
-                .rasterize_glyphs(&text, raster_scale)
+                .rasterize_some_glyphs(&text, raster_scale, turn, |_| true)
                 .map_err(|error| failure(error.to_string()))?;
             let rendered = super::render_glyphs(node, &text, &raster, &input.style_colors)?;
             (origin, [left, width], rendered.glyphs)
@@ -427,10 +428,20 @@ impl Symbol {
             0.0
         };
         let radius = f64::from(self.size) * growth / 2.0;
-        let center = place([self.left, self.top]).map(|edge| edge + radius);
-        let reach = radius + half_line;
-        let first = center.map(|center| (center - reach).floor() as i32);
-        let last = center.map(|center| (center + reach).ceil() as i32);
+        let half = f64::from(self.size) / 2.0;
+        let center = [self.left, self.top].map(|edge| f64::from(edge) + half);
+        let center = map.map_or(center, |map| map.point(center));
+        // 원의 선까지 담는 사각형
+        let around = half + half_line / growth;
+        let around = [
+            f64::from(self.left) + half - around,
+            f64::from(self.top) + half - around,
+            f64::from(self.left) + half + around,
+            f64::from(self.top) + half + around,
+        ];
+        let around = map.map_or(around, |map| map.edges(around));
+        let first = [around[0], around[1]].map(|edge| edge.floor() as i32);
+        let last = [around[2], around[3]].map(|edge| edge.ceil() as i32);
         let [width, height] = [0, 1].map(|axis| (last[axis] - first[axis]).max(1));
         let is_inside = |x: f64, y: f64| match shape {
             Shape::Circle => (x.hypot(y) - radius).abs() <= half_line,
@@ -445,10 +456,12 @@ impl Symbol {
                         let inside = (f64::from(step) + 0.5) / f64::from(STEPS);
                         f64::from(first[axis] + pixel) + inside - center[axis]
                     };
-                    is_inside(
+                    let from_center = [
                         at(0, index % width, step % STEPS),
                         at(1, index / width, step / STEPS),
-                    )
+                    ];
+                    let [x, y] = map.map_or(from_center, |map| map.untwisted(from_center));
+                    is_inside(x, y)
                 });
                 (covered.count() as f64 * 255.0 / f64::from(STEPS * STEPS)).round() as u8
             })

@@ -8,6 +8,7 @@ fn dense_coverage(blur: &RuntimeShadowBlur, [x, y]: [f64; 2]) -> f64 {
         to: [right, bottom],
         radii: blur.radii,
     };
+    let deviation = blur.deviation[0];
     let count = 6_000;
     let step = (bottom - top) / f64::from(count);
     let sum: f64 = (0..count)
@@ -16,10 +17,10 @@ fn dense_coverage(blur: &RuntimeShadowBlur, [x, y]: [f64; 2]) -> f64 {
             let Some([from, to]) = shape.span(at) else {
                 return 0.;
             };
-            let offset = (at - y) / blur.deviation;
+            let offset = (at - y) / deviation;
             let density =
-                (-offset * offset / 2.).exp() / (blur.deviation * std::f64::consts::TAU.sqrt());
-            let share = |edge: f64| share_below((edge - x) / blur.deviation);
+                (-offset * offset / 2.).exp() / (deviation * std::f64::consts::TAU.sqrt());
+            let share = |edge: f64| share_below((edge - x) / deviation);
             density * step * (share(to) - share(from))
         })
         .sum();
@@ -41,8 +42,9 @@ fn blurred_corners_match_dense_integration() {
             let blur = RuntimeShadowBlur {
                 edges: [10., 20., 10. + size[0], 20. + size[1]],
                 radii,
-                deviation,
+                deviation: [deviation; 2],
                 is_inset: count % 2 == 1,
+                back: None,
             };
             let reach = 3. * deviation;
             for index in 0..121 {

@@ -2,7 +2,8 @@ use spinon_core::NodeId;
 
 use super::{RuntimePaintCommand, RuntimeRenderBox, RuntimeRenderSnapshot};
 use crate::runtime::{
-    CssAxisClip, CssClip, CssRect, RuntimeBlankArea, RuntimeCornerRadii, RuntimeScrollPlace,
+    CssAxisClip, CssClip, CssRect, RuntimeBlankArea, RuntimeCornerRadii, RuntimePixelMap,
+    RuntimeScrollPlace,
 };
 
 #[cfg(test)]
@@ -50,10 +51,7 @@ impl RuntimeRenderSnapshot {
         };
         // 화면의 점이 변환하고 스크롤하기 전의 문서에서 가리키는 자리
         let local = |place: RuntimeScrollPlace<'_>| match place.map() {
-            Some(map) => {
-                let at = map.inverse_point(on_screen.at)?;
-                Some(Query { at, scale })
-            }
+            Some(map) => Some(on_screen.before(map.back()?)),
             None => Some(on_screen.scrolled(place.scroll_px())),
         };
         // `pointer-events:none`인 요소의 자리에서는 아래에 있는 요소가 입력을 받는다.
@@ -78,7 +76,8 @@ impl RuntimeRenderSnapshot {
                     let radii = item.corner_radii();
                     let is_inside = local(place).is_some_and(|query| {
                         query.covers(frame, clip)
-                            && (radii.is_zero() || radii.intersects(frame, query.at, scale))
+                            && (radii.is_zero()
+                                || radii.intersects(frame, [query.at, query.end], scale))
                             && is_shown(place, item.rounded_clip(), &query)
                     });
                     let target = is_inside.then_some(item);
@@ -145,24 +144,45 @@ fn is_unmasked(place: RuntimeScrollPlace<'_>, clip: Option<u32>, query: &Query) 
 
 /// 점 조회에 쓰는 영역입니다. Blink처럼 기기의 1/64픽셀 단위로 내린 자리에서 1픽셀 크기로 만듭니다.
 struct Query {
-    /// 기기의 픽셀로 잰 왼쪽 위
+    /// 기기의 픽셀로 잰 점
+    point: [f64; 2],
+    /// 영역의 왼쪽 위와 오른쪽 아래. 변환하지 않았으면 점에서 시작하는 1픽셀이다.
     at: [f64; 2],
+    end: [f64; 2],
     scale: f64,
 }
 
 impl Query {
     fn new(point: [f32; 2], scale: f64) -> Self {
         let at = point.map(|css| (f64::from(css) * scale * 64.).floor() / 64.);
-        Self { at, scale }
+        Self::of_pixel(at, scale)
+    }
+
+    fn of_pixel(at: [f64; 2], scale: f64) -> Self {
+        Self {
+            point: at,
+            at,
+            end: at.map(|edge| edge + 1.0),
+            scale,
+        }
+    }
+
+    /// 변환하기 전의 자리에서 찾을 영역입니다. Blink처럼 되돌린 픽셀을 담는 가장 작은 사각형을 씁니다.
+    fn before(&self, back: RuntimePixelMap) -> Self {
+        let ([left, top], [right, bottom]) = (self.at, self.end);
+        let [left, top, right, bottom] = back.edges([left, top, right, bottom]);
+        Self {
+            point: back.point(self.point),
+            at: [left, top],
+            end: [right, bottom],
+            scale: self.scale,
+        }
     }
 
     /// 문서를 왼쪽과 위로 옮겼을 때 화면의 점이 가리키는 문서의 자리입니다.
     fn scrolled(&self, scroll: [i32; 2]) -> Self {
         let at = [0, 1].map(|axis| self.at[axis] + f64::from(scroll[axis]));
-        Self {
-            at,
-            scale: self.scale,
-        }
+        Self::of_pixel(at, self.scale)
     }
 
     /// 점이 자르는 범위의 안에 있는지 여부입니다.
@@ -170,7 +190,7 @@ impl Query {
         let is_in = |axis: usize, clip: Option<CssAxisClip>| {
             clip.is_none_or(|clip| {
                 let [from, to] = [clip.min(), clip.max()].map(|css| self.units(css));
-                clip.min() < clip.max() && self.at[axis] < to && self.at[axis] + 1. > from
+                clip.min() < clip.max() && self.at[axis] < to && self.end[axis] > from
             })
         };
         is_in(0, clip.x()) && is_in(1, clip.y())
@@ -185,13 +205,15 @@ impl Query {
     /// 픽셀의 점에서 결과가 같습니다.
     fn covers_text(&self, area: CssRect, clip: CssClip) -> bool {
         let snapped = |css: f32| self.units(css).round();
-        self.at[0] < snapped(area.x() + area.width())
-            && self.at[1] < snapped(area.y() + area.height())
+        self.point[0] < snapped(area.x() + area.width())
+            && self.point[1] < snapped(area.y() + area.height())
             && self.covers(area, clip)
     }
 
     fn covers_blank(&self, area: &RuntimeBlankArea, clip: CssClip) -> bool {
-        let touches = |rect, radii: RuntimeCornerRadii| radii.intersects(rect, self.at, self.scale);
+        let touches = |rect, radii: RuntimeCornerRadii| {
+            radii.intersects(rect, [self.at, self.end], self.scale)
+        };
         self.covers_text(area.line, clip)
             && touches(area.line, area.line_radii)
             && touches(area.container, area.container_radii)
@@ -210,6 +232,6 @@ impl Query {
         };
         let [from, to] = [lo, hi].map(|css| self.units(css));
         // 잘린 결과가 비어 있거나 경계만 맞닿을 때는 대상이 없습니다.
-        lo < hi && self.at[axis] < to && self.at[axis] + 1. > from
+        lo < hi && self.at[axis] < to && self.end[axis] > from
     }
 }

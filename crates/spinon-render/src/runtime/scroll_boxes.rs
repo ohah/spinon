@@ -8,7 +8,7 @@ use std::{collections::BTreeMap, sync::Arc};
 use spinon_core::NodeId;
 
 use super::{
-    CssClip, CssRect, RuntimeRenderError, RuntimeRenderSnapshot, RuntimeStickyBox,
+    CssClip, CssRect, RuntimePixelMap, RuntimeRenderError, RuntimeRenderSnapshot, RuntimeStickyBox,
     RuntimeTransformedBox, snap_to_pixel,
 };
 
@@ -214,6 +214,8 @@ pub(super) struct ScrollPositions {
     pub(super) page: [i32; 2],
     /// 스크롤 상자마다 옮긴 거리. 비어 있으면 모두 처음 자리에 있다. 붙은 상자의 자리는 쓰지 않는다.
     boxes: Arc<[[i32; 2]]>,
+    /// 변환한 상자를 끌고 남은 1픽셀보다 작은 거리
+    left: Option<(RuntimeScrollTarget, [f64; 2])>,
 }
 
 impl ScrollPositions {
@@ -235,6 +237,57 @@ pub struct RuntimeScrollState {
     pub at: [i32; 2],
     pub start: [i32; 2],
     pub end: [i32; 2],
+}
+
+/// 화면에서 움직인 거리를 변환한 스크롤 상자의 방향으로 바꾸는 방법입니다.
+///
+/// 비스듬히 돌린 상자에서는 두 축의 끝을 따로 정할 수 없으므로 가장 가까운 직각의 방향으로 봅니다.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Heading {
+    /// 화면에서 가로로 움직이면 상자가 세로로 스크롤하는지 여부
+    swaps: bool,
+    /// 상자의 축마다, 1픽셀이 화면에서 차지하는 길이. 방향이 반대이면 음수이다.
+    steps: [f64; 2],
+}
+
+impl Heading {
+    /// 넓이가 0이거나 옮기기만 했으면 없습니다.
+    fn new(map: RuntimePixelMap) -> Option<Self> {
+        if map.only_moves() || map.back().is_none() {
+            return None;
+        }
+        let [a, b, c, d, ..] = map.values();
+        let swaps = b.abs() + c.abs() > a.abs() + d.abs();
+        let toward = if swaps { [b, c] } else { [a, d] };
+        let lengths = [a.hypot(b), c.hypot(d)];
+        Some(Self {
+            swaps,
+            steps: [0, 1].map(|axis| lengths[axis].copysign(toward[axis])),
+        })
+    }
+
+    fn swapped<T: Copy>(self, [x, y]: [T; 2]) -> [T; 2] {
+        if self.swaps { [y, x] } else { [x, y] }
+    }
+
+    /// 화면에서 잰 거리를 상자에서 잰 거리로 바꿉니다.
+    fn inward(self, delta: [f64; 2]) -> [f64; 2] {
+        let delta = self.swapped(delta);
+        [0, 1].map(|axis| delta[axis] / self.steps[axis])
+    }
+
+    /// 상자에서 스크롤한 자리와 끝을 화면에서 잰 것으로 바꿉니다.
+    fn outward(self, state: RuntimeScrollState) -> RuntimeScrollState {
+        let on_screen = |at: [i32; 2]| {
+            self.swapped([0, 1].map(|axis| (f64::from(at[axis]) * self.steps[axis]).round() as i32))
+        };
+        let (start, end) = (on_screen(state.start), on_screen(state.end));
+        RuntimeScrollState {
+            at: on_screen(state.at),
+            start: [0, 1].map(|axis| start[axis].min(end[axis])),
+            end: [0, 1].map(|axis| start[axis].max(end[axis])),
+        }
+    }
 }
 
 impl RuntimeRenderSnapshot {
@@ -263,6 +316,13 @@ impl RuntimeRenderSnapshot {
         let mut chain = chain.filter_map(|index| boxes.movers[index].scroll_box());
         let target = chain.find(|item| {
             let state = self.scroll_state(RuntimeScrollTarget::Box(item.node));
+            let delta = match self.heading(RuntimeScrollTarget::Box(item.node)) {
+                Some(heading) => {
+                    let toward = heading.inward(delta.map(f64::from));
+                    toward.map(|by| if by == 0.0 { 0 } else { by.signum() as i32 })
+                }
+                None => delta,
+            };
             let stops = (0..2).any(|axis| delta[axis] != 0 && item.is_contained[axis]);
             stops || state.is_some_and(|state| state.can_move(delta))
         });
@@ -298,6 +358,54 @@ impl RuntimeRenderSnapshot {
         })
     }
 
+    /// 변환한 상자이면, 화면에서 움직인 거리를 상자의 방향으로 바꾸는 방법입니다.
+    fn heading(&self, target: RuntimeScrollTarget) -> Option<Heading> {
+        let RuntimeScrollTarget::Box(node) = target else {
+            return None;
+        };
+        self.scroll_boxes()?.find(node)?;
+        Heading::new(self.box_place(node).map()?)
+    }
+
+    /// 대상을 스크롤한 자리와 끝을 화면의 방향과 크기로 잰 것입니다. 문서에 없는 상자이면 `None`입니다.
+    pub fn scroll_state_on_screen(
+        &self,
+        target: RuntimeScrollTarget,
+    ) -> Option<RuntimeScrollState> {
+        let state = self.scroll_state(target)?;
+        let heading = self.heading(target);
+        Some(heading.map_or(state, |heading| heading.outward(state)))
+    }
+
+    /// 사용자가 화면에서 끈 만큼 대상을 옮기고, 옮긴 뒤의 자리와 끝을 화면의 방향으로 돌려줍니다. 돌리거나 키운 상자에서는
+    /// 끈 방향과 거리를 상자의 것으로 바꾸고, 1픽셀보다 작은 나머지는 다음에 끌 때 더합니다.
+    pub fn drag(
+        &mut self,
+        target: RuntimeScrollTarget,
+        delta: [i32; 2],
+    ) -> Option<RuntimeScrollState> {
+        let Some(heading) = self.heading(target) else {
+            return self.scroll_by(target, delta);
+        };
+        let left = self.scroll.left.filter(|(of, _)| *of == target);
+        let left = left.map_or([0.0; 2], |(_, left)| left);
+        let state = self.scroll_state(target)?;
+        let toward = heading.inward(delta.map(f64::from));
+        // 이동량을 반올림하면 반 픽셀의 나머지가 다음 입력에서 움직이지 않은 축을 되돌릴 수 있다.
+        // 끝을 넘긴 거리도 다음 입력에 남지 않도록 먼저 위치를 제한한다.
+        let exact = [0, 1].map(|axis| {
+            let position = f64::from(state.at[axis]) + left[axis] + toward[axis];
+            position.clamp(f64::from(state.start[axis]), f64::from(state.end[axis]))
+        });
+        let at = exact.map(|px| px.round() as i32);
+        if at != state.at {
+            self.set_scroll_px(target, at);
+        }
+        let rest = [0, 1].map(|axis| exact[axis] - f64::from(at[axis]));
+        self.scroll.left = Some((target, rest));
+        Some(heading.outward(RuntimeScrollState { at, ..state }))
+    }
+
     /// 사용자가 끈 만큼 대상을 옮깁니다. 끝을 넘지 않습니다.
     pub fn scroll_by(
         &mut self,
@@ -329,6 +437,7 @@ impl RuntimeRenderSnapshot {
         let mut positions = self.scroll.boxes.to_vec();
         positions.resize(boxes.movers.len(), [0; 2]);
         positions[index] = [0, 1].map(|axis| at[axis].clamp(ends[axis][0], ends[axis][1]));
+        self.scroll.left = None;
         self.scroll.boxes = positions.into();
     }
 
@@ -364,3 +473,7 @@ impl RuntimeScrollState {
         })
     }
 }
+
+#[cfg(test)]
+#[path = "scroll_boxes_tests.rs"]
+mod tests;

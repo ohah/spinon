@@ -4,10 +4,10 @@ export const cell = [176, 136];
 export const scale = 2.625;
 export const transformStyle = 'body{margin:0;font:16px/24px Ahem;color:#142a46}p{margin:4px}b{position:absolute;font-weight:400}i{font-style:normal}'
   + '.c{margin:12.3px 0 0 20.7px;width:60px;background:#e2e8f0}.s{width:12px;height:9px;background:#c9507a}';
-const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAKCAYAAAC9vt6cAAAAF0lEQVR4nGNQ8aj4TwlmGDVg1ABqGAAAefwt8BHPdZAAAAAASUVORK5CYII=';
+export const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAKCAYAAAC9vt6cAAAAF0lEQVR4nGNQ8aj4TwlmGDVg1ABqGAAAefwt8BHPdZAAAAAASUVORK5CYII=';
 
-const card = (style, inner = 'XX X') => '<div class="c" style="' + style + '">' + inner + '</div>';
-const small = (style = '') => '<div class="s" style="' + style + '"></div>';
+export const card = (style, inner = 'XX X') => '<div class="c" style="' + style + '">' + inner + '</div>';
+export const small = (style = '') => '<div class="s" style="' + style + '"></div>';
 const fixed = '<b style="position:fixed;left:0;bottom:0;width:8px;height:8px;background:#204080"></b>';
 /** 무작위 문서에서는 드문 것 */
 const cases = [
@@ -79,9 +79,9 @@ export function transformPages({ count = 299, seed = 20300110 } = {}) {
   return [...cases.map(html => ({ html })), ...random];
 }
 
-const tall = (height, fill = '#bee3f8', style = '') => '<p style="margin:0;height:' + height + 'px;background:' + fill + ';' + style + '"></p>';
+export const tall = (height, fill = '#bee3f8', style = '') => '<p style="margin:0;height:' + height + 'px;background:' + fill + ';' + style + '"></p>';
 const bar = (style, text = 'XX') => '<h6 style="' + style + '">' + text + '</h6>';
-const page = (html, y) => ({ html, scroll: [0, y], boxes: [] });
+export const page = (html, y) => ({ html, scroll: [0, y], boxes: [] });
 const box = (html, at) => ({ html, scroll: [0, 0], boxes: [at] });
 export const scrolledStyle = transformStyle + 'h6{margin:0;font:10px/16px Ahem;position:sticky;background:#c9507a;color:#ffe9a8}ul,li{margin:0;padding:0;list-style:none}';
 

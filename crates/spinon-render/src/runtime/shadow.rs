@@ -1,4 +1,5 @@
 use super::rounded::Rounded;
+use super::turned::grain;
 use super::{
     RuntimeMaskedRect, RuntimePixelMap, RuntimeRenderBox, RuntimeRenderError,
     RuntimeRenderSnapshot, RuntimeRoundedMask, RuntimeScreenMask, RuntimeSrgbColor,
@@ -60,17 +61,19 @@ pub struct RuntimeShadowPaint {
     pub blur: Option<RuntimeShadowBlur>,
 }
 
-/// 가우시안으로 흐린 둥근 사각형입니다.
+/// 가우시안으로 흐린 둥근 사각형입니다. 돌리거나 기울였으면 변환하기 전의 자리에서 잽니다.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RuntimeShadowBlur {
     /// 왼쪽, 위, 오른쪽, 아래 끝
     pub edges: [f64; 4],
     /// 왼쪽 위부터 시계 방향으로 놓은 가로와 세로 반지름
     pub radii: [[f64; 2]; 4],
-    /// 표준 편차
-    pub deviation: f64,
+    /// 가로와 세로로 잰 표준 편차
+    pub deviation: [f64; 2],
     /// 사각형의 바깥이 진한 그림자
     pub is_inset: bool,
+    /// 돌리거나 기울였으면, 화면의 자리를 변환하기 전의 자리로 되돌리는 변환
+    pub back: Option<RuntimePixelMap>,
 }
 
 impl RuntimeShadowBlur {
@@ -78,12 +81,13 @@ impl RuntimeShadowBlur {
     ///
     /// 흐린 직사각형에서 네 모서리의 곡선 바깥에 있는 만큼을 뺍니다. 곡선을 따라 적분하면 표준
     /// 편차보다 훨씬 큰 모서리도 몇 개의 점으로 충분합니다.
-    pub fn coverage_at(&self, [x, y]: [f64; 2]) -> f64 {
-        let [left, top, right, bottom] = self.edges.map(|edge| edge / self.deviation);
-        let (x, y) = (x / self.deviation, y / self.deviation);
-        let radii = self
-            .radii
-            .map(|radius| radius.map(|length| length / self.deviation));
+    pub fn coverage_at(&self, at: [f64; 2]) -> f64 {
+        let at = self.back.map_or(at, |back| back.point(at));
+        let unit = |[x, y]: [f64; 2]| [x / self.deviation[0], y / self.deviation[1]];
+        let [left, top, right, bottom] = self.edges;
+        let ([left, top], [right, bottom]) = (unit([left, top]), unit([right, bottom]));
+        let [x, y] = unit(at);
+        let radii = self.radii.map(unit);
         let [top_left, top_right, bottom_right, bottom_left] = radii;
         let straight = |from: [f64; 2], to: [f64; 2]| {
             share_below(bottom - to[1] - y) - share_below(top + from[1] - y)
@@ -181,6 +185,22 @@ impl RuntimeRenderSnapshot {
             Some(screen) => screen.clone().moved([0; 2]),
             None => place.rounded_mask(item.rounded_clip(), scale),
         };
+        let is_opaque = item
+            .paint()
+            .color()
+            .is_some_and(|color| color.alpha() == 1.0);
+        if let (Some(map), Some(screen)) = (map.filter(|map| !map.is_upright()), &screen) {
+            let source = TurnedSource {
+                border_box: Rounded::of(outer, item.corner_radii().scaled(scale)),
+                widths: widths.map(f64::from),
+                is_opaque,
+                map,
+                screen: screen.clone().inside(bounds),
+                scale,
+            };
+            let paints = shadows.map(|shadow| source.paint(*shadow));
+            return paints.filter(|paint| !paint.rects.is_empty()).collect();
+        }
         let map = map.unwrap_or(RuntimePixelMap::moved([0.0; 2]));
         let border_box = map.rounded(outer, item.corner_radii().scaled(scale));
         let widths = widths.map(|width| f64::from(width) * map.scale());
@@ -189,9 +209,9 @@ impl RuntimeRenderSnapshot {
             border_box,
             padding_box: border_box.inset(widths),
             // 불투명한 배경의 곡선은 그림자 위에 섞는다. 그림자를 한 픽셀 안쪽까지 그려 둔다.
-            hole: match item.paint().color() {
-                Some(color) if color.alpha() == 1.0 => border_box.inset([1.0; 4]),
-                _ => border_box,
+            hole: match is_opaque {
+                true => border_box.inset([1.0; 4]),
+                false => border_box,
             }
             .snapped(),
             mask,
@@ -285,6 +305,84 @@ impl Source {
     }
 }
 
+/// 돌리거나 기울인 상자입니다. 모양은 변환하기 전의 픽셀로 잽니다.
+struct TurnedSource {
+    border_box: Rounded,
+    /// 위, 오른쪽, 아래, 왼쪽 테두리의 두께
+    widths: [f64; 4],
+    /// 불투명한 배경색이 있는지 여부
+    is_opaque: bool,
+    map: RuntimePixelMap,
+    screen: RuntimeScreenMask,
+    scale: [f64; 2],
+}
+
+impl TurnedSource {
+    fn paint(&self, shadow: RuntimeBoxShadow) -> RuntimeShadowPaint {
+        let pixels =
+            |lengths: [f32; 2]| [0, 1].map(|axis| f64::from(lengths[axis]) * self.scale[axis]);
+        let is_inset = shadow.is_inset;
+        let padding_box = self.border_box.inset(self.widths);
+        let source = if is_inset {
+            padding_box
+        } else {
+            self.border_box
+        };
+        let spread = if is_inset {
+            -shadow.spread
+        } else {
+            shadow.spread
+        };
+        let shape = source.spread(pixels([spread; 2]));
+        let is_empty = shape.is_empty();
+        let shape = shape.moved(pixels(shadow.offset));
+        // Chrome은 화면의 모든 방향으로 똑같이 흐린다.
+        let sigma = f64::from(shadow.blur) * self.scale[0] * self.map.scale() / 2.0;
+        let deviation = self
+            .map
+            .back()
+            .map(|back| [0, 1].map(|axis| sigma * grain(back, axis)));
+        let mut painted = RuntimeShadowPaint {
+            color: shadow.color,
+            rects: Vec::new(),
+            blur: None,
+        };
+        let Some(deviation) = deviation.filter(|_| is_inset || !is_empty) else {
+            return painted;
+        };
+        let is_blurred = sigma > 0.0 && !is_empty;
+        painted.blur = is_blurred.then_some(RuntimeShadowBlur {
+            edges: [shape.from[0], shape.from[1], shape.to[0], shape.to[1]],
+            radii: shape.radii,
+            deviation,
+            is_inset,
+            back: self.map.back(),
+        });
+        let (area, hole) = if is_inset {
+            (padding_box, (!is_blurred && !is_empty).then_some(shape))
+        } else {
+            let area = match is_blurred {
+                true => {
+                    let [across, down] = deviation.map(|deviation| -REACH * deviation);
+                    let ([left, top], [right, bottom]) = (shape.from, shape.to);
+                    let whole = Rounded::new([left, top], [right, bottom], Default::default());
+                    whole.inset([down, across, down, across])
+                }
+                false => shape,
+            };
+            // 불투명한 배경의 곡선은 그림자 위에 섞는다. 그림자를 한 픽셀 안쪽까지 그려 둔다.
+            let under = if self.is_opaque {
+                1.0 / self.map.scale()
+            } else {
+                0.0
+            };
+            (area, Some(self.border_box.inset([under; 4])))
+        };
+        painted.rects = self.screen.turned_pieces_outside(self.map, area, hole);
+        painted
+    }
+}
+
 fn paint(
     shadow: RuntimeBoxShadow,
     rects: Vec<RuntimeMaskedRect>,
@@ -298,8 +396,9 @@ fn paint(
         blur: (deviation > 0.0).then_some(RuntimeShadowBlur {
             edges: [left, top, right, bottom],
             radii: shape.radii,
-            deviation,
+            deviation: [deviation; 2],
             is_inset: shadow.is_inset,
+            back: None,
         }),
     }
 }

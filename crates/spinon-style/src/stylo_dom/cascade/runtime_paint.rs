@@ -1051,7 +1051,7 @@ fn will_change(computed: &ComputedValues, names: &[&str]) -> bool {
     value.split(',').any(|name| names.contains(&name.trim()))
 }
 
-/// 기본 HTML의 상자를 옮기거나 키우는 변환입니다. 자리만 잡아 둔 상자에도 있습니다.
+/// 기본 HTML의 상자를 옮기고 돌리고 키우는 변환입니다. 자리만 잡아 둔 상자에도 있습니다.
 pub(super) fn computed_transform(
     computed: &ComputedValues,
     node: NodeId,
@@ -1074,7 +1074,7 @@ pub(super) fn computed_transform(
         &computed.clone_rotate(),
         &computed.clone_scale(),
         &computed.clone_transform().0,
-        [origin.horizontal, origin.vertical],
+        ([origin.horizontal, origin.vertical], origin.depth),
         will_change(computed, &["transform", "rotate", "scale"]),
     );
     transform.map(Some).map_err(|property| {

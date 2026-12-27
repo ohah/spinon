@@ -18,6 +18,7 @@ mod native_button;
 mod outline;
 mod page;
 mod paint;
+mod pixel_map;
 mod pointer;
 mod presented_frame_registry;
 mod rounded;
@@ -32,6 +33,7 @@ mod snapshot;
 mod sticky_box;
 mod text;
 mod transformed_box;
+mod turned;
 mod viewport;
 
 pub use background::{
@@ -57,6 +59,7 @@ pub use native_button::RuntimeNativeButton;
 pub use outline::RuntimeOutline;
 pub use page::RuntimePage;
 pub use paint::{RuntimePaint, RuntimeSrgbColor};
+pub use pixel_map::RuntimePixelMap;
 pub use pointer::{RuntimeCursor, RuntimePointer};
 pub use presented_frame_registry::{
     RuntimeConfirmedFrame, RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry,
@@ -97,7 +100,7 @@ pub use text::{
     RuntimeBlankArea, RuntimeGlyphBitmap, RuntimeRenderText, RuntimeTextBackground,
     RuntimeTextRect, RuntimeTextStep, snap_text_origin,
 };
-pub use transformed_box::{RuntimePixelMap, RuntimeScreenMask, RuntimeTransformedBox};
+pub use transformed_box::{RuntimeScreenMask, RuntimeTransformedBox};
 pub use viewport::RuntimePageScaleTransform;
 
 #[cfg(test)]

@@ -129,6 +129,25 @@ pub(crate) fn build_image_geometry(
                     continue;
                 }
                 let [x0, y0, x1, y1] = edges.map(f64::from);
+                if !map.is_upright() {
+                    // 네 귀퉁이가 그림에서 가리키는 자리를 그대로 전한다. 그림의 끝은 셰이더가 지킨다.
+                    let source = |x: i32, y: i32| {
+                        let at = map.inverse_point([x, y].map(f64::from)).unwrap_or_default();
+                        let part = |axis: usize, from: f64, to: f64| {
+                            ((at[axis] / scale[axis] - from) / (to - from)) as f32
+                        };
+                        [part(0, object_x0, object_x1), part(1, object_y0, object_y1)]
+                    };
+                    let vertices = &mut geometry.vertices;
+                    vertices.extend(turned_quad(
+                        edges,
+                        source,
+                        source_uv,
+                        piece.coverage,
+                        mapping,
+                    ));
+                    continue;
+                }
                 // 조각의 끝이 변환하기 전의 그림에서 가리키는 자리
                 let local = |x: f64, y: f64| map.inverse_point([x, y]).unwrap_or_default();
                 let ([u0, v0], [u1, v1]) = (local(x0, y0), local(x1, y1));
@@ -198,6 +217,32 @@ pub(crate) fn build_image_geometry(
         geometry.ranges.push(first..geometry.end()?);
     }
     Ok(geometry)
+}
+
+/// 돌리거나 기울인 이미지의 조각 하나입니다. `edges`는 화면의 픽셀이고 `source`는 화면의 자리가 가리키는 UV를 구합니다.
+fn turned_quad(
+    [left, top, right, bottom]: [i32; 4],
+    source: impl Fn(i32, i32) -> [f32; 2],
+    source_uv: [f32; 4],
+    coverage: f32,
+    mapping: CssToSurfaceMapping,
+) -> [ImageVertex; 6] {
+    let vertex = |x: i32, y: i32| ImageVertex {
+        position: [mapping.px_to_ndc(x, 0), mapping.px_to_ndc(y, 1)],
+        uv: source(x, y),
+        source_uv,
+        coverage,
+    };
+    let (top_left, top_right) = (vertex(left, top), vertex(right, top));
+    let (bottom_left, bottom_right) = (vertex(left, bottom), vertex(right, bottom));
+    [
+        top_left,
+        bottom_left,
+        top_right,
+        top_right,
+        bottom_left,
+        bottom_right,
+    ]
 }
 
 fn append_image_quad(

@@ -5,6 +5,7 @@ use spinon_layout::{LayoutFrame, LayoutOutput, LayoutTextSnapshot, LayoutUsedBox
 use spinon_render::RuntimePage;
 use spinon_style::{
     ComputedBlockKind, ComputedCssOverflow, ComputedCssPosition, ComputedElementStyle,
+    CssPlaneTransform,
 };
 use spinon_style_to_layout::overflow_applies_to_viewport;
 
@@ -19,8 +20,8 @@ struct Item {
     /// 부모와 함께 흐르는 상자이면 부모의 번호
     in_flow: Option<usize>,
     area: Option<Area>,
-    /// 변환한 상자이면 자리를 옮길 비율과 거리
-    transform: Option<(f32, [f32; 2])>,
+    /// 변환한 상자이면 자리를 옮길 변환
+    transform: Option<CssPlaneTransform>,
     /// 넘친 부분을 자르는 상자이면 그 안쪽의 범위
     scrolled: Option<ScrolledArea>,
     /// 흐름을 따라 놓인 마지막 자식
@@ -198,8 +199,8 @@ pub(super) fn scroll_extents(
         let Some(mut area) = items[index].area.take() else {
             continue;
         };
-        if let Some((scale, shift)) = items[index].transform {
-            area = [0, 1, 2, 3].map(|side| area[side] * scale + shift[side % 2]);
+        if let Some(transform) = items[index].transform {
+            area = moved_area(transform, area);
         }
         if area[0] >= area[2] || area[1] >= area[3] {
             continue;
@@ -227,16 +228,43 @@ pub(super) fn scroll_extents(
     })
 }
 
-/// 변환한 상자에서 문서의 자리 `p`를 `p * scale + shift`로 옮기는 비율과 거리입니다. `frame`은 변환하기 전의 테두리 상자입니다.
+/// 변환한 상자에서 문서의 자리를 옮기는 변환입니다. `frame`은 변환하기 전의 테두리 상자입니다.
 fn transform_of(
     style: Option<&ComputedElementStyle>,
     [left, top, right, bottom]: Area,
-) -> Option<(f32, [f32; 2])> {
+) -> Option<CssPlaneTransform> {
     let transform = style?.transform.as_ref()?;
     let it = transform.resolve_css_px([right - left, bottom - top])?;
-    let shift = [left, top].map(f64::from);
-    let shift = [0, 1].map(|axis| shift[axis] * (1.0 - it.scale) + it.shift[axis]);
-    Some((it.scale as f32, shift.map(|px| px as f32)))
+    let [x, y] = [left, top].map(f64::from);
+    let [a, b, c, d] = it.matrix;
+    let shift = [
+        x - a * x - c * y + it.shift[0],
+        y - b * x - d * y + it.shift[1],
+    ];
+    Some(CssPlaneTransform { shift, ..it })
+}
+
+/// 변환한 자리를 담는 가장 작은 사각형입니다.
+fn moved_area(transform: CssPlaneTransform, [left, top, right, bottom]: Area) -> Area {
+    let [a, b, c, d] = transform.matrix;
+    let ends = [[left, top], [right, top], [right, bottom], [left, bottom]];
+    let ends = ends.map(|end| {
+        let [x, y] = end.map(f64::from);
+        [
+            (a * x + c * y + transform.shift[0]) as f32,
+            (b * x + d * y + transform.shift[1]) as f32,
+        ]
+    });
+    let least = |axis: usize| {
+        ends.iter()
+            .map(|end| end[axis])
+            .fold(f32::INFINITY, f32::min)
+    };
+    let most = |axis: usize| {
+        let ends = ends.iter().map(|end| end[axis]);
+        ends.fold(f32::NEG_INFINITY, f32::max)
+    };
+    [least(0), least(1), most(0), most(1)]
 }
 
 /// 부모와 함께 흐르는 상자입니다.

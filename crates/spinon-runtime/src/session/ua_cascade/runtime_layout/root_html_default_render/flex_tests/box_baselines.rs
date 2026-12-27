@@ -130,6 +130,10 @@ pub(super) fn compare_states(
                 continue;
             }
             let place = rendered.text_place(text.node_id());
+            // 돌린 글의 기준선은 Chrome에서 재지 않는다.
+            if place.map().is_some_and(|map| !map.is_upright()) {
+                continue;
+            }
             let text = &*place.shown_text(text);
             let top = text.origin_y_css_px() - place.text_scroll_px()[1] as f32;
             let baselines = text.glyphs().iter();

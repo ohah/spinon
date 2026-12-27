@@ -61,7 +61,7 @@ impl RuntimeBorderSide {
     }
 
     /// 빈틈없이 불투명해서 아래의 배경이 보이지 않는지 여부입니다.
-    pub(super) fn hides_background(self) -> bool {
+    pub fn hides_background(self) -> bool {
         let is_opaque = self.paint.color().is_some_and(|color| color.alpha() == 1.0);
         self.width_css_px > 0.0
             && is_opaque
@@ -246,6 +246,84 @@ impl RuntimeBorder {
             }
         }
         rects
+    }
+}
+
+/// 네 꼭짓점과 색입니다.
+pub(super) type Quad = ([[f64; 2]; 4], RuntimeSrgbColor);
+
+impl RuntimeBorder {
+    /// 각진 상자의 테두리를 변마다 사다리꼴로 나눕니다. 맞닿은 두 변은 바깥 모서리와 안쪽 모서리를 잇는 대각선에서
+    /// 만나고, 두 줄인 변은 줄마다 나눕니다. 점선이 있으면 없습니다.
+    pub(super) fn quads(self, outer: [i32; 4], scale: [f64; 2]) -> Option<Vec<Quad>> {
+        if self.has_dashes() {
+            return None;
+        }
+        let [left, top, right, bottom] = outer.map(f64::from);
+        let widths = self.pixel_widths([outer[2] - outer[0], outer[3] - outer[1]], scale);
+        let [top_width, right_width, bottom_width, left_width] = widths;
+        // 변마다, 바깥에서 안쪽으로 가는 방향의 두 끝과 이웃한 두 변의 너비
+        let sides = [
+            (
+                self.top,
+                top_width,
+                true,
+                [[left, top], [right, top]],
+                [left_width, right_width],
+                [1.0, 1.0],
+            ),
+            (
+                self.right,
+                right_width,
+                false,
+                [[right, top], [right, bottom]],
+                [top_width, bottom_width],
+                [-1.0, 1.0],
+            ),
+            (
+                self.bottom,
+                bottom_width,
+                false,
+                [[left, bottom], [right, bottom]],
+                [left_width, right_width],
+                [1.0, -1.0],
+            ),
+            (
+                self.left,
+                left_width,
+                true,
+                [[left, top], [left, bottom]],
+                [top_width, bottom_width],
+                [1.0, 1.0],
+            ),
+        ];
+        let quads = sides.into_iter().enumerate().flat_map(
+            |(index, (side, width, leads, [start, end], beside, toward))| {
+                let is_vertical = index % 2 == 1;
+                // 바깥쪽 끝에서 `depth`만큼 들어간 선의 두 끝
+                let line = move |depth: i32| {
+                    let part = f64::from(depth) / f64::from(width);
+                    let [from, to] = beside.map(|width| f64::from(width) * part);
+                    let depth = f64::from(depth);
+                    match is_vertical {
+                        true => [
+                            [start[0] + depth * toward[0], start[1] + from],
+                            [end[0] + depth * toward[0], end[1] - to],
+                        ],
+                        false => [
+                            [start[0] + from, start[1] + depth * toward[1]],
+                            [end[0] - to, end[1] + depth * toward[1]],
+                        ],
+                    }
+                };
+                let stripes = Side::new(side, width, leads).stripes;
+                stripes.into_iter().flatten().map(move |stripe| {
+                    let ([a, b], [d, c]) = (line(stripe.from), line(stripe.to));
+                    ([a, b, c, d], stripe.color)
+                })
+            },
+        );
+        Some(quads.collect())
     }
 }
 

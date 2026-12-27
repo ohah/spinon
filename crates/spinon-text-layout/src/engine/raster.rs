@@ -49,15 +49,17 @@ impl TextLayoutEngine {
         layout: &TextLayoutSnapshot,
         device_scale_factor: f32,
     ) -> Result<TextGlyphRasterSnapshot, TextLayoutError> {
-        self.rasterize_some_glyphs(layout, device_scale_factor, |_| true)
+        self.rasterize_some_glyphs(layout, device_scale_factor, None, |_| true)
     }
 
     /// `rasterize_glyphs`와 같지만 `is_drawn`이 고른 글자의 그림만 만듭니다. `is_drawn`은 `runs`의 번호와 그 안의
-    /// 번호를 받습니다. 나머지 글자에는 그림이 없습니다.
+    /// 번호를 받습니다. 나머지 글자에는 그림이 없습니다. `turn`은 크기를 정한 윤곽선에 곱할 `[a, b, c, d]`이고, 자리
+    /// `[x, y]`를 `[a * x + c * y, b * x + d * y]`로 옮깁니다. 글자의 자리는 이미 옮긴 것입니다.
     pub fn rasterize_some_glyphs(
         &self,
         layout: &TextLayoutSnapshot,
         device_scale_factor: f32,
+        turn: Option<[f32; 4]>,
         is_drawn: impl Fn((usize, usize)) -> bool,
     ) -> Result<TextGlyphRasterSnapshot, TextLayoutError> {
         self.check_snapshot(layout, device_scale_factor)?;
@@ -124,20 +126,37 @@ impl TextLayoutEngine {
                 }
                 let physical_x = glyph.x * device_scale_factor;
                 let physical_baseline_y = glyph.y * device_scale_factor;
-                let origin_x_px = pixel_anchor(physical_x, layout.paragraph)?;
-                // 가로는 픽셀 사이의 자리까지 살려 그리고, 기준선은 가장 가까운 픽셀에 맞춘다.
-                let baseline_y_px = snap_to_pixel(f64::from(physical_baseline_y)) as f32;
-                let baseline_y_px = pixel_anchor(baseline_y_px, layout.paragraph)?;
-                let offset = Vector::new(physical_x - physical_x.floor(), 0.0);
+                // 가로는 픽셀 사이의 자리까지 살려 그리고, 기준선은 가장 가까운 픽셀에 맞춘다. 글줄이
+                // 비스듬하면 두 축을 모두 살린다.
+                let place = |px: f32, is_baseline: bool| match is_baseline {
+                    true => snap_to_pixel(f64::from(px)) as f32,
+                    // Chrome은 돌린 글자를 1/4픽셀마다 한 번씩만 그린다.
+                    false if turn.is_some() => (px * 4.0 + 0.5).floor() / 4.0,
+                    false => px,
+                };
+                let [is_lying, is_standing] = match turn {
+                    Some([a, b, ..]) => [b == 0.0, a == 0.0],
+                    None => [true, false],
+                };
+                let at = [
+                    place(physical_x, is_standing),
+                    place(physical_baseline_y, is_lying),
+                ];
+                let origin_x_px = pixel_anchor(at[0], layout.paragraph)?;
+                let baseline_y_px = pixel_anchor(at[1], layout.paragraph)?;
+                // 글꼴의 세로축은 위로 갈수록 커진다.
+                let offset = Vector::new(at[0] - at[0].floor(), at[1].floor() - at[1]);
                 let mut renderer = Render::new(RASTER_SOURCES);
                 renderer.format(Format::Alpha).offset(offset);
                 renderer.embolden(synthetic_bold_px(run, pixel_size));
-                if let Some(angle) = run.synthesis_skew_degrees {
-                    renderer.transform(Some(Transform::skew(
-                        Angle::from_degrees(angle),
-                        Angle::ZERO,
-                    )));
-                }
+                let skew = run
+                    .synthesis_skew_degrees
+                    .map(|angle| Transform::skew(Angle::from_degrees(angle), Angle::ZERO));
+                let turn = turn.map(|[a, b, c, d]| Transform::new(a, -b, -c, d, 0.0, 0.0));
+                renderer.transform(match (skew, turn) {
+                    (Some(skew), Some(turn)) => Some(skew.then(&turn)),
+                    (skew, turn) => skew.or(turn),
+                });
                 let is_drawn = is_drawn((run_index, glyph_index));
                 let image = is_drawn.then(|| renderer.render(&mut scaler, glyph_id));
                 let bitmap = match image.flatten() {

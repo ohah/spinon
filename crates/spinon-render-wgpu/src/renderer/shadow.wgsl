@@ -8,10 +8,15 @@ struct Shadow {
     radii_x: vec4<f32>,
     radii_y: vec4<f32>,
     color: vec4<f32>,
-    // 표준 편차. 0이면 흐리지 않는다.
-    deviation: f32,
+    // 화면의 자리를 변환하기 전의 자리로 되돌리는 행렬과, 곱한 다음에 더할 거리
+    back: vec4<f32>,
+    base: vec2<f32>,
+    // 가로와 세로로 잰 표준 편차. 0이면 흐리지 않는다.
+    deviation: vec2<f32>,
     is_inset: f32,
-    padding: vec2<f32>,
+    padding_0: f32,
+    padding_1: f32,
+    padding_2: f32,
 };
 
 @group(0) @binding(0) var<uniform> shadow: Shadow;
@@ -72,10 +77,11 @@ fn outside_corner(point: vec2<f32>, radius: vec2<f32>) -> f32 {
 }
 
 fn blurred(position: vec2<f32>) -> f32 {
-    let edges = shadow.edges / shadow.deviation;
-    let radii_x = shadow.radii_x / shadow.deviation;
-    let radii_y = shadow.radii_y / shadow.deviation;
-    let at = position / shadow.deviation;
+    let edges = shadow.edges / shadow.deviation.xyxy;
+    let radii_x = shadow.radii_x / shadow.deviation.x;
+    let radii_y = shadow.radii_y / shadow.deviation.y;
+    let local = shadow.back.xy * position.x + shadow.back.zw * position.y + shadow.base;
+    let at = local / shadow.deviation;
     // 왼쪽, 위, 오른쪽, 아래 끝에서 안쪽으로 잰 거리
     let left = at.x - edges.x;
     let top = at.y - edges.y;
@@ -101,7 +107,7 @@ fn blurred(position: vec2<f32>) -> f32 {
 @fragment
 fn fs_shadow(input: ShadowVertexOutput) -> @location(0) vec4<f32> {
     var share = input.coverage;
-    if shadow.deviation > 0.0 {
+    if shadow.deviation.x > 0.0 {
         let inside = blurred(input.position.xy);
         share *= select(inside, 1.0 - inside, shadow.is_inset > 0.5);
     }

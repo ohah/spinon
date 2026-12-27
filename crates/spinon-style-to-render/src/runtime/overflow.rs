@@ -309,7 +309,7 @@ impl RootHtmlOverflowClips {
                         parent,
                         clip,
                         [frame.x, frame.y],
-                        transform.scale,
+                        transform.matrix,
                         transform.shift,
                     )?;
                     let item = if style.is_promoted {

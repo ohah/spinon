@@ -24,20 +24,39 @@ impl TextMap {
     /// 글자의 자리를 옮기고, 글자를 그릴 배율을 돌려줍니다.
     pub(super) fn apply(&self, layout: &mut TextLayoutSnapshot) -> f32 {
         let scale = self.scale * self.map.scale() as f32;
-        let place = |axis: usize, css: f32| {
-            let mut at = [0.0; 2];
-            at[axis] = f64::from(css) * f64::from(self.scale) + self.origin[axis];
-            let moved = self.map.point(at)[axis] - self.origin[axis];
-            (moved / f64::from(scale)) as f32
+        let place = |css: [f32; 2]| {
+            let px = css.map(|css| f64::from(css) * f64::from(self.scale));
+            self.point(px).map(|px| (px / f64::from(scale)) as f32)
         };
         for run in &mut layout.runs {
-            run.baseline = place(1, run.baseline);
+            let start = run.glyphs.first().map_or(0.0, |glyph| glyph.x);
+            [_, run.baseline] = place([start, run.baseline]);
             for glyph in &mut run.glyphs {
-                glyph.x = place(0, glyph.x);
-                glyph.y = place(1, glyph.y);
+                [glyph.x, glyph.y] = place([glyph.x, glyph.y]);
             }
         }
         scale
+    }
+
+    /// 돌리거나 기울였으면, 크기를 정한 글자의 윤곽선에 곱할 `[a, b, c, d]`입니다.
+    pub(super) fn glyph_turn(&self) -> Option<[f32; 4]> {
+        self.map.glyph_turn()
+    }
+
+    /// 화면에서 잰 거리를 변환하기 전의 방향으로 되돌립니다. 크기는 바꾸지 않습니다.
+    pub(super) fn untwisted(&self, [x, y]: [f64; 2]) -> [f64; 2] {
+        let back = self.map.turn().and_then(RuntimePixelMap::back);
+        back.map_or([x, y], |back| {
+            let [a, b, c, d, ..] = back.values();
+            [a * x + c * y, b * x + d * y]
+        })
+    }
+
+    /// 픽셀에 맞춘 사각형을 옮긴 자리를 담는 왼쪽, 위, 오른쪽, 아래 끝입니다.
+    pub(super) fn edges(&self, edges: [f64; 4]) -> [f64; 4] {
+        let at = [0, 1, 2, 3].map(|side| edges[side] + self.origin[side % 2]);
+        let moved = self.map.edges(at);
+        [0, 1, 2, 3].map(|side| moved[side] - self.origin[side % 2])
     }
 
     /// 글과 함께 그리는 선을 옮겨서 칠할 조각과, 조각이 픽셀을 덮은 비율입니다. 자리는 문단의 원점에서 잽니다.
@@ -55,15 +74,28 @@ impl TextMap {
             faded.unwrap_or(color)
         };
         // 투명한 선도 배경은 드러내므로 덮인 비율을 불투명한 색으로 구한다.
-        let mut edges = self.map.edges(edges);
-        for (side, cut) in [0, 2].into_iter().zip(cuts) {
-            // Chrome은 획을 피한 자리를 옮긴 다음에 픽셀에 맞춘다.
-            if let Some(cut) = cut {
-                let exact = f64::from(cut) * f64::from(self.scale) + across;
-                edges[side] = f64::from(snap_to_pixel(self.map.point([exact, 0.0])[0]));
+        let cuts = cuts.map(|cut| Some(f64::from(cut?) * f64::from(self.scale) + across));
+        let cuts = [0, 2].into_iter().zip(cuts);
+        let pieces = if self.map.is_upright() {
+            let mut edges = self.map.edges(edges);
+            for (side, cut) in cuts {
+                // Chrome은 획을 피한 자리를 옮긴 다음에 픽셀에 맞춘다.
+                if let Some(cut) = cut {
+                    edges[side] = f64::from(snap_to_pixel(self.map.point([cut, 0.0])[0]));
+                }
             }
-        }
-        let pieces = RuntimeScreenMask::default().fill(edges, with_alpha(1.0));
+            RuntimeScreenMask::default().fill(edges, with_alpha(1.0))
+        } else {
+            let mut edges = edges;
+            for (side, cut) in cuts {
+                let exact = |cut: f64| match self.map.keeps_axes() {
+                    true => self.map.snapped_column([cut, edges[1]]),
+                    false => cut,
+                };
+                edges[side] = cut.map_or(edges[side], exact);
+            }
+            self.map.pieces(edges, with_alpha(1.0))
+        };
         let pieces = self.relative(pieces).into_iter();
         let pieces = pieces.map(|(area, solid)| {
             let covered = solid.alpha();

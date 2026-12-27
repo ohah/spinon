@@ -618,9 +618,10 @@ pub(super) fn attach(
         if raster_scale == 0.0 {
             continue;
         }
+        let turn = map.as_ref().and_then(TextMap::glyph_turn);
         let raster = input
             .engine
-            .rasterize_some_glyphs(&raster_input, raster_scale, |place| {
+            .rasterize_some_glyphs(&raster_input, raster_scale, turn, |place| {
                 !hidden_glyphs.contains(&place)
             })
             .map_err(|error| {

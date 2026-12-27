@@ -1,0 +1,15 @@
+{
+  "command": [
+    "shell",
+    "input",
+    "swipe",
+    "294",
+    "511",
+    "609",
+    "511",
+    "1800"
+  ],
+  "captureSha256": "86a76c37537330384ff7330e9242ff88ec4fbfa94d1075704968e4bf6dbbaf62",
+  "installedSha256": "487054490c10cce70a89f66837174ca22bf5123dac8cf2dcc428418b72949a2e",
+  "draw": "SPINON_C0410_DRAW generation=2 status=0 presented boxes=8 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=2 viewport_css_px=411.42856x841.52374 surface_texture=1080x2209 root_css_px=411.42856x1242 page_scroll_px=0,0 page_scroll_limit_px=0,1051 scroll_boxes_px=0,195/0,598 runtime_image_count=0 image_draw_count=0 runtime_text_count=1 glyph_batch_draw_count=1"
+}

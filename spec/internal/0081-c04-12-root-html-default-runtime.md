@@ -249,9 +249,28 @@ walk(step);</code></pre>
 - 변환한 상자는 [층](#옮긴-상자와-겹치는-순서)을 가두고, 안에 있는 `absolute`와 `fixed` 상자의 기준이 된다. `will-change`에 변환이나 `filter`, `contain`의 이름을 적어도 같다. `opacity`나 `position`처럼 층만 가두는 이름은 기준을 만들지 않는다.
 - 글과 이미지, 테두리와 그림자는 바뀐 크기로 다시 그린다. 옮긴 거리가 정수 픽셀이 아니면 상자의 가장자리가 흐려진다. 스크롤 상자를 옮기면 그 안의 내용은 가장 가까운 픽셀에 맞춘다.
 - 줄 안의 요소에는 적용하지 않는다. `inline-block`과 이미지에는 적용한다.
-- 돌리기와 기울이기, 뒤집기, 가로와 세로를 다르게 키우기, 원근은 `unsupported_computed_value`로 요소와 속성을 알려 준다. `rotate(0deg)`나 `scaleX(1)`처럼 결과가 그대로인 값은 받는다. 변환한 상자 안에서 글 사이의 요소에 놓은 그러데이션도 거부한다.
+- 변환한 상자 안에서 글 사이의 요소에 놓은 그러데이션은 요소와 속성을 밝혀 거부한다.
 
 [옮기고 키운 문서 299가지와 스크롤한 문서 79가지의 픽셀과 입력](evidence/root-html-transform/README.md)을 Chrome과 비교했다.
+
+### 돌리고 기울이고 뒤집은 상자
+
+`rotate`로 화살표를 돌리고 `skewX`로 줄무늬를 기울인다. `scaleX(-1)`은 상자와 그 안에 그린 것을 함께 좌우로 뒤집는다.
+
+```html
+<div style="width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)"></div>
+<div style="width:12px;height:16px;background:#2f855a;transform:skewX(-28deg)"></div>
+<article style="transform-origin:50% 50%;transform:scaleX(-1)">거울</article>
+```
+
+- `translate`, `rotate`, `scale` 속성과 `transform` 목록을 이 순서로 합성한다. `matrix()`와 원근이 없는 3차원 함수는 한 요소 안에서 합성한 뒤 화면에 투영한다. 원점의 세 번째 값은 깊이다. 자식은 부모의 평면 위에 그린다.
+- `RuntimePixelMap`은 기기의 픽셀에 맞춘 상자의 점을 화면으로 옮긴다. 배치와 쌓임 순서는 [옮기고 키운 상자](#옮기고-키운-상자)와 같다. 스크롤 범위에는 변환한 네 꼭짓점을 담는 사각형을 반영한다. 입력은 화면의 픽셀을 되돌려 보이는 부분에서 찾는다. 넓이가 0이 된 상자는 자리를 차지하지만 그리지 않고 입력도 받지 않는다.
+- 테두리, 그림자, 둥근 모서리로 자르는 영역, 이미지와 글도 함께 변환한다. 변환된 영역 안에서 불투명한 자손이 배경 전체를 가리면 가장자리에 부모의 색이 비치지 않도록 해당 배경을 생략한다. 네 단계 아래까지만 확인한다.
+- 앱이 주는 거리와 `scroll_state_on_screen`이 돌려주는 위치와 양 끝은 화면의 기기 픽셀이다. `drag`는 이동 방향과 거리를 상자의 축과 배율에 맞추고, 상자의 정수 픽셀 위치와 다음 이동에 쓸 나머지를 장면에 보관한다. 양 끝을 넘긴 거리는 버린다. `scroll_state`와 `set_scroll_px`는 상자 안의 좌표를 쓴다. 새 장면으로 이어받을 때는 같은 요소의 정수 위치만 새 범위에 맞춰 옮긴다.
+- Android와 iOS는 관성 이동의 양 끝을 축마다 따로 받는다. 직각이 아닌 변환에서는 가장 가까운 직각으로 끌 방향을 정하고 각 축의 길이로 거리를 환산한다. 비스듬히 움직이는 손가락과 내용이 정확히 겹친다는 보장은 없다.
+- `perspective` 속성과 함수, 원근이 있는 `matrix3d()`, `transform-style:preserve-3d`는 `unsupported_computed_value`로 요소와 속성을 알려 준다.
+
+[Chrome 159 비교와 두 앱의 실행 기록](evidence/root-html-turned/README.md)에는 기울인 글과 도형의 가장자리 차이, 화면과 목록 안에서 각각 잰 이동 거리가 있다.
 
 ### 방향이 섞인 글
 

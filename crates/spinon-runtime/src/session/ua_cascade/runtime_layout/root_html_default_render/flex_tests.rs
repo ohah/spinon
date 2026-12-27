@@ -510,3 +510,5 @@ fn preserved_spaces_widen_anonymous_text_but_do_not_make_items() {
 }
 #[path = "flex_tests/transforms.rs"]
 mod transforms;
+#[path = "flex_tests/turned.rs"]
+mod turned;

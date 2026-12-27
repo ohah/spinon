@@ -1,8 +1,8 @@
 use spinon_render::{
-    CssAxisClip, CssClip, CssRect, RuntimeBackgroundPaint, RuntimeMaskedRect, RuntimePaintCommand,
-    RuntimePixelRect, RuntimeRenderBox, RuntimeRenderSnapshot, RuntimeRoundedClip,
-    RuntimeRoundedMask, RuntimeScrollPlace, RuntimeSrgbColor, RuntimeTextStep, rounded_pixel_rects,
-    snap_edges, snap_to_pixel,
+    CssAxisClip, CssClip, CssRect, RuntimeBackgroundPaint, RuntimeBorderStyle, RuntimeMaskedRect,
+    RuntimePaintCommand, RuntimePixelRect, RuntimeRenderBox, RuntimeRenderSnapshot,
+    RuntimeRoundedClip, RuntimeRoundedMask, RuntimeScrollPlace, RuntimeSrgbColor, RuntimeTextStep,
+    rounded_pixel_rects, snap_edges, snap_to_pixel,
 };
 
 /// 장면을 그리는 순서대로 섞은 화면이다. 채널은 0~255이고 크기의 단위는 픽셀이다.
@@ -209,6 +209,38 @@ impl Raster {
             for rect in under.iter().chain(&over).filter(|_| !is_plain) {
                 self.mark_partial(rect);
             }
+            // 돌리거나 기울인 상자에서는 점선과 단추, 색이 다른 변, 둥글게 자른 곳의 섞인 픽셀이 Chrome과 조금 다르다.
+            let map = scene.box_place(item.node_id()).map();
+            let is_turned = map.is_some_and(|map| !map.is_upright());
+            let is_dashed = matches!(
+                border.top().style(),
+                RuntimeBorderStyle::Dashed | RuntimeBorderStyle::Dotted
+            );
+            let is_odd = !is_plain
+                || is_dashed
+                || item.native_button().is_some()
+                || item.rounded_clip().is_some();
+            if is_turned && is_dashed {
+                for rect in over.iter().filter(|rect| rect.color.alpha() < 0.97) {
+                    self.mark_around(rect.edges);
+                }
+            }
+            if is_turned && is_odd {
+                let single = |rect: &&RuntimePixelRect| {
+                    let [left, top, right, bottom] = rect.edges;
+                    right - left == 1 && bottom - top == 1
+                };
+                for rect in under.iter().chain(&over).filter(single) {
+                    self.mark_around(rect.edges);
+                }
+            }
+            if is_turned {
+                let shadows = scene.shadow_paints(&item, outer, screen, self.scales(), true);
+                let pieces = shadows.iter().flat_map(|shadow| &shadow.rects);
+                for piece in pieces.filter(|piece| piece.coverage < 0.97) {
+                    self.mark_around(piece.edges);
+                }
+            }
             self.draw_shadows_in(scene, &item, outer, screen, false);
             for RuntimePixelRect { edges, color } in under {
                 self.fill(edges, color, 1.);
@@ -371,6 +403,11 @@ impl Raster {
                     let exact = [x, y, x + rect.width(), y + rect.height()];
                     let edges = self.snap_edges(exact);
                     self.fill_inside(edges, item.color(), clip, &mask);
+                    // 돌린 밑줄은 획을 피한 자리의 끝이 Chrome과 조금 다르다.
+                    let is_turned = place.map().is_some_and(|map| !map.is_upright());
+                    if is_turned && edges[2] - edges[0] == 1 && edges[3] - edges[1] == 1 {
+                        self.mark_around(edges);
+                    }
                     // 밑줄의 양 끝은 글자의 자리를 따르므로 픽셀을 다 덮지 않는다.
                     for end in [exact[0], exact[2]].map(|end| f64::from(end) * self.scale) {
                         if (end - end.round()).abs() < 0.01 {
@@ -421,6 +458,15 @@ impl Raster {
             return;
         }
         for (x, y) in (top..bottom).flat_map(|y| (left..right).map(move |x| (x, y))) {
+            if let Some(index) = self.index([x, y]) {
+                self.glyph_edges[index] = true;
+            }
+        }
+    }
+
+    /// 사각형과 그 둘레의 픽셀을 적어 둔다.
+    fn mark_around(&mut self, [left, top, right, bottom]: [i32; 4]) {
+        for (x, y) in (top - 1..=bottom).flat_map(|y| (left - 1..=right).map(move |x| (x, y))) {
             if let Some(index) = self.index([x, y]) {
                 self.glyph_edges[index] = true;
             }
@@ -482,8 +528,11 @@ impl Raster {
             let edges = [x, y, x + content.width(), y + content.height()];
             let edges = self.snap_edges(edges);
             let insets = image.content_insets_css_px();
-            if let Some((_, pieces)) = scene.mapped_image(item, edges, insets, self.scales()) {
+            if let Some((map, pieces)) = scene.mapped_image(item, edges, insets, self.scales()) {
                 for piece in pieces {
+                    if !map.is_upright() && piece.coverage < 0.97 {
+                        self.mark_around(piece.edges);
+                    }
                     self.fill(piece.edges, color(first), f64::from(piece.coverage));
                     if !item.corner_radii().is_zero() {
                         let color = RuntimeSrgbColor::new(0., 0., 0., piece.coverage).unwrap();

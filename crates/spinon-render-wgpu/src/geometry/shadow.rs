@@ -20,10 +20,14 @@ pub(crate) struct ShadowUniform {
     radii_x: [f32; 4],
     radii_y: [f32; 4],
     color: [f32; 4],
-    /// 표준 편차. 0이면 흐리지 않는다.
-    deviation: f32,
+    /// 화면의 자리를 변환하기 전의 자리로 되돌리는 행렬
+    back: [f32; 4],
+    /// 행렬을 곱한 다음에 더할 거리
+    base: [f32; 2],
+    /// 가로와 세로로 잰 표준 편차. 0이면 흐리지 않는다.
+    deviation: [f32; 2],
     is_inset: f32,
-    padding: [f32; 2],
+    padding: [f32; 3],
 }
 
 pub(crate) struct ShadowGeometry {
@@ -124,14 +128,17 @@ impl ShadowGeometry {
             ColorEncoding::Srgb => |channel| channel,
         };
         let color = paint.color;
-        let (edges, radii, deviation, is_inset) = paint
-            .blur
-            .map_or(([0.0; 4], [[0.0; 2]; 4], 0.0, false), |blur| {
-                (blur.edges, blur.radii, blur.deviation, blur.is_inset)
-            });
+        let blur = paint.blur;
+        let radii = blur.map_or([[0.0; 2]; 4], |blur| blur.radii);
+        // 셰이더는 화면의 픽셀에서 흐림을 구한다. 변환한 상자의 조각은 이미 화면의 픽셀에 놓여 있다.
+        let edges = blur.map_or([0.0; 4], |blur| match blur.back {
+            Some(_) => blur.edges.map(|edge| edge as f32),
+            None => mapping.to_screen(blur.edges),
+        });
+        let back = blur.and_then(|blur| blur.back).unwrap_or_default();
+        let [a, b, c, d, x, y] = back.values().map(|value| value as f32);
         self.uniforms.push(ShadowUniform {
-            // 셰이더는 화면의 픽셀에서 흐림을 구한다.
-            edges: mapping.to_screen(edges),
+            edges,
             radii_x: radii.map(|radius| radius[0] as f32),
             radii_y: radii.map(|radius| radius[1] as f32),
             color: [
@@ -140,9 +147,11 @@ impl ShadowGeometry {
                 encode(color.blue()),
                 color.alpha(),
             ],
-            deviation: deviation as f32,
-            is_inset: f32::from(u8::from(is_inset)),
-            padding: [0.0; 2],
+            back: [a, b, c, d],
+            base: [x, y],
+            deviation: blur.map_or([0.0; 2], |blur| blur.deviation.map(|px| px as f32)),
+            is_inset: f32::from(u8::from(blur.is_some_and(|blur| blur.is_inset))),
+            padding: [0.0; 3],
         });
         Ok(())
     }

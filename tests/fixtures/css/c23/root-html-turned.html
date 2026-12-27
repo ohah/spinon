@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    body { width:360px; margin:0; color:#142a46; background-color:#edf2f7; font-family:sans-serif; font-size:16px; line-height:24px; }
+    p, h1 { margin:0; }
+    header { position:relative; margin:22px 20px 14px; }
+    h1 { font-size:22px; line-height:32px; }
+    /* 비스듬히 찍은 도장 */
+    .stamp { position:absolute; left:236px; top:0; padding:2px 10px; border:2px solid #c9507a; border-radius:6px; color:#c9507a; font-weight:700; transform:rotate(-9deg); }
+    .stamp.other { transform:rotate(12deg) scale(1.1); }
+    article { position:relative; margin:0 16px 10px; padding:12px 14px; border-radius:12px; background-color:#ffffff; }
+    .row { display:flex; justify-content:space-between; }
+    /* 테두리 두 변으로 만든 화살표 */
+    .arrow { width:8px; height:8px; margin:5px 6px 0 0; border:solid #5d6b7c; border-width:0 2px 2px 0; transform:rotate(45deg); }
+    .open .arrow { margin-top:10px; transform:rotate(225deg); }
+    .answer { display:none; color:#4a5a6e; }
+    .open .answer { display:block; }
+    /* 뾰족한 꼬리가 달린 말풍선. 꼬리는 네모를 돌린 것이다 */
+    .tip { position:relative; width:190px; margin:0 0 24px 30px; padding:10px 14px; border-radius:10px; color:#ffffff; background-color:#244878; }
+    .tail { position:absolute; left:24px; bottom:-7px; width:14px; height:14px; background-color:#244878; transform:rotate(45deg); }
+    .tip.end .tail { left:152px; }
+    .pair { display:flex; gap:12px; margin:0 16px 14px; }
+    .view { flex:1; position:relative; overflow:hidden; height:86px; border-radius:12px; background:linear-gradient(120deg, #bee3f8, #f6e2a8); }
+    /* 거울처럼 뒤집은 그림 */
+    .view.flip { transform:scaleX(-1); }
+    .view.fall { transform:scaleY(-1); }
+    .sun, .hill, .play { position:absolute; }
+    .sun { left:18px; top:14px; width:26px; height:26px; border-radius:13px; background-color:#f6ad55; }
+    .hill { left:70px; right:-16px; bottom:-14px; height:54px; border-radius:8px; background-color:#68a17b; transform:rotate(-24deg); }
+    .play { left:62px; top:30px; width:0; height:0; border:13px solid transparent; border-left:20px solid #142a46; }
+    .play.down { transform:rotate(90deg); }
+    /* 기울인 줄무늬를 넣은 막대 */
+    .bar { overflow:hidden; display:flex; gap:9px; height:16px; margin:0 16px 16px; padding-left:6px; border-radius:8px; background-color:#cbd5e0; }
+    .stripe { flex:none; width:13px; height:16px; background-color:#2f855a; transform:skewX(-28deg); }
+    .back .stripe { background-color:#c9507a; transform:skewX(28deg); }
+    /* 옆으로 세운 이름표 */
+    .menu { padding-left:52px; box-shadow:0 3px 8px #0003; }
+    .side { position:absolute; left:0; top:0; width:72px; height:28px; border-radius:12px 12px 0 0; color:#ffffff; background-color:#c9507a; font-size:13px; line-height:28px; text-align:center; transform-origin:0 0; transform:translateY(72px) rotate(-90deg); }
+    main { padding:8px 16px; text-align:center; }
+  </style>
+  <title>Spinon</title>
+</head>
+<body>
+  <header><h1>자주 묻는 질문</h1><p class="stamp" id="stamp">새 소식</p></header>
+  <article class="open" id="first"><div class="row"><p>언제 받을 수 있나요?</p><div class="arrow"></div></div><p class="answer">오늘 볶아 내일 보내 드려요.</p></article>
+  <article id="second"><div class="row"><p>곱게 갈아 주나요?</p><div class="arrow"></div></div><p class="answer">받을 때 굵기를 고를 수 있어요.</p></article>
+  <div class="tip" id="tip">눌러서 답을 펼쳐요<div class="tail"></div></div>
+  <div class="pair"><div class="view"><p class="sun"></p><p class="hill"></p><p class="play" id="play"></p></div><div class="view flip" id="mirror"><p class="sun"></p><p class="hill"></p></div></div>
+  <div class="bar" id="bar"><div class="stripe"></div><div class="stripe"></div><div class="stripe"></div><div class="stripe"></div><div class="stripe"></div><div class="stripe"></div></div>
+  <article class="menu"><p class="side">여름 한정</p><p>콜드브루 자몽</p><p>6월부터 9월까지</p></article>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

@@ -145,7 +145,7 @@ impl PresentationScenes {
         let snapshot = &scene.as_ref()?.snapshot;
         let [x, y] = css_point(snapshot, point);
         let target = snapshot.scroll_target_at(x, y, delta);
-        let state = snapshot.scroll_state(target).unwrap_or_default();
+        let state = snapshot.scroll_state_on_screen(target).unwrap_or_default();
         Some(SpinonScroll::new(target, state))
     }
 
@@ -167,10 +167,10 @@ impl PresentationScenes {
         let snapshot = &mut scene.as_mut()?.snapshot;
         let mut target =
             NodeId::new(target).map_or(RuntimeScrollTarget::Page, RuntimeScrollTarget::Box);
-        let state = match snapshot.scroll_state(target) {
+        let state = match snapshot.scroll_state_on_screen(target) {
             // 자리만 읽을 때는 장면을 복사하지 않는다.
             Some(state) if state.moved(delta) == state.at => state,
-            Some(_) => Arc::make_mut(snapshot).scroll_by(target, delta)?,
+            Some(_) => Arc::make_mut(snapshot).drag(target, delta)?,
             None => {
                 target = RuntimeScrollTarget::Page;
                 snapshot.scroll_state(target).unwrap_or_default()

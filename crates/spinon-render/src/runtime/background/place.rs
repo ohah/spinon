@@ -1,6 +1,6 @@
 use spinon_core::NodeId;
 
-use super::super::rounded::rounded_background_rects;
+use super::super::rounded::{Rounded, rounded_background_rects};
 use super::super::{
     CssRect, RuntimeBorder, RuntimeCornerRadii, RuntimeInk, RuntimeMaskedRect, RuntimePixelMap,
     RuntimeRoundedMask, RuntimeScreenMask, RuntimeSrgbColor, snap_edges,
@@ -53,6 +53,10 @@ impl RuntimeBackgroundPlace<'_> {
             let Some(fill) = self.fill(layer, page, scale) else {
                 continue;
             };
+            if !map.is_upright() {
+                paints.extend(self.turned_paint(layer, fill, map, mask, scale));
+                continue;
+            }
             let (fill, area) = fill.mapped(map);
             let rects = match self.radii.is_zero() {
                 true => {
@@ -83,6 +87,31 @@ impl RuntimeBackgroundPlace<'_> {
             }
         }
         paints
+    }
+
+    /// 돌리거나 기울인 자리에 놓은 층 하나입니다.
+    fn turned_paint(
+        &self,
+        layer: &RuntimeBackgroundLayer,
+        fill: RuntimeBackgroundFill,
+        map: RuntimePixelMap,
+        mask: &RuntimeScreenMask,
+        scale: [f64; 2],
+    ) -> Option<RuntimeBackgroundPaint> {
+        let outer = outer_px(self.part, scale);
+        let shape = Rounded::of(outer, self.radii.scaled(scale));
+        // 각진 상자에서는 불투명한 실선 테두리에 가린 자리에 칠하지 않는다.
+        let shape = shape.inset(match self.radii.is_zero() {
+            true => self.hidden_insets(outer, scale),
+            false => layer.clip_insets(scale),
+        });
+        let [left, top, right, bottom] = fill.area;
+        let mut mask = mask.clone();
+        let area = Rounded::new([left, top], [right, bottom], Default::default());
+        mask.keep_shape(area, map);
+        let rects = mask.turned_pieces(map, shape, None);
+        let fills = vec![fill.turned(map)?];
+        (!rects.is_empty()).then_some(RuntimeBackgroundPaint { rects, fills })
     }
 
     /// 층을 놓을 자리와 색입니다.

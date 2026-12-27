@@ -118,9 +118,9 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         ("text-orientation: upright", "text-orientation", "upright"),
         ("zoom: 2", "zoom", "2"),
         (
-            "--turn: 4deg; transform: rotate(var(--turn))",
+            "--depth: 80px; transform: perspective(var(--depth))",
             "transform",
-            "rotate(4deg)",
+            "perspective(80px)",
         ),
         (
             "--card: url(a.png); background: var(--card)",
@@ -135,6 +135,43 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
                 assert_eq!(actual_value, value, "{css}");
             }
         }
+    }
+}
+
+/// CSS 변수를 풀어 얻은 회전은 상자의 가운데를 고정하고 두 축을 함께 돌린다.
+#[test]
+fn custom_property_turns_both_axes_around_the_box_center() {
+    let css = "--turn: 4deg; transform: rotate(var(--turn))";
+    let sheet = StylesheetSource {
+        id: "turn".to_owned(),
+        base_url: "https://spinon.invalid/index.html".to_owned(),
+        origin: CssOrigin::Author,
+        css: format!("div {{ {css} }}"),
+    };
+    for (inline, sheets) in [("", vec![sheet]), (css, Vec::new())] {
+        let (view, node) = view_for_inline_style(inline);
+        let styles = compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+            &view,
+            &sheets,
+            CssViewport::C04_FIXTURE,
+            Default::default(),
+        )
+        .unwrap();
+        let map = styles
+            .elements
+            .iter()
+            .find(|element| element.node_id == node)
+            .and_then(|element| element.transform.as_ref())
+            .and_then(|transform| transform.resolve_css_px([40., 20.]))
+            .unwrap();
+        let (sin, cos) = 4.0_f64.to_radians().sin_cos();
+        for (actual, expected) in map.matrix.into_iter().zip([cos, sin, -sin, cos]) {
+            assert!((actual - expected).abs() < 1e-6, "{map:?}");
+        }
+        let [a, b, c, d] = map.matrix;
+        let [x, y] = map.shift;
+        assert!((20. * a + 10. * c + x - 20.).abs() < 1e-6, "{map:?}");
+        assert!((20. * b + 10. * d + y - 10.).abs() < 1e-6, "{map:?}");
     }
 }
 

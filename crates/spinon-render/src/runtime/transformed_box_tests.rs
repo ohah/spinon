@@ -132,7 +132,7 @@ fn only_translated_boxes_hand_down_their_fraction() {
             None,
             CssClip::unconstrained(),
             [10.3, 0.0],
-            scale,
+            [scale, 0.0, 0.0, scale],
             [4.0, 0.0],
         );
         let moved = moved.unwrap();
@@ -149,18 +149,17 @@ fn only_translated_boxes_hand_down_their_fraction() {
     assert_eq!(place(1.0, false), 18.0);
     assert_eq!(place(1.0, true), 17.0);
     assert!((place(2.0, false) - 20.0).abs() < 1e-9);
+    let endless = [f64::INFINITY, 0.0, 0.0, 1.0];
     assert!(
-        RuntimeTransformedBox::new(None, CssClip::unconstrained(), [0.0; 2], -1.0, [0.0; 2])
+        RuntimeTransformedBox::new(None, CssClip::unconstrained(), [0.0; 2], endless, [0.0; 2])
             .is_err()
     );
 }
 
 #[test]
 fn points_go_back_to_where_they_came_from() {
-    let map = RuntimePixelMap::moved([3.25, -4.5]).after(RuntimePixelMap {
-        scale: 1.5,
-        shift: [2.0, 1.0],
-    });
+    let map = RuntimePixelMap::moved([3.25, -4.5])
+        .after(RuntimePixelMap::new([1.5, 0.0, 0.0, 1.5], [2.0, 1.0]));
     let back = map.inverse_point(map.point([7.0, 9.0])).unwrap();
     assert!((back[0] - 7.0).abs() < 1e-9 && (back[1] - 9.0).abs() < 1e-9);
     assert_eq!(map.whole_shift(), None);
@@ -170,10 +169,7 @@ fn points_go_back_to_where_they_came_from() {
     );
     let snapped = map.snapped_at([1.0, 1.0]).point([1.0, 1.0]);
     assert_eq!(snapped, [7.0, -2.0]);
-    let flat = RuntimePixelMap {
-        scale: 0.0,
-        shift: [5.0; 2],
-    };
+    let flat = RuntimePixelMap::new([0.0; 4], [5.0; 2]);
     assert_eq!(flat.inverse_point([5.0; 2]), None);
 }
 

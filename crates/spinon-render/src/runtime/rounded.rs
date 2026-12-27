@@ -4,7 +4,7 @@ use super::border::{SAMPLES, Side, Stripe};
 use super::dashes::{Dashes, Track};
 use super::{
     CssRect, RuntimeBorder, RuntimeBorderStyle, RuntimePixelMap, RuntimePixelRect,
-    RuntimeRenderError, RuntimeSrgbColor, snap_edges,
+    RuntimeRenderError, RuntimeSrgbColor, snap_edges, turned::Turned,
 };
 
 /// 한 줄을 나누는 가로선의 수. 곡선이 덮는 넓이를 이 선들의 평균으로 구합니다.
@@ -47,12 +47,12 @@ impl RuntimeCornerRadii {
         self
     }
 
-    /// 기기의 픽셀로 잰 자리 `at`에서 시작하는 1픽셀 영역이 둥근 상자와 겹치는지 확인합니다.
+    /// 기기의 픽셀로 잰 영역이 둥근 상자와 겹치는지 확인합니다. `area`는 왼쪽 위와 오른쪽 아래의 자리입니다.
     /// Chrome처럼 상자를 픽셀에 맞춘 뒤 판정합니다.
-    pub(super) fn intersects(self, rect: CssRect, at: [f64; 2], scale: f64) -> bool {
+    pub(super) fn intersects(self, rect: CssRect, area: [[f64; 2]; 2], scale: f64) -> bool {
         let edges = snap_edges(rect.edges_px([scale; 2]));
         let [left, top, right, bottom] = edges.map(f64::from);
-        Rounded::new([left, top], [right, bottom], self.scaled([scale; 2])).touches(at)
+        Rounded::new([left, top], [right, bottom], self.scaled([scale; 2])).touches(area)
     }
 
     pub(super) fn scaled(self, scale: [f64; 2]) -> [[f64; 2]; 4] {
@@ -92,6 +92,12 @@ impl Rounded {
             };
         }
         Self { from, to, radii }
+    }
+
+    /// 픽셀에 맞춘 상자입니다.
+    pub(super) fn of(edges: [i32; 4], radii: [[f64; 2]; 4]) -> Self {
+        let [left, top, right, bottom] = edges.map(f64::from);
+        Self::new([left, top], [right, bottom], radii)
     }
 
     /// 위, 오른쪽, 아래, 왼쪽에서 `insets`만큼 줄인 안쪽 상자입니다. 반지름도 그만큼 줄어듭니다. 줄어든
@@ -219,10 +225,10 @@ impl Rounded {
             && outward[0] * outward[0] + outward[1] * outward[1] > 1.0
     }
 
-    /// 자리에서 시작하는 1픽셀 영역이 겹치는지 확인합니다. Blink처럼 맞닿기만 해도 겹친 것으로 봅니다.
-    fn touches(self, [x, y]: [f64; 2]) -> bool {
-        let overlaps = |axis: usize, at: f64| at <= self.to[axis] && at + 1.0 >= self.from[axis];
-        if !overlaps(0, x) || !overlaps(1, y) {
+    /// 왼쪽 위가 `near`이고 오른쪽 아래가 `far`인 영역이 겹치는지 확인합니다. Blink처럼 맞닿기만 해도 겹친 것으로 봅니다.
+    pub(super) fn touches(self, [near, far]: [[f64; 2]; 2]) -> bool {
+        let overlaps = |axis: usize| near[axis] <= self.to[axis] && far[axis] >= self.from[axis];
+        if !overlaps(0) || !overlaps(1) {
             return false;
         }
         let signs = [[1.0, 1.0], [-1.0, 1.0], [-1.0, -1.0], [1.0, -1.0]];
@@ -231,10 +237,9 @@ impl Rounded {
                 return true;
             }
             // 모서리에서 상자 안쪽으로 잰 거리로 바꾸면 네 모서리의 계산이 같다.
-            let near = [x, y];
             let deepest = [0, 1].map(|axis| {
                 if sign[axis] > 0.0 {
-                    near[axis] + 1.0 - self.from[axis]
+                    far[axis] - self.from[axis]
                 } else {
                     self.to[axis] - near[axis]
                 }
@@ -844,9 +849,9 @@ impl RuntimeRoundedClip {
         self.scroll_box
     }
 
-    /// 픽셀에 맞춘 테두리 상자를 옮긴 다음 안쪽으로 들어간 모양입니다.
-    pub(super) fn shape(self, map: RuntimePixelMap, scale: [f64; 2]) -> Rounded {
-        let outer = map.rounded(
+    /// 픽셀에 맞춘 테두리 상자에서 안쪽으로 들어간 모양입니다.
+    pub(super) fn shape(self, scale: [f64; 2]) -> Rounded {
+        let outer = Rounded::of(
             snap_edges(self.frame.edges_px(scale)),
             self.radii.scaled(scale),
         );
@@ -861,7 +866,7 @@ impl RuntimeRoundedClip {
                 value
             }
         };
-        outer.inset([0, 1, 2, 3].map(|index| pixels(index) * map.scale()))
+        outer.inset([0, 1, 2, 3].map(pixels))
     }
 
     pub const fn parent(self) -> Option<u32> {
@@ -873,6 +878,8 @@ impl RuntimeRoundedClip {
 #[derive(Clone, Debug, Default)]
 pub struct RuntimeRoundedMask {
     shapes: Vec<Rounded>,
+    /// 돌리거나 기울인 영역. 변환이 같은 것끼리 모은다.
+    turned: Vec<Turned>,
     /// 영역에서 빼는 상자
     hole: Option<Rounded>,
 }
@@ -888,7 +895,7 @@ pub struct RuntimeMaskedRect {
 
 impl RuntimeRoundedMask {
     pub fn is_empty(&self) -> bool {
-        self.shapes.is_empty() && self.hole.is_none()
+        self.shapes.is_empty() && self.turned.is_empty() && self.hole.is_none()
     }
 
     /// 상자 안쪽만 남깁니다.
@@ -896,11 +903,29 @@ impl RuntimeRoundedMask {
         self.shapes.push(shape);
     }
 
+    /// 상자를 `map`으로 돌리거나 기울인 안쪽만 남깁니다.
+    pub(super) fn keep_turned(&mut self, shape: Rounded, map: RuntimePixelMap) {
+        let own = self.turned.iter().position(|turned| turned.has_map(map));
+        let own = own.map(|index| self.turned.swap_remove(index));
+        let own = own.unwrap_or_else(|| Turned::new(map));
+        self.turned.push(own.keep(shape));
+    }
+
+    /// 변환이 `map`인 영역과 나머지 영역으로 나눕니다.
+    pub(super) fn without_turned(mut self, map: RuntimePixelMap) -> (Option<Turned>, Self) {
+        let own = self.turned.iter().position(|turned| turned.has_map(map));
+        (own.map(|index| self.turned.swap_remove(index)), self)
+    }
+
     pub(super) fn moved(mut self, by: [f64; 2]) -> Self {
         for shape in self.shapes.iter_mut().chain(&mut self.hole) {
             *shape = shape.moved(by);
         }
-        self
+        let turned = self.turned.into_iter().map(|turned| turned.moved(by));
+        Self {
+            turned: turned.collect(),
+            ..self
+        }
     }
 
     /// 상자 안쪽을 뺍니다. 상자 하나만 뺄 수 있습니다.
@@ -913,8 +938,7 @@ impl RuntimeRoundedMask {
     /// Chrome처럼 테두리 상자를 픽셀에 맞춘 뒤 안쪽으로 들어갑니다. 안쪽 여백이 정수 개의 픽셀이
     /// 아니면 영역의 끝이 픽셀 사이에 놓입니다.
     pub fn push(&mut self, clip: RuntimeRoundedClip, scale: [f64; 2], shift: [i32; 2]) {
-        let map = RuntimePixelMap::moved(shift.map(f64::from));
-        self.keep(clip.shape(map, scale));
+        self.keep(clip.shape(scale).moved(shift.map(f64::from)));
     }
 
     /// 테두리 상자에서 `insets`만큼 들어간 둥근 상자로 한 번 더 자릅니다. `insets`의 단위는 기기의
@@ -962,11 +986,28 @@ impl RuntimeRoundedMask {
 
     /// 자리 `at`에서 시작하는 1픽셀 영역이 모든 영역과 겹치는지 확인합니다.
     pub(super) fn touches(&self, at: [f64; 2]) -> bool {
-        self.shapes.iter().all(|shape| shape.touches(at))
+        let area = [at, at.map(|edge| edge + 1.0)];
+        self.shapes.iter().all(|shape| shape.touches(area))
+            && self.turned.iter().all(|turned| turned.touches(area))
     }
 
     /// 픽셀에 맞춘 사각형을 영역 안에 있는 조각으로 나눕니다. 곡선에서 떨어진 부분은 나누지 않습니다.
-    pub fn split(&self, [left, top, right, bottom]: [i32; 4]) -> Vec<RuntimeMaskedRect> {
+    pub fn split(&self, edges: [i32; 4]) -> Vec<RuntimeMaskedRect> {
+        let mut pieces = match self.shapes.is_empty() && self.hole.is_none() {
+            true => vec![RuntimeMaskedRect {
+                edges,
+                coverage: 1.0,
+            }],
+            false => self.split_upright(edges),
+        };
+        for turned in &self.turned {
+            let parts = pieces.into_iter().flat_map(|piece| turned.split(piece));
+            pieces = parts.collect();
+        }
+        pieces
+    }
+
+    fn split_upright(&self, [left, top, right, bottom]: [i32; 4]) -> Vec<RuntimeMaskedRect> {
         let mut rects = Vec::new();
         let within = |low: f64, value: i32, high: f64| {
             let (low, high) = (low.floor(), high.ceil().max(low.floor()));

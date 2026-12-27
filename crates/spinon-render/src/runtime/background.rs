@@ -111,6 +111,8 @@ pub struct RuntimeBackgroundFill {
     pub gradient: RuntimePlacedGradient,
     /// 층을 오려 낼 글. 없으면 모두 칠한다.
     pub ink: Option<RuntimeInk>,
+    /// 돌리거나 기울인 층이면, 화면의 자리를 그림의 자리로 되돌리는 변환
+    pub back: Option<RuntimePixelMap>,
 }
 
 /// 한 번에 칠할 배경입니다. 단위는 기기의 픽셀입니다.
@@ -158,8 +160,23 @@ impl RuntimeBackgroundFill {
             tiles,
             gradient: self.gradient.scaled(map.scale()),
             ink: self.ink,
+            back: None,
         };
         (fill, area)
+    }
+
+    /// 돌리거나 기울인 자리에 놓은 층입니다. 넓이가 0이면 없습니다.
+    pub(super) fn turned(self, map: RuntimePixelMap) -> Option<Self> {
+        const FAR: f64 = (1 << 24) as f64;
+        let scale = map.scale();
+        let back = map.turn()?.back()?;
+        let grown = RuntimePixelMap::new([scale, 0.0, 0.0, scale], [0.0; 2]);
+        let (fill, _) = self.mapped(grown);
+        Some(Self {
+            area: [-FAR, -FAR, FAR, FAR],
+            back: Some(back),
+            ..fill
+        })
     }
 
     /// Chrome은 되풀이하는 그림을 정수 개의 칸으로 그려 두고 이웃한 칸을 섞어 늘어놓습니다.
@@ -178,7 +195,9 @@ impl RuntimeBackgroundFill {
         if covered == 0.0 {
             return color;
         }
-        let [across, down] = [0, 1].map(|axis| self.tiles[axis].samples(pixel[axis]));
+        let center = [x + 0.5, y + 0.5];
+        let center = self.back.map_or(center, |back| back.point(center));
+        let [across, down] = [0, 1].map(|axis| self.tiles[axis].samples(center[axis]));
         for down in down {
             for across in across {
                 let inside = corner_coverage(across.covered, down.covered);
@@ -197,8 +216,8 @@ impl RuntimeBackgroundFill {
 
 impl RuntimeBackgroundTile {
     /// 픽셀에 섞을 이웃한 두 칸입니다.
-    fn samples(self, pixel: i32) -> [Sample; 2] {
-        let center = f64::from(pixel) + 0.5 - self.start;
+    fn samples(self, center: f64) -> [Sample; 2] {
+        let center = center - self.start;
         if self.cells == 0.0 {
             return [1.0, 0.0].map(|weight| Sample {
                 at: center,
@@ -391,6 +410,7 @@ impl RuntimeBackgroundLayer {
             tiles: [&across, &down].map(|placed| placed.tile_axis(is_single)),
             gradient: self.gradient.place([across.tile, down.tile], scale[0]),
             ink: None,
+            back: None,
         })
     }
 

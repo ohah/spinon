@@ -51,7 +51,7 @@ fn scrolled_transforms_receive_input_like_chrome() {
     assert!(count > 10_000, "{count}");
 }
 
-/// 돌리거나 기울이거나 뒤집는 값은 속성의 이름을 밝혀 거부한다. 결과가 그대로인 값은 받는다.
+/// 원근이 있는 값은 속성의 이름을 밝혀 거부한다.
 #[test]
 fn unsupported_transforms_are_reported() {
     let failure = |style: &str, inside: &str| {
@@ -63,28 +63,26 @@ fn unsupported_transforms_are_reported() {
         property.map(|text| text.split(':').next().unwrap().to_owned())
     };
     for value in [
-        "rotate(1deg)",
-        "rotateX(10deg)",
-        "skewX(3deg)",
-        "skew(0deg,3deg)",
-        "scale(1.2,1)",
-        "scaleX(2)",
-        "scale(-1)",
-        "scaleY(-1)",
-        "matrix(1,.1,0,1,0,0)",
-        "matrix(-1,0,0,-1,0,0)",
         "perspective(100px)",
-        "matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)",
+        "rotate(3deg) perspective(100px)",
+        "matrix3d(1,0,0,.1,0,1,0,0,0,0,1,0,0,0,0,1)",
+        "matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,2)",
     ] {
         let found = failure(&format!("transform:{value}"), "글");
         assert_eq!(found.as_deref(), Some("transform"), "{value}");
     }
-    assert_eq!(failure("rotate:3deg", "글").as_deref(), Some("rotate"));
-    assert_eq!(failure("scale:1 2", "글").as_deref(), Some("scale"));
+    for (style, name) in [
+        ("perspective:100px", "perspective"),
+        ("transform-style:preserve-3d", "transform-style"),
+    ] {
+        assert_eq!(failure(style, "글").as_deref(), Some(name), "{style}");
+    }
     for style in [
-        "transform:rotate(0deg) skew(0deg) scaleX(1) translateZ(3px)",
-        "rotate:0deg;scale:1;translate:none",
+        "transform:rotate(30deg) skew(5deg) scaleX(-1) translateZ(3px)",
+        "rotate:y 30deg;scale:1 2;translate:none",
         "transform:scale(0)",
+        "transform:rotateY(90deg)",
+        "transform:matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)",
     ] {
         assert_eq!(failure(style, "글"), None, "{style}");
     }

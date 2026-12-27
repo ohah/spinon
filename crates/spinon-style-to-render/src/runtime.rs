@@ -11,6 +11,7 @@ use spinon_style::{
 
 mod background;
 mod border;
+mod covered;
 pub use border::{RootHtmlInlinePaint, root_html_inline_paint, root_html_outline};
 mod flow;
 mod overflow;
@@ -125,6 +126,12 @@ pub fn build_runtime_render_snapshot(
     let page_layers = page_layers.map_or(Ok(Vec::new()), |style| {
         background::page_layers(&style.backgrounds, edges_of(root.id()).unwrap_or_default())
     })?;
+    let covered = match styles.profile {
+        ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
+            covered::covered_backgrounds(document, root, &styles_by_node, &output.layout)
+        }
+        _ => Default::default(),
+    };
     let mut boxes = Vec::with_capacity(order.paint_nodes.len());
     let mut shadows = Vec::new();
     let mut backgrounds = Vec::new();
@@ -211,11 +218,12 @@ pub fn build_runtime_render_snapshot(
         let is_spread = page_owner == Some(node_id)
             && (!page_layers.is_empty()
                 || matches!(paint, ComputedBackgroundPaint::Translucent(_)));
-        let mut paint = match is_spread {
-            true => RuntimePaint::None,
-            false => computed_paint_to_runtime(paint)?,
+        let is_painted = !is_spread && !covered.contains(&node_id);
+        let mut paint = match is_painted {
+            true => computed_paint_to_runtime(paint)?,
+            false => RuntimePaint::None,
         };
-        if !is_spread {
+        if is_painted {
             let edges = edges_of(node_id).unwrap_or_default();
             backgrounds.extend(background::layers(&style.backgrounds, edges, &mut paint)?);
         }

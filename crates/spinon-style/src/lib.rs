@@ -51,7 +51,7 @@ pub use computed_css_color::{ComputedCssColor, ComputedCssColorSpace};
 pub use computed_list_item::{ComputedListItem, ComputedListMarker};
 pub use computed_object_position::ComputedObjectPosition;
 pub use computed_outline::ComputedOutline;
-pub use computed_transform::{ComputedTransform, CssAxisTransform};
+pub use computed_transform::{ComputedTransform, CssPlaneTransform};
 pub use opaque_css_srgb::{ComputedBackgroundPaint, ComputedSrgbColor, OpaqueCssSrgb};
 pub use stylesheet_registry::{
     CssOrigin, CssParseDiagnostic, RegisteredStylesheet, StylesheetRegistry,

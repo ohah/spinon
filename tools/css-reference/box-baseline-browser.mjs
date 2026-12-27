@@ -65,7 +65,10 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
     let ratio = 1;
     for (let element = node.parentElement; element; element = element.parentElement) {
       const { transform, scale } = getComputedStyle(element);
-      ratio *= new DOMMatrix(transform).a * (parseFloat(scale) || 1);
+      const { a, b, c, d } = new DOMMatrix(transform);
+      // 돌리거나 기울이거나 뒤집은 글의 기준선은 사각형에서 알 수 없다.
+      if (b || c || a !== d || a < 0) return 0;
+      ratio *= a * (parseFloat(scale) || 1);
     }
     return ratio;
   };
@@ -75,6 +78,7 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
     for (const node of nodes) {
       range.selectNodeContents(node);
       const ratio = growth(node);
+      if (!ratio) continue;
       for (const rect of range.getClientRects()) {
         if (rect.width > 0) values.add(round(baselineOf(rect, ratio) - top));
       }
@@ -84,6 +88,7 @@ async function measure(cases, { rules, tables, container, wrappers, peers, texts
   const lineRects = origin => {
     const lines = new Map();
     const ratio = growth(range.startContainer);
+    if (!ratio) return [];
     for (const rect of range.getClientRects()) {
       if (rect.width <= 0) continue;
       const y = round(baselineOf(rect, ratio) - origin.y);
