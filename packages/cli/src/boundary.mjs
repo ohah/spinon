@@ -2,7 +2,7 @@ import { isBuiltin } from 'node:module';
 import { isAbsolute, relative, sep } from 'node:path';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
-import { markElements } from './source-locations.mjs';
+import { isElementCall, markElements } from './source-locations.mjs';
 import { Diagnostic } from './common.mjs';
 
 const browser = new Set(['window','open','location','history','frames','parent','top','opener',
@@ -77,6 +77,7 @@ function findReferences(code,file,mobile,syntax,graph,elements) {
     ImportDeclaration:declaration,ExportNamedDeclaration:declaration,ExportAllDeclaration:declaration,
     ImportExpression(path) { specifier(path.get('source')); },
     CallExpression(path) {
+      if (elements && isElementCall(path)) elements.push(path.node);
       if (path.get('callee').isIdentifier({name:'require'}) && !path.scope.getBinding('require') && path.node.arguments.length)
         specifier(path.get('arguments.0'));
     },
@@ -111,7 +112,7 @@ export function hostBoundary(root,platform,graph=false,locations) {
         if (!isAbsolute(id) || !/\.[cm]?[jt]sx?$/.test(id)) return;
         const file = relative(root,id).split(sep).join('/');
         if (/^\.\.\//.test(file) || file.split('/').includes('node_modules')) return;
-        const elements = locations && /\.[jt]sx$/.test(file) ? [] : null;
+        const elements = locations && /\.[jt]sx?$/.test(file) ? [] : null;
         try {
           diagnostics.push(...findReferences(code,file,platform!=='web',syntax,graph,elements));
           if (elements) return markElements(code, id, file, elements, locations);

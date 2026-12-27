@@ -210,6 +210,7 @@ X11의 [여러 컴포넌트 대조](../plan/x11-refresh-components.md)는 JSX와
 X11의 [사용자 정의 훅 대조](../plan/x11-refresh-hooks.md)는 중첩한 훅 내부 변경에 따른 기존 상태와 재시작을 비교한다.
 
 X19의 [개발 노드 위치 대조](../plan/x19-source-locations.md)는 JSX·TSX 시작 태그와 실행 중인 CLI·MCP에서 조회한 파일·행·열을 비교한다.
+X19의 [JS·TS 호출 위치 비교](../plan/x19-create-element.md)는 React 가져오기의 범위와 실제 선택 결과를 원본 문자열과 대조한다.
 X19의 [개발 화면 선택 비교](../plan/x19-pick.md)는 실제 터치와 웹 요소 판정, 처리기의 부작용 및 소스 위치를 비교한다.
 X13·X19의 [스타일과 박스 모델 비교](../plan/x19-box-model.md)는 Chrome의 계산값과 모바일의 배치에 사용한 사방 값, CSS 교체 전후의 선택 결과를 대조한다.
 X19의 [선택 규칙 비교](../plan/x19-css-rules.md)는 일치한 선택자와 선언 우선순위, 최종 계산값을 CSS 교체 전후로 대조한다.
