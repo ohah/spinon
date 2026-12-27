@@ -1,6 +1,6 @@
 # 0009 · 적합성 시나리오 카탈로그
 
-**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 7개 제안, 0개 실행
+**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 제안 미실행, 추가 조합 1개 실행
 
 이 문서는 첫 적합성 작업의 입력·oracle·관찰값·판정 경계를 제안한다. `제안`은 구현·지원·통과를 뜻하지 않는다. 각 시나리오의 실행 결과는 웹·Android·iOS별로 따로 기록하며, 현재 공개 지원 완료 API는 [API 목록](api/index.md)과 같이 0개다.
 
@@ -115,6 +115,10 @@
 | OS accessibility tree, role/name, focus/action과 화면 크기 설정의 공통 기대값은 무엇인가? | [0001](0001-conformance.md), [0002](0002-ui-tree-events.md), [0003](0003-web-surface.md) | SC-A11Y-001 | accessibility action을 click과 동일시하지 않음 |
 
 이 목록은 현재 확인한 질문을 정리한 것이며 제품 결정 요청이나 승인 기록이 아니다. 미정 질문은 소유 계약에서 결정된 뒤 이 표와 영향을 받는 scenario criteria를 함께 갱신한다.
+
+## SC-HTML-001 · 아홉 요소의 저장과 초기화
+
+2026-12-28 추가. 버전 `0.1.0-draft`. [0002](0002-ui-tree-events.md)·[0003](0003-web-surface.md)·[0004](0004-runtime-build.md)와 X16·R01·S08에 속한다. [사전 판정](../plan/x16-html-flow.md)과 [빌드·입력·원본 근거](internal/evidence/x16-html-2026-12-28/README.md)에 초기 상태와 일치 조건을 고정했다. 웹·Android AVD·iOS Simulator에서 Vite와 Rspack의 지정 입력 흐름을 통과했다. Android의 링크 역할 차이와 모바일 목록 의미는 별도다. 최초 일곱 제안의 미실행 상태는 유지한다.
 
 ## 버전·변경 이력
 

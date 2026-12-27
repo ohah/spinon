@@ -1,0 +1,15 @@
+- main [ref=e1] clickable [onclick]
+  - image "스피논"
+  - paragraph
+    - StaticText "출석 기록"
+  - textbox "번호" [ref=e2]: 73
+    - StaticText "73"
+  - button "저장" [disabled, ref=e3]
+  - paragraph
+    - StaticText "저장 1회"
+  - list
+    - listitem [level=1]
+      - ListMarker "• "
+      - paragraph
+        - StaticText "참가자 73"
+  - link "다시 쓰기" [ref=e4]

@@ -1,0 +1,93 @@
+{
+  "scenario": "SC-HTML-001",
+  "version": "0.1.0-draft",
+  "platform": "ios",
+  "bundler": "rspack",
+  "mode": "production",
+  "renderer": "document",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon Refresh",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pae740ceac0e895f1"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 465379,
+      "sha256": "578d2fe6a9a46326c4e863854f6b08c4356aa14b7ba4bb210b1d3ede7b0a63ce"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 541363,
+      "sha256": "cf6fe1960158c72fd9759c6a678cafa05f2f5a11d55588a9c6d668c4a80b0312"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 983,
+      "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+    }
+  ],
+  "frames": [
+    {
+      "stage": "initial",
+      "status": "기록 없음",
+      "code": "",
+      "enabled": false,
+      "saved": false,
+      "screen": "c2f5948538a58e79770af44c11552b388a9223966c7bd4dde9de1ec0927a3229",
+      "tree": "9d61b10626d933d55b19dc90dec2bbcb2187c089876008c76f16c43937afe7f9"
+    },
+    {
+      "stage": "typed",
+      "status": "입력 73",
+      "code": "73",
+      "enabled": true,
+      "saved": false,
+      "screen": "d718ffabd5c30edd95406ca27659e0eed2dca0a3e8c1c6ba8ef91c76947352fc",
+      "tree": "ada44e3b2085fe5868bd848b09a6554ec4f94440671e7e92e1e0867751bd4c67"
+    },
+    {
+      "stage": "saved",
+      "status": "저장 1회",
+      "code": "73",
+      "enabled": false,
+      "saved": true,
+      "screen": "ca8284170cb28f1b39a29e34f574929701948ff0ac96f5ddd97a8184521f035d",
+      "tree": "620a68541c6bda29dca211ada535be92b6ade8af1f72386138aa954847ed98d6"
+    },
+    {
+      "stage": "repeated",
+      "status": "저장 1회",
+      "code": "73",
+      "enabled": false,
+      "saved": true,
+      "screen": "ca8284170cb28f1b39a29e34f574929701948ff0ac96f5ddd97a8184521f035d",
+      "tree": "620a68541c6bda29dca211ada535be92b6ade8af1f72386138aa954847ed98d6"
+    },
+    {
+      "stage": "reset",
+      "status": "기록 없음",
+      "code": "",
+      "enabled": false,
+      "saved": false,
+      "screen": "85cf981b16a77705a274393a82b09ac1a9498aef468948c2e53a0e229b0b5c86",
+      "tree": "9d61b10626d933d55b19dc90dec2bbcb2187c089876008c76f16c43937afe7f9"
+    }
+  ],
+  "hashes": {
+    "App.jsx": "6e2b26faf2d4f2e5a8a6ec13a7c0ff3caf1682c450f6180a5100706509da0973",
+    "App.css": "fc0e22586b259c2d89ff2e084d8d2c6048123d82c2d6762d35a0b9c07cede076",
+    "spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+    "../../../../assets/spinon-icon-192.png": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+    "../../scripts/check-record.mjs": "c3e8d5cd42ac8f77c232add7d0ade291cac611b7fcdc8127b3102d3ea117a84e",
+    "../../scripts/record-host.mjs": "9b0c4aaab3a22fe524660509e5b474c024ecc6e4f800c01bf49f1d406de6a177"
+  },
+  "native": "1cdccf87e307efad606895a1572f5f05d4146a6d92bd4907593e366cd866a3d3"
+}
