@@ -13,6 +13,10 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.view.Gravity;
+import android.graphics.Canvas;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ClickableSpan;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.InputType;
@@ -219,10 +223,32 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         return view;
     }
 
+    // GPU가 그린 링크에 OS가 활성화할 수 있는 텍스트 범위를 붙인다.
+    private final class Link extends TextView {
+        Link() {
+            super(SpinonActivity.this);
+            setBackground(null);
+        }
+
+        void label(String label) {
+            if (TextUtils.equals(getText(),label)) return;
+            SpannableString text = new SpannableString(label);
+            text.setSpan(new ClickableSpan() {
+                @Override public void onClick(View widget) {
+                    if (widget == Link.this && isEnabled() && getParent() == frame) performClick();
+                }
+            },0,label.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            setText(text);
+        }
+
+        @Override protected void onDraw(Canvas canvas) {}
+        @Override public boolean dispatchTouchEvent(MotionEvent event) { return false; }
+    }
+
     // 접근성 탐색은 네이티브 컨트롤을 사용하고 일반 터치는 SurfaceView에서 판정한다.
     private View semantic(String kind) {
-        boolean button = kind.equals("button") || kind.equals("a");
-        View view = new View(this) {
+        boolean button = kind.equals("button");
+        View view = kind.equals("a") ? new Link() : new View(this) {
             @Override public boolean onTouchEvent(MotionEvent event) { return false; }
             @Override public CharSequence getAccessibilityClassName() {
                 return button ? "android.widget.Button" :
@@ -230,7 +256,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             }
         };
         view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        if (button) view.setOnClickListener(v -> {
+        if (button || view instanceof Link) view.setOnClickListener(v -> {
             if (v.isEnabled() && v.getParent() == frame) {
                 press(v.getX() - frame.getPaddingLeft() + v.getWidth()/2f,
                       v.getY() - frame.getPaddingTop() + v.getHeight()/2f);
@@ -271,7 +297,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             view.setAccessibilityTraversalAfter(previous);
             previous = view.getId();
             view.setEnabled(!c.getBoolean("disabled"));
-            view.setContentDescription(c.getString("label"));
+            if (view instanceof Link link) link.label(c.getString("label"));
+            else view.setContentDescription(c.getString("label"));
             if (view instanceof EditText editor) {
                 editor.setHint(c.getString("placeholder"));
                 String value = c.getString("value");

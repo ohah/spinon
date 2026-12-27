@@ -48,7 +48,7 @@ async function check(stage,status,code,enabled,saved) {
   host.capture(file);
   const one = (label,tag) => {
     const ios = {img:'AXImage',input:'AXTextField',button:'AXButton',p:'AXStaticText',a:'AXLink'};
-    const android = {img:'ImageView',input:'EditText',button:'Button',p:'TextView',a:'Button'};
+    const android = {img:'ImageView',input:'EditText',button:'Button',p:'TextView',a:'TextView'};
     const role = platform==='ios' ? ios[tag] : 'android.widget.'+android[tag];
     const found = items.filter(n=>n.label===label && (web ? n.tag===tag : n.role===role));
     assert.equal(found.length,1,stage+' '+label);

@@ -1,0 +1,89 @@
+package dev.spinon.record.inspect;
+
+import android.app.Instrumentation;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.text.Spanned;
+import android.text.style.ClickableSpan;
+import android.view.accessibility.AccessibilityNodeInfo;
+
+// 검사 패키지와 출석 기록 앱은 프로세스를 공유하지 않는다.
+public final class Inspector extends Instrumentation {
+    private String target;
+    private final StringBuilder trace = new StringBuilder();
+
+    @Override public void onCreate(Bundle arguments) {
+        super.onCreate(arguments);
+        target = arguments.getString("target");
+        start();
+    }
+
+    private static void require(boolean ok, String detail) {
+        if (!ok) throw new AssertionError(detail);
+    }
+
+    private AccessibilityNodeInfo find(AccessibilityNodeInfo node, String name) {
+        if (node == null || !node.isVisibleToUser() || !target.equals(node.getPackageName())) return null;
+        if (name.equals(node.getContentDescription()) || name.contentEquals(
+                node.getText() == null ? "" : node.getText())) return node;
+        for (int i=0; i<node.getChildCount(); i++) {
+            AccessibilityNodeInfo child = find(node.getChild(i),name);
+            if (child != null) return child;
+        }
+        return null;
+    }
+
+    private AccessibilityNodeInfo await(String name) {
+        for (int i=0; i<60; i++) {
+            AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
+            if (find(root,"출석 기록") != null) {
+                AccessibilityNodeInfo result = find(root,name);
+                if (result != null) {
+                    trace.append(name).append("=").append(result.getClassName()).append(" ");
+                    return result;
+                }
+            }
+            SystemClock.sleep(100);
+        }
+        throw new AssertionError("대상을 찾지 못함 " + name);
+    }
+
+    private void check() {
+        require(target.matches("dev\\.spinon\\.preview\\.p[0-9a-f]{16}"),"앱 식별자");
+        await("기록 없음");
+        Bundle text = new Bundle();
+        text.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"73");
+        require(await("번호").performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,text),"입력 처리");
+        await("입력 73");
+        AccessibilityNodeInfo save = await("저장");
+        require("android.widget.Button".contentEquals(save.getClassName()) && save.isEnabled(),"저장 상태");
+        require(save.performAction(AccessibilityNodeInfo.ACTION_CLICK),"저장 처리");
+        await("참가자 73");
+        require(!await("저장").isEnabled(),"비활성 상태");
+        AccessibilityNodeInfo reset = await("다시 쓰기");
+        require("android.widget.TextView".contentEquals(reset.getClassName()),"링크 역할");
+        require(reset.getContentDescription()==null && reset.isEnabled() && reset.isClickable(),"링크 상태");
+        require(reset.getText() instanceof Spanned,"링크 범위");
+        Spanned label = (Spanned)reset.getText();
+        ClickableSpan[] links = label.getSpans(0,label.length(),ClickableSpan.class);
+        require(links.length==1 && label.getSpanStart(links[0])==0 &&
+                label.getSpanEnd(links[0])==label.length(),"링크 범위의 수 또는 위치");
+        trace.append(links[0].getClass().getName()).append("[0,").append(label.length()).append(") ");
+        // 서비스가 받은 OS 범위를 실행한다. 원래 앱 View에 대한 참조는 없다.
+        links[0].onClick(null);
+        await("기록 없음");
+        require(!await("저장").isEnabled(),"초기화 상태");
+    }
+
+    @Override public void onStart() {
+        Bundle result = new Bundle();
+        try {
+            check();
+            result.putString("observation",trace.toString());
+            finish(0,result);
+        } catch (RuntimeException | AssertionError e) {
+            result.putString("failure",trace+"거절 "+e.getMessage());
+            finish(1,result);
+        }
+    }
+}

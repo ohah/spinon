@@ -30,3 +30,7 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 문서 앱의 정적 PNG import는 Vite와 Rspack에서 data URL로 JS에 들어간다. 속성·커밋의 UTF-16 크기 제한과 [정적 PNG 디코드 제한](0061-u05-png-image-decode.md)이 그대로 적용된다. 원격 요청과 임의 파일 경로는 이 기능에 포함되지 않는다.
 
 [계획](../../plan/u06-document-controls.md) 및 [동작 기록](evidence/u06-document-controls-2026-12-28/README.md)에 환경과 비교 절차를 남긴다. [관성과 긴 목록](0112-document-list.md)은 별도로 대조했다. 접근성 읽기 순서 전체와 보조 기술의 실제 동작, 실기기 검증은 남아 있다.
+
+## Android 링크
+
+문서 앱의 `a`는 GPU 표면에 보이는 링크와 같은 위치에 접근성용 TextView를 둔다. 이름 전체에 ClickableSpan 하나를 붙이고 같은 내용을 설명 속성에 중복하지 않는다. OS 텍스트 범위를 활성화하면 연결된 뷰의 클릭 경로를 거쳐 앱의 링크 처리기를 실행한다. 일반 터치는 계속 표면에서 좌표를 판정한다. [두 번들러의 동작과 화면](evidence/u08-android-link-2026-12-28/README.md)을 대조했다.

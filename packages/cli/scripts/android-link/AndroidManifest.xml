@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.spinon.record.inspect">
+  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="36"/>
+  <application android:allowBackup="false" android:debuggable="true" android:label="기록 링크 검사"/>
+  <instrumentation android:name=".Inspector" android:targetPackage="dev.spinon.record.inspect"/>
+</manifest>
