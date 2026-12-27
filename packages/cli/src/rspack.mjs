@@ -33,7 +33,7 @@ export class SpinonRspackPlugin {
   }
 }
 
-export async function rspackBuild({directory,mode,source,boundary,nameFor}) {
+export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=false}) {
   const entry = join(directory,'.spinon-entry.jsx');
   const plugin = new SpinonRspackPlugin(entry,source.replaceAll('spinon:', 'spinon-'),boundary);
   const alias = {'spinon-app':join(directory,'App.jsx'),'spinon-host':join(host,'../button-host.mjs')};
@@ -46,7 +46,7 @@ export async function rspackBuild({directory,mode,source,boundary,nameFor}) {
     }},
   });
   const compiler = rspack({
-    context:directory, entry, mode, target:['web','es2022'], cache:false,devtool:'hidden-source-map',
+    context:directory, entry:graph ? {app:entry} : entry, mode, target:['web','es2022'], cache:false,devtool:'hidden-source-map',
     plugins:[plugin],infrastructureLogging:{level:'error'},
     resolve:{alias,extensions:['.js','.jsx','.ts','.tsx','.mjs','.json']},
     module:{rules:[
@@ -57,6 +57,7 @@ export async function rspackBuild({directory,mode,source,boundary,nameFor}) {
     optimization:{moduleIds:'natural',chunkIds:'natural',minimize:false,concatenateModules:false,
       runtimeChunk:false,splitChunks:false},
     output:{filename:'app.js',pathinfo:false,globalObject:'globalThis',iife:true,
+      ...(graph ? {iife:false,filename:'[name].js',chunkFilename:'chunk-[id].js',library:{type:'modern-module'}} : {}),
       devtoolModuleFilenameTemplate:info=>nameFor(resolve(directory,info.absoluteResourcePath),directory)},
   });
   let stats;
@@ -74,10 +75,11 @@ export async function rspackBuild({directory,mode,source,boundary,nameFor}) {
     const position = first?.code==='ModuleBuildError' && boundary.syntax.get(file);
     throw new Diagnostic('BUILD','Rspack의 소스와 import 경로를 확인하세요.',{
       file,line:position?.line ?? null,column:position?.column ?? null,
-      reason:position ? '원본 모듈의 구문이 올바르지 않습니다.' : '모듈을 단일 실행 파일로 변환할 수 없습니다.',
+      reason:position ? '원본 모듈의 구문이 올바르지 않습니다.' : graph ? 'ESM 청크를 생성할 수 없습니다.' : '모듈을 단일 실행 파일로 변환할 수 없습니다.',
     });
   }
   const files=plugin.files;
+  if (graph) return {files,moduleIds:plugin.resources.sort()};
   demand(files && Object.keys(files).length===2 && files['app.js'] && files['app.js.map'],
     'BUILD','Rspack은 단일 JS 번들과 소스맵만 허용합니다.');
   return {code:files['app.js'],map:files['app.js.map'],moduleIds:plugin.resources.sort()};

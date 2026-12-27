@@ -19,7 +19,7 @@ const property = path=>{
 const literal = n=>n?.type==='StringLiteral' ? n.value :
   n?.type==='TemplateLiteral' && !n.expressions.length ? n.quasis[0].value.cooked : null;
 
-function findReferences(code,file,mobile,syntax) {
+function findReferences(code,file,mobile,syntax,graph) {
   const plugins = [];
   if (/\.[cm]?tsx?$/.test(file)) plugins.push('typescript');
   if (/\.[jt]sx$/.test(file)) plugins.push('jsx');
@@ -42,6 +42,11 @@ function findReferences(code,file,mobile,syntax) {
   };
   function specifier(path) {
     const value = literal(path.node);
+    if (graph && (value===null || path.parent.options || path.parent.attributes?.length || path.parent.phase)) {
+      const {line,column} = path.node.loc.start;
+      throw new Diagnostic('BUILD','로컬 그래프는 고정된 모듈 이름과 속성 없는 import만 받습니다.',
+        {file,line,column:column+1});
+    }
     if (value && isBuiltin(value)) record(path,value,'node-module');
   }
   function declaration(path) {
@@ -92,7 +97,7 @@ function findReferences(code,file,mobile,syntax) {
 }
 
 // 실행 여부를 알 수 없는 전역 접근은 경고한다. 내장 모듈 해석 실패는 빌드 오류로 돌려준다.
-export function hostBoundary(root,platform) {
+export function hostBoundary(root,platform,graph=false) {
   const diagnostics = [];
   const syntax = new Map();
   let failure;
@@ -104,7 +109,7 @@ export function hostBoundary(root,platform) {
         if (!isAbsolute(id) || !/\.[cm]?[jt]sx?$/.test(id)) return;
         const file = relative(root,id).split(sep).join('/');
         if (/^\.\.\//.test(file) || file.split('/').includes('node_modules')) return;
-        try { diagnostics.push(...findReferences(code,file,platform!=='web',syntax)); }
+        try { diagnostics.push(...findReferences(code,file,platform!=='web',syntax,graph)); }
         catch (error) {
           if (!(error instanceof Diagnostic)) throw error;
           // 번들러가 throw된 객체의 code를 PLUGIN_ERROR로 바꾸므로 원본과 분리한다.

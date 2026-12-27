@@ -1,0 +1,12 @@
+vite "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+vite chrome [["0",null],["1",1],["2",1]]
+vite ios {"chunks":["app.js","chunk-8lu8mUsL.js"],"features":[["main","app.js"]],"graphSchemaVersion":1,"imports":[["app.js","dynamic","./chunk-8lu8mUsL.js","chunk-8lu8mUsL.js"]],"objects":2,"ok":true,"snapshotId":"local:bfd313c2-adfd-43dc-ae5c-82c4530bdba8"}
+vite platform=ios values=0,1,2 lazy=once retained=ok
+vite android {"chunks":["app.js","chunk-8lu8mUsL.js"],"features":[["main","app.js"]],"graphSchemaVersion":1,"imports":[["app.js","dynamic","./chunk-8lu8mUsL.js","chunk-8lu8mUsL.js"]],"objects":2,"ok":true,"snapshotId":"local:84baf256-a438-4e38-b065-06c8f908c682"}
+vite platform=android values=0,1,2 lazy=once retained=ok
+rspack "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+rspack chrome [["0",null],["1",1],["2",1]]
+rspack ios {"chunks":["0.js","app.js","chunk-2.js"],"features":[["main","app.js"]],"graphSchemaVersion":1,"imports":[["app.js","static","./0.js","0.js"],["app.js","dynamic","./chunk-2.js","chunk-2.js"]],"objects":3,"ok":true,"snapshotId":"local:030aeafc-70b0-4371-8b66-496b01c8c28e"}
+rspack platform=ios values=0,1,2 lazy=once retained=ok
+rspack android {"chunks":["0.js","app.js","chunk-2.js"],"features":[["main","app.js"]],"graphSchemaVersion":1,"imports":[["app.js","static","./0.js","0.js"],["app.js","dynamic","./chunk-2.js","chunk-2.js"]],"objects":3,"ok":true,"snapshotId":"local:fbc836bf-7c6f-498e-8522-5e5482e1fe0b"}
+rspack platform=android values=0,1,2 lazy=once retained=ok

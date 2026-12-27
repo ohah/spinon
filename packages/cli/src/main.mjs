@@ -8,6 +8,7 @@ import { query } from './session.mjs';
 const args = process.argv.slice(2);
 const commands = {
   create:[], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler'],
+  graph:['project','platform','out','app-id','runtime-id','bundler'],
   analyze:['project','platform','out','bundler'],
   dev:['project','platform','device','port','bundler'], sessions:['platform','device','project'],
   logs:['project','platform','device','session','limit'], inspect:['project','platform','device','session','revision'],
@@ -16,7 +17,7 @@ const commands = {
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> | doctor | devices | build --out <새 경로> | analyze --out <새 경로> | dev | sessions | logs | inspect tree | inspect node <ID> | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> | doctor | devices | build --out <새 경로> | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> | analyze --out <새 경로> | dev | sessions | logs | inspect tree | inspect node <ID> | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -74,10 +75,16 @@ export default function App() {
   }
 
   const analyze = command === 'analyze';
-  if (command === 'build' || analyze) demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
+  const graph = command === 'graph';
+  if (graph) {
+    demand(platform !== 'web' && [o['app-id'],o['runtime-id']].every(v=>v && v.trim()===v &&
+      v.isWellFormed() && Buffer.byteLength(v)<=4096 && !/\p{Cc}/u.test(v)),
+      'USAGE','graph는 android 또는 ios와 유효한 --app-id, --runtime-id가 필요합니다.');
+  }
+  if (command === 'build' || analyze || graph) demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
   const dir = project(o.project);
-  const env = diagnostics(platform, { javascriptOnly: analyze });
+  const env = diagnostics(platform, { javascriptOnly: analyze || graph });
   demand(env.ready,'TOOLCHAIN','도구 설치를 확인하세요.',env);
   if (command === 'dev') {
     const device = select(devices(platform),o.device);
@@ -86,6 +93,10 @@ export default function App() {
   }
   const out = resolve(o.out);
   demand(!existsSync(out) && !lstatSync(out,{throwIfNoEntry:false}),'PROJECT','기존 경로를 덮어쓰지 않습니다.');
+  if (graph) {
+    const {buildGraph} = await import('./graph.mjs');
+    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id']));
+  }
   const {compile,writeBundle} = await import('./bundle.mjs');
   const start = performance.now();
   const bundle = await compile(dir,platform,analyze ? 'development' : 'production',o.bundler);

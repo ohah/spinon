@@ -65,6 +65,7 @@ void Wait(const Session &session, const std::string &condition) {
 
 int main(int argc, char **argv) {
   if (argc == 3 && std::strcmp(argv[1], "--modules") == 0) return CheckModules(argv[2]);
+  if (argc == 3 && std::strcmp(argv[1], "--react-graph") == 0) return CheckReactGraph(argv[2]);
   if (argc == 3 && std::strcmp(argv[1], "--document") == 0) {
     auto session = Open();
     Check(Eval(session, Read(argv[2])) == 0, "문서 어댑터 초기화");

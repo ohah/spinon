@@ -1,9 +1,9 @@
-import { createHash } from 'node:crypto';
-import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { digest } from '../../packages/cli/src/graph-files.mjs';
+export { writeLocalGraph } from '../../packages/cli/src/graph-files.mjs';
+import { lstat, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { assertC02ResourceGraphJoin } from './resource-graph-join.mjs';
 
-const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const limit = 64 * 1024 * 1024;
 
 function identity(value) {
@@ -63,23 +63,4 @@ export async function captureLocalGraph(join, output, host) {
     objects: Array.from(files, ([id, bytes]) => ({ id, sizeBytes: bytes.length })),
   };
   return { manifest, files, continuity: 'unknown' };
-}
-
-// 새 디렉터리만 사용하고 모든 객체를 기록한 뒤 마지막에 매니페스트를 만든다.
-export async function writeLocalGraph(directory, graph) {
-  const body = JSON.stringify(graph.manifest);
-  if (Buffer.byteLength(body) > 4 * 1024 * 1024) throw new Error('로컬 매니페스트 크기 초과');
-  const objects = graph.manifest.objects.map(({ id, sizeBytes }) => {
-    const bytes = graph.files.get(id);
-    if (!Buffer.isBuffer(bytes) || sizeBytes !== bytes.length || id !== 'sha256:' + digest(bytes)) {
-      throw new Error('저장할 객체가 누락되거나 손상됐습니다.');
-    }
-    return [id.slice(7), Buffer.from(bytes)];
-  });
-  await mkdir(directory);
-  await mkdir(path.join(directory, 'objects'));
-  for (const [hex, bytes] of objects) {
-    await writeFile(path.join(directory, 'objects', hex), bytes, { flag: 'wx' });
-  }
-  await writeFile(path.join(directory, 'manifest.json'), body, { flag: 'wx' });
 }

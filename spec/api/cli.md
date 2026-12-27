@@ -72,3 +72,30 @@ bun run spinon dev --project sample --platform ios --bundler rspack --json
 - 잘못된 번들러는 USAGE(2), 변환 실패와 별도 청크·에셋은 BUILD(6)다. Rspack의 컴파일러 경고도 현재 단일 번들 계약에서는 빌드 실패로 처리한다. 앱의 host-warning은 별도로 제공한다. 원본 위치를 확정할 수 없으면 행·열은 null이다. 사용자 설정, 프레임워크 교체, 일반 청크 그래프는 지원하지 않는다.
 
 [두 번들러의 개발·비개발 실행과 차이](../internal/evidence/x03-rspack-cli-2026-12-28/README.md)
+
+## 로컬 모듈 그래프
+
+2026-12-28에 추가한 `graph`는 명세 `0.1.0-draft`의 개발 명령이다. 첫 공식 지원 버전은 미정이다. 저장소 루트에서 다음과 같이 실행한다.
+
+```sh
+node packages/cli/src/main.mjs create sample
+node packages/cli/src/main.mjs graph --project sample --out graph-android \
+  --platform android --app-id net.example.app --runtime-id runtime:test --json
+node packages/cli/src/main.mjs graph --project sample --out graph-ios \
+  --platform ios --app-id net.example.app --runtime-id runtime:test --bundler rspack --json
+```
+
+결과는 각각 새 디렉터리의 `manifest.json`, `objects/<SHA-256 소문자 64자리>`, `maps/<파일명>.map`이다. [구현](../../packages/cli/src/graph.mjs)은 React 19.2.8의 App.jsx에서 시작한다. production 모드로 빌드하고 첫 렌더링을 요청하는 모듈을 만든다. 기본 번들러는 Vite 8.3.1이다. Rspack 2.2.7은 modern-module을 사용한다. 네이티브 도구 설치 없이 출력할 수 있다.
+
+| 입력 | 형식과 판정 |
+| --- | --- |
+| `--project` | 기존 create 프로젝트. 기본값은 현재 디렉터리 |
+| `--out` | 새 출력 경로. 필수 |
+| `--platform` | 필수. android는 arm64-v8a, ios는 arm64다. 웹은 기존 build를 사용한다. |
+| `--app-id`, `--runtime-id` | 호스트에 맞춰 지정한 문자열. 각 1~4,096 UTF-8 바이트. 양끝 공백과 제어 문자를 거부한다. 런타임 ID는 버전 범위로 해석하지 않는다. |
+| `--bundler`, `--json` | 기존 선택과 출력 형식을 사용한다. |
+
+- 성공 시 data는 platform, bundler, execution, diagnostics, 정수 graphSchemaVersion, 문자열 snapshotId·applicationId·runtimeId, 대상 target, 진입 기능 entry, 청크와 객체의 개수 chunks·objects를 포함한다. [형식 1](../internal/0103-local-graph.md)에서 main은 app.js로 시작한다. 빌드마다 새 snapshotId를 만든다. ID 연속성과 변경 범위를 보장하지 않는다.
+- 원본 프로젝트에서 모듈 이름이 고정된 JS 요청을 받는다. 최종 JS를 다시 파싱해 동일 디렉터리의 정적·동적 참조와 재내보내기를 연결한다. 소스맵은 진단 파일로만 보관한다. 한도는 [세션의 JS 한도](../internal/0106-v8-modules.md)를 따른다. 노출된 외부 참조, 최상위 await, 지원하지 않는 import 속성, 도달 불가능한 청크, 누락된 맵과 별도 에셋은 BUILD(6)다.
+- 인자 오류는 USAGE(2), 출력 경로 충돌·저장 오류는 PROJECT(3)다. 새 경로에 객체, 맵, 매니페스트 순으로 쓴다. 명령을 중단하거나 쓰기 오류가 나면 일부 파일이 남을 수 있다. 다음 실행은 기존 경로를 덮어쓰지 않는다. 백그라운드 작업이나 취소 핸들을 남기지 않는다.
+- [재현 예제](../internal/evidence/x01-cli-graph-2026-12-28/README.md)는 실제 두 번들러와 React 버튼으로 [동적 import](js-modules.md)를 확인한다. 모바일에서는 세션의 합성 입력을 사용했다. graph는 기기에 설치하지 않는다. 기존 build·dev의 단일 번들 경로, 접근성·터치 동작은 그대로다. 원격 업데이트 설치와 제품 앱 내장 경로는 미지원이다.

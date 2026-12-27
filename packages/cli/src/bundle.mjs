@@ -44,36 +44,46 @@ export function spinonPlugin(directory, mobile) {
   };
 }
 
-export async function compile(directory, platform, mode, bundler='vite') {
+export async function compile(directory, platform, mode, bundler='vite', graph=false) {
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
-  const boundary = hostBoundary(directory,platform);
+  const boundary = hostBoundary(directory,platform,graph);
   const plugin = spinonPlugin(directory,mobile);
+  // 모듈 진입점은 별도의 호스트 스크립트가 없어도 첫 렌더링을 시작한다.
+  const virtual = '\0spinon:entry.jsx';
+  const entrySource = plugin.load(virtual) + (graph && mobile ? '\nglobalThis.example.counter();\n' : '');
   let chunk;
   try {
     if (bundler==='rspack') {
       const {rspackBuild} = await import('./rspack.mjs');
-      chunk = await rspackBuild({directory,mode,source:plugin.load('\0spinon:entry.jsx'),boundary,nameFor});
+      chunk = await rspackBuild({directory,mode,source:entrySource,boundary,nameFor,graph});
     } else {
       const {build} = await import('vite');
       const result = await build({
         root:directory, configFile:false, envFile:false, publicDir:false, logLevel:'silent', mode,
-        plugins:[boundary.plugin,plugin],
+        plugins:[boundary.plugin,{...plugin,load:id=>id===virtual ? entrySource : plugin.load(id)}],
         oxc:{jsx:{runtime:'automatic'}},
         define:{'process.env.NODE_ENV':JSON.stringify(mode)},
         build:{
           write:false, target:'es2022', minify:false, sourcemap:'hidden',
-          lib:{entry:join(directory,'.spinon-entry.jsx'), name:'Spinon', formats:['iife'], fileName:()=>'app.js'},
-          rolldownOptions:{experimental:{attachDebugInfo:'none'},output:{sourcemapPathTransform:source => nameFor(source,directory)}},
+          lib:{entry:join(directory,'.spinon-entry.jsx'), name:'Spinon', formats:[graph ? 'es' : 'iife'], fileName:()=>'app.js'},
+          rolldownOptions:{experimental:{attachDebugInfo:'none'},output:{...(graph ? {chunkFileNames:'chunk-[hash].js'} : {}),sourcemapPathTransform:source => nameFor(source,directory)}},
         },
       });
       const outputs = [result].flat().flatMap(group => group.output);
       const chunks = outputs.filter(c => c.type === 'chunk');
-      chunk = chunks[0];
-      demand(chunks.length === 1 && chunk.isEntry && !chunk.imports.length && !chunk.dynamicImports.length &&
-        !outputs.some(c => c.type === 'asset' && !c.fileName.endsWith('.map')) && chunk.map,
-        'BUILD','단일 JS 번들과 소스맵만 허용합니다. 외부 모듈과 별도 에셋을 확인하세요.');
+      if (graph) {
+        demand(chunks.filter(c=>c.isEntry).length===1 && chunks.some(c=>c.isEntry && c.fileName==='app.js'),
+          'BUILD','ESM 진입점을 하나만 지정하세요.');
+        chunk={files:Object.fromEntries(outputs.map(c=>[c.fileName,c.type==='chunk' ? c.code : c.source])),
+          moduleIds:chunks.flatMap(c=>c.moduleIds)};
+      } else {
+        chunk = chunks[0];
+        demand(chunks.length === 1 && chunk.isEntry && !chunk.imports.length && !chunk.dynamicImports.length &&
+          !outputs.some(c => c.type === 'asset' && !c.fileName.endsWith('.map')) && chunk.map,
+          'BUILD','단일 JS 번들과 소스맵만 허용합니다. 외부 모듈과 별도 에셋을 확인하세요.');
+      }
     }
   } catch (e) {
     if (e instanceof Diagnostic) throw e;
@@ -93,6 +103,7 @@ export async function compile(directory, platform, mode, bundler='vite') {
   demand(modules.includes('App.jsx') && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
     modules.some(id => id.includes('react-dom/')) !== mobile &&
     modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
+  if (graph) return {files:chunk.files,bundler,platform,...boundary.result()};
   const code = chunk.code;
   const map = chunk.map.toString();
   const file = (name, data) => ({name,bytes:Buffer.byteLength(data), sha256:createHash('sha256').update(data).digest('hex')});

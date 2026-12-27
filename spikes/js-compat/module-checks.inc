@@ -66,3 +66,28 @@ int CheckModules(const std::string &root) {
   std::puts("cycle=ok meta=ok cache=ok errors=ok origin=ok immutable=ok");
   return 0;
 }
+
+// CLI에서 만든 React 프로젝트를 세션의 문서와 이벤트 경로로 확인한다.
+int CheckReactGraph(const std::string &directory) {
+#if defined(__ANDROID__)
+  const char *platform = "android", *arch = "arm64-v8a";
+#else
+  const char *platform = "ios", *arch = "arm64";
+#endif
+  auto session = Open();
+  SpinonLocalGraph input{directory.c_str(), "net.example.app", platform, arch, "runtime:test", "main"};
+  Check(spinon_runtime_session_eval_local_graph(session.get(), &input, report, sizeof(report)) == 0,
+        "CLI 그래프 실행");
+  Wait(session, "document.documentElement?.firstChild?.nodeValue === '0'");
+  Check(Eval(session, R"(
+    if (globalThis.calls !== undefined) throw Error('모듈 조기 실행');
+    globalThis.initial = document.documentElement.firstChild;
+  )") == 0, "지연 모듈 실행 전");
+  for (int i : {1, 2}) {
+    Check(spinon_runtime_session_dispatch(session.get(), 1, report, sizeof(report)) == 0, "React 버튼");
+    Wait(session, "initial === document.documentElement.firstChild && globalThis.calls === 1 && "
+                  "initial.nodeValue === '" + std::to_string(i) + "'");
+  }
+  std::printf("platform=%s values=0,1,2 lazy=once retained=ok\n", platform);
+  return 0;
+}
