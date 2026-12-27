@@ -14,6 +14,11 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 #[unsafe(no_mangle)]
+extern "C" fn spinon_v8_runtime_enable_fetch_objects(_: *mut super::SpinonV8Runtime) -> i32 {
+    0
+}
+
+#[unsafe(no_mangle)]
 extern "C" fn spinon_v8_runtime_enable_url(
     _: *mut super::SpinonV8Runtime,
     _: crate::url_api::Callback,

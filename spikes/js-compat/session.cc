@@ -62,7 +62,15 @@ void Wait(const Session &session, const std::string &condition) {
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 10) return 2;
+  if (argc != 11) return 2;
+  {
+    auto objects = Open();
+    Check(Eval(objects, Read(argv[10])) == 0, "요청과 응답 입력");
+    Wait(objects, "typeof fetchCheck === 'string'");
+    Check(Eval(objects, "compareResult(); if (typeof fetch !== 'undefined') throw Error('transport')") == 0,
+          "헤더와 본문 비교");
+    std::puts("fetch_objects=match transport=absent");
+  }
   CheckAbort(Read(argv[9]));
   Check(Eval(Open(), Read(argv[7])) == 0, "주소와 쿼리");
   std::puts("url=match chrome=53 standard_node=5");

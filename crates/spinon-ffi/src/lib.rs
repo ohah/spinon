@@ -324,6 +324,11 @@ mod tests {
     type TestUrl = unsafe extern "C" fn(*const u8, usize, TestWrite, *mut std::ffi::c_void) -> i32;
 
     #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_enable_fetch_objects(_: *mut TestV8Runtime) -> i32 {
+        -1
+    }
+
+    #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_enable_url(_: *mut TestV8Runtime, _: TestUrl) -> i32 {
         -1
     }

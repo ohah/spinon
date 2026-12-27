@@ -2,7 +2,7 @@ void CheckAbort(const std::string &source) {
   auto session = Open();
   Check(Eval(session, source) == 0, "취소 신호 입력");
   Wait(session, "typeof abortCheck === 'string'");
-  Check(Eval(session, "compareAbort()") == 0, "취소와 합성 순서");
+  Check(Eval(session, "compareResult()") == 0, "취소와 합성 순서");
   session = Open();
   Check(spinon_runtime_session_set_timers_paused(session.get(), 1) == 0, "취소 시계 보류");
   Check(Eval(session, R"(

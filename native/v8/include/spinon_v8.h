@@ -98,6 +98,7 @@ int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime);
 typedef int32_t (*SpinonStringWrite)(void *, const uint8_t *, size_t);
 typedef int32_t (*SpinonUrlCallback)(const uint8_t *, size_t, SpinonStringWrite, void *);
 int32_t spinon_v8_runtime_enable_url(SpinonV8Runtime *runtime, SpinonUrlCallback callback);
+int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runtime);
 typedef struct SpinonDecoderHost {
   void *(*open)(const uint8_t *, size_t, uint32_t, SpinonStringWrite, void *);
   int32_t (*decode)(void *, const uint8_t *, size_t, uint32_t, SpinonStringWrite, void *);

@@ -1,0 +1,166 @@
+R"SPINONJS(
+const requests = new WeakMap(), responses = new WeakMap();
+const request = target => requests.get(target) || fail();
+const response = target => responses.get(target) || fail();
+const encode = new TextEncoder(), Decoder = TextDecoder;
+const address = URL, Query = URLSearchParams, Signal = AbortSignal, Controller = AbortController;
+const parseJson = JSON.parse, writeJson = JSON.stringify;
+function extract(value) {
+  if (value == null) return {bytes:null,type:null};
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
+    const view = ArrayBuffer.isView(value);
+    const buffer = view ? value.buffer : value;
+    if (!(buffer instanceof ArrayBuffer) || buffer.resizable) fail();
+    const bytes = view ? new Uint8Array(buffer,value.byteOffset,value.byteLength) : new Uint8Array(buffer);
+    return {bytes:bytes.slice(),type:null};
+  }
+  if (value instanceof Query)
+    return {bytes:encode.encode(Query.prototype.toString.call(value)),
+            type:'application/x-www-form-urlencoded;charset=UTF-8'};
+  return {bytes:encode.encode(string(value)),type:'text/plain;charset=UTF-8'};
+}
+function installBody(state, body) {
+  state.bytes = body.bytes;
+  state.used = false;
+  if (body.type && !fields(state.headers).map.has('content-type'))
+    insert(state.headers,'content-type',body.type,false);
+}
+function consume(state) {
+  if (state.used) fail();
+  if (state.bytes === null) return new Uint8Array();
+  state.used = true;
+  const bytes = state.bytes;
+  state.bytes = null;
+  return bytes;
+}
+function addBody(proto, check) {
+  const methods = {
+    get bodyUsed() {return check(this).used;},
+    async text() {return new Decoder().decode(consume(check(this)));},
+    async json() {return parseJson(new Decoder().decode(consume(check(this))));},
+    async bytes() {return consume(check(this));},
+    async arrayBuffer() {return consume(check(this)).buffer;}
+  };
+  Object.defineProperties(proto,Object.getOwnPropertyDescriptors(methods));
+}
+// 앱이 교체한 반복자나 메서드를 부르지 않고 헤더와 변경 권한을 함께 복제한다.
+function copyHeaders(source) {
+  const headers = new Headers();
+  const input = fields(source), output = fields(headers);
+  output.guard = input.guard;
+  for (const [name, values] of input.map) output.map.set(name,values.slice());
+  return headers;
+}
+function cloneState(state) {
+  if (state.used) fail();
+  const headers = copyHeaders(state.headers);
+  return {...state,headers,bytes:state.bytes?.slice() ?? null};
+}
+function options(value) {
+  if (value != null && !object(value)) fail();
+  return value ?? {};
+}
+class Request {
+  constructor(input, init = undefined) {
+    if (!arguments.length) fail();
+    const opts = options(init);
+    const original = requests.get(input);
+    const url = new address(original ? original.url : string(input));
+    if (url.username || url.password) fail();
+    const supplied = opts.method;
+    let method = supplied === undefined ? original?.method ?? 'GET' : token(supplied);
+    if (unsafeMethod(method)) fail();
+    if (/^(delete|get|head|options|post|put)$/i.test(method)) method = method.toUpperCase();
+    const initialHeaders = opts.headers;
+    const headers = initialHeaders === undefined && original
+      ? copyHeaders(original.headers) : fill(new Headers(),initialHeaders,'request');
+    const cancellation = opts.signal;
+    const source = cancellation === undefined ? original?.signal : cancellation;
+    const signal = source == null ? new Controller().signal : Signal.any([source]);
+    const state = {url:url.href,method,headers,signal};
+    const value = opts.body;
+    const transfer = value == null && original;
+    if (transfer && original.used) fail();
+    const body = transfer ? {bytes:original.bytes,type:null} : extract(value);
+    if (body.bytes !== null && (method === 'GET' || method === 'HEAD')) fail();
+    installBody(state,body);
+    // 모든 검사가 끝난 뒤에만 원본에서 본문을 이동한다.
+    if (transfer && body.bytes !== null) consume(original);
+    requests.set(this,state);
+  }
+  get url() {return request(this).url;}
+  get method() {return request(this).method;}
+  get headers() {return request(this).headers;}
+  get signal() {return request(this).signal;}
+  clone() {
+    const state = cloneState(request(this));
+    state.signal = Signal.any([state.signal]);
+    const result = Object.create(Request.prototype);
+    requests.set(result,state);
+    return result;
+  }
+}
+function unsignedShort(value) {
+  return (+value >>> 0) & 65535;
+}
+function makeResponse(state) {
+  const result = Object.create(Response.prototype);
+  responses.set(result,state);
+  return result;
+}
+function immutable(type, status, location) {
+  const headers = new Headers();
+  if (location) insert(headers,'location',location,false);
+  fields(headers).guard = 'immutable';
+  return makeResponse({type,status,statusText:'',headers,bytes:null,used:false});
+}
+class Response {
+  constructor(body = null, init = undefined) {
+    const data = extract(body);
+    const opts = options(init);
+    const code = opts.status, description = opts.statusText;
+    const status = code === undefined ? 200 : unsignedShort(code);
+    const statusText = description === undefined ? '' : byteString(description);
+    if (status < 200 || status > 599) throw new RangeError('응답 상태 범위 초과');
+    if (/[^\t\x20-\x7e\x80-\xff]/.test(statusText)) fail();
+    if (data.bytes !== null && [204,205,304].includes(status)) fail();
+    const headers = fill(new Headers(),opts.headers,'response');
+    const state = {type:'default',status,statusText,headers};
+    installBody(state,data);
+    responses.set(this,state);
+  }
+  get type() {return response(this).type;}
+  get status() {return response(this).status;}
+  get statusText() {return response(this).statusText;}
+  get ok() {const status = response(this).status; return status >= 200 && status < 300;}
+  get url() {response(this); return '';}
+  get redirected() {response(this); return false;}
+  get headers() {return response(this).headers;}
+  clone() {return makeResponse(cloneState(response(this)));}
+  static error() {return immutable('error',0);}
+  static redirect(input, status = 302) {
+    const location = new address(string(input)).href;
+    const code = unsignedShort(status);
+    if (![301,302,303,307,308].includes(code)) throw new RangeError('리다이렉트 상태 오류');
+    return immutable('default',code,location);
+  }
+  static json(value, init = undefined) {
+    const body = writeJson(value);
+    if (body === undefined) fail();
+    const result = new Response(encode.encode(body),init);
+    const headers = response(result).headers;
+    if (!fields(headers).map.has('content-type')) insert(headers,'content-type','application/json',false);
+    return result;
+  }
+}
+addBody(Request.prototype,request);
+addBody(Response.prototype,response);
+for (const ctor of [Headers,Request,Response]) {
+  const proto = ctor.prototype;
+  for (const key of Object.getOwnPropertyNames(proto)) {
+    if (key !== 'constructor') Object.defineProperty(proto,key,{enumerable:true});
+  }
+  Object.defineProperty(proto,Symbol.toStringTag,{value:ctor.name, configurable:true});
+  Object.defineProperty(globalThis,ctor.name,{value:ctor,writable:true,configurable:true});
+}
+)SPINONJS"

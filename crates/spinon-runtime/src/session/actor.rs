@@ -158,6 +158,11 @@ pub(super) fn actor_loop(
         let _ = ready.send(Err("V8 URL API를 설치하지 못했습니다".to_owned()));
         return;
     }
+    if unsafe { crate::v8::spinon_v8_runtime_enable_fetch_objects(runtime) } != 0 {
+        unsafe { spinon_v8_runtime_free(runtime) };
+        let _ = ready.send(Err("V8 요청과 응답 객체를 설치하지 못했습니다".to_owned()));
+        return;
+    }
     if lock(&scheduler.state).frames.is_some()
         && unsafe { crate::v8::spinon_v8_runtime_enable_frames(runtime) } != 0
     {

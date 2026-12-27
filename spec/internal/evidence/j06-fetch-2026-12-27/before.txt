@@ -1,0 +1,4 @@
+ios
+Error: fetchCheck[55] ["internal","wrong"] != ["internal","1"]
+android
+Error: fetchCheck[55] ["internal","wrong"] != ["internal","1"]

@@ -82,3 +82,7 @@ python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
 주소는 `node web-reference.mjs url` 및 `node -e "require('./url.js'); console.log(globalThis.urlCheck)"`로 Chrome과 Node의 독립 결과를 수집한다. 두 기준이 다른 행은 [비교 계획](../../plan/j05-url.md)의 판정을 고정한다.
 
 `node web-reference.mjs abort`는 timeout의 파생 이벤트가 끝난 뒤 Chrome 결과를 출력한다. 모바일 검사에서는 같은 관측값 외에 타이머 보류·재개와 세션 재생성도 검사한다.
+
+## J06 요청과 응답
+
+`node web-reference.mjs fetch`로 네트워크 전송 없이 헤더·복제·본문 소비를 수집한다. 두 모바일 세션은 같은 Promise 관측을 대조하고 전송 호스트가 없는 상태에서 fetch가 노출되지 않는지 검사한다.
