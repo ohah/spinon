@@ -10,6 +10,7 @@ assert.ok(['web', 'ios', 'android'].includes(target));
 const dir = mkdtempSync(join(tmpdir(), 'spinon-j02-'));
 const call = (cmd, ...args) => execFileSync(cmd, args, { timeout: 20000, encoding: 'utf8' }).trim();
 const input = readFileSync(new URL('timers.js', import.meta.url), 'utf8');
+const diagnostics = readFileSync(new URL('diagnostics.js', import.meta.url), 'utf8');
 const browser = (...args) => call(process.env.AGENT_BROWSER_BIN || 'agent-browser',
   '--session', 'spinon-j02-' + process.pid, ...args);
 const adb = (...args) => call('adb', '-s', id, ...args);
@@ -17,6 +18,15 @@ let remote;
 try {
   if (target === 'web') {
     browser('open', 'about:blank');
+    browser('eval', diagnostics);
+    browser('wait', '--fn', 'diagnostics.rejections.length >= 2');
+    const observed = JSON.parse(browser('eval', 'globalThis.diagnostics'));
+    console.log(JSON.stringify(observed));
+    assert.deepEqual(observed, {
+      calls: ['debug', 'log', 'info', 'warn', 'error'],
+      converted: 0,
+      rejections: ['unhandled-a', 'unhandled-b'],
+    });
     browser('eval', input);
     browser('wait', '--fn', 'events.includes("end")');
     const result = JSON.parse(browser('eval', '({ua: navigator.userAgent, events})'));
@@ -29,10 +39,11 @@ try {
     const renderer = await bundle('renderer.jsx');
     console.log('renderer.sha256=' + renderer.report.sha256);
     const binary = resolve(directory, target + '-session');
-    const files = [join(dir, 'timers.js'), join(dir, 'mobile.js'), join(dir, 'renderer.js')];
+    const files = [join(dir, 'timers.js'), join(dir, 'mobile.js'), join(dir, 'renderer.js'), join(dir, 'diagnostics.js')];
     writeFileSync(files[0], input);
     writeFileSync(files[1], code);
     writeFileSync(files[2], renderer.code);
+    writeFileSync(files[3], diagnostics);
     if (target === 'ios') {
       console.log(call('xcrun', 'simctl', 'spawn', id, binary, ...files));
     } else {
@@ -42,14 +53,14 @@ try {
       remote = path;
       adb('push', binary, ...files, remote + '/');
       adb('shell', 'chmod 700 ' + remote + '/android-session');
-      console.log(adb('shell', 'cd ' + remote + ' && ./android-session timers.js mobile.js renderer.js'));
+      console.log(adb('shell', 'cd ' + remote + ' && ./android-session timers.js mobile.js renderer.js diagnostics.js'));
     }
   }
 } finally {
   rmSync(dir, { recursive: true });
   if (target === 'web') browser('close');
   if (remote) {
-    adb('shell', 'rm -f', ...['android-session', 'timers.js', 'mobile.js', 'renderer.js'].map(name => remote + '/' + name));
+    adb('shell', 'rm -f', ...['android-session', 'timers.js', 'mobile.js', 'renderer.js', 'diagnostics.js'].map(name => remote + '/' + name));
     adb('shell', 'rmdir', remote);
   }
 }

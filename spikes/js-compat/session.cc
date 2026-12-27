@@ -53,10 +53,12 @@ void Wait(const Session &session, const std::string &condition) {
   }
 }
 #include "renderer-checks.inc"
+#include "diagnostics-checks.inc"
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 4) return 2;
+  if (argc != 5) return 2;
+  CheckDiagnostics(Read(argv[4]));
   auto session = Open();
   Check(Eval(session, Read(argv[1])) == 0, "동기 구간");
   Wait(session, "events.includes('end')");

@@ -15,6 +15,13 @@ pub extern "C" fn spinon_v8_runtime_enable_tasks(_runtime: *mut SpinonV8Runtime)
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn spinon_v8_runtime_take_diagnostics(
+    _runtime: *mut SpinonV8Runtime,
+) -> *const std::ffi::c_char {
+    std::ptr::null()
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn spinon_v8_runtime_timer_delay_us(runtime: *mut SpinonV8Runtime) -> i64 {
     let runtime = unsafe { &*runtime.cast::<FakeV8Runtime>() };
     let timer = runtime.timer.lock().unwrap();

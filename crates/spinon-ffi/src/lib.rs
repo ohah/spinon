@@ -326,6 +326,13 @@ mod tests {
     }
 
     #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_take_diagnostics(
+        _runtime: *mut TestV8Runtime,
+    ) -> *const std::ffi::c_char {
+        std::ptr::null()
+    }
+
+    #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_timer_delay_us(_runtime: *mut TestV8Runtime) -> i64 {
         i64::MAX
     }

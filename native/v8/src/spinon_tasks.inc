@@ -99,7 +99,8 @@ extern "C" int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime) {
                            install("setInterval", RegisterTimer, true) &&
                            install("clearTimeout", ClearTimer, false) &&
                            install("clearInterval", ClearTimer, false) &&
-                           install("queueMicrotask", QueueMicrotask, false);
+                           install("queueMicrotask", QueueMicrotask, false) &&
+                           InstallTaskDiagnostics(isolate, context);
   return runtime->tasks_enabled ? 0 : -1;
 }
 
@@ -149,6 +150,7 @@ extern "C" int32_t spinon_v8_runtime_run_timer(SpinonV8Runtime *runtime) {
       else repeat->second.due = TimerClock::now() + repeat->second.period;
     }
   }
+  FinishTaskDiagnostics(runtime);
   CollectDocumentAtSafePoint(runtime);
   return !failed && runtime->error.empty() && !runtime->was_terminated ? 0 : -1;
 }

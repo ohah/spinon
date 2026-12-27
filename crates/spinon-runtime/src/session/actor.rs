@@ -260,6 +260,7 @@ pub(super) fn actor_loop(
                     error: &error,
                 });
                 failures.append_to(&mut report);
+                append_task_diagnostics(runtime, &mut report);
                 append_snapshot_submission_report(&mut report, snapshot_submission);
                 send_reply(reply, OperationResponse { status, report }, trace_cookie);
             }
@@ -336,6 +337,7 @@ pub(super) fn actor_loop(
                 let mut report =
                     format!("{report} post_v8_us={post_v8_us} report_build_us={report_build_us}");
                 failures.append_to(&mut report);
+                append_task_diagnostics(runtime, &mut report);
                 append_snapshot_submission_report(&mut report, snapshot_submission);
                 let report_finalize_us = report_finalize_started_at.elapsed().as_micros();
                 let actor_before_reply_us = actor_started_at.elapsed().as_micros();
@@ -398,6 +400,14 @@ impl TimerFailures {
             report.push_str(&format!(" timer_failures={} {}", self.count, self.last));
             *self = Self::default();
         }
+    }
+}
+
+fn append_task_diagnostics(runtime: *mut SpinonV8Runtime, report: &mut String) {
+    // Isolate 소유 스레드에서만 읽고 다음 회수 전에 문자열을 복사한다.
+    let value = unsafe { crate::v8::spinon_v8_runtime_take_diagnostics(runtime) };
+    if !value.is_null() {
+        report.push_str(&unsafe { CStr::from_ptr(value) }.to_string_lossy());
     }
 }
 

@@ -37,6 +37,9 @@ unsafe extern "C" {
     pub(crate) fn spinon_v8_runtime_enable_tasks(runtime: *mut SpinonV8Runtime) -> i32;
     pub(crate) fn spinon_v8_runtime_timer_delay_us(runtime: *mut SpinonV8Runtime) -> i64;
     pub(crate) fn spinon_v8_runtime_run_timer(runtime: *mut SpinonV8Runtime) -> i32;
+    pub(crate) fn spinon_v8_runtime_take_diagnostics(
+        runtime: *mut SpinonV8Runtime,
+    ) -> *const c_char;
     pub(crate) fn spinon_v8_runtime_eval(
         runtime: *mut SpinonV8Runtime,
         source: *const c_char,

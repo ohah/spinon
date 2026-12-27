@@ -33,7 +33,18 @@ struct SpinonTimer {
   std::vector<v8::Global<v8::Value>> arguments;
 };
 
+struct SpinonTaskDiagnostics {
+  std::vector<v8::Global<v8::Promise>> pending;
+  std::string console;
+  uint64_t calls = 0;
+  uint64_t rejected = 0;
+  uint64_t untracked = 0;
+  uint64_t console_dropped = 0;
+};
+
 struct SpinonV8Runtime {
+  SpinonTaskDiagnostics diagnostics;
+  std::string last_diagnostics;
   std::map<int32_t, SpinonTimer> timers;
   int32_t last_timer_id = 0;
   bool tasks_enabled = false;
@@ -812,6 +823,7 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 }
 }  // namespace
 
+#include "spinon_diagnostics.inc"
 #include "spinon_tasks.inc"
 
 extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
@@ -938,6 +950,7 @@ extern "C" int32_t spinon_v8_runtime_eval(SpinonV8Runtime *runtime,
     runtime->isolate->PerformMicrotaskCheckpoint();
     return runtime->error.empty() && !runtime->was_terminated ? 0 : -1;
   }();
+  FinishTaskDiagnostics(runtime);
   CollectDocumentAtSafePoint(runtime);
   return result;
 }
@@ -982,6 +995,7 @@ extern "C" int32_t spinon_v8_runtime_dispatch(SpinonV8Runtime *runtime,
     }
     return runtime->error.empty() && !runtime->was_terminated ? 0 : -1;
   }();
+  FinishTaskDiagnostics(runtime);
   {
     ScopedSpinonTrace collection_trace("SpinonR05:document-safe-point");
     CollectDocumentAtSafePoint(runtime);
@@ -1059,6 +1073,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
   if (!runtime) return;
   {
     v8::Isolate::Scope isolate_scope(runtime->isolate);
+    runtime->diagnostics.pending.clear();
     runtime->timers.clear();
     runtime->node_wrappers.clear();
     runtime->event_handler.Reset();

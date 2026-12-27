@@ -53,6 +53,8 @@ S05.2는 [React 버튼 비교 계획](../plan/s05-react-button-host.md)에 따�
 
 S04.10과 S05.2의 [버튼 입력 비교](../plan/s04-confirmed-button-input.md)는 확인된 프레임 선택과 후속 문서 연결 검사를 분리한다.
 
+J02의 [세션 진단 계획](../plan/j02-runtime-diagnostics.md)은 같은 JS 입력으로 Chrome과 두 내장 V8의 거절 처리와 콘솔 인수 변환 유무를 비교한다.
+
 S05.2의 [비동기 접수 계획](../plan/s05-button-queue.md)은 JS 실행을 기다리지 않는 접수, 포화·종료, 실제 Rust 문서의 연결 키 변환을 검증한다.
 
 2026-10-23 C11.4 auto-repeat fixed `calc()` minimum의 구현 전 판정은 [계획](../plan/c11-4-auto-repeat-calc-minimum.md), [6-scene fixture](../tests/fixtures/css/c11/grid-auto-repeat-calc-minimum-c114.html), [Chrome 156 관찰과 규범 독립 계산](internal/evidence/c11-4-auto-repeat-calc-minimum-precomparison-2026-10-23/README.md)에 고정한다. 적용 범위는 positive finite absolute-length calc가 최소값인 `minmax(calc(),1fr)`이며, percent/zero/intrinsic·일반 CSS admission은 제외한다. 이는 계획 oracle이며 Spinon 구현 결과가 아니다.

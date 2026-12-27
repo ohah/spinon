@@ -1,0 +1,66 @@
+run=1
+{"calls":["debug","log","info","warn","error"],"converted":0,"rejections":["unhandled-a","unhandled-b"]}
+{
+  "events": [
+    "sync",
+    "after",
+    "promise",
+    "microtask",
+    "chained",
+    [
+      true,
+      "arg",
+      7
+    ],
+    "nested",
+    "next",
+    1,
+    2,
+    "end"
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}
+run=2
+{"calls":["debug","log","info","warn","error"],"converted":0,"rejections":["unhandled-a","unhandled-b"]}
+{
+  "events": [
+    "sync",
+    "after",
+    "promise",
+    "microtask",
+    "chained",
+    [
+      true,
+      "arg",
+      7
+    ],
+    "nested",
+    "next",
+    1,
+    2,
+    "end"
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}
+run=3
+{"calls":["debug","log","info","warn","error"],"converted":0,"rejections":["unhandled-a","unhandled-b"]}
+{
+  "events": [
+    "sync",
+    "after",
+    "promise",
+    "microtask",
+    "chained",
+    [
+      true,
+      "arg",
+      7
+    ],
+    "nested",
+    "next",
+    1,
+    2,
+    "end"
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}
