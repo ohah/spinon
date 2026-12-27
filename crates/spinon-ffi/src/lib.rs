@@ -375,6 +375,14 @@ mod tests {
     }
 
     #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_eval_graph(
+        _runtime: *mut TestV8Runtime,
+        _graph: *const std::ffi::c_void,
+    ) -> i32 {
+        -1
+    }
+
+    #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_eval(
         _runtime: *mut TestV8Runtime,
         _source: *const std::ffi::c_char,

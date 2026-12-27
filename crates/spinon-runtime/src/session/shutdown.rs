@@ -112,7 +112,7 @@ pub fn run_shutdown_probe() -> Result<String, String> {
             move |sequence, caller_thread_id, trace_cookie, reply| Command::Eval {
                 sequence,
                 trace_cookie,
-                source,
+                source: source.into(),
                 caller_thread_id,
                 reply,
             },
@@ -306,7 +306,7 @@ mod tests {
                 move |sequence, caller_thread_id, trace_cookie, reply| Command::Eval {
                     sequence,
                     trace_cookie,
-                    source,
+                    source: source.into(),
                     caller_thread_id,
                     reply,
                 },
@@ -413,7 +413,7 @@ mod tests {
                     Command::Eval {
                         sequence: 1,
                         trace_cookie: 1001,
-                        source: CString::new("pending").unwrap(),
+                        source: CString::new("pending").unwrap().into(),
                         caller_thread_id: 101,
                         reply,
                     },

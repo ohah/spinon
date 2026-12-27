@@ -98,3 +98,7 @@ python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
 ## J07 기본 읽기 스트림 및 앱 복귀
 
 `node web-reference.mjs streams`로 기본 독자와 메모리 본문을 대조한다. 앱 검사에서는 복귀할 때마다 scheduler-ok와 body-ok를 확인한 다음 고유한 플랫폼 시각 두 건을 검사한다. 동일한 OS 시각은 다시 기다리며, 재현 입력은 frame-checks.inc가 별도로 공급한다.
+
+## J13 로컬 모듈
+
+[재현 절차](../../spec/internal/evidence/j13-v8-modules-2026-12-28/README.md)에 따라 verify-module-web.mjs로 Chrome의 실제 클릭 결과를 얻고 verify-modules.mjs로 iOS 시뮬레이터와 Android 에뮬레이터에서 V8 세션을 실행한다. 두 결과의 sha256 행을 비교해 같은 빌드 파일인지 확인한다.

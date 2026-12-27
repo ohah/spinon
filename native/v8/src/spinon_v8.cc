@@ -56,7 +56,16 @@ struct SpinonDecoder {
   ~SpinonDecoder();
 };
 
+struct SpinonModuleRecord {
+  v8::Global<v8::Module> module;
+  v8::Global<v8::Data> origin;
+  v8::Global<v8::String> url;
+  std::map<std::u16string, size_t> eager;
+  std::map<std::u16string, size_t> lazy;
+};
+
 struct SpinonV8Runtime {
+  std::vector<SpinonModuleRecord> modules;
   SpinonDecoderHost decoder_host{};
   SpinonUrlCallback url = nullptr;
   bool fetch_objects_enabled = false;
@@ -865,6 +874,7 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 #include "spinon_frames.inc"
 #include "spinon_url.inc"
 #include "spinon_fetch.inc"
+#include "spinon_modules.inc"
 
 extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
     SpinonNodeCallback node_callback, SpinonTextCallback text_callback,
@@ -1126,6 +1136,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     runtime->decoders.clear();
     runtime->node_wrappers.clear();
     runtime->event_handler.Reset();
+    runtime->modules.clear();
     runtime->context.Reset();
   }
   runtime->isolate->Dispose();

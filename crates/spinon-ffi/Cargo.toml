@@ -128,6 +128,7 @@ c15-3-wgpu-glyph-paint-fixture-test = [
 ]
 
 [dependencies]
+spinon-graph = { path = "../spinon-graph" }
 spinon-style = { path = "../spinon-style" }
 spinon-runtime = { path = "../spinon-runtime" }
 spinon-render = { path = "../spinon-render" }

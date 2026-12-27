@@ -1,32 +1,11 @@
 //! 로컬 개발 산출물을 확인하는 읽기 전용 명령이다.
 use serde_json::{Value, json};
-use spinon_graph::{Error, GRAPH_SCHEMA_VERSION, Host, Loader, MAX_MANIFEST};
-use std::fs::{self, File};
-use std::io::{self, Read};
+use spinon_graph::{Error, GRAPH_SCHEMA_VERSION, Host, open_local};
 use std::path::Path;
 use std::process::ExitCode;
 
-fn regular(path: &Path) -> io::Result<File> {
-    if !fs::symlink_metadata(path)?.is_file() {
-        return Err(io::ErrorKind::InvalidInput.into());
-    }
-    File::open(path)
-}
-
 fn inspect(dir: &Path, host: Host) -> Result<Value, Error> {
-    let read = |e: io::Error| Error::Read(e.kind());
-    let mut body = Vec::new();
-    regular(&dir.join("manifest.json"))
-        .map_err(read)?
-        .take((MAX_MANIFEST + 1) as u64)
-        .read_to_end(&mut body)
-        .map_err(read)?;
-    let store = dir.join("objects");
-    if !fs::symlink_metadata(&store).map_err(read)?.is_dir() {
-        return Err(Error::Read(io::ErrorKind::InvalidInput));
-    }
-    let mut loader = Loader::new(host);
-    let graph = loader.load(&body, |hex| regular(&store.join(hex)))?;
+    let graph = open_local(dir, host)?;
     Ok(json!({
         "ok": true, "graphSchemaVersion": GRAPH_SCHEMA_VERSION, "snapshotId": graph.id(),
         "features": graph.entries().collect::<Vec<_>>(),

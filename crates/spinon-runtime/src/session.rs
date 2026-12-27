@@ -28,6 +28,7 @@ use std::time::{Duration, Instant};
 mod actor;
 mod button;
 mod frames;
+mod modules;
 pub use button::{RuntimeButtonAdmissionError, RuntimeButtonDispatchError, RuntimeButtonReply};
 mod priority_probe;
 mod report;
@@ -187,7 +188,7 @@ enum Command {
     Eval {
         sequence: u64,
         trace_cookie: u32,
-        source: CString,
+        source: modules::Input,
         caller_thread_id: u64,
         reply: SyncSender<OperationResponse>,
     },
@@ -656,7 +657,7 @@ impl RuntimeSession {
             |sequence, caller_thread_id, trace_cookie, reply| Command::Eval {
                 sequence,
                 trace_cookie,
-                source,
+                source: source.into(),
                 caller_thread_id,
                 reply,
             },

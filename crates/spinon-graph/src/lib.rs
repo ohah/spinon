@@ -1,9 +1,11 @@
 //! 로컬 그래프를 검사하고 전체 검증이 끝난 바이트만 실행 계층에 넘긴다.
 mod changes;
+mod local;
 mod model;
 mod validate;
 
 pub use changes::{Changes, Continuity, Scope};
+pub use local::open_local;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::io::{self, Read};

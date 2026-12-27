@@ -116,6 +116,31 @@ int32_t spinon_v8_runtime_run_frame(SpinonV8Runtime *runtime, uint64_t age_us);
 // 반환 포인터는 다음 회수 또는 런타임 해제 전까지만 유효하다.
 const char *spinon_v8_runtime_take_diagnostics(SpinonV8Runtime *runtime);
 int32_t spinon_v8_runtime_eval(SpinonV8Runtime *runtime, const char *source);
+/* Rust에서 검증한 그래프를 세션 소유 스레드에서 동기적으로 전달한다.
+   입력 배열과 UTF-8 바이트는 호출 중에만 유효하다. */
+typedef struct SpinonModuleBytes {
+  const uint8_t *data;
+  size_t len;
+} SpinonModuleBytes;
+typedef struct SpinonModule {
+  SpinonModuleBytes id;
+  SpinonModuleBytes source;
+} SpinonModule;
+typedef struct SpinonImport {
+  size_t from;
+  size_t to;
+  SpinonModuleBytes specifier;
+  int32_t dynamic;
+} SpinonImport;
+typedef struct SpinonModuleGraph {
+  const SpinonModule *modules;
+  size_t count;
+  const SpinonImport *imports;
+  size_t import_count;
+  size_t entry;
+} SpinonModuleGraph;
+int32_t spinon_v8_runtime_eval_graph(SpinonV8Runtime *runtime,
+                                     const SpinonModuleGraph *graph);
 int32_t spinon_v8_runtime_dispatch(SpinonV8Runtime *runtime, int32_t node_id);
 /* V8가 허용하는 다른 스레드 통지 경로입니다. 성공 0, 잘못된 런타임·단계 -1. */
 int32_t spinon_v8_runtime_notify_memory_pressure(SpinonV8Runtime *runtime,

@@ -1,0 +1,36 @@
+packages
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2362.374083
+C02
+ℹ tests 169
+ℹ suites 0
+ℹ pass 169
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3173.384333
+Rust
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test session::ua_cascade::cache_benchmark::c05_runtime_result_cache_release_benchmark ... ignored, release-only C05.3 worker latency benchmark
+test session::ua_cascade::incremental_benchmark::c05_runtime_incremental_restyle_release_benchmark ... ignored, release-only C05.4 full-vs-incremental runtime benchmark
+test result: ok. 741 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 839.62s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Rust --ignored --test-threads=1
+test session::ua_cascade::cache_benchmark::c05_runtime_result_cache_release_benchmark ... ok
+test session::ua_cascade::incremental_benchmark::c05_runtime_incremental_restyle_release_benchmark ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 741 filtered out; finished in 5.06s

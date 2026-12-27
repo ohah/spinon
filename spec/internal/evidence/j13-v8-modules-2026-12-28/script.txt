@@ -1,0 +1,4 @@
+script-android-development.log:document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+script-android-production.log:document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+script-ios-development.log:document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+script-ios-production.log:document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok

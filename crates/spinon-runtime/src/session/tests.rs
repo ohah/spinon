@@ -116,6 +116,14 @@ pub extern "C" fn spinon_v8_runtime_new(
 }
 
 #[unsafe(no_mangle)]
+extern "C" fn spinon_v8_runtime_eval_graph(
+    _runtime: *mut super::SpinonV8Runtime,
+    _graph: *const c_void,
+) -> i32 {
+    -1
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn spinon_v8_runtime_eval(
     runtime: *mut super::SpinonV8Runtime,
     source: *const c_char,

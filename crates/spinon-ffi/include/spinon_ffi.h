@@ -208,6 +208,18 @@ int32_t spinon_c04_12_root_html_asset_fixture(const char *source,
                                               char *output,
                                               size_t output_capacity);
 #endif
+/* 디렉터리와 호환 정보는 네이티브 호스트가 제공한다. 모든 문자열은 UTF-8이다. */
+typedef struct SpinonLocalGraph {
+  const char *directory;
+  const char *application_id;
+  const char *platform;
+  const char *architecture;
+  const char *runtime_id;
+  const char *feature;
+} SpinonLocalGraph;
+int32_t spinon_runtime_session_eval_local_graph(
+    SpinonRuntimeSession *session, const SpinonLocalGraph *input,
+    char *output, size_t output_capacity);
 int32_t spinon_runtime_session_eval(SpinonRuntimeSession *session,
                                    const char *source, char *output,
                                    size_t output_capacity);

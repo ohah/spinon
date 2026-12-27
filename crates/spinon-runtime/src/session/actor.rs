@@ -12,9 +12,9 @@ use crate::root_html::ParsedRootHtml;
 use crate::v8::{
     spinon_v8_current_thread_id, spinon_v8_runtime_cancel_termination, spinon_v8_runtime_dispatch,
     spinon_v8_runtime_document_collection_stats, spinon_v8_runtime_enable_tasks,
-    spinon_v8_runtime_eval, spinon_v8_runtime_free, spinon_v8_runtime_last_collection_error,
-    spinon_v8_runtime_last_error, spinon_v8_runtime_new, spinon_v8_runtime_run_timer,
-    spinon_v8_runtime_timer_delay_us, spinon_v8_runtime_was_terminated,
+    spinon_v8_runtime_free, spinon_v8_runtime_last_collection_error, spinon_v8_runtime_last_error,
+    spinon_v8_runtime_new, spinon_v8_runtime_run_timer, spinon_v8_runtime_timer_delay_us,
+    spinon_v8_runtime_was_terminated,
 };
 use std::ffi::{CStr, c_char, c_void};
 use std::ptr;
@@ -255,7 +255,7 @@ pub(super) fn actor_loop(
                 callbacks.reset_operation();
                 let document_revision_before = callbacks.document.document_revision();
                 let started_at = Instant::now();
-                let v8_result = unsafe { spinon_v8_runtime_eval(runtime, source.as_ptr()) };
+                let v8_result = unsafe { source.evaluate(runtime) };
                 let v8_call_us = started_at.elapsed().as_micros();
                 let snapshot_submission =
                     publish_document_change(&callbacks, &ua_cascade, document_revision_before);

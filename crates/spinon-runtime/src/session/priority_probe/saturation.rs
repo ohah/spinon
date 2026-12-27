@@ -226,7 +226,7 @@ fn enqueue_accepted_marker(
         |sequence, caller_thread_id, trace_cookie, reply| Command::Eval {
             sequence,
             trace_cookie,
-            source,
+            source: source.into(),
             caller_thread_id,
             reply,
         },
@@ -252,7 +252,7 @@ fn enqueue_overflow_marker(
         |sequence, caller_thread_id, trace_cookie, reply| Command::Eval {
             sequence,
             trace_cookie,
-            source,
+            source: source.into(),
             caller_thread_id,
             reply,
         },

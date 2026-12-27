@@ -54,6 +54,7 @@ void Wait(const Session &session, const std::string &condition) {
     std::this_thread::sleep_for(2ms);
   }
 }
+#include "module-checks.inc"
 #include "renderer-checks.inc"
 #include "diagnostics-checks.inc"
 #include "timer-lifecycle-checks.inc"
@@ -63,6 +64,7 @@ void Wait(const Session &session, const std::string &condition) {
 }  // namespace
 
 int main(int argc, char **argv) {
+  if (argc == 3 && std::strcmp(argv[1], "--modules") == 0) return CheckModules(argv[2]);
   if (argc == 3 && std::strcmp(argv[1], "--document") == 0) {
     auto session = Open();
     Check(Eval(session, Read(argv[2])) == 0, "문서 어댑터 초기화");

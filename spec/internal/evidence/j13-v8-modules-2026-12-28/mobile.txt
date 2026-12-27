@@ -1,0 +1,17 @@
+node=[true,"한글",true,42,"shared,main,lazy"]
+sha256={"platform":"ios","name":"vite","fingerprints":[["resource:assets/lazy.js","sha256:7b172cbabfd5aec49a22b60c9f86b9e91b23a4e07735007bc3066c4f71e8f72b"],["resource:assets/main.js","sha256:beef6a69301dd5c76c70034167ec44e06f862d088bb34be2af8169ba60e1d4e8"]]}
+sha256={"platform":"ios","name":"rspack","fingerprints":[["resource:features/lazy.js","sha256:dffd19f55643fdd0dba9858b836ea2becdd3f9c1660551093f3411cef8205bd4"],["resource:index.js","sha256:3bf6d7e977f88ada2ac3da1d021f64c286763cfc87a5206da5eeb6bb7f29a510"]]}
+sha256={"platform":"android","name":"vite","fingerprints":[["resource:assets/lazy.js","sha256:7b172cbabfd5aec49a22b60c9f86b9e91b23a4e07735007bc3066c4f71e8f72b"],["resource:assets/main.js","sha256:beef6a69301dd5c76c70034167ec44e06f862d088bb34be2af8169ba60e1d4e8"]]}
+sha256={"platform":"android","name":"rspack","fingerprints":[["resource:features/lazy.js","sha256:dffd19f55643fdd0dba9858b836ea2becdd3f9c1660551093f3411cef8205bd4"],["resource:index.js","sha256:3bf6d7e977f88ada2ac3da1d021f64c286763cfc87a5206da5eeb6bb7f29a510"]]}
+platform=ios
+bundle=vite lazy=once namespace=same document=대기,열기1,열기2
+bundle=rspack lazy=once namespace=same document=대기,열기1,열기2
+preflight=ok graph=ok retry=ok entry-error=ok
+ready=remove-source
+cycle=ok meta=ok cache=ok errors=ok origin=ok immutable=ok
+platform=android
+bundle=vite lazy=once namespace=same document=대기,열기1,열기2
+bundle=rspack lazy=once namespace=same document=대기,열기1,열기2
+preflight=ok graph=ok retry=ok entry-error=ok
+ready=remove-source
+cycle=ok meta=ok cache=ok errors=ok origin=ok immutable=ok
