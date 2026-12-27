@@ -76,6 +76,6 @@ Android route는 `spinon_c182_alpha_image=true`, iOS route는 `--spinon-c182-alp
 
 Chrome `155.0.8059.85`, DPR 1의 고정 10개 CSS pixel 좌표를 Android AVD PixelCopy `10/10`, iOS Metal drawable `10/10`과 각각 대조했다. 동일 좌표를 전체 화면 screenshot에서도 `10/10` exact로 확인했고 fixture 바깥 제목·부제·상태·배경 anchor 네 점도 각 화면에서 확인했다. Android 표면은 `210×105`, scale `2.625`; iOS drawable은 `240×120`, scale `3`이다. iOS Metal readback은 OS compositor 제출 전이며 전체 화면 캡처는 별도 Simulator screenshot이다.
 
-C18.1 opaque image·border overpaint·overflow·hidden clip 회귀는 두 플랫폼에서 drawable/surface `9/9`, 전체 화면 `9/9`, anchor `4/4`로 통과했다. Android 근거는 [C18.1 regression](./evidence/c18-2-alpha-image-android-api37-2026-10-16/c181-regression/README.md), iOS 근거는 [C18.1 regression](./evidence/c18-2-alpha-image-ios-simulator-2026-10-16/c181-regression/README.md)다.
+C18.1 opaque image·border overpaint·overflow·hidden clip 회귀는 두 플랫폼에서 drawable/surface `9/9`, 전체 화면 `9/9`, anchor `4/4`로 통과했다. Android 근거는 [C18.1 regression](./evidence/c18-2-alpha-image-android-api37-2026-10-16/c181-regression/), iOS 근거는 [C18.1 regression](./evidence/c18-2-alpha-image-ios-simulator-2026-10-16/c181-regression/)다.
 
 이 evidence는 지정된 ANGLE SwiftShader Android AVD와 iOS Simulator GPU에 한정한다. Android 실기기·물리 display scanout, iOS 실기기·hardware GPU, surface UNorm을 지원하지 않는 기기, 다른 PNG sampling/color profile, 실제 앱 URL loader, 제품 image lifecycle, C14/C18/U05 전체 또는 CSS/WPT 적합성을 증명하지 않는다. 구현·계획을 포함해 C18.2는 내부 fixture slice이며 상위 C18과 공개 image 지원은 미완료다.

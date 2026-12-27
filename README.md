@@ -21,6 +21,7 @@ mise install
 mise exec -- bun install --frozen-lockfile
 mise exec -- bun run docs:dev
 mise exec -- bun run docs:build
+mise exec -- node packages/docs/check-site.mjs
 mise exec -- bun run test
 mise exec -- bun run verify:r06-priority:simulators
 ```

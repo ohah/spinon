@@ -63,19 +63,19 @@
         </figure>
         <figure class="panel">
           <a href="/spinon/c12-4-ios-iphone-17-pro-simulator.png"><img src="/spinon/c12-4-ios-iphone-17-pro-simulator.png" alt="iOS Simulator에서 겹치는 C12.4 단색 상자 장면"></a>
-          <figcaption><strong>iOS Simulator · Metal 화면 실행</strong>기본 C12.4 runtime 화면 제출 캡처입니다. Surface pixel 비교는 아래의 별도 8-case Metal readback 결과를 참조하세요. <a href="/spinon/c12-4-ios-simulator-rerun-2026-10-11.log">원본 실행 로그</a></figcaption>
+          <figcaption><strong>iOS Simulator · Metal 화면 실행</strong>기본 C12.4 runtime 화면 제출 캡처입니다. Surface pixel 비교는 아래의 별도 8-case Metal readback 결과를 참조하세요. <span title="원본 경로 미확인">원본 실행 로그 (원본 미확인)</span></figcaption>
         </figure>
         <figure class="panel">
           <a href="/spinon/c12-4-android-api37-matrix-deep-graph-rerun-2026-10-11.png"><img src="/spinon/c12-4-android-api37-matrix-deep-graph-rerun-2026-10-11.png" alt="Android API 37 AVD에서 기본 장면과 26개 장면 matrix 완료 상태"></a>
           <figcaption><strong>Android AVD · 26-scene matrix 재실행</strong>2026-10-11 17:15 KST. Android 17/API 37, 실기기 없이 실행했습니다. 화면은 기본 10-node scene과 26/26 matrix 상태를 보여줍니다. 각 matrix scene의 surface pixel 비교는 아닙니다. <a href="/spinon/c12-4-android-api37-matrix-2026-10-11.json">Chrome geometry 비교</a> · <a href="/spinon/c12-4-android-api37-matrix-deep-graph-rerun-2026-10-11.log">장면별 로그</a></figcaption>
         </figure>
         <figure class="panel">
-          <a href="/spinon/spec/internal/evidence/c12-4-android-surface-pixels-2026-10-11/run-c124-20261011T100934321Z-68d7a5c4/flex-row-reverse-paint.png"><img src="/spinon/spec/internal/evidence/c12-4-android-surface-pixels-2026-10-11/run-c124-20261011T100934321Z-68d7a5c4/flex-row-reverse-paint.png" alt="Android API 37 AVD SurfaceView PixelCopy로 캡처한 row-reverse 장면"></a>
-          <figcaption><strong>Android AVD · row-reverse SurfaceView PixelCopy</strong>Android 17/API 37, density 2.625, 840×630 pixel surface. 겹친 source-first box의 파란 pixel `[40,102,246,255]`가 pinned Chrome 표본과 일치합니다. <a href="/spinon/spec/internal/evidence/c12-4-android-surface-pixels-2026-10-11/run-c124-20261011T100934321Z-68d7a5c4/comparison.json">21 scene·22 sample 비교 JSON</a></figcaption>
+          <a href="https://github.com/ohah/spinon/blob/main/spec/internal/evidence/c12-4-android-surface-pixels-2026-10-11/run-c124-20261011T100934321Z-68d7a5c4/flex-row-reverse-paint.png"><img src="/spinon/spec/internal/evidence/c12-4-android-surface-pixels-2026-10-11/run-c124-20261011T100934321Z-68d7a5c4/flex-row-reverse-paint.png" alt="Android API 37 AVD SurfaceView PixelCopy로 캡처한 row-reverse 장면"></a>
+          <figcaption><strong>Android AVD · row-reverse SurfaceView PixelCopy</strong>Android 17/API 37, density 2.625, 840×630 pixel surface. 겹친 source-first box의 파란 pixel `[40,102,246,255]`가 pinned Chrome 표본과 일치합니다. <a href="https://github.com/ohah/spinon/blob/main/spec/internal/evidence/c12-4-android-surface-pixels-2026-10-11/run-c124-20261011T100934321Z-68d7a5c4/comparison.json">21 scene·22 sample 비교 JSON</a></figcaption>
         </figure>
         <figure class="panel">
-          <a href="/spinon/spec/internal/evidence/c12-4-ios-metal-surface-pixels-2026-10-11/run-c124-ios-20261011T105945959Z-ce5b401c/flex-row-reverse-paint-order-0-0.png"><img src="/spinon/spec/internal/evidence/c12-4-ios-metal-surface-pixels-2026-10-11/run-c124-ios-20261011T105945959Z-ce5b401c/flex-row-reverse-paint-order-0-0.png" alt="iOS Simulator의 Metal surface에서 읽은 row-reverse 표본 장면"></a>
-          <figcaption><strong>iOS Simulator · 실제 Metal surface 표본</strong>iPhone 17 Pro / iOS 26.2 Simulator. Metal drawable의 pixel을 직접 읽어 pinned Chrome 기대값과 맞췄습니다. <a href="/spinon/spec/internal/evidence/c12-4-ios-metal-surface-pixels-2026-10-11/run-c124-ios-20261011T105945959Z-ce5b401c/comparison.json">8-case 비교 JSON</a> · <a href="/spinon/plan/c12-4-ios-metal-surface-pixels.html">계획·한계</a></figcaption>
+          <a href="https://github.com/ohah/spinon/blob/main/spec/internal/evidence/c12-4-ios-metal-surface-pixels-2026-10-11/run-c124-ios-20261011T105945959Z-ce5b401c/flex-row-reverse-paint-order-0-0.png"><img src="/spinon/spec/internal/evidence/c12-4-ios-metal-surface-pixels-2026-10-11/run-c124-ios-20261011T105945959Z-ce5b401c/flex-row-reverse-paint-order-0-0.png" alt="iOS Simulator의 Metal surface에서 읽은 row-reverse 표본 장면"></a>
+          <figcaption><strong>iOS Simulator · 실제 Metal surface 표본</strong>iPhone 17 Pro / iOS 26.2 Simulator. Metal drawable의 pixel을 직접 읽어 pinned Chrome 기대값과 맞췄습니다. <a href="https://github.com/ohah/spinon/blob/main/spec/internal/evidence/c12-4-ios-metal-surface-pixels-2026-10-11/run-c124-ios-20261011T105945959Z-ce5b401c/comparison.json">8-case 비교 JSON</a> · <a href="https://github.com/ohah/spinon/blob/main/plan/c12-4-ios-metal-surface-pixels.md">계획·한계</a></figcaption>
         </figure>
       </div>
 
@@ -89,12 +89,12 @@
             <li>지원 scene의 fixture node 64개 frame은 고정 Chrome reference와 최대 오차 0 CSS px였습니다. 허용치는 0.5 CSS px입니다.</li>
             <li>Android API 37 AVD의 실제 <code>SurfaceView</code>를 <code>PixelCopy</code>로 읽었습니다. 21개 지원 scene과 22개 표본이 모두 일치했고 최대 channel error는 0이었습니다.</li>
             <li>여덟 `row`·`row-reverse`·`column`·`column-reverse` 및 order 조합은 Rust paint-rank, macOS WGPU, iOS Metal surface pixel에서 pinned Chrome 표본과 일치했습니다. iOS 실험은 8/8, channel tolerance 0입니다.</li>
-            <li>iOS Simulator와 Android API 37 AVD에서 C12.4 runtime session 0·1·2·4·8개를 누적 생성·해제하고 단계별 memory를 세 번씩 수집했습니다. 8 MiB/session은 worker stack 요청값이며 process memory와 구분합니다. <a href="/spinon/spec/internal/evidence/c12-4-concurrent-session-stack-cost-2026-10-11.html">측정표와 원본 로그</a></li>
+            <li>iOS Simulator와 Android API 37 AVD에서 C12.4 runtime session 0·1·2·4·8개를 누적 생성·해제하고 단계별 memory를 세 번씩 수집했습니다. 8 MiB/session은 worker stack 요청값이며 process memory와 구분합니다. <a href="/spinon/internal/evidence/c12-4-concurrent-session-stack-cost-2026-10-11.html">측정표와 원본 로그</a></li>
             <li>reverse Flex paint는 Chrome 154의 관측을 따르는 제한 호환 예외입니다. W3C Flexbox Level 1 §4.3/§5.1 설명과 충돌하며 표준 적합성 주장이 아닙니다.</li>
             <li>macOS headless WGPU readback 네 표본은 cyan, green, red, root background의 기대 RGBA와 정확히 일치합니다.</li>
             <li>painter의 명시적 <code>Vec::try_reserve</code> capacity-growth 지점마다 실패를 주입해 stage별 오류를 확인했습니다. 실제 전역 allocator OOM을 재현한 실험은 아닙니다.</li>
             <li>합성 paint-context graph 50,000단계 깊이와 50,000개 형제 폭을 flatten하고 모든 NodeId 순서를 확인했습니다.</li>
-            <li>실제 HostDocument→Stylo→Taffy→paint graph 128 nodes는 기본 test stack에서 통과하고 1,024 nodes는 32 MiB test stack에서 통과했습니다. 재현 조건은 <a href="/spinon/spec/internal/evidence/c12-4-document-graph-stress-2026-10-11.html">깊은 그래프 실행 근거</a>에 있습니다.</li>
+            <li>실제 HostDocument→Stylo→Taffy→paint graph 128 nodes는 기본 test stack에서 통과하고 1,024 nodes는 32 MiB test stack에서 통과했습니다. 재현 조건은 <a href="/spinon/internal/evidence/c12-4-document-graph-stress-2026-10-11.html">깊은 그래프 실행 근거</a>에 있습니다.</li>
           </ul>
         </section>
         <section class="panel">
@@ -113,17 +113,17 @@
 
       <nav aria-label="관련 문서">
         <a href="/spinon/roadmap.html">구현 로드맵</a>
-        <a href="/spinon/plan/c12-4-stacking-context.html">C12.4 구현 계획</a>
-        <a href="/spinon/spec/internal/0058-c12-4-stacking-context.html">C12.4 내부 계약</a>
-        <a href="/spinon/plan/c12-4-android-surface-pixels.html">Android AVD pixel 검증 계획·결과</a>
-        <a href="/spinon/plan/c12-4-ios-metal-surface-pixels.html">iOS Metal surface pixel 계획·결과</a>
-        <a href="/spinon/plan/c12-4-concurrent-session-stack-cost.html">동시 session 비용 계획</a>
-        <a href="/spinon/spec/internal/evidence/c12-4-concurrent-session-stack-cost-2026-10-11.html">동시 session 측정표</a>
-        <a href="/spinon/spec/internal/evidence/c12-4-flex-reverse-paint-implementation-review-2026-10-11.html">reverse Flex 구현 근거</a>
-        <a href="/spinon/spec/internal/evidence/c12-4-stacking-implementation-review-2026-10-11.html">구현 실패 관점 검토</a>
-        <a href="/spinon/spec/internal/evidence/c12-4-android-runtime-matrix-implementation-review-2026-10-11.html">Android matrix 검토</a>
-        <a href="/spinon/spec/internal/evidence/c12-4-reservation-stress-review-2026-10-11.html">예약 실패·깊이 스트레스 검토</a>
-        <a href="/spinon/spec/internal/evidence/c12-4-document-graph-stress-2026-10-11.html">실제 문서 그래프 깊이 검토</a>
+        <a href="https://github.com/ohah/spinon/blob/main/plan/c12-4-stacking-context.md">C12.4 구현 계획</a>
+        <a href="/spinon/internal/0058-c12-4-stacking-context.html">C12.4 내부 계약</a>
+        <a href="https://github.com/ohah/spinon/blob/main/plan/c12-4-android-surface-pixels.md">Android AVD pixel 검증 계획·결과</a>
+        <a href="https://github.com/ohah/spinon/blob/main/plan/c12-4-ios-metal-surface-pixels.md">iOS Metal surface pixel 계획·결과</a>
+        <a href="https://github.com/ohah/spinon/blob/main/plan/c12-4-concurrent-session-stack-cost.md">동시 session 비용 계획</a>
+        <a href="/spinon/internal/evidence/c12-4-concurrent-session-stack-cost-2026-10-11.html">동시 session 측정표</a>
+        <a href="/spinon/internal/evidence/c12-4-flex-reverse-paint-implementation-review-2026-10-11.html">reverse Flex 구현 근거</a>
+        <a href="/spinon/internal/evidence/c12-4-stacking-implementation-review-2026-10-11.html">구현 실패 관점 검토</a>
+        <a href="/spinon/internal/evidence/c12-4-android-runtime-matrix-implementation-review-2026-10-11.html">Android matrix 검토</a>
+        <a href="/spinon/internal/evidence/c12-4-reservation-stress-review-2026-10-11.html">예약 실패·깊이 스트레스 검토</a>
+        <a href="/spinon/internal/evidence/c12-4-document-graph-stress-2026-10-11.html">실제 문서 그래프 깊이 검토</a>
       </nav>
     </main>
   </body>

@@ -1,5 +1,6 @@
 import * as path from 'node:path';
 import { defineConfig } from '@rspress/core';
+import { archiveAnchors, repositoryLinks } from './repository-links.mjs';
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../..');
 const configuredOutDir = process.env.SPINON_DOC_OUT_DIR;
@@ -11,6 +12,12 @@ export default defineConfig({
     : path.join(import.meta.dirname, 'build/site'),
   base: process.env.SPINON_DOC_BASE ?? '/spinon/',
   themeDir: path.join(import.meta.dirname, 'theme'),
+  // 근거 폴더의 빌드 설정과 검증 스크립트를 클라이언트 페이지로 실행하지 않는다.
+  route: { extensions: ['.md', '.mdx'] },
+  markdown: {
+    remarkPlugins: [[repositoryLinks, { root: repositoryRoot }]],
+    rehypePlugins: [[archiveAnchors, { root: repositoryRoot }]],
+  },
   lang: 'ko',
   title: '스피논 문서',
   description: '스피논의 구현 상태와 버전별 API 명세',

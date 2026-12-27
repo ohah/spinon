@@ -46,7 +46,7 @@ author stylesheet는 아래 computed property에 대응하는 선언만 사용�
 
 ## 비교 모델
 
-기준은 [C01.2 고정 Chromium layout oracle](../evidence/css-c01-layout-2026-10-02.md)의 Chrome `154.0.8037.95`, Chromium revision `@05d469856e75794131cc2e5d9b2f6b6f10a70388`, macOS `26.5.1` arm64 결과다. 선택 case는 `flex-fractional-growth`이며 viewport `800×600`, 부모 `301×40`, `column-gap:5px`, 자식 `flex:1 1 0`, `2 1 0`, `3 1 0`이다. 비교 fixture는 부모 기준 상대 좌표로 정규화한다. 부모의 C01.2 절대 위치 `(20,180)`은 adapter의 root 좌표 원점 `(0,0)`과 비교하지 않는다.
+기준은 [C01.2 고정 Chromium layout oracle](./evidence/css-c01-layout-2026-10-02.md)의 Chrome `154.0.8037.95`, Chromium revision `@05d469856e75794131cc2e5d9b2f6b6f10a70388`, macOS `26.5.1` arm64 결과다. 선택 case는 `flex-fractional-growth`이며 viewport `800×600`, 부모 `301×40`, `column-gap:5px`, 자식 `flex:1 1 0`, `2 1 0`, `3 1 0`이다. 비교 fixture는 부모 기준 상대 좌표로 정규화한다. 부모의 C01.2 절대 위치 `(20,180)`은 adapter의 root 좌표 원점 `(0,0)`과 비교하지 않는다.
 
 | node | x | y | width | height |
 | --- | ---: | ---: | ---: | ---: |
