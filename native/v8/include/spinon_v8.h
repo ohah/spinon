@@ -96,6 +96,10 @@ SpinonV8Runtime *spinon_v8_runtime_new(SpinonNodeCallback node_callback,
 int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime);
 int64_t spinon_v8_runtime_timer_delay_us(SpinonV8Runtime *runtime);
 int32_t spinon_v8_runtime_run_timer(SpinonV8Runtime *runtime);
+/* 작업 큐 설치 직후 호스트가 프레임 신호를 공급할 때만 선택합니다.
+   실행 결과는 성공 0, 대기 요청 없음 1, 예외 또는 중단 -1입니다. */
+int32_t spinon_v8_runtime_enable_frames(SpinonV8Runtime *runtime);
+int32_t spinon_v8_runtime_run_frame(SpinonV8Runtime *runtime, uint64_t age_us);
 // 세션 소유자만 호출한다. 미수집 정보가 없으면 NULL이다.
 // 반환 포인터는 다음 회수 또는 런타임 해제 전까지만 유효하다.
 const char *spinon_v8_runtime_take_diagnostics(SpinonV8Runtime *runtime);

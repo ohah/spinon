@@ -1,4 +1,4 @@
-use super::report::{OperationReport, append_early_error_context, operation_report};
+use super::report::{OperationReport, TaskFailures, append_early_error_context, operation_report};
 use super::scheduler::ReadyTask;
 use super::trace::send_reply;
 use super::ua_cascade::RuntimeUaCascadeHandle;
@@ -147,6 +147,14 @@ pub(super) fn actor_loop(
         return;
     }
 
+    if lock(&scheduler.state).frames.is_some()
+        && unsafe { crate::v8::spinon_v8_runtime_enable_frames(runtime) } != 0
+    {
+        unsafe { spinon_v8_runtime_free(runtime) };
+        let _ = ready.send(Err("V8 프레임 콜백을 설치하지 못했습니다".to_owned()));
+        return;
+    }
+
     let owner_thread_id = current_thread_id();
     {
         let mut state = lock(&control);
@@ -160,11 +168,12 @@ pub(super) fn actor_loop(
         return;
     }
 
-    let mut failures = TimerFailures::default();
+    let mut failures = TaskFailures::default();
+    let mut frames = TaskFailures::default();
     while let Some(task) = scheduler.receive(next_deadline(runtime)) {
         let queued = match task {
             ReadyTask::Command(queued) => queued,
-            ReadyTask::Timer => {
+            ReadyTask::Timer | ReadyTask::Frame(_) => {
                 let Ok(generation) = begin_execution(&control, runtime) else {
                     // 종료 신호와 만료가 경합해도 대기 명령의 거부 응답은 전달한다.
                     scheduler.stop();
@@ -172,7 +181,17 @@ pub(super) fn actor_loop(
                 };
                 callbacks.reset_operation();
                 let revision = callbacks.document.document_revision();
-                let result = unsafe { spinon_v8_runtime_run_timer(runtime) };
+                let (result, errors) = if let ReadyTask::Frame(pulse) = task {
+                    (
+                        unsafe { crate::v8::spinon_v8_runtime_run_frame(runtime, pulse.age_us()) },
+                        &mut frames,
+                    )
+                } else {
+                    (
+                        unsafe { spinon_v8_runtime_run_timer(runtime) },
+                        &mut failures,
+                    )
+                };
                 publish_document_change(&callbacks, &ua_cascade, revision);
                 let terminated = unsafe { spinon_v8_runtime_was_terminated(runtime) != 0 };
                 let cancelled = finish_execution(&control, runtime, generation);
@@ -182,7 +201,7 @@ pub(super) fn actor_loop(
                     } else {
                         ERR_JAVASCRIPT
                     };
-                    failures.record(status, &v8_error(runtime));
+                    errors.record(status, &v8_error(runtime));
                 }
                 continue;
             }
@@ -259,7 +278,8 @@ pub(super) fn actor_loop(
                     collection_stats,
                     error: &error,
                 });
-                failures.append_to(&mut report);
+                failures.append_to("timer", &mut report);
+                frames.append_to("frame", &mut report);
                 append_task_diagnostics(runtime, &mut report);
                 append_snapshot_submission_report(&mut report, snapshot_submission);
                 send_reply(reply, OperationResponse { status, report }, trace_cookie);
@@ -336,7 +356,8 @@ pub(super) fn actor_loop(
                 let report_finalize_started_at = Instant::now();
                 let mut report =
                     format!("{report} post_v8_us={post_v8_us} report_build_us={report_build_us}");
-                failures.append_to(&mut report);
+                failures.append_to("timer", &mut report);
+                frames.append_to("frame", &mut report);
                 append_task_diagnostics(runtime, &mut report);
                 append_snapshot_submission_report(&mut report, snapshot_submission);
                 let report_finalize_us = report_finalize_started_at.elapsed().as_micros();
@@ -380,27 +401,6 @@ fn next_deadline(runtime: *mut SpinonV8Runtime) -> Option<Instant> {
     } else {
         now + delta
     })
-}
-
-#[derive(Default)]
-struct TimerFailures {
-    count: u64,
-    last: String,
-}
-
-impl TimerFailures {
-    fn record(&mut self, status: i32, message: &str) {
-        self.count = self.count.saturating_add(1);
-        let summary = message.chars().take(256).collect::<String>();
-        self.last = format!("timer_status={status} timer_error={summary:?}");
-    }
-
-    fn append_to(&mut self, report: &mut String) {
-        if self.count != 0 {
-            report.push_str(&format!(" timer_failures={} {}", self.count, self.last));
-            *self = Self::default();
-        }
-    }
 }
 
 fn append_task_diagnostics(runtime: *mut SpinonV8Runtime, report: &mut String) {

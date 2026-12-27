@@ -14,6 +14,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 mod button;
+mod frames;
 mod root_html_block_borders;
 mod root_html_flex;
 mod root_html_flex_baseline;

@@ -1,0 +1,5 @@
+test session::tests::frames::only_frame_sessions_accept_signals_and_only_after_activation ... ok
+test session::tests::frames::pause_discards_waiting_signal_and_rejects_old_epoch_after_resume ... ok
+test session::tests::frames::waiting_frames_keep_latest_signal_and_input_precedes_frame ... ok
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 670 filtered out; finished in 0.36s
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -87,3 +87,29 @@ pub(super) fn operation_report(report: OperationReport<'_>) -> String {
         collection_stats.runtime_poisoned,
     )
 }
+
+#[derive(Default)]
+pub(super) struct TaskFailures {
+    count: u64,
+    status: i32,
+    last: String,
+}
+
+impl TaskFailures {
+    pub(super) fn record(&mut self, status: i32, message: &str) {
+        self.count = self.count.saturating_add(1);
+        let summary = message.chars().take(256).collect::<String>();
+        self.status = status;
+        self.last = summary;
+    }
+
+    pub(super) fn append_to(&mut self, name: &str, report: &mut String) {
+        if self.count != 0 {
+            report.push_str(&format!(
+                " {name}_failures={} {name}_status={} {name}_error={:?}",
+                self.count, self.status, self.last
+            ));
+            *self = Self::default();
+        }
+    }
+}

@@ -68,10 +68,36 @@ pub unsafe extern "C" fn spinon_runtime_session_new(
     output: *mut c_char,
     output_capacity: usize,
 ) -> *mut SpinonRuntimeSession {
+    unsafe { create_session(output, output_capacity, RuntimeSession::new) }
+}
+
+/// 플랫폼이 프레임 신호를 보내는 세션을 보류 상태로 생성합니다.
+///
+/// # Safety
+/// 출력 버퍼는 NULL이거나 output_capacity 바이트만큼 쓸 수 있어야 합니다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_runtime_session_new_with_animation_frames(
+    output: *mut c_char,
+    output_capacity: usize,
+) -> *mut SpinonRuntimeSession {
+    unsafe {
+        create_session(
+            output,
+            output_capacity,
+            RuntimeSession::new_with_animation_frames,
+        )
+    }
+}
+
+unsafe fn create_session(
+    output: *mut c_char,
+    output_capacity: usize,
+    create: fn() -> Result<(RuntimeSession, String), String>,
+) -> *mut SpinonRuntimeSession {
     if output.is_null() || output_capacity == 0 {
         return ptr::null_mut();
     }
-    let (session, report) = match RuntimeSession::new() {
+    let (session, report) = match create() {
         Ok(session) => session,
         Err(error) => {
             let _ = unsafe { write_report(output, output_capacity, &error) };
@@ -294,6 +320,38 @@ unsafe fn session_dispatch_with_priority(
     }
     let response = unsafe { &*session.cast::<RuntimeSession>() }.dispatch(node_id, priority);
     write_response(response, output, output_capacity)
+}
+
+/// 0은 보류, 이전 세대보다 큰 값은 재개입니다.
+///
+/// # Safety
+/// 세션 포인터는 NULL 또는 유효한 세션이어야 합니다. 해제와 겹치면 안 됩니다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_runtime_session_set_frame_epoch(
+    session: *mut SpinonRuntimeSession,
+    epoch: u64,
+) -> i32 {
+    if session.is_null() {
+        return ERR_ARGUMENT;
+    }
+    unsafe { &*session.cast::<RuntimeSession>() }.set_frame_epoch(epoch)
+}
+
+/// 같은 세대에서 더 새로운 프레임 신호 한 개를 대기 없이 접수합니다.
+///
+/// # Safety
+/// 세션 포인터는 NULL 또는 유효한 세션이어야 합니다. 해제와 겹치면 안 됩니다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_runtime_session_try_submit_frame(
+    session: *mut SpinonRuntimeSession,
+    epoch: u64,
+    id: u64,
+    age_us: u64,
+) -> i32 {
+    if session.is_null() {
+        return ERR_ARGUMENT;
+    }
+    unsafe { &*session.cast::<RuntimeSession>() }.try_submit_frame(epoch, id, age_us)
 }
 
 /// 호스트가 타이머 작업 선택을 보류(1)하거나 재개(0)합니다.

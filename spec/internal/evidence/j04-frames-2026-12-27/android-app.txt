@@ -1,0 +1,13 @@
+4716 onResume ready
+4716 onPause held
+4716 onResume resumed-1 scheduler-ok
+4716 frame 2 1 242848973524 1312 ok
+4716 frame 2 2 242865640190 418 ok
+4716 onPause held
+4716 onResume resumed-2 scheduler-ok
+4716 frame 3 1 243498973498 612 ok
+4716 frame 3 2 243515640164 722 ok
+4716 onPause held
+4716 onResume resumed-3 scheduler-ok
+4716 frame 4 1 244148973472 1781 ok
+4716 frame 4 2 244165640138 1559 ok

@@ -14,7 +14,7 @@ const diagnostics = readFileSync(new URL('diagnostics.js', import.meta.url), 'ut
 const browser = (...args) => call(process.env.AGENT_BROWSER_BIN || 'agent-browser',
   '--session', 'spinon-j02-' + process.pid, ...args);
 const adb = (...args) => call('adb', '-s', id, ...args);
-let remote;
+let remote, names;
 try {
   const scheduler = await bundle('scheduler-live.js');
   assert.ok(scheduler.report.modules.includes('node_modules/scheduler/cjs/scheduler.production.js'));
@@ -49,14 +49,20 @@ try {
     const renderer = await bundle('renderer.jsx');
     console.log('renderer.sha256=' + renderer.report.sha256);
     const binary = resolve(directory, target + '-session');
-    const files = [join(dir, 'timers.js'), join(dir, 'mobile.js'), join(dir, 'renderer.js'), join(dir, 'diagnostics.js'), join(dir, 'scheduler.js')];
-    writeFileSync(files[0], input);
-    writeFileSync(files[1], code);
-    writeFileSync(files[2], renderer.code);
-    writeFileSync(files[3], diagnostics);
-    writeFileSync(files[4], scheduler.code);
+    const entries = [
+      ['timers.js', input], ['mobile.js', code], ['renderer.js', renderer.code],
+      ['diagnostics.js', diagnostics], ['scheduler.js', scheduler.code],
+      ['frames.js', readFileSync(new URL('frames.js', import.meta.url), 'utf8')],
+    ];
+    names = entries.map(([name]) => name);
+    const files = entries.map(([name, text]) => {
+      const file = join(dir, name);
+      writeFileSync(file, text);
+      return file;
+    });
     if (target === 'ios') {
-      console.log(call('xcrun', 'simctl', 'spawn', id, binary, ...files));
+      const set = process.env.SPINON_SIM_DEVICE_SET;
+      console.log(call('xcrun', 'simctl', ...(set ? ['--set', set] : []), 'spawn', id, binary, ...files));
     } else {
       assert.match(id, /^emulator-\d+$/);
       const path = adb('shell', 'mktemp -d /data/local/tmp/spinon-j02.XXXXXXXX');
@@ -64,14 +70,14 @@ try {
       remote = path;
       adb('push', binary, ...files, remote + '/');
       adb('shell', 'chmod 700 ' + remote + '/android-session');
-      console.log(adb('shell', 'cd ' + remote + ' && ./android-session timers.js mobile.js renderer.js diagnostics.js scheduler.js'));
+      console.log(adb('shell', 'cd ' + remote + ' && ./android-session ' + names.join(' ')));
     }
   }
 } finally {
   rmSync(dir, { recursive: true });
   if (target === 'web') browser('close');
   if (remote) {
-    adb('shell', 'rm -f', ...['android-session', 'timers.js', 'mobile.js', 'renderer.js', 'diagnostics.js', 'scheduler.js'].map(name => remote + '/' + name));
+    adb('shell', 'rm -f', ...['android-session', ...names].map(name => remote + '/' + name));
     adb('shell', 'rmdir', remote);
   }
 }

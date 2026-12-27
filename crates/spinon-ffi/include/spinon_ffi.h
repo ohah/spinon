@@ -160,6 +160,17 @@ typedef enum SpinonMemoryPressureLevel {
   SPINON_MEMORY_PRESSURE_MODERATE = 1,
   SPINON_MEMORY_PRESSURE_CRITICAL = 2,
 } SpinonMemoryPressureLevel;
+/* OS 프레임 신호를 받는 세션은 보류 상태로 시작합니다. epoch 0은 보류,
+   더 큰 양수는 새 활성 세대입니다. id는 세대 안에서 증가하는 양수입니다.
+   age_us는 프레임 이후 경과한 마이크로초입니다. 성공 0, 무효 -1,
+   신호 접수 시 잠금 경합 -5, 종료 -6입니다. free와 겹치면 안 됩니다. */
+SpinonRuntimeSession *spinon_runtime_session_new_with_animation_frames(
+    char *output, size_t output_capacity);
+int32_t spinon_runtime_session_set_frame_epoch(SpinonRuntimeSession *session,
+                                                uint64_t epoch);
+int32_t spinon_runtime_session_try_submit_frame(SpinonRuntimeSession *session,
+                                                uint64_t epoch, uint64_t id,
+                                                uint64_t age_us);
 SpinonRuntimeSession *spinon_runtime_session_new(char *output,
                                                  size_t output_capacity);
 /* UTF-8 HTML document를 초기 HostDocument로 가져옵니다. source_length는 NUL을 제외하며

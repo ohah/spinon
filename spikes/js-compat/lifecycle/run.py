@@ -1,4 +1,5 @@
 """새로 부팅한 전용 시뮬레이터에서 타이머 전환 순서를 확인한다."""
+import os
 import pathlib
 import re
 import subprocess
@@ -25,7 +26,9 @@ def adb(*args):
 
 
 def sim(action, *args):
-    return call("xcrun", "simctl", action, device, *args)
+    base = os.environ.get("SPINON_SIM_DEVICE_SET")
+    args_set = ["--set", base] if base else []
+    return call("xcrun", "simctl", *args_set, action, device, *args)
 
 
 def foreground():
@@ -44,17 +47,39 @@ def read():
     return [pid + " " + line for line in text.splitlines() if not line.startswith("-----")]
 
 
-def expect(message):
+def expect(message, frames=False):
     expected.append(pid + " " + message)
     deadline = time.monotonic() + 12
     while True:
         lines = read()
-        if lines == expected:
-            print(lines[-1], flush=True)
+        if lines[:len(expected)] == expected and (frames or lines == expected):
+            print(expected[-1], flush=True)
             return
         if lines != expected[:len(lines)] or time.monotonic() >= deadline:
             raise RuntimeError((expected, lines))
         time.sleep(0.15)
+
+
+def expect_frames(epoch):
+    deadline = time.monotonic() + 12
+    while True:
+        lines = read()
+        if lines[:len(expected)] != expected or len(lines) > len(expected) + 2:
+            raise RuntimeError((expected, lines))
+        batch = lines[len(expected):]
+        previous = 0
+        for index, line in enumerate(batch, 1):
+            match = re.fullmatch(rf"{pid} frame {epoch} {index} (\d+) (\d+) ok", line)
+            if not match or int(match[1]) <= previous:
+                raise RuntimeError(line)
+            previous = int(match[1])
+        if len(batch) == 2:
+            expected.extend(batch)
+            print(*batch, sep="\n", flush=True)
+            return
+        if time.monotonic() >= deadline:
+            raise RuntimeError(lines)
+        time.sleep(0.1)
 
 
 if ios:
@@ -88,7 +113,8 @@ try:
         time.sleep(0.5)
         if foreground() != pid:
             raise RuntimeError("프로세스가 바뀌었습니다")
-        expect(("foreground" if ios else "onResume") + " resumed-" + str(count) + " scheduler-ok")
+        expect(("foreground" if ios else "onResume") + " resumed-" + str(count) + " scheduler-ok", frames=True)
+        expect_frames(count + 1)
     time.sleep(0.25)
     if read() != expected:
         raise RuntimeError("추가 콜백이 있습니다")

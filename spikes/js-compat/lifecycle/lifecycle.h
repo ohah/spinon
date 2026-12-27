@@ -7,20 +7,28 @@
 #include <cstdlib>
 #include <memory>
 
-// 시험 앱의 단일 직렬 작업자에서만 호출한다. 다른 스레드가 포인터를 보유하지 않는다.
+// 초기화 이후 세션은 앱 프로세스 동안 유지된다. UI는 신호만 넣고
+// 보고서·전환과 결과 검사는 단일 직렬 작업자가 담당한다.
 class TimerLifecycle {
  public:
   const char *Step(bool active) {
     if (!session_) {
       if (!active) return "error-initial";
-      session_.reset(spinon_runtime_session_new(report_, sizeof(report_)));
+      session_.reset(spinon_runtime_session_new_with_animation_frames(report_, sizeof(report_)));
       if (!session_ || !Eval("globalThis.count=0; globalThis.cycle=0")) return "error-session";
       if (!Eval(kScheduler) || !Eval("if (liveScheduler.movedBack) throw Error('clock')"))
         return "error-clock";
+      if (spinon_runtime_session_set_frame_epoch(session_.get(), 1) != 0)
+        return "error-epoch";
       return "ready";
     }
     if (active == !paused_) return "error-duplicate";
     if (!active) {
+      if (spinon_runtime_session_set_frame_epoch(session_.get(), 0) != 0 ||
+          !Eval("globalThis.framesSeen=[];"
+                "requestAnimationFrame(t=>{framesSeen.push(t);"
+                "requestAnimationFrame(u=>framesSeen.push(u))});"))
+        return "error-hold";
       if (spinon_runtime_session_set_timers_paused(session_.get(), 1) != 0 ||
           !Eval("setTimeout(()=>++count,0); globalThis.clearMe=setTimeout(()=>count+=100,0)") ||
           !Eval("globalThis.suspendedAt=performance.now();"
@@ -41,9 +49,25 @@ class TimerLifecycle {
     }
     if (!Eval("if(liveScheduler.trace.join()!=='input,normal,yield,micro,continued,delayed')"
               " throw Error('order')")) return "error-order";
+    if (!Eval("if(framesSeen.length) throw Error('early-frame')") ||
+        spinon_runtime_session_set_frame_epoch(session_.get(), cycles_ + 2) != 0 ||
+        Submit(cycles_ + 1, UINT64_MAX, 0) != -1) return "error-generation";
     paused_ = false;
     std::snprintf(message_, sizeof(message_), "resumed-%u scheduler-ok", ++cycles_);
     return message_;
+  }
+
+  int Submit(uint64_t epoch, uint64_t id, uint64_t age_us) const {
+    return spinon_runtime_session_try_submit_frame(session_.get(), epoch, id, age_us);
+  }
+
+  bool Verify(int index) {
+    const char *check = index == 1 ?
+      "if(framesSeen.length!==1 || !(framesSeen[0]>=0 && framesSeen[0]<=performance.now()))"
+      " throw Error('first')" :
+      "if(framesSeen.length!==2 || !(framesSeen[1]>framesSeen[0] && framesSeen[1]<=performance.now()))"
+      " throw Error('next')";
+    return Eval(check) && !std::strstr(report_, "frame_failures=");
   }
 
  private:

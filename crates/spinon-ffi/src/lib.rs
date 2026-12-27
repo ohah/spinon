@@ -321,6 +321,16 @@ mod tests {
     }
 
     #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_enable_frames(_runtime: *mut TestV8Runtime) -> i32 {
+        -1
+    }
+
+    #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_run_frame(_runtime: *mut TestV8Runtime, _age_us: u64) -> i32 {
+        -1
+    }
+
+    #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_enable_tasks(_runtime: *mut TestV8Runtime) -> i32 {
         -1
     }

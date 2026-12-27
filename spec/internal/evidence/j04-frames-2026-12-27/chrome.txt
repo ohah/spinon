@@ -1,0 +1,3 @@
+{"done":true,"events":["invalid","sync","first","micro","last","next"],"faults":["frame-example"],"times":[17.5,17.5,34.2],"ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+{"done":true,"events":["invalid","sync","first","micro","last","next"],"faults":["frame-example"],"times":[134.1,134.1,150.8],"ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+{"done":true,"events":["invalid","sync","first","micro","last","next"],"faults":["frame-example"],"times":[250.8,250.8,267.5],"ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}

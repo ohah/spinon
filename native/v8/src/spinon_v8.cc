@@ -48,6 +48,10 @@ struct SpinonV8Runtime {
   std::map<int32_t, SpinonTimer> timers;
   int32_t last_timer_id = 0;
   bool tasks_enabled = false;
+  bool frames_enabled = false;
+  uint32_t last_frame_handle = 0;
+  uint64_t frame_time_us = 0;
+  std::map<uint32_t, v8::Global<v8::Function>> frame_callbacks;
   TimerClock::time_point time_origin;
   bool renderer_claimed = false;
   v8::Isolate *isolate = nullptr;
@@ -826,6 +830,7 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 
 #include "spinon_diagnostics.inc"
 #include "spinon_tasks.inc"
+#include "spinon_frames.inc"
 
 extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
     SpinonNodeCallback node_callback, SpinonTextCallback text_callback,
@@ -1075,6 +1080,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
   {
     v8::Isolate::Scope isolate_scope(runtime->isolate);
     runtime->diagnostics.pending.clear();
+    runtime->frame_callbacks.clear();
     runtime->timers.clear();
     runtime->node_wrappers.clear();
     runtime->event_handler.Reset();

@@ -18,7 +18,7 @@ cp Info.plist "$app"
 xcrun --sdk iphonesimulator clang++ -target arm64-apple-ios18.0-simulator \
   -isysroot "$(xcrun --sdk iphonesimulator --show-sdk-path)" -fobjc-arc "${common[@]}" ios.mm \
   "$target/aarch64-apple-ios-sim/release/libspinon_ffi.a" "$v8/out/boson-ios-sim/obj/libv8_monolith.a" \
-  -framework UIKit -framework CoreText -framework CoreGraphics -framework BrowserEngineCore \
+  -framework QuartzCore -framework UIKit -framework CoreText -framework CoreGraphics -framework BrowserEngineCore \
   -framework CoreFoundation -framework Foundation -o "$app/Timer"
 codesign -s - "$app"
 sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"

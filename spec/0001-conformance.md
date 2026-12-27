@@ -53,6 +53,8 @@ S05.2는 [React 버튼 비교 계획](../plan/s05-react-button-host.md)에 따�
 
 S04.10과 S05.2의 [버튼 입력 비교](../plan/s04-confirmed-button-input.md)는 확인된 프레임 선택과 후속 문서 연결 검사를 분리한다.
 
+J04의 [프레임 요청 계획](../plan/j04-frame-requests.md)은 같은 JS의 취소·중첩·예외 순서와 OS 신호의 보류·복귀를 대조한다.
+
 J03·J08의 [스케줄러 시계 계획](../plan/j03-scheduler-clock.md)은 벽시계 변화, 양보와 후속 작업의 실행 순서를 세 환경에서 대조한다.
 
 J02의 [타이머 보류 계획](../plan/j02-timer-lifecycle.md)은 호스트가 보류한 동안 만료된 타이머의 재개와 취소·종료 경계를 비교한다.

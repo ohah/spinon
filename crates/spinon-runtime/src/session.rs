@@ -27,6 +27,7 @@ use std::time::{Duration, Instant};
 
 mod actor;
 mod button;
+mod frames;
 pub use button::{RuntimeButtonAdmissionError, RuntimeButtonDispatchError, RuntimeButtonReply};
 mod priority_probe;
 mod report;
@@ -503,6 +504,20 @@ impl RuntimeSession {
         root_html: Option<ParsedRootHtml>,
         root_html_environment: Option<RootHtmlEnvironmentMetadata>,
     ) -> Result<(Self, String), String> {
+        Self::start(
+            profile,
+            root_html,
+            root_html_environment,
+            TaskScheduler::new(),
+        )
+    }
+
+    fn start(
+        profile: RuntimeCssProfile,
+        root_html: Option<ParsedRootHtml>,
+        root_html_environment: Option<RootHtmlEnvironmentMetadata>,
+        scheduler: TaskScheduler,
+    ) -> Result<(Self, String), String> {
         let startup_started = Instant::now();
         let ua_cascade = match profile {
             RuntimeCssProfile::Default => RuntimeUaCascadeCoordinator::new()?,
@@ -578,7 +593,7 @@ impl RuntimeSession {
         let actor_ua_cascade = ua_cascade.handle();
         let control = Arc::new(Mutex::new(RuntimeControl::new()));
         let worker_control = Arc::clone(&control);
-        let scheduler = Arc::new(TaskScheduler::new());
+        let scheduler = Arc::new(scheduler);
         let worker_scheduler = Arc::clone(&scheduler);
         let (ready_sender, ready_receiver) = mpsc::channel();
         let worker = thread::Builder::new()

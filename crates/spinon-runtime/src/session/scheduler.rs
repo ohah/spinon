@@ -1,3 +1,4 @@
+use super::frames::{FramePulse, FrameSource};
 use super::report::append_early_error_context;
 use super::trace::{TraceSection, send_reply};
 use super::{Command, OperationResponse, QUEUE_CAPACITY, TaskPriority, lock};
@@ -9,11 +10,13 @@ pub(super) struct SchedulerState {
     pub(super) queue: PriorityQueue<QueuedCommand>,
     pub(super) stopped: bool,
     timers_paused: bool,
+    pub(super) frames: Option<FrameSource>,
 }
 
 pub(super) enum ReadyTask {
     Command(QueuedCommand),
     Timer,
+    Frame(FramePulse),
 }
 
 pub(super) struct QueuedCommand {
@@ -41,9 +44,20 @@ impl TaskScheduler {
                 queue: PriorityQueue::new(),
                 stopped: false,
                 timers_paused: false,
+                frames: None,
             }),
             available: Condvar::new(),
         }
+    }
+
+    pub(super) fn with_frames() -> Self {
+        let scheduler = Self::new();
+        lock(&scheduler.state).frames = Some(FrameSource::default());
+        scheduler
+    }
+
+    pub(super) fn wake(&self) {
+        self.available.notify_one();
     }
 
     pub(super) fn try_enqueue(
@@ -134,6 +148,21 @@ impl TaskScheduler {
             // 재개 통지를 받으면 호출 때 받은 원래 기한과 다시 비교한다.
             let deadline = deadline.filter(|_| !state.timers_paused);
             let now = Instant::now();
+            // 입력을 우선하고, 그 외에는 먼저 준비된 화면 신호·타이머·일반 작업을 고른다.
+            if !state.stopped
+                && let Some(frame) = state.frames.as_ref().and_then(|source| source.pending)
+                && deadline.is_none_or(|due| frame.received < due)
+                && state.queue.front(TaskPriority::UserBlocking).is_none()
+                && state
+                    .queue
+                    .front(TaskPriority::UserVisible)
+                    .is_none_or(|command| frame.received < command.enqueued_at)
+            {
+                if let Some(source) = &mut state.frames {
+                    source.pending = None;
+                }
+                return Some(ReadyTask::Frame(frame));
+            }
             if !state.stopped
                 && let Some(due) = deadline
                 && due <= now
@@ -169,6 +198,7 @@ impl TaskScheduler {
     pub(super) fn stop(&self) {
         let mut state = lock(&self.state);
         state.stopped = true;
+        state.frames = None;
         self.available.notify_all();
     }
 

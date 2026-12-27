@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstdio>
+#include <cstring>
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
@@ -56,10 +57,12 @@ void Wait(const Session &session, const std::string &condition) {
 #include "diagnostics-checks.inc"
 #include "timer-lifecycle-checks.inc"
 #include "scheduler-checks.inc"
+#include "frame-checks.inc"
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 6) return 2;
+  if (argc != 7) return 2;
+  CheckFrames(Read(argv[6]));
   CheckScheduler(Read(argv[5]));
   CheckTimerLifecycle();
   CheckDiagnostics(Read(argv[4]));

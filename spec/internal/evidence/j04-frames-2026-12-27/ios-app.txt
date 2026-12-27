@@ -1,0 +1,13 @@
+16056 launch ready
+16056 background held
+16056 foreground resumed-1 scheduler-ok
+16056 frame 2 1 678607800000000 17137 ok
+16056 frame 2 2 678607833333333 17137 ok
+16056 background held
+16056 foreground resumed-2 scheduler-ok
+16056 frame 3 1 678610033333333 2051 ok
+16056 frame 3 2 678610050000000 17142 ok
+16056 background held
+16056 foreground resumed-3 scheduler-ok
+16056 frame 4 1 678612266666666 700 ok
+16056 frame 4 2 678612283333333 17138 ok
