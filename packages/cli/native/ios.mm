@@ -1,6 +1,8 @@
 #import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CADisplayLink.h>
 #import <UIKit/UIKit.h>
 #include <memory>
+#include <algorithm>
 #include "app.h"
 #include <vector>
 
@@ -26,6 +28,13 @@
   CGFloat _scale;
   BOOL _dark;
   BOOL _dragging;
+  CADisplayLink *_coast;
+  CFTimeInterval _start, _last;
+  double _velocity;
+  CGPoint _sent;
+  CFTimeInterval _movedAt;
+  CGFloat _lastSpeed;
+  BOOL _interrupted;
   NSMutableDictionary<NSNumber *,UITextField *> *_fields;
 }
 
@@ -44,10 +53,46 @@
   pan.delegate = self;
   [self addGestureRecognizer:tap];
   [self addGestureRecognizer:pan];
+  [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(resign:)
+       name:UIApplicationWillResignActiveNotification object:nil];
   return self;
 }
 
+- (void)stopCoast {
+  [_coast invalidate];
+  _coast = nil;
+}
+
+- (void)resign:(NSNotification *)notification {
+  _dragging = NO;
+  [self stopCoast];
+}
+
+- (void)willMoveToWindow:(UIWindow *)window {
+  if (!window) [self stopCoast];
+  [super willMoveToWindow:window];
+}
+
+- (void)step:(CADisplayLink *)link {
+  if (!_ready || link != _coast) return;
+  link.paused = YES;
+  CFTimeInterval from = _last;
+  CFTimeInterval to = CACurrentMediaTime() - _start;
+  double velocity = _velocity;
+  _last = to;
+  _ready = NO;
+  NSUInteger epoch = ++_epoch;
+  dispatch_async(_render, ^{
+    int state = self->_app->coast(velocity, from, to);
+    [self finish:epoch success:state >= 0 more:state > 0];
+  });
+}
+
 - (void)finish:(NSUInteger)epoch success:(BOOL)ok {
+  [self finish:epoch success:ok more:YES];
+}
+
+- (void)finish:(NSUInteger)epoch success:(BOOL)ok more:(BOOL)more {
   _app->status(ok);
 #ifndef SPINON_CLI_PREVIEW
   NSLog(@"SpinonDocument %@ %s", ok ? @"표시" : @"실패", _app->report);
@@ -59,6 +104,8 @@
     if (self->_epoch != epoch) return;
     self->_ready = controls != nil;
     [self syncControls:controls];
+    if (!more || !self->_ready) [self stopCoast];
+    else self->_coast.paused = NO;
   });
 }
 
@@ -98,7 +145,8 @@
     } else if (CGRectIntersectsRect(frame, self.bounds)) {
       SpinonAction *item = [[SpinonAction alloc] initWithAccessibilityContainer:self];
       item.accessibilityLabel = control[@"label"];
-      item.accessibilityFrameInContainerSpace = CGRectIntersection(self.bounds,frame);
+      CGRect visible = CGRectIntersection(self.bounds,frame);
+      item.accessibilityFrameInContainerSpace = visible;
       BOOL link = [kind isEqualToString:@"a"];
       BOOL button = [kind isEqualToString:@"button"];
       item.accessibilityTraits = button ? UIAccessibilityTraitButton : link ? UIAccessibilityTraitLink :
@@ -110,7 +158,7 @@
         item.press = ^BOOL{
           SpinonView *view = weakView;
           if (!view || !view->_ready || epoch != view->_epoch) return NO;
-          [view press:CGPointMake(CGRectGetMidX(frame),CGRectGetMidY(frame))];
+          [view press:CGPointMake(CGRectGetMidX(visible),CGRectGetMidY(visible))];
           return YES;
         };
       }
@@ -126,6 +174,7 @@
 
 - (void)edited:(UITextField *)field {
   if (_fields[@(field.tag)] != field || !field.enabled) return;
+  [self stopCoast];
   uint64_t node = field.tag;
   NSString *value = [field.text copy];
   _ready = NO;
@@ -143,11 +192,17 @@
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldReceiveTouch:(UITouch *)touch {
+  if (touch.view != self) [self stopCoast];
   return touch.view == self;
 }
 
 - (void)pan:(UIPanGestureRecognizer *)gesture {
-  if (gesture.state == UIGestureRecognizerStateBegan) _dragging = _ready;
+  if (gesture.state == UIGestureRecognizerStateBegan) {
+    _dragging = _ready || _interrupted;
+    _sent = CGPointZero;
+    _lastSpeed = 0;
+    _movedAt = CACurrentMediaTime();
+  }
   if (!_dragging) return;
   CGPoint delta = [gesture translationInView:self];
   CGPoint location = [gesture locationInView:self];
@@ -155,9 +210,30 @@
   BOOL first = gesture.state == UIGestureRecognizerStateBegan;
   if (gesture.state == UIGestureRecognizerStateEnded || gesture.state == UIGestureRecognizerStateCancelled)
     _dragging = NO;
-  int dx = lround(-delta.x * scale), dy = lround(-delta.y * scale);
-  if (!first && !dx && !dy) return;
-  [gesture setTranslation:CGPointZero inView:self];
+  // 드래그 중 누적 변위를 초기화하지 않고 전송한 정수 픽셀만 뺀다.
+  int dx = lround(-delta.x * scale) - _sent.x;
+  int dy = lround(-delta.y * scale) - _sent.y;
+  _sent.x += dx;
+  _sent.y += dy;
+  CFTimeInterval now = CACurrentMediaTime();
+  if (dy && gesture.state == UIGestureRecognizerStateChanged) {
+    _lastSpeed = -[gesture velocityInView:self].y;
+    _movedAt = now;
+  }
+  BOOL moved = first || dx || dy;
+  if (gesture.state == UIGestureRecognizerStateEnded) {
+    CGFloat speed = -[gesture velocityInView:self].y;
+    if (!speed && !dy && now - _movedAt < .05) speed = _lastSpeed;
+    if (std::abs(speed) >= 50 && self.window) {
+      _velocity = std::clamp(speed, -8000., 8000.) * scale;
+      _start = CACurrentMediaTime();
+      _last = 0;
+      _coast = [CADisplayLink displayLinkWithTarget:self selector:@selector(step:)];
+      _coast.paused = moved || !_ready;
+      [_coast addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+    }
+  }
+  if (!moved) return;
   _ready = NO;
   NSUInteger epoch = ++_epoch;
   dispatch_async(_render, ^{
@@ -173,6 +249,8 @@
   BOOL dark = self.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
   if (scale <= 0 || size.width <= 0 || size.height <= 0) return;
   if (CGSizeEqualToSize(size, _size) && scale == _scale && dark == _dark) return;
+  [self stopCoast];
+  _dragging = NO;
   _size = size;
   _scale = scale;
   _dark = dark;
@@ -209,7 +287,9 @@
 }
 
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-  _down = _ready ? _epoch : 0;
+  _interrupted = _coast != nil;
+  [self stopCoast];
+  _down = _ready && !_interrupted ? _epoch : 0;
   [super touchesBegan:touches withEvent:event];
 }
 
@@ -219,6 +299,7 @@
 }
 
 - (void)press:(CGPoint)p {
+  [self stopCoast];
   [self endEditing:YES];
   CGFloat scale = _scale;
   _ready = NO;

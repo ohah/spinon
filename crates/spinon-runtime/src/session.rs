@@ -189,6 +189,7 @@ enum InitialDocument {
 }
 
 enum DispatchTarget {
+    Viewport(f64, f64),
     External(i32),
     Presented(spinon_render::RuntimeRenderKey, spinon_core::NodeId),
     Text(
@@ -704,6 +705,20 @@ impl RuntimeSession {
     ) -> OperationResponse {
         self.dispatch_target(
             DispatchTarget::Presented(key, node),
+            TaskPriority::UserBlocking,
+        )
+    }
+
+    /// 문서 전체를 기준으로 현재 보이는 세로 구간을 렌더러에 전달합니다.
+    pub fn dispatch_viewport(&self, top: f64, height: f64) -> OperationResponse {
+        if !top.is_finite() || top < 0. || !height.is_finite() || height <= 0. {
+            return OperationResponse {
+                status: ERR_ARGUMENT,
+                report: "잘못된 화면 범위입니다".into(),
+            };
+        }
+        self.dispatch_target(
+            DispatchTarget::Viewport(top, height),
             TaskPriority::UserBlocking,
         )
     }

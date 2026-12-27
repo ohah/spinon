@@ -39,3 +39,16 @@ test('실제 개발 헤더는 UTF-8 길이와 전체 파일 경계를 검사한�
     assert.equal(read().status,1);
   }
 });
+
+test('관성 이동은 프레임 빈도와 무관하고 장시간 정지나 잘못된 속도에서 멈춘다',t=>{
+  const dir = mkdtempSync(join(tmpdir(),'spinon-momentum-'));
+  t.after(()=>rmSync(dir,{force:true,recursive:true}));
+  const bin = join(dir,'verify');
+  const env = {...process.env};
+  delete env.IPHONEOS_DEPLOYMENT_TARGET;
+  const result = spawnSync('c++',['-std=c++20','-I'+join(root,'packages/cli/native'),
+    join(root,'packages/cli/test/fixtures/momentum.cc'),'-o',bin],{env,encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+  const run = spawnSync(bin,[],{encoding:'utf8'});
+  assert.equal(run.status,0,run.stderr);
+});

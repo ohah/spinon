@@ -16,8 +16,27 @@ function attributes(type, props) {
   const attrs = new Map();
   let click = null;
   let change = null;
+  let viewport = null;
   for (const [key, value] of Object.entries(props)) {
     if (key === 'children') continue;
+    if (type === 'div' && key === 'onViewportChange') {
+      if (value != null) {
+        if (typeof value !== 'function') throw new TypeError('onViewportChange는 함수여야 합니다');
+        viewport = value;
+        attrs.set('data-spinon-viewport', '');
+      }
+      continue;
+    }
+    if (type === 'div' && key === 'style') {
+      if (value == null) continue;
+      const height = value.height;
+      if (typeof value !== 'object' || Object.keys(value).length !== 1 || !Object.hasOwn(value, 'height') ||
+          !Number.isSafeInteger(height) || height < 0 || height > 16_777_215) {
+        throw new TypeError('div의 style은 정수 높이만 지원합니다');
+      }
+      attrs.set('style', 'height:' + height + 'px');
+      continue;
+    }
     if (key === 'onChange' && type === 'input') {
       if (value != null && typeof value !== 'function') throw new TypeError('onChange는 함수여야 합니다');
       change = value ?? null;
@@ -40,7 +59,7 @@ function attributes(type, props) {
       attrs.set(key === 'className' ? 'class' : key, value);
     }
   }
-  return { attrs, click: attrs.has('disabled') ? null : click, change: attrs.has('disabled') ? null : change };
+  return { attrs, viewport, click: attrs.has('disabled') ? null : click, change: attrs.has('disabled') ? null : change };
 }
 
 function remove(parent, child) {
@@ -67,7 +86,7 @@ function prepare(container, previous, allocate) {
   const ops = [];
   function visit(instance) {
     const old = previous.get(instance);
-    const { type, text, children, attrs, click, change } = instance;
+    const { type, text, children, attrs, click, change, viewport } = instance;
     const id = instance === container ? container.id : old?.id ?? allocate();
     next.set(instance, { id, text, attrs, children: children.slice() });
     if (type === '#text') {
@@ -82,7 +101,7 @@ function prepare(container, previous, allocate) {
     for (const [name, value] of attrs) {
       if (old?.attrs.get(name) !== value) ops.push({ type: 'setAttribute', node: id, name, value });
     }
-    if (click || change) handlers.set(id, {click, change});
+    if (click || change || viewport) handlers.set(id, {click, change, viewport});
     const retained = new Set(children);
     const order = [];
     for (const child of old?.children ?? []) {
@@ -194,8 +213,17 @@ function createRoot(host, id) {
     noTimeout: -1,
   });
   const root = renderer.createContainer(container, ConcurrentRoot, null, false, null, '', fail, fail, fail, null);
-  host.onEvent((id, value) => {
+  host.onEvent((id, value, height) => {
     if (error) return;
+    if (id === 0) {
+      if (!Number.isFinite(value) || value < 0 || !Number.isFinite(height) || height <= 0) return;
+      const listeners = [...handlers.values()].filter(handler => handler.viewport);
+      if (listeners.length) renderer.flushSyncFromReconciler(() => {
+        for (const { viewport } of listeners) viewport(value, height);
+      });
+      if (error) throw error;
+      return;
+    }
     const handler = handlers.get(id);
     if (!handler) return;
     const { click, change } = handler;
@@ -215,6 +243,6 @@ function createRoot(host, id) {
   return {
     render,
     unmount() { render(null); },
-    inspect: () => ({ commits, revision: revision?.slice(), targets: [...handlers.keys()], failed: !!error }),
+    inspect: () => ({ commits, revision: revision?.slice(), targets: [...handlers.keys()].filter(id => !handlers.get(id).viewport), failed: !!error }),
   };
 }

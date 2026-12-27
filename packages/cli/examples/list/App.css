@@ -1,0 +1,7 @@
+body { margin: 0; background: #f1f4fa; color: #142b43; }
+.row { padding: 6px 16px; }
+button { display: block; box-sizing: border-box; width: 100%; border: none;
+  margin: 0; height: 60px; border-radius: 14px; font-size: 20px; color: #ffffff; background: #2346b5; }
+.long { height: 84px; background: #192e60; }
+.active { background: #087367; }
+p { margin: 0; font-size: 18px; line-height: 48px; text-align: center; }

@@ -391,6 +391,15 @@ mod tests {
     }
 
     #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_dispatch_viewport(
+        _runtime: *mut TestV8Runtime,
+        _top: f64,
+        _height: f64,
+    ) -> i32 {
+        -1
+    }
+
+    #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_dispatch_text(
         _runtime: *mut TestV8Runtime,
         _node_id: i32,

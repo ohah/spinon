@@ -55,6 +55,11 @@ unsafe extern "C" {
         runtime: *mut SpinonV8Runtime,
         source: *const c_char,
     ) -> i32;
+    pub(crate) fn spinon_v8_runtime_dispatch_viewport(
+        runtime: *mut SpinonV8Runtime,
+        top: f64,
+        height: f64,
+    ) -> i32;
     pub(crate) fn spinon_v8_runtime_dispatch_text(
         runtime: *mut SpinonV8Runtime,
         node_id: i32,

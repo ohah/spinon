@@ -163,6 +163,21 @@ pub extern "C" fn spinon_v8_runtime_eval(
 }
 
 #[unsafe(no_mangle)]
+extern "C" fn spinon_v8_runtime_dispatch_viewport(
+    runtime: *mut super::SpinonV8Runtime,
+    top: f64,
+    height: f64,
+) -> i32 {
+    let runtime = unsafe { &*runtime.cast::<FakeV8Runtime>() };
+    runtime
+        .operation_order
+        .lock()
+        .unwrap()
+        .push(format!("viewport:{top},{height}"));
+    0
+}
+
+#[unsafe(no_mangle)]
 extern "C" fn spinon_v8_runtime_dispatch_text(
     _runtime: *mut super::SpinonV8Runtime,
     _node_id: i32,
@@ -1323,6 +1338,25 @@ fn wait_for_queue_len(session: &RuntimeSession, expected: usize) {
         thread::sleep(Duration::from_millis(1));
     }
     assert_eq!(super::lock(&session.scheduler.state).queue.len(), expected);
+}
+
+#[test]
+fn viewport_preserves_fractions_and_rejects_invalid_coordinates_before_dispatch() {
+    let session = new_session();
+    for (top, height) in [(-1., 10.), (0., 0.), (0., f64::INFINITY), (f64::NAN, 1.)] {
+        assert_eq!(
+            session.dispatch_viewport(top, height).status,
+            super::ERR_ARGUMENT
+        );
+    }
+    assert_eq!(session.dispatch_viewport(5.25, 777.5).status, OK);
+    assert_eq!(session.dispatch(9, TaskPriority::UserBlocking).status, OK);
+    let runtime = super::lock(&session.control).runtime.unwrap();
+    let ops = unsafe { &*(runtime as *const FakeV8Runtime) }
+        .operation_order
+        .lock()
+        .unwrap();
+    assert_eq!(ops.as_slice(), ["viewport:5.25,777.5", "dispatch:9"]);
 }
 
 #[test]

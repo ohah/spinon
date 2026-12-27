@@ -48,6 +48,16 @@ bun run spinon build --project studio --platform ios --out studio-ios --bundler 
 - 예제의 경로를 `--project packages/cli/examples/form` 또는 `--project packages/cli/examples/feed`로 바꾸면 한 줄 편집·끌기와 한글 검색·상세 화면을 확인할 수 있다. 피드의 PNG는 저장소 assets에서 가져오고 Vite·Rspack 모두 단일 JS에 포함한다. 모바일 입력 종류와 편집기 표시 범위는 [0109](../internal/0109-document-controls.md)를 따른다.
 - 현재 문서 프로젝트는 create·build·analyze와 [웹 dev](#문서-앱의-웹-개발) 및 [모바일 dev](#문서-앱의-모바일-개발)에서 지원한다. graph로 문서 프로젝트를 실행하거나 잘못된 렌더러 옵션을 전달하면 USAGE(2)다. 설정 파일에서 알 수 없는 renderer 값은 PROJECT(3)다. Vite와 Rspack의 [화면 비교 결과](../internal/evidence/s05-react-gpu-2026-12-28/README.md)를 참조한다.
 
+## 긴 목록
+
+[예제](../../packages/cli/examples/list/App.jsx)는 `@spinon/react/virtual-list`의 VirtualList에 각 행의 높이 배열과 renderRow를 넘긴다. 행을 누르면 해당 항목의 상세 설명이 추가된다. [동적 높이와 키, 플랫폼 차이 및 제한](../internal/0112-document-list.md)을 참고한다.
+
+```sh
+node packages/cli/src/main.mjs dev --project packages/cli/examples/list --platform web
+node packages/cli/src/main.mjs build --project packages/cli/examples/list --platform android --out /tmp/list-android
+node packages/cli/src/main.mjs build --project packages/cli/examples/list --platform ios --bundler rspack --out /tmp/list-ios
+```
+
 ## 문서 앱의 웹 개발
 
 ```sh

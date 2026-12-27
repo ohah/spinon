@@ -60,3 +60,15 @@ test('문서 앱의 로컬 PNG는 웹과 모바일의 단일 JS에 원본 바이
     }
   }
 });
+
+test('문서 목록은 두 번들러와 세 플랫폼에서 저장소 밖의 앱에도 연결된다', async t => {
+  const dir = project(t);
+  writeFileSync(join(dir,'App.jsx'),readFileSync(new URL('../examples/list/App.jsx',import.meta.url)));
+  for (const bundler of ['vite','rspack']) {
+    for (const platform of ['web','android','ios']) {
+      const result = await compile(dir,platform,'production',bundler,false,'document');
+      assert.match(result.code,/16,777,215px/);
+      assert.equal(result.code.includes('data-spinon-viewport'),platform !== 'web');
+    }
+  }
+});

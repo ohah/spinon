@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
@@ -38,6 +40,13 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native boolean edit(long ptr, long node, String text);
     private static native boolean drag(long ptr, float x, float y, int dx, int dy, boolean start);
 
+    private static native int coast(long ptr, double velocity, double from, double to);
+    private VelocityTracker velocity;
+    private boolean coasting, interrupted;
+    private long coastStart;
+    private double lastTime, speed;
+    private final Runnable nextFrame = this::step;
+
     private final HandlerThread thread = new HandlerThread("SpinonRender");
     private Handler render;
     private SurfaceHolder holder;
@@ -63,18 +72,25 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         SurfaceView surface = new SurfaceView(this);
         holder = surface.getHolder();
         holder.addCallback(this);
-        int slop = ViewConfiguration.get(this).getScaledTouchSlop();
+        ViewConfiguration config = ViewConfiguration.get(this);
+        int slop = config.getScaledTouchSlop();
         surface.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         surface.setOnTouchListener((view, e) -> {
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
                 x = e.getX();
                 y = e.getY();
-                tracking = ready;
+                interrupted = coasting;
+                stopCoast();
+                tracking = ready || interrupted;
+                if (velocity != null) velocity.recycle();
+                velocity = tracking ? VelocityTracker.obtain() : null;
+                if (tracking) velocity.addMovement(e);
                 dragging = false;
                 return tracking;
             }
             if (e.getPointerCount() != 1 || e.getActionMasked() == MotionEvent.ACTION_CANCEL) tracking = false;
             if (!tracking) return true;
+            velocity.addMovement(e);
             float px = e.getX(), py = e.getY();
             if (dragging || Math.hypot(px - x, py - y) > slop) {
                 int dx = Math.round(x - px), dy = Math.round(y - py);
@@ -88,17 +104,49 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                     ready = false;
                     render.post(() -> complete(token, drag(host, fromX, fromY, dx, dy, start)));
                 }
-            } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+            } else if (!interrupted && e.getActionMasked() == MotionEvent.ACTION_UP) {
                 press(px, py);
             }
-            if (e.getActionMasked() == MotionEvent.ACTION_UP) tracking = false;
+            if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+                tracking = false;
+                velocity.computeCurrentVelocity(1000, config.getScaledMaximumFlingVelocity());
+                speed = -velocity.getYVelocity();
+                velocity.recycle();
+                velocity = null;
+                if (dragging && Math.abs(speed) >= config.getScaledMinimumFlingVelocity()) {
+                    lastTime = 0;
+                    coastStart = SystemClock.uptimeMillis();
+                    coasting = true;
+                    if (ready) frame.postOnAnimation(nextFrame);
+                }
+            }
             return true;
         });
         frame.addView(surface);
         setContentView(frame);
     }
 
+    private void stopCoast() {
+        coasting = false;
+        frame.removeCallbacks(nextFrame);
+    }
+
+    private void step() {
+        if (!coasting || !ready) return;
+        double from = lastTime;
+        double to = (SystemClock.uptimeMillis() - coastStart) / 1000.;
+        double velocity = speed;
+        lastTime = to;
+        ready = false;
+        long token = ++epoch;
+        render.post(() -> {
+            int state = coast(host, velocity, from, to);
+            complete(token, state >= 0, state > 0);
+        });
+    }
+
     private long invalidateFrame() {
+        stopCoast();
         ready = tracking = false;
         return ++epoch;
     }
@@ -114,6 +162,10 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     }
 
     private void complete(long token, boolean ok) {
+        complete(token, ok, true);
+    }
+
+    private void complete(long token, boolean ok, boolean more) {
         byte[] data = ok ? controls(host) : null;
         runOnUiThread(() -> {
             if (epoch != token) return;
@@ -124,6 +176,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 catch (JSONException error) { ready = false; }
                 finally { syncing = false; }
             }
+            if (!ready || !more) stopCoast();
+            else if (coasting) frame.postOnAnimation(nextFrame);
             if (!ready) {
                 for (View view : elements.values()) frame.removeView(view);
                 elements.clear();
@@ -175,17 +229,35 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
 
     private void sync(JSONArray controls) throws JSONException {
         HashSet<Long> live = new HashSet<>();
+        int width = holder.getSurfaceFrame().width();
+        int height = holder.getSurfaceFrame().height();
+        int previous = View.NO_ID;
         for (int i=0; i<controls.length(); i++) {
             JSONObject c = controls.getJSONObject(i);
             long node = c.getLong("id");
             String kind = c.getString("kind");
+            double x = c.getDouble("x"), y = c.getDouble("y");
+            int left = (int)Math.round(x), top = (int)Math.round(y);
+            int right = (int)Math.round(x + c.getDouble("width"));
+            int bottom = (int)Math.round(y + c.getDouble("height"));
+            if (!kind.equals("input")) {
+                // 시스템 여백이나 화면 밖 여유 행을 접근성 동작 영역에 넣지 않는다.
+                left = Math.max(0, left);
+                top = Math.max(0, top);
+                right = Math.min(width, right);
+                bottom = Math.min(height, bottom);
+                if (left >= right || top >= bottom) continue;
+            }
             live.add(node);
             View view = elements.get(node);
             if (view == null) {
                 view = kind.equals("input") ? field(node) : semantic(kind);
+                view.setId(View.generateViewId());
                 elements.put(node,view);
                 frame.addView(view);
             }
+            view.setAccessibilityTraversalAfter(previous);
+            previous = view.getId();
             view.setEnabled(!c.getBoolean("disabled"));
             view.setContentDescription(c.getString("label"));
             if (view instanceof EditText editor) {
@@ -198,10 +270,9 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                     editor.setSelection(cursor < 0 ? value.length() : Math.min(cursor,value.length()));
                 }
             }
-            FrameLayout.LayoutParams bounds = new FrameLayout.LayoutParams(
-                    (int)Math.round(c.getDouble("width")), (int)Math.round(c.getDouble("height")));
-            bounds.leftMargin = (int)Math.round(c.getDouble("x"));
-            bounds.topMargin = (int)Math.round(c.getDouble("y"));
+            FrameLayout.LayoutParams bounds = new FrameLayout.LayoutParams(right - left, bottom - top);
+            bounds.leftMargin = left;
+            bounds.topMargin = top;
             view.setLayoutParams(bounds);
         }
         elements.entrySet().removeIf(entry -> {
@@ -238,6 +309,9 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     }
 
     @Override protected void onPause() {
+        stopCoast();
+        if (velocity != null) velocity.recycle();
+        velocity = null;
         tracking = false;
         super.onPause();
     }

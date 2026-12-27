@@ -87,5 +87,17 @@ Java_dev_spinon_counter_SpinonActivity_edit(JNIEnv *env, jclass, jlong ptr, jlon
 extern "C" JNIEXPORT jboolean JNICALL
 Java_dev_spinon_counter_SpinonActivity_drag(JNIEnv *, jclass, jlong ptr, jfloat x, jfloat y,
                                            jint dx, jint dy, jboolean start) {
-  return app(ptr)->drag(x, y, dx, dy, start);
+  auto *a = app(ptr);
+  const bool ok = a->drag(x, y, dx, dy, start);
+  if (!ok) a->result(false);
+  return ok;
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_dev_spinon_counter_SpinonActivity_coast(JNIEnv *, jclass, jlong ptr, jdouble velocity,
+                                            jdouble from, jdouble to) {
+  auto *a = app(ptr);
+  const int state = a->coast(velocity, from, to);
+  if (state <= 0) a->result(state == 0);
+  return state;
 }

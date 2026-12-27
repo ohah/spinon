@@ -187,3 +187,50 @@ test('교체·해제된 입력과 비활성 입력은 이전 변경 처리기를
   event(2,'gone');
   assert.deepEqual(values,['a','b']);
 });
+
+test('가상 목록은 겹치는 행 ID와 동적 높이를 유지하고 사라진 행의 클릭을 무시한다', async () => {
+  const { VirtualList } = await import('../src/virtual-list.mjs');
+  const {root,event,batches} = fixture();
+  const clicked = [];
+  const heights = Array(10000).fill(80);
+  const render = values => root.render(h(VirtualList, {heights:values, overscan:1, renderRow:i=>
+    h('button', {onClick:()=>clicked.push(i)}, String(i))}));
+  render(heights);
+  event(0,0,240);
+  const first = root.inspect().targets;
+  assert.equal(first.length,4);
+  const unchanged = batches.length;
+  for (const [top,height] of [[NaN,100],[0,0],[-5,2],[0,'1'],[0,Infinity],[0,240]]) event(0,top,height);
+  assert.equal(batches.length,unchanged);
+  event(0,160,240);
+  const second = root.inspect().targets;
+  assert.equal(second.length,5);
+  assert.deepEqual(second.slice(0,3),first.slice(1));
+  event(first[0]);
+  event(first[2]);
+  event(second.at(-1));
+  assert.deepEqual(clicked,[2,5]);
+  render(heights.with(2,160));
+  assert.deepEqual(root.inspect().targets,second.slice(0,4));
+  assert.ok(batches.at(-1).some(op=>op.name === 'style' && op.value === 'height:160px'));
+  event(0,800000,240);
+  event(root.inspect().targets.at(-1));
+  assert.equal(clicked.at(-1),9999);
+  render([70,50]);
+  assert.equal(root.inspect().targets.length,2);
+  render([]);
+  assert.deepEqual(root.inspect().targets,[]);
+  root.unmount();
+  const n = batches.length;
+  event(0,20,80);
+  assert.equal(batches.length,n);
+  assert.ok(batches.every(batch=>batch.length<=256));
+});
+
+test('문서의 높이와 화면 콜백은 div의 제한된 속성만 받는다', () => {
+  for (const style of [{height:-1},{height:1.2},{height:'100px'},{height:0,color:'red'},{height:16_777_216}]) {
+    assert.throws(()=>fixture().root.render(h('div',{style})),/정수 높이/);
+  }
+  assert.throws(()=>fixture().root.render(h('button',{onViewportChange:()=>{}})),/지원하지 않는 속성/);
+  assert.throws(()=>fixture().root.render(h('div',{onViewportChange:123})),/함수/);
+});

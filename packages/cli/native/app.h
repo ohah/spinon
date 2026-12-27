@@ -2,6 +2,7 @@
 
 #include "spinon_ffi.h"
 #include "renderer.inc"
+#include "momentum.h"
 #include <string>
 #ifdef SPINON_CLI_PREVIEW
 #include "document_preview.h"
@@ -87,7 +88,18 @@ struct AppHost {
     return !spinon_runtime_gpu_host_scroll_by(host, scroll.target, dx, dy, &scroll) && draw();
   }
 
+  // 한 번에 한 프레임을 요청한다. -1은 실패, 0은 정지, 1은 다음 프레임이다.
+  int coast(double velocity, double from, double to) {
+    const auto step = spinon_scroll::momentum(velocity, from, to);
+    if (!step.dy) return step.more ? 1 : 0;
+    const auto previous = scroll;
+    if (!drag(0, 0, 0, step.dy, false)) return -1;
+    if (!step.more || previous.target != scroll.target || previous.y == scroll.y) return 0;
+    return step.dy > 0 ? scroll.y < scroll.end_y : scroll.y > scroll.start_y;
+  }
+
   bool draw() {
-    return spinon_runtime_gpu_host_draw(host, report, sizeof(report)) == 0;
+    return !spinon_runtime_gpu_host_sync_viewport(host, timeout, report, sizeof(report)) &&
+           !spinon_runtime_gpu_host_draw(host, report, sizeof(report));
   }
 };

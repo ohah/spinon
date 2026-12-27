@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <limits>
 #include <map>
@@ -1017,10 +1018,8 @@ extern "C" int32_t spinon_v8_runtime_dispatch(SpinonV8Runtime *runtime,
   return spinon_v8_runtime_dispatch_text(runtime, node_id, nullptr, 0);
 }
 
-extern "C" int32_t spinon_v8_runtime_dispatch_text(SpinonV8Runtime *runtime,
-                                                   int32_t node_id,
-                                                   const uint16_t *text,
-                                                   int32_t length) {
+static int32_t DispatchEvent(SpinonV8Runtime *runtime, int32_t node_id,
+                             const uint16_t *text, int32_t length, double top, double height) {
   if (length < 0 || length > 1048576 || (length && !text)) return -1;
   if (!runtime) return -1;
   runtime->error.clear();
@@ -1044,9 +1043,12 @@ extern "C" int32_t spinon_v8_runtime_dispatch_text(SpinonV8Runtime *runtime,
     }
     v8::TryCatch try_catch(runtime->isolate);
     auto handler = runtime->event_handler.Get(runtime->isolate);
-    v8::Local<v8::Value> arguments[2] = {
+    v8::Local<v8::Value> arguments[3] = {
         v8::Int32::New(runtime->isolate, node_id)};
-    if (text) {
+    if (height > 0) {
+      arguments[1] = v8::Number::New(runtime->isolate, top);
+      arguments[2] = v8::Number::New(runtime->isolate, height);
+    } else if (text) {
       v8::Local<v8::String> value;
       if (!v8::String::NewFromTwoByte(runtime->isolate, text,
             v8::NewStringType::kNormal, length).ToLocal(&value)) {
@@ -1057,7 +1059,7 @@ extern "C" int32_t spinon_v8_runtime_dispatch_text(SpinonV8Runtime *runtime,
     }
     {
       ScopedSpinonTrace handler_trace("SpinonR05:v8-handler-call");
-      if (handler->Call(context, context->Global(), text ? 2 : 1, arguments).IsEmpty()) {
+      if (handler->Call(context, context->Global(), height > 0 ? 3 : text ? 2 : 1, arguments).IsEmpty()) {
         runtime->was_terminated = try_catch.HasTerminated();
         runtime->error = ExceptionText(runtime->isolate, try_catch);
         return -1;
@@ -1075,6 +1077,19 @@ extern "C" int32_t spinon_v8_runtime_dispatch_text(SpinonV8Runtime *runtime,
     CollectDocumentAtSafePoint(runtime);
   }
   return result;
+}
+
+extern "C" int32_t spinon_v8_runtime_dispatch_text(SpinonV8Runtime *runtime,
+                                                   int32_t node_id,
+                                                   const uint16_t *text,
+                                                   int32_t length) {
+  return DispatchEvent(runtime, node_id, text, length, 0, 0);
+}
+
+extern "C" int32_t spinon_v8_runtime_dispatch_viewport(
+    SpinonV8Runtime *runtime, double top, double height) {
+  if (!std::isfinite(top) || !std::isfinite(height) || top < 0 || height <= 0) return -1;
+  return DispatchEvent(runtime, 0, nullptr, 0, top, height);
 }
 
 extern "C" int32_t spinon_v8_runtime_notify_memory_pressure(

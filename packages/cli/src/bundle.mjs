@@ -3,7 +3,7 @@ import { lstatSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, isAbsolute, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { hostBoundary } from './boundary.mjs';
-import { Diagnostic, demand, host, documentHost } from './common.mjs';
+import { Diagnostic, demand, host, documentHost, virtualList } from './common.mjs';
 
 const require = createRequire(import.meta.url);
 const router = require.resolve('@spinon/router');
@@ -26,6 +26,7 @@ function appShell(directory) {
 }
 
 const nameFor = (file, base) => {
+  if (resolve(base,file) === virtualList) return 'spinon/virtual-list.mjs';
   if (resolve(base,file) === documentHost) return 'spinon/document.mjs';
   if (resolve(base,file) === router) return 'spinon/router.mjs';
   if (file === join(host,'../button-host.mjs')) return 'spinon/host';
@@ -47,6 +48,7 @@ export function spinonPlugin(directory, mobile, renderer) {
       if (id === join(directory,'.spinon-entry.jsx')) return '\0spinon:entry.jsx';
       if (id === 'spinon:host') return '\0' + id;
       if (id === 'spinon:app') return join(directory,'App.jsx');
+      if (id === '@spinon/react/virtual-list' && renderer === 'document') return virtualList;
       if (id === '@spinon/router') return router;
       if (id === 'react-reconciler/constants.js' || packages.test(id)) return require.resolve(id);
     },

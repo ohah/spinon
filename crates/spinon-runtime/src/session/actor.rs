@@ -312,8 +312,14 @@ pub(super) fn actor_loop(
                 caller_thread_id,
                 reply,
             } => {
-                let (node_id, text) = match target {
-                    DispatchTarget::External(id) => (id, None),
+                enum Event {
+                    Click(i32),
+                    Change(i32, Vec<u16>),
+                    Viewport(f64, f64),
+                }
+                let event = match target {
+                    DispatchTarget::Viewport(top, height) => Event::Viewport(top, height),
+                    DispatchTarget::External(id) => Event::Click(id),
                     DispatchTarget::Text(key, node, value) => {
                         let Some(id) = callbacks.document.presented_text_target(key, node) else {
                             send_reply(
@@ -326,11 +332,11 @@ pub(super) fn actor_loop(
                             );
                             continue;
                         };
-                        (id, Some(value))
+                        Event::Change(id, value)
                     }
                     DispatchTarget::Presented(key, node) => {
                         match callbacks.document.presented_target(key, node) {
-                            Ok(Some(id)) => (id, None),
+                            Ok(Some(id)) => Event::Click(id),
                             result => {
                                 let (status, report) = if result.is_err() {
                                     (
@@ -372,9 +378,12 @@ pub(super) fn actor_loop(
                 callbacks.reset_operation();
                 let document_revision_before = callbacks.document.document_revision();
                 let started_at = Instant::now();
-                let v8_result = match text {
+                let v8_result = match event {
+                    Event::Viewport(top, height) => unsafe {
+                        crate::v8::spinon_v8_runtime_dispatch_viewport(runtime, top, height)
+                    },
                     // 빈 문자열과 클릭의 null 포인터를 구별한다. V8은 호출 안에서만 문자열을 읽는다.
-                    Some(value) => unsafe {
+                    Event::Change(node_id, value) => unsafe {
                         crate::v8::spinon_v8_runtime_dispatch_text(
                             runtime,
                             node_id,
@@ -382,7 +391,9 @@ pub(super) fn actor_loop(
                             value.len() as i32,
                         )
                     },
-                    None => unsafe { spinon_v8_runtime_dispatch(runtime, node_id) },
+                    Event::Click(node_id) => unsafe {
+                        spinon_v8_runtime_dispatch(runtime, node_id)
+                    },
                 };
                 let v8_call_us = started_at.elapsed().as_micros();
                 let snapshot_submission =

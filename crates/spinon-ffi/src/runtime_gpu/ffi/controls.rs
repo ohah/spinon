@@ -77,7 +77,66 @@ fn controls(doc: &HostDocumentSnapshot, scene: &RuntimeRenderSnapshot) -> Vec<se
     out
 }
 
+fn observes_viewport(doc: &HostDocumentSnapshot) -> bool {
+    let mut pending: Vec<_> = doc.root_children().collect();
+    while let Some(handle) = pending.pop() {
+        if let Some(HostNodeKind::Element(element)) = doc.node(handle).map(|n| n.kind())
+            && element.local_name() == "div"
+            && element
+                .attributes()
+                .keys()
+                .any(|a| a.namespace().is_none() && a.local_name() == "data-spinon-viewport")
+        {
+            return true;
+        }
+        if let Some(children) = doc.children(handle) {
+            pending.extend(children);
+        }
+    }
+    false
+}
+
 impl RuntimeGpuHost {
+    fn sync_viewport(&self, timeout: u64) -> Result<String, (i32, String)> {
+        let _operation = lock(&self.operation);
+        let stale = || {
+            (
+                ERR_STALE,
+                "현재 문서의 화면 범위를 확인할 수 없습니다".to_owned(),
+            )
+        };
+        // V8을 호출하기 전에 화면 잠금을 놓는다. 스크롤 직후 아직 표시하지 않은 장면도 대상이다.
+        let (key, top, height) = {
+            let (seq, scene) = self.presentation.lock_current();
+            let snapshot = &scene
+                .as_ref()
+                .filter(|s| s.sequence == seq)
+                .ok_or_else(stale)?
+                .snapshot;
+            let scale = snapshot
+                .page_scale_transform()
+                .map_or(1., |m| f64::from(m.physical_scale()));
+            (
+                snapshot.key(),
+                f64::from(snapshot.page_scroll_px()[1].max(0)) / scale,
+                f64::from(snapshot.viewport_css_px().height()),
+            )
+        };
+        let doc = self.session.document_for_scene(key).ok_or_else(stale)?;
+        if !observes_viewport(&doc) {
+            return Ok(String::new());
+        }
+        let result = self.session.dispatch_viewport(top, height);
+        if result.status != 0 {
+            return Err((result.status, result.report));
+        }
+        if self.session.document_for_scene(key).is_some() {
+            return Ok(String::new());
+        }
+        let sequence = self.presentation.invalidate().map_err(|e| (ERR_STALE, e))?;
+        self.wait_and_publish(sequence, timeout, WaitAndPublishOptions::default())
+    }
+
     fn controls_json(&self) -> Option<CString> {
         let (seq, scene) = self.presentation.lock_current();
         let scene = scene
@@ -131,6 +190,26 @@ pub unsafe extern "C" fn spinon_runtime_gpu_controls_free(data: *mut c_char) {
     if !data.is_null() {
         drop(unsafe { CString::from_raw(data) });
     }
+}
+
+#[unsafe(no_mangle)]
+/// 현재 페이지의 세로 위치와 높이를 관찰 중인 렌더러에 전달합니다.
+///
+/// # Safety
+/// host는 렌더 큐에서만 사용하고 해제와 경합하지 않습니다. output은 호출 동안 capacity 바이트를 쓸 수 있어야 합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_sync_viewport(
+    host: *mut SpinonRuntimeGpuHost,
+    timeout: u64,
+    output: *mut c_char,
+    capacity: usize,
+) -> i32 {
+    let Some(host) = raw_host(host) else {
+        return ERR_ARGUMENT;
+    };
+    if timeout == 0 || output.is_null() || capacity == 0 {
+        return ERR_ARGUMENT;
+    }
+    write_host_coded_result(host.sync_viewport(timeout), output, capacity)
 }
 
 #[unsafe(no_mangle)]

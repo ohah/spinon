@@ -2,7 +2,7 @@ import { rspack } from '@rspack/core';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { demand, Diagnostic, host, documentHost } from './common.mjs';
+import { demand, Diagnostic, host, documentHost, virtualList } from './common.mjs';
 
 const require = createRequire(import.meta.url);
 const loader = fileURLToPath(new URL('./rspack-source.cjs',import.meta.url));
@@ -37,6 +37,7 @@ export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=
   const entry = join(directory,'.spinon-entry.jsx');
   const plugin = new SpinonRspackPlugin(entry,source.replaceAll('spinon:', 'spinon-'),boundary);
   const alias = {'spinon-app':join(directory,'App.jsx'),'spinon-host':renderer === 'document' ? documentHost : join(host,'../button-host.mjs')};
+  if (renderer === 'document') alias['@spinon/react/virtual-list$'] = virtualList;
   alias['@spinon/router$'] = require.resolve('@spinon/router');
   for (const pkg of ['react','react-dom','react-reconciler','scheduler']) alias[pkg] = dirname(require.resolve(pkg));
   const swc = parser=>({
