@@ -103,7 +103,7 @@
 
 | 질문 | 소유 문서 | 시나리오 영향 | 결정 전 경계 |
 |---|---|---|---|
-| 첫 릴리스의 포함 API·최소 Android/iOS OS·framework/bundler 조합은 무엇인가? | [0001](0001-conformance.md), [0003](0003-web-surface.md), [0004](0004-runtime-build.md) | 전체 platform matrix | 미정 범위를 지원으로 표시하지 않음 |
+| [HTML 태그와 텍스트 범위](0003-web-surface.md#첫-공식-릴리스의-html-범위) 이외의 첫 릴리스 API·최소 Android/iOS OS·framework/bundler 조합은 무엇인가? | [0001](0001-conformance.md), [0003](0003-web-surface.md), [0004](0004-runtime-build.md) | 전체 platform matrix | 미정 범위를 지원으로 표시하지 않음 |
 | public spec/bundle/host API의 첫 지원 버전과 호환성 변경 규칙은 무엇인가? | [0001](0001-conformance.md), [API index](api/README.md) | 모든 SC ID의 지원 version | 내부 `0.1.0`을 공개 지원으로 승격하지 않음 |
 | 혼합 text/element child, parser, `textContent`, wrapper identity, 오류·재삽입 의미는 무엇인가? | [0002](0002-ui-tree-events.md), [0007](0007-dom-compatibility.md) | SC-UI-001 | DOM façade 지원 주장을 보류 |
 | target frame, event argument/order, propagation, cancellation, keyboard·accessibility activation은 무엇인가? | [0002](0002-ui-tree-events.md) | SC-INPUT-001, SC-A11Y-001 | click 한 건 외의 웹 이벤트 동등성을 주장하지 않음 |

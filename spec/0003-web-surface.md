@@ -6,14 +6,26 @@
 
 앱은 HTML 이름의 요소를 사용한다. React에서는 JSX/TSX의 `className`·`onClick`, Vue와 Svelte에서는 각자의 템플릿·이벤트 문법을 사용한다. 웹 빌드는 브라우저 DOM에 연결하고 모바일 빌드는 스피논 노드·GPU 장면에 연결한다. `<view>`를 기본 공개 요소로 도입하지 않는다.
 
-| 요소 | 초기 검토 후보(결정 전) | 모바일 의미 | 아직 결정할 것 |
-| --- | --- | --- | --- |
-| `<div>` | 수직 구현 후보 | 일반 배치 상자 | 내장 기본 규칙은 초안이며 Chromium 기준값과 실제 적용은 C01·C04에서 검증 |
-| 텍스트 노드 | 수직 구현 후보 | 내용·노드 ID·글리프 출력 | 인라인 조각·줄바꿈·선택 |
-| `<button>` | 수직 구현 후보 | GPU 화면, 클릭, 버튼 접근성 역할 | 포커스·키보드·`disabled`·기본 동작·기본 외형 |
-| `<span>`, `<input>`, `<img>`, `<p>`, `<a>`, `<ul>`, `<li>` | 실사용 UI 후보 | 각각 인라인, 입력, 이미지, 문단, 링크, 목록 의미 | 태그별 속성·이벤트·접근성 세부 계약과 기본 외형 |
+### 첫 공식 릴리스의 HTML 범위
 
-위 후보는 R01의 기술 검토 항목이며, 첫 공식 릴리스 포함 결정이나 현재 지원 선언이 아니다. [적합성 상태 정의](0001-conformance.md#지원-표기)에 따라 목표 범위와 현재 적합성은 분리한다. 현재 [공개 지원 완료 API 목록](api/index.md)은 0개다. 아래 표의 매핑은 목표 구조 제안이고, 요소별 첫 구현 포함 여부와 적합성 상태는 아직 `미정`이다.
+2026-12-28에 HTML 요소 9개와 텍스트 노드를 첫 공식 릴리스에 포함하기로 결정했다. 구현 순서는 기존 카운터에서 배치와 텍스트로 확장한 뒤 나머지 태그를 연결한다. [적합성 상태](0001-conformance.md#지원-표기)는 제품의 웹·Android·iOS 공개 동작 기준이다. 태그별 지원 속성, 이벤트와 접근성의 범위는 검증을 거쳐 따로 판정한다.
+
+| 요소 또는 노드 | 첫 수직 구현 목표 | 첫 공식 릴리스 | 현재 적합성 | 필수 비교 대상 |
+| --- | --- | --- | --- | --- |
+| `<div>` | 포함 | 포함 | 미검증 | 배치 상자·자식 순서와 기본 규칙 |
+| 텍스트 노드 | 포함 | 포함 | 미검증 | 글리프·혼합 자식·줄바꿈 |
+| `<button>` | 포함 | 포함 | 미검증 | 표시·탭·비활성·키보드·포커스·접근성 |
+| `<span>` | 제외 | 포함 | 미검증 | 인라인 조각·상속·줄바꿈 |
+| `<input>` | 제외 | 포함 | 미검증 | 입력 종류별 값·선택·포커스·한글 조합 |
+| `<img>` | 제외 | 포함 | 미검증 | 자원·고유 크기·오류·대체 텍스트 |
+| `<p>` | 제외 | 포함 | 미검증 | 문단 배치·기본 여백·텍스트 흐름 |
+| `<a>` | 제외 | 포함 | 미검증 | href·내부 이동·외부 정책·링크 이름 |
+| `<ul>` | 제외 | 포함 | 미검증 | 목록 영역·들여쓰기·접근성 의미 |
+| `<li>` | 제외 | 포함 | 미검증 | 항목 순서·표식·접근성 의미 |
+
+표의 나머지 7개 태그는 첫 수직 구현에서 제외하고 같은 첫 릴리스의 후속 구현 단계에 둔다. 인벤토리의 나머지 104개 요소는 이번 앱 작성 대상에 포함하지 않는다. 합성 문서와 정적 빌드 입력의 내부 처리는 별개다. 다른 HTML 요소의 장기 호환 목표는 유지한다. 현재 [공개 지원 완료 API](api/index.md)는 0개다.
+
+[내부 React 문서 어댑터](internal/0102-react-document.md)에서 아홉 태그의 구조·일부 속성·키 이동을 [Chrome과 모바일 세션에서 비교했다](internal/evidence/r01-react-document-2026-12-28/README.md). 화면 배치, 기본 동작과 접근성의 제품 판정은 남아 있다.
 
 ## HTML 요소 인벤토리와 매핑 후보
 
@@ -23,12 +35,12 @@
 
 | 매핑 후보 | 요소 이름 | 목표 매핑의 뜻 | 현재 적합성 |
 | --- | --- | --- | --- |
-| 논리 요소 1:1 후보 | `abbr`, `address`, `article`, `aside`, `b`, `bdi`, `bdo`, `blockquote`, `br`, `cite`, `code`, `data`, `dd`, `del`, `dfn`, `div`, `dl`, `dt`, `em`, `figcaption`, `figure`, `footer`, `h1`, `h2`, `h3`, `h4`, `h5`, `h6`, `header`, `hgroup`, `hr`, `i`, `ins`, `kbd`, `main`, `mark`, `nav`, `p`, `pre`, `q`, `rp`, `rt`, `ruby`, `s`, `samp`, `search`, `section`, `small`, `span`, `strong`, `sub`, `sup`, `time`, `u`, `var`, `wbr` | 태그 이름·namespace·논리 노드 identity를 보존할 후보. DOM 유사 논리 요소 하나를 뜻할 뿐, 네이티브 뷰 하나·GPU 도형 하나·CSS/접근성/브라우저 동작의 1:1 대응을 뜻하지 않는다. | `미정` |
-| 조건부·전용 구현 | `a`, `area`, `audio`, `button`, `canvas`, `caption`, `col`, `colgroup`, `datalist`, `details`, `dialog`, `fieldset`, `form`, `img`, `input`, `label`, `legend`, `li`, `map`, `menu`, `meter`, `optgroup`, `option`, `output`, `picture`, `progress`, `select`, `selectedcontent`, `slot`, `source`, `summary`, `table`, `tbody`, `td`, `textarea`, `tfoot`, `th`, `thead`, `tr`, `track`, `ul`, `ol`, `video` | 논리 태그를 보존하더라도 목록·표 레이아웃, 폼 상태·입력, 미디어·이미지 자원, 내부 hit-test, 라우팅 또는 Web Components 계약 같은 전용 동작을 별도로 정하고 검증해야 한다. | `미정` |
-| 문서·빌드·DOM 전용 | `base`, `body`, `head`, `html`, `link`, `meta`, `noscript`, `script`, `style`, `template`, `title` | 모바일 GPU 화면 노드로 직접 그리지 않는다. 문서 루트 설정, 정적 번들 입력, DOM fragment 등 해당 단계의 계약으로 처리할 후보이며, 동적 DOM·CSSOM·모듈 로딩이 제공된다는 뜻은 아니다. | `미정` |
-| 모바일 GPU 장면에 직접 대응 없음 | `embed`, `iframe`, `object` | 일반 GPU UI 트리에 자체 대응이 없는 후보. 명시적으로 포함하는 별도 WebView 또는 미디어/플러그인 대체 기능이 있더라도 이 매핑을 자동으로 바꾸지 않는다. | `미정` |
+| 논리 요소 1:1 후보 | `abbr`, `address`, `article`, `aside`, `b`, `bdi`, `bdo`, `blockquote`, `br`, `cite`, `code`, `data`, `dd`, `del`, `dfn`, `div`, `dl`, `dt`, `em`, `figcaption`, `figure`, `footer`, `h1`, `h2`, `h3`, `h4`, `h5`, `h6`, `header`, `hgroup`, `hr`, `i`, `ins`, `kbd`, `main`, `mark`, `nav`, `p`, `pre`, `q`, `rp`, `rt`, `ruby`, `s`, `samp`, `search`, `section`, `small`, `span`, `strong`, `sub`, `sup`, `time`, `u`, `var`, `wbr` | 태그 이름·namespace·논리 노드 identity를 보존할 후보. DOM 유사 논리 요소 하나를 뜻할 뿐, 네이티브 뷰 하나·GPU 도형 하나·CSS/접근성/브라우저 동작의 1:1 대응을 뜻하지 않는다. | [범위 표](#첫-공식-릴리스의-html-범위) |
+| 조건부·전용 구현 | `a`, `area`, `audio`, `button`, `canvas`, `caption`, `col`, `colgroup`, `datalist`, `details`, `dialog`, `fieldset`, `form`, `img`, `input`, `label`, `legend`, `li`, `map`, `menu`, `meter`, `optgroup`, `option`, `output`, `picture`, `progress`, `select`, `selectedcontent`, `slot`, `source`, `summary`, `table`, `tbody`, `td`, `textarea`, `tfoot`, `th`, `thead`, `tr`, `track`, `ul`, `ol`, `video` | 논리 태그를 보존하더라도 목록·표 레이아웃, 폼 상태·입력, 미디어·이미지 자원, 내부 hit-test, 라우팅 또는 Web Components 계약 같은 전용 동작을 별도로 정하고 검증해야 한다. | [범위 표](#첫-공식-릴리스의-html-범위) |
+| 문서·빌드·DOM 전용 | `base`, `body`, `head`, `html`, `link`, `meta`, `noscript`, `script`, `style`, `template`, `title` | 모바일 GPU 화면 노드로 직접 그리지 않는다. 문서 루트 설정, 정적 번들 입력, DOM fragment 등 해당 단계의 계약으로 처리할 후보이며, 동적 DOM·CSSOM·모듈 로딩이 제공된다는 뜻은 아니다. | [범위 표](#첫-공식-릴리스의-html-범위) |
+| 모바일 GPU 장면에 직접 대응 없음 | `embed`, `iframe`, `object` | 일반 GPU UI 트리에 자체 대응이 없는 후보. 명시적으로 포함하는 별도 WebView 또는 미디어/플러그인 대체 기능이 있더라도 이 매핑을 자동으로 바꾸지 않는다. | [범위 표](#첫-공식-릴리스의-html-범위) |
 
-목록은 113개 HTML 요소 이름을 중복·누락 없이 한 번씩 포함한다. 모든 행의 현재 적합성 `미정`은 [적합성 상태 정의](0001-conformance.md#지원-표기)를 따른다. 첫 목표 범위가 아직 결정되지 않았다는 뜻이며 `미지원` 판정이 아니다. WHATWG 인덱스의 foreign-content 항목인 SVG `svg`와 MathML `math`는 각 namespace 규격·렌더링 계약을 별도로 정하기 전까지 이 표의 HTML 요소 지원으로 추론하지 않는다. autonomous custom element 이름도 일반 태그 보존과 구분한다. `CustomElementRegistry`, 생성·수명주기 callback, Shadow DOM을 제공한다는 계약은 아직 없다. `<slot>`의 존재 역시 이 기능들을 뜻하지 않는다.
+목록은 113개 HTML 요소 이름을 중복·누락 없이 한 번씩 포함한다. 위 매핑 분류는 장기 설계다. 첫 릴리스 대상과 현재 적합성은 위 [범위 표](#첫-공식-릴리스의-html-범위)를 따른다. WHATWG 인덱스의 foreign-content 항목인 SVG `svg`와 MathML `math`는 각 namespace 규격·렌더링 계약을 별도로 정하기 전까지 이 표의 HTML 요소 지원으로 추론하지 않는다. autonomous custom element 이름도 일반 태그 보존과 구분한다. `CustomElementRegistry`, 생성·수명주기 callback, Shadow DOM을 제공한다는 계약은 아직 없다. `<slot>`의 존재 역시 이 기능들을 뜻하지 않는다.
 
 폐기된 HTML 요소는 [WHATWG 폐기 기능 목록](https://html.spec.whatwg.org/multipage/obsolete.html#non-conforming-features)에 별도 분류한다. `applet`, `acronym`, `bgsound`, `dir`, `frame`, `frameset`, `noframes`, `isindex`, `keygen`, `listing`, `menuitem`, `nextid`, `noembed`, `param`, `plaintext`, `rb`, `rtc`, `strike`, `xmp`, `basefont`, `big`, `blink`, `center`, `font`, `marquee`, `multicol`, `nobr`, `spacer`, `tt`는 위 113개에 포함하지 않는다. 이 목록을 일반 `<div>`로 조용히 변환하지 않으며, 수용 여부와 진단 형식은 구현 전 별도 계약으로 정한다. WHATWG 표준은 `acronym`을 의미·렌더링상 `abbr`과 동등하게 취급하도록 요구하지만, 그 요구가 스피논 지원을 자동으로 만들지는 않는다.
 
@@ -36,7 +48,7 @@
 
 | 표면 | 적합성 비교 단위 | 규범 원본과 현재 경계 |
 | --- | --- | --- |
-| HTML 요소·속성 | 최종 어댑터 출력의 tag·namespace·속성·자식 순서, 요소별 기본 동작 | 이 문서의 인벤토리는 매핑 후보만 정한다. 속성별 동작·오류는 이 문서에서 계약을 추가한 뒤 판정하며, 무시되거나 일반 상자로 대체되는 동작을 지원으로 표시하지 않는다. |
+| HTML 요소·속성 | 최종 어댑터 출력의 tag·namespace·속성·자식 순서, 요소별 기본 동작 | 위 범위 표는 첫 릴리스 대상을 정하고 인벤토리는 장기 매핑을 분류한다. 속성별 동작·오류는 이 문서에서 계약을 추가한 뒤 판정하며, 무시되거나 일반 상자로 대체되는 동작을 지원으로 표시하지 않는다. |
 | CSS | 선택자 매칭 → cascade/상속 → 계산값 → 레이아웃 → 페인트 | [CSS 호환 명세](0008-css-compatibility.md)가 범위·Chromium 비교·오차 기준의 원본이다. CSS 매칭·계산값만 성공해도 레이아웃·GPU 표시 지원을 뜻하지 않는다. |
 | 이벤트 | 프레임워크 adapter 문법과 런타임 입력·target·순서·취소 결과 | [UI 트리·이벤트 명세](0002-ui-tree-events.md)가 원본이다. `onClick` 문법은 DOM Event 전체나 capture/bubble/default action 지원을 뜻하지 않는다. |
 | DOM 유사 API | 메서드별 입력·반환·오류·변경 반영 시점·wrapper 수명 | [모바일 DOM 호환 명세](0007-dom-compatibility.md)가 원본이다. 제한된 façade는 브라우저 DOM·HTML parser·전체 `window`가 아니다. |

@@ -63,6 +63,24 @@ void Wait(const Session &session, const std::string &condition) {
 }  // namespace
 
 int main(int argc, char **argv) {
+  if (argc == 3 && std::strcmp(argv[1], "--document") == 0) {
+    auto session = Open();
+    Check(Eval(session, Read(argv[2])) == 0, "문서 어댑터 초기화");
+    Wait(session, "globalThis.documentCaseReady === true");
+    Check(Eval(session, "documentCaseCheck()") == 0, "문서 구조와 속성");
+    Check(Eval(session, "if (!(globalThis.clickId === 2)) throw Error('target')") == 0,
+          "입력 대상 확인");
+    // 검사 코드가 지정한 버튼의 ID 외에는 입력을 받지 않는다.
+    Check(spinon_runtime_session_dispatch(session.get(), 2, report, sizeof(report)) == 0,
+          "교체한 처리기");
+    Check(Eval(session, "documentCaseRemove()") == 0, "마운트 해제");
+    Check(spinon_runtime_session_dispatch(session.get(), 2, report, sizeof(report)) == 0,
+          "분리한 대상");
+    Check(Eval(session, "documentCaseFinish()") == 0, "해제 후 상태");
+    Check(Eval(session, "documentCaseReject()") == 0, "오류 후 이전 문서 보존");
+    std::puts("document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok");
+    return 0;
+  }
   if (argc != 14) return 2;
   {
     auto streams = Open();

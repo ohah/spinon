@@ -35,6 +35,22 @@
         "@rspress/core": "2.0.22",
       },
     },
+    "packages/react": {
+      "name": "@spinon/react",
+      "version": "0.1.0",
+      "dependencies": {
+        "react-reconciler": "0.33.0",
+        "scheduler": "0.27.0",
+      },
+      "devDependencies": {
+        "react": "19.2.8",
+        "react-dom": "19.2.8",
+        "vite": "8.3.1",
+      },
+      "peerDependencies": {
+        "react": "19.2.8",
+      },
+    },
     "packages/router": {
       "name": "@spinon/router",
       "version": "0.1.0",
@@ -182,6 +198,8 @@
     "@spinon/cli": ["@spinon/cli@workspace:packages/cli"],
 
     "@spinon/docs": ["@spinon/docs@workspace:packages/docs"],
+
+    "@spinon/react": ["@spinon/react@workspace:packages/react"],
 
     "@spinon/router": ["@spinon/router@workspace:packages/router"],
 
