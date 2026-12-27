@@ -1,3 +1,5 @@
+mod style;
+
 use super::{RuntimeGpuHost, SpinonRuntimeGpuHost, raw_host};
 use serde_json::json;
 use spinon_core::HostNodeKind;
@@ -14,6 +16,24 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
     let snapshot = &scene.snapshot;
     let key = snapshot.key();
     let doc = host.session.document_for_scene(key)?;
+    let layout = host.session.layout_snapshot().completed?;
+    let cascade = host.session.ua_cascade_snapshot().completed?;
+    if layout.key != cascade.key
+        || layout
+            .render_snapshot
+            .as_ref()?
+            .key()
+            .with_scroll_state_revision(key.scroll_state_revision())
+            != key
+    {
+        return None;
+    }
+    let styles = cascade
+        .roots
+        .iter()
+        .flat_map(|root| root.styles.elements.iter())
+        .map(|s| (s.node_id, s))
+        .collect::<BTreeMap<_, _>>();
     let scale = snapshot
         .page_scale_transform()
         .map_or(1., |m| m.physical_scale());
@@ -72,7 +92,7 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
             if hit == Some(handle.id()) && tag != "#text" {
                 selected = id;
             }
-            let layout = boxes.get(&handle.id()).and_then(|item| {
+            let geometry = boxes.get(&handle.id()).and_then(|item| {
                 let place = snapshot.box_place(handle.id());
                 if place.map().is_some() {
                     return None;
@@ -95,10 +115,16 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
                     fill
                 ]))
             });
-            nodes.push(if let Some(source) = marker {
-                json!([id, parent, tag, disabled, layout, source])
+            let details = styles.get(&handle.id()).map(|style| {
+                let size = boxes.get(&handle.id()).map(|item| item.frame_css_px());
+                style::details(style, size, layout.used_box_edges.get(&handle.id()))
+            });
+            nodes.push(if let Some(details) = details {
+                json!([id, parent, tag, disabled, geometry, marker, details])
+            } else if let Some(source) = marker {
+                json!([id, parent, tag, disabled, geometry, source])
             } else {
-                json!([id, parent, tag, disabled, layout])
+                json!([id, parent, tag, disabled, geometry])
             });
         }
         if let Some(children) = doc.children(handle) {
@@ -122,7 +148,18 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
     if point.is_some() {
         data.as_array_mut()?.push(json!(selected));
     }
-    CString::new(serde_json::to_vec(&data).ok()?).ok()
+    let mut encoded = serde_json::to_vec(&data).ok()?;
+    // 외부 봉투의 PID와 보고 번호 공간을 남긴다. 상세 값 때문에 기본 트리를 잃지 않는다.
+    if encoded.len() > 65_456 {
+        for row in data[5].as_array_mut()? {
+            let values = row.as_array_mut()?;
+            if values.len() == 7 {
+                values.truncate(if values[5].is_null() { 5 } else { 6 });
+            }
+        }
+        encoded = serde_json::to_vec(&data).ok()?;
+    }
+    CString::new(encoded).ok()
 }
 
 #[unsafe(no_mangle)]

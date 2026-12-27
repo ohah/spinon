@@ -1,0 +1,67 @@
+{
+  "node": 10,
+  "parent": 9,
+  "tag": "p",
+  "role": "paragraph",
+  "disabled": false,
+  "bounds": [
+    94.5,
+    78.75,
+    735,
+    173.25
+  ],
+  "computed": {
+    "fontSize": 26,
+    "color": [
+      0.20000000298023224,
+      0.4000000059604645,
+      0.6000000238418579,
+      1
+    ],
+    "display": "block",
+    "boxSizing": "border-box",
+    "position": "static",
+    "opacity": 1,
+    "visibility": null,
+    "overflowX": "visible",
+    "overflowY": "visible",
+    "zIndex": null,
+    "pointerEvents": "auto"
+  },
+  "boxModel": {
+    "borderSize": [
+      280,
+      66
+    ],
+    "margin": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "border": [
+      1.9047619104385376,
+      1.9047619104385376,
+      1.9047619104385376,
+      1.9047619104385376
+    ],
+    "padding": [
+      4,
+      10,
+      8,
+      6
+    ],
+    "contentSize": [
+      260.1904761791229,
+      50.190476179122925
+    ]
+  },
+  "paintOrder": 4,
+  "hitTestOrder": 4,
+  "background": null,
+  "location": {
+    "file": "App.jsx",
+    "line": 7,
+    "column": 5
+  }
+}

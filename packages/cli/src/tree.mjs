@@ -31,22 +31,56 @@ function scene(tree, selected) {
   return {...tree,selected};
 }
 
+const overflow = ['visible','hidden','clip','scroll','auto'];
+const allowed = (value, choices) => value === null || choices.includes(value);
+const rgba = color => vector(color,4) && color.every(c=>c>=0 && c<=1);
+
+function decodeDetails(raw) {
+  if (!tuple(raw,12)) return null;
+  const [box,fontSize,color,display,boxSizing,position,opacity,visibility,overflowX,overflowY,zIndex,pointerEvents] = raw;
+  if (!Number.isFinite(fontSize) || fontSize<0 || (color !== null && !rgba(color)) ||
+      !allowed(display,['none','contents','block','inline','inline-block','flex','inline-flex','grid','inline-grid','list-item','flow-root']) ||
+      !allowed(boxSizing,['border-box','content-box']) ||
+      !allowed(position,['static','relative','absolute','fixed','sticky']) ||
+      !(opacity === null || (Number.isFinite(opacity) && opacity>=0 && opacity<=1)) ||
+      !allowed(visibility,['visible','hidden','collapse']) ||
+      !allowed(overflowX,overflow) || !allowed(overflowY,overflow) ||
+      !(allowed(zIndex,['auto']) || (Number.isInteger(zIndex) && zIndex>=-2147483648 && zIndex<=2147483647)) ||
+      !allowed(pointerEvents,['none','auto'])) return null;
+  const computed = {fontSize,color,display,boxSizing,position,opacity,visibility,overflowX,overflowY,zIndex,pointerEvents};
+  if (box === null) return {computed,boxModel:null};
+  if (!tuple(box,4)) return null;
+  const [borderSize,margin,border,padding] = box;
+  if (!vector(borderSize,2) || !vector(margin,4) || !vector(border,4) || !vector(padding,4) ||
+      [...borderSize,...border,...padding].some(n=>n<0)) return null;
+  const contentSize = [1,0].map((a,i)=>Math.max(0,borderSize[i]-border[a]-border[a+2]-padding[a]-padding[a+2]));
+  return {computed,boxModel:{borderSize,margin,border,padding,contentSize}};
+}
+
 function decodeNodes(rows, web) {
   const seen = new Set();
   const nodes = [];
   for (const row of rows) {
-    if (!tuple(row,5) && !(tuple(row,6) && natural(row[5]) && row[5] > 0 && row[5] < 2**48)) return null;
+    const hasDetails = tuple(row,7);
+    if (!tuple(row,5) && !tuple(row,6) && !hasDetails) return null;
+    if (row.length > 5 && !(hasDetails && row[5] === null) &&
+        !(natural(row[5]) && row[5] > 0 && row[5] < 2**48)) return null;
     const [node,parent,tag,disabled,layout] = row;
     if (!natural(node) || !node || seen.has(node) || !roles.has(tag) || typeof disabled !== 'boolean') return null;
     if (!seen.size ? parent !== 0 || tag !== 'main' : !seen.has(parent) || tag === 'main') return null;
     const entry = {node,parent,tag,role:roles.get(tag),disabled,bounds:null};
-    if (row.length === 6) entry.sourceKey = row[5];
+    if (row[5] != null) entry.sourceKey = row[5];
+    if (hasDetails) {
+      const details = decodeDetails(row[6]);
+      if (!details || tag === '#text') return null;
+      Object.assign(entry,details);
+    }
     if (layout !== null) {
       if (!tuple(layout,4)) return null;
       const [bounds,paintOrder,hitTestOrder,background] = layout;
       if (!vector(bounds,4) || bounds[2]<0 || bounds[3]<0) return null;
       if (web ? paintOrder !== null || hitTestOrder !== null : !natural(paintOrder) || !natural(hitTestOrder)) return null;
-      if (background !== null && (!vector(background,4) || background.some(c=>c<0 || c>1))) return null;
+      if (background !== null && !rgba(background)) return null;
       Object.assign(entry,{bounds,paintOrder,hitTestOrder,background});
     }
     seen.add(node);

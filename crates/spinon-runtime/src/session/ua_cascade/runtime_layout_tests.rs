@@ -379,6 +379,8 @@ fn stale_completion_cannot_replace_a_newer_requested_key() {
             layout: Ok(RuntimeLayoutCompleted {
                 key: stale_key,
                 frames: Vec::new().into(),
+                #[cfg(feature = "cli-document-inspect")]
+                used_box_edges: Arc::default(),
                 render_snapshot: None,
                 projection_duration_us: 0,
                 cache_hit: false,

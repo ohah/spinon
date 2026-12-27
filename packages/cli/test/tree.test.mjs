@@ -73,3 +73,23 @@ test('선택은 같은 화면의 요소만 가리키며 일반 앱과 새 장면
     assert.throws(()=>selected('2'),{code:'STALE'});
   }
 });
+
+test('계산값은 허용한 키워드·색·유한한 사방 값만 읽으며 음수 여백은 보존한다',()=>{
+  const model = [[280,66],[-2,4,6,8],[2,2,2,2],[4,10,8,6]];
+  const style = [model,26,[.2,.4,.6,1],'block','border-box','static',.75,'visible','auto','clip',-3,'none'];
+  const decode = details => parse([app,[...row(2),null,details]]);
+  const entry = decode(style).nodes[1];
+  assert.deepEqual(entry.boxModel.contentSize,[260,50]);
+  assert.deepEqual(entry.boxModel.margin,[-2,4,6,8]);
+  assert.equal(entry.computed.pointerEvents,'none');
+  assert.equal(entry.computed.zIndex,-3);
+  assert.equal(decode([null,...style.slice(1)]).nodes[1].boxModel,null);
+  assert.equal(parse([app,[2,1,'#text',false,null,null,style]]),null);
+  for (const [key,value] of [[0,[]],[1,-1],[1,null],[2,[0,0,0,2]],[3,'임의 문자열'],[4,' '],
+    [5,'none'],[6,1.1],[7,2],[8,' '],[9,' '],[10,'3'],[10,2147483648],[11,' ']]) {
+    assert.equal(decode(style.with(key,value)),null);
+  }
+  for (const [key,value] of [[0,[-5,8]],[1,[1,2,null,4]],[2,[1,2,-2,4]],[3,[2,3,4,-1]]]) {
+    assert.equal(decode(style.with(0,model.with(key,value))),null);
+  }
+});

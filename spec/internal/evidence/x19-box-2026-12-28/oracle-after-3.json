@@ -1,0 +1,31 @@
+{
+  "border": [
+    3,
+    3,
+    3,
+    3
+  ],
+  "borderSize": [
+    260,
+    64
+  ],
+  "boxSizing": "border-box",
+  "color": "rgb(136, 68, 34)",
+  "display": "block",
+  "fontSize": 20,
+  "margin": [
+    9,
+    7,
+    5,
+    3
+  ],
+  "padding": [
+    6,
+    14,
+    10,
+    10
+  ],
+  "position": "static",
+  "scale": 3,
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}

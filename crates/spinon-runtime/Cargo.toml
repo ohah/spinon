@@ -10,6 +10,7 @@ required-features = ["s05-button-input-fixture-test"]
 
 [features]
 cli-document-style = []
+cli-document-inspect = []
 s05-button-input-fixture-test = []
 c12-5-sticky-fixture-test = [
     "spinon-render/c12-5-sticky-fixture-test",
