@@ -109,13 +109,14 @@ pub fn forms_context(
     Ok(is_stuck || is_isolated(style) || takes_index && z_index(style)?.is_some())
 }
 
-/// 반투명하거나 변환했거나 `isolation:isolate`여서 자손까지 한 묶음으로 그리는 요소인지 여부입니다.
+/// 반투명하거나 필터나 변환을 적용했거나 `isolation:isolate`여서 자손까지 한 묶음으로 그리는 요소인지 여부입니다.
 fn is_isolated(style: &ComputedElementStyle) -> bool {
     let is_translucent = style
         .stacking_opacity
         .is_some_and(|opacity| opacity.value() < 1.0);
     let is_transformed = style.transform.is_some();
     is_translucent
+        || !style.color_filters.is_empty()
         || is_transformed
         || style.properties.get("isolation").map(String::as_str) == Some("isolate")
 }

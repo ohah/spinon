@@ -528,7 +528,7 @@ pub(super) fn project_styles(
             || options.allow_c11_4_overflow_auto_minimum_fixture;
         let mut style = LayoutStyle {
             display,
-            holds_fixed: element.transform.is_some(),
+            holds_fixed: element.holds_fixed(root.id()),
             block_kind: match element.block_kind {
                 ComputedBlockKind::Flow => LayoutBlockKind::Flow,
                 ComputedBlockKind::FlowRoot => LayoutBlockKind::FlowRoot,

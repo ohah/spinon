@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <style>:root { color-scheme: light dark; }</style>
+  <style>
+    main { display:none; }
+    body { margin:0; width:360px; color:#172d45; background:#edf2f7; font:16px/24px sans-serif; }
+    h1 { margin:0 12px; font-size:22px; line-height:56px; }
+    section { display:flex; margin:0 0 16px 12px; gap:12px; }
+    article { position:relative; width:104px; height:64px; border-radius:10px; background:#3089c4; }
+    div { position:absolute; top:12px; left:28px; width:48px; height:40px; background:#f2974c; border-radius:20px; }
+    .swap article { background:#c64a72; }
+    .swap div { background:#62c995; }
+    .gray { filter:grayscale(100%); }
+    .sepia { filter:sepia(.85); }
+    .bright { filter:brightness(1.35); }
+    .contrast { filter:contrast(65%); }
+    .negative { filter:invert(1); }
+    .rotate { filter:hue-rotate(120deg); }
+    .vivid { filter:saturate(175%); }
+    .fade { filter:opacity(.6); }
+    .fade div { background:rgba(236,116,42,.5); }
+    .first { filter:brightness(200%) invert(.75); }
+    .last { filter:invert(.75) brightness(2); }
+    .nested { filter:grayscale(.4) contrast(1.2); opacity:.8; }
+    .nested div { filter:invert(.75); }
+    .clear { filter:invert(1); background:transparent; }
+    .clear div { background:#f2974c; }
+    .zero { filter:opacity(0); }
+    .custom { --tint:-60deg; filter:hue-rotate(var(--tint)) saturate(80%); }
+    .swap .custom { --tint:60deg; }
+  </style>
+</head>
+<body>
+  <h1>색상 필터</h1>
+  <section><article><div></div></article><article class="gray"><div></div></article><article class="sepia"><div></div></article></section>
+  <section><article class="bright"><div></div></article><article class="contrast"><div></div></article><article class="negative"><div></div></article></section>
+  <section><article class="rotate"><div></div></article><article class="vivid"><div></div></article><article class="fade"><div></div></article></section>
+  <section><article class="first"><div></div></article><article class="last"><div></div></article><article class="nested"><div></div></article></section>
+  <section><article class="clear"><div></div></article><article class="zero"><div></div></article><article class="custom"><div></div></article></section>
+  <main id="app">Spinon 루트 HTML</main>
+</body>
+</html>

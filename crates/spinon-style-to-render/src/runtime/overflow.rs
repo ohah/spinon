@@ -173,12 +173,15 @@ impl RootHtmlOverflowClips {
             let inherited = Inherited {
                 in_flow: inner,
                 absolute: match style.layout_position {
-                    ComputedCssPosition::Static if style.transform.is_none() => inherited.absolute,
+                    ComputedCssPosition::Static if !style.holds_fixed(root.id()) => {
+                        inherited.absolute
+                    }
                     _ => inner,
                 },
-                fixed: match style.transform {
-                    None => inherited.fixed,
-                    Some(_) => inner,
+                fixed: if style.holds_fixed(root.id()) {
+                    inner
+                } else {
+                    inherited.fixed
                 },
             };
             if let Some(clip) = inner.rounded {

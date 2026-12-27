@@ -118,6 +118,7 @@ fn paint(scene: &RuntimeRenderSnapshot, height: usize) -> Vec<(Color, bool)> {
             }
             RuntimePaintCommand::DrawOutline { .. }
             | RuntimePaintCommand::BeginGroup { .. }
+            | RuntimePaintCommand::FilterGroup(_)
             | RuntimePaintCommand::FillGroup { .. }
             | RuntimePaintCommand::EndGroup => {
                 unreachable!()

@@ -39,6 +39,8 @@ React, Vue, Svelte는 서로 다른 작성 문법과 상태 관리 방식을 가
 
 C23.2에서 변환한 상자는 [비교 계획](../plan/c23-2-root-html-turned-boxes.md)에 따라 Chrome의 픽셀·스크롤 범위·입력과 대조한다. [회전한 목록](../tests/fixtures/css/c23/root-html-turned-scroll.html)은 Android와 iOS에서 가로로 끌어 상자 안의 세로 위치와 화면에서 색의 경계가 움직인 거리를 따로 잰다.
 
+C23.3은 [색상 필터 비교 계획](../plan/c23-3-root-html-color-filters.md)에 따라 겹친 자손과 필터 순서, 투명한 영역, 입력과 고정 위치를 검사한다. Chrome에서 두 상태의 색을 먼저 읽고 같은 좌표를 앱과 대조한다.
+
 2026-10-23 C11.4 auto-repeat fixed `calc()` minimum의 구현 전 판정은 [계획](../plan/c11-4-auto-repeat-calc-minimum.md), [6-scene fixture](../tests/fixtures/css/c11/grid-auto-repeat-calc-minimum-c114.html), [Chrome 156 관찰과 규범 독립 계산](internal/evidence/c11-4-auto-repeat-calc-minimum-precomparison-2026-10-23/README.md)에 고정한다. 적용 범위는 positive finite absolute-length calc가 최소값인 `minmax(calc(),1fr)`이며, percent/zero/intrinsic·일반 CSS admission은 제외한다. 이는 계획 oracle이며 Spinon 구현 결과가 아니다.
 2026-10-24 C11.4 fixed-repeat + auto-repeat 혼합의 구현 전 oracle, 9개 columns/rows scene, 200px axis 계산, Chrome 156 관찰 및 허용 오차는 [계획](../plan/c11-4-auto-repeat-fixed-repeat.md)과 [사전 비교 근거](internal/evidence/c11-4-auto-repeat-fixed-repeat-precomparison-2026-10-24/README.md)에 고정한다. Stylo computed AST에서 finite nonnegative `LengthPx`로 정규화되는 1~2개 track을 scope로 삼으며, constant absolute `calc()`도 이 type으로 정규화되면 포함한다. 현재 Spinon 지원 결과가 아니며 계획/oracle 단계다.
 2026-10-25 C11.4 `height:max-content` row-axis cyclic percentage auto-repeat은 [Chrome 156 관측 및 독립 계산](internal/evidence/c11-4-cyclic-row-percentage-auto-repeat-precomparison-2026-10-25/README.md)에서 target의 1개 row `[8px]`, definite 40px control의 `[20px,20px]`를 고정한다. target의 `repeat(auto-fill, minmax(0px, 50%))`는 final percentage 해소 뒤 재확장되지 않는다. 이는 Spinon runtime 결과가 아니며 opt-in runtime/Simulator 판정은 미완료다.

@@ -78,6 +78,22 @@ impl Raster {
                 RuntimePaintCommand::FillGroup { color } => {
                     raster.fill([0, 0, size[0], size[1]], color, 1.);
                 }
+                RuntimePaintCommand::FilterGroup(filter) => {
+                    let group = raster.groups.last_mut().unwrap();
+                    if let spinon_render::ColorFilter::Opacity(v) = filter {
+                        group.opacity *= f64::from(v);
+                        continue;
+                    }
+                    let matrix = spinon_render::color_matrix(filter);
+                    for pixel in group.rows.values_mut().flatten() {
+                        let [r, g, b, a] = *pixel;
+                        for (channel, row) in matrix.iter().enumerate() {
+                            let [x, y, z, w] = row.map(f64::from);
+                            pixel[channel] =
+                                (r * x + g * y + b * z + a * 255. * w).clamp(0., a * 255.);
+                        }
+                    }
+                }
                 RuntimePaintCommand::EndGroup => raster.end_group(),
             }
         }

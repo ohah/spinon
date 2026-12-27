@@ -40,21 +40,23 @@ pub enum RootHtmlPaintStep {
     BeginGroup {
         opacity: f32,
     },
-    /// 반투명한 `html`의 묶음에서 가장 먼저 칠하는 페이지의 배경입니다.
+    /// 묶음을 닫기 직전에 자손까지 합친 색에 적용합니다.
+    FilterGroup(spinon_core::ColorFilter),
+    /// 필터가 있거나 반투명한 `html`의 묶음에서 가장 먼저 칠하는 페이지의 배경입니다.
     FillGroup(RuntimeSrgbColor),
     EndGroup,
 }
 
-/// 겹쳐 쓸 수 있는 `opacity`의 단계입니다. 단계마다 화면 크기의 그림을 하나씩 만들므로 태블릿에서도
+/// 겹쳐 쓸 수 있는 `opacity`와 `filter`의 단계입니다. 단계마다 화면 크기의 그림을 하나씩 만들므로 태블릿에서도
 /// 메모리가 모자라지 않게 제한합니다.
-const MAX_OPACITY_DEPTH: usize = 8;
+const MAX_GROUP_DEPTH: usize = 8;
 
 /// 배경과 내용을 그리는 순서를 구합니다.
 ///
 /// [CSS 2 부록 E](https://www.w3.org/TR/CSS2/zindex.html#painting-order)에 따라 블록의 배경을
 /// 모두 그린 뒤 글자와 이미지를 그립니다. Flex와 Grid의 항목은 이 내용 단계에서
 /// 자손까지 한꺼번에 그립니다. 아우트라인은 내용 단계가 끝난 다음에 안쪽 요소부터 그립니다. `position`이나 `z-index`로 층을 이룬 요소는 자신이 속한 쌓임 맥락에서
-/// 따로 그리고, `opacity`가 있으면 자손까지 한 묶음으로 섞습니다. 이 화면은 `float`를 받지
+/// 따로 그리고, `opacity`나 `filter`가 있으면 자손까지 한 묶음으로 섞습니다. 이 화면은 `float`를 받지
 /// 않습니다.
 pub fn root_html_paint_steps(
     document: &HostDocumentSnapshot,
@@ -84,7 +86,7 @@ enum Pending {
     Item(HostNodeHandle),
     /// 자신의 상자를 그린 항목에서 흐름을 따라 놓인 자손
     Flow(HostNodeHandle),
-    EndGroup,
+    EndGroup(NodeId),
 }
 
 pub(super) fn from_styles(
@@ -99,12 +101,21 @@ pub(super) fn from_styles(
     let mut inline_outlines = InlineOutlines::collect(styles, layout);
     let mut steps = Vec::new();
     let mut pending = vec![Pending::Item(root)];
-    let mut opacity_depth = 0;
+    let mut group_depth = 0;
     while let Some(next) = pending.pop() {
         let item = match next {
-            Pending::EndGroup => {
+            Pending::EndGroup(node) => {
+                if let Some(style) = styles.get(&node) {
+                    steps.extend(
+                        style
+                            .color_filters
+                            .iter()
+                            .copied()
+                            .map(RootHtmlPaintStep::FilterGroup),
+                    );
+                }
                 steps.push(RootHtmlPaintStep::EndGroup);
-                opacity_depth -= 1;
+                group_depth -= 1;
                 continue;
             }
             Pending::Content(node) => {
@@ -125,17 +136,20 @@ pub(super) fn from_styles(
             }
             Pending::Item(item) => {
                 let opacity = opacity_of(item.id(), styles);
-                if opacity < 1.0 {
-                    if opacity_depth == MAX_OPACITY_DEPTH {
+                let filtered = styles
+                    .get(&item.id())
+                    .is_some_and(|s| !s.color_filters.is_empty());
+                if opacity < 1.0 || filtered {
+                    if group_depth == MAX_GROUP_DEPTH {
                         return Err(StyleRenderError::UnsupportedComputedValue {
                             node: item.id(),
-                            property: "opacity",
-                            value: format!("{MAX_OPACITY_DEPTH}단계보다 깊게 겹친 {opacity}"),
+                            property: if filtered { "filter" } else { "opacity" },
+                            value: format!("{MAX_GROUP_DEPTH}단계보다 깊게 겹친 묶음"),
                         });
                     }
-                    opacity_depth += 1;
+                    group_depth += 1;
                     steps.push(RootHtmlPaintStep::BeginGroup { opacity });
-                    pending.push(Pending::EndGroup);
+                    pending.push(Pending::EndGroup(item.id()));
                 }
                 // 쌓임 맥락은 자신의 상자 위에 음수 층, 흐름을 따라 놓인 자손, 나머지 층을 차례로 놓는다.
                 if makes_box(document, item, styles)? {

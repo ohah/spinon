@@ -217,6 +217,7 @@ pub fn build_runtime_render_snapshot(
         // 페이지 전체에 이미 칠한 배경을 상자에 한 번 더 칠하지 않는다.
         let is_spread = page_owner == Some(node_id)
             && (!page_layers.is_empty()
+                || !style.color_filters.is_empty()
                 || matches!(paint, ComputedBackgroundPaint::Translucent(_)));
         let is_painted = !is_spread && !covered.contains(&node_id);
         let mut paint = match is_painted {

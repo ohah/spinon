@@ -1,7 +1,7 @@
 use std::num::NonZeroU64;
 
 const GROUP_SHADER: &str = include_str!("../paint_commands.wgsl");
-const GROUP_UNIFORM_SIZE: u64 = 16;
+const GROUP_UNIFORM_SIZE: u64 = 16 * (1 + 3 * spinon_render::ColorFilter::MAX_COUNT as u64);
 
 pub(super) fn create_group_composite_pipeline(
     device: &wgpu::Device,

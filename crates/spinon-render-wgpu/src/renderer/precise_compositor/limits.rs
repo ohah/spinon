@@ -13,7 +13,8 @@ pub(super) fn maximum_group_depth(commands: &[RuntimePaintCommand]) -> usize {
                 maximum = maximum.max(depth);
             }
             RuntimePaintCommand::EndGroup => depth -= 1,
-            RuntimePaintCommand::FillGroup { .. }
+            RuntimePaintCommand::FilterGroup(_)
+            | RuntimePaintCommand::FillGroup { .. }
             | RuntimePaintCommand::DrawBox { .. }
             | RuntimePaintCommand::DrawImage { .. }
             | RuntimePaintCommand::DrawText { .. }
@@ -60,7 +61,12 @@ pub(super) fn needs_precise_composition(scene: &RuntimeRenderSnapshot) -> bool {
     );
     // 정밀 합성은 상자마다 화면 전체를 복사한다. 기본 HTML 화면에서는 반투명한 상자와 묶음을 글자가 있는
     // 장면처럼 GPU로 바로 섞는다.
-    if scene.page_scale_transform().is_some() {
+    if scene.page_scale_transform().is_some()
+        || scene
+            .paint_commands()
+            .iter()
+            .any(|c| matches!(c, RuntimePaintCommand::FilterGroup(_)))
+    {
         return false;
     }
     has_group || scene.boxes().iter().any(|render_box| {

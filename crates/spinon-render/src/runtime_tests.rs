@@ -1323,3 +1323,45 @@ fn document_revision_rebinding_rejects_other_generations_and_connected_trees() {
             .is_none()
     );
 }
+
+#[test]
+fn color_filter_commands_must_end_one_balanced_group() {
+    use crate::{ColorFilter, RuntimePaintCommand::*};
+    let begin = BeginGroup { opacity: 1. };
+    let invert = FilterGroup(ColorFilter::Invert(1.));
+    let invalid = FilterGroup(ColorFilter::Brightness(f32::NAN));
+    let box_at = DrawBox { index: 0 };
+    let node = NodeId::new(10).unwrap();
+    let base = super::RuntimeRenderSnapshot::new(
+        key(),
+        CssSize::new(5., 5.).unwrap(),
+        vec![RuntimeRenderBox::new(
+            node,
+            CssRect::new(0., 0., 5., 5.).unwrap(),
+            RuntimePaint::None,
+            0,
+        )],
+    )
+    .unwrap();
+    let mut too_many = vec![begin, box_at];
+    too_many.extend([invert; ColorFilter::MAX_COUNT + 1]);
+    too_many.push(EndGroup);
+    for list in [
+        vec![box_at, invert],
+        vec![begin, invert, box_at, EndGroup],
+        vec![begin, box_at, invert, begin, EndGroup, EndGroup],
+        vec![begin, box_at, invalid, EndGroup],
+        vec![
+            begin,
+            box_at,
+            FilterGroup(ColorFilter::Opacity(1.1)),
+            EndGroup,
+        ],
+        too_many,
+    ] {
+        assert!(matches!(
+            base.clone().with_texts_and_paint_commands(Vec::new(), list),
+            Err(super::RuntimeRenderError::InvalidPaintCommands)
+        ));
+    }
+}

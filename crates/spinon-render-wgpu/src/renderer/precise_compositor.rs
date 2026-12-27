@@ -180,6 +180,9 @@ impl PreciseCompositor {
                     );
                     active_groups.push(opacity);
                 }
+                RuntimePaintCommand::FilterGroup(_) => {
+                    return Err("색상 필터에는 GPU 묶음 합성이 필요합니다".to_owned());
+                }
                 RuntimePaintCommand::FillGroup { color } => {
                     if let Some(depth) = active_groups.len().checked_sub(1) {
                         let layer = self.groups[depth].current_view();

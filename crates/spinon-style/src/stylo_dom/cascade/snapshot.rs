@@ -614,6 +614,8 @@ pub struct ComputedElementStyle {
     pub c11_4_zoom: Option<ComputedCssZoom>,
     /// C19.2 runtime stacking profile에서 가져온 computed `opacity`입니다.
     pub stacking_opacity: Option<ComputedCssOpacity>,
+    /// 기본 HTML에서 이 요소와 자손을 그린 다음에 적용할 색상 필터입니다.
+    pub color_filters: Vec<spinon_core::ColorFilter>,
     /// 기본 HTML의 상자에 쓴 `transform`과 `translate`, `scale`입니다. `will-change:transform`처럼 자리만 잡아 둔 상자에도
     /// 있습니다. 있으면 쌓임 맥락을 만들고, 안에 있는 `absolute`와 `fixed` 상자의 기준이 됩니다.
     pub transform: Option<crate::ComputedTransform>,
@@ -820,4 +822,11 @@ pub enum ComputedStyleProfile {
     RuntimeBlockFlexGridTemplateV1,
     /// C11.4의 intrinsic track-sizing 입력을 포함하는 누적 Grid profile입니다.
     RuntimeBlockFlexGridTrackSizingV1,
+}
+
+impl ComputedElementStyle {
+    /// 변환과 색상 필터가 고정 위치 자손의 기준을 만듭니다. 문서 루트의 필터는 예외입니다.
+    pub fn holds_fixed(&self, root: NodeId) -> bool {
+        self.transform.is_some() || (self.node_id != root && !self.color_filters.is_empty())
+    }
 }

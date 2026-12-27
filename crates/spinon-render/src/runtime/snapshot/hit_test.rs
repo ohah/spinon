@@ -118,6 +118,7 @@ impl RuntimeRenderSnapshot {
                 // 아우트라인은 입력을 받지 않는다.
                 RuntimePaintCommand::DrawOutline { .. }
                 | RuntimePaintCommand::BeginGroup { .. }
+                | RuntimePaintCommand::FilterGroup(_)
                 | RuntimePaintCommand::FillGroup { .. }
                 | RuntimePaintCommand::EndGroup => continue,
             };

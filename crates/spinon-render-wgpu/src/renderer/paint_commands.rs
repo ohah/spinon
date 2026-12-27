@@ -171,6 +171,8 @@ impl OpacityGroupRenderer {
             });
         }
 
+        // 스냅샷 검증에서 필터가 묶음을 닫기 직전에만 오도록 보장한다.
+        let mut filters = Vec::new();
         let mut active_groups = Vec::with_capacity(max_group_depth);
         let mut image_draw_count = 0;
         // 이어서 그리는 상자와 글자는 한 번의 렌더 패스에 모은다.
@@ -178,6 +180,7 @@ impl OpacityGroupRenderer {
             !matches!(
                 command,
                 RuntimePaintCommand::BeginGroup { .. }
+                    | RuntimePaintCommand::FilterGroup(_)
                     | RuntimePaintCommand::FillGroup { .. }
                     | RuntimePaintCommand::EndGroup
             )
@@ -192,6 +195,7 @@ impl OpacityGroupRenderer {
                     clear_layer(encoder, &self.layers[depth].view, wgpu::Color::TRANSPARENT);
                     active_groups.push(opacity);
                 }
+                RuntimePaintCommand::FilterGroup(filter) => filters.push(filter),
                 RuntimePaintCommand::FillGroup { color } => {
                     if let Some(depth) = active_groups.len().checked_sub(1) {
                         let layer = &self.layers[depth].view;
@@ -244,8 +248,9 @@ impl OpacityGroupRenderer {
                         &self.bind_group_layout,
                         source,
                         destination,
-                        opacity,
+                        (opacity, &filters),
                     );
+                    filters.clear();
                 }
             }
         }
@@ -333,7 +338,8 @@ fn maximum_group_depth(commands: &[RuntimePaintCommand]) -> usize {
                 maximum = maximum.max(depth);
             }
             RuntimePaintCommand::EndGroup => depth -= 1,
-            RuntimePaintCommand::FillGroup { .. }
+            RuntimePaintCommand::FilterGroup(_)
+            | RuntimePaintCommand::FillGroup { .. }
             | RuntimePaintCommand::DrawBox { .. }
             | RuntimePaintCommand::DrawImage { .. }
             | RuntimePaintCommand::DrawText { .. }
@@ -398,6 +404,7 @@ fn draw_command<'pass>(
             0
         }
         RuntimePaintCommand::BeginGroup { .. }
+        | RuntimePaintCommand::FilterGroup(_)
         | RuntimePaintCommand::FillGroup { .. }
         | RuntimePaintCommand::EndGroup => 0,
     }
@@ -452,9 +459,21 @@ fn composite_layer(
     bind_group_layout: &wgpu::BindGroupLayout,
     source: &wgpu::TextureView,
     target: &wgpu::TextureView,
-    opacity: f32,
+    (opacity, filters): (f32, &[spinon_render::ColorFilter]),
 ) {
-    let uniform_values = [opacity, 0.0, 0.0, 0.0];
+    // 첫 줄에는 불투명도와 행렬 개수, 그 뒤로 색상 함수마다 세 줄을 쓴다.
+    let mut uniform_values = [[0.0_f32; 4]; 1 + 3 * spinon_render::ColorFilter::MAX_COUNT];
+    uniform_values[0][0] = opacity;
+    let mut next = 1;
+    for &filter in filters {
+        if let spinon_render::ColorFilter::Opacity(factor) = filter {
+            uniform_values[0][0] *= factor;
+        } else {
+            uniform_values[next..next + 3].copy_from_slice(&spinon_render::color_matrix(filter));
+            uniform_values[0][1] += 1.;
+            next += 3;
+        }
+    }
     let uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("spinon-runtime-opacity-group-uniform"),
         contents: cast_slice(&uniform_values),

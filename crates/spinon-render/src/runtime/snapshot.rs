@@ -722,12 +722,30 @@ fn validate_paint_commands(
     let mut next_text = 0_usize;
     let mut group_depth = 0_usize;
     let mut previous = None;
+    let mut filter_count = 0;
     for command in commands {
+        if filter_count != 0
+            && !matches!(
+                command,
+                RuntimePaintCommand::FilterGroup(_) | RuntimePaintCommand::EndGroup
+            )
+        {
+            return Err(RuntimeRenderError::InvalidPaintCommands);
+        }
         let starts_group = matches!(
             previous.replace(*command),
             Some(RuntimePaintCommand::BeginGroup { .. })
         );
         match *command {
+            RuntimePaintCommand::FilterGroup(filter) => {
+                filter_count += 1;
+                if group_depth == 0
+                    || filter_count > spinon_core::ColorFilter::MAX_COUNT
+                    || !filter.is_valid()
+                {
+                    return Err(RuntimeRenderError::InvalidPaintCommands);
+                }
+            }
             RuntimePaintCommand::FillGroup { .. } => {
                 if !starts_group {
                     return Err(RuntimeRenderError::InvalidPaintCommands);
@@ -768,6 +786,7 @@ fn validate_paint_commands(
                 }
             }
             RuntimePaintCommand::EndGroup => {
+                filter_count = 0;
                 if group_depth == 0 {
                     return Err(RuntimeRenderError::InvalidPaintCommands);
                 }

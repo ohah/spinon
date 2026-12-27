@@ -7,6 +7,7 @@ use crate::UA_STYLESHEET;
 use crate::{StylesheetRegistryError, StylesheetSource};
 
 use super::StyloDocumentView;
+mod color_filters;
 mod device;
 mod incremental;
 mod initial_only;

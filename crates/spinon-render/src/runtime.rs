@@ -553,6 +553,8 @@ pub enum RuntimePaintCommand {
     FillGroup {
         color: RuntimeSrgbColor,
     },
+    /// 묶음을 닫기 직전에 선언 순서대로 적용하는 색상 함수입니다.
+    FilterGroup(spinon_core::ColorFilter),
     DrawBox {
         index: usize,
     },

@@ -123,7 +123,7 @@ pub(super) fn scroll_extents(
                 scrolled,
                 last_child: None,
             });
-            let holds = style.is_some_and(|style| style.transform.is_some());
+            let holds = style.is_some_and(|style| style.holds_fixed(root.id()));
             inherited[0] = Some(index);
             if holds || position != Some(ComputedCssPosition::Static) {
                 inherited[1] = Some(index);

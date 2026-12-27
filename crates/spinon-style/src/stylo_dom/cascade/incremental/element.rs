@@ -386,6 +386,11 @@ pub(super) fn computed_element_output(
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
         c11_4_zoom,
         stacking_opacity,
+        color_filters: if is_root_html && !layout_suppressed {
+            super::super::color_filters::computed(computed, node_id)?
+        } else {
+            Vec::new()
+        },
         // 줄 안의 요소는 변환하지 않는다.
         transform: if is_root_html && !layout_suppressed && !is_inline {
             runtime_paint::computed_transform(computed, node_id)?

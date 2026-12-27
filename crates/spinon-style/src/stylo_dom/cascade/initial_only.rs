@@ -123,6 +123,9 @@ impl DrawnDeclarations {
                 return true;
             }
             let id = id.to_physical(WritingMode::horizontal_tb());
+            if id == LonghandId::Filter && self.allowed.contains(&"filter") {
+                return super::color_filters::supports(declaration);
+            }
             let mut value = String::new();
             if declaration.to_css(&mut value).is_err() {
                 return false;

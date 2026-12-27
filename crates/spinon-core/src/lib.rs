@@ -1,4 +1,5 @@
 mod batch;
+mod color_filter;
 mod document;
 mod error;
 mod id;
@@ -7,6 +8,7 @@ mod tree;
 mod writing;
 
 pub use batch::{Change, ChangeBatch, CommitReceipt, Operation};
+pub use color_filter::ColorFilter;
 pub use document::{
     AttributeName, CollectionPlan, DocumentChangeBatch, DocumentError, DocumentErrorKind,
     DocumentGeneration, DocumentOperation, DocumentReceipt, DocumentRevision, DomString,

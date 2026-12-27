@@ -16,6 +16,8 @@ mod button_alignment;
 mod buttons;
 #[path = "flex_tests/clip_text.rs"]
 mod clip_text;
+#[path = "flex_tests/color_filters.rs"]
+mod color_filters;
 #[path = "flex_tests/color_schemes.rs"]
 mod color_schemes;
 #[path = "flex_tests/colors.rs"]

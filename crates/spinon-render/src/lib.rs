@@ -7,6 +7,9 @@ use spinon_core::{
     StyleRevision,
 };
 
+mod color_filter;
+pub use color_filter::color_matrix;
+pub use spinon_core::ColorFilter;
 mod runtime;
 pub use runtime::{
     CssAxisClip, CssClip, RuntimeBackgroundBox, RuntimeBackgroundEdges, RuntimeBackgroundFill,

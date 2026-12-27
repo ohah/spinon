@@ -129,6 +129,9 @@ pub(super) fn attach(
             RootHtmlPaintStep::BeginGroup { opacity } => {
                 commands.push(RuntimePaintCommand::BeginGroup { opacity });
             }
+            RootHtmlPaintStep::FilterGroup(filter) => {
+                commands.push(RuntimePaintCommand::FilterGroup(filter))
+            }
             RootHtmlPaintStep::FillGroup(color) => {
                 commands.push(RuntimePaintCommand::FillGroup { color });
             }

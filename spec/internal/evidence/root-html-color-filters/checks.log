@@ -1,0 +1,49 @@
+2026-12-27 KST · 색상 필터와 그리기 순서
+Chrome/159 두 상태의 색과 입력 90점 일치
+✔ 같은 색에 밝기와 반전을 적용하는 순서가 바뀌면 결과가 다르다 (1.694458ms)
+✔ root-html-color-filters · 모바일 앱의 HTML, V8 변경과 실제 화면 제출이 같은 상태를 가리킨다 (1.209625ms)
+✔ android initial · 색상 필터 15장 안쪽 45점이 Chrome과 일치한다 (51.150375ms)
+ℹ 채널 최대 차이 1
+✔ android changed · 색상 필터 15장 안쪽 45점이 Chrome과 일치한다 (29.035334ms)
+ℹ 채널 최대 차이 1
+✔ ios initial · 색상 필터 15장 안쪽 45점이 Chrome과 일치한다 (40.609916ms)
+ℹ 채널 최대 차이 1
+✔ ios changed · 색상 필터 15장 안쪽 45점이 Chrome과 일치한다 (36.312584ms)
+ℹ 채널 최대 차이 1
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 208.640458
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::color_filters::supports_only_advertises_drawable_filters ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::color_filters::transparent_filter_does_not_hide_transformed_background ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::color_filters::filtered_descendant_cannot_outpaint_a_higher_sibling ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::color_filters::filter_creates_a_containing_block_even_for_identity ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::color_filters::root_filters_the_propagated_background_and_body_does_not ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::color_filters::unsupported_functions_and_overflow_are_rejected_as_a_whole ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::color_filters::colors_and_input_match_chrome_before_and_after_change ... ok
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 923 filtered out; finished in 35.63s
+test runtime::tests::color_filter_commands_must_end_one_balanced_group ... ok
+test readback::tests::color_filters::readback_color_filters_clamp_each_step_and_keep_alpha ... ok
+initial build 53
+initial android status=pass root_app_marker=ready status=0 layout=ready boxes=38 generation=2 document_revision=2 environment_revision=0 | SPINON_C0410_DRAW generation=2 status=0 presented boxes=38 e
+initial ios status=pass root_app_marker=ready status=0 layout=ready boxes=38 generation=2 document_revision=2 environment_revision=0 | SPINON_C0410_DRAW generation=1 status=0 presented boxes=38 e
+changed build 29
+changed android status=pass root_app_marker=ready status=0 layout=ready boxes=38 generation=2 document_revision=3 environment_revision=0 | SPINON_C0410_DRAW generation=2 status=0 presented boxes=38 e
+changed ios status=pass root_app_marker=ready status=0 layout=ready boxes=38 generation=2 document_revision=3 environment_revision=0 | SPINON_C0410_DRAW generation=1 status=0 presented boxes=38 e
+stock build 29
+stock android  status=pass root_app_marker=ready status=0 layout=ready boxes=3 generation=2 document_revision=2 environment_revision=0 | SPINON_C0410_DRAW generation=2 status=0 presented boxes=3 en
+stock ios  status=pass root_app_marker=ready status=0 layout=ready boxes=3 generation=2 document_revision=2 environment_revision=0 | SPINON_C0410_DRAW generation=1 status=0 presented boxes=3 en
+MOBILE_DONE
+node --test --test-concurrency=6 tools/css-reference/*.test.mjs
+ℹ tests 1109
+ℹ suites 0
+ℹ pass 1109
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33577.407833

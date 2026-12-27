@@ -272,6 +272,23 @@ walk(step);</code></pre>
 
 [Chrome 159 비교와 두 앱의 실행 기록](evidence/root-html-turned/README.md)에는 기울인 글과 도형의 가장자리 차이, 화면과 목록 안에서 각각 잰 이동 거리가 있다.
 
+### 요소와 자손의 색상 필터
+
+겹쳐 그린 요소와 자손을 하나로 합친 뒤 `filter`를 적용한다. 아래 예에서는 카드와 그 안의 글이 모두 회색조로 바뀐 뒤 대비가 커진다.
+
+```html
+<article style="filter:grayscale(1) contrast(120%); background:#3089c4">
+  <p style="color:#fff">지난 주문</p>
+</article>
+```
+
+- `brightness()`, `contrast()`, `grayscale()`, `hue-rotate()`, `invert()`, `opacity()`, `saturate()`, `sepia()`와 `none`을 받는다. sRGB에서 각 함수를 적용한 직후 채널을 표시 범위로 제한한다. 투명한 픽셀은 반전해도 투명하다.
+- `ComputedElementStyle.color_filters`의 순서가 `RuntimePaintCommand::FilterGroup`의 순서다. 이 명령은 열린 묶음의 끝에서 `EndGroup` 바로 앞에 연속으로 놓인다. 묶음 밖의 함수, 잘못된 수치와 순서는 `InvalidPaintCommands`로 거부한다.
+- 필터는 쌓임 맥락을 만들고 문서 루트를 제외하면 절대 위치와 고정 위치 자손의 기준이 된다. `opacity(0)`으로 가려도 입력 대상은 그대로다. 페이지 전체에 퍼진 배경에는 `html`의 필터만 적용한다.
+- 목록은 16개까지 받는다. `blur()`나 `drop-shadow()`가 섞이거나 목록이 더 길면 계산한 `filter` 전체를 `UnsupportedComputedProperty`로 거부한다. `opacity`와 필터를 함께 쓴 요소는 한 단계로 센다. 여덟 단계보다 깊으면 그리는 순서를 만들 때 `UnsupportedComputedValue`로 거부한다. 뒷배경 필터와 SVG 필터는 지원 범위에 포함하지 않는다.
+
+[Chrome 159, Android와 iOS에서 비교한 색과 입력](evidence/root-html-color-filters/README.md)에는 검사한 지점과 기기별 차이가 있다.
+
 ### 방향이 섞인 글
 
 `dir`이나 `direction`으로 문단의 방향을 정한다. 방향이 다른 글자와 숫자, 문장 부호가 섞이면 유니코드 양방향 알고리즘의 순서로 놓는다.
