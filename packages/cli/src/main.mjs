@@ -122,7 +122,7 @@ export default function App() {
     const written = performance.now();
     const {saveAnalysis} = await import('./analysis.mjs');
     let report;
-    try { report = saveAnalysis(out,bundle.report,built-start,written-built); }
+    try { report = saveAnalysis(out,bundle,built-start,written-built); }
     catch (error) {
       if (error instanceof TypeError) throw new Diagnostic('BUILD',error.message);
       throw new Diagnostic('PROJECT','분석 보고서를 쓸 수 없습니다.');

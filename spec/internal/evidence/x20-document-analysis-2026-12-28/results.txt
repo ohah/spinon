@@ -1,0 +1,6 @@
+vite-web css 1052 url 9734 png 7283 total 2538746
+vite-android css 1052 url 9734 png 7283 total 1831195
+vite-ios css 1052 url 9734 png 7283 total 1831195
+rspack-web css 1052 url 9734 png 7283 total 2544698
+rspack-android css 1052 url 9734 png 7283 total 1847121
+rspack-ios css 1052 url 9734 png 7283 total 1847121

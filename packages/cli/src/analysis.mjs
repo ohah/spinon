@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { embeddedAssets } from './embedded.mjs';
 import { digest } from './graph-files.mjs';
 
 const kinds = ['javascript', 'stylesheet', 'font', 'image', 'sourceMap', 'html'];
@@ -30,10 +31,13 @@ export function analysis({ bundler, platform, mode, files, bundleMs, writeMs }) 
     stages: { bundleMs, writeMs } };
 }
 
-export function saveAnalysis(out, report, bundleMs, writeMs) {
+export function saveAnalysis(out, bundle, bundleMs, writeMs) {
+  const { report } = bundle;
   const types = { 'app.js': 'javascript', 'app.js.map': 'sourceMap', 'index.html': 'html', 'shell.html': 'html' };
   const files = report.files.map(f => ({ ...f, kind: types[f.name] }));
-  return persist(out,analysis({ ...report, files, bundleMs, writeMs }));
+  const result = analysis({ ...report, files, bundleMs, writeMs });
+  if (report.renderer === 'document') result.embedded = embeddedAssets(bundle);
+  return persist(out, result);
 }
 
 // 실행 객체는 검증한 원본의 해시를 공유한다. 맵은 실제 저장한 UTF-8을 별도로 센다.

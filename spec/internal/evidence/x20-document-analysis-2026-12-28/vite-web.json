@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "bundler": "vite",
+  "platform": "web",
+  "mode": "development",
+  "files": [
+    {
+      "name": "app.js",
+      "kind": "javascript",
+      "bytes": 911874,
+      "sha256": "65d3cdf8e1c7b7bfba3ee17e99debc045886a52a8962afda0995700e328a6353"
+    },
+    {
+      "name": "app.js.map",
+      "kind": "sourceMap",
+      "bytes": 1625598,
+      "sha256": "234352254be2f8faff476f806d7a12918cf5541a9621f086e09892caa15e569a"
+    },
+    {
+      "name": "index.html",
+      "kind": "html",
+      "bytes": 1274,
+      "sha256": "d76b84121a60a780afd4f501f8561836698106198c8757d58fcc7cb4abee8106"
+    }
+  ],
+  "totals": {
+    "javascript": {
+      "count": 1,
+      "bytes": 911874
+    },
+    "stylesheet": {
+      "count": 0,
+      "bytes": 0
+    },
+    "font": {
+      "count": 0,
+      "bytes": 0
+    },
+    "image": {
+      "count": 0,
+      "bytes": 0
+    },
+    "sourceMap": {
+      "count": 1,
+      "bytes": 1625598
+    },
+    "html": {
+      "count": 1,
+      "bytes": 1274
+    }
+  },
+  "bytes": 2538746,
+  "stages": {
+    "bundleMs": 129.964375,
+    "writeMs": 3.9218330000000208
+  },
+  "embedded": {
+    "files": [
+      {
+        "owner": "index.html",
+        "kind": "stylesheet",
+        "offset": 133,
+        "bytes": 1052,
+        "sha256": "f661b33b5db82965353786330dca4538a1254bf78fb52c0caf39959537a7a0fc",
+        "contentBytes": 1052,
+        "contentSha256": "f661b33b5db82965353786330dca4538a1254bf78fb52c0caf39959537a7a0fc"
+      },
+      {
+        "owner": "app.js",
+        "kind": "image",
+        "offset": 38969,
+        "bytes": 9734,
+        "sha256": "2292d8b4800b9ecd72dc45f09cff65ae00f332363bc8744173281beac5386b4c",
+        "contentBytes": 7283,
+        "contentSha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b"
+      }
+    ],
+    "totals": {
+      "stylesheet": {
+        "count": 1,
+        "bytes": 1052,
+        "contentBytes": 1052
+      },
+      "image": {
+        "count": 1,
+        "bytes": 9734,
+        "contentBytes": 7283
+      }
+    }
+  }
+}

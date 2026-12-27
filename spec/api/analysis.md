@@ -14,9 +14,22 @@ node packages/cli/src/main.mjs analyze --project demo --platform android --bundl
 - schemaVersion은 정수 1이다. platform·bundler·mode가 대상을 구분한다. files는 이름 name, kind, 압축 전 원본 bytes와 소문자 sha256을 포함한다. totals에는 javascript·stylesheet·image·font·sourceMap·html마다 count와 bytes가 있다. 빈 종류는 둘 다 0이다.
 - 최상위 bytes는 소스맵을 포함한 파일 크기 합계다. 보고서 자체는 제외한다. 설치 크기나 전송량과 다르다. stages.bundleMs는 컴파일 호출부터 반환까지, writeMs는 출력 디렉터리와 번들·소스맵·일반 보고서 저장까지의 단조 시계 경과 시간이다. 분석 JSON 자체의 기록과 명령행 준비는 제외한다.
 - 기존 경로를 덮어쓰지 않는다. 인자 오류 2, 프로젝트·저장 실패 3, 도구 오류 4, 컴파일·분석 실패 6을 사용한다. 실패한 디렉터리에 일부 파일이 남을 수 있다. 소스맵과 분석 자료는 로컬에서 관리하며 앱에 포함하지 않는다.
-- analyze는 단일 JS 경로를 따른다. 다중 청크·CSS·에셋은 별도 [C02 분석 실행기](../../spikes/css-bundler/analyze-local-graph.mjs)에서 같은 형식을 사용한다. 전용 디렉터리에서 고정 의존성을 설치한 후 `node analyze-local-graph.mjs vite ios ./capture`를 실행한다. 이 개발 도구는 production 모드 fixture의 수집·검증과 그래프 저장 시간을 재며, 실행 자원만 집계하므로 map은 0이다. 공유 콘텐츠는 논리 파일별로 센다.
+- analyze는 단일 JS 경로를 따른다. 별도 파일로 출력하는 CSS·에셋과 다중 청크의 조합은 [C02 분석 실행기](../../spikes/css-bundler/analyze-local-graph.mjs)에서 같은 형식을 사용한다. 전용 디렉터리에서 고정 의존성을 설치한 후 `node analyze-local-graph.mjs vite ios ./capture`를 실행한다. 이 개발 도구는 production 모드 fixture의 수집·검증과 그래프 저장 시간을 재며, 실행 자원만 집계하므로 map은 0이다. 공유 콘텐츠는 논리 파일별로 센다.
 
 [확인한 여덟 결과](../internal/evidence/x20-analysis-2026-12-28/README.md)는 개발 호스트에서 수집했다. 기기 프레임과 네이티브 패키지 크기는 측정하지 않았다.
+
+## 문서 앱에 포함된 자원
+
+```sh
+node packages/cli/src/main.mjs analyze --project packages/cli/examples/feed --platform ios --bundler vite --out feed-analysis --json
+```
+
+문서 앱의 개발 분석에는 [embedded](../../packages/cli/src/embedded.mjs)가 추가된다. 일반 앱과 모바일 그래프는 기존 형식을 유지한다. [여섯 빌드 결과](../internal/evidence/x20-document-analysis-2026-12-28/README.md)에서 파일마다 원본과 포함된 크기를 대조했다.
+
+- embedded.files의 owner는 index.html, shell.html 또는 app.js다. offset은 처음부터 0으로 세는 UTF-8 바이트 위치다. bytes와 sha256은 그 위치에서 시작하는 실제 출력 범위를 나타낸다. contentBytes와 contentSha256은 내장 자원 자체를 나타낸다.
+- stylesheet는 비어 있지 않은 style 내용이다. 태그를 빼고 UTF-8로 삽입한 CSS를 센다. image는 JS 따옴표 안의 완전한 `data:image/png;base64,` 문자열이다. bytes에는 접두어와 base64가 포함된다. contentBytes는 디코딩한 PNG 바이트 수다. 표준 base64 표기와 PNG 시그니처를 확인한다. 이미지 전체의 유효성은 디코더에서 판정한다.
+- embedded.totals는 종류별로 count, bytes, contentBytes를 합산한다. 같은 문자열도 출력된 횟수만큼 센다. 파일 총량에는 이미 포함된 크기라서 최상위 bytes와 totals에 다시 더하지 않는다. 예제의 PNG는 원본 7,283바이트, JS 안에서 9,734바이트다.
+- 실행 여부나 실제 렌더링 횟수는 추정하지 않는다. 주석·소스맵, 템플릿 리터럴, 이스케이프나 조합으로 만든 주소, CSS 안의 URL과 외부 자원은 이미지 집계에서 제외한다. 삽입된 CSS가 셸과 일치하지 않거나 이미지가 포함된 JS를 파싱할 수 없으면 BUILD(6)로 종료한다.
 
 ## 모바일 그래프 분석
 
