@@ -9,6 +9,7 @@ use crate::v8::{
     spinon_v8_runtime_notify_memory_pressure, spinon_v8_runtime_terminate,
 };
 #[cfg(any(
+    feature = "s05-button-input-fixture-test",
     feature = "c14-1-live-v8-fixture-test",
     feature = "c11-1-grid-column-flow-mixed-cross-axis-fixture-test",
     feature = "c11-1-grid-intrinsic-tracks-fixture-test",
@@ -25,6 +26,8 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 mod actor;
+mod button;
+pub use button::{RuntimeButtonAdmissionError, RuntimeButtonDispatchError, RuntimeButtonReply};
 mod priority_probe;
 mod report;
 mod scheduler;
@@ -68,6 +71,7 @@ const ERR_WORKER: i32 = -7;
 const ERR_CANCELLED: i32 = -8;
 
 struct RuntimeControl {
+    button_route: Option<button::ButtonRoute>,
     runtime: Option<usize>,
     active: bool,
     cancel_generation: u64,
@@ -77,6 +81,7 @@ struct RuntimeControl {
 impl RuntimeControl {
     fn new() -> Self {
         Self {
+            button_route: None,
             runtime: None,
             active: false,
             cancel_generation: 0,
@@ -177,6 +182,7 @@ enum RuntimeCssProfile {
 }
 
 enum Command {
+    Button(Box<button::QueuedButton>),
     Eval {
         sequence: u64,
         trace_cookie: u32,
@@ -192,6 +198,7 @@ enum Command {
         reply: SyncSender<OperationResponse>,
     },
     #[cfg(any(
+        feature = "s05-button-input-fixture-test",
         feature = "c14-1-live-v8-fixture-test",
         feature = "c11-1-grid-column-flow-mixed-cross-axis-fixture-test",
         feature = "c11-1-grid-intrinsic-tracks-fixture-test",
@@ -661,6 +668,7 @@ impl RuntimeSession {
     /// 이 진단 경로는 공개 제품 API가 아닙니다. V8 actor가 처리한 시점의 snapshot을
     /// 반환하며, actor가 5초 안에 응답하지 않으면 오류를 반환합니다.
     #[cfg(any(
+        feature = "s05-button-input-fixture-test",
         feature = "c14-1-live-v8-fixture-test",
         feature = "c11-1-grid-column-flow-mixed-cross-axis-fixture-test",
         feature = "c11-1-grid-intrinsic-tracks-fixture-test",

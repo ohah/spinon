@@ -1,0 +1,28 @@
+aarch64-apple-ios-sim libspinon_ffi.a
+bytes 65543136 sha256 4e7c84d9701153f3b4f696f041a55c9b9af041d006abbd76a548d5eb9c701a97
+handlers=latest,throw,recovered root=empty 0
+fixture_frame= 0
+wait-s05 0
+confirmed_button8fixtures 0
+snapshot_document_for_runtime_fixture 0
+aarch64-apple-ios-sim ios-queue
+bytes 27648304 sha256 b7cb42ad90d2f11afed59ac8f7b3f6b1c83b26f4462c780a8f7956accc2ae05a
+handlers=latest,throw,recovered root=empty 1
+fixture_frame= 1
+wait-s05 1
+confirmed_button8fixtures 1
+snapshot_document_for_runtime_fixture 1
+aarch64-linux-android libspinon_ffi.a
+bytes 88621414 sha256 5f66aa76bfb0b62365a20085542647a11272c997c4c1dd3d73881c085b3eaa0e
+handlers=latest,throw,recovered root=empty 0
+fixture_frame= 0
+wait-s05 0
+confirmed_button8fixtures 0
+snapshot_document_for_runtime_fixture 0
+aarch64-linux-android android-queue
+bytes 51202568 sha256 201f6f665dcad377b22a64c88d79f5d6ec6726f38576557ec9be040edc30d939
+handlers=latest,throw,recovered root=empty 1
+fixture_frame= 1
+wait-s05 1
+confirmed_button8fixtures 1
+snapshot_document_for_runtime_fixture 1

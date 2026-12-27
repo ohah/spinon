@@ -150,6 +150,11 @@ impl RuntimeConfirmedFrameRegistry {
 }
 
 impl RuntimeButtonClick {
+    /// 다른 등록부가 발행한 입력은 대기열에 넣기 전에 거부한다.
+    pub fn belongs_to(&self, session: &RuntimeButtonSession) -> bool {
+        self.token.belongs_to(&session.0)
+    }
+
     pub fn token(&self) -> &RuntimePresentationToken {
         &self.token
     }
@@ -177,7 +182,7 @@ impl RuntimeButtonClick {
         owner: OwnerId,
     ) -> Result<HostNodeHandle, RuntimeButtonInputError> {
         use RuntimeButtonInputError as Error;
-        if !self.token.belongs_to(&session.0) {
+        if !self.belongs_to(session) {
             return Err(Error::StaleRuntimeGeneration);
         }
         if self.key.generation() != document.generation() {

@@ -14,6 +14,7 @@ pub use bootstrap::{BootstrapSmokeError, run_bootstrap_smoke};
 pub use session::run_priority_fairness_probe;
 pub use session::{
     MemoryPressureLevel, OperationResponse, RootHtmlCanvasError, RootHtmlCanvasSnapshot,
+    RuntimeButtonAdmissionError, RuntimeButtonDispatchError, RuntimeButtonReply,
     RuntimeLayoutCompleted, RuntimeLayoutFailure, RuntimeLayoutFrame, RuntimeLayoutSnapshot,
     RuntimeLayoutState, RuntimeSession, RuntimeUaCascadeCompleted, RuntimeUaCascadeError,
     RuntimeUaCascadeKey, RuntimeUaCascadeRoot, RuntimeUaCascadeSnapshot, RuntimeUaCascadeState,

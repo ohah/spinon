@@ -55,6 +55,40 @@ impl TaskScheduler {
         let lock_started_at = Instant::now();
         let mut state = lock(&self.state);
         let scheduler_lock_wait_us = lock_started_at.elapsed().as_micros();
+        self.enqueue_locked(
+            &mut state,
+            priority,
+            command,
+            submission_lock_wait_us,
+            control_lock_wait_us,
+            scheduler_lock_wait_us,
+        )
+    }
+
+    pub(super) fn enqueue_button(
+        &self,
+        button: Box<super::button::QueuedButton>,
+    ) -> Result<(), EnqueueError> {
+        let mut state = self.state.try_lock().map_err(|_| EnqueueError::Full)?;
+        self.enqueue_locked(
+            &mut state,
+            TaskPriority::UserBlocking,
+            Command::Button(button),
+            0,
+            0,
+            0,
+        )
+    }
+
+    fn enqueue_locked(
+        &self,
+        state: &mut SchedulerState,
+        priority: TaskPriority,
+        command: Command,
+        submission_lock_wait_us: u128,
+        control_lock_wait_us: u128,
+        scheduler_lock_wait_us: u128,
+    ) -> Result<(), EnqueueError> {
         if state.stopped {
             return Err(EnqueueError::Stopped);
         }
@@ -126,6 +160,10 @@ impl TaskScheduler {
         while let Some(command) = state.queue.pop_next() {
             let (sequence, trace_cookie, operation, caller_thread_id, reply) = match command.command
             {
+                Command::Button(button) => {
+                    button.reject(super::RuntimeButtonDispatchError::Worker);
+                    continue;
+                }
                 Command::Eval {
                     sequence,
                     trace_cookie,
@@ -141,6 +179,7 @@ impl TaskScheduler {
                     ..
                 } => (sequence, trace_cookie, "dispatch", caller_thread_id, reply),
                 #[cfg(any(
+                    feature = "s05-button-input-fixture-test",
                     feature = "c14-1-live-v8-fixture-test",
                     feature = "c11-1-grid-column-flow-mixed-cross-axis-fixture-test",
                     feature = "c11-1-grid-intrinsic-tracks-fixture-test",

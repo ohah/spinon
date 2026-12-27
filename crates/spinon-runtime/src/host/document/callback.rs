@@ -260,7 +260,7 @@ pub(crate) unsafe extern "C" fn commit_callback(
         let bridge = unsafe { &mut *user_data.cast::<HostDocumentBridge>() };
         match writer {
             0 => bridge.commit(&decoded),
-            1 => bridge.commit_for(bridge.renderer, &decoded),
+            1 => bridge.commit_renderer(&decoded),
             _ => Err("문서 변경 출처가 잘못되었습니다".to_owned()),
         }
     }));

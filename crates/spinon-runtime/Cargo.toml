@@ -4,7 +4,12 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[[example]]
+name = "confirmed_button"
+required-features = ["s05-button-input-fixture-test"]
+
 [features]
+s05-button-input-fixture-test = []
 c12-5-sticky-fixture-test = [
     "spinon-render/c12-5-sticky-fixture-test",
     "spinon-style-to-layout/c12-5-sticky-fixture-test",

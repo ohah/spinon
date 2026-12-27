@@ -42,3 +42,15 @@ node run-session.mjs android "$out" "$ANDROID_SERIAL"
 Chrome과 내장 V8은 같은 timers.js를 받는다. 모바일에서는 모의 큐 없이 실제 세션으로 mobile.jsx 번들도 실행한다. [첫 측정](../../spec/internal/evidence/j02-runtime-timers-2026-12-27/README.md)의 실패 원본과 수정 후 세 차례 결과를 비교한다.
 
 위 실행 프로그램은 세션을 교체한 뒤 [S05.2 렌더러](button-host.mjs)도 검사한다. `renderer.jsx`는 실제 문서, `mobile.jsx`는 기존 메모리 대조군이다. [결과 해석과 범위](../../spec/internal/evidence/s05-react-button-2026-12-27/README.md)를 참고한다.
+
+## 확인된 버튼의 비동기 접수
+
+위와 같은 Rust 대상, V8과 Android NDK를 준비한다. 다음 예제는 전용 Cargo feature로만 빌드한다. [검증 범위와 결과](../../spec/internal/evidence/s05-button-queue-2026-12-27/README.md)에 따라 화면 표시 확인과 좌표를 프로그램 안에서 공급한다.
+
+```sh
+set -eu
+out="$(mktemp -d)"
+bash build-queue.sh "$out"
+node run-queue.mjs ios "$out" "$IOS_UDID"
+node run-queue.mjs android "$out" "$ANDROID_SERIAL"
+```

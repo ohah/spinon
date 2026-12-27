@@ -443,6 +443,7 @@ mod tests {
             scheduler: Arc::clone(&scheduler),
             worker: Mutex::new(Some(worker)),
             control: Arc::new(Mutex::new(RuntimeControl {
+                button_route: None,
                 runtime: Some(1),
                 active: false,
                 cancel_generation: 0,

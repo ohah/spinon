@@ -129,6 +129,23 @@ impl HostDocumentBridge {
         self.commit_for(self.owner, operations)
     }
 
+    pub(crate) fn commit_renderer(
+        &mut self,
+        operations: &[DocumentBatchOperation],
+    ) -> Result<SpinonDocumentReceipt, String> {
+        self.commit_for(self.renderer, operations)
+    }
+
+    pub(crate) fn button_external_id(
+        &self,
+        click: spinon_render::RuntimeButtonClick,
+        session: &spinon_render::RuntimeButtonSession,
+    ) -> Result<i32, spinon_render::RuntimeButtonInputError> {
+        let target = click.into_connected_target(session, &self.snapshot(), self.renderer)?;
+        self.external_id(target)
+            .ok_or(spinon_render::RuntimeButtonInputError::TargetDetached)
+    }
+
     fn commit_for(
         &mut self,
         owner: OwnerId,

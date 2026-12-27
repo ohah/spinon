@@ -43,7 +43,7 @@ impl CallbackState {
         })
     }
 
-    fn reset_operation(&mut self) {
+    pub(super) fn reset_operation(&mut self) {
         self.callback_count = 0;
         self.created_nodes = 0;
         self.last_node_id = 0;
@@ -73,7 +73,7 @@ extern "C" fn on_text(user_data: *mut c_void, text: *const c_char) {
     state.callback_thread_id = unsafe { spinon_v8_current_thread_id() };
 }
 
-fn v8_error(runtime: *mut SpinonV8Runtime) -> String {
+pub(super) fn v8_error(runtime: *mut SpinonV8Runtime) -> String {
     let error = unsafe { spinon_v8_runtime_last_error(runtime) };
     if error.is_null() {
         return "V8 오류 메시지가 비어 있습니다".to_owned();
@@ -192,6 +192,9 @@ pub(super) fn actor_loop(
         let control_lock_wait_us = queued.control_lock_wait_us;
         let scheduler_lock_wait_us = queued.scheduler_lock_wait_us;
         match queued.command {
+            Command::Button(button) => {
+                button.dispatch(&control, runtime, &mut callbacks, &ua_cascade);
+            }
             Command::Eval {
                 sequence,
                 trace_cookie,
@@ -342,6 +345,7 @@ pub(super) fn actor_loop(
                 send_reply(reply, OperationResponse { status, report }, trace_cookie);
             }
             #[cfg(any(
+                feature = "s05-button-input-fixture-test",
                 feature = "c14-1-live-v8-fixture-test",
                 feature = "c11-1-grid-column-flow-mixed-cross-axis-fixture-test",
                 feature = "c11-1-grid-intrinsic-tracks-fixture-test",
@@ -397,7 +401,7 @@ impl TimerFailures {
     }
 }
 
-fn publish_document_change(
+pub(super) fn publish_document_change(
     callbacks: &CallbackState,
     ua_cascade: &RuntimeUaCascadeHandle,
     previous_revision: u64,
@@ -424,7 +428,7 @@ fn append_snapshot_submission_report(report: &mut String, submission: Option<(u1
     }
 }
 
-fn begin_execution(
+pub(super) fn begin_execution(
     control: &Mutex<RuntimeControl>,
     runtime: *mut SpinonV8Runtime,
 ) -> Result<u64, OperationResponse> {
@@ -445,7 +449,7 @@ fn begin_execution(
     Ok(state.cancel_generation)
 }
 
-fn finish_execution(
+pub(super) fn finish_execution(
     control: &Mutex<RuntimeControl>,
     runtime: *mut SpinonV8Runtime,
     generation: u64,

@@ -13,6 +13,7 @@ use std::sync::{Arc, Barrier, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+mod button;
 mod root_html_block_borders;
 mod root_html_flex;
 mod root_html_flex_baseline;
@@ -55,6 +56,8 @@ mod root_html_grid_template_areas;
 mod timers;
 
 struct FakeV8Runtime {
+    button_document: Mutex<Option<spinon_core::HostDocumentSnapshot>>,
+    reject_next_click: AtomicBool,
     node_callback: super::NodeCallback,
     text_callback: super::TextCallback,
     user_data: usize,
@@ -77,6 +80,8 @@ pub extern "C" fn spinon_v8_runtime_new(
     _document_user_data: *mut c_void,
 ) -> *mut super::SpinonV8Runtime {
     Box::into_raw(Box::new(FakeV8Runtime {
+        button_document: Mutex::new(None),
+        reject_next_click: AtomicBool::new(false),
         node_callback,
         text_callback,
         user_data: user_data as usize,
@@ -96,6 +101,9 @@ pub extern "C" fn spinon_v8_runtime_eval(
     let runtime = unsafe { &*runtime.cast::<FakeV8Runtime>() };
     let source = unsafe { CStr::from_ptr(source) }.to_bytes();
     runtime.was_terminated.store(false, Ordering::Release);
+    if source.starts_with(b"button:") {
+        return button::eval_fixture(runtime, source);
+    }
     if source.starts_with(b"timer:") {
         let delay = if source == b"timer:later" {
             Duration::from_secs(60)
@@ -136,6 +144,9 @@ pub extern "C" fn spinon_v8_runtime_dispatch(
         .lock()
         .unwrap()
         .push(format!("dispatch:{node_id}"));
+    if runtime.reject_next_click.swap(false, Ordering::AcqRel) {
+        return -1;
+    }
     (runtime.node_callback)(
         runtime.user_data as *mut c_void,
         node_id + 1,
