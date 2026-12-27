@@ -1,3 +1,4 @@
+import { captureLocalGraph } from "./local-graph.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdtemp, realpath, rm, stat } from "node:fs/promises";
 import os from "node:os";
@@ -32,6 +33,7 @@ export const RSPACK_RESOURCE_GRAPH_JOIN_FEATURES = Object.freeze([
 const FIXTURE_NAME = "fixture-resource-join";
 
 export async function captureRspackResourceGraphJoin({
+  localTarget,
   fixtureRoot = path.join(here, FIXTURE_NAME),
   temporaryRoot = os.tmpdir(),
 } = {}) {
@@ -149,6 +151,7 @@ export async function captureRspackResourceGraphJoin({
       resourceSnapshot,
       moduleGraphSnapshot,
       joinedSnapshot,
+      ...(localTarget ? { localGraph: await captureLocalGraph(joinedSnapshot, outputDir, localTarget) } : {}),
       captureEvidence: { sameCompilationObject: true },
     };
   } finally {

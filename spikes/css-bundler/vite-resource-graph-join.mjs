@@ -1,3 +1,4 @@
+import { captureLocalGraph } from "./local-graph.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { constants, realpathSync } from "node:fs";
 import { cp, lstat, mkdtemp, open, readFile, realpath, readdir, rm } from "node:fs/promises";
@@ -47,6 +48,7 @@ export const VITE_RESOURCE_GRAPH_JOIN_PROFILE = Object.freeze({
 
 /** 두 Vite adapter를 같은 production build에 꽂아 build-local graph를 결합한다. */
 export async function captureViteResourceGraphJoin({
+  localTarget,
   fixtureRoot = path.join(here, FIXTURE_NAME),
 } = {}) {
   const [viteVersion, rolldownVersion] = await Promise.all([
@@ -134,6 +136,7 @@ export async function captureViteResourceGraphJoin({
       resourceSnapshot,
       moduleGraphSnapshot,
       joinedSnapshot,
+      ...(localTarget ? { localGraph: await captureLocalGraph(joinedSnapshot, outputDir, localTarget) } : {}),
       temporaryBuild: {
         containerPath,
         fixturePath: copiedFixtureRoot,

@@ -136,3 +136,33 @@ fn matches_digest(bytes: &[u8], hex: &str) -> bool {
         .flat_map(|v| [HEX[usize::from(v >> 4)], HEX[usize::from(v & 15)]])
         .eq(hex.bytes())
 }
+
+impl Snapshot {
+    pub fn entries(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.manifest
+            .features
+            .iter()
+            .map(|f| (f.id.as_str(), f.entry_chunk_id.as_str()))
+    }
+
+    pub fn chunk_ids(&self) -> impl Iterator<Item = &str> {
+        self.manifest.chunks.iter().map(|c| c.id.as_str())
+    }
+
+    pub fn imports(&self) -> impl Iterator<Item = (&str, &str, &str, &str)> {
+        self.manifest.chunks.iter().flat_map(|c| {
+            c.dependencies.iter().map(|d| {
+                (
+                    c.id.as_str(),
+                    d.kind.as_str(),
+                    d.specifier.as_str(),
+                    d.chunk_id.as_str(),
+                )
+            })
+        })
+    }
+
+    pub fn object_count(&self) -> usize {
+        self.bytes.len()
+    }
+}
