@@ -1,0 +1,172 @@
+// 브라우저와 모바일에서 같은 경로 해석 규칙을 쓴다. 합성 origin으로 요청을 보내지 않는다.
+const origin = 'https://spinon.invalid';
+const owners = new WeakSet();
+let sequence = 0;
+const key = () => Date.now().toString(36)+'-'+(++sequence).toString(36)+'-'+Math.random().toString(36).slice(2);
+
+export class RouterError extends Error {
+  constructor(code,message) {
+    super(message);
+    this.name = 'RouterError';
+    this.code = code;
+  }
+}
+function ensure(ok,code,message) {
+  if (!ok) throw new RouterError(code,message);
+}
+
+function parse(to) {
+  ensure(typeof to==='string' && /^\/(?!\/)/.test(to) && !/[\\\x00-\x1f\x7f]/.test(to) &&
+    !/%(?![\da-f]{2})/i.test(to),'INVALID_URL','앱 내부 절대 경로가 필요합니다.');
+  const url = new URL(to,origin);
+  ensure(url.origin===origin && !url.pathname.startsWith('//'),'INVALID_URL','외부 URL은 사용할 수 없습니다.');
+  const {pathname,search,hash} = url;
+  return {pathname,search,hash,href:pathname+search+hash};
+}
+
+function locations(paths) {
+  ensure(Array.isArray(paths) && paths.length>0,'ROUTES','경로를 하나 이상 등록하세요.');
+  const routes = new Set();
+  for (const item of paths) {
+    const {pathname} = parse(item);
+    ensure(!/[?#]/.test(item) && !routes.has(pathname),'ROUTES','중복이나 검색 조건이 없는 경로를 등록하세요.');
+    routes.add(pathname);
+  }
+  return (to,id)=>{
+    const next = parse(to);
+    ensure(routes.has(next.pathname),'UNREGISTERED','등록되지 않은 경로입니다.');
+    return Object.freeze({...next,key:id});
+  };
+}
+
+function router(initial,resolve,driver) {
+  let current = initial, closed = false, pending = false, notifying = false;
+  const listeners = new Set();
+  const open = ()=>ensure(!closed,'CLOSED','종료된 라우터입니다.');
+  const idle = ()=>{
+    open();
+    ensure(!pending && !notifying,'BUSY','이미 방문 기록을 변경 중입니다.');
+  };
+  function publish(next) {
+    current = next;
+    pending = false;
+    notifying = true;
+    const errors = [];
+    try {
+      for (const record of [...listeners]) {
+        if (!listeners.has(record)) continue;
+        try { record.callback(next); } catch (error) { errors.push(error); }
+      }
+    } finally { notifying = false; }
+    if (errors.length) throw new AggregateError(errors,'이동 후 구독 처리 실패');
+  }
+  function move(to,replace) {
+    idle();
+    const next = resolve(to,key());
+    driver.write(next,replace);
+    publish(next);
+    return next;
+  }
+  function close() {
+    if (closed) return;
+    closed = true;
+    listeners.clear();
+    driver.dispose?.();
+  }
+  driver.connect?.(publish,close);
+  return Object.freeze({
+    current() { open(); return current; },
+    push:to=>move(to,false),
+    replace:to=>move(to,true),
+    back() {
+      idle();
+      if (!driver.canBack()) return false;
+      pending = true;
+      try {
+        const previous = driver.back();
+        // 브라우저는 popstate를 받은 뒤에만 현재 위치를 바꾼다.
+        if (previous) publish(previous);
+      } catch (error) { pending = false; throw error; }
+      return true;
+    },
+    subscribe(callback) {
+      open();
+      ensure(typeof callback==='function','SUBSCRIBER','위치 변경을 받을 함수가 필요합니다.');
+      const record = {callback};
+      listeners.add(record);
+      return ()=>{ listeners.delete(record); };
+    },
+    close,
+  });
+}
+
+export function createMemoryRouter({routes,initial='/'}) {
+  const resolve = locations(routes);
+  const stack = [resolve(initial,key())];
+  return router(stack[0],resolve,{
+    write(next,replace) {
+      if (replace) stack[stack.length-1] = next;
+      else stack.push(next);
+    },
+    canBack:()=>stack.length>1,
+    back() { stack.pop(); return stack[stack.length-1]; },
+    dispose() { stack.length=0; },
+  });
+}
+
+const marker = '__spinon_visit_v1';
+export function createBrowserRouter({routes,browser=globalThis.window}) {
+  ensure(browser?.history && browser.location && typeof browser.addEventListener==='function',
+    'BROWSER','브라우저 방문 기록이 필요합니다.');
+  const {history} = browser;
+  ensure(!owners.has(history),'OWNER','이 기록을 소유한 라우터가 이미 있습니다.');
+  const resolve = locations(routes);
+  const here = ()=>{ const {pathname,search,hash} = browser.location; return pathname+search+hash; };
+  const valid = entry=>entry && typeof entry.key==='string' && entry.key.length>0 &&
+    typeof entry.owner==='string' && Number.isSafeInteger(entry.depth) && entry.depth>=0 &&
+    entry.href===here();
+  const prior = history.state?.[marker];
+  ensure(history.state==null || valid(prior),'OWNER','다른 기록 상태를 덮어쓸 수 없습니다.');
+  const initial = resolve(here(),prior?.key ?? key());
+  let active = prior ?? {owner:key(),depth:0,key:initial.key,href:initial.href};
+  // 브라우저가 오래된 방문 항목을 버려도 복원할 수 없는 기록으로 이동하지 않는다.
+  let oldest = Math.max(0,active.depth+1-history.length);
+  function write(entry,replace) {
+    history[replace?'replaceState':'pushState']({[marker]:entry},'',entry.href);
+    active = entry;
+    oldest = Math.max(oldest,active.depth+1-history.length);
+  }
+  if (!prior) write(active,true);
+  let pop;
+  function verify() {
+    const stored = history.state?.[marker];
+    ensure(valid(stored) && stored.owner===active.owner && stored.key===active.key && stored.depth===active.depth,
+      'OWNER','방문 기록의 소유권이 바뀌었습니다.');
+  }
+  return router(initial,resolve,{
+    connect(publish,close) {
+      pop = event=>{
+        const entry = event.state?.[marker];
+        let next;
+        try {
+          ensure(valid(entry) && entry.owner===active.owner,'OWNER','다른 기록으로 이동했습니다.');
+          next = resolve(here(),entry.key);
+        } catch (error) { close(); throw error; }
+        active = entry;
+        publish(next);
+      };
+      browser.addEventListener('popstate',pop);
+      owners.add(history);
+    },
+    write(next,replace) {
+      verify();
+      write({...active,key:next.key,href:next.href,depth:active.depth+(replace?0:1)},replace);
+    },
+    canBack() { verify(); return active.depth>oldest && browser.navigation?.canGoBack!==false; },
+    back() { history.back(); },
+    dispose() {
+      browser.removeEventListener('popstate',pop);
+      owners.delete(history);
+    },
+  });
+}

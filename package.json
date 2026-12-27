@@ -4,6 +4,7 @@
   "type": "module",
   "workspaces": [
     "packages/cli",
+    "packages/router",
     "packages/docs"
   ],
   "scripts": {

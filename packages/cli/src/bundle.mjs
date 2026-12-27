@@ -1,14 +1,16 @@
 import { createRequire } from 'node:module';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join, relative, isAbsolute } from 'node:path';
+import { join, relative, isAbsolute, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { hostBoundary } from './boundary.mjs';
 import { Diagnostic, demand, host } from './common.mjs';
 
 const require = createRequire(import.meta.url);
+const router = require.resolve('@spinon/router');
 const packages = /^(react|react-dom|react-reconciler|scheduler)(\/[^.]+)?$/;
 const html = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>스피논</title><main id="app"></main><script src="./app.js"></script></html>\n';
 const nameFor = (file, base) => {
+  if (resolve(base,file) === router) return 'spinon/router.mjs';
   if (file === join(host,'../button-host.mjs')) return 'spinon/host';
   if (file === join(base,'.spinon-entry.jsx')) return 'spinon/entry.jsx';
   const name = file.replaceAll('\\','/');
@@ -28,6 +30,7 @@ export function spinonPlugin(directory, mobile) {
       if (id === join(directory,'.spinon-entry.jsx')) return '\0spinon:entry.jsx';
       if (id === 'spinon:host') return '\0' + id;
       if (id === 'spinon:app') return join(directory,'App.jsx');
+      if (id === '@spinon/router') return router;
       if (packages.test(id)) return require.resolve(id);
     },
     load(id) {

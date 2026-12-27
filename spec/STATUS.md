@@ -104,7 +104,7 @@ R05 Android 수집 supervisor와 direct-touch join 분석기를 추가했다. �
 - [ ] **U07 스크롤과 긴 목록** — 클리핑·가상화·재사용·동적 행 높이를 구현한다. 관련 계약: [0003-web-surface.md](0003-web-surface.md) · API 명세: 미작성 · 근거: 없음
 - [ ] **U08 접근성 의미 트리** — 탐색 순서·라벨·동작·동적 변경을 Android/iOS와 웹에 연결한다. 관련 계약: [0003-web-surface.md](0003-web-surface.md) [시험 앱의 단일 버튼](internal/0100-counter-accessibility.md)에서 [두 OS의 이름·영역과 Android 접근성 클릭](internal/evidence/s07-counter-accessibility-2026-12-27/README.md)을 확인했다. 일반 의미 트리와 iOS 보조 기술 활성화는 남아 있다.
 - [ ] **U09 화면 크기·미디어 규칙** — 회전·안전 영역·픽셀 비율과 지원하는 반응형 CSS 규칙을 연결한다. 관련 계약: [0003-web-surface.md](0003-web-surface.md) · API 명세: 미작성 · 근거: 없음
-- [ ] **U10 공통 라우터·화면 이동** — 경로·검색 매개변수·방문 항목의 push·replace·back을 웹 URL과 모바일 화면 스택에 연결한다. 목록→상세→뒤로 가기에서 앱 상태 복원 범위를 명시한다. 관련 계약: [0006-routing.md](0006-routing.md) · API 명세: 미작성 · 근거: 없음
+- [ ] **U10 공통 라우터·화면 이동** — 경로·검색 매개변수·방문 항목의 push·replace·back을 웹 URL과 모바일 화면 스택에 연결한다. 목록→상세→뒤로 가기에서 앱 상태 복원 범위를 명시한다. 관련 계약: [0006-routing.md](0006-routing.md) · [방문 기록 0.1.0-draft](api/router.md) · [두 번들러와 세 플랫폼의 이동](internal/evidence/u10-location-history-2026-12-28/README.md) · 앱 내부 기록과 검색 조건·해시·방문 키 복원을 확인했다. 모바일 OS 뒤로 가기·딥링크와 접근성 제목은 남아 있다.
 - [ ] **U11 실제 앱형 데모** — 로컬 데이터로 피드·이미지·검색·상세 화면을 만들어 Android·iOS 실기기와 웹에서 만져본다. 관련 계약: [0003-web-surface.md](0003-web-surface.md) · API: 해당 없음 · 산출물: 미완료 · 근거: 없음
 - [ ] **U12 확장 시나리오 비교** — 데모의 목록·이미지·긴 글·검색·계산 경합을 네 구현에서 반복 측정한다. 관련 계약: [0003-web-surface.md](0003-web-surface.md) · API: 해당 없음 · 산출물: 미완료 · 근거: 없음
 - [ ] **U13 딥링크·외부 URL·뒤로 가기** — 웹 새로고침·Android/iOS 딥링크 시작, 외부 링크, 시스템 뒤로 가기와 미등록 경로의 결과를 비교한다. 관련 계약: [0006-routing.md](0006-routing.md) · API 명세: 미작성 · 근거: 없음

@@ -22,6 +22,6 @@ title: 지원 완료 API
 | JavaScript 호스트 API | `fetch`·`Request`·`Response`, 타이머, 저장소 등 V8 밖에서 제공하는 기능 | 제안 · [웹 표면 명세](../0003-web-surface.md) · [실행 환경 진단](host-diagnostics.md) |
 | 프레임워크 어댑터 | React·Vue·Svelte 연결과 지원 버전 | 제안 |
 | CLI·개발 도구 | 명령, 인자, 출력, 종료 코드, Inspector·MCP | 제안 · [로컬 CLI](cli.md) · [로컬 MCP](mcp.md) |
-| 라우팅·OTA | 화면 이동, 번들 호환성, 릴리스 매니페스트와 업데이트 동작 | 제안 |
+| 라우팅·OTA | 화면 이동, 번들 호환성, 릴리스 매니페스트와 업데이트 동작 | 제안 · [앱 내부 라우터](router.md) |
 
 각 API 페이지는 React Native의 컴포넌트·API 레퍼런스와 Lynx의 요소·CSS 레퍼런스처럼 **문법/시그니처 → 예제 → 플랫폼 차이 → 지원 버전 → 동작 근거**를 제공하는 것을 목표로 합니다. 아직 개별 API를 `지원`으로 표시하지 않습니다.

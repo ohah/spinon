@@ -35,7 +35,9 @@ async function webPreview(session, bundle, port, reporter) {
     if (req.url === '/version') return send(String(session.generation));
     if (req.url === '/app.js') return send(current.code+'\n//# sourceMappingURL=app.js.map','text/javascript');
     if (req.url === '/app.js.map') return send(current.map,'application/json');
-    if (req.url !== '/') return send('',undefined,404);
+    // 브라우저에서 내부 경로를 새로고침할 때도 같은 앱 진입점을 사용한다.
+    if (req.url !== '/' && !(req.headers['sec-fetch-mode']==='navigate' &&
+        req.headers.accept?.includes('text/html'))) return send('',undefined,404);
     const client = `<script>
       const generation = ${session.generation};
       (${observeRuntime.toString()})('/frame/${token}/' + generation);
@@ -48,7 +50,7 @@ async function webPreview(session, bundle, port, reporter) {
         try { if (Number(await (await fetch('/version')).text()) !== generation) location.reload(); } catch {}
       }, 350);
     </script>`;
-    send(current.html.replace('<script src=',client+'<script src='),'text/html');
+    send(current.html.replace('./app.js','/app.js').replace('<script src=',client+'<script src='),'text/html');
   });
   server.listen(port,'127.0.0.1');
   try { await once(server,'listening'); }

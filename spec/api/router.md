@@ -1,0 +1,34 @@
+# 앱 내부 위치와 방문 기록
+
+**제안 0.1.0-draft** · 저장소 전용 `@spinon/router` 0.1.0 · 첫 공식 지원 버전 미정
+
+선택형 JS 모듈이다. [실행 소스](../../packages/router/src/index.mjs)와 [타입](../../packages/router/src/index.d.mts)은 UI 프레임워크에 의존하지 않는다. 검증한 호스트는 React 19.2.8의 CLI 숫자 버튼, Chrome과 Android 에뮬레이터·iOS 시뮬레이터다. Vite와 Rspack을 사용했다.
+
+```js
+import {createMemoryRouter} from '@spinon/router';
+const router = createMemoryRouter({routes:['/feed','/feed/42'],initial:'/feed?q=a&q=b#top'});
+const stop = router.subscribe(location => console.log(location.href));
+router.push('/feed/42?tab=comments');
+router.replace('/feed/42?tab=summary');
+router.back();
+const tags = new URLSearchParams(router.current().search).getAll('q');
+stop();
+router.close();
+```
+
+위 예제에서 tags는 a와 b를 순서대로 담는다. [실행 가능한 App.jsx](../../packages/router/examples/App.jsx)는 웹에서 createBrowserRouter를 쓰며 React의 useSyncExternalStore로 두 환경의 위치를 구독한다.
+
+## 입력과 결과
+
+- createMemoryRouter는 routes 배열과 선택 인자 initial(기본 `/`)을 받는다. createBrowserRouter는 routes와 선택 인자 browser(기본 현재 창)를 받아 현재 URL에서 시작한다. 기존 기록에 다른 소유자가 있으면 덮어쓰지 않는다. 두 함수는 Router를 반환한다.
+- routes에는 서로 다른 앱 내부 절대 경로를 등록한다. 쿼리나 해시가 있는 등록은 거부한다. 이동 대상은 `/`로 시작하는 문자열이다. 외부 URL, 역슬래시, 이중 슬래시로 시작하는 주소, 잘못된 퍼센트 표기는 거부한다. [모바일 URL 구현](../internal/0093-url.md) 또는 브라우저 URL로 정규화해 pathname이 일치해야 한다.
+- current()는 변경 전까지 같은 읽기 전용 객체를 반환한다. pathname, search, hash, href, key가 있다. href는 출처를 제외한 주소이며 search와 hash는 구분자를 포함하거나 빈 문자열이다. key는 한 방문을 식별하며 인증이나 영구 저장용이 아니다.
+- push(to)는 새 항목, replace(to)는 현재 항목을 대체하는 새 키를 만든다. 두 메서드는 방문 기록을 갱신하고 구독자에게 새 위치를 통지한 뒤 그 위치를 반환한다. back()은 이전 앱 항목이 없으면 false, 이동을 요청하면 true를 반환한다. 모바일의 메모리 기록은 즉시 갱신한다. 웹에서는 popstate 수신 시 위치가 바뀌며 그 전에는 다시 이동할 수 없다. GPU 표시 완료는 별도로 확인한다.
+- subscribe(fn)은 해제 함수를 반환한다. 초기 호출은 없으며 이동 시 등록 순서대로 호출한다. 해제는 여러 번 해도 된다. 구독자의 예외는 다른 구독자 호출 후 AggregateError로 전달하고 확정된 기록은 유지한다. close()는 구독과 기록 소유권을 해제한다. 웹 브라우저의 방문 기록은 지우지 않는다.
+- RouterError.code는 경로 오류 INVALID_URL·ROUTES·UNREGISTERED, 브라우저·소유권 오류 BROWSER·OWNER, 구독자 오류 SUBSCRIBER, 이동 중 BUSY, 종료 후 CLOSED다. 브라우저 기록 쓰기 자체가 실패하면 원래 예외를 전달한다. 다른 소유자의 기록으로 popstate가 발생하면 라우터를 닫고 오류를 알린다.
+
+## 복원과 제한
+
+방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·화면 제목과 접근성 포커스는 앱이 별도로 관리한다. OS 뒤로 가기와 외부 딥링크 수신, 동적 경로 패턴과 타사 라우터 연동은 제공하지 않는다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.
+
+[세 플랫폼의 동작 근거](../internal/evidence/u10-location-history-2026-12-28/README.md) · 2026-12-28 첫 계약, 이전 절차 없음.

@@ -37,6 +37,7 @@ export async function rspackBuild({directory,mode,source,boundary,nameFor}) {
   const entry = join(directory,'.spinon-entry.jsx');
   const plugin = new SpinonRspackPlugin(entry,source.replaceAll('spinon:', 'spinon-'),boundary);
   const alias = {'spinon-app':join(directory,'App.jsx'),'spinon-host':join(host,'../button-host.mjs')};
+  alias['@spinon/router$'] = require.resolve('@spinon/router');
   for (const pkg of ['react','react-dom','react-reconciler','scheduler']) alias[pkg] = dirname(require.resolve(pkg));
   const swc = parser=>({
     loader:'builtin:swc-loader',
