@@ -1,0 +1,76 @@
+# JS 세션 API 제안
+
+**0.1.0-draft** · J04, J06, J07, J08 · 미출시 · 첫 지원 버전 미정
+
+모바일 지속 세션의 전역 객체에서 호출한다. Android와 iOS의 V8 소유 스레드가 JS와 Promise 작업을 실행한다. 웹에서는 브라우저 API를 사용한다. 모바일의 기본 평가 경로, 실제 기기, 프레임워크와 번들러별 공개 지원 버전은 미정이다. 이번 변경에는 이전 공개 API에서 옮길 항목이 없다.
+
+[JS 기본형](js-primitives.md)과 함께 쓰는 내부 구현의 호출 예제다. 화면 노드나 접근성 트리를 만들지 않는다. 아래 표의 모바일 결과는 Android API 37 에뮬레이터와 iOS 26.2 시뮬레이터에서 얻었다.
+
+## 프레임과 시계
+
+| 호출 | 모바일 동작과 한계 |
+| --- | --- |
+| `requestAnimationFrame(callback) → number` | [프레임 공급 세션](../internal/0091-frame-requests.md)에서만 제공한다. 시각은 세션 기준 밀리초다. 호출 불가 인수는 TypeError, 대기 한도 1,024건 초과는 RangeError다. |
+| `cancelAnimationFrame(handle) → undefined` | 시작 전 번호를 취소한다. 인수 누락은 TypeError다. 없는 번호는 무시한다. 콜백 안에서 새로 요청하면 다음 신호를 기다린다. |
+| `performance.now() → number` | [단조 시계](../internal/0090-scheduler-clock.md)에서 세션 경과 시간을 0.1ms 단위로 내린다. 브라우저의 시간 원점과 정밀도는 다를 수 있다. |
+
+```js
+const handle = requestAnimationFrame(() => console.log("취소됨"));
+cancelAnimationFrame(handle);
+requestAnimationFrame(first => {
+  requestAnimationFrame(next => console.log(next >= first)); // true
+});
+```
+
+[프레임 실행 근거](../internal/evidence/j04-frames-2026-12-27/README.md)에서 중간 예외, 취소와 재등록을 확인했다. 시험 앱은 비활성 중 신호를 보류하고 복귀 시 새 세대로 전환한다. [중복된 OS 시각](../internal/evidence/j04-repeat-2026-12-27/README.md)이면 다음 신호를 기다린다. GPU 제출·화면 표시 완료를 보증하지 않는다.
+
+## 요청과 응답
+
+| 생성 및 읽기 | 기본값과 오류 |
+| --- | --- |
+| `new Headers(init?)` | 레코드 또는 쌍의 반복열을 받는다. append·set·delete·get·has·getSetCookie·forEach와 반복자를 제공한다. 잘못된 이름·값과 불변 헤더 변경은 TypeError다. |
+| `new Request(input, {method, headers, body, signal}?)` | 절대 URL 또는 기존 Request를 받는다. 기본은 GET이다. GET·HEAD에 본문을 지정하거나 금지 메서드를 사용하면 TypeError다. 취소 사유를 연결한다. |
+| `new Response(body = null, {status, statusText, headers}?)` | 상태 기본값은 200이다. 200~599 밖은 RangeError다. 204·205·304는 본문을 거부한다. Response.json, Response.error, Response.redirect는 별도 객체를 만든다. |
+| `text()`, `json()`, `bytes()`, `arrayBuffer()`, `blob()`, `formData()` | 각각 문자열·JSON 값·Uint8Array·ArrayBuffer·Blob·FormData를 Promise로 반환한다. 잠긴 본문과 사용한 본문의 재읽기는 TypeError로 거절한다. null 본문은 반복해서 읽을 수 있다. |
+
+```js
+(async () => {
+  const res = Response.json({message:"찾을 수 없음"}, {status:404});
+  const copy = res.clone();
+  console.log(res.ok, (await res.json()).message, copy.bodyUsed);
+  // false, 찾을 수 없음, false
+})();
+```
+
+[구현과 변경 제한](../internal/0095-fetch-objects.md) · [Chrome과 모바일 비교](../internal/evidence/j06-fetch-2026-12-27/README.md). 이 세션에 네트워크 전송용 fetch는 없다. 실제 HTTP, 리다이렉트 추적, 쿠키·인증·출처 및 전송 중 취소는 미구현이다.
+
+## 바이너리와 읽기 스트림
+
+- `new Blob(parts = [], {type, endings}?)`은 문자열·고정 버퍼·뷰·Blob을 복사한다. `new File(parts, name, {type, lastModified}?)`은 메모리 데이터에 이름과 기본값이 현재 시각인 수정 시각을 붙인다. 디스크 접근 권한을 열지 않는다.
+- `new FormData()`의 append와 set은 문자열 또는 Blob과 선택적 파일명을 받는다. get, getAll, has, delete, forEach와 반복자를 제공한다. [폼 비교](../internal/evidence/j07-binary-2026-12-27/README.md)에서 URL 인코딩과 [제한된 multipart 범위](../internal/0097-binary-bodies.md)를 확인했다.
+- `new ReadableStream({start, pull, cancel}?, {highWaterMark}?)`은 기본 청크 수 1을 사용한다. `stream.getReader()`가 잠금을 얻고 `reader.read()`는 값과 완료 여부를 Promise로 돌려준다. releaseLock은 대기 중인 읽기를 TypeError로 거절한다. cancel은 공급자에게 취소 사유를 전달한다. [기본 독자](../internal/0098-readable-streams.md)에는 BYOB·사용자 크기 함수·파이프가 없다.
+
+```js
+(async () => {
+  const form = new FormData();
+  form.append("file", new File([new Uint8Array([0, 255])], "data.bin"));
+  const req = new Request("https://example.org/items", {method:"POST", body:form});
+  const file = (await req.formData()).get("file");
+  let size = 0;
+  for await (const chunk of file.stream()) size += chunk.byteLength;
+  console.log(size, req.bodyUsed); // 2, true
+})();
+```
+
+[앱 전환 검사](../internal/evidence/j07-streams-2026-12-27/README.md)에서 복귀 시 파일 바이트와 읽기 상태를 확인했다. 네트워크 스트리밍과 생산자 스트림을 요청 본문으로 전달하는 동작은 지원 범위 밖이다.
+
+## 난수
+
+`crypto.getRandomValues(view)`는 정수형 뷰의 해당 범위에만 쓰고 같은 객체를 반환한다. 부동소수점 배열과 DataView는 TypeMismatchError, 65,536바이트 초과는 QuotaExceededError다. `crypto.randomUUID()`는 버전 4 UUID 문자열을 반환한다. 웹은 브라우저의 보안 컨텍스트 정책을 따른다.
+
+```js
+const bytes = new Uint8Array(16);
+console.log(crypto.getRandomValues(bytes) === bytes, crypto.randomUUID().length); // true, 36
+```
+
+[플랫폼 호출](../internal/0096-platform-random.md) · [쓰기 범위와 오류 비교](../internal/evidence/j08-random-2026-12-27/README.md). SubtleCrypto, 실기기 검증과 제품 신뢰 정책은 남아 있다.
