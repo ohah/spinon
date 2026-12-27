@@ -1,0 +1,194 @@
+{
+  "graph": {
+    "graphSchemaVersion": 1,
+    "applicationId": "net.example.app",
+    "target": {
+      "platform": "android",
+      "architecture": "arm64-v8a"
+    },
+    "runtimeId": "runtime:fixture",
+    "snapshotId": "snapshot:one",
+    "features": [
+      {
+        "id": "feed",
+        "entryChunkId": "chunk:feed"
+      },
+      {
+        "id": "account",
+        "entryChunkId": "chunk:account"
+      }
+    ],
+    "chunks": [
+      {
+        "id": "chunk:feed",
+        "kind": "entry",
+        "moduleFormat": "esm",
+        "javascriptResourceId": "resource:feed-js",
+        "dependencies": [
+          {
+            "kind": "static",
+            "specifier": "./shared.js",
+            "chunkId": "chunk:shared"
+          },
+          {
+            "kind": "dynamic",
+            "specifier": "./feed-detail.js",
+            "chunkId": "chunk:feed-detail"
+          },
+          {
+            "kind": "dynamic",
+            "specifier": "./shared.js",
+            "chunkId": "chunk:shared"
+          }
+        ],
+        "resourceIds": [
+          "resource:feed-css"
+        ]
+      },
+      {
+        "id": "chunk:shared",
+        "kind": "shared",
+        "moduleFormat": "esm",
+        "javascriptResourceId": "resource:shared-js",
+        "dependencies": [
+          {
+            "kind": "static",
+            "specifier": "./feed.js",
+            "chunkId": "chunk:feed"
+          }
+        ],
+        "resourceIds": []
+      },
+      {
+        "id": "chunk:feed-detail",
+        "kind": "dynamic",
+        "moduleFormat": "esm",
+        "javascriptResourceId": "resource:feed-detail-js",
+        "dependencies": [],
+        "resourceIds": []
+      },
+      {
+        "id": "chunk:account",
+        "kind": "entry",
+        "moduleFormat": "esm",
+        "javascriptResourceId": "resource:account-js",
+        "dependencies": [
+          {
+            "kind": "static",
+            "specifier": "./shared.js",
+            "chunkId": "chunk:shared"
+          }
+        ],
+        "resourceIds": []
+      }
+    ],
+    "resources": [
+      {
+        "id": "resource:feed-js",
+        "kind": "javascript",
+        "objectId": "sha256:e37bef95e5d3d9d316df7e768b3749654d282fe5c1cb57b1d67cd3b263d17b57",
+        "mediaType": "text/javascript"
+      },
+      {
+        "id": "resource:shared-js",
+        "kind": "javascript",
+        "objectId": "sha256:827313f8a85b3e1ce138dd4d01a44f2056e1ab26d26aad2ad2cc0fa9ab2a4806",
+        "mediaType": "text/javascript"
+      },
+      {
+        "id": "resource:feed-detail-js",
+        "kind": "javascript",
+        "objectId": "sha256:1106fa8c018ec1ea5910b631451aa8687b69344e3439821999288c813f650fdf",
+        "mediaType": "text/javascript"
+      },
+      {
+        "id": "resource:feed-css",
+        "kind": "stylesheet",
+        "objectId": "sha256:957bc7e9fd348e00f0d5983a13761bf8704f2bdb096ead9848918177d14feaa5",
+        "mediaType": "text/css",
+        "references": [
+          {
+            "kind": "stylesheet-import",
+            "resourceId": "resource:feed-tokens"
+          },
+          {
+            "kind": "asset-url",
+            "resourceId": "resource:font-body"
+          },
+          {
+            "kind": "asset-url",
+            "resourceId": "resource:cover"
+          }
+        ]
+      },
+      {
+        "id": "resource:feed-tokens",
+        "kind": "stylesheet",
+        "objectId": "sha256:c28a7e59f87816c05b43ca2e18172ec76ee40264cc8e1d4df185fab2b4bce3be",
+        "mediaType": "text/css"
+      },
+      {
+        "id": "resource:font-body",
+        "kind": "font",
+        "objectId": "sha256:a446817d40e4dc37c526fb5e30859fe0dd7bb0a7d5b3c0c56f7a0626d0019307",
+        "mediaType": "font/woff2"
+      },
+      {
+        "id": "resource:cover",
+        "kind": "image",
+        "mediaType": "image/png",
+        "objectId": "sha256:2c8648d103e3dd7ad87660da0f126a1443b6d21ac1bd3ec000c5e24e2373a90c"
+      },
+      {
+        "id": "resource:account-js",
+        "kind": "javascript",
+        "mediaType": "text/javascript",
+        "objectId": "sha256:9b2682f09221a4288ee94b961b228d03a8b216e71472917a35a9b228cbc9ff49"
+      }
+    ],
+    "objects": [
+      {
+        "id": "sha256:e37bef95e5d3d9d316df7e768b3749654d282fe5c1cb57b1d67cd3b263d17b57",
+        "sizeBytes": 128
+      },
+      {
+        "id": "sha256:827313f8a85b3e1ce138dd4d01a44f2056e1ab26d26aad2ad2cc0fa9ab2a4806",
+        "sizeBytes": 50
+      },
+      {
+        "id": "sha256:1106fa8c018ec1ea5910b631451aa8687b69344e3439821999288c813f650fdf",
+        "sizeBytes": 31
+      },
+      {
+        "id": "sha256:957bc7e9fd348e00f0d5983a13761bf8704f2bdb096ead9848918177d14feaa5",
+        "sizeBytes": 96
+      },
+      {
+        "id": "sha256:c28a7e59f87816c05b43ca2e18172ec76ee40264cc8e1d4df185fab2b4bce3be",
+        "sizeBytes": 19
+      },
+      {
+        "id": "sha256:a446817d40e4dc37c526fb5e30859fe0dd7bb0a7d5b3c0c56f7a0626d0019307",
+        "sizeBytes": 10
+      },
+      {
+        "id": "sha256:2c8648d103e3dd7ad87660da0f126a1443b6d21ac1bd3ec000c5e24e2373a90c",
+        "sizeBytes": 11
+      },
+      {
+        "id": "sha256:9b2682f09221a4288ee94b961b228d03a8b216e71472917a35a9b228cbc9ff49",
+        "sizeBytes": 54
+      }
+    ]
+  },
+  "content": {
+    "resource:feed-js": "import './shared.js'; export const detail = () => import('./feed-detail.js'); export const shared = () => import('./shared.js');",
+    "resource:shared-js": "import './feed.js'; export const title = '공유';",
+    "resource:feed-detail-js": "export const detail = '상세';",
+    "resource:feed-css": "@import \"./tokens.css\"; @font-face {src: url(\"./body.woff2\")} a {background: url(\"./cover.png\")}",
+    "resource:feed-tokens": ":root {color: teal}",
+    "resource:font-body": "font-bytes",
+    "resource:cover": "image-bytes",
+    "resource:account-js": "import './shared.js'; export const account = '회원';"
+  }
+}

@@ -165,6 +165,8 @@ PR #765는 2026-10-28T16:52:08Z Rebase and merge됐고 merge SHA는 31103049d4a9
 
 2026-12-08 C11.4 Root HTML `minmax(calc(), max-content)`는 네 고정 scene의 구현 후보로 기본 RuntimeSession 및 Android API 37 AVD/iOS 26.2 Simulator에서 비교했다. Chrome 158/CRD 기대값, final used track과 frame, same-session recovery가 실행 근거에 있다. 이 관측은 arbitrary CSS Grid·WPT 적합성·내부 intrinsic/final phase 순서 또는 pixel parity 판정이 아니며 C11.4/C11 완료를 바꾸지 않는다. [실행 근거](internal/evidence/c11-4-root-html-minmax-calc-minimum-runtime-2026-12-08/README.md) · [구현/runtime 검토 20개](../plan/c11-4-root-html-minmax-calc-minimum-implementation-review-20.md).
 
+X01·D02의 [로컬 그래프 검증](../plan/x01-local-graph.md)은 R15의 참조 규칙, 호스트가 제공한 호환 정보와 Node가 독립 계산한 파일 해시를 기준으로 한다.
+
 ## 시나리오 카탈로그
 
 첫 적합성 시나리오의 필드와 제안 목록은 [0009 적합성 시나리오 카탈로그](0009-conformance-scenarios.md)에 둔다. 이 버전의 일곱 시나리오는 모두 제안·미실행이며 공개 API의 지원 상태를 바꾸지 않는다. 플랫폼별 실행 근거가 갖춰지면 결과를 분리해 기록하고, `지원` 표기는 이 문서의 조건과 구현 상태 대장에 따라 별도로 판정한다.

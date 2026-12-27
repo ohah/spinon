@@ -1,0 +1,135 @@
+//! 로컬 그래프를 검사하고 전체 검증이 끝난 바이트만 실행 계층에 넘긴다.
+mod model;
+mod validate;
+
+use sha2::{Digest, Sha256};
+use std::collections::HashMap;
+use std::io::{self, Read};
+
+pub const GRAPH_SCHEMA_VERSION: u64 = 1;
+pub const MAX_MANIFEST: usize = 4 * 1024 * 1024;
+pub const MAX_OBJECT: u64 = 64 * 1024 * 1024;
+pub const MAX_TOTAL: u64 = 256 * 1024 * 1024;
+const MAX_SNAPSHOTS: usize = 4096;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Error {
+    Format,
+    Version,
+    Incompatible,
+    Identifier,
+    Duplicate,
+    Reference,
+    Module,
+    Unreachable,
+    Limit,
+    ReusedSnapshot,
+    Read(io::ErrorKind),
+    Integrity,
+}
+
+pub struct Host {
+    pub application_id: String,
+    pub platform: String,
+    pub architecture: String,
+    pub runtime_id: String,
+}
+
+pub struct Loader {
+    host: Host,
+    known: HashMap<String, [u8; 32]>,
+    active: Option<Snapshot>,
+}
+
+pub struct Snapshot {
+    manifest: model::Manifest,
+    features: HashMap<String, usize>,
+    chunks: HashMap<String, usize>,
+    resources: HashMap<String, usize>,
+    bytes: HashMap<String, Vec<u8>>,
+}
+
+impl Loader {
+    pub fn new(host: Host) -> Self {
+        Self {
+            host,
+            known: HashMap::new(),
+            active: None,
+        }
+    }
+
+    pub fn active(&self) -> Option<&Snapshot> {
+        self.active.as_ref()
+    }
+
+    /// 호스트가 제공한 저장소에 소문자 64자리 해시만 넘긴다. 실패하면 기존 스냅샷을 유지한다.
+    pub fn load<R: Read>(
+        &mut self,
+        body: &[u8],
+        mut open: impl FnMut(&str) -> io::Result<R>,
+    ) -> Result<&Snapshot, Error> {
+        if body.len() > MAX_MANIFEST {
+            return Err(Error::Limit);
+        }
+        let manifest = model::parse(body).map_err(|_| Error::Format)?;
+        let mut candidate = Snapshot::validate(manifest, &self.host)?;
+        let id = &candidate.manifest.snapshot_id;
+        let fingerprint: [u8; 32] = Sha256::digest(body).into();
+        match self.known.get(id) {
+            Some(previous) if *previous != fingerprint => return Err(Error::ReusedSnapshot),
+            None if self.known.len() >= MAX_SNAPSHOTS => return Err(Error::Limit),
+            _ => {}
+        }
+        for content in &candidate.manifest.objects {
+            let hex = &content.id["sha256:".len()..];
+            let mut bytes = Vec::new();
+            let reader = open(hex).map_err(|e| Error::Read(e.kind()))?;
+            reader
+                .take(content.size_bytes + 1)
+                .read_to_end(&mut bytes)
+                .map_err(|e| Error::Read(e.kind()))?;
+            if bytes.len() as u64 != content.size_bytes || !matches_digest(&bytes, hex) {
+                return Err(Error::Integrity);
+            }
+            candidate.bytes.insert(content.id.clone(), bytes);
+        }
+        self.known.insert(id.clone(), fingerprint);
+        Ok(self.active.insert(candidate))
+    }
+}
+
+impl Snapshot {
+    pub fn id(&self) -> &str {
+        &self.manifest.snapshot_id
+    }
+
+    pub fn entry(&self, feature: &str) -> Option<&str> {
+        Some(&self.manifest.features[*self.features.get(feature)?].entry_chunk_id)
+    }
+
+    /// 경로 정규화나 확장자 추측 없이 최종 지정자와 종류를 대조한다.
+    pub fn resolve(&self, from: &str, specifier: &str, kind: &str) -> Option<&str> {
+        self.manifest.chunks[*self.chunks.get(from)?]
+            .dependencies
+            .iter()
+            .find(|e| e.kind == kind && e.specifier == specifier)
+            .map(|e| e.chunk_id.as_str())
+    }
+
+    pub fn javascript(&self, chunk: &str) -> Option<&[u8]> {
+        self.resource(&self.manifest.chunks[*self.chunks.get(chunk)?].javascript_resource_id)
+    }
+
+    pub fn resource(&self, id: &str) -> Option<&[u8]> {
+        let res = &self.manifest.resources[*self.resources.get(id)?];
+        self.bytes.get(&res.object_id).map(Vec::as_slice)
+    }
+}
+
+fn matches_digest(bytes: &[u8], hex: &str) -> bool {
+    const HEX: &[u8] = b"0123456789abcdef";
+    Sha256::digest(bytes)
+        .iter()
+        .flat_map(|v| [HEX[usize::from(v >> 4)], HEX[usize::from(v & 15)]])
+        .eq(hex.bytes())
+}

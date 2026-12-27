@@ -23,7 +23,7 @@ OS 호스트는 GPU 표면, 입력·IME·접근성 연결을 제공한다. 일�
 
 `단일 번들`은 첫 수직 구현의 임시 범위다. 정식 모바일 배포 형식은 진입점·공유 코드·기능별 JS 청크, Stylo용 CSS 자원, 폰트·이미지 에셋을 해시로 참조하는 청크 그래프를 목표로 한다. ESM 로더는 referrer 청크와 최종 변환된 JS의 정확한 module specifier로 대상 청크를 찾는다. 한 referrer/specifier는 static·dynamic edge 종류와 무관하게 하나의 대상만 가리켜야 한다. 유한한 specifier 매핑으로 낮출 수 없는 계산형 `import()`, graph에 연결되지 않은 외부 import, 번들 안으로 완전히 변환하지 못한 import attribute 또는 표현할 수 없는 module type은 빌드 오류다. ESM 청크 로딩과 동적 `import()`는 별도 적합성 관문이다. Rspack, Vue·Svelte의 산출물도 각각 검증한다. 웹과 모바일은 원본 코드가 같아도 플랫폼별 산출물은 다르다.
 
-청크 로더는 R15의 [그래프 매니페스트 초안](internal/0013-r15-ota-chunk-compatibility.md)과 S06의 단일 번들 경로를 바탕으로 **최소 로컬 매니페스트**를 먼저 읽는다. 로컬과 원격 형식은 같은 `graphSchemaVersion`·앱/플랫폼/ABI/`runtimeId`·feature/chunk/resource graph 본문을 공유한다. 로컬 manifest는 개발·내장 실행을 위한 것이며 원격 배포 승인을 뜻하지 않는다. C02는 번들러에서 해석된 의존성 전체를 그래프로 내보내고, X01은 referrer와 exact module specifier mapping에 따라 모듈을 해결한다. D02는 이 graph 본문을 참조하는 별도 서명 릴리스 envelope와 release schema/version을 확정한다. X01은 알 수 없는 graph version을 거부해야 하며, D02에서 확정할 서명·채널·release/anti-replay 필드를 로컬 형식과 혼동하지 않는다.
+청크 로더는 R15의 [그래프 매니페스트 초안](internal/0013-r15-ota-chunk-compatibility.md) 및 [로컬 검증 계약](internal/0103-local-graph.md)과 S06의 단일 번들 경로를 바탕으로 **최소 로컬 매니페스트**를 먼저 읽는다. 첫 그래프 본문은 UTF-8 JSON이며 `graphSchemaVersion` 값은 정수 `1`이다. 로컬과 원격 형식은 같은 앱/플랫폼/ABI/`runtimeId`·feature/chunk/resource graph 본문을 공유한다. 로컬 manifest는 개발·내장 실행을 위한 것이며 원격 배포 승인을 뜻하지 않는다. C02는 번들러에서 해석된 의존성 전체를 그래프로 내보내고, X01은 referrer와 exact module specifier mapping에 따라 모듈을 해결한다. D02는 이 graph 본문을 참조하는 별도 서명 릴리스 envelope와 release schema/version을 확정한다. X01은 알 수 없는 graph version을 거부해야 하며, D02에서 확정할 서명·채널·release/anti-replay 필드를 로컬 형식과 혼동하지 않는다.
 
 ## 번들·호스트 호환성
 

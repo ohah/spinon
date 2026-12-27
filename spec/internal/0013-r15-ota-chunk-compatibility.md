@@ -1,6 +1,6 @@
 # 0013 · R15 청크 OTA 호환 모델
 
-**계약 버전:** `0.1.0-draft` · **상태:** 내부 설계 제안 · **제품 기능:** 미구현
+**계약 버전:** `0.1.0-draft` · **상태:** 내부 설계 제안 · **제품 기능:** 미구현 · [로컬 그래프 검증](0103-local-graph.md)은 내부 경로
 
 ## 목적과 경계
 
@@ -43,7 +43,7 @@ R15는 X01이 사용할 로컬 그래프 매니페스트의 공통 필드와 호
 
 ```json
 {
-  "graphSchemaVersion": "TBD",
+  "graphSchemaVersion": 1,
   "applicationId": "net.example.app",
   "target": { "platform": "android", "architecture": "arm64-v8a" },
   "runtimeId": "runtime:<binary-compatibility-id>",
@@ -133,7 +133,7 @@ R15는 X01이 사용할 로컬 그래프 매니페스트의 공통 필드와 호
 }
 ```
 
-문서 계약의 미출시 내부 숫자 버전 `0.1.0-draft`와 OTA 그래프 schema 값은 서로 다른 영역이다. 예제의 `graphSchemaVersion: "TBD"`는 실제 schema 값이 미정임을 표시하며 SemVer나 구현된 버전이 아니다. X01/D02 구현 전에 형식과 첫 schema 버전을 사용자와 확정하고, 클라이언트는 자신이 지원한다고 명시한 값만 허용한다.
+2026-12-28에 로컬과 원격이 공유할 그래프 본문을 UTF-8 JSON으로, 첫 `graphSchemaVersion`을 정수 `1`로 확정했다. 문자열 `"1"`로 자동 변환하지 않으며 클라이언트가 명시한 형식만 읽는다. 런타임 호환성은 문자열 `runtimeId`로 별도 대조한다. 내부 계약 버전 `0.1.0-draft`, 앱 버전과 D02의 배포 서명 형식은 별개다.
 
 예제의 SHA-256 문자열은 형식만 맞춘 가상 식별자이며 예제 바이트의 실제 digest가 아니다. `sizeBytes`도 같은 이유로 표본 수치다. 실제 fixture에서는 해당 원본 바이트에서 직접 digest와 크기를 계산해야 한다.
 
