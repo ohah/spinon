@@ -44,7 +44,7 @@ export function runtimeReporter(session, bundle) {
 }
 
 // 브라우저 실행용이다. 앱 스크립트의 행·열만 전송한다. 원래 콘솔 호출은 유지한다.
-export function observeRuntime(endpoint) {
+export function observeRuntime(endpoint, refresh) {
   let count = 0;
   let pending = Promise.resolve();
   function send(level,args,line=0,column=0) {
@@ -58,14 +58,19 @@ export function observeRuntime(endpoint) {
     console[level] = function(...args) {
       try {
         const caller = new Error().stack?.split('\n')[2] || '';
-        const loc = caller.includes(location.origin+'/app.js:') && caller.match(/:(\d+):(\d+)\)?$/);
+        const source = location.origin+'/app.js';
+        const loc = (caller.includes(source+':') || caller.includes(source+'?refresh=')) && caller.match(/:(\d+):(\d+)\)?$/);
         if (loc) send(level,args.length,loc[1],loc[2]);
       } catch {}
       return original.apply(console,args);
     };
   }
   addEventListener('error',e=>{
-    if (e.filename === location.origin+'/app.js') send('exception',0,e.lineno,e.colno);
+    const source = location.origin+'/app.js';
+    if (e.filename !== source && !e.filename?.startsWith(source+'?refresh=')) return;
+    // 교체 도중 이전 상태에서만 발생한 오류는 새 문서의 실행 오류와 구분한다.
+    if (refresh?.pending) refresh.failed = true;
+    else send('exception',0,e.lineno,e.colno);
   });
 }
 

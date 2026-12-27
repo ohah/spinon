@@ -12,7 +12,7 @@ int main(int argc, char **argv) {
     }
     uint32_t ticket = 0;
     std::string css;
-    if (!spinon_preview::TakeStyle(ticket, css)) return 1;
+    if (!spinon_preview::TakeUpdate(std::string(argv[2]) == "script", ticket, css)) return 1;
     std::printf("%u\n%s", ticket, css.c_str());
     return 0;
   }

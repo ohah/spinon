@@ -6,17 +6,28 @@ import { join, extname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Diagnostic, demand } from './common.mjs';
+import { devCompiler } from './refresh.mjs';
 import { compile } from './bundle.mjs';
 import { nativeBuild, preview } from './native.mjs';
 import { observeBuild, observeRuntime, runtimeReporter } from './runtime.mjs';
 import { publish } from './session.mjs';
 import { treeReceiver, observeDocument } from './web-tree.mjs';
 
+function recordRefresh(session, result) {
+  const reset = result === 'fallback' || result === 'reset';
+  session.record('refresh-' + result, reset ? {
+    message: result === 'fallback'
+      ? '모듈 교체를 확인할 수 없어 전체 리로드합니다. 입력과 React 상태가 초기화됩니다.'
+      : '현재 변경은 전체 리로드가 필요합니다. 입력과 React 상태가 초기화됩니다.',
+  } : {});
+}
+
 async function webPreview(session, bundle, port, reporter) {
   const token = randomBytes(16).toString('hex');
   const receive = treeReceiver(session,reporter);
   let current = bundle;
   let base = session.generation;
+  let refreshed = 0;
   let fault = null;
   let origin;
   const server = httpServer((req,res) => {
@@ -37,15 +48,24 @@ async function webPreview(session, bundle, port, reporter) {
       }
       return send('');
     }
+    if (req.method === 'POST' && req.headers.origin === origin && refreshed &&
+        req.url === '/refresh/'+token+'/'+session.generation) {
+      const result = req.headers['x-spinon-refresh'];
+      if (result === 'accepted' || result === 'fallback') recordRefresh(session,result);
+      return send('');
+    }
     if (req.method !== 'GET') return send('',undefined,405);
     if (req.url === '/status/'+token) {
       return send(JSON.stringify({generation:session.generation,error:fault ?? reporter().failure}),'application/json');
     }
     if (req.url === '/style/'+token) {
       if (typeof current.css !== 'string') return send('',undefined,404);
-      return send(JSON.stringify({base,generation:session.generation,css:current.css}),'application/json');
+      return send(JSON.stringify({base,generation:session.generation,css:current.css,...(refreshed && {refreshed})}),'application/json');
     }
     if (req.url === '/version') return send(String(session.generation));
+    if (req.url === '/app.js?refresh='+session.generation && current.refresh && refreshed) {
+      return send(current.refresh.patch+'\n//# sourceMappingURL=app.js.map','text/javascript');
+    }
     if (req.url === '/app.js') return send(current.code+'\n//# sourceMappingURL=app.js.map','text/javascript');
     if (req.url === '/app.js.map') return send(current.map,'application/json');
     // 브라우저에서 내부 경로를 새로고침할 때도 같은 앱 진입점을 사용한다.
@@ -65,8 +85,28 @@ async function webPreview(session, bundle, port, reporter) {
         if (!style || update.generation !== next || update.base > generation || typeof update.css !== 'string') return false;
         const stop = await watching;
         stop?.();
-        style.textContent = update.css;
+        const replace = update.refreshed > generation;
         generation = next;
+        if (replace) {
+          const hot = globalThis.__spinonRefresh;
+          const version = hot?.version;
+          refresh.pending = true;
+          refresh.failed = false;
+          const accepted = hot && await new Promise(resolve => {
+            const script = document.createElement('script');
+            const done = ok => { clearTimeout(timeout); script.remove(); resolve(ok); };
+            const timeout = setTimeout(() => done(false), 3500);
+            script.src = '/app.js?refresh=' + next;
+            script.onload = () => done(!refresh.failed && hot.version === version + 1);
+            script.onerror = () => done(false);
+            document.head.appendChild(script);
+          });
+          refresh.pending = false;
+          fetch('/refresh/${token}/' + next,{method:'POST',keepalive:true,
+            headers:{'X-Spinon-Refresh':accepted ? 'accepted' : 'fallback'}}).catch(()=>{});
+          if (!accepted) return false;
+        }
+        if (style.textContent !== update.css) style.textContent = update.css;
         watching = observe();
         return true;
       };` : `
@@ -79,7 +119,8 @@ async function webPreview(session, bundle, port, reporter) {
     const client = `<script>
       let generation = ${session.generation};
       let changeStyle;
-      (${observeRuntime.toString()})(() => '/frame/${token}/' + generation);
+      const refresh = {pending:false, failed:false};
+      (${observeRuntime.toString()})(() => '/frame/${token}/' + generation, refresh);
       ${observeCount}
       (${observeBuild.toString()})('/status/${token}', generation, changeStyle);
     </script>`;
@@ -95,8 +136,12 @@ async function webPreview(session, bundle, port, reporter) {
   return {
     url:origin+'/',
     style() { return true; },
-    restart(next, preserve) {
-      if (!preserve) base = session.generation+1;
+    async update() { return true; },
+    restart(next, preserve, refresh) {
+      if (!preserve) {
+        base = session.generation+1;
+        refreshed = 0;
+      } else if (refresh) refreshed = session.generation+1;
       current = next;
       fault = null;
     },
@@ -131,7 +176,7 @@ export async function dev(directory, device, options, emit) {
         changed = Date.now();
       }
     });
-    const build = () => compile(directory, device.platform,'development',options.bundler,false,options.renderer);
+    const build = devCompiler(compile,directory,device.platform,options.bundler,options.renderer);
     const initial = await build();
     const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell) : null;
     if (ctrl.signal.aborted) return;
@@ -157,14 +202,20 @@ export async function dev(directory, device, options, emit) {
           if (previous !== hash || failure || runtime.failed) {
             const styleOnly = typeof next.css === 'string' && !runtime.failed &&
               next.code === active.code && next.map === active.map;
-            if (styleOnly) session.invalidate();
-            const preserve = styleOnly && await app.style(next.css,ctrl.signal);
+            const refresh = !styleOnly && !runtime.failed && !!next.refresh &&
+              next.refresh.key === active.refresh?.key && next.css === active.css;
+            if (styleOnly || refresh) session.invalidate();
+            const preserve = styleOnly ? await app.style(next.css,ctrl.signal)
+              : refresh && await app.update(next.refresh.patch,ctrl.signal);
             if (ctrl.signal.aborted) break;
-            if (!mobile) app.restart(next,preserve);
+            if (!mobile) app.restart(next,preserve,refresh);
             else if (!preserve) app.restart(next.code,next.shell);
             if (mobile && preserve && failure) app.diagnostic(null);
+            const reset = !preserve && !!active.refresh;
             active = next;
             session.build(next.report);
+            if (refresh) recordRefresh(session, !mobile ? 'available' : preserve ? 'accepted' : 'fallback');
+            else if (reset && !styleOnly) recordRefresh(session, 'reset');
             if (styleOnly) session.record(!mobile ? 'style-available' : preserve ? 'style-update' : 'style-fallback');
             runtime = runtimeReporter(session,next);
             previous = hash;

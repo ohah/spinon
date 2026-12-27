@@ -68,7 +68,7 @@ node packages/cli/src/main.mjs dev --project packages/cli/examples/feed --platfo
 ```
 
 - [개발 서버](../../packages/cli/src/dev.mjs)는 spinon.json의 renderer 또는 직접 지정한 `--renderer document`를 사용한다. 성공하면 ready에 표시된 127.0.0.1 주소를 브라우저에서 연다. Ctrl+C로 종료한다.
-- 프로젝트의 JS·TS 모듈, 루트 App.css, 프로젝트 내 PNG 변경을 감지한다. JS와 소스맵이 같으면 [스타일 교체](#문서-앱의-스타일-교체)를 시도한다. JS·소스맵 변경과 실행 예외 복구는 전체 리로드로 입력과 React 상태를 초기화한다. 프로젝트 밖 PNG를 바꾸면 감시 대상이 아니므로 다시 시작한다.
+- 프로젝트의 JS·TS 모듈, 루트 App.css, 프로젝트 내 PNG 변경을 감지한다. JS와 소스맵이 같으면 [스타일 교체](#문서-앱의-스타일-교체)를 시도한다. 호환되는 JS 변경에는 [React Fast Refresh](#문서-앱의-react-fast-refresh)를 시도한다. 나머지 JS 변경과 실행 예외 복구는 전체 리로드한다. 프로젝트 밖 PNG를 바꾸면 감시 대상이 아니므로 다시 시작한다.
 - 첫 빌드 실패는 명령 오류다. 실행 이후의 빌드 오류나 잘못된 App.css 파일은 마지막 정상 화면 위에 경고를 표시하고 다음 저장을 기다린다. 브라우저에서 실행 오류가 나면 해당 세대에 오류를 표시한다. 가능한 경우 파일·행·열을 1부터 표시한다. 예외 본문은 진단 화면으로 전송하지 않는다.
 - 문서 앱의 버튼·입력값은 숫자 카운터용 frame 이벤트에 넣지 않는다. [문서 트리](#문서-트리-조회)는 브라우저가 보고한 뒤 조회할 수 있다. [두 번들러의 Chrome 화면과 로그](../internal/evidence/x07-document-dev-2026-12-28/README.md)를 참조한다.
 
@@ -80,12 +80,33 @@ node packages/cli/src/main.mjs dev --project packages/cli/examples/form --platfo
 ```
 
 - 0.1.0-draft의 개발 경로다. 실행 중인 Android AVD 또는 iOS Simulator 한 대를 선택한다. 여러 대라면 `--device`를 지정한다. spinon.json의 renderer 설정 또는 `--renderer document`를 사용한다. 세션 종료 시 개발 앱을 제거한다.
-- JSX·App.css와 프로젝트 내 PNG 변경을 감지한다. 스타일만 변경하면 현재 문서에 반영한다. JS·소스맵이 달라지면 JS와 셸을 같이 교체하고 앱을 다시 시작하므로 입력과 React 상태가 초기화된다. 빌드 실패 시 현재 앱을 유지한다. [개발 오류 화면](../internal/0115-mobile-errors.md)에 오류 종류와 확인된 원본 파일 위치를 표시한다. 실행 예외는 해당 세대의 이벤트로 보고하고 수정 후 복구한다.
+- JSX·App.css와 프로젝트 내 PNG 변경을 감지한다. 스타일만 변경하면 현재 문서에 반영한다. 호환되는 JS와 PNG는 [React Fast Refresh](#문서-앱의-react-fast-refresh)로 갱신한다. 전체 재시작 때는 JS와 셸을 같이 교체하고 입력과 React 상태가 초기화된다. 빌드 실패 시 현재 앱을 유지한다. [개발 오류 화면](../internal/0115-mobile-errors.md)에 오류 종류와 확인된 원본 파일 위치를 표시한다. 실행 예외는 해당 세대의 이벤트로 보고하고 수정 후 복구한다.
 - `submitted`의 source가 gpu-submit이면 첫 장면 제출이 확인된 것이다. [문서 트리](#문서-트리-조회)는 별도 조사 파일이 검증돼야 조회할 수 있다. [프로세스와 오류 처리](../internal/0111-mobile-document-preview.md) · [화면과 로그](../internal/evidence/x11-mobile-document-2026-12-28/README.md)
 
 ## 문서 앱의 스타일 교체
 
 위의 폼에서 입력한 뒤 App.css의 button 배경색을 바꾸고 저장한다. 직전 정상 빌드와 JS 및 소스맵이 같으면 화면과 컴포넌트를 유지하고 스타일만 갱신한다. 웹의 style-available은 새 스타일을 받을 수 있다는 뜻이고 모바일의 style-update는 교체된 장면을 제출했다는 뜻이다. 모바일에서 style-fallback이 오면 전체 리로드로 복구한 것이다. 레이아웃이 줄어들면 스크롤 위치가 새 범위 안으로 조정될 수 있다. [계약과 오류 처리](../internal/0114-style-reload.md) · [실행 결과](../internal/evidence/x07-style-reload-2026-12-28/README.md)
+
+## 문서 앱의 React Fast Refresh
+
+2026-12-28 개발 경로에 추가했다. 예제 프로젝트를 새 디렉터리에 복사하고 실행한다.
+
+```sh
+cp -R packages/cli/examples/form ./refresh-demo
+node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bundler vite
+```
+
+입력란에 97531을 입력하고 App.jsx의 Studio를 Orbit으로 바꿔 저장한다. 입력은 유지되고 새 제목이 표시된다. 새 훅을 추가하고 저장하면 앱이 다시 시작하고 입력란은 비워진다.
+
+| 변경 | 동작 |
+| --- | --- |
+| 같은 훅 구성을 사용한 기본 함수 App과 로컬 PNG | 기존 React 상태로 모듈 교체 시도 |
+| App.css만 변경 | 스타일 갱신 |
+| 훅 순서·상태 초기값 변경, 외부 JS 모듈·사용자 정의 훅, JS와 CSS 동시 변경 | 전체 리로드 |
+| 구문 오류 | 직전 정상 앱 유지 |
+| 교체 실패·시간 초과 | 전체 리로드 후 다시 실패하면 실행 오류 표시 |
+
+웹의 refresh-available은 현재 세대의 모듈 제공을 뜻한다. refresh-accepted는 브라우저의 수락 또는 모바일에서 새 장면을 제출한 뒤의 응답이다. refresh-fallback은 교체 실패 후 전체 재시작, refresh-reset은 이전 교체 가능 앱이 전체 리로드 경로로 전환됐음을 알린다. 두 경우 모두 입력이 초기화될 수 있다. [대상 함수와 수명](../internal/0116-react-refresh.md) · [Vite·Rspack 여섯 조합](../internal/evidence/x11-react-refresh-2026-12-28/README.md)
 
 ## 문서 트리 조회
 
@@ -120,7 +141,7 @@ node packages/cli/src/main.mjs inspect node "$NODE" --session "$SESSION" --revis
 
 [콘솔 계약](../internal/0088-runtime-diagnostics.md)에 따라 인수를 변환하거나 기록하지 않는다. `console.warn("예시", 3)`은 개발 이벤트 type이 console, level이 warn, args가 2다. debug, log, info, warn, error를 세대당 최대 100건 기록한다. 전체 로그에는 기존 100건 순환 한도가 적용된다. 웹은 Chrome의 app.js 호출 위치와 error 이벤트를, 모바일은 개발 앱에서 V8이 실행한 번들의 호출 위치와 포착한 예외를 사용한다. 브라우저 자체 콘솔 동작은 유지한다.
 
-이벤트의 generation은 마지막으로 성공한 빌드의 세대다. 세대별 app.js.map으로 file, line, column을 찾는다. 행과 열은 1부터 세며 내부 모듈 또는 매핑이 없는 위치는 null이다. JS가 같아도 소스맵 변경으로 전체 리로드한다. 처리되지 않은 앱 예외가 전달되면 type이 runtime-error, code가 RUNTIME인 이벤트를 남기고 해당 화면의 inspect를 거부한다. 파일 감시는 유지하며 저장 후 다시 실행한다. 프로세스 강제 종료나 기기 연결 실패의 복구, 모든 비동기 거절, 콘솔 본문, 상태 유지 HMR은 범위 밖이다.
+이벤트의 generation은 마지막으로 성공한 빌드의 세대다. 세대별 app.js.map으로 file, line, column을 찾는다. 행과 열은 1부터 세며 내부 모듈 또는 매핑이 없는 위치는 null이다. 소스맵만 바뀌어도 진단 위치가 달라지므로 새 세대를 적용한다. 처리되지 않은 앱 예외가 전달되면 type이 runtime-error, code가 RUNTIME인 이벤트를 남기고 해당 화면의 inspect를 거부한다. 파일 감시는 유지하며 저장 후 다시 실행한다. 프로세스 강제 종료나 기기 연결 실패의 복구, 모든 비동기 거절, 콘솔 본문, 상태 유지 HMR은 범위 밖이다.
 
 [세 대상의 원본 위치와 복구 검사](../internal/evidence/s12-preview-2026-12-28/README.md)
 

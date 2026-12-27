@@ -1,3 +1,4 @@
+import { runtime, shared } from './refresh.mjs';
 import { rspack } from '@rspack/core';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -33,13 +34,18 @@ export class SpinonRspackPlugin {
   }
 }
 
-export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=false,renderer}) {
+export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=false,renderer,part}) {
   const entry = join(directory,'.spinon-entry.jsx');
   const plugin = new SpinonRspackPlugin(entry,source.replaceAll('spinon:', 'spinon-'),boundary);
   const alias = {'spinon-app':join(directory,'App.jsx'),'spinon-host':renderer === 'document' ? documentHost : join(host,'../button-host.mjs')};
   if (renderer === 'document') alias['@spinon/react/virtual-list$'] = virtualList;
   alias['@spinon/router$'] = require.resolve('@spinon/router');
   for (const pkg of ['react','react-dom','react-reconciler','scheduler']) alias[pkg] = dirname(require.resolve(pkg));
+  if (part?.host) alias['spinon-refresh$'] = runtime;
+  if (part?.key) {
+    delete alias.react;
+    for (const [id,path] of Object.entries(shared)) alias[id+'$'] = path;
+  }
   const swc = parser=>({
     loader:'builtin:swc-loader',
     options:{swcrc:false,configFile:false,sourceMaps:true,jsc:{

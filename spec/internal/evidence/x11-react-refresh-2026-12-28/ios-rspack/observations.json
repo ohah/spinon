@@ -1,0 +1,826 @@
+{
+  "before": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Studio",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "97531",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "97531",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Clear",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ]
+  },
+  "next": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Orbit",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "97531",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "97531",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "97384 document submitted",
+      "97384 refresh 1 submitted"
+    ]
+  },
+  "css": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Orbit",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "97531",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "97531",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "97384 document submitted",
+      "97384 refresh 1 submitted",
+      "97384 style 2 submitted"
+    ]
+  },
+  "click": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Orbit",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Saved",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Saved",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "97384 document submitted",
+      "97384 refresh 1 submitted",
+      "97384 style 2 submitted"
+    ]
+  },
+  "error": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "빌드 오류  ·  App.jsx:1:23 수정한 파일을 저장하면 다시 시도합니다.",
+        "AXValue": null,
+        "frame": {
+          "y": 742,
+          "x": 14,
+          "width": 374,
+          "height": 84
+        }
+      },
+      {
+        "AXLabel": "Orbit",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Saved",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Saved",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "97384 document submitted",
+      "97384 refresh 1 submitted",
+      "97384 style 2 submitted"
+    ]
+  },
+  "recover": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Recovered",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Saved",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Saved",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "97384 document submitted",
+      "97384 refresh 1 submitted",
+      "97384 style 2 submitted",
+      "97384 refresh 3 submitted"
+    ]
+  },
+  "bad": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Fallback",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Name",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Ready",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "3879 document submitted"
+    ]
+  },
+  "reset-start": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Recovered",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "97531",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "97531",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "3879 document submitted",
+      "3879 refresh 5 submitted"
+    ]
+  },
+  "reset": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Reset",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Name",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Ready",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "4967 document submitted"
+    ]
+  },
+  "iconA": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Reset",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Saved",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Saved",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Sample",
+        "AXValue": null,
+        "frame": {
+          "y": 340,
+          "x": 28,
+          "width": 64,
+          "height": 64
+        }
+      }
+    ],
+    "trace": [
+      "11530 document submitted"
+    ]
+  },
+  "iconB": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Reset",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Saved",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Saved",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Sample",
+        "AXValue": null,
+        "frame": {
+          "y": 340,
+          "x": 28,
+          "width": 64,
+          "height": 64
+        }
+      }
+    ],
+    "trace": [
+      "11530 document submitted",
+      "11530 refresh 6 submitted"
+    ]
+  },
+  "fixed": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Reset",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Name",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Ready",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Sample",
+        "AXValue": null,
+        "frame": {
+          "y": 340,
+          "x": 28,
+          "width": 64,
+          "height": 64
+        }
+      }
+    ],
+    "trace": [
+      "14974 document submitted"
+    ]
+  },
+  "crash": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "실행 오류  ·  App.jsx:6:9 수정한 파일을 저장하면 다시 시도합니다.",
+        "AXValue": null,
+        "frame": {
+          "y": 742,
+          "x": 14,
+          "width": 374,
+          "height": 84
+        }
+      }
+    ]
+  },
+  "timeout": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Timeout",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Name",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Ready",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Save",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Sample",
+        "AXValue": null,
+        "frame": {
+          "y": 340,
+          "x": 28,
+          "width": 64,
+          "height": 64
+        }
+      }
+    ],
+    "trace": [
+      "16916 document submitted"
+    ]
+  }
+}

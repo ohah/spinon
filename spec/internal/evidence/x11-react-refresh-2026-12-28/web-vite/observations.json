@@ -1,0 +1,122 @@
+{
+  "before": {
+    "alert": null,
+    "initial": true,
+    "version": 1,
+    "heading": "Studio",
+    "field": "97531",
+    "output": "97531",
+    "button": "Clear",
+    "color": "rgb(37, 76, 220)"
+  },
+  "next": {
+    "alert": null,
+    "initial": true,
+    "version": 2,
+    "heading": "Orbit",
+    "field": "97531",
+    "output": "97531",
+    "button": "Save",
+    "color": "rgb(37, 76, 220)"
+  },
+  "css": {
+    "alert": null,
+    "initial": true,
+    "version": 2,
+    "heading": "Orbit",
+    "field": "97531",
+    "output": "97531",
+    "button": "Save",
+    "color": "rgb(0, 116, 100)"
+  },
+  "click": {
+    "alert": null,
+    "initial": true,
+    "version": 2,
+    "heading": "Orbit",
+    "field": "Saved",
+    "output": "Saved",
+    "button": "Save",
+    "color": "rgb(0, 116, 100)"
+  },
+  "error": {
+    "alert": "빌드 오류 · App.jsx:1:23 · 수정 후 저장하면 다시 로드합니다.",
+    "initial": true,
+    "version": 2,
+    "heading": "Orbit",
+    "field": "Saved",
+    "output": "Saved",
+    "button": "Save",
+    "color": "rgb(0, 116, 100)"
+  },
+  "recover": {
+    "alert": null,
+    "initial": true,
+    "version": 3,
+    "heading": "Recovered",
+    "field": "Saved",
+    "output": "Saved",
+    "button": "Save",
+    "color": "rgb(0, 116, 100)"
+  },
+  "bad": {
+    "alert": null,
+    "initial": false,
+    "version": 1,
+    "heading": "Fallback",
+    "field": "",
+    "output": "Ready",
+    "button": "Save",
+    "color": "rgb(0, 116, 100)"
+  },
+  "reset-start": {
+    "alert": null,
+    "initial": true,
+    "version": 2,
+    "heading": "Recovered",
+    "field": "97531",
+    "output": "97531",
+    "button": "Save",
+    "color": "rgb(0, 116, 100)"
+  },
+  "reset": {
+    "alert": null,
+    "initial": false,
+    "version": 1,
+    "heading": "Reset",
+    "field": "",
+    "output": "Ready",
+    "button": "Save",
+    "color": "rgb(0, 116, 100)"
+  },
+  "iconA": {
+    "alert": null,
+    "initial": true,
+    "version": 1,
+    "heading": "Reset",
+    "field": "Saved",
+    "output": "Saved",
+    "button": "Save",
+    "color": "rgb(0, 116, 100)"
+  },
+  "iconB": {
+    "alert": null,
+    "initial": true,
+    "version": 2,
+    "heading": "Reset",
+    "field": "Saved",
+    "output": "Saved",
+    "button": "Save",
+    "color": "rgb(0, 116, 100)"
+  },
+  "fixed": {
+    "alert": null,
+    "initial": false,
+    "version": 1,
+    "heading": "Reset",
+    "field": "",
+    "output": "Ready",
+    "button": "Save",
+    "color": "rgb(0, 116, 100)"
+  }
+}

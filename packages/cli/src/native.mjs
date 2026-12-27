@@ -83,12 +83,24 @@ export function stylePacket(css,pid,ticket) {
   demand(typeof css === 'string' && css.isWellFormed() && Buffer.byteLength(css)<=1048576 &&
     !/<\/style|\0/i.test(css) && [pid,ticket].every(n=>Number.isInteger(n) && n>0 && n<=0xffffffff),
     'BUILD','개발 스타일의 내용과 대상 번호를 확인하세요.');
+  return updatePacket('SPC1',css,pid,ticket);
+}
+
+export function refreshPacket(script,pid,ticket) {
+  demand(typeof script === 'string' && script.length && script.isWellFormed() &&
+    !script.includes('\0') && Buffer.byteLength(script) <= 8388608 &&
+    [pid,ticket].every(n=>Number.isInteger(n) && n>0 && n<=0xffffffff),
+    'BUILD','개발 JS의 내용과 대상 번호를 확인하세요.');
+  return updatePacket('SPJ1',script,pid,ticket);
+}
+
+function updatePacket(magic,body,pid,ticket) {
   const header = Buffer.alloc(16);
-  header.write('SPC1');
+  header.write(magic);
   header.writeUInt32BE(pid,4);
   header.writeUInt32BE(ticket,8);
-  header.writeUInt32BE(Buffer.byteLength(css),12);
-  return Buffer.concat([header,Buffer.from(css)]);
+  header.writeUInt32BE(Buffer.byteLength(body),12);
+  return Buffer.concat([header,Buffer.from(body)]);
 }
 
 function command(bin,args,input) {
@@ -145,6 +157,24 @@ export function preview(device, directory, packageInfo) {
       throw error;
     }
   }
+  async function submit(kind,body,signal) {
+    if (!isDocument || !pid) return false;
+    const request = ++ticket;
+    try {
+      if (kind === 'style') write('trace.txt.css',stylePacket(body,Number(pid),request));
+      else write('trace.txt.js',refreshPacket(body,Number(pid),request));
+      const prefix = pid+' '+kind+' '+request+' ';
+      const deadline = performance.now()+3500;
+      while (!signal.aborted && performance.now() < deadline) {
+        await sleep(100);
+        const line = trace().split('\n').find(s=>s.startsWith(prefix));
+        if (line) return line === prefix+'submitted';
+      }
+    } catch (error) {
+      if (!(error instanceof Diagnostic) && !error.code) throw error;
+    }
+    return false;
+  }
   function launch() {
     seen = 0;
     if (ios) pid = sim('launch',id).split(' ').at(-1);
@@ -167,33 +197,18 @@ export function preview(device, directory, packageInfo) {
     diagnostic(issue) {
       if (isDocument && pid) write('trace.txt.issue',pid+'\n'+issueText(issue));
     },
-    async style(css,signal) {
-      if (!isDocument || !pid) return false;
-      const request = ++ticket;
-      try {
-        write('trace.txt.css',stylePacket(css,Number(pid),request));
-        const prefix = pid+' style '+request+' ';
-        const deadline = performance.now()+3500;
-        while (!signal.aborted && performance.now() < deadline) {
-          await sleep(100);
-          const line = trace().split('\n').find(s=>s.startsWith(prefix));
-          if (line) return line === prefix+'submitted';
-        }
-      } catch (error) {
-        if (!(error instanceof Diagnostic) && !error.code) throw error;
-      }
-      return false;
-    },
+    style(css,signal) { return submit('style',css,signal); },
+    update(script,signal) { return submit('refresh',script,signal); },
     restart(code, documentShell) {
       demand(Buffer.byteLength(code) <= 8388608 && !code.includes('\0'),'BUILD','지원하지 않는 번들 크기나 문자열입니다.');
       if (isDocument) write('document.bin',documentPreview(documentShell,code));
       else write('preview.js',code);
       if (ios) {
         if (pid) run('xcrun',[...simctl,'terminate',device.id,id]);
-        for (const name of ['trace.txt','trace.txt.tree','trace.txt.css','trace.txt.issue','proof']) rmSync(join(docs,name),{force:true});
+        for (const name of ['trace.txt','trace.txt.tree','trace.txt.css','trace.txt.js','trace.txt.issue','proof']) rmSync(join(docs,name),{force:true});
       } else {
         shell('am','force-stop',id);
-        inside('rm -f files/trace.txt files/trace.txt.tree files/trace.txt.css files/trace.txt.issue files/proof');
+        inside('rm -f files/trace.txt files/trace.txt.tree files/trace.txt.css files/trace.txt.js files/trace.txt.issue files/proof');
       }
       launch();
     },

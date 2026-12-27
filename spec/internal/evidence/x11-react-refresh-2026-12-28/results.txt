@@ -1,0 +1,6 @@
+ios vite accepted [2, 4, 6, 9] fallback [5, 10, 12]
+ios rspack accepted [2, 4, 6, 9] fallback [5, 10, 12]
+android vite accepted [2, 4, 6, 9] fallback [5, 10, 12]
+android rspack accepted [2, 4, 6, 9] fallback [5, 10, 12]
+web vite accepted [2, 4, 6, 9] fallback [5, 10]
+web rspack accepted [2, 4, 6, 9] fallback [5, 10]

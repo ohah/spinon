@@ -101,12 +101,18 @@ struct AppHost {
 
 #ifdef SPINON_CLI_PREVIEW
   int updateStyle() {
-    std::string css;
+    if (!mounted || failed) return 0;
+    std::string body;
     uint32_t ticket = 0;
-    if (!mounted || failed || !spinon_preview::TakeStyle(ticket, css)) return 0;
-    const bool ok = !spinon_runtime_gpu_host_replace_style(host,
-        reinterpret_cast<const uint8_t *>(css.data()), css.size(), timeout, report, sizeof(report)) && draw();
-    spinon_preview::StyleResult(ticket, ok);
+    const bool js = spinon_preview::TakeUpdate(true, ticket, body);
+    if (!js && !spinon_preview::TakeUpdate(false, ticket, body)) return 0;
+    if (js) body.insert(0, spinon_preview::kStart);
+    const bool applied = js
+        ? !spinon_runtime_gpu_host_eval(host, body.c_str(), timeout, report, sizeof(report))
+        : !spinon_runtime_gpu_host_replace_style(host, reinterpret_cast<const uint8_t *>(body.data()),
+                                                 body.size(), timeout, report, sizeof(report));
+    const bool ok = applied && draw();
+    spinon_preview::UpdateResult(js, ticket, ok);
     return ok ? 1 : -1;
   }
 #endif

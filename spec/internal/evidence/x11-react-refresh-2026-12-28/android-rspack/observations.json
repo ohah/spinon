@@ -1,0 +1,399 @@
+{
+  "before": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Studio",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Clear",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "14447 document submitted"
+    ]
+  },
+  "next": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Orbit",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "14447 document submitted",
+      "14447 refresh 1 submitted"
+    ]
+  },
+  "css": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Orbit",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "14447 document submitted",
+      "14447 refresh 1 submitted",
+      "14447 style 2 submitted"
+    ]
+  },
+  "click": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Orbit",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Saved",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Saved",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "14447 document submitted",
+      "14447 refresh 1 submitted",
+      "14447 style 2 submitted"
+    ]
+  },
+  "error": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Orbit",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Saved",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Saved",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      },
+      {
+        "text": "빌드 오류  ·  App.jsx:1:23\n수정한 파일을 저장하면 다시 시도합니다.",
+        "description": "",
+        "bounds": "[37,2104][1043,2300]"
+      }
+    ],
+    "trace": [
+      "14447 document submitted",
+      "14447 refresh 1 submitted",
+      "14447 style 2 submitted"
+    ]
+  },
+  "recover": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Recovered",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Saved",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Saved",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "14447 document submitted",
+      "14447 refresh 1 submitted",
+      "14447 style 2 submitted",
+      "14447 refresh 3 submitted"
+    ]
+  },
+  "bad": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Fallback",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Name",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Ready",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "16269 document submitted"
+    ]
+  },
+  "reset-start": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Recovered",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "16269 document submitted",
+      "16269 refresh 5 submitted"
+    ]
+  },
+  "reset": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Reset",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Name",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Ready",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "16837 document submitted"
+    ]
+  },
+  "iconA": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Reset",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Saved",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Saved",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      },
+      {
+        "text": "",
+        "description": "Sample",
+        "bounds": "[74,858][242,1026]"
+      }
+    ],
+    "trace": [
+      "17113 document submitted"
+    ]
+  },
+  "iconB": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Reset",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Saved",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Saved",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      },
+      {
+        "text": "",
+        "description": "Sample",
+        "bounds": "[74,858][242,1026]"
+      }
+    ],
+    "trace": [
+      "17113 document submitted",
+      "17113 refresh 6 submitted"
+    ]
+  },
+  "fixed": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Reset",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Name",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Ready",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      },
+      {
+        "text": "",
+        "description": "Sample",
+        "bounds": "[74,858][242,1026]"
+      }
+    ],
+    "trace": [
+      "17763 document submitted"
+    ]
+  },
+  "crash": {
+    "nodes": [
+      {
+        "text": "실행 오류  ·  App.jsx:6:9\n수정한 파일을 저장하면 다시 시도합니다.",
+        "description": "",
+        "bounds": "[37,2104][1043,2300]"
+      }
+    ]
+  },
+  "timeout": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Timeout",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Name",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Ready",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Save",
+        "bounds": "[74,669][756,816]"
+      },
+      {
+        "text": "",
+        "description": "Sample",
+        "bounds": "[74,858][242,1026]"
+      }
+    ],
+    "trace": [
+      "18236 document submitted"
+    ]
+  }
+}

@@ -125,7 +125,7 @@ function prepare(container, previous, allocate) {
 }
 
 // 앱 셸은 파서가 만든 기존 노드다. 외부 키를 상수로 가정하거나 기존 자식을 덮지 않는다.
-export function createAppRoot(host = globalThis.spinon) {
+export function createAppRoot(host = globalThis.spinon, refresh = false) {
   const read = (kind, id, index = 0, name = '') => host.__internal.readDocument(kind, id, index, name);
   function child(parent, tag) {
     const count = read(3, parent).value;
@@ -139,14 +139,14 @@ export function createAppRoot(host = globalThis.spinon) {
   if (read(7, id, 0, 'id').text !== 'app' || read(3, id).value !== 0) {
     throw new TypeError('앱에는 비어 있는 main#app 요소가 필요합니다');
   }
-  return createRoot(host, id);
+  return createRoot(host, id, refresh);
 }
 
 export function createDocumentRoot(host = globalThis.spinon) {
   return createRoot(host, 0);
 }
 
-function createRoot(host, id) {
+function createRoot(host, id, refresh = false) {
   const commit = host.__internal.claimRenderer();
   const allocate = () => host.__internal.readDocument(8, 0, 0, '').value;
   const container = { id, children: [], attrs: new Map() };
@@ -212,6 +212,7 @@ function createRoot(host, id) {
     cancelTimeout: clearTimeout,
     noTimeout: -1,
   });
+  if (refresh) renderer.injectIntoDevTools();
   const root = renderer.createContainer(container, ConcurrentRoot, null, false, null, '', fail, fail, fail, null);
   host.onEvent((id, value, height) => {
     if (error) return;
