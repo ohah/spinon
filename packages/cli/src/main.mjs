@@ -11,7 +11,7 @@ const commands = {
   graph:['project','platform','out','app-id','runtime-id','bundler'],
   'publish-local':['store','config','base','graph'], 'pull-local':['store','config','base','out'],
   analyze:['project','platform','out','bundler','renderer'],
-  dev:['project','platform','device','port','bundler'], sessions:['platform','device','project'],
+  dev:['project','platform','device','port','bundler','renderer'], sessions:['platform','device','project'],
   logs:['project','platform','device','session','limit'], inspect:['project','platform','device','session','revision'],
   profile:['project','platform','device','session'], version:[], help:[],
 };
@@ -97,8 +97,9 @@ export default function App() {
   if (command === 'build' || analyze || graph) demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
   const {directory:dir,renderer} = projectInfo(o.project);
-  if (renderer && (command === 'dev' || graph)) {
-    throw new Diagnostic('USAGE','문서 앱은 현재 build와 analyze에서 실행할 수 있습니다.');
+  if (command === 'dev') o.renderer ??= renderer;
+  if ((renderer && graph) || (command === 'dev' && o.renderer && platform !== 'web')) {
+    throw new Diagnostic('USAGE','문서 앱은 build, analyze와 웹 dev에서 사용할 수 있습니다.');
   }
   const env = diagnostics(platform, { javascriptOnly: analyze || graph });
   demand(env.ready,'TOOLCHAIN','도구 설치를 확인하세요.',env);

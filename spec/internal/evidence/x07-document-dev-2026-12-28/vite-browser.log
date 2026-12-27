@@ -1,0 +1,17 @@
+✓
+  http://127.0.0.1:58077/
+✓ Done
+✓ Done
+"[1,\"한글\",\"노트 1개\",null]"
+"[1,\"한글\",\"노트 1개\",\"빌드 오류 · App.jsx:42:20 · 수정 후 저장하면 다시 로드합니다.\"]"
+✓ Screenshot saved to vite-syntax.png
+"[2,null,null,\"실행 오류 · App.jsx:42:7 · 수정 후 저장하면 다시 로드합니다.\"]"
+✓ Screenshot saved to vite-error.png
+"[3,\"\",\"노트 3개\",null]"
+✓ Screenshot saved to vite-recovered.png
+"[3,\"\",\"노트 3개\",\"스타일 오류 · App.css · 수정 후 저장하면 다시 로드합니다.\"]"
+✓ Screenshot saved to vite-invalid-css.png
+"[4,\"\",\"노트 3개\",null]"
+✓ Screenshot saved to vite-updated.png
+"[4,\"\",\"노트 3개\",192,\"rgb(255, 239, 200)\"]"
+✓ Browser closed

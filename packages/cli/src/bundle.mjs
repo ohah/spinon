@@ -113,11 +113,16 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
     const info = e.errors?.[0] ?? e;
     const location = info.loc || e.loc;
     const message = String(info.message || e.message).replace(/\x1b\[[0-9;]*m/g,'').replaceAll(directory + '/', '/');
-    const match = message.match(/([\w./-]+\.[jt]sx?):(\d+):(\d+)/);
-    const file = nameFor(location?.file || match?.[1] || 'App.jsx',directory).split('/').at(-1);
+    const match = message.match(/\[\s+([^\n]+?\.[cm]?[jt]sx?):(\d+):(\d+)\s+\]/) ??
+      message.match(/([\w./-]+\.[cm]?[jt]sx?):(\d+):(\d+)/);
+    const source = location?.file || match?.[1] || 'App.jsx';
+    const candidates = [...boundary.syntax.keys()].filter(name => source === name || source.endsWith('/'+name));
+    const syntax = candidates.length === 1 ? boundary.syntax.get(candidates[0]) : null;
+    const file = candidates.length === 1 ? candidates[0] : nameFor(source,directory).split('/').at(-1);
+    // Vite의 loc 열은 0부터, 메시지와 원본 구문 분석기가 보고한 열은 1부터 시작한다.
     throw new Diagnostic('BUILD','소스와 import 경로를 확인하세요.', {
-      file, line:location?.line ?? (match ? Number(match[2]) : null),
-      column:location?.column ?? (match ? Number(match[3]) : null),
+      file, line:syntax?.line ?? location?.line ?? (match ? Number(match[2]) : null),
+      column:syntax?.column ?? (Number.isInteger(location?.column) ? location.column + 1 : match ? Number(match[3]) : null),
       reason:message.split('\n').find(line=>line.trim())?.slice(0,160),
     });
   }

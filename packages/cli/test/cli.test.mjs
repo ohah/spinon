@@ -116,7 +116,8 @@ test('문서 프로젝트 설정을 build와 analyze가 읽고 미지원 경로�
   call(0,'build','--project',dir,'--out',web);
   assert.equal(JSON.parse(readFileSync(join(web,'report.json'))).renderer,'document');
   assert.ok(readFileSync(join(web,'index.html'),'utf8').includes(readFileSync(join(dir,'App.css'),'utf8')));
-  call(2,'dev','--project',dir);
+  call(2,'dev','--project',dir,'--platform','android');
+  call(2,'dev','--project',dir,'--platform','ios','--renderer','document');
   call(2,'graph','--project',dir,'--platform','ios','--out',out,'--app-id','sample','--runtime-id','sample');
   const result=call(0,'analyze','--project',dir,'--out',out,'--platform','ios');
   assert.equal(result.totals.html.bytes, readFileSync(join(out,'shell.html')).length);

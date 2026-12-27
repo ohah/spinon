@@ -8,8 +8,10 @@ export function runtimeReporter(session, bundle) {
   const lines = bundle.code.split('\n');
   let count = 0;
   let failed = false;
+  let failure = null;
   return {
     get failed() { return failed; },
+    get failure() { return failure; },
     report(packet) {
       if (failed || generation !== session.generation || typeof packet !== 'string') return;
       const match = /^(debug|log|info|warn|error|exception) (\d{1,7}) (\d{1,8}) (\d{1,8})$/.exec(packet);
@@ -30,6 +32,7 @@ export function runtimeReporter(session, bundle) {
       }
       if (exception) {
         failed = true;
+        failure = {code:'RUNTIME',...details};
         session.invalidate();
         const candidates = diagnostics.filter(d=>d.file && d.file===details.file && d.line===details.line).map(d=>d.api);
         session.record('runtime-error',{...details,execution,candidates:[...new Set(candidates)],code:'RUNTIME',message:'앱에서 예외가 발생했습니다. 코드를 수정해 저장하세요.'});
@@ -63,4 +66,42 @@ export function observeRuntime(endpoint) {
   addEventListener('error',e=>{
     if (e.filename === location.origin+'/app.js') send('exception',0,e.lineno,e.colno);
   });
+}
+
+// 앱 루트와 분리해 마지막 정상 화면의 입력·상태를 보존한다.
+export function observeBuild(endpoint, generation) {
+  let alert, busy = false;
+  setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const response = await fetch(endpoint);
+      if (!response.ok) return;
+      const state = await response.json();
+      if (state.generation !== generation) return location.reload();
+      if (!state.error) {
+        alert?.remove();
+        alert = null;
+        return;
+      }
+      const {code,file,line,column} = state.error;
+      const title = code === 'RUNTIME' ? '실행 오류' : code === 'PROJECT' ? '스타일 오류' : '빌드 오류';
+      const where = file ? [file,line,column].filter(Boolean).join(':') : '';
+      const text = [title,where,'수정 후 저장하면 다시 로드합니다.'].filter(Boolean).join(' · ');
+      if (!alert) {
+        alert = document.createElement('div');
+        alert.setAttribute('role','alert');
+        alert.setAttribute('data-spinon-diagnostic','');
+        alert.style.cssText = 'position:fixed;bottom:16px;left:16px;right:16px;z-index:2147483647;' +
+          'background:#35151e;color:#fff4f4;border:1px solid #fe909d;border-radius:10px;' +
+          'padding:14px 16px;font:15px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none';
+        document.body.append(alert);
+      }
+      if (alert.textContent !== text) alert.textContent = text;
+    } catch {
+      // 서버가 잠시 응답하지 않아도 현재 앱과 마지막 진단을 유지한다.
+    } finally {
+      busy = false;
+    }
+  },350);
 }

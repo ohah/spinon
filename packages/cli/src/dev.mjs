@@ -8,12 +8,13 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Diagnostic, demand } from './common.mjs';
 import { compile } from './bundle.mjs';
 import { nativeBuild, preview } from './native.mjs';
-import { observeRuntime, runtimeReporter } from './runtime.mjs';
+import { observeBuild, observeRuntime, runtimeReporter } from './runtime.mjs';
 import { publish } from './session.mjs';
 
 async function webPreview(session, bundle, port, reporter) {
   const token = randomBytes(16).toString('hex');
   let current = bundle;
+  let fault = null;
   let origin;
   const server = httpServer((req,res) => {
     const send = (body, type='text/plain', status=200) => {
@@ -24,7 +25,7 @@ async function webPreview(session, bundle, port, reporter) {
     if (req.method === 'POST' && req.headers.origin === origin &&
         req.url === '/frame/'+token+'/'+session.generation) {
       reporter().report(req.headers['x-spinon-diagnostic']);
-      if (reporter().failed) return send('');
+      if (reporter().failed || current.report.renderer === 'document') return send('');
       const value = req.headers['x-spinon-number'];
       if (typeof value === 'string' && /^(0|[1-9]\d{0,2})$/.test(value)) {
         session.frame({node:1,role:'button',value:Number(value),source:'dom'});
@@ -32,31 +33,48 @@ async function webPreview(session, bundle, port, reporter) {
       return send('');
     }
     if (req.method !== 'GET') return send('',undefined,405);
+    if (req.url === '/status/'+token) {
+      return send(JSON.stringify({generation:session.generation,error:fault ?? reporter().failure}),'application/json');
+    }
     if (req.url === '/version') return send(String(session.generation));
     if (req.url === '/app.js') return send(current.code+'\n//# sourceMappingURL=app.js.map','text/javascript');
     if (req.url === '/app.js.map') return send(current.map,'application/json');
     // 브라우저에서 내부 경로를 새로고침할 때도 같은 앱 진입점을 사용한다.
     if (req.url !== '/' && !(req.headers['sec-fetch-mode']==='navigate' &&
         req.headers.accept?.includes('text/html'))) return send('',undefined,404);
-    const client = `<script>
-      const generation = ${session.generation};
-      (${observeRuntime.toString()})('/frame/${token}/' + generation);
+    // 문서의 입력값과 버튼 텍스트를 숫자 카운터 진단으로 보내지 않는다.
+    const observeCount = current.report.renderer === 'document' ? '' : `
       const observer = new MutationObserver(() => {
         const button = document.querySelector('#app button');
         if (button) fetch('/frame/${token}/' + generation, {method:'POST',headers:{'X-Spinon-Number':button.textContent}}).catch(()=>{});
       });
       observer.observe(document.getElementById('app'), {childList:true,subtree:true,characterData:true});
-      setInterval(async () => {
-        try { if (Number(await (await fetch('/version')).text()) !== generation) location.reload(); } catch {}
-      }, 350);
+`;
+    const client = `<script>
+      const generation = ${session.generation};
+      (${observeRuntime.toString()})('/frame/${token}/' + generation);
+      ${observeCount}
+      (${observeBuild.toString()})('/status/${token}', generation);
     </script>`;
-    send(current.html.replace('./app.js','/app.js').replace('<script src=',client+'<script src='),'text/html');
+    // CSS 주석이나 문자열 속의 같은 글자를 바꾸지 않는다.
+    const start = current.html.lastIndexOf('<script src="./app.js"></script>');
+    if (start < 0) return send('',undefined,500);
+    send(current.html.slice(0,start)+client+current.html.slice(start).replace('./app.js','/app.js'),'text/html');
   });
   server.listen(port,'127.0.0.1');
   try { await once(server,'listening'); }
   catch { throw new Diagnostic('DEVICE','웹 개발 서버 포트를 사용할 수 없습니다. --port를 변경하세요.'); }
   origin = 'http://127.0.0.1:' + server.address().port;
-  return {url:origin+'/', restart(next) { current = next; }, stop() { server.close(); server.closeAllConnections(); }};
+  return {
+    url:origin+'/',
+    restart(next) { current = next; fault = null; },
+    diagnostic(error) {
+      const {file,line,column} = error.details;
+      const safe = typeof file === 'string' && file.length <= 240 && !/[\\/:\p{Cc}]/u.test(file);
+      fault = {code:error.code,file:error.code === 'PROJECT' ? 'App.css' : safe ? file : null,line,column};
+    },
+    stop() { server.close(); server.closeAllConnections(); },
+  };
 }
 
 export async function dev(directory, device, options, emit) {
@@ -75,11 +93,13 @@ export async function dev(directory, device, options, emit) {
       optimizeDeps:{noDiscovery:true,include:[]}});
     let changed = 0;
     vite.watcher.on('all',(event,file)=>{
-      if (['change','add','unlink'].includes(event) && /^\.[cm]?[jt]sx?$/.test(extname(file))) {
+      const documentAsset = options.renderer === 'document' &&
+        (file === join(directory,'App.css') || extname(file).toLowerCase() === '.png');
+      if (['change','add','unlink'].includes(event) && (documentAsset || /^\.[cm]?[jt]sx?$/.test(extname(file)))) {
         changed = Date.now();
       }
     });
-    const build = () => compile(directory, device.platform,'development',options.bundler);
+    const build = () => compile(directory, device.platform,'development',options.bundler,false,options.renderer);
     const initial = await build();
     const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true) : null;
     if (ctrl.signal.aborted) return;
@@ -112,8 +132,10 @@ export async function dev(directory, device, options, emit) {
             last = undefined;
           }
         } catch (e) {
-          if (!(e instanceof Diagnostic) || e.code !== 'BUILD') throw e;
+          const invalidStyle = options.renderer === 'document' && e instanceof Diagnostic && e.code === 'PROJECT';
+          if (!(e instanceof Diagnostic) || (e.code !== 'BUILD' && !invalidStyle)) throw e;
           failure = true;
+          if (!mobile) app.diagnostic(e);
           session.record('build-error',{code:e.code,api:e.details.api,kind:e.details.kind,file:e.details.file,line:e.details.line,column:e.details.column});
           emit({type:'diagnostic',code:e.code,message:e.message,...e.details});
         }
