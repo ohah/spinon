@@ -1,0 +1,12 @@
+---- session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::many_clamped_paragraphs_are_painted_in_time stdout ----
+
+thread 'session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::many_clamped_paragraphs_are_painted_in_time' (212343919) panicked at crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render/flex_tests/line_clamp.rs:219:5:
+20.521350083s
+
+
+failures:
+    session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::many_clamped_paragraphs_are_painted_in_time
+
+test result: FAILED. 745 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 2339.31s
+
+test result: FAILED. 745 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 2339.31s

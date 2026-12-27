@@ -216,6 +216,7 @@ X13·X19의 [스타일과 박스 모델 비교](../plan/x19-box-model.md)는 Chr
 X19의 [선택 규칙 비교](../plan/x19-css-rules.md)는 일치한 선택자와 선언 우선순위, 최종 계산값을 CSS 교체 전후로 대조한다.
 X16·R01의 [아홉 요소 입력 비교](../plan/x16-html-flow.md)는 프로덕션 빌드의 웹 DOM, 가상 기기의 OS 입력과 표시 상태를 단계별로 검증한다.
 U08·X16의 [Android 접근성 링크 비교](../plan/u08-android-inline-link.md)는 OS가 돌려주는 텍스트 범위와 그 범위를 통한 실제 활성화를 확인한다.
+R03·C15의 [변경 원자성 대조](../plan/document-change-journal.md)는 전체 사본을 쓰는 기존 계산과 변경 전후 상태·번호·오류를 대조한다.
 C15의 [긴 문서 초기화 비교](../plan/initial-document-index.md)는 문서 변경 묶음과 문자열 한도를 지키면서 긴 문단의 20초 제한과 색인 동등성을 확인한다.
 
 ## 시나리오 카탈로그

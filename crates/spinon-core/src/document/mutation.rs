@@ -10,11 +10,7 @@ use super::{
     },
 };
 
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub(super) struct Candidate {
-    pub(super) root_children: Vec<NodeId>,
-    pub(super) nodes: BTreeMap<NodeId, HostNode>,
-}
+use super::candidate::Candidate;
 
 pub(super) fn apply_operation(
     candidate: &mut Candidate,
@@ -36,13 +32,13 @@ pub(super) fn apply_operation(
             if !valid_name(local_name) {
                 return Err(at(DocumentErrorKind::InvalidName));
             }
-            if candidate.nodes.contains_key(&id) {
+            if candidate.nodes().contains_key(&id) {
                 return Err(at(DocumentErrorKind::DuplicateNodeId(id)));
             }
             if !reserved_ids.contains(&id) {
                 return Err(at(DocumentErrorKind::UnreservedNodeId(id)));
             }
-            candidate.nodes.insert(
+            candidate.insert(
                 id,
                 HostNode {
                     id,
@@ -62,13 +58,13 @@ pub(super) fn apply_operation(
         }
         DocumentOperation::CreateText { node, data } => {
             let id = check_generation(*node, generation).map_err(at)?;
-            if candidate.nodes.contains_key(&id) {
+            if candidate.nodes().contains_key(&id) {
                 return Err(at(DocumentErrorKind::DuplicateNodeId(id)));
             }
             if !reserved_ids.contains(&id) {
                 return Err(at(DocumentErrorKind::UnreservedNodeId(id)));
             }
-            candidate.nodes.insert(
+            candidate.insert(
                 id,
                 HostNode {
                     id,
@@ -92,8 +88,7 @@ pub(super) fn apply_operation(
         DocumentOperation::SetTextData { node, data } => {
             let id = check_generation(*node, generation).map_err(at)?;
             let target = candidate
-                .nodes
-                .get_mut(&id)
+                .node_mut(&id)
                 .ok_or_else(|| at(DocumentErrorKind::UnknownNode(id)))?;
             check_owner(target, owner).map_err(at)?;
             match &mut target.kind {
@@ -109,8 +104,7 @@ pub(super) fn apply_operation(
         DocumentOperation::SetAttribute { node, name, value } => {
             let id = check_generation(*node, generation).map_err(at)?;
             let target = candidate
-                .nodes
-                .get_mut(&id)
+                .node_mut(&id)
                 .ok_or_else(|| at(DocumentErrorKind::UnknownNode(id)))?;
             check_owner(target, owner).map_err(at)?;
             match &mut target.kind {
@@ -126,8 +120,7 @@ pub(super) fn apply_operation(
         DocumentOperation::RemoveAttribute { node, name } => {
             let id = check_generation(*node, generation).map_err(at)?;
             let target = candidate
-                .nodes
-                .get_mut(&id)
+                .node_mut(&id)
                 .ok_or_else(|| at(DocumentErrorKind::UnknownNode(id)))?;
             check_owner(target, owner).map_err(at)?;
             match &mut target.kind {
@@ -145,8 +138,7 @@ pub(super) fn apply_operation(
         } => {
             let id = check_generation(*node, generation).map_err(at)?;
             let target = candidate
-                .nodes
-                .get_mut(&id)
+                .node_mut(&id)
                 .ok_or_else(|| at(DocumentErrorKind::UnknownNode(id)))?;
             check_owner(target, owner).map_err(at)?;
             match &mut target.kind {
@@ -175,7 +167,7 @@ fn insert_before(
     let node_id = check_generation(node, generation)?;
     let parent = parent_ref(parent, generation)?;
     let child = candidate
-        .nodes
+        .nodes()
         .get(&node_id)
         .ok_or(DocumentErrorKind::UnknownNode(node_id))?;
     check_owner(child, owner)?;
@@ -184,7 +176,7 @@ fn insert_before(
         ParentRef::Root => {}
         ParentRef::Node(parent_id) => {
             let parent_node = candidate
-                .nodes
+                .nodes()
                 .get(&parent_id)
                 .ok_or(DocumentErrorKind::UnknownNode(parent_id))?;
             check_owner(parent_node, owner)?;
@@ -205,7 +197,7 @@ fn insert_before(
         .transpose()?;
     if let Some(reference_id) = before_id {
         let reference = candidate
-            .nodes
+            .nodes()
             .get(&reference_id)
             .ok_or(DocumentErrorKind::UnknownNode(reference_id))?;
         if reference.parent != Some(parent) {
@@ -214,7 +206,7 @@ fn insert_before(
         check_owner(reference, owner)?;
     }
 
-    let old_parent = candidate.nodes[&node_id].parent;
+    let old_parent = candidate.nodes()[&node_id].parent;
     if old_parent == Some(parent) && before_id == Some(node_id) {
         return Ok(());
     }
@@ -261,11 +253,7 @@ fn insert_before(
         .transpose()?
         .unwrap_or(new_children.len());
     new_children.insert(target_index, node_id);
-    candidate
-        .nodes
-        .get_mut(&node_id)
-        .expect("validated node")
-        .parent = Some(parent);
+    candidate.node_mut(&node_id).expect("validated node").parent = Some(parent);
 
     Ok(())
 }
@@ -280,7 +268,7 @@ fn remove_child(
     let parent = parent_ref(parent, generation)?;
     let node_id = check_generation(node, generation)?;
     let target = candidate
-        .nodes
+        .nodes()
         .get(&node_id)
         .ok_or(DocumentErrorKind::UnknownNode(node_id))?;
     check_owner(target, owner)?;
@@ -289,7 +277,7 @@ fn remove_child(
     }
     if let ParentRef::Node(parent_id) = parent {
         let parent_node = candidate
-            .nodes
+            .nodes()
             .get(&parent_id)
             .ok_or(DocumentErrorKind::UnknownNode(parent_id))?;
         check_owner(parent_node, owner)?;
@@ -303,11 +291,7 @@ fn remove_child(
         .position(|id| *id == node_id)
         .ok_or(DocumentErrorKind::NotFound(node_id))?;
     children.remove(position);
-    candidate
-        .nodes
-        .get_mut(&node_id)
-        .expect("validated node")
-        .parent = None;
+    candidate.node_mut(&node_id).expect("validated node").parent = None;
     Ok(())
 }
 
@@ -346,12 +330,12 @@ fn check_owner(node: &HostNode, expected: OwnerId) -> Result<(), DocumentErrorKi
     }
 }
 
-fn children(candidate: &Candidate, parent: ParentRef) -> &[NodeId] {
+fn children<'a>(candidate: &'a Candidate<'_>, parent: ParentRef) -> &'a [NodeId] {
     match parent {
-        ParentRef::Root => &candidate.root_children,
+        ParentRef::Root => candidate.roots(),
         ParentRef::Node(parent) => {
             &candidate
-                .nodes
+                .nodes()
                 .get(&parent)
                 .expect("parent validated")
                 .children
@@ -359,13 +343,12 @@ fn children(candidate: &Candidate, parent: ParentRef) -> &[NodeId] {
     }
 }
 
-fn children_mut(candidate: &mut Candidate, parent: ParentRef) -> &mut Vec<NodeId> {
+fn children_mut<'a>(candidate: &'a mut Candidate<'_>, parent: ParentRef) -> &'a mut Vec<NodeId> {
     match parent {
-        ParentRef::Root => &mut candidate.root_children,
+        ParentRef::Root => candidate.roots_mut(),
         ParentRef::Node(parent) => {
             &mut candidate
-                .nodes
-                .get_mut(&parent)
+                .node_mut(&parent)
                 .expect("parent validated")
                 .children
         }
@@ -373,8 +356,19 @@ fn children_mut(candidate: &mut Candidate, parent: ParentRef) -> &mut Vec<NodeId
 }
 
 pub(super) fn is_connected(nodes: &BTreeMap<NodeId, HostNode>, id: NodeId) -> bool {
+    connected_path(nodes, id, |_| true)
+}
+
+pub(super) fn connected_path(
+    nodes: &BTreeMap<NodeId, HostNode>,
+    id: NodeId,
+    mut visit: impl FnMut(NodeId) -> bool,
+) -> bool {
     let mut current = id;
     loop {
+        if !visit(current) {
+            return false;
+        }
         match nodes.get(&current).and_then(|node| node.parent) {
             Some(ParentRef::Root) => return true,
             Some(ParentRef::Node(parent)) => current = parent,
@@ -383,35 +377,9 @@ pub(super) fn is_connected(nodes: &BTreeMap<NodeId, HostNode>, id: NodeId) -> bo
     }
 }
 
-pub(super) fn same_render_projection(
-    first_roots: &[NodeId],
-    first_nodes: &BTreeMap<NodeId, HostNode>,
-    second_roots: &[NodeId],
-    second_nodes: &BTreeMap<NodeId, HostNode>,
-) -> bool {
-    if first_roots != second_roots {
-        return false;
-    }
-
-    let mut pending = first_roots.iter().rev().copied().collect::<Vec<_>>();
-    while let Some(id) = pending.pop() {
-        let Some(first) = first_nodes.get(&id) else {
-            return false;
-        };
-        let Some(second) = second_nodes.get(&id) else {
-            return false;
-        };
-        if first != second {
-            return false;
-        }
-        pending.extend(first.children.iter().rev().copied());
-    }
-    true
-}
-
 fn is_ancestor(candidate: &Candidate, possible_ancestor: NodeId, mut node: NodeId) -> bool {
     while let Some(ParentRef::Node(parent)) =
-        candidate.nodes.get(&node).and_then(|value| value.parent)
+        candidate.nodes().get(&node).and_then(|value| value.parent)
     {
         if parent == possible_ancestor {
             return true;

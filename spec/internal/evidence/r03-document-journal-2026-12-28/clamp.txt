@@ -1,0 +1,10 @@
+running 7 tests
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::an_opened_story_pushes_the_rest_down ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::clamped_lines_are_painted_like_chrome ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::clamped_lines_are_painted_like_chrome_on_a_phone_screen ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::clamped_lines_receive_input_like_chrome ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::many_clamped_paragraphs_are_painted_in_time ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::only_the_winning_box_counts_its_lines ... ok
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::unsupported_boxes_are_reported ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 743 filtered out; finished in 101.29s

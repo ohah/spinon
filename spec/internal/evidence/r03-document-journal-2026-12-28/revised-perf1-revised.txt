@@ -1,0 +1,4 @@
+running 1 test
+test session::ua_cascade::runtime_layout::root_html_default_render::flex_tests::line_clamp::many_clamped_paragraphs_are_painted_in_time ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 749 filtered out; finished in 4.33s

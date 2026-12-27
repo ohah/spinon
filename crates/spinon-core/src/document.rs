@@ -1,9 +1,12 @@
+mod candidate;
 mod collection;
 mod generated;
 mod mutation;
 mod snapshot;
 mod types;
 
+#[cfg(test)]
+mod candidate_tests;
 #[cfg(test)]
 mod collection_tests;
 
@@ -27,7 +30,8 @@ pub use types::{
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::NodeId;
-use mutation::{Candidate, apply_operation, same_render_projection};
+use candidate::Candidate;
+use mutation::apply_operation;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum ParentRef {
@@ -104,7 +108,7 @@ impl HostDocument {
         Ok(self.reserved_ids.remove(&handle.id))
     }
 
-    /// 전체 변경 묶음을 임시 상태에서 검증한 뒤 한 번에 공개합니다.
+    /// 전체 변경 묶음을 검증한 뒤 한 번에 공개합니다. 실패하면 최초 상태로 복원합니다.
     pub fn commit(&mut self, batch: DocumentChangeBatch) -> Result<DocumentReceipt, DocumentError> {
         if batch.base_revision != self.document_revision {
             return Err(DocumentError::batch(DocumentErrorKind::StaleRevision {
@@ -117,10 +121,7 @@ impl HostDocument {
             return Ok(self.receipt(false));
         }
 
-        let mut candidate = Candidate {
-            root_children: self.root_children.clone(),
-            nodes: self.nodes.clone(),
-        };
+        let mut candidate = Candidate::new(&mut self.root_children, &mut self.nodes);
         let mut created = Vec::new();
 
         for (index, operation) in batch.operations.iter().enumerate() {
@@ -135,17 +136,11 @@ impl HostDocument {
             )?;
         }
 
-        let changed =
-            self.root_children != candidate.root_children || self.nodes != candidate.nodes;
+        let (changed, render_changed) = candidate.changes();
         if !changed {
+            candidate.accept();
             return Ok(self.receipt(false));
         }
-        let render_changed = !same_render_projection(
-            &self.root_children,
-            &self.nodes,
-            &candidate.root_children,
-            &candidate.nodes,
-        );
 
         let next_document_revision = self
             .document_revision
@@ -165,8 +160,7 @@ impl HostDocument {
 
         let previous_document_revision = self.document_revision;
         let previous_render_tree_revision = self.render_tree_revision;
-        self.root_children = candidate.root_children;
-        self.nodes = candidate.nodes;
+        candidate.accept();
         self.document_revision = next_document_revision;
         self.render_tree_revision = next_render_tree_revision;
         for id in created {
