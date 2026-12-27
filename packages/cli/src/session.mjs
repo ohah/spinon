@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { mkdirSync, readdirSync, renameSync, rmSync, readFileSync, writeFileSync, lstatSync } from 'node:fs';
@@ -13,10 +13,14 @@ function storage(create=false) {
   return path;
 }
 
-export function publish(target, id, emit) {
+function projectKey(path) {
+  return createHash('sha256').update(path).digest('hex');
+}
+
+export function publish(target, id, emit, directory=process.cwd()) {
   const session = randomBytes(12).toString('hex');
   const path = join(storage(true),session+'.json');
-  const state = {session, owner:process.pid, ...target, app:id, revision:0, generation:0, events:[], builds:[], tree:null};
+  const state = {session, project:projectKey(directory), owner:process.pid, ...target, app:id, revision:0, generation:0, events:[], builds:[], tree:null};
   const record = (type, data={}) => {
     const event = {time:new Date().toISOString(),type,revision:state.revision,...data};
     state.events = [...state.events.slice(-99),event];
@@ -67,7 +71,8 @@ function live() {
 }
 
 export function query(command, options={}) {
-  const sessions = live().filter(s => (!options.platform || options.platform === s.platform) &&
+  const key = options.project ? projectKey(options.project) : null;
+  const sessions = live().filter(s => (!key || key === s.project) && (!options.platform || options.platform === s.platform) &&
     (!options.device || options.device === s.id) && (!options.session || options.session === s.session));
   const summary = ({session,platform,id,app,revision,generation}) => ({session,platform,id,app,revision,generation});
   if (command === 'sessions') return {sessions:sessions.map(summary)};

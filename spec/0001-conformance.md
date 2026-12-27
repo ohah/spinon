@@ -59,6 +59,8 @@ S08은 [카운터 실행 자료 재검사](../plan/s08-counter-replay.md)에서 
 
 S13·S12는 [새 프로젝트 실행 계획](../plan/s13-developer-cli.md)에서 생성·빌드·실행·변경 복구를 세 대상에서 비교한다.
 
+X15는 [로컬 MCP 비교](../plan/x15-local-mcp.md)에서 동일한 프로젝트와 기기 세션에 대한 CLI·MCP 결과 및 접근 범위를 검사한다.
+
 S05.2는 [React 버튼 비교 계획](../plan/s05-react-button-host.md)에 따라 같은 문서를 읽는 DOM과 렌더러의 변경 권한, 커밋 원자성, 핸들러 교체와 해제를 확인한다.
 
 S04.10과 S05.2의 [버튼 입력 비교](../plan/s04-confirmed-button-input.md)는 확인된 프레임 선택과 후속 문서 연결 검사를 분리한다.

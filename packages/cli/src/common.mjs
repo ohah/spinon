@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync, existsSync, statSync, realpathSync } from 'node:fs';
+import { readFileSync, existsSync, lstatSync, realpathSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -40,9 +40,12 @@ export function run(bin, args, options = {}) {
 export function project(path) {
   const directory = resolve(path ?? '.');
   try {
-    const config = JSON.parse(readFileSync(join(directory, 'spinon.json'),'utf8'));
+    const path = join(directory, 'spinon.json');
+    const stat = lstatSync(path);
+    if (!stat.isFile() || stat.size > 65536) throw new Error();
+    const config = JSON.parse(readFileSync(path,'utf8'));
     const file = join(directory, 'App.jsx');
-    if (config?.schemaVersion === 1 && config.entry === 'App.jsx' && statSync(file).isFile() &&
+    if (config?.schemaVersion === 1 && config.entry === 'App.jsx' && lstatSync(file).isFile() &&
         realpathSync(file) === join(realpathSync(directory), 'App.jsx')) return realpathSync(directory);
   } catch {}
   throw new Diagnostic('PROJECT', 'spinon.json 버전 1과 App.jsx가 있는 프로젝트를 지정하세요.');

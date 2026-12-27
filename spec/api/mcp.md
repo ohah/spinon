@@ -1,0 +1,35 @@
+# 스피논 로컬 개발 MCP
+
+**제안 0.1.0-draft** · 첫 공식 지원 버전 미정 · 저장소 전용
+
+[개발 CLI](cli.md)와 같은 Node 24 환경에서 공식 TypeScript SDK 1.29.0, Zod 4.4.3과 stdio를 쓴다. 검증한 프로토콜 버전은 2025-11-25다. SDK가 협상하는 다른 버전의 호환성은 미검증이다. 서버 이름은 spinon, 버전은 0.1.0이다. 첫 계약으로 이전 절차는 없다.
+
+## 연결
+
+저장소에서 `bun install --frozen-lockfile` 후 `bun run spinon create my-counter`, `bun run spinon dev --project my-counter --platform web`로 개발 세션을 연다. MCP 클라이언트에서 같은 계정으로 다음 프로세스를 시작한다. 상대 경로의 기준은 저장소 루트다.
+
+```json
+{"command":"node","args":["packages/cli/src/mcp.mjs","my-counter"]}
+```
+
+서버에는 프로젝트 디렉터리 한 개를 지정한다. CLI와 TMPDIR, PATH, SDK·V8 경로, 별도 시뮬레이터 집합을 쓰면 SPINON_SIM_DEVICE_SET도 맞춘다. 표준 출력을 프로토콜에만 쓴다. 시작 인자 오류는 2, 프로젝트 오류는 3으로 종료한다. 표준 입력을 닫으면 종료한다. TCP·HTTP 리스너, 앱 설치·실행, 임의 셸·JS 실행, 소스 파일 읽기 도구는 없다.
+
+## 리소스와 도구
+
+`spinon://local/` 아래에서 다음 네 JSON 리소스를 읽는다.
+
+| 경로 | 내용 |
+| --- | --- |
+| project | 설정 버전 1, App.jsx, 플랫폼 목록, numeric-button 호스트 |
+| devices | 웹 local, Android 에뮬레이터, iOS 시뮬레이터 ID·상태 |
+| sessions | 해당 프로젝트의 활성 세션과 세대·화면 순번 |
+| builds | 활성 세션별 최근 20회 Vite 처리 시간·JS 크기·해시 |
+
+- `list_sessions`, `list_devices`, `get_diagnostics`는 선택 인자 platform으로 web, android, ios를 받는다. 기기와 설치 상태는 로컬 컴퓨터 기준이다.
+- `inspect_tree`, `inspect_node`, `get_logs`, `get_profile`은 session이 필수다. platform·device를 추가하면 모두 일치해야 한다. 트리와 노드 조회에는 revision도 필요하다. node와 revision은 양의 정수 문자열, session은 소문자 16진 24자리다.
+- 예를 들어 `list_sessions`의 세션과 화면 순번을 `inspect_node`에 `{"session":"1234567890abcdef12345678","revision":"2","node":"1"}` 형태로 전달한다. 리로드 뒤 같은 노드 번호도 새 revision으로 조회한다. `get_logs`의 limit은 1~100의 정수로 기본 30이다. 성능 자료는 JS 빌드에 한정한다.
+- 도구의 structuredContent와 text의 JSON은 [CLI 결과](cli.md#기계-판독-계약)와 같다. 리소스는 contents의 text를 읽는다. 실행 실패는 ok가 false이며 도구에는 isError도 붙는다. 다른 프로젝트, 지난 화면, 종료된 세션, 없는 노드에는 STALE을 반환한다. 형식 오류·추가 인자는 SDK의 도구 오류로, 미등록 리소스는 프로토콜 오류로 거부한다.
+
+같은 사용자 계정의 프로세스와 로컬 임시 디렉터리를 신뢰한다. 정규화한 프로젝트 경로의 해시로 세션을 선택하며 프로젝트 경로와 앱 소스, 원본 콘솔, 캡처 파일은 전송하지 않는다. 개발 프로세스가 게시한 세션만 읽는다. 웹은 DOM 버튼, 모바일은 OS 캡처 확인을 통과한 숫자 버튼이 범위다. 실기기·상태 유지 HMR·일반 UI 트리·GPU 성능과 공개 원격 접근은 미지원이다.
+
+[구현과 실행 근거](../internal/evidence/x15-local-mcp-2026-12-28/README.md)

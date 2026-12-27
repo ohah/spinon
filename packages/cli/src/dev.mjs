@@ -77,7 +77,7 @@ export async function dev(directory, device, options, emit) {
     const initial = await build();
     const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true) : null;
     if (ctrl.signal.aborted) return;
-    session = publish(device,pkg?.id || 'web',emit);
+    session = publish(device,pkg?.id || 'web',emit,directory);
     session.build(initial.report);
     if (mobile) {
       app = preview(device,work,pkg);

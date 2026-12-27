@@ -8,9 +8,9 @@ import { query } from './session.mjs';
 const args = process.argv.slice(2);
 const commands = {
   create:[], doctor:['platform'], devices:['platform'], build:['project','platform','out'],
-  dev:['project','platform','device','port'], sessions:['platform','device'],
-  logs:['platform','device','session','limit'], inspect:['platform','device','session','revision'],
-  profile:['platform','device','session'], version:[], help:[],
+  dev:['project','platform','device','port'], sessions:['platform','device','project'],
+  logs:['project','platform','device','session','limit'], inspect:['project','platform','device','session','revision'],
+  profile:['project','platform','device','session'], version:[], help:[],
 };
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
@@ -66,7 +66,10 @@ export default function App() {
     demand(results.every(x=>x.ready),'TOOLCHAIN','누락된 도구를 확인하세요.',{results});
     return emit({results});
   }
-  if (['sessions','inspect','profile','logs'].includes(command)) return emit(query(command,o));
+  if (['sessions','inspect','profile','logs'].includes(command)) {
+    if (o.project) o.project = project(o.project);
+    return emit(query(command,o));
+  }
 
   if (command === 'build') demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
