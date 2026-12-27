@@ -55,6 +55,8 @@ S07과 U08은 [카운터 접근성 비교](../plan/s07-counter-accessibility.md)
 
 S06은 [카운터 개발 빌드](../plan/s06-counter-build.md)에서 두 빌드 모드의 단일 스크립트와 브라우저 DOM·모바일 문서·화면을 대조한다.
 
+S08은 [카운터 실행 자료 재검사](../plan/s08-counter-replay.md)에서 저장한 OS 화면·입력 순서와 다시 생성한 웹·모바일 스크립트를 대조한다.
+
 S05.2는 [React 버튼 비교 계획](../plan/s05-react-button-host.md)에 따라 같은 문서를 읽는 DOM과 렌더러의 변경 권한, 커밋 원자성, 핸들러 교체와 해제를 확인한다.
 
 S04.10과 S05.2의 [버튼 입력 비교](../plan/s04-confirmed-button-input.md)는 확인된 프레임 선택과 후속 문서 연결 검사를 분리한다.

@@ -1,0 +1,7 @@
+development mobile.sha256=910c57696323876baf79bafca0c1ded8334367e42c5f3e788c55c1f439757e5d web.sha256=29b92fbde1cde90b8ad58a9dcb4c85f8a70712c894f16b0943c6a59eec5e7aed
+dev-android 화면 7장과 입력·접근성 순서 일치
+dev-ios 화면 7장과 입력·접근성 순서 일치
+production mobile.sha256=f0bc7b03d2ac86f5cb6efc9b1f162e2c7e2c4bd98f2d3253170b31cc044069f6 web.sha256=c2816bf6a9c28373a1f01a8c0cf865faa156467a3a9e408890cff4b612e57d03
+prod-android 화면 7장과 입력·접근성 순서 일치
+prod-ios 화면 7장과 입력·접근성 순서 일치
+카운터 실행 자료 비교와 부정 대조 통과

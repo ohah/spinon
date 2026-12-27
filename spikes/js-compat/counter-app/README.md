@@ -37,3 +37,5 @@ node "$app/bundle.mjs" "$OUT/web-preview" development
 node "$app/web.mjs" "$OUT/web-preview"
 (cd spikes/js-compat && node --test)
 ```
+
+macOS에서 저장된 [두 모드의 실행 자료](../../../spec/internal/evidence/s06-counter-build-2026-12-27/README.md)를 다시 확인하려면 저장소 루트에서 `python3 -I -S spikes/js-compat/counter-app/replay.py`를 실행한다. 이 명령은 원본 자료를 바꾸지 않고 로컬의 임시 경로에서 JS와 화면 검사기를 재빌드한다. 가상 기기·V8 라이브러리·브라우저를 실행하지 않는다.
