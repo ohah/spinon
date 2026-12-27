@@ -74,6 +74,19 @@ inline void StyleResult(uint32_t ticket, bool ok) {
   }
 }
 
+inline std::string ReadIssue() {
+  std::unique_ptr<FILE, decltype(&std::fclose)> file(
+      std::fopen((TracePath() + ".issue").c_str(), "rb"), &std::fclose);
+  if (!file) return {};
+  char bytes[513];
+  const auto n = std::fread(bytes, 1, sizeof(bytes), file.get());
+  if (!n || n >= sizeof(bytes) || std::ferror(file.get())) return {};
+  const std::string data(bytes, n);
+  const auto prefix = std::to_string(getpid()) + "\n";
+  if (data.compare(0, prefix.size(), prefix) != 0 || data.find('\0') != std::string::npos) return {};
+  return data.substr(prefix.size());
+}
+
 inline void DocumentStatus(bool ok) {
   if (!ok) DocumentTree(nullptr, 0);
   if (FILE *file = std::fopen(TracePath().c_str(), "a")) {

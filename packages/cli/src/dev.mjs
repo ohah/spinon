@@ -162,6 +162,7 @@ export async function dev(directory, device, options, emit) {
             if (ctrl.signal.aborted) break;
             if (!mobile) app.restart(next,preserve);
             else if (!preserve) app.restart(next.code,next.shell);
+            if (mobile && preserve && failure) app.diagnostic(null);
             active = next;
             session.build(next.report);
             if (styleOnly) session.record(!mobile ? 'style-available' : preserve ? 'style-update' : 'style-fallback');
@@ -175,14 +176,17 @@ export async function dev(directory, device, options, emit) {
           const invalidStyle = options.renderer === 'document' && e instanceof Diagnostic && e.code === 'PROJECT';
           if (!(e instanceof Diagnostic) || (e.code !== 'BUILD' && !invalidStyle)) throw e;
           failure = true;
-          if (!mobile) app.diagnostic(e);
+          app.diagnostic(e);
           session.record('build-error',{code:e.code,api:e.details.api,kind:e.details.kind,file:e.details.file,line:e.details.line,column:e.details.column});
           emit({type:'diagnostic',code:e.code,message:e.message,...e.details});
         }
       }
       if (mobile && !runtime.failed) {
         const frame = await app.refresh(last,ctrl.signal,session.invalidate,runtime);
-        if (runtime.failed) continue;
+        if (runtime.failed) {
+          app.diagnostic(runtime.failure);
+          continue;
+        }
         if (frame?.source === 'gpu-submit') {
           const first = last?.pid !== frame.pid;
           last = frame;

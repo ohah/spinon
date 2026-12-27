@@ -78,7 +78,7 @@ node packages/cli/src/main.mjs dev --project packages/cli/examples/form --platfo
 ```
 
 - 0.1.0-draft의 개발 경로다. 실행 중인 Android AVD 또는 iOS Simulator 한 대를 선택한다. 여러 대라면 `--device`를 지정한다. spinon.json의 renderer 설정 또는 `--renderer document`를 사용한다. 세션 종료 시 개발 앱을 제거한다.
-- JSX·App.css와 프로젝트 내 PNG 변경을 감지한다. 스타일만 변경하면 현재 문서에 반영한다. JS·소스맵이 달라지면 JS와 셸을 같이 교체하고 앱을 다시 시작하므로 입력과 React 상태가 초기화된다. 빌드 실패 시 현재 앱을 유지한다. 실행 예외는 해당 세대의 이벤트로 보고하고 수정 후 복구한다.
+- JSX·App.css와 프로젝트 내 PNG 변경을 감지한다. 스타일만 변경하면 현재 문서에 반영한다. JS·소스맵이 달라지면 JS와 셸을 같이 교체하고 앱을 다시 시작하므로 입력과 React 상태가 초기화된다. 빌드 실패 시 현재 앱을 유지한다. [개발 오류 화면](../internal/0115-mobile-errors.md)에 오류 종류와 확인된 원본 파일 위치를 표시한다. 실행 예외는 해당 세대의 이벤트로 보고하고 수정 후 복구한다.
 - `submitted`의 source가 gpu-submit이면 첫 장면 제출이 확인된 것이다. [문서 트리](#문서-트리-조회)는 별도 조사 파일이 검증돼야 조회할 수 있다. [프로세스와 오류 처리](../internal/0111-mobile-document-preview.md) · [화면과 로그](../internal/evidence/x11-mobile-document-2026-12-28/README.md)
 
 ## 문서 앱의 스타일 교체

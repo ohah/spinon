@@ -11,6 +11,8 @@ import android.os.SystemClock;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.TextView;
+import android.view.Gravity;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.InputType;
@@ -41,6 +43,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native boolean drag(long ptr, float x, float y, int dx, int dy, boolean start);
 
     private static native boolean preview();
+    private static native byte[] readIssue();
+    private TextView notice;
     private static native int updateStyle(long ptr);
     private static native int coast(long ptr, double velocity, double from, double to);
     private VelocityTracker velocity;
@@ -282,6 +286,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             frame.removeView(entry.getValue());
             return true;
         });
+        if (notice != null) notice.bringToFront();
     }
 
     @Override public void surfaceCreated(SurfaceHolder holder) {}
@@ -310,16 +315,43 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         if (interrupted) Thread.currentThread().interrupt();
     }
 
+    private void showIssue(byte[] bytes) {
+        if (isFinishing() || isDestroyed()) return;
+        if (bytes == null) {
+            if (notice != null) frame.removeView(notice);
+            notice = null;
+            return;
+        }
+        String message = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+        if (notice == null) {
+            notice = new TextView(this);
+            notice.setTextColor(0xfffff4f4);
+            notice.setBackgroundColor(0xff471a24);
+            notice.setTextSize(16);
+            notice.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE);
+            int gap = Math.round(14 * getResources().getDisplayMetrics().density);
+            notice.setPadding(gap, gap, gap, gap);
+            FrameLayout.LayoutParams bounds = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+            bounds.setMargins(gap, gap, gap, gap);
+            frame.addView(notice,bounds);
+        }
+        if (!TextUtils.equals(message, notice.getText())) notice.setText(message);
+    }
+
     // 개발 앱에서만 렌더 큐가 대기 중인 갱신을 확인한다. 일반 입력과 같은 큐 순서를 지킨다.
     private final Runnable checkStyle = new Runnable() {
         @Override public void run() {
-            if (ready && !tracking && !coasting && holder.getSurface().isValid()) {
-                long token = epoch;
-                render.post(() -> {
+            long token = epoch;
+            boolean canUpdate = ready && !tracking && !coasting && holder.getSurface().isValid();
+            render.post(() -> {
+                byte[] issue = readIssue();
+                runOnUiThread(() -> showIssue(issue));
+                if (canUpdate) {
                     int state = updateStyle(host);
                     if (state != 0) complete(token, state > 0);
-                });
-            }
+                }
+            });
             frame.postDelayed(this, 250);
         }
     };

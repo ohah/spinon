@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { once } from 'node:events';
-import { documentPreview, stylePacket } from '../src/native.mjs';
+import { documentPreview, stylePacket, issueText } from '../src/native.mjs';
 import { root, host } from '../src/common.mjs';
 
 test('모바일 개발 문서에는 유효한 셸과 JS가 모두 필요하다', () => {
@@ -41,6 +41,19 @@ test('실제 개발 헤더는 UTF-8 길이와 전체 파일 경계를 검사한�
     assert.equal((await exit)[0],css===null ? 1 : 0);
     if (css!==null) assert.equal(received,'37\n'+css);
   }
+  for (const sample of ['스타일 오류\nApp.css', '표시하지 않음\0','x'.repeat(513),null]) {
+    const reader = spawn(bin,[dir,'issue']);
+    const exit = once(reader,'exit');
+    const [line] = await once(reader.stdout,'data');
+    const pid = Number(line.toString().trim());
+    writeFileSync(join(dir,'trace.txt.issue'),String(sample ? pid : pid+1)+'\n'+(sample ?? 'stale'));
+    let result = '';
+    reader.stdout.setEncoding('utf8');
+    reader.stdout.on('data',v=>result+=v);
+    reader.stdin.end('1');
+    assert.equal((await exit)[0],0);
+    assert.equal(result,sample?.startsWith('스타일') ? sample : '');
+  }
   const packet = documentPreview('<main>한글</main>',"open('🙂')");
   const read = () => spawnSync(bin,[dir],{encoding:'utf8'});
   assert.equal(read().stdout,'shell\nscript');
@@ -53,6 +66,18 @@ test('실제 개발 헤더는 UTF-8 길이와 전체 파일 경계를 검사한�
     writeFileSync(file,bad);
     assert.equal(read().status,1);
   }
+});
+
+test('모바일 오류 화면에는 종류와 검증한 원본 파일 위치만 표시한다',()=>{
+  assert.equal(issueText(null),'');
+  const error = {code:'RUNTIME',message:'PRIVATE',file:'src/검색.tsx',line:4,column:9};
+  assert.equal(issueText(error).split('\n')[0],'실행 오류  ·  검색.tsx:4:9');
+  assert.equal(issueText({code:'PROJECT',details:{file:'unknown'}}).split('\n')[0],'스타일 오류  ·  App.css');
+  for (const file of ['/tmp/private/App.jsx','../App.jsx','dir/../App.jsx','a\nb.jsx','x\u202e.jsx','C:\\hidden.jsx','x'.repeat(301)+'.jsx']) {
+    assert.equal(issueText({...error,file}).split('\n')[0],'실행 오류');
+  }
+  assert.equal(issueText({code:'BUILD',details:{file:'App.jsx',line:0,column:7}}).split('\n')[0],'빌드 오류  ·  App.jsx');
+  assert.doesNotMatch(issueText(error),/PRIVATE|src/);
 });
 
 test('개발 스타일은 대상 프로세스와 교체 번호 및 문자열 경계를 검증한다',()=>{

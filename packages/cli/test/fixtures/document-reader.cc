@@ -6,6 +6,10 @@ int main(int argc, char **argv) {
     std::printf("%d\n", getpid());
     std::fflush(stdout);
     if (std::getchar() != '1') return 2;
+    if (std::string(argv[2]) == "issue") {
+      std::printf("%s", spinon_preview::ReadIssue().c_str());
+      return 0;
+    }
     uint32_t ticket = 0;
     std::string css;
     if (!spinon_preview::TakeStyle(ticket, css)) return 1;

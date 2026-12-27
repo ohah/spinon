@@ -235,6 +235,7 @@ Runtime GPU 픽스처 모듈·제품 빌드 경계: [작업 계획](../../plan/r
 | [0105 · 번들러 그래프](0105-bundler-graph.md) | 빌드 객체와 모바일 로컬 읽기 | X01·C02 [네 조합](evidence/x01-bundler-graph-2026-12-28/README.md) |
 | [0106 · 로컬 모듈 실행](0106-v8-modules.md) | Rust 세션과 V8의 모듈 연결·평가 | J13·X01 [웹과 모바일 실행](evidence/j13-v8-modules-2026-12-28/README.md) |
 | [0107 · 오프라인 복구](0107-offline-recovery.md) | 서명 검증과 시작 실패 시 복구·장애 보고 | D02·D04 [네 조합](evidence/d04-offline-recovery-2026-12-28/README.md) |
+| [0115 · 모바일 개발 오류 화면](0115-mobile-errors.md) | 오류 종류, 원본 위치, 입력 유지와 복구 | X07 [두 플랫폼 화면과 트리](evidence/x07-mobile-errors-2026-12-28/README.md) |
 | [0114 · 문서 앱 스타일 교체](0114-style-reload.md) | 입력과 스크롤 유지, 교체 실패 시 전체 리로드 | X07 [웹·Android·iOS](evidence/x07-style-reload-2026-12-28/README.md) |
 | [0113 · 개발 문서 트리 조사](0113-document-inspect.md) | CLI와 MCP의 장면·노드 조회 및 오류 | X13 [세 플랫폼 실행](evidence/x13-document-tree-2026-12-28/README.md) |
 | [0112 · 높이가 다른 긴 문서 목록](0112-document-list.md) | 행 범위와 재사용, 관성 이동과 중단 | U07·U08 [세 플랫폼 대조](evidence/u07-document-list-2026-12-28/README.md) |

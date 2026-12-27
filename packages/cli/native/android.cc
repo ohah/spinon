@@ -119,4 +119,14 @@ extern "C" JNIEXPORT jint JNICALL
 Java_dev_spinon_counter_SpinonActivity_updateStyle(JNIEnv *, jclass, jlong ptr) {
   return app(ptr)->updateStyle();
 }
+
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_dev_spinon_counter_SpinonActivity_readIssue(JNIEnv *env, jclass) {
+  auto text = spinon_preview::ReadIssue();
+  if (text.empty()) return nullptr;
+  auto bytes = env->NewByteArray(static_cast<jsize>(text.size()));
+  if (bytes) env->SetByteArrayRegion(bytes, 0, static_cast<jsize>(text.size()),
+                                     reinterpret_cast<const jbyte *>(text.data()));
+  return bytes;
+}
 #endif

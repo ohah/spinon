@@ -63,6 +63,22 @@ export function documentPreview(shell, code) {
   return Buffer.concat([header,Buffer.from(shell),Buffer.from(code)]);
 }
 
+// 원본 파일 이름과 확인된 위치만 보낸다. 예외 메시지와 절대 경로는 사용하지 않는다.
+export function issueText(issue) {
+  if (!issue) return '';
+  const {code} = issue;
+  const {file,line,column} = issue.details ?? issue;
+  const title = code === 'PROJECT' ? '스타일 오류' : code === 'RUNTIME' ? '실행 오류' : '빌드 오류';
+  const valid = typeof file === 'string' && !file.startsWith('/') && !file.split('/').includes('..') &&
+    !/[\\:\p{C}]/u.test(file);
+  const source = code === 'PROJECT' ? 'App.css' : valid ? file.split('/').at(-1) : null;
+  const name = source && /^[\p{L}\p{M}\p{N}._ -]{1,64}\.[cm]?[jt]sx?$/u.test(source) ? source :
+    code === 'PROJECT' ? 'App.css' : '';
+  const position = [line,column].every(n=>Number.isSafeInteger(n) && n>=1 && n<=99999999);
+  const location = name && position ? name+':'+line+':'+column : name;
+  return title+(location ? '  ·  '+location : '')+'\n수정한 파일을 저장하면 다시 시도합니다.';
+}
+
 export function stylePacket(css,pid,ticket) {
   demand(typeof css === 'string' && css.isWellFormed() && Buffer.byteLength(css)<=1048576 &&
     !/<\/style|\0/i.test(css) && [pid,ticket].every(n=>Number.isInteger(n) && n>0 && n<=0xffffffff),
@@ -148,6 +164,9 @@ export function preview(device, directory, packageInfo) {
       if (ios) docs = join(sim('get_app_container',id,'data'),'Documents');
       launch();
     },
+    diagnostic(issue) {
+      if (isDocument && pid) write('trace.txt.issue',pid+'\n'+issueText(issue));
+    },
     async style(css,signal) {
       if (!isDocument || !pid) return false;
       const request = ++ticket;
@@ -171,10 +190,10 @@ export function preview(device, directory, packageInfo) {
       else write('preview.js',code);
       if (ios) {
         if (pid) run('xcrun',[...simctl,'terminate',device.id,id]);
-        for (const name of ['trace.txt','trace.txt.tree','trace.txt.css','proof']) rmSync(join(docs,name),{force:true});
+        for (const name of ['trace.txt','trace.txt.tree','trace.txt.css','trace.txt.issue','proof']) rmSync(join(docs,name),{force:true});
       } else {
         shell('am','force-stop',id);
-        inside('rm -f files/trace.txt files/trace.txt.tree files/trace.txt.css files/proof');
+        inside('rm -f files/trace.txt files/trace.txt.tree files/trace.txt.css files/trace.txt.issue files/proof');
       }
       launch();
     },

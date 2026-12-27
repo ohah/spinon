@@ -37,6 +37,7 @@
   BOOL _interrupted;
 #ifdef SPINON_CLI_PREVIEW
   NSTimer *_styleTimer;
+  UILabel *_notice;
 #endif
   NSMutableDictionary<NSNumber *,UITextField *> *_fields;
 }
@@ -71,6 +72,42 @@
   [self stopCoast];
 }
 
+#ifdef SPINON_CLI_PREVIEW
+- (void)showIssue:(NSString *)message {
+  if (!_notice && !message.length) return;
+  if ([_notice.text isEqualToString:message]) return;
+  NSMutableArray *items = [self.accessibilityElements mutableCopy] ?: [NSMutableArray array];
+  if (_notice) {
+    [items removeObject:_notice];
+    [_notice removeFromSuperview];
+    _notice = nil;
+  }
+  if (message.length) {
+    _notice = [[UILabel alloc] initWithFrame:CGRectZero];
+    _notice.numberOfLines = 0;
+    _notice.textAlignment = NSTextAlignmentCenter;
+    _notice.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    _notice.textColor = UIColor.whiteColor;
+    _notice.backgroundColor = [UIColor colorWithRed:0.28 green:0.10 blue:0.14 alpha:1.0];
+    _notice.layer.cornerRadius = 12;
+    _notice.clipsToBounds = YES;
+    _notice.text = message;
+    _notice.isAccessibilityElement = YES;
+    _notice.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:_notice];
+    [NSLayoutConstraint activateConstraints:@[
+      [_notice.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:14],
+      [_notice.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-14],
+      [_notice.bottomAnchor constraintEqualToAnchor:self.bottomAnchor constant:-14],
+      [_notice.heightAnchor constraintGreaterThanOrEqualToConstant:84],
+    ]];
+    [items insertObject:_notice atIndex:0];
+  }
+  self.accessibilityElements = items;
+  if (_notice) UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, message);
+}
+#endif
+
 - (void)willMoveToWindow:(UIWindow *)window {
   if (!window) [self stopCoast];
 #ifdef SPINON_CLI_PREVIEW
@@ -79,10 +116,15 @@
     __weak SpinonView *weak = self;
     _styleTimer = [NSTimer scheduledTimerWithTimeInterval:.25 repeats:YES block:^(NSTimer *) {
       SpinonView *view = weak;
-      if (!view || !view->_ready || view->_dragging || view->_coast ||
-          UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+      if (!view || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
       NSUInteger epoch = view->_epoch;
+      BOOL canUpdate = view->_ready && !view->_dragging && !view->_coast;
       dispatch_async(view->_render, ^{
+        if (!view->_app) return;
+        const auto text = spinon_preview::ReadIssue();
+        NSString *message = [NSString stringWithUTF8String:text.c_str()];
+        dispatch_async(dispatch_get_main_queue(), ^{ [view showIssue:message]; });
+        if (!canUpdate) return;
         int state = view->_app->updateStyle();
         if (state) [view finish:epoch success:state > 0];
       });
@@ -188,6 +230,12 @@
     [_fields[node] removeFromSuperview];
     [_fields removeObjectForKey:node];
   }
+#ifdef SPINON_CLI_PREVIEW
+  if (_notice) {
+    [self bringSubviewToFront:_notice];
+    [items insertObject:_notice atIndex:0];
+  }
+#endif
   self.accessibilityElements = items;
 }
 
