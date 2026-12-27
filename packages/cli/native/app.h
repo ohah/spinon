@@ -3,16 +3,48 @@
 #include "spinon_ffi.h"
 #include "renderer.inc"
 #include <string>
+#ifdef SPINON_CLI_PREVIEW
+#include "document_preview.h"
+#endif
 
 // render 큐에서만 접근한다. 표면이 바뀌어도 같은 세션을 유지한다.
 struct AppHost {
   static constexpr uint64_t timeout = 5000;
   char report[16384] = {};
-  SpinonRuntimeGpuHost *host = spinon_runtime_gpu_host_new_app(
-      reinterpret_cast<const uint8_t *>(kShell), sizeof(kShell) - 1, report, sizeof(report));
+  SpinonRuntimeGpuHost *host = nullptr;
   bool mounted = false;
+#ifdef SPINON_CLI_PREVIEW
+  std::string source;
+  bool submitted = false;
+  bool failed = false;
+  const char *script() const { return source.c_str(); }
+#else
+  const char *script() const { return kRenderer; }
+#endif
 
-  AppHost() = default;
+  explicit AppHost(const char *dir) {
+#ifdef SPINON_CLI_PREVIEW
+    std::string shell = kShell;
+    source = kRenderer;
+    if (!dir || !spinon_preview::ReadDocument(dir, shell, source)) return;
+    source.insert(0, spinon_preview::kStart);
+    host = spinon_runtime_gpu_host_new_app(reinterpret_cast<const uint8_t *>(shell.data()),
+                                           shell.size(), report, sizeof(report));
+#else
+    host = spinon_runtime_gpu_host_new_app(reinterpret_cast<const uint8_t *>(kShell),
+                                           sizeof(kShell) - 1, report, sizeof(report));
+#endif
+  }
+
+  void status(bool ok) {
+#ifdef SPINON_CLI_PREVIEW
+    if ((!ok && !failed) || (ok && mounted && !submitted && !failed)) {
+      spinon_preview::DocumentStatus(ok);
+      if (ok) submitted = true;
+      else failed = true;
+    }
+#endif
+  }
   AppHost(const AppHost &) = delete;
   AppHost &operator=(const AppHost &) = delete;
   ~AppHost() {
@@ -24,7 +56,7 @@ struct AppHost {
     if (!host || spinon_runtime_gpu_host_set_environment(host, width, height,
                                                          scale, dark, timeout, report, sizeof(report))) return false;
     if (!mounted) {
-      if (spinon_runtime_gpu_host_eval(host, kRenderer, timeout, report, sizeof(report))) return false;
+      if (spinon_runtime_gpu_host_eval(host, script(), timeout, report, sizeof(report))) return false;
       mounted = true;
     }
     return draw();

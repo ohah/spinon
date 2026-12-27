@@ -101,7 +101,7 @@ export async function dev(directory, device, options, emit) {
     });
     const build = () => compile(directory, device.platform,'development',options.bundler,false,options.renderer);
     const initial = await build();
-    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true) : null;
+    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell) : null;
     if (ctrl.signal.aborted) return;
     session = publish(device,pkg?.id || 'web',emit,directory);
     session.build(initial.report);
@@ -123,7 +123,7 @@ export async function dev(directory, device, options, emit) {
           const next = await build();
           const hash = identity(next);
           if (previous !== hash || failure || runtime.failed) {
-            app.restart(mobile ? next.code : next);
+            app.restart(mobile ? next.code : next,next.shell);
             session.build(next.report);
             runtime = runtimeReporter(session,next);
             previous = hash;
@@ -143,7 +143,10 @@ export async function dev(directory, device, options, emit) {
       if (mobile && !runtime.failed) {
         const frame = await app.refresh(last,ctrl.signal,session.invalidate,runtime);
         if (runtime.failed) continue;
-        if (frame) {
+        if (frame?.source === 'gpu-submit') {
+          last = frame;
+          session.record('submitted',{source:frame.source});
+        } else if (frame) {
           last = frame;
           const u = Math.floor(Math.min(frame.width,frame.height)/100);
           session.frame({...frame,role:'button',source:'os-capture',

@@ -98,9 +98,7 @@ export default function App() {
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
   const {directory:dir,renderer} = projectInfo(o.project);
   if (command === 'dev') o.renderer ??= renderer;
-  if ((renderer && graph) || (command === 'dev' && o.renderer && platform !== 'web')) {
-    throw new Diagnostic('USAGE','문서 앱은 build, analyze와 웹 dev에서 사용할 수 있습니다.');
-  }
+  if (renderer && graph) throw new Diagnostic('USAGE','문서 앱은 build, analyze와 dev에서 사용할 수 있습니다.');
   const env = diagnostics(platform, { javascriptOnly: analyze || graph });
   demand(env.ready,'TOOLCHAIN','도구 설치를 확인하세요.',env);
   if (command === 'dev') {

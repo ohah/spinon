@@ -3,7 +3,7 @@
 #include <string>
 #include <unistd.h>
 
-#if !defined(SPINON_CLI_PREVIEW) || !defined(SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST)
+#if !defined(SPINON_CLI_PREVIEW) || (!defined(SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST) && !defined(SPINON_ENABLE_C04_RUNTIME_GPU))
 #error "CLI 개발 앱 전용입니다"
 #endif
 

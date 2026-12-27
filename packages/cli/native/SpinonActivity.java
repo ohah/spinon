@@ -29,7 +29,7 @@ import java.util.concurrent.CountDownLatch;
 
 public final class SpinonActivity extends Activity implements SurfaceHolder.Callback {
     static { System.loadLibrary("counter"); }
-    private static native long create();
+    private static native long create(String directory);
     private static native boolean attach(long ptr, Surface surface, int width, int height, float scale, boolean dark);
     private static native void detach(long ptr);
     private static native boolean tap(long ptr, float x, float y);
@@ -52,7 +52,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         super.onCreate(state);
         thread.start();
         render = new Handler(thread.getLooper());
-        render.post(() -> host = create());
+        render.post(() -> host = create(getFilesDir().getAbsolutePath()));
         frame = new FrameLayout(this);
         frame.setFocusableInTouchMode(true);
         frame.setOnApplyWindowInsetsListener((v, insets) -> {

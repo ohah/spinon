@@ -8,7 +8,6 @@ import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8 } fr
 
 export function nativeBuild(platform, code, directory, dev, shell) {
   const document = shell !== undefined;
-  demand(!(document && dev),'USAGE','문서 렌더러는 build에서만 사용할 수 있습니다.');
   const target = resolve(process.env.CARGO_TARGET_DIR || join(root,'target'));
   const id = 'dev.spinon.preview.p' + randomBytes(8).toString('hex');
   const env = {...process.env, SPINON_V8_DIR:v8, SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:document ? '0' : '1',
@@ -51,6 +50,18 @@ export function nativeBuild(platform, code, directory, dev, shell) {
   }
 }
 
+// 하나의 원자적 파일 교체로 셸과 JS를 함께 교체한다. 길이는 UTF-8 바이트 단위다.
+export function documentPreview(shell, code) {
+  const valid = (v, max) => typeof v === 'string' && v.length && v.isWellFormed() &&
+    !v.includes('\0') && Buffer.byteLength(v) <= max;
+  demand(valid(shell,1048576) && valid(code,8388608),'BUILD','개발 문서와 JS의 길이·문자열을 확인하세요.');
+  const header = Buffer.alloc(12);
+  header.write('SPN1');
+  header.writeUInt32BE(Buffer.byteLength(shell),4);
+  header.writeUInt32BE(Buffer.byteLength(code),8);
+  return Buffer.concat([header,Buffer.from(shell),Buffer.from(code)]);
+}
+
 function command(bin,args,input) {
   const result = run(bin,args,{input,timeout:45000});
   demand(result.ok,'DEVICE','개발 앱과 통신할 수 없습니다. 기기와 실행 상태를 확인하세요.',
@@ -61,6 +72,7 @@ function command(bin,args,input) {
 export function preview(device, directory, packageInfo) {
   const ios = device.platform === 'ios';
   const {id,app} = packageInfo;
+  const isDocument = app === (ios ? 'Spinon.app' : 'Spinon.apk');
   demand(/^dev\.spinon\.preview\.p[a-f0-9]{16}$/.test(id),'DEVICE','개발 앱 식별자가 잘못됐습니다.');
   const sim = (action,...args) => command('xcrun',[...simctl,action,device.id,...args]);
   const android = (...args) => command(adb,['-s',device.id,...args]);
@@ -90,7 +102,7 @@ export function preview(device, directory, packageInfo) {
     seen = 0;
     if (ios) pid = sim('launch',id).split(' ').at(-1);
     else {
-      shell('am','start','-W','-n',id+'/dev.spinon.counter.CounterActivity');
+      shell('am','start','-W','-n',id+'/dev.spinon.counter.'+(isDocument ? 'SpinonActivity' : 'CounterActivity'));
       pid = shell('pidof',id);
     }
     demand(/^\d+$/.test(pid),'RUNTIME','앱 프로세스가 시작되지 않았습니다.');
@@ -105,9 +117,10 @@ export function preview(device, directory, packageInfo) {
       if (ios) docs = join(sim('get_app_container',id,'data'),'Documents');
       launch();
     },
-    restart(code) {
+    restart(code, documentShell) {
       demand(Buffer.byteLength(code) <= 8388608 && !code.includes('\0'),'BUILD','지원하지 않는 번들 크기나 문자열입니다.');
-      write('preview.js',code);
+      if (isDocument) write('document.bin',documentPreview(documentShell,code));
+      else write('preview.js',code);
       if (ios) {
         if (pid) run('xcrun',[...simctl,'terminate',device.id,id]);
         for (const name of ['trace.txt','proof']) rmSync(join(docs,name),{force:true});
@@ -126,6 +139,14 @@ export function preview(device, directory, packageInfo) {
       }
       seen = lines.length;
       if (runtime.failed) return null;
+      if (isDocument) {
+        if (lines.includes(pid+' document failed')) {
+          runtime.report('exception 0 0 0');
+          return null;
+        }
+        if (last?.pid === pid || !lines.includes(pid+' document submitted')) return null;
+        return {pid,source:'gpu-submit'};
+      }
       demand(!lines.some(line => /^\d+ (surface|tap|confirm) -/.test(line)),
         'RUNTIME','앱 실행이 실패했습니다. 버튼의 숫자와 처리기를 확인하세요.');
       const row = lines.findLast(line => line.startsWith(pid+' frame '));

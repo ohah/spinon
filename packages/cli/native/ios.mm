@@ -48,7 +48,10 @@
 }
 
 - (void)finish:(NSUInteger)epoch success:(BOOL)ok {
+  _app->status(ok);
+#ifndef SPINON_CLI_PREVIEW
   NSLog(@"SpinonDocument %@ %s", ok ? @"표시" : @"실패", _app->report);
+#endif
   std::string json = ok ? _app->controls() : "";
   NSArray *controls = json.empty() ? nil : [NSJSONSerialization JSONObjectWithData:
       [NSData dataWithBytes:json.data() length:json.size()] options:0 error:nil];
@@ -178,7 +181,10 @@
   NSUInteger epoch = ++_epoch;
   int w = lround(size.width * scale), h = lround(size.height * scale);
   dispatch_async(_render, ^{
-    if (!self->_app) self->_app = std::make_unique<AppHost>();
+    if (!self->_app) {
+      NSString *dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+      self->_app = std::make_unique<AppHost>(dir.fileSystemRepresentation);
+    }
     auto *a = self->_app.get();
     __block BOOL ok = a->host != nullptr;
     if (ok && !self->_attached) {

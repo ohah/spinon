@@ -12,7 +12,7 @@ src="$PWD"
 name=Counter
 define=SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST
 if [[ "$mode" = document ]]; then
-  [[ "${SPINON_CLI_PLATFORM:-both}" != both && "${SPINON_CLI_PREVIEW:-0}" = 0 ]]
+  [[ "${SPINON_CLI_PLATFORM:-both}" != both ]]
   src="$root/packages/cli/native"
   name=Spinon
   define=SPINON_ENABLE_C04_RUNTIME_GPU

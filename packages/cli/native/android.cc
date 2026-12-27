@@ -4,6 +4,7 @@
 #include "app.h"
 
 struct AndroidHost : AppHost {
+  using AppHost::AppHost;
   ANativeWindow *window = nullptr;
   void detach() {
     if (!window) return;
@@ -13,7 +14,10 @@ struct AndroidHost : AppHost {
   }
   ~AndroidHost() { detach(); }
   bool result(bool ok) {
+    status(ok);
+#ifndef SPINON_CLI_PREVIEW
     __android_log_print(ok ? ANDROID_LOG_INFO : ANDROID_LOG_ERROR, "SpinonDocument", "%s", report);
+#endif
     return ok;
   }
 };
@@ -21,8 +25,12 @@ struct AndroidHost : AppHost {
 static AndroidHost *app(jlong ptr) { return reinterpret_cast<AndroidHost *>(ptr); }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_dev_spinon_counter_SpinonActivity_create(JNIEnv *, jclass) {
-  return reinterpret_cast<jlong>(new AndroidHost());
+Java_dev_spinon_counter_SpinonActivity_create(JNIEnv *env, jclass, jstring directory) {
+  const char *path = env->GetStringUTFChars(directory, nullptr);
+  if (!path) return 0;
+  auto *host = new AndroidHost(path);
+  env->ReleaseStringUTFChars(directory, path);
+  return reinterpret_cast<jlong>(host);
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
@@ -35,7 +43,9 @@ Java_dev_spinon_counter_SpinonActivity_attach(JNIEnv *env, jclass, jlong ptr, jo
   if (!a->window) return false;
   if (!spinon_runtime_gpu_host_create_android(a->host, a->window, width, height, 0,
                                               a->report, sizeof(a->report))) return a->result(false);
+#ifndef SPINON_CLI_PREVIEW
   a->result(true);
+#endif
   return a->result(a->layout(width, height, scale, dark));
 }
 
