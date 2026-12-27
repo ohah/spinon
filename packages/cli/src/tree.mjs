@@ -15,13 +15,20 @@ export function parseDocumentTree(raw, pid) {
   if (!tuple(packet,4)) return null;
   const [owner,frame,submitUs,tree] = packet;
   if (!natural(owner) || !owner || String(owner)!==pid || !natural(frame) || !frame ||
-      !natural(submitUs) || !tuple(tree,6)) return null;
+      !natural(submitUs) || (!tuple(tree,6) && !tuple(tree,7))) return null;
   const [document,render,scale,viewport,scroll,rows] = tree;
   if (!natural(document) || !natural(render) || !Number.isFinite(scale) || scale <= 0 ||
       !vector(viewport,2) || viewport.some(n=>n<=0) || !vector(scroll,2) ||
       !Array.isArray(rows) || rows.length < 1 || rows.length > 256) return null;
   const nodes = decodeNodes(rows,false);
-  return nodes && {pid,source:'gpu-submit',frame,submitUs,document,render,scale,viewport,scroll,nodes};
+  return scene({pid,source:'gpu-submit',frame,submitUs,document,render,scale,viewport,scroll,nodes},tree[6]);
+}
+
+function scene(tree, selected) {
+  if (!tree.nodes) return null;
+  if (selected === undefined || selected === 0) return tree;
+  if (!natural(selected) || !tree.nodes.some(n=>n.node === selected && n.tag !== '#text')) return null;
+  return {...tree,selected};
 }
 
 function decodeNodes(rows, web) {
@@ -49,10 +56,10 @@ function decodeNodes(rows, web) {
 }
 
 export function parseWebTree(packet) {
-  if (!tuple(packet,4)) return null;
+  if (!tuple(packet,4) && !tuple(packet,5)) return null;
   const [frame,viewport,scroll,rows] = packet;
   if (!natural(frame) || !frame || !vector(viewport,2) || viewport.some(n=>n<=0) ||
       !vector(scroll,2) || !Array.isArray(rows) || !rows.length || rows.length>256) return null;
   const nodes = decodeNodes(rows,true);
-  return nodes && {source:'dom',frame,viewport,scroll,nodes};
+  return scene({source:'dom',frame,viewport,scroll,nodes},packet[4]);
 }

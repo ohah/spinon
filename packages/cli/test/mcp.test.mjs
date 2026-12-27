@@ -71,7 +71,7 @@ test('stdio의 프로젝트 경계·결과·수명과 허용하지 않는 동작
   t.after(()=>client.close());
   const tools=(await client.listTools()).tools;
   assert.deepEqual(tools.map(t=>t.name).sort(),
-    ['get_diagnostics','get_logs','get_profile','inspect_node','inspect_tree','list_devices','list_sessions']);
+    ['get_diagnostics','get_logs','get_profile','inspect_node','inspect_selected','inspect_tree','list_devices','list_sessions']);
   assert.ok(tools.every(t=>t.annotations.readOnlyHint && !t.annotations.destructiveHint));
   assert.deepEqual((await client.listResources()).resources.map(t=>t.name).sort(),
     ['builds','devices','project','sessions']);

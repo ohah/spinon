@@ -105,6 +105,13 @@ Java_dev_spinon_counter_SpinonActivity_coast(JNIEnv *, jclass, jlong ptr, jdoubl
   return state;
 }
 
+#ifdef SPINON_CLI_PREVIEW
+extern "C" JNIEXPORT jboolean JNICALL
+Java_dev_spinon_counter_SpinonActivity_picking(JNIEnv *, jclass) {
+  return kPick;
+}
+#endif
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_dev_spinon_counter_SpinonActivity_preview(JNIEnv *, jclass) {
 #ifdef SPINON_CLI_PREVIEW

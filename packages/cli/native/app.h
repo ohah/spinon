@@ -18,6 +18,7 @@ struct AppHost {
 #ifdef SPINON_CLI_PREVIEW
   std::string source;
   bool submitted = false;
+  long long submitUs = 0;
   bool failed = false;
   const char *script() const { return source.c_str(); }
 #else
@@ -65,6 +66,14 @@ struct AppHost {
   }
 
   bool tap(float x, float y) {
+#ifdef SPINON_CLI_PREVIEW
+    if (kPick && mounted) {
+      char *tree = spinon_runtime_gpu_host_inspect_at(host, x, y);
+      spinon_preview::DocumentTree(tree, submitUs);
+      spinon_runtime_gpu_controls_free(tree);
+      return true;
+    }
+#endif
     return mounted && !spinon_runtime_gpu_host_tap(host, x, y, timeout, report, sizeof(report)) && draw();
   }
 
@@ -126,7 +135,8 @@ struct AppHost {
 #ifdef SPINON_CLI_PREVIEW
     const auto elapsed = std::chrono::steady_clock::now() - start;
     char *tree = ok ? spinon_runtime_gpu_host_inspect(host) : nullptr;
-    spinon_preview::DocumentTree(tree, std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count());
+    submitUs = std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count();
+    spinon_preview::DocumentTree(tree, submitUs);
     spinon_runtime_gpu_controls_free(tree);
 #endif
     return ok;

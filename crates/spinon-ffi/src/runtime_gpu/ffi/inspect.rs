@@ -6,7 +6,7 @@ use std::ffi::{CString, c_char};
 use std::ptr;
 
 // 앱 본문은 제외하고 개발 번들에서 부여한 숫자 표식만 선택한다.
-fn inspect(host: &RuntimeGpuHost) -> Option<CString> {
+fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
     let (sequence, current) = host.presentation.lock_current();
     let scene = current
         .as_ref()
@@ -24,6 +24,11 @@ fn inspect(host: &RuntimeGpuHost) -> Option<CString> {
         .collect::<BTreeMap<_, _>>();
     let mut pending: Vec<_> = doc.root_children().map(|h| (h, 0_u64)).collect();
     pending.reverse();
+    let hit = point.and_then(|p| {
+        let [x, y] = super::super::presentation::css_point(snapshot, p);
+        snapshot.hit_test_element(x, y)
+    });
+    let mut selected = 0;
     let mut nodes = Vec::new();
     while let Some((handle, parent)) = pending.pop() {
         let id = handle.id().get();
@@ -64,6 +69,9 @@ fn inspect(host: &RuntimeGpuHost) -> Option<CString> {
             {
                 return None;
             }
+            if hit == Some(handle.id()) && tag != "#text" {
+                selected = id;
+            }
             let layout = boxes.get(&handle.id()).and_then(|item| {
                 let place = snapshot.box_place(handle.id());
                 if place.map().is_some() {
@@ -103,7 +111,7 @@ fn inspect(host: &RuntimeGpuHost) -> Option<CString> {
         return None;
     }
     let v = snapshot.viewport_css_px();
-    let data = json!([
+    let mut data = json!([
         key.document_revision().get(),
         key.render_tree_revision().get(),
         scale,
@@ -111,6 +119,9 @@ fn inspect(host: &RuntimeGpuHost) -> Option<CString> {
         snapshot.page_scroll_px(),
         nodes
     ]);
+    if point.is_some() {
+        data.as_array_mut()?.push(json!(selected));
+    }
     CString::new(serde_json::to_vec(&data).ok()?).ok()
 }
 
@@ -124,6 +135,22 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_inspect(
     host: *mut SpinonRuntimeGpuHost,
 ) -> *mut c_char {
     raw_host(host)
-        .and_then(inspect)
+        .and_then(|host| inspect(host, None))
+        .map_or(ptr::null_mut(), CString::into_raw)
+}
+
+#[unsafe(no_mangle)]
+/// 마지막 제출 장면을 소비하지 않고 표면의 물리 픽셀에서 입력을 받을 요소를 찾습니다.
+///
+/// # Safety
+/// host가 유효한 동안 draw와 같은 렌더 큐에서 호출합니다. null이 아닌 결과는
+/// spinon_runtime_gpu_controls_free로 한 번만 반환합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_inspect_at(
+    host: *mut SpinonRuntimeGpuHost,
+    x: f32,
+    y: f32,
+) -> *mut c_char {
+    raw_host(host)
+        .and_then(|host| inspect(host, Some([x, y])))
         .map_or(ptr::null_mut(), CString::into_raw)
 }

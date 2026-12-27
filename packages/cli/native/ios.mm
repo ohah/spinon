@@ -185,6 +185,9 @@
         field = [[UITextField alloc] initWithFrame:frame];
         field.tag = node.integerValue;
         field.delegate = self;
+#ifdef SPINON_CLI_PREVIEW
+        if (kPick) field.userInteractionEnabled = NO;
+#endif
         field.autocorrectionType = UITextAutocorrectionTypeNo;
         field.autocapitalizationType = UITextAutocapitalizationTypeNone;
         field.textColor = UIColor.blackColor;

@@ -229,7 +229,7 @@ impl PresentationScenes {
 }
 
 /// 기기의 픽셀로 잰 점을 화면의 CSS 좌표로 바꿉니다.
-fn css_point(snapshot: &RuntimeRenderSnapshot, point: [f32; 2]) -> [f32; 2] {
+pub(super) fn css_point(snapshot: &RuntimeRenderSnapshot, point: [f32; 2]) -> [f32; 2] {
     let transform = snapshot.page_scale_transform();
     let scale = transform.map_or(1.0, |transform| transform.physical_scale());
     point.map(|px| px / scale)

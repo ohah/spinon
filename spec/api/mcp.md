@@ -26,7 +26,8 @@
 | builds | 활성 세션별 최근 20회 [번들러](cli.md#번들러-선택)와 JS 처리 시간·JS 크기·해시 |
 
 - `list_sessions`, `list_devices`, `get_diagnostics`는 선택 인자 platform으로 web, android, ios를 받는다. 기기와 설치 상태는 로컬 컴퓨터 기준이다.
-- `inspect_tree`, `inspect_node`, `get_logs`, `get_profile`은 session이 필수다. platform·device를 추가하면 모두 일치해야 한다. 트리와 노드 조회에는 revision도 필요하다. node와 revision은 양의 정수 문자열, session은 소문자 16진 24자리다.
+- `inspect_tree`, `inspect_node`, `inspect_selected`, `get_logs`, `get_profile`은 session이 필수다. platform·device를 추가하면 모두 일치해야 한다. 트리와 노드 조회에는 revision도 필요하다. node와 revision은 양의 정수 문자열, session은 소문자 16진 24자리다.
+- `inspect_selected`에는 session과 revision을 전달한다. [개발 화면 선택](../internal/0117-source-locations.md#화면-선택)에서 사용자가 누른 요소 한 개를 읽는다. 선택할 요소가 없으면 STALE이다.
 - [문서 앱의 트리](../internal/0113-document-inspect.md)도 같은 두 도구로 조회한다. inspect_tree가 반환한 nodes에서 node 번호를 골라 문자열로 전달한다. 입력 내용은 포함하지 않는다. 2026-12-28부터 확인한 JSX·TSX 시작 태그에는 CLI와 같은 [location](../internal/0117-source-locations.md)이 있다.
 - 예를 들어 `list_sessions`의 세션과 화면 순번을 `inspect_node`에 `{"session":"1234567890abcdef12345678","revision":"2","node":"1"}` 형태로 전달한다. 리로드 뒤 같은 노드 번호도 새 revision으로 조회한다. `get_logs`의 limit은 1~100의 정수로 기본 30이다. 성능 자료는 JS 빌드에 한정한다.
 - 도구의 structuredContent와 text의 JSON은 [CLI 결과](cli.md#기계-판독-계약)와 같다. 리소스는 contents의 text를 읽는다. 실행 실패는 ok가 false이며 도구에는 isError도 붙는다. 다른 프로젝트, 지난 화면, 종료된 세션, 없는 노드에는 STALE을 반환한다. 형식 오류·추가 인자는 SDK의 도구 오류로, 미등록 리소스는 프로토콜 오류로 거부한다.

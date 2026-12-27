@@ -11,14 +11,14 @@ const commands = {
   graph:['project','platform','out','app-id','runtime-id','bundler'],
   'publish-local':['store','config','base','graph'], 'pull-local':['store','config','base','out'],
   analyze:['project','platform','out','bundler','renderer'],
-  dev:['project','platform','device','port','bundler','renderer'], sessions:['platform','device','project'],
+  dev:['project','platform','device','port','bundler','renderer','pick'], sessions:['platform','device','project'],
   logs:['project','platform','device','session','limit'], inspect:['project','platform','device','session','revision'],
   profile:['project','platform','device','session'], version:[], help:[],
 };
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> [--renderer document] | doctor | devices | build --out <새 경로> [--renderer document] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | analyze --out <새 경로> | dev | sessions | logs | inspect tree | inspect node <ID> | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> [--renderer document] | doctor | devices | build --out <새 경로> [--renderer document] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | analyze --out <새 경로> | dev [--pick] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -32,7 +32,7 @@ async function main() {
   let parsed;
   try {
     const options = {json:{type:'boolean'}};
-    for (const key of commands[command]) options[key] = {type:'string'};
+    for (const key of commands[command]) options[key] = {type:key === 'pick' ? 'boolean' : 'string'};
     parsed = parseArgs({args:args.slice(1),options,allowPositionals:true,tokens:true});
     const names = parsed.tokens.filter(t=>t.kind === 'option').map(t=>t.name);
     demand(new Set(names).size === names.length && Object.values(parsed.values).every(Boolean),'USAGE',help);
@@ -66,9 +66,10 @@ export default function App() {
     return emit({created:true,entry:'App.jsx'});
   }
   if (command === 'inspect') {
-    demand((pos[0] === 'tree' && pos.length===1) ||
-      (pos[0] === 'node' && pos.length===2 && /^[1-9]\d*$/.test(pos[1])),'USAGE','inspect tree 또는 inspect node <ID>를 사용하세요.');
+    demand((['tree','selected'].includes(pos[0]) && pos.length===1) ||
+      (pos[0] === 'node' && pos.length===2 && /^[1-9]\d*$/.test(pos[1])),'USAGE','inspect tree, inspect selected 또는 inspect node <ID>를 사용하세요.');
     o.node = pos[1];
+    o.selected = pos[0] === 'selected';
   } else demand(!pos.length,'USAGE',help);
   if (command === 'help') return emit({help});
   if (command === 'version') return emit({version});
@@ -98,6 +99,7 @@ export default function App() {
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
   const {directory:dir,renderer} = projectInfo(o.project);
   if (command === 'dev') o.renderer ??= renderer;
+  demand(!o.pick || o.renderer === 'document','USAGE','--pick은 문서 앱 개발에서만 사용할 수 있습니다.');
   if (renderer && graph) throw new Diagnostic('USAGE','문서 앱은 build, analyze와 dev에서 사용할 수 있습니다.');
   const env = diagnostics(platform, { javascriptOnly: analyze || graph });
   demand(env.ready,'TOOLCHAIN','도구 설치를 확인하세요.',env);

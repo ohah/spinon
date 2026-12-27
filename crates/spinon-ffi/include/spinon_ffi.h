@@ -348,6 +348,8 @@ char *spinon_runtime_gpu_host_controls(SpinonRuntimeGpuHost *host);
 #if defined(SPINON_CLI_PREVIEW) && SPINON_CLI_PREVIEW
 /* cli-document-inspect 전용. 반납에는 아래의 controls_free를 한 번 사용합니다. */
 char *spinon_runtime_gpu_host_inspect(SpinonRuntimeGpuHost *host);
+/* 직전 제출 장면의 표면 좌표(물리 픽셀)에서 선택만 한다. 해제 방식은 inspect와 같다. */
+char *spinon_runtime_gpu_host_inspect_at(SpinonRuntimeGpuHost *host, float x, float y);
 /* cli-document-preview 전용. 호출 중 유효한 UTF-8 CSS를 전달하고 성공 뒤 draw합니다. */
 int32_t spinon_runtime_gpu_host_replace_style(SpinonRuntimeGpuHost *host,
     const uint8_t *css, size_t length, uint64_t timeout_ms,

@@ -43,6 +43,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native boolean drag(long ptr, float x, float y, int dx, int dy, boolean start);
 
     private static native boolean preview();
+    private static native boolean picking();
     private static native byte[] readIssue();
     private TextView notice;
     private static native int updateStyle(long ptr);
@@ -192,9 +193,14 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     }
 
     private EditText field(long node) {
-        EditText view = new EditText(this);
+        // 선택 중에도 값과 안내 문구를 그리되 터치는 아래 표면이 받는다.
+        boolean pick = preview() && picking();
+        EditText view = pick ? new EditText(this) {
+            @Override public boolean dispatchTouchEvent(MotionEvent event) { return false; }
+        } : new EditText(this);
         view.setSingleLine(true);
         view.setInputType(InputType.TYPE_CLASS_TEXT);
+        if (pick) view.setFocusable(false);
         view.setBackground(null);
         view.setTextColor(0xff172942);
         view.setHintTextColor(0xff657286);

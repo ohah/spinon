@@ -37,6 +37,22 @@ export function treeReceiver(session, reporter) {
   };
 }
 
+// 앱의 이벤트 처리기보다 먼저 설치한다. 교체 중에도 기본 클릭과 포커스를 막는다.
+export function pickDocument(identity) {
+  const root = document.getElementById('app');
+  const intercept = event => {
+    if (!root.contains(event.target)) return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    if (event.type === 'pointerup' && event.isPrimary && event.button === 0) {
+      identity.pick?.(document.elementFromPoint(event.clientX,event.clientY));
+    }
+  };
+  for (const type of ['pointerdown','pointerup','mousedown','mouseup','click','dblclick','auxclick']) {
+    addEventListener(type,intercept,true);
+  }
+}
+
 // 텍스트와 입력값은 읽지 않는다. 원본 위치는 지정한 속성의 숫자만 전송한다.
 export async function observeDocument(endpoint, identity) {
   const response = await fetch(endpoint,{method:'POST',body:'open'}).catch(()=>null);
@@ -45,7 +61,7 @@ export async function observeDocument(endpoint, identity) {
   const root = document.getElementById('app');
   const allowed = new Set(['main','div','button','span','input','img','p','a','ul','li','#text']);
   const {ids} = identity;
-  let frame = 0, pending = 0;
+  let frame = 0, pending = 0, picked;
   function post(body) {
     fetch(endpoint,{method:'POST',body,headers:{'X-Spinon-Page':page}}).catch(()=>{});
   }
@@ -77,10 +93,14 @@ export async function observeDocument(endpoint, identity) {
         stack.push([child,id]);
       }
     }
-    const body = JSON.stringify([++frame,[innerWidth,innerHeight],[scrollX,scrollY],rows]);
+    const packet = [++frame,[innerWidth,innerHeight],[scrollX,scrollY],rows];
+    if (picked && root.contains(picked) && ids.has(picked)) packet.push(ids.get(picked));
+    else picked = undefined;
+    const body = JSON.stringify(packet);
     post(body.length <= 65536 ? body : JSON.stringify([frame]));
   }
   const update = () => { if (!pending) pending = requestAnimationFrame(capture); };
+  identity.pick = el => { picked = el; update(); };
   const mutations = new MutationObserver(update);
   mutations.observe(root,{childList:true,subtree:true,attributes:true,characterData:true});
   const sizes = new ResizeObserver(update);
@@ -89,6 +109,7 @@ export async function observeDocument(endpoint, identity) {
   for (const type of events) addEventListener(type,update,true);
   update();
   return () => {
+    delete identity.pick;
     mutations.disconnect();
     sizes.disconnect();
     cancelAnimationFrame(pending);

@@ -18,7 +18,7 @@ function projectKey(path) {
   return createHash('sha256').update(path).digest('hex');
 }
 
-export function publish(target, id, emit, directory=process.cwd()) {
+export function publish(target, id, emit, directory=process.cwd(), pick=false) {
   let locations;
   const session = randomBytes(12).toString('hex');
   const path = join(storage(true),session+'.json');
@@ -49,6 +49,10 @@ export function publish(target, id, emit, directory=process.cwd()) {
       record('pending');
     },
     document(data) {
+      if (!pick && data.selected !== undefined) {
+        data = {...data};
+        delete data.selected;
+      }
       state.revision++;
       state.tree = {...data,nodes:resolveLocations(data.nodes,locations),revision:state.revision,generation:state.generation};
       // 노드 배열은 최신본 하나만 보관하고 로그에는 제출 요약만 남긴다.
@@ -97,9 +101,11 @@ export function query(command, options={}) {
   }
   if (command === 'profile') return {...summary(s),scope:s.builds.at(-1)?.bundler ?? 'vite',builds:s.builds};
   demand(s.tree && s.tree.generation === s.generation,'STALE','확인된 화면이 없습니다.');
+  demand(!options.selected || s.tree.selected,'STALE','dev --pick에서 화면 요소를 먼저 선택하세요.');
   if (s.tree.nodes) {
     const {nodes,...scene} = s.tree;
-    const selected = options.node ? nodes.filter(n=>String(n.node)===options.node) : nodes;
+    const key = options.selected ? String(scene.selected) : options.node;
+    const selected = key ? nodes.filter(n=>String(n.node)===key) : nodes;
     demand(selected.length,'STALE','현재 화면에 해당 노드가 없습니다.');
     return {...summary(s),...scene,nodes:selected};
   }

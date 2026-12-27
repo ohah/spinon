@@ -48,3 +48,28 @@ test('256개 노드를 반복해도 최신 장면만 보관하고 이전 revisio
   dev.build(report);
   assert.throws(()=>read(),{code:'STALE'});
 });
+
+test('선택은 같은 화면의 요소만 가리키며 일반 앱과 새 장면에 남지 않는다',async t=>{
+  const {parseWebTree} = await import('../src/tree.mjs');
+  const rows = [app,row(2),[3,2,'#text',false,null]];
+  const mobile = id => parseDocumentTree(JSON.stringify([42,1,12,[1,1,1,[400,810],[0,0],rows,id]]),'42');
+  const web = id => parseWebTree([1,[400,810],[0,0],[app,[2,1,'input',false,null],rows[2]],id]);
+  for (const decode of [web,mobile]) {
+    for (const id of [3,4,-1,0.5,'2',{},null]) assert.equal(decode(id),null);
+    assert.equal(decode(0).selected,undefined);
+    assert.equal(decode(2).selected,2);
+  }
+  for (const pick of [false,true]) {
+    let session;
+    const dev = publish({platform:'ios',id:'simulator'},'preview',e=>{session=e.session;},process.cwd(),pick);
+    t.after(()=>dev.close());
+    dev.build({files:[{}]});
+    const selected = revision => query('inspect',{session,revision,selected:true});
+    dev.document(mobile(2));
+    if (pick) assert.deepEqual(selected('1').nodes,[mobile(2).nodes[1]]);
+    else assert.throws(()=>selected('1'),{code:'STALE'});
+    dev.document(mobile(0));
+    assert.throws(()=>selected('1'),{code:'STALE'});
+    assert.throws(()=>selected('2'),{code:'STALE'});
+  }
+});

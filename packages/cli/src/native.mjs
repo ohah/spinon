@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8 } from './common.mjs';
 
-export function nativeBuild(platform, code, directory, dev, shell) {
+export function nativeBuild(platform, code, directory, dev, shell, pick=false) {
   const document = shell !== undefined;
   const target = resolve(process.env.CARGO_TARGET_DIR || join(root,'target'));
   const id = 'dev.spinon.preview.p' + randomBytes(8).toString('hex');
@@ -29,7 +29,8 @@ export function nativeBuild(platform, code, directory, dev, shell) {
     env.SPINON_CLI_RENDERER = join(work,'renderer.inc');
     const literal = (name,value) => 'static constexpr char '+name+'[] = R"'+token+'('+value+')'+token+'";\n';
     if (document) demand(!shell.includes(')' + token + '"') && !shell.includes('\0'),'BUILD','앱 문서 문자열을 확인하세요.');
-    writeFileSync(env.SPINON_CLI_RENDERER, literal('kRenderer',code) + (document ? literal('kShell',shell) : ''));
+    writeFileSync(env.SPINON_CLI_RENDERER, literal('kRenderer',code) + (document ? literal('kShell',shell) : '') +
+      (document && dev ? 'static constexpr bool kPick = '+(pick === true)+';\n' : ''));
     const commands = [
       ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-preview' : 'c04-runtime-gpu') : 's05-counter-app-fixture-test']],
       ['bash',[join(host,'build.sh'),raw,target,...(document ? ['document'] : [])]],

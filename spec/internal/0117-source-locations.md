@@ -9,3 +9,12 @@
 - [번들러의 공통 검사](../../packages/cli/src/boundary.mjs)가 원본 태그를 찾고 magic-string으로 data-spinon-source에 숫자를 삽입한다. 생성한 소스맵은 Vite와 [Rspack](../../packages/cli/src/rspack-source.cjs)의 다음 변환에 전달한다. 같은 파일·태그·행·열에서는 처리기만 수정해도 표식이 유지된다. 일반 build·analyze와 그래프 빌드는 표식을 생성하지 않는다.
 - [모바일](../../crates/spinon-ffi/src/runtime_gpu/ffi/inspect.rs)과 [웹](../../packages/cli/src/web-tree.mjs)은 태그에 붙은 1 이상 2의 48제곱 미만의 정수만 노드 배열 여섯 번째 값으로 보낸다. [수신기](../../packages/cli/src/tree.mjs)가 형식을 검사한다. [세션](../../packages/cli/src/session.mjs)은 빌드가 바뀔 때 표를 바꾸고 같은 태그에 해당하는 위치만 붙인다. 표식 자체나 앱에서 보낸 파일 경로를 반환하지 않는다. 빌드 실패로 이전 화면을 유지하면 그 화면의 표도 유지한다.
 - 표식은 디버깅 단서다. 앱이 속성을 조작하면 잘못 연결될 수 있다. 예약 속성을 직접 지정하거나 속성 선택자로 참조하지 않는다. 모바일에서는 태그마다 추가 속성의 커밋 비용이 있으며 기존 문서 커밋과 [트리 한도](0113-document-inspect.md)가 적용된다. 편집기 실행, 전체 CSS 규칙 추적과 임의 소스 파일 읽기는 제공하지 않는다.
+
+## 화면 선택
+
+[선택 비교](evidence/x19-pick-2026-12-28/README.md) · [CLI](../api/cli.md#문서-트리-조회) · [MCP](../api/mcp.md)
+
+- 개발 문서 앱을 dev --pick으로 시작하면 일반 탭으로 대상을 선택한다. inspect tree의 selected는 최근에 선택한 요소 번호이며 inspect selected는 같은 요소 하나를 돌려준다. 선택 전, 선택 없는 보고나 빌드 교체 이후, 일반 모드에서는 STALE이다. 같은 요소를 다시 골라도 수신한 보고마다 revision이 증가한다. 빠르게 연속해서 누르면 마지막 보고만 남을 수 있다.
+- [모바일 진입점](../../crates/spinon-ffi/src/runtime_gpu/ffi/inspect.rs) spinon_runtime_gpu_host_inspect_at(host,x,y)는 inspect와 같은 수명·호출 조건에서 유효한 직전 장면을 조회한다. 물리 좌표를 [탭과 같은 방식](../../crates/spinon-ffi/src/runtime_gpu/presentation.rs)으로 변환해 hit_test_element를 사용한다. 장면을 소비하거나 클릭을 보내지 않는다. [개발 앱](../../packages/cli/native/app.h)의 선택 보고에 있는 frame은 보고 번호이고 submitUs는 기존 제출 시간이다. 새 draw는 선택을 지운다.
+- [웹](../../packages/cli/src/web-tree.mjs)은 앱 영역의 기본 포인터에서 손을 뗄 때 elementFromPoint로 선택하고 기본 클릭과 포커스를 차단한다. 같은 관찰 중에는 해당 요소가 트리에 남아 있는 동안 선택을 유지한다. 재관찰 시 초기화한다. 키보드·보조 기술·별도 이벤트 처리기나 앱의 자체 타이머까지 멈추는 동작은 보장하지 않는다.
+- 전송하는 배열의 마지막에 선택한 요소 번호 하나를 추가할 수 있다. 모바일의 대상이 없으면 0이다. 좌표는 보내지 않는다. 수신기는 목록 안의 요소만 허용하고 세션은 선택 모드에서만 해당 번호를 공개한다. 원격으로 선택을 실행하는 명령은 제공하지 않는다.

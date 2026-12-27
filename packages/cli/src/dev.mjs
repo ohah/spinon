@@ -11,7 +11,7 @@ import { compile } from './bundle.mjs';
 import { nativeBuild, preview } from './native.mjs';
 import { observeBuild, observeRuntime, runtimeReporter } from './runtime.mjs';
 import { publish } from './session.mjs';
-import { treeReceiver, observeDocument } from './web-tree.mjs';
+import { treeReceiver, observeDocument, pickDocument } from './web-tree.mjs';
 
 function recordRefresh(session, result) {
   const reset = result === 'fallback' || result === 'reset';
@@ -22,7 +22,7 @@ function recordRefresh(session, result) {
   } : {});
 }
 
-async function webPreview(session, bundle, port, reporter) {
+async function webPreview(session, bundle, port, reporter, pick) {
   const token = randomBytes(16).toString('hex');
   const receive = treeReceiver(session,reporter);
   let current = bundle;
@@ -75,6 +75,7 @@ async function webPreview(session, bundle, port, reporter) {
     const observeCount = current.report.renderer === 'document'
       ? `
       const identity = {ids:new WeakMap(),serial:0};
+      ${pick ? '(' + pickDocument.toString() + ')(identity);' : ''}
       const observe = () => (${observeDocument.toString()})('/tree/${token}/' + generation,identity);
       let watching = observe();
       changeStyle = async next => {
@@ -178,15 +179,15 @@ export async function dev(directory, device, options, emit) {
     });
     const build = devCompiler(compile,directory,device.platform,options.bundler,options.renderer);
     const initial = await build();
-    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell) : null;
+    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick) : null;
     if (ctrl.signal.aborted) return;
-    session = publish(device,pkg?.id || 'web',emit,directory);
+    session = publish(device,pkg?.id || 'web',emit,directory,options.pick);
     session.build(initial.report,initial.locations);
     let runtime = runtimeReporter(session,initial);
     if (mobile) {
       app = preview(device,work,pkg);
       app.install();
-    } else app = await webPreview(session,initial,Number(options.port || 0),()=>runtime);
+    } else app = await webPreview(session,initial,Number(options.port || 0),()=>runtime,options.pick);
     session.record('ready',app.url ? {url:app.url} : {});
     // 실행 코드가 같아도 원본 코드의 위치가 달라지면 새 소스맵으로 교체한다.
     const identity = bundle => bundle.report.files.map(f=>f.sha256).join('.');
