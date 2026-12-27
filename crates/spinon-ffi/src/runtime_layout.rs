@@ -62,12 +62,27 @@ fn key_json(key: RuntimeUaCascadeKey) -> Value {
 }
 
 fn layout_completed_json(completed: &RuntimeLayoutCompleted) -> Value {
+    layout_fields_json(
+        completed.key,
+        &completed.frames,
+        completed.projection_duration_us,
+        completed.cache_hit,
+    )
+}
+
+// 내부 진단 기능을 어떤 조합으로 켜더라도 외부로 보내는 필드는 같다.
+fn layout_fields_json(
+    key: RuntimeUaCascadeKey,
+    frames: &[spinon_runtime::RuntimeLayoutFrame],
+    projection_duration_us: u128,
+    cache_hit: bool,
+) -> Value {
     json!({
-        "key": key_json(completed.key),
+        "key": key_json(key),
         "unit": "css-px",
-        "projectionDurationUs": completed.projection_duration_us,
-        "cacheHit": completed.cache_hit,
-        "frames": completed.frames.iter().map(|frame| json!({
+        "projectionDurationUs": projection_duration_us,
+        "cacheHit": cache_hit,
+        "frames": frames.iter().map(|frame| json!({
             "nodeId": frame.node_id,
             "x": frame.x,
             "y": frame.y,
@@ -98,12 +113,12 @@ fn layout_error_json(error: &RuntimeLayoutFailure) -> Value {
 #[cfg(test)]
 mod tests {
     use super::{
-        ERR_ARGUMENT, layout_completed_json, layout_snapshot_json,
+        ERR_ARGUMENT, layout_fields_json, layout_snapshot_json,
         spinon_runtime_session_copy_layout_json,
     };
     use spinon_runtime::{
-        RuntimeLayoutCompleted, RuntimeLayoutFailure, RuntimeLayoutFrame, RuntimeLayoutSnapshot,
-        RuntimeLayoutState, RuntimeUaCascadeKey,
+        RuntimeLayoutFailure, RuntimeLayoutFrame, RuntimeLayoutSnapshot, RuntimeLayoutState,
+        RuntimeUaCascadeKey,
     };
 
     #[test]
@@ -136,33 +151,42 @@ mod tests {
 
     #[test]
     fn layout_json_reports_css_pixels_and_ordered_frames() {
-        let json = layout_completed_json(&RuntimeLayoutCompleted {
-            key: RuntimeUaCascadeKey {
-                generation: 1,
-                document_revision: 2,
-                render_tree_revision: 2,
-                style_revision: spinon_core::StyleRevision::INITIAL,
-                environment_revision: 0,
-            },
-            frames: vec![RuntimeLayoutFrame {
+        let key = RuntimeUaCascadeKey {
+            generation: 1,
+            document_revision: 2,
+            render_tree_revision: 3,
+            style_revision: spinon_core::StyleRevision::INITIAL,
+            environment_revision: 4,
+        };
+        let frames = [
+            RuntimeLayoutFrame {
                 node_id: 7,
-                x: 1.0,
-                y: 2.0,
-                width: 30.0,
-                height: 40.0,
-            }]
-            .into(),
-            render_snapshot: None,
-            projection_duration_us: 12,
-            cache_hit: true,
-            #[cfg(feature = "c04-runtime-gpu-fixture-test")]
-            grid_track_sizing_diagnostics: None,
-        });
+                x: 1.,
+                y: 2.,
+                width: 30.,
+                height: 40.,
+            },
+            RuntimeLayoutFrame {
+                node_id: 3,
+                x: 5.,
+                y: 6.,
+                width: 70.,
+                height: 80.,
+            },
+        ];
+        let json = layout_fields_json(key, &frames, 12, true);
         assert_eq!(json["unit"], "css-px");
         assert_eq!(json["projectionDurationUs"], 12);
         assert_eq!(json["cacheHit"], true);
-        assert_eq!(json["frames"][0]["nodeId"], 7);
-        assert_eq!(json["frames"][0]["x"], 1.0);
+        assert_eq!(
+            json["frames"],
+            serde_json::json!([
+                {"nodeId": 7, "x": 1.0, "y": 2.0, "width": 30.0, "height": 40.0},
+                {"nodeId": 3, "x": 5.0, "y": 6.0, "width": 70.0, "height": 80.0}
+            ])
+        );
+        assert_eq!(json.as_object().unwrap().len(), 5);
+        assert_eq!(json["key"], super::key_json(key));
     }
 
     #[test]
