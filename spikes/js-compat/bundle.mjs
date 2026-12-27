@@ -14,11 +14,12 @@ export function globals(code) {
   return [...new Set(globalScope.through.map(ref => ref.identifier.name))].sort();
 }
 
-export async function bundle(entry) {
+export async function bundle(entry, mode = 'production') {
+  assert.ok(mode === 'development' || mode === 'production', '지원하지 않는 빌드 모드');
   const result = await build({
-    root, configFile: false, envFile: false, logLevel: 'error', mode: 'production',
+    root, configFile: false, envFile: false, logLevel: 'error', mode,
     oxc: { jsx: { runtime: 'automatic' } },
-    define: { 'process.env.NODE_ENV': '"production"' },
+    define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
     build: {
       write: false, target: 'es2022', minify: false, sourcemap: false,
       lib: { entry: root + entry, formats: ['iife'], name: 'Probe' },

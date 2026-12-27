@@ -87,6 +87,14 @@ impl SpinonS05Counter {
                 if value > 999 || text != value.to_string() {
                     return Err(DRAW);
                 }
+                // GPU 제출 전 동일한 Rust 트리를 읽는 JS DOM의 결과도 대조한다.
+                let verify = format!(
+                    "if (document.documentElement?.textContent !== '{value}') throw Error('S05_COUNTER_DOM')"
+                );
+                let result = self.session.eval(&verify, TaskPriority::Background);
+                if result.status != 0 || result.report.contains("timer_failures=") {
+                    return Err(RUNTIME);
+                }
                 return Ok((doc, node, value));
             }
             if start.elapsed() >= Duration::from_secs(5) {

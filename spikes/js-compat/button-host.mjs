@@ -89,6 +89,12 @@ export function createButtonRoot() {
     finalizeInitialChildren: () => false,
     maySuspendCommit: () => false,
     shouldAttemptEagerTransition: () => false,
+    // 현재 모바일 입력에는 브라우저의 window.event가 없다. React DOM과 같은 부재 값을 쓴다.
+    ...(process.env.NODE_ENV === 'development' ? {
+      resolveEventTimeStamp: () => -1.1,
+      resolveEventType: () => null,
+      trackSchedulerEvent() {},
+    } : {}),
     detachDeletedInstance() {},
     setCurrentUpdatePriority(next) { priority = next; },
     getCurrentUpdatePriority: () => priority,

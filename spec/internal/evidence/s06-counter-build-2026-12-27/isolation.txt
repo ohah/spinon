@@ -1,0 +1,4 @@
+aarch64-apple-ios-sim default-aarch64-apple-ios-sim.a 65585728 [] False
+aarch64-apple-ios-sim libspinon_ffi.a 65747712 ['spinon_s05_counter_confirm', 'spinon_s05_counter_free', 'spinon_s05_counter_new', 'spinon_s05_counter_press', 'spinon_s05_counter_surface', 'spinon_s05_counter_tap'] True
+aarch64-linux-android default-aarch64-linux-android.a 88721006 [] False
+aarch64-linux-android libspinon_ffi.a 88941686 ['spinon_s05_counter_confirm', 'spinon_s05_counter_free', 'spinon_s05_counter_new', 'spinon_s05_counter_press', 'spinon_s05_counter_surface', 'spinon_s05_counter_tap'] True

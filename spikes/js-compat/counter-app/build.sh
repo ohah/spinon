@@ -13,8 +13,8 @@ env -u IPHONEOS_DEPLOYMENT_TARGET xcrun --sdk macosx clang++ -std=c++20 -O2 chec
 app="$out/Counter.app"
 mkdir -p "$app" "$out/classes" "$out/lib/arm64-v8a"
 # 경로 주석까지 세션 실행기와 동일하게 만들기 위해 같은 곳에서 빌드한다.
-(cd .. && node counter-app/bundle.mjs "$out/renderer.inc")
-common=(-DSPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST=1 -I"$out" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
+node bundle.mjs "$out/scripts" "${SPINON_COUNTER_MODE:-production}"
+common=(-DSPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST=1 -I"$out/scripts" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
   -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
 cp Info.plist "$app"
 xcrun --sdk iphonesimulator clang++ -target arm64-apple-ios18.0-simulator \

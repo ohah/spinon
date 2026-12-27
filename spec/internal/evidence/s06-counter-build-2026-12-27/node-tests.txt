@@ -1,0 +1,26 @@
+✔ 개발·프로덕션 카운터는 실행 위치와 무관하게 한 대상당 한 JS를 만든다 (5736.378458ms)
+✔ 전역 참조에 지역 변수와 속성 이름을 포함하지 않는다 (41.981541ms)
+✔ 대상별 모듈과 접근 경로를 구분한다 (0.60025ms)
+✔ engine (151.964416ms)
+✔ mobile-bare (58.72475ms)
+✔ scheduling-bare (4.600583ms)
+✔ mobile-date (25.759125ms)
+✔ scheduling-date (13.939208ms)
+✔ mobile-timer (25.7365ms)
+✔ scheduling-timer (3.045291ms)
+✔ mobile-channel (38.870375ms)
+✔ scheduling-channel (10.238708ms)
+✔ mobile-immediate (24.024041ms)
+✔ scheduling-immediate (2.873167ms)
+✔ mobile-channelOnly (13.570167ms)
+✔ scheduling-channelOnly (5.200333ms)
+✔ mobile-noClear (14.101958ms)
+✔ scheduling-noClear (4.422292ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5825.02675

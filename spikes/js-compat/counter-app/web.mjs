@@ -3,18 +3,29 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
-import { bundle } from '../bundle.mjs';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-const {code,report} = await bundle('web.jsx');
+const load = file => readFileSync(resolve(process.argv[2], file));
+const code = load('web.js');
+const page = load('index.html');
+const {web: report, mode} = JSON.parse(load('report.json'));
+assert.equal(createHash('sha256').update(code).digest('hex'), report.sha256);
 assert.ok(report.modules.includes('counter.jsx'));
 const server=createServer((req,res)=>{
-  if (req.url === '/app.js') {
+  if (req.url === '/web.js') {
     res.writeHead(200,{'content-type':'text/javascript'});
     res.end(code);
     return;
   }
+  if (req.url !== '/') {
+    res.writeHead(404);
+    res.end();
+    return;
+  }
   res.writeHead(200,{'content-type':'text/html; charset=utf-8'});
-  res.end('<!doctype html><main id="app"></main><div id="outside">바깥</div><script src="/app.js"></script>');
+  res.end(page);
 });
 const run = async (...args) => (await promisify(execFile)(process.env.AGENT_BROWSER_BIN || 'agent-browser',
   ['--session','spinon-counter-'+process.pid,...args],{timeout:30000,encoding:'utf8'})).stdout.trim();
@@ -40,7 +51,7 @@ try {
     }
     assert.deepEqual(values,['0','0','1','2','3']);
     assert.deepEqual(names,values);
-    console.log(JSON.stringify({i,ua,sha256:report.sha256,values,names}));
+    console.log(JSON.stringify({i,mode,ua,sha256:report.sha256,values,names}));
   }
 } finally {
   server.close();

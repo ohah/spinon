@@ -8,7 +8,6 @@
 set -eu
 export CARGO_TARGET_DIR="$OUT/target"
 app=spikes/js-compat/counter-app
-node "$app/web.mjs"
 mobile_build() {
     cargo build --locked -p spinon-ffi --release --target aarch64-apple-ios-sim --target aarch64-linux-android "$@"
 }
@@ -18,7 +17,8 @@ for t in aarch64-apple-ios-sim aarch64-linux-android; do
 done
 mobile_build --features s05-counter-app-fixture-test
 python3 -I -S "$app/isolation.py" "$OUT" "$CARGO_TARGET_DIR"
-SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST=1 "$app/build.sh" "$OUT/app" "$CARGO_TARGET_DIR"
+SPINON_COUNTER_MODE=development SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST=1 "$app/build.sh" "$OUT/app" "$CARGO_TARGET_DIR"
+node "$app/web.mjs" "$OUT/app/scripts"
 ```
 
 세로 방향의 전용 Android 에뮬레이터와 iOS 시뮬레이터에서만 실행한다. iOS는 전용 기기 집합 경로 `SPINON_SIM_DEVICE_SET`, idb 실행 파일 `IDB`, 같은 기기에 연결된 소켓 경로 `IDB_SOCKET`을 내보낸다. 실행기는 기존 시험 앱이 있으면 중단하고, 새로 설치한 시험 앱은 종료 시 삭제한다. Android는 HOME, iOS는 설정 앱으로 전환한다. 캡처와 로그는 실행마다 새 경로를 쓴다.
@@ -29,3 +29,11 @@ python3 -I -S "$app/run.py" ios "$SIM_UDID" "$OUT/app" "$OUT/ios"
 ```
 
 [접근성 이름과 영역](../../../spec/internal/0100-counter-accessibility.md)도 함께 검사한다. Android 실행기는 별도 검사 패키지 `dev.spinon.counter.inspect`를 설치한 뒤 OS 활성 창을 읽고 종료 시 제거한다. `SPINON_ANDROID_ACCESSIBILITY_CLICK=1`을 설정하면 복귀 후 첫 입력을 UiAutomation의 ACTION_CLICK으로 실행한다. iOS는 idb로 접근성 트리를 조회하고 터치 입력을 사용한다.
+
+[0101의 Vite 빌드](../../../spec/internal/0101-counter-build.md)에서 JS와 HTML만 만들려면 저장소 루트에서 다음을 실행한다. production 모드는 기존 빌드의 기본값이다. 출력은 매번 새 디렉터리를 지정한다.
+
+```sh
+node "$app/bundle.mjs" "$OUT/web-preview" development
+node "$app/web.mjs" "$OUT/web-preview"
+(cd spikes/js-compat && node --test)
+```
