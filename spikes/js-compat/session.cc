@@ -61,8 +61,10 @@ void Wait(const Session &session, const std::string &condition) {
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 8) return 2;
-  Check(Eval(Open(), Read(argv[7])) == 0, "문자 변환");
+  if (argc != 9) return 2;
+  Check(Eval(Open(), Read(argv[7])) == 0, "주소와 쿼리");
+  std::puts("url=match chrome=53 standard_node=5");
+  Check(Eval(Open(), Read(argv[8])) == 0, "문자 변환");
   std::puts("codec=match");
   CheckFrames(Read(argv[6]));
   CheckScheduler(Read(argv[5]));

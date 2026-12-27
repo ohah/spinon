@@ -38,6 +38,8 @@ c04-12-root-html-text-paint-fixture-test = [
 c19-2-box-paint-opacity-fixture-test = []
 
 [dependencies]
+serde_json = "=1.0.151"
+url = "=2.5.8"
 encoding_rs = "=0.8.42"
 html5ever = "=0.40.1"
 spinon-core = { path = "../spinon-core" }
@@ -51,7 +53,6 @@ spinon-text-layout = { path = "../spinon-text-layout" }
 
 [dev-dependencies]
 flate2 = "=1.1.10"
-serde_json = "=1.0.151"
 sha2 = "=0.11.1"
 
 [lints.rust]

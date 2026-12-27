@@ -3,6 +3,7 @@ mod encoding;
 mod host;
 mod root_html;
 mod session;
+mod url_api;
 mod v8;
 
 pub use root_html::RootHtmlEnvironmentSnapshot;

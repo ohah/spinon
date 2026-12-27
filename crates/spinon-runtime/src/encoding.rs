@@ -2,7 +2,7 @@
 use encoding_rs::{CoderResult, Decoder, DecoderResult, Encoding};
 use std::ffi::c_void;
 
-type Write = unsafe extern "C" fn(*mut c_void, *const u8, usize) -> i32;
+pub(crate) type Write = unsafe extern "C" fn(*mut c_void, *const u8, usize) -> i32;
 
 #[repr(C)]
 pub(crate) struct DecoderHost {
@@ -72,7 +72,7 @@ impl State {
 }
 
 // 호스트는 입력 포인터를 length 바이트만큼 읽을 수 있게 유지하며 빈 입력에만 NULL을 쓴다.
-unsafe fn source<'a>(bytes: *const u8, length: usize) -> Option<&'a [u8]> {
+pub(crate) unsafe fn source<'a>(bytes: *const u8, length: usize) -> Option<&'a [u8]> {
     if length == 0 {
         return Some(&[]);
     }

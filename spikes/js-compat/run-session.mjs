@@ -19,6 +19,16 @@ function referenceCase(name, path) {
   const expected = JSON.parse(readFileSync(new URL(
     '../../spec/internal/evidence/' + path + '/chrome.json', import.meta.url), 'utf8'));
   assert.ok(Array.isArray(expected) && expected.length);
+  if (name === 'url') {
+    // 공백 호스트와 빈 쿼리 구분자는 표준 규칙을 따르는 Node의 독립 관측을 쓴다.
+    const node = JSON.parse(readFileSync(new URL(
+      '../../spec/internal/evidence/' + path + '/node.json', import.meta.url), 'utf8'));
+    assert.equal(expected.length, 58);
+    assert.equal(node.length, expected.length);
+    assert.deepEqual(node.flatMap((row, i) =>
+      JSON.stringify(row) === JSON.stringify(expected[i]) ? [] : [i]), [9,16,36,37,39,40]);
+    for (const index of [16,36,37,39,40]) expected[index] = node[index];
+  }
   return [name + '.js', source + '\n;(' + function compare(key, expected) {
     const actual = JSON.parse(globalThis[key]);
     if (actual.length !== expected.length) throw Error(key + ' length ' + actual.length);
@@ -67,6 +77,7 @@ try {
       ['timers.js', input], ['mobile.js', code], ['renderer.js', renderer.code],
       ['diagnostics.js', diagnostics], ['scheduler.js', scheduler.code],
       ['frames.js', readFileSync(new URL('frames.js', import.meta.url), 'utf8')],
+      referenceCase('url', 'j05-url-2026-12-27'),
       referenceCase('encoding', 'j05-encoding-2026-12-27'),
     ];
     names = entries.map(([name]) => name);

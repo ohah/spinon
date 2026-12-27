@@ -78,3 +78,5 @@ python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
 ## J05 웹 기본형
 
 `node web-reference.mjs encoding`으로 Chrome의 encoding.js 관측 배열을 추출한다. 변경 전 같은 입력으로 기준을 확인한다. 위 세션 빌드와 run-session.mjs의 ios, android 실행은 내부 근거에 저장한 chrome.json과 각 행을 대조한다. 다르면 인덱스와 양쪽 값을 보고한다.
+
+주소는 `node web-reference.mjs url` 및 `node -e "require('./url.js'); console.log(globalThis.urlCheck)"`로 Chrome과 Node의 독립 결과를 수집한다. 두 기준이 다른 행은 [비교 계획](../../plan/j05-url.md)의 판정을 고정한다.

@@ -96,6 +96,8 @@ SpinonV8Runtime *spinon_v8_runtime_new(SpinonNodeCallback node_callback,
 int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime);
 // open의 플래그는 하위 비트부터 fatal, ignoreBOM이다. write는 동기 호출이다.
 typedef int32_t (*SpinonStringWrite)(void *, const uint8_t *, size_t);
+typedef int32_t (*SpinonUrlCallback)(const uint8_t *, size_t, SpinonStringWrite, void *);
+int32_t spinon_v8_runtime_enable_url(SpinonV8Runtime *runtime, SpinonUrlCallback callback);
 typedef struct SpinonDecoderHost {
   void *(*open)(const uint8_t *, size_t, uint32_t, SpinonStringWrite, void *);
   int32_t (*decode)(void *, const uint8_t *, size_t, uint32_t, SpinonStringWrite, void *);

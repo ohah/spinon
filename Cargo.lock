@@ -1817,6 +1817,7 @@ dependencies = [
  "spinon-style-to-layout",
  "spinon-style-to-render",
  "spinon-text-layout",
+ "url",
 ]
 
 [[package]]

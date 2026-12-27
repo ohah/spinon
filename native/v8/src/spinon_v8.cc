@@ -51,6 +51,7 @@ struct SpinonDecoder {
 
 struct SpinonV8Runtime {
   SpinonDecoderHost decoder_host{};
+  SpinonUrlCallback url = nullptr;
   std::map<SpinonDecoder *, std::unique_ptr<SpinonDecoder>> decoders;
   SpinonTaskDiagnostics diagnostics;
   std::string last_diagnostics;
@@ -841,6 +842,7 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 #include "spinon_tasks.inc"
 #include "spinon_frames.inc"
 #include "spinon_encoding.inc"
+#include "spinon_url.inc"
 
 extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
     SpinonNodeCallback node_callback, SpinonTextCallback text_callback,
