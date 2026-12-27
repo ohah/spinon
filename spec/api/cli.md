@@ -35,7 +35,7 @@ node packages/cli/src/main.mjs profile --platform web --json
 - [구현](../../packages/cli/src/main.mjs)은 web을 기본 대상으로 사용한다. devices와 doctor는 지정을 생략하면 세 대상을 조회한다. 기기 실행 시 준비된 대상이 정확히 하나여야 한다. 복수 대상은 `--device`로 한정한다. iOS는 `SPINON_SIM_DEVICE_SET`으로 별도 기기 집합을 선택할 수 있다.
 - 모바일은 Apple Silicon macOS에 Xcode, 고정 V8 리비전과 대상별 정적 라이브러리, Rust 대상이 필요하다. Android는 SDK 36, 고정 NDK, JDK 17과 ARM64 에뮬레이터가 필요하다. doctor는 설치 확인용이며 컴파일·부팅·서명 성공까지 보장하지 않는다. 자동 설치하지 않는다.
 - [빌드](../../packages/cli/src/bundle.mjs) 결과는 app.js, app.js.map, report.json과 플랫폼별 index.html, Counter.apk 또는 Counter.app이다. 웹과 내장 V8이 App.jsx의 기본 내보내기를 각각 마운트한다. 모바일은 현재 [숫자 버튼](../internal/0099-counter-app.md) 한 개만 그린다. 0~999의 값이 클릭마다 갱신되어야 한다. 별도 CSS 파일과 청크·에셋 로드는 미지원이다. 모바일 JS는 8 MiB까지다. 화면 확인과 입력에는 CLI의 dev가 필요하다. build의 모바일 결과는 단독 배포용이 아니다.
-- [개발 실행](../../packages/cli/src/dev.mjs)은 Vite의 파일 감시를 사용한다. 웹은 127.0.0.1에서만 서비스한다. Android·iOS는 각 실행에 임의 앱 ID를 만들고, 수정 후 앱 전용 파일을 교체하고 새 프로세스를 시작한다. 소스 빌드 오류는 현재 화면을 유지하고 파일·행·열을 보고한다. 다음 정상 빌드에서 전체 리로드한다. 네이티브 코드 변경은 재실행이 필요하다. 첫 빌드나 앱 시작 실패는 명령을 종료한다. 생성 도중 실패하면 부분 결과가 남을 수 있다.
+- [개발 실행](../../packages/cli/src/dev.mjs)은 Vite의 파일 감시를 사용한다. 웹은 127.0.0.1에서만 서비스한다. Android·iOS는 각 실행에 임의 앱 ID를 만들고, 수정 후 앱 전용 파일을 교체하고 새 프로세스를 시작한다. 소스 빌드 오류는 현재 화면을 유지하고 파일·행·열을 보고한다. 다음 정상 빌드에서 전체 리로드한다. 네이티브 코드 변경은 재실행이 필요하다. 첫 빌드 실패나 OS의 앱 실행 실패는 명령을 종료한다. 생성 도중 실패하면 부분 결과가 남을 수 있다.
 - [모바일 확인](../../packages/cli/src/native.mjs)은 전용 가상 기기의 OS 화면을 로컬 임시 경로에 캡처한다. 버튼과 프레임 표식을 검사한 뒤 PNG를 지운다. 다른 앱이나 알림이 가리면 확인이 늦어지거나 실패할 수 있다. 개발 화면에서만 [버튼 역할·현재 숫자·접근성 영역](../internal/0100-counter-accessibility.md)을 노출한다. 웹 버튼의 접근성 이름은 DOM 본문이다. SIGINT·SIGTERM으로 종료하면 서버와 현재 세션을 닫고 이번에 설치한 앱을 제거한다. 강제 종료·기기 연결 해제 시 정리가 남을 수 있다.
 
 ## 기계 판독 계약
@@ -46,3 +46,11 @@ node packages/cli/src/main.mjs profile --platform web --json
 - inspect tree와 inspect node는 nodes 배열을 반환한다. 숫자 버튼의 node, role, value, source를 포함한다. 웹의 1은 이 개발 도구의 논리 ID다. 모바일은 Rust 노드·문서·렌더 번호와 표면 세대, 프레임, 물리 영역을 기록한다. 확인 대기 중 또는 `--revision`과 현재 버전이 다르면 STALE이다.
 - logs의 events는 UTC 시각과 이벤트 종류, 화면 순번을 포함한다. 최근 100건 중 `--limit` 1~100건, 기본 30건이다. 원본 콘솔이나 임의 앱 문자열을 보관하지 않는다. profile의 builds는 최근 20회에 대해 세대, Vite 종료 시각, 처리 시간(ms), JS 크기와 해시를 반환한다. GPU 프로파일은 아니다.
 - [실행 근거](../internal/evidence/s13-developer-cli-2026-12-27/README.md)에는 실제 브라우저와 가상 기기의 두 번의 코드 변경이 있다. 실기기·공개 배포 버전은 미검증이다. 첫 계약이므로 이전 버전 이관 절차는 없다.
+
+## 개발 중 콘솔과 예외
+
+[콘솔 계약](../internal/0088-runtime-diagnostics.md)에 따라 인수를 변환하거나 기록하지 않는다. `console.warn("예시", 3)`은 개발 이벤트 type이 console, level이 warn, args가 2다. debug, log, info, warn, error를 세대당 최대 100건 기록한다. 전체 로그에는 기존 100건 순환 한도가 적용된다. 웹은 Chrome의 app.js 호출 위치와 error 이벤트를, 모바일은 개발 앱에서 V8이 실행한 번들의 호출 위치와 포착한 예외를 사용한다. 브라우저 자체 콘솔 동작은 유지한다.
+
+이벤트의 generation은 마지막으로 성공한 빌드의 세대다. 세대별 app.js.map으로 file, line, column을 찾는다. 행과 열은 1부터 세며 내부 모듈 또는 매핑이 없는 위치는 null이다. JS가 같아도 소스맵 변경으로 전체 리로드한다. 처리되지 않은 앱 예외가 전달되면 type이 runtime-error, code가 RUNTIME인 이벤트를 남기고 해당 화면의 inspect를 거부한다. 파일 감시는 유지하며 저장 후 다시 실행한다. 프로세스 강제 종료나 기기 연결 실패의 복구, 모든 비동기 거절, 콘솔 본문, 상태 유지 HMR은 범위 밖이다.
+
+[세 대상의 원본 위치와 복구 검사](../internal/evidence/s12-preview-2026-12-28/README.md)

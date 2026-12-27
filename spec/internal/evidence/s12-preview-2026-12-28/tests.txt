@@ -1,0 +1,20 @@
+✔ 프로젝트·출력 경로를 보존하고 인자·빌드 실패를 구분한다 (451.814375ms)
+✔ 진단은 읽기 전용이며 여러 대상 중 임의 선택을 막는다 (444.70725ms)
+✔ 빌드 위치와 모바일 대상이 달라도 번들·소스맵을 재현한다 (269.253167ms)
+✔ 세션·리비전·노드와 로그 수명 및 재시작 경계를 유지한다 (35.661375ms)
+✔ 프로토콜 협상, 표준 입력 종료, 프로젝트 설정 경계 (356.579042ms)
+✔ stdio의 프로젝트 경계·결과·수명과 허용하지 않는 동작 (289.046917ms)
+ios revision 6 value 12 tree node logs profile ok
+android revision 6 value 12 tree node logs profile ok
+web revision 6 value 12 tree node logs profile ok
+✔ 세 대상의 CLI와 로컬 MCP 응답 전체 대조 (1082.670125ms)
+✔ 앱 모듈의 콘솔 위치와 예외를 현재 세대의 원본으로만 연결한다 (457.464708ms)
+✔ 잘못된 진단과 과도한 호출을 버리고 매핑을 추측하지 않는다 (0.272667ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1842.707042

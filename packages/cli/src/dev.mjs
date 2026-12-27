@@ -8,9 +8,10 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Diagnostic, demand } from './common.mjs';
 import { compile } from './bundle.mjs';
 import { nativeBuild, preview } from './native.mjs';
+import { observeRuntime, runtimeReporter } from './runtime.mjs';
 import { publish } from './session.mjs';
 
-async function webPreview(session, bundle, port) {
+async function webPreview(session, bundle, port, reporter) {
   const token = randomBytes(16).toString('hex');
   let current = bundle;
   let origin;
@@ -22,6 +23,8 @@ async function webPreview(session, bundle, port) {
     if (!origin || 'http://'+req.headers.host !== origin) return send('',undefined,403);
     if (req.method === 'POST' && req.headers.origin === origin &&
         req.url === '/frame/'+token+'/'+session.generation) {
+      reporter().report(req.headers['x-spinon-diagnostic']);
+      if (reporter().failed) return send('');
       const value = req.headers['x-spinon-number'];
       if (typeof value === 'string' && /^(0|[1-9]\d{0,2})$/.test(value)) {
         session.frame({node:1,role:'button',value:Number(value),source:'dom'});
@@ -35,6 +38,7 @@ async function webPreview(session, bundle, port) {
     if (req.url !== '/') return send('',undefined,404);
     const client = `<script>
       const generation = ${session.generation};
+      (${observeRuntime.toString()})('/frame/${token}/' + generation);
       const observer = new MutationObserver(() => {
         const button = document.querySelector('#app button');
         if (button) fetch('/frame/${token}/' + generation, {method:'POST',headers:{'X-Spinon-Number':button.textContent}}).catch(()=>{});
@@ -79,12 +83,15 @@ export async function dev(directory, device, options, emit) {
     if (ctrl.signal.aborted) return;
     session = publish(device,pkg?.id || 'web',emit,directory);
     session.build(initial.report);
+    let runtime = runtimeReporter(session,initial);
     if (mobile) {
       app = preview(device,work,pkg);
       app.install();
-    } else app = await webPreview(session,initial,Number(options.port || 0));
+    } else app = await webPreview(session,initial,Number(options.port || 0),()=>runtime);
     session.record('ready',app.url ? {url:app.url} : {});
-    let last, previous = initial.report.files[0].sha256;
+    // 실행 코드가 같아도 원본 코드의 위치가 달라지면 새 소스맵으로 교체한다.
+    const identity = bundle => bundle.report.files.map(f=>f.sha256).join('.');
+    let last, previous = identity(initial);
     let failure = false;
     let pendingSince = Date.now();
     while (!ctrl.signal.aborted) {
@@ -92,10 +99,11 @@ export async function dev(directory, device, options, emit) {
         changed = 0;
         try {
           const next = await build();
-          const hash = next.report.files[0].sha256;
-          if (previous !== hash || failure) {
+          const hash = identity(next);
+          if (previous !== hash || failure || runtime.failed) {
             app.restart(mobile ? next.code : next);
             session.build(next.report);
+            runtime = runtimeReporter(session,next);
             previous = hash;
             pendingSince = Date.now();
             failure = false;
@@ -108,8 +116,9 @@ export async function dev(directory, device, options, emit) {
           emit({type:'diagnostic',code:e.code,message:e.message,...e.details});
         }
       }
-      if (mobile) {
-        const frame = await app.refresh(last,ctrl.signal,session.invalidate);
+      if (mobile && !runtime.failed) {
+        const frame = await app.refresh(last,ctrl.signal,session.invalidate,runtime);
+        if (runtime.failed) continue;
         if (frame) {
           last = frame;
           const u = Math.floor(Math.min(frame.width,frame.height)/100);

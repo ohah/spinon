@@ -25,7 +25,7 @@ fi
 common=(-DSPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST=1 -I"$out/scripts" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
   -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
 if [[ "${SPINON_CLI_PREVIEW:-0}" = 1 && "$platform" != both ]]; then
-  common+=(-DSPINON_CLI_PREVIEW=1)
+  common+=(-DSPINON_CLI_PREVIEW=1 -I"$PWD")
 fi
 if [[ "$platform" != android ]]; then
   cp Info.plist "$app"

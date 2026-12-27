@@ -37,6 +37,9 @@ void FinishTaskDiagnostics(SpinonV8Runtime *runtime) {
 void RecordConsoleCall(const v8::FunctionCallbackInfo<v8::Value> &args) {
   auto *runtime = static_cast<SpinonV8Runtime *>(args.GetIsolate()->GetData(0));
   auto &diagnostics = runtime->diagnostics;
+#ifdef SPINON_CLI_PREVIEW
+  spinon_preview::Console(runtime, kConsoleLevels[args.Data().As<v8::Uint32>()->Value()], args.Length());
+#endif
   if (diagnostics.calls == kMaxConsoleRecords) {
     IncrementDiagnostic(diagnostics.console_dropped);
     return;

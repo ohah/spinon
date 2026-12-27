@@ -90,7 +90,7 @@ R05 Android 수집 supervisor와 direct-touch join 분석기를 추가했다. �
 - [ ] **S09 첫 네 구현 비교** — 릴리스 빌드와 같은 실기기로 터치·첫 화면·자원 사용을 측정하고, 아직 없는 지표는 미측정으로 남긴다. 앱·입력·화면이 동등하지 않으면 순위를 내지 않는다. 관련 계약: [0002-ui-tree-events.md](0002-ui-tree-events.md) · API: 해당 없음 · 산출물: 미완료 · 근거: 없음
 - [ ] **S10 최소 CSS 계산** — 카운터 화면에 필요한 블록·Flex·크기·간격·색·글꼴 값을 빌드 변환과 런타임 계산으로 연결하고 웹 결과와 차이를 기록한다. 관련 계약: [0003-web-surface.md](0003-web-surface.md) · API 명세: 미작성 · 근거: 없음
 - [ ] **S11 표면·콜백 수명 복구** — 화면 회전·백그라운드 복귀·표면 재생성 시 GPU 자원, 노드 ID, JS 콜백을 안전하게 다시 연결한다. 관련 계약: [0002-ui-tree-events.md](0002-ui-tree-events.md) · API 명세: 미작성 · 근거: 없음
-- [ ] **S12 첫 개발 반복 경로** — Vite 개발 서버 변경을 감지해 Android·iOS 앱을 전체 리로드하고 콘솔·빌드 오류·소스맵 위치를 확인한다. 상태 보존 HMR은 다음 단계로 분리한다. 관련 계약: [0005-developer-tools.md](0005-developer-tools.md) · [로컬 CLI 계약 0.1.0-draft](api/cli.md) · [브라우저·가상 기기 실행](internal/evidence/s13-developer-cli-2026-12-27/README.md) · 전체 리로드·빌드 실패 위치·소스맵은 확인했다. 런타임 콘솔과 예외 위치 연결은 남아 있다.
+- [x] **S12 첫 개발 반복 경로** — Vite 개발 서버 변경을 감지해 Android·iOS 앱을 전체 리로드하고 콘솔·빌드 오류·소스맵 위치를 확인한다. 상태 보존 HMR은 다음 단계로 분리한다. 관련 계약: [0005-developer-tools.md](0005-developer-tools.md) · [로컬 CLI 계약 0.1.0-draft](api/cli.md) · [브라우저·가상 기기 실행](internal/evidence/s13-developer-cli-2026-12-27/README.md) · [콘솔·예외 위치와 복구](internal/evidence/s12-preview-2026-12-28/README.md) · 숫자 버튼에서 전체 리로드, 콘솔 메타데이터, 빌드 오류와 실행 예외의 원본 위치를 확인했다.
 - [x] **S13 최소 스피논 CLI** — create·dev·build·doctor 명령으로 예제 생성, 웹·Android·iOS 실행과 도구 체인 진단을 한 경로에서 제공한다. 실패는 종료 코드와 원인 메시지로 구분한다. 관련 계약: [0005-developer-tools.md](0005-developer-tools.md) · [로컬 CLI 계약 0.1.0-draft](api/cli.md) · [브라우저·가상 기기 실행](internal/evidence/s13-developer-cli-2026-12-27/README.md) · Apple Silicon macOS의 로컬 도구 범위다. 공개 제품과 실기기 지원은 미정이다.
 
 ## 3. 실사용 UI

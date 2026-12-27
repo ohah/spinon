@@ -1,0 +1,12 @@
+android production 34190488 /* spinon-cli-preview */ False
+android production 34190488 preview.js False
+android production 34190488 %d diagnostic %s %d %d %d False
+android dev 34485400 /* spinon-cli-preview */ True
+android dev 34485400 preview.js True
+android dev 34485400 %d diagnostic %s %d %d %d True
+ios production 49624320 /* spinon-cli-preview */ False
+ios production 49624320 preview.js False
+ios production 49624320 %d diagnostic %s %d %d %d False
+ios dev 49921280 /* spinon-cli-preview */ True
+ios dev 49921280 preview.js True
+ios dev 49921280 %d diagnostic %s %d %d %d True

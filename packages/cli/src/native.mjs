@@ -62,7 +62,7 @@ export function preview(device, directory, packageInfo) {
   const android = (...args) => command(adb,['-s',device.id,...args]);
   const shell = (...args) => android('shell',...args);
   const inside = script => shell("run-as " + id + " sh -c '" + script + "'");
-  let installed = false, docs, pid;
+  let installed = false, docs, pid, seen = 0;
   function write(name, contents) {
     if (ios) {
       writeFileSync(join(docs,name+'.tmp'),contents);
@@ -83,6 +83,7 @@ export function preview(device, directory, packageInfo) {
     return existsSync(file) ? readFileSync(file,'utf8').trim() : '';
   }
   function launch() {
+    seen = 0;
     if (ios) pid = sim('launch',id).split(' ').at(-1);
     else {
       shell('am','start','-W','-n',id+'/dev.spinon.counter.CounterActivity');
@@ -112,9 +113,15 @@ export function preview(device, directory, packageInfo) {
       }
       launch();
     },
-    async refresh(last, signal, invalidate) {
+    async refresh(last, signal, invalidate, runtime) {
       const lines = trace().split('\n').filter(Boolean);
       demand(lines.every(line => line.startsWith(pid+' ')),'STALE','앱 프로세스가 교체됐습니다.');
+      const prefix = pid+' diagnostic ';
+      for (const line of lines.slice(seen)) {
+        if (line.startsWith(prefix)) runtime.report(line.slice(prefix.length));
+      }
+      seen = lines.length;
+      if (runtime.failed) return null;
       demand(!lines.some(line => /^\d+ (surface|tap|confirm) -/.test(line)),
         'RUNTIME','앱 실행이 실패했습니다. 버튼의 숫자와 처리기를 확인하세요.');
       const row = lines.findLast(line => line.startsWith(pid+' frame '));

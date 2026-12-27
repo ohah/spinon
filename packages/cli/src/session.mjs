@@ -22,7 +22,7 @@ export function publish(target, id, emit, directory=process.cwd()) {
   const path = join(storage(true),session+'.json');
   const state = {session, project:projectKey(directory), owner:process.pid, ...target, app:id, revision:0, generation:0, events:[], builds:[], tree:null};
   const record = (type, data={}) => {
-    const event = {time:new Date().toISOString(),type,revision:state.revision,...data};
+    const event = {time:new Date().toISOString(),type,generation:state.generation,revision:state.revision,...data};
     state.events = [...state.events.slice(-99),event];
     writeFileSync(path+'.tmp', JSON.stringify(state), {flag:'wx',mode:0o600});
     renameSync(path+'.tmp',path);

@@ -3,6 +3,11 @@
 #include <libplatform/libplatform.h>
 #include <v8.h>
 
+#ifdef SPINON_CLI_PREVIEW
+#include "preview_trace.h"
+#include <string_view>
+#endif
+
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
@@ -87,10 +92,19 @@ struct SpinonV8Runtime {
 #endif
   std::string error;
   std::string collection_error;
+#ifdef SPINON_CLI_PREVIEW
+  int preview_script = 0;
+  unsigned preview_calls = 0;
+  bool preview_failed = false;
+#endif
   bool was_terminated = false;
   bool document_commit_active = false;
   bool document_collection_poisoned = false;
 };
+
+#ifdef SPINON_CLI_PREVIEW
+#include "preview_v8.inc"
+#endif
 
 namespace {
 std::once_flag platform_once;
@@ -697,6 +711,9 @@ void OnEvent(const v8::FunctionCallbackInfo<v8::Value> &args) {
 }
 
 std::string ExceptionText(v8::Isolate *isolate, v8::TryCatch &try_catch) {
+#ifdef SPINON_CLI_PREVIEW
+  spinon_preview::Exception(isolate, try_catch);
+#endif
   v8::String::Utf8Value text(isolate, try_catch.Exception());
   return *text ? *text : "unknown JavaScript error";
 }
@@ -964,8 +981,15 @@ extern "C" int32_t spinon_v8_runtime_eval(SpinonV8Runtime *runtime,
       return -1;
     }
     v8::Local<v8::Script> script;
-    if (!v8::Script::Compile(context, text.ToLocalChecked()).ToLocal(&script) ||
-        script->Run(context).IsEmpty()) {
+    bool compiled = v8::Script::Compile(context, text.ToLocalChecked()).ToLocal(&script);
+#ifdef SPINON_CLI_PREVIEW
+    if (compiled && !runtime->preview_script &&
+        std::string_view(source).starts_with(spinon_preview::kStart)) {
+      runtime->preview_script = script->GetUnboundScript()->GetId();
+      runtime->isolate->SetCaptureStackTraceForUncaughtExceptions(true, 8);
+    }
+#endif
+    if (!compiled || script->Run(context).IsEmpty()) {
       runtime->was_terminated = try_catch.HasTerminated();
       runtime->error = ExceptionText(runtime->isolate, try_catch);
       return -1;
