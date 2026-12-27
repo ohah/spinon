@@ -4,6 +4,10 @@ use spinon_core::NodeId;
 
 use super::RuntimeRenderSnapshot;
 
+mod button;
+use button::ButtonGeometry;
+pub use button::{RuntimeButtonClick, RuntimeButtonInputError, RuntimeButtonSession};
+
 const MAX_PENDING_FRAMES: usize = 8;
 
 /// 한 registry 안에서 재사용하지 않는 submission frame ID입니다.
@@ -75,6 +79,7 @@ impl Eq for RuntimePresentationToken {}
 pub struct RuntimeConfirmedFrame {
     token: RuntimePresentationToken,
     snapshot: Arc<RuntimeRenderSnapshot>,
+    button: Option<ButtonGeometry>,
 }
 
 impl RuntimeConfirmedFrame {
@@ -161,6 +166,7 @@ impl Error for RuntimeConfirmedFrameError {}
 struct PendingFrame {
     token: RuntimePresentationToken,
     snapshot: Arc<RuntimeRenderSnapshot>,
+    button: Option<ButtonGeometry>,
 }
 
 /// 플랫폼 confirmation을 받은 submission만 입력용 immutable frame으로 발행합니다.
@@ -172,6 +178,7 @@ pub struct RuntimeConfirmedFrameRegistry {
     surface_generation: RuntimeSurfaceGeneration,
     max_pending: usize,
     next_frame_id: Option<NonZeroU64>,
+    next_input_sequence: Option<NonZeroU64>,
     pending: Vec<PendingFrame>,
     last_confirmed_frame_id: Option<RuntimeFrameId>,
     current_confirmed: Option<RuntimeConfirmedFrame>,
@@ -195,6 +202,7 @@ impl RuntimeConfirmedFrameRegistry {
             surface_generation,
             max_pending,
             next_frame_id: NonZeroU64::new(1),
+            next_input_sequence: NonZeroU64::new(1),
             pending,
             last_confirmed_frame_id: None,
             current_confirmed: None,
@@ -205,6 +213,14 @@ impl RuntimeConfirmedFrameRegistry {
     pub fn submit(
         &mut self,
         snapshot: Arc<RuntimeRenderSnapshot>,
+    ) -> Result<RuntimePresentationToken, RuntimeConfirmedFrameError> {
+        self.submit_frame(snapshot, None)
+    }
+
+    fn submit_frame(
+        &mut self,
+        snapshot: Arc<RuntimeRenderSnapshot>,
+        button: Option<ButtonGeometry>,
     ) -> Result<RuntimePresentationToken, RuntimeConfirmedFrameError> {
         if self.pending.len() >= self.max_pending {
             return Err(RuntimeConfirmedFrameError::PendingCapacityReached);
@@ -222,6 +238,7 @@ impl RuntimeConfirmedFrameRegistry {
         self.pending.push(PendingFrame {
             token: token.clone(),
             snapshot,
+            button,
         });
         Ok(token)
     }
@@ -254,6 +271,7 @@ impl RuntimeConfirmedFrameRegistry {
         let confirmed = RuntimeConfirmedFrame {
             token: pending.token,
             snapshot: pending.snapshot,
+            button: pending.button,
         };
         self.last_confirmed_frame_id = Some(token.frame_id);
         self.current_confirmed = Some(confirmed.clone());

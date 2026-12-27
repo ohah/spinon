@@ -62,8 +62,9 @@ pub use paint::{RuntimePaint, RuntimeSrgbColor};
 pub use pixel_map::RuntimePixelMap;
 pub use pointer::{RuntimeCursor, RuntimePointer};
 pub use presented_frame_registry::{
-    RuntimeConfirmedFrame, RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry,
-    RuntimeFrameId, RuntimePresentationToken, RuntimeSurfaceGeneration,
+    RuntimeButtonClick, RuntimeButtonInputError, RuntimeButtonSession, RuntimeConfirmedFrame,
+    RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry, RuntimeFrameId,
+    RuntimePresentationToken, RuntimeSurfaceGeneration,
 };
 
 pub use rounded::{
