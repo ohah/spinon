@@ -13,6 +13,14 @@ use std::sync::{Arc, Barrier, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+#[unsafe(no_mangle)]
+extern "C" fn spinon_v8_runtime_enable_encoding(
+    _: *mut super::SpinonV8Runtime,
+    _: *const crate::encoding::DecoderHost,
+) -> i32 {
+    0
+}
+
 mod button;
 mod frames;
 mod root_html_block_borders;

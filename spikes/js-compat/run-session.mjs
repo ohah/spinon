@@ -14,6 +14,20 @@ const diagnostics = readFileSync(new URL('diagnostics.js', import.meta.url), 'ut
 const browser = (...args) => call(process.env.AGENT_BROWSER_BIN || 'agent-browser',
   '--session', 'spinon-j02-' + process.pid, ...args);
 const adb = (...args) => call('adb', '-s', id, ...args);
+function referenceCase(name, path) {
+  const source = readFileSync(new URL(name + '.js', import.meta.url), 'utf8');
+  const expected = JSON.parse(readFileSync(new URL(
+    '../../spec/internal/evidence/' + path + '/chrome.json', import.meta.url), 'utf8'));
+  assert.ok(Array.isArray(expected) && expected.length);
+  return [name + '.js', source + '\n;(' + function compare(key, expected) {
+    const actual = JSON.parse(globalThis[key]);
+    if (actual.length !== expected.length) throw Error(key + ' length ' + actual.length);
+    expected.forEach((row, i) => {
+      if (JSON.stringify(actual[i]) !== JSON.stringify(row))
+        throw Error(key + '[' + i + '] ' + JSON.stringify(actual[i]) + ' != ' + JSON.stringify(row));
+    });
+  }.toString() + ')(' + JSON.stringify(name + 'Check') + ',' + JSON.stringify(expected) + ');'];
+}
 let remote, names;
 try {
   const scheduler = await bundle('scheduler-live.js');
@@ -53,6 +67,7 @@ try {
       ['timers.js', input], ['mobile.js', code], ['renderer.js', renderer.code],
       ['diagnostics.js', diagnostics], ['scheduler.js', scheduler.code],
       ['frames.js', readFileSync(new URL('frames.js', import.meta.url), 'utf8')],
+      referenceCase('encoding', 'j05-encoding-2026-12-27'),
     ];
     names = entries.map(([name]) => name);
     const files = entries.map(([name, text]) => {

@@ -42,7 +42,16 @@ struct SpinonTaskDiagnostics {
   uint64_t console_dropped = 0;
 };
 
+struct SpinonDecoder {
+  SpinonV8Runtime *owner = nullptr;
+  void *state = nullptr;
+  v8::Global<v8::Function> handle;
+  ~SpinonDecoder();
+};
+
 struct SpinonV8Runtime {
+  SpinonDecoderHost decoder_host{};
+  std::map<SpinonDecoder *, std::unique_ptr<SpinonDecoder>> decoders;
   SpinonTaskDiagnostics diagnostics;
   std::string last_diagnostics;
   std::map<int32_t, SpinonTimer> timers;
@@ -831,6 +840,7 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 #include "spinon_diagnostics.inc"
 #include "spinon_tasks.inc"
 #include "spinon_frames.inc"
+#include "spinon_encoding.inc"
 
 extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
     SpinonNodeCallback node_callback, SpinonTextCallback text_callback,
@@ -1082,6 +1092,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     runtime->diagnostics.pending.clear();
     runtime->frame_callbacks.clear();
     runtime->timers.clear();
+    runtime->decoders.clear();
     runtime->node_wrappers.clear();
     runtime->event_handler.Reset();
     runtime->context.Reset();

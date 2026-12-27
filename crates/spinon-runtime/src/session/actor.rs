@@ -147,6 +147,12 @@ pub(super) fn actor_loop(
         return;
     }
 
+    if unsafe { crate::v8::spinon_v8_runtime_enable_encoding(runtime, &crate::encoding::HOST) } != 0
+    {
+        unsafe { spinon_v8_runtime_free(runtime) };
+        let _ = ready.send(Err("V8 문자 변환 API를 설치하지 못했습니다".to_owned()));
+        return;
+    }
     if lock(&scheduler.state).frames.is_some()
         && unsafe { crate::v8::spinon_v8_runtime_enable_frames(runtime) } != 0
     {

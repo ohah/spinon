@@ -94,6 +94,15 @@ SpinonV8Runtime *spinon_v8_runtime_new(SpinonNodeCallback node_callback,
    대기 시간은 부호 있는 마이크로초이며 INT64_MAX는 예약 없음이다.
    한 건 실행의 결과는 성공 0, 만료된 작업 없음 1, 오류 -1이다. */
 int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime);
+// open의 플래그는 하위 비트부터 fatal, ignoreBOM이다. write는 동기 호출이다.
+typedef int32_t (*SpinonStringWrite)(void *, const uint8_t *, size_t);
+typedef struct SpinonDecoderHost {
+  void *(*open)(const uint8_t *, size_t, uint32_t, SpinonStringWrite, void *);
+  int32_t (*decode)(void *, const uint8_t *, size_t, uint32_t, SpinonStringWrite, void *);
+  void (*close)(void *);
+} SpinonDecoderHost;
+int32_t spinon_v8_runtime_enable_encoding(SpinonV8Runtime *runtime,
+                                           const SpinonDecoderHost *host);
 int64_t spinon_v8_runtime_timer_delay_us(SpinonV8Runtime *runtime);
 int32_t spinon_v8_runtime_run_timer(SpinonV8Runtime *runtime);
 /* 작업 큐 설치 직후 호스트가 프레임 신호를 공급할 때만 선택합니다.

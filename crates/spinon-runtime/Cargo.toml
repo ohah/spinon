@@ -38,6 +38,7 @@ c04-12-root-html-text-paint-fixture-test = [
 c19-2-box-paint-opacity-fixture-test = []
 
 [dependencies]
+encoding_rs = "=0.8.42"
 html5ever = "=0.40.1"
 spinon-core = { path = "../spinon-core" }
 spinon-image = { path = "../spinon-image" }

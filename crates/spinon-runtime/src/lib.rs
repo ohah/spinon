@@ -1,4 +1,5 @@
 mod bootstrap;
+mod encoding;
 mod host;
 mod root_html;
 mod session;

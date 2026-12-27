@@ -61,7 +61,9 @@ void Wait(const Session &session, const std::string &condition) {
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 7) return 2;
+  if (argc != 8) return 2;
+  Check(Eval(Open(), Read(argv[7])) == 0, "문자 변환");
+  std::puts("codec=match");
   CheckFrames(Read(argv[6]));
   CheckScheduler(Read(argv[5]));
   CheckTimerLifecycle();

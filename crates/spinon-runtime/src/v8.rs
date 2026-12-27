@@ -36,6 +36,10 @@ unsafe extern "C" {
     ) -> *mut SpinonV8Runtime;
     pub(crate) fn spinon_v8_runtime_enable_frames(runtime: *mut SpinonV8Runtime) -> i32;
     pub(crate) fn spinon_v8_runtime_run_frame(runtime: *mut SpinonV8Runtime, age_us: u64) -> i32;
+    pub(crate) fn spinon_v8_runtime_enable_encoding(
+        runtime: *mut SpinonV8Runtime,
+        host: *const crate::encoding::DecoderHost,
+    ) -> i32;
     pub(crate) fn spinon_v8_runtime_enable_tasks(runtime: *mut SpinonV8Runtime) -> i32;
     pub(crate) fn spinon_v8_runtime_timer_delay_us(runtime: *mut SpinonV8Runtime) -> i64;
     pub(crate) fn spinon_v8_runtime_run_timer(runtime: *mut SpinonV8Runtime) -> i32;
