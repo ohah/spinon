@@ -50,7 +50,8 @@ export function observeRuntime(endpoint) {
   function send(level,args,line=0,column=0) {
     if (level !== 'exception' && ++count > 100) return;
     const headers = {'X-Spinon-Diagnostic':[level,args,line,column].join(' ')};
-    pending = pending.then(()=>fetch(endpoint,{method:'POST',headers})).catch(()=>{});
+    const target = typeof endpoint === 'function' ? endpoint() : endpoint;
+    pending = pending.then(()=>fetch(target,{method:'POST',headers})).catch(()=>{});
   }
   for (const level of ['debug','log','info','warn','error']) {
     const original = console[level];
@@ -69,7 +70,7 @@ export function observeRuntime(endpoint) {
 }
 
 // 앱 루트와 분리해 마지막 정상 화면의 입력·상태를 보존한다.
-export function observeBuild(endpoint, generation) {
+export function observeBuild(endpoint, generation, changeStyle) {
   let alert, busy = false;
   setInterval(async () => {
     if (busy) return;
@@ -78,7 +79,12 @@ export function observeBuild(endpoint, generation) {
       const response = await fetch(endpoint);
       if (!response.ok) return;
       const state = await response.json();
-      if (state.generation !== generation) return location.reload();
+      if (state.generation !== generation) {
+        try {
+          if (!changeStyle || !await changeStyle(state.generation)) return location.reload();
+          generation = state.generation;
+        } catch { return location.reload(); }
+      }
       if (!state.error) {
         alert?.remove();
         alert = null;

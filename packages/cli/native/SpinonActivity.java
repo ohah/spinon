@@ -40,6 +40,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native boolean edit(long ptr, long node, String text);
     private static native boolean drag(long ptr, float x, float y, int dx, int dy, boolean start);
 
+    private static native boolean preview();
+    private static native int updateStyle(long ptr);
     private static native int coast(long ptr, double velocity, double from, double to);
     private VelocityTracker velocity;
     private boolean coasting, interrupted;
@@ -308,7 +310,27 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         if (interrupted) Thread.currentThread().interrupt();
     }
 
+    // 개발 앱에서만 렌더 큐가 대기 중인 갱신을 확인한다. 일반 입력과 같은 큐 순서를 지킨다.
+    private final Runnable checkStyle = new Runnable() {
+        @Override public void run() {
+            if (ready && !tracking && !coasting && holder.getSurface().isValid()) {
+                long token = epoch;
+                render.post(() -> {
+                    int state = updateStyle(host);
+                    if (state != 0) complete(token, state > 0);
+                });
+            }
+            frame.postDelayed(this, 250);
+        }
+    };
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (preview()) frame.post(checkStyle);
+    }
+
     @Override protected void onPause() {
+        frame.removeCallbacks(checkStyle);
         stopCoast();
         if (velocity != null) velocity.recycle();
         velocity = null;

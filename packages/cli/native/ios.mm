@@ -35,6 +35,9 @@
   CFTimeInterval _movedAt;
   CGFloat _lastSpeed;
   BOOL _interrupted;
+#ifdef SPINON_CLI_PREVIEW
+  NSTimer *_styleTimer;
+#endif
   NSMutableDictionary<NSNumber *,UITextField *> *_fields;
 }
 
@@ -70,6 +73,22 @@
 
 - (void)willMoveToWindow:(UIWindow *)window {
   if (!window) [self stopCoast];
+#ifdef SPINON_CLI_PREVIEW
+  [_styleTimer invalidate];
+  if (window) {
+    __weak SpinonView *weak = self;
+    _styleTimer = [NSTimer scheduledTimerWithTimeInterval:.25 repeats:YES block:^(NSTimer *) {
+      SpinonView *view = weak;
+      if (!view || !view->_ready || view->_dragging || view->_coast ||
+          UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+      NSUInteger epoch = view->_epoch;
+      dispatch_async(view->_render, ^{
+        int state = view->_app->updateStyle();
+        if (state) [view finish:epoch success:state > 0];
+      });
+    }];
+  }
+#endif
   [super willMoveToWindow:window];
 }
 

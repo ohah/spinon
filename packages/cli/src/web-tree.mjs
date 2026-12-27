@@ -38,14 +38,14 @@ export function treeReceiver(session, reporter) {
 }
 
 // 이 함수는 개발 서버가 브라우저에 전달한다. 텍스트, 속성 문자열, 입력값은 읽지 않는다.
-export async function observeDocument(endpoint) {
+export async function observeDocument(endpoint, identity) {
   const response = await fetch(endpoint,{method:'POST',body:'open'}).catch(()=>null);
   if (!response?.ok) return;
   const page = await response.text();
   const root = document.getElementById('app');
   const allowed = new Set(['main','div','button','span','input','img','p','a','ul','li','#text']);
-  const ids = new WeakMap();
-  let serial = 0, frame = 0, pending = 0;
+  const {ids} = identity;
+  let frame = 0, pending = 0;
   function post(body) {
     fetch(endpoint,{method:'POST',body,headers:{'X-Spinon-Page':page}}).catch(()=>{});
   }
@@ -57,7 +57,7 @@ export async function observeDocument(endpoint) {
       const [el,parent] = stack.pop();
       const tag = el.nodeType === 3 ? '#text' : el.localName;
       if (rows.length === 256 || !allowed.has(tag)) return post(JSON.stringify([++frame]));
-      if (!ids.has(el)) ids.set(el,++serial);
+      if (!ids.has(el)) ids.set(el,++identity.serial);
       const id = ids.get(el);
       let layout = null;
       if (tag !== '#text' && el.getClientRects().length) {
@@ -78,8 +78,17 @@ export async function observeDocument(endpoint) {
     post(body.length <= 65536 ? body : JSON.stringify([frame]));
   }
   const update = () => { if (!pending) pending = requestAnimationFrame(capture); };
-  new MutationObserver(update).observe(root,{childList:true,subtree:true,attributes:true,characterData:true});
-  new ResizeObserver(update).observe(root);
-  for (const type of ['scroll','resize','input','load']) addEventListener(type,update,true);
+  const mutations = new MutationObserver(update);
+  mutations.observe(root,{childList:true,subtree:true,attributes:true,characterData:true});
+  const sizes = new ResizeObserver(update);
+  sizes.observe(root);
+  const events = ['scroll','resize','input','load'];
+  for (const type of events) addEventListener(type,update,true);
   update();
+  return () => {
+    mutations.disconnect();
+    sizes.disconnect();
+    cancelAnimationFrame(pending);
+    for (const type of events) removeEventListener(type,update,true);
+  };
 }

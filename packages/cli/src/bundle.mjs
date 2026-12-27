@@ -22,7 +22,7 @@ function appShell(directory) {
   const shell = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
     css + '</style></head><body><main id="app"></main></body></html>';
   demand(Buffer.byteLength(shell)<=1048576,'PROJECT','앱 문서의 전체 크기는 1 MiB 이하여야 합니다.');
-  return shell;
+  return {shell,css};
 }
 
 const nameFor = (file, base) => {
@@ -68,7 +68,7 @@ export function spinonPlugin(directory, mobile, renderer) {
 
 export async function compile(directory, platform, mode, bundler='vite', graph=false, renderer) {
   demand(!renderer || (renderer === 'document' && !graph),'USAGE','문서 앱은 단일 번들만 지원합니다.');
-  const shell = renderer ? appShell(directory) : undefined;
+  const {shell,css} = renderer ? appShell(directory) : {};
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
@@ -140,7 +140,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   const page = shell ? shell.replace(/<\/body><\/html>$/,'<script src="./app.js"></script></body></html>') : html;
   if (!mobile) files.push(file('index.html',page));
   if (mobile && shell) files.push(file('shell.html',shell));
-  return {code, map, html:page, shell, report:{schemaVersion:1, platform, mode, bundler, renderer, files, modules, ...boundary.result(),
+  return {code, map, html:page, shell, css, report:{schemaVersion:1, platform, mode, bundler, renderer, files, modules, ...boundary.result(),
     finishedAt:new Date().toISOString(),buildMs:Math.round(performance.now()-start)}};
 }
 

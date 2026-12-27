@@ -189,6 +189,8 @@ enum InitialDocument {
 }
 
 enum DispatchTarget {
+    #[cfg(feature = "cli-document-style")]
+    AppStyle(String),
     Viewport(f64, f64),
     External(i32),
     Presented(spinon_render::RuntimeRenderKey, spinon_core::NodeId),
@@ -707,6 +709,12 @@ impl RuntimeSession {
             DispatchTarget::Presented(key, node),
             TaskPriority::UserBlocking,
         )
+    }
+
+    /// 개발용 문서 셸의 스타일만 교체합니다.
+    #[cfg(feature = "cli-document-style")]
+    pub fn replace_app_style(&self, css: String) -> OperationResponse {
+        self.dispatch_target(DispatchTarget::AppStyle(css), TaskPriority::UserVisible)
     }
 
     /// 문서 전체를 기준으로 현재 보이는 세로 구간을 렌더러에 전달합니다.

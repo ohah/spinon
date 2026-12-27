@@ -13,6 +13,8 @@ mod controls;
 mod fixtures;
 #[cfg(feature = "cli-document-inspect")]
 mod inspect;
+#[cfg(feature = "cli-document-preview")]
+mod preview;
 mod surface;
 
 const ERR_ARGUMENT: i32 = -1;

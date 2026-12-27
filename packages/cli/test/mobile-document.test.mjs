@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { documentPreview } from '../src/native.mjs';
+import { once } from 'node:events';
+import { documentPreview, stylePacket } from '../src/native.mjs';
 import { root, host } from '../src/common.mjs';
 
 test('모바일 개발 문서에는 유효한 셸과 JS가 모두 필요하다', () => {
@@ -16,7 +17,7 @@ test('모바일 개발 문서에는 유효한 셸과 JS가 모두 필요하다',
   assert.throws(()=>documentPreview('ok','x'.repeat(8388609)),{code:'BUILD'});
 });
 
-test('실제 개발 헤더는 UTF-8 길이와 전체 파일 경계를 검사한다',{skip:process.platform!=='darwin'},t=>{
+test('실제 개발 헤더는 UTF-8 길이와 전체 파일 경계를 검사한다',{skip:process.platform!=='darwin'},async t=>{
   const dir = mkdtempSync(join(tmpdir(),'spinon-packet-'));
   t.after(()=>rmSync(dir,{force:true,recursive:true}));
   const bin = join(dir,'verify');
@@ -26,6 +27,20 @@ test('실제 개발 헤더는 UTF-8 길이와 전체 파일 경계를 검사한�
     '-DSPINON_ENABLE_C04_RUNTIME_GPU=1','-I'+host,'-I'+join(root,'packages/cli/native'),
     join(root,'packages/cli/test/fixtures/document-reader.cc'),'-o',bin],{env,encoding:'utf8'});
   assert.equal(result.status,0,result.stderr);
+  for (const css of ['', 'p {color:red} /* 한글 */', null]) {
+    const reader = spawn(bin,[dir,'style']);
+    const exit = once(reader,'exit');
+    const [line] = await once(reader.stdout,'data');
+    const pid = Number(line.toString().trim());
+    const data = stylePacket(css??'stale',css===null ? pid+1 : pid,37);
+    writeFileSync(join(dir,'trace.txt.css'),data);
+    let received = '';
+    reader.stdout.setEncoding('utf8');
+    reader.stdout.on('data',text=>received+=text);
+    reader.stdin.end('1');
+    assert.equal((await exit)[0],css===null ? 1 : 0);
+    if (css!==null) assert.equal(received,'37\n'+css);
+  }
   const packet = documentPreview('<main>한글</main>',"open('🙂')");
   const read = () => spawnSync(bin,[dir],{encoding:'utf8'});
   assert.equal(read().stdout,'shell\nscript');
@@ -37,6 +52,12 @@ test('실제 개발 헤더는 UTF-8 길이와 전체 파일 경계를 검사한�
     Buffer.from(packet).fill(0,packet.length-1)]) {
     writeFileSync(file,bad);
     assert.equal(read().status,1);
+  }
+});
+
+test('개발 스타일은 대상 프로세스와 교체 번호 및 문자열 경계를 검증한다',()=>{
+  for (const args of [['',0,2],['',1,-1],['',1,2**32],['</STYLE>',1,2],['\0',1,2],['가'.repeat(349526),1,2]]) {
+    assert.throws(()=>stylePacket(...args),{code:'BUILD'});
   }
 });
 

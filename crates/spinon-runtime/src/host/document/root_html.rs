@@ -2,6 +2,58 @@ use super::{DocumentBatchOperation, HostDocumentBridge, MAX_BATCH_OPERATIONS};
 use crate::root_html::{ParsedNodeKind, ParsedRootHtml};
 
 impl HostDocumentBridge {
+    #[cfg(feature = "cli-document-style")]
+    pub(crate) fn replace_app_style(&mut self, css: &str) -> Result<(), String> {
+        use spinon_core::HostNodeKind;
+        if css.len() > 1_048_576
+            || css.contains('\0')
+            || css.to_ascii_lowercase().contains("</style")
+        {
+            return Err("개발 스타일의 크기나 내용이 잘못됐습니다".into());
+        }
+        let doc = self.snapshot();
+        let mut level: Vec<_> = doc.root_children().collect();
+        let mut style = None;
+        for name in ["html", "head", "style"] {
+            let mut found = level.iter().copied().filter(|h| {
+                matches!(doc.node(*h).map(|n|n.kind()),Some(HostNodeKind::Element(e)) if e.local_name()==name)
+            });
+            let Some(node) = found.next().filter(|_| found.next().is_none()) else {
+                return Err("개발 문서에 단일 스타일 요소가 필요합니다".into());
+            };
+            style = self.external_id(node);
+            level = doc.children(node).into_iter().flatten().collect();
+        }
+        let data = css
+            .replace("\r\n", "\n")
+            .replace('\r', "\n")
+            .encode_utf16()
+            .collect();
+        match level.as_slice() {
+            [] => {
+                let parent = style.ok_or("스타일 요소의 외부 키가 없습니다")?;
+                let id = self.next_external_id()?;
+                self.commit_renderer(&[
+                    DocumentBatchOperation::CreateText { id, data },
+                    DocumentBatchOperation::Append { parent, node: id },
+                ])?;
+            }
+            [text]
+                if matches!(
+                    doc.node(*text).map(|n| n.kind()),
+                    Some(HostNodeKind::Text(_))
+                ) =>
+            {
+                let node = self
+                    .external_id(*text)
+                    .ok_or("스타일 문자열의 외부 키가 없습니다")?;
+                self.commit_renderer(&[DocumentBatchOperation::SetText { node, data }])?;
+            }
+            _ => return Err("스타일 요소에 예상하지 못한 자식이 있습니다".into()),
+        }
+        Ok(())
+    }
+
     #[cfg(test)]
     pub(crate) fn new_with_root_html(source: &str) -> Result<Self, String> {
         Self::new_with_parsed_root_html(ParsedRootHtml::parse(source)?, false)

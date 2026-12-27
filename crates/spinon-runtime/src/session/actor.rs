@@ -318,6 +318,19 @@ pub(super) fn actor_loop(
                     Viewport(f64, f64),
                 }
                 let event = match target {
+                    #[cfg(feature = "cli-document-style")]
+                    DispatchTarget::AppStyle(css) => {
+                        let before = callbacks.document.document_revision();
+                        let (status, mut report) = match callbacks.document.replace_app_style(&css)
+                        {
+                            Ok(()) => (OK, String::new()),
+                            Err(error) => (super::ERR_ARGUMENT, error),
+                        };
+                        let submitted = publish_document_change(&callbacks, &ua_cascade, before);
+                        append_snapshot_submission_report(&mut report, submitted);
+                        send_reply(reply, OperationResponse { status, report }, trace_cookie);
+                        continue;
+                    }
                     DispatchTarget::Viewport(top, height) => Event::Viewport(top, height),
                     DispatchTarget::External(id) => Event::Click(id),
                     DispatchTarget::Text(key, node, value) => {

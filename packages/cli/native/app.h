@@ -99,6 +99,18 @@ struct AppHost {
     return step.dy > 0 ? scroll.y < scroll.end_y : scroll.y > scroll.start_y;
   }
 
+#ifdef SPINON_CLI_PREVIEW
+  int updateStyle() {
+    std::string css;
+    uint32_t ticket = 0;
+    if (!mounted || failed || !spinon_preview::TakeStyle(ticket, css)) return 0;
+    const bool ok = !spinon_runtime_gpu_host_replace_style(host,
+        reinterpret_cast<const uint8_t *>(css.data()), css.size(), timeout, report, sizeof(report)) && draw();
+    spinon_preview::StyleResult(ticket, ok);
+    return ok ? 1 : -1;
+  }
+#endif
+
   bool draw() {
 #ifdef SPINON_CLI_PREVIEW
     const auto start = std::chrono::steady_clock::now();

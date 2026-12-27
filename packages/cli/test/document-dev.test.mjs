@@ -52,6 +52,7 @@ for (const bundler of ['vite','rspack']) {
     assert.equal(initial.split('<script src="/app.js"></script>').length,2);
     assert.ok(!initial.includes('X-Spinon-Number'));
     const reporter = initial.match(/\/frame\/[a-f0-9]{32}\//)[0];
+    const stylesheet = () => get('style/'+reporter.split('/')[2]).then(JSON.parse);
     const status = () => get('status/'+reporter.split('/')[2]).then(JSON.parse);
     assert.deepEqual(await status(),{generation:1,error:null});
     const response = await fetch(new URL(reporter+'1',url),{method:'POST',
@@ -76,11 +77,14 @@ for (const bundler of ['vite','rspack']) {
     assert.deepEqual(await status(),{generation:1,error:{code:'PROJECT',file:'App.css'}});
     writeFileSync(css,'body {color: blue}');
     await wait('reloaded',2);
+    await wait('style-available',2);
+    assert.deepEqual(await stylesheet(),{base:1,generation:2,css:'body {color: blue}'});
     assert.equal((await post(tree,active)).status,405);
     assert.ok((await get('')).includes('body {color: blue}'));
     const old = await get('app.js');
     copyFileSync(png(1024),icon);
     await wait('reloaded',3);
+    assert.equal((await stylesheet()).base,3);
     const updated = await get('app.js');
     assert.ok(old !== updated);
     rmSync(icon);

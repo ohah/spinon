@@ -16,6 +16,7 @@ async function webPreview(session, bundle, port, reporter) {
   const token = randomBytes(16).toString('hex');
   const receive = treeReceiver(session,reporter);
   let current = bundle;
+  let base = session.generation;
   let fault = null;
   let origin;
   const server = httpServer((req,res) => {
@@ -40,6 +41,10 @@ async function webPreview(session, bundle, port, reporter) {
     if (req.url === '/status/'+token) {
       return send(JSON.stringify({generation:session.generation,error:fault ?? reporter().failure}),'application/json');
     }
+    if (req.url === '/style/'+token) {
+      if (typeof current.css !== 'string') return send('',undefined,404);
+      return send(JSON.stringify({base,generation:session.generation,css:current.css}),'application/json');
+    }
     if (req.url === '/version') return send(String(session.generation));
     if (req.url === '/app.js') return send(current.code+'\n//# sourceMappingURL=app.js.map','text/javascript');
     if (req.url === '/app.js.map') return send(current.map,'application/json');
@@ -48,7 +53,23 @@ async function webPreview(session, bundle, port, reporter) {
         req.headers.accept?.includes('text/html'))) return send('',undefined,404);
     // 문서의 입력값과 버튼 텍스트를 숫자 카운터 진단으로 보내지 않는다.
     const observeCount = current.report.renderer === 'document'
-      ? `(${observeDocument.toString()})('/tree/${token}/' + generation);` : `
+      ? `
+      const identity = {ids:new WeakMap(),serial:0};
+      const observe = () => (${observeDocument.toString()})('/tree/${token}/' + generation,identity);
+      let watching = observe();
+      changeStyle = async next => {
+        const response = await fetch('/style/${token}');
+        if (!response.ok) return false;
+        const update = await response.json();
+        const style = document.querySelector('head > style');
+        if (!style || update.generation !== next || update.base > generation || typeof update.css !== 'string') return false;
+        const stop = await watching;
+        stop?.();
+        style.textContent = update.css;
+        generation = next;
+        watching = observe();
+        return true;
+      };` : `
       const observer = new MutationObserver(() => {
         const button = document.querySelector('#app button');
         if (button) fetch('/frame/${token}/' + generation, {method:'POST',headers:{'X-Spinon-Number':button.textContent}}).catch(()=>{});
@@ -56,10 +77,11 @@ async function webPreview(session, bundle, port, reporter) {
       observer.observe(document.getElementById('app'), {childList:true,subtree:true,characterData:true});
 `;
     const client = `<script>
-      const generation = ${session.generation};
-      (${observeRuntime.toString()})('/frame/${token}/' + generation);
+      let generation = ${session.generation};
+      let changeStyle;
+      (${observeRuntime.toString()})(() => '/frame/${token}/' + generation);
       ${observeCount}
-      (${observeBuild.toString()})('/status/${token}', generation);
+      (${observeBuild.toString()})('/status/${token}', generation, changeStyle);
     </script>`;
     // CSS 주석이나 문자열 속의 같은 글자를 바꾸지 않는다.
     const start = current.html.lastIndexOf('<script src="./app.js"></script>');
@@ -72,7 +94,12 @@ async function webPreview(session, bundle, port, reporter) {
   origin = 'http://127.0.0.1:' + server.address().port;
   return {
     url:origin+'/',
-    restart(next) { current = next; fault = null; },
+    style() { return true; },
+    restart(next, preserve) {
+      if (!preserve) base = session.generation+1;
+      current = next;
+      fault = null;
+    },
     diagnostic(error) {
       const {file,line,column} = error.details;
       const safe = typeof file === 'string' && file.length <= 240 && !/[\\/:\p{Cc}]/u.test(file);
@@ -118,7 +145,7 @@ export async function dev(directory, device, options, emit) {
     session.record('ready',app.url ? {url:app.url} : {});
     // 실행 코드가 같아도 원본 코드의 위치가 달라지면 새 소스맵으로 교체한다.
     const identity = bundle => bundle.report.files.map(f=>f.sha256).join('.');
-    let last, previous = identity(initial);
+    let last, previous = identity(initial), active = initial;
     let failure = false;
     let pendingSince = Date.now();
     while (!ctrl.signal.aborted) {
@@ -128,8 +155,16 @@ export async function dev(directory, device, options, emit) {
           const next = await build();
           const hash = identity(next);
           if (previous !== hash || failure || runtime.failed) {
-            app.restart(mobile ? next.code : next,next.shell);
+            const styleOnly = typeof next.css === 'string' && !runtime.failed &&
+              next.code === active.code && next.map === active.map;
+            if (styleOnly) session.invalidate();
+            const preserve = styleOnly && await app.style(next.css,ctrl.signal);
+            if (ctrl.signal.aborted) break;
+            if (!mobile) app.restart(next,preserve);
+            else if (!preserve) app.restart(next.code,next.shell);
+            active = next;
             session.build(next.report);
+            if (styleOnly) session.record(!mobile ? 'style-available' : preserve ? 'style-update' : 'style-fallback');
             runtime = runtimeReporter(session,next);
             previous = hash;
             pendingSince = Date.now();

@@ -48,6 +48,32 @@ inline void DocumentTree(const char *tree, long long micros) {
   std::remove(path.c_str());
 }
 
+// 같은 앱 프로세스의 단일 대기 요청만 읽는다. 빈 CSS도 유효한 교체다.
+inline bool TakeStyle(uint32_t &ticket, std::string &css) {
+  const auto path = TracePath() + ".css";
+  std::unique_ptr<FILE, decltype(&std::fclose)> file(std::fopen(path.c_str(), "rb"), &std::fclose);
+  if (!file || std::remove(path.c_str()) != 0) return false;
+  uint8_t header[16];
+  if (std::fread(header, 1, sizeof(header), file.get()) != sizeof(header) ||
+      std::string(reinterpret_cast<char *>(header), 4) != "SPC1") return false;
+  auto read = [&](int i) {
+    return (uint32_t(header[i]) << 24) | (uint32_t(header[i+1]) << 16) |
+           (uint32_t(header[i+2]) << 8) | header[i+3];
+  };
+  if (read(4) != static_cast<uint32_t>(getpid()) || !read(8) || read(12) > 1048576) return false;
+  ticket = read(8);
+  css.resize(read(12));
+  return std::fread(css.data(), 1, css.size(), file.get()) == css.size() &&
+         std::fgetc(file.get()) == EOF && !std::ferror(file.get());
+}
+
+inline void StyleResult(uint32_t ticket, bool ok) {
+  if (FILE *file = std::fopen(TracePath().c_str(), "a")) {
+    std::fprintf(file, "%d style %u %s\n", getpid(), ticket, ok ? "submitted" : "failed");
+    std::fclose(file);
+  }
+}
+
 inline void DocumentStatus(bool ok) {
   if (!ok) DocumentTree(nullptr, 0);
   if (FILE *file = std::fopen(TracePath().c_str(), "a")) {

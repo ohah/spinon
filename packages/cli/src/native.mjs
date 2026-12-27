@@ -31,7 +31,7 @@ export function nativeBuild(platform, code, directory, dev, shell) {
     if (document) demand(!shell.includes(')' + token + '"') && !shell.includes('\0'),'BUILD','앱 문서 문자열을 확인하세요.');
     writeFileSync(env.SPINON_CLI_RENDERER, literal('kRenderer',code) + (document ? literal('kShell',shell) : ''));
     const commands = [
-      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-inspect' : 'c04-runtime-gpu') : 's05-counter-app-fixture-test']],
+      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-preview' : 'c04-runtime-gpu') : 's05-counter-app-fixture-test']],
       ['bash',[join(host,'build.sh'),raw,target,...(document ? ['document'] : [])]],
     ];
     for (const [cmd,args] of commands) {
@@ -63,6 +63,18 @@ export function documentPreview(shell, code) {
   return Buffer.concat([header,Buffer.from(shell),Buffer.from(code)]);
 }
 
+export function stylePacket(css,pid,ticket) {
+  demand(typeof css === 'string' && css.isWellFormed() && Buffer.byteLength(css)<=1048576 &&
+    !/<\/style|\0/i.test(css) && [pid,ticket].every(n=>Number.isInteger(n) && n>0 && n<=0xffffffff),
+    'BUILD','개발 스타일의 내용과 대상 번호를 확인하세요.');
+  const header = Buffer.alloc(16);
+  header.write('SPC1');
+  header.writeUInt32BE(pid,4);
+  header.writeUInt32BE(ticket,8);
+  header.writeUInt32BE(Buffer.byteLength(css),12);
+  return Buffer.concat([header,Buffer.from(css)]);
+}
+
 function command(bin,args,input) {
   const result = run(bin,args,{input,timeout:45000});
   demand(result.ok,'DEVICE','개발 앱과 통신할 수 없습니다. 기기와 실행 상태를 확인하세요.',
@@ -79,7 +91,7 @@ export function preview(device, directory, packageInfo) {
   const android = (...args) => command(adb,['-s',device.id,...args]);
   const shell = (...args) => android('shell',...args);
   const inside = script => shell("run-as " + id + " sh -c '" + script + "'");
-  let installed = false, docs, pid, seen = 0;
+  let installed = false, docs, pid, seen = 0, ticket = 0;
   function write(name, contents) {
     if (ios) {
       writeFileSync(join(docs,name+'.tmp'),contents);
@@ -136,16 +148,33 @@ export function preview(device, directory, packageInfo) {
       if (ios) docs = join(sim('get_app_container',id,'data'),'Documents');
       launch();
     },
+    async style(css,signal) {
+      if (!isDocument || !pid) return false;
+      const request = ++ticket;
+      try {
+        write('trace.txt.css',stylePacket(css,Number(pid),request));
+        const prefix = pid+' style '+request+' ';
+        const deadline = performance.now()+3500;
+        while (!signal.aborted && performance.now() < deadline) {
+          await sleep(100);
+          const line = trace().split('\n').find(s=>s.startsWith(prefix));
+          if (line) return line === prefix+'submitted';
+        }
+      } catch (error) {
+        if (!(error instanceof Diagnostic) && !error.code) throw error;
+      }
+      return false;
+    },
     restart(code, documentShell) {
       demand(Buffer.byteLength(code) <= 8388608 && !code.includes('\0'),'BUILD','지원하지 않는 번들 크기나 문자열입니다.');
       if (isDocument) write('document.bin',documentPreview(documentShell,code));
       else write('preview.js',code);
       if (ios) {
         if (pid) run('xcrun',[...simctl,'terminate',device.id,id]);
-        for (const name of ['trace.txt','trace.txt.tree','proof']) rmSync(join(docs,name),{force:true});
+        for (const name of ['trace.txt','trace.txt.tree','trace.txt.css','proof']) rmSync(join(docs,name),{force:true});
       } else {
         shell('am','force-stop',id);
-        inside('rm -f files/trace.txt files/trace.txt.tree files/proof');
+        inside('rm -f files/trace.txt files/trace.txt.tree files/trace.txt.css files/proof');
       }
       launch();
     },

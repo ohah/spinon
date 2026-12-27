@@ -728,3 +728,51 @@ fn text_edits_require_the_same_live_enabled_renderer_field() {
     .unwrap();
     assert_eq!(b.presented_text_target(render_key(&b), field), None);
 }
+
+#[cfg(feature = "cli-document-style")]
+#[test]
+fn application_style_updates_only_the_renderers_single_style_content() {
+    use crate::root_html::ParsedRootHtml;
+    fn shell(styles: &str, renderer: bool) -> HostDocumentBridge {
+        let text = format!(
+            "<!doctype html><html><head>{styles}</head><body><main id='app'>유지</main></body></html>"
+        );
+        HostDocumentBridge::new_with_parsed_root_html(
+            ParsedRootHtml::parse(&text).unwrap(),
+            renderer,
+        )
+        .unwrap()
+    }
+    for styles in ["<style></style>", "<style>body {margin:0}</style>"] {
+        let mut doc = shell(styles, true);
+        let count = doc.node_count();
+        let mut after = None;
+        for css in ["p {color:red}\r\n", "", "body {margin:3px}"] {
+            doc.replace_app_style(css).unwrap();
+            assert!(doc.node_count() <= count + 1);
+            assert_eq!(*after.get_or_insert(doc.node_count()), doc.node_count());
+            let snapshot = doc.snapshot();
+            let text = snapshot
+                .text_content(snapshot.root_children().next().unwrap())
+                .unwrap();
+            assert_eq!(
+                text.to_string_lossy(),
+                format!("{}유지", css.replace("\r\n", "\n"))
+            );
+        }
+        for invalid in ["</StYle>", "p\0", &"a".repeat(1_048_577)] {
+            let revision = doc.document_revision();
+            assert!(doc.replace_app_style(invalid).is_err());
+            assert_eq!(doc.document_revision(), revision);
+        }
+    }
+    for mut doc in [
+        shell("", true),
+        shell("<style>a</style><style>b</style>", true),
+        shell("<style>p{}</style>", false),
+    ] {
+        let revision = doc.document_revision();
+        assert!(doc.replace_app_style("p {}").is_err());
+        assert_eq!(doc.document_revision(), revision);
+    }
+}

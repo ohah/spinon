@@ -66,7 +66,7 @@ node packages/cli/src/main.mjs dev --project packages/cli/examples/feed --platfo
 ```
 
 - [개발 서버](../../packages/cli/src/dev.mjs)는 spinon.json의 renderer 또는 직접 지정한 `--renderer document`를 사용한다. 성공하면 ready에 표시된 127.0.0.1 주소를 브라우저에서 연다. Ctrl+C로 종료한다.
-- 프로젝트의 JS·TS 모듈, 루트 App.css, 프로젝트 내 PNG 변경을 감지한다. 빌드 출력에 변화가 있거나 오류에서 복구하면 전체 리로드한다. 현재 화면의 입력·React 상태는 초기화된다. 프로젝트 밖 PNG를 바꾸면 감시 대상이 아니므로 다시 시작한다.
+- 프로젝트의 JS·TS 모듈, 루트 App.css, 프로젝트 내 PNG 변경을 감지한다. JS와 소스맵이 같으면 [스타일 교체](#문서-앱의-스타일-교체)를 시도한다. JS·소스맵 변경과 실행 예외 복구는 전체 리로드로 입력과 React 상태를 초기화한다. 프로젝트 밖 PNG를 바꾸면 감시 대상이 아니므로 다시 시작한다.
 - 첫 빌드 실패는 명령 오류다. 실행 이후의 빌드 오류나 잘못된 App.css 파일은 마지막 정상 화면 위에 경고를 표시하고 다음 저장을 기다린다. 브라우저에서 실행 오류가 나면 해당 세대에 오류를 표시한다. 가능한 경우 파일·행·열을 1부터 표시한다. 예외 본문은 진단 화면으로 전송하지 않는다.
 - 문서 앱의 버튼·입력값은 숫자 카운터용 frame 이벤트에 넣지 않는다. [문서 트리](#문서-트리-조회)는 브라우저가 보고한 뒤 조회할 수 있다. [두 번들러의 Chrome 화면과 로그](../internal/evidence/x07-document-dev-2026-12-28/README.md)를 참조한다.
 
@@ -78,8 +78,12 @@ node packages/cli/src/main.mjs dev --project packages/cli/examples/form --platfo
 ```
 
 - 0.1.0-draft의 개발 경로다. 실행 중인 Android AVD 또는 iOS Simulator 한 대를 선택한다. 여러 대라면 `--device`를 지정한다. spinon.json의 renderer 설정 또는 `--renderer document`를 사용한다. 세션 종료 시 개발 앱을 제거한다.
-- JSX·App.css와 프로젝트 내 PNG 변경을 감지한다. 성공하면 JS와 셸을 같이 교체하고 앱 전체를 다시 시작하므로 입력과 React 상태가 초기화된다. 빌드 실패 시 현재 앱을 유지한다. 실행 예외는 해당 세대의 이벤트로 보고하고 수정 후 복구한다.
+- JSX·App.css와 프로젝트 내 PNG 변경을 감지한다. 스타일만 변경하면 현재 문서에 반영한다. JS·소스맵이 달라지면 JS와 셸을 같이 교체하고 앱을 다시 시작하므로 입력과 React 상태가 초기화된다. 빌드 실패 시 현재 앱을 유지한다. 실행 예외는 해당 세대의 이벤트로 보고하고 수정 후 복구한다.
 - `submitted`의 source가 gpu-submit이면 첫 장면 제출이 확인된 것이다. [문서 트리](#문서-트리-조회)는 별도 조사 파일이 검증돼야 조회할 수 있다. [프로세스와 오류 처리](../internal/0111-mobile-document-preview.md) · [화면과 로그](../internal/evidence/x11-mobile-document-2026-12-28/README.md)
+
+## 문서 앱의 스타일 교체
+
+위의 폼에서 입력한 뒤 App.css의 button 배경색을 바꾸고 저장한다. 직전 정상 빌드와 JS 및 소스맵이 같으면 화면과 컴포넌트를 유지하고 스타일만 갱신한다. 웹의 style-available은 새 스타일을 받을 수 있다는 뜻이고 모바일의 style-update는 교체된 장면을 제출했다는 뜻이다. 모바일에서 style-fallback이 오면 전체 리로드로 복구한 것이다. 레이아웃이 줄어들면 스크롤 위치가 새 범위 안으로 조정될 수 있다. [계약과 오류 처리](../internal/0114-style-reload.md) · [실행 결과](../internal/evidence/x07-style-reload-2026-12-28/README.md)
 
 ## 문서 트리 조회
 
@@ -98,7 +102,7 @@ node packages/cli/src/main.mjs inspect node "$NODE" --session "$SESSION" --revis
 - [구현](../../packages/cli/src/main.mjs)은 web을 기본 대상으로 사용한다. devices와 doctor는 지정을 생략하면 세 대상을 조회한다. 기기 실행 시 준비된 대상이 정확히 하나여야 한다. 복수 대상은 `--device`로 한정한다. iOS는 `SPINON_SIM_DEVICE_SET`으로 별도 기기 집합을 선택할 수 있다.
 - 모바일은 Apple Silicon macOS에 Xcode, 고정 V8 리비전과 대상별 정적 라이브러리, Rust 대상이 필요하다. Android는 SDK 36, 고정 NDK, JDK 17과 ARM64 에뮬레이터가 필요하다. doctor는 설치 확인용이며 컴파일·부팅·서명 성공까지 보장하지 않는다. 자동 설치하지 않는다.
 - 설정과 옵션에 렌더러를 지정하지 않은 [기본 빌드](../../packages/cli/src/bundle.mjs) 결과는 app.js, app.js.map, report.json과 플랫폼별 index.html, Counter.apk 또는 Counter.app이다. 웹과 내장 V8이 App.jsx의 기본 내보내기를 각각 마운트한다. 모바일은 현재 [숫자 버튼](../internal/0099-counter-app.md) 한 개만 그린다. 0~999의 값이 클릭마다 갱신되어야 한다. 별도 CSS 파일과 청크·에셋 로드는 미지원이다. 모바일 JS는 8 MiB까지다. 화면 확인과 입력에는 CLI의 dev가 필요하다. build의 모바일 결과는 단독 배포용이 아니다.
-- [개발 실행](../../packages/cli/src/dev.mjs)은 Vite의 파일 감시를 사용한다. 웹은 127.0.0.1에서만 서비스한다. Android·iOS는 각 실행에 임의 앱 ID를 만들고, 수정 후 앱 전용 파일을 교체하고 새 프로세스를 시작한다. 소스 빌드 오류는 현재 화면을 유지하고 파일·행·열을 보고한다. 다음 정상 빌드에서 전체 리로드한다. 네이티브 코드 변경은 재실행이 필요하다. 첫 빌드 실패나 OS의 앱 실행 실패는 명령을 종료한다. 생성 도중 실패하면 부분 결과가 남을 수 있다.
+- [개발 실행](../../packages/cli/src/dev.mjs)은 Vite의 파일 감시를 사용한다. 웹은 127.0.0.1에서만 서비스한다. Android·iOS는 각 실행에 임의 앱 ID를 만들고, 전체 리로드 때 앱 전용 파일을 교체하고 새 프로세스를 시작한다. 소스 빌드 오류는 현재 화면을 유지하고 파일·행·열을 보고한다. 다음 정상 빌드에서 스타일 교체 또는 전체 리로드를 한다. 네이티브 코드 변경은 재실행이 필요하다. 첫 빌드 실패나 OS의 앱 실행 실패는 명령을 종료한다. 생성 도중 실패하면 부분 결과가 남을 수 있다.
 - [모바일 확인](../../packages/cli/src/native.mjs)은 전용 가상 기기의 OS 화면을 로컬 임시 경로에 캡처한다. 버튼과 프레임 표식을 검사한 뒤 PNG를 지운다. 다른 앱이나 알림이 가리면 확인이 늦어지거나 실패할 수 있다. 개발 화면에서만 [버튼 역할·현재 숫자·접근성 영역](../internal/0100-counter-accessibility.md)을 노출한다. 웹 버튼의 접근성 이름은 DOM 본문이다. SIGINT·SIGTERM으로 종료하면 서버와 현재 세션을 닫고 이번에 설치한 앱을 제거한다. 강제 종료·기기 연결 해제 시 정리가 남을 수 있다.
 
 ## 기계 판독 계약
