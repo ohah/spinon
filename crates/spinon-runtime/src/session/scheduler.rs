@@ -10,6 +10,11 @@ pub(super) struct SchedulerState {
     pub(super) stopped: bool,
 }
 
+pub(super) enum ReadyTask {
+    Command(QueuedCommand),
+    Timer,
+}
+
 pub(super) struct QueuedCommand {
     pub(super) command: Command,
     pub(super) enqueued_at: Instant,
@@ -72,19 +77,37 @@ impl TaskScheduler {
         Ok(())
     }
 
-    pub(super) fn receive(&self) -> Option<QueuedCommand> {
+    pub(super) fn receive(&self, deadline: Option<Instant>) -> Option<ReadyTask> {
         let mut state = lock(&self.state);
         loop {
-            if let Some(command) = state.queue.pop_next() {
-                return Some(command);
+            // 만료된 타이머는 만료 시각에 들어온 일반 작업 하나로 간주한다.
+            // 한 건 처리 뒤에는 입력·해제·종료와 다음 만료 시각을 다시 확인한다.
+            let now = Instant::now();
+            if !state.stopped
+                && let Some(due) = deadline
+                && due <= now
+                && state.queue.front(TaskPriority::UserBlocking).is_none()
+                && state
+                    .queue
+                    .front(TaskPriority::UserVisible)
+                    .is_none_or(|command| command.enqueued_at > due)
+            {
+                return Some(ReadyTask::Timer);
             }
-
+            if let Some(command) = state.queue.pop_next() {
+                return Some(ReadyTask::Command(command));
+            }
             if state.stopped {
                 return None;
             }
 
-            state = {
-                let _trace = TraceSection::new(c"SpinonR05:actor-condvar-wait");
+            let _trace = TraceSection::new(c"SpinonR05:actor-condvar-wait");
+            state = if let Some(due) = deadline {
+                self.available
+                    .wait_timeout(state, due.saturating_duration_since(now))
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .0
+            } else {
                 self.available
                     .wait(state)
                     .unwrap_or_else(std::sync::PoisonError::into_inner)

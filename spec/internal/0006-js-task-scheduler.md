@@ -16,9 +16,9 @@
 
 R06 런타임 세션은 한 Isolate의 명령을 세 개의 FIFO에 넣는다. 작업 경계마다 가장 높은 등급 중 대기 작업 하나를 꺼내며, 같은 등급에서는 먼저 접수한 작업을 먼저 실행한다. 실행을 시작한 JavaScript는 선점하지 않는다. 상위 우선순위가 계속 들어오면 하위 우선순위가 굶을 수 있으며 일반적인 aging이나 기아 방지 정책은 두지 않는다. 이 규칙은 Chromium `TaskQueueSelector`의 현재 우선순위 선택과 같은 우선순위의 enqueue 순서 유지에서 가져왔다. 별도의 후보 비교는 [R06 공정성 정책 비교 모델](evidence/r06-priority-policy-comparison-2026-10-08.md)에 두며 제품 큐 정책은 바꾸지 않는다.
 
-현재 기본 매핑은 실험용 `spinon-ffi` ABI가 적용하고, 작업 큐와 세션 실행은 `spinon-runtime`이 소유한다. 기존 `dispatch`는 사용자 입력 핸들러로 간주해 `user-blocking`, 기존 `eval`은 일반 앱 작업으로 간주해 `user-visible`에 넣는다. 내부 호출자는 실험용 `*_with_priority` C ABI에서 세 등급 중 하나를 직접 고를 수 있다. 실제 타이머·네트워크·프레임워크 작업 출처의 매핑과 앱 공개 스케줄러 API는 아직 없다.
+현재 기본 매핑은 실험용 `spinon-ffi` ABI가 적용하고, 작업 큐와 세션 실행은 `spinon-runtime`이 소유한다. 기존 `dispatch`는 사용자 입력 핸들러로 간주해 `user-blocking`, 기존 `eval`은 일반 앱 작업으로 간주해 `user-visible`에 넣는다. 내부 호출자는 실험용 `*_with_priority` C ABI에서 세 등급 중 하나를 직접 고를 수 있다. [0084의 타이머](0084-runtime-tasks.md)는 기한에 도달하면 일반 등급으로 처리한다. 네트워크·프레임워크 작업 출처의 매핑과 앱 공개 스케줄러 API는 미정이다.
 
-Chromium selector에 있는 지연 작업 대 즉시 작업의 제한된 starvation 보정은 복제하지 않는다. Spinon R06에는 지연 작업 큐가 없기 때문이다. 이는 전체 Chromium/Blink 스케줄러를 복제한다는 뜻이 아니다.
+Chromium selector에 있는 지연 작업 대 즉시 작업의 제한된 starvation 보정은 복제하지 않는다. 세션 소유자가 가장 이른 타이머의 만료 시점과 일반 작업의 도착 시점을 비교하고 한 건씩 처리한다. 이는 전체 Chromium/Blink 스케줄러를 복제한다는 뜻이 아니다.
 
 ## 기준 어휘와 경계
 
@@ -53,7 +53,7 @@ Chromium의 현행 `TaskQueue` 문서는 우선순위가 낮은 큐에 일반적
 
 ## 미결정 설계 목록
 
-1. **공개 JS API와 프레임워크 연결:** `scheduler.postTask()`·`scheduler.yield()`·`TaskController`/`TaskSignal`을 제공할지, 기존 `MessageChannel`·타이머 기반 연결만 둘지, 앱 내부 모듈 API로 한정할지. React `scheduler`가 실제로 요구하는 host primitive는 지원 버전을 고정한 뒤 번들 산출물로 확인한다.
+1. **공개 JS API와 프레임워크 연결:** `scheduler.postTask()`·`scheduler.yield()`·`TaskController`/`TaskSignal`을 제공할지, 기존 `MessageChannel`·타이머 기반 연결만 둘지, 앱 내부 모듈 API로 한정할지. [R12에서 조사한 버전](evidence/r12-js-compat-2026-12-27/README.md)의 버튼은 [실제 타이머로 실행](evidence/j02-runtime-timers-2026-12-27/README.md)했다. 지원 버전과 공개 API는 미정이다.
 2. **제품 기본값과 우선순위 변경:** R06 FFI 어댑터의 기본값은 `dispatch=user-blocking`, `eval=user-visible`이다. 제품의 기본값, 동적 priority 변경, 일반 기아 방지 도입 여부는 미정이다. 실제 유한 유입과 분석 모델은 현재 strict-priority의 기아 가능성을 보여 주지만 허용 대기시간이나 공정성 보장 기준을 결정하지 않는다.
 3. **작업 출처 매핑:** 터치·키 입력, 접근성 활성화, 프레임워크 렌더, 네트워크 완료, 타이머, 네이티브 모듈 응답을 어떤 등급과 task source로 넣을지.
 4. **실행기 구조:** Isolate마다 전용 OS 스레드를 둘지, 여러 Isolate를 고정된 worker 스레드에 배치할지. 풀을 쓰면 Isolate를 한 worker에 고정해도 되는지, head-of-line blocking·공정성·메모리·종료 격리를 어떻게 측정할지.

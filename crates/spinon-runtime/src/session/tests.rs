@@ -52,6 +52,7 @@ mod root_html_grid_minmax_calc_minimum;
 mod root_html_grid_minmax_calc_subtraction;
 mod root_html_grid_one_axis_placement;
 mod root_html_grid_template_areas;
+mod timers;
 
 struct FakeV8Runtime {
     node_callback: super::NodeCallback,
@@ -59,6 +60,7 @@ struct FakeV8Runtime {
     user_data: usize,
     terminated: AtomicBool,
     was_terminated: AtomicBool,
+    timer: Mutex<Option<(Instant, String)>>,
     operation_order: Mutex<Vec<String>>,
 }
 
@@ -80,6 +82,7 @@ pub extern "C" fn spinon_v8_runtime_new(
         user_data: user_data as usize,
         terminated: AtomicBool::new(false),
         was_terminated: AtomicBool::new(false),
+        timer: Mutex::new(None),
         operation_order: Mutex::new(Vec::new()),
     }))
     .cast::<super::SpinonV8Runtime>()
@@ -93,6 +96,17 @@ pub extern "C" fn spinon_v8_runtime_eval(
     let runtime = unsafe { &*runtime.cast::<FakeV8Runtime>() };
     let source = unsafe { CStr::from_ptr(source) }.to_bytes();
     runtime.was_terminated.store(false, Ordering::Release);
+    if source.starts_with(b"timer:") {
+        let delay = if source == b"timer:later" {
+            Duration::from_secs(60)
+        } else {
+            Duration::ZERO
+        };
+        *runtime.timer.lock().unwrap() = Some((
+            Instant::now() + delay,
+            String::from_utf8_lossy(source).into_owned(),
+        ));
+    }
     if source == b"hang" {
         while !runtime.terminated.load(Ordering::Acquire) {
             thread::sleep(Duration::from_millis(1));
@@ -1161,7 +1175,9 @@ fn bounded_scheduler_selects_priority_then_fifo_and_drains_on_stop() {
 
     let mut order = Vec::new();
     for _ in 0..6 {
-        let command = scheduler.receive().expect("대기 작업을 받아야 합니다");
+        let Some(super::scheduler::ReadyTask::Command(command)) = scheduler.receive(None) else {
+            panic!("대기 작업을 받아야 합니다");
+        };
         if let Command::Dispatch { node_id, .. } = command.command {
             order.push(node_id);
         }
@@ -1169,7 +1185,7 @@ fn bounded_scheduler_selects_priority_then_fifo_and_drains_on_stop() {
     assert_eq!(order, [4, 5, 2, 6, 1, 3]);
 
     scheduler.stop();
-    assert!(scheduler.receive().is_none());
+    assert!(scheduler.receive(None).is_none());
     let (reply, _response) = std::sync::mpsc::sync_channel(1);
     assert!(matches!(
         scheduler.try_enqueue(

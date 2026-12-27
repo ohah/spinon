@@ -1,0 +1,8 @@
+mobile.sha256=97a1f9d4e585b9d5a395294471f0b2653d09c3eb022adc63e3f7b32f55db34a5
+timers=sync,after,promise,microtask,chained,[true,arg,7],nested,next,1,2,end
+invalid=4 quota=1024 unique=1024
+empty_throw=-4 nested_timer=1,2,3
+microtask_error=-4 timer_error=-4 resumed=1 duplicate=0
+dispatch=17 host_document=from-timer
+react=button.0,button.1,null
+cancel=-8 pending_disposed=1 reopened=1

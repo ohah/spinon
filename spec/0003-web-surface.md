@@ -66,7 +66,7 @@ V8의 ECMAScript 언어 기능과 스피논이 제공해야 하는 호스트 기
 
 첫 수직 구현은 JS 이벤트 콜백, 마이크로태스크 체크포인트, 타이머, 예외·콘솔 출력을 목표로 한다. `fetch`, 저장소, 바이너리·네트워크 객체는 각각 입력·결과·오류·취소·백그라운드 동작을 정의한 뒤 지원 여부를 표시한다. 모바일 `document`는 전체 브라우저 문서가 아니라 [별도 명세](0007-dom-compatibility.md)의 제한된 호환 façade로 다루며 현재 구현은 내부 시제품에 한정한다. 전체 `window`, 서비스 워커, Canvas/WebGL/WebGPU는 모바일 기본 API로 약속하지 않는다. GPU 내부 구현이 앱 공개 WebGPU를 뜻하지 않는다.
 
-[R12·J01의 호환 표와 원본](internal/evidence/r12-js-compat-2026-12-27/README.md)은 Chrome과 양쪽 모바일 내장 V8의 차이, React 19.2.8·Vite 8.3.1 조합에서 확인한 작업 큐 의존성을 기록한다. 스케줄러에 주입한 시험 큐는 앱에 노출되지 않는다.
+[R12·J01의 호환 표와 원본](internal/evidence/r12-js-compat-2026-12-27/README.md)은 Chrome과 양쪽 모바일 내장 V8의 차이, React 19.2.8·Vite 8.3.1 조합에서 확인한 작업 큐 의존성을 기록한다. 후속 [내부 인터페이스 0084](internal/0084-runtime-tasks.md)는 장기 실행 세션에 함수 타이머와 마이크로태스크를 설치한다. 모의 큐 없이 같은 번들을 실행한 [결과](internal/evidence/j02-runtime-timers-2026-12-27/README.md)를 별도로 기록했다.
 
 ### 엔진 연결과 사용자 확장 경계 제안
 

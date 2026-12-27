@@ -88,6 +88,12 @@ SpinonV8Runtime *spinon_v8_runtime_new(SpinonNodeCallback node_callback,
                                       SpinonDocumentCollectCallback document_collect_callback,
                                       void *user_data,
                                       void *document_user_data);
+/* 소유 스레드가 첫 평가 전에 한 번만 설치한다. 실패한 세션은 폐기한다.
+   대기 시간은 부호 있는 마이크로초이며 INT64_MAX는 예약 없음이다.
+   한 건 실행의 결과는 성공 0, 만료된 작업 없음 1, 오류 -1이다. */
+int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime);
+int64_t spinon_v8_runtime_timer_delay_us(SpinonV8Runtime *runtime);
+int32_t spinon_v8_runtime_run_timer(SpinonV8Runtime *runtime);
 int32_t spinon_v8_runtime_eval(SpinonV8Runtime *runtime, const char *source);
 int32_t spinon_v8_runtime_dispatch(SpinonV8Runtime *runtime, int32_t node_id);
 /* V8가 허용하는 다른 스레드 통지 경로입니다. 성공 0, 잘못된 런타임·단계 -1. */

@@ -70,6 +70,8 @@ int32_t spinon_taffy_r10_run(float width, float height, float scale,
    기본 eval은 user-visible, 기본 dispatch는 user-blocking입니다.
    우선순위 큐는 높은 등급을 먼저 고르고 같은 등급은 FIFO로 처리합니다.
    background는 명시적 우선순위 함수에서만 선택할 수 있습니다.
+   타이머는 만료 시 user-visible 작업과 경쟁합니다. 타이머 실패는 다음 실행 보고서에
+   timer_failures, timer_status, timer_error로 한 번 전달하며 반환 상태와 별개입니다.
    메모리 압박 통지는 호출자가 선택한 단계를 V8에 전달하며 OS 콜백·임계값·시점은 연결하지 않습니다.
    성공 0, 인자 오류 -1, 출력 버퍼 부족 -3, JS 오류 -4, 큐 포화 -5,
    종료 중 -6, 실행기 오류 -7, 취소된 JS -8을 반환합니다.

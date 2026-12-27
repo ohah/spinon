@@ -22,3 +22,21 @@ node compare.mjs "$out"
 ```
 
 각 모바일 사례는 새 프로세스에서 같은 Isolate에 두 번 진입한다. 첫 평가에서 초기화하고 두 번째 평가가 JS 값을 직렬화해 `spinon.setText` 콜백으로 보낸다. 실험 CLI는 실제 문서 조작 콜백을 연결하지 않는다. 임시 JS와 AVD에 복사한 파일은 실행 뒤 제거한다. 로컬 출력의 GN 설정과 결과 JSON은 검토를 위해 보존한다. `compare.mjs`는 현재 입력으로 번들을 다시 만들고 원본 네 개의 모듈과 해시, 예상한 성공·실패, 두 모바일의 값을 대조한다.
+
+## J02 세션 비교
+
+위의 V8, Bun, 기기 환경에 Rust 두 대상과 Android NDK 도구 설정을 추가한다. [릴리스 빌드 설정](../../tools/build-android.sh)에 맞춰 Android 도구 체인을 지정한다. 두 번째 인수로 Cargo 출력 루트를 주면 실제 Rust 세션을 연결한다.
+
+```sh
+set -eu
+out="$(mktemp -d)"
+export CARGO_TARGET_DIR="$out/target" CARGO_PROFILE_RELEASE_PANIC=abort
+cargo build --manifest-path ../../Cargo.toml --locked -p spinon-ffi --release \
+  --target aarch64-apple-ios-sim --target aarch64-linux-android
+bash build-engine.sh "$out" "$CARGO_TARGET_DIR"
+node run-session.mjs web
+node run-session.mjs ios "$out" "$IOS_UDID"
+node run-session.mjs android "$out" "$ANDROID_SERIAL"
+```
+
+Chrome과 내장 V8은 같은 timers.js를 받는다. 모바일에서는 모의 큐 없이 실제 세션으로 mobile.jsx 번들도 실행한다. [첫 측정](../../spec/internal/evidence/j02-runtime-timers-2026-12-27/README.md)의 실패 원본과 수정 후 세 차례 결과를 비교한다.

@@ -50,6 +50,11 @@ impl<T> PriorityQueue<T> {
         self.len += 1;
     }
 
+    /// 해당 등급의 맨 앞 작업을 제거하지 않고 확인합니다.
+    pub fn front(&self, priority: TaskPriority) -> Option<&T> {
+        self.queues[priority.index()].front()
+    }
+
     pub fn pop_next(&mut self) -> Option<T> {
         for queue in &mut self.queues {
             if let Some(task) = queue.pop_front() {

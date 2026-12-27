@@ -1,4 +1,5 @@
 use super::report::{OperationReport, append_early_error_context, operation_report};
+use super::scheduler::ReadyTask;
 use super::trace::send_reply;
 use super::ua_cascade::RuntimeUaCascadeHandle;
 use super::{
@@ -10,14 +11,15 @@ use crate::host::{HostDocumentBridge, collect_callback, commit_callback, query_c
 use crate::root_html::ParsedRootHtml;
 use crate::v8::{
     spinon_v8_current_thread_id, spinon_v8_runtime_cancel_termination, spinon_v8_runtime_dispatch,
-    spinon_v8_runtime_document_collection_stats, spinon_v8_runtime_eval, spinon_v8_runtime_free,
-    spinon_v8_runtime_last_collection_error, spinon_v8_runtime_last_error, spinon_v8_runtime_new,
-    spinon_v8_runtime_was_terminated,
+    spinon_v8_runtime_document_collection_stats, spinon_v8_runtime_enable_tasks,
+    spinon_v8_runtime_eval, spinon_v8_runtime_free, spinon_v8_runtime_last_collection_error,
+    spinon_v8_runtime_last_error, spinon_v8_runtime_new, spinon_v8_runtime_run_timer,
+    spinon_v8_runtime_timer_delay_us, spinon_v8_runtime_was_terminated,
 };
 use std::ffi::{CStr, c_char, c_void};
 use std::ptr;
 use std::sync::{Arc, Mutex, mpsc};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 pub(super) struct CallbackState {
     pub(super) callback_count: u64,
@@ -139,6 +141,12 @@ pub(super) fn actor_loop(
         return;
     }
 
+    if unsafe { spinon_v8_runtime_enable_tasks(runtime) } != 0 {
+        unsafe { spinon_v8_runtime_free(runtime) };
+        let _ = ready.send(Err("V8 작업 큐를 설치하지 못했습니다".to_owned()));
+        return;
+    }
+
     let owner_thread_id = current_thread_id();
     {
         let mut state = lock(&control);
@@ -152,7 +160,33 @@ pub(super) fn actor_loop(
         return;
     }
 
-    while let Some(queued) = scheduler.receive() {
+    let mut failures = TimerFailures::default();
+    while let Some(task) = scheduler.receive(next_deadline(runtime)) {
+        let queued = match task {
+            ReadyTask::Command(queued) => queued,
+            ReadyTask::Timer => {
+                let Ok(generation) = begin_execution(&control, runtime) else {
+                    // 종료 신호와 만료가 경합해도 대기 명령의 거부 응답은 전달한다.
+                    scheduler.stop();
+                    continue;
+                };
+                callbacks.reset_operation();
+                let revision = callbacks.document.document_revision();
+                let result = unsafe { spinon_v8_runtime_run_timer(runtime) };
+                publish_document_change(&callbacks, &ua_cascade, revision);
+                let terminated = unsafe { spinon_v8_runtime_was_terminated(runtime) != 0 };
+                let cancelled = finish_execution(&control, runtime, generation);
+                if result < 0 {
+                    let status = if cancelled && terminated {
+                        ERR_CANCELLED
+                    } else {
+                        ERR_JAVASCRIPT
+                    };
+                    failures.record(status, &v8_error(runtime));
+                }
+                continue;
+            }
+        };
         let queue_residence_us = queued.enqueued_at.elapsed().as_micros();
         let submission_lock_wait_us = queued.submission_lock_wait_us;
         let control_lock_wait_us = queued.control_lock_wait_us;
@@ -222,6 +256,7 @@ pub(super) fn actor_loop(
                     collection_stats,
                     error: &error,
                 });
+                failures.append_to(&mut report);
                 append_snapshot_submission_report(&mut report, snapshot_submission);
                 send_reply(reply, OperationResponse { status, report }, trace_cookie);
             }
@@ -297,6 +332,7 @@ pub(super) fn actor_loop(
                 let report_finalize_started_at = Instant::now();
                 let mut report =
                     format!("{report} post_v8_us={post_v8_us} report_build_us={report_build_us}");
+                failures.append_to(&mut report);
                 append_snapshot_submission_report(&mut report, snapshot_submission);
                 let report_finalize_us = report_finalize_started_at.elapsed().as_micros();
                 let actor_before_reply_us = actor_started_at.elapsed().as_micros();
@@ -323,6 +359,42 @@ pub(super) fn actor_loop(
         state.runtime = None;
     }
     unsafe { spinon_v8_runtime_free(runtime) };
+}
+
+// 두 환경의 단조 시계 원점은 공유하지 않고 남은 시간만 전달한다.
+fn next_deadline(runtime: *mut SpinonV8Runtime) -> Option<Instant> {
+    let delay = unsafe { spinon_v8_runtime_timer_delay_us(runtime) };
+    if delay == i64::MAX {
+        return None;
+    }
+    let now = Instant::now();
+    let delta = Duration::from_micros(delay.unsigned_abs());
+    Some(if delay < 0 {
+        now.checked_sub(delta).unwrap_or(now)
+    } else {
+        now + delta
+    })
+}
+
+#[derive(Default)]
+struct TimerFailures {
+    count: u64,
+    last: String,
+}
+
+impl TimerFailures {
+    fn record(&mut self, status: i32, message: &str) {
+        self.count = self.count.saturating_add(1);
+        let summary = message.chars().take(256).collect::<String>();
+        self.last = format!("timer_status={status} timer_error={summary:?}");
+    }
+
+    fn append_to(&mut self, report: &mut String) {
+        if self.count != 0 {
+            report.push_str(&format!(" timer_failures={} {}", self.count, self.last));
+            *self = Self::default();
+        }
+    }
 }
 
 fn publish_document_change(

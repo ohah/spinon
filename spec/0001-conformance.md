@@ -47,6 +47,8 @@ R11은 [변환 실험의 사전 판정 기준](../plan/r11-css-build-path-verifi
 
 R12와 J01은 [JS 호환 비교 계획](../plan/r12-js-compat.md)에 따라 같은 React 카운터의 웹·모바일 번들, 작업 큐 선택과 Android·iOS의 내장 V8 기준선을 구분한다.
 
+J02는 [런타임 타이머 비교 계획](../plan/j02-runtime-timers.md)에 따라 Chrome과 내장 V8의 타이머·마이크로태스크 순서를 대조하고 Rust 소유 스레드의 대기·중단·오류를 확인한다.
+
 2026-10-23 C11.4 auto-repeat fixed `calc()` minimum의 구현 전 판정은 [계획](../plan/c11-4-auto-repeat-calc-minimum.md), [6-scene fixture](../tests/fixtures/css/c11/grid-auto-repeat-calc-minimum-c114.html), [Chrome 156 관찰과 규범 독립 계산](internal/evidence/c11-4-auto-repeat-calc-minimum-precomparison-2026-10-23/README.md)에 고정한다. 적용 범위는 positive finite absolute-length calc가 최소값인 `minmax(calc(),1fr)`이며, percent/zero/intrinsic·일반 CSS admission은 제외한다. 이는 계획 oracle이며 Spinon 구현 결과가 아니다.
 2026-10-24 C11.4 fixed-repeat + auto-repeat 혼합의 구현 전 oracle, 9개 columns/rows scene, 200px axis 계산, Chrome 156 관찰 및 허용 오차는 [계획](../plan/c11-4-auto-repeat-fixed-repeat.md)과 [사전 비교 근거](internal/evidence/c11-4-auto-repeat-fixed-repeat-precomparison-2026-10-24/README.md)에 고정한다. Stylo computed AST에서 finite nonnegative `LengthPx`로 정규화되는 1~2개 track을 scope로 삼으며, constant absolute `calc()`도 이 type으로 정규화되면 포함한다. 현재 Spinon 지원 결과가 아니며 계획/oracle 단계다.
 2026-10-25 C11.4 `height:max-content` row-axis cyclic percentage auto-repeat은 [Chrome 156 관측 및 독립 계산](internal/evidence/c11-4-cyclic-row-percentage-auto-repeat-precomparison-2026-10-25/README.md)에서 target의 1개 row `[8px]`, definite 40px control의 `[20px,20px]`를 고정한다. target의 `repeat(auto-fill, minmax(0px, 50%))`는 final percentage 해소 뒤 재확장되지 않는다. 이는 Spinon runtime 결과가 아니며 opt-in runtime/Simulator 판정은 미완료다.

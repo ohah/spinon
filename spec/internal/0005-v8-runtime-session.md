@@ -32,7 +32,7 @@
 - `spinon_runtime_session_free`는 raw C ABI 포인터를 해제하므로 다른 eval/dispatch/cancel/memory-pressure 호출과 동시에 호출하면 안 된다. 플랫폼 어댑터는 세션 포인터가 유효한 동안 진행 중 호출을 취소·대기한 뒤 `free`해야 한다. 내부 Rust shutdown 검증은 세션 소유 객체를 살려 둔 채 닫기와 제출이 경합하는 경우를 검사하며, raw 포인터 해제와 FFI 호출의 동시 실행을 허용하지 않는다.
 - 실제 V8 개발 진단 `spinon_runtime_shutdown_probe()`는 활성 무한 평가 1개와 대기 eval 3개를 만든 뒤 별도 Rust thread에서 shutdown을 시작한다. 활성 작업의 `-8`, 대기·종료 후 eval/dispatch의 `-6`, 반복 종료, runtime 포인터 해제와 작업자 join을 검사한다. Android·iOS 시뮬레이터 실행 근거는 [S03.3 종료 경합 기록](evidence/s03-shutdown-2026-10-05.md)에 있다. 이 진단은 pending Promise/native host 작업이나 강제 프로세스 종료를 포함하지 않고, R06 또는 S03.3 제품 완료를 뜻하지 않는다.
 - 두 모바일 시뮬레이터를 함께 빌드·실행하는 명령은 `mise exec -- bun run verify:s03-shutdown:simulators`다. 검증기는 저장소 내 고정 V8 checkout을 기본으로 사용하며, 별도 경로라면 `SPINON_V8_DIR`에 지정한다. `SPINON_S03_SHUTDOWN_OUTPUT_DIR`로 새 증거 폴더를 지정할 수 있다. pinned revision과 Android·iOS Simulator의 `v8_jitless=false`를 빌드 전에 확인한다. 종료 응답 deadline을 넘기면 취소를 다시 요청하고 진단은 실패한다. OS thread를 강제 종료할 수 없으므로 V8 호출이 반환하지 않는 경우 background 종료 thread가 남을 수 있으며, 제품 shutdown 자체의 join에도 제한 시간은 없다.
-- 비동기 네이티브 함수, Promise, 타이머, 앱 백그라운드 전환, 강제 종료 중 결과 전달은 아직 없다.
+- [세션 예약 작업](0084-runtime-tasks.md)은 소유 스레드에서 타이머와 마이크로태스크를 처리한다. 비동기 네이티브 결과 전달, 앱 백그라운드 전환과 종료 중 전달은 미정이다.
 
 실험의 제어 실행기와 64개 대기 용량을 제품 스케줄러 계약으로 일반화하지 않는다. 기본 우선순위 선택은 [0006 JavaScript 작업 스케줄러](0006-js-task-scheduler.md)의 Chromium 참고 규칙을 따른다.
 

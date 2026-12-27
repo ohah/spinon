@@ -320,6 +320,21 @@ mod tests {
     }
 
     #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_enable_tasks(_runtime: *mut TestV8Runtime) -> i32 {
+        -1
+    }
+
+    #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_timer_delay_us(_runtime: *mut TestV8Runtime) -> i64 {
+        i64::MAX
+    }
+
+    #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_run_timer(_runtime: *mut TestV8Runtime) -> i32 {
+        -1
+    }
+
+    #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_eval(
         _runtime: *mut TestV8Runtime,
         _source: *const std::ffi::c_char,

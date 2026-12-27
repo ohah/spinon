@@ -3,6 +3,7 @@
 #include <libplatform/libplatform.h>
 #include <v8.h>
 
+#include <algorithm>
 #include <chrono>
 #include <limits>
 #include <map>
@@ -24,7 +25,18 @@
 #include <pthread.h>
 #endif
 
+using TimerClock = std::chrono::steady_clock;
+struct SpinonTimer {
+  TimerClock::time_point due;
+  std::chrono::milliseconds period{};
+  v8::Global<v8::Function> callback;
+  std::vector<v8::Global<v8::Value>> arguments;
+};
+
 struct SpinonV8Runtime {
+  std::map<int32_t, SpinonTimer> timers;
+  int32_t last_timer_id = 0;
+  bool tasks_enabled = false;
   v8::Isolate *isolate = nullptr;
   v8::ArrayBuffer::Allocator *allocator = nullptr;
   v8::Global<v8::Context> context;
@@ -779,6 +791,8 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 }
 }  // namespace
 
+#include "spinon_tasks.inc"
+
 extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
     SpinonNodeCallback node_callback, SpinonTextCallback text_callback,
     SpinonDocumentCommitCallback document_commit_callback,
@@ -899,7 +913,7 @@ extern "C" int32_t spinon_v8_runtime_eval(SpinonV8Runtime *runtime,
       return -1;
     }
     runtime->isolate->PerformMicrotaskCheckpoint();
-    return 0;
+    return runtime->error.empty() && !runtime->was_terminated ? 0 : -1;
   }();
   CollectDocumentAtSafePoint(runtime);
   return result;
@@ -943,7 +957,7 @@ extern "C" int32_t spinon_v8_runtime_dispatch(SpinonV8Runtime *runtime,
       ScopedSpinonTrace microtask_trace("SpinonR05:v8-microtasks");
       runtime->isolate->PerformMicrotaskCheckpoint();
     }
-    return 0;
+    return runtime->error.empty() && !runtime->was_terminated ? 0 : -1;
   }();
   {
     ScopedSpinonTrace collection_trace("SpinonR05:document-safe-point");
@@ -1022,6 +1036,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
   if (!runtime) return;
   {
     v8::Isolate::Scope isolate_scope(runtime->isolate);
+    runtime->timers.clear();
     runtime->node_wrappers.clear();
     runtime->event_handler.Reset();
     runtime->context.Reset();
