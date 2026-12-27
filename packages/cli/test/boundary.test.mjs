@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { compile } from '../src/bundle.mjs';
@@ -70,5 +70,26 @@ test('원본 TSX와 중첩 모듈을 검사하고 번들러의 변환 전 위치
       assert.deepEqual(e.details,{kind:'node-module',api,file:'src/value.ts',line:2,column:code.indexOf("'")+1});
       return true;
     });
+  }
+});
+
+test('프로젝트 루트의 별칭으로 빌드해도 중첩 모듈의 진단과 소스맵을 보존한다', async t => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'spinon-alias-')));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const app = join(root, 'app');
+  const link = join(root, '한글 별칭');
+  mkdirSync(join(app, 'src'), { recursive: true });
+  symlinkSync(app, link, 'junction');
+  writeFileSync(join(app, 'App.jsx'),
+    "import {n} from './src/value.ts'; export default function App(){return <button>{n}</button>}");
+  writeFileSync(join(app, 'src', 'value.ts'), 'export const n = window.document ? 42 : 0;');
+  for (const bundler of ['vite', 'rspack']) {
+    const direct = await compile(app, 'ios', 'development', bundler);
+    const alias = await compile(link, 'ios', 'development', bundler);
+    assert.deepEqual(direct.report.diagnostics, [
+      { kind: 'browser-global', api: 'window', file: 'src/value.ts', line: 1, column: 18 },
+    ]);
+    assert.deepEqual(alias.report.diagnostics, direct.report.diagnostics);
+    assert.deepEqual(alias.report.files, direct.report.files);
   }
 });
