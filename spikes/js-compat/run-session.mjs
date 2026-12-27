@@ -26,10 +26,13 @@ try {
   } else {
     const { code, report } = await bundle('mobile.jsx');
     console.log('mobile.sha256=' + report.sha256);
+    const renderer = await bundle('renderer.jsx');
+    console.log('renderer.sha256=' + renderer.report.sha256);
     const binary = resolve(directory, target + '-session');
-    const files = [join(dir, 'timers.js'), join(dir, 'mobile.js')];
+    const files = [join(dir, 'timers.js'), join(dir, 'mobile.js'), join(dir, 'renderer.js')];
     writeFileSync(files[0], input);
     writeFileSync(files[1], code);
+    writeFileSync(files[2], renderer.code);
     if (target === 'ios') {
       console.log(call('xcrun', 'simctl', 'spawn', id, binary, ...files));
     } else {
@@ -39,14 +42,14 @@ try {
       remote = path;
       adb('push', binary, ...files, remote + '/');
       adb('shell', 'chmod 700 ' + remote + '/android-session');
-      console.log(adb('shell', 'cd ' + remote + ' && ./android-session timers.js mobile.js'));
+      console.log(adb('shell', 'cd ' + remote + ' && ./android-session timers.js mobile.js renderer.js'));
     }
   }
 } finally {
   rmSync(dir, { recursive: true });
   if (target === 'web') browser('close');
   if (remote) {
-    adb('shell', 'rm -f', ...['android-session', 'timers.js', 'mobile.js'].map(name => remote + '/' + name));
+    adb('shell', 'rm -f', ...['android-session', 'timers.js', 'mobile.js', 'renderer.js'].map(name => remote + '/' + name));
     adb('shell', 'rmdir', remote);
   }
 }

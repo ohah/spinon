@@ -47,6 +47,7 @@ pub(crate) struct SpinonDocumentReceipt {
 
 pub(crate) type DocumentCommitCallback = unsafe extern "C" fn(
     *mut c_void,
+    i32,
     *const SpinonDocumentOperation,
     usize,
     *mut SpinonDocumentReceipt,
@@ -239,6 +240,7 @@ fn write_error(output: *mut c_char, capacity: usize, message: &str) {
 
 pub(crate) unsafe extern "C" fn commit_callback(
     user_data: *mut c_void,
+    writer: i32,
     operations: *const SpinonDocumentOperation,
     count: usize,
     output: *mut SpinonDocumentReceipt,
@@ -256,7 +258,11 @@ pub(crate) unsafe extern "C" fn commit_callback(
     let result = catch_unwind(AssertUnwindSafe(|| {
         let decoded = unsafe { decode_operations(operations, count) }?;
         let bridge = unsafe { &mut *user_data.cast::<HostDocumentBridge>() };
-        bridge.commit(&decoded)
+        match writer {
+            0 => bridge.commit(&decoded),
+            1 => bridge.commit_for(bridge.renderer, &decoded),
+            _ => Err("문서 변경 출처가 잘못되었습니다".to_owned()),
+        }
     }));
     match result {
         Ok(Ok(receipt)) => {

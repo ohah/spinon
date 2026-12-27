@@ -282,6 +282,7 @@ mod tests {
     }
     type DocumentCommitCallback = unsafe extern "C" fn(
         *mut std::ffi::c_void,
+        i32,
         *const TestDocumentOperation,
         usize,
         *mut TestDocumentReceipt,

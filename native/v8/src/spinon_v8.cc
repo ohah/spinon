@@ -37,6 +37,7 @@ struct SpinonV8Runtime {
   std::map<int32_t, SpinonTimer> timers;
   int32_t last_timer_id = 0;
   bool tasks_enabled = false;
+  bool renderer_claimed = false;
   v8::Isolate *isolate = nullptr;
   v8::ArrayBuffer::Allocator *allocator = nullptr;
   v8::Global<v8::Context> context;
@@ -420,7 +421,9 @@ void CommitDocumentBatch(const v8::FunctionCallbackInfo<v8::Value> &args) {
   {
     ScopedSpinonTrace callback_trace("SpinonR05:document-commit-callback");
     status = runtime->document_commit_callback(
-        runtime->document_user_data, operations.data(), operations.size(), &receipt,
+        runtime->document_user_data,
+        args.Data()->IsTrue() ? SPINON_WRITER_RENDERER : SPINON_WRITER_DOM,
+        operations.data(), operations.size(), &receipt,
         error, sizeof(error));
   }
   if (status != SPINON_DOCUMENT_CALLBACK_OK) {
@@ -451,6 +454,24 @@ void CommitDocumentBatch(const v8::FunctionCallbackInfo<v8::Value> &args) {
               v8::BigInt::NewFromUnsigned(isolate, receipt.node_count))
       .Check();
   args.GetReturnValue().Set(result);
+}
+
+// 어댑터가 초기화 때 한 번만 받아 보관한다. 일반 DOM 호출은 이 경로를 쓰지 않는다.
+void ClaimRenderer(const v8::FunctionCallbackInfo<v8::Value> &args) {
+  auto *isolate = args.GetIsolate();
+  auto *runtime = static_cast<SpinonV8Runtime *>(isolate->GetData(0));
+  if (!runtime->tasks_enabled || runtime->renderer_claimed ||
+      runtime->document_commit_active) {
+    ThrowDocumentError(isolate, "이 세션에서는 렌더러를 추가할 수 없습니다", false);
+    return;
+  }
+  v8::Local<v8::Function> commit;
+  if (v8::Function::New(isolate->GetCurrentContext(), CommitDocumentBatch,
+                        v8::True(isolate), 1, v8::ConstructorBehavior::kThrow)
+          .ToLocal(&commit)) {
+    runtime->renderer_claimed = true;
+    args.GetReturnValue().Set(commit);
+  }
 }
 
 void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
@@ -833,6 +854,8 @@ extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
     spinon->Set(runtime->isolate, "onEvent",
                  v8::FunctionTemplate::New(runtime->isolate, OnEvent));
     auto internal = v8::ObjectTemplate::New(runtime->isolate);
+    internal->Set(runtime->isolate, "claimRenderer",
+                  v8::FunctionTemplate::New(runtime->isolate, ClaimRenderer));
     internal->Set(runtime->isolate, "commitDocumentBatch",
                   v8::FunctionTemplate::New(runtime->isolate,
                                             CommitDocumentBatch));

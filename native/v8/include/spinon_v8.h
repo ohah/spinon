@@ -42,8 +42,10 @@ typedef struct SpinonDocumentReceipt {
   uint64_t node_count;
   int32_t changed;
 } SpinonDocumentReceipt;
+/* C++과 Rust를 함께 빌드하는 내부 ABI다. 출처는 묶음 전체에 적용한다. */
+enum { SPINON_WRITER_DOM = 0, SPINON_WRITER_RENDERER = 1 };
 typedef int32_t (*SpinonDocumentCommitCallback)(
-    void *document_user_data, const SpinonDocumentOperation *operations,
+    void *document_user_data, int32_t writer, const SpinonDocumentOperation *operations,
     size_t operation_count, SpinonDocumentReceipt *receipt,
     char *error_output, size_t error_capacity);
 typedef struct SpinonDocumentQuery {

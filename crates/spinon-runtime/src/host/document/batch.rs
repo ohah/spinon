@@ -12,10 +12,11 @@ use std::collections::BTreeMap;
 impl HostDocumentBridge {
     pub(super) fn build_and_commit(
         &mut self,
+        owner: spinon_core::OwnerId,
         operations: &[DocumentBatchOperation],
         stage: &mut DocumentStage,
     ) -> Result<DocumentReceipt, String> {
-        let mut batch = DocumentChangeBatch::new(self.owner, self.document.document_revision());
+        let mut batch = DocumentChangeBatch::new(owner, self.document.document_revision());
         for (index, operation) in operations.iter().enumerate() {
             let operation = self.build_core_operation(operation, stage, index)?;
             batch.push(operation);

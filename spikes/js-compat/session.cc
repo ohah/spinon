@@ -52,10 +52,11 @@ void Wait(const Session &session, const std::string &condition) {
     std::this_thread::sleep_for(2ms);
   }
 }
+#include "renderer-checks.inc"
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 3) return 2;
+  if (argc != 4) return 2;
   auto session = Open();
   Check(Eval(session, Read(argv[1])) == 0, "동기 구간");
   Wait(session, "events.includes('end')");
@@ -143,4 +144,6 @@ int main(int argc, char **argv) {
   session = Open();
   Check(Eval(session, "if (typeof events !== 'undefined') throw Error('stale')") == 0, "격리");
   std::puts("cancel=-8 pending_disposed=1 reopened=1");
+  session.reset();
+  CheckRenderer(Read(argv[3]));
 }

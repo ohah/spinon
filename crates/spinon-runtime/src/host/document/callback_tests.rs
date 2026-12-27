@@ -25,6 +25,7 @@ fn ffi_callback_decodes_utf16_and_writes_a_complete_receipt() {
     let status = unsafe {
         commit_callback(
             (&mut bridge as *mut HostDocumentBridge).cast(),
+            0,
             &operation,
             1,
             &mut receipt,
@@ -42,6 +43,7 @@ fn ffi_callback_decodes_utf16_and_writes_a_complete_receipt() {
     let empty_status = unsafe {
         commit_callback(
             (&mut bridge as *mut HostDocumentBridge).cast(),
+            0,
             std::ptr::null(),
             0,
             &mut receipt,
@@ -80,6 +82,7 @@ fn ffi_aggregate_utf16_limit_rejects_before_document_commit() {
     let status = unsafe {
         commit_callback(
             (&mut bridge as *mut HostDocumentBridge).cast(),
+            0,
             operations.as_ptr(),
             operations.len(),
             &mut receipt,
@@ -110,6 +113,7 @@ fn ffi_error_message_truncation_keeps_utf8_and_nul_termination() {
     let status = unsafe {
         commit_callback(
             (&mut bridge as *mut HostDocumentBridge).cast(),
+            0,
             &operation,
             1,
             &mut receipt,
@@ -139,6 +143,7 @@ fn ffi_rejects_nonzero_string_length_with_a_null_pointer() {
     let status = unsafe {
         commit_callback(
             (&mut bridge as *mut HostDocumentBridge).cast(),
+            0,
             &operation,
             1,
             &mut receipt,
@@ -173,6 +178,7 @@ fn namespace_and_attribute_names_reject_unpaired_utf16_before_commit() {
     let status = unsafe {
         commit_callback(
             (&mut bridge as *mut HostDocumentBridge).cast(),
+            0,
             &operation,
             1,
             &mut receipt,
@@ -244,6 +250,7 @@ fn operation_kinds_without_values_do_not_require_non_null_utf16_pointers() {
     let status = unsafe {
         commit_callback(
             (&mut bridge as *mut HostDocumentBridge).cast(),
+            0,
             operations.as_ptr(),
             operations.len(),
             &mut receipt,
@@ -261,4 +268,26 @@ fn operation_kinds_without_values_do_not_require_non_null_utf16_pointers() {
             .collect::<String>()
     );
     assert_eq!(receipt.document_revision, 1);
+}
+
+#[test]
+fn invalid_writer_cannot_select_a_document_owner() {
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    let mut receipt = SpinonDocumentReceipt::default();
+    let mut error = [0_i8; 256];
+    for writer in [-1, 2, i32::MAX] {
+        let status = unsafe {
+            commit_callback(
+                (&mut bridge as *mut HostDocumentBridge).cast(),
+                writer,
+                std::ptr::null(),
+                0,
+                &mut receipt,
+                error.as_mut_ptr().cast(),
+                error.len(),
+            )
+        };
+        assert_eq!(status, -2);
+        assert_eq!(bridge.document_revision(), 0);
+    }
 }

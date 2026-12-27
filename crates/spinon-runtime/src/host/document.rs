@@ -68,6 +68,7 @@ pub(crate) enum DocumentBatchOperation {
 pub(crate) struct HostDocumentBridge {
     document: HostDocument,
     owner: OwnerId,
+    renderer: OwnerId,
     handles: BTreeMap<i32, HostNodeHandle>,
     external_ids: BTreeMap<HostNodeHandle, i32>,
     string_usage: BTreeMap<i32, NodeStringUsage>,
@@ -110,6 +111,8 @@ impl HostDocumentBridge {
         Ok(Self {
             document,
             owner,
+            renderer: OwnerId::new(2)
+                .ok_or_else(|| "렌더러 소유자 ID가 잘못되었습니다".to_owned())?,
             handles: BTreeMap::new(),
             external_ids: BTreeMap::new(),
             string_usage: BTreeMap::new(),
@@ -121,6 +124,14 @@ impl HostDocumentBridge {
 
     pub(crate) fn commit(
         &mut self,
+        operations: &[DocumentBatchOperation],
+    ) -> Result<SpinonDocumentReceipt, String> {
+        self.commit_for(self.owner, operations)
+    }
+
+    fn commit_for(
+        &mut self,
+        owner: OwnerId,
         operations: &[DocumentBatchOperation],
     ) -> Result<SpinonDocumentReceipt, String> {
         self.consume_creation_ids(operations)?;
@@ -139,7 +150,7 @@ impl HostDocumentBridge {
             reserved: Vec::with_capacity(operations.len()),
         };
         let result = catch_unwind(AssertUnwindSafe(|| {
-            self.build_and_commit(operations, &mut stage)
+            self.build_and_commit(owner, operations, &mut stage)
         }));
         match result {
             Ok(Ok(receipt)) => {

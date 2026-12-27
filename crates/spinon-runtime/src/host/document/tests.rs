@@ -459,3 +459,122 @@ fn failed_core_commit_cancels_every_new_reservation() {
     assert_eq!(bridge.snapshot().node_count(), 0);
     assert_eq!(bridge.handle(1), None);
 }
+
+#[test]
+fn dom_and_renderer_read_one_snapshot_but_cannot_mutate_each_others_nodes() {
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    let renderer = bridge.renderer;
+    let dom = bridge.owner;
+    let receipt = bridge
+        .commit_for(
+            renderer,
+            &[
+                element(1, "button"),
+                text(2, "0"),
+                Operation::Append { parent: 1, node: 2 },
+                Operation::Append { parent: 0, node: 1 },
+            ],
+        )
+        .unwrap();
+    assert_eq!(
+        (receipt.document_revision, receipt.render_tree_revision),
+        (1, 1)
+    );
+    commit(
+        &mut bridge,
+        vec![
+            element(3, "section"),
+            text(4, "other"),
+            Operation::Append { parent: 3, node: 4 },
+        ],
+    );
+    let snapshot = bridge.snapshot();
+    for (id, owner) in [(1, renderer), (2, renderer), (3, dom), (4, dom)] {
+        assert_eq!(
+            snapshot.node(bridge.handle(id).unwrap()).unwrap().owner(),
+            owner
+        );
+    }
+    for (writer, root, leaf, other) in [(dom, 1, 2, 3), (renderer, 3, 4, 1)] {
+        for op in [
+            Operation::SetText {
+                node: leaf,
+                data: vec![65],
+            },
+            Operation::SetAttribute {
+                node: root,
+                name: "id".into(),
+                value: vec![65],
+            },
+            Operation::Remove {
+                parent: root,
+                node: leaf,
+            },
+            Operation::Append {
+                parent: other,
+                node: leaf,
+            },
+            Operation::Append {
+                parent: root,
+                node: other + 1,
+            },
+        ] {
+            let result = bridge.commit_for(
+                writer,
+                &[
+                    Operation::SetAttribute {
+                        node: other,
+                        name: "id".into(),
+                        value: vec![66],
+                    },
+                    op,
+                ],
+            );
+            assert!(result.is_err());
+            assert_eq!(bridge.snapshot(), snapshot);
+        }
+    }
+    assert!(
+        bridge
+            .commit(&[Operation::Remove { parent: 0, node: 1 }])
+            .is_err()
+    );
+    assert_eq!(bridge.snapshot(), snapshot);
+    let updated = bridge
+        .commit_for(
+            renderer,
+            &[Operation::SetText {
+                node: 2,
+                data: vec![49],
+            }],
+        )
+        .unwrap();
+    assert_eq!(updated.render_tree_revision, 2);
+    assert_eq!(
+        bridge
+            .snapshot()
+            .text_content(bridge.handle(1).unwrap())
+            .unwrap()
+            .to_string_lossy(),
+        "1"
+    );
+}
+
+#[test]
+fn failed_renderer_commit_never_publishes_a_partial_root_or_reuses_ids() {
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    let owner = bridge.renderer;
+    let snapshot = bridge.snapshot();
+    let invalid = [
+        element(1, "button"),
+        text(2, "0"),
+        Operation::Append { parent: 1, node: 2 },
+        Operation::Append { parent: 0, node: 1 },
+        Operation::Append { parent: 1, node: 1 },
+    ];
+    assert!(bridge.commit_for(owner, &invalid).is_err());
+    assert_eq!(bridge.snapshot(), snapshot);
+    assert!(bridge.commit(&[element(1, "div")]).is_err());
+    assert!(bridge.commit_for(owner, &[text(2, "1")]).is_err());
+    assert_eq!(bridge.next_external_id().unwrap(), 3);
+}

@@ -195,6 +195,7 @@ fn ffi_quota_failure_keeps_the_dom_exception_status_and_document_unchanged() {
     let status = unsafe {
         commit_callback(
             std::ptr::from_mut(&mut bridge).cast::<c_void>(),
+            0,
             &operation,
             1,
             &mut receipt,
