@@ -1,0 +1,125 @@
+// 전용 시험 서버가 수신을 확인할 때까지 이 실행의 실패 기록을 보존한다.
+int32_t DeliverReport(void *user, const uint8_t *data, size_t size) {
+  if (!user) return 0;
+  const int fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd < 0) return 0;
+  struct sockaddr_in addr{};
+  addr.sin_family = AF_INET;
+  addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  addr.sin_port = htons(*static_cast<int *>(user));
+  bool ok = false;
+  if (connect(fd, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) == 0) {
+    std::string request = "POST /failures HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\n"
+                          "Connection: close\r\nContent-Length: " + std::to_string(size) + "\r\n\r\n";
+    request.append(reinterpret_cast<const char *>(data), size);
+    timeval deadline{3, 0};
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &deadline, sizeof(deadline));
+    char status[12] = {};
+    ok = send(fd, request.data(), request.size(), 0) == static_cast<ssize_t>(request.size()) &&
+         recv(fd, status, sizeof(status), MSG_WAITALL) == sizeof(status) &&
+         std::memcmp(status, "HTTP/1.1 204", sizeof(status)) == 0;
+  }
+  close(fd);
+  return ok;
+}
+
+int CheckOta(const std::string &dir, const std::string &stage, int port) {
+#if defined(__ANDROID__)
+  const char *platform = "android", *arch = "arm64-v8a";
+#else
+  const char *platform = "ios", *arch = "arm64";
+#endif
+  const auto builtin = dir + "/A", root = dir + "/persist";
+  SpinonOtaConfig config{{builtin.c_str(), "net.example.app", platform, arch, "runtime:test", "main"},
+                         root.c_str(), "stable", "db-1", "dev", {}, 1500};
+  const auto key = Read((dir+"/key.hex").c_str());
+  Check(key.size()==64, "공개 키 길이");
+  for (int i=0;i<32;++i) config.public_key[i] = std::stoi(key.substr(i*2,2),nullptr,16);
+  std::unique_ptr<SpinonOta,decltype(&spinon_ota_close)> handle(spinon_ota_open(&config),spinon_ota_close);
+  auto *ota=handle.get();
+  Check(ota != nullptr, "복구 저장소 열기");
+  auto install = [&](std::string name,int expected) {
+    const int value=spinon_ota_install(ota,(dir+"/"+name).c_str());
+    if (value!=expected) std::fprintf(stderr,"install=%s status=%d\n",name.c_str(),value);
+    Check(value==expected,"업데이트 설치");
+  };
+  auto verify = [&](std::string id) {
+    uint64_t attempt=0;
+    auto *session=spinon_ota_session(ota,&attempt);
+    Check(session && attempt,"실행 세션 확인");
+    auto expect = [&](const std::string &text) {
+      std::string check="if (document.documentElement?.firstChild?.nodeValue !== '"+text+
+                        "' || globalThis.bootCount !== 1) throw Error('잘못된 버전')";
+      const auto deadline=Clock::now()+1s;
+      while (spinon_runtime_session_eval(session,check.c_str(),report,sizeof(report))!=0) {
+        Check(Clock::now()<deadline,"실제 문서");
+        std::this_thread::sleep_for(2ms);
+      }
+    };
+    expect(id);
+    if (id=="B") {
+      Check(spinon_runtime_session_dispatch(session,1,report,sizeof(report))==0,"복구된 React 입력");
+      expect("B+");
+      std::puts("react=B->B+ lazy=ok");
+    }
+    std::printf("platform=%s attempt=%llu document=%s\n",platform,
+                static_cast<unsigned long long>(attempt),id.c_str());
+    return attempt;
+  };
+  auto start = [&](std::string id) {
+    const int code=spinon_ota_start(ota);
+    if (code) std::fprintf(stderr,"start=%s status=%d\n",id.c_str(),code);
+    Check(code==0,"첫 실행");
+    return verify(id);
+  };
+  auto ready = [&](uint64_t attempt){
+    Check(spinon_ota_observe(ota,attempt,SPINON_OTA_RENDERED)==0,"첫 프레임 신호만 도착");
+    Check(spinon_ota_observe(ota,attempt,SPINON_OTA_CORE_READY)==1,"핵심 기능 준비");
+    Check(spinon_ota_observe(ota,attempt,SPINON_OTA_FAILED)==-3,"지난 시도 거부");
+  };
+  if (stage=="damaged") {
+    Check(spinon_ota_builtin_only(ota)==1,"내장 버전만 허용");
+    Check(spinon_ota_install(ota,(dir+"/F").c_str())==-5,"순번 없이 설치 금지");
+    ready(start("A"));
+    std::puts("damaged=protected builtin-only=ok");
+    return 0;
+  }
+  Check(spinon_ota_builtin_only(ota)==0,"복구 기록 검증");
+  if (stage=="prepare") {
+    ready(start("A"));
+    install("forged",-8);
+    install("B",0);
+    ready(start("B"));
+    install("C",0);
+    ready(start("B"));
+    install("C",-6);
+    install("D",0);
+    ready(start("B"));
+    install("E",0);
+    auto pending=start("E");
+    Check(spinon_ota_observe(ota,pending,SPINON_OTA_RENDERED)==0,"미확정");
+    Check(spinon_ota_flush(ota,DeliverReport,nullptr)==0,"오프라인");
+    std::puts("signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed");
+    std::fflush(stdout);
+    // 소멸자와 정상 종료 처리를 생략하고 다음 프로세스에서 복원한다.
+    std::_Exit(0);
+  }
+  if (stage=="restart") {
+    auto previous=start("B");
+    Check(spinon_ota_observe(ota,previous,SPINON_OTA_FAILED)==2,"이전 버전 실패");
+    Check(spinon_ota_observe(ota,previous,SPINON_OTA_RENDERED)==-3,"폐기한 세션 신호");
+    ready(verify("A"));
+    Check(spinon_ota_flush(ota,DeliverReport,nullptr)==0,"연결 전 보존");
+    install("F",0);
+    ready(start("F"));
+    std::puts("restart=restored second-failure=builtin newer=ready");
+    return 0;
+  }
+  Check(stage=="online" && port>0,"전송 조건");
+  ready(start("F"));
+  Check(spinon_ota_flush(ota,DeliverReport,&port)==0,"서버 거절 시 보존");
+  Check(spinon_ota_flush(ota,DeliverReport,&port)==4,"네 건 수신 확인");
+  Check(spinon_ota_flush(ota,DeliverReport,&port)==0,"수신 확인 뒤 대기열 비움");
+  std::puts("online=ok reports=4 retried=1 remaining=0");
+  return 0;
+}

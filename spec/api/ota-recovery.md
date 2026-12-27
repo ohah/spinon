@@ -1,0 +1,47 @@
+# OTA 시작 복구
+
+**제안** `0.1.0-draft` · 첫 공개 지원 버전 미정 · 모바일 전용
+
+2026-12-28에 오프라인 복구 순서를 정했다. 업데이트를 설치하기 전에 직전 정상 버전으로 돌아갈 수 있는 일회용 승인을 함께 받는다. 앱 실행에 실패하면 인터넷 연결을 기다리지 않고 직전 버전을 실행한다. 승인이 만료됐거나 직전 버전도 실패하면 앱에 내장된 버전을 실행한다.
+
+## 앱이 확인할 사항
+
+- 앱 호스트는 첫 프레임이 실제로 표시됐을 때와 필수 기능이 준비됐을 때 각각 신호를 보낸다. 양쪽을 모두 확인할 때까지 시험 상태다. 원격 서버에 연결해야만 성공하는 조건을 넣으면 오프라인 시작도 실패할 수 있다.
+- 앱은 새 버전이 쓴 데이터를 직전 버전과 내장 버전에서도 읽을 수 있게 유지한다. 저장 형식이 서로 호환되지 않으면 데이터 호환 ID를 변경하고 별도의 앱 배포와 마이그레이션을 준비한다. 이 ID는 앱의 선언이며 DB를 검사하거나 데이터를 되돌리는 기능은 없다.
+- 초기 JS 평가 오류, 시작 제한 시간 초과, 호스트가 통지한 필수 기능 오류, 정상 확인 전 프로세스 종료가 복구 사유다. 실행 중 종료된 경우에는 다음 시작에서 복구한다. 실패한 버전은 같은 저장소에서 다시 실행하지 않는다. 정상 확인 후의 일반 오류는 이 시작 판정에 포함하지 않는다.
+- 연결이 돌아오면 앱이 [보고 전송 콜백](../internal/0107-offline-recovery.md)을 호출한다. 서버가 확인하기 전까지 앱의 영속 저장소에 남는다. 복구 동작 자체는 네트워크나 JS 앱의 보고 성공에 의존하지 않는다.
+
+## 개발용 서명 예제
+
+저장소 루트에서 Node 24로 [graph 명령](cli.md#로컬-모듈-그래프)의 같은 대상 출력 두 개를 준비한다. 예제 디렉터리는 각각 내장 버전과 첫 업데이트다. 이 예제의 개인 키는 프로세스 안에서만 만들며, 출력하는 공개 키는 테스트 호스트 설정에 사용한다.
+
+```sh
+node --input-type=module <<'JS'
+import { generateKeyPairSync } from 'node:crypto'
+import { signLocalUpdate } from './packages/cli/src/ota-release.mjs'
+const {privateKey, publicKey} = generateKeyPairSync('ed25519')
+await signLocalUpdate({
+  directory: './candidate', base: './builtin', privateKey,
+  keyId: 'dev', channel: 'stable', dataVersion: 'db-1',
+  sequence: 1, rollbackExpiresAt: Math.floor(Date.now()/1000) + 3600
+})
+console.log(publicKey.export({format:'jwk'}).x)
+JS
+```
+
+[signLocalUpdate](../../packages/cli/src/ota-release.mjs)는 신뢰하는 두 로컬 빌드 디렉터리와 Ed25519 개인 KeyObject, 키 ID·채널·데이터 호환 ID 문자열, 양의 안전한 정수 순번과 만료 시각을 받는다. 모든 인자를 명시한다. 성공 시 본문 객체로 이행하는 Promise를 반환하고 후보에 release.json과 release.sig를 쓴다. 기존 파일은 덮어쓰지 않는다. 입력 오류는 TypeError, 파일 오류는 Node 파일 오류로 거절한다. 실패하면 일부 파일이 남을 수 있다. 개별 취소 API는 없다. 발행자는 매번 새로운 snapshotId를 쓰고 복구 순번까지 예약해야 한다.
+
+| 서명 대상 | 의미 |
+| --- | --- |
+| releaseSchemaVersion | 개발 도구 정수 1. 그래프 버전과 독립적으로 관리한다. |
+| keyId, channel, dataVersion | 바이너리가 제공한 값과 각각 정확히 일치해야 한다. |
+| snapshotId, graphSha256 | 새 그래프 ID와 manifest.json 원본 바이트의 SHA-256 소문자 64자리. 앱·대상·runtimeId와 모든 객체 참조가 이 그래프에 있다. |
+| baseSha256 | 직전 정상 그래프 원본의 같은 방식 해시. 최초에는 내장 버전의 해시를 쓴다. |
+| sequence, rollbackSequence | 새 실행 순번과 그보다 1 큰 복구 전용 순번. 복구 후 다음 업데이트는 소비한 순번보다 커야 한다. |
+| rollbackExpiresAt | Unix 초. 설치 시점과 직전 버전 복구 시점에 각각 만료 전이어야 한다. |
+
+서명 입력은 ASCII `spinon-ota-release-v1`과 NUL 한 바이트, release.json의 UTF-8 원본을 붙인 바이트열이다. release.sig는 64바이트 Ed25519 서명이다. 신뢰하는 공개 키는 호스트가 직접 제공한다. 개발 서명 도구는 앱·대상·런타임 일치 여부를 확인하고, 설치기는 서명과 그래프 전체 및 각 파일을 다시 확인한다.
+
+## 범위와 이력
+
+Android ARM64 에뮬레이터와 iOS ARM64 시뮬레이터에서 React 19.2.8, Vite 8.3.1과 Rspack 2.2.7을 확인했다. [모바일 검증](../internal/evidence/d04-offline-recovery-2026-12-28/README.md)의 화면·핵심 준비 신호는 시험 호스트가 전달했다. OS 화면·접근성, 실기기, 웹, 자동 설치 서비스와 실제 배포 키는 검증 범위 밖이다. 이 개발 경로는 CLI의 기존 build·dev에 자동으로 적용되지 않는다. 이전 공개 버전과 마이그레이션 대상은 없다.

@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/spinon-graph", "crates/spinon-core", "crates/spinon-layout", "crates/spinon-runtime", "crates/spinon-style", "crates/spinon-style-to-layout", "crates/spinon-style-to-render", "crates/spinon-render", "crates/spinon-render-wgpu", "crates/spinon-ffi", "crates/spinon-image", "crates/spinon-text-layout"]
+members = ["crates/spinon-graph", "crates/spinon-ota", "crates/spinon-core", "crates/spinon-layout", "crates/spinon-runtime", "crates/spinon-style", "crates/spinon-style-to-layout", "crates/spinon-style-to-render", "crates/spinon-render", "crates/spinon-render-wgpu", "crates/spinon-ffi", "crates/spinon-image", "crates/spinon-text-layout"]
 exclude = ["spikes/style-layout", "spikes/wgpu-backend", "vendor/taffy", "vendor/parley_engine"]
 resolver = "2"
 

@@ -1,4 +1,5 @@
 mod modules;
+mod ota;
 use spinon_runtime::{
     MemoryPressureLevel, ROOT_HTML_SOURCE_MAX_BYTES, RuntimeSession, TaskPriority,
 };

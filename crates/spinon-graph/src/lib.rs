@@ -32,6 +32,7 @@ pub enum Error {
     Integrity,
 }
 
+#[derive(Clone)]
 pub struct Host {
     pub application_id: String,
     pub platform: String,
@@ -166,5 +167,21 @@ impl Snapshot {
 
     pub fn object_count(&self) -> usize {
         self.bytes.len()
+    }
+}
+
+impl Loader {
+    /// 검증이 끝난 바이트를 재조회 없이 실행 세션에 넘긴다.
+    pub fn into_active(self) -> Option<Snapshot> {
+        self.active
+    }
+}
+
+impl Snapshot {
+    /// 객체 ID와 검증 당시의 바이트를 함께 빌린다.
+    pub fn objects(&self) -> impl Iterator<Item = (&str, &[u8])> {
+        self.bytes
+            .iter()
+            .map(|(id, data)| (id.as_str(), data.as_slice()))
     }
 }

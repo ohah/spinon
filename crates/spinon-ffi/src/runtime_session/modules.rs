@@ -6,12 +6,12 @@ use std::path::Path;
 
 #[repr(C)]
 pub struct SpinonLocalGraph {
-    directory: *const c_char,
-    application_id: *const c_char,
-    platform: *const c_char,
-    architecture: *const c_char,
-    runtime_id: *const c_char,
-    feature: *const c_char,
+    pub(super) directory: *const c_char,
+    pub(super) application_id: *const c_char,
+    pub(super) platform: *const c_char,
+    pub(super) architecture: *const c_char,
+    pub(super) runtime_id: *const c_char,
+    pub(super) feature: *const c_char,
 }
 
 /// 호출자 스레드에서 로컬 파일을 검증하고 세션 소유 스레드에서만 평가한다.

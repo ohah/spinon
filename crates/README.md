@@ -4,4 +4,6 @@
 
 [`spinon-graph`](../spec/internal/0103-local-graph.md)는 로컬 JSON 그래프를 검증하고 원본 바이트와 해석된 모듈 대상을 제공한다.
 
+[`spinon-ota`](../spec/internal/0107-offline-recovery.md)는 검증한 그래프의 설치와 시작 상태, 직전 버전 복구 승인과 장애 기록을 관리한다.
+
 예정 구조와 작업 순서는 [모노레포 구현 계획](../docs/plans/implementation.md)을 참고합니다. 공식 구현 상태와 완료 판정은 [상태 대장](../spec/STATUS.md)만 기준으로 삼습니다.

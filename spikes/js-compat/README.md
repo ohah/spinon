@@ -102,3 +102,7 @@ python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
 ## J13 로컬 모듈
 
 [재현 절차](../../spec/internal/evidence/j13-v8-modules-2026-12-28/README.md)에 따라 verify-module-web.mjs로 Chrome의 실제 클릭 결과를 얻고 verify-modules.mjs로 iOS 시뮬레이터와 Android 에뮬레이터에서 V8 세션을 실행한다. 두 결과의 sha256 행을 비교해 같은 빌드 파일인지 확인한다.
+
+## 오프라인 복구
+
+[재현 절차](../../spec/internal/evidence/d04-offline-recovery-2026-12-28/README.md)에 따라 verify-ota.mjs를 실행한다. 시험용 키는 프로세스에서 생성하며 CLI가 만든 React 그래프를 Android 에뮬레이터와 iOS 시뮬레이터에서 복구한다. 로컬 서버가 보고를 확인할 때까지 재전송하는 절차를 포함한다.

@@ -1,0 +1,58 @@
+Rust release
+test runtime_layout::tests::layout_json_abi_rejects_invalid_pointers_and_capacity ... ok
+test runtime_session::root_html_tests::c_abi_rejects_non_utf8_source_before_creating_a_session ... ok
+test runtime_session::root_html_tests::c_abi_rejects_oversized_source_before_reading_it ... ok
+test runtime_session::tests::c_abi_memory_pressure_values_match_the_runtime_levels ... ok
+test runtime_session::tests::c_abi_priority_values_match_the_runtime_priorities ... ok
+test runtime_layout::tests::layout_json_uses_separate_schema_and_stable_failure_fields ... ok
+test runtime_layout::tests::layout_json_reports_css_pixels_and_ordered_frames ... ok
+test runtime_session::tests::report_copy_is_nul_terminated_and_rejects_short_buffers ... ok
+test runtime_ua_cascade::tests::abi_environment_rejects_unknown_flags_and_non_boolean_values ... ok
+test runtime_ua_cascade::tests::exact_capacity_copies_complete_json_and_terminator ... ok
+test runtime_ua_cascade::tests::completed_json_reports_cache_hit_without_changing_the_schema_version ... ok
+test runtime_ua_cascade::tests::abi_environment_preserves_valid_media_capabilities ... ok
+test runtime_ua_cascade::tests::extended_runtime_profile_keeps_legacy_ua_property_shape ... ok
+test runtime_ua_cascade::tests::failed_state_json_has_an_error_and_never_exposes_partial_roots ... ok
+test runtime_ua_cascade::tests::null_abi_inputs_have_documented_argument_status ... ok
+test runtime_ua_cascade::tests::output_short_buffer_contract_uses_nul_guard_and_capacity_status ... ok
+test runtime_ua_cascade::tests::state_json_always_has_stable_schema_and_no_implicit_request ... ok
+test tests::embedded_ua_stylesheet_ffi_returns_stable_read_only_bytes ... ok
+test tests::shutdown_probe_rejects_each_invalid_output_shape_before_starting_a_runtime ... ok
+test tests::taffy_experiment_is_excluded_from_default_builds ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test unproven_history_never_narrows_a_release ... ok
+test reverse_propagation_matches_twenty_forward_closures ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test shared_cycle_exact_edges_and_resources ... ok
+test unreachable_and_shared_objects ... ok
+test failed_replacement_keeps_verified_content ... ok
+test exact_integer_version_and_strict_records ... ok
+test host_and_invalid_graph_before_read ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test forged_or_incompatible_approvals_cannot_replace_the_active_snapshot ... ok
+test interrupted_object_copy_does_not_advance_the_activation_pointer ... ok
+test exclusive_owner_and_lost_state_do_not_reset_the_sequence ... ok
+test torn_or_missing_records_allow_only_builtin_without_replacing_storage ... ok
+test confirmed_candidate_and_invalid_old_callbacks ... ok
+test timeout_interruption_and_replay_cannot_advance_twice ... ok
+test expiry_skips_old_ota_and_bad_versions_stay_blocked ... ok
+test offline_retry_uses_signed_sequence_once_and_survives_reopen ... ok
+test corrupt_candidate_and_backup_follow_bounded_fallback_order ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Node
+✔ 서명이 원본 두 개와 복구 가능 순번을 묶고 같은 출력의 서명은 덮어쓰지 않는다 (8.888ms)
+✔ 서명 전에 다른 대상·과거 만료·잘못된 키·정수 범위를 거부한다 (4.773584ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2646.363333

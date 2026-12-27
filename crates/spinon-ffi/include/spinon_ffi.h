@@ -217,6 +217,36 @@ typedef struct SpinonLocalGraph {
   const char *runtime_id;
   const char *feature;
 } SpinonLocalGraph;
+/* 호스트의 불변 내장 버전과 전용 영속 디렉터리, 신뢰하는 공개 키를 설정한다. */
+typedef struct SpinonOta SpinonOta;
+typedef struct SpinonOtaConfig {
+    SpinonLocalGraph builtin;
+    const char *root;
+    const char *channel;
+    const char *data_version;
+    const char *key_id;
+    uint8_t public_key[32];
+    uint32_t timeout_ms;
+} SpinonOtaConfig;
+
+SpinonOta *spinon_ota_open(const SpinonOtaConfig *input);
+/* 1이면 저장소를 변경하지 않고 신뢰하는 내장 버전만 실행한다. */
+int32_t spinon_ota_builtin_only(const SpinonOta *ota);
+int32_t spinon_ota_install(SpinonOta *ota, const char *directory);
+int32_t spinon_ota_start(SpinonOta *ota);
+/* 빌린 세션은 직접 해제하지 않는다. 상태를 바꾸기 전에 대여를 끝낸다. */
+SpinonRuntimeSession *spinon_ota_session(SpinonOta *ota, uint64_t *attempt);
+enum {
+    SPINON_OTA_POLL = 0, SPINON_OTA_RENDERED = 1, SPINON_OTA_CORE_READY = 2,
+    SPINON_OTA_FAILED = 4
+};
+/* 0 대기, 1 정상 확정, 2 복구 실행 후 세션 다시 조회, 음수 실패 */
+int32_t spinon_ota_observe(SpinonOta *ota, uint64_t attempt, uint32_t signals);
+/* 서버 수신을 확인했을 때만 1을 반환한다. */
+typedef int32_t (*SpinonOtaDeliver)(void *user, const uint8_t *json, size_t length);
+int32_t spinon_ota_flush(SpinonOta *ota, SpinonOtaDeliver send, void *user);
+void spinon_ota_close(SpinonOta *ota);
+
 int32_t spinon_runtime_session_eval_local_graph(
     SpinonRuntimeSession *session, const SpinonLocalGraph *input,
     char *output, size_t output_capacity);

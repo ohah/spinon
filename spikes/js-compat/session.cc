@@ -1,6 +1,9 @@
 #include "spinon_ffi.h"
 #include "lifecycle/frame-source.h"
 
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -55,6 +58,7 @@ void Wait(const Session &session, const std::string &condition) {
   }
 }
 #include "module-checks.inc"
+#include "ota-checks.inc"
 #include "renderer-checks.inc"
 #include "diagnostics-checks.inc"
 #include "timer-lifecycle-checks.inc"
@@ -64,6 +68,7 @@ void Wait(const Session &session, const std::string &condition) {
 }  // namespace
 
 int main(int argc, char **argv) {
+  if (argc == 5 && std::strcmp(argv[1], "--ota") == 0) return CheckOta(argv[2], argv[3], std::atoi(argv[4]));
   if (argc == 3 && std::strcmp(argv[1], "--modules") == 0) return CheckModules(argv[2]);
   if (argc == 3 && std::strcmp(argv[1], "--react-graph") == 0) return CheckReactGraph(argv[2]);
   if (argc == 3 && std::strcmp(argv[1], "--document") == 0) {
