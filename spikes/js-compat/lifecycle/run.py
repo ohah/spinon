@@ -113,7 +113,7 @@ try:
         time.sleep(0.5)
         if foreground() != pid:
             raise RuntimeError("프로세스가 바뀌었습니다")
-        expect(("foreground" if ios else "onResume") + " resumed-" + str(count) + " scheduler-ok", frames=True)
+        expect(("foreground" if ios else "onResume") + " resumed-" + str(count) + " scheduler-ok body-ok", frames=True)
         expect_frames(count + 1)
     time.sleep(0.25)
     if read() != expected:

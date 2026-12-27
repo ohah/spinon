@@ -1,4 +1,5 @@
 #include "spinon_ffi.h"
+#include "lifecycle/frame-source.h"
 
 #include <chrono>
 #include <cstdio>
@@ -62,7 +63,14 @@ void Wait(const Session &session, const std::string &condition) {
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 13) return 2;
+  if (argc != 14) return 2;
+  {
+    auto streams = Open();
+    Check(Eval(streams, Read(argv[13])) == 0, "읽기 스트림 입력");
+    Wait(streams, "typeof streamsCheck === 'string'");
+    Check(Eval(streams, "compareResult()") == 0, "읽기 스트림 비교");
+    std::puts("streams=match");
+  }
   {
     auto binary = Open();
     Check(Eval(binary, Read(argv[12])) == 0, "바이너리와 폼 입력");

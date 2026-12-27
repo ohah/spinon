@@ -94,3 +94,7 @@ python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
 ## J07 바이너리와 폼
 
 `node web-reference.mjs binary`로 메모리의 Blob·File·FormData, 본문 직렬화와 재해석을 수집한다. 모바일 세션에서 같은 비동기 결과와 잘못된 본문의 소비 여부를 비교한다.
+
+## J07 기본 읽기 스트림 및 앱 복귀
+
+`node web-reference.mjs streams`로 기본 독자와 메모리 본문을 대조한다. 앱 검사에서는 복귀할 때마다 scheduler-ok와 body-ok를 확인한 다음 고유한 플랫폼 시각 두 건을 검사한다. 동일한 OS 시각은 다시 기다리며, 재현 입력은 frame-checks.inc가 별도로 공급한다.

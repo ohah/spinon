@@ -41,7 +41,7 @@ public final class TimerActivity extends Activity {
             if (!active || current != epoch) return;
             long age = Math.max(0L, System.nanoTime() - time) / 1000L;
             int status = frame(current, time, age);
-            if (status == -5) {
+            if (status == 1 || status == -5) {
                 schedule(current, index);
                 return;
             }

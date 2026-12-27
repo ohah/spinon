@@ -1,0 +1,14 @@
+--------- beginning of main
+12-27 22:32:35.086  6835  6859 I SpinonTimer: onResume ready
+12-27 22:32:35.742  6835  6859 I SpinonTimer: onPause held
+12-27 22:32:36.460  6835  6859 I SpinonTimer: onResume resumed-1 scheduler-ok body-ok
+12-27 22:32:36.470  6835  6859 I SpinonTimer: frame 2 1 2522098895979 3341 ok
+12-27 22:32:36.496  6835  6859 I SpinonTimer: frame 2 2 2522115549020 8166 ok
+12-27 22:32:36.699  6835  6859 I SpinonTimer: onPause held
+12-27 22:32:37.370  6835  6859 I SpinonTimer: onResume resumed-2 scheduler-ok body-ok
+12-27 22:32:37.393  6835  6859 I SpinonTimer: frame 3 1 2523015548984 8923 ok
+12-27 22:32:37.413  6835  6859 I SpinonTimer: frame 3 2 2523032215650 8602 ok
+12-27 22:32:37.622  6835  6859 I SpinonTimer: onPause held
+12-27 22:32:38.377  6835  6859 I SpinonTimer: onResume resumed-3 scheduler-ok body-ok
+12-27 22:32:38.402  6835  6859 I SpinonTimer: frame 4 1 2524032215610 1918 ok
+12-27 22:32:38.409  6835  6859 I SpinonTimer: frame 4 2 2524032215610 10102 failed

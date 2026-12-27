@@ -7,6 +7,7 @@ const address = URL, Query = URLSearchParams, Signal = AbortSignal, Controller =
 const parseJson = JSON.parse, writeJson = JSON.stringify;
 function extract(value) {
   if (value == null) return {bytes:null,type:null};
+  if (streams.has(value)) fail();
   if (blobs.has(value)) {
     const data = blob(value);
     return {bytes:data.bytes.slice(),type:data.type};
@@ -25,8 +26,9 @@ function installBody(state, body) {
     insert(state.headers,'content-type',body.type,false);
 }
 function consume(state) {
-  if (state.used) fail();
+  checkAvailable(state);
   if (state.bytes === null) return new Uint8Array();
+  takeBody(state);
   state.used = true;
   const bytes = state.bytes;
   state.bytes = null;
@@ -34,6 +36,7 @@ function consume(state) {
 }
 function addBody(proto, check) {
   const methods = {
+    get body() {return bodyStream(check(this));},
     get bodyUsed() {return check(this).used;},
     async text() {return new Decoder().decode(consume(check(this)));},
     async json() {return parseJson(new Decoder().decode(consume(check(this))));},
@@ -68,9 +71,14 @@ function copyHeaders(source) {
   return headers;
 }
 function cloneState(state) {
-  if (state.used) fail();
+  checkAvailable(state);
   const headers = copyHeaders(state.headers);
-  return {...state,headers,bytes:state.bytes?.slice() ?? null};
+  const bytes = state.bytes?.slice() ?? null;
+  if (state.stream) {
+    takeBody(state);
+    state.stream = null;
+  }
+  return {...state,headers,bytes};
 }
 function options(value) {
   if (value != null && !object(value)) fail();
@@ -96,7 +104,7 @@ class Request {
     const state = {url:url.href,method,headers,signal};
     const value = opts.body;
     const transfer = value == null && original;
-    if (transfer && original.used) fail();
+    if (transfer) checkAvailable(original);
     const body = transfer ? {bytes:original.bytes,type:null} : extract(value);
     if (body.bytes !== null && (method === 'GET' || method === 'HEAD')) fail();
     installBody(state,body);
@@ -171,7 +179,8 @@ class Response {
 }
 addBody(Request.prototype,request);
 addBody(Response.prototype,response);
-for (const ctor of [Blob,File,FormData,Headers,Request,Response]) {
+for (const ctor of [ReadableStream,ReadableStreamDefaultReader,ReadableStreamDefaultController,
+                    Blob,File,FormData,Headers,Request,Response]) {
   const proto = ctor.prototype;
   for (const key of Object.getOwnPropertyNames(proto)) {
     if (key !== 'constructor') Object.defineProperty(proto,key,{enumerable:true});

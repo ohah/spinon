@@ -20,3 +20,5 @@ requestAnimationFrame(start => {
 - Android 시험 앱은 Choreographer 프레임과 System.nanoTime, iOS 시험 앱은 CADisplayLink.timestamp와 CACurrentMediaTime의 차이를 전달한다. 이 값과 큐 체류 시간을 [세션 경과 시간](0090-scheduler-clock.md)에서 빼고 0과 이전 콜백 시각을 하한으로 삼아 0.1ms 단위로 내린다. JS 실행 시각이나 GPU 제출·표시 시각과 일치한다고 보장하지 않는다. 프레임 요청만으로 화면이 제출되지 않는다.
 
 플랫폼이 신호를 보내지 않으면 요청은 대기한다. 타이머로 대신 호출하지 않는다. 기본 앱 렌더 루프와 GPU 제출 연동, 브라우저 오류 이벤트와 공개 API 적합성은 남아 있다.
+
+[호스트 시각 중복 처리](evidence/j04-repeat-2026-12-27/README.md)는 동일한 활성 세대에서 마지막으로 수락한 시각 이하인 양의 신호를 다시 제출하지 않고 다음 OS 신호를 기다린다. 앱 내부 결과 1은 이 경우만 나타내며 세션의 반환값은 바뀌지 않는다.

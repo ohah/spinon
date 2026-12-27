@@ -39,7 +39,7 @@ static void Record(NSString *event) {
   const uint64_t time = (uint64_t)(sender.timestamp * 1e9);
   const uint64_t age = (uint64_t)(MAX(0.0, CACurrentMediaTime() - sender.timestamp) * 1e6);
   const int status = lifecycle.Submit(epoch, time, age);
-  if (status == -5) return;
+  if (status == 1 || status == -5) return;
   [sender invalidate];
   _link = nil;
   dispatch_async(_worker, ^{

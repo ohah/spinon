@@ -1,0 +1,6 @@
+raw_repeat=accepted,refused callbacks=1
+host_repeat=defer reverse=defer invalid=refused busy=retry callbacks=2 reset=accepted
+raw_repeat=accepted,refused callbacks=1
+host_repeat=defer reverse=defer invalid=refused busy=retry callbacks=2 reset=accepted
+raw_repeat=accepted,refused callbacks=1
+host_repeat=defer reverse=defer invalid=refused busy=retry callbacks=2 reset=accepted

@@ -1,0 +1,39 @@
+25443 launch ready
+25443 background held
+25443 foreground resumed-1 scheduler-ok body-ok
+25443 frame 2 1 681006650000000 460 ok
+25443 frame 2 2 681006666666666 17155 ok
+25443 background held
+25443 foreground resumed-2 scheduler-ok body-ok
+25443 frame 3 1 681008933333333 855 ok
+25443 frame 3 2 681008950000000 17125 ok
+25443 background held
+25443 foreground resumed-3 scheduler-ok body-ok
+25443 frame 4 1 681011200000000 1683 ok
+25443 frame 4 2 681011216666666 17141 ok
+31660 launch ready
+31660 background held
+31660 foreground resumed-1 scheduler-ok body-ok
+31660 frame 2 1 681031616666666 17134 ok
+31660 frame 2 2 681031650000000 17145 ok
+31660 background held
+31660 foreground resumed-2 scheduler-ok body-ok
+31660 frame 3 1 681033900000000 17126 ok
+31660 frame 3 2 681033933333333 17142 ok
+31660 background held
+31660 foreground resumed-3 scheduler-ok body-ok
+31660 frame 4 1 681036233333333 1532 ok
+31660 frame 4 2 681036250000000 17140 ok
+34808 launch ready
+34808 background held
+34808 foreground resumed-1 scheduler-ok body-ok
+34808 frame 2 1 681045666666666 1016 ok
+34808 frame 2 2 681045683333333 17139 ok
+34808 background held
+34808 foreground resumed-2 scheduler-ok body-ok
+34808 frame 3 1 681047950000000 852 ok
+34808 frame 3 2 681047966666666 17131 ok
+34808 background held
+34808 foreground resumed-3 scheduler-ok body-ok
+34808 frame 4 1 681050233333333 458 ok
+34808 frame 4 2 681050250000000 17136 ok

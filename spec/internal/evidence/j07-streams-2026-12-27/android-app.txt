@@ -1,0 +1,39 @@
+7254 onResume ready
+7254 onPause held
+7254 onResume resumed-1 scheduler-ok body-ok
+7254 frame 2 1 2644132210806 8217 ok
+7254 frame 2 2 2644148877472 1434 ok
+7254 onPause held
+7254 onResume resumed-2 scheduler-ok body-ok
+7254 frame 3 1 2645648882956 4301 ok
+7254 frame 3 2 2645715557699 1306 ok
+7254 onPause held
+7254 onResume resumed-3 scheduler-ok body-ok
+7254 frame 4 1 2646748877368 3720 ok
+7254 frame 4 2 2646765544034 7208 ok
+7468 onResume ready
+7468 onPause held
+7468 onResume resumed-1 scheduler-ok body-ok
+7468 frame 2 1 2668898887585 1925 ok
+7468 frame 2 2 2668948876480 49 ok
+7468 onPause held
+7468 onResume resumed-2 scheduler-ok body-ok
+7468 frame 3 1 2670082209766 6450 ok
+7468 frame 3 2 2670098876434 6912 ok
+7468 onPause held
+7468 onResume resumed-3 scheduler-ok body-ok
+7468 frame 4 1 2670982215784 4729 ok
+7468 frame 4 2 2671082220830 13657 ok
+7645 onResume ready
+7645 onPause held
+7645 onResume resumed-1 scheduler-ok body-ok
+7645 frame 2 1 2683015542584 4693 ok
+7645 frame 2 2 2683032214796 10823 ok
+7645 onPause held
+7645 onResume resumed-2 scheduler-ok body-ok
+7645 frame 3 1 2684632218269 7454 ok
+7645 frame 3 2 2684648881905 8702 ok
+7645 onPause held
+7645 onResume resumed-3 scheduler-ok body-ok
+7645 frame 4 1 2685732212161 12419 ok
+7645 frame 4 2 2685798875806 3797 ok

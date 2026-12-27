@@ -1,5 +1,7 @@
 #include "spinon_ffi.h"
 #include "scheduler.inc"
+#include "frame-source.h"
+#include "body-lifecycle.inc"
 #include <chrono>
 #include <cstring>
 #include <thread>
@@ -34,9 +36,11 @@ class TimerLifecycle {
           !Eval("globalThis.suspendedAt=performance.now();"
                 "liveScheduler.trace.length=0; liveScheduler.start()") ||
           !Eval("if(count!==cycle || liveScheduler.trace.length) throw Error('early')")) return "error-pause";
+      if (!Eval(kHoldBody) || !Eval(kBeforeResume)) return "error-hold-body";
       paused_ = true;
       return "held";
     }
+    if (!Eval(kBeforeResume)) return "error-early-body";
     if (!Eval("if(count!==cycle || liveScheduler.trace.length || performance.now()<=suspendedAt)"
               " throw Error('background'); clearTimeout(clearMe); ++cycle") ||
         spinon_runtime_session_set_timers_paused(session_.get(), 0) != 0 ||
@@ -49,16 +53,20 @@ class TimerLifecycle {
     }
     if (!Eval("if(liveScheduler.trace.join()!=='input,normal,yield,micro,continued,delayed')"
               " throw Error('order')")) return "error-order";
+    if (!Eval(kVerifyBody) || !Eval("if(!heldBody.verified) throw Error('body')"))
+      return "error-resume-body";
     if (!Eval("if(framesSeen.length) throw Error('early-frame')") ||
         spinon_runtime_session_set_frame_epoch(session_.get(), cycles_ + 2) != 0 ||
-        Submit(cycles_ + 1, UINT64_MAX, 0) != -1) return "error-generation";
+        spinon_runtime_session_try_submit_frame(session_.get(), cycles_ + 1, UINT64_MAX, 0) != -1) return "error-generation";
     paused_ = false;
-    std::snprintf(message_, sizeof(message_), "resumed-%u scheduler-ok", ++cycles_);
+    std::snprintf(message_, sizeof(message_), "resumed-%u scheduler-ok body-ok", ++cycles_);
     return message_;
   }
 
-  int Submit(uint64_t epoch, uint64_t id, uint64_t age_us) const {
-    return spinon_runtime_session_try_submit_frame(session_.get(), epoch, id, age_us);
+  int Submit(uint64_t epoch, uint64_t id, uint64_t age_us) {
+    return source_.Submit(epoch, id, age_us, [this](uint64_t e, uint64_t time, uint64_t age) {
+      return spinon_runtime_session_try_submit_frame(session_.get(), e, time, age);
+    });
   }
 
   bool Verify(int index) {
@@ -78,6 +86,7 @@ class TimerLifecycle {
   }
   std::unique_ptr<SpinonRuntimeSession, decltype(&spinon_runtime_session_free)> session_{
       nullptr, spinon_runtime_session_free};
+  DisplayFrameSource source_;
   bool paused_ = false;
   unsigned cycles_ = 0;
   char report_[8192]{};

@@ -51,7 +51,8 @@ class Blob {
       else pieces.push(string(part));
     }
     const opts = options(init);
-    const endings = opts.endings === undefined ? 'transparent' : string(opts.endings);
+    const endingOption = opts.endings;
+    const endings = endingOption === undefined ? 'transparent' : string(endingOption);
     if (endings !== 'transparent' && endings !== 'native') fail();
     const type = mime(opts.type);
     const bytes = concatenate(pieces.map(p => typeof p === 'string'
@@ -65,6 +66,7 @@ class Blob {
     const a = offset(start,length), b = end === undefined ? length : offset(end,length);
     return makeBlob(value.bytes.slice(a,Math.max(a,b)),mime(type));
   }
+  stream() {return bytesStream(blob(this).bytes,null);}
   async text() {return new Decoder().decode(blob(this).bytes);}
   async bytes() {return blob(this).bytes.slice();}
   async arrayBuffer() {return blob(this).bytes.slice().buffer;}
