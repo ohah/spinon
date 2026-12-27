@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
   int surface = std::atoi(argv[5]), frame = std::atoi(argv[6]);
   if (!image || width < 200 || height < 200 || width > 16384 || height > 16384 ||
       CGImageGetWidth(image) != width || CGImageGetHeight(image) != height ||
-      surface < 1 || surface > 65535 || frame < 1 || frame > 65535 || value < 0 || value > 3)
+      surface < 1 || surface > 65535 || frame < 1 || frame > 65535 || value < 0 || value > 999)
     return 2;
   std::vector<unsigned char> rgba(width*height*4);
   auto space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
@@ -43,8 +43,17 @@ int main(int argc, char **argv) {
       {".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."},
       {"..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."},
       {".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"},
-      {"####.", "....#", "....#", ".###.", "....#", "....#", "####."}
+      {"####.", "....#", "....#", ".###.", "....#", "....#", "####."},
+      {"...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."},
+      {"#####", "#....", "#....", "####.", "....#", "....#", "####."},
+      {".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."},
+      {"#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."},
+      {".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."},
+      {".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."}
   };
+  int count = value < 10 ? 1 : value < 100 ? 2 : 3;
+  int size = 5 - count;
+  int digits[] = {value / 100, value / 10 % 10, value % 10};
   const int u = (width < height ? width : height) / 100;
   const int left = width/2 - 38*u, top = height/2 - 20*u;
   const int navy = 0x101726, mint = 0x84f4c2;
@@ -54,8 +63,10 @@ int main(int argc, char **argv) {
       int color = navy;
       if (x >= 0 && x < 76*u && y >= 0) {
         int a = x/u, b = y/u;
-        bool dark = a >= 12 && a < 32 && b >= 6 && b < 34 &&
-                    shapes[value][(b-6)/4][(a-12)/4] == '#';
+        int dx = a - (22 - ((6*count-1)*size)/2), dy = b - (40 - size*7)/2;
+        int digit = dx / (6*size), col = (dx / size) % 6;
+        bool dark = dx >= 0 && digit < count && col < 5 && dy >= 0 && dy < 7*size &&
+                    shapes[digits[3-count+digit]][dy/size][col] == '#';
         if (a >= 47 && a < 67 && b >= 10 && b < 30)
           dark = !((a >= 51 && a < 63 && b >= 19 && b < 21) ||
                    (a >= 56 && a < 58 && b >= 14 && b < 26));

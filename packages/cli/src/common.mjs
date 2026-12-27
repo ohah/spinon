@@ -1,0 +1,109 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync, existsSync, statSync, realpathSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { homedir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+export const version = '0.1.0';
+export const root = fileURLToPath(new URL('../../../', import.meta.url));
+export const host = join(root, 'spikes/js-compat/counter-app');
+export const sdk = process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || join(homedir(), 'Library/Android/sdk');
+export const adb = join(sdk, 'platform-tools/adb');
+export const v8 = resolve(process.env.SPINON_V8_DIR || join(root, 'build/v8-source/v8'));
+export const ndk = join(sdk, 'ndk', readFileSync(join(root,'tools/android-ndk-version.txt'),'utf8').trim(),
+  'toolchains/llvm/prebuilt/darwin-x86_64/bin');
+export const expectedV8 = readFileSync(join(root, 'tools/v8/v8-revision.txt'), 'utf8').trim();
+export const targets = {android:'aarch64-linux-android', ios:'aarch64-apple-ios-sim'};
+export const simctl = ['simctl', ...(process.env.SPINON_SIM_DEVICE_SET ? ['--set', process.env.SPINON_SIM_DEVICE_SET] : [])];
+
+export class Diagnostic extends Error {
+  constructor(code, message, details = {}) {
+    super(message);
+    this.code = code;
+    this.details = details;
+  }
+}
+export const exits = {USAGE:2, PROJECT:3, TOOLCHAIN:4, DEVICE:5, BUILD:6, RUNTIME:7, STALE:8, INTERNAL:1};
+export function demand(valid, code, message, details) {
+  if (!valid) throw new Diagnostic(code, message, details);
+}
+
+export function run(bin, args, options = {}) {
+  const result = spawnSync(bin, args, {
+    encoding:'utf8', timeout:15000, maxBuffer:8*1024*1024, ...options,
+  });
+  return { ok:result.status === 0 && !result.error, out:result.stdout?.trim() || '',
+    error:result.error?.code || (result.signal ? 'INTERRUPTED' : result.status),
+    stderr:result.stderr?.trim() || '' };
+}
+
+export function project(path) {
+  const directory = resolve(path ?? '.');
+  try {
+    const config = JSON.parse(readFileSync(join(directory, 'spinon.json'),'utf8'));
+    const file = join(directory, 'App.jsx');
+    if (config?.schemaVersion === 1 && config.entry === 'App.jsx' && statSync(file).isFile() &&
+        realpathSync(file) === join(realpathSync(directory), 'App.jsx')) return realpathSync(directory);
+  } catch {}
+  throw new Diagnostic('PROJECT', 'spinon.json 버전 1과 App.jsx가 있는 프로젝트를 지정하세요.');
+}
+
+export function diagnostics(platform) {
+  const checks = [];
+  const check = (id, ok, hint) => checks.push({id, ok:Boolean(ok), ...(ok ? {} : {hint})});
+  check('node', Number(process.versions.node.split('.')[0]) >= 24, 'Node 24 이상을 사용하세요.');
+  for (const name of ['react','react-dom','react-reconciler','vite']) {
+    const path = new URL('../node_modules/' + name + '/package.json', import.meta.url);
+    const expected = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).dependencies[name];
+    let found;
+    try { found = JSON.parse(readFileSync(path)).version; } catch {}
+    check(name, found === expected, '저장소에서 bun install --frozen-lockfile을 실행하세요.');
+  }
+  if (platform !== 'web') {
+    check('host', process.platform === 'darwin' && process.arch === 'arm64', 'Apple Silicon macOS에서 실행하세요.');
+    check('cargo', run('cargo',['--version']).ok, 'Rust 도구를 설치하세요.');
+    const rust = run('rustup',['target','list','--installed']);
+    check('rust-target', rust.out.split('\n').includes(targets[platform]), 'rustup target add ' + targets[platform]);
+    check('xcode', run('xcrun',['--sdk',platform === 'ios' ? 'iphonesimulator' : 'macosx','--show-sdk-path']).ok,
+      'Xcode와 해당 SDK를 설치하세요.');
+    check('v8-revision', run('git',['-C',v8,'rev-parse','HEAD']).out === expectedV8, 'SPINON_V8_DIR과 고정 리비전을 확인하세요.');
+    const variant = platform === 'ios' ? 'boson-ios-sim' : 'boson-android-mac';
+    check('v8', existsSync(join(v8, 'out', variant, 'obj/libv8_monolith.a')), variant+' V8을 빌드하세요.');
+  }
+  if (platform === 'android') {
+    check('adb', existsSync(adb), 'Android SDK의 platform-tools를 설치하세요.');
+    check('ndk', existsSync(join(ndk,'aarch64-linux-android29-clang')), '고정 NDK를 설치하세요.');
+    check('llvm', existsSync(join(v8,'third_party/llvm-build/Release+Asserts/bin/clang++')), 'V8 LLVM을 준비하세요.');
+    check('android-sdk', existsSync(join(sdk,'platforms/android-36/android.jar')) &&
+      ['d8','apksigner','zipalign','aapt'].every(name => existsSync(join(sdk,'build-tools/36.0.0', name))),
+      'Android SDK 36과 build-tools 36.0.0을 설치하세요.');
+    check('jdk', run('javac',['-version']).ok && run('keytool',['-help']).ok, 'JDK 17과 PATH를 확인하세요.');
+  }
+  return {platform, ready:checks.every(c => c.ok), checks};
+}
+
+export function devices(platform) {
+  if (platform === 'web') return [{id:'local', platform, state:'ready'}];
+  const isIos = platform === 'ios';
+  const r = isIos ? run('xcrun',[...simctl,'list','devices','available','--json']) : run(adb,['devices']);
+  demand(r.ok, 'TOOLCHAIN', '기기 목록을 읽을 수 없습니다. doctor로 설치를 확인하세요.', {platform});
+  if (isIos) {
+    let table;
+    try { table = JSON.parse(r.out).devices; } catch {}
+    demand(table && typeof table === 'object','DEVICE','시뮬레이터 기기 목록을 해석하지 못했습니다.');
+    return Object.entries(table).filter(([os]) => os.includes('.iOS-')).flatMap(([,items]) => items)
+      .filter(d => d.isAvailable && /^[0-9a-f-]{36}$/i.test(d.udid))
+      .map(d => ({platform,id:d.udid,state:d.state === 'Booted' ? 'ready' : d.state}));
+  }
+  return r.out.split(/\r?\n/).flatMap(line => {
+    const m = /^(emulator-\d+)\s+(\S+)/.exec(line);
+    return m ? [{platform,id:m[1],state:m[2] === 'device' ? 'ready' : m[2]}] : [];
+  });
+}
+
+export function select(list, id) {
+  const ready = list.filter(d => d.state === 'ready' && (!id || d.id === id));
+  demand(ready.length === 1, 'DEVICE', 'devices에서 실행 중인 대상 하나를 확인하고 --device로 지정하세요.',
+    {matches:ready.length});
+  return ready[0];
+}

@@ -1,0 +1,48 @@
+# 스피논 로컬 개발 CLI
+
+**제안 0.1.0-draft** · 첫 공식 지원 버전 미정 · 저장소의 개발 경로
+
+`@spinon/cli`는 Node 24에서 실행한다. `create <새 경로>`는 React 19.2.8 예제를 만든다. `--project <경로>`의 기본값은 현재 디렉터리다. `build --platform web|android|ios --out <새 경로>`는 Vite 8.3.1로 현재 프로젝트를 빌드한다. `dev --platform web|android|ios`는 변경 감지와 전체 리로드를 제공한다. `doctor`는 읽기 전용 환경 확인, `devices`는 로컬 기기 목록을 제공한다. `--device <ID>`는 한 기기를 고른다. 개발용 Android ARM64 에뮬레이터와 iOS 시뮬레이터를 대상으로 한다.
+
+결과는 `--json`일 때 한 줄에 한 JSON 객체다. schemaVersion, command, ok와 data 또는 error를 포함한다. 성공 0, 잘못된 인자 2, 프로젝트 3, 도구 4, 기기 5, 빌드 6, 앱 실행 7, 상태 불일치 8, 내부 오류 1로 종료한다. 대화형 진단에는 대상과 실패 원인·조치가 있어야 한다.
+
+## 프로젝트와 예제
+
+첫 구현은 저장소의 비공개 패키지 0.1.0이다. 다음 예는 저장소 루트에서 Node 24.20과 고정된 Bun 의존성을 사용한다.
+
+```sh
+bun install --frozen-lockfile
+spinon() { node packages/cli/src/main.mjs "$@"; }
+spinon create my-counter
+spinon doctor --platform web --json
+spinon build --project my-counter --platform web --out my-web
+spinon dev --project my-counter --platform web --port 0
+```
+
+dev가 출력한 로컬 URL에서 0 버튼을 누르면 1이 된다. App.jsx의 useState(0)을 useState(8)로 바꾸고 저장하면 8로 다시 시작한다. 설정은 `{"schemaVersion":1,"entry":"App.jsx"}`다. 같은 폴더와 같은 임시 디렉터리 환경을 사용하는 다른 셸에서 다음과 같이 조회한다.
+
+```sh
+node packages/cli/src/main.mjs devices --platform ios --json
+node packages/cli/src/main.mjs sessions --json
+node packages/cli/src/main.mjs inspect tree --platform web --json
+node packages/cli/src/main.mjs inspect node 1 --platform web --revision 1 --json
+node packages/cli/src/main.mjs logs --platform web --limit 10 --json
+node packages/cli/src/main.mjs profile --platform web --json
+```
+
+## 실행 범위
+
+- [구현](../../packages/cli/src/main.mjs)은 web을 기본 대상으로 사용한다. devices와 doctor는 지정을 생략하면 세 대상을 조회한다. 기기 실행 시 준비된 대상이 정확히 하나여야 한다. 복수 대상은 `--device`로 한정한다. iOS는 `SPINON_SIM_DEVICE_SET`으로 별도 기기 집합을 선택할 수 있다.
+- 모바일은 Apple Silicon macOS에 Xcode, 고정 V8 리비전과 대상별 정적 라이브러리, Rust 대상이 필요하다. Android는 SDK 36, 고정 NDK, JDK 17과 ARM64 에뮬레이터가 필요하다. doctor는 설치 확인용이며 컴파일·부팅·서명 성공까지 보장하지 않는다. 자동 설치하지 않는다.
+- [빌드](../../packages/cli/src/bundle.mjs) 결과는 app.js, app.js.map, report.json과 플랫폼별 index.html, Counter.apk 또는 Counter.app이다. 웹과 내장 V8이 App.jsx의 기본 내보내기를 각각 마운트한다. 모바일은 현재 [숫자 버튼](../internal/0099-counter-app.md) 한 개만 그린다. 0~999의 값이 클릭마다 갱신되어야 한다. 별도 CSS 파일과 청크·에셋 로드는 미지원이다. 모바일 JS는 8 MiB까지다. 화면 확인과 입력에는 CLI의 dev가 필요하다. build의 모바일 결과는 단독 배포용이 아니다.
+- [개발 실행](../../packages/cli/src/dev.mjs)은 Vite의 파일 감시를 사용한다. 웹은 127.0.0.1에서만 서비스한다. Android·iOS는 각 실행에 임의 앱 ID를 만들고, 수정 후 앱 전용 파일을 교체하고 새 프로세스를 시작한다. 소스 빌드 오류는 현재 화면을 유지하고 파일·행·열을 보고한다. 다음 정상 빌드에서 전체 리로드한다. 네이티브 코드 변경은 재실행이 필요하다. 첫 빌드나 앱 시작 실패는 명령을 종료한다. 생성 도중 실패하면 부분 결과가 남을 수 있다.
+- [모바일 확인](../../packages/cli/src/native.mjs)은 전용 가상 기기의 OS 화면을 로컬 임시 경로에 캡처한다. 버튼과 프레임 표식을 검사한 뒤 PNG를 지운다. 다른 앱이나 알림이 가리면 확인이 늦어지거나 실패할 수 있다. 개발 화면에서만 [버튼 역할·현재 숫자·접근성 영역](../internal/0100-counter-accessibility.md)을 노출한다. 웹 버튼의 접근성 이름은 DOM 본문이다. SIGINT·SIGTERM으로 종료하면 서버와 현재 세션을 닫고 이번에 설치한 앱을 제거한다. 강제 종료·기기 연결 해제 시 정리가 남을 수 있다.
+
+## 기계 판독 계약
+
+- `--json`이면 stdout에 `{schemaVersion:1, version:"0.1.0", command, ok:true, data}` 또는 `{schemaVersion:1, version:"0.1.0", command, ok:false, error:{code,message,details}}`를 한 줄씩 기록한다. 명령 실패는 종료 코드와 함께 판단한다. dev 중 복구 가능한 빌드 오류는 build-error와 diagnostic 이벤트이며 명령은 유지된다. 진단의 행·열은 원본 위치가 없으면 null이다.
+- 오류 코드는 차례로 INTERNAL(1), USAGE(2), PROJECT(3), TOOLCHAIN(4), DEVICE(5), BUILD(6), RUNTIME(7), STALE(8)이다. 사람이 읽는 출력은 실패 시 stderr를 쓴다. version은 패키지 버전, devices는 platform·id·state, doctor는 대상별 ready와 checks의 id·ok·오류 시 hint를 반환한다. build는 파일 이름·크기·SHA-256, JS 빌드 시간과 모바일 패키지 정보를 반환한다.
+- [세션 조회](../../packages/cli/src/session.mjs)는 같은 로컬 계정과 임시 루트를 사용한다. sessions는 session·platform·id·app·generation·revision 목록을 반환한다. logs, inspect, profile은 `--session`, `--platform`, `--device`의 교집합이 정확히 한 세션이어야 한다. generation은 성공한 번들 세대, revision은 현재 세션의 화면 순번이다. 별도 프로세스의 문서 번호와 다르다.
+- inspect tree와 inspect node는 nodes 배열을 반환한다. 숫자 버튼의 node, role, value, source를 포함한다. 웹의 1은 이 개발 도구의 논리 ID다. 모바일은 Rust 노드·문서·렌더 번호와 표면 세대, 프레임, 물리 영역을 기록한다. 확인 대기 중 또는 `--revision`과 현재 버전이 다르면 STALE이다.
+- logs의 events는 UTC 시각과 이벤트 종류, 화면 순번을 포함한다. 최근 100건 중 `--limit` 1~100건, 기본 30건이다. 원본 콘솔이나 임의 앱 문자열을 보관하지 않는다. profile의 builds는 최근 20회에 대해 세대, Vite 종료 시각, 처리 시간(ms), JS 크기와 해시를 반환한다. GPU 프로파일은 아니다.
+- [실행 근거](../internal/evidence/s13-developer-cli-2026-12-27/README.md)에는 실제 브라우저와 가상 기기의 두 번의 코드 변경이 있다. 실기기·공개 배포 버전은 미검증이다. 첫 계약이므로 이전 버전 이관 절차는 없다.

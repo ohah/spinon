@@ -1,0 +1,28 @@
+web 1 1 0 dom
+ios 1 1 0 88629
+android 1 1 0 7840
+web 2 1 1 dom
+ios 2 1 1 88629
+android 2 1 1 7840
+web 3 2 8 dom
+ios 3 2 8 93284
+android 3 2 8 8146
+web 4 2 12 dom
+ios 4 2 12 93284
+android 4 2 12 8146
+diagnostic web App.jsx 5 61
+diagnostic ios App.jsx 5 61
+diagnostic android App.jsx 5 61
+web 4 2 12 dom
+ios 4 2 12 93284
+android 4 2 12 8146
+web 5 3 98 dom
+ios 5 3 98 94330
+android 5 3 98 8288
+web 6 3 105 dom
+ios 6 3 105 94330
+android 6 3 105 8288
+web stale=8 builds=3
+ios stale=8 builds=3
+android stale=8 builds=3
+ok

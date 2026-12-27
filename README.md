@@ -6,6 +6,8 @@ Spinon은 웹과 유사한 개발 경험으로 모바일 앱을 만드는 멀티
 
 [구현 상태 대장](spec/STATUS.md)에서 상위 항목과 세부 작업의 진행 상황을 확인할 수 있습니다. 완료 항목에는 명세와 동작 근거를 연결합니다. 공개 지원 범위는 [지원 완료 API 명세](spec/api/README.md)에서 확인합니다.
 
+저장소의 [로컬 CLI](spec/api/cli.md)로 React 카운터를 만들고 실행할 수 있습니다. 의존성을 설치한 뒤 `bun run spinon create my-counter`와 `bun run spinon dev --project my-counter --platform web`을 차례로 실행하세요. 모바일 개발 경로는 전용 가상 기기를 사용합니다.
+
 웹 문서: [스피논 API 문서](https://ohah.github.io/spinon/). `spec/` Markdown을 Rspress로 정적 생성하며, 명세·구현 상태와 API 목록을 웹에서 검색할 수 있습니다. 작업 중 미리보기는 [Tailscale 문서 페이지](https://macstudio.tailed42f2.ts.net/spinon/docs/)입니다.
 
 문서 생성기의 `@rspress/core`는 `2.0.22`에 고정합니다. 스피논의 첫 공식 릴리스 전에는 RSPress를 업데이트하지 않습니다.

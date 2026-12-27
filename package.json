@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "workspaces": [
+    "packages/cli",
     "packages/docs"
   ],
   "scripts": {
+    "spinon": "node packages/cli/src/main.mjs",
     "docs:dev": "bun run --filter @spinon/docs docs:dev",
     "docs:build": "bun run --filter @spinon/docs docs:build",
     "docs:preview": "bun run --filter @spinon/docs docs:preview",

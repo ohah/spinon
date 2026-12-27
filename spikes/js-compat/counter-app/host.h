@@ -9,11 +9,34 @@
 
 // 한 직렬 작업자만 접근한다. 앱이 직접 화면을 확인하지 않는다.
 // 별도 검사기가 최종 OS 화면을 읽은 뒤 원자적으로 교체한 파일만 소비한다.
+#ifdef SPINON_CLI_PREVIEW
+// 개발 모드에서만 앱 전용 디렉터리에 CLI가 원자적으로 놓은 JS를 읽는다.
+static SpinonS05Counter *OpenPreview(const std::string& dir) {
+  auto path = dir + "/preview.js";
+  FILE *stream = std::fopen(path.c_str(), "rb");
+  if (!stream) return spinon_s05_counter_new(kRenderer);
+  std::string source;
+  char block[16384];
+  while (size_t count = std::fread(block, 1, sizeof(block), stream)) {
+    source.append(block, count);
+    if (source.size() > 8 * 1024 * 1024) break;
+  }
+  bool valid = std::feof(stream) && !std::ferror(stream) && !source.empty() &&
+               source.size() <= 8 * 1024 * 1024 && source.find('\0') == std::string::npos;
+  std::fclose(stream);
+  return valid ? spinon_s05_counter_new(source.c_str()) : nullptr;
+}
+#endif
+
 class CounterHost {
  public:
   explicit CounterHost(const std::string& dir)
       : trace_(dir + "/trace.txt"), proof_(dir + "/proof"),
+#ifdef SPINON_CLI_PREVIEW
+        state_(OpenPreview(dir), spinon_s05_counter_free) {}
+#else
         state_(spinon_s05_counter_new(kRenderer), spinon_s05_counter_free) {}
+#endif
 
   bool Surface(int width, int height) {
     int rc = spinon_s05_counter_surface(state_.get(), width, height, &frame_);

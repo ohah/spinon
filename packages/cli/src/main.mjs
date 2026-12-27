@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+import { mkdirSync, writeFileSync, existsSync, lstatSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+import { join, resolve } from 'node:path';
+import { Diagnostic, demand, diagnostics, devices, select, project, version, exits } from './common.mjs';
+import { query } from './session.mjs';
+
+const args = process.argv.slice(2);
+const commands = {
+  create:[], doctor:['platform'], devices:['platform'], build:['project','platform','out'],
+  dev:['project','platform','device','port'], sessions:['platform','device'],
+  logs:['platform','device','session','limit'], inspect:['platform','device','session','revision'],
+  profile:['platform','device','session'], version:[], help:[],
+};
+const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
+const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
+const json = args.includes('--json');
+const help = 'spinon create <새 경로> | doctor | devices | build --out <새 경로> | dev | sessions | logs | inspect tree | inspect node <ID> | profile | version\n--project <경로> --platform web|android|ios --device <ID> --session <ID> --json';
+
+function emit(data, error) {
+  const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
+  const stream = error && !json ? process.stderr : process.stdout;
+  const content = json ? JSON.stringify(packet) : data?.help || data?.url || JSON.stringify(error || data,null,2);
+  stream.write(content+'\n');
+}
+
+async function main() {
+  demand(command !== 'unknown','USAGE',help);
+  let parsed;
+  try {
+    const options = {json:{type:'boolean'}};
+    for (const key of commands[command]) options[key] = {type:'string'};
+    parsed = parseArgs({args:args.slice(1),options,allowPositionals:true,tokens:true});
+    const names = parsed.tokens.filter(t=>t.kind === 'option').map(t=>t.name);
+    demand(new Set(names).size === names.length && Object.values(parsed.values).every(Boolean),'USAGE',help);
+  } catch { throw new Diagnostic('USAGE',help); }
+  const {values:o,positionals:pos} = parsed;
+  const platform = o.platform || 'web';
+  demand(['web','android','ios'].includes(platform),'USAGE','플랫폼은 web, android 또는 ios입니다.');
+  if (command === 'create') {
+    demand(pos.length === 1 && pos[0],'USAGE','create 다음에 새 프로젝트 경로를 지정하세요.');
+    const dir = resolve(pos[0]);
+    try { mkdirSync(dir); } catch { throw new Diagnostic('PROJECT','쓰기 가능한 상위 폴더 아래에 새 경로를 지정하세요.'); }
+    try {
+      writeFileSync(join(dir,'spinon.json'),'{"schemaVersion":1,"entry":"App.jsx"}\n',{flag:'wx'});
+      writeFileSync(join(dir,'App.jsx'),`import { useState } from 'react';
+
+export default function App() {
+  const [value, update] = useState(0);
+  return <button onClick={() => update(n => n + 1)}>{value}</button>;
+}
+`,{flag:'wx'});
+    } catch { throw new Diagnostic('PROJECT','예제를 쓰지 못했습니다. 파일 권한을 확인하세요.'); }
+    return emit({created:true,entry:'App.jsx'});
+  }
+  if (command === 'inspect') {
+    demand((pos[0] === 'tree' && pos.length===1) ||
+      (pos[0] === 'node' && pos.length===2 && /^[1-9]\d*$/.test(pos[1])),'USAGE','inspect tree 또는 inspect node <ID>를 사용하세요.');
+    o.node = pos[1];
+  } else demand(!pos.length,'USAGE',help);
+  if (command === 'help') return emit({help});
+  if (command === 'version') return emit({version});
+  if (command === 'devices') return emit({devices: (o.platform ? [platform] : ['web','android','ios']).flatMap(devices)});
+  if (command === 'doctor') {
+    const results = (o.platform ? [platform] : ['web','android','ios']).map(diagnostics);
+    demand(results.every(x=>x.ready),'TOOLCHAIN','누락된 도구를 확인하세요.',{results});
+    return emit({results});
+  }
+  if (['sessions','inspect','profile','logs'].includes(command)) return emit(query(command,o));
+
+  if (command === 'build') demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
+  if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
+  const dir = project(o.project);
+  const env = diagnostics(platform);
+  demand(env.ready,'TOOLCHAIN','도구 설치를 확인하세요.',env);
+  if (command === 'dev') {
+    const device = select(devices(platform),o.device);
+    const {dev} = await import('./dev.mjs');
+    return dev(dir,device,o,emit);
+  }
+  const out = resolve(o.out);
+  demand(!existsSync(out) && !lstatSync(out,{throwIfNoEntry:false}),'PROJECT','기존 경로를 덮어쓰지 않습니다.');
+  const {compile,writeBundle} = await import('./bundle.mjs');
+  const bundle = await compile(dir,platform,'production');
+  try { writeBundle(out,bundle); }
+  catch { throw new Diagnostic('PROJECT','빌드 파일을 쓸 수 없습니다. 새 경로와 권한을 확인하세요.'); }
+  let native;
+  if (platform !== 'web') {
+    const {nativeBuild} = await import('./native.mjs');
+    native = nativeBuild(platform,bundle.code,out,false);
+  }
+  emit({platform,files:bundle.report.files,buildMs:bundle.report.buildMs,native});
+}
+
+main().catch(error => {
+  const {code,message,details} = error instanceof Diagnostic ? error :
+    new Diagnostic('INTERNAL','개발 도구가 예기치 않게 중단됐습니다. 설치와 권한을 확인하세요.');
+  process.exitCode = exits[code];
+  emit(null,{code,message,details});
+});

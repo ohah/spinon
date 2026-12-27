@@ -8,21 +8,38 @@ target="${2:?Cargo 출력 디렉터리 절대 경로 필요}"
 v8="${SPINON_V8_DIR:-$root/build/v8-source/v8}"
 test "$(git -C "$v8" rev-parse HEAD)" = "$(cat "$root/tools/v8/v8-revision.txt")"
 [[ "${SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:-0}" = 1 ]]
+platform="${SPINON_CLI_PLATFORM:-both}"
+[[ "$platform" = both || "$platform" = android || "$platform" = ios ]]
 mkdir "$out"
 env -u IPHONEOS_DEPLOYMENT_TARGET xcrun --sdk macosx clang++ -std=c++20 -O2 check.cc -framework ImageIO -framework CoreFoundation -framework CoreGraphics -o "$out/check"
 app="$out/Counter.app"
 mkdir -p "$app" "$out/classes" "$out/lib/arm64-v8a"
 # 경로 주석까지 세션 실행기와 동일하게 만들기 위해 같은 곳에서 빌드한다.
-node bundle.mjs "$out/scripts" "${SPINON_COUNTER_MODE:-production}"
+if [[ "$platform" = both ]]; then
+  node bundle.mjs "$out/scripts" "${SPINON_COUNTER_MODE:-production}"
+else
+  [[ "$SPINON_CLI_ID" =~ ^dev\.spinon\.preview\.p[0-9a-f]{16}$ ]]
+  mkdir "$out/scripts"
+  cp "$SPINON_CLI_RENDERER" "$out/scripts/renderer.inc"
+fi
 common=(-DSPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST=1 -I"$out/scripts" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
   -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
-cp Info.plist "$app"
-xcrun --sdk iphonesimulator clang++ -target arm64-apple-ios18.0-simulator \
-  -isysroot "$(xcrun --sdk iphonesimulator --show-sdk-path)" -fobjc-arc "${common[@]}" ios.mm \
-  "$target/aarch64-apple-ios-sim/release/libspinon_ffi.a" "$v8/out/boson-ios-sim/obj/libv8_monolith.a" \
-  -framework Metal -framework QuartzCore -framework UIKit -framework CoreText -framework CoreGraphics -framework BrowserEngineCore \
-  -framework CoreFoundation -framework Foundation -o "$app/Counter"
-codesign -s - "$app"
+if [[ "${SPINON_CLI_PREVIEW:-0}" = 1 && "$platform" != both ]]; then
+  common+=(-DSPINON_CLI_PREVIEW=1)
+fi
+if [[ "$platform" != android ]]; then
+  cp Info.plist "$app"
+  if [[ "$platform" = ios ]]; then
+    plutil -replace CFBundleIdentifier -string "$SPINON_CLI_ID" "$app/Info.plist"
+  fi
+  xcrun --sdk iphonesimulator clang++ -target arm64-apple-ios18.0-simulator \
+    -isysroot "$(xcrun --sdk iphonesimulator --show-sdk-path)" -fobjc-arc "${common[@]}" ios.mm \
+    "$target/aarch64-apple-ios-sim/release/libspinon_ffi.a" "$v8/out/boson-ios-sim/obj/libv8_monolith.a" \
+    -framework Metal -framework QuartzCore -framework UIKit -framework CoreText -framework CoreGraphics -framework BrowserEngineCore \
+    -framework CoreFoundation -framework Foundation -o "$app/Counter"
+  codesign -s - "$app"
+fi
+if [[ "$platform" = ios ]]; then exit 0; fi
 sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
 ndk="$sdk/ndk/$(cat "$root/tools/android-ndk-version.txt")/toolchains/llvm/prebuilt/darwin-x86_64"
 llvm="$v8/third_party/llvm-build/Release+Asserts/bin"
@@ -43,12 +60,19 @@ bt="$sdk/build-tools/36.0.0"
 jar="$sdk/platforms/android-36/android.jar"
 javac --release 17 -classpath "$jar" -d "$out/classes" CounterActivity.java
 "$bt/d8" --lib "$jar" --min-api 30 --output "$out" "$out"/classes/dev/spinon/counter/*.class
-"$bt/aapt" package -I "$jar" -M AndroidManifest.xml -F "$out/base.apk"
-mkdir "$out/inspector"
-javac --release 17 -classpath "$jar" -d "$out/inspector" inspector/Inspector.java
-"$bt/d8" --lib "$jar" --min-api 30 --output "$out/inspector" "$out"/inspector/dev/spinon/counter/inspect/*.class
-"$bt/aapt" package -I "$jar" -M inspector/AndroidManifest.xml -F "$out/inspector/base.apk"
-(cd "$out/inspector" && "$bt/aapt" add base.apk classes.dex && "$bt/zipalign" -f 4 base.apk aligned.apk)
+manifest=AndroidManifest.xml
+if [[ "$platform" = android ]]; then
+  manifest="$out/AndroidManifest.xml"
+  sed -e "s/package=\"dev.spinon.counter\"/package=\"$SPINON_CLI_ID\"/" \
+    -e 's/name="\.CounterActivity"/name="dev.spinon.counter.CounterActivity"/' AndroidManifest.xml > "$manifest"
+else
+  mkdir "$out/inspector"
+  javac --release 17 -classpath "$jar" -d "$out/inspector" inspector/Inspector.java
+  "$bt/d8" --lib "$jar" --min-api 30 --output "$out/inspector" "$out"/inspector/dev/spinon/counter/inspect/*.class
+  "$bt/aapt" package -I "$jar" -M inspector/AndroidManifest.xml -F "$out/inspector/base.apk"
+  (cd "$out/inspector" && "$bt/aapt" add base.apk classes.dex && "$bt/zipalign" -f 4 base.apk aligned.apk)
+fi
+"$bt/aapt" package -I "$jar" -M "$manifest" -F "$out/base.apk"
 cd "$out"
 "$bt/aapt" add base.apk classes.dex lib/arm64-v8a/libcounter.so
 "$bt/zipalign" -f -p 4 base.apk aligned.apk
@@ -57,5 +81,6 @@ keytool -genkeypair -keystore test.p12 -alias temporary -keyalg RSA -keysize 204
   -storepass android -validity 1 -dname CN=SpinonCounter
 "$bt/apksigner" sign --ks test.p12 --ks-pass pass:android --out Counter.apk aligned.apk
 "$bt/apksigner" verify Counter.apk
+if [[ "$platform" != both ]]; then exit 0; fi
 "$bt/apksigner" sign --ks test.p12 --ks-pass pass:android --out Inspector.apk inspector/aligned.apk
 "$bt/apksigner" verify Inspector.apk

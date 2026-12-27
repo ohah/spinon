@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { SourceMap } from 'node:module';
+import { compile } from '../src/bundle.mjs';
+import { select } from '../src/common.mjs';
+import { publish, query } from '../src/session.mjs';
+
+const cli = fileURLToPath(new URL('../src/main.mjs',import.meta.url));
+function work(t) {
+  const directory = mkdtempSync(join(tmpdir(),'spinon-case-'));
+  t.after(()=>rmSync(directory,{recursive:true,force:true}));
+  return directory;
+}
+
+function call(status, ...args) {
+  const r = spawnSync(process.execPath,[cli,...args,'--json'],{encoding:'utf8',timeout:20000});
+  assert.equal(r.status,status,r.stderr+r.stdout);
+  assert.equal(r.stderr,'');
+  const packet = JSON.parse(r.stdout);
+  assert.equal(packet.schemaVersion,1);
+  assert.equal(packet.ok,status===0);
+  assert.ok(packet.version);
+  return packet.ok ? packet.data : packet.error;
+}
+
+test('프로젝트·출력 경로를 보존하고 인자·빌드 실패를 구분한다', t => {
+  const base=work(t), dir=join(base,'새 프로젝트'), out=join(base,'웹');
+  call(0,'create',dir);
+  const code=readFileSync(join(dir,'App.jsx'),'utf8');
+  assert.equal(call(3,'create',dir).code,'PROJECT');
+  assert.equal(readFileSync(join(dir,'App.jsx'),'utf8'),code);
+  assert.equal(call(2,'dev','--platform','wrong').code,'USAGE');
+  call(2,'doctor','--platform','web','--platform','ios');
+  call(2,'build');
+  call(3,'build','--project',base,'--out',out);
+  call(0,'build','--project',dir,'--out',out);
+  call(3,'build','--project',dir,'--out',out);
+  const original=readFileSync(join(out,'app.js'));
+  writeFileSync(join(dir,'App.jsx'),code.replace('</button>','</div>'));
+  const failure=call(6,'build','--project',dir,'--out',join(base,'failed'));
+  assert.equal(failure.details.file,'App.jsx');
+  assert.equal(failure.details.line,5);
+  assert.ok(failure.details.column>0);
+  assert.ok(!JSON.stringify(failure).includes(base));
+  assert.ok(!existsSync(join(base,'failed')));
+  assert.deepEqual(readFileSync(join(out,'app.js')),original);
+});
+
+test('진단은 읽기 전용이며 여러 대상 중 임의 선택을 막는다', t => {
+  assert.equal(call(0,'version').version,'0.1.0');
+  assert.equal(call(0,'doctor','--platform','web').results[0].ready,true);
+  assert.equal(call(0,'devices','--platform','web').devices[0].id,'local');
+  assert.equal(call(8,'logs','--session','missing').code,'STALE');
+  const list=['a','b'].map(id=>({id,state:'ready'}));
+  assert.throws(()=>select(list),{code:'DEVICE'});
+  assert.equal(select(list,'b').id,'b');
+  assert.throws(()=>select(list,'z'),{code:'DEVICE'});
+  assert.throws(()=>select([{id:'a',state:'offline'}],'a'),{code:'DEVICE'});
+  const base=work(t);
+  const r=spawnSync(process.execPath,[cli,'doctor','--platform','android','--json'],{
+    env:{...process.env,ANDROID_SDK_ROOT:base},encoding:'utf8',timeout:20000});
+  assert.equal(r.status,4);
+  assert.equal(JSON.parse(r.stdout).error.code,'TOOLCHAIN');
+  assert.ok(!existsSync(join(base,'platform-tools')));
+});
+
+test('빌드 위치와 모바일 대상이 달라도 번들·소스맵을 재현한다', async t => {
+  const dirs=[work(t),work(t)].map((d,i)=>join(d,i ? '다른 예제' : 'one'));
+  for (const dir of dirs) call(0,'create',dir);
+  const android=await compile(dirs[0],'android','development');
+  const ios=await compile(dirs[1],'ios','development');
+  assert.deepEqual(android.report.files,ios.report.files);
+  assert.ok(!android.code.includes(dirs[0]) && !android.map.includes(dirs[0]));
+  const lines=android.code.split('\n');
+  const line=lines.findIndex(text=>text.includes('function App('));
+  assert.ok(line>=0);
+  const entry=new SourceMap(JSON.parse(android.map)).findEntry(line,lines[line].indexOf('App'));
+  assert.equal(entry.originalSource,'App.jsx');
+  assert.equal(entry.originalLine,2);
+  const web=await compile(dirs[0],'web','production');
+  assert.ok(web.report.modules.some(m=>m.endsWith('react-dom-client.production.js')));
+  assert.ok(!web.report.modules.some(m=>m.includes('react-reconciler')));
+  assert.ok(!android.report.modules.some(m=>m.includes('react-dom/')));
+});
+
+test('세션·리비전·노드와 로그 수명 및 재시작 경계를 유지한다', () => {
+  let session;
+  const s=publish({platform:'web',id:'local'},'web',e=>{session=e.session;});
+  const report={buildMs:3,files:[{bytes:1,sha256:'x'}]};
+  try {
+    s.build(report);
+    s.frame({node:1,value:0});
+    const opts={session,revision:'1',node:'1'};
+    assert.equal(call(0,'inspect','node','1','--session',session,'--revision','1').nodes[0].value,0);
+    assert.throws(()=>query('inspect',{...opts,node:'2'}),{code:'STALE'});
+    s.build(report);
+    assert.throws(()=>query('inspect',opts),{code:'STALE'});
+    s.frame({node:1,value:7});
+    assert.throws(()=>query('inspect',opts),{code:'STALE'});
+    assert.equal(query('profile',{session}).builds.length,2);
+    assert.equal(query('logs',{session,limit:2}).events.length,2);
+    assert.throws(()=>query('logs',{session,limit:'101'}),{code:'USAGE'});
+  } finally {s.close();}
+  assert.throws(()=>query('inspect',{session}),{code:'STALE'});
+});

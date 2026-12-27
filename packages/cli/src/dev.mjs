@@ -1,0 +1,133 @@
+import { createServer as httpServer } from 'node:http';
+import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join, extname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { Diagnostic, demand } from './common.mjs';
+import { compile } from './bundle.mjs';
+import { nativeBuild, preview } from './native.mjs';
+import { publish } from './session.mjs';
+
+async function webPreview(session, bundle, port) {
+  const token = randomBytes(16).toString('hex');
+  let current = bundle;
+  let origin;
+  const server = httpServer((req,res) => {
+    const send = (body, type='text/plain', status=200) => {
+      res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+      res.end(body);
+    };
+    if (!origin || 'http://'+req.headers.host !== origin) return send('',undefined,403);
+    if (req.method === 'POST' && req.headers.origin === origin &&
+        req.url === '/frame/'+token+'/'+session.generation) {
+      const value = req.headers['x-spinon-number'];
+      if (typeof value === 'string' && /^(0|[1-9]\d{0,2})$/.test(value)) {
+        session.frame({node:1,role:'button',value:Number(value),source:'dom'});
+      }
+      return send('');
+    }
+    if (req.method !== 'GET') return send('',undefined,405);
+    if (req.url === '/version') return send(String(session.generation));
+    if (req.url === '/app.js') return send(current.code+'\n//# sourceMappingURL=app.js.map','text/javascript');
+    if (req.url === '/app.js.map') return send(current.map,'application/json');
+    if (req.url !== '/') return send('',undefined,404);
+    const client = `<script>
+      const generation = ${session.generation};
+      const observer = new MutationObserver(() => {
+        const button = document.querySelector('#app button');
+        if (button) fetch('/frame/${token}/' + generation, {method:'POST',headers:{'X-Spinon-Number':button.textContent}}).catch(()=>{});
+      });
+      observer.observe(document.getElementById('app'), {childList:true,subtree:true,characterData:true});
+      setInterval(async () => {
+        try { if (Number(await (await fetch('/version')).text()) !== generation) location.reload(); } catch {}
+      }, 350);
+    </script>`;
+    send(current.html.replace('<script src=',client+'<script src='),'text/html');
+  });
+  server.listen(port,'127.0.0.1');
+  try { await once(server,'listening'); }
+  catch { throw new Diagnostic('DEVICE','웹 개발 서버 포트를 사용할 수 없습니다. --port를 변경하세요.'); }
+  origin = 'http://127.0.0.1:' + server.address().port;
+  return {url:origin+'/', restart(next) { current = next; }, stop() { server.close(); server.closeAllConnections(); }};
+}
+
+export async function dev(directory, device, options, emit) {
+  const {createServer} = await import('vite');
+  const mobile = device.platform !== 'web';
+  const ctrl = new AbortController();
+  const stop = () => ctrl.abort();
+  process.once('SIGINT',stop);
+  process.once('SIGTERM',stop);
+  const work = mkdtempSync(join(tmpdir(),'spinon-dev-'));
+  let vite, session, app;
+  try {
+    // 변경 감시만 Vite에 맡긴다. 프로젝트 파일 전체를 HTTP로 노출하지 않는다.
+    vite = await createServer({root:directory, configFile:false, envFile:false, publicDir:false,
+      cacheDir:join(work,'cache'), logLevel:'silent', server:{middlewareMode:true, hmr:false, ws:false},
+      optimizeDeps:{noDiscovery:true,include:[]}});
+    let changed = 0;
+    vite.watcher.on('all',(event,file)=>{
+      if (['change','add','unlink'].includes(event) && /^\.[cm]?[jt]sx?$/.test(extname(file))) {
+        changed = Date.now();
+      }
+    });
+    const build = () => compile(directory, device.platform,'development');
+    const initial = await build();
+    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true) : null;
+    if (ctrl.signal.aborted) return;
+    session = publish(device,pkg?.id || 'web',emit);
+    session.build(initial.report);
+    if (mobile) {
+      app = preview(device,work,pkg);
+      app.install();
+    } else app = await webPreview(session,initial,Number(options.port || 0));
+    session.record('ready',app.url ? {url:app.url} : {});
+    let last, previous = initial.report.files[0].sha256;
+    let failure = false;
+    let pendingSince = Date.now();
+    while (!ctrl.signal.aborted) {
+      if (changed && Date.now()-changed >= 130) {
+        changed = 0;
+        try {
+          const next = await build();
+          const hash = next.report.files[0].sha256;
+          if (previous !== hash || failure) {
+            app.restart(mobile ? next.code : next);
+            session.build(next.report);
+            previous = hash;
+            pendingSince = Date.now();
+            failure = false;
+            last = undefined;
+          }
+        } catch (e) {
+          if (!(e instanceof Diagnostic) || e.code !== 'BUILD') throw e;
+          failure = true;
+          session.record('build-error',{code:e.code,file:e.details.file,line:e.details.line,column:e.details.column});
+          emit({type:'diagnostic',code:e.code,message:e.message,...e.details});
+        }
+      }
+      if (mobile) {
+        const frame = await app.refresh(last,ctrl.signal,session.invalidate);
+        if (frame) {
+          last = frame;
+          const u = Math.floor(Math.min(frame.width,frame.height)/100);
+          session.frame({...frame,role:'button',source:'os-capture',
+            bounds:[Math.floor(frame.width/2)-38*u,Math.floor(frame.height/2)-20*u,76*u,40*u]});
+        }
+        demand(last || Date.now()-pendingSince < 30000,'RUNTIME','첫 화면이 확인되지 않았습니다. 기기와 앱 실행 상태를 확인하세요.');
+      }
+      await sleep(mobile ? 230 : 100);
+    }
+  } finally {
+    try { app?.stop(); }
+    finally {
+      session?.close();
+      await vite?.close();
+      rmSync(work,{recursive:true,force:true});
+      process.off('SIGINT',stop);
+      process.off('SIGTERM',stop);
+    }
+  }
+}

@@ -1,0 +1,96 @@
+import { createRequire } from 'node:module';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, relative, isAbsolute } from 'node:path';
+import { createHash } from 'node:crypto';
+import { Diagnostic, demand, host } from './common.mjs';
+
+const require = createRequire(import.meta.url);
+const packages = /^(react|react-dom|react-reconciler|scheduler)(\/[^.]+)?$/;
+const html = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>스피논</title><main id="app"></main><script src="./app.js"></script></html>\n';
+const nameFor = (file, base) => {
+  const name = file.replaceAll('\\','/');
+  if (name.startsWith('\0rolldown/')) return name.slice(1);
+  if (name.includes('/node_modules/')) return 'vendor/' + name.split('/node_modules/').at(-1);
+  if (name.includes('spinon:')) return 'spinon/' + name.split('spinon:').at(-1);
+  const local = isAbsolute(file) ? relative(base,file) : name;
+  return local.replace(/^(\.\.\/)+/, '');
+};
+
+// 같은 진입점을 웹에서는 React DOM, 모바일에서는 Rust 문서를 소유하는 호스트에 연결한다.
+export function spinonPlugin(directory, mobile) {
+  return {
+    name:'spinon-react',
+    enforce:'pre',
+    resolveId(id) {
+      if (id === join(directory,'.spinon-entry.jsx')) return '\0spinon:entry.jsx';
+      if (id === 'spinon:host') return '\0' + id;
+      if (id === 'spinon:app') return join(directory,'App.jsx');
+      if (packages.test(id)) return require.resolve(id);
+    },
+    load(id) {
+      if (id === '\0spinon:host') return readFileSync(join(host,'../button-host.mjs'),'utf8');
+      if (id !== '\0spinon:entry.jsx') return;
+      const entry = "import App from 'spinon:app';\n";
+      return entry + (mobile
+        ? "import {createButtonRoot} from 'spinon:host'; const root = createButtonRoot(); globalThis.example = {counter() { root.render(<App />); }};"
+        : "import {createRoot} from 'react-dom/client'; createRoot(document.getElementById('app')).render(<App />);");
+    },
+  };
+}
+
+export async function compile(directory, platform, mode) {
+  const {build} = await import('vite');
+  const mobile = platform !== 'web';
+  const start = performance.now();
+  let result;
+  try {
+    result = await build({
+      root:directory, configFile:false, envFile:false, publicDir:false, logLevel:'silent', mode,
+      plugins:[spinonPlugin(directory, mobile)],
+      oxc:{jsx:{runtime:'automatic'}},
+      define:{'process.env.NODE_ENV':JSON.stringify(mode)},
+      build:{
+        write:false, target:'es2022', minify:false, sourcemap:'hidden',
+        lib:{entry:join(directory,'.spinon-entry.jsx'), name:'Spinon', formats:['iife'], fileName:()=>'app.js'},
+        rolldownOptions:{experimental:{attachDebugInfo:'none'},output:{sourcemapPathTransform:source => nameFor(source,directory)}},
+      },
+    });
+  } catch (e) {
+    const info = e.errors?.[0] ?? e;
+    const location = info.loc || e.loc;
+    const message = String(info.message || e.message).replace(/\x1b\[[0-9;]*m/g,'').replaceAll(directory + '/', '/');
+    const match = message.match(/([\w./-]+\.[jt]sx?):(\d+):(\d+)/);
+    const file = nameFor(location?.file || match?.[1] || 'App.jsx',directory).split('/').at(-1);
+    throw new Diagnostic('BUILD','소스와 import 경로를 확인하세요.', {
+      file, line:location?.line ?? (match ? Number(match[2]) : null),
+      column:location?.column ?? (match ? Number(match[3]) : null),
+      reason:message.split('\n').find(line=>line.trim())?.slice(0,160),
+    });
+  }
+  const outputs = [result].flat().flatMap(group => group.output);
+  const chunks = outputs.filter(c => c.type === 'chunk');
+  const chunk = chunks[0];
+  demand(chunks.length === 1 && chunk.isEntry && !chunk.imports.length && !chunk.dynamicImports.length &&
+    !outputs.some(c => c.type === 'asset' && !c.fileName.endsWith('.map')) && chunk.map,
+    'BUILD','단일 JS 번들과 소스맵만 허용합니다. 외부 모듈과 별도 에셋을 확인하세요.');
+  const modules = chunk.moduleIds.map(id => nameFor(id,directory));
+  demand(modules.includes('App.jsx') && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
+    modules.some(id => id.includes('react-dom/')) !== mobile &&
+    modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
+  const code = chunk.code;
+  const map = chunk.map.toString();
+  const file = (name, data) => ({name,bytes:Buffer.byteLength(data), sha256:createHash('sha256').update(data).digest('hex')});
+  const files = [file('app.js',code),file('app.js.map',map)];
+  if (!mobile) files.push(file('index.html',html));
+  return {code, map, html, report:{schemaVersion:1, platform, mode, files, modules,
+    finishedAt:new Date().toISOString(),buildMs:Math.round(performance.now()-start)}};
+}
+
+export function writeBundle(dir, bundle) {
+  mkdirSync(dir);
+  const put = (name,value) => writeFileSync(join(dir,name),value,{flag:'wx'});
+  put('app.js',bundle.code);
+  put('app.js.map',bundle.map);
+  if (bundle.report.platform === 'web') put('index.html',bundle.html);
+  put('report.json',JSON.stringify(bundle.report,null,2)+'\n');
+}

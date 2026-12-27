@@ -1,0 +1,159 @@
+import { join, resolve } from 'node:path';
+import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, copyFileSync, cpSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { createHash, randomBytes } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8 } from './common.mjs';
+
+export function nativeBuild(platform, code, directory, dev) {
+  const target = resolve(process.env.CARGO_TARGET_DIR || join(root,'target'));
+  const id = 'dev.spinon.preview.p' + randomBytes(8).toString('hex');
+  const env = {...process.env, SPINON_V8_DIR:v8, SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:'1',
+    SPINON_CLI_PREVIEW:dev ? '1' : '0', SPINON_CLI_PLATFORM:platform, SPINON_CLI_ID:id,
+    CARGO_TARGET_DIR:target, CARGO_PROFILE_RELEASE_PANIC:'abort', IPHONEOS_DEPLOYMENT_TARGET:'18.0',
+    CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER:join(ndk,'aarch64-linux-android29-clang'),
+    CC_aarch64_linux_android:join(ndk,'aarch64-linux-android29-clang'),
+    CXX_aarch64_linux_android:join(ndk,'aarch64-linux-android29-clang++'),
+    AR_aarch64_linux_android:join(ndk,'llvm-ar')};
+  const work = mkdtempSync(join(tmpdir(),'spinon-native-'));
+  const raw = join(work,'native');
+  const app = platform === 'ios' ? 'Counter.app' : 'Counter.apk';
+  try {
+    // 컴파일러 원시 문자열의 종료 구분자가 앱 본문에 있어도 혼동하지 않는다.
+    const token = 'S' + randomBytes(7).toString('hex');
+    demand(!code.includes(')' + token + '"') && !code.includes('\0') && Buffer.byteLength(code) <= 8388608,
+      'BUILD','앱 번들 크기 또는 문자열을 확인하세요. 한도는 8 MiB입니다.');
+    env.SPINON_CLI_RENDERER = join(work,'renderer.inc');
+    writeFileSync(env.SPINON_CLI_RENDERER, 'static constexpr char kRenderer[] = R"'+token+'('+code+')'+token+'";\n');
+    const commands = [
+      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features','s05-counter-app-fixture-test']],
+      ['bash',[join(host,'build.sh'),raw,target]],
+    ];
+    for (const [cmd,args] of commands) {
+      const result = run(cmd,args,{cwd:root,env,timeout:1200000});
+      if (!result.ok) {
+        const reason = result.stderr.split('\n').find(line => /error|failed|not found/i.test(line));
+        throw new Diagnostic('BUILD','네이티브 빌드에 실패했습니다. doctor로 환경을 확인하세요.',
+          {platform,stage:cmd,reason:reason?.replaceAll(root,'').replaceAll(work,'').slice(0,180) || result.error});
+      }
+    }
+    cpSync(join(raw,app),join(directory,app),{recursive:true});
+    copyFileSync(join(raw,'check'),join(directory,'check'));
+    writeFileSync(join(directory,'preview.json'),JSON.stringify({id,app,dev})+'\n');
+    return {app,id};
+  } finally {
+    rmSync(work,{recursive:true,force:true});
+  }
+}
+
+function command(bin,args,input) {
+  const result = run(bin,args,{input,timeout:45000});
+  demand(result.ok,'DEVICE','개발 앱과 통신할 수 없습니다. 기기와 실행 상태를 확인하세요.',
+    {operation:args[0] === '-s' ? args[2] : args[0], status:result.error});
+  return result.out;
+}
+
+export function preview(device, directory, packageInfo) {
+  const ios = device.platform === 'ios';
+  const {id,app} = packageInfo;
+  demand(/^dev\.spinon\.preview\.p[a-f0-9]{16}$/.test(id),'DEVICE','개발 앱 식별자가 잘못됐습니다.');
+  const sim = (action,...args) => command('xcrun',[...simctl,action,device.id,...args]);
+  const android = (...args) => command(adb,['-s',device.id,...args]);
+  const shell = (...args) => android('shell',...args);
+  const inside = script => shell("run-as " + id + " sh -c '" + script + "'");
+  let installed = false, docs, pid;
+  function write(name, contents) {
+    if (ios) {
+      writeFileSync(join(docs,name+'.tmp'),contents);
+      renameSync(join(docs,name+'.tmp'),join(docs,name));
+    } else {
+      // exec-in은 수신 프로세스의 쓰기 완료를 보장하지 않는다. 종료와 내용 모두 확인한다.
+      const tmp = 'files/'+name+'.tmp';
+      command(adb,['-s',device.id,'shell','-T', "run-as "+id+" sh -c 'cat > "+tmp+"'"],contents);
+      const expected = createHash('sha256').update(contents).digest('hex');
+      demand(inside('sha256sum '+tmp).split(' ')[0] === expected, 'DEVICE',
+        'Android에 복사한 파일이 일치하지 않습니다. 기존 파일을 유지합니다.');
+      inside('mv '+tmp+' files/'+name);
+    }
+  }
+  function trace() {
+    if (!ios) return inside('if test -e files/trace.txt; then cat files/trace.txt; fi');
+    const file = join(docs,'trace.txt');
+    return existsSync(file) ? readFileSync(file,'utf8').trim() : '';
+  }
+  function launch() {
+    if (ios) pid = sim('launch',id).split(' ').at(-1);
+    else {
+      shell('am','start','-W','-n',id+'/dev.spinon.counter.CounterActivity');
+      pid = shell('pidof',id);
+    }
+    demand(/^\d+$/.test(pid),'RUNTIME','앱 프로세스가 시작되지 않았습니다.');
+  }
+  return {
+    install() {
+      const found = ios ? sim('listapps').includes(id) : shell('pm','list','packages',id);
+      demand(!found,'DEVICE','같은 식별자의 앱이 있습니다. 기존 앱을 유지합니다.');
+      if (ios) sim('install',join(directory,app));
+      else demand(android('install',join(directory,app)).includes('Success'),'DEVICE','개발 APK 설치 실패');
+      installed = true;
+      if (ios) docs = join(sim('get_app_container',id,'data'),'Documents');
+      launch();
+    },
+    restart(code) {
+      demand(Buffer.byteLength(code) <= 8388608 && !code.includes('\0'),'BUILD','지원하지 않는 번들 크기나 문자열입니다.');
+      write('preview.js',code);
+      if (ios) {
+        if (pid) run('xcrun',[...simctl,'terminate',device.id,id]);
+        for (const name of ['trace.txt','proof']) rmSync(join(docs,name),{force:true});
+      } else {
+        shell('am','force-stop',id);
+        inside('rm -f files/trace.txt files/proof');
+      }
+      launch();
+    },
+    async refresh(last, signal, invalidate) {
+      const lines = trace().split('\n').filter(Boolean);
+      demand(lines.every(line => line.startsWith(pid+' ')),'STALE','앱 프로세스가 교체됐습니다.');
+      demand(!lines.some(line => /^\d+ (surface|tap|confirm) -/.test(line)),
+        'RUNTIME','앱 실행이 실패했습니다. 버튼의 숫자와 처리기를 확인하세요.');
+      const row = lines.findLast(line => line.startsWith(pid+' frame '));
+      if (!row || lines.findLastIndex(line => line.endsWith(' pause')) > lines.lastIndexOf(row)) {
+        invalidate();
+        return null;
+      }
+      const [surface,frame,document,render,node,sequence,value,width,height] = row.split(' ').slice(2).map(Number);
+      demand([surface,frame,document,render,node,sequence,value,width,height].every(Number.isSafeInteger),
+        'RUNTIME','프레임 형식을 확인하세요.');
+      if (last?.pid === pid && last.frame === frame) return null;
+      invalidate();
+      const png = join(directory,'screen.png');
+      try {
+        if (ios) sim('io','screenshot','--type=png',png);
+        else {
+          const shot = spawnSync(adb,['-s',device.id,'exec-out','screencap','-p'],{maxBuffer:32*1024*1024,timeout:15000});
+          demand(shot.status === 0,'DEVICE','Android 화면을 읽을 수 없습니다.');
+          writeFileSync(png,shot.stdout,{mode:0o600});
+        }
+        const check = run(join(directory,'check'),[png,...[width,height,value,surface,frame].map(String)]);
+        if (!check.ok || signal.aborted) return null;
+      } finally { rmSync(png,{force:true}); }
+      const receipt = pid+' confirm 0 '+surface+' '+frame;
+      if (!lines.includes(receipt)) write('proof',surface+' '+frame+'\n');
+      for (let i=0; i<24 && !signal.aborted; ++i) {
+        const current = trace().split('\n');
+        if (current.findLast(line=>line.startsWith(pid+' frame ')) !== row) return null;
+        if (current.includes(receipt)) return {pid,surface,frame,document,render,node,sequence,value,width,height};
+        await sleep(90);
+      }
+      return null;
+    },
+    stop() {
+      if (installed) {
+        if (ios) sim('uninstall',id);
+        else demand(android('uninstall',id).includes('Success'),'DEVICE','개발 앱 제거 실패',{id});
+        installed = false;
+      }
+    },
+  };
+}
