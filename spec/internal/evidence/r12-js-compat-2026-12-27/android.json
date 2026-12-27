@@ -1,0 +1,668 @@
+{
+  "target": "android",
+  "bundles": {
+    "mobile": {
+      "sha256": "97a1f9d4e585b9d5a395294471f0b2653d09c3eb022adc63e3f7b32f55db34a5",
+      "modules": [
+        "\u0000rolldown/runtime.js",
+        "counter.jsx",
+        "mobile.jsx",
+        "node_modules/react-reconciler/cjs/react-reconciler-constants.production.js",
+        "node_modules/react-reconciler/cjs/react-reconciler.production.js",
+        "node_modules/react-reconciler/constants.js",
+        "node_modules/react-reconciler/index.js",
+        "node_modules/react/cjs/react-jsx-runtime.production.js",
+        "node_modules/react/cjs/react.production.js",
+        "node_modules/react/index.js",
+        "node_modules/react/jsx-runtime.js",
+        "node_modules/scheduler/cjs/scheduler.production.js",
+        "node_modules/scheduler/index.js"
+      ],
+      "globals": [
+        "AbortController",
+        "Array",
+        "Date",
+        "Error",
+        "Infinity",
+        "Map",
+        "Math",
+        "MessageChannel",
+        "Object",
+        "Reflect",
+        "Set",
+        "String",
+        "Symbol",
+        "WeakMap",
+        "WeakSet",
+        "__REACT_DEVTOOLS_GLOBAL_HOOK__",
+        "clearTimeout",
+        "console",
+        "encodeURIComponent",
+        "globalThis",
+        "performance",
+        "process",
+        "reportError",
+        "setImmediate",
+        "setTimeout",
+        "window"
+      ]
+    },
+    "scheduling": {
+      "sha256": "0abae6f4eda9c506d6a6f016033faf9dfc83638cf36bc414f90b59202e66d398",
+      "modules": [
+        "\u0000rolldown/runtime.js",
+        "node_modules/scheduler/cjs/scheduler.production.js",
+        "node_modules/scheduler/index.js",
+        "scheduling.js"
+      ],
+      "globals": [
+        "Date",
+        "Math",
+        "MessageChannel",
+        "clearTimeout",
+        "console",
+        "globalThis",
+        "performance",
+        "setImmediate",
+        "setTimeout"
+      ]
+    },
+    "web": {
+      "sha256": "c2816bf6a9c28373a1f01a8c0cf865faa156467a3a9e408890cff4b612e57d03",
+      "modules": [
+        "\u0000rolldown/runtime.js",
+        "counter.jsx",
+        "node_modules/react-dom/cjs/react-dom-client.production.js",
+        "node_modules/react-dom/cjs/react-dom.production.js",
+        "node_modules/react-dom/client.js",
+        "node_modules/react-dom/index.js",
+        "node_modules/react/cjs/react-jsx-runtime.production.js",
+        "node_modules/react/cjs/react.production.js",
+        "node_modules/react/index.js",
+        "node_modules/react/jsx-runtime.js",
+        "node_modules/scheduler/cjs/scheduler.production.js",
+        "node_modules/scheduler/index.js",
+        "web.jsx"
+      ],
+      "globals": [
+        "AbortController",
+        "Array",
+        "Date",
+        "Error",
+        "FormData",
+        "Infinity",
+        "Map",
+        "Math",
+        "MessageChannel",
+        "Object",
+        "Promise",
+        "Reflect",
+        "RegExp",
+        "Set",
+        "String",
+        "Symbol",
+        "WeakMap",
+        "WeakSet",
+        "__REACT_DEVTOOLS_GLOBAL_HOOK__",
+        "clearTimeout",
+        "console",
+        "document",
+        "encodeURIComponent",
+        "globalThis",
+        "isNaN",
+        "matchMedia",
+        "navigation",
+        "navigator",
+        "performance",
+        "process",
+        "queueMicrotask",
+        "reportError",
+        "setImmediate",
+        "setTimeout",
+        "window"
+      ]
+    }
+  },
+  "rows": {
+    "engine": {
+      "map": [
+        "after",
+        "second"
+      ],
+      "set": [
+        "a",
+        "b"
+      ],
+      "bytes": [
+        18,
+        52,
+        171,
+        205
+      ],
+      "utc": "2025-01-02T03:04:05.006Z",
+      "sameGlobal": true,
+      "locale": "Thu Jan 02 2025",
+      "types": {
+        "Intl": "undefined",
+        "WebAssembly": "undefined",
+        "Temporal": "undefined",
+        "document": "object",
+        "window": "undefined",
+        "console": "object",
+        "console.log": "function",
+        "setImmediate": "undefined",
+        "setTimeout": "undefined",
+        "clearTimeout": "undefined",
+        "MessageChannel": "undefined",
+        "MessagePort": "undefined",
+        "performance": "undefined",
+        "queueMicrotask": "undefined",
+        "requestAnimationFrame": "undefined",
+        "AbortController": "undefined",
+        "URL": "undefined",
+        "TextEncoder": "undefined",
+        "fetch": "undefined",
+        "process": "undefined",
+        "Worker": "undefined"
+      },
+      "order": [
+        "sync",
+        "end",
+        "reaction",
+        "chained"
+      ]
+    },
+    "mobile-bare": {
+      "error": "TypeError",
+      "reason": "localSetTimeout is not a function",
+      "calls": []
+    },
+    "scheduling-bare": {
+      "error": "TypeError",
+      "reason": "localSetTimeout is not a function",
+      "calls": []
+    },
+    "mobile-date": {
+      "result": [
+        [
+          "button",
+          0
+        ],
+        [
+          "button",
+          1
+        ],
+        null
+      ],
+      "calls": [
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ]
+      ]
+    },
+    "scheduling-date": {
+      "result": [
+        "input",
+        "normal",
+        "continuation",
+        "earlier",
+        "delayed",
+        8,
+        false,
+        12,
+        false,
+        13,
+        true
+      ],
+      "calls": [
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          8
+        ],
+        [
+          "clear",
+          3
+        ],
+        [
+          "timer",
+          3
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          5
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ]
+      ]
+    },
+    "mobile-timer": {
+      "result": [
+        [
+          "button",
+          0
+        ],
+        [
+          "button",
+          1
+        ],
+        null
+      ],
+      "calls": [
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ]
+      ]
+    },
+    "scheduling-timer": {
+      "result": [
+        "input",
+        "normal",
+        "continuation",
+        "earlier",
+        "delayed",
+        8,
+        false,
+        12,
+        false,
+        13,
+        true
+      ],
+      "calls": [
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          8
+        ],
+        [
+          "clear",
+          3
+        ],
+        [
+          "timer",
+          3
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          5
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ]
+      ]
+    },
+    "mobile-channel": {
+      "result": [
+        [
+          "button",
+          0
+        ],
+        [
+          "button",
+          1
+        ],
+        null
+      ],
+      "calls": [
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ]
+      ]
+    },
+    "scheduling-channel": {
+      "result": [
+        "input",
+        "normal",
+        "continuation",
+        "earlier",
+        "delayed",
+        8,
+        false,
+        12,
+        false,
+        13,
+        true
+      ],
+      "calls": [
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "timer",
+          8
+        ],
+        [
+          "clear",
+          3
+        ],
+        [
+          "timer",
+          3
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "timer",
+          5
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ]
+      ]
+    },
+    "mobile-immediate": {
+      "result": [
+        [
+          "button",
+          0
+        ],
+        [
+          "button",
+          1
+        ],
+        null
+      ],
+      "calls": [
+        [
+          "immediate",
+          0
+        ],
+        [
+          "immediate",
+          0
+        ],
+        [
+          "immediate",
+          0
+        ],
+        [
+          "immediate",
+          0
+        ],
+        [
+          "immediate",
+          0
+        ],
+        [
+          "immediate",
+          0
+        ]
+      ]
+    },
+    "scheduling-immediate": {
+      "result": [
+        "input",
+        "normal",
+        "continuation",
+        "earlier",
+        "delayed",
+        8,
+        false,
+        12,
+        false,
+        13,
+        true
+      ],
+      "calls": [
+        [
+          "immediate",
+          0
+        ],
+        [
+          "immediate",
+          0
+        ],
+        [
+          "timer",
+          8
+        ],
+        [
+          "clear",
+          3
+        ],
+        [
+          "timer",
+          3
+        ],
+        [
+          "immediate",
+          0
+        ],
+        [
+          "timer",
+          5
+        ],
+        [
+          "immediate",
+          0
+        ],
+        [
+          "immediate",
+          0
+        ]
+      ]
+    },
+    "mobile-channelOnly": {
+      "result": [
+        [
+          "button",
+          0
+        ],
+        [
+          "button",
+          1
+        ],
+        null
+      ],
+      "calls": [
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ]
+      ]
+    },
+    "scheduling-channelOnly": {
+      "error": "TypeError",
+      "reason": "localSetTimeout is not a function",
+      "calls": [
+        [
+          "message",
+          0
+        ],
+        [
+          "message",
+          0
+        ]
+      ]
+    },
+    "mobile-noClear": {
+      "result": [
+        [
+          "button",
+          0
+        ],
+        [
+          "button",
+          1
+        ],
+        null
+      ],
+      "calls": [
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ]
+      ]
+    },
+    "scheduling-noClear": {
+      "error": "TypeError",
+      "reason": "localClearTimeout is not a function",
+      "calls": [
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          0
+        ],
+        [
+          "timer",
+          8
+        ]
+      ]
+    }
+  },
+  "api": "37",
+  "runtime": {
+    "v8": "15.6.0 (candidate)"
+  }
+}

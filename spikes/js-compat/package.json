@@ -1,0 +1,20 @@
+{
+  "name": "@spinon/r12-js-compat",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "probe": "node probe.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-reconciler": "0.33.0",
+    "scheduler": "0.27.0"
+  },
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "eslint-scope": "8.4.0",
+    "vite": "8.3.1"
+  }
+}

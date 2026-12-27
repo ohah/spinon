@@ -1,0 +1,181 @@
+{
+  "target": "web",
+  "bundles": {
+    "mobile": {
+      "sha256": "97a1f9d4e585b9d5a395294471f0b2653d09c3eb022adc63e3f7b32f55db34a5",
+      "modules": [
+        "\u0000rolldown/runtime.js",
+        "counter.jsx",
+        "mobile.jsx",
+        "node_modules/react-reconciler/cjs/react-reconciler-constants.production.js",
+        "node_modules/react-reconciler/cjs/react-reconciler.production.js",
+        "node_modules/react-reconciler/constants.js",
+        "node_modules/react-reconciler/index.js",
+        "node_modules/react/cjs/react-jsx-runtime.production.js",
+        "node_modules/react/cjs/react.production.js",
+        "node_modules/react/index.js",
+        "node_modules/react/jsx-runtime.js",
+        "node_modules/scheduler/cjs/scheduler.production.js",
+        "node_modules/scheduler/index.js"
+      ],
+      "globals": [
+        "AbortController",
+        "Array",
+        "Date",
+        "Error",
+        "Infinity",
+        "Map",
+        "Math",
+        "MessageChannel",
+        "Object",
+        "Reflect",
+        "Set",
+        "String",
+        "Symbol",
+        "WeakMap",
+        "WeakSet",
+        "__REACT_DEVTOOLS_GLOBAL_HOOK__",
+        "clearTimeout",
+        "console",
+        "encodeURIComponent",
+        "globalThis",
+        "performance",
+        "process",
+        "reportError",
+        "setImmediate",
+        "setTimeout",
+        "window"
+      ]
+    },
+    "scheduling": {
+      "sha256": "0abae6f4eda9c506d6a6f016033faf9dfc83638cf36bc414f90b59202e66d398",
+      "modules": [
+        "\u0000rolldown/runtime.js",
+        "node_modules/scheduler/cjs/scheduler.production.js",
+        "node_modules/scheduler/index.js",
+        "scheduling.js"
+      ],
+      "globals": [
+        "Date",
+        "Math",
+        "MessageChannel",
+        "clearTimeout",
+        "console",
+        "globalThis",
+        "performance",
+        "setImmediate",
+        "setTimeout"
+      ]
+    },
+    "web": {
+      "sha256": "c2816bf6a9c28373a1f01a8c0cf865faa156467a3a9e408890cff4b612e57d03",
+      "modules": [
+        "\u0000rolldown/runtime.js",
+        "counter.jsx",
+        "node_modules/react-dom/cjs/react-dom-client.production.js",
+        "node_modules/react-dom/cjs/react-dom.production.js",
+        "node_modules/react-dom/client.js",
+        "node_modules/react-dom/index.js",
+        "node_modules/react/cjs/react-jsx-runtime.production.js",
+        "node_modules/react/cjs/react.production.js",
+        "node_modules/react/index.js",
+        "node_modules/react/jsx-runtime.js",
+        "node_modules/scheduler/cjs/scheduler.production.js",
+        "node_modules/scheduler/index.js",
+        "web.jsx"
+      ],
+      "globals": [
+        "AbortController",
+        "Array",
+        "Date",
+        "Error",
+        "FormData",
+        "Infinity",
+        "Map",
+        "Math",
+        "MessageChannel",
+        "Object",
+        "Promise",
+        "Reflect",
+        "RegExp",
+        "Set",
+        "String",
+        "Symbol",
+        "WeakMap",
+        "WeakSet",
+        "__REACT_DEVTOOLS_GLOBAL_HOOK__",
+        "clearTimeout",
+        "console",
+        "document",
+        "encodeURIComponent",
+        "globalThis",
+        "isNaN",
+        "matchMedia",
+        "navigation",
+        "navigator",
+        "performance",
+        "process",
+        "queueMicrotask",
+        "reportError",
+        "setImmediate",
+        "setTimeout",
+        "window"
+      ]
+    }
+  },
+  "browser": {
+    "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "first": "0",
+    "next": "1",
+    "remainingNodes": 0,
+    "posts": 2,
+    "engine": {
+      "bytes": [
+        18,
+        52,
+        171,
+        205
+      ],
+      "locale": "2025. 1. 2.",
+      "map": [
+        "after",
+        "second"
+      ],
+      "order": [
+        "sync",
+        "end",
+        "reaction",
+        "chained"
+      ],
+      "sameGlobal": true,
+      "set": [
+        "a",
+        "b"
+      ],
+      "types": {
+        "AbortController": "function",
+        "Intl": "object",
+        "MessageChannel": "function",
+        "MessagePort": "function",
+        "Temporal": "object",
+        "TextEncoder": "function",
+        "URL": "function",
+        "WebAssembly": "object",
+        "Worker": "function",
+        "clearTimeout": "function",
+        "console": "object",
+        "console.log": "function",
+        "document": "object",
+        "fetch": "function",
+        "performance": "object",
+        "process": "undefined",
+        "queueMicrotask": "function",
+        "requestAnimationFrame": "function",
+        "setImmediate": "undefined",
+        "setTimeout": "function",
+        "window": "object"
+      },
+      "utc": "2025-01-02T03:04:05.006Z"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+v8="${SPINON_V8_DIR:-$root/build/v8-source/v8}"
+test "$(git -C "$v8" rev-parse HEAD)" = "$(cat "$root/tools/v8/v8-revision.txt")"
+out="${1:?실험용 출력 디렉터리 필요}"
+mkdir -p "$out"
+sources=(-std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
+         "$root/native/v8/src/spinon_v8.cc" "$root/spikes/js-compat/engine.cc")
+
+ios="$v8/out/boson-ios-sim"
+android="$v8/out/boson-android-mac"
+for dir in "$ios" "$android"; do
+  grep -qx 'v8_enable_i18n_support = false' "$dir/args.gn"
+  grep -qx 'target_cpu = "arm64"' "$dir/args.gn"
+done
+cp "$ios/args.gn" "$out/ios.gn"
+cp "$android/args.gn" "$out/android.gn"
+xcrun --sdk iphonesimulator clang++ -target arm64-apple-ios18.0-simulator \
+  -isysroot "$(xcrun --sdk iphonesimulator --show-sdk-path)" "${sources[@]}" \
+  "$ios/obj/libv8_monolith.a" -framework BrowserEngineCore -framework CoreFoundation -framework Foundation \
+  -o "$out/ios-probe"
+
+sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
+ndk="$sdk/ndk/$(cat "$root/tools/android-ndk-version.txt")/toolchains/llvm/prebuilt/darwin-x86_64"
+llvm="$v8/third_party/llvm-build/Release+Asserts/bin"
+lib="$android/obj/buildtools/third_party"
+"$llvm/clang++" --target=aarch64-linux-android29 --sysroot="$ndk/sysroot" \
+  -fexperimental-relative-c++-abi-vtables -nostdinc++ \
+  -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE \
+  -I"$v8/buildtools/third_party/libc++" \
+  -isystem "$v8/third_party/libc++/src/include" \
+  -isystem "$v8/third_party/libc++abi/src/include" "${sources[@]}" \
+  "$android/obj/libv8_monolith.a" "$lib/libc++/libc++.a" "$lib/libc++abi/libc++abi.a" \
+  "$ndk"/lib/clang/*/lib/linux/aarch64/libunwind.a "-fuse-ld=$llvm/ld.lld" \
+  -Wl,--gc-sections -Wl,--exclude-libs,libunwind.a \
+  -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 \
+  -nostdlib++ --unwindlib=none -landroid -llog -ldl -o "$out/android-probe"

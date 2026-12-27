@@ -1,0 +1,25 @@
+✔ 전역 참조에 지역 변수와 속성 이름을 포함하지 않는다 (25.638041ms)
+✔ 대상별 모듈과 접근 경로를 구분한다 (0.566208ms)
+✔ engine (21.776583ms)
+✔ mobile-bare (5.210208ms)
+✔ scheduling-bare (1.713416ms)
+✔ mobile-date (11.014125ms)
+✔ scheduling-date (2.199ms)
+✔ mobile-timer (12.414042ms)
+✔ scheduling-timer (3.073417ms)
+✔ mobile-channel (13.816458ms)
+✔ scheduling-channel (2.132083ms)
+✔ mobile-immediate (10.410583ms)
+✔ scheduling-immediate (2.997375ms)
+✔ mobile-channelOnly (9.6155ms)
+✔ scheduling-channelOnly (1.7915ms)
+✔ mobile-noClear (7.41825ms)
+✔ scheduling-noClear (2.431709ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 820.609708
