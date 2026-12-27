@@ -2,7 +2,7 @@
 
 **제안 0.1.0-draft** · 첫 공식 지원 버전 미정 · 저장소의 개발 경로
 
-`@spinon/cli`는 Node 24에서 실행한다. `create <새 경로>`는 React 19.2.8 예제를 만든다. `--project <경로>`의 기본값은 현재 디렉터리다. `build --platform web|android|ios --out <새 경로>`는 Vite 8.3.1로 현재 프로젝트를 빌드한다. `dev --platform web|android|ios`는 변경 감지와 전체 리로드를 제공한다. `doctor`는 읽기 전용 환경 확인, `devices`는 로컬 기기 목록을 제공한다. `--device <ID>`는 한 기기를 고른다. 개발용 Android ARM64 에뮬레이터와 iOS 시뮬레이터를 대상으로 한다.
+`@spinon/cli`는 Node 24에서 실행한다. `create <새 경로>`는 React 19.2.8 예제를 만든다. `--project <경로>`의 기본값은 현재 디렉터리다. `build --platform web|android|ios --out <새 경로>`는 기본 Vite 8.3.1 또는 [선택한 번들러](#번들러-선택)로 현재 프로젝트를 빌드한다. `dev --platform web|android|ios`는 변경 감지와 전체 리로드를 제공한다. `doctor`는 읽기 전용 환경 확인, `devices`는 로컬 기기 목록을 제공한다. `--device <ID>`는 한 기기를 고른다. 개발용 Android ARM64 에뮬레이터와 iOS 시뮬레이터를 대상으로 한다.
 
 결과는 `--json`일 때 한 줄에 한 JSON 객체다. schemaVersion, command, ok와 data 또는 error를 포함한다. 성공 0, 잘못된 인자 2, 프로젝트 3, 도구 4, 기기 5, 빌드 6, 앱 실행 7, 상태 불일치 8, 내부 오류 1로 종료한다. 대화형 진단에는 대상과 실패 원인·조치가 있어야 한다.
 
@@ -44,7 +44,7 @@ node packages/cli/src/main.mjs profile --platform web --json
 - 오류 코드는 차례로 INTERNAL(1), USAGE(2), PROJECT(3), TOOLCHAIN(4), DEVICE(5), BUILD(6), RUNTIME(7), STALE(8)이다. 사람이 읽는 출력은 실패 시 stderr를 쓴다. version은 패키지 버전, devices는 platform·id·state, doctor는 대상별 ready와 checks의 id·ok·오류 시 hint를 반환한다. build는 파일 이름·크기·SHA-256, JS 빌드 시간과 모바일 패키지 정보를 반환한다.
 - [세션 조회](../../packages/cli/src/session.mjs)는 같은 로컬 계정과 임시 루트를 사용한다. 세션 조회 명령에 `--project <경로>`를 지정하면 정규화한 해당 프로젝트 경로로 제한한다. 생략하면 같은 계정의 모든 개발 프로젝트가 대상이다. spinon.json은 64 KiB 이하 일반 파일이어야 한다. 설정과 진입점의 심볼릭 링크를 허용하지 않는다. sessions는 session·platform·id·app·generation·revision 목록을 반환한다. logs, inspect, profile은 `--session`, `--platform`, `--device`의 교집합이 정확히 한 세션이어야 한다. generation은 성공한 번들 세대, revision은 현재 세션의 화면 순번이다. 별도 프로세스의 문서 번호와 다르다.
 - inspect tree와 inspect node는 nodes 배열을 반환한다. 숫자 버튼의 node, role, value, source를 포함한다. 웹의 1은 이 개발 도구의 논리 ID다. 모바일은 Rust 노드·문서·렌더 번호와 표면 세대, 프레임, 물리 영역을 기록한다. 확인 대기 중 또는 `--revision`과 현재 버전이 다르면 STALE이다.
-- logs의 events는 UTC 시각과 이벤트 종류, 화면 순번을 포함한다. 최근 100건 중 `--limit` 1~100건, 기본 30건이다. 원본 콘솔이나 임의 앱 문자열을 보관하지 않는다. profile의 builds는 최근 20회에 대해 세대, Vite 종료 시각, 처리 시간(ms), JS 크기와 해시를 반환한다. GPU 프로파일은 아니다.
+- logs의 events는 UTC 시각과 이벤트 종류, 화면 순번을 포함한다. 최근 100건 중 `--limit` 1~100건, 기본 30건이다. 원본 콘솔이나 임의 앱 문자열을 보관하지 않는다. profile의 builds는 최근 20회에 대해 세대, JS 빌드 종료 시각, 처리 시간(ms), JS 크기와 해시를 반환한다. GPU 프로파일은 아니다.
 - [실행 근거](../internal/evidence/s13-developer-cli-2026-12-27/README.md)에는 실제 브라우저와 가상 기기의 두 번의 코드 변경이 있다. 실기기·공개 배포 버전은 미검증이다. 첫 계약이므로 이전 버전 이관 절차는 없다.
 
 ## 개발 중 콘솔과 예외
@@ -54,3 +54,19 @@ node packages/cli/src/main.mjs profile --platform web --json
 이벤트의 generation은 마지막으로 성공한 빌드의 세대다. 세대별 app.js.map으로 file, line, column을 찾는다. 행과 열은 1부터 세며 내부 모듈 또는 매핑이 없는 위치는 null이다. JS가 같아도 소스맵 변경으로 전체 리로드한다. 처리되지 않은 앱 예외가 전달되면 type이 runtime-error, code가 RUNTIME인 이벤트를 남기고 해당 화면의 inspect를 거부한다. 파일 감시는 유지하며 저장 후 다시 실행한다. 프로세스 강제 종료나 기기 연결 실패의 복구, 모든 비동기 거절, 콘솔 본문, 상태 유지 HMR은 범위 밖이다.
 
 [세 대상의 원본 위치와 복구 검사](../internal/evidence/s12-preview-2026-12-28/README.md)
+
+## 번들러 선택
+
+2026-12-28에 build·dev의 선택 인자 `--bundler vite|rspack`을 추가했다. 기본값은 vite다. 저장소에 고정한 Vite 8.3.1 또는 Rspack 2.2.7로 같은 App.jsx를 빌드한다. 파일 감시는 두 경로 모두 Vite를 사용한다. 명령 예제는 저장소 루트 기준이다.
+
+```sh
+bun run spinon create sample
+bun run spinon build --project sample --platform web --bundler rspack --out sample-web --json
+bun run spinon dev --project sample --platform ios --bundler rspack --json
+```
+
+- [구현](../../packages/cli/src/rspack.mjs)은 가상 진입점, React 자동 JSX 변환과 실행 환경 검사를 사용한다. Rspack 설정 파일과 .swcrc는 실행하지 않는다. 첫 개발 조합은 웹의 React DOM, Android 에뮬레이터·iOS 시뮬레이터의 React Reconciler와 숫자 버튼 호스트다. 터치·접근성 및 앱 수명은 공통이다.
+- report.json과 build 출력은 bundler를 포함한다. profile의 scope와 각 빌드의 bundler도 vite 또는 rspack이다. app.js와 외부 app.js.map, 웹의 index.html, 모바일의 전용 시험 앱이라는 파일 계약은 같다. 컴파일러가 달라지면 생성 코드와 해시도 달라질 수 있다. buildMs는 네이티브 패키징 시간을 제외한 JS 빌드 경과 시간이다.
+- 잘못된 번들러는 USAGE(2), 변환 실패와 별도 청크·에셋은 BUILD(6)다. Rspack의 컴파일러 경고도 현재 단일 번들 계약에서는 빌드 실패로 처리한다. 앱의 host-warning은 별도로 제공한다. 원본 위치를 확정할 수 없으면 행·열은 null이다. 사용자 설정, 프레임워크 교체, 일반 청크 그래프는 지원하지 않는다.
+
+[두 번들러의 개발·비개발 실행과 차이](../internal/evidence/x03-rspack-cli-2026-12-28/README.md)

@@ -7,15 +7,15 @@ import { query } from './session.mjs';
 
 const args = process.argv.slice(2);
 const commands = {
-  create:[], doctor:['platform'], devices:['platform'], build:['project','platform','out'],
-  dev:['project','platform','device','port'], sessions:['platform','device','project'],
+  create:[], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler'],
+  dev:['project','platform','device','port','bundler'], sessions:['platform','device','project'],
   logs:['project','platform','device','session','limit'], inspect:['project','platform','device','session','revision'],
   profile:['project','platform','device','session'], version:[], help:[],
 };
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> | doctor | devices | build --out <새 경로> | dev | sessions | logs | inspect tree | inspect node <ID> | profile | version\n--project <경로> --platform web|android|ios --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> | doctor | devices | build --out <새 경로> | dev | sessions | logs | inspect tree | inspect node <ID> | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -37,6 +37,7 @@ async function main() {
   const {values:o,positionals:pos} = parsed;
   const platform = o.platform || 'web';
   demand(['web','android','ios'].includes(platform),'USAGE','플랫폼은 web, android 또는 ios입니다.');
+  if (o.bundler) demand(['vite','rspack'].includes(o.bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   if (command === 'create') {
     demand(pos.length === 1 && pos[0],'USAGE','create 다음에 새 프로젝트 경로를 지정하세요.');
     const dir = resolve(pos[0]);
@@ -84,7 +85,7 @@ export default function App() {
   const out = resolve(o.out);
   demand(!existsSync(out) && !lstatSync(out,{throwIfNoEntry:false}),'PROJECT','기존 경로를 덮어쓰지 않습니다.');
   const {compile,writeBundle} = await import('./bundle.mjs');
-  const bundle = await compile(dir,platform,'production');
+  const bundle = await compile(dir,platform,'production',o.bundler);
   try { writeBundle(out,bundle); }
   catch { throw new Diagnostic('PROJECT','빌드 파일을 쓸 수 없습니다. 새 경로와 권한을 확인하세요.'); }
   let native;
@@ -92,8 +93,8 @@ export default function App() {
     const {nativeBuild} = await import('./native.mjs');
     native = nativeBuild(platform,bundle.code,out,false);
   }
-  const {files,buildMs,execution,diagnostics:issues} = bundle.report;
-  emit({platform,files,buildMs,native,execution,diagnostics:issues});
+  const {files,buildMs,bundler,execution,diagnostics:issues} = bundle.report;
+  emit({platform,files,buildMs,native,bundler,execution,diagnostics:issues});
 }
 
 main().catch(error => {

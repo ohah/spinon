@@ -23,7 +23,7 @@
 | project | 설정 버전 1, App.jsx, 플랫폼 목록, numeric-button 호스트 |
 | devices | 웹 local, Android 에뮬레이터, iOS 시뮬레이터 ID·상태 |
 | sessions | 해당 프로젝트의 활성 세션과 세대·화면 순번 |
-| builds | 활성 세션별 최근 20회 Vite 처리 시간·JS 크기·해시 |
+| builds | 활성 세션별 최근 20회 [번들러](cli.md#번들러-선택)와 JS 처리 시간·JS 크기·해시 |
 
 - `list_sessions`, `list_devices`, `get_diagnostics`는 선택 인자 platform으로 web, android, ios를 받는다. 기기와 설치 상태는 로컬 컴퓨터 기준이다.
 - `inspect_tree`, `inspect_node`, `get_logs`, `get_profile`은 session이 필수다. platform·device를 추가하면 모두 일치해야 한다. 트리와 노드 조회에는 revision도 필요하다. node와 revision은 양의 정수 문자열, session은 소문자 16진 24자리다.

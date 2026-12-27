@@ -61,6 +61,8 @@ S13·S12는 [새 프로젝트 실행 계획](../plan/s13-developer-cli.md)에서
 
 S12의 [개발 진단 대조](../plan/s12-preview-diagnostics.md)는 원본 코드 위치, 오류 후 저장 복구와 비개발 산출물 분리를 확인한다.
 
+X03의 [번들러 대조](../plan/x03-rspack-cli.md)는 Vite와 Rspack의 단일 번들, 원본 위치와 세 대상의 동작을 비교한다.
+
 J17은 [앱 전역 참조 검사](../plan/j17-host-boundary.md)에서 원본 위치와 브라우저·모바일 실행 결과를 대조한다.
 
 X15는 [로컬 MCP 비교](../plan/x15-local-mcp.md)에서 동일한 프로젝트와 기기 세션에 대한 CLI·MCP 결과 및 접근 범위를 검사한다.

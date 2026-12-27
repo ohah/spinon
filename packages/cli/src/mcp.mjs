@@ -37,7 +37,7 @@ async function serve(directory) {
   });
   resource('sessions','현재 프로젝트에서 실행 중인 세션',summary);
   resource('devices','로컬 브라우저와 가상 기기 목록',()=>({devices:targets().flatMap(devices)}));
-  resource('builds','활성 세션별 최근 Vite 빌드 정보',()=>({
+  resource('builds','활성 세션별 최근 JS 빌드 정보',()=>({
     profiles:summary().sessions.map(s=>query('profile',{...scope,session:s.session})),
   }));
 
@@ -63,7 +63,7 @@ async function serve(directory) {
     ['inspect_tree','inspect','지정한 화면의 노드 목록',{revision}],
     ['inspect_node','inspect','지정한 화면의 단일 노드',{revision,node:z.string().regex(/^[1-9][0-9]{0,15}$/)}],
     ['get_logs','logs','세션의 최근 개발 이벤트',{limit:z.number().int().min(1).max(100).optional()}],
-    ['get_profile','profile','세션의 최근 Vite 빌드 시간과 크기',{}],
+    ['get_profile','profile','세션의 최근 JS 빌드 시간과 크기',{}],
   ]) {
     tool(name,command,description,{...selection,...extra},args=>query(command,{...args,...scope}));
   }

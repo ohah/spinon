@@ -77,7 +77,7 @@ export async function dev(directory, device, options, emit) {
         changed = Date.now();
       }
     });
-    const build = () => compile(directory, device.platform,'development');
+    const build = () => compile(directory, device.platform,'development',options.bundler);
     const initial = await build();
     const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true) : null;
     if (ctrl.signal.aborted) return;

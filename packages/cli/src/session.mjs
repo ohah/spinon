@@ -34,8 +34,8 @@ export function publish(target, id, emit, directory=process.cwd()) {
     build(report) {
       state.generation++;
       state.tree = null;
-      const {buildMs,files,execution,diagnostics=[]} = report;
-      const metric = {execution,generation:state.generation,finishedAt:report.finishedAt,buildMs,bytes:files[0].bytes,sha256:files[0].sha256};
+      const {buildMs,files,execution,bundler='vite',diagnostics=[]} = report;
+      const metric = {execution,bundler,generation:state.generation,finishedAt:report.finishedAt,buildMs,bytes:files[0].bytes,sha256:files[0].sha256};
       state.builds = [...state.builds.slice(-19),metric];
       record(state.generation === 1 ? 'built' : 'reloaded',metric);
       for (const issue of diagnostics) record('host-warning',issue);
@@ -85,7 +85,7 @@ export function query(command, options={}) {
     demand(Number.isInteger(limit) && limit > 0 && limit <= 100,'USAGE','limit은 1~100 정수입니다.');
     return {...summary(s),events:s.events.slice(-limit)};
   }
-  if (command === 'profile') return {...summary(s),scope:'vite',builds:s.builds};
+  if (command === 'profile') return {...summary(s),scope:s.builds.at(-1)?.bundler ?? 'vite',builds:s.builds};
   demand(s.tree && s.tree.generation === s.generation,'STALE','확인된 화면이 없습니다.');
   demand(!options.node || String(s.tree.node) === options.node,'STALE','현재 화면에 해당 노드가 없습니다.');
   return {...summary(s),nodes:[s.tree]};

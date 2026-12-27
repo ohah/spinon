@@ -19,14 +19,15 @@ const property = path=>{
 const literal = n=>n?.type==='StringLiteral' ? n.value :
   n?.type==='TemplateLiteral' && !n.expressions.length ? n.quasis[0].value.cooked : null;
 
-function findReferences(code,file,mobile) {
+function findReferences(code,file,mobile,syntax) {
   const plugins = [];
   if (/\.[cm]?tsx?$/.test(file)) plugins.push('typescript');
   if (/\.[jt]sx$/.test(file)) plugins.push('jsx');
   let tree;
   try { tree = parse(code,{sourceType:'unambiguous',plugins,createImportExpressions:true}); }
-  catch {
-    // Vite가 처리할 구문 오류의 위치와 설명을 덮어쓰지 않는다.
+  catch (error) {
+    // 번들러에서도 이 파일의 변환이 실패할 때만 원본 구문 위치를 사용한다.
+    if (error.loc) syntax.set(file,{line:error.loc.line,column:error.loc.column+1});
     return [];
   }
   const found = [];
@@ -93,15 +94,17 @@ function findReferences(code,file,mobile) {
 // 실행 여부를 알 수 없는 전역 접근은 경고한다. 내장 모듈 해석 실패는 빌드 오류로 돌려준다.
 export function hostBoundary(root,platform) {
   const diagnostics = [];
+  const syntax = new Map();
   let failure;
   return {
+    syntax,
     plugin:{
       name:'spinon-host-boundary',enforce:'pre',
       transform(code,id) {
         if (!isAbsolute(id) || !/\.[cm]?[jt]sx?$/.test(id)) return;
         const file = relative(root,id).split(sep).join('/');
         if (/^\.\.\//.test(file) || file.split('/').includes('node_modules')) return;
-        try { diagnostics.push(...findReferences(code,file,platform!=='web')); }
+        try { diagnostics.push(...findReferences(code,file,platform!=='web',syntax)); }
         catch (error) {
           if (!(error instanceof Diagnostic)) throw error;
           // 번들러가 throw된 객체의 code를 PLUGIN_ERROR로 바꾸므로 원본과 분리한다.

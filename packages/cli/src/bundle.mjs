@@ -9,6 +9,8 @@ const require = createRequire(import.meta.url);
 const packages = /^(react|react-dom|react-reconciler|scheduler)(\/[^.]+)?$/;
 const html = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>스피논</title><main id="app"></main><script src="./app.js"></script></html>\n';
 const nameFor = (file, base) => {
+  if (file === join(host,'../button-host.mjs')) return 'spinon/host';
+  if (file === join(base,'.spinon-entry.jsx')) return 'spinon/entry.jsx';
   const name = file.replaceAll('\\','/');
   if (name.startsWith('\0rolldown/')) return name.slice(1);
   if (name.includes('/node_modules/')) return 'vendor/' + name.split('/node_modules/').at(-1);
@@ -39,25 +41,39 @@ export function spinonPlugin(directory, mobile) {
   };
 }
 
-export async function compile(directory, platform, mode) {
-  const {build} = await import('vite');
+export async function compile(directory, platform, mode, bundler='vite') {
+  demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
   const boundary = hostBoundary(directory,platform);
-  let result;
+  const plugin = spinonPlugin(directory,mobile);
+  let chunk;
   try {
-    result = await build({
-      root:directory, configFile:false, envFile:false, publicDir:false, logLevel:'silent', mode,
-      plugins:[boundary.plugin,spinonPlugin(directory, mobile)],
-      oxc:{jsx:{runtime:'automatic'}},
-      define:{'process.env.NODE_ENV':JSON.stringify(mode)},
-      build:{
-        write:false, target:'es2022', minify:false, sourcemap:'hidden',
-        lib:{entry:join(directory,'.spinon-entry.jsx'), name:'Spinon', formats:['iife'], fileName:()=>'app.js'},
-        rolldownOptions:{experimental:{attachDebugInfo:'none'},output:{sourcemapPathTransform:source => nameFor(source,directory)}},
-      },
-    });
+    if (bundler==='rspack') {
+      const {rspackBuild} = await import('./rspack.mjs');
+      chunk = await rspackBuild({directory,mode,source:plugin.load('\0spinon:entry.jsx'),boundary,nameFor});
+    } else {
+      const {build} = await import('vite');
+      const result = await build({
+        root:directory, configFile:false, envFile:false, publicDir:false, logLevel:'silent', mode,
+        plugins:[boundary.plugin,plugin],
+        oxc:{jsx:{runtime:'automatic'}},
+        define:{'process.env.NODE_ENV':JSON.stringify(mode)},
+        build:{
+          write:false, target:'es2022', minify:false, sourcemap:'hidden',
+          lib:{entry:join(directory,'.spinon-entry.jsx'), name:'Spinon', formats:['iife'], fileName:()=>'app.js'},
+          rolldownOptions:{experimental:{attachDebugInfo:'none'},output:{sourcemapPathTransform:source => nameFor(source,directory)}},
+        },
+      });
+      const outputs = [result].flat().flatMap(group => group.output);
+      const chunks = outputs.filter(c => c.type === 'chunk');
+      chunk = chunks[0];
+      demand(chunks.length === 1 && chunk.isEntry && !chunk.imports.length && !chunk.dynamicImports.length &&
+        !outputs.some(c => c.type === 'asset' && !c.fileName.endsWith('.map')) && chunk.map,
+        'BUILD','단일 JS 번들과 소스맵만 허용합니다. 외부 모듈과 별도 에셋을 확인하세요.');
+    }
   } catch (e) {
+    if (e instanceof Diagnostic) throw e;
     if (boundary.failure) throw boundary.failure;
     const info = e.errors?.[0] ?? e;
     const location = info.loc || e.loc;
@@ -70,12 +86,6 @@ export async function compile(directory, platform, mode) {
       reason:message.split('\n').find(line=>line.trim())?.slice(0,160),
     });
   }
-  const outputs = [result].flat().flatMap(group => group.output);
-  const chunks = outputs.filter(c => c.type === 'chunk');
-  const chunk = chunks[0];
-  demand(chunks.length === 1 && chunk.isEntry && !chunk.imports.length && !chunk.dynamicImports.length &&
-    !outputs.some(c => c.type === 'asset' && !c.fileName.endsWith('.map')) && chunk.map,
-    'BUILD','단일 JS 번들과 소스맵만 허용합니다. 외부 모듈과 별도 에셋을 확인하세요.');
   const modules = chunk.moduleIds.map(id => nameFor(id,directory));
   demand(modules.includes('App.jsx') && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
     modules.some(id => id.includes('react-dom/')) !== mobile &&
@@ -85,7 +95,7 @@ export async function compile(directory, platform, mode) {
   const file = (name, data) => ({name,bytes:Buffer.byteLength(data), sha256:createHash('sha256').update(data).digest('hex')});
   const files = [file('app.js',code),file('app.js.map',map)];
   if (!mobile) files.push(file('index.html',html));
-  return {code, map, html, report:{schemaVersion:1, platform, mode, files, modules, ...boundary.result(),
+  return {code, map, html, report:{schemaVersion:1, platform, mode, bundler, files, modules, ...boundary.result(),
     finishedAt:new Date().toISOString(),buildMs:Math.round(performance.now()-start)}};
 }
 
