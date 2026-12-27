@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "bundler": "vite",
+  "platform": "ios",
+  "mode": "production",
+  "files": [
+    {
+      "name": "app.js",
+      "kind": "javascript",
+      "bytes": 364985,
+      "sha256": "d3073d928a97c66c4e4f929f44e939f4b91615182a990e791d94360462a5adec"
+    },
+    {
+      "name": "chunk-BnaeR1C-.js",
+      "kind": "javascript",
+      "bytes": 42,
+      "sha256": "52bd9b8289608b20eb6071b64caf4d8457f0485e49dfca9d9194944eaab48df1"
+    },
+    {
+      "name": "maps/app.js.map",
+      "kind": "sourceMap",
+      "bytes": 633018,
+      "sha256": "4304fc04e915ac34db864fcb77a201439c67a06ac792fc534424958d1b53bf70"
+    },
+    {
+      "name": "maps/chunk-BnaeR1C-.js.map",
+      "kind": "sourceMap",
+      "bytes": 181,
+      "sha256": "7b83ac9767227498682d399122a21dc9f62523f1c146656d71caebb18c50757d"
+    }
+  ],
+  "totals": {
+    "javascript": {
+      "count": 2,
+      "bytes": 365027
+    },
+    "stylesheet": {
+      "count": 0,
+      "bytes": 0
+    },
+    "font": {
+      "count": 0,
+      "bytes": 0
+    },
+    "image": {
+      "count": 0,
+      "bytes": 0
+    },
+    "sourceMap": {
+      "count": 2,
+      "bytes": 633199
+    },
+    "html": {
+      "count": 0,
+      "bytes": 0
+    }
+  },
+  "bytes": 998226,
+  "stages": {
+    "bundleMs": 297.990209,
+    "writeMs": 3.9727080000000115
+  }
+}

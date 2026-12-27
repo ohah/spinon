@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { digest } from './graph-files.mjs';
 
 const kinds = ['javascript', 'stylesheet', 'font', 'image', 'sourceMap', 'html'];
 
@@ -32,7 +33,22 @@ export function analysis({ bundler, platform, mode, files, bundleMs, writeMs }) 
 export function saveAnalysis(out, report, bundleMs, writeMs) {
   const types = { 'app.js': 'javascript', 'app.js.map': 'sourceMap', 'index.html': 'html' };
   const files = report.files.map(f => ({ ...f, kind: types[f.name] }));
-  const result = analysis({ ...report, files, bundleMs, writeMs });
+  return persist(out,analysis({ ...report, files, bundleMs, writeMs }));
+}
+
+// 실행 객체는 검증한 원본의 해시를 공유한다. 맵은 실제 저장한 UTF-8을 별도로 센다.
+export function saveGraphAnalysis(out,report,graph,maps,bundleMs,writeMs) {
+  const files = graph.manifest.resources.map(({id,kind,objectId})=>({
+    name:id, kind, bytes:graph.files.get(objectId).length, sha256:objectId.slice(7),
+  }));
+  for (const [id,source] of maps) {
+    files.push({name:'maps/'+id+'.map',kind:'sourceMap',bytes:Buffer.byteLength(source),sha256:digest(source)});
+  }
+  return persist(out,analysis({bundler:report.bundler,platform:report.platform,mode:'production',
+    files,bundleMs,writeMs}));
+}
+
+function persist(out,result) {
   writeFileSync(join(out, 'analysis.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
   return result;
 }

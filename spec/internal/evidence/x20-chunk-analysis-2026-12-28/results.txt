@@ -1,0 +1,4 @@
+vite android {'count': 2, 'bytes': 365027} {'count': 2, 'bytes': 633199} 998226
+vite ios {'count': 2, 'bytes': 365027} {'count': 2, 'bytes': 633199} 998226
+rspack android {'count': 3, 'bytes': 445390} {'count': 3, 'bytes': 528977} 974367
+rspack ios {'count': 3, 'bytes': 445390} {'count': 3, 'bytes': 528977} 974367

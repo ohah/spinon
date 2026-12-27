@@ -14,6 +14,14 @@ node packages/cli/src/main.mjs analyze --project demo --platform android --bundl
 - schemaVersion은 정수 1이다. platform·bundler·mode가 대상을 구분한다. files는 이름 name, kind, 압축 전 원본 bytes와 소문자 sha256을 포함한다. totals에는 javascript·stylesheet·image·font·sourceMap·html마다 count와 bytes가 있다. 빈 종류는 둘 다 0이다.
 - 최상위 bytes는 소스맵을 포함한 파일 크기 합계다. 보고서 자체는 제외한다. 설치 크기나 전송량과 다르다. stages.bundleMs는 컴파일 호출부터 반환까지, writeMs는 출력 디렉터리와 번들·소스맵·일반 보고서 저장까지의 단조 시계 경과 시간이다. 분석 JSON 자체의 기록과 명령행 준비는 제외한다.
 - 기존 경로를 덮어쓰지 않는다. 인자 오류 2, 프로젝트·저장 실패 3, 도구 오류 4, 컴파일·분석 실패 6을 사용한다. 실패한 디렉터리에 일부 파일이 남을 수 있다. 소스맵과 분석 자료는 로컬에서 관리하며 앱에 포함하지 않는다.
-- 일반 프로젝트는 현재 CLI의 단일 JS 경로를 따른다. 다중 청크·CSS·에셋은 별도 [C02 분석 실행기](../../spikes/css-bundler/analyze-local-graph.mjs)에서 같은 형식을 사용한다. 전용 디렉터리에서 고정 의존성을 설치한 후 `node analyze-local-graph.mjs vite ios ./capture`를 실행한다. 이 개발 도구는 production 모드 fixture의 수집·검증과 그래프 저장 시간을 재며, 실행 자원만 집계하므로 map은 0이다. 공유 콘텐츠는 논리 파일별로 센다.
+- analyze는 단일 JS 경로를 따른다. 다중 청크·CSS·에셋은 별도 [C02 분석 실행기](../../spikes/css-bundler/analyze-local-graph.mjs)에서 같은 형식을 사용한다. 전용 디렉터리에서 고정 의존성을 설치한 후 `node analyze-local-graph.mjs vite ios ./capture`를 실행한다. 이 개발 도구는 production 모드 fixture의 수집·검증과 그래프 저장 시간을 재며, 실행 자원만 집계하므로 map은 0이다. 공유 콘텐츠는 논리 파일별로 센다.
 
-[확인한 여덟 결과](../internal/evidence/x20-analysis-2026-12-28/README.md)는 개발 호스트에서 수집했다. 실제 기기 프레임, 네이티브 패키지, 임의의 사용자 프로젝트에서 다중 청크 분석은 아직 검증하지 않았다.
+[확인한 여덟 결과](../internal/evidence/x20-analysis-2026-12-28/README.md)는 개발 호스트에서 수집했다. 기기 프레임과 네이티브 패키지 크기는 측정하지 않았다.
+
+## 모바일 그래프 분석
+
+2026-12-28부터 [graph 명령](cli.md#로컬-모듈-그래프)도 production 빌드 후 `analysis.json`을 쓴다. CLI 응답의 `data.analysis`는 이 파일의 상대 경로 문자열이다. 명령 예제의 graph-android 또는 graph-ios 디렉터리에서 같은 스키마의 보고서를 확인할 수 있다. analyze의 기존 출력은 그대로다.
+
+- JS 파일 이름은 그래프 자원 ID다. 실제 바이트는 해당 자원의 objectId에서 `sha256:`을 뺀 이름으로 objects 아래에 저장한다. 소스맵 이름은 `maps/<JS 파일명>.map`이다. 논리 파일별 합계에는 매니페스트, 분석 JSON과 네이티브 바이너리가 들어가지 않는다.
+- bundleMs는 모듈 컴파일 시작부터 참조 확인과 그래프 구성까지, writeMs는 객체와 맵, 매니페스트 저장까지다. 분석 JSON 생성과 기록 시간은 제외한다. 분석 자료 저장에 실패하면 기존 그래프 파일이 남을 수 있으므로 명령의 성공 여부를 확인한다.
+- [빌드 구현](../../packages/cli/src/graph.mjs)과 [실제 파일 대조](../internal/evidence/x20-chunk-analysis-2026-12-28/README.md)에서 Vite·Rspack과 두 모바일 대상을 확인했다. 현재 graph에서는 별도 CSS와 에셋을 지원하지 않는다. 보고서와 소스맵은 실행 자원에 포함하지 않는다.

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
 import { compile } from './bundle.mjs';
+import { saveGraphAnalysis } from './analysis.mjs';
 import { Diagnostic, demand } from './common.mjs';
 import { digest, writeLocalGraph } from './graph-files.mjs';
 
@@ -77,14 +78,19 @@ export function snapshot(files,platform,applicationId,runtimeId) {
 }
 
 export async function buildGraph(directory,out,platform,bundler,applicationId,runtimeId) {
+  const start = performance.now();
   const {files,...report} = await compile(directory,platform,'production',bundler,true);
   const graph = snapshot(files,platform,applicationId,runtimeId);
   const {graphSchemaVersion,snapshotId,target,chunks} = graph.manifest;
+  const maps = chunks.map(({id})=>[id,files[id+'.map']]);
+  const built = performance.now();
   try {
-    await writeLocalGraph(out,graph,chunks.map(({id})=>[id,files[id+'.map']]));
-  } catch {
-    throw new Diagnostic('PROJECT','그래프 저장에 실패했습니다. 새 출력 경로와 쓰기 권한을 확인하세요.');
+    await writeLocalGraph(out,graph,maps);
+    saveGraphAnalysis(out,report,graph,maps,built-start,performance.now()-built);
+  } catch (error) {
+    if (error instanceof TypeError) throw new Diagnostic('BUILD',error.message);
+    throw new Diagnostic('PROJECT','그래프와 분석 자료를 저장하지 못했습니다. 새 출력 경로와 쓰기 권한을 확인하세요.');
   }
-  return {...report,graphSchemaVersion,snapshotId,target,applicationId,runtimeId,entry:'main',
+  return {...report,analysis:'analysis.json',graphSchemaVersion,snapshotId,target,applicationId,runtimeId,entry:'main',
     chunks:chunks.length,objects:graph.files.size};
 }

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "bundler": "rspack",
+  "platform": "android",
+  "mode": "production",
+  "files": [
+    {
+      "name": "0.js",
+      "kind": "javascript",
+      "bytes": 886,
+      "sha256": "9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b"
+    },
+    {
+      "name": "app.js",
+      "kind": "javascript",
+      "bytes": 444447,
+      "sha256": "b2eab4a4838d0f43044dbc99330a48be3327826f891ecec94fdf98e0d9397c3c"
+    },
+    {
+      "name": "chunk-2.js",
+      "kind": "javascript",
+      "bytes": 57,
+      "sha256": "cb3c538412bc735ea36cc437d2df793dd1cd2342eebe678d18640e7efe5c06b4"
+    },
+    {
+      "name": "maps/0.js.map",
+      "kind": "sourceMap",
+      "bytes": 272,
+      "sha256": "b8bd9e92e2a2b1f12821f45edde9ec6f82b41dbc4e3f2d6c865189521e131412"
+    },
+    {
+      "name": "maps/app.js.map",
+      "kind": "sourceMap",
+      "bytes": 528491,
+      "sha256": "66da102eb2d6e4bde95dada9909503e3da736c85814861d79c00624517b3fe5e"
+    },
+    {
+      "name": "maps/chunk-2.js.map",
+      "kind": "sourceMap",
+      "bytes": 214,
+      "sha256": "cc68c48b5e6c7f812bb09b9121834a24c27a6638a44da43a4faa8f3e361610d7"
+    }
+  ],
+  "totals": {
+    "javascript": {
+      "count": 3,
+      "bytes": 445390
+    },
+    "stylesheet": {
+      "count": 0,
+      "bytes": 0
+    },
+    "font": {
+      "count": 0,
+      "bytes": 0
+    },
+    "image": {
+      "count": 0,
+      "bytes": 0
+    },
+    "sourceMap": {
+      "count": 3,
+      "bytes": 528977
+    },
+    "html": {
+      "count": 0,
+      "bytes": 0
+    }
+  },
+  "bytes": 974367,
+  "stages": {
+    "bundleMs": 206.02483400000003,
+    "writeMs": 20.070874999999944
+  }
+}

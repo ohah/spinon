@@ -50,6 +50,14 @@ export default function App() {
     assert.deepEqual(manifest.target,{platform,architecture:platform==='ios' ? 'arm64' : 'arm64-v8a'});
     assert.deepEqual(manifest.features,[{id:'main',entryChunkId:'app.js'}]);
     snapshots.add(manifest.snapshotId);
+    assert.equal(result.analysis,'analysis.json');
+    const report=read(join(out,result.analysis));
+    assert.equal(report.mode,'production');
+    assert.equal(report.platform,platform);
+    assert.equal(report.bundler,bundler);
+    assert.equal(report.schemaVersion,1);
+    assert.ok(report.stages.bundleMs>=0 && report.stages.writeMs>=0);
+    const expected=[];
     const entry = manifest.chunks.find(c=>c.kind==='entry');
     assert.ok(entry.dependencies.some(d=>d.kind==='dynamic'));
     let found = false;
@@ -64,13 +72,27 @@ export default function App() {
         assert.equal(edge.specifier,'./'+edge.chunkId);
         assert.ok(manifest.chunks.some(c=>c.id===edge.chunkId));
       }
-      const map=read(join(out,'maps',chunk.id+'.map'));
+      const name='maps/'+chunk.id+'.map';
+      const original=readFileSync(join(out,name));
+      expected.push({name:chunk.id,kind:'javascript',bytes:bytes.length,
+        sha256:createHash('sha256').update(bytes).digest('hex')},
+        {name,kind:'sourceMap',bytes:original.length,sha256:createHash('sha256').update(original).digest('hex')});
+      const map=JSON.parse(original);
       assert.equal(map.file,chunk.id);
       if (map.sourcesContent.includes(source)) found=true;
     }
     assert.ok(found);
+    const compare=(a,b)=>a.name.localeCompare(b.name);
+    assert.deepEqual(report.files.toSorted(compare),expected.toSorted(compare));
+    assert.equal(report.bytes,expected.reduce((n,f)=>n+f.bytes,0));
+    for (const kind of ['javascript','sourceMap','html','stylesheet','font','image']) {
+      const subset=expected.filter(f=>f.kind===kind);
+      assert.deepEqual(report.totals[kind],{count:subset.length,bytes:subset.reduce((n,f)=>n+f.bytes,0)});
+    }
+    assert.ok(!JSON.stringify(manifest).includes('analysis.json'));
     run(3,...command);
     assert.deepEqual(read(join(out,'manifest.json')),manifest);
+    assert.deepEqual(read(join(out,result.analysis)),report);
   }
   assert.equal(snapshots.size,4);
 });
