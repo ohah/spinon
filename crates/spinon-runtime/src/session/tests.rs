@@ -830,8 +830,18 @@ fn c04_12_root_html_block_paint_rejects_visible_text_and_svg_but_ignores_hidden_
         session.wait_for_layout_snapshot(Duration::from_secs(5))
     }
 
-    let visible_text = run(
+    // 기본 본문 여백은 글과 도형을 보기 전에 검증한다.
+    let default_margin = run(
         "<!doctype html><html><head><style>main{display:block;width:10px;height:10px}</style></head><body><main>visible text</main></body></html>",
+    );
+    assert_eq!(default_margin.state, super::RuntimeLayoutState::Failed);
+    assert_eq!(
+        default_margin.error.as_ref().map(|error| error.code),
+        Some("unsupported_root_html_margin")
+    );
+
+    let visible_text = run(
+        "<!doctype html><html><head><style>body{margin:0}main{display:block;width:10px;height:10px}</style></head><body><main>visible text</main></body></html>",
     );
     assert_eq!(visible_text.state, super::RuntimeLayoutState::Failed);
     assert_eq!(
@@ -840,7 +850,7 @@ fn c04_12_root_html_block_paint_rejects_visible_text_and_svg_but_ignores_hidden_
     );
 
     let visible_svg = run(
-        "<!doctype html><html><head><style>main{display:block;width:10px;height:10px}</style></head><body><svg></svg><main></main></body></html>",
+        "<!doctype html><html><head><style>body{margin:0}main{display:block;width:10px;height:10px}</style></head><body><svg></svg><main></main></body></html>",
     );
     assert_eq!(visible_svg.state, super::RuntimeLayoutState::Failed);
     assert_eq!(
@@ -849,7 +859,7 @@ fn c04_12_root_html_block_paint_rejects_visible_text_and_svg_but_ignores_hidden_
     );
 
     let hidden_text = run(
-        "<!doctype html><html><head><style>#hidden{display:none}main{display:block;width:10px;height:10px;background-color:#3366ff}</style></head><body><div id='hidden'>hidden text</div><main></main></body></html>",
+        "<!doctype html><html><head><style>body{margin:0}#hidden{display:none}main{display:block;width:10px;height:10px;background-color:#3366ff}</style></head><body><div id='hidden'>hidden text</div><main></main></body></html>",
     );
     assert_eq!(
         hidden_text.state,
@@ -929,32 +939,38 @@ fn c04_12_root_html_text_paint_fixture_uses_parsed_text_and_owner_clips() {
     let visible = &scene.texts()[0];
     let hidden = &scene.texts()[1];
     assert_ne!(visible.node_id(), hidden.node_id());
-    for text in scene.texts() {
-        let draw_box = scene
+    // C14.17의 블록 그리기 순서에 따라 두 형제의 배경을 먼저 그리고 글을 그린다.
+    use spinon_render::RuntimePaintCommand::{DrawBox, DrawText};
+    let expected: Vec<_> = (0..scene.boxes().len())
+        .map(|index| DrawBox { index })
+        .chain([DrawText { index: 0 }, DrawText { index: 1 }])
+        .collect();
+    assert_eq!(scene.paint_commands(), expected);
+    let owners = [visible, hidden].map(|text| {
+        scene
             .boxes()
             .iter()
-            .position(|render_box| render_box.node_id() == text.node_id())
-            .expect("text owner box should exist");
-        let text_index = scene
-            .texts()
-            .iter()
-            .position(|candidate| candidate.node_id() == text.node_id())
-            .expect("text should be present in scene");
-        let command_index = scene
-            .paint_commands()
-            .iter()
-            .position(|command| matches!(command, spinon_render::RuntimePaintCommand::DrawText { index } if *index == text_index))
-            .expect("text draw command should exist");
-        assert!(matches!(
-            scene.paint_commands().get(command_index.wrapping_sub(1)),
-            Some(spinon_render::RuntimePaintCommand::DrawBox { index }) if *index == draw_box
-        ));
+            .position(|item| item.node_id() == text.node_id())
+            .expect("글을 소유한 상자가 있어야 한다")
+    });
+    assert!(owners[0] < owners[1]);
+    // 상자 자신의 배경과 그 안의 글이 잘리는 범위는 다르다.
+    use spinon_render::{CssAxisClip, CssClip, CssRect};
+    let open = CssClip::unconstrained();
+    for (row, owner) in owners.into_iter().enumerate() {
+        let item = &scene.boxes()[owner];
+        assert_eq!(item.clip_css_px(), open);
         assert_eq!(
-            text.clip_css_px(),
-            scene.boxes()[draw_box].clip_css_px(),
-            "text should inherit its owner overflow clip"
+            item.frame_css_px(),
+            CssRect::new(0., 10. * row as f32, 15., 10.).unwrap()
         );
     }
+    assert_eq!(visible.clip_css_px(), open);
+    assert_eq!(
+        hidden.clip_css_px(),
+        open.with_x(CssAxisClip::new(0., 15.).unwrap())
+            .with_y(CssAxisClip::new(10., 20.).unwrap())
+    );
     assert_eq!(visible.color().red(), 9.0 / 255.0);
     assert_eq!(visible.color().green(), 33.0 / 255.0);
     assert_eq!(visible.color().blue(), 112.0 / 255.0);
