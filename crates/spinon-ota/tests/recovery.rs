@@ -339,3 +339,7 @@ fn interrupted_object_copy_does_not_advance_the_activation_pointer() {
     r.install(&b, 21).unwrap();
     assert_eq!(r.begin(21).unwrap().snapshot.id(), "B");
 }
+
+#[cfg(feature = "local-publisher")]
+#[path = "recovery/publisher.rs"]
+mod publisher;

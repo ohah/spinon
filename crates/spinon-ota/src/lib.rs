@@ -1,4 +1,6 @@
 //! 앱 전용 저장소에서 서명된 업데이트의 시작과 복구를 관리한다.
+#[cfg(feature = "local-publisher")]
+pub mod publisher;
 mod release;
 mod storage;
 

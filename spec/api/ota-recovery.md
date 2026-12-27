@@ -13,11 +13,12 @@
 
 ## 개발용 서명 예제
 
-저장소 루트에서 Node 24로 [graph 명령](cli.md#로컬-모듈-그래프)의 같은 대상 출력 두 개를 준비한다. 예제 디렉터리는 각각 내장 버전과 첫 업데이트다. 이 예제의 개인 키는 프로세스 안에서만 만들며, 출력하는 공개 키는 테스트 호스트 설정에 사용한다.
+저장소 루트에서 Node 24로 [graph 명령](cli.md#로컬-모듈-그래프)의 같은 대상 출력 두 개를 준비한다. 예제 디렉터리는 각각 내장 버전과 첫 업데이트다. 이 예제의 개인 키는 프로세스 안에서만 만들며, 공개 키는 별도의 테스트 호스트 설정에 저장한다. 신뢰 설정은 빌드 후보와 분리한다.
 
 ```sh
 node --input-type=module <<'JS'
 import { generateKeyPairSync } from 'node:crypto'
+import { writeFileSync } from 'node:fs'
 import { signLocalUpdate } from './packages/cli/src/ota-release.mjs'
 const {privateKey, publicKey} = generateKeyPairSync('ed25519')
 await signLocalUpdate({
@@ -25,7 +26,12 @@ await signLocalUpdate({
   keyId: 'dev', channel: 'stable', dataVersion: 'db-1',
   sequence: 1, rollbackExpiresAt: Math.floor(Date.now()/1000) + 3600
 })
-console.log(publicKey.export({format:'jwk'}).x)
+// 아래 네 문자열은 graph 명령으로 만든 신뢰하는 대상과 맞춘다.
+writeFileSync('./target.json', JSON.stringify({
+  applicationId: 'net.example.app', platform: 'android', architecture: 'arm64-v8a', runtimeId: 'runtime:test',
+  feature: 'main', keyId: 'dev', channel: 'stable', dataVersion: 'db-1',
+  publicKey: [...Buffer.from(publicKey.export({format:'jwk'}).x, 'base64url')]
+}), {flag:'wx'})
 JS
 ```
 
@@ -41,6 +47,8 @@ JS
 | rollbackExpiresAt | Unix 초. 설치 시점과 직전 버전 복구 시점에 각각 만료 전이어야 한다. |
 
 서명 입력은 ASCII `spinon-ota-release-v1`과 NUL 한 바이트, release.json의 UTF-8 원본을 붙인 바이트열이다. release.sig는 64바이트 Ed25519 서명이다. 신뢰하는 공개 키는 호스트가 직접 제공한다. 개발 서명 도구는 앱·대상·런타임 일치 여부를 확인하고, 설치기는 서명과 그래프 전체 및 각 파일을 다시 확인한다.
+
+[로컬 발행과 수신](cli.md#로컬-ota-발행과-수신)은 이 예제의 서명과 target.json을 사용한다. 예제의 키는 일회용이다. 같은 채널에 계속 발행하려면 개발자가 관리하는 동일한 키가 필요하다.
 
 ## 범위와 이력
 

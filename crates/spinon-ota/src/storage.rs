@@ -33,7 +33,7 @@ fn regular(path: &Path) -> Result<File> {
     Ok(File::open(path)?)
 }
 
-fn bytes(path: &Path, limit: usize) -> Result<Vec<u8>> {
+pub(crate) fn bytes(path: &Path, limit: usize) -> Result<Vec<u8>> {
     let mut data = Vec::new();
     regular(path)?
         .take(limit as u64 + 1)
@@ -88,7 +88,10 @@ fn verify(dir: &Path, host: &Host, body: &[u8], expected: Option<&str>) -> Resul
 
 impl Store {
     pub fn open(config: &Config) -> Result<Self> {
-        let root = config.root.clone();
+        Self::open_root(config.root.clone())
+    }
+
+    pub(crate) fn open_root(root: PathBuf) -> Result<Self> {
         fs::create_dir_all(&root)?;
         directory(&root)?;
         let lock = root.join("update.lock");
@@ -131,7 +134,7 @@ impl Store {
     }
 
     // 같은 디렉터리에서 파일을 교체하고 이름까지 동기화한다. 교체 후 동기화가 실패하면 다시 열어야 한다.
-    fn replace(&mut self, path: &Path, data: &[u8]) -> Result<()> {
+    pub(crate) fn replace(&mut self, path: &Path, data: &[u8]) -> Result<()> {
         if self.uncertain {
             return Err(Error::State);
         }
@@ -171,14 +174,17 @@ impl Store {
         Ok(())
     }
 
-    pub fn persist(&mut self, graph: &Snapshot, body: &[u8]) -> Result<()> {
+    pub fn persist(&mut self, graph: &Snapshot, body: &[u8]) -> Result<usize> {
+        let mut written = 0;
         for (id, data) in graph.objects() {
             let path = self.root.join("objects").join(&id[7..]);
             if !bytes(&path, data.len()).is_ok_and(|old| old == data) {
                 self.replace(&path, data)?;
+                written += 1;
             }
         }
-        self.replace(&self.root.join("graphs").join(digest(body)), body)
+        self.replace(&self.root.join("graphs").join(digest(body)), body)?;
+        Ok(written)
     }
 
     pub fn snapshot(&self, config: &Config, signed: &Signed) -> Result<Snapshot> {

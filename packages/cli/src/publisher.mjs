@@ -1,0 +1,28 @@
+import { resolve } from 'node:path';
+import { demand, Diagnostic, root, run } from './common.mjs';
+
+// 서명과 그래프 판정은 설치기와 같은 Rust 구현을 사용한다.
+export function localRelease(command, options) {
+  const input = command === 'publish-local' ? 'graph' : 'out';
+  const paths = ['store','config','base',input];
+  demand(paths.every(key => options[key]?.trim()),'USAGE',
+    command+'에는 --store, --config, --base, --'+input+' 옵션이 필요합니다.');
+  const result = run('cargo',['run','--quiet','--locked','-p','spinon-ota',
+    '--features','local-publisher','--bin','spinon-publish','--',command,
+    ...paths.map(key => resolve(options[key]))],{cwd:root,timeout:180000});
+  let report;
+  try { report = JSON.parse(result.out); } catch {
+    throw new Diagnostic('TOOLCHAIN','저장소 루트의 Rust 발행 도구 빌드와 실행을 확인하세요.');
+  }
+  if (result.ok && report.ok === true) return report.data;
+  const reason = report.error;
+  if (['Stale','Replay','Busy','Expired'].includes(reason)) {
+    throw new Diagnostic('STALE',{
+      Stale:'대상 채널과 기준 그래프가 일치하지 않습니다.',
+      Replay:'이미 사용한 스냅샷이거나 복구용 순번 이하입니다.',
+      Busy:'저장소에 다른 작업이 진행 중입니다.',
+      Expired:'복구 승인이 만료됐습니다.',
+    }[reason],{reason});
+  }
+  throw new Diagnostic('PROJECT','저장 경로, 대상 설정, 서명과 그래프 파일을 확인하세요.',{reason});
+}

@@ -115,3 +115,19 @@ node packages/cli/src/main.mjs graph --project sample --out graph-ios \
 - 원본 프로젝트에서 모듈 이름이 고정된 JS 요청을 받는다. 최종 JS를 다시 파싱해 동일 디렉터리의 정적·동적 참조와 재내보내기를 연결한다. 소스맵은 진단 파일로만 보관한다. 한도는 [세션의 JS 한도](../internal/0106-v8-modules.md)를 따른다. 노출된 외부 참조, 최상위 await, 지원하지 않는 import 속성, 도달 불가능한 청크, 누락된 맵과 별도 에셋은 BUILD(6)다.
 - 인자 오류는 USAGE(2), 출력 경로 충돌·저장 오류는 PROJECT(3)다. 새 경로에 객체, 맵, 매니페스트, 분석 자료 순으로 쓴다. 명령을 중단하거나 쓰기 오류가 나면 일부 파일이 남을 수 있다. 다음 실행은 기존 경로를 덮어쓰지 않는다. 백그라운드 작업이나 취소 핸들을 남기지 않는다.
 - [재현 예제](../internal/evidence/x01-cli-graph-2026-12-28/README.md)는 실제 두 번들러와 React 버튼으로 [동적 import](js-modules.md)를 확인한다. 모바일에서는 세션의 합성 입력을 사용했다. graph는 기기에 설치하지 않는다. 기존 build·dev의 단일 번들 경로, 접근성·터치 동작은 그대로다. 원격 업데이트 설치와 제품 앱 내장 경로는 미지원이다.
+
+## 로컬 OTA 발행과 수신
+
+**개발 명령** `0.1.0-draft` · macOS 개발 호스트에서 검증 · Node 24와 저장소의 Rust 도구 필요
+
+[서명 예제](ota-recovery.md#개발용-서명-예제)의 내장 그래프, 서명된 후보와 신뢰 설정으로 실행한다. graph로 만든 같은 대상의 두 빌드가 필요하다.
+
+```sh
+node packages/cli/src/main.mjs publish-local --store ./registry --config ./target.json --base ./builtin --graph ./candidate --json
+node packages/cli/src/main.mjs pull-local --store ./registry --config ./target.json --base ./builtin --out ./received --json
+```
+
+- 두 명령 모두 저장소와 기준 디렉터리, 신뢰하는 로컬 JSON 설정 파일을 명시한다. 설정은 applicationId·platform·architecture·runtimeId·feature·channel·keyId·dataVersion 문자열과 publicKey 32바이트 정수 배열을 받는다. 설정은 64 KiB 이하의 일반 파일이다. 개인 키를 전달하지 않는다.
+- 발행은 현재 기준과 서명·실제 파일이 일치해야 한다. 성공 응답에는 baseSnapshotId, snapshotId, sequence, writtenObjects, reusedObjects, affectedScope가 있다. 잠금 경합 시 다시 조회한다. 기준이 달라졌다면 새 기준과 후보를 준비해야 한다.
+- 수신은 새 폴더에 [설치기](ota-recovery.md)가 읽는 다음 버전 하나를 쓴다. updated가 true이면 snapshotId와 기준에서 재사용한 reusedObjects, 저장소에서 읽은 fetchedObjects를 반환한다. 최신이면 updated는 false, snapshotId는 null이고 폴더를 만들지 않는다. 자동 설치하지 않는다.
+- 필수 옵션 누락은 USAGE(2), 설정·서명·파일 오류는 PROJECT(3), Rust 도구 실행 실패는 TOOLCHAIN(4), 기준·순번·잠금·만료 오류는 STALE(8)이다. [저장소 제약](../internal/0110-local-publisher.md)과 [실행 결과](../internal/evidence/d03-local-publisher-2026-12-28/README.md)를 참조한다.

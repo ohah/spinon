@@ -9,6 +9,7 @@ const args = process.argv.slice(2);
 const commands = {
   create:['renderer'], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler','renderer'],
   graph:['project','platform','out','app-id','runtime-id','bundler'],
+  'publish-local':['store','config','base','graph'], 'pull-local':['store','config','base','out'],
   analyze:['project','platform','out','bundler','renderer'],
   dev:['project','platform','device','port','bundler'], sessions:['platform','device','project'],
   logs:['project','platform','device','session','limit'], inspect:['project','platform','device','session','revision'],
@@ -17,7 +18,7 @@ const commands = {
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> [--renderer document] | doctor | devices | build --out <새 경로> [--renderer document] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> | analyze --out <새 경로> | dev | sessions | logs | inspect tree | inspect node <ID> | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> [--renderer document] | doctor | devices | build --out <새 경로> [--renderer document] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | analyze --out <새 경로> | dev | sessions | logs | inspect tree | inspect node <ID> | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -71,6 +72,10 @@ export default function App() {
   } else demand(!pos.length,'USAGE',help);
   if (command === 'help') return emit({help});
   if (command === 'version') return emit({version});
+  if (command === 'publish-local' || command === 'pull-local') {
+    const {localRelease} = await import('./publisher.mjs');
+    return emit(localRelease(command,o));
+  }
   if (command === 'devices') return emit({devices: (o.platform ? [platform] : ['web','android','ios']).flatMap(devices)});
   if (command === 'doctor') {
     const results = (o.platform ? [platform] : ['web','android','ios']).map(diagnostics);
