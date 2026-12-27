@@ -192,6 +192,10 @@ int32_t spinon_runtime_session_dispatch(SpinonRuntimeSession *session,
 int32_t spinon_runtime_session_dispatch_with_priority(
     SpinonRuntimeSession *session, int32_t node_id,
     SpinonTaskPriority priority, char *output, size_t output_capacity);
+/* 타이머 작업 선택을 보류(1)하거나 재개(0)합니다. 이미 선택한 작업은 계속 실행됩니다.
+   성공 0, 잘못된 인자 -1, 종료 중 -6. 같은 포인터의 free와 동시에 호출하지 마십시오. */
+int32_t spinon_runtime_session_set_timers_paused(SpinonRuntimeSession *session,
+                                                 int32_t paused);
 int32_t spinon_runtime_session_cancel(SpinonRuntimeSession *session);
 /* 성공 0, 인자 또는 알 수 없는 단계 -1, 종료 중·종료된 세션 -6.
    JavaScript 취소·이벤트 실행을 요청하지 않으며, GC 수행 시점을 보장하지 않습니다.

@@ -296,6 +296,22 @@ unsafe fn session_dispatch_with_priority(
     write_response(response, output, output_capacity)
 }
 
+/// 호스트가 타이머 작업 선택을 보류(1)하거나 재개(0)합니다.
+///
+/// # Safety
+/// 세션 포인터는 NULL이거나 아직 해제하지 않은 유효한 세션이어야 합니다.
+/// 이 호출과 같은 포인터의 해제를 동시에 실행하면 안 됩니다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_runtime_session_set_timers_paused(
+    session: *mut SpinonRuntimeSession,
+    paused: i32,
+) -> i32 {
+    if session.is_null() || !matches!(paused, 0 | 1) {
+        return ERR_ARGUMENT;
+    }
+    unsafe { &*session.cast::<RuntimeSession>() }.set_timers_paused(paused == 1)
+}
+
 /// 실행 중인 JavaScript 취소를 런타임에 요청합니다.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn spinon_runtime_session_cancel(session: *mut SpinonRuntimeSession) -> i32 {

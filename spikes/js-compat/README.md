@@ -54,3 +54,17 @@ bash build-queue.sh "$out"
 node run-queue.mjs ios "$out" "$IOS_UDID"
 node run-queue.mjs android "$out" "$ANDROID_SERIAL"
 ```
+
+## 모바일 앱의 타이머 보류와 재개
+
+위의 두 대상용 기본 spinon-ffi 정적 라이브러리와 같은 V8, JDK 17, Android SDK 36과 build-tools 36.0.0, Xcode가 필요하다. 새 출력 하위 디렉터리를 사용한다. 전용 시뮬레이터에서 실행한다. 장치에 같은 시험 패키지가 있으면 중단한다.
+
+```sh
+set -eu
+appdir="$(mktemp -d)/lifecycle"
+bash lifecycle/build.sh "$appdir" "$CARGO_TARGET_DIR"
+python3 -I -S lifecycle/run.py ios "$IOS_UDID" "$appdir"
+python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
+```
+
+실행기는 dev.spinon.j02 시험 앱을 설치해 세 번 전환하고 제거한다. iOS는 설정 앱, Android는 홈 화면으로 이동한다. [동작 근거와 보류를 제거한 대조군](../../spec/internal/evidence/j02-timer-lifecycle-2026-12-27/README.md)을 참고한다.

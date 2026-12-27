@@ -54,10 +54,12 @@ void Wait(const Session &session, const std::string &condition) {
 }
 #include "renderer-checks.inc"
 #include "diagnostics-checks.inc"
+#include "timer-lifecycle-checks.inc"
 }  // namespace
 
 int main(int argc, char **argv) {
   if (argc != 5) return 2;
+  CheckTimerLifecycle();
   CheckDiagnostics(Read(argv[4]));
   auto session = Open();
   Check(Eval(session, Read(argv[1])) == 0, "동기 구간");

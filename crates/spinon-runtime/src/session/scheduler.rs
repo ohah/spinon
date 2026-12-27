@@ -8,6 +8,7 @@ use std::time::Instant;
 pub(super) struct SchedulerState {
     pub(super) queue: PriorityQueue<QueuedCommand>,
     pub(super) stopped: bool,
+    timers_paused: bool,
 }
 
 pub(super) enum ReadyTask {
@@ -39,6 +40,7 @@ impl TaskScheduler {
             state: Mutex::new(SchedulerState {
                 queue: PriorityQueue::new(),
                 stopped: false,
+                timers_paused: false,
             }),
             available: Condvar::new(),
         }
@@ -111,11 +113,26 @@ impl TaskScheduler {
         Ok(())
     }
 
+    pub(super) fn set_timers_paused(&self, paused: bool) -> bool {
+        let mut state = lock(&self.state);
+        if state.stopped {
+            return false;
+        }
+        if state.timers_paused != paused {
+            state.timers_paused = paused;
+            self.available.notify_one();
+        }
+        true
+    }
+
     pub(super) fn receive(&self, deadline: Option<Instant>) -> Option<ReadyTask> {
         let mut state = lock(&self.state);
         loop {
             // 만료된 타이머는 만료 시각에 들어온 일반 작업 하나로 간주한다.
             // 한 건 처리 뒤에는 입력·해제·종료와 다음 만료 시각을 다시 확인한다.
+            // 보류 중에는 지난 기한으로 즉시 깨어나는 반복도 막는다.
+            // 재개 통지를 받으면 호출 때 받은 원래 기한과 다시 비교한다.
+            let deadline = deadline.filter(|_| !state.timers_paused);
             let now = Instant::now();
             if !state.stopped
                 && let Some(due) = deadline

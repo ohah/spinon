@@ -1,0 +1,7 @@
+5337 onResume ready
+5337 onPause held
+5337 onResume resumed-1
+5337 onPause held
+5337 onResume resumed-2
+5337 onPause held
+5337 onResume resumed-3

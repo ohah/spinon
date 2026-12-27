@@ -1,0 +1,7 @@
+31039 launch ready
+31039 background held
+31039 foreground resumed-1
+31039 background held
+31039 foreground resumed-2
+31039 background held
+31039 foreground resumed-3

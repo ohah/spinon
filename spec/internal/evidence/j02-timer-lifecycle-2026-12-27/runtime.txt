@@ -1,0 +1,11 @@
+test session::tests::timers::pending_timer_does_not_hold_input_or_shutdown ... ok
+test session::tests::timers::paused_overdue_timer_waits_for_resume_and_does_not_block_commands ... ok
+test session::tests::timers::timer_competes_at_its_due_time_and_never_overtakes_input ... ok
+test session::tests::timers::resume_wakes_the_owner_without_new_input_and_pause_never_cancels_active_js ... ok
+test session::tests::timers::shutdown_wakes_paused_owner_and_refuses_late_resume ... ok
+test session::tests::timers::timer_timeout_wakes_an_idle_scheduler ... ok
+test session::tests::timers::timer_errors_are_reported_once_without_changing_next_eval_status ... ok
+test session::tests::timers::timer_cancellation_preserves_the_next_command ... ok
+test session::tests::timers::shutdown_interrupts_running_timer_and_replies_to_already_queued_work ... ok
+test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 636 filtered out; finished in 0.10s
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

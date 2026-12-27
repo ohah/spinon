@@ -163,3 +163,48 @@ fn shutdown_interrupts_running_timer_and_replies_to_already_queued_work() {
     session.shutdown().unwrap();
     assert_eq!(request.join().unwrap().status, ERR_CLOSED);
 }
+
+#[test]
+fn paused_overdue_timer_waits_for_resume_and_does_not_block_commands() {
+    let session = new_session();
+    for _ in 0..2 {
+        assert_eq!(session.set_timers_paused(true), OK);
+    }
+    assert_eq!(eval(&session, "timer:error").status, OK);
+    let before = session.eval("paused", TaskPriority::Background);
+    assert_eq!(before.status, OK);
+    assert!(!before.report.contains("timer_failures="));
+    for _ in 0..2 {
+        assert_eq!(session.set_timers_paused(false), OK);
+    }
+    let after = session.eval("resumed", TaskPriority::Background);
+    assert!(after.report.contains("timer_failures=1 timer_status=-4"));
+    assert!(!eval(&session, "again").report.contains("timer_failures="));
+}
+
+#[test]
+fn resume_wakes_the_owner_without_new_input_and_pause_never_cancels_active_js() {
+    let session = new_session();
+    assert_eq!(session.set_timers_paused(true), OK);
+    assert_eq!(eval(&session, "timer:hang").status, OK);
+    assert_eq!(session.eval("paused", TaskPriority::Background).status, OK);
+    assert_eq!(session.set_timers_paused(false), OK);
+    wait_until_active(&session);
+    assert_eq!(session.set_timers_paused(true), OK);
+    assert_eq!(session.cancel(), OK);
+    let after = eval(&session, "paused-again");
+    assert_eq!(after.status, OK);
+    assert!(after.report.contains("timer_status=-8"));
+}
+
+#[test]
+fn shutdown_wakes_paused_owner_and_refuses_late_resume() {
+    let session = new_session();
+    assert_eq!(session.set_timers_paused(true), OK);
+    assert_eq!(eval(&session, "timer:hang").status, OK);
+    session.shutdown().unwrap();
+    assert_eq!(session.set_timers_paused(false), ERR_CLOSED);
+    let scheduler = TaskScheduler::new();
+    scheduler.stop();
+    assert!(!scheduler.set_timers_paused(true));
+}

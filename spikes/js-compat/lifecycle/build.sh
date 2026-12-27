@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+root="$(cd ../../.. && pwd)"
+out="${1:?새 출력 디렉터리 절대 경로 필요}"
+target="${2:?Cargo 출력 디렉터리 절대 경로 필요}"
+[[ "$out" = /* && "$target" = /* ]]
+v8="${SPINON_V8_DIR:-$root/build/v8-source/v8}"
+test "$(git -C "$v8" rev-parse HEAD)" = "$(cat "$root/tools/v8/v8-revision.txt")"
+mkdir "$out"
+app="$out/Timer.app"
+mkdir -p "$app" "$out/classes" "$out/lib/arm64-v8a"
+common=(-std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
+  -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
+cp Info.plist "$app"
+xcrun --sdk iphonesimulator clang++ -target arm64-apple-ios18.0-simulator \
+  -isysroot "$(xcrun --sdk iphonesimulator --show-sdk-path)" -fobjc-arc "${common[@]}" ios.mm \
+  "$target/aarch64-apple-ios-sim/release/libspinon_ffi.a" "$v8/out/boson-ios-sim/obj/libv8_monolith.a" \
+  -framework UIKit -framework CoreText -framework CoreGraphics -framework BrowserEngineCore \
+  -framework CoreFoundation -framework Foundation -o "$app/Timer"
+codesign -s - "$app"
+sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
+ndk="$sdk/ndk/$(cat "$root/tools/android-ndk-version.txt")/toolchains/llvm/prebuilt/darwin-x86_64"
+llvm="$v8/third_party/llvm-build/Release+Asserts/bin"
+obj="$v8/out/boson-android-mac/obj"
+lib="$obj/buildtools/third_party"
+"$llvm/clang++" --target=aarch64-linux-android29 --sysroot="$ndk/sysroot" \
+  -fexperimental-relative-c++-abi-vtables -nostdinc++ -shared -fvisibility=hidden \
+  -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE \
+  -I"$v8/buildtools/third_party/libc++" -isystem "$v8/third_party/libc++/src/include" \
+  -isystem "$v8/third_party/libc++abi/src/include" "${common[@]}" android.cc \
+  "$target/aarch64-linux-android/release/libspinon_ffi.a" "$obj/libv8_monolith.a" \
+  "$lib/libc++/libc++.a" "$lib/libc++abi/libc++abi.a" \
+  "$ndk"/lib/clang/*/lib/linux/aarch64/libunwind.a "-fuse-ld=$llvm/ld.lld" \
+  -Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,--no-undefined -Wl,-s \
+  -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 \
+  -nostdlib++ --unwindlib=none -landroid -llog -ldl -o "$out/lib/arm64-v8a/liblifecycle.so"
+bt="$sdk/build-tools/36.0.0"
+jar="$sdk/platforms/android-36/android.jar"
+javac --release 17 -classpath "$jar" -d "$out/classes" TimerActivity.java
+"$bt/d8" --lib "$jar" --min-api 29 --output "$out" "$out"/classes/dev/spinon/j02/*.class
+"$bt/aapt" package -I "$jar" -M AndroidManifest.xml -F "$out/base.apk"
+cd "$out"
+"$bt/aapt" add base.apk classes.dex lib/arm64-v8a/liblifecycle.so
+"$bt/zipalign" -f -p 4 base.apk aligned.apk
+# 임시 시험용 서명은 이 디렉터리에서만 생성한다.
+keytool -genkeypair -keystore test.p12 -alias temporary -keyalg RSA -keysize 2048 \
+  -storepass android -validity 1 -dname CN=SpinonTimer
+"$bt/apksigner" sign --ks test.p12 --ks-pass pass:android --out Timer.apk aligned.apk
+"$bt/apksigner" verify Timer.apk

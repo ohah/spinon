@@ -1,0 +1,7 @@
+5877 onResume ready
+5877 onPause held
+5877 onResume resumed-1
+5877 onPause held
+5877 onResume resumed-2
+5877 onPause held
+5877 onResume resumed-3

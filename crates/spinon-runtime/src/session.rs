@@ -734,6 +734,17 @@ impl RuntimeSession {
         if status == 0 { OK } else { ERR_ARGUMENT }
     }
 
+    /// 호스트가 새 타이머 작업의 선택만 보류하거나 재개한다.
+    /// 이미 선택한 작업을 취소하지 않으며 일반 명령과 종료는 계속 처리한다.
+    pub fn set_timers_paused(&self, paused: bool) -> i32 {
+        let control = lock(&self.control);
+        if control.closing || control.runtime.is_none() || !self.scheduler.set_timers_paused(paused)
+        {
+            return ERR_CLOSED;
+        }
+        OK
+    }
+
     /// 실행 중인 JavaScript를 취소합니다. 실행 중인 작업이 없으면 1을 돌려줍니다.
     pub fn cancel(&self) -> i32 {
         cancel_control(&self.control)
