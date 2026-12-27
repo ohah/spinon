@@ -21,9 +21,9 @@ class CounterHost {
     return Submitted(rc);
   }
 
-  void CheckProof() {
+  bool CheckProof() {
     FILE *file = std::fopen(proof_.c_str(), "r");
-    if (!file) return;
+    if (!file) return false;
     unsigned long long surface = 0, id = 0;
     char extra;
     int fields = std::fscanf(file, "%llu %llu %c", &surface, &id, &extra);
@@ -31,6 +31,14 @@ class CounterHost {
     if (std::remove(proof_.c_str()) != 0) std::abort();
     int rc = fields == 2 ? spinon_s05_counter_confirm(state_.get(), surface, id) : -1;
     Log("confirm %d %llu %llu", rc, surface, id);
+    return rc == 0;
+  }
+
+  bool Activate(uint64_t id) {
+    Log("activate %llu", static_cast<unsigned long long>(id));
+    if (frame_.frame != id) return false;
+    Press(id);
+    return Tap(id, frame_.x + frame_.w / 2.f, frame_.y + frame_.h / 2.f);
   }
 
   void Press(uint64_t frame) {

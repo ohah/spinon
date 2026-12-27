@@ -6,6 +6,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.view.MotionEvent;
+import android.view.View;
+import android.widget.Button;
+import android.widget.FrameLayout;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 import static android.opengl.GLES30.*;
@@ -17,13 +20,16 @@ public final class CounterActivity extends Activity implements GLSurfaceView.Ren
     private static native int[] surface(long host, int width, int height);
     private static native void press(long host, int frame);
     private static native int[] tap(long host, int frame, float x, float y);
-    private static native void check(long host);
+    private static native int[] check(long host);
+    private static native int[] activate(long host, int frame);
     private static native void pauseSession(long host);
 
     private final HandlerThread thread = new HandlerThread("spinon-counter");
     private Handler worker;
     private long host;
     private GLSurfaceView view;
+    private FrameLayout content;
+    private View button;
     private boolean active;
     private int width, height, down;
     private volatile int epoch;
@@ -58,13 +64,42 @@ public final class CounterActivity extends Activity implements GLSurfaceView.Ren
             }
             return true;
         });
-        setContentView(view);
+        content = new FrameLayout(this);
+        content.addView(view);
+        setContentView(content);
+    }
+
+    private void hideButton() {
+        if (button != null) content.removeView(button);
+        button = null;
+    }
+
+    // 픽셀은 GLES가 그린다. 투명한 의미 요소는 접근성 동작만 받으며 손가락은 아래로 보낸다.
+    private void expose(int token, int[] data) {
+        int id = data[0];
+        if (!active || epoch != token || drawn != id) return;
+        hideButton();
+        button = new View(this) {
+            @Override public CharSequence getAccessibilityClassName() { return Button.class.getName(); }
+            @Override public boolean onTouchEvent(MotionEvent event) { return false; }
+        };
+        button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        button.setContentDescription(Integer.toString(data[5]));
+        button.setOnClickListener(source -> {
+            if (button != source || !active || epoch != token || drawn != id) return;
+            worker.post(() -> publish(token, activate(host, id)));
+        });
+        FrameLayout.LayoutParams size = new FrameLayout.LayoutParams(data[3], data[4]);
+        size.leftMargin = data[1];
+        size.topMargin = data[2];
+        content.addView(button, size);
     }
 
     private void publish(int token, int[] next) {
         if (next == null) return;
         view.post(() -> {
             if (!active || token != epoch) return;
+            hideButton();
             scene = next;
             view.requestRender();
         });
@@ -75,6 +110,7 @@ public final class CounterActivity extends Activity implements GLSurfaceView.Ren
         width = w;
         height = h;
         down = drawn = 0;
+        hideButton();
         scene = null;
         int token = ++epoch;
         worker.post(() -> publish(token, surface(host, w, h)));
@@ -82,7 +118,11 @@ public final class CounterActivity extends Activity implements GLSurfaceView.Ren
 
     private final Runnable poll = new Runnable() {
         @Override public void run() {
-            worker.post(() -> check(host));
+            int token = epoch;
+            worker.post(() -> {
+                int[] data = check(host);
+                if (data != null) view.post(() -> expose(token, data));
+            });
             view.postDelayed(this, 100);
         }
     };
@@ -101,6 +141,7 @@ public final class CounterActivity extends Activity implements GLSurfaceView.Ren
         view.removeCallbacks(poll);
         view.onPause();
         down = drawn = width = height = 0;
+        hideButton();
         scene = null;
         worker.post(() -> pauseSession(host));
         super.onPause();

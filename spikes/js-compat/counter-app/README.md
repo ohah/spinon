@@ -8,7 +8,7 @@
 set -eu
 export CARGO_TARGET_DIR="$OUT/target"
 app=spikes/js-compat/counter-app
-(cd spikes/js-compat && node counter-app/web.mjs)
+node "$app/web.mjs"
 mobile_build() {
     cargo build --locked -p spinon-ffi --release --target aarch64-apple-ios-sim --target aarch64-linux-android "$@"
 }
@@ -27,3 +27,5 @@ SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST=1 "$app/build.sh" "$OUT/app" "$CARGO_
 python3 -I -S "$app/run.py" android "$ANDROID_SERIAL" "$OUT/app" "$OUT/android"
 python3 -I -S "$app/run.py" ios "$SIM_UDID" "$OUT/app" "$OUT/ios"
 ```
+
+[접근성 이름과 영역](../../../spec/internal/0100-counter-accessibility.md)도 함께 검사한다. Android 실행기는 별도 검사 패키지 `dev.spinon.counter.inspect`를 설치한 뒤 OS 활성 창을 읽고 종료 시 제거한다. `SPINON_ANDROID_ACCESSIBILITY_CLICK=1`을 설정하면 복귀 후 첫 입력을 UiAutomation의 ACTION_CLICK으로 실행한다. iOS는 idb로 접근성 트리를 조회하고 터치 입력을 사용한다.

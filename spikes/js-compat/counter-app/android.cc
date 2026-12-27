@@ -38,8 +38,20 @@ Java_dev_spinon_counter_CounterActivity_press(JNIEnv *, jclass, jlong id, jint f
   Host(id)->Press(frame);
 }
 
-extern "C" JNIEXPORT void JNICALL
-Java_dev_spinon_counter_CounterActivity_check(JNIEnv *, jclass, jlong id) { Host(id)->CheckProof(); }
+extern "C" JNIEXPORT jintArray JNICALL
+Java_dev_spinon_counter_CounterActivity_check(JNIEnv *env, jclass, jlong id) {
+  if (!Host(id)->CheckProof()) return nullptr;
+  auto f = Host(id)->frame();
+  jint data[] = {int(f.frame), int(f.x), int(f.y), int(f.w), int(f.h), int(f.value)};
+  jintArray out = env->NewIntArray(6);
+  if (out) env->SetIntArrayRegion(out, 0, 6, data);
+  return out;
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_dev_spinon_counter_CounterActivity_activate(JNIEnv *env, jclass, jlong id, jint frame) {
+  return Host(id)->Activate(frame) ? Draw(env, Host(id)) : nullptr;
+}
 
 extern "C" JNIEXPORT void JNICALL
 Java_dev_spinon_counter_CounterActivity_pauseSession(JNIEnv *, jclass, jlong id) { Host(id)->Pause(); }

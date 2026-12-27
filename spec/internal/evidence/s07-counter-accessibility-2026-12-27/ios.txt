@@ -1,0 +1,159 @@
+79938 surface 0
+79938 frame 1 1 1 1 1 0 0 1206 2622
+pixels initial 1 1 0 controls=3
+accessibility pending hidden
+79938 press 2 1
+79938 tap 2 1 603.00 1311.00
+79938 confirm 2 1 2
+79938 press 2 1
+79938 tap 2 1 603.00 1311.00
+79938 press 2 1
+79938 confirm 0 1 1
+79938 tap 2 1 603.00 1311.00
+accessibility zero button 0 147 1071 912 480
+79938 confirm 2 1 1
+79938 press 0 1
+79938 tap 1 1 87.00 1311.00
+pixels outside 1 1 0 controls=3
+79938 press 0 1
+79938 tap 0 1 603.00 1311.00
+79938 frame 1 2 2 2 1 2 1 1206 2622
+pixels first 1 2 1 controls=3
+accessibility before-one hidden
+79938 confirm 2 1 1
+79938 press 2 2
+79938 tap 2 2 603.00 1311.00
+79938 confirm 0 1 2
+accessibility one button 1 147 1071 912 480
+79938 press 0 2
+79938 tap 0 2 603.00 1311.00
+79938 frame 1 3 3 3 1 3 2 1206 2622
+pixels second 1 3 2 controls=3
+79938 confirm 0 1 3
+accessibility two button 2 147 1071 912 480
+79938 pause
+79938 surface 0
+79938 frame 2 4 3 3 1 0 2 1206 2622
+pixels resume 2 4 2 controls=3
+accessibility before-resume hidden
+79938 confirm 2 1 4
+79938 press 2 4
+79938 tap 2 4 603.00 1311.00
+79938 confirm 0 2 4
+accessibility resumed button 2 147 1071 912 480
+79938 press 0 4
+79938 tap 0 4 603.00 1311.00
+79938 frame 2 5 4 4 1 4 3 1206 2622
+pixels third 2 5 3 controls=3
+79938 confirm 0 2 5
+accessibility three button 3 147 1071 912 480
+79938 press 0 5
+79938 tap 1 5 87.00 1311.00
+pixels finish 2 5 3 controls=3
+ios ok
+81048 surface 0
+81048 frame 1 1 1 1 1 0 0 1206 2622
+pixels initial 1 1 0 controls=3
+accessibility pending hidden
+81048 press 2 1
+81048 tap 2 1 603.00 1311.00
+81048 confirm 2 1 2
+81048 press 2 1
+81048 tap 2 1 603.00 1311.00
+81048 press 2 1
+81048 confirm 0 1 1
+81048 tap 2 1 603.00 1311.00
+accessibility zero button 0 147 1071 912 480
+81048 confirm 2 1 1
+81048 press 0 1
+81048 tap 1 1 87.00 1311.00
+pixels outside 1 1 0 controls=3
+81048 press 0 1
+81048 tap 0 1 603.00 1311.00
+81048 frame 1 2 2 2 1 2 1 1206 2622
+pixels first 1 2 1 controls=3
+accessibility before-one hidden
+81048 confirm 2 1 1
+81048 press 2 2
+81048 tap 2 2 603.00 1311.00
+81048 confirm 0 1 2
+accessibility one button 1 147 1071 912 480
+81048 press 0 2
+81048 tap 0 2 603.00 1311.00
+81048 frame 1 3 3 3 1 3 2 1206 2622
+pixels second 1 3 2 controls=3
+81048 confirm 0 1 3
+accessibility two button 2 147 1071 912 480
+81048 pause
+81048 surface 0
+81048 frame 2 4 3 3 1 0 2 1206 2622
+pixels resume 2 4 2 controls=3
+accessibility before-resume hidden
+81048 confirm 2 1 4
+81048 press 2 4
+81048 tap 2 4 603.00 1311.00
+81048 confirm 0 2 4
+accessibility resumed button 2 147 1071 912 480
+81048 press 0 4
+81048 tap 0 4 603.00 1311.00
+81048 frame 2 5 4 4 1 4 3 1206 2622
+pixels third 2 5 3 controls=3
+81048 confirm 0 2 5
+accessibility three button 3 147 1071 912 480
+81048 press 0 5
+81048 tap 1 5 87.00 1311.00
+pixels finish 2 5 3 controls=3
+ios ok
+82127 surface 0
+82127 frame 1 1 1 1 1 0 0 1206 2622
+pixels initial 1 1 0 controls=3
+accessibility pending hidden
+82127 press 2 1
+82127 tap 2 1 603.00 1311.00
+82127 confirm 2 1 2
+82127 press 2 1
+82127 tap 2 1 603.00 1311.00
+82127 press 2 1
+82127 confirm 0 1 1
+82127 tap 2 1 603.00 1311.00
+accessibility zero button 0 147 1071 912 480
+82127 confirm 2 1 1
+82127 press 0 1
+82127 tap 1 1 87.00 1311.00
+pixels outside 1 1 0 controls=3
+82127 press 0 1
+82127 tap 0 1 603.00 1311.00
+82127 frame 1 2 2 2 1 2 1 1206 2622
+pixels first 1 2 1 controls=3
+accessibility before-one hidden
+82127 confirm 2 1 1
+82127 press 2 2
+82127 tap 2 2 603.00 1311.00
+82127 confirm 0 1 2
+accessibility one button 1 147 1071 912 480
+82127 press 0 2
+82127 tap 0 2 603.00 1311.00
+82127 frame 1 3 3 3 1 3 2 1206 2622
+pixels second 1 3 2 controls=3
+82127 confirm 0 1 3
+accessibility two button 2 147 1071 912 480
+82127 pause
+82127 surface 0
+82127 frame 2 4 3 3 1 0 2 1206 2622
+pixels resume 2 4 2 controls=3
+accessibility before-resume hidden
+82127 confirm 2 1 4
+82127 press 2 4
+82127 tap 2 4 603.00 1311.00
+82127 confirm 0 2 4
+accessibility resumed button 2 147 1071 912 480
+82127 press 0 4
+82127 tap 0 4 603.00 1311.00
+82127 frame 2 5 4 4 1 4 3 1206 2622
+pixels third 2 5 3 controls=3
+82127 confirm 0 2 5
+accessibility three button 3 147 1071 912 480
+82127 press 0 5
+82127 tap 1 5 87.00 1311.00
+pixels finish 2 5 3 controls=3
+ios ok

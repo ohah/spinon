@@ -4,6 +4,14 @@
 #include "host.h"
 #include "scene.h"
 
+@interface CounterElement : UIAccessibilityElement
+@property(copy, nonatomic) BOOL (^activateButton)(void);
+@end
+
+@implementation CounterElement
+- (BOOL)accessibilityActivate { return self.activateButton(); }
+@end
+
 @interface CounterView : UIView
 - (void)activate;
 - (void)pause;
@@ -25,6 +33,8 @@
 - (instancetype)initWithFrame:(CGRect)frame {
   self = [super initWithFrame:frame];
   if (!self) return nil;
+  self.isAccessibilityElement = NO;
+  self.accessibilityElements = @[];
   self.contentScaleFactor = UIScreen.mainScreen.scale;
   CAMetalLayer *layer = (CAMetalLayer *)self.layer;
   layer.device = MTLCreateSystemDefaultDevice();
@@ -85,6 +95,7 @@
     [encoder endEncoding];
     [commands presentDrawable:drawable];
     [commands commit];
+    self.accessibilityElements = @[];
     self->_drawn = frame.frame;
   });
 }
@@ -98,6 +109,7 @@
   if (CGSizeEqualToSize(_requested, size) || CGSizeEqualToSize(size, CGSizeZero)) return;
   _requested = size;
   layer.drawableSize = size;
+  self.accessibilityElements = @[];
   _down = _drawn = 0;
   uint64_t epoch = ++_epoch;
   dispatch_async(_worker, ^{
@@ -106,11 +118,38 @@
   });
 }
 
+- (void)expose:(SpinonS05Frame)frame epoch:(uint64_t)epoch {
+  if (!_active || _epoch != epoch || _drawn != frame.frame) return;
+  CounterElement *button = [[CounterElement alloc] initWithAccessibilityContainer:self];
+  button.accessibilityLabel = [NSString stringWithFormat:@"%u", frame.value];
+  button.accessibilityTraits = UIAccessibilityTraitButton;
+  CGFloat scale = self.contentScaleFactor;
+  button.accessibilityFrameInContainerSpace =
+      CGRectMake(frame.x / scale, frame.y / scale, frame.w / scale, frame.h / scale);
+  __weak CounterView *weakView = self;
+  button.activateButton = ^BOOL {
+    CounterView *view = weakView;
+    if (!view || !view->_active || view->_epoch != epoch || view->_drawn != frame.frame) return NO;
+    dispatch_async(view->_worker, ^{
+      if (view->_host->Activate(frame.frame)) [view submit:view->_host->frame() epoch:epoch];
+    });
+    return YES;
+  };
+  self.accessibilityElements = @[button];
+  UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, button);
+}
+
 - (void)activate {
   _active = YES;
   [self setNeedsLayout];
   _timer = [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer *timer) {
-    dispatch_async(self->_worker, ^{ self->_host->CheckProof(); });
+    uint64_t epoch = self->_epoch;
+    dispatch_async(self->_worker, ^{
+      if (self->_host->CheckProof()) {
+        auto frame = self->_host->frame();
+        dispatch_async(dispatch_get_main_queue(), ^{ [self expose:frame epoch:epoch]; });
+      }
+    });
   }];
 }
 
@@ -120,6 +159,7 @@
   _active = NO;
   _requested = CGSizeZero;
   ++_epoch;
+  self.accessibilityElements = @[];
   _down = _drawn = 0;
   dispatch_async(_worker, ^{ self->_host->Pause(); });
 }

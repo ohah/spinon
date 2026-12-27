@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.spinon.counter.inspect">
+  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="36"/>
+  <application android:allowBackup="false" android:debuggable="true" android:label="스피논 접근성 검사"/>
+  <instrumentation android:name=".Inspector" android:targetPackage="dev.spinon.counter.inspect"/>
+</manifest>

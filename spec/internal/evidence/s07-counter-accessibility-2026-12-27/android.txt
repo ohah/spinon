@@ -1,0 +1,163 @@
+7832 surface 0
+7832 frame 1 1 1 1 1 0 0 1080 2400
+pixels initial 1 1 0 controls=3
+accessibility pending hidden
+7832 press 2 1
+7832 tap 2 1 540.00 1200.00
+7832 confirm 2 1 2
+7832 press 2 1
+7832 tap 2 1 540.00 1200.00
+7832 press 2 1
+7832 confirm 0 1 1
+7832 tap 2 1 540.00 1200.00
+accessibility zero button 0 160 1000 760 400
+7832 confirm 2 1 1
+7832 press 0 1
+7832 tap 1 1 77.00 1200.00
+pixels outside 1 1 0 controls=3
+7832 press 0 1
+7832 tap 0 1 540.00 1200.00
+7832 frame 1 2 2 2 1 2 1 1080 2400
+pixels first 1 2 1 controls=3
+accessibility before-one hidden
+7832 confirm 2 1 1
+7832 press 2 2
+7832 tap 2 2 540.00 1200.00
+7832 confirm 0 1 2
+accessibility one button 1 160 1000 760 400
+7832 press 0 2
+7832 tap 0 2 540.00 1200.00
+7832 frame 1 3 3 3 1 3 2 1080 2400
+pixels second 1 3 2 controls=3
+7832 confirm 0 1 3
+accessibility two button 2 160 1000 760 400
+7832 pause
+7832 surface 0
+7832 frame 2 4 3 3 1 0 2 1080 2400
+pixels resume 2 4 2 controls=3
+accessibility before-resume hidden
+7832 confirm 2 1 4
+7832 press 2 4
+7832 tap 2 4 540.00 1200.00
+7832 confirm 0 2 4
+accessibility resumed button 2 160 1000 760 400
+7832 press 0 4
+7832 tap 0 4 540.00 1200.00
+7832 frame 2 5 4 4 1 4 3 1080 2400
+pixels third 2 5 3 controls=3
+7832 confirm 0 2 5
+accessibility three button 3 160 1000 760 400
+7832 press 0 5
+7832 tap 1 5 77.00 1200.00
+pixels finish 2 5 3 controls=3
+android ok
+8654 surface 0
+8654 frame 1 1 1 1 1 0 0 1080 2400
+pixels initial 1 1 0 controls=3
+accessibility pending hidden
+8654 press 2 1
+8654 tap 2 1 540.00 1200.00
+8654 confirm 2 1 2
+8654 press 2 1
+8654 tap 2 1 540.00 1200.00
+8654 press 2 1
+8654 confirm 0 1 1
+8654 tap 2 1 540.00 1200.00
+accessibility zero button 0 160 1000 760 400
+8654 confirm 2 1 1
+8654 press 0 1
+8654 tap 1 1 77.00 1200.00
+pixels outside 1 1 0 controls=3
+8654 press 0 1
+8654 tap 0 1 540.00 1200.00
+8654 frame 1 2 2 2 1 2 1 1080 2400
+pixels first 1 2 1 controls=3
+accessibility before-one hidden
+8654 confirm 2 1 1
+8654 press 2 2
+8654 tap 2 2 540.00 1200.00
+8654 confirm 0 1 2
+accessibility one button 1 160 1000 760 400
+8654 press 0 2
+8654 tap 0 2 540.00 1200.00
+8654 frame 1 3 3 3 1 3 2 1080 2400
+pixels second 1 3 2 controls=3
+8654 confirm 0 1 3
+accessibility two button 2 160 1000 760 400
+8654 pause
+8654 surface 0
+8654 frame 2 4 3 3 1 0 2 1080 2400
+pixels resume 2 4 2 controls=3
+accessibility before-resume hidden
+8654 confirm 2 1 4
+8654 press 2 4
+8654 tap 2 4 540.00 1200.00
+8654 confirm 0 2 4
+accessibility resumed button 2 160 1000 760 400
+accessibility activate button 2 160 1000 760 400
+8654 activate 4
+8654 press 0 4
+8654 tap 0 4 540.00 1200.00
+8654 frame 2 5 4 4 1 4 3 1080 2400
+pixels third 2 5 3 controls=3
+8654 confirm 0 2 5
+accessibility three button 3 160 1000 760 400
+8654 press 0 5
+8654 tap 1 5 77.00 1200.00
+pixels finish 2 5 3 controls=3
+android ok
+9363 surface 0
+9363 frame 1 1 1 1 1 0 0 1080 2400
+pixels initial 1 1 0 controls=3
+accessibility pending hidden
+9363 press 2 1
+9363 tap 2 1 540.00 1200.00
+9363 confirm 2 1 2
+9363 press 2 1
+9363 tap 2 1 540.00 1200.00
+9363 press 2 1
+9363 confirm 0 1 1
+9363 tap 2 1 540.00 1200.00
+accessibility zero button 0 160 1000 760 400
+9363 confirm 2 1 1
+9363 press 0 1
+9363 tap 1 1 77.00 1200.00
+pixels outside 1 1 0 controls=3
+9363 press 0 1
+9363 tap 0 1 540.00 1200.00
+9363 frame 1 2 2 2 1 2 1 1080 2400
+pixels first 1 2 1 controls=3
+accessibility before-one hidden
+9363 confirm 2 1 1
+9363 press 2 2
+9363 tap 2 2 540.00 1200.00
+9363 confirm 0 1 2
+accessibility one button 1 160 1000 760 400
+9363 press 0 2
+9363 tap 0 2 540.00 1200.00
+9363 frame 1 3 3 3 1 3 2 1080 2400
+pixels second 1 3 2 controls=3
+9363 confirm 0 1 3
+accessibility two button 2 160 1000 760 400
+9363 pause
+9363 surface 0
+9363 frame 2 4 3 3 1 0 2 1080 2400
+pixels resume 2 4 2 controls=3
+accessibility before-resume hidden
+9363 confirm 2 1 4
+9363 press 2 4
+9363 tap 2 4 540.00 1200.00
+9363 confirm 0 2 4
+accessibility resumed button 2 160 1000 760 400
+accessibility activate button 2 160 1000 760 400
+9363 activate 4
+9363 press 0 4
+9363 tap 0 4 540.00 1200.00
+9363 frame 2 5 4 4 1 4 3 1080 2400
+pixels third 2 5 3 controls=3
+9363 confirm 0 2 5
+accessibility three button 3 160 1000 760 400
+9363 press 0 5
+9363 tap 1 5 77.00 1200.00
+pixels finish 2 5 3 controls=3
+android ok

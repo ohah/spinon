@@ -1,4 +1,5 @@
 """전용 가상 기기의 OS 입력과 화면 캡처만 사용한다. 확인 파일은 입력을 만들지 않는다."""
+import json
 import os
 from pathlib import Path
 import re
@@ -89,6 +90,47 @@ def capture(surface, number, value, name):
     observed.add((surface, number))
 
 
+def accessibility(name, value, activate=False):
+    # 화면과 별도로 OS 트리를 읽는다. 표시 직후 비동기 등록만 잠시 기다린다.
+    deadline = time.monotonic() + 6
+    while True:
+        if ios:
+            raw = call(*companion, "ui", "describe-all", "--json")
+            tree = json.loads(raw)
+            assert tree and tree[0]["role"] == "AXApplication"
+            assert tree[0]["AXLabel"] == "스피논 카운터 시험"
+            buttons = [n for n in tree if n["role"] == "AXButton"]
+            if len(buttons) == 1:
+                button = buttons[0]
+                rect = [round(button["frame"][key]*scale) for key in ("x", "y", "width", "height")]
+                label = button["AXLabel"]
+                assert button["enabled"]
+            count = len(buttons)
+        else:
+            flags = ["-e", "activate", str(value)] if activate else []
+            raw = call(*adb, "shell", "am", "instrument", "-w", "-r", *flags, package+".inspect/.Inspector")
+            match = re.search(r"tree=buttons (\d+)(.*)", raw)
+            assert match and "INSTRUMENTATION_CODE: 0" in raw, raw
+            count = int(match[1])
+            if count == 1:
+                fields = match[2].split()
+                label, rect = fields[0], list(map(int, fields[1:5]))
+                assert fields[5:] == ["true", "true"] + (["action=true"] if activate else []), raw
+        (out / (name+".txt")).write_text(raw+"\n")
+        if count or value is None or time.monotonic() >= deadline or activate:
+            break
+        time.sleep(0.15)
+    if value is None:
+        assert count == 0, raw
+        print("accessibility", name, "hidden")
+        return
+    assert count == 1 and label == str(value), raw
+    u = min(width, height)//100
+    expected = [width//2 - 38*u, height//2 - 20*u, 76*u, 40*u]
+    assert all(abs(a-b) <= int(ios) for a, b in zip(rect, expected)), (raw, expected)
+    print("accessibility", name, "button", label, *rect)
+
+
 def proof(surface, number, status=0):
     if not status:
         assert (surface, number) in observed
@@ -143,7 +185,11 @@ else:
     assert not call(*adb, "shell", "pm", "list", "packages", package)
     assert "Success" in call(*adb, "install", root / "Counter.apk")
 
+installed_inspector = False
 try:
+    if not ios:
+        assert "Success" in call(*adb, "install", root / "Inspector.apk")
+        installed_inspector = True
     if ios:
         docs = Path(call(*sim, "get_app_container", device, package, "data")) / "Documents"
     seen, observed, initial = [], set(), []
@@ -152,10 +198,12 @@ try:
     expect("surface", 0)
     frame(1, 1, 0, 0)
     capture(1, 1, 0, "initial")
+    accessibility("pending", None)
     touch(1, 2)
     proof(1, 2, 2)
     touch(1, 2)
     hold_until_confirmed(1, 1)
+    accessibility("zero", 0)
     proof(1, 1, 2)
     touch(1, 1, outside=True)
     capture(1, 1, 0, "outside")
@@ -163,13 +211,16 @@ try:
     # 바깥 탭도 등록부에서 순번 하나를 쓴다.
     frame(1, 2, 2, 1)
     capture(1, 2, 1, "first")
+    accessibility("before-one", None)
     proof(1, 1, 2)
     touch(2, 2)
     proof(1, 2)
+    accessibility("one", 1)
     touch(2, 0)
     frame(1, 3, 3, 2)
     capture(1, 3, 2, "second")
     proof(1, 3)
+    accessibility("two", 2)
     if ios:
         call(*sim, "launch", device, "com.apple.Preferences")
     else:
@@ -180,13 +231,22 @@ try:
     expect("surface", 0)
     frame(2, 4, 0, 2)
     capture(2, 4, 2, "resume")
+    accessibility("before-resume", None)
     proof(1, 4, 2)
     touch(4, 2)
     proof(2, 4)
-    touch(4, 0)
+    accessibility("resumed", 2)
+    if not ios and os.environ.get("SPINON_ANDROID_ACCESSIBILITY_CLICK") == "1":
+        accessibility("activate", 2, activate=True)
+        expect("activate", 4)
+        expect("press", 0, 4)
+        assert list(map(float, expect("tap", 0, 4))) == [width//2, height//2]
+    else:
+        touch(4, 0)
     frame(2, 5, 4, 3)
     capture(2, 5, 3, "third")
     proof(2, 5)
+    accessibility("three", 3)
     touch(5, 1, outside=True)
     capture(2, 5, 3, "finish")
     assert trace() == seen
@@ -195,4 +255,8 @@ finally:
     if ios:
         call(*sim, "uninstall", device, package)
     else:
-        call(*adb, "uninstall", package)
+        try:
+            if installed_inspector:
+                call(*adb, "uninstall", package+".inspect")
+        finally:
+            call(*adb, "uninstall", package)

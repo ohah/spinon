@@ -44,6 +44,11 @@ jar="$sdk/platforms/android-36/android.jar"
 javac --release 17 -classpath "$jar" -d "$out/classes" CounterActivity.java
 "$bt/d8" --lib "$jar" --min-api 30 --output "$out" "$out"/classes/dev/spinon/counter/*.class
 "$bt/aapt" package -I "$jar" -M AndroidManifest.xml -F "$out/base.apk"
+mkdir "$out/inspector"
+javac --release 17 -classpath "$jar" -d "$out/inspector" inspector/Inspector.java
+"$bt/d8" --lib "$jar" --min-api 30 --output "$out/inspector" "$out"/inspector/dev/spinon/counter/inspect/*.class
+"$bt/aapt" package -I "$jar" -M inspector/AndroidManifest.xml -F "$out/inspector/base.apk"
+(cd "$out/inspector" && "$bt/aapt" add base.apk classes.dex && "$bt/zipalign" -f 4 base.apk aligned.apk)
 cd "$out"
 "$bt/aapt" add base.apk classes.dex lib/arm64-v8a/libcounter.so
 "$bt/zipalign" -f -p 4 base.apk aligned.apk
@@ -52,3 +57,5 @@ keytool -genkeypair -keystore test.p12 -alias temporary -keyalg RSA -keysize 204
   -storepass android -validity 1 -dname CN=SpinonCounter
 "$bt/apksigner" sign --ks test.p12 --ks-pass pass:android --out Counter.apk aligned.apk
 "$bt/apksigner" verify Counter.apk
+"$bt/apksigner" sign --ks test.p12 --ks-pass pass:android --out Inspector.apk inspector/aligned.apk
+"$bt/apksigner" verify Inspector.apk

@@ -25,7 +25,7 @@ try {
   const ua=await run('eval','navigator.userAgent');
   for (let i=1; i<=3; ++i) {
     if (i>1) await run('reload');
-    const values=[];
+    const values=[], names=[];
     for (const action of ['initial','outside','button','button','button']) {
       const snapshot=await run('snapshot','-i');
       const ref=snapshot.match(/button .*?\[ref=(e\d+)\]/);
@@ -33,9 +33,14 @@ try {
       if (action==='outside') await run('click','#outside');
       if (action==='button') await run('click','@'+ref[1]);
       values.push(await run('get','text','button'));
+      const tree=await run('snapshot','-i');
+      const buttons=[...tree.matchAll(/button "([^"]*)" \[ref=e\d+\]/g)];
+      assert.equal(buttons.length,1,tree);
+      names.push(buttons[0][1]);
     }
     assert.deepEqual(values,['0','0','1','2','3']);
-    console.log(JSON.stringify({i,ua,sha256:report.sha256,values}));
+    assert.deepEqual(names,values);
+    console.log(JSON.stringify({i,ua,sha256:report.sha256,values,names}));
   }
 } finally {
   server.close();
