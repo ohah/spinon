@@ -1,7 +1,9 @@
 //! 로컬 그래프를 검사하고 전체 검증이 끝난 바이트만 실행 계층에 넘긴다.
+mod changes;
 mod model;
 mod validate;
 
+pub use changes::{Changes, Continuity, Scope};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::io::{self, Read};
@@ -43,6 +45,7 @@ pub struct Loader {
 
 pub struct Snapshot {
     manifest: model::Manifest,
+    fingerprint: [u8; 32],
     features: HashMap<String, usize>,
     chunks: HashMap<String, usize>,
     resources: HashMap<String, usize>,
@@ -72,9 +75,9 @@ impl Loader {
             return Err(Error::Limit);
         }
         let manifest = model::parse(body).map_err(|_| Error::Format)?;
-        let mut candidate = Snapshot::validate(manifest, &self.host)?;
+        let fingerprint = Sha256::digest(body).into();
+        let mut candidate = Snapshot::validate(manifest, &self.host, fingerprint)?;
         let id = &candidate.manifest.snapshot_id;
-        let fingerprint: [u8; 32] = Sha256::digest(body).into();
         match self.known.get(id) {
             Some(previous) if *previous != fingerprint => return Err(Error::ReusedSnapshot),
             None if self.known.len() >= MAX_SNAPSHOTS => return Err(Error::Limit),

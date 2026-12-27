@@ -32,7 +32,7 @@ pub fn parse(input: &[u8]) -> serde_json::Result<Manifest> {
     serde_json::from_slice::<Record<Manifest>>(input).map(|r| r.0)
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Manifest {
     pub graph_schema_version: u64,
@@ -51,21 +51,21 @@ pub struct Manifest {
     pub objects: Vec<Content>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Target {
     pub platform: String,
     pub architecture: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Feature {
     pub id: String,
     pub entry_chunk_id: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Chunk {
     pub id: String,
@@ -77,7 +77,7 @@ pub struct Chunk {
     pub resource_ids: Vec<String>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Dependency {
     pub kind: String,
@@ -85,7 +85,7 @@ pub struct Dependency {
     pub chunk_id: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Resource {
     pub id: String,
@@ -96,14 +96,14 @@ pub struct Resource {
     pub references: Vec<Reference>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Reference {
     pub kind: String,
     pub resource_id: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Content {
     pub id: String,

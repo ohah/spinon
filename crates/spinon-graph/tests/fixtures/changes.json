@@ -1,0 +1,403 @@
+{
+  "setup": {
+    "/chunks/1/dependencies": []
+  },
+  "files": {
+    "sha256:e37bef95e5d3d9d316df7e768b3749654d282fe5c1cb57b1d67cd3b263d17b57": "import './shared.js'; export const detail = () => import('./feed-detail.js'); export const shared = () => import('./shared.js');",
+    "sha256:827313f8a85b3e1ce138dd4d01a44f2056e1ab26d26aad2ad2cc0fa9ab2a4806": "import './feed.js'; export const title = '공유';",
+    "sha256:1106fa8c018ec1ea5910b631451aa8687b69344e3439821999288c813f650fdf": "export const detail = '상세';",
+    "sha256:957bc7e9fd348e00f0d5983a13761bf8704f2bdb096ead9848918177d14feaa5": "@import \"./tokens.css\"; @font-face {src: url(\"./body.woff2\")} a {background: url(\"./cover.png\")}",
+    "sha256:c28a7e59f87816c05b43ca2e18172ec76ee40264cc8e1d4df185fab2b4bce3be": ":root {color: teal}",
+    "sha256:a446817d40e4dc37c526fb5e30859fe0dd7bb0a7d5b3c0c56f7a0626d0019307": "font-bytes",
+    "sha256:2c8648d103e3dd7ad87660da0f126a1443b6d21ac1bd3ec000c5e24e2373a90c": "image-bytes",
+    "sha256:9b2682f09221a4288ee94b961b228d03a8b216e71472917a35a9b228cbc9ff49": "import './shared.js'; export const account = '회원';",
+    "sha256:7a19e39caab24b84e03f5805910ab04ca475fe205689c11e47286e3cd44501e0": "import './shared.js'; export const detail = () => import('./feed-detail.js'); export const shared = () => import('./shared.js'); 수정",
+    "sha256:74ad3e23f19772c24217406d0627ba07aa41a52fee5169a3d70740b3132fb669": "import './feed.js'; export const title = '공유'; 수정",
+    "sha256:e3a12615e7fbfb6226439101ad83212c4b25a1326c50501aac5979c12c7487bd": "export const detail = '상세'; 수정",
+    "sha256:29c27f812cfffaeee02bdc3410cb8cd4ea5716ae85f454f91a6b40415ac5d4b4": "@import \"./tokens.css\"; @font-face {src: url(\"./body.woff2\")} a {background: url(\"./cover.png\")} 수정",
+    "sha256:bcd7862758f6a1e14dd31984b90c3ba08e1352e7b2fbb1b6c0292141b0fa9796": ":root {color: teal} 수정",
+    "sha256:cbb7023fb5e9fc94a460d7254dd617de26e2fc557d35da99a3ab7449e2f70cf1": "font-bytes 수정",
+    "sha256:d55bc92b71d28ed31d2c690d42f445629bf87a75e558ccefde549747ac52e4e1": "image-bytes 수정",
+    "sha256:9421661582e8e9a484a41c91724e4367d740501dbbbadc5306d52d589f26fc71": "import './shared.js'; export const account = '회원'; 수정"
+  },
+  "cases": [
+    {
+      "label": "동일",
+      "patch": {},
+      "affected": [],
+      "added": []
+    },
+    {
+      "label": "진단 MIME",
+      "patch": {
+        "/resources/0/mediaType": "application/javascript"
+      },
+      "affected": [],
+      "added": []
+    },
+    {
+      "label": "인벤토리 순서",
+      "patch": {
+        "/chunks": [
+          {
+            "id": "chunk:account",
+            "kind": "entry",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "resource:account-js",
+            "dependencies": [
+              {
+                "kind": "static",
+                "specifier": "./shared.js",
+                "chunkId": "chunk:shared"
+              }
+            ],
+            "resourceIds": []
+          },
+          {
+            "id": "chunk:feed-detail",
+            "kind": "dynamic",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "resource:feed-detail-js",
+            "dependencies": [],
+            "resourceIds": []
+          },
+          {
+            "id": "chunk:shared",
+            "kind": "shared",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "resource:shared-js",
+            "dependencies": [],
+            "resourceIds": []
+          },
+          {
+            "id": "chunk:feed",
+            "kind": "entry",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "resource:feed-js",
+            "dependencies": [
+              {
+                "kind": "static",
+                "specifier": "./shared.js",
+                "chunkId": "chunk:shared"
+              },
+              {
+                "kind": "dynamic",
+                "specifier": "./feed-detail.js",
+                "chunkId": "chunk:feed-detail"
+              },
+              {
+                "kind": "dynamic",
+                "specifier": "./shared.js",
+                "chunkId": "chunk:shared"
+              }
+            ],
+            "resourceIds": [
+              "resource:feed-css"
+            ]
+          }
+        ]
+      },
+      "affected": [],
+      "added": []
+    },
+    {
+      "label": "종류",
+      "patch": {
+        "/chunks/3/dependencies/0/kind": "dynamic"
+      },
+      "affected": [
+        "account"
+      ],
+      "added": []
+    },
+    {
+      "label": "지정자",
+      "patch": {
+        "/chunks/3/dependencies/0/specifier": "./else.js"
+      },
+      "affected": [
+        "account"
+      ],
+      "added": []
+    },
+    {
+      "label": "대상",
+      "patch": {
+        "/chunks/3/dependencies/0/chunkId": "chunk:feed"
+      },
+      "affected": [
+        "account"
+      ],
+      "added": []
+    },
+    {
+      "label": "의존 순서",
+      "patch": {
+        "/chunks/0/dependencies": [
+          {
+            "kind": "dynamic",
+            "specifier": "./shared.js",
+            "chunkId": "chunk:shared"
+          },
+          {
+            "kind": "dynamic",
+            "specifier": "./feed-detail.js",
+            "chunkId": "chunk:feed-detail"
+          },
+          {
+            "kind": "static",
+            "specifier": "./shared.js",
+            "chunkId": "chunk:shared"
+          }
+        ]
+      },
+      "affected": [
+        "feed"
+      ],
+      "added": []
+    },
+    {
+      "label": "자원 순서",
+      "patch": {
+        "/resources/3/references": [
+          {
+            "kind": "asset-url",
+            "resourceId": "resource:cover"
+          },
+          {
+            "kind": "asset-url",
+            "resourceId": "resource:font-body"
+          },
+          {
+            "kind": "stylesheet-import",
+            "resourceId": "resource:feed-tokens"
+          }
+        ]
+      },
+      "affected": [
+        "feed"
+      ],
+      "added": []
+    },
+    {
+      "label": "순환 추가",
+      "patch": {
+        "/chunks/1/dependencies": [
+          {
+            "kind": "static",
+            "specifier": "./feed.js",
+            "chunkId": "chunk:feed"
+          }
+        ]
+      },
+      "affected": [
+        "account",
+        "feed"
+      ],
+      "added": []
+    },
+    {
+      "label": "기능 삭제와 추가",
+      "patch": {
+        "/features/1/id": "profile"
+      },
+      "affected": [
+        "account",
+        "profile"
+      ],
+      "added": []
+    },
+    {
+      "label": "기능 추가",
+      "patch": {
+        "/features": [
+          {
+            "id": "feed",
+            "entryChunkId": "chunk:feed"
+          },
+          {
+            "id": "account",
+            "entryChunkId": "chunk:account"
+          },
+          {
+            "id": "copy",
+            "entryChunkId": "chunk:feed"
+          }
+        ]
+      },
+      "affected": [
+        "copy"
+      ],
+      "added": []
+    },
+    {
+      "label": "기존 객체 공유",
+      "patch": {
+        "/resources/6/objectId": "sha256:a446817d40e4dc37c526fb5e30859fe0dd7bb0a7d5b3c0c56f7a0626d0019307",
+        "/objects": [
+          {
+            "id": "sha256:e37bef95e5d3d9d316df7e768b3749654d282fe5c1cb57b1d67cd3b263d17b57",
+            "sizeBytes": 128
+          },
+          {
+            "id": "sha256:827313f8a85b3e1ce138dd4d01a44f2056e1ab26d26aad2ad2cc0fa9ab2a4806",
+            "sizeBytes": 50
+          },
+          {
+            "id": "sha256:1106fa8c018ec1ea5910b631451aa8687b69344e3439821999288c813f650fdf",
+            "sizeBytes": 31
+          },
+          {
+            "id": "sha256:957bc7e9fd348e00f0d5983a13761bf8704f2bdb096ead9848918177d14feaa5",
+            "sizeBytes": 96
+          },
+          {
+            "id": "sha256:c28a7e59f87816c05b43ca2e18172ec76ee40264cc8e1d4df185fab2b4bce3be",
+            "sizeBytes": 19
+          },
+          {
+            "id": "sha256:a446817d40e4dc37c526fb5e30859fe0dd7bb0a7d5b3c0c56f7a0626d0019307",
+            "sizeBytes": 10
+          },
+          {
+            "id": "sha256:9b2682f09221a4288ee94b961b228d03a8b216e71472917a35a9b228cbc9ff49",
+            "sizeBytes": 54
+          }
+        ]
+      },
+      "affected": [
+        "feed"
+      ],
+      "added": []
+    },
+    {
+      "label": "resource:feed-js",
+      "patch": {
+        "/resources/0/objectId": "sha256:7a19e39caab24b84e03f5805910ab04ca475fe205689c11e47286e3cd44501e0",
+        "/objects/0": {
+          "id": "sha256:7a19e39caab24b84e03f5805910ab04ca475fe205689c11e47286e3cd44501e0",
+          "sizeBytes": 135
+        }
+      },
+      "affected": [
+        "feed"
+      ],
+      "added": [
+        "sha256:7a19e39caab24b84e03f5805910ab04ca475fe205689c11e47286e3cd44501e0"
+      ]
+    },
+    {
+      "label": "resource:shared-js",
+      "patch": {
+        "/resources/1/objectId": "sha256:74ad3e23f19772c24217406d0627ba07aa41a52fee5169a3d70740b3132fb669",
+        "/objects/1": {
+          "id": "sha256:74ad3e23f19772c24217406d0627ba07aa41a52fee5169a3d70740b3132fb669",
+          "sizeBytes": 57
+        }
+      },
+      "affected": [
+        "account",
+        "feed"
+      ],
+      "added": [
+        "sha256:74ad3e23f19772c24217406d0627ba07aa41a52fee5169a3d70740b3132fb669"
+      ]
+    },
+    {
+      "label": "resource:feed-detail-js",
+      "patch": {
+        "/resources/2/objectId": "sha256:e3a12615e7fbfb6226439101ad83212c4b25a1326c50501aac5979c12c7487bd",
+        "/objects/2": {
+          "id": "sha256:e3a12615e7fbfb6226439101ad83212c4b25a1326c50501aac5979c12c7487bd",
+          "sizeBytes": 38
+        }
+      },
+      "affected": [
+        "feed"
+      ],
+      "added": [
+        "sha256:e3a12615e7fbfb6226439101ad83212c4b25a1326c50501aac5979c12c7487bd"
+      ]
+    },
+    {
+      "label": "resource:feed-css",
+      "patch": {
+        "/resources/3/objectId": "sha256:29c27f812cfffaeee02bdc3410cb8cd4ea5716ae85f454f91a6b40415ac5d4b4",
+        "/objects/3": {
+          "id": "sha256:29c27f812cfffaeee02bdc3410cb8cd4ea5716ae85f454f91a6b40415ac5d4b4",
+          "sizeBytes": 103
+        }
+      },
+      "affected": [
+        "feed"
+      ],
+      "added": [
+        "sha256:29c27f812cfffaeee02bdc3410cb8cd4ea5716ae85f454f91a6b40415ac5d4b4"
+      ]
+    },
+    {
+      "label": "resource:feed-tokens",
+      "patch": {
+        "/resources/4/objectId": "sha256:bcd7862758f6a1e14dd31984b90c3ba08e1352e7b2fbb1b6c0292141b0fa9796",
+        "/objects/4": {
+          "id": "sha256:bcd7862758f6a1e14dd31984b90c3ba08e1352e7b2fbb1b6c0292141b0fa9796",
+          "sizeBytes": 26
+        }
+      },
+      "affected": [
+        "feed"
+      ],
+      "added": [
+        "sha256:bcd7862758f6a1e14dd31984b90c3ba08e1352e7b2fbb1b6c0292141b0fa9796"
+      ]
+    },
+    {
+      "label": "resource:font-body",
+      "patch": {
+        "/resources/5/objectId": "sha256:cbb7023fb5e9fc94a460d7254dd617de26e2fc557d35da99a3ab7449e2f70cf1",
+        "/objects/5": {
+          "id": "sha256:cbb7023fb5e9fc94a460d7254dd617de26e2fc557d35da99a3ab7449e2f70cf1",
+          "sizeBytes": 17
+        }
+      },
+      "affected": [
+        "feed"
+      ],
+      "added": [
+        "sha256:cbb7023fb5e9fc94a460d7254dd617de26e2fc557d35da99a3ab7449e2f70cf1"
+      ]
+    },
+    {
+      "label": "resource:cover",
+      "patch": {
+        "/resources/6/objectId": "sha256:d55bc92b71d28ed31d2c690d42f445629bf87a75e558ccefde549747ac52e4e1",
+        "/objects/6": {
+          "id": "sha256:d55bc92b71d28ed31d2c690d42f445629bf87a75e558ccefde549747ac52e4e1",
+          "sizeBytes": 18
+        }
+      },
+      "affected": [
+        "feed"
+      ],
+      "added": [
+        "sha256:d55bc92b71d28ed31d2c690d42f445629bf87a75e558ccefde549747ac52e4e1"
+      ]
+    },
+    {
+      "label": "resource:account-js",
+      "patch": {
+        "/resources/7/objectId": "sha256:9421661582e8e9a484a41c91724e4367d740501dbbbadc5306d52d589f26fc71",
+        "/objects/7": {
+          "id": "sha256:9421661582e8e9a484a41c91724e4367d740501dbbbadc5306d52d589f26fc71",
+          "sizeBytes": 61
+        }
+      },
+      "affected": [
+        "account"
+      ],
+      "added": [
+        "sha256:9421661582e8e9a484a41c91724e4367d740501dbbbadc5306d52d589f26fc71"
+      ]
+    }
+  ]
+}

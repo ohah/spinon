@@ -35,7 +35,11 @@ fn local_specifier(s: &str) -> bool {
 }
 
 impl Snapshot {
-    pub(super) fn validate(manifest: Manifest, host: &Host) -> Result<Self, Error> {
+    pub(super) fn validate(
+        manifest: Manifest,
+        host: &Host,
+        fingerprint: [u8; 32],
+    ) -> Result<Self, Error> {
         if manifest.graph_schema_version != GRAPH_SCHEMA_VERSION {
             return Err(Error::Version);
         }
@@ -165,6 +169,7 @@ impl Snapshot {
         }
         Ok(Self {
             manifest,
+            fingerprint,
             features,
             chunks,
             resources,

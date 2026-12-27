@@ -22,4 +22,4 @@
 
 [JS 세션 API](js-session.md)는 프레임·시계, 로컬 요청과 응답, 메모리 본문·기본 읽기 스트림, 플랫폼 난수의 후보 계약과 실행 근거를 설명한다. 네트워크 전송과 공개 지원 버전은 미정이다.
 
-[로컬 그래프 읽기](../internal/0103-local-graph.md)는 Rust 내부 인터페이스다. [내부 React 문서 어댑터](../internal/0102-react-document.md)는 세션에서 검증 중이다. [선택형 라우터](router.md)는 앱 내부의 위치와 방문 기록을 관리한다. [JS 실행 환경 진단](host-diagnostics.md)은 앱 코드에서 확인하는 미지원 API와 진단 한계를 설명한다. [로컬 MCP](mcp.md)는 개발 세션의 읽기 전용 리소스와 도구를 정의한다. [로컬 개발 CLI](cli.md)에 프로젝트 생성과 실행, 기기·트리·로그·빌드 시간 조회, 종료 코드와 명령별 검증 범위를 기록한다.
+[로컬 그래프 읽기](../internal/0103-local-graph.md)와 [변경 영향 계산](../internal/0104-graph-changes.md)은 Rust 내부 인터페이스다. [내부 React 문서 어댑터](../internal/0102-react-document.md)는 세션에서 검증 중이다. [선택형 라우터](router.md)는 앱 내부의 위치와 방문 기록을 관리한다. [JS 실행 환경 진단](host-diagnostics.md)은 앱 코드에서 확인하는 미지원 API와 진단 한계를 설명한다. [로컬 MCP](mcp.md)는 개발 세션의 읽기 전용 리소스와 도구를 정의한다. [로컬 개발 CLI](cli.md)에 프로젝트 생성과 실행, 기기·트리·로그·빌드 시간 조회, 종료 코드와 명령별 검증 범위를 기록한다.

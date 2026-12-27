@@ -1,0 +1,15 @@
+running 2 tests
+test reverse_propagation_matches_twenty_forward_closures ... ok
+test unproven_history_never_narrows_a_release ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test exact_integer_version_and_strict_records ... ok
+test failed_replacement_keeps_verified_content ... ok
+test host_and_invalid_graph_before_read ... ok
+test shared_cycle_exact_edges_and_resources ... ok
+test unreachable_and_shared_objects ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
