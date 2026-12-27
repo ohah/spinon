@@ -537,7 +537,7 @@
     <text x="360" y="552" fill="#4f5d75" font-size="12">호환성 · 보안 · OTA · 회귀</text>
     <rect x="574" y="495" width="30" height="19" rx="2" fill="#f5f5f5" stroke="#d8d9de"/><text x="589" y="508" text-anchor="middle" fill="#4f5d75" font-family="Geist Mono, monospace" font-size="10">2</text>
   </g>
-</svg><figcaption class="roadmap-caption">R·S는 첫 앱 이전의 기초 검증으로 묶었습니다. E와 X의 독립 작업은 병렬로 진행할 수 있습니다. D로 모이는 화살표는 두 단계의 모든 항목이 첫 공식 릴리스에 필수라는 뜻이 아닙니다. 첫 공식 릴리스의 범위는 아직 미정입니다. 숫자는 바로 앞 관문의 수입니다.</figcaption></figure><div class="phase-rail" id="phase-rail"></div><div class="decision"><span><span class="cut"></span><b>첫 사용 가능 앱 후보</b>는 GPU 화면의 React UI·터치·텍스트·목록이 Android·iOS 실기기와 웹에서 동작하고 같은 시나리오로 비교된 시점입니다. Vue·Svelte, Rspack, OTA는 별도 관문이며 첫 앱의 완료 조건으로 앞당겨 주장하지 않습니다. 관문은 아키텍처·성능 판정 조건이며 독립 작업은 병렬로 진행할 수 있습니다.</span></div></section>
+</svg><figcaption class="roadmap-caption">R·S는 첫 앱 이전의 기초 검증으로 묶었습니다. E와 X의 독립 작업은 병렬로 진행할 수 있습니다. D로 모이는 화살표는 두 단계의 모든 항목이 첫 공식 릴리스에 필수라는 뜻이 아닙니다. 첫 공식 릴리스의 HTML 목표는 아홉 요소와 텍스트입니다. 세부 호환 범위는 검증 중입니다. 숫자는 바로 앞 관문의 수입니다.</figcaption></figure><div class="phase-rail" id="phase-rail"></div><div class="decision"><span><span class="cut"></span><b>첫 사용 가능 앱 후보</b>는 GPU 화면의 React UI·터치·텍스트·목록이 Android·iOS 실기기와 웹에서 동작하고 같은 시나리오로 비교된 시점입니다. Vue·Svelte, Rspack, OTA는 별도 관문이며 첫 앱의 완료 조건으로 앞당겨 주장하지 않습니다. 관문은 아키텍처·성능 판정 조건이며 독립 작업은 병렬로 진행할 수 있습니다.</span></div></section>
     <div class="toolbar" id="plan"><input class="search" id="search" type="search" placeholder="작업 검색 · 예: 레이아웃, OTA, 접근성" aria-label="작업 검색"><button class="filter" type="button" id="filter-all" aria-pressed="true">전체</button><button class="filter" type="button" id="filter-open" aria-pressed="false" disabled>미완료</button><span class="counter" id="counter" aria-live="polite"></span></div>
     <div class="plan" id="phase-list"></div>
   </main>
@@ -717,6 +717,48 @@
       return code + '::' + encodeURIComponent(markdownText(title).toLocaleLowerCase('ko'));
     }
     function taskKey(task) { return task.key || taskIdentity(task.code, task.title); }
+    function parseOfficialTasks(markdown) {
+      const officialTasks = [];
+      const statuses = new Map();
+      const parents = [];
+      let fence = '';
+      for (const line of markdown.split(/\r?\n/)) {
+        const delimiter = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+        if (fence) {
+          if (delimiter && delimiter[1].startsWith(fence) && !delimiter[2].trim()) fence = '';
+          continue;
+        }
+        if (delimiter) { fence = delimiter[1]; continue; }
+        if (/^#{1,6}\s/.test(line)) parents.length = 0;
+        const row = line.match(/^([ \t]*)-\s+\[([ xX])\](?:\s+(.*))?$/);
+        if (!row) continue;
+        const depth = row[1].replaceAll('\t', '    ').length;
+        while (parents.length && parents.at(-1).depth >= depth) parents.pop();
+        const body = (row[3] || '').replace(/^<span id="[^"]+"><\/span>\s*/, '').trim();
+        const named = body.match(/^\*\*([A-Z]\d{2}(?:\.\d+)*[A-Za-z]*)\s+([^*]+)\*\*(?:\s*[—–-]\s*(.*))?$/);
+        let task;
+        if (named) {
+          const code = named[1], title = named[2].trim();
+          task = {key:taskIdentity(code, title), code, title, description:markdownText(named[3] || ''), stableId:true};
+        } else {
+          const parent = parents.at(-1);
+          if (!parent || !body || /^\*\*[A-Z]\d{2}/.test(body)) {
+            throw new Error('상태 대장에서 작업 행을 해석하지 못했습니다. ' + body.slice(0, 60));
+          }
+          const bold = body.match(/^\*\*(?:미구현 하위 항목\s*·\s*)?([^*]+)\*\*(?:\s*[—–-]\s*(.*))?$/);
+          const title = markdownText(bold ? bold[1] : body);
+          const description = markdownText(bold?.[2] || '');
+          const code = parent.task.code + ' 하위 ' + (++parent.children);
+          task = {key:parent.task.key + '/child-' + parent.children, code, title, description, stableId:false};
+        }
+        if (!task.title || statuses.has(task.key)) throw new Error('빈 제목 또는 중복 작업을 발견했습니다. ' + task.code);
+        statuses.set(task.key, row[2].toLowerCase() === 'x' ? 'done' : 'open');
+        officialTasks.push(task);
+        parents.push({depth, task, children:0});
+      }
+      if (fence || !officialTasks.length) throw new Error('상태 대장 원문이 불완전합니다.');
+      return {statuses, officialTasks};
+    }
     function renderAdditionalTasks(tasks) {
       const groups = new Map();
       for (const task of tasks) {
@@ -772,14 +814,14 @@
       const tasks = boardTasks;
       const taskByCode = new Map(tasks.map(task => [task.code, task]));
       const done = tasks.filter(task => isOfficiallyDone(taskKey(task)));
-      const active = execution.inProgress.filter(code => taskByCode.has(code) && !isOfficiallyDone(code));
+      const active = execution.inProgress.filter(code => taskByCode.has(code) && !isOfficiallyDone(taskKey(taskByCode.get(code))));
       const activeCards = [
         ...active.map(code => ({ title:taskByCode.get(code).title, sublabel:code + ' · ACTIVE', state:'default' })),
         ...(execution.detailInProgress || []).map(task => ({ title:task.title, sublabel:task.code + ' · 진행 중', state:'default' }))
       ];
       const detailNext = execution.detailNext || [];
-      const waiting = Object.keys(execution.waiting).filter(code => taskByCode.has(code) && !isOfficiallyDone(code));
-      const next = execution.nextOrder.filter(code => taskByCode.has(code) && !isOfficiallyDone(code) && !active.includes(code) && !waiting.includes(code));
+      const waiting = Object.keys(execution.waiting).filter(code => taskByCode.has(code) && !isOfficiallyDone(taskKey(taskByCode.get(code))));
+      const next = execution.nextOrder.filter(code => taskByCode.has(code) && !isOfficiallyDone(taskKey(taskByCode.get(code))) && !active.includes(code) && !waiting.includes(code));
       const inProgressCodes = new Set([...active, ...(execution.detailInProgress || []).map(task => task.code)]);
       const queue = tasks.filter(task => !isOfficiallyDone(taskKey(task)) && !inProgressCodes.has(task.code) && !waiting.includes(task.code));
       const columns = [
@@ -858,42 +900,7 @@
         if (typeof payload.content !== 'string') throw new Error('GitHub API에서 상태 문서를 읽지 못했습니다.');
         const binary = atob(payload.content.replace(/\s/g, ''));
         const markdown = new TextDecoder('utf-8').decode(Uint8Array.from(binary, character => character.charCodeAt(0)));
-        const statuses = new Map();
-        const officialTasks = [];
-        const taskPattern = /^[ \t]*-[ \t]+\[([ xX])\][ \t]+\*\*([A-Z][0-9]{2}(?:\.[0-9]+)*(?:[A-Za-z]+)?)[ \t]+([^*]+)\*\*(?:[ \t]*[—–-][ \t]*(.*))?[ \t]*$/gm;
-        for (const match of markdown.matchAll(taskPattern)) {
-          const task = { key:taskIdentity(match[2], match[3].trim()), code:match[2], title:match[3].trim(), description:markdownText(match[4] || ''), stableId:true };
-          if (statuses.has(task.key)) throw new Error('공식 상태 대장에 중복 task identity가 있습니다: ' + task.code + ' ' + task.title);
-          statuses.set(task.key, match[1].toLowerCase() === 'x' ? 'done' : 'open');
-          officialTasks.push(task);
-        }
-        let parentCode = null;
-        const childCounts = new Map();
-        const childPattern = /^[ \t]{2,}-[ \t]+\[([ xX])\][ \t]+\*\*미구현 하위 항목[ \t]*·[ \t]*([^*]+)\*\*[ \t]*[—–-][ \t]*(.*)$/;
-        for (const line of markdown.split(/\r?\n/)) {
-          const parent = line.match(/^- \[[ xX]\] \*\*([A-Z][0-9]{2}(?:\.[0-9]+)*)[ \t]+/);
-          if (parent) { parentCode = parent[1]; continue; }
-          if (/^##? /.test(line)) { parentCode = null; continue; }
-          const child = line.match(childPattern);
-          if (child && parentCode) {
-            const number = (childCounts.get(parentCode) || 0) + 1;
-            childCounts.set(parentCode, number);
-            const key = parentCode + '-child-' + number;
-            const task = { key, code:parentCode + ' 하위 ' + number, title:child[2].trim(), description:markdownText(child[3]), stableId:false };
-            statuses.set(key, child[1].toLowerCase() === 'x' ? 'done' : 'open');
-            officialTasks.push(task);
-          }
-        }
-        const stableTaskMarkers = markdown.split(/\r?\n/).filter(line => /^[ \t]*-[ \t]+\[[ xX]\][ \t]+\*\*[A-Z][0-9]{2}/.test(line));
-        const parsedStableTaskCount = officialTasks.filter(task => task.stableId).length;
-        if (stableTaskMarkers.length !== parsedStableTaskCount) {
-          throw new Error('공식 상태 대장의 ID 작업 행 일부를 해석하지 못했습니다.');
-        }
-        const unnumberedChildMarkers = markdown.split(/\r?\n/).filter(line => /^[ \t]*-[ \t]+\[[ xX]\][ \t]+\*\*미구현 하위 항목/.test(line));
-        const parsedUnnumberedChildCount = officialTasks.filter(task => !task.stableId).length;
-        if (unnumberedChildMarkers.length !== parsedUnnumberedChildCount) {
-          throw new Error('공식 상태 대장의 미구현 하위 체크 행 일부를 해석하지 못했습니다.');
-        }
+        const {statuses, officialTasks} = parseOfficialTasks(markdown);
         const baseTaskKeys = new Set(baseTasks.map(taskKey));
         if (baseTaskKeys.size !== baseTasks.length) {
           throw new Error('로드맵 목록에 중복된 상위 작업 identity가 있습니다.');
