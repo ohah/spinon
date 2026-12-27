@@ -55,10 +55,12 @@ void Wait(const Session &session, const std::string &condition) {
 #include "renderer-checks.inc"
 #include "diagnostics-checks.inc"
 #include "timer-lifecycle-checks.inc"
+#include "scheduler-checks.inc"
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 5) return 2;
+  if (argc != 6) return 2;
+  CheckScheduler(Read(argv[5]));
   CheckTimerLifecycle();
   CheckDiagnostics(Read(argv[4]));
   auto session = Open();

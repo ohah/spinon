@@ -2,6 +2,35 @@
 namespace {
 constexpr size_t kMaxTimers = 1024;
 
+void PerformanceNow(const v8::FunctionCallbackInfo<v8::Value> &args) {
+  auto *isolate = args.GetIsolate();
+  if (!args.This()->StrictEquals(args.Data())) {
+    isolate->ThrowException(v8::Exception::TypeError(
+        v8::String::NewFromUtf8Literal(isolate, "performance.now 수신 객체가 다릅니다")));
+    return;
+  }
+  const auto *runtime = static_cast<SpinonV8Runtime *>(isolate->GetData(0));
+  const auto elapsed = TimerClock::now() - runtime->time_origin;
+  const auto micros = std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count();
+  // 작업 기한과 같은 단조 시계를 쓰되 세션 원점부터 0.1ms 단위로만 노출한다.
+  args.GetReturnValue().Set(static_cast<double>(micros / 100) / 10.0);
+}
+
+bool InstallPerformanceClock(SpinonV8Runtime *runtime, v8::Local<v8::Context> context) {
+  auto *isolate = runtime->isolate;
+  runtime->time_origin = TimerClock::now();
+  auto target = v8::Object::New(isolate);
+  auto name = v8::String::NewFromUtf8Literal(isolate, "now");
+  v8::Local<v8::Function> now;
+  if (!v8::Function::New(context, PerformanceNow, target, 0, v8::ConstructorBehavior::kThrow)
+           .ToLocal(&now)) return false;
+  now->SetName(name);
+  return target->DefineOwnProperty(context, name, now, v8::None).FromMaybe(false) &&
+         context->Global()->DefineOwnProperty(
+             context, v8::String::NewFromUtf8Literal(isolate, "performance"), target,
+             v8::DontEnum).FromMaybe(false);
+}
+
 void RegisterTimer(const v8::FunctionCallbackInfo<v8::Value> &args) {
   auto *isolate = args.GetIsolate();
   auto *runtime = static_cast<SpinonV8Runtime *>(isolate->GetData(0));
@@ -100,6 +129,7 @@ extern "C" int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime) {
                            install("clearTimeout", ClearTimer, false) &&
                            install("clearInterval", ClearTimer, false) &&
                            install("queueMicrotask", QueueMicrotask, false) &&
+                           InstallPerformanceClock(runtime, context) &&
                            InstallTaskDiagnostics(isolate, context);
   return runtime->tasks_enabled ? 0 : -1;
 }

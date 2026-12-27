@@ -48,6 +48,7 @@ struct SpinonV8Runtime {
   std::map<int32_t, SpinonTimer> timers;
   int32_t last_timer_id = 0;
   bool tasks_enabled = false;
+  TimerClock::time_point time_origin;
   bool renderer_claimed = false;
   v8::Isolate *isolate = nullptr;
   v8::ArrayBuffer::Allocator *allocator = nullptr;

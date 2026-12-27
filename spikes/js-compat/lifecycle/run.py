@@ -88,7 +88,7 @@ try:
         time.sleep(0.5)
         if foreground() != pid:
             raise RuntimeError("프로세스가 바뀌었습니다")
-        expect(("foreground" if ios else "onResume") + " resumed-" + str(count))
+        expect(("foreground" if ios else "onResume") + " resumed-" + str(count) + " scheduler-ok")
     time.sleep(0.25)
     if read() != expected:
         raise RuntimeError("추가 콜백이 있습니다")

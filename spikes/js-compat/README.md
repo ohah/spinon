@@ -68,3 +68,5 @@ python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
 ```
 
 실행기는 dev.spinon.j02 시험 앱을 설치해 세 번 전환하고 제거한다. iOS는 설정 앱, Android는 홈 화면으로 이동한다. [동작 근거와 보류를 제거한 대조군](../../spec/internal/evidence/j02-timer-lifecycle-2026-12-27/README.md)을 참고한다.
+
+위 시험 앱은 [스케줄러 입력](scheduler-live.js)을 포함한다. 같은 디렉터리에서 run-session.mjs와 앱용 번들을 빌드해야 Vite의 소스 경로 주석까지 일치한다. build.sh가 이 위치를 지정한다. 콘솔 첫 줄의 scheduler.sha256을 web·ios·android 세션의 첫 줄과 비교한다. [시계와 작업 순서 검증](../../spec/internal/evidence/j03-scheduler-clock-2026-12-27/README.md)에 정상 앱과 비교에서 제외한 빌드를 구분해 두었다.

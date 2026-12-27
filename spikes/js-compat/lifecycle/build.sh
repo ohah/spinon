@@ -10,7 +10,9 @@ test "$(git -C "$v8" rev-parse HEAD)" = "$(cat "$root/tools/v8/v8-revision.txt")
 mkdir "$out"
 app="$out/Timer.app"
 mkdir -p "$app" "$out/classes" "$out/lib/arm64-v8a"
-common=(-std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
+# 경로 주석까지 세션 실행기와 동일하게 만들기 위해 같은 곳에서 빌드한다.
+(cd .. && node lifecycle/scheduler-bundle.mjs "$out/scheduler.inc")
+common=(-I"$out" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
   -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
 cp Info.plist "$app"
 xcrun --sdk iphonesimulator clang++ -target arm64-apple-ios18.0-simulator \

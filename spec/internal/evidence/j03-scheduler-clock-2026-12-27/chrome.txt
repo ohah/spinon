@@ -1,0 +1,72 @@
+run=1
+scheduler.sha256=a622a3cc99b0b1ffd75a8676eac405962edc6d2086a50f52f537a9cda2645557
+{"movedBack":false,"trace":["input","normal","yield","micro","continued","delayed"]}
+{"calls":["debug","log","info","warn","error"],"converted":0,"rejections":["unhandled-a","unhandled-b"]}
+{
+  "events": [
+    "sync",
+    "after",
+    "promise",
+    "microtask",
+    "chained",
+    [
+      true,
+      "arg",
+      7
+    ],
+    "nested",
+    "next",
+    1,
+    2,
+    "end"
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}
+run=2
+scheduler.sha256=a622a3cc99b0b1ffd75a8676eac405962edc6d2086a50f52f537a9cda2645557
+{"movedBack":false,"trace":["input","normal","yield","micro","continued","delayed"]}
+{"calls":["debug","log","info","warn","error"],"converted":0,"rejections":["unhandled-a","unhandled-b"]}
+{
+  "events": [
+    "sync",
+    "after",
+    "promise",
+    "microtask",
+    "chained",
+    [
+      true,
+      "arg",
+      7
+    ],
+    "nested",
+    "next",
+    1,
+    2,
+    "end"
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}
+run=3
+scheduler.sha256=a622a3cc99b0b1ffd75a8676eac405962edc6d2086a50f52f537a9cda2645557
+{"movedBack":false,"trace":["input","normal","yield","micro","continued","delayed"]}
+{"calls":["debug","log","info","warn","error"],"converted":0,"rejections":["unhandled-a","unhandled-b"]}
+{
+  "events": [
+    "sync",
+    "after",
+    "promise",
+    "microtask",
+    "chained",
+    [
+      true,
+      "arg",
+      7
+    ],
+    "nested",
+    "next",
+    1,
+    2,
+    "end"
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}

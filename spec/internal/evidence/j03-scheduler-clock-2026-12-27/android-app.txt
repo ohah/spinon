@@ -1,0 +1,7 @@
+6392 onResume ready
+6392 onPause held
+6392 onResume resumed-1 scheduler-ok
+6392 onPause held
+6392 onResume resumed-2 scheduler-ok
+6392 onPause held
+6392 onResume resumed-3 scheduler-ok
