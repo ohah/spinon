@@ -268,6 +268,30 @@ fn c114_anonymous_text_and_two_or_three_images_share_one_revision_and_track_pass
             .iter()
             .find(|pass| pass.axis == LayoutGridTrackSizingAxis::Columns)
             .unwrap();
+        // 세 열에 걸친 그림을 반영하기 전 단계에서 이미 한도가 정해진다.
+        let pair = columns
+            .stages
+            .iter()
+            .find(|stage| {
+                matches!(
+                    stage.stage,
+                    LayoutGridTrackSizingStageKind::IntrinsicItemBatch { span: 2, .. }
+                )
+            })
+            .unwrap();
+        let first_three = pair
+            .tracks
+            .iter()
+            .filter(|track| !track.is_gutter)
+            .take(3)
+            .map(|track| (track.base_size, track.growth_limit))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            first_three,
+            [(12., Some(12.)), (28., Some(28.)), (20., Some(20.))],
+            "{}",
+            scene.id
+        );
         let final_columns = columns
             .stages
             .last()

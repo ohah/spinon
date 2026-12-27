@@ -1689,7 +1689,20 @@ mod tests {
     #[test]
     fn anonymous_text_fixture_cases_are_unique() {
         let scene_ids = SCENE_IDS.iter().copied().collect::<BTreeSet<_>>();
-        assert_eq!(SCENE_IDS.len(), 133);
+        assert_eq!(SCENE_IDS.len(), 143);
+        let kana = |id: &&str| id.starts_with("text-transform-full-size-kana-");
+        let listed = scene_ids
+            .iter()
+            .copied()
+            .filter(kana)
+            .collect::<BTreeSet<_>>();
+        let defined = TEXT_TRANSFORM_SCENES
+            .iter()
+            .map(|scene| scene.id)
+            .filter(kana)
+            .collect::<BTreeSet<_>>();
+        assert_eq!(defined.len(), 10);
+        assert_eq!(listed, defined);
         assert_eq!(scene_ids.len(), SCENE_IDS.len());
     }
 

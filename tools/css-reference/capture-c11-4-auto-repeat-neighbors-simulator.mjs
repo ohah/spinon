@@ -1964,9 +1964,9 @@ scenes.push(
     rootFrame: 'width=220,height=180', itemFrame: null,
     nodeFrames: 'node_frames_css_px=[0:node=1,x=0,y=0,width=220,height=180;'
       + '1:node=3,x=0,y=0,width=24,height=16;'
-      + '2:node=4,x=18,y=60,width=48,height=32;'
+      + '2:node=4,x=16,y=60,width=48,height=32;'
       + '3:node=5,x=0,y=120,width=72,height=48]',
-    tracks: [18, 34, 20, 0], collapsed: [false, false, false, false],
+    tracks: [16, 32, 24, 0], collapsed: [false, false, false, false],
     intrinsicSpans: [1, 2, 3], itemSpans: [1, 2, 2, 3],
     imageMinContentWidths: [null, 24, 48, 72],
     mixedIntrinsicContributions: true, anonymousTextMultiImageContributions: true,
@@ -1981,13 +1981,13 @@ scenes.push(
       { grid: 1, node: 2, sourceOrder: 0,
         source: { kind: 'text', fontRegistryRevision: 1, minContent: 20, minContentHeight: 10, maxContent: 20, maxContentHeight: 10 },
         textSources: [{ node: 2, text: 'XX' }],
-        frame: { node: 2, x: 52, y: 0, width: 20, height: 10 } },
+        frame: { node: 2, x: 48, y: 0, width: 24, height: 10 } },
       { grid: 1, node: 3, sourceOrder: 1,
         source: { kind: 'replaced', aspectRatio: null, width: 24, height: 16 }, textSources: [],
         frame: { node: 3, x: 0, y: 0, width: 24, height: 16 } },
       { grid: 1, node: 4, sourceOrder: 2,
         source: { kind: 'replaced', aspectRatio: null, width: 24, height: 16 }, textSources: [],
-        frame: { node: 4, x: 18, y: 60, width: 48, height: 32 } },
+        frame: { node: 4, x: 16, y: 60, width: 48, height: 32 } },
       { grid: 1, node: 5, sourceOrder: 3,
         source: { kind: 'replaced', aspectRatio: null, width: 24, height: 16 }, textSources: [],
         frame: { node: 5, x: 0, y: 120, width: 72, height: 48 } },
@@ -1998,9 +1998,9 @@ scenes.push(
     rootFrame: 'width=220,height=180', itemFrame: null,
     nodeFrames: 'node_frames_css_px=[0:node=1,x=0,y=0,width=220,height=180;'
       + '1:node=2,x=0,y=120,width=72,height=48;'
-      + '2:node=3,x=18,y=60,width=48,height=32;'
+      + '2:node=3,x=16,y=60,width=48,height=32;'
       + '3:node=5,x=0,y=0,width=24,height=16]',
-    tracks: [18, 34, 20, 0], collapsed: [false, false, false, false],
+    tracks: [16, 32, 24, 0], collapsed: [false, false, false, false],
     intrinsicSpans: [1, 2, 3], itemSpans: [3, 2, 1, 2],
     imageMinContentWidths: [72, 48, null, 24],
     mixedIntrinsicContributions: true, anonymousTextMultiImageContributions: true,
@@ -2017,11 +2017,11 @@ scenes.push(
         frame: { node: 2, x: 0, y: 120, width: 72, height: 48 } },
       { grid: 1, node: 3, sourceOrder: 1,
         source: { kind: 'replaced', aspectRatio: null, width: 24, height: 16 }, textSources: [],
-        frame: { node: 3, x: 18, y: 60, width: 48, height: 32 } },
+        frame: { node: 3, x: 16, y: 60, width: 48, height: 32 } },
       { grid: 1, node: 4, sourceOrder: 2,
         source: { kind: 'text', fontRegistryRevision: 1, minContent: 20, minContentHeight: 10, maxContent: 20, maxContentHeight: 10 },
         textSources: [{ node: 4, text: 'XX' }],
-        frame: { node: 4, x: 52, y: 0, width: 20, height: 10 } },
+        frame: { node: 4, x: 48, y: 0, width: 24, height: 10 } },
       { grid: 1, node: 5, sourceOrder: 3,
         source: { kind: 'replaced', aspectRatio: null, width: 24, height: 16 }, textSources: [],
         frame: { node: 5, x: 0, y: 0, width: 24, height: 16 } },
@@ -6623,10 +6623,10 @@ if (requestedRunKind === 'zero-fixed-maximum'
 }
 
 function anonymousGridBorderOverflowScenes() {
-  const text = (node, x) => ({
+  const text = (node, x, width = 20) => ({
     node,
     kind: 'text',
-    frame: { node, x, y: 2, width: 20, height: 10 },
+    frame: { node, x, y: 2, width, height: 10 },
     source: {
       kind: 'text', fontRegistryRevision: 1,
       minContent: 20, minContentHeight: 10, maxContent: 20, maxContentHeight: 10,
@@ -6709,18 +6709,18 @@ function anonymousGridBorderOverflowScenes() {
       image(2, 14, 62, 48, 32), text(3, 42), image(4, 2, 2, 24, 16), text(5, 62),
     ]),
     makeScene('two-anonymous-runs-three-images-forward', [
-      text(2, 54), image(3, 2, 2, 24, 16), text(4, 74),
-      image(5, 20, 62, 48, 32), image(6, 2, 122, 72, 48, 3),
+      text(2, 50, 24), image(3, 2, 2, 24, 16), text(4, 74),
+      image(5, 18, 62, 48, 32), image(6, 2, 122, 72, 48, 3),
     ], {
-      tracks: [18, 34, 20, 20],
+      tracks: [16, 32, 24, 20],
       intrinsicSpans: [1, 2, 3],
       overflowSample: { id: 'image-c-overflow-green-png-texel', xCssPx: 62, yCssPx: 128 },
     }),
     makeScene('three-images-two-anonymous-runs-reversed', [
-      image(2, 2, 122, 72, 48, 3), text(3, 54), image(4, 20, 62, 48, 32),
+      image(2, 2, 122, 72, 48, 3), text(3, 50, 24), image(4, 18, 62, 48, 32),
       text(5, 74), image(6, 2, 2, 24, 16),
     ], {
-      tracks: [18, 34, 20, 20],
+      tracks: [16, 32, 24, 20],
       intrinsicSpans: [1, 2, 3],
       overflowSample: { id: 'image-c-overflow-green-png-texel', xCssPx: 62, yCssPx: 128 },
     }),

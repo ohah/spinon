@@ -255,10 +255,12 @@ fn direct_text_ratio_two_track_span_matches_independent_precomparison() {
                 )
             })
             .expect("two-track contribution batch");
+        // CSS Grid §11.5.1의 마지막 단계는 증가량이 0이어도 무한 한도를
+        // 기본 크기로 갱신한다. 이전 기록의 무한 한도는 초기 단계에만 남는다.
         assert_stage_tracks(
             span_batch,
             &distribution["after_span_batch_base_sizes"],
-            &distribution["after_span_batch_growth_limits"],
+            &distribution["after_span_batch_base_sizes"],
             id,
         );
         let intrinsic_complete = columns
