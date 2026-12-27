@@ -1,0 +1,208 @@
+{
+  "before": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Studio",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531 · 1",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Add",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "23360 document submitted"
+    ]
+  },
+  "label": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Studio",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531 / 1",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Add",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "23360 document submitted",
+      "23360 refresh 1 submitted"
+    ]
+  },
+  "counter": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Studio",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531 / 1",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Step",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "23360 document submitted",
+      "23360 refresh 1 submitted",
+      "23360 refresh 2 submitted"
+    ]
+  },
+  "clicked": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Studio",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531 / 4",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Step",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "23360 document submitted",
+      "23360 refresh 1 submitted",
+      "23360 refresh 2 submitted"
+    ]
+  },
+  "parent": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Orion",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531 / 4",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Step",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "23360 document submitted",
+      "23360 refresh 1 submitted",
+      "23360 refresh 2 submitted",
+      "23360 refresh 3 submitted"
+    ]
+  },
+  "reset": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Orion",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Name",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Guest / 10",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Step",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "25133 document submitted"
+    ]
+  },
+  "fixed": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Orion",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Name",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Guest / 10",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Step",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "25517 document submitted"
+    ]
+  },
+  "crash": {
+    "nodes": [
+      {
+        "text": "실행 오류  ·  Counter.tsx:6:9\n수정한 파일을 저장하면 다시 시도합니다.",
+        "description": "",
+        "bounds": "[37,2104][1043,2300]"
+      }
+    ]
+  }
+}

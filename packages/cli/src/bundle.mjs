@@ -48,6 +48,7 @@ export function spinonPlugin(directory, mobile, renderer, part) {
     resolveId(id) {
       if (part?.key && Object.hasOwn(shared, id)) return shared[id];
       if (part?.host && id === 'spinon:refresh') return runtime;
+      if (part?.aliases?.has(id)) return part.aliases.get(id);
       if (id === join(directory,'.spinon-entry.jsx')) return '\0spinon:entry.jsx';
       if (id === 'spinon:host') return '\0' + id;
       if (id === 'spinon:app') return join(directory,'App.jsx');
@@ -81,11 +82,11 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   const boundary = hostBoundary(directory,platform,graph);
   demand(!part || (!graph && mode === 'development' && renderer === 'document'),
     'USAGE','React 교체는 개발용 문서 앱에서만 사용합니다.');
-  let appSource;
+  const checked = new Set();
   if (part?.key) {
     const inspect = boundary.plugin.transform;
     boundary.plugin.transform = (code,id) => {
-      if (id === join(directory, 'App.jsx')) appSource = code;
+      if (part.sources.get(id) === code) checked.add(id);
       return inspect(code, id);
     };
   }
@@ -93,7 +94,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   // 모듈 진입점은 별도의 호스트 스크립트가 없어도 첫 렌더링을 시작한다.
   const virtual = '\0spinon:entry.jsx';
   const entrySource = part?.host ? bootstrap(mobile) : part?.key
-    ? "import App from 'spinon:app'; globalThis.__spinonRefresh.accept(App, " + JSON.stringify(part.key) + ");"
+    ? part.entry
     : plugin.load(virtual) + (graph && mobile ? '\nglobalThis.example.counter();\n' : '');
   let chunk;
   try {
@@ -152,6 +153,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
     modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
   if (graph) return {files:chunk.files,bundler,platform,...boundary.result()};
   if (part?.host) return {code:chunk.code, modules};
+  if (part?.key && checked.size !== part.sources.size) return { refresh: null };
   let code = chunk.code;
   let map = chunk.map.toString();
   let refresh;
@@ -170,7 +172,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   const page = shell ? shell.replace(/<\/body><\/html>$/,'<script src="./app.js"></script></body></html>') : html;
   if (!mobile) files.push(file('index.html',page));
   if (mobile && shell) files.push(file('shell.html',shell));
-  return {code, map, ...(refresh && { refresh, appSource }), html:page, shell, css, report:{schemaVersion:1, platform, mode, bundler, renderer, files, modules, ...boundary.result(),
+  return {code, map, ...(refresh && { refresh }), html:page, shell, css, report:{schemaVersion:1, platform, mode, bundler, renderer, files, modules, ...boundary.result(),
     finishedAt:new Date().toISOString(),buildMs:Math.round(performance.now()-start)}};
 }
 

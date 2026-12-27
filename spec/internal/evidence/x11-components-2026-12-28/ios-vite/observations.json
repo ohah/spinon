@@ -1,0 +1,433 @@
+{
+  "before": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Studio",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "97531",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "97531 · 1",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Add",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "44097 document submitted"
+    ]
+  },
+  "label": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Studio",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "97531",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "97531 / 1",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Add",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "44097 document submitted",
+      "44097 refresh 1 submitted"
+    ]
+  },
+  "counter": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Studio",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "97531",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "97531 / 1",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Step",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "44097 document submitted",
+      "44097 refresh 1 submitted",
+      "44097 refresh 2 submitted"
+    ]
+  },
+  "clicked": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Studio",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "97531",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "97531 / 4",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Step",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "44097 document submitted",
+      "44097 refresh 1 submitted",
+      "44097 refresh 2 submitted"
+    ]
+  },
+  "parent": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Orion",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "97531",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "97531 / 4",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Step",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "44097 document submitted",
+      "44097 refresh 1 submitted",
+      "44097 refresh 2 submitted",
+      "44097 refresh 3 submitted"
+    ]
+  },
+  "reset": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Orion",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Name",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Guest / 10",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Step",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "46133 document submitted"
+    ]
+  },
+  "fixed": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "Orion",
+        "AXValue": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        }
+      },
+      {
+        "AXLabel": "Name",
+        "AXValue": "Name",
+        "frame": {
+          "y": 148,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      },
+      {
+        "AXLabel": "Guest / 10",
+        "AXValue": null,
+        "frame": {
+          "y": 220,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        }
+      },
+      {
+        "AXLabel": "Step",
+        "AXValue": null,
+        "frame": {
+          "y": 268,
+          "x": 28,
+          "width": 260,
+          "height": 56
+        }
+      }
+    ],
+    "trace": [
+      "46979 document submitted"
+    ]
+  },
+  "crash": {
+    "nodes": [
+      {
+        "AXLabel": "스피논",
+        "AXValue": null,
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "AXLabel": "실행 오류  ·  Counter.tsx:6:9 수정한 파일을 저장하면 다시 시도합니다.",
+        "AXValue": null,
+        "frame": {
+          "y": 742,
+          "x": 14,
+          "width": 374,
+          "height": 84
+        }
+      }
+    ]
+  }
+}

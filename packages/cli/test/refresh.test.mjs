@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createContext, runInContext } from 'node:vm';
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { SourceMap } from 'node:module';
 import { compile } from '../src/bundle.mjs';
-import { devCompiler, signature } from '../src/refresh.mjs';
+import { components, devCompiler, signature } from '../src/refresh.mjs';
 
 function app(label, add = 1) {
   return `import { useState, useLayoutEffect } from 'react';
@@ -127,3 +127,72 @@ test('교체 중의 실패는 새 앱의 실행 실패와 구분하고 이후 �
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(packets, ['exception 0 7 9']);
 });
+
+function example(t) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'spinon-components-')));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dir = join(root, 'app');
+  cpSync(new URL('../examples/components/', import.meta.url), dir, { recursive: true });
+  return dir;
+}
+
+test('컴포넌트 경로를 한 번만 방문하며 순환·별칭·루트 이탈·부작용에는 일반 빌드를 선택한다', t => {
+  const dir = example(t);
+  const file = join(dir, 'parts/Counter.tsx');
+  const original = readFileSync(file, 'utf8');
+  const label = join(dir, 'parts/Label.jsx');
+  const source = readFileSync(label, 'utf8');
+  const previous = components(dir);
+  assert.equal(previous.sources.size, 3);
+  writeFileSync(file, "import Second from './Label.jsx';\n" + original);
+  assert.equal(components(dir).sources.size, 3);
+  writeFileSync(file, original);
+  writeFileSync(label, "import App from '../App.jsx';\n" + source);
+  assert.equal(components(dir), null);
+  writeFileSync(label, 'globalThis.hit = true;\n' + source);
+  assert.equal(components(dir), null);
+  writeFileSync(label, source);
+  writeFileSync(join(dir, '../Outside.jsx'),source);
+  symlinkSync(label, join(dir, 'parts/Alias.jsx'));
+  for (const path of ['./Alias.jsx', '../../Outside.jsx', './Missing.jsx', './Label']) {
+    writeFileSync(file, original.replace('./Label.jsx',path));
+    assert.equal(components(dir), null, path);
+  }
+  writeFileSync(file, original.replace('useState(0)', 'useState(5)'));
+  assert.notEqual(components(dir).key, previous.key);
+});
+
+for (const bundler of ['vite', 'rspack']) {
+  test(bundler + ' JSX·TSX 계층에서 두 상태와 파일 위치를 보존하고 입력이 어긋나면 일반 빌드로 복구한다', async t => {
+    const dir = example(t);
+    const build = devCompiler(compile, dir, 'ios', bundler, 'document');
+    const { context, batches } = preview();
+    const initial = await build();
+    runInContext(initial.code, context);
+    const id = name => batches[0].find(op => op.type === 'createElement' && op.name === name).id;
+    context.event(id('input'), '97531');
+    context.event(id('button'));
+    const file = join(dir, 'parts/Counter.tsx');
+    const original = readFileSync(file, 'utf8');
+    writeFileSync(file, original.replace('>Add<','>Step<').replace('n + 1','n + 3'));
+    const update = await build();
+    assert.equal(initial.refresh.key, update.refresh.key);
+    const lines = update.refresh.patch.split('\n');
+    const line = lines.findIndex(s => s.includes('Step'));
+    assert.ok(line >= 0);
+    const pos = new SourceMap(JSON.parse(update.map)).findEntry(line, lines[line].indexOf('Step'));
+    assert.equal(pos.originalSource, 'parts/Counter.tsx');
+    assert.equal(pos.originalLine, 7);
+    runInContext(update.refresh.patch, context);
+    assert.deepEqual(Array.from(batches.at(-1), op => op.data), ['Step']);
+    context.event(id('button'));
+    assert.deepEqual(Array.from(batches.at(-1), op => op.data), ['4']);
+    const changed = async (...args) => {
+      if (args.at(-1)?.key) writeFileSync(file, original);
+      return compile(...args);
+    };
+    const fallback = await devCompiler(changed, dir, 'ios', bundler, 'document')();
+    assert.ok(!fallback.refresh);
+    assert.ok(!fallback.code.includes('__spinonRefresh'));
+  });
+}

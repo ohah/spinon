@@ -1,7 +1,7 @@
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { digest } from './graph-files.mjs';
 
@@ -21,9 +21,11 @@ export function bootstrap(mobile) {
 const hooks = new Set(['useState', 'useReducer', 'useRef', 'useMemo', 'useCallback', 'useEffect', 'useLayoutEffect']);
 
 // 외부 모듈의 수명과 사용자 정의 훅을 추측하지 않는다. 모호한 변경은 전체 리로드한다.
-export function signature(source) {
+function component(source, id) {
+  const imports = [];
+  const plugins = id.endsWith('.tsx') ? ['jsx','typescript'] : ['jsx'];
   let tree;
-  try { tree = parse(source, { sourceType: 'module', plugins: ['jsx'], createImportExpressions: true }); }
+  try { tree = parse(source, { sourceType: 'module', plugins, createImportExpressions: true }); }
   catch { return null; }
   const bindings = new Set();
   let app;
@@ -31,6 +33,12 @@ export function signature(source) {
     if (n.type === 'ImportDeclaration') {
       if (/^\.\.?\/.+\.png$/i.test(n.source.value) && n.specifiers.length === 1 &&
           n.specifiers[0].type === 'ImportDefaultSpecifier') continue;
+      if (/^\.\.?\/[^?#\\\x00-\x1f]+\.([jt]sx)$/.test(n.source.value) && n.specifiers.length === 1 &&
+          n.specifiers[0].type === 'ImportDefaultSpecifier' && n.importKind !== 'type' &&
+          /^[A-Z]/.test(n.specifiers[0].local.name) && !n.attributes?.length) {
+        imports.push(n.source.value);
+        continue;
+      }
       if (n.source.value !== 'react') return null;
       for (const item of n.specifiers) {
         if (item.type !== 'ImportSpecifier' || !hooks.has(item.local.name) ||
@@ -38,10 +46,11 @@ export function signature(source) {
         bindings.add(item.local.name);
       }
     } else if (n.type === 'ExportDefaultDeclaration' && n.declaration.type === 'FunctionDeclaration' &&
-        n.declaration.id?.name === 'App' && !n.declaration.async && !n.declaration.generator) app = n.declaration;
+        n.declaration.id && /^[A-Z]/.test(n.declaration.id.name) &&
+        !n.declaration.async && !n.declaration.generator) app = n.declaration;
     else return null;
   }
-  if (!app) return null;
+  if (!app || (id === 'App.jsx' && app.id.name !== 'App')) return null;
   const calls = [];
   let valid = true;
   const sourceOf = node => node && source.slice(node.start, node.end);
@@ -70,7 +79,61 @@ export function signature(source) {
       calls.push([fn.name, variable && sourceOf(parent.id), sourceOf(init)]);
     },
   });
-  return valid ? digest(JSON.stringify(calls)) : null;
+  return valid ? { imports, key: digest(JSON.stringify([app.id.name, calls])) } : null;
+}
+
+export function signature(source) {
+  const info = component(source, 'App.jsx');
+  return info && !info.imports.length ? info.key : null;
+}
+
+// 실제 프로젝트 안의 고정 파일만 한 번씩 순회한다. 지원 범위를 벗어나면 일반 번들로 돌린다.
+export function components(dir) {
+  const files = new Map();
+  const pending = new Set();
+  let bytes = 0;
+  function visit(path) {
+    if (pending.has(path)) return false;
+    if (files.has(path)) return true;
+    const local = relative(dir, path);
+    if (files.size >= 128 || !local || isAbsolute(local) || local.startsWith('..' + sep) ||
+        local.split(sep).includes('node_modules') || realpathSync(path) !== path) return false;
+    const stats = lstatSync(path);
+    bytes += stats.size;
+    if (!stats.isFile() || bytes > 8388608) return false;
+    const id = local.split(sep).join('/');
+    const source = readFileSync(path, 'utf8');
+    const info = component(source, id);
+    if (!info) return false;
+    pending.add(path);
+    const children = info.imports.map(specifier => resolve(dirname(path), specifier));
+    files.set(path, { id, key: info.key, source, children });
+    for (const child of children) if (!visit(child)) return false;
+    pending.delete(path);
+    return true;
+  }
+  try {
+    if (!visit(join(dir, 'App.jsx'))) return null;
+  } catch (error) {
+    if (error.code) return null;
+    throw error;
+  }
+  const ids = [];
+  const imports = [];
+  const families = [];
+  const aliases = new Map();
+  const sources = new Map();
+  for (const [path, file] of files) {
+    const index = ids.length;
+    const specifier = 'spinon:component-' + index;
+    aliases.set(specifier, path);
+    sources.set(path, file.source);
+    imports.push('import C' + index + ' from ' + JSON.stringify(specifier) + ';');
+    families.push('[C' + index + ',' + JSON.stringify(file.id) + ',' + JSON.stringify(file.key) + ']');
+    ids.push([file.id, file.key, file.children.map(child => files.get(child).id)]);
+  }
+  const entry = imports.join('\n') + '\nglobalThis.__spinonRefresh.accept([' + families.join(',') + ']);';
+  return { entry, aliases, sources, key: digest(JSON.stringify(ids)) };
 }
 
 export function devCompiler(compile, dir, platform, bundler, renderer) {
@@ -78,16 +141,12 @@ export function devCompiler(compile, dir, platform, bundler, renderer) {
   let host;
   return async () => {
     if (renderer !== 'document') return build();
-    let source;
-    try { source = readFileSync(join(dir, 'App.jsx'), 'utf8'); }
-    catch { return build(); }
-    const key = signature(source);
-    if (!key) return build();
+    const group = components(dir);
+    if (!group) return build();
     host ??= await build({ host: true });
-    const bundle = await build({ key, hostCode: host.code, modules: host.modules });
+    const bundle = await build({ ...group, hostCode: host.code, modules: host.modules });
     // 감시 중 다시 저장됐다면 별도 시점의 훅 판정으로 교체하지 않는다.
-    if (bundle.appSource !== source) return build();
-    delete bundle.appSource;
+    if (!bundle.refresh) return build();
     return bundle;
   };
 }

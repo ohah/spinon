@@ -44,6 +44,7 @@ export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=
   if (part?.host) alias['spinon-refresh$'] = runtime;
   if (part?.key) {
     delete alias.react;
+    for (const [id,path] of part.aliases) alias[id.replace('spinon:', 'spinon-')+'$'] = path;
     for (const [id,path] of Object.entries(shared)) alias[id+'$'] = path;
   }
   const swc = parser=>({

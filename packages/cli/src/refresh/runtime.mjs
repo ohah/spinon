@@ -8,14 +8,16 @@ Refresh.injectIntoGlobalHook(globalThis);
 export function start(root, flush) {
   const session = {
     react: React, jsx, version: 0,
-    accept(App, signature) {
-      Refresh.setSignature(App, signature);
-      Refresh.register(App, 'App.jsx default');
+    accept(families) {
+      for (const [component, id, signature] of families) {
+        Refresh.setSignature(component, signature);
+        Refresh.register(component, id + ' default');
+      }
       if (!session.version) {
-        flush(() => root.render(React.createElement(App)));
+        flush(() => root.render(React.createElement(families[0][0])));
       } else {
         const result = Refresh.performReactRefresh();
-        if (!result?.updatedFamilies.size || result.staleFamilies.size || root.inspect?.().failed) {
+        if (result?.updatedFamilies.size !== families.length || result.staleFamilies.size || root.inspect?.().failed) {
           throw new Error('React 상태를 유지할 수 없습니다.');
         }
       }

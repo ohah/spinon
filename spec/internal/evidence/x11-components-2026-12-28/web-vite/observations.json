@@ -1,0 +1,72 @@
+{
+  "before": {
+    "alert": null,
+    "initial": true,
+    "version": 1,
+    "heading": "Studio",
+    "field": "97531",
+    "output": "97531 · 1",
+    "button": "Add",
+    "color": "rgb(37, 76, 220)"
+  },
+  "label": {
+    "alert": null,
+    "initial": true,
+    "version": 2,
+    "heading": "Studio",
+    "field": "97531",
+    "output": "97531 / 1",
+    "button": "Add",
+    "color": "rgb(37, 76, 220)"
+  },
+  "counter": {
+    "alert": null,
+    "initial": true,
+    "version": 3,
+    "heading": "Studio",
+    "field": "97531",
+    "output": "97531 / 1",
+    "button": "Step",
+    "color": "rgb(37, 76, 220)"
+  },
+  "clicked": {
+    "alert": null,
+    "initial": true,
+    "version": 3,
+    "heading": "Studio",
+    "field": "97531",
+    "output": "97531 / 4",
+    "button": "Step",
+    "color": "rgb(37, 76, 220)"
+  },
+  "parent": {
+    "alert": null,
+    "initial": true,
+    "version": 4,
+    "heading": "Orion",
+    "field": "97531",
+    "output": "97531 / 4",
+    "button": "Step",
+    "color": "rgb(37, 76, 220)"
+  },
+  "reset": {
+    "alert": null,
+    "initial": false,
+    "version": 1,
+    "heading": "Orion",
+    "field": "",
+    "output": "Guest / 10",
+    "button": "Step",
+    "color": "rgb(37, 76, 220)"
+  },
+  "fixed": {
+    "alert": null,
+    "initial": false,
+    "version": 1,
+    "heading": "Orion",
+    "field": "",
+    "output": "Guest / 10",
+    "button": "Step",
+    "color": "rgb(37, 76, 220)"
+  }
+}
