@@ -49,6 +49,8 @@ R12와 J01은 [JS 호환 비교 계획](../plan/r12-js-compat.md)에 따라 같�
 
 J02는 [런타임 타이머 비교 계획](../plan/j02-runtime-timers.md)에 따라 Chrome과 내장 V8의 타이머·마이크로태스크 순서를 대조하고 Rust 소유 스레드의 대기·중단·오류를 확인한다.
 
+S05.2와 S04.10의 [카운터 앱 비교](../plan/s05-counter-app.md)는 두 플랫폼에서 OS 캡처로 확인한 프레임과 터치로 변경한 React 문서를 대조한다.
+
 S05.2는 [React 버튼 비교 계획](../plan/s05-react-button-host.md)에 따라 같은 문서를 읽는 DOM과 렌더러의 변경 권한, 커밋 원자성, 핸들러 교체와 해제를 확인한다.
 
 S04.10과 S05.2의 [버튼 입력 비교](../plan/s04-confirmed-button-input.md)는 확인된 프레임 선택과 후속 문서 연결 검사를 분리한다.

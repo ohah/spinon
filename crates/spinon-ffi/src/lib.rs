@@ -36,7 +36,8 @@ mod runtime_ua_cascade;
     feature = "c04-12-root-html-fixture-test",
     feature = "c14-1-app-fixture-test",
     feature = "c14-2-app-fixture-test",
-    feature = "c14-3-app-fixture-test"
+    feature = "c14-3-app-fixture-test",
+    feature = "s05-counter-app-fixture-test"
 ))]
 mod fixtures;
 

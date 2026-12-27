@@ -1,0 +1,29 @@
+# S05 카운터 시험 앱
+
+[0099](../../../spec/internal/0099-counter-app.md)의 단일 버튼을 확인한다. macOS의 Xcode, JDK 17, Android SDK 36과 고정 NDK, 두 대상의 V8과 Rust 표준 라이브러리, Node 24, agent-browser, idb를 사용한다. [상위 실험](../)의 잠금 파일로 의존성을 미리 설치한다. `SPINON_V8_DIR`은 저장소에서 지정한 리비전의 V8 디렉터리다. Rust용 Android 링커는 모바일 빌드와 동일하게 지정한다.
+
+저장소 루트에서 실행한다. `OUT`은 새로 만든 전용 디렉터리 절대 경로다.
+
+```sh
+set -eu
+export CARGO_TARGET_DIR="$OUT/target"
+app=spikes/js-compat/counter-app
+(cd spikes/js-compat && node counter-app/web.mjs)
+mobile_build() {
+    cargo build --locked -p spinon-ffi --release --target aarch64-apple-ios-sim --target aarch64-linux-android "$@"
+}
+mobile_build
+for t in aarch64-apple-ios-sim aarch64-linux-android; do
+    cp "$CARGO_TARGET_DIR/$t/release/libspinon_ffi.a" "$OUT/default-$t.a"
+done
+mobile_build --features s05-counter-app-fixture-test
+python3 -I -S "$app/isolation.py" "$OUT" "$CARGO_TARGET_DIR"
+SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST=1 "$app/build.sh" "$OUT/app" "$CARGO_TARGET_DIR"
+```
+
+세로 방향의 전용 Android 에뮬레이터와 iOS 시뮬레이터에서만 실행한다. iOS는 전용 기기 집합 경로 `SPINON_SIM_DEVICE_SET`, idb 실행 파일 `IDB`, 같은 기기에 연결된 소켓 경로 `IDB_SOCKET`을 내보낸다. 실행기는 기존 시험 앱이 있으면 중단하고, 새로 설치한 시험 앱은 종료 시 삭제한다. Android는 HOME, iOS는 설정 앱으로 전환한다. 캡처와 로그는 실행마다 새 경로를 쓴다.
+
+```sh
+python3 -I -S "$app/run.py" android "$ANDROID_SERIAL" "$OUT/app" "$OUT/android"
+python3 -I -S "$app/run.py" ios "$SIM_UDID" "$OUT/app" "$OUT/ios"
+```

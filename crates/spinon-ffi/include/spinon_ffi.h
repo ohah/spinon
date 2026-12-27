@@ -10,6 +10,23 @@
 extern "C" {
 #endif
 
+#if defined(SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST) && SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST
+/* S05 시험 앱의 단일 직렬 작업자만 호출한다. 표면 크기와 탭은 물리 픽셀이다.
+   출력은 성공(0)일 때만 유효하다. 1은 버튼 밖, 2는 확인 전 또는 오래된 입력이다. */
+typedef struct SpinonS05Counter SpinonS05Counter;
+typedef struct SpinonS05Frame {
+    uint64_t surface, frame, document, render, node, sequence;
+    uint32_t width, height, x, y, w, h, rgb, value;
+} SpinonS05Frame;
+SpinonS05Counter *spinon_s05_counter_new(const char *source);
+int32_t spinon_s05_counter_surface(SpinonS05Counter *, uint32_t, uint32_t, SpinonS05Frame *);
+int32_t spinon_s05_counter_confirm(SpinonS05Counter *, uint64_t surface, uint64_t frame);
+/* 한 포인터를 누를 때 press, 뗄 때 같은 프레임으로 tap을 한 번 호출한다. */
+int32_t spinon_s05_counter_press(SpinonS05Counter *, uint64_t frame);
+int32_t spinon_s05_counter_tap(SpinonS05Counter *, uint64_t frame, float x, float y, SpinonS05Frame *);
+void spinon_s05_counter_free(SpinonS05Counter *);
+#endif
+
 /* 앱 바이너리에 포함된 기본 스타일 프로필입니다.
    식별자는 NUL 종료 UTF-8 문자열이고 데이터 포인터는 읽기 전용입니다.
    데이터 길이는 NUL을 포함하지 않으며 두 포인터는 프로세스 종료까지 유효합니다.

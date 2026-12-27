@@ -6,3 +6,5 @@ mod c14_1_app;
 mod c14_2_app;
 #[cfg(feature = "c14-3-app-fixture-test")]
 mod c14_3_app;
+#[cfg(feature = "s05-counter-app-fixture-test")]
+mod s05_counter_app;
