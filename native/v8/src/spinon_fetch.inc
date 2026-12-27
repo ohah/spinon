@@ -11,6 +11,8 @@ extern "C" int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runti
   constexpr char kSource[] =
       "(() => { 'use strict';\n"
 #include "spinon_headers.inc"
+#include "spinon_binary.inc"
+#include "spinon_multipart.inc"
 #include "spinon_fetch_objects.inc"
       "\n})();";
   v8::Local<v8::Script> script;

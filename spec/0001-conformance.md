@@ -53,6 +53,8 @@ S05.2는 [React 버튼 비교 계획](../plan/s05-react-button-host.md)에 따�
 
 S04.10과 S05.2의 [버튼 입력 비교](../plan/s04-confirmed-button-input.md)는 확인된 프레임 선택과 후속 문서 연결 검사를 분리한다.
 
+J07의 [바이너리와 폼 계획](../plan/j07-binary.md)은 메모리 조각의 복사·형식·슬라이스와 폼 직렬화를 확인한다.
+
 J08의 [난수 API 계획](../plan/j08-random.md)은 값 자체를 저장하지 않고 뷰 범위·오류·UUID 형식과 플랫폼 난수 호출 경로를 확인한다.
 
 J06의 [요청·응답 비교](../plan/j06-fetch-objects.md)는 전송과 분리한 헤더·본문·복제·소비·오류를 확인한다.

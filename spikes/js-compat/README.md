@@ -90,3 +90,7 @@ python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
 ## J08 플랫폼 난수
 
 `node web-reference.mjs crypto`는 임시 루프백 페이지에서 보안 컨텍스트를 확인하고 Chrome 결과를 추출한다. 원본 난수와 UUID를 출력하지 않는다. 모바일에서는 동일한 검사를 실행한다.
+
+## J07 바이너리와 폼
+
+`node web-reference.mjs binary`로 메모리의 Blob·File·FormData, 본문 직렬화와 재해석을 수집한다. 모바일 세션에서 같은 비동기 결과와 잘못된 본문의 소비 여부를 비교한다.

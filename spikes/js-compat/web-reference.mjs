@@ -25,7 +25,7 @@ try {
   await run('open', url);
   if (server) assert.equal((await run('eval','window.isSecureContext')).trim(),'true');
   await run('eval', source);
-  if (['abort','fetch'].includes(name))
+  if (['abort','fetch','binary'].includes(name))
     await run('wait', '--fn', 'typeof globalThis[' + JSON.stringify(name + 'Check') + '] === "string"');
   const result = JSON.parse(await run('eval', 'JSON.parse(globalThis[' + JSON.stringify(name + 'Check') + '])'));
   assert.ok(Array.isArray(result) && result.length);

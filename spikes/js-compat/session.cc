@@ -62,7 +62,14 @@ void Wait(const Session &session, const std::string &condition) {
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 12) return 2;
+  if (argc != 13) return 2;
+  {
+    auto binary = Open();
+    Check(Eval(binary, Read(argv[12])) == 0, "바이너리와 폼 입력");
+    Wait(binary, "typeof binaryCheck === 'string'");
+    Check(Eval(binary, "compareResult()") == 0, "바이너리와 폼 비교");
+    std::puts("binary=match");
+  }
   Check(Eval(Open(), Read(argv[11])) == 0, "플랫폼 난수와 UUID");
   std::puts("crypto=match uuid=256");
   {

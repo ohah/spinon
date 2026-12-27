@@ -7,13 +7,12 @@ const address = URL, Query = URLSearchParams, Signal = AbortSignal, Controller =
 const parseJson = JSON.parse, writeJson = JSON.stringify;
 function extract(value) {
   if (value == null) return {bytes:null,type:null};
-  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
-    const view = ArrayBuffer.isView(value);
-    const buffer = view ? value.buffer : value;
-    if (!(buffer instanceof ArrayBuffer) || buffer.resizable) fail();
-    const bytes = view ? new Uint8Array(buffer,value.byteOffset,value.byteLength) : new Uint8Array(buffer);
-    return {bytes:bytes.slice(),type:null};
+  if (blobs.has(value)) {
+    const data = blob(value);
+    return {bytes:data.bytes.slice(),type:data.type};
   }
+  if (forms.has(value)) return multipart(form(value));
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return {bytes:copyBuffer(value),type:null};
   if (value instanceof Query)
     return {bytes:encode.encode(Query.prototype.toString.call(value)),
             type:'application/x-www-form-urlencoded;charset=UTF-8'};
@@ -39,6 +38,23 @@ function addBody(proto, check) {
     async text() {return new Decoder().decode(consume(check(this)));},
     async json() {return parseJson(new Decoder().decode(consume(check(this))));},
     async bytes() {return consume(check(this));},
+    async blob() {
+      const state = check(this);
+      const type = fields(state.headers).map.get('content-type')?.join(', ') ?? '';
+      return makeBlob(consume(state),mime(type));
+    },
+    async formData() {
+      const state = check(this);
+      const type = fields(state.headers).map.get('content-type')?.[0] ?? '';
+      const essence = type.split(';')[0].trim().toLowerCase();
+      if (essence === 'multipart/form-data') return readMultipart(state,type);
+      const bytes = consume(state);
+      if (essence !== 'application/x-www-form-urlencoded') fail();
+      const formData = new FormData();
+      const query = new Query('?' + new Decoder('utf-8',{ignoreBOM:true}).decode(bytes));
+      for (const [name,value] of query) formData.append(name,value);
+      return formData;
+    },
     async arrayBuffer() {return consume(check(this)).buffer;}
   };
   Object.defineProperties(proto,Object.getOwnPropertyDescriptors(methods));
@@ -155,7 +171,7 @@ class Response {
 }
 addBody(Request.prototype,request);
 addBody(Response.prototype,response);
-for (const ctor of [Headers,Request,Response]) {
+for (const ctor of [Blob,File,FormData,Headers,Request,Response]) {
   const proto = ctor.prototype;
   for (const key of Object.getOwnPropertyNames(proto)) {
     if (key !== 'constructor') Object.defineProperty(proto,key,{enumerable:true});

@@ -29,7 +29,7 @@ function referenceCase(name, path) {
       JSON.stringify(row) === JSON.stringify(expected[i]) ? [] : [i]), [9,16,36,37,39,40]);
     for (const index of [16,36,37,39,40]) expected[index] = node[index];
   }
-  const deferred = ['abort','fetch'].includes(name) ? 'globalThis.compareResult = () => ' : '';
+  const deferred = ['abort','fetch','binary'].includes(name) ? 'globalThis.compareResult = () => ' : '';
   return [name + '.js', source + '\n;' + deferred + '(' + function compare(key, expected) {
     const actual = JSON.parse(globalThis[key]);
     if (actual.length !== expected.length) throw Error(key + ' length ' + actual.length);
@@ -83,6 +83,7 @@ try {
       referenceCase('abort', 'j05-abort-2026-12-27'),
       referenceCase('fetch', 'j06-fetch-2026-12-27'),
       referenceCase('crypto', 'j08-random-2026-12-27'),
+      referenceCase('binary', 'j07-binary-2026-12-27'),
     ];
     names = entries.map(([name]) => name);
     const files = entries.map(([name, text]) => {
