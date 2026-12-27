@@ -1,0 +1,4 @@
+export default function App() {
+  const value = Buffer.from('private-value').length;
+  return <button>{value}</button>;
+}

@@ -1,0 +1,8 @@
+export default function App() {
+  const worker = typeof Worker === 'function' ? 1 : 0;
+  const threads = typeof SharedWorker === 'function' ? 2 : 0;
+  const draw = typeof OffscreenCanvas === 'function' ? 4 : 0;
+  const browser = typeof window === 'object' ? 8 : 0;
+  const node = [typeof process, typeof Buffer, typeof setImmediate].some(v => v !== 'undefined') ? 16 : 0;
+  return <button>{worker+threads+draw+browser+node}</button>;
+}

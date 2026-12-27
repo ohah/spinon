@@ -1,0 +1,6 @@
+import {useState} from 'react';
+export default function App() {
+  const window = {document:40};
+  const [value,update] = useState(window.document);
+  return <button onClick={()=>update(n=>n+2)}>{value}</button>;
+}

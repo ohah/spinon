@@ -3,6 +3,7 @@ import { SourceMap } from 'node:module';
 // CLI 세대마다 새 소스맵과 수집 한도를 사용한다. 앱의 메시지 본문과 인수를 받지 않는다.
 export function runtimeReporter(session, bundle) {
   const generation = session.generation;
+  const {execution,diagnostics=[]} = bundle.report || {};
   const map = new SourceMap(JSON.parse(bundle.map));
   const lines = bundle.code.split('\n');
   let count = 0;
@@ -30,7 +31,8 @@ export function runtimeReporter(session, bundle) {
       if (exception) {
         failed = true;
         session.invalidate();
-        session.record('runtime-error',{...details,code:'RUNTIME',message:'앱에서 예외가 발생했습니다. 코드를 수정해 저장하세요.'});
+        const candidates = diagnostics.filter(d=>d.file && d.file===details.file && d.line===details.line).map(d=>d.api);
+        session.record('runtime-error',{...details,execution,candidates:[...new Set(candidates)],code:'RUNTIME',message:'앱에서 예외가 발생했습니다. 코드를 수정해 저장하세요.'});
       } else {
         session.record('console',{...details,level,args});
       }

@@ -1,0 +1,4 @@
+export default function App() {
+  const ctx = document.createElement('canvas').getContext('2d');
+  return <button>{ctx ? 9 : 0}</button>;
+}

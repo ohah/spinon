@@ -92,7 +92,8 @@ export default function App() {
     const {nativeBuild} = await import('./native.mjs');
     native = nativeBuild(platform,bundle.code,out,false);
   }
-  emit({platform,files:bundle.report.files,buildMs:bundle.report.buildMs,native});
+  const {files,buildMs,execution,diagnostics:issues} = bundle.report;
+  emit({platform,files,buildMs,native,execution,diagnostics:issues});
 }
 
 main().catch(error => {

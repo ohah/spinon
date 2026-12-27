@@ -34,10 +34,11 @@ export function publish(target, id, emit, directory=process.cwd()) {
     build(report) {
       state.generation++;
       state.tree = null;
-      const {buildMs,files} = report;
-      const metric = {generation:state.generation,finishedAt:report.finishedAt,buildMs,bytes:files[0].bytes,sha256:files[0].sha256};
+      const {buildMs,files,execution,diagnostics=[]} = report;
+      const metric = {execution,generation:state.generation,finishedAt:report.finishedAt,buildMs,bytes:files[0].bytes,sha256:files[0].sha256};
       state.builds = [...state.builds.slice(-19),metric];
       record(state.generation === 1 ? 'built' : 'reloaded',metric);
+      for (const issue of diagnostics) record('host-warning',issue);
     },
     invalidate() {
       if (!state.tree) return;

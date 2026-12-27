@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
+import { hostBoundary } from './boundary.mjs';
 import { Diagnostic, demand, host } from './common.mjs';
 
 const require = createRequire(import.meta.url);
@@ -42,11 +43,12 @@ export async function compile(directory, platform, mode) {
   const {build} = await import('vite');
   const mobile = platform !== 'web';
   const start = performance.now();
+  const boundary = hostBoundary(directory,platform);
   let result;
   try {
     result = await build({
       root:directory, configFile:false, envFile:false, publicDir:false, logLevel:'silent', mode,
-      plugins:[spinonPlugin(directory, mobile)],
+      plugins:[boundary.plugin,spinonPlugin(directory, mobile)],
       oxc:{jsx:{runtime:'automatic'}},
       define:{'process.env.NODE_ENV':JSON.stringify(mode)},
       build:{
@@ -56,6 +58,7 @@ export async function compile(directory, platform, mode) {
       },
     });
   } catch (e) {
+    if (boundary.failure) throw boundary.failure;
     const info = e.errors?.[0] ?? e;
     const location = info.loc || e.loc;
     const message = String(info.message || e.message).replace(/\x1b\[[0-9;]*m/g,'').replaceAll(directory + '/', '/');
@@ -82,7 +85,7 @@ export async function compile(directory, platform, mode) {
   const file = (name, data) => ({name,bytes:Buffer.byteLength(data), sha256:createHash('sha256').update(data).digest('hex')});
   const files = [file('app.js',code),file('app.js.map',map)];
   if (!mobile) files.push(file('index.html',html));
-  return {code, map, html, report:{schemaVersion:1, platform, mode, files, modules,
+  return {code, map, html, report:{schemaVersion:1, platform, mode, files, modules, ...boundary.result(),
     finishedAt:new Date().toISOString(),buildMs:Math.round(performance.now()-start)}};
 }
 

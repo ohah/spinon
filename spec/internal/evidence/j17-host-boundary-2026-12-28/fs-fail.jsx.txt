@@ -1,0 +1,2 @@
+import {readFileSync} from 'node:fs';
+export default function App(){return <button>7</button>;}

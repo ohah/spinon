@@ -112,7 +112,7 @@ export async function dev(directory, device, options, emit) {
         } catch (e) {
           if (!(e instanceof Diagnostic) || e.code !== 'BUILD') throw e;
           failure = true;
-          session.record('build-error',{code:e.code,file:e.details.file,line:e.details.line,column:e.details.column});
+          session.record('build-error',{code:e.code,api:e.details.api,kind:e.details.kind,file:e.details.file,line:e.details.line,column:e.details.column});
           emit({type:'diagnostic',code:e.code,message:e.message,...e.details});
         }
       }

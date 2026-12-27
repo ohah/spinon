@@ -1,0 +1,4 @@
+export default function App() {
+  const value = navigator.serviceWorker ? 3 : 0;
+  return <button>{value}</button>;
+}

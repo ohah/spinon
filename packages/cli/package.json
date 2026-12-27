@@ -7,6 +7,8 @@
   "scripts": { "test": "node --test" },
   "engines": { "node": ">=24" },
   "dependencies": {
+    "@babel/parser": "7.29.21",
+    "@babel/traverse": "7.29.20",
     "@modelcontextprotocol/sdk": "1.29.0",
     "zod": "4.4.3",
     "react": "19.2.8",
