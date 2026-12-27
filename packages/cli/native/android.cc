@@ -8,6 +8,9 @@ struct AndroidHost : AppHost {
   ANativeWindow *window = nullptr;
   void detach() {
     if (!window) return;
+#ifdef SPINON_CLI_PREVIEW
+    spinon_preview::DocumentTree(nullptr, 0);
+#endif
     spinon_runtime_gpu_host_destroy_renderer(host, report, sizeof(report));
     ANativeWindow_release(window);
     window = nullptr;

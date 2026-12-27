@@ -10,9 +10,11 @@ import { compile } from './bundle.mjs';
 import { nativeBuild, preview } from './native.mjs';
 import { observeBuild, observeRuntime, runtimeReporter } from './runtime.mjs';
 import { publish } from './session.mjs';
+import { treeReceiver, observeDocument } from './web-tree.mjs';
 
 async function webPreview(session, bundle, port, reporter) {
   const token = randomBytes(16).toString('hex');
+  const receive = treeReceiver(session,reporter);
   let current = bundle;
   let fault = null;
   let origin;
@@ -22,6 +24,8 @@ async function webPreview(session, bundle, port, reporter) {
       res.end(body);
     };
     if (!origin || 'http://'+req.headers.host !== origin) return send('',undefined,403);
+    if (req.method === 'POST' && req.headers.origin === origin && current.report.renderer === 'document' &&
+        req.url === '/tree/'+token+'/'+session.generation) return receive(req,send);
     if (req.method === 'POST' && req.headers.origin === origin &&
         req.url === '/frame/'+token+'/'+session.generation) {
       reporter().report(req.headers['x-spinon-diagnostic']);
@@ -43,7 +47,8 @@ async function webPreview(session, bundle, port, reporter) {
     if (req.url !== '/' && !(req.headers['sec-fetch-mode']==='navigate' &&
         req.headers.accept?.includes('text/html'))) return send('',undefined,404);
     // 문서의 입력값과 버튼 텍스트를 숫자 카운터 진단으로 보내지 않는다.
-    const observeCount = current.report.renderer === 'document' ? '' : `
+    const observeCount = current.report.renderer === 'document'
+      ? `(${observeDocument.toString()})('/tree/${token}/' + generation);` : `
       const observer = new MutationObserver(() => {
         const button = document.querySelector('#app button');
         if (button) fetch('/frame/${token}/' + generation, {method:'POST',headers:{'X-Spinon-Number':button.textContent}}).catch(()=>{});
@@ -144,8 +149,10 @@ export async function dev(directory, device, options, emit) {
         const frame = await app.refresh(last,ctrl.signal,session.invalidate,runtime);
         if (runtime.failed) continue;
         if (frame?.source === 'gpu-submit') {
+          const first = last?.pid !== frame.pid;
           last = frame;
-          session.record('submitted',{source:frame.source});
+          if (first) session.record('submitted',{source:frame.source});
+          if (frame.nodes) session.document(frame);
         } else if (frame) {
           last = frame;
           const u = Math.floor(Math.min(frame.width,frame.height)/100);

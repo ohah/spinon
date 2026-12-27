@@ -57,12 +57,26 @@ for (const bundler of ['vite','rspack']) {
     const response = await fetch(new URL(reporter+'1',url),{method:'POST',
       headers:{origin:new URL(url).origin,'X-Spinon-Number':'42'}});
     assert.equal(response.status,200);
+    const post = (body,page) => fetch(new URL(reporter.replace('frame','tree')+'1',url),{method:'POST',
+      headers:{origin:new URL(url).origin,...(page ? {'X-Spinon-Page':page} : {})},body});
+    const first = await (await post('open')).text();
+    const active = await (await post('open')).text();
+    const tree = JSON.stringify([3,[390,844],[0,8],[[1,0,'main',false,null],
+      [2,1,'button',false,[[5,-2,140,60],null,null,null]]]]);
+    assert.equal((await post(tree,first)).status,409);
+    assert.equal((await post(tree,active)).status,200);
+    assert.equal((await wait('document-frame',1)).count,2);
+    assert.equal((await post(tree,active)).status,409);
+    assert.equal((await post('x'.repeat(65537),active)).status,413);
+    assert.equal((await post('[4]',active)).status,200);
+    await wait('pending',1);
     writeFileSync(css,'</style>');
     assert.equal((await wait('build-error',1)).code,'PROJECT');
     assert.equal(await get(''),initial);
     assert.deepEqual(await status(),{generation:1,error:{code:'PROJECT',file:'App.css'}});
     writeFileSync(css,'body {color: blue}');
     await wait('reloaded',2);
+    assert.equal((await post(tree,active)).status,405);
     assert.ok((await get('')).includes('body {color: blue}'));
     const old = await get('app.js');
     copyFileSync(png(1024),icon);

@@ -150,3 +150,27 @@ test('문서 예제를 만든 프로젝트의 MCP 리소스는 문서 호스트�
     assert.equal((await resource(client,'project')).data.host,'document');
   } finally { await client.close(); }
 });
+
+if (process.env.SPINON_DOCUMENT_PROJECT) test('실행 중인 문서 앱의 CLI와 MCP 조사 결과 대조',async t=>{
+  const dir = realpathSync(process.env.SPINON_DOCUMENT_PROJECT);
+  const client = await connect(dir);
+  t.after(()=>client.close());
+  const list = await request(client,'list_sessions');
+  assert.equal(list.data.sessions.length,1);
+  const current = list.data.sessions[0];
+  const args = {session:current.session, revision:String(current.revision)};
+  const options = ['--session',args.session,'--revision',args.revision];
+  const tree = await request(client,'inspect_tree',args);
+  assert.deepEqual(tree,cli('inspect','tree',...options));
+  assert.ok(tree.data.nodes.length > 1);
+  const button = tree.data.nodes.findLast(n=>n.tag==='button');
+  const node = String(button.node);
+  const single = await request(client,'inspect_node',{...args,node});
+  assert.deepEqual(single,cli('inspect','node',node,...options));
+  assert.deepEqual(single.data.nodes,[button]);
+  for (const bad of [{revision:String(current.revision+1)},{node:'999999999999'}]) {
+    const result = await client.callTool({name:'inspect_node',arguments:{...args,node,...bad}});
+    assert.equal(result.structuredContent.error.code,'STALE');
+  }
+  console.log(current.platform,args.revision,tree.data.nodes.length,'nodes',node,'CLI MCP STALE ok');
+});

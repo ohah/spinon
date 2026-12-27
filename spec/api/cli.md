@@ -68,7 +68,7 @@ node packages/cli/src/main.mjs dev --project packages/cli/examples/feed --platfo
 - [개발 서버](../../packages/cli/src/dev.mjs)는 spinon.json의 renderer 또는 직접 지정한 `--renderer document`를 사용한다. 성공하면 ready에 표시된 127.0.0.1 주소를 브라우저에서 연다. Ctrl+C로 종료한다.
 - 프로젝트의 JS·TS 모듈, 루트 App.css, 프로젝트 내 PNG 변경을 감지한다. 빌드 출력에 변화가 있거나 오류에서 복구하면 전체 리로드한다. 현재 화면의 입력·React 상태는 초기화된다. 프로젝트 밖 PNG를 바꾸면 감시 대상이 아니므로 다시 시작한다.
 - 첫 빌드 실패는 명령 오류다. 실행 이후의 빌드 오류나 잘못된 App.css 파일은 마지막 정상 화면 위에 경고를 표시하고 다음 저장을 기다린다. 브라우저에서 실행 오류가 나면 해당 세대에 오류를 표시한다. 가능한 경우 파일·행·열을 1부터 표시한다. 예외 본문은 진단 화면으로 전송하지 않는다.
-- 문서 앱의 버튼·입력값은 숫자 카운터용 frame 이벤트에 넣지 않는다. 이 경로에서 inspect로 문서 트리를 조회할 수 없으며 확인된 프레임이 없으면 STALE(8)이다. [두 번들러의 Chrome 화면과 로그](../internal/evidence/x07-document-dev-2026-12-28/README.md)를 참조한다.
+- 문서 앱의 버튼·입력값은 숫자 카운터용 frame 이벤트에 넣지 않는다. [문서 트리](#문서-트리-조회)는 브라우저가 보고한 뒤 조회할 수 있다. [두 번들러의 Chrome 화면과 로그](../internal/evidence/x07-document-dev-2026-12-28/README.md)를 참조한다.
 
 ## 문서 앱의 모바일 개발
 
@@ -79,7 +79,19 @@ node packages/cli/src/main.mjs dev --project packages/cli/examples/form --platfo
 
 - 0.1.0-draft의 개발 경로다. 실행 중인 Android AVD 또는 iOS Simulator 한 대를 선택한다. 여러 대라면 `--device`를 지정한다. spinon.json의 renderer 설정 또는 `--renderer document`를 사용한다. 세션 종료 시 개발 앱을 제거한다.
 - JSX·App.css와 프로젝트 내 PNG 변경을 감지한다. 성공하면 JS와 셸을 같이 교체하고 앱 전체를 다시 시작하므로 입력과 React 상태가 초기화된다. 빌드 실패 시 현재 앱을 유지한다. 실행 예외는 해당 세대의 이벤트로 보고하고 수정 후 복구한다.
-- `submitted`의 source가 gpu-submit이면 첫 장면 제출이 확인된 것이다. 문서 앱의 inspect는 STALE(8)이다. [프로세스와 오류 처리](../internal/0111-mobile-document-preview.md) · [화면과 로그](../internal/evidence/x11-mobile-document-2026-12-28/README.md)
+- `submitted`의 source가 gpu-submit이면 첫 장면 제출이 확인된 것이다. [문서 트리](#문서-트리-조회)는 별도 조사 파일이 검증돼야 조회할 수 있다. [프로세스와 오류 처리](../internal/0111-mobile-document-preview.md) · [화면과 로그](../internal/evidence/x11-mobile-document-2026-12-28/README.md)
+
+## 문서 트리 조회
+
+실행 중인 dev와 같은 계정에서 sessions의 session과 revision을 읽는다. tree로 확인한 node 번호를 같은 revision과 함께 사용한다.
+
+```sh
+node packages/cli/src/main.mjs sessions --project packages/cli/examples/form --json
+node packages/cli/src/main.mjs inspect tree --session "$SESSION" --revision "$REVISION" --json
+node packages/cli/src/main.mjs inspect node "$NODE" --session "$SESSION" --revision "$REVISION" --json
+```
+
+[개발 문서 조사](../internal/0113-document-inspect.md)는 main 아래의 구조·역할·범위와 단색 배경을 반환한다. source가 dom이면 브라우저 CSS 픽셀, gpu-submit이면 기기 표면 물리 픽셀로 bounds를 해석한다. 모바일은 그리기와 터치 판정 순서 및 제출 호출 시간도 보고한다. 이전 화면 번호·없는 노드·조회할 장면이 없을 때는 STALE(8)이다.
 
 ## 실행 범위
 
@@ -94,7 +106,7 @@ node packages/cli/src/main.mjs dev --project packages/cli/examples/form --platfo
 - `--json`이면 stdout에 `{schemaVersion:1, version:"0.1.0", command, ok:true, data}` 또는 `{schemaVersion:1, version:"0.1.0", command, ok:false, error:{code,message,details}}`를 한 줄씩 기록한다. 명령 실패는 종료 코드와 함께 판단한다. dev 중 복구 가능한 빌드 오류는 build-error와 diagnostic 이벤트이며 명령은 유지된다. 진단의 행·열은 원본 위치가 없으면 null이다.
 - 오류 코드는 차례로 INTERNAL(1), USAGE(2), PROJECT(3), TOOLCHAIN(4), DEVICE(5), BUILD(6), RUNTIME(7), STALE(8)이다. 사람이 읽는 출력은 실패 시 stderr를 쓴다. version은 패키지 버전, devices는 platform·id·state, doctor는 대상별 ready와 checks의 id·ok·오류 시 hint를 반환한다. build는 파일 이름·크기·SHA-256, JS 빌드 시간과 모바일 패키지 정보를 반환한다.
 - [세션 조회](../../packages/cli/src/session.mjs)는 같은 로컬 계정과 임시 루트를 사용한다. 세션 조회 명령에 `--project <경로>`를 지정하면 정규화한 해당 프로젝트 경로로 제한한다. 생략하면 같은 계정의 모든 개발 프로젝트가 대상이다. spinon.json은 64 KiB 이하 일반 파일이어야 한다. 설정과 진입점의 심볼릭 링크를 허용하지 않는다. sessions는 session·platform·id·app·generation·revision 목록을 반환한다. logs, inspect, profile은 `--session`, `--platform`, `--device`의 교집합이 정확히 한 세션이어야 한다. generation은 성공한 번들 세대, revision은 현재 세션의 화면 순번이다. 별도 프로세스의 문서 번호와 다르다.
-- inspect tree와 inspect node는 nodes 배열을 반환한다. 숫자 버튼의 node, role, value, source를 포함한다. 웹의 1은 이 개발 도구의 논리 ID다. 모바일은 Rust 노드·문서·렌더 번호와 표면 세대, 프레임, 물리 영역을 기록한다. 확인 대기 중 또는 `--revision`과 현재 버전이 다르면 STALE이다.
+- inspect tree와 inspect node는 nodes 배열을 반환한다. 숫자 버튼 프로젝트에서는 node, role, value, source를 포함한다. 웹의 1은 이 개발 도구의 논리 ID다. 모바일은 Rust 노드·문서·렌더 번호와 표면 세대, 프레임, 물리 영역을 기록한다. 확인 대기 중 또는 `--revision`과 현재 버전이 다르면 STALE이다.
 - logs의 events는 UTC 시각과 이벤트 종류, 화면 순번을 포함한다. 최근 100건 중 `--limit` 1~100건, 기본 30건이다. 원본 콘솔이나 임의 앱 문자열을 보관하지 않는다. profile의 builds는 최근 20회에 대해 세대, JS 빌드 종료 시각, 처리 시간(ms), JS 크기와 해시를 반환한다. GPU 프로파일은 아니다.
 - [실행 근거](../internal/evidence/s13-developer-cli-2026-12-27/README.md)에는 실제 브라우저와 가상 기기의 두 번의 코드 변경이 있다. 실기기·공개 배포 버전은 미검증이다. 첫 계약이므로 이전 버전 이관 절차는 없다.
 

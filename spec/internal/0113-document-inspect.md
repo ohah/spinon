@@ -1,0 +1,23 @@
+# 0113 · 개발 문서 트리 조사
+
+**계약 버전** `0.1.0-draft` · X13
+
+[개발 명령](../api/cli.md#문서-트리-조회) · [MCP](../api/mcp.md) · [세 플랫폼 실행 기록](evidence/x13-document-tree-2026-12-28/README.md)
+
+## 공통
+
+- dev의 같은 프로젝트·기기·세션에서 가장 최근에 수신해 검증한 장면을 조회한다. [세션](../../packages/cli/src/session.mjs)의 revision은 보고를 받아들일 때마다 증가한다. 한 번의 입력이 여러 제출을 만들 수 있고, 폴링 사이의 모든 제출을 기록하지 않는다. document-frame 이벤트는 노드 수와 출처·순번 등 요약만 담는다. 세션에는 최신 배열 한 개만 보관한다.
+- 노드는 main부터 문서 순서다. node는 양의 정수이고 parent는 먼저 나온 부모의 번호다. 루트에만 0을 쓴다. tag와 role은 지원 요소 또는 #text와 태그 기준의 역할이다. disabled는 비활성 속성이다. 기기 보조 기술이 실제로 읽는 이름·순서와 다를 수 있다. 숫자 키는 같은 세대의 같은 프로세스 또는 브라우저 문서 안에서만 비교한다.
+- bounds는 현재 창에서 자르기 전의 [x, y, 너비, 높이]다. 상자가 없거나 모바일에서 회전 등 변환을 해석하지 못하면 null이다. background는 알 수 있는 단색 sRGB 배경의 0~1 RGBA이며 없으면 null이다. 투명·미지정 처리에는 플랫폼 차이가 있다. 글자·입력값·속성 문자열·전체 계산 스타일·합성 이미지·원본 위치는 반환하지 않는다.
+- [검사기](../../packages/cli/src/tree.mjs)는 태그 목록, 유한한 좌표, 크기, 색상, 중복 노드와 부모 참조, 한도(256노드·65,536바이트)를 확인한다. 지원 범위를 벗어난 트리는 일부만 내보내지 않는다. 세션 종료, 새 빌드 시작 후 첫 결과 이전, 런타임 실패, 장면 부재, 잘못된 노드나 revision은 STALE이다. 빌드 오류로 이전 앱이 유지되는 동안에는 이전 세대를 조회한다.
+
+## 모바일
+
+- [Rust 진입점](../../crates/spinon-ffi/src/runtime_gpu/ffi/inspect.rs)은 cli-document-inspect 기능과 SPINON_CLI_PREVIEW 개발 앱에서만 연결한다. 렌더 큐에서 draw 직후 `spinon_runtime_gpu_host_inspect(host)`를 호출한다. 호스트는 호출 동안 유효해야 한다. null이면 조회할 장면이 없다. 반환한 UTF-8 JSON 복사본은 spinon_runtime_gpu_controls_free로 한 번 반환한다.
+- [앱](../../packages/cli/native/document_preview.h)은 PID, 프로세스 내 제출 번호 frame, submitUs, 문서 순번·렌더 순번·배율·뷰포트·스크롤·노드 배열을 앱 전용 임시 파일에서 trace.txt.tree로 교체한다. [수신](../../packages/cli/src/native.mjs)은 PID와 파일 길이, 역행한 프레임을 확인한다. 새 프로세스를 시작하기 전에 이전 파일을 지운다.
+- source는 gpu-submit이다. viewport는 CSS 픽셀, scroll과 bounds는 표면 기준 물리 픽셀이고 scale이 변환 배율이다. paintOrder와 hitTestOrder는 장면에 저장된 순서다. submitUs는 뷰포트 동기화부터 draw 반환까지 CPU에서 관찰한 마이크로초다. 이전 JS 처리와 OS 화면 합성 시간은 포함하지 않는다. 화면이 가려졌거나 앱이 백그라운드인지는 이 값으로 판정할 수 없다.
+
+## 웹
+
+- [브라우저 관찰기](../../packages/cli/src/web-tree.mjs)는 main#app에 WeakMap ID를 붙여 변경·입력·스크롤·크기 변경을 프레임 단위로 모은다. source는 dom이다. viewport와 bounds, scroll은 CSS 픽셀이다. 단색 배경은 지원하는 rgb·rgba 값에서 읽는다. GPU 순서와 제출 시간은 제공하지 않는다.
+- 로컬 서버는 같은 origin, 실행 토큰, 현재 세대 및 관찰을 마지막으로 연 문서의 임의 키를 확인한다. 한 문서에서 중복되거나 뒤늦은 결과는 409로 거절한다. 브라우저 종료 자체는 dev의 종료가 아니므로 마지막으로 보고된 장면이 남을 수 있다. 임의 시점의 CSS 애니메이션을 추적하거나 브라우저의 전체 요소 검사기를 제공하지 않는다.

@@ -11,6 +11,8 @@ mod tests;
 mod controls;
 #[cfg(feature = "c04-runtime-gpu-fixture-test")]
 mod fixtures;
+#[cfg(feature = "cli-document-inspect")]
+mod inspect;
 mod surface;
 
 const ERR_ARGUMENT: i32 = -1;

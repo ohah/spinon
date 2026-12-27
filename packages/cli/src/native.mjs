@@ -1,5 +1,6 @@
+import { parseDocumentTree } from './tree.mjs';
 import { join, resolve } from 'node:path';
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, copyFileSync, cpSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, copyFileSync, cpSync, existsSync, lstatSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createHash, randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -30,7 +31,7 @@ export function nativeBuild(platform, code, directory, dev, shell) {
     if (document) demand(!shell.includes(')' + token + '"') && !shell.includes('\0'),'BUILD','앱 문서 문자열을 확인하세요.');
     writeFileSync(env.SPINON_CLI_RENDERER, literal('kRenderer',code) + (document ? literal('kShell',shell) : ''));
     const commands = [
-      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? 'c04-runtime-gpu' : 's05-counter-app-fixture-test']],
+      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-inspect' : 'c04-runtime-gpu') : 's05-counter-app-fixture-test']],
       ['bash',[join(host,'build.sh'),raw,target,...(document ? ['document'] : [])]],
     ];
     for (const [cmd,args] of commands) {
@@ -98,6 +99,24 @@ export function preview(device, directory, packageInfo) {
     const file = join(docs,'trace.txt');
     return existsSync(file) ? readFileSync(file,'utf8').trim() : '';
   }
+  function documentTree() {
+    if (!ios) {
+      const current = shell('pidof',id);
+      demand(current === pid,'STALE','앱 프로세스가 교체됐습니다.');
+      return inside('if test -f files/trace.txt.tree; then head -c 65537 files/trace.txt.tree; fi');
+    }
+    try { process.kill(Number(pid),0); }
+    catch { throw new Diagnostic('STALE','앱 프로세스가 종료됐습니다.'); }
+    const path = join(docs,'trace.txt.tree');
+    try {
+      const file = lstatSync(path);
+      if (!file.isFile() || file.size > 65536) return '';
+      return readFileSync(path,'utf8');
+    } catch (error) {
+      if (error.code === 'ENOENT') return '';
+      throw error;
+    }
+  }
   function launch() {
     seen = 0;
     if (ios) pid = sim('launch',id).split(' ').at(-1);
@@ -123,10 +142,10 @@ export function preview(device, directory, packageInfo) {
       else write('preview.js',code);
       if (ios) {
         if (pid) run('xcrun',[...simctl,'terminate',device.id,id]);
-        for (const name of ['trace.txt','proof']) rmSync(join(docs,name),{force:true});
+        for (const name of ['trace.txt','trace.txt.tree','proof']) rmSync(join(docs,name),{force:true});
       } else {
         shell('am','force-stop',id);
-        inside('rm -f files/trace.txt files/proof');
+        inside('rm -f files/trace.txt files/trace.txt.tree files/proof');
       }
       launch();
     },
@@ -144,8 +163,17 @@ export function preview(device, directory, packageInfo) {
           runtime.report('exception 0 0 0');
           return null;
         }
-        if (last?.pid === pid || !lines.includes(pid+' document submitted')) return null;
-        return {pid,source:'gpu-submit'};
+        if (!lines.includes(pid+' document submitted')) return null;
+        const tree = parseDocumentTree(documentTree(),pid);
+        if (!tree) {
+          invalidate();
+          return {pid,source:'gpu-submit',frame:last?.frame};
+        }
+        if (last?.pid === pid && tree.frame <= last.frame) {
+          if (tree.frame < last.frame) invalidate();
+          return null;
+        }
+        return tree;
       }
       demand(!lines.some(line => /^\d+ (surface|tap|confirm) -/.test(line)),
         'RUNTIME','앱 실행이 실패했습니다. 버튼의 숫자와 처리기를 확인하세요.');

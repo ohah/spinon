@@ -6,6 +6,7 @@
 #include <string>
 #ifdef SPINON_CLI_PREVIEW
 #include "document_preview.h"
+#include <chrono>
 #endif
 
 // render 큐에서만 접근한다. 표면이 바뀌어도 같은 세션을 유지한다.
@@ -99,7 +100,17 @@ struct AppHost {
   }
 
   bool draw() {
-    return !spinon_runtime_gpu_host_sync_viewport(host, timeout, report, sizeof(report)) &&
-           !spinon_runtime_gpu_host_draw(host, report, sizeof(report));
+#ifdef SPINON_CLI_PREVIEW
+    const auto start = std::chrono::steady_clock::now();
+#endif
+    const bool ok = !spinon_runtime_gpu_host_sync_viewport(host, timeout, report, sizeof(report)) &&
+                    !spinon_runtime_gpu_host_draw(host, report, sizeof(report));
+#ifdef SPINON_CLI_PREVIEW
+    const auto elapsed = std::chrono::steady_clock::now() - start;
+    char *tree = ok ? spinon_runtime_gpu_host_inspect(host) : nullptr;
+    spinon_preview::DocumentTree(tree, std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count());
+    spinon_runtime_gpu_controls_free(tree);
+#endif
+    return ok;
   }
 };

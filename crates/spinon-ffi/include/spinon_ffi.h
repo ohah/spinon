@@ -345,6 +345,10 @@ int32_t spinon_runtime_gpu_host_sync_viewport(SpinonRuntimeGpuHost *host,
 /* 렌더 큐에서 직전 draw의 컨트롤 JSON을 읽습니다. 성공 시 반환한 문자열은
    spinon_runtime_gpu_controls_free에 한 번 넘깁니다. 오류 시 NULL입니다. */
 char *spinon_runtime_gpu_host_controls(SpinonRuntimeGpuHost *host);
+#if defined(SPINON_CLI_PREVIEW) && SPINON_CLI_PREVIEW
+/* cli-document-inspect 전용. 반납에는 아래의 controls_free를 한 번 사용합니다. */
+char *spinon_runtime_gpu_host_inspect(SpinonRuntimeGpuHost *host);
+#endif
 void spinon_runtime_gpu_controls_free(char *controls);
 /* 직전 draw에서 받은 입력 노드와 UTF-16 코드 유닛을 전달하고 성공 뒤 draw합니다. */
 int32_t spinon_runtime_gpu_host_edit_text(SpinonRuntimeGpuHost *host,

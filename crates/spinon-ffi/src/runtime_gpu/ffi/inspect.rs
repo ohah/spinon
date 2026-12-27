@@ -1,0 +1,117 @@
+use super::{RuntimeGpuHost, SpinonRuntimeGpuHost, raw_host};
+use serde_json::json;
+use spinon_core::HostNodeKind;
+use std::collections::BTreeMap;
+use std::ffi::{CString, c_char};
+use std::ptr;
+
+// 원문과 속성값은 수집하지 않는다. 앱 셸 아래의 알려진 태그와 배치 숫자만 보낸다.
+fn inspect(host: &RuntimeGpuHost) -> Option<CString> {
+    let (sequence, current) = host.presentation.lock_current();
+    let scene = current
+        .as_ref()
+        .filter(|s| s.presented && s.sequence == sequence)?;
+    let snapshot = &scene.snapshot;
+    let key = snapshot.key();
+    let doc = host.session.document_for_scene(key)?;
+    let scale = snapshot
+        .page_scale_transform()
+        .map_or(1., |m| m.physical_scale());
+    let boxes = snapshot
+        .boxes()
+        .iter()
+        .map(|b| (b.node_id(), b))
+        .collect::<BTreeMap<_, _>>();
+    let mut pending: Vec<_> = doc.root_children().map(|h| (h, 0_u64)).collect();
+    pending.reverse();
+    let mut nodes = Vec::new();
+    while let Some((handle, parent)) = pending.pop() {
+        let id = handle.id().get();
+        let (tag, disabled) = match doc.node(handle)?.kind() {
+            HostNodeKind::Element(e) => (
+                e.local_name(),
+                e.attributes()
+                    .keys()
+                    .any(|a| a.namespace().is_none() && a.local_name() == "disabled"),
+            ),
+            HostNodeKind::Text(_) => ("#text", false),
+        };
+        let app = parent != 0 || tag == "main";
+        if app {
+            if nodes.len() >= 256
+                || !matches!(
+                    tag,
+                    "main"
+                        | "div"
+                        | "button"
+                        | "span"
+                        | "input"
+                        | "img"
+                        | "p"
+                        | "a"
+                        | "ul"
+                        | "li"
+                        | "#text"
+                )
+            {
+                return None;
+            }
+            let layout = boxes.get(&handle.id()).and_then(|item| {
+                let place = snapshot.box_place(handle.id());
+                if place.map().is_some() {
+                    return None;
+                }
+                let rect = place.shown_box(item).frame_css_px();
+                let [dx, dy] = place.scroll_px();
+                let fill = item
+                    .paint()
+                    .color()
+                    .map(|c| [c.red(), c.green(), c.blue(), c.alpha()]);
+                Some(json!([
+                    [
+                        rect.x() * scale - dx as f32,
+                        rect.y() * scale - dy as f32,
+                        rect.width() * scale,
+                        rect.height() * scale
+                    ],
+                    item.paint_order(),
+                    item.hit_test_order(),
+                    fill
+                ]))
+            });
+            nodes.push(json!([id, parent, tag, disabled, layout]));
+        }
+        if let Some(children) = doc.children(handle) {
+            let first = pending.len();
+            pending.extend(children.map(|h| (h, if app { id } else { 0 })));
+            pending[first..].reverse();
+        }
+    }
+    if nodes.is_empty() || host.presentation_sequence() != sequence {
+        return None;
+    }
+    let v = snapshot.viewport_css_px();
+    let data = json!([
+        key.document_revision().get(),
+        key.render_tree_revision().get(),
+        scale,
+        [v.width(), v.height()],
+        snapshot.page_scroll_px(),
+        nodes
+    ]);
+    CString::new(serde_json::to_vec(&data).ok()?).ok()
+}
+
+#[unsafe(no_mangle)]
+/// 개발 중 직전 GPU 제출 장면의 문서 구조와 상자 정보를 UTF-8 JSON으로 복사합니다.
+///
+/// # Safety
+/// host가 유효한 동안 draw와 같은 렌더 큐에서 호출합니다. null이 아닌 결과는
+/// spinon_runtime_gpu_controls_free로 한 번만 반환합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_inspect(
+    host: *mut SpinonRuntimeGpuHost,
+) -> *mut c_char {
+    raw_host(host)
+        .and_then(inspect)
+        .map_or(ptr::null_mut(), CString::into_raw)
+}

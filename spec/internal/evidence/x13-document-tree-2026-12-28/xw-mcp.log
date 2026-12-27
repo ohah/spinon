@@ -1,0 +1,10 @@
+web 8 12 nodes 11 CLI MCP STALE ok
+✔ 실행 중인 문서 앱의 CLI와 MCP 조사 결과 대조 (230.357833ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 369.314208

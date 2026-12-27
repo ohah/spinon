@@ -45,6 +45,13 @@ export function publish(target, id, emit, directory=process.cwd()) {
       state.tree = null;
       record('pending');
     },
+    document(data) {
+      state.revision++;
+      state.tree = {...data,revision:state.revision,generation:state.generation};
+      // 노드 배열은 최신본 하나만 보관하고 로그에는 제출 요약만 남긴다.
+      const {source,frame,submitUs,nodes} = data;
+      record('document-frame',{source,frame,submitUs,count:nodes.length});
+    },
     frame(data) {
       state.revision++;
       state.tree = {...data,revision:state.revision,generation:state.generation};
@@ -87,6 +94,12 @@ export function query(command, options={}) {
   }
   if (command === 'profile') return {...summary(s),scope:s.builds.at(-1)?.bundler ?? 'vite',builds:s.builds};
   demand(s.tree && s.tree.generation === s.generation,'STALE','확인된 화면이 없습니다.');
+  if (s.tree.nodes) {
+    const {nodes,...scene} = s.tree;
+    const selected = options.node ? nodes.filter(n=>String(n.node)===options.node) : nodes;
+    demand(selected.length,'STALE','현재 화면에 해당 노드가 없습니다.');
+    return {...summary(s),...scene,nodes:selected};
+  }
   demand(!options.node || String(s.tree.node) === options.node,'STALE','현재 화면에 해당 노드가 없습니다.');
   return {...summary(s),nodes:[s.tree]};
 }

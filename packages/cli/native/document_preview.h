@@ -3,6 +3,7 @@
 #error "문서 앱 개발 빌드에서만 사용합니다"
 #endif
 #include "preview_trace.h"
+#include <atomic>
 #include <cerrno>
 #include <cstdint>
 #include <memory>
@@ -31,7 +32,24 @@ inline bool ReadDocument(const std::string &dir, std::string &shell, std::string
          std::fgetc(file.get()) == EOF && !std::ferror(file.get());
 }
 
+// 앱 프로세스 안에서 화면을 다시 만들어도 제출 번호를 다시 쓰지 않는다.
+inline void DocumentTree(const char *tree, long long micros) {
+  static std::atomic<unsigned long long> serial{0};
+  const auto path = TracePath() + ".tree";
+  const auto tmp = path + ".tmp";
+  if (tree) {
+    if (FILE *file = std::fopen(tmp.c_str(), "w")) {
+      const int n = std::fprintf(file, "[%d,%llu,%lld,%s]", getpid(), ++serial, micros, tree);
+      const int closed = std::fclose(file);
+      if (n > 0 && n <= 65536 && closed == 0 && std::rename(tmp.c_str(), path.c_str()) == 0) return;
+      std::remove(tmp.c_str());
+    }
+  }
+  std::remove(path.c_str());
+}
+
 inline void DocumentStatus(bool ok) {
+  if (!ok) DocumentTree(nullptr, 0);
   if (FILE *file = std::fopen(TracePath().c_str(), "a")) {
     std::fprintf(file, "%d document %s\n", getpid(), ok ? "submitted" : "failed");
     std::fclose(file);

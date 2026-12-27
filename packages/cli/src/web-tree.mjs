@@ -1,0 +1,85 @@
+import { randomBytes } from 'node:crypto';
+import { parseWebTree } from './tree.mjs';
+
+// 한 세대에서 마지막으로 관찰을 시작한 문서 하나만 받는다. 장면 응답 역전도 거절한다.
+export function treeReceiver(session, reporter) {
+  let page, generation, frame;
+  return (req, send) => {
+    const requested = session.generation;
+    const size = Number(req.headers['content-length']);
+    if (!Number.isSafeInteger(size) || size < 1 || size > 65536) {
+      req.resume();
+      return send('',undefined,413);
+    }
+    const chunks = [];
+    req.on('data',chunk=>chunks.push(chunk));
+    req.on('error',()=>{});
+    req.on('end',()=>{
+      if (session.generation !== requested || reporter().failed) return send('',undefined,409);
+      const raw = Buffer.concat(chunks).toString('utf8');
+      if (raw === 'open') {
+        page = randomBytes(16).toString('hex');
+        generation = requested;
+        frame = 0;
+        session.invalidate();
+        return send(page);
+      }
+      if (!page || generation !== requested || req.headers['x-spinon-page'] !== page) return send('',undefined,409);
+      let packet;
+      try { packet = JSON.parse(raw); } catch { return send('',undefined,400); }
+      if (!Array.isArray(packet) || !Number.isSafeInteger(packet[0]) || packet[0] <= frame) return send('',undefined,409);
+      frame = packet[0];
+      const tree = parseWebTree(packet);
+      if (tree) session.document(tree);
+      else session.invalidate();
+      send('');
+    });
+  };
+}
+
+// 이 함수는 개발 서버가 브라우저에 전달한다. 텍스트, 속성 문자열, 입력값은 읽지 않는다.
+export async function observeDocument(endpoint) {
+  const response = await fetch(endpoint,{method:'POST',body:'open'}).catch(()=>null);
+  if (!response?.ok) return;
+  const page = await response.text();
+  const root = document.getElementById('app');
+  const allowed = new Set(['main','div','button','span','input','img','p','a','ul','li','#text']);
+  const ids = new WeakMap();
+  let serial = 0, frame = 0, pending = 0;
+  function post(body) {
+    fetch(endpoint,{method:'POST',body,headers:{'X-Spinon-Page':page}}).catch(()=>{});
+  }
+  function capture() {
+    pending = 0;
+    const rows = [];
+    const stack = [[root,0]];
+    while (stack.length) {
+      const [el,parent] = stack.pop();
+      const tag = el.nodeType === 3 ? '#text' : el.localName;
+      if (rows.length === 256 || !allowed.has(tag)) return post(JSON.stringify([++frame]));
+      if (!ids.has(el)) ids.set(el,++serial);
+      const id = ids.get(el);
+      let layout = null;
+      if (tag !== '#text' && el.getClientRects().length) {
+        const rect = el.getBoundingClientRect();
+        const color = getComputedStyle(el).backgroundColor;
+        const rgba = /^rgba?\(/.test(color) ? color.slice(color.indexOf('(')+1,-1).split(',').map(Number) : [];
+        const background = rgba.length>=3 ? [rgba[0]/255,rgba[1]/255,rgba[2]/255,rgba[3]??1] : null;
+        layout = [[rect.x,rect.y,rect.width,rect.height],null,null,background];
+      }
+      rows.push([id,parent,tag,el.disabled===true,layout]);
+      for (let child=el.lastChild;child;child=child.previousSibling) {
+        if (child.nodeType===8) continue;
+        if (stack.length+rows.length>=256) return post(JSON.stringify([++frame]));
+        stack.push([child,id]);
+      }
+    }
+    const body = JSON.stringify([++frame,[innerWidth,innerHeight],[scrollX,scrollY],rows]);
+    post(body.length <= 65536 ? body : JSON.stringify([frame]));
+  }
+  const update = () => { if (!pending) pending = requestAnimationFrame(capture); };
+  new MutationObserver(update).observe(root,{childList:true,subtree:true,attributes:true,characterData:true});
+  new ResizeObserver(update).observe(root);
+  for (const type of ['scroll','resize','input','load']) addEventListener(type,update,true);
+  update();
+}
