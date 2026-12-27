@@ -62,7 +62,9 @@ void Wait(const Session &session, const std::string &condition) {
 }  // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 11) return 2;
+  if (argc != 12) return 2;
+  Check(Eval(Open(), Read(argv[11])) == 0, "플랫폼 난수와 UUID");
+  std::puts("crypto=match uuid=256");
   {
     auto objects = Open();
     Check(Eval(objects, Read(argv[10])) == 0, "요청과 응답 입력");

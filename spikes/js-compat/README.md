@@ -86,3 +86,7 @@ python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
 ## J06 요청과 응답
 
 `node web-reference.mjs fetch`로 네트워크 전송 없이 헤더·복제·본문 소비를 수집한다. 두 모바일 세션은 같은 Promise 관측을 대조하고 전송 호스트가 없는 상태에서 fetch가 노출되지 않는지 검사한다.
+
+## J08 플랫폼 난수
+
+`node web-reference.mjs crypto`는 임시 루프백 페이지에서 보안 컨텍스트를 확인하고 Chrome 결과를 추출한다. 원본 난수와 UUID를 출력하지 않는다. 모바일에서는 동일한 검사를 실행한다.

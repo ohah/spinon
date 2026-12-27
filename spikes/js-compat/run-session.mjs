@@ -82,6 +82,7 @@ try {
       referenceCase('encoding', 'j05-encoding-2026-12-27'),
       referenceCase('abort', 'j05-abort-2026-12-27'),
       referenceCase('fetch', 'j06-fetch-2026-12-27'),
+      referenceCase('crypto', 'j08-random-2026-12-27'),
     ];
     names = entries.map(([name]) => name);
     const files = entries.map(([name, text]) => {

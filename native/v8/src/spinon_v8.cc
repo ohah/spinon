@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <limits>
 #include <map>
 #include <memory>
@@ -841,9 +842,10 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 }  // namespace
 
 #include "spinon_diagnostics.inc"
+#include "spinon_encoding.inc"
+#include "spinon_random.inc"
 #include "spinon_tasks.inc"
 #include "spinon_frames.inc"
-#include "spinon_encoding.inc"
 #include "spinon_url.inc"
 #include "spinon_fetch.inc"
 

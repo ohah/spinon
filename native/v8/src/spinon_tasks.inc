@@ -149,7 +149,8 @@ extern "C" int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime) {
                            install("queueMicrotask", QueueMicrotask, false) &&
                            InstallPerformanceClock(runtime, context) &&
                            InstallTaskDiagnostics(isolate, context) &&
-                           InstallAbortSignals(isolate, context);
+                           InstallAbortSignals(isolate, context) &&
+                           InstallPlatformRandom(isolate, context);
   return runtime->tasks_enabled ? 0 : -1;
 }
 
