@@ -1,0 +1,170 @@
+{
+  "before": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Counter",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531 / 1",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Add",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "28206 document submitted"
+    ]
+  },
+  "inner": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Counter",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531 / 1",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Add",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "28206 document submitted",
+      "28206 refresh 1 submitted"
+    ]
+  },
+  "plus3": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Counter",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531 / 4",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Add",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "28206 document submitted",
+      "28206 refresh 1 submitted"
+    ]
+  },
+  "outer": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Counter",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531 / 4",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Add",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "28206 document submitted",
+      "28206 refresh 1 submitted",
+      "28206 refresh 2 submitted"
+    ]
+  },
+  "plus6": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Counter",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "97531",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "97531 / 10",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Add",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "28206 document submitted",
+      "28206 refresh 1 submitted",
+      "28206 refresh 2 submitted"
+    ]
+  },
+  "reset": {
+    "nodes": [
+      {
+        "text": "",
+        "description": "Counter",
+        "bounds": "[74,202][1006,312]"
+      },
+      {
+        "text": "Name",
+        "description": "Name",
+        "bounds": "[74,354][756,501]"
+      },
+      {
+        "text": "",
+        "description": "Guest / 10",
+        "bounds": "[74,543][1006,627]"
+      },
+      {
+        "text": "",
+        "description": "Add",
+        "bounds": "[74,669][756,816]"
+      }
+    ],
+    "trace": [
+      "29305 document submitted"
+    ]
+  }
+}

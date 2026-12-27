@@ -100,15 +100,17 @@ node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bun
 
 | 변경 | 동작 |
 | --- | --- |
-| 같은 구성의 App과 JSX·TSX 컴포넌트, 로컬 PNG | 기존 React 상태로 모듈 교체 시도 |
+| 같은 구성의 App과 JSX·TSX 컴포넌트, 로컬 훅과 PNG | 기존 React 상태로 모듈 교체 시도 |
 | App.css만 변경 | 스타일 갱신 |
-| 훅 순서·상태 초기값 변경, 외부 JS 모듈·사용자 정의 훅, JS와 CSS 동시 변경 | 전체 리로드 |
+| 훅 순서·상태 초기값 변경, 외부 JS 모듈·판정할 수 없는 훅, JS와 CSS 동시 변경 | 전체 리로드 |
 | 구문 오류 | 직전 정상 앱 유지 |
 | 교체 실패·시간 초과 | 전체 리로드 후 다시 실패하면 실행 오류 표시 |
 
 웹의 refresh-available은 현재 세대의 모듈 제공을 뜻한다. refresh-accepted는 브라우저의 수락 또는 모바일에서 새 장면을 제출한 뒤의 응답이다. refresh-fallback은 교체 실패 후 전체 재시작, refresh-reset은 이전 교체 가능 앱이 전체 리로드 경로로 전환됐음을 알린다. 두 경우 모두 입력이 초기화될 수 있다. [대상 함수와 수명](../internal/0116-react-refresh.md) · [Vite·Rspack 여섯 조합](../internal/evidence/x11-react-refresh-2026-12-28/README.md)
 
 2026-12-28에 [여러 컴포넌트 파일](../internal/0116-react-refresh.md#여러-컴포넌트-파일)로 범위를 넓혔다. [예제](../../packages/cli/examples/components/App.jsx)를 복사해 실행하고 이름을 입력한 뒤 Add를 한 번 누른다. parts/Counter.tsx의 증가량을 3으로 바꾼 뒤 한 번 더 누르면 입력이 유지되며 4가 표시된다. [검증](../internal/evidence/x11-components-2026-12-28/README.md)
+
+같은 날 [로컬 사용자 정의 훅](../internal/0116-react-refresh.md#로컬-사용자-정의-훅)도 추가했다. [훅 예제](../../packages/cli/examples/hooks/App.jsx)에서 1을 표시한 뒤 useStep.js의 곱셈 계수를 3으로 바꾸고 다시 누르면 4가 된다. [여섯 조합의 기록](../internal/evidence/x11-hooks-2026-12-28/README.md)
 
 ## 문서 트리 조회
 

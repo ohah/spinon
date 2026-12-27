@@ -128,11 +128,11 @@ test('교체 중의 실패는 새 앱의 실행 실패와 구분하고 이후 �
   assert.deepEqual(packets, ['exception 0 7 9']);
 });
 
-function example(t) {
+function example(t, name = 'components') {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'spinon-components-')));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const dir = join(root, 'app');
-  cpSync(new URL('../examples/components/', import.meta.url), dir, { recursive: true });
+  cpSync(new URL('../examples/' + name + '/', import.meta.url), dir, { recursive: true });
   return dir;
 }
 
@@ -194,5 +194,84 @@ for (const bundler of ['vite', 'rspack']) {
     const fallback = await devCompiler(changed, dir, 'ios', bundler, 'document')();
     assert.ok(!fallback.refresh);
     assert.ok(!fallback.code.includes('__spinonRefresh'));
+  });
+}
+
+test('중첩한 훅은 별도 컴포넌트로 등록하지 않고 사용처에 상태 변경을 전파한다', t => {
+  const dir = example(t, 'hooks');
+  const nested = join(dir, 'useStep.js');
+  const outer = join(dir, 'useCount.ts');
+  const child = readFileSync(nested, 'utf8');
+  const parent = readFileSync(outer, 'utf8');
+  const before = components(dir);
+  assert.equal(before.sources.size, 3);
+  assert.equal(before.aliases.size, 1);
+  writeFileSync(nested, child.replace('size * 1', 'size * 3'));
+  assert.equal(components(dir).entry, before.entry);
+  writeFileSync(nested, child.replace('useState(0)', 'useState(10)'));
+  assert.notEqual(components(dir).entry, before.entry);
+  assert.notEqual(components(dir).key, before.key);
+  for (const invalid of [
+    child.replace('useStep()', 'useOther()'),
+    child.replace('export default', 'export'),
+    child.replace('const [count', 'if (false) useState(4); const [count'),
+    child + '\nexport const extra = 0;',
+    'console.log();\n' + child,
+    "import { useCount } from './useCount.ts';\n" + child,
+  ]) {
+    writeFileSync(nested, invalid);
+    assert.equal(components(dir), null);
+  }
+  writeFileSync(nested, child);
+  for (const invalid of [parent.replaceAll('useStep','useAlias').replace('useAlias.js','useStep.js'),
+    parent.replace('useStep();', 'useUnknown();'), parent.replace('useStep();', 'useStep;')]) {
+    writeFileSync(outer, invalid);
+    assert.equal(components(dir), null);
+  }
+  writeFileSync(outer, parent);
+  const main = join(dir, 'App.jsx');
+  const app = readFileSync(main, 'utf8');
+  writeFileSync(main, "import useStep from './useStep.js';\n" +
+    app.replace('  return <div', '  const [shared] = useStep();\n  return <div'));
+  const shared = components(dir);
+  assert.equal(shared.sources.size, 3);
+  assert.equal(shared.aliases.size, 1);
+  writeFileSync(nested, child.replace('useState(0)', 'useState(5)'));
+  assert.notEqual(components(dir).entry, shared.entry);
+});
+
+for (const bundler of ['vite', 'rspack']) {
+  test(bundler + ' 안쪽 JS 훅과 바깥 TS 훅의 콜백을 교체하고 원본 위치를 보존한다', async t => {
+    const dir = example(t, 'hooks');
+    const build = devCompiler(compile, dir, 'android', bundler, 'document');
+    const { context, batches } = preview();
+    const cold = await build();
+    runInContext(cold.code, context);
+    const button = batches[0].find(op => op.type === 'createElement' && op.name === 'button').id;
+    const click = expected => {
+      context.event(button);
+      assert.deepEqual(Array.from(batches.at(-1), op => op.data), [String(expected)]);
+    };
+    click(1);
+    for (const [name, before, after, expected] of [
+      ['useStep.js', 'size * 1', 'size * 3', 4],
+      ['useCount.ts', 'number = 1', 'number = 2', 10],
+    ]) {
+      const file = join(dir, name);
+      writeFileSync(file, readFileSync(file, 'utf8').replace(before, after));
+      const update = await build();
+      assert.equal(update.refresh.key, cold.refresh.key);
+      runInContext(update.refresh.patch, context);
+      click(expected);
+      const map = JSON.parse(update.map);
+      assert.equal(map.sourcesContent[map.sources.indexOf(name)], readFileSync(file, 'utf8'));
+      const lines = update.refresh.patch.split('\n');
+      const marker = name === 'useStep.js' ? 'size * 3' : 'step = 2';
+      const index = lines.findIndex(line => line.includes(marker));
+      assert.ok(index > 0);
+      const pos = new SourceMap(map).findEntry(index, lines[index].indexOf(marker));
+      assert.equal(pos.originalSource, name);
+      assert.equal(pos.originalLine, 4);
+    }
   });
 }
