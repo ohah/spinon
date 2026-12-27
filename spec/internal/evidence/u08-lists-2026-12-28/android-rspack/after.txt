@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: observation=기록 없음=android.widget.TextView 목록 없음 번호=android.widget.EditText 입력 73=android.widget.TextView 저장=android.widget.Button 참가자 73=android.widget.TextView 저장=android.widget.Button ListView[1×1] row=0 다시 쓰기=android.widget.TextView android.text.style.AccessibilityClickableSpan[0,5) 기록 없음=android.widget.TextView 저장=android.widget.Button 목록 없음
+INSTRUMENTATION_CODE: 0

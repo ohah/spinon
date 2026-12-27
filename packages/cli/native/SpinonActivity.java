@@ -9,6 +9,7 @@ import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.os.SystemClock;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -245,8 +246,64 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         @Override public boolean dispatchTouchEvent(MotionEvent event) { return false; }
     }
 
+    // 문서의 단순 텍스트 목록은 한 열로 노출한다. 그리기와 터치는 계속 표면이 맡는다.
+    @SuppressWarnings("deprecation")
+    private final class Rows extends FrameLayout {
+        private int count;
+        private final class Row extends View {
+            int index;
+            Row() {
+                super(SpinonActivity.this);
+                setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+            }
+            @Override public CharSequence getAccessibilityClassName() { return "android.widget.TextView"; }
+            @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(info);
+                info.setCollectionItemInfo(AccessibilityNodeInfo.CollectionItemInfo.obtain(index,1,0,1,false,false));
+            }
+        }
+
+        Rows() {
+            super(SpinonActivity.this);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+        }
+        @Override public CharSequence getAccessibilityClassName() { return "android.widget.ListView"; }
+        @Override public boolean dispatchTouchEvent(MotionEvent event) { return false; }
+        @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            info.setCollectionInfo(AccessibilityNodeInfo.CollectionInfo.obtain(count,1,false));
+        }
+
+        void update(JSONArray rows, int left, int top, int right, int bottom) throws JSONException {
+            count = rows.length();
+            int visible = 0;
+            for (int index=0; index<count; index++) {
+                JSONObject item = rows.getJSONObject(index);
+                double x = item.getDouble("x"), y = item.getDouble("y");
+                int l = Math.max(left,(int)Math.round(x)), t = Math.max(top,(int)Math.round(y));
+                int r = Math.min(right,(int)Math.round(x+item.getDouble("width")));
+                int b = Math.min(bottom,(int)Math.round(y+item.getDouble("height")));
+                if (l>=r || t>=b) continue;
+                Row row = (Row)getChildAt(visible++);
+                if (row==null) {
+                    row = new Row();
+                    addView(row);
+                }
+                row.index = index;
+                row.setContentDescription(item.getString("label"));
+                LayoutParams bounds = new LayoutParams(r-l,b-t);
+                bounds.leftMargin = l-left;
+                bounds.topMargin = t-top;
+                row.setLayoutParams(bounds);
+            }
+            while (getChildCount()>visible) removeViewAt(getChildCount()-1);
+            setVisibility(visible>0 ? VISIBLE : INVISIBLE);
+        }
+    }
+
     // 접근성 탐색은 네이티브 컨트롤을 사용하고 일반 터치는 SurfaceView에서 판정한다.
     private View semantic(String kind) {
+        if (kind.equals("ul")) return new Rows();
         boolean button = kind.equals("button");
         View view = kind.equals("a") ? new Link() : new View(this) {
             @Override public boolean onTouchEvent(MotionEvent event) { return false; }
@@ -299,6 +356,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             view.setEnabled(!c.getBoolean("disabled"));
             if (view instanceof Link link) link.label(c.getString("label"));
             else view.setContentDescription(c.getString("label"));
+            if (view instanceof Rows list) list.update(c.getJSONArray("items"),left,top,right,bottom);
             if (view instanceof EditText editor) {
                 editor.setHint(c.getString("placeholder"));
                 String value = c.getString("value");

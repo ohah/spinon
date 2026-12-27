@@ -13,7 +13,12 @@ for tool in ('vite','rspack'):
     assert result['mode']=='production' and result['files']==reference['files']
     assert len(result['frames'])==5
     for path, expected in result['hashes'].items():
-        assert sha256((Path('packages/cli/examples/record')/path).read_bytes()).hexdigest()==expected
+        source = Path('packages/cli/examples/record')/path
+        if path=='../../scripts/check-record.mjs':
+            source = root/'check-record.mjs.txt'
+        if path=='../../scripts/record-host.mjs':
+            source = root.parent/'x16-html-2026-12-28'/'record-host.mjs.txt'
+        assert sha256(source.read_bytes()).hexdigest()==expected
     for frame, initial in zip(result['frames'],reference['frames']):
         for key in ('stage','status','code','enabled','saved'):
             assert frame[key]==initial[key]

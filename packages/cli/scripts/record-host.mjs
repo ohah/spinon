@@ -116,7 +116,19 @@ export function mobile(platform,dir,pkg,id,socket) {
         const rows = JSON.parse(apple('ui','describe-all'));
         if (!rows.some(x=>x.role==='AXApplication' && x.AXLabel==='스피논') ||
             !rows.some(x=>x.AXLabel==='출석 기록')) return [];
-        return rows.filter(x=>['AXApplication','AXImage','AXStaticText','AXButton','AXLink','AXTextField'].includes(x.role)).map(({AXLabel:label,AXValue:value,enabled,role,frame})=>({label,value,enabled,role,frame}));
+        const summary = ({AXLabel:label,AXValue:value,enabled,role,frame})=>({label,value,enabled,role,frame});
+        return rows.filter(x=>['AXApplication','AXImage','AXStaticText','AXButton','AXLink','AXTextField','AXGroup'].includes(x.role))
+          .map(row=>{
+            const item = summary(row);
+            if (row.role==='AXGroup' && row.role_description==='list') {
+              // 이 예제는 한 행만 갖는다. 전체 조회와 좌표 조회는 따로 보존한다.
+              item.roleDescription = row.role_description;
+              const {x,y,width,height} = row.frame;
+              const point = [String(Math.round(x+width/2)),String(Math.round(y+height/2))];
+              item.rowAtCenter = summary(JSON.parse(apple('ui','describe-point',...point,'--nested')));
+            }
+            return item;
+          });
       }
       return JSON.parse(run('python3',['-I','-S','-c',extract,pkg.id],
         run(adb,['-s',id,'exec-out','uiautomator','dump','/dev/tty'])));

@@ -10,11 +10,13 @@ import android.view.accessibility.AccessibilityNodeInfo;
 // 검사 패키지와 출석 기록 앱은 프로세스를 공유하지 않는다.
 public final class Inspector extends Instrumentation {
     private String target;
+    private boolean lists;
     private final StringBuilder trace = new StringBuilder();
 
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
         target = arguments.getString("target");
+        lists = "true".equals(arguments.getString("lists"));
         start();
     }
 
@@ -48,9 +50,38 @@ public final class Inspector extends Instrumentation {
         throw new AssertionError("대상을 찾지 못함 " + name);
     }
 
+    private int count(AccessibilityNodeInfo node, String label) {
+        if (node == null || !node.isVisibleToUser() || !target.equals(node.getPackageName())) return 0;
+        int found = label == null ? (node.getCollectionInfo()==null ? 0 : 1)
+            : (label.equals(node.getContentDescription()) || label.equals(node.getText()) ? 1 : 0);
+        for (int i=0; i<node.getChildCount(); i++) found += count(node.getChild(i),label);
+        return found;
+    }
+
+    private void checkList(boolean saved) {
+        AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
+        require(find(root,"출석 기록") != null,"검사 창");
+        require(count(root,null)==(saved ? 1 : 0),"목록 개수");
+        require(count(root,"참가자 73")==(saved ? 1 : 0),"참가자 중복");
+        if (!saved) {
+            trace.append("목록 없음 ");
+            return;
+        }
+        AccessibilityNodeInfo row = find(root,"참가자 73");
+        AccessibilityNodeInfo parent = row.getParent();
+        require(parent!=null && "android.widget.ListView".contentEquals(parent.getClassName()),"목록 부모");
+        AccessibilityNodeInfo.CollectionInfo collection = parent.getCollectionInfo();
+        require(collection!=null && collection.getRowCount()==1 && collection.getColumnCount()==1,"목록 크기");
+        AccessibilityNodeInfo.CollectionItemInfo item = row.getCollectionItemInfo();
+        require(item!=null && item.getRowIndex()==0 && item.getRowSpan()==1 &&
+            item.getColumnIndex()==0 && item.getColumnSpan()==1,"행 번호");
+        trace.append("ListView[1×1] row=0 ");
+    }
+
     private void check() {
         require(target.matches("dev\\.spinon\\.preview\\.p[0-9a-f]{16}"),"앱 식별자");
         await("기록 없음");
+        if (lists) checkList(false);
         Bundle text = new Bundle();
         text.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"73");
         require(await("번호").performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,text),"입력 처리");
@@ -60,6 +91,7 @@ public final class Inspector extends Instrumentation {
         require(save.performAction(AccessibilityNodeInfo.ACTION_CLICK),"저장 처리");
         await("참가자 73");
         require(!await("저장").isEnabled(),"비활성 상태");
+        if (lists) checkList(true);
         AccessibilityNodeInfo reset = await("다시 쓰기");
         require("android.widget.TextView".contentEquals(reset.getClassName()),"링크 역할");
         require(reset.getContentDescription()==null && reset.isEnabled() && reset.isClickable(),"링크 상태");
@@ -73,6 +105,7 @@ public final class Inspector extends Instrumentation {
         links[0].onClick(null);
         await("기록 없음");
         require(!await("저장").isEnabled(),"초기화 상태");
+        if (lists) checkList(false);
     }
 
     @Override public void onStart() {

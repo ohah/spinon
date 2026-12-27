@@ -4,6 +4,7 @@ set -eu
 serial=$1
 build=$2
 out=$3
+case ${4:-} in "") lists=false;; --lists) lists=true;; *) exit 2;; esac
 case "$serial" in emulator-*) ;; *) exit 2;; esac
 sdk=${ANDROID_SDK_ROOT:-"$HOME/Library/Android/sdk"}
 bt="$sdk/build-tools/36.0.0"
@@ -43,7 +44,7 @@ trap cleanup EXIT
 device install --no-incremental "$build/Spinon.apk"
 installed=yes
 device shell am start -W -n "$id/dev.spinon.counter.SpinonActivity"
-device shell am instrument -w -e target "$id" "$inspector/.Inspector" > "$out/observation.txt"
+device shell am instrument -w -e lists "$lists" -e target "$id" "$inspector/.Inspector" > "$out/observation.txt"
 sed -i.bak 's/[[:space:]]*$//' "$out/observation.txt"
 cat "$out/observation.txt"
 grep -q 'INSTRUMENTATION_RESULT: observation=' "$out/observation.txt"

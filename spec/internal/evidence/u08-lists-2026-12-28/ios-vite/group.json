@@ -1,0 +1,179 @@
+[
+  {
+    "AXFrame": "{{0, 0}, {402, 874}}",
+    "AXUniqueId": null,
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    },
+    "role_description": "application",
+    "AXLabel": "스피논",
+    "content_required": false,
+    "type": "Application",
+    "title": null,
+    "help": null,
+    "custom_actions": [],
+    "AXValue": null,
+    "enabled": true,
+    "role": "AXApplication",
+    "children": [
+      {
+        "AXFrame": "{{28, 90}, {44, 44}}",
+        "AXUniqueId": null,
+        "frame": {
+          "y": 90,
+          "x": 28,
+          "width": 44,
+          "height": 44
+        },
+        "role_description": "image",
+        "AXLabel": "스피논",
+        "content_required": false,
+        "type": "Image",
+        "title": null,
+        "help": null,
+        "custom_actions": [],
+        "AXValue": null,
+        "enabled": true,
+        "role": "AXImage",
+        "children": [],
+        "subrole": null
+      },
+      {
+        "AXFrame": "{{84, 96}, {96.463541666666686, 32}}",
+        "AXUniqueId": null,
+        "frame": {
+          "y": 96,
+          "x": 84,
+          "width": 96.46354166666669,
+          "height": 32
+        },
+        "role_description": "text",
+        "AXLabel": "출석 기록",
+        "content_required": false,
+        "type": "StaticText",
+        "title": null,
+        "help": null,
+        "custom_actions": [],
+        "AXValue": null,
+        "enabled": true,
+        "role": "AXStaticText",
+        "children": [],
+        "subrole": null
+      },
+      {
+        "AXFrame": "{{28, 158}, {264, 52}}",
+        "AXUniqueId": null,
+        "frame": {
+          "y": 158,
+          "x": 28,
+          "width": 264,
+          "height": 52
+        },
+        "role_description": "text field",
+        "AXLabel": "번호",
+        "content_required": false,
+        "type": "TextField",
+        "title": null,
+        "help": null,
+        "custom_actions": [],
+        "AXValue": "73",
+        "enabled": true,
+        "role": "AXTextField",
+        "children": [],
+        "subrole": null
+      },
+      {
+        "AXFrame": "{{28, 222}, {264, 52}}",
+        "AXUniqueId": null,
+        "frame": {
+          "y": 222,
+          "x": 28,
+          "width": 264,
+          "height": 52
+        },
+        "role_description": "button",
+        "AXLabel": "저장",
+        "content_required": false,
+        "type": "Button",
+        "title": null,
+        "help": null,
+        "custom_actions": [],
+        "AXValue": null,
+        "enabled": false,
+        "role": "AXButton",
+        "children": [],
+        "subrole": null
+      },
+      {
+        "AXFrame": "{{28, 286}, {346, 32}}",
+        "AXUniqueId": null,
+        "frame": {
+          "y": 286,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        },
+        "role_description": "text",
+        "AXLabel": "저장 1회",
+        "content_required": false,
+        "type": "StaticText",
+        "title": null,
+        "help": null,
+        "custom_actions": [],
+        "AXValue": null,
+        "enabled": true,
+        "role": "AXStaticText",
+        "children": [],
+        "subrole": null
+      },
+      {
+        "AXFrame": "{{28, 318}, {346, 32}}",
+        "AXUniqueId": null,
+        "frame": {
+          "y": 318,
+          "x": 28,
+          "width": 346,
+          "height": 32
+        },
+        "role_description": "list",
+        "AXLabel": null,
+        "content_required": false,
+        "type": "Group",
+        "title": null,
+        "help": null,
+        "custom_actions": [],
+        "AXValue": null,
+        "enabled": true,
+        "role": "AXGroup",
+        "children": [],
+        "subrole": null
+      },
+      {
+        "AXFrame": "{{28, 362}, {346, 42}}",
+        "AXUniqueId": null,
+        "frame": {
+          "y": 362,
+          "x": 28,
+          "width": 346,
+          "height": 42
+        },
+        "role_description": "link",
+        "AXLabel": "다시 쓰기",
+        "content_required": false,
+        "type": "Link",
+        "title": null,
+        "help": null,
+        "custom_actions": [],
+        "AXValue": null,
+        "enabled": true,
+        "role": "AXLink",
+        "children": [],
+        "subrole": null
+      }
+    ],
+    "subrole": null
+  }
+]

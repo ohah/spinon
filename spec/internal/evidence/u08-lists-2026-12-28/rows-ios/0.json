@@ -1,0 +1,125 @@
+{
+  "platform": "ios",
+  "bundler": "vite",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon Refresh",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pad9c984af5cbc88a"
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "출석 기록",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 42
+      }
+    },
+    {
+      "label": null,
+      "value": null,
+      "enabled": true,
+      "role": "AXGroup",
+      "frame": {
+        "y": 132,
+        "x": 28,
+        "width": 346,
+        "height": 84
+      },
+      "roleDescription": "list",
+      "rowAtCenter": {
+        "label": "나래",
+        "value": null,
+        "enabled": true,
+        "role": "AXStaticText",
+        "frame": {
+          "y": 174,
+          "x": 54,
+          "width": 320,
+          "height": 42
+        }
+      }
+    },
+    {
+      "label": "순서 바꾸기",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 216,
+        "x": 54,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "points": [
+    {
+      "AXFrame": "{{54, 132}, {320, 42}}",
+      "AXUniqueId": null,
+      "frame": {
+        "y": 132,
+        "x": 54,
+        "width": 320,
+        "height": 42
+      },
+      "role_description": "text",
+      "AXLabel": "가람",
+      "content_required": false,
+      "type": "StaticText",
+      "title": null,
+      "help": null,
+      "custom_actions": [],
+      "AXValue": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "children": [],
+      "subrole": null
+    },
+    {
+      "AXFrame": "{{54, 174}, {320, 42}}",
+      "AXUniqueId": null,
+      "frame": {
+        "y": 174,
+        "x": 54,
+        "width": 320,
+        "height": 42
+      },
+      "role_description": "text",
+      "AXLabel": "나래",
+      "content_required": false,
+      "type": "StaticText",
+      "title": null,
+      "help": null,
+      "custom_actions": [],
+      "AXValue": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "children": [],
+      "subrole": null
+    }
+  ]
+}

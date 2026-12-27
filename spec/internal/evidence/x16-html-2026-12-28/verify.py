@@ -25,7 +25,7 @@ for platform in ['web','android','ios']:
         assert result['platform']==platform and result['bundler']==bundler
         for name, fingerprint in result['hashes'].items():
             # Android 링크가 아직 버튼으로 노출된 최초 실행의 검사기를 함께 고정한다.
-            source = base/'check-record.mjs.txt' if name=='../../scripts/check-record.mjs' else project/name
+            source = base/(Path(name).name+'.txt') if name.startswith('../../scripts/') else project/name
             assert digest(source)==fingerprint
         assert len(result['frames'])==5
         for frame,(stage,status,code,enabled,saved) in zip(result['frames'],expected):

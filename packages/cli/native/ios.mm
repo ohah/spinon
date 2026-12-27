@@ -14,6 +14,13 @@
 - (BOOL)accessibilityActivate { return self.press && self.press(); }
 @end
 
+@interface SpinonList : UIView
+@end
+
+@implementation SpinonList
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event { return nil; }
+@end
+
 @interface SpinonView : UIView <UIGestureRecognizerDelegate, UITextFieldDelegate>
 @end
 
@@ -172,6 +179,9 @@
 
 - (void)syncControls:(NSArray *)controls {
   NSMutableArray *items = [NSMutableArray array];
+  for (id old in self.accessibilityElements) {
+    if ([old isKindOfClass:SpinonList.class]) [old removeFromSuperview];
+  }
   NSMutableSet *removed = [NSMutableSet setWithArray:_fields.allKeys];
   for (NSDictionary *control in controls) {
     NSNumber *node = control[@"id"];
@@ -206,6 +216,30 @@
         field.text = control[@"value"];
       }
       if (CGRectIntersectsRect(frame, self.bounds)) [items addObject:field];
+    } else if ([kind isEqualToString:@"ul"] && CGRectIntersectsRect(frame, self.bounds)) {
+      CGRect visible = CGRectIntersection(self.bounds, frame);
+      SpinonList *list = [[SpinonList alloc] initWithFrame:visible];
+      list.isAccessibilityElement = NO;
+      list.accessibilityContainerType = UIAccessibilityContainerTypeList;
+      NSString *label = control[@"label"];
+      if (label.length) list.accessibilityLabel = label;
+      NSMutableArray *rows = [NSMutableArray array];
+      for (NSDictionary *row in control[@"items"]) {
+        CGRect bounds = CGRectMake([row[@"x"] doubleValue] / _scale, [row[@"y"] doubleValue] / _scale,
+                                   [row[@"width"] doubleValue] / _scale, [row[@"height"] doubleValue] / _scale);
+        if (!CGRectIntersectsRect(visible, bounds)) continue;
+        UIAccessibilityElement *element = [[UIAccessibilityElement alloc] initWithAccessibilityContainer:list];
+        element.accessibilityTraits = UIAccessibilityTraitStaticText;
+        element.accessibilityLabel = row[@"label"];
+        element.accessibilityFrameInContainerSpace = CGRectOffset(CGRectIntersection(visible, bounds),
+                                                                 -visible.origin.x, -visible.origin.y);
+        [rows addObject:element];
+      }
+      if (rows.count) {
+        list.accessibilityElements = rows;
+        [self addSubview:list];
+        [items addObject:list];
+      }
     } else if (CGRectIntersectsRect(frame, self.bounds)) {
       SpinonAction *item = [[SpinonAction alloc] initWithAccessibilityContainer:self];
       item.accessibilityLabel = control[@"label"];

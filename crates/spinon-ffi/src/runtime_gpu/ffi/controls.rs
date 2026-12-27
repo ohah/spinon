@@ -1,3 +1,5 @@
+mod list;
+
 use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
 use crate::runtime_gpu::{ERR_STALE, RuntimeGpuHost, WaitAndPublishOptions, lock};
 use serde_json::json;
@@ -17,6 +19,22 @@ fn controls(doc: &HostDocumentSnapshot, scene: &RuntimeRenderSnapshot) -> Vec<se
         .iter()
         .map(|b| (b.node_id(), b))
         .collect::<BTreeMap<_, _>>();
+    let frame = |node: NodeId| {
+        let item = boxes.get(&node)?;
+        let place = scene.box_place(node);
+        // 회전된 상자는 축에 평행한 네이티브 편집기로 정확히 덮을 수 없다.
+        if place.map().is_some() {
+            return None;
+        }
+        let frame = place.shown_box(item).frame_css_px();
+        let [dx, dy] = place.scroll_px();
+        let (x, y) = (frame.x() * scale - dx as f32, frame.y() * scale - dy as f32);
+        let (w, h) = (frame.width() * scale, frame.height() * scale);
+        if w <= 0. || h <= 0. {
+            return None;
+        }
+        Some([x, y, w, h])
+    };
     let mut pending: Vec<_> = doc.root_children().collect();
     pending.reverse();
     while let Some(handle) = pending.pop() {
@@ -24,6 +42,12 @@ fn controls(doc: &HostDocumentSnapshot, scene: &RuntimeRenderSnapshot) -> Vec<se
             continue;
         };
         let kind = element.local_name();
+        if kind == "ul"
+            && let Some(list) = list::control(doc, handle, &frame)
+        {
+            out.push(list);
+            continue;
+        }
         if !matches!(kind, "button" | "input" | "a" | "img" | "p") {
             if let Some(children) = doc.children(handle) {
                 let start = pending.len();
@@ -40,21 +64,9 @@ fn controls(doc: &HostDocumentSnapshot, scene: &RuntimeRenderSnapshot) -> Vec<se
             pending[start..].reverse();
         }
         let node = handle.id();
-        let Some(item) = boxes.get(&node) else {
+        let Some([x, y, w, h]) = frame(node) else {
             continue;
         };
-        let place = scene.box_place(node);
-        // 회전된 상자는 축에 평행한 네이티브 편집기로 정확히 덮을 수 없다.
-        if place.map().is_some() {
-            continue;
-        }
-        let frame = place.shown_box(item).frame_css_px();
-        let [dx, dy] = place.scroll_px();
-        let (x, y) = (frame.x() * scale - dx as f32, frame.y() * scale - dy as f32);
-        let (w, h) = (frame.width() * scale, frame.height() * scale);
-        if w <= 0. || h <= 0. {
-            continue;
-        }
         let attr = |key: &str| {
             element
                 .attributes()

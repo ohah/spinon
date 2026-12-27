@@ -62,8 +62,24 @@ async function check(stage,status,code,enabled,saved) {
   one('출석 기록','p');
   assert.equal(button.enabled,enabled);
   assert.equal(input.value===code || (!code && [null,'번호'].includes(input.value)),true);
-  if (saved) one('참가자 73','p');
-  else assert.equal(items.some(n=>n.label==='참가자 73'),false);
+  if (!web) {
+    const groups = items.filter(n=>platform==='ios' ? n.role==='AXGroup' && n.roleDescription==='list'
+      : n.role==='android.widget.ListView');
+    assert.equal(groups.length,Number(saved),stage+' 목록 개수');
+    if (saved) {
+      const list = groups[0];
+      const row = platform==='ios' ? list.rowAtCenter : one('참가자 73','p');
+      if (platform==='ios') {
+        assert.equal(row.role,'AXStaticText');
+        assert.equal(row.label,'참가자 73');
+        assert.ok(items.filter(n=>n.label===row.label).length<=1);
+      }
+      const {x,y,width,height} = row.frame;
+      assert.ok(width>0 && height>0 && x>=list.frame.x && y>=list.frame.y);
+      assert.ok(x+width<=list.frame.x+list.frame.width && y+height<=list.frame.y+list.frame.height);
+    }
+  }
+  if (!saved) assert.equal(items.some(n=>n.label==='참가자 73'),false);
   if (web) {
     assert.equal(one('저장','span').parent,'button');
     assert.equal(image.image,192);
