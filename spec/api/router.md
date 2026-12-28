@@ -205,8 +205,48 @@ onUnmounted(()=>{off(); bridge.close(); history.destroy()})
 - [어댑터](../../packages/router/src/vue-router.mjs)는 Vue Router가 제공한 [메모리 또는 브라우저 기록](https://router.vuejs.org/guide/essentials/history-mode.html)을 사용한다. __spinon_vue_v1에 방문 키·내부 주소와 앱 기록 깊이만 보존한다. routes는 최종 허용 경로다. 모바일에서 links를 사용하려면 [앱 링크 설정](#앱-링크-받기)을 추가한다. 기록을 중복 소유하면 OWNER다.
 - ready는 메모리의 루트 또는 기존 웹 주소로 첫 replace가 성공하면 해당 위치로 이행한다. 첫 위치가 정해지기 전 current()는 BUSY다. 구독자는 첫 확정부터 위치와 canBack을 받는다. 위치가 이미 있으면 구독과 동시에 전달한다. subscribe의 반환 함수를 호출하면 해제된다. close()는 연결에 속한 콜백과 보류한 링크만 정리한다. 이후 연결을 사용하면 CLOSED다. 앱이 소유하는 기록은 별도로 해제한다.
 - push와 replace는 Promise를 반환한다. 이동하면 true, 동일 경로 중복이나 [가드의 이동 거부](https://router.vuejs.org/guide/advanced/navigation-failures.html)는 false다. 가드 예외가 발생하면 onError로 전달하고 호출의 Promise도 거절한다. 시작 거절은 연결을 정리한다. 대기 중 추가 명령은 BUSY이고 OS에서 수신한 마지막 주소를 보류한다. back은 요청 여부를 반환하며 이전 항목의 원래 키와 주소를 복원한다. link는 href와 onClick을 제공하고, 일반 링크 클릭에서만 앱 이동을 요청한다.
-- 두 모바일 번들러는 [고정 ESM 검사](../../packages/cli/src/vue-memory.mjs)를 거쳐 Vue Router의 document 유무 판정을 false로 바꾼다. 스피논 문서와 window, history 전역은 변경하지 않는다. 해당 모듈의 SHA-256이 다르면 BUILD다. 다른 배포 파일과 버전에는 적용을 보장하지 않는다. 웹에는 이 변환을 적용하지 않는다.
+- 두 모바일 번들러는 [고정 ESM 검사](../../packages/cli/src/router-memory.mjs)를 거쳐 Vue Router의 document 유무 판정을 false로 바꾼다. 스피논 문서와 window, history 전역은 변경하지 않는다. 해당 모듈의 SHA-256이 다르면 BUILD다. 다른 배포 파일과 버전에는 적용을 보장하지 않는다. 웹에는 이 변환을 적용하지 않는다.
 - Vue Router의 [판정 결과와 타입](../../packages/router/src/index.d.mts)을 이용해 앱이 화면을 직접 그린다. RouterView 설치, 다른 라이브러리와의 state 공유, 리다이렉트, 동적 라우트 추가, SSR, 스크롤 복원과 실기기는 이 판정에 포함하지 않는다.
+
+## TanStack Router 연결
+
+2026-12-28 · 0.1.0-draft · 비공개 React 문서 앱 · [전체 예제](../../packages/cli/examples/incoming-tanstack-router/App.jsx) · [타입](../../packages/router/src/index.d.mts) · [검증](../internal/evidence/x17-tanstack-router-2026-12-28/README.md)
+
+React 19.2.8, @tanstack/react-router 1.172.1, @tanstack/history 1.162.6과 router-core 1.173.1을 사용한다. ReactDOM은 설치 시 필요한 동료 의존성이다. 웹 앱은 ReactDOM으로 그린다. 모바일 앱에서는 ReactDOM을 번들에 넣지 않는다.
+
+```jsx
+import { useSyncExternalStore } from 'react';
+import { createRouter } from '@tanstack/react-router';
+import { createBrowserHistory, createMemoryHistory } from '@tanstack/history';
+import { connectTanStackRouter, tanStackSearch } from '@spinon/router';
+
+const mobile = typeof window === 'undefined';
+const history = mobile ? createMemoryHistory() : createBrowserHistory();
+const router = createRouter({
+  routeTree, history, ...tanStackSearch, isServer: false,
+  origin: mobile ? 'https://spinon.invalid' : undefined, scrollRestoration: false,
+});
+const bridge = connectTanStackRouter(router, {
+  routes: ['/', '/feed', '/feed/42', '/missing'],
+  links: mobile ? {notFound: '/missing'} : undefined,
+  onError: report,
+});
+function Page() {
+  const item = useSyncExternalStore(bridge.subscribe, bridge.current);
+  if (!item) return <p>준비 중</p>;
+  return <div>
+    <p>{item.status === 'success' ? item.data : '로더 오류'}</p>
+    {item.canBack && <button data-spinon-back="true" onClick={bridge.back}>이전 화면</button>}
+    <a {...bridge.link('/feed?q=1&q=2#list')}>목록 열기</a>
+  </div>;
+}
+```
+
+- routeTree는 앱이 작성한 트리다. 이 예제의 말단 로더는 문자열을 반환하고 report는 오류를 받아 처리한다. 앱 시작 시 한 번만 새 [방문 기록](https://tanstack.com/router/latest/docs/framework/react/guide/history-types)을 연결한다. 기록을 다른 구독자와 공유하면 OWNER다. 모바일의 origin은 주소 해석용이며 네트워크를 열지 않는다.
+- [어댑터](../../packages/router/src/tanstack.mjs)가 history 구독과 router.load를 맡는다. ready는 첫 로드 시도가 끝나면 이행한다. current()는 첫 게시 전 null이고 이후 확정한 위치, 방문 키, canBack, 상태와 말단 데이터를 반환한다. subscribe는 게시 시 인자 없이 호출하며 반환 함수로 구독을 해제한다. 오류가 있는 경로는 status가 error이고 data가 없다. onError로 원인을 알린다. 방문 키 불일치 등 기록을 신뢰할 수 없는 오류는 연결을 닫는다.
+- push, replace, back은 이동 요청 여부를 반환한다. 같은 주소는 재사용한다. 이동 중 push와 replace는 BUSY, back은 false이고 OS 수신은 마지막 하나를 보류한다. link는 href와 일반 클릭 처리기를 준다. 조합 키, 보조 버튼, 다운로드, 새 창은 가로채지 않는다. [앱 링크 설정](#앱-링크-받기)을 사용하면 시작 주소를 교체하고 실행 중에는 항목을 추가한다. close() 이후에는 CLOSED이며 이미 시작한 로더의 결과를 게시하지 않는다. 앱은 마지막에 history.destroy()로 기록을 정리한다.
+- [검색 조건 변환](https://tanstack.com/router/latest/docs/framework/react/guide/custom-search-param-serialization)은 문자열과 같은 이름의 연속된 문자열을 보존한다. 등록하지 않은 경로는 UNREGISTERED다. 예를 들어 q=1&x=2&q=3처럼 재직렬화할 때 순서나 인코딩이 달라지면 INVALID_URL이다. [명시적 사전 로드](https://tanstack.com/router/latest/docs/framework/react/guide/preloading)는 await bridge.preload(to)로 요청한다. 일치 결과가 모두 성공하면 true다. 화면이나 주소는 변경하지 않는다.
+- 모바일은 [고정 ESM 검사](../../packages/cli/src/router-memory.mjs)를 거쳐 개발 도구가 self에 라우터를 보관하는 구문만 제거한다. 지문이 다르면 BUILD다. [자동 스크롤 복원](https://tanstack.com/router/latest/docs/framework/react/guide/scroll-restoration)과 이동 차단기는 ROUTES로 거절한다. DOM에 의존하는 RouterProvider, Link, 해시 스크롤과 자동 프리패치, 리다이렉트, Solid, 서버 로더와 실기기는 범위 밖이다.
 
 ## 복원과 제한
 

@@ -1,3 +1,4 @@
+import { tanStackModule } from './router-memory.mjs';
 import { runtime, shared } from './refresh.mjs';
 import { rspack } from '@rspack/core';
 import { createRequire } from 'node:module';
@@ -78,6 +79,7 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
     plugins,infrastructureLogging:{level:'error'},
     resolve:{alias,extensions:['.js','.jsx','.ts','.tsx','.mjs','.json']},
     module:{rules:[
+      ...(!component ? [{test:tanStackModule,enforce:'pre',loader}] : []),
       ...(component?.framework==='vue' && component.mobile ? [
         {test:/\/vue-router\/dist\/devtools-[\w-]+\.mjs$/,enforce:'pre',loader},
       ] : []),

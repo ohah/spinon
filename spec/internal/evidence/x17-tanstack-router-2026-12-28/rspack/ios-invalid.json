@@ -1,0 +1,86 @@
+[
+  {
+    "label": "스피논",
+    "value": null,
+    "enabled": true,
+    "role": "AXApplication",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    }
+  },
+  {
+    "label": "링크 기록",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 90,
+      "x": 28,
+      "width": 346,
+      "height": 42
+    }
+  },
+  {
+    "label": "경로 없음",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 152,
+      "x": 28,
+      "width": 346,
+      "height": 42
+    }
+  },
+  {
+    "label": "/missing",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 214,
+      "x": 28,
+      "width": 346,
+      "height": 28
+    }
+  },
+  {
+    "label": "방문 4",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 262,
+      "x": 28,
+      "width": 346,
+      "height": 28
+    }
+  },
+  {
+    "label": "이전 화면",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 310,
+      "x": 28,
+      "width": 264,
+      "height": 52
+    }
+  },
+  {
+    "label": "목록 열기",
+    "value": null,
+    "enabled": true,
+    "role": "AXLink",
+    "frame": {
+      "y": 378,
+      "x": 28,
+      "width": 264,
+      "height": 48
+    }
+  }
+]

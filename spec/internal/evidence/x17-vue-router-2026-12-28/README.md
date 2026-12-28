@@ -22,6 +22,6 @@ node --test packages/cli/test/vue-router.test.mjs packages/router/test/*.test.mj
 
 ## 첫 실패와 재검사
 
-- Android에서 [querySelector 오류](initial/android.txt)가 났다. 고정한 모듈이 document 유무로 브라우저를 판단했다. 두 모바일 빌드에서만 [그 조건을 변환](../../../../packages/cli/src/vue-memory.mjs)한다.
+- Android에서 [querySelector 오류](initial/android.txt)가 났다. 고정한 모듈이 document 유무로 브라우저를 판단했다. 두 모바일 빌드에서만 [그 조건을 변환](../../../../packages/cli/src/router-memory.mjs)한다.
 - Rspack의 [콜드 시작](initial/rspack-cold.png)에서 [열기 대화상자](initial/rspack-prompt.json)가 남아 [앱 트리](initial/rspack-cold.json)가 비었다. 제거 뒤 다음 Vite 앱을 실행해도 [같은 대화상자](initial/vite-normal.png)가 홈을 가렸다. 축소한 캡처를 보관했다. 첫 탭이 전달되지 않은 정확한 이유는 미확인이다.
 - 전용 시뮬레이터에서 대화상자를 취소한 뒤 두 설치 파일을 그대로 사용했다. 앱 이름과 두 버튼, 활성 상태와 위치를 두 번 대조하고 필요할 때 같은 대화상자에 한 번 더 입력한다. Rspack에서 [열기 전](initial/rspack-replay-process-at-open.json)과 [후](initial/rspack-replay-process-after-open.json)의 앱 프로세스와 [상세](initial/rspack-replay-cold.json), Vite의 [상세](initial/vite-replay-cold.json)를 확인했다. 두 경우 모두 iOS 11단계를 통과했다. 표의 결과는 각각 새로 빌드한 실행이다.

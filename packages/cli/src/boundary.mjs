@@ -1,5 +1,5 @@
 import { isBuiltin } from 'node:module';
-import { adaptRouter } from './vue-memory.mjs';
+import { adaptRouter } from './router-memory.mjs';
 import { isAbsolute, relative, sep } from 'node:path';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
@@ -128,8 +128,9 @@ export function hostBoundary(root,platform,graph=false,locations,framework) {
       name:'spinon-host-boundary',enforce:'pre',
       transform(code,id) {
         if (!isAbsolute(id) || !/\.[cm]?[jt]sx?$/.test(id)) return;
-        if (framework==='vue' && platform!=='web' && id.endsWith('.mjs') && id.includes('/vue-router/dist/')) {
-          return adaptRouter(code,id);
+        if (platform!=='web') {
+          const router=adaptRouter(code,id,framework);
+          if (router) return router;
         }
         const file = relative(root,id).split(sep).join('/');
         if (/^\.\.\//.test(file) || file.split('/').includes('node_modules')) return;

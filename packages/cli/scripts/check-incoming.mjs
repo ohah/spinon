@@ -18,12 +18,15 @@ assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
 const root=resolve(dir), app=join(root,'app');
 mkdirSync(root,{mode:0o700});
-assert.ok(['react','svelte','react-router','vue-router'].includes(framework));
+assert.ok(['react','svelte','react-router','vue-router','tanstack-router'].includes(framework));
 const adapter=framework!=='react';
 cpSync(new URL('../examples/incoming'+(adapter?'-'+framework:'')+'/',import.meta.url),app,{recursive:true});
 if (framework.endsWith('-router')) {
-  mkdirSync(join(app,'node_modules'));
-  symlinkSync(fileURLToPath(new URL('../node_modules/'+framework,import.meta.url)),join(app,'node_modules',framework),'dir');
+  const modules=framework==='tanstack-router'?['@tanstack/history','@tanstack/react-router']:[framework];
+  for (const name of modules) {
+    mkdirSync(join(app,'node_modules',name,'..'),{recursive:true});
+    symlinkSync(fileURLToPath(new URL('../node_modules/'+name,import.meta.url)),join(app,'node_modules',name),'dir');
+  }
 }
 const scheme='spinon-test-'+randomUUID().slice(0,12);
 const config=join(app,'spinon.json');
@@ -43,8 +46,9 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
   for(const f of build.files) assert.equal(digest(load(f.name)),f.sha256);
   if (framework.endsWith('-router')) {
     const sources=JSON.parse(load('app.js.map')).sources;
-    assert.ok(sources.some(path=>path.includes(framework+'/')));
-    assert.equal(sources.some(path=>path.includes(framework==='react-router'?'react-dom/':'@vue/runtime-dom/')),platform==='web');
+    const modules=framework==='tanstack-router'?['@tanstack/history','@tanstack/react-router','@tanstack/router-core']:[framework];
+    for (const name of modules) assert.ok(sources.some(path=>path.includes(name+'/')),name);
+    assert.equal(sources.some(path=>path.includes(framework==='vue-router'?'@vue/runtime-dom/':'react-dom/')),platform==='web');
   }
   const save=(stage,value)=>writeFileSync(join(root,platform+'-'+stage+'.json'),JSON.stringify(value,null,2)+'\n');
   const picture=stage=>join(root,platform+'-'+stage+'.png');

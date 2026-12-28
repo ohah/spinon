@@ -101,3 +101,50 @@ export function connectVueRouter(router: VueRouterPort, options: {
   links?: {notFound: string};
   onError(error: unknown): void;
 }): VueRouterConnection;
+
+type TanStackValue = Readonly<Location & {canBack: boolean; status: 'success' | 'error'; data: unknown}>;
+export const tanStackSearch: Readonly<{
+  parseSearch(search: string): Record<string, string | string[]>;
+  stringifySearch(search: Record<string, unknown>): string;
+}>;
+interface TanStackEntry {
+  href: string;
+  state: {__TSR_key?: string; __TSR_index: number};
+}
+export interface TanStackRouterPort {
+  history: {
+    location: TanStackEntry;
+    subscribers: {readonly size: number};
+    subscribe(fn: () => void): () => void;
+    push(href: string): void;
+    replace(href: string): void;
+    canGoBack(): boolean;
+    back(): void;
+  };
+  options: {
+    scrollRestoration?: unknown;
+    parseSearch(search: string): Record<string, unknown>;
+    stringifySearch(search: Record<string, unknown>): string;
+  };
+  isServer: boolean;
+  state: {location: TanStackEntry; matches: readonly {status: string; loaderData?: unknown}[]};
+  load(): Promise<void>;
+  preloadRoute(options: {to: string; search: Record<string, unknown>; hash: string}): Promise<readonly {status: string}[] | undefined>;
+}
+export interface TanStackRouterConnection {
+  readonly ready: Promise<void>;
+  current(): TanStackValue | null;
+  canBack(): boolean;
+  push(to: string): boolean;
+  replace(to: string): boolean;
+  back(): boolean;
+  preload(to: string): Promise<boolean>;
+  link(to: string): Readonly<{href: string; onClick(event?: RouterLinkClick): void}>;
+  subscribe(run: () => void): () => void;
+  close(): void;
+}
+export function connectTanStackRouter(router: TanStackRouterPort, options: {
+  routes: readonly string[];
+  links?: {notFound: string};
+  onError(error: unknown): void;
+}): TanStackRouterConnection;

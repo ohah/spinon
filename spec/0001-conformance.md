@@ -304,3 +304,5 @@ X17 [Svelte 스토어와 링크](../plan/x17-svelte-router.md)는 같은 방문 
 X17 [React Router 연결](../plan/x17-react-router.md)은 외부 라우터의 기록 소유권, 로컬 데이터 로더와 쿼리, OS 링크와 뒤로 가기, 종료 후 수신자 수명을 두 번들러와 세 환경에서 비교한다.
 
 X17 [Vue Router 연결](../plan/x17-vue-router.md)은 기존 라우터의 메모리·웹 기록과 첫 위치, 선택된 중첩 경로, OS 입력, 거부와 종료 후 구독 수명을 검사한다.
+
+X17 [TanStack Router 연결](../plan/x17-tanstack-router.md)은 기록과 로더, 중첩 경로와 검색, 명시적 사전 로드, 앵커 입력과 시스템 복귀, ReactDOM 의존과 번들 모듈을 구분해 검사한다.
