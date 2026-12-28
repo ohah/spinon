@@ -1,0 +1,98 @@
+[
+  {
+    "bundler": "vite",
+    "platform": "web",
+    "boxes": 60,
+    "maxError": 0,
+    "origin": 0,
+    "colors": 25,
+    "colorError": 0,
+    "lines": [
+      2,
+      1,
+      1,
+      2,
+      1
+    ]
+  },
+  {
+    "bundler": "vite",
+    "platform": "ios",
+    "boxes": 60,
+    "maxError": 0,
+    "origin": 186,
+    "colors": 25,
+    "colorError": 0,
+    "lines": [
+      2,
+      1,
+      1,
+      2,
+      1
+    ]
+  },
+  {
+    "bundler": "vite",
+    "platform": "android",
+    "boxes": 60,
+    "maxError": 0,
+    "origin": 128,
+    "colors": 25,
+    "colorError": 0,
+    "lines": [
+      2,
+      1,
+      1,
+      2,
+      1
+    ]
+  },
+  {
+    "bundler": "rspack",
+    "platform": "web",
+    "boxes": 60,
+    "maxError": 0,
+    "origin": 0,
+    "colors": 25,
+    "colorError": 0,
+    "lines": [
+      2,
+      1,
+      1,
+      2,
+      1
+    ]
+  },
+  {
+    "bundler": "rspack",
+    "platform": "ios",
+    "boxes": 60,
+    "maxError": 0,
+    "origin": 186,
+    "colors": 25,
+    "colorError": 0,
+    "lines": [
+      2,
+      1,
+      1,
+      2,
+      1
+    ]
+  },
+  {
+    "bundler": "rspack",
+    "platform": "android",
+    "boxes": 60,
+    "maxError": 0,
+    "origin": 128,
+    "colors": 25,
+    "colorError": 0,
+    "lines": [
+      2,
+      1,
+      1,
+      2,
+      1
+    ]
+  }
+]

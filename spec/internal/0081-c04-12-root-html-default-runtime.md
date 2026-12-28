@@ -763,6 +763,8 @@ Flex 컨테이너의 크기는 지정한 값, 최소·최대 크기와 안쪽 �
 
 ### 기본 HTML의 Grid 배치
 
+[문서 앱 예제](../../packages/cli/examples/grid/App.jsx)는 Flex 영역의 남은 공간을 Grid에 할당하고 안쪽 두 칸을 또 다른 Flex로 묶는다. `node packages/cli/src/main.mjs dev --project packages/cli/examples/grid --platform web`으로 실행한 뒤 두 칸으로 버튼을 누른다. `grid-column: 2 / span 2`로 바뀌면서 문단이 한 줄이 되고 자동 항목은 둘째 행으로 이동한다. 웹은 브라우저의 Grid를 쓰고 모바일은 Taffy로 배치한다. [두 번들러와 세 플랫폼의 좌표·색·글줄 수](evidence/x09-document-grid-2026-12-28/README.md)를 비교했다.
+
 사진 목록처럼 화면 너비에 맞춰 열 수를 바꾸려면 `auto-fill`을 쓴다. 너비가 304px인 다음 목록은 너비가 70px인 열 넷을 만든다. 첫 사진은 두 칸을 차지한다.
 
 ```html

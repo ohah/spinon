@@ -12,11 +12,13 @@ import {compile} from '../src/bundle.mjs';
 import {devCompiler} from '../src/refresh.mjs';
 import {digest} from '../src/graph-files.mjs';
 import {mobileInput} from './record-host.mjs';
+import {observeGrid} from './grid/observe.mjs';
 import {observeOrder,stale} from './async/observe.mjs';
 import {simctl} from '../src/common.mjs';
 
 const [dir,bundler,platform,id,socket,kind]=process.argv.slice(2);
-assert.ok(!kind||kind==='async');
+const grid=kind==='grid';
+assert.ok(!kind||kind==='async'||grid);
 const order=kind==='async';
 assert.ok(dir&&['vite','rspack'].includes(bundler)&&['web','android','ios'].includes(platform));
 const apple=platform==='ios',web=platform==='web';
@@ -30,7 +32,7 @@ if(apple) {
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const root=resolve(dir),project=join(root,'app');
 mkdirSync(root,{mode:0o700});
-cpSync(new URL(order?'./async/':'../examples/counter/',import.meta.url),project,{recursive:true});
+cpSync(new URL(order?'./async/':grid?'../examples/grid/':'../examples/counter/',import.meta.url),project,{recursive:true});
 const save=(name,value)=>writeFileSync(join(root,name+'.json'),JSON.stringify(value,null,2)+'\n');
 const bundle=await devCompiler(compile,project,platform,bundler,'document')();
 const css=readFileSync(join(project,'App.css'),'utf8');
@@ -75,19 +77,23 @@ try {
   }
   save('build',{platform,bundler,modules,files,css:digest(css),entry:digest(readFileSync(join(project,'App.jsx'))),
     ...(web&&{browser:js('navigator.userAgent')})});
-  const observe=()=>web?js("Array.from(document.querySelectorAll('#app .card,#app .card *,#app .page *'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe(order?'순서 검사':'내 카운터');
+  const selector=grid?'#app .page,#app .page *':'#app .card,#app .card *,#app .page *';
+  const observe=()=>web?js("Array.from(document.querySelectorAll('"+selector+"'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe(order?'순서 검사':grid?'격자 검사':'내 카운터');
   await until('문서',()=>events.some(e=>e.type==='document-frame'),60000);
   const inspect=()=>JSON.parse(execFileSync(process.execPath,[cli,'inspect','tree',...flags,'--session',session,'--json'])).data;
   let button;
-  if(order){
+  if(order||grid){
     const capture=stage=>{
       const png=join(root,stage+'.png');
       if(web)agent('screenshot',png);
       else host.capture(png);
     };
-    const changeStyle=()=>writeFileSync(join(project,'App.css'),css.replace('padding: 20px','padding: 40px'));
-    await observeOrder({session,events,web,host,agent,observe,inspect,until,save,capture,changeStyle});
-    if(process.env.SPINON_ASYNC_MCP==='1'){
+    const changeStyle=()=>writeFileSync(join(project,'App.css'),grid?
+      css.replace('flex; width: 320px','flex; width: 304px').replace('column-gap: 8px','column-gap: 12px'):
+      css.replace('padding: 20px','padding: 40px'));
+    const run=grid?observeGrid:observeOrder;
+    await run({session,events,web,host,agent,observe,inspect,until,save,capture,changeStyle});
+    if(order&&process.env.SPINON_ASYNC_MCP==='1'){
       const test=fileURLToPath(new URL('../test/mcp.test.mjs',import.meta.url));
       const output=execFileSync(process.execPath,['--test','--test-reporter=spec',
         '--test-name-pattern=실행 중인 문서 앱',test],{
@@ -137,7 +143,7 @@ try {
     steps.push({stage,revision:scene.revision,keys});
   }
   assert.ok(!events.some(e=>e.type.endsWith('-error')||e.type==='style-fallback'));
-  assert.equal(events.filter(e=>e.type==='reloaded').length,order?1:0);
+  assert.equal(events.filter(e=>e.type==='reloaded').length,order||grid?1:0);
 } finally {
   if(child.exitCode===null&&child.signalCode===null) child.kill('SIGINT');
   if(opened) agent('close');

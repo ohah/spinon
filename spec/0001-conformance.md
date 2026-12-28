@@ -29,6 +29,8 @@ React, Vue, Svelte는 서로 다른 작성 문법과 상태 관리 방식을 가
 
 X07 [React 개발 소스맵 경로 비교](../plan/x07-refresh-map.md)는 같은 프로젝트를 다른 깊이에 두고 두 번들러의 내부 모듈 이름과 산출물 해시를 비교한다.
 
+X09 [문서 앱의 Grid 측정](../plan/x09-document-grid.md)은 외부·내부 Flex, 자동 행의 문단과 실제 탭·스타일 교체 뒤의 재배치를 수식과 Chrome으로 비교한다.
+
 X12는 [개발 디버거 비교](../plan/x12-inspector.md)에서 두 모바일 앱의 원본 중단점, 콘솔, 프로필과 연결 수명·빌드 격리를 확인한다.
 
 X16의 [프레임워크 출석 기록 비교](../plan/x16-frameworks.md)는 Vue와 Svelte로 같은 앱을 빌드해 기존 HTML 입력과 OS 관찰값을 대조한다.

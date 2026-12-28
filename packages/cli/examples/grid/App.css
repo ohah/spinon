@@ -1,0 +1,28 @@
+body { margin: 0; background: #f1f5f9; color: #132846; }
+.page { width: 320px; padding-top: 48px; }
+p { margin: 0; }
+.title { height: 48px; font-size: 20px; line-height: 40px; }
+.board { display: flex; width: 320px; gap: 8px; }
+.rail { width: 40px; background: #183d5d; }
+.grid {
+  display: grid; flex: 1 1 0; min-width: 0;
+  grid-template-columns: 64px minmax(0, 1fr) 1fr;
+  grid-template-rows: auto 32px;
+  column-gap: 8px; row-gap: 8px;
+}
+.marker { grid-column: 1; grid-row: 1; background: #359992; }
+.label {
+  grid-column: 2; grid-row: 1; min-width: 0;
+  font-family: monospace; font-size: 16px; line-height: 24px;
+  background: #d2e9fd;
+}
+.wide { grid-column: 2 / span 2; }
+.band { grid-column: 1 / 3; grid-row: 2; display: flex; gap: 8px; }
+.key { width: 32px; background: #9b78ca; }
+.fill { flex: 1 1 0; min-width: 0; background: #ffd683; }
+.tag { background: #fb7d59; }
+button {
+  display: block; width: 160px; height: 48px; box-sizing: border-box;
+  margin: 16px 0 0; padding: 0; border: 0; border-radius: 6px;
+  background: #2343a9; color: white; font-size: 16px;
+}
