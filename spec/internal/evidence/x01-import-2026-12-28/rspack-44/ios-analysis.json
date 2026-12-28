@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "bundler": "rspack",
+  "platform": "ios",
+  "mode": "production",
+  "files": [
+    {
+      "name": "0.js",
+      "kind": "javascript",
+      "bytes": 886,
+      "sha256": "9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b"
+    },
+    {
+      "name": "app.js",
+      "kind": "javascript",
+      "bytes": 453362,
+      "sha256": "f209010f9282125a318f5c574703d594cbaf73e7333e293052d3e53433961a9d"
+    },
+    {
+      "name": "chunk-2.js",
+      "kind": "javascript",
+      "bytes": 123,
+      "sha256": "ae6de6af398871f5b084a691add583c71b3250140f7a4914151b3c979352848e"
+    },
+    {
+      "name": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+      "kind": "image",
+      "bytes": 7283,
+      "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b"
+    },
+    {
+      "name": "app.css",
+      "kind": "stylesheet",
+      "bytes": 814,
+      "sha256": "c8892304a49dc89bb40ae0bdf29a4e96ced2bfbf5e6c8af9f4f3e8a40581ab70"
+    },
+    {
+      "name": "base.css",
+      "kind": "stylesheet",
+      "bytes": 24,
+      "sha256": "5884e4baba9f25b193bb98375903c93e7d0b613b58de3e929d577cbf9fc894c5"
+    },
+    {
+      "name": "theme.css",
+      "kind": "stylesheet",
+      "bytes": 53,
+      "sha256": "a4c16012db6b7597158c28660167b8b75e28a3fbc302219ff7fe10c925e9b43f"
+    },
+    {
+      "name": "spacing.css",
+      "kind": "stylesheet",
+      "bytes": 25,
+      "sha256": "72b5401bf96008473686c044a2c79c8921111e68d294fc5e39713588f492ecce"
+    },
+    {
+      "name": "maps/0.js.map",
+      "kind": "sourceMap",
+      "bytes": 272,
+      "sha256": "b8bd9e92e2a2b1f12821f45edde9ec6f82b41dbc4e3f2d6c865189521e131412"
+    },
+    {
+      "name": "maps/app.js.map",
+      "kind": "sourceMap",
+      "bytes": 542127,
+      "sha256": "d7b0a313aa36bdbfeed7a9b967785883429a11a4f7e1da7f47a1f6c45aafe620"
+    },
+    {
+      "name": "maps/chunk-2.js.map",
+      "kind": "sourceMap",
+      "bytes": 288,
+      "sha256": "ff717c1b74342041ba647be606849585dcdb8b3009435c54c0d65b6ea2315517"
+    }
+  ],
+  "totals": {
+    "javascript": {
+      "count": 3,
+      "bytes": 454371
+    },
+    "stylesheet": {
+      "count": 4,
+      "bytes": 916
+    },
+    "font": {
+      "count": 0,
+      "bytes": 0
+    },
+    "image": {
+      "count": 1,
+      "bytes": 7283
+    },
+    "sourceMap": {
+      "count": 3,
+      "bytes": 542687
+    },
+    "html": {
+      "count": 0,
+      "bytes": 0
+    }
+  },
+  "bytes": 1005257,
+  "stages": {
+    "bundleMs": 146.38920799999997,
+    "writeMs": 10.976417000000026
+  }
+}

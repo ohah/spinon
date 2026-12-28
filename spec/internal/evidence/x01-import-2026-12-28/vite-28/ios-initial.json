@@ -1,0 +1,88 @@
+{
+  "bundler": "vite",
+  "platform": "ios",
+  "padding": 28,
+  "css": {
+    "sha256": "c8892304a49dc89bb40ae0bdf29a4e96ced2bfbf5e6c8af9f4f3e8a40581ab70",
+    "bytes": 814
+  },
+  "styleHashes": {
+    "app.css": "c8892304a49dc89bb40ae0bdf29a4e96ced2bfbf5e6c8af9f4f3e8a40581ab70",
+    "base.css": "5884e4baba9f25b193bb98375903c93e7d0b613b58de3e929d577cbf9fc894c5",
+    "theme.css": "a4c16012db6b7597158c28660167b8b75e28a3fbc302219ff7fe10c925e9b43f",
+    "spacing.css": "0555e729aad76bacb3fb067d418af67cfac2d63c906c4c648547d4db26779f74"
+  },
+  "image": {
+    "url": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+    "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+    "bytes": 7283,
+    "refs": 1
+  },
+  "manifest": "49040e9a2dcd1315e867fd6d547715fd7d6b4774fd26525f2869d74d46b80c9f",
+  "payload": "9c9142c58d47d7c4e467eeb8e209517be194d078d4c21a6ad1d096f0170af526",
+  "binary": "317deb7d93c00b6ff069e08b47282e7686759421ab81693c4b502e7a42becac2",
+  "chunks": 2,
+  "scale": 1,
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXImage",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "label": "출석 기록",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 96,
+        "x": 84,
+        "width": 96.46354166666669,
+        "height": 32
+      }
+    },
+    {
+      "label": "초기 0",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 158,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "열기",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ]
+}

@@ -180,7 +180,7 @@ export async function dev(directory, device, options, emit) {
     vite.watcher.on('all',(event,file)=>{
       const documentAsset = options.renderer === 'document' &&
         (file === join(directory,'App.css') || extname(file).toLowerCase() === '.png' ||
-         (options.chunks && extname(file).toLowerCase()==='.ttf'));
+         (options.chunks && ['.ttf','.css'].includes(extname(file).toLowerCase())));
       const component = options.framework && extname(file) === '.'+options.framework;
       if (['change','add','unlink'].includes(event) && (documentAsset || component || /^\.[cm]?[jt]sx?$/.test(extname(file)))) {
         changed = Date.now();

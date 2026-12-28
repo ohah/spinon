@@ -25,15 +25,22 @@ const project=join(output,'project');
 const run=(...args)=>JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],
   {stdio:['ignore','pipe','inherit'],encoding:'utf8'})).data;
 run('create',project,'--renderer','document');
-assert.ok(['plain','font','control'].includes(profile));
+assert.ok(['plain','font','control','imports'].includes(profile));
 const font=profile==='font';
-const sample=profile!=='plain';
+const imported=profile==='imports';
+const sample=profile==='control'||font;
 const urlFont='spinon:///fonts/4168656d.ttf';
 const face='@font-face { font-family: "Ahem"; src: url("./face.ttf") format("truetype"); }';
 const bytes=readFileSync(join(root,'tests/fixtures/resources/c15/Ahem.ttf'));
 if (font) writeFileSync(join(project,'face.ttf'),bytes);
 const sheet=readFileSync(join(root,'packages/cli/examples/record/App.css'),'utf8').replace('padding: 28px','padding: '+padding+'px');
-const input=sheet+(sample?'\n.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }\n':'')+(font?face:'');
+const children={
+  'base.css':'.page { padding: 7px; }\n',
+  'theme.css':'@import "./spacing.css";\n.title { font-size: 21px; }\n',
+  'spacing.css':'.page { padding: '+padding+'px; }\n',
+};
+if (imported) for (const [name,text] of Object.entries(children)) writeFileSync(join(project,name),text);
+const input=imported?'@import "./base.css";\n@import "./theme.css";\n'+sheet.replace('.page { padding: '+padding+'px; }',''):sheet+(sample?'\n.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }\n':'')+(font?face:'');
 writeFileSync(join(project,'App.css'),input);
 copyFileSync(join(root,'assets/spinon-icon-192.png'),join(project,'icon.png'));
 writeFileSync(join(project,'record.js'),`globalThis.recordLoads = (globalThis.recordLoads || 0) + 1
@@ -80,7 +87,15 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
   let check={...(owner==='plugin'?{owner}:{}),bundler,platform,padding,css:{sha256:digest(css),bytes:Buffer.byteLength(css)}};
   assert.equal(build.analysis,'analysis.json');
   writeFileSync(join(output,platform+'-analysis.json'),load(build.analysis));
-  if (web && !font) assert.ok(load('index.html').includes('<style>'+css+'</style>'));
+  const expected=imported?{'app.css':css,...children}:{'app.css':css};
+  if (imported) {
+    check.styleHashes=Object.fromEntries(Object.entries(expected).map(([name,text])=>[name,digest(text)]));
+    if (web) {
+      assert.ok(load('index.html').includes('href="./app.css"'));
+      for (const [name,text] of Object.entries(expected)) assert.equal(load(name).toString(),text);
+    }
+  }
+  if (web && !font && !imported) assert.ok(load('index.html').includes('<style>'+css+'</style>'));
   if (web && font) {
     assert.ok(load('index.html').includes('href="./app.css"'));
     assert.deepEqual(load('face.ttf'),bytes);
@@ -96,16 +111,19 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     assert.deepEqual(images,[{id:url,kind:'image',mediaType:'image/png',objectId:'sha256:'+digest(png)}]);
     assert.deepEqual(files.get(images[0].objectId),png);
     assert.deepEqual(JSON.parse(load('analysis.json')).totals.image,{count:1,bytes:png.length});
-    assert.deepEqual(manifest.resources.filter(r=>r.kind==='stylesheet'),
-      [{id:'app.css',kind:'stylesheet',mediaType:'text/css',objectId:'sha256:'+digest(css),
-        ...(font?{references:[{kind:'asset-url',resourceId:urlFont}]}:{})}]);
+    const imports={'app.css':['base.css','theme.css'],'theme.css':['spacing.css']};
+    assert.deepEqual(manifest.resources.filter(r=>r.kind==='stylesheet'),Object.entries(expected).map(([id,text])=>{
+      const references=font?[{kind:'asset-url',resourceId:urlFont}]:imported && imports[id]?.map(resourceId=>({kind:'stylesheet-import',resourceId}));
+      assert.deepEqual(files.get('sha256:'+digest(text)),Buffer.from(text));
+      return {id,kind:'stylesheet',mediaType:'text/css',objectId:'sha256:'+digest(text),...(references?{references}:{})};
+    }));
     if (font) {
       assert.deepEqual(manifest.resources.filter(r=>r.kind==='font'),
         [{id:urlFont,kind:'font',mediaType:'font/ttf',objectId:'sha256:'+digest(bytes)}]);
       assert.deepEqual(files.get('sha256:'+digest(bytes)),bytes);
     }
     assert.deepEqual(files.get('sha256:'+digest(css)),Buffer.from(css));
-    assert.deepEqual(JSON.parse(load('analysis.json')).totals.stylesheet,{count:1,bytes:Buffer.byteLength(css)});
+    assert.deepEqual(JSON.parse(load('analysis.json')).totals.stylesheet,{count:Object.keys(expected).length,bytes:Object.values(expected).reduce((n,s)=>n+Buffer.byteLength(s),0)});
     let refs=0;
     for (const chunk of manifest.chunks) {
       const code=files.get(manifest.resources.find(r=>r.id===chunk.javascriptResourceId).objectId).toString();
@@ -133,7 +151,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     server=createServer((req,res)=>{
       if (!names.has(req.url)) return res.writeHead(404).end();
       fetched.push(req.url);
-      const mime=req.url==='/app.css'?'text/css':req.url==='/face.ttf'?'font/ttf':'text/javascript';
+      const mime=req.url.endsWith('.css')?'text/css':req.url==='/face.ttf'?'font/ttf':'text/javascript';
       res.writeHead(200,{'Content-Type':mime,'Access-Control-Allow-Origin':'*'}).end(load(req.url.slice(1)));
     });
     server.listen(0,'127.0.0.1');
@@ -158,6 +176,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
         if (button && rows.some(r=>r.label===expected)) break;
       }
       if (sample) assert.ok(rows.some(row=>row.label===(stage==='initial'?'XXXX':'XXXXXX')));
+      if (web && imported) for (const path of Object.keys(check.styleHashes)) assert.ok(fetched.includes('/'+path));
       if (web && font) assert.ok(fetched.includes('/face.ttf'));
       writeFileSync(join(output,platform+'-'+stage+'.json'),JSON.stringify({...check,rows},null,2)+'\n');
       host.capture(join(output,platform+'-'+stage+'.png'));

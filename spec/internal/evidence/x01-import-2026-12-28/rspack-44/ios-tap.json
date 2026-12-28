@@ -1,0 +1,88 @@
+{
+  "bundler": "rspack",
+  "platform": "ios",
+  "padding": 44,
+  "css": {
+    "sha256": "c8892304a49dc89bb40ae0bdf29a4e96ced2bfbf5e6c8af9f4f3e8a40581ab70",
+    "bytes": 814
+  },
+  "styleHashes": {
+    "app.css": "c8892304a49dc89bb40ae0bdf29a4e96ced2bfbf5e6c8af9f4f3e8a40581ab70",
+    "base.css": "5884e4baba9f25b193bb98375903c93e7d0b613b58de3e929d577cbf9fc894c5",
+    "theme.css": "a4c16012db6b7597158c28660167b8b75e28a3fbc302219ff7fe10c925e9b43f",
+    "spacing.css": "72b5401bf96008473686c044a2c79c8921111e68d294fc5e39713588f492ecce"
+  },
+  "image": {
+    "url": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+    "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+    "bytes": 7283,
+    "refs": 1
+  },
+  "manifest": "bb254364111b3d10ccaa8a3eca1af77eb5a34e931da7bb3b9c0a6861e7443848",
+  "payload": "9cb3633ac0e5122c2c4c2c5c7cac1dab55f6aabcc5a2868f0f7aa032c48100e4",
+  "binary": "0a337e484a5d957a964afe2fa6c8d32a2148665228dcd2cf90767d14a4c1d746",
+  "chunks": 3,
+  "scale": 1,
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXImage",
+      "frame": {
+        "y": 106,
+        "x": 44,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "label": "출석 기록",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 112,
+        "x": 100,
+        "width": 96.46354166666669,
+        "height": 32
+      }
+    },
+    {
+      "label": "기록 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 174,
+        "x": 44,
+        "width": 314,
+        "height": 32
+      }
+    },
+    {
+      "label": "열기",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 206,
+        "x": 44,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ]
+}

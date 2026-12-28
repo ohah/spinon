@@ -100,58 +100,8 @@ fn decode(target: &[u8], payload: &[u8], platform: &str) -> Result<Snapshot, &'s
     Ok(snapshot)
 }
 
-// 내장 문서의 전역 스타일은 main 진입점에서 직접 한 번만 참조한다.
-// 그래프의 다른 종류나 지연 청크에서 같은 이름을 사용해도 적용하지 않는다.
-pub(super) fn app_style(snapshot: &Snapshot) -> Result<Option<&str>, &'static str> {
-    const ID: &str = "app.css";
-    let mut fonts = snapshot
-        .resources()
-        .filter(|(id, kind, ..)| id.starts_with("spinon:///fonts/") || *kind == "font");
-    let font = match fonts.next() {
-        Some((id, "font", "font/ttf", _)) if id.starts_with("spinon:///fonts/") => Some(id),
-        None => None,
-        _ => return Err("내장 글꼴의 이름 또는 형식 오류"),
-    };
-    if fonts.next().is_some() {
-        return Err("내장 글꼴 중복");
-    }
-    let mut styles = snapshot
-        .resources()
-        .filter(|(id, kind, ..)| *id == ID || *kind == "stylesheet");
-    match styles.next() {
-        None if font.is_none() => return Ok(None),
-        None => return Err("내장 글꼴의 스타일 누락"),
-        Some((ID, "stylesheet", "text/css", _)) => {}
-        Some(_) => return Err("내장 스타일의 이름 또는 형식 오류"),
-    }
-    if styles.next().is_some()
-        || !snapshot
-            .references(ID)
-            .ok_or("내장 스타일 누락")?
-            .eq(font.map(|id| ("asset-url", id)))
-    {
-        return Err("내장 스타일의 중복 또는 미지원 참조");
-    }
-    let main = snapshot.entry("main").ok_or("main 기능이 없습니다")?;
-    for chunk in snapshot.chunk_ids() {
-        let ids = snapshot.chunk_resources(chunk).ok_or("청크 누락")?;
-        if ids.iter().any(|id| Some(id.as_str()) == font) {
-            return Err("청크에서 내장 글꼴 직접 참조");
-        }
-        if ids.iter().filter(|id| *id == ID).count() != usize::from(chunk == main) {
-            return Err("내장 스타일의 진입 청크 연결 오류");
-        }
-    }
-    let bytes = snapshot.resource(ID).ok_or("내장 스타일 누락")?;
-    if !(1..=1_048_576).contains(&bytes.len()) {
-        return Err("내장 스타일의 크기 오류");
-    }
-    let css = std::str::from_utf8(bytes).map_err(|_| "내장 스타일의 UTF-8 오류")?;
-    if css.contains('\0') || css.to_ascii_lowercase().contains("</style") {
-        return Err("내장 스타일의 내용 오류");
-    }
-    Ok(Some(css))
-}
+mod style;
+pub(super) use style::app_style;
 
 #[unsafe(no_mangle)]
 /// 검증된 내장 그래프로 문서 앱의 첫 장면을 생성합니다.
@@ -188,9 +138,8 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_embedded(
     let result = decode(target, payload, std::env::consts::OS)
         .map_err(|message| (ERR_ARGUMENT, message.to_owned()))
         .and_then(|snapshot| {
-            let style = app_style(&snapshot)
-                .map_err(|message| (ERR_ARGUMENT, message.to_owned()))?
-                .map(str::to_owned);
+            let style =
+                app_style(&snapshot).map_err(|message| (ERR_ARGUMENT, message.to_owned()))?;
             host.evaluate_and_publish(timeout, host.include_node_frame_report, || {
                 if let Some(css) = style {
                     let result = host.session.replace_app_style(css);
@@ -246,12 +195,99 @@ mod tests {
         decode(target.as_bytes(), payload.as_bytes(), "ios").unwrap()
     }
 
+    fn imported(rows: &[(&str, &str, &[&str])], direct: &[&str]) -> Snapshot {
+        let (manifest, hex, text) = sample();
+        let mut model: serde_json::Value = serde_json::from_str(&manifest).unwrap();
+        let mut files = vec![json!([hex, text])];
+        model["chunks"][0]["resourceIds"] = json!(direct);
+        for (id, css, children) in rows {
+            let hash = hex_digest(css.as_bytes());
+            let key = format!("sha256:{hash}");
+            let refs: Vec<_> = children
+                .iter()
+                .map(|child| json!({"kind":"stylesheet-import","resourceId":child}))
+                .collect();
+            model["resources"].as_array_mut().unwrap().push(json!({
+                "id":id,"kind":"stylesheet","mediaType":"text/css","objectId":key,"references":refs
+            }));
+            model["objects"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"id":key,"sizeBytes":css.len()}));
+            files.push(json!([hash, css]));
+        }
+        let text = model.to_string();
+        let target = json!(["example", "dev", hex_digest(&text)]).to_string();
+        decode(
+            target.as_bytes(),
+            json!([text, files]).to_string().as_bytes(),
+            "ios",
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn imports_apply_in_source_order_and_require_the_matching_graph_edges() {
+        let direct = &["app.css"][..];
+        let build = |css: &str, children: &[&str], direct: &[&str]| {
+            imported(
+                &[
+                    ("app.css", css, children),
+                    ("a.css", "@import \"./b.css\";a {}", &["b.css"]),
+                    ("b.css", "b {}", &[]),
+                    ("c.css", "c {}", &[]),
+                ],
+                direct,
+            )
+        };
+        let input = "@import \"./a.css\";\r\n@import \"./c.css\";p {}";
+        let order = ["a.css", "c.css"];
+        assert_eq!(
+            app_style(&build(input, &order, direct)).unwrap().unwrap(),
+            "b {}\na {}\nc {}\np {}"
+        );
+        for snapshot in [
+            build(input, &["c.css", "a.css"], direct),
+            build(input, &order, &["app.css", "b.css"]),
+            build(input, &["a.css", "c.css", "a.css"], direct),
+            build(
+                "@import \"./a.css\";@import \"./c.css\";@import \"./a.css\";",
+                &order,
+                direct,
+            ),
+            imported(
+                &[
+                    ("app.css", "@import \"./a.css\";", &["a.css"]),
+                    ("a.css", "@import \"./app.css\";", &["app.css"]),
+                ],
+                direct,
+            ),
+            imported(&[("app.css", "@import \"./a.css\";", &[])], direct),
+            imported(
+                &[
+                    ("app.css", "@import \"./a.css\";", &["a.css"]),
+                    ("a.css", "p { background:URL(x) }", &[]),
+                ],
+                direct,
+            ),
+            imported(
+                &[
+                    ("app.css", "@import \"./a.css\";", &["a.css"]),
+                    ("a.css", &" ".repeat(1_048_576), &[]),
+                ],
+                direct,
+            ),
+        ] {
+            assert!(app_style(&snapshot).is_err());
+        }
+    }
+
     #[test]
     fn style_needs_one_direct_entry_reference_and_a_supported_type() {
         const CSS: &[u8] = b"p { color: blue }";
         assert_eq!(
             app_style(&styled(CSS, |_| {})),
-            Ok(Some("p { color: blue }"))
+            Ok(Some("p { color: blue }".to_owned()))
         );
         for change in [
             |model: &mut serde_json::Value| model["resources"][1]["mediaType"] = json!("text/html"),
@@ -297,7 +333,7 @@ mod tests {
         };
         assert_eq!(
             app_style(&build(false, 1, "font/ttf")),
-            Ok(Some("p { font-family: Ahem }"))
+            Ok(Some("p { font-family: Ahem }".to_owned()))
         );
         for sample in [
             build(true, 0, "font/ttf"),
@@ -316,6 +352,9 @@ mod tests {
             b"",
             b"x\0y",
             b"</Style ",
+            b"p { background: url(https://example.org/a.png) }",
+            b"p { background: u\\72l(x) }",
+            b"p { background: image-set('x.png' 1x) }",
             &vec![b' '; 1_048_577],
         ] {
             assert!(app_style(&styled(css, |_| {})).is_err());

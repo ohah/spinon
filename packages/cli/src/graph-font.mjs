@@ -1,6 +1,7 @@
 import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import postcss from 'postcss';
+import { importedStyles } from './graph-import.mjs';
 import { Diagnostic, demand } from './common.mjs';
 
 // 단일 TrueType의 Windows 유니코드 이름만 읽는다. 실제 등록은 모바일 텍스트 엔진에서 확인한다.
@@ -47,6 +48,7 @@ function readFont(root,name,family) {
 
 export function graphStyle(root,css) {
   if (!css) return {css};
+  if (/@import/i.test(css)) return importedStyles(root,css);
   let sheet;
   try { sheet=postcss.parse(css,{from:'App.css'}); }
   catch { throw new Diagnostic('BUILD','문서 그래프의 App.css를 해석할 수 없습니다.'); }
@@ -67,5 +69,8 @@ export function graphStyle(root,css) {
     // 모바일에서 외부 글꼴 요청이 발생하지 않도록 참조를 그래프로 옮긴다.
     rule.replaceWith(postcss.comment({text:id}));
   });
-  return font ? {css:sheet.toString(),font} : {css};
+  const body=font?sheet.toString():css;
+  demand(!/\\|(?:url|image-set|image|src)\s*\(/i.test(body),'BUILD',
+    '그래프에 연결되지 않은 스타일 URL과 이스케이프는 지원하지 않습니다.',{file:'App.css'});
+  return font ? {css:body,font} : {css};
 }

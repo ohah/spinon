@@ -12,7 +12,10 @@ import { writeGraph } from '../src/graph.mjs';
 import { digest } from '../src/graph-files.mjs';
 import { signLocalUpdate } from '../src/ota-release.mjs';
 
-const [dir,android,ios,socket,bundler='vite']=process.argv.slice(2);
+const [dir,android,ios,socket,bundler='vite',profile='plain']=process.argv.slice(2);
+assert.ok(['plain','styles'].includes(profile));
+const styles=profile==='styles';
+const label=key=>styles && key==='F'?'B':key;
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
 assert.ok(dir && socket && process.env.SPINON_SIM_DEVICE_SET && ['vite','rspack'].includes(bundler));
@@ -37,8 +40,12 @@ async function prepare(dir,platform) {
   for (const [index,key] of [...'ABCDEF'].entries()) {
     const out=join(dir,key);
     const padding=key==='A'?28:key==='F'?36:44;
-    writeFileSync(join(project,'App.css'),sheet.replace('padding: 28px','padding: '+padding+'px'));
-    writeFileSync(join(project,'record.js'),"globalThis.loads=(globalThis.loads||0)+1;export const name='"+key+"+';");
+    if (styles) {
+      writeFileSync(join(project,'App.css'),'@import "./theme.css";\n'+sheet.replace('.page { padding: 28px; }',''));
+      writeFileSync(join(project,'theme.css'),'@import "./spacing.css";\n.title { color: #162b49; }');
+      writeFileSync(join(project,'spacing.css'),'.page { padding: '+padding+'px; }');
+    } else writeFileSync(join(project,'App.css'),sheet.replace('padding: 28px','padding: '+padding+'px'));
+    writeFileSync(join(project,'record.js'),"globalThis.loads=(globalThis.loads||0)+1;export const name='"+label(key)+"+';");
     const failure=key==='C'?"if (!globalThis.loads) throw Error('failed candidate')":
       key==='D'?'if (!globalThis.loads) { for(;;){} }':'';
     writeFileSync(join(project,'App.jsx'),`import {useState} from 'react'
@@ -52,7 +59,7 @@ export default function App(){
   }
   return <div className="page">
     <p className="title">출석 기록</p>
-    {label?<p id="spinon-ota-ready">{label}</p>:<p>${key}</p>}
+    {label?<p id="spinon-ota-ready">{label}</p>:<p>${label(key)}</p>}
     <button onClick={load}>열기</button>
   </div>
 }`);
@@ -62,6 +69,12 @@ export default function App(){
         applicationId,runtimeId,undefined,performance.now());
     ids[key]=build.snapshotId;
     graphs[key]={snapshotId:build.snapshotId,chunks:build.chunks,manifest:digest(readFileSync(join(out,'manifest.json')))};
+    if (styles) {
+      const graph=JSON.parse(readFileSync(join(out,'manifest.json')));
+      graphs[key].objects=Object.fromEntries(graph.resources.map(r=>[r.id,r.objectId]));
+      const refs=graph.resources.filter(r=>r.kind==='stylesheet').map(r=>[r.id,(r.references??[]).map(c=>c.resourceId)]);
+      assert.deepEqual(refs,[['app.css',['theme.css']],['theme.css',['spacing.css']],['spacing.css',[]]]);
+    }
     if (!failure) assert.ok(build.chunks>=2);
     if (key==='A') continue;
     const base=join(dir,key==='B'?'A':'B');
@@ -72,6 +85,15 @@ export default function App(){
     packets[key]=readFileSync(file);
     assert.equal(report.wireBytes,packets[key].length);
     graphs[key].wireBytes=report.wireBytes;
+    if (styles && key==='F') {
+      const {objects}=graphs.F;
+      const changed=Object.keys(objects).filter(id=>objects[id]!==graphs.B.objects[id]);
+      assert.deepEqual(Object.keys(objects),Object.keys(graphs.B.objects));
+      assert.deepEqual(changed,['spacing.css']);
+      assert.equal(report.fetchedObjects,1);
+      assert.equal(report.reusedObjects,new Set(Object.values(objects)).size-1);
+      graphs.F.transfer={changed,reused:report.reusedObjects,fetched:report.fetchedObjects};
+    }
   }
   packets.forged=Buffer.from(packets.C);
   packets.forged[8+packets.forged.readUInt32BE(4)]^=1;
@@ -107,7 +129,7 @@ for (const [platform,id] of [['android',android],['ios',ios]]) {
     }
     async function stage(step,key,highWater,reasons,trial=false,confirm=true) {
       const ready=async(tapped)=>{
-        const expected=tapped?key+'+':key;
+        const expected=tapped?label(key)+'+':label(key);
         const name=step+(tapped?'-tap':'');
         let rows,button;
         for (let i=0;i<36;i++) {

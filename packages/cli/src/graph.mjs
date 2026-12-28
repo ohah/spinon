@@ -40,7 +40,7 @@ function dependencies(file, code, names, images, assets) {
   return Array.from(edges.values());
 }
 
-export function snapshot(files,platform,applicationId,runtimeId,images,css,font) {
+export function snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets) {
   demand(['ios','android'].includes(platform),'BUILD','모바일 대상이 필요합니다.');
   const keys = Object.keys(files);
   const names = new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)).sort());
@@ -92,7 +92,17 @@ export function snapshot(files,platform,applicationId,runtimeId,images,css,font)
     objects.set(objectId,font.bytes);
     resources.push({id:font.id,kind:'font',mediaType:'font/ttf',objectId});
   }
-  if (css!==undefined && css!=='') {
+  if (sheets) {
+    demand(!font && sheets.get('app.css')?.source===css,'BUILD','가져온 스타일의 진입점을 확인하세요.');
+    for (const [id,{source,imports}] of sheets) {
+      const data=Buffer.from(source);
+      const objectId='sha256:'+digest(data);
+      objects.set(objectId,data);
+      const references=imports.map(resourceId=>({kind:'stylesheet-import',resourceId}));
+      resources.push({id,kind:'stylesheet',mediaType:'text/css',objectId,...(references.length?{references}:{})});
+    }
+    entry.resourceIds.unshift('app.css');
+  } else if (css!==undefined && css!=='') {
     demand(typeof css==='string' && css.isWellFormed() && Buffer.byteLength(css)<=1048576 &&
       !/<\/style|\0/i.test(css),'BUILD','내장 그래프의 스타일 크기 또는 내용이 잘못됐습니다.');
     const data=Buffer.from(css);
@@ -136,9 +146,9 @@ export async function buildGraph(directory,out,platform,bundler,applicationId,ru
 }
 
 export async function writeGraph(result,out,applicationId,runtimeId,embedded,start) {
-  const {files,shell,images,css,font,...report}=result;
+  const {files,shell,images,css,font,sheets,...report}=result;
   const {platform}=report;
-  const graph = snapshot(files,platform,applicationId,runtimeId,images,css,font);
+  const graph = snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets);
   const {graphSchemaVersion,snapshotId,target,chunks} = graph.manifest;
   const maps = chunks.map(({id})=>[id,files[id+'.map']]);
   const packaged = embedded && embeddedSource(graph);
@@ -166,7 +176,7 @@ export async function buildWebChunks(directory,out,bundler,storageId) {
 }
 
 export async function webChunks(result,storageId) {
-  const {files,shell,css,font,...report}=result;
+  const {files,shell,css,font,sheets,...report}=result;
   const keys=Object.keys(files).sort();
   const names=new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)));
   demand(names.has('app.js') && keys.length===names.size*2 &&
@@ -174,10 +184,17 @@ export async function webChunks(result,storageId) {
     'BUILD','웹 ESM 파일과 소스맵 쌍이 필요합니다.');
   for (const name of names) dependencies(name,files[name],names);
   files['index.html']=shell.replace('</body></html>','<script type="module" src="./app.js"></script></body></html>');
-  if (font) {
-    files['app.css']=css;
-    files[font.name]=font.bytes;
-    keys.push('app.css',font.name);
+  if (font || sheets) {
+    if (font) {
+      files['app.css']=css;
+      files[font.name]=font.bytes;
+      keys.push('app.css',font.name);
+    } else {
+      for (const [name,{source}] of sheets) {
+        files[name]=source;
+        keys.push(name);
+      }
+    }
     files['index.html']=files['index.html'].replace('<style>'+css+'</style>','<link rel="stylesheet" href="./app.css">');
   }
   if (storageId) files['index.html']=(await import('./settings.mjs')).settingsPage(files['index.html'],storageId);
@@ -188,13 +205,13 @@ export async function webChunks(result,storageId) {
 
 export async function writeWebChunks(result,out,storageId,start) {
   const metadata=await webChunks(result,storageId);
-  const {files,shell,font}=result;
+  const {files,shell,font,sheets}=result;
   const built=performance.now();
   try {
     await mkdir(out);
     for (const [name,body] of Object.entries(files)) await writeFile(join(out,name),body,{flag:'wx'});
     await writeFile(join(out,'report.json'),JSON.stringify(metadata,null,2)+'\n',{flag:'wx'});
-    const inline=font ? undefined : shell.match(/<style>(.*?)<\/style>/s)?.[1];
+    const inline=font || sheets ? undefined : shell.match(/<style>(.*?)<\/style>/s)?.[1];
     saveWebAnalysis(out,metadata,files,inline,built-start,performance.now()-built);
   } catch (error) {
     if (error instanceof TypeError) throw new Diagnostic('BUILD',error.message);

@@ -43,6 +43,6 @@ node packages/cli/src/main.mjs analyze --project packages/cli/examples/feed --pl
 
 [청크 명령](cli.md#문서-앱의-글꼴)의 웹 build --chunks와 모바일 graph --embed는 같은 형식 1의 analysis.json을 출력한다. [분석 예제](../internal/evidence/x01-font-2026-12-28/README.md)는 두 번들러의 디스크 파일과 직접 대조했다.
 
-- 웹은 실제 JS, 맵, HTML과 별도로 출력한 CSS 및 TTF를 센다. 글꼴이 없는 기존 프로젝트에서는 HTML 안의 CSS와 각 ESM 청크 안의 PNG를 embedded에 기록한다. 별도 CSS가 있으면 embedded에는 PNG만 기록한다. owner는 해당 청크의 실제 이름 또는 index.html이다.
+- 웹은 실제 JS, 맵, HTML과 별도로 출력한 CSS 및 TTF를 센다. 글꼴과 [하위 스타일](../internal/0134-style-import.md)이 없는 기존 프로젝트에서는 HTML 안의 CSS와 각 ESM 청크 안의 PNG를 embedded에 기록한다. 별도 CSS가 있으면 embedded에는 PNG만 기록한다. owner는 해당 청크의 실제 이름 또는 index.html이다.
 - 모바일은 각 [스타일과 글꼴](../internal/0132-graph-fonts.md)의 그래프 ID로 이름을 기록한다. 종류별 합계는 모바일에서 글꼴 선언을 변환한 뒤의 CSS 바이트와 Base64 포장 전 TTF 바이트를 사용한다.
 - 웹 bundleMs는 컴파일·참조 검증과 HTML 준비, writeMs는 출력 목록 준비와 report.json까지의 쓰기를 포함한다. 분석 보고서 자체와 네이티브 컴파일은 양쪽 모두 측정에서 제외한다. 호스트 빌드 시간만으로 앱 실행 속도를 비교할 수 없다.

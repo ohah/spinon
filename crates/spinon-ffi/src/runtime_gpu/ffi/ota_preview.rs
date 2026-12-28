@@ -107,7 +107,6 @@ fn launch(
         )
         .map_err(|(_, message)| message)?;
         let result = embedded::app_style(&boot.snapshot)
-            .map(|s| s.map(str::to_owned))
             .map_err(|_| Failure::InvalidFiles)
             .and_then(|style| {
                 let mut reason = Failure::Unhealthy;

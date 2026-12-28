@@ -212,7 +212,7 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
     demand((part?.host || modules.includes('App.jsx')) && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
       modules.some(id => id.includes('react-dom/')) !== mobile &&
       modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
-    if (graph) return {files:chunk.files,bundler,platform,...(png ? {images:png.files,...style}:style?.font ? {font:style.font,css}:{}),...(renderer ? {shell} : {}),...boundary.result()};
+    if (graph) return {files:chunk.files,bundler,platform,...(png ? {images:png.files,...style}:style?.font || style?.sheets ? {font:style.font,sheets:style.sheets,css}:{}),...(renderer ? {shell} : {}),...boundary.result()};
     if (part?.host) return {code:chunk.code, modules};
     if (part?.key && checked.size !== part.sources.size) return { refresh: null };
     let code = chunk.code;

@@ -6,7 +6,7 @@ import { embeddedSource,snapshot,webChunks } from './graph.mjs';
 export async function developmentChunks(directory,platform,bundler,storageId) {
   const start=performance.now();
   const result=await compile(directory,platform,'production',bundler,true,'document');
-  const {files,shell,images,css,font,diagnostics,execution}=result;
+  const {files,shell,images,css,font,sheets,diagnostics,execution}=result;
   const report={renderer:'document',platform,bundler:result.bundler,diagnostics,execution,
     files:Object.keys(files).sort().map(name=>({name,bytes:Buffer.byteLength(files[name]),sha256:digest(files[name])}))};
   let bundle;
@@ -14,7 +14,7 @@ export async function developmentChunks(directory,platform,bundler,storageId) {
     report.files=(await webChunks(result,storageId)).files;
     bundle={html:files['index.html'],files,modules:report.files.filter(f=>f.name.endsWith('.js')).map(f=>f.name)};
   } else {
-    const graph=snapshot(files,platform,'dev.spinon.preview','preview:0.1.0',images,css,font);
+    const graph=snapshot(files,platform,'dev.spinon.preview','preview:0.1.0',images,css,font,sheets);
     const {payload,target}=embeddedSource(graph);
     for (const {id,kind,objectId} of graph.manifest.resources) {
       if (kind!=='javascript') report.files.push({name:id,bytes:graph.files.get(objectId).length,sha256:objectId.slice(7)});
