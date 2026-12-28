@@ -9,6 +9,7 @@ R"SPINONJS(
     textContent: 6,
     attribute: 7,
     nextId: 8,
+    selector: 9,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -88,6 +89,9 @@ R"SPINONJS(
     } catch (error) {
       if (error instanceof DOMException) throw error;
       const message = error && error.message ? error.message : String(error);
+      if (kind === query.selector && message.startsWith("SyntaxError:")) {
+        fail("SyntaxError", message);
+      }
       if (message.startsWith("QuotaExceededError:")) {
         fail("QuotaExceededError", message);
       }
@@ -533,6 +537,7 @@ R"SPINONJS(
 )SPINONJS"
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_tokens.inc"
+#include "spinon_dom_selectors.inc"
 R"SPINONJS(
   const document = new Document(constructionKey);
   Object.defineProperty(globalThis, "DOMException", {

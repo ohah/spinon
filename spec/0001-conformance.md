@@ -342,3 +342,5 @@ J11 [문서의 자식 컬렉션과 검색](../plan/j11-dom-collections.md)은 �
 J11 [class 속성과 토큰 목록](../plan/j11-class-list.md)은 원문과 토큰, 동기화, 순서·변환·오류 뒤 상태를 비교한다.
 
 J10 [textContent 대입](../plan/j10-text-content.md)은 자식의 원자적 교체, nullable 문자열, 입력 변환 재진입과 모바일 묶음·예약 한도를 검증한다.
+
+J11 [Stylo를 통한 앱 문서 검색](../plan/j11-selectors.md)은 조회 루트·선택자·결과 순서·정적 목록·오류를 Chrome과 두 모바일에서 대조한다.

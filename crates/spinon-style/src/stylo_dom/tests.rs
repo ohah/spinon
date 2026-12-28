@@ -416,3 +416,44 @@ fn html_attribute_aliases_are_rejected_and_quirks_mode_is_forwarded() {
     assert!(!matches(no_quirks.root_element(), ".SHELL"));
     assert!(matches(quirks.root_element(), ".SHELL"));
 }
+
+#[test]
+fn document_queries_keep_the_stylesheet_profile_and_detached_root_rules() {
+    use super::{DomQuery, DomQueryError, query_dom};
+
+    let fixture = Fixture::new();
+    let snapshot = fixture.document.snapshot();
+    let query = |scope, selector: &str| query_dom(snapshot.clone(), scope, DomQuery::All, selector);
+    let original_has = stylo_static_prefs::pref!("layout.css.has-selector.enabled");
+    let original_nth = stylo_static_prefs::pref!("layout.css.nth-child-of.enabled");
+    assert_eq!(query(None, ":root"), Ok(vec![fixture.root]));
+    assert_eq!(query(None, "main:has(> span)"), Ok(vec![fixture.root]));
+    assert_eq!(
+        query(Some(fixture.root), ":nth-child(2 of span,button)"),
+        Ok(vec![fixture.button]),
+    );
+    assert_eq!(
+        query(Some(fixture.root), ":scope > a, span, span"),
+        Ok(vec![fixture.span, fixture.link]),
+    );
+    assert_eq!(query(Some(fixture.detached), "*"), Ok(Vec::new()));
+    assert_eq!(
+        query(Some(fixture.text), "*"),
+        Err(DomQueryError::InvalidTree)
+    );
+    assert_eq!(query(None, ":not("), Err(DomQueryError::Syntax));
+    assert_eq!(query(None, &"a".repeat(1025)), Err(DomQueryError::Limit));
+    assert_eq!(query(None, &"(".repeat(33)), Err(DomQueryError::Limit));
+    assert_eq!(
+        StyloDocumentView::new_html_shared(Arc::new(snapshot), fixture.detached).err(),
+        Some(StyloDomError::InvalidRoot),
+    );
+    assert_eq!(
+        stylo_static_prefs::pref!("layout.css.has-selector.enabled"),
+        original_has
+    );
+    assert_eq!(
+        stylo_static_prefs::pref!("layout.css.nth-child-of.enabled"),
+        original_nth
+    );
+}

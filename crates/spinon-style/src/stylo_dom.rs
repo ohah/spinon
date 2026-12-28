@@ -4,6 +4,8 @@ mod element;
 mod form_controls;
 mod image_dimensions;
 mod node;
+mod query;
+pub use query::{DomQuery, DomQueryError, query_dom};
 mod selectors;
 mod style;
 

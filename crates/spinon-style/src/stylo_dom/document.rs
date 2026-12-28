@@ -279,12 +279,51 @@ impl StyloDocumentView {
     ) -> Result<Self, StyloDomError> {
         let document_base_url =
             Url::parse(document_base_url).map_err(|_| StyloDomError::InvalidDocumentBaseUrl)?;
-        if snapshot.parent(root) != Some(HostParent::Root)
-            || !matches!(
-                snapshot.node(root).map(|node| node.kind()),
-                Some(HostNodeKind::Element(_))
-            )
-        {
+        if snapshot.parent(root) != Some(HostParent::Root) {
+            return Err(StyloDomError::InvalidRoot);
+        }
+        Self::build_tree(
+            snapshot,
+            root,
+            is_html_document,
+            quirks_mode,
+            document_base_url,
+            root_matches_root_pseudo,
+            synthetic_html_document,
+        )
+    }
+
+    // 조회용으로만 분리된 최상위 요소를 허용한다. 화면용 생성자는 위의 연결 검사를 거친다.
+    pub(super) fn for_selector_query(
+        snapshot: Arc<HostDocumentSnapshot>,
+        root: HostNodeHandle,
+    ) -> Result<Self, StyloDomError> {
+        let is_document_root = snapshot.root_children().next() == Some(root);
+        Self::build_tree(
+            snapshot,
+            root,
+            true,
+            QuirksMode::NoQuirks,
+            Url::parse("https://spinon.invalid/document.html")
+                .map_err(|_| StyloDomError::InvalidDocumentBaseUrl)?,
+            is_document_root,
+            false,
+        )
+    }
+
+    fn build_tree(
+        snapshot: Arc<HostDocumentSnapshot>,
+        root: HostNodeHandle,
+        is_html_document: bool,
+        quirks_mode: QuirksMode,
+        document_base_url: Url,
+        root_matches_root_pseudo: bool,
+        synthetic_html_document: bool,
+    ) -> Result<Self, StyloDomError> {
+        if !matches!(
+            snapshot.node(root).map(|node| node.kind()),
+            Some(HostNodeKind::Element(_))
+        ) {
             return Err(StyloDomError::InvalidRoot);
         }
 

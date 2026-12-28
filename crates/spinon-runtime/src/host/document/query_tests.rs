@@ -212,3 +212,68 @@ fn invalid_query_does_not_read_or_write_unchecked_buffers() {
     };
     assert_eq!(status, CALLBACK_REJECTED);
 }
+
+#[test]
+fn selector_query_uses_scope_and_returns_static_ids_without_committing() {
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    let mut output = [0xeeee; 8];
+    let mut search = |node, mode, selector: &str| {
+        let name: Vec<_> = selector.encode_utf16().collect();
+        query(&mut bridge, QUERY_SELECTOR, node, mode, &name, &mut output)
+    };
+    assert_eq!(search(0, 0, "[/").0, CALLBACK_REJECTED);
+    assert_eq!(search(0, 0, "div").1.exists, 0);
+    assert_eq!(search(0, 2, "div").0, CALLBACK_REJECTED);
+    assert_eq!(search(0, 5, "div").0, CALLBACK_REJECTED);
+    let create = |id, name: &str| DocumentBatchOperation::CreateElement {
+        id,
+        namespace: HTML_NAMESPACE.to_owned(),
+        name: name.to_owned(),
+    };
+    let append = |parent, node| DocumentBatchOperation::Append { parent, node };
+    bridge
+        .commit(&[
+            create(1, "div"),
+            create(2, "p"),
+            create(3, "span"),
+            create(4, "p"),
+            append(1, 4),
+            append(1, 2),
+            append(2, 3),
+        ])
+        .unwrap();
+    let revision = bridge.document_revision();
+    let name: Vec<_> = ":scope > p, span, p".encode_utf16().collect();
+    let (status, short) = query(&mut bridge, QUERY_SELECTOR, 1, 1, &name, &mut output[..4]);
+    assert_eq!(status, CALLBACK_BUFFER_TOO_SMALL);
+    assert_eq!(short.output_length, 5);
+    assert_eq!(output, [0xeeee; 8]);
+    let (status, all) = query(&mut bridge, QUERY_SELECTOR, 1, 1, &name, &mut output);
+    assert_eq!(status, CALLBACK_OK);
+    assert_eq!(all.value, 4);
+    assert_eq!(
+        String::from_utf16(&output[..all.output_length]).unwrap(),
+        "4,2,3"
+    );
+    let mut lookup = |node, mode, selector: &str| {
+        let name: Vec<_> = selector.encode_utf16().collect();
+        let (status, result) = query(&mut bridge, QUERY_SELECTOR, node, mode, &name, &mut output);
+        assert_eq!(status, CALLBACK_OK);
+        (result.exists != 0).then_some(result.value)
+    };
+    assert_eq!(lookup(1, 2, ":root"), None);
+    assert_eq!(lookup(1, 2, ":scope"), Some(1));
+    assert_eq!(lookup(1, 0, "div"), None);
+    assert_eq!(lookup(0, 0, "p"), None);
+    assert_eq!(lookup(1, 0, "p"), Some(4));
+    assert_eq!(lookup(3, 3, "p"), Some(2));
+    assert_eq!(lookup(3, 3, ":scope"), Some(3));
+    assert_eq!(lookup(1, 0, "p:has(> span)"), Some(2));
+    assert_eq!(bridge.document_revision(), revision);
+    assert!(bridge.reserved_external_ids.is_empty());
+    bridge.commit(&[append(0, 1)]).unwrap();
+    let name: Vec<_> = ":root > :nth-child(2)".encode_utf16().collect();
+    let (status, result) = query(&mut bridge, QUERY_SELECTOR, 0, 0, &name, &mut []);
+    assert_eq!(status, CALLBACK_OK);
+    assert_eq!(result.value, 2);
+}

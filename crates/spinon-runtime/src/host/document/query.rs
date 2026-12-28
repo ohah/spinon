@@ -21,6 +21,7 @@ pub(crate) const QUERY_NEXT_SIBLING: i32 = 5;
 pub(crate) const QUERY_TEXT_CONTENT: i32 = 6;
 pub(crate) const QUERY_ATTRIBUTE: i32 = 7;
 pub(crate) const QUERY_NEXT_ID: i32 = 8;
+pub(crate) const QUERY_SELECTOR: i32 = 9;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -95,6 +96,49 @@ fn read_query(
     let mut result = SpinonDocumentQueryResult::default();
     let mut output = Vec::new();
     match query.kind {
+        QUERY_SELECTOR => {
+            let selector = unsafe { query_name(query)? };
+            let mode = match query.index {
+                0 => spinon_style::DomQuery::First,
+                1 => spinon_style::DomQuery::All,
+                2 => spinon_style::DomQuery::Matches,
+                3 => spinon_style::DomQuery::Closest,
+                _ => return Err("알 수 없는 선택자 조회 모드입니다".to_owned()),
+            };
+            let scope = if query.node_id == 0 {
+                None
+            } else {
+                Some(
+                    bridge
+                        .handle(query.node_id)
+                        .ok_or_else(|| "알 수 없는 노드 연결 키입니다".to_owned())?,
+                )
+            };
+            let nodes = spinon_style::query_dom(bridge.snapshot(), scope, mode, &selector)
+                .map_err(|error| match error {
+                    spinon_style::DomQueryError::Syntax => "SyntaxError: 잘못된 선택자입니다",
+                    spinon_style::DomQueryError::Limit => {
+                        "QuotaExceededError: 선택자 한도를 넘었습니다"
+                    }
+                    spinon_style::DomQueryError::InvalidTree => "선택자 조회 기준이 잘못되었습니다",
+                })?;
+            if let Some(first) = nodes.first() {
+                result.exists = 1;
+                result.value = node_id(bridge, *first)?;
+            }
+            if mode == spinon_style::DomQuery::All {
+                // 문자열 버퍼에 양의 연결 키만 문서 순서대로 전달한다. 포인터는 보관하지 않는다.
+                for node in nodes {
+                    if !output.is_empty() {
+                        output.push(u16::from(b','));
+                    }
+                    output.extend(node_id(bridge, node)?.to_string().encode_utf16());
+                    if output.len() > MAX_QUERY_OUTPUT_UNITS {
+                        return Err("QuotaExceededError: 선택자 결과 한도를 넘었습니다".to_owned());
+                    }
+                }
+            }
+        }
         QUERY_NEXT_ID => {
             result.value = bridge.next_external_id()?;
         }

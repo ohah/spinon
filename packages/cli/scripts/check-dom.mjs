@@ -13,7 +13,7 @@ const [dir,android,ios,socket,bundler,kind]=process.argv.slice(2);
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text'].includes(kind));
+assert.ok(['collections','tokens','text','selectors'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
@@ -28,7 +28,10 @@ let reference;
 try {
   agent('open','about:blank');
   const html='<main id="app"><div></div></main>';
-  agent('eval','document.body.innerHTML='+JSON.stringify(html));
+  // about:blank의 기본 호환 모드에서는 클래스와 ID가 대소문자를 무시한다.
+  const markup=JSON.stringify('<!doctype html>'+html);
+  const mode=agent('eval','document.open();document.write('+markup+');document.close();document.compatMode');
+  assert.equal(JSON.parse(mode),'CSS1Compat');
   const code='(async()=>{'+source+'\nconst result=compareDom();await new Promise(done=>setTimeout(done,20));result.later();return {browser:navigator.userAgent,checks:result.checks};})()';
   reference=JSON.parse(agent('eval',code));
   assert.ok(reference.checks.length);

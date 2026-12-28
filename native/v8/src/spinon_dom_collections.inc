@@ -3,6 +3,7 @@ R"SPINONJS(
   const nodeLists = new WeakMap();
   const childCollections = new WeakMap();
   const listOwners = new WeakMap();
+  const staticItems = new WeakMap();
   const elementOwners = new WeakMap();
 
   function childAt(parent, index) {
@@ -140,12 +141,14 @@ R"SPINONJS(
   class NodeList {
     constructor() { throw new TypeError("NodeList는 직접 만들 수 없습니다"); }
     get length() {
-      return read(query.childCount, nodeId(owner(listOwners, this))).value;
+      const items = staticItems.get(this);
+      return items ? items.length : read(query.childCount, nodeId(owner(listOwners, this))).value;
     }
     item(index) {
-      const parent = owner(listOwners, this);
+      const items = staticItems.get(this);
+      const parent = items ? null : owner(listOwners, this);
       requireArguments(arguments.length, 1, "item");
-      return childAt(parent, index >>> 0);
+      return items ? items[index >>> 0] ?? null : childAt(parent, index >>> 0);
     }
   }
 
