@@ -591,6 +591,13 @@ void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
   query.index = args.Length() > 2 ? args[2].As<v8::Int32>()->Value() : 0;
   query.name_utf16 = name.empty() ? nullptr : name.data();
   query.name_length = name.size();
+  // 제출한 장면은 크기 조회와 복사 사이에도 바뀐다. 고정된 수치와 키워드만 한 번 읽는다.
+  constexpr int32_t kLayoutQuery = 10;
+  uint16_t layout[1024];
+  if (query.kind == kLayoutQuery) {
+    query.output_utf16 = layout;
+    query.output_capacity = sizeof(layout) / sizeof(layout[0]);
+  }
   SpinonDocumentQueryResult result{};
   char error[1024] = {};
   int32_t status = runtime->document_query_callback(
@@ -601,6 +608,11 @@ void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
                        error[0] == '\0' ? "문서 조회가 거부되었습니다"
                                         : std::string(error),
                        false);
+    return;
+  }
+  if (query.kind == kLayoutQuery &&
+      (status != SPINON_DOCUMENT_CALLBACK_OK || result.output_length > query.output_capacity)) {
+    ThrowDocumentError(isolate, "레이아웃 조회 결과가 허용 길이를 초과했습니다", false);
     return;
   }
   if (result.output_length > 16'777'216) {
@@ -614,7 +626,9 @@ void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
     ThrowDocumentError(isolate, "문서 조회 문자열 버퍼를 확보하지 못했습니다", false);
     return;
   }
-  if (!output.empty()) {
+  if (query.kind == kLayoutQuery) {
+    std::copy_n(layout, result.output_length, output.begin());
+  } else if (!output.empty()) {
     query.output_utf16 = output.data();
     query.output_capacity = output.size();
     status = runtime->document_query_callback(

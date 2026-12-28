@@ -1,0 +1,10 @@
+body { margin: 0; }
+.page { padding: 24px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: block; position: relative; box-sizing: border-box; width: 128px; height: 42px;
+  padding: 4px; border: 2px solid #ffffff; color: #123456; background: #236ac8; font-size: 16px; }
+#box.next { display: flex; position: static; box-sizing: content-box; width: 96px; height: 28px;
+  margin-left: 12px; padding: 6px; color: #de8021; background: #156741; font-size: 20px; }
+#hidden { display: none; }
+#empty { display: block; width: 0; height: 0; }

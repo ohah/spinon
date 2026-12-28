@@ -327,6 +327,11 @@ impl<'a> RuntimeScrollPlace<'a> {
         Some(shared(window, content))
     }
 
+    /// 그릴 면적이 없는 상자에도 같은 스크롤 소수 위치를 적용합니다.
+    pub fn shown_rect(self, rect: crate::CssRect) -> crate::CssRect {
+        super::moved_rect(rect, self.moved(self.inside).rest_css)
+    }
+
     /// 상자를 1픽셀 미만으로 더 옮긴 자리에 놓습니다.
     pub fn shown_box(self, item: &RuntimeRenderBox) -> RuntimeRenderBox {
         item.moved_by(self.moved(self.inside).rest_css)

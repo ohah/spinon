@@ -1,0 +1,119 @@
+R"SPINONJS(
+  function layoutFor(element) {
+    const result = read(query.layout, nodeId(element));
+    if (!result.exists) {
+      if (result.value) fail("InvalidStateError", "현재 문서의 제출 장면이 준비되지 않았습니다");
+      return { rect: [0, 0, 0, 0] };
+    }
+    const data = JSON.parse(result.text);
+    if (!data) fail("NotSupportedError", "이 요소의 배치 형식은 조회할 수 없습니다");
+    return data;
+  }
+
+  const coordinates = new WeakMap();
+  function dimensions(rect) {
+    const values = coordinates.get(rect);
+    if (!values) throw new TypeError("DOMRectReadOnly 객체가 필요합니다");
+    return values;
+  }
+  class DOMRectReadOnly {
+    constructor(x = 0, y = 0, width = 0, height = 0) {
+      coordinates.set(this, [+x, +y, +width, +height]);
+    }
+    get left() { const [x,,w] = dimensions(this); return Math.min(x, x + w); }
+    get top() { const [,y,,h] = dimensions(this); return Math.min(y, y + h); }
+    get right() { const [x,,w] = dimensions(this); return Math.max(x, x + w); }
+    get bottom() { const [,y,,h] = dimensions(this); return Math.max(y, y + h); }
+    toJSON() {
+      const [x, y, width, height] = dimensions(this);
+      return {x, y, width, height, top: this.top, right: this.right, bottom: this.bottom, left: this.left};
+    }
+  }
+  class DOMRect extends DOMRectReadOnly {
+    constructor(...args) { super(...args); mutableRects.add(this); }
+  }
+  const mutableRects = new WeakSet();
+  for (const [index, property] of ["x", "y", "width", "height"].entries()) {
+    const getter = { configurable: true, enumerable: true, get() { return dimensions(this)[index]; } };
+    Object.defineProperty(DOMRectReadOnly.prototype, property, getter);
+    Object.defineProperty(DOMRect.prototype, property, {
+      ...getter,
+      set(value) {
+        if (!mutableRects.has(this)) throw new TypeError("DOMRect 객체가 필요합니다");
+        dimensions(this)[index] = +value;
+      },
+    });
+  }
+  Object.assign(Element.prototype, {
+    getBoundingClientRect() {
+      requireNodeType(this, 1, "Element");
+      const {rect} = layoutFor(this);
+      if (!rect) fail("NotSupportedError", "변환했거나 단일 상자가 아닌 요소입니다");
+      return new DOMRect(...rect);
+    },
+  });
+
+  const styleOwner = new WeakMap();
+  const propertyNames = new Map([
+    ["display", "display"], ["position", "position"], ["boxSizing", "box-sizing"],
+    ["width", "width"], ["height", "height"], ["fontSize", "font-size"], ["color", "color"],
+  ]);
+  const knownProperties = new Set(propertyNames.values());
+  function ownerOfStyle(style) {
+    const owner = styleOwner.get(style);
+    if (!owner) throw new TypeError("CSSStyleDeclaration 객체가 필요합니다");
+    return owner;
+  }
+  function computedValue(element, name) {
+    if (!knownProperties.has(name)) return "";
+    const data = layoutFor(element);
+    if (!Object.hasOwn(data, name) || data[name] == null) return "";
+    const value = data[name];
+    if (name === "color") {
+      const rgb = value.slice(0, 3).map(v => Math.round(255 * v)).join(", ");
+      return value[3] === 1 ? "rgb(" + rgb + ")" : "rgba(" + rgb + ", " + Number(value[3].toFixed(3)) + ")";
+    }
+    return typeof value === "number" ? value + "px" : value;
+  }
+  function readOnlyStyle() {
+    ownerOfStyle(this);
+    fail("NoModificationAllowedError", "계산 스타일은 변경할 수 없습니다");
+  }
+  class CSSStyleDeclaration {
+    constructor() { throw new TypeError("계산 스타일은 getComputedStyle로 읽습니다"); }
+    getPropertyValue(name) {
+      const element = ownerOfStyle(this);
+      requireArguments(arguments.length, 1, "getPropertyValue");
+      return computedValue(element, toDOMString(name).replace(/[A-Z]/g, c => c.toLowerCase()));
+    }
+    setProperty(name, value) {
+      requireArguments(arguments.length, 2, "setProperty");
+      readOnlyStyle.call(this);
+    }
+    removeProperty(name) {
+      requireArguments(arguments.length, 1, "removeProperty");
+      readOnlyStyle.call(this);
+    }
+  }
+  for (const [key, name] of propertyNames) {
+    for (const property of new Set([key, name])) {
+      Object.defineProperty(CSSStyleDeclaration.prototype, property, {
+        configurable: true, enumerable: true,
+        get() { return computedValue(ownerOfStyle(this), name); },
+        set: readOnlyStyle,
+      });
+    }
+  }
+  function getComputedStyle(element, pseudo = null) {
+    requireNodeType(element, 1, "Element");
+    if (pseudo != null && toDOMString(pseudo) !== "") {
+      fail("NotSupportedError", "가상 요소의 계산 스타일은 지원하지 않습니다");
+    }
+    const style = Object.create(CSSStyleDeclaration.prototype);
+    styleOwner.set(style, element);
+    return style;
+  }
+  for (const ctor of [DOMRect, DOMRectReadOnly, CSSStyleDeclaration, getComputedStyle]) {
+    Object.defineProperty(globalThis, ctor.name, {configurable: true, writable: true, value: ctor});
+  }
+)SPINONJS"

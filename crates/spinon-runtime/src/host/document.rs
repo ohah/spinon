@@ -67,6 +67,7 @@ pub(crate) enum DocumentBatchOperation {
 
 #[derive(Debug)]
 pub(crate) struct HostDocumentBridge {
+    pub(crate) layout: Option<crate::session::DomLayoutReader>,
     document: HostDocument,
     owner: OwnerId,
     renderer: OwnerId,
@@ -121,6 +122,7 @@ impl HostDocumentBridge {
         let owner = OwnerId::new(1).ok_or_else(|| "문서 소유자 ID가 잘못되었습니다".to_owned())?;
         Ok(Self {
             document,
+            layout: None,
             owner,
             renderer: OwnerId::new(RENDERER_OWNER)
                 .ok_or_else(|| "렌더러 소유자 ID가 잘못되었습니다".to_owned())?,

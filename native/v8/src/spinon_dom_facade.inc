@@ -10,6 +10,7 @@ R"SPINONJS(
     attribute: 7,
     nextId: 8,
     selector: 9,
+    layout: 10,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -538,6 +539,7 @@ R"SPINONJS(
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_selectors.inc"
+#include "spinon_dom_layout.inc"
 R"SPINONJS(
   const document = new Document(constructionKey);
   Object.defineProperty(globalThis, "DOMException", {

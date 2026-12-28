@@ -120,6 +120,7 @@ pub(super) fn actor_loop(
             return;
         }
     };
+    callbacks.document.layout = Some(ua_cascade.dom_layout_reader());
     let callback_data = ptr::addr_of_mut!(callbacks).cast::<c_void>();
     let document_data = ptr::addr_of_mut!(callbacks.document).cast::<c_void>();
     if let Err(error) =

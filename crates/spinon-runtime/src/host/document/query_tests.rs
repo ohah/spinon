@@ -277,3 +277,37 @@ fn selector_query_uses_scope_and_returns_static_ids_without_committing() {
     assert_eq!(status, CALLBACK_OK);
     assert_eq!(result.value, 2);
 }
+
+#[test]
+fn dom_layout_distinguishes_detached_from_pending_without_mutation() {
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    bridge
+        .commit(&[
+            DocumentBatchOperation::CreateElement {
+                id: 10,
+                namespace: HTML_NAMESPACE.to_owned(),
+                name: "div".to_owned(),
+            },
+            DocumentBatchOperation::CreateText {
+                id: 11,
+                data: Vec::new(),
+            },
+        ])
+        .unwrap();
+    let lookup = |doc: &mut HostDocumentBridge, id| {
+        let (status, result) = query(doc, QUERY_LAYOUT, id, 0, &[], &mut []);
+        (status, result.exists, result.value, result.output_length)
+    };
+    assert_eq!(lookup(&mut bridge, 10), (CALLBACK_OK, 0, 0, 0));
+    assert_eq!(lookup(&mut bridge, 11).0, CALLBACK_REJECTED);
+    assert_eq!(lookup(&mut bridge, 12).0, CALLBACK_REJECTED);
+    bridge
+        .commit(&[DocumentBatchOperation::Append {
+            parent: 0,
+            node: 10,
+        }])
+        .unwrap();
+    let before = bridge.snapshot();
+    assert_eq!(lookup(&mut bridge, 10), (CALLBACK_OK, 0, 1, 0));
+    assert_eq!(before, bridge.snapshot());
+}

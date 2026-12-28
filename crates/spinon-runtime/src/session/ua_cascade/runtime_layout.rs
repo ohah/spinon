@@ -94,8 +94,7 @@ pub struct RuntimeLayoutFailure {
 pub struct RuntimeLayoutCompleted {
     pub key: RuntimeUaCascadeKey,
     pub frames: Arc<[RuntimeLayoutFrame]>,
-    /// 개발 화면에서 사방의 실제 사용값을 읽는다. 같은 배치의 캐시와만 공유한다.
-    #[cfg(feature = "cli-document-inspect")]
+    /// 계산 스타일과 개발 화면에서 사방의 실제 사용값을 읽는다. 같은 배치의 캐시와만 공유한다.
     pub used_box_edges:
         Arc<std::collections::BTreeMap<spinon_core::NodeId, spinon_layout::LayoutUsedBoxEdges>>,
     pub render_snapshot: Option<RuntimeRenderSnapshot>,
@@ -425,7 +424,6 @@ where
         return Ok(RuntimeLayoutCompleted {
             key: request.key,
             frames: Vec::new().into(),
-            #[cfg(feature = "cli-document-inspect")]
             used_box_edges: Arc::default(),
             render_snapshot,
             projection_duration_us: 0,
@@ -1586,7 +1584,6 @@ where
     let completed = RuntimeLayoutCompleted {
         key: request.key,
         frames: frames.into(),
-        #[cfg(feature = "cli-document-inspect")]
         used_box_edges: Arc::new(std::mem::take(&mut output.layout.used_box_edges)),
         render_snapshot,
         projection_duration_us: elapsed_microseconds(projection_started),

@@ -381,7 +381,6 @@ fn stale_completion_cannot_replace_a_newer_requested_key() {
             layout: Ok(RuntimeLayoutCompleted {
                 key: stale_key,
                 frames: Vec::new().into(),
-                #[cfg(feature = "cli-document-inspect")]
                 used_box_edges: Arc::default(),
                 render_snapshot: None,
                 projection_duration_us: 0,
@@ -420,4 +419,47 @@ fn direct_text_root_fails_the_whole_request_instead_of_returning_partial_roots()
     };
     let error = compute_request(&request).unwrap_err();
     assert!(error.contains("직속 텍스트"));
+}
+
+#[test]
+fn dom_layout_requires_the_same_document_and_environment() {
+    let (doc, root, _) = make_layout_snapshot(
+        "display:block;box-sizing:border-box;width:90px;height:56px;background-color:#123456",
+        &[],
+        false,
+        None,
+    );
+    let coordinator = RuntimeUaCascadeCoordinator::new_runtime_gpu().unwrap();
+    let handle = coordinator.handle();
+    let reader = handle.dom_layout_reader();
+    let read = |revision| reader.read(root, revision, doc.render_tree_revision().get());
+    let revision = doc.document_revision().get();
+    handle.register_document_snapshot(Arc::clone(&doc)).unwrap();
+    environment(&handle, CssMediaEnvironment::MOBILE);
+    let layout = wait_for_layout_state(&handle, RuntimeLayoutState::Ready)
+        .completed
+        .unwrap();
+    let scene = Arc::new(layout.render_snapshot.clone().unwrap());
+    assert!(read(revision).is_none());
+    assert!(handle.install_reader(Box::new(move || Some(Arc::clone(&scene)))));
+    assert!(!handle.install_reader(Box::new(|| None)));
+    assert_eq!(
+        read(revision).unwrap()["rect"],
+        serde_json::json!([0., 0., 90., 56.])
+    );
+    assert!(read(revision + 1).is_none());
+    assert!(
+        reader
+            .read(root, revision, doc.render_tree_revision().get() + 1)
+            .is_none()
+    );
+    {
+        let _state = lock(&handle.shared.state);
+        assert!(read(revision).is_none());
+    }
+    environment(&handle, CssMediaEnvironment::DESKTOP);
+    assert!(read(revision).is_none());
+    wait_for_layout_state(&handle, RuntimeLayoutState::Ready);
+    assert!(read(revision).is_none());
+    coordinator.shutdown().unwrap();
 }

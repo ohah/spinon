@@ -27,6 +27,8 @@ mod cache_benchmark;
 #[cfg(test)]
 mod cache_tests;
 mod calculation;
+mod dom_layout;
+pub(crate) use dom_layout::DomLayoutReader;
 mod environment;
 #[cfg(test)]
 mod incremental_benchmark;
@@ -232,6 +234,7 @@ struct Shared {
 
 #[derive(Clone)]
 pub(super) struct RuntimeUaCascadeHandle {
+    scene: Arc<std::sync::OnceLock<Box<dom_layout::SceneReader>>>,
     shared: Arc<Shared>,
 }
 
@@ -370,7 +373,10 @@ impl RuntimeUaCascadeCoordinator {
             return Err("CSS cascade worker 준비 확인에 실패했습니다".to_owned());
         }
         Ok(Self {
-            handle: RuntimeUaCascadeHandle { shared },
+            handle: RuntimeUaCascadeHandle {
+                shared,
+                scene: Arc::default(),
+            },
             worker: Mutex::new(Some(worker)),
             startup_duration_us: elapsed_microseconds(startup_started),
         })

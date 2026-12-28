@@ -180,7 +180,6 @@ impl RuntimeCalculation {
         let layout = Ok(RuntimeLayoutCompleted {
             key: request.key,
             frames: Arc::clone(&previous_layout.frames),
-            #[cfg(feature = "cli-document-inspect")]
             used_box_edges: Arc::clone(&previous_layout.used_box_edges),
             render_snapshot,
             projection_duration_us: 0,

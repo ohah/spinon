@@ -1,0 +1,33 @@
+# 0142 · 제출한 장면의 요소 위치와 계산 스타일
+
+2026-12-28 · 0.1.0-draft · J11 · [계획](../../plan/j11-layout-read.md) · [실행 기록](evidence/j11-layout-read-2026-12-28/README.md) · [DOM 범위](../0007-dom-compatibility.md)
+
+웹은 브라우저의 [CSSOM View](https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect)와 [CSSOM](https://drafts.csswg.org/cssom/#dom-window-getcomputedstyle)을 사용한다. 모바일의 비공개 GPU 문서 앱은 [JS 진입점](../../native/v8/src/spinon_dom_layout.inc)에서 현재 문서와 같은 버전으로 제출한 장면을 동기 조회한다. 문서 변경 직후나 탭을 처리하는 동안에는 유효한 제출 장면이 없을 수 있다.
+
+```js
+const box = document.getElementById('box')
+const style = getComputedStyle(box)
+function readBox(attempts) {
+  try {
+    const rect = box.getBoundingClientRect()
+    console.log(rect.x, rect.width, style.width)
+  } catch (error) {
+    if (error.name !== 'InvalidStateError' || attempts <= 1) throw error
+    setTimeout(() => readBox(attempts - 1), 24)
+  }
+}
+readBox(20)
+```
+
+## 값과 예외
+
+- Element.getBoundingClientRect()는 매번 독립된 DOMRect를 만든다. 위치는 스크롤을 반영한 뷰포트 CSS px, 크기는 테두리와 패딩을 포함한다. x·y·width·height를 직접 바꿔도 레이아웃과 다른 결과는 바뀌지 않는다. top·right·bottom·left는 음의 크기를 반영한다. toJSON은 8개 값을 복사한다.
+- getComputedStyle(element)는 매번 새 읽기 전용 CSSStyleDeclaration을 반환한다. 각 조회에서 해당 요소의 최신 유효 값을 읽는다. display, position, boxSizing, fontSize, color, width, height와 getPropertyValue의 CSS 표기만 대상이다. content-box 너비와 높이는 Taffy의 실제 여백 중 padding과 border를 뺀다. 글자 크기와 크기는 px, 색은 계산한 sRGB의 rgb 또는 rgba 문자열이다. 조회할 수 없는 속성의 getPropertyValue는 빈 문자열이다. 쓰기·setProperty·removeProperty는 NoModificationAllowedError다.
+- 분리 요소의 사각형은 전부 0이고 계산값은 빈 문자열이다. display:none 요소의 사각형도 전부 0이다. 실제 너비나 높이가 0이라 그릴 대상에서 빠진 상자에는 레이아웃 원점이 남는다. 요소가 아닌 수신자는 TypeError다. 가상 요소, 지원하지 않는 조각, 변환한 상자의 사각형은 NotSupportedError로 거부한다. 인라인 조각·가려진 자손·전체 색 공간과 모든 CSS 속성은 범위 밖이다.
+- 모바일에서 해당 버전의 제출이 없거나 조회 중 잠금이 경합하면 InvalidStateError다. JS에서 반복 대기하지 말고 다음 작업에서 다시 시도한다. 여러 읽기 사이에 제출이 바뀔 수 있다. GPU 호스트가 없는 세션에서 연결한 요소는 이 방식으로 조회할 수 없다.
+
+## 소유와 비용
+
+[표면 호스트](../../crates/spinon-ffi/src/runtime_gpu/presentation.rs)가 약한 참조로 등록한 함수는 제출이 끝났고 현재 순번이 맞을 때만 장면 참조를 복사한다. 물리 패널에 표시된 시각까지 확인하지 않는다. [런타임](../../crates/spinon-runtime/src/session/ua_cascade/dom_layout.rs)은 문서 세대·문서와 렌더 트리 변경 번호, 최신 요청과 두 작업의 완료 키, 장면 키를 대조한다. 스크롤은 제출 장면의 현재 값을 사용한다. 장면 잠금과 스타일 잠금을 겹치지 않고 각각 즉시 시도한다. 잠금을 풀고 나서 속성과 상자를 찾는다. 화면 제출이나 스타일 재계산을 강제하지 않는다.
+
+조회 1회마다 [문서 연결](../../crates/spinon-runtime/src/host/document/query.rs)을 조상 방향으로 따라가고 스타일·장면 상자를 선형으로 찾는다. 0 크기에 한해 배치 프레임도 찾는다. 기존 사용값 테두리와 패딩 표를 완료 배치 수명 동안 노드 수에 비례해 보관한다. JS는 사각형의 숫자나 스타일 대상 객체를 보관한다. C++에서 종류 10의 문자열 버퍼는 UTF-16 1,024단위다. 크기와 복사를 따로 조회하지 않고 한 번만 읽는다. 원본 CSS와 임의의 속성 문자열은 넘기지 않는다. 프레임마다 긴 목록의 모든 속성을 읽는 비용은 측정하지 않았다.

@@ -9,7 +9,6 @@ use spinon_runtime::{
     RootHtmlEnvironmentSnapshot, RuntimeLayoutState, RuntimeSession, TaskPriority,
 };
 use spinon_style::{CssColorScheme, CssMediaEnvironment};
-#[cfg(feature = "c13-3-gesture-fixture-test")]
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -130,7 +129,7 @@ struct RuntimeGpuHost {
     operation: Mutex<()>,
     #[cfg(feature = "ota-preview")]
     ota: Mutex<Option<ffi::ota_preview::Pending>>,
-    presentation: PresentationScenes,
+    presentation: Arc<PresentationScenes>,
     renderer: Mutex<Option<RuntimeRenderer>>,
     root_html_canvas_color: Mutex<Option<[u8; 4]>>,
     root_html_page_scale: Mutex<Option<RootHtmlPageScaleMapping>>,
@@ -296,6 +295,10 @@ impl RuntimeGpuHost {
         session: RuntimeSession,
         include_node_frame_report: bool,
     ) -> Self {
+        let presentation = Arc::new(PresentationScenes::new());
+        let weak = Arc::downgrade(&presentation);
+        let installed = session.install_dom_scene_reader(move || weak.upgrade()?.current_for_dom());
+        assert!(installed, "새 GPU 세션에 장면 조회가 이미 등록됐습니다");
         Self {
             session,
             include_node_frame_report,
@@ -365,7 +368,7 @@ impl RuntimeGpuHost {
             operation: Mutex::new(()),
             #[cfg(feature = "ota-preview")]
             ota: Mutex::new(None),
-            presentation: PresentationScenes::new(),
+            presentation,
             renderer: Mutex::new(None),
             root_html_canvas_color: Mutex::new(None),
             root_html_page_scale: Mutex::new(None),

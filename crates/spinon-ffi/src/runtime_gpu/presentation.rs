@@ -231,6 +231,14 @@ impl PresentationScenes {
         Ok((next, snapshot.key(), node))
     }
 
+    // 앱 JS에서 표면 제출이나 스크롤 잠금을 기다리지 않는다.
+    pub(super) fn current_for_dom(&self) -> Option<Arc<RuntimeRenderSnapshot>> {
+        let guard = self.scene.try_lock().ok()?;
+        let current = guard.as_ref()?;
+        (current.presented && current.sequence == self.sequence())
+            .then(|| Arc::clone(&current.snapshot))
+    }
+
     pub(super) fn lock_current(&self) -> (u64, MutexGuard<'_, Option<PublishedRuntimeScene>>) {
         let sequence = self.sequence();
         let scene = lock(&self.scene);

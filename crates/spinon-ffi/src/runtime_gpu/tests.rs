@@ -1094,3 +1094,30 @@ fn edits_and_taps_share_a_single_presented_frame() {
     scenes.scroll_by(0, [0, 10]).unwrap();
     assert!(scenes.take_edit(node).is_none());
 }
+
+#[test]
+fn dom_layout_reads_only_the_current_unlocked_submission() {
+    let scenes = Arc::new(PresentationScenes::new());
+    let weak = Arc::downgrade(&scenes);
+    let read = || weak.upgrade()?.current_for_dom();
+    assert!(read().is_none());
+    let seq = scenes.invalidate().unwrap();
+    assert!(scenes.publish(seq, page_scene([341., 900.], [true; 2])));
+    assert!(read().is_none());
+    {
+        let (_, mut guard) = scenes.lock_current();
+        guard.as_mut().unwrap().presented = true;
+        assert!(read().is_none());
+    }
+    let original = read().unwrap();
+    scenes.scroll_by(0, [0, 30]).unwrap();
+    assert!(read().is_none());
+    scenes.lock_current().1.as_mut().unwrap().presented = true;
+    // 페이지 스크롤은 문서 키를 유지하므로 보관한 두 장면의 위치를 직접 대조한다.
+    assert_eq!(original.page_scroll_px(), [0, 0]);
+    assert_eq!(read().unwrap().page_scroll_px(), [0, 30]);
+    scenes.invalidate().unwrap();
+    assert!(read().is_none());
+    drop(scenes);
+    assert!(weak.upgrade().is_none());
+}

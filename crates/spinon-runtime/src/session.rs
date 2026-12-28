@@ -40,6 +40,7 @@ mod settings;
 mod shutdown;
 mod trace;
 mod ua_cascade;
+pub(crate) use ua_cascade::DomLayoutReader;
 
 #[cfg(test)]
 use actor::CallbackState;
@@ -754,6 +755,15 @@ impl RuntimeSession {
             DispatchTarget::Text(key, node, value),
             TaskPriority::UserBlocking,
         )
+    }
+
+    /// GPU 호스트가 JS 작업에서 기다리지 않고 제출 장면을 읽는 함수를 한 번 등록합니다.
+    /// 호스트는 장면 저장소의 약한 참조만 담습니다. 중복 등록 시 false입니다.
+    pub fn install_dom_scene_reader(
+        &self,
+        read: impl Fn() -> Option<Arc<spinon_render::RuntimeRenderSnapshot>> + Send + Sync + 'static,
+    ) -> bool {
+        self.ua_cascade.handle().install_reader(Box::new(read))
     }
 
     /// 장면과 같은 문서의 읽기 전용 참조입니다. 갱신 중인 다른 문서는 돌려주지 않습니다.

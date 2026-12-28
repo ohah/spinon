@@ -547,3 +547,47 @@ test("textContent는 ID를 예약하기 전에 한도를 검사하고 자식 교
   expect(commits[2]).toHaveLength(256);
   expect(reserved).toBe(2);
 });
+
+test("제출 전, 분리, 미지원 배치와 유효한 0 크기를 구별한다", () => {
+  let stage = "pending";
+  const host = {
+    __internal: {
+      getNodeWrapper() { return undefined; },
+      registerNodeWrapper() { return true; },
+      unregisterNodeWrapper() { return true; },
+      readDocument(kind: number, id: number, index: number) {
+        if (kind === 4 && id === 0 && index === 0) return { exists: true, value: 1 };
+        if (kind === 1 && id === 1) return { value: 1, text: "DIV" };
+        if (kind !== 10 || id !== 1) throw Error("예상하지 않은 조회");
+        if (stage === "pending") return { exists: false, value: 1 };
+        if (stage === "detached") return { exists: false, value: 0 };
+        if (stage === "fragment") return { exists: true, text: "null" };
+        if (stage === "transform") return { exists: true, text: '{"width":12}' };
+        return { exists: true, text: '{"rect":[15,12,0,0],"width":0}' };
+      },
+    },
+  };
+  const context = { spinon: host } as { spinon: typeof host; document: Document; getComputedStyle: typeof getComputedStyle };
+  runInNewContext(readFacade(), context);
+  const box = context.document.documentElement;
+  const style = context.getComputedStyle(box);
+  const rect = () => box.getBoundingClientRect();
+  const problem = (call: () => unknown) => {
+    try { call(); } catch (e) { return (e as Error).name; }
+    return "오류 없음";
+  };
+  expect(problem(rect)).toBe("InvalidStateError");
+  expect(problem(() => style.width)).toBe("InvalidStateError");
+  stage = "detached";
+  expect(rect().x).toBe(0);
+  expect(style.width).toBe("");
+  stage = "fragment";
+  expect(problem(rect)).toBe("NotSupportedError");
+  stage = "transform";
+  expect(problem(rect)).toBe("NotSupportedError");
+  expect(style.width).toBe("12px");
+  stage = "empty";
+  expect(rect().x).toBe(15);
+  expect(style.width).toBe("0px");
+  expect(problem(() => context.getComputedStyle(box, "::after"))).toBe("NotSupportedError");
+});

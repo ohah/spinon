@@ -22,6 +22,7 @@ pub(crate) const QUERY_TEXT_CONTENT: i32 = 6;
 pub(crate) const QUERY_ATTRIBUTE: i32 = 7;
 pub(crate) const QUERY_NEXT_ID: i32 = 8;
 pub(crate) const QUERY_SELECTOR: i32 = 9;
+pub(crate) const QUERY_LAYOUT: i32 = 10;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -96,6 +97,37 @@ fn read_query(
     let mut result = SpinonDocumentQueryResult::default();
     let mut output = Vec::new();
     match query.kind {
+        QUERY_LAYOUT => {
+            let handle = bridge
+                .handle(query.node_id)
+                .ok_or("알 수 없는 노드 연결 키입니다")?;
+            if !matches!(
+                bridge.document.node(handle).map(|n| n.kind()),
+                Some(HostNodeKind::Element(_))
+            ) {
+                return Err("요소의 상자만 조회할 수 있습니다".to_owned());
+            }
+            let mut current = handle;
+            loop {
+                match bridge.document.parent(current) {
+                    Some(HostParent::Root) => break,
+                    Some(HostParent::Node(parent)) => current = parent,
+                    None => return Ok((result, output)),
+                }
+            }
+            if let Some(data) = bridge.layout.as_ref().and_then(|reader| {
+                reader.read(
+                    handle,
+                    bridge.document_revision(),
+                    bridge.render_tree_revision(),
+                )
+            }) {
+                result.exists = 1;
+                output.extend(data.to_string().encode_utf16());
+            } else {
+                result.value = 1;
+            }
+        }
         QUERY_SELECTOR => {
             let selector = unsafe { query_name(query)? };
             let mode = match query.index {

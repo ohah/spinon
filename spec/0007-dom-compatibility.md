@@ -54,7 +54,7 @@ Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계�
 | `classList` | [비공개 DOMTokenList](internal/0138-class-list.md)에서 원문과 토큰, 변경·반복을 동기화한다 |
 | `getElementById()`, `querySelector(All)` | [앱 문서의 ID 검색](internal/0137-dom-collections.md)을 제공한다. [비공개 Stylo 검색](internal/0140-selectors.md)은 querySelector, querySelectorAll, matches, closest를 제공한다. |
 | `addEventListener()` 등 DOM 이벤트 | 전파·캡처·취소·기본 동작·포인터와 접근성 입력을 [이벤트 계약](0002-ui-tree-events.md)에서 정하기 전까지 미정 |
-| `getBoundingClientRect()`, `getComputedStyle()` | 레이아웃 동기화, 캐시된 값, 읽기 비용과 값의 유효 시점을 정하기 전까지 미정 |
+| `getBoundingClientRect()`, `getComputedStyle()` | [제출 장면과 같은 문서의 단일 상자 및 계산 속성 7개](internal/0142-layout-read.md)를 비공개 문서 앱에서 동기 조회한다. 갱신 중에는 InvalidStateError로 거부한다. |
 | `innerHTML`, `outerHTML`, `DOMParser` | HTML 문자열 파싱과 보안 계약이 없으므로 첫 단계에서 제외 제안 |
 | `document.body`, `document.documentElement`, 전체 `window` | 브라우저 페이지 모델을 제공하지 않으므로 첫 단계에서 제외 제안 |
 | Shadow DOM, Custom Elements, MutationObserver, Range/Selection, iframe | 별도 제품 범위가 정해지기 전까지 약속하지 않음 |
