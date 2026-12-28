@@ -54,25 +54,78 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_link_at(
     x: f32,
     y: f32,
 ) -> *mut c_char {
-    let Some(host) = raw_host(host) else {
-        return ptr::null_mut();
-    };
+    selected(host, x, y, destination).map_or(ptr::null_mut(), CString::into_raw)
+}
+
+/// 렌더 큐가 직전 표시 장면에서 누른 버튼을 조회한다. 1은 선택 촉각, 2는 카메라 권한이다.
+/// 실제 요청은 플랫폼이 설정과 활성 상태를 추가로 확인한 후에만 한다.
+///
+/// # Safety
+/// 살아 있는 호스트를 전달하며 호출 도중 해제하지 않는다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_runtime_gpu_host_platform_action_at(
+    host: *mut SpinonRuntimeGpuHost,
+    x: f32,
+    y: f32,
+) -> i32 {
+    selected(host, x, y, action).unwrap_or_default()
+}
+
+fn action(doc: &HostDocumentSnapshot, node: NodeId) -> Option<i32> {
+    let mut handle = doc.connected_handle(node)?;
+    loop {
+        if let HostNodeKind::Element(element) = doc.node(handle)?.kind() {
+            match element.local_name() {
+                "button" => {
+                    let mut kind = None;
+                    for (name, value) in element.attributes() {
+                        if name.namespace().is_some() {
+                            continue;
+                        }
+                        match name.local_name() {
+                            "disabled" | "data-spinon-back" => return None,
+                            "id" => {
+                                kind = match value.to_string_lossy().as_str() {
+                                    "spinon-haptic-selection" => Some(1),
+                                    "spinon-camera-permission" => Some(2),
+                                    _ => None,
+                                };
+                            }
+                            _ => {}
+                        }
+                    }
+                    return kind;
+                }
+                "a" | "input" => return None,
+                _ => {}
+            }
+        }
+        let HostParent::Node(parent) = doc.parent(handle)? else {
+            return None;
+        };
+        handle = parent;
+    }
+}
+
+fn selected<T>(
+    host: *mut SpinonRuntimeGpuHost,
+    x: f32,
+    y: f32,
+    read: impl FnOnce(&HostDocumentSnapshot, NodeId) -> Option<T>,
+) -> Option<T> {
+    if !x.is_finite() || !y.is_finite() {
+        return None;
+    }
+    let host = raw_host(host)?;
     let _operation = lock(&host.operation);
     let (seq, scene) = host.presentation.lock_current();
-    let Some(current) = scene.as_ref().filter(|s| s.presented && s.sequence == seq) else {
-        return ptr::null_mut();
-    };
+    let current = scene
+        .as_ref()
+        .filter(|s| s.presented && s.sequence == seq)?;
     let snapshot = &current.snapshot;
     let [x, y] = css_point(snapshot, [x, y]);
-    let Some(node) = snapshot.hit_test_element(x, y) else {
-        return ptr::null_mut();
-    };
-    let Some(doc) = host.session.document_for_scene(snapshot.key()) else {
-        return ptr::null_mut();
-    };
-    let value = destination(&doc, node);
-    if host.presentation_sequence() != seq {
-        return ptr::null_mut();
-    }
-    value.map_or(ptr::null_mut(), CString::into_raw)
+    let node = snapshot.hit_test_element(x, y)?;
+    let doc = host.session.document_for_scene(snapshot.key())?;
+    let value = read(&doc, node)?;
+    (host.presentation_sequence() == seq).then_some(value)
 }

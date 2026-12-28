@@ -56,3 +56,36 @@ export function subscribePlatformState(run) {
     published=undefined;
   };
 }
+
+const actionKey=Symbol.for('spinon.platform.action');
+const results=new Set();
+const statuses=[null,'requested','unavailable','granted','denied','restricted'];
+function receive(kind,code) {
+  if (kind===1 ? code!==1 && code!==2 : kind!==2 || ![2,3,4,5].includes(code)) return;
+  const result=Object.freeze({action:kind===1?'selection':'camera',status:statuses[code]});
+  for (const record of [...results]) {
+    if (!results.has(record)) continue;
+    try {record.run(result);} catch (error) {queueMicrotask(()=>{throw error;});}
+  }
+}
+
+export function subscribePlatformAction(run) {
+  if (typeof run!=='function') throw new TypeError('작업 결과를 받을 함수가 필요합니다.');
+  if (!results.size) {
+    if (Object.hasOwn(globalThis,actionKey)) throw new Error('기존 작업 결과 구독을 확인하세요.');
+    Object.defineProperty(globalThis,actionKey,{value:receive,configurable:true});
+  }
+  const record={run};
+  results.add(record);
+  return ()=>{
+    if (!results.delete(record) || results.size) return;
+    if (globalThis[actionKey]===receive) delete globalThis[actionKey];
+  };
+}
+
+// 모바일의 실제 버튼 입력은 호스트가 처리한다. 이 함수에는 OS 호출 경로가 없다.
+export function platformButton(action) {
+  if (action==='selection') return {id:'spinon-haptic-selection',onClick:()=>receive(1,2)};
+  if (action==='camera') return {id:'spinon-camera-permission',onClick:()=>receive(2,2)};
+  throw new TypeError('지원하지 않는 작업입니다.');
+}

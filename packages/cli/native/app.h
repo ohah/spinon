@@ -243,6 +243,31 @@ struct AppHost {
 
   // OS에는 앱에서 받은 주소 대신 빌드 때 고정한 문자열만 전달한다.
   // nullptr는 기존 클릭 처리, 빈 문자열은 거절을 뜻한다.
+  int actionAt(float x, float y) {
+#if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC)
+#ifdef SPINON_CLI_PREVIEW
+    if (kPick) return 0;
+#endif
+    if (!mounted) return 0;
+    int kind = spinon_runtime_gpu_host_platform_action_at(host, x, y);
+#ifdef SPINON_HAPTIC
+    if (kind == 1) return kind;
+#endif
+#ifdef SPINON_CAMERA
+    if (kind == 2) return kind;
+#endif
+#endif
+    return 0;
+  }
+
+  bool replyAction(int kind, int status) {
+    if (!mounted || !((kind == 1 && status >= 1 && status <= 2) ||
+                      (kind == 2 && status >= 2 && status <= 5))) return false;
+    std::string script = "globalThis[Symbol.for('spinon.platform.action')]?.(" +
+        std::to_string(kind) + "," + std::to_string(status) + ")";
+    return !spinon_runtime_gpu_host_eval(host, script.c_str(), timeout, report, sizeof(report)) && draw();
+  }
+
   const char *external(float x, float y) {
 #ifdef SPINON_EXTERNAL_LINKS
 #ifdef SPINON_CLI_PREVIEW

@@ -33,3 +33,43 @@ export default function Screen() {
 - 문서 앱이 아니거나 불리언 이외의 설정을 보내면 PROJECT다. 설정을 생략하거나 false로 빌드한 모바일 앱, 형식이 다른 호스트의 읽기와 구독은 Error를 던진다. 잘못된 콜백은 TypeError다. 이 기능을 켠 프로젝트는 추가 호스트 기능을 받지 않는 사전 빌드 미리보기와 서명 OTA 미리보기에서 사용할 수 없다.
 - 구독자가 화면을 바꾸면 새 문서와 직전 화면의 시점이 달라질 수 있다. 컨트롤 조회 결과가 유효하지 않으면 새 문서를 표시할 수 있을 때 한 번만 다시 읽는다. 정상적인 빈 배열은 편집기를 제거한다. 여전히 읽을 수 없으면 기존 컨트롤을 비활성화하거나 제거한다.
 - React 문서 앱에서 웹·모바일 입력을 대조했다. Vue와 Svelte는 모듈을 포함하는 빌드를 확인했다. 멀티 윈도, 분리 키보드, 실기기 및 공개 지원 판정은 남아 있다. [시스템 뒤로 가기](router.md#android-시스템-뒤로-가기)와 [외부 링크](router.md#외부-링크)는 각각의 설정을 사용한다.
+
+## 선택 촉각과 카메라 권한
+
+문서 앱의 spinon.json에 필요한 항목만 적고 다시 빌드한다. 화면 상태 구독과 독립적으로 선택할 수 있다. 두 옵션을 모두 생략할 때는 platformActions 자체를 생략한다.
+
+```json
+{
+  "schemaVersion": 1,
+  "entry": "App.jsx",
+  "renderer": "document",
+  "platformActions": {
+    "selection": true,
+    "cameraReason": "프로필 사진을 찍을 때 카메라를 사용합니다."
+  }
+}
+```
+
+```jsx
+import {useEffect, useState} from 'react';
+import {platformButton, subscribePlatformAction} from '@spinon/platform';
+
+export default function Request() {
+  const [label,setLabel] = useState('카메라 사용 전');
+  useEffect(() => subscribePlatformAction(({action,status}) => {
+    if (action === 'camera') setLabel(status);
+  }), []);
+  return <div>
+    <p>{label}</p>
+    <button {...platformButton('selection')}>선택 진동</button>
+    <button {...platformButton('camera')}>카메라 권한</button>
+  </div>;
+}
+```
+
+- selection은 true만 받는다. cameraReason은 앞뒤 공백과 제어 문자, 줄바꿈이 없는 비어 있지 않은 UTF-8 설명으로 최대 256바이트다. 카메라를 선언한 앱만 Android CAMERA 권한과 선택적 카메라 기능, iOS NSCameraUsageDescription을 포함한다. 잘못된 키나 값은 PROJECT다. 이 기능을 추가한 앱은 사전 빌드 미리보기와 서명 OTA 미리보기에서 거절한다.
+- platformButton은 id와 onClick을 반환한다. 문서에서 각 버튼은 하나씩만 사용하고 id를 덮어쓰지 않는다. 모바일은 현재 표시한 장면에서 누른 button의 id가 spinon-haptic-selection 또는 spinon-camera-permission이고 해당 기능이 설정된 경우에만 호스트 작업으로 처리한다. 이때 일반 클릭은 따로 전달하지 않는다. disabled 또는 뒤로 가기 버튼과 함께 사용하지 않는다. 조사 모드에서는 조사만 한다.
+- Chrome, 미설정 모바일 기능, JS에서 직접 호출한 onClick은 모두 unavailable을 전달한다. 잘못된 작업 이름과 콜백은 TypeError다. subscribePlatformAction은 결과마다 읽기 전용 객체를 보내며 반환 함수로 등록마다 해제한다. 마지막 결과를 저장하거나 재생하지 않는다. JS에서 결과를 모방할 수 있으므로 접근 권한의 증거로 사용할 수 없다.
+- selection은 Android CLOCK_TICK 요청을 뷰가 받았거나 iOS selectionChanged를 호출하면 requested, 거절되면 unavailable이다. 실제 진동 발생 여부는 기기와 사용자 설정에 달려 있다.
+- camera는 카메라 권한만 요청한다. 상태는 granted, denied, restricted(iOS 제한) 또는 unavailable이다. 이미 허용한 권한은 다시 묻지 않는다. Android는 OS에 재요청을 맡기며 결과가 비었으면 unavailable이다. iOS는 미결정 상태에서만 묻는다. 카메라 장치가 없는 환경에서 권한과 장치 사용 가능 여부는 다를 수 있다. 촬영, 파일 저장, 설정 화면 열기는 제공하지 않는다.
+- 창이 활성화된 동안 사용자가 누른 경우에만 요청하며 진행 중인 중복 권한 요청은 무시한다. OS 응답이 비활성 상태에서 도착하면 같은 화면 호스트가 복귀할 때 보낸다. 화면이 사라지거나 프로세스가 종료되면 콜백을 보장하지 않는다. [재현 앱](../../packages/cli/scripts/actions-input.jsx)과 [OS 입력 검사](../internal/evidence/j14-actions-2026-12-28/README.md)를 참조한다.

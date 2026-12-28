@@ -54,3 +54,23 @@ for (const bundler of ['vite','rspack']) {
     }
   });
 }
+
+test('촉각과 권한은 문서 앱에서 기능별로 선언하며 OTA 앱에 추가하지 않는다',t=>{
+  const dir=sample(t);
+  const config=(platformActions,renderer)=>{
+    writeFileSync(join(dir,'spinon.json'),JSON.stringify({schemaVersion:1,entry:'App.jsx',platformActions,renderer}));
+    return projectInfo(dir);
+  };
+  writeFileSync(join(dir,'App.jsx'),'export default function App(){return <p>테스트</p>}');
+  for(const value of [null,{},[],false,{selection:1},{selection:false},{photo:true},
+    ...['','  ','a\0b','첫\n줄','\ud800',23,'한'.repeat(86)].map(cameraReason=>({cameraReason}))]) {
+    assert.throws(()=>config(value,'document'),{code:'PROJECT'});
+  }
+  const cameraReason='사진 첨부';
+  for (const value of [{selection:true},{cameraReason},{selection:true,cameraReason}]) {
+    assert.throws(()=>config(value),{code:'PROJECT'});
+    assert.deepEqual(config(value,'document').platformActions,value);
+    assert.throws(()=>nativeBuild('ios','',dir,false,'',false,undefined,'{}',
+      undefined,undefined,undefined,'{}',false,undefined,value),{code:'PROJECT'});
+  }
+});

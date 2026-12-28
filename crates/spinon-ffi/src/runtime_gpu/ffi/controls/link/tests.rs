@@ -58,3 +58,53 @@ fn only_a_connected_anchor_or_its_child_supplies_an_external_candidate() {
         assert_eq!(read.as_ref().map(|s| s.as_bytes()), expected);
     }
 }
+
+#[test]
+fn platform_actions_require_a_connected_enabled_button() {
+    let mut doc = HostDocument::new().unwrap();
+    let owner = OwnerId::new(1).unwrap();
+    let button = doc.reserve_node_handle().unwrap();
+    let span = doc.reserve_node_handle().unwrap();
+    let mut batch = DocumentChangeBatch::new(owner, doc.document_revision());
+    for (node, tag) in [(button, "button"), (span, "span")] {
+        batch.push(DocumentOperation::CreateElement {
+            node,
+            namespace: "http://www.w3.org/1999/xhtml".into(),
+            local_name: tag.into(),
+        });
+    }
+    batch.push(DocumentOperation::InsertBefore {
+        parent: HostParent::Node(button),
+        node: span,
+        before: None,
+    });
+    batch.push(DocumentOperation::SetAttribute {
+        node: button,
+        name: AttributeName::new(None, "id").unwrap(),
+        value: "spinon-camera-permission".into(),
+    });
+    doc.commit(batch).unwrap();
+    assert_eq!(action(&doc.snapshot(), button.id()), None);
+    let mut batch = DocumentChangeBatch::new(owner, doc.document_revision());
+    batch.push(DocumentOperation::InsertBefore {
+        parent: HostParent::Root,
+        node: button,
+        before: None,
+    });
+    doc.commit(batch).unwrap();
+    assert_eq!(action(&doc.snapshot(), span.id()), Some(2));
+    for (attr, value, expected) in [
+        ("id", "spinon-haptic-selection ", None),
+        ("id", "spinon-haptic-selection", Some(1)),
+        ("disabled", "", None),
+    ] {
+        let mut batch = DocumentChangeBatch::new(owner, doc.document_revision());
+        batch.push(DocumentOperation::SetAttribute {
+            node: button,
+            name: AttributeName::new(None, attr).unwrap(),
+            value: value.into(),
+        });
+        doc.commit(batch).unwrap();
+        assert_eq!(action(&doc.snapshot(), span.id()), expected);
+    }
+}

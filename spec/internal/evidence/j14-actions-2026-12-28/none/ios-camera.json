@@ -1,0 +1,74 @@
+[
+  {
+    "label": "스피논",
+    "value": null,
+    "enabled": true,
+    "role": "AXApplication",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    }
+  },
+  {
+    "label": "기기 요청",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 90,
+      "x": 28,
+      "width": 346,
+      "height": 42
+    }
+  },
+  {
+    "label": "3 camera unavailable",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 152,
+      "x": 28,
+      "width": 346,
+      "height": 28
+    }
+  },
+  {
+    "label": "함수 호출",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 200,
+      "x": 28,
+      "width": 264,
+      "height": 52
+    }
+  },
+  {
+    "label": "선택 진동",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 268,
+      "x": 28,
+      "width": 264,
+      "height": 52
+    }
+  },
+  {
+    "label": "카메라 권한",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 336,
+      "x": 28,
+      "width": 264,
+      "height": 52
+    }
+  }
+]

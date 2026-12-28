@@ -43,6 +43,12 @@ if [[ -n "${SPINON_CLI_EXTENSION:-}" ]]; then
   cp "$(dirname "$SPINON_CLI_EXTENSION")/extension_registry.h" "$out/scripts/"
   common+=(-DSPINON_NATIVE_MODULE=1 -I"$root/packages/platform/include" "$out/scripts/extension.cpp")
 fi
+camera="${SPINON_CLI_CAMERA:-}"
+if [[ -n "$camera" || "${SPINON_CLI_HAPTIC:-0}" = 1 ]]; then
+  [[ "$mode" = document && "$platform" != both && "${SPINON_CLI_OTA:-0}" != 1 ]]
+  if [[ "${SPINON_CLI_HAPTIC:-0}" = 1 ]]; then common+=(-DSPINON_HAPTIC=1); fi
+  if [[ -n "$camera" ]]; then common+=(-DSPINON_CAMERA=1); fi
+fi
 scheme="${SPINON_CLI_SCHEME:-}"
 if [[ -n "$scheme" ]]; then
   [[ "$mode" = document && "$platform" != both && "$scheme" =~ ^spinon-[a-z][a-z0-9-]{0,39}$ ]]
@@ -71,6 +77,10 @@ if [[ "${SPINON_CLI_PREVIEW:-0}" = 1 && "$platform" != both ]]; then
 fi
 if [[ "$platform" != android ]]; then
   cp Info.plist "$app"
+  if [[ -n "$camera" ]]; then
+    plutil -insert NSCameraUsageDescription -string "$camera" "$app/Info.plist"
+    common+=(-framework AVFoundation)
+  fi
   if [[ "$mode" = document ]]; then
     if [[ -n "$scheme" ]]; then
       plutil -insert CFBundleURLTypes -json "[{\"CFBundleURLName\":\"$SPINON_CLI_ID\",\"CFBundleURLSchemes\":[\"$scheme\"]}]" "$app/Info.plist"
@@ -126,6 +136,9 @@ if [[ "$platform" = android ]]; then
   internet=""
   if [[ "${SPINON_CLI_NETWORK:-0}" = 1 && "$mode" = document ]]; then
     internet='<uses-permission android:name="android.permission.INTERNET"/>'
+  fi
+  if [[ -n "$camera" ]]; then
+    internet+='<uses-permission android:name="android.permission.CAMERA"/><uses-feature android:name="android.hardware.camera" android:required="false"/>'
   fi
   sed -e "s|<application |$internet<application |" -e "s/package=\"dev.spinon.counter\"/package=\"$SPINON_CLI_ID\"/" \
     -e "s/name=\"\\.CounterActivity\"/name=\"dev.spinon.counter.${name}Activity\"$config/" \

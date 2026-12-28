@@ -6,9 +6,10 @@ import { tmpdir } from 'node:os';
 import { createHash, randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8, networkOrigin,validStorageId,validLinkScheme,externalLinks } from './common.mjs';
+import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8, networkOrigin,validStorageId,validLinkScheme,externalLinks,validatePlatformActions } from './common.mjs';
 
-export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external, ota, platformEvents=false, nativeModule) {
+export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external, ota, platformEvents=false, nativeModule, platformActions) {
+  validatePlatformActions(platformActions,shell!==undefined && !ota);
   demand(!nativeModule || (shell!==undefined && !ota),'PROJECT','네이티브 모듈을 사용할 수 없는 앱입니다.');
   const network = networkOrigin(origin);
   demand(!network || shell !== undefined, 'PROJECT','전송 호스트에는 문서가 필요합니다.');
@@ -23,6 +24,8 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
   if (storageId!==undefined) demand(document && validStorageId(storageId),'PROJECT','설정 저장소 ID를 확인하세요.');
   const env = {...process.env, SPINON_V8_DIR:v8, SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:document ? '0' : '1',
     SPINON_CLI_PREVIEW:dev ? '1' : '0', SPINON_CLI_PLATFORM:platform, SPINON_CLI_ID:id,
+    SPINON_CLI_HAPTIC:platformActions?.selection ? '1' : '0',
+    SPINON_CLI_CAMERA:platformActions?.cameraReason ?? '',
     SPINON_CLI_PLATFORM_EVENTS:platformEvents ? '1' : '0',
     SPINON_CLI_EXTERNAL:allowed ? '1' : '0',
     SPINON_CLI_SCHEME:linkScheme ?? '',

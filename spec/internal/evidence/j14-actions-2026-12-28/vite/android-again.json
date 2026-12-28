@@ -1,0 +1,122 @@
+[
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.LinearLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.view.SurfaceView",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 136,
+      "width": 1080,
+      "height": 2201
+    }
+  },
+  {
+    "role": "android.widget.TextView",
+    "label": "기기 요청",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 74,
+      "y": 210,
+      "width": 932,
+      "height": 110
+    }
+  },
+  {
+    "role": "android.widget.TextView",
+    "label": "4 selection requested",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 74,
+      "y": 372,
+      "width": 932,
+      "height": 74
+    }
+  },
+  {
+    "role": "android.widget.Button",
+    "label": "함수 호출",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 74,
+      "y": 498,
+      "width": 693,
+      "height": 137
+    }
+  },
+  {
+    "role": "android.widget.Button",
+    "label": "선택 진동",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 74,
+      "y": 677,
+      "width": 693,
+      "height": 136
+    }
+  },
+  {
+    "role": "android.widget.Button",
+    "label": "카메라 권한",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 74,
+      "y": 855,
+      "width": 693,
+      "height": 137
+    }
+  }
+]

@@ -1,6 +1,9 @@
 #import <QuartzCore/CAMetalLayer.h>
 #import <QuartzCore/CADisplayLink.h>
 #import <UIKit/UIKit.h>
+#ifdef SPINON_CAMERA
+#import <AVFoundation/AVFoundation.h>
+#endif
 #include <memory>
 #include <atomic>
 #include <algorithm>
@@ -38,6 +41,10 @@
   BOOL _initialRoute;
 #endif
   std::shared_ptr<std::atomic<bool>> _pendingDocument;
+#ifdef SPINON_CAMERA
+  BOOL _cameraPending;
+  int _cameraResult;
+#endif
   BOOL _ready;
   NSUInteger _epoch;
   NSUInteger _down;
@@ -199,6 +206,9 @@
 #ifdef SPINON_PLATFORM_EVENTS
   [self sendPlatform:YES];
 #endif
+#ifdef SPINON_CAMERA
+  [self deliverCamera];
+#endif
   if (!_pendingDocument->exchange(true)) [self requestDocument];
 }
 
@@ -253,6 +263,10 @@
 
 - (void)willMoveToWindow:(UIWindow *)window {
   if (!window) {
+#ifdef SPINON_CAMERA
+    _cameraResult = 0;
+    _cameraPending = NO;
+#endif
     ++_epoch;
     _size = CGSizeZero;
     [self updateFrames:NO];
@@ -697,6 +711,70 @@
 }
 #endif
 
+#if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC)
+- (void)replyAction:(int)kind status:(int)status {
+  NSUInteger epoch = _epoch;
+  dispatch_async(_render, ^{
+    if (self->_app && self->_attached) {
+      [self finish:epoch success:self->_app->replyAction(kind, status)];
+    }
+  });
+}
+
+#ifdef SPINON_CAMERA
+- (void)deliverCamera {
+  if (!_cameraResult || !self.window ||
+      UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+  [self replyAction:2 status:_cameraResult];
+  _cameraResult = 0;
+}
+
+- (void)checkCamera {
+  if (_cameraPending) return;
+  switch ([AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeVideo]) {
+    case AVAuthorizationStatusAuthorized: _cameraResult = 3; break;
+    case AVAuthorizationStatusDenied: _cameraResult = 4; break;
+    case AVAuthorizationStatusRestricted: _cameraResult = 5; break;
+    case AVAuthorizationStatusNotDetermined: {
+      _cameraPending = YES;
+      __weak SpinonView *weak = self;
+      [AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo completionHandler:^(BOOL granted) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+          SpinonView *view = weak;
+          if (!view || !view->_cameraPending) return;
+          view->_cameraPending = NO;
+          AVAuthorizationStatus state = [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeVideo];
+          view->_cameraResult = state == AVAuthorizationStatusDenied ? 4 :
+              state == AVAuthorizationStatusRestricted ? 5 :
+              granted && state == AVAuthorizationStatusAuthorized ? 3 : 2;
+          [view deliverCamera];
+        });
+      }];
+      return;
+    }
+    default: _cameraResult = 2;
+  }
+  [self deliverCamera];
+}
+#endif
+
+- (void)performAction:(int)kind epoch:(NSUInteger)epoch {
+  if (_epoch != epoch || !self.window) return;
+  _ready = YES;
+  if (!self.window.isKeyWindow || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+#ifdef SPINON_HAPTIC
+  if (kind == 1) {
+    UISelectionFeedbackGenerator *feedback = [UISelectionFeedbackGenerator new];
+    [feedback selectionChanged];
+    [self replyAction:1 status:1];
+  }
+#endif
+#ifdef SPINON_CAMERA
+  if (kind == 2) [self checkCamera];
+#endif
+}
+#endif
+
 - (void)press:(CGPoint)p {
   [self stopCoast];
   [self endEditing:YES];
@@ -704,6 +782,13 @@
   _ready = NO;
   NSUInteger epoch = ++_epoch;
   dispatch_async(_render, ^{
+#if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC)
+    int action = self->_app->actionAt(p.x * scale, p.y * scale);
+    if (action) {
+      dispatch_async(dispatch_get_main_queue(), ^{ [self performAction:action epoch:epoch]; });
+      return;
+    }
+#endif
 #ifdef SPINON_EXTERNAL_LINKS
     if (const char *link = self->_app->external(p.x * scale, p.y * scale)) {
       NSString *url = [NSString stringWithUTF8String:link];

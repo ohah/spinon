@@ -76,6 +76,20 @@ export function externalLinks(values) {
 export const validLinkScheme=value=>typeof value==='string' && /^spinon-[a-z][a-z0-9-]{0,39}$/.test(value);
 export const validStorageId=id=>typeof id==='string' && /^[a-z][a-z0-9_-]{0,63}$/.test(id);
 
+export function validatePlatformActions(value,document) {
+  if (value===undefined) return;
+  demand(document && value!==null && typeof value==='object' && !Array.isArray(value) &&
+    Object.keys(value).length && Object.keys(value).every(k=>k==='selection'||k==='cameraReason'),
+    'PROJECT','platformActions는 문서 앱의 선택 촉각과 카메라 사용 이유만 받습니다.');
+  if (Object.hasOwn(value,'selection')) demand(value.selection===true,'PROJECT','선택 촉각을 사용하려면 true를 입력하세요.');
+  if (Object.hasOwn(value,'cameraReason')) {
+    const reason=value.cameraReason;
+    demand(typeof reason==='string' && reason.length && reason.trim()===reason && reason.isWellFormed() &&
+      !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(reason) && Buffer.byteLength(reason)<=256,
+      'PROJECT','카메라 사용 이유는 256바이트 이내의 한 줄 설명으로 입력하세요.');
+  }
+}
+
 export function projectInfo(path) {
   const directory = resolve(path ?? '.');
   try {
@@ -84,7 +98,8 @@ export function projectInfo(path) {
     if (!stat.isFile() || stat.size > 65536) throw new Error();
     const config = JSON.parse(readFileSync(path,'utf8'));
     const origin = networkOrigin(config?.networkOrigin);
-    const {storageId,linkScheme,platformEvents}=config ?? {};
+    const {storageId,linkScheme,platformEvents,platformActions}=config ?? {};
+    validatePlatformActions(platformActions,config?.renderer==='document');
     if (platformEvents!==undefined) demand(config.renderer==='document' && typeof platformEvents==='boolean',
       'PROJECT','platformEvents는 문서 앱의 불리언 설정입니다.');
     let nativeModule;
@@ -98,7 +113,7 @@ export function projectInfo(path) {
       'PROJECT','linkScheme은 문서 앱에서 spinon- 다음에 소문자로 시작하는 1~40자의 소문자·숫자·하이픈을 사용하세요.');
     if (storageId!==undefined) demand(config.renderer==='document' && validStorageId(storageId),
       'PROJECT','storageId는 문서 앱에서 영문 소문자로 시작하는 64자 이내의 소문자·숫자·밑줄·하이픈으로 지정하세요.');
-    const capabilities={...(nativeModule ? {nativeModule} : {}),...(platformEvents ? {platformEvents} : {}),...(external ? {external} : {}),...(linkScheme ? {linkScheme} : {}),...(origin ? {origin} : {}),...(storageId ? {storageId} : {})};
+    const capabilities={...(platformActions ? {platformActions} : {}),...(nativeModule ? {nativeModule} : {}),...(platformEvents ? {platformEvents} : {}),...(external ? {external} : {}),...(linkScheme ? {linkScheme} : {}),...(origin ? {origin} : {}),...(storageId ? {storageId} : {})};
     if (origin && config.renderer !== 'document') throw new Diagnostic('PROJECT','networkOrigin은 문서 앱에서만 지원합니다.');
     if (config?.framework !== undefined) {
       const {framework,entry} = config;

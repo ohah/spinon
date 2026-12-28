@@ -52,6 +52,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native void framePulse(long ptr, long epoch, long stamp, long ageUs);
     private static native boolean attach(long ptr, Surface surface, int width, int height, float scale, boolean dark);
     private static native void detach(long ptr);
+    private static native int actionAt(long ptr, float x, float y);
+    private static native boolean replyAction(long ptr, int kind, int status);
     private static native String external(long ptr, float x, float y);
     private static native boolean tap(long ptr, float x, float y);
     private static native void destroy(long ptr);
@@ -307,10 +309,65 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         }
         long token = invalidateFrame();
         render.post(() -> {
+            int action = actionAt(host, px, py);
+            if (action != 0) {
+                main.post(() -> performAction(token, action));
+                return;
+            }
             String link = external(host, px, py);
             if (link == null) complete(token, tap(host, px, py));
             else main.post(() -> confirmExternal(token, link));
         });
+    }
+
+    private static final int CAMERA_REQUEST = 2141;
+    private static final String CAMERA = android.Manifest.permission.CAMERA;
+    private boolean cameraPending;
+    private int cameraResult;
+
+    private void performAction(long token, int kind) {
+        if (epoch != token || isDestroyed() || isFinishing()) return;
+        ready = true;
+        if (!resumed || !surfaceAttached || !hasWindowFocus()) return;
+        if (kind == 1) {
+            boolean requested = frame.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+            render.post(() -> complete(token, replyAction(host, kind, requested ? 1 : 2)));
+        } else if (kind == 2 && !cameraPending) {
+            if (checkSelfPermission(CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                cameraResult = 3;
+            } else {
+                cameraPending = true;
+                try {
+                    requestPermissions(new String[]{CAMERA}, CAMERA_REQUEST);
+                    return;
+                } catch (SecurityException | IllegalStateException error) {
+                    cameraPending = false;
+                    cameraResult = 2;
+                }
+            }
+            deliverCamera();
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] grants) {
+        super.onRequestPermissionsResult(code, permissions, grants);
+        if (code != CAMERA_REQUEST || !cameraPending) return;
+        cameraPending = false;
+        if (permissions.length != 1 || grants.length != 1 || !CAMERA.equals(permissions[0])) {
+            cameraResult = 2;
+        } else {
+            cameraResult = grants[0] == android.content.pm.PackageManager.PERMISSION_GRANTED &&
+                    checkSelfPermission(CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED ? 3 : 4;
+        }
+        deliverCamera();
+    }
+
+    private void deliverCamera() {
+        if (cameraResult == 0 || !resumed || !surfaceAttached || isFinishing() || isDestroyed()) return;
+        int status = cameraResult;
+        cameraResult = 0;
+        long token = epoch;
+        render.post(() -> complete(token, replyAction(host, 2, status)));
     }
 
     private void confirmExternal(long token, String link) {
@@ -573,6 +630,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         sendPlatform();
         render.post(() -> complete(token, attach(host, surface, width, height, scale, dark)));
         surfaceAttached = true;
+        deliverCamera();
         updateFrames();
     }
 
@@ -642,6 +700,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         updateFrames();
         render.post(() -> pauseTimers(host, false));
         sendPlatform();
+        deliverCamera();
         requestDocument();
         updateBackCallback();
         if (preview()) frame.post(checkStyle);

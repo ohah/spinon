@@ -1,0 +1,36 @@
+{
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.pe29decfcdd78facc"
+  },
+  "bundler": "vite",
+  "mode": "both",
+  "declaration": [
+    "uses-permission: name='android.permission.CAMERA'"
+  ],
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 381049,
+      "sha256": "86084736f090be6b09b02dab5bd359d5048a8f97752744c2b16291bffce8cbd2"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 653355,
+      "sha256": "0591eeee310a811e73b932f5151a902532a9683e61eb672093ba9aa9f696edbb"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 671,
+      "sha256": "913ec6a05579e59134f991a53c45091b64fa01041058dbc8064f9437e1d2f87a"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "role": "AXApplication",
+    "label": " ",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    },
+    "deny": false
+  },
+  {
+    "role": "AXStaticText",
+    "label": "‘스피논’이(가) 카메라에 접근하려고 합니다.",
+    "frame": {
+      "y": 430.33333333333337,
+      "x": 71,
+      "width": 260,
+      "height": 42.333333333333314
+    },
+    "deny": false
+  },
+  {
+    "role": "AXStaticText",
+    "label": "프로필 사진을 찍을 때 카메라를 사용합니다.",
+    "frame": {
+      "y": 480.33333333333337,
+      "x": 71,
+      "width": 260,
+      "height": 18
+    },
+    "deny": false
+  },
+  {
+    "role": "AXButton",
+    "label": "허용 안 함",
+    "frame": {
+      "y": 518.6666666666667,
+      "x": 57,
+      "width": 140,
+      "height": 48
+    },
+    "deny": true
+  },
+  {
+    "role": "AXButton",
+    "label": "허용",
+    "frame": {
+      "y": 518.6666666666667,
+      "x": 205,
+      "width": 140,
+      "height": 48
+    },
+    "deny": false
+  }
+]
