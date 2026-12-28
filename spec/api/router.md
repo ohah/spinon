@@ -137,8 +137,39 @@ return <p id="spinon-screen-title" {...(web ? {role:"heading","aria-level":1} : 
 - routeLink(router, to, {replace})는 앵커 클릭 처리기를 만든다. 기본은 push, replace가 true이면 현재 항목 교체다. href에도 같은 등록 경로를 넣는다. 일반 클릭은 기본 동작을 막고 이동한다. 웹에서는 다른 창, 다운로드, 수정 키, 기본 동작이 이미 취소된 이벤트, 보조 버튼을 가로채지 않는다. 모바일은 인자 없는 탭을 처리한다. 잘못된 경로·종료된 기록은 기존 RouterError 규칙을 따른다.
 - Vite와 Rspack의 Chrome, Android AVD, iOS 시뮬레이터에서 확인했다. 앱 링크는 [수신 설정](#앱-링크-받기)과 같은 방식이다. 이 모듈은 Svelte 컴포넌트의 구독과 내부 링크를 제공한다. SvelteKit의 파일 경로, 서버 처리, load, $app/navigation과 별도 라우팅 라이브러리는 포함하지 않는다.
 
+## React Router 연결
+
+2026-12-28 · 0.1.0-draft · React 19.2.8과 React Router 7.18.4 · [중첩 경로와 로더 예제](../../packages/cli/examples/incoming-react-router/App.jsx) · [검사 결과](../internal/evidence/x17-react-router-2026-12-28/README.md)
+
+React 문서 앱에서 프로젝트 의존성으로 react-router 7.18.4를 설치한다. 앱이 만든 데이터 라우터 한 개를 [connectReactRouter](../../packages/router/src/receiver.mjs)에 넘긴다. 모바일에는 [createMemoryRouter](https://reactrouter.com/api/data-routers/createMemoryRouter), 웹에는 createBrowserRouter를 사용한다. [RouterProvider](https://reactrouter.com/api/data-routers/RouterProvider)는 react-router에서 가져온다. react-router/dom 진입점과 ReactDOM은 모바일에 포함하지 않는다.
+
+```jsx
+import {createMemoryRouter, RouterProvider, useLocation} from 'react-router';
+import {connectReactRouter} from '@spinon/router';
+
+function Page() {
+  const {pathname} = useLocation();
+  return <div>
+    <p>{pathname}</p>
+    <a {...bridge.link('/feed')}>목록</a>
+    {bridge.canBack() && <button data-spinon-back="true" onClick={bridge.back}>이전 화면</button>}
+  </div>;
+}
+const routes = ['/', '/feed', '/missing'];
+const data = createMemoryRouter(routes.map(path=>({path,element:<Page/>})));
+const bridge = connectReactRouter(data,{routes,links:{notFound:'/missing'},
+  onError() { console.error('이동 실패'); }});
+export default function App() { return <RouterProvider router={data}/>; }
+```
+
+- [타입](../../packages/router/src/index.d.mts)의 routes는 허용한 최종 경로 목록이다. 예제의 feed/:id는 /feed/42만 열도록 등록했다. 검색과 조각을 보존한다. 모바일의 links는 [수신 설정](#앱-링크-받기)을 따른다. 웹에서는 links를 생략한다. 초기 위치는 새 기록의 단일 항목으로 둔다.
+- 기존 React Router가 위치와 키, 기록을 소유한다. 연결은 위치 state에 __spinon_depth_v1 숫자만 추가한다. 다른 state와 혼용하지 않는다. current()는 현재 위치, canBack()은 대기 중이 아니고 이 앱이 추가한 이전 항목이 있는지 반환한다. back()은 이동 요청 여부를 반환한다. push와 replace는 React Router의 비동기 탐색을 반환한다. 요청 완료와 컴포넌트 표시 완료는 다르다.
+- link(to, {replace})는 href와 onClick을 제공한다. 같은 주소의 반복 클릭은 무시하고 기본은 새 방문이다. replace가 true이면 현재 항목을 바꾼다. 수정 키와 보조 버튼, 다운로드, 다른 창은 가로채지 않는다. 로딩 중에 명시적으로 push나 replace를 요청하면 BUSY가 발생하고, 일반 링크 입력은 무시한다. OS에서 수신한 주소는 마지막 하나를 남겨 로딩 완료 뒤 적용한다.
+- 등록되지 않은 이동은 UNREGISTERED, 다른 state와 중복 소유는 OWNER다. 호스트 이동의 비동기 실패를 onError로 전달한다. 로더에서 발생한 오류는 React Router의 오류 경계로 처리한다. close()는 수신·구독과 대기 주소를 해제한다. 이후 연결 호출은 CLOSED다. 외부 데이터 라우터는 소유자가 별도로 dispose한다.
+- 두 번들러의 Chrome과 Android AVD, iOS 시뮬레이터에서 로컬 GET 로더의 경로 매개변수, 중복 검색 조건, 이동을 확인했다. 사용자 state, 어댑터를 통하지 않은 탐색, 임의의 하위 경로, 리다이렉트, 차단기, 네트워크 로더, 폼 제출, 스크롤 복원과 실기기는 이 범위에 없다.
+
 ## 복원과 제한
 
-방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·접근성 포커스는 앱이 별도로 관리한다. 동적 경로 패턴과 타사 라우터 연동은 제공하지 않는다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.
+방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·접근성 포커스는 앱이 별도로 관리한다. 기본 라우터의 경로 목록에는 동적 경로 패턴을 넣지 않는다. 타사 라우터는 위의 별도 연결 규칙을 따른다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.
 
 [세 플랫폼의 동작 근거](../internal/evidence/u10-location-history-2026-12-28/README.md) · 2026-12-28 첫 계약, 이전 절차 없음.

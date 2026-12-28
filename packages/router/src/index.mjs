@@ -1,3 +1,4 @@
+import { dataRouter } from './receiver.mjs';
 // 브라우저와 모바일에서 같은 경로 해석 규칙을 쓴다. 합성 origin으로 요청을 보내지 않는다.
 const origin = 'https://spinon.invalid';
 const owners = new WeakSet();
@@ -103,7 +104,7 @@ function router(initial,resolve,driver) {
 
 // 앱 세션 하나에 수신 라우터 하나만 둔다. OS 등록 자체가 링크 소유권을 증명하지 않는다.
 const receiver = Symbol.for('spinon.router.receive');
-function connectLinks(history,resolve,links) {
+function connectLinks(resolve,links,navigate) {
   ensure(links && typeof links.notFound==='string','ROUTES','미등록 링크를 표시할 경로가 필요합니다.');
   const fallback=resolve(links.notFound,key()).href;
   ensure(!Object.hasOwn(globalThis,receiver),'OWNER','이미 링크를 받는 라우터가 있습니다.');
@@ -120,7 +121,7 @@ function connectLinks(history,resolve,links) {
     } catch (error) {
       if (!(error instanceof RouterError)) throw error;
     }
-    if (history.current().href!==to) (launch===true ? history.replace : history.push)(to);
+    navigate(to,launch===true);
   }
   Object.defineProperty(globalThis,receiver,{value:receive,configurable:true});
   return ()=>{
@@ -141,7 +142,9 @@ export function createMemoryRouter({routes,initial='/',links}) {
     back() { stack.pop(); return stack[stack.length-1]; },
     dispose() { disconnect?.(); stack.length=0; },
   });
-  if (links!==undefined) disconnect=connectLinks(history,resolve,links);
+  if (links!==undefined) disconnect=connectLinks(resolve,links,(to,launch)=>{
+    if (history.current().href!==to) (launch ? history.replace : history.push)(to);
+  });
   return history;
 }
 
@@ -200,4 +203,10 @@ export function createBrowserRouter({routes,browser=globalThis.window}) {
       owners.delete(history);
     },
   });
+}
+
+export function connectReactRouter(router,{routes,links,onError}) {
+  const resolve=locations(routes);
+  const connect=receive=>links===undefined ? undefined : connectLinks(resolve,links,receive);
+  return dataRouter(router,resolve,connect,ensure,onError);
 }

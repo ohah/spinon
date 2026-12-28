@@ -6,6 +6,7 @@
   "bin": { "spinon": "src/main.mjs", "spinon-mcp": "src/mcp.mjs" },
   "scripts": { "test": "node --test" },
   "engines": { "node": ">=24" },
+  "devDependencies": {"react-router":"7.18.4"},
   "dependencies": {
     "@spinon/router": "workspace:*",
     "@spinon/vue": "workspace:*",

@@ -32,3 +32,39 @@ export interface BrowserHost {
   removeEventListener(type: 'popstate', listener: (event: {state: unknown}) => void): void;
 }
 export function createBrowserRouter(options: {routes: readonly string[]; browser?: BrowserHost}): Router;
+
+type DataState = {
+  initialized: boolean;
+  navigation: { state: string };
+  location: Omit<Location, 'href'> & { state: unknown };
+};
+export interface ReactRouterPort {
+  state: DataState;
+  navigate(delta: number): Promise<void>;
+  navigate(to: string, options: { replace: boolean; state: Record<string, number> }): Promise<void>;
+  subscribe(callback: (state: DataState) => void): () => void;
+}
+export interface RouterLinkClick {
+  defaultPrevented: boolean;
+  button: number;
+  ctrlKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+  metaKey: boolean;
+  currentTarget: { target: string; hasAttribute(name: string): boolean };
+  preventDefault(): void;
+}
+export interface ReactRouterConnection {
+  current(): Location;
+  canBack(): boolean;
+  push(to: string): Promise<void>;
+  replace(to: string): Promise<void>;
+  back(): boolean;
+  link(to: string, options?: {replace?: boolean}): Readonly<{href: string; onClick(event?: RouterLinkClick): void}>;
+  close(): void;
+}
+export function connectReactRouter(router: ReactRouterPort, options: {
+  routes: readonly string[];
+  links?: {notFound: string};
+  onError(error: unknown): void;
+}): ReactRouterConnection;

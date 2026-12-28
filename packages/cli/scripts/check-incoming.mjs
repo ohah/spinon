@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
-import { cpSync,mkdirSync,readFileSync,writeFileSync } from 'node:fs';
+import { cpSync,mkdirSync,readFileSync,symlinkSync,writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve,join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -18,9 +18,13 @@ assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
 const root=resolve(dir), app=join(root,'app');
 mkdirSync(root,{mode:0o700});
-assert.ok(['react','svelte'].includes(framework));
-const adapter=framework==='svelte';
-cpSync(new URL('../examples/incoming'+(adapter?'-svelte':'')+'/',import.meta.url),app,{recursive:true});
+assert.ok(['react','svelte','react-router'].includes(framework));
+const adapter=framework!=='react';
+cpSync(new URL('../examples/incoming'+(adapter?'-'+framework:'')+'/',import.meta.url),app,{recursive:true});
+if (framework==='react-router') {
+  mkdirSync(join(app,'node_modules'));
+  symlinkSync(fileURLToPath(new URL('../node_modules/react-router',import.meta.url)),join(app,'node_modules','react-router'),'dir');
+}
 const scheme='spinon-test-'+randomUUID().slice(0,12);
 const config=join(app,'spinon.json');
 writeFileSync(config,JSON.stringify({...JSON.parse(readFileSync(config)),linkScheme:scheme}));
@@ -37,6 +41,11 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
     '--platform',platform,'--bundler',bundler,'--json'],{encoding:'utf8',stdio:['ignore','pipe','inherit']})).data;
   const load=name=>readFileSync(join(out,name));
   for(const f of build.files) assert.equal(digest(load(f.name)),f.sha256);
+  if (framework==='react-router') {
+    const sources=JSON.parse(load('app.js.map')).sources;
+    assert.ok(sources.some(path=>path.includes('react-router/')));
+    assert.equal(sources.some(path=>path.includes('react-dom/')),platform==='web');
+  }
   const save=(stage,value)=>writeFileSync(join(root,platform+'-'+stage+'.json'),JSON.stringify(value,null,2)+'\n');
   const picture=stage=>join(root,platform+'-'+stage+'.png');
   if(platform==='web'){

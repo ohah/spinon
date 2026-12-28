@@ -1,0 +1,16 @@
+{
+  "labels": [
+    "링크 기록",
+    "목록",
+    "/feed?q=1&q=2#list",
+    "방문 2"
+  ],
+  "path": "/feed?q=1&q=2#list",
+  "state": {
+    "idx": 1,
+    "key": "nfwfhada",
+    "usr": {
+      "__spinon_depth_v1": 1
+    }
+  }
+}
