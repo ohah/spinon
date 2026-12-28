@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,kind]=process.argv.slice(2);
-const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,inputs:37,inline:27,computed:27};
+const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,clone:31,inputs:37,inline:27,computed:27};
 assert.ok(dir&&Object.hasOwn(counts,kind));
 const fixture=file=>readFileSync(new URL('./dom/'+file,import.meta.url),'utf8');
 const source=fixture(kind+'.js');

@@ -391,3 +391,6 @@ fn inline_style_candidates_are_read_only_through_buffer_growth_and_rejection() {
     let after = state(&bridge);
     assert_eq!(after, (start.0 + 1, start.1 + 1, start.2 + 11));
 }
+
+#[path = "query/structure_tests.rs"]
+mod structure_tests;

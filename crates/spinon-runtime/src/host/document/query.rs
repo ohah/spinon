@@ -4,6 +4,8 @@ use std::ffi::{c_char, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::slice;
 
+mod structure;
+
 const CALLBACK_OK: i32 = 0;
 const CALLBACK_INVALID: i32 = -1;
 const CALLBACK_REJECTED: i32 = -2;
@@ -24,6 +26,9 @@ pub(crate) const QUERY_NEXT_ID: i32 = 8;
 pub(crate) const QUERY_SELECTOR: i32 = 9;
 pub(crate) const QUERY_LAYOUT: i32 = 10;
 pub(crate) const QUERY_INLINE_STYLE: i32 = 11;
+pub(crate) const QUERY_EQUAL: i32 = 12;
+pub(crate) const QUERY_COPY_NAMES: i32 = 13;
+pub(crate) const QUERY_COPY_IDS: i32 = 14;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -150,6 +155,18 @@ fn read_query(
     let mut result = SpinonDocumentQueryResult::default();
     let mut output = Vec::new();
     match query.kind {
+        QUERY_EQUAL => {
+            result.value = i32::from(structure::equal(bridge, query.node_id, query.index)?);
+            result.exists = 1;
+        }
+        QUERY_COPY_NAMES => {
+            output = structure::names(bridge, query.node_id)?;
+            result.exists = 1;
+        }
+        QUERY_COPY_IDS => {
+            result.value = structure::candidate(bridge, query.index)?;
+            result.exists = 1;
+        }
         QUERY_INLINE_STYLE => {
             let input = unsafe { query_name(query)? };
             output = inline_style(bridge, query.node_id, query.index, &input)?;

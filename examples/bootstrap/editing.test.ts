@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import { readFacade } from "./read-facade";
 
 // 읽기 전용 원본에 대해 façade가 보내는 변경 묶음을 기록한다. 실제 반영은 모바일 V8에서 확인한다.
-function fixture(values: string[], depth = 1) {
+function fixture(values: string[], depth = 1, attribute?: string) {
   let reservations = 0, reject = false;
   const wrappers = new Map<number, object>();
   const batches: unknown[][] = [];
@@ -29,7 +29,10 @@ function fixture(values: string[], depth = 1) {
           case 4: return value(id + index + 1, index < count);
           case 5: return value(id + 1, id > depth && id < depth + values.length);
           case 6: return { text: values[id - depth - 1] };
+          case 7: return { exists: attribute !== undefined, text: attribute };
           case 8: return value(100000 + reservations++);
+          case 13: return { text: JSON.stringify(attribute === undefined ? ["div"] : ["div", "title"]) };
+          case 14: return value(200000);
           default: throw Error("허용하지 않은 문서 조회");
         }
       },
@@ -42,7 +45,7 @@ function fixture(values: string[], depth = 1) {
   const context = { spinon: host } as { spinon: typeof host; document: Document };
   runInNewContext(readFacade(), context);
   const root = context.document.documentElement;
-  return { root, wrappers, batches, reserved: () => reservations, reject: () => { reject = true; } };
+  return { root, wrappers, batches, document: context.document, reserved: () => reservations, reject: () => { reject = true; } };
 }
 
 test("이전 노드의 제거를 새 노드 삽입과 함께 한 번만 요청한다", () => {
@@ -112,4 +115,57 @@ test("문자열 한도와 부분 변경은 치환 뒤 UTF-16 단위 수로 검�
   expect(f.batches).toHaveLength(0);
   text.replaceData(1048574, 2, "🌐");
   expect(f.batches).toEqual([[{ type: "setText", node: 2, data: data.slice(2) + "🌐" }]]);
+});
+
+test("복제는 깊이 128과 256연산 경계까지 단일 묶음으로 연결한다", () => {
+  const f = fixture(Array(127).fill("안"), 1, "");
+  const copy = f.root.cloneNode(true);
+  expect(f.batches).toHaveLength(1);
+  expect(f.batches[0]).toHaveLength(256);
+  expect(f.batches[0][1]).toEqual({ type: "setAttribute", node: 200000, name: "title", value: "" });
+  expect(f.batches[0].at(-1)).toEqual({ type: "append", node: 200127, parent: 200000 });
+  expect(f.wrappers.get(200000)).toBe(copy);
+  expect(f.wrappers.size).toBe(2);
+  const deep = fixture([], 128);
+  deep.root.cloneNode(true);
+  expect(deep.batches[0]).toHaveLength(255);
+  expect(deep.batches[0].at(-1)).toEqual({ type: "append", node: 200127, parent: 200126 });
+  const shallow = fixture([], 16384);
+  shallow.root.cloneNode();
+  expect(shallow.batches[0]).toHaveLength(1);
+});
+
+test("복제 한도 초과는 변경·번호 예약·wrapper 생성을 남기지 않는다", () => {
+  for (const f of [fixture([], 16384), fixture(Array(128).fill("")), fixture([], 86, "x")]) {
+    expect(() => f.root.cloneNode(true)).toThrow();
+    expect(f.batches).toHaveLength(0);
+    expect(f.reserved()).toBe(0);
+    expect(f.wrappers.size).toBe(1);
+  }
+  const length = 1048576 - "http://www.w3.org/1999/xhtml".length - "div".length - "title".length;
+  const data = "a".repeat(length);
+  const exact = fixture([data], 1, "");
+  exact.root.cloneNode(true);
+  expect(exact.batches[0]).toHaveLength(4);
+  const over = fixture([data], 1, "1");
+  expect(() => over.root.cloneNode(true)).toThrow();
+  expect(over.batches).toHaveLength(0);
+  expect(over.wrappers.size).toBe(1);
+});
+
+test("전체 문서, 등록 충돌과 거부된 사본은 이전 등록을 유지한다", () => {
+  const f = fixture(["🌐"]);
+  expect(() => f.document.cloneNode(true)).toThrow("앱 문서");
+  const prior = {};
+  f.wrappers.set(200000, prior);
+  expect(() => f.root.cloneNode(true)).toThrow();
+  expect(f.wrappers.get(200000)).toBe(prior);
+  expect(f.batches).toHaveLength(0);
+  f.wrappers.delete(200000);
+  f.reject();
+  expect(() => f.root.cloneNode(true)).toThrow("묶음 거부");
+  expect(f.batches).toHaveLength(1);
+  expect(f.wrappers.size).toBe(1);
+  expect(f.wrappers.get(1)).toBe(f.root);
+  expect(f.reserved()).toBe(0);
 });

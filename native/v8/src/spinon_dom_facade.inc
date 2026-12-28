@@ -12,6 +12,9 @@ R"SPINONJS(
     selector: 9,
     layout: 10,
     inlineStyle: 11,
+    equal: 12,
+    copyNames: 13,
+    copyIds: 14,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -104,6 +107,7 @@ R"SPINONJS(
       if (kind === query.selector && message.startsWith("SyntaxError:")) {
         fail("SyntaxError", message);
       }
+      if (message.startsWith("NotSupportedError:")) fail("NotSupportedError", message);
       if (message.startsWith("QuotaExceededError:")) {
         fail("QuotaExceededError", message);
       }
@@ -325,6 +329,20 @@ R"SPINONJS(
 
     hasChildNodes() {
       return read(query.childCount, nodeId(this)).value !== 0;
+    }
+
+    cloneNode(deep = false) {
+      return copyNode(this, !!deep);
+    }
+
+    isEqualNode(other) {
+      const id = nodeId(this);
+      requireArguments(arguments.length, 1, "isEqualNode");
+      if (other === null || other === undefined) return false;
+      const target = nodeId(other);
+      if (id === target) return true;
+      if (!id || !target) return false;
+      return !!read(query.equal, id, target).value;
     }
 
     isSameNode(other) {
@@ -585,6 +603,7 @@ R"SPINONJS(
 )SPINONJS"
 #include "spinon_dom_order.inc"
 #include "spinon_dom_editing.inc"
+#include "spinon_dom_clone.inc"
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_selectors.inc"
