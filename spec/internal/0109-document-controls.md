@@ -40,3 +40,11 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 직접 자식이 li이고 각 행에 텍스트 또는 텍스트 문단 하나만 있는 ul은 목록과 행을 함께 노출한다. FFI의 목록에는 kind 값 ul과 items 배열이 있다. 행마다 id, label과 기존 표면의 물리 픽셀 좌표 x, y, width, height를 전달한다. 빈 목록은 읽기 대상을 만들지 않는다. 다른 요소가 섞여 있거나 행의 위치를 계산할 수 없으면 기존 문서 순회로 버튼과 입력기 등을 찾는다.
 
 Android는 한 열의 ListView로 전체 행 수와 0부터 시작하는 행 번호를 알린다. iOS는 UIKit의 목록 컨테이너 안에 정적 텍스트 항목을 배치한다. 두 구현은 표면과 목록 영역에 맞춰 행을 자른다. [저장·재정렬·복원](evidence/u08-lists-2026-12-28/README.md)에서 iOS 전체 조회의 그룹과 좌표별 텍스트를 구분했다. 이동 중 보조 기술의 초점 유지와 실제 발화는 남아 있다.
+
+## iOS의 접근성 활성화
+
+2026-12-28 · 0.1.0-draft · [UIKit 경계](../../packages/cli/native/ios.mm) · [같은 위치의 새 버튼과 링크](evidence/s11-accessibility-lifetime-2026-12-28/README.md)
+
+- 활성 앱의 창에 연결된 현재 버튼이나 링크에 accessibilityActivate를 요청하면 준비 여부와 입력 epoch, 컨트롤 결과 순번을 확인한다. 활성화할 수 있으면 잘린 영역의 중심을 사용하고 true를 반환한다. 이 반환은 요청 접수를 뜻하며 JS 실행이나 화면 표시 완료를 보장하지 않는다. 비활성 요소, 사라진 요소, 이전 결과의 객체는 false다.
+- 입력 없이 타이머로 컨트롤 목록이 바뀌어도 이전 접근성 객체는 폐기된다. 현재 요소를 다시 조회해야 한다. 렌더 큐에서 순번이 이미 달라졌다면 JS 클릭, 링크 열기나 플랫폼 동작을 시작하지 않고 현재 컨트롤을 다시 전달한다. 일반 터치는 기존 입력 epoch를 사용한다.
+- [예제](../../packages/cli/scripts/activation/App.jsx)는 직전 요소와 같은 크기의 새 요소를 만든다. 이 검사는 iOS 앱 안의 UIKit 경계에 한정한다. Android의 View 동작이나 브라우저의 DOM 이벤트, 실제 화면 읽기 프로그램의 포커스 이동은 별도다.

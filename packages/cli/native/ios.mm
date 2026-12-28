@@ -55,6 +55,9 @@
 #endif
   BOOL _ready;
   NSUInteger _epoch;
+  // 타이머로 화면이 바뀔 때는 입력 epoch가 같아도 이전 접근성 동작을 폐기한다.
+  std::atomic<uint64_t> _controlRevision;
+  BOOL _lastDrawSucceeded;
   NSUInteger _down;
   CGSize _size;
   CGFloat _scale;
@@ -337,6 +340,8 @@
 }
 
 - (void)finish:(NSUInteger)epoch success:(BOOL)ok more:(BOOL)more {
+  const uint64_t revision = ++_controlRevision;
+  _lastDrawSucceeded = ok;
   _app->status(ok);
 #ifndef SPINON_CLI_PREVIEW
   NSLog(@"SpinonDocument %@ %s", ok ? @"표시" : @"실패", _app->report);
@@ -347,18 +352,19 @@
   dispatch_async(dispatch_get_main_queue(), ^{
     if (self->_epoch != epoch) return;
     self->_ready = controls != nil;
-    [self syncControls:controls];
+    [self syncControls:controls revision:revision];
     if (!more || !self->_ready) [self stopCoast];
     else self->_coast.paused = NO;
   });
 }
 
-- (void)syncControls:(NSArray *)controls {
+- (void)syncControls:(NSArray *)controls revision:(uint64_t)revision {
   NSString *title = nil;
   UIAccessibilityElement *heading = nil;
   NSMutableArray *items = [NSMutableArray array];
   for (id old in self.accessibilityElements) {
     if ([old isKindOfClass:SpinonList.class]) [old removeFromSuperview];
+    if ([old isKindOfClass:SpinonAction.class]) [(SpinonAction *)old setPress:nil];
   }
   NSMutableSet *removed = [NSMutableSet setWithArray:_fields.allKeys];
   _backNode = 0;
@@ -444,8 +450,10 @@
         NSUInteger epoch = _epoch;
         item.press = ^BOOL{
           SpinonView *view = weakView;
-          if (!view || !view->_ready || epoch != view->_epoch) return NO;
-          [view press:CGPointMake(CGRectGetMidX(visible),CGRectGetMidY(visible))];
+          if (!view || !view.window || !view->_ready || epoch != view->_epoch ||
+              revision != view->_controlRevision.load() ||
+              UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return NO;
+          [view press:CGPointMake(CGRectGetMidX(visible),CGRectGetMidY(visible)) revision:revision];
           return YES;
         };
       }
@@ -694,7 +702,7 @@
 
 - (void)tap:(UITapGestureRecognizer *)gesture {
   if (!_ready || _down != _epoch || gesture.state != UIGestureRecognizerStateEnded) return;
-  [self press:[gesture locationInView:self]];
+  [self press:[gesture locationInView:self] revision:0];
 }
 
 #ifdef SPINON_EXTERNAL_LINKS
@@ -834,13 +842,18 @@
 }
 #endif
 
-- (void)press:(CGPoint)p {
+- (void)press:(CGPoint)p revision:(uint64_t)revision {
   [self stopCoast];
   [self endEditing:YES];
   CGFloat scale = _scale;
   _ready = NO;
   NSUInteger epoch = ++_epoch;
   dispatch_async(_render, ^{
+    // 대기 중 새 결과가 왔다면 방금 증가한 epoch로 최신 컨트롤만 다시 전달한다.
+    if (revision && revision != self->_controlRevision.load()) {
+      [self finish:epoch success:self->_lastDrawSucceeded more:NO];
+      return;
+    }
 #if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC) || defined(SPINON_FILE_PICKER)
     int action = self->_app->actionAt(p.x * scale, p.y * scale);
     if (action) {

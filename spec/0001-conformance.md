@@ -332,3 +332,5 @@ X10의 Vite 내장 모듈 이름은 [원본 위치 대조](../plan/x10-integrate
 S11 [문서 앱 회전과 백그라운드 복귀](../plan/s11-document-rotation.md)는 OS 입력과 실제 화면의 방향, JS 상태, 프로세스, 세대 및 노드 ID를 대조한다.
 
 S10·U09 [안전 영역과 반응형 카운터](../plan/s11-document-rotation.md#안전-영역과-반응형-카운터)는 휴대폰 회전 시 앱 좌표, DPR, 안전 영역과 실제 제출 상자를 비교하고 Chrome에서 599·600px 경계를 확인한다.
+
+S11·U08 [이전 접근성 동작](../plan/s11-accessibility-lifetime.md)은 타이머로 교체한 노드의 이전·현재 iOS 접근성 객체를 각각 호출해 반환값과 새 버튼·링크의 JS 누계를 확인한다.

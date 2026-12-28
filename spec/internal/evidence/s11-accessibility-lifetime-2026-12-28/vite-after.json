@@ -1,0 +1,58 @@
+{
+  "bundler": "vite",
+  "first": "button",
+  "revision": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "native": "4c0d8f852bb70c5f2757676c378fc286a21f64f395c736b3799a3d6b2b68d727",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 379477,
+      "sha256": "6d4eb7b0045c4ce8088c016e90d1b4a537d4cfa8ba5317afbaed1b8acc8855e1"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 647975,
+      "sha256": "4865ef1123583deaef9eeb7ba62bcc228c855a5678dbe07ca4d9406d5cf1cfd4"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 490,
+      "sha256": "04bb4c5b6ca6ff1d979454bb3200058f2c5c2b72c64b3bdaff9db137302a9766"
+    }
+  ],
+  "rows": [
+    {
+      "count": "누계 0 0",
+      "name": "이전 버튼",
+      "accepted": false
+    },
+    {
+      "count": "누계 0 0",
+      "name": "이전 링크",
+      "accepted": false
+    },
+    {
+      "count": "누계 0 0",
+      "name": "비활성",
+      "accepted": false
+    },
+    {
+      "count": "누계 0 0",
+      "name": "새 버튼",
+      "accepted": true
+    },
+    {
+      "count": "누계 1 0",
+      "name": "새 버튼",
+      "accepted": false
+    },
+    {
+      "count": "누계 1 0",
+      "name": "새 링크",
+      "accepted": true
+    },
+    {
+      "count": "누계 1 1"
+    }
+  ]
+}
