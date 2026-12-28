@@ -52,9 +52,7 @@ bool InstallPlatformRandom(v8::Isolate *iso, v8::Local<v8::Context> context) {
         if (code === 0) return array;
         if (code === undefined) throw new TypeError('고정 길이 버퍼의 뷰가 필요합니다');
         const name = code === 17 ? 'TypeMismatchError' : 'QuotaExceededError';
-        const error = new Exception(name,name);
-        define(error,'code',{value:code,configurable:true});
-        throw error;
+        throw new Exception(name,name);
       }
       randomUUID() { this.#brand; return uuid(); }
     }

@@ -9,12 +9,10 @@ const source=raw.slice('R"SPINONJS('.length,-')SPINONJS"'.length);
 const expected=JSON.parse(read('../../spec/internal/evidence/j08-user-timing-2026-12-28/chrome.json'));
 
 function session() {
-  const context=createContext({});
+  // 모바일과 같이 호스트가 제공하는 DOMException에서 이름에 대응하는 번호를 읽는다.
+  const context=createContext({DOMException});
   const run=code=>runInContext(code,context);
-  run(`class DOMException extends Error {
-    constructor(message,name) { super(message); this.name=name; }
-  }
-  let stamp=0;
+  run(`let stamp=0;
   const performance={now:()=>++stamp};`);
   run(source);
   return run;

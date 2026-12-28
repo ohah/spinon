@@ -279,9 +279,11 @@ if (
   namedDOMException.message !== "실패" ||
   !(defaultDOMException instanceof Error) ||
   defaultDOMException.toString() !== "Error" ||
-  defaultDOMException.code !== undefined ||
-  namedDOMException.code !== undefined ||
-  DOMException.NOT_FOUND_ERR !== undefined ||
+  defaultDOMException.code !== 0 ||
+  namedDOMException.code !== 8 ||
+  DOMException.NOT_FOUND_ERR !== 8 ||
+  Node.ELEMENT_NODE !== 1 ||
+  Node.prototype.TEXT_NODE !== 3 ||
   DOMException.name !== "DOMException" ||
   DOMException.prototype.constructor !== DOMException ||
   Object.prototype.toString.call(defaultDOMException) !== "[object DOMException]" ||

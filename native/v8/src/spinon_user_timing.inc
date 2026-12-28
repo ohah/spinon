@@ -4,15 +4,13 @@ R"SPINONJS((function(p) {
   const records = new WeakMap(), key = {};
   let timeline = [];
   function invalid() { throw new TypeError('구간의 이름, 시각과 수신 객체를 확인하세요'); }
-  function problem(name, code) {
-    const error = new Exception('세션의 사용자 구간 기록을 확인하세요', name);
-    Object.defineProperty(error, 'code', {value:code,configurable:true});
-    throw error;
+  function problem(name) {
+    throw new Exception('세션의 사용자 구간 기록을 확인하세요', name);
   }
   function text(value) {
     if (typeof value === 'symbol') invalid();
     const name = String(value);
-    if (name.length > 1024) problem('QuotaExceededError',22);
+    if (name.length > 1024) problem('QuotaExceededError');
     return name;
   }
   // 개발 도구가 재사용하는 배열과 일반 객체를 호출 시점에 복사한다.
@@ -24,25 +22,25 @@ R"SPINONJS((function(p) {
     const copies = new Map();
     function count(value) {
       units += value.length;
-      if (units > 4096) problem('QuotaExceededError',22);
+      if (units > 4096) problem('QuotaExceededError');
       return value;
     }
     function copy(item,depth) {
       if (item == null || typeof item === 'boolean' || typeof item === 'number') return item;
       if (typeof item === 'string') return count(item);
-      if (typeof item !== 'object') problem('DataCloneError',25);
+      if (typeof item !== 'object') problem('DataCloneError');
       if (copies.has(item)) return copies.get(item);
-      if (depth > 32) problem('QuotaExceededError',22);
+      if (depth > 32) problem('QuotaExceededError');
       const array = isArray(item);
       const proto = getPrototypeOf(item);
-      if (!array && proto !== null && proto !== Object.prototype) problem('DataCloneError',25);
+      if (!array && proto !== null && proto !== Object.prototype) problem('DataCloneError');
       const size = array ? item.length : 0;
-      if (!Number.isInteger(size) || size < 0 || size > 128) problem('QuotaExceededError',22);
+      if (!Number.isInteger(size) || size < 0 || size > 128) problem('QuotaExceededError');
       const result = array ? new Array(size) : {};
       copies.set(item,result);
       const names = keys(item);
       fields += names.length;
-      if (fields > 128) problem('QuotaExceededError',22);
+      if (fields > 128) problem('QuotaExceededError');
       for (const name of names) {
         // __proto__도 일반 데이터 키로 복사한다.
         const part = copy(item[count(name)],depth+1);
@@ -67,7 +65,7 @@ R"SPINONJS((function(p) {
     return records.get(target) || invalid();
   }
   function append(entry) {
-    if (timeline.length >= 1024) problem('QuotaExceededError',22);
+    if (timeline.length >= 1024) problem('QuotaExceededError');
     const start = data(entry).startTime;
     let i = timeline.length;
     while (i && data(timeline[i-1]).startTime > start) i--;
@@ -82,7 +80,7 @@ R"SPINONJS((function(p) {
       const record = data(timeline[i]);
       if (record.entryType === 'mark' && record.name === name) return record.startTime;
     }
-    problem('SyntaxError',12);
+    problem('SyntaxError');
   }
 
   class PerformanceEntry {

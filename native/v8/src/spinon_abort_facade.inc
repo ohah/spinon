@@ -10,11 +10,9 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes) {
   const listOf = target => listeners.get(target) || nodes?.list(target) || fail();
   const text = value => typeof value === 'symbol' ? fail() : String(value);
   const object = x => x !== null && (typeof x === 'object' || typeof x === 'function');
-  function exception(name, code) {
-    const e = new Exception(name === 'AbortError' ? 'signal is aborted without reason' :
+  function exception(name) {
+    return new Exception(name === 'AbortError' ? 'signal is aborted without reason' :
       'signal timed out', name);
-    Object.defineProperty(e, 'code', {value:code, configurable:true});
-    return e;
   }
 
   // 경로와 단계는 전송하는 동안만 보관한다. 취소 상태는 다음 전송에도 남는다.
@@ -187,7 +185,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes) {
   function abort(s, reason) {
     const state = signalOf(s);
     if (state.aborted) return;
-    if (reason === undefined) reason = exception('AbortError',20);
+    if (reason === undefined) reason = exception('AbortError');
     mark(s,reason);
     // 첫 리스너가 다시 취소하더라도 모든 파생 신호에 최초 사유가 보인다.
     const queue = [s];
@@ -205,7 +203,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes) {
     const part = Math.min(ms, 2147483647);
     schedule(() => {
       if (ms > part) timeout(s, ms - part);
-      else abort(s,exception('TimeoutError',23));
+      else abort(s,exception('TimeoutError'));
     }, part);
   }
   class AbortSignal extends EventTarget {
@@ -217,7 +215,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes) {
     }
     static abort(reason = undefined) {
       const s = new AbortSignal(token);
-      mark(s, reason === undefined ? exception('AbortError',20) : reason);
+      mark(s, reason === undefined ? exception('AbortError') : reason);
       return s;
     }
     static timeout(milliseconds) {

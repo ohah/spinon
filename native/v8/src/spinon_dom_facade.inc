@@ -46,6 +46,15 @@ R"SPINONJS(
   }
 
   Object.defineProperties(DOMException.prototype, {
+    code: {
+      get() {
+        const values = exceptionValues.get(this);
+        if (values === undefined) throw new TypeError("DOMException receiver가 아닙니다");
+        return exceptionCodes.get(values.name) ?? 0;
+      },
+      enumerable: true,
+      configurable: true,
+    },
     name: {
       get() {
         const values = exceptionValues.get(this);
@@ -288,6 +297,25 @@ R"SPINONJS(
 
     get ownerDocument() {
       return nodeId(this) === 0 ? null : document;
+    }
+
+    getRootNode(options = undefined) {
+      const id = nodeId(this);
+      if (options != null) {
+        if (typeof options !== "object" && typeof options !== "function") {
+          throw new TypeError("getRootNode 옵션에 객체가 필요합니다");
+        }
+        // ShadowRoot는 없지만 사전 변환은 현재 부모 경로를 읽기 전에 수행한다.
+        void options.composed;
+      }
+      const path = treePath(id);
+      return wrap(path[path.length - 1]);
+    }
+
+    compareDocumentPosition(other) {
+      const id = nodeId(this);
+      requireArguments(arguments.length, 1, "compareDocumentPosition");
+      return comparePosition(id, nodeId(other));
     }
 
     hasChildNodes() {
@@ -537,6 +565,7 @@ R"SPINONJS(
   }
 
 )SPINONJS"
+#include "spinon_dom_order.inc"
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_selectors.inc"

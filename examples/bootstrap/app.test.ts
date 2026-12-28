@@ -457,6 +457,37 @@ test("ID 검색은 반환할 요소만 등록하고 잘못된 인덱스는 호�
   expect([...wrappers.keys()]).toEqual([3, 4]);
 });
 
+test("깊은 경로의 순서와 루트 조회는 중간 wrapper나 새 ID를 요구하지 않는다", () => {
+  const depth = 16384;
+  const wrappers = new Map<number, object>();
+  const host = {
+    __internal: {
+      getNodeWrapper: (id: number) => wrappers.get(id),
+      registerNodeWrapper(id: number, node: object) {
+        wrappers.set(id, node);
+        return true;
+      },
+      unregisterNodeWrapper: (id: number) => wrappers.delete(id),
+      readDocument(kind: number, id: number, index: number, name: string) {
+        if (kind === 1) return { value: 1, text: "DIV" };
+        if (kind === 2 && id > 0) return { exists: true, value: id - 1 };
+        if (kind === 3) return { value: id < depth ? 1 : 0 };
+        if (kind === 4 && index === 0 && id < depth) return { exists: true, value: id + 1 };
+        if (kind === 7 && name === "id") return { exists: id === depth, text: id === depth ? "끝" : "" };
+        throw Error("예상하지 않은 호스트 호출");
+      },
+    },
+  };
+  const context = { spinon: host } as { spinon: typeof host; document: Document };
+  runInNewContext(readFacade(), context);
+  const doc = context.document;
+  const end = doc.getElementById("끝")!;
+  expect(end.getRootNode()).toBe(doc);
+  expect(end.compareDocumentPosition(doc)).toBe(10);
+  expect(doc.compareDocumentPosition(end)).toBe(20);
+  expect([...wrappers.keys()]).toEqual([depth]);
+});
+
 test("classList가 검증·커밋 실패 후 부분 변경을 남기지 않고 호스트 값을 다시 읽는다", () => {
   let value = " 먼저  뒤 ";
   let attempts = 0;
