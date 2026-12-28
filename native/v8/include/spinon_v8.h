@@ -104,6 +104,10 @@ typedef int32_t (*SpinonNetworkStart)(void *, uint32_t, const uint8_t *, size_t,
 typedef void (*SpinonNetworkCancel)(void *, uint32_t);
 int32_t spinon_v8_runtime_network_host(SpinonV8Runtime *, void *, SpinonNetworkStart, SpinonNetworkCancel);
 int32_t spinon_v8_runtime_network_reply(SpinonV8Runtime *, uint32_t, const uint8_t *, size_t, const uint8_t *, size_t);
+/* 설정 요청은 소유 스레드에서 복사한다. user와 submit은 런타임 해제까지 유효하다. */
+typedef int32_t (*SpinonSettingsSubmit)(void *, uint32_t, const uint8_t *, size_t);
+int32_t spinon_v8_runtime_settings_host(SpinonV8Runtime *, void *, SpinonSettingsSubmit);
+int32_t spinon_v8_runtime_settings_reply(SpinonV8Runtime *, uint32_t, const uint8_t *, size_t);
 int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runtime);
 typedef struct SpinonDecoderHost {
   void *(*open)(const uint8_t *, size_t, uint32_t, SpinonStringWrite, void *);

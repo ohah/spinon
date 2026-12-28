@@ -70,9 +70,17 @@ struct AppHost {
   const char *script() const { return kRenderer; }
 #endif
 
-  SpinonRuntimeGpuHost *createSession(const char *html, size_t length) {
+  SpinonRuntimeGpuHost *createSession(const char *html, size_t length, const char *directory) {
     auto *data = reinterpret_cast<const uint8_t *>(html);
+#ifdef SPINON_SETTINGS_HOST
 #ifdef SPINON_NETWORK_HOST
+    const char *origin = kNetworkOrigin;
+#else
+    const char *origin = nullptr;
+#endif
+    return spinon_runtime_gpu_host_new_settings_app(data, length, directory, kStorageId, origin,
+        report, sizeof(report));
+#elif defined(SPINON_NETWORK_HOST)
     return spinon_runtime_gpu_host_new_network_app(data, length,
         reinterpret_cast<const uint8_t *>(kNetworkOrigin), sizeof(kNetworkOrigin) - 1,
         report, sizeof(report));
@@ -81,15 +89,15 @@ struct AppHost {
 #endif
   }
 
-  explicit AppHost(const char *dir) {
+  explicit AppHost(const char *dir, const char *settings = nullptr) {
 #ifdef SPINON_CLI_PREVIEW
     std::string shell = kShell;
     source = kRenderer;
     if (!dir || !spinon_preview::ReadDocument(dir, shell, source)) return;
     source.insert(0, spinon_preview::kStart);
-    host = createSession(shell.data(), shell.size());
+    host = createSession(shell.data(), shell.size(), settings ? settings : dir);
 #else
-    host = createSession(kShell, sizeof(kShell) - 1);
+    host = createSession(kShell, sizeof(kShell) - 1, settings ? settings : dir);
 #endif
   }
 

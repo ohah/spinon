@@ -1,3 +1,23 @@
+#[cfg(feature = "settings-host")]
+#[unsafe(no_mangle)]
+extern "C" fn spinon_v8_runtime_settings_host(
+    _: *mut c_void,
+    _: *mut c_void,
+    _: unsafe extern "C" fn(*mut c_void, u32, *const u8, usize) -> i32,
+) -> i32 {
+    -1
+}
+#[cfg(feature = "settings-host")]
+#[unsafe(no_mangle)]
+extern "C" fn spinon_v8_runtime_settings_reply(
+    _: *mut c_void,
+    _: u32,
+    _: *const u8,
+    _: usize,
+) -> i32 {
+    -1
+}
+
 use super::{
     CallbackState, Command, ERR_CANCELLED, ERR_CLOSED, ERR_QUEUE_FULL, EnqueueError,
     MemoryPressureLevel, OK, OperationReport, QUEUE_CAPACITY, RuntimeSession,

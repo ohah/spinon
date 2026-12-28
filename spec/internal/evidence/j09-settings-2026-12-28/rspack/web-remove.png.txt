@@ -1,0 +1,7 @@
+- main
+  - paragraph
+    - StaticText "출석 설정"
+  - paragraph
+    - StaticText "키 삭제"
+  - button "적용" [ref=e1]
+  - button "새로 열기" [ref=e2]

@@ -35,6 +35,8 @@ pub use button::{RuntimeButtonAdmissionError, RuntimeButtonDispatchError, Runtim
 mod priority_probe;
 mod report;
 mod scheduler;
+#[cfg(feature = "settings-host")]
+mod settings;
 mod shutdown;
 mod trace;
 mod ua_cascade;

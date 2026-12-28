@@ -354,6 +354,12 @@ int32_t spinon_runtime_gpu_host_eval_embedded(SpinonRuntimeGpuHost *host,
     const uint8_t *target, size_t target_length, const uint8_t *payload,
     size_t payload_length, uint64_t timeout_ms, char *output, size_t capacity);
 #endif
+#ifdef SPINON_SETTINGS_HOST
+/* 앱 디렉터리와 설정 ID는 NUL 종료 UTF-8이다. origin이 NULL이면 전송을 열지 않는다. */
+SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_settings_app(
+    const uint8_t *source, size_t source_length, const char *directory, const char *id,
+    const char *origin, char *output, size_t output_capacity);
+#endif
 #ifdef SPINON_NETWORK_HOST
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_network_app(
     const uint8_t *source, size_t source_length, const uint8_t *origin,

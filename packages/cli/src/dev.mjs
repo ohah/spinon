@@ -179,11 +179,16 @@ export async function dev(directory, device, options, emit) {
         changed = Date.now();
       }
     });
-    const build = options.framework
+    const compileApp = options.framework
       ? () => compileFramework(directory,device.platform,'development',options.framework,options.bundler)
       : devCompiler(compile,directory,device.platform,options.bundler,options.renderer);
+    const build = async () => {
+      const bundle=await compileApp();
+      if (!mobile && options.storageId) (await import('./settings.mjs')).addSettings(bundle,options.storageId);
+      return bundle;
+    };
     const initial = await build();
-    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick,options.networkOrigin) : null;
+    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick,options.networkOrigin,undefined,options.storageId) : null;
     if (ctrl.signal.aborted) return;
     session = publish(device,pkg?.id || 'web',emit,directory,options.pick);
     session.build(initial.report,initial.locations,initial.css);

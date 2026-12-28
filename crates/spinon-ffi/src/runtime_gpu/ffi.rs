@@ -19,6 +19,8 @@ mod frames;
 mod inspect;
 #[cfg(feature = "cli-document-preview")]
 mod preview;
+#[cfg(feature = "settings-host")]
+mod settings;
 mod surface;
 
 const ERR_ARGUMENT: i32 = -1;

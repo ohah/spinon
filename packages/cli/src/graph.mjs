@@ -130,13 +130,13 @@ export async function buildGraph(directory,out,platform,bundler,applicationId,ru
   let native;
   if (packaged) {
     const {nativeBuild} = await import('./native.mjs');
-    native = nativeBuild(platform,packaged.payload,out,false,shell,false,embedded.origin,packaged.target);
+    native = nativeBuild(platform,packaged.payload,out,false,shell,false,embedded.origin,packaged.target,embedded.storageId);
   }
   return {...report,...(native && {native,renderer:'document',embedded:true}),analysis:'analysis.json',graphSchemaVersion,snapshotId,target,applicationId,runtimeId,entry:'main',
     chunks:chunks.length,objects:graph.files.size};
 }
 
-export async function buildWebChunks(directory,out,bundler) {
+export async function buildWebChunks(directory,out,bundler,storageId) {
   const {files,shell,...report}=await compile(directory,'web','production',bundler,true,'document');
   const keys=Object.keys(files).sort();
   const names=new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)));
@@ -145,6 +145,7 @@ export async function buildWebChunks(directory,out,bundler) {
     'BUILD','웹 ESM 파일과 소스맵 쌍이 필요합니다.');
   for (const name of names) dependencies(name,files[name],names);
   files['index.html']=shell.replace('</body></html>','<script type="module" src="./app.js"></script></body></html>');
+  if (storageId) files['index.html']=(await import('./settings.mjs')).settingsPage(files['index.html'],storageId);
   const metadata={...report,renderer:'document',schemaVersion:1,mode:'production',chunks:names.size,
     files:[...keys,'index.html'].map(name=>({name,bytes:Buffer.byteLength(files[name]),sha256:digest(files[name])}))};
   try {

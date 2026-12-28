@@ -114,8 +114,9 @@ export default function App() {
   }
   if (command === 'build' || analyze || graph) demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
-  const {directory:dir,renderer,framework,origin} = projectInfo(o.project);
+  const {directory:dir,renderer,framework,origin,storageId} = projectInfo(o.project);
   if (origin) o.networkOrigin = origin;
+  if (storageId) o.storageId = storageId;
   if (o.chunks) demand(!framework && platform==='web' && (o.renderer ?? renderer)==='document',
     'USAGE','build --chunks에는 웹 React 문서 앱이 필요합니다.');
   if (framework) {
@@ -138,11 +139,11 @@ export default function App() {
   demand(!existsSync(out) && !lstatSync(out,{throwIfNoEntry:false}),'PROJECT','기존 경로를 덮어쓰지 않습니다.');
   if (o.chunks) {
     const {buildWebChunks} = await import('./graph.mjs');
-    return emit(await buildWebChunks(dir,out,o.bundler));
+    return emit(await buildWebChunks(dir,out,o.bundler,storageId));
   }
   if (graph) {
     const {buildGraph} = await import('./graph.mjs');
-    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id'],o.embed ? {origin} : undefined));
+    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id'],o.embed ? {origin,storageId} : undefined));
   }
   const {compile,writeBundle} = await import('./bundle.mjs');
   const start = performance.now();
@@ -150,6 +151,7 @@ export default function App() {
   const bundle = framework
     ? await (await import('./frameworks.mjs')).compileFramework(dir,platform,mode,framework,o.bundler)
     : await compile(dir,platform,mode,o.bundler,false,o.renderer ?? renderer);
+  if (platform==='web' && storageId) (await import('./settings.mjs')).addSettings(bundle,storageId);
   const built = performance.now();
   try { writeBundle(out,bundle); }
   catch { throw new Diagnostic('PROJECT','빌드 파일을 쓸 수 없습니다. 새 경로와 권한을 확인하세요.'); }
@@ -167,7 +169,7 @@ export default function App() {
   let native;
   if (platform !== 'web') {
     const {nativeBuild} = await import('./native.mjs');
-    native = nativeBuild(platform,bundle.code,out,false,bundle.shell,false,origin);
+    native = nativeBuild(platform,bundle.code,out,false,bundle.shell,false,origin,undefined,storageId);
   }
   const {files,buildMs,bundler,execution,diagnostics:issues} = bundle.report;
   emit({platform,files,buildMs,native,bundler,execution,diagnostics:issues,...(framework ? {framework} : {})});

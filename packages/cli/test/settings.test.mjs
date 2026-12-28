@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync,rmSync,writeFileSync,readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { projectInfo } from '../src/common.mjs';
+import { addSettings,settingsPage } from '../src/settings.mjs';
+import { compile } from '../src/bundle.mjs';
+import { buildWebChunks } from '../src/graph.mjs';
+import { digest } from '../src/graph-files.mjs';
+
+function sample(t) {
+  const dir=mkdtempSync(join(tmpdir(),'spinon-settings-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const config=opts=>{
+    writeFileSync(join(dir,'spinon.json'),JSON.stringify({schemaVersion:1,entry:'App.jsx',...opts}));
+    return projectInfo(dir);
+  };
+  writeFileSync(join(dir,'App.jsx'),'export default function App(){return <button>OK</button>}');
+  return {dir,config};
+}
+
+test('설정은 문서 앱에 명시한 고정 ID 하나로만 요청한다',t=>{
+  const {dir,config}=sample(t);
+  const renderer='document';
+  assert.equal(config({renderer}).storageId,undefined);
+  assert.throws(()=>config({storageId:'a'}),{code:'PROJECT'});
+  for (const id of [true,null,1,'../key','User','2','a/b','a?b','x'.repeat(65),'한글','x\n','a</script>']) {
+    assert.throws(()=>config({renderer,storageId:id}),{code:'PROJECT'});
+    assert.throws(()=>settingsPage('</head><body>',id),{code:'BUILD'});
+  }
+  for (const framework of ['vue','svelte']) {
+    const entry='App.'+framework;
+    writeFileSync(join(dir,entry),'');
+    const result=config({renderer,framework,entry,storageId:'user-1_demo',networkOrigin:'https://example.org'});
+    assert.equal(result.storageId,'user-1_demo');
+    assert.equal(result.origin,'https://example.org');
+  }
+});
+
+for (const bundler of ['vite','rspack']) {
+  test(bundler+' 웹의 HTML에만 저장소를 설치하고 단일 번들과 모듈 보고서에 실제 해시를 적는다',async t=>{
+    const {dir}=sample(t);
+    const bundle=await compile(dir,'web','production',bundler,false,'document');
+    assert.ok(!bundle.html.includes('spinonStorage'));
+    const code=bundle.code;
+    addSettings(bundle,'prefs');
+    assert.equal(bundle.code,code);
+    assert.equal(bundle.report.files.find(f=>f.name==='index.html').sha256,digest(bundle.html));
+    const out=join(dir,'out');
+    const graph=await buildWebChunks(dir,out,bundler,'prefs');
+    const page=readFileSync(join(out,'index.html'),'utf8');
+    assert.ok(page.includes('spinonStorage') && page.includes('type="module"'));
+    assert.equal(graph.files.find(f=>f.name==='index.html').sha256,digest(page));
+  });
+}

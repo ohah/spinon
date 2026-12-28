@@ -1,0 +1,68 @@
+{
+  "bundler": "rspack",
+  "platform": "web",
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 248,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "출석 설정처음적용새로 열기",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "출석 설정",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 60
+      },
+      "label": "처음",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 92
+      },
+      "label": "적용",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 156
+      },
+      "label": "새로 열기",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ]
+}

@@ -13,6 +13,27 @@ pub(super) struct SchedulerState {
     pub(super) frames: Option<FrameSource>,
     #[cfg(feature = "network-host")]
     pub(super) network: super::network::Queue,
+    #[cfg(feature = "settings-host")]
+    pub(super) settings: std::collections::VecDeque<super::settings::Reply>,
+}
+
+#[cfg(any(feature = "network-host", feature = "settings-host"))]
+impl SchedulerState {
+    fn can_deliver(&self, ready: Instant, deadline: Option<Instant>) -> bool {
+        !self.stopped
+            && !self.timers_paused
+            && deadline.is_none_or(|due| ready <= due)
+            && self
+                .frames
+                .as_ref()
+                .and_then(|source| source.pending)
+                .is_none_or(|frame| ready <= frame.received)
+            && self.queue.front(TaskPriority::UserBlocking).is_none()
+            && self
+                .queue
+                .front(TaskPriority::UserVisible)
+                .is_none_or(|command| ready <= command.enqueued_at)
+    }
 }
 
 pub(super) enum ReadyTask {
@@ -21,6 +42,8 @@ pub(super) enum ReadyTask {
     Frame(FramePulse),
     #[cfg(feature = "network-host")]
     Network(super::network::Reply),
+    #[cfg(feature = "settings-host")]
+    Settings(super::settings::Reply),
 }
 
 pub(super) struct QueuedCommand {
@@ -36,6 +59,8 @@ pub(super) struct TaskScheduler {
     available: Condvar,
     #[cfg(feature = "network-host")]
     pub(super) origin: Option<url::Url>,
+    #[cfg(feature = "settings-host")]
+    pub(super) settings: Option<super::settings::Store>,
 }
 
 pub(super) enum EnqueueError {
@@ -53,10 +78,14 @@ impl TaskScheduler {
                 frames: None,
                 #[cfg(feature = "network-host")]
                 network: Default::default(),
+                #[cfg(feature = "settings-host")]
+                settings: Default::default(),
             }),
             available: Condvar::new(),
             #[cfg(feature = "network-host")]
             origin: None,
+            #[cfg(feature = "settings-host")]
+            settings: None,
         }
     }
 
@@ -149,6 +178,23 @@ impl TaskScheduler {
         true
     }
 
+    #[cfg(feature = "settings-host")]
+    fn settings_first(&self, state: &SchedulerState, ready: Instant) -> bool {
+        #[cfg(feature = "network-host")]
+        {
+            state
+                .network
+                .replies
+                .front()
+                .is_none_or(|other| ready <= other.ready)
+        }
+        #[cfg(not(feature = "network-host"))]
+        {
+            let _ = (state, ready);
+            true
+        }
+    }
+
     pub(super) fn receive(&self, deadline: Option<Instant>) -> Option<ReadyTask> {
         let mut state = lock(&self.state);
         loop {
@@ -158,21 +204,17 @@ impl TaskScheduler {
             // 재개 통지를 받으면 호출 때 받은 원래 기한과 다시 비교한다.
             let deadline = deadline.filter(|_| !state.timers_paused);
             let now = Instant::now();
+            #[cfg(feature = "settings-host")]
+            if let Some(reply) = state.settings.front()
+                && self.settings_first(&state, reply.ready)
+                && state.can_deliver(reply.ready, deadline)
+                && let Some(reply) = state.settings.pop_front()
+            {
+                return Some(ReadyTask::Settings(reply));
+            }
             #[cfg(feature = "network-host")]
-            if !state.stopped
-                && !state.timers_paused
-                && let Some(reply) = state.network.replies.front()
-                && deadline.is_none_or(|due| reply.ready <= due)
-                && state
-                    .frames
-                    .as_ref()
-                    .and_then(|source| source.pending)
-                    .is_none_or(|frame| reply.ready <= frame.received)
-                && state.queue.front(TaskPriority::UserBlocking).is_none()
-                && state
-                    .queue
-                    .front(TaskPriority::UserVisible)
-                    .is_none_or(|command| reply.ready <= command.enqueued_at)
+            if let Some(reply) = state.network.replies.front()
+                && state.can_deliver(reply.ready, deadline)
                 && let Some(reply) = state.network.take()
             {
                 return Some(ReadyTask::Network(reply));
@@ -230,6 +272,8 @@ impl TaskScheduler {
         state.frames = None;
         #[cfg(feature = "network-host")]
         state.network.stop();
+        #[cfg(feature = "settings-host")]
+        state.settings.clear();
         self.available.notify_all();
     }
 

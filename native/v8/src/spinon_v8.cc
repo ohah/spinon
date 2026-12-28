@@ -71,6 +71,9 @@ struct SpinonV8Runtime {
   SpinonDecoderHost decoder_host{};
   SpinonUrlCallback url = nullptr;
   bool fetch_objects_enabled = false;
+  void *settings_user = nullptr;
+  SpinonSettingsSubmit settings_submit = nullptr;
+  v8::Global<v8::Function> settings_reply;
   void *network_user = nullptr;
   SpinonNetworkStart network_start = nullptr;
   SpinonNetworkCancel network_cancel = nullptr;
@@ -880,6 +883,7 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 #include "spinon_frames.inc"
 #include "spinon_url.inc"
 #include "spinon_network.inc"
+#include "spinon_settings.inc"
 #include "spinon_fetch.inc"
 #include "spinon_modules.inc"
 
@@ -1170,6 +1174,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     v8::Isolate::Scope isolate_scope(runtime->isolate);
     runtime->diagnostics.pending.clear();
     runtime->frame_callbacks.clear();
+    runtime->settings_reply.Reset();
     runtime->network_reply.Reset();
     runtime->timers.clear();
     runtime->decoders.clear();

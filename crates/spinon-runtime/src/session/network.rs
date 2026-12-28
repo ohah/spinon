@@ -2,6 +2,11 @@
 mod tests;
 mod transport;
 
+#[cfg(feature = "settings-host")]
+pub(super) fn parse_origin(value: &str) -> Option<Url> {
+    transport::origin(value)
+}
+
 use super::scheduler::TaskScheduler;
 use super::{
     InitialDocument, ParsedRootHtml, RootHtmlEnvironmentMetadata, RuntimeCssProfile,

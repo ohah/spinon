@@ -172,6 +172,15 @@ pub(super) fn actor_loop(
             return;
         }
     };
+    #[cfg(feature = "settings-host")]
+    let _settings = match super::settings::Host::install(&scheduler, runtime) {
+        Ok(host) => host,
+        Err(message) => {
+            unsafe { spinon_v8_runtime_free(runtime) };
+            let _ = ready.send(Err(message.to_owned()));
+            return;
+        }
+    };
     if unsafe { crate::v8::spinon_v8_runtime_enable_fetch_objects(runtime) } != 0 {
         unsafe { spinon_v8_runtime_free(runtime) };
         let _ = ready.send(Err("V8 요청과 응답 객체를 설치하지 못했습니다".to_owned()));
@@ -201,6 +210,8 @@ pub(super) fn actor_loop(
     let mut frames = TaskFailures::default();
     #[cfg(feature = "network-host")]
     let mut network_failures = TaskFailures::default();
+    #[cfg(feature = "settings-host")]
+    let mut settings_failures = TaskFailures::default();
     loop {
         // 평가, 이벤트, 타이머, 프레임과 그 마이크로태스크를 모두 마친 시점에만 조회한다.
         if accepts_frames {
@@ -227,6 +238,8 @@ pub(super) fn actor_loop(
                     ),
                     #[cfg(feature = "network-host")]
                     ReadyTask::Network(reply) => (reply.deliver(runtime), &mut network_failures),
+                    #[cfg(feature = "settings-host")]
+                    ReadyTask::Settings(reply) => (reply.deliver(runtime), &mut settings_failures),
                     ReadyTask::Timer => (
                         unsafe { spinon_v8_runtime_run_timer(runtime) },
                         &mut failures,
@@ -337,6 +350,8 @@ pub(super) fn actor_loop(
                 frames.append_to("frame", &mut report);
                 #[cfg(feature = "network-host")]
                 network_failures.append_to("network", &mut report);
+                #[cfg(feature = "settings-host")]
+                settings_failures.append_to("settings", &mut report);
                 append_task_diagnostics(runtime, &mut report);
                 append_snapshot_submission_report(&mut report, snapshot_submission);
                 send_reply(reply, OperationResponse { status, report }, trace_cookie);
@@ -493,6 +508,8 @@ pub(super) fn actor_loop(
                 frames.append_to("frame", &mut report);
                 #[cfg(feature = "network-host")]
                 network_failures.append_to("network", &mut report);
+                #[cfg(feature = "settings-host")]
+                settings_failures.append_to("settings", &mut report);
                 append_task_diagnostics(runtime, &mut report);
                 append_snapshot_submission_report(&mut report, snapshot_submission);
                 let report_finalize_us = report_finalize_started_at.elapsed().as_micros();

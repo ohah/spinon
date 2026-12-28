@@ -8,6 +8,10 @@
 
 [analyze 명령](analysis.md)은 앱을 설치하지 않고 개발용 JS·소스맵의 파일별 크기와 시간, [문서 앱에 포함된 CSS와 PNG](analysis.md#문서-앱에-포함된-자원)의 크기를 기록한다.
 
+## 문서 앱의 일반 설정
+
+`spinon.json`의 `renderer`가 `document`이면 `"storageId": "notes_1"`로 [비동기 앱 설정](settings.md)을 활성화할 수 있다. 네트워크 설정과 독립적이다.
+
 ## 모바일 문서 앱의 네트워크
 
 `spinon.json`의 `renderer`가 `document`라면 `networkOrigin`으로 HTTPS 출처 한 개를 지정할 수 있다. 예를 들어 `"networkOrigin": "https://api.example.org"`를 설정한 뒤 build 또는 dev를 다시 실행한다. 설정을 생략하면 모바일 앱에 fetch를 설치하지 않는다. 잘못된 형식은 프로젝트 오류 3으로 거절한다. [허용되는 주소와 전송 한도](network.md)를 참고한다.

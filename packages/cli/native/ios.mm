@@ -495,7 +495,14 @@
   dispatch_async(_render, ^{
     if (!self->_app) {
       NSString *dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+#ifdef SPINON_SETTINGS_HOST
+      NSURL *storage = [NSFileManager.defaultManager URLForDirectory:NSApplicationSupportDirectory
+          inDomain:NSUserDomainMask appropriateForURL:nil create:YES error:nil];
+      if (!storage) return;
+      self->_app = std::make_unique<AppHost>(dir.fileSystemRepresentation, storage.fileSystemRepresentation);
+#else
       self->_app = std::make_unique<AppHost>(dir.fileSystemRepresentation);
+#endif
       self->_observing = self->_app->watch([weak, pending](uint64_t generation) {
         if (generation) {
           dispatch_async(dispatch_get_main_queue(), ^{ [weak requestFrame:generation]; });

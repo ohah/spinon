@@ -1,0 +1,7 @@
+- main
+  - paragraph
+    - StaticText "출석 설정"
+  - paragraph
+    - StaticText "저장 성공"
+  - button "적용" [ref=e1]
+  - button "새로 열기" [ref=e2]

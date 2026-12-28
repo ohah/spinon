@@ -10,6 +10,7 @@ required-features = ["s05-button-input-fixture-test"]
 
 [features]
 network-host = ["dep:reqwest", "dep:tokio"]
+settings-host = []
 cli-document-style = []
 cli-document-inspect = ["spinon-style/cli-document-inspect"]
 s05-button-input-fixture-test = []
