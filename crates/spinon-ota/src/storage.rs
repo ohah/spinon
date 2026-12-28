@@ -1,4 +1,6 @@
 mod maintenance;
+#[cfg(feature = "local-publisher")]
+pub(crate) use maintenance::Live;
 pub use maintenance::ReclaimStats;
 
 use crate::release::{Signed, digest};
@@ -47,7 +49,7 @@ pub(crate) fn bytes(path: &Path, limit: usize) -> Result<Vec<u8>> {
     Ok(data)
 }
 
-fn directory(path: &Path) -> Result<()> {
+pub(crate) fn directory(path: &Path) -> Result<()> {
     if !fs::symlink_metadata(path)?.is_dir() {
         return Err(Error::Format);
     }
@@ -95,14 +97,27 @@ impl Store {
     }
 
     pub(crate) fn open_root(root: PathBuf) -> Result<Self> {
-        fs::create_dir_all(&root)?;
+        Self::open_store(root, true)
+    }
+
+    #[cfg(feature = "local-publisher")]
+    pub(crate) fn existing(root: PathBuf) -> Result<Self> {
+        Self::open_store(root, false)
+    }
+
+    fn open_store(root: PathBuf, create: bool) -> Result<Self> {
+        if create {
+            fs::create_dir_all(&root)?;
+        }
         directory(&root)?;
         let lock = root.join("update.lock");
-        if lock.try_exists()? && !fs::symlink_metadata(&lock)?.is_file() {
-            return Err(Error::Format);
+        match fs::symlink_metadata(&lock) {
+            Ok(meta) if !meta.is_file() => return Err(Error::Format),
+            Err(e) if !create || e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
+            _ => {}
         }
         let lock = File::options()
-            .create(true)
+            .create(create)
             .truncate(false)
             .read(true)
             .write(true)
@@ -110,7 +125,9 @@ impl Store {
         lock.try_lock().map_err(|_| Error::Busy)?;
         for name in ["objects", "graphs"] {
             let path = root.join(name);
-            fs::create_dir_all(&path)?;
+            if create {
+                fs::create_dir_all(&path)?;
+            }
             directory(&path)?;
         }
         Ok(Self {
@@ -197,12 +214,20 @@ impl Store {
 
     pub fn snapshot(&self, config: &Config, signed: &Signed) -> Result<Snapshot> {
         let release = signed.verify(config)?;
-        let body = bytes(
-            &self.root.join("graphs").join(&release.graph_sha256),
-            MAX_MANIFEST,
-        )?;
-        let graph = verify(&self.root, &config.host, &body, Some(&release.graph_sha256))?;
-        if graph.id() != release.snapshot_id || graph.entry(&config.feature).is_none() {
+        self.stored_graph(config, &release.graph_sha256, &release.snapshot_id)
+    }
+
+    pub(crate) fn stored_graph(&self, config: &Config, hash: &str, id: &str) -> Result<Snapshot> {
+        if hash.len() != 64
+            || !hash
+                .bytes()
+                .all(|v| v.is_ascii_hexdigit() && !v.is_ascii_uppercase())
+        {
+            return Err(Error::Format);
+        }
+        let body = bytes(&self.root.join("graphs").join(hash), MAX_MANIFEST)?;
+        let graph = verify(&self.root, &config.host, &body, Some(hash))?;
+        if graph.id() != id || graph.entry(&config.feature).is_none() {
             return Err(Error::Incompatible);
         }
         Ok(graph)

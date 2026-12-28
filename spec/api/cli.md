@@ -216,6 +216,17 @@ node packages/cli/src/main.mjs pull-local --store ./registry --config ./target.j
 - 수신은 새 폴더에 [설치기](ota-recovery.md)가 읽는 다음 버전 하나를 쓴다. updated가 true이면 snapshotId와 기준에서 재사용한 reusedObjects, 저장소에서 읽은 fetchedObjects를 반환한다. 최신이면 updated는 false, snapshotId는 null이고 폴더를 만들지 않는다. 자동 설치하지 않는다.
 - 필수 옵션 누락은 USAGE(2), 설정·서명·파일 오류는 PROJECT(3), Rust 도구 실행 실패는 TOOLCHAIN(4), 기준·순번·잠금·만료 오류는 STALE(8)이다. [저장소 제약](../internal/0110-local-publisher.md)과 [실행 결과](../internal/evidence/d03-local-publisher-2026-12-28/README.md)를 참조한다.
 
+## 로컬 발행 저장소 정리
+
+개발 중 발행을 중단해 남은 파일을 조사한다. [발행 이력의 보존 기준](../internal/0110-local-publisher.md#미참조-파일-정리)에 따라 발행 대상 각각의 공개 키 설정을 준비한다. targets.json은 예를 들어 `["stable.json","beta.json"]`이다. 상대 경로의 기준은 목록 파일이 있는 폴더다. 각 파일은 위 target.json 형식을 사용한다. 목록과 각 설정은 파일마다 최대 64 KiB이고 목록 길이는 1~256이다.
+
+```sh
+node packages/cli/src/main.mjs gc-local --store ./registry --targets ./targets.json --json
+node packages/cli/src/main.mjs gc-local --store ./registry --targets ./targets.json --apply --json
+```
+
+기본은 조회다. --apply를 붙인 명령은 잠금 안에서 다시 검사해 정리한다. 결과는 적용 여부 applied, 대상 수 targets, 그래프 수 graphs, 객체 수 objects, 파일 길이 합 logicalBytes다. 잠금 충돌은 STALE과 종료 코드 8, 목록·저장소·서명·파일 오류는 PROJECT와 3이다. 진행 도중 입출력 오류가 발생하면 다시 조회한다. 개발용 발행 경로에서만 사용한다. [검사 결과](../internal/evidence/d03-publisher-storage-2026-12-28/README.md)
+
 ## OTA 변경 파일 전송
 
 **개발 명령** `0.1.0-draft` · [전송 규칙](../internal/0118-ota-stream.md) · [재현 결과](../internal/evidence/d04-stream-2026-12-28/README.md)

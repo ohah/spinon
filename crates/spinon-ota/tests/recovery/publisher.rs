@@ -194,3 +194,119 @@ fn pull_reads_only_missing_objects_and_revalidates_the_base() {
         Err(Error::Graph(spinon_graph::Error::Integrity))
     );
 }
+
+fn orphan(store: &Path, section: &str, data: &[u8]) -> PathBuf {
+    let path = store.join(section).join(hash(data));
+    fs::write(&path, data).unwrap();
+    path
+}
+
+#[test]
+fn cleanup_keeps_each_channel_base_intermediate_and_shared_objects() {
+    use spinon_ota::publisher::reclaim;
+    let app = App::new();
+    let stable = publisher(&app, "A");
+    let registry = stable.root.join("publisher-v1");
+    let b = app.release("B", "A", 1);
+    let c = app.release("C", "B", 3);
+    publish(&stable, &b, 10).unwrap();
+    publish(&publisher(&app, "B"), &c, 10).unwrap();
+    let mut beta = publisher(&app, "A");
+    beta.channel = "beta".into();
+    let d = app.release("D", "A", 1);
+    let mut body: Value =
+        serde_json::from_slice(&fs::read(d.join("release.json")).unwrap()).unwrap();
+    body["channel"] = json!("beta");
+    app.sign(&d, &serde_json::to_vec(&body).unwrap());
+    publish(&beta, &d, 10).unwrap();
+    for dir in [b, c, d] {
+        fs::remove_dir_all(dir).unwrap();
+    }
+    let old_graph = orphan(&registry, "graphs", b"unused-manifest");
+    let old_obj = orphan(&registry, "objects", b"unused-object");
+    let path = registry.join("channels.json");
+    let index = fs::read(&path).unwrap();
+    assert_eq!(
+        reclaim(std::slice::from_ref(&stable), true),
+        Err(Error::State)
+    );
+    assert_eq!(
+        reclaim(&[publisher(&app, "A"), publisher(&app, "A")], true),
+        Err(Error::Format)
+    );
+    let mut configs = [beta, stable];
+    configs[0].public_key[0] ^= 1;
+    assert_eq!(reclaim(&configs, true), Err(Error::Signature));
+    configs[0].public_key[0] ^= 1;
+    for id in ["A", "B", "C", "D"] {
+        let obj = registry
+            .join("objects")
+            .join(hash(format!("globalThis.boot='{id}'").as_bytes()));
+        let saved = fs::read(&obj).unwrap();
+        fs::write(&obj, b"bad").unwrap();
+        assert!(reclaim(&configs, true).is_err());
+        fs::write(&obj, saved).unwrap();
+    }
+    let preview = reclaim(&configs, false).unwrap();
+    assert_eq!(
+        (preview.objects, preview.graphs, preview.logical_bytes),
+        (1, 1, 28)
+    );
+    assert!(old_obj.exists() && old_graph.exists());
+    assert_eq!(reclaim(&configs, true).unwrap(), preview);
+    assert_eq!(reclaim(&configs, true).unwrap(), Default::default());
+    assert!(!old_obj.exists() && !old_graph.exists());
+    assert_eq!(index, fs::read(&path).unwrap());
+    for (cfg, id) in [(&configs[0], "D"), (&configs[1], "B")] {
+        let out = app.dir.join(format!("after-{id}"));
+        assert_eq!(pull(cfg, &out, 20).unwrap().unwrap().snapshot_id, id);
+    }
+    let mid = publisher(&app, "after-B");
+    assert_eq!(
+        pull(&mid, &app.dir.join("after-C"), 20)
+            .unwrap()
+            .unwrap()
+            .snapshot_id,
+        "C"
+    );
+}
+
+#[test]
+fn cleanup_never_initializes_a_store_or_writes_with_untrusted_history() {
+    use spinon_ota::publisher::reclaim;
+    let app = App::new();
+    let cfg = publisher(&app, "A");
+    let registry = cfg.root.join("publisher-v1");
+    let configs = std::slice::from_ref(&cfg);
+    assert!(reclaim(configs, false).is_err());
+    assert!(!cfg.root.exists());
+    publish(&cfg, &app.release("B", "A", 1), 10).unwrap();
+    let old = orphan(&registry, "objects", b"orphan");
+    let lock = fs::File::open(registry.join("update.lock")).unwrap();
+    lock.try_lock().unwrap();
+    assert_eq!(reclaim(configs, true), Err(Error::Busy));
+    drop(lock);
+    let path = registry.join("channels.json");
+    let original = fs::read(&path).unwrap();
+    let decoded: Value = serde_json::from_slice(&original).unwrap();
+    let key = decoded["channels"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .next()
+        .unwrap();
+    let duplicate = std::str::from_utf8(&original).unwrap().replacen(
+        "\"channels\":{",
+        &format!("\"channels\":{{\"{key}\":{},", decoded["channels"][key]),
+        1,
+    );
+    assert_eq!(serde_json::from_str::<Value>(&duplicate).unwrap(), decoded);
+    fs::write(&path, duplicate).unwrap();
+    assert_eq!(reclaim(configs, true), Err(Error::State));
+    fs::write(&path, b"broken").unwrap();
+    assert_eq!(reclaim(configs, true), Err(Error::State));
+    fs::write(&path, original).unwrap();
+    fs::remove_file(registry.join("initialized")).unwrap();
+    assert!(reclaim(configs, true).is_err());
+    assert!(old.exists());
+}

@@ -31,21 +31,25 @@ fn clock() -> Result<u64> {
         .map_err(|_| Error::State)
 }
 
-fn run() -> Result<Value> {
-    let args = env::args_os().skip(1).collect::<Vec<_>>();
-    let [command, store, target, base, path] = args.as_slice() else {
-        return Err(Error::Format);
-    };
+fn read_file(target: &Path) -> Result<Vec<u8>> {
     if !std::fs::symlink_metadata(target)?.is_file() {
         return Err(Error::Format);
     }
     let mut bytes = Vec::new();
     File::open(target)?.take(65537).read_to_end(&mut bytes)?;
-    if bytes.len() > 65536 || bytes.iter().find(|b| !b.is_ascii_whitespace()) != Some(&b'{') {
+    if bytes.len() > 65536 {
+        return Err(Error::Format);
+    }
+    Ok(bytes)
+}
+
+fn config(store: &Path, target: &Path, base: &Path) -> Result<Config> {
+    let bytes = read_file(target)?;
+    if bytes.iter().find(|b| !b.is_ascii_whitespace()) != Some(&b'{') {
         return Err(Error::Format);
     }
     let target: Target = serde_json::from_slice(&bytes).map_err(|_| Error::Format)?;
-    let config = Config {
+    Ok(Config {
         host: Host {
             application_id: target.application_id,
             platform: target.platform,
@@ -60,7 +64,43 @@ fn run() -> Result<Value> {
         key_id: target.key_id,
         public_key: target.public_key,
         timeout: Duration::from_secs(10),
+    })
+}
+
+fn collect(store: &Path, targets: &Path, apply: bool) -> Result<Value> {
+    let names: Vec<String> =
+        serde_json::from_slice(&read_file(targets)?).map_err(|_| Error::Format)?;
+    if names.is_empty() || names.len() > 256 {
+        return Err(Error::Format);
+    }
+    let dir = targets.parent().ok_or(Error::Format)?;
+    let inputs = names
+        .iter()
+        .map(|name| config(store, &dir.join(name), Path::new("")))
+        .collect::<Result<Vec<_>>>()?;
+    let stats = publisher::reclaim(&inputs, apply)?;
+    Ok(json!({
+        "applied": apply, "targets": inputs.len(), "graphs": stats.graphs,
+        "objects": stats.objects, "logicalBytes": stats.logical_bytes
+    }))
+}
+
+fn run() -> Result<Value> {
+    let args = env::args_os().skip(1).collect::<Vec<_>>();
+    if let [command, store, targets, mode] = args.as_slice()
+        && command == "gc-local"
+    {
+        let apply = match mode.to_str() {
+            Some("preview") => false,
+            Some("apply") => true,
+            _ => return Err(Error::Format),
+        };
+        return collect(Path::new(store), Path::new(targets), apply);
+    }
+    let [command, store, target, base, path] = args.as_slice() else {
+        return Err(Error::Format);
     };
+    let config = config(Path::new(store), Path::new(target), Path::new(base))?;
     let now = clock()?;
     match command.to_str() {
         Some("pack-local") => {

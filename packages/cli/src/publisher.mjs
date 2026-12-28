@@ -4,12 +4,14 @@ import { demand, Diagnostic, root, run } from './common.mjs';
 // 서명과 그래프 판정은 설치기와 같은 Rust 구현을 사용한다.
 export function localRelease(command, options) {
   const input = command === 'publish-local' ? 'graph' : 'out';
-  const paths = command === 'pack-local' ? ['graph','config','base','out'] : ['store','config','base',input];
+  const paths = command === 'gc-local' ? ['store','targets'] :
+    command === 'pack-local' ? ['graph','config','base','out'] : ['store','config','base',input];
   demand(paths.every(key => options[key]?.trim()),'USAGE',
     command+'에는 '+paths.map(key=>'--'+key).join(', ')+' 옵션이 필요합니다.');
   const result = run('cargo',['run','--quiet','--locked','-p','spinon-ota',
     '--features','local-publisher','--bin','spinon-publish','--',command,
-    ...paths.map(key => resolve(options[key]))],{cwd:root,timeout:180000});
+    ...paths.map(key => resolve(options[key])),
+    ...(command === 'gc-local' ? [options.apply ? 'apply' : 'preview'] : [])],{cwd:root,timeout:180000});
   return readReport(result);
 }
 

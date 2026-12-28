@@ -124,13 +124,13 @@ pub struct ReclaimStats {
 }
 
 #[derive(Default)]
-struct Live {
+pub(crate) struct Live {
     graphs: HashSet<String>,
     objects: HashSet<String>,
 }
 
 impl Live {
-    fn keep(&mut self, hash: String, graph: Snapshot) {
+    pub(crate) fn keep(&mut self, hash: String, graph: Snapshot) {
         self.graphs.insert(hash);
         self.objects
             .extend(graph.objects().map(|(id, _)| id[7..].to_owned()));
@@ -211,10 +211,23 @@ impl Recovery {
         }
         self.store.require_current(&self.state)?;
         let live = self.live_files()?;
-        let graphs = self.store.root.join("graphs");
-        let objects = self.store.root.join("objects");
-        let old_graphs = unreferenced(&graphs, &live.graphs, MAX_MANIFEST)?;
-        let old_objects = unreferenced(&objects, &live.objects, MAX_OBJECT as usize)?;
+        live.reclaim(&self.store.root, apply, || {
+            self.store.require_current(&self.state)
+        })
+    }
+}
+
+impl Live {
+    pub(crate) fn reclaim(
+        &self,
+        root: &Path,
+        apply: bool,
+        confirm: impl FnOnce() -> Result<()>,
+    ) -> Result<ReclaimStats> {
+        let graphs = root.join("graphs");
+        let objects = root.join("objects");
+        let old_graphs = unreferenced(&graphs, &self.graphs, MAX_MANIFEST)?;
+        let old_objects = unreferenced(&objects, &self.objects, MAX_OBJECT as usize)?;
         let mut stats = ReclaimStats {
             graphs: old_graphs.len() as u64,
             objects: old_objects.len() as u64,
@@ -224,7 +237,7 @@ impl Recovery {
             stats.logical_bytes = stats.logical_bytes.checked_add(*size).ok_or(Error::State)?;
         }
         if apply {
-            self.store.require_current(&self.state)?;
+            confirm()?;
             for (dir, files) in [(graphs, old_graphs), (objects, old_objects)] {
                 if files.is_empty() {
                     continue;

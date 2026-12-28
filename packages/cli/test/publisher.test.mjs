@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { generateKeyPairSync } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import { existsSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,7 +20,8 @@ function invoke(status, ...args) {
 
 test('개발용 발행 명령은 서명된 기준과 목적 경로를 생략할 수 없다',()=>{
   for (const args of [['publish-local','--graph','candidate'],['pull-local','--base','base'],
-    ['pull-local','--store','one','--store','two'],['publish-local','--out','out']]) {
+    ['pull-local','--store','one','--store','two'],['publish-local','--out','out'],['gc-local','--store','a'],
+    ['gc-local','--apply','--apply'],['gc-local','--apply=false'],['gc-local','--targets','t','--config','c']]) {
     assert.equal(invoke(2,...args).code,'USAGE');
   }
 });
@@ -156,6 +157,27 @@ for (const bundler of ['vite','rspack']) {
       assert.equal(saved.writtenObjects + saved.reusedObjects,next.objects);
       assert.equal(saved.affectedScope,'app');
       assert.equal(invoke(8,...publish).details.reason,'Stale');
+      const index = join(store,'publisher-v1','channels.json');
+      const originalIndex = readFileSync(index);
+      const garbage = Buffer.from('interrupted-upload');
+      const orphan = join(store,'publisher-v1','objects',createHash('sha256').update(garbage).digest('hex'));
+      writeFileSync(orphan,garbage,{flag:'wx'});
+      const targets = join(root,'targets.json');
+      const gc = ['gc-local','--store',store,'--targets',targets];
+      for (const names of [[],[config,config],[config,'missing.json']]) {
+        writeFileSync(targets,JSON.stringify(names));
+        assert.equal(invoke(3,...gc,'--apply').code,'PROJECT');
+        assert.deepEqual(readFileSync(orphan),garbage);
+      }
+      writeFileSync(targets,JSON.stringify([config.slice(root.length+1)]));
+      const preview = invoke(0,...gc);
+      assert.deepEqual(preview,{applied:false,targets:1,graphs:0,objects:1,logicalBytes:garbage.length});
+      assert.deepEqual(readFileSync(orphan),garbage);
+      const collected = invoke(0,...gc,'--apply');
+      assert.deepEqual(collected,{...preview,applied:true});
+      assert.equal(existsSync(orphan),false);
+      assert.deepEqual(invoke(0,...gc),{...preview,objects:0,logicalBytes:0});
+      assert.deepEqual(readFileSync(index),originalIndex);
       const pulled = invoke(0,'pull-local',...args,'--out',out);
       const old = JSON.parse(readFileSync(join(base,'manifest.json')));
       const known = new Set(old.objects.map(obj => obj.id));
@@ -178,7 +200,7 @@ for (const bundler of ['vite','rspack']) {
         {updated:false,snapshotId:null});
       assert.equal(existsSync(empty),false);
       const transfer=await checkTransfer(root,base,config,directory,manifest,reused,bundler==='vite' && platform==='android');
-      t.diagnostic(JSON.stringify({platform,bundler,chunks:next.chunks,...saved,transfer}));
+      t.diagnostic(JSON.stringify({platform,bundler,chunks:next.chunks,...saved,collected,transfer}));
     });
   }
 }

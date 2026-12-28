@@ -1,4 +1,7 @@
 //! 개발용 발행 저장소. 검증된 그래프와 객체를 먼저 저장하고 이력 하나를 교체한다.
+mod collection;
+pub use collection::reclaim;
+
 use crate::release::{Release, Signed, digest};
 use crate::storage::{self, Store};
 use crate::{Config, Error, Result};

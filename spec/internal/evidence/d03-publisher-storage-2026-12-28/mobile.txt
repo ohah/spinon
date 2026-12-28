@@ -1,0 +1,76 @@
+c621e3e347b63e8b7f01a015617aa39f73662038a7f7733a5c6fd910ec232fa4  android-session
+1ff3aed838ea1386593f19a0027d039429a33f147fe3b9adb57282c5ea668ffd  ios-session
+stream
+react={"tool":"vite","platform":"ios","id":"local:5de0e62d-c72a-4fd2-837a-28a062836348","chunks":2}
+reclaimed graphs=0 objects=0 logical=0
+quota=refused retry=ok
+reclaimed graphs=0 objects=0 logical=0
+reclaimed graphs=1 objects=1 logical=849
+reclaimed graphs=1 objects=1 logical=826
+reclaimed graphs=2 objects=3 logical=367017
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"vite","platform":"android","id":"local:68adcf34-fd04-4696-bab6-de222cb17ae4","chunks":2}
+reclaimed graphs=0 objects=0 logical=0
+quota=refused retry=ok
+reclaimed graphs=0 objects=0 logical=0
+reclaimed graphs=1 objects=1 logical=857
+reclaimed graphs=1 objects=1 logical=834
+reclaimed graphs=2 objects=3 logical=367033
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"rspack","platform":"ios","id":"local:025e3717-ed92-4bc2-a5c4-fabe900885cf","chunks":3}
+reclaimed graphs=0 objects=0 logical=0
+quota=refused retry=ok
+reclaimed graphs=0 objects=0 logical=0
+reclaimed graphs=1 objects=1 logical=849
+reclaimed graphs=1 objects=1 logical=826
+reclaimed graphs=2 objects=4 logical=447753
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"rspack","platform":"android","id":"local:186903bc-2a39-4186-8a6e-cf274423d8c7","chunks":3}
+reclaimed graphs=0 objects=0 logical=0
+quota=refused retry=ok
+reclaimed graphs=0 objects=0 logical=0
+reclaimed graphs=1 objects=1 logical=857
+reclaimed graphs=1 objects=1 logical=834
+reclaimed graphs=2 objects=4 logical=447769
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+direct
+react={"tool":"vite","platform":"ios","id":"local:a5de149c-02a0-4575-b862-e2c830507ec6","chunks":2}
+reclaimed graphs=0 objects=0 logical=0
+quota=refused retry=ok
+reclaimed graphs=0 objects=0 logical=0
+reclaimed graphs=1 objects=1 logical=849
+reclaimed graphs=1 objects=1 logical=826
+reclaimed graphs=2 objects=3 logical=367017
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"vite","platform":"android","id":"local:609f9721-433d-44fc-9c27-277d3e104357","chunks":2}
+reclaimed graphs=0 objects=0 logical=0
+quota=refused retry=ok
+reclaimed graphs=0 objects=0 logical=0
+reclaimed graphs=1 objects=1 logical=857
+reclaimed graphs=1 objects=1 logical=834
+reclaimed graphs=2 objects=3 logical=367033
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"rspack","platform":"ios","id":"local:a0474032-29db-4893-a5bc-a623138f7e0f","chunks":3}
+reclaimed graphs=0 objects=0 logical=0
+quota=refused retry=ok
+reclaimed graphs=0 objects=0 logical=0
+reclaimed graphs=1 objects=1 logical=849
+reclaimed graphs=1 objects=1 logical=826
+reclaimed graphs=2 objects=4 logical=447753
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"rspack","platform":"android","id":"local:d2320072-f4b3-4d01-98ea-e1dcfa8ca4c9","chunks":3}
+reclaimed graphs=0 objects=0 logical=0
+quota=refused retry=ok
+reclaimed graphs=0 objects=0 logical=0
+reclaimed graphs=1 objects=1 logical=857
+reclaimed graphs=1 objects=1 logical=834
+reclaimed graphs=2 objects=4 logical=447769
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
