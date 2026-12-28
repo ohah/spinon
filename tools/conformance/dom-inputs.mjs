@@ -1,9 +1,10 @@
 // 입력 이름은 고정한다. 사용자 경로나 저장한 JSON에서 실행 파일을 고르지 않는다.
 export const groups = [
-  {id:'SC-DOM-001', scope:'순서와 관계, 텍스트 대입, 자식 교체와 UTF-16 편집', cases:[
+  {id:'SC-DOM-001', scope:'순서와 관계, 텍스트 대입, 자식 교체와 UTF-16 편집, 분리 복제와 동등성', cases:[
     ['order',25,'j10-node-order-2026-12-28'],
     ['text',23,'j10-text-content-2026-12-28'],
     ['editing',38,'j10-dom-editing-2026-12-29'],
+    ['clone',31,'j10-clone-2026-12-29'],
   ]},
   {id:'SC-QUERY-001', scope:'자식 목록과 클래스 토큰, 선택자, 배율별 상자 조회', cases:[
     ['collections',28,'j11-dom-collections-2026-12-28'],
@@ -15,5 +16,13 @@ export const groups = [
     ['events',18,'j12-dom-events-2026-12-28'],
     ['inputs',37,'j12-input-events-2026-12-29'],
   ]},
+  {id:'SC-CSSOM-001', scope:'인라인 선언의 변경 및 소유권, 배율별 계산값', cases:[
+    ['inline',27,'c29-inline-style-2026-12-29'],
+    ['computed',27,'c29-resolved-box-2026-12-29'],
+  ]},
 ];
 export const cases = groups.flatMap(({id,cases})=>cases.map(([name,count,record])=>({id,name,count,record})));
+
+// 첫 보관본에서 사용한 입력 순서를 유지한다. 새 검사 실패를 이 목록으로 재시도하지 않는다.
+const original = ['order','text','editing','collections','tokens','selectors','layout','events','inputs'];
+export const originalCases = original.map(name=>cases.find(item=>item.name===name));
