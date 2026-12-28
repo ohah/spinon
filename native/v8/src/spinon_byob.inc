@@ -1,5 +1,5 @@
 R"SPINONJS(
-// 이미 보유한 바이트만 읽는다. 기본 독자와 같은 커서를 사용하되 잠금의 종류를 구분한다.
+// 기본 독자와 같은 커서를 사용하되 잠금의 종류를 구분한다.
 const byteReaders = new WeakMap();
 const typedArray = Object.getPrototypeOf(Uint8Array.prototype);
 const intrinsicGet = (proto,key) => Function.call.bind(Object.getOwnPropertyDescriptor(proto,key).get);
@@ -44,6 +44,7 @@ class ReadableStreamBYOBReader {
     if (state.phase === 'failed') throw state.failure;
     // 호출자가 가진 별칭은 모두 분리한다. 뷰 밖의 바이트와 원래 시작 위치를 보존한다.
     const target = transfer(buffer);
+    if (state.live) return readLive(state,{view:ctor,target,start,size,min,width});
     const memory = state.memory;
     const left = memory.bytes ? memory.bytes.length - memory.offset : 0;
     const count = Math.min(size,left);

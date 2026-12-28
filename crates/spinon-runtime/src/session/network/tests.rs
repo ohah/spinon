@@ -74,7 +74,7 @@ fn replies_wait_while_paused_and_cancellation_removes_queued_results() {
         state.network.replies.push_back(super::Reply {
             ready: Instant::now(),
             id,
-            data: None,
+            data: super::Part::Failure,
         });
         state.network.active.insert(
             id,
@@ -104,4 +104,128 @@ fn replies_wait_while_paused_and_cancellation_removes_queued_results() {
     let state = lock(&scheduler.state);
     assert!(state.network.active.is_empty());
     assert!(state.network.replies.is_empty());
+}
+
+#[test]
+fn pending_bytes_coalesce_by_id_and_slot_survives_until_the_terminal_event() {
+    use super::{Part, Queue};
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .unwrap();
+    let mut queue = Queue::default();
+    let activate = |queue: &mut Queue, id| {
+        queue.active.insert(
+            id,
+            runtime.spawn(std::future::pending::<()>()).abort_handle(),
+        );
+    };
+    activate(&mut queue, 1);
+    activate(&mut queue, 2);
+    assert!(!queue.publish(3, Part::Failure));
+    for id in 1..=2 {
+        assert!(queue.publish(
+            id,
+            Part::Headers {
+                meta: vec![1],
+                empty: false
+            }
+        ));
+        assert!(!queue.take().unwrap().data.terminal());
+        assert!(queue.active.contains_key(&id));
+    }
+    for i in 0..4096 {
+        assert!(queue.publish(1, Part::Bytes(vec![(i % 251) as u8])));
+        assert!(queue.publish(2, Part::Bytes(vec![11])));
+    }
+    assert_eq!(queue.replies.len(), 2);
+    assert!(queue.publish(1, Part::End));
+    assert!(queue.publish(2, Part::Failure));
+    queue.cancel(2);
+    assert!(!queue.publish(2, Part::End));
+    let Part::Bytes(bytes) = queue.take().unwrap().data else {
+        panic!("바이트 누락")
+    };
+    assert_eq!(
+        bytes,
+        (0..4096).map(|i| (i % 251) as u8).collect::<Vec<_>>()
+    );
+    assert!(queue.active.contains_key(&1));
+    assert!(matches!(queue.take().unwrap().data, Part::End));
+    assert!(queue.active.is_empty());
+    assert!(queue.replies.is_empty());
+    activate(&mut queue, 3);
+    assert!(queue.publish(
+        3,
+        Part::Headers {
+            meta: vec![2],
+            empty: true
+        }
+    ));
+    assert!(queue.take().unwrap().data.terminal());
+    assert!(queue.active.is_empty());
+}
+
+#[test]
+fn server_waits_for_reader_before_finishing_the_body() {
+    use super::Part;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    let (tx, rx) = std::sync::mpsc::channel();
+    let server = std::thread::spawn(move || {
+        let (mut socket, _) = listener.accept().unwrap();
+        socket
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        let mut request = [0; 2048];
+        assert_ne!(socket.read(&mut request).unwrap(), 0);
+        socket
+            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\nConnection: close\r\n\r\nab")
+            .unwrap();
+        rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        socket.write_all(b"cd").unwrap();
+    });
+    let meta = json!({"method":"GET","url":address,"headers":{}});
+    let request = parse(&origin(&address).unwrap(), meta.to_string().as_bytes(), &[]).unwrap();
+    let mut seen = Vec::new();
+    let mut started = false;
+    let mut ended = false;
+    let runner = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    runner.block_on(async {
+        let client = super::transport::client().unwrap();
+        super::transport::send(client, request, |part| {
+            match part {
+                Part::Headers { meta, empty } => {
+                    assert!(!started && !empty);
+                    assert_eq!(
+                        serde_json::from_slice::<serde_json::Value>(&meta).unwrap()["status"],
+                        200
+                    );
+                    started = true;
+                }
+                Part::Bytes(bytes) => {
+                    assert!(started && !ended);
+                    seen.extend_from_slice(&bytes);
+                    if seen == b"ab" {
+                        tx.send(()).unwrap();
+                    }
+                }
+                Part::End => {
+                    assert_eq!(seen, b"abcd");
+                    ended = true;
+                }
+                Part::Failure => panic!("예상하지 않은 전송 실패"),
+            }
+            true
+        })
+        .await
+        .unwrap();
+    });
+    server.join().unwrap();
+    assert!(ended);
 }

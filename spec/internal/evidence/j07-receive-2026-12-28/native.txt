@@ -1,0 +1,6 @@
+test session::network::tests::origins_are_canonical_and_plaintext_requires_a_local_port ... ok
+test session::network::tests::pending_bytes_coalesce_by_id_and_slot_survives_until_the_terminal_event ... ok
+test session::network::tests::native_validation_does_not_depend_on_the_js_checks ... ok
+test session::network::tests::server_waits_for_reader_before_finishing_the_body ... ok
+test session::network::tests::replies_wait_while_paused_and_cancellation_removes_queued_results ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 751 filtered out; finished in 0.03s

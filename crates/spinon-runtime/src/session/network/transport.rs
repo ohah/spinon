@@ -86,7 +86,25 @@ pub(super) fn parse(allowed: &Url, meta: &[u8], body: &[u8]) -> Option<Request> 
     })
 }
 
-pub(super) async fn send(client: Client, request: Request) -> Option<(Vec<u8>, Vec<u8>)> {
+pub(super) enum Part {
+    Headers { meta: Vec<u8>, empty: bool },
+    Bytes(Vec<u8>),
+    End,
+    Failure,
+}
+
+impl Part {
+    pub(super) fn terminal(&self) -> bool {
+        !matches!(self, Self::Headers { empty: false, .. } | Self::Bytes(_))
+    }
+}
+
+// 헤더와 바이트의 전달을 구분한다. 유효한 헤더 이후의 실패는 본문 오류다.
+pub(super) async fn send(
+    client: Client,
+    request: Request,
+    mut publish: impl FnMut(Part) -> bool,
+) -> Option<()> {
     let head = request.method == Method::HEAD;
     let mut builder = client
         .request(request.method.clone(), request.url)
@@ -144,14 +162,16 @@ pub(super) async fn send(client: Client, request: Request) -> Option<(Vec<u8>, V
     if meta.len() > META_LIMIT {
         return None;
     }
-    let mut body = Vec::new();
-    if !empty {
-        while let Some(chunk) = response.chunk().await.ok()? {
-            if chunk.len() > BODY_LIMIT - body.len() {
-                return None;
-            }
-            body.extend_from_slice(&chunk);
+    if !publish(Part::Headers { meta, empty }) || empty {
+        return Some(());
+    }
+    let mut remaining = BODY_LIMIT;
+    while let Some(chunk) = response.chunk().await.ok()? {
+        remaining = remaining.checked_sub(chunk.len())?;
+        if !chunk.is_empty() && !publish(Part::Bytes(chunk.to_vec())) {
+            return Some(());
         }
     }
-    Some((meta, body))
+    publish(Part::End);
+    Some(())
 }

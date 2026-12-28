@@ -65,7 +65,7 @@ function splitBody(source) {
           if (data.queue.length >= maxResponseChunks ||
               data.queuedBytes + bytes.byteLength > maxResponseBytes)
             throw new RangeError('복제한 응답의 대기 한도 초과');
-          data.queuedBytes += bytes.byteLength;
+          if (!data.live) data.queuedBytes += bytes.byteLength;
         }
         controllers[i].enqueue(i===0 ? bytes : new NativeBytes(bytes));
       }
@@ -80,7 +80,8 @@ function splitBody(source) {
     return new ReadableStream({
       start(control) {
         controllers[i] = control;
-        controlState(control).queuedBytes = 0;
+        if (streamState(source).live) enableLiveBytes(control);
+        else controlState(control).queuedBytes = 0;
       },
       pull() {
         if (finished) return;

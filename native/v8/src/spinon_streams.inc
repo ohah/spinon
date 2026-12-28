@@ -79,6 +79,7 @@ class ReadableStreamDefaultController {
   enqueue(value = undefined) {
     const state = controlState(this);
     if (state.phase !== 'open' || state.closing) fail();
+    if (state.live) return pushLive(state,value);
     const read = state.pending.shift();
     if (read) read.resolve({value,done:false});
     else state.queue.push(value);
@@ -88,13 +89,14 @@ class ReadableStreamDefaultController {
     const state = controlState(this);
     if (state.phase !== 'open' || state.closing) fail();
     state.closing = true;
+    if (state.live) return drainLive(state);
     if (!state.queue.length) complete(state,false);
   }
   error(error = undefined) {complete(controlState(this),true,error);}
 }
 function acquireReader(stream, byob) {
   const state = streamState(stream);
-  if (state.reader || (byob && !state.memory)) fail();
+  if (state.reader || (byob && !state.memory && !state.live)) fail();
   const reader = {state,end:closedRead()};
   state.reader = reader;
   if (state.phase === 'closed') reader.end.resolve();
@@ -125,6 +127,7 @@ class ReadableStreamDefaultReader {
     if (!state) return Promise.reject(new TypeError('독자 잠금이 없습니다'));
     disturb(state);
     if (state.phase === 'failed') return Promise.reject(state.failure);
+    if (state.live) return readLive(state,{});
     if (state.phase === 'closed') return Promise.resolve({value:undefined,done:true});
     const read = pendingRead();
     if (state.queue.length) {

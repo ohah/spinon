@@ -23,8 +23,11 @@ const reverse=(...args)=>execFileSync(adb,['-s',android,'reverse',...args],{enco
 const save=(key,value)=>writeFileSync(join(root,key+'.json'),JSON.stringify(value,null,2)+'\n');
 run('create',app,'--framework','vue');
 const config=JSON.parse(readFileSync(join(app,'spinon.json')));
-const logic=['byob-input.js','response-input.js','network-input.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
+const logic=['byob-input.js','response-input.js','receive-input.js','network-input.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
 let requests=[], forbidden=0, aborted=0;
+const pending=new Map();
+const tails=['/first/fixed','/ack/fixed','/first/chunked','/ack/chunked',
+  '/first/abort','/first/cancel','/first/broken','/ack/broken'];
 const server=createServer(async(req,res)=>{
   const body=[];
   for await (const bytes of req) body.push(bytes);
@@ -54,6 +57,32 @@ const server=createServer(async(req,res)=>{
     // 헤더도 보내지 않고 닫으면 브라우저가 연결을 다시 시도할 수 있다.
     res.writeHead(200,{'Content-Length':'33'});
     res.write('x',()=>res.destroy());
+  }
+  else if (req.url.startsWith('/first/')) {
+    const key=req.url.slice(7);
+    const observation=requests.at(-1);
+    assert.ok(!pending.has(key));
+    const timer=setTimeout(()=>{observation.expired=true;res.destroy();},10000);
+    pending.set(key,{res,observation});
+    res.once('close',()=>{
+      clearTimeout(timer);
+      observation.closed=true;
+      if (pending.get(key)?.res===res) pending.delete(key);
+    });
+    if (key==='fixed' || key==='broken') res.setHeader('Content-Length','6');
+    res.write('AB');
+  }
+  else if (req.url.startsWith('/ack/')) {
+    const key=req.url.slice(5), entry=pending.get(key);
+    if (!entry || entry.res.writableEnded) {res.writeHead(409).end();return;}
+    entry.observation.releasedBy=req.url;
+    if (key==='broken') entry.res.destroy();
+    else entry.res.end('CDEF');
+    res.writeHead(204).end();
+  }
+  else if (req.url==='/unknown-size') {
+    res.write(Buffer.alloc(1048576));
+    res.end('x');
   }
   else if (req.url==='/oversize') res.end(Buffer.alloc(1048577));
   else if (req.url==='/batch') setTimeout(()=>res.writeHead(204).end(),150);
@@ -91,7 +120,7 @@ ${logic}
     <p>{{ status }}</p>
     <p>{{ details }}</p>
     <button :disabled="status!=='대기 중'" @click="run">시작</button>
-    <button v-if="mobile" :disabled="status!=='완료 76'" @click="resume">보류</button>
+    <button v-if="mobile" :disabled="status!=='완료 95'" @click="resume">보류</button>
   </div>
 </template>`);
     run('build','--bundler',bundler,'--platform',platform,'--project',app,'--out',out);
@@ -101,6 +130,8 @@ ${logic}
     }
     const load=name=>readFileSync(join(out,name));
     const host=web?await browser(load):mobile(platform,out,JSON.parse(load('preview.json')),id,socket);
+    for (const {res} of pending.values()) res.destroy();
+    pending.clear();
     requests=[];
     aborted=0;
     try {
@@ -126,18 +157,26 @@ ${logic}
       const {x,y,width,height}=initial.button.frame;
       host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
       const result=await snapshot('result');
-      assert.equal(result.status,web?'완료 67':'완료 76');
+      assert.equal(result.status,web?'완료 84':'완료 95');
       assert.equal(result.button.enabled,false);
       const expected=web?'HEAD ReadableStream 204 ReadableStream':'HEAD null 204 null';
       assert.ok(result.rows.some(row=>row.label===expected));
       assert.equal(forbidden,0);
-      assert.deepEqual(requests.map(r=>r.path),['/hello','/head','/post','/missing','/empty','/redirect','/broken','/wait',...(web?[]:['/oversize',...Array(8).fill('/batch')]),'/end','/form','/blob']);
+      assert.deepEqual(requests.map(r=>r.path),['/hello','/head','/post','/missing','/empty','/redirect','/broken','/wait',...(web?[]:['/oversize',...Array(8).fill('/batch')]),'/end','/form','/blob',...tails,...(web?[]:['/unknown-size'])]);
+      const find=path=>requests.find(r=>r.path===path);
+      for (const key of ['fixed','chunked','broken']) {
+        assert.equal(find('/first/'+key).releasedBy,'/ack/'+key);
+      }
+      if (!web) {
+        for (const key of ['abort','cancel']) assert.equal(find('/first/'+key).closed,true);
+      }
+      assert.ok(requests.every(r=>!r.expired));
       assert.ok(requests.every(r=>!r.auth && !r.cookie));
       assert.equal(requests[1].method,'HEAD');
       assert.equal(requests[2].method,'POST');
       assert.equal(requests[2].body,'00017fff');
-      assert.deepEqual(requests.at(-2).form,{values:['하나','둘'],name:'테스트.bin',type:'application/octet-stream',bytes:'00017fff'});
-      assert.equal(requests.at(-1).body,'00017fff');
+      assert.deepEqual(find('/form').form,{values:['하나','둘'],name:'테스트.bin',type:'application/octet-stream',bytes:'00017fff'});
+      assert.equal(find('/blob').body,'00017fff');
       assert.equal(aborted,1);
       if (!web) {
         const action=result.rows.find(r=>r.label==='보류' && r.enabled && r.role?.endsWith('Button'));

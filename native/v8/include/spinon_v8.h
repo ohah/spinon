@@ -103,6 +103,9 @@ int32_t spinon_v8_runtime_enable_url(SpinonV8Runtime *runtime, SpinonUrlCallback
 typedef int32_t (*SpinonNetworkStart)(void *, uint32_t, const uint8_t *, size_t, const uint8_t *, size_t);
 typedef void (*SpinonNetworkCancel)(void *, uint32_t);
 int32_t spinon_v8_runtime_network_host(SpinonV8Runtime *, void *, SpinonNetworkStart, SpinonNetworkCancel);
+/* 같은 요청 번호에 대해 JSON 헤더, "+" 바이트, "." 종료 순으로 전달한다.
+ * 본문 없는 상태는 헤더로 끝난다. 빈 메타데이터는 전송 실패다.
+ * 소유 스레드에서 호출하고 버퍼는 호출이 끝날 때까지 유효해야 한다. */
 int32_t spinon_v8_runtime_network_reply(SpinonV8Runtime *, uint32_t, const uint8_t *, size_t, const uint8_t *, size_t);
 /* 설정 요청은 소유 스레드에서 복사한다. user와 submit은 런타임 해제까지 유효하다. */
 typedef int32_t (*SpinonSettingsSubmit)(void *, uint32_t, const uint8_t *, size_t);

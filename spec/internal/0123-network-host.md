@@ -2,6 +2,8 @@
 
 **0.1.0-draft** · J06 · [비교 계획](../../plan/j06-network-host.md) · [앱 설정과 예제](../api/network.md) · [실행 근거](evidence/j06-network-2026-12-28/README.md)
 
+현재 헤더·바이트·종료의 전달과 취소는 [점진적 HTTP 수신](0129-http-receive.md)을 적용한다. 이 문서의 최초 앱 결과는 본문을 모두 모아 반환하던 버전이다.
+
 ## 생성과 소유권
 
 Rust의 network-host 기능과 네이티브의 SPINON_NETWORK_HOST 빌드를 선택한다. [C 헤더](../../crates/spinon-ffi/include/spinon_ffi.h)의 spinon_runtime_gpu_host_new_network_app은 UTF-8 HTML과 출처 각각의 포인터·길이, 초기화 보고 버퍼와 용량을 받는다. 입력과 쓰기 공간은 호출 동안 유효해야 한다. 실패하면 null이다. 성공한 호스트는 렌더 큐가 소유하며 spinon_runtime_gpu_host_free로 한 번 해제한다. 일반 앱 생성자는 전송을 켜지 않는다.

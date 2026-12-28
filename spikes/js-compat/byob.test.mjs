@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const source=['headers','streams','byob','binary','multipart','response_stream','fetch_objects'].map(name=>{
+const source=['headers','streams','byob','live_bytes','binary','multipart','response_stream','fetch_objects'].map(name=>{
   const raw=readFileSync(new URL('../../native/v8/src/spinon_'+name+'.inc',import.meta.url),'utf8').trim();
   assert.ok(raw.startsWith('R"SPINONJS(') && raw.endsWith(')SPINONJS"'));
   return raw.slice('R"SPINONJS('.length,-')SPINONJS"'.length);

@@ -18,6 +18,7 @@ use std::sync::Arc;
 use std::time::Instant;
 use tokio::runtime::{Builder, Runtime};
 use tokio::task::AbortHandle;
+use transport::Part;
 use url::Url;
 
 const MAX_PENDING: usize = 8;
@@ -25,7 +26,7 @@ const MAX_PENDING: usize = 8;
 pub(super) struct Reply {
     pub(super) ready: Instant,
     id: u32,
-    data: Option<(Vec<u8>, Vec<u8>)>,
+    data: Part,
 }
 
 #[derive(Default)]
@@ -44,8 +45,30 @@ impl Queue {
 
     pub(super) fn take(&mut self) -> Option<Reply> {
         let reply = self.replies.pop_front()?;
-        self.active.remove(&reply.id);
+        if reply.data.terminal() {
+            self.active.remove(&reply.id);
+        }
         Some(reply)
+    }
+
+    fn publish(&mut self, id: u32, data: Part) -> bool {
+        if !self.active.contains_key(&id) {
+            return false;
+        }
+        // 일시 정지 중에도 작은 HTTP 조각 수만큼 큐 항목이 늘어나지 않게 한다.
+        if let Part::Bytes(bytes) = &data
+            && let Some(previous) = self.replies.iter_mut().rev().find(|r| r.id == id)
+            && let Part::Bytes(queued) = &mut previous.data
+        {
+            queued.extend_from_slice(bytes);
+            return true;
+        }
+        self.replies.push_back(Reply {
+            id,
+            data,
+            ready: Instant::now(),
+        });
+        true
     }
 
     fn cancel(&mut self, id: u32) {
@@ -147,18 +170,19 @@ impl Host {
         let weak = Arc::downgrade(&self.scheduler);
         let client = self.client.clone();
         let task = executor.spawn(async move {
-            let data = transport::send(client, request).await;
-            let Some(scheduler) = weak.upgrade() else {
-                return;
-            };
-            let mut state = lock(&scheduler.state);
-            if !state.stopped && state.network.active.contains_key(&id) {
-                state.network.replies.push_back(Reply {
-                    id,
-                    data,
-                    ready: Instant::now(),
-                });
+            let publish = |part| {
+                let Some(scheduler) = weak.upgrade() else {
+                    return false;
+                };
+                let mut state = lock(&scheduler.state);
+                if state.stopped || !state.network.publish(id, part) {
+                    return false;
+                }
                 scheduler.wake();
+                true
+            };
+            if transport::send(client, request, publish).await.is_none() {
+                publish(Part::Failure);
             }
         });
         state.network.active.insert(id, task.abort_handle());
@@ -210,7 +234,12 @@ unsafe extern "C" fn cancel(user: *mut c_void, id: u32) {
 
 impl Reply {
     pub(super) fn deliver(self, runtime: *mut SpinonV8Runtime) -> i32 {
-        let (meta, body) = self.data.unwrap_or_default();
+        let (meta, body): (&[u8], &[u8]) = match &self.data {
+            Part::Headers { meta, .. } => (meta, &[]),
+            Part::Bytes(bytes) => (b"+", bytes),
+            Part::End => (b".", &[]),
+            Part::Failure => (&[], &[]),
+        };
         unsafe {
             spinon_v8_runtime_network_reply(
                 runtime,

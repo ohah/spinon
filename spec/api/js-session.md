@@ -72,7 +72,7 @@ requestAnimationFrame(first => {
 - `new Blob(parts = [], {type, endings}?)`은 문자열·고정 버퍼·뷰·Blob을 복사한다. `new File(parts, name, {type, lastModified}?)`은 메모리 데이터에 이름과 기본값이 현재 시각인 수정 시각을 붙인다. 디스크 접근 권한을 열지 않는다.
 - `new FormData()`의 append와 set은 문자열 또는 Blob과 선택적 파일명을 받는다. get, getAll, has, delete, forEach와 반복자를 제공한다. [폼 비교](../internal/evidence/j07-binary-2026-12-27/README.md)에서 URL 인코딩과 [제한된 multipart 범위](../internal/0097-binary-bodies.md)를 확인했다.
 - `new ReadableStream({start, pull, cancel}?, {highWaterMark}?)`은 기본 청크 수 1을 사용한다. `stream.getReader()`가 잠금을 얻고 `reader.read()`는 값과 완료 여부를 Promise로 돌려준다. releaseLock은 대기 중인 읽기를 TypeError로 거절한다. cancel은 공급자에게 취소 사유를 전달한다. [기본 독자](../internal/0098-readable-streams.md)는 사용자 크기 함수와 파이프를 지원하지 않는다.
-- Blob과 File의 stream(), null이 아닌 Request·Response 본문에는 `stream.getReader({mode:"byob"})`나 `new ReadableStreamBYOBReader(stream)`을 쓸 수 있다. [BYOB 읽기](../internal/0126-byob.md)는 호출자가 지정한 고정 길이 뷰로 바이트를 옮긴다. 원래 버퍼는 분리된다. read 결과의 value를 사용하고 마지막 조각은 done이 true여도 처리한다.
+- Blob과 File의 stream(), 메모리 바이트로 만든 Request·Response와 HTTP 응답의 null이 아닌 본문에는 `stream.getReader({mode:"byob"})`나 `new ReadableStreamBYOBReader(stream)`을 쓸 수 있다. [BYOB 읽기](../internal/0126-byob.md)는 호출자가 지정한 고정 길이 뷰로 바이트를 옮긴다. 원래 버퍼는 분리된다. read 결과의 value를 사용하고 마지막 조각은 done이 true여도 처리한다.
 
 ```js
 (async () => {
@@ -86,7 +86,7 @@ requestAnimationFrame(first => {
 })();
 ```
 
-[HTTP 폼과 바이트 검사](../internal/evidence/j07-byob-2026-12-28/README.md)는 [전송을 켠 앱](network.md)의 1 MiB 이내 데이터를 사용했다. [앱 전환 검사](../internal/evidence/j07-streams-2026-12-27/README.md)에서 복귀 시 파일 바이트와 읽기 상태를 확인했다. 네트워크 스트리밍과 생산자 스트림을 요청 본문으로 전달하는 동작은 지원 범위 밖이다.
+[HTTP 폼과 바이트 검사](../internal/evidence/j07-byob-2026-12-28/README.md)는 [전송을 켠 앱](network.md)의 1 MiB 이내 데이터를 사용했다. [앱 전환 검사](../internal/evidence/j07-streams-2026-12-27/README.md)에서 복귀 시 파일 바이트와 읽기 상태를 확인했다. [HTTP 응답은 나누어 읽을 수 있다](network.md#응답을-나누어-읽기). 생산자 스트림을 요청 본문으로 전달하는 동작은 지원 범위 밖이다.
 
 ## 응답에 스트림 전달
 

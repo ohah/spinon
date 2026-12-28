@@ -1,0 +1,12 @@
+{
+  "vite/web": "7226c53957d620ea1b81b8700974149b82e5367872505ae5cd9a20d4a4b044b5",
+  "vite/android": "8257d5cd03e5a31a3c653884940ba30592ee38f0c7a5161efde7da82b3f1a648",
+  "vite/ios": "8257d5cd03e5a31a3c653884940ba30592ee38f0c7a5161efde7da82b3f1a648",
+  "vite/android-default": "f3dc8222799bf671e2e9ec1f547e8f24d548aad5512961a8a7515f2ee15dffb5",
+  "vite/ios-default": "f3dc8222799bf671e2e9ec1f547e8f24d548aad5512961a8a7515f2ee15dffb5",
+  "rspack/web": "6bc34855fc86e8ae929e62c765c2da7dfb2ee35350b4245b8dbea18c876bd131",
+  "rspack/android": "0fc19a5f51e2306cb9f23bbd59ae42518cd9f1fc7d69a4d1d802a9de5fb9a3d0",
+  "rspack/ios": "0fc19a5f51e2306cb9f23bbd59ae42518cd9f1fc7d69a4d1d802a9de5fb9a3d0",
+  "rspack/android-default": "95a989c16ff5f5c7423d4af37c404dd2c9336f78db373c4b1109a5b960f6e3dc",
+  "rspack/ios-default": "95a989c16ff5f5c7423d4af37c404dd2c9336f78db373c4b1109a5b960f6e3dc"
+}
