@@ -67,8 +67,8 @@ export function publish(target, id, emit, directory=process.cwd(), pick=false) {
       for (const node of resolved) delete node.ruleMatch;
       state.tree = {...data,nodes:resolved,revision:state.revision,generation:state.generation};
       // 노드 배열은 최신본 하나만 보관하고 로그에는 제출 요약만 남긴다.
-      const {source,frame,submitUs,nodes} = data;
-      record('document-frame',{source,frame,submitUs,count:nodes.length});
+      const {source,frame,submitUs,nodes,sceneKey} = data;
+      record('document-frame',{source,frame,submitUs,count:nodes.length,...(sceneKey && {sceneKey})});
     },
     frame(data) {
       state.revision++;

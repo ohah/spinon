@@ -17,6 +17,18 @@
 - [앱](../../packages/cli/native/document_preview.h)은 PID, 프로세스 내 제출 번호 frame, submitUs, 문서 순번·렌더 순번·배율·뷰포트·스크롤·노드 배열을 앱 전용 임시 파일에서 trace.txt.tree로 교체한다. [수신](../../packages/cli/src/native.mjs)은 PID와 파일 길이, 역행한 프레임을 확인한다. 새 프로세스를 시작하기 전에 이전 파일을 지운다.
 - source는 gpu-submit이다. viewport는 CSS 픽셀, scroll과 bounds는 표면 기준 물리 픽셀이고 scale이 변환 배율이다. paintOrder와 hitTestOrder는 장면에 저장된 순서다. submitUs는 뷰포트 동기화부터 draw 반환까지 CPU에서 관찰한 마이크로초다. 이전 JS 처리와 OS 화면 합성 시간은 포함하지 않는다. 화면이 가려졌거나 앱이 백그라운드인지는 이 값으로 판정할 수 없다.
 
+## 제출 장면의 변경 번호
+
+2026-12-28 · `0.1.0-draft`. 모바일 개발 앱에서 현재 제출한 장면을 잠그고 문서와 배치가 그 장면에 대응하는지 확인한다. 제출하지 않았거나 번호가 달라진 경우 해당 조회를 발행하지 않는다. 예를 들어 [인라인 높이 변경 뒤](evidence/s08-async-2026-12-28/vite/ios/report-4.json) 트리, 개별 노드 조회와 document-frame 로그에 다음 값이 함께 들어간다.
+
+```json
+{"sceneKey":{"generation":1,"document":14,"render":6,"style":1,"environment":0,"intrinsicSize":0,"scroll":0,"sequence":8}}
+```
+
+generation은 Rust 문서 세대다. document와 render는 문서와 렌더 트리, style은 [부분 스타일 변경](0063-c13-3-scroll-gestures.md), environment는 환경, intrinsicSize는 내재 크기, scroll은 스크롤 상태의 변경 번호다. 바깥 scroll은 물리 픽셀 좌표다. sequence는 그 장면이 여전히 현재 장면인지 확인하는 순번이다. CLI 빌드 generation과 조회 revision, 선택 보고도 포함하는 frame과는 독립이다. 로그에는 폴링으로 수신한 보고만 남는다. 번호의 증가량으로 OS 표시 횟수를 계산할 수 없다.
+
+내부 전송 배열의 첫 두 칸은 기존 document와 render다. 일곱째 칸은 선택 번호 또는 0이고 여덟째 칸은 generation, style, environment, intrinsicSize, scroll, sequence 순이다. 변경 번호는 모두 0 이상의 JS 안전 정수다. 형식이나 개수가 잘못되면 보고를 폐기한다. 예전 6·7칸 보고와 웹에는 sceneKey가 없다.
+
 ## 웹
 
 - [브라우저 관찰기](../../packages/cli/src/web-tree.mjs)는 main#app에 WeakMap ID를 붙여 변경·입력·스크롤·크기 변경을 프레임 단위로 모은다. source는 dom이다. viewport와 bounds, scroll은 CSS 픽셀이다. 단색 배경은 지원하는 rgb·rgba 값에서 읽는다. GPU 순서와 제출 시간은 제공하지 않는다.

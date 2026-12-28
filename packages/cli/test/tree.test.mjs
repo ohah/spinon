@@ -93,3 +93,35 @@ test('계산값은 허용한 키워드·색·유한한 사방 값만 읽으며 �
     assert.equal(decode(style.with(0,model.with(key,value))),null);
   }
 });
+
+test('제출 장면의 변경 번호는 선택 여부와 무관하고 세션의 보고 번호와 구별한다',t=>{
+  const rows=[app,row(2)];
+  const fields=[3,5,7,11,13,17];
+  const receive=(picked,values=fields)=>parseDocumentTree(JSON.stringify(
+    [42,24,120,[2,4,2.5,[400,810],[0,6],rows,picked,values]]),'42');
+  const key={generation:3,document:2,render:4,style:5,environment:7,intrinsicSize:11,scroll:13,sequence:17};
+  assert.deepEqual(receive(0).sceneKey,key);
+  assert.equal(receive(0).selected,undefined);
+  assert.equal(receive(2).selected,2);
+  assert.equal(receive(3),null);
+  assert.equal(receive(null),null);
+  assert.equal(Object.hasOwn(parse(rows),'sceneKey'),false);
+  for(const field of [null,{},[],fields.slice(1),[...fields,19]])assert.equal(receive(0,field),null);
+  for(const i of fields.keys())for(const value of ['1',false,-1,1.5,2**53,null])
+    assert.equal(receive(0,fields.with(i,value)),null);
+  let session;
+  const dev=publish({platform:'ios',id:'test'},'preview',event=>{session=event.session;});
+  t.after(()=>dev.close());
+  dev.build({buildMs:1,files:[{bytes:20,sha256:'abc'}]});
+  dev.document(receive(2));
+  const result=query('inspect',{session});
+  assert.equal(result.generation,1);
+  assert.equal(result.revision,1);
+  assert.equal(result.frame,24);
+  assert.deepEqual(result.sceneKey,key);
+  const event=query('logs',{session}).events.at(-1);
+  assert.equal(event.type,'document-frame');
+  assert.deepEqual(event.sceneKey,key);
+  assert.equal(event.nodes,undefined);
+  assert.equal(event.selected,undefined);
+});

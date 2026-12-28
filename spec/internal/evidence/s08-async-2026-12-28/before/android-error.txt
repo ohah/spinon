@@ -1,0 +1,2 @@
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+assert.ok(scene.sceneKey.style>previous.sceneKey.style)

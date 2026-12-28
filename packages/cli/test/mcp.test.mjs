@@ -168,6 +168,14 @@ if (process.env.SPINON_DOCUMENT_PROJECT) test('실행 중인 문서 앱의 CLI�
   const single = await request(client,'inspect_node',{...args,node});
   assert.deepEqual(single,cli('inspect','node',node,...options));
   assert.deepEqual(single.data.nodes,[button]);
+  if(tree.data.sceneKey){
+    const logs=await request(client,'get_logs',{session:args.session,limit:100});
+    assert.deepEqual(logs,cli('logs','--session',args.session,'--limit','100'));
+    const event=logs.data.events.find(e=>e.type==='document-frame'&&e.revision===current.revision);
+    assert.equal(event.frame,tree.data.frame);
+    assert.deepEqual(event.sceneKey,tree.data.sceneKey);
+    assert.deepEqual(single.data.sceneKey,tree.data.sceneKey);
+  }
   for (const bad of [{revision:String(current.revision+1)},{node:'999999999999'}]) {
     const result = await client.callTool({name:'inspect_node',arguments:{...args,node,...bad}});
     assert.equal(result.structuredContent.error.code,'STALE');

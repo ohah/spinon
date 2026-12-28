@@ -12,9 +12,12 @@ import {compile} from '../src/bundle.mjs';
 import {devCompiler} from '../src/refresh.mjs';
 import {digest} from '../src/graph-files.mjs';
 import {mobileInput} from './record-host.mjs';
+import {observeOrder,stale} from './async/observe.mjs';
 import {simctl} from '../src/common.mjs';
 
-const [dir,bundler,platform,id,socket]=process.argv.slice(2);
+const [dir,bundler,platform,id,socket,kind]=process.argv.slice(2);
+assert.ok(!kind||kind==='async');
+const order=kind==='async';
 assert.ok(dir&&['vite','rspack'].includes(bundler)&&['web','android','ios'].includes(platform));
 const apple=platform==='ios',web=platform==='web';
 const {PATH,USER,HOME,TMPDIR}=process.env;
@@ -27,7 +30,7 @@ if(apple) {
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const root=resolve(dir),project=join(root,'app');
 mkdirSync(root,{mode:0o700});
-cpSync(new URL('../examples/counter/',import.meta.url),project,{recursive:true});
+cpSync(new URL(order?'./async/':'../examples/counter/',import.meta.url),project,{recursive:true});
 const save=(name,value)=>writeFileSync(join(root,name+'.json'),JSON.stringify(value,null,2)+'\n');
 const bundle=await devCompiler(compile,project,platform,bundler,'document')();
 const css=readFileSync(join(project,'App.css'),'utf8');
@@ -72,11 +75,29 @@ try {
   }
   save('build',{platform,bundler,modules,files,css:digest(css),entry:digest(readFileSync(join(project,'App.jsx'))),
     ...(web&&{browser:js('navigator.userAgent')})});
-  const observe=()=>web?js("Array.from(document.querySelectorAll('#app .card,#app .card *'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe('내 카운터');
+  const observe=()=>web?js("Array.from(document.querySelectorAll('#app .card,#app .card *,#app .page *'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe(order?'순서 검사':'내 카운터');
   await until('문서',()=>events.some(e=>e.type==='document-frame'),60000);
   const inspect=()=>JSON.parse(execFileSync(process.execPath,[cli,'inspect','tree',...flags,'--session',session,'--json'])).data;
   let button;
-  for(const [stage,count] of [['zero',0],['one',1],['two',2],['disabled',2]]) {
+  if(order){
+    const capture=stage=>{
+      const png=join(root,stage+'.png');
+      if(web)agent('screenshot',png);
+      else host.capture(png);
+    };
+    const changeStyle=()=>writeFileSync(join(project,'App.css'),css.replace('padding: 20px','padding: 40px'));
+    await observeOrder({session,events,web,host,agent,observe,inspect,until,save,capture,changeStyle});
+    if(process.env.SPINON_ASYNC_MCP==='1'){
+      const test=fileURLToPath(new URL('../test/mcp.test.mjs',import.meta.url));
+      const output=execFileSync(process.execPath,['--test','--test-reporter=spec',
+        '--test-name-pattern=실행 중인 문서 앱',test],{
+        env:{...process.env,SPINON_DOCUMENT_PROJECT:project},encoding:'utf8',timeout:45000,
+      });
+      const result=output.split('\n').find(line=>line.endsWith('CLI MCP STALE ok'));
+      assert.ok(result);
+      save('mcp',result);
+    }
+  }else for(const [stage,count] of [['zero',0],['one',1],['two',2],['disabled',2]]) {
     if(button) {
       const {x,y,width,height}=button.frame;
       const point=[x+width/2,y+height/2].map(n=>String(Math.round(n)));
@@ -115,10 +136,12 @@ try {
     if(steps.length) assert.deepEqual(keys,steps[0].keys);
     steps.push({stage,revision:scene.revision,keys});
   }
-  assert.ok(!events.some(e=>e.type.endsWith('-error')||e.type==='reloaded'));
+  assert.ok(!events.some(e=>e.type.endsWith('-error')||e.type==='style-fallback'));
+  assert.equal(events.filter(e=>e.type==='reloaded').length,order?1:0);
 } finally {
   if(child.exitCode===null&&child.signalCode===null) child.kill('SIGINT');
   if(opened) agent('close');
   const [code]=await done;
   assert.equal(code,0);
+  if(order&&events.some(e=>e.type==='ready'))save('closed',stale(events.find(e=>e.type==='ready').session));
 }

@@ -182,11 +182,17 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
         scale,
         [v.width(), v.height()],
         snapshot.page_scroll_px(),
-        nodes
+        nodes,
+        selected,
+        [
+            key.generation().get(),
+            key.style_revision().get(),
+            key.environment_revision().get(),
+            key.intrinsic_size_revision().get(),
+            key.scroll_state_revision().get(),
+            sequence
+        ]
     ]);
-    if point.is_some() {
-        data.as_array_mut()?.push(json!(selected));
-    }
     let mut encoded = serde_json::to_vec(&data).ok()?;
     // 외부 봉투의 PID와 보고 번호 공간을 남긴다. 상세 값 때문에 기본 트리를 잃지 않는다.
     if encoded.len() > 65_456 {

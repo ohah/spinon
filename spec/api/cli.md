@@ -164,6 +164,8 @@ node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bun
 
 ## 문서 트리 조회
 
+모바일 개발 앱에서는 트리와 노드의 [sceneKey](../internal/0113-document-inspect.md#제출-장면의-변경-번호)를 같은 revision의 document-frame 로그와 비교할 수 있다. 예를 들어 sceneKey.style은 인라인 높이만 바꿨을 때 0에서 1로 증가했다. 조회 조건에는 기존 revision을 쓴다. 웹과 예전 모바일 보고에는 이 필드가 없다.
+
 [화면에서 직접 선택](../internal/0117-source-locations.md#화면-선택)하려면 문서 앱을 `node packages/cli/src/main.mjs dev --pick --project packages/cli/examples/components --platform web`으로 시작한다. 일반 탭은 선택에 쓰인다. 요소를 누르고 sessions에서 최신 번호를 받아 `node packages/cli/src/main.mjs inspect selected --session "$SESSION" --revision "$REVISION" --json`으로 조회한다. 선택 전·코드 교체 직후에는 STALE이다. 다른 종류의 앱에 --pick을 쓰면 USAGE다.
 
 요소에 [스타일과 상자](../internal/0117-source-locations.md#스타일과-상자)가 있으면 computed.fontSize로 글자 크기를, boxModel.contentSize로 콘텐츠의 너비와 높이를 CSS 픽셀로 읽는다. boxModel.padding은 위·오른쪽·아래·왼쪽 순서다. 예를 들어 Android 2.625배에서 너비 280 CSS 픽셀은 bounds의 너비 735에 해당한다.

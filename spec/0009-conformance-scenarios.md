@@ -1,6 +1,6 @@
 # 0009 · 적합성 시나리오 카탈로그
 
-**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 중 4개와 추가 조합 1개 실행
+**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 중 5개와 추가 조합 1개 실행
 
 이 문서는 첫 적합성 작업의 입력·oracle·관찰값·판정 경계를 제안한다. `제안`은 구현·지원·통과를 뜻하지 않는다. 각 시나리오의 실행 결과는 웹·Android·iOS별로 따로 기록하며, 현재 공개 지원 완료 API는 [API 목록](api/index.md)과 같이 0개다.
 
@@ -71,7 +71,7 @@
 - **입력:** 하나의 handler에서 시작 marker, 노드 text 변경 commit, 같은 handler의 즉시 조회, 종료 marker, `queueMicrotask` marker를 기록하고 frame marker를 별도 수집한다.
 - **기대:** 동기 commit/조회가 계약으로 채택될 경우 `handler-start → committed-value-read → handler-end → microtask`가 보존되고, GPU/frame 완료는 handler 완료를 동기 차단하지 않는다. 각 trace에는 document/style/environment/frame revision을 함께 저장한다.
 - **negative control:** stale snapshot, callback 취소, session close 후 callback, commit 실패는 이전 문서 상태를 보존하며 잘못된 완료·표시 marker를 만들지 않아야 한다.
-- **플랫폼 상태:** 웹 미실행 · Android 미실행 · iOS 미실행. public commit·microtask checkpoint·frame completion 사이의 지원 계약이 미정이어서 현재 예상 순서는 제안이며 실행 gate는 차단이다.
+- **플랫폼 상태:** Chrome 159, Android 17 AVD와 iOS 26.2 Simulator의 [개발 앱 30단계와 별도 V8 검사](internal/evidence/s08-async-2026-12-28/README.md)에서 [제안 순서](../plan/s08-async.md)를 관찰했다. rAF와 모바일의 제출 보고를 구별한다. OS 표시 완료 시점과 공개 commit·microtask checkpoint·frame completion 지원 계약이 미정이므로 공식 판정은 차단이다.
 
 ### SC-DIAG-001 · 미지원 CSS의 위치와 이유
 

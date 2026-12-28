@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {compile} from '../../src/bundle.mjs';
+import {devCompiler} from '../../src/refresh.mjs';
+import {digest} from '../../src/graph-files.mjs';
+
+const [path,selected,system]=process.argv.slice(2);
+const root=resolve(path),file=fileURLToPath(import.meta.url);
+const project=fileURLToPath(new URL('./',import.meta.url));
+const compilers=['vite','rspack'],platforms=['web','ios','android'];
+async function verify(bundler,platform){
+  const web=platform==='web';
+  const dir=join(root,bundler,platform);
+  const read=name=>readFileSync(join(dir,name));
+  const json=name=>JSON.parse(read(name+'.json'));
+  const build=json('build');
+  assert.equal(build.platform,platform);
+  assert.equal(build.bundler,bundler);
+  assert.equal(build.entry,digest(readFileSync(join(project,'App.jsx'))));
+  assert.equal(build.css,digest(readFileSync(join(project,'App.css'))));
+  if(web)assert.match(build.browser,/HeadlessChrome\/159\./);
+  const {report}=await devCompiler(compile,project,platform,bundler,'document')();
+  assert.deepEqual(report.files,build.files);
+  assert.deepEqual(report.modules.toSorted(),build.modules.toSorted());
+  let previous,button;
+  for(let i=0;i<5;i++){
+    const {rows,scene}=json('stage-'+i);
+    const event=json('report-'+i);
+    assert.equal(read('stage-'+i+'.png').subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+    assert.equal(scene.platform,platform);
+    assert.equal(scene.source,web?'dom':'gpu-submit');
+    assert.equal(scene.generation,i<3?1:2);
+    assert.ok(Number.isSafeInteger(scene.frame)&&scene.frame>0);
+    assert.equal(scene.nodes.length,13);
+    const {revision,generation,source,frame,submitUs,sceneKey}=scene;
+    const summary={revision,generation,source,frame,count:scene.nodes.length};
+    if(!web)Object.assign(summary,{submitUs,sceneKey});
+    if(i)summary.prior='STALE';
+    assert.deepEqual(event,summary);
+    const labels=rows.map(row=>row.label).filter(Boolean);
+    const step=Math.min(2,i);
+    const orders=['결과 0 대기','결과 1 SRXEMF','결과 2 SRXEMF'];
+    const numbers=['번호 없음',...web?['번호 0 1 1','번호 0 1 1']:['번호 5/2 6/2 6/2','번호 10/3 11/3 11/3']];
+    assert.deepEqual(labels.filter(v=>v!=='스피논'),['순서 검사',orders[step],numbers[step],'취소 유지','실행']);
+    const controls=scene.nodes.filter(n=>n.tag==='button');
+    assert.equal(controls.length,1);
+    assert.equal(controls[0].disabled,false);
+    button??=controls[0].node;
+    assert.equal(controls[0].node,button);
+    const [left,top]=controls[0].bounds.map(x=>x/(scene.scale||1));
+    assert.ok(Math.abs(left-(i<3?20:40))<=0.5);
+    assert.ok(Math.abs(top-[176,176,176,196,212][i])<=0.5);
+    if(web){
+      assert.equal(sceneKey,undefined);
+      assert.equal(submitUs,undefined);
+    }else{
+      assert.equal(scene.scale,platform==='ios'?3:2.625);
+      assert.ok(Number.isSafeInteger(submitUs)&&submitUs>=0);
+      assert.deepEqual(sceneKey,{generation:1,document:[2,7,12,13,14][i],render:i+2,
+        style:Number(i===4),environment:0,intrinsicSize:0,scroll:0,sequence:sceneKey.sequence});
+      assert.equal(sceneKey.document,scene.document);
+      assert.equal(sceneKey.render,scene.render);
+      assert.ok(Number.isSafeInteger(sceneKey.sequence)&&sceneKey.sequence>0);
+      if(previous){
+        assert.equal(scene.pid,previous.pid);
+        assert.ok(sceneKey.sequence>previous.sceneKey.sequence);
+      }
+    }
+    if(previous){
+      assert.ok(scene.revision>previous.revision);
+      if(!web||i!==3)assert.ok(scene.frame>previous.frame);
+    }
+    previous=scene;
+  }
+  assert.deepEqual(json('final'),['결과 2 SRXEMF','취소 유지']);
+  assert.equal(json('closed'),'STALE');
+  assert.equal(json('mcp'),[platform,previous.revision,13,'nodes',button,'CLI MCP STALE ok'].join(' '));
+  console.log(bundler,platform,'빌드와 순서, 변경 번호, CLI·MCP, 종료 확인');
+}
+
+if(selected){
+  assert.ok(compilers.includes(selected)&&platforms.includes(system));
+  await verify(selected,system);
+}else{
+  for(const bundler of compilers)for(const platform of platforms){
+    execFileSync(process.execPath,[file,root,bundler,platform],{stdio:'inherit'});
+  }
+}

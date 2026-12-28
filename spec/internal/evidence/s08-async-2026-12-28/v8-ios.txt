@@ -1,0 +1,10 @@
+scheduler.sha256=a622a3cc99b0b1ffd75a8676eac405962edc6d2086a50f52f537a9cda2645557
+mobile.sha256=97a1f9d4e585b9d5a395294471f0b2653d09c3eb022adc63e3f7b32f55db34a5
+renderer.sha256=f0bc7b03d2ac86f5cb6efc9b1f162e2c7e2c4bd98f2d3253170b31cc044069f6
+frames=invalid,sync,first,micro,last,next fault=1 quota=1024 stale=refused isolated=1
+timer_pause=1 invalid=3 before=micro after=micro,once,interval,after resumed_new=1
+timers=sync,after,promise,microtask,chained,[true,arg,7],nested,next,1,2,end
+microtask_error=-4 timer_error=-4 resumed=1 duplicate=0
+cancel=-8 pending_disposed=1 reopened=1
+commit_failure=-4 previous_text=stable callbacks_after_failure=0
+d5752827fcef0c661a13c01b224cd9d7666e390d52ecc069a3554726b496ffdb
