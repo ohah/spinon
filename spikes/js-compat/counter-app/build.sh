@@ -37,6 +37,9 @@ else
 fi
 common=(-D"$define"=1 -I"$out/scripts" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
   -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
+if [[ "${SPINON_CLI_NETWORK:-0}" = 1 && "$mode" = document && "$platform" != both ]]; then
+  common+=(-DSPINON_NETWORK_HOST=1)
+fi
 if [[ "${SPINON_CLI_PREVIEW:-0}" = 1 && "$platform" != both ]]; then
   common+=(-DSPINON_CLI_PREVIEW=1 -I"$PWD")
 fi
@@ -87,7 +90,11 @@ if [[ "$platform" = android ]]; then
     # 표면 크기는 SpinonActivity가 갱신하고 V8과 검색·편집 상태는 유지한다.
     config=' android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"'
   fi
-  sed -e "s/package=\"dev.spinon.counter\"/package=\"$SPINON_CLI_ID\"/" \
+  internet=""
+  if [[ "${SPINON_CLI_NETWORK:-0}" = 1 && "$mode" = document ]]; then
+    internet='<uses-permission android:name="android.permission.INTERNET"/>'
+  fi
+  sed -e "s|<application |$internet<application |" -e "s/package=\"dev.spinon.counter\"/package=\"$SPINON_CLI_ID\"/" \
     -e "s/name=\"\\.CounterActivity\"/name=\"dev.spinon.counter.${name}Activity\"$config/" \
     -e "s/스피논 카운터 시험/$label/" AndroidManifest.xml > "$manifest"
 else

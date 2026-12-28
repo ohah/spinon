@@ -183,7 +183,7 @@ export async function dev(directory, device, options, emit) {
       ? () => compileFramework(directory,device.platform,'development',options.framework,options.bundler)
       : devCompiler(compile,directory,device.platform,options.bundler,options.renderer);
     const initial = await build();
-    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick) : null;
+    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick,options.networkOrigin) : null;
     if (ctrl.signal.aborted) return;
     session = publish(device,pkg?.id || 'web',emit,directory,options.pick);
     session.build(initial.report,initial.locations,initial.css);

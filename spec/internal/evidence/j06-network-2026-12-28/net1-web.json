@@ -1,0 +1,70 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 184,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "출석 기록실패 6 Error시작",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "출석 기록",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 60
+      },
+      "label": "실패 6 Error",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": false,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 92
+      },
+      "label": "시작",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/hello",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "HEAD",
+      "path": "/head",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    }
+  ],
+  "forbidden": 0
+}

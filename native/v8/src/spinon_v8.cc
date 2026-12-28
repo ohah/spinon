@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstring>
 #include <cstdlib>
 #include <limits>
 #include <map>
@@ -70,6 +71,10 @@ struct SpinonV8Runtime {
   SpinonDecoderHost decoder_host{};
   SpinonUrlCallback url = nullptr;
   bool fetch_objects_enabled = false;
+  void *network_user = nullptr;
+  SpinonNetworkStart network_start = nullptr;
+  SpinonNetworkCancel network_cancel = nullptr;
+  v8::Global<v8::Function> network_reply;
   std::map<SpinonDecoder *, std::unique_ptr<SpinonDecoder>> decoders;
   SpinonTaskDiagnostics diagnostics;
   std::string last_diagnostics;
@@ -874,6 +879,7 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 #include "spinon_tasks.inc"
 #include "spinon_frames.inc"
 #include "spinon_url.inc"
+#include "spinon_network.inc"
 #include "spinon_fetch.inc"
 #include "spinon_modules.inc"
 
@@ -1164,6 +1170,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     v8::Isolate::Scope isolate_scope(runtime->isolate);
     runtime->diagnostics.pending.clear();
     runtime->frame_callbacks.clear();
+    runtime->network_reply.Reset();
     runtime->timers.clear();
     runtime->decoders.clear();
     runtime->node_wrappers.clear();

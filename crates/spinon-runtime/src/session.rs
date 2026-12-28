@@ -29,6 +29,8 @@ mod actor;
 mod button;
 mod frames;
 mod modules;
+#[cfg(feature = "network-host")]
+mod network;
 pub use button::{RuntimeButtonAdmissionError, RuntimeButtonDispatchError, RuntimeButtonReply};
 mod priority_probe;
 mod report;

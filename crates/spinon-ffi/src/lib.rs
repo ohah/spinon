@@ -324,6 +324,37 @@ mod tests {
     type TestWrite = unsafe extern "C" fn(*mut std::ffi::c_void, *const u8, usize) -> i32;
     type TestUrl = unsafe extern "C" fn(*const u8, usize, TestWrite, *mut std::ffi::c_void) -> i32;
 
+    #[cfg(feature = "network-host")]
+    #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_network_host(
+        _: *mut TestV8Runtime,
+        _: *mut std::ffi::c_void,
+        _: unsafe extern "C" fn(
+            *mut std::ffi::c_void,
+            u32,
+            *const u8,
+            usize,
+            *const u8,
+            usize,
+        ) -> i32,
+        _: unsafe extern "C" fn(*mut std::ffi::c_void, u32),
+    ) -> i32 {
+        -1
+    }
+
+    #[cfg(feature = "network-host")]
+    #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_network_reply(
+        _: *mut TestV8Runtime,
+        _: u32,
+        _: *const u8,
+        _: usize,
+        _: *const u8,
+        _: usize,
+    ) -> i32 {
+        -1
+    }
+
     #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_enable_fetch_objects(_: *mut TestV8Runtime) -> i32 {
         -1

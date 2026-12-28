@@ -8,6 +8,10 @@
 
 [analyze 명령](analysis.md)은 앱을 설치하지 않고 개발용 JS·소스맵의 파일별 크기와 시간, [문서 앱에 포함된 CSS와 PNG](analysis.md#문서-앱에-포함된-자원)의 크기를 기록한다.
 
+## 모바일 문서 앱의 네트워크
+
+`spinon.json`의 `renderer`가 `document`라면 `networkOrigin`으로 HTTPS 출처 한 개를 지정할 수 있다. 예를 들어 `"networkOrigin": "https://api.example.org"`를 설정한 뒤 build 또는 dev를 다시 실행한다. 설정을 생략하면 모바일 앱에 fetch를 설치하지 않는다. 잘못된 형식은 프로젝트 오류 3으로 거절한다. [허용되는 주소와 전송 한도](network.md)를 참고한다.
+
 ## Vue와 Svelte 프로젝트
 
 개발용 Vite 8.3.1 또는 Rspack 2.2.7 문서 앱으로 [Vue 3.5.48](vue.md)과 [Svelte 5.63.0](svelte.md)을 사용할 수 있다. 첫 버전은 0.1.0-draft이며 기본 생성은 React다. [세 플랫폼에서 출석 기록을 실행했다](../internal/evidence/x16-frameworks-2026-12-28/README.md).

@@ -19,4 +19,4 @@ copy.text().then(console.log); // {"ok":false}
 - Response는 기본 200, 200~599 밖은 RangeError다. 204·205·304에는 본문을 지정할 수 없다. 200~299이면 ok다. error는 상태 0, redirect는 기본 302이며 유효한 리다이렉트 상태만 허용한다. json은 기본 application/json을 설정한다.
 - 문자열과 URLSearchParams는 UTF-8, 고정 길이 버퍼와 뷰는 해당 바이트의 복사본으로 저장한다. text·json·arrayBuffer·bytes는 Promise를 돌려준다. null 본문은 반복해서 읽을 수 있다. 실제 본문은 첫 읽기 시작 시 사용 처리하며 다시 읽으면 TypeError로 거절한다. 소비 뒤 clone은 동기 TypeError다.
 - [바이너리와 폼](0097-binary-bodies.md)은 Blob·File·FormData의 본문 생성과 blob·formData 읽기 범위를 정한다.
-- 네트워크 전송이나 상대 주소의 기본 출처를 제공하지 않는다. [기본 독자의 메모리 본문](0098-readable-streams.md)은 제공한다. fetch, 네트워크 스트림, 캐시·쿠키·자격 증명·출처 정책, 전송 실패 및 취소는 미구현이다. 위 예제는 전송을 시도하지 않는다. 전체 Web IDL 변환과 요청 옵션은 미판정이다.
+- 이 로컬 객체 계층은 네트워크 전송이나 상대 주소의 기본 출처를 제공하지 않는다. [기본 독자의 메모리 본문](0098-readable-streams.md)은 제공한다. 문서 앱의 [선택적 전송](0123-network-host.md)은 출처·실패·취소를 별도로 처리한다. 네트워크 스트림과 캐시, 쿠키와 자격 증명은 제공하지 않는다. 위 예제는 전송을 시도하지 않는다. 전체 Web IDL 변환과 요청 옵션은 미판정이다.

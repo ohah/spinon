@@ -157,7 +157,7 @@ class Response {
   get status() {return response(this).status;}
   get statusText() {return response(this).statusText;}
   get ok() {const status = response(this).status; return status >= 200 && status < 300;}
-  get url() {response(this); return '';}
+  get url() {return response(this).url ?? '';}
   get redirected() {response(this); return false;}
   get headers() {return response(this).headers;}
   clone() {return makeResponse(cloneState(response(this)));}

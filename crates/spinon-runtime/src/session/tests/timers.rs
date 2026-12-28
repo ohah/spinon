@@ -87,6 +87,8 @@ fn timer_competes_at_its_due_time_and_never_overtakes_input() {
             } => node_id,
             _ => panic!("입력 명령이 필요합니다"),
         },
+        #[cfg(feature = "network-host")]
+        Some(ReadyTask::Network(_)) => panic!("기본 세션에 전송 결과가 없습니다"),
         Some(ReadyTask::Frame(_)) => panic!("기본 세션에 프레임 요청이 없습니다"),
         Some(ReadyTask::Timer) => 0,
         None => -1,

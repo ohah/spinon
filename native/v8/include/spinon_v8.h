@@ -98,6 +98,12 @@ int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime);
 typedef int32_t (*SpinonStringWrite)(void *, const uint8_t *, size_t);
 typedef int32_t (*SpinonUrlCallback)(const uint8_t *, size_t, SpinonStringWrite, void *);
 int32_t spinon_v8_runtime_enable_url(SpinonV8Runtime *runtime, SpinonUrlCallback callback);
+/* 소유 스레드에서만 호출한다. 요청 포인터는 start가 반환할 때까지, user와
+ * 두 함수는 runtime_free 반환까지 유효하다. 전송 스레드는 V8에 진입하지 않는다. */
+typedef int32_t (*SpinonNetworkStart)(void *, uint32_t, const uint8_t *, size_t, const uint8_t *, size_t);
+typedef void (*SpinonNetworkCancel)(void *, uint32_t);
+int32_t spinon_v8_runtime_network_host(SpinonV8Runtime *, void *, SpinonNetworkStart, SpinonNetworkCancel);
+int32_t spinon_v8_runtime_network_reply(SpinonV8Runtime *, uint32_t, const uint8_t *, size_t, const uint8_t *, size_t);
 int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runtime);
 typedef struct SpinonDecoderHost {
   void *(*open)(const uint8_t *, size_t, uint32_t, SpinonStringWrite, void *);

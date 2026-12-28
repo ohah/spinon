@@ -348,6 +348,11 @@ void spinon_runtime_session_free(SpinonRuntimeSession *session);
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new(char *output,
                                                   size_t output_capacity);
 /* 최대 1 MiB UTF-8 HTML을 렌더러 소유로 시작합니다. 해제는 host_free로 합니다. */
+#ifdef SPINON_NETWORK_HOST
+SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_network_app(
+    const uint8_t *source, size_t source_length, const uint8_t *origin,
+    size_t origin_length, char *output, size_t output_capacity);
+#endif
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_app(
     const uint8_t *source, size_t source_length, char *output,
     size_t output_capacity);

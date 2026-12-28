@@ -93,12 +93,43 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_new_app(
     }
 }
 
+#[cfg(feature = "network-host")]
+#[unsafe(no_mangle)]
+/// 빌드가 지정한 단일 출처의 전송을 허용한 문서 앱을 생성합니다.
+///
+/// # Safety
+/// source와 origin은 각각 지정한 길이만큼 읽을 수 있어야 합니다. output은 지정한
+/// 크기만큼 쓸 수 있어야 합니다. 반환한 호스트는 host_free로 한 번 해제합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_new_network_app(
+    source: *const u8,
+    source_length: usize,
+    origin: *const u8,
+    origin_length: usize,
+    output: *mut c_char,
+    output_capacity: usize,
+) -> *mut SpinonRuntimeGpuHost {
+    if origin.is_null() || origin_length == 0 || origin_length > 2048 {
+        return ptr::null_mut();
+    }
+    let Ok(origin) = str::from_utf8(unsafe { slice::from_raw_parts(origin, origin_length) }) else {
+        return ptr::null_mut();
+    };
+    unsafe {
+        new_html_host(source, source_length, output, output_capacity, |html| {
+            let (session, report) = spinon_runtime::RuntimeSession::new_network_app(html, origin)?;
+            let mut host = RuntimeGpuHost::from_session(session);
+            host.root_html_default_render = true;
+            Ok((host, report))
+        })
+    }
+}
+
 unsafe fn new_html_host(
     source: *const u8,
     source_length: usize,
     output: *mut c_char,
     output_capacity: usize,
-    create: fn(&str) -> Result<(RuntimeGpuHost, String), String>,
+    create: impl FnOnce(&str) -> Result<(RuntimeGpuHost, String), String>,
 ) -> *mut SpinonRuntimeGpuHost {
     if output.is_null() || output_capacity == 0 {
         return ptr::null_mut();

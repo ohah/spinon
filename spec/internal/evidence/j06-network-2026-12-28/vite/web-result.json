@@ -1,0 +1,132 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 216,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "출석 기록완료 15HEAD ReadableStream 204 ReadableStream시작",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "출석 기록",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 60
+      },
+      "label": "완료 15",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 92
+      },
+      "label": "HEAD ReadableStream 204 ReadableStream",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": false,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 124
+      },
+      "label": "시작",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/hello",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "HEAD",
+      "path": "/head",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "POST",
+      "path": "/post",
+      "body": "00017fff",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/missing",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/empty",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/redirect",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "POST",
+      "path": "/broken",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/wait",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/end",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    }
+  ],
+  "forbidden": 0,
+  "aborted": 1
+}

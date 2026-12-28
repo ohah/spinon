@@ -70,17 +70,26 @@ struct AppHost {
   const char *script() const { return kRenderer; }
 #endif
 
+  SpinonRuntimeGpuHost *createSession(const char *html, size_t length) {
+    auto *data = reinterpret_cast<const uint8_t *>(html);
+#ifdef SPINON_NETWORK_HOST
+    return spinon_runtime_gpu_host_new_network_app(data, length,
+        reinterpret_cast<const uint8_t *>(kNetworkOrigin), sizeof(kNetworkOrigin) - 1,
+        report, sizeof(report));
+#else
+    return spinon_runtime_gpu_host_new_app(data, length, report, sizeof(report));
+#endif
+  }
+
   explicit AppHost(const char *dir) {
 #ifdef SPINON_CLI_PREVIEW
     std::string shell = kShell;
     source = kRenderer;
     if (!dir || !spinon_preview::ReadDocument(dir, shell, source)) return;
     source.insert(0, spinon_preview::kStart);
-    host = spinon_runtime_gpu_host_new_app(reinterpret_cast<const uint8_t *>(shell.data()),
-                                           shell.size(), report, sizeof(report));
+    host = createSession(shell.data(), shell.size());
 #else
-    host = spinon_runtime_gpu_host_new_app(reinterpret_cast<const uint8_t *>(kShell),
-                                           sizeof(kShell) - 1, report, sizeof(report));
+    host = createSession(kShell, sizeof(kShell) - 1);
 #endif
   }
 

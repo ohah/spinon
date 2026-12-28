@@ -1,0 +1,12 @@
+{
+  "web/app.js": "fc288079939f6f16616d3b5cf5216cf81bd276fd23dbbabd6a96ef87877bc797",
+  "web/index.html": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768",
+  "android/app.js": "3685cc6d7050fcfe61dc657672dee1a5d7ac3c5244f720640ca1c6933dc8ff1b",
+  "android/Spinon.apk": "1dc7356c2450fe7b0c11a22b66bc8d22c7e54b8ed5be5eabc1bda9c3eab8ccda",
+  "ios/app.js": "3685cc6d7050fcfe61dc657672dee1a5d7ac3c5244f720640ca1c6933dc8ff1b",
+  "ios/Spinon.app/Spinon": "2c9fa25fa6453e7e35590c01f51405dc33e54868c494f64c437a06018b9dd3e9",
+  "android-default/app.js": "95a989c16ff5f5c7423d4af37c404dd2c9336f78db373c4b1109a5b960f6e3dc",
+  "android-default/Spinon.apk": "ddd6ca8adf9cf958d66ac3fce9685ec3bf5dd52a198f56b4c86d29bf61b2aa06",
+  "ios-default/app.js": "95a989c16ff5f5c7423d4af37c404dd2c9336f78db373c4b1109a5b960f6e3dc",
+  "ios-default/Spinon.app/Spinon": "cdaf9a42e2a0dde647bb529f7eb8202f05fbf4fff80c430e36f1620abcbfce2f"
+}

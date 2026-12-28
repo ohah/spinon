@@ -11,12 +11,16 @@ pub(super) struct SchedulerState {
     pub(super) stopped: bool,
     timers_paused: bool,
     pub(super) frames: Option<FrameSource>,
+    #[cfg(feature = "network-host")]
+    pub(super) network: super::network::Queue,
 }
 
 pub(super) enum ReadyTask {
     Command(QueuedCommand),
     Timer,
     Frame(FramePulse),
+    #[cfg(feature = "network-host")]
+    Network(super::network::Reply),
 }
 
 pub(super) struct QueuedCommand {
@@ -30,6 +34,8 @@ pub(super) struct QueuedCommand {
 pub(super) struct TaskScheduler {
     pub(super) state: Mutex<SchedulerState>,
     available: Condvar,
+    #[cfg(feature = "network-host")]
+    pub(super) origin: Option<url::Url>,
 }
 
 pub(super) enum EnqueueError {
@@ -45,8 +51,12 @@ impl TaskScheduler {
                 stopped: false,
                 timers_paused: false,
                 frames: None,
+                #[cfg(feature = "network-host")]
+                network: Default::default(),
             }),
             available: Condvar::new(),
+            #[cfg(feature = "network-host")]
+            origin: None,
         }
     }
 
@@ -148,6 +158,25 @@ impl TaskScheduler {
             // 재개 통지를 받으면 호출 때 받은 원래 기한과 다시 비교한다.
             let deadline = deadline.filter(|_| !state.timers_paused);
             let now = Instant::now();
+            #[cfg(feature = "network-host")]
+            if !state.stopped
+                && !state.timers_paused
+                && let Some(reply) = state.network.replies.front()
+                && deadline.is_none_or(|due| reply.ready <= due)
+                && state
+                    .frames
+                    .as_ref()
+                    .and_then(|source| source.pending)
+                    .is_none_or(|frame| reply.ready <= frame.received)
+                && state.queue.front(TaskPriority::UserBlocking).is_none()
+                && state
+                    .queue
+                    .front(TaskPriority::UserVisible)
+                    .is_none_or(|command| reply.ready <= command.enqueued_at)
+                && let Some(reply) = state.network.take()
+            {
+                return Some(ReadyTask::Network(reply));
+            }
             // 입력을 우선하고, 그 외에는 먼저 준비된 화면 신호·타이머·일반 작업을 고른다.
             if !state.stopped
                 && let Some(frame) = state.frames.as_ref().and_then(|source| source.pending)
@@ -199,6 +228,8 @@ impl TaskScheduler {
         let mut state = lock(&self.state);
         state.stopped = true;
         state.frames = None;
+        #[cfg(feature = "network-host")]
+        state.network.stop();
         self.available.notify_all();
     }
 

@@ -163,6 +163,15 @@ pub(super) fn actor_loop(
         let _ = ready.send(Err("V8 URL API를 설치하지 못했습니다".to_owned()));
         return;
     }
+    #[cfg(feature = "network-host")]
+    let _network = match super::network::Host::install(&scheduler, runtime) {
+        Ok(host) => host,
+        Err(message) => {
+            unsafe { spinon_v8_runtime_free(runtime) };
+            let _ = ready.send(Err(message.to_owned()));
+            return;
+        }
+    };
     if unsafe { crate::v8::spinon_v8_runtime_enable_fetch_objects(runtime) } != 0 {
         unsafe { spinon_v8_runtime_free(runtime) };
         let _ = ready.send(Err("V8 요청과 응답 객체를 설치하지 못했습니다".to_owned()));
@@ -190,6 +199,8 @@ pub(super) fn actor_loop(
 
     let mut failures = TaskFailures::default();
     let mut frames = TaskFailures::default();
+    #[cfg(feature = "network-host")]
+    let mut network_failures = TaskFailures::default();
     loop {
         // 평가, 이벤트, 타이머, 프레임과 그 마이크로태스크를 모두 마친 시점에만 조회한다.
         if accepts_frames {
@@ -201,7 +212,7 @@ pub(super) fn actor_loop(
         };
         let queued = match task {
             ReadyTask::Command(queued) => queued,
-            ReadyTask::Timer | ReadyTask::Frame(_) => {
+            task => {
                 let Ok(generation) = begin_execution(&control, runtime) else {
                     // 종료 신호와 만료가 경합해도 대기 명령의 거부 응답은 전달한다.
                     scheduler.stop();
@@ -209,16 +220,18 @@ pub(super) fn actor_loop(
                 };
                 callbacks.reset_operation();
                 let revision = callbacks.document.document_revision();
-                let (result, errors) = if let ReadyTask::Frame(pulse) = task {
-                    (
+                let (result, errors) = match task {
+                    ReadyTask::Frame(pulse) => (
                         unsafe { crate::v8::spinon_v8_runtime_run_frame(runtime, pulse.age_us()) },
                         &mut frames,
-                    )
-                } else {
-                    (
+                    ),
+                    #[cfg(feature = "network-host")]
+                    ReadyTask::Network(reply) => (reply.deliver(runtime), &mut network_failures),
+                    ReadyTask::Timer => (
                         unsafe { spinon_v8_runtime_run_timer(runtime) },
                         &mut failures,
-                    )
+                    ),
+                    ReadyTask::Command(_) => unreachable!("일반 명령은 앞에서 분리됩니다"),
                 };
                 let changed = publish_document_change(&callbacks, &ua_cascade, revision)
                     .is_some_and(|(_, _, submitted)| submitted);
@@ -319,6 +332,8 @@ pub(super) fn actor_loop(
                 });
                 failures.append_to("timer", &mut report);
                 frames.append_to("frame", &mut report);
+                #[cfg(feature = "network-host")]
+                network_failures.append_to("network", &mut report);
                 append_task_diagnostics(runtime, &mut report);
                 append_snapshot_submission_report(&mut report, snapshot_submission);
                 send_reply(reply, OperationResponse { status, report }, trace_cookie);
@@ -473,6 +488,8 @@ pub(super) fn actor_loop(
                     format!("{report} post_v8_us={post_v8_us} report_build_us={report_build_us}");
                 failures.append_to("timer", &mut report);
                 frames.append_to("frame", &mut report);
+                #[cfg(feature = "network-host")]
+                network_failures.append_to("network", &mut report);
                 append_task_diagnostics(runtime, &mut report);
                 append_snapshot_submission_report(&mut report, snapshot_submission);
                 let report_finalize_us = report_finalize_started_at.elapsed().as_micros();

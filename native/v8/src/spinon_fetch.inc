@@ -1,4 +1,4 @@
-// 전송 계층을 설치하지 않는다. 요청과 응답 객체는 지속 세션의 기본형에만 의존한다.
+// 빌드가 전송 호스트를 지정한 경우에만 fetch를 기본 객체와 함께 설치한다.
 extern "C" int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runtime) {
   if (!runtime || runtime->fetch_objects_enabled || !runtime->tasks_enabled ||
       !runtime->url || !runtime->decoder_host.open) return -1;
@@ -9,16 +9,31 @@ extern "C" int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runti
   v8::Context::Scope current(context);
   v8::TryCatch caught(iso);
   constexpr char kSource[] =
-      "(() => { 'use strict';\n"
+      "((submitNetwork, cancelNetwork) => { 'use strict';\n"
 #include "spinon_headers.inc"
 #include "spinon_streams.inc"
 #include "spinon_binary.inc"
 #include "spinon_multipart.inc"
 #include "spinon_fetch_objects.inc"
-      "\n})();";
+#include "spinon_network_facade.inc"
+      "\n});";
   v8::Local<v8::Script> script;
+  v8::Local<v8::Value> factory, reply;
   if (!v8::Script::Compile(context, v8::String::NewFromUtf8Literal(iso, kSource)).ToLocal(&script) ||
-      script->Run(context).IsEmpty()) return -1;
+      !script->Run(context).ToLocal(&factory) || !factory->IsFunction()) return -1;
+  v8::Local<v8::Value> args[] = {v8::Undefined(iso), v8::Undefined(iso)};
+  if (runtime->network_start) {
+    v8::Local<v8::Function> start, cancel;
+    if (!v8::Function::New(context, NetworkStart).ToLocal(&start) ||
+        !v8::Function::New(context, NetworkCancel).ToLocal(&cancel)) return -1;
+    args[0] = start;
+    args[1] = cancel;
+  }
+  if (!factory.As<v8::Function>()->Call(context, v8::Undefined(iso), 2, args).ToLocal(&reply)) return -1;
+  if (runtime->network_start) {
+    if (!reply->IsFunction()) return -1;
+    runtime->network_reply.Reset(iso, reply.As<v8::Function>());
+  }
   runtime->fetch_objects_enabled = true;
   return 0;
 }

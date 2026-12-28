@@ -43,6 +43,18 @@ export function project(path) {
   return projectInfo(path).directory;
 }
 
+export function networkOrigin(value) {
+  if (value === undefined) return;
+  let url;
+  if (typeof value === 'string' && value.length <= 2048) {
+    try { url = new URL(value); } catch {}
+  }
+  demand(url && url.origin === value && (url.protocol === 'https:' ||
+    (url.protocol === 'http:' && url.hostname === '127.0.0.1' && url.port && url.port !== '0')),
+    'PROJECT','networkOrigin에는 경로 없는 HTTPS 출처 또는 http://127.0.0.1과 포트를 지정하세요.');
+  return value;
+}
+
 export function projectInfo(path) {
   const directory = resolve(path ?? '.');
   try {
@@ -50,19 +62,21 @@ export function projectInfo(path) {
     const stat = lstatSync(path);
     if (!stat.isFile() || stat.size > 65536) throw new Error();
     const config = JSON.parse(readFileSync(path,'utf8'));
+    const origin = networkOrigin(config?.networkOrigin);
+    if (origin && config.renderer !== 'document') throw new Diagnostic('PROJECT','networkOrigin은 문서 앱에서만 지원합니다.');
     if (config?.framework !== undefined) {
       const {framework,entry} = config;
       if (config.schemaVersion===1 && ['vue','svelte'].includes(framework) && config.renderer==='document'
           && entry==='App.'+framework && lstatSync(join(directory,entry)).isFile()) {
-        return {directory:realpathSync(directory),renderer:config.renderer,framework};
+        return {directory:realpathSync(directory),renderer:config.renderer,framework,...(origin ? {origin} : {})};
       }
       throw new Error();
     }
     const file = join(directory, 'App.jsx');
     if (config?.schemaVersion === 1 && config.entry === 'App.jsx' && lstatSync(file).isFile() &&
         (config.renderer === undefined || config.renderer === 'document') &&
-        realpathSync(file) === join(realpathSync(directory), 'App.jsx')) return {directory:realpathSync(directory),renderer:config.renderer};
-  } catch {}
+        realpathSync(file) === join(realpathSync(directory), 'App.jsx')) return {directory:realpathSync(directory),renderer:config.renderer,...(origin ? {origin} : {})};
+  } catch (error) { if (error instanceof Diagnostic) throw error; }
   throw new Diagnostic('PROJECT', 'spinon.json 버전 1과 App.jsx 또는 문서 앱의 framework와 App.vue·App.svelte를 확인하세요.');
 }
 

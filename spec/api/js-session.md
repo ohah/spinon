@@ -65,7 +65,7 @@ requestAnimationFrame(first => {
 })();
 ```
 
-[구현과 변경 제한](../internal/0095-fetch-objects.md) · [Chrome과 모바일 비교](../internal/evidence/j06-fetch-2026-12-27/README.md). 이 세션에 네트워크 전송용 fetch는 없다. 실제 HTTP, 리다이렉트 추적, 쿠키·인증·출처 및 전송 중 취소는 미구현이다.
+[구현과 변경 제한](../internal/0095-fetch-objects.md) · [Chrome과 모바일 비교](../internal/evidence/j06-fetch-2026-12-27/README.md). 기본 세션에는 전송용 fetch가 없다. [전송을 선택한 문서 앱](network.md)에서는 단일 출처의 요청과 전송 중 취소를 사용할 수 있다.
 
 ## 바이너리와 읽기 스트림
 

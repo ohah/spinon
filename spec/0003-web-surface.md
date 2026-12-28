@@ -92,7 +92,7 @@ V8 임베딩에는 엔진별 C++ 어댑터가 필요하다. 이 경계는 V8 Iso
 
 ### Fetch 호스트 API 제안
 
-[지속 세션의 로컬 객체](internal/0095-fetch-objects.md)는 헤더와 본문을 전송 없이 검사한다. 아래 NetworkHost와 실제 전송은 미구현이다.
+[지속 세션의 로컬 객체](internal/0095-fetch-objects.md)는 헤더와 본문을 전송 없이 검사한다. [단일 출처의 전송](api/network.md)은 빌드에서 선택한 모바일 문서 앱에 한정한다. [NetworkHost](internal/0123-network-host.md)가 UI와 별도로 전송 결과를 세션 큐에 전달한다.
 
 웹의 `fetch()`는 브라우저 호스트 API다. V8을 임베딩하는 것만으로 제공되지 않는다. 모바일에서도 웹과 같은 호출 표면을 제공하려면 JS의 `fetch`·`Request`·`Response`·`Headers`와 취소 신호를 스피논 호스트 API로 연결해야 한다. 정확한 첫 API 범위와 본문 스트림 지원은 미정이며 현재 지원 API가 아니다.
 
