@@ -1,0 +1,137 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { h, ref, Fragment, onUnmounted } from '@vue/runtime-core';
+import { createDocumentRoot, createAppRoot } from '../src/document.mjs';
+
+function fixture() {
+  let id = 0, dispatch, reject;
+  const batches = [];
+  const host = {
+    __internal: {
+      claimRenderer() {
+        return ops => {
+          if (reject) throw Error('저장 실패');
+          batches.push(ops);
+          return {documentRevision: batches.length, renderTreeRevision: batches.length};
+        };
+      },
+      readDocument(kind) { assert.equal(kind, 8); return {value:++id}; },
+    },
+    onEvent(fn) { dispatch = fn; },
+  };
+  return {root:createDocumentRoot(host), batches, dispatch, reject() { reject = true; }};
+}
+
+test('상태 변경들을 한 묶음으로 보내고 같은 키를 가진 li의 ID를 보존한다', async () => {
+  const {root, batches} = fixture();
+  const list = ref(['a','b','c']), selected = ref('old');
+  root.mount({render:() => h('ul',{class:selected.value},[
+    h(Fragment,null,list.value.map(k => h('li',{key:k},k))),
+  ])});
+  assert.equal(batches.length,1);
+  assert.deepEqual(batches[0].filter(op=>op.type==='createText').map(op=>op.data),['a','b','c']);
+  list.value = ['c','d','a'];
+  selected.value = 'new';
+  await root.flush();
+  assert.equal(batches.length,2);
+  assert.deepEqual(batches[1].filter(op=>op.type==='insertBefore'),[
+    {type:'insertBefore',parent:1,node:6,before:2},
+    {type:'insertBefore',parent:1,node:8,before:2},
+  ]);
+  assert.deepEqual(batches[1].filter(op=>op.type==='remove'),[{type:'remove',parent:1,node:4}]);
+  assert.deepEqual(root.inspect().revision,['2','2']);
+});
+
+test('처리기만 바꾸면 문서 버전이 유지되며 해제와 비활성 후에는 호출되지 않는다', async () => {
+  const {root, dispatch, batches} = fixture();
+  const calls = [], active = ref(true), which = ref('old');
+  root.mount({setup() {
+    onUnmounted(()=>calls.push('unmount'));
+    return () => {
+      const label = which.value;
+      return h('button',{disabled:!active.value,onClick:()=>calls.push(label)},'run');
+    };
+  }});
+  assert.throws(()=>root.mount({}),/마운트/);
+  which.value = 'new';
+  await root.flush();
+  assert.equal(batches.length,1);
+  dispatch(1);
+  active.value = false;
+  await root.flush();
+  assert.deepEqual(root.inspect().targets,[]);
+  dispatch(1);
+  active.value = true;
+  await root.flush();
+  root.unmount();
+  root.unmount();
+  dispatch(1);
+  assert.deepEqual(calls,['new','unmount']);
+  assert.deepEqual(root.inspect().targets,[]);
+});
+
+test('입력 문자열은 같은 대상의 속성 갱신에 반영한다', async () => {
+  const {root, dispatch, batches} = fixture();
+  const value = ref('첫째');
+  root.mount({render:()=>h('input',{value:value.value,onInput:e=>{value.value=e.target.value;}})});
+  dispatch(1);
+  dispatch(3,'다른 노드');
+  dispatch(1,'둘째');
+  await root.flush();
+  assert.deepEqual(batches[1],[{type:'setAttribute',node:1,name:'value',value:'둘째'}]);
+});
+
+test('거절된 묶음은 이전 번호를 유지하고 이후 입력을 막는다', async () => {
+  const {root, dispatch, batches, reject} = fixture();
+  const value = ref(0);
+  root.mount({render:()=>h('button',{onClick:()=>value.value++},String(value.value))});
+  reject();
+  dispatch(1);
+  await assert.rejects(root.flush(),/저장 실패/);
+  assert.deepEqual(root.inspect(),{commits:1,revision:['1','1'],targets:[1],failed:true});
+  dispatch(1);
+  assert.equal(value.value,1);
+  assert.equal(batches.length,1);
+  assert.throws(()=>root.unmount(),/저장 실패/);
+});
+
+test('루트·자식·요소·속성 계약 위반을 문서 발행 전에 거부한다', () => {
+  for (const make of [()=>h('main'),()=>h('input',null,'bad'),()=>h('img',null,[h('p')]),
+    ()=>h('p',{onClick(){}}),()=>h('a',{href:22}),()=>h('input',{onChange(){}}),
+    ()=>h('div',{innerHTML:'bad'}),()=>h('button',{disabled:'true'}),
+    ()=>h(Fragment,null,[h('p'),h('p')]),()=>'text']) {
+    const {root,batches} = fixture();
+    assert.throws(()=>root.mount({render: make}),TypeError);
+    assert.equal(batches.length,0);
+    assert.equal(root.inspect().failed,true);
+  }
+  const {root,batches} = fixture();
+  root.mount({render:()=>h('button',{disabled:'',onClick(){}},'닫힘')});
+  assert.deepEqual(root.inspect().targets,[]);
+  assert.ok(batches[0].some(op=>op.type==='setAttribute' && op.name==='disabled'));
+  assert.throws(()=>createAppRoot({__internal:{readDocument:()=>({value:0})}}),/요소/);
+});
+
+test('기존 앱 컨테이너만 빌려서 마운트하고 다시 비운다', async () => {
+  let id = 100, batch;
+  const tree = new Map([[0,['#document',12]],[12,['HTML',18]],[18,['BODY',20]],[20,['MAIN']]]);
+  const root = createAppRoot({
+    __internal: {
+      claimRenderer:()=>ops=>{batch=ops;return {documentRevision:1n,renderTreeRevision:2n};},
+      readDocument(kind,key,index) {
+        if (kind === 8) return {value:id++};
+        const [text,...children] = tree.get(key);
+        if (kind === 7) return {text:'app'};
+        if (kind === 3) return {value:children.length};
+        if (kind === 4) return {value:children[index]};
+        return {text};
+      },
+    },
+    onEvent(){},
+  });
+  root.mount({render:()=>h('p',null,'첫 화면')});
+  assert.deepEqual(batch.at(-1),{type:'append',parent:20,node:100});
+  root.unmount();
+  assert.deepEqual(batch,[{type:'remove',parent:20,node:100}]);
+  await root.flush();
+});

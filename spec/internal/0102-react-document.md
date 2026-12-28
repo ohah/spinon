@@ -2,7 +2,7 @@
 
 **계약 버전** `0.1.0-draft` · 내부 검증용 · R01·S05
 
-[구현](../../packages/react/src/document.mjs)은 V8 세션의 renderer 소유권을 한 번 획득한다. [기존 버튼 경로](0085-react-button-host.md)와 세션을 공유하지 않는다. 모바일에서 아래와 같이 사용한다.
+[구현](../../packages/react/src/document.mjs)은 [Vue](../api/vue.md)와 같은 [명령 생성기](../../packages/renderer/src/document.mjs)를 사용한다. React는 V8 세션의 renderer 소유권을 한 번 획득한다. [기존 버튼 경로](0085-react-button-host.md)와 세션을 공유하지 않는다. 모바일에서 아래와 같이 사용한다.
 
 ```jsx
 const root = createDocumentRoot();

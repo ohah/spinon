@@ -8,6 +8,7 @@ import { Diagnostic, demand, host, documentHost, virtualList } from './common.mj
 
 const require = createRequire(import.meta.url);
 const router = require.resolve('@spinon/router');
+const rendererCore = createRequire(documentHost).resolve('@spinon/renderer');
 const packages = /^(react|react-dom|react-reconciler|scheduler)(\/[^.]+)?$/;
 const html = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>스피논</title><main id="app"></main><script src="./app.js"></script></html>\n';
 function appShell(directory) {
@@ -28,6 +29,7 @@ function appShell(directory) {
 
 const nameFor = (file, base) => {
   if (resolve(base,file) === virtualList) return 'spinon/virtual-list.mjs';
+  if (resolve(base,file) === rendererCore) return 'spinon/renderer.mjs';
   if (resolve(base,file) === documentHost) return 'spinon/document.mjs';
   if (resolve(base,file) === router) return 'spinon/router.mjs';
   if (file === join(host,'../button-host.mjs')) return 'spinon/host';
@@ -45,7 +47,8 @@ export function spinonPlugin(directory, mobile, renderer, part) {
   return {
     name:'spinon-react',
     enforce:'pre',
-    resolveId(id) {
+    resolveId(id, importer) {
+      if (id === '@spinon/renderer' && importer === '\0spinon:host') return rendererCore;
       if (part?.key && Object.hasOwn(shared, id)) return shared[id];
       if (part?.host && id === 'spinon:refresh') return runtime;
       if (part?.aliases?.has(id)) return part.aliases.get(id);

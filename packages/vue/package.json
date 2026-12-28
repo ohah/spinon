@@ -1,0 +1,10 @@
+{
+  "name": "@spinon/vue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/document.mjs",
+  "scripts": { "test": "node --test" },
+  "dependencies": { "@spinon/renderer": "workspace:*", "@vue/runtime-core": "3.5.48" },
+  "devDependencies": { "@vue/compiler-dom": "3.5.48", "@vue/runtime-dom": "3.5.48", "vite": "8.3.1" }
+}

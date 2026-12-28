@@ -1,0 +1,34 @@
+# Vue 문서 어댑터
+
+**제안 0.1.0-draft** · X04 · 비공개 패키지 @spinon/vue · 첫 공개 지원 버전 미정
+
+[어댑터](../../packages/vue/src/document.mjs)는 Vue 3.5.48의 createRenderer를 사용한다. [공통 문서 명령](../../packages/renderer/src/document.mjs)을 모바일 V8 세션의 소유자 스레드에서 Rust에 보낸다. 웹에서는 Vue 자체 브라우저 렌더러를 사용한다.
+
+## 최소 예제
+
+빈 문서가 있는 스피논 V8 세션에서 다음 모듈을 번들로 실행한다. 버튼에 세션 클릭을 전달하면 0이 1로 바뀐다.
+
+```js
+import { h, ref } from '@vue/runtime-core'
+import { createDocumentRoot } from '@spinon/vue'
+
+const root = createDocumentRoot()
+root.mount({
+  setup() {
+    const n = ref(0)
+    return () => h('button', { onClick: () => n.value++ }, String(n.value))
+  }
+})
+```
+
+## 소유권과 입력
+
+- createDocumentRoot(host = globalThis.spinon)는 빈 문서 하나를, createAppRoot(host = globalThis.spinon)는 기존 html 아래 body의 빈 main#app을 사용한다. 셸이 맞지 않으면 TypeError다. 두 함수 모두 세션에서 렌더러 권한을 한 번 얻는다. React 루트와 함께 소유하지 않는다.
+- root.mount(component, props?)는 Vue 컴포넌트와 선택적 속성 객체를 받아 첫 문서를 동기 반영한다. 사용 중 재마운트는 오류다. root.unmount()는 컴포넌트와 처리기를 해제하고 셸은 보존한다. 정상 해제 뒤 다른 컴포넌트를 마운트할 수 있다. 호스트를 닫기 전에 해제한다.
+- root.flush()는 현재 Vue 갱신과 문서 전송을 기다리는 Promise다. 별도 취소는 없다. root.inspect()는 성공한 묶음 수 commits, 문서와 렌더 트리 번호의 문자열 쌍 revision 또는 첫 발행 전 null, 입력 대상 번호 배열 targets와 오류 여부 failed를 반환한다. 명령을 거절하면 이전 문서와 번호를 보존하고 입력을 막는다. 동기 오류는 mount에서, 갱신 중 거절은 flush에서 확인한다. 실패한 루트는 새 세션이 필요하다.
+- div, button, span, p, input, img, a, ul, li와 텍스트를 한 루트 아래 둔다. 문자열 id, class, aria-label, input의 type·value·placeholder, img의 src·alt, a의 href를 받는다. disabled는 button·input에서 불리언이나 빈 문자열이다. null과 undefined는 제거한다. input·img는 자식을 허용하지 않는다. 주석과 빈 텍스트는 순서 제어에만 쓴다. 지원하지 않는 요소·속성·값과 다중 요소 루트를 거부한다.
+- button·a의 @click은 인자 없이 호출한다. input의 @input은 target.value와 currentTarget.value에 편집 문자열을 받는다. 비활성·분리된 대상은 무시한다. 처리기만 바꾸면 문서 번호를 유지한다. DOM 전파·기본 동작·포커스·접근성 서비스는 연결하지 않았다.
+
+## 범위와 이력
+
+[브라우저와 두 가상 기기 비교](../internal/evidence/x04-vue-2026-12-28/README.md)는 Vite 8.3.1로 [템플릿](../../packages/vue/fixture/view.html)을 미리 컴파일했다. Chrome은 분리된 버튼 객체에 직접 click()을 호출해도 함수를 실행한다. 스피논은 [제거한 노드의 입력 정책](../0002-ui-tree-events.md#이벤트)을 따른다. GPU 화면, 실제 IME와 터치, SFC 전체, CLI 앱 생성, Rspack으로 빌드한 Vue는 미검증이다. 기존 공개 버전과 이전 절차는 없다.
