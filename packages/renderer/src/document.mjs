@@ -4,6 +4,45 @@ const fields = new Map([
   ['img', ['src', 'alt']], ['p', []], ['a', ['href']], ['ul', []], ['li', []],
 ]);
 
+// 문법을 제한해 변수 값이 다른 선언을 만들지 못하도록 한다. 계산은 Stylo가 맡는다.
+const variableName = /^--[A-Za-z_][A-Za-z0-9_-]{0,62}$/;
+const reserved = /^--(?:ebkit-|xt-decoration-skip-ink$|shyph$)/i;
+const numericToken = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|em|rem|%)?$/;
+const opaqueColor = /^#[\da-f]{6}$/i;
+
+function inlineStyle(type, value) {
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    throw new TypeError('style은 CSS 변수를 담은 객체여야 합니다');
+  }
+  const keys = Object.keys(value);
+  if (keys.length > 64) throw new TypeError('style은 64개 항목까지 받습니다');
+  const declarations = [];
+  for (const name of keys) {
+    const token = value[name];
+    if (name === 'height' && type === 'div') {
+      if (!Number.isSafeInteger(token) || token < 0 || token > 16_777_215) {
+        throw new TypeError('div에는 0 이상인 정수 높이가 필요합니다');
+      }
+      declarations.push('height:' + token + 'px');
+      continue;
+    }
+    if (!variableName.test(name) || reserved.test(name)) {
+      throw new TypeError('style에는 CSS 변수와 div의 정수 높이만 사용할 수 있습니다');
+    }
+    if (token == null || token === '') continue;
+    if (typeof token === 'number') {
+      if (!Number.isFinite(token) || Math.abs(token) > 16_777_215) {
+        throw new TypeError('CSS 변수의 숫자 범위를 확인하세요');
+      }
+    } else if (typeof token !== 'string' || token.length > 32 ||
+        !(opaqueColor.test(token) || (numericToken.test(token) && Math.abs(parseFloat(token)) <= 16_777_215))) {
+      throw new TypeError('CSS 변수는 숫자, px·em·rem·% 단위 또는 여섯 자리 색만 받습니다');
+    }
+    declarations.push(name + ':' + token);
+  }
+  return declarations.join(';');
+}
+
 export function attributes(type, props, sourceAttribute) {
   const allowed = fields.get(type);
   if (!allowed) throw new TypeError('지원하지 않는 요소 ' + type);
@@ -36,14 +75,10 @@ export function attributes(type, props, sourceAttribute) {
       }
       continue;
     }
-    if (type === 'div' && key === 'style') {
+    if (key === 'style') {
       if (value == null) continue;
-      const height = value.height;
-      if (typeof value !== 'object' || Object.keys(value).length !== 1 || !Object.hasOwn(value, 'height') ||
-          !Number.isSafeInteger(height) || height < 0 || height > 16_777_215) {
-        throw new TypeError('div의 style은 정수 높이만 지원합니다');
-      }
-      attrs.set('style', 'height:' + height + 'px');
+      const style = inlineStyle(type, value);
+      if (style) attrs.set(key, style);
       continue;
     }
     if (key === 'onChange' && type === 'input') {

@@ -7,7 +7,11 @@ import {compile} from '../../src/bundle.mjs';
 import {devCompiler} from '../../src/refresh.mjs';
 import {digest} from '../../src/graph-files.mjs';
 
-const [path,selected,system]=process.argv.slice(2);
+const args=process.argv.slice(2);
+const records=args.at(-1)==='--records-only';
+if(records)args.pop();
+assert.ok(args.length===1||args.length===3);
+const [path,selected,system]=args;
 const root=resolve(path),file=fileURLToPath(import.meta.url);
 const project=fileURLToPath(new URL('./',import.meta.url));
 const compilers=['vite','rspack'],platforms=['web','ios','android'];
@@ -22,9 +26,11 @@ async function verify(bundler,platform){
   assert.equal(build.entry,digest(readFileSync(join(project,'App.jsx'))));
   assert.equal(build.css,digest(readFileSync(join(project,'App.css'))));
   if(web)assert.match(build.browser,/HeadlessChrome\/159\./);
-  const {report}=await devCompiler(compile,project,platform,bundler,'document')();
-  assert.deepEqual(report.files,build.files);
-  assert.deepEqual(report.modules.toSorted(),build.modules.toSorted());
+  if(!records){
+    const {report}=await devCompiler(compile,project,platform,bundler,'document')();
+    assert.deepEqual(report.files,build.files);
+    assert.deepEqual(report.modules.toSorted(),build.modules.toSorted());
+  }
   let previous,button;
   for(let i=0;i<5;i++){
     const {rows,scene}=json('stage-'+i);
@@ -78,7 +84,7 @@ async function verify(bundler,platform){
   assert.deepEqual(json('final'),['결과 2 SRXEMF','취소 유지']);
   assert.equal(json('closed'),'STALE');
   assert.equal(json('mcp'),[platform,previous.revision,13,'nodes',button,'CLI MCP STALE ok'].join(' '));
-  console.log(bundler,platform,'빌드와 순서, 변경 번호, CLI·MCP, 종료 확인');
+  console.log(bundler,platform,records?'보관 기록':'현재 빌드','순서, 변경 번호, CLI·MCP, 종료 확인');
 }
 
 if(selected){
@@ -86,6 +92,6 @@ if(selected){
   await verify(selected,system);
 }else{
   for(const bundler of compilers)for(const platform of platforms){
-    execFileSync(process.execPath,[file,root,bundler,platform],{stdio:'inherit'});
+    execFileSync(process.execPath,[file,root,bundler,platform,...(records?['--records-only']:[])],{stdio:'inherit'});
   }
 }

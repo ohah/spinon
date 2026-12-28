@@ -34,5 +34,9 @@
   "spec/internal/evidence/x16-html-matrix-2026-12-28": {
     "files": 79,
     "sha256": "db3741955440bb32524236640b43f935f503886b521e2358c93ed26718416057"
+  },
+  "spec/internal/evidence/u02-async-2026-12-28": {
+    "files": 114,
+    "sha256": "7fcb1d0876a6b7ba67ed4d16f99bf13f92916c3199fb7e13b580492c95425cdd"
   }
 }

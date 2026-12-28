@@ -247,3 +247,41 @@ test('뒤로 가기는 명시한 버튼에만 붙이고 해제할 때 속성을 
   assert.throws(()=>fixture().root.render(h('button',{[key]:'true'})),/onClick/);
   assert.throws(()=>fixture().root.render(h('div',{[key]:'true'})),/지원하지 않는 속성/);
 });
+
+test('사용자 속성의 상속과 삭제를 위한 최소 변경만 보낸다',()=>{
+  const {root,batches}=fixture();
+  const render=style=>root.render(h('div',{style}));
+  const first={height:120,'--size':'2em','--Size':'1.5rem','--ink':'#aB12cD','--n':0,'--w':'50%'};
+  render(first);
+  const style=batches[0].find(op=>op.name==='style');
+  assert.equal(style.value,'height:120px;--size:2em;--Size:1.5rem;--ink:#aB12cD;--n:0;--w:50%');
+  render({...first});
+  assert.equal(batches.length,1);
+  render({'--size':null,'--ink':'','--n':-0.5});
+  assert.deepEqual(batches[1],[{type:'setAttribute',node:1,name:'style',value:'--n:-0.5'}]);
+  render({});
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:1,name:'style'}]);
+  render(null);
+  assert.equal(batches.length,3);
+  render(Object.fromEntries(Array.from({length:64},(_,i)=>['--p'+i,i])));
+  assert.equal(batches[3][0].value.split(';').length,64);
+});
+
+test('사용자 속성을 통한 추가 선언과 잘못된 값은 전체 커밋 전에 막는다',()=>{
+  for(const style of [
+    'color:red',[],false,{'--x;y':'1'},{'--x:':'1'},{'--ebkit-display':'1'},
+    {'--xt-decoration-skip-ink':'1'},{'--shyph':'1'},{'--x\\61':'1'},{['--'+'a'.repeat(64)]:0},
+    ...['1;--b:2','1 !important','var(--b)','1/*a*/px','url(http://example.invalid)','red',
+        '1px\n','--','1e200',NaN,Infinity,16_777_216,{},[],false,Symbol()].map(v=>({'--n':v})),
+    Object.fromEntries(Array.from({length:65},(_,i)=>['--p'+i,i])),
+  ]) {
+    const {root,batches}=fixture();
+    assert.throws(()=>root.render(h('p',{style})),TypeError);
+    assert.equal(batches.length,0);
+  }
+  const {root,batches}=fixture();
+  root.render(h('p',{style:{'--x':1}}));
+  assert.throws(()=>root.render(h('p',{style:{'--x':2,'--y':'!important'}})),TypeError);
+  assert.equal(batches.length,1);
+  assert.equal(root.inspect().failed,true);
+});

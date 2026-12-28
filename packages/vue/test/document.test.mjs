@@ -135,3 +135,16 @@ test('기존 앱 컨테이너만 빌려서 마운트하고 다시 비운다', as
   assert.deepEqual(batch,[{type:'remove',parent:20,node:100}]);
   await root.flush();
 });
+
+test('반응형 style 객체에서 바뀐 변수와 사라진 변수만 다시 반영한다',async()=>{
+  const {root,batches}=fixture();
+  const theme=ref({'--ink':'#119966','--gap':'12px'});
+  root.mount({render:()=>h('p',{style:theme.value},'테마')});
+  assert.ok(batches[0].some(op=>op.name==='style'&&op.value==='--ink:#119966;--gap:12px'));
+  theme.value={'--gap':'1.5em'};
+  await root.flush();
+  assert.deepEqual(batches[1],[{type:'setAttribute',node:1,name:'style',value:'--gap:1.5em'}]);
+  theme.value=null;
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:1,name:'style'}]);
+});

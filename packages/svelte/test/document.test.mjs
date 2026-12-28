@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'svelte/compiler';
 
 const variants = {
+  theme:'<script>let ink = $state("#aabbcc"); export function change(v){ink=v}</script><p style:--ink={ink}>테마</p>',
+  badTheme:'<p style:--ink={"1;--other:2"}>테마</p>',
   badTag:'<main>내용</main>',
   badRoot:'<div>하나</div><p>둘</p>',
   badAttribute:'<div title="제목">본문</div>',
@@ -131,7 +133,7 @@ test('해제 직전 변경을 폐기하고 같은 루트에 다시 붙인다',as
 });
 
 test('유효하지 않은 요소와 여러 루트는 발행하지 않는다',()=>{
-  for (const name of ['badTag','badAttribute','badRoot']) {
+  for (const name of ['badTag','badAttribute','badRoot','badTheme']) {
     const {root,batches} = fixture();
     assert.throws(()=>root.mount(examples[name]),TypeError);
     assert.equal(root.inspect().failed,true);
@@ -160,4 +162,17 @@ test('조각 이동과 삽입 기준, 이벤트 해제와 미지원 입력을 �
   assert.equal(button.listeners.size,0);
   assert.throws(()=>renderer.addEventListener(button,'drag',fn),/이벤트/);
   assert.throws(()=>renderer.addEventListener(button,'click',fn,{capture:true}),/이벤트/);
+});
+
+test('컴파일한 style 지시자의 변수를 설정하고 해제한다',async()=>{
+  const {root,batches}=fixture();
+  const view=root.mount(examples.theme);
+  assert.ok(batches[0].some(op=>op.name==='style'&&op.value==='--ink:#aabbcc'));
+  view.change('#ddee44');
+  await root.flush();
+  assert.deepEqual(batches[1],[{type:'setAttribute',node:1,name:'style',value:'--ink:#ddee44'}]);
+  view.change(null);
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:1,name:'style'}]);
+  await root.unmount();
 });

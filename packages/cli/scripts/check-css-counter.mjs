@@ -19,10 +19,13 @@ import {simctl} from '../src/common.mjs';
 
 const [dir,bundler,platform,id,socket,kind,generated]=process.argv.slice(2);
 const grid=kind==='grid';
-const flex=kind==='flex',layout=grid||flex;
+const flex=kind==='flex',cascade=kind==='cascade',layout=grid||flex||cascade;
 const utilities=kind==='utilities';
 assert.ok(!kind||kind==='async'||layout||utilities);
 const order=kind==='async';
+const framework=cascade?generated:undefined;
+assert.ok(!framework||['vue','svelte'].includes(framework));
+const entry=framework?'App.'+framework:'App.jsx';
 assert.ok(dir&&['vite','rspack'].includes(bundler)&&['web','android','ios'].includes(platform));
 const apple=platform==='ios',web=platform==='web';
 const {PATH,USER,HOME,TMPDIR}=process.env;
@@ -44,7 +47,10 @@ if(utilities){
   writeFileSync(file,source+readFileSync(file,'utf8'));
 }
 const save=(name,value)=>writeFileSync(join(root,name+'.json'),JSON.stringify(value,null,2)+'\n');
-const bundle=await devCompiler(compile,project,platform,bundler,'document')();
+if(framework)writeFileSync(join(project,'spinon.json'),JSON.stringify({schemaVersion:1,entry,framework,renderer:'document'}));
+const bundle=framework?
+  await (await import('../src/frameworks.mjs')).compileFramework(project,platform,'development',framework,bundler):
+  await devCompiler(compile,project,platform,bundler,'document')();
 const css=readFileSync(join(project,'App.css'),'utf8');
 assert.equal(bundle.css,css);
 assert.ok(bundle.shell.includes('<style>'+css+'</style>'));
@@ -85,10 +91,10 @@ try {
     agent('set','viewport','360','640');
     assert.equal(js("document.querySelector('style').textContent"),css);
   }
-  save('build',{platform,bundler,modules,files,css:digest(css),entry:digest(readFileSync(join(project,'App.jsx'))),
+  save('build',{platform,bundler,framework,modules,files,css:digest(css),entry:digest(readFileSync(join(project,entry))),
     ...(web&&{browser:js('navigator.userAgent')})});
   const selector=layout||utilities?'#app .page,#app .page *':'#app .card,#app .card *,#app .page *';
-  const observe=()=>web?js("Array.from(document.querySelectorAll('"+selector+"'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe(utilities?'스타일 검사':order?'순서 검사':grid?'격자 검사':flex?'배치 검사':'내 카운터');
+  const observe=()=>web?js("Array.from(document.querySelectorAll('"+selector+"'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe(cascade?'변수 검사':utilities?'스타일 검사':order?'순서 검사':grid?'격자 검사':flex?'배치 검사':'내 카운터');
   await until('문서',()=>events.some(e=>e.type==='document-frame'),60000);
   const inspect=()=>JSON.parse(execFileSync(process.execPath,[cli,'inspect','tree',...flags,'--session',session,'--json'])).data;
   let button;
@@ -101,9 +107,10 @@ try {
     const changeStyle=()=>writeFileSync(join(project,'App.css'),grid?
       css.replace('flex; width: 320px','flex; width: 304px').replace('column-gap: 8px','column-gap: 12px'):
       flex?css.replace('flex; width: 320px','flex; width: 290px'):
+      cascade?css.replace('var(--delta, 1rem)','var(--delta, 1.5rem)'):
       css.replace('padding: 20px','padding: 40px'));
     const run=utilities?observeUtilities:layout?observeLayout:observeOrder;
-    await run({session,events,flex,web,host,agent,observe,inspect,until,save,capture,changeStyle});
+    await run({session,events,kind,framework,web,host,agent,observe,inspect,until,save,capture,changeStyle});
     if(order&&process.env.SPINON_ASYNC_MCP==='1'){
       const test=fileURLToPath(new URL('../test/mcp.test.mjs',import.meta.url));
       const output=execFileSync(process.execPath,['--test','--test-reporter=spec',

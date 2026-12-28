@@ -1,0 +1,33 @@
+{
+  "platform": "ios",
+  "bundler": "vite",
+  "framework": "vue",
+  "modules": [
+    "vendor/@vue/shared/dist/shared.esm-bundler.js",
+    "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+    "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+    "App.vue",
+    "spinon/renderer.mjs",
+    "spinon/vue/document.mjs",
+    "spinon/entry.mjs"
+  ],
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 207538,
+      "sha256": "7900f645517f19e2e430ddc726a626db7737a49f7ec5b044cf534c098fb0458a"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 535339,
+      "sha256": "1293d5c42b5d864ef1290065bcf9ed6c42fcc3ee4aae75194f5e782042fd6667"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 1357,
+      "sha256": "b9b72b2d43b043f28c03216ae3c47818415462cc8f5b82ee1b799b53a89bc6ed"
+    }
+  ],
+  "css": "d3600cc16f683b392d410d3594608a159ed86b9501d091fb887cfd050b9370b5",
+  "entry": "29ac74afccb09a08aefff72be01c60fd501ae118306898f424747b220216c4f4"
+}

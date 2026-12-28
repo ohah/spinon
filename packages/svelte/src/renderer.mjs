@@ -52,7 +52,13 @@ export function project(node) {
     if (['children','className','onChange','onClick','onViewportChange'].includes(key)) {
       throw new TypeError('지원하지 않는 Svelte 속성 ' + key);
     }
-    if (key === 'class') props.className = value;
+    if (key === 'style') {
+      // Svelte의 style: 지시자는 직렬화된 문자열로 온다. 값에서 생긴 추가 선언을 구별할 수 없어 한 개만 받는다.
+      const match = typeof value === 'string' && value.length <= 104 &&
+        /^(--[A-Za-z_][A-Za-z0-9_-]{0,62}): *([^;:\s]{1,32});?$/.exec(value);
+      if (!match) throw new TypeError('Svelte style에는 CSS 변수 한 개가 필요합니다');
+      props.style = { [match[1]]: match[2] };
+    } else if (key === 'class') props.className = value;
     else if (key === 'disabled' && value === '') props.disabled = true;
     else props[key] = value;
   }

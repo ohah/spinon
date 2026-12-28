@@ -94,6 +94,29 @@ bun run spinon build --project studio --platform ios --out studio-ios --bundler 
 - 예제의 경로를 `--project packages/cli/examples/form` 또는 `--project packages/cli/examples/feed`로 바꾸면 한 줄 편집·끌기와 한글 검색·상세 화면을 확인할 수 있다. 피드의 PNG는 저장소 assets에서 가져오고 Vite·Rspack 모두 단일 JS에 포함한다. 모바일 입력 종류와 편집기 표시 범위는 [0109](../internal/0109-document-controls.md)를 따른다.
 - 현재 문서 프로젝트는 create·build·analyze와 [웹 dev](#문서-앱의-웹-개발) 및 [모바일 dev](#문서-앱의-모바일-개발)에서 지원한다. graph로 문서 프로젝트를 실행하거나 잘못된 렌더러 옵션을 전달하면 USAGE(2)다. 설정 파일에서 알 수 없는 renderer 값은 PROJECT(3)다. Vite와 Rspack의 [화면 비교 결과](../internal/evidence/s05-react-gpu-2026-12-28/README.md)를 참조한다.
 
+## 앱 상태와 CSS 변수
+
+2026-12-28 · 0.1.0-draft · U02. 개발 문서 앱의 상태로 사용자 속성을 바꾸면 [공통 렌더러](../../packages/renderer/src/document.mjs)가 모바일의 style 속성을 통째로 바꾼다. React와 Vue는 객체를, Svelte는 요소마다 변수 하나를 사용한다. 웹은 각 프레임워크의 DOM 렌더러를 따른다.
+
+```jsx
+<div style={active ? {'--delta':'2em', '--ink':'#126b5b'} : null}>
+  <div className="panel"/>
+</div>
+```
+
+```css
+.panel {
+  width: calc(50% + var(--delta, 1rem));
+  color: var(--ink, #6e49a8);
+}
+```
+
+- [React](../../packages/cli/examples/cascade/App.jsx)의 style, [Vue](../../packages/cli/examples/cascade/App.vue)의 :style에 변경마다 새 객체를 넘긴다. [Svelte](../../packages/cli/examples/cascade/App.svelte)의 예는 `style:--delta={active?'2em':null}`이다. Svelte 컴파일러는 하나의 문자열로 합쳐 보내므로 두 번째 선언이 섞이면 거부한다.
+- 지원 후보 아홉 태그의 모바일 변수 이름은 -- 다음 ASCII 영문 또는 밑줄로 시작한다. 그 뒤에는 영문·숫자·밑줄·하이픈을 62자까지 쓸 수 있다. 대소문자를 구분한다. --ebkit-로 시작하는 이름, --xt-decoration-skip-ink와 --shyph는 대소문자와 무관하게 내부용이다.
+- 숫자는 절댓값 16,777,215 이하의 유한한 수다. 문자열은 최대 32자로 부호 없는 수 또는 음수의 십진 표기, 같은 값에 px·em·rem·%를 붙인 값, #과 여섯 자리 16진 색을 받는다. 양수 부호, 지수 문자열, 공백·함수·URL·!important 등은 제외한다. 복합 식은 App.css에 작성한다. [목록](../internal/0112-document-list.md)의 div 높이는 기존대로 정수만 받는다.
+- 객체는 높이를 포함해 열거되는 문자열 키 64개까지 허용한다. 변수 값이 null·undefined 또는 빈 문자열이면 그 변수를 생략한다. 다음 객체에 없는 변수도 제거한다. 남은 선언이 없으면 style을 제거한다. 같은 직렬화 결과로 다시 그리면 해당 속성 명령을 보내지 않는다.
+- 잘못된 이름과 값은 TypeError로 거부한다. 해당 렌더러의 실패 처리에 따라 이전에 성공한 문서가 남고 새 묶음을 일부만 전송하지 않는다. [상속과 배치의 실제 비교](../internal/evidence/u02-dynamic-style-2026-12-28/README.md)는 두 번들러의 웹·Android AVD·iOS Simulator를 다룬다. 임의 style 문자열, CSSOM 전체와 실기기 동작은 범위 밖이다.
+
 ## 긴 목록
 
 [예제](../../packages/cli/examples/list/App.jsx)는 `@spinon/react/virtual-list`의 VirtualList에 각 행의 높이 배열과 renderRow를 넘긴다. 행을 누르면 해당 항목의 상세 설명이 추가된다. [동적 높이와 키, 플랫폼 차이 및 제한](../internal/0112-document-list.md)을 참고한다.

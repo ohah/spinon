@@ -1,0 +1,34 @@
+@layer base, theme;
+html { font-size: 16px; }
+body { margin: 0; background: #f1f5f9; }
+.page { width: 320px; padding-top: 48px; }
+.title { margin: 0; height: 48px; font-size: 20px; line-height: 40px; }
+.board { font-size: 20px; color: var(--ink, #6e49a8); }
+.flag { width: 32px; height: 24px; background: #34445d; }
+@layer base {
+  #panel { width: 80px; background: #f52f58; }
+  .flag.active + .panel { background: #a4e6dd !important; }
+}
+@layer theme {
+  .panel {
+    width: calc(50% + var(--delta, 1rem));
+    box-sizing: border-box; padding-left: 0.5em; height: 56px;
+  }
+  #panel { background: #e1d5fb; }
+  .board > .panel { background: #fba333; }
+  :where(#panel) { background: #b22222; }
+  .flag.active + #panel { background: #db3110 !important; }
+}
+.stripe {
+  --a: var(--b); --b: var(--a);
+  height: var(--a, var(--Delta, 24px)); width: 50%; background: currentColor;
+}
+.outside {
+  width: var(--delta, 80px); height: 24px;
+  background: var(--ink, #436bb2);
+}
+button {
+  display: block; width: 160px; height: 48px; box-sizing: border-box;
+  margin: 16px 0 0; padding: 0; border: 0; border-radius: 6px;
+  background: #2343a9; color: white; font-size: 16px;
+}

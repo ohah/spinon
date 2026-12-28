@@ -4,20 +4,21 @@ import {readFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {decodeRgbaPng} from '../../../../tools/css-reference/read-png-rgba.mjs';
+import {checkNodeIdentity} from './observe.mjs';
 import {digest} from '../../src/graph-files.mjs';
 
-export async function verifyLayout({entry,projectURL,labels,colors,tags,displays,layout,countLines,tolerance}) {
+export async function verifyLayout({entry,projectURL,labels,colors,tags,displays,layout,countLines,tolerance,checkStyle}) {
   const file=fileURLToPath(entry),project=fileURLToPath(projectURL);
   const [path,selected,system]=process.argv.slice(2);
   const root=resolve(path);
   const bundlers=['vite','rspack'],platforms=['web','ios','android'];
   const json=(...parts)=>JSON.parse(readFileSync(join(root,...parts)));
-  function sampleColors(png,scale,origin,boxes) {
+  function sampleColors(png,scale,origin,boxes,palette) {
     let error=0;
-    for(const [index,hex] of colors) {
+    for(const [index,hex,fraction=0.5] of palette) {
       const [x,y,w,h]=boxes[index];
       const expected=Buffer.from(hex+'ff','hex');
-      const point=png.getPixel(Math.floor((x+w/2)*scale),Math.floor((y+h/2)*scale+origin));
+      const point=png.getPixel(Math.floor((x+w*fraction)*scale),Math.floor((y+h/2)*scale+origin));
       error=Math.max(error,...point.map((value,i)=>Math.abs(value-expected[i])));
     }
     return error;
@@ -29,10 +30,13 @@ export async function verifyLayout({entry,projectURL,labels,colors,tags,displays
     const build=json(bundler,platform,'build.json');
     assert.equal(build.platform,platform);
     assert.equal(build.bundler,bundler);
-    assert.equal(build.entry,digest(readFileSync(join(project,'App.jsx'))));
+    assert.ok(!build.framework||checkStyle&&['vue','svelte'].includes(build.framework));
+    assert.equal(build.framework,json('vite','web','build.json').framework);
+    const input=build.framework?'App.'+build.framework:'App.jsx';
+    assert.equal(build.entry,digest(readFileSync(join(project,input))));
     assert.equal(build.css,digest(readFileSync(join(project,'App.css'))));
     if(web)assert.match(build.browser,/HeadlessChrome\/159\./);
-    let previous,origin,maxError=0,colorError=0;
+    let previous,origin,maxError=0,colorError=0,sampled=0;
     const lines=[];
     for(let i=0;i<5;i++){
       const name='stage-'+i;
@@ -60,7 +64,7 @@ export async function verifyLayout({entry,projectURL,labels,colors,tags,displays
         assert.ok(scene.revision>previous.revision);
         if(!web||i!==2)assert.ok(scene.frame>previous.frame);
         if(!web)assert.ok(scene.sceneKey.sequence>previous.sceneKey.sequence);
-        assert.deepEqual(scene.nodes.map(n=>n.node),previous.nodes.map(n=>n.node));
+        checkNodeIdentity(previous.nodes,scene.nodes,build.framework,i);
       }
       for(const [j,node] of elements.entries()) {
         const {x,y,width,height}=chrome.rows[j].frame;
@@ -72,20 +76,25 @@ export async function verifyLayout({entry,projectURL,labels,colors,tags,displays
         }
       }
       const png=decodeRgbaPng(readFileSync(join(root,bundler,platform,name+'.png')));
-      const error=sampleColors(png,scale,origin,boxes);
+      const palette=typeof colors==='function'?colors(i):colors;
+      checkStyle?.(elements,i,palette);
+      sampled+=palette.length;
+      const error=sampleColors(png,scale,origin,boxes,palette);
       if(countLines)lines.push(countLines(png,scale,origin,boxes));
       colorError=Math.max(colorError,error);
       previous=scene;
     }
-    return {bundler,platform,boxes:5*tags.length,maxError,origin,colors:5*colors.length,colorError,...(countLines&&{lines})};
+    return {bundler,platform,boxes:5*tags.length,maxError,origin,colors:sampled,colorError,...(countLines&&{lines})};
   }
 
   if(selected && selected!=='--records-only'){
     assert.ok(bundlers.includes(selected)&&platforms.includes(system));
     const {compile}=await import('../../src/bundle.mjs');
     const {devCompiler}=await import('../../src/refresh.mjs');
-    const {report}=await devCompiler(compile,project,system,selected,'document')();
     const build=json(selected,system,'build.json');
+    const {report}=build.framework?
+      await (await import('../../src/frameworks.mjs')).compileFramework(project,system,'development',build.framework,selected):
+      await devCompiler(compile,project,system,selected,'document')();
     assert.deepEqual(report.files,build.files);
     assert.deepEqual(report.modules.toSorted(),build.modules.toSorted());
   }else{

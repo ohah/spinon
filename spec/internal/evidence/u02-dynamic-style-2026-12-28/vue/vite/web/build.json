@@ -1,0 +1,33 @@
+{
+  "platform": "web",
+  "bundler": "vite",
+  "framework": "vue",
+  "modules": [
+    "vendor/@vue/shared/dist/shared.esm-bundler.js",
+    "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+    "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+    "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+    "App.vue",
+    "spinon/entry.mjs"
+  ],
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 212134,
+      "sha256": "7e007cf74eb836c5dc1a9e7881568302e33b325fdccd67aac216855b842461c3"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 594143,
+      "sha256": "a798b0485872d3d6e203320b30a0e9f2979e1990c5527f1cd982aee761379a38"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1389,
+      "sha256": "3b63e70285f5afc53482e9a4506d3b8d03ead483d2ee2b04aff72cc7320e2fe1"
+    }
+  ],
+  "css": "d3600cc16f683b392d410d3594608a159ed86b9501d091fb887cfd050b9370b5",
+  "entry": "29ac74afccb09a08aefff72be01c60fd501ae118306898f424747b220216c4f4",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}
