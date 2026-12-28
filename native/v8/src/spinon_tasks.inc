@@ -189,15 +189,38 @@ extern "C" int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime) {
 extern "C" int64_t spinon_v8_runtime_timer_delay_us(SpinonV8Runtime *runtime) {
   if (!runtime || runtime->document_collection_poisoned) return INT64_MAX;
   const auto &events = runtime->diagnostics.events;
-  if (runtime->timers.empty() && events.empty()) return INT64_MAX;
+#ifdef SPINON_CLI_INSPECTOR
+  const auto limit = runtime->inspector->Delay();
+#else
+  constexpr auto limit = INT64_MAX;
+#endif
+  if (runtime->timers.empty() && events.empty()) return limit;
   auto due = runtime->timers.empty() ? events.front().due : NextTimer(runtime)->second.due;
   if (!events.empty()) due = std::min(due, events.front().due);
-  return std::chrono::ceil<std::chrono::microseconds>(due - TimerClock::now()).count();
+  return std::min<int64_t>(limit,
+      std::chrono::ceil<std::chrono::microseconds>(due - TimerClock::now()).count());
 }
 
 extern "C" int32_t spinon_v8_runtime_run_timer(SpinonV8Runtime *runtime) {
   if (!runtime || !runtime->tasks_enabled || runtime->document_collection_poisoned)
     return -1;
+#ifdef SPINON_CLI_INSPECTOR
+  // 명령이 앱 타이머를 등록·해제할 수 있으므로 반복자를 얻기 전에 처리한다.
+  if (runtime->inspector->Delay() <= 0) {
+    runtime->error.clear();
+    runtime->was_terminated = false;
+    v8::Isolate::Scope entered(runtime->isolate);
+    {
+      v8::HandleScope scope(runtime->isolate);
+      v8::Context::Scope context_scope(runtime->context.Get(runtime->isolate));
+      runtime->inspector->Poll();
+      runtime->isolate->PerformMicrotaskCheckpoint();
+    }
+    FinishTaskDiagnostics(runtime);
+    CollectDocumentAtSafePoint(runtime);
+    if (runtime->was_terminated || !runtime->error.empty()) return -1;
+  }
+#endif
   auto next = NextTimer(runtime);
   const auto &events = runtime->diagnostics.events;
   const bool notify = !events.empty() &&
@@ -210,6 +233,9 @@ extern "C" int32_t spinon_v8_runtime_run_timer(SpinonV8Runtime *runtime) {
   v8::Isolate::Scope isolate_scope(isolate);
   bool failed = false;
   if (notify) {
+#ifdef SPINON_CLI_INSPECTOR
+    if (events.front().due > TimerClock::now()) return 1;
+#endif
     v8::HandleScope scope(isolate);
     auto context = runtime->context.Get(isolate);
     v8::Context::Scope context_scope(context);

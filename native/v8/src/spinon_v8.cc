@@ -26,6 +26,9 @@
 #include <string>
 #include <utility>
 #include <vector>
+#ifdef SPINON_CLI_INSPECTOR
+#include "preview_inspector.h"
+#endif
 
 #if defined(__ANDROID__)
 #include <android/trace.h>
@@ -135,6 +138,10 @@ struct SpinonV8Runtime {
   std::string error;
   std::string collection_error;
 #ifdef SPINON_CLI_PREVIEW
+#ifdef SPINON_CLI_INSPECTOR
+  std::unique_ptr<spinon_preview::Inspector> inspector;
+  std::vector<v8::Global<v8::Function>> original_console;
+#endif
   int preview_script = 0;
 #ifdef SPINON_EMBEDDED_GRAPH
   std::map<int, size_t> preview_modules;
@@ -176,6 +183,10 @@ class ScopedSpinonTrace final {
 };
 
 void InitializeV8() {
+#if defined(SPINON_CLI_INSPECTOR) && defined(__ANDROID__)
+  // 반복 프로파일에서 루프 실행 중 교체된 코드의 원래 함수명이 빠지는 것을 피한다.
+  v8::V8::SetFlagsFromString("--no-use-osr");
+#endif
   platform = v8::platform::NewDefaultPlatform();
   v8::V8::InitializePlatform(platform.get());
   v8::V8::Initialize();
@@ -1003,6 +1014,9 @@ extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
         runtime->isolate, v8::Context::New(runtime->isolate, nullptr, global));
     v8::Local<v8::Context> context = runtime->context.Get(runtime->isolate);
     v8::Context::Scope context_scope(context);
+#ifdef SPINON_CLI_INSPECTOR
+    runtime->inspector = std::make_unique<spinon_preview::Inspector>(runtime->isolate, context);
+#endif
     auto source = v8::String::NewFromUtf8(runtime->isolate, kDomFacadeSource);
     v8::Local<v8::Script> script;
     v8::Local<v8::Value> install, observers;
@@ -1243,6 +1257,11 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
   if (!runtime) return;
   {
     v8::Isolate::Scope isolate_scope(runtime->isolate);
+#ifdef SPINON_CLI_INSPECTOR
+    v8::HandleScope handle_scope(runtime->isolate);
+    runtime->inspector.reset();
+    runtime->original_console.clear();
+#endif
     runtime->diagnostics.pending.clear();
     runtime->diagnostics.events.clear();
     runtime->diagnostics.outstanding.clear();

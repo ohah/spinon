@@ -17,14 +17,14 @@ const commands = {
   'gc-local':['store','targets','apply'],
   'publish-local':['store','config','base','graph'], 'pull-local':['store','config','base','out'],
   analyze:['project','platform','out','bundler','renderer'],
-  dev:['project','platform','device','port','bundler','renderer','pick','chunks'], sessions:['platform','device','project'],
+  dev:['project','platform','device','port','bundler','renderer','pick','chunks','inspector'], sessions:['platform','device','project'],
   logs:['project','platform','device','session','limit'], inspect:['project','platform','device','session','revision'],
   profile:['project','platform','device','session'], version:[], help:[],
 };
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | check-css --file <파일> --platform web|android|ios [--profile <이름>] | bindings --project <경로> --out <새 경로> | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] | preview-host --platform android|ios --out <새 경로> | preview-serve --project <경로> --platform android|ios | preview --host <폴더> --platform android|ios --url <개발 URL> --device <ID> | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed [--ota-preview <대상설정>]] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick | --chunks] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | check-css --file <파일> --platform web|android|ios [--profile <이름>] | bindings --project <경로> --out <새 경로> | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] | preview-host --platform android|ios --out <새 경로> | preview-serve --project <경로> --platform android|ios | preview --host <폴더> --platform android|ios --url <개발 URL> --device <ID> | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed [--ota-preview <대상설정>]] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick] [--inspector | --chunks] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -38,7 +38,7 @@ async function main() {
   let parsed;
   try {
     const options = {json:{type:'boolean'}};
-    for (const key of commands[command]) options[key] = {type:['pick','apply','embed','chunks'].includes(key) ? 'boolean' : 'string'};
+    for (const key of commands[command]) options[key] = {type:['pick','apply','embed','chunks','inspector'].includes(key) ? 'boolean' : 'string'};
     parsed = parseArgs({args:args.slice(1),options,allowPositionals:true,tokens:true});
     const names = parsed.tokens.filter(t=>t.kind === 'option').map(t=>t.name);
     demand(new Set(names).size === names.length && Object.values(parsed.values).every(Boolean),'USAGE',help);
@@ -147,6 +147,8 @@ export default function App() {
     o.framework = framework;
   }
   if (command === 'dev') o.renderer ??= renderer;
+  demand(!o.inspector || (o.renderer === 'document' && platform !== 'web' && !o.chunks),
+    'USAGE','--inspector는 모바일 단일 문서 번들의 dev에서 사용하세요.');
   demand(!o.pick || o.renderer === 'document','USAGE','--pick은 문서 앱 개발에서만 사용할 수 있습니다.');
   if (graph) demand(Boolean(o.embed)===(renderer==='document'),'USAGE',
     'React 문서 앱의 graph에는 --embed가 필요하며 카운터에는 사용할 수 없습니다.');

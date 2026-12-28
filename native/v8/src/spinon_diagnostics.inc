@@ -127,6 +127,13 @@ void RecordConsoleCall(const v8::FunctionCallbackInfo<v8::Value> &args) {
 #ifdef SPINON_CLI_PREVIEW
   spinon_preview::Console(runtime, kConsoleLevels[args.Data().As<v8::Uint32>()->Value()], args.Length());
 #endif
+#ifdef SPINON_CLI_INSPECTOR
+  auto *isolate = args.GetIsolate();
+  auto original = runtime->original_console[args.Data().As<v8::Uint32>()->Value()].Get(isolate);
+  std::vector<v8::Local<v8::Value>> values;
+  for (int i = 0; i < args.Length(); ++i) values.push_back(args[i]);
+  if (original->Call(isolate->GetCurrentContext(), args.This(), args.Length(), values.data()).IsEmpty()) return;
+#endif
   if (diagnostics.calls == kMaxConsoleRecords) {
     IncrementDiagnostic(diagnostics.console_dropped);
     return;
@@ -149,8 +156,14 @@ bool InstallTaskDiagnostics(v8::Isolate *isolate, v8::Local<v8::Context> context
     auto data = v8::Integer::NewFromUnsigned(isolate, index++);
     if (!v8::String::NewFromUtf8(isolate, level).ToLocal(&key) ||
         !v8::Function::New(context, RecordConsoleCall, data, 0, v8::ConstructorBehavior::kThrow)
-             .ToLocal(&method) ||
-        !target->DefineOwnProperty(context, key, method, v8::None).FromMaybe(false))
+             .ToLocal(&method)) return false;
+#ifdef SPINON_CLI_INSPECTOR
+    v8::Local<v8::Value> original;
+    if (!target->Get(context, key).ToLocal(&original) || !original->IsFunction()) return false;
+    auto *runtime = static_cast<SpinonV8Runtime *>(isolate->GetData(0));
+    runtime->original_console.emplace_back(isolate, original.As<v8::Function>());
+#endif
+    if (!target->DefineOwnProperty(context, key, method, v8::None).FromMaybe(false))
       return false;
     method->SetName(key);
   }

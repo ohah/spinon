@@ -1,0 +1,45 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    console: true,
+    fn: 'spinonProbe',
+    line: 3,
+    local: 42,
+    result: 42,
+    source: 'App.jsx',
++   spinonLoad: false
+-   spinonLoad: true
+  }
+
+    at chrome (file://packages/cli/scripts/check-inspector.mjs:173:12)
+    at async file://packages/cli/scripts/check-inspector.mjs:186:24 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    fn: 'spinonProbe',
+    source: 'App.jsx',
+    line: 3,
+    local: 42,
+    result: 42,
+    console: true,
+    spinonLoad: false
+  },
+  expected: {
+    fn: 'spinonProbe',
+    source: 'App.jsx',
+    line: 3,
+    local: 42,
+    result: 42,
+    console: true,
+    spinonLoad: true
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0

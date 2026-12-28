@@ -133,6 +133,24 @@ node packages/cli/src/main.mjs dev --project packages/cli/examples/form --platfo
 - JSX·App.css와 프로젝트 내 PNG 변경을 감지한다. 스타일만 변경하면 현재 문서에 반영한다. 호환되는 JS와 PNG는 [React Fast Refresh](#문서-앱의-react-fast-refresh)로 갱신한다. 전체 재시작 때는 JS와 셸을 같이 교체하고 입력과 React 상태가 초기화된다. 빌드 실패 시 현재 앱을 유지한다. [개발 오류 화면](../internal/0115-mobile-errors.md)에 오류 종류와 확인된 원본 파일 위치를 표시한다. 실행 예외는 해당 세대의 이벤트로 보고하고 수정 후 복구한다.
 - `submitted`의 source가 gpu-submit이면 첫 장면 제출이 확인된 것이다. [문서 트리](#문서-트리-조회)는 별도 조사 파일이 검증돼야 조회할 수 있다. [프로세스와 오류 처리](../internal/0111-mobile-document-preview.md) · [화면과 로그](../internal/evidence/x11-mobile-document-2026-12-28/README.md)
 
+## 모바일 V8 Inspector
+
+**0.1.0-draft** · X12 · 개발 전용
+
+```sh
+node packages/cli/src/main.mjs dev --project packages/cli/scripts/inspector --platform android --inspector
+node packages/cli/src/main.mjs dev --project packages/cli/scripts/inspector --platform ios --bundler rspack --inspector
+```
+
+실행할 기기가 여러 대면 `--device`를 지정한다. 첫 장면을 제출한 뒤 출력된 `devtools://devtools/bundled/js_app.html?ws=…` 주소를 같은 컴퓨터의 Chrome 주소창에 붙여 넣는다. Sources에서 App.jsx 3행에 중단점을 걸고 앱의 검사 버튼을 누르거나 Console에서 `spinonProbe(41)`을 호출한다. 지역 변수 answer는 42다. 실행을 계속하면 콘솔에 한글과 로켓 이모지, 42가 보인다. CPU 프로필을 기록하면서 `spinonLoad()`를 실행하면 함수 표본을 확인할 수 있다. [실행 기록](../internal/evidence/x12-inspector-2026-12-28/README.md)
+
+- Android AVD와 iOS Simulator의 단일 문서 앱에서 선택한다. 웹, 카운터, 청크, 다른 명령과 조합하면 USAGE다. 소스맵을 포함한 JS 한도 8 MiB를 넘으면 BUILD다. 앱 디버거 소켓이 열리지 않으면 DEVICE다. 연결이 끊긴 뒤에는 같은 앱에 다시 연결할 수 있다.
+- 스피논 문서 트리·계산값은 기존 inspect 명령으로 조회한다. 디버거는 브라우저의 모든 도메인을 구현하지 않는다. V8이 실행 중인 JS의 첫 행부터 대기하는 기능은 없다. 백그라운드에서 앱 타이머가 정지하면 명령 처리도 지연될 수 있다. 디버거는 중단 중 연결 종료를 감지하면 실행을 계속하며 대기 루프에 60초 한도를 둔다. 임의 JS의 실행 시간 한도는 아니다.
+- **이 주소를 공유하지 않는다.** 원본 코드·콘솔 인수를 읽고 앱에서 JS를 실행할 수 있다. 신뢰하는 프로젝트와 개발 환경에서 사용한다. 개발 PC의 127.0.0.1 임의 포트와 임의 경로로 한 연결만 받는다. Origin은 DevTools 또는 생략만 허용한다. Android에서는 앱 UID의 nc와 파일 소켓, iOS에서는 개발 PC의 이 프로세스 전용 임시 디렉터리 안의 파일 소켓을 사용한다. 디버거 자체에 앱 인터넷 권한은 필요 없다.
+- `--json` 출력에서 data.type이 inspector인 줄의 url을 읽는다. platform, id, app, generation도 전달한다. 주소와 디버거 통신 내용은 세션 기록·logs·MCP에 저장하지 않는다. 표준 출력을 파일로 남기면 접근 권한을 제한한다. CLI 로그는 기존 인수 개수만 기록한다. profile의 JS 크기·해시는 인라인 맵이 포함된 본문 기준이다.
+- CSS 전용 갱신이 성공하면 연결을 유지한다. 이 모드에서 JS 교체 또는 전체 재시작 시 이전 연결과 주소가 만료되고 React 상태도 초기화된다. 다음 inspector 주소에 다시 연결한다. 요청은 UTF-8 JSON 텍스트 한 건당 1 MiB, 앱의 미전송 응답 버퍼는 32 MiB까지다. 잘못된 프레임과 한도 초과는 연결을 끊을 수 있다.
+- Android에서는 반복 프로파일의 함수명 손실을 피하려고 이 모드에서만 V8의 실행 중 루프 코드 교체를 끈다. 디버거용 타이머·계측·빌드 설정이 다르므로 성능 비교는 디버거를 끄고 진행한다. 첫 공식 지원 버전, 실기기, 시작 전 중단, heap snapshot은 검증 범위 밖이다.
+
 ## 문서 앱의 스타일 교체
 
 위의 폼에서 입력한 뒤 App.css의 button 배경색을 바꾸고 저장한다. 직전 정상 빌드와 JS 및 소스맵이 같으면 화면과 컴포넌트를 유지하고 스타일만 갱신한다. 웹의 style-available은 새 스타일을 받을 수 있다는 뜻이고 모바일의 style-update는 교체된 장면을 제출했다는 뜻이다. 모바일에서 style-fallback이 오면 전체 리로드로 복구한 것이다. 레이아웃이 줄어들면 스크롤 위치가 새 범위 안으로 조정될 수 있다. [계약과 오류 처리](../internal/0114-style-reload.md) · [실행 결과](../internal/evidence/x07-style-reload-2026-12-28/README.md)

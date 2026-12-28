@@ -8,7 +8,9 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8, networkOrigin,validStorageId,validLinkScheme,externalLinks,validatePlatformActions } from './common.mjs';
 
-export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external, ota, platformEvents=false, nativeModule, platformActions) {
+export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external, ota, platformEvents=false, nativeModule, platformActions, inspector=false) {
+  demand(!inspector || (inspector === true && dev === true && shell !== undefined && !graphTarget && !ota),
+    'USAGE','Inspector에는 개발용 단일 문서 앱이 필요합니다.');
   validatePlatformActions(platformActions,shell!==undefined && !ota);
   demand(!nativeModule || (shell!==undefined && !ota),'PROJECT','네이티브 모듈을 사용할 수 없는 앱입니다.');
   const network = networkOrigin(origin);
@@ -23,6 +25,7 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
   if (linkScheme!==undefined) demand(document && validLinkScheme(linkScheme),'PROJECT','수신 스킴을 확인하세요.');
   if (storageId!==undefined) demand(document && validStorageId(storageId),'PROJECT','설정 저장소 ID를 확인하세요.');
   const env = {...process.env, SPINON_V8_DIR:v8, SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:document ? '0' : '1',
+    SPINON_CLI_INSPECTOR:inspector ? '1' : '0',
     SPINON_CLI_PREVIEW:dev ? '1' : '0', SPINON_CLI_PLATFORM:platform, SPINON_CLI_ID:id,
     SPINON_CLI_FILE:platformActions?.file ? '1' : '0',
     SPINON_CLI_HAPTIC:platformActions?.selection ? '1' : '0',
@@ -149,7 +152,7 @@ function command(bin,args,input) {
   return result.out;
 }
 
-export function preview(device, directory, packageInfo) {
+export function preview(device, directory, packageInfo, inspectorPath) {
   const ios = device.platform === 'ios';
   const {id,app} = packageInfo;
   const isDocument = app === (ios ? 'Spinon.app' : 'Spinon.apk');
@@ -216,6 +219,7 @@ export function preview(device, directory, packageInfo) {
   }
   function launch() {
     seen = 0;
+    if (ios && inspectorPath) write('trace.txt.socket',inspectorPath);
     if (ios) pid = sim('launch',id).split(' ').at(-1);
     else {
       shell('am','start','-W','-n',id+'/dev.spinon.counter.'+(isDocument ? 'SpinonActivity' : 'CounterActivity'));
@@ -239,6 +243,10 @@ export function preview(device, directory, packageInfo) {
       }
       launch();
     },
+    inspectorReady() {
+      if (ios) return !!inspectorPath && lstatSync(inspectorPath,{throwIfNoEntry:false})?.isSocket();
+      return inside('if test -S files/trace.txt.cdp && command -v nc >/dev/null; then echo ready; fi') === 'ready';
+    },
     diagnostic(issue) {
       if (isDocument && pid) write('trace.txt.issue',pid+'\n'+issueText(issue));
     },
@@ -253,7 +261,7 @@ export function preview(device, directory, packageInfo) {
         for (const name of ['trace.txt','trace.txt.tree','trace.txt.css','trace.txt.js','trace.txt.issue','proof']) rmSync(join(docs,name),{force:true});
       } else {
         shell('am','force-stop',id);
-        inside('rm -f files/trace.txt files/trace.txt.tree files/trace.txt.css files/trace.txt.js files/trace.txt.issue files/proof');
+        inside('rm -f files/trace.txt files/trace.txt.tree files/trace.txt.css files/trace.txt.js files/trace.txt.issue files/proof files/trace.txt.cdp');
       }
       launch();
     },

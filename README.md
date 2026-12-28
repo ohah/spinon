@@ -6,6 +6,8 @@ Spinon은 웹과 유사한 개발 경험으로 모바일 앱을 만드는 멀티
 
 [구현 상태 대장](spec/STATUS.md)에서 상위 항목과 세부 작업의 진행 상황을 확인할 수 있습니다. 완료 항목에는 명세와 동작 근거를 연결합니다. 공개 지원 범위는 [지원 완료 API 명세](spec/api/README.md)에서 확인합니다.
 
+Android AVD와 iOS Simulator의 단일 문서 앱에서 `dev --inspector`를 사용하면 [Chrome DevTools에서 JS를 디버깅](spec/api/cli.md#모바일-v8-inspector)할 수 있습니다. 출력 주소는 앱 실행 권한이 있으므로 개인 개발 환경에만 보관하세요.
+
 저장소의 [로컬 CLI](spec/api/cli.md)로 React 카운터를 만들고 실행할 수 있습니다. 의존성을 설치한 뒤 `bun run spinon create my-counter`와 `bun run spinon dev --project my-counter --platform web`을 차례로 실행하세요. 모바일 개발 경로는 전용 가상 기기를 사용합니다.
 
 [여러 요소가 있는 React 화면](spec/api/cli.md#react-문서-빌드)은 `bun run spinon build --renderer document --project packages/cli/examples/document --platform web --out studio-web`로 빌드합니다. 같은 프로젝트의 Android·iOS 빌드에서는 GPU로 화면을 그리고 터치 입력으로 상태를 바꿉니다.

@@ -1,0 +1,179 @@
+{
+  "direct": {
+    "platform": "ios",
+    "mapMs": 70,
+    "breakpoint": {
+      "name": "spinonProbe",
+      "lineNumber": 21833,
+      "columnNumber": 4,
+      "source": "App.jsx",
+      "line": 3,
+      "answer": 42
+    },
+    "console": [
+      "스피논 🚀",
+      42
+    ],
+    "profiles": [
+      {
+        "samples": 235,
+        "nodes": 5,
+        "spinonLoad": true
+      },
+      {
+        "samples": 236,
+        "nodes": 6,
+        "spinonLoad": true
+      },
+      {
+        "samples": 237,
+        "nodes": 6,
+        "spinonLoad": true
+      },
+      {
+        "samples": 236,
+        "nodes": 5,
+        "spinonLoad": true
+      }
+    ],
+    "disconnect": "다시 🚀"
+  },
+  "chrome": {
+    "platform": "ios",
+    "chrome": "Chrome/159.0.8154.113",
+    "frontend": {
+      "fn": "spinonProbe",
+      "source": "App.jsx",
+      "line": 3,
+      "local": 42,
+      "result": 42,
+      "console": true,
+      "samples": 235,
+      "spinonLoad": true
+    }
+  },
+  "reload": {
+    "platform": "ios",
+    "style": "retained",
+    "oldSocket": "closed",
+    "oldAddress": "rejected",
+    "sentinel": "undefined",
+    "value": 43,
+    "private": true
+  },
+  "events": [
+    {
+      "generation": 1,
+      "time": "2026-12-28T13:42:16.460Z",
+      "type": "built",
+      "bundler": "rspack",
+      "bytes": 2163546,
+      "sha256": "f349e015e97d50e618de98e9ed6276d743832c76f1e597b6c196f1e033725c87"
+    },
+    {
+      "generation": 1,
+      "time": "2026-12-28T13:42:17.060Z",
+      "type": "ready"
+    },
+    {
+      "generation": 1,
+      "time": "2026-12-28T13:42:19.148Z",
+      "type": "submitted",
+      "source": "gpu-submit"
+    },
+    {
+      "type": "inspector",
+      "generation": 1
+    },
+    {
+      "generation": 1,
+      "time": "2026-12-28T13:42:19.148Z",
+      "type": "document-frame",
+      "source": "gpu-submit"
+    },
+    {
+      "generation": 1,
+      "time": "2026-12-28T13:42:43.891Z",
+      "type": "console",
+      "file": "App.jsx",
+      "line": 3,
+      "column": 11,
+      "level": "log",
+      "args": 2
+    },
+    {
+      "generation": 1,
+      "time": "2026-12-28T13:42:46.903Z",
+      "type": "console",
+      "file": "App.jsx",
+      "line": 3,
+      "column": 11,
+      "level": "log",
+      "args": 2
+    },
+    {
+      "generation": 1,
+      "time": "2026-12-28T13:42:49.025Z",
+      "type": "pending"
+    },
+    {
+      "generation": 2,
+      "time": "2026-12-28T13:42:49.229Z",
+      "type": "reloaded",
+      "bundler": "rspack",
+      "bytes": 2163546,
+      "sha256": "f349e015e97d50e618de98e9ed6276d743832c76f1e597b6c196f1e033725c87"
+    },
+    {
+      "generation": 2,
+      "time": "2026-12-28T13:42:49.230Z",
+      "type": "style-update"
+    },
+    {
+      "generation": 2,
+      "time": "2026-12-28T13:42:49.230Z",
+      "type": "submitted",
+      "source": "gpu-submit"
+    },
+    {
+      "generation": 2,
+      "time": "2026-12-28T13:42:49.230Z",
+      "type": "document-frame",
+      "source": "gpu-submit"
+    },
+    {
+      "generation": 3,
+      "time": "2026-12-28T13:42:49.996Z",
+      "type": "reloaded",
+      "bundler": "rspack",
+      "bytes": 2163546,
+      "sha256": "36f52abef970e2337004014e7cdec97612a74f5839d546c02fe69596d8b27c0b"
+    },
+    {
+      "generation": 3,
+      "time": "2026-12-28T13:42:50.689Z",
+      "type": "submitted",
+      "source": "gpu-submit"
+    },
+    {
+      "type": "inspector",
+      "generation": 3
+    },
+    {
+      "generation": 3,
+      "time": "2026-12-28T13:42:50.690Z",
+      "type": "document-frame",
+      "source": "gpu-submit"
+    },
+    {
+      "generation": 3,
+      "time": "2026-12-28T13:42:50.929Z",
+      "type": "console",
+      "file": "App.jsx",
+      "line": 3,
+      "column": 11,
+      "level": "log",
+      "args": 2
+    }
+  ]
+}

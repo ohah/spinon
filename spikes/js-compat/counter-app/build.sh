@@ -89,6 +89,10 @@ fi
 if [[ "${SPINON_CLI_PREVIEW:-0}" = 1 && "$platform" != both ]]; then
   common+=(-DSPINON_CLI_PREVIEW=1 -I"$PWD")
 fi
+if [[ "${SPINON_CLI_INSPECTOR:-0}" = 1 ]]; then
+  [[ "${SPINON_CLI_PREVIEW:-0}" = 1 && "$mode" = document && "${SPINON_CLI_EMBED:-0}" != 1 ]]
+  common+=(-DSPINON_CLI_INSPECTOR=1)
+fi
 if [[ "$platform" != android ]]; then
   cp Info.plist "$app"
   if [[ "${SPINON_CLI_FILE:-0}" = 1 ]]; then common+=(-framework UniformTypeIdentifiers); fi

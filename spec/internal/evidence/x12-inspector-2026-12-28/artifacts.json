@@ -1,0 +1,76 @@
+{
+  "controls": [
+    {
+      "mode": "product",
+      "platform": "android",
+      "sha256": "8e0281200990c6f2e3b13e8a1e93428c541d576247878bc6e8bc9e74d3c33c23",
+      "internet": false,
+      "markers": []
+    },
+    {
+      "mode": "product",
+      "platform": "ios",
+      "sha256": "fa09d47321cf79f874e0172cc71a33cf7906d3efc2b6390695e9695bc5ea6503",
+      "symbols": 0,
+      "markers": []
+    },
+    {
+      "mode": "plain",
+      "platform": "android",
+      "sha256": "74f17a0d6fbbbeb7f1c364d7d581679b5cd2a0825a1df6a37c377c6008e1f5ec",
+      "internet": false,
+      "markers": []
+    },
+    {
+      "mode": "plain",
+      "platform": "ios",
+      "sha256": "6b1950482d3599d3190753356919260bcdce46f64fcae20e1e5c29298a2f11d0",
+      "symbols": 0,
+      "markers": []
+    }
+  ],
+  "vite": [
+    {
+      "mode": "inspector",
+      "platform": "android",
+      "sha256": "b6eee986cca7e000a16447ea4118a2b1d6895781659208e54cee99f20b32b364",
+      "internet": false,
+      "markers": [
+        ".cdp",
+        "--no-use-osr"
+      ]
+    },
+    {
+      "mode": "inspector",
+      "platform": "ios",
+      "sha256": "6dc909ca06e9cce44f8716d8670828ff804663a9e8cee6063273700bacb76c70",
+      "symbols": 22,
+      "markers": [
+        ".socket",
+        "/tmp/spinon-"
+      ]
+    }
+  ],
+  "rspack": [
+    {
+      "mode": "inspector",
+      "platform": "android",
+      "sha256": "416b57ee50ea5e0c15e2145ab0803385e447a7cce024e943400750495f392c9c",
+      "internet": false,
+      "markers": [
+        ".cdp",
+        "--no-use-osr"
+      ]
+    },
+    {
+      "mode": "inspector",
+      "platform": "ios",
+      "sha256": "b3750557e195570a12c8851ec874363b2d6552797a47e686ef5134c7f7ce1c59",
+      "symbols": 22,
+      "markers": [
+        ".socket",
+        "/tmp/spinon-"
+      ]
+    }
+  ]
+}

@@ -14,6 +14,8 @@
 
 V8 Inspector 연결은 JavaScript 중단점·스택·콘솔·프로파일링을 위한 개발 경로다. S03.2의 제한 모바일 DOM façade 내부 시제품은 브라우저 전체 CDP나 DevTools DOM Elements 지원을 제공하지 않는다. 스피논 노드 ID, 계산된 스타일, 레이아웃, 접근성 의미와 프레임 시간은 별도 UI 조사 인터페이스에 노출한다. Inspector와 UI 조사 연결은 개발 빌드에서만 활성화한다.
 
+[모바일 문서 앱의 V8 Inspector](api/cli.md#모바일-v8-inspector)는 단일 번들의 첫 화면 제출 뒤 Chrome DevTools에 연결한다. 개발 앱의 JS 실행 권한이 있는 연결 주소는 해당 CLI의 출력으로만 제공한다.
+
 ## 후속 개발 호스트와 분석
 
 [첫 구현](api/preview.md)은 CLI에 입력한 개발 URL을 통해 React 단일 번들을 연다. [두 번들러와 두 모바일 환경](internal/evidence/x18-preview-2026-12-28/README.md)에서 같은 바이너리를 다시 사용했다.

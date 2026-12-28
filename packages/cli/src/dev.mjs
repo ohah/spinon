@@ -170,7 +170,7 @@ export async function dev(directory, device, options, emit) {
   process.once('SIGINT',stop);
   process.once('SIGTERM',stop);
   const work = mkdtempSync(join(tmpdir(),'spinon-dev-'));
-  let vite, session, app;
+  let vite, session, app, inspector, announced = false;
   try {
     let changed = 0;
     vite = await watchProject(directory,work,file=>{
@@ -186,17 +186,25 @@ export async function dev(directory, device, options, emit) {
     const build = async () => {
       if (options.chunks) return developmentChunks(directory,device.platform,options.bundler,options.storageId);
       const bundle=await compileApp();
+      if (options.inspector) {
+        const {debugScript} = await import('./inspector.mjs');
+        bundle.code = debugScript(bundle);
+      }
       if (!mobile && options.storageId) (await import('./settings.mjs')).addSettings(bundle,options.storageId);
       return bundle;
     };
     const initial = await build();
-    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick,options.networkOrigin,initial.target,options.storageId,options.linkScheme,options.external,undefined,options.platformEvents,options.nativeModule,options.platformActions) : null;
+    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick,options.networkOrigin,initial.target,options.storageId,options.linkScheme,options.external,undefined,options.platformEvents,options.nativeModule,options.platformActions,options.inspector) : null;
     if (ctrl.signal.aborted) return;
     session = publish(device,pkg?.id || 'web',emit,directory,options.pick);
     session.build(initial.report,initial.locations,initial.css);
     let runtime = runtimeReporter(session,initial);
     if (mobile) {
-      app = preview(device,work,pkg);
+      if (options.inspector) {
+        const {inspectorServer} = await import('./inspector.mjs');
+        inspector = await inspectorServer(device,pkg.id);
+      }
+      app = preview(device,work,pkg,inspector?.path);
       app.install();
     } else app = await webPreview(session,initial,Number(options.port || 0),()=>runtime,options.pick);
     session.record('ready',app.url ? {url:app.url} : {});
@@ -214,14 +222,18 @@ export async function dev(directory, device, options, emit) {
           if (previous !== hash || failure || runtime.failed) {
             const styleOnly = typeof next.css === 'string' && !runtime.failed &&
               next.code === active.code && next.map === active.map;
-            const refresh = !styleOnly && !runtime.failed && !!next.refresh &&
+            const refresh = !inspector && !styleOnly && !runtime.failed && !!next.refresh &&
               next.refresh.key === active.refresh?.key && next.css === active.css;
             if (styleOnly || refresh) session.invalidate();
             const preserve = styleOnly ? await app.style(next.css,ctrl.signal)
               : refresh && await app.update(next.refresh.patch,ctrl.signal);
             if (ctrl.signal.aborted) break;
             if (!mobile) app.restart(next,preserve,refresh);
-            else if (!preserve) app.restart(next.code,next.shell,next.target);
+            else if (!preserve) {
+              inspector?.reset();
+              announced = false;
+              app.restart(next.code,next.shell,next.target);
+            }
             if (mobile && preserve && failure) app.diagnostic(null);
             const reset = !preserve && !!active.refresh;
             active = next;
@@ -253,7 +265,14 @@ export async function dev(directory, device, options, emit) {
         if (frame?.source === 'gpu-submit') {
           const first = last?.pid !== frame.pid;
           last = frame;
-          if (first) session.record('submitted',{source:frame.source});
+          if (first) {
+            session.record('submitted',{source:frame.source});
+            if (inspector && !announced) {
+              demand(app.inspectorReady(),'DEVICE','앱 디버거 연결 경로를 열지 못했습니다.');
+              emit({...inspector.ready(),platform:device.platform,id:device.id,app:pkg.id,generation:session.generation});
+              announced = true;
+            }
+          }
           if (frame.nodes) session.document(frame);
         } else if (frame) {
           last = frame;
@@ -266,7 +285,10 @@ export async function dev(directory, device, options, emit) {
       await sleep(mobile ? 230 : 100);
     }
   } finally {
-    try { app?.stop(); }
+    try {
+      try { inspector?.close(); }
+      finally { app?.stop(); }
+    }
     finally {
       session?.close();
       await vite?.close();
