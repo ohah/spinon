@@ -66,9 +66,11 @@ void Wait(const Session &session, const std::string &condition) {
 #include "scheduler-checks.inc"
 #include "frame-checks.inc"
 #include "abort-checks.inc"
+#include "user-timing-checks.inc"
 }  // namespace
 
 int main(int argc, char **argv) {
+  if (argc == 3 && std::strcmp(argv[1], "--user-timing") == 0) return CheckUserTiming(Read(argv[2]));
   if (argc == 5 && std::strcmp(argv[1], "--ota-stream") == 0) return CheckOta(argv[2], argv[3], std::atoi(argv[4]), true);
   if (argc == 5 && std::strcmp(argv[1], "--ota") == 0) return CheckOta(argv[2], argv[3], std::atoi(argv[4]));
   if (argc == 3 && std::strcmp(argv[1], "--modules") == 0) return CheckModules(argv[2]);

@@ -6,6 +6,20 @@
 
 [JS 기본형](js-primitives.md)과 함께 쓰는 내부 구현의 호출 예제다. 화면 노드나 접근성 트리를 만들지 않는다. 아래 표의 모바일 결과는 Android API 37 에뮬레이터와 iOS 26.2 시뮬레이터에서 얻었다.
 
+## 사용자 구간 기록
+
+[내부 User Timing](../internal/0120-user-timing.md)은 performance.mark와 measure로 작업의 시점과 길이를 밀리초로 기록한다. [Chrome과 두 모바일 실행](../internal/evidence/j08-user-timing-2026-12-28/README.md)에서 동일한 입력을 비교했다.
+
+```js
+performance.mark("시작")
+const task = performance.measure("작업", { start: "시작" })
+console.log(task.duration, performance.getEntriesByName("작업", "measure"))
+performance.clearMeasures("작업")
+performance.clearMarks("시작")
+```
+
+모바일 getEntries와 getEntriesByType은 현재 세션의 사용자 표시와 구간만 반환한다. 누락된 시점은 SyntaxError, 시각이나 옵션 오류는 TypeError다. detail의 제한된 복사 범위를 벗어나면 DataCloneError, 기록 1,024개나 개별 입력 한도를 초과하면 QuotaExceededError다. 브라우저에서만 제공하는 탐색 정보나 관찰자에 의존하지 않는다.
+
 ## 프레임과 시계
 
 | 호출 | 모바일 동작과 한계 |

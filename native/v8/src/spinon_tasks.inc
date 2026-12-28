@@ -31,6 +31,17 @@ bool InstallPerformanceClock(SpinonV8Runtime *runtime, v8::Local<v8::Context> co
              v8::DontEnum).FromMaybe(false);
 }
 
+bool InstallUserTiming(v8::Isolate *isolate, v8::Local<v8::Context> context) {
+  constexpr char kSource[] =
+#include "spinon_user_timing.inc"
+  ;
+  v8::TryCatch caught(isolate);
+  v8::Local<v8::Script> script;
+  return v8::Script::Compile(context, v8::String::NewFromUtf8Literal(isolate, kSource))
+             .ToLocal(&script) &&
+         !script->Run(context).IsEmpty();
+}
+
 void RegisterTimer(const v8::FunctionCallbackInfo<v8::Value> &args) {
   auto *isolate = args.GetIsolate();
   auto *runtime = static_cast<SpinonV8Runtime *>(isolate->GetData(0));
@@ -148,6 +159,7 @@ extern "C" int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime) {
                            install("clearInterval", ClearTimer, false) &&
                            install("queueMicrotask", QueueMicrotask, false) &&
                            InstallPerformanceClock(runtime, context) &&
+                           InstallUserTiming(isolate, context) &&
                            InstallTaskDiagnostics(isolate, context) &&
                            InstallAbortSignals(isolate, context) &&
                            InstallPlatformRandom(isolate, context);

@@ -1,0 +1,89 @@
+react
+development android document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+development ios document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+production android document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+production ios document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+vue
+development ios document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+development android document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+production ios document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+production android document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+svelte
+development ios document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+development android document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+production ios document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+production android document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok
+ota
+react={"tool":"vite","platform":"ios","id":"local:e7a1eaf0-d921-4d6e-a58a-21f649b455a5","chunks":2}
+quota=refused retry=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+restart=restored second-failure=builtin newer=ready
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"vite","platform":"android","id":"local:0a3ccbec-ba79-43c2-a944-1a7449feb5d5","chunks":2}
+quota=refused retry=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+restart=restored second-failure=builtin newer=ready
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"rspack","platform":"ios","id":"local:925f6162-998a-441a-8a40-b7330fe62d46","chunks":3}
+quota=refused retry=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+restart=restored second-failure=builtin newer=ready
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"rspack","platform":"android","id":"local:6000d7d1-3911-4e7d-b685-a7485c9889b3","chunks":3}
+quota=refused retry=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+restart=restored second-failure=builtin newer=ready
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+ota-stream
+react={"tool":"vite","platform":"ios","id":"local:9a730d27-0d65-4f14-9445-45f1666dffb7","chunks":2}
+quota=refused retry=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+restart=restored second-failure=builtin newer=ready
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"vite","platform":"android","id":"local:2ac9607a-a569-474b-a1fd-e4201a0c7c42","chunks":2}
+quota=refused retry=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+restart=restored second-failure=builtin newer=ready
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"rspack","platform":"ios","id":"local:c4a39ebf-64ed-47e4-849a-978beee287c8","chunks":3}
+quota=refused retry=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+restart=restored second-failure=builtin newer=ready
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
+react={"tool":"rspack","platform":"android","id":"local:e769ba0f-2294-4118-8aad-20768f78a202","chunks":3}
+quota=refused retry=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+react=B->B+ lazy=ok
+restart=restored second-failure=builtin newer=ready
+online=ok reports=4 retried=1 remaining=0
+damaged=protected builtin-only=ok
