@@ -131,7 +131,13 @@ export function embeddedSource(graph) {
 
 export async function buildGraph(directory,out,platform,bundler,applicationId,runtimeId,embedded) {
   const start = performance.now();
-  const {files,shell,images,css,font,...report} = await compile(directory,platform,'production',bundler,true,embedded ? 'document' : undefined);
+  const result=await compile(directory,platform,'production',bundler,true,embedded ? 'document' : undefined);
+  return writeGraph(result,out,applicationId,runtimeId,embedded,start);
+}
+
+export async function writeGraph(result,out,applicationId,runtimeId,embedded,start) {
+  const {files,shell,images,css,font,...report}=result;
+  const {platform}=report;
   const graph = snapshot(files,platform,applicationId,runtimeId,images,css,font);
   const {graphSchemaVersion,snapshotId,target,chunks} = graph.manifest;
   const maps = chunks.map(({id})=>[id,files[id+'.map']]);
@@ -155,7 +161,12 @@ export async function buildGraph(directory,out,platform,bundler,applicationId,ru
 
 export async function buildWebChunks(directory,out,bundler,storageId) {
   const start=performance.now();
-  const {files,shell,css,font,...report}=await compile(directory,'web','production',bundler,true,'document');
+  const result=await compile(directory,'web','production',bundler,true,'document');
+  return writeWebChunks(result,out,storageId,start);
+}
+
+export async function webChunks(result,storageId) {
+  const {files,shell,css,font,...report}=result;
   const keys=Object.keys(files).sort();
   const names=new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)));
   demand(names.has('app.js') && keys.length===names.size*2 &&
@@ -170,9 +181,15 @@ export async function buildWebChunks(directory,out,bundler,storageId) {
     files['index.html']=files['index.html'].replace('<style>'+css+'</style>','<link rel="stylesheet" href="./app.css">');
   }
   if (storageId) files['index.html']=(await import('./settings.mjs')).settingsPage(files['index.html'],storageId);
-  const built=performance.now();
   const metadata={...report,analysis:'analysis.json',renderer:'document',schemaVersion:1,mode:'production',chunks:names.size,
     files:[...keys,'index.html'].map(name=>({name,bytes:Buffer.byteLength(files[name]),sha256:digest(files[name])}))};
+  return metadata;
+}
+
+export async function writeWebChunks(result,out,storageId,start) {
+  const metadata=await webChunks(result,storageId);
+  const {files,shell,font}=result;
+  const built=performance.now();
   try {
     await mkdir(out);
     for (const [name,body] of Object.entries(files)) await writeFile(join(out,name),body,{flag:'wx'});

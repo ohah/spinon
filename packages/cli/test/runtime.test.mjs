@@ -67,3 +67,24 @@ test('잘못된 진단과 과도한 호출을 버리고 매핑을 추측하지 �
   assert.equal(events.at(-1).type,'runtime-error');
   assert.equal(reporter.failed,true);
 });
+
+test('모듈 원본은 그 세대의 순번으로만 조회하고 누락·범위 밖과 이전 세대를 구분한다',()=>{
+  const {events,session}=setup();
+  const files={'app.js':'console.info(1)','feature.js':'console.info(2)'};
+  for (const key of Object.keys(files)) {
+    files[key+'.map']=JSON.stringify({version:3,sources:[key+'.ts'],names:[],mappings:'AAAA'});
+  }
+  const reporter=runtimeReporter(session,{chunks:true,files,modules:['app.js','feature.js']});
+  for (const [suffix,expected] of [['',null],[' 2',null],[' 0','app.js.ts'],[' 1','feature.js.ts']]) {
+    reporter.report('info 1 1 1'+suffix);
+    assert.equal(events.at(-1).file,expected);
+  }
+  reporter.report('warn 1 1 1 -1');
+  reporter.report('warn 1 1 1 01');
+  reporter.report('warn 1 1 1 2 more');
+  assert.equal(events.length,4);
+  session.generation++;
+  reporter.report('exception 0 1 1 0');
+  assert.equal(reporter.failed,false);
+  assert.equal(events.length,4);
+});

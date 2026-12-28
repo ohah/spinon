@@ -86,6 +86,15 @@ export function spinonPlugin(directory, mobile, renderer, part) {
 }
 
 export async function compile(directory, platform, mode, bundler='vite', graph=false, renderer, part) {
+  return prepare(directory,platform,mode,bundler,graph,renderer,part,false);
+}
+
+// 호스트 프로그램이 번들러를 소유할 때도 동일한 모듈 경계와 출력 검사를 쓴다.
+export function documentConfiguration(directory,platform,bundler) {
+  return prepare(directory,platform,'production',bundler,true,'document',undefined,true);
+}
+
+async function prepare(directory,platform,mode,bundler,graph,renderer,part,external) {
   demand(!renderer || (renderer === 'document' && (!graph || mode==='production')),
     'USAGE','문서 그래프는 프로덕션 빌드에서만 사용할 수 있습니다.');
   // 번들러가 해석한 중첩 모듈과 경계 검사·소스맵의 루트를 일치시킨다.
@@ -130,35 +139,45 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   let chunk;
   try {
     if (bundler==='rspack') {
-      const {rspackBuild} = await import('./rspack.mjs');
-      chunk = await rspackBuild({directory,mode,source:entrySource,boundary,nameFor,graph,renderer,part,png});
+      const {rspackBuild,rspackConfiguration} = await import('./rspack.mjs');
+      const options={directory,mode,source:entrySource,boundary,nameFor,graph,renderer,part,png};
+      if (external) {
+        const {config,read}=rspackConfiguration(options);
+        return {config,read:result=>finish(read(result))};
+      }
+      chunk = await rspackBuild(options);
     } else {
       const {build} = await import('vite');
-      const result = await build({
+      const config={
         root:directory, configFile:false, envFile:false, publicDir:false, logLevel:'silent', mode,
         plugins:[boundary.plugin,{...plugin,load:id=>id===virtual ? entrySource :
           png && /\.png(?:[?#]|$)/i.test(id) ? png.load(id) : plugin.load(id)}],
-        oxc:{jsx:{runtime:'automatic'}},
+        oxc:{jsx:{runtime:'automatic',...(mode==='production' ? {development:false} : {})}},
         define:{'process.env.NODE_ENV':JSON.stringify(mode)},
         build:{
           write:false, target:'es2022', minify:false, sourcemap:'hidden',
           lib:{entry:join(directory,'.spinon-entry.jsx'), name:'Spinon', formats:[graph ? 'es' : 'iife'], fileName:()=>'app.js'},
           rolldownOptions:{experimental:{attachDebugInfo:'none'},output:{...(graph ? {chunkFileNames:'chunk-[hash].js'} : {}),sourcemapPathTransform:source => nameFor(source,directory)}},
         },
-      });
-      const outputs = [result].flat().flatMap(group => group.output);
-      const chunks = outputs.filter(c => c.type === 'chunk');
-      if (graph) {
-        demand(chunks.filter(c=>c.isEntry).length===1 && chunks.some(c=>c.isEntry && c.fileName==='app.js'),
-          'BUILD','ESM 진입점을 하나만 지정하세요.');
-        chunk={files:Object.fromEntries(outputs.map(c=>[c.fileName,c.type==='chunk' ? c.code : c.source])),
-          moduleIds:chunks.flatMap(c=>c.moduleIds)};
-      } else {
-        chunk = chunks[0];
-        demand(chunks.length === 1 && chunk.isEntry && !chunk.imports.length && !chunk.dynamicImports.length &&
-          !outputs.some(c => c.type === 'asset' && !c.fileName.endsWith('.map')) && chunk.map,
-          'BUILD','단일 JS 번들과 소스맵만 허용합니다. 외부 모듈과 별도 에셋을 확인하세요.');
+      };
+      function read(result) {
+        const outputs = [result].flat().flatMap(group => group.output);
+        const chunks = outputs.filter(c => c.type === 'chunk');
+        if (graph) {
+          demand(chunks.filter(c=>c.isEntry).length===1 && chunks.some(c=>c.isEntry && c.fileName==='app.js'),
+            'BUILD','ESM 진입점을 하나만 지정하세요.');
+          return {files:Object.fromEntries(outputs.map(c=>[c.fileName,c.type==='chunk' ? c.code : c.source])),
+            moduleIds:chunks.flatMap(c=>c.moduleIds)};
+        } else {
+          const chunk = chunks[0];
+          demand(chunks.length === 1 && chunk.isEntry && !chunk.imports.length && !chunk.dynamicImports.length &&
+            !outputs.some(c => c.type === 'asset' && !c.fileName.endsWith('.map')) && chunk.map,
+            'BUILD','단일 JS 번들과 소스맵만 허용합니다. 외부 모듈과 별도 에셋을 확인하세요.');
+          return chunk;
+        }
       }
+      if (external) return {config,read:result=>finish(read(result))};
+      chunk=read(await build(config));
     }
   } catch (e) {
     if (e instanceof Diagnostic) throw e;
@@ -179,35 +198,40 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
       reason:message.split('\n').find(line=>line.trim())?.slice(0,160),
     });
   }
-  const modules = [...(part?.modules || []), ...chunk.moduleIds.map(id => nameFor(id,directory))];
-  demand((part?.host || modules.includes('App.jsx')) && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
-    modules.some(id => id.includes('react-dom/')) !== mobile &&
-    modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
-  if (graph) return {files:chunk.files,bundler,platform,...(png ? {images:png.files,...style}:style?.font ? {font:style.font,css}:{}),...(renderer ? {shell} : {}),...boundary.result()};
-  if (part?.host) return {code:chunk.code, modules};
-  if (part?.key && checked.size !== part.sources.size) return { refresh: null };
-  let code = chunk.code;
-  let map = chunk.map.toString();
-  let refresh;
-  if (part?.key) {
-    // 새 프로세스에 필요한 초기화 코드는 유지하고 교체 시 같은 행 번호로 앱 부분만 전송한다.
-    const prefix = part.hostCode + '\n;\n';
-    const hot=Array.from(part.hot?.values()??[],module=>module.id);
-    const begin=hot.length?'globalThis.__spinonRefresh.begin('+JSON.stringify(hot)+');\n':'';
-    const lines = (prefix+begin).split('\n').length - 1;
-    const original = JSON.parse(map);
-    original.mappings = ';'.repeat(lines) + original.mappings;
-    map = JSON.stringify(original);
-    refresh = {key:part.key, patch:'\n'.repeat(lines-(begin?1:0)) + begin + code};
-    code = prefix + begin + code;
+  return finish(chunk);
+
+  function finish(chunk) {
+    if (boundary.failure) throw boundary.failure;
+    const modules = [...(part?.modules || []), ...chunk.moduleIds.map(id => nameFor(id,directory))];
+    demand((part?.host || modules.includes('App.jsx')) && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
+      modules.some(id => id.includes('react-dom/')) !== mobile &&
+      modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
+    if (graph) return {files:chunk.files,bundler,platform,...(png ? {images:png.files,...style}:style?.font ? {font:style.font,css}:{}),...(renderer ? {shell} : {}),...boundary.result()};
+    if (part?.host) return {code:chunk.code, modules};
+    if (part?.key && checked.size !== part.sources.size) return { refresh: null };
+    let code = chunk.code;
+    let map = chunk.map.toString();
+    let refresh;
+    if (part?.key) {
+      // 새 프로세스에 필요한 초기화 코드는 유지하고 교체 시 같은 행 번호로 앱 부분만 전송한다.
+      const prefix = part.hostCode + '\n;\n';
+      const hot=Array.from(part.hot?.values()??[],module=>module.id);
+      const begin=hot.length?'globalThis.__spinonRefresh.begin('+JSON.stringify(hot)+');\n':'';
+      const lines = (prefix+begin).split('\n').length - 1;
+      const original = JSON.parse(map);
+      original.mappings = ';'.repeat(lines) + original.mappings;
+      map = JSON.stringify(original);
+      refresh = {key:part.key, patch:'\n'.repeat(lines-(begin?1:0)) + begin + code};
+      code = prefix + begin + code;
+    }
+    const file = (name, data) => ({name,bytes:Buffer.byteLength(data), sha256:createHash('sha256').update(data).digest('hex')});
+    const files = [file('app.js',code),file('app.js.map',map)];
+    const page = shell ? shell.replace(/<\/body><\/html>$/,'<script src="./app.js"></script></body></html>') : html;
+    if (!mobile) files.push(file('index.html',page));
+    if (mobile && shell) files.push(file('shell.html',shell));
+    return {code, map, locations, ...(refresh && { refresh }), html:page, shell, css, report:{schemaVersion:1, platform, mode, bundler, renderer, files, modules, ...boundary.result(),
+      finishedAt:new Date().toISOString(),buildMs:Math.round(performance.now()-start)}};
   }
-  const file = (name, data) => ({name,bytes:Buffer.byteLength(data), sha256:createHash('sha256').update(data).digest('hex')});
-  const files = [file('app.js',code),file('app.js.map',map)];
-  const page = shell ? shell.replace(/<\/body><\/html>$/,'<script src="./app.js"></script></body></html>') : html;
-  if (!mobile) files.push(file('index.html',page));
-  if (mobile && shell) files.push(file('shell.html',shell));
-  return {code, map, locations, ...(refresh && { refresh }), html:page, shell, css, report:{schemaVersion:1, platform, mode, bundler, renderer, files, modules, ...boundary.result(),
-    finishedAt:new Date().toISOString(),buildMs:Math.round(performance.now()-start)}};
 }
 
 export function writeBundle(dir, bundle) {

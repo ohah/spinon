@@ -1,0 +1,95 @@
+{
+  "owner": "plugin",
+  "bundler": "vite",
+  "platform": "ios",
+  "padding": 28,
+  "css": {
+    "sha256": "d62bafb338cb9794ee9b6d6b9f209c718e60dc1666ce7cde7f415b9641ac9bd0",
+    "bytes": 913
+  },
+  "image": {
+    "url": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+    "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+    "bytes": 7283,
+    "refs": 1
+  },
+  "manifest": "8c43627aac99c8378b946a2ed6bcf8f298b5a50f286b25ce439404cba742db81",
+  "payload": "0fb3324579f91469ed7e44b8de97605533d71c66d1c0bec4c3a3805ca02f9252",
+  "binary": "d8554e1e963f58a17740e707f3bed5a1274751d8402775afa5683828484fdffa",
+  "chunks": 2,
+  "scale": 1,
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXImage",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "label": "출석 기록",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 96,
+        "x": 84,
+        "width": 96.46354166666669,
+        "height": 32
+      }
+    },
+    {
+      "label": "초기 0",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 158,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "XXXX",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 40
+      }
+    },
+    {
+      "label": "열기",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 230,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ]
+}

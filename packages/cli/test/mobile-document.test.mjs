@@ -10,9 +10,11 @@ import { root, host } from '../src/common.mjs';
 
 test('모바일 개발 문서에는 유효한 셸과 JS가 모두 필요하다', () => {
   for (const bad of ['', null, '\0', '\ud800']) {
+    assert.throws(()=>documentPreview('ok','ok',bad),{code:'BUILD'});
     assert.throws(()=>documentPreview(bad,'ok'),{code:'BUILD'});
     assert.throws(()=>documentPreview('ok',bad),{code:'BUILD'});
   }
+  assert.throws(()=>documentPreview('ok','ok','한'.repeat(10923)),{code:'BUILD'});
   assert.throws(()=>documentPreview('가'.repeat(349526),'ok'),{code:'BUILD'});
   assert.throws(()=>documentPreview('ok','x'.repeat(8388609)),{code:'BUILD'});
 });
@@ -77,6 +79,16 @@ test('실제 개발 헤더는 UTF-8 길이와 전체 파일 경계를 검사한�
   const read = () => spawnSync(bin,[dir],{encoding:'utf8'});
   assert.equal(read().stdout,'shell\nscript');
   const file = join(dir,'document.bin');
+  const graph=documentPreview('문서','본문','대상');
+  const readGraph=()=>spawnSync(bin,[dir,'graph'],{encoding:'utf8'});
+  writeFileSync(file,graph);
+  assert.equal(read().status,1);
+  assert.equal(readGraph().stdout,'문서\n본문\n대상');
+  for (const bad of [packet,graph.subarray(0,15),graph.subarray(0,-1),Buffer.concat([graph,Buffer.of(10)]),
+    Buffer.from(graph).fill(0,12,16),Buffer.from(graph).fill(255,12,16),Buffer.from(graph).fill(0,graph.length-1)]) {
+    writeFileSync(file,bad);
+    assert.equal(readGraph().status,1);
+  }
   writeFileSync(file,packet);
   assert.equal(read().stdout,"<main>한글</main>\nopen('🙂')");
   for (const bad of [packet.subarray(0,11),packet.subarray(0,-1),Buffer.concat([packet,Buffer.of(32)]),

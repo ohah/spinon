@@ -11,12 +11,13 @@ import { root,simctl } from '../src/common.mjs';
 import { digest } from '../src/graph-files.mjs';
 import { embeddedSource } from '../src/graph.mjs';
 
-const [dir,android,ios,socket,bundler='vite',inset='28',profile='plain']=process.argv.slice(2);
+const [dir,android,ios,socket,bundler='vite',inset='28',profile='plain',owner='cli']=process.argv.slice(2);
 assert.ok(['28','44'].includes(inset));
 const padding=Number(inset);
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
 assert.ok(dir && socket && process.env.SPINON_SIM_DEVICE_SET && ['vite','rspack'].includes(bundler));
+assert.ok(['cli','plugin'].includes(owner));
 const output=resolve(dir);
 mkdirSync(output,{mode:0o700});
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
@@ -53,14 +54,30 @@ export default function App() {
     <button onClick={load}>열기</button>
   </div>
 }`);
+async function independent(platform,out) {
+  const {spinonVite,spinonRspack}=await import('../plugins.mjs');
+  const create=bundler==='vite'?spinonVite:spinonRspack;
+  const target=platform==='web'?{}:{applicationId:'dev.spinon.notes',runtimeId:'runtime:0.1.0',native:true};
+  const {config,write}=await create({project,platform,...target});
+  if (bundler==='vite') return write(await (await import('vite')).build(config),out);
+  const {rspack}=await import('@rspack/core');
+  const compiler=rspack(config);
+  try {
+    const stats=await new Promise((resolve,reject)=>compiler.run((e,s)=>e?reject(e):resolve(s)));
+    return await write(stats,out);
+  } finally {
+    await new Promise((resolve,reject)=>compiler.close(e=>e?reject(e):resolve()));
+  }
+}
+
 for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
   const out=join(output,platform);
   const web=platform==='web';
-  const build=run(...(web?['build','--chunks']:['graph','--embed','--app-id','dev.spinon.notes','--runtime-id','runtime:0.1.0']),
+  const build=owner==='plugin'?await independent(platform,out):run(...(web?['build','--chunks']:['graph','--embed','--app-id','dev.spinon.notes','--runtime-id','runtime:0.1.0']),
     '--bundler',bundler,'--platform',platform,'--project',project,'--out',out);
   const load=name=>readFileSync(join(out,name));
   const css=web?input:input.replace(face,'/* '+urlFont+' */');
-  let check={bundler,platform,padding,css:{sha256:digest(css),bytes:Buffer.byteLength(css)}};
+  let check={...(owner==='plugin'?{owner}:{}),bundler,platform,padding,css:{sha256:digest(css),bytes:Buffer.byteLength(css)}};
   assert.equal(build.analysis,'analysis.json');
   writeFileSync(join(output,platform+'-analysis.json'),load(build.analysis));
   if (web && !font) assert.ok(load('index.html').includes('<style>'+css+'</style>'));

@@ -25,7 +25,7 @@ OS 호스트는 GPU 표면, 입력·IME·접근성 연결을 제공한다. 일�
 
 청크 로더는 R15의 [그래프 매니페스트 초안](internal/0013-r15-ota-chunk-compatibility.md) 및 [로컬 검증 계약](internal/0103-local-graph.md)과 S06의 단일 번들 경로를 바탕으로 **최소 로컬 매니페스트**를 먼저 읽는다. 첫 그래프 본문은 UTF-8 JSON이며 `graphSchemaVersion` 값은 정수 `1`이다. 로컬과 원격 형식은 같은 앱/플랫폼/ABI/`runtimeId`·feature/chunk/resource graph 본문을 공유한다. 로컬 manifest는 개발·내장 실행을 위한 것이며 원격 배포 승인을 뜻하지 않는다. C02는 번들러에서 해석된 의존성 전체를 그래프로 내보내고, X01은 referrer와 exact module specifier mapping에 따라 모듈을 해결한다. D02는 이 graph 본문을 참조하는 별도 서명 릴리스 envelope와 release schema/version을 확정한다. X01은 알 수 없는 graph version을 거부해야 하며, D02에서 확정할 서명·채널·release/anti-replay 필드를 로컬 형식과 혼동하지 않는다.
 
-[로컬 V8 실행](internal/0106-v8-modules.md)은 검증한 JS 모듈을 먼저 연결한다. [동적 import](api/js-modules.md) 시점에는 같은 세션에 보관한 모듈을 평가한다. [CLI의 graph 명령](api/cli.md#로컬-모듈-그래프)은 React 프로젝트에서 이 입력을 만든다. 앱 내장 그래프 부팅, CSS 적용과 에셋 URL은 별도 관문이다.
+[로컬 V8 실행](internal/0106-v8-modules.md)은 검증한 JS 모듈을 먼저 연결한다. [동적 import](api/js-modules.md) 시점에는 같은 세션에 보관한 모듈을 평가한다. [CLI의 graph 명령](api/cli.md#로컬-모듈-그래프)은 React 프로젝트에서 이 입력을 만든다. [독립 플러그인과 청크 개발 서버](api/plugins.md)에서 내장 그래프 부팅, CSS 적용과 에셋 URL을 검증했다.
 
 ## 번들·호스트 호환성
 

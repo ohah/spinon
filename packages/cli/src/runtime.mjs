@@ -4,8 +4,18 @@ import { SourceMap } from 'node:module';
 export function runtimeReporter(session, bundle) {
   const generation = session.generation;
   const {execution,diagnostics=[]} = bundle.report || {};
-  const map = new SourceMap(JSON.parse(bundle.map));
-  const lines = bundle.code.split('\n');
+  const sources=new Map();
+  function coordinates(index) {
+    if (bundle.chunks !== true && index!==undefined) return;
+    const name=bundle.chunks ? bundle.modules[index] : 'app.js';
+    if (!name) return;
+    if (!sources.has(name)) {
+      const code=bundle.chunks?bundle.files[name]:bundle.code;
+      const json=bundle.chunks?bundle.files[name+'.map']:bundle.map;
+      sources.set(name,{map:new SourceMap(JSON.parse(json)),lines:code.split('\n')});
+    }
+    return sources.get(name);
+  }
   let count = 0;
   let failed = false;
   let failure = null;
@@ -14,15 +24,16 @@ export function runtimeReporter(session, bundle) {
     get failure() { return failure; },
     report(packet) {
       if (failed || generation !== session.generation || typeof packet !== 'string') return;
-      const match = /^(debug|log|info|warn|error|exception) (\d{1,7}) (\d{1,8}) (\d{1,8})$/.exec(packet);
+      const match = /^(debug|log|info|warn|error|exception) (\d{1,7}) (\d{1,8}) (\d{1,8})(?: (0|[1-9]\d{0,3}))?$/.exec(packet);
       if (!match) return;
       const level = match[1];
       const [args,line,column] = match.slice(2).map(Number);
       const exception = level === 'exception';
       if (!exception && count++ >= 100) return;
       const details = {generation, file:null,line:null,column:null};
-      if (line > 0 && column > 0 && column <= lines[line-1]?.length) {
-        const loc = map.findEntry(line-1,column-1);
+      const source=coordinates(match[5]);
+      if (source && line > 0 && column > 0 && column <= source.lines[line-1]?.length) {
+        const loc = source.map.findEntry(line-1,column-1);
         const name = loc?.originalSource;
         if (loc?.generatedLine === line-1 && loc.originalLine >= 0 && loc.originalColumn >= 0 &&
             name && !/^(?:vendor|spinon|rolldown)\//.test(name) && !/[\\:\x00-\x1f]/.test(name) &&
@@ -44,12 +55,19 @@ export function runtimeReporter(session, bundle) {
 }
 
 // 브라우저 실행용이다. 앱 스크립트의 행·열만 전송한다. 원래 콘솔 호출은 유지한다.
-export function observeRuntime(endpoint, refresh) {
+export function observeRuntime(endpoint, refresh, modules) {
+  const prefix=location.origin+'/chunks/';
+  const moduleIndex=url=>{
+    if (!modules || !url.startsWith(prefix)) return -1;
+    const path=url.slice(prefix.length);
+    const current=endpoint().split('/').at(-1)+'/';
+    return path.startsWith(current) ? modules.indexOf(path.slice(current.length)) : -1;
+  };
   let count = 0;
   let pending = Promise.resolve();
-  function send(level,args,line=0,column=0) {
+  function send(level,args,line=0,column=0,index=-1) {
     if (level !== 'exception' && ++count > 100) return;
-    const headers = {'X-Spinon-Diagnostic':[level,args,line,column].join(' ')};
+    const headers = {'X-Spinon-Diagnostic':[level,args,line,column,...(index>=0?[index]:[])].join(' ')};
     const target = typeof endpoint === 'function' ? endpoint() : endpoint;
     pending = pending.then(()=>fetch(target,{method:'POST',headers})).catch(()=>{});
   }
@@ -59,18 +77,24 @@ export function observeRuntime(endpoint, refresh) {
       try {
         const caller = new Error().stack?.split('\n')[2] || '';
         const source = location.origin+'/app.js';
+        if (modules) {
+          const frame=caller.match(/(https?:\/\/[^ ()]+):(\d+):(\d+)\)?$/);
+          const index=frame ? moduleIndex(frame[1]) : -1;
+          if (index>=0) send(level,args.length,frame[2],frame[3],index);
+        }
         const loc = (caller.includes(source+':') || caller.includes(source+'?refresh=')) && caller.match(/:(\d+):(\d+)\)?$/);
-        if (loc) send(level,args.length,loc[1],loc[2]);
+        if (!modules && loc) send(level,args.length,loc[1],loc[2]);
       } catch {}
       return original.apply(console,args);
     };
   }
   addEventListener('error',e=>{
     const source = location.origin+'/app.js';
-    if (e.filename !== source && !e.filename?.startsWith(source+'?refresh=')) return;
+    const index=moduleIndex(e.filename||'');
+    if (modules ? index<0 : e.filename !== source && !e.filename?.startsWith(source+'?refresh=')) return;
     // 교체 도중 이전 상태에서만 발생한 오류는 새 문서의 실행 오류와 구분한다.
     if (refresh?.pending) refresh.failed = true;
-    else send('exception',0,e.lineno,e.colno);
+    else send('exception',0,e.lineno,e.colno,index);
   });
 }
 

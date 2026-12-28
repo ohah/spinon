@@ -16,12 +16,17 @@ inline const std::string& TracePath(const std::string& dir = {}) {
 
 constexpr char kStart[] = "/* spinon-cli-preview */\n";
 
-inline void Write(const char *level, int count, int line, int column) {
+inline void Write(const char *level, int count, int line, int column, int module = -1) {
   FILE *file = std::fopen(TracePath().c_str(), "a");
   if (!file) return;
   // 첫 줄의 개발용 표식은 소스맵에 없다. 번들의 행과 열은 1부터 센다.
-  std::fprintf(file, "%d diagnostic %s %d %d %d\n", getpid(), level, count,
-               line > 1 ? line - 1 : 0, column > 0 ? column : 0);
+  if (module >= 0) {
+    std::fprintf(file, "%d diagnostic %s %d %d %d %d\n", getpid(), level, count,
+                 line > 0 ? line : 0, column > 0 ? column : 0, module);
+  } else {
+    std::fprintf(file, "%d diagnostic %s %d %d %d\n", getpid(), level, count,
+                 line > 1 ? line - 1 : 0, column > 0 ? column : 0);
+  }
   std::fclose(file);
 }
 }  // spinon_preview

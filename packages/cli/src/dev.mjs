@@ -6,6 +6,7 @@ import { join, extname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Diagnostic, demand } from './common.mjs';
+import { developmentChunks,chunkPage,serveChunk } from './dev-chunks.mjs';
 import { devCompiler } from './refresh.mjs';
 import { compileFramework } from './frameworks.mjs';
 import { compile } from './bundle.mjs';
@@ -69,6 +70,9 @@ async function webPreview(session, bundle, port, reporter, pick) {
     if (req.url === '/app.js?refresh='+session.generation && current.refresh && refreshed) {
       return send(current.refresh.patch+'\n//# sourceMappingURL=app.js.map','text/javascript');
     }
+    if (current.chunks && (req.url.startsWith('/chunks/') || req.url==='/app.js' || req.url==='/app.js.map')) {
+      return serveChunk(req,send,current,session.generation);
+    }
     if (req.url === '/app.js') return send(current.code+'\n//# sourceMappingURL=app.js.map','text/javascript');
     if (req.url === '/app.js.map') return send(current.map,'application/json');
     // 브라우저에서 내부 경로를 새로고침할 때도 같은 앱 진입점을 사용한다.
@@ -124,11 +128,12 @@ async function webPreview(session, bundle, port, reporter, pick) {
       let generation = ${session.generation};
       let changeStyle;
       const refresh = {pending:false, failed:false};
-      (${observeRuntime.toString()})(() => '/frame/${token}/' + generation, refresh);
+      (${observeRuntime.toString()})(() => '/frame/${token}/' + generation, refresh, ${JSON.stringify(current.modules)});
       ${observeCount}
       (${observeBuild.toString()})('/status/${token}', generation, changeStyle);
     </script>`;
     // CSS 주석이나 문자열 속의 같은 글자를 바꾸지 않는다.
+    if (current.chunks) return send(chunkPage(current,session.generation,client),'text/html');
     const start = current.html.lastIndexOf('<script src="./app.js"></script>');
     if (start < 0) return send('',undefined,500);
     send(current.html.slice(0,start)+client+current.html.slice(start).replace('./app.js','/app.js'),'text/html');
@@ -174,7 +179,8 @@ export async function dev(directory, device, options, emit) {
     let changed = 0;
     vite.watcher.on('all',(event,file)=>{
       const documentAsset = options.renderer === 'document' &&
-        (file === join(directory,'App.css') || extname(file).toLowerCase() === '.png');
+        (file === join(directory,'App.css') || extname(file).toLowerCase() === '.png' ||
+         (options.chunks && extname(file).toLowerCase()==='.ttf'));
       const component = options.framework && extname(file) === '.'+options.framework;
       if (['change','add','unlink'].includes(event) && (documentAsset || component || /^\.[cm]?[jt]sx?$/.test(extname(file)))) {
         changed = Date.now();
@@ -184,12 +190,13 @@ export async function dev(directory, device, options, emit) {
       ? () => compileFramework(directory,device.platform,'development',options.framework,options.bundler)
       : devCompiler(compile,directory,device.platform,options.bundler,options.renderer);
     const build = async () => {
+      if (options.chunks) return developmentChunks(directory,device.platform,options.bundler,options.storageId);
       const bundle=await compileApp();
       if (!mobile && options.storageId) (await import('./settings.mjs')).addSettings(bundle,options.storageId);
       return bundle;
     };
     const initial = await build();
-    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick,options.networkOrigin,undefined,options.storageId,options.linkScheme,options.external) : null;
+    const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick,options.networkOrigin,initial.target,options.storageId,options.linkScheme,options.external) : null;
     if (ctrl.signal.aborted) return;
     session = publish(device,pkg?.id || 'web',emit,directory,options.pick);
     session.build(initial.report,initial.locations,initial.css);
@@ -200,7 +207,7 @@ export async function dev(directory, device, options, emit) {
     } else app = await webPreview(session,initial,Number(options.port || 0),()=>runtime,options.pick);
     session.record('ready',app.url ? {url:app.url} : {});
     // 실행 코드가 같아도 원본 코드의 위치가 달라지면 새 소스맵으로 교체한다.
-    const identity = bundle => bundle.report.files.map(f=>f.sha256).join('.');
+    const identity = bundle => JSON.stringify(bundle.report.files.map(f=>[f.name,f.sha256]));
     let last, previous = identity(initial), active = initial;
     let failure = false;
     let pendingSince = Date.now();
@@ -220,7 +227,7 @@ export async function dev(directory, device, options, emit) {
               : refresh && await app.update(next.refresh.patch,ctrl.signal);
             if (ctrl.signal.aborted) break;
             if (!mobile) app.restart(next,preserve,refresh);
-            else if (!preserve) app.restart(next.code,next.shell);
+            else if (!preserve) app.restart(next.code,next.shell,next.target);
             if (mobile && preserve && failure) app.diagnostic(null);
             const reset = !preserve && !!active.refresh;
             active = next;

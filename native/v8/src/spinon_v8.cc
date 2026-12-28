@@ -123,6 +123,9 @@ struct SpinonV8Runtime {
   std::string collection_error;
 #ifdef SPINON_CLI_PREVIEW
   int preview_script = 0;
+#ifdef SPINON_EMBEDDED_GRAPH
+  std::map<int, size_t> preview_modules;
+#endif
   unsigned preview_calls = 0;
   bool preview_failed = false;
 #endif

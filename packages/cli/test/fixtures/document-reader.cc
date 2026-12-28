@@ -1,6 +1,12 @@
 #include "document_preview.h"
 
 int main(int argc, char **argv) {
+  if (argc == 3 && std::string(argv[2]) == "graph") {
+    std::string shell, script, target;
+    if (!spinon_preview::ReadDocument(argv[1], shell, script, &target)) return 1;
+    std::printf("%s\n%s\n%s", shell.c_str(), script.c_str(), target.c_str());
+    return 0;
+  }
   if (argc == 3) {
     spinon_preview::TracePath(argv[1]);
     std::printf("%d\n", getpid());

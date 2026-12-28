@@ -255,7 +255,7 @@ node packages/cli/src/main.mjs graph --embed --project notes --platform android 
 node packages/cli/src/main.mjs graph --embed --project notes --platform ios --out notes-ios --app-id dev.example.notes --runtime-id runtime:0.1.0 --bundler rspack
 ```
 
-App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다. 웹의 build --chunks는 모듈 스크립트를 사용하는 index.html과 청크별 JS·맵, report.json과 analysis.json을 쓴다. 같은 디렉터리를 HTTP로 제공한다. 모바일의 graph --embed는 문서 앱의 그래프와 소스맵·분석 자료, 설치용 Spinon.apk 또는 Spinon.app과 preview.json을 만든다. 설치나 실행은 하지 않는다. 그래프 ID는 매 실행의 임시 설치 패키지 ID와 독립적이다.
+App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다. [독립 플러그인과 dev --chunks](plugins.md)는 React 문서 앱의 청크를 다룬다. 웹의 build --chunks는 모듈 스크립트를 사용하는 index.html과 청크별 JS·맵, report.json과 analysis.json을 쓴다. 같은 디렉터리를 HTTP로 제공한다. 모바일의 graph --embed는 문서 앱의 그래프와 소스맵·분석 자료, 설치용 Spinon.apk 또는 Spinon.app과 preview.json을 만든다. 설치나 실행은 하지 않는다. 그래프 ID는 매 실행의 임시 설치 패키지 ID와 독립적이다.
 
 모바일에서 `import icon from './icon.png'`로 가져와 `<img src={icon} />`에 쓰면 [프로젝트 내 PNG](../internal/0125-graph-png.md)는 별도 객체가 된다. 파일마다 1 MiB까지 받는다. 크기 초과, 잘못된 PNG 서명과 외부 파일 링크, 쿼리와 조각이 붙은 요청은 BUILD(6)다. 웹에서는 계속 인라인으로 묶는다.
 

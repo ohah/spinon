@@ -1,0 +1,129 @@
+{
+  "platform": "ios",
+  "bundler": "rspack",
+  "mode": "chunks",
+  "steps": [
+    {
+      "name": "initial",
+      "generation": 1,
+      "instance": "92933",
+      "text": "대기",
+      "button": 14,
+      "revision": 1
+    },
+    {
+      "name": "tap",
+      "generation": 1,
+      "instance": "92933",
+      "text": "A",
+      "button": 14,
+      "revision": 2
+    },
+    {
+      "name": "invalid",
+      "generation": 1,
+      "instance": "92933",
+      "text": "A",
+      "button": 14,
+      "revision": 2
+    },
+    {
+      "name": "reset",
+      "generation": 2,
+      "instance": "93288",
+      "text": "대기",
+      "button": 14,
+      "revision": 3
+    },
+    {
+      "name": "second",
+      "generation": 2,
+      "instance": "93288",
+      "text": "B",
+      "button": 14,
+      "revision": 3
+    },
+    {
+      "name": "style",
+      "generation": 3,
+      "instance": "93365",
+      "text": "대기",
+      "button": 14,
+      "revision": 5
+    },
+    {
+      "name": "last",
+      "generation": 3,
+      "instance": "93365",
+      "text": "B",
+      "button": 14,
+      "revision": 5
+    }
+  ],
+  "events": [
+    {
+      "type": "built",
+      "generation": 1
+    },
+    {
+      "type": "ready",
+      "generation": 1
+    },
+    {
+      "type": "submitted",
+      "generation": 1
+    },
+    {
+      "type": "console",
+      "generation": 1,
+      "file": "label.js",
+      "line": 1,
+      "column": 9
+    },
+    {
+      "type": "build-error",
+      "generation": 1,
+      "code": "BUILD",
+      "file": "label.js",
+      "line": 1,
+      "column": 22
+    },
+    {
+      "type": "diagnostic",
+      "code": "BUILD",
+      "file": "label.js",
+      "line": 1,
+      "column": 22
+    },
+    {
+      "type": "reloaded",
+      "generation": 2
+    },
+    {
+      "type": "submitted",
+      "generation": 2
+    },
+    {
+      "type": "console",
+      "generation": 2,
+      "file": "label.js",
+      "line": 1,
+      "column": 9
+    },
+    {
+      "type": "reloaded",
+      "generation": 3
+    },
+    {
+      "type": "submitted",
+      "generation": 3
+    },
+    {
+      "type": "console",
+      "generation": 3,
+      "file": "label.js",
+      "line": 1,
+      "column": 9
+    }
+  ]
+}

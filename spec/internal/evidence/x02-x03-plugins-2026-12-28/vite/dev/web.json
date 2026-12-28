@@ -1,0 +1,117 @@
+{
+  "platform": "web",
+  "bundler": "vite",
+  "mode": "chunks",
+  "steps": [
+    {
+      "name": "initial",
+      "generation": 1,
+      "instance": 1798438664085,
+      "text": "대기",
+      "button": 7,
+      "revision": 2
+    },
+    {
+      "name": "tap",
+      "generation": 1,
+      "instance": 1798438664085,
+      "text": "A",
+      "button": 7,
+      "revision": 3
+    },
+    {
+      "name": "invalid",
+      "generation": 1,
+      "instance": 1798438664085,
+      "text": "A",
+      "button": 7,
+      "revision": 3
+    },
+    {
+      "name": "reset",
+      "generation": 2,
+      "instance": 1798438665591.6,
+      "text": "대기",
+      "button": 7,
+      "revision": 7
+    },
+    {
+      "name": "second",
+      "generation": 2,
+      "instance": 1798438665591.6,
+      "text": "B",
+      "button": 7,
+      "revision": 8
+    },
+    {
+      "name": "style",
+      "generation": 3,
+      "instance": 1798438666654.3,
+      "text": "대기",
+      "button": 7,
+      "revision": 11
+    },
+    {
+      "name": "last",
+      "generation": 3,
+      "instance": 1798438666654.3,
+      "text": "B",
+      "button": 7,
+      "revision": 12
+    }
+  ],
+  "events": [
+    {
+      "type": "built",
+      "generation": 1
+    },
+    {
+      "type": "ready",
+      "generation": 1
+    },
+    {
+      "type": "console",
+      "generation": 1,
+      "file": "label.js",
+      "line": 1,
+      "column": 9
+    },
+    {
+      "type": "build-error",
+      "generation": 1,
+      "code": "BUILD",
+      "file": "label.js",
+      "line": 1,
+      "column": 22
+    },
+    {
+      "type": "diagnostic",
+      "code": "BUILD",
+      "file": "label.js",
+      "line": 1,
+      "column": 22
+    },
+    {
+      "type": "reloaded",
+      "generation": 2
+    },
+    {
+      "type": "console",
+      "generation": 2,
+      "file": "label.js",
+      "line": 1,
+      "column": 9
+    },
+    {
+      "type": "reloaded",
+      "generation": 3
+    },
+    {
+      "type": "console",
+      "generation": 3,
+      "file": "label.js",
+      "line": 1,
+      "column": 9
+    }
+  ]
+}

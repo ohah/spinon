@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "bundler": "vite",
+  "platform": "android",
+  "mode": "production",
+  "files": [
+    {
+      "name": "app.js",
+      "kind": "javascript",
+      "bytes": 372360,
+      "sha256": "e37645542da7643cf7d608c8f1a2ac68f9f68fcd68c5de58bcf3e9ebd43b33b5"
+    },
+    {
+      "name": "chunk--xZFzpl3.js",
+      "kind": "javascript",
+      "bytes": 98,
+      "sha256": "402c762d3f1a36f57148ac69a51ad73b2654f95d23ea7ae0f7b32a6447740a3e"
+    },
+    {
+      "name": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+      "kind": "image",
+      "bytes": 7283,
+      "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b"
+    },
+    {
+      "name": "spinon:///fonts/4168656d.ttf",
+      "kind": "font",
+      "bytes": 21768,
+      "sha256": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448"
+    },
+    {
+      "name": "app.css",
+      "kind": "stylesheet",
+      "bytes": 913,
+      "sha256": "d62bafb338cb9794ee9b6d6b9f209c718e60dc1666ce7cde7f415b9641ac9bd0"
+    },
+    {
+      "name": "maps/app.js.map",
+      "kind": "sourceMap",
+      "bytes": 648084,
+      "sha256": "66510da5c9baf7994ae22d434b159a8894b9e8154badb1799e5d1ec25f3d2ff0"
+    },
+    {
+      "name": "maps/chunk--xZFzpl3.js.map",
+      "kind": "sourceMap",
+      "bytes": 246,
+      "sha256": "0e97af25c4bd3330bdedfc895e99ea15d7b85c624e6e5a06586930ebdd435ae0"
+    }
+  ],
+  "totals": {
+    "javascript": {
+      "count": 2,
+      "bytes": 372458
+    },
+    "stylesheet": {
+      "count": 1,
+      "bytes": 913
+    },
+    "font": {
+      "count": 1,
+      "bytes": 21768
+    },
+    "image": {
+      "count": 1,
+      "bytes": 7283
+    },
+    "sourceMap": {
+      "count": 2,
+      "bytes": 648330
+    },
+    "html": {
+      "count": 0,
+      "bytes": 0
+    }
+  },
+  "bytes": 1050752,
+  "stages": {
+    "bundleMs": 111.09000000000015,
+    "writeMs": 8.612624999999753
+  }
+}

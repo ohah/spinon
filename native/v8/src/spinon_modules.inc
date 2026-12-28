@@ -149,6 +149,10 @@ bool Prepare(SpinonV8Runtime *runtime, Local<Context> context, const SpinonModul
     v8::ScriptCompiler::Source source(text, origin);
     Local<Module> compiled;
     if (!v8::ScriptCompiler::CompileModule(isolate, &source).ToLocal(&compiled)) return false;
+#if defined(SPINON_CLI_PREVIEW) && defined(SPINON_EMBEDDED_GRAPH)
+    // 개발 모듈은 sourceURL 문자열 대신 엔진이 부여한 실제 스크립트 번호로 추적한다.
+    runtime->preview_modules.emplace(compiled->ScriptId(), i);
+#endif
     modules[i].module.Reset(isolate, compiled);
     modules[i].origin.Reset(isolate, token);
     modules[i].url.Reset(isolate, url);
@@ -215,6 +219,10 @@ extern "C" int32_t spinon_v8_runtime_eval_graph(SpinonV8Runtime *runtime,
       if (runtime->error.empty()) runtime->error = "모듈의 정적 요청과 그래프가 다릅니다";
       return false;
     };
+#if defined(SPINON_CLI_PREVIEW) && defined(SPINON_EMBEDDED_GRAPH)
+    isolate->SetCaptureStackTraceForUncaughtExceptions(true, 8);
+    runtime->preview_modules.clear();
+#endif
     if (!spinon_modules::Prepare(runtime, context, *graph)) {
       runtime->modules.clear();
       return failure();

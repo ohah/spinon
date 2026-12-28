@@ -90,6 +90,9 @@ struct AppHost {
   }
 #ifdef SPINON_CLI_PREVIEW
   std::string source;
+#ifdef SPINON_EMBEDDED_GRAPH
+  std::string graphTarget = kGraphTarget;
+#endif
   bool submitted = false;
   long long submitUs = 0;
   bool failed = false;
@@ -121,8 +124,12 @@ struct AppHost {
 #ifdef SPINON_CLI_PREVIEW
     std::string shell = kShell;
     source = kRenderer;
+#ifdef SPINON_EMBEDDED_GRAPH
+    if (!dir || !spinon_preview::ReadDocument(dir, shell, source, &graphTarget)) return;
+#else
     if (!dir || !spinon_preview::ReadDocument(dir, shell, source)) return;
     source.insert(0, spinon_preview::kStart);
+#endif
     host = createSession(shell.data(), shell.size(), settings ? settings : dir);
 #else
     host = createSession(kShell, sizeof(kShell) - 1, settings ? settings : dir);
@@ -151,8 +158,13 @@ struct AppHost {
     if (!mounted) {
 #ifdef SPINON_EMBEDDED_GRAPH
       if (spinon_runtime_gpu_host_eval_embedded(host,
+#ifdef SPINON_CLI_PREVIEW
+          reinterpret_cast<const uint8_t *>(graphTarget.data()), graphTarget.size(),
+          reinterpret_cast<const uint8_t *>(source.data()), source.size(),
+#else
           reinterpret_cast<const uint8_t *>(kGraphTarget), sizeof(kGraphTarget) - 1,
           reinterpret_cast<const uint8_t *>(kRenderer), sizeof(kRenderer) - 1,
+#endif
           timeout, report, sizeof(report))) return false;
 #else
       if (spinon_runtime_gpu_host_eval(host, script(), timeout, report, sizeof(report))) return false;
@@ -231,6 +243,10 @@ struct AppHost {
 
 #ifdef SPINON_CLI_PREVIEW
   int updateStyle() {
+#ifdef SPINON_EMBEDDED_GRAPH
+    // 청크 미리보기는 프로세스 재시작 시 하나의 그래프만 받는다.
+    return 0;
+#else
     if (!mounted || failed) return 0;
     std::string body;
     uint32_t ticket = 0;
@@ -244,6 +260,7 @@ struct AppHost {
     const bool ok = applied && draw();
     spinon_preview::UpdateResult(js, ticket, ok);
     return ok ? 1 : -1;
+#endif
   }
 #endif
 

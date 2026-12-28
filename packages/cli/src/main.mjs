@@ -13,14 +13,14 @@ const commands = {
   'gc-local':['store','targets','apply'],
   'publish-local':['store','config','base','graph'], 'pull-local':['store','config','base','out'],
   analyze:['project','platform','out','bundler','renderer'],
-  dev:['project','platform','device','port','bundler','renderer','pick'], sessions:['platform','device','project'],
+  dev:['project','platform','device','port','bundler','renderer','pick','chunks'], sessions:['platform','device','project'],
   logs:['project','platform','device','session','limit'], inspect:['project','platform','device','session','revision'],
   profile:['project','platform','device','session'], version:[], help:[],
 };
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick | --chunks] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -119,8 +119,8 @@ export default function App() {
   if (linkScheme) o.linkScheme = linkScheme;
   if (external) o.external = external;
   if (storageId) o.storageId = storageId;
-  if (o.chunks) demand(!framework && platform==='web' && (o.renderer ?? renderer)==='document',
-    'USAGE','build --chunks에는 웹 React 문서 앱이 필요합니다.');
+  if (o.chunks) demand(!framework && !o.pick && (command==='dev' || platform==='web') && (o.renderer ?? renderer)==='document',
+    'USAGE','--chunks는 React 문서 앱의 웹 build와 세 대상의 dev에서 사용합니다. --pick과 함께 쓸 수 없습니다.');
   if (framework) {
     demand((command==='build' || command==='dev' || analyze) && !o.pick,
       'USAGE','Vue와 Svelte는 build, analyze와 dev를 지원합니다. --pick은 사용할 수 없습니다.');

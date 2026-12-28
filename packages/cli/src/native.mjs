@@ -37,7 +37,7 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
     const token = 'S' + randomBytes(7).toString('hex');
     demand(!code.includes(')' + token + '"') && !code.includes('\0') && Buffer.byteLength(code) <= 8388608,
       'BUILD','앱 번들 크기 또는 문자열을 확인하세요. 한도는 8 MiB입니다.');
-    demand(!graphTarget || (document && !dev && !graphTarget.includes(')' + token + '"') &&
+    demand(!graphTarget || (document && !graphTarget.includes(')' + token + '"') &&
       !graphTarget.includes('\0') && Buffer.byteLength(graphTarget)<=32768),
       'BUILD','내장 그래프 대상이 올바르지 않습니다.');
     env.SPINON_CLI_RENDERER = join(work,'renderer.inc');
@@ -70,15 +70,18 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
 }
 
 // 하나의 원자적 파일 교체로 셸과 JS를 함께 교체한다. 길이는 UTF-8 바이트 단위다.
-export function documentPreview(shell, code) {
+export function documentPreview(shell, code, target) {
   const valid = (v, max) => typeof v === 'string' && v.length && v.isWellFormed() &&
     !v.includes('\0') && Buffer.byteLength(v) <= max;
   demand(valid(shell,1048576) && valid(code,8388608),'BUILD','개발 문서와 JS의 길이·문자열을 확인하세요.');
-  const header = Buffer.alloc(12);
-  header.write('SPN1');
+  const graph=target!==undefined;
+  demand(!graph || valid(target,32768),'BUILD','개발 그래프 대상이 잘못됐습니다.');
+  const header = Buffer.alloc(graph?16:12);
+  header.write(graph?'SPG1':'SPN1');
   header.writeUInt32BE(Buffer.byteLength(shell),4);
   header.writeUInt32BE(Buffer.byteLength(code),8);
-  return Buffer.concat([header,Buffer.from(shell),Buffer.from(code)]);
+  if (graph) header.writeUInt32BE(Buffer.byteLength(target),12);
+  return Buffer.concat([header,Buffer.from(shell),Buffer.from(code),...(graph?[Buffer.from(target)]:[])]);
 }
 
 // 원본 파일 이름과 확인된 위치만 보낸다. 예외 메시지와 절대 경로는 사용하지 않는다.
@@ -221,9 +224,9 @@ export function preview(device, directory, packageInfo) {
     },
     style(css,signal) { return submit('style',css,signal); },
     update(script,signal) { return submit('refresh',script,signal); },
-    restart(code, documentShell) {
+    restart(code, documentShell, target) {
       demand(Buffer.byteLength(code) <= 8388608 && !code.includes('\0'),'BUILD','지원하지 않는 번들 크기나 문자열입니다.');
-      if (isDocument) write('document.bin',documentPreview(documentShell,code));
+      if (isDocument) write('document.bin',documentPreview(documentShell,code,target));
       else write('preview.js',code);
       if (ios) {
         if (pid) run('xcrun',[...simctl,'terminate',device.id,id]);

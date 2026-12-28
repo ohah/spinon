@@ -10,14 +10,16 @@
 
 namespace spinon_preview {
 // 하나의 파일을 열어 셸과 JS가 항상 같은 세대에서 오도록 한다.
-inline bool ReadDocument(const std::string &dir, std::string &shell, std::string &script) {
+inline bool ReadDocument(const std::string &dir, std::string &shell, std::string &script,
+                         std::string *target = nullptr) {
   TracePath(dir);
   std::unique_ptr<FILE, decltype(&std::fclose)> file(
       std::fopen((dir + "/document.bin").c_str(), "rb"), &std::fclose);
   if (!file) return errno == ENOENT;
-  uint8_t header[12];
-  if (std::fread(header, 1, sizeof(header), file.get()) != sizeof(header) ||
-      std::string(reinterpret_cast<char *>(header), 4) != "SPN1") return false;
+  uint8_t header[16];
+  const size_t size = target ? 16 : 12;
+  if (std::fread(header, 1, size, file.get()) != size ||
+      std::string(reinterpret_cast<char *>(header), 4) != (target ? "SPG1" : "SPN1")) return false;
   auto length = [&](int i) {
     return (uint32_t(header[i]) << 24) | (uint32_t(header[i+1]) << 16) |
            (uint32_t(header[i+2]) << 8) | header[i+3];
@@ -29,6 +31,7 @@ inline bool ReadDocument(const std::string &dir, std::string &shell, std::string
            out.find('\0') == std::string::npos;
   };
   return read(shell, length(4), 1048576) && read(script, length(8), 8388608) &&
+         (!target || read(*target, length(12), 32768)) &&
          std::fgetc(file.get()) == EOF && !std::ferror(file.get());
 }
 
