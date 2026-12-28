@@ -63,6 +63,7 @@ void Wait(const Session &session, const std::string &condition) {
 #include "renderer-checks.inc"
 #if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
 #include "listener-checks.inc"
+#include "collection-checks.inc"
 #endif
 #include "diagnostics-checks.inc"
 #include "timer-lifecycle-checks.inc"
@@ -75,6 +76,7 @@ void Wait(const Session &session, const std::string &condition) {
 int main(int argc, char **argv) {
 #if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
   if (argc == 2 && std::strcmp(argv[1], "--listeners") == 0) return CheckListeners();
+  if (argc == 2 && std::strcmp(argv[1], "--collection-allocation") == 0) return CheckCollectionAllocation();
 #endif
   if (argc == 3 && std::strcmp(argv[1], "--browser-apis") == 0) {
     auto session = Open();

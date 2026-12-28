@@ -86,6 +86,14 @@ HostDocument의 BTreeMap 보유 자체는 root가 아니다. 노드 관계, wrap
 
 성공 시 Rust는 회수 ID를 C++가 제공한 output buffer에 복사한 뒤 반환한다. C++는 반환 count·정렬·중복과 live Global 부재를 확인하고, 회수 ID의 weak Global만 owner isolate에서 제거한다. 결과 buffer가 부족하면 Rust callback은 문서·계수를 변경하지 않고 필요한 capacity를 반환한다. C++는 결과 vector를 동적으로 늘려 한 번 재호출하며, 재할당 실패나 재호출 실패는 회수를 미룬다. Rust callback 오류는 commit 전에 발생하므로 Rust 문서와 C++ registry를 보존하고, 성공한 JS eval/dispatch status를 덮어쓰지 않은 채 `document_collection_error`와 누적 deferred 횟수에 남긴다. 성공 scan 뒤에도 마지막 오류는 세션 종료까지 유지한다. Rust 성공 반환 뒤 C++가 결과 불변식을 위반한 것을 발견하면 cross-language 상태를 안전하게 복구할 수 없으므로 runtime을 poisoned 상태로 만들고 후속 eval/dispatch를 거부한다. 이 경우 세션을 닫고 새로 만들어야 한다. 이 ABI와 `getNodeWrapper`·`registerNodeWrapper`·`unregisterNodeWrapper`는 facade 초기화 때 closure 안에 캡처한 뒤 `spinon.__internal`에서 삭제하므로 앱 JavaScript에서 접근할 수 없다. C++ wrapper registry에는 임의의 항목 수 상한을 두지 않는다. `requestLifecycleCollectionForTesting()`은 `SPINON_ENABLE_S03_DOM_GC_FIXTURE=1` 검증 빌드에서만 존재한다.
 
+### 회수 버퍼 확장 실패
+
+2026-12-29 · `0.1.0-draft` · [안전 지점](../../native/v8/src/spinon_v8.cc) · [두 가상 기기의 거절과 복구](evidence/s03-collection-allocation-2026-12-29/README.md)
+
+- 소유자가 JS를 실행한 뒤 살아 있는 wrapper ID를 복사한다. 루트 벡터의 할당이 거절되면 불완전한 목록을 Rust에 보내지 않는다. Rust 콜백은 먼저 전체 문서 노드 수만큼 결과 공간이 있는지 검사한다. 결과 벡터를 키우지 못하면 같은 단계에서 삭제를 시도하지 않는다. 다음 안전 지점에서 그때의 참조 상태로 다시 검사한다.
+- 보류 한 번마다 누적 수가 하나 증가하며 마지막 원인은 다음 성공 뒤에도 세션에 남는다. 오류를 저장하기 위해 추가로 동적 문자열을 할당하지 않는다. 런타임 내부에 콜백과 같은 1,024바이트 버퍼를 두고 NUL 종료한다. 호출자는 다음 오류나 세션 종료 전에 필요한 내용을 복사한다. 세션 손상 판정은 별개다.
+- 시험 프로그램에서만 `SPINON_ENABLE_S03_DOM_GC_FIXTURE=1`로 [시험용 할당기](../../native/v8/src/fixtures/collection_allocator.h)를 연결한다. 예를 들어 `spinon.__internal.rejectCollectionAllocationForTesting(2)`는 현재 세션의 다음 검사에서 결과 벡터를 확장할 때 한 번 거절한다. 1은 루트 벡터다. 해당 검사에서 할당하지 않아도 지정은 사라진다. 잘못된 인수와 중복 지정은 TypeError다. 이 함수는 기본 빌드나 공개 API로 제공하지 않는다.
+
 ### callback과 external root
 
 - V8 strong Global<Function>은 Reset될 때까지 함수와 그 closure를 살리는 JavaScript root다. 현재 spinon.onEvent 진단 handler는 런타임 소유 root이고 DOM listener API를 뜻하지 않는다.
@@ -135,7 +143,7 @@ HostDocument의 BTreeMap 보유 자체는 root가 아니다. 노드 관계, wrap
 - 16,394개 live wrapper에서 한 번씩 scan 시간과 vector payload capacity를 관측했다. 기기·입력별 비용 곡선과 프레임 영향, V8 heap 및 RSS 계정은 별도 검증이 필요하다.
 - 작은 고정 반복 입력에서 node·UTF-16 string unit·live weak wrapper 수가 기준선으로 복귀하는 것은 확인했다. 합의한 quota 경계의 압력 동작, 장기 반복, 실제 byte·RSS와 회수 재시도 비용은 미검증이다.
 - 현재 native callback strong root의 단일 closure 수명을 확인했다. DOM listener·external root lease·임의 closure graph의 root 관계와 V8 heap snapshot retaining path는 별도로 검증한다.
-- 동적 C++ buffer 할당 실패 주입, listener/external root lease, 장기 반복·실기기 검증 전에는 S03.3, J10 또는 공개 DOM 지원을 완료로 표시하지 않는다.
+- 두 C++ 회수 벡터의 할당 거절과 재시도는 확인했다. listener/external root lease, 장기 반복·실기기 검증 전에는 S03.3, J10 또는 공개 DOM 지원을 완료로 표시하지 않는다.
 
 ## 참고 경계
 

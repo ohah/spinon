@@ -5,22 +5,30 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 
-const [dir,clean,probe,vite,rspack,avd,ios]=process.argv.slice(2);
+const allocation=process.argv.at(-1)==='--allocation';
+const [dir,clean,probe,vite,rspack,avd,ios]=process.argv.slice(2,allocation?-1:undefined);
 assert.ok(dir);
 const output=resolve(dir);
 const platforms=['android','ios'];
 const names=['probe','base','vite','rspack'];
 const strings=['requestLifecycleCollectionForTesting','cycles=24 connected=24 peer=24','--listeners'];
 const symbols=['RequestLifecycleCollectionForTesting','CheckListeners'];
+if(allocation){
+  strings.push('rejectCollectionAllocationForTesting','--collection-allocation','S03 collection allocation target was accepted');
+  symbols.push('RejectCollectionAllocationForTesting');
+}
 const call=(cmd,...args)=>execFileSync(cmd,args,{timeout:60000,maxBuffer:64*1024*1024});
 const save=(name,body)=>writeFileSync(join(output,name),body,{flag:'wx'});
 
 function inspect(arch,platform,name,path){
   const binary=readFileSync(path);
-  const table=call(arch,path);
+  const dynamic=allocation&&platform==='android'&&path.endsWith('.so');
+  const table=call(arch,...dynamic?['--dynamic']:[],path);
+  if(allocation)assert.ok(table.length>0,platform+' '+name+' 심볼 표 없음');
   const found=(keys,bytes)=>Object.fromEntries(keys.map(k=>[k,bytes.includes(k)]));
   return {platform,name,sha256:createHash('sha256').update(binary).digest('hex'),bytes:binary.length,
-    strings:found(strings,binary),symbols:found(symbols,table)};
+    strings:found(strings,binary),symbols:found(symbols,table),
+    ...allocation&&{symbolTable:dynamic?'dynamic':'regular',tableBytes:table.length}};
 }
 if(clean) {
   const {LLVM_NM,SPINON_SIM_DEVICE_SET}=process.env;
@@ -53,11 +61,14 @@ if(clean) {
       adb('push',join(probe,'android-session'),app);
       adb('shell','chmod','700',app);
       save('android-gc.log',adb('shell',app,'--listeners'));
+      if(allocation)save('android-alloc.log',adb('shell',app,'--collection-allocation'));
     } finally {
       adb('shell','rm','-f',app);
       adb('shell','rmdir',remote);
     }
-    save('ios-gc.log',call('xcrun','simctl','--set',SPINON_SIM_DEVICE_SET,'spawn',ios,resolve(probe,'ios-session'),'--listeners'));
+    const run=(mode)=>call('xcrun','simctl','--set',SPINON_SIM_DEVICE_SET,'spawn',ios,resolve(probe,'ios-session'),mode);
+    save('ios-gc.log',run('--listeners'));
+    if(allocation)save('ios-alloc.log',run('--collection-allocation'));
   } finally { rmSync(temp,{recursive:true,force:true}); }
 }
 
@@ -73,8 +84,17 @@ for(const platform of platforms){
     const row=rows.find(r=>r.name===name&&r.platform===platform);
     assert.ok(Number.isSafeInteger(row.bytes)&&row.bytes>0);
     assert.match(row.sha256,/^[a-f0-9]{64}$/);
-    for(const key of strings) assert.equal(row.strings[key],name==='probe');
-    for(const key of symbols) assert.equal(row.symbols[key],name==='probe');
+    if(allocation){
+      assert.equal(row.symbolTable,platform==='android'&&['vite','rspack'].includes(name)?'dynamic':'regular');
+      assert.ok(Number.isSafeInteger(row.tableBytes)&&row.tableBytes>0);
+    }
+    for(const key of strings) assert.equal(row.strings[key],name==='probe',platform+' '+name+' '+key);
+    for(const key of symbols) assert.equal(row.symbols[key],name==='probe',platform+' '+name+' '+key);
   }
+}
+if(allocation){
+  const {verifyAllocation}=await import('./verify-collection.mjs');
+  for(const platform of platforms)verifyAllocation(read(platform+'-alloc.log'));
+  console.log('회수 보류 18회와 재시도, 세션 4개 검사');
 }
 console.log('리스너 수명 48회와 렌더러 2회, 바이너리 8개 검사');

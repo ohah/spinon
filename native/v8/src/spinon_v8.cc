@@ -84,6 +84,10 @@ struct SpinonModuleRecord {
   std::map<std::u16string, size_t> lazy;
 };
 
+#if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
+#include "fixtures/collection_allocator.h"
+#endif
+
 struct SpinonV8Runtime {
 #ifdef SPINON_NATIVE_MODULE
   spinon_module::Worker extension;
@@ -130,14 +134,19 @@ struct SpinonV8Runtime {
   void *user_data = nullptr;
   void *document_user_data = nullptr;
   std::map<int32_t, v8::Global<v8::Object>> node_wrappers;
-  std::vector<int32_t> wrapper_root_ids;
-  std::vector<int32_t> reclaimed_node_ids;
   SpinonDocumentCollectionStats document_collection_stats{};
 #if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
   bool request_collection_for_testing = false;
+  bool reject_roots = false, reject_reclaimed = false;
+  spinon_fixture::Ids wrapper_root_ids{spinon_fixture::IdAllocator(&reject_roots)};
+  spinon_fixture::Ids reclaimed_node_ids{spinon_fixture::IdAllocator(&reject_reclaimed)};
+#else
+  std::vector<int32_t> wrapper_root_ids;
+  std::vector<int32_t> reclaimed_node_ids;
 #endif
   std::string error;
-  std::string collection_error;
+  // 회수가 메모리 부족으로 미뤄진 경우에도 원인을 저장할 때 할당하지 않는다.
+  char collection_error[1024]{};
 #ifdef SPINON_CLI_PREVIEW
 #ifdef SPINON_CLI_INSPECTOR
   std::unique_ptr<spinon_preview::Inspector> inspector;
@@ -239,8 +248,8 @@ constexpr char kDomFacadeSource[] =
 #include "spinon_dom_facade.inc"
     ;
 
-template <typename T>
-uint64_t VectorPayloadBytes(const std::vector<T> &values) {
+template <typename T, typename Allocator>
+uint64_t VectorPayloadBytes(const std::vector<T, Allocator> &values) {
   const size_t capacity = values.capacity();
   const uint64_t max_bytes = std::numeric_limits<uint64_t>::max();
   if (capacity > max_bytes / sizeof(T)) return max_bytes;
@@ -758,6 +767,19 @@ void UnregisterNodeWrapper(const v8::FunctionCallbackInfo<v8::Value> &args) {
 }
 
 #if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
+void RejectCollectionAllocationForTesting(
+    const v8::FunctionCallbackInfo<v8::Value> &args) {
+  auto *runtime = static_cast<SpinonV8Runtime *>(args.GetIsolate()->GetData(0));
+  const int target = args.Length() == 1 && args[0]->IsInt32()
+                         ? args[0].As<v8::Int32>()->Value() : 0;
+  if ((target != 1 && target != 2) || runtime->reject_roots || runtime->reject_reclaimed) {
+    ThrowDocumentError(args.GetIsolate(), "회수 검사 한 번에 버퍼 하나만 지정할 수 있습니다", true);
+    return;
+  }
+  runtime->reject_roots = target == 1;
+  runtime->reject_reclaimed = target == 2;
+}
+
 void RequestLifecycleCollectionForTesting(
     const v8::FunctionCallbackInfo<v8::Value> &args) {
   auto *runtime = static_cast<SpinonV8Runtime *>(args.GetIsolate()->GetData(0));
@@ -797,6 +819,7 @@ bool Enter(SpinonV8Runtime *runtime, v8::Local<v8::Context> *context) {
 
 int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 #if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
+  spinon_fixture::ResetAfterScan reset{runtime->reject_roots, runtime->reject_reclaimed};
   if (runtime->request_collection_for_testing) {
     runtime->request_collection_for_testing = false;
     runtime->isolate->LowMemoryNotification();
@@ -822,13 +845,14 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
     stats.reclaimed_node_buffer_bytes =
         VectorPayloadBytes(runtime->reclaimed_node_ids);
   };
-  auto defer = [&](const std::string &message) {
-    runtime->collection_error = message;
+  auto defer = [&](const char *message) {
+    // callback과 같은 크기다. 마지막 문자는 초기값인 NUL을 유지한다.
+    std::strncpy(runtime->collection_error, message, sizeof(runtime->collection_error) - 1);
     if (stats.deferred_count != UINT64_MAX) ++stats.deferred_count;
     finish_scan();
     return -1;
   };
-  auto poison = [&](const std::string &message) {
+  auto poison = [&](const char *message) {
     runtime->document_collection_poisoned = true;
     stats.runtime_poisoned = 1;
     return defer(message);
@@ -862,7 +886,7 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
   }
 
   size_t reclaimed_count = 0;
-  char callback_error[1024] = {};
+  char callback_error[sizeof(runtime->collection_error)] = {};
   auto collect = [&]() {
     return runtime->document_collect_callback(
         runtime->document_user_data,
@@ -1000,6 +1024,9 @@ extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
                   v8::FunctionTemplate::New(runtime->isolate,
                                             UnregisterNodeWrapper));
 #if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
+    internal->Set(runtime->isolate, "rejectCollectionAllocationForTesting",
+                  v8::FunctionTemplate::New(runtime->isolate,
+                                            RejectCollectionAllocationForTesting));
     internal->Set(runtime->isolate, "requestLifecycleCollectionForTesting",
                   v8::FunctionTemplate::New(
                       runtime->isolate,
@@ -1218,7 +1245,7 @@ extern "C" const char *spinon_v8_runtime_last_error(
 
 extern "C" const char *spinon_v8_runtime_last_collection_error(
     SpinonV8Runtime *runtime) {
-  return runtime ? runtime->collection_error.c_str() : "null runtime";
+  return runtime ? runtime->collection_error : "null runtime";
 }
 
 extern "C" void spinon_v8_runtime_document_collection_stats(
