@@ -275,3 +275,109 @@ for (const bundler of ['vite', 'rspack']) {
     }
   });
 }
+
+for (const bundler of ['vite','rspack']) {
+  test(bundler+' 로컬 모듈은 정리한 값으로 재평가한 후 이전 처리기로 수락한다',async t=>{
+    const dir=example(t,'hot');
+    const file=join(dir,'label.js');
+    const source=readFileSync(file,'utf8');
+    const build=devCompiler(compile,dir,'android',bundler,'document');
+    const cold=await build();
+    const {context,batches}=preview();
+    assert.ok(cold.refresh);
+    runInContext(cold.code,context);
+    const data=context.__spinonRefresh.module('label.js').data;
+    const show=context.showLabel;
+    for (const [next,want] of [['B','A→B A 수락'],['C','B→C B 수락']]) {
+      writeFileSync(file,source.replace("'A'","'"+next+"'"));
+      const changed=await build();
+      assert.equal(changed.refresh.key,cold.refresh.key);
+      runInContext(changed.refresh.patch,context);
+      assert.equal(data,context.__spinonRefresh.module('label.js').data);
+      assert.notEqual(show,context.showLabel);
+      assert.ok(JSON.stringify(batches.at(-1)).includes(want));
+      const lines=changed.refresh.patch.split('\n');
+      const index=lines.findIndex(line=>line.includes('throw new Error') && line.includes('전체 리로드 검사'));
+      assert.ok(index>=0);
+      const position=new SourceMap(JSON.parse(changed.map)).findEntry(index,lines[index].indexOf('new Error'));
+      assert.equal(position.originalSource,'label.js');
+      assert.equal(position.originalLine,source.split('\n').findIndex(line=>line.includes('throw new Error')));
+    }
+    writeFileSync(file,source.replace("'A'","'D'"));
+    const rejected=await build();
+    assert.throws(()=>runInContext(rejected.refresh.patch,context),/전체 리로드 검사/);
+    const reset=preview();
+    runInContext(rejected.code,reset.context);
+    assert.equal(reset.context.__spinonRefresh.version,1);
+    assert.ok(JSON.stringify(reset.batches).includes('D 0'));
+    writeFileSync(file,source.replaceAll('import.meta.hot','import.meta /* guard */ .hot'));
+    for (const platform of ['web','android','ios']) {
+      const production=await compile(dir,platform,'production',bundler,false,'document');
+      assert.ok(!production.refresh);
+      assert.doesNotMatch(production.code,/__spinonRefresh|전체 리로드 검사/);
+      const graph=await compile(dir,platform,'production',bundler,true,'document');
+      const files=Object.keys(graph.files).filter(k=>k.endsWith('.js'));
+      assert.ok(files.length);
+      for (const name of files) {
+        assert.doesNotMatch(graph.files[name],/__spinonRefresh|전체 리로드 검사|import\.meta\.hot/);
+      }
+      assert.ok(files.some(name=>JSON.parse(graph.files[name+'.map']).sourcesContent.includes(readFileSync(file,'utf8'))));
+
+    }
+  });
+}
+
+test('자기 모듈 수락과 정리의 범위를 벗어나면 호환 교체를 시도하지 않는다', t=>{
+  const dir=example(t,'hot');
+  const file=join(dir,'label.js');
+  const source=readFileSync(file,'utf8');
+  const before=components(dir);
+  assert.equal(before.hot.size,1);
+  for (const body of [
+    "import './other.js';\n"+source,
+    "const globalThis = {};\n"+source,
+    source+"\nimport('./other.js');",
+    source+"\nawait 1;",
+    source.replace('hot.dispose(saved','hot.dispose(async saved'),
+    source.replace('hot.accept(next','hot.accept(async next'),
+    source.replace('hot.accept(next',"hot.accept('./other.js', next"),
+    source.replace('hot.dispose(saved','hot.accept(saved'),
+    source.replace('if (import.meta.hot)','if (false)'),
+    source.replace('import.meta.hot.data','import.meta.hot.invalidate()'),
+    source.replace('export function label','export function wrong'),
+    source+"\nimport.meta.hot.dispose(()=>{});",
+  ]) {
+    writeFileSync(file,body);
+    assert.equal(components(dir),null,body);
+  }
+  writeFileSync(file,source+'\nexport const extra=1;');
+  assert.notEqual(components(dir).key,before.key);
+});
+
+for (const bundler of ['vite','rspack']) {
+  test(bundler+' 두 컴포넌트가 공유하는 TS 모듈의 한 번 정리, 예외와 비동기 결과 거절',async t=>{
+    const dir=example(t,'hot');
+    const file=join(dir,'label.ts');
+    const source=readFileSync(join(dir,'label.js'),'utf8').replace('label(count)','label(count:number)');
+    const entry=readFileSync(join(dir,'App.jsx'),'utf8').replace('label.js','label.ts')
+      .replace('<p>모듈 교체</p>','<Title/>');
+    writeFileSync(join(dir,'App.jsx'),"import Title from './Title.jsx';\n"+entry);
+    writeFileSync(join(dir,'Title.jsx'),"import {label} from './label.ts';export default function Title(){return <p>{label(10)}</p>}");
+    const build=devCompiler(compile,dir,'ios',bundler,'document');
+    for (const [cleanup,error] of [['',''],["throw new Error('cleanup');",'cleanup'],['return Promise.resolve();','비동기']]) {
+      const {context}=preview();
+      writeFileSync(file,source.replace('delete globalThis.showLabel;', "globalThis.actions.push('close');"+cleanup));
+      assert.equal(components(dir).hot.size,1);
+      const first=await build();
+      assert.ok(first.refresh);
+      runInContext(first.code,context);
+      writeFileSync(file,source.replace("'A'","'B'"));
+      const changed=await build();
+      assert.equal(changed.refresh.key,first.refresh.key);
+      if (error) assert.throws(()=>runInContext(changed.refresh.patch,context),new RegExp(error));
+      else runInContext(changed.refresh.patch,context);
+      assert.equal(context.__spinonRefresh.version,error?1:2);
+      assert.deepEqual(context.actions,['close']);
+    }
+  });
+}

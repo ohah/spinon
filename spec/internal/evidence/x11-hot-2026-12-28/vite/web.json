@@ -1,0 +1,156 @@
+{
+  "platform": "web",
+  "bundler": "vite",
+  "steps": [
+    {
+      "name": "initial",
+      "generation": 1,
+      "instance": 1798437110323.4,
+      "text": "A 0",
+      "button": 7,
+      "revision": 4
+    },
+    {
+      "name": "tap",
+      "generation": 1,
+      "instance": 1798437110323.4,
+      "text": "A 1",
+      "button": 7,
+      "revision": 5
+    },
+    {
+      "name": "first",
+      "generation": 2,
+      "instance": 1798437110323.4,
+      "text": "A→B A 수락 1",
+      "button": 7,
+      "revision": 7
+    },
+    {
+      "name": "style",
+      "generation": 3,
+      "instance": 1798437110323.4,
+      "text": "A→B A 수락 1",
+      "button": 7,
+      "revision": 9
+    },
+    {
+      "name": "second",
+      "generation": 4,
+      "instance": 1798437110323.4,
+      "text": "B→C B 수락 1",
+      "button": 7,
+      "revision": 11
+    },
+    {
+      "name": "reset",
+      "generation": 5,
+      "instance": 1798437113214.7,
+      "text": "D 0",
+      "button": 7,
+      "revision": 15
+    },
+    {
+      "name": "recovery",
+      "generation": 6,
+      "instance": 1798437113214.7,
+      "text": "D→E D 수락 0",
+      "button": 7,
+      "revision": 17
+    }
+  ],
+  "events": [
+    {
+      "type": "built",
+      "generation": 1
+    },
+    {
+      "type": "ready",
+      "generation": 1
+    },
+    {
+      "type": "console",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "reloaded",
+      "generation": 2
+    },
+    {
+      "type": "refresh-available",
+      "generation": 2
+    },
+    {
+      "type": "refresh-accepted",
+      "generation": 2
+    },
+    {
+      "type": "pending",
+      "generation": 2
+    },
+    {
+      "type": "reloaded",
+      "generation": 3
+    },
+    {
+      "type": "style-available",
+      "generation": 3
+    },
+    {
+      "type": "pending",
+      "generation": 3
+    },
+    {
+      "type": "reloaded",
+      "generation": 4
+    },
+    {
+      "type": "refresh-available",
+      "generation": 4
+    },
+    {
+      "type": "refresh-accepted",
+      "generation": 4
+    },
+    {
+      "type": "pending",
+      "generation": 4
+    },
+    {
+      "type": "reloaded",
+      "generation": 5
+    },
+    {
+      "type": "refresh-available",
+      "generation": 5
+    },
+    {
+      "type": "refresh-fallback",
+      "generation": 5
+    },
+    {
+      "type": "console",
+      "generation": 5
+    },
+    {
+      "type": "pending",
+      "generation": 5
+    },
+    {
+      "type": "reloaded",
+      "generation": 6
+    },
+    {
+      "type": "refresh-available",
+      "generation": 6
+    },
+    {
+      "type": "refresh-accepted",
+      "generation": 6
+    }
+  ]
+}

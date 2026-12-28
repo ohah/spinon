@@ -138,7 +138,7 @@ node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bun
 
 | 변경 | 동작 |
 | --- | --- |
-| 같은 구성의 App과 JSX·TSX 컴포넌트, 로컬 훅과 PNG | 기존 React 상태로 모듈 교체 시도 |
+| 같은 구성의 App과 JSX·TSX 컴포넌트, 로컬 훅, 자기 수락 모듈과 PNG | 기존 React 상태로 모듈 교체 시도 |
 | App.css만 변경 | 스타일 갱신 |
 | 훅 순서·상태 초기값 변경, 외부 JS 모듈·판정할 수 없는 훅, JS와 CSS 동시 변경 | 전체 리로드 |
 | 구문 오류 | 직전 정상 앱 유지 |
@@ -302,3 +302,16 @@ node packages/cli/src/main.mjs pull-url --config ./target.json --base ./builtin 
 - pack-local은 기존 [서명](ota-recovery.md#개발용-서명-예제)과 기준을 확인한 뒤 변경된 객체를 새 파일에 묶는다. 채널 발행과 서버 업로드는 별도다.
 - pull-url은 환경 변수 UPDATE_URL에 지정한 묶음 한 개를 받아 기준의 객체와 합친다. 신뢰 설정과 기준은 로컬에서 지정한다. 인증 정보·조각이 없는 HTTPS와 시험용 127.0.0.1 또는 [::1]의 HTTP만 받는다. HTTP 200과 원본 전송만 허용한다. 부분 응답·리디렉션·HTTP 수준 압축은 거부한다. 제한 시간은 기본 30,000밀리초이며 1~300,000 사이 정수다. Rust 도구 빌드 시간은 별도다. 전송과 검증이 끝나면 새 폴더에 설치 원본을 공개한다. 기존 경로를 덮어쓰지 않으며 자동 활성화하지 않는다.
 - 응답에는 snapshotId, 전송 바이트 수 wireBytes, 수신 객체 수 fetchedObjects, 재사용 수 reusedObjects, gzipObjects와 수신 객체의 원본 크기 합 fetchedBytes가 있다. 주소·옵션은 USAGE(2), 전송·파일·검증 실패는 PROJECT(3), 도구 빌드는 TOOLCHAIN(4), 만료는 STALE(8)로 구분한다.
+
+### JS 모듈 수락과 정리
+
+0.1.0-draft · 비공개 React 문서 개발 앱 · Vite와 Rspack · 웹, Android, iOS
+
+```sh
+cp -R packages/cli/examples/hot ./hot-demo
+node packages/cli/src/main.mjs dev --project ./hot-demo --platform web --bundler rspack
+```
+
+버튼을 한 번 누르고 [label.js](../../packages/cli/examples/hot/label.js)의 version을 A에서 B로 바꿔 저장한다. A→B A 수락 1이 보인다. D로 바꾸면 이전 처리기가 예외를 던져 전체 재시작하고 D 0이 된다. 웹에서는 페이지를 다시 열고 모바일에서는 앱 프로세스를 다시 시작한다. 교체는 일반 React 렌더링을 거치며 별도 접근성 이벤트를 추가하지 않는다.
+
+의존성 없는 상대 경로 js·ts 파일의 이름 지정 내보내기를 사용한다. 파일 최상위의 `if (import.meta.hot) { ... }`에서 `import.meta.hot.dispose(data => { ... })`와 `import.meta.hot.accept(next => { ... })`를 직접 한 번씩 등록한다. 두 함수는 동기이며 반환값을 사용하지 않는다. 정리할 때 받은 객체는 다음 평가의 `import.meta.hot.data`와 같다. 수락할 때는 새 내보내기를 받는다. CSS만 고치면 두 함수 모두 실행되지 않는다. [입력과 실패 경계](../internal/0116-react-refresh.md#js-모듈-수락과-정리) · [검증 기록](../internal/evidence/x11-hot-2026-12-28/README.md)

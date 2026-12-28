@@ -248,6 +248,7 @@ X20의 [다중 청크 분석](../plan/x20-chunk-analysis.md)은 실제 저장된
 
 X20의 [문서 앱 분석](../plan/x20-document-analysis.md)은 HTML에 포함된 스타일과 JS에 삽입한 PNG의 위치·크기를 출력 파일과 원본 입력 양쪽에 대조한다.
 
+X11 [모듈 수명 비교](../plan/x11-hot-leaves.md)는 모듈 교체의 정리와 재평가, 수락, 상태 유지 및 실패 후 전체 리로드를 대조한다.
 X11의 [React 상태 보존 비교](../plan/x11-react-refresh.md)는 JS 변경 뒤 화면·처리기·입력값과 전체 재시작 조건을 대조한다.
 
 X11의 [여러 컴포넌트 대조](../plan/x11-refresh-components.md)는 JSX와 TSX 파일 간 변경에서 부모·자식 상태와 처리기 교체를 확인한다.

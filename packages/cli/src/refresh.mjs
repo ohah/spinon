@@ -1,3 +1,4 @@
+import { leaf } from './refresh/hot.mjs';
 import { component } from './refresh/signature.mjs';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -38,18 +39,21 @@ export function components(dir) {
     if (!stats.isFile() || bytes > 8388608) return false;
     const id = local.split(sep).join('/');
     const source = readFileSync(path, 'utf8');
-    const info = component(source, id);
+    const info = component(source, id) ?? leaf(source, id);
     if (!info) return false;
     pending.add(path);
     const children = info.imports.map(dep => resolve(dirname(path), dep.file));
-    const file = { id, source, children, hook: info.hook, named: info.named };
+    const file = { id, source, children, hook: info.hook, named: info.named, hot:info.hot };
     files.set(path, file);
     const signatures = [];
     for (const [i, child] of children.entries()) {
       if (!visit(child)) return false;
       const target = files.get(child);
       const dependency = info.imports[i];
-      if (dependency.hook) {
+      if (dependency.utility) {
+        if (!target.hot?.names.includes(dependency.utility)) return false;
+      } else if (target.hot) return false;
+      else if (dependency.hook) {
         if (dependency.hook !== target.hook || dependency.named !== target.named) return false;
         signatures.push([target.id, target.key]);
       } else if (target.hook) return false;
@@ -70,6 +74,8 @@ export function components(dir) {
   const families = [];
   const aliases = new Map();
   const sources = new Map();
+  const hot=new Map();
+  const modules=[];
   for (const [path, file] of files) {
     const index = ids.length;
     sources.set(path, file.source);
@@ -77,11 +83,17 @@ export function components(dir) {
     if (file.hook) continue;
     const specifier = 'spinon:component-' + index;
     aliases.set(specifier, path);
+    if (file.hot) {
+      hot.set(path,file.hot);
+      imports.push('import * as M'+index+' from '+JSON.stringify(specifier)+';');
+      modules.push('['+JSON.stringify(file.id)+',M'+index+']');
+      continue;
+    }
     imports.push('import C' + index + ' from ' + JSON.stringify(specifier) + ';');
     families.push('[C' + index + ',' + JSON.stringify(file.id) + ',' + JSON.stringify(file.key) + ']');
   }
-  const entry = imports.join('\n') + '\nglobalThis.__spinonRefresh.accept([' + families.join(',') + ']);';
-  return { entry, aliases, sources, key: digest(JSON.stringify(ids)) };
+  const entry = imports.join('\n') + '\nglobalThis.__spinonRefresh.accept([' + families.join(',') + '],['+modules.join(',')+']);';
+  return { entry, aliases, sources, hot, key: digest(JSON.stringify(ids)) };
 }
 
 export function devCompiler(compile, dir, platform, bundler, renderer) {

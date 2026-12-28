@@ -16,6 +16,7 @@ function importedFile(node) {
   const named = spec.type === 'ImportSpecifier' && spec.importKind !== 'type' && spec.imported.name === name;
   if (custom(name) && (named || spec.type === 'ImportDefaultSpecifier')) return { file, hook: name, named };
   if (spec.type === 'ImportDefaultSpecifier' && /^[A-Z]/.test(name) && /x$/.test(file)) return { file };
+  if (named && /\.[jt]s$/.test(file) && !hooks.has(name)) return {file,utility:name};
   return null;
 }
 

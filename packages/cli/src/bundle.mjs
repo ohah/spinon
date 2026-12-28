@@ -3,6 +3,7 @@ import { lstatSync, readFileSync, mkdirSync, realpathSync, writeFileSync } from 
 import { join, relative, isAbsolute, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { bootstrap, shared, runtime } from './refresh.mjs';
+import { leaf } from './refresh/hot.mjs';
 import { pngModules } from './graph-png.mjs';
 import { hostBoundary } from './boundary.mjs';
 import { Diagnostic, demand, host, documentHost, virtualList } from './common.mjs';
@@ -98,11 +99,23 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   demand(!part || (!graph && mode === 'development' && renderer === 'document'),
     'USAGE','React 교체는 개발용 문서 앱에서만 사용합니다.');
   const checked = new Set();
+  if (mode==='production' && renderer==='document') {
+    const inspect = boundary.plugin.transform;
+    boundary.plugin.transform = (code,id)=>{
+      const result=inspect(code,id);
+      if (!id.startsWith(directory+'/') || id.includes('/node_modules/') ||
+          !/\.[jt]s$/.test(id) || !code.includes('import')) return result;
+      // Rspack의 ESM 출력은 비활성 분기의 본문을 남길 수 있다.
+      return leaf(code,relative(directory,id))?.hot.transform(id,true) ?? result;
+    };
+  }
   if (part?.key) {
     const inspect = boundary.plugin.transform;
     boundary.plugin.transform = (code,id) => {
-      if (part.sources.get(id) === code) checked.add(id);
-      return inspect(code, id);
+      const result=inspect(code,id);
+      if (part.sources.get(id)!==code) return result;
+      checked.add(id);
+      return part.hot?.get(id)?.transform(id) ?? result;
     };
   }
   const plugin = spinonPlugin(directory,mobile,renderer,part);
@@ -177,12 +190,14 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   if (part?.key) {
     // 새 프로세스에 필요한 초기화 코드는 유지하고 교체 시 같은 행 번호로 앱 부분만 전송한다.
     const prefix = part.hostCode + '\n;\n';
-    const lines = prefix.split('\n').length - 1;
+    const hot=Array.from(part.hot?.values()??[],module=>module.id);
+    const begin=hot.length?'globalThis.__spinonRefresh.begin('+JSON.stringify(hot)+');\n':'';
+    const lines = (prefix+begin).split('\n').length - 1;
     const original = JSON.parse(map);
     original.mappings = ';'.repeat(lines) + original.mappings;
     map = JSON.stringify(original);
-    refresh = {key:part.key, patch:'\n'.repeat(lines) + code};
-    code = prefix + code;
+    refresh = {key:part.key, patch:'\n'.repeat(lines-(begin?1:0)) + begin + code};
+    code = prefix + begin + code;
   }
   const file = (name, data) => ({name,bytes:Buffer.byteLength(data), sha256:createHash('sha256').update(data).digest('hex')});
   const files = [file('app.js',code),file('app.js.map',map)];
