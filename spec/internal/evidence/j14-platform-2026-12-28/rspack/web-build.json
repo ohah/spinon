@@ -1,0 +1,20 @@
+{
+  "bundler": "rspack",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 581658,
+      "sha256": "99812106d6981c9142ddd55d0d09b9143df4b3e62f313f6b7a285a253bfb8ee3"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 696599,
+      "sha256": "5fe232a1929d324794daa03172d3fa299cb4e98eaf8144b52ba354b801a8f676"
+    },
+    {
+      "name": "index.html",
+      "bytes": 541,
+      "sha256": "5381a41d4ebc7cca55fa2099972d7dbfa0590429870588a16d744d71a772fb09"
+    }
+  ]
+}

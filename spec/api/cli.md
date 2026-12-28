@@ -10,7 +10,7 @@
 
 ## 문서 앱의 일반 설정
 
-`spinon.json`의 `renderer`가 `document`이면 `"storageId": "notes_1"`로 [비동기 앱 설정](settings.md)을 활성화할 수 있다. 네트워크 설정과 독립적이다.
+`spinon.json`의 `renderer`가 `document`이면 `"storageId": "notes_1"`로 [비동기 앱 설정](settings.md)을 활성화할 수 있다. 네트워크 설정과 독립적이다. 같은 문서 앱에서 "platformEvents": true 설정으로 [앱의 활성 상태와 화면 가장자리](platform.md)를 읽는다.
 
 ## 모바일 문서 앱의 링크
 
@@ -276,7 +276,7 @@ node packages/cli/src/main.mjs graph --embed --ota-preview ./target.json --proje
 ```
 
 - iOS에서는 platform을 ios, architecture를 arm64로 설정하고 명령에도 --platform ios를 준다. 출력 경로는 새 디렉터리를 쓴다. 대상, 채널, 데이터 버전, 키 ID와 공개키만 허용한다. 개인키를 넣지 않는다. 검증 설정은 링크를 거치지 않는 최대 32 KiB UTF-8 JSON 일반 파일이다. 앱과 대상 불일치, 정수 32바이트 이외의 공개키, 추가 필드는 PROJECT 오류다.
-- 네트워크, 일반 설정 저장소와 링크가 꺼진 React 문서 앱에서만 선택한다. 앱이 필수 기능을 준비한 뒤 텍스트가 있는 `<p id="spinon-ota-ready">` 하나를 렌더링해야 한다. 갱신본은 이 신호를 매번 확인한다. 시작 도중 앱을 종료하면 다음 시작에 복구한다.
+- 네트워크, 일반 설정 저장소, 플랫폼 상태와 링크가 꺼진 React 문서 앱에서만 선택한다. 앱이 필수 기능을 준비한 뒤 텍스트가 있는 `<p id="spinon-ota-ready">` 하나를 렌더링해야 한다. 갱신본은 이 신호를 매번 확인한다. 시작 도중 앱을 종료하면 다음 시작에 복구한다.
 - [pack-local](#ota-변경-파일-전송)의 결과를 정지한 앱의 전용 경로에 임시 이름으로 복사하고 같은 폴더에서 spinon-update.spu로 교체한다. Android는 files, iOS는 Library/Application Support다. 앱을 시작하면 파일을 확인하고, 서명된 후보가 유효할 때만 시험 실행한다. [두 플랫폼에서 반복하는 전체 예제](../../packages/cli/scripts/check-ota-app.mjs)는 검증 마지막에 자기 앱의 상태를 손상시켜 내장 복구를 확인한 뒤 설치한 테스트 앱을 지운다. 전용 가상 기기에서 실행한다.
 
 ## 로컬 OTA 발행과 수신

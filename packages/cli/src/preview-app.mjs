@@ -88,8 +88,8 @@ export async function download(address,target,previous,signal) {
 
 async function serve(target,options,signal,emit) {
   const read=()=>{
-    const {directory,renderer,framework,origin,storageId,linkScheme,external}=projectInfo(options.project);
-    demand(renderer==='document' && !framework && !origin && !storageId && !linkScheme && !external,
+    const {directory,renderer,framework,origin,storageId,linkScheme,external,platformEvents}=projectInfo(options.project);
+    demand(renderer==='document' && !framework && !origin && !storageId && !linkScheme && !external && !platformEvents,
       'PROJECT','기본 호스트의 React 문서 앱만 미리볼 수 있습니다.');
     return directory;
   };

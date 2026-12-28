@@ -64,7 +64,7 @@ export async function compileFramework(directory,platform,mode,framework,bundler
       if (id===entry) return '\0spinon:entry.mjs';
       if (id==='spinon:app') return join(directory,file);
       if (id==='vue') id=mobile ? '@vue/runtime-core' : '@vue/runtime-dom';
-      if (/^(@spinon\/(vue|svelte|router)|@vue\/runtime-(core|dom)|svelte)(\/|$)/.test(id)) {
+      if (/^(@spinon\/(vue|svelte|router|platform)|@vue\/runtime-(core|dom)|svelte)(\/|$)/.test(id)) {
         return this.resolve(id,import.meta.filename,{skipSelf:true});
       }
     },

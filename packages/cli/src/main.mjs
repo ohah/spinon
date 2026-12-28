@@ -120,10 +120,11 @@ export default function App() {
   }
   if (command === 'build' || analyze || graph) demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
-  const {directory:dir,renderer,framework,origin,storageId,linkScheme,external} = projectInfo(o.project);
+  const {directory:dir,renderer,framework,origin,storageId,linkScheme,external,platformEvents} = projectInfo(o.project);
   if (origin) o.networkOrigin = origin;
   if (linkScheme) o.linkScheme = linkScheme;
   if (external) o.external = external;
+  if (platformEvents) o.platformEvents = true;
   if (storageId) o.storageId = storageId;
   if (o.chunks) demand(!framework && !o.pick && (command==='dev' || platform==='web') && (o.renderer ?? renderer)==='document',
     'USAGE','--chunks는 React 문서 앱의 웹 build와 세 대상의 dev에서 사용합니다. --pick과 함께 쓸 수 없습니다.');
@@ -138,7 +139,7 @@ export default function App() {
     'React 문서 앱의 graph에는 --embed가 필요하며 카운터에는 사용할 수 없습니다.');
   let ota;
   if (o['ota-preview']) {
-    demand(o.embed && !origin && !storageId && !linkScheme && !external,'USAGE',
+    demand(o.embed && !origin && !storageId && !linkScheme && !external && !platformEvents,'USAGE',
       '--ota-preview는 추가 호스트 권한이 없는 내장 문서 앱에서 사용하세요.');
     const {readPolicy} = await import('./ota-preview.mjs');
     ota = readPolicy(o['ota-preview'],platform,o['app-id'],o['runtime-id']);
@@ -158,7 +159,7 @@ export default function App() {
   }
   if (graph) {
     const {buildGraph} = await import('./graph.mjs');
-    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id'],o.embed ? {origin,storageId,linkScheme,external,ota} : undefined));
+    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id'],o.embed ? {origin,storageId,linkScheme,external,ota,platformEvents} : undefined));
   }
   const {compile,writeBundle} = await import('./bundle.mjs');
   const start = performance.now();
@@ -184,7 +185,7 @@ export default function App() {
   let native;
   if (platform !== 'web') {
     const {nativeBuild} = await import('./native.mjs');
-    native = nativeBuild(platform,bundle.code,out,false,bundle.shell,false,origin,undefined,storageId,linkScheme,external);
+    native = nativeBuild(platform,bundle.code,out,false,bundle.shell,false,origin,undefined,storageId,linkScheme,external,undefined,platformEvents);
   }
   const {files,buildMs,bundler,execution,diagnostics:issues} = bundle.report;
   emit({platform,files,buildMs,native,bundler,execution,diagnostics:issues,...(framework ? {framework} : {})});

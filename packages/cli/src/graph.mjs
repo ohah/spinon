@@ -153,7 +153,7 @@ export async function writeGraph(result,out,applicationId,runtimeId,embedded,sta
   let native;
   if (packaged) {
     const {nativeBuild} = await import('./native.mjs');
-    native = nativeBuild(platform,packaged.payload,out,false,shell,false,embedded.origin,packaged.target,embedded.storageId,embedded.linkScheme,embedded.external,embedded.ota);
+    native = nativeBuild(platform,packaged.payload,out,false,shell,false,embedded.origin,packaged.target,embedded.storageId,embedded.linkScheme,embedded.external,embedded.ota,embedded.platformEvents);
   }
   return {...report,...(native && {native,renderer:'document',embedded:true}),analysis:'analysis.json',graphSchemaVersion,snapshotId,target,applicationId,runtimeId,entry:'main',
     chunks:chunks.length,objects:graph.files.size};

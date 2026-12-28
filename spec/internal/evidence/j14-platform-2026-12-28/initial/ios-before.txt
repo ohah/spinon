@@ -1,0 +1,28 @@
+ios initial 스피논|화면 상태|ios 활성|여백 62 0 34 0|키보드 0|정지 활성|해제 후 0|번호
+finish ok=1 ready=1 count=7 existing=0
+node=22 new=1 active=0
+failure ok=1 report=presented boxes=11 environment_revision=0 document_revision=2 render_tree_revision=2 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=1 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=
+finish ok=1 ready=0 count=0 existing=1
+remove=22
+finish ok=1 ready=1 count=7 existing=0
+node=22 new=1 active=0
+begin
+UIKeyboardDidChangeFrameNotificationNSRect: {{0, 539}, {402, 335}}
+edge=335 first=1
+UIKeyboardDidShowNotificationNSRect: {{0, 539}, {402, 335}}
+edge=335 first=1
+failure ok=1 report=presented boxes=11 environment_revision=0 document_revision=3 render_tree_revision=3 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=1 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=
+finish ok=1 ready=0 count=0 existing=1
+remove=22
+end
+finish ok=1 ready=1 count=7 existing=0
+node=22 new=1 active=0
+UIKeyboardDidChangeFrameNotificationNSRect: {{0, 874}, {402, 335}}
+edge=0 first=0
+UIKeyboardDidHideNotificationNSRect: {{0, 874}, {402, 335}}
+edge=0 first=0
+failure ok=1 report=presented boxes=11 environment_revision=0 document_revision=4 render_tree_revision=4 style_revision=0 scroll_state_revision=0 scroll_offsets=[] generation=1 viewport_css_px=402x778 surface_texture=1206x2334 root_css_px=
+finish ok=1 ready=0 count=0 existing=1
+remove=22
+finish ok=1 ready=1 count=7 existing=0
+node=22 new=1 active=0

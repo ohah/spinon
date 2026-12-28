@@ -1,0 +1,5 @@
+body { margin: 0; background: #f3f6fb; color: #162b49; }
+.page { padding: 24px; }
+p { margin: 0 0 12px; font-size: 18px; line-height: 30px; }
+input { display: block; width: 260px; height: 48px; box-sizing: border-box;
+  background: white; padding: 8px; border: 1px solid #426187; border-radius: 6px; font-size: 18px; }

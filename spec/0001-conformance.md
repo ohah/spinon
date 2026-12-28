@@ -306,3 +306,7 @@ X17 [React Router 연결](../plan/x17-react-router.md)은 외부 라우터의 �
 X17 [Vue Router 연결](../plan/x17-vue-router.md)은 기존 라우터의 메모리·웹 기록과 첫 위치, 선택된 중첩 경로, OS 입력, 거부와 종료 후 구독 수명을 검사한다.
 
 X17 [TanStack Router 연결](../plan/x17-tanstack-router.md)은 기록과 로더, 중첩 경로와 검색, 명시적 사전 로드, 앵커 입력과 시스템 복귀, ReactDOM 의존과 번들 모듈을 구분해 검사한다.
+
+J14 [플랫폼 상태 구독](../plan/j14-platform-state.md)은 최초 읽기와 등록 해제, 브라우저 가시성, OS가 확보한 안전 영역과 앱 표면의 실제 위치, 키보드·앱 전환 순서를 비교한다.
+
+J14·U06 [키보드 표시 뒤 편집기 수명](../plan/j14-platform-state.md#키보드-표시-뒤-편집기-수명)은 컨트롤을 아직 읽을 수 없는 경우와 빈 배열, 실패를 구분하고 같은 입력란에 73을 입력한 뒤 JS와 OS 양쪽의 값과 키보드 상태를 확인한다.

@@ -1,0 +1,110 @@
+[
+  {
+    "label": "스피논",
+    "value": null,
+    "enabled": true,
+    "role": "AXApplication",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    }
+  },
+  {
+    "label": "화면 상태",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 86,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "ios 활성",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 128,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "여백 62 0 34 0",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 170,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "키보드 0",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 212,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "정지 활성",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 254,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "해제 후 0",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 296,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "번호",
+    "value": "73",
+    "enabled": true,
+    "role": "AXTextField",
+    "frame": {
+      "y": 338,
+      "x": 24,
+      "width": 260,
+      "height": 48
+    }
+  },
+  {
+    "label": "입력 73",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 386,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  }
+]

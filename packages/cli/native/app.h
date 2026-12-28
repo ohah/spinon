@@ -3,6 +3,7 @@
 #include "spinon_ffi.h"
 #include "renderer.inc"
 #include "momentum.h"
+#include <cmath>
 #include <string>
 #include <functional>
 #include <utility>
@@ -17,6 +18,32 @@ struct AppHost {
   char report[16384] = {};
   SpinonRuntimeGpuHost *host = nullptr;
   bool mounted = false;
+#ifdef SPINON_PLATFORM_EVENTS
+  // JS를 처음 실행하기 전에 최신 값을 설치한다. 이후에는 바뀐 값만 보낸다.
+  std::string platformState, delivered;
+  void setPlatform(bool active, double top, double right, double bottom, double left, double keyboard) {
+#ifdef __ANDROID__
+    std::string row = "[1,'android',";
+#else
+    std::string row = "[1,'ios',";
+#endif
+    row += active ? "true" : "false";
+    for (double edge : {top, right, bottom, left, keyboard}) {
+      if (!std::isfinite(edge) || edge < 0 || edge > 100000) return;
+      row += "," + std::to_string(std::lround(edge * 1000));
+    }
+    platformState = row + "]";
+  }
+
+  int sendPlatform() {
+    if (platformState.empty() || platformState == delivered) return 0;
+    const std::string script = "globalThis[Symbol.for('spinon.platform.state')]=Object.freeze(" +
+        platformState + ");globalThis[Symbol.for('spinon.platform.notify')]?.()";
+    if (!host || spinon_runtime_gpu_host_eval(host, script.c_str(), timeout, report, sizeof(report))) return -1;
+    delivered = platformState;
+    return 1;
+  }
+#endif
 #ifdef SPINON_LINKS
   // 표면이 없으면 다음 배치에서 가장 최근에 받은 경로 하나만 전달한다.
   std::string pendingRoute;
@@ -189,6 +216,9 @@ struct AppHost {
     // 루트 HTML 경로가 기기 배율과 viewport 메타를 적용하므로 입력은 물리 픽셀이다.
     if (!host || spinon_runtime_gpu_host_set_environment(host, width, height,
                                                          scale, dark, timeout, report, sizeof(report))) return false;
+#ifdef SPINON_PLATFORM_EVENTS
+    if (platformState.empty() || sendPlatform() < 0) return false;
+#endif
     if (!mounted) {
 #ifdef SPINON_EMBEDDED_GRAPH
       if (spinon_runtime_gpu_host_eval_embedded(host,
@@ -246,6 +276,9 @@ struct AppHost {
 
   std::string controls() {
     char *json = spinon_runtime_gpu_host_controls(host);
+    // 표시 직후 문서가 바뀌면 이전 장면에서는 컨트롤을 읽을 수 없다.
+    // 정상 빈 배열은 그대로 전달한다. 새 문서를 표시한 경우에만 한 번 더 읽는다.
+    if (!json && refreshDocument() == 1) json = spinon_runtime_gpu_host_controls(host);
     if (!json) return {};
     std::string result(json);
     spinon_runtime_gpu_controls_free(json);

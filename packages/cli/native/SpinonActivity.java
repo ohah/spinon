@@ -42,6 +42,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class SpinonActivity extends Activity implements SurfaceHolder.Callback {
     static { System.loadLibrary("counter"); }
     private native long create(String directory);
+    private static native boolean platformEvents();
+    private static native int platformState(long ptr, boolean active, int top, int right, int bottom,
+            int left, int keyboard, float scale);
     private static native int incoming(long ptr, String url, boolean launch);
     private static native void pauseTimers(long ptr, boolean paused);
     private static native int refreshDocument(long ptr);
@@ -79,6 +82,21 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private final HashMap<Long,View> elements = new HashMap<>();
     private float x, y;
 
+    private int keyboardHeight;
+
+    private void sendPlatform() {
+        if (!platformEvents() || isDestroyed()) return;
+        boolean active = resumed;
+        float scale = getResources().getDisplayMetrics().density;
+        int top = frame.getPaddingTop(), right = frame.getPaddingRight();
+        int bottom = frame.getPaddingBottom(), left = frame.getPaddingLeft(), keyboard = keyboardHeight;
+        long token = epoch;
+        render.post(() -> {
+            int result = platformState(host, active, top, right, bottom, left, keyboard, scale);
+            if (result != 0) complete(token, result > 0, false);
+        });
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         thread.start();
@@ -90,6 +108,11 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         frame.setOnApplyWindowInsetsListener((v, insets) -> {
             var edges = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             v.setPadding(edges.left, edges.top, edges.right, edges.bottom);
+            if (platformEvents()) {
+                keyboardHeight = insets.isVisible(WindowInsets.Type.ime())
+                        ? insets.getInsets(WindowInsets.Type.ime()).bottom : 0;
+                sendPlatform();
+            }
             return insets;
         });
         SurfaceView surface = new SurfaceView(this);
@@ -547,6 +570,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
         Surface surface = holder.getSurface();
+        sendPlatform();
         render.post(() -> complete(token, attach(host, surface, width, height, scale, dark)));
         surfaceAttached = true;
         updateFrames();
@@ -617,6 +641,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         resumed = true;
         updateFrames();
         render.post(() -> pauseTimers(host, false));
+        sendPlatform();
         requestDocument();
         updateBackCallback();
         if (preview()) frame.post(checkStyle);
@@ -625,6 +650,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     @Override protected void onPause() {
         resumed = false;
         updateFrames();
+        sendPlatform();
         render.post(() -> pauseTimers(host, true));
         updateBackCallback();
         frame.removeCallbacks(checkStyle);

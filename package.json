@@ -5,6 +5,7 @@
   "workspaces": [
     "packages/cli",
     "packages/router",
+    "packages/platform",
     "packages/react",
     "packages/renderer",
     "packages/vue",

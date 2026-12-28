@@ -23,7 +23,7 @@ export class SpinonRspackPlugin {
     if (this.component) compiler.hooks.normalModuleFactory.tap(name,factory=>{
       // 컴파일러가 쓰는 패키지만 고정한다. 앱의 다른 의존성은 앱 폴더에서 찾는다.
       factory.hooks.beforeResolve.tap(name,request=>{
-        if (/^(?:vue|@vue\/runtime-(?:core|dom)|@spinon\/(?:vue|svelte|router)|svelte)(?:\/|$)/.test(request.request)) {
+        if (/^(?:vue|@vue\/runtime-(?:core|dom)|@spinon\/(?:vue|svelte|router|platform)|svelte)(?:\/|$)/.test(request.request)) {
           request.context=dirname(import.meta.filename);
         }
       });
@@ -60,6 +60,7 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
       __VUE_PROD_DEVTOOLS__:false,__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:false}));
   }
   if (renderer === 'document') alias['@spinon/react/virtual-list$'] = virtualList;
+  alias['@spinon/platform$'] = require.resolve('@spinon/platform');
   alias['@spinon/router$'] = require.resolve('@spinon/router');
   for (const pkg of ['react','react-dom','react-reconciler','scheduler']) alias[pkg] = dirname(require.resolve(pkg));
   if (part?.host) alias['spinon-refresh$'] = runtime;

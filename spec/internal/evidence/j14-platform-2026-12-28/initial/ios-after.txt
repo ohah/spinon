@@ -1,0 +1,12 @@
+ios initial 스피논|화면 상태|ios 활성|여백 62 0 34 0|키보드 0|정지 활성|해제 후 0|번호
+finish ok=1 ready=1 count=7 existing=0
+node=22 new=1 active=0
+finish ok=1 ready=1 count=7 existing=1
+node=22 new=0 active=0
+begin
+UIKeyboardDidChangeFrameNotificationNSRect: {{0, 539}, {402, 335}}
+edge=335 first=1
+UIKeyboardDidShowNotificationNSRect: {{0, 539}, {402, 335}}
+edge=335 first=1
+finish ok=1 ready=1 count=7 existing=1
+node=22 new=0 active=1

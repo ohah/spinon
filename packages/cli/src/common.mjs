@@ -83,14 +83,16 @@ export function projectInfo(path) {
     if (!stat.isFile() || stat.size > 65536) throw new Error();
     const config = JSON.parse(readFileSync(path,'utf8'));
     const origin = networkOrigin(config?.networkOrigin);
-    const {storageId,linkScheme}=config ?? {};
+    const {storageId,linkScheme,platformEvents}=config ?? {};
+    if (platformEvents!==undefined) demand(config.renderer==='document' && typeof platformEvents==='boolean',
+      'PROJECT','platformEvents는 문서 앱의 불리언 설정입니다.');
     const external=externalLinks(config?.externalLinks);
     if (external) demand(config.renderer==='document','PROJECT','externalLinks는 문서 앱의 설정입니다.');
     if (linkScheme!==undefined) demand(config.renderer==='document' && validLinkScheme(linkScheme),
       'PROJECT','linkScheme은 문서 앱에서 spinon- 다음에 소문자로 시작하는 1~40자의 소문자·숫자·하이픈을 사용하세요.');
     if (storageId!==undefined) demand(config.renderer==='document' && validStorageId(storageId),
       'PROJECT','storageId는 문서 앱에서 영문 소문자로 시작하는 64자 이내의 소문자·숫자·밑줄·하이픈으로 지정하세요.');
-    const capabilities={...(external ? {external} : {}),...(linkScheme ? {linkScheme} : {}),...(origin ? {origin} : {}),...(storageId ? {storageId} : {})};
+    const capabilities={...(platformEvents ? {platformEvents} : {}),...(external ? {external} : {}),...(linkScheme ? {linkScheme} : {}),...(origin ? {origin} : {}),...(storageId ? {storageId} : {})};
     if (origin && config.renderer !== 'document') throw new Diagnostic('PROJECT','networkOrigin은 문서 앱에서만 지원합니다.');
     if (config?.framework !== undefined) {
       const {framework,entry} = config;

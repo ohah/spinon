@@ -20,6 +20,7 @@
         "@babel/traverse": "7.29.20",
         "@modelcontextprotocol/sdk": "1.29.0",
         "@rspack/core": "2.2.7",
+        "@spinon/platform": "workspace:*",
         "@spinon/router": "workspace:*",
         "@spinon/svelte": "workspace:*",
         "@spinon/vue": "workspace:*",
@@ -50,6 +51,10 @@
       "devDependencies": {
         "@rspress/core": "2.0.22",
       },
+    },
+    "packages/platform": {
+      "name": "@spinon/platform",
+      "version": "0.1.0",
     },
     "packages/react": {
       "name": "@spinon/react",
@@ -245,6 +250,8 @@
     "@spinon/cli": ["@spinon/cli@workspace:packages/cli"],
 
     "@spinon/docs": ["@spinon/docs@workspace:packages/docs"],
+
+    "@spinon/platform": ["@spinon/platform@workspace:packages/platform"],
 
     "@spinon/react": ["@spinon/react@workspace:packages/react"],
 

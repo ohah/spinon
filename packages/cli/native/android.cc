@@ -56,6 +56,31 @@ Java_dev_spinon_counter_SpinonActivity_create(JNIEnv *env, jobject owner, jstrin
   return reinterpret_cast<jlong>(host);
 }
 
+extern "C" JNIEXPORT jboolean JNICALL
+Java_dev_spinon_counter_SpinonActivity_platformEvents(JNIEnv *, jclass) {
+#ifdef SPINON_PLATFORM_EVENTS
+  return true;
+#else
+  return false;
+#endif
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_dev_spinon_counter_SpinonActivity_platformState(JNIEnv *, jclass, jlong ptr, jboolean active,
+    jint top, jint right, jint bottom, jint left, jint keyboard, jfloat scale) {
+#ifdef SPINON_PLATFORM_EVENTS
+  auto *a = app(ptr);
+  if (!a || !a->host || scale <= 0) return 0;
+  a->setPlatform(active, top / scale, right / scale, bottom / scale, left / scale, keyboard / scale);
+  if (!a->mounted) return 0;
+  int result = a->sendPlatform();
+  if (result < 1 || !active || !a->window) return result < 0 ? -1 : 0;
+  return a->draw() ? 1 : -1;
+#else
+  return 0;
+#endif
+}
+
 extern "C" JNIEXPORT jint JNICALL
 Java_dev_spinon_counter_SpinonActivity_incoming(JNIEnv *env, jclass, jlong ptr, jstring url, jboolean launch) {
 #ifdef SPINON_LINKS

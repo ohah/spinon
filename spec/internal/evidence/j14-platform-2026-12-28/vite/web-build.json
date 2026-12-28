@@ -1,0 +1,20 @@
+{
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 501004,
+      "sha256": "275092feb994666e22b08d616c5b93273a07eada8f138d285e3683ab187c4603"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 857084,
+      "sha256": "1b52db7fad082a84dc0989d340ceadd240537132f1955b3c7b9019d4caf2b94e"
+    },
+    {
+      "name": "index.html",
+      "bytes": 541,
+      "sha256": "5381a41d4ebc7cca55fa2099972d7dbfa0590429870588a16d744d71a772fb09"
+    }
+  ]
+}

@@ -7,18 +7,21 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8, networkOrigin,validStorageId,validLinkScheme,externalLinks } from './common.mjs';
 
-export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external, ota) {
+export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external, ota, platformEvents=false) {
   const network = networkOrigin(origin);
   demand(!network || shell !== undefined, 'PROJECT','전송 호스트에는 문서가 필요합니다.');
   const document = shell !== undefined;
   const target = resolve(process.env.CARGO_TARGET_DIR || join(root,'target'));
   const id = 'dev.spinon.preview.p' + randomBytes(8).toString('hex');
   const allowed=externalLinks(external);
+  demand(typeof platformEvents==='boolean' && (!platformEvents || (document && !ota)),
+    'PROJECT','화면 상태를 사용할 수 없는 앱입니다.');
   demand(!allowed || document,'PROJECT','외부 링크에는 문서 앱이 필요합니다.');
   if (linkScheme!==undefined) demand(document && validLinkScheme(linkScheme),'PROJECT','수신 스킴을 확인하세요.');
   if (storageId!==undefined) demand(document && validStorageId(storageId),'PROJECT','설정 저장소 ID를 확인하세요.');
   const env = {...process.env, SPINON_V8_DIR:v8, SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:document ? '0' : '1',
     SPINON_CLI_PREVIEW:dev ? '1' : '0', SPINON_CLI_PLATFORM:platform, SPINON_CLI_ID:id,
+    SPINON_CLI_PLATFORM_EVENTS:platformEvents ? '1' : '0',
     SPINON_CLI_EXTERNAL:allowed ? '1' : '0',
     SPINON_CLI_SCHEME:linkScheme ?? '',
     SPINON_CLI_SETTINGS:storageId ? '1' : '0',

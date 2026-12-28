@@ -43,6 +43,9 @@
   NSUInteger _down;
   CGSize _size;
   CGFloat _scale;
+#ifdef SPINON_PLATFORM_EVENTS
+  CGFloat _keyboardHeight;
+#endif
   BOOL _dark;
   BOOL _dragging;
   UIPanGestureRecognizer *_back;
@@ -90,6 +93,13 @@
        name:UIApplicationWillResignActiveNotification object:nil];
   [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(resume:)
        name:UIApplicationDidBecomeActiveNotification object:nil];
+#ifdef SPINON_PLATFORM_EVENTS
+  for (NSNotificationName name in @[UIKeyboardDidChangeFrameNotification, UIKeyboardDidShowNotification,
+                                    UIKeyboardDidHideNotification]) {
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(keyboardChanged:)
+        name:name object:nil];
+  }
+#endif
   _pendingDocument = std::make_shared<std::atomic<bool>>(false);
   return self;
 }
@@ -141,16 +151,61 @@
   [_pulse addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
 
+#ifdef SPINON_PLATFORM_EVENTS
+- (void)sendPlatform:(BOOL)active {
+  if (!self.window) return;
+  UIEdgeInsets edges = self.window.safeAreaInsets;
+  CGFloat keyboard = _keyboardHeight;
+  NSUInteger epoch = _epoch;
+  dispatch_async(_render, ^{
+    auto *a = self->_app.get();
+    if (!a || !a->mounted) return;
+    a->setPlatform(active, edges.top, edges.right, edges.bottom, edges.left, keyboard);
+    int result = a->sendPlatform();
+    if (result && active && self->_attached) {
+      [self finish:epoch success:result > 0 && a->draw() more:NO];
+    }
+  });
+}
+
+- (void)keyboardChanged:(NSNotification *)event {
+  UIWindow *window = self.window;
+  if (!window) return;
+  _keyboardHeight = 0;
+  NSValue *value = event.userInfo[UIKeyboardFrameEndUserInfoKey];
+  if (value && ![event.name isEqualToString:UIKeyboardDidHideNotification]) {
+    CGRect frame = [window convertRect:value.CGRectValue fromCoordinateSpace:window.screen.coordinateSpace];
+    CGRect overlap = CGRectIntersection(window.bounds, frame);
+    if (!CGRectIsNull(overlap) && CGRectGetMaxY(overlap) >= CGRectGetMaxY(window.bounds) &&
+        CGRectGetWidth(overlap) >= CGRectGetWidth(window.bounds) - 1) {
+      _keyboardHeight = CGRectGetHeight(overlap);
+    }
+  }
+  [self sendPlatform:UIApplication.sharedApplication.applicationState == UIApplicationStateActive];
+}
+
+- (void)safeAreaInsetsDidChange {
+  [super safeAreaInsetsDidChange];
+  [self sendPlatform:UIApplication.sharedApplication.applicationState == UIApplicationStateActive];
+}
+#endif
+
 - (void)resume:(NSNotification *)notification {
   if (!self.window) return;
   [self updateFrames:_size.width > 0];
   dispatch_async(_render, ^{
     if (self->_app) self->_app->pauseTimers(false);
   });
+#ifdef SPINON_PLATFORM_EVENTS
+  [self sendPlatform:YES];
+#endif
   if (!_pendingDocument->exchange(true)) [self requestDocument];
 }
 
 - (void)resign:(NSNotification *)notification {
+#ifdef SPINON_PLATFORM_EVENTS
+  [self sendPlatform:NO];
+#endif
   [self updateFrames:NO];
   dispatch_async(_render, ^{
     if (self->_app) self->_app->pauseTimers(true);
@@ -538,6 +593,10 @@
   NSUInteger epoch = ++_epoch;
   int w = lround(size.width * scale), h = lround(size.height * scale);
   BOOL paused = UIApplication.sharedApplication.applicationState != UIApplicationStateActive;
+#ifdef SPINON_PLATFORM_EVENTS
+  UIEdgeInsets edges = self.window.safeAreaInsets;
+  CGFloat keyboard = _keyboardHeight;
+#endif
   __weak SpinonView *weak = self;
   auto pending = _pendingDocument;
   dispatch_async(_render, ^{
@@ -566,6 +625,9 @@
     }
     auto *a = self->_app.get();
     a->pauseTimers(paused);
+#ifdef SPINON_PLATFORM_EVENTS
+    a->setPlatform(!paused, edges.top, edges.right, edges.bottom, edges.left, keyboard);
+#endif
 #ifdef SPINON_OTA_PREVIEW
     if (!a->startOta(w, h, scale, dark)) self->_observing = NO;
 #endif

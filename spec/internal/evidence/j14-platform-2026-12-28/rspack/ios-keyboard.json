@@ -1,0 +1,518 @@
+[
+  {
+    "label": "스피논",
+    "value": null,
+    "enabled": true,
+    "role": "AXApplication",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    }
+  },
+  {
+    "label": "화면 상태",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 86,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "ios 활성",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 128,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "여백 62 0 34 0",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 170,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "키보드 335",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 212,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "정지 활성",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 254,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "해제 후 0",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 296,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "번호",
+    "value": "번호",
+    "enabled": true,
+    "role": "AXTextField",
+    "frame": {
+      "y": 338,
+      "x": 24,
+      "width": 260,
+      "height": 48
+    }
+  },
+  {
+    "label": "입력 ",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 386,
+      "x": 24,
+      "width": 354,
+      "height": 30
+    }
+  },
+  {
+    "label": "ㅂ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 590,
+      "x": 4.666666666666657,
+      "width": 39.333333333333336,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅈ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 590,
+      "x": 44,
+      "width": 39.66666666666666,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㄷ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 590,
+      "x": 83.66666666666666,
+      "width": 39.33333333333334,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㄱ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 590,
+      "x": 122.99999999999999,
+      "width": 39.66666666666667,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅅ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 590,
+      "x": 162.66666666666666,
+      "width": 39.33333333333334,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅛ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 590,
+      "x": 202,
+      "width": 39.66666666666666,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅕ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 590,
+      "x": 241.66666666666669,
+      "width": 39.333333333333314,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅑ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 590,
+      "x": 281,
+      "width": 39.666666666666686,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅐ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 590,
+      "x": 320.66666666666663,
+      "width": 39.333333333333314,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅔ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 590,
+      "x": 360,
+      "width": 39.666666666666686,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅁ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 644,
+      "x": 24.333333333333318,
+      "width": 39.33333333333334,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㄴ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 644,
+      "x": 63.66666666666666,
+      "width": 39.66666666666666,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅇ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 644,
+      "x": 103.33333333333331,
+      "width": 39.33333333333334,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㄹ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 644,
+      "x": 142.66666666666666,
+      "width": 39.66666666666666,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅎ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 644,
+      "x": 182.33333333333334,
+      "width": 39.33333333333334,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅗ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 644,
+      "x": 221.66666666666666,
+      "width": 39.66666666666666,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅓ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 644,
+      "x": 261.33333333333326,
+      "width": 39.333333333333314,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅏ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 644,
+      "x": 300.66666666666663,
+      "width": 39.666666666666686,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅣ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 644,
+      "x": 340.33333333333326,
+      "width": 39.333333333333314,
+      "height": 54
+    }
+  },
+  {
+    "label": "shift",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 698,
+      "x": 4.666666666666657,
+      "width": 51.333333333333336,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅋ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 698,
+      "x": 63.66666666666666,
+      "width": 39.66666666666666,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅌ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 698,
+      "x": 103.33333333333331,
+      "width": 39.33333333333334,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅊ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 698,
+      "x": 142.66666666666666,
+      "width": 39.66666666666666,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅍ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 698,
+      "x": 182.33333333333334,
+      "width": 39.33333333333334,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅠ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 698,
+      "x": 221.66666666666666,
+      "width": 39.66666666666666,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅜ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 698,
+      "x": 261.33333333333326,
+      "width": 39.333333333333314,
+      "height": 54
+    }
+  },
+  {
+    "label": "ㅡ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 698,
+      "x": 300.66666666666663,
+      "width": 39.666666666666686,
+      "height": 54
+    }
+  },
+  {
+    "label": "삭제",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 698,
+      "x": 348,
+      "width": 51.666666666666686,
+      "height": 54
+    }
+  },
+  {
+    "label": "숫자",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 752,
+      "x": 4.666666666666657,
+      "width": 49.333333333333336,
+      "height": 54
+    }
+  },
+  {
+    "label": "이모지",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 752,
+      "x": 53.999999999999986,
+      "width": 49.33333333333333,
+      "height": 54
+    }
+  },
+  {
+    "label": " ",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 752,
+      "x": 103.3333333333333,
+      "width": 197.33333333333331,
+      "height": 54
+    }
+  },
+  {
+    "label": "Return 키",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 752,
+      "x": 300.66666666666663,
+      "width": 99,
+      "height": 54
+    }
+  },
+  {
+    "label": "Next keyboard",
+    "value": "English (US)",
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 805.6989567998571,
+      "x": 8.47726568115926,
+      "width": 68.0852958475086,
+      "height": 68.73516393505099
+    }
+  },
+  {
+    "label": "Dictate",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 805.3656234665239,
+      "x": 325.43743847133214,
+      "width": 68.08529584750863,
+      "height": 68.73516393505099
+    }
+  }
+]

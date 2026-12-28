@@ -11,6 +11,7 @@ import { Diagnostic, demand, host, documentHost, virtualList } from './common.mj
 
 const require = createRequire(import.meta.url);
 const router = require.resolve('@spinon/router');
+const platformModule = require.resolve('@spinon/platform');
 const rendererCore = createRequire(documentHost).resolve('@spinon/renderer');
 const adapters = new Map([
   [rendererCore,'spinon/renderer.mjs'],
@@ -42,6 +43,7 @@ export const nameFor = (file, base) => {
   const adapter = adapters.get(resolve(base,file)) ?? adapters.get(resolve(base,'dist',file));
   if (adapter) return adapter;
   if (resolve(base,file) === documentHost) return 'spinon/document.mjs';
+  if (resolve(base,file) === platformModule) return 'spinon/platform.mjs';
   if (resolve(base,file) === router) return 'spinon/router.mjs';
   if (file === join(host,'../button-host.mjs')) return 'spinon/host';
   if (file === join(base,'.spinon-entry.jsx')) return 'spinon/entry.jsx';
@@ -67,6 +69,7 @@ export function spinonPlugin(directory, mobile, renderer, part) {
       if (id === 'spinon:host') return '\0' + id;
       if (id === 'spinon:app') return join(directory,'App.jsx');
       if (id === '@spinon/react/virtual-list' && renderer === 'document') return virtualList;
+      if (id === '@spinon/platform') return platformModule;
       if (id === '@spinon/router') return router;
       if (id === 'react-reconciler/constants.js' || packages.test(id)) return require.resolve(id);
     },
