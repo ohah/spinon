@@ -1,0 +1,124 @@
+// 한 실행에 한 플랫폼만 지정한다. 별도 개발 서버와 가상 기기에서 시험한다.
+import assert from 'node:assert/strict';
+import {execFileSync,spawn} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+import {once} from 'node:events';
+import {cpSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {createInterface} from 'node:readline';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {fileURLToPath} from 'node:url';
+import {compile} from '../src/bundle.mjs';
+import {devCompiler} from '../src/refresh.mjs';
+import {digest} from '../src/graph-files.mjs';
+import {mobileInput} from './record-host.mjs';
+import {simctl} from '../src/common.mjs';
+
+const [dir,bundler,platform,id,socket]=process.argv.slice(2);
+assert.ok(dir&&['vite','rspack'].includes(bundler)&&['web','android','ios'].includes(platform));
+const apple=platform==='ios',web=platform==='web';
+const {PATH,USER,HOME,TMPDIR}=process.env;
+const opts={env:{PATH,USER,HOME,TMPDIR},timeout:30000,stdio:'pipe',encoding:'utf8'};
+if(apple) {
+  assert.ok(socket&&process.env.SPINON_SIM_DEVICE_SET);
+  assert.match(id,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
+  assert.ok(!execFileSync('xcrun',[...simctl,'listapps',id],opts).includes('dev.spinon.preview.'));
+} else if(!web) assert.match(id,/^emulator-\d+$/);
+const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
+const root=resolve(dir),project=join(root,'app');
+mkdirSync(root,{mode:0o700});
+cpSync(new URL('../examples/counter/',import.meta.url),project,{recursive:true});
+const save=(name,value)=>writeFileSync(join(root,name+'.json'),JSON.stringify(value,null,2)+'\n');
+const bundle=await devCompiler(compile,project,platform,bundler,'document')();
+const css=readFileSync(join(project,'App.css'),'utf8');
+assert.equal(bundle.css,css);
+assert.ok(bundle.shell.includes('<style>'+css+'</style>'));
+const {modules,files}=bundle.report;
+assert.equal(files.filter(f=>f.name.endsWith('.js')).length,1);
+assert.equal(files[0].sha256,digest(bundle.code));
+const flags=['--project',project,'--platform',platform,...(web?[]:['--device',id])];
+const events=[],steps=[];
+const child=spawn(process.execPath,[cli,'dev',...flags,'--bundler',bundler,'--json'],{stdio:['ignore','pipe','inherit']});
+const done=once(child,'exit');
+createInterface({input:child.stdout}).on('line',line=>{
+  const data=JSON.parse(line).data;
+  if(data) events.push(data);
+});
+async function until(label,fn,timeout=20000){
+  const end=Date.now()+timeout;
+  do {
+    const value=fn();
+    if(value) return value;
+    if(child.exitCode!==null) break;
+    await sleep(180);
+  }while(Date.now()<end);
+  assert.fail(label+' '+events.slice(-8).map(e=>e.type).join(','));
+}
+const browser='css-counter-'+randomUUID();
+const agent=(...args)=>execFileSync(process.env.AGENT_BROWSER_BIN||'agent-browser',['--session',browser,...args],opts);
+let opened=false;
+try {
+  const {app,session,url}=await until('시작',()=>events.find(e=>e.type==='ready'),1200000);
+  const built=events.find(e=>e.type==='built');
+  assert.equal(built.bundler,bundler);
+  assert.equal(built.sha256,files[0].sha256);
+  const host=web?null:mobileInput(platform,app,id,socket);
+  const js=text=>JSON.parse(agent('eval',text));
+  if(web) {
+    opened=true;
+    agent('open',url);
+    agent('set','viewport','360','640');
+    assert.equal(js("document.querySelector('style').textContent"),css);
+  }
+  save('build',{platform,bundler,modules,files,css:digest(css),entry:digest(readFileSync(join(project,'App.jsx'))),
+    ...(web&&{browser:js('navigator.userAgent')})});
+  const observe=()=>web?js("Array.from(document.querySelectorAll('#app .card,#app .card *'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe('내 카운터');
+  await until('문서',()=>events.some(e=>e.type==='document-frame'),60000);
+  const inspect=()=>JSON.parse(execFileSync(process.execPath,[cli,'inspect','tree',...flags,'--session',session,'--json'])).data;
+  let button;
+  for(const [stage,count] of [['zero',0],['one',1],['two',2],['disabled',2]]) {
+    if(button) {
+      const {x,y,width,height}=button.frame;
+      const point=[x+width/2,y+height/2].map(n=>String(Math.round(n)));
+      if(web) {
+        agent('mouse','move',...point);
+        agent('mouse','down','left');
+        agent('mouse','up','left');
+      } else host.tap(...point);
+    }
+    await sleep(500);
+    let rows,scene;
+    try {
+      await until(stage,()=>{
+        rows=observe();
+        scene=inspect();
+        return rows.some(row=>row.label==='조회 실패')||
+          (rows.some(row=>row.label==='횟수 '+count)&&scene&&
+           scene.nodes.find(n=>n.tag==='button')?.disabled===(count===2)&&
+           (!steps.length||stage==='disabled'||scene.revision>steps.at(-1).revision));
+      });
+    } finally {
+      save(stage,{rows,scene:scene&&{...scene,id:undefined,session:undefined}});
+      const png=join(root,stage+'.png');
+      if(web) agent('screenshot',png);
+      else host.capture(png);
+    }
+    button=rows.find(x=>web?x.tag==='button':x.role?.endsWith('Button'));
+    console.log(platform,stage,rows.map(r=>r.label).filter(Boolean).join('|'));
+    assert.ok(rows.some(row=>row.label==='횟수 '+count));
+    assert.equal(button.label,count===2?'완료':'추가');
+    assert.equal(button.enabled,count!==2);
+    assert.equal(scene.generation,1);
+    const nodes=scene.nodes.filter(n=>n.tag!=='#text'&&n.tag!=='main');
+    assert.deepEqual(nodes.map(n=>n.tag),['div','p','div','p','button']);
+    const keys=nodes.map(n=>n.node);
+    if(steps.length) assert.deepEqual(keys,steps[0].keys);
+    steps.push({stage,revision:scene.revision,keys});
+  }
+  assert.ok(!events.some(e=>e.type.endsWith('-error')||e.type==='reloaded'));
+} finally {
+  if(child.exitCode===null&&child.signalCode===null) child.kill('SIGINT');
+  if(opened) agent('close');
+  const [code]=await done;
+  assert.equal(code,0);
+}

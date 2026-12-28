@@ -78,6 +78,8 @@ node packages/cli/src/main.mjs profile --platform web --json
 
 ## React 문서 빌드
 
+[단일 번들 카운터](../internal/0136-css-counter.md)는 [같은 App.jsx](../../packages/cli/examples/counter/App.jsx)와 App.css로 개발 세션에서 요소 관계와 텍스트를 읽고 버튼을 두 번 활성화한다. 색과 크기, 블록·Flex 배치를 Chrome과 두 모바일의 [실행 기록](../internal/evidence/s10-css-counter-2026-12-28/README.md)에서 확인할 수 있다.
+
 `build --renderer document`는 [같은 React 예제](../../packages/cli/examples/document/App.jsx)와 [App.css](../../packages/cli/examples/document/App.css)를 웹과 모바일 화면으로 빌드한다. 새 프로젝트를 만들면 `spinon.json`에 `"renderer":"document"`가 기록돼 build와 analyze가 같은 렌더러를 사용한다. 기존 프로젝트도 두 명령에 `--renderer document`를 지정하면 해당 실행에 적용된다.
 
 ```sh
