@@ -10,6 +10,35 @@ const label=(screen,key)=>{
   return values[0].slice(key.length+1);
 };
 
+// /proc 상태와 ps는 서로 다른 시점이므로 개수 차이와 ID 교체를 따로 집계한다.
+function threadChanges(steps) {
+  const changes=[],differences=[],renamed=[];
+  let previous;
+  for(const [i,{threadList,scene,memory}] of steps.entries()){
+    assert.ok(Array.isArray(threadList));
+    const current=new Map();
+    for(const {tid,name} of threadList){
+      assert.match(tid,/^[1-9]\d*$/);
+      assert.equal(current.has(tid),false);
+      assert.ok(typeof name==='string'&&name.trim());
+      current.set(tid,name);
+    }
+    assert.ok(current.has(scene.pid));
+    if(current.size!==memory.threads)differences.push([i,memory.threads,current.size]);
+    if(i>0&&i<=31){
+      const changed=(a,b)=>[...a].filter(([id])=>!b.has(id));
+      for(const [tid,name] of current){
+        if(previous.has(tid)&&previous.get(tid)!==name)
+          renamed.push({step:i,tid,from:previous.get(tid),to:name});
+      }
+      const added=changed(current,previous),removed=changed(previous,current);
+      if(added.length||removed.length)changes.push({step:i,added,removed});
+    }
+    previous=current;
+  }
+  return {changes,differences,renamed};
+}
+
 function verify(run){
   const {platform,steps,scans,events}=run;
   const ios=platform==='ios';
@@ -100,7 +129,12 @@ function verify(run){
   }
   const {rssKiB,threads}=stats;
   const investigate=rssKiB.change>16384||rssKiB.change>.2*rssKiB.early||threads.change>=4;
-  return {platform,duration,cycles:cycles.length,taps:120,recovered:1,stats,investigate,scans};
+  const result={platform,duration,cycles:cycles.length,taps:120,recovered:1,stats,investigate,scans};
+  if(steps.some(s=>s.threadList!==undefined)){
+    assert.equal(platform,'android');
+    result.threadObservations=threadChanges(steps);
+  }
+  return result;
 }
 
 assert.ok(process.argv.length>=3,'결과 폴더가 필요합니다');
@@ -120,6 +154,11 @@ for(const dir of process.argv.slice(2)){
     r=>{r.steps[31].ms=599000;},
     r=>{r.events.push({type:'submitted',generation:3});},
     r=>{r.steps.pop();},
+    ...(result.threadObservations?[
+      r=>{delete r.steps[3].threadList;},
+      r=>{r.steps[1].threadList.push(r.steps[1].threadList[0]);},
+      r=>{const s=r.steps[5];s.threadList=s.threadList.filter(t=>t.tid!==s.scene.pid);},
+    ]:[]),
   ]){
     const altered=structuredClone(data);
     change(altered);

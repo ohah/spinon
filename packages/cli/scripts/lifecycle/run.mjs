@@ -121,6 +121,7 @@ try {
       assert.notEqual(label(last,'세션 '),label(steps.at(-2).screens.at(-1),'세션 '));
     }
     item.memory=host.memory(pid);
+    if(!ios&&process.env.SPINON_E07_THREADS==='1')item.threadList=host.threadList(pid);
     for(const v of Object.values(item.memory))assert.ok(Number.isInteger(v)&&v>0);
     item.ms=Math.round(performance.now()-start);
     save();

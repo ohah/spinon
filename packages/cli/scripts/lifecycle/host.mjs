@@ -98,6 +98,20 @@ export function emulator(root,id,app) {
       press(await read());
       return read('recovered');
     },
+    threadList(pid){
+      assert.equal(sh('pidof',app),pid);
+      const lines=sh('ps','-T','-p',pid,'-o','PID,TID,COMM').split('\n');
+      assert.match(lines.shift(),/^\s*PID\s+TID\s+COMM\s*$/);
+      const list=lines.map(line=>{
+        const [,owner,tid,name]=line.trim().match(/^(\d+)\s+(\d+)\s+(.+)$/)??[];
+        assert.equal(owner,pid);
+        return {tid,name};
+      });
+      assert.equal(sh('pidof',app),pid);
+      assert.ok(list.some(t=>t.tid===pid));
+      assert.equal(new Set(list.map(t=>t.tid)).size,list.length);
+      return list;
+    },
     memory(pid){
       assert.equal(sh('pidof',app),pid);
       const memory=sh('dumpsys','meminfo',pid);
