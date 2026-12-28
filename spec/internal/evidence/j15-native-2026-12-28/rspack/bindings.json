@@ -1,0 +1,36 @@
+{
+  "old": {
+    "name": "notes",
+    "api": "0.1.0",
+    "methods": [
+      "format",
+      "fail",
+      "limit",
+      "invalid",
+      "wait",
+      "pause"
+    ],
+    "id": "ce985a4bb326b54f35240e76834d46be4bd4883826e7e0c756bb60ba99c2af05",
+    "files": [
+      "native.mjs",
+      "native.d.mts"
+    ]
+  },
+  "current": {
+    "name": "notes",
+    "api": "0.1.0",
+    "methods": [
+      "format",
+      "fail",
+      "limit",
+      "invalid",
+      "wait",
+      "pause"
+    ],
+    "id": "2521d084fda84c13fa0ecb4f346e5e94b8c0744f3f99c668a3bbbff4debd5b7a",
+    "files": [
+      "native.mjs",
+      "native.d.mts"
+    ]
+  }
+}

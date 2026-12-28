@@ -1,3 +1,4 @@
+import { stageNativeModule } from './native-module.mjs';
 import { parseDocumentTree } from './tree.mjs';
 import { join, resolve } from 'node:path';
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, copyFileSync, cpSync, existsSync, lstatSync } from 'node:fs';
@@ -7,7 +8,8 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8, networkOrigin,validStorageId,validLinkScheme,externalLinks } from './common.mjs';
 
-export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external, ota, platformEvents=false) {
+export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external, ota, platformEvents=false, nativeModule) {
+  demand(!nativeModule || (shell!==undefined && !ota),'PROJECT','네이티브 모듈을 사용할 수 없는 앱입니다.');
   const network = networkOrigin(origin);
   demand(!network || shell !== undefined, 'PROJECT','전송 호스트에는 문서가 필요합니다.');
   const document = shell !== undefined;
@@ -47,6 +49,7 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
     if (ota) demand(!dev && graphTarget && !network && !storageId && !linkScheme && !allowed &&
       !ota.includes(')' + token + '"') && !ota.includes('\0') && Buffer.byteLength(ota)<=32768,
       'BUILD','서명 앱 설정을 확인하세요.');
+    env.SPINON_CLI_EXTENSION = nativeModule ? stageNativeModule(work,platform,nativeModule) : '';
     env.SPINON_CLI_RENDERER = join(work,'renderer.inc');
     const literal = (name,value) => 'static constexpr char '+name+'[] = R"'+token+'('+value+')'+token+'";\n';
     if (document) demand(!shell.includes(')' + token + '"') && !shell.includes('\0'),'BUILD','앱 문서 문자열을 확인하세요.');

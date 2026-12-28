@@ -37,6 +37,12 @@ else
 fi
 common=(-D"$define"=1 -I"$out/scripts" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
   -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
+if [[ -n "${SPINON_CLI_EXTENSION:-}" ]]; then
+  [[ "$mode" = document && "$platform" != both && "${SPINON_CLI_OTA:-0}" != 1 ]]
+  cp "$SPINON_CLI_EXTENSION" "$out/scripts/extension.cpp"
+  cp "$(dirname "$SPINON_CLI_EXTENSION")/extension_registry.h" "$out/scripts/"
+  common+=(-DSPINON_NATIVE_MODULE=1 -I"$root/packages/platform/include" "$out/scripts/extension.cpp")
+fi
 scheme="${SPINON_CLI_SCHEME:-}"
 if [[ -n "$scheme" ]]; then
   [[ "$mode" = document && "$platform" != both && "$scheme" =~ ^spinon-[a-z][a-z0-9-]{0,39}$ ]]

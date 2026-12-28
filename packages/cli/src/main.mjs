@@ -7,6 +7,7 @@ import { query } from './session.mjs';
 
 const args = process.argv.slice(2);
 const commands = {
+  bindings:['project','out'],
   create:['renderer','framework'], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler','renderer','chunks'],
   graph:['project','platform','out','app-id','runtime-id','bundler','embed','ota-preview'],
   'preview-host':['platform','out'], 'preview-serve':['platform','project','bundler'],
@@ -22,7 +23,7 @@ const commands = {
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] | preview-host --platform android|ios --out <새 경로> | preview-serve --project <경로> --platform android|ios | preview --host <폴더> --platform android|ios --url <개발 URL> --device <ID> | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed [--ota-preview <대상설정>]] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick | --chunks] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | bindings --project <경로> --out <새 경로> | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] | preview-host --platform android|ios --out <새 경로> | preview-serve --project <경로> --platform android|ios | preview --host <폴더> --platform android|ios --url <개발 URL> --device <ID> | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed [--ota-preview <대상설정>]] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick | --chunks] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -120,7 +121,13 @@ export default function App() {
   }
   if (command === 'build' || analyze || graph) demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
-  const {directory:dir,renderer,framework,origin,storageId,linkScheme,external,platformEvents} = projectInfo(o.project);
+  const {directory:dir,renderer,framework,origin,storageId,linkScheme,external,platformEvents,nativeModule} = projectInfo(o.project);
+  if (command==='bindings') {
+    demand(o.out,'USAGE','바인딩을 생성할 새 폴더를 지정하세요.');
+    const {generateBindings}=await import('./native-module.mjs');
+    return emit(generateBindings(resolve(o.out),nativeModule));
+  }
+  if (nativeModule) o.nativeModule=nativeModule;
   if (origin) o.networkOrigin = origin;
   if (linkScheme) o.linkScheme = linkScheme;
   if (external) o.external = external;
@@ -139,7 +146,7 @@ export default function App() {
     'React 문서 앱의 graph에는 --embed가 필요하며 카운터에는 사용할 수 없습니다.');
   let ota;
   if (o['ota-preview']) {
-    demand(o.embed && !origin && !storageId && !linkScheme && !external && !platformEvents,'USAGE',
+    demand(o.embed && !origin && !storageId && !linkScheme && !external && !platformEvents && !nativeModule,'USAGE',
       '--ota-preview는 추가 호스트 권한이 없는 내장 문서 앱에서 사용하세요.');
     const {readPolicy} = await import('./ota-preview.mjs');
     ota = readPolicy(o['ota-preview'],platform,o['app-id'],o['runtime-id']);
@@ -159,7 +166,7 @@ export default function App() {
   }
   if (graph) {
     const {buildGraph} = await import('./graph.mjs');
-    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id'],o.embed ? {origin,storageId,linkScheme,external,ota,platformEvents} : undefined));
+    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id'],o.embed ? {origin,storageId,linkScheme,external,ota,platformEvents,nativeModule} : undefined));
   }
   const {compile,writeBundle} = await import('./bundle.mjs');
   const start = performance.now();
@@ -185,7 +192,7 @@ export default function App() {
   let native;
   if (platform !== 'web') {
     const {nativeBuild} = await import('./native.mjs');
-    native = nativeBuild(platform,bundle.code,out,false,bundle.shell,false,origin,undefined,storageId,linkScheme,external,undefined,platformEvents);
+    native = nativeBuild(platform,bundle.code,out,false,bundle.shell,false,origin,undefined,storageId,linkScheme,external,undefined,platformEvents,nativeModule);
   }
   const {files,buildMs,bundler,execution,diagnostics:issues} = bundle.report;
   emit({platform,files,buildMs,native,bundler,execution,diagnostics:issues,...(framework ? {framework} : {})});

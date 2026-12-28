@@ -8,6 +8,10 @@
 
 [analyze 명령](analysis.md)은 앱을 설치하지 않고 개발용 JS·소스맵의 파일별 크기와 시간, [문서 앱에 포함된 CSS와 PNG](analysis.md#문서-앱에-포함된-자원)의 크기를 기록한다.
 
+## 확장 모듈 바인딩
+
+[신뢰하는 C++ 모듈](native-module.md)을 설정한 문서 앱에 `bindings --project <경로> --out <새 폴더>`를 실행한다. 플랫폼을 선택하기 전에 한 번 실행해 native.mjs와 native.d.mts를 생성한다. JSON 결과에 모듈 이름, API 버전, 메서드 목록, 식별자와 두 파일 이름이 들어간다. 설정이나 소스가 바뀌면 바인딩과 앱을 다시 빌드한다. 기본 사전 빌드 미리보기와 서명 OTA 미리보기는 확장 모듈을 받지 않는다.
+
 ## 문서 앱의 일반 설정
 
 `spinon.json`의 `renderer`가 `document`이면 `"storageId": "notes_1"`로 [비동기 앱 설정](settings.md)을 활성화할 수 있다. 네트워크 설정과 독립적이다. 같은 문서 앱에서 "platformEvents": true 설정으로 [앱의 활성 상태와 화면 가장자리](platform.md)를 읽는다.

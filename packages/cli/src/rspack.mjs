@@ -60,6 +60,7 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
       __VUE_PROD_DEVTOOLS__:false,__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:false}));
   }
   if (renderer === 'document') alias['@spinon/react/virtual-list$'] = virtualList;
+  alias['@spinon/platform/native$'] = require.resolve('@spinon/platform/native');
   alias['@spinon/platform$'] = require.resolve('@spinon/platform');
   alias['@spinon/router$'] = require.resolve('@spinon/router');
   for (const pkg of ['react','react-dom','react-reconciler','scheduler']) alias[pkg] = dirname(require.resolve(pkg));

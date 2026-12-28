@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "renderer": "document",
+  "entry": "App.jsx",
+  "nativeModule": {
+    "api": "0.1.0",
+    "name": "notes",
+    "permissions": [],
+    "methods": ["format", "fail", "limit", "invalid", "wait", "pause"],
+    "android": "notes.cpp",
+    "ios": "notes.cpp"
+  }
+}

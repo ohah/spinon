@@ -1,0 +1,64 @@
+[
+  {
+    "enabled": true,
+    "frame": {
+      "height": 316,
+      "width": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "label": "모듈 호출웹 거절 4표시거절 검사",
+    "parent": "main",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 42,
+      "width": 1224,
+      "x": 28,
+      "y": 28
+    },
+    "label": "모듈 호출",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 42,
+      "width": 1224,
+      "x": 28,
+      "y": 90
+    },
+    "label": "웹 거절 4",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 152
+    },
+    "label": "표시",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 220
+    },
+    "label": "거절 검사",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  }
+]

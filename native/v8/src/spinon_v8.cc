@@ -1,4 +1,7 @@
 #include "spinon_v8.h"
+#ifdef SPINON_NATIVE_MODULE
+#include "spinon_module_worker.h"
+#endif
 
 #include <libplatform/libplatform.h>
 #include <v8.h>
@@ -78,6 +81,9 @@ struct SpinonModuleRecord {
 };
 
 struct SpinonV8Runtime {
+#ifdef SPINON_NATIVE_MODULE
+  spinon_module::Worker extension;
+#endif
   std::vector<SpinonModuleRecord> modules;
   SpinonDecoderHost decoder_host{};
   SpinonUrlCallback url = nullptr;
@@ -901,6 +907,10 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 #include "spinon_fetch.inc"
 #include "spinon_modules.inc"
 
+#ifdef SPINON_NATIVE_MODULE
+#include "spinon_module_binding.inc"
+#endif
+
 extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
     SpinonNodeCallback node_callback, SpinonTextCallback text_callback,
     SpinonDocumentCommitCallback document_commit_callback,
@@ -964,6 +974,10 @@ extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
 #endif
     spinon->Set(runtime->isolate, "__internal", internal);
     global->Set(runtime->isolate, "spinon", spinon);
+#ifdef SPINON_NATIVE_MODULE
+    global->Set(runtime->isolate, "spinonNative",
+                v8::FunctionTemplate::New(runtime->isolate, NativeExtension));
+#endif
     runtime->context.Reset(
         runtime->isolate, v8::Context::New(runtime->isolate, nullptr, global));
     v8::Local<v8::Context> context = runtime->context.Get(runtime->isolate);

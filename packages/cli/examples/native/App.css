@@ -1,0 +1,8 @@
+body { margin: 0; background: #f3f6fb; color: #162b49; }
+.page { padding: 28px; }
+p { margin: 0 0 20px; font-size: 26px; line-height: 42px; }
+button { display: block; margin-bottom: 16px; width: 264px; height: 52px;
+  box-sizing: border-box; border: none; border-radius: 12px;
+  font-size: 18px; color: white; background: #244fca; }
+.path { font-size: 16px; line-height: 28px; }
+a { display: block; width: 264px; height: 48px; line-height: 48px; color: #244fca; font-size: 18px; }
