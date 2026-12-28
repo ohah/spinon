@@ -64,6 +64,8 @@ SPINON_IOS_SIMULATOR_UDID=ACA7BF91-E2D5-4CF7-909A-08D1AD95FF3D \
 
 Android 16 ARM64 에뮬레이터와 iPhone 17 Pro / iOS 26.2 Simulator에서 혼합 우선순위/FIFO와 유한 높은 등급 유입을 각각 5회 확인하려면 `mise exec -- bun run verify:r06-priority:fairness:simulators`를 실행합니다. 이 명령은 Android `emulator-*`와 부팅된 iOS Simulator만 사용하며, 고정 V8 revision과 양쪽 `v8_jitless=false` 설정을 빌드 전에 검사합니다. Android 전용 반복 진단은 `SPINON_ANDROID_EMULATOR_SERIAL=emulator-5554 mise exec -- bun run verify:r06-priority:fairness:android`입니다. [교차 플랫폼 실행 근거](spec/internal/evidence/r06-priority-fairness-simulators-2026-10-08.md)는 유한 입력만 검증하며 성능 우위나 무한 유입 기아를 판정하지 않습니다.
 
+로컬에서 [현재 초안 문서](spec/versions.md)를 보관하려면 저장소 루트에서 `bun run docs:version --out ./spinon-docs-draft`를 실행합니다. 새 폴더만 사용할 수 있고 실패한 출력도 자동으로 덮어쓰지 않습니다. 결과 폴더를 정적 HTTP 서버의 루트로 열고 `/spinon/`에서 문서 버전을 선택합니다. `/spinon/versions.json`에는 버전과 상태 원본의 SHA-256이 있습니다. 버전별 로드맵은 함께 저장한 상태 대장을 읽습니다. 이 명령은 빌드와 검사만 수행합니다.
+
 문서 사이트는 첫 공식 릴리스 전까지 자동 배포하지 않습니다. GitHub Pages 워크플로는 수동 실행만 허용하며, 별도 요청 없이 실행하지 않습니다. `packages/docs/rspress.config.ts`의 기본 경로는 `/spinon/`입니다.
 
 화면 이동과 딥링크의 공통 의미: [라우팅 명세](spec/0006-routing.md)

@@ -14,6 +14,7 @@
   ],
   "scripts": {
     "spinon": "node packages/cli/src/main.mjs",
+    "docs:version": "node packages/docs/version-site.mjs",
     "docs:dev": "bun run --filter @spinon/docs docs:dev",
     "docs:build": "bun run --filter @spinon/docs docs:build",
     "docs:preview": "bun run --filter @spinon/docs docs:preview",

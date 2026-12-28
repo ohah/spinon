@@ -1,5 +1,6 @@
 [
   "index",
+  { "type": "file", "name": "versions", "label": "문서 버전과 이전 안내" },
   { "type": "file", "name": "STATUS", "label": "구현 상태 · 체크리스트" },
   { "type": "dir", "name": "api", "label": "지원 완료 API" },
   { "type": "file", "name": "README", "label": "명세 인덱스" },

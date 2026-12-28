@@ -150,7 +150,7 @@ R05 Android 수집 supervisor와 direct-touch join 분석기를 추가했다. �
 - [ ] **D05 OTA 정책·보안 재검토** — 초기 정책 검토 이후 바뀐 기능과 원격 코드·권한 변경 범위를 출시 시점에 다시 확인한다. 관련 계약: [0004-runtime-build.md](0004-runtime-build.md) · API: 해당 없음 · 산출물: 미완료 · 근거: 없음
 - [ ] **D06 CI·실기기 회귀** — Android/iOS 빌드, 화면 일치, 입력, 누수, 업데이트/롤백을 반복 검증한다. 관련 계약: [0001-conformance.md](0001-conformance.md) · API: 해당 없음 · 산출물: 미완료 · 근거: 없음
 - [ ] **D07 최종 네 구현 비교** — React Native·ReactLynx·네이티브 기준 앱과 모든 지원 시나리오를 다시 측정한다. 관련 계약: [0001-conformance.md](0001-conformance.md) · API: 해당 없음 · 산출물: 미완료 · 근거: 없음
-- [ ] **D08 버전별 명세 사이트** — 저장소 Markdown 명세에서 검색 가능한 HTML 문서를 생성해 API·지원표·예제·마이그레이션·라이선스를 버전별로 공개한다. 관련 계약: [README.md](README.md) · API: 해당 없음 · 산출물: 미완료 · 근거: 없음
+- [ ] **D08 버전별 명세 사이트** — 저장소 Markdown 명세에서 검색 가능한 HTML 문서를 생성해 API·지원표·예제·마이그레이션·라이선스를 버전별로 공개한다. 관련 계약: [버전별 지원표와 이전 안내](versions.md) · [로컬 빌드 판정](../plan/d08-version-site.md) · [버전 선택·검색과 로드맵의 대조](internal/evidence/d08-version-2026-12-29/README.md). 출시 전 초안만 생성하며 공식 버전 게시와 전체 라이선스 고지는 남아 있다.
 
 ## JavaScript API 구현 체크리스트
 

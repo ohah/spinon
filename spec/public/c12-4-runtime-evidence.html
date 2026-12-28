@@ -2,6 +2,7 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8">
+    <link rel="icon" type="image/svg+xml" href="/spinon/icon.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
     <title>C12.4 런타임 실행 근거 · 스피논</title>
@@ -70,11 +71,11 @@
           <figcaption><strong>Android AVD · 26-scene matrix 재실행</strong>2026-10-11 17:15 KST. Android 17/API 37, 실기기 없이 실행했습니다. 화면은 기본 10-node scene과 26/26 matrix 상태를 보여줍니다. 각 matrix scene의 surface pixel 비교는 아닙니다. <a href="/spinon/c12-4-android-api37-matrix-2026-10-11.json">Chrome geometry 비교</a> · <a href="/spinon/c12-4-android-api37-matrix-deep-graph-rerun-2026-10-11.log">장면별 로그</a></figcaption>
         </figure>
         <figure class="panel">
-          <a href="https://github.com/ohah/spinon/blob/main/spec/internal/evidence/c12-4-android-surface-pixels-2026-10-11/run-c124-20261011T100934321Z-68d7a5c4/flex-row-reverse-paint.png"><img src="/spinon/spec/internal/evidence/c12-4-android-surface-pixels-2026-10-11/run-c124-20261011T100934321Z-68d7a5c4/flex-row-reverse-paint.png" alt="Android API 37 AVD SurfaceView PixelCopy로 캡처한 row-reverse 장면"></a>
+          <a href="https://github.com/ohah/spinon/blob/main/spec/internal/evidence/c12-4-android-surface-pixels-2026-10-11/run-c124-20261011T100934321Z-68d7a5c4/flex-row-reverse-paint.png"><img src="/spinon/c12-4-android-row-reverse.png" alt="Android API 37 AVD SurfaceView PixelCopy로 캡처한 row-reverse 장면"></a>
           <figcaption><strong>Android AVD · row-reverse SurfaceView PixelCopy</strong>Android 17/API 37, density 2.625, 840×630 pixel surface. 겹친 source-first box의 파란 pixel `[40,102,246,255]`가 pinned Chrome 표본과 일치합니다. <a href="https://github.com/ohah/spinon/blob/main/spec/internal/evidence/c12-4-android-surface-pixels-2026-10-11/run-c124-20261011T100934321Z-68d7a5c4/comparison.json">21 scene·22 sample 비교 JSON</a></figcaption>
         </figure>
         <figure class="panel">
-          <a href="https://github.com/ohah/spinon/blob/main/spec/internal/evidence/c12-4-ios-metal-surface-pixels-2026-10-11/run-c124-ios-20261011T105945959Z-ce5b401c/flex-row-reverse-paint-order-0-0.png"><img src="/spinon/spec/internal/evidence/c12-4-ios-metal-surface-pixels-2026-10-11/run-c124-ios-20261011T105945959Z-ce5b401c/flex-row-reverse-paint-order-0-0.png" alt="iOS Simulator의 Metal surface에서 읽은 row-reverse 표본 장면"></a>
+          <a href="https://github.com/ohah/spinon/blob/main/spec/internal/evidence/c12-4-ios-metal-surface-pixels-2026-10-11/run-c124-ios-20261011T105945959Z-ce5b401c/flex-row-reverse-paint-order-0-0.png"><img src="/spinon/c12-4-ios-row-reverse.png" alt="iOS Simulator의 Metal surface에서 읽은 row-reverse 표본 장면"></a>
           <figcaption><strong>iOS Simulator · 실제 Metal surface 표본</strong>iPhone 17 Pro / iOS 26.2 Simulator. Metal drawable의 pixel을 직접 읽어 pinned Chrome 기대값과 맞췄습니다. <a href="https://github.com/ohah/spinon/blob/main/spec/internal/evidence/c12-4-ios-metal-surface-pixels-2026-10-11/run-c124-ios-20261011T105945959Z-ce5b401c/comparison.json">8-case 비교 JSON</a> · <a href="https://github.com/ohah/spinon/blob/main/plan/c12-4-ios-metal-surface-pixels.md">계획·한계</a></figcaption>
         </figure>
       </div>

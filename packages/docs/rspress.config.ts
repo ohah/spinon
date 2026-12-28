@@ -1,4 +1,5 @@
 import * as path from 'node:path';
+import { staticSearchLinks } from './search-hooks.mjs';
 import { defineConfig } from '@rspress/core';
 import { archiveAnchors, repositoryLinks } from './repository-links.mjs';
 
@@ -11,6 +12,7 @@ export default defineConfig({
     ? path.resolve(repositoryRoot, configuredOutDir)
     : path.join(import.meta.dirname, 'build/site'),
   base: process.env.SPINON_DOC_BASE ?? '/spinon/',
+  plugins: [staticSearchLinks()],
   themeDir: path.join(import.meta.dirname, 'theme'),
   // 근거 폴더의 빌드 설정과 검증 스크립트를 클라이언트 페이지로 실행하지 않는다.
   route: { extensions: ['.md', '.mdx'] },
