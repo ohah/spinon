@@ -101,18 +101,48 @@ function router(initial,resolve,driver) {
   });
 }
 
-export function createMemoryRouter({routes,initial='/'}) {
+// 앱 세션 하나에 수신 라우터 하나만 둔다. OS 등록 자체가 링크 소유권을 증명하지 않는다.
+const receiver = Symbol.for('spinon.router.receive');
+function connectLinks(history,resolve,links) {
+  ensure(links && typeof links.notFound==='string','ROUTES','미등록 링크를 표시할 경로가 필요합니다.');
+  const fallback=resolve(links.notFound,key()).href;
+  ensure(!Object.hasOwn(globalThis,receiver),'OWNER','이미 링크를 받는 라우터가 있습니다.');
+  function receive(path,launch) {
+    let to=fallback;
+    try {
+      ensure(typeof path==='string' && path.length<=2048 && /^[\x21-\x7e]+$/.test(path) &&
+        !/%(?:0[0-9a-f]|1[0-9a-f]|7f)/i.test(path),'INVALID_URL','허용하지 않는 링크입니다.');
+      const raw=path.split(/[?#]/,1)[0];
+      ensure(!/%(?:2f|5c|25)/i.test(raw) &&
+        !raw.replace(/%2e/ig,'.').split('/').some(part=>part==='.' || part==='..'),
+        'INVALID_URL','링크 경로를 확인하세요.');
+      to=resolve(path,key()).href;
+    } catch (error) {
+      if (!(error instanceof RouterError)) throw error;
+    }
+    if (history.current().href!==to) (launch===true ? history.replace : history.push)(to);
+  }
+  Object.defineProperty(globalThis,receiver,{value:receive,configurable:true});
+  return ()=>{
+    if (globalThis[receiver]===receive) delete globalThis[receiver];
+  };
+}
+
+export function createMemoryRouter({routes,initial='/',links}) {
   const resolve = locations(routes);
   const stack = [resolve(initial,key())];
-  return router(stack[0],resolve,{
+  let disconnect;
+  const history = router(stack[0],resolve,{
     write(next,replace) {
       if (replace) stack[stack.length-1] = next;
       else stack.push(next);
     },
     canBack:()=>stack.length>1,
     back() { stack.pop(); return stack[stack.length-1]; },
-    dispose() { stack.length=0; },
+    dispose() { disconnect?.(); stack.length=0; },
   });
+  if (links!==undefined) disconnect=connectLinks(history,resolve,links);
+  return history;
 }
 
 const marker = '__spinon_visit_v1';

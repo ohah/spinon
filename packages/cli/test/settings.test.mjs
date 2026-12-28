@@ -54,3 +54,15 @@ for (const bundler of ['vite','rspack']) {
     assert.equal(graph.files.find(f=>f.name==='index.html').sha256,digest(page));
   });
 }
+
+test('수신 스킴은 문서 앱이 명시한 경우에만 빌드에 제공한다',t=>{
+  const {config}=sample(t);
+  const renderer='document', linkScheme='spinon-preview1';
+  assert.equal(config({renderer}).linkScheme,undefined);
+  assert.equal(config({renderer,linkScheme}).linkScheme,linkScheme);
+  assert.throws(()=>config({linkScheme}),{code:'PROJECT'});
+  for(const value of ['','spinon-','spinon-2','spinon-A','spinon-'+'a'.repeat(41),'file','https','spinon-a.b',
+    'spinon-a&b','spinon-a"','spinon-a\n','spinon-a://app/',true,{},null]){
+    assert.throws(()=>config({renderer,linkScheme:value}),{code:'PROJECT'});
+  }
+});

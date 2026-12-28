@@ -56,6 +56,23 @@ Java_dev_spinon_counter_SpinonActivity_create(JNIEnv *env, jobject owner, jstrin
   return reinterpret_cast<jlong>(host);
 }
 
+extern "C" JNIEXPORT jint JNICALL
+Java_dev_spinon_counter_SpinonActivity_incoming(JNIEnv *env, jclass, jlong ptr, jstring url, jboolean launch) {
+#ifdef SPINON_LINKS
+  auto *a = app(ptr);
+  if (!a || !a->host || !url || env->GetStringUTFLength(url) > 2048) return 0;
+  const char *text = env->GetStringUTFChars(url, nullptr);
+  if (!text) return 0;
+  auto path = AppHost::internalPath(text);
+  env->ReleaseStringUTFChars(url, text);
+  if (path.empty()) return 0;
+  a->pendingRoute = std::move(path);
+  a->initialRoute = launch;
+  if (a->mounted && a->window) return a->applyRoute() && a->draw() ? 1 : -1;
+#endif
+  return 0;
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_dev_spinon_counter_SpinonActivity_attach(JNIEnv *env, jclass, jlong ptr, jobject surface,
                                              jint width, jint height, jfloat scale, jboolean dark) {

@@ -37,6 +37,11 @@ else
 fi
 common=(-D"$define"=1 -I"$out/scripts" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
   -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
+scheme="${SPINON_CLI_SCHEME:-}"
+if [[ -n "$scheme" ]]; then
+  [[ "$mode" = document && "$platform" != both && "$scheme" =~ ^spinon-[a-z][a-z0-9-]{0,39}$ ]]
+  common+=(-DSPINON_LINKS=1)
+fi
 if [[ "${SPINON_CLI_EMBED:-0}" = 1 && "$mode" = document && "$platform" != both ]]; then
   common+=(-DSPINON_EMBEDDED_GRAPH=1)
 fi
@@ -52,6 +57,9 @@ fi
 if [[ "$platform" != android ]]; then
   cp Info.plist "$app"
   if [[ "$mode" = document ]]; then
+    if [[ -n "$scheme" ]]; then
+      plutil -insert CFBundleURLTypes -json "[{\"CFBundleURLName\":\"$SPINON_CLI_ID\",\"CFBundleURLSchemes\":[\"$scheme\"]}]" "$app/Info.plist"
+    fi
     plutil -replace CFBundleName -string 스피논 "$app/Info.plist"
     plutil -replace CFBundleExecutable -string "$name" "$app/Info.plist"
   fi
@@ -96,13 +104,17 @@ if [[ "$platform" = android ]]; then
     # 표면 크기는 SpinonActivity가 갱신하고 V8과 검색·편집 상태는 유지한다.
     config=' android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"'
   fi
+  filter=""
+  if [[ -n "$scheme" ]]; then
+    filter='<intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="'$scheme'" android:host="app"/></intent-filter>'
+  fi
   internet=""
   if [[ "${SPINON_CLI_NETWORK:-0}" = 1 && "$mode" = document ]]; then
     internet='<uses-permission android:name="android.permission.INTERNET"/>'
   fi
   sed -e "s|<application |$internet<application |" -e "s/package=\"dev.spinon.counter\"/package=\"$SPINON_CLI_ID\"/" \
     -e "s/name=\"\\.CounterActivity\"/name=\"dev.spinon.counter.${name}Activity\"$config/" \
-    -e "s/스피논 카운터 시험/$label/" AndroidManifest.xml > "$manifest"
+    -e "s|</activity>|$filter</activity>|" -e "s/스피논 카운터 시험/$label/" AndroidManifest.xml > "$manifest"
 else
   mkdir "$out/inspector"
   javac --release 17 -classpath "$jar" -d "$out/inspector" inspector/Inspector.java

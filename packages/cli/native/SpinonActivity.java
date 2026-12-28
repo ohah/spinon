@@ -1,6 +1,7 @@
 package dev.spinon.counter;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
@@ -41,6 +42,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class SpinonActivity extends Activity implements SurfaceHolder.Callback {
     static { System.loadLibrary("counter"); }
     private native long create(String directory);
+    private static native int incoming(long ptr, String url, boolean launch);
     private static native void pauseTimers(long ptr, boolean paused);
     private static native int refreshDocument(long ptr);
     private static native void frameEpoch(long ptr, long epoch);
@@ -81,6 +83,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         thread.start();
         render = new Handler(thread.getLooper());
         render.post(() -> host = create(getFilesDir().getAbsolutePath()));
+        incomingIntent(getIntent(), true);
         frame = new FrameLayout(this);
         frame.setFocusableInTouchMode(true);
         frame.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -143,6 +146,22 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         });
         frame.addView(surface);
         setContentView(frame);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        incomingIntent(intent, false);
+    }
+
+    private void incomingIntent(Intent intent, boolean launch) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        String url = intent.getDataString();
+        if (url == null || url.length() > 2048) return;
+        long token = epoch;
+        render.post(() -> {
+            int result = incoming(host, url, launch);
+            if (result != 0) complete(token, result > 0, false);
+        });
     }
 
     private void stopCoast() {

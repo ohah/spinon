@@ -152,3 +152,40 @@ test('메모리 기록은 구독 중에도 새 위치에서 돌아갈 수 있는
   assert.deepEqual(states,[false,true,true,true,true,false]);
   assert.equal(r.back(),false);
 });
+
+test('수신 링크는 시작 시 교체하고 실행 중에는 같은 주소를 중복해 쌓지 않는다',()=>{
+  const name=Symbol.for('spinon.router.receive');
+  const links={notFound:'/missing'};
+  const opts={routes:[...routes,'/missing'],links};
+  assert.throws(()=>createMemoryRouter({routes,links}),problem('UNREGISTERED'));
+  const r=createMemoryRouter(opts);
+  try {
+    const open=globalThis[name];
+    assert.throws(()=>createMemoryRouter(opts),problem('OWNER'));
+    open('/feed/42?tab=comments',true);
+    const first=r.current();
+    assert.equal(first.href,'/feed/42?tab=comments');
+    assert.equal(r.canBack(),false);
+    open('/feed?q=1&q=2#list',false);
+    const again=r.current();
+    open(again.href,false);
+    assert.equal(r.current(),again);
+    r.back();
+    assert.equal(r.current(),first);
+    assert.equal(r.canBack(),false);
+    for (const invalid of ['//evil','/feed/../feed','/feed/%2E%2e/feed','/feed%2F42','/feed%5c42',
+      '/feed%252F42','/feed\\42','/feed?x=%00','/feed?x=\n','/feed?x=%','/unknown','http://app/feed',
+      '/feed?'+'a'.repeat(2043),null,undefined]){
+      open(invalid,false);
+      assert.equal(r.current().href,'/missing');
+      r.back();
+      assert.equal(r.current(),first);
+    }
+    open("/feed?value=');throw%20Error();//",false);
+    assert.equal(r.current().pathname,'/feed');
+    r.close();
+    assert.equal(globalThis[name],undefined);
+    assert.throws(()=>open('/feed',true),problem('CLOSED'));
+    createMemoryRouter(opts).close();
+  } finally { r.close(); }
+});

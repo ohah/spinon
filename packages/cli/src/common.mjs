@@ -55,6 +55,7 @@ export function networkOrigin(value) {
   return value;
 }
 
+export const validLinkScheme=value=>typeof value==='string' && /^spinon-[a-z][a-z0-9-]{0,39}$/.test(value);
 export const validStorageId=id=>typeof id==='string' && /^[a-z][a-z0-9_-]{0,63}$/.test(id);
 
 export function projectInfo(path) {
@@ -65,10 +66,12 @@ export function projectInfo(path) {
     if (!stat.isFile() || stat.size > 65536) throw new Error();
     const config = JSON.parse(readFileSync(path,'utf8'));
     const origin = networkOrigin(config?.networkOrigin);
-    const {storageId}=config ?? {};
+    const {storageId,linkScheme}=config ?? {};
+    if (linkScheme!==undefined) demand(config.renderer==='document' && validLinkScheme(linkScheme),
+      'PROJECT','linkScheme은 문서 앱에서 spinon- 다음에 소문자로 시작하는 1~40자의 소문자·숫자·하이픈을 사용하세요.');
     if (storageId!==undefined) demand(config.renderer==='document' && validStorageId(storageId),
       'PROJECT','storageId는 문서 앱에서 영문 소문자로 시작하는 64자 이내의 소문자·숫자·밑줄·하이픈으로 지정하세요.');
-    const capabilities={...(origin ? {origin} : {}),...(storageId ? {storageId} : {})};
+    const capabilities={...(linkScheme ? {linkScheme} : {}),...(origin ? {origin} : {}),...(storageId ? {storageId} : {})};
     if (origin && config.renderer !== 'document') throw new Diagnostic('PROJECT','networkOrigin은 문서 앱에서만 지원합니다.');
     if (config?.framework !== undefined) {
       const {framework,entry} = config;

@@ -18,7 +18,7 @@ export class RouterError extends Error {
   constructor(code: string, message: string);
   readonly code: string;
 }
-export function createMemoryRouter(options: {routes: readonly string[]; initial?: string}): Router;
+export function createMemoryRouter(options: {routes: readonly string[]; initial?: string; links?: {notFound: string}}): Router;
 export interface BrowserHost {
   readonly history: {
     readonly length: number;

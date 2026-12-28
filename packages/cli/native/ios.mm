@@ -23,6 +23,9 @@
 @end
 
 @interface SpinonView : UIView <UIGestureRecognizerDelegate, UITextFieldDelegate>
+#ifdef SPINON_LINKS
+- (BOOL)receiveURL:(NSURL *)url launch:(BOOL)launch;
+#endif
 @end
 
 @implementation SpinonView {
@@ -30,6 +33,10 @@
   std::unique_ptr<AppHost> _app;
   BOOL _attached;
   BOOL _observing;
+#ifdef SPINON_LINKS
+  std::string _pendingRoute;
+  BOOL _initialRoute;
+#endif
   std::shared_ptr<std::atomic<bool>> _pendingDocument;
   BOOL _ready;
   NSUInteger _epoch;
@@ -473,6 +480,31 @@
   });
 }
 
+#ifdef SPINON_LINKS
+- (BOOL)receiveURL:(NSURL *)url launch:(BOOL)launch {
+  NSString *text = url.absoluteString;
+  if (!text.length || text.length > 2048 || !text.UTF8String) return NO;
+  auto path = AppHost::internalPath(text.UTF8String);
+  if (path.empty()) return NO;
+  [self stopCoast];
+  NSUInteger epoch = _epoch;
+  dispatch_async(_render, ^{
+    if (!self->_app) {
+      self->_pendingRoute = path;
+      self->_initialRoute = launch;
+      return;
+    }
+    auto *a = self->_app.get();
+    a->pendingRoute = path;
+    a->initialRoute = launch;
+    if (a->mounted && self->_attached) {
+      [self finish:epoch success:a->applyRoute() && a->draw() more:NO];
+    }
+  });
+  return YES;
+}
+#endif
+
 - (void)layoutSubviews {
   [super layoutSubviews];
   CGFloat scale = self.window.screen.scale;
@@ -502,6 +534,10 @@
       self->_app = std::make_unique<AppHost>(dir.fileSystemRepresentation, storage.fileSystemRepresentation);
 #else
       self->_app = std::make_unique<AppHost>(dir.fileSystemRepresentation);
+#endif
+#ifdef SPINON_LINKS
+      self->_app->pendingRoute = std::move(self->_pendingRoute);
+      self->_app->initialRoute = self->_initialRoute;
 #endif
       self->_observing = self->_app->watch([weak, pending](uint64_t generation) {
         if (generation) {
@@ -563,9 +599,21 @@
 
 @interface SpinonDelegate : UIResponder <UIApplicationDelegate>
 @property(strong, nonatomic) UIWindow *window;
+#ifdef SPINON_LINKS
+@property(weak, nonatomic) SpinonView *linkTarget;
+@property(nonatomic) BOOL activated;
+#endif
 @end
 
 @implementation SpinonDelegate
+#ifdef SPINON_LINKS
+- (void)applicationDidBecomeActive:(UIApplication *)app { self.activated = YES; }
+
+- (BOOL)application:(UIApplication *)app openURL:(NSURL *)url
+            options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
+  return [self.linkTarget receiveURL:url launch:!self.activated];
+}
+#endif
 - (BOOL)application:(UIApplication *)app didFinishLaunchingWithOptions:(NSDictionary *)options {
   self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
   self.window.rootViewController = [UIViewController new];
@@ -580,6 +628,11 @@
     [view.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor],
     [view.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor]
   ]];
+#ifdef SPINON_LINKS
+  self.linkTarget = view;
+  NSURL *link = options[UIApplicationLaunchOptionsURLKey];
+  if (link) [view receiveURL:link launch:YES];
+#endif
   [self.window makeKeyAndVisible];
   return YES;
 }

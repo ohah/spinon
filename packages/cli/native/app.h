@@ -17,6 +17,34 @@ struct AppHost {
   char report[16384] = {};
   SpinonRuntimeGpuHost *host = nullptr;
   bool mounted = false;
+#ifdef SPINON_LINKS
+  // 표면이 없으면 다음 배치에서 가장 최근에 받은 경로 하나만 전달한다.
+  std::string pendingRoute;
+  bool initialRoute = false;
+
+  static std::string internalPath(const std::string &url) {
+    const std::string prefix = std::string(kLinkScheme) + "://app";
+    if (url.size() <= prefix.size() || url.size() > 2048 ||
+        !url.starts_with(prefix) || url[prefix.size()] != '/') return {};
+    for (unsigned char c : url) if (c < 0x21 || c > 0x7e) return {};
+    return url.substr(prefix.size());
+  }
+
+  bool applyRoute() {
+    if (pendingRoute.empty()) return true;
+    // 바깥 주소에서 온 바이트는 모두 고정 길이 이스케이프로만 넣는다.
+    const char *digits = "0123456789abcdef";
+    std::string call = "globalThis[Symbol.for('spinon.router.receive')]?.('";
+    for (unsigned char c : pendingRoute) {
+      call += "\\x";
+      call += digits[c >> 4];
+      call += digits[c & 15];
+    }
+    call += initialRoute ? "',true)" : "',false)";
+    pendingRoute.clear();
+    return !spinon_runtime_gpu_host_eval(host, call.c_str(), timeout, report, sizeof(report));
+  }
+#endif
   // 0은 문서 갱신, 양수는 해당 세대의 프레임 한 번을 예약한다.
   using Wake = std::function<void(uint64_t)>;
   Wake notify;
@@ -131,6 +159,9 @@ struct AppHost {
 #endif
       mounted = true;
     }
+#ifdef SPINON_LINKS
+    if (!applyRoute()) return false;
+#endif
     return draw();
   }
 
