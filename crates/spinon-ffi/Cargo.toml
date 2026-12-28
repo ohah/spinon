@@ -8,6 +8,7 @@ publish = false
 crate-type = ["staticlib", "rlib"]
 
 [features]
+weighted-app-scheduler = ["spinon-runtime/weighted-app-scheduler"]
 s08-block-fixture-test = ["c12-4-metal-surface-readback-fixture-test"]
 ota-preview = ["embedded-graph"]
 embedded-graph = ["c04-runtime-gpu", "spinon-runtime/cli-document-style", "dep:sha2", "dep:base64", "dep:serde"]

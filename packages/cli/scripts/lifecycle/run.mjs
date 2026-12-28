@@ -28,6 +28,7 @@ const cli=fileURLToPath(new URL('../../src/main.mjs',import.meta.url));
 const flags=['--project',project,'--platform',platform,'--device',id,'--json'];
 const events=[],steps=[],scans=[];
 const data={platform,kind,steps,scans,events};
+if(process.env.SPINON_CLI_WEIGHTED_TASKS==='1')data.scheduler='weighted-8-4-1-fifo';
 const save=()=>writeFileSync(join(root,'run.json'),JSON.stringify(data,null,2)+'\n');
 const child=spawn(process.execPath,[cli,'dev',...flags,'--bundler','vite'],{stdio:['ignore','pipe','inherit']});
 const done=once(child,'exit');

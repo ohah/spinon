@@ -149,6 +149,16 @@ impl RuntimeSession {
         )
     }
 
+    /// 세 등급의 대기 작업을 8, 4, 1회씩 순환 선택하는 프레임 세션입니다.
+    pub fn new_with_weighted_animation_frames() -> Result<(Self, String), String> {
+        Self::start(
+            RuntimeCssProfile::Default,
+            None,
+            None,
+            TaskScheduler::weighted_frames(),
+        )
+    }
+
     /// 양수 세대는 활성화, 0은 보류다. 보류 전 세대는 재사용할 수 없다.
     pub fn set_frame_epoch(&self, epoch: u64) -> i32 {
         let control = lock(&self.control);

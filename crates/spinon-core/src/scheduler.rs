@@ -55,6 +55,13 @@ impl<T> PriorityQueue<T> {
         self.queues[priority.index()].front()
     }
 
+    /// 지정한 등급의 첫 작업만 반환합니다. 비어 있으면 다른 등급을 건드리지 않습니다.
+    pub fn pop(&mut self, priority: TaskPriority) -> Option<T> {
+        let task = self.queues[priority.index()].pop_front()?;
+        self.len -= 1;
+        Some(task)
+    }
+
     pub fn pop_next(&mut self) -> Option<T> {
         for queue in &mut self.queues {
             if let Some(task) = queue.pop_front() {

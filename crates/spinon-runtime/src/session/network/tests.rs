@@ -374,3 +374,41 @@ fn remote_png_must_end_at_last_scanline() {
     assert!(!png_rows(&chunks(&[5; 8], &[]), 4, 2));
     assert!(!png_rows(&chunks(&[0; 9], &[]), 4, 2));
 }
+
+#[test]
+fn weighted_network_replies_wait_for_resume_then_share_the_timer_slot() {
+    let scheduler = TaskScheduler::weighted_frames();
+    let due = Instant::now();
+    scheduler.set_timers_paused(true);
+    lock(&scheduler.state)
+        .network
+        .replies
+        .push_back(super::Reply {
+            ready: due,
+            id: 3,
+            data: super::Part::Failure,
+        });
+    let (reply, _) = std::sync::mpsc::sync_channel(1);
+    let cmd = crate::session::Command::Dispatch {
+        sequence: 1,
+        trace_cookie: 0,
+        caller_thread_id: 0,
+        reply,
+        target: crate::session::DispatchTarget::External(5),
+    };
+    assert!(
+        scheduler
+            .try_enqueue(crate::TaskPriority::Background, cmd, 0, 0)
+            .is_ok()
+    );
+    assert!(matches!(
+        scheduler.receive(Some(due)),
+        Some(ReadyTask::Command(_))
+    ));
+    scheduler.set_timers_paused(false);
+    assert!(matches!(scheduler.receive(Some(due)), Some(ReadyTask::Network(reply)) if reply.id==3));
+    assert!(matches!(
+        scheduler.receive(Some(due)),
+        Some(ReadyTask::Timer)
+    ));
+}

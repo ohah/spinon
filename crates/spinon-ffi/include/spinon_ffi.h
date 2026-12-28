@@ -183,6 +183,10 @@ typedef enum SpinonMemoryPressureLevel {
    신호 접수 시 잠금 경합 -5, 종료 -6입니다. free와 겹치면 안 됩니다. */
 SpinonRuntimeSession *spinon_runtime_session_new_with_animation_frames(
     char *output, size_t output_capacity);
+/* 입력 8회, 일반 4회, 배경 1회 순환. 비어 있는 등급은 건너뜁니다.
+   프레임과 출력 버퍼 및 세션 수명은 위 생성 함수와 같습니다. */
+SpinonRuntimeSession *spinon_runtime_session_new_with_weighted_animation_frames(
+    char *output, size_t output_capacity);
 int32_t spinon_runtime_session_set_frame_epoch(SpinonRuntimeSession *session,
                                                 uint64_t epoch);
 int32_t spinon_runtime_session_try_submit_frame(SpinonRuntimeSession *session,

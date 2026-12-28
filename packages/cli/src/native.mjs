@@ -16,6 +16,8 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
   const network = networkOrigin(origin);
   demand(!network || shell !== undefined, 'PROJECT','전송 호스트에는 문서가 필요합니다.');
   const document = shell !== undefined;
+  // 가중 순환 실험은 개발 문서 앱에만 연결한다.
+  const weighted = document && dev && process.env.SPINON_CLI_WEIGHTED_TASKS === '1';
   const target = resolve(process.env.CARGO_TARGET_DIR || join(root,'target'));
   const id = 'dev.spinon.preview.p' + randomBytes(8).toString('hex');
   const allowed=externalLinks(external);
@@ -66,7 +68,7 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
     writeFileSync(env.SPINON_CLI_RENDERER, destinations + (ota ? literal('kOtaPolicy',ota) : '') + literal('kRenderer',code) + (linkScheme ? literal('kLinkScheme',linkScheme) : '') + (storageId ? literal('kStorageId',storageId) : '') + (graphTarget ? literal('kGraphTarget',graphTarget) : '') + (network ? literal('kNetworkOrigin',network) : '') + (document ? literal('kShell',shell) : '') +
       (document && dev ? 'static constexpr bool kPick = '+(pick === true)+';\n' : ''));
     const commands = [
-      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-preview' : 'c04-runtime-gpu') + (network ? ',network-host' : '') + (storageId ? ',settings-host' : '') + (ota ? ',ota-preview' : graphTarget ? ',embedded-graph' : '') : 's05-counter-app-fixture-test']],
+      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-preview' : 'c04-runtime-gpu') + (weighted ? ',weighted-app-scheduler' : '') + (network ? ',network-host' : '') + (storageId ? ',settings-host' : '') + (ota ? ',ota-preview' : graphTarget ? ',embedded-graph' : '') : 's05-counter-app-fixture-test']],
       ['bash',[join(host,'build.sh'),raw,target,...(document ? ['document'] : [])]],
     ];
     for (const [cmd,args] of commands) {

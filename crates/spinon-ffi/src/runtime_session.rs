@@ -93,6 +93,24 @@ pub unsafe extern "C" fn spinon_runtime_session_new_with_animation_frames(
     }
 }
 
+/// 프레임 세션의 가중 순환 선택기를 사용합니다. 정지 및 해제 계약은 기존과 같습니다.
+///
+/// # Safety
+/// 출력 버퍼는 NULL이거나 output_capacity 바이트만큼 쓸 수 있어야 합니다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_runtime_session_new_with_weighted_animation_frames(
+    output: *mut c_char,
+    output_capacity: usize,
+) -> *mut SpinonRuntimeSession {
+    unsafe {
+        create_session(
+            output,
+            output_capacity,
+            RuntimeSession::new_with_weighted_animation_frames,
+        )
+    }
+}
+
 unsafe fn create_session(
     output: *mut c_char,
     output_capacity: usize,

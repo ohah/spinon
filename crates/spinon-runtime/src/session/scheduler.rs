@@ -10,6 +10,7 @@ pub(super) struct SchedulerState {
     pub(super) queue: PriorityQueue<QueuedCommand>,
     pub(super) stopped: bool,
     timers_paused: bool,
+    cycle: Option<usize>,
     pub(super) frames: Option<FrameSource>,
     #[cfg(feature = "network-host")]
     pub(super) network: super::network::Queue,
@@ -17,24 +18,7 @@ pub(super) struct SchedulerState {
     pub(super) settings: std::collections::VecDeque<super::settings::Reply>,
 }
 
-#[cfg(any(feature = "network-host", feature = "settings-host"))]
-impl SchedulerState {
-    fn can_deliver(&self, ready: Instant, deadline: Option<Instant>) -> bool {
-        !self.stopped
-            && !self.timers_paused
-            && deadline.is_none_or(|due| ready <= due)
-            && self
-                .frames
-                .as_ref()
-                .and_then(|source| source.pending)
-                .is_none_or(|frame| ready <= frame.received)
-            && self.queue.front(TaskPriority::UserBlocking).is_none()
-            && self
-                .queue
-                .front(TaskPriority::UserVisible)
-                .is_none_or(|command| ready <= command.enqueued_at)
-    }
-}
+mod select;
 
 pub(super) enum ReadyTask {
     Command(QueuedCommand),
@@ -75,6 +59,7 @@ impl TaskScheduler {
                 queue: PriorityQueue::new(),
                 stopped: false,
                 timers_paused: false,
+                cycle: None,
                 frames: None,
                 #[cfg(feature = "network-host")]
                 network: Default::default(),
@@ -93,6 +78,28 @@ impl TaskScheduler {
         let scheduler = Self::new();
         lock(&scheduler.state).frames = Some(FrameSource::default());
         scheduler
+    }
+
+    pub(super) fn for_document() -> Self {
+        if cfg!(feature = "weighted-app-scheduler") {
+            Self::weighted_frames()
+        } else {
+            Self::with_frames()
+        }
+    }
+
+    pub(super) fn weighted_frames() -> Self {
+        let scheduler = Self::with_frames();
+        lock(&scheduler.state).cycle = Some(0);
+        scheduler
+    }
+
+    pub(super) fn policy_name(&self) -> &'static str {
+        if lock(&self.state).cycle.is_some() {
+            "weighted-8-4-1-fifo"
+        } else {
+            "strict-priority-fifo"
+        }
     }
 
     pub(super) fn wake(&self) {
@@ -178,23 +185,6 @@ impl TaskScheduler {
         true
     }
 
-    #[cfg(feature = "settings-host")]
-    fn settings_first(&self, state: &SchedulerState, ready: Instant) -> bool {
-        #[cfg(feature = "network-host")]
-        {
-            state
-                .network
-                .replies
-                .front()
-                .is_none_or(|other| ready <= other.ready)
-        }
-        #[cfg(not(feature = "network-host"))]
-        {
-            let _ = (state, ready);
-            true
-        }
-    }
-
     pub(super) fn receive(&self, deadline: Option<Instant>) -> Option<ReadyTask> {
         let mut state = lock(&self.state);
         loop {
@@ -204,49 +194,8 @@ impl TaskScheduler {
             // 재개 통지를 받으면 호출 때 받은 원래 기한과 다시 비교한다.
             let deadline = deadline.filter(|_| !state.timers_paused);
             let now = Instant::now();
-            #[cfg(feature = "settings-host")]
-            if let Some(reply) = state.settings.front()
-                && self.settings_first(&state, reply.ready)
-                && state.can_deliver(reply.ready, deadline)
-                && let Some(reply) = state.settings.pop_front()
-            {
-                return Some(ReadyTask::Settings(reply));
-            }
-            #[cfg(feature = "network-host")]
-            if let Some(reply) = state.network.replies.front()
-                && state.can_deliver(reply.ready, deadline)
-                && let Some(reply) = state.network.take()
-            {
-                return Some(ReadyTask::Network(reply));
-            }
-            // 입력을 우선하고, 그 외에는 먼저 준비된 화면 신호·타이머·일반 작업을 고른다.
-            if !state.stopped
-                && let Some(frame) = state.frames.as_ref().and_then(|source| source.pending)
-                && deadline.is_none_or(|due| frame.received < due)
-                && state.queue.front(TaskPriority::UserBlocking).is_none()
-                && state
-                    .queue
-                    .front(TaskPriority::UserVisible)
-                    .is_none_or(|command| frame.received < command.enqueued_at)
-            {
-                if let Some(source) = &mut state.frames {
-                    source.selected();
-                }
-                return Some(ReadyTask::Frame(frame));
-            }
-            if !state.stopped
-                && let Some(due) = deadline
-                && due <= now
-                && state.queue.front(TaskPriority::UserBlocking).is_none()
-                && state
-                    .queue
-                    .front(TaskPriority::UserVisible)
-                    .is_none_or(|command| command.enqueued_at > due)
-            {
-                return Some(ReadyTask::Timer);
-            }
-            if let Some(command) = state.queue.pop_next() {
-                return Some(ReadyTask::Command(command));
+            if let Some(task) = state.select(deadline, now) {
+                return Some(task);
             }
             if state.stopped {
                 return None;

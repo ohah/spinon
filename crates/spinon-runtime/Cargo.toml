@@ -9,6 +9,7 @@ name = "confirmed_button"
 required-features = ["s05-button-input-fixture-test"]
 
 [features]
+weighted-app-scheduler = []
 network-host = ["dep:flate2", "dep:reqwest", "dep:tokio", "dep:bytes", "dep:http-body"]
 settings-host = []
 cli-document-style = []

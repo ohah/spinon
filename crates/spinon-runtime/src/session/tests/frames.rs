@@ -218,3 +218,34 @@ fn layout_observers_wait_for_submission_and_coalesce_while_inactive() {
     session.notify_layout_submitted();
     assert!(rx.try_recv().is_err());
 }
+
+#[test]
+fn weighted_frames_keep_only_the_last_pulse_and_get_a_visible_slot() {
+    let (session, report) = RuntimeSession::new_with_weighted_animation_frames().unwrap();
+    assert!(report.contains("queue_policy=weighted-8-4-1-fifo"));
+    let session = Arc::new(session);
+    // 일반 등급으로 시작한 차단 작업이 순환 위치를 9로 옮긴다.
+    let running = blocked(&session);
+    assert_eq!(session.set_frame_epoch(1), OK);
+    assert_eq!(session.try_submit_frame(1, 1, 0), OK);
+    assert_eq!(session.try_submit_frame(1, 2, 900_000), OK);
+    let caller = session.clone();
+    let input = thread::spawn(move || caller.dispatch(17, TaskPriority::UserBlocking));
+    super::wait_for_queue_len(&session, 1);
+    assert_eq!(session.cancel(), OK);
+    running.join().unwrap();
+    assert!(input.join().unwrap().report.contains("frame_failures=1"));
+    assert!(!eval(&session, "after").report.contains("frame_failures"));
+    let control = session.control.lock().unwrap();
+    let runtime = unsafe { &*(control.runtime.unwrap() as *const FakeV8Runtime) };
+    let log = runtime.operation_order.lock().unwrap();
+    assert!(
+        log[0]
+            .strip_prefix("frame:")
+            .unwrap()
+            .parse::<u64>()
+            .unwrap()
+            >= 900_000
+    );
+    assert_eq!(log[1], "dispatch:17");
+}

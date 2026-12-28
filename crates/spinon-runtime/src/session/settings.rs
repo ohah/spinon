@@ -23,7 +23,7 @@ impl RuntimeSession {
     ) -> Result<(Self, String), String> {
         let parsed = ParsedRootHtml::parse(source)?;
         let environment = RootHtmlEnvironmentMetadata::from_document(&parsed);
-        let mut scheduler = TaskScheduler::with_frames();
+        let mut scheduler = TaskScheduler::for_document();
         scheduler.settings = Some(Store::new(directory, id).ok_or("설정 경로 또는 앱 ID 오류")?);
         if let Some(allowed) = origin {
             #[cfg(feature = "network-host")]
@@ -163,6 +163,22 @@ mod tests {
     use super::*;
     use crate::session::scheduler::ReadyTask;
     use std::time::Duration;
+
+    #[test]
+    fn weighted_settings_reply_scores_before_a_timer_with_the_same_deadline() {
+        let scheduler = TaskScheduler::weighted_frames();
+        let due = Instant::now();
+        lock(&scheduler.state).settings.push_back(Reply {
+            ready: due,
+            id: 3,
+            data: Vec::new(),
+        });
+        assert!(matches!(scheduler.receive(Some(due)), Some(ReadyTask::Settings(r)) if r.id==3));
+        assert!(matches!(
+            scheduler.receive(Some(due)),
+            Some(ReadyTask::Timer)
+        ));
+    }
 
     #[test]
     fn settings_reply_waits_during_pause_and_stops_with_the_session() {

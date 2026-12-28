@@ -109,7 +109,7 @@ impl RuntimeSession {
         let origin = transport::origin(allowed).ok_or("요청 출처가 올바르지 않습니다")?;
         let parsed = ParsedRootHtml::parse(source)?;
         let environment = RootHtmlEnvironmentMetadata::from_document(&parsed);
-        let mut scheduler = TaskScheduler::with_frames();
+        let mut scheduler = TaskScheduler::for_document();
         scheduler.origin = Some(origin);
         Self::start(
             RuntimeCssProfile::RootHtmlDefaultRender,

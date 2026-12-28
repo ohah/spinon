@@ -1,0 +1,21 @@
+--------- beginning of main
+12-29 02:03:39.570 30617 30617 I Taske05d5: show 1 1 false true false
+12-29 02:03:44.136 30617 30617 I Taske05d5: show 3 2 false true false
+12-29 02:03:46.174 30617 30617 I Taske05d5: down true true 3 2 false
+12-29 02:03:46.177 30617 30617 I Taske05d5: press true 3 3 2 false
+12-29 02:03:46.212 30617 30617 I Taske05d5: down true false 3 3 false
+12-29 02:03:46.213 30617 30617 I Taske05d5: press false 3 3 3 false
+12-29 02:03:46.263 30617 30617 I Taske05d5: down true false 3 3 true
+12-29 02:03:46.264 30617 30617 I Taske05d5: press false 3 3 3 true
+12-29 02:03:46.314 30617 30617 I Taske05d5: down true false 3 3 true
+12-29 02:03:46.315 30617 30617 I Taske05d5: press false 3 3 3 true
+12-29 02:03:46.369 30617 30648 I Taske05d5: dispatch 3 3
+12-29 02:03:46.370 30617 30648 I Taske05d5: api 0
+12-29 02:03:46.393 30617 30617 I Taske05d5: show 4 3 true true false
+12-29 02:03:46.393 30617 30617 I Taske05d5: press true 3 4 3 false
+12-29 02:03:46.393 30617 30648 I Taske05d5: dispatch 3 4
+12-29 02:03:46.394 30617 30648 I Taske05d5: api 0
+12-29 02:03:46.446 30617 30617 I Taske05d5: show 5 4 false true false
+12-29 02:03:46.476 30617 30617 I Taske05d5: show 6 4 false true false
+12-29 02:03:53.474 30617 30617 I Taske05d5: show 7 6 false true false
+12-29 02:03:55.966 30617 30617 I Taske05d5: show 9 7 false true false

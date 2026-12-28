@@ -399,7 +399,7 @@ impl RuntimeSession {
             RuntimeCssProfile::RootHtmlDefaultRender,
             Some(InitialDocument::Renderer(parsed)),
             Some(environment),
-            TaskScheduler::with_frames(),
+            TaskScheduler::for_document(),
         )
     }
 
@@ -661,7 +661,8 @@ impl RuntimeSession {
             }
         };
         let report = format!(
-            "session=ready owner_tid={owner_thread_id} isolate_per_session=1 queue_capacity={QUEUE_CAPACITY} queue_policy=strict-priority-fifo css_worker_per_session=1 css_worker_ready_us={css_worker_ready_us} session_startup_us={}",
+            "session=ready owner_tid={owner_thread_id} isolate_per_session=1 queue_capacity={QUEUE_CAPACITY} queue_policy={} css_worker_per_session=1 css_worker_ready_us={css_worker_ready_us} session_startup_us={}",
+            scheduler.policy_name(),
             ua_cascade::elapsed_microseconds(startup_started)
         );
         Ok((
