@@ -12,12 +12,14 @@ import { Diagnostic, demand, host, documentHost, virtualList } from './common.mj
 const require = createRequire(import.meta.url);
 const router = require.resolve('@spinon/router');
 const platformModule = require.resolve('@spinon/platform');
+const touch = require.resolve('@spinon/platform/touch');
 const extension = require.resolve('@spinon/platform/native');
 const rendererCore = createRequire(documentHost).resolve('@spinon/renderer');
 const adapters = new Map([
   [virtualList,'spinon/virtual-list.mjs'],
   [documentHost,'spinon/document.mjs'],
   [extension,'spinon/native.mjs'],
+  [touch,'spinon/touch.mjs'],
   [platformModule,'spinon/platform.mjs'],
   [router,'spinon/router.mjs'],
   ...['receiver','vue-router','tanstack','svelte'].map(key=>[
@@ -75,6 +77,7 @@ export function spinonPlugin(directory, mobile, renderer, part) {
       if (id === 'spinon:app') return join(directory,'App.jsx');
       if (id === '@spinon/react/virtual-list' && renderer === 'document') return virtualList;
       if (id === '@spinon/platform/native') return extension;
+      if (id === '@spinon/platform/touch') return touch;
       if (id === '@spinon/platform') return platformModule;
       if (id === '@spinon/router') return router;
       if (id === 'react-reconciler/constants.js' || packages.test(id)) return require.resolve(id);

@@ -1,0 +1,9 @@
+{
+  "project.mjs": "de42a37ffe2354e6edf3d5da5d7f98922504b36ab8f52266b83997fb2b1624c9",
+  "web.sh": "26efc6d0abf8716d54c3999b14422569eb204f34069696b17b25fbed45561e2e",
+  "../gesture/App.jsx": "70deb944a0606f74a0f378e956467c8dd299034fbb63a97e0d9642f878587f9f",
+  "../gesture/App.css": "153fc8584e3a45c648cc49a0911701fcdcff044925f4ca2bd5dd6c9a8c5ebe3e",
+  "../gesture/spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+  "../gesture/web.mjs": "7e66b7e98a00de3c043a51a8c0d16e58a22424f9c31555ce85e4c676f96e0437",
+  "../../../platform/src/touch.mjs": "23c1b44e6a6d90960d8c8fd97ec878a047c351dc599a35b7f1c8056ca1b89c03"
+}

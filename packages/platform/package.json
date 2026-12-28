@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./native": "./src/native.mjs",
+    "./touch": {"types": "./src/touch.d.mts", "default": "./src/touch.mjs"},
     ".": {"types": "./src/index.d.mts", "default": "./src/index.mjs"}
   },
   "scripts": {"test": "node --test"}

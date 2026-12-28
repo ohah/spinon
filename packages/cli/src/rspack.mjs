@@ -62,6 +62,7 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
   if (renderer === 'document') alias['@spinon/react/virtual-list$'] = virtualList;
   alias['@spinon/platform/native$'] = require.resolve('@spinon/platform/native');
   alias['@spinon/platform$'] = require.resolve('@spinon/platform');
+  alias['@spinon/platform/touch$'] = require.resolve('@spinon/platform/touch');
   alias['@spinon/router$'] = require.resolve('@spinon/router');
   for (const pkg of ['react','react-dom','react-reconciler','scheduler']) alias[pkg] = dirname(require.resolve(pkg));
   if (part?.host) alias['spinon-refresh$'] = runtime;
