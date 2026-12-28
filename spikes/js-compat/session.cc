@@ -73,12 +73,13 @@ int main(int argc, char **argv) {
   if (argc == 5 && std::strcmp(argv[1], "--ota") == 0) return CheckOta(argv[2], argv[3], std::atoi(argv[4]));
   if (argc == 3 && std::strcmp(argv[1], "--modules") == 0) return CheckModules(argv[2]);
   if (argc == 3 && std::strcmp(argv[1], "--react-graph") == 0) return CheckReactGraph(argv[2]);
-  const bool vue_document = argc == 3 && std::strcmp(argv[1], "--vue-document") == 0;
-  if (vue_document || (argc == 3 && std::strcmp(argv[1], "--document") == 0)) {
+  const bool adapter_document = argc == 3 && (std::strcmp(argv[1], "--vue-document") == 0 ||
+      std::strcmp(argv[1], "--svelte-document") == 0);
+  if (adapter_document || (argc == 3 && std::strcmp(argv[1], "--document") == 0)) {
     auto session = Open();
     Check(Eval(session, Read(argv[2])) == 0, "문서 어댑터 초기화");
-    Wait(session, "globalThis.documentCaseReady === true || !!globalThis.vueError");
-    if (vue_document) Check(Eval(session, "if (globalThis.vueError) throw Error(vueError)") == 0, "Vue 초기화");
+    Wait(session, "globalThis.documentCaseReady === true || !!globalThis.adapterError");
+    if (adapter_document) Check(Eval(session, "if (globalThis.adapterError) throw Error(adapterError)") == 0, "문서 초기화");
     Check(Eval(session, "documentCaseCheck()") == 0, "문서 구조와 속성");
     Check(Eval(session, "if (!(globalThis.clickId === 2)) throw Error('target')") == 0,
           "입력 대상 확인");
@@ -86,11 +87,12 @@ int main(int argc, char **argv) {
     Check(spinon_runtime_session_dispatch(session.get(), 2, report, sizeof(report)) == 0,
           "교체한 처리기");
     Check(Eval(session, "documentCaseRemove()") == 0, "마운트 해제");
+    if (adapter_document) Wait(session, "globalThis.adapterRemoved === true");
     Check(spinon_runtime_session_dispatch(session.get(), 2, report, sizeof(report)) == 0,
           "분리한 대상");
     Check(Eval(session, "documentCaseFinish()") == 0, "해제 후 상태");
     Check(Eval(session, "documentCaseReject()") == 0, "오류 후 이전 문서 보존");
-    if (vue_document) Wait(session, "globalThis.vueRejectionConfirmed === true");
+    if (adapter_document) Wait(session, "globalThis.adapterRejectionConfirmed === true");
     std::puts("document=ok rollback=ok tags=9 mixed-text=ok ordering=ok update=ok retained=ok dispatch=ok removed=ok");
     return 0;
   }

@@ -1,0 +1,163 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { compile } from 'svelte/compiler';
+
+const variants = {
+  badTag:'<main>내용</main>',
+  badRoot:'<div>하나</div><p>둘</p>',
+  badAttribute:'<div title="제목">본문</div>',
+  input:'<script>let value = $state("처음")</script><input {value} oninput={e=>value=e.target.value}/>',
+};
+
+const hooks = registerHooks({
+  resolve(id,ctx,next) {
+    if (id === 'svelte' || id.startsWith('svelte/')) return next(id,{...ctx,conditions:[...ctx.conditions,'svelte-custom-renderer']});
+    return next(id,ctx);
+  },
+  load(url,context,next) {
+    const file = new URL(url);
+    if (!file.pathname.endsWith('.svelte')) return next(url,context);
+    const {js} = compile(variants[file.searchParams.get('test')] ?? readFileSync(file,'utf8'),{
+      generate:'client',experimental:{customRenderer:'@spinon/svelte/renderer'},
+    });
+    return {shortCircuit:true,format:'module',source:js.code};
+  },
+});
+const {default:View} = await import('../fixture/View.svelte');
+const {default:renderer} = await import('../src/renderer.mjs');
+const {createDocumentRoot} = await import('../src/document.mjs');
+const examples = {};
+for (const name of Object.keys(variants)) {
+  examples[name] = (await import('../fixture/View.svelte?test='+name)).default;
+}
+hooks.deregister();
+
+function fixture() {
+  let id = 0, dispatch, reject;
+  const batches = [];
+  const root = createDocumentRoot({
+    __internal:{
+      claimRenderer:()=>ops=>{
+        if (reject) throw Error('저장 실패');
+        batches.push(ops);
+        return {documentRevision:batches.length,renderTreeRevision:batches.length};
+      },
+      readDocument(kind) { assert.equal(kind,8); return {value:++id}; },
+    },
+    onEvent(fn) { dispatch = fn; },
+  });
+  return {root,batches,dispatch,reject(){reject = true;}};
+}
+
+test('컴파일된 목록·조건부 요소·속성·텍스트가 한 묶음으로 반영된다',async()=>{
+  const {root,dispatch,batches} = fixture();
+  const view = root.mount(View);
+  assert.equal(batches.length,1);
+  assert.deepEqual(root.inspect().targets,[]);
+  assert.throws(()=>root.mount(View),/마운트/);
+  dispatch(2);
+  assert.deepEqual(view.history(),[]);
+  const kept = batches[0].find(op=>op.type==='setAttribute' && op.value==='c').node;
+  view.update();
+  await root.flush();
+  assert.equal(batches.length,2);
+  assert.ok(batches[1].some(op=>op.type==='insertBefore' && op.node===kept));
+  assert.ok(batches[1].some(op=>op.type==='createElement' && op.name==='p'));
+  assert.deepEqual(root.inspect().targets,[2]);
+  view.replace();
+  await root.flush();
+  assert.equal(batches.length,2);
+  dispatch(2);
+  assert.deepEqual(view.history(),['new']);
+  assert.equal(batches.length,3);
+  assert.ok(batches[2].some(op=>op.type==='setText' && op.data==='확인 1'));
+  await root.unmount();
+  await root.flush();
+  dispatch(2);
+  assert.deepEqual(view.history(),['new']);
+  assert.deepEqual(root.inspect().targets,[]);
+  assert.equal(batches.length,4);
+});
+
+test('입력과 잘못된 노드 번호를 구분한다',async()=>{
+  const {root,batches,dispatch} = fixture();
+  root.mount(examples.input);
+  assert.deepEqual(root.inspect().targets,[1]);
+  dispatch(1);
+  dispatch(4,'없음');
+  assert.equal(batches.length,1);
+  dispatch(1,'바뀜');
+  await root.flush();
+  assert.deepEqual(batches[1],[{type:'setAttribute',node:1,name:'value',value:'바뀜'}]);
+  await root.unmount();
+});
+
+test('문서 거절 뒤에는 실패를 알리고 새 명령과 입력을 차단한다',async()=>{
+  const {root,batches,dispatch,reject} = fixture();
+  const view = root.mount(View);
+  reject();
+  view.update();
+  await assert.rejects(root.flush(),/저장 실패/);
+  assert.deepEqual(root.inspect(),{commits:1,revision:['1','1'],failed:true,targets:[]});
+  dispatch(2);
+  await assert.rejects(root.unmount(),/저장 실패/);
+  assert.throws(()=>root.mount(View),/저장 실패/);
+  assert.equal(batches.length,1);
+  assert.deepEqual(view.history(),[]);
+});
+
+test('해제 직전 변경을 폐기하고 같은 루트에 다시 붙인다',async()=>{
+  const {root,batches,dispatch} = fixture();
+  const old = root.mount(View);
+  old.update();
+  const closing = root.unmount();
+  assert.throws(()=>root.mount(View),/마운트/);
+  await Promise.all([closing, root.unmount()]);
+  await root.flush();
+  assert.equal(batches.length,2);
+  assert.deepEqual(batches[1],[{type:'remove',parent:0,node:1}]);
+  const active = root.mount(View);
+  active.update();
+  await root.flush();
+  const [id] = root.inspect().targets;
+  assert.ok(id>2);
+  dispatch(2);
+  assert.deepEqual(active.history(),[]);
+  dispatch(id);
+  assert.deepEqual(active.history(),['old']);
+  await root.unmount();
+});
+
+test('유효하지 않은 요소와 여러 루트는 발행하지 않는다',()=>{
+  for (const name of ['badTag','badAttribute','badRoot']) {
+    const {root,batches} = fixture();
+    assert.throws(()=>root.mount(examples[name]),TypeError);
+    assert.equal(root.inspect().failed,true);
+    assert.equal(batches.length,0);
+  }
+});
+
+test('조각 이동과 삽입 기준, 이벤트 해제와 미지원 입력을 확인한다',()=>{
+  const a = renderer.createFragment(), b = renderer.createFragment();
+  const button = renderer.createElement('button');
+  const anchor = renderer.createComment('끝');
+  renderer.insert(a,anchor,null);
+  renderer.insert(b,button,null);
+  renderer.insert(a,b,anchor);
+  assert.equal(renderer.getFirstChild(b),null);
+  assert.equal(renderer.getFirstChild(a),button);
+  assert.equal(renderer.getNextSibling(button),anchor);
+  assert.equal(renderer.getLastChild(a),anchor);
+  assert.equal(renderer.getParent(button),a);
+  assert.throws(()=>renderer.insert(button,a,null),/순환/);
+  renderer.remove(anchor);
+  assert.throws(()=>renderer.insert(a,button,anchor),/삽입/);
+  const fn = ()=>{};
+  renderer.addEventListener(button,'click',fn);
+  renderer.removeEventListener(button,'click',fn);
+  assert.equal(button.listeners.size,0);
+  assert.throws(()=>renderer.addEventListener(button,'drag',fn),/이벤트/);
+  assert.throws(()=>renderer.addEventListener(button,'click',fn,{capture:true}),/이벤트/);
+});

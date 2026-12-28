@@ -1,0 +1,10 @@
+{
+  "name": "@spinon/svelte",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": { ".": "./src/document.mjs", "./renderer": "./src/renderer.mjs" },
+  "scripts": { "test": "node --conditions=svelte-custom-renderer --test" },
+  "dependencies": { "@spinon/renderer": "workspace:*", "svelte": "5.63.0" },
+  "devDependencies": { "vite": "8.3.1" }
+}

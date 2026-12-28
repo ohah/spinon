@@ -8,6 +8,7 @@
     "packages/react",
     "packages/renderer",
     "packages/vue",
+    "packages/svelte",
     "packages/docs"
   ],
   "scripts": {
