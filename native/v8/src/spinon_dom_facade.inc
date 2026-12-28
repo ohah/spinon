@@ -144,13 +144,38 @@ R"SPINONJS(
     }], "InvalidCharacterError");
   }
 
-  function setTextValue(node, value) {
-    requireNodeType(node, 3, "Text");
-    commit([{
-      type: "setText",
-      node: nodeId(node),
-      data: toDOMString(value),
-    }]);
+  // C++에서 거절될 입력은 nextId를 예약하기 전에 검사한다.
+  function checkedText(text) {
+    if (text.length > 1048576) fail("QuotaExceededError", "텍스트 길이 한도를 넘었습니다");
+    return text;
+  }
+
+  function nullableText(value) {
+    return value === null || value === undefined ? "" : toDOMString(value);
+  }
+
+  function setTextValue(node, text) {
+    commit([{ type: "setText", node: nodeId(node), data: checkedText(text) }]);
+  }
+
+  function replaceText(element, text) {
+    checkedText(text);
+    const parent = nodeId(element);
+    const count = read(query.childCount, parent).value;
+    if (count + (text.length ? 2 : 0) > 256) {
+      fail("QuotaExceededError", "자식 교체가 문서 변경 묶음 한도를 넘었습니다");
+    }
+    const operations = [];
+    for (let i = 0; i < count; i++) {
+      const child = read(query.childAt, parent, i);
+      operations.push({type: "remove", parent, node: child.value});
+    }
+    if (text.length) {
+      // 새 노드는 부모에 연결된다. JS 객체는 최초 조회 시에만 등록한다.
+      const id = read(query.nextId, 0).value;
+      operations.push({type: "createText", id, data: text}, {type: "append", parent, node: id});
+    }
+    if (operations.length) commit(operations);
   }
 
   function commit(operations, failureName = "InvalidStateError") {
@@ -238,12 +263,21 @@ R"SPINONJS(
       return id === 0 ? null : read(query.textContent, id).text;
     }
 
+    set textContent(value) {
+      const type = nodeType(this);
+      const text = nullableText(value);
+      if (type === 3) setTextValue(this, text);
+      else if (type === 1) replaceText(this, text);
+    }
+
     get nodeValue() {
       return nodeType(this) === 3 ? read(query.textContent, nodeId(this)).text : null;
     }
 
     set nodeValue(value) {
-      if (nodeType(this) === 3) setTextValue(this, value);
+      const type = nodeType(this);
+      const text = nullableText(value);
+      if (type === 3) setTextValue(this, text);
     }
 
     get ownerDocument() {
@@ -395,7 +429,8 @@ R"SPINONJS(
     }
 
     set data(value) {
-      setTextValue(this, value);
+      requireNodeType(this, 3, "Text");
+      setTextValue(this, value === null ? "" : toDOMString(value));
     }
 
   }
@@ -454,7 +489,7 @@ R"SPINONJS(
       if (this !== document) throw new TypeError("document 객체가 필요합니다");
       requireArguments(arguments.length, 1, "createElement");
       const rawName = toDOMString(name);
-      if (!/^[A-Za-z][A-Za-z0-9._:-]*$/.test(rawName)) {
+      if (rawName.length > 1024 || !/^[A-Za-z][A-Za-z0-9._:-]*$/.test(rawName)) {
         fail("InvalidCharacterError", "요소 이름이 지원 범위에 맞지 않습니다");
       }
       const id = read(query.nextId, 0).value;
@@ -479,7 +514,7 @@ R"SPINONJS(
     createTextNode(data) {
       if (this !== document) throw new TypeError("document 객체가 필요합니다");
       requireArguments(arguments.length, 1, "createTextNode");
-      const text = toDOMString(data);
+      const text = checkedText(toDOMString(data));
       const id = read(query.nextId, 0).value;
       const node = new Text(constructionKey, id);
       if (!registerNodeWrapper(id, node)) {

@@ -99,4 +99,4 @@ S01의 `Tree`는 DOM에 연결할 수 없지만, R03의 별도 [`HostDocument`](
 
 동작 기준은 [WHATWG DOM Standard](https://dom.spec.whatwg.org/)에서 선택한 API와 노드 트리 동작으로 삼는다. 이 참조는 표준 전체 구현을 목표로 한다는 뜻이 아니다.
 
-S03.2에서는 `document` 앱 루트, `Document`·`Element`·`Text` 제한 wrapper, 동기 관계·텍스트·속성 조회와 Rust `HostDocument` 변경을 내부 시제품으로 연결한다. 현재 제공 표면·오류·한도·미구현 항목은 [0020 내부 인터페이스](internal/0020-s03-dom-facade.md), 고정 Chromium 비교 시나리오는 [S03.2 비교 기록](internal/evidence/s03-dom-facade-precomparison-2026-10-04.md)에 있다. 이 연결은 J10/S03 또는 전체 DOM 호환 완료가 아니다. J11에서 [라이브 NodeList](internal/0137-dom-collections.md)를 추가했다. 초기 시제품의 범위에는 `textContent` setter, selector, 문서 파싱, 스타일 invalidation과 GPU 표시가 없다.
+S03.2에서는 `document` 앱 루트, `Document`·`Element`·`Text` 제한 wrapper, 동기 관계·텍스트·속성 조회와 Rust `HostDocument` 변경을 내부 시제품으로 연결한다. 현재 제공 표면·오류·한도·미구현 항목은 [0020 내부 인터페이스](internal/0020-s03-dom-facade.md), 고정 Chromium 비교 시나리오는 [S03.2 비교 기록](internal/evidence/s03-dom-facade-precomparison-2026-10-04.md)에 있다. 이 연결은 J10/S03 또는 전체 DOM 호환 완료가 아니다. J11에서 [라이브 NodeList](internal/0137-dom-collections.md)를 추가했다. J10에서 [textContent 대입](internal/0139-text-content.md)을 추가했다. 초기 시제품의 범위에는 selector, 문서 파싱, 스타일 invalidation과 GPU 표시가 없다.

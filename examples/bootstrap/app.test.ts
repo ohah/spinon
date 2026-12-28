@@ -495,3 +495,55 @@ test("classList가 검증·커밋 실패 후 부분 변경을 남기지 않고 �
   expect(attempts).toBe(2);
   expect(value).toBe("외부 변경 새것");
 });
+
+test("textContent는 ID를 예약하기 전에 한도를 검사하고 자식 교체 전체를 한 번에 요청한다", () => {
+  let reserved = 0;
+  let count = 2;
+  const commits: unknown[][] = [];
+  const host = {
+    __internal: {
+      getNodeWrapper() { return undefined; },
+      registerNodeWrapper() { return true; },
+      unregisterNodeWrapper() { return true; },
+      readDocument(kind: number, id: number, index: number) {
+        if (kind === 4 && id === 0 && index === 0) return { exists: true, value: 1 };
+        if (kind === 1 && id === 1) return { value: 1, text: "DIV" };
+        if (kind === 3 && id === 1) return { value: count };
+        if (kind === 4 && id === 1 && index < count) return { exists: true, value: 2 + index };
+        if (kind === 8) return { value: 300 + reserved++ };
+        throw Error("예상하지 않은 조회");
+      },
+      commitDocumentBatch(operations: unknown[]) {
+        commits.push(operations);
+        if (commits.length === 1) throw Error("묶음 거부");
+      },
+    },
+  };
+  const context = { spinon: host } as { spinon: typeof host; document: Document };
+  runInNewContext(readFacade(), context);
+  const doc = context.document;
+  const box = doc.documentElement;
+  const huge = "가".repeat(1_048_577);
+  expect(() => doc.createElement("a".repeat(1025))).toThrow();
+  expect(() => doc.createTextNode(huge)).toThrow();
+  expect(() => { box.textContent = huge; }).toThrow();
+  count = 255;
+  expect(() => { box.textContent = "교체"; }).toThrow();
+  expect(reserved).toBe(0);
+  expect(commits).toHaveLength(0);
+  count = 2;
+  expect(() => { box.textContent = "처음"; }).toThrow("묶음 거부");
+  box.textContent = "다음";
+  const removed = [
+    { type: "remove", parent: 1, node: 2 },
+    { type: "remove", parent: 1, node: 3 },
+  ];
+  expect(commits).toEqual([
+    [...removed, { type: "createText", id: 300, data: "처음" }, { type: "append", parent: 1, node: 300 }],
+    [...removed, { type: "createText", id: 301, data: "다음" }, { type: "append", parent: 1, node: 301 }],
+  ]);
+  count = 256;
+  box.textContent = "";
+  expect(commits[2]).toHaveLength(256);
+  expect(reserved).toBe(2);
+});
