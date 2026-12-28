@@ -1,0 +1,36 @@
+{
+  "scenario": "SC-A11Y-001",
+  "version": "0.1.0-draft",
+  "source": {
+    "App.jsx": "ef1d6375dec66fd5b10cc34a9c37904b2e274144cdd09fb58d5073625e2dcd12",
+    "App.css": "ae76c06cb3ab16b3e099cb3328512a35da7b7ca6a2877d96f9faa523f5e68723",
+    "spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+    "web.mjs": "a5ae80de8024a7757c350cbf6148deeef2412481b327933eae63791dcd52aa0d",
+    "names.mm": "eeae255caaf8a157804c9385ebecf9bfc214c548137cb8d4c838954fe709cf3c",
+    "../android-link/Inspector.java": "243b1dfae8eccb12fdf03802192a45289d1ed5e945d9d55b1f2c1a36535e7659",
+    "../activation/check.mjs": "04ecd2ef294a09ce4b384cce4083759839d37db457c12cbbb75cd193bb3ef9d3"
+  },
+  "node": "24.20.0",
+  "android": {
+    "version": "17",
+    "sdk": "37",
+    "scale": 2.625,
+    "size": "Physical size: 1080x2400",
+    "locale": "en-US",
+    "night": "Night mode: no"
+  },
+  "ios": {
+    "version": "iOS 26.2",
+    "model": "Spinon Delivery",
+    "scale": 3,
+    "size": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "appearance": "light"
+  },
+  "apk": "adad160d21a27d39fa7ebfe959254de51b8e305c0fe7216568cf1cbfc8cc3045",
+  "inspector": "6e28e97b33ef19fb1b39976086f9c373610444aed2da33c130247ecdd82e9d61",
+  "binary": "7dc8809c74bd9f1870c20da24797f5c30fa91e62bfc4455755696c3398530d94"
+}

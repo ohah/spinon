@@ -10,7 +10,7 @@ import android.view.accessibility.AccessibilityNodeInfo;
 // 검사 패키지와 출석 기록 앱은 프로세스를 공유하지 않는다.
 public final class Inspector extends Instrumentation {
     private String target;
-    private boolean lists, titles, resetTitles;
+    private boolean lists, titles, resetTitles, buttonName;
     private final StringBuilder trace = new StringBuilder();
 
     @Override public void onCreate(Bundle arguments) {
@@ -19,6 +19,7 @@ public final class Inspector extends Instrumentation {
         lists = "true".equals(arguments.getString("lists"));
         titles = "title".equals(arguments.getString("lists"));
         resetTitles = "reset".equals(arguments.getString("lists"));
+        buttonName = "button".equals(arguments.getString("lists"));
         start();
     }
 
@@ -119,8 +120,69 @@ public final class Inspector extends Instrumentation {
         throw new AssertionError(label+" heading="+heads+" paneTitle="+panes);
     }
 
+    private AccessibilityNodeInfo button;
+    private void buttons(AccessibilityNodeInfo node) {
+        if (node==null || !node.isVisibleToUser() || !target.equals(node.getPackageName())) return;
+        if ("android.widget.Button".contentEquals(node.getClassName())) {
+            require(button==null,"중복 버튼");
+            button=node;
+        }
+        for (int i=0;i<node.getChildCount();i++) buttons(node.getChild(i));
+    }
+
+    private String buttonName() {
+        if (button==null) return null;
+        CharSequence desc=button.getContentDescription();
+        if (desc==null) desc=button.getText();
+        require(button.isEnabled()&&button.isClickable(),"버튼 활성 상태");
+        return desc==null?"":desc.toString();
+    }
+
+    private void checkButton() {
+        String[] labels={"Continue",null,null,"Fallback","Space","","Named"};
+        AccessibilityNodeInfo saved=null;
+        for (int i=0;i<labels.length;i++) {
+            String label="단계 "+i+" 호출 "+(i==0?0:1);
+            boolean found=false;
+            for (int j=0;j<90;j++) {
+                AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+                if (find(root,"버튼 이름")!=null && find(root,label)!=null) {
+                    button=null;
+                    buttons(root);
+                    found=true;
+                    break;
+                }
+                SystemClock.sleep(60);
+            }
+            require(found,label);
+            // 단계 문구를 처음 받은 OS 트리와 고정 간격으로 다시 읽은 트리를 모두 남긴다.
+            trace.append(label).append(" first=[").append(buttonName()).append("]");
+            for (int delay:new int[]{250,250,0}) {
+                SystemClock.sleep(delay);
+                if (delay==0) require(getUiAutomation().clearCache(),"캐시 무효화");
+                AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+                require(find(root,label)!=null,"단계 변경");
+                button=null;
+                buttons(root);
+                String name=buttonName();
+                trace.append(" [").append(name).append("]");
+                require(java.util.Objects.equals(labels[i],name),"버튼 이름");
+            }
+            trace.append(" ");
+            if (i==0) {
+                saved=button;
+                require(saved.performAction(AccessibilityNodeInfo.ACTION_CLICK),"버튼 실행");
+                trace.append("action=1 ");
+            } else if (i==1||i==2) {
+                require(!saved.performAction(AccessibilityNodeInfo.ACTION_CLICK),"제거 전 객체 재실행");
+                trace.append("stale=0 ");
+            }
+        }
+    }
+
     private void check() {
         require(target.matches("dev\\.spinon\\.preview\\.p[0-9a-f]{16}"),"앱 식별자");
+        if (buttonName) { checkButton(); return; }
         if (resetTitles) {
             title("유효","화면 제목","다음");
             for (String stage : new String[]{"미지정","중복","공백"}) title(stage,null,"다음");

@@ -10,7 +10,9 @@ import {root,simctl,v8} from '../../src/common.mjs';
 import {digest} from '../../src/graph-files.mjs';
 
 const [path,id,bundler,first='button',mode,events]=process.argv.slice(2);
-assert.ok(!mode||mode==='--queue');
+const names=mode==='--names';
+assert.ok(!mode||mode==='--queue'||names);
+assert.ok(!names||(!events&&first==='button'));
 assert.ok(!events||events==='--dom');
 assert.ok(['button','link'].includes(first));
 assert.ok(path&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
@@ -26,7 +28,7 @@ assert.ok(!sim('listapps').includes(bundle));
 const app=join(out,'Spinon.app'),plist=join(app,'Info.plist');
 mkdirSync(out,{mode:0o700});
 mkdirSync(app);
-const project=events?join(out,'source'):source;
+const project=names?resolve(source,'../button-name'):events?join(out,'source'):source;
 if(events){
   mkdirSync(project);
   for(const file of ['App.css','spinon.json','App.jsx']){
@@ -49,9 +51,9 @@ run('cargo','build','--locked','--release','--target','aarch64-apple-ios-sim','-
 const sdk=run('xcrun','--sdk','iphonesimulator','--show-sdk-path');
 const frameworks=['Metal','QuartzCore','UIKit','CoreText','CoreGraphics','BrowserEngineCore','CoreFoundation','Foundation'];
 run('xcrun','--sdk','iphonesimulator','clang++','-target','arm64-apple-ios18.0-simulator','-isysroot',sdk,
-  ...(mode?['-DSPINON_TEST_LATE_ACTION=1']:[]),'-fobjc-arc','-DSPINON_ENABLE_C04_RUNTIME_GPU=1','-I'+out,'-std=c++20','-O2','-fPIC',
+  ...(mode==='--queue'?['-DSPINON_TEST_LATE_ACTION=1']:[]),'-fobjc-arc','-DSPINON_ENABLE_C04_RUNTIME_GPU=1','-I'+out,'-std=c++20','-O2','-fPIC',
   '-I'+join(v8,'include'),'-Inative/v8/include','-Icrates/spinon-ffi/include','native/v8/src/spinon_v8.cc',
-  join(source,'activate.mm'),join(target,'aarch64-apple-ios-sim/release/libspinon_ffi.a'),
+  names?join(project,'names.mm'):join(source,'activate.mm'),join(target,'aarch64-apple-ios-sim/release/libspinon_ffi.a'),
   join(v8,'out/boson-ios-sim/obj/libv8_monolith.a'),...frameworks.flatMap(f=>['-framework',f]),'-o',join(app,'Spinon'));
 run('codesign','-s','-',app);
 sim('install',app);
@@ -64,7 +66,12 @@ try {
   const native=digest(readFileSync(join(root,'packages/cli/native/ios.mm')));
   writeFileSync(join(out,'result.json'),JSON.stringify({bundler,first,mode,events,revision,native,files:report.files,rows},null,2)+'\n');
   console.log(bundler,JSON.stringify(rows));
-  assert.deepEqual(rows,[
+  if(names){
+    assert.deepEqual(rows,['Continue',null,null,'Fallback','Space','','Named'].map((name,i)=>({
+      label:'단계 '+i+' 호출 '+Number(i!==0),names:name===null?[]:[name],
+      ...(i<3?{accepted:i===0}:{}),
+    })));
+  } else assert.deepEqual(rows,[
     ...(mode?[{saved:false,count:'누계 0 0'}]:[]),
     {name:first==='link'?'이전 링크':'이전 버튼',count:'누계 0 0',accepted:false},
     {name:first==='link'?'이전 버튼':'이전 링크',count:'누계 0 0',accepted:false},

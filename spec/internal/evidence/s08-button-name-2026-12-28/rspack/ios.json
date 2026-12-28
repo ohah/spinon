@@ -1,0 +1,67 @@
+{
+  "bundler": "rspack",
+  "first": "button",
+  "mode": "--names",
+  "revision": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "native": "4c0d8f852bb70c5f2757676c378fc286a21f64f395c736b3799a3d6b2b68d727",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 456963,
+      "sha256": "8cf193dec81269be06426c9b0069c1b949ea28e1dfc0ef0741c434b8f1d61780"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 543372,
+      "sha256": "0f0c5b059b270ad67f77ca3e066cf2aca67e578fd1d6349b925fa2649aaeb2cd"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 403,
+      "sha256": "cada765e9e79218f1eac9ee70c067e2b5bb53e76b98841c8244b380177628a5a"
+    }
+  ],
+  "rows": [
+    {
+      "label": "단계 0 호출 0",
+      "names": [
+        "Continue"
+      ],
+      "accepted": true
+    },
+    {
+      "label": "단계 1 호출 1",
+      "names": [],
+      "accepted": false
+    },
+    {
+      "label": "단계 2 호출 1",
+      "names": [],
+      "accepted": false
+    },
+    {
+      "label": "단계 3 호출 1",
+      "names": [
+        "Fallback"
+      ]
+    },
+    {
+      "label": "단계 4 호출 1",
+      "names": [
+        "Space"
+      ]
+    },
+    {
+      "label": "단계 5 호출 1",
+      "names": [
+        ""
+      ]
+    },
+    {
+      "label": "단계 6 호출 1",
+      "names": [
+        "Named"
+      ]
+    }
+  ]
+}

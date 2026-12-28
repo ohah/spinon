@@ -4,7 +4,7 @@ set -eu
 serial=$1
 build=$2
 out=$3
-case ${4:-} in "") lists=false;; --lists) lists=true;; --titles) lists=title;; --title-reset) lists=reset;; *) exit 2;; esac
+case ${4:-} in "") lists=false;; --lists) lists=true;; --titles) lists=title;; --title-reset) lists=reset;; --button-name) lists=button;; *) exit 2;; esac
 case "$serial" in emulator-*) ;; *) exit 2;; esac
 sdk=${ANDROID_SDK_ROOT:-"$HOME/Library/Android/sdk"}
 bt="$sdk/build-tools/36.0.0"
@@ -47,5 +47,9 @@ device shell am start -W -n "$id/dev.spinon.counter.SpinonActivity"
 device shell am instrument -w -e lists "$lists" -e target "$id" "$inspector/.Inspector" > "$out/observation.txt"
 sed -i.bak 's/[[:space:]]*$//' "$out/observation.txt"
 cat "$out/observation.txt"
+if [ "$lists" = button ]; then
+  device shell dumpsys window | grep 'mCurrentFocus=' | grep -F "$id/" >/dev/null
+  device exec-out screencap -p >"$out/end.png"
+fi
 grep -q 'INSTRUMENTATION_RESULT: observation=' "$out/observation.txt"
 grep -q '^INSTRUMENTATION_CODE: 0' "$out/observation.txt"

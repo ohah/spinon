@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: failure=단계 0 호출 0 button=[Continue] action=1 단계 1 호출 1 button=[null] stale=0 단계 2 호출 1 button=[null] stale=0 단계 3 호출 1 button=[Fallback] 단계 4 호출 1 button=[null] 거절 버튼 이름
+INSTRUMENTATION_CODE: 1

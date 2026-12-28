@@ -11,6 +11,14 @@ use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 use std::ptr;
 
+// 버튼의 빈 레이블은 본문으로 이름을 계산한다. 본문도 없을 때 버튼 역할은 남는다.
+fn button_name(label: Option<String>, text: impl FnOnce() -> Option<String>) -> String {
+    label
+        .filter(|value| !value.trim_ascii().is_empty())
+        .or_else(text)
+        .unwrap_or_default()
+}
+
 fn controls(
     doc: &HostDocumentSnapshot,
     scene: &RuntimeRenderSnapshot,
@@ -82,15 +90,20 @@ fn controls(
                 .find(|(name, _)| name.namespace().is_none() && name.local_name() == key)
                 .map(|(_, v)| v.to_string_lossy())
         };
-        let label = attr("aria-label")
-            .or_else(|| attr("alt"))
-            .or_else(|| attr("placeholder"))
-            .or_else(|| doc.text_content(handle).map(|t| t.to_string_lossy()))
-            .unwrap_or_default();
+        let text = || doc.text_content(handle).map(|t| t.to_string_lossy());
+        let label = if kind == "button" {
+            button_name(attr("aria-label"), text)
+        } else {
+            attr("aria-label")
+                .or_else(|| attr("alt"))
+                .or_else(|| attr("placeholder"))
+                .or_else(text)
+                .unwrap_or_default()
+        };
         if kind == "p" && attr("id").as_deref() == Some("spinon-screen-title") {
             titles.push((!label.trim().is_empty()).then_some(out.len()));
         }
-        if label.is_empty() && kind != "input" {
+        if label.is_empty() && !matches!(kind, "input" | "button") {
             continue;
         }
         if kind == "button"
@@ -271,4 +284,27 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_edit_text(
     }
     let value = unsafe { std::slice::from_raw_parts(text, length) }.to_vec();
     write_host_coded_result(host.edit_text(node, value, timeout), output, capacity)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::button_name;
+
+    #[test]
+    fn button_name_prefers_nonempty_label_and_preserves_unnamed_buttons() {
+        for label in [None, Some(""), Some(" \t\n ")] {
+            assert_eq!(
+                button_name(label.map(String::from), || Some("본문".into())),
+                "본문"
+            );
+        }
+        assert_eq!(
+            button_name(Some("확인".into()), || panic!(
+                "본문을 조회하지 않아야 합니다"
+            )),
+            "확인"
+        );
+        assert_eq!(button_name(None, || None), "");
+        assert_eq!(button_name(Some(String::new()), || Some(String::new())), "");
+    }
 }

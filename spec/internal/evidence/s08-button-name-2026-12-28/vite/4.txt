@@ -1,0 +1,6 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "버튼 이름"
+  - paragraph
+    - StaticText "단계 4 호출 1"
+  - button "Space" [ref=e2]
