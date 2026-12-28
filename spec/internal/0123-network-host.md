@@ -18,3 +18,13 @@ Rust의 network-host 기능과 네이티브의 SPINON_NETWORK_HOST 빌드를 선
 - cancel(user, id)는 해당 전송에 중단을 요청하고 전달 대기 중인 결과를 제거한다. 모르는 번호를 무시한다. JS도 처리할 번호를 먼저 삭제해 늦은 응답으로 중복 정산하지 않는다. 종료 시 큐를 비우고 작업에 취소를 요청한다. 전송 작업자는 V8 포인터를 받지 않으며 종료 후에는 결과를 게시하지 않는다. DNS 등 이미 시작한 블로킹 작업의 즉시 중단은 보장하지 않는다.
 
 [WHATWG Fetch](https://fetch.spec.whatwg.org/#fetch-method)의 호출과 오류 구분을 비교하고 고정 의존성의 [클라이언트 옵션](https://docs.rs/reqwest/0.12.28/reqwest/struct.ClientBuilder.html), [본문 수신](https://docs.rs/reqwest/0.12.28/reqwest/struct.Response.html)과 [작업자 수명](https://docs.rs/tokio/1.53.1/tokio/runtime/struct.Runtime.html)을 참고했다. 실제 기기·운영망, 스트리밍과 웹 전체 출처 정책의 일치는 판정하지 않았다.
+
+## 이미지 검사
+
+0.1.0-draft · U05 · [앱 API](../api/network.md#원격-png를-읽어-표시하기) · [결과](evidence/u05-remote-png-2026-12-29/README.md)
+
+[전송 호스트](../../crates/spinon-runtime/src/session/network.rs)가 연결된 세션만 [spinon_v8_runtime_png_validator(runtime, validate)](../../native/v8/include/spinon_v8.h)를 소유 스레드에서 호출한다. 네트워크 호스트를 등록하고 fetch 객체를 만들기 전까지 한 번만 가능하다. 성공은 0, null·중복·시점 오류는 -1이다. 이 세션이 끝날 때까지 validate 함수가 유효해야 한다. 요청·취소·응답의 기존 ABI와 전송 큐를 변경하지 않는다.
+
+- [설치](../../native/v8/src/spinon_fetch.inc)하는 spinon.__internal.validatePng는 내부 전용이다. [호출](../../native/v8/src/spinon_network.inc)에서 크기가 고정된 비공유 Uint8Array의 해당 구간을 읽는다. 33~262,144바이트만 넘긴다. 이 포인터는 콜백이 반환될 때까지 유효하며 복사·보존하거나 다른 스레드로 보내지 않는다. 등록한 Rust 콜백의 0을 true로 반환한다. 부적합한 버퍼와 -1은 false다. 네트워크 정적 라이브러리와 이 V8 호스트는 함께 빌드한다.
+- 요청 모듈이 PNG 청크·CRC를 검사하고 모바일은 원본 헤더를 다시 검사한다. 폭·높이 상한을 적용한 뒤 flate2 1.1.10으로 스트림 끝·입출력 길이·필터 바이트를 검사한다. [디코더](../../crates/spinon-image/src/decode.rs)가 실제로 읽을 수 있어야 한다. 별도 검사 중에는 장면·렌더러 캐시를 바꾸지 않는다.
+- 검사와 표시를 분리하므로 새 주소일 때 두 번 디코드할 수 있다. V8 스레드에서 수행하는 동기 검사 시간과 최대 크기의 실기기 지연은 측정하지 않았다. 화면에 계속 쓰는 픽셀은 [기존 디코드 캐시](0061-u05-png-image-decode.md#문서에-포함된-png-디코드-캐시)의 수명을 따른다.

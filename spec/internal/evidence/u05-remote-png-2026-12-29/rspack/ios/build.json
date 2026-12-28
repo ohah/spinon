@@ -1,0 +1,25 @@
+{
+  "platform": "ios",
+  "bundler": "rspack",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon Resume AmFWMGIi",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.p941e4c038e5f07f4"
+  },
+  "origin": "http://127.0.0.1:53370",
+  "entry": "01b8a4b46a8acc819901d01294ac88c04f096967565abeb4b84b08b7d43c633c",
+  "css": "96d79452f4f15479fa35ff966ff420caf10cf467e6f2a9807d1f79b085dc78f4",
+  "bundle": "2b279bba7fd86ad60969537858289b2396bda553f3eeb41364be6eacaf1ccc43",
+  "inputs": [
+    "bdbd20065bdf0794e1dab603453ee9806e0199514933299a18addd27761bd05b",
+    "ef04fd9029230baa55221fecb116dc1ac50b3c00298e01287580ff8b3933f884",
+    "43ff7c3f545effa5cd87f58ffbcdf632d58520b86838c5434f1679c9a115775c"
+  ]
+}

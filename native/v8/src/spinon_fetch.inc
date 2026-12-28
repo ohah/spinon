@@ -35,6 +35,19 @@ extern "C" int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runti
         !v8::Function::New(context, NetworkCancel).ToLocal(&cancel)) return -1;
     args[0] = start;
     args[1] = cancel;
+    if (runtime->png_validator) {
+      v8::Local<v8::Value> spinon, internal;
+      v8::Local<v8::Function> validate;
+      if (!context->Global()->Get(context, v8::String::NewFromUtf8Literal(iso,"spinon")).ToLocal(&spinon) ||
+          !spinon->IsObject() ||
+          !spinon.As<v8::Object>()->Get(context, v8::String::NewFromUtf8Literal(iso,"__internal")).ToLocal(&internal) ||
+          !internal->IsObject() ||
+          !v8::Function::New(context, ValidatePng, {}, 1, v8::ConstructorBehavior::kThrow).ToLocal(&validate) ||
+          !internal.As<v8::Object>()->DefineOwnProperty(context,
+              v8::String::NewFromUtf8Literal(iso,"validatePng"),validate,
+              static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontEnum | v8::DontDelete)).FromMaybe(false))
+        return -1;
+    }
   }
   if (!factory.As<v8::Function>()->Call(context, v8::Undefined(iso), 3, args).ToLocal(&reply)) return -1;
   if (runtime->network_start) {

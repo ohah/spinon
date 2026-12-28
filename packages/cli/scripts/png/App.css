@@ -1,0 +1,6 @@
+body { margin: 0; background: #f2f4f8; }
+p { margin: 0; padding: 0 20px; height: 48px; line-height: 48px; font-size: 18px; }
+.box { height: 96px; padding: 16px 20px; }
+img { display: block; }
+button { display: block; margin: 0 20px; height: 64px; width: 220px; font-size: 20px;
+  color: #ffffff; border: 0; background: #113e85; }

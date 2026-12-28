@@ -1,0 +1,148 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 288,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "원격 그림다시 받기다음",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "원격 그림",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 1280,
+        "x": 0,
+        "y": 48
+      },
+      "label": "다시 받기",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 128,
+        "width": 1280,
+        "x": 0,
+        "y": 96
+      },
+      "label": "",
+      "parent": "div",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 60,
+        "x": 20,
+        "y": 112
+      },
+      "image": 60,
+      "label": "표지",
+      "parent": "div",
+      "tag": "img"
+    },
+    {
+      "enabled": false,
+      "frame": {
+        "height": 64,
+        "width": 220,
+        "x": 20,
+        "y": 224
+      },
+      "label": "다음",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "requests": [
+    {
+      "path": "/a.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/slow.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/b.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/broken.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/filter.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/short.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/long.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/missing.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/redirect.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/oversized.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/a.png",
+      "method": "GET",
+      "authorized": false
+    }
+  ],
+  "finished": [
+    "/a.png",
+    "/b.png",
+    "/slow.png",
+    "/broken.png",
+    "/filter.png",
+    "/short.png",
+    "/long.png",
+    "/missing.png",
+    "/redirect.png",
+    "/oversized.png",
+    "/a.png"
+  ]
+}

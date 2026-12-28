@@ -1,0 +1,23 @@
+{
+  "platform": "web",
+  "bundler": "vite",
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "origin": "http://127.0.0.1:53320",
+  "entry": "33690c05c78f643d89def05294fc9c2fe92f2e1a3dce537f7289333faf9432f2",
+  "css": "96d79452f4f15479fa35ff966ff420caf10cf467e6f2a9807d1f79b085dc78f4",
+  "bundle": "4d3747047a93edb6e428e6b72374d8bdae7154dba135772c48da3c0c7cdab8fc",
+  "inputs": [
+    "bdbd20065bdf0794e1dab603453ee9806e0199514933299a18addd27761bd05b",
+    "ef04fd9029230baa55221fecb116dc1ac50b3c00298e01287580ff8b3933f884",
+    "43ff7c3f545effa5cd87f58ffbcdf632d58520b86838c5434f1679c9a115775c"
+  ]
+}

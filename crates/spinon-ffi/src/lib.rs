@@ -347,6 +347,15 @@ mod tests {
 
     #[cfg(feature = "network-host")]
     #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_png_validator(
+        _: *mut TestV8Runtime,
+        _: unsafe extern "C" fn(*const u8, usize) -> i32,
+    ) -> i32 {
+        -1
+    }
+
+    #[cfg(feature = "network-host")]
+    #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_network_host(
         _: *mut TestV8Runtime,
         _: *mut std::ffi::c_void,

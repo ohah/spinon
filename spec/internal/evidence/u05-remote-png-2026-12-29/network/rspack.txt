@@ -1,0 +1,10 @@
+web initial 대기 중 0
+web result 완료 98 19
+android initial 대기 중 0
+android result 완료 121 29
+android resume 복귀 성공 30
+ios initial 대기 중 0
+ios result 완료 121 29
+ios resume 복귀 성공 30
+android 기본 설정 확인
+ios 기본 설정 확인

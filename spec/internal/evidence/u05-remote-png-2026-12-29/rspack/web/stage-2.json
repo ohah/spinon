@@ -1,0 +1,88 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 288,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "원격 그림재사용다음",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "원격 그림",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 1280,
+        "x": 0,
+        "y": 48
+      },
+      "label": "재사용",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 128,
+        "width": 1280,
+        "x": 0,
+        "y": 96
+      },
+      "label": "",
+      "parent": "div",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 48,
+        "x": 20,
+        "y": 112
+      },
+      "image": 48,
+      "label": "표지",
+      "parent": "div",
+      "tag": "img"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 64,
+        "width": 220,
+        "x": 20,
+        "y": 224
+      },
+      "label": "다음",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "requests": [
+    {
+      "path": "/a.png",
+      "method": "GET",
+      "authorized": false
+    }
+  ],
+  "finished": [
+    "/a.png"
+  ]
+}

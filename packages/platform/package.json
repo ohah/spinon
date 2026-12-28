@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./png": {"types": "./src/png.d.mts", "default": "./src/png.mjs"},
     "./native": "./src/native.mjs",
     "./touch": {"types": "./src/touch.d.mts", "default": "./src/touch.mjs"},
     ".": {"types": "./src/index.d.mts", "default": "./src/index.mjs"}

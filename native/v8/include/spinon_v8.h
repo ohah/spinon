@@ -104,6 +104,10 @@ int32_t spinon_v8_runtime_enable_url(SpinonV8Runtime *runtime, SpinonUrlCallback
  * start에 "+"와 바이트 또는 "."와 빈 본문을 한 번 전달한다. */
 typedef int32_t (*SpinonNetworkStart)(void *, uint32_t, const uint8_t *, size_t, const uint8_t *, size_t);
 typedef void (*SpinonNetworkCancel)(void *, uint32_t);
+/* 전송 호스트를 설치한 다음 fetch 객체를 만들기 전에 한 번 설정한다.
+   소유 스레드에서 호출 중에만 유효한 바이트를 검사한다. 승인 0, 거절 -1. */
+typedef int32_t (*SpinonPngValidator)(const uint8_t *, size_t);
+int32_t spinon_v8_runtime_png_validator(SpinonV8Runtime *, SpinonPngValidator);
 int32_t spinon_v8_runtime_network_host(SpinonV8Runtime *, void *, SpinonNetworkStart, SpinonNetworkCancel);
 /* 같은 요청 번호에 대해 JSON 헤더, "+" 바이트, "." 종료 순으로 전달한다.
  * 본문 없는 상태는 헤더로 끝난다. 빈 메타데이터는 전송 실패다.

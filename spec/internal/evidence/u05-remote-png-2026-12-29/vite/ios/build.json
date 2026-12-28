@@ -1,0 +1,25 @@
+{
+  "platform": "ios",
+  "bundler": "vite",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon Resume AmFWMGIi",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pbe57c5bbaa242974"
+  },
+  "origin": "http://127.0.0.1:53323",
+  "entry": "d5e49d7fa701db7efffe4283ac7a989aa7e5d912a13cc0f1b0df6e7b362765bd",
+  "css": "96d79452f4f15479fa35ff966ff420caf10cf467e6f2a9807d1f79b085dc78f4",
+  "bundle": "637e36419064f741a7d2434886774cf60a38d5ea03450e3499d980e1b0bf641e",
+  "inputs": [
+    "bdbd20065bdf0794e1dab603453ee9806e0199514933299a18addd27761bd05b",
+    "ef04fd9029230baa55221fecb116dc1ac50b3c00298e01287580ff8b3933f884",
+    "43ff7c3f545effa5cd87f58ffbcdf632d58520b86838c5434f1679c9a115775c"
+  ]
+}

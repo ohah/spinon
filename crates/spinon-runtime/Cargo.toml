@@ -9,7 +9,7 @@ name = "confirmed_button"
 required-features = ["s05-button-input-fixture-test"]
 
 [features]
-network-host = ["dep:reqwest", "dep:tokio", "dep:bytes", "dep:http-body"]
+network-host = ["dep:flate2", "dep:reqwest", "dep:tokio", "dep:bytes", "dep:http-body"]
 settings-host = []
 cli-document-style = []
 cli-document-inspect = ["spinon-style/cli-document-inspect"]
@@ -42,6 +42,7 @@ c04-12-root-html-text-paint-fixture-test = [
 c19-2-box-paint-opacity-fixture-test = []
 
 [dependencies]
+flate2 = { version = "=1.1.10", optional = true }
 bytes = { version = "=1.12.2", optional = true }
 http-body = { version = "=1.1.0", optional = true }
 reqwest = { version = "=0.12.28", optional = true, default-features = false, features = ["rustls-tls-webpki-roots"] }

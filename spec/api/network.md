@@ -1,6 +1,6 @@
 # 문서 앱의 제한된 네트워크 전송
 
-**0.1.0-draft** · J06·J07 · 미출시 · [내부 계약](../internal/0123-network-host.md) · [실행 근거](../internal/evidence/j06-network-2026-12-28/README.md)
+**0.1.0-draft** · J06·J07·U05 · 미출시 · [내부 계약](../internal/0123-network-host.md) · [실행 근거](../internal/evidence/j06-network-2026-12-28/README.md)
 
 ## 설정
 
@@ -44,6 +44,40 @@ else setStatus(String(response.status))
 - 비활성 상태에서도 전송이 끝날 수 있다. 아직 선택하지 않은 응답은 앱이 다시 활성화된 뒤 JS에 전달한다. 세션을 해제하면 대기 결과를 버리고 미완료 요청의 취소를 요청한다. 새 세션으로 이전하지 않는다.
 
 전용 로컬 서버와 Vue, Vite 및 Rspack 프로덕션 앱에서 비교했다. [HTTPS 검사](../internal/evidence/j06-tls-2026-12-28/README.md)는 React 문서 앱에서 공개 npm 레지스트리의 응답과 자체 서명 서버 거절을 대조했다. 개별 기기 인증서 정책, 실기기 절전과 전체 Fetch 적합성은 미검증이다.
+
+## 원격 PNG를 읽어 표시하기
+
+0.1.0-draft에서 [메모리 캐시](../../packages/platform/src/png.mjs)를 추가했다. [예제](../../packages/cli/scripts/png/App.jsx)는 화면에서 그림을 바꾸고 늦게 도착한 이전 응답은 무시한다.
+
+```js
+import {createPngCache} from '@spinon/platform/png';
+
+const covers = createPngCache('https://static.example.org');
+let current = 0;
+
+async function showCover(path, setSrc, signal) {
+  const id = ++current;
+  const src = await covers.load(path, {signal});
+  if (current === id) setSrc(src);
+}
+
+function leave() {
+  current++;
+  covers.clear();
+}
+```
+
+- 모듈은 출처를 추가로 허용하지 않는다. 위와 같은 형식의 출처 하나를 지정한다. 모바일 문서 앱은 networkOrigin도 일치해야 한다. 예를 들어 showCover에 /covers/first.png와 React 상태 설정 함수를 전달하고 성공한 문자열을 img의 src로 쓴다. 직접 입력한 HTTP 주소를 모바일 img가 자동으로 불러오지는 않는다.
+- load(path, {signal}?)는 Promise로 data:image/png;base64 주소를 반환한다. 경로는 /로 시작하고 영문 대소문자·숫자·밑줄·마침표·하이픈·슬래시만 쓰며 2~2,048자다. 연속 슬래시와 . 또는 .. 단독 경로 조각을 거절한다. GET, 자격 증명 생략, 리다이렉트 금지, 200, Content-Type image/png, 몸체 256 KiB 이내다. 파일의 폭·높이는 각각 1~1,024이고 비인터레이스 RGB 또는 RGBA 8비트다. IHDR, 연속 IDAT, IEND만 허용한다. [문서 커밋](../internal/0102-react-document.md)의 문자열 합계와 [픽셀 한도](../internal/0061-u05-png-image-decode.md)도 지켜야 한다.
+- 경로·주소·신호·응답·이미지 검증 오류는 TypeError다. createPngCache는 출처 오류를 즉시 던지며 load는 거절한다. 같은 캐시 안에서 주소 8개까지 동시에 전송하고 같은 주소는 호출 64개까지 결과를 공유한다. 이를 넘으면 RangeError다. 한 신호를 취소하면 그 호출만 해당 이유로 거절하고, 마지막 대기자가 사라지면 전송을 취소한다. clear()는 진행 중인 호출을 AbortError로 거절하고 보관 항목을 비운다. 앱이 이미 참조한 결과는 앱이 해제한다.
+- 재사용은 앱이 관리하는 공개 고정 파일용이다. 응답의 Cache-Control이 `public, max-age=초, immutable` 순서이고 읽을 수 있는 Vary가 없을 때만 요청 시작 시각부터 최대 300초 동안 보관한다. 읽을 수 있는 Age가 있으면 max-age에서 뺀다. 서버는 웹에서 읽어야 하는 헤더를 CORS에 노출한다. URL 문자열 합계가 1,048,576자 또는 항목 8개를 넘으면 접근한 지 가장 오래된 항목부터 버린다. 세션 간 디스크 캐시나 일반 HTTP 재검증을 제공하지 않는다.
+
+| 실행 환경 | 검사와 차이 |
+| --- | --- |
+| 웹 Chrome 159 | CORS가 적용된다. DecompressionStream, Image.decode와 원본 크기를 사용한다. |
+| Android ARM64 AVD·iOS Simulator | 앱 출처를 검사하고 전송 호스트에 등록된 [Rust 검사기](../internal/0123-network-host.md#이미지-검사)를 사용한다. CPU 검사와 표시용 디코드는 별도다. |
+
+[두 번들러의 동작 근거](../internal/evidence/u05-remote-png-2026-12-29/README.md)는 React의 로컬 서버와 가상 기기에서 확인한 범위다. 실기기와 공개 지원 버전은 미정이다.
 
 ## 응답을 나누어 읽기
 

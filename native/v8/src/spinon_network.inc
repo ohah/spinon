@@ -14,11 +14,28 @@ void NetworkStart(const v8::FunctionCallbackInfo<v8::Value> &args) {
       meta.length(), body.data, body.size) == 0);
 }
 
+void ValidatePng(const v8::FunctionCallbackInfo<v8::Value> &args) {
+  auto *runtime = static_cast<SpinonV8Runtime *>(args.GetIsolate()->GetData(0));
+  CodecBytes body;
+  const bool valid = runtime && runtime->png_validator && args[0]->IsUint8Array() &&
+      body.Get(args[0]) && body.size >= 33 && body.size <= 262144 &&
+      runtime->png_validator(body.data, body.size) == 0;
+  args.GetReturnValue().Set(valid);
+}
+
 void NetworkCancel(const v8::FunctionCallbackInfo<v8::Value> &args) {
   auto *runtime = static_cast<SpinonV8Runtime *>(args.GetIsolate()->GetData(0));
   if (runtime && runtime->network_cancel && args[0]->IsUint32())
     runtime->network_cancel(runtime->network_user, args[0].As<v8::Uint32>()->Value());
 }
+}
+
+extern "C" int32_t spinon_v8_runtime_png_validator(SpinonV8Runtime *runtime,
+    SpinonPngValidator validate) {
+  if (!runtime || !runtime->network_start || !validate ||
+      runtime->png_validator || runtime->fetch_objects_enabled) return -1;
+  runtime->png_validator = validate;
+  return 0;
 }
 
 extern "C" int32_t spinon_v8_runtime_network_host(SpinonV8Runtime *runtime, void *user,

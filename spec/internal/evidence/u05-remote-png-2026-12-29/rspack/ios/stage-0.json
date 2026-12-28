@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "원격 그림",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 62,
+        "x": 0,
+        "width": 402,
+        "height": 48
+      }
+    },
+    {
+      "label": "준비",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 110,
+        "x": 0,
+        "width": 402,
+        "height": 48
+      }
+    },
+    {
+      "label": "다음",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 286,
+        "x": 20,
+        "width": 220,
+        "height": 64
+      }
+    }
+  ],
+  "requests": [],
+  "finished": []
+}

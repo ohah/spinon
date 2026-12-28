@@ -1,0 +1,110 @@
+{
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "원격 그림",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 62,
+        "x": 0,
+        "width": 402,
+        "height": 48
+      }
+    },
+    {
+      "label": "실패 3 Error",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 110,
+        "x": 0,
+        "width": 402,
+        "height": 48
+      }
+    },
+    {
+      "label": "표지",
+      "value": null,
+      "enabled": true,
+      "role": "AXImage",
+      "frame": {
+        "y": 174,
+        "x": 20,
+        "width": 8,
+        "height": 8
+      }
+    },
+    {
+      "label": "다음",
+      "value": null,
+      "enabled": false,
+      "role": "AXButton",
+      "frame": {
+        "y": 286,
+        "x": 20,
+        "width": 220,
+        "height": 64
+      }
+    }
+  ],
+  "requests": [
+    {
+      "path": "/a.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/slow.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/b.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/broken.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/filter.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/short.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/long.png",
+      "method": "GET",
+      "authorized": false
+    }
+  ],
+  "finished": [
+    "/a.png",
+    "/b.png",
+    "/slow.png",
+    "/broken.png",
+    "/filter.png",
+    "/short.png",
+    "/long.png"
+  ]
+}

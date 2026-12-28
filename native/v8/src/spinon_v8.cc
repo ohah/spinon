@@ -99,6 +99,7 @@ struct SpinonV8Runtime {
   void *network_user = nullptr;
   SpinonNetworkStart network_start = nullptr;
   SpinonNetworkCancel network_cancel = nullptr;
+  SpinonPngValidator png_validator = nullptr;
   v8::Global<v8::Function> network_reply;
   std::map<SpinonDecoder *, std::unique_ptr<SpinonDecoder>> decoders;
   SpinonTaskDiagnostics diagnostics;

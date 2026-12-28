@@ -131,6 +131,10 @@ type Start = unsafe extern "C" fn(*mut c_void, u32, *const u8, usize, *const u8,
 type Cancel = unsafe extern "C" fn(*mut c_void, u32);
 
 unsafe extern "C" {
+    fn spinon_v8_runtime_png_validator(
+        runtime: *mut SpinonV8Runtime,
+        validate: unsafe extern "C" fn(*const u8, usize) -> i32,
+    ) -> i32;
     fn spinon_v8_runtime_network_host(
         runtime: *mut SpinonV8Runtime,
         user: *mut c_void,
@@ -173,6 +177,9 @@ impl Host {
         let user = std::ptr::from_ref(host.as_ref()).cast_mut().cast();
         if unsafe { spinon_v8_runtime_network_host(runtime, user, start, cancel) } != 0 {
             return Err("전송 호스트 연결 실패");
+        }
+        if unsafe { spinon_v8_runtime_png_validator(runtime, validate_png) } != 0 {
+            return Err("PNG 검사기 연결 실패");
         }
         Ok(Some(host))
     }
@@ -262,6 +269,64 @@ unsafe extern "C" fn start(
         unsafe { std::slice::from_raw_parts(body, m) }
     };
     if host.submit(id, meta, body) { 0 } else { -1 }
+}
+
+// V8은 공유·가변 버퍼를 제외하며 바이트는 이 호출 동안만 빌린다.
+// 압축 해제 전에 IHDR 크기를 제한한다. 청크와 본문은 렌더러와 같은 디코더에서 검사한다.
+unsafe extern "C" fn validate_png(data: *const u8, len: usize) -> i32 {
+    if data.is_null() || !(33..=262_144).contains(&len) {
+        return -1;
+    }
+    let bytes = unsafe { std::slice::from_raw_parts(data, len) };
+    let width = u32::from_be_bytes([bytes[16], bytes[17], bytes[18], bytes[19]]);
+    let height = u32::from_be_bytes([bytes[20], bytes[21], bytes[22], bytes[23]]);
+    if &bytes[..16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR"
+        || !(1..=1024).contains(&width)
+        || !(1..=1024).contains(&height)
+        || bytes[24] != 8
+        || !matches!(bytes[25], 2 | 6)
+        || bytes[26..29] != [0; 3]
+    {
+        return -1;
+    }
+    let stride = 1 + width as usize * if bytes[25] == 2 { 3 } else { 4 };
+    if png_rows(&bytes[33..], stride, height as usize)
+        && spinon_image::PngDecoder.decode(bytes).is_ok()
+    {
+        0
+    } else {
+        -1
+    }
+}
+
+// 일반 디코더가 요청한 높이만 채우고 여분의 행을 버릴 수 있어 스트림 끝을 별도로 확인한다.
+fn png_rows(mut chunks: &[u8], stride: usize, height: usize) -> bool {
+    use flate2::{Decompress, FlushDecompress, Status};
+    let mut compressed = Vec::new();
+    while chunks.len() >= 12 {
+        let len = u32::from_be_bytes([chunks[0], chunks[1], chunks[2], chunks[3]]) as usize;
+        if len > chunks.len() - 12 {
+            return false;
+        }
+        match &chunks[4..8] {
+            b"IDAT" => compressed.extend_from_slice(&chunks[8..8 + len]),
+            b"IEND" if len == 0 && chunks.len() == 12 && !compressed.is_empty() => {
+                // 입력은 256 KiB, IHDR에서 확인한 폭·높이는 각각 1,024 이하다.
+                let size = stride * height;
+                let mut rows = vec![0; size + 1];
+                let mut decoder = Decompress::new(true);
+                return matches!(
+                    decoder.decompress(&compressed, &mut rows, FlushDecompress::Finish),
+                    Ok(Status::StreamEnd)
+                ) && decoder.total_in() == compressed.len() as u64
+                    && decoder.total_out() == size as u64
+                    && rows[..size].chunks_exact(stride).all(|row| row[0] <= 4);
+            }
+            _ => return false,
+        }
+        chunks = &chunks[12 + len..];
+    }
+    false
 }
 
 unsafe extern "C" fn cancel(user: *mut c_void, id: u32) {

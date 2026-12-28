@@ -320,3 +320,57 @@ fn cancelling_a_waiting_sender_is_not_eof() {
         assert!(!q.supply(id, true, b""));
     }
 }
+
+#[test]
+fn png_check_rejects_bad_input_before_publication() {
+    let png = include_bytes!("../../../../../tests/fixtures/resources/c14-1-png-basic.png");
+    let validate = |bytes: &[u8]| unsafe { super::validate_png(bytes.as_ptr(), bytes.len()) };
+    assert_eq!(validate(png), 0);
+    assert_eq!(unsafe { super::validate_png(std::ptr::null(), 80) }, -1);
+    for end in [0, 32, 33, png.len() - 2] {
+        assert_eq!(validate(&png[..end]), -1);
+    }
+    for offset in [0, 12, 16, 20, 24, 25, 28, 29, png.len() - 1] {
+        let mut invalid = png.to_vec();
+        invalid[offset] ^= 128;
+        assert_eq!(validate(&invalid), -1);
+    }
+    let mut oversized = png.to_vec();
+    oversized.resize(262_145, 0);
+    assert_eq!(validate(&oversized), -1);
+}
+
+#[test]
+fn remote_png_must_end_at_last_scanline() {
+    use super::png_rows;
+    use flate2::{Compression, write::ZlibEncoder};
+    use std::io::Write;
+
+    let chunks = |rows: &[u8], extra: &[u8]| {
+        let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
+        encoder.write_all(rows).unwrap();
+        let mut compressed = encoder.finish().unwrap();
+        compressed.extend_from_slice(extra);
+        // 행 검사만 분리한다. 실제 PNG의 CRC는 앞뒤 단계에서 대조한다.
+        let mut bytes = Vec::new();
+        for piece in compressed.chunks(3) {
+            bytes.extend_from_slice(&(piece.len() as u32).to_be_bytes());
+            bytes.extend_from_slice(b"IDAT");
+            bytes.extend_from_slice(piece);
+            bytes.extend_from_slice(&[0; 4]);
+        }
+        bytes.extend_from_slice(b"\0\0\0\0IEND\0\0\0\0");
+        bytes
+    };
+    let rows = [0, 1, 2, 3, 4, 5, 6, 7];
+    let valid = chunks(&rows, &[]);
+    assert!(png_rows(&valid, 4, 2));
+    for n in 0..valid.len() {
+        assert!(!png_rows(&valid[..n], 4, 2));
+    }
+    assert!(!png_rows(&valid, 4, 1));
+    assert!(!png_rows(&valid, 4, 3));
+    assert!(!png_rows(&chunks(&rows, &[1]), 4, 2));
+    assert!(!png_rows(&chunks(&[5; 8], &[]), 4, 2));
+    assert!(!png_rows(&chunks(&[0; 9], &[]), 4, 2));
+}
