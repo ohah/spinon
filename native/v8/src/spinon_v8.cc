@@ -627,7 +627,7 @@ void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
   query.name_length = name.size();
   // 제출한 장면은 크기 조회와 복사 사이에도 바뀐다. 고정된 수치와 키워드만 한 번 읽는다.
   constexpr int32_t kLayoutQuery = 10;
-  uint16_t layout[1024];
+  uint16_t layout[2048];
   if (query.kind == kLayoutQuery) {
     query.output_utf16 = layout;
     query.output_capacity = sizeof(layout) / sizeof(layout[0]);

@@ -57,23 +57,56 @@ R"SPINONJS(
   const propertyNames = new Map([
     ["display", "display"], ["position", "position"], ["boxSizing", "box-sizing"],
     ["width", "width"], ["height", "height"], ["fontSize", "font-size"], ["color", "color"],
+    ["backgroundColor","background-color"], ["opacity","opacity"], ["visibility","visibility"],
+    ["overflow","overflow"], ["overflowX","overflow-x"], ["overflowY","overflow-y"],
   ]);
+  const boxEdges = new Map();
+  for (const group of ["margin", "padding", "border"]) {
+    const border = group === "border";
+    const key = border ? "border-width" : group;
+    propertyNames.set(border ? "borderWidth" : group, key);
+    boxEdges.set(key, [key, -1]);
+    ["Top","Right","Bottom","Left"].forEach((side, i) => {
+      const name = group + "-" + asciiLower(side) + (border ? "-width" : "");
+      propertyNames.set(group + side + (border ? "Width" : ""), name);
+      boxEdges.set(name, [key, i]);
+    });
+  }
   const knownProperties = new Set(propertyNames.values());
   function ownerOfStyle(style) {
     const owner = styleOwner.get(style);
     if (!owner) throw new TypeError("CSSStyleDeclaration 객체가 필요합니다");
     return owner;
   }
+  // 물리 픽셀로 맞춘 테두리를 뺀 뒤 남는 f32 오차는 길이 직렬화에서 제거한다.
+  function resolvedPixels(value) {
+    return Number(value.toPrecision(6)) + "px";
+  }
   function computedValue(element, name) {
     if (!knownProperties.has(name)) return "";
     const data = layoutFor(element);
+    // 사방과 두 축의 축약은 같은 장면을 한 번 읽은 값만 쓴다.
+    if (boxEdges.has(name)) {
+      const [key, index] = boxEdges.get(name);
+      if (!Object.hasOwn(data, key)) return "";
+      const values = data[key].map(resolvedPixels);
+      if (index !== -1) return values[index];
+      const [t, r, b, l] = values;
+      const count = l !== r ? 4 : t !== b ? 3 : t !== r ? 2 : 1;
+      return values.slice(0, count).join(" ");
+    }
+    if (name === "overflow") {
+      if (!Object.hasOwn(data, "overflow-x") || !Object.hasOwn(data, "overflow-y")) return "";
+      const x = data["overflow-x"], y = data["overflow-y"];
+      return x && y ? x === y ? x : x + " " + y : "";
+    }
     if (!Object.hasOwn(data, name) || data[name] == null) return "";
     const value = data[name];
-    if (name === "color") {
+    if (name === "color" || name === "background-color") {
       const rgb = value.slice(0, 3).map(v => Math.round(255 * v)).join(", ");
       return value[3] === 1 ? "rgb(" + rgb + ")" : "rgba(" + rgb + ", " + Number(value[3].toFixed(3)) + ")";
     }
-    return typeof value === "number" ? value + "px" : value;
+    return typeof value === "number" ? resolvedPixels(value) : value;
   }
   function readOnlyStyle() {
     ownerOfStyle(this);

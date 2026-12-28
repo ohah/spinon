@@ -453,15 +453,26 @@ fn runtime_block_layout_properties() -> Vec<(&'static str, LonghandId)> {
         .collect()
 }
 
+#[derive(Default)]
+pub(super) struct ProfileBackground {
+    pub opaque: Option<OpaqueCssSrgb>,
+    pub paint: Option<ComputedBackgroundPaint>,
+    pub computed: Option<ComputedCssColor>,
+}
+
 pub(super) fn computed_background_for_profile(
     profile: ComputedStyleProfile,
     computed: &ComputedValues,
     node: NodeId,
-) -> Result<(Option<OpaqueCssSrgb>, Option<ComputedBackgroundPaint>), CssCascadeError> {
+) -> Result<ProfileBackground, CssCascadeError> {
     match profile {
         ComputedStyleProfile::S04FlexPaintV1 => {
             let color = super::s04::computed_background_color(computed, node)?;
-            Ok((Some(color), Some(ComputedBackgroundPaint::Opaque(color))))
+            Ok(ProfileBackground {
+                opaque: Some(color),
+                paint: Some(ComputedBackgroundPaint::Opaque(color)),
+                computed: None,
+            })
         }
         ComputedStyleProfile::RuntimeFlexPaintV1
         | ComputedStyleProfile::RuntimeFlexCustomPropertiesPaintV1
@@ -483,6 +494,7 @@ pub(super) fn computed_background_for_profile(
         | ComputedStyleProfile::RuntimeBlockFlexGridAutoPlacementDenseV1
         | ComputedStyleProfile::RuntimeBlockFlexGridTemplateV1
         | ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 => {
+            let mut resolved = None;
             let paint = match profile {
                 ComputedStyleProfile::C19BoxPaintOpacityV1 => {
                     computed_c19_runtime_background_paint(computed, node)?
@@ -494,7 +506,16 @@ pub(super) fn computed_background_for_profile(
                     computed_root_html_block_background_paint(computed, node)?
                 }
                 ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
-                    computed_displayed_background_paint(computed, node)?
+                    // 그릴 때 생략하는 완전 투명 배경도 CSSOM에는 색 채널이 남는다.
+                    let color = computed.resolve_color(&computed.clone_background_color());
+                    let value = ComputedCssColor::from_absolute_color(color).map_err(|reason| {
+                        CssCascadeError::UnsupportedComputedBackgroundColor {
+                            node,
+                            reason: reason.to_owned(),
+                        }
+                    })?;
+                    resolved = Some(value);
+                    OpaqueCssSrgb::displayed_paint(value)
                 }
                 _ => computed_runtime_background_paint(computed, node)?,
             };
@@ -503,10 +524,13 @@ pub(super) fn computed_background_for_profile(
                 ComputedBackgroundPaint::Opaque(color) => Some(color),
                 ComputedBackgroundPaint::Translucent(_) => None,
             };
-            Ok((color, Some(paint)))
+            Ok(ProfileBackground {
+                opaque: color,
+                paint: Some(paint),
+                computed: resolved,
+            })
         }
-        ComputedStyleProfile::C19ComputedColorV1 => Ok((None, None)),
-        _ => Ok((None, None)),
+        _ => Ok(ProfileBackground::default()),
     }
 }
 

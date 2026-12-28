@@ -2,7 +2,7 @@ use super::{RuntimeLayoutCompleted, RuntimeUaCascadeHandle};
 use serde_json::{Value, json};
 use spinon_core::HostNodeHandle;
 use spinon_render::{CssClip, RuntimeRenderSnapshot};
-use spinon_style::{ComputedCssPosition, ComputedElementStyle};
+use spinon_style::{ComputedCssOverflow, ComputedCssPosition, ComputedElementStyle};
 use std::sync::Arc;
 
 pub(super) type SceneReader = dyn Fn() -> Option<Arc<RuntimeRenderSnapshot>> + Send + Sync;
@@ -86,6 +86,20 @@ pub(super) fn viewport_clip(
     limited.then_some(bounds)
 }
 
+fn sides(edge: spinon_layout::LayoutBorder) -> [f32; 4] {
+    [edge.top, edge.right, edge.bottom, edge.left]
+}
+
+fn overflow(value: ComputedCssOverflow) -> &'static str {
+    match value {
+        ComputedCssOverflow::Visible => "visible",
+        ComputedCssOverflow::Hidden => "hidden",
+        ComputedCssOverflow::Clip => "clip",
+        ComputedCssOverflow::Auto => "auto",
+        ComputedCssOverflow::Scroll => "scroll",
+    }
+}
+
 fn values(
     scene: &RuntimeRenderSnapshot,
     layout: &RuntimeLayoutCompleted,
@@ -123,6 +137,12 @@ fn values(
         "position": position,
         "font-size": style.font_size_css_px,
         "color": style.computed_color.map(|c| c.gamut_mapped_srgb),
+        "background-color": style.computed_background_color.map(|c| c.gamut_mapped_srgb),
+        "opacity": style.stacking_opacity.map(|o| o.value().to_string()),
+        "visibility": style.properties.get("visibility").map(String::as_str)
+            .filter(|v| matches!(*v, "visible"|"hidden"|"collapse")),
+        "overflow-x": style.layout_overflow_x.map(overflow),
+        "overflow-y": style.layout_overflow_y.map(overflow),
     });
     if matches!(display, Some("none" | "contents")) {
         data["rect"] = json!([0, 0, 0, 0]);
@@ -176,6 +196,9 @@ fn values(
     let content = layout.used_box_edges.get(&id).map(|used| {
         let p = used.padding;
         let b = used.border;
+        data["margin"] = json!(sides(used.margin));
+        data["padding"] = json!(sides(p));
+        data["border-width"] = json!(sides(b));
         let width = (rect.width() - p.left - p.right - b.left - b.right).max(0.);
         let height = (rect.height() - p.top - p.bottom - b.top - b.bottom).max(0.);
         data["content"] = json!([p.left, p.top, width, height]);

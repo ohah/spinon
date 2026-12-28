@@ -1,0 +1,12 @@
+body { margin: 0; }
+.page { padding: 24px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: block; box-sizing: border-box; width: 128px; height: 58px;
+  margin: 2px 3px 4px 5px; padding: 3px 7px; color: #123456; background: currentColor;
+  border: 2px solid #ffffff; opacity: 0.75; overflow: hidden; }
+#box.next { display: flex; box-sizing: content-box; width: 96px; height: 46px;
+  margin: 4px 6px 8px; padding: 8px 7px 6px 5px; border-width: 1px 3px;
+  background: rgba(23, 45, 67, 0); opacity: 1; overflow: visible; }
+#hidden { display: none; }
+#empty { display: block; width: 0; height: 0; }

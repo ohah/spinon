@@ -33,6 +33,12 @@ fn dom_layout_requires_the_same_document_and_environment() {
     assert!(result.get("clip").is_none());
     assert_eq!(result["viewport"].as_array().unwrap().len(), 2);
     assert_eq!(result["content"], serde_json::json!([0., 0., 90., 56.]));
+    // 이 배치 전용 프로필은 사방의 사용값만 남긴다.
+    assert!(result["overflow-x"].is_null());
+    for name in ["margin", "padding", "border-width"] {
+        assert_eq!(result[name], serde_json::json!([0., 0., 0., 0.]));
+    }
+    assert!(result.to_string().encode_utf16().count() < 2048);
     assert!(read(revision + 1).is_none());
     assert!(
         reader
@@ -47,6 +53,54 @@ fn dom_layout_requires_the_same_document_and_environment() {
     assert!(read(revision).is_none());
     wait_for_layout_state(&handle, RuntimeLayoutState::Ready);
     assert!(read(revision).is_none());
+    coordinator.shutdown().unwrap();
+}
+
+#[test]
+fn dom_layout_retains_transparent_channels_and_physical_edges() {
+    let bridge = crate::host::HostDocumentBridge::new_with_root_html(
+        r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body {margin:0}
+div {display:block; width:80px; height:46px; background:rgba(255,0,0,0); padding:1px 2px 3px 4px;
+margin:5px 6px; border:2px solid blue; opacity:0.75; overflow:hidden;}
+</style></head><body><div></div></body></html>"#,
+    ).unwrap();
+    let doc = &bridge.snapshot();
+    let node = (1..=bridge.node_count() as i32).find_map(|id| {
+        let h = bridge.handle(id)?;
+        matches!(doc.node(h)?.kind(), spinon_core::HostNodeKind::Element(e) if e.local_name()=="div").then_some(h)
+    }).unwrap();
+    let coordinator =
+        RuntimeUaCascadeCoordinator::new_runtime_gpu_root_html_default_render().unwrap();
+    let handle = coordinator.handle();
+    environment(&handle, CssMediaEnvironment::MOBILE);
+    handle
+        .register_document_snapshot(Arc::new(bridge.snapshot()))
+        .unwrap();
+    let state = handle.wait_for_layout_snapshot(std::time::Duration::from_secs(8));
+    assert!(state.error.is_none(), "{:?}", state.error);
+    let scene = Arc::new(state.completed.unwrap().render_snapshot.clone().unwrap());
+    assert!(handle.install_reader(Box::new(move || Some(Arc::clone(&scene)))));
+    let result = handle
+        .dom_layout_reader()
+        .read(
+            node,
+            doc.document_revision().get(),
+            doc.render_tree_revision().get(),
+        )
+        .unwrap();
+    assert_eq!(
+        result["background-color"],
+        serde_json::json!([1., 0., 0., 0.])
+    );
+    assert_eq!(result["opacity"], "0.75");
+    assert_eq!(result["visibility"], "visible");
+    assert_eq!(result["overflow-x"], "hidden");
+    assert_eq!(result["overflow-y"], "hidden");
+    assert_eq!(result["padding"], serde_json::json!([1., 2., 3., 4.]));
+    assert_eq!(result["margin"], serde_json::json!([5., 6., 5., 6.]));
+    assert_eq!(result["border-width"], serde_json::json!([2., 2., 2., 2.]));
+    assert_eq!(result["content"], serde_json::json!([4., 1., 80., 46.]));
     coordinator.shutdown().unwrap();
 }
 

@@ -86,16 +86,13 @@ R"SPINONJS(
     set(value) { inlineStyleFor(this).cssText = value; },
   });
 
-  // 계산 스타일의 조회 목록은 기존에 지원한 값만 유지한다.
+  // 인라인 선언에만 연결하는 속성이다.
   for (const [key, name] of [
-    ["backgroundColor","background-color"], ["opacity","opacity"],
-    ["margin","margin"], ["padding","padding"], ["border","border"],
+    ["border","border"],
     ["left","left"], ["top","top"], ["right","right"], ["bottom","bottom"],
     ["minWidth","min-width"], ["minHeight","min-height"],
     ["maxWidth","max-width"], ["maxHeight","max-height"],
     ["lineHeight","line-height"], ["fontWeight","font-weight"], ["textAlign","text-align"],
-    ...["margin","padding"].flatMap(k => ["Top","Right","Bottom","Left"].map(side =>
-      [k + side, k + "-" + asciiLower(side)])),
   ]) {
     for (const property of new Set([key,name])) defineDeclarationProperty(property,name);
   }

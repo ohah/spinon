@@ -65,11 +65,16 @@ impl OpaqueCssSrgb {
     pub(crate) fn displayed_paint_from_absolute_color(
         color: AbsoluteColor,
     ) -> Result<ComputedBackgroundPaint, &'static str> {
-        let [red, green, blue, alpha] =
-            ComputedCssColor::from_absolute_color(color)?.unclipped_displayed_srgb();
+        Ok(Self::displayed_paint(
+            ComputedCssColor::from_absolute_color(color)?,
+        ))
+    }
+
+    pub(crate) fn displayed_paint(color: ComputedCssColor) -> ComputedBackgroundPaint {
+        let [red, green, blue, alpha] = color.unclipped_displayed_srgb();
         // 범위를 벗어난 값은 정수로 바꾸면서 잘린다.
         let byte = |component: f32| (component * 255.0).round() as u8;
-        Ok(if alpha == 0.0 {
+        if alpha == 0.0 {
             ComputedBackgroundPaint::Transparent
         } else if alpha == 1.0 {
             ComputedBackgroundPaint::Opaque(Self {
@@ -84,7 +89,7 @@ impl OpaqueCssSrgb {
                 blue,
                 alpha,
             })
-        })
+        }
     }
 
     pub(crate) fn c19_runtime_paint_from_absolute_color(

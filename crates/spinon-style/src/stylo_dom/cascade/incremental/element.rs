@@ -60,8 +60,7 @@ pub(super) fn computed_element_output(
         word_break_is_break_word,
         has_control_look,
     } = source_overrides;
-    let (background_color, background_paint) =
-        runtime_paint::computed_background_for_profile(profile, computed, node_id)?;
+    let background = runtime_paint::computed_background_for_profile(profile, computed, node_id)?;
     let (computed_color, computed_background_color) =
         runtime_paint::computed_color_for_profile(profile, computed, node_id)?;
     let text_fill_color = (profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1)
@@ -455,10 +454,10 @@ pub(super) fn computed_element_output(
             .flatten(),
         layout_math_values: computed_layout_math_values(computed, source_math),
         properties: computed_properties,
-        background_color,
-        background_paint,
+        background_color: background.opaque,
+        background_paint: background.paint,
         computed_color,
-        computed_background_color,
+        computed_background_color: background.computed.or(computed_background_color),
         text_decoration_color,
         text_fill_color,
     })
