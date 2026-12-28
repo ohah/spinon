@@ -1,0 +1,2624 @@
+{
+  "schemaVersion": 1,
+  "bundler": "vite",
+  "platform": "android",
+  "mode": "development",
+  "files": [
+    {
+      "name": "app.js",
+      "kind": "javascript",
+      "bytes": 658147,
+      "sha256": "fa79c33e517d6eecbeab50bc89d319e2e1412f2b30eb495afc93aae535030777"
+    },
+    {
+      "name": "app.js.map",
+      "kind": "sourceMap",
+      "bytes": 1162107,
+      "sha256": "8d21ebe4b96df650c6675843eba7ac6112a71f7616ae2f586c35f3ea583ab476"
+    },
+    {
+      "name": "shell.html",
+      "kind": "html",
+      "bytes": 6571,
+      "sha256": "3ec8bd1ee84885d4c9a784aa312ef0cca5774527d4dbc0c3c2e08345fedd642c"
+    }
+  ],
+  "totals": {
+    "javascript": {
+      "count": 1,
+      "bytes": 658147
+    },
+    "stylesheet": {
+      "count": 0,
+      "bytes": 0
+    },
+    "font": {
+      "count": 0,
+      "bytes": 0
+    },
+    "image": {
+      "count": 0,
+      "bytes": 0
+    },
+    "sourceMap": {
+      "count": 1,
+      "bytes": 1162107
+    },
+    "html": {
+      "count": 1,
+      "bytes": 6571
+    }
+  },
+  "bytes": 1826825,
+  "stages": {
+    "bundleMs": 164.070333,
+    "writeMs": 5.546958999999987
+  },
+  "embedded": {
+    "files": [
+      {
+        "owner": "shell.html",
+        "kind": "stylesheet",
+        "offset": 133,
+        "bytes": 6381,
+        "sha256": "db1b329c5e5565682dd78bee066763c74945e092e81a27dbb13a130a1fc74b83",
+        "contentBytes": 6381,
+        "contentSha256": "db1b329c5e5565682dd78bee066763c74945e092e81a27dbb13a130a1fc74b83"
+      }
+    ],
+    "totals": {
+      "stylesheet": {
+        "count": 1,
+        "bytes": 6381,
+        "contentBytes": 6381
+      },
+      "image": {
+        "count": 0,
+        "bytes": 0,
+        "contentBytes": 0
+      }
+    }
+  },
+  "css": {
+    "parser": "lightningcss@1.33.0",
+    "sourceSha256": "db1b329c5e5565682dd78bee066763c74945e092e81a27dbb13a130a1fc74b83",
+    "status": "partial",
+    "rules": [
+      {
+        "id": 0,
+        "parent": null,
+        "type": "layer-statement",
+        "line": 2,
+        "column": 1,
+        "layers": [
+          [
+            "properties"
+          ]
+        ]
+      },
+      {
+        "id": 1,
+        "parent": null,
+        "type": "layer-statement",
+        "line": 3,
+        "column": 1,
+        "layers": [
+          [
+            "theme"
+          ],
+          [
+            "base"
+          ],
+          [
+            "components"
+          ],
+          [
+            "utilities"
+          ]
+        ]
+      },
+      {
+        "id": 2,
+        "parent": null,
+        "type": "layer-block",
+        "line": 4,
+        "column": 1,
+        "layer": [
+          "theme"
+        ]
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "type": "style",
+        "line": 5,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-class",
+              "kind": "root"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-class",
+              "kind": "host",
+              "selectors": null
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "--font-sans",
+            "kind": "custom",
+            "important": false
+          },
+          {
+            "property": "--font-mono",
+            "kind": "custom",
+            "important": false
+          },
+          {
+            "property": "--color-white",
+            "kind": "custom",
+            "important": false
+          },
+          {
+            "property": "--spacing",
+            "kind": "custom",
+            "important": false
+          },
+          {
+            "property": "--font-weight-semibold",
+            "kind": "custom",
+            "important": false
+          },
+          {
+            "property": "--radius-md",
+            "kind": "custom",
+            "important": false
+          },
+          {
+            "property": "--default-font-family",
+            "kind": "custom",
+            "important": false,
+            "references": [
+              {
+                "name": "--font-sans",
+                "fallback": false
+              }
+            ]
+          },
+          {
+            "property": "--default-mono-font-family",
+            "kind": "custom",
+            "important": false,
+            "references": [
+              {
+                "name": "--font-mono",
+                "fallback": false
+              }
+            ]
+          },
+          {
+            "property": "--color-brand-600",
+            "kind": "custom",
+            "important": false
+          },
+          {
+            "property": "--color-brand-700",
+            "kind": "custom",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "parent": null,
+        "type": "layer-block",
+        "line": 21,
+        "column": 1,
+        "layer": [
+          "base"
+        ]
+      },
+      {
+        "id": 5,
+        "parent": 4,
+        "type": "style",
+        "line": 22,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "universal"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "after"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "before"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "backdrop",
+              "vendorPrefix": []
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "file-selector-button",
+              "vendorPrefix": []
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "box-sizing",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "margin",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "padding",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "border",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "parent": 4,
+        "type": "style",
+        "line": 28,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "html"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-class",
+              "kind": "host",
+              "selectors": null
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "line-height",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "text-size-adjust",
+            "kind": "typed",
+            "important": false,
+            "prefixes": [
+              "webkit"
+            ]
+          },
+          {
+            "property": "tab-size",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "font-family",
+            "kind": "unparsed",
+            "important": false,
+            "references": [
+              {
+                "name": "--default-font-family",
+                "fallback": true
+              }
+            ]
+          },
+          {
+            "property": "font-feature-settings",
+            "kind": "unknown",
+            "important": false,
+            "references": [
+              {
+                "name": "--default-font-feature-settings",
+                "fallback": true
+              }
+            ]
+          },
+          {
+            "property": "font-variation-settings",
+            "kind": "unknown",
+            "important": false,
+            "references": [
+              {
+                "name": "--default-font-variation-settings",
+                "fallback": true
+              }
+            ]
+          },
+          {
+            "property": "-webkit-tap-highlight-color",
+            "kind": "unknown",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "parent": 4,
+        "type": "style",
+        "line": 37,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "hr"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "height",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 0
+            }
+          },
+          {
+            "property": "color",
+            "kind": "unparsed",
+            "important": false
+          },
+          {
+            "property": "border-top-width",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "parent": 4,
+        "type": "style",
+        "line": 42,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "abbr"
+            },
+            {
+              "type": "pseudo-class",
+              "kind": "where",
+              "selectors": [
+                [
+                  {
+                    "type": "attribute",
+                    "namespace": null,
+                    "name": "title",
+                    "operation": null
+                  }
+                ]
+              ]
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "text-decoration",
+            "kind": "typed",
+            "important": false,
+            "prefixes": [
+              "webkit"
+            ]
+          },
+          {
+            "property": "text-decoration",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "parent": 4,
+        "type": "style",
+        "line": 46,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "h1"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "h2"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "h3"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "h4"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "h5"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "h6"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "font-size",
+            "kind": "unparsed",
+            "important": false
+          },
+          {
+            "property": "font-weight",
+            "kind": "unparsed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "parent": 4,
+        "type": "style",
+        "line": 50,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "a"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "color",
+            "kind": "unparsed",
+            "important": false
+          },
+          {
+            "property": "text-decoration",
+            "kind": "unparsed",
+            "important": false,
+            "prefixes": [
+              "webkit"
+            ]
+          },
+          {
+            "property": "text-decoration",
+            "kind": "unparsed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "parent": 4,
+        "type": "style",
+        "line": 55,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "b"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "strong"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "font-weight",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "parent": 4,
+        "type": "style",
+        "line": 58,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "code"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "kbd"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "samp"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "pre"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "font-family",
+            "kind": "unparsed",
+            "important": false,
+            "references": [
+              {
+                "name": "--default-mono-font-family",
+                "fallback": true
+              }
+            ]
+          },
+          {
+            "property": "font-feature-settings",
+            "kind": "unknown",
+            "important": false,
+            "references": [
+              {
+                "name": "--default-mono-font-feature-settings",
+                "fallback": true
+              }
+            ]
+          },
+          {
+            "property": "font-variation-settings",
+            "kind": "unknown",
+            "important": false,
+            "references": [
+              {
+                "name": "--default-mono-font-variation-settings",
+                "fallback": true
+              }
+            ]
+          },
+          {
+            "property": "font-size",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "parent": 4,
+        "type": "style",
+        "line": 64,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "small"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "font-size",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "parent": 4,
+        "type": "style",
+        "line": 67,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "sub"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "sup"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "font-size",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "line-height",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "position",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "vertical-align",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "parent": 4,
+        "type": "style",
+        "line": 73,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "sub"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "bottom",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "em",
+              "value": -0.25
+            }
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "parent": 4,
+        "type": "style",
+        "line": 76,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "sup"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "top",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "em",
+              "value": -0.5
+            }
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "parent": 4,
+        "type": "style",
+        "line": 79,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "table"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "text-indent",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "border-color",
+            "kind": "unparsed",
+            "important": false
+          },
+          {
+            "property": "border-collapse",
+            "kind": "unknown",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "parent": 4,
+        "type": "style",
+        "line": 84,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-class",
+              "kind": "custom",
+              "name": "-moz-focusring"
+            },
+            {
+              "type": "pseudo-class",
+              "kind": "where",
+              "selectors": [
+                [
+                  {
+                    "type": "pseudo-class",
+                    "kind": "not",
+                    "selectors": [
+                      [
+                        {
+                          "type": "type",
+                          "name": "iframe"
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "outline",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "parent": 4,
+        "type": "style",
+        "line": 87,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "progress"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "vertical-align",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "parent": 4,
+        "type": "style",
+        "line": 90,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "summary"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "display",
+            "kind": "typed",
+            "important": false,
+            "display": {
+              "outside": "block",
+              "inside": "flow",
+              "listItem": true
+            }
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "parent": 4,
+        "type": "style",
+        "line": 93,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "ol"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "ul"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "menu"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "list-style",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "parent": 4,
+        "type": "style",
+        "line": 96,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "img"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "svg"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "video"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "canvas"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "audio"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "iframe"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "embed"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "object"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "display",
+            "kind": "typed",
+            "important": false,
+            "display": {
+              "outside": "block",
+              "inside": "flow",
+              "listItem": false
+            }
+          },
+          {
+            "property": "vertical-align",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "parent": 4,
+        "type": "style",
+        "line": 100,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "img"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "video"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "max-width",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "height",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "parent": 4,
+        "type": "style",
+        "line": 104,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "button"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "input"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "select"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "optgroup"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "textarea"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "file-selector-button",
+              "vendorPrefix": []
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "font",
+            "kind": "unparsed",
+            "important": false
+          },
+          {
+            "property": "font-feature-settings",
+            "kind": "unknown",
+            "important": false
+          },
+          {
+            "property": "font-variation-settings",
+            "kind": "unknown",
+            "important": false
+          },
+          {
+            "property": "letter-spacing",
+            "kind": "unparsed",
+            "important": false
+          },
+          {
+            "property": "color",
+            "kind": "unparsed",
+            "important": false
+          },
+          {
+            "property": "border-radius",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "background-color",
+            "kind": "typed",
+            "important": false,
+            "rgba": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "property": "opacity",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "parent": 4,
+        "type": "style",
+        "line": 114,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-class",
+              "kind": "where",
+              "selectors": [
+                [
+                  {
+                    "type": "type",
+                    "name": "select"
+                  },
+                  {
+                    "type": "pseudo-class",
+                    "kind": "is",
+                    "selectors": [
+                      [
+                        {
+                          "type": "attribute",
+                          "namespace": null,
+                          "name": "multiple",
+                          "operation": null
+                        }
+                      ],
+                      [
+                        {
+                          "type": "attribute",
+                          "namespace": null,
+                          "name": "size",
+                          "operation": null
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "combinator",
+              "value": "descendant"
+            },
+            {
+              "type": "type",
+              "name": "optgroup"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "font-weight",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 26,
+        "parent": 4,
+        "type": "style",
+        "line": 117,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-class",
+              "kind": "where",
+              "selectors": [
+                [
+                  {
+                    "type": "type",
+                    "name": "select"
+                  },
+                  {
+                    "type": "pseudo-class",
+                    "kind": "is",
+                    "selectors": [
+                      [
+                        {
+                          "type": "attribute",
+                          "namespace": null,
+                          "name": "multiple",
+                          "operation": null
+                        }
+                      ],
+                      [
+                        {
+                          "type": "attribute",
+                          "namespace": null,
+                          "name": "size",
+                          "operation": null
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "combinator",
+              "value": "descendant"
+            },
+            {
+              "type": "type",
+              "name": "optgroup"
+            },
+            {
+              "type": "combinator",
+              "value": "descendant"
+            },
+            {
+              "type": "type",
+              "name": "option"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "padding-inline-start",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 20
+            }
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "parent": 4,
+        "type": "style",
+        "line": 120,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "file-selector-button",
+              "vendorPrefix": []
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "margin-inline-end",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": 28,
+        "parent": 4,
+        "type": "style",
+        "line": 123,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "placeholder",
+              "vendorPrefix": []
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "opacity",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 29,
+        "parent": 4,
+        "type": "supports",
+        "line": 126,
+        "column": 3,
+        "condition": {
+          "type": "or",
+          "value": [
+            {
+              "type": "not",
+              "value": {
+                "type": "declaration",
+                "propertyId": {
+                  "property": "appearance",
+                  "vendor_prefix": [
+                    "webkit"
+                  ]
+                },
+                "value": "-apple-pay-button"
+              }
+            },
+            {
+              "type": "declaration",
+              "propertyId": {
+                "property": "contain-intrinsic-size"
+              },
+              "value": "1px"
+            }
+          ]
+        }
+      },
+      {
+        "id": 30,
+        "parent": 29,
+        "type": "style",
+        "line": 127,
+        "column": 5,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "placeholder",
+              "vendorPrefix": []
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "color",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "parent": 30,
+        "type": "supports",
+        "line": 129,
+        "column": 7,
+        "condition": {
+          "type": "declaration",
+          "propertyId": {
+            "property": "color"
+          },
+          "value": "color-mix(in lab, red, red)"
+        }
+      },
+      {
+        "id": 32,
+        "parent": 31,
+        "type": "nested-declarations",
+        "line": 129,
+        "column": 55,
+        "declarations": [
+          {
+            "property": "color",
+            "kind": "unparsed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 33,
+        "parent": 4,
+        "type": "style",
+        "line": 134,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "textarea"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "resize",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 34,
+        "parent": 4,
+        "type": "style",
+        "line": 137,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-search-decoration"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "appearance",
+            "kind": "typed",
+            "important": false,
+            "prefixes": [
+              "webkit"
+            ]
+          }
+        ]
+      },
+      {
+        "id": 35,
+        "parent": 4,
+        "type": "style",
+        "line": 140,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-date-and-time-value"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "min-height",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "lh",
+              "value": 1
+            }
+          },
+          {
+            "property": "text-align",
+            "kind": "unparsed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 36,
+        "parent": 4,
+        "type": "style",
+        "line": 144,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "display",
+            "kind": "typed",
+            "important": false,
+            "display": {
+              "outside": "inline",
+              "inside": "flex",
+              "listItem": false
+            }
+          }
+        ]
+      },
+      {
+        "id": 37,
+        "parent": 4,
+        "type": "style",
+        "line": 147,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit-fields-wrapper"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "padding",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 38,
+        "parent": 4,
+        "type": "style",
+        "line": 150,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit-year-field"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit-month-field"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit-day-field"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit-hour-field"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit-minute-field"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit-second-field"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit-millisecond-field"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-datetime-edit-meridiem-field"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "padding-block",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 39,
+        "parent": 4,
+        "type": "style",
+        "line": 153,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-calendar-picker-indicator"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "line-height",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 40,
+        "parent": 4,
+        "type": "style",
+        "line": 156,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-class",
+              "kind": "custom",
+              "name": "-moz-ui-invalid"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "box-shadow",
+            "kind": "unparsed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 41,
+        "parent": 4,
+        "type": "style",
+        "line": 159,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "button"
+            }
+          ],
+          [
+            {
+              "type": "type",
+              "name": "input"
+            },
+            {
+              "type": "pseudo-class",
+              "kind": "where",
+              "selectors": [
+                [
+                  {
+                    "type": "attribute",
+                    "namespace": null,
+                    "name": "type",
+                    "operation": {
+                      "operator": "equal",
+                      "value": "button",
+                      "caseSensitivity": "ascii-case-insensitive-if-in-html-element-in-html-document"
+                    }
+                  }
+                ],
+                [
+                  {
+                    "type": "attribute",
+                    "namespace": null,
+                    "name": "type",
+                    "operation": {
+                      "operator": "equal",
+                      "value": "reset",
+                      "caseSensitivity": "ascii-case-insensitive-if-in-html-element-in-html-document"
+                    }
+                  }
+                ],
+                [
+                  {
+                    "type": "attribute",
+                    "namespace": null,
+                    "name": "type",
+                    "operation": {
+                      "operator": "equal",
+                      "value": "submit",
+                      "caseSensitivity": "ascii-case-insensitive-if-in-html-element-in-html-document"
+                    }
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "file-selector-button",
+              "vendorPrefix": []
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "appearance",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 42,
+        "parent": 4,
+        "type": "style",
+        "line": 162,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-inner-spin-button"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "custom",
+              "name": "-webkit-outer-spin-button"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "height",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 43,
+        "parent": 4,
+        "type": "style",
+        "line": 165,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "attribute",
+              "namespace": null,
+              "name": "hidden",
+              "operation": null
+            },
+            {
+              "type": "pseudo-class",
+              "kind": "where",
+              "selectors": [
+                [
+                  {
+                    "type": "pseudo-class",
+                    "kind": "not",
+                    "selectors": [
+                      [
+                        {
+                          "type": "attribute",
+                          "namespace": null,
+                          "name": "hidden",
+                          "operation": {
+                            "operator": "equal",
+                            "value": "until-found",
+                            "caseSensitivity": "case-sensitive"
+                          }
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "display",
+            "kind": "typed",
+            "important": true
+          }
+        ]
+      },
+      {
+        "id": 44,
+        "parent": null,
+        "type": "layer-block",
+        "line": 169,
+        "column": 1,
+        "layer": [
+          "utilities"
+        ]
+      },
+      {
+        "id": 45,
+        "parent": 44,
+        "type": "style",
+        "line": 170,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "flex"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "display",
+            "kind": "typed",
+            "important": false,
+            "display": {
+              "outside": "block",
+              "inside": "flex",
+              "listItem": false
+            }
+          }
+        ]
+      },
+      {
+        "id": 46,
+        "parent": 44,
+        "type": "style",
+        "line": 173,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "items-center"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "align-items",
+            "kind": "typed",
+            "important": false,
+            "alignment": {
+              "value": "center",
+              "overflow": null
+            }
+          }
+        ]
+      },
+      {
+        "id": 47,
+        "parent": 44,
+        "type": "style",
+        "line": 176,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "gap-2"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "gap",
+            "kind": "unparsed",
+            "important": false,
+            "references": [
+              {
+                "name": "--spacing",
+                "fallback": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 48,
+        "parent": 44,
+        "type": "style",
+        "line": 179,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "rounded-md"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "border-radius",
+            "kind": "unparsed",
+            "important": false,
+            "references": [
+              {
+                "name": "--radius-md",
+                "fallback": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 49,
+        "parent": 44,
+        "type": "style",
+        "line": 182,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "bg-brand-600"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "background-color",
+            "kind": "unparsed",
+            "important": false,
+            "references": [
+              {
+                "name": "--color-brand-600",
+                "fallback": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 50,
+        "parent": 44,
+        "type": "style",
+        "line": 185,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "p-4"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "padding",
+            "kind": "unparsed",
+            "important": false,
+            "references": [
+              {
+                "name": "--spacing",
+                "fallback": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 51,
+        "parent": 44,
+        "type": "style",
+        "line": 188,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "font-semibold"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "--tw-font-weight",
+            "kind": "custom",
+            "important": false,
+            "references": [
+              {
+                "name": "--font-weight-semibold",
+                "fallback": false
+              }
+            ]
+          },
+          {
+            "property": "font-weight",
+            "kind": "unparsed",
+            "important": false,
+            "references": [
+              {
+                "name": "--font-weight-semibold",
+                "fallback": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 52,
+        "parent": 44,
+        "type": "style",
+        "line": 192,
+        "column": 3,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "text-white"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "color",
+            "kind": "unparsed",
+            "important": false,
+            "references": [
+              {
+                "name": "--color-white",
+                "fallback": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 53,
+        "parent": 44,
+        "type": "media",
+        "line": 195,
+        "column": 3,
+        "query": {
+          "mediaQueries": [
+            {
+              "qualifier": null,
+              "mediaType": "all",
+              "condition": {
+                "type": "feature",
+                "value": {
+                  "type": "plain",
+                  "name": "hover",
+                  "value": {
+                    "type": "ident",
+                    "value": "hover"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": 54,
+        "parent": 53,
+        "type": "style",
+        "line": 196,
+        "column": 5,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "hover:bg-brand-700"
+            },
+            {
+              "type": "pseudo-class",
+              "kind": "hover"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "background-color",
+            "kind": "unparsed",
+            "important": false,
+            "references": [
+              {
+                "name": "--color-brand-700",
+                "fallback": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 55,
+        "parent": 44,
+        "type": "media",
+        "line": 200,
+        "column": 3,
+        "query": {
+          "mediaQueries": [
+            {
+              "qualifier": null,
+              "mediaType": "all",
+              "condition": {
+                "type": "feature",
+                "value": {
+                  "type": "range",
+                  "name": "width",
+                  "operator": "greater-than-equal",
+                  "value": {
+                    "type": "length",
+                    "value": {
+                      "type": "value",
+                      "value": {
+                        "unit": "rem",
+                        "value": 40
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": 56,
+        "parent": 55,
+        "type": "style",
+        "line": 201,
+        "column": 5,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "sm:p-6"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "padding",
+            "kind": "unparsed",
+            "important": false,
+            "references": [
+              {
+                "name": "--spacing",
+                "fallback": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 57,
+        "parent": null,
+        "type": "property",
+        "line": 206,
+        "column": 1,
+        "name": "--tw-font-weight",
+        "syntax": {
+          "type": "universal"
+        },
+        "inherits": false,
+        "hasInitialValue": false
+      },
+      {
+        "id": 58,
+        "parent": null,
+        "type": "layer-block",
+        "line": 210,
+        "column": 1,
+        "layer": [
+          "properties"
+        ]
+      },
+      {
+        "id": 59,
+        "parent": 58,
+        "type": "supports",
+        "line": 211,
+        "column": 3,
+        "condition": {
+          "type": "or",
+          "value": [
+            {
+              "type": "and",
+              "value": [
+                {
+                  "type": "declaration",
+                  "propertyId": {
+                    "property": "hyphens",
+                    "vendor_prefix": [
+                      "webkit"
+                    ]
+                  },
+                  "value": "none"
+                },
+                {
+                  "type": "not",
+                  "value": {
+                    "type": "declaration",
+                    "propertyId": {
+                      "property": "margin-trim"
+                    },
+                    "value": "inline"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "value": [
+                {
+                  "type": "declaration",
+                  "propertyId": {
+                    "property": "-moz-orient"
+                  },
+                  "value": "inline"
+                },
+                {
+                  "type": "not",
+                  "value": {
+                    "type": "declaration",
+                    "propertyId": {
+                      "property": "color"
+                    },
+                    "value": "rgb(from red r g b)"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 60,
+        "parent": 59,
+        "type": "style",
+        "line": 212,
+        "column": 5,
+        "selectors": [
+          [
+            {
+              "type": "universal"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "before"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "after"
+            }
+          ],
+          [
+            {
+              "type": "pseudo-element",
+              "kind": "backdrop",
+              "vendorPrefix": []
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "--tw-font-weight",
+            "kind": "custom",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 61,
+        "parent": null,
+        "type": "style",
+        "line": 217,
+        "column": 1,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "body"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "margin",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "background",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "color",
+            "kind": "typed",
+            "important": false,
+            "rgba": [
+              19,
+              40,
+              70,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "id": 62,
+        "parent": null,
+        "type": "style",
+        "line": 218,
+        "column": 1,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "page"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "width",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 320
+            }
+          },
+          {
+            "property": "padding-top",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 48
+            }
+          }
+        ]
+      },
+      {
+        "id": 63,
+        "parent": null,
+        "type": "style",
+        "line": 219,
+        "column": 1,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "p"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "margin",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 64,
+        "parent": null,
+        "type": "style",
+        "line": 220,
+        "column": 1,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "title"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "height",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 48
+            }
+          },
+          {
+            "property": "font-size",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "line-height",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 65,
+        "parent": null,
+        "type": "style",
+        "line": 221,
+        "column": 1,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "sample"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "width",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 280
+            }
+          },
+          {
+            "property": "height",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 104
+            }
+          }
+        ]
+      },
+      {
+        "id": 66,
+        "parent": null,
+        "type": "style",
+        "line": 222,
+        "column": 1,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "square"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "width",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 32
+            }
+          },
+          {
+            "property": "height",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 32
+            }
+          },
+          {
+            "property": "background",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 67,
+        "parent": null,
+        "type": "style",
+        "line": 223,
+        "column": 1,
+        "selectors": [
+          [
+            {
+              "type": "class",
+              "name": "label"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "width",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 80
+            }
+          },
+          {
+            "property": "height",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 24
+            }
+          },
+          {
+            "property": "font-size",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "line-height",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      },
+      {
+        "id": 68,
+        "parent": null,
+        "type": "style",
+        "line": 224,
+        "column": 1,
+        "selectors": [
+          [
+            {
+              "type": "type",
+              "name": "button"
+            }
+          ]
+        ],
+        "declarations": [
+          {
+            "property": "display",
+            "kind": "typed",
+            "important": false,
+            "display": {
+              "outside": "block",
+              "inside": "flow",
+              "listItem": false
+            }
+          },
+          {
+            "property": "width",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 160
+            }
+          },
+          {
+            "property": "height",
+            "kind": "typed",
+            "important": false,
+            "length": {
+              "unit": "px",
+              "value": 48
+            }
+          },
+          {
+            "property": "box-sizing",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "margin",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "padding",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "border",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "border-radius",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "background",
+            "kind": "typed",
+            "important": false
+          },
+          {
+            "property": "color",
+            "kind": "typed",
+            "important": false,
+            "rgba": [
+              255,
+              255,
+              255,
+              1
+            ]
+          },
+          {
+            "property": "font-size",
+            "kind": "typed",
+            "important": false
+          }
+        ]
+      }
+    ],
+    "declarations": 121,
+    "warnings": []
+  }
+}

@@ -27,6 +27,8 @@ React, Vue, Svelte는 서로 다른 작성 문법과 상태 관리 방식을 가
 
 ## 구현 전 비교 모델
 
+U01 [문서 빌드의 CSS 규칙과 생성 유틸리티](../plan/u01-css-analysis.md)는 원본 CSS·두 파서·번들별 분석과 실제 화면 관찰을 구분한다.
+
 U03 [문서 앱의 Flex 재배치](../plan/u03-document-flex.md)는 축·줄 반전과 성장·수축·최소 크기·분수 배치를 수식, Chrome과 모바일 제출·화면으로 비교한다.
 
 J10은 [노드와 DOM 예외의 상수·트리 순서](../plan/j10-node-order.md)를 별도 Chrome 문서와 두 모바일·웹의 실제 앱에서 대조한다.

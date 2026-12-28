@@ -1,0 +1,50 @@
+[
+  {
+    "bundler": "vite",
+    "platform": "web",
+    "stages": 5,
+    "boxes": 30,
+    "maxError": 0,
+    "maxColorError": 0
+  },
+  {
+    "bundler": "vite",
+    "platform": "android",
+    "stages": 3,
+    "boxes": 18,
+    "maxError": 0,
+    "maxColorError": 0
+  },
+  {
+    "bundler": "vite",
+    "platform": "ios",
+    "stages": 3,
+    "boxes": 18,
+    "maxError": 0,
+    "maxColorError": 0
+  },
+  {
+    "bundler": "rspack",
+    "platform": "web",
+    "stages": 5,
+    "boxes": 30,
+    "maxError": 0,
+    "maxColorError": 0
+  },
+  {
+    "bundler": "rspack",
+    "platform": "android",
+    "stages": 3,
+    "boxes": 18,
+    "maxError": 0,
+    "maxColorError": 0
+  },
+  {
+    "bundler": "rspack",
+    "platform": "ios",
+    "stages": 3,
+    "boxes": 18,
+    "maxError": 0,
+    "maxColorError": 0
+  }
+]

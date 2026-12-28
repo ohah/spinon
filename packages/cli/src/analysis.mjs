@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { cssAnalysis } from './css-analysis.mjs';
 import { embeddedAssets } from './embedded.mjs';
 import { digest } from './graph-files.mjs';
 
@@ -36,7 +37,10 @@ export function saveAnalysis(out, bundle, bundleMs, writeMs) {
   const types = { 'app.js': 'javascript', 'app.js.map': 'sourceMap', 'index.html': 'html', 'shell.html': 'html' };
   const files = report.files.map(f => ({ ...f, kind: types[f.name] }));
   const result = analysis({ ...report, files, bundleMs, writeMs });
-  if (report.renderer === 'document') result.embedded = embeddedAssets(bundle);
+  if (report.renderer === 'document') {
+    result.embedded = embeddedAssets(bundle);
+    if (bundle.css) result.css = cssAnalysis(bundle.css);
+  }
   return persist(out, result);
 }
 

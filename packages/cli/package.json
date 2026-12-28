@@ -27,6 +27,7 @@
     "@babel/traverse": "7.29.20",
     "@modelcontextprotocol/sdk": "1.29.0",
     "zod": "4.4.3",
+    "lightningcss": "1.33.0",
     "magic-string": "0.30.21",
     "postcss": "8.5.35",
     "react": "19.2.8",

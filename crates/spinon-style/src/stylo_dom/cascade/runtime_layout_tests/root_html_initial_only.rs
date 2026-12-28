@@ -348,3 +348,76 @@ fn pseudo_elements_that_would_change_the_screen_are_rejected() {
         assert!(feature.ends_with(name), "{css} {feature}");
     }
 }
+
+#[test]
+fn variation_fallback_requires_an_undefined_property_across_the_document() {
+    let compute = |value: &str, other: &str, inline: &str| {
+        let (view, _) = view_for_inline_style(inline);
+        let sheets = [
+            format!("@layer base {{ div {{ font-variation-settings: {value} }} }}"),
+            other.to_owned(),
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(i, css)| StylesheetSource {
+            id: format!("page-{i}"),
+            base_url: "https://spinon.invalid/index.html".to_owned(),
+            origin: CssOrigin::Author,
+            css,
+        })
+        .collect::<Vec<_>>();
+        compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+            &view,
+            &sheets,
+            CssViewport::C04_FIXTURE,
+            Default::default(),
+        )
+    };
+    let default = "var(--axes, normal)";
+    for (value, sheet) in [
+        (default, ""),
+        (
+            "VAR(--axes, /**/ NORMAL) !important",
+            "div { --Axes: 'wght' 600 }",
+        ),
+        (r"var(--\61 xes, normal)", "/* --axes: 'wght' 900 */"),
+    ] {
+        let result = compute(value, sheet, "").unwrap();
+        assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    }
+    for (value, sheet, inline) in [
+        (default, ":root { --axes: 'wght' 800 }", ""),
+        (
+            default,
+            r"@media (width > 0px) { div { --\61 xes: normal } }",
+            "",
+        ),
+        (
+            default,
+            "@property --axes { syntax:'*'; inherits:false; initial-value:'wght' 600 }",
+            "",
+        ),
+        (default, "", "--axes:'wght' 700"),
+        ("var(--axes)", "", ""),
+        ("var(--axes, normal, 'wght' 500)", "", ""),
+        ("var(--axes, normal) 'wdth' 90", "", ""),
+        ("var(--axes, var(--other, normal))", "", ""),
+        ("var(--axes, 'wght' 600)", "", ""),
+    ] {
+        assert!(
+            matches!(
+                compute(value, sheet, inline),
+                Err(CssCascadeError::AuthorStylesheetDiagnostic { stylesheet_id, message, .. })
+                    if stylesheet_id == "page-0" && message.contains("font-variation-settings")
+            ),
+            "{value} {sheet} {inline}"
+        );
+    }
+    let deep = format!(
+        "{}div {{ --axes: normal }}{}",
+        "@media all {".repeat(65),
+        "}".repeat(65)
+    );
+    assert!(compute(default, &deep, "").is_err());
+    assert!(compute(default, "", "").is_ok());
+}

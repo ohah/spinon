@@ -12,14 +12,16 @@ import {compile} from '../src/bundle.mjs';
 import {devCompiler} from '../src/refresh.mjs';
 import {digest} from '../src/graph-files.mjs';
 import {mobileInput} from './record-host.mjs';
+import {observeUtilities} from './utilities/observe.mjs';
 import {observeLayout} from './grid/observe.mjs';
 import {observeOrder,stale} from './async/observe.mjs';
 import {simctl} from '../src/common.mjs';
 
-const [dir,bundler,platform,id,socket,kind]=process.argv.slice(2);
+const [dir,bundler,platform,id,socket,kind,generated]=process.argv.slice(2);
 const grid=kind==='grid';
 const flex=kind==='flex',layout=grid||flex;
-assert.ok(!kind||kind==='async'||layout);
+const utilities=kind==='utilities';
+assert.ok(!kind||kind==='async'||layout||utilities);
 const order=kind==='async';
 assert.ok(dir&&['vite','rspack'].includes(bundler)&&['web','android','ios'].includes(platform));
 const apple=platform==='ios',web=platform==='web';
@@ -33,7 +35,14 @@ if(apple) {
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const root=resolve(dir),project=join(root,'app');
 mkdirSync(root,{mode:0o700});
-cpSync(new URL(order?'./async/':layout?'../examples/'+kind+'/':'../examples/counter/',import.meta.url),project,{recursive:true});
+const example=order||utilities?'./'+kind+'/':'../examples/'+(layout?kind:'counter')+'/';
+cpSync(new URL(example,import.meta.url),project,{recursive:true});
+if(utilities){
+  const source=readFileSync(generated,'utf8');
+  assert.equal(digest(source),'c11cf6cff5c8e4b3053da8d328cda229884a6b59f9b4f3910d5b1a1f2023740b');
+  const file=join(project,'App.css');
+  writeFileSync(file,source+readFileSync(file,'utf8'));
+}
 const save=(name,value)=>writeFileSync(join(root,name+'.json'),JSON.stringify(value,null,2)+'\n');
 const bundle=await devCompiler(compile,project,platform,bundler,'document')();
 const css=readFileSync(join(project,'App.css'),'utf8');
@@ -78,12 +87,12 @@ try {
   }
   save('build',{platform,bundler,modules,files,css:digest(css),entry:digest(readFileSync(join(project,'App.jsx'))),
     ...(web&&{browser:js('navigator.userAgent')})});
-  const selector=layout?'#app .page,#app .page *':'#app .card,#app .card *,#app .page *';
-  const observe=()=>web?js("Array.from(document.querySelectorAll('"+selector+"'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe(order?'순서 검사':grid?'격자 검사':flex?'배치 검사':'내 카운터');
+  const selector=layout||utilities?'#app .page,#app .page *':'#app .card,#app .card *,#app .page *';
+  const observe=()=>web?js("Array.from(document.querySelectorAll('"+selector+"'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe(utilities?'스타일 검사':order?'순서 검사':grid?'격자 검사':flex?'배치 검사':'내 카운터');
   await until('문서',()=>events.some(e=>e.type==='document-frame'),60000);
   const inspect=()=>JSON.parse(execFileSync(process.execPath,[cli,'inspect','tree',...flags,'--session',session,'--json'])).data;
   let button;
-  if(order||layout){
+  if(order||layout||utilities){
     const capture=stage=>{
       const png=join(root,stage+'.png');
       if(web)agent('screenshot',png);
@@ -93,7 +102,7 @@ try {
       css.replace('flex; width: 320px','flex; width: 304px').replace('column-gap: 8px','column-gap: 12px'):
       flex?css.replace('flex; width: 320px','flex; width: 290px'):
       css.replace('padding: 20px','padding: 40px'));
-    const run=layout?observeLayout:observeOrder;
+    const run=utilities?observeUtilities:layout?observeLayout:observeOrder;
     await run({session,events,flex,web,host,agent,observe,inspect,until,save,capture,changeStyle});
     if(order&&process.env.SPINON_ASYNC_MCP==='1'){
       const test=fileURLToPath(new URL('../test/mcp.test.mjs',import.meta.url));

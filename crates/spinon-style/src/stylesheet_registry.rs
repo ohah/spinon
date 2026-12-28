@@ -5,6 +5,7 @@ use std::{
     sync::{Mutex, PoisonError},
 };
 mod css_profile;
+mod font_defaults;
 mod raw_style;
 mod root_html_diagnostics;
 pub(crate) use css_profile::{

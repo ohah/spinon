@@ -360,6 +360,8 @@ walk(step);</code></pre>
 
 ### 초기화 CSS와 규칙 묶기
 
+작성자 시트의 `font-variation-settings: var(--axes, normal)`은 모든 시트와 현재 인라인에 해당 사용자 속성의 선언이나 등록이 없을 때 기본값으로 처리한다. 대소문자와 이스케이프를 CSS 식별자로 비교한다. 조건 안의 정의도 보수적으로 센다. 정의가 있거나 스캔 깊이를 넘기거나 대체값이 단일 normal이 아니면 기존 스타일 진단을 보존한다. 글꼴 축을 직접 바꾸는 값은 이 경로에서 받지 않는다. [생성 CSS와 기본값 비교](evidence/u01-generated-css-2026-12-28/README.md)에서 두 모바일의 최초 오류와 수정 결과를 확인했다.
+
 `normalize.css`나 Tailwind의 `preflight.css` 같은 초기화 CSS를 고치지 않고 넣는다. 규칙은 `@layer`와 `@media`, `@supports`로 묶거나 다른 규칙 안에 적는다.
 
 ```html

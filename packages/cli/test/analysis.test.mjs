@@ -35,6 +35,7 @@ test('두 번들러의 세 플랫폼 분석은 출력 원본과 일치하며 네
       assert.deepEqual(response.data, report);
       assert.equal(report.schemaVersion, 1);
       assert.equal(Object.hasOwn(report, 'embedded'), false);
+      assert.equal(Object.hasOwn(report, 'css'), false);
       assert.equal(report.mode, 'development');
       assert.equal(report.platform, platform);
       assert.equal(report.bundler, bundler);
@@ -122,6 +123,8 @@ test('문서 앱의 analyze 응답과 분석 파일은 같은 스타일과 이�
     const report = JSON.parse(result.stdout).data;
     assert.deepEqual(report, JSON.parse(readFileSync(join(out, 'analysis.json'))));
     assert.equal(report.embedded.totals.stylesheet.bytes, readFileSync(join(project, 'App.css')).length);
+    assert.equal(report.css.sourceSha256,report.embedded.files[0].contentSha256);
+    assert.ok(report.css.rules.some(r=>r.type==='style'));
     assert.equal(report.embedded.totals.image.count, 1);
     assert.deepEqual(report.embedded.files.map(f => f.owner),
       [platform === 'web' ? 'index.html' : 'shell.html', 'app.js']);

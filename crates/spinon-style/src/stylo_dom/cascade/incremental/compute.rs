@@ -414,6 +414,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
     }
     let root_html_author_diagnostic = if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
     {
+        registry.check_font_defaults(view.inline_style_sources().map(|(_, css)| css));
         registry.first_runtime_root_html_text_paint_author_diagnostic()
     } else {
         registry.first_runtime_author_diagnostic()

@@ -1,0 +1,38 @@
+{
+  "platform": "web",
+  "bundler": "rspack",
+  "modules": [
+    "spinon/entry.jsx",
+    "App.jsx",
+    "vendor/react-dom/cjs/react-dom-client.development.js",
+    "vendor/react-dom/cjs/react-dom.development.js",
+    "vendor/react-dom/client.js",
+    "vendor/react-dom/index.js",
+    "vendor/react/cjs/react-jsx-runtime.development.js",
+    "vendor/react/cjs/react.development.js",
+    "vendor/react/index.js",
+    "vendor/react/jsx-runtime.js",
+    "vendor/scheduler/cjs/scheduler.development.js",
+    "vendor/scheduler/index.js"
+  ],
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 1162089,
+      "sha256": "18cf14cc4955f9d89f2f2451526b72fea8c51408f7e5b65a43b3803df7fab8b7"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 1365436,
+      "sha256": "605c4ef35cec13661e99fdb08698ba1fe13364039b8796771e84f7814c6426a4"
+    },
+    {
+      "name": "index.html",
+      "bytes": 6603,
+      "sha256": "b5187edd0bb174ec11b3c0722ee50d713f40b10638eb11b7c4d67e78619645be"
+    }
+  ],
+  "css": "db1b329c5e5565682dd78bee066763c74945e092e81a27dbb13a130a1fc74b83",
+  "entry": "982b6f5a84687401a732b7db6e281c7835d919076ddb49fe5700631199b6a134",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}

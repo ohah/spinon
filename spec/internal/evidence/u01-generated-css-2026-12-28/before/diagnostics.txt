@@ -1,0 +1,2 @@
+AuthorStylesheetDiagnostic { stylesheet_id: "host-style:1:3", line: 33, column: 5, message: "Unsupported property declaration: 'font-variation-settings', UnknownProperty" }
+AuthorStylesheetDiagnostic { stylesheet_id: "host-style:1:3", line: 60, column: 5, message: "Unsupported property declaration: 'font-variation-settings', UnknownProperty" }

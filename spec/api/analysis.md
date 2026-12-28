@@ -31,6 +31,16 @@ node packages/cli/src/main.mjs analyze --project packages/cli/examples/feed --pl
 - embedded.totals는 종류별로 count, bytes, contentBytes를 합산한다. 같은 문자열도 출력된 횟수만큼 센다. 파일 총량에는 이미 포함된 크기라서 최상위 bytes와 totals에 다시 더하지 않는다. 예제의 PNG는 원본 7,283바이트, JS 안에서 9,734바이트다.
 - 실행 여부나 실제 렌더링 횟수는 추정하지 않는다. 주석·소스맵, 템플릿 리터럴, 이스케이프나 조합으로 만든 주소, CSS 안의 URL과 외부 자원은 이미지 집계에서 제외한다. 삽입된 CSS가 셸과 일치하지 않거나 이미지가 포함된 JS를 파싱할 수 없으면 BUILD(6)로 종료한다.
 
+## 문서 CSS 규칙
+
+2026-12-28 · 0.1.0-draft · U01. 문서 앱에 비어 있지 않은 CSS가 있으면 `analyze`가 [규칙 분석](../../packages/cli/src/css-analysis.mjs)을 추가한다. 위 feed 명령의 analysis.json에서 css.rules를 읽을 수 있다. `spinon analyze --project packages/cli/examples/flex --platform android --out flex-report --json`은 Flex 예제의 규칙과 선언을 출력한다. 일반 앱, graph와 CSS가 빈 문서에는 css가 없다.
+
+- css.parser는 lightningcss@1.33.0이다. sourceSha256은 HTML에 넣은 UTF-8 CSS의 해시다. 한 빌드 안에서만 쓰는 rules의 id는 배열 인덱스이고 parent는 바깥 규칙 id 또는 null이다. line과 column은 삽입한 CSS에서 1부터 센 규칙 위치다. 프레임워크가 먼저 조합한 CSS이면 원래 컴포넌트의 위치와 다를 수 있다.
+- type으로 style·nested-declarations·layer-block·layer-statement·media·supports·property를 구분한다. selectors, layer 또는 layers, query와 condition은 해당 파서의 구문 트리다. property는 이름·구문·상속 여부·초깃값 유무를 기록한다. 나머지 규칙은 opaque로 남기고 안쪽을 펼치지 않는다.
+- css.declarations는 변환한 선언 수다. 규칙별 declarations는 일반 선언, 중요 선언 순서로 묶고 각 묶음에서 중복과 순서를 유지한다. property는 정규화된 이름이며 important와 해당하는 prefixes를 별도로 기록한다. kind는 파서가 값의 형식을 읽은 typed, 사용자 속성 custom, 이름을 아는 토큰 값 unparsed, 기타 속성 unknown이다. display·정렬·길이·RGB·일부 Flex 값에는 해당하는 구조화된 값이 추가된다. references는 var의 이름과 대체값 유무를 토큰 순서로 보여 준다.
+- status가 parsed이면 이 분석 형식으로 읽은 것이다. 파서 경고, opaque, unknown 또는 변수 참조 없는 unparsed가 있으면 partial이다. warnings에는 파서의 유형과 위치가 있다. 구문 분석에 실패하면 syntax, UTF-8 입력 128 KiB, 규칙 1,024개, 선언 4,096개, 규칙 중첩 32단계, 값 탐색 48단계, 경고 128개, 압축하지 않은 한 줄 JSON 512 KiB 한도 중 하나를 넘으면 limit이다. 두 경우 모두 규칙 일부를 반환하지 않으며 기존 파일 분석은 유지한다.
+- 분석용 변환은 출력 앱 CSS를 고쳐 쓰거나 외부 CSS를 요청하지 않는다. 계산값, 변수 치환 여부와 지원 판정은 [Tailwind 생성물의 실제 화면](../internal/evidence/u01-generated-css-2026-12-28/README.md)처럼 별도 비교가 필요하다.
+
 ## 모바일 그래프 분석
 
 2026-12-28부터 [graph 명령](cli.md#로컬-모듈-그래프)도 production 빌드 후 `analysis.json`을 쓴다. CLI 응답의 `data.analysis`는 이 파일의 상대 경로 문자열이다. 명령 예제의 graph-android 또는 graph-ios 디렉터리에서 같은 스키마의 보고서를 확인할 수 있다. analyze의 기존 출력은 그대로다.
