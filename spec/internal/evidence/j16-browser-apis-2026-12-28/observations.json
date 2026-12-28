@@ -1,0 +1,218 @@
+{
+  "apis": [
+    "XMLHttpRequest",
+    "requestIdleCallback",
+    "cancelIdleCallback",
+    "navigator.geolocation",
+    "navigator.mediaDevices",
+    "navigator.clipboard",
+    "navigator.share",
+    "navigator.canShare"
+  ],
+  "web": [
+    "function",
+    "function",
+    "function",
+    "object",
+    "object",
+    "object",
+    "function",
+    "function"
+  ],
+  "android": [
+    "undefined",
+    "undefined",
+    "undefined",
+    "undefined",
+    "undefined",
+    "undefined",
+    "undefined",
+    "undefined"
+  ],
+  "ios": [
+    "undefined",
+    "undefined",
+    "undefined",
+    "undefined",
+    "undefined",
+    "undefined",
+    "undefined",
+    "undefined"
+  ],
+  "bundles": [
+    {
+      "framework": "react",
+      "platform": "web",
+      "bundler": "vite",
+      "original": true,
+      "js": "191a3d6177050270dca17ae9c433482daef32c406b77ebb8f3fbc507a10b2266",
+      "refs": {}
+    },
+    {
+      "framework": "react",
+      "platform": "web",
+      "bundler": "rspack",
+      "original": true,
+      "js": "831235685889e9894557d47d9530d2bd2dd06f93d7a72dc5a4dbad7499c5a401",
+      "refs": {}
+    },
+    {
+      "framework": "react",
+      "platform": "android",
+      "bundler": "vite",
+      "original": true,
+      "js": "582d8643d4eafa2ae911a3edb1f71ee16b6de6efdd32d57e0cd564c509d3c28b",
+      "refs": {},
+      "permissions": []
+    },
+    {
+      "framework": "react",
+      "platform": "android",
+      "bundler": "rspack",
+      "original": true,
+      "js": "3a93fee4a7d59af535320cbbcbf83136e4e3330db9d464edb4a831025a0270c3",
+      "refs": {},
+      "permissions": []
+    },
+    {
+      "framework": "react",
+      "platform": "ios",
+      "bundler": "vite",
+      "original": true,
+      "js": "582d8643d4eafa2ae911a3edb1f71ee16b6de6efdd32d57e0cd564c509d3c28b",
+      "refs": {},
+      "usageDescriptions": []
+    },
+    {
+      "framework": "react",
+      "platform": "ios",
+      "bundler": "rspack",
+      "original": true,
+      "js": "3a93fee4a7d59af535320cbbcbf83136e4e3330db9d464edb4a831025a0270c3",
+      "refs": {},
+      "usageDescriptions": []
+    },
+    {
+      "framework": "vue",
+      "platform": "web",
+      "bundler": "vite",
+      "original": true,
+      "js": "d5adb1633ffa3ab4b4ccfa177a6480195b516cbb0ddadca1ce8f9c360fec4489",
+      "refs": {
+        "requestIdleCallback": 1,
+        "cancelIdleCallback": 1
+      }
+    },
+    {
+      "framework": "vue",
+      "platform": "android",
+      "bundler": "vite",
+      "original": true,
+      "js": "dcabf25f3da5404afad6f10bf65833d02d31438a1799d7d1b318a957089974e8",
+      "refs": {
+        "requestIdleCallback": 1,
+        "cancelIdleCallback": 1
+      },
+      "permissions": []
+    },
+    {
+      "framework": "vue",
+      "platform": "ios",
+      "bundler": "vite",
+      "original": true,
+      "js": "dcabf25f3da5404afad6f10bf65833d02d31438a1799d7d1b318a957089974e8",
+      "refs": {
+        "requestIdleCallback": 1,
+        "cancelIdleCallback": 1
+      },
+      "usageDescriptions": []
+    },
+    {
+      "framework": "vue",
+      "platform": "web",
+      "bundler": "rspack",
+      "original": true,
+      "js": "17a7c5d5191a1243bc38de705bd9b6403d943f175dbd06a74d9b9c1c7d1a25e6",
+      "refs": {
+        "requestIdleCallback": 3,
+        "cancelIdleCallback": 3
+      }
+    },
+    {
+      "framework": "vue",
+      "platform": "android",
+      "bundler": "rspack",
+      "original": true,
+      "js": "8b2a9c70feb8e5ddd3a8c59d1e3ccf01f49dc635849c6db3a0ce8746a49d034e",
+      "refs": {
+        "requestIdleCallback": 3,
+        "cancelIdleCallback": 3
+      },
+      "permissions": []
+    },
+    {
+      "framework": "vue",
+      "platform": "ios",
+      "bundler": "rspack",
+      "original": true,
+      "js": "8b2a9c70feb8e5ddd3a8c59d1e3ccf01f49dc635849c6db3a0ce8746a49d034e",
+      "refs": {
+        "requestIdleCallback": 3,
+        "cancelIdleCallback": 3
+      },
+      "usageDescriptions": []
+    },
+    {
+      "framework": "svelte",
+      "platform": "web",
+      "bundler": "vite",
+      "original": true,
+      "js": "70636cd2b097bd8104703c16d3bd52c75ea5992ff015282879c332a2a6a99ec4",
+      "refs": {}
+    },
+    {
+      "framework": "svelte",
+      "platform": "android",
+      "bundler": "vite",
+      "original": true,
+      "js": "0b3623392c827184aa6b4e472564ac1cf96e47c0b82476d72c188b620bf45bf7",
+      "refs": {},
+      "permissions": []
+    },
+    {
+      "framework": "svelte",
+      "platform": "ios",
+      "bundler": "vite",
+      "original": true,
+      "js": "0b3623392c827184aa6b4e472564ac1cf96e47c0b82476d72c188b620bf45bf7",
+      "refs": {},
+      "usageDescriptions": []
+    },
+    {
+      "framework": "svelte",
+      "platform": "web",
+      "bundler": "rspack",
+      "original": true,
+      "js": "314006d1a58f81c5fc03de3b5bd92863b9a516c8874963b431e7e8ba12a4b309",
+      "refs": {}
+    },
+    {
+      "framework": "svelte",
+      "platform": "android",
+      "bundler": "rspack",
+      "original": true,
+      "js": "cd9d6cabdebd7b19fed65921ebf4c6c23b2f4ba003ef66861aa231a64ea4dfa1",
+      "refs": {},
+      "permissions": []
+    },
+    {
+      "framework": "svelte",
+      "platform": "ios",
+      "bundler": "rspack",
+      "original": true,
+      "js": "cd9d6cabdebd7b19fed65921ebf4c6c23b2f4ba003ef66861aa231a64ea4dfa1",
+      "refs": {},
+      "usageDescriptions": []
+    }
+  ]
+}

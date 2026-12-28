@@ -93,3 +93,47 @@ test('프로젝트 루트의 별칭으로 빌드해도 중첩 모듈의 진단�
     assert.deepEqual(alias.report.files, direct.report.files);
   }
 });
+
+test('브라우저 요청과 유휴 콜백, 권한이 필요한 장치 접근의 실제 경로를 구분한다',()=>{
+  const source=`new XMLHttpRequest();
+globalThis.requestIdleCallback(fn); cancelIdleCallback(1);
+navigator.geolocation; globalThis.navigator?.mediaDevices;
+navigator['clipboard']; navigator.share; globalThis['navigator'].canShare;
+typeof navigator.geolocation;
+typeof globalThis.navigator?.clipboard; typeof XMLHttpRequest;
+function local(navigator, XMLHttpRequest, requestIdleCallback) {
+  return [navigator.mediaDevices,new XMLHttpRequest(),requestIdleCallback(fn)];
+}
+type API = typeof navigator.mediaDevices;`;
+  assert.deepEqual(inspect(source,'web'),[]);
+  for (const platform of ['ios','android']) {
+    const refs=inspect(source,platform);
+    assert.deepEqual(refs.map(x=>x.api),['XMLHttpRequest','requestIdleCallback','cancelIdleCallback',
+      'navigator.geolocation','navigator.mediaDevices','navigator.clipboard','navigator.share',
+      'navigator.canShare','navigator.geolocation']);
+    assert.deepEqual(refs.map(x=>x.line),[1,2,2,3,3,4,4,4,5]);
+    assert.ok(refs.every(x=>x.kind==='browser-global'&&x.file==='App.tsx'));
+    assert.equal(refs[0].column,5);
+  }
+});
+
+test('브라우저 API 경고는 두 번들러의 React·Vue·Svelte에서 원문 위치를 가리킨다',async t=>{
+  const {compileFramework}=await import('../src/frameworks.mjs');
+  const dir=realpathSync(mkdtempSync(join(tmpdir(),'spinon-api-')));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const probe="export function inspectDevice(){ return navigator.mediaDevices; }";
+  writeFileSync(join(dir,'App.jsx'),"export default ()=> <button>1</button>;\n"+probe);
+  for (const framework of ['vue','svelte']) {
+    const open=framework==='vue'?'<script setup>':'<script>';
+    const markup=framework==='vue'?'<template><button>1</button></template>':'<button>1</button>';
+    writeFileSync(join(dir,'App.'+framework),open+'\n'+probe.slice(7)+'\n</script>\n'+markup);
+  }
+  for (const bundler of ['vite','rspack']) for (const framework of ['jsx','vue','svelte']) {
+    const build=platform=>framework==='jsx' ? compile(dir,platform,'development',bundler)
+      : compileFramework(dir,platform,'development',framework,bundler);
+    const info=await build('android');
+    assert.deepEqual(info.report.diagnostics,[{kind:'browser-global',api:'navigator.mediaDevices',
+      file:'App.'+framework,line:2,column:probe.indexOf('navigator')+1-(framework==='jsx'?0:7)}]);
+    assert.deepEqual((await build('web')).report.diagnostics,[]);
+  }
+});

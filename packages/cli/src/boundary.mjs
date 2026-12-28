@@ -6,9 +6,11 @@ import { isElementCall, markElements } from './source-locations.mjs';
 import { Diagnostic } from './common.mjs';
 
 const browser = new Set(['window','open','location','history','frames','parent','top','opener',
+  'XMLHttpRequest','requestIdleCallback','cancelIdleCallback',
   'Worker','SharedWorker','WorkerGlobalScope','importScripts','ServiceWorker','ServiceWorkerContainer',
   'OffscreenCanvas','HTMLCanvasElement','CanvasRenderingContext2D','ImageBitmap','createImageBitmap',
   'WebGLRenderingContext','WebGL2RenderingContext','GPU','GPUDevice','GPUCanvasContext']);
+const browserNavigator = new Set(['serviceWorker','gpu','geolocation','mediaDevices','clipboard','share','canShare']);
 const node = new Set(['process','fs','Buffer','setImmediate','clearImmediate','__filename','__dirname']);
 const member = path=>path?.isMemberExpression() || path?.isOptionalMemberExpression();
 const property = path=>{
@@ -65,8 +67,11 @@ function findReferences(code,file,mobile,syntax,graph,elements) {
     if (node.has(name)) return record(path,name,'node-global');
     if (!mobile) return;
     if (browser.has(name)) return record(path,name,'browser-global');
-    if (name==='navigator' && ['serviceWorker','gpu'].includes(access))
+    if (name==='navigator' && browserNavigator.has(access)) {
+      // navigator 자체가 없어도 안전한 전역 존재 검사만 제외한다.
+      if (parent.node.optional && member(path) && parent.parentPath.isUnaryExpression({operator:'typeof'})) return;
       record(path,'navigator.'+access,'browser-global');
+    }
     if (name==='document' && access==='createElement' && parent.parentPath.isCallExpression() &&
         literal(parent.parentPath.node.arguments[0])?.toLowerCase()==='canvas')
       record(path,'canvas','browser-global');

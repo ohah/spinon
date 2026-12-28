@@ -70,6 +70,12 @@ void Wait(const Session &session, const std::string &condition) {
 }  // namespace
 
 int main(int argc, char **argv) {
+  if (argc == 3 && std::strcmp(argv[1], "--browser-apis") == 0) {
+    auto session = Open();
+    Check(Eval(session, Read(argv[2])) == 0, "추가 브라우저 API 노출 비교");
+    std::puts("browser_apis=matched");
+    return 0;
+  }
   if (argc == 3 && std::strcmp(argv[1], "--user-timing") == 0) return CheckUserTiming(Read(argv[2]));
   if (argc == 5 && std::strcmp(argv[1], "--ota-stream") == 0) return CheckOta(argv[2], argv[3], std::atoi(argv[4]), true);
   if (argc == 5 && std::strcmp(argv[1], "--ota") == 0) return CheckOta(argv[2], argv[3], std::atoi(argv[4]));
