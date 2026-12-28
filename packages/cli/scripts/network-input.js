@@ -56,6 +56,7 @@ async function run() {
     await byteChecks(check, send, mobile)
     await responseChecks(check, mobile)
     await receiveChecks(check, send, mobile)
+    await sendChecks(check, send, rejects, mobile)
     status.value = '완료 ' + checked
   } catch (error) {
     status.value = '실패 ' + checked + ' ' + error.name

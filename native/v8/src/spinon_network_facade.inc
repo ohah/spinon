@@ -16,14 +16,36 @@ if (submitNetwork) {
     const record = forget(id)
     if (!record) return
     cancelNetwork(id)
+    if (record.source) stopSource(record.source,reason)
     if (record.control) record.control.error(reason)
     if (record.reject) record.reject(reason)
+  }
+  async function supply(id, record) {
+    record.reading = true
+    try {
+      const {done,value} = await readDefault(record.reader)
+      if (!inFlight.has(id)) return
+      if (!done && ++record.sentChunks > maxResponseChunks) fail()
+      const bytes = done ? new NativeBytes() : responseChunk(value,record.remaining)
+      record.remaining -= bytes.byteLength
+      if (!submitNetwork(id,done ? '.' : '+',bytes)) fail()
+      if (done) record.reader = record.source = null
+      record.reading = false
+    } catch {
+      stop(id,new TypeError('요청 본문 전송 실패'))
+    }
   }
   function finish(id, meta, bytes) {
     const record = inFlight.get(id)
     if (!record) return
     try {
       if (!meta) fail()
+      if (meta === '?') {
+        if (!record.reader || record.reading) fail()
+        supply(id,record)
+        return
+      }
+      if (record.reader) fail()
       if (meta === '+') {
         if (!record.control || !bytes.byteLength ||
             ++record.chunks > maxResponseChunks ||
@@ -69,12 +91,17 @@ if (submitNetwork) {
         opts.mode === 'no-cors' || opts.keepalive) fail()
     const state = request(new Request(input, opts))
     const signal = state.signal
-    if (signal.aborted) throw signal.reason
+    const source = state.producer ? state.stream : null
+    if (signal.aborted || inFlight.size >= 8 || last >= 0xffffffff) {
+      const reason = signal.aborted ? signal.reason : new TypeError('요청 한도 초과')
+      if (source) stopSource(source,reason)
+      throw reason
+    }
     const headers = Object.create(null)
     for (const [name, values] of fields(state.headers).map) headers[name] = values.join(', ')
-    const meta = writeJson({url:state.url, method:state.method, headers})
-    const body = consume(state)
-    if (inFlight.size >= 8 || last >= 0xffffffff) fail()
+    const meta = writeJson({url:state.url, method:state.method, headers, stream:!!source})
+    const body = source ? new NativeBytes() : consume(state)
+    const reader = source ? new ReadableStreamDefaultReader(source) : null
     const id = ++last
     return new AsyncResult((resolve, reject) => {
       function abort() {
@@ -82,7 +109,8 @@ if (submitNetwork) {
       }
       if (signal.aborted) return reject(signal.reason)
       listen.call(signal, 'abort', abort, {once:true})
-      inFlight.set(id, {signal, abort, resolve, reject, chunks:0, received:0})
+      inFlight.set(id, {signal, abort, resolve, reject, chunks:0, received:0,
+        source, reader, reading:false, sentChunks:0, remaining:maxResponseBytes})
       if (!submitNetwork(id, meta, body)) finish(id, '', null)
     })
   }

@@ -86,7 +86,7 @@ requestAnimationFrame(first => {
 })();
 ```
 
-[HTTP 폼과 바이트 검사](../internal/evidence/j07-byob-2026-12-28/README.md)는 [전송을 켠 앱](network.md)의 1 MiB 이내 데이터를 사용했다. [앱 전환 검사](../internal/evidence/j07-streams-2026-12-27/README.md)에서 복귀 시 파일 바이트와 읽기 상태를 확인했다. [HTTP 응답은 나누어 읽을 수 있다](network.md#응답을-나누어-읽기). 생산자 스트림을 요청 본문으로 전달하는 동작은 지원 범위 밖이다.
+[HTTP 폼과 바이트 검사](../internal/evidence/j07-byob-2026-12-28/README.md)는 [전송을 켠 앱](network.md)의 1 MiB 이내 데이터를 사용했다. [앱 전환 검사](../internal/evidence/j07-streams-2026-12-27/README.md)에서 복귀 시 파일 바이트와 읽기 상태를 확인했다. [HTTP 응답은 나누어 읽을 수 있다](network.md#응답을-나누어-읽기). [POST 본문으로 스트림 보내기](network.md#요청을-나누어-보내기)는 duplex로 half를 지정해야 한다.
 
 ## 응답에 스트림 전달
 

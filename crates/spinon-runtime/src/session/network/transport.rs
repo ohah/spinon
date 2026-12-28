@@ -11,6 +11,7 @@ pub(super) struct Request {
     method: Method,
     headers: header::HeaderMap,
     body: Vec<u8>,
+    pub(super) stream: bool,
 }
 
 pub(super) fn origin(value: &str) -> Option<Url> {
@@ -60,6 +61,11 @@ pub(super) fn parse(allowed: &Url, meta: &[u8], body: &[u8]) -> Option<Request> 
         "POST" => Method::POST,
         _ => return None,
     };
+    let stream = match info.get("stream") {
+        None | Some(Value::Bool(false)) => false,
+        Some(Value::Bool(true)) if method == Method::POST && body.is_empty() => true,
+        _ => return None,
+    };
     let mut headers = header::HeaderMap::new();
     for (name, value) in info.get("headers")?.as_object()? {
         let field = match name.as_str() {
@@ -83,10 +89,12 @@ pub(super) fn parse(allowed: &Url, meta: &[u8], body: &[u8]) -> Option<Request> 
         method,
         headers,
         body: body.to_vec(),
+        stream,
     })
 }
 
 pub(super) enum Part {
+    Ready,
     Headers { meta: Vec<u8>, empty: bool },
     Bytes(Vec<u8>),
     End,
@@ -95,7 +103,10 @@ pub(super) enum Part {
 
 impl Part {
     pub(super) fn terminal(&self) -> bool {
-        !matches!(self, Self::Headers { empty: false, .. } | Self::Bytes(_))
+        !matches!(
+            self,
+            Self::Ready | Self::Headers { empty: false, .. } | Self::Bytes(_)
+        )
     }
 }
 
@@ -103,16 +114,23 @@ impl Part {
 pub(super) async fn send(
     client: Client,
     request: Request,
+    source: Option<super::upload::Source>,
     mut publish: impl FnMut(Part) -> bool,
 ) -> Option<()> {
     let head = request.method == Method::HEAD;
     let mut builder = client
         .request(request.method.clone(), request.url)
         .headers(request.headers);
-    if request.method == Method::POST {
+    let completion = source.as_ref().map(|s| s.completion());
+    if let Some(source) = source {
+        builder = builder.body(reqwest::Body::wrap(source));
+    } else if request.method == Method::POST {
         builder = builder.body(request.body);
     }
     let mut response = builder.send().await.ok()?;
+    if completion.is_some_and(|flag| !flag.load(std::sync::atomic::Ordering::Acquire)) {
+        return None;
+    }
     let status = response.status();
     if matches!(status.as_u16(), 301 | 302 | 303 | 307 | 308)
         || status.as_u16() < 200

@@ -1,6 +1,7 @@
 #[cfg(test)]
 mod tests;
 mod transport;
+mod upload;
 
 #[cfg(feature = "settings-host")]
 pub(super) fn parse_origin(value: &str) -> Option<Url> {
@@ -32,6 +33,7 @@ pub(super) struct Reply {
 #[derive(Default)]
 pub(super) struct Queue {
     active: HashMap<u32, AbortHandle>,
+    uploads: HashMap<u32, upload::Upload>,
     pub(super) replies: VecDeque<Reply>,
 }
 
@@ -40,6 +42,7 @@ impl Queue {
         for (_, handle) in self.active.drain() {
             handle.abort();
         }
+        self.uploads.clear();
         self.replies.clear();
     }
 
@@ -47,12 +50,21 @@ impl Queue {
         let reply = self.replies.pop_front()?;
         if reply.data.terminal() {
             self.active.remove(&reply.id);
+            self.uploads.remove(&reply.id);
         }
         Some(reply)
     }
 
     fn publish(&mut self, id: u32, data: Part) -> bool {
         if !self.active.contains_key(&id) {
+            return false;
+        }
+        if matches!(data, Part::Ready)
+            && !self
+                .uploads
+                .get_mut(&id)
+                .is_some_and(upload::Upload::request)
+        {
             return false;
         }
         // 일시 정지 중에도 작은 HTTP 조각 수만큼 큐 항목이 늘어나지 않게 한다.
@@ -71,7 +83,19 @@ impl Queue {
         true
     }
 
+    fn supply(&mut self, id: u32, end: bool, body: &[u8]) -> bool {
+        let accepted = self
+            .uploads
+            .get_mut(&id)
+            .is_some_and(|upload| upload.supply(end, body));
+        if accepted && end {
+            self.uploads.remove(&id);
+        }
+        accepted
+    }
+
     fn cancel(&mut self, id: u32) {
+        self.uploads.remove(&id);
         if let Some(task) = self.active.remove(&id) {
             task.abort();
             self.replies.retain(|r| r.id != id);
@@ -154,6 +178,11 @@ impl Host {
     }
 
     fn submit(&self, id: u32, meta: &[u8], body: &[u8]) -> bool {
+        if matches!(meta, b"+" | b".") {
+            return lock(&self.scheduler.state)
+                .network
+                .supply(id, meta == b".", body);
+        }
         let Some(request) = transport::parse(&self.origin, meta, body) else {
             return false;
         };
@@ -169,19 +198,28 @@ impl Host {
         }
         let weak = Arc::downgrade(&self.scheduler);
         let client = self.client.clone();
-        let task = executor.spawn(async move {
-            let publish = |part| {
-                let Some(scheduler) = weak.upgrade() else {
-                    return false;
-                };
-                let mut state = lock(&scheduler.state);
-                if state.stopped || !state.network.publish(id, part) {
-                    return false;
-                }
-                scheduler.wake();
-                true
+        let publish = move |part| {
+            let Some(scheduler) = weak.upgrade() else {
+                return false;
             };
-            if transport::send(client, request, publish).await.is_none() {
+            let mut state = lock(&scheduler.state);
+            if state.stopped || !state.network.publish(id, part) {
+                return false;
+            }
+            scheduler.wake();
+            true
+        };
+        let source = request.stream.then(|| {
+            let notify = publish.clone();
+            let (upload, source) = upload::Upload::pair(move || notify(Part::Ready));
+            state.network.uploads.insert(id, upload);
+            source
+        });
+        let task = executor.spawn(async move {
+            if transport::send(client, request, source, &publish)
+                .await
+                .is_none()
+            {
                 publish(Part::Failure);
             }
         });
@@ -235,6 +273,7 @@ unsafe extern "C" fn cancel(user: *mut c_void, id: u32) {
 impl Reply {
     pub(super) fn deliver(self, runtime: *mut SpinonV8Runtime) -> i32 {
         let (meta, body): (&[u8], &[u8]) = match &self.data {
+            Part::Ready => (b"?", &[]),
             Part::Headers { meta, .. } => (meta, &[]),
             Part::Bytes(bytes) => (b"+", bytes),
             Part::End => (b".", &[]),

@@ -102,6 +102,19 @@ function options(value) {
   if (value != null && !object(value)) fail();
   return value ?? {};
 }
+// 복제와 달리 하나의 새 본문으로 이전한다. 원본은 즉시 잠그고 사용 표시한다.
+function moveBody(source) {
+  const reader = new ReadableStreamDefaultReader(source);
+  disturb(streamState(source));
+  return new ReadableStream({
+    async pull(control) {
+      const {done,value} = await readDefault(reader);
+      if (done) control.close();
+      else control.enqueue(value);
+    },
+    cancel(reason) { return cancelStream(streamState(source),reason); },
+  },{highWaterMark:0});
+}
 class Request {
   constructor(input, init = undefined) {
     if (!arguments.length) fail();
@@ -121,7 +134,21 @@ class Request {
     const signal = source == null ? new Controller().signal : Signal.any([source]);
     const state = {url:url.href,method,headers,signal};
     const value = opts.body;
+    const duplex = opts.duplex;
+    if (duplex !== undefined && string(duplex) !== 'half') fail();
     const transfer = value == null && original;
+    const producer = transfer ? original.producer : streams.has(value);
+    if (producer) {
+      if (method !== 'POST' || (!transfer && duplex === undefined) ||
+          opts.keepalive || opts.mode === 'no-cors') fail();
+      state.stream = transfer ? original.stream : value;
+      checkAvailable(state);
+      if (transfer) state.stream = moveBody(state.stream);
+      state.producer = true;
+      installBody(state,{bytes:null,type:null});
+      requests.set(this,state);
+      return;
+    }
     if (transfer) checkAvailable(original);
     const body = transfer ? {bytes:original.bytes,type:null} : extract(value);
     if (body.bytes !== null && (method === 'GET' || method === 'HEAD')) fail();
@@ -130,6 +157,7 @@ class Request {
     if (transfer && body.bytes !== null) consume(original);
     requests.set(this,state);
   }
+  get duplex() {request(this); return 'half';}
   get url() {return request(this).url;}
   get method() {return request(this).method;}
   get headers() {return request(this).headers;}

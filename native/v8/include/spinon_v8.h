@@ -99,7 +99,9 @@ typedef int32_t (*SpinonStringWrite)(void *, const uint8_t *, size_t);
 typedef int32_t (*SpinonUrlCallback)(const uint8_t *, size_t, SpinonStringWrite, void *);
 int32_t spinon_v8_runtime_enable_url(SpinonV8Runtime *runtime, SpinonUrlCallback callback);
 /* 소유 스레드에서만 호출한다. 요청 포인터는 start가 반환할 때까지, user와
- * 두 함수는 runtime_free 반환까지 유효하다. 전송 스레드는 V8에 진입하지 않는다. */
+ * 두 함수는 runtime_free 반환까지 유효하다. 전송 스레드는 V8에 진입하지 않는다.
+ * 요청 시작은 JSON이다. stream이 true이면 reply의 "?"마다 같은 번호로
+ * start에 "+"와 바이트 또는 "."와 빈 본문을 한 번 전달한다. */
 typedef int32_t (*SpinonNetworkStart)(void *, uint32_t, const uint8_t *, size_t, const uint8_t *, size_t);
 typedef void (*SpinonNetworkCancel)(void *, uint32_t);
 int32_t spinon_v8_runtime_network_host(SpinonV8Runtime *, void *, SpinonNetworkStart, SpinonNetworkCancel);

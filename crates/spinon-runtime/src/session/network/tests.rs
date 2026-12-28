@@ -198,7 +198,7 @@ fn server_waits_for_reader_before_finishing_the_body() {
         .unwrap();
     runner.block_on(async {
         let client = super::transport::client().unwrap();
-        super::transport::send(client, request, |part| {
+        super::transport::send(client, request, None, |part| {
             match part {
                 Part::Headers { meta, empty } => {
                     assert!(!started && !empty);
@@ -219,7 +219,7 @@ fn server_waits_for_reader_before_finishing_the_body() {
                     assert_eq!(seen, b"abcd");
                     ended = true;
                 }
-                Part::Failure => panic!("예상하지 않은 전송 실패"),
+                Part::Ready | Part::Failure => panic!("예상하지 않은 전송 실패"),
             }
             true
         })
@@ -228,4 +228,95 @@ fn server_waits_for_reader_before_finishing_the_body() {
     });
     server.join().unwrap();
     assert!(ended);
+}
+
+#[test]
+fn streaming_only_accepts_post_without_initial_bytes() {
+    let url = origin("https://example.org").unwrap();
+    let accepts = |method: &str, stream: serde_json::Value, bytes: &[u8]| {
+        let meta = json!({"url":url.as_str(),"method":method,"stream":stream,"headers":{}});
+        parse(&url, meta.to_string().as_bytes(), bytes).is_some()
+    };
+    assert!(accepts("POST", json!(true), b""));
+    assert!(!accepts("GET", json!(true), b""));
+    assert!(!accepts("POST", json!("true"), b""));
+    assert!(!accepts("POST", json!(true), b"a"));
+}
+
+#[test]
+fn one_upload_frame_per_demand_until_explicit_end() {
+    use super::{Queue, upload::Upload};
+    use http_body::Body;
+    use std::pin::Pin;
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    use std::task::{Context, Waker};
+
+    let seen = Arc::new(AtomicUsize::new(0));
+    let count = seen.clone();
+    let (tx, mut rx) = Upload::pair(move || {
+        count.fetch_add(1, Ordering::Relaxed);
+        true
+    });
+    let mut queue = Queue::default();
+    queue.uploads.insert(1, tx);
+    let mut cx = Context::from_waker(Waker::noop());
+    let mut next = || Pin::new(&mut rx).poll_frame(&mut cx);
+    assert!(!queue.supply(1, false, b"a"));
+    assert!(next().is_pending() && next().is_pending());
+    assert_eq!(seen.load(Ordering::Relaxed), 1);
+    let grant = |q: &mut Queue| q.uploads.get_mut(&1).unwrap().request();
+    assert!(grant(&mut queue));
+    assert!(!grant(&mut queue));
+    assert!(!queue.supply(1, true, b"x"));
+    assert!(!queue.supply(1, false, &vec![0; BODY_LIMIT + 1]));
+    assert!(queue.supply(1, false, &vec![1; BODY_LIMIT]));
+    assert!(!queue.supply(1, true, b""));
+    let std::task::Poll::Ready(Some(Ok(frame))) = next() else {
+        panic!("송신 누락")
+    };
+    assert_eq!(frame.data_ref().unwrap().len(), BODY_LIMIT);
+    for _ in 1..4096 {
+        assert!(next().is_pending());
+        assert!(grant(&mut queue));
+        assert!(!queue.supply(1, false, b"x"));
+        assert!(queue.supply(1, false, b""));
+        assert!(matches!(next(), std::task::Poll::Ready(Some(Ok(_)))));
+    }
+    assert!(next().is_pending());
+    assert!(grant(&mut queue));
+    assert!(!queue.supply(1, false, b""));
+    assert!(queue.supply(1, true, b""));
+    assert!(!queue.supply(1, true, b""));
+    assert!(matches!(next(), std::task::Poll::Ready(None)));
+    assert!(queue.uploads.is_empty());
+    assert!(rx.is_end_stream());
+}
+
+#[test]
+fn cancelling_a_waiting_sender_is_not_eof() {
+    use super::{Queue, upload::Upload};
+    use http_body::Body;
+    use std::pin::Pin;
+    use std::task::{Context, Poll, Waker};
+    let mut q = Queue::default();
+    let mut cx = Context::from_waker(Waker::noop());
+    for id in 1..=2 {
+        let (tx, mut rx) = Upload::pair(|| true);
+        q.uploads.insert(id, tx);
+        assert!(Pin::new(&mut rx).poll_frame(&mut cx).is_pending());
+        if id == 1 {
+            q.cancel(id)
+        } else {
+            q.stop()
+        }
+        assert!(matches!(
+            Pin::new(&mut rx).poll_frame(&mut cx),
+            Poll::Ready(Some(Err(_)))
+        ));
+        assert!(!rx.is_end_stream());
+        assert!(!q.supply(id, true, b""));
+    }
 }

@@ -6,6 +6,7 @@ import { join,resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdirSync,readFileSync,writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { uploadServer } from './upload-server.mjs';
 import { browser,mobile } from './record-host.mjs';
 import { adb,sdk,simctl } from '../src/common.mjs';
 
@@ -23,12 +24,14 @@ const reverse=(...args)=>execFileSync(adb,['-s',android,'reverse',...args],{enco
 const save=(key,value)=>writeFileSync(join(root,key+'.json'),JSON.stringify(value,null,2)+'\n');
 run('create',app,'--framework','vue');
 const config=JSON.parse(readFileSync(join(app,'spinon.json')));
-const logic=['byob-input.js','response-input.js','receive-input.js','network-input.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
+const logic=['byob-input.js','response-input.js','receive-input.js','send-input.js','network-input.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
 let requests=[], forbidden=0, aborted=0;
 const pending=new Map();
 const tails=['/first/fixed','/ack/fixed','/first/chunked','/ack/chunked',
   '/first/abort','/first/cancel','/first/broken','/ack/broken'];
+let upload;
 const server=createServer(async(req,res)=>{
+  if (upload?.accept(req,res)) return;
   const body=[];
   for await (const bytes of req) body.push(bytes);
   requests.push({method:req.method,path:req.url,body:Buffer.concat(body).toString('hex'),
@@ -120,7 +123,7 @@ ${logic}
     <p>{{ status }}</p>
     <p>{{ details }}</p>
     <button :disabled="status!=='대기 중'" @click="run">시작</button>
-    <button v-if="mobile" :disabled="status!=='완료 95'" @click="resume">보류</button>
+    <button v-if="mobile" :disabled="status!=='완료 121'" @click="resume">보류</button>
   </div>
 </template>`);
     run('build','--bundler',bundler,'--platform',platform,'--project',app,'--out',out);
@@ -132,6 +135,7 @@ ${logic}
     const host=web?await browser(load):mobile(platform,out,JSON.parse(load('preview.json')),id,socket);
     for (const {res} of pending.values()) res.destroy();
     pending.clear();
+    upload=uploadServer();
     requests=[];
     aborted=0;
     try {
@@ -147,7 +151,7 @@ ${logic}
           if (status && button) break;
         }
         console.log(platform,stage,status,requests.length);
-        save(platform+'-'+stage,{rows,requests,forbidden,aborted});
+        save(platform+'-'+stage,{rows,requests,forbidden,aborted,uploads:upload.events});
         host.capture(join(root,platform+'-'+stage+'.png'));
         assert.ok(status && button);
         return {button,status,rows};
@@ -157,7 +161,7 @@ ${logic}
       const {x,y,width,height}=initial.button.frame;
       host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
       const result=await snapshot('result');
-      assert.equal(result.status,web?'완료 84':'완료 95');
+      assert.equal(result.status,web?'완료 98':'완료 121');
       assert.equal(result.button.enabled,false);
       const expected=web?'HEAD ReadableStream 204 ReadableStream':'HEAD null 204 null';
       assert.ok(result.rows.some(row=>row.label===expected));
@@ -178,6 +182,20 @@ ${logic}
       assert.deepEqual(find('/form').form,{values:['하나','둘'],name:'테스트.bin',type:'application/octet-stream',bytes:'00017fff'});
       assert.equal(find('/blob').body,'00017fff');
       assert.equal(aborted,1);
+      if (web) {
+        assert.ok(upload.events.every(r=>r.method==='OPTIONS'));
+      } else {
+        assert.deepEqual(upload.events.map(e=>e.name),['ok','abort','early','overflow','invalid']);
+        for (const row of upload.events) {
+          assert.equal(row.method,'POST');
+          assert.equal(row.credential,false);
+          assert.equal(row.encoding,'chunked');
+          assert.equal(row.ack,row.name!=='early');
+          assert.equal(row.bytes,row.name==='ok'?'414243444546':'4142');
+          assert.equal(row.ended,row.name==='ok');
+          assert.equal(row.name==='early'?row.connectionClosed:row.closed,true);
+        }
+      }
       if (!web) {
         const action=result.rows.find(r=>r.label==='보류' && r.enabled && r.role?.endsWith('Button'));
         const frame=action.frame;

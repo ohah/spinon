@@ -1,0 +1,8 @@
+- main
+  - paragraph
+    - StaticText "출석 기록"
+  - paragraph
+    - StaticText "완료 98"
+  - paragraph
+    - StaticText "HEAD ReadableStream 204 ReadableStream"
+  - button "시작" [disabled, ref=e1]
