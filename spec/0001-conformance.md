@@ -27,6 +27,8 @@ React, Vue, Svelte는 서로 다른 작성 문법과 상태 관리 방식을 가
 
 ## 구현 전 비교 모델
 
+E07 [Android 연속 탭 비교](../plan/e07-android-burst.md)는 렌더 큐 지연과 수명 변경을 분리해 화면의 입력·타이머·프레임 수를 검사한다.
+
 E05 [작업 선택 기회 비교](../plan/e05-weighted-session.md)는 큐 선택을 기존 독립 모델과 대조하고 실제 V8의 접수·거절·실행 순서를 검사한다.
 
 X13 [제출 장면의 접근성 컨트롤 조사](../plan/x13-mobile-semantics.md)는 문자열 전달 없이 모바일 컨트롤의 의미를 CLI·MCP와 OS 화면에서 대조한다.

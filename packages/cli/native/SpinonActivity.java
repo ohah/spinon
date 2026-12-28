@@ -25,6 +25,7 @@ import android.text.TextWatcher;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.inputmethod.BaseInputConnection;
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 import org.json.JSONArray;
@@ -85,7 +86,19 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private long controlRevision;
     private boolean lastDrawSucceeded;
     private long shownRevision, downRevision, pressing;
-    private Runnable waitingTap;
+    // 메인 큐에서만 접근한다. 실행 중인 한 건과 별도로 짧은 연타 세 건을 보관한다.
+    private final ArrayDeque<PendingTap> waitingTaps = new ArrayDeque<>(3);
+
+    private static final class PendingTap {
+        final float x, y;
+        final long revision, until;
+        PendingTap(float x, float y, long revision) {
+            this.x = x;
+            this.y = y;
+            this.revision = revision;
+            until = SystemClock.uptimeMillis() + 500;
+        }
+    }
     private boolean ready, tracking, dragging, syncing;
     private FrameLayout frame;
     private final HashMap<Long,View> elements = new HashMap<>();
@@ -146,6 +159,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 return tracking;
             }
             if (e.getPointerCount() != 1 || e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+                waitingTaps.clear();
                 tracking = false;
                 if (velocity != null) velocity.recycle();
                 velocity = null;
@@ -154,6 +168,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             velocity.addMovement(e);
             float px = e.getX(), py = e.getY();
             if (dragging || Math.hypot(px - x, py - y) > slop) {
+                waitingTaps.clear();
                 int dx = Math.round(x - px), dy = Math.round(y - py);
                 if (dx != 0 || dy != 0) {
                     if (!dragging && !ready && !interrupted) {
@@ -181,6 +196,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 speed = -velocity.getYVelocity();
                 velocity.recycle();
                 velocity = null;
+                if (!dragging) drainTaps();
                 if (dragging && Math.abs(speed) >= config.getScaledMinimumFlingVelocity()) {
                     lastTime = 0;
                     coastStart = SystemClock.uptimeMillis();
@@ -232,7 +248,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private long invalidateFrame() {
         stopCoast();
         ready = tracking = false;
-        waitingTap = null;
+        waitingTaps.clear();
         return ++epoch;
     }
 
@@ -324,23 +340,35 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
 
     private void press(float px, float py, long revision, boolean touch) {
         if (!resumed || revision == 0 || (!touch && revision != shownRevision)) return;
-        if (!ready) {
-            // 앞 탭의 응답 중에 시작과 종료가 다 도착한 한 건만 잠시 보관한다.
-            if (touch && epoch == pressing && pressing != 0 && waitingTap == null) {
-                long before = epoch;
-                long end = SystemClock.uptimeMillis() + 500;
-                waitingTap = () -> {
-                    if (before == epoch && !tracking && revision != shownRevision &&
-                            SystemClock.uptimeMillis() <= end) press(px, py, revision, true);
-                };
+        if (!ready || !waitingTaps.isEmpty()) {
+            if (touch && (ready || (pressing != 0 && epoch == pressing)) && waitingTaps.size() < 3) {
+                waitingTaps.addLast(new PendingTap(px, py, revision));
             }
             return;
         }
+        startPress(px, py, revision, touch);
+    }
+
+    private void drainTaps() {
+        // 다음 터치가 진행 중이면 단일 탭인지 확인한 뒤 먼저 끝난 것부터 보낸다.
+        if (!ready || tracking || dragging || !resumed) return;
+        while (!waitingTaps.isEmpty()) {
+            PendingTap tap = waitingTaps.removeFirst();
+            if (SystemClock.uptimeMillis() <= tap.until && tap.revision != shownRevision) {
+                startPress(tap.x, tap.y, tap.revision, true);
+                return;
+            }
+        }
+    }
+
+    private void startPress(float px, float py, long revision, boolean touch) {
         if (getCurrentFocus() instanceof EditText) {
             frame.requestFocus();
             getSystemService(InputMethodManager.class).hideSoftInputFromWindow(frame.getWindowToken(), 0);
         }
-        long token = invalidateFrame();
+        stopCoast();
+        ready = tracking = false;
+        long token = ++epoch;
         pressing = touch ? token : 0;
         render.post(() -> {
             // 접근성 동작은 이전 순번으로 수락하지 않는다. 일반 탭만 실제 대상을 다시 확인한다.
@@ -448,6 +476,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
 
     private void performAction(long token, int kind) {
         if (epoch != token || isDestroyed() || isFinishing()) return;
+        waitingTaps.clear();
         ready = true;
         if (!resumed || !surfaceAttached || !hasWindowFocus()) return;
         if (kind == 1) {
@@ -501,6 +530,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
 
     private void confirmExternal(long token, String link) {
         if (epoch != token || isDestroyed()) return;
+        waitingTaps.clear();
         ready = true;
         if (!resumed || isFinishing()) return;
         var alert = new android.app.AlertDialog.Builder(this);
@@ -541,17 +571,17 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 catch (JSONException error) { ready = false; }
                 finally { syncing = false; }
             }
-            Runnable nextTap = waitingTap;
-            waitingTap = null;
-            if (!ready || !more) stopCoast();
-            else if (coasting) frame.postOnAnimation(nextFrame);
+            if (!ready || !more) {
+                waitingTaps.clear();
+                stopCoast();
+            } else if (coasting) frame.postOnAnimation(nextFrame);
             if (!ready) {
                 for (View view : elements.values()) frame.removeView(view);
                 elements.clear();
                 frame.setAccessibilityPaneTitle(null);
                 backNode = 0;
                 updateBackCallback();
-            } else if (nextTap != null && more) nextTap.run();
+            } else if (more) drainTaps();
         });
     }
 
@@ -845,7 +875,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
 
     @Override protected void onPause() {
         pressing = 0;
-        waitingTap = null;
+        waitingTaps.clear();
         resumed = false;
         updateFrames();
         sendPlatform();

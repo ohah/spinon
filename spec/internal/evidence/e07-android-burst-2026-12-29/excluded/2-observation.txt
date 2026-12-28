@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: failure= [시작] ABCDE@285 java.lang.AssertionError: 입력 시간
+INSTRUMENTATION_CODE: 1

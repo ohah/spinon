@@ -1,0 +1,326 @@
+--------- beginning of main
+12-29 02:11:51.387  8263  8263 I Taske05d7: show 1 1 0 true false
+12-29 02:11:55.278  8263  8263 I Taske05d7: show 3 2 0 true false
+12-29 02:11:57.305  8263  8263 I Taske05d7: down true true 3 2 0
+12-29 02:11:57.313  8263  8263 I Taske05d7: press true 3 3 2 0
+12-29 02:11:57.314  8263  8307 I Taske05d7: dispatch 3 3
+12-29 02:11:57.317  8263  8307 I Taske05d7: api 0
+12-29 02:11:57.335  8263  8263 I Taske05d7: show 4 3 0 true false
+12-29 02:11:57.356  8263  8263 I Taske05d7: down true true 4 3 0
+12-29 02:11:57.358  8263  8263 I Taske05d7: press true 4 4 3 0
+12-29 02:11:57.373  8263  8307 I Taske05d7: dispatch 4 5
+12-29 02:11:57.377  8263  8307 I Taske05d7: api 0
+12-29 02:11:57.393  8263  8263 I Taske05d7: down true false 4 4 0
+12-29 02:11:57.394  8263  8263 I Taske05d7: press false 4 4 4 0
+12-29 02:11:57.398  8263  8263 I Taske05d7: show 6 4 1 true false
+12-29 02:11:57.399  8263  8307 I Taske05d7: dispatch 4 6
+12-29 02:11:57.399  8263  8307 I Taske05d7: api 0
+12-29 02:11:57.425  8263  8263 I Taske05d7: show 7 5 0 true false
+12-29 02:11:57.428  8263  8263 I Taske05d7: down true true 7 5 0
+12-29 02:11:57.429  8263  8263 I Taske05d7: press true 7 7 5 0
+12-29 02:11:57.431  8263  8307 I Taske05d7: dispatch 7 7
+12-29 02:11:57.432  8263  8307 I Taske05d7: api -13
+12-29 02:11:57.461  8263  8263 I Taske05d7: down true false 7 6 0
+12-29 02:11:57.462  8263  8263 I Taske05d7: press false 7 7 6 0
+12-29 02:11:57.475  8263  8307 I Taske05d7: retry 0
+12-29 02:11:57.487  8263  8263 I Taske05d7: down true false 7 6 1
+12-29 02:11:57.489  8263  8263 I Taske05d7: press false 7 7 6 1
+12-29 02:11:57.516  8263  8263 I Taske05d7: show 8 6 2 true false
+12-29 02:11:57.518  8263  8307 I Taske05d7: dispatch 7 8
+12-29 02:11:57.521  8263  8307 I Taske05d7: api -13
+12-29 02:11:57.542  8263  8263 I Taske05d7: down true false 8 7 1
+12-29 02:11:57.544  8263  8263 I Taske05d7: press false 8 8 7 1
+12-29 02:11:57.581  8263  8307 I Taske05d7: retry 0
+12-29 02:11:57.618  8263  8263 I Taske05d7: down true false 8 7 2
+12-29 02:11:57.622  8263  8263 I Taske05d7: press false 8 8 7 2
+12-29 02:11:57.628  8263  8263 I Taske05d7: show 9 7 3 true false
+12-29 02:11:57.630  8263  8307 I Taske05d7: dispatch 7 9
+12-29 02:11:57.630  8263  8307 I Taske05d7: api -13
+12-29 02:11:57.665  8263  8307 I Taske05d7: retry 0
+12-29 02:11:57.676  8263  8263 I Taske05d7: down true false 9 8 2
+12-29 02:11:57.677  8263  8263 I Taske05d7: press false 9 9 8 2
+12-29 02:11:57.682  8263  8263 I Taske05d7: show 10 8 3 true false
+12-29 02:11:57.683  8263  8307 I Taske05d7: dispatch 8 10
+12-29 02:11:57.683  8263  8307 I Taske05d7: api 0
+12-29 02:11:57.733  8263  8263 I Taske05d7: down true false 10 9 2
+12-29 02:11:57.733  8263  8263 I Taske05d7: show 11 9 2 true true
+12-29 02:11:57.734  8263  8263 I Taske05d7: press true 10 11 9 2
+12-29 02:11:57.734  8263  8307 I Taske05d7: dispatch 8 11
+12-29 02:11:57.736  8263  8307 I Taske05d7: api -13
+12-29 02:11:57.755  8263  8307 I Taske05d7: retry 0
+12-29 02:11:57.781  8263  8263 I Taske05d7: down true false 11 10 2
+12-29 02:11:57.783  8263  8263 I Taske05d7: press false 11 11 10 2
+12-29 02:11:57.785  8263  8263 I Taske05d7: show 12 10 3 true false
+12-29 02:11:57.786  8263  8307 I Taske05d7: dispatch 9 12
+12-29 02:11:57.786  8263  8307 I Taske05d7: api -13
+12-29 02:11:57.817  8263  8263 I Taske05d7: down true false 12 11 2
+12-29 02:11:57.819  8263  8263 I Taske05d7: press false 12 12 11 2
+12-29 02:11:57.838  8263  8307 I Taske05d7: retry 0
+12-29 02:11:57.866  8263  8263 I Taske05d7: show 13 11 3 true false
+12-29 02:11:57.867  8263  8307 I Taske05d7: dispatch 10 13
+12-29 02:11:57.867  8263  8307 I Taske05d7: api 0
+12-29 02:11:57.869  8263  8263 I Taske05d7: down true false 13 12 2
+12-29 02:11:57.871  8263  8263 I Taske05d7: press false 13 13 12 2
+12-29 02:11:57.889  8263  8263 I Taske05d7: show 14 12 3 true false
+12-29 02:11:57.902  8263  8307 I Taske05d7: dispatch 11 14
+12-29 02:11:57.903  8263  8307 I Taske05d7: api -13
+12-29 02:11:57.910  8263  8263 I Taske05d7: down true false 14 13 2
+12-29 02:11:57.911  8263  8263 I Taske05d7: press false 14 14 13 2
+12-29 02:11:57.927  8263  8307 I Taske05d7: retry 0
+12-29 02:11:57.949  8263  8263 I Taske05d7: down true false 14 13 3
+12-29 02:11:57.951  8263  8263 I Taske05d7: press false 14 14 13 3
+12-29 02:11:57.955  8263  8263 I Taske05d7: show 15 13 3 true false
+12-29 02:11:57.957  8263  8307 I Taske05d7: dispatch 12 15
+12-29 02:11:57.957  8263  8307 I Taske05d7: api -13
+12-29 02:11:57.996  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.011  8263  8263 I Taske05d7: down true false 15 14 2
+12-29 02:11:58.012  8263  8263 I Taske05d7: show 16 14 2 true true
+12-29 02:11:58.014  8263  8263 I Taske05d7: press true 15 16 14 2
+12-29 02:11:58.014  8263  8307 I Taske05d7: dispatch 13 16
+12-29 02:11:58.014  8263  8307 I Taske05d7: api 0
+12-29 02:11:58.044  8263  8263 I Taske05d7: show 17 15 2 true false
+12-29 02:11:58.045  8263  8307 I Taske05d7: dispatch 14 17
+12-29 02:11:58.046  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.053  8263  8263 I Taske05d7: down true false 17 16 1
+12-29 02:11:58.066  8263  8263 I Taske05d7: press false 17 17 16 1
+12-29 02:11:58.082  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.106  8263  8263 I Taske05d7: down true false 17 16 2
+12-29 02:11:58.109  8263  8263 I Taske05d7: press false 17 17 16 2
+12-29 02:11:58.110  8263  8263 I Taske05d7: show 18 16 3 true false
+12-29 02:11:58.111  8263  8307 I Taske05d7: dispatch 15 18
+12-29 02:11:58.111  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.142  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.149  8263  8263 I Taske05d7: down true false 18 17 2
+12-29 02:11:58.157  8263  8263 I Taske05d7: press false 18 18 17 2
+12-29 02:11:58.170  8263  8263 I Taske05d7: show 19 17 3 true false
+12-29 02:11:58.171  8263  8307 I Taske05d7: dispatch 17 19
+12-29 02:11:58.175  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.212  8263  8263 I Taske05d7: down true false 19 18 2
+12-29 02:11:58.214  8263  8263 I Taske05d7: press false 19 19 18 2
+12-29 02:11:58.237  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.268  8263  8263 I Taske05d7: down true false 19 18 3
+12-29 02:11:58.270  8263  8263 I Taske05d7: press false 19 19 18 3
+12-29 02:11:58.281  8263  8263 I Taske05d7: show 20 18 3 true false
+12-29 02:11:58.292  8263  8307 I Taske05d7: dispatch 17 20
+12-29 02:11:58.296  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.303  8263  8263 I Taske05d7: down true false 20 19 2
+12-29 02:11:58.308  8263  8263 I Taske05d7: press false 20 20 19 2
+12-29 02:11:58.313  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.345  8263  8263 I Taske05d7: show 21 19 3 true false
+12-29 02:11:58.345  8263  8307 I Taske05d7: dispatch 18 21
+12-29 02:11:58.347  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.401  8263  8263 I Taske05d7: down true false 21 20 2
+12-29 02:11:58.410  8263  8263 I Taske05d7: press false 21 21 20 2
+12-29 02:11:58.447  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.474  8263  8263 I Taske05d7: show 22 20 3 true false
+12-29 02:11:58.476  8263  8307 I Taske05d7: dispatch 19 22
+12-29 02:11:58.476  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.478  8263  8263 I Taske05d7: down true false 22 21 2
+12-29 02:11:58.479  8263  8263 I Taske05d7: press false 22 22 21 2
+12-29 02:11:58.515  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.523  8263  8263 I Taske05d7: down true false 22 21 3
+12-29 02:11:58.523  8263  8263 I Taske05d7: press false 22 22 21 3
+12-29 02:11:58.544  8263  8263 I Taske05d7: show 23 21 3 true false
+12-29 02:11:58.545  8263  8307 I Taske05d7: dispatch 20 23
+12-29 02:11:58.548  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.578  8263  8263 I Taske05d7: down true false 23 22 2
+12-29 02:11:58.584  8263  8263 I Taske05d7: press false 23 23 22 2
+12-29 02:11:58.586  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.623  8263  8263 I Taske05d7: show 24 22 3 true false
+12-29 02:11:58.626  8263  8307 I Taske05d7: dispatch 21 24
+12-29 02:11:58.626  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.647  8263  8263 I Taske05d7: down true false 24 23 2
+12-29 02:11:58.648  8263  8263 I Taske05d7: press false 24 24 23 2
+12-29 02:11:58.693  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.704  8263  8263 I Taske05d7: down true false 24 23 3
+12-29 02:11:58.706  8263  8263 I Taske05d7: press false 24 24 23 3
+12-29 02:11:58.714  8263  8263 I Taske05d7: show 25 23 3 true false
+12-29 02:11:58.715  8263  8307 I Taske05d7: dispatch 22 25
+12-29 02:11:58.715  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.741  8263  8263 I Taske05d7: down true false 25 24 2
+12-29 02:11:58.745  8263  8263 I Taske05d7: press false 25 25 24 2
+12-29 02:11:58.746  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.774  8263  8263 I Taske05d7: show 26 24 3 true false
+12-29 02:11:58.778  8263  8307 I Taske05d7: dispatch 23 26
+12-29 02:11:58.778  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.796  8263  8263 I Taske05d7: down true false 26 25 2
+12-29 02:11:58.799  8263  8263 I Taske05d7: press false 26 26 25 2
+12-29 02:11:58.817  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.850  8263  8263 I Taske05d7: show 27 25 3 true false
+12-29 02:11:58.850  8263  8307 I Taske05d7: dispatch 24 27
+12-29 02:11:58.852  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.869  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.871  8263  8263 I Taske05d7: down true false 27 26 2
+12-29 02:11:58.875  8263  8263 I Taske05d7: press false 27 27 26 2
+12-29 02:11:58.907  8263  8263 I Taske05d7: show 28 26 3 true false
+12-29 02:11:58.908  8263  8307 I Taske05d7: dispatch 25 28
+12-29 02:11:58.908  8263  8307 I Taske05d7: api -13
+12-29 02:11:58.932  8263  8263 I Taske05d7: down true false 28 27 2
+12-29 02:11:58.933  8263  8263 I Taske05d7: press false 28 28 27 2
+12-29 02:11:58.951  8263  8307 I Taske05d7: retry 0
+12-29 02:11:58.994  8263  8263 I Taske05d7: down true false 28 27 3
+12-29 02:11:58.994  8263  8263 I Taske05d7: show 29 27 3 true true
+12-29 02:11:58.995  8263  8263 I Taske05d7: press true 28 29 27 3
+12-29 02:11:58.999  8263  8307 I Taske05d7: dispatch 26 29
+12-29 02:11:59.000  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.069  8263  8263 I Taske05d7: down true false 29 28 2
+12-29 02:11:59.080  8263  8263 I Taske05d7: press false 29 29 28 2
+12-29 02:11:59.080  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.097  8263  8263 I Taske05d7: show 30 28 3 true false
+12-29 02:11:59.097  8263  8307 I Taske05d7: dispatch 27 30
+12-29 02:11:59.098  8263  8307 I Taske05d7: api 0
+12-29 02:11:59.120  8263  8263 I Taske05d7: down true false 30 29 2
+12-29 02:11:59.128  8263  8263 I Taske05d7: press false 30 30 29 2
+12-29 02:11:59.130  8263  8263 I Taske05d7: show 31 29 3 true false
+12-29 02:11:59.131  8263  8307 I Taske05d7: dispatch 28 31
+12-29 02:11:59.131  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.161  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.162  8263  8263 I Taske05d7: down true false 31 30 2
+12-29 02:11:59.163  8263  8263 I Taske05d7: press false 31 31 30 2
+12-29 02:11:59.193  8263  8263 I Taske05d7: show 32 30 3 true false
+12-29 02:11:59.193  8263  8307 I Taske05d7: dispatch 29 32
+12-29 02:11:59.194  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.200  8263  8263 I Taske05d7: down true false 32 31 2
+12-29 02:11:59.201  8263  8263 I Taske05d7: press false 32 32 31 2
+12-29 02:11:59.230  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.251  8263  8263 I Taske05d7: down true false 32 31 3
+12-29 02:11:59.251  8263  8263 I Taske05d7: press false 32 32 31 3
+12-29 02:11:59.261  8263  8263 I Taske05d7: show 33 31 3 true false
+12-29 02:11:59.262  8263  8307 I Taske05d7: dispatch 30 33
+12-29 02:11:59.262  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.291  8263  8263 I Taske05d7: down true false 33 32 2
+12-29 02:11:59.292  8263  8263 I Taske05d7: press false 33 33 32 2
+12-29 02:11:59.294  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.328  8263  8263 I Taske05d7: down true false 33 32 3
+12-29 02:11:59.328  8263  8263 I Taske05d7: press false 33 33 32 3
+12-29 02:11:59.329  8263  8263 I Taske05d7: show 34 32 3 true false
+12-29 02:11:59.330  8263  8307 I Taske05d7: dispatch 31 34
+12-29 02:11:59.330  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.364  8263  8263 I Taske05d7: down true false 34 33 2
+12-29 02:11:59.365  8263  8263 I Taske05d7: press false 34 34 33 2
+12-29 02:11:59.369  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.402  8263  8263 I Taske05d7: down true false 34 33 3
+12-29 02:11:59.402  8263  8263 I Taske05d7: press false 34 34 33 3
+12-29 02:11:59.403  8263  8263 I Taske05d7: show 35 33 3 true false
+12-29 02:11:59.404  8263  8307 I Taske05d7: dispatch 32 35
+12-29 02:11:59.413  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.439  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.448  8263  8263 I Taske05d7: down true false 35 34 2
+12-29 02:11:59.450  8263  8263 I Taske05d7: press false 35 35 34 2
+12-29 02:11:59.481  8263  8263 I Taske05d7: show 36 34 3 true false
+12-29 02:11:59.484  8263  8307 I Taske05d7: dispatch 33 36
+12-29 02:11:59.485  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.495  8263  8263 I Taske05d7: down true false 36 35 2
+12-29 02:11:59.499  8263  8263 I Taske05d7: press false 36 36 35 2
+12-29 02:11:59.504  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.527  8263  8263 I Taske05d7: down true false 36 35 3
+12-29 02:11:59.528  8263  8263 I Taske05d7: press false 36 36 35 3
+12-29 02:11:59.534  8263  8263 I Taske05d7: show 37 35 3 true false
+12-29 02:11:59.535  8263  8307 I Taske05d7: dispatch 34 37
+12-29 02:11:59.536  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.559  8263  8263 I Taske05d7: down true false 37 36 2
+12-29 02:11:59.560  8263  8263 I Taske05d7: press false 37 37 36 2
+12-29 02:11:59.569  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.604  8263  8263 I Taske05d7: down true false 37 36 3
+12-29 02:11:59.613  8263  8263 I Taske05d7: press false 37 37 36 3
+12-29 02:11:59.615  8263  8263 I Taske05d7: show 38 36 3 true false
+12-29 02:11:59.616  8263  8307 I Taske05d7: dispatch 35 38
+12-29 02:11:59.617  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.634  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.663  8263  8263 I Taske05d7: show 39 37 2 true false
+12-29 02:11:59.663  8263  8307 I Taske05d7: dispatch 36 39
+12-29 02:11:59.664  8263  8263 I Taske05d7: down true false 39 38 1
+12-29 02:11:59.665  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.666  8263  8263 I Taske05d7: press false 39 39 38 1
+12-29 02:11:59.704  8263  8263 I Taske05d7: down true false 39 38 2
+12-29 02:11:59.712  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.716  8263  8263 I Taske05d7: press false 39 39 38 2
+12-29 02:11:59.734  8263  8263 I Taske05d7: show 40 38 3 true false
+12-29 02:11:59.734  8263  8307 I Taske05d7: dispatch 37 40
+12-29 02:11:59.736  8263  8307 I Taske05d7: api 0
+12-29 02:11:59.757  8263  8263 I Taske05d7: down true false 40 39 2
+12-29 02:11:59.758  8263  8263 I Taske05d7: press false 40 40 39 2
+12-29 02:11:59.767  8263  8263 I Taske05d7: show 41 39 3 true false
+12-29 02:11:59.772  8263  8307 I Taske05d7: dispatch 39 41
+12-29 02:11:59.786  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.794  8263  8263 I Taske05d7: down true false 41 40 2
+12-29 02:11:59.796  8263  8263 I Taske05d7: press false 41 41 40 2
+12-29 02:11:59.802  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.826  8263  8263 I Taske05d7: show 42 40 3 true false
+12-29 02:11:59.829  8263  8307 I Taske05d7: dispatch 39 42
+12-29 02:11:59.830  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.831  8263  8263 I Taske05d7: down true false 42 41 2
+12-29 02:11:59.832  8263  8263 I Taske05d7: press false 42 42 41 2
+12-29 02:11:59.880  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.892  8263  8263 I Taske05d7: down true false 42 41 3
+12-29 02:11:59.894  8263  8263 I Taske05d7: press false 42 42 41 3
+12-29 02:11:59.911  8263  8263 I Taske05d7: show 43 41 3 true false
+12-29 02:11:59.911  8263  8307 I Taske05d7: dispatch 40 43
+12-29 02:11:59.911  8263  8307 I Taske05d7: api -13
+12-29 02:11:59.926  8263  8263 I Taske05d7: down true false 43 42 2
+12-29 02:11:59.929  8263  8263 I Taske05d7: press false 43 43 42 2
+12-29 02:11:59.949  8263  8307 I Taske05d7: retry 0
+12-29 02:11:59.987  8263  8263 I Taske05d7: down true false 43 42 3
+12-29 02:11:59.987  8263  8263 I Taske05d7: press false 43 43 42 3
+12-29 02:11:59.994  8263  8263 I Taske05d7: show 44 42 3 true false
+12-29 02:11:59.995  8263  8307 I Taske05d7: dispatch 41 44
+12-29 02:11:59.995  8263  8307 I Taske05d7: api -13
+12-29 02:12:00.068  8263  8263 I Taske05d7: down true false 44 43 2
+12-29 02:12:00.069  8263  8307 I Taske05d7: retry 0
+12-29 02:12:00.071  8263  8263 I Taske05d7: press false 44 44 43 2
+12-29 02:12:00.120  8263  8263 I Taske05d7: show 45 43 3 true false
+12-29 02:12:00.122  8263  8307 I Taske05d7: dispatch 42 45
+12-29 02:12:00.123  8263  8307 I Taske05d7: api -13
+12-29 02:12:00.165  8263  8307 I Taske05d7: retry 0
+12-29 02:12:00.177  8263  8263 I Taske05d7: down true false 45 44 2
+12-29 02:12:00.181  8263  8263 I Taske05d7: press false 45 45 44 2
+12-29 02:12:00.198  8263  8263 I Taske05d7: show 46 44 3 true false
+12-29 02:12:00.198  8263  8307 I Taske05d7: dispatch 43 46
+12-29 02:12:00.208  8263  8307 I Taske05d7: api -13
+12-29 02:12:00.249  8263  8307 I Taske05d7: retry 0
+12-29 02:12:00.270  8263  8263 I Taske05d7: down true false 46 45 2
+12-29 02:12:00.277  8263  8263 I Taske05d7: press false 46 46 45 2
+12-29 02:12:00.297  8263  8263 I Taske05d7: show 47 45 3 true false
+12-29 02:12:00.297  8263  8307 I Taske05d7: dispatch 44 47
+12-29 02:12:00.298  8263  8307 I Taske05d7: api -13
+12-29 02:12:00.313  8263  8263 I Taske05d7: down true false 47 46 2
+12-29 02:12:00.313  8263  8263 I Taske05d7: press false 47 47 46 2
+12-29 02:12:00.339  8263  8307 I Taske05d7: retry 0
+12-29 02:12:00.364  8263  8263 I Taske05d7: down true false 47 46 3
+12-29 02:12:00.365  8263  8263 I Taske05d7: press false 47 47 46 3
+12-29 02:12:00.371  8263  8263 I Taske05d7: show 48 46 3 true false
+12-29 02:12:00.376  8263  8307 I Taske05d7: dispatch 45 48
+12-29 02:12:00.378  8263  8307 I Taske05d7: api -13
+12-29 02:12:00.399  8263  8263 I Taske05d7: down true false 48 47 2
+12-29 02:12:00.400  8263  8263 I Taske05d7: press false 48 48 47 2
+12-29 02:12:00.414  8263  8307 I Taske05d7: retry 0
+12-29 02:12:00.437  8263  8263 I Taske05d7: show 49 47 3 true false
+12-29 02:12:00.459  8263  8307 I Taske05d7: dispatch 46 49
+12-29 02:12:00.459  8263  8307 I Taske05d7: api -13
+12-29 02:12:00.462  8263  8263 I Taske05d7: down true false 49 48 2
+12-29 02:12:00.462  8263  8263 I Taske05d7: press false 49 49 48 2
+12-29 02:12:00.492  8263  8307 I Taske05d7: retry 0
+12-29 02:12:00.509  8263  8263 I Taske05d7: down true false 49 48 3
+12-29 02:12:00.510  8263  8263 I Taske05d7: press false 49 49 48 3
+12-29 02:12:00.555  8263  8263 I Taske05d7: show 50 48 3 true false
+12-29 02:12:00.556  8263  8263 I Taske05d7: down true false 50 49 2
+12-29 02:12:00.558  8263  8307 I Taske05d7: dispatch 47 50
+12-29 02:12:00.559  8263  8307 I Taske05d7: api -13
+12-29 02:12:00.562  8263  8263 I Taske05d7: press false 50 50 49 2
+12-29 02:12:00.580  8263  8307 I Taske05d7: retry 0
+12-29 02:12:00.707  8263  8263 I Taske05d7: show 51 49 3 true false
+12-29 02:12:00.717  8263  8307 I Taske05d7: dispatch 48 51
+12-29 02:12:00.718  8263  8307 I Taske05d7: api -13
+12-29 02:12:00.740  8263  8307 I Taske05d7: retry 0
+12-29 02:12:00.780  8263  8263 I Taske05d7: show 52 50 2 true false
+12-29 02:12:00.786  8263  8307 I Taske05d7: dispatch 49 52
+12-29 02:12:00.786  8263  8307 I Taske05d7: api -13
+12-29 02:12:00.813  8263  8307 I Taske05d7: retry 0
+12-29 02:12:00.857  8263  8263 I Taske05d7: show 53 51 1 true false
+12-29 02:12:00.858  8263  8307 I Taske05d7: dispatch 50 53
+12-29 02:12:00.870  8263  8307 I Taske05d7: api -13
+12-29 02:12:00.898  8263  8307 I Taske05d7: retry 0
+12-29 02:12:00.930  8263  8263 I Taske05d7: show 54 52 0 true false
+12-29 02:12:00.968  8263  8263 I Taske05d7: show 55 52 0 true false
+12-29 02:12:08.272  8263  8263 I Taske05d7: show 57 55 0 true false
+12-29 02:12:10.807  8263  8263 I Taske05d7: show 59 56 0 true false

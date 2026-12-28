@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: failure= [null] java.lang.AssertionError: 시작
+INSTRUMENTATION_CODE: 1

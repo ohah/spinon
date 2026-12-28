@@ -20,8 +20,8 @@ export const catalog=[
   make('CSS',['pass','fail','fail'],'블록 9개의 엄격 비교에서 모바일 기본 글꼴 이름이 다름',['s08-block'],d=>[
     [css+'verify.mjs',d]]),
   make('INPUT',['fail','partial','partial'],'기본 웹에서 교체 중 클릭 발생, 보호 모듈은 별도 검사. 모바일의 입력별 프레임 추적은 미검증',
-    ['s08-touch','s08-web-touch','e07-touch-2026-12-29'],(d,guard,latest)=>[
-      ...both('gesture/check.mjs',d),...both('gesture/check.mjs',latest),[cli+'guard/check.mjs',guard,'--verify'],[cli+'guard/mobile.mjs',guard,'--verify']]),
+    ['s08-touch','s08-web-touch','e07-touch-2026-12-29','e07-burst-touch-2026-12-29'],(d,guard,first,latest)=>[
+      ...both('gesture/check.mjs',d),...both('gesture/check.mjs',first),...both('gesture/check.mjs',latest),[cli+'guard/check.mjs',guard,'--verify'],[cli+'guard/mobile.mjs',guard,'--verify']]),
   make('ASYNC',['blocked','blocked','blocked'],'동기 조회와 콜백 순서를 확인했으며 공개 완료 신호 계약은 미정',
     ['s08-async','u02-async','u04-async-2026-12-29'],(...runs)=>runs.map((dir,i)=>
       [cli+'async/verify.mjs',dir,...(i===runs.length-1?[]:['--records-only'])])),

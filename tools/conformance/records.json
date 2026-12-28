@@ -46,5 +46,9 @@
   "spec/internal/evidence/e07-touch-2026-12-29": {
     "files": 50,
     "sha256": "c9ce062038d5fbc728556535ea8d9cca89540524ffa10248da8b52fe8c3078a6"
+  },
+  "spec/internal/evidence/e07-burst-touch-2026-12-29": {
+    "files": 50,
+    "sha256": "0699ea00fda80448eec979fcf5cbdadaae3be6b54666aadf877ad617e4716b3d"
   }
 }

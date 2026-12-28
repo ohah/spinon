@@ -1,0 +1,36 @@
+--------- beginning of main
+12-29 02:05:56.417 31513 31513 I Taske05d6: show 1 1 0 true false
+12-29 02:06:00.468 31513 31513 I Taske05d6: show 3 2 0 true false
+12-29 02:06:02.541 31513 31513 I Taske05d6: down true true 3 2 0
+12-29 02:06:02.545 31513 31513 I Taske05d6: press true 3 3 2 0
+12-29 02:06:02.586 31513 31513 I Taske05d6: down true false 3 3 0
+12-29 02:06:02.587 31513 31513 I Taske05d6: press false 3 3 3 0
+12-29 02:06:02.612 31513 31513 I Taske05d6: down true false 3 3 1
+12-29 02:06:02.613 31513 31513 I Taske05d6: press false 3 3 3 1
+12-29 02:06:02.638 31513 31513 I Taske05d6: down true false 3 3 2
+12-29 02:06:02.641 31513 31513 I Taske05d6: press false 3 3 3 2
+12-29 02:06:02.737 31513 31555 I Taske05d6: dispatch 3 3
+12-29 02:06:02.739 31513 31555 I Taske05d6: api 0
+12-29 02:06:02.769 31513 31513 I Taske05d6: show 4 3 3 true false
+12-29 02:06:02.770 31513 31555 I Taske05d6: dispatch 3 4
+12-29 02:06:02.780 31513 31555 I Taske05d6: api 0
+12-29 02:06:02.800 31513 31513 I Taske05d6: show 5 4 2 true false
+12-29 02:06:02.810 31513 31555 I Taske05d6: dispatch 3 5
+12-29 02:06:02.811 31513 31555 I Taske05d6: api 0
+12-29 02:06:02.851 31513 31513 I Taske05d6: show 6 5 1 true false
+12-29 02:06:02.855 31513 31555 I Taske05d6: dispatch 3 6
+12-29 02:06:02.858 31513 31555 I Taske05d6: api -13
+12-29 02:06:02.904 31513 31555 I Taske05d6: retry 0
+12-29 02:06:02.949 31513 31513 I Taske05d6: show 7 6 0 true false
+12-29 02:06:02.994 31513 31513 I Taske05d6: show 8 6 0 true false
+12-29 02:06:09.851 31513 31513 I Taske05d6: show 9 8 0 true false
+12-29 02:06:12.584 31513 31513 I Taske05d6: show 11 9 0 true false
+12-29 02:06:21.586 32500 32500 I Taske05d6: show 1 1 0 true false
+12-29 02:06:26.647 32692 32692 I Taske05d6: show 1 1 0 false false
+12-29 02:06:29.318   323   323 I Taske05d6: show 1 1 0 true false
+12-29 02:06:35.134   323   323 I Taske05d6: down true true 1 1 0
+12-29 02:06:35.137   323   323 I Taske05d6: press true 1 1 1 0
+12-29 02:06:35.328   323   343 I Taske05d6: dispatch 1 1
+12-29 02:06:35.329   323   343 I Taske05d6: api 0
+12-29 02:06:35.342   323   323 I Taske05d6: show 2 2 0 true false
+12-29 02:06:35.373   323   323 I Taske05d6: show 3 2 0 true false
