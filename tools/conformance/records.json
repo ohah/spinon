@@ -130,5 +130,9 @@
   "spec/internal/evidence/j12-device-pixels-2026-12-29": {
     "files": 57,
     "sha256": "f97985acba01d9dc286a4ae165f240084f9b0640f9d6e0c147a08386d5993168"
+  },
+  "spec/internal/evidence/j11-data-async-2026-12-29": {
+    "files": 114,
+    "sha256": "8fbd805d63c586cd7ba38f0ee05c4793e9009fc8103765a6672ee6276943f828"
   }
 }

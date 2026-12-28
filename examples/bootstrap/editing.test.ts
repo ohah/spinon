@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import { readFacade } from "./read-facade";
 
 // 읽기 전용 원본에 대해 façade가 보내는 변경 묶음을 기록한다. 실제 반영은 모바일 V8에서 확인한다.
-function fixture(values: string[], depth = 1, attribute?: string) {
+function fixture(values: string[], depth = 1, attribute?: string, key = "title") {
   let reservations = 0, reject = false;
   const wrappers = new Map<number, object>();
   const batches: unknown[][] = [];
@@ -19,7 +19,7 @@ function fixture(values: string[], depth = 1, attribute?: string) {
         expect(wrappers.get(id)).toBe(value);
         return wrappers.delete(id);
       },
-      readDocument(kind: number, id: number, index: number) {
+      readDocument(kind: number, id: number, index: number, name: string) {
         const count = id < depth ? 1 : id === depth ? values.length : 0;
         const value = (n: number, exists = true) => ({ exists, value: n });
         switch (kind) {
@@ -29,9 +29,9 @@ function fixture(values: string[], depth = 1, attribute?: string) {
           case 4: return value(id + index + 1, index < count);
           case 5: return value(id + 1, id > depth && id < depth + values.length);
           case 6: return { text: values[id - depth - 1] };
-          case 7: return { exists: attribute !== undefined, text: attribute };
+          case 7: return { exists: attribute !== undefined && name === key, text: attribute };
           case 8: return value(100000 + reservations++);
-          case 13: return { text: JSON.stringify(attribute === undefined ? ["div"] : ["div", "title"]) };
+          case 13: return { text: JSON.stringify(attribute === undefined ? ["div"] : ["div", key]) };
           case 14: return value(200000);
           default: throw Error("허용하지 않은 문서 조회");
         }
@@ -252,4 +252,27 @@ test("속성 이름 목록과 force의 생략, 기존 값 보존 및 실패 시 
   expect(present.batches).toEqual([[{type:"removeAttribute",node:1,name:"title"}]]);
   expect(item.getAttribute("title")).toBe("보존");
   expect(item.getAttributeNames()).toEqual(["title"]);
+});
+
+test("dataset은 같은 객체에서 호스트의 속성을 읽고 대입과 삭제만 전달한다", () => {
+  const f = fixture([]);
+  const element = f.root as HTMLElement;
+  const map = element.dataset;
+  expect(map).toBe(element.dataset);
+  expect(Object.prototype.toString.call(map)).toBe("[object DOMStringMap]");
+  expect(Object.keys(map)).toEqual([]);
+  map.keyID = "문자";
+  expect(f.batches).toEqual([[{type:"setAttribute",node:1,name:"data-key-i-d",value:"문자"}]]);
+  expect(() => { map["x-y"] = "오류"; }).toThrow();
+  expect(Reflect.defineProperty(map, "pin", {value:"거부", configurable:false})).toBe(false);
+  expect(f.batches).toHaveLength(1);
+  f.reject();
+  expect(() => { map.value = "쓰기"; }).toThrow("묶음 거부");
+  expect(map.value).toBeUndefined();
+  const stored = fixture([],1,"저장","data-title");
+  const tracked = (stored.root as HTMLElement).dataset;
+  expect(Object.keys(tracked)).toEqual(["title"]);
+  expect(tracked.title).toBe("저장");
+  expect(delete tracked.title).toBe(true);
+  expect(stored.batches).toEqual([[{type:"removeAttribute",node:1,name:"data-title"}]]);
 });

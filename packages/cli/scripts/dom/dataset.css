@@ -1,0 +1,7 @@
+body { margin: 0; }
+.page { padding: 24px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: block; width: 128px; height: 42px; background: #236ac8; }
+#box[data-user-id="next"][data-active] { width: 96px; background: #156741; }
+#hidden, #empty { display: none; }

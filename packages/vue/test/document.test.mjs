@@ -165,3 +165,19 @@ test('문단의 방향을 바꾸고 해제할 때 같은 노드를 사용한다'
   assert.deepEqual(batches[2],[{type:'removeAttribute',node:initial.node,name:'dir'}]);
   await root.unmount();
 });
+
+test('사용자 데이터가 바뀌면 해당 속성만 반영하고 내부 예약 이름은 거부한다',async()=>{
+  const {root,batches}=fixture();
+  const name=ref('처음');
+  root.mount({render:()=>h('p',{'data-user-id':name.value},'자료')});
+  const op=batches[0].find(v=>v.name==='data-user-id');
+  assert.equal(op.value,'처음');
+  name.value='수정';
+  await root.flush();
+  assert.deepEqual(batches[1],[{...op,value:'수정'}]);
+  name.value=null;
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
+  root.unmount();
+  assert.throws(()=>fixture().root.mount({render:()=>h('p',{'data-spinon-source':'42'})}),TypeError);
+});

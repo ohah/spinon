@@ -439,3 +439,26 @@ test('웹의 빈 sandbox와 텍스트 문맥에서 태그와 문자 참조를 �
     else delete globalThis.window;
   }
 });
+
+test('사용자 데이터는 문자열만 전달하고 도구와 플랫폼의 예약 속성은 구분한다',()=>{
+  const {root,batches}=fixture();
+  const show=value=>root.render(h('p',{'data-user-id':value,'data-note':undefined},'자료'));
+  show('처음');
+  const op=batches[0].find(v=>v.name==='data-user-id');
+  assert.equal(op.value,'처음');
+  assert.ok(!batches[0].some(v=>v.name==='data-note'));
+  show('');
+  assert.deepEqual(batches[1],[{...op,value:''}]);
+  show(null);
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
+  root.unmount();
+  for(const key of ['data-spinon-source','data-spinon-back','data-spinon-local-page','data-spinon-viewport',
+    'data-spinon-diagnostic','data-','data-A','data-x y','data-한글','data-'+'x'.repeat(1020)]){
+    const f=fixture();
+    assert.throws(()=>f.root.render(h('p',{[key]:'1'})),TypeError,key);
+    assert.deepEqual(f.batches,[]);
+  }
+  for(const value of [1,true,{},Symbol()]){
+    assert.throws(()=>fixture().root.render(h('li',{'data-note':value})),TypeError);
+  }
+});

@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'svelte/compiler';
 
 const variants = {
+  data:'<script>let label=$state("처음");export function change(v){label=v}</script><p data-user-id={label}>자료</p>',
+  reservedData:'<p data-spinon-source="42">자료</p>',
   dir:'<script>let dir=$state("RTL");export function change(v){dir=v}</script><p {dir}>글</p>',
   autoDir:'<div dir="auto">글</div>',
   theme:'<script>let ink = $state("#aabbcc"); export function change(v){ink=v}</script><p style:--ink={ink}>테마</p>',
@@ -192,4 +194,19 @@ test('문단의 방향을 바꾸고 해제할 때 같은 노드를 사용한다'
   await root.flush();
   assert.deepEqual(batches[2],[{type:'removeAttribute',node:initial.node,name:'dir'}]);
   await root.unmount();
+});
+
+test('컴파일한 사용자 데이터 속성을 수정하고 삭제하며 도구의 예약 속성은 거부한다',async()=>{
+  const {root,batches}=fixture();
+  const view=root.mount(examples.data);
+  const op=batches[0].find(v=>v.name==='data-user-id');
+  assert.equal(op.value,'처음');
+  view.change('수정');
+  await root.flush();
+  assert.deepEqual(batches[1],[{...op,value:'수정'}]);
+  view.change(null);
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
+  await root.unmount();
+  assert.throws(()=>fixture().root.mount(examples.reservedData),TypeError);
 });
