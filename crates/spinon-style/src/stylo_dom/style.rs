@@ -265,7 +265,7 @@ impl<'a> TElement for StyloElement<'a> {
         &self,
         _display: &Display,
     ) -> euclid::default::Size2D<Option<app_units::Au>> {
-        euclid::default::Size2D::new(None, None)
+        self.data().query_size.get()
     }
 
     fn has_selector_flags(&self, flags: ElementSelectorFlags) -> bool {

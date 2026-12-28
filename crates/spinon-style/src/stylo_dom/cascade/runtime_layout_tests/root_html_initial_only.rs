@@ -195,6 +195,9 @@ fn compute(css: &str) -> Result<(), CssCascadeError> {
 #[test]
 fn grouped_rules_are_checked_only_while_they_apply() {
     for css in [
+        // 크기를 조회할 상위 상자가 없어 규칙 안의 선언을 적용하지 않는다.
+        "@container (min-width: 1px) { div { color: red; filter: blur(2px) } }",
+        "div { @container (min-width: 1px) { color: red; filter: blur(2px) } }",
         "@media (min-width: 9999px) { div { filter: blur(2px) } }",
         "@media print { div { filter: blur(2px) } }",
         "@media (nonsense) { div { filter: blur(2px) } }",
@@ -223,8 +226,8 @@ fn grouped_rules_are_checked_only_while_they_apply() {
         ":root { li::marker { color: red } }",
         "div { p { color: red } filter: blur(2px) }",
         "div { @media (min-width: 1px) { filter: blur(2px) } }",
-        "@container (min-width: 1px) { div { color: red } }",
-        "div { @container (min-width: 1px) { color: red } }",
+        "@container style(--active: true) { div { color: red } }",
+        "div { @container style(--active: true) { color: red } }",
         "div { @starting-style { opacity: 0 } filter: blur(2px) }",
         "@counter-style dots { system: cyclic; symbols: '*' }",
         "@font-face { font-family: a; src: url(a.ttf) }",

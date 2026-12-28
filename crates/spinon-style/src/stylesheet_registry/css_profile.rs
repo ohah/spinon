@@ -746,7 +746,8 @@ fn unsupported_rule_feature(
     match rule {
         // 조건에는 스타일 엔진이 답한다. 맞지 않는 `@supports`의 규칙은 쓰지 않는다.
         CssRule::Supports(supports) if policy.allow_groups && !supports.enabled => None,
-        CssRule::Media(_)
+        CssRule::Container(_)
+        | CssRule::Media(_)
         | CssRule::Supports(_)
         | CssRule::LayerBlock(_)
         | CssRule::LayerStatement(_)
@@ -853,10 +854,28 @@ fn unsupported_rule_feature(
     }
 }
 
+fn size_condition(condition: &style::queries::QueryCondition) -> bool {
+    use style::queries::QueryCondition::*;
+    match condition {
+        Feature(_) => true,
+        InParens(nested) | Not(nested) => size_condition(nested),
+        Operation(group, _) => group.iter().all(size_condition),
+        _ => false,
+    }
+}
+
 /// 화면을 바꾸지만 아직 받지 못하는 규칙이면 그 이름을 돌려줍니다.
 fn undrawn_rule(rule: &CssRule) -> Option<&'static str> {
     match rule {
-        CssRule::Container(_) => Some("@container"),
+        CssRule::Container(rule)
+            if !rule
+                .conditions
+                .0
+                .iter()
+                .all(|condition| condition.query_condition().is_some_and(size_condition)) =>
+        {
+            Some("@container")
+        }
         CssRule::CounterStyle(_) => Some("@counter-style"),
         CssRule::FontFace(_) => Some("@font-face"),
         CssRule::Import(_) => Some("@import"),

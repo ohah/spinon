@@ -1,6 +1,6 @@
 use super::{DRAWN, unused_declarations};
 use crate::stylesheet_registry::{CssOrigin, StylesheetRegistry, StylesheetSource};
-use crate::stylo_dom::enable_unimplemented_preferences;
+use crate::stylo_dom::enable_root_html_preferences;
 
 fn is_unused(source: &str, is_stylesheet: bool) -> bool {
     !unused_declarations(source, is_stylesheet).is_empty()
@@ -81,7 +81,7 @@ fn accepted_values_look_the_same_in_chrome() {
     };
     let known = words(&reference["known"]);
     // 엔진이 읽지 못하는 이름의 목록이 엔진과 같다.
-    let _preferences = enable_unimplemented_preferences();
+    let _preferences = enable_root_html_preferences();
     let is_unread = |name: &str| {
         let mut registry = StylesheetRegistry::new();
         let sheet = StylesheetSource {

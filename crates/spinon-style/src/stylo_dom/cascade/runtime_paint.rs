@@ -51,6 +51,8 @@ pub(super) const RUNTIME_ROOT_HTML_BLOCK_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
 ];
 
 pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
+    "container-type",
+    "container-name",
     "object-fit",
     "object-position",
     "image-rendering",

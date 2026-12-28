@@ -115,3 +115,190 @@ fn container_unit_lookalikes_in_comments_and_strings_do_not_fail_closed() {
         "comments/strings are not unit tokens: {result:?}"
     );
 }
+
+fn nested() -> (StyloDocumentView, spinon_core::NodeId) {
+    let mut document = HostDocument::new().unwrap();
+    let root = document.reserve_node_handle().unwrap();
+    let outer = document.reserve_node_handle().unwrap();
+    let inner = document.reserve_node_handle().unwrap();
+    let target = document.reserve_node_handle().unwrap();
+    let mut batch =
+        DocumentChangeBatch::new(OwnerId::new(21).unwrap(), document.document_revision());
+    for (node, parent, name) in [
+        (root, HostParent::Root, "root"),
+        (outer, HostParent::Node(root), "outer"),
+        (inner, HostParent::Node(outer), "inner"),
+        (target, HostParent::Node(inner), "target"),
+    ] {
+        batch.push(DocumentOperation::CreateElement {
+            node,
+            namespace: HTML.to_owned(),
+            local_name: "div".to_owned(),
+        });
+        batch.push(DocumentOperation::SetAttribute {
+            node,
+            name: AttributeName::new(None, "id").unwrap(),
+            value: name.into(),
+        });
+        batch.push(DocumentOperation::InsertBefore {
+            parent,
+            node,
+            before: None,
+        });
+    }
+    document.commit(batch).unwrap();
+    (
+        StyloDocumentView::new_html_fragment_child_shared(Arc::new(document.snapshot()), root)
+            .unwrap(),
+        target.id(),
+    )
+}
+
+fn layout(
+    view: &StyloDocumentView,
+    target: spinon_core::NodeId,
+    css: &str,
+) -> Result<super::ComputedLayoutDimensions, CssCascadeError> {
+    let style = super::compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+        view,
+        &[stylesheet(css)],
+        CssViewport {
+            width_css_px: 400.,
+            height_css_px: 640.,
+            ..CssViewport::C04_FIXTURE
+        },
+        Default::default(),
+    )?;
+    Ok(style
+        .elements
+        .iter()
+        .find(|item| item.node_id == target)
+        .unwrap()
+        .layout_dimensions)
+}
+
+const NESTED: &str = "
+    div {display:block;box-sizing:content-box;}
+    #outer {container:card / size;width:240px;height:160px;padding:10px}
+    #inner {container-type:inline-size;width:120px;height:80px}
+";
+
+#[test]
+fn container_units_choose_the_nearest_axis_in_the_same_cascade() {
+    use super::ComputedCssDimension::LengthPx;
+    let (view, id) = nested();
+    for (unit, size) in [
+        ("cqw", 60.),
+        ("cqh", 80.),
+        ("cqi", 60.),
+        ("cqb", 80.),
+        ("cqmin", 60.),
+        ("cqmax", 80.),
+    ] {
+        let css = format!("{NESTED} #target {{width:50{unit};height:10px}}");
+        let result = layout(&view, id, &css).unwrap();
+        assert_eq!(result.width, LengthPx(size), "{unit}");
+    }
+}
+
+#[test]
+fn container_rules_select_names_axes_and_exact_boundary() {
+    use super::ComputedCssDimension::LengthPx;
+    let (view, id) = nested();
+    let css = format!(
+        "{NESTED}
+        #target {{ width:1px;height:2px }}
+        @container card (width >= 240px) {{ #target {{ width:45px }} }}
+        @container (height:160px) {{ #target {{ height:32px }} }}
+        @container (width > 120px) {{ #target {{ width:100px }} }}
+        @container missing (width:120px) {{ #target {{ width:101px }} }}
+    "
+    );
+    let actual = layout(&view, id, &css).unwrap();
+    assert_eq!(actual.width, LengthPx(45.));
+    assert_eq!(actual.height, LengthPx(32.));
+    let next = layout(&view, id, &css.replace("width:240px", "width:239px")).unwrap();
+    assert_eq!(next.width, LengthPx(1.));
+    assert_eq!(layout(&view, id, &css).unwrap().width, actual.width);
+}
+
+#[test]
+fn container_absent_axis_uses_small_viewport_but_condition_does_not_match() {
+    use super::ComputedCssDimension::LengthPx;
+    let (view, id) = nested();
+    let result = layout(
+        &view,
+        id,
+        "
+        #inner{display:block;container-type:inline-size;width:120px}
+        #target{width:50cqi;height:10cqh}
+        @container(height >= 1px){#target{height:80px}}
+    ",
+    )
+    .unwrap();
+    assert_eq!(result.width, LengthPx(60.));
+    assert_eq!(result.height, LengthPx(64.));
+    let next = layout(&view, id, "#target{width:50cqmin;height:25cqmax}").unwrap();
+    assert_eq!(next.width, LengthPx(200.));
+    assert_eq!(next.height, LengthPx(160.));
+}
+
+#[test]
+fn container_failed_or_hidden_ancestor_does_not_leave_stale_data() {
+    let (view, id) = nested();
+    let ok = format!("{NESTED} #target {{width:50cqw}}");
+    for bad in [
+        "#inner {width:auto}",
+        "#inner {width:50%}",
+        "#inner {max-width:100px}",
+        "#outer {height:auto}",
+        "#inner {box-sizing:border-box}",
+        "#outer {display:flex}",
+        "@container style(--active: true) { #target {width:40px} }",
+    ] {
+        assert!(layout(&view, id, &format!("{ok} {bad}")).is_err(), "{bad}");
+        assert_eq!(
+            layout(&view, id, &ok).unwrap().width,
+            super::ComputedCssDimension::LengthPx(60.)
+        );
+    }
+    layout(&view, id, &format!("{ok} #outer {{display:none}}")).unwrap();
+    assert_eq!(
+        layout(&view, id, &ok).unwrap().width,
+        super::ComputedCssDimension::LengthPx(60.)
+    );
+}
+
+#[test]
+fn container_relative_math_variable_and_nested_own_width_are_resolved() {
+    let (view, id) = nested();
+    let css = format!(
+        "{NESTED} #inner {{width:50cqw}} #target {{--s:20cqmin;width:calc(var(--s) + 4px);height:10cqmax}}"
+    );
+    let actual = layout(&view, id, &css).unwrap();
+    assert_eq!(actual.width, super::ComputedCssDimension::LengthPx(28.));
+    assert_eq!(actual.height, super::ComputedCssDimension::LengthPx(16.));
+}
+
+#[test]
+fn container_style_property_is_limited_to_the_root_html_parser() {
+    let (snapshot, root) = view(Some("display:block;container-type:inline-size;width:10cqi"));
+    let tree = StyloDocumentView::new_root_html_shared(snapshot, root).unwrap();
+    let result = layout(&tree, root.id(), "").unwrap();
+    assert_eq!(result.width, super::ComputedCssDimension::LengthPx(40.));
+    let _guard = super::acquire_standard_stylo_preferences();
+    assert!(!stylo_static_prefs::pref!(
+        "layout.container-queries.enabled"
+    ));
+}
+
+#[test]
+fn container_only_applies_active_nested_rules_and_rejects_an_unsupported_result() {
+    let (view, id) = nested();
+    for (width, expected) in [(240, true), (241, false)] {
+        let css = format!(
+            "{NESTED} @container card (min-width:{width}px) {{#target{{filter:blur(1px)}}}}"
+        );
+        assert_eq!(layout(&view, id, &css).is_err(), expected);
+    }
+}

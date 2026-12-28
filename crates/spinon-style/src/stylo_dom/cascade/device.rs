@@ -35,11 +35,12 @@ pub(crate) struct UnimplementedPreferenceGuard {
 }
 
 impl UnimplementedPreferenceGuard {
-    fn enter() -> Self {
+    fn enter(containers: bool) -> Self {
         let guard = STYLO_PREFERENCE_LOCK
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         stylo_static_prefs::set_pref!("layout.unimplemented", true);
+        stylo_static_prefs::set_pref!("layout.container-queries.enabled", containers);
         stylo_static_prefs::set_pref!("layout.css.outline-offset.snapping", 0);
         Self { _guard: guard }
     }
@@ -47,6 +48,7 @@ impl UnimplementedPreferenceGuard {
 
 impl Drop for UnimplementedPreferenceGuard {
     fn drop(&mut self) {
+        stylo_static_prefs::set_pref!("layout.container-queries.enabled", false);
         stylo_static_prefs::set_pref!("layout.unimplemented", false);
         stylo_static_prefs::set_pref!("layout.css.outline-offset.snapping", 1);
     }
@@ -84,7 +86,9 @@ pub(super) fn acquire_stylo_preferences(
         super::ComputedStyleProfile::RuntimeBlockFlexScrollGestureV1
         | super::ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
             StyloPreferenceGuard::Unimplemented {
-                _guard: enable_unimplemented_preferences(),
+                _guard: UnimplementedPreferenceGuard::enter(
+                    profile == super::ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
+                ),
             }
         }
         super::ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 => {
@@ -105,7 +109,11 @@ pub(crate) fn acquire_standard_stylo_preferences() -> StyloPreferenceGuard {
 }
 
 pub(crate) fn enable_unimplemented_preferences() -> UnimplementedPreferenceGuard {
-    UnimplementedPreferenceGuard::enter()
+    UnimplementedPreferenceGuard::enter(false)
+}
+
+pub(crate) fn enable_root_html_preferences() -> UnimplementedPreferenceGuard {
+    UnimplementedPreferenceGuard::enter(true)
 }
 
 pub(super) fn enable_orthogonal_writing_mode_preferences() -> OrthogonalWritingModePreferenceGuard {

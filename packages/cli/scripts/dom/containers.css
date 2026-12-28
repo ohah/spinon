@@ -1,0 +1,18 @@
+body { margin: 0; }
+.page { display: block; padding: 16px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: block; container: card / size; box-sizing: content-box;
+  width: 240px; height: 160px; padding: 8px; background-color: #eef2ff; }
+#box.next { width: 200px; height: 120px; }
+#inner { display: block; container-type: inline-size; box-sizing: content-box;
+  width: 50cqw; height: 104px; background-color: #bbe6cc; }
+#one { width: 50cqw; height: 20cqh; background-color: #a15228; }
+#two { width: 70cqi; height: 10cqb; background-color: #d19a39; }
+#three { --edge: 20cqmin; width: calc(var(--edge) + 4px); height: 10cqmax; background-color: #226f46; }
+#four { width: 35px; height: 24px; background-color: #5167bf; }
+@container card (width >= 240px) { #four { width: 72px; } }
+@container (height: 160px) { #four { height: 28px; } }
+@container (min-width: 110px) { #four { background-color: #913b72; } }
+@container absent (width >= 10px) { #four { width: 81px; } }
+@container (width > 120px) { #four { width: 82px; } }

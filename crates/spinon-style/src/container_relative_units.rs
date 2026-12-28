@@ -2,7 +2,7 @@ use cssparser::{ParseError, Parser, Token};
 
 const CONTAINER_RELATIVE_UNITS: &[&str] = &["cqw", "cqh", "cqi", "cqb", "cqmin", "cqmax"];
 
-/// C21 container-size 규칙이 준비되기 전 CSS token stream에서 미지원 단위를 찾습니다.
+/// 기준 상자를 제공하지 않는 프로필에서 쓰지 못하는 단위를 CSS 토큰으로 찾습니다.
 pub(crate) fn first_container_relative_unit(css: &str) -> Result<Option<String>, ()> {
     scan_tokens(&mut Parser::new(css)).map_err(|_| ())
 }

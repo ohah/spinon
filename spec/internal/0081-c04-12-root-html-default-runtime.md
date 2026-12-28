@@ -388,7 +388,7 @@ walk(step);</code></pre>
 - `@supports`에는 이 화면에 그릴 수 있는지 답한다. `(backdrop-filter: blur(4px))`처럼 Chrome은 그리고 이 화면은 그리지 못하는 선언을 물으면 틀리다. 그래서 페이지가 준비한 다른 모양을 쓴다.
 - `@media`의 기능은 Chrome과 같은 것을 읽고, Chrome도 모르는 기능은 틀린 것으로 본다. 앱에서 어떻게 답할지 정하지 않은 `display-mode`와 `device-posture`, `-webkit-transform-3d`는 `cascade_failed`로 보고한다.
 - `prefers-reduced-motion`은 기기의 접근성 설정을 따른다. Android의 "애니메이션 삭제"와 iOS의 "동작 줄이기"다. 앱을 쓰는 중에 바꿔도 다시 그린다.
-- `@property`로 등록한 사용자 지정 속성은 형식과 초기값, 상속 여부를 따른다. `@page`와 `@keyframes`, `@starting-style`처럼 멈춘 화면을 바꾸지 않는 규칙과 Chrome도 모르는 규칙은 넘어간다. `@container`, `@counter-style`, `@font-face`, `@function`, `@import`, `@namespace`, `@scope`는 `cascade_failed`로 보고한다.
+- `@property`로 등록한 사용자 지정 속성은 형식과 초기값, 상속 여부를 따른다. `@page`와 `@keyframes`, `@starting-style`처럼 멈춘 화면을 바꾸지 않는 규칙과 Chrome도 모르는 규칙은 넘어간다. [크기가 정해진 기준 상자](0157-container-size.md)에서 `@container`의 크기 조건을 평가한다. `@counter-style`, `@font-face`, `@function`, `@import`, `@namespace`, `@scope`는 `cascade_failed`로 보고한다.
 - 스타일 엔진이 읽지 못하는 속성은 화면이 같은 값만 받는다. `text-size-adjust:100%`와 `hyphens:manual`이 그렇다. `user-select`와 `caret-color`, `tab-size`, `quotes`도 아직 화면이 달라지지 않으므로 받는다.
 - `input`과 `select`, `textarea`, `meter`, `progress`에만 쓰는 규칙은 이 요소들이 화면에 없으므로 내용과 관계없이 받는다. `::-webkit-search-decoration`처럼 컨트롤의 안쪽을 가리키는 선택자도 받는다.
 

@@ -1,4 +1,5 @@
 mod cascade;
+mod containers;
 mod document;
 mod element;
 mod form_controls;
@@ -10,7 +11,7 @@ mod selectors;
 mod style;
 
 pub(crate) use cascade::{
-    DrawnDeclarations, acquire_standard_stylo_preferences, enable_unimplemented_preferences,
+    DrawnDeclarations, acquire_standard_stylo_preferences, enable_root_html_preferences,
     initialize_stylo_preferences,
 };
 

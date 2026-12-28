@@ -11,8 +11,8 @@ use style::shared_lock::SharedRwLock;
 use url::Url;
 
 use crate::stylo_dom::{
-    acquire_standard_stylo_preferences, element::StyloElementData,
-    enable_unimplemented_preferences, node::StyloNode,
+    acquire_standard_stylo_preferences, element::StyloElementData, enable_root_html_preferences,
+    node::StyloNode,
 };
 
 use super::{StyloElement, element::StyloElementRef};
@@ -109,7 +109,7 @@ impl StyloDocumentView {
         snapshot: Arc<HostDocumentSnapshot>,
         root: HostNodeHandle,
     ) -> Result<Self, StyloDomError> {
-        let _preferences = enable_unimplemented_preferences();
+        let _preferences = enable_root_html_preferences();
         Self::build_shared_with_base_url(
             snapshot,
             root,

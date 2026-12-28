@@ -156,14 +156,14 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
     if is_runtime_layout_profile(profile) {
         for source in author_stylesheets {
             match first_container_relative_unit(&source.css) {
-                Ok(Some(unit)) => {
+                Ok(Some(unit)) if profile != ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
                     return Err(CssCascadeError::UnsupportedContainerRelativeUnit {
                         source_id: source.id.clone(),
                         node: None,
                         unit,
                     });
                 }
-                Ok(None) => {}
+                Ok(_) => {}
                 Err(()) => {
                     return Err(CssCascadeError::InvalidContainerRelativeUnitInput {
                         source_id: source.id.clone(),
@@ -193,14 +193,14 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
         for (node, css) in view.inline_style_sources() {
             let source_id = format!("inline:{node}");
             match first_container_relative_unit(css) {
-                Ok(Some(unit)) => {
+                Ok(Some(unit)) if profile != ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 => {
                     return Err(CssCascadeError::UnsupportedContainerRelativeUnit {
                         source_id,
                         node: Some(node),
                         unit,
                     });
                 }
-                Ok(None) => {}
+                Ok(_) => {}
                 Err(()) => {
                     return Err(CssCascadeError::InvalidContainerRelativeUnitInput {
                         source_id,
@@ -208,7 +208,6 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                     });
                 }
             }
-            let source_id = format!("inline:{node}");
             match first_font_metric_unit(css) {
                 Ok(Some(unit)) => {
                     return Err(CssCascadeError::UnsupportedFontMetricUnit {
@@ -580,6 +579,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
         mount_parent_style = Some(body_style);
         mount_parent_word_break_is_break_word = body_word_break_is_break_word;
     }
+    let mut containers = crate::stylo_dom::containers::Containers::default();
     let mut pending = vec![(
         view.root_handle(),
         mount_parent_style,
@@ -621,6 +621,9 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                         &stylesheet_border_sources,
                         profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
                     );
+                if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 && !ancestor_hidden {
+                    containers.enter(element, node_id, &computed, parent_style.as_deref())?;
+                }
                 subtree_word_break_is_break_word = word_break_is_break_word;
                 if profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 {
                     let (writing_mode, text_orientation) =

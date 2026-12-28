@@ -27,8 +27,7 @@ mod ua_baseline;
 pub(crate) use initial_only::DrawnDeclarations;
 
 pub(crate) use device::{
-    acquire_standard_stylo_preferences, enable_unimplemented_preferences,
-    initialize_stylo_preferences,
+    acquire_standard_stylo_preferences, enable_root_html_preferences, initialize_stylo_preferences,
 };
 
 pub use incremental::{
@@ -250,7 +249,7 @@ pub enum CssCascadeError {
         node: Option<NodeId>,
         unit: String,
     },
-    /// C21 container query ownership가 아직 없어서 container-relative length를 계산할 수 없습니다.
+    /// 크기 기준 상자를 지원하지 않는 프로필의 컨테이너 상대 길이입니다.
     UnsupportedContainerRelativeUnit {
         source_id: String,
         node: Option<NodeId>,
@@ -390,7 +389,7 @@ impl fmt::Display for CssCascadeError {
                 unit,
             } => write!(
                 formatter,
-                "{source_id}의 container 상대 단위 {unit}은 C21 container query 지원 전까지 사용할 수 없습니다: {node:?}"
+                "{source_id}의 container 상대 단위 {unit}은 현재 프로필에서 사용할 수 없습니다: {node:?}"
             ),
             Self::UnsupportedSyntheticDocumentStyle {
                 element,
