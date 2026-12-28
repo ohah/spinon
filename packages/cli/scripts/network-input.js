@@ -53,6 +53,7 @@ async function run() {
       check((await Promise.all(pending)).every(item => item.status === 204))
     }
     check(await (await send('/end')).text() === '끝')
+    await byteChecks(check, send, mobile)
     status.value = '완료 ' + checked
   } catch (error) {
     status.value = '실패 ' + checked + ' ' + error.name

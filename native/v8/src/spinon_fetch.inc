@@ -12,6 +12,7 @@ extern "C" int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runti
       "((submitNetwork, cancelNetwork) => { 'use strict';\n"
 #include "spinon_headers.inc"
 #include "spinon_streams.inc"
+#include "spinon_byob.inc"
 #include "spinon_binary.inc"
 #include "spinon_multipart.inc"
 #include "spinon_fetch_objects.inc"

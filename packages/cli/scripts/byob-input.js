@@ -1,0 +1,73 @@
+// 세 환경에 같은 입력을 넣는다. 실패 시 마지막으로 성공한 단계 번호를 화면에 남긴다.
+async function byteChecks(check, send, mobile) {
+  async function error(op, type=TypeError) {
+    let caught
+    try { await op() } catch (reason) { caught=reason }
+    check(caught instanceof type)
+  }
+  const bytes=new Uint8Array([0,1,127,255])
+  const stream=new Response(bytes)
+  const reader=stream.body.getReader({mode:'byob'})
+  check(reader instanceof ReadableStreamBYOBReader && !stream.bodyUsed && stream.body.locked)
+  await error(()=>stream.body.getReader())
+  await error(()=>stream.clone())
+  await error(()=>new ReadableStream().getReader({mode:'byob'}))
+  const alias=new Uint8Array(6).fill(42)
+  const view=new Uint8Array(alias.buffer,2,2)
+  await error(()=>reader.read(new Uint8Array(0)))
+  await error(()=>reader.read(view,{min:0}))
+  await error(()=>reader.read(view,{min:3}),RangeError)
+  check(!stream.bodyUsed && alias.length===6)
+  const pending=reader.read(view,{min:2})
+  check(stream.bodyUsed && alias.length===0)
+  const first=await pending
+  check(!first.done && first.value.byteOffset===2 && String(new Uint8Array(first.value.buffer))==='42,42,0,1,42,42')
+  reader.releaseLock()
+  await error(()=>reader.read(new Uint8Array(1)))
+  const next=stream.body.getReader()
+  const rest=[]
+  for (;;) {
+    const {value,done}=await next.read()
+    if (done) break
+    rest.push(...value)
+  }
+  check(String(rest)==='127,255')
+  next.releaseLock()
+  const closed=new ReadableStreamBYOBReader(stream.body)
+  const eof=await closed.read(new DataView(new ArrayBuffer(5),2,2))
+  check(eof.done && eof.value instanceof DataView && eof.value.byteOffset===2 && !eof.value.byteLength)
+  await closed.closed
+  closed.releaseLock()
+  const file=new File([bytes],'테스트.bin',{type:'application/octet-stream'})
+  const wide=file.stream().getReader({mode:'byob'})
+  const result=await wide.read(new Uint16Array(4),{min:4})
+  check(result.done && result.value instanceof Uint16Array && result.value.length===2)
+  check(String(new Uint8Array(result.value.buffer,0,4))==='0,1,127,255')
+  check((await wide.read(new Uint16Array(1))).done)
+  const odd=new Response(new Uint8Array([1])).body.getReader({mode:'byob'})
+  const failure=odd.closed.catch(e=>e)
+  await error(()=>odd.read(new Uint16Array(2)))
+  check((await failure) instanceof TypeError)
+  const req=new Request('https://example.org/',{method:'POST',body:bytes})
+  const cancel=req.body.getReader({mode:'byob'})
+  await cancel.cancel('stop')
+  check(req.bodyUsed && (await cancel.read(new Uint8Array(1))).done)
+  await error(()=>req.bytes())
+  const form=new FormData()
+  form.append('tag','하나')
+  form.append('tag','둘')
+  form.append('upload',file)
+  const response=await send('/form',{method:'POST',body:form})
+  const parsed=await response.formData()
+  check(response.bodyUsed && parsed.getAll('tag').join(',')==='하나,둘')
+  const saved=parsed.get('upload')
+  check(saved instanceof File && saved.name===file.name && saved.type===file.type)
+  check(String(await saved.bytes())==='0,1,127,255')
+  const echoed=await send('/blob',{method:'POST',body:new Blob([bytes],{type:'text/plain'})})
+  const network=echoed.body.getReader({mode:'byob'})
+  const received=await network.read(new DataView(new ArrayBuffer(7),1,4),{min:4})
+  check(!received.done && received.value.byteLength===4 && received.value.byteOffset===1)
+  check(String(new Uint8Array(received.value.buffer,1,4))==='0,1,127,255')
+  check((await network.read(new Uint8Array(2))).done)
+  if (mobile) await error(()=>send('/forbidden',{method:'POST',body:new Blob([new Uint8Array(1048577)])}))
+}

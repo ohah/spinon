@@ -23,7 +23,7 @@ const reverse=(...args)=>execFileSync(adb,['-s',android,'reverse',...args],{enco
 const save=(key,value)=>writeFileSync(join(root,key+'.json'),JSON.stringify(value,null,2)+'\n');
 run('create',app,'--framework','vue');
 const config=JSON.parse(readFileSync(join(app,'spinon.json')));
-const logic=readFileSync(new URL('./network-input.js',import.meta.url),'utf8');
+const logic=['byob-input.js','network-input.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
 let requests=[], forbidden=0, aborted=0;
 const server=createServer(async(req,res)=>{
   const body=[];
@@ -35,6 +35,18 @@ const server=createServer(async(req,res)=>{
   if (req.url==='/hello') res.writeHead(200,{'Set-Cookie':'ignored=1','X-Label':'ok'}).end('스피논');
   else if (req.url==='/head') res.writeHead(200,{'Content-Length':'20'}).end();
   else if (req.url==='/post') res.end(Buffer.concat(body));
+  else if (req.url==='/blob' || req.url==='/form') {
+    const content=req.headers['content-type'];
+    const data=Buffer.concat(body);
+    const observation=requests.at(-1);
+    if (req.url==='/form') {
+      const parsed=await new Response(data,{headers:{'content-type':content}}).formData();
+      const file=parsed.get('upload');
+      observation.form={values:parsed.getAll('tag'),name:file.name,type:file.type,
+        bytes:Buffer.from(await file.arrayBuffer()).toString('hex')};
+    }
+    res.writeHead(200,{'Content-Type':content}).end(data);
+  }
   else if (req.url==='/missing') res.writeHead(404).end('없음');
   else if (req.url==='/empty') res.writeHead(204).end();
   else if (req.url==='/redirect') res.writeHead(302,{Location:'/forbidden'}).end();
@@ -79,7 +91,7 @@ ${logic}
     <p>{{ status }}</p>
     <p>{{ details }}</p>
     <button :disabled="status!=='대기 중'" @click="run">시작</button>
-    <button v-if="mobile" :disabled="status!=='완료 21'" @click="resume">보류</button>
+    <button v-if="mobile" :disabled="status!=='완료 48'" @click="resume">보류</button>
   </div>
 </template>`);
     run('build','--bundler',bundler,'--platform',platform,'--project',app,'--out',out);
@@ -114,16 +126,18 @@ ${logic}
       const {x,y,width,height}=initial.button.frame;
       host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
       const result=await snapshot('result');
-      assert.equal(result.status,web?'완료 15':'완료 21');
+      assert.equal(result.status,web?'완료 41':'완료 48');
       assert.equal(result.button.enabled,false);
       const expected=web?'HEAD ReadableStream 204 ReadableStream':'HEAD null 204 null';
       assert.ok(result.rows.some(row=>row.label===expected));
       assert.equal(forbidden,0);
-      assert.deepEqual(requests.map(r=>r.path),['/hello','/head','/post','/missing','/empty','/redirect','/broken','/wait',...(web?[]:['/oversize',...Array(8).fill('/batch')]),'/end']);
+      assert.deepEqual(requests.map(r=>r.path),['/hello','/head','/post','/missing','/empty','/redirect','/broken','/wait',...(web?[]:['/oversize',...Array(8).fill('/batch')]),'/end','/form','/blob']);
       assert.ok(requests.every(r=>!r.auth && !r.cookie));
       assert.equal(requests[1].method,'HEAD');
       assert.equal(requests[2].method,'POST');
       assert.equal(requests[2].body,'00017fff');
+      assert.deepEqual(requests.at(-2).form,{values:['하나','둘'],name:'테스트.bin',type:'application/octet-stream',bytes:'00017fff'});
+      assert.equal(requests.at(-1).body,'00017fff');
       assert.equal(aborted,1);
       if (!web) {
         const action=result.rows.find(r=>r.label==='보류' && r.enabled && r.role?.endsWith('Button'));

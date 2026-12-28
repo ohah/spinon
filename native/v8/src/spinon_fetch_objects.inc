@@ -179,7 +179,7 @@ class Response {
 }
 addBody(Request.prototype,request);
 addBody(Response.prototype,response);
-for (const ctor of [ReadableStream,ReadableStreamDefaultReader,ReadableStreamDefaultController,
+for (const ctor of [ReadableStream,ReadableStreamDefaultReader,ReadableStreamBYOBReader,ReadableStreamDefaultController,
                     Blob,File,FormData,Headers,Request,Response]) {
   const proto = ctor.prototype;
   for (const key of Object.getOwnPropertyNames(proto)) {

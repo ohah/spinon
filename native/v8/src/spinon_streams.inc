@@ -24,6 +24,7 @@ function complete(state, failed, cause) {
   state.phase = failed ? 'failed' : 'closed';
   state.failure = cause;
   state.queue.length = 0;
+  if (state.memory) state.memory.bytes = null;
   state.pull = state.cancel = state.source = state.disturb = null;
   const reader = state.reader;
   if (!reader) return;
@@ -90,15 +91,27 @@ class ReadableStreamDefaultController {
   }
   error(error = undefined) {complete(controlState(this),true,error);}
 }
+function acquireReader(stream, byob) {
+  const state = streamState(stream);
+  if (state.reader || (byob && !state.memory)) fail();
+  const reader = {state,end:closedRead()};
+  state.reader = reader;
+  if (state.phase === 'closed') reader.end.resolve();
+  if (state.phase === 'failed') reader.end.reject(state.failure);
+  return reader;
+}
+function releaseReader(reader) {
+  const state = reader.state;
+  if (!state) return;
+  const error = new TypeError('독자 잠금을 해제했습니다');
+  if (state.phase !== 'open') reader.end = closedRead();
+  reader.end.reject(error);
+  reader.state = state.reader = null;
+  for (const read of state.pending.splice(0)) read.reject(error);
+}
 class ReadableStreamDefaultReader {
   constructor(stream) {
-    const state = streamState(stream);
-    if (state.reader) fail();
-    const reader = {state,end:closedRead()};
-    readers.set(this,reader);
-    state.reader = reader;
-    if (state.phase === 'closed') reader.end.resolve();
-    if (state.phase === 'failed') reader.end.reject(state.failure);
+    readers.set(this,acquireReader(stream,false));
   }
   get closed() { return readers.get(this)?.end.promise ?? Promise.reject(new TypeError()); }
   async cancel(reason=undefined) {
@@ -122,13 +135,7 @@ class ReadableStreamDefaultReader {
     return read.promise;
   }
   releaseLock() {
-    const reader = readerState(this), state = reader.state;
-    if (!state) return;
-    const error = new TypeError('독자 잠금을 해제했습니다');
-    if (state.phase !== 'open') reader.end = closedRead();
-    reader.end.reject(error);
-    reader.state = state.reader = null;
-    for (const read of state.pending.splice(0)) read.reject(error);
+    releaseReader(readerState(this));
   }
 }
 class ReadableStream {
@@ -142,7 +149,7 @@ class ReadableStream {
     const {start,pull,cancel} = source;
     for (const op of [start,pull,cancel]) if (op !== undefined && typeof op !== 'function') fail();
     const control = new ReadableStreamDefaultController(internal);
-    const state = {source,pull,cancel,limit,control,queue:[],pending:[],reader:null,
+    const state = {source,pull,cancel,limit,control,queue:[],pending:[],reader:null,memory:null,
                    phase:'open',started:false,pulling:false,again:false,closing:false};
     streams.set(this,state);
     controls.set(control,state);
@@ -194,7 +201,11 @@ class ReadableStream {
     };
   }
   getReader(opts = undefined) {
-    if (options(opts).mode !== undefined) fail();
+    const mode = options(opts).mode;
+    if (mode !== undefined) {
+      if (string(mode) !== 'byob') fail();
+      return new ReadableStreamBYOBReader(this);
+    }
     return new ReadableStreamDefaultReader(this);
   }
   async cancel(reason=undefined) {
@@ -207,15 +218,17 @@ Object.defineProperty(ReadableStream.prototype,Symbol.asyncIterator,
     {value:ReadableStream.prototype.values,writable:true,configurable:true});
 // 원본과 분리한 바이트만 독자에게 넘긴다. 요청이 없을 때는 청크를 복사하지 않는다.
 function bytesStream(bytes,owner) {
-  let offset = 0;
+  const memory = {bytes,offset:0};
   const stream = new ReadableStream({pull(control) {
+    const {bytes,offset} = memory;
     if (offset < bytes.length) {
       const end = Math.min(bytes.length,offset+65536);
+      memory.offset = end;
       control.enqueue(bytes.slice(offset,end));
-      offset = end;
     }
-    if (offset === bytes.length) control.close();
+    if (memory.offset === bytes.length) control.close();
   }},{highWaterMark:0});
+  streamState(stream).memory = memory;
   if (owner) streamState(stream).disturb = () => {
     owner.used = true;
     owner.bytes = null;

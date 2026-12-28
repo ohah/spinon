@@ -1,0 +1,155 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 216,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "출석 기록완료 41HEAD ReadableStream 204 ReadableStream시작",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "출석 기록",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 60
+      },
+      "label": "완료 41",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 92
+      },
+      "label": "HEAD ReadableStream 204 ReadableStream",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": false,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 124
+      },
+      "label": "시작",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/hello",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "HEAD",
+      "path": "/head",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "POST",
+      "path": "/post",
+      "body": "00017fff",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/missing",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/empty",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/redirect",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "POST",
+      "path": "/broken",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/wait",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/end",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "POST",
+      "path": "/form",
+      "body": "2d2d2d2d2d2d5765624b6974466f726d426f756e646172794a7448584934767752426e417052706a0d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d22746167220d0a0d0aed9598eb82980d0a2d2d2d2d2d2d5765624b6974466f726d426f756e646172794a7448584934767752426e417052706a0d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d22746167220d0a0d0aeb91980d0a2d2d2d2d2d2d5765624b6974466f726d426f756e646172794a7448584934767752426e417052706a0d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2275706c6f6164223b2066696c656e616d653d22ed858cec8aa4ed8ab82e62696e220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a00017fff0d0a2d2d2d2d2d2d5765624b6974466f726d426f756e646172794a7448584934767752426e417052706a2d2d0d0a",
+      "cookie": false,
+      "auth": false,
+      "form": {
+        "values": [
+          "하나",
+          "둘"
+        ],
+        "name": "테스트.bin",
+        "type": "application/octet-stream",
+        "bytes": "00017fff"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/blob",
+      "body": "00017fff",
+      "cookie": false,
+      "auth": false
+    }
+  ],
+  "forbidden": 0,
+  "aborted": 1
+}
