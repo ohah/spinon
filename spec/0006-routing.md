@@ -39,7 +39,7 @@
 | React Router | `createMemoryRouter`로 브라우저 URL 없이 경로와 방문 기록을 관리한다. | 스피논 React 렌더러와 `RouterProvider` 연결, 스피논 링크 컴포넌트, OS 뒤로 가기·딥링크 전달, 데이터 로더와 웹 API 호환 범위 확인 |
 | TanStack Router | `@tanstack/history`의 `createMemoryHistory`를 라우터에 전달하고, React·Solid 어댑터에서 경로·검색 매개변수·로더를 사용한다. | 현재 React 설치 문서의 ReactDOM 요구 사항과 링크의 앵커 요소·DOM 의존을 분리해 확인한다. 스피논 렌더러 연결, OS 뒤로 가기·딥링크·스크롤·프리패치 동작을 검증한다. |
 | Vue Router | `createMemoryHistory`와 `RouterLink`의 `custom` 슬롯 또는 `useLink`로 라우트 상태와 링크 동작을 연결한다. | 스피논 Vue 렌더러, 첫 경로 설정, OS 뒤로 가기·딥링크 전달, 모바일 화면·기록 동기화 |
-| Svelte 컴포넌트 | 스피논의 위치·이동 계약을 직접 구독하는 라우터 어댑터를 사용한다. | Svelte 렌더러와 링크 컴포넌트 연결; 사용하는 독립 라우터마다 별도 호환 판정 |
+| Svelte 컴포넌트 | [Svelte용 스토어와 링크](api/router.md#svelte-컴포넌트)로 스피논의 위치·이동 계약을 직접 구독한다. | Svelte 렌더러와 링크 컴포넌트 연결; 사용하는 독립 라우터마다 별도 호환 판정 |
 | SvelteKit | 파일 기반 경로와 `$app/navigation`은 SvelteKit 런타임에 속한다. | 모바일에서 그대로 재사용하려면 경로 빌드 결과, 탐색, `load`, 서버 기능의 별도 이식 범위를 정해야 한다. 현재는 직접 호환을 약속하지 않는다. |
 
 메모리 기록 모드가 있다는 사실만으로 해당 라이브러리의 DOM 의존 컴포넌트, 스크롤 복원, 문서 이동, 프리패치, 서버 기능까지 동작하는 것은 아니다. 각 어댑터는 경로·매개변수·중첩 라우트·링크·뒤로 가기·딥링크를 실제 앱에서 확인한 뒤 지원 범위를 공개한다.

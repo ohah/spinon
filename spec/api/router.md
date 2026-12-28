@@ -107,6 +107,36 @@ return <p id="spinon-screen-title" {...(web ? {role:"heading","aria-level":1} : 
 - [렌더 큐의 조회](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/link.rs)는 실제 제출한 장면과 같은 문서의 연결된 요소부터 링크 조상까지 확인한다. [C 인터페이스](../../crates/spinon-ffi/include/spinon_ffi.h)의 link_at은 물리 픽셀 좌표 두 개를 받는다. 대상이 없거나 장면이 바뀌면 null이다. 잘못된 값에는 빈 문자열을 반환할 수 있다. 반환한 문자열은 controls_free로 한 번 반납한다. 네이티브 호스트는 빌드에 포함한 값만 열기에 사용한다.
 - 기존 앱이 외부 주소 클릭 처리기로 화면을 변경했다면 externalLinks를 켜기 전에 그 동작을 별도 버튼으로 옮긴다. 현재 확인한 범위는 React 19.2.8 문서 앱, Vite와 Rspack, Chrome 및 두 모바일 가상 장치다.
 
+## Svelte 컴포넌트
+
+2026-12-28 · 0.1.0-draft · Svelte 5.63.0 · [전체 예제](../../packages/cli/examples/incoming-svelte/App.svelte) · [빌드와 화면 근거](../internal/evidence/x17-svelte-2026-12-28/README.md)
+
+```svelte
+<script>
+  import { onDestroy } from 'svelte';
+  import { createMemoryRouter, createBrowserRouter } from '@spinon/router';
+  import { routeStore, routeLink } from '@spinon/router/svelte';
+
+  const routes = ['/', '/feed'];
+  const router = typeof window === 'undefined'
+    ? createMemoryRouter({routes})
+    : createBrowserRouter({routes});
+  const route = routeStore(router);
+  const to = '/feed?q=1&q=2#list';
+  const follow = routeLink(router, to);
+  onDestroy(router.close);
+</script>
+<p>{$route.href}</p>
+<a href={to} onclick={follow}>목록 열기</a>
+{#if $route.canBack}
+  <button data-spinon-back="true" onclick={()=>router.back()}>이전 화면</button>
+{/if}
+```
+
+- [routeStore](../../packages/router/src/svelte.mjs)는 기존 라우터 하나의 위치와 canBack을 동결된 값으로 전한다. [Svelte 스토어의 구독 규약](https://svelte.dev/docs/svelte/stores#Store-contract)에 따라 subscribe는 현재 값을 즉시 통지하고 해제 함수를 반환한다. 최초 통지에서 예외가 나면 구독을 제거한 뒤 예외를 전달한다. Svelte의 자동 구독이 끝나도 라우터의 수명은 생성자가 관리한다. 루트에서 생성했다면 파괴 시 닫는다.
+- routeLink(router, to, {replace})는 앵커 클릭 처리기를 만든다. 기본은 push, replace가 true이면 현재 항목 교체다. href에도 같은 등록 경로를 넣는다. 일반 클릭은 기본 동작을 막고 이동한다. 웹에서는 다른 창, 다운로드, 수정 키, 기본 동작이 이미 취소된 이벤트, 보조 버튼을 가로채지 않는다. 모바일은 인자 없는 탭을 처리한다. 잘못된 경로·종료된 기록은 기존 RouterError 규칙을 따른다.
+- Vite와 Rspack의 Chrome, Android AVD, iOS 시뮬레이터에서 확인했다. 앱 링크는 [수신 설정](#앱-링크-받기)과 같은 방식이다. 이 모듈은 Svelte 컴포넌트의 구독과 내부 링크를 제공한다. SvelteKit의 파일 경로, 서버 처리, load, $app/navigation과 별도 라우팅 라이브러리는 포함하지 않는다.
+
 ## 복원과 제한
 
 방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·접근성 포커스는 앱이 별도로 관리한다. 동적 경로 패턴과 타사 라우터 연동은 제공하지 않는다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.

@@ -12,13 +12,15 @@ import { simctl } from '../src/common.mjs';
 import { digest } from '../src/graph-files.mjs';
 import { mobile } from './record-host.mjs';
 
-const [dir,android,ios,socket,bundler='vite']=process.argv.slice(2);
+const [dir,android,ios,socket,bundler='vite',framework='react']=process.argv.slice(2);
 assert.ok(dir && socket && process.env.SPINON_SIM_DEVICE_SET && ['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
 const root=resolve(dir), app=join(root,'app');
 mkdirSync(root,{mode:0o700});
-cpSync(new URL('../examples/incoming/',import.meta.url),app,{recursive:true});
+assert.ok(['react','svelte'].includes(framework));
+const adapter=framework==='svelte';
+cpSync(new URL('../examples/incoming'+(adapter?'-svelte':'')+'/',import.meta.url),app,{recursive:true});
 const scheme='spinon-test-'+randomUUID().slice(0,12);
 const config=join(app,'spinon.json');
 writeFileSync(config,JSON.stringify({...JSON.parse(readFileSync(config)),linkScheme:scheme}));
@@ -59,6 +61,20 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
         if(previous) assert.deepEqual(state.state,previous.state);
         previous=state;
         console.log(platform,stage,state.path);
+      }
+      if (adapter) {
+        await agent('click','a');
+        for (const [stage,path,title,visit] of [['link',list,'목록','방문 2'],['return',first,'상세 42','방문 1']]) {
+          if (path===first) await agent('back');
+          await agent('wait','--text',title);
+          const state=JSON.parse(await agent('eval','({path:location.pathname+location.search+location.hash,labels:[...document.querySelectorAll("p")].map(el=>el.textContent),state:history.state})'));
+          save(stage,state);
+          await agent('screenshot',picture(stage));
+          assert.equal(state.path,path);
+          assert.deepEqual(state.labels,['링크 기록',title,path,visit]);
+          if (path===first) assert.deepEqual(state.state,previous.state);
+          console.log(platform,stage,state.path);
+        }
       }
       save('build',{bundler,files:build.files});
     } finally {server.close();await agent('close');}
@@ -108,7 +124,16 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
   try{
     const device=host.start();
     save('build',{bundler,device,scheme,files:build.files});
-    await frame('normal','홈','/',false);
+    const home=await frame('normal','홈','/',false);
+    if (adapter) {
+      const link=host.observe('링크 기록').find(row=>row.label==='목록 열기');
+      assert.ok(link?.enabled);
+      const {x,y,width,height}=link.frame;
+      host.tap(String(Math.round(x+width/2)),String(Math.round(y+height/2)));
+      assert.notEqual(await frame('link','목록',list,true),home);
+      back();
+      assert.equal(await frame('return','홈','/',false),home);
+    }
     if(apple) sim('terminate',pkg.id);
     else host.android('am','force-stop',pkg.id);
     open(first);

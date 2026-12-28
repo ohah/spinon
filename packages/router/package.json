@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": {".": {"types": "./src/index.d.mts", "default": "./src/index.mjs"}},
+  "exports": {
+    ".": {"types": "./src/index.d.mts", "default": "./src/index.mjs"},
+    "./svelte": {"types": "./src/svelte.d.mts", "default": "./src/svelte.mjs"}
+  },
   "scripts": {"test": "node --test"}
 }
