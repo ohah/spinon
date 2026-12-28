@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { unstable_IdlePriority as IdlePriority, unstable_scheduleCallback as schedule } from 'scheduler';
 import { createElement as h, useState, Fragment } from 'react';
 import { createDocumentRoot } from '../src/document.mjs';
 import { LocalWebView } from '../src/local-web-view.mjs';
@@ -287,6 +288,13 @@ test('사용자 속성을 통한 추가 선언과 잘못된 값은 전체 커밋
   assert.equal(root.inspect().failed,true);
 });
 
+// ResizeObserver에서 예약한 상태 변경은 React의 다음 마이크로태스크에서
+// 일반 작업으로 등록된다. 같은 큐의 더 낮은 우선순위까지 진행한 뒤 검사한다.
+async function afterRowUpdate() {
+  await Promise.resolve();
+  await new Promise(resolve => schedule(IdlePriority, () => { resolve(); }));
+}
+
 test('측정 중 앞뒤 빈 공간은 제외하고 키 교체와 해제 뒤의 콜백을 차단한다', async t => {
   const {VirtualList}=await import('../src/virtual-list.mjs');
   const registrations=[];
@@ -326,10 +334,13 @@ test('측정 중 앞뒤 빈 공간은 제외하고 키 교체와 해제 뒤의 �
   first.send(children.at(-1),500);
   first.send(children[1],160);
   children=wrappers(2);
-  await new Promise(resolve=>setTimeout(resolve,30));
+  await afterRowUpdate();
   assert.equal(root.inspect().targets.length,2);
   assert.ok(first.closed);
   const second=registrations.at(-1);
+  assert.notEqual(first,second);
+  assert.equal(second.nodes.length,2);
+  assert.ok(second.nodes.every((node,i)=>node===children[i+1]));
   children=wrappers(3);
   root.render(list('b',heights.slice()));
   assert.equal(root.inspect().targets.length,3);
@@ -343,14 +354,14 @@ test('측정 중 앞뒤 빈 공간은 제외하고 키 교체와 해제 뒤의 �
   assert.ok(third.closed&&fourth.closed);
   const count=batches.length;
   for(const old of [first,second,third,fourth])old.send(old.nodes[0],240);
-  await new Promise(resolve=>setTimeout(resolve,30));
+  await afterRowUpdate();
   assert.equal(batches.length,count);
   root.render(list('d',replaced,false));
   assert.ok(registrations.every(r=>r.closed));
   root.unmount();
   const stopped=batches.length;
   registrations.at(-1).send(children[1],500);
-  await new Promise(resolve=>setTimeout(resolve,10));
+  await afterRowUpdate();
   assert.equal(batches.length,stopped);
   const other=fixture();
   reject=true;
