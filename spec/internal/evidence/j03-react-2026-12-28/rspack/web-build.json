@@ -1,0 +1,93 @@
+{
+  "bundler": "rspack",
+  "platform": "web",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 579572,
+      "sha256": "bb271aa0beec3bd8d0726e805dfdd47e3b09d0393145654ed09d2437ea7e4715"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 693565,
+      "sha256": "3b51261e912029d07a7cd0f0e681a84212fe5d1d95f6a7f8ef7078178b9b451b"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1015,
+      "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+    }
+  ],
+  "dependencies": {
+    "tools": [
+      {
+        "name": "@rspack/core",
+        "version": "2.2.7",
+        "manifestSha256": "1a44a33d8d2d03cf618d508aca95ba5826a84f12b998e55bf605ffdca8b8900b"
+      }
+    ],
+    "libraries": [
+      {
+        "name": "react",
+        "version": "19.2.8",
+        "manifestSha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6",
+        "uses": [],
+        "reported": 4,
+        "mapped": 4,
+        "filesSha256": "a4313e89448e87225b75ce8b93281334d259a8ccdf72288f0a98f1f4aafba4b1"
+      },
+      {
+        "name": "react-dom",
+        "version": "19.2.8",
+        "manifestSha256": "7c82f0967114d4b5d38b1f07e543af87c9919e8d3243f9604004819319cb2200",
+        "uses": [
+          "react",
+          "scheduler"
+        ],
+        "reported": 4,
+        "mapped": 4,
+        "filesSha256": "7992ddc660a10e968dec52bfd457d8597e339ec0c85acb6e0e89b68ef6f9da7c"
+      },
+      {
+        "name": "scheduler",
+        "version": "0.27.0",
+        "manifestSha256": "393bb96b7e481bf50189a1a02c7e0e7f4d01acba5abc6fbe7d214638624462fc",
+        "uses": [],
+        "reported": 2,
+        "mapped": 2,
+        "filesSha256": "6752e9edab50ab198879c4781bc447de0fad4d0e486d6f8dd2231036d746a400"
+      }
+    ],
+    "modules": [
+      "App.jsx",
+      "spinon/entry.jsx",
+      "vendor/react-dom/cjs/react-dom-client.production.js",
+      "vendor/react-dom/cjs/react-dom.production.js",
+      "vendor/react-dom/client.js",
+      "vendor/react-dom/index.js",
+      "vendor/react/cjs/react-jsx-runtime.production.js",
+      "vendor/react/cjs/react.production.js",
+      "vendor/react/index.js",
+      "vendor/react/jsx-runtime.js",
+      "vendor/scheduler/cjs/scheduler.production.js",
+      "vendor/scheduler/index.js"
+    ],
+    "mapped": [
+      "App.jsx",
+      "spinon/entry.jsx",
+      "vendor/react-dom/cjs/react-dom-client.production.js",
+      "vendor/react-dom/cjs/react-dom.production.js",
+      "vendor/react-dom/client.js",
+      "vendor/react-dom/index.js",
+      "vendor/react/cjs/react-jsx-runtime.production.js",
+      "vendor/react/cjs/react.production.js",
+      "vendor/react/index.js",
+      "vendor/react/jsx-runtime.js",
+      "vendor/scheduler/cjs/scheduler.production.js",
+      "vendor/scheduler/index.js",
+      "webpack/runtime/define_property_getters",
+      "webpack/runtime/has_own_property"
+    ]
+  },
+  "scheduler": "679adff761d31e9426604f80c0e99be44a3e6f4c6834b0218ecf0312a67c171f"
+}

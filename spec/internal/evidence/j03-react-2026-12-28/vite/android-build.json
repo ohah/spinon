@@ -1,0 +1,94 @@
+{
+  "bundler": "vite",
+  "platform": "android",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 381641,
+      "sha256": "53d2d31848a5ab87d1e8392ca2ffba3150f9f5b020cd3986e2194fce41db0e7a"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 651182,
+      "sha256": "3d845ca7cd07e13de290da4683db0452b061ba26a412bb8282cdd61218454bee"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 983,
+      "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+    }
+  ],
+  "dependencies": {
+    "tools": [
+      {
+        "name": "vite",
+        "version": "8.3.1",
+        "manifestSha256": "fd3af4eaf4eecb2069f3e2715d6aaa2137d084a8a95097389523f52213c08094"
+      }
+    ],
+    "libraries": [
+      {
+        "name": "react",
+        "version": "19.2.8",
+        "manifestSha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6",
+        "uses": [],
+        "reported": 4,
+        "mapped": 4,
+        "filesSha256": "a4313e89448e87225b75ce8b93281334d259a8ccdf72288f0a98f1f4aafba4b1"
+      },
+      {
+        "name": "react-reconciler",
+        "version": "0.33.0",
+        "manifestSha256": "4f57862d1f6dae600dc10ee731fe76838076c9e1c6ba92c9b55a18c8803465db",
+        "uses": [
+          "react",
+          "scheduler"
+        ],
+        "reported": 4,
+        "mapped": 4,
+        "filesSha256": "276a3a83041d19a4778b73b3cffedf078fa27f2b49d0ee9e25002cfb64c68309"
+      },
+      {
+        "name": "scheduler",
+        "version": "0.27.0",
+        "manifestSha256": "393bb96b7e481bf50189a1a02c7e0e7f4d01acba5abc6fbe7d214638624462fc",
+        "uses": [],
+        "reported": 2,
+        "mapped": 2,
+        "filesSha256": "6752e9edab50ab198879c4781bc447de0fad4d0e486d6f8dd2231036d746a400"
+      }
+    ],
+    "modules": [
+      "App.jsx",
+      "rolldown/runtime.js",
+      "spinon/entry.jsx",
+      "spinon/host",
+      "spinon/renderer.mjs",
+      "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+      "vendor/react-reconciler/cjs/react-reconciler.production.js",
+      "vendor/react-reconciler/constants.js",
+      "vendor/react-reconciler/index.js",
+      "vendor/react/cjs/react-jsx-runtime.production.js",
+      "vendor/react/cjs/react.production.js",
+      "vendor/react/index.js",
+      "vendor/react/jsx-runtime.js",
+      "vendor/scheduler/cjs/scheduler.production.js",
+      "vendor/scheduler/index.js"
+    ],
+    "mapped": [
+      "App.jsx",
+      "spinon/renderer.mjs",
+      "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+      "vendor/react-reconciler/cjs/react-reconciler.production.js",
+      "vendor/react-reconciler/constants.js",
+      "vendor/react-reconciler/index.js",
+      "vendor/react/cjs/react-jsx-runtime.production.js",
+      "vendor/react/cjs/react.production.js",
+      "vendor/react/index.js",
+      "vendor/react/jsx-runtime.js",
+      "vendor/scheduler/cjs/scheduler.production.js",
+      "vendor/scheduler/index.js"
+    ]
+  },
+  "scheduler": "679adff761d31e9426604f80c0e99be44a3e6f4c6834b0218ecf0312a67c171f"
+}

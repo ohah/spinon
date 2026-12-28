@@ -1,0 +1,93 @@
+{
+  "bundler": "vite",
+  "platform": "web",
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 344,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "출석 기록웹 채널준비 입력 0 완료 0시작입력완료",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "출석 기록",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 60
+      },
+      "label": "웹 채널",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 92
+      },
+      "label": "준비 입력 0 완료 0",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 124
+      },
+      "label": "시작",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    },
+    {
+      "enabled": false,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 188
+      },
+      "label": "입력",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    },
+    {
+      "enabled": false,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 252
+      },
+      "label": "완료",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ]
+}

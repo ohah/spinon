@@ -1,0 +1,10 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "출석 기록"
+  - paragraph
+    - StaticText "웹 채널"
+  - paragraph
+    - StaticText "준비 입력 2 완료 2"
+  - button "시작" [ref=e2]
+  - button "입력" [disabled, ref=e3]
+  - button "완료" [disabled, ref=e4]
