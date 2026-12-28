@@ -1,0 +1,15 @@
+name: Rotation
+options:
+  deploymentTarget:
+    iOS: '18.0'
+targets:
+  Rotation:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: dev.spinon.rotation
+      SWIFT_VERSION: '5.0'
+    scheme:
+      testTargets: [Rotation]

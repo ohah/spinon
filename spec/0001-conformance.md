@@ -328,3 +328,7 @@ J07 [모바일 세션의 본문 합계](../plan/j07-session-bodies.md)는 여러
 X10 [세 프레임워크의 JS 호스트 통합](../plan/x10-integrated-host.md)은 18개 앱에서 사용자 입력, 비동기 순서, 통신·취소와 설정, 실제 앱 전환 후의 복원을 검사한다.
 
 X10의 Vite 내장 모듈 이름은 [원본 위치 대조](../plan/x10-integrated-host.md#vite의-내장-모듈-원본-위치)에 따라 두 출력에 같은 경로를 사용한다.
+
+S11 [문서 앱 회전과 백그라운드 복귀](../plan/s11-document-rotation.md)는 OS 입력과 실제 화면의 방향, JS 상태, 프로세스, 세대 및 노드 ID를 대조한다.
+
+S10·U09 [안전 영역과 반응형 카운터](../plan/s11-document-rotation.md#안전-영역과-반응형-카운터)는 휴대폰 회전 시 앱 좌표, DPR, 안전 영역과 실제 제출 상자를 비교하고 Chrome에서 599·600px 경계를 확인한다.

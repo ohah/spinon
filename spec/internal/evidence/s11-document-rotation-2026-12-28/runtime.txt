@@ -1,0 +1,7 @@
+test runtime_gpu::tests::edits_and_taps_share_a_single_presented_frame ... ok
+test runtime_gpu::tests::invalidation_between_publish_checks_restores_the_last_good_scene ... ok
+test runtime_gpu::tests::new_presentation_sequence_keeps_last_scene_and_accepts_only_current_publish ... ok
+test runtime_gpu::tests::invalidation_winning_a_publish_race_rejects_the_stale_scene ... ok
+test runtime_gpu::tests::surface_present_commit_holds_the_invalidation_gate_and_rejects_stale_draws ... ok
+test runtime_gpu::tests::tap_requires_one_current_presented_frame_and_rejects_unpainted_scroll ... ok
+test runtime_gpu::tests::invalidation_waits_for_an_in_flight_surface_present_commit ... ok
