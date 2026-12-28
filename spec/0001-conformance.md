@@ -437,6 +437,8 @@ J10 [textContent 대입](../plan/j10-text-content.md)은 자식의 원자적 교
 
 J11 [Stylo를 통한 앱 문서 검색](../plan/j11-selectors.md)은 조회 루트·선택자·결과 순서·정적 목록·오류를 Chrome과 두 모바일에서 대조한다.
 
+X07 [새 입력 파일의 첫 변경](../plan/x07-watch-initial-sample.md)은 생성 통지와 첫 파일 상태 확인의 순서가 바뀔 때 마지막 변경이 유지되는지 검사한다.
+
 X07 [macOS 개발 입력 감지](../plan/x07-macos-watch.md)는 파일 알림 지연 추적과 알림 차단 아래 CSS·PNG·JS 재빌드와 실패 복구를 검사한다.
 
 J11 [제출한 장면의 위치와 계산 스타일](../plan/j11-layout-read.md)은 상태 변경 전후 같은 계산 스타일 객체와 두 사각형을 대조하고 모바일의 제출 전 조회를 구분한다.
