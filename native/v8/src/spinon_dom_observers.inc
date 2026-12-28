@@ -107,15 +107,17 @@ R"SPINONJS(
       takeRecords() { return consume(state(this, false)); }
     }
     class IntersectionObserverEntry {
-      constructor(key, target, time, rect, viewport, hidden) {
+      constructor(key, target, time, rect, viewport, hidden, clip) {
         if (key !== constructionKey) throw new TypeError("직접 생성할 수 없습니다");
         this.target = target;
         this.time = time;
         this.boundingClientRect = rect;
         this.rootBounds = viewport;
-        const x = Math.max(0, rect.left), y = Math.max(0, rect.top);
-        const w = Math.min(viewport.width, rect.right) - x;
-        const h = Math.min(viewport.height, rect.bottom) - y;
+        // 잘림은 교차 영역에만 반영한다. 루트와 대상은 원래 좌표를 유지한다.
+        const [left,top,right,bottom] = clip ?? [0, 0, viewport.width, viewport.height];
+        const x = Math.max(left, rect.left), y = Math.max(top, rect.top);
+        const w = Math.min(right, rect.right) - x;
+        const h = Math.min(bottom, rect.bottom) - y;
         this.isIntersecting = !hidden && w >= 0 && h >= 0;
         this.intersectionRect = this.isIntersecting ? new DOMRectReadOnly(x,y,w,h) : new DOMRectReadOnly();
         const area = rect.width * rect.height;
@@ -161,7 +163,7 @@ R"SPINONJS(
       }
       if (value.clipped) return;
       const viewport = new DOMRectReadOnly(0, 0, ...(value.viewport || [0,0]));
-      const entry = new IntersectionObserverEntry(constructionKey, target, time, border, viewport, hidden);
+      const entry = new IntersectionObserverEntry(constructionKey, target, time, border, viewport, hidden, value.clip);
       const index = data.thresholds.findIndex(v => v > entry.intersectionRatio);
       if (record.index === index && record.crossing === entry.isIntersecting) return;
       record.index = index;

@@ -1,7 +1,7 @@
 use super::{RuntimeLayoutCompleted, RuntimeUaCascadeHandle};
 use serde_json::{Value, json};
 use spinon_core::HostNodeHandle;
-use spinon_render::RuntimeRenderSnapshot;
+use spinon_render::{CssClip, RuntimeRenderSnapshot};
 use spinon_style::{ComputedCssPosition, ComputedElementStyle};
 use std::sync::Arc;
 
@@ -64,6 +64,28 @@ impl DomLayoutReader {
     }
 }
 
+// 제한된 축만 뷰포트와 겹친다. 양 끝이 같으면 접촉이고 뒤집혀 있으면 분리다.
+// 영역을 빈 사각형으로 정규화하면 교차 관찰자가 두 경우를 구분할 수 없다.
+pub(super) fn viewport_clip(
+    [width, height]: [f32; 2],
+    scale: f32,
+    clips: impl Iterator<Item = (CssClip, [i32; 2])>,
+) -> Option<[f64; 4]> {
+    let mut bounds = [0., 0., f64::from(width), f64::from(height)];
+    let mut limited = false;
+    for (clip, offset) in clips {
+        for (axis, range) in [clip.x(), clip.y()].into_iter().enumerate() {
+            if let Some(range) = range {
+                limited = true;
+                let scroll = f64::from(offset[axis]) / f64::from(scale);
+                bounds[axis] = bounds[axis].max(f64::from(range.min()) - scroll);
+                bounds[axis + 2] = bounds[axis + 2].min(f64::from(range.max()) - scroll);
+            }
+        }
+    }
+    limited.then_some(bounds)
+}
+
 fn values(
     scene: &RuntimeRenderSnapshot,
     layout: &RuntimeLayoutCompleted,
@@ -84,12 +106,13 @@ fn values(
     let viewport = scene.viewport_css_px();
     // 64비트 번호를 JS 숫자로 바꾸면 다른 장면이 같은 값으로 보일 수 있다.
     let stamp = format!(
-        "{}.{}.{}.{}.{}.{}",
+        "{}.{}.{}.{}.{}.{}.{}",
         key.generation().get(),
         key.document_revision().get(),
         key.render_tree_revision().get(),
         key.style_revision().get(),
         key.environment_revision().get(),
+        key.intrinsic_size_revision().get(),
         key.scroll_state_revision().get(),
     );
     let mut data = json!({
@@ -133,6 +156,16 @@ fn values(
             .page_scale_transform()
             .map_or(1., |t| t.physical_scale());
         let [dx, dy] = place.scroll_px();
+        let own = item.map(|b| (place.shown_box(b).clip_css_px(), [dx, dy]));
+        if item.is_some_and(|b| b.rounded_clip().is_some()) {
+            data["clipped"] = json!(true);
+        } else if let Some(bounds) = viewport_clip(
+            [viewport.width(), viewport.height()],
+            scale,
+            own.into_iter().chain(place.ports()),
+        ) {
+            data["clip"] = json!(bounds);
+        }
         data["rect"] = json!([
             rect.x() - dx as f32 / scale,
             rect.y() - dy as f32 / scale,
@@ -148,11 +181,6 @@ fn values(
         data["content"] = json!([p.left, p.top, width, height]);
         [width, height]
     });
-    if item.is_some_and(|b| {
-        b.clip_css_px() != spinon_render::CssClip::unconstrained() || b.rounded_clip().is_some()
-    }) {
-        data["clipped"] = json!(true);
-    }
     let size = match sizing {
         Some("border-box") => Some([rect.width(), rect.height()]),
         Some("content-box") => content,
