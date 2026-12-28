@@ -113,7 +113,14 @@ struct AppHost {
     if (!host || spinon_runtime_gpu_host_set_environment(host, width, height,
                                                          scale, dark, timeout, report, sizeof(report))) return false;
     if (!mounted) {
+#ifdef SPINON_EMBEDDED_GRAPH
+      if (spinon_runtime_gpu_host_eval_embedded(host,
+          reinterpret_cast<const uint8_t *>(kGraphTarget), sizeof(kGraphTarget) - 1,
+          reinterpret_cast<const uint8_t *>(kRenderer), sizeof(kRenderer) - 1,
+          timeout, report, sizeof(report))) return false;
+#else
       if (spinon_runtime_gpu_host_eval(host, script(), timeout, report, sizeof(report))) return false;
+#endif
       mounted = true;
     }
     return draw();

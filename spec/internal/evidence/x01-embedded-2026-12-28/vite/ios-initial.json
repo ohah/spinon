@@ -1,0 +1,70 @@
+{
+  "bundler": "vite",
+  "platform": "ios",
+  "manifest": "49ecc22e2fdbe792f20ebfede830fd3cb5d09c1521bdc5778384a4a65ef7007d",
+  "payload": "fc5faae9c2c96949f73a33d845d118988fef2b528036c82305269301e7747a7e",
+  "binary": "98fa42a0ef2ba339011b1de05eb2f247e64c5d9187e71a73762cafd51a842970",
+  "chunks": 2,
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXImage",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "label": "출석 기록",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 96,
+        "x": 84,
+        "width": 96.46354166666669,
+        "height": 32
+      }
+    },
+    {
+      "label": "초기 0",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 158,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "열기",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ]
+}

@@ -348,6 +348,12 @@ void spinon_runtime_session_free(SpinonRuntimeSession *session);
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new(char *output,
                                                   size_t output_capacity);
 /* 최대 1 MiB UTF-8 HTML을 렌더러 소유로 시작합니다. 해제는 host_free로 합니다. */
+#ifdef SPINON_EMBEDDED_GRAPH
+/* 앱 내장 ESM과 대상 식별자는 호출하는 동안에만 읽는다. */
+int32_t spinon_runtime_gpu_host_eval_embedded(SpinonRuntimeGpuHost *host,
+    const uint8_t *target, size_t target_length, const uint8_t *payload,
+    size_t payload_length, uint64_t timeout_ms, char *output, size_t capacity);
+#endif
 #ifdef SPINON_NETWORK_HOST
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_network_app(
     const uint8_t *source, size_t source_length, const uint8_t *origin,

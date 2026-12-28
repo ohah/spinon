@@ -7,8 +7,8 @@ import { query } from './session.mjs';
 
 const args = process.argv.slice(2);
 const commands = {
-  create:['renderer','framework'], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler','renderer'],
-  graph:['project','platform','out','app-id','runtime-id','bundler'],
+  create:['renderer','framework'], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler','renderer','chunks'],
+  graph:['project','platform','out','app-id','runtime-id','bundler','embed'],
   'pack-local':['config','base','graph','out'], 'pull-url':['config','base','url','out','timeout-ms'],
   'gc-local':['store','targets','apply'],
   'publish-local':['store','config','base','graph'], 'pull-local':['store','config','base','out'],
@@ -20,7 +20,7 @@ const commands = {
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | doctor | devices | build --out <새 경로> [--renderer document] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -34,7 +34,7 @@ async function main() {
   let parsed;
   try {
     const options = {json:{type:'boolean'}};
-    for (const key of commands[command]) options[key] = {type:['pick','apply'].includes(key) ? 'boolean' : 'string'};
+    for (const key of commands[command]) options[key] = {type:['pick','apply','embed','chunks'].includes(key) ? 'boolean' : 'string'};
     parsed = parseArgs({args:args.slice(1),options,allowPositionals:true,tokens:true});
     const names = parsed.tokens.filter(t=>t.kind === 'option').map(t=>t.name);
     demand(new Set(names).size === names.length && Object.values(parsed.values).every(Boolean),'USAGE',help);
@@ -116,6 +116,8 @@ export default function App() {
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
   const {directory:dir,renderer,framework,origin} = projectInfo(o.project);
   if (origin) o.networkOrigin = origin;
+  if (o.chunks) demand(!framework && platform==='web' && (o.renderer ?? renderer)==='document',
+    'USAGE','build --chunks에는 웹 React 문서 앱이 필요합니다.');
   if (framework) {
     demand((command==='build' || command==='dev' || analyze) && !o.pick,
       'USAGE','Vue와 Svelte는 build, analyze와 dev를 지원합니다. --pick은 사용할 수 없습니다.');
@@ -123,8 +125,9 @@ export default function App() {
   }
   if (command === 'dev') o.renderer ??= renderer;
   demand(!o.pick || o.renderer === 'document','USAGE','--pick은 문서 앱 개발에서만 사용할 수 있습니다.');
-  if (renderer && graph) throw new Diagnostic('USAGE','문서 앱은 build, analyze와 dev에서 사용할 수 있습니다.');
-  const env = diagnostics(platform, { javascriptOnly: analyze || graph });
+  if (graph) demand(Boolean(o.embed)===(renderer==='document'),'USAGE',
+    'React 문서 앱의 graph에는 --embed가 필요하며 카운터에는 사용할 수 없습니다.');
+  const env = diagnostics(platform, { javascriptOnly: analyze || (graph && !o.embed) });
   demand(env.ready,'TOOLCHAIN','도구 설치를 확인하세요.',env);
   if (command === 'dev') {
     const device = select(devices(platform),o.device);
@@ -133,9 +136,13 @@ export default function App() {
   }
   const out = resolve(o.out);
   demand(!existsSync(out) && !lstatSync(out,{throwIfNoEntry:false}),'PROJECT','기존 경로를 덮어쓰지 않습니다.');
+  if (o.chunks) {
+    const {buildWebChunks} = await import('./graph.mjs');
+    return emit(await buildWebChunks(dir,out,o.bundler));
+  }
   if (graph) {
     const {buildGraph} = await import('./graph.mjs');
-    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id']));
+    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id'],o.embed ? {origin} : undefined));
   }
   const {compile,writeBundle} = await import('./bundle.mjs');
   const start = performance.now();

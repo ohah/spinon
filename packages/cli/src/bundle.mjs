@@ -83,7 +83,8 @@ export function spinonPlugin(directory, mobile, renderer, part) {
 }
 
 export async function compile(directory, platform, mode, bundler='vite', graph=false, renderer, part) {
-  demand(!renderer || (renderer === 'document' && !graph),'USAGE','문서 앱은 단일 번들만 지원합니다.');
+  demand(!renderer || (renderer === 'document' && (!graph || mode==='production')),
+    'USAGE','문서 그래프는 프로덕션 빌드에서만 사용할 수 있습니다.');
   // 번들러가 해석한 중첩 모듈과 경계 검사·소스맵의 루트를 일치시킨다.
   try { directory = realpathSync(directory); }
   catch { throw new Diagnostic('PROJECT','프로젝트 경로를 확인할 수 없습니다.'); }
@@ -108,7 +109,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   const virtual = '\0spinon:entry.jsx';
   const entrySource = part?.host ? bootstrap(mobile) : part?.key
     ? part.entry
-    : plugin.load(virtual) + (graph && mobile ? '\nglobalThis.example.counter();\n' : '');
+    : plugin.load(virtual) + (graph && mobile && !renderer ? '\nglobalThis.example.counter();\n' : '');
   let chunk;
   try {
     if (bundler==='rspack') {
@@ -164,7 +165,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   demand((part?.host || modules.includes('App.jsx')) && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
     modules.some(id => id.includes('react-dom/')) !== mobile &&
     modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
-  if (graph) return {files:chunk.files,bundler,platform,...boundary.result()};
+  if (graph) return {files:chunk.files,bundler,platform,...(renderer ? {shell} : {}),...boundary.result()};
   if (part?.host) return {code:chunk.code, modules};
   if (part?.key && checked.size !== part.sources.size) return { refresh: null };
   let code = chunk.code;

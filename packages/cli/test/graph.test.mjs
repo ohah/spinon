@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { snapshot } from '../src/graph.mjs';
+import { embeddedSource,snapshot } from '../src/graph.mjs';
 
 const cli = fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 function run(expected,...args) {
@@ -152,5 +152,47 @@ test('create로 만든 기본 프로젝트도 graph로 출력하고 원본과 �
     run(0,'build','--project',project,'--platform','web','--bundler',bundler,'--out',web);
     assert.ok(existsSync(join(web,'app.js')));
     assert.equal(existsSync(join(web,'manifest.json')),false);
+  }
+});
+
+test('내장 ESM의 매니페스트와 각 객체는 원본 바이트와 일치한다',()=>{
+  const graph=snapshot(files({
+    'app.js':"import('./notes.js')",
+    'notes.js':"export const text='한글'\r\n"
+  }),'ios','net.example','runtime:test');
+  const {target,payload}=embeddedSource(graph);
+  const [manifest,objects]=JSON.parse(payload);
+  assert.equal(manifest, JSON.stringify(graph.manifest));
+  assert.deepEqual(JSON.parse(target),['net.example','runtime:test',createHash('sha256').update(manifest).digest('hex')]);
+  assert.equal(objects.length,2);
+  for (const [hex,source] of objects) {
+    assert.deepEqual(graph.files.get('sha256:'+hex),Buffer.from(source));
+    assert.equal(createHash('sha256').update(source).digest('hex'),hex);
+  }
+  graph.files.values().next().value[0]^=1;
+  assert.throws(()=>embeddedSource(graph),{code:'BUILD'});
+});
+
+test('문서 프로젝트와 카운터의 그래프·청크 명령을 구별한다',t=>{
+  const {root,project,args}=app(t);
+  const out=join(root,'out');
+  run(2,...args,'--platform','ios','--out',out,'--embed');
+  run(2,'build','--platform','web','--project',project,'--out',out,'--chunks');
+  writeFileSync(join(project,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
+  run(2,...args,'--platform','android','--out',out);
+  run(2,'build','--platform','android','--project',project,'--out',out,'--chunks');
+  assert.ok(!existsSync(out));
+  writeFileSync(join(project,'App.jsx'),"export default function App(){return <button onClick={()=>import('./lazy.js')}>열기</button>}");
+  writeFileSync(join(project,'lazy.js'),"globalThis.loaded=true");
+  for (const bundler of ['vite','rspack']) {
+    const dir=join(root,'web-'+bundler);
+    const report=run(0,'build','--platform','web','--project',project,'--out',dir,'--bundler',bundler,'--chunks');
+    assert.ok(report.chunks>1);
+    assert.match(readFileSync(join(dir,'index.html'),'utf8'),/script type="module" src="\.\/app\.js"/);
+    for (const {name,bytes,sha256} of report.files) {
+      const data=readFileSync(join(dir,name));
+      assert.equal(data.length,bytes);
+      assert.equal(createHash('sha256').update(data).digest('hex'),sha256);
+    }
   }
 });

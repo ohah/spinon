@@ -1,3 +1,5 @@
+import { mkdir,writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
@@ -77,12 +79,27 @@ export function snapshot(files,platform,applicationId,runtimeId) {
   return {manifest,files:objects};
 }
 
-export async function buildGraph(directory,out,platform,bundler,applicationId,runtimeId) {
+// 내장용 JSON은 네이티브 컴파일러에 문자열을 전달하는 컨테이너다. 그래프 본문은 그대로 둔다.
+export function embeddedSource(graph) {
+  const manifest = JSON.stringify(graph.manifest);
+  const target = JSON.stringify([graph.manifest.applicationId,graph.manifest.runtimeId,digest(manifest)]);
+  const objects = Array.from(graph.files,([id,bytes])=>{
+    const source = bytes.toString('utf8');
+    demand(Buffer.from(source).equals(bytes) && 'sha256:'+digest(bytes)===id,'BUILD','내장 JS 파일이 올바르지 않습니다.');
+    return [id.slice(7),source];
+  });
+  const payload = JSON.stringify([manifest,objects]);
+  demand(Buffer.byteLength(payload)<=8388608,'BUILD','내장 그래프는 직렬화한 결과가 8 MiB 이하여야 합니다.');
+  return {target,payload};
+}
+
+export async function buildGraph(directory,out,platform,bundler,applicationId,runtimeId,embedded) {
   const start = performance.now();
-  const {files,...report} = await compile(directory,platform,'production',bundler,true);
+  const {files,shell,...report} = await compile(directory,platform,'production',bundler,true,embedded ? 'document' : undefined);
   const graph = snapshot(files,platform,applicationId,runtimeId);
   const {graphSchemaVersion,snapshotId,target,chunks} = graph.manifest;
   const maps = chunks.map(({id})=>[id,files[id+'.map']]);
+  const packaged = embedded && embeddedSource(graph);
   const built = performance.now();
   try {
     await writeLocalGraph(out,graph,maps);
@@ -91,6 +108,30 @@ export async function buildGraph(directory,out,platform,bundler,applicationId,ru
     if (error instanceof TypeError) throw new Diagnostic('BUILD',error.message);
     throw new Diagnostic('PROJECT','그래프와 분석 자료를 저장하지 못했습니다. 새 출력 경로와 쓰기 권한을 확인하세요.');
   }
-  return {...report,analysis:'analysis.json',graphSchemaVersion,snapshotId,target,applicationId,runtimeId,entry:'main',
+  let native;
+  if (packaged) {
+    const {nativeBuild} = await import('./native.mjs');
+    native = nativeBuild(platform,packaged.payload,out,false,shell,false,embedded.origin,packaged.target);
+  }
+  return {...report,...(native && {native,renderer:'document',embedded:true}),analysis:'analysis.json',graphSchemaVersion,snapshotId,target,applicationId,runtimeId,entry:'main',
     chunks:chunks.length,objects:graph.files.size};
+}
+
+export async function buildWebChunks(directory,out,bundler) {
+  const {files,shell,...report}=await compile(directory,'web','production',bundler,true,'document');
+  const keys=Object.keys(files).sort();
+  const names=new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)));
+  demand(names.has('app.js') && keys.length===names.size*2 &&
+    Array.from(names).every(k=>typeof files[k]==='string' && typeof files[k+'.map']==='string'),
+    'BUILD','웹 ESM 파일과 소스맵 쌍이 필요합니다.');
+  for (const name of names) dependencies(name,files[name],names);
+  files['index.html']=shell.replace('</body></html>','<script type="module" src="./app.js"></script></body></html>');
+  const metadata={...report,renderer:'document',schemaVersion:1,mode:'production',chunks:names.size,
+    files:[...keys,'index.html'].map(name=>({name,bytes:Buffer.byteLength(files[name]),sha256:digest(files[name])}))};
+  try {
+    await mkdir(out);
+    for (const [name,body] of Object.entries(files)) await writeFile(join(out,name),body,{flag:'wx'});
+    await writeFile(join(out,'report.json'),JSON.stringify(metadata,null,2)+'\n',{flag:'wx'});
+  } catch { throw new Diagnostic('PROJECT','새 웹 출력 폴더와 쓰기 권한을 확인하세요.'); }
+  return metadata;
 }

@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8, networkOrigin } from './common.mjs';
 
-export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin) {
+export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget) {
   const network = networkOrigin(origin);
   demand(!network || shell !== undefined, 'PROJECT','전송 호스트에는 문서가 필요합니다.');
   const document = shell !== undefined;
@@ -16,6 +16,7 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
   const env = {...process.env, SPINON_V8_DIR:v8, SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:document ? '0' : '1',
     SPINON_CLI_PREVIEW:dev ? '1' : '0', SPINON_CLI_PLATFORM:platform, SPINON_CLI_ID:id,
     SPINON_CLI_NETWORK:network ? '1' : '0',
+    SPINON_CLI_EMBED:graphTarget ? '1' : '0',
     CARGO_TARGET_DIR:target, CARGO_PROFILE_RELEASE_PANIC:'abort', IPHONEOS_DEPLOYMENT_TARGET:'18.0',
     CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER:join(ndk,'aarch64-linux-android29-clang'),
     CC_aarch64_linux_android:join(ndk,'aarch64-linux-android29-clang'),
@@ -29,13 +30,16 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
     const token = 'S' + randomBytes(7).toString('hex');
     demand(!code.includes(')' + token + '"') && !code.includes('\0') && Buffer.byteLength(code) <= 8388608,
       'BUILD','앱 번들 크기 또는 문자열을 확인하세요. 한도는 8 MiB입니다.');
+    demand(!graphTarget || (document && !dev && !graphTarget.includes(')' + token + '"') &&
+      !graphTarget.includes('\0') && Buffer.byteLength(graphTarget)<=32768),
+      'BUILD','내장 그래프 대상이 올바르지 않습니다.');
     env.SPINON_CLI_RENDERER = join(work,'renderer.inc');
     const literal = (name,value) => 'static constexpr char '+name+'[] = R"'+token+'('+value+')'+token+'";\n';
     if (document) demand(!shell.includes(')' + token + '"') && !shell.includes('\0'),'BUILD','앱 문서 문자열을 확인하세요.');
-    writeFileSync(env.SPINON_CLI_RENDERER, literal('kRenderer',code) + (network ? literal('kNetworkOrigin',network) : '') + (document ? literal('kShell',shell) : '') +
+    writeFileSync(env.SPINON_CLI_RENDERER, literal('kRenderer',code) + (graphTarget ? literal('kGraphTarget',graphTarget) : '') + (network ? literal('kNetworkOrigin',network) : '') + (document ? literal('kShell',shell) : '') +
       (document && dev ? 'static constexpr bool kPick = '+(pick === true)+';\n' : ''));
     const commands = [
-      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-preview' : 'c04-runtime-gpu') + (network ? ',network-host' : '') : 's05-counter-app-fixture-test']],
+      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-preview' : 'c04-runtime-gpu') + (network ? ',network-host' : '') + (graphTarget ? ',embedded-graph' : '') : 's05-counter-app-fixture-test']],
       ['bash',[join(host,'build.sh'),raw,target,...(document ? ['document'] : [])]],
     ];
     for (const [cmd,args] of commands) {

@@ -37,6 +37,9 @@ else
 fi
 common=(-D"$define"=1 -I"$out/scripts" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
   -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
+if [[ "${SPINON_CLI_EMBED:-0}" = 1 && "$mode" = document && "$platform" != both ]]; then
+  common+=(-DSPINON_EMBEDDED_GRAPH=1)
+fi
 if [[ "${SPINON_CLI_NETWORK:-0}" = 1 && "$mode" = document && "$platform" != both ]]; then
   common+=(-DSPINON_NETWORK_HOST=1)
 fi

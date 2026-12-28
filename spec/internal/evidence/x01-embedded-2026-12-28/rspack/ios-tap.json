@@ -1,0 +1,70 @@
+{
+  "bundler": "rspack",
+  "platform": "ios",
+  "manifest": "954c4fa4ca2e6839ecf4f4347e7a3de10f7174c6bd3d967a7ae1e4617d5a6cd3",
+  "payload": "141945950ff652c2d3ec15708435f4351ad417c8631ee4bcebf72024d5e8b134",
+  "binary": "c457c0930a0df625f57a8931ae6806473660d3a6c96e08f0525bd72c3c70be3e",
+  "chunks": 3,
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXImage",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "label": "출석 기록",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 96,
+        "x": 84,
+        "width": 96.46354166666669,
+        "height": 32
+      }
+    },
+    {
+      "label": "기록 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 158,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "열기",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ]
+}

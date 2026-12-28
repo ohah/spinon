@@ -33,11 +33,12 @@ test('저장소 밖의 문서 앱도 두 번들러에서 같은 셸과 다른 �
   }
 });
 
-test('문서가 아닌 진입점, CSS 태그 탈출, 깨진 UTF-8과 링크는 거절한다', async t => {
+test('개발용 문서 그래프, CSS 태그 탈출, 깨진 UTF-8과 링크는 거절한다', async t => {
   const dir = project(t);
   const css = join(dir,'App.css');
   const build = graph => compile(dir,'ios','production','vite',graph,'document');
-  await assert.rejects(build(true),{code:'USAGE'});
+  await assert.rejects(compile(dir,'web','development','vite',true,'document'),{code:'USAGE'});
+  await assert.rejects(compile(dir,'ios','development','vite',true,'document'),{code:'USAGE'});
   for (const value of ['x</StYlE ><script>', 'a\0b', Buffer.from([0xff]), 'x'.repeat(1048576)]) {
     writeFileSync(css,value);
     await assert.rejects(build(false),{code:'PROJECT'});

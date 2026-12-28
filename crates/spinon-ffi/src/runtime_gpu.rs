@@ -944,6 +944,17 @@ impl RuntimeGpuHost {
         layout_timeout_millis: u64,
         include_node_frame_report: bool,
     ) -> Result<String, (i32, String)> {
+        self.evaluate_and_publish(layout_timeout_millis, include_node_frame_report, || {
+            self.session.eval(source, TaskPriority::UserVisible)
+        })
+    }
+
+    fn evaluate_and_publish(
+        &self,
+        layout_timeout_millis: u64,
+        include_node_frame_report: bool,
+        evaluate: impl FnOnce() -> spinon_runtime::OperationResponse,
+    ) -> Result<String, (i32, String)> {
         if layout_timeout_millis == 0 {
             return Err((
                 ERR_ARGUMENT,
@@ -954,7 +965,7 @@ impl RuntimeGpuHost {
         let sequence = self
             .invalidate_scene()
             .map_err(|error| (ERR_STALE, error))?;
-        let response = self.session.eval(source, TaskPriority::UserVisible);
+        let response = evaluate();
         let ready = self.wait_and_publish(
             sequence,
             layout_timeout_millis,

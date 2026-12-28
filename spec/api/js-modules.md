@@ -2,7 +2,7 @@
 
 **명세 버전** `0.1.0-draft` · 제안 · 첫 지원 버전 미정 · 별도 패키지 없음
 
-Vite 8.3.1과 Rspack 2.2.7의 고정된 ESM 빌드에서 일반 JavaScript를 확인했다. 프레임워크별 통합과 공개 지원 버전은 미정이다. 모바일은 [내부 세션](../internal/0106-v8-modules.md)에 [로컬 그래프](../internal/0103-local-graph.md)를 전달한 경우에 적용한다.
+Vite 8.3.1과 Rspack 2.2.7의 고정된 ESM 빌드에서 일반 JavaScript를 확인했다. [React 문서의 내장 그래프](cli.md#문서-앱의-청크-빌드)는 실제 탭으로 지연 실행을 확인했다. 다른 프레임워크의 그래프 통합과 공개 지원 버전은 미정이다. 모바일은 [내부 세션](../internal/0106-v8-modules.md)에 [로컬 그래프](../internal/0103-local-graph.md)를 전달한 경우에 적용한다.
 
 ## 사용 예
 

@@ -210,7 +210,7 @@ node packages/cli/src/main.mjs graph --project sample --out graph-ios \
   --platform ios --app-id net.example.app --runtime-id runtime:test --bundler rspack --json
 ```
 
-결과는 각각 새 디렉터리의 `manifest.json`, `objects/<SHA-256 소문자 64자리>`, `maps/<파일명>.map`과 [analysis.json](analysis.md#모바일-그래프-분석)이다. [구현](../../packages/cli/src/graph.mjs)은 React 19.2.8의 App.jsx에서 시작한다. production 모드로 빌드하고 첫 렌더링을 요청하는 모듈을 만든다. 기본 번들러는 Vite 8.3.1이다. Rspack 2.2.7은 modern-module을 사용한다. 네이티브 도구 설치 없이 출력할 수 있다.
+결과는 각각 새 디렉터리의 `manifest.json`, `objects/<SHA-256 소문자 64자리>`, `maps/<파일명>.map`과 [analysis.json](analysis.md#모바일-그래프-분석)이다. [구현](../../packages/cli/src/graph.mjs)은 React 19.2.8의 App.jsx에서 시작한다. production 모드로 빌드하고 첫 렌더링을 요청하는 모듈을 만든다. 기본 번들러는 Vite 8.3.1이다. Rspack 2.2.7은 modern-module을 사용한다. 기본 카운터의 그래프는 네이티브 도구 설치 없이 출력할 수 있다.
 
 | 입력 | 형식과 판정 |
 | --- | --- |
@@ -223,7 +223,22 @@ node packages/cli/src/main.mjs graph --project sample --out graph-ios \
 - 성공 시 data는 platform, bundler, execution, diagnostics, 정수 graphSchemaVersion, 문자열 snapshotId·applicationId·runtimeId, 대상 target, 진입 기능 entry, 청크와 객체의 개수 chunks·objects와 분석 파일 이름 analysis를 포함한다. [형식 1](../internal/0103-local-graph.md)에서 main은 app.js로 시작한다. 빌드마다 새 snapshotId를 만든다. ID 연속성과 변경 범위를 보장하지 않는다.
 - 원본 프로젝트에서 모듈 이름이 고정된 JS 요청을 받는다. 최종 JS를 다시 파싱해 동일 디렉터리의 정적·동적 참조와 재내보내기를 연결한다. 소스맵은 진단 파일로만 보관한다. 한도는 [세션의 JS 한도](../internal/0106-v8-modules.md)를 따른다. 노출된 외부 참조, 최상위 await, 지원하지 않는 import 속성, 도달 불가능한 청크, 누락된 맵과 별도 에셋은 BUILD(6)다.
 - 인자 오류는 USAGE(2), 출력 경로 충돌·저장 오류는 PROJECT(3)다. 새 경로에 객체, 맵, 매니페스트, 분석 자료 순으로 쓴다. 명령을 중단하거나 쓰기 오류가 나면 일부 파일이 남을 수 있다. 다음 실행은 기존 경로를 덮어쓰지 않는다. 백그라운드 작업이나 취소 핸들을 남기지 않는다.
-- [재현 예제](../internal/evidence/x01-cli-graph-2026-12-28/README.md)는 실제 두 번들러와 React 버튼으로 [동적 import](js-modules.md)를 확인한다. 모바일에서는 세션의 합성 입력을 사용했다. graph는 기기에 설치하지 않는다. 기존 build·dev의 단일 번들 경로, 접근성·터치 동작은 그대로다. 원격 업데이트 설치와 제품 앱 내장 경로는 미지원이다.
+- [재현 예제](../internal/evidence/x01-cli-graph-2026-12-28/README.md)는 실제 두 번들러와 React 버튼으로 [동적 import](js-modules.md)를 확인한다. 모바일에서는 세션의 합성 입력을 사용했다. graph는 기기에 설치하지 않는다. 기존 build·dev의 단일 번들 경로, 접근성·터치 동작은 그대로다. 문서 앱은 아래의 별도 옵션으로 내장 그래프를 사용한다.
+
+## 문서 앱의 청크 빌드
+
+**0.1.0-draft** · React 19.2.8 문서 앱 · [내부 계약](../internal/0124-embedded-graph.md) · [실행 근거](../internal/evidence/x01-embedded-2026-12-28/README.md)
+
+```sh
+node packages/cli/src/main.mjs create notes --renderer document
+node packages/cli/src/main.mjs build --chunks --project notes --platform web --out notes-web
+node packages/cli/src/main.mjs graph --embed --project notes --platform android --out notes-android --app-id dev.example.notes --runtime-id runtime:0.1.0
+node packages/cli/src/main.mjs graph --embed --project notes --platform ios --out notes-ios --app-id dev.example.notes --runtime-id runtime:0.1.0 --bundler rspack
+```
+
+App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다. 웹의 build --chunks는 모듈 스크립트를 사용하는 index.html과 청크별 JS·맵, report.json을 쓴다. 같은 디렉터리를 HTTP로 제공한다. 모바일의 graph --embed는 문서 앱의 그래프와 소스맵·분석 자료, 설치용 Spinon.apk 또는 Spinon.app과 preview.json을 만든다. 설치나 실행은 하지 않는다. 그래프 ID는 매 실행의 임시 설치 패키지 ID와 독립적이다.
+
+모바일 결과에는 native, renderer, embedded도 포함한다. 대상 플랫폼의 네이티브 도구가 필요하다. 설정 파일에 renderer가 document로 명시된 React 앱에서만 --embed를 받는다. 다른 대상과의 조합은 USAGE(2), 네이티브 도구 누락은 TOOLCHAIN(4), 직렬화한 그래프의 8 MiB 초과는 BUILD(6)다. 기본 단일 번들과 dev는 그대로 사용한다. 부팅에 사용한 그래프를 실행 중에 교체하거나 OTA 설치본으로 대체하는 동작은 포함하지 않는다.
 
 ## 로컬 OTA 발행과 수신
 

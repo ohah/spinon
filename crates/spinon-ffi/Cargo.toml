@@ -8,6 +8,7 @@ publish = false
 crate-type = ["staticlib", "rlib"]
 
 [features]
+embedded-graph = ["c04-runtime-gpu", "dep:sha2"]
 network-host = ["c04-runtime-gpu", "spinon-runtime/network-host"]
 s05-counter-app-fixture-test = ["dep:spinon-core", "spinon-runtime/s05-button-input-fixture-test"]
 r10-experiment = ["dep:spinon-style-layout-spike"]
