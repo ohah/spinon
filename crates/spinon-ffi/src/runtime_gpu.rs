@@ -16,6 +16,7 @@ use std::time::Duration;
 
 mod presentation;
 mod renderer;
+mod surface_frames;
 use presentation::PresentationScenes;
 
 #[cfg(feature = "c04-runtime-gpu-fixture-test")]
@@ -131,6 +132,7 @@ struct RuntimeGpuHost {
     ota: Mutex<Option<ffi::ota_preview::Pending>>,
     presentation: Arc<PresentationScenes>,
     renderer: Mutex<Option<RuntimeRenderer>>,
+    surface_frames: Mutex<surface_frames::SurfaceFrames>,
     root_html_canvas_color: Mutex<Option<[u8; 4]>>,
     root_html_page_scale: Mutex<Option<RootHtmlPageScaleMapping>>,
     /// 기기에서 움직임을 줄이도록 설정했는지 여부. 다음 환경 갱신부터 쓴다.
@@ -370,6 +372,7 @@ impl RuntimeGpuHost {
             ota: Mutex::new(None),
             presentation,
             renderer: Mutex::new(None),
+            surface_frames: Mutex::default(),
             root_html_canvas_color: Mutex::new(None),
             root_html_page_scale: Mutex::new(None),
             reduced_motion: AtomicBool::new(false),

@@ -234,6 +234,7 @@ impl RuntimeGpuHost {
         )))]
         let (renderer, report) =
             unsafe { RuntimeRenderer::new_android(native_window, width, height, backend) }?;
+        lock(&self.surface_frames).attach()?;
         *renderer_slot = Some(renderer);
         Ok(report)
     }
@@ -330,11 +331,18 @@ impl RuntimeGpuHost {
             .ok_or(RuntimeRendererError::InvalidArgument(
                 "runtime GPU renderer가 없습니다",
             ))?;
+        lock(&self.surface_frames).attach()?;
         renderer.configure_surface();
         Ok("UIKit surface가 메인 스레드에서 구성되었습니다".to_owned())
     }
 
     pub(super) fn resize(&self, width: u32, height: u32) -> Result<(), (i32, String)> {
+        if width == 0 || height == 0 {
+            return Err((
+                ERR_ARGUMENT,
+                "WGPU 표면 크기는 0보다 커야 합니다".to_owned(),
+            ));
+        }
         let _sequence = self
             .invalidate_scene()
             .map_err(|error| (ERR_STALE, error))?;
@@ -350,6 +358,11 @@ impl RuntimeGpuHost {
                 };
                 (status, error.to_string())
             });
+        if result.is_ok() {
+            lock(&self.surface_frames)
+                .attach()
+                .map_err(|e| (ERR_LAYOUT, e.to_string()))?;
+        }
         #[cfg(feature = "c13-3-gesture-fixture-test")]
         if result.is_ok()
             && let Some(state) = &self.c13_3_gesture_state
@@ -364,8 +377,17 @@ impl RuntimeGpuHost {
         result
     }
 
-    pub(super) fn draw(&self) -> Result<String, (i32, String)> {
+    pub(super) fn draw(
+        &self,
+        reservation: Option<super::surface_frames::SpinonSurfaceFrame>,
+    ) -> Result<String, (i32, String)> {
         let (sequence, mut scene) = self.presentation.lock_current();
+        // 표면이 바뀌기 전에 예약한 프레임은 텍스처를 얻거나 GPU를 호출하기 전에 거부한다.
+        lock(&self.surface_frames).admit(
+            reservation,
+            sequence,
+            scene.as_ref().map(|s| &s.snapshot),
+        )?;
         if scene
             .as_ref()
             .is_some_and(|published| published.sequence > sequence)
@@ -624,6 +646,7 @@ impl RuntimeGpuHost {
         if let Some(current) = self.presentation.lock_current().1.as_mut() {
             current.presented = false;
         }
+        lock(&self.surface_frames).retire(self.presentation_sequence());
         let renderer = lock(&self.renderer).take();
         let pending = lock(&self.pending_uikit_surface).take();
         drop(renderer);

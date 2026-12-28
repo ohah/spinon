@@ -1045,6 +1045,16 @@ int32_t spinon_runtime_gpu_host_configure_uikit_surface(
 int32_t spinon_runtime_gpu_host_resize(SpinonRuntimeGpuHost *host,
                                        uint32_t width, uint32_t height,
                                        char *output, size_t output_capacity);
+/* 렌더 큐에서 현재 장면의 제출을 한 번 예약한다. 새 예약은 이전 것을 대체한다.
+   표면이 없으면 -11, 이전 예약 또는 장면은 -12다. 해제된 host를 다시 넘길 수 없다. */
+typedef struct SpinonSurfaceFrame {
+    uint64_t surface_generation;
+    uint64_t frame_id;
+} SpinonSurfaceFrame;
+int32_t spinon_runtime_gpu_host_reserve_surface_frame(
+    SpinonRuntimeGpuHost *host, SpinonSurfaceFrame *frame);
+int32_t spinon_runtime_gpu_host_draw_reserved(
+    SpinonRuntimeGpuHost *host, SpinonSurfaceFrame frame, char *output, size_t capacity);
 int32_t spinon_runtime_gpu_host_draw(SpinonRuntimeGpuHost *host,
                                      char *output, size_t output_capacity);
 /* 화면의 점(기기의 픽셀)에서 내용을 delta만큼 왼쪽과 위로 옮기려고 할 때 움직일 대상을 찾습니다. 손가락을 뗄 때까지 이

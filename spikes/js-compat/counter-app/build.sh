@@ -11,9 +11,13 @@ mode="${3:-counter}"
 src="$PWD"
 name=Counter
 define=SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST
-if [[ "$mode" = s08 ]]; then
+if [[ "$mode" = s08 || "$mode" = s08-life ]]; then
   [[ "${SPINON_ENABLE_S08_BLOCK_FIXTURE_TEST:-0}" = 1 && "${SPINON_CLI_PLATFORM:-both}" != both ]]
   src="$root/tools/css-reference/s08"
+  if [[ "$mode" = s08-life ]]; then
+    src="$src/lifecycle"
+    mode=s08
+  fi
   name=Spinon
   define=SPINON_ENABLE_S08_BLOCK_FIXTURE_TEST
 elif [[ "$mode" = document ]]; then

@@ -4,6 +4,7 @@
 #include "renderer.inc"
 #include "momentum.h"
 #include <cmath>
+#include <cstdio>
 #include <string>
 #include <functional>
 #include <utility>
@@ -374,8 +375,13 @@ struct AppHost {
 #ifdef SPINON_CLI_PREVIEW
     const auto start = std::chrono::steady_clock::now();
 #endif
-    const bool ok = !spinon_runtime_gpu_host_sync_viewport(host, timeout, report, sizeof(report)) &&
-                    !spinon_runtime_gpu_host_draw(host, report, sizeof(report));
+    SpinonSurfaceFrame frame{};
+    bool ok = !spinon_runtime_gpu_host_sync_viewport(host, timeout, report, sizeof(report));
+    if (ok) {
+      const int result = spinon_runtime_gpu_host_reserve_surface_frame(host, &frame);
+      if (result) std::snprintf(report, sizeof(report), "화면 제출 예약 실패 %d", result);
+      ok = !result && !spinon_runtime_gpu_host_draw_reserved(host, frame, report, sizeof(report));
+    }
 #ifdef SPINON_OTA_PREVIEW
     if (ok && spinon_runtime_gpu_host_ota_presented(host)) return false;
 #endif

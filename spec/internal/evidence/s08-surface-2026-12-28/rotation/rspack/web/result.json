@@ -1,0 +1,106 @@
+{
+  "bundler": "rspack",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 587028,
+      "sha256": "7b4aadc47b10becd607cec4494f4d76888a9861f30a8d001b9fc8ad55592a2d3"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 705342,
+      "sha256": "6794a8ba5e45f55b74e03c275e53520196c7d6ea4f57fb960bb3da1561617c36"
+    },
+    {
+      "name": "index.html",
+      "bytes": 605,
+      "sha256": "f86a8a54b984428f53306af8ca8b99691f441ffb76fbbc931564c4dfc39123b3"
+    }
+  ],
+  "steps": [
+    {
+      "bounds": {
+        "bottom": 252,
+        "height": 48,
+        "left": 24,
+        "right": 575,
+        "top": 204,
+        "width": 551,
+        "x": 24,
+        "y": 204
+      },
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "color": "rgb(36, 79, 202)",
+      "labels": [
+        "회전 시험",
+        "세션 6c4a3e58",
+        "활성 0",
+        "여백 미상",
+        "입력 1 1 1"
+      ],
+      "locale": "ko-KR",
+      "media": false,
+      "scale": 1,
+      "viewport": [
+        599,
+        420
+      ]
+    },
+    {
+      "bounds": {
+        "bottom": 260,
+        "height": 56,
+        "left": 24,
+        "right": 576,
+        "top": 204,
+        "width": 552,
+        "x": 24,
+        "y": 204
+      },
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "color": "rgb(5, 122, 66)",
+      "labels": [
+        "회전 시험",
+        "세션 6c4a3e58",
+        "활성 0",
+        "여백 미상",
+        "입력 2 2 2"
+      ],
+      "locale": "ko-KR",
+      "media": true,
+      "scale": 1,
+      "viewport": [
+        600,
+        420
+      ]
+    },
+    {
+      "bounds": {
+        "bottom": 252,
+        "height": 48,
+        "left": 24,
+        "right": 575,
+        "top": 204,
+        "width": 551,
+        "x": 24,
+        "y": 204
+      },
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "color": "rgb(36, 79, 202)",
+      "labels": [
+        "회전 시험",
+        "세션 6c4a3e58",
+        "활성 0",
+        "여백 미상",
+        "입력 3 3 3"
+      ],
+      "locale": "ko-KR",
+      "media": false,
+      "scale": 1,
+      "viewport": [
+        599,
+        420
+      ]
+    }
+  ]
+}

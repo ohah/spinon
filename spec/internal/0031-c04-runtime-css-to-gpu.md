@@ -37,6 +37,25 @@
 
 Android backend 기본값은 Vulkan을 먼저 초기화한다. adapter/device 초기화가 surface configure 전에 실패하면 해당 surface를 버리고 GL backend로 새 surface를 순차 생성하며, 두 backend를 한 인스턴스에서 동시에 configure하지 않는다. 지원 backend 한 개만 강제하는 값도 개발 검증용으로 제공한다. Android는 `SurfaceView` callback이 바뀐 platform surface generation을 기록하고, 크기 변경 시 현재 generation의 이전 renderer를 render queue에서 파괴한 다음 같은 host의 최신 native window로 새 renderer를 만든다. Android emulator에서 기존 renderer의 resize status와 WGPU texture size가 새 크기였는데도 색상 영역이 구 surface 크기에 머무는 동작을 확인해 현재 개발 경로는 재생성을 택했다. 새 renderer가 준비된 뒤 CSS environment를 다시 계산하고 draw한다. `surfaceDestroyed`는 presentation sequence를 무효화한 뒤 render queue의 이전 작업과 renderer 파괴가 끝날 때까지 반환하지 않는다. Activity 종료도 runtime 작업과 render queue가 모두 끝난 뒤 `SurfaceView` callback을 제거한다. iOS는 `CAMetalLayer` drawable 크기 변경 때 generation을 갱신하며 생성·resize·draw 작업이 현재 값을 대상으로 하는지 확인한다. UIKit view는 surface 파괴 작업이 끝날 때까지 강하게 유지한다. 고정한 `wgpu 30.0.1` UIKit 경로는 `CAMetalLayer` 속성을 바꾸므로 iOS는 UIView surface 준비와 `surface.configure`를 메인 스레드에서 수행한다. adapter·device·pipeline 초기화와 draw는 전용 serial render queue에서 수행한다. resize 때는 렌더 큐 barrier로 이미 제출된 draw를 비운 뒤 메인 스레드에서 surface를 다시 구성하고, 새 generation 장면만 다시 제출한다. Android pixel size·native window·WGPU texture, iOS point/drawable size, CSS viewport/frame을 함께 기록한다. 두 플랫폼은 색상 체계·surface 변경 시 host sequence를 UI 이벤트에서 먼저 무효화한다. Rust renderer는 GPU submit 전과 present 직전에 sequence를 검사한다. 각 검사 시점보다 먼저 무효화된 장면은 제출·표시하지 않지만, 마지막 검사 후 present가 시작된 프레임 한 장은 완료될 수 있다. platform surface generation은 `RuntimeRenderKey`의 필드가 아니며 host ABI에도 전달하지 않는다.
 
+### 표면 세대와 다음 제출
+
+2026-12-28 · S08, S11 · `0.1.0-draft` · [헤더](../../crates/spinon-ffi/include/spinon_ffi.h) · [예약 상태](../../crates/spinon-ffi/src/runtime_gpu/surface_frames.rs) · [문서 앱](../../packages/cli/native/app.h) · [양쪽 모바일 검사](evidence/s08-surface-2026-12-28/README.md)
+
+렌더 큐에서 뷰포트를 동기화하고 현재 장면의 다음 제출을 한 번 예약한다. Android는 렌더러를 만들 때, UIKit은 주 스레드에서 표면 설정을 마칠 때 양수 표면 세대를 부여한다. 유효한 resize가 성공하면 같은 픽셀 크기에도 새 세대를 부여한다. 너비나 높이가 0이면 -1이며 배치를 무효화하지 않는다. 이전 장면을 메모리에 보관하더라도 표면을 해제하고 다시 연결하면 새 환경으로 레이아웃을 다시 발행한 뒤에 예약한다. 호스트 수명 동안 세대를 되돌리지 않는다.
+
+```c
+SpinonSurfaceFrame frame = {0};
+int32_t status = spinon_runtime_gpu_host_reserve_surface_frame(host, &frame);
+if (status == 0) {
+    status = spinon_runtime_gpu_host_draw_reserved(host, frame, output, capacity);
+}
+```
+
+- 구조체는 호스트 단위 surface_generation과 프로세스 안에서 순차 발급하는 frame_id 두 uint64_t다. 둘 모두 0은 무효다. 이 ID는 [JS 프레임 시계](0122-gpu-frames.md), [개발용 보고 번호](0113-document-inspect.md), OS 표시 신호와 독립이다.
+- 예약은 동시에 하나만 유지한다. 새로운 예약이 성공하거나 즉시 그리기 draw가 시작되면 기존 예약을 폐기한다. 현재 장면이 없거나 이전 표면의 장면이면 -12, 활성 표면이 없거나 ID가 소진되면 -11이다. 유효한 출력 포인터에는 실패 시 두 필드를 0으로 쓴다.
+- 예약 제출은 표면, 프레임 번호, 발행 순번과 스냅샷이 일치할 때만 그리기로 넘어간다. 스크롤 위치가 바뀌면 같은 발행 순번에서도 스냅샷이 달라진다. 중복·교체·다른 호스트의 예약은 -12이고 새 예약은 유지된다. 유효한 예약은 GPU 그리기에 실패해도 소비한다. 성공은 OS 표시 완료를 뜻하지 않는다.
+- 호출자는 renderer의 연결·크기 변경·제출·해제를 직렬화한다. 해제된 host를 넘기지 않는다. 잘못된 인자는 -1이다. draw_reserved의 보고 버퍼가 부족하면 -3으로, 그리기는 이미 진행됐을 수 있다. 기존 즉시 그리기의 배경 지우기와 마지막 장면 보존은 유지한다. 웹에는 해당 ABI가 없다.
+
 ### platform 작업 admission 계약
 
 - JS 평가와 DOM 변경은 순서 보존하며 절대 병합·대체하지 않는다. 환경·viewport 재계산과 표시 요청만 latest-wins다.

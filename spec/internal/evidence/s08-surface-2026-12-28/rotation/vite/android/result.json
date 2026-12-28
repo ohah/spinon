@@ -1,0 +1,372 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "steps": [
+    {
+      "stage": "initial",
+      "pid": "15110",
+      "generation": 1,
+      "revision": 1,
+      "frame": 1,
+      "document": 2,
+      "render": 2,
+      "label": "세션 697d2ee4",
+      "pauses": 0,
+      "node": 20,
+      "bounds": [
+        63,
+        535.5,
+        953.9999389648438,
+        126
+      ],
+      "scale": 2.625,
+      "viewport": [
+        411.4285583496094,
+        841.5237426757812
+      ],
+      "center": [
+        540,
+        727
+      ],
+      "area": [
+        48.762,
+        0,
+        24,
+        0
+      ],
+      "color": [
+        36,
+        79,
+        202,
+        255
+      ]
+    },
+    {
+      "stage": "first",
+      "pid": "15110",
+      "generation": 1,
+      "revision": 2,
+      "frame": 3,
+      "document": 3,
+      "render": 3,
+      "label": "세션 697d2ee4",
+      "pauses": 0,
+      "node": 20,
+      "bounds": [
+        63,
+        535.5,
+        953.9999389648438,
+        126
+      ],
+      "scale": 2.625,
+      "viewport": [
+        411.4285583496094,
+        841.5237426757812
+      ],
+      "center": [
+        540,
+        727
+      ],
+      "area": [
+        48.762,
+        0,
+        24,
+        0
+      ],
+      "color": [
+        36,
+        79,
+        202,
+        255
+      ]
+    },
+    {
+      "stage": "wide",
+      "pid": "15110",
+      "generation": 1,
+      "revision": 3,
+      "frame": 5,
+      "document": 4,
+      "render": 4,
+      "label": "세션 697d2ee4",
+      "pauses": 0,
+      "node": 20,
+      "bounds": [
+        63,
+        535.5,
+        2146,
+        147
+      ],
+      "scale": 2.625,
+      "viewport": [
+        865.5238037109375,
+        363.4285583496094
+      ],
+      "center": [
+        1264,
+        673
+      ],
+      "area": [
+        24,
+        0,
+        24,
+        48.762
+      ],
+      "color": [
+        5,
+        122,
+        66,
+        255
+      ]
+    },
+    {
+      "stage": "second",
+      "pid": "15110",
+      "generation": 1,
+      "revision": 4,
+      "frame": 7,
+      "document": 5,
+      "render": 5,
+      "label": "세션 697d2ee4",
+      "pauses": 0,
+      "node": 20,
+      "bounds": [
+        63,
+        535.5,
+        2146,
+        147
+      ],
+      "scale": 2.625,
+      "viewport": [
+        865.5238037109375,
+        363.4285583496094
+      ],
+      "center": [
+        1264,
+        673
+      ],
+      "area": [
+        24,
+        0,
+        24,
+        48.762
+      ],
+      "color": [
+        5,
+        122,
+        66,
+        255
+      ]
+    },
+    {
+      "stage": "resumed",
+      "pid": "15110",
+      "generation": 1,
+      "revision": 5,
+      "frame": 9,
+      "document": 7,
+      "render": 7,
+      "label": "세션 697d2ee4",
+      "pauses": 1,
+      "node": 20,
+      "bounds": [
+        63,
+        535.5,
+        2146,
+        147
+      ],
+      "scale": 2.625,
+      "viewport": [
+        865.5238037109375,
+        363.4285583496094
+      ],
+      "center": [
+        1264,
+        673
+      ],
+      "area": [
+        24,
+        0,
+        24,
+        48.762
+      ],
+      "color": [
+        5,
+        122,
+        66,
+        255
+      ]
+    },
+    {
+      "stage": "third",
+      "pid": "15110",
+      "generation": 1,
+      "revision": 6,
+      "frame": 11,
+      "document": 8,
+      "render": 8,
+      "label": "세션 697d2ee4",
+      "pauses": 1,
+      "node": 20,
+      "bounds": [
+        63,
+        535.5,
+        2146,
+        147
+      ],
+      "scale": 2.625,
+      "viewport": [
+        865.5238037109375,
+        363.4285583496094
+      ],
+      "center": [
+        1264,
+        673
+      ],
+      "area": [
+        24,
+        0,
+        24,
+        48.762
+      ],
+      "color": [
+        5,
+        122,
+        66,
+        255
+      ]
+    },
+    {
+      "stage": "portrait",
+      "pid": "15110",
+      "generation": 1,
+      "revision": 7,
+      "frame": 13,
+      "document": 9,
+      "render": 9,
+      "label": "세션 697d2ee4",
+      "pauses": 1,
+      "node": 20,
+      "bounds": [
+        63,
+        535.5,
+        953.9999389648438,
+        126
+      ],
+      "scale": 2.625,
+      "viewport": [
+        411.4285583496094,
+        841.5237426757812
+      ],
+      "center": [
+        540,
+        727
+      ],
+      "area": [
+        48.762,
+        0,
+        24,
+        0
+      ],
+      "color": [
+        36,
+        79,
+        202,
+        255
+      ]
+    },
+    {
+      "stage": "fourth",
+      "pid": "15110",
+      "generation": 1,
+      "revision": 8,
+      "frame": 15,
+      "document": 10,
+      "render": 10,
+      "label": "세션 697d2ee4",
+      "pauses": 1,
+      "node": 20,
+      "bounds": [
+        63,
+        535.5,
+        953.9999389648438,
+        126
+      ],
+      "scale": 2.625,
+      "viewport": [
+        411.4285583496094,
+        841.5237426757812
+      ],
+      "center": [
+        540,
+        727
+      ],
+      "area": [
+        48.762,
+        0,
+        24,
+        0
+      ],
+      "color": [
+        36,
+        79,
+        202,
+        255
+      ]
+    }
+  ],
+  "events": [
+    {
+      "type": "built",
+      "generation": 1
+    },
+    {
+      "type": "ready",
+      "generation": 1
+    },
+    {
+      "type": "submitted",
+      "generation": 1
+    },
+    {
+      "type": "document-frame",
+      "generation": 1
+    },
+    {
+      "type": "document-frame",
+      "generation": 1
+    },
+    {
+      "type": "document-frame",
+      "generation": 1
+    },
+    {
+      "type": "document-frame",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "document-frame",
+      "generation": 1
+    },
+    {
+      "type": "document-frame",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "document-frame",
+      "generation": 1
+    },
+    {
+      "type": "document-frame",
+      "generation": 1
+    }
+  ]
+}

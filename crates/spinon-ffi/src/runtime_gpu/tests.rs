@@ -124,7 +124,7 @@ fn hidden_root_size_is_published_and_restored_with_its_own_scene() {
 }
 
 /// 301×100인 화면에 놓은, 크기가 `extent`인 문서
-fn page_scene(extent: [f32; 2], is_scrollable: [bool; 2]) -> RuntimeRenderSnapshot {
+pub(super) fn page_scene(extent: [f32; 2], is_scrollable: [bool; 2]) -> RuntimeRenderSnapshot {
     let page = spinon_render::RuntimePage::new(extent, is_scrollable, [].into()).unwrap();
     empty_scene().with_page(page)
 }

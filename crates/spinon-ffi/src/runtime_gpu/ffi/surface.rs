@@ -1,3 +1,4 @@
+use super::super::surface_frames::SpinonSurfaceFrame;
 use super::{
     ERR_ARGUMENT, ERR_OUTPUT, RuntimeGpuHost, SpinonRuntimeGpuHost, raw_host, renderer_result,
     write_host_coded_result,
@@ -156,7 +157,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_draw(
     let Some(host) = raw_host(host) else {
         return ERR_ARGUMENT;
     };
-    write_host_coded_result(host.draw(), output, output_capacity)
+    write_host_coded_result(host.draw(None), output, output_capacity)
 }
 
 #[unsafe(no_mangle)]
@@ -266,4 +267,50 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_free(host: *mut SpinonRuntimeGp
         super::fixtures::c13_3::unregister_host(host as usize);
         drop(unsafe { Box::from_raw(host.cast::<RuntimeGpuHost>()) });
     }
+}
+
+#[unsafe(no_mangle)]
+/// 같은 호스트의 현재 표면과 발행된 장면에 대한 다음 제출을 예약한다.
+///
+/// # Safety
+/// 살아 있는 host의 렌더 큐에서 표면 변경·다른 제출과 직렬화한다.
+/// frame은 호출 중 쓰기 가능한 한 개의 구조체여야 한다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_reserve_surface_frame(
+    host: *mut SpinonRuntimeGpuHost,
+    frame: *mut SpinonSurfaceFrame,
+) -> i32 {
+    let Some(frame) = (unsafe { frame.as_mut() }) else {
+        return ERR_ARGUMENT;
+    };
+    *frame = SpinonSurfaceFrame::default();
+    let Some(host) = raw_host(host) else {
+        return ERR_ARGUMENT;
+    };
+    match host.reserve_surface_frame() {
+        Ok(next) => {
+            *frame = next;
+            0
+        }
+        Err(status) => status,
+    }
+}
+
+#[unsafe(no_mangle)]
+/// 예약한 표면과 장면이 여전히 유효할 때 한 번만 제출한다.
+///
+/// # Safety
+/// 유효한 host에서 렌더 큐 호출과 직렬화하고 output에는 capacity 바이트를 쓸 수 있어야 한다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_draw_reserved(
+    host: *mut SpinonRuntimeGpuHost,
+    frame: SpinonSurfaceFrame,
+    output: *mut c_char,
+    capacity: usize,
+) -> i32 {
+    if output.is_null() || capacity == 0 || frame.surface_generation == 0 || frame.frame_id == 0 {
+        return ERR_ARGUMENT;
+    }
+    let Some(host) = raw_host(host) else {
+        return ERR_ARGUMENT;
+    };
+    write_host_coded_result(host.draw(Some(frame)), output, capacity)
 }

@@ -1,0 +1,50 @@
+{
+  "s08-block-fixture-test": {
+    "aarch64-linux-android": {
+      "sha256": "20405cf8f7df817ccfca11f544af7eec5c1a25b97016f99d4be4b648c3824de2",
+      "symbols": [
+        "spinon_runtime_gpu_host_draw_reserved",
+        "spinon_runtime_gpu_host_reserve_surface_frame",
+        "spinon_runtime_gpu_host_s08_new",
+        "spinon_runtime_gpu_host_s08_observe"
+      ],
+      "markers": [
+        "S08_BLOCK_OBSERVATION",
+        "const hero = appendBlock"
+      ]
+    },
+    "aarch64-apple-ios-sim": {
+      "sha256": "fb2998ccb2497bac8a1ecf2ff4a034ae59fd353e44d2e871be89c14145c02e03",
+      "symbols": [
+        "spinon_runtime_gpu_host_draw_reserved",
+        "spinon_runtime_gpu_host_reserve_surface_frame",
+        "spinon_runtime_gpu_host_s08_new",
+        "spinon_runtime_gpu_host_s08_observe"
+      ],
+      "markers": [
+        "S08_BLOCK_OBSERVATION",
+        "const hero = appendBlock"
+      ]
+    }
+  },
+  "c04-runtime-gpu": {
+    "aarch64-linux-android": {
+      "sha256": "212ba2a4f35e5d5c4d4e476325f209eb67f62682cecbd1dc022e7b24fdfff2e1",
+      "symbols": [
+        "spinon_runtime_gpu_host_draw_reserved",
+        "spinon_runtime_gpu_host_reserve_surface_frame"
+      ],
+      "markers": []
+    },
+    "aarch64-apple-ios-sim": {
+      "sha256": "ca3686a964cb914e36e09f541348f41aecb63f1c46a59b77e72fe59ad4549859",
+      "symbols": [
+        "spinon_runtime_gpu_host_draw_reserved",
+        "spinon_runtime_gpu_host_reserve_surface_frame"
+      ],
+      "markers": []
+    }
+  },
+  "android": "46c656be65639ef4994e1f89d54b3c2274434a9f1800d25d58cc2990eda50247",
+  "ios": "cb2d810f9cc56aa3438cfd622d467268d3405c8ee5101cfde843e5b5f29ef8ce"
+}

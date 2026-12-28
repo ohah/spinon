@@ -1,0 +1,4 @@
+{"platform":"android","dpr":1,"frames":[[1,2],[3,6]],"rejected":8,"source":"PixelCopy PNG","sha256":"50813df960c5b8001d8e6494d75c24d004ee1cda06e0c14f7bf80b464b8a4363"}
+{"platform":"android","dpr":2,"frames":[[1,2],[3,6]],"rejected":8,"source":"PixelCopy PNG","sha256":"60f1b3795525167b91e45cd150622c8d16ff352eb45ddcbceb537d5a6ceb17fa"}
+{"platform":"ios","dpr":1,"frames":[[1,2],[3,6]],"rejected":8,"source":"Metal RGBA x6","sha256":"c25fe0ec3ca462941258f42a1040cc4102e03aa22817f6363b379cd3b2aabeee"}
+{"platform":"ios","dpr":2,"frames":[[1,2],[3,6]],"rejected":8,"source":"Metal RGBA x6","sha256":"92d1102bb9154f68c8d369937cfdd25b3216680c67329e41227e4ea58fced0f7"}

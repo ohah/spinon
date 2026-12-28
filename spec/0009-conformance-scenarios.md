@@ -1,6 +1,6 @@
 # 0009 · 적합성 시나리오 카탈로그
 
-**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 중 6개와 추가 조합 1개 실행
+**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개와 추가 조합 1개 실행 · 일부 실패·판정 차단 포함
 
 이 문서는 첫 적합성 작업의 입력·oracle·관찰값·판정 경계를 제안한다. `제안`은 구현·지원·통과를 뜻하지 않는다. 각 시나리오의 실행 결과는 웹·Android·iOS별로 따로 기록하며, 현재 공개 지원 완료 API는 [API 목록](api/index.md)과 같이 0개다.
 
@@ -87,7 +87,7 @@
 - **입력:** `320×240` CSS viewport에 고정 UI tree를 표시한 뒤 Android Activity resize/백그라운드 복귀 또는 iOS scene resize/background 전환으로 surface를 다시 만든다. 이전 generation의 pending frame을 재생성 뒤 제출하려는 negative control을 주입한다.
 - **기대:** 새 `SurfaceGeneration`과 현재 viewport로 새 frame을 만들고, 이전 generation frame은 GPU 제출 전에 거부한다. document tree/generation/revision은 화면 재생성만으로 임의 증가·초기화되지 않는다. 복구 실패는 정의된 오류 상태로 관찰 가능해야 한다.
 - **관찰:** lifecycle callback trace, document/environment/surface revision, frame ID, admission/rejection, 표면 screenshot/hash를 기록한다. 제출과 OS 표시 완료를 구분한다.
-- **플랫폼 상태:** 웹 미실행 · Android 미실행 · iOS 미실행. R13의 개별 surface 복구 결과는 이 통합 tree/snapshot 시나리오 PASS가 아니다. 성공·복구 불가 오류 정책이 확정되기 전까지 판정은 차단이다.
+- **플랫폼 상태:** 웹은 네이티브 표면 주입에 해당하지 않는다. Android 17 AVD와 iOS 26.2 Simulator에서 [홈 전환과 재생성](internal/evidence/s08-surface-2026-12-28/README.md)을 두 배율로 실행했다. [이전 장면의 재예약 문제](../plan/s08-surface.md)를 고쳐 이전 표면·크기 변경 전의 프레임과 중복 제출을 거부했다. iOS에서는 검증 앱이 백그라운드 콜백에 맞춰 뷰를 교체했다. 실기기와 영구 손실 시 오류 정책은 미정이므로 최종 판정은 차단이다.
 
 ### SC-A11Y-001 · 접근성 이름과 단일 활성화
 
