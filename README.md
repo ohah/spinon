@@ -14,6 +14,8 @@ Android AVD와 iOS Simulator의 단일 문서 앱에서 `dev --inspector`를 사
 
 [출석 기록 예제의 아홉 요소](spec/api/html-observations.md)는 `node packages/cli/scripts/check-html.mjs "$OUT" "$SERIAL" "$UDID" "$SOCKET"`으로 세 플랫폼에서 Vite와 Rspack 빌드를 검사합니다. [전용 가상 기기 설정과 저장된 결과 재검사](spec/internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)를 참고하세요.
 
+[저장소 회귀 검사](tools/ci/README.md)는 `bun run test:ci`로 실행합니다. main과 main 대상 PR에서 문서와 스타일, 입력, 로컬 업데이트 복구, 기존 모바일 기록을 검사합니다. 기기에서 새로 실행하는 명령은 아래와 같습니다.
+
 [초기 적합성 시나리오](spec/0009-conformance-scenarios.md#보관-기록-재검사)는 `bun run test:conformance`로 기존 결과를 재검사합니다. `--strict`를 붙이면 명세 차이와 판정 차단도 종료 코드에 반영합니다. 두 명령 모두 가상 기기를 시작하지 않습니다.
 
 [DOM 입력 12종](spec/0009-conformance-scenarios.md#dom-앱-일괄-검사)은 `bun run test:conformance:dom --run "$out" "$avd" "$sim" "$IDB_SOCKET"`으로 빈 출력 경로에 새로 빌드해 실행합니다. 전용 Android 가상 기기와 iOS Simulator에서 앱을 설치하고 탭합니다. `bun run test:conformance:dom --verify "$out"`은 수집한 결과만 재검사합니다.

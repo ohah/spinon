@@ -33,6 +33,8 @@ S11 [iOS의 지연된 접근성 동작](../plan/s11-accessibility-lifetime.md)�
 
 X16 [DOM 구조 복제와 CSSOM 묶음](../plan/x16-dom-style.md)은 12개 입력의 새 실행과 이전 판정의 재현 범위를 구분한다.
 
+D06 [저장소 회귀 검사](../plan/d06-host-regression.md)는 자동 실행과 보관한 모바일 증거, 실제 기기에서의 검증을 구분한다.
+
 C21·C06.6b [상자의 크기를 기준으로 한 조건과 길이](../plan/c21-container-size.md)는 크기가 확정된 조상과 이름, 축별 단위 및 변경 후 재계산을 Chrome과 대조한다.
 
 J10 [문자열과 노드의 일괄 편집](../plan/j10-child-methods.md)은 기준 형제와 중복 이동, 인수 변환, 한도와 실패 뒤 원자성을 대조한다.

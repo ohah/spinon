@@ -1,0 +1,18 @@
+version (exit 1)
+node 버전 오류. 기대한 값 24.20.0, 감지한 값 24.19.0
+
+child (exit 37)
+node 24.20.0
+bun 1.4.2
+rust 1.100.0
+
+코어 문서 수명, 스타일, 그래프와 로컬 OTA 설치·복구 검사
+CI_FAILED_RUN
+
+signal (exit 143)
+node 24.20.0
+bun 1.4.2
+rust 1.100.0
+
+코어 문서 수명, 스타일, 그래프와 로컬 OTA 설치·복구 검사
+tools/ci/regression.sh: line 23: 62015 Terminated: 15          cargo test --locked -p spinon-core -p spinon-style -p spinon-graph -p spinon-ota --features spinon-ota/local-publisher
