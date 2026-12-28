@@ -263,3 +263,43 @@ fn excessive_compression_uses_raw_and_corrupt_base_cannot_be_reused() {
     assert!(r.install_stream(&bytes[..], TIME, || Ok(15)).is_err());
     assert_eq!(r.high_water(), 0);
 }
+
+#[test]
+fn quota_and_newer_state_at_activation_leave_the_old_pointer_untouched() {
+    let app = App::new();
+    let b = app.release("B", "A", 1);
+    let (bytes, _) = bundle(&app, "A", &b);
+    let mut r = app.open();
+    let state = app.config().root.join("state.json");
+    let original = fs::read(&state).unwrap();
+    r.set_staging_limit(0);
+    assert_eq!(
+        r.install_stream(&bytes[..], TIME, || Ok(10)),
+        Err(Error::InsufficientSpace)
+    );
+    assert_eq!(r.reclaim(false).unwrap(), Default::default());
+    assert_eq!(fs::read(&state).unwrap(), original);
+    r.set_staging_limit(u64::MAX);
+    let a = r.begin(11).unwrap();
+    r.observe(a.attempt, true, true, 11).unwrap();
+    let current = fs::read(&state).unwrap();
+    let mut calls = 0;
+    assert_eq!(
+        r.install_stream(&bytes[..], TIME, || {
+            calls += 1;
+            if calls == 3 {
+                fs::write(&state, &original).unwrap();
+            }
+            Ok(11)
+        }),
+        Err(Error::State)
+    );
+    assert_eq!(fs::read(&state).unwrap(), original);
+    assert_eq!(r.high_water(), 0);
+    assert_eq!(r.reclaim(true), Err(Error::State));
+    fs::write(&state, current).unwrap();
+    let stats = r.reclaim(true).unwrap();
+    assert_eq!((stats.graphs, stats.objects), (1, 1));
+    r.install_stream(&bytes[..], TIME, || Ok(12)).unwrap();
+    assert_eq!(r.begin(12).unwrap().snapshot.id(), "B");
+}

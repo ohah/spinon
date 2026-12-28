@@ -56,6 +56,7 @@ fn status(outcome: Result<i32>) -> i32 {
         Err(Error::Replay) => -6,
         Err(Error::Expired) => -7,
         Err(Error::Signature) => -8,
+        Err(Error::InsufficientSpace) => -9,
         Err(_) => -1,
     }
 }
@@ -148,6 +149,49 @@ impl SpinonOta {
             return Ok(0);
         }
     }
+}
+
+/// # Safety
+/// 유효한 단독 핸들을 넘긴다. 이 호출은 설치나 정리를 시작하지 않는다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_ota_set_staging_limit(ota: *mut SpinonOta, bytes: u64) -> i32 {
+    let Some(ota) = (unsafe { ota.as_mut() }) else {
+        return -1;
+    };
+    ota.recovery.set_staging_limit(bytes);
+    0
+}
+
+#[repr(C)]
+pub struct SpinonOtaReclaimStats {
+    pub graphs: u64,
+    pub objects: u64,
+    pub logical_bytes: u64,
+}
+
+/// # Safety
+/// 단독 핸들과 겹치지 않는 쓰기 가능한 결과 포인터를 넘긴다. 성공 시에만 결과를 기록한다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_ota_reclaim(
+    ota: *mut SpinonOta,
+    apply: u32,
+    out: *mut SpinonOtaReclaimStats,
+) -> i32 {
+    status((|| {
+        let ota = unsafe { ota.as_mut() }.ok_or(Error::Format)?;
+        if apply > 1 || out.is_null() {
+            return Err(Error::Format);
+        }
+        let stats = ota.recovery.reclaim(apply == 1)?;
+        unsafe {
+            out.write(SpinonOtaReclaimStats {
+                graphs: stats.graphs,
+                objects: stats.objects,
+                logical_bytes: stats.logical_bytes,
+            });
+        }
+        Ok(0)
+    })())
 }
 
 /// # Safety

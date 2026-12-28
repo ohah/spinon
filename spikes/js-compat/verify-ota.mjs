@@ -148,6 +148,11 @@ try {
         ? await adb('shell',remote+'/runner',command,deviceData,stage,reverse)
         : await run('xcrun','simctl','--set',devices,'spawn',simulator,join(bin,'ios-session'),command,local,stage,port);
       console.log(output);
+      if(stage==='prepare') {
+        assert.match(output,/quota=refused retry=ok/);
+        assert.equal(output.match(/reclaimed graphs=1 /g)?.length,2);
+      }
+      if(stage==='restart') assert.match(output,/reclaimed graphs=2 /);
       if(stage!=='online') {
         assert.equal(events.length,0);
         assert.match(output,/react=B->B[+] lazy=ok/);
@@ -169,7 +174,7 @@ try {
     assert.equal(android ? await adb('shell','cat',deviceData+file) : await readFile(local+file,'utf8'),broken);
     console.log(damaged);
     if (streamed) {
-      assert.deepEqual(requests,['cut','forged','B','C','C','D','E','F','F']);
+      assert.deepEqual(requests,['cut','forged','B','B','C','C','D','E','F','F']);
       console.log('requests='+JSON.stringify(requests));
     }
   }

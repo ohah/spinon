@@ -347,3 +347,6 @@ mod publisher;
 #[cfg(feature = "local-publisher")]
 #[path = "recovery/stream.rs"]
 mod stream;
+
+#[path = "recovery/space.rs"]
+mod space;

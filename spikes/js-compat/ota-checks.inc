@@ -77,7 +77,20 @@ int CheckOta(const std::string &dir, const std::string &stage, int port, bool st
     Check(spinon_ota_observe(ota,attempt,SPINON_OTA_CORE_READY)==1,"핵심 기능 준비");
     Check(spinon_ota_observe(ota,attempt,SPINON_OTA_FAILED)==-3,"지난 시도 거부");
   };
+  SpinonOtaReclaimStats stats{};
+  auto reclaim = [&](uint64_t graphs) {
+    SpinonOtaReclaimStats preview{};
+    Check(spinon_ota_reclaim(ota,0,&preview)==0 && preview.graphs==graphs,"삭제 전 참조 점검");
+    Check(spinon_ota_reclaim(ota,1,&stats)==0 && stats.graphs==graphs &&
+          stats.objects==preview.objects && stats.logical_bytes==preview.logical_bytes,"정리 결과");
+    std::printf("reclaimed graphs=%llu objects=%llu logical=%llu\n",
+        static_cast<unsigned long long>(graphs),static_cast<unsigned long long>(stats.objects),
+        static_cast<unsigned long long>(stats.logical_bytes));
+    Check(spinon_ota_reclaim(ota,0,&preview)==0 && preview.graphs==0 && preview.objects==0,
+          "정리 반복");
+  };
   if (stage=="damaged") {
+    Check(spinon_ota_reclaim(ota,1,&stats)==-5,"손상 시 정리 금지");
     Check(spinon_ota_builtin_only(ota)==1,"내장 버전만 허용");
     install("F",-5);
     ready(start("A"));
@@ -94,15 +107,25 @@ int CheckOta(const std::string &dir, const std::string &stage, int port, bool st
       install("cut",-5);
     }
     install("forged",-8);
+    Check(spinon_ota_set_staging_limit(ota,0)==0,"설치 공간 제한");
+    install("B",-9);
+    Check(spinon_ota_set_staging_limit(ota,UINT64_MAX)==0,"설치 공간 제한 해제");
+    Check(spinon_ota_reclaim(ota,2,&stats)==-1 && spinon_ota_reclaim(ota,1,nullptr)==-1,"정리 입력");
+    reclaim(0);
     install("B",0);
+    std::puts("quota=refused retry=ok");
     ready(start("B"));
     install("C",0);
+    reclaim(0);
     ready(start("B"));
+    reclaim(1);
     install("C",-6);
     install("D",0);
     ready(start("B"));
     install("E",0);
+    reclaim(1);
     auto pending=start("E");
+    Check(spinon_ota_reclaim(ota,1,&stats)==-2,"시작 중 정리 금지");
     Check(spinon_ota_observe(ota,pending,SPINON_OTA_RENDERED)==0,"미확정");
     Check(spinon_ota_flush(ota,DeliverReport,nullptr)==0,"오프라인");
     std::puts("signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed");
@@ -111,11 +134,13 @@ int CheckOta(const std::string &dir, const std::string &stage, int port, bool st
     std::_Exit(0);
   }
   if (stage=="restart") {
+    Check(spinon_ota_reclaim(ota,1,&stats)==-2,"중단된 시작 보호");
     auto previous=start("B");
     Check(spinon_ota_observe(ota,previous,SPINON_OTA_FAILED)==2,"이전 버전 실패");
     Check(spinon_ota_observe(ota,previous,SPINON_OTA_RENDERED)==-3,"폐기한 세션 신호");
     ready(verify("A"));
     Check(spinon_ota_flush(ota,DeliverReport,nullptr)==0,"연결 전 보존");
+    reclaim(2);
     install("F",0);
     ready(start("F"));
     std::puts("restart=restored second-failure=builtin newer=ready");

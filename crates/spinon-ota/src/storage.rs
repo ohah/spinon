@@ -1,3 +1,6 @@
+mod maintenance;
+pub use maintenance::ReclaimStats;
+
 use crate::release::{Signed, digest};
 use crate::{Config, Error, Result, State};
 use serde::{Deserialize, Serialize};
@@ -139,15 +142,23 @@ impl Store {
             return Err(Error::State);
         }
         let dir = path.parent().ok_or(Error::State)?;
+        directory(dir)?;
         let tmp = dir.join(".pending");
         match fs::remove_file(&tmp) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
             _ => {}
         }
         let mut f = File::create_new(&tmp)?;
-        f.write_all(data)?;
-        f.sync_all()?;
-        fs::rename(tmp, path)?;
+        let install = || -> std::io::Result<()> {
+            f.write_all(data)?;
+            f.sync_all()?;
+            drop(f);
+            fs::rename(&tmp, path)
+        };
+        if let Err(error) = install() {
+            let _ = fs::remove_file(&tmp);
+            return Err(error.into());
+        }
         self.uncertain = true;
         File::open(dir)?.sync_all()?;
         self.uncertain = false;
@@ -155,6 +166,11 @@ impl Store {
     }
 
     pub fn save(&mut self, state: &State) -> Result<()> {
+        let data = Self::record(state)?;
+        self.replace(&self.root.join("state.json"), &data)
+    }
+
+    fn record(state: &State) -> Result<Vec<u8>> {
         let data = serde_json::to_vec(&Record {
             state: state.clone(),
             checksum: checksum(state)?,
@@ -163,7 +179,7 @@ impl Store {
         if data.len() > MAX_MANIFEST {
             return Err(Error::State);
         }
-        self.replace(&self.root.join("state.json"), &data)
+        Ok(data)
     }
 
     pub fn initialize(&mut self) -> Result<()> {
@@ -174,17 +190,9 @@ impl Store {
         Ok(())
     }
 
+    #[cfg(feature = "local-publisher")]
     pub fn persist(&mut self, graph: &Snapshot, body: &[u8]) -> Result<usize> {
-        let mut written = 0;
-        for (id, data) in graph.objects() {
-            let path = self.root.join("objects").join(&id[7..]);
-            if !bytes(&path, data.len()).is_ok_and(|old| old == data) {
-                self.replace(&path, data)?;
-                written += 1;
-            }
-        }
-        self.replace(&self.root.join("graphs").join(digest(body)), body)?;
-        Ok(written)
+        self.write_missing(graph, body, None)
     }
 
     pub fn snapshot(&self, config: &Config, signed: &Signed) -> Result<Snapshot> {

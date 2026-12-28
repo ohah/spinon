@@ -11,6 +11,7 @@ use spinon_graph::{Host, Snapshot};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
+pub use storage::ReclaimStats;
 use storage::Store;
 
 pub struct Config {
@@ -34,6 +35,7 @@ pub enum Error {
     Incompatible,
     Integrity,
     Expired,
+    InsufficientSpace,
     State,
     Stale,
     BuiltinFailed,
@@ -43,7 +45,12 @@ pub enum Error {
 
 impl From<std::io::Error> for Error {
     fn from(error: std::io::Error) -> Self {
-        Self::Io(error.kind())
+        match error.kind() {
+            std::io::ErrorKind::StorageFull | std::io::ErrorKind::QuotaExceeded => {
+                Self::InsufficientSpace
+            }
+            kind => Self::Io(kind),
+        }
     }
 }
 
@@ -59,7 +66,7 @@ pub enum Failure {
     InvalidFiles,
 }
 
-#[derive(Clone, Serialize, Deserialize, Debug)]
+#[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Report {
     pub attempt: u64,
@@ -69,7 +76,7 @@ pub struct Report {
     pub high_water: u64,
 }
 
-#[derive(Clone, Default, Deserialize, Serialize)]
+#[derive(Clone, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct State {
     version: u32,
@@ -113,6 +120,7 @@ pub struct Recovery {
     builtin_id: String,
     running: Option<Running>,
     builtin_only: bool,
+    staging_limit: u64,
 }
 
 impl Recovery {
@@ -212,6 +220,7 @@ impl Recovery {
             builtin_id,
             running: None,
             builtin_only,
+            staging_limit: u64::MAX,
         })
     }
 
@@ -288,14 +297,18 @@ impl Recovery {
         if snapshot.id() != release.snapshot_id || snapshot.entry(&self.config.feature).is_none() {
             return Err(Error::Incompatible);
         }
-        self.store.persist(&snapshot, body)?;
-        drop(snapshot);
-        self.store.snapshot(&self.config, &signed)?;
-        self.check_candidate(release, clock()?)?;
         let mut next = self.state.clone();
         next.previous = next.active.replace(signed);
         next.trial = true;
         next.high_water = release.sequence;
+        self.store.require_current(&self.state)?;
+        self.store
+            .stage(&snapshot, body, &next, self.staging_limit)?;
+        drop(snapshot);
+        self.store
+            .snapshot(&self.config, next.active.as_ref().ok_or(Error::State)?)?;
+        self.check_candidate(release, clock()?)?;
+        self.store.require_current(&self.state)?;
         self.commit(next)
     }
 

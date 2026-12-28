@@ -232,6 +232,14 @@ typedef struct SpinonOtaConfig {
 SpinonOta *spinon_ota_open(const SpinonOtaConfig *input);
 /* 1이면 저장소를 변경하지 않고 신뢰하는 내장 버전만 실행한다. */
 int32_t spinon_ota_builtin_only(const SpinonOta *ota);
+/* 설치 한도는 핸들 수명 동안 적용한다. UINT64_MAX로 초기화해도 OS 여유 공간은 확인한다. */
+int32_t spinon_ota_set_staging_limit(SpinonOta *ota, uint64_t bytes);
+typedef struct SpinonOtaReclaimStats {
+    uint64_t graphs, objects, logical_bytes;
+} SpinonOtaReclaimStats;
+/* apply 0은 조회, 1은 재검사 후 삭제다. 성공한 경우에만 out에 기록한다. */
+int32_t spinon_ota_reclaim(SpinonOta *ota, uint32_t apply, SpinonOtaReclaimStats *out);
+/* 폴더와 전송 설치 모두 공간 부족은 -9로 반환한다. */
 int32_t spinon_ota_install(SpinonOta *ota, const char *directory);
 /* 동기 읽기. capacity 이하 바이트 수, 정상 종료 0, 전송 실패 음수를 반환한다.
    콜백에 대기 제한을 두고 재진입하거나 출력 버퍼를 보관하지 않는다. */

@@ -1,0 +1,11 @@
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test storage::maintenance::tests::allocation_rounds_each_file_and_preserves_recovery_space ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test space::ignores_unknown_entries_and_refuses_redirected_directories ... ok
+test space::capacity_is_checked_before_writing_and_only_identical_bytes_are_free ... ok
+test space::refuses_to_delete_when_recovery_data_or_state_has_changed ... ok
+test space::reclaim_respects_snapshot_references_and_rollback_and_reports ... ok
+test stream::quota_and_newer_state_at_activation_leave_the_old_pointer_untouched ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s

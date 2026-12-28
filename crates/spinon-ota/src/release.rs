@@ -10,7 +10,7 @@ pub(crate) fn digest(data: &[u8]) -> String {
         .collect()
 }
 
-#[derive(Clone, Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Signed {
     pub body: String,

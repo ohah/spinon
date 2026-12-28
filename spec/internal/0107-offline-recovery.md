@@ -48,4 +48,4 @@ int start(SpinonOta *owner, uint64_t *attempt) {
 - 핸들 호출은 UI 스레드 밖에서 직렬화한다. 세션은 빌린 포인터다. 별도 free를 호출하지 않고 다음 상태 변경 전에 대여를 마친다. `spinon_ota_session`으로 실행 번호와 세션을 함께 가져온다. 실제 표시와 초기화 결과를 해당 번호로 observe에 전달한다. 최종 반환 후 `spinon_ota_close`를 한 번 호출한다.
 - observe의 인자는 대기 중 주기적 조회 0, 화면 표시 1, 핵심 기능 준비 2, 두 성공 신호의 합 3, 실패 4다. 반환값 0은 대기, 1은 확정, 2는 복구 세션으로 교체됐음을 뜻한다. 2를 받으면 세션과 번호를 다시 읽는다.
 - `spinon_ota_flush(owner, send, user)`는 수신 확인 건수를 반환한다. 콜백은 입력 바이트를 호출 동안만 빌리며 핸들에 재진입하지 않는다. 기록은 attempt, snapshotId, reason, fallback, highWater를 포함한다. fallback은 다음에 시도하는 버전이다. 전송 계층이 수신 확인을 받았을 때만 1을 반환한다. 연결 오류나 확인 후 저장 실패 시 같은 보고가 재전송될 수 있다. 서버에서 설치별로 중복 처리해야 한다.
-- 음수는 -1 인자·형식·대상·그래프 오류, -2 사용 중, -3 만료된 실행 번호, -4 내장 시작 실패, -5 저장·내부 상태 오류, -6 재실행 거부, -7 승인 만료, -8 서명 오류다. [실행 예제](../../spikes/js-compat/ota-checks.inc)와 [원본 결과](evidence/d04-offline-recovery-2026-12-28/README.md)를 함께 본다.
+- 음수는 -1 인자·형식·대상·그래프 오류, -2 사용 중, -3 만료된 실행 번호, -4 내장 시작 실패, -5 저장·내부 상태 오류, -6 재실행 거부, -7 승인 만료, -8 서명 오류, -9 [저장 공간 부족](0119-ota-storage.md)이다. [실행 예제](../../spikes/js-compat/ota-checks.inc)와 [원본 결과](evidence/d04-offline-recovery-2026-12-28/README.md)를 함께 본다.
