@@ -1,5 +1,5 @@
 use super::*;
-use crate::session::ua_cascade::dom_layout::viewport_clip;
+use crate::session::ua_cascade::dom_layout::ancestor_clip;
 use spinon_render::{CssAxisClip, CssClip};
 
 #[test]
@@ -108,21 +108,25 @@ margin:5px 6px; border:2px solid blue; opacity:0.75; overflow:hidden;}
 fn scrollports_keep_edge_contact_distinct_from_separation() {
     let x = |a, b| CssClip::unconstrained().with_x(CssAxisClip::new(a, b).unwrap());
     let y = |a, b| CssClip::unconstrained().with_y(CssAxisClip::new(a, b).unwrap());
-    let viewport = [320., 480.];
+    // 뷰포트 밖 범위와 반대 축의 제한 없음이 관찰자별 교차 계산까지 보존된다.
+    assert_eq!(
+        ancestor_clip(2., [(x(-12., 400.), [4, 0])].into_iter()),
+        Some([Some(-14.), None, Some(398.), None])
+    );
     let limits = [
         (x(8., 152.), [7, 99]),
         (y(4., 300.), [0, 16]),
         (y(240., 350.), [0, 0]),
     ];
-    let edges = viewport_clip(viewport, 2., limits.into_iter());
-    assert_eq!(edges, Some([4.5, 240., 148.5, 292.]));
-    assert_eq!(edges, viewport_clip(viewport, 2., limits.into_iter().rev()));
-    assert_eq!(viewport_clip(viewport, 1., std::iter::empty()), None);
+    let edges = ancestor_clip(2., limits.into_iter());
+    assert_eq!(edges, Some([4.5, 240., 148.5, 292.].map(Some)));
+    assert_eq!(edges, ancestor_clip(2., limits.into_iter().rev()));
+    assert_eq!(ancestor_clip(1., std::iter::empty()), None);
     for end in [15., 16., 17.] {
         let clips = [(x(0., end), [0, 0]), (x(16., 60.), [0, 0])];
         assert_eq!(
-            viewport_clip(viewport, 1., clips.into_iter()),
-            Some([16., 0., f64::from(end), 480.])
+            ancestor_clip(1., clips.into_iter()),
+            Some([Some(16.), None, Some(f64::from(end)), None])
         );
     }
 }

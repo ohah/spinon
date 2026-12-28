@@ -14,19 +14,19 @@ const [dir,android,ios,socket,bundler,kind]=process.argv.slice(2);
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','children','clone','inputs','inline','computed','containers','containerbox'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','children','clone','inputs','inline','computed','containers','containerbox','margins'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
 const {PATH,USER,HOME,TMPDIR}=process.env;
 const opts={env:{PATH,USER,HOME,TMPDIR},timeout:30000,encoding:'utf8',stdio:'pipe'};
-const containers=isContainerInput(kind);
-const source=readFileSync(new URL('./dom/'+(containers?'containers':kind)+'.js',import.meta.url),'utf8');
+const nested=isContainerInput(kind)||kind==='margins';
+const source=readFileSync(new URL('./dom/'+(isContainerInput(kind)?'containers':kind)+'.js',import.meta.url),'utf8');
 const save=(name,data)=>writeFileSync(join(root,name+'.json'),JSON.stringify(data,null,2)+'\n');
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const inline=kind==='inline';
-const layout=containers||kind==='layout'||inline||kind==='computed';
-const css=readFileSync(new URL(containers?'./dom/'+kind+'.css':kind==='computed'?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
+const layout=nested||kind==='layout'||inline||kind==='computed';
+const css=readFileSync(new URL(nested?'./dom/'+kind+'.css':kind==='computed'?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
 function collect(scale) {
   // 한 배율의 종료 처리가 다음 Chrome의 제어 소켓을 지우지 않게 세션 이름을 분리한다.
   const session='dom-'+randomUUID();
@@ -34,7 +34,7 @@ function collect(scale) {
   try {
     const flags=layout?['--args','--force-device-scale-factor='+scale]:[];
     agent(...flags,'open','about:blank');
-    const html=containers?'<style>'+css+'</style>'+containerMarkup:layout?'<style>'+css+'</style><main id="app"><div class="page"><div id="box" class="start"></div><div id="hidden"></div><div id="empty"></div></div></main>':'<main id="app"><div></div></main>';
+    const html=nested?'<style>'+css+'</style>'+containerMarkup:layout?'<style>'+css+'</style><main id="app"><div class="page"><div id="box" class="start"></div><div id="hidden"></div><div id="empty"></div></div></main>':'<main id="app"><div></div></main>';
     // about:blank의 기본 호환 모드에서는 클래스와 ID가 대소문자를 무시한다.
     const markup=JSON.stringify('<!doctype html>'+(inline?html.replace('id="box"','id="box" style="height:44px"'):html));
     const mode=agent('eval','document.open();document.write('+markup+');document.close();document.compatMode');
@@ -70,7 +70,7 @@ const references=layout?{web:base,android:collect(2.625),ios:collect(3)}:null;
 writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
 writeFileSync(join(app,'App.css'),css);
 const raw=readFileSync(new URL(inline?'./dom/inline.jsx':layout?'./dom/layout.jsx':'./dom/compare.jsx',import.meta.url),'utf8');
-const template=containers?containerTemplate(raw):raw;
+const template=nested?containerTemplate(raw):raw;
 for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
   const reference=references?.[platform]??base;
   const input=template.replace('// CHECKS',()=>source).replace('/* ORACLE */[]',()=>JSON.stringify(reference.checks));

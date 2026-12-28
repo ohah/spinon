@@ -30,8 +30,8 @@ function stop() {
 ## 값과 범위
 
 - 가로쓰기의 단일 블록에 대해 content-box가 기본이고 border-box도 선택할 수 있다. 선택한 크기가 바뀔 때 contentRect, contentBoxSize, borderBoxSize를 함께 제공한다. contentRect의 원점은 왼쪽·위 패딩이다. 테두리의 기기 픽셀 정렬과 내부 정밀도에 따라 브라우저와 소수부가 다를 수 있다.
-- 교차 영역은 기본 뷰포트, 사각형 잘림 영역과 테두리 상자의 교집합이다. 임계값은 기본 0이고 오름차순으로 정렬한다. 최초, 임계 구간 변경, 교차 여부 변경 시 알린다. 경계만 맞닿으면 교차하되 양의 면적을 가진 상자의 교차 비율은 0이다. time은 해당 프레임 시각이다. 표시하지 않는 요소와 분리된 요소는 교차하지 않는다.
-- 잘못된 대상·콜백·상자 이름과 유한하지 않은 임계값은 TypeError, 0~1을 벗어난 값은 RangeError다. 장치 픽셀 크기, 지정 루트, 기본값 이외 여백·가시성 추적·지연은 NotSupportedError로 거부한다. 관찰자와 대상의 쌍 512개, 관찰자별 임계값 256개, 대기 교차 항목 1,024개를 넘기면 QuotaExceededError다. 작업 예약이 실패하면 해당 묶음의 마지막 전송값을 바꾸지 않는다.
+- 교차 영역은 여백을 적용한 뷰포트, 사각형 잘림 영역과 테두리 상자의 교집합이다. 임계값은 기본 0이고 오름차순으로 정렬한다. 최초, 임계 구간 변경, 교차 여부 변경 시 알린다. 경계만 맞닿으면 교차하되 양의 면적을 가진 상자의 교차 비율은 0이다. time은 해당 프레임 시각이다. 표시하지 않는 요소와 분리된 요소는 교차하지 않는다.
+- 잘못된 대상·콜백·상자 이름과 유한하지 않은 임계값은 TypeError, 0~1을 벗어난 값은 RangeError다. 장치 픽셀 크기, 지정 루트, 0 이외의 스크롤 여백·가시성 추적·지연은 NotSupportedError로 거부한다. 관찰자와 대상의 쌍 512개, 관찰자별 임계값 256개, 대기 교차 항목 1,024개를 넘기면 QuotaExceededError다. 작업 예약이 실패하면 해당 묶음의 마지막 전송값을 바꾸지 않는다.
 - 변환·다단·여러 조각, 둥근 잘림, 세로쓰기와 가시 픽셀은 범위 밖이다. 지원하는 사각형이 없거나 둥근 잘림이 감지된 교차 대상에는 알림을 생략할 수 있다. 실기기와 장시간 작업량은 확인하지 않았다.
 
 ## 중첩 창의 교차
@@ -39,7 +39,7 @@ function stop() {
 2026-12-29 · 0.1.0-draft · [계획](../../plan/j12-nested-intersection.md) · [예제](../../packages/cli/examples/clip/App.jsx) · [Chrome과 두 모바일 대조](evidence/j12-nested-intersection-2026-12-29/README.md)
 
 - [배치 조회](../../crates/spinon-runtime/src/session/ua_cascade/dom_layout.rs)가 제출 장면에서 대상의 사각형 잘림과 각 조상 창의 경계를 읽는다. 창마다 자신을 옮기는 물리 픽셀 수를 배율로 나눠 CSS 좌표에서 뺀다. 각 축에서 시작점 중 최댓값과 끝점 중 최솟값을 구한다. 시작이 끝보다 크면 분리, 같으면 접촉이다.
-- 내부 응답의 clip은 뷰포트와 겹친 왼쪽·위·오른쪽·아래 좌표 네 개다. 제한이 없는 대상은 생략한다. 둥근 잘림은 clipped로 구분하고 관찰하지 않는다. 교차 영역만 제한하며 rootBounds, boundingClientRect, 크기 관찰값은 자르지 않는다. 다른 요소가 앞을 덮는지 판정하지 않는다.
+- 내부 응답의 clip은 조상 창끼리 겹친 왼쪽·위·오른쪽·아래 좌표 네 개다. 제한이 없는 축은 null 두 개로 표시하고 두 축 모두 제한이 없는 대상은 생략한다. 둥근 잘림은 clipped로 구분하고 관찰하지 않는다. 교차 영역만 제한하며 rootBounds, boundingClientRect, 크기 관찰값은 자르지 않는다. 다른 요소가 앞을 덮는지 판정하지 않는다.
 - 위치만 달라지거나 연속 스크롤 끝에서 같은 임계 구간에 머물면 이전 콜백의 값이 최종 위치와 다를 수 있다. 아래 예제에서 절반 이상 보이는 동안에는 위치를 매 프레임 알려 주지 않는다.
 
 ```js
@@ -49,3 +49,22 @@ const observer = new IntersectionObserver(([entry]) => {
 }, {threshold: [0, 0.5]})
 observer.observe(box)
 ```
+
+## 뷰포트 여백
+
+2026-12-29 · 0.1.0-draft · [계획](../../plan/j12-viewport-margin.md) · [웹과 모바일에서 비교한 기록](evidence/j12-viewport-margin-2026-12-29/README.md)
+
+```js
+const row = document.getElementById('sample')
+const near = new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) prepare(entry.target)
+}, {rootMargin: '0px 0px 64px', threshold: 0})
+near.observe(row)
+// 화면을 닫을 때
+near.disconnect()
+```
+
+- 기본 루트에서 rootMargin은 위·오른쪽·아래·왼쪽 순서다. CSS의 네 변 축약 규칙으로 한 값부터 네 값까지 받는다. 예제는 아래 경계를 64 CSS px 늘려 요소가 화면에 들어오기 전에 준비할 수 있다. 비어 있거나 생략한 값은 네 변 모두 0px이다. 생성 후 rootMargin을 읽으면 네 값이 공백으로 구분된다.
+- 부호와 지수가 있는 px 또는 %를 받는다. 단위 없는 0, 지원하지 않는 단위, 잘못된 개수와 계산식은 SyntaxError다. Symbol 변환은 TypeError다. 모바일은 수치의 절댓값이 1,000,000을 넘으면 NotSupportedError로 제한한다. CSS 이스케이프 단위, 아주 작거나 큰 수의 직렬화와 모든 반올림 경계는 미검증이다.
+- Chrome 159의 기본 루트에 맞춰 px는 아래쪽 정수로 내림한다. 백분율은 좌우에 너비, 상하에 높이를 쓰며 해당 축의 물리 픽셀 기준으로 계산한 뒤 소수부를 버리고 CSS px로 바꾼다. 매번 최신 제출 장면의 뷰포트와 배율을 사용한다. 음수로 영역을 줄이면 각 길이의 하한은 0이다.
+- rootBounds에 여백이 반영된다. 그 영역과 조상 창의 교집합으로 intersectionRect를 구한다. 여백을 늘려도 중첩 스크롤 창에서 가린 부분은 나오지 않는다. 같은 요소를 여러 관찰자가 서로 다른 여백으로 읽을 수 있다. 이 계산은 boundingClientRect와 크기 관찰자의 값에 영향을 주지 않는다.

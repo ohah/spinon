@@ -1,0 +1,9 @@
+{"before":true,"bundler":"vite","platform":"web","notifications":[100,50,25,0,0,50,50,0,0,100,75],"errors":0,"pixels":4554}
+{"before":true,"bundler":"vite","platform":"ios","notifications":[100,100,100,100,100,100,100,100,100,100,100],"errors":10,"pixels":4554}
+{"before":true,"bundler":"vite","platform":"android","notifications":[100,100,100,100,100,100,100,100,100,100,100],"errors":10,"pixels":4554}
+{"before":false,"bundler":"vite","platform":"web","notifications":[100,50,25,0,0,50,50,0,0,100,84.375,75],"errors":0,"pixels":4968}
+{"before":false,"bundler":"vite","platform":"ios","notifications":[100,50,25,0,0,50,50,0,0,100,85.41667461395264,75],"errors":0,"pixels":4968}
+{"before":false,"bundler":"vite","platform":"android","notifications":[100,50,25,0,0,50,50,0,0,100,75,75],"errors":0,"pixels":4968}
+{"before":false,"bundler":"rspack","platform":"web","notifications":[100,50,25,0,0,50,50,0,0,100,84.375,75],"errors":0,"pixels":4968}
+{"before":false,"bundler":"rspack","platform":"ios","notifications":[100,50,25,0,0,50,50,0,0,100,85.41667461395264,75],"errors":0,"pixels":4968}
+{"before":false,"bundler":"rspack","platform":"android","notifications":[100,50,25,0,0,50,50,0,0,100,75,75],"errors":0,"pixels":4968}

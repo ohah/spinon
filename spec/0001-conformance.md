@@ -37,6 +37,8 @@ D06 [저장소 회귀 검사](../plan/d06-host-regression.md)는 자동 실행�
 
 X16 [일괄 편집과 상자 크기 조건 비교](../plan/x16-dom-containers.md)는 Chrome 입력 14종을 두 번들러의 앱 84개에서 비교한다.
 
+J12 [교차 관찰 시 뷰포트 여백](../plan/j12-viewport-margin.md)은 같은 대상의 뷰포트 여백과 조상 잘림을 분리해 Chrome과 비교한다.
+
 C21·C06.6b [테두리와 제약이 있는 기준 상자](../plan/c21-content-box.md)는 배율과 상한·하한을 적용한 뒤의 내용 크기 및 비율 기준을 비교한다.
 
 C21·C06.6b [상자의 크기를 기준으로 한 조건과 길이](../plan/c21-container-size.md)는 크기가 확정된 조상과 이름, 축별 단위 및 변경 후 재계산을 Chrome과 대조한다.

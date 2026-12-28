@@ -77,14 +77,51 @@ R"SPINONJS(
       }
     }
 
+    // CSS 공백과 주석을 건너뛰며 부호와 지수가 있는 px, % 토큰을 읽는다.
+    function parseMargin(input) {
+      const text = input === undefined ? "" : toDOMString(input);
+      const gap = /(?:[\t\n\f\r ]|\/\*[\s\S]*?(?:\*\/|$))*/y;
+      const number = /([+-]?(?:\d*\.\d+|\d+)(?:[eE][+-]?\d+)?)(px(?![-\w\\\u0080-\uffff])|%)/iy;
+      const values = [];
+      while (gap.exec(text) && gap.lastIndex < text.length) {
+        number.lastIndex = gap.lastIndex;
+        const match = number.exec(text);
+        if (!match || values.length === 4)
+          fail("SyntaxError", "관찰 여백은 px 또는 % 한 값부터 네 값까지입니다");
+        const percent = match[2] === "%";
+        const value = percent ? Math.fround(+match[1]) : Math.floor(+match[1]);
+        if (!Number.isFinite(value) || Math.abs(value) > 1000000)
+          fail("NotSupportedError", "관찰 여백이 지원 범위를 벗어났습니다");
+        values.push({value, percent});
+        gap.lastIndex = number.lastIndex;
+      }
+      const [top = {value:0, percent:false}, right = top, bottom = top, left = right] = values;
+      return [top, right, bottom, left];
+    }
+    function marginText(values) {
+      return values.map(({value, percent}) =>
+        percent ? Number(value.toPrecision(6)) + "%" : value + "px").join(" ");
+    }
+    function rootRect(margins, viewport, scale = 1) {
+      if (!viewport) return new DOMRectReadOnly();
+      const [width, height] = viewport;
+      // Chrome의 기본 루트는 축마다 물리 픽셀로 비율을 계산하고 소수부를 버린다.
+      const [top, right, bottom, left] = margins.map(({value, percent}, index) => {
+        if (!percent) return value;
+        const basis = Math.round((index % 2 ? width : height) * scale);
+        return Math.trunc(basis * value / 100) / scale;
+      });
+      return new DOMRectReadOnly(-left, -top, Math.max(0,width + left + right),
+        Math.max(0,height + top + bottom));
+    }
+
     class IntersectionObserver {
       constructor(callback, options = {}) {
         if (options?.root != null || options?.trackVisibility || options?.delay)
           fail("NotSupportedError", "기본 뷰포트 관찰만 지원합니다");
-        for (const input of [options?.rootMargin, options?.scrollMargin]) {
-          if (input !== undefined && !/^(?:0px\s+){0,3}0px$/.test(toDOMString(input).trim()))
-            fail("NotSupportedError", "기본 여백만 지원합니다");
-        }
+        const margins = parseMargin(options?.rootMargin);
+        if (parseMargin(options?.scrollMargin).some(m => m.value !== 0))
+          fail("NotSupportedError", "스크롤 여백은 0만 지원합니다");
         const input = options?.threshold;
         const values = [];
         if (typeof input === "object" && input && typeof input[Symbol.iterator] === "function") {
@@ -97,9 +134,10 @@ R"SPINONJS(
         if (values.some(v => v < 0 || v > 1)) throw new RangeError("교차 임계값은 0 이상 1 이하여야 합니다");
         if (!values.length) values.push(0);
         create(this, callback, false, Object.freeze(values.sort((a,b) => a-b)));
+        state(this, false).margins = margins;
       }
       get root() { state(this, false); return null; }
-      get rootMargin() { state(this, false); return "0px 0px 0px 0px"; }
+      get rootMargin() { return marginText(state(this, false).margins); }
       get thresholds() { return state(this, false).thresholds; }
       observe(target) { watch(state(this, false), target); }
       unobserve(target) { remove(state(this, false), arguments); }
@@ -113,8 +151,11 @@ R"SPINONJS(
         this.time = time;
         this.boundingClientRect = rect;
         this.rootBounds = viewport;
-        // 잘림은 교차 영역에만 반영한다. 루트와 대상은 원래 좌표를 유지한다.
-        const [left,top,right,bottom] = clip ?? [0, 0, viewport.width, viewport.height];
+        // 조상 창을 넓히지 않는다. null은 해당 축을 제한하는 창이 없다는 뜻이다.
+        const left = Math.max(viewport.left, clip?.[0] ?? viewport.left);
+        const top = Math.max(viewport.top, clip?.[1] ?? viewport.top);
+        const right = Math.min(viewport.right, clip?.[2] ?? viewport.right);
+        const bottom = Math.min(viewport.bottom, clip?.[3] ?? viewport.bottom);
         const x = Math.max(left, rect.left), y = Math.max(top, rect.top);
         const w = Math.min(right, rect.right) - x;
         const h = Math.min(bottom, rect.bottom) - y;
@@ -162,7 +203,7 @@ R"SPINONJS(
         return new ResizeObserverEntry(constructionKey, target, content, border);
       }
       if (value.clipped) return;
-      const viewport = new DOMRectReadOnly(0, 0, ...(value.viewport || [0,0]));
+      const viewport = rootRect(data.margins, value.viewport, value.scale);
       const entry = new IntersectionObserverEntry(constructionKey, target, time, border, viewport, hidden, value.clip);
       const index = data.thresholds.findIndex(v => v > entry.intersectionRatio);
       if (record.index === index && record.crossing === entry.isIntersecting) return;

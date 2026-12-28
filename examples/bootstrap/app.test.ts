@@ -696,7 +696,8 @@ test("경계를 맞댄 상자, 임계값, 대기열 소비와 콜백 중 해제�
   expect(() => create({threshold:-1})).toThrow();
   expect(() => create({threshold:Number.NaN})).toThrow();
   expect(() => create({root:first})).toThrow();
-  expect(() => create({rootMargin:"1px"})).toThrow();
+  expect(() => create({rootMargin:"1em"})).toThrow();
+  expect(create({rootMargin:"1px"}).rootMargin).toBe("1px 1px 1px 1px");
   const watch = new context.IntersectionObserver((entries, self) => {
     seen.push(...entries.map(entry => entry.intersectionRatio));
     self.disconnect();
@@ -763,4 +764,57 @@ test("임계값과 등록 한도를 넘을 때 기존 관찰과 해제한 자리
   frame(1);
   expect(calls).toBe(512);
   for(const observer of watches) observer.disconnect();
+});
+
+test("교차 여백의 CSS 입력을 네 변으로 펼치고 경계 밖 값과 잘못된 문법을 구분한다", () => {
+  const {context} = observerSession();
+  const create = (rootMargin: string) => new context.IntersectionObserver(() => {}, {rootMargin});
+  for (const [input, expected] of [
+    ["", "0px 0px 0px 0px"],
+    ["-0% 1.9PX", "0% 1px 0% 1px"],
+    ["1e2px/**/-1.5px +.5%", "100px -2px 0.5% -2px"],
+    ["1px 2% 3px 4%", "1px 2% 3px 4%"],
+    ["20.1234567%", "20.1235% 20.1235% 20.1235% 20.1235%"],
+  ]) expect(create(input).rootMargin).toBe(expected);
+  for (const input of ["0", "1px2px", "1px-2px", "2em", "3px,", "calc(1px + 2px)", "1px ".repeat(5)]) {
+    expect(() => create(input)).toThrow(expect.objectContaining({ name:"SyntaxError", code:12 }));
+  }
+  expect(() => create("1e30px")).toThrow(expect.objectContaining({name:"NotSupportedError"}));
+  expect(() => create(Symbol() as unknown as string)).toThrow();
+});
+
+test("뷰포트 밖의 조상 창은 여백과 별개이며 축마다 백분율의 기준을 다시 잡는다", () => {
+  const {context, frame, values, first} = observerSession();
+  const watch = (rootMargin: string) => {
+    const observer = new context.IntersectionObserver(() => {}, {rootMargin, threshold:[0,0.5,1]});
+    observer.observe(first);
+    return observer;
+  };
+  const plain = watch("0px"), expand = watch("10% 0px 0px 20%"), shrink = watch("-100%");
+  Object.assign(values[0], {viewport:[320,160],scale:2.625,rect:[-40,0,80,64],clip:[-24,null,96,null]});
+  frame(1);
+  expect(plain.takeRecords()[0].intersectionRatio).toBe(0.5);
+  const [entry] = expand.takeRecords();
+  expect(entry.intersectionRatio).toBe(0.8);
+  expect(entry.intersectionRect.x).toBe(-24);
+  expect(entry.rootBounds!.x).toBe(-64);
+  expect(entry.rootBounds!.y).toBe(-16);
+  const [empty] = shrink.takeRecords();
+  expect(empty.rootBounds!.width).toBe(0);
+  expect(empty.rootBounds!.height).toBe(0);
+  expect(empty.isIntersecting).toBe(false);
+  Object.assign(values[0], {stamp:"2",viewport:[32,16]});
+  frame(2);
+  // 세로로 16px만 남으면서 0.5 아래로 내려가 한 번 알린다.
+  const changed = expand.takeRecords();
+  expect(changed).toHaveLength(1);
+  expect(changed[0].intersectionRatio).toBeCloseTo((32 + 16/2.625)*16/(80*64), 7);
+  frame(2.5);
+  expect(expand.takeRecords()).toEqual([]);
+  expand.unobserve(first);
+  expand.observe(first);
+  frame(3);
+  const [small] = expand.takeRecords();
+  expect(small.rootBounds!.x).toBeCloseTo(-16/2.625, 7);
+  expect(small.rootBounds!.y).toBeCloseTo(-4/2.625, 7);
 });

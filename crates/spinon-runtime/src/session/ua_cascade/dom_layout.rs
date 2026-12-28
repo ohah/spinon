@@ -64,22 +64,23 @@ impl DomLayoutReader {
     }
 }
 
-// 제한된 축만 뷰포트와 겹친다. 양 끝이 같으면 접촉이고 뒤집혀 있으면 분리다.
+// 조상 창끼리만 겹친다. 관찰자별 여백을 적용하기 전에는 뷰포트 밖 좌표도 필요하다. 양 끝이 같으면 접촉이고 뒤집혀 있으면 분리다.
 // 영역을 빈 사각형으로 정규화하면 교차 관찰자가 두 경우를 구분할 수 없다.
-pub(super) fn viewport_clip(
-    [width, height]: [f32; 2],
+pub(super) fn ancestor_clip(
     scale: f32,
     clips: impl Iterator<Item = (CssClip, [i32; 2])>,
-) -> Option<[f64; 4]> {
-    let mut bounds = [0., 0., f64::from(width), f64::from(height)];
+) -> Option<[Option<f64>; 4]> {
+    let mut bounds: [Option<f64>; 4] = [None; 4];
     let mut limited = false;
     for (clip, offset) in clips {
         for (axis, range) in [clip.x(), clip.y()].into_iter().enumerate() {
             if let Some(range) = range {
                 limited = true;
                 let scroll = f64::from(offset[axis]) / f64::from(scale);
-                bounds[axis] = bounds[axis].max(f64::from(range.min()) - scroll);
-                bounds[axis + 2] = bounds[axis + 2].min(f64::from(range.max()) - scroll);
+                let start = f64::from(range.min()) - scroll;
+                let end = f64::from(range.max()) - scroll;
+                bounds[axis] = Some(bounds[axis].map_or(start, |v| v.max(start)));
+                bounds[axis + 2] = Some(bounds[axis + 2].map_or(end, |v| v.min(end)));
             }
         }
     }
@@ -118,6 +119,9 @@ fn values(
     // 문자열은 지정된 키워드만, 색과 길이는 계산된 수치만 경계 밖으로 전달한다.
     let key = scene.key();
     let viewport = scene.viewport_css_px();
+    let scale = scene
+        .page_scale_transform()
+        .map_or(1., |t| t.physical_scale());
     // 64비트 번호를 JS 숫자로 바꾸면 다른 장면이 같은 값으로 보일 수 있다.
     let stamp = format!(
         "{}.{}.{}.{}.{}.{}.{}",
@@ -132,6 +136,7 @@ fn values(
     let mut data = json!({
         "stamp": stamp,
         "viewport": [viewport.width(), viewport.height()],
+        "scale": scale,
         "display": display.filter(|v| matches!(*v, "none"|"contents"|"block"|"flex"|"grid"|"inline"|"list-item"|"flow-root")),
         "box-sizing": sizing.filter(|v| matches!(*v,"border-box"|"content-box")),
         "position": position,
@@ -172,18 +177,11 @@ fn values(
         place.shown_rect(raw)
     };
     if place.map().is_none() {
-        let scale = scene
-            .page_scale_transform()
-            .map_or(1., |t| t.physical_scale());
         let [dx, dy] = place.scroll_px();
         let own = item.map(|b| (place.shown_box(b).clip_css_px(), [dx, dy]));
         if item.is_some_and(|b| b.rounded_clip().is_some()) {
             data["clipped"] = json!(true);
-        } else if let Some(bounds) = viewport_clip(
-            [viewport.width(), viewport.height()],
-            scale,
-            own.into_iter().chain(place.ports()),
-        ) {
+        } else if let Some(bounds) = ancestor_clip(scale, own.into_iter().chain(place.ports())) {
             data["clip"] = json!(bounds);
         }
         data["rect"] = json!([
