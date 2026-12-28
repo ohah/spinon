@@ -1,6 +1,6 @@
 # 0009 · 적합성 시나리오 카탈로그
 
-**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 제안 미실행, 추가 조합 1개 실행
+**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 중 1개와 추가 조합 1개 실행
 
 이 문서는 첫 적합성 작업의 입력·oracle·관찰값·판정 경계를 제안한다. `제안`은 구현·지원·통과를 뜻하지 않는다. 각 시나리오의 실행 결과는 웹·Android·iOS별로 따로 기록하며, 현재 공개 지원 완료 API는 [API 목록](api/index.md)과 같이 0개다.
 
@@ -39,15 +39,15 @@
 
 ## 첫 시나리오 제안
 
-아래 일곱 시나리오는 모두 초안이고 웹·Android·iOS에서 **미실행**이다. 연결한 기존 브라우저·시뮬레이터 기록은 입력과 oracle의 출처일 뿐 이 통합 시나리오의 통과 근거가 아니다.
+아래 일곱 시나리오는 모두 초안이다. 실행한 입력과 기기 범위는 시나리오별 플랫폼 상태에 적는다. 연결한 기존 브라우저·시뮬레이터 기록은 입력과 oracle의 출처일 뿐 이 통합 시나리오의 통과 근거가 아니다.
 
 ### SC-UI-001 · 혼합 자식 순서와 동기 조회
 
 - **계약:** [0002](0002-ui-tree-events.md)와 [0007](0007-dom-compatibility.md), `0.1.0-draft`; 표준 oracle는 [WHATWG DOM](https://dom.spec.whatwg.org/)의 노드 순서·`textContent`다.
 - **입력:** 빈 앱 문서에서 `<div id="root">left<span>middle</span>right<em>end</em></div>`와 동등한 노드를 만든다. append 뒤 같은 JS 흐름에서 `childNodes`, `parentNode`, `textContent`를 읽는다.
 - **기대:** 자식 종류·순서는 `#text, span, #text, em`이고 text 값은 `leftmiddlerightend`여야 한다. 삽입 직후 부모·형제 조회는 새 revision을 반영한다. self/descendant 삽입 negative control은 트리와 revision을 원자적으로 보존하고 정의된 오류를 낸다.
-- **관찰·판정:** Node 종류·순서·관계·문자열·revision·오류 이름과 이전 트리 hash를 기록한다. fixture 동작을 고정하기 전에 HTML 파서 사용 여부와 오류 mapping을 명세해야 하므로 현재 실행은 보류한다.
-- **플랫폼 상태:** 웹 미실행 · Android 미실행 · iOS 미실행. 모바일 `textContent` setter, wrapper identity, 오류 종류, 노드 수명은 미정이다.
+- **관찰·판정:** Node 종류·순서·관계·문자열·revision·오류 이름과 이전 트리 hash를 기록한다. HTML 파서 없이 DOM 함수로 생성한다. 두 삽입 모두 HierarchyRequestError를 기대한다. Chrome은 MutationObserver로 연결된 문서의 변경 건수를 세고 모바일은 문서와 렌더 트리 번호를 읽는다.
+- **플랫폼 상태:** HeadlessChrome 159 통과 · Android 17 ARM64 AVD 통과 · iOS 26.2 Simulator 통과. [고정 입력](../plan/s08-ui.md)과 [빈 문서 및 앱 실행 결과](internal/evidence/s08-ui-2026-12-28/README.md)를 연결한다. 앱의 분리된 트리 검사는 별도의 회귀 검사다. em의 화면 표시, 실기기와 장기 수명은 다루지 않는다.
 
 ### SC-CSS-001 · Block layout과 불투명 paint 경계
 
@@ -118,7 +118,7 @@
 
 ## SC-HTML-001 · 아홉 요소의 저장과 초기화
 
-2026-12-28 추가. 버전 `0.1.0-draft`. [0002](0002-ui-tree-events.md)·[0003](0003-web-surface.md)·[0004](0004-runtime-build.md)와 X16·R01·S08에 속한다. [사전 판정](../plan/x16-html-flow.md)과 [빌드·입력·원본 근거](internal/evidence/x16-html-2026-12-28/README.md)에 초기 상태와 일치 조건을 고정했다. 웹·Android AVD·iOS Simulator에서 Vite와 Rspack의 지정 입력 흐름을 통과했다. Android에서 버튼으로 노출된 링크는 [후속 검사](internal/evidence/u08-android-link-2026-12-28/README.md)에서 텍스트 범위와 활성화를 별도로 확인했다. 모바일의 [단순 목록과 행](internal/evidence/u08-lists-2026-12-28/README.md)은 Android의 행 정보와 iOS의 그룹·좌표 조회를 대조했다. 최초 일곱 제안의 미실행 상태는 유지한다.
+2026-12-28 추가. 버전 `0.1.0-draft`. [0002](0002-ui-tree-events.md)·[0003](0003-web-surface.md)·[0004](0004-runtime-build.md)와 X16·R01·S08에 속한다. [사전 판정](../plan/x16-html-flow.md)과 [빌드·입력·원본 근거](internal/evidence/x16-html-2026-12-28/README.md)에 초기 상태와 일치 조건을 고정했다. 웹·Android AVD·iOS Simulator에서 Vite와 Rspack의 지정 입력 흐름을 통과했다. Android에서 버튼으로 노출된 링크는 [후속 검사](internal/evidence/u08-android-link-2026-12-28/README.md)에서 텍스트 범위와 활성화를 별도로 확인했다. 모바일의 [단순 목록과 행](internal/evidence/u08-lists-2026-12-28/README.md)은 Android의 행 정보와 iOS의 그룹·좌표 조회를 대조했다. 최초 일곱 제안의 결과는 각 항목에서 따로 판정한다.
 
 [재현 명령](internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)은 같은 예제로 세 플랫폼의 두 번들러를 모두 실행한다. [요소별 검증 범위](api/html-observations.md)와 함께 각 단계의 화면·트리와 비활성 값, 예제·검사기의 해시를 기록했다.
 

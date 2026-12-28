@@ -1,0 +1,52 @@
+{
+  "scenario": "SC-UI-001",
+  "version": "0.1.0-draft",
+  "source": "26e61c0278a8375294b7e8de759e41d69976530bab8dd35f3f3601bd0b5b4c99",
+  "oracle": "4d5f61e42106a997e9f4906a82f87bcc075517e8a70097e967f0bbf9703788ce",
+  "trees": [
+    [
+      "root",
+      "39c04e7d57f3f4dd1afcdf8eec8a00119956d27a92c899082e6f6307d02b33c7"
+    ],
+    [
+      "left",
+      "e3e6c553b77021cdafd58f1a276996a9e8b2302cce9cf807700009212161bbd3"
+    ],
+    [
+      "span",
+      "054a444fb71387a72dc57643dec23660a51546de1b03f08795e9a646b51b03f4"
+    ],
+    [
+      "middle",
+      "35542b4030c221bd41375b2d7479b355244281c739dff416b159470fd6bfd114"
+    ],
+    [
+      "right",
+      "f1f8d13e0a8992b3a740b0caccc7273dc727953b49df78c5269fbf29617371e7"
+    ],
+    [
+      "em",
+      "5fa526488be508db852af8a68092a5ebf8728d4b3c95cd6a4acce30860da3613"
+    ],
+    [
+      "end",
+      "a988e65b7eb44412f3343b67e86f8391304d840c9e610b10e1fa6e82e726b26a"
+    ],
+    [
+      "self",
+      "a988e65b7eb44412f3343b67e86f8391304d840c9e610b10e1fa6e82e726b26a"
+    ],
+    [
+      "descendant",
+      "a988e65b7eb44412f3343b67e86f8391304d840c9e610b10e1fa6e82e726b26a"
+    ],
+    [
+      "remove",
+      "f1f8d13e0a8992b3a740b0caccc7273dc727953b49df78c5269fbf29617371e7"
+    ],
+    [
+      "restore",
+      "a988e65b7eb44412f3343b67e86f8391304d840c9e610b10e1fa6e82e726b26a"
+    ]
+  ]
+}
