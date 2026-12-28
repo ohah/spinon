@@ -1,0 +1,59 @@
+{
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.p3195411184832028"
+  },
+  "bundler": "vite",
+  "source": {
+    "App.jsx": "ec4479871e9da60f6692e16fc5e4cf0902821349e90befcaf98ed653e952dea7",
+    "App.css": "61a2e2dffeb4280befeaead6258843beecc9b697360ca77603862ae1a568a51e",
+    "spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 381964,
+      "sha256": "741c15f68fe0a4f1366f146f2a799b3bbcd92ef748f93d2ddf9ff4eabbbc784c"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 652101,
+      "sha256": "3dfeb6a1fec3800c67ec31ca017b86c556ea4b9707fd611eae794042f7fd5607"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 640,
+      "sha256": "398f95244e99d78a6e55cad97019980d794bf2e6fcac2f15029f600555df66bd"
+    }
+  ],
+  "reference": {
+    "boxes": [
+      [
+        128,
+        48,
+        116.1875,
+        36.1875,
+        4,
+        4
+      ],
+      [
+        96,
+        48,
+        84.1875,
+        36.1875,
+        4,
+        4
+      ]
+    ],
+    "scale": 2.625,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+  }
+}

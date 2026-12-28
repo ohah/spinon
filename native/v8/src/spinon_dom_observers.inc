@@ -1,0 +1,229 @@
+R"SPINONJS(
+  // 프레임을 제공하는 세션에만 설치한다. 등록과 재시도 외에는 제출 신호를 기다린다.
+  function installObservers(signal, schedule) {
+    const active = new Set();
+    const pending = new Set();
+    let queued = 0;
+    const states = new WeakMap();
+    const report = queueMicrotask;
+    const apply = Reflect.apply;
+    let count = 0, sequence = 0, retries = 0;
+    function state(owner, resize) {
+      const data = states.get(owner);
+      if (data?.resize !== resize) throw new TypeError("관찰자 객체가 필요합니다");
+      return data;
+    }
+    function create(owner, callback, resize, thresholds) {
+      if (typeof callback !== "function") throw new TypeError("관찰 콜백은 함수여야 합니다");
+      states.set(owner, {owner, callback, resize, thresholds, order:++sequence,
+        targets:new Map(), queued:[]});
+    }
+    function watch(data, target, box) {
+      requireNodeType(target, 1, "Element");
+      const record = data.targets.get(target);
+      if (record && record.box === box) return;
+      if (!record && count >= 512) fail("QuotaExceededError", "관찰 대상은 합해서 512개까지입니다");
+      if (!record) count++;
+      data.targets.set(target, {box});
+      active.add(data);
+      retries = 0;
+      signal(true, true);
+    }
+    function remove(data, args) {
+      if (args) {
+        const target = args[0];
+        requireNodeType(target, 1, "Element");
+        if (data.targets.delete(target)) count--;
+      } else {
+        count -= data.targets.size;
+        data.targets.clear();
+      }
+      if (!data.targets.size) active.delete(data);
+      signal(active.size > 0, false);
+    }
+
+    class ResizeObserver {
+      constructor(callback) { create(this, callback, true); }
+      observe(target, options = {}) {
+        const data = state(this, true);
+        const value = options?.box;
+        const box = value === undefined ? "content-box" : toDOMString(value);
+        if (box === "device-pixel-content-box") fail("NotSupportedError", "기기 픽셀 크기는 지원하지 않습니다");
+        if (box !== "content-box" && box !== "border-box") throw new TypeError("알 수 없는 상자 종류입니다");
+        watch(data, target, box);
+      }
+      unobserve(target) { remove(state(this, true), arguments); }
+      disconnect() { remove(state(this, true)); }
+    }
+    class ResizeObserverSize {
+      constructor(key, inlineSize, blockSize) {
+        if (key !== constructionKey) throw new TypeError("직접 생성할 수 없습니다");
+        this.inlineSize = inlineSize;
+        this.blockSize = blockSize;
+        Object.freeze(this);
+      }
+    }
+    function size(rect) {
+      return Object.freeze([new ResizeObserverSize(constructionKey, rect.width, rect.height)]);
+    }
+    class ResizeObserverEntry {
+      constructor(key, target, content, border) {
+        if (key !== constructionKey) throw new TypeError("직접 생성할 수 없습니다");
+        this.target = target;
+        this.contentRect = content;
+        this.contentBoxSize = size(content);
+        this.borderBoxSize = size(border);
+        Object.freeze(this);
+      }
+    }
+
+    class IntersectionObserver {
+      constructor(callback, options = {}) {
+        if (options?.root != null || options?.trackVisibility || options?.delay)
+          fail("NotSupportedError", "기본 뷰포트 관찰만 지원합니다");
+        for (const input of [options?.rootMargin, options?.scrollMargin]) {
+          if (input !== undefined && !/^(?:0px\s+){0,3}0px$/.test(toDOMString(input).trim()))
+            fail("NotSupportedError", "기본 여백만 지원합니다");
+        }
+        const input = options?.threshold;
+        const values = [];
+        if (typeof input === "object" && input && typeof input[Symbol.iterator] === "function") {
+          for (const item of input) {
+            if (values.length === 256) fail("QuotaExceededError", "교차 임계값은 256개까지입니다");
+            values.push(+item);
+          }
+        } else values.push(input === undefined ? 0 : +input);
+        if (!values.every(Number.isFinite)) throw new TypeError("유한한 임계값이 필요합니다");
+        if (values.some(v => v < 0 || v > 1)) throw new RangeError("교차 임계값은 0 이상 1 이하여야 합니다");
+        if (!values.length) values.push(0);
+        create(this, callback, false, Object.freeze(values.sort((a,b) => a-b)));
+      }
+      get root() { state(this, false); return null; }
+      get rootMargin() { state(this, false); return "0px 0px 0px 0px"; }
+      get thresholds() { return state(this, false).thresholds; }
+      observe(target) { watch(state(this, false), target); }
+      unobserve(target) { remove(state(this, false), arguments); }
+      disconnect() { remove(state(this, false)); }
+      takeRecords() { return consume(state(this, false)); }
+    }
+    class IntersectionObserverEntry {
+      constructor(key, target, time, rect, viewport, hidden) {
+        if (key !== constructionKey) throw new TypeError("직접 생성할 수 없습니다");
+        this.target = target;
+        this.time = time;
+        this.boundingClientRect = rect;
+        this.rootBounds = viewport;
+        const x = Math.max(0, rect.left), y = Math.max(0, rect.top);
+        const w = Math.min(viewport.width, rect.right) - x;
+        const h = Math.min(viewport.height, rect.bottom) - y;
+        this.isIntersecting = !hidden && w >= 0 && h >= 0;
+        this.intersectionRect = this.isIntersecting ? new DOMRectReadOnly(x,y,w,h) : new DOMRectReadOnly();
+        const area = rect.width * rect.height;
+        this.intersectionRatio = !this.isIntersecting ? 0 : area ? w*h/area : 1;
+        Object.freeze(this);
+      }
+    }
+
+    // 하나라도 아직 제출 전이거나 읽는 도중 장면이 바뀌면 이전 관찰값을 그대로 둔다.
+    function snapshot(list) {
+      const boxes = new Map();
+      let stamp;
+      for (const data of list) for (const target of data.targets.keys()) {
+        if (boxes.has(target)) continue;
+        let value;
+        try { value = layoutFor(target); }
+        catch (error) {
+          if (error.name === "InvalidStateError") return null;
+          if (error.name !== "NotSupportedError") throw error;
+          boxes.set(target, null);
+          continue;
+        }
+        if (value.stamp) {
+          if (stamp && stamp !== value.stamp) return null;
+          stamp = value.stamp;
+        }
+        boxes.set(target, value);
+      }
+      return boxes;
+    }
+    function collect(data, target, record, value, time) {
+      if (!value?.rect) return;
+      const hidden = !value.stamp || value.display === "none" || value.display === "contents";
+      const border = new DOMRectReadOnly(...value.rect);
+      if (data.resize) {
+        if (!hidden && !value.content) return;
+        const content = hidden ? new DOMRectReadOnly() : new DOMRectReadOnly(...value.content);
+        const box = record.box === "border-box" ? border : content;
+        if (record.width === box.width && record.height === box.height) return;
+        record.width = box.width;
+        record.height = box.height;
+        return new ResizeObserverEntry(constructionKey, target, content, border);
+      }
+      if (value.clipped) return;
+      const viewport = new DOMRectReadOnly(0, 0, ...(value.viewport || [0,0]));
+      const entry = new IntersectionObserverEntry(constructionKey, target, time, border, viewport, hidden);
+      const index = data.thresholds.findIndex(v => v > entry.intersectionRatio);
+      if (record.index === index && record.crossing === entry.isIntersecting) return;
+      record.index = index;
+      record.crossing = entry.isIntersecting;
+      return entry;
+    }
+    function invoke(data, entries) {
+      try { apply(data.callback, data.owner, [entries, data.owner]); }
+      catch (error) { report(() => { throw error; }); }
+    }
+    function consume(data) {
+      queued -= data.queued.length;
+      return data.queued.splice(0);
+    }
+    function deliver() {
+      const observers = Array.from(pending).sort((a,b) => a.order - b.order);
+      pending.clear();
+      for (const data of observers) if (data.queued.length) invoke(data, consume(data));
+    }
+    function retry() {
+      if (++retries <= 2) signal(true, true);
+    }
+    for (const ctor of [ResizeObserver, ResizeObserverEntry, ResizeObserverSize,
+                        IntersectionObserver, IntersectionObserverEntry]) {
+      Object.defineProperty(globalThis, ctor.name, {configurable:true, writable:true, value:ctor});
+    }
+    return function frame(time) {
+      const list = Array.from(active).sort((a,b) => a.order - b.order);
+      const boxes = snapshot(list);
+      if (!boxes) return retry();
+      const batches = [], changes = [];
+      let size = 0;
+      for (const data of list) {
+        const entries = [];
+        for (const [target, record] of data.targets) {
+          const next = {...record};
+          const entry = collect(data, target, next, boxes.get(target), time);
+          if (entry) {
+            entries.push(entry);
+            changes.push([data, target, next]);
+          }
+        }
+        if (!data.resize) size += entries.length;
+        if (entries.length) batches.push([data, entries]);
+      }
+      // 내부 작업 예약이 실패해도 마지막으로 전송한 크기와 임계값은 보존한다.
+      try {
+        if (queued + size > 1024) fail("QuotaExceededError", "대기 중인 교차 알림이 너무 많습니다");
+        if (size && !pending.size) schedule(deliver, 0);
+      } catch (error) {
+        retry();
+        throw error;
+      }
+      retries = 0;
+      for (const [data, target, next] of changes) data.targets.set(target, next);
+      for (const [data, entries] of batches) if (!data.resize) {
+        pending.add(data);
+        queued += entries.length;
+        data.queued.push(...entries);
+      }
+      // 콜백에서 바꾼 문서는 다음 제출에서 읽는다. 교차 알림은 별도 작업이다.
+      for (const [data, entries] of batches) if (data.resize) invoke(data, entries);
+    };
+  }
+)SPINONJS"

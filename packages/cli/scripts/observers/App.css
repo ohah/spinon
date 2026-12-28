@@ -1,0 +1,8 @@
+body { margin: 0; }
+#sample { display: block; box-sizing: border-box; width: 128px; height: 48px;
+  padding: 4px; border: 2px solid #355480; background: #18927b; }
+#sample.half { width: 96px; margin-left: -48px; }
+#sample.out { width: 96px; margin-left: -120px; }
+#sample.in { width: 96px; }
+p { margin: 0; margin-left: 20px; font-size: 16px; line-height: 36px; }
+button { display: block; width: 220px; height: 56px; margin: 16px; font-size: 18px; }

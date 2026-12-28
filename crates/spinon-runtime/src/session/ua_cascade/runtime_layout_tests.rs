@@ -447,6 +447,10 @@ fn dom_layout_requires_the_same_document_and_environment() {
         read(revision).unwrap()["rect"],
         serde_json::json!([0., 0., 90., 56.])
     );
+    let result = read(revision).unwrap();
+    assert_eq!(result["stamp"].as_str().unwrap().split('.').count(), 6);
+    assert_eq!(result["viewport"].as_array().unwrap().len(), 2);
+    assert_eq!(result["content"], serde_json::json!([0., 0., 90., 56.]));
     assert!(read(revision + 1).is_none());
     assert!(
         reader

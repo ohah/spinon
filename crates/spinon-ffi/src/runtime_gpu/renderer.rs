@@ -568,6 +568,10 @@ impl RuntimeGpuHost {
         }
         if let Some(current) = scene.as_mut() {
             current.presented = current.sequence == sequence;
+            if current.presented {
+                drop(scene);
+                self.session.notify_layout_submitted();
+            }
         }
         Ok(report)
     }

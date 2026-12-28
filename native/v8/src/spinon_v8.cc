@@ -104,6 +104,9 @@ struct SpinonV8Runtime {
   int32_t last_timer_id = 0;
   bool tasks_enabled = false;
   bool frames_enabled = false;
+  bool observing_layout = false;
+  bool observation_requested = false;
+  v8::Global<v8::Function> layout_observers;
   uint32_t last_frame_handle = 0;
   uint64_t frame_time_us = 0;
   std::map<uint32_t, v8::Global<v8::Function>> frame_callbacks;
@@ -1002,13 +1005,16 @@ extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
     v8::Context::Scope context_scope(context);
     auto source = v8::String::NewFromUtf8(runtime->isolate, kDomFacadeSource);
     v8::Local<v8::Script> script;
-    v8::Local<v8::Value> install;
+    v8::Local<v8::Value> install, observers;
     if (source.IsEmpty() ||
         !v8::Script::Compile(context, source.ToLocalChecked()).ToLocal(&script) ||
-        !script->Run(context).ToLocal(&install) || !install->IsFunction()) {
+        !script->Run(context).ToLocal(&install) || !install->IsFunction() ||
+        !install.As<v8::Function>()->Get(context, v8::String::NewFromUtf8Literal(
+            runtime->isolate, "observers")).ToLocal(&observers) || !observers->IsFunction()) {
       facade_initialized = false;
     } else {
       runtime->install_dom_events.Reset(runtime->isolate, install.As<v8::Function>());
+      runtime->layout_observers.Reset(runtime->isolate, observers.As<v8::Function>());
       facade_initialized = true;
     }
   }
@@ -1241,6 +1247,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     runtime->diagnostics.events.clear();
     runtime->diagnostics.outstanding.clear();
     runtime->diagnostics.notify.Reset();
+    runtime->layout_observers.Reset();
     runtime->frame_callbacks.clear();
     runtime->settings_reply.Reset();
     runtime->network_reply.Reset();

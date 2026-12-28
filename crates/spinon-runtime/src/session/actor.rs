@@ -217,7 +217,8 @@ pub(super) fn actor_loop(
         // 평가, 이벤트, 타이머, 프레임과 그 마이크로태스크를 모두 마친 시점에만 조회한다.
         if accepts_frames {
             let requested = unsafe { crate::v8::spinon_v8_runtime_has_frames(runtime) } != 0;
-            scheduler.update_frame_requests(requested);
+            let observing = unsafe { crate::v8::spinon_v8_runtime_observes_layout(runtime) } != 0;
+            scheduler.update_frame_requests(requested, observing);
         }
         let Some(task) = scheduler.receive(next_deadline(runtime)) else {
             break;

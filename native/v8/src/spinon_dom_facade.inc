@@ -542,6 +542,7 @@ R"SPINONJS(
 #include "spinon_dom_selectors.inc"
 #include "spinon_dom_layout.inc"
 #include "spinon_dom_events.inc"
+#include "spinon_dom_observers.inc"
 R"SPINONJS(
   const document = new Document(constructionKey);
   Object.defineProperty(globalThis, "DOMException", {
@@ -571,6 +572,7 @@ R"SPINONJS(
     writable: true,
   });
   nodeIds.set(document, 0);
+  installNodeEvents.observers = installObservers;
   return installNodeEvents;
 })();
 )SPINONJS"

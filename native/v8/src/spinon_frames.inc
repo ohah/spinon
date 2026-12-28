@@ -2,6 +2,14 @@
 namespace {
 constexpr size_t kFrameCallbackLimit = 1024;
 
+// 관찰 중이라는 사실만으로 다음 프레임을 요청하지 않는다.
+void ObserveLayout(const v8::FunctionCallbackInfo<v8::Value> &args) {
+  auto *runtime = static_cast<SpinonV8Runtime *>(args.GetIsolate()->GetData(0));
+  runtime->observing_layout = args[0]->IsTrue();
+  runtime->observation_requested = runtime->observing_layout &&
+      (runtime->observation_requested || args[1]->IsTrue());
+}
+
 void RequestFrame(const v8::FunctionCallbackInfo<v8::Value> &args) {
   auto *isolate = args.GetIsolate();
   auto *runtime = static_cast<SpinonV8Runtime *>(isolate->GetData(0));
@@ -61,18 +69,34 @@ extern "C" int32_t spinon_v8_runtime_enable_frames(SpinonV8Runtime *runtime) {
     return context->Global()->DefineOwnProperty(context, key, function, v8::DontEnum)
         .FromMaybe(false);
   };
+  v8::Local<v8::Function> signal, schedule;
+  if (runtime->layout_observers.IsEmpty() ||
+      !v8::Function::New(context, ObserveLayout).ToLocal(&signal) ||
+      !v8::Function::New(context, RegisterTimer, v8::Null(isolate), 2,
+                         v8::ConstructorBehavior::kThrow).ToLocal(&schedule)) return -1;
+  auto install = runtime->layout_observers.Get(isolate);
+  v8::Local<v8::Value> args[] = {signal, schedule};
+  v8::Local<v8::Value> collect;
+  if (!install->Call(context, v8::Undefined(isolate), 2, args).ToLocal(&collect) ||
+      !collect->IsFunction()) return -1;
+  runtime->layout_observers.Reset(isolate, collect.As<v8::Function>());
   runtime->frames_enabled = define("requestAnimationFrame", RequestFrame) &&
                             define("cancelAnimationFrame", CancelFrame);
   return runtime->frames_enabled ? 0 : -1;
 }
 
 extern "C" int32_t spinon_v8_runtime_has_frames(SpinonV8Runtime *runtime) {
-  return runtime && runtime->frames_enabled && !runtime->frame_callbacks.empty();
+  return runtime && runtime->frames_enabled &&
+         (runtime->observation_requested || !runtime->frame_callbacks.empty());
+}
+
+extern "C" int32_t spinon_v8_runtime_observes_layout(SpinonV8Runtime *runtime) {
+  return runtime && runtime->frames_enabled && runtime->observing_layout;
 }
 
 extern "C" int32_t spinon_v8_runtime_run_frame(SpinonV8Runtime *runtime, uint64_t age_us) {
   if (!runtime || !runtime->frames_enabled || runtime->document_collection_poisoned) return -1;
-  if (runtime->frame_callbacks.empty()) return 1;
+  if (runtime->frame_callbacks.empty() && !runtime->observing_layout) return 1;
   auto *isolate = runtime->isolate;
   v8::Isolate::Scope entered(isolate);
   runtime->error.clear();
@@ -106,6 +130,24 @@ extern "C" int32_t spinon_v8_runtime_run_frame(SpinonV8Runtime *runtime, uint64_
       }
       if (!runtime->was_terminated) isolate->PerformMicrotaskCheckpoint();
       if (runtime->was_terminated) break;
+    }
+    // 프레임 콜백과 해당 마이크로태스크가 끝난 뒤에만 제출 장면을 읽는다.
+    if (!runtime->was_terminated && runtime->observing_layout) {
+      runtime->observation_requested = false;
+      auto collect = runtime->layout_observers.Get(isolate);
+      {
+        v8::TryCatch error(isolate);
+        if (collect->Call(context, v8::Undefined(isolate), 1, arguments).IsEmpty()) {
+          if (error.HasTerminated()) {
+            runtime->was_terminated = true;
+            runtime->error = "레이아웃 관찰 중단";
+          } else if (ReportTaskError(runtime, error) && runtime->error.empty()) {
+            runtime->error = ExceptionText(isolate, error);
+            if (runtime->error.empty()) runtime->error = "레이아웃 관찰의 빈 예외";
+          }
+        }
+      }
+      if (!runtime->was_terminated) isolate->PerformMicrotaskCheckpoint();
     }
   }
   FinishTaskDiagnostics(runtime);

@@ -1,0 +1,35 @@
+{
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "bundler": "vite",
+  "source": {
+    "App.jsx": "54fa6da62396f7f1a42135ba1f3a8f995eb1e9b152cf57e8af26a2f5af0b2789",
+    "App.css": "61a2e2dffeb4280befeaead6258843beecc9b697360ca77603862ae1a568a51e",
+    "spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 499333,
+      "sha256": "67dfeefe440290be16880a706e02066068133e3db5c3baa9c9e558d2f1396e6c"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 854550,
+      "sha256": "6de6b410a433e5b5cc85726d54459979d26b2218a491560a1fd3be1b24e7df8c"
+    },
+    {
+      "name": "index.html",
+      "bytes": 672,
+      "sha256": "b053a08247574c5e2061eee291841cfebc42cbc99c57414f6ef8b6a64a25c637"
+    }
+  ]
+}

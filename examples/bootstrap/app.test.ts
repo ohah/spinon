@@ -591,3 +591,154 @@ test("제출 전, 분리, 미지원 배치와 유효한 0 크기를 구별한다
   expect(style.width).toBe("0px");
   expect(problem(() => context.getComputedStyle(box, "::after"))).toBe("NotSupportedError");
 });
+
+// 장면 교체 시점과 타이머 실행 순서를 제어하는 내부 JS 검사다.
+function observerSession(rejectFirst = false) {
+  const wrappers = new Map<number, object>();
+  const timers: Array<() => void> = [];
+  const errors: Array<() => void> = [];
+  const signals: boolean[][] = [];
+  const values = [1, 2].map(() => ({
+    stamp: "1", viewport: [100, 100], content: [4, 4, 20, 10], rect: [0, 0, 30, 20],
+  }));
+  const host = {
+    __internal: {
+      getNodeWrapper(id: number) { return wrappers.get(id); },
+      registerNodeWrapper(id: number, value: object) { wrappers.set(id, value); return true; },
+      unregisterNodeWrapper() { return true; },
+      readDocument(kind: number, id: number, index: number) {
+        if (kind === 4 && id < 2 && index === 0) return { exists: true, value: id+1 };
+        if (kind === 1 && (id === 1 || id === 2)) return { value: 1, text: "DIV" };
+        if (kind === 10) {
+          const value = values[id-1];
+          if (value.stamp === "대기") return { exists: false, value: 1 };
+          if (value.stamp === "분리") return { exists: false, value: 0 };
+          return { exists: true, text: JSON.stringify(value) };
+        }
+        throw Error("예상하지 않은 조회");
+      },
+    },
+  };
+  const context = { spinon: host, queueMicrotask: (fn: () => void) => errors.push(fn) } as unknown as Window & typeof globalThis;
+  const install = runInNewContext(readFacade(), context);
+  expect(context.ResizeObserver).toBeUndefined();
+  const frame = install.observers((...flags: boolean[]) => signals.push(flags), (fn: () => void) => {
+    if (rejectFirst) {
+      rejectFirst = false;
+      throw new RangeError("타이머 가득 참");
+    }
+    timers.push(fn);
+  });
+  const first = context.document.documentElement;
+  const second = first.firstChild as Element;
+  return { context, frame, signals, timers, errors, values, first, second };
+}
+
+test("한 장면을 모두 읽을 때까지 대기하며 늦은 제출을 계속 재요청하지 않는다", () => {
+  const {context, frame, signals, values, first, second, errors} = observerSession();
+  const sizes: number[][] = [];
+  const a = new context.ResizeObserver(() => { throw Error("첫 콜백"); });
+  const b = new context.ResizeObserver(rows => sizes.push(rows.map(row => row.contentRect.width)));
+  b.observe(first);
+  b.observe(second);
+  a.observe(first, {box:"border-box"});
+  expect(() => b.observe(first, {box:"device-pixel-content-box"})).toThrow();
+  expect(() => b.observe({} as Element)).toThrow();
+  signals.length = 0;
+  values[1].stamp = "2";
+  for(let i=0;i<6;i++) frame(i);
+  expect(signals).toEqual([[true,true],[true,true]]);
+  expect(sizes).toEqual([]);
+  values[0].stamp = "2";
+  frame(10);
+  expect(sizes).toEqual([[20,20]]);
+  expect(errors.shift()).toThrow("첫 콜백");
+  values[0].content[2] = 12;
+  values[1].stamp = "대기";
+  frame(11);
+  expect(sizes).toHaveLength(1);
+  values[1].stamp = "분리";
+  frame(12);
+  frame(13);
+  expect(sizes).toEqual([[20,20],[12,0]]);
+  expect(errors).toHaveLength(0);
+  a.disconnect();
+  b.disconnect();
+  expect(signals.at(-1)).toEqual([false,false]);
+});
+
+test("경계를 맞댄 상자, 임계값, 대기열 소비와 콜백 중 해제를 구분한다", () => {
+  const {context, frame, timers, values, first, signals} = observerSession();
+  const seen: number[] = [];
+  const create = (options: IntersectionObserverInit) => new context.IntersectionObserver(() => {}, options);
+  expect(() => create({threshold:-1})).toThrow();
+  expect(() => create({threshold:Number.NaN})).toThrow();
+  expect(() => create({root:first})).toThrow();
+  expect(() => create({rootMargin:"1px"})).toThrow();
+  const watch = new context.IntersectionObserver((entries, self) => {
+    seen.push(...entries.map(entry => entry.intersectionRatio));
+    self.disconnect();
+  }, {threshold:[1,0.5,0]});
+  expect(watch.thresholds).toEqual([0,0.5,1]);
+  watch.observe(first);
+  watch.observe(first);
+  values[0].rect[0] = -30;
+  frame(8);
+  const [entry] = watch.takeRecords();
+  expect(entry.isIntersecting).toBe(true);
+  expect(entry.intersectionRatio).toBe(0);
+  expect(entry.time).toBe(8);
+  expect(watch.takeRecords()).toEqual([]);
+  timers.shift()!();
+  values[0].rect[0] = -25;
+  frame(9);
+  expect(timers).toHaveLength(0);
+  values[0].rect[0] = -15;
+  frame(10);
+  frame(11);
+  expect(timers).toHaveLength(1);
+  expect(seen).toEqual([]);
+  timers.shift()!();
+  expect(seen).toEqual([0.5]);
+  values[0].rect[0] = 0;
+  frame(12);
+  expect(timers).toHaveLength(0);
+  expect(signals.at(-1)).toEqual([false,false]);
+});
+
+test("교차 전달 예약 실패 시 같은 장면을 다시 읽고 한 작업으로 모아 보낸다", () => {
+  const {context, frame, timers, first, signals} = observerSession(true);
+  const trace: string[] = [];
+  const a = new context.IntersectionObserver(() => trace.push("교차1"));
+  const b = new context.IntersectionObserver(() => trace.push("교차2"));
+  const resize = new context.ResizeObserver(() => trace.push("크기"));
+  b.observe(first);
+  resize.observe(first);
+  a.observe(first);
+  expect(() => frame(1)).toThrow("타이머 가득 참");
+  expect(signals.at(-1)).toEqual([true,true]);
+  expect(a.takeRecords()).toEqual([]);
+  expect(trace).toEqual([]);
+  frame(2);
+  frame(3);
+  expect(timers).toHaveLength(1);
+  expect(trace).toEqual(["크기"]);
+  timers.shift()!();
+  expect(trace).toEqual(["크기","교차1","교차2"]);
+});
+
+test("임계값과 등록 한도를 넘을 때 기존 관찰과 해제한 자리를 보존한다", () => {
+  const {context, first, second, frame} = observerSession();
+  let calls = 0;
+  const thresholds = Array(257).fill(0.5);
+  expect(() => new context.IntersectionObserver(() => {}, {threshold:thresholds})).toThrow();
+  const watches = Array.from({length:512}, () => new context.ResizeObserver(() => calls++));
+  for(const observer of watches) observer.observe(first);
+  expect(() => watches[0].observe(second)).toThrow();
+  watches[0].observe(first);
+  watches[1].unobserve(first);
+  watches[1].observe(second);
+  frame(1);
+  expect(calls).toBe(512);
+  for(const observer of watches) observer.disconnect();
+});

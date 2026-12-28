@@ -14,6 +14,11 @@ pub extern "C" fn spinon_v8_runtime_has_frames(_: *mut SpinonV8Runtime) -> i32 {
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn spinon_v8_runtime_observes_layout(_: *mut SpinonV8Runtime) -> i32 {
+    0
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn spinon_v8_runtime_run_frame(runtime: *mut SpinonV8Runtime, age_us: u64) -> i32 {
     let runtime = unsafe { &*runtime.cast::<FakeV8Runtime>() };
     runtime
@@ -133,7 +138,7 @@ fn frame_notifications_stop_at_idle_and_restart_only_for_live_requests() {
     assert_eq!(session.register_frame_wakeup(notify), OK);
     let register = || session.register_frame_wakeup(Arc::new(|_| {}));
     assert_eq!(register(), ERR_ARGUMENT);
-    let requests = |active| session.scheduler.update_frame_requests(active);
+    let requests = |active| session.scheduler.update_frame_requests(active, false);
     requests(true);
     requests(false);
     assert_eq!(session.set_frame_epoch(1), OK);
@@ -159,5 +164,57 @@ fn frame_notifications_stop_at_idle_and_restart_only_for_live_requests() {
     session.shutdown().unwrap();
     assert_eq!(register(), ERR_CLOSED);
     requests(true);
+    assert!(rx.try_recv().is_err());
+}
+
+#[test]
+fn layout_observers_wait_for_submission_and_coalesce_while_inactive() {
+    let session = with_frames();
+    let running = blocked(&session);
+    let (tx, rx) = std::sync::mpsc::channel();
+    let weak = Arc::downgrade(&session);
+    assert_eq!(
+        session.register_frame_wakeup(Arc::new(move |epoch| {
+            assert!(weak.upgrade().unwrap().scheduler.state.try_lock().is_ok());
+            tx.send(epoch).unwrap();
+        })),
+        OK
+    );
+    let watch = |active| session.scheduler.update_frame_requests(false, active);
+    assert_eq!(session.set_frame_epoch(1), OK);
+    session.notify_layout_submitted();
+    watch(true);
+    assert!(rx.try_recv().is_err());
+    session.notify_layout_submitted();
+    session.notify_layout_submitted();
+    watch(true);
+    assert_eq!(rx.try_recv(), Ok(1));
+    assert!(rx.try_recv().is_err());
+    assert_eq!(session.try_submit_frame(1, 1, 0), OK);
+    session
+        .scheduler
+        .state
+        .lock()
+        .unwrap()
+        .frames
+        .as_mut()
+        .unwrap()
+        .selected();
+    watch(true);
+    assert!(rx.try_recv().is_err());
+    assert_eq!(session.set_frame_epoch(0), OK);
+    session.notify_layout_submitted();
+    assert!(rx.try_recv().is_err());
+    assert_eq!(session.set_frame_epoch(2), OK);
+    assert_eq!(rx.try_recv(), Ok(2));
+    watch(false);
+    session.notify_layout_submitted();
+    assert_eq!(session.set_frame_epoch(0), OK);
+    assert_eq!(session.set_frame_epoch(3), OK);
+    assert!(rx.try_recv().is_err());
+    assert_eq!(session.cancel(), OK);
+    running.join().unwrap();
+    session.shutdown().unwrap();
+    session.notify_layout_submitted();
     assert!(rx.try_recv().is_err());
 }

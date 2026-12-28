@@ -80,7 +80,21 @@ fn values(
         ComputedCssPosition::Sticky => "sticky",
     };
     // 문자열은 지정된 키워드만, 색과 길이는 계산된 수치만 경계 밖으로 전달한다.
+    let key = scene.key();
+    let viewport = scene.viewport_css_px();
+    // 64비트 번호를 JS 숫자로 바꾸면 다른 장면이 같은 값으로 보일 수 있다.
+    let stamp = format!(
+        "{}.{}.{}.{}.{}.{}",
+        key.generation().get(),
+        key.document_revision().get(),
+        key.render_tree_revision().get(),
+        key.style_revision().get(),
+        key.environment_revision().get(),
+        key.scroll_state_revision().get(),
+    );
     let mut data = json!({
+        "stamp": stamp,
+        "viewport": [viewport.width(), viewport.height()],
         "display": display.filter(|v| matches!(*v, "none"|"contents"|"block"|"flex"|"grid"|"inline"|"list-item"|"flow-root")),
         "box-sizing": sizing.filter(|v| matches!(*v,"border-box"|"content-box")),
         "position": position,
@@ -126,16 +140,22 @@ fn values(
             rect.height()
         ]);
     }
+    let content = layout.used_box_edges.get(&id).map(|used| {
+        let p = used.padding;
+        let b = used.border;
+        let width = (rect.width() - p.left - p.right - b.left - b.right).max(0.);
+        let height = (rect.height() - p.top - p.bottom - b.top - b.bottom).max(0.);
+        data["content"] = json!([p.left, p.top, width, height]);
+        [width, height]
+    });
+    if item.is_some_and(|b| {
+        b.clip_css_px() != spinon_render::CssClip::unconstrained() || b.rounded_clip().is_some()
+    }) {
+        data["clipped"] = json!(true);
+    }
     let size = match sizing {
         Some("border-box") => Some([rect.width(), rect.height()]),
-        Some("content-box") => layout.used_box_edges.get(&id).map(|used| {
-            let p = used.padding;
-            let b = used.border;
-            [
-                (rect.width() - p.left - p.right - b.left - b.right).max(0.),
-                (rect.height() - p.top - p.bottom - b.top - b.bottom).max(0.),
-            ]
-        }),
+        Some("content-box") => content,
         _ => None,
     };
     if let Some([w, h]) = size {

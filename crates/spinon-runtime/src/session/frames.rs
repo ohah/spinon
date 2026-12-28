@@ -26,6 +26,8 @@ pub(super) struct FrameSource {
     active: bool,
     last_id: u64,
     requested: bool,
+    observing: bool,
+    submitted: bool,
     notified: bool,
     wake: Option<FrameWake>,
     pub(super) pending: Option<FramePulse>,
@@ -34,7 +36,11 @@ pub(super) struct FrameSource {
 impl FrameSource {
     // 알림은 잠금을 놓은 뒤 호출한다. 전달 중 세대가 바뀌면 호스트가 무시한다.
     fn notification(&mut self) -> Option<(FrameWake, u64)> {
-        if !self.active || !self.requested || self.notified || self.pending.is_some() {
+        if !self.active
+            || !(self.requested || self.submitted)
+            || self.notified
+            || self.pending.is_some()
+        {
             return None;
         }
         let wake = self.wake.clone()?;
@@ -46,6 +52,7 @@ impl FrameSource {
         self.pending = None;
         self.notified = false;
         self.requested = false;
+        self.submitted = false;
     }
 
     fn set_epoch(&mut self, epoch: u64) -> i32 {
@@ -79,13 +86,15 @@ impl FrameSource {
 }
 
 impl TaskScheduler {
-    pub(super) fn update_frame_requests(&self, requested: bool) {
+    pub(super) fn update_frame_requests(&self, requested: bool, observing: bool) {
         let notify = {
             let mut state = lock(&self.state);
             let Some(source) = &mut state.frames else {
                 return;
             };
             source.requested = requested;
+            source.observing = observing;
+            source.submitted &= observing;
             source.notification()
         };
         if let Some((wake, epoch)) = notify {
@@ -95,6 +104,24 @@ impl TaskScheduler {
 }
 
 impl RuntimeSession {
+    /// 장면과 렌더러 잠금을 해제한 뒤 호출한다. 관찰 대상이 있을 때만 한 번 요청한다.
+    pub fn notify_layout_submitted(&self) {
+        let notify = {
+            let mut state = lock(&self.scheduler.state);
+            if state.stopped {
+                return;
+            }
+            let Some(source) = state.frames.as_mut().filter(|s| s.observing) else {
+                return;
+            };
+            source.submitted = true;
+            source.notification()
+        };
+        if let Some((wake, epoch)) = notify {
+            wake(epoch);
+        }
+    }
+
     /// 활성화 전에 OS 프레임을 한 번씩 요청할 알림을 설치한다.
     pub fn register_frame_wakeup(&self, wake: Arc<dyn Fn(u64) + Send + Sync>) -> i32 {
         let control = lock(&self.control);

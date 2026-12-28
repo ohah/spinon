@@ -405,6 +405,11 @@ mod tests {
     }
 
     #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_observes_layout(_runtime: *mut TestV8Runtime) -> i32 {
+        0
+    }
+
+    #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_run_frame(_runtime: *mut TestV8Runtime, _age_us: u64) -> i32 {
         -1
     }

@@ -1,0 +1,63 @@
+[
+  {
+    "enabled": true,
+    "frame": {
+      "height": 192,
+      "width": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "label": "관찰 확인0 FR116.00000x36.00000I100 1/1다음",
+    "parent": "main",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 48,
+      "width": 128,
+      "x": 0,
+      "y": 0
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 36,
+      "width": 1260,
+      "x": 20,
+      "y": 48
+    },
+    "label": "관찰 확인",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 36,
+      "width": 1260,
+      "x": 20,
+      "y": 84
+    },
+    "label": "0 FR116.00000x36.00000I100 1/1",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 56,
+      "width": 220,
+      "x": 16,
+      "y": 136
+    },
+    "label": "다음",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  }
+]
