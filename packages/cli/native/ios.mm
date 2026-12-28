@@ -543,7 +543,7 @@
   dispatch_async(_render, ^{
     if (!self->_app) {
       NSString *dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
-#ifdef SPINON_SETTINGS_HOST
+#if defined(SPINON_SETTINGS_HOST) || defined(SPINON_OTA_PREVIEW)
       NSURL *storage = [NSFileManager.defaultManager URLForDirectory:NSApplicationSupportDirectory
           inDomain:NSUserDomainMask appropriateForURL:nil create:YES error:nil];
       if (!storage) return;
@@ -566,6 +566,9 @@
     }
     auto *a = self->_app.get();
     a->pauseTimers(paused);
+#ifdef SPINON_OTA_PREVIEW
+    if (!a->startOta(w, h, scale, dark)) self->_observing = NO;
+#endif
     __block BOOL ok = a->host != nullptr && self->_observing;
     if (ok && !self->_attached) {
       dispatch_sync(dispatch_get_main_queue(), ^{

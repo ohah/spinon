@@ -224,6 +224,29 @@ fn corrupt_candidate_and_backup_follow_bounded_fallback_order() {
 }
 
 #[test]
+fn late_gpu_signal_does_not_start_or_lose_the_fallback() {
+    let app = App::new();
+    drop(app.stage());
+    let mut cfg = app.config();
+    cfg.timeout = Duration::from_nanos(1);
+    let mut r = Recovery::open(cfg).unwrap();
+    let boot = r.begin(20).unwrap();
+    std::thread::sleep(Duration::from_millis(2));
+    assert!(!r.presented(boot.attempt, true, 20).unwrap());
+    assert_eq!(r.presented(boot.attempt, true, 20), Err(Error::Stale));
+    drop(r);
+    let mut r = app.open();
+    assert_eq!(r.report().unwrap().reason, Failure::Timeout);
+    let b = r.begin(23).unwrap();
+    assert_eq!(b.snapshot.id(), "B");
+    assert!(!r.presented(b.attempt, false, 23).unwrap());
+    assert!(r.presented(b.attempt, true, 23).unwrap());
+    assert_eq!(r.high_water(), 4);
+    drop(r);
+    assert_eq!(app.open().begin(24).unwrap().snapshot.id(), "B");
+}
+
+#[test]
 fn timeout_interruption_and_replay_cannot_advance_twice() {
     let app = App::new();
     drop(app.stage());

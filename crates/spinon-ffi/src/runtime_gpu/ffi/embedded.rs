@@ -8,8 +8,8 @@ use std::ffi::c_char;
 use std::io;
 use std::slice;
 
-const MAX_PAYLOAD: usize = 8 * 1024 * 1024;
-const MAX_TARGET: usize = 32 * 1024;
+pub(super) const MAX_PAYLOAD: usize = 8 * 1024 * 1024;
+pub(super) const MAX_TARGET: usize = 32 * 1024;
 
 fn hex_digest(text: impl AsRef<[u8]>) -> String {
     use std::fmt::Write;
@@ -27,7 +27,17 @@ enum Content {
     Binary([String; 1]),
 }
 
-fn decode(target: &[u8], payload: &[u8], platform: &str) -> Result<Snapshot, &'static str> {
+pub(super) struct Bundle {
+    pub host: Host,
+    pub manifest: Vec<u8>,
+    pub objects: HashMap<String, Vec<u8>>,
+}
+
+pub(super) fn container(
+    target: &[u8],
+    payload: &[u8],
+    platform: &str,
+) -> Result<Bundle, &'static str> {
     let (application_id, runtime_id, digest): (String, String, String) =
         serde_json::from_slice(target).map_err(|_| "앱의 그래프 대상 오류")?;
     let architecture = match platform {
@@ -35,12 +45,12 @@ fn decode(target: &[u8], payload: &[u8], platform: &str) -> Result<Snapshot, &'s
         "ios" => "arm64",
         _ => return Err("모바일 ARM64 대상이 필요합니다"),
     };
-    let mut loader = Loader::new(Host {
+    let host = Host {
         application_id,
         runtime_id,
         platform: platform.to_owned(),
         architecture: architecture.to_owned(),
-    });
+    };
     // 파일 경로를 받지 않는다. 텍스트는 UTF-8로, 한 항목 배열은 원본 바이너리로 되돌린다.
     let (manifest, objects): (String, Vec<(String, Content)>) =
         serde_json::from_slice(payload).map_err(|_| "내장 그래프 형식 오류")?;
@@ -59,8 +69,22 @@ fn decode(target: &[u8], payload: &[u8], platform: &str) -> Result<Snapshot, &'s
             return Err("내장 객체 중복");
         }
     }
+    Ok(Bundle {
+        host,
+        manifest: manifest.into_bytes(),
+        objects: store,
+    })
+}
+
+fn decode(target: &[u8], payload: &[u8], platform: &str) -> Result<Snapshot, &'static str> {
+    let Bundle {
+        host,
+        manifest,
+        objects: mut store,
+    } = container(target, payload, platform)?;
+    let mut loader = Loader::new(host);
     loader
-        .load_bytes(manifest.as_bytes(), |hex, _| {
+        .load_bytes(&manifest, |hex, _| {
             store
                 .remove(hex)
                 .ok_or_else(|| io::ErrorKind::NotFound.into())
@@ -78,7 +102,7 @@ fn decode(target: &[u8], payload: &[u8], platform: &str) -> Result<Snapshot, &'s
 
 // 내장 문서의 전역 스타일은 main 진입점에서 직접 한 번만 참조한다.
 // 그래프의 다른 종류나 지연 청크에서 같은 이름을 사용해도 적용하지 않는다.
-fn app_style(snapshot: &Snapshot) -> Result<Option<&str>, &'static str> {
+pub(super) fn app_style(snapshot: &Snapshot) -> Result<Option<&str>, &'static str> {
     const ID: &str = "app.css";
     let mut fonts = snapshot
         .resources()

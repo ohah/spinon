@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { mobile } from './record-host.mjs';
+import { compile } from '../src/bundle.mjs';
+import { adb, root, simctl } from '../src/common.mjs';
+import { writeGraph } from '../src/graph.mjs';
+import { digest } from '../src/graph-files.mjs';
+import { signLocalUpdate } from '../src/ota-release.mjs';
+
+const [dir,android,ios,socket,bundler='vite']=process.argv.slice(2);
+assert.match(android,/^emulator-\d+$/);
+assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
+assert.ok(dir && socket && process.env.SPINON_SIM_DEVICE_SET && ['vite','rspack'].includes(bundler));
+const output=resolve(dir);
+mkdirSync(output,{mode:0o700});
+const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
+const run=(...args)=>JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],
+  {stdio:['ignore','pipe','inherit'],encoding:'utf8'})).data;
+const applicationId='dev.spinon.notes',runtimeId='runtime:0.1.0';
+const config={feature:'main',keyId:'dev',channel:'stable',dataVersion:'db-1'};
+const sheet=readFileSync(join(root,'packages/cli/examples/record/App.css'),'utf8');
+
+async function prepare(dir,platform) {
+  const project=join(dir,'project');
+  run('create',project,'--renderer','document');
+  const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+  const architecture=platform==='android'?'arm64-v8a':'arm64';
+  const policy=join(dir,'policy.json');
+  writeFileSync(policy,JSON.stringify({...config,applicationId,runtimeId,platform,architecture,
+    publicKey:[...Buffer.from(publicKey.export({format:'jwk'}).x,'base64url')]}));
+  const ids={},packets={},graphs={};
+  for (const [index,key] of [...'ABCDEF'].entries()) {
+    const out=join(dir,key);
+    const padding=key==='A'?28:key==='F'?36:44;
+    writeFileSync(join(project,'App.css'),sheet.replace('padding: 28px','padding: '+padding+'px'));
+    writeFileSync(join(project,'record.js'),"globalThis.loads=(globalThis.loads||0)+1;export const name='"+key+"+';");
+    const failure=key==='C'?"if (!globalThis.loads) throw Error('failed candidate')":
+      key==='D'?'if (!globalThis.loads) { for(;;){} }':'';
+    writeFileSync(join(project,'App.jsx'),`import {useState} from 'react'
+${failure}
+export default function App(){
+  const [label,setLabel]=useState('')
+  async function load(){
+    const first=await import('./record.js')
+    const second=await import('./record.js')
+    setLabel(first===second && globalThis.loads===1?first.name:'중복')
+  }
+  return <div className="page">
+    <p className="title">출석 기록</p>
+    {label?<p id="spinon-ota-ready">{label}</p>:<p>${key}</p>}
+    <button onClick={load}>열기</button>
+  </div>
+}`);
+    const build=key==='A' ? run('graph','--embed','--ota-preview',policy,'--app-id',applicationId,
+      '--runtime-id',runtimeId,'--project',project,'--out',out,'--platform',platform,'--bundler',bundler) :
+      await writeGraph(await compile(project,platform,'production',bundler,true,'document'),out,
+        applicationId,runtimeId,undefined,performance.now());
+    ids[key]=build.snapshotId;
+    graphs[key]={snapshotId:build.snapshotId,chunks:build.chunks,manifest:digest(readFileSync(join(out,'manifest.json')))};
+    if (!failure) assert.ok(build.chunks>=2);
+    if (key==='A') continue;
+    const base=join(dir,key==='B'?'A':'B');
+    await signLocalUpdate({directory:out,base,privateKey,...config,sequence:index*2-1,
+      rollbackExpiresAt:Math.floor(Date.now()/1000)+3600});
+    const file=join(dir,key+'.spu');
+    const report=run('pack-local','--config',policy,'--base',base,'--graph',out,'--out',file);
+    packets[key]=readFileSync(file);
+    assert.equal(report.wireBytes,packets[key].length);
+    graphs[key].wireBytes=report.wireBytes;
+  }
+  packets.forged=Buffer.from(packets.C);
+  packets.forged[8+packets.forged.readUInt32BE(4)]^=1;
+  return {ids,packets,graphs};
+}
+
+for (const [platform,id] of [['android',android],['ios',ios]]) {
+  const path=join(output,platform);
+  mkdirSync(path);
+  const {ids,packets,graphs}=await prepare(path,platform);
+  const out=join(path,'A');
+  const host=mobile(platform,out,JSON.parse(readFileSync(join(out,'preview.json'))),id,socket);
+  try {
+    const device=await host.start();
+    const app=device.app;
+    assert.match(app,/^dev\.spinon\.preview\.p[0-9a-f]{16}$/);
+    const apple=platform==='ios';
+    const sim=(...args)=>execFileSync('xcrun',[...simctl,...args],{encoding:'utf8'}).trim();
+    const directory=apple?join(sim('get_app_container',id,app,'data'),'Library/Application Support'):'files';
+    const stateFile='spinon-ota/state.json';
+    const state=()=>apple?readFileSync(join(directory,stateFile),'utf8'):
+      host.android('run-as',app,'cat','files/'+stateFile);
+    const observations=[];
+    const save=()=>writeFileSync(join(path,'result.json'),JSON.stringify({bundler,platform,device,graphs,observations},null,2)+'\n');
+    const scale=apple?1:device.scale;
+    function put(name,data) {
+      if (apple) {
+        writeFileSync(join(directory,'update.tmp'),data,{flag:'wx'});
+        renameSync(join(directory,'update.tmp'),join(directory,name));
+      } else {
+        execFileSync(adb,['-s',id,'shell','-T',"run-as "+app+" sh -c 'cat > files/update.tmp && mv files/update.tmp files/"+name+"'"],{input:data});
+      }
+    }
+    async function stage(step,key,highWater,reasons,trial=false,confirm=true) {
+      const ready=async(tapped)=>{
+        const expected=tapped?key+'+':key;
+        const name=step+(tapped?'-tap':'');
+        let rows,button;
+        for (let i=0;i<36;i++) {
+          await sleep(250);
+          rows=host.observe();
+          button=rows.find(row=>row.label==='열기' && row.role.endsWith('Button'));
+          if (button?.enabled && rows.some(row=>row.label===expected)) break;
+        }
+        const image=join(path,name+'.png');
+        host.capture(image);
+        const raw=state();
+        const record=step==='corrupt'?null:JSON.parse(raw).state;
+        observations.push({name,expected,rows,png:digest(readFileSync(image)),state:record && {
+          highWater:record.highWater,trial:record.trial,starting:record.starting,attempt:record.attempt,reports:record.reports}});
+        save();
+        assert.ok(button?.enabled && rows.some(row=>row.label===expected),platform+' '+name+' '+expected);
+        const x=button.frame.x;
+        assert.ok(Math.abs(x/scale-(key==='A'?28:key==='F'?36:44))<=1);
+        if (record) {
+          assert.equal(record.highWater,highWater);
+          assert.equal(record.trial,trial&&!tapped);
+          assert.equal(record.starting,key!=='A'&&!tapped);
+          assert.deepEqual(record.reports.map(r=>[r.snapshotId,r.reason,r.fallback,r.highWater]),
+            reasons.map((reason,i)=>[ids['CDE'[i]],reason,ids.B,4+i*2]));
+          assert.ok(record.reports.every((r,i)=>r.attempt<record.attempt && (!i || record.reports[i-1].attempt<r.attempt)));
+        } else assert.equal(raw,'invalid');
+        console.log(platform,name,expected,x,record?.highWater,record?.starting);
+        return button.frame;
+      };
+      const {x,y,width,height}=await ready(false);
+      if (!confirm) return;
+      host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
+      await ready(true);
+    }
+    function restart(packet) {
+      if (apple) sim('terminate',id,app);
+      else host.android('am','force-stop',app);
+      if (packet==='corrupt') put(stateFile,Buffer.from('invalid'));
+      else if (packet) put('spinon-update.spu',packets[packet]);
+      if (apple) sim('launch',id,app);
+      else host.android('am','start','-W','-n',app+'/dev.spinon.counter.SpinonActivity');
+    }
+    await stage('builtin','A',0,[]);
+    restart('B');
+    await stage('signed','B',1,[],true);
+    restart();
+    await stage('restart','B',1,[]);
+    restart('forged');
+    await stage('forged','B',1,[]);
+    restart('B');
+    await stage('replay','B',1,[]);
+    const errors=['javascript','timeout','interrupted'];
+    restart('C');
+    await stage('throw','B',4,errors.slice(0,1));
+    restart('D');
+    await stage('timeout','B',6,errors.slice(0,2));
+    restart('E');
+    await stage('pending','E',7,errors.slice(0,2),true,false);
+    restart();
+    await stage('recover','B',8,errors);
+    restart('F');
+    await stage('next','F',9,errors,true);
+    restart('corrupt');
+    await stage('corrupt','A',0,[]);
+    assert.equal(observations.length,21);
+  } finally { host.close(); }
+}

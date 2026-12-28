@@ -128,6 +128,8 @@ struct RuntimeGpuHost {
     #[cfg(feature = "c15-3-wgpu-glyph-paint-fixture-test")]
     c15_3_hostdocument_text_paint_fixture: bool,
     operation: Mutex<()>,
+    #[cfg(feature = "ota-preview")]
+    ota: Mutex<Option<ffi::ota_preview::Pending>>,
     presentation: PresentationScenes,
     renderer: Mutex<Option<RuntimeRenderer>>,
     root_html_canvas_color: Mutex<Option<[u8; 4]>>,
@@ -361,6 +363,8 @@ impl RuntimeGpuHost {
             #[cfg(feature = "c15-3-wgpu-glyph-paint-fixture-test")]
             c15_3_hostdocument_text_paint_fixture: false,
             operation: Mutex::new(()),
+            #[cfg(feature = "ota-preview")]
+            ota: Mutex::new(None),
             presentation: PresentationScenes::new(),
             renderer: Mutex::new(None),
             root_html_canvas_color: Mutex::new(None),

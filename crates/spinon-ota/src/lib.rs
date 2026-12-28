@@ -116,6 +116,7 @@ pub struct Recovery {
     config: Config,
     store: Store,
     state: State,
+    embedded: Option<storage::Embedded>,
     builtin_hash: String,
     builtin_id: String,
     running: Option<Running>,
@@ -126,19 +127,44 @@ pub struct Recovery {
 impl Recovery {
     /// 각 배포 대상 전용의 앱 영속 디렉터리를 세션 수명 동안 독점한다.
     pub fn open(config: Config) -> Result<Self> {
-        Self::open_inner(config, false)
+        Self::open_inner(config, false, None)
     }
 
     /// 순번 기록을 신뢰할 수 없으면 저장소를 초기화하지 않고 내장 버전만 실행한다.
     pub fn open_or_builtin(config: Config) -> Result<Self> {
-        Self::open_inner(config, true)
+        Self::open_inner(config, true, None)
+    }
+
+    /// 바이너리에 고정된 매니페스트 원본과 소문자 16진수 해시별 바이트를 사용한다.
+    pub fn open_embedded(
+        config: Config,
+        body: Vec<u8>,
+        objects: std::collections::HashMap<String, Vec<u8>>,
+    ) -> Result<Self> {
+        Self::open_inner(config, true, Some(storage::Embedded { body, objects }))
+    }
+
+    fn builtin(&self) -> Result<Snapshot> {
+        match &self.embedded {
+            Some(embedded) => embedded.verify(&self.config.host),
+            None => Ok(storage::load(
+                &self.config.builtin,
+                &self.config.host,
+                Some(&self.builtin_hash),
+            )?
+            .1),
+        }
     }
 
     pub fn builtin_only(&self) -> bool {
         self.builtin_only
     }
 
-    fn open_inner(config: Config, fallback: bool) -> Result<Self> {
+    fn open_inner(
+        config: Config,
+        fallback: bool,
+        embedded: Option<storage::Embedded>,
+    ) -> Result<Self> {
         if config.timeout.is_zero()
             || config.timeout > Duration::from_secs(300)
             || [
@@ -157,11 +183,16 @@ impl Recovery {
         {
             return Err(Error::Format);
         }
-        let (body, graph) = storage::load(&config.builtin, &config.host, None)?;
+        let (builtin_hash, graph) = match &embedded {
+            Some(bundle) => (digest(&bundle.body), bundle.verify(&config.host)?),
+            None => {
+                let (body, graph) = storage::load(&config.builtin, &config.host, None)?;
+                (digest(&body), graph)
+            }
+        };
         if graph.entry(&config.feature).is_none() {
             return Err(Error::Incompatible);
         }
-        let builtin_hash = digest(&body);
         let builtin_id = graph.id().to_owned();
         let host = &config.host;
         let scope = digest(
@@ -216,6 +247,7 @@ impl Recovery {
             config,
             store,
             state,
+            embedded,
             builtin_hash,
             builtin_id,
             running: None,
@@ -341,14 +373,7 @@ impl Recovery {
                         continue;
                     }
                 },
-                None => {
-                    storage::load(
-                        &self.config.builtin,
-                        &self.config.host,
-                        Some(&self.builtin_hash),
-                    )?
-                    .1
-                }
+                None => self.builtin()?,
             };
             let attempt = self.state.attempt;
             self.running = Some(Running {
@@ -386,6 +411,19 @@ impl Recovery {
                 .map(Box::new)
                 .map(Progress::Restart);
         }
+        self.signals(rendered, core_ready)
+    }
+
+    /// 이미 제출된 GPU 장면을 확인한다. 지연된 경우 복구 버전의 시작은 다음 실행까지 미룬다.
+    pub fn presented(&mut self, attempt: u64, core_ready: bool, now: u64) -> Result<bool> {
+        if self.check(attempt)?.started.elapsed() >= self.config.timeout {
+            self.stop(attempt, Failure::Timeout, now)?;
+            return Ok(false);
+        }
+        Ok(matches!(self.signals(true, core_ready)?, Progress::Ready))
+    }
+
+    fn signals(&mut self, rendered: bool, core_ready: bool) -> Result<Progress> {
         let run = self.running.as_mut().ok_or(Error::Stale)?;
         run.rendered |= rendered;
         run.core_ready |= core_ready;
@@ -401,6 +439,11 @@ impl Recovery {
     }
 
     pub fn fail(&mut self, attempt: u64, reason: Failure, now: u64) -> Result<Boot> {
+        self.stop(attempt, reason, now)?;
+        self.begin(now)
+    }
+
+    fn stop(&mut self, attempt: u64, reason: Failure, now: u64) -> Result<()> {
         self.check(attempt)?;
         if self.state.active.is_none() {
             self.running = None;
@@ -408,7 +451,7 @@ impl Recovery {
         }
         self.reject(reason, now)?;
         self.running = None;
-        self.begin(now)
+        Ok(())
     }
 
     fn reject(&mut self, reason: Failure, now: u64) -> Result<()> {

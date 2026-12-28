@@ -39,7 +39,7 @@ unsafe fn string(p: *const c_char) -> Result<String> {
         .ok_or(Error::Format)
 }
 
-fn now() -> Result<u64> {
+pub(crate) fn now() -> Result<u64> {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
@@ -101,36 +101,46 @@ pub unsafe extern "C" fn spinon_ota_open(input: *const SpinonOtaConfig) -> *mut 
     create().map_or(ptr::null_mut(), |ota| Box::into_raw(Box::new(ota)))
 }
 
-impl SpinonOta {
-    // 동기 평가에서 JS가 반환되지 않는 경우에도 별도 스레드가 세션의 V8 실행을 취소한다.
-    fn evaluate(&self, session: &RuntimeSession, boot: Boot) -> Result<Option<Failure>> {
-        std::thread::scope(|scope| {
-            let (done, rx) = std::sync::mpsc::channel();
-            let timeout = self.timeout;
-            let watchdog = std::thread::Builder::new().spawn_scoped(scope, move || {
+// 동기 평가가 끝나지 않으면 별도 스레드가 V8 실행을 취소한다.
+pub(crate) fn watched<T>(
+    session: &RuntimeSession,
+    timeout: Duration,
+    run: impl FnOnce() -> T,
+) -> Result<Option<T>> {
+    std::thread::scope(|scope| {
+        let (done, rx) = std::sync::mpsc::channel();
+
+        let watchdog = std::thread::Builder::new().spawn_scoped(scope, move || {
+            if !matches!(
+                rx.recv_timeout(timeout),
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+            ) {
+                return false;
+            }
+            while session.cancel() == 1 {
                 if !matches!(
-                    rx.recv_timeout(timeout),
+                    rx.recv_timeout(Duration::from_millis(1)),
                     Err(std::sync::mpsc::RecvTimeoutError::Timeout)
                 ) {
-                    return false;
+                    break;
                 }
-                while session.cancel() == 1 {
-                    if !matches!(
-                        rx.recv_timeout(Duration::from_millis(1)),
-                        Err(std::sync::mpsc::RecvTimeoutError::Timeout)
-                    ) {
-                        break;
-                    }
-                }
-                true
-            })?;
-            let response =
-                session.eval_graph(boot.snapshot, &self.feature, TaskPriority::UserVisible);
-            let _ = done.send(());
-            if watchdog.join().map_err(|_| Error::State)? {
-                return Ok(Some(Failure::Timeout));
             }
-            Ok((response.status != 0).then_some(Failure::Javascript))
+            true
+        })?;
+        let response = run();
+        let _ = done.send(());
+        Ok((!watchdog.join().map_err(|_| Error::State)?).then_some(response))
+    })
+}
+
+impl SpinonOta {
+    fn evaluate(&self, session: &RuntimeSession, boot: Boot) -> Result<Option<Failure>> {
+        let response = watched(session, self.timeout, || {
+            session.eval_graph(boot.snapshot, &self.feature, TaskPriority::UserVisible)
+        })?;
+        Ok(match response {
+            None => Some(Failure::Timeout),
+            Some(result) => (result.status != 0).then_some(Failure::Javascript),
         })
     }
 

@@ -1,6 +1,6 @@
 //! 기준 그래프에서 바뀐 객체만 원본 순서로 받는다. 서명과 복구 상태는 기존 설치 경로를 공유한다.
 use crate::release::{Release, Signed, digest};
-use crate::{Config, Error, Recovery, Result, storage};
+use crate::{Config, Error, Recovery, Result};
 use flate2::bufread::GzDecoder;
 use serde::Serialize;
 use spinon_graph::{Loader, MAX_MANIFEST, Snapshot};
@@ -199,12 +199,7 @@ impl Recovery {
             self.check_candidate(release, now()?)?;
             match &self.state.active {
                 Some(active) => self.store.snapshot(&self.config, active),
-                None => Ok(storage::load(
-                    &self.config.builtin,
-                    &self.config.host,
-                    Some(&self.builtin_hash),
-                )?
-                .1),
+                None => self.builtin(),
             }
         })?;
         self.activate(

@@ -1,5 +1,7 @@
 mod modules;
 mod ota;
+#[cfg(feature = "ota-preview")]
+pub(crate) use ota::{now, watched};
 use spinon_runtime::{
     MemoryPressureLevel, ROOT_HTML_SOURCE_MAX_BYTES, RuntimeSession, TaskPriority,
 };

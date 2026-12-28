@@ -47,6 +47,9 @@ if [[ "${SPINON_CLI_EXTERNAL:-0}" = 1 && "$mode" = document && "$platform" != bo
 fi
 if [[ "${SPINON_CLI_EMBED:-0}" = 1 && "$mode" = document && "$platform" != both ]]; then
   common+=(-DSPINON_EMBEDDED_GRAPH=1)
+  if [[ "${SPINON_CLI_OTA:-0}" = 1 ]]; then
+    common+=(-DSPINON_OTA_PREVIEW=1)
+  fi
 fi
 if [[ "${SPINON_CLI_SETTINGS:-0}" = 1 && "$mode" = document && "$platform" != both ]]; then
   common+=(-DSPINON_SETTINGS_HOST=1)

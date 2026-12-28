@@ -51,8 +51,17 @@ struct AppHost {
   uint64_t frameEpoch = 0, lastStamp = 0;
 
   bool watch(Wake schedule) {
-    if (!host || notify) return false;
+    if (notify) return false;
     notify = std::move(schedule);
+#ifdef SPINON_OTA_PREVIEW
+    // 첫 surface가 정해져야 후보를 평가하고 콜백을 등록할 수 있다.
+    return true;
+#else
+    return host && bindWatch();
+#endif
+  }
+
+  bool bindWatch() {
     // host_free가 JS 스레드의 종료를 기다린 뒤 멤버를 파괴한다.
     return !spinon_runtime_gpu_host_watch_document(host, [](void *data) {
       (*static_cast<Wake *>(data))(0);
@@ -79,6 +88,9 @@ struct AppHost {
   }
 
   void pauseTimers(bool paused) {
+#ifdef SPINON_OTA_PREVIEW
+    waitingPaused = paused;
+#endif
     if (host) spinon_runtime_gpu_host_pause_timers(host, paused);
   }
 
@@ -131,10 +143,32 @@ struct AppHost {
     source.insert(0, spinon_preview::kStart);
 #endif
     host = createSession(shell.data(), shell.size(), settings ? settings : dir);
+#elif defined(SPINON_OTA_PREVIEW)
+    otaDirectory = settings ? settings : dir;
 #else
     host = createSession(kShell, sizeof(kShell) - 1, settings ? settings : dir);
 #endif
   }
+
+#ifdef SPINON_OTA_PREVIEW
+  std::string otaDirectory;
+  bool waitingPaused = false, started = false;
+  bool startOta(int width, int height, float scale, bool dark) {
+    if (started) return host && mounted;
+    if (!notify) return false;
+    started = true;
+    host = spinon_runtime_gpu_host_new_ota_preview(
+        reinterpret_cast<const uint8_t *>(kShell), sizeof(kShell) - 1, otaDirectory.c_str(),
+        reinterpret_cast<const uint8_t *>(kGraphTarget), sizeof(kGraphTarget) - 1,
+        reinterpret_cast<const uint8_t *>(kRenderer), sizeof(kRenderer) - 1,
+        reinterpret_cast<const uint8_t *>(kOtaPolicy), sizeof(kOtaPolicy) - 1, width, height, scale, dark,
+        report, sizeof(report));
+    mounted = host != nullptr;
+    if (mounted) mounted = bindWatch();
+    if (mounted) pauseTimers(waitingPaused);
+    return mounted;
+  }
+#endif
 
   void status(bool ok) {
 #ifdef SPINON_CLI_PREVIEW
@@ -270,6 +304,9 @@ struct AppHost {
 #endif
     const bool ok = !spinon_runtime_gpu_host_sync_viewport(host, timeout, report, sizeof(report)) &&
                     !spinon_runtime_gpu_host_draw(host, report, sizeof(report));
+#ifdef SPINON_OTA_PREVIEW
+    if (ok && spinon_runtime_gpu_host_ota_presented(host)) return false;
+#endif
 #ifdef SPINON_CLI_PREVIEW
     const auto elapsed = std::chrono::steady_clock::now() - start;
     char *tree = ok ? spinon_runtime_gpu_host_inspect(host) : nullptr;

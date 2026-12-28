@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8, networkOrigin,validStorageId,validLinkScheme,externalLinks } from './common.mjs';
 
-export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external) {
+export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external, ota) {
   const network = networkOrigin(origin);
   demand(!network || shell !== undefined, 'PROJECT','전송 호스트에는 문서가 필요합니다.');
   const document = shell !== undefined;
@@ -23,6 +23,7 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
     SPINON_CLI_SCHEME:linkScheme ?? '',
     SPINON_CLI_SETTINGS:storageId ? '1' : '0',
     SPINON_CLI_NETWORK:network ? '1' : '0',
+    SPINON_CLI_OTA:ota ? '1' : '0',
     SPINON_CLI_EMBED:graphTarget ? '1' : '0',
     CARGO_TARGET_DIR:target, CARGO_PROFILE_RELEASE_PANIC:'abort', IPHONEOS_DEPLOYMENT_TARGET:'18.0',
     CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER:join(ndk,'aarch64-linux-android29-clang'),
@@ -40,16 +41,19 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
     demand(!graphTarget || (document && !graphTarget.includes(')' + token + '"') &&
       !graphTarget.includes('\0') && Buffer.byteLength(graphTarget)<=32768),
       'BUILD','내장 그래프 대상이 올바르지 않습니다.');
+    if (ota) demand(!dev && graphTarget && !network && !storageId && !linkScheme && !allowed &&
+      !ota.includes(')' + token + '"') && !ota.includes('\0') && Buffer.byteLength(ota)<=32768,
+      'BUILD','서명 앱 설정을 확인하세요.');
     env.SPINON_CLI_RENDERER = join(work,'renderer.inc');
     const literal = (name,value) => 'static constexpr char '+name+'[] = R"'+token+'('+value+')'+token+'";\n';
     if (document) demand(!shell.includes(')' + token + '"') && !shell.includes('\0'),'BUILD','앱 문서 문자열을 확인하세요.');
     const destinations = allowed
       ? 'static constexpr const char *kExternalLinks[] = {'+allowed.map(v=>JSON.stringify(v)).join(',')+'};\n'
       : '';
-    writeFileSync(env.SPINON_CLI_RENDERER, destinations + literal('kRenderer',code) + (linkScheme ? literal('kLinkScheme',linkScheme) : '') + (storageId ? literal('kStorageId',storageId) : '') + (graphTarget ? literal('kGraphTarget',graphTarget) : '') + (network ? literal('kNetworkOrigin',network) : '') + (document ? literal('kShell',shell) : '') +
+    writeFileSync(env.SPINON_CLI_RENDERER, destinations + (ota ? literal('kOtaPolicy',ota) : '') + literal('kRenderer',code) + (linkScheme ? literal('kLinkScheme',linkScheme) : '') + (storageId ? literal('kStorageId',storageId) : '') + (graphTarget ? literal('kGraphTarget',graphTarget) : '') + (network ? literal('kNetworkOrigin',network) : '') + (document ? literal('kShell',shell) : '') +
       (document && dev ? 'static constexpr bool kPick = '+(pick === true)+';\n' : ''));
     const commands = [
-      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-preview' : 'c04-runtime-gpu') + (network ? ',network-host' : '') + (storageId ? ',settings-host' : '') + (graphTarget ? ',embedded-graph' : '') : 's05-counter-app-fixture-test']],
+      ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-preview' : 'c04-runtime-gpu') + (network ? ',network-host' : '') + (storageId ? ',settings-host' : '') + (ota ? ',ota-preview' : graphTarget ? ',embedded-graph' : '') : 's05-counter-app-fixture-test']],
       ['bash',[join(host,'build.sh'),raw,target,...(document ? ['document'] : [])]],
     ];
     for (const [cmd,args] of commands) {

@@ -263,6 +263,20 @@ App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다.
 
 모바일 결과에는 native, renderer, embedded도 포함한다. 대상 플랫폼의 네이티브 도구가 필요하다. 설정 파일에 renderer가 document로 명시된 React 앱에서만 --embed를 받는다. 다른 대상과의 조합은 USAGE(2), 네이티브 도구 누락은 TOOLCHAIN(4), 직렬화한 그래프의 8 MiB 초과는 BUILD(6)다. 기본 단일 번들과 dev는 그대로 사용한다. 부팅에 사용한 그래프를 실행 중에 교체하거나 OTA 설치본으로 대체하는 동작은 포함하지 않는다.
 
+## 서명한 문서 앱 시작
+
+**0.1.0-draft** · Android ARM64 AVD와 iOS ARM64 시뮬레이터 · [호스트 내부 계약](../internal/0133-ota-gpu.md)
+
+[개발용 대상 설정](ota-recovery.md#개발용-서명-예제)과 같은 모양의 target.json을 준비한다. 먼저 공개키를 결정하고, 내장 앱 빌드가 끝난 다음 이 출력의 manifest.json을 기준으로 후보를 서명한다. 설치한 앱은 유지한 채 갱신 파일만 바꾼다.
+
+```sh
+node packages/cli/src/main.mjs graph --embed --ota-preview ./target.json --project notes --platform android --out builtin --app-id net.example.app --runtime-id runtime:test
+```
+
+- iOS에서는 platform을 ios, architecture를 arm64로 설정하고 명령에도 --platform ios를 준다. 출력 경로는 새 디렉터리를 쓴다. 대상, 채널, 데이터 버전, 키 ID와 공개키만 허용한다. 개인키를 넣지 않는다. 검증 설정은 링크를 거치지 않는 최대 32 KiB UTF-8 JSON 일반 파일이다. 앱과 대상 불일치, 정수 32바이트 이외의 공개키, 추가 필드는 PROJECT 오류다.
+- 네트워크, 일반 설정 저장소와 링크가 꺼진 React 문서 앱에서만 선택한다. 앱이 필수 기능을 준비한 뒤 텍스트가 있는 `<p id="spinon-ota-ready">` 하나를 렌더링해야 한다. 갱신본은 이 신호를 매번 확인한다. 시작 도중 앱을 종료하면 다음 시작에 복구한다.
+- [pack-local](#ota-변경-파일-전송)의 결과를 정지한 앱의 전용 경로에 임시 이름으로 복사하고 같은 폴더에서 spinon-update.spu로 교체한다. Android는 files, iOS는 Library/Application Support다. 앱을 시작하면 파일을 확인하고, 서명된 후보가 유효할 때만 시험 실행한다. [두 플랫폼에서 반복하는 전체 예제](../../packages/cli/scripts/check-ota-app.mjs)는 검증 마지막에 자기 앱의 상태를 손상시켜 내장 복구를 확인한 뒤 설치한 테스트 앱을 지운다. 전용 가상 기기에서 실행한다.
+
 ## 로컬 OTA 발행과 수신
 
 **개발 명령** `0.1.0-draft` · macOS 개발 호스트에서 검증 · Node 24와 저장소의 Rust 도구 필요

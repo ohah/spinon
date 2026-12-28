@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { readPolicy } from '../src/ota-preview.mjs';
+
+function setup(t) {
+  const dir=mkdtempSync(join(tmpdir(),'spinon-policy-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const path=join(dir,'policy.json');
+  const key=generateKeyPairSync('ed25519').publicKey.export({format:'jwk'});
+  const value={applicationId:'dev.app',runtimeId:'1',platform:'android',architecture:'arm64-v8a',feature:'main',
+    keyId:'dev',dataVersion:'1',channel:'stable',publicKey:[...Buffer.from(key.x,'base64url')]};
+  const read=(changes={},platform='android')=>{
+    writeFileSync(path,JSON.stringify({...value,...changes}));
+    return readPolicy(path,platform,'dev.app','1');
+  };
+  return {dir,path,value,read};
+}
+
+test('서명 앱 대상은 공개 필드와 정확한 플랫폼과 ABI로 한정한다',t=>{
+  const {value,read}=setup(t);
+  assert.deepEqual(JSON.parse(read()),value);
+  const target={platform:'ios',architecture:'arm64'};
+  assert.deepEqual(JSON.parse(read(target,'ios')),{...value,...target});
+  for (const changes of [target,{architecture:'arm64'},{applicationId:'other'},{runtimeId:1},{runtimeId:'2'},
+    {channel:'stable\n'},{dataVersion:' '},{keyId:undefined},{feature:'other'},{privateKey:'invalid'},
+    {publicKey:[...randomBytes(31)]},{publicKey:[...randomBytes(31),256]},{publicKey:[...randomBytes(31),-1]},
+    {publicKey:Array(32).fill('7')}]) assert.throws(()=>read(changes),{code:'PROJECT'});
+});
+
+test('잘못된 파일과 링크를 거부하고 잘못된 설정의 원문을 진단에 남기지 않는다',t=>{
+  const {path,dir}=setup(t);
+  const link=join(dir,'link');
+  symlinkSync(path,link);
+  for (const raw of ['secret','secret'.repeat(6000),Buffer.of(0xff)]) {
+    writeFileSync(path,raw);
+    for (const name of [path,dir,link]) assert.throws(()=>readPolicy(name,'android','dev.app','1'),
+      error=>error.code==='PROJECT' && !JSON.stringify(error).includes('secret'));
+  }
+});

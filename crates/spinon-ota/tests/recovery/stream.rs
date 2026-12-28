@@ -303,3 +303,50 @@ fn quota_and_newer_state_at_activation_leave_the_old_pointer_untouched() {
     r.install_stream(&bytes[..], TIME, || Ok(12)).unwrap();
     assert_eq!(r.begin(12).unwrap().snapshot.id(), "B");
 }
+
+#[test]
+fn packaged_graph_pins_base_across_stream_reclaim_and_interrupted_trial() {
+    let app = App::new();
+    let a = app.dir.join("A");
+    let common = b".app{color:blue}";
+    attach(&app, &a, common);
+    let b = app.release("B", "A", 1);
+    attach(&app, &b, common);
+    let (wire, expected) = bundle(&app, "A", &b);
+    let body = fs::read(a.join("manifest.json")).unwrap();
+    let objects = fs::read_dir(a.join("objects"))
+        .unwrap()
+        .map(|entry| {
+            let entry = entry.unwrap();
+            (
+                entry.file_name().into_string().unwrap(),
+                fs::read(entry.path()).unwrap(),
+            )
+        })
+        .collect::<std::collections::HashMap<_, _>>();
+    fs::remove_dir_all(&a).unwrap();
+    let open = || Recovery::open_embedded(app.config(), body.clone(), objects.clone()).unwrap();
+    let mut damaged = objects.clone();
+    damaged.values_mut().next().unwrap().push(0);
+    assert!(Recovery::open_embedded(app.config(), body.clone(), damaged).is_err());
+    let mut extra = objects.clone();
+    extra.insert(hash(b"unused"), b"unused".to_vec());
+    assert!(Recovery::open_embedded(app.config(), body.clone(), extra).is_err());
+    let mut wrong = app.config();
+    wrong.host.runtime_id = "other".into();
+    assert!(Recovery::open_embedded(wrong, body.clone(), objects.clone()).is_err());
+    let mut r = open();
+    assert_eq!(
+        r.install_stream(&wire[..], TIME, || Ok(10)).unwrap(),
+        expected
+    );
+    assert_eq!(expected.reused_objects, 1);
+    r.reclaim(false).unwrap();
+    assert_eq!(r.begin(11).unwrap().snapshot.id(), "B");
+    drop(r);
+    let mut r = open();
+    let boot = r.begin(12).unwrap();
+    assert_eq!(boot.source, Source::Builtin);
+    assert_eq!(boot.snapshot.resource("asset-1"), Some(common.as_slice()));
+    assert_eq!(r.report().unwrap().reason, Failure::Interrupted);
+}

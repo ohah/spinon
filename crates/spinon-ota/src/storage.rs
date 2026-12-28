@@ -65,6 +65,31 @@ pub(crate) fn signed(dir: &Path) -> Result<Signed> {
     })
 }
 
+// 앱 바이너리에서 받은 내장 기준은 쓰기 가능한 저장소에서 다시 읽지 않는다.
+pub(crate) struct Embedded {
+    pub body: Vec<u8>,
+    pub objects: std::collections::HashMap<String, Vec<u8>>,
+}
+
+impl Embedded {
+    pub fn verify(&self, host: &Host) -> Result<Snapshot> {
+        let mut loader = Loader::new(host.clone());
+        loader
+            .load_bytes(&self.body, |hex, _| {
+                self.objects
+                    .get(hex)
+                    .cloned()
+                    .ok_or_else(|| std::io::ErrorKind::NotFound.into())
+            })
+            .map_err(Error::Graph)?;
+        let snapshot = loader.into_active().ok_or(Error::Integrity)?;
+        if snapshot.object_count() != self.objects.len() {
+            return Err(Error::Integrity);
+        }
+        Ok(snapshot)
+    }
+}
+
 pub(crate) fn load(dir: &Path, host: &Host, expected: Option<&str>) -> Result<(Vec<u8>, Snapshot)> {
     directory(dir)?;
     let body = bytes(&dir.join("manifest.json"), MAX_MANIFEST)?;

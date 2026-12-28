@@ -17,6 +17,8 @@ mod fixtures;
 mod frames;
 #[cfg(feature = "cli-document-inspect")]
 mod inspect;
+#[cfg(feature = "ota-preview")]
+pub(super) mod ota_preview;
 #[cfg(feature = "cli-document-preview")]
 mod preview;
 #[cfg(feature = "settings-host")]

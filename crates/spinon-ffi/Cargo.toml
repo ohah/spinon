@@ -8,6 +8,7 @@ publish = false
 crate-type = ["staticlib", "rlib"]
 
 [features]
+ota-preview = ["embedded-graph"]
 embedded-graph = ["c04-runtime-gpu", "spinon-runtime/cli-document-style", "dep:sha2", "dep:base64", "dep:serde"]
 network-host = ["c04-runtime-gpu", "spinon-runtime/network-host"]
 settings-host = ["c04-runtime-gpu", "spinon-runtime/settings-host"]

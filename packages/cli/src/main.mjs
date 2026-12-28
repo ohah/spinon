@@ -8,7 +8,7 @@ import { query } from './session.mjs';
 const args = process.argv.slice(2);
 const commands = {
   create:['renderer','framework'], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler','renderer','chunks'],
-  graph:['project','platform','out','app-id','runtime-id','bundler','embed'],
+  graph:['project','platform','out','app-id','runtime-id','bundler','embed','ota-preview'],
   'pack-local':['config','base','graph','out'], 'pull-url':['config','base','url','out','timeout-ms'],
   'gc-local':['store','targets','apply'],
   'publish-local':['store','config','base','graph'], 'pull-local':['store','config','base','out'],
@@ -20,7 +20,7 @@ const commands = {
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick | --chunks] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed [--ota-preview <대상설정>]] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick | --chunks] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -130,6 +130,13 @@ export default function App() {
   demand(!o.pick || o.renderer === 'document','USAGE','--pick은 문서 앱 개발에서만 사용할 수 있습니다.');
   if (graph) demand(Boolean(o.embed)===(renderer==='document'),'USAGE',
     'React 문서 앱의 graph에는 --embed가 필요하며 카운터에는 사용할 수 없습니다.');
+  let ota;
+  if (o['ota-preview']) {
+    demand(o.embed && !origin && !storageId && !linkScheme && !external,'USAGE',
+      '--ota-preview는 추가 호스트 권한이 없는 내장 문서 앱에서 사용하세요.');
+    const {readPolicy} = await import('./ota-preview.mjs');
+    ota = readPolicy(o['ota-preview'],platform,o['app-id'],o['runtime-id']);
+  }
   const env = diagnostics(platform, { javascriptOnly: analyze || (graph && !o.embed) });
   demand(env.ready,'TOOLCHAIN','도구 설치를 확인하세요.',env);
   if (command === 'dev') {
@@ -145,7 +152,7 @@ export default function App() {
   }
   if (graph) {
     const {buildGraph} = await import('./graph.mjs');
-    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id'],o.embed ? {origin,storageId,linkScheme,external} : undefined));
+    return emit(await buildGraph(dir,out,platform,o.bundler,o['app-id'],o['runtime-id'],o.embed ? {origin,storageId,linkScheme,external,ota} : undefined));
   }
   const {compile,writeBundle} = await import('./bundle.mjs');
   const start = performance.now();

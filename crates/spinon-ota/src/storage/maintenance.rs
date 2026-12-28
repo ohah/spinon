@@ -1,5 +1,5 @@
 //! 앱 전용 저장소 잠금을 소유하는 동안에만 용량을 계산하고 참조에서 벗어난 파일을 정리한다.
-use super::{Store, bytes, digest, directory, load};
+use super::{Store, bytes, digest, directory};
 use crate::{Error, Recovery, Result, State};
 use spinon_graph::{MAX_MANIFEST, MAX_OBJECT, Snapshot};
 use std::collections::HashSet;
@@ -174,11 +174,7 @@ impl Recovery {
 
     fn live_files(&self) -> Result<Live> {
         let mut live = Live::default();
-        let (_, builtin) = load(
-            &self.config.builtin,
-            &self.config.host,
-            Some(&self.builtin_hash),
-        )?;
+        let builtin = self.builtin()?;
         live.keep(self.builtin_hash.clone(), builtin);
         if let Some(active) = &self.state.active {
             let release = active.verify(&self.config)?;

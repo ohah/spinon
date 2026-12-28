@@ -78,6 +78,9 @@ Java_dev_spinon_counter_SpinonActivity_attach(JNIEnv *env, jclass, jlong ptr, jo
                                              jint width, jint height, jfloat scale, jboolean dark) {
   auto *a = app(ptr);
   a->detach();
+#ifdef SPINON_OTA_PREVIEW
+  if (!a->startOta(width, height, scale, dark)) return a->result(false);
+#endif
   if (!a->host || !a->observing) return a->result(false);
   a->window = ANativeWindow_fromSurface(env, surface);
   if (!a->window) return false;
