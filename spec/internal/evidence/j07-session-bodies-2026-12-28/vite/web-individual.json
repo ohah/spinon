@@ -1,0 +1,51 @@
+[
+  {
+    "enabled": true,
+    "frame": {
+      "height": 184,
+      "width": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "label": "본문 한도웹 완료 17확인",
+    "parent": "main",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 1224,
+      "x": 28,
+      "y": 28
+    },
+    "label": "본문 한도",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 1224,
+      "x": 28,
+      "y": 60
+    },
+    "label": "웹 완료 17",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 92
+    },
+    "label": "확인",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  }
+]

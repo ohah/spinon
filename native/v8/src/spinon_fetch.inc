@@ -9,7 +9,7 @@ extern "C" int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runti
   v8::Context::Scope current(context);
   v8::TryCatch caught(iso);
   constexpr char kSource[] =
-      "((submitNetwork, cancelNetwork) => { 'use strict';\n"
+      "((submitNetwork, cancelNetwork, resizeBody) => { 'use strict';\n"
 #include "spinon_headers.inc"
 #include "spinon_streams.inc"
 #include "spinon_byob.inc"
@@ -24,7 +24,11 @@ extern "C" int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runti
   v8::Local<v8::Value> factory, reply;
   if (!v8::Script::Compile(context, v8::String::NewFromUtf8Literal(iso, kSource)).ToLocal(&script) ||
       !script->Run(context).ToLocal(&factory) || !factory->IsFunction()) return -1;
-  v8::Local<v8::Value> args[] = {v8::Undefined(iso), v8::Undefined(iso)};
+  auto pool = v8::External::New(iso, &runtime->body_pool, v8::kExternalPointerTypeTagDefault);
+  v8::Local<v8::Function> resize;
+  if (!v8::Function::New(context, SpinonBodyPool::Resize, pool, 3,
+                         v8::ConstructorBehavior::kThrow).ToLocal(&resize)) return -1;
+  v8::Local<v8::Value> args[] = {v8::Undefined(iso), v8::Undefined(iso), resize};
   if (runtime->network_start) {
     v8::Local<v8::Function> start, cancel;
     if (!v8::Function::New(context, NetworkStart).ToLocal(&start) ||
@@ -32,7 +36,7 @@ extern "C" int32_t spinon_v8_runtime_enable_fetch_objects(SpinonV8Runtime *runti
     args[0] = start;
     args[1] = cancel;
   }
-  if (!factory.As<v8::Function>()->Call(context, v8::Undefined(iso), 2, args).ToLocal(&reply)) return -1;
+  if (!factory.As<v8::Function>()->Call(context, v8::Undefined(iso), 3, args).ToLocal(&reply)) return -1;
   if (runtime->network_start) {
     if (!reply->IsFunction()) return -1;
     runtime->network_reply.Reset(iso, reply.As<v8::Function>());

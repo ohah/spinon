@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import {ledger} from './body-ledger.mjs';
 
 const source=['headers','streams','byob','live_bytes','binary','multipart','response_stream','fetch_objects'].map(name=>{
   const raw=readFileSync(new URL('../../native/v8/src/spinon_'+name+'.inc',import.meta.url),'utf8').trim();
@@ -8,7 +9,9 @@ const source=['headers','streams','byob','live_bytes','binary','multipart','resp
   return raw.slice('R"SPINONJS('.length,-')SPINONJS"'.length);
 }).join('\n');
 // 테스트 프로세스의 브라우저 전역은 바꾸지 않는다.
-const api=Function('globalThis',"'use strict';"+source+';return globalThis;')({crypto:globalThis.crypto});
+const session=pool=>Function('globalThis','resizeBody',"'use strict';"+source+';return globalThis;')(
+  {crypto:globalThis.crypto},pool.resize);
+const api=session(ledger());
 const {Response,Blob,ReadableStream,ReadableStreamBYOBReader:Reader}=api;
 
 test('기본 독자와 BYOB가 큰 본문에서 순서대로 바이트를 나눠 읽는다',async()=>{

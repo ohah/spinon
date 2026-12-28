@@ -20,7 +20,7 @@ function extract(value) {
   return {bytes:bodyText(string(value)),type:'text/plain;charset=UTF-8'};
 }
 function installBody(state, body) {
-  state.bytes = body.bytes;
+  state.bytes = holdBytes(body.bytes);
   state.used = false;
   if (body.type && !fields(state.headers).map.has('content-type'))
     insert(state.headers,'content-type',body.type,false);
@@ -99,7 +99,7 @@ function cloneState(state) {
     state.stream = left;
     return {...state,headers,stream:right};
   }
-  const bytes = state.bytes?.slice() ?? null;
+  const bytes = holdBytes(state.bytes?.slice() ?? null);
   if (state.stream) {
     takeBody(state);
     state.stream = null;

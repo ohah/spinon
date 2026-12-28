@@ -5,6 +5,7 @@
 
 #include <libplatform/libplatform.h>
 #include <v8.h>
+#include "spinon_body_pool.h"
 
 #ifdef SPINON_CLI_PREVIEW
 #include "preview_trace.h"
@@ -88,6 +89,7 @@ struct SpinonV8Runtime {
   SpinonDecoderHost decoder_host{};
   SpinonUrlCallback url = nullptr;
   bool fetch_objects_enabled = false;
+  SpinonBodyPool body_pool;
   void *settings_user = nullptr;
   SpinonSettingsSubmit settings_submit = nullptr;
   v8::Global<v8::Function> settings_reply;
@@ -1207,6 +1209,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     runtime->frame_callbacks.clear();
     runtime->settings_reply.Reset();
     runtime->network_reply.Reset();
+    runtime->body_pool.Clear();
     runtime->timers.clear();
     runtime->decoders.clear();
     runtime->node_wrappers.clear();

@@ -65,9 +65,21 @@ function splitBody(source) {
           if (data.queue.length >= maxResponseChunks ||
               data.queuedBytes + bytes.byteLength > maxResponseBytes)
             throw new RangeError('복제한 응답의 대기 한도 초과');
-          if (!data.live) data.queuedBytes += bytes.byteLength;
         }
-        controllers[i].enqueue(i===0 ? bytes : new NativeBytes(bytes));
+      }
+      // 양쪽 크기와 세션 한도를 모두 확인한 뒤에만 첫 독자에게 전달한다.
+      const copies=[cancelled[0]?null:bytes,cancelled[1]?null:new NativeBytes(bytes)];
+      holdBytes(copies[0]);
+      try {holdBytes(copies[1]);}
+      catch (error) {
+        if (copies[0]) holdBody(arrayAccess[0](copies[0]),0);
+        throw error;
+      }
+      for (let i=0;i<2;i++) {
+        if (cancelled[i]) continue;
+        const data=controlState(controllers[i]);
+        if (!data.pending.length && !data.live) data.queuedBytes+=bytes.byteLength;
+        controllers[i].enqueue(copies[i]);
       }
     } catch (error) {
       end(true,error);

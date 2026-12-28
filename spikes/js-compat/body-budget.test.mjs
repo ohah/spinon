@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {ledger} from './body-ledger.mjs';
 
 const source=['headers','streams','byob','live_bytes','binary','multipart','response_stream','fetch_objects'].map(name=>{
   const raw=readFileSync(new URL('../../native/v8/src/spinon_'+name+'.inc',import.meta.url),'utf8').trim();
   assert.ok(raw.startsWith('R"SPINONJS(') && raw.endsWith(')SPINONJS"'));
   return raw.slice('R"SPINONJS('.length,-')SPINONJS"'.length);
 }).join('\n');
-const api=Function('globalThis',"'use strict';"+source+';return globalThis;')({crypto:globalThis.crypto});
+const session=pool=>Function('globalThis','resizeBody',"'use strict';"+source+';return globalThis;')(
+  {crypto:globalThis.crypto},pool.resize);
+const api=session(ledger());
 const {Blob,File,Request,Response,FormData}=api;
 const max=8388608, limit=4096;
 const url='https://example.org';
@@ -96,4 +99,43 @@ test('폼 개수는 빈 항목에도 적용하고 디코딩 오류 뒤에는 본
     await assert.rejects(response.formData(),RangeError);
     assert.equal(response.bodyUsed,true);
   }
+});
+
+test('세션 합계는 이전을 재사용하며 복제 실패 뒤 원본과 폼을 보존한다',async()=>{
+  const pool=ledger(16,5);
+  const {Blob,Request,Response,FormData}=session(pool);
+  const held=new Blob(['1234']);
+  const source=new Request(url,{method:'POST',body:held});
+  const copied=new Response(held);
+  const form=new FormData();
+  form.append('k','한');
+  assert.equal(pool.used(),16);
+  const before=source.body;
+  rejects(()=>source.clone());
+  assert.equal(source.body,before);
+  assert.equal(before.locked,false);
+  rejects(()=>copied.clone());
+  rejects(()=>held.slice(0,1));
+  rejects(()=>form.set('k','한x'));
+  rejects(()=>form.append('a',''));
+  assert.deepEqual([...form],[['k','한']]);
+  const moved=new Request(source);
+  assert.ok(source.bodyUsed);
+  assert.equal(pool.used(),16);
+  assert.equal(await moved.text(),'1234');
+  assert.equal(await copied.text(),'1234');
+  assert.equal(await held.text(),'1234');
+  form.set('k','z');
+  assert.equal(pool.used(),14);
+  form.delete('k');
+  assert.equal(pool.used(),12);
+  assert.equal(pool.count(),3);
+  const more=held.slice(0,2);
+  assert.equal(more.size,2);
+  assert.equal(new Blob(['a']).size,1);
+  rejects(()=>new Blob(['b']));
+  assert.equal(new Blob().size,0);
+  assert.equal(pool.used(),15);
+  const other=session(ledger(1));
+  assert.equal(new other.Blob(['y']).size,1);
 });

@@ -50,7 +50,7 @@ if (submitNetwork) {
         if (!record.control || !bytes.byteLength ||
             ++record.chunks > maxResponseChunks ||
             (record.received += bytes.byteLength) > maxResponseBytes) fail()
-        record.control.enqueue(bytes)
+        record.control.enqueue(holdBytes(bytes))
         return
       }
       if (meta === '.') {

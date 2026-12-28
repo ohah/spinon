@@ -12,12 +12,14 @@ const [dir,android,ios,socket,bundler='vite']=process.argv.slice(2);
 assert.ok(dir && socket && process.env.SPINON_SIM_DEVICE_SET && ['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
+const mode=process.argv[7]??'body';
+assert.ok(['body','session'].includes(mode));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
 writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
 copyFileSync(new URL('../examples/record/App.css',import.meta.url),join(app,'App.css'));
-copyFileSync(new URL('./budget-input.jsx',import.meta.url),join(app,'App.jsx'));
+copyFileSync(new URL(mode==='body'?'./budget-input.jsx':'./session-bodies-input.jsx',import.meta.url),join(app,'App.jsx'));
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const run=(...args)=>JSON.parse(execFileSync(process.execPath,
   [cli,...args,'--project',app,'--json'],{encoding:'utf8',stdio:['ignore','pipe','inherit']})).data;
@@ -59,7 +61,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       const {x,y,width,height}=row.frame;
       host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
     }
-    const expected=(web?'웹':'모바일')+' 완료 17';
+    const expected=(web?'웹':'모바일')+' 완료 '+(mode==='body'?17:18);
     tap('확인');
     await capture('result',expected);
   } finally {host.close();}

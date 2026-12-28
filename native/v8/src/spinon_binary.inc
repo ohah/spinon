@@ -8,6 +8,25 @@ const wellFormed = Function.call.bind(String.prototype.toWellFormed);
 const usv = value => wellFormed(string(value));
 // 전송·스트림 한도와 별도로 단일 메모리 본문을 만들 때 적용한다.
 const maxMemoryBody=8*1024*1024, maxBodyParts=4096;
+// 같은 ArrayBuffer를 넘기거나 부분 뷰로 보관해도 한 슬롯만 사용한다.
+const ownerIds=new WeakMap();
+const getOwner=Function.call.bind(WeakMap.prototype.get,ownerIds);
+const setOwner=Function.call.bind(WeakMap.prototype.set,ownerIds);
+const bufferLength=intrinsicGet(ArrayBuffer.prototype,'byteLength');
+function holdBody(owner,size) {
+  const current=getOwner(owner)??0;
+  if (!current && !size) return;
+  const next=resizeBody(owner,current,size);
+  if (next===undefined) throw new RangeError('세션 본문 합계 또는 보관 수 초과');
+  if (current!==next) setOwner(owner,next);
+}
+function holdBytes(bytes) {
+  if (bytes!==null) {
+    const buffer=arrayAccess[0](bytes);
+    holdBody(buffer,bufferLength(buffer));
+  }
+  return bytes;
+}
 function bodyCapacity(n,remaining=maxMemoryBody) {
   if (n>remaining) throw new RangeError('메모리 본문 크기 또는 조각 수 초과');
   return n;
@@ -69,7 +88,7 @@ function mime(input) {
 }
 function makeBlob(bytes,type) {
   const result = Object.create(Blob.prototype);
-  blobs.set(result,{bytes,type});
+  blobs.set(result,{bytes:holdBytes(bytes),type});
   return result;
 }
 function offset(input, length) {
@@ -101,7 +120,7 @@ class Blob {
       remaining-=bodyCapacity(pieces[i].byteLength,remaining);
     }
     const bytes=concatenate(pieces);
-    blobs.set(this,{bytes,type});
+    blobs.set(this,{bytes:holdBytes(bytes),type});
   }
   get size() {return blob(this).bytes.byteLength;}
   get type() {return blob(this).type;}
@@ -160,7 +179,8 @@ function putField(state,name,value,replace=false) {
   const row=[name,value,size];
   if (!replace) {
     bodyCapacity(state.list.length+1,maxBodyParts);
-    state.size=bodyCapacity(state.size+size);
+    holdBody(state,bodyCapacity(state.size+size));
+    state.size+=size;
     state.list.push(row);
     return;
   }
@@ -176,7 +196,8 @@ function putField(state,name,value,replace=false) {
   }
   if(!replaced) list.push(row);
   bodyCapacity(list.length,maxBodyParts);
-  state.size=bodyCapacity(total);
+  holdBody(state,bodyCapacity(total));
+  state.size=total;
   state.list=list;
 }
 class FormData {
@@ -195,11 +216,15 @@ class FormData {
   delete(name) {
     if (!arguments.length) fail();
     const state = form(this), key = usv(name);
-    state.list = state.list.filter(([k,_,size])=>{
+    let total=state.size;
+    const list=state.list.filter(([k,_,size])=>{
       if (k!==key) return true;
-      state.size-=size;
+      total-=size;
       return false;
     });
+    holdBody(state,total);
+    state.size=total;
+    state.list=list;
   }
   get(name) {
     if (!arguments.length) fail();

@@ -1,0 +1,6 @@
+streams=match
+binary=match
+timers=sync,after,promise,microtask,chained,[true,arg,7],nested,next,1,2,end
+cancel=-8 pending_disposed=1 reopened=1
+callbacks=current,throw,again,again callback_exception=-4 recovered=1
+commit_failure=-4 previous_text=stable callbacks_after_failure=0

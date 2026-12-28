@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import {ledger} from './body-ledger.mjs';
 
 const sources=['headers','streams','byob','live_bytes','binary','multipart','response_stream','fetch_objects','network_facade'];
 const code=sources.map(name=>{
@@ -8,11 +9,11 @@ const code=sources.map(name=>{
   return raw.slice('R"SPINONJS('.length,-')SPINONJS"'.length);
 }).join('\n');
 
-function channel() {
+function channel(pool=ledger()) {
   const scope={crypto:globalThis.crypto};
   const cancelled=[], ids=[], sent=[];
-  const reply=Function('globalThis','submitNetwork','cancelNetwork',"'use strict';"+code)(
-    scope,(id,meta,bytes)=>{ids.push(id);sent.push({id,meta,bytes});return true;},id=>cancelled.push(id));
+  const reply=Function('globalThis','submitNetwork','cancelNetwork','resizeBody',"'use strict';"+code)(
+    scope,(id,meta,bytes)=>{ids.push(id);sent.push({id,meta,bytes});return true;},id=>cancelled.push(id),pool.resize);
   const url='https://example.org/test';
   const request=init=>scope.fetch(url,init);
   const head=id=>reply(id,JSON.stringify({status:200,url,empty:false}),new Uint8Array());
@@ -210,5 +211,33 @@ test('빈 조각도 송신 한도에 포함한다',async()=>{
   }
   await rejected;
   assert.equal(sent.length,4097);
+  assert.deepEqual(cancelled,[1]);
+});
+
+test('수신 바이트가 세션 한도에 닿으면 읽기를 거절하고 네트워크를 정리한다',async()=>{
+  const pool=ledger(2);
+  const {open,push,cancelled}=channel(pool);
+  const reader=(await open()).body.getReader();
+  push(1,2);
+  const value=await reader.read();
+  assert.deepEqual([...value.value],[1,2]);
+  push(3);
+  await assert.rejects(reader.read(),RangeError);
+  await assert.rejects(reader.closed,RangeError);
+  assert.equal(pool.used(),2);
+  assert.deepEqual(cancelled,[1]);
+});
+
+test('복제 대기열 두 개 중 한 곳의 공간만 있으면 양쪽을 함께 거절한다',async()=>{
+  const pool=ledger(4);
+  const {open,push,cancelled}=channel(pool);
+  const result=await open();
+  const twin=result.clone();
+  const both=[result.bytes(),twin.bytes()];
+  push(1,2);
+  const values=await Promise.allSettled(both);
+  assert.equal(values.length,2);
+  assert.ok(values.every(x=>x.status==='rejected' && x.reason instanceof RangeError));
+  assert.equal(pool.used(),2);
   assert.deepEqual(cancelled,[1]);
 });

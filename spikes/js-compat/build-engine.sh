@@ -10,7 +10,10 @@ sources=(-std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
 ios_extra=()
 android_extra=()
 suffix=probe
-if [[ -n "${2:-}" ]]; then
+if [[ "${2:-}" = --body-pool ]]; then
+  suffix=body-pool
+  sources=(-std=c++20 -O2 -fPIC -I"$v8/include" "$root/spikes/js-compat/body-pool.cc")
+elif [[ -n "${2:-}" ]]; then
   suffix=session
   sources+=(-I"$root/crates/spinon-ffi/include" "$root/spikes/js-compat/session.cc")
   ios_extra+=("$2/aarch64-apple-ios-sim/release/libspinon_ffi.a")
