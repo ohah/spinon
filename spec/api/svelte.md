@@ -35,4 +35,4 @@ root.mount(App)
 
 ## 범위와 이력
 
-[개발·프로덕션 비교](../internal/evidence/x05-svelte-2026-12-28/README.md)는 Chrome과 두 가상 기기의 컴파일 결과를 대조했다. SvelteKit, SSR, hydration, CLI 프로젝트 생성, Rspack용 변환과 실기기 화면 입력은 미검증이다. 실험적 컴파일러 설정이 바뀌면 다시 검증한다. 기존 공개 버전과 이전 절차는 없다.
+[개발·프로덕션 비교](../internal/evidence/x05-svelte-2026-12-28/README.md)는 Chrome과 두 가상 기기의 컴파일 결과를 대조했다. [CLI 프로젝트](cli.md#vue와-svelte-프로젝트)의 [GPU 앱 입력](../internal/evidence/x16-frameworks-2026-12-28/README.md)을 확인했다. SvelteKit, SSR, hydration, Rspack용 변환과 실기기 화면 입력은 미검증이다. 실험적 컴파일러 설정이 바뀌면 다시 검증한다. 기존 공개 버전과 이전 절차는 없다.

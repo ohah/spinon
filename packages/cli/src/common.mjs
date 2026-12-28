@@ -50,12 +50,20 @@ export function projectInfo(path) {
     const stat = lstatSync(path);
     if (!stat.isFile() || stat.size > 65536) throw new Error();
     const config = JSON.parse(readFileSync(path,'utf8'));
+    if (config?.framework !== undefined) {
+      const {framework,entry} = config;
+      if (config.schemaVersion===1 && ['vue','svelte'].includes(framework) && config.renderer==='document'
+          && entry==='App.'+framework && lstatSync(join(directory,entry)).isFile()) {
+        return {directory:realpathSync(directory),renderer:config.renderer,framework};
+      }
+      throw new Error();
+    }
     const file = join(directory, 'App.jsx');
     if (config?.schemaVersion === 1 && config.entry === 'App.jsx' && lstatSync(file).isFile() &&
         (config.renderer === undefined || config.renderer === 'document') &&
         realpathSync(file) === join(realpathSync(directory), 'App.jsx')) return {directory:realpathSync(directory),renderer:config.renderer};
   } catch {}
-  throw new Diagnostic('PROJECT', 'spinon.json 버전 1과 App.jsx를 확인하세요. renderer는 생략하거나 document를 지정하세요.');
+  throw new Diagnostic('PROJECT', 'spinon.json 버전 1과 App.jsx 또는 문서 앱의 framework와 App.vue·App.svelte를 확인하세요.');
 }
 
 export function diagnostics(platform, { javascriptOnly = false } = {}) {

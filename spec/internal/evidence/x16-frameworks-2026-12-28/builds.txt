@@ -1,0 +1,7 @@
+vue web vite initial → typed → saved → repeated → reset
+vue android vite initial → typed → saved → repeated → reset
+vue ios vite initial → typed → saved → repeated → reset
+svelte web vite initial → typed → saved → repeated → reset
+svelte android vite initial → typed → saved → repeated → reset
+svelte ios vite initial → typed → saved → repeated → reset
+SC-HTML-001 · Vue와 Svelte의 출석 기록 30단계 확인

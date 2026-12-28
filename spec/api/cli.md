@@ -8,6 +8,24 @@
 
 [analyze 명령](analysis.md)은 앱을 설치하지 않고 개발용 JS·소스맵의 파일별 크기와 시간, [문서 앱에 포함된 CSS와 PNG](analysis.md#문서-앱에-포함된-자원)의 크기를 기록한다.
 
+## Vue와 Svelte 프로젝트
+
+개발용 Vite 8.3.1 문서 앱으로 [Vue 3.5.48](vue.md)과 [Svelte 5.63.0](svelte.md)을 사용할 수 있다. 첫 버전은 0.1.0-draft이며 기본 생성은 React다. [세 플랫폼에서 출석 기록을 실행했다](../internal/evidence/x16-frameworks-2026-12-28/README.md).
+
+```sh
+bun install --frozen-lockfile --ignore-scripts
+node packages/cli/src/main.mjs create ./attendance --framework vue --json
+node packages/cli/src/main.mjs build --project ./attendance --platform web --out ./web --json
+node packages/cli/src/main.mjs create ./people --framework svelte --json
+node packages/cli/src/main.mjs analyze --project ./people --platform ios --out ./analysis --json
+node packages/cli/src/main.mjs build --project ./people --platform android --out ./android --json
+```
+
+- create는 새 디렉터리에 spinon.json, App.css, icon.png와 [App.vue](../../packages/cli/examples/record/App.vue) 또는 [App.svelte](../../packages/cli/examples/record/App.svelte)를 만든다. 설정은 schemaVersion 1, renderer document, framework vue 또는 svelte, entry는 해당 진입점 파일 이름이다. create와 build의 성공 결과는 framework를 포함한다.
+- [빌드 구현](../../packages/cli/src/frameworks.mjs)은 App.vue에서 기본 JavaScript script setup과 template을 함께 사용한다. App.svelte는 마크업과 스크립트를 클라이언트용으로 컴파일한다. 스타일은 두 경우 모두 별도 App.css를 사용한다. 웹은 각 프레임워크의 DOM 런타임, 모바일은 공통 문서 명령과 기존 비개발 GPU 앱을 사용한다. 앱 시작 시 빈 main#app에 한 번 마운트한다.
+- build는 production JS와 원본 소스맵 및 HTML을 기록한다. 모바일은 대상별 앱도 생성한다. analyze는 개발 번들과 CSS·PNG 집계를 만든다. 브라우저 전용 전역과 Node 내장 모듈의 진단 위치는 컴포넌트 스크립트의 원래 줄을 사용한다. 템플릿 내부 표현식 전체를 분석하지 않는다.
+- 잘못된 framework 인자, dev, graph 또는 Rspack 선택은 USAGE, 설정과 파일 불일치 및 기존 출력은 PROJECT, 잘못된 템플릿·내장 모듈·별도 스타일은 BUILD다. 기존 React 프로젝트는 설정 변경 없이 사용한다.
+
 ## 프로젝트와 예제
 
 번들러와 소스맵, 전역 API 진단은 프로젝트 루트의 실제 경로를 사용한다. 루트가 심볼릭 링크여도 [같은 모듈의 진단과 소스맵](../../plan/x02-project-realpath.md)을 유지한다.

@@ -9,9 +9,15 @@ import { Diagnostic, demand, host, documentHost, virtualList } from './common.mj
 const require = createRequire(import.meta.url);
 const router = require.resolve('@spinon/router');
 const rendererCore = createRequire(documentHost).resolve('@spinon/renderer');
+const adapters = new Map([
+  [rendererCore,'spinon/renderer.mjs'],
+  [require.resolve('@spinon/vue'),'spinon/vue/document.mjs'],
+  [require.resolve('@spinon/svelte'),'spinon/svelte/document.mjs'],
+  [require.resolve('@spinon/svelte/renderer'),'spinon/svelte/renderer.mjs'],
+]);
 const packages = /^(react|react-dom|react-reconciler|scheduler)(\/[^.]+)?$/;
 const html = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>스피논</title><main id="app"></main><script src="./app.js"></script></html>\n';
-function appShell(directory) {
+export function appShell(directory) {
   const file = join(directory,'App.css');
   const stat = lstatSync(file,{throwIfNoEntry:false});
   let css = '';
@@ -27,9 +33,11 @@ function appShell(directory) {
   return {shell,css};
 }
 
-const nameFor = (file, base) => {
+export const nameFor = (file, base) => {
   if (resolve(base,file) === virtualList) return 'spinon/virtual-list.mjs';
-  if (resolve(base,file) === rendererCore) return 'spinon/renderer.mjs';
+  // Vite 소스맵은 기본 출력 디렉터리에서 원본까지의 상대 경로를 준다.
+  const adapter = adapters.get(resolve(base,file)) ?? adapters.get(resolve(base,'dist',file));
+  if (adapter) return adapter;
   if (resolve(base,file) === documentHost) return 'spinon/document.mjs';
   if (resolve(base,file) === router) return 'spinon/router.mjs';
   if (file === join(host,'../button-host.mjs')) return 'spinon/host';

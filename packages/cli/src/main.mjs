@@ -7,7 +7,7 @@ import { query } from './session.mjs';
 
 const args = process.argv.slice(2);
 const commands = {
-  create:['renderer'], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler','renderer'],
+  create:['renderer','framework'], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler','renderer'],
   graph:['project','platform','out','app-id','runtime-id','bundler'],
   'pack-local':['config','base','graph','out'], 'pull-url':['config','base','url','out','timeout-ms'],
   'gc-local':['store','targets','apply'],
@@ -20,7 +20,7 @@ const commands = {
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> [--renderer document] | doctor | devices | build --out <새 경로> [--renderer document] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | doctor | devices | build --out <새 경로> [--renderer document] | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -46,9 +46,20 @@ async function main() {
   if (o.bundler) demand(['vite','rspack'].includes(o.bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   if (command === 'create') {
     demand(pos.length === 1 && pos[0],'USAGE','create 다음에 새 프로젝트 경로를 지정하세요.');
+    if (o.framework) demand(['vue','svelte'].includes(o.framework),'USAGE','--framework는 vue 또는 svelte입니다.');
     const dir = resolve(pos[0]);
     try { mkdirSync(dir); } catch { throw new Diagnostic('PROJECT','쓰기 가능한 상위 폴더 아래에 새 경로를 지정하세요.'); }
     try {
+      if (o.framework) {
+        const entry = 'App.'+o.framework;
+        for (const [name,file] of [[entry,'../examples/record/'+entry],['App.css','../examples/record/App.css'],
+          ['icon.png','../../../assets/spinon-icon-192.png']]) {
+          writeFileSync(join(dir,name),readFileSync(new URL(file,import.meta.url)),{flag:'wx'});
+        }
+        const meta = {schemaVersion:1,framework:o.framework,renderer:'document',entry};
+        writeFileSync(join(dir,'spinon.json'),JSON.stringify(meta)+'\n',{flag:'wx'});
+        return emit({created:true,...meta});
+      }
       if (o.renderer) {
         for (const file of ['App.jsx','App.css','spinon.json']) {
           const data = readFileSync(new URL('../examples/document/'+file, import.meta.url));
@@ -103,7 +114,9 @@ export default function App() {
   }
   if (command === 'build' || analyze || graph) demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
-  const {directory:dir,renderer} = projectInfo(o.project);
+  const {directory:dir,renderer,framework} = projectInfo(o.project);
+  if (framework) demand((command==='build' || analyze) && (!o.bundler || o.bundler==='vite'),
+    'USAGE','Vue와 Svelte 문서 프로젝트는 Vite의 build와 analyze를 지원합니다.');
   if (command === 'dev') o.renderer ??= renderer;
   demand(!o.pick || o.renderer === 'document','USAGE','--pick은 문서 앱 개발에서만 사용할 수 있습니다.');
   if (renderer && graph) throw new Diagnostic('USAGE','문서 앱은 build, analyze와 dev에서 사용할 수 있습니다.');
@@ -122,7 +135,10 @@ export default function App() {
   }
   const {compile,writeBundle} = await import('./bundle.mjs');
   const start = performance.now();
-  const bundle = await compile(dir,platform,analyze ? 'development' : 'production',o.bundler,false,o.renderer ?? renderer);
+  const mode = analyze ? 'development' : 'production';
+  const bundle = framework
+    ? await (await import('./frameworks.mjs')).compileFramework(dir,platform,mode,framework)
+    : await compile(dir,platform,mode,o.bundler,false,o.renderer ?? renderer);
   const built = performance.now();
   try { writeBundle(out,bundle); }
   catch { throw new Diagnostic('PROJECT','빌드 파일을 쓸 수 없습니다. 새 경로와 권한을 확인하세요.'); }
@@ -143,7 +159,7 @@ export default function App() {
     native = nativeBuild(platform,bundle.code,out,false,bundle.shell);
   }
   const {files,buildMs,bundler,execution,diagnostics:issues} = bundle.report;
-  emit({platform,files,buildMs,native,bundler,execution,diagnostics:issues});
+  emit({platform,files,buildMs,native,bundler,execution,diagnostics:issues,...(framework ? {framework} : {})});
 }
 
 main().catch(error => {

@@ -58,10 +58,20 @@ export function verifyObservation(platform,tree,[stage,status,code,enabled,saved
   if (!saved) assert.ok(!tree.some(n=>n.label==='참가자 73'));
 }
 
-export function verifyMatrix(root) {
-  const hashes=Object.fromEntries(inputs.map(name=>[name,digest(readFileSync(new URL(name,project)))]));
+export function recordInputs(framework) {
+  if (framework !== undefined) assert.ok(['svelte','vue'].includes(framework));
+  const files = framework ? ['App.'+framework, 'App.css', ...inputs.slice(3),
+    '../../src/frameworks.mjs','../../../renderer/src/document.mjs',
+    '../../../'+framework+'/src/document.mjs',
+    ...(framework==='svelte'?['../../../svelte/src/renderer.mjs']:[])] : inputs;
+  return Object.fromEntries(files.map(name=>[name,digest(readFileSync(new URL(name,project)))]));
+}
+
+export function verifyMatrix(root,framework) {
+  const hashes = recordInputs(framework);
   const scenario='SC-HTML-001',version='0.1.0-draft';
-  const results=combinations.map(([platform,bundler])=>{
+  const targets = framework ? combinations.filter(([,bundler])=>bundler==='vite') : combinations;
+  const results=targets.map(([platform,bundler])=>{
     const dir=join(root,platform+'-'+bundler);
     const read=name=>readFileSync(join(dir,name));
     const raw=read('result.json');
@@ -69,6 +79,7 @@ export function verifyMatrix(root) {
     const web=platform==='web';
     for (const [key,value] of Object.entries({scenario,version,platform,bundler,mode:'production',renderer:'document'}))
       assert.equal(result[key],value,key);
+    assert.equal(result.framework,framework);
     assert.deepEqual(result.hashes,hashes);
     assert.deepEqual(result.files.map(f=>f.name),['app.js','app.js.map',web?'index.html':'shell.html']);
     for (const file of result.files) assert.match(file.sha256,/^[a-f0-9]{64}$/);
@@ -93,5 +104,5 @@ export function verifyMatrix(root) {
     }
     return {platform,bundler,report:digest(raw),...(web && {snapshots})};
   });
-  return {scenario,version,hashes,results};
+  return {scenario,version,hashes,results,...(framework && {framework})};
 }

@@ -32,3 +32,5 @@
 모바일의 공통 id·className·aria-label과 예제의 type·value·placeholder·src·alt·href는 문자열이다. disabled는 불리언이다. button과 a의 onClick은 인자 없이 호출한다. input의 onChange는 target과 currentTarget에서 같은 문자열 value를 읽는다. 웹의 이벤트 객체 전체를 모바일에 제공하지 않는다. 상태 변경 뒤 새 문서가 확정돼야 새 처리기를 사용한다. 비활성 또는 제거한 대상은 호출하지 않는다.
 
 모바일에서 허용하지 않은 이름·값 형식, input·img의 자식, 잘못된 처리기는 TypeError로 보고한다. 렌더러 검증이나 문서 확정이 실패한 루트는 새로 시작한다. [구현](../../packages/react/src/document.mjs) · [오류와 수명 검사](../../packages/react/test/document.test.mjs) · [재실행 명령](../internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)
+
+[Vue와 Svelte의 Vite 출석 기록](../internal/evidence/x16-frameworks-2026-12-28/README.md)도 같은 입력 순서를 사용한다. 프로덕션 빌드와 OS 입력 관찰을 실제 기기나 화면 읽기 프로그램 결과로 확대하지 않는다.

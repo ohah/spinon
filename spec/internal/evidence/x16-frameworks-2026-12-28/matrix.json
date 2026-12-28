@@ -1,0 +1,81 @@
+[
+  {
+    "scenario": "SC-HTML-001",
+    "version": "0.1.0-draft",
+    "hashes": {
+      "App.vue": "f51a53f7e2e6ddbfcfe01b28ac3c22037ae2346c0d1135392185c26f76d1af78",
+      "App.css": "fc0e22586b259c2d89ff2e084d8d2c6048123d82c2d6762d35a0b9c07cede076",
+      "../../../../assets/spinon-icon-192.png": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+      "../../scripts/check-record.mjs": "794fd683a5c8d1bfa5adba7a0d8d40ca453bf3fee703fad72a2a3d48eb292e84",
+      "../../scripts/record-host.mjs": "201e7ce793dcfc49c5b6e7eac4c1f41bb06533516a3b0076a33d10916ca88577",
+      "../../src/frameworks.mjs": "7fe3164352cdf4f256cc59027bace09eefdbf722419c6099fef6ebf7a3df84a0",
+      "../../../renderer/src/document.mjs": "8f0a517fa504d456c2e37525cc86028c1b252f5e2f7eeb5a850cd1bd10cdf84b",
+      "../../../vue/src/document.mjs": "3fb7461551bb4eb68ffc7cb06c0b710f4dc092037f09f0cd22926f109c7d6051"
+    },
+    "results": [
+      {
+        "platform": "web",
+        "bundler": "vite",
+        "report": "58c79562c7d154c5c479d8480080b9fa752cda8fd7013127823f5e4dd4c35260",
+        "snapshots": [
+          "de6ebbcbab0c8310a5466f53035e11a1662014a3b923d6d11c8d790df8cf5315",
+          "84266ac097f9360c0961cc068673983a943de429f21fd07d4a2838cdc104ee85",
+          "4ee942a51029cc9fea5c0699d0aaa7a4386dc991d569f121719b13ae6405a028",
+          "4ee942a51029cc9fea5c0699d0aaa7a4386dc991d569f121719b13ae6405a028",
+          "de6ebbcbab0c8310a5466f53035e11a1662014a3b923d6d11c8d790df8cf5315"
+        ]
+      },
+      {
+        "platform": "android",
+        "bundler": "vite",
+        "report": "2d579b0a63d2cd71f1ee3b1a4b63f6b079d4cc46c744e9881e0c8e4301012d55"
+      },
+      {
+        "platform": "ios",
+        "bundler": "vite",
+        "report": "353bde0004ab5b5c3fbffc8cae002f84337e2518a2825c62bd37c4330444a1d3"
+      }
+    ],
+    "framework": "vue"
+  },
+  {
+    "scenario": "SC-HTML-001",
+    "version": "0.1.0-draft",
+    "hashes": {
+      "App.svelte": "f110ce98ca4ad806043bf0972e28ea08bbb0da0923577b12bae0d12d80635720",
+      "App.css": "fc0e22586b259c2d89ff2e084d8d2c6048123d82c2d6762d35a0b9c07cede076",
+      "../../../../assets/spinon-icon-192.png": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+      "../../scripts/check-record.mjs": "794fd683a5c8d1bfa5adba7a0d8d40ca453bf3fee703fad72a2a3d48eb292e84",
+      "../../scripts/record-host.mjs": "201e7ce793dcfc49c5b6e7eac4c1f41bb06533516a3b0076a33d10916ca88577",
+      "../../src/frameworks.mjs": "7fe3164352cdf4f256cc59027bace09eefdbf722419c6099fef6ebf7a3df84a0",
+      "../../../renderer/src/document.mjs": "8f0a517fa504d456c2e37525cc86028c1b252f5e2f7eeb5a850cd1bd10cdf84b",
+      "../../../svelte/src/document.mjs": "ffdaa269c5784724d54c353f3345dc8cd1fe76d0c1e784c68bf7b103b71042f6",
+      "../../../svelte/src/renderer.mjs": "bfb2274fa0b6d9230585c9cb61fcdbb19d114af2f6f1a1d6f736a1ea77a27aaf"
+    },
+    "results": [
+      {
+        "platform": "web",
+        "bundler": "vite",
+        "report": "784f208be9f15d7fb68a2a610fd70c4d74f2b934cc103df8b78198af2f7a1cd0",
+        "snapshots": [
+          "de6ebbcbab0c8310a5466f53035e11a1662014a3b923d6d11c8d790df8cf5315",
+          "84266ac097f9360c0961cc068673983a943de429f21fd07d4a2838cdc104ee85",
+          "4ee942a51029cc9fea5c0699d0aaa7a4386dc991d569f121719b13ae6405a028",
+          "4ee942a51029cc9fea5c0699d0aaa7a4386dc991d569f121719b13ae6405a028",
+          "de6ebbcbab0c8310a5466f53035e11a1662014a3b923d6d11c8d790df8cf5315"
+        ]
+      },
+      {
+        "platform": "android",
+        "bundler": "vite",
+        "report": "eba5befa23ba40ac8e2bc42dacbd5eb90ebd845e499185d6fb2b12dfe8d88062"
+      },
+      {
+        "platform": "ios",
+        "bundler": "vite",
+        "report": "7097d15ca62425e53a602da62dc1375c298fd1864756258bd7b5c1a139220228"
+      }
+    ],
+    "framework": "svelte"
+  }
+]

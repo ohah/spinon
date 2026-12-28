@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { recordInputs } from './html-results.mjs';
 import { browser, mobile } from './record-host.mjs';
 
 const [path,output,id,socket] = process.argv.slice(2);
@@ -30,9 +31,18 @@ const host = web ? await browser(load) : mobile(platform,dir,pkg,id,socket);
 mkdirSync(out,{mode:0o700});
 const write = (file,data) => writeFileSync(join(out,file),JSON.stringify(data,null,2)+'\n',{flag:'wx'});
 const frames = [];
-const scenario = new URL('../examples/record/',import.meta.url);
-const hashes = Object.fromEntries(['App.jsx','App.css','spinon.json','../../../../assets/spinon-icon-192.png',
-  '../../scripts/check-record.mjs','../../scripts/record-host.mjs'].map(f=>[f,digest(readFileSync(new URL(f,scenario)))]));
+const {framework} = report;
+const hashes = recordInputs(framework);
+if (framework) {
+  assert.equal(bundler,'vite');
+  const map = JSON.parse(load('app.js.map'));
+  const entry = 'App.'+framework;
+  assert.equal(digest(map.sourcesContent[map.sources.indexOf(entry)]),hashes[entry]);
+  const page = load(web?'index.html':'shell.html').toString();
+  assert.equal(digest(page.slice(page.indexOf('<style>')+7,page.indexOf('</style>'))),hashes['App.css']);
+  const match = load('app.js').toString().match(/data:image\/png;base64,([a-zA-Z0-9+/=]+)/);
+  assert.equal(digest(Buffer.from(match[1],'base64')),hashes['../../../../assets/spinon-icon-192.png']);
+}
 const point = ({frame:f}) => [String(Math.round(f.x+f.width/2)),String(Math.round(f.y+f.height/2))];
 let device;
 async function check(stage,status,code,enabled,saved) {
@@ -112,6 +122,6 @@ try {
 } finally {
   host.close();
 }
-write('result.json',{scenario:'SC-HTML-001',version:'0.1.0-draft',platform,bundler,mode,renderer,device,files,frames,hashes,
+write('result.json',{scenario:'SC-HTML-001',version:'0.1.0-draft',platform,bundler,mode,renderer,framework,device,files,frames,hashes,
   native:!web ? digest(load(platform==='ios'?'Spinon.app/Spinon':'Spinon.apk')) : null});
 console.log(platform,bundler,frames.map(f=>f.stage).join(' → '));

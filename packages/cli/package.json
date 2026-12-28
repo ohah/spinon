@@ -8,6 +8,12 @@
   "engines": { "node": ">=24" },
   "dependencies": {
     "@spinon/router": "workspace:*",
+    "@spinon/vue": "workspace:*",
+    "@spinon/svelte": "workspace:*",
+    "@vue/compiler-sfc": "3.5.48",
+    "@vue/runtime-core": "3.5.48",
+    "@vue/runtime-dom": "3.5.48",
+    "svelte": "5.63.0",
     "@rspack/core": "2.2.7",
     "@babel/parser": "7.29.21",
     "@babel/traverse": "7.29.20",

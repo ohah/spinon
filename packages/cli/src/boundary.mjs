@@ -106,6 +106,18 @@ export function hostBoundary(root,platform,graph=false,locations) {
   let failure;
   return {
     syntax,
+    inspectScript(source,file,start,end) {
+      // 단일 파일 컴포넌트의 태그를 제외하면서 원본의 줄과 UTF-16 열을 보존한다.
+      const code = source.slice(0,start).replace(/[^\n\r]/g,' ')+source.slice(start,end);
+      try {
+        diagnostics.push(...findReferences(code,file,platform!=='web',syntax,false,null));
+      } catch (error) {
+        if (!(error instanceof Diagnostic)) throw error;
+        failure = error;
+        // Vite가 덧붙이는 플러그인 오류 코드가 원래 진단을 덮지 않도록 분리한다.
+        throw new Error(error.message);
+      }
+    },
     plugin:{
       name:'spinon-host-boundary',enforce:'pre',
       transform(code,id) {
