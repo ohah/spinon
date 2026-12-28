@@ -1,0 +1,42 @@
+{
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.paa0c8912e4d78e37"
+  },
+  "framework": "svelte",
+  "bundler": "vite",
+  "config": {
+    "schemaVersion": 1,
+    "renderer": "document",
+    "entry": "App.svelte",
+    "platformEvents": true,
+    "networkOrigin": "http://127.0.0.1:64502",
+    "storageId": "sync_45629bf3c08d",
+    "framework": "svelte"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 194502,
+      "sha256": "493f7d89df6265c994468c436d4688c16947b986b5a3b868c3a1e60cfb095230"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 616828,
+      "sha256": "c18cf0642855610140560dab12d9fc0de4f6f4c7916ae22cf3a3e135c13d5fe3"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 983,
+      "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+    }
+  ]
+}

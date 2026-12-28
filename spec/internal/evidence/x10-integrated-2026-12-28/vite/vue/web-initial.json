@@ -1,0 +1,21 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "label": "기록 동기화",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "label": "대기",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "label": "실행",
+      "tag": "button"
+    }
+  ],
+  "wire": [],
+  "aborted": false
+}

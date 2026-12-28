@@ -52,7 +52,7 @@ node packages/cli/src/main.mjs dev --project ./people --bundler rspack --platfor
 
 ## 프로젝트와 예제
 
-번들러와 소스맵, 전역 API 진단은 프로젝트 루트의 실제 경로를 사용한다. 루트가 심볼릭 링크여도 [같은 모듈의 진단과 소스맵](../../plan/x02-project-realpath.md)을 유지한다.
+번들러와 소스맵, 전역 API 진단은 프로젝트 루트의 실제 경로를 사용한다. 루트가 심볼릭 링크여도 [같은 모듈의 진단과 소스맵](../../plan/x02-project-realpath.md)을 유지한다. [플랫폼과 라우터 등 내장 모듈](../../packages/cli/test/host-map.test.mjs)은 보고서와 소스맵 모두 spinon/ 아래의 고정 이름을 쓴다. Vite의 dist 상대 경로는 CLI가 해석한 모듈의 실제 위치와 대조한다. 경로 끝의 이름만 같은 사용자 파일은 변환하지 않는다.
 
 첫 구현은 저장소의 비공개 패키지 0.1.0이다. 다음 예는 저장소 루트에서 Node 24.20과 고정된 Bun 의존성을 사용한다.
 

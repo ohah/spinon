@@ -1,0 +1,39 @@
+{
+  "device": {
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "framework": "vue",
+  "bundler": "rspack",
+  "config": {
+    "schemaVersion": 1,
+    "renderer": "document",
+    "entry": "App.vue",
+    "platformEvents": true,
+    "networkOrigin": "http://127.0.0.1:61888",
+    "storageId": "sync_0349319b5ef3",
+    "framework": "vue"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 423013,
+      "sha256": "eb2287b9e656ee238b5e5a6695dec66f051651a7a20c8f0da3fe93ff59d123f3"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 584129,
+      "sha256": "e3cc2680e70d5b5450d0e78187a653c901030d57e959bcfb72396a6733af769f"
+    },
+    {
+      "name": "index.html",
+      "bytes": 5667,
+      "sha256": "b1922aac087a0bd7f0d9f2bc2ee1f58ff7a1749e16e442d2e21541c2a9e3691f"
+    }
+  ]
+}

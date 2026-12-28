@@ -1,0 +1,42 @@
+{
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon Delivery",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.p279f1fda0dcca637"
+  },
+  "framework": "svelte",
+  "bundler": "vite",
+  "config": {
+    "schemaVersion": 1,
+    "renderer": "document",
+    "entry": "App.svelte",
+    "platformEvents": true,
+    "networkOrigin": "http://127.0.0.1:63115",
+    "storageId": "sync_10eabfe3ab3b",
+    "framework": "svelte"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 194502,
+      "sha256": "cad2b80609ebd90ed03b399544dfb9cdecfcd3fbcf55ad15332e55e54ec02311"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 616828,
+      "sha256": "260edd0400035ab9c85379a32748ffc877a9fc72713b64fce694ef305ece32cf"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 983,
+      "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+    }
+  ]
+}

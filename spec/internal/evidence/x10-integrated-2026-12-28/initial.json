@@ -1,0 +1,245 @@
+[
+  {
+    "framework": "react",
+    "platform": "web",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 503700,
+        "sha256": "5baf1601c37b2cfc0358db77f75ddb7992df96cfe821f56269d16a7aea4e1434"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 867386,
+        "sha256": "74ca8ea0e37d6fb2f8e94cfd37f13b032c3f6ca54858fba46ea5b3fa86b952a1"
+      },
+      {
+        "name": "index.html",
+        "bytes": 5667,
+        "sha256": "362278c3687b9b898d099758ae58f252fe1bf4c5d740b64d3aa845a1c6bcdf1d"
+      }
+    ],
+    "reported": [
+      "spinon/platform.mjs"
+    ],
+    "mapped": [
+      "<worktree>/packages/platform/src/index.mjs"
+    ]
+  },
+  {
+    "framework": "react",
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 385832,
+        "sha256": "81748fbd7379d14ea0a6111805cb429917cc45ac42da9ea4071c38e1f6dcaa23"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 664225,
+        "sha256": "b2637ba4775eac7ac79db20bc36428bc042453b66c6c7ec00c62045688fe9f0f"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 983,
+        "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+      }
+    ],
+    "reported": [
+      "spinon/platform.mjs"
+    ],
+    "mapped": [
+      "<worktree>/packages/platform/src/index.mjs"
+    ]
+  },
+  {
+    "framework": "react",
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 385832,
+        "sha256": "a82102a2ae2c7700f9fe27c7bb5524f1da994f3ce6163f1cae4809901c69e7fa"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 664225,
+        "sha256": "c062fe3602287688a41ad299739a8414e98ee8917510128ccada68759a2ef2b4"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 983,
+        "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+      }
+    ],
+    "reported": [
+      "spinon/platform.mjs"
+    ],
+    "mapped": [
+      "<worktree>/packages/platform/src/index.mjs"
+    ]
+  },
+  {
+    "framework": "vue",
+    "platform": "web",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 170298,
+        "sha256": "306f8c7328b5047bf9d1f200cb3216b99b786c55ad53cad3f518f2ac4285f90c"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 585105,
+        "sha256": "5032c4329ed7902bcca49c550d6f8e06e1a3cb08680982a51c1344c1e4af4334"
+      },
+      {
+        "name": "index.html",
+        "bytes": 5667,
+        "sha256": "0a0dfc770123a8c86f777773341d988057772be511b97a43f939e4b7e370656f"
+      }
+    ],
+    "reported": [
+      "spinon/platform.mjs"
+    ],
+    "mapped": [
+      "<worktree>/packages/platform/src/index.mjs"
+    ]
+  },
+  {
+    "framework": "vue",
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 168703,
+        "sha256": "73b4f68b04e108c3c542f3be12653ea094350e3c8427dc3d5a05d934a81d64ce"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 525164,
+        "sha256": "1cc27d94c606007f7fb0fff7d1f283e5e156f3c044ae0096ee69edba830010f0"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 983,
+        "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+      }
+    ],
+    "reported": [
+      "spinon/platform.mjs"
+    ],
+    "mapped": [
+      "<worktree>/packages/platform/src/index.mjs"
+    ]
+  },
+  {
+    "framework": "vue",
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 168703,
+        "sha256": "1fd473ebd4a5b177f32254426a8eeaf01ce2a7b36ff09bb3a4d03ca57269002a"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 525164,
+        "sha256": "301277ea9745473a40ea9cc9e4d683ccd2983d6e1bfeae7c3bae1543e8758de9"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 983,
+        "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+      }
+    ],
+    "reported": [
+      "spinon/platform.mjs"
+    ],
+    "mapped": [
+      "<worktree>/packages/platform/src/index.mjs"
+    ]
+  },
+  {
+    "framework": "svelte",
+    "platform": "web",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 185806,
+        "sha256": "c897be1bbd819c9a6e7648ddb357bf90ac0cf8d9da59fc3393166c9e3e8bdbdc"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 559597,
+        "sha256": "a033da4cd76fa8dec5fd21a40e233954af9adfa3ca60d9a9a20f852e68b2be80"
+      },
+      {
+        "name": "index.html",
+        "bytes": 5667,
+        "sha256": "f605082b15574f908c1be6a48515b6776340346086a87a4757860db025fbe4b4"
+      }
+    ],
+    "reported": [
+      "spinon/platform.mjs"
+    ],
+    "mapped": [
+      "<worktree>/packages/platform/src/index.mjs"
+    ]
+  },
+  {
+    "framework": "svelte",
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 194502,
+        "sha256": "5b436cbebbca3c5a46c3bb8281b4ea266e91ba3420e6a49956fe32d884e5ca3e"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 616864,
+        "sha256": "552320c729fc41858a4e47e35b32be1f047d263cd69a798efc6b8e27259735e9"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 983,
+        "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+      }
+    ],
+    "reported": [
+      "spinon/platform.mjs"
+    ],
+    "mapped": [
+      "<worktree>/packages/platform/src/index.mjs"
+    ]
+  },
+  {
+    "framework": "svelte",
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 194502,
+        "sha256": "7ba404789b5e8b00d85be572defe6da371fdfaf4e9bb6930e82f3bddf428d855"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 616864,
+        "sha256": "1a2783c05eec00a9aef0cb14b0c00b35dd67a6d1ba5b780075929a358864c99b"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 983,
+        "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+      }
+    ],
+    "reported": [
+      "spinon/platform.mjs"
+    ],
+    "mapped": [
+      "<worktree>/packages/platform/src/index.mjs"
+    ]
+  }
+]

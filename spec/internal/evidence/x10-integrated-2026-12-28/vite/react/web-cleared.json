@@ -1,0 +1,42 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "label": "기록 동기화",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "label": "삭제 완료 23",
+      "tag": "p"
+    },
+    {
+      "enabled": false,
+      "label": "실행",
+      "tag": "button"
+    }
+  ],
+  "wire": [
+    {
+      "method": "GET",
+      "path": "/hold",
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "path": "/seen",
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "path": "/retry",
+      "body": ""
+    },
+    {
+      "method": "POST",
+      "path": "/note?q=%EC%84%9C%EC%9A%B8+73",
+      "body": "0001497fff"
+    }
+  ],
+  "aborted": true
+}

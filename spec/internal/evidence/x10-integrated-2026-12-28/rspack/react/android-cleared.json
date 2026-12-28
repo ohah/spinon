@@ -1,0 +1,123 @@
+{
+  "rows": [
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.LinearLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.view.SurfaceView",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 136,
+        "width": 1080,
+        "height": 2201
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "기록 동기화",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 210,
+        "width": 932,
+        "height": 84
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "삭제 완료 23",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 294,
+        "width": 932,
+        "height": 84
+      }
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "실행",
+      "value": "",
+      "enabled": false,
+      "frame": {
+        "x": 74,
+        "y": 378,
+        "width": 693,
+        "height": 136
+      }
+    }
+  ],
+  "wire": [
+    {
+      "method": "GET",
+      "path": "/hold",
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "path": "/seen",
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "path": "/retry",
+      "body": ""
+    },
+    {
+      "method": "POST",
+      "path": "/note?q=%EC%84%9C%EC%9A%B8+73",
+      "body": "0001497fff"
+    }
+  ],
+  "aborted": true
+}

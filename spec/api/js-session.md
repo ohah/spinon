@@ -6,6 +6,28 @@
 
 [JS 기본형](js-primitives.md)과 함께 쓰는 내부 구현의 호출 예제다. 화면 노드나 접근성 트리를 만들지 않는다. 아래 표의 모바일 결과는 Android API 37 에뮬레이터와 iOS 26.2 시뮬레이터에서 얻었다.
 
+## 프레임워크 통합
+
+2026-12-28 · 0.1.0-draft · [공통 작업](../../packages/cli/scripts/integrated-input.js) · [세 프레임워크의 화면](../../packages/cli/scripts/integrated-project.mjs) · [실행과 원본 대조](../internal/evidence/x10-integrated-2026-12-28/README.md)
+
+React, Vue와 Svelte 문서 앱은 Vite와 Rspack에서 같은 호스트 전역을 사용한다. 모바일은 기본 설정에서 전송·영구 저장·화면 상태 구독을 제공하지 않는다. 아래 예처럼 프로젝트에 필요한 항목을 선언하고 다시 빌드한다. 실제 전송 검사에서는 전용 로컬 서버와 실행마다 다른 포트를 사용했다.
+
+```json
+{
+  "schemaVersion": 1,
+  "renderer": "document",
+  "entry": "App.jsx",
+  "networkOrigin": "https://example.org",
+  "storageId": "notes",
+  "platformEvents": true
+}
+```
+
+- React의 useEffect, Vue의 onMounted·onUnmounted, Svelte의 onMount에서 [화면 상태](platform.md)를 구독하고 해제한다. 웹에서는 문서 가시성, Android에서는 Activity, iOS에서는 UIApplication의 활성 상태를 사용한다. 모바일의 비활성 상태에서는 타이머·프레임 실행이 보류될 수 있다. 앱 전환 중에 진행한 요청이 취소됐다고 가정하지 않는다.
+- [타이머](#타이머와-문서), [프레임](#프레임과-시계), [주소·인코딩·취소](js-primitives.md), [바이너리](#바이너리와-읽기-스트림)를 같은 버튼 콜백에서 사용한다. 요청한 [서버](network.md)가 503을 보내면 응답이 정상적으로 전달되고 ok가 false다. 취소나 전송 실패는 Promise 거절로 처리한다. 모바일은 프로젝트의 한 출처만 허용한다. 웹은 브라우저의 출처 정책을 따른다.
+- [설정 저장소](settings.md)는 로그인 사용자를 자동으로 판별하지 않는다. 사용자 키를 지정하고 로그아웃 시 삭제해야 한다. 문자열이 아닌 값을 보내면 TypeError로 거절한다. IndexedDB와 모바일 앱별 저장소에 비밀을 저장하지 않는다. 이 통합 앱의 복원은 같은 프로세스 복귀이며 재시작은 설정 API의 별도 기록을 참조한다.
+- 특정 입력과 런타임 조합을 확인한 비공개 계약이다. 일반 DOM 호환·임의 브라우저 라이브러리·물리 기기의 자원 제약까지 보장하지 않는다.
+
 ## 타이머와 문서
 
 [모바일 문서 앱](../internal/0121-gpu-document-wakeup.md)에서 타이머가 렌더러 문서를 바꾸면 입력을 기다리지 않고 최신 화면과 접근성 요소를 갱신한다. 비활성 중에는 새 타이머 선택을 보류한다. 이미 실행 중인 함수는 계속된다. 웹은 브라우저의 정책을 따른다.

@@ -1,0 +1,39 @@
+{
+  "device": {
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "framework": "svelte",
+  "bundler": "vite",
+  "config": {
+    "schemaVersion": 1,
+    "renderer": "document",
+    "entry": "App.svelte",
+    "platformEvents": true,
+    "networkOrigin": "http://127.0.0.1:64476",
+    "storageId": "sync_e9a254b2d94b",
+    "framework": "svelte"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 185806,
+      "sha256": "8009d8bf85b5da7f3a828096ecff403661f26ba4a14c67a6d8f803244d9cc9f7"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 559561,
+      "sha256": "29f1f12624217a9823d144725dc7c05e64f534d3eae7c4015f5893d1cf049608"
+    },
+    {
+      "name": "index.html",
+      "bytes": 5667,
+      "sha256": "011e0e75841a79e9e02366aa52ef2467947ec924020cc8bdf0838c3c6b52596d"
+    }
+  ]
+}

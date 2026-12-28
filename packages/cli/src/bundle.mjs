@@ -15,6 +15,14 @@ const platformModule = require.resolve('@spinon/platform');
 const extension = require.resolve('@spinon/platform/native');
 const rendererCore = createRequire(documentHost).resolve('@spinon/renderer');
 const adapters = new Map([
+  [virtualList,'spinon/virtual-list.mjs'],
+  [documentHost,'spinon/document.mjs'],
+  [extension,'spinon/native.mjs'],
+  [platformModule,'spinon/platform.mjs'],
+  [router,'spinon/router.mjs'],
+  ...['receiver','vue-router','tanstack','svelte'].map(key=>[
+    join(router,'../'+key+'.mjs'),'spinon/router/'+key+'.mjs',
+  ]),
   [rendererCore,'spinon/renderer.mjs'],
   [require.resolve('@spinon/vue'),'spinon/vue/document.mjs'],
   [require.resolve('@spinon/svelte'),'spinon/svelte/document.mjs'],
@@ -39,14 +47,9 @@ export function appShell(directory, separateStyle=false) {
 }
 
 export const nameFor = (file, base) => {
-  if (resolve(base,file) === virtualList) return 'spinon/virtual-list.mjs';
   // Vite 소스맵은 기본 출력 디렉터리에서 원본까지의 상대 경로를 준다.
   const adapter = adapters.get(resolve(base,file)) ?? adapters.get(resolve(base,'dist',file));
   if (adapter) return adapter;
-  if (resolve(base,file) === documentHost) return 'spinon/document.mjs';
-  if (resolve(base,file) === extension) return 'spinon/native.mjs';
-  if (resolve(base,file) === platformModule) return 'spinon/platform.mjs';
-  if (resolve(base,file) === router) return 'spinon/router.mjs';
   if (file === join(host,'../button-host.mjs')) return 'spinon/host';
   if (file === join(base,'.spinon-entry.jsx')) return 'spinon/entry.jsx';
   const name = file.replaceAll('\\','/');
