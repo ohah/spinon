@@ -67,6 +67,7 @@ unsafe extern "C" {
         text: *const u16,
         length: i32,
     ) -> i32;
+    pub(crate) fn spinon_v8_runtime_activate(runtime: *mut SpinonV8Runtime, node_id: i32) -> i32;
     pub(crate) fn spinon_v8_runtime_dispatch(runtime: *mut SpinonV8Runtime, node_id: i32) -> i32;
     pub(crate) fn spinon_v8_runtime_notify_memory_pressure(
         runtime: *mut SpinonV8Runtime,

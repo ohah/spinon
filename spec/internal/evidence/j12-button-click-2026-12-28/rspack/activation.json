@@ -1,0 +1,64 @@
+{
+  "bundler": "rspack",
+  "first": "link",
+  "mode": "--queue",
+  "events": "--dom",
+  "revision": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "native": "4c0d8f852bb70c5f2757676c378fc286a21f64f395c736b3799a3d6b2b68d727",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 456620,
+      "sha256": "560e9cfe4868a52f070a561f7a249b4d0d932cbd5b6dfb75747bdf3b7e3edbfa"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 543470,
+      "sha256": "aafd33ab6b6d59e66e0fc8f49e587d05d6123962b5fa9166ae723d3c89312364"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 490,
+      "sha256": "04bb4c5b6ca6ff1d979454bb3200058f2c5c2b72c64b3bdaff9db137302a9766"
+    }
+  ],
+  "rows": [
+    {
+      "saved": false,
+      "count": "누계 0 0 0"
+    },
+    {
+      "count": "누계 0 0 0",
+      "name": "이전 링크",
+      "accepted": false
+    },
+    {
+      "count": "누계 0 0 0",
+      "name": "이전 버튼",
+      "accepted": false
+    },
+    {
+      "count": "누계 0 0 0",
+      "name": "비활성",
+      "accepted": false
+    },
+    {
+      "count": "누계 0 0 0",
+      "name": "새 버튼",
+      "accepted": true
+    },
+    {
+      "count": "누계 1 0 1",
+      "name": "새 버튼",
+      "accepted": false
+    },
+    {
+      "count": "누계 1 0 1",
+      "name": "새 링크",
+      "accepted": true
+    },
+    {
+      "count": "누계 1 1 1"
+    }
+  ]
+}

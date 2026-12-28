@@ -114,6 +114,7 @@ struct SpinonV8Runtime {
   v8::Global<v8::Context> context;
   v8::Global<v8::Function> event_handler;
   v8::Global<v8::Function> install_dom_events;
+  v8::Global<v8::Function> activate_button;
   SpinonNodeCallback node_callback = nullptr;
   SpinonTextCallback text_callback = nullptr;
   SpinonDocumentCommitCallback document_commit_callback = nullptr;
@@ -1076,7 +1077,8 @@ extern "C" int32_t spinon_v8_runtime_dispatch(SpinonV8Runtime *runtime,
 }
 
 static int32_t DispatchEvent(SpinonV8Runtime *runtime, int32_t node_id,
-                             const uint16_t *text, int32_t length, double top, double height) {
+                             const uint16_t *text, int32_t length, double top, double height,
+                             bool presented = false) {
   if (length < 0 || length > 1048576 || (length && !text)) return -1;
   if (!runtime) return -1;
   runtime->error.clear();
@@ -1102,7 +1104,17 @@ static int32_t DispatchEvent(SpinonV8Runtime *runtime, int32_t node_id,
     auto handler = runtime->event_handler.Get(runtime->isolate);
     v8::Local<v8::Value> arguments[3] = {
         v8::Int32::New(runtime->isolate, node_id)};
-    if (height > 0) {
+    int argument_count = 1;
+    if (presented) {
+      if (runtime->activate_button.IsEmpty() || !runtime->renderer_claimed) {
+        runtime->error = "문서 렌더러의 입력 경로가 준비되지 않았습니다";
+        return -1;
+      }
+      arguments[1] = handler;
+      handler = runtime->activate_button.Get(runtime->isolate);
+      argument_count = 2;
+    } else if (height > 0) {
+      argument_count = 3;
       arguments[1] = v8::Number::New(runtime->isolate, top);
       arguments[2] = v8::Number::New(runtime->isolate, height);
     } else if (text) {
@@ -1113,10 +1125,11 @@ static int32_t DispatchEvent(SpinonV8Runtime *runtime, int32_t node_id,
         return -1;
       }
       arguments[1] = value;
+      argument_count = 2;
     }
     {
       ScopedSpinonTrace handler_trace("SpinonR05:v8-handler-call");
-      if (handler->Call(context, context->Global(), height > 0 ? 3 : text ? 2 : 1, arguments).IsEmpty()) {
+      if (handler->Call(context, context->Global(), argument_count, arguments).IsEmpty()) {
         runtime->was_terminated = try_catch.HasTerminated();
         runtime->error = ExceptionText(runtime->isolate, try_catch);
         return -1;
@@ -1134,6 +1147,11 @@ static int32_t DispatchEvent(SpinonV8Runtime *runtime, int32_t node_id,
     CollectDocumentAtSafePoint(runtime);
   }
   return result;
+}
+
+extern "C" int32_t spinon_v8_runtime_activate(SpinonV8Runtime *runtime, int32_t node_id) {
+  if (node_id <= 0) return -1;
+  return DispatchEvent(runtime, node_id, nullptr, 0, 0, 0, true);
 }
 
 extern "C" int32_t spinon_v8_runtime_dispatch_text(SpinonV8Runtime *runtime,
@@ -1232,6 +1250,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     runtime->node_wrappers.clear();
     runtime->event_handler.Reset();
     runtime->install_dom_events.Reset();
+    runtime->activate_button.Reset();
     runtime->modules.clear();
     runtime->context.Reset();
   }

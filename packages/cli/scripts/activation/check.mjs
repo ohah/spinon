@@ -9,8 +9,9 @@ import {compile} from '../../src/bundle.mjs';
 import {root,simctl,v8} from '../../src/common.mjs';
 import {digest} from '../../src/graph-files.mjs';
 
-const [path,id,bundler,first='button',mode]=process.argv.slice(2);
+const [path,id,bundler,first='button',mode,events]=process.argv.slice(2);
 assert.ok(!mode||mode==='--queue');
+assert.ok(!events||events==='--dom');
 assert.ok(['button','link'].includes(first));
 assert.ok(path&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(id,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
@@ -25,7 +26,14 @@ assert.ok(!sim('listapps').includes(bundle));
 const app=join(out,'Spinon.app'),plist=join(app,'Info.plist');
 mkdirSync(out,{mode:0o700});
 mkdirSync(app);
-const {code,shell,report}=await compile(source,'ios','production',bundler,false,'document');
+const project=events?join(out,'source'):source;
+if(events){
+  mkdirSync(project);
+  for(const file of ['App.css','spinon.json','App.jsx']){
+    copyFileSync(join(source,file==='App.jsx'?'Button.jsx':file),join(project,file));
+  }
+}
+const {code,shell,report}=await compile(project,'ios','production',bundler,false,'document');
 const literal=(name,value)=>{
   assert.ok(!value.includes(')SPINON"'));
   return 'static constexpr char '+name+'[] = R"SPINON('+value+')SPINON";\n';
@@ -54,7 +62,7 @@ try {
   sim('io','screenshot',join(out,'result.png'));
   const rows=JSON.parse(readFileSync(file,'utf8'));
   const native=digest(readFileSync(join(root,'packages/cli/native/ios.mm')));
-  writeFileSync(join(out,'result.json'),JSON.stringify({bundler,first,mode,revision,native,files:report.files,rows},null,2)+'\n');
+  writeFileSync(join(out,'result.json'),JSON.stringify({bundler,first,mode,events,revision,native,files:report.files,rows},null,2)+'\n');
   console.log(bundler,JSON.stringify(rows));
   assert.deepEqual(rows,[
     ...(mode?[{saved:false,count:'누계 0 0'}]:[]),
@@ -65,5 +73,5 @@ try {
     {name:'새 버튼',count:'누계 1 0',accepted:false},
     {name:'새 링크',count:'누계 1 0',accepted:true},
     {count:'누계 1 1'},
-  ]);
+  ].map(item=>events?{...item,count:item.count+(item.count.startsWith('누계 1 ')?' 1':' 0')}:item));
 } finally {sim('uninstall',bundle);}

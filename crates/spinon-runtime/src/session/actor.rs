@@ -366,6 +366,7 @@ pub(super) fn actor_loop(
             } => {
                 enum Event {
                     Click(i32),
+                    Activate(i32),
                     Change(i32, Vec<u16>),
                     Viewport(f64, f64),
                 }
@@ -401,7 +402,7 @@ pub(super) fn actor_loop(
                     }
                     DispatchTarget::Presented(key, node) => {
                         match callbacks.document.presented_target(key, node) {
-                            Ok(Some(id)) => Event::Click(id),
+                            Ok(Some(id)) => Event::Activate(id),
                             result => {
                                 let (status, report) = if result.is_err() {
                                     (
@@ -455,6 +456,10 @@ pub(super) fn actor_loop(
                             if value.is_empty() { &0 } else { value.as_ptr() },
                             value.len() as i32,
                         )
+                    },
+                    // 현재 제출 장면에서 소유권과 활성 여부를 확인한 입력만 DOM click을 만든다.
+                    Event::Activate(node_id) => unsafe {
+                        crate::v8::spinon_v8_runtime_activate(runtime, node_id)
                     },
                     Event::Click(node_id) => unsafe {
                         spinon_v8_runtime_dispatch(runtime, node_id)

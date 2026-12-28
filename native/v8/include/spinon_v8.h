@@ -159,6 +159,8 @@ typedef struct SpinonModuleGraph {
 int32_t spinon_v8_runtime_eval_graph(SpinonV8Runtime *runtime,
                                      const SpinonModuleGraph *graph);
 int32_t spinon_v8_runtime_dispatch(SpinonV8Runtime *runtime, int32_t node_id);
+/* 내부 전용. 실행 소유 스레드에서 현재 제출 장면과 같은 문서의 활성 렌더러 대상만 전달합니다. */
+int32_t spinon_v8_runtime_activate(SpinonV8Runtime *runtime, int32_t node_id);
 /* 문자열은 이 호출 동안만 빌린다. 길이 단위는 UTF-16 코드 유닛이다. */
 int32_t spinon_v8_runtime_dispatch_text(SpinonV8Runtime *runtime, int32_t node_id,
                                         const uint16_t *text, int32_t length);

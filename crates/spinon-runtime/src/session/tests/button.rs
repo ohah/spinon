@@ -264,3 +264,32 @@ fn contended_locks_never_wait_for_a_callback_or_a_queue_slot() {
         4
     );
 }
+
+#[test]
+fn presented_activation_is_distinct_from_numeric_dispatch_and_rejects_stale_input() {
+    let (session, _registry) = mounted("button:mount");
+    let doc = read(&session, |r| {
+        r.button_document.lock().unwrap().clone().unwrap()
+    });
+    let id = doc.root_children().next().unwrap().id();
+    let key = RuntimeRenderKey::new(
+        doc.generation(),
+        doc.document_revision(),
+        doc.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    );
+    assert_eq!(
+        session
+            .dispatch(EXTERNAL, super::TaskPriority::UserBlocking)
+            .status,
+        OK
+    );
+    assert_eq!(eval(&session, "button:error").status, OK);
+    assert_ne!(session.dispatch_presented(key, id).status, OK);
+    assert_eq!(session.dispatch_presented(key, id).status, OK);
+    assert_eq!(eval(&session, "button:remove").status, OK);
+    assert_ne!(session.dispatch_presented(key, id).status, OK);
+    let operations = read(&session, |r| r.operation_order.lock().unwrap().clone());
+    assert_eq!(operations, ["dispatch:47", "activate:47", "activate:47"]);
+}

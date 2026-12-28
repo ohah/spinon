@@ -107,10 +107,15 @@ bool InstallAbortSignals(v8::Isolate *iso, v8::Local<v8::Context> context) {
   auto *runtime = static_cast<SpinonV8Runtime *>(iso->GetData(0));
   if (runtime->install_dom_events.IsEmpty()) return false;
   v8::Local<v8::Value> args[] = {schedule, is_promise, runtime->install_dom_events.Get(iso)};
-  v8::Local<v8::Value> notify;
-  if (!setup.As<v8::Function>()->Call(context, context->Global(), 3, args).ToLocal(&notify) ||
-      !notify->IsFunction()) return false;
+  v8::Local<v8::Value> result;
+  if (!setup.As<v8::Function>()->Call(context, context->Global(), 3, args).ToLocal(&result) ||
+      !result->IsArray()) return false;
+  auto hooks = result.As<v8::Array>();
+  v8::Local<v8::Value> notify, activate;
+  if (!hooks->Get(context, 0).ToLocal(&notify) || !notify->IsFunction() ||
+      !hooks->Get(context, 1).ToLocal(&activate) || !activate->IsFunction()) return false;
   runtime->install_dom_events.Reset();
+  runtime->activate_button.Reset(iso, activate.As<v8::Function>());
   runtime->diagnostics.notify.Reset(iso, notify.As<v8::Function>());
   return true;
 }

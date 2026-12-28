@@ -232,6 +232,23 @@ extern "C" fn spinon_v8_runtime_dispatch_text(
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn spinon_v8_runtime_activate(
+    runtime: *mut super::SpinonV8Runtime,
+    node_id: i32,
+) -> i32 {
+    let runtime = unsafe { &*runtime.cast::<FakeV8Runtime>() };
+    runtime
+        .operation_order
+        .lock()
+        .unwrap()
+        .push(format!("activate:{node_id}"));
+    if runtime.reject_next_click.swap(false, Ordering::AcqRel) {
+        return -1;
+    }
+    0
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn spinon_v8_runtime_dispatch(
     runtime: *mut super::SpinonV8Runtime,
     node_id: i32,

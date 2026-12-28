@@ -27,13 +27,13 @@
 
 ## 이벤트
 
-플랫폼 입력 → 플랫폼 presentation 확인 신호로 선택한 frame의 좌표·대상 판정 또는 접근성 동작 → 노드 ID·이벤트 종류 → JS 핸들러 순서로 전달합니다. 이벤트는 대상 판정에 사용한 frame ID와 revision을 가져야 합니다. presentation 확인 신호가 광학 표시 완료를 증명하지는 않습니다. 내부 첫 클릭 전달의 frame 확인·입력 순서·stale target·handler 소유 정책은 [0023 S05 입력 이벤트 전달 계약](internal/0023-s05-event-delivery.md)에 제안했습니다. 그 계약은 구현되지 않았으며 공개 이벤트 호환을 보장하지 않습니다.
+플랫폼 입력 → 플랫폼 presentation 확인 신호로 선택한 frame의 좌표·대상 판정 또는 접근성 동작 → 노드 ID·이벤트 종류 → JS 핸들러 순서로 전달합니다. 이벤트는 대상 판정에 사용한 frame ID와 revision을 가져야 합니다. presentation 확인 신호가 광학 표시 완료를 증명하지는 않습니다. 내부 첫 클릭 전달의 frame 확인·입력 순서·stale target·handler 소유 정책은 [0023 S05 입력 이벤트 전달 계약](internal/0023-s05-event-delivery.md)에 제안했습니다. 일부를 내부 문서 앱에서 확인했습니다. 공개 이벤트 호환은 검증 대기입니다.
 
 기본 이벤트 handler는 UI·GPU 경로가 완료를 기다리지 않도록 JS 실행 경로에 비동기로 제출합니다. 이 정책만으로 preventDefault() 등 웹의 동기 이벤트 취소 의미를 지원한다고 약속하지 않습니다. 동기 기본 동작 제어는 별도 적합성 계약으로 남습니다.
 
-S05.1은 내부 입력 envelope와 callback owner 정책을 문서화했습니다. S05 제품 adapter와 실행 근거는 아직 없습니다. 오래된 revision의 최종 runtime 거부 경계, callback Global 회수 구현·V8 GC 연결은 실행 검증 전까지 미완료입니다. 이벤트 전파·기본 동작·동기 취소는 별도 범위로 남습니다.
+S05.1은 내부 입력 envelope와 callback owner 정책을 문서화했습니다. 내부 앱은 [JS 이벤트 전파와 리스너 수명](internal/0143-dom-events.md), [현재 제출 장면의 버튼 탭과 UIKit 활성화](internal/0144-button-click.md)를 확인했습니다. 문서 세대와 변경 번호가 같은 활성 버튼의 click을 JS 경로에서 캡처·대상·버블 순으로 보냅니다. 문서 캡처에서 전파를 멈추면 버튼 콜백을 건너뜁니다. 대상에서 취소한 상태는 문서 버블에서 읽을 수 있습니다. 플랫폼의 기본 동작을 동기 취소하는 기능은 열어 둡니다.
 
-첫 수직 구현의 목표는 button의 단일 손가락 tap에 대한 click입니다. 플랫폼 recognizer의 tap 판정은 웹과 같다고 간주하지 않습니다. onClick은 React adapter의 작성 문법이며 Vue·Svelte는 자체 문법을 사용합니다. onClick의 public event argument, DOM Event 전파·캡처, stopPropagation(), preventDefault(), pointer 취소, 키보드·접근성 활성화 순서는 아직 미정입니다. 분리된 target을 버리는 첫 내부 정책은 일부 Pointer Events mapped mouse event의 조상 target 권고와 차이가 있으며 웹 이벤트 동등성을 주장하지 않습니다. 기준과 제외 범위는 [0023](internal/0023-s05-event-delivery.md)에 둡니다.
+첫 수직 구현의 목표는 button의 단일 손가락 tap에 대한 click입니다. 플랫폼 recognizer의 tap 판정은 웹과 같다고 간주하지 않습니다. onClick은 React adapter의 작성 문법이며 Vue·Svelte는 자체 문법을 사용합니다. onClick의 public event argument, 일반 요소의 DOM Event 전파·캡처, stopPropagation(), preventDefault(), pointer 취소, 키보드·접근성 활성화 순서는 아직 미정입니다. 분리된 target을 버리는 첫 내부 정책은 일부 Pointer Events mapped mouse event의 조상 target 권고와 차이가 있으며 웹 이벤트 동등성을 주장하지 않습니다. 기준과 제외 범위는 [0023](internal/0023-s05-event-delivery.md)에 둡니다.
 
 ## 표시 프레임과 revision
 
