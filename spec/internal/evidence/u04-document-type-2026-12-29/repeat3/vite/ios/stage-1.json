@@ -1,0 +1,1645 @@
+{
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "글자 검사",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 62,
+        "x": 0,
+        "width": 320,
+        "height": 32
+      }
+    },
+    {
+      "label": "한글의표시 문단의길이",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 94,
+        "x": 0,
+        "width": 300,
+        "height": 32
+      }
+    },
+    {
+      "label": "Abc 한글 café 東京",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 126,
+        "x": 0,
+        "width": 320,
+        "height": 32
+      }
+    },
+    {
+      "label": "Abc 한글 café 東京",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 158,
+        "x": 0,
+        "width": 320,
+        "height": 32
+      }
+    },
+    {
+      "label": "가한東京",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 0,
+        "width": 320,
+        "height": 32
+      }
+    },
+    {
+      "label": "مرحبا بكم",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 222,
+        "x": 0,
+        "width": 320,
+        "height": 32
+      }
+    },
+    {
+      "label": "hello world",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 254,
+        "x": 0,
+        "width": 320,
+        "height": 32
+      }
+    },
+    {
+      "label": "글😀a",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 286,
+        "x": 0,
+        "width": 320,
+        "height": 48
+      }
+    },
+    {
+      "label": "줄이기",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 342,
+        "x": 0,
+        "width": 224,
+        "height": 56
+      }
+    }
+  ],
+  "scene": {
+    "platform": "ios",
+    "app": "dev.spinon.preview.p136b008fea1d778c",
+    "revision": 2,
+    "generation": 1,
+    "pid": "85865",
+    "source": "gpu-submit",
+    "frame": 2,
+    "submitUs": 3235,
+    "document": 3,
+    "render": 3,
+    "scale": 3,
+    "viewport": [
+      402,
+      778
+    ],
+    "scroll": [
+      0,
+      0
+    ],
+    "sceneKey": {
+      "generation": 1,
+      "document": 3,
+      "render": 3,
+      "style": 0,
+      "environment": 0,
+      "intrinsicSize": 0,
+      "scroll": 0,
+      "sequence": 3
+    },
+    "nodes": [
+      {
+        "node": 8,
+        "parent": 0,
+        "tag": "main",
+        "role": "main",
+        "disabled": false,
+        "bounds": [
+          0,
+          0,
+          1206,
+          1008
+        ],
+        "computed": {
+          "fontSize": 16,
+          "color": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            402,
+            336
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            402,
+            336
+          ]
+        },
+        "paintOrder": 2,
+        "hitTestOrder": 2,
+        "background": null
+      },
+      {
+        "node": 9,
+        "parent": 8,
+        "tag": "div",
+        "role": "generic",
+        "disabled": false,
+        "bounds": [
+          0,
+          0,
+          960,
+          1008
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            320,
+            336
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            320,
+            336
+          ]
+        },
+        "paintOrder": 3,
+        "hitTestOrder": 3,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 7,
+          "column": 10
+        }
+      },
+      {
+        "node": 10,
+        "parent": 9,
+        "tag": "p",
+        "role": "paragraph",
+        "disabled": false,
+        "bounds": [
+          0,
+          0,
+          960,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            320,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            320,
+            32
+          ]
+        },
+        "paintOrder": 4,
+        "hitTestOrder": 4,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 8,
+          "column": 5
+        }
+      },
+      {
+        "node": 11,
+        "parent": 10,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 12,
+        "parent": 9,
+        "tag": "p",
+        "role": "paragraph",
+        "disabled": false,
+        "bounds": [
+          0,
+          96,
+          900,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            300,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            300,
+            32
+          ]
+        },
+        "paintOrder": 5,
+        "hitTestOrder": 5,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 9,
+          "column": 5
+        }
+      },
+      {
+        "node": 13,
+        "parent": 12,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": null,
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.8078431487083435,
+            0.125490203499794,
+            0.125490203499794,
+            1
+          ],
+          "display": "inline",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 9,
+          "column": 45
+        }
+      },
+      {
+        "node": 14,
+        "parent": 13,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 15,
+        "parent": 12,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 16,
+        "parent": 12,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": null,
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.08235294371843338,
+            0.21176470816135406,
+            0.8745098114013672,
+            1
+          ],
+          "display": "inline",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 9,
+          "column": 86
+        }
+      },
+      {
+        "node": 17,
+        "parent": 16,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 18,
+        "parent": 9,
+        "tag": "p",
+        "role": "paragraph",
+        "disabled": false,
+        "bounds": [
+          0,
+          192,
+          960,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            320,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            320,
+            32
+          ]
+        },
+        "paintOrder": 6,
+        "hitTestOrder": 6,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 10,
+          "column": 5
+        }
+      },
+      {
+        "node": 19,
+        "parent": 18,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 20,
+        "parent": 9,
+        "tag": "p",
+        "role": "paragraph",
+        "disabled": false,
+        "bounds": [
+          0,
+          288,
+          960,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            320,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            320,
+            32
+          ]
+        },
+        "paintOrder": 7,
+        "hitTestOrder": 7,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 11,
+          "column": 5
+        }
+      },
+      {
+        "node": 21,
+        "parent": 20,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 22,
+        "parent": 9,
+        "tag": "p",
+        "role": "paragraph",
+        "disabled": false,
+        "bounds": [
+          0,
+          384,
+          960,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            320,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            320,
+            32
+          ]
+        },
+        "paintOrder": 8,
+        "hitTestOrder": 8,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 12,
+          "column": 5
+        }
+      },
+      {
+        "node": 23,
+        "parent": 22,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": [
+          0,
+          384,
+          120,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            40,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            40,
+            32
+          ]
+        },
+        "paintOrder": 14,
+        "hitTestOrder": 14,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 12,
+          "column": 27
+        }
+      },
+      {
+        "node": 24,
+        "parent": 23,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 25,
+        "parent": 22,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": [
+          120,
+          384,
+          120,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            40,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            40,
+            32
+          ]
+        },
+        "paintOrder": 15,
+        "hitTestOrder": 15,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 12,
+          "column": 41
+        }
+      },
+      {
+        "node": 26,
+        "parent": 25,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 27,
+        "parent": 22,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": [
+          240,
+          384,
+          120,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            40,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            40,
+            32
+          ]
+        },
+        "paintOrder": 16,
+        "hitTestOrder": 16,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 12,
+          "column": 55
+        }
+      },
+      {
+        "node": 28,
+        "parent": 27,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 29,
+        "parent": 22,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": [
+          360,
+          384,
+          120,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            40,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            40,
+            32
+          ]
+        },
+        "paintOrder": 17,
+        "hitTestOrder": 17,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 12,
+          "column": 69
+        }
+      },
+      {
+        "node": 30,
+        "parent": 29,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 31,
+        "parent": 9,
+        "tag": "p",
+        "role": "paragraph",
+        "disabled": false,
+        "bounds": [
+          0,
+          480,
+          960,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            320,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            320,
+            32
+          ]
+        },
+        "paintOrder": 9,
+        "hitTestOrder": 9,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 13,
+          "column": 5
+        }
+      },
+      {
+        "node": 32,
+        "parent": 31,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": null,
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.8078431487083435,
+            0.125490203499794,
+            0.125490203499794,
+            1
+          ],
+          "display": "inline",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 13,
+          "column": 18
+        }
+      },
+      {
+        "node": 33,
+        "parent": 32,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 34,
+        "parent": 31,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 35,
+        "parent": 31,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": null,
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.08235294371843338,
+            0.21176470816135406,
+            0.8745098114013672,
+            1
+          ],
+          "display": "inline",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 13,
+          "column": 59
+        }
+      },
+      {
+        "node": 36,
+        "parent": 35,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 37,
+        "parent": 9,
+        "tag": "div",
+        "role": "generic",
+        "disabled": false,
+        "bounds": [
+          0,
+          576,
+          960,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            320,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            320,
+            32
+          ]
+        },
+        "paintOrder": 10,
+        "hitTestOrder": 10,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 14,
+          "column": 5
+        }
+      },
+      {
+        "node": 38,
+        "parent": 37,
+        "tag": "p",
+        "role": "paragraph",
+        "disabled": false,
+        "bounds": [
+          0,
+          576,
+          960,
+          96
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            320,
+            32
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            320,
+            32
+          ]
+        },
+        "paintOrder": 11,
+        "hitTestOrder": 11,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 14,
+          "column": 20
+        }
+      },
+      {
+        "node": 39,
+        "parent": 38,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": null,
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.8078431487083435,
+            0.125490203499794,
+            0.125490203499794,
+            1
+          ],
+          "display": "inline",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 14,
+          "column": 23
+        }
+      },
+      {
+        "node": 40,
+        "parent": 39,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 41,
+        "parent": 38,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 42,
+        "parent": 38,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": null,
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            0.08235294371843338,
+            0.21176470816135406,
+            0.8745098114013672,
+            1
+          ],
+          "display": "inline",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 14,
+          "column": 64
+        }
+      },
+      {
+        "node": 43,
+        "parent": 42,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 44,
+        "parent": 9,
+        "tag": "p",
+        "role": "paragraph",
+        "disabled": false,
+        "bounds": [
+          0,
+          672,
+          960,
+          144
+        ],
+        "computed": {
+          "fontSize": 28,
+          "color": [
+            0.062745101749897,
+            0.062745101749897,
+            0.062745101749897,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            320,
+            48
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "contentSize": [
+            320,
+            48
+          ]
+        },
+        "paintOrder": 12,
+        "hitTestOrder": 12,
+        "background": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 15,
+          "column": 5
+        }
+      },
+      {
+        "node": 45,
+        "parent": 44,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": null,
+        "computed": {
+          "fontSize": 28,
+          "color": [
+            0.8078431487083435,
+            0.125490203499794,
+            0.125490203499794,
+            1
+          ],
+          "display": "inline",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 15,
+          "column": 26
+        }
+      },
+      {
+        "node": 46,
+        "parent": 45,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 47,
+        "parent": 44,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 48,
+        "parent": 44,
+        "tag": "span",
+        "role": "generic",
+        "disabled": false,
+        "bounds": null,
+        "computed": {
+          "fontSize": 28,
+          "color": [
+            0.08235294371843338,
+            0.21176470816135406,
+            0.8745098114013672,
+            1
+          ],
+          "display": "inline",
+          "boxSizing": "content-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": null,
+        "location": {
+          "file": "App.jsx",
+          "line": 15,
+          "column": 60
+        }
+      },
+      {
+        "node": 49,
+        "parent": 48,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      },
+      {
+        "node": 50,
+        "parent": 9,
+        "tag": "button",
+        "role": "button",
+        "disabled": false,
+        "bounds": [
+          0,
+          840,
+          672,
+          168
+        ],
+        "computed": {
+          "fontSize": 20,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "display": "block",
+          "boxSizing": "border-box",
+          "position": "static",
+          "opacity": 1,
+          "visibility": null,
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "zIndex": null,
+          "pointerEvents": "auto"
+        },
+        "boxModel": {
+          "borderSize": [
+            224,
+            56
+          ],
+          "margin": [
+            8,
+            0,
+            8,
+            0
+          ],
+          "border": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": [
+            1,
+            6,
+            1,
+            6
+          ],
+          "contentSize": [
+            212,
+            54
+          ]
+        },
+        "paintOrder": 13,
+        "hitTestOrder": 13,
+        "background": [
+          0.08235294371843338,
+          0.27843138575553894,
+          0.7843137383460999,
+          1
+        ],
+        "location": {
+          "file": "App.jsx",
+          "line": 16,
+          "column": 5
+        }
+      },
+      {
+        "node": 51,
+        "parent": 50,
+        "tag": "#text",
+        "role": "text",
+        "disabled": false,
+        "bounds": null
+      }
+    ]
+  }
+}

@@ -358,3 +358,24 @@ test('측정 중 앞뒤 빈 공간은 제외하고 키 교체와 해제 뒤의 �
   })),/등록 거부/);
   assert.ok(registrations.at(-1).closed);
 });
+
+test('문단의 방향을 바꾸고 해제할 때 같은 노드를 사용한다',async()=>{
+  const {root,batches}=fixture();
+  const change=dir=>root.render(h('p',{dir},'글'));
+  change('RTL');
+  for(const dir of ['auto','rtl ','','ltr\n',true,1,{}]){
+    const other=fixture();
+    assert.throws(()=>other.root.render(h('div',{dir})),TypeError);
+    assert.equal(other.batches.length,0);
+  }
+  for(const tag of ['span','img','a','button','input','ul','li']){
+    assert.throws(()=>fixture().root.render(h(tag,{dir:'rtl'})),/지원하지 않는 속성/);
+  }
+  const initial=batches[0].find(op=>op.name==='dir');
+  assert.equal(initial.value,'RTL');
+  change('ltr');
+  assert.deepEqual(batches[1],[{...initial,value:'ltr'}]);
+  change(null);
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:initial.node,name:'dir'}]);
+  await root.unmount();
+});

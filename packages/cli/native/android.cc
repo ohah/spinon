@@ -2,6 +2,7 @@
 #include <android/native_window_jni.h>
 #include <jni.h>
 #include "app.h"
+#include "android_emoji.h"
 
 struct AndroidHost : AppHost {
   using AppHost::AppHost;
@@ -31,6 +32,8 @@ static AndroidHost *app(jlong ptr) { return reinterpret_cast<AndroidHost *>(ptr)
 
 extern "C" JNIEXPORT jlong JNICALL
 Java_dev_spinon_counter_SpinonActivity_create(JNIEnv *env, jobject owner, jstring directory) {
+  spinon_emoji::install(env);
+  if (env->ExceptionCheck()) return 0;
   const char *path = env->GetStringUTFChars(directory, nullptr);
   if (!path) return 0;
   auto *host = new AndroidHost(path);

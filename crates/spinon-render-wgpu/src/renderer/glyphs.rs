@@ -22,6 +22,7 @@ struct GlyphVertex {
     position: [f32; 2],
     uv: [f32; 2],
     color: [f32; 4],
+    rgba: u32,
 }
 
 #[derive(Default)]
@@ -95,8 +96,8 @@ impl RuntimeGlyphRenderer {
             label: Some("spinon-runtime-glyph-shader"),
             source: wgpu::ShaderSource::Wgsl(GLYPH_SHADER.into()),
         });
-        const ATTRIBUTES: [wgpu::VertexAttribute; 3] =
-            wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x2, 2 => Float32x4];
+        const ATTRIBUTES: [wgpu::VertexAttribute; 4] =
+            wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32x2, 2 => Float32x4,3=>Uint32];
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("spinon-runtime-glyph-pipeline"),
             layout: Some(&pipeline_layout),
@@ -227,6 +228,7 @@ impl RuntimeGlyphRenderer {
                     &self.bind_group_layout,
                     &self.sampler,
                     &atlas_data,
+                    self.encode_srgb_color,
                 )?);
                 if self
                     .cache_bytes
@@ -365,7 +367,7 @@ fn append_text_vertices(
     );
     let origin_x = snap_origin(base_x, scale, scale_x);
     let origin_y = snap_origin(base_y, scale, scale_y);
-    let clip = QuadClip::new(clip, mask, mapping);
+    let clip = QuadClip::new(clip, mask, mapping, atlas.rgba);
     let encode = |channel| {
         if encode_srgb_color {
             srgb_to_linear(channel)
@@ -439,7 +441,12 @@ fn append_text_vertices(
             .glyph_colors()
             .and_then(|colors| colors.get(glyph_index).copied())
             .unwrap_or_else(|| text.color());
-        clip.push(vertices, quad, encode(glyph_color), |x, y| {
+        let tint = if glyph.is_rgba() {
+            [1.0, 1.0, 1.0, glyph_color.alpha()]
+        } else {
+            encode(glyph_color)
+        };
+        clip.push(vertices, quad, tint, |x, y| {
             [
                 (f64::from(atlas_x) + (x - left) * scale) / size[0],
                 (f64::from(atlas_y) + (y - top) * scale) / size[1],
@@ -473,12 +480,18 @@ impl Quad {
 /// 문단의 clip과 화면 안에 보이는 부분만 정점으로 만듭니다.
 struct QuadClip {
     visible: Quad,
+    rgba: bool,
     mask: RuntimeRoundedMask,
     mapping: CssToSurfaceMapping,
 }
 
 impl QuadClip {
-    fn new(clip: CssClip, mask: RuntimeRoundedMask, mapping: CssToSurfaceMapping) -> Self {
+    fn new(
+        clip: CssClip,
+        mask: RuntimeRoundedMask,
+        mapping: CssToSurfaceMapping,
+        rgba: bool,
+    ) -> Self {
         let [left, top, right, bottom] = mapping.snapped_clip_css(clip);
         let screen = mapping.visible_css();
         let visible = Quad {
@@ -489,6 +502,7 @@ impl QuadClip {
         };
         Self {
             visible,
+            rgba,
             mask,
             mapping,
         }
@@ -549,6 +563,7 @@ impl QuadClip {
             Ok(GlyphVertex {
                 position: [self.mapping.x_to_ndc(x)?, self.mapping.y_to_ndc(y)?],
                 uv: [u as f32, v as f32],
+                rgba: u32::from(self.rgba),
                 color,
             })
         };

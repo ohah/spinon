@@ -65,6 +65,7 @@ fn atlas_rows_keep_each_glyph_coverage_and_cache_dimensions_are_part_of_key() {
         placements: Vec::new(),
         solid: None,
         pixels: atlas.pixels.clone(),
+        rgba: false,
     };
     let same_bytes_same_shape = MaskAtlasData {
         width: atlas.width,
@@ -72,6 +73,7 @@ fn atlas_rows_keep_each_glyph_coverage_and_cache_dimensions_are_part_of_key() {
         placements: Vec::new(),
         solid: None,
         pixels: atlas.pixels.clone(),
+        rgba: false,
     };
     let key = |atlas: &MaskAtlasData| {
         let mut hasher = sha2::Sha256::new();

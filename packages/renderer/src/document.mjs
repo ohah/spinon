@@ -1,7 +1,7 @@
 const html = 'http://www.w3.org/1999/xhtml';
 const fields = new Map([
-  ['div', []], ['button', ['disabled']], ['span', []], ['input', ['type', 'value', 'disabled', 'placeholder']],
-  ['img', ['src', 'alt']], ['p', []], ['a', ['href']], ['ul', []], ['li', []],
+  ['div', ['dir']], ['button', ['disabled']], ['span', []], ['input', ['type', 'value', 'disabled', 'placeholder']],
+  ['img', ['src', 'alt']], ['p', ['dir']], ['a', ['href']], ['ul', []], ['li', []],
 ]);
 
 // 문법을 제한해 변수 값이 다른 선언을 만들지 못하도록 한다. 계산은 Stylo가 맡는다.
@@ -100,6 +100,9 @@ export function attributes(type, props, sourceAttribute) {
       if (value) attrs.set(key, '');
     } else {
       if (typeof value !== 'string') throw new TypeError(key + '에는 문자열이 필요합니다');
+      if (key === 'dir' && !/^(ltr|rtl)$/i.test(value)) {
+        throw new TypeError('문단 방향은 ltr 또는 rtl이어야 합니다');
+      }
       attrs.set(key === 'className' ? 'class' : key, value);
     }
   }

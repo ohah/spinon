@@ -1,0 +1,20 @@
+[
+  {
+    "bundler": "vite",
+    "yellow": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "bundler": "rspack",
+    "yellow": [
+      0,
+      2400,
+      0,
+      2400
+    ]
+  }
+]

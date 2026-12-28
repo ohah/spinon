@@ -1,0 +1,6 @@
+{"bundler":"vite","platform":"web","boxes":36,"geometry":0,"axError":0,"steps":[{"height":64,"yellow":267},{"height":32,"yellow":267},{"height":64,"yellow":267},{"height":32,"yellow":267}]}
+{"bundler":"vite","platform":"android","boxes":36,"geometry":0,"axError":0.190476190476204,"steps":[{"height":64,"yellow":3697},{"height":32,"yellow":3697},{"height":64,"yellow":3697},{"height":32,"yellow":3697}]}
+{"bundler":"vite","platform":"ios","boxes":36,"geometry":0,"axError":0,"steps":[{"height":64,"yellow":2398},{"height":32,"yellow":2398},{"height":64,"yellow":2398},{"height":32,"yellow":2398}]}
+{"bundler":"rspack","platform":"web","boxes":36,"geometry":0,"axError":0,"steps":[{"height":64,"yellow":267},{"height":32,"yellow":267},{"height":64,"yellow":267},{"height":32,"yellow":267}]}
+{"bundler":"rspack","platform":"android","boxes":36,"geometry":0,"axError":0.190476190476204,"steps":[{"height":64,"yellow":3697},{"height":32,"yellow":3697},{"height":64,"yellow":3697},{"height":32,"yellow":3697}]}
+{"bundler":"rspack","platform":"ios","boxes":36,"geometry":0,"axError":0,"steps":[{"height":64,"yellow":2398},{"height":32,"yellow":2398},{"height":64,"yellow":2398},{"height":32,"yellow":2398}]}

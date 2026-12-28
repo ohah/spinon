@@ -12,6 +12,8 @@ mod controls;
 mod document_wakeup;
 #[cfg(feature = "embedded-graph")]
 mod embedded;
+#[cfg(any(target_os = "android", target_os = "ios"))]
+mod emoji;
 #[cfg(feature = "c04-runtime-gpu-fixture-test")]
 mod fixtures;
 mod frames;

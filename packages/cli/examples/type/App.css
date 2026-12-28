@@ -1,0 +1,11 @@
+body { margin: 0; background: #ffffff; }
+.page { width: 320px; color: #101010; font-family: sans-serif; font-size: 20px; line-height: 32px; }
+p { margin: 0; text-align: start; }
+.narrow { width: 152px; word-break: keep-all; }
+.wide { width: 300px; word-break: keep-all; }
+.first { color: #ce2020; }
+.second { color: #1536df; }
+.missing { font-family: "SpinonMissingType", sans-serif; }
+.glyphs span { display: inline-block; width: 40px; }
+.emoji { font-size: 28px; line-height: 48px; }
+button { display: block; width: 224px; height: 56px; border: 0; background: #1547c8; color: #ffffff; font-size: 20px; margin: 8px 0; }

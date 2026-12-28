@@ -17,6 +17,14 @@
 - `<meta name="viewport">`에서 얻은 layout viewport와 visual viewport를 분리해 유지한다. 이 기본 root HTML GPU host는 환경 snapshot의 `device_scale_factor`와 초기 `page_scale`을 environment revision에 묶어 root HTML render scene에 적용한다. scene revision이 snapshot과 다르거나 mapping이 없으면 scene publish를 거부한다. CSS layout, media query, scene CSS viewport와 hit-test frame은 CSS px로 남는다.
 - 화면 text는 Parley/Fontique Android system-font 또는 Apple CoreText backend를 사용한다. 테스트 fixture의 Ahem/Noto payload를 기본 artifact로 복사하지 않는다. 실제 선택 family와 glyph metrics는 대상 OS/font database에 따라 달라진다. Android의 `sans-serif`와 `system-ui`는 Roboto, `monospace`는 Droid Sans Mono를 쓴다. 시스템의 `fonts.xml`에 적힌 글꼴과 같다.
 
+## 문단의 색 글자
+
+0.1.0-draft · U04. [문서 앱](../api/cli.md#문단의-방향)의 방향과 줄바꿈은 조판할 때 결정한다. 색 글자는 [Parley가 배치한 원점과 기준선](../../crates/spinon-text-layout/src/engine/raster.rs)을 사용한다. 회전하지 않은 시스템 글꼴 경로에서 COLR·sbix·CBDT 표가 있고 한 글리프로 조판한 [이모지](../../crates/spinon-text-layout/src/engine/emoji.rs)라면 앱의 렌더 스레드가 [Android Canvas](../../packages/cli/native/SpinonEmoji.java) 또는 [iOS CoreText](../../packages/cli/native/ios_emoji.h)를 호출한다. 테스트용 글꼴을 앱에 넣지 않는다.
+
+[등록 함수](../../crates/spinon-ffi/src/runtime_gpu/ffi/emoji.rs)는 프로세스 수명의 콜백 하나를 최초 한 번 받는다. 입력 문자는 UTF-8 기준 최대 128바이트이고 함수에는 UTF-16 주소와 단위 수를 준다. 크기는 물리 픽셀로 0보다 크고 512 이하다. 투명하게 초기화한 정사각형의 한 변은 글자 크기의 두 배를 올림한 값이다. 원점과 기준선을 받으며 호출 중에만 읽고 쓰고 0xAARRGGBB를 남긴다. 등록하지 않았거나 그리지 못하면 기존 Swash 경로로 돌아간다. 해당 경로에서 그림을 얻지 못하면 빈자리가 생길 수 있다. 글꼴·복합 문자·회전별 전체 호환은 미검증이다.
+
+[장면](../../crates/spinon-render/src/runtime/text.rs)은 단색 마스크 또는 알파를 곱하지 않은 sRGB RGBA를 저장한다. 잘못된 길이와 크기를 거부한다. 배경을 글자로 오릴 때는 알파만 쓴다. [GPU 저장 공간](../../crates/spinon-render-wgpu/src/renderer/glyphs/atlas.rs)은 단색 문단에서 픽셀당 1바이트, 색 글자가 있는 문단에서 4바이트이며 64 MiB 한도를 유지한다. 같은 줄의 단색 글자는 지정한 색, 색 글자는 본래 색으로 그리며 글자색의 알파와 잘림은 두 경우 모두 반영한다. [GPU 읽기와 앱 화면](evidence/u04-document-type-2026-12-29/README.md)에서 혼합 줄을 대조했다.
+
 ## 지원 subset
 
 - visible namespace는 HTML만 허용한다. visible `display:block` element는 기존 Block/paint profile을 사용한다. `display:none` subtree는 layout/paint에서 제외한다. 쓸 수 있는 요소와 기본 스타일은 [요소의 기본 스타일](#요소의-기본-스타일)에서 정한다.

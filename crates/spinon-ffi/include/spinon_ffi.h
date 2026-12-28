@@ -345,6 +345,14 @@ int32_t spinon_runtime_ua_cascade_probe(char *output, size_t output_capacity);
 void spinon_runtime_session_free(SpinonRuntimeSession *session);
 
 #if defined(SPINON_ENABLE_C04_RUNTIME_GPU) && SPINON_ENABLE_C04_RUNTIME_GPU
+#if defined(__ANDROID__) || (defined(__APPLE__) && TARGET_OS_IOS)
+/* 프로세스 수명의 그리기 함수 한 개를 등록한다. UTF-16과 출력은 호출 중에만 유효하다.
+   렌더 스레드에서 side²개 0xAARRGGBB(알파를 곱하기 전)를 쓰고 성공 시 1을 반환한다. */
+typedef int32_t (*SpinonEmojiPainter)(const uint16_t *text, size_t units, float size,
+                                      uint32_t side, uint32_t x, uint32_t baseline,
+                                      uint32_t *argb);
+int32_t spinon_runtime_gpu_install_emoji_painter(SpinonEmojiPainter painter);
+#endif
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new(char *output,
                                                   size_t output_capacity);
 /* 최대 1 MiB UTF-8 HTML을 렌더러 소유로 시작합니다. 해제는 host_free로 합니다. */

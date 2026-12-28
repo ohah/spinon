@@ -89,7 +89,14 @@ impl RuntimeInkMask {
             let left = start[0] + glyph.origin_x_px() + glyph.left_px();
             let top = start[1] + glyph.baseline_y_px() + glyph.top_px();
             let width = glyph.width_px().max(1) as usize;
-            for (index, covered) in glyph.pixels().iter().enumerate() {
+            let stride = if glyph.is_rgba() { 4 } else { 1 };
+            for (index, covered) in glyph
+                .pixels()
+                .iter()
+                .skip(stride - 1)
+                .step_by(stride)
+                .enumerate()
+            {
                 if *covered > 0 {
                     let at = [index % width, index / width].map(|px| px as i32);
                     self.add([left + at[0], top + at[1]], *covered);

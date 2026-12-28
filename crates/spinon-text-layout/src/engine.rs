@@ -14,6 +14,7 @@ mod align;
 mod break_lines;
 pub(crate) mod decorations;
 mod device_pixels;
+mod emoji;
 mod fonts;
 mod glyphs;
 mod inline_boxes;

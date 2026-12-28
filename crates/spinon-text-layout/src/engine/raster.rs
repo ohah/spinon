@@ -91,6 +91,8 @@ impl TextLayoutEngine {
             let font = FontRef::from_index(run.font_data.data.as_ref(), font_index)
                 .ok_or_else(|| TextLayoutError::InvalidRasterFont(run.font_family.clone()))?;
             let font_glyph_count = font.glyph_metrics(&[]).glyph_count();
+            let color_font =
+                self.system_fonts && turn.is_none() && super::emoji::is_color_font(font);
             let mut scaler = scale_context
                 .builder(font)
                 .size(pixel_size)
@@ -158,9 +160,25 @@ impl TextLayoutEngine {
                     (skew, turn) => skew.or(turn),
                 });
                 let is_drawn = is_drawn((run_index, glyph_index));
-                let image = is_drawn.then(|| renderer.render(&mut scaler, glyph_id));
-                let bitmap = match image.flatten() {
-                    Some(image) => checked_bitmap(image, layout.paragraph, glyph.id)?,
+                // 단일 글리프로 조판된 묶음만 시스템에 보낸다. 한 묶음의 중복 출력을 피한다.
+                let single = |next: Option<&crate::TextGlyph>| {
+                    next.is_none_or(|other| other.cluster_text_range != glyph.cluster_text_range)
+                };
+                let bitmap = if is_drawn
+                    && color_font
+                    && single(glyph_index.checked_sub(1).and_then(|i| run.glyphs.get(i)))
+                    && single(run.glyphs.get(glyph_index + 1))
+                {
+                    super::emoji::paint(&layout.text[glyph.cluster_text_range.clone()], pixel_size)
+                } else {
+                    None
+                };
+                let bitmap = match bitmap {
+                    Some(image) => Some(image),
+                    None if is_drawn => match renderer.render(&mut scaler, glyph_id) {
+                        Some(image) => checked_bitmap(image, layout.paragraph, glyph.id)?,
+                        None => None,
+                    },
                     None => None,
                 };
                 if let Some(bitmap) = &bitmap {

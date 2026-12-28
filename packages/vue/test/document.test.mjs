@@ -148,3 +148,20 @@ test('반응형 style 객체에서 바뀐 변수와 사라진 변수만 다시 �
   await root.flush();
   assert.deepEqual(batches[2],[{type:'removeAttribute',node:1,name:'style'}]);
 });
+
+test('문단의 방향을 바꾸고 해제할 때 같은 노드를 사용한다',async()=>{
+  const {root,batches}=fixture();
+  const value=ref('RTL');
+  root.mount({render:()=>h('div',{dir:value.value},'글')});
+  const change=v=>{value.value=v};
+  assert.throws(()=>fixture().root.mount({render:()=>h('p',{dir:'auto'},'글')}),TypeError);
+  const initial=batches[0].find(op=>op.name==='dir');
+  assert.equal(initial.value,'RTL');
+  change('ltr');
+  await root.flush();
+  assert.deepEqual(batches[1],[{...initial,value:'ltr'}]);
+  change(null);
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:initial.node,name:'dir'}]);
+  await root.unmount();
+});

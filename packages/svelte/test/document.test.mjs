@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'svelte/compiler';
 
 const variants = {
+  dir:'<script>let dir=$state("RTL");export function change(v){dir=v}</script><p {dir}>글</p>',
+  autoDir:'<div dir="auto">글</div>',
   theme:'<script>let ink = $state("#aabbcc"); export function change(v){ink=v}</script><p style:--ink={ink}>테마</p>',
   badTheme:'<p style:--ink={"1;--other:2"}>테마</p>',
   badTag:'<main>내용</main>',
@@ -133,7 +135,7 @@ test('해제 직전 변경을 폐기하고 같은 루트에 다시 붙인다',as
 });
 
 test('유효하지 않은 요소와 여러 루트는 발행하지 않는다',()=>{
-  for (const name of ['badTag','badAttribute','badRoot','badTheme']) {
+  for (const name of ['badTag','badAttribute','badRoot','badTheme','autoDir']) {
     const {root,batches} = fixture();
     assert.throws(()=>root.mount(examples[name]),TypeError);
     assert.equal(root.inspect().failed,true);
@@ -174,5 +176,20 @@ test('컴파일한 style 지시자의 변수를 설정하고 해제한다',async
   view.change(null);
   await root.flush();
   assert.deepEqual(batches[2],[{type:'removeAttribute',node:1,name:'style'}]);
+  await root.unmount();
+});
+
+test('문단의 방향을 바꾸고 해제할 때 같은 노드를 사용한다',async()=>{
+  const {root,batches}=fixture();
+  const view=root.mount(examples.dir);
+  const change=v=>view.change(v);
+  const initial=batches[0].find(op=>op.name==='dir');
+  assert.equal(initial.value,'RTL');
+  change('ltr');
+  await root.flush();
+  assert.deepEqual(batches[1],[{...initial,value:'ltr'}]);
+  change(null);
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:initial.node,name:'dir'}]);
   await root.unmount();
 });

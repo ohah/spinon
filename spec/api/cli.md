@@ -94,6 +94,19 @@ bun run spinon build --project studio --platform ios --out studio-ios --bundler 
 - 예제의 경로를 `--project packages/cli/examples/form` 또는 `--project packages/cli/examples/feed`로 바꾸면 한 줄 편집·끌기와 한글 검색·상세 화면을 확인할 수 있다. 피드의 PNG는 저장소 assets에서 가져오고 Vite·Rspack 모두 단일 JS에 포함한다. 모바일 입력 종류와 편집기 표시 범위는 [0109](../internal/0109-document-controls.md)를 따른다.
 - 현재 문서 프로젝트는 create·build·analyze와 [웹 dev](#문서-앱의-웹-개발) 및 [모바일 dev](#문서-앱의-모바일-개발)에서 지원한다. graph로 문서 프로젝트를 실행하거나 잘못된 렌더러 옵션을 전달하면 USAGE(2)다. 설정 파일에서 알 수 없는 renderer 값은 PROJECT(3)다. Vite와 Rspack의 [화면 비교 결과](../internal/evidence/s05-react-gpu-2026-12-28/README.md)를 참조한다.
 
+## 문단의 방향
+
+2026-12-29 · 0.1.0-draft · U04. 모바일 문서 앱에서는 React, Vue, Svelte의 `div`와 `p`에 `dir="ltr"`, `dir="rtl"`을 쓴다. ASCII 대소문자를 구분하지 않고 입력한 값을 속성에 저장한다. 값이 null이나 undefined이면 제거한다. 방향은 하위 문단에 상속되며 CSS로 바꿀 수 있다. [실행 예제](../../packages/cli/examples/type/App.jsx)는 폭이 바뀔 때 정렬되는 쪽을 바꾼다.
+
+```jsx
+<div dir="rtl">
+  <p><span>مرحبا</span> بكم</p>
+  <p dir="ltr">hello world</p>
+</div>
+```
+
+`dir="auto"`, 빈 문자열, 공백을 붙인 값, 숫자와 다른 태그의 방향 속성은 모바일에서 TypeError다. 웹은 브라우저의 HTML 동작을 따른다. [실행 기록](../internal/evidence/u04-document-type-2026-12-29/README.md)은 React 문서에서 가로쓰기로 배치한 블록에 한정한다. 인라인 방향 격리와 세로쓰기, 모든 글꼴과 이모지 조합의 표시는 보장하지 않는다.
+
 ## 앱 상태와 CSS 변수
 
 2026-12-28 · 0.1.0-draft · U02. 개발 문서 앱의 상태로 사용자 속성을 바꾸면 [공통 렌더러](../../packages/renderer/src/document.mjs)가 모바일의 style 속성을 통째로 바꾼다. React와 Vue는 객체를, Svelte는 요소마다 변수 하나를 사용한다. 웹은 각 프레임워크의 DOM 렌더러를 따른다.

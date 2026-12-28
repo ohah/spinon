@@ -966,22 +966,30 @@ fn render_glyphs(
         let (Some(color), Some(bitmap)) = (color, glyph.bitmap.as_ref()) else {
             continue;
         };
-        if bitmap.content != GlyphBitmapContent::AlphaMask {
-            return Err(layout_failure(
-                "unsupported_root_html_color_glyph",
-                Some(owner.get()),
-                None,
-            ));
+        let rendered = match bitmap.content {
+            GlyphBitmapContent::SubpixelMaskRgba8 => {
+                return Err(layout_failure(
+                    "unsupported_root_html_subpixel_mask",
+                    Some(owner.get()),
+                    None,
+                ));
+            }
+            GlyphBitmapContent::ColorRgba8 => RuntimeGlyphBitmap::rgba(
+                [bitmap.width_px, bitmap.height_px],
+                [glyph.origin_x_px, glyph.baseline_y_px],
+                [bitmap.left_px, bitmap.top_px],
+                std::sync::Arc::clone(&bitmap.pixels),
+            ),
+            GlyphBitmapContent::AlphaMask => RuntimeGlyphBitmap::new(
+                bitmap.width_px,
+                bitmap.height_px,
+                glyph.origin_x_px,
+                glyph.baseline_y_px,
+                bitmap.left_px,
+                bitmap.top_px,
+                std::sync::Arc::clone(&bitmap.pixels),
+            ),
         }
-        let rendered = RuntimeGlyphBitmap::new(
-            bitmap.width_px,
-            bitmap.height_px,
-            glyph.origin_x_px,
-            glyph.baseline_y_px,
-            bitmap.left_px,
-            bitmap.top_px,
-            std::sync::Arc::clone(&bitmap.pixels),
-        )
         .map_err(|error| {
             layout_failure(
                 "root_html_default_render_glyph_invalid",

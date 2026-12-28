@@ -15,6 +15,7 @@ pub(super) struct MaskAtlasData {
     /// 배경과 테두리를 칠할 때 읽는, 모두 덮인 픽셀의 자리입니다.
     pub(super) solid: Option<(u32, u32)>,
     pub(super) pixels: Vec<u8>,
+    pub(super) rgba: bool,
 }
 
 pub(super) fn build_mask_atlas(
@@ -80,8 +81,11 @@ pub(super) fn build_mask_atlas(
         .checked_add(row_height)
         .filter(|height| *height > 0)
         .ok_or_else(|| "WGPU glyph atlas 높이가 유효하지 않습니다".to_owned())?;
+    let rgba = glyphs.iter().any(|glyph| glyph.is_rgba());
+    let channels = if rgba { 4 } else { 1 };
     let byte_len = u64::from(atlas_width)
         .checked_mul(u64::from(atlas_height))
+        .and_then(|count| count.checked_mul(channels as u64))
         .and_then(|bytes| usize::try_from(bytes).ok())
         .filter(|bytes| *bytes <= MAX_GLYPH_ATLAS_BYTES)
         .ok_or_else(|| "runtime glyph atlas가 64 MiB 한도를 넘었습니다".to_owned())?;
@@ -91,7 +95,7 @@ pub(super) fn build_mask_atlas(
         .map_err(|_| "WGPU glyph atlas pixel buffer를 할당하지 못했습니다".to_owned())?;
     pixels.resize(byte_len, 0);
     if has_rects {
-        pixels[0] = u8::MAX;
+        pixels[..channels].fill(u8::MAX);
     }
     for (glyph, (x, y)) in glyphs.iter().zip(&placements) {
         let glyph_width = usize::try_from(glyph.width_px())
@@ -102,13 +106,19 @@ pub(super) fn build_mask_atlas(
             .map_err(|_| "runtime glyph atlas y 좌표가 host 크기로 변환되지 않습니다".to_owned())?;
         let x = usize::try_from(*x)
             .map_err(|_| "runtime glyph atlas x 좌표가 host 크기로 변환되지 않습니다".to_owned())?;
-        let glyph_height = usize::try_from(glyph.height_px())
-            .map_err(|_| "runtime glyph 높이가 host 크기로 변환되지 않습니다".to_owned())?;
-        for row in 0..glyph_height {
-            let source_start = row * glyph_width;
-            let target_start = (y + row) * atlas_width + x;
-            pixels[target_start..target_start + glyph_width]
-                .copy_from_slice(&glyph.pixels()[source_start..source_start + glyph_width]);
+        let stride = if glyph.is_rgba() { 4 } else { 1 };
+        let rows = glyph.pixels().chunks_exact(stride * glyph_width);
+        for (row, source) in rows.enumerate() {
+            let start = ((y + row) * atlas_width + x) * channels;
+            let dst = &mut pixels[start..start + glyph_width * channels];
+            if channels == stride {
+                dst.copy_from_slice(source);
+            } else {
+                // 색 글자와 섞이면 흰색 픽셀의 알파에 마스크를 보존한다.
+                for (pixel, alpha) in dst.as_chunks_mut::<4>().0.iter_mut().zip(source) {
+                    pixel.copy_from_slice(&[255, 255, 255, *alpha]);
+                }
+            }
         }
     }
     Ok(Some(MaskAtlasData {
@@ -117,6 +127,7 @@ pub(super) fn build_mask_atlas(
         placements,
         solid,
         pixels,
+        rgba,
     }))
 }
 
@@ -126,6 +137,7 @@ pub(super) fn create_gpu_atlas(
     layout: &wgpu::BindGroupLayout,
     sampler: &wgpu::Sampler,
     atlas: &MaskAtlasData,
+    srgb: bool,
 ) -> Result<GpuGlyphAtlas, String> {
     let out_of_memory_scope = device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
     let validation_scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
@@ -139,7 +151,11 @@ pub(super) fn create_gpu_atlas(
         mip_level_count: 1,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
-        format: wgpu::TextureFormat::R8Unorm,
+        format: match (atlas.rgba, srgb) {
+            (false, _) => wgpu::TextureFormat::R8Unorm,
+            (true, true) => wgpu::TextureFormat::Rgba8UnormSrgb,
+            (true, false) => wgpu::TextureFormat::Rgba8Unorm,
+        },
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
     });
@@ -168,7 +184,7 @@ pub(super) fn create_gpu_atlas(
         &atlas.pixels,
         wgpu::TexelCopyBufferLayout {
             offset: 0,
-            bytes_per_row: Some(atlas.width),
+            bytes_per_row: Some(atlas.width * if atlas.rgba { 4 } else { 1 }),
             rows_per_image: Some(atlas.height),
         },
         wgpu::Extent3d {

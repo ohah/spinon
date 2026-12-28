@@ -7,7 +7,7 @@ use super::{
     RuntimeRenderKey, RuntimeSrgbColor, RuntimeSubpixel, RuntimeTextInk,
 };
 
-/// WGPU가 한 글리프의 coverage mask로 사용할 고정 raster bitmap입니다.
+/// WGPU가 한 글리프의 단색 마스크나 원래 색을 담은 그림으로 사용할 고정 raster bitmap입니다.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RuntimeGlyphBitmap {
     width_px: u32,
@@ -17,6 +17,7 @@ pub struct RuntimeGlyphBitmap {
     left_px: i32,
     top_px: i32,
     pixels: Arc<[u8]>,
+    rgba: bool,
 }
 
 impl RuntimeGlyphBitmap {
@@ -29,8 +30,35 @@ impl RuntimeGlyphBitmap {
         top_px: i32,
         pixels: Arc<[u8]>,
     ) -> Result<Self, RuntimeRenderError> {
+        Self::checked(
+            [width_px, height_px],
+            [origin_x_px, baseline_y_px],
+            [left_px, top_px],
+            pixels,
+            false,
+        )
+    }
+
+    /// 픽셀은 알파를 미리 곱하지 않은 sRGB 순서의 RGBA입니다.
+    pub fn rgba(
+        size: [u32; 2],
+        origin: [i32; 2],
+        offset: [i32; 2],
+        pixels: Arc<[u8]>,
+    ) -> Result<Self, RuntimeRenderError> {
+        Self::checked(size, origin, offset, pixels, true)
+    }
+
+    fn checked(
+        [width_px, height_px]: [u32; 2],
+        [origin_x_px, baseline_y_px]: [i32; 2],
+        [left_px, top_px]: [i32; 2],
+        pixels: Arc<[u8]>,
+        rgba: bool,
+    ) -> Result<Self, RuntimeRenderError> {
         let expected_bytes = u64::from(width_px)
             .checked_mul(u64::from(height_px))
+            .and_then(|count| count.checked_mul(if rgba { 4 } else { 1 }))
             .and_then(|pixels| usize::try_from(pixels).ok());
         if width_px == 0
             || height_px == 0
@@ -47,7 +75,12 @@ impl RuntimeGlyphBitmap {
             left_px,
             top_px,
             pixels,
+            rgba,
         })
+    }
+
+    pub const fn is_rgba(&self) -> bool {
+        self.rgba
     }
 
     pub const fn width_px(&self) -> u32 {

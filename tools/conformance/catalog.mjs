@@ -7,7 +7,7 @@ const cli='packages/cli/scripts/';
 const css='tools/css-reference/s08/';
 const bundlers=['vite','rspack'];
 const both=(script,dir)=>bundlers.map(b=>[cli+script,dir+'/'+b,'--verify']);
-const proof=name=>'spec/internal/evidence/'+name+'-2026-12-28';
+const proof=name=>'spec/internal/evidence/'+name+(/-20\d\d-\d\d-\d\d$/.test(name)?'':'-2026-12-28');
 const make=(kind,results,scope,inputs,commands)=>{
   const paths=inputs.map(proof);
   const [web,android,ios]=results;
@@ -23,8 +23,8 @@ export const catalog=[
     ['s08-touch','s08-web-touch'],(d,guard)=>[
       ...both('gesture/check.mjs',d),[cli+'guard/check.mjs',guard,'--verify'],[cli+'guard/mobile.mjs',guard,'--verify']]),
   make('ASYNC',['blocked','blocked','blocked'],'동기 조회와 콜백 순서를 확인했으며 공개 완료 신호 계약은 미정',
-    ['s08-async','u02-async'],(previous,current)=>[
-      [cli+'async/verify.mjs',previous,'--records-only'],[cli+'async/verify.mjs',current]]),
+    ['s08-async','u02-async','u04-async-2026-12-29'],(...runs)=>runs.map((dir,i)=>
+      [cli+'async/verify.mjs',dir,...(i===runs.length-1?[]:['--records-only'])])),
   make('DIAG',['pass','pass','pass'],'플랫폼을 지정한 개발용 CSS 진단 명령',['s08-css-diagnostic'],d=>[
     [cli+'check-css-diagnostics.mjs',d,'--verify']]),
   make('LIFE',['na','blocked','blocked'],'표면 재생성 뒤 이전 프레임을 거부했으며 영구 손실 시 정책은 미정',

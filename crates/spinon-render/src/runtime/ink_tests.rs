@@ -70,3 +70,19 @@ fn overlapping_coverage_never_exceeds_the_pixel() {
         assert_eq!(mask.coverage, [expected]);
     }
 }
+
+#[test]
+fn rgba_ink_uses_only_alpha_and_checks_the_four_channel_size() {
+    let rgba = |size, pixels| RuntimeGlyphBitmap::rgba(size, [0, 0], [0, 0], pixels);
+    assert!(rgba([2, 1], [255; 2].into()).is_err());
+    assert!(rgba([u32::MAX, u32::MAX], [255; 4].into()).is_err());
+    let glyph = rgba([2, 1], [0, 0, 0, 184, 255, 255, 255, 0].into()).unwrap();
+    let ink = RuntimeTextInk {
+        owner: NodeId::new(1).unwrap(),
+        glyphs: vec![0],
+        rects: vec![],
+    };
+    let mut mask = RuntimeInkMask::new([20, 40, 22, 41]).unwrap();
+    mask.add_text(&text(vec![glyph], vec![]), &ink, [0; 2], [2.0; 2]);
+    assert_eq!(mask.coverage, [184, 0]);
+}

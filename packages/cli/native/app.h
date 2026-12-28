@@ -1,6 +1,9 @@
 #pragma once
 
 #include "spinon_ffi.h"
+#if defined(__APPLE__) && TARGET_OS_IOS && defined(__OBJC__)
+#include "ios_emoji.h"
+#endif
 #include "renderer.inc"
 #include "momentum.h"
 #include <cmath>
@@ -161,6 +164,9 @@ struct AppHost {
   }
 
   explicit AppHost(const char *dir, const char *settings = nullptr) {
+#if defined(__APPLE__) && TARGET_OS_IOS && defined(__OBJC__)
+    spinon_runtime_gpu_install_emoji_painter(spinon_emoji::draw);
+#endif
 #ifdef SPINON_CLI_PREVIEW
     std::string shell = kShell;
     source = kRenderer;

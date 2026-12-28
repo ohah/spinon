@@ -38,5 +38,9 @@
   "spec/internal/evidence/u02-async-2026-12-28": {
     "files": 114,
     "sha256": "7fcb1d0876a6b7ba67ed4d16f99bf13f92916c3199fb7e13b580492c95425cdd"
+  },
+  "spec/internal/evidence/u04-async-2026-12-29": {
+    "files": 114,
+    "sha256": "2e1d1e23d93af57600a6a6b0da58760a57119a262acb129bd083f5c9ee9fde82"
   }
 }

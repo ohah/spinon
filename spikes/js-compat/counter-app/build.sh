@@ -136,7 +136,9 @@ lib="$obj/buildtools/third_party"
   -nostdlib++ --unwindlib=none -landroid -llog -ldl -o "$out/lib/arm64-v8a/libcounter.so"
 bt="$sdk/build-tools/36.0.0"
 jar="$sdk/platforms/android-36/android.jar"
-javac --release 17 -classpath "$jar" -d "$out/classes" "$src/${name}Activity.java"
+sources=("$src/${name}Activity.java")
+if [[ "$mode" = document ]]; then sources+=("$src/SpinonEmoji.java"); fi
+javac --release 17 -classpath "$jar" -d "$out/classes" "${sources[@]}"
 "$bt/d8" --lib "$jar" --min-api 30 --output "$out" "$out"/classes/dev/spinon/counter/*.class
 manifest=AndroidManifest.xml
 if [[ "$platform" = android ]]; then

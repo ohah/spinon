@@ -1,5 +1,7 @@
 #[path = "readback_tests/color_filters.rs"]
 mod color_filters;
+#[path = "readback_tests/color_glyphs.rs"]
+mod color_glyphs;
 use super::readback_runtime_scene_samples;
 use spinon_core::{
     EnvironmentRevision, HostDocument, IntrinsicSizeRevision, NodeId, StyleRevision,
