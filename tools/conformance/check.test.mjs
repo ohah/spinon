@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {cpSync,mkdirSync,mkdtempSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
+import {cpSync,readFileSync,mkdirSync,mkdtempSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {fingerprint,catalog} from './catalog.mjs';
+import {cases} from './dom-inputs.mjs';
+import {parse, verifyCase} from './dom.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 function workspace(t){
@@ -49,13 +51,13 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   assert.equal(saved.code,0);
   assert.equal(saved.reproduced,true);
   assert.equal(saved.conformant,false);
-  assert.deepEqual(saved.counts,{pass:12,fail:3,partial:3,blocked:5,na:1});
+  assert.deepEqual(saved.counts,{pass:21,fail:3,partial:3,blocked:5,na:1});
   assert.deepEqual(saved.rows.map(r=>r.id),catalog.map(r=>r.id));
   const strict=check(root,'--strict');
   assert.equal(strict.code,2);
   assert.deepEqual(strict.rows,saved.rows);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),870);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),20);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),1422);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),29);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -80,5 +82,38 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.equal(failed[0].error,'기록 수 또는 해시 불일치');
   assert.equal(failed[1].error,'검사기 실패');
   assert.ok(failed.every(x=>!x.results));
-  assert.equal(result.rows.at(-1).checks,1);
+  assert.equal(result.rows.at(-1).checks,2);
+  assert.deepEqual(result.rows.at(-1).results,{web:'pass',android:'pass',ios:'pass'});
+});
+
+test('기기 실행과 재검사 인자를 분리하고 입력 순서와 개수를 고정한다',()=>{
+  assert.equal(cases.length,9);
+  assert.equal(new Set(cases.map(c=>c.name)).size,9);
+  assert.equal(cases.reduce((n,c)=>n+c.count,0),234);
+  const args=['--run','out','emulator-5554','00000000-0000-0000-0000-000000000000','sock'];
+  assert.equal(parse(args).mode,'--run');
+  assert.equal(parse(['--verify','out']).mode,'--verify');
+  for(const invalid of [
+    [],['--run','out'],['--verify','out','--run'],['--verify','--run'],args.slice(0,-1),
+    args.with(0,'--verify'),args.with(1,''),args.with(2,'physical'),args.with(3,'--help'),
+    args.with(4,''),[...args,'../../other.mjs'],
+  ])assert.throws(()=>parse(invalid));
+});
+
+test('실행 디렉터리의 자료를 빼거나 Chrome 입력을 바꾸면 판정하지 않는다',t=>{
+  const dir=workspace(t);
+  const item=cases.find(c=>c.name==='inputs');
+  const folder=join(root,'spec/internal/evidence',item.record);
+  for (const b of ['vite','rspack'])cpSync(join(folder,b),join(dir,b),{recursive:true});
+  const result=verifyCase(dir,item);
+  assert.equal(result.files,44);
+  assert.equal(result.count,37);
+  const sample=join(dir,'vite/chrome.json');
+  const raw=JSON.parse(readFileSync(sample,'utf8'));
+  raw.checks[0][0]='교체';
+  writeFileSync(sample,JSON.stringify(raw));
+  assert.throws(()=>verifyCase(dir,item),/inputs vite chrome/);
+  cpSync(join(folder,'vite/chrome.json'),sample);
+  rmSync(join(dir,'rspack/ios-run2.png'));
+  assert.throws(()=>verifyCase(dir,item),assert.AssertionError);
 });

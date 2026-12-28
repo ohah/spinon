@@ -50,5 +50,41 @@
   "spec/internal/evidence/e07-burst-touch-2026-12-29": {
     "files": 50,
     "sha256": "0699ea00fda80448eec979fcf5cbdadaae3be6b54666aadf877ad617e4716b3d"
+  },
+  "spec/internal/evidence/j10-node-order-2026-12-28": {
+    "files": 69,
+    "sha256": "71c36af33bf6a7e55f0fc4f716c2f611c4a385c49c792087bb8f351b7cb5c069"
+  },
+  "spec/internal/evidence/j10-text-content-2026-12-28": {
+    "files": 70,
+    "sha256": "0467658d122849d655858cb0e4dbdc63c97cf04d3961ebd4b8805da85c363acd"
+  },
+  "spec/internal/evidence/j10-dom-editing-2026-12-29": {
+    "files": 49,
+    "sha256": "006c252c3988ac86083d6d0ab7fde4614ba57e337957ffe4be518145e4d3392d"
+  },
+  "spec/internal/evidence/j11-dom-collections-2026-12-28": {
+    "files": 57,
+    "sha256": "bc8d7f33d793fd03f0b14971b16f4f6381f4363582ef345883ea59a3c7c39eac"
+  },
+  "spec/internal/evidence/j11-class-list-2026-12-28": {
+    "files": 57,
+    "sha256": "4d3b5fddc89df34941f85cdb24da01a18bd948cebd0dc36559804978c054f89a"
+  },
+  "spec/internal/evidence/j11-selectors-2026-12-28": {
+    "files": 79,
+    "sha256": "50fe0873634a760169a5f5450dcc1381353c2a06b77b9c8c6f45fd287b4786cf"
+  },
+  "spec/internal/evidence/j11-layout-read-2026-12-28": {
+    "files": 67,
+    "sha256": "5c9f2df15a60fa04989e5a870b56672547e1fcf1ab6ccda526e030292dbe97c0"
+  },
+  "spec/internal/evidence/j12-dom-events-2026-12-28": {
+    "files": 60,
+    "sha256": "3b6f615d42f316ef2694e4d8644ae9126a56357f60220b04f1518694fe0d077c"
+  },
+  "spec/internal/evidence/j12-input-events-2026-12-29": {
+    "files": 44,
+    "sha256": "039718f8af84717ef160ce3bcad293c905512708711a1200f819bd966a9c8ccc"
   }
 }

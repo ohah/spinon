@@ -2,6 +2,7 @@
 import {createHash} from 'node:crypto';
 import {lstatSync,readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {groups} from './dom-inputs.mjs';
 
 const cli='packages/cli/scripts/';
 const css='tools/css-reference/s08/';
@@ -33,6 +34,11 @@ export const catalog=[
     ['s08-button-name'],d=>both('button-name/check.mjs',d)),
   make('HTML',['pass','pass','pass'],'아홉 요소의 출석 기록 앱에서 저장과 초기화 5단계',
     ['x16-html-matrix'],d=>[[cli+'check-html.mjs',d,'--verify']]),
+  ...groups.map(({id,scope,cases})=>{
+    const paths=cases.map(([, ,record])=>proof(record));
+    return {id,results:{web:'pass',android:'pass',ios:'pass'},scope,paths,
+      commands:cases.map(([kind],i)=>[cli+'verify-dom.mjs',paths[i],kind])};
+  }),
 ];
 
 // 경로와 크기를 JSON 배열로 경계 짓는다. 설명 문서의 편집은 원본 변경으로 세지 않는다.

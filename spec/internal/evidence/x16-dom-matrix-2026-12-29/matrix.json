@@ -1,0 +1,68 @@
+{
+  "version": "0.1.0-draft",
+  "rows": [
+    {
+      "id": "SC-DOM-001",
+      "name": "order",
+      "count": 25,
+      "files": 44,
+      "sha256": "9e585806cfac3c24fef6716d9e787d4a9ec6b26cf66fdc66a38e50135692be3b"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "text",
+      "count": 23,
+      "files": 44,
+      "sha256": "5ae235b962aadf1e9fe59756cfa23fa410bff2e7916cde579bf82f9fd17aca7d"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "editing",
+      "count": 38,
+      "files": 44,
+      "sha256": "62be11fc3d9d722d3ce82500348e43b34108e7cb7982b7f0f461c204be2aa3a3"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "collections",
+      "count": 28,
+      "files": 44,
+      "sha256": "b8c47b4b0cdc52e3f503ffdfcec2b5d9482fb5632da8887505ab5a2a56b18e50"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "tokens",
+      "count": 27,
+      "files": 44,
+      "sha256": "c9a4865b46c7a7a16b7034b06e23a47f8afec1dae15b405ac11e8ea6557cce66"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "selectors",
+      "count": 21,
+      "files": 44,
+      "sha256": "674c186aad91ba9dc14f011bfc81bea40d6e1a8e35df1e0dd45d7a4cdc4cd94d"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "layout",
+      "count": 17,
+      "files": 48,
+      "sha256": "c99d660efc81b5109de84c30b4f66c8f4cb54631d14f91dd3e574edff58602fd"
+    },
+    {
+      "id": "SC-EVENT-001",
+      "name": "events",
+      "count": 18,
+      "files": 44,
+      "sha256": "75f99a9cdc6be0cffa8a31d7e12ee1eafcb408c59df4a55967bdbea7c408af17"
+    },
+    {
+      "id": "SC-EVENT-001",
+      "name": "inputs",
+      "count": 37,
+      "files": 44,
+      "sha256": "0ff7d8b2113ad5226d5a3e015fc7a627551f94c713b4a1a9eedb4fc3167315ff"
+    }
+  ]
+}

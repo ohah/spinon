@@ -7,7 +7,7 @@
 | 확인할 범위 | 0.1.0-draft에서 볼 문서 |
 | --- | --- |
 | 첫 릴리스에 포함할 HTML 요소와 속성 | [웹 표면](0003-web-surface.md#첫-공식-릴리스의-html-범위) · [아홉 요소의 동작](api/html-observations.md) |
-| 브라우저와 모바일의 관찰 차이 | [플랫폼별 적합성 시나리오](0009-conformance-scenarios.md) · [반복 검사 기록](internal/evidence/s08-catalog-2026-12-28/README.md) |
+| 브라우저와 모바일의 관찰 차이 | [플랫폼별 적합성 시나리오](0009-conformance-scenarios.md) · [초기 기록](internal/evidence/s08-catalog-2026-12-28/README.md) · [DOM 추가 검사](internal/evidence/x16-dom-matrix-2026-12-29/README.md) |
 | 앱 만들기와 화면 조사 | [CLI](api/cli.md) · [MCP](api/mcp.md) · [구현 상태](STATUS.md) |
 | 네트워크·저장소·업데이트 | [요청 범위](api/network.md) · [앱 설정](api/settings.md) · [오프라인 복구](api/ota-recovery.md) |
 

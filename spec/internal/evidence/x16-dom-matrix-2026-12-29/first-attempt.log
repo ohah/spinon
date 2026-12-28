@@ -1,0 +1,15 @@
+SC-DOM-001 order
+order 25 항목, 앱 6개, 화면 18개
+SC-DOM-001 text
+text 23 항목, 앱 6개, 화면 18개
+SC-DOM-001 editing
+editing 38 항목, 앱 6개, 화면 18개
+SC-QUERY-001 collections
+collections 28 항목, 앱 6개, 화면 18개
+SC-QUERY-001 tokens
+tokens 27 항목, 앱 6개, 화면 18개
+SC-QUERY-001 selectors
+selectors 21 항목, 앱 6개, 화면 18개
+SC-QUERY-001 layout
+Error: Command failed: agent-browser --session dom-REDACTED --args --force-device-scale-factor=3 open about:blank
+✗ Could not configure browser: Failed to connect: No such file or directory (os error 2)

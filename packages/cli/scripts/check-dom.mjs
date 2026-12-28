@@ -20,13 +20,14 @@ mkdirSync(app);
 const {PATH,USER,HOME,TMPDIR}=process.env;
 const opts={env:{PATH,USER,HOME,TMPDIR},timeout:30000,encoding:'utf8',stdio:'pipe'};
 const source=readFileSync(new URL('./dom/'+kind+'.js',import.meta.url),'utf8');
-const session='dom-'+randomUUID();
-const agent=(...args)=>execFileSync(process.env.AGENT_BROWSER_BIN||'agent-browser',['--session',session,...args],opts);
 const save=(name,data)=>writeFileSync(join(root,name+'.json'),JSON.stringify(data,null,2)+'\n');
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const layout=kind==='layout';
 const css=readFileSync(new URL(layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
 function collect(scale) {
+  // 한 배율의 종료 처리가 다음 Chrome의 제어 소켓을 지우지 않게 세션 이름을 분리한다.
+  const session='dom-'+randomUUID();
+  const agent=(...args)=>execFileSync(process.env.AGENT_BROWSER_BIN||'agent-browser',['--session',session,...args],opts);
   try {
     const flags=layout?['--args','--force-device-scale-factor='+scale]:[];
     agent(...flags,'open','about:blank');

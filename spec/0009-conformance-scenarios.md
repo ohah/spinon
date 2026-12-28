@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/s08-catalog-2026-12-28/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-dom-matrix-2026-12-29/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -147,6 +147,33 @@ node --test tools/conformance/check.test.mjs
 2026-12-28 추가. 버전 `0.1.0-draft`. [0002](0002-ui-tree-events.md)·[0003](0003-web-surface.md)·[0004](0004-runtime-build.md)와 X16·R01·S08에 속한다. [사전 판정](../plan/x16-html-flow.md)과 [빌드·입력·원본 근거](internal/evidence/x16-html-2026-12-28/README.md)에 초기 상태와 일치 조건을 고정했다. 웹·Android AVD·iOS Simulator에서 Vite와 Rspack의 지정 입력 흐름을 통과했다. Android에서 버튼으로 노출된 링크는 [후속 검사](internal/evidence/u08-android-link-2026-12-28/README.md)에서 텍스트 범위와 활성화를 별도로 확인했다. 모바일의 [단순 목록과 행](internal/evidence/u08-lists-2026-12-28/README.md)은 Android의 행 정보와 iOS의 그룹·좌표 조회를 대조했다. 최초 일곱 제안의 결과는 각 항목에서 따로 판정한다.
 
 [재현 명령](internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)은 같은 예제로 세 플랫폼의 두 번들러를 모두 실행한다. [요소별 검증 범위](api/html-observations.md)와 함께 각 단계의 화면·트리와 비활성 값, 예제·검사기의 해시를 기록했다.
+
+## DOM 앱 일괄 검사
+
+2026-12-29 · `0.1.0-draft` · X16, J10, J11, J12 · [계획](../plan/x16-dom-matrix.md) · [실행기](../tools/conformance/dom.mjs) · [고정 순서](../tools/conformance/dom-inputs.mjs) · [원본과 판정](internal/evidence/x16-dom-matrix-2026-12-29/README.md)
+
+Headless Chrome 159, Android 17 API 37.1 ARM64 AVD와 iPhone 17 Pro iOS 26.2 Simulator에서 같은 입력을 실행한다. 두 모바일은 전용 기기를 부팅하고 SPINON_SIM_DEVICE_SET과 해당 Simulator의 idb 소켓을 지정한다. 수집은 아직 존재하지 않는 출력 디렉터리를 사용한다. 각 번들러에서 Chrome의 기대값을 먼저 얻고 새로 빌드한 웹·Android·iOS 앱에서 버튼을 두 번 누른다. 입력 9종 × 번들러 2개 × 플랫폼 3개, 모두 54개 앱이다.
+
+```sh
+bun run test:conformance:dom --run "$out" "$avd" "$sim" "$IDB_SOCKET"
+bun run test:conformance:dom --verify "$out"
+```
+
+- --run은 build 아래에 각 앱을 빌드하고 records에 브라우저 입력 결과·앱별 빌드 기록·초기 상태·두 차례의 관찰값과 화면을 복사한다. 수집 중 잘못된 입력이나 불일치가 생기면 해당 단계에서 중지한다. 전부 성공한 뒤에만 matrix.json을 쓴다.
+- --verify는 지정한 결과의 records와 matrix.json을 다시 검사한다. 두 모드 모두 현재의 앱 소스, 보존한 Chrome 기대값과 비교한다. 파일 지문은 실행 후 바뀐 파일을 구별하는 데 사용한다. 이 동작은 외부의 기록 출처를 인증하지 않는다.
+- test:conformance는 위와 별도로 저장소의 시나리오별 고정 자료를 재검사한다. 세 시나리오의 웹·모바일 판정은 각 입력과 배율의 관찰 범위에만 유효하다. 한 시나리오에서 자료나 비교기 하나가 실패하면 해당 행에 성공을 기록하지 않고 다음 행을 검사한다.
+
+### SC-DOM-001 · 문서 노드와 텍스트 편집
+
+버전 `0.1.0-draft` · X16, J10 · [0007](0007-dom-compatibility.md). [관계와 순서](internal/evidence/j10-node-order-2026-12-28/README.md) 25행, [텍스트 대입](internal/evidence/j10-text-content-2026-12-28/README.md) 23행, [자식 교체와 편집](internal/evidence/j10-dom-editing-2026-12-29/README.md) 38행이다. 분리·이동·재삽입, 잘못된 인수, 실패 후 자식 목록과 문자열을 대조한다. 전체 DOM이나 자동 회수의 완료 판정은 포함하지 않는다.
+
+### SC-QUERY-001 · 목록·선택자와 상자 조회
+
+버전 `0.1.0-draft` · X16, J11 · [0007](0007-dom-compatibility.md)과 [0008](0008-css-compatibility.md). [자식 목록](internal/evidence/j11-dom-collections-2026-12-28/README.md) 28행, [클래스](internal/evidence/j11-class-list-2026-12-28/README.md) 27행, [선택자](internal/evidence/j11-selectors-2026-12-28/README.md) 21행, [상자 조회](internal/evidence/j11-layout-read-2026-12-28/README.md) 17행이다. 변경 후 결과와 오류를 확인한다. 상자 조회의 Chrome 기준은 웹·Android·iOS 각각 1·2.625·3 배율로 분리한다. 기본 글꼴 이름을 비교한 SC-CSS-001 결과는 유지한다.
+
+### SC-EVENT-001 · JS 전파와 합성 입력
+
+버전 `0.1.0-draft` · X16, J12 · [0002](0002-ui-tree-events.md). [리스너 전파](internal/evidence/j12-dom-events-2026-12-28/README.md) 18행, [키보드와 포인터](internal/evidence/j12-input-events-2026-12-29/README.md) 37행이다. 등록 해제·취소·중첩·재전송과 프로퍼티 변환을 대조한다. 묶음 입력은 루프백의 보안 컨텍스트에서 얻는다. 실제 OS 키·포인터와 교체 도중의 탭 판정은 별개다.
 
 ## 버전·변경 이력
 
