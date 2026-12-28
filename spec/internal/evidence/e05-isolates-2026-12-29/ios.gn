@@ -1,0 +1,17 @@
+target_os = "ios"
+target_cpu = "arm64"
+target_environment = "simulator"
+is_debug = false
+is_component_build = false
+v8_monolithic = true
+use_custom_libcxx = false
+v8_enable_i18n_support = false
+v8_use_external_startup_data = false
+v8_enable_pointer_compression = false
+v8_enable_sandbox = false
+v8_jitless = false
+v8_enable_webassembly = false
+v8_enable_temporal_support = false
+enable_rust = false
+ios_deployment_target = "18.0"
+v8_use_metagen_instance_types = false

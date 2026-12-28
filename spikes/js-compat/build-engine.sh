@@ -15,6 +15,9 @@ if [[ "${2:-}" = --startup ]]; then
   node "$root/spikes/js-compat/startup/bundle.mjs" "$out/bundles"
   sources=(-std=c++20 -O2 -fPIC -I"$v8/include" -I"$out/bundles"
            "$root/spikes/js-compat/startup/main.cc")
+elif [[ "${2:-}" = --isolates ]]; then
+  suffix=isolates
+  sources+=("$root/spikes/js-compat/isolates/main.cc")
 elif [[ "${2:-}" = --body-pool ]]; then
   suffix=body-pool
   sources=(-std=c++20 -O2 -fPIC -I"$v8/include" "$root/spikes/js-compat/body-pool.cc")
