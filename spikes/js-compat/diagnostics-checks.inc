@@ -58,5 +58,36 @@ void CheckDiagnostics(const std::string &input) {
   session.reset();
   session = Open();
   empty();
+  Check(Eval(session, R"(
+    const waiting = Array.from({length:1024},()=>setTimeout(()=>{},60000));
+    let notified = 0, handled = 0;
+    onrejectionhandled = () => ++handled;
+    onunhandledrejection = e => {
+      ++notified;
+      e.preventDefault();
+      e.promise.catch(()=>{});
+    };
+    const first = Promise.reject(1);
+    Object.setPrototypeOf(first, null);
+    Object.defineProperty(first, 'catch', {value: f => Promise.prototype.then.call(first,null,f)});
+  )") == 0, "타이머 포화와 거절");
+  Wait(session, "notified === 1");
+  Check(Eval(session, R"(
+    waiting.forEach(clearTimeout);
+    if (handled !== 0) throw Error("통지 중 처리");
+    function burst() { for (let i=0;i<64;i++) Promise.reject(i); }
+    for (let i=0;i<3;i++) setTimeout(burst,0);
+  )") == 0, "거절 통지 한도 입력");
+  Check(Eval(session, "if(notified!==129 || handled!==0) throw Error(notified)") == 0,
+        "거절 통지 한도");
+  expect(" task_console=none rejected=192 untracked=0 console_dropped=0 event_dropped=64");
+  Check(Eval(session, R"(
+    onerror = (text,file,line,column,error) => error === 'handled';
+    queueMicrotask(()=>{ throw 'handled'; });
+    setTimeout(()=>{ throw 'handled'; },0);
+  )") == 0, "취소한 마이크로태스크");
+  Wait(session,"true");
+  Check(Eval(session, "throw 'handled'") == -4, "동기 평가 오류 보존");
+  std::puts("rejection_queue=128 dropped=64 full_timers=1024 canceled=2");
   std::puts("diagnostics=ok");
 }

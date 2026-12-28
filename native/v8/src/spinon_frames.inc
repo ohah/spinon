@@ -98,7 +98,7 @@ extern "C" int32_t spinon_v8_runtime_run_frame(SpinonV8Runtime *runtime, uint64_
           if (error.HasTerminated()) {
             runtime->was_terminated = true;
             runtime->error = "프레임 콜백 실행 중단";
-          } else if (runtime->error.empty()) {
+          } else if (ReportTaskError(runtime, error) && runtime->error.empty()) {
             runtime->error = ExceptionText(isolate, error);
             if (runtime->error.empty()) runtime->error = "프레임 콜백의 빈 예외";
           }

@@ -116,6 +116,7 @@ typedef struct SpinonDecoderHost {
 } SpinonDecoderHost;
 int32_t spinon_v8_runtime_enable_encoding(SpinonV8Runtime *runtime,
                                            const SpinonDecoderHost *host);
+// 타이머와 거절 알림 중 먼저 준비된 한 건을 고른다. 보류와 종료는 같은 큐 규칙을 따른다.
 int64_t spinon_v8_runtime_timer_delay_us(SpinonV8Runtime *runtime);
 int32_t spinon_v8_runtime_run_timer(SpinonV8Runtime *runtime);
 /* 작업 큐 설치 직후 호스트가 프레임 신호를 공급할 때만 선택합니다.

@@ -26,12 +26,31 @@ void CheckTimerLifecycle() {
   Wait(session, "wakes.length >= 4");
   Check(Eval(session, "if(wakes.join() !== 'micro,once,interval,after') throw Error(wakes)") == 0,
         "재개 순서와 반복 중단");
-  Check(pause(1) == 0 && Eval(session, "setTimeout(()=>{while(true){}},0)") == 0,
-        "재보류 뒤 종료 준비");
+  Check(pause(1) == 0 && Eval(session, R"(
+    const delivered = [];
+    onunhandledrejection = e => { delivered.push(e.reason); e.preventDefault(); };
+    onrejectionhandled = e => delivered.push('handled');
+    const suppressed = Promise.reject('suppressed');
+    const remaining = Promise.reject('remaining');
+  )") == 0, "거절 보류");
+  Check(Eval(session, "suppressed.catch(()=>{}); if(delivered.length) throw Error('early')") == 0,
+        "통지 작업 전 처리");
+  Check(pause(0) == 0, "거절 통지 재개");
+  Wait(session, "delivered.join() === 'remaining'");
+  Check(pause(1) == 0 && Eval(session, "remaining.catch(()=>{})") == 0, "후속 알림 보류");
+  Check(Eval(session, "if(delivered.length!==1) throw Error('early')") == 0 &&
+            pause(0) == 0, "후속 알림 재개");
+  Wait(session, "delivered.join() === 'remaining,handled'");
+  Check(pause(1) == 0 && Eval(session, R"(
+    onunhandledrejection = () => { while(true){} };
+    Promise.reject(42);
+    setTimeout(()=>{while(true){}},0);
+  )") == 0, "재보류 뒤 종료 준비");
   session.reset();
   session = Open();
   Check(Eval(session, "setTimeout(()=>globalThis.ready=true,0)") == 0, "재생성");
   Wait(session, "globalThis.ready === true");
   Check(Eval(session, "if(typeof wakes !== 'undefined') throw Error('stale')") == 0, "재생성 뒤 격리");
+  std::puts("rejection_pause=1 suppressed=1 resumed=remaining,handled discarded=1");
   std::puts("timer_pause=1 invalid=3 before=micro after=micro,once,interval,after resumed_new=1");
 }

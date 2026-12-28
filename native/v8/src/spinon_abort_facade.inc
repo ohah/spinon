@@ -1,4 +1,4 @@
-R"SPINONJS((function(schedule) {
+R"SPINONJS((function(schedule, installErrors, isPromise) {
   'use strict';
   const listeners = new WeakMap(), signals = new WeakMap(), controllers = new WeakMap();
   const events = new WeakMap(), token = {};
@@ -17,7 +17,7 @@ R"SPINONJS((function(schedule) {
     return e;
   }
 
-  // 노드 트리 없이 단일 대상에서 실행되는 취소 이벤트만 다룬다.
+  // 노드 트리 없이 단일 대상에서 실행되는 이벤트를 다룬다.
   class Event {
     constructor(type, init = undefined) {
       if (!arguments.length || (init != null && !object(init))) fail();
@@ -265,4 +265,5 @@ R"SPINONJS((function(schedule) {
     Object.defineProperty(proto,Symbol.toStringTag,{value:ctor.name, configurable:true});
     Object.defineProperty(globalThis,ctor.name,{value:ctor, writable:true, configurable:true});
   }
+  return installErrors(listeners, dispatch, remove, isPromise);
 }))SPINONJS"

@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstring>
 #include <cstdlib>
+#include <deque>
 #include <limits>
 #include <map>
 #include <memory>
@@ -42,12 +43,22 @@ struct SpinonTimer {
   std::vector<v8::Global<v8::Value>> arguments;
 };
 
+struct SpinonRejectionEvent {
+  TimerClock::time_point due;
+  bool handled;
+  v8::Global<v8::Promise> promise;
+};
+
 struct SpinonTaskDiagnostics {
+  v8::Global<v8::Function> notify;
+  std::deque<SpinonRejectionEvent> events;
+  std::deque<v8::Global<v8::Promise>> outstanding;
   std::vector<v8::Global<v8::Promise>> pending;
   std::string console;
   uint64_t calls = 0;
   uint64_t rejected = 0;
   uint64_t untracked = 0;
+  uint64_t event_dropped = 0;
   uint64_t console_dropped = 0;
 };
 
@@ -1173,6 +1184,9 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
   {
     v8::Isolate::Scope isolate_scope(runtime->isolate);
     runtime->diagnostics.pending.clear();
+    runtime->diagnostics.events.clear();
+    runtime->diagnostics.outstanding.clear();
+    runtime->diagnostics.notify.Reset();
     runtime->frame_callbacks.clear();
     runtime->settings_reply.Reset();
     runtime->network_reply.Reset();

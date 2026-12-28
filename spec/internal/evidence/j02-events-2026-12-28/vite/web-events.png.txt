@@ -1,0 +1,6 @@
+- main
+  - paragraph
+    - StaticText "출석 기록"
+  - paragraph
+    - StaticText "오류 처리 성공"
+  - button "저장" [disabled, ref=e1]

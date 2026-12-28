@@ -86,8 +86,11 @@ void ClearTimer(const v8::FunctionCallbackInfo<v8::Value> &args) {
 
 bool InstallAbortSignals(v8::Isolate *iso, v8::Local<v8::Context> context) {
   constexpr char kSource[] =
+      "(function(schedule,isPromise) {return ("
 #include "spinon_abort_facade.inc"
-  ;
+      ")(schedule,"
+#include "spinon_error_events.inc"
+      ",isPromise);})";
   v8::TryCatch caught(iso);
   v8::Local<v8::Script> script;
   v8::Local<v8::Value> setup;
@@ -96,8 +99,18 @@ bool InstallAbortSignals(v8::Isolate *iso, v8::Local<v8::Context> context) {
       !script->Run(context).ToLocal(&setup) || !setup->IsFunction() ||
       !v8::Function::New(context, RegisterTimer, v8::Null(iso), 2, v8::ConstructorBehavior::kThrow)
            .ToLocal(&schedule)) return false;
-  v8::Local<v8::Value> args[] = {schedule};
-  return !setup.As<v8::Function>()->Call(context, context->Global(), 1, args).IsEmpty();
+  v8::Local<v8::Function> is_promise;
+  auto check = [](const v8::FunctionCallbackInfo<v8::Value> &args) {
+    args.GetReturnValue().Set(args[0]->IsPromise());
+  };
+  if (!v8::Function::New(context, check).ToLocal(&is_promise)) return false;
+  v8::Local<v8::Value> args[] = {schedule, is_promise};
+  v8::Local<v8::Value> notify;
+  if (!setup.As<v8::Function>()->Call(context, context->Global(), 2, args).ToLocal(&notify) ||
+      !notify->IsFunction()) return false;
+  auto *runtime = static_cast<SpinonV8Runtime *>(iso->GetData(0));
+  runtime->diagnostics.notify.Reset(iso, notify.As<v8::Function>());
+  return true;
 }
 
 void InvokeMicrotask(const v8::FunctionCallbackInfo<v8::Value> &args) {
@@ -109,7 +122,7 @@ void InvokeMicrotask(const v8::FunctionCallbackInfo<v8::Value> &args) {
           .IsEmpty()) {
     if (caught.HasTerminated()) {
       runtime->was_terminated = true;
-    } else if (runtime->error.empty()) {
+    } else if (ReportTaskError(runtime, caught) && runtime->error.empty()) {
       runtime->error = "queueMicrotask: " + ExceptionText(isolate, caught);
     }
   }
@@ -167,9 +180,11 @@ extern "C" int32_t spinon_v8_runtime_enable_tasks(SpinonV8Runtime *runtime) {
 }
 
 extern "C" int64_t spinon_v8_runtime_timer_delay_us(SpinonV8Runtime *runtime) {
-  if (!runtime || runtime->document_collection_poisoned ||
-      runtime->timers.empty()) return INT64_MAX;
-  const auto due = NextTimer(runtime)->second.due;
+  if (!runtime || runtime->document_collection_poisoned) return INT64_MAX;
+  const auto &events = runtime->diagnostics.events;
+  if (runtime->timers.empty() && events.empty()) return INT64_MAX;
+  auto due = runtime->timers.empty() ? events.front().due : NextTimer(runtime)->second.due;
+  if (!events.empty()) due = std::min(due, events.front().due);
   return std::chrono::ceil<std::chrono::microseconds>(due - TimerClock::now()).count();
 }
 
@@ -177,14 +192,23 @@ extern "C" int32_t spinon_v8_runtime_run_timer(SpinonV8Runtime *runtime) {
   if (!runtime || !runtime->tasks_enabled || runtime->document_collection_poisoned)
     return -1;
   auto next = NextTimer(runtime);
-  if (next == runtime->timers.end() || next->second.due > TimerClock::now())
+  const auto &events = runtime->diagnostics.events;
+  const bool notify = !events.empty() &&
+      (next == runtime->timers.end() || events.front().due < next->second.due);
+  if (!notify && (next == runtime->timers.end() || next->second.due > TimerClock::now()))
     return 1;
   runtime->error.clear();
   runtime->was_terminated = false;
   auto *isolate = runtime->isolate;
   v8::Isolate::Scope isolate_scope(isolate);
   bool failed = false;
-  {
+  if (notify) {
+    v8::HandleScope scope(isolate);
+    auto context = runtime->context.Get(isolate);
+    v8::Context::Scope context_scope(context);
+    DeliverRejection(runtime, context);
+    if (!runtime->was_terminated) isolate->PerformMicrotaskCheckpoint();
+  } else {
     v8::HandleScope scope(isolate);
     auto context = runtime->context.Get(isolate);
     v8::Context::Scope context_scope(context);
@@ -198,11 +222,14 @@ extern "C" int32_t spinon_v8_runtime_run_timer(SpinonV8Runtime *runtime) {
       v8::TryCatch caught(isolate);
       if (callback->Call(context, context->Global(), static_cast<int>(arguments.size()),
                          arguments.data()).IsEmpty()) {
-        failed = true;
         runtime->was_terminated = caught.HasTerminated();
-        runtime->error = runtime->was_terminated ? "타이머 실행 중단"
-                                                  : ExceptionText(isolate, caught);
-        if (runtime->error.empty()) runtime->error = "타이머가 빈 예외를 던졌습니다";
+        failed = runtime->was_terminated || ReportTaskError(runtime, caught);
+        if (runtime->was_terminated) {
+          runtime->error = "타이머 실행 중단";
+        } else if (failed) {
+          runtime->error = ExceptionText(isolate, caught);
+          if (runtime->error.empty()) runtime->error = "타이머가 빈 예외를 던졌습니다";
+        }
       }
     }
     if (!runtime->was_terminated) isolate->PerformMicrotaskCheckpoint();

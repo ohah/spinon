@@ -7,8 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { browser,mobile } from './record-host.mjs';
 import { simctl } from '../src/common.mjs';
 
-const [dir,android,ios,socket,mode]=process.argv.slice(2);
-assert.ok([undefined,'--baseline','--frames'].includes(mode));
+const [dir,android,ios,socket,mode,bundler='vite']=process.argv.slice(2);
+assert.ok([undefined,'--baseline','--frames','--errors'].includes(mode));
+assert.ok(['vite','rspack'].includes(bundler));
+const errors=mode==='--errors';
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
 assert.ok(dir && socket && process.env.SPINON_SIM_DEVICE_SET);
@@ -21,7 +23,7 @@ run('create',project,'--framework','vue');
 writeFileSync(join(project,'App.vue'),`<script setup>
 import {ref} from 'vue'
 const status=ref('대기 중')
-${mode==='--frames' ? readFileSync(new URL('./frame-input.js',import.meta.url),'utf8') : `setTimeout(()=>status.value='갱신 완료',2400)
+${errors ? readFileSync(new URL('./error-input.js',import.meta.url),'utf8') : mode==='--frames' ? readFileSync(new URL('./frame-input.js',import.meta.url),'utf8') : `setTimeout(()=>status.value='갱신 완료',2400)
 function save() {
   status.value='저장됨'
   const start=performance.now()
@@ -32,12 +34,12 @@ function save() {
   <div class="page">
     <p class="title">출석 기록</p>
     <p>{{ status }}</p>
-    <button :disabled="status!=='갱신 완료'" @click="save">저장</button>
+    <button :disabled="status!=='${errors?'대기 중':'갱신 완료'}'" @click="save">저장</button>
   </div>
 </template>`);
 for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
   const out=join(root,platform);
-  run('build','--platform',platform,'--project',project,'--out',out);
+  run('build','--bundler',bundler,'--platform',platform,'--project',project,'--out',out);
   const load=name=>readFileSync(join(out,name));
   const web=platform==='web';
   const host=web?await browser(load):mobile(platform,out,JSON.parse(load('preview.json')),id,socket);
@@ -49,7 +51,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       for (let i=0;i<20;i++) {
         rows=host.observe();
         button=rows.find(r=>r.label==='저장' && (r.tag==='button'||r.role?.endsWith('Button')));
-        status=rows.find(r=>allowed.includes(r.label))?.label;
+        status=rows.find(r=>allowed.includes(r.label) || (errors && r.label?.startsWith('실패 ')))?.label;
         if (button && status) break;
         await sleep(150);
       }
@@ -61,6 +63,15 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       return {status,button};
     };
     const initial=await snapshot('initial',['대기 중']);
+    if (errors) {
+      assert.equal(initial.button.enabled,true);
+      const {x,y,width,height}=initial.button.frame;
+      host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
+      const done=await snapshot('events',['오류 처리 성공']);
+      assert.equal(done.status,'오류 처리 성공');
+      assert.equal(done.button.enabled,false);
+      continue;
+    }
     assert.equal(initial.button.enabled,false);
     // 앱 실행과 첫 표시는 별개다. 첫 관찰 이후에도 타이머 만료 시간을 보장한다.
     await sleep(4000);

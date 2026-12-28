@@ -1,0 +1,10 @@
+{
+  "vite/web": "d18dca5770aaebb22b1501d2641ae0057d51f6976015c752ed74e76c680667f0",
+  "vite/android": "a83b3e4b1fe8252b309c6efa5e7b373a14503dbbdc9ddc402bce11162bee5dee",
+  "vite/ios": "a83b3e4b1fe8252b309c6efa5e7b373a14503dbbdc9ddc402bce11162bee5dee",
+  "rspack/web": "28f1276587d0f0df2fa070b9d206b0b54ca13dc5f216c9e7523c14e6c5b4c5ce",
+  "rspack/android": "76bf78965b9cf2b1d6be345d175b50cc3046b49ae4628ceddd478eacc4d1db89",
+  "rspack/ios": "76bf78965b9cf2b1d6be345d175b50cc3046b49ae4628ceddd478eacc4d1db89",
+  "android-session": "bd8514d8f01d26a4ffb47f1e077bd30ba7d6f32efe0863b9b4c1b9c5b31fa86e",
+  "ios-session": "3e79d2ab96fa3e5fb914bf941a59d7ce32815d80c85b13eac1c83c1db607a433"
+}

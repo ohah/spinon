@@ -1,0 +1,38 @@
+scheduler.sha256=ea0f4f01c61f74eba8898ec53494edf0158602fac850cbd149102352ca2357ee
+mobile.sha256=6d658501ca87a5baa0a011121b44bb223559ad79d8f4e7f28e763a1d3466af31
+renderer.sha256=3552cb2ea767a92f69da9abfbbe85e26a565dd4dcb1800f19c9bcf7a75dab69b
+streams=match
+binary=match
+crypto=match uuid=256
+fetch_objects=match transport=absent
+abort=match held=1 nested=1 protected=1 long=1 isolated=1
+url=match chrome=53 standard_node=5
+codec=match
+raw_repeat=accepted,refused callbacks=1
+host_repeat=defer reverse=defer invalid=refused busy=retry callbacks=2 reset=accepted
+frames=invalid,sync,first,micro,last,next fault=1 quota=1024 stale=refused isolated=1
+clock_samples=10000 moved_back=0 held=1 input,normal,yield,micro,continued,delayed
+rejection_pause=1 suppressed=1 resumed=remaining,handled discarded=1
+timer_pause=1 invalid=3 before=micro after=micro,once,interval,after resumed_new=1
+task_console=debug:2,log:2,info:2,warn:2,error:2 rejected=2 untracked=0 console_dropped=0
+task_console=log:3 rejected=1 untracked=0 console_dropped=0
+task_console=none rejected=0 untracked=1 console_dropped=0
+task_console=none rejected=1 untracked=0 console_dropped=0
+task_console=log:1 rejected=0 untracked=0 console_dropped=0
+task_console=info:1 rejected=1 untracked=0 console_dropped=0
+task_console=warn:1 rejected=1 untracked=0 console_dropped=0
+task_console=log:1,log:1,log:1,log:1,log:1,log:1,log:1,log:1,log:1,log:1,log:1,log:1,log:1,log:1,log:1,log:1 rejected=64 untracked=3 console_dropped=2
+task_console=none rejected=192 untracked=0 console_dropped=0 event_dropped=64
+rejection_queue=128 dropped=64 full_timers=1024 canceled=2
+diagnostics=ok
+timers=sync,after,promise,microtask,chained,[true,arg,7],nested,next,1,2,end
+invalid=4 quota=1024 unique=1024
+empty_throw=-4 nested_timer=1,2,3
+microtask_error=-4 timer_error=-4 resumed=1 duplicate=0
+dispatch=17 host_document=from-timer
+react=button.0,button.1,null
+cancel=-8 pending_disposed=1 reopened=1
+renderer=button.0,button.1,same,null revisions=1,2,3,4 stable_wrappers=2 commits=8
+writer_rejections=4 duplicate_claim=rejected stale=2 missing=1
+callbacks=current,throw,again,again callback_exception=-4 recovered=1
+commit_failure=-4 previous_text=stable callbacks_after_failure=0

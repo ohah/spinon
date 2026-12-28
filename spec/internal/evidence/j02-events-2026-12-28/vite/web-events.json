@@ -1,0 +1,68 @@
+{
+  "time": 1259,
+  "status": "오류 처리 성공",
+  "button": {
+    "enabled": false,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 92
+    },
+    "label": "저장",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  },
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 184,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "출석 기록오류 처리 성공저장",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "출석 기록",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 60
+      },
+      "label": "오류 처리 성공",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": false,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 92
+      },
+      "label": "저장",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ]
+}
