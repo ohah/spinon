@@ -1,0 +1,2257 @@
+{
+  "platform": "android",
+  "variant": "views",
+  "app": "dev.spinon.bench.views",
+  "steps": [
+    {
+      "input": "start",
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Browse 2000",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 2 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 3 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 4 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 5 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 6 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 7 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 8 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "18d6e050d9ac474680346fe5b8d2f9c7a06d46a998a5487b43e9367d5d645e2f"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 17.008957999999893,
+        "observations": [
+          {
+            "title": "Page 2",
+            "elapsedMs": 537.4693749999999
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Page 2",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 9 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 10 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 11 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 12 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 13 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 14 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 15 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 16 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "f34623a526fd7bc97c125de7f4448b9f8272306825f68b4184cd1058ea53dd86"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 26.556500000000142,
+        "observations": [
+          {
+            "title": "Red 200",
+            "elapsedMs": 576.237208
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Red 200",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 10 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 20 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 30 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 40 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 50 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 60 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 70 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 80 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "28769593b1206b05df39809029993e41d2ac3a5ab71e96add82e07685bcc295b"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 16.642957999999908,
+        "observations": [
+          {
+            "title": "Notes",
+            "elapsedMs": 547.4789999999998
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Notes",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Chapter 1 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 2 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 3 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 4 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 5 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 6 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 7 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 8 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "7155ac4b8045c7f32d70f994b81dcb3af0c04f247d7430cd82337ef5eed8e4ce"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 18.046707999999853,
+        "observations": [
+          {
+            "title": "Score 787934",
+            "elapsedMs": 589.5735409999998
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Score 787934",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 10 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 20 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 30 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 40 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 50 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 60 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 70 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 80 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "d695cdfbaa165ee55d426217617ed8bebdc82e4dbf2c9e94cf0046b4986a8450"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 18.128333000000566,
+        "observations": [
+          {
+            "title": "Browse 2000",
+            "elapsedMs": 589.4803750000001
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Browse 2000",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 2 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 3 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 4 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 5 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 6 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 7 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 8 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "b5cb389f3305d207da91592f6f58c44e0ce4a82aab9ba5b150b3afb01e5a240d"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 18.237958000000617,
+        "observations": [
+          {
+            "title": "Page 2",
+            "elapsedMs": 567.8001249999998
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Page 2",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 9 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 10 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 11 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 12 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 13 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 14 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 15 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 16 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "f34623a526fd7bc97c125de7f4448b9f8272306825f68b4184cd1058ea53dd86"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 19.554291999999805,
+        "observations": [
+          {
+            "title": "Red 200",
+            "elapsedMs": 560.7982499999998
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Red 200",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 10 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 20 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 30 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 40 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 50 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 60 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 70 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 80 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "28769593b1206b05df39809029993e41d2ac3a5ab71e96add82e07685bcc295b"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 22.605666999999812,
+        "observations": [
+          {
+            "title": "Notes",
+            "elapsedMs": 582.9717079999991
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Notes",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Chapter 1 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 2 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 3 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 4 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 5 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 6 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 7 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 8 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "7155ac4b8045c7f32d70f994b81dcb3af0c04f247d7430cd82337ef5eed8e4ce"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 19.034874999999374,
+        "observations": [
+          {
+            "title": "Score 787934",
+            "elapsedMs": 587.0489579999994
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Score 787934",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 10 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 20 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 30 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 40 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 50 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 60 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 70 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 80 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "d695cdfbaa165ee55d426217617ed8bebdc82e4dbf2c9e94cf0046b4986a8450"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 21.175874999998996,
+        "observations": [
+          {
+            "title": "Browse 2000",
+            "elapsedMs": 566.7116249999999
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Browse 2000",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 2 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 3 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 4 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 5 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 6 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 7 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 8 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "b5cb389f3305d207da91592f6f58c44e0ce4a82aab9ba5b150b3afb01e5a240d"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 19.102750000000015,
+        "observations": [
+          {
+            "title": "Page 2",
+            "elapsedMs": 571.556208
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Page 2",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 9 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 10 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 11 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 12 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 13 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 14 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 15 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 16 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "f34623a526fd7bc97c125de7f4448b9f8272306825f68b4184cd1058ea53dd86"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 20.91899999999987,
+        "observations": [
+          {
+            "title": "Red 200",
+            "elapsedMs": 589.8700420000005
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Red 200",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 10 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 20 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 30 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 40 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 50 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 60 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 70 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 80 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "28769593b1206b05df39809029993e41d2ac3a5ab71e96add82e07685bcc295b"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 21.284874999999374,
+        "observations": [
+          {
+            "title": "Notes",
+            "elapsedMs": 570.157874999999
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Notes",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Chapter 1 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 2 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 3 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 4 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 5 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 6 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 7 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Chapter 8 opens with a small step.",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "7155ac4b8045c7f32d70f994b81dcb3af0c04f247d7430cd82337ef5eed8e4ce"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 19.23108400000092,
+        "observations": [
+          {
+            "title": "Score 787934",
+            "elapsedMs": 563.0305840000001
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Score 787934",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 10 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 20 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 30 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 40 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 50 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 60 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 70 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 80 red",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "d695cdfbaa165ee55d426217617ed8bebdc82e4dbf2c9e94cf0046b4986a8450"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          158,
+          317
+        ],
+        "sentMs": 20.20258400000057,
+        "observations": [
+          {
+            "title": "Browse 2000",
+            "elapsedMs": 550.5945420000007
+          }
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Browse 2000",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 840,
+            "height": 126
+          }
+        },
+        {
+          "label": "Next",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 2 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 611,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 3 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 716,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 4 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 821,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 5 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 926,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 6 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1031,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 7 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1136,
+            "width": 840,
+            "height": 105
+          }
+        },
+        {
+          "label": "Item 8 blue",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 1241,
+            "width": 840,
+            "height": 105
+          }
+        }
+      ],
+      "applied": false,
+      "png": "b5cb389f3305d207da91592f6f58c44e0ce4a82aab9ba5b150b3afb01e5a240d"
+    }
+  ],
+  "startedAt": "2026-12-28T20:40:32.455Z",
+  "binary": "14b0f49c26543af4302c1aa6135f168fc10fcb4683c62de97efef93184044a74",
+  "observer": "3b374dd1588f72d8b6b6eef5105336f9088dd01aa1fc8a0dbb473593018c4f1a",
+  "scale": 2.625,
+  "pid": "22793",
+  "finishedAt": "2026-12-28T20:40:48.625Z",
+  "complete": true
+}

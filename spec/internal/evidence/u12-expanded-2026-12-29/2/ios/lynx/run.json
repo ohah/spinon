@@ -1,0 +1,2065 @@
+{
+  "platform": "ios",
+  "variant": "lynx",
+  "app": "dev.spinon.bench.lynx",
+  "steps": [
+    {
+      "input": "start",
+      "nodes": [
+        {
+          "label": "Browse 2000",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 1 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 2 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 3 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 4 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 5 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 6 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 7 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 8 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "acaee8d21dda723d08f2fe1e85b30e5920c2e03388d5d4683f0f93003edb723c"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 102.13437500000009,
+        "observations": [
+          {
+            "title": "Page 2",
+            "elapsedMs": 240.15641600000026
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Page 2",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 9 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 10 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 11 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 12 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 13 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 14 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 15 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 16 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "bc7d07f8f11659a5553cd358488a6dfecb5215534bf6a9d6961fc3399c14fed8"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 100.97699999999986,
+        "observations": [
+          {
+            "title": "Red 200",
+            "elapsedMs": 294.82637499999964
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Red 200",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 10 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 20 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 30 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 40 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 50 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 60 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 70 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 80 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "b8a377f570caa0dd8e6208a02e5abfad073cda6013e5057fd039e14429a8c48e"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 100.88954199999989,
+        "observations": [
+          {
+            "title": "Notes",
+            "elapsedMs": 236.06908300000032
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Notes",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 1 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 2 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 3 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 4 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 5 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 6 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 7 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 8 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "a938c0280f611ecb67373f1502ef647651189bb53c1368f45788e73a577f3174"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 115.0625829999999,
+        "observations": [
+          {
+            "title": "Score 787934",
+            "elapsedMs": 295.26183299999957
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Score 787934",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 10 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 20 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 30 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 40 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 50 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 60 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 70 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 80 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "f6b13f0fa888f33b811ef531ab357d9b2944bc07864559e7edc1ade6460ab482"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 101.27437499999996,
+        "observations": [
+          {
+            "title": "Browse 2000",
+            "elapsedMs": 254.65262500000063
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Browse 2000",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 1 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 2 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 3 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 4 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 5 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 6 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 7 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 8 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "67e13503a21e7489fe83458f8cac1d4a5fa51ec3e04634b87b2a730915028b24"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 95.19341700000041,
+        "observations": [
+          {
+            "title": "Page 2",
+            "elapsedMs": 222.16800000000057
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Page 2",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 9 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 10 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 11 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 12 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 13 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 14 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 15 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 16 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "bc7d07f8f11659a5553cd358488a6dfecb5215534bf6a9d6961fc3399c14fed8"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 91.48174999999992,
+        "observations": [
+          {
+            "title": "Red 200",
+            "elapsedMs": 225.97312500000044
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Red 200",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 10 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 20 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 30 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 40 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 50 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 60 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 70 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 80 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "b8a377f570caa0dd8e6208a02e5abfad073cda6013e5057fd039e14429a8c48e"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 108.66049999999996,
+        "observations": [
+          {
+            "title": "Notes",
+            "elapsedMs": 247.94041599999946
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Notes",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 1 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 2 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 3 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 4 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 5 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 6 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 7 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 8 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "a938c0280f611ecb67373f1502ef647651189bb53c1368f45788e73a577f3174"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 123.16583399999945,
+        "observations": [
+          {
+            "title": "Score 787934",
+            "elapsedMs": 295.7347090000003
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Score 787934",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 10 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 20 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 30 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 40 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 50 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 60 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 70 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 80 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "f6b13f0fa888f33b811ef531ab357d9b2944bc07864559e7edc1ade6460ab482"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 105.12574999999924,
+        "observations": [
+          {
+            "title": "Browse 2000",
+            "elapsedMs": 249.17358400000012
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Browse 2000",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 1 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 2 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 3 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 4 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 5 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 6 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 7 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 8 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "67e13503a21e7489fe83458f8cac1d4a5fa51ec3e04634b87b2a730915028b24"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 104.0684999999994,
+        "observations": [
+          {
+            "title": "Page 2",
+            "elapsedMs": 254.035249999999
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Page 2",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 9 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 10 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 11 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 12 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 13 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 14 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 15 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 16 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "bc7d07f8f11659a5553cd358488a6dfecb5215534bf6a9d6961fc3399c14fed8"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 125.50708399999894,
+        "observations": [
+          {
+            "title": "Red 200",
+            "elapsedMs": 299.2868749999998
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Red 200",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 10 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 20 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 30 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 40 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 50 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 60 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 70 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 80 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "b8a377f570caa0dd8e6208a02e5abfad073cda6013e5057fd039e14429a8c48e"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 105.98199999999997,
+        "observations": [
+          {
+            "title": "Notes",
+            "elapsedMs": 246.12887500000033
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Notes",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 1 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 2 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 3 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 4 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 5 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 6 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 7 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Chapter 8 opens with a small step.",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "a938c0280f611ecb67373f1502ef647651189bb53c1368f45788e73a577f3174"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 118.21541699999943,
+        "observations": [
+          {
+            "title": "Score 787934",
+            "elapsedMs": 255.4636249999985
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Score 787934",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 10 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 20 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 30 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 40 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 50 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 60 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 70 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 80 red",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "f6b13f0fa888f33b811ef531ab357d9b2944bc07864559e7edc1ade6460ab482"
+    },
+    {
+      "input": {
+        "name": "Next",
+        "tap": [
+          60,
+          134
+        ],
+        "sentMs": 99.29250000000138,
+        "observations": [
+          {
+            "title": "Browse 2000",
+            "elapsedMs": 259.5910839999997
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Browse 2000",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 320,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Next",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 1 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 2 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 246,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 3 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 286,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 4 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 326,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 5 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 366,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 6 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 406,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 7 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 446,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 8 blue",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 486,
+            "x": 0,
+            "width": 320,
+            "height": 40
+          },
+          "enabled": true
+        }
+      ],
+      "png": "67e13503a21e7489fe83458f8cac1d4a5fa51ec3e04634b87b2a730915028b24"
+    }
+  ],
+  "startedAt": "2026-12-28T20:41:03.824Z",
+  "binary": "9949dcdd893863cdf3fe205dc437bb92302dcefb79a0b08b76e1a90f99dfee4a",
+  "bundle": "b4df766f5ce101bee8036777740afbd324355b5743053d476b7bfa17d8de7a70",
+  "scale": 3,
+  "pid": "39561",
+  "finishedAt": "2026-12-28T20:41:19.001Z",
+  "complete": true
+}

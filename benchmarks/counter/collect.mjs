@@ -8,7 +8,9 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import {adb,simctl} from '../../packages/cli/src/common.mjs';
 import {mobileInput} from '../../packages/cli/scripts/record-host.mjs';
 
-const [platform,id,variant,product,out]=process.argv.slice(2);
+const [platform,id,variant,product,out,mode]=process.argv.slice(2);
+assert.ok(mode===undefined||mode==='--expanded');
+const expanded=mode==='--expanded';
 const ios=platform==='ios';
 assert.ok(ios||platform==='android');
 const titles={views:'NativeCounter',fabric:'FabricCounter',lynx:'LynxCounter',spinon:'스피논'};
@@ -36,6 +38,7 @@ const apple=(...args)=>call(process.env.IDB||'idb','--companion',IDB_SOCKET,...a
 assert.match(id,ios?/^[a-f0-9-]{36}$/i:/^emulator-\d+$/);
 const host=mobileInput(platform,app,id,IDB_SOCKET);
 const data={platform,variant,app,steps:[]};
+if(expanded)data.startedAt=new Date().toISOString();
 const resource=variant==='fabric'?(ios?'main.jsbundle':'index.android.bundle')
   :variant==='lynx'?'main.lynx.bundle':null;
 const save=()=>writeFileSync(join(output,'run.json'),JSON.stringify(data,null,2)+'\n');
@@ -82,7 +85,7 @@ if(ios){
     await sleep(250);
     const tree=JSON.parse(apple('ui','describe-all'));
     if(tree.some(node=>node.role==='AXApplication'&&node.AXLabel===title)
-       &&tree.some(node=>node.AXLabel==='Add'))break;
+       &&tree.some(node=>node.AXLabel===(expanded?'Next':'Add')))break;
   }
   screen=inspectIOS();
 }else{
@@ -131,26 +134,32 @@ async function record(input,observation){
   console.log(index,entry.nodes.map(n=>n.label).join(' '));
 }
 await record('start',screen);
-for(const name of ['Remove','Add','Add','Add','Add','Remove','Remove','Remove','Remove']){
-  const hits=data.steps.at(-1).nodes.filter(n=>n.label===name&&n.enabled&&
-    n.role===(ios?'AXButton':'android.widget.Button'));
-  assert.equal(hits.length,1);
-  const {x,y,width,height}=hits[0].frame;
-  const tap=[Math.round(x+width/2),Math.round(y+height/2)];
-  confirmProcess();
-  if(!ios)ensureIdle();
-  host.tap(...tap.map(String));
-  await sleep(550);
-  await record({name,tap},ios?inspectIOS():inspectAndroid(false));
-}
-if(!ios){
-  for(const action of ['Add','Remove']){
+if(expanded){
+  const {measure}=await import('../expanded/measure.mjs');
+  await measure({data,host,ios,record,confirmProcess,ensureIdle,inspectIOS,inspectAndroid});
+}else{
+  for(const name of ['Remove','Add','Add','Add','Add','Remove','Remove','Remove','Remove']){
+    const hits=data.steps.at(-1).nodes.filter(n=>n.label===name&&n.enabled&&
+      n.role===(ios?'AXButton':'android.widget.Button'));
+    assert.equal(hits.length,1);
+    const {x,y,width,height}=hits[0].frame;
+    const tap=[Math.round(x+width/2),Math.round(y+height/2)];
     confirmProcess();
-    const before=inspectAndroid(false,action);
-    assert.equal(before.applied,true);
-    await sleep(500);
-    await record({action,before},inspectAndroid(false));
+    if(!ios)ensureIdle();
+    host.tap(...tap.map(String));
+    await sleep(550);
+    await record({name,tap},ios?inspectIOS():inspectAndroid(false));
+  }
+  if(!ios){
+    for(const action of ['Add','Remove']){
+      confirmProcess();
+      const before=inspectAndroid(false,action);
+      assert.equal(before.applied,true);
+      await sleep(500);
+      await record({action,before},inspectAndroid(false));
+    }
   }
 }
+if(expanded)data.finishedAt=new Date().toISOString();
 data.complete=true;
 save();

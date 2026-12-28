@@ -1,0 +1,4 @@
+W/System.err(30844): java.lang.RuntimeException: No BehaviorController defined for class image
+W/System.err(30844): java.lang.RuntimeException: No BehaviorController defined for class image
+W/System.err(30844): java.lang.RuntimeException: Insertion (new) failed due to unknown child signature: 15
+W/System.err(30844): java.lang.IndexOutOfBoundsException: Index: 3, Size: 2

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "platform": "android",
+  "mode": "production",
+  "bundler": "vite",
+  "renderer": "document",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 391082,
+      "sha256": "9f60be4841aa2199bed6e48dfbd0c34425bcfd4221a5d9bcad5c17cbf877d6e6"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 661142,
+      "sha256": "40098cabede19219c2e68add862ad7b124aad9e449ade56d85267a6fca0d8b56"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 595,
+      "sha256": "5ba7f60dd665c1ee8f72cdeaa36f6d2e78c39afc659c7a25056166efc4f1f19b"
+    }
+  ],
+  "modules": [
+    "rolldown/runtime.js",
+    "vendor/react/cjs/react.production.js",
+    "vendor/react/index.js",
+    "workload.js",
+    "icon.png",
+    "vendor/react/cjs/react-jsx-runtime.production.js",
+    "vendor/react/jsx-runtime.js",
+    "App.jsx",
+    "vendor/scheduler/cjs/scheduler.production.js",
+    "vendor/scheduler/index.js",
+    "vendor/react-reconciler/cjs/react-reconciler.production.js",
+    "vendor/react-reconciler/index.js",
+    "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+    "vendor/react-reconciler/constants.js",
+    "spinon/renderer.mjs",
+    "spinon/host",
+    "spinon/entry.jsx"
+  ],
+  "execution": "spinon-js-runtime",
+  "diagnostics": [],
+  "finishedAt": "2026-12-28T20:28:57.893Z",
+  "buildMs": 103
+}

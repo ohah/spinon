@@ -31,6 +31,8 @@
 
 [R04 작은 화면 비교 앱](../../benchmarks/counter/README.md)과 [가상 기기에서의 동작 대조](../../spec/internal/evidence/r04-counter-2026-12-29/README.md)를 확인한다. 시작 직후 빈 화면과 접근성 탐색을 켜는 시점도 구분한다.
 
+[U12 확장 앱](../../benchmarks/expanded/README.md)은 2,000행에서 여덟 행씩 바꿔 표시하고 로컬 PNG, 고정어 검색, 여덟 줄과 계산 결과를 비교한다. [가상 기기의 세 회차](../../spec/internal/evidence/u12-expanded-2026-12-29/README.md)는 자동 탭부터 접근성 조회까지의 진단이다. 긴 목록 스크롤, 화면 회전, 같은 시간의 계산과 별도 CPU 부하를 가한 동시 입력, 실기기 자원과 표시 완료 시각은 별도로 측정한다.
+
 ## 계측 계약
 
 Android 진단 앱 자체의 지연을 조사할 때는 프레임워크 간 성능 비교와 별도로 [R05 Android 프레임 지연 귀속·계측 계약](../../spec/internal/0022-r05-benchmark-attribution.md)을 따른다. 같은 Android View 계층의 입력·상태·로그 대조와, 같은 MainActivity에서 runtime dispatch만 생략한 UI-only 대조를 나눠 측정한다. queue·V8·actor 응답 전 wall time과 caller/owner OS thread 상태를 연결해 기록한다. 에뮬레이터와 Perfetto trace 결과는 원인 분석용이며 제품 성능 결과로 합치지 않는다.
