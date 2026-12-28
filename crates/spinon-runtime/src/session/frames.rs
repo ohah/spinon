@@ -2,7 +2,10 @@ use super::scheduler::TaskScheduler;
 use super::{
     ERR_ARGUMENT, ERR_CLOSED, ERR_QUEUE_FULL, OK, RuntimeCssProfile, RuntimeSession, lock,
 };
+use std::sync::Arc;
 use std::time::Instant;
+
+type FrameWake = Arc<dyn Fn(u64) + Send + Sync>;
 
 #[derive(Clone, Copy)]
 pub(super) struct FramePulse {
@@ -22,10 +25,29 @@ pub(super) struct FrameSource {
     epoch: u64,
     active: bool,
     last_id: u64,
+    requested: bool,
+    notified: bool,
+    wake: Option<FrameWake>,
     pub(super) pending: Option<FramePulse>,
 }
 
 impl FrameSource {
+    // 알림은 잠금을 놓은 뒤 호출한다. 전달 중 세대가 바뀌면 호스트가 무시한다.
+    fn notification(&mut self) -> Option<(FrameWake, u64)> {
+        if !self.active || !self.requested || self.notified || self.pending.is_some() {
+            return None;
+        }
+        let wake = self.wake.clone()?;
+        self.notified = true;
+        Some((wake, self.epoch))
+    }
+
+    pub(super) fn selected(&mut self) {
+        self.pending = None;
+        self.notified = false;
+        self.requested = false;
+    }
+
     fn set_epoch(&mut self, epoch: u64) -> i32 {
         if self.active && epoch == self.epoch {
             return OK;
@@ -34,6 +56,7 @@ impl FrameSource {
             return ERR_ARGUMENT;
         }
         self.pending = None;
+        self.notified = false;
         self.active = epoch != 0;
         if self.active {
             self.epoch = epoch;
@@ -55,7 +78,40 @@ impl FrameSource {
     }
 }
 
+impl TaskScheduler {
+    pub(super) fn update_frame_requests(&self, requested: bool) {
+        let notify = {
+            let mut state = lock(&self.state);
+            let Some(source) = &mut state.frames else {
+                return;
+            };
+            source.requested = requested;
+            source.notification()
+        };
+        if let Some((wake, epoch)) = notify {
+            wake(epoch);
+        }
+    }
+}
+
 impl RuntimeSession {
+    /// 활성화 전에 OS 프레임을 한 번씩 요청할 알림을 설치한다.
+    pub fn register_frame_wakeup(&self, wake: Arc<dyn Fn(u64) + Send + Sync>) -> i32 {
+        let control = lock(&self.control);
+        let mut state = lock(&self.scheduler.state);
+        if control.closing || state.stopped {
+            return ERR_CLOSED;
+        }
+        let Some(source) = &mut state.frames else {
+            return ERR_ARGUMENT;
+        };
+        if source.active || source.wake.is_some() {
+            return ERR_ARGUMENT;
+        }
+        source.wake = Some(wake);
+        OK
+    }
+
     /// 플랫폼 프레임 신호를 공급하는 호스트용 세션이다. 최초 상태는 보류다.
     pub fn new_with_animation_frames() -> Result<(Self, String), String> {
         Self::start(
@@ -76,10 +132,20 @@ impl RuntimeSession {
         if state.stopped {
             return ERR_CLOSED;
         }
-        state
-            .frames
-            .as_mut()
-            .map_or(ERR_ARGUMENT, |source| source.set_epoch(epoch))
+        let Some(source) = &mut state.frames else {
+            return ERR_ARGUMENT;
+        };
+        let result = source.set_epoch(epoch);
+        if result != OK {
+            return result;
+        }
+        let notify = source.notification();
+        drop(state);
+        drop(control);
+        if let Some((wake, epoch)) = notify {
+            wake(epoch);
+        }
+        OK
     }
 
     /// UI 스레드에서 대기하지 않는다. 프레임의 경과 시간은 마이크로초 단위다.

@@ -33,7 +33,7 @@ performance.clearMarks("시작")
 
 | 호출 | 모바일 동작과 한계 |
 | --- | --- |
-| `requestAnimationFrame(callback) → number` | [프레임 공급 세션](../internal/0091-frame-requests.md)에서만 제공한다. 시각은 세션 기준 밀리초다. 호출 불가 인수는 TypeError, 대기 한도 1,024건 초과는 RangeError다. |
+| `requestAnimationFrame(callback) → number` | [프레임 공급 세션](../internal/0091-frame-requests.md)과 [CLI 문서 앱](../internal/0122-gpu-frames.md)에서 제공한다. 시각은 세션 기준 밀리초다. 호출 불가 인수는 TypeError, 대기 한도 1,024건 초과는 RangeError다. |
 | `cancelAnimationFrame(handle) → undefined` | 시작 전 번호를 취소한다. 인수 누락은 TypeError다. 없는 번호는 무시한다. 콜백 안에서 새로 요청하면 다음 신호를 기다린다. |
 | `performance.now() → number` | [단조 시계](../internal/0090-scheduler-clock.md)에서 세션 경과 시간을 0.1ms 단위로 내린다. 브라우저의 시간 원점과 정밀도는 다를 수 있다. |
 
@@ -45,7 +45,7 @@ requestAnimationFrame(first => {
 });
 ```
 
-[프레임 실행 근거](../internal/evidence/j04-frames-2026-12-27/README.md)에서 중간 예외, 취소와 재등록을 확인했다. 시험 앱은 비활성 중 신호를 보류하고 복귀 시 새 세대로 전환한다. [중복된 OS 시각](../internal/evidence/j04-repeat-2026-12-27/README.md)이면 다음 신호를 기다린다. GPU 제출·화면 표시 완료를 보증하지 않는다.
+[프레임 실행 근거](../internal/evidence/j04-frames-2026-12-27/README.md)에서 중간 예외, 취소와 재등록을 확인했다. [문서 앱의 세 환경 실행](../internal/evidence/j04-gpu-frames-2026-12-28/README.md)에서도 새 프레임이 바꾼 화면을 확인했다. 모바일은 비활성 중 신호를 보류하고 복귀 시 새 세대로 전환한다. [중복된 OS 시각](../internal/evidence/j04-repeat-2026-12-27/README.md)이면 다음 신호를 기다린다. 문서 앱은 콜백이 문서를 바꾸면 GPU 제출을 예약한다. 콜백 시각으로 실제 표시 시각을 알 수 없다.
 
 ## 요청과 응답
 

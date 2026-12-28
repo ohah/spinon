@@ -42,6 +42,8 @@
   uint64_t _backNode, _backSequence;
   NSUInteger _backStart;
   CADisplayLink *_coast;
+  CADisplayLink *_pulse;
+  uint64_t _activeFrames, _frameGeneration;
   CFTimeInterval _start, _last;
   double _velocity;
   CGPoint _sent;
@@ -103,8 +105,37 @@
   });
 }
 
+- (void)updateFrames:(BOOL)enabled {
+  if (enabled == (_activeFrames != 0)) return;
+  [_pulse invalidate];
+  _pulse = nil;
+  uint64_t generation = _activeFrames = enabled ? ++_frameGeneration : 0;
+  dispatch_async(_render, ^{
+    if (self->_app) self->_app->setFrameEpoch(generation);
+  });
+}
+
+- (void)framePulse:(CADisplayLink *)link {
+  if (_pulse != link) return;
+  CFTimeInterval stamp = link.timestamp;
+  [link invalidate];
+  _pulse = nil;
+  uint64_t generation = _activeFrames;
+  dispatch_async(_render, ^{
+    const double age = std::max(0., CACurrentMediaTime() - stamp);
+    self->_app->pulse(generation, (uint64_t)(stamp * 1e9), (uint64_t)(age * 1e6));
+  });
+}
+
+- (void)requestFrame:(uint64_t)generation {
+  if (_activeFrames != generation || _pulse) return;
+  _pulse = [CADisplayLink displayLinkWithTarget:self selector:@selector(framePulse:)];
+  [_pulse addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+}
+
 - (void)resume:(NSNotification *)notification {
   if (!self.window) return;
+  [self updateFrames:_size.width > 0];
   dispatch_async(_render, ^{
     if (self->_app) self->_app->pauseTimers(false);
   });
@@ -112,6 +143,7 @@
 }
 
 - (void)resign:(NSNotification *)notification {
+  [self updateFrames:NO];
   dispatch_async(_render, ^{
     if (self->_app) self->_app->pauseTimers(true);
   });
@@ -160,6 +192,7 @@
   if (!window) {
     ++_epoch;
     _size = CGSizeZero;
+    [self updateFrames:NO];
     dispatch_async(_render, ^{
       if (self->_app) self->_app->pauseTimers(true);
     });
@@ -463,7 +496,11 @@
     if (!self->_app) {
       NSString *dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
       self->_app = std::make_unique<AppHost>(dir.fileSystemRepresentation);
-      self->_observing = self->_app->watch([weak, pending] {
+      self->_observing = self->_app->watch([weak, pending](uint64_t generation) {
+        if (generation) {
+          dispatch_async(dispatch_get_main_queue(), ^{ [weak requestFrame:generation]; });
+          return;
+        }
         if (pending->exchange(true)) return;
         dispatch_async(dispatch_get_main_queue(), ^{ [weak requestDocument]; });
       });
@@ -490,6 +527,7 @@
     }
     [self finish:epoch success:ok && a->layout(w, h, scale, dark)];
   });
+  [self updateFrames:!paused && self.window != nil];
 }
 
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {

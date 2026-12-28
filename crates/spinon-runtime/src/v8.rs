@@ -35,6 +35,7 @@ unsafe extern "C" {
         document_user_data: *mut c_void,
     ) -> *mut SpinonV8Runtime;
     pub(crate) fn spinon_v8_runtime_enable_frames(runtime: *mut SpinonV8Runtime) -> i32;
+    pub(crate) fn spinon_v8_runtime_has_frames(runtime: *mut SpinonV8Runtime) -> i32;
     pub(crate) fn spinon_v8_runtime_run_frame(runtime: *mut SpinonV8Runtime, age_us: u64) -> i32;
     pub(crate) fn spinon_v8_runtime_enable_fetch_objects(runtime: *mut SpinonV8Runtime) -> i32;
     pub(crate) fn spinon_v8_runtime_enable_url(

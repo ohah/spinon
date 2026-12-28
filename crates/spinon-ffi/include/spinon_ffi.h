@@ -355,6 +355,13 @@ SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_app(
 int32_t spinon_runtime_gpu_host_watch_document(SpinonRuntimeGpuHost *host,
     void (*wake)(void *), void *context);
 int32_t spinon_runtime_gpu_host_pause_timers(SpinonRuntimeGpuHost *host, int32_t paused);
+/* 활성화 전에 한 번 등록한다. 알림은 V8 또는 렌더 큐에서 OS 예약만 한다.
+ * context와 wake는 host_free 반환까지 살아 있어야 한다. */
+int32_t spinon_runtime_gpu_host_watch_frames(SpinonRuntimeGpuHost *host,
+    void (*wake)(void *, uint64_t), void *context);
+int32_t spinon_runtime_gpu_host_frame_epoch(SpinonRuntimeGpuHost *host, uint64_t epoch);
+int32_t spinon_runtime_gpu_host_submit_frame(SpinonRuntimeGpuHost *host,
+    uint64_t epoch, uint64_t id, uint64_t age_us);
 /* 렌더 큐에서만 호출한다. 새 장면은 1, 변경 없음은 0, 실패는 음수다. */
 int32_t spinon_runtime_gpu_host_refresh_document(SpinonRuntimeGpuHost *host,
     uint64_t timeout_ms, char *output, size_t output_capacity);

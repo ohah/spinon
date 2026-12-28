@@ -8,6 +8,7 @@ import { browser,mobile } from './record-host.mjs';
 import { simctl } from '../src/common.mjs';
 
 const [dir,android,ios,socket,mode]=process.argv.slice(2);
+assert.ok([undefined,'--baseline','--frames'].includes(mode));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
 assert.ok(dir && socket && process.env.SPINON_SIM_DEVICE_SET);
@@ -20,12 +21,12 @@ run('create',project,'--framework','vue');
 writeFileSync(join(project,'App.vue'),`<script setup>
 import {ref} from 'vue'
 const status=ref('대기 중')
-setTimeout(()=>status.value='갱신 완료',2400)
+${mode==='--frames' ? readFileSync(new URL('./frame-input.js',import.meta.url),'utf8') : `setTimeout(()=>status.value='갱신 완료',2400)
 function save() {
   status.value='저장됨'
   const start=performance.now()
   setTimeout(()=>status.value=performance.now()-start>=3600?'복귀 성공':'조기 만료',2000)
-}
+}`}
 </script>
 <template>
   <div class="page">

@@ -168,9 +168,8 @@ pub(super) fn actor_loop(
         let _ = ready.send(Err("V8 요청과 응답 객체를 설치하지 못했습니다".to_owned()));
         return;
     }
-    if lock(&scheduler.state).frames.is_some()
-        && unsafe { crate::v8::spinon_v8_runtime_enable_frames(runtime) } != 0
-    {
+    let accepts_frames = lock(&scheduler.state).frames.is_some();
+    if accepts_frames && unsafe { crate::v8::spinon_v8_runtime_enable_frames(runtime) } != 0 {
         unsafe { spinon_v8_runtime_free(runtime) };
         let _ = ready.send(Err("V8 프레임 콜백을 설치하지 못했습니다".to_owned()));
         return;
@@ -191,7 +190,15 @@ pub(super) fn actor_loop(
 
     let mut failures = TaskFailures::default();
     let mut frames = TaskFailures::default();
-    while let Some(task) = scheduler.receive(next_deadline(runtime)) {
+    loop {
+        // 평가, 이벤트, 타이머, 프레임과 그 마이크로태스크를 모두 마친 시점에만 조회한다.
+        if accepts_frames {
+            let requested = unsafe { crate::v8::spinon_v8_runtime_has_frames(runtime) } != 0;
+            scheduler.update_frame_requests(requested);
+        }
+        let Some(task) = scheduler.receive(next_deadline(runtime)) else {
+            break;
+        };
         let queued = match task {
             ReadyTask::Command(queued) => queued,
             ReadyTask::Timer | ReadyTask::Frame(_) => {

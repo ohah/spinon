@@ -17,15 +17,37 @@ struct AppHost {
   char report[16384] = {};
   SpinonRuntimeGpuHost *host = nullptr;
   bool mounted = false;
-  std::function<void()> documentWake;
+  // 0은 문서 갱신, 양수는 해당 세대의 프레임 한 번을 예약한다.
+  using Wake = std::function<void(uint64_t)>;
+  Wake notify;
+  uint64_t frameEpoch = 0, lastStamp = 0;
 
-  bool watch(std::function<void()> schedule) {
-    if (!host || documentWake) return false;
-    documentWake = std::move(schedule);
+  bool watch(Wake schedule) {
+    if (!host || notify) return false;
+    notify = std::move(schedule);
     // host_free가 JS 스레드의 종료를 기다린 뒤 멤버를 파괴한다.
     return !spinon_runtime_gpu_host_watch_document(host, [](void *data) {
-      (*static_cast<std::function<void()> *>(data))();
-    }, &documentWake);
+      (*static_cast<Wake *>(data))(0);
+    }, &notify) && !spinon_runtime_gpu_host_watch_frames(host, [](void *data, uint64_t epoch) {
+      (*static_cast<Wake *>(data))(epoch);
+    }, &notify);
+  }
+
+  void setFrameEpoch(uint64_t epoch) {
+    if (!host || frameEpoch == epoch) return;
+    if (!spinon_runtime_gpu_host_frame_epoch(host, epoch)) {
+      frameEpoch = epoch;
+      lastStamp = 0;
+    }
+  }
+
+  void pulse(uint64_t epoch, uint64_t stamp, uint64_t ageUs) {
+    if (!epoch || epoch != frameEpoch) return;
+    // OS 시각 중복이나 순간적인 잠금 경합이면 새 신호를 기다린다.
+    if (stamp <= lastStamp) return notify(epoch);
+    int result = spinon_runtime_gpu_host_submit_frame(host, epoch, stamp, ageUs);
+    if (result == -5) notify(epoch);
+    if (!result) lastStamp = stamp;
   }
 
   void pauseTimers(bool paused) {

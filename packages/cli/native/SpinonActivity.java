@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.view.MotionEvent;
+import android.view.Choreographer;
 import android.view.VelocityTracker;
 import android.os.SystemClock;
 import android.view.View;
@@ -42,6 +43,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private native long create(String directory);
     private static native void pauseTimers(long ptr, boolean paused);
     private static native int refreshDocument(long ptr);
+    private static native void frameEpoch(long ptr, long epoch);
+    private static native void framePulse(long ptr, long epoch, long stamp, long ageUs);
     private static native boolean attach(long ptr, Surface surface, int width, int height, float scale, boolean dark);
     private static native void detach(long ptr);
     private static native boolean tap(long ptr, float x, float y);
@@ -173,6 +176,32 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private boolean resumed;
     private final Handler main = new Handler(android.os.Looper.getMainLooper());
     private final AtomicBoolean pendingDocument = new AtomicBoolean();
+
+    private long activeFrames, frameGeneration;
+    private boolean surfaceAttached;
+
+    private void updateFrames() {
+        boolean enabled = resumed && surfaceAttached;
+        if (enabled == (activeFrames != 0)) return;
+        long generation = activeFrames = enabled ? ++frameGeneration : 0;
+        render.post(() -> frameEpoch(host, generation));
+    }
+
+    // JS 또는 렌더 스레드에서 요청한다. OS 시각은 렌더 큐에 머문 시간까지 반영한다.
+    private void schedule(long generation) {
+        if (generation == 0) {
+            requestDocument();
+            return;
+        }
+        main.post(() -> {
+            if (generation != activeFrames) return;
+            Choreographer.getInstance().postFrameCallback(stamp -> {
+                if (generation != activeFrames) return;
+                render.post(() -> framePulse(host, generation, stamp,
+                        Math.max(0L, System.nanoTime() - stamp) / 1000L));
+            });
+        });
+    }
 
     // JS 스레드는 예약만 한다. 렌더 시작 이후의 변경은 다음 예약이 처리한다.
     private void requestDocument() {
@@ -464,9 +493,13 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 == Configuration.UI_MODE_NIGHT_YES;
         Surface surface = holder.getSurface();
         render.post(() -> complete(token, attach(host, surface, width, height, scale, dark)));
+        surfaceAttached = true;
+        updateFrames();
     }
 
     @Override public void surfaceDestroyed(SurfaceHolder holder) {
+        surfaceAttached = false;
+        updateFrames();
         backNode = 0;
         updateBackCallback();
         invalidateFrame();
@@ -527,6 +560,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        updateFrames();
         render.post(() -> pauseTimers(host, false));
         requestDocument();
         updateBackCallback();
@@ -535,6 +569,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
 
     @Override protected void onPause() {
         resumed = false;
+        updateFrames();
         render.post(() -> pauseTimers(host, true));
         updateBackCallback();
         frame.removeCallbacks(checkStyle);

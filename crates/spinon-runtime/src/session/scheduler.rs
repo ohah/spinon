@@ -159,7 +159,7 @@ impl TaskScheduler {
                     .is_none_or(|command| frame.received < command.enqueued_at)
             {
                 if let Some(source) = &mut state.frames {
-                    source.pending = None;
+                    source.selected();
                 }
                 return Some(ReadyTask::Frame(frame));
             }

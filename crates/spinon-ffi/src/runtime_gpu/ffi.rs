@@ -12,6 +12,7 @@ mod controls;
 mod document_wakeup;
 #[cfg(feature = "c04-runtime-gpu-fixture-test")]
 mod fixtures;
+mod frames;
 #[cfg(feature = "cli-document-inspect")]
 mod inspect;
 #[cfg(feature = "cli-document-preview")]

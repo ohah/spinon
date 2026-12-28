@@ -1,0 +1,8 @@
+{
+  "app/App.vue": "3fac5bb9884a69fa83a2e584ce1011dd02e4965b9a167a70a266c9532455e36a",
+  "android/app.js": "e4951e8c062f1d2c0924803b9e50862c411677047d2e1463dcce42fecfb710d1",
+  "ios/app.js": "e4951e8c062f1d2c0924803b9e50862c411677047d2e1463dcce42fecfb710d1",
+  "web/app.js": "67d90eb84f02b4403cf49f7b23c85fdd915954bd6e5dc69ab160f311c61cd078",
+  "android/Spinon.apk": "dcc2d14278f188cdcaf5dfc3726f544be74ee2ddda9e46e32fa54bdb26e23907",
+  "ios/Spinon.app/Spinon": "4cd0d2930af2ba390ea7596d040e699b84f7eac3b844ab327244727b0e1a7523"
+}

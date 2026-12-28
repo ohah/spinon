@@ -9,6 +9,11 @@ pub extern "C" fn spinon_v8_runtime_enable_frames(_: *mut SpinonV8Runtime) -> i3
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn spinon_v8_runtime_has_frames(_: *mut SpinonV8Runtime) -> i32 {
+    0
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn spinon_v8_runtime_run_frame(runtime: *mut SpinonV8Runtime, age_us: u64) -> i32 {
     let runtime = unsafe { &*runtime.cast::<FakeV8Runtime>() };
     runtime
@@ -111,4 +116,48 @@ fn waiting_frames_keep_latest_signal_and_input_precedes_frame() {
             .unwrap()
             >= 900_000
     );
+}
+
+#[test]
+fn frame_notifications_stop_at_idle_and_restart_only_for_live_requests() {
+    let session = with_frames();
+    let running = blocked(&session);
+    let (tx, rx) = std::sync::mpsc::channel();
+    let weak = Arc::downgrade(&session);
+    let notify = Arc::new(move |epoch| {
+        let session = weak.upgrade().unwrap();
+        assert!(session.scheduler.state.try_lock().is_ok());
+        assert!(session.control.try_lock().is_ok());
+        tx.send(epoch).unwrap();
+    });
+    assert_eq!(session.register_frame_wakeup(notify), OK);
+    let register = || session.register_frame_wakeup(Arc::new(|_| {}));
+    assert_eq!(register(), ERR_ARGUMENT);
+    let requests = |active| session.scheduler.update_frame_requests(active);
+    requests(true);
+    requests(false);
+    assert_eq!(session.set_frame_epoch(1), OK);
+    assert!(rx.try_recv().is_err());
+    requests(true);
+    requests(true);
+    assert_eq!(session.set_frame_epoch(1), OK);
+    assert_eq!(rx.try_recv(), Ok(1));
+    assert!(rx.try_recv().is_err());
+    assert_eq!(session.try_submit_frame(1, 5, 0), OK);
+    requests(true);
+    assert_eq!(session.set_frame_epoch(0), OK);
+    assert_eq!(session.set_frame_epoch(2), OK);
+    assert_eq!(rx.try_recv(), Ok(2));
+    assert!(rx.try_recv().is_err());
+    assert_eq!(session.try_submit_frame(1, 6, 0), ERR_ARGUMENT);
+    requests(false);
+    assert_eq!(session.set_frame_epoch(0), OK);
+    assert_eq!(session.set_frame_epoch(3), OK);
+    assert!(rx.try_recv().is_err());
+    assert_eq!(session.cancel(), OK);
+    running.join().unwrap();
+    session.shutdown().unwrap();
+    assert_eq!(register(), ERR_CLOSED);
+    requests(true);
+    assert!(rx.try_recv().is_err());
 }

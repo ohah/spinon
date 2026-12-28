@@ -392,7 +392,7 @@ impl RuntimeSession {
             RuntimeCssProfile::RootHtmlDefaultRender,
             Some(InitialDocument::Renderer(parsed)),
             Some(environment),
-            TaskScheduler::new(),
+            TaskScheduler::with_frames(),
         )
     }
 

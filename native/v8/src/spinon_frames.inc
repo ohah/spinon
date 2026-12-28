@@ -66,6 +66,10 @@ extern "C" int32_t spinon_v8_runtime_enable_frames(SpinonV8Runtime *runtime) {
   return runtime->frames_enabled ? 0 : -1;
 }
 
+extern "C" int32_t spinon_v8_runtime_has_frames(SpinonV8Runtime *runtime) {
+  return runtime && runtime->frames_enabled && !runtime->frame_callbacks.empty();
+}
+
 extern "C" int32_t spinon_v8_runtime_run_frame(SpinonV8Runtime *runtime, uint64_t age_us) {
   if (!runtime || !runtime->frames_enabled || runtime->document_collection_poisoned) return -1;
   if (runtime->frame_callbacks.empty()) return 1;
