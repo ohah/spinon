@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {digest} from '../../src/graph-files.mjs';
+
+const [path,mode,base,chrome]=process.argv.slice(2);
+const dir=resolve(path);
+const inputs=['App.jsx','App.css','spinon.json','mobile.mjs','Inspector.java','android.sh','Touch.swift','ios.sh',
+  'web.mjs','../android-link/check.sh','../android-link/AndroidManifest.xml','../rotation/project.yml',
+  '../../native/SpinonActivity.java','../../native/ios.mm'];
+const source=Object.fromEntries(inputs.map(file=>[file,digest(readFileSync(new URL(file,import.meta.url)))]));
+const read=name=>readFileSync(join(dir,name));
+const json=name=>JSON.parse(read(name));
+const png=name=>assert.equal(read(name+'.png').subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+const platforms=['android','ios'];
+const taps=['start','pan','replace','fresh','removed'];
+const web=['pan','two','first','during','ready','fresh','removed'];
+if(mode!=='--verify'){
+  assert.ok(base&&chrome&&['vite','rspack'].includes(mode));
+  mkdirSync(dir,{mode:0o700});
+  writeFileSync(join(dir,'source.json'),JSON.stringify(source,null,2)+'\n');
+  const copy=(file,name)=>copyFileSync(file,join(dir,name));
+  for(const p of platforms){
+    const item=base+'-'+p+'/';
+    for(const name of ['steps.json','build.json',...taps.map(n=>n+'.png')])copy(item+name,p+'-'+name);
+  }
+  copy(base+'-multi/results/observation.txt','android.txt');
+  copy(base+'-two/observation.txt','ios.txt');
+  for(const name of ['web.json',...web.map(n=>n+'.png')])copy(chrome+'-web/'+name,name);
+}
+assert.deepEqual(json('source.json'),source);
+const {product,bundler,records,files}=json('web.json');
+assert.equal(product,'Chrome/159.0.8154.113');
+assert.ok(['vite','rspack'].includes(bundler));
+assert.equal(bundler,mode==='--verify'?dir.split('/').at(-1):mode);
+function validateFiles(files,platform){
+  assert.deepEqual(files.map(f=>f.name).sort(),['app.js','app.js.map',platform==='web'?'index.html':'shell.html']);
+  for(const file of files)assert.match(file.sha256,/^[0-9a-f]{64}$/);
+}
+validateFiles(files,'web');
+for(const p of platforms){
+  const build=json(p+'-build.json');
+  assert.equal(build.device.version,p==='ios'?'iOS 26.2':'17');
+  assert.equal(build.bundler,bundler);
+  assert.equal(build.platform,p);
+  assert.match(build.binary,/^[0-9a-f]{64}$/);
+  validateFiles(build.files,p);
+  const steps=json(p+'-steps.json');
+  assert.deepEqual(steps.map(s=>s.action),taps);
+  assert.ok(steps[0].frame.width>0&&steps[0].frame.height>0);
+  for(const [i,s] of steps.entries()){
+    assert.deepEqual(s.frame,steps[0].frame);
+    assert.equal(s.label,i<2?'호출 0 0 0':i===2?'호출 1 0 0':'호출 1 0 1');
+    assert.equal(s.target,i<2?'대상 0':'대상 81');
+    assert.equal(s.button,i<2?'처음':'최종');
+    png(p+'-'+s.action);
+  }
+}
+assert.equal(read('android.txt').toString().trim(),
+  'INSTRUMENTATION_RESULT: observation=시작=0 0+ 2+ 3+ 2- 1- 이동취소=0 0+ 3+ 1- 직접취소=0 0+ 261+ 262+ 1+ 1- 다중접촉=0\nINSTRUMENTATION_CODE: 0');
+assert.equal(read('ios.txt').toString().trim(),'SPINON_TOUCH 처음 다중접촉=0\nSPINON_TOUCH 최종 정상=1');
+assert.deepEqual(records.map(s=>s.action),web);
+const regular=['touchstart','touchend','click'];
+for(const [i,{action,events,lines}] of records.entries()){
+  png(action);
+  assert.equal(lines[0],'터치 확인');
+  assert.equal(lines[1],['호출 0 0 0','호출 1 0 0','호출 1 1 0','호출 1 1 1'][i<2?0:i===2?1:i<5?2:3]);
+  assert.equal(lines[3],i<2?'처음':i<4?'교체':'최종');
+  assert.ok(events.every(e=>e[1]===true));
+  assert.deepEqual(events.map(e=>e[0]),[
+    ['touchstart','touchmove','touchcancel'],['touchstart','touchstart','touchend','touchend'],
+    regular,['touchstart','click'],[],regular,regular][i]);
+  if(i===1)assert.deepEqual(events.map(e=>e[2]),[1,2,1,0]);
+  if(i===3){
+    const [from,to]=events.map(e=>Number(e[4].split(' ')[1]));
+    assert.ok(from>0&&to>from&&to<81);
+  }
+  if(i>3)assert.equal(lines[2],'대상 81');
+}
+console.log(bundler,'모바일 10단계, Android 취소, 두 모바일 다중 접촉, Chrome 7단계 확인');

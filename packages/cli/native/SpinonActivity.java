@@ -80,6 +80,10 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private SurfaceHolder holder;
     private long host;
     private long epoch;
+    // 렌더 큐에서만 갱신한다. 입력은 메인 큐에서 실제로 인수한 결과의 순번을 사용한다.
+    private long controlRevision;
+    private boolean lastDrawSucceeded;
+    private long shownRevision, downRevision;
     private boolean ready, tracking, dragging, syncing;
     private FrameLayout frame;
     private final HashMap<Long,View> elements = new HashMap<>();
@@ -130,14 +134,19 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 y = e.getY();
                 interrupted = coasting;
                 stopCoast();
-                tracking = ready || interrupted;
+                tracking = e.getPointerCount() == 1 && (ready || interrupted);
+                downRevision = shownRevision;
                 if (velocity != null) velocity.recycle();
                 velocity = tracking ? VelocityTracker.obtain() : null;
                 if (tracking) velocity.addMovement(e);
                 dragging = false;
                 return tracking;
             }
-            if (e.getPointerCount() != 1 || e.getActionMasked() == MotionEvent.ACTION_CANCEL) tracking = false;
+            if (e.getPointerCount() != 1 || e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+                tracking = false;
+                if (velocity != null) velocity.recycle();
+                velocity = null;
+            }
             if (!tracking) return true;
             velocity.addMovement(e);
             float px = e.getX(), py = e.getY();
@@ -154,7 +163,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                     render.post(() -> complete(token, drag(host, fromX, fromY, dx, dy, start)));
                 }
             } else if (!interrupted && e.getActionMasked() == MotionEvent.ACTION_UP) {
-                press(px, py);
+                // 손을 뗄 때 경계를 넘었더라도 시작점에서 다른 버튼으로 옮겨 가지 않는다.
+                press(x, y, downRevision);
             }
             if (e.getActionMasked() == MotionEvent.ACTION_UP) {
                 tracking = false;
@@ -302,14 +312,19 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         else goBack();
     }
 
-    private void press(float px, float py) {
-        if (!ready) return;
+    private void press(float px, float py, long revision) {
+        if (!ready || !resumed || revision == 0 || revision != shownRevision) return;
         if (getCurrentFocus() instanceof EditText) {
             frame.requestFocus();
             getSystemService(InputMethodManager.class).hideSoftInputFromWindow(frame.getWindowToken(), 0);
         }
         long token = invalidateFrame();
         render.post(() -> {
+            // 메인 큐가 보지 못한 갱신이 먼저 끝나면 새 epoch로 결과만 다시 보낸다.
+            if (revision != controlRevision) {
+                complete(token, lastDrawSucceeded, false);
+                return;
+            }
             int action = actionAt(host, px, py);
             if (action != 0) {
                 main.post(() -> performAction(token, action));
@@ -488,9 +503,12 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     }
 
     private void complete(long token, boolean ok, boolean more) {
+        long revision = ++controlRevision;
+        lastDrawSucceeded = ok;
         byte[] data = ok ? controls(host) : null;
         runOnUiThread(() -> {
             if (epoch != token) return;
+            shownRevision = revision;
             ready = data != null;
             if (ready) {
                 syncing = true;
@@ -629,7 +647,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         if (button || view instanceof Link) view.setOnClickListener(v -> {
             if (v.isEnabled() && v.getParent() == frame) {
                 press(v.getX() - frame.getPaddingLeft() + v.getWidth()/2f,
-                      v.getY() - frame.getPaddingTop() + v.getHeight()/2f);
+                      v.getY() - frame.getPaddingTop() + v.getHeight()/2f, shownRevision);
             }
         });
         return view;

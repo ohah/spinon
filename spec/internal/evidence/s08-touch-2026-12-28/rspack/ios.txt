@@ -1,0 +1,2 @@
+SPINON_TOUCH 처음 다중접촉=0
+SPINON_TOUCH 최종 정상=1

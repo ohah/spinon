@@ -55,10 +55,12 @@
 #endif
   BOOL _ready;
   NSUInteger _epoch;
-  // 타이머로 화면이 바뀔 때는 입력 epoch가 같아도 이전 접근성 동작을 폐기한다.
+  // 타이머로 화면이 바뀔 때는 입력 epoch가 같아도 이전 탭과 접근성 동작을 폐기한다.
   std::atomic<uint64_t> _controlRevision;
   BOOL _lastDrawSucceeded;
   NSUInteger _down;
+  uint64_t _shownRevision, _downRevision;
+  CGPoint _downPoint;
   CGSize _size;
   CGFloat _scale;
 #ifdef SPINON_PLATFORM_EVENTS
@@ -103,6 +105,8 @@
   _back.enabled = NO;
   [self addGestureRecognizer:_back];
   [pan requireGestureRecognizerToFail:_back];
+  self.multipleTouchEnabled = YES;
+  tap.cancelsTouchesInView = NO;
   tap.delegate = self;
   pan.delegate = self;
   [self addGestureRecognizer:tap];
@@ -235,6 +239,7 @@
     if (self->_app) self->_app->pauseTimers(true);
   });
   _dragging = NO;
+  _down = 0;
   _backStart = 0;
   [self stopCoast];
 }
@@ -351,6 +356,7 @@
       [NSData dataWithBytes:json.data() length:json.size()] options:0 error:nil];
   dispatch_async(dispatch_get_main_queue(), ^{
     if (self->_epoch != epoch) return;
+    self->_shownRevision = revision;
     self->_ready = controls != nil;
     [self syncControls:controls revision:revision];
     if (!more || !self->_ready) [self stopCoast];
@@ -696,13 +702,24 @@
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
   _interrupted = _coast != nil;
   [self stopCoast];
-  _down = _ready && !_interrupted ? _epoch : 0;
+  _down = _ready && !_interrupted && event.allTouches.count == 1 ? _epoch : 0;
+  _downRevision = _shownRevision;
+  _downPoint = [touches.anyObject locationInView:self];
   [super touchesBegan:touches withEvent:event];
 }
 
+- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+  _down = 0;
+  [super touchesCancelled:touches withEvent:event];
+}
+
 - (void)tap:(UITapGestureRecognizer *)gesture {
-  if (!_ready || _down != _epoch || gesture.state != UIGestureRecognizerStateEnded) return;
-  [self press:[gesture locationInView:self] revision:0];
+  NSUInteger down = _down;
+  _down = 0;
+  if (!_ready || !down || down != _epoch || gesture.state != UIGestureRecognizerStateEnded ||
+      !_downRevision || _downRevision != _shownRevision || !self.window ||
+      UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+  [self press:_downPoint revision:_downRevision];
 }
 
 #ifdef SPINON_EXTERNAL_LINKS
@@ -850,7 +867,7 @@
   NSUInteger epoch = ++_epoch;
   dispatch_async(_render, ^{
     // 대기 중 새 결과가 왔다면 방금 증가한 epoch로 최신 컨트롤만 다시 전달한다.
-    if (revision && revision != self->_controlRevision.load()) {
+    if (!revision || revision != self->_controlRevision.load()) {
       [self finish:epoch success:self->_lastDrawSucceeded more:NO];
       return;
     }

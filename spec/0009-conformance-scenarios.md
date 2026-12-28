@@ -1,6 +1,6 @@
 # 0009 · 적합성 시나리오 카탈로그
 
-**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 중 3개와 추가 조합 1개 실행
+**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 중 4개와 추가 조합 1개 실행
 
 이 문서는 첫 적합성 작업의 입력·oracle·관찰값·판정 경계를 제안한다. `제안`은 구현·지원·통과를 뜻하지 않는다. 각 시나리오의 실행 결과는 웹·Android·iOS별로 따로 기록하며, 현재 공개 지원 완료 API는 [API 목록](api/index.md)과 같이 0개다.
 
@@ -63,7 +63,7 @@
 - **입력:** 화면 가운데 한 `button`을 native tap으로 한 번 누른 뒤 놓는다. 별도 fresh session에서 pan threshold를 넘기는 move와 cancel을 넣고, 이어 두 번째 pointer가 활성 gesture 중 들어오는 경우를 실행한다.
 - **기대:** accepted tap은 같은 target에서 activation 1회, canceled pan/second-pointer cancel은 click 0회다. 각 event에는 input이 선택한 frame/revision과 target identity가 보존되고 새 문서의 다른 node로 재-targeting하지 않는다.
 - **negative control:** handler 제거 후 재호출, duplicate terminal, stale frame target, cancel 뒤 추가 move는 모두 0 activation이어야 한다.
-- **플랫폼 상태:** 웹 미실행 · Android 미실행 · iOS 미실행. 공개 event 이름·인자·전파·기본 취소·키보드 활성화 순서는 [0002](0002-ui-tree-events.md)의 미정 항목이며, 정하기 전 event-order 판정은 차단된다.
+- **플랫폼 상태:** [고정 입력](../plan/s08-touch.md)을 세 플랫폼에서 실행했다. [교체 중 호출](internal/evidence/s08-touch-2026-12-28/README.md)은 Android AVD와 iOS Simulator에서 0회, Chrome 159에서 1회다. 웹 재지정 금지 조건은 실패했다. 모바일의 개별 입력별 프레임 ID와 iOS의 강제 취소·중복 종료는 미검증이다. 공개 event 이름·인자·전파·기본 취소·키보드 활성화 순서는 [0002](0002-ui-tree-events.md)의 미정 항목이며, 정하기 전 event-order 판정은 차단된다.
 
 ### SC-ASYNC-001 · handler·commit·microtask·표시 순서
 

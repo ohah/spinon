@@ -1,0 +1,62 @@
+[
+  {
+    "action": "start",
+    "button": "처음",
+    "frame": {
+      "x": 225,
+      "y": 976,
+      "width": 630,
+      "height": 252
+    },
+    "label": "호출 0 0 0",
+    "target": "대상 0"
+  },
+  {
+    "action": "pan",
+    "button": "처음",
+    "frame": {
+      "x": 225,
+      "y": 976,
+      "width": 630,
+      "height": 252
+    },
+    "label": "호출 0 0 0",
+    "target": "대상 0"
+  },
+  {
+    "action": "replace",
+    "button": "최종",
+    "frame": {
+      "x": 225,
+      "y": 976,
+      "width": 630,
+      "height": 252
+    },
+    "label": "호출 1 1 0",
+    "target": "대상 81"
+  },
+  {
+    "action": "fresh",
+    "button": "최종",
+    "frame": {
+      "x": 225,
+      "y": 976,
+      "width": 630,
+      "height": 252
+    },
+    "label": "호출 1 1 1",
+    "target": "대상 81"
+  },
+  {
+    "action": "removed",
+    "button": "최종",
+    "frame": {
+      "x": 225,
+      "y": 976,
+      "width": 630,
+      "height": 252
+    },
+    "label": "호출 1 1 1",
+    "target": "대상 81"
+  }
+]

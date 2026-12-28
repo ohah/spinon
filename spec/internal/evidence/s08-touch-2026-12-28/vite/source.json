@@ -1,0 +1,16 @@
+{
+  "App.jsx": "70deb944a0606f74a0f378e956467c8dd299034fbb63a97e0d9642f878587f9f",
+  "App.css": "153fc8584e3a45c648cc49a0911701fcdcff044925f4ca2bd5dd6c9a8c5ebe3e",
+  "spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+  "mobile.mjs": "6be5db4c41932bcdcb9a09e255a2522db3d28fb96c7be034b257684671d565c2",
+  "Inspector.java": "b032db27475985a26ae22680b6077751d185f4ae46e0bb7506e1f6d041de5e0b",
+  "android.sh": "daeb241e5e5fe58d08b52c25a4ac3944733ff5b020d4de80afcf10e92d054bd3",
+  "Touch.swift": "c791a2b3a5126a7b752b639684ec408c90339da8e74a4ddc1e9c2b3dc63e4b9e",
+  "ios.sh": "c35d8e8357e1f06142e16ca76ec8bea6f7983a2017a927770f88fa5f8fb4fb4d",
+  "web.mjs": "7e66b7e98a00de3c043a51a8c0d16e58a22424f9c31555ce85e4c676f96e0437",
+  "../android-link/check.sh": "2346d52710888a5923a112e6599e7b15741ee543889a71dcdd30c2ae63430a5f",
+  "../android-link/AndroidManifest.xml": "d790aff6f0f9677c6d801182ec54b83f75f2addc4a2548dfee8c36556fa8546c",
+  "../rotation/project.yml": "c1a90a7078b89e60e9a7fceb5359484931bc7c55edadeaf983f196ef62ac89fe",
+  "../../native/SpinonActivity.java": "b5807c0f0cd0a6485be7d1f6665bd8c3b6094a924396d6c2c05c5fc9bdd9d99b",
+  "../../native/ios.mm": "648ac0d72f3034a59eadaff76d4772e15f2501263e724284449c87080fd95fcb"
+}
