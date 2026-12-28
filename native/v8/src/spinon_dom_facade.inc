@@ -387,6 +387,15 @@ R"SPINONJS(
       return child;
     }
 
+    replaceChild(child, old) {
+      requireArguments(arguments.length, 2, "replaceChild");
+      return replaceOne(this, child, old);
+    }
+
+    normalize() {
+      normalizeChildren(nodeId(this));
+    }
+
     removeChild(child) {
       requireArguments(arguments.length, 1, "removeChild");
       const parentId = nodeId(this);
@@ -456,17 +465,21 @@ R"SPINONJS(
     }
   }
 
-  class Text extends Node {
-    get data() {
+)SPINONJS"
+#include "spinon_dom_characters.inc"
+R"SPINONJS(
+  class Text extends CharacterData {
+    get wholeText() {
       requireNodeType(this, 3, "Text");
-      return read(query.textContent, nodeId(this)).text;
+      return adjacentText(nodeId(this));
     }
 
-    set data(value) {
+    splitText(offset) {
       requireNodeType(this, 3, "Text");
-      setTextValue(this, value === null ? "" : toDOMString(value));
+      requireArguments(arguments.length, 1, "splitText");
+      // 인수 변환이 문서를 바꿀 수 있으므로 값과 위치는 변환 후에 읽는다.
+      return splitData(this, offset >>> 0);
     }
-
   }
 
   function wrap(id) {
@@ -566,6 +579,7 @@ R"SPINONJS(
 
 )SPINONJS"
 #include "spinon_dom_order.inc"
+#include "spinon_dom_editing.inc"
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_selectors.inc"
@@ -593,6 +607,11 @@ R"SPINONJS(
   Object.defineProperty(globalThis, "Element", {
     configurable: true,
     value: Element,
+    writable: true,
+  });
+  Object.defineProperty(globalThis, "CharacterData", {
+    configurable: true,
+    value: CharacterData,
     writable: true,
   });
   Object.defineProperty(globalThis, "Text", {

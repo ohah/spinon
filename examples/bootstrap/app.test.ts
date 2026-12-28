@@ -2,16 +2,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
-// C++가 이어 붙인 것과 같은 순서로 내부 JS 조각을 읽는다.
-function readFacade() {
-  const source = (name: string) => readFileSync("../../native/v8/src/" + name, "utf8")
-    .replace(/^R"SPINONJS\(/, "")
-    .replace(/\)SPINONJS"\s*$/, "");
-  return source("spinon_dom_facade.inc").replace(
-    /\)SPINONJS"\n((?:#include "spinon_dom_[a-z_]+\.inc"\n)+)R"SPINONJS\(/g,
-    (_, includes: string) => Array.from(includes.matchAll(/"([^"]+)"/g), m => source(m[1])).join("\n"),
-  );
-}
+import { readFacade } from "./read-facade";
 
 test("예제 번들이 HostDocument 커밋·rollback·getter 재진입·이벤트를 확인한다", () => {
   const source = readFileSync("app.js", "utf8");

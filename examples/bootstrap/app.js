@@ -239,7 +239,7 @@ for (const call of [
   () => Object.getPrototypeOf(document).createElement.call({}, "article"),
   () => document.contains({}),
   () => Element.prototype.getAttribute.call(movedText, "id"),
-  () => Object.getOwnPropertyDescriptor(Text.prototype, "data").get.call(movedElement),
+  () => Object.getOwnPropertyDescriptor(CharacterData.prototype, "data").get.call(movedElement),
   () => domExceptionNameDescriptor.get.call({}),
   () => domExceptionMessageDescriptor.get.call({}),
 ]) {
