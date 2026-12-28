@@ -146,6 +146,17 @@ impl Snapshot {
         Some(!resource.references.is_empty())
     }
 
+    /// 스타일 원본의 참조 순서와 중복을 유지한다.
+    pub fn references(&self, id: &str) -> Option<impl Iterator<Item = (&str, &str)>> {
+        let resource = &self.manifest.resources[*self.resources.get(id)?];
+        Some(
+            resource
+                .references
+                .iter()
+                .map(|edge| (edge.kind.as_str(), edge.resource_id.as_str())),
+        )
+    }
+
     pub fn resource(&self, id: &str) -> Option<&[u8]> {
         let res = &self.manifest.resources[*self.resources.get(id)?];
         self.bytes.get(&res.object_id).map(Vec::as_slice)

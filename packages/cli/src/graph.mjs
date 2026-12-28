@@ -5,7 +5,7 @@ import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
 import { prefix } from './graph-png.mjs';
 import { compile } from './bundle.mjs';
-import { saveGraphAnalysis } from './analysis.mjs';
+import { saveGraphAnalysis,saveWebAnalysis } from './analysis.mjs';
 import { Diagnostic, demand } from './common.mjs';
 import { digest, writeLocalGraph } from './graph-files.mjs';
 
@@ -40,7 +40,7 @@ function dependencies(file, code, names, images, assets) {
   return Array.from(edges.values());
 }
 
-export function snapshot(files,platform,applicationId,runtimeId,images,css) {
+export function snapshot(files,platform,applicationId,runtimeId,images,css,font) {
   demand(['ios','android'].includes(platform),'BUILD','모바일 대상이 필요합니다.');
   const keys = Object.keys(files);
   const names = new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)).sort());
@@ -86,13 +86,20 @@ export function snapshot(files,platform,applicationId,runtimeId,images,css) {
   demand(seen.size===names.size,'BUILD','진입점에 연결되지 않은 JS 파일이 있습니다.');
   const entry=byId.get('app.js');
   entry.kind='entry';
+  if (font) {
+    demand(css && font.bytes.length<=1048576,'BUILD','글꼴의 스타일 또는 크기를 확인하세요.');
+    const objectId='sha256:'+digest(font.bytes);
+    objects.set(objectId,font.bytes);
+    resources.push({id:font.id,kind:'font',mediaType:'font/ttf',objectId});
+  }
   if (css!==undefined && css!=='') {
     demand(typeof css==='string' && css.isWellFormed() && Buffer.byteLength(css)<=1048576 &&
       !/<\/style|\0/i.test(css),'BUILD','내장 그래프의 스타일 크기 또는 내용이 잘못됐습니다.');
     const data=Buffer.from(css);
     const objectId='sha256:'+digest(data);
     objects.set(objectId,data);
-    resources.push({id:'app.css',kind:'stylesheet',mediaType:'text/css',objectId});
+    resources.push({id:'app.css',kind:'stylesheet',mediaType:'text/css',objectId,
+      ...(font ? {references:[{kind:'asset-url',resourceId:font.id}]} : {})});
     entry.resourceIds.unshift('app.css');
   }
   const manifest = {
@@ -108,7 +115,7 @@ export function snapshot(files,platform,applicationId,runtimeId,images,css) {
 export function embeddedSource(graph) {
   const manifest = JSON.stringify(graph.manifest);
   const target = JSON.stringify([graph.manifest.applicationId,graph.manifest.runtimeId,digest(manifest)]);
-  const binary=new Set(graph.manifest.resources.filter(r=>r.kind==='image').map(r=>r.objectId));
+  const binary=new Set(graph.manifest.resources.filter(r=>r.kind==='image'||r.kind==='font').map(r=>r.objectId));
   demand(graph.files.size<=1024,'BUILD','내장 그래프 객체 한도를 넘었습니다.');
   const objects = Array.from(graph.files,([id,bytes])=>{
     demand('sha256:'+digest(bytes)===id,'BUILD','내장 객체의 해시가 다릅니다.');
@@ -124,8 +131,8 @@ export function embeddedSource(graph) {
 
 export async function buildGraph(directory,out,platform,bundler,applicationId,runtimeId,embedded) {
   const start = performance.now();
-  const {files,shell,images,css,...report} = await compile(directory,platform,'production',bundler,true,embedded ? 'document' : undefined);
-  const graph = snapshot(files,platform,applicationId,runtimeId,images,css);
+  const {files,shell,images,css,font,...report} = await compile(directory,platform,'production',bundler,true,embedded ? 'document' : undefined);
+  const graph = snapshot(files,platform,applicationId,runtimeId,images,css,font);
   const {graphSchemaVersion,snapshotId,target,chunks} = graph.manifest;
   const maps = chunks.map(({id})=>[id,files[id+'.map']]);
   const packaged = embedded && embeddedSource(graph);
@@ -147,7 +154,8 @@ export async function buildGraph(directory,out,platform,bundler,applicationId,ru
 }
 
 export async function buildWebChunks(directory,out,bundler,storageId) {
-  const {files,shell,...report}=await compile(directory,'web','production',bundler,true,'document');
+  const start=performance.now();
+  const {files,shell,css,font,...report}=await compile(directory,'web','production',bundler,true,'document');
   const keys=Object.keys(files).sort();
   const names=new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)));
   demand(names.has('app.js') && keys.length===names.size*2 &&
@@ -155,13 +163,25 @@ export async function buildWebChunks(directory,out,bundler,storageId) {
     'BUILD','웹 ESM 파일과 소스맵 쌍이 필요합니다.');
   for (const name of names) dependencies(name,files[name],names);
   files['index.html']=shell.replace('</body></html>','<script type="module" src="./app.js"></script></body></html>');
+  if (font) {
+    files['app.css']=css;
+    files[font.name]=font.bytes;
+    keys.push('app.css',font.name);
+    files['index.html']=files['index.html'].replace('<style>'+css+'</style>','<link rel="stylesheet" href="./app.css">');
+  }
   if (storageId) files['index.html']=(await import('./settings.mjs')).settingsPage(files['index.html'],storageId);
-  const metadata={...report,renderer:'document',schemaVersion:1,mode:'production',chunks:names.size,
+  const built=performance.now();
+  const metadata={...report,analysis:'analysis.json',renderer:'document',schemaVersion:1,mode:'production',chunks:names.size,
     files:[...keys,'index.html'].map(name=>({name,bytes:Buffer.byteLength(files[name]),sha256:digest(files[name])}))};
   try {
     await mkdir(out);
     for (const [name,body] of Object.entries(files)) await writeFile(join(out,name),body,{flag:'wx'});
     await writeFile(join(out,'report.json'),JSON.stringify(metadata,null,2)+'\n',{flag:'wx'});
-  } catch { throw new Diagnostic('PROJECT','새 웹 출력 폴더와 쓰기 권한을 확인하세요.'); }
+    const inline=font ? undefined : shell.match(/<style>(.*?)<\/style>/s)?.[1];
+    saveWebAnalysis(out,metadata,files,inline,built-start,performance.now()-built);
+  } catch (error) {
+    if (error instanceof TypeError) throw new Diagnostic('BUILD',error.message);
+    throw new Diagnostic('PROJECT','새 웹 출력 폴더와 쓰기 권한을 확인하세요.');
+  }
   return metadata;
 }

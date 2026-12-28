@@ -6,11 +6,11 @@ const prefix = 'data:image/png;base64,';
 const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
 // 번들러가 생성한 완전한 문자열만 읽는다. 소스맵과 주석의 사본은 제외한다.
-function imageLiterals(code) {
+function imageLiterals(code,sourceType) {
   if (!code.includes(prefix)) return [];
   const images = [];
   let tree;
-  try { tree = parse(code, { sourceType: 'script', attachComment: false }); }
+  try { tree = parse(code, { sourceType, attachComment: false }); }
   catch { throw new TypeError('내장 이미지를 분석할 JS 번들을 읽을 수 없습니다.'); }
   function collect({ node }) {
     const value = node.value;
@@ -24,7 +24,7 @@ function imageLiterals(code) {
   return images.sort((a, b) => a.start - b.start);
 }
 
-export function embeddedAssets({ code, html, shell, css, report }) {
+export function embeddedAssets({ code, html, shell, css, report, chunks }) {
   const files = [];
   const totals = {
     stylesheet: { count: 0, bytes: 0, contentBytes: 0 },
@@ -50,13 +50,15 @@ export function embeddedAssets({ code, html, shell, css, report }) {
       Buffer.byteLength(page.slice(0, start)), css, Buffer.from(css));
   }
   // AST는 UTF-16 인덱스를 준다. 각 구간을 한 번만 읽어 UTF-8 바이트 위치로 바꾼다.
-  let cursor = 0;
-  let offset = 0;
-  for (const { start, value, content } of imageLiterals(code)) {
-    offset += Buffer.byteLength(code.slice(cursor, start));
-    add('app.js', 'image', offset, value, content);
-    cursor = start + value.length;
-    offset += value.length;
+  for (const [owner,source] of chunks ?? [['app.js',code]]) {
+    let cursor = 0;
+    let offset = 0;
+    for (const { start, value, content } of imageLiterals(source,chunks?'module':'script')) {
+      offset += Buffer.byteLength(source.slice(cursor, start));
+      add(owner, 'image', offset, value, content);
+      cursor = start + value.length;
+      offset += value.length;
+    }
   }
   return { files, totals };
 }

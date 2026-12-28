@@ -7,6 +7,45 @@ use std::sync::Arc;
 
 const IMAGE_PREFIX: &str = "spinon:///images/";
 
+const FONT_PREFIX: &str = "spinon:///fonts/";
+
+fn font_family(id: &str) -> Option<String> {
+    let key = id.strip_prefix(FONT_PREFIX)?.strip_suffix(".ttf")?;
+    if !(2..=128).contains(&key.len())
+        || !key.len().is_multiple_of(2)
+        || !key
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return None;
+    }
+    let bytes = (0..key.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&key[i..i + 2], 16).ok())
+        .collect::<Option<Vec<_>>>()?;
+    let family = String::from_utf8(bytes).ok()?;
+    (family.as_bytes()[0].is_ascii_alphabetic()
+        && family.trim() == family
+        && !family.contains("  ")
+        && family
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b' '))
+    .then_some(family)
+}
+
+fn valid_font(id: &str, kind: &str, mime: &str, bytes: Option<&[u8]>) -> bool {
+    let (Some(family), Some(bytes)) = (font_family(id), bytes) else {
+        return false;
+    };
+    kind == "font"
+        && mime == "font/ttf"
+        && bytes.len() <= 1048576
+        && bytes.starts_with(&[0, 1, 0, 0])
+        && spinon_layout::TextLayoutEngine::new_without_system_fonts()
+            .register_font(&family, bytes)
+            .is_ok()
+}
+
 pub(super) enum Input {
     Script(CString),
     Modules(Box<Snapshot>, usize),
@@ -81,7 +120,14 @@ impl RuntimeSession {
         if graph.chunk_ids().count() > 1024 || graph.imports().count() > 16384 {
             return invalid("모듈 개수 한도 초과");
         }
+        let mut has_font = false;
         for (id, kind, mime, _) in graph.resources() {
+            if id.starts_with(FONT_PREFIX) {
+                if has_font || !valid_font(id, kind, mime, graph.resource(id)) {
+                    return invalid("그래프 글꼴의 이름, 내용 또는 형식 오류");
+                }
+                has_font = true;
+            }
             if let Some(key) = id.strip_prefix(IMAGE_PREFIX)
                 && !valid_png(key, kind, mime, graph.resource(id))
             {
@@ -113,10 +159,22 @@ impl RuntimeSession {
 }
 
 impl Input {
-    pub(super) fn publish_images(self, worker: &super::ua_cascade::RuntimeUaCascadeHandle) {
+    pub(super) fn publish_resources(self, worker: &super::ua_cascade::RuntimeUaCascadeHandle) {
         let Self::Modules(graph, _) = self else {
             return;
         };
+        if let Some((id, ..)) = graph
+            .resources()
+            .find(|(id, ..)| id.starts_with(FONT_PREFIX))
+        {
+            worker.install_graph_font(
+                font_family(id).expect("제출 전에 글꼴 이름을 확인했다"),
+                graph
+                    .resource(id)
+                    .expect("제출 전에 글꼴을 확인했다")
+                    .to_vec(),
+            );
+        }
         let images: Vec<_> = graph
             .resources()
             .filter(|(id, ..)| id.starts_with(IMAGE_PREFIX))
@@ -199,6 +257,39 @@ fn valid_png(key: &str, kind: &str, mime: &str, data: Option<&[u8]>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn graph_font_requires_registered_family_and_exact_id() {
+        let id = "spinon:///fonts/4168656d.ttf";
+        let bytes = include_bytes!("../../../../tests/fixtures/resources/c15/Ahem.ttf").as_slice();
+        assert!(super::valid_font(id, "font", "font/ttf", Some(bytes)));
+        for bad in [
+            "4168656D",
+            "00",
+            "20",
+            "0",
+            "ff",
+            "4268656d",
+            "41682020656d",
+            "../4168656d",
+        ] {
+            let wrong = format!("spinon:///fonts/{bad}.ttf");
+            assert!(!super::valid_font(&wrong, "font", "font/ttf", Some(bytes)));
+        }
+        assert!(!super::valid_font(id, "font", "image/png", Some(bytes)));
+        assert!(!super::valid_font(
+            id,
+            "font",
+            "font/ttf",
+            Some(&bytes[..12])
+        ));
+        assert!(!super::valid_font(
+            id,
+            "font",
+            "font/ttf",
+            Some(&vec![1; 1048577])
+        ));
+    }
 
     #[test]
     fn graph_png_requires_exact_name_type_and_bounded_signature() {

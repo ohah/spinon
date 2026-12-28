@@ -57,6 +57,7 @@ impl TextLayoutEngine {
             use_android_generic_families(&mut collection);
         }
         Self {
+            system_fonts,
             font_context: FontContext {
                 collection,
                 source_cache: SourceCache::default(),

@@ -1,0 +1,8 @@
+web initial pixels 46 scale 1.0 css 46.0 solid 0 target 80.0
+web tap pixels 70 scale 1.0 css 70.0 solid 0 target 120.0
+android initial pixels 127 scale 2.625 css 48.38095238095238 solid 0 target 80.0
+android tap pixels 193 scale 2.625 css 73.52380952380952 solid 0 target 120.0
+android resumed pixels 193 scale 2.625 css 73.52380952380952 solid 0 target 120.0
+ios initial pixels 156 scale 3.0 css 52.0 solid 0 target 80.0
+ios tap pixels 237 scale 3.0 css 79.0 solid 0 target 120.0
+ios resumed pixels 237 scale 3.0 css 79.0 solid 0 target 120.0

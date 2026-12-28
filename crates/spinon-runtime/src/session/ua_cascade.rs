@@ -215,7 +215,14 @@ impl State {
     }
 }
 
+#[derive(Default)]
+struct RenderResources {
+    images: InlinePngCache,
+    font: Arc<std::sync::OnceLock<(String, Vec<u8>)>>,
+}
+
 struct Shared {
+    graph_font: Arc<std::sync::OnceLock<(String, Vec<u8>)>>,
     graph_png: Arc<std::sync::OnceLock<GraphPngSources>>,
     state: Mutex<State>,
     wake: Condvar,
@@ -338,12 +345,13 @@ impl RuntimeUaCascadeCoordinator {
     }
 
     fn start_worker(
-        compute: impl Fn(&WorkRequest, &mut InlinePngCache) -> Result<RuntimeCalculation, String>
+        compute: impl Fn(&WorkRequest, &mut RenderResources) -> Result<RuntimeCalculation, String>
         + Send
         + 'static,
     ) -> Result<Self, String> {
         let startup_started = Instant::now();
         let shared = Arc::new(Shared {
+            graph_font: Arc::default(),
             graph_png: Arc::default(),
             state: Mutex::new(State::new()),
             wake: Condvar::new(),
@@ -405,6 +413,10 @@ impl RuntimeUaCascadeHandle {
             .clone()
             .ok_or_else(|| "CSS worker stack 정보가 아직 준비되지 않았습니다".to_owned())??;
         worker_stack_probe::sample_json(&bounds)
+    }
+
+    pub(super) fn install_graph_font(&self, family: String, bytes: Vec<u8>) {
+        let _ = self.shared.graph_font.set((family, bytes));
     }
 
     pub(super) fn install_graph_png(&self, images: GraphPngSources) {
@@ -632,7 +644,7 @@ fn key_for_with_style_revision(
 fn worker_loop(
     shared: Arc<Shared>,
     ready: mpsc::SyncSender<()>,
-    compute: impl Fn(&WorkRequest, &mut InlinePngCache) -> Result<RuntimeCalculation, String>,
+    compute: impl Fn(&WorkRequest, &mut RenderResources) -> Result<RuntimeCalculation, String>,
 ) {
     #[cfg(feature = "c12-4-worker-stack-residency-test")]
     {
@@ -642,7 +654,10 @@ fn worker_loop(
     }
     let _ = ready.send(());
     // 세션별 작업 스레드가 픽셀을 소유한다. 문서 잠금은 디코드 중에 잡지 않는다.
-    let mut images = InlinePngCache::with_graph(Arc::clone(&shared.graph_png));
+    let mut resources = RenderResources {
+        images: InlinePngCache::with_graph(Arc::clone(&shared.graph_png)),
+        font: Arc::clone(&shared.graph_font),
+    };
     let mut cache: Option<RuntimeCalculationCacheEntry> = None;
     let mut style_cache: Option<RuntimeStyleCacheEntry> = None;
     loop {
@@ -689,7 +704,7 @@ fn worker_loop(
             );
             continue;
         }
-        let result = catch_unwind(AssertUnwindSafe(|| compute(&request, &mut images)));
+        let result = catch_unwind(AssertUnwindSafe(|| compute(&request, &mut resources)));
         match result {
             Ok(computed) => {
                 if !publish_result(
@@ -700,7 +715,7 @@ fn worker_loop(
                     &mut cache,
                     &mut style_cache,
                 ) {
-                    images.clear();
+                    resources.images.clear();
                 }
             }
             Err(_) => {

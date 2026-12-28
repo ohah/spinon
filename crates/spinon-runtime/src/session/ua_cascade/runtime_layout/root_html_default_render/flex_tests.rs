@@ -263,13 +263,7 @@ fn prepared_html_without_markers(
     .unwrap();
     let generated = super::generated::insert(&snapshot, &mut styles);
     let snapshot = generated.unwrap_or(snapshot);
-    let mut input = super::prepare(
-        &snapshot,
-        root,
-        &styles,
-        &mut spinon_image::InlinePngCache::default(),
-    )
-    .unwrap();
+    let mut input = super::prepare(&snapshot, root, &styles, &mut Default::default()).unwrap();
     let device_scale_factor = input.engine.device_scale_factor();
     input.engine = TextLayoutEngine::new_without_system_fonts();
     input

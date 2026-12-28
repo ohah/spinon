@@ -40,6 +40,7 @@ use intrinsic::BuiltParleyLayout;
 
 pub struct TextLayoutEngine {
     font_context: FontContext,
+    system_fonts: bool,
     layout_context: LayoutContext,
     font_registry_revision: FontRegistryRevision,
     font_registry_token: FontRegistryToken,
@@ -51,6 +52,7 @@ impl Clone for TextLayoutEngine {
     fn clone(&self) -> Self {
         Self {
             font_context: self.font_context.clone(),
+            system_fonts: self.system_fonts,
             layout_context: LayoutContext::new(),
             font_registry_revision: self.font_registry_revision,
             font_registry_token: self.font_registry_token.clone(),
@@ -947,18 +949,31 @@ impl TextLayoutEngine {
         runs.next().map(|run| *run.font_metrics())
     }
 
-    fn font_family_list_available(&mut self, source: &str) -> bool {
-        let Ok(families) = FontFamilyName::parse_css_list(source).collect::<Result<Vec<_>, _>>()
-        else {
-            return false;
-        };
-        families.into_iter().any(|family| {
-            let name = match family {
-                FontFamilyName::Named(name) => name.into_owned(),
-                FontFamilyName::Generic(_) => return true,
-            };
-            self.font_context.collection.family_id(&name).is_some()
-        })
+    // 시스템의 대체 글꼴은 이름을 모두 조회한 뒤에만 쓴다. 고정 레지스트리는 누락을 보고한다.
+    fn needs_fallback(&mut self, source: &str) -> Result<bool, TextLayoutError> {
+        let missing = || TextLayoutError::MissingFontFamily(source.to_owned());
+        let families = FontFamilyName::parse_css_list(source)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|_| missing())?;
+        if families.is_empty() {
+            return Err(missing());
+        }
+        for family in families {
+            match family {
+                FontFamilyName::Generic(_) => return Ok(false),
+                FontFamilyName::Named(name)
+                    if self.font_context.collection.family_id(&name).is_some() =>
+                {
+                    return Ok(false);
+                }
+                _ => {}
+            }
+        }
+        if self.system_fonts {
+            Ok(true)
+        } else {
+            Err(missing())
+        }
     }
 }
 

@@ -11,7 +11,7 @@ import { root,simctl } from '../src/common.mjs';
 import { digest } from '../src/graph-files.mjs';
 import { embeddedSource } from '../src/graph.mjs';
 
-const [dir,android,ios,socket,bundler='vite',inset='28']=process.argv.slice(2);
+const [dir,android,ios,socket,bundler='vite',inset='28',profile='plain']=process.argv.slice(2);
 assert.ok(['28','44'].includes(inset));
 const padding=Number(inset);
 assert.match(android,/^emulator-\d+$/);
@@ -24,8 +24,16 @@ const project=join(output,'project');
 const run=(...args)=>JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],
   {stdio:['ignore','pipe','inherit'],encoding:'utf8'})).data;
 run('create',project,'--renderer','document');
-const css=readFileSync(join(root,'packages/cli/examples/record/App.css'),'utf8').replace('padding: 28px','padding: '+padding+'px');
-writeFileSync(join(project,'App.css'),css);
+assert.ok(['plain','font','control'].includes(profile));
+const font=profile==='font';
+const sample=profile!=='plain';
+const urlFont='spinon:///fonts/4168656d.ttf';
+const face='@font-face { font-family: "Ahem"; src: url("./face.ttf") format("truetype"); }';
+const bytes=readFileSync(join(root,'tests/fixtures/resources/c15/Ahem.ttf'));
+if (font) writeFileSync(join(project,'face.ttf'),bytes);
+const sheet=readFileSync(join(root,'packages/cli/examples/record/App.css'),'utf8').replace('padding: 28px','padding: '+padding+'px');
+const input=sheet+(sample?'\n.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }\n':'')+(font?face:'');
+writeFileSync(join(project,'App.css'),input);
 copyFileSync(join(root,'assets/spinon-icon-192.png'),join(project,'icon.png'));
 writeFileSync(join(project,'record.js'),`globalThis.recordLoads = (globalThis.recordLoads || 0) + 1
 export const name = '기록'
@@ -41,7 +49,7 @@ export default function App() {
   }
   return <div className="page">
     <div className="brand"><img alt="스피논" src={icon} /><p className="title">출석 기록</p></div>
-    <p>{label}</p>
+    <p>{label}</p>${sample ? '<p className="sample">{label === "초기 0" ? "XXXX" : "XXXXXX"}</p>' : ''}
     <button onClick={load}>열기</button>
   </div>
 }`);
@@ -51,8 +59,16 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
   const build=run(...(web?['build','--chunks']:['graph','--embed','--app-id','dev.spinon.notes','--runtime-id','runtime:0.1.0']),
     '--bundler',bundler,'--platform',platform,'--project',project,'--out',out);
   const load=name=>readFileSync(join(out,name));
+  const css=web?input:input.replace(face,'/* '+urlFont+' */');
   let check={bundler,platform,padding,css:{sha256:digest(css),bytes:Buffer.byteLength(css)}};
-  if (web) assert.ok(load('index.html').includes('<style>'+css+'</style>'));
+  assert.equal(build.analysis,'analysis.json');
+  writeFileSync(join(output,platform+'-analysis.json'),load(build.analysis));
+  if (web && !font) assert.ok(load('index.html').includes('<style>'+css+'</style>'));
+  if (web && font) {
+    assert.ok(load('index.html').includes('href="./app.css"'));
+    assert.deepEqual(load('face.ttf'),bytes);
+    assert.equal(load('app.css').toString(),css);
+  }
   if (!web) {
     const manifest=JSON.parse(load('manifest.json'));
     const files=new Map(manifest.objects.map(({id})=>[id,load('objects/'+id.slice(7))]));
@@ -64,7 +80,13 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     assert.deepEqual(files.get(images[0].objectId),png);
     assert.deepEqual(JSON.parse(load('analysis.json')).totals.image,{count:1,bytes:png.length});
     assert.deepEqual(manifest.resources.filter(r=>r.kind==='stylesheet'),
-      [{id:'app.css',kind:'stylesheet',mediaType:'text/css',objectId:'sha256:'+digest(css)}]);
+      [{id:'app.css',kind:'stylesheet',mediaType:'text/css',objectId:'sha256:'+digest(css),
+        ...(font?{references:[{kind:'asset-url',resourceId:urlFont}]}:{})}]);
+    if (font) {
+      assert.deepEqual(manifest.resources.filter(r=>r.kind==='font'),
+        [{id:urlFont,kind:'font',mediaType:'font/ttf',objectId:'sha256:'+digest(bytes)}]);
+      assert.deepEqual(files.get('sha256:'+digest(bytes)),bytes);
+    }
     assert.deepEqual(files.get('sha256:'+digest(css)),Buffer.from(css));
     assert.deepEqual(JSON.parse(load('analysis.json')).totals.stylesheet,{count:1,bytes:Buffer.byteLength(css)});
     let refs=0;
@@ -94,7 +116,8 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     server=createServer((req,res)=>{
       if (!names.has(req.url)) return res.writeHead(404).end();
       fetched.push(req.url);
-      res.writeHead(200,{'Content-Type':'text/javascript','Access-Control-Allow-Origin':'*'}).end(load(req.url.slice(1)));
+      const mime=req.url==='/app.css'?'text/css':req.url==='/face.ttf'?'font/ttf':'text/javascript';
+      res.writeHead(200,{'Content-Type':mime,'Access-Control-Allow-Origin':'*'}).end(load(req.url.slice(1)));
     });
     server.listen(0,'127.0.0.1');
     await once(server,'listening');
@@ -102,7 +125,8 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     check.fetched=fetched;
   }
   const host=web ? await browser(name=>name==='index.html' ?
-    load(name).toString().replace('src="./app.js"','src="http://127.0.0.1:'+server.address().port+'/app.js"') :
+    load(name).toString().replace('src="./app.js"','src="http://127.0.0.1:'+server.address().port+'/app.js"')
+      .replace('href="./app.css"','href="http://127.0.0.1:'+server.address().port+'/app.css"') :
     load(name)) : mobile(platform,out,JSON.parse(load('preview.json')),id,socket);
   try {
     const device=await host.start();
@@ -116,6 +140,8 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
         button=rows.find(r=>r.label==='열기' && (r.tag==='button'||r.role?.endsWith('Button')));
         if (button && rows.some(r=>r.label===expected)) break;
       }
+      if (sample) assert.ok(rows.some(row=>row.label===(stage==='initial'?'XXXX':'XXXXXX')));
+      if (web && font) assert.ok(fetched.includes('/face.ttf'));
       writeFileSync(join(output,platform+'-'+stage+'.json'),JSON.stringify({...check,rows},null,2)+'\n');
       host.capture(join(output,platform+'-'+stage+'.png'));
       assert.ok(button?.enabled && rows.some(r=>r.label===expected),platform+' '+stage);

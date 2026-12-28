@@ -80,20 +80,40 @@ fn decode(target: &[u8], payload: &[u8], platform: &str) -> Result<Snapshot, &'s
 // 그래프의 다른 종류나 지연 청크에서 같은 이름을 사용해도 적용하지 않는다.
 fn app_style(snapshot: &Snapshot) -> Result<Option<&str>, &'static str> {
     const ID: &str = "app.css";
+    let mut fonts = snapshot
+        .resources()
+        .filter(|(id, kind, ..)| id.starts_with("spinon:///fonts/") || *kind == "font");
+    let font = match fonts.next() {
+        Some((id, "font", "font/ttf", _)) if id.starts_with("spinon:///fonts/") => Some(id),
+        None => None,
+        _ => return Err("내장 글꼴의 이름 또는 형식 오류"),
+    };
+    if fonts.next().is_some() {
+        return Err("내장 글꼴 중복");
+    }
     let mut styles = snapshot
         .resources()
         .filter(|(id, kind, ..)| *id == ID || *kind == "stylesheet");
     match styles.next() {
-        None => return Ok(None),
+        None if font.is_none() => return Ok(None),
+        None => return Err("내장 글꼴의 스타일 누락"),
         Some((ID, "stylesheet", "text/css", _)) => {}
         Some(_) => return Err("내장 스타일의 이름 또는 형식 오류"),
     }
-    if styles.next().is_some() || snapshot.has_references(ID) != Some(false) {
+    if styles.next().is_some()
+        || !snapshot
+            .references(ID)
+            .ok_or("내장 스타일 누락")?
+            .eq(font.map(|id| ("asset-url", id)))
+    {
         return Err("내장 스타일의 중복 또는 미지원 참조");
     }
     let main = snapshot.entry("main").ok_or("main 기능이 없습니다")?;
     for chunk in snapshot.chunk_ids() {
         let ids = snapshot.chunk_resources(chunk).ok_or("청크 누락")?;
+        if ids.iter().any(|id| Some(id.as_str()) == font) {
+            return Err("청크에서 내장 글꼴 직접 참조");
+        }
         if ids.iter().filter(|id| *id == ID).count() != usize::from(chunk == main) {
             return Err("내장 스타일의 진입 청크 연결 오류");
         }
@@ -231,6 +251,37 @@ mod tests {
             },
         ] {
             assert!(app_style(&styled(CSS, change)).is_err());
+        }
+    }
+
+    #[test]
+    fn font_needs_one_asset_reference_and_no_chunk_reference() {
+        const FONT: &str = "spinon:///fonts/4168656d.ttf";
+        let build = |direct: bool, edges: usize, mime: &str| {
+            styled(b"p { font-family: Ahem }", |model| {
+                // 여기는 참조만 검사한다. 바이트의 등록 가능 여부는 런타임에서 별도로 검증한다.
+                let object = model["objects"][0]["id"].clone();
+                model["resources"].as_array_mut().unwrap().push(json!({
+                    "id":FONT, "kind":"font", "mediaType":mime, "objectId":object
+                }));
+                model["resources"][1]["references"] =
+                    json!(vec![json!({"kind":"asset-url","resourceId":FONT}); edges]);
+                if direct {
+                    model["chunks"][0]["resourceIds"] = json!(["app.css", FONT]);
+                }
+            })
+        };
+        assert_eq!(
+            app_style(&build(false, 1, "font/ttf")),
+            Ok(Some("p { font-family: Ahem }"))
+        );
+        for sample in [
+            build(true, 0, "font/ttf"),
+            build(true, 1, "font/ttf"),
+            build(false, 2, "font/ttf"),
+            build(false, 1, "font/woff"),
+        ] {
+            assert!(app_style(&sample).is_err());
         }
     }
 

@@ -234,19 +234,22 @@ impl TextLayoutEngine {
             .style
             .validate()
             .map_err(TextLayoutError::InvalidStyle)?;
-        if !self.font_family_list_available(&input.style.font_family) {
-            return Err(TextLayoutError::MissingFontFamily(
-                input.style.font_family.clone(),
-            ));
+        let mut resolved = std::borrow::Cow::Borrowed(input);
+        if self.needs_fallback(&input.style.font_family)? {
+            resolved.to_mut().style.font_family = "sans-serif".to_owned();
         }
-        for style in input.inline_run_styles.values() {
+        for (node, style) in &input.inline_run_styles {
             style.validate().map_err(TextLayoutError::InvalidStyle)?;
-            if !self.font_family_list_available(&style.font_family) {
-                return Err(TextLayoutError::MissingFontFamily(
-                    style.font_family.clone(),
-                ));
+            if self.needs_fallback(&style.font_family)? {
+                resolved
+                    .to_mut()
+                    .inline_run_styles
+                    .get_mut(node)
+                    .expect("같은 문단의 인라인 스타일")
+                    .font_family = "sans-serif".to_owned();
             }
         }
+        let input = resolved.as_ref();
 
         for (&node, size) in &input.boxes {
             let mut sources = input.sources.iter().filter(|source| source.node == node);

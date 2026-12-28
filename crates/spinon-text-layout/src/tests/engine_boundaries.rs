@@ -45,6 +45,37 @@ fn empty_text_does_not_create_a_line_and_missing_fonts_fail_closed() {
         Err(TextLayoutError::MissingFontFamily(_))
     ));
 }
+#[cfg(any(target_os = "android", target_vendor = "apple"))]
+#[test]
+fn runtime_uses_system_fallback_only_if_all_named_families_are_missing() {
+    let mut runtime = TextLayoutEngine::new_for_runtime();
+    let unknown = "SpinonMissingFamily1049";
+    let make = |name: &str| {
+        paragraph(
+            "XXXX",
+            name,
+            20.0,
+            20.0,
+            WhiteSpaceMode::Normal,
+            WordBreakMode::Normal,
+        )
+    };
+    let input = make(unknown);
+    let actual = runtime.layout_paragraph(&input, 300.0).unwrap();
+    let expected = runtime
+        .layout_paragraph(&make("sans-serif"), 300.0)
+        .unwrap();
+    assert_eq!(actual.lines, expected.lines);
+    assert_eq!(input.style.font_family, unknown);
+    runtime.register_font("Ahem", AHEM).unwrap();
+    let with_second = runtime
+        .layout_paragraph(&make("SpinonMissingFamily1049, Ahem"), 300.0)
+        .unwrap();
+    let explicit = runtime.layout_paragraph(&make("Ahem"), 300.0).unwrap();
+    assert_eq!(with_second.lines, explicit.lines);
+    assert_ne!(explicit.lines, actual.lines);
+}
+
 #[test]
 fn zero_width_is_definite_and_preserves_unbreakable_text_advance() {
     let mut engine = engine();

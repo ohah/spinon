@@ -52,6 +52,15 @@ export function saveGraphAnalysis(out,report,graph,maps,bundleMs,writeMs) {
     files,bundleMs,writeMs}));
 }
 
+export function saveWebAnalysis(out,report,outputs,css,bundleMs,writeMs) {
+  const types={js:'javascript',map:'sourceMap',css:'stylesheet',ttf:'font',html:'html'};
+  const files=report.files.map(f=>({...f,kind:types[f.name.split('.').at(-1)]}));
+  const result=analysis({...report,files,bundleMs,writeMs});
+  const chunks=files.filter(f=>f.kind==='javascript').map(f=>[f.name,outputs[f.name]]);
+  result.embedded=embeddedAssets({chunks,report,html:outputs['index.html'],css});
+  return persist(out,result);
+}
+
 function persist(out,result) {
   writeFileSync(join(out, 'analysis.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
   return result;

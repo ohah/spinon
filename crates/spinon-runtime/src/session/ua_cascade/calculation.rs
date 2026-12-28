@@ -217,13 +217,13 @@ pub(super) fn compute_request_for_root_html(
 
 pub(super) fn compute_request_for_root_html_default_render(
     request: &WorkRequest,
-    images: &mut spinon_image::InlinePngCache,
+    resources: &mut super::RenderResources,
 ) -> Result<RuntimeCalculation, String> {
     compute_request_with_profile_and_render_builder(
         request,
         RuntimeCalculationProfile::RootHtmlDefaultRender,
         &mut build_runtime_render_snapshot,
-        images,
+        resources,
     )
 }
 
@@ -367,7 +367,7 @@ fn compute_request_with_profile(
         request,
         profile,
         &mut render_snapshot_builder,
-        &mut spinon_image::InlinePngCache::default(),
+        &mut Default::default(),
     )
 }
 
@@ -375,7 +375,7 @@ pub(super) fn compute_request_with_profile_and_render_builder<F>(
     request: &WorkRequest,
     profile: RuntimeCalculationProfile,
     render_snapshot_builder: &mut F,
-    images: &mut spinon_image::InlinePngCache,
+    resources: &mut super::RenderResources,
 ) -> Result<RuntimeCalculation, String>
 where
     F: FnMut(
@@ -467,7 +467,7 @@ where
         roots.len(),
         layout_context,
         &author_stylesheets,
-        images,
+        resources,
         profile,
         render_snapshot_builder,
     )

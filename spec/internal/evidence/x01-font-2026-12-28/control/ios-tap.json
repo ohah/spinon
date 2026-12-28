@@ -1,0 +1,94 @@
+{
+  "bundler": "vite",
+  "platform": "ios",
+  "padding": 28,
+  "css": {
+    "sha256": "198c8ff40097035e910ffa7b377b94dcf6bcde9e58274179f47572cd2b7652a2",
+    "bytes": 879
+  },
+  "image": {
+    "url": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+    "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+    "bytes": 7283,
+    "refs": 1
+  },
+  "manifest": "7fd7d0c5b645c16769c999b728d1414e31c120e1d9a4553b7c23d35e84a728f5",
+  "payload": "a5b68adbf924bac309b4a3d5bc2c613406ba35b0247fb63120daa7dc889a45d3",
+  "binary": "f417e03700fe276d4acabe8aa44de475bcc2110c7a6254c558533c99cb1d7458",
+  "chunks": 2,
+  "scale": 1,
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXImage",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "label": "출석 기록",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 96,
+        "x": 84,
+        "width": 96.46354166666669,
+        "height": 32
+      }
+    },
+    {
+      "label": "기록 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 158,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "XXXXXX",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 40
+      }
+    },
+    {
+      "label": "열기",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 230,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ]
+}

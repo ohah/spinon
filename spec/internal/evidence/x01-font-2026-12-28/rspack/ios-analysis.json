@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "bundler": "rspack",
+  "platform": "ios",
+  "mode": "production",
+  "files": [
+    {
+      "name": "0.js",
+      "kind": "javascript",
+      "bytes": 886,
+      "sha256": "9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b"
+    },
+    {
+      "name": "app.js",
+      "kind": "javascript",
+      "bytes": 453535,
+      "sha256": "9a5488406c35ef77a66616fd483954b61ae3f7ce6decb411d5d4854acc177371"
+    },
+    {
+      "name": "chunk-2.js",
+      "kind": "javascript",
+      "bytes": 123,
+      "sha256": "ae6de6af398871f5b084a691add583c71b3250140f7a4914151b3c979352848e"
+    },
+    {
+      "name": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+      "kind": "image",
+      "bytes": 7283,
+      "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b"
+    },
+    {
+      "name": "spinon:///fonts/4168656d.ttf",
+      "kind": "font",
+      "bytes": 21768,
+      "sha256": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448"
+    },
+    {
+      "name": "app.css",
+      "kind": "stylesheet",
+      "bytes": 913,
+      "sha256": "d62bafb338cb9794ee9b6d6b9f209c718e60dc1666ce7cde7f415b9641ac9bd0"
+    },
+    {
+      "name": "maps/0.js.map",
+      "kind": "sourceMap",
+      "bytes": 272,
+      "sha256": "b8bd9e92e2a2b1f12821f45edde9ec6f82b41dbc4e3f2d6c865189521e131412"
+    },
+    {
+      "name": "maps/app.js.map",
+      "kind": "sourceMap",
+      "bytes": 542250,
+      "sha256": "40791da50703e4beab5f631063d5ffb966698b1c223edd76039681cdb249cb61"
+    },
+    {
+      "name": "maps/chunk-2.js.map",
+      "kind": "sourceMap",
+      "bytes": 288,
+      "sha256": "ff717c1b74342041ba647be606849585dcdb8b3009435c54c0d65b6ea2315517"
+    }
+  ],
+  "totals": {
+    "javascript": {
+      "count": 3,
+      "bytes": 454544
+    },
+    "stylesheet": {
+      "count": 1,
+      "bytes": 913
+    },
+    "font": {
+      "count": 1,
+      "bytes": 21768
+    },
+    "image": {
+      "count": 1,
+      "bytes": 7283
+    },
+    "sourceMap": {
+      "count": 3,
+      "bytes": 542810
+    },
+    "html": {
+      "count": 0,
+      "bytes": 0
+    }
+  },
+  "bytes": 1027318,
+  "stages": {
+    "bundleMs": 184.695,
+    "writeMs": 22.317207999999994
+  }
+}

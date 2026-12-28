@@ -255,11 +255,11 @@ node packages/cli/src/main.mjs graph --embed --project notes --platform android 
 node packages/cli/src/main.mjs graph --embed --project notes --platform ios --out notes-ios --app-id dev.example.notes --runtime-id runtime:0.1.0 --bundler rspack
 ```
 
-App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다. 웹의 build --chunks는 모듈 스크립트를 사용하는 index.html과 청크별 JS·맵, report.json을 쓴다. 같은 디렉터리를 HTTP로 제공한다. 모바일의 graph --embed는 문서 앱의 그래프와 소스맵·분석 자료, 설치용 Spinon.apk 또는 Spinon.app과 preview.json을 만든다. 설치나 실행은 하지 않는다. 그래프 ID는 매 실행의 임시 설치 패키지 ID와 독립적이다.
+App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다. 웹의 build --chunks는 모듈 스크립트를 사용하는 index.html과 청크별 JS·맵, report.json과 analysis.json을 쓴다. 같은 디렉터리를 HTTP로 제공한다. 모바일의 graph --embed는 문서 앱의 그래프와 소스맵·분석 자료, 설치용 Spinon.apk 또는 Spinon.app과 preview.json을 만든다. 설치나 실행은 하지 않는다. 그래프 ID는 매 실행의 임시 설치 패키지 ID와 독립적이다.
 
 모바일에서 `import icon from './icon.png'`로 가져와 `<img src={icon} />`에 쓰면 [프로젝트 내 PNG](../internal/0125-graph-png.md)는 별도 객체가 된다. 파일마다 1 MiB까지 받는다. 크기 초과, 잘못된 PNG 서명과 외부 파일 링크, 쿼리와 조각이 붙은 요청은 BUILD(6)다. 웹에서는 계속 인라인으로 묶는다.
 
-모바일 graph --embed의 [App.css](../internal/0131-graph-css.md)는 진입 청크에 연결된 app.css 객체다. 파일이 없거나 비어 있으면 생략한다. 웹은 HTML 안에 스타일을 넣는다. 두 번들러의 [여백 변경 결과](../internal/evidence/x01-css-2026-12-28/README.md)를 확인할 수 있다.
+모바일 graph --embed의 [App.css](../internal/0131-graph-css.md)는 진입 청크에 연결된 app.css 객체다. 파일이 없거나 비어 있으면 생략한다. 글꼴 선언이 없는 웹 앱은 HTML 안에 스타일을 넣는다. 두 번들러의 [여백 변경 결과](../internal/evidence/x01-css-2026-12-28/README.md)를 확인할 수 있다.
 
 모바일 결과에는 native, renderer, embedded도 포함한다. 대상 플랫폼의 네이티브 도구가 필요하다. 설정 파일에 renderer가 document로 명시된 React 앱에서만 --embed를 받는다. 다른 대상과의 조합은 USAGE(2), 네이티브 도구 누락은 TOOLCHAIN(4), 직렬화한 그래프의 8 MiB 초과는 BUILD(6)다. 기본 단일 번들과 dev는 그대로 사용한다. 부팅에 사용한 그래프를 실행 중에 교체하거나 OTA 설치본으로 대체하는 동작은 포함하지 않는다.
 
@@ -315,3 +315,18 @@ node packages/cli/src/main.mjs dev --project ./hot-demo --platform web --bundler
 버튼을 한 번 누르고 [label.js](../../packages/cli/examples/hot/label.js)의 version을 A에서 B로 바꿔 저장한다. A→B A 수락 1이 보인다. D로 바꾸면 이전 처리기가 예외를 던져 전체 재시작하고 D 0이 된다. 웹에서는 페이지를 다시 열고 모바일에서는 앱 프로세스를 다시 시작한다. 교체는 일반 React 렌더링을 거치며 별도 접근성 이벤트를 추가하지 않는다.
 
 의존성 없는 상대 경로 js·ts 파일의 이름 지정 내보내기를 사용한다. 파일 최상위의 `if (import.meta.hot) { ... }`에서 `import.meta.hot.dispose(data => { ... })`와 `import.meta.hot.accept(next => { ... })`를 직접 한 번씩 등록한다. 두 함수는 동기이며 반환값을 사용하지 않는다. 정리할 때 받은 객체는 다음 평가의 `import.meta.hot.data`와 같다. 수락할 때는 새 내보내기를 받는다. CSS만 고치면 두 함수 모두 실행되지 않는다. [입력과 실패 경계](../internal/0116-react-refresh.md#js-모듈-수락과-정리) · [검증 기록](../internal/evidence/x11-hot-2026-12-28/README.md)
+
+## 문서 앱의 글꼴
+
+0.1.0-draft · React · Vite와 Rspack · 웹 청크 및 Android·iOS 내장 그래프
+
+```sh
+node packages/cli/src/main.mjs create font-demo --renderer document
+cp tests/fixtures/resources/c15/Ahem.ttf font-demo/face.ttf
+printf '%s\n' '@font-face { font-family: "Ahem"; src: url("./face.ttf") format("truetype"); }' 'p { font-family: "Ahem"; font-size: 20px; }' >font-demo/App.css
+printf '%s\n' 'export default function App() {return <p>XXXX</p>}' >font-demo/App.jsx
+node packages/cli/src/main.mjs build --chunks --project font-demo --platform web --out font-web
+node packages/cli/src/main.mjs graph --embed --project font-demo --platform android --app-id dev.spinon.notes --runtime-id runtime:0.1.0 --out font-android
+```
+
+웹 폴더를 HTTP로 제공하면 app.css와 face.ttf를 읽는다. 모바일은 시작할 때 내장 글꼴을 등록한다. 네 글자가 합쳐진 띠의 폭은 약 80 CSS px다. 테스트 글꼴은 검증용이며 일반 앱에는 배포 가능한 파일을 준비한다. 프로젝트 바로 아래 1 MiB 이하 TTF 한 개만 지정하고 실제 계열명을 그대로 사용한다. 지원 범위를 벗어난 선언, 심볼릭 링크, 읽기 실패와 이름 불일치는 BUILD(6)다. 모바일에서 등록 실패 시 앱을 시작하지 않는다. [형식과 수명](../internal/0132-graph-fonts.md) · [분석](analysis.md#웹-청크와-별도-글꼴) · [동작 근거](../internal/evidence/x01-font-2026-12-28/README.md)

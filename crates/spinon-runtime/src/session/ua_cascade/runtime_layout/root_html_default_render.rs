@@ -166,7 +166,7 @@ pub(super) fn prepare(
     snapshot: &HostDocumentSnapshot,
     root: HostNodeHandle,
     styles: &ComputedStyleSnapshot,
-    image_cache: &mut spinon_image::InlinePngCache,
+    resources: &mut super::super::RenderResources,
 ) -> Result<Input, RuntimeLayoutFailure> {
     if styles.profile != spinon_style::ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
         || !styles.viewport.device_scale_factor.is_finite()
@@ -207,7 +207,7 @@ pub(super) fn prepare(
         &node_handles,
         &visible_elements,
         &style_by_node,
-        image_cache,
+        &mut resources.images,
     )?;
     let mut paragraph_styles = BTreeMap::new();
     let mut inline_run_styles = BTreeMap::new();
@@ -336,6 +336,11 @@ pub(super) fn prepare(
     boxed_inlines.extend(&inline_layers);
     let device_scale_factor = styles.viewport.device_scale_factor;
     let mut engine = TextLayoutEngine::new_for_runtime();
+    if let Some((family, bytes)) = resources.font.get() {
+        engine
+            .register_font(family, bytes)
+            .map_err(|error| layout_failure("invalid_graph_font", None, Some(error.to_string())))?;
+    }
     engine
         .set_device_scale_factor(device_scale_factor)
         .map_err(|error| {

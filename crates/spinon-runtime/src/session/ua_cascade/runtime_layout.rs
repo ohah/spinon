@@ -403,7 +403,7 @@ pub(super) fn compute_runtime_layout<F>(
     root_count: usize,
     layout_context: Option<RuntimeLayoutContext>,
     author_stylesheets: &[StylesheetSource],
-    images: &mut spinon_image::InlinePngCache,
+    resources: &mut super::RenderResources,
     profile: super::calculation::RuntimeCalculationProfile,
     render_snapshot_builder: &mut F,
 ) -> Result<RuntimeLayoutCompleted, RuntimeLayoutFailure>
@@ -594,7 +594,7 @@ where
     let root_html_default_render_input =
         if profile == super::calculation::RuntimeCalculationProfile::RootHtmlDefaultRender {
             let mut input =
-                root_html_default_render::prepare(&request.snapshot, root, &styles, images)?;
+                root_html_default_render::prepare(&request.snapshot, root, &styles, resources)?;
             input.layout_markers()?;
             Some(input)
         } else {

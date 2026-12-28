@@ -4,6 +4,7 @@ import { join, relative, isAbsolute, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { bootstrap, shared, runtime } from './refresh.mjs';
 import { leaf } from './refresh/hot.mjs';
+import { graphStyle } from './graph-font.mjs';
 import { pngModules } from './graph-png.mjs';
 import { hostBoundary } from './boundary.mjs';
 import { Diagnostic, demand, host, documentHost, virtualList } from './common.mjs';
@@ -91,6 +92,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   try { directory = realpathSync(directory); }
   catch { throw new Diagnostic('PROJECT','프로젝트 경로를 확인할 수 없습니다.'); }
   const {shell,css} = renderer ? appShell(directory,graph && platform!=='web') : {};
+  const style = graph && renderer ? graphStyle(directory,css) : undefined;
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
@@ -181,7 +183,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   demand((part?.host || modules.includes('App.jsx')) && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
     modules.some(id => id.includes('react-dom/')) !== mobile &&
     modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
-  if (graph) return {files:chunk.files,bundler,platform,...(png ? {images:png.files,css}:{}),...(renderer ? {shell} : {}),...boundary.result()};
+  if (graph) return {files:chunk.files,bundler,platform,...(png ? {images:png.files,...style}:style?.font ? {font:style.font,css}:{}),...(renderer ? {shell} : {}),...boundary.result()};
   if (part?.host) return {code:chunk.code, modules};
   if (part?.key && checked.size !== part.sources.size) return { refresh: null };
   let code = chunk.code;
