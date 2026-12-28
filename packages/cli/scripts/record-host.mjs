@@ -71,6 +71,7 @@ for n in root.iter('node'):
     left,top,right,bottom=map(int,re.findall(r'-?[0-9]+',n.get('bounds')))
     items.append(dict(role=n.get('class'),label=n.get('content-desc') or n.get('text'),value=n.get('text'),
         enabled=n.get('enabled')=='true',frame=dict(x=left,y=top,width=right-left,height=bottom-top)))
+    if len(sys.argv)>2: items[-1]['focused']=n.get('focused')=='true'
 print(json.dumps(items))
 `;
 
@@ -137,7 +138,7 @@ export function mobileInput(platform,appId,id,socket) {
         android('input','swipe','800',start,'800',end,'680');
       }
     },
-    observe(title='출석 기록') {
+    observe(title='출석 기록',{focus=false}={}) {
       if (ios) {
         const rows = JSON.parse(apple('ui','describe-all'));
         if (!rows.some(x=>x.role==='AXApplication' && x.AXLabel==='스피논') ||
@@ -156,7 +157,7 @@ export function mobileInput(platform,appId,id,socket) {
             return item;
           });
       }
-      return JSON.parse(run('python3',['-I','-S','-c',extract,appId],
+      return JSON.parse(run('python3',['-I','-S','-c',extract,appId,...(focus?['focus']:[])],
         run(adb,['-s',id,'exec-out','uiautomator','dump','/dev/tty'])));
     },
     capture(file) {

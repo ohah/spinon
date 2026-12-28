@@ -16,6 +16,7 @@ import {observeUtilities} from './utilities/observe.mjs';
 import {observeClip} from './clip/observe.mjs';
 import {observeNested} from './nested/observe.mjs';
 import {observeFrames} from './frames/observe.mjs';
+import {observeForm} from './form/observe.mjs';
 import {observeType} from './type/observe.mjs';
 import {observeList} from './measured/observe.mjs';
 import {observeLayout} from './grid/observe.mjs';
@@ -26,7 +27,8 @@ const [dir,bundler,platform,id,socket,kind,generated]=process.argv.slice(2);
 const grid=kind==='grid',measured=kind==='measured',type=kind==='type',frames=kind==='frames';
 const flex=kind==='flex',cascade=kind==='cascade',layout=grid||flex||cascade;
 const utilities=kind==='utilities',nested=kind==='nested',clip=kind==='clip';
-const custom=nested||clip||frames||type||measured;
+const form=kind==='form';
+const custom=form||nested||clip||frames||type||measured;
 assert.ok(!kind||kind==='async'||layout||utilities||custom);
 const order=kind==='async';
 const framework=cascade?generated:undefined;
@@ -118,7 +120,7 @@ try {
       flex?css.replace('flex; width: 320px','flex; width: 290px'):
       cascade?css.replace('var(--delta, 1rem)','var(--delta, 1.5rem)'):
       css.replace('padding: 20px','padding: 40px'));
-    const run=clip?observeClip:nested?observeNested:frames?observeFrames:type?observeType:measured?observeList:utilities?observeUtilities:layout?observeLayout:observeOrder;
+    const run=form?observeForm:clip?observeClip:nested?observeNested:frames?observeFrames:type?observeType:measured?observeList:utilities?observeUtilities:layout?observeLayout:observeOrder;
     await run({session,events,kind,framework,web,host,agent,observe,inspect,until,save,capture,changeStyle,socket});
     if(order&&process.env.SPINON_ASYNC_MCP==='1'){
       const test=fileURLToPath(new URL('../test/mcp.test.mjs',import.meta.url));
