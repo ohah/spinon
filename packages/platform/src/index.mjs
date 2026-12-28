@@ -89,3 +89,97 @@ export function platformButton(action) {
   if (action==='camera') return {id:'spinon-camera-permission',onClick:()=>receive(2,2)};
   throw new TypeError('지원하지 않는 작업입니다.');
 }
+
+const fileKey=Symbol.for('spinon.platform.file');
+const fileListeners=new Set();
+const fileLimit=256*1024;
+function publishFile(status,file=null) {
+  const result=Object.freeze({status,file});
+  for(const row of [...fileListeners]) {
+    if (!fileListeners.has(row)) continue;
+    try {row.run(result);} catch(error) {queueMicrotask(()=>{throw error;});}
+  }
+}
+
+// 브라우저와 두 모바일 호스트에서 이름과 형식을 동일하게 제한한다.
+function selected(name,bytes) {
+  if (bytes.byteLength>fileLimit) return publishFile('too-large');
+  if (!name || name.length>255 || name==='.' || name==='..' || /[\\/\0-\x1f\x7f]/.test(name)) name='file.bin';
+  publishFile('selected',new File([bytes],name,{type:'application/octet-stream',lastModified:0}));
+}
+
+// 모바일 V8 호스트는 atob을 요구하지 않는다. 남은 비트와 패딩도 검증한다.
+function decode(text,max) {
+  if (typeof text!=='string' || text.length>Math.ceil(max/3)*4 || text.length%4) throw new TypeError();
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const end=text.length-(text.endsWith('==')?2:text.endsWith('=')?1:0);
+  const bytes=new Uint8Array(Math.floor(end*6/8));
+  if (bytes.length>max) throw new TypeError();
+  let value=0,bits=0,offset=0;
+  for (let i=0;i<end;i++) {
+    const digit=alphabet.indexOf(text[i]);
+    if (digit<0) throw new TypeError();
+    value=value<<6|digit;
+    bits+=6;
+    if (bits>=8) {
+      bits-=8;
+      bytes[offset++]=value>>bits;
+      value&=(1<<bits)-1;
+    }
+  }
+  if (value!==0) throw new TypeError();
+  return bytes;
+}
+
+function receiveFile(code,name,data) {
+  if (code===1) {
+    try {
+      const label=new TextDecoder('utf-8',{fatal:true}).decode(decode(name,1024));
+      selected(label,decode(data,fileLimit));
+    } catch {publishFile('unavailable');}
+  } else if (code===2) publishFile('unavailable');
+  else if (code===3) publishFile('cancelled');
+  else if (code===4) publishFile('too-large');
+}
+
+export function subscribePickedFile(run) {
+  if (typeof run!=='function') throw new TypeError('파일을 받을 함수가 필요합니다.');
+  if (!fileListeners.size) {
+    if (Object.hasOwn(globalThis,fileKey)) throw new Error('기존 파일 구독을 확인하세요.');
+    Object.defineProperty(globalThis,fileKey,{value:receiveFile,configurable:true});
+  }
+  const row={run};
+  fileListeners.add(row);
+  return ()=>{
+    if (!fileListeners.delete(row) || fileListeners.size) return;
+    if (globalThis[fileKey]===receiveFile) delete globalThis[fileKey];
+  };
+}
+
+export function fileButton() {
+  return {id:'spinon-file-picker',onClick:()=>publishFile('unavailable')};
+}
+
+// React의 파일 입력에는 cancel 이벤트를 직접 등록하고 해제한다.
+function bindCancel(node) {
+  if (!node) return;
+  const cancel=()=>publishFile('cancelled');
+  node.addEventListener('cancel',cancel);
+  return ()=>node.removeEventListener('cancel',cancel);
+}
+
+export function fileInput() {
+  return {
+    type:'file',
+    ref:bindCancel,
+    async onChange({currentTarget:target}) {
+      try {
+        const file=target.files?.length===1?target.files[0]:null;
+        target.value='';
+        if (!file) return publishFile('unavailable');
+        if (file.size>fileLimit) return publishFile('too-large');
+        selected(file.name,await file.arrayBuffer());
+      } catch {publishFile('unavailable');}
+    },
+  };
+}

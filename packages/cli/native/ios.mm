@@ -1,6 +1,9 @@
 #import <QuartzCore/CAMetalLayer.h>
 #import <QuartzCore/CADisplayLink.h>
 #import <UIKit/UIKit.h>
+#ifdef SPINON_FILE_PICKER
+#include "file_picker.h"
+#endif
 #ifdef SPINON_CAMERA
 #import <AVFoundation/AVFoundation.h>
 #endif
@@ -44,6 +47,11 @@
 #ifdef SPINON_CAMERA
   BOOL _cameraPending;
   int _cameraResult;
+#endif
+#ifdef SPINON_FILE_PICKER
+  SpinonFilePicker *_filePicker;
+  NSString *_fileName, *_fileData;
+  int _fileStatus;
 #endif
   BOOL _ready;
   NSUInteger _epoch;
@@ -209,6 +217,9 @@
 #ifdef SPINON_CAMERA
   [self deliverCamera];
 #endif
+#ifdef SPINON_FILE_PICKER
+  [self deliverFile];
+#endif
   if (!_pendingDocument->exchange(true)) [self requestDocument];
 }
 
@@ -266,6 +277,12 @@
 #ifdef SPINON_CAMERA
     _cameraResult = 0;
     _cameraPending = NO;
+#endif
+#ifdef SPINON_FILE_PICKER
+    _filePicker.done = nil;
+    _filePicker = nil;
+    _fileName = _fileData = nil;
+    _fileStatus = 0;
 #endif
     ++_epoch;
     _size = CGSizeZero;
@@ -711,7 +728,7 @@
 }
 #endif
 
-#if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC)
+#if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC) || defined(SPINON_FILE_PICKER)
 - (void)replyAction:(int)kind status:(int)status {
   NSUInteger epoch = _epoch;
   dispatch_async(_render, ^{
@@ -758,6 +775,45 @@
 }
 #endif
 
+#ifdef SPINON_FILE_PICKER
+- (void)deliverFile {
+  if (!_fileStatus || !self.window ||
+      UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+  NSUInteger epoch = _epoch;
+  int code = _fileStatus;
+  NSString *name = _fileName, *data = _fileData;
+  _fileName = _fileData = nil;
+  _fileStatus = 0;
+  dispatch_async(_render, ^{
+    if (self->_app && self->_attached) {
+      [self finish:epoch success:self->_app->replyFile(code, name.UTF8String, data.UTF8String)];
+    }
+  });
+}
+
+- (void)chooseFile {
+  UIViewController *root = self.window.rootViewController;
+  if (_filePicker || _fileStatus || !root || root.presentedViewController) return;
+  _filePicker = [SpinonFilePicker new];
+  __weak SpinonView *weak = self;
+  _filePicker.done = ^(int code, NSString *name, NSString *data) {
+    SpinonView *view = weak;
+    if (!view) return;
+    view->_filePicker = nil;
+    view->_fileStatus = code;
+    view->_fileName = name;
+    view->_fileData = data;
+    [view deliverFile];
+  };
+  UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc]
+      initForOpeningContentTypes:@[UTTypeData] asCopy:NO];
+  picker.allowsMultipleSelection = NO;
+  picker.delegate = _filePicker;
+  picker.presentationController.delegate = _filePicker;
+  [root presentViewController:picker animated:YES completion:nil];
+}
+#endif
+
 - (void)performAction:(int)kind epoch:(NSUInteger)epoch {
   if (_epoch != epoch || !self.window) return;
   _ready = YES;
@@ -772,6 +828,9 @@
 #ifdef SPINON_CAMERA
   if (kind == 2) [self checkCamera];
 #endif
+#ifdef SPINON_FILE_PICKER
+  if (kind == 3) [self chooseFile];
+#endif
 }
 #endif
 
@@ -782,7 +841,7 @@
   _ready = NO;
   NSUInteger epoch = ++_epoch;
   dispatch_async(_render, ^{
-#if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC)
+#if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC) || defined(SPINON_FILE_PICKER)
     int action = self->_app->actionAt(p.x * scale, p.y * scale);
     if (action) {
       dispatch_async(dispatch_get_main_queue(), ^{ [self performAction:action epoch:epoch]; });

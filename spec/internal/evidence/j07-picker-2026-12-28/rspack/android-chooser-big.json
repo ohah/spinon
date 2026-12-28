@@ -1,0 +1,211 @@
+[
+  {
+    "package": "com.google.android.documentsui",
+    "role": "",
+    "label": "Images",
+    "frame": {
+      "x": 64,
+      "y": 262,
+      "width": 255,
+      "height": 126
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "",
+    "label": "Audio",
+    "frame": {
+      "x": 341,
+      "y": 262,
+      "width": 230,
+      "height": 126
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "",
+    "label": "Videos",
+    "frame": {
+      "x": 593,
+      "y": 262,
+      "width": 247,
+      "height": 126
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "",
+    "label": "Documents",
+    "frame": {
+      "x": 862,
+      "y": 262,
+      "width": 218,
+      "height": 126
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "",
+    "label": "BROWSE FILES IN OTHER APPS",
+    "frame": {
+      "x": 0,
+      "y": 388,
+      "width": 487,
+      "height": 126
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "android:id/title",
+    "label": "Drive",
+    "frame": {
+      "x": 233,
+      "y": 640,
+      "width": 73,
+      "height": 43
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "android:id/title",
+    "label": "Photos",
+    "frame": {
+      "x": 759,
+      "y": 640,
+      "width": 101,
+      "height": 43
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "com.google.android.documentsui:id/header_title",
+    "label": "Recent files",
+    "frame": {
+      "x": 63,
+      "y": 699,
+      "width": 827,
+      "height": 158
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "com.google.android.documentsui:id/sub_menu_grid",
+    "label": "Grid view",
+    "frame": {
+      "x": 890,
+      "y": 715,
+      "width": 127,
+      "height": 126
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "",
+    "label": "Show roots",
+    "frame": {
+      "x": 0,
+      "y": 136,
+      "width": 147,
+      "height": 126
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "",
+    "label": "Recent",
+    "frame": {
+      "x": 157,
+      "y": 163,
+      "width": 165,
+      "height": 71
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "com.google.android.documentsui:id/option_menu_search",
+    "label": "Search",
+    "frame": {
+      "x": 827,
+      "y": 136,
+      "width": 127,
+      "height": 126
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "",
+    "label": "More options",
+    "frame": {
+      "x": 954,
+      "y": 136,
+      "width": 126,
+      "height": 126
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "android:id/title",
+    "label": "spinon-big-c961c98661.txt",
+    "frame": {
+      "x": 189,
+      "y": 907,
+      "width": 504,
+      "height": 57
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "com.google.android.documentsui:id/metadata",
+    "label": "5:30 PM, 262 kB, TXT document",
+    "frame": {
+      "x": 189,
+      "y": 975,
+      "width": 454,
+      "height": 43
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "com.google.android.documentsui:id/preview_icon",
+    "label": "Preview the file spinon-big-c961c98661.txt",
+    "frame": {
+      "x": 891,
+      "y": 868,
+      "width": 189,
+      "height": 189
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "android:id/title",
+    "label": "spinon-sample-c961c98661.txt",
+    "frame": {
+      "x": 189,
+      "y": 1099,
+      "width": 584,
+      "height": 57
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "com.google.android.documentsui:id/metadata",
+    "label": "5:30 PM, 262 kB, TXT document",
+    "frame": {
+      "x": 189,
+      "y": 1167,
+      "width": 454,
+      "height": 43
+    }
+  },
+  {
+    "package": "com.google.android.documentsui",
+    "role": "com.google.android.documentsui:id/preview_icon",
+    "label": "Preview the file spinon-sample-c961c98661.txt",
+    "frame": {
+      "x": 891,
+      "y": 1060,
+      "width": 189,
+      "height": 189
+    }
+  }
+]

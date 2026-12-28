@@ -79,8 +79,9 @@ export const validStorageId=id=>typeof id==='string' && /^[a-z][a-z0-9_-]{0,63}$
 export function validatePlatformActions(value,document) {
   if (value===undefined) return;
   demand(document && value!==null && typeof value==='object' && !Array.isArray(value) &&
-    Object.keys(value).length && Object.keys(value).every(k=>k==='selection'||k==='cameraReason'),
-    'PROJECT','platformActions는 문서 앱의 선택 촉각과 카메라 사용 이유만 받습니다.');
+    Object.keys(value).length && Object.keys(value).every(k=>k==='selection'||k==='cameraReason'||k==='file'),
+    'PROJECT','platformActions는 문서 앱의 선택 촉각, 파일 선택과 카메라 사용 이유만 받습니다.');
+  if (Object.hasOwn(value,'file')) demand(value.file===true,'PROJECT','파일을 선택하려면 true를 입력하세요.');
   if (Object.hasOwn(value,'selection')) demand(value.selection===true,'PROJECT','선택 촉각을 사용하려면 true를 입력하세요.');
   if (Object.hasOwn(value,'cameraReason')) {
     const reason=value.cameraReason;

@@ -1,0 +1,22 @@
+[
+  {
+    "label": "파일 선택 시험",
+    "tag": "p"
+  },
+  {
+    "label": "1 unavailable",
+    "tag": "p"
+  },
+  {
+    "label": "함수 호출",
+    "tag": "button",
+    "type": "submit",
+    "value": ""
+  },
+  {
+    "label": "",
+    "tag": "input",
+    "type": "file",
+    "value": ""
+  }
+]

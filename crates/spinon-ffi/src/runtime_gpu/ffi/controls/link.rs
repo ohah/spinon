@@ -57,7 +57,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_link_at(
     selected(host, x, y, destination).map_or(ptr::null_mut(), CString::into_raw)
 }
 
-/// 렌더 큐가 직전 표시 장면에서 누른 버튼을 조회한다. 1은 선택 촉각, 2는 카메라 권한이다.
+/// 렌더 큐가 직전 표시 장면에서 누른 버튼을 조회한다. 1은 선택 촉각, 2는 카메라 권한, 3은 파일 선택이다.
 /// 실제 요청은 플랫폼이 설정과 활성 상태를 추가로 확인한 후에만 한다.
 ///
 /// # Safety
@@ -88,6 +88,7 @@ fn action(doc: &HostDocumentSnapshot, node: NodeId) -> Option<i32> {
                                 kind = match value.to_string_lossy().as_str() {
                                     "spinon-haptic-selection" => Some(1),
                                     "spinon-camera-permission" => Some(2),
+                                    "spinon-file-picker" => Some(3),
                                     _ => None,
                                 };
                             }

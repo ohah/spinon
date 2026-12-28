@@ -1,0 +1,40 @@
+{
+  "device": {
+    "locale": "ko-KR",
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 501399,
+      "sha256": "cca186e5e781af3657efd60e6da791170b07beae68859ed7e82dddeaa78671fd"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 862699,
+      "sha256": "7adbdd8f695f764f8e01ec69660cdb5ac9dc8d3033f61ade56910ea2cf8b25fb"
+    },
+    {
+      "name": "index.html",
+      "bytes": 703,
+      "sha256": "6c61ae31b2c122de349e086332dd132d2c0d96495f37c629555e0bfe5ed90ad8"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "spinon-big-f17e915865.txt",
+      "sha256": "c35991ad254f48ff8b02becb9f0cc56581e86a0b477b13e5ebb0030a3b91c848",
+      "size": 262145
+    },
+    {
+      "name": "spinon-sample-f17e915865.txt",
+      "sha256": "2312394bd99545d9de131c24efb781e765ac1aec243f2ed9347597a793a415e9",
+      "size": 262144
+    }
+  ]
+}

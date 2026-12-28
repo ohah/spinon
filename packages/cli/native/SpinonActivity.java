@@ -53,6 +53,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native boolean attach(long ptr, Surface surface, int width, int height, float scale, boolean dark);
     private static native void detach(long ptr);
     private static native int actionAt(long ptr, float x, float y);
+    private static native boolean replyFile(long ptr, int code, String name, String data);
     private static native boolean replyAction(long ptr, int kind, int status);
     private static native String external(long ptr, float x, float y);
     private static native boolean tap(long ptr, float x, float y);
@@ -320,6 +321,87 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         });
     }
 
+    private static final int FILE_REQUEST = 2142;
+    private boolean filePending;
+    private FileResult fileResult;
+
+    private static final class FileResult {
+        final int status;
+        final String name, data;
+        FileResult(int status) { this.status = status; name = data = ""; }
+        FileResult(String filename, byte[] bytes, int length) {
+            status = 1;
+            name = android.util.Base64.encodeToString(filename.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    android.util.Base64.NO_WRAP);
+            data = android.util.Base64.encodeToString(bytes, 0, length, android.util.Base64.NO_WRAP);
+        }
+
+        static FileResult read(android.content.ContentResolver resolver, android.net.Uri uri) {
+            if (uri == null || !"content".equals(uri.getScheme())) return new FileResult(2);
+            final int limit = 256 * 1024;
+            try {
+                String name = "file.bin";
+                try (android.database.Cursor cursor = resolver.query(uri,
+                        new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                    if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0)) {
+                        String label = cursor.getString(0);
+                        if (!label.isEmpty() && label.length() <= 255) name = label;
+                    }
+                }
+                try (java.io.InputStream in = resolver.openInputStream(uri)) {
+                    if (in == null) return new FileResult(2);
+                    byte[] buffer = new byte[limit + 1];
+                    int size = 0;
+                    while (size < buffer.length) {
+                        int n = in.read(buffer, size, buffer.length - size);
+                        if (n < 0) break;
+                        if (n == 0) return new FileResult(2);
+                        size += n;
+                    }
+                    return size > limit ? new FileResult(4) : new FileResult(name, buffer, size);
+                }
+            } catch (java.io.IOException | RuntimeException error) {
+                return new FileResult(2);
+            }
+        }
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent intent) {
+        super.onActivityResult(code, result, intent);
+        if (code != FILE_REQUEST || !filePending || fileResult != null) return;
+        if (result != RESULT_OK || intent == null || (intent.getClipData() != null &&
+                (intent.getClipData().getItemCount() != 1 || intent.getData() == null ||
+                 !intent.getData().equals(intent.getClipData().getItemAt(0).getUri())))) {
+            fileFinished(new FileResult(result == RESULT_CANCELED ? 3 : 2));
+            return;
+        }
+        android.net.Uri uri = intent.getData();
+        android.content.ContentResolver resolver = getApplicationContext().getContentResolver();
+        var target = new java.lang.ref.WeakReference<>(this);
+        Handler ui = main;
+        new Thread(() -> {
+            FileResult selected = FileResult.read(resolver, uri);
+            ui.post(() -> {
+                SpinonActivity owner = target.get();
+                if (owner != null && !owner.isDestroyed()) owner.fileFinished(selected);
+            });
+        }, "SpinonReadFile").start();
+    }
+
+    private void fileFinished(FileResult result) {
+        fileResult = result;
+        deliverFile();
+    }
+
+    private void deliverFile() {
+        if (fileResult == null || !resumed || !surfaceAttached || isFinishing() || isDestroyed()) return;
+        FileResult result = fileResult;
+        filePending = false;
+        fileResult = null;
+        long token = epoch;
+        render.post(() -> complete(token, replyFile(host, result.status, result.name, result.data)));
+    }
+
     private static final int CAMERA_REQUEST = 2141;
     private static final String CAMERA = android.Manifest.permission.CAMERA;
     private boolean cameraPending;
@@ -332,6 +414,14 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         if (kind == 1) {
             boolean requested = frame.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
             render.post(() -> complete(token, replyAction(host, kind, requested ? 1 : 2)));
+        } else if (kind == 3 && !filePending) {
+            filePending = true;
+            try {
+                startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("*/*")
+                        .addCategory(Intent.CATEGORY_OPENABLE), FILE_REQUEST);
+            } catch (android.content.ActivityNotFoundException | SecurityException error) {
+                fileFinished(new FileResult(2));
+            }
         } else if (kind == 2 && !cameraPending) {
             if (checkSelfPermission(CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 cameraResult = 3;
@@ -630,6 +720,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         sendPlatform();
         render.post(() -> complete(token, attach(host, surface, width, height, scale, dark)));
         surfaceAttached = true;
+        deliverFile();
         deliverCamera();
         updateFrames();
     }
@@ -700,6 +791,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         updateFrames();
         render.post(() -> pauseTimers(host, false));
         sendPlatform();
+        deliverFile();
         deliverCamera();
         requestDocument();
         updateBackCallback();

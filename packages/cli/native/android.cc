@@ -123,6 +123,18 @@ Java_dev_spinon_counter_SpinonActivity_actionAt(JNIEnv *, jclass, jlong ptr, jfl
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
+Java_dev_spinon_counter_SpinonActivity_replyFile(JNIEnv *env, jclass, jlong ptr, jint code,
+                                                 jstring name, jstring data) {
+  const char *n = env->GetStringUTFChars(name, nullptr);
+  if (!n) return false;
+  const char *s = env->GetStringUTFChars(data, nullptr);
+  bool ok = s && app(ptr)->replyFile(code, n, s);
+  if (s) env->ReleaseStringUTFChars(data, s);
+  env->ReleaseStringUTFChars(name, n);
+  return app(ptr)->result(ok);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
 Java_dev_spinon_counter_SpinonActivity_replyAction(JNIEnv *, jclass, jlong ptr, jint kind, jint status) {
   return app(ptr)->result(app(ptr)->replyAction(kind, status));
 }

@@ -1,0 +1,45 @@
+{
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon Files",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pedf7eab8e671e689"
+  },
+  "bundler": "vite",
+  "permissions": [],
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 383531,
+      "sha256": "15676e94eb653e92070ac0ccb708c57170f1ed782d2acd2bc5e08dae56379373"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 659538,
+      "sha256": "b61b225edf9015fcb1e4a81e20a0b3d2cbbe4a35ea102b1f39a2e72938b38164"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 671,
+      "sha256": "913ec6a05579e59134f991a53c45091b64fa01041058dbc8064f9437e1d2f87a"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "spinon-big-3765d451c1.txt",
+      "sha256": "c35991ad254f48ff8b02becb9f0cc56581e86a0b477b13e5ebb0030a3b91c848",
+      "size": 262145
+    },
+    {
+      "name": "spinon-sample-3765d451c1.txt",
+      "sha256": "2312394bd99545d9de131c24efb781e765ac1aec243f2ed9347597a793a415e9",
+      "size": 262144
+    }
+  ]
+}

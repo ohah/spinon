@@ -94,6 +94,7 @@ fn platform_actions_require_a_connected_enabled_button() {
     doc.commit(batch).unwrap();
     assert_eq!(action(&doc.snapshot(), span.id()), Some(2));
     for (attr, value, expected) in [
+        ("id", "spinon-file-picker", Some(3)),
         ("id", "spinon-haptic-selection ", None),
         ("id", "spinon-haptic-selection", Some(1)),
         ("disabled", "", None),

@@ -73,3 +73,34 @@ export default function Request() {
 - selection은 Android CLOCK_TICK 요청을 뷰가 받았거나 iOS selectionChanged를 호출하면 requested, 거절되면 unavailable이다. 실제 진동 발생 여부는 기기와 사용자 설정에 달려 있다.
 - camera는 카메라 권한만 요청한다. 상태는 granted, denied, restricted(iOS 제한) 또는 unavailable이다. 이미 허용한 권한은 다시 묻지 않는다. Android는 OS에 재요청을 맡기며 결과가 비었으면 unavailable이다. iOS는 미결정 상태에서만 묻는다. 카메라 장치가 없는 환경에서 권한과 장치 사용 가능 여부는 다를 수 있다. 촬영, 파일 저장, 설정 화면 열기는 제공하지 않는다.
 - 창이 활성화된 동안 사용자가 누른 경우에만 요청하며 진행 중인 중복 권한 요청은 무시한다. OS 응답이 비활성 상태에서 도착하면 같은 화면 호스트가 복귀할 때 보낸다. 화면이 사라지거나 프로세스가 종료되면 콜백을 보장하지 않는다. [재현 앱](../../packages/cli/scripts/actions-input.jsx)과 [OS 입력 검사](../internal/evidence/j14-actions-2026-12-28/README.md)를 참조한다.
+
+## 사용자가 선택한 파일
+
+2026-12-28 · 0.1.0-draft · [React 19 예제](../../packages/cli/scripts/picker-input.jsx) · [입력과 비교](../internal/evidence/j07-picker-2026-12-28/README.md)
+
+문서 앱의 spinon.json에 `"platformActions": {"file": true}`를 추가하고 다시 빌드한다. 다른 작업을 함께 쓸 때는 같은 platformActions에 키를 추가한다. React에서는 다음과 같이 구독한다.
+
+```jsx
+import { useEffect, useState } from 'react';
+import { fileButton, fileInput, subscribePickedFile } from '@spinon/platform';
+
+export default function Attachment() {
+  const [message, setMessage] = useState('첨부할 파일을 고르세요');
+  useEffect(() => subscribePickedFile(({status, file}) => {
+    setMessage(file ? file.name + ' ' + file.size : status);
+  }), []);
+  return <div>
+    <p>{message}</p>
+    {typeof window === 'undefined'
+      ? <button {...fileButton()}>파일 선택</button>
+      : <input {...fileInput()} />}
+  </div>;
+}
+```
+
+- 웹의 fileInput()은 단일 파일 입력의 속성, change 처리기와 React 19의 ref 콜백을 반환한다. ref는 cancel을 직접 구독하고 해제한다. 파일을 읽기 전에 입력값을 비워 같은 항목을 다시 고를 수 있다. 웹의 파일 입력은 브라우저가 제공하므로 별도의 모바일 설정이 필요 없다.
+- 모바일 fileButton()은 예약 ID spinon-file-picker와 클릭 처리기를 반환한다. 설정을 켜고 실제 버튼 입력이 발생하면 Android는 ACTION_GET_CONTENT, iOS는 UIDocumentPickerViewController를 연다. 설정을 끈 버튼과 JS에서 클릭 처리기만 호출한 경우에는 unavailable을 보낸다. 파일 경로를 입력받는 함수는 없다. 진행 중인 모바일 중복 요청은 무시한다.
+- subscribePickedFile(run)은 결과가 도착한 시점에 등록된 모든 구독자에게 동결한 결과 객체를 전달한다. 앱 전체에서 공유하므로 파일이 필요한 화면에서 구독하고 해제한다. 반환 함수는 한 등록만 해제한다. 잘못된 콜백은 TypeError다. JS 호출자가 결과를 꾸밀 수 있으므로 사용자 인증 근거로 쓰지 않는다.
+- selected 결과의 file은 읽기 전용 바이트를 복사한 File이다. MIME은 application/octet-stream, lastModified는 0이다. 표시 이름이 비었거나 255 UTF-16 단위를 넘거나 경로 구분자, 제어 문자, 점 한 개 또는 두 개를 담은 경로 구성 요소이면 file.bin을 사용한다. 파일 이름과 확장자는 신뢰할 수 없는 입력이다.
+- 다른 결과의 file은 null이다. 사용자가 창을 닫으면 cancelled, 262,144바이트를 초과하면 too-large, 제공자가 형식을 지원하지 않거나 읽기가 실패하면 unavailable이다. 결과를 재전송하거나 자동으로 업로드하지 않는다. 앱이 [폼과 요청](js-session.md#바이너리와-읽기-스트림)을 별도로 만들 수 있다.
+- Android는 단일 content URI를 읽고 iOS는 선택한 일반 파일을 읽는 동안만 접근 범위를 연다. 모바일은 백그라운드에서 한도보다 한 바이트 더 읽어 검사하고 파일을 닫는다. 경로·핸들·지속 권한을 JS에 주지 않는다. OS나 제공자의 임시 저장 용량, 응답 시간과 세션 전체 메모리에는 이 상한이 적용되지 않는다. 제공자 응답이 멈추거나 화면 호스트가 사라지면 결과를 보장하지 않는다. 사전 빌드 미리보기와 OTA 미리보기에는 이 작업을 추가할 수 없다.

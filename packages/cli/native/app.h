@@ -244,12 +244,15 @@ struct AppHost {
   // OS에는 앱에서 받은 주소 대신 빌드 때 고정한 문자열만 전달한다.
   // nullptr는 기존 클릭 처리, 빈 문자열은 거절을 뜻한다.
   int actionAt(float x, float y) {
-#if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC)
+#if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC) || defined(SPINON_FILE_PICKER)
 #ifdef SPINON_CLI_PREVIEW
     if (kPick) return 0;
 #endif
     if (!mounted) return 0;
     int kind = spinon_runtime_gpu_host_platform_action_at(host, x, y);
+#ifdef SPINON_FILE_PICKER
+    if (kind == 3) return kind;
+#endif
 #ifdef SPINON_HAPTIC
     if (kind == 1) return kind;
 #endif
@@ -258,6 +261,17 @@ struct AppHost {
 #endif
 #endif
     return 0;
+  }
+
+  bool replyFile(int code, const std::string &name, const std::string &data) {
+    // OS에서 받은 이름은 JS 문자열에 직접 넣지 않는다. 두 값 모두 표준 Base64만 허용한다.
+    constexpr const char *alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";
+    if (!mounted || code < 1 || code > 4 || name.size() > 1368 || data.size() > 349528 ||
+        name.find_first_not_of(alphabet) != std::string::npos ||
+        data.find_first_not_of(alphabet) != std::string::npos) return false;
+    std::string script = "globalThis[Symbol.for('spinon.platform.file')]?.(" +
+        std::to_string(code) + ",'" + name + "','" + data + "')";
+    return !spinon_runtime_gpu_host_eval(host, script.c_str(), timeout, report, sizeof(report)) && draw();
   }
 
   bool replyAction(int kind, int status) {

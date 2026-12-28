@@ -44,9 +44,10 @@ if [[ -n "${SPINON_CLI_EXTENSION:-}" ]]; then
   common+=(-DSPINON_NATIVE_MODULE=1 -I"$root/packages/platform/include" "$out/scripts/extension.cpp")
 fi
 camera="${SPINON_CLI_CAMERA:-}"
-if [[ -n "$camera" || "${SPINON_CLI_HAPTIC:-0}" = 1 ]]; then
+if [[ "${SPINON_CLI_FILE:-0}" = 1 || -n "$camera" || "${SPINON_CLI_HAPTIC:-0}" = 1 ]]; then
   [[ "$mode" = document && "$platform" != both && "${SPINON_CLI_OTA:-0}" != 1 ]]
   if [[ "${SPINON_CLI_HAPTIC:-0}" = 1 ]]; then common+=(-DSPINON_HAPTIC=1); fi
+  if [[ "${SPINON_CLI_FILE:-0}" = 1 ]]; then common+=(-DSPINON_FILE_PICKER=1); fi
   if [[ -n "$camera" ]]; then common+=(-DSPINON_CAMERA=1); fi
 fi
 scheme="${SPINON_CLI_SCHEME:-}"
@@ -77,6 +78,7 @@ if [[ "${SPINON_CLI_PREVIEW:-0}" = 1 && "$platform" != both ]]; then
 fi
 if [[ "$platform" != android ]]; then
   cp Info.plist "$app"
+  if [[ "${SPINON_CLI_FILE:-0}" = 1 ]]; then common+=(-framework UniformTypeIdentifiers); fi
   if [[ -n "$camera" ]]; then
     plutil -insert NSCameraUsageDescription -string "$camera" "$app/Info.plist"
     common+=(-framework AVFoundation)

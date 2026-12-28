@@ -1,0 +1,45 @@
+{
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.pf7f2405267fd5533"
+  },
+  "bundler": "rspack",
+  "permissions": [],
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 466823,
+      "sha256": "718b5b8cceb0d63c0724ea0420ab69c692e7c53a5f6bb0ff13b8417deab46f28"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 558764,
+      "sha256": "c6c153cc90b1a244d0692d721741c0a8cee795155c234b9f36b862f15edb7e86"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 671,
+      "sha256": "913ec6a05579e59134f991a53c45091b64fa01041058dbc8064f9437e1d2f87a"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "spinon-big-c961c98661.txt",
+      "sha256": "c35991ad254f48ff8b02becb9f0cc56581e86a0b477b13e5ebb0030a3b91c848",
+      "size": 262145
+    },
+    {
+      "name": "spinon-sample-c961c98661.txt",
+      "sha256": "2312394bd99545d9de131c24efb781e765ac1aec243f2ed9347597a793a415e9",
+      "size": 262144
+    }
+  ]
+}

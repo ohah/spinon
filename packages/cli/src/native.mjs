@@ -24,6 +24,7 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
   if (storageId!==undefined) demand(document && validStorageId(storageId),'PROJECT','설정 저장소 ID를 확인하세요.');
   const env = {...process.env, SPINON_V8_DIR:v8, SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:document ? '0' : '1',
     SPINON_CLI_PREVIEW:dev ? '1' : '0', SPINON_CLI_PLATFORM:platform, SPINON_CLI_ID:id,
+    SPINON_CLI_FILE:platformActions?.file ? '1' : '0',
     SPINON_CLI_HAPTIC:platformActions?.selection ? '1' : '0',
     SPINON_CLI_CAMERA:platformActions?.cameraReason ?? '',
     SPINON_CLI_PLATFORM_EVENTS:platformEvents ? '1' : '0',

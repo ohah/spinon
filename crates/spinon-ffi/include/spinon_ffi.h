@@ -404,7 +404,7 @@ char *spinon_runtime_gpu_host_controls(SpinonRuntimeGpuHost *host);
    NULL이 아닌 반환값은 controls_free로 한 번 해제합니다. 허용 여부는 호스트가 판정합니다. */
 char *spinon_runtime_gpu_host_link_at(SpinonRuntimeGpuHost *host, float x_px, float y_px);
 /* 렌더 큐에서만 호출합니다. 직전 표시 화면에서 활성 버튼을 누른 경우 선택 촉각 1,
-   카메라 권한 2를 반환합니다. 나머지는 0이며 OS 실행 권한은 별도로 확인합니다. */
+   카메라 권한 2, 파일 선택 3을 반환합니다. 나머지는 0이며 OS 실행 권한은 별도로 확인합니다. */
 int32_t spinon_runtime_gpu_host_platform_action_at(SpinonRuntimeGpuHost *host, float x_px, float y_px);
 #if defined(SPINON_CLI_PREVIEW) && SPINON_CLI_PREVIEW
 /* cli-document-inspect 전용. 반납에는 아래의 controls_free를 한 번 사용합니다. */
