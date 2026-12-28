@@ -1,0 +1,86 @@
+{
+  "bundler": "rspack",
+  "platform": "ios",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon Delivery",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pa24473723b71a0bd"
+  },
+  "url": "https://registry.npmjs.org/react/19.2.8",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 456912,
+      "sha256": "2e41e7e91b7656e1549435dd3972c5547afdcde41c34785a41007b226d7921e2"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 543544,
+      "sha256": "41569a2c414eb2600063d60b58d39110bf9bcd7d4b24e0aa86f8dd50e5b177df"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 983,
+      "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+    }
+  ],
+  "integrity": "sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw==",
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "HTTPS 검사",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "대기",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 122,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "확인",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 154,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "350b882e7de7408bb12745a21c6deceb0b836676466d5680c1fc4e5e62094305"
+}

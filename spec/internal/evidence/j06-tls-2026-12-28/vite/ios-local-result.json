@@ -1,0 +1,93 @@
+{
+  "bundler": "vite",
+  "platform": "ios",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon Delivery",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pa8487ccba99e6e49"
+  },
+  "url": "https://127.0.0.1:49316/check",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 379405,
+      "sha256": "82f4ed724932a9bdfdcc060c7c8acd5e305fbccf556681ddfd3f0d414e3e03c8"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 648232,
+      "sha256": "a78ecb1fe665f4fa67380206f9095a049fbc75855437900e65d0e708964d7c7a"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 983,
+      "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+    }
+  ],
+  "events": {
+    "connections": 1,
+    "tlsErrors": [
+      "ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN"
+    ],
+    "authorizedSessions": 0,
+    "requests": 0
+  },
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "HTTPS 검사",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "TypeError",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 122,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "확인",
+      "value": null,
+      "enabled": false,
+      "role": "AXButton",
+      "frame": {
+        "y": 154,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "bc43fefabf032ce30ce57fa0b9d938ebef3ecd6d7b3025cedcd29b036ba0a9b7"
+}

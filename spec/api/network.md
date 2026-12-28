@@ -43,7 +43,7 @@ else setStatus(String(response.status))
 - 응답 헤더는 읽기 전용이며 Set-Cookie를 숨긴다. statusText에는 알려진 HTTP 상태의 표준 문구를 쓴다. 모바일에서 HEAD·204·205·304는 body가 null이다. Chrome 159에서 관찰한 HEAD와 204의 body는 ReadableStream이었다. 세 환경 모두 text() 결과는 빈 문자열이었다.
 - 비활성 상태에서도 전송이 끝날 수 있다. 아직 선택하지 않은 응답은 앱이 다시 활성화된 뒤 JS에 전달한다. 세션을 해제하면 대기 결과를 버리고 미완료 요청의 취소를 요청한다. 새 세션으로 이전하지 않는다.
 
-전용 로컬 서버와 Vue, Vite 및 Rspack 프로덕션 앱에서 비교했다. 운영 TLS 서버, 기기 인증서 정책, 실기기 절전과 전체 Fetch 적합성은 미검증이다.
+전용 로컬 서버와 Vue, Vite 및 Rspack 프로덕션 앱에서 비교했다. [HTTPS 검사](../internal/evidence/j06-tls-2026-12-28/README.md)는 React 문서 앱에서 공개 npm 레지스트리의 응답과 자체 서명 서버 거절을 대조했다. 개별 기기 인증서 정책, 실기기 절전과 전체 Fetch 적합성은 미검증이다.
 
 ## 응답을 나누어 읽기
 

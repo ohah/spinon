@@ -1,0 +1,90 @@
+{
+  "bundler": "rspack",
+  "platform": "web",
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "url": "https://127.0.0.1:49430/check",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 577217,
+      "sha256": "99a52ae231c465f752358e3a2a5b3e2c5c0429219002b6f4f81f297084c641bd"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 690658,
+      "sha256": "a6ec1ebef5c5d182ad103a762527350ecc9925fd409858f6075362fde26ae01d"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1015,
+      "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+    }
+  ],
+  "events": {
+    "connections": 0,
+    "tlsErrors": [],
+    "authorizedSessions": 0,
+    "requests": 0
+  },
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 184,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "HTTPS 검사대기확인",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "HTTPS 검사",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 60
+      },
+      "label": "대기",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 92
+      },
+      "label": "확인",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "png": "70f5c6cb71654df0af5a934784686001bf9e8eaa2b4b9e5c82307c9b4b2ea038"
+}

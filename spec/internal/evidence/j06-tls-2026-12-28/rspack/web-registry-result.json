@@ -1,0 +1,85 @@
+{
+  "bundler": "rspack",
+  "platform": "web",
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "url": "https://registry.npmjs.org/react/19.2.8",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 577358,
+      "sha256": "a45e8e8db14c92da416b81b53a9bbdf710684d111d014dda2fecffa06e0f9d98"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 690766,
+      "sha256": "638aa3ec6db7bbd17cdf12b73d1d0c4086930ca287a410017942612ceb94b00c"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1015,
+      "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+    }
+  ],
+  "integrity": "sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw==",
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 184,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "HTTPS 검사200 react 19.2.8 일치확인",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "HTTPS 검사",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 60
+      },
+      "label": "200 react 19.2.8 일치",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": false,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 92
+      },
+      "label": "확인",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "png": "a23733a868923346675b042bf4598bbf87daa553457cd9113e1fbf69120034fb"
+}

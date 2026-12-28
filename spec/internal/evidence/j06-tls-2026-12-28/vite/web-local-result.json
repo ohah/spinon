@@ -1,0 +1,92 @@
+{
+  "bundler": "vite",
+  "platform": "web",
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "url": "https://127.0.0.1:49232/check",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 497273,
+      "sha256": "58ff376811cc7e67d1fae48f1f94a4777a16d4f8a75d6c12dc4c072718e66acc"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 851393,
+      "sha256": "947c86b1b839dc4b99c04ac716dfe9fe3da595c07af8211386ec1f99c475816c"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1015,
+      "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+    }
+  ],
+  "events": {
+    "connections": 1,
+    "tlsErrors": [
+      "ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN"
+    ],
+    "authorizedSessions": 0,
+    "requests": 0
+  },
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 184,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "HTTPS 검사TypeError확인",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "HTTPS 검사",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 60
+      },
+      "label": "TypeError",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": false,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 92
+      },
+      "label": "확인",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "png": "d44ba770a49238010383daa63b8ff30c77b7422a8a65300935215a6451fee7e1"
+}
