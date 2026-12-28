@@ -230,3 +230,26 @@ test("단일 루트 문서의 삽입과 자기 교체, 빈 호출 처리 방식�
   f.document.replaceChildren();
   expect(f.batches).toEqual([[{ type: "remove", parent: 0, node: 1 }]]);
 });
+
+test("속성 이름 목록과 force의 생략, 기존 값 보존 및 실패 시 재조회", () => {
+  const absent = fixture([]);
+  const el = absent.root;
+  expect(el.hasAttributes()).toBe(false);
+  expect(el.getAttributeNames()).toEqual([]);
+  expect(el.toggleAttribute("TITLE", false)).toBe(false);
+  expect(absent.batches).toEqual([]);
+  expect(el.toggleAttribute("TITLE", undefined)).toBe(true);
+  expect(absent.batches).toEqual([[{type:"setAttribute",node:1,name:"title",value:""}]]);
+  const present = fixture([], 1, "보존");
+  const item = present.root;
+  expect(item.hasAttributes()).toBe(true);
+  item.getAttributeNames().pop();
+  expect(item.getAttributeNames()).toEqual(["title"]);
+  expect(item.toggleAttribute("title", true)).toBe(true);
+  expect(present.batches).toEqual([]);
+  present.reject();
+  expect(() => item.toggleAttribute("TITLE")).toThrow("묶음 거부");
+  expect(present.batches).toEqual([[{type:"removeAttribute",node:1,name:"title"}]]);
+  expect(item.getAttribute("title")).toBe("보존");
+  expect(item.getAttributeNames()).toEqual(["title"]);
+});

@@ -160,7 +160,7 @@ fn read_query(
             result.exists = 1;
         }
         QUERY_COPY_NAMES => {
-            output = structure::names(bridge, query.node_id)?;
+            output = structure::names(bridge, query.node_id, query.index)?;
             result.exists = 1;
         }
         QUERY_COPY_IDS => {

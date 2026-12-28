@@ -49,6 +49,7 @@ pub(super) fn apply_operation(
                         namespace: namespace.clone(),
                         local_name: local_name.clone(),
                         attributes: BTreeMap::new(),
+                        attribute_order: Vec::new(),
                         states: BTreeSet::new(),
                     }),
                 },
@@ -109,8 +110,16 @@ pub(super) fn apply_operation(
             check_owner(target, owner).map_err(at)?;
             match &mut target.kind {
                 HostNodeKind::Element(element) => {
-                    if element.attributes.get(name) != Some(value) {
-                        element.attributes.insert(name.clone(), value.clone());
+                    match element.attributes.get_mut(name) {
+                        Some(current) => {
+                            if current != value {
+                                current.clone_from(value);
+                            }
+                        }
+                        None => {
+                            element.attributes.insert(name.clone(), value.clone());
+                            element.attribute_order.push(name.clone());
+                        }
                     }
                     Ok(())
                 }
@@ -125,7 +134,9 @@ pub(super) fn apply_operation(
             check_owner(target, owner).map_err(at)?;
             match &mut target.kind {
                 HostNodeKind::Element(element) => {
-                    element.attributes.remove(name);
+                    if element.attributes.remove(name).is_some() {
+                        element.attribute_order.retain(|key| key != name);
+                    }
                     Ok(())
                 }
                 HostNodeKind::Text(_) => Err(at(DocumentErrorKind::WrongNodeKind(id))),

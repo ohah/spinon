@@ -201,6 +201,7 @@ pub struct HostElement {
     pub(super) namespace: String,
     pub(super) local_name: String,
     pub(super) attributes: BTreeMap<AttributeName, DomString>,
+    pub(super) attribute_order: Vec<AttributeName>,
     pub(super) states: BTreeSet<ElementState>,
 }
 
@@ -220,6 +221,11 @@ impl HostElement {
 
     pub fn attributes(&self) -> &BTreeMap<AttributeName, DomString> {
         &self.attributes
+    }
+
+    /// DOM의 이름 조회와 복제는 등록 순서를 따른다. 스타일 조회용 맵은 키 순서를 유지한다.
+    pub fn attribute_names(&self) -> &[AttributeName] {
+        &self.attribute_order
     }
 
     pub fn attribute(&self, name: &AttributeName) -> Option<&DomString> {

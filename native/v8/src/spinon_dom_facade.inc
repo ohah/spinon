@@ -145,6 +145,11 @@ R"SPINONJS(
     return result.exists ? result.text : null;
   }
 
+  function attributeNames(node) {
+    requireNodeType(node, 1, "Element");
+    return JSON.parse(read(query.copyNames, nodeId(node), 1).text).slice(1);
+  }
+
   function setAttributeValue(node, name, value) {
     requireNodeType(node, 1, "Element");
     const key = attributeName(name);
@@ -470,6 +475,28 @@ R"SPINONJS(
     getAttribute(name) {
       requireArguments(arguments.length, 1, "getAttribute");
       return getAttributeValue(this, name);
+    }
+
+    getAttributeNames() {
+      return attributeNames(this);
+    }
+
+    hasAttributes() {
+      return attributeNames(this).length !== 0;
+    }
+
+    toggleAttribute(name, force = undefined) {
+      requireNodeType(this, 1, "Element");
+      requireArguments(arguments.length, 1, "toggleAttribute");
+      const key = attributeName(name);
+      // 이름 변환 중의 변경도 반영하고, 이미 원하는 상태면 기존 값을 보존한다.
+      const present = getAttributeValue(this, key) !== null;
+      const desired = force === undefined ? !present : !!force;
+      if (desired !== present) {
+        if (desired) setAttributeValue(this, key, "");
+        else removeAttributeValue(this, key);
+      }
+      return desired;
     }
 
     hasAttribute(name) {

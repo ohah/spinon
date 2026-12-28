@@ -48,7 +48,7 @@ fn structure_compares_code_units_and_reads_copy_names_without_publishing() {
     );
     assert_eq!(
         String::from_utf16(&names).unwrap(),
-        r#"["span","class","title"]"#
+        r#"["span","title","class"]"#
     );
     for (kind, id, index) in [
         (QUERY_COPY_NAMES, 2, 0),
@@ -136,4 +136,102 @@ fn copy_candidates_do_not_reserve_or_reuse_issued_ids() {
     assert_eq!(ids(&mut b, 1).1.value, i32::MAX);
     b.next_external_id = None;
     assert_eq!(ids(&mut b, 1).0, CALLBACK_REJECTED);
+}
+
+fn read_names(bridge: &mut HostDocumentBridge, id: i32) -> String {
+    let (status, size) = query(bridge, QUERY_COPY_NAMES, id, 1, &[], &mut []);
+    assert_eq!(status, CALLBACK_BUFFER_TOO_SMALL);
+    let mut names = vec![0; size.output_length];
+    assert_eq!(
+        query(bridge, QUERY_COPY_NAMES, id, 1, &[], &mut names).0,
+        CALLBACK_OK
+    );
+    String::from_utf16(&names).unwrap()
+}
+
+#[test]
+fn ordered_attributes_rollback_and_equality() {
+    use DocumentBatchOperation::{CreateElement, RemoveAttribute, SetAttribute};
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    let title = |node| SetAttribute {
+        node,
+        name: "title".into(),
+        value: vec![123],
+    };
+    let remove = RemoveAttribute {
+        node: 1,
+        name: "title".into(),
+    };
+    for id in [1, 2] {
+        bridge
+            .commit(&[
+                CreateElement {
+                    id,
+                    namespace: HTML_NAMESPACE.into(),
+                    name: "div".into(),
+                },
+                SetAttribute {
+                    node: id,
+                    name: "title".into(),
+                    value: vec![456],
+                },
+                SetAttribute {
+                    node: id,
+                    name: "class".into(),
+                    value: vec![],
+                },
+                title(id),
+            ])
+            .unwrap();
+    }
+    let revision = bridge.document_revision();
+    assert!(
+        bridge
+            .commit(&[remove.clone(), title(1), title(99)])
+            .is_err()
+    );
+    assert_eq!(bridge.document_revision(), revision);
+    assert_eq!(read_names(&mut bridge, 1), r#"["div","title","class"]"#);
+    bridge.commit(&[remove, title(1)]).unwrap();
+    assert_eq!(bridge.document_revision(), revision + 1);
+    assert_eq!(read_names(&mut bridge, 1), r#"["div","class","title"]"#);
+    assert_eq!(read_names(&mut bridge, 2), r#"["div","title","class"]"#);
+    assert_eq!(
+        query(&mut bridge, QUERY_EQUAL, 1, 2, &[], &mut []).1.value,
+        1
+    );
+    assert_eq!(
+        query(&mut bridge, QUERY_COPY_NAMES, 1, 2, &[], &mut []).0,
+        CALLBACK_REJECTED
+    );
+}
+
+#[test]
+fn ordered_attributes_read_beyond_copy_budget() {
+    use DocumentBatchOperation::{CreateElement, SetAttribute};
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    bridge
+        .commit(&[CreateElement {
+            id: 1,
+            namespace: HTML_NAMESPACE.into(),
+            name: "div".into(),
+        }])
+        .unwrap();
+    let ops = (0..256)
+        .map(|i| SetAttribute {
+            node: 1,
+            name: format!("a{i}"),
+            value: vec![],
+        })
+        .collect::<Vec<_>>();
+    bridge.commit(&ops).unwrap();
+    assert_eq!(
+        query(&mut bridge, QUERY_COPY_NAMES, 1, 0, &[], &mut []).0,
+        CALLBACK_REJECTED
+    );
+    let names: Vec<String> = serde_json::from_str(&read_names(&mut bridge, 1)).unwrap();
+    assert_eq!(names.len(), 257);
+    for (i, key) in names[1..].iter().enumerate() {
+        assert_eq!(key, &format!("a{i}"));
+    }
 }

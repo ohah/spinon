@@ -18,12 +18,31 @@ console.log(original.textContent, copy.isEqualNode(original)) // 서울역, fals
 
 - [cloneNode(deep)](../../native/v8/src/spinon_dom_clone.inc)는 같은 문서에 분리된 새 노드를 만든다. 생략하거나 거짓인 경우 요소는 이름과 속성만 복사한다. 참인 경우 자손과 형제 순서, 빈 텍스트도 보존한다. Text는 어느 쪽이든 UTF-16 코드 단위를 보존한다. addEventListener로 추가한 리스너와 JS에서 붙인 프로퍼티는 복사하지 않는다. id도 속성이므로 문서에 붙이기 전에 중복에 주의한다.
 - [isEqualNode(other)](../../native/v8/src/spinon_dom_facade.inc)는 부모와 객체가 달라도 종류, 요소 이름과 이름공간, 속성 집합, 자식 순서와 경계, 텍스트가 같으면 참이다. 리스너, 포커스와 속성 등록 순서는 비교에서 제외한다. null과 명시한 undefined는 거짓이다. 필수 인수를 생략하거나 노드 이외의 객체를 넣거나 수신자가 잘못되면 TypeError다. 현재 문서는 자신과만 같다.
-- 모바일 문서 자체를 복제하거나 HTML 이외의 이름공간, 이름공간이 있는 속성을 복사하려 하면 NotSupportedError다. 브라우저의 별도 Document, 특수한 폼 상태, 리소스 로딩 상태, 사용자 정의 요소, 템플릿, 섀도 트리와 속성 삽입 순서의 열거는 제공 범위 밖이다. 복제는 원본에 대한 쓰기 권한을 추가하지 않는다. 복제한 요소를 연결하는 시점에 기존 [변경 권한](0003-shared-host-contract.md)을 적용한다.
+- 모바일 문서 자체를 복제하거나 HTML 이외의 이름공간, 이름공간이 있는 속성을 복사하려 하면 NotSupportedError다. 브라우저의 별도 Document, 특수한 폼 상태, 리소스 로딩 상태, 사용자 정의 요소, 템플릿과 섀도 트리는 제공 범위 밖이다. 복제는 원본에 대한 쓰기 권한을 추가하지 않는다. 복제한 요소를 연결하는 시점에 기존 [변경 권한](0003-shared-host-contract.md)을 적용한다.
 
 ## 모바일 내부 조회와 변경
 
-[문서 조회](../../crates/spinon-runtime/src/host/document/query/structure.rs) 12번은 두 양의 외부 번호를 받아 트리를 반복 순회해 비교한다. 13번은 요소의 로컬 이름과 속성 이름을 JSON 배열로 읽는다. 내부 키 순서를 적용한다. 값은 기존 조회 7번으로 읽어 짝이 맞지 않는 UTF-16도 보존한다. 14번은 요청한 수만큼 연속 번호를 할당할 수 있는지 확인하고 첫 후보를 돌려준다. 세 조회는 번호나 문서를 바꾸지 않는다.
+[문서 조회](../../crates/spinon-runtime/src/host/document/query/structure.rs) 12번은 두 양의 외부 번호를 받아 트리를 반복 순회해 비교한다. 13번은 요소의 로컬 이름과 속성 이름을 JSON 배열로 읽는다. 속성의 등록 순서를 적용한다. index 0은 복제에 필요한 변경 묶음의 한도도 검사한다. index 1은 이름만 조회하므로 복제 한도를 적용하지 않는다. 이외의 번호는 거부한다. 값은 기존 조회 7번으로 읽어 짝이 맞지 않는 UTF-16도 보존한다. 14번은 요청한 수만큼 연속 번호를 할당할 수 있는지 확인하고 첫 후보를 돌려준다. 세 조회는 번호나 문서를 바꾸지 않는다.
 
 모바일은 [기존 묶음](../../crates/spinon-runtime/src/host/document/batch.rs) 한 번으로 생성과 연결을 요청한다. 노드 생성 한 건, 속성마다 한 건, 자손 연결마다 한 건이다. 최대 256건과 이름공간·이름·값 합계 1,048,576 UTF-16 단위, 대기 중인 번호를 포함한 할당 한도와 문서 한도를 적용한다. 초과 시 QuotaExceededError다. 속성이 없으면 자손을 포함해 최대 128노드가 한 번에 들어간다.
 
 루트 객체 등록이 충돌하거나 변경이 거부되면 InvalidStateError 등 기존 예외가 발생한다. 등록에 성공한 사본만 실패 시 해제한다. 거부된 묶음이 이미 소비한 번호는 다시 쓰지 않는다. 자손 객체는 처음 조회할 때 만들고 [기존 수명 규칙](0021-s03-dom-node-lifecycle.md)을 적용한다.
+
+## 속성 목록
+
+0.1.0-draft · J10, J11 · [구현 전 기준](../../plan/j10-attribute-order.md) · [실행 기록](evidence/j10-attribute-order-2026-12-29/README.md)
+
+```js
+const item = document.createElement('p')
+item.setAttribute('title', '제목')
+item.className = 'note'
+item.toggleAttribute('data-open', true)
+const names = item.getAttributeNames() // ['title', 'class', 'data-open']
+item.toggleAttribute('title') // false
+item.hasAttributes() // true
+```
+
+- getAttributeNames는 호출 시점의 속성 이름을 순서대로 담은 새 배열을 돌려준다. 배열을 바꿔도 요소는 그대로다. hasAttributes는 속성이 하나 이상인지 확인한다. 둘 다 모바일에서는 13번 조회의 이름 전체를 읽는다. 이름공간이 있는 속성과 HTML 밖의 요소는 NotSupportedError로 거부한다.
+- [코어의 요소](../../crates/spinon-core/src/document/types.rs)는 기존 키 순서의 맵과 별도로 등록한 이름 순서를 보관한다. 값만 바꾸면 자리가 유지되고 삭제한 이름을 다시 추가하면 끝으로 간다. 삭제 시 순서 목록을 한 번 훑는다. 실패한 묶음에서는 값과 순서가 모두 복구된다. 복제할 때 순서를 유지하며 동등성을 비교할 때는 속성의 순서를 무시한다.
+- toggleAttribute(name, force)는 실행 후 속성이 있는지를 반환한다. force를 생략하거나 undefined를 주면 반전한다. 그 외에는 불리언으로 변환한다. 새로 추가하면 빈 문자열을 넣고 이미 원하는 상태라면 기존 값을 유지하며 쓰기를 요청하지 않는다. 이름을 문자열로 바꾸는 동안 요소가 변경될 수 있어 변환 뒤의 상태를 읽는다.
+- [모바일의 기존 속성 범위](0020-s03-dom-facade.md)를 따른다. 이름은 영문자·콜론·밑줄로 시작하고 이후에는 숫자·점·하이픈도 허용한다. 영문 대문자는 소문자로 바꾼다. 웹에서 허용하는 일부 이름도 모바일에서는 InvalidCharacterError가 날 수 있다. 인수 생략이나 Symbol 이름, 잘못된 수신자는 TypeError다. 원래 작성자의 권한과 문서 한도는 유지한다.

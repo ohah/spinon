@@ -139,6 +139,7 @@ fn anonymous_element() -> HostElement {
         namespace: HTML_NAMESPACE.to_owned(),
         local_name: "span".to_owned(),
         attributes: BTreeMap::new(),
+        attribute_order: Vec::new(),
         states: BTreeSet::new(),
     }
 }

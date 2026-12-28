@@ -40,7 +40,7 @@ pub(super) fn equal(bridge: &HostDocumentBridge, left: i32, right: i32) -> Resul
 }
 
 // 값은 기존 속성 조회로 읽어 고립된 UTF-16 단위를 그대로 보존한다.
-pub(super) fn names(bridge: &HostDocumentBridge, id: i32) -> Result<Vec<u16>, String> {
+pub(super) fn names(bridge: &HostDocumentBridge, id: i32, mode: i32) -> Result<Vec<u16>, String> {
     let node = bridge
         .document
         .node(lookup(bridge, id)?)
@@ -52,15 +52,20 @@ pub(super) fn names(bridge: &HostDocumentBridge, id: i32) -> Result<Vec<u16>, St
         || element.attributes().keys().any(|a| a.namespace().is_some())
     {
         return Err(
-            "NotSupportedError: HTML 요소와 이름공간 없는 속성만 복제할 수 있습니다".to_owned(),
+            "NotSupportedError: HTML 요소와 이름공간 없는 속성만 열거할 수 있습니다".to_owned(),
         );
     }
-    if element.attributes().len() >= MAX_BATCH_OPERATIONS {
+    // 복제에는 요소 생성 한 건이 더 필요하다. 이름 열거만 할 때는 묶음 한도가 없다.
+    if !matches!(mode, 0 | 1) {
+        return Err("속성 목록 조회 방식이 잘못되었습니다".to_owned());
+    }
+    if mode == 0 && element.attributes().len() >= MAX_BATCH_OPERATIONS {
         return Err("QuotaExceededError: 복사할 속성이 너무 많습니다".to_owned());
     }
     let mut names = vec![element.local_name()];
-    names.extend(element.attributes().keys().map(|a| a.local_name()));
-    let json = serde_json::to_string(&names).map_err(|_| "복제할 이름을 변환할 수 없습니다")?;
+    names.extend(element.attribute_names().iter().map(|a| a.local_name()));
+    let json =
+        serde_json::to_string(&names).map_err(|_| "요소와 속성 이름을 변환할 수 없습니다")?;
     Ok(json.encode_utf16().collect())
 }
 
