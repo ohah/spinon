@@ -1,0 +1,47 @@
+{
+  "input": {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 64
+    },
+    "label": "Code",
+    "parent": "div",
+    "tag": "input",
+    "value": "A73"
+  },
+  "next": {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 128
+    },
+    "label": "Next",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  },
+  "status": {
+    "enabled": true,
+    "frame": {
+      "height": 36,
+      "width": 1224,
+      "x": 28,
+      "y": 192
+    },
+    "label": "3 tel A73",
+    "parent": "div",
+    "tag": "p"
+  },
+  "dom": {
+    "attr": "tel",
+    "focused": true,
+    "mode": "tel",
+    "same": true
+  },
+  "png": "7d58cc50d0ee3c580d04641c33db9a1f9f84dbf13d474f7b71f81f21a640e393"
+}

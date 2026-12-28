@@ -1,0 +1,47 @@
+{
+  "input": {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 64
+    },
+    "label": "Code",
+    "parent": "div",
+    "tag": "input",
+    "value": "A73"
+  },
+  "next": {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 128
+    },
+    "label": "Next",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  },
+  "status": {
+    "enabled": true,
+    "frame": {
+      "height": 36,
+      "width": 1224,
+      "x": 28,
+      "y": 192
+    },
+    "label": "8 numeric A73",
+    "parent": "div",
+    "tag": "p"
+  },
+  "dom": {
+    "attr": "numeric",
+    "focused": true,
+    "mode": "numeric",
+    "same": true
+  },
+  "png": "8008540827dc6aca5e52251e64a1c5c922fb04356c44739507374542562cc0a2"
+}

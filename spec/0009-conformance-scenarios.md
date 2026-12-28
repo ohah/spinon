@@ -97,7 +97,7 @@ node --test tools/conformance/check.test.mjs
 - **입력:** 하나의 handler에서 시작 marker, 노드 text 변경 commit, 같은 handler의 즉시 조회, 종료 marker, `queueMicrotask` marker를 기록하고 frame marker를 별도 수집한다.
 - **기대:** 동기 commit/조회가 계약으로 채택될 경우 `handler-start → committed-value-read → handler-end → microtask`가 보존되고, GPU/frame 완료는 handler 완료를 동기 차단하지 않는다. 각 trace에는 document/style/environment/frame revision을 함께 저장한다.
 - **negative control:** stale snapshot, callback 취소, session close 후 callback, commit 실패는 이전 문서 상태를 보존하며 잘못된 완료·표시 marker를 만들지 않아야 한다.
-- **플랫폼 상태:** Chrome 159, Android 17 AVD와 iOS 26.2 Simulator의 [개발 앱 30단계와 별도 V8 검사](internal/evidence/s08-async-2026-12-28/README.md)에서 [제안 순서](../plan/s08-async.md)를 관찰했다. [사용자 데이터 속성 변경 뒤 30단계](internal/evidence/j11-data-async-2026-12-29/README.md)에서도 같은 순서를 확인했다. rAF와 모바일의 제출 보고를 구별한다. OS 표시 완료 시점과 공개 commit·microtask checkpoint·frame completion 지원 계약이 미정이므로 공식 판정은 차단이다.
+- **플랫폼 상태:** Chrome 159, Android 17 AVD와 iOS 26.2 Simulator의 [개발 앱 30단계와 별도 V8 검사](internal/evidence/s08-async-2026-12-28/README.md)에서 [제안 순서](../plan/s08-async.md)를 관찰했다. [사용자 데이터 속성 변경 뒤 30단계](internal/evidence/j11-data-async-2026-12-29/README.md)에서도 같은 순서를 확인했다. [키보드 힌트 변경 뒤 30단계](internal/evidence/u06-input-async-2026-12-29/README.md)도 확인했다. rAF와 모바일의 제출 보고를 구별한다. OS 표시 완료 시점과 공개 commit·microtask checkpoint·frame completion 지원 계약이 미정이므로 공식 판정은 차단이다.
 
 ### SC-DIAG-001 · 미지원 CSS의 위치와 이유
 

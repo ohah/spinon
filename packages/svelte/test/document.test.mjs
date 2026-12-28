@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'svelte/compiler';
 
 const variants = {
+  mode:'<script>let mode=$state("email");export function change(v){mode=v}</script><input value="A73" inputmode={mode}/>',
   data:'<script>let label=$state("처음");export function change(v){label=v}</script><p data-user-id={label}>자료</p>',
   reservedData:'<p data-spinon-source="42">자료</p>',
   dir:'<script>let dir=$state("RTL");export function change(v){dir=v}</script><p {dir}>글</p>',
@@ -209,4 +210,18 @@ test('컴파일한 사용자 데이터 속성을 수정하고 삭제하며 도�
   assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
   await root.unmount();
   assert.throws(()=>fixture().root.mount(examples.reservedData),TypeError);
+});
+
+test('한 줄 입력에서 키보드 힌트만 설정하고 변경·제거한다',async()=>{
+  const {root,batches}=fixture();
+  const view=root.mount(examples.mode);
+  const op=batches[0].find(v=>v.name==='inputmode');
+  assert.equal(op.value,'email');
+  view.change('numeric');
+  await root.flush();
+  assert.deepEqual(batches[1],[{...op,value:'numeric'}]);
+  view.change(null);
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
+  await root.unmount();
 });

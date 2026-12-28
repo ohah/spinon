@@ -181,3 +181,18 @@ test('사용자 데이터가 바뀌면 해당 속성만 반영하고 내부 예�
   root.unmount();
   assert.throws(()=>fixture().root.mount({render:()=>h('p',{'data-spinon-source':'42'})}),TypeError);
 });
+
+test('한 줄 입력에서 키보드 힌트만 설정하고 변경·제거한다',async()=>{
+  const {root,batches}=fixture();
+  const mode=ref('email');
+  root.mount({render:()=>h('input',{inputmode:mode.value,value:'A73'})});
+  const op=batches[0].find(v=>v.name==='inputmode');
+  assert.equal(op.value,'email');
+  mode.value='numeric';
+  await root.flush();
+  assert.deepEqual(batches[1],[{...op,value:'numeric'}]);
+  mode.value=null;
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
+  root.unmount();
+});

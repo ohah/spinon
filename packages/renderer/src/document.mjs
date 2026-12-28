@@ -88,6 +88,16 @@ export function attributes(type, props, sourceAttribute) {
       if (style) attrs.set(key, style);
       continue;
     }
+    if (type === 'input' && (key === 'inputMode' || key === 'inputmode')) {
+      if (value == null) continue;
+      if (attrs.has('inputmode') || typeof value !== 'string' ||
+          !/^(text|numeric|decimal|tel|email|url|search)$/i.test(value)) {
+        throw new TypeError('inputmode에는 지원하는 키보드 힌트 하나가 필요합니다');
+      }
+      // 속성 원문은 유지하고 OS 편집기로 전달할 때 소문자로 해석한다.
+      attrs.set('inputmode', value);
+      continue;
+    }
     if (key === 'onChange' && type === 'input') {
       if (value != null && typeof value !== 'function') throw new TypeError('onChange는 함수여야 합니다');
       change = value ?? null;

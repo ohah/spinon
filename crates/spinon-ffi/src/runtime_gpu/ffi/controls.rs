@@ -12,6 +12,15 @@ use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 use std::ptr;
 
+// 직접 설정한 DOM 속성도 확인한다. 알 수 없는 힌트는 기본 텍스트 키보드를 유지한다.
+fn input_mode(value: &str) -> Option<&'static str> {
+    [
+        "text", "numeric", "decimal", "tel", "email", "url", "search",
+    ]
+    .into_iter()
+    .find(|mode| value.eq_ignore_ascii_case(mode))
+}
+
 // 버튼의 빈 레이블은 본문으로 이름을 계산한다. 본문도 없을 때 버튼 역할은 남는다.
 fn button_name(label: Option<String>, text: impl FnOnce() -> Option<String>) -> String {
     label
@@ -163,9 +172,15 @@ pub(super) fn controls(
         if !visible {
             continue;
         }
-        out.push(json!({"id": node.get(), "kind":kind, "label":label, "disabled":attr("disabled").is_some(),
+        let mut control = json!({"id": node.get(), "kind":kind, "label":label, "disabled":attr("disabled").is_some(),
             "value":attr("value").unwrap_or_default(), "placeholder":attr("placeholder").unwrap_or_default(),
-            "x":x, "y":y, "width":w, "height":h}));
+            "x":x, "y":y, "width":w, "height":h});
+        if kind == "input"
+            && let Some(mode) = attr("inputmode").as_deref().and_then(input_mode)
+        {
+            control["inputMode"] = json!(mode);
+        }
+        out.push(control);
     }
     // 제목이 없거나 여럿이면 시스템에 잘못된 한 항목을 고르지 않는다.
     if let [Some(index)] = titles.as_slice() {
@@ -399,8 +414,20 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_edit_text(
 
 #[cfg(test)]
 mod tests {
-    use super::{CssClip, button_name, clipped_frame};
+    use super::{CssClip, button_name, clipped_frame, input_mode};
     use spinon_render::CssAxisClip;
+
+    #[test]
+    fn input_mode_is_an_ascii_keyboard_hint() {
+        for mode in [
+            "text", "numeric", "decimal", "tel", "email", "url", "search",
+        ] {
+            assert_eq!(input_mode(&mode.to_ascii_uppercase()), Some(mode));
+        }
+        for unsupported in ["", "none", "number", "tel ", "ſearch", "text\0"] {
+            assert_eq!(input_mode(unsupported), None);
+        }
+    }
 
     #[test]
     fn control_clips_follow_their_own_scroll_in_physical_pixels() {

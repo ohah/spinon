@@ -16,6 +16,24 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 - 같은 노드에는 같은 편집기를 유지한다. 연속 편집은 직렬 큐로 보내고 UI에는 최신 응답만 적용한다. 값이 같거나 조합 중이면 다시 쓰지 않는다. 입력을 그대로 반영하는 제어 컴포넌트에 한정한다. 조합 중 값 변환, 다중 행·암호, 중첩 클립·겹침·회전된 편집기, 키보드로 가려진 입력의 자동 스크롤은 보장하지 않는다.
 - [문서 어댑터](0102-react-document.md)는 버튼·링크의 인자 없는 호출과 UTF-16 전체 편집값 전달을 구분한다. input의 onChange에 제공하는 target과 currentTarget은 같은 value 객체다. 빈 문자열도 변경이다. 분리·비활성·교체된 대상은 처리하지 않는다. DOM 합성 이벤트, composition 이벤트, 키 단위 취소는 제공하지 않는다.
 
+## 키보드 힌트
+
+2026-12-29 추가 · [사용 예](../api/html-observations.md#키보드-선택) · [검증 기록](evidence/u06-keyboard-2026-12-29/README.md)
+
+- 모바일 문서의 input은 inputMode나 inputmode 중 하나에 문자열을 받는다. null과 undefined는 생략이다. 중복 값, 공백을 붙인 값, none 등 지원하지 않는 키워드, 다른 요소와 비문자열은 TypeError로 거부한다. 웹은 브라우저 규칙을 따른다.
+- [공통 렌더러](../../packages/renderer/src/document.mjs)는 원문을 보존한다. [플랫폼 전달부](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)가 ASCII 대소문자를 구분하지 않고 허용된 값만 입력란의 inputMode로 전달한다. 직접 설정한 미지원 DOM 값과 속성 제거는 기본 키보드를 요청한다. 같은 노드의 편집기를 재사용하고 값이나 선택을 힌트 때문에 초기화하지 않는다.
+- [Android](../../packages/cli/native/SpinonActivity.java)는 기존 문자열 입력 리스너를 유지하고 입력기 힌트를 바꾼다. [iOS](../../packages/cli/native/ios.mm)는 UITextField의 keyboardType을 바꾼다. 포커스가 있고 힌트가 바뀔 때만 입력기를 갱신한다. 조합 표시가 있으면 이후 조합 표시가 없는 컨트롤 갱신까지 미룬다. 편집이 끝났다는 앱 이벤트나 새로운 제출 동작을 추가하지 않는다.
+
+| 힌트 | Android 입력기 | iOS 키보드 |
+| --- | --- | --- |
+| text 또는 생략 | 일반 문자열 | Default |
+| numeric | 숫자 | NumberPad |
+| decimal | 소수점 있는 숫자 | DecimalPad |
+| tel | 전화 | PhonePad |
+| email | 이메일 주소 | EmailAddress |
+| url | URI | URL |
+| search | 일반 문자열과 검색 키 | WebSearch |
+
 ## 선택과 화면 이동
 
 [한 줄 입력 예제](../../packages/cli/examples/form/App.jsx)에서 7356을 쓰고 왼쪽으로 한 칸 옮겨 지우면 736이다. Shift와 왼쪽 키로 가운데 한 글자를 선택한 뒤 8을 입력하면 786이다. 선택만 바꿀 때 문서 값과 그 아래 GPU 출력은 유지된다. 선택 범위와 키보드 초점은 OS가 관리한다. 모바일 JS가 DOM의 selectionStart나 selectionEnd를 읽는 API는 제공하지 않는다.

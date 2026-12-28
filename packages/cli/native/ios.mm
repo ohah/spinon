@@ -31,6 +31,16 @@
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event { return nil; }
 @end
 
+static UIKeyboardType keyboardHint(NSString *mode) {
+  if ([mode isEqualToString:@"numeric"]) return UIKeyboardTypeNumberPad;
+  if ([mode isEqualToString:@"decimal"]) return UIKeyboardTypeDecimalPad;
+  if ([mode isEqualToString:@"tel"]) return UIKeyboardTypePhonePad;
+  if ([mode isEqualToString:@"email"]) return UIKeyboardTypeEmailAddress;
+  if ([mode isEqualToString:@"url"]) return UIKeyboardTypeURL;
+  if ([mode isEqualToString:@"search"]) return UIKeyboardTypeWebSearch;
+  return UIKeyboardTypeDefault;
+}
+
 @interface SpinonView : UIView <UIGestureRecognizerDelegate, UITextFieldDelegate>
 #ifdef SPINON_LINKS
 - (BOOL)receiveURL:(NSURL *)url launch:(BOOL)launch;
@@ -465,8 +475,13 @@
       field.enabled = enabled;
       field.placeholder = control[@"placeholder"];
       field.accessibilityLabel = control[@"label"];
-      if (!field.markedTextRange && ![field.text isEqualToString:control[@"value"]]) {
-        field.text = control[@"value"];
+      if (!field.markedTextRange) {
+        if (![field.text isEqualToString:control[@"value"]]) field.text = control[@"value"];
+        UIKeyboardType keyboard = keyboardHint(control[@"inputMode"]);
+        if (field.keyboardType != keyboard) {
+          field.keyboardType = keyboard;
+          if (field.isFirstResponder) [field reloadInputViews];
+        }
       }
       if (CGRectIntersectsRect(frame, self.bounds)) [items addObject:field];
     } else if ([kind isEqualToString:@"ul"] && CGRectIntersectsRect(frame, self.bounds)) {

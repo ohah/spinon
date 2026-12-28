@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {basename,dirname,join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {digest} from '../../src/graph-files.mjs';
 
 const [path,mode,base,chrome]=process.argv.slice(2);
@@ -30,6 +31,12 @@ if(burst||archive==='e07-touch-2026-12-29'){
   for(const name of ['../../native/SpinonLocalPage.java','../../native/local_page.h']){
     source[name]=digest(readFileSync(new URL(name,import.meta.url)));
   }
+}
+// 키보드 힌트를 넣기 전의 D01 기록에만 당시의 두 호스트 지문을 사용한다.
+const localPage=fileURLToPath(new URL('../../../../spec/internal/evidence/d01-local-page-2026-12-29/gesture',import.meta.url));
+if(mode==='--verify'&&dirname(dir)===localPage&&['vite','rspack'].includes(basename(dir))){
+  source['../../native/SpinonActivity.java']='f4fd8061ca6c2cef065a2dbddfecedbd4a6bd51a6d80a82ded374cd53a06f308';
+  source['../../native/ios.mm']='fb1d1bad3dfb7e9b38cad68687af7cc76d6c4e84b3269e3d8ddfb2f9779cb552';
 }
 const read=name=>readFileSync(join(dir,name));
 const json=name=>JSON.parse(read(name));

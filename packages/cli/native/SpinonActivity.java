@@ -12,6 +12,7 @@ import android.view.VelocityTracker;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -585,6 +586,25 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         });
     }
 
+    private void keyboardHint(EditText editor, String mode) {
+        if (BaseInputConnection.getComposingSpanStart(editor.getText()) >= 0) return;
+        int type = InputType.TYPE_CLASS_TEXT;
+        int action = EditorInfo.IME_ACTION_UNSPECIFIED;
+        switch (mode) {
+            case "numeric": type = InputType.TYPE_CLASS_NUMBER; break;
+            case "decimal": type = InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL; break;
+            case "tel": type = InputType.TYPE_CLASS_PHONE; break;
+            case "email": type |= InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS; break;
+            case "url": type |= InputType.TYPE_TEXT_VARIATION_URI; break;
+            case "search": action = EditorInfo.IME_ACTION_SEARCH; break;
+        }
+        if (editor.getInputType() == type && editor.getImeOptions() == action) return;
+        // 기존 문자열, 선택과 텍스트용 키 리스너를 유지한 채 IME에 힌트만 바꿔 보낸다.
+        editor.setRawInputType(type);
+        editor.setImeOptions(action);
+        if (editor.isFocused()) getSystemService(InputMethodManager.class).restartInput(editor);
+    }
+
     private EditText field(long node) {
         // 선택 중에도 값과 안내 문구를 그리되 터치는 아래 표면이 받는다.
         boolean pick = preview() && picking();
@@ -783,6 +803,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             if (view instanceof Rows list) list.update(c.getJSONArray("items"),left,top,right,bottom);
             if (view instanceof EditText editor) {
                 editor.setHint(c.getString("placeholder"));
+                keyboardHint(editor, c.optString("inputMode"));
                 String value = c.getString("value");
                 if (!TextUtils.equals(value,editor.getText()) &&
                         BaseInputConnection.getComposingSpanStart(editor.getText()) < 0) {

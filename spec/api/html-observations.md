@@ -12,12 +12,23 @@
 | 텍스트 | 상태 값이 입력 73에서 저장 1회로 바뀌며 버튼 이름과 참가자 이름이 표시된다. | 글꼴·문자 종류별 글리프와 줄바꿈 |
 | button | 저장 탭·비활성·중복 탭 차단과 OS 버튼 역할을 확인했다. [단일 버튼의 접근성 검사](../internal/evidence/s08-button-name-2026-12-28/README.md)에서 빈 aria-label이나 ASCII 공백뿐인 값은 본문을 사용한다. 본문도 없으면 이름 없이 역할을 유지한다. [뒤로 가기 지정](router.md#android-시스템-뒤로-가기)은 별도 입력이다. | 모바일 키보드 활성화, 포커스 순서와 Android 전환 직후의 일관성 |
 | span | 저장 버튼의 자식이며 모바일에서는 버튼의 이름에 포함된다. | 인라인 조각·스타일 상속과 줄바꿈 |
-| input | 한 줄 문자열 값과 onChange, 저장 후 빈 값 복원을 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 입력 종류, 조합 중 변환과 선택 영역 |
+| input | 한 줄 문자열 값과 onChange, 저장 후 빈 값 복원과 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 입력 종류, 조합 중 변환과 선택 영역 |
 | img | 로컬 PNG와 alt 이름을 확인했다. 웹의 naturalWidth는 192다. | 자원 실패·대체 표시와 내재 크기 일반화 |
 | p | 제목·상태·참가자 문단이 그려지고 상태에 따라 바뀐다. | 작성자 스타일을 제거한 기본 여백과 긴 문단 |
 | a | 다시 쓰기 동작을 웹 링크, iOS AXLink, [Android 텍스트 범위](../internal/evidence/u08-android-link-2026-12-28/README.md)로 확인했다. | 일반 href 처리, 외부 URL 정책과 기본 이동 |
 | ul | 웹 목록과 모바일의 [한 열 목록](../internal/0109-document-controls.md#단순-목록)을 확인했다. | 중첩 구조·들여쓰기와 화면 읽기 탐색 |
 | li | 웹 목록 표식, Android 행 정보, iOS의 그룹 안 좌표별 텍스트와 [두 행 재정렬](../internal/evidence/u08-lists-2026-12-28/README.md)을 확인했다. | 임의 표식·혼합 콘텐츠의 탐색과 발화 |
+
+## 키보드 선택
+
+2026-12-29 추가. 모바일 문서 앱의 한 줄 문자열 입력에서 키보드 종류를 요청할 수 있다. React는 inputMode, Vue와 Svelte는 inputmode를 사용한다. 지정할 수 있는 문자열은 text, numeric, decimal, tel, email, url, search다. 알 수 없는 값과 두 이름의 중복 지정은 모바일에서 TypeError다. 키보드 종류가 값의 형식이나 유효성을 제한하지 않는다.
+
+```jsx
+<input type="text" inputMode="numeric" value={code}
+  onChange={event => setCode(event.target.value)} />
+```
+
+[플랫폼별 비교](../internal/evidence/u06-keyboard-2026-12-29/README.md)에서 웹은 브라우저 속성, Android는 입력기 설정과 화면, iOS는 입력값과 별도 검증 앱의 키보드 설정을 확인했다. 키보드 표시는 기기와 언어 설정에 따라 달라진다.
 
 ## 속성과 이벤트
 

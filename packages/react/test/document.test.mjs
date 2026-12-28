@@ -462,3 +462,24 @@ test('사용자 데이터는 문자열만 전달하고 도구와 플랫폼의 �
     assert.throws(()=>fixture().root.render(h('li',{'data-note':value})),TypeError);
   }
 });
+
+test('입력 모드만 바꿔도 같은 한 줄 입력과 문자열 값을 유지한다',()=>{
+  const {root,batches}=fixture();
+  const show=attrs=>root.render(h('input',{type:'text',value:'A73',...attrs}));
+  show({inputMode:'NUMERIC'});
+  const op=batches[0].find(v=>v.name==='inputmode');
+  assert.equal(op.value,'NUMERIC');
+  for(const mode of ['decimal','tel','email','url','search','text']){
+    show({inputmode:mode});
+    assert.deepEqual(batches.at(-1),[{...op,value:mode}]);
+  }
+  show({inputMode:null});
+  assert.deepEqual(batches.at(-1),[{type:'removeAttribute',node:op.node,name:op.name}]);
+  root.unmount();
+  for(const [tag,props] of [['input',{inputmode:'text',inputMode:'text'}],['div',{inputmode:'text'}],
+    ...[false,123,{},'none','', ' email','ſearch','tel '].map(inputMode=>['input',{inputMode}])]){
+    const f=fixture();
+    assert.throws(()=>f.root.render(h(tag,props)),TypeError);
+    assert.deepEqual(f.batches,[]);
+  }
+});
