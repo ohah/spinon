@@ -220,6 +220,7 @@ struct AppHost {
   }
 
   bool layout(int width, int height, float scale, bool dark) {
+    gesture.stop();
     // 루트 HTML 경로가 기기 배율과 viewport 메타를 적용하므로 입력은 물리 픽셀이다.
     if (!host || spinon_runtime_gpu_host_set_environment(host, width, height,
                                                          scale, dark, timeout, report, sizeof(report))) return false;
@@ -338,14 +339,33 @@ struct AppHost {
   }
 
   SpinonScroll scroll{};
+  spinon_scroll::Gesture gesture;
   bool drag(float x, float y, int dx, int dy, bool start) {
     if (!mounted) return false;
-    if (start && spinon_runtime_gpu_host_scroll_target_at(host, x, y, dx, dy, &scroll)) return false;
-    return !spinon_runtime_gpu_host_scroll_by(host, scroll.target, dx, dy, &scroll) && draw(true);
+    using Step = spinon_scroll::Gesture::Step;
+    const auto action = gesture.advance(start, x, y, dx, dy);
+    if (action == Step::Ignore) return true;
+    if (action == Step::Pick &&
+        spinon_runtime_gpu_host_scroll_target_at(host, gesture.x(), gesture.y(), dx, dy, &scroll)) {
+      gesture.stop();
+      return false;
+    }
+    const auto target = scroll.target;
+    if (spinon_runtime_gpu_host_scroll_by(host, target, dx, dy, &scroll)) {
+      gesture.stop();
+      return false;
+    }
+    // 대상이 사라지면 FFI는 움직이지 않고 문서의 위치를 돌려준다.
+    // 번호 0은 문서 자체이므로 다음 이동이나 관성에서 새 대상으로 쓰면 안 된다.
+    if (scroll.target != target) gesture.stop();
+    const bool ok = draw(true);
+    if (!ok) gesture.stop();
+    return ok;
   }
 
   // 한 번에 한 프레임을 요청한다. -1은 실패, 0은 정지, 1은 다음 프레임이다.
   int coast(double velocity, double from, double to) {
+    if (!gesture.active()) return 0;
     const auto step = spinon_scroll::momentum(velocity, from, to);
     if (!step.dy) return step.more ? 1 : 0;
     const auto previous = scroll;

@@ -45,6 +45,7 @@ S05.1은 내부 입력 envelope와 callback owner 정책을 문서화했습니�
 - 기존 S04 fixture의 snapshot admission은 호출자가 함께 제공하는 현재 style revision·viewport와 계산 결과를 비교해 불일치 전체를 거부한다. 이를 제품 렌더 경로의 완료된 stale 폐기로 간주하지 않는다. 제품용 다중 소유자 현재 입력의 원자 snapshot, 계산 취소·재예약, GPU queue의 최종 재검증은 아직 구현되지 않았다. 자세한 소유권·갱신 규칙과 한계는 [레이아웃 엔진 계약](internal/0009-layout-engine.md), 고정 비교 기준은 [S02 revision gate 기준](internal/evidence/s02-layout-revision-precomparison-2026-10-04.md)을 따른다.
 - 플랫폼 입력은 최신 커밋 문서가 아니라 플랫폼 presentation 확인 신호로 입력 시점에 선택한 frame의 식별자와 표시 트리를 사용해야 한다. 이벤트와 frame이 연결되지 않거나 대상 노드가 그 뒤 분리됐다면 새 문서의 다른 노드로 대상을 바꾸지 않는다. 플랫폼별 입력 sampling·presentation 확인 연결은 S04.10·S05·S07 검증 전까지 미정이다.
 - 네이티브 프레임 구동기는 문서 commit 뒤 GPU 화면을 예약하는 내부 경로다. JavaScript `requestAnimationFrame()`·`cancelAnimationFrame()`의 노출과 시간 의미는 [J04](STATUS.md#javascript-api-구현-체크리스트)에서 별도로 결정한다. JavaScript 작업 우선순위 대기열도 GPU 프레임 대기열과 별개이며 [내부 스케줄러 계약](internal/0006-js-task-scheduler.md)의 소유다.
+- [중첩 스크롤](internal/0148-nested-drag.md)은 첫 이동 방향에서 한 번만 대상을 고르고 프레임 갱신 중 대상이 사라지면 나머지 이동을 중단한다. 접근성 동작 영역에 각 스크롤 창의 잘림을 반영한다.
 - 모바일 문서 앱은 [드래그 중의 프레임 예약](internal/0147-scroll-frames.md)에서 화면 범위를 동기화한 뒤 같은 표면에 같은 장면을 이미 제출했다면 직전 프레임을 유지한다. 명시적 그리기와 재연결 뒤 첫 제출은 유지 대상에서 제외한다.
 - GPU 제출 또는 `Queue::present()` 호출은 화면 표시 완료 증거가 아니다. 실제 표시 frame과 콜백의 연결 방법은 플랫폼 계약과 검증 근거가 준비될 때까지 완료로 주장하지 않는다.
 

@@ -6,7 +6,7 @@ use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_resul
 use crate::runtime_gpu::{ERR_STALE, RuntimeGpuHost, WaitAndPublishOptions, lock};
 use serde_json::json;
 use spinon_core::{HostDocumentSnapshot, HostNodeKind, NodeId};
-use spinon_render::RuntimeRenderSnapshot;
+use spinon_render::{CssClip, RuntimeRenderSnapshot};
 use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 use std::ptr;
@@ -17,6 +17,31 @@ fn button_name(label: Option<String>, text: impl FnOnce() -> Option<String>) -> 
         .filter(|value| !value.trim_ascii().is_empty())
         .or_else(text)
         .unwrap_or_default()
+}
+
+// 상자와 각 조상의 창을 따로 화면으로 옮긴다. 안쪽의 이동량은 바깥 창에 적용하지 않는다.
+fn clipped_frame(
+    [mut x, mut y, width, height]: [f32; 4],
+    scale: f32,
+    clips: impl Iterator<Item = (CssClip, [i32; 2])>,
+) -> [f32; 4] {
+    let (mut w, mut h) = (width, height);
+    for (clip, [dx, dy]) in clips {
+        if let Some(axis) = clip.x() {
+            let right = (x + w).min(axis.max() * scale - dx as f32);
+            x = x.max(axis.min() * scale - dx as f32);
+            w = right - x;
+        }
+        if let Some(axis) = clip.y() {
+            let bottom = (y + h).min(axis.max() * scale - dy as f32);
+            y = y.max(axis.min() * scale - dy as f32);
+            h = bottom - y;
+        }
+        if w <= 0. || h <= 0. {
+            return [0.; 4];
+        }
+    }
+    [x, y, w, h]
 }
 
 fn controls(
@@ -35,21 +60,31 @@ fn controls(
         .iter()
         .map(|b| (b.node_id(), b))
         .collect::<BTreeMap<_, _>>();
-    let frame = |node: NodeId| {
+    let frame = |node: NodeId, clip: bool| {
         let item = boxes.get(&node)?;
         let place = scene.box_place(node);
         // 회전된 상자는 축에 평행한 네이티브 편집기로 정확히 덮을 수 없다.
         if place.map().is_some() {
             return None;
         }
-        let frame = place.shown_box(item).frame_css_px();
+        let shown = place.shown_box(item);
+        let frame = shown.frame_css_px();
         let [dx, dy] = place.scroll_px();
         let (x, y) = (frame.x() * scale - dx as f32, frame.y() * scale - dy as f32);
         let (w, h) = (frame.width() * scale, frame.height() * scale);
         if w <= 0. || h <= 0. {
             return None;
         }
-        Some([x, y, w, h])
+        // 네이티브 편집기는 편집 중인 뷰의 원래 크기와 위치를 유지한다.
+        if !clip {
+            return Some([x, y, w, h]);
+        }
+        let own = (shown.hit_test_clip_css_px(), [dx, dy]);
+        Some(clipped_frame(
+            [x, y, w, h],
+            scale,
+            std::iter::once(own).chain(place.ports()),
+        ))
     };
     let mut pending: Vec<_> = doc.root_children().collect();
     pending.reverse();
@@ -59,7 +94,7 @@ fn controls(
         };
         let kind = element.local_name();
         if kind == "ul"
-            && let Some(list) = list::control(doc, handle, &frame)
+            && let Some(list) = list::control(doc, handle, &|node| frame(node, true))
         {
             out.push(list);
             continue;
@@ -80,9 +115,10 @@ fn controls(
             pending[start..].reverse();
         }
         let node = handle.id();
-        let Some([x, y, w, h]) = frame(node) else {
+        let Some([x, y, w, h]) = frame(node, kind != "input") else {
             continue;
         };
+        let visible = w > 0. && h > 0.;
         let attr = |key: &str| {
             element
                 .attributes()
@@ -101,7 +137,7 @@ fn controls(
                 .unwrap_or_default()
         };
         if kind == "p" && attr("id").as_deref() == Some("spinon-screen-title") {
-            titles.push((!label.trim().is_empty()).then_some(out.len()));
+            titles.push((visible && !label.trim().is_empty()).then_some(out.len()));
         }
         if label.is_empty() && !matches!(kind, "input" | "button") {
             continue;
@@ -110,7 +146,11 @@ fn controls(
             && attr("disabled").is_none()
             && attr("data-spinon-back").as_deref() == Some("true")
         {
-            targets.push(out.len());
+            targets.push(visible.then_some(out.len()));
+        }
+        // 잘린 버튼과 제목도 중복 지정 판정에는 남긴다.
+        if !visible {
+            continue;
         }
         out.push(json!({"id": node.get(), "kind":kind, "label":label, "disabled":attr("disabled").is_some(),
             "value":attr("value").unwrap_or_default(), "placeholder":attr("placeholder").unwrap_or_default(),
@@ -120,7 +160,7 @@ fn controls(
     if let [Some(index)] = titles.as_slice() {
         out[*index]["screenTitle"] = json!(true);
     }
-    if let [index] = targets.as_slice() {
+    if let [Some(index)] = targets.as_slice() {
         out[*index]["backSequence"] = json!(sequence);
     }
     out
@@ -302,7 +342,34 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_edit_text(
 
 #[cfg(test)]
 mod tests {
-    use super::button_name;
+    use super::{CssClip, button_name, clipped_frame};
+    use spinon_render::CssAxisClip;
+
+    #[test]
+    fn control_clips_follow_their_own_scroll_in_physical_pixels() {
+        let frame = [16., 20., 96., 48.];
+        let x = CssClip::unconstrained().with_x(CssAxisClip::new(16., 56.).unwrap());
+        let y = CssClip::unconstrained().with_y(CssAxisClip::new(24., 48.).unwrap());
+        let outer = CssClip::unconstrained().with_y(CssAxisClip::new(0., 32.).unwrap());
+        let clips = [(x, [3, 50]), (y, [20, 10]), (outer, [0, 5])];
+        assert_eq!(
+            clipped_frame(frame, 2., clips.into_iter()),
+            [29., 38., 80., 21.]
+        );
+        assert_eq!(
+            clipped_frame(frame, 2., [(x, [96, 0])].into_iter()),
+            [0.; 4]
+        );
+        assert_eq!(
+            clipped_frame(frame, 2., [(y, [0, 76])].into_iter()),
+            [0.; 4]
+        );
+        assert_eq!(
+            clipped_frame(frame, 2., [(CssClip::empty(), [0, 0])].into_iter()),
+            [0.; 4]
+        );
+        assert_eq!(clipped_frame(frame, 2., std::iter::empty()), frame);
+    }
 
     #[test]
     fn button_name_prefers_nonempty_label_and_preserves_unnamed_buttons() {

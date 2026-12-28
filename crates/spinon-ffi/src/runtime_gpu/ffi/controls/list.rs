@@ -18,7 +18,7 @@ fn row(
     doc: &HostDocumentSnapshot,
     item: HostNodeHandle,
     frame: &impl Fn(NodeId) -> Option<[f32; 4]>,
-) -> Option<Value> {
+) -> Option<(bool, Value)> {
     let HostNodeKind::Element(li) = doc.node(item)?.kind() else {
         return None;
     };
@@ -48,7 +48,10 @@ fn row(
         return None;
     }
     let [x, y, width, height] = frame(text.id())?;
-    Some(json!({"id":item.id().get(),"label":name,"x":x,"y":y,"width":width,"height":height}))
+    Some((
+        width > 0. && height > 0.,
+        json!({"id":item.id().get(),"label":name,"x":x,"y":y,"width":width,"height":height}),
+    ))
 }
 
 pub(super) fn control(
@@ -60,11 +63,15 @@ pub(super) fn control(
         return None;
     };
     let [x, y, width, height] = frame(list.id())?;
-    let rows: Vec<_> = doc
+    let candidates: Vec<_> = doc
         .children(list)?
         .map(|item| row(doc, item, frame))
         .collect::<Option<_>>()?;
-    if rows.is_empty() {
+    let rows: Vec<_> = candidates
+        .into_iter()
+        .filter_map(|(visible, row)| visible.then_some(row))
+        .collect();
+    if width <= 0. || height <= 0. || rows.is_empty() {
         return None;
     }
     Some(

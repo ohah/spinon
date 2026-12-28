@@ -72,6 +72,39 @@ fn two_items_follow_document_order_and_removal() {
 }
 
 #[test]
+fn clipped_rows_leave_visible_siblings_in_the_same_group() {
+    let mut doc = HostDocument::new().unwrap();
+    let ul = add(&mut doc, HostParent::Root, "ul");
+    let first = add(&mut doc, HostParent::Node(ul), "li");
+    add(&mut doc, HostParent::Node(first), "#가림");
+    let second = add(&mut doc, HostParent::Node(ul), "li");
+    add(&mut doc, HostParent::Node(second), "#보임");
+    let doc = doc.snapshot();
+    let group = control(&doc, ul, &|id| {
+        if id == first.id() {
+            Some([0.; 4])
+        } else {
+            bounds(id)
+        }
+    })
+    .unwrap();
+    assert_eq!(group["items"].as_array().unwrap().len(), 1);
+    assert_eq!(group["items"][0]["id"], second.id().get());
+    for hidden in [true, false] {
+        assert!(
+            control(&doc, ul, &|id| {
+                if (id == ul.id()) == hidden {
+                    Some([0.; 4])
+                } else {
+                    bounds(id)
+                }
+            })
+            .is_none()
+        );
+    }
+}
+
+#[test]
 fn mixed_controls_or_nested_content_use_the_existing_traversal() {
     for tag in ["button", "input", "a", "ul", "img"] {
         let mut doc = HostDocument::new().unwrap();

@@ -120,7 +120,7 @@ test('개발 스타일은 대상 프로세스와 교체 번호 및 문자열 경
   }
 });
 
-test('관성 이동은 프레임 빈도와 무관하고 장시간 정지나 잘못된 속도에서 멈춘다',t=>{
+test('첫 이동에서 스크롤 대상을 고르고 관성은 프레임 빈도와 무관하게 감쇠한다',t=>{
   const dir = mkdtempSync(join(tmpdir(),'spinon-momentum-'));
   t.after(()=>rmSync(dir,{force:true,recursive:true}));
   const bin = join(dir,'verify');

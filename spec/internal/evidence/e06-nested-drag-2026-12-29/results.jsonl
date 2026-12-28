@@ -1,0 +1,6 @@
+{"bundler":"vite","platform":"web","samples":5,"max":96,"partial":48,"limit":320,"edges":180,"maxError":0,"points":50}
+{"bundler":"vite","platform":"ios","samples":8,"max":96,"partial":38,"limit":546,"edges":116,"maxError":0,"points":51}
+{"bundler":"vite","platform":"android","samples":5,"max":96,"partial":48,"limit":311,"edges":116,"maxError":0.5,"points":52}
+{"bundler":"rspack","platform":"web","samples":5,"max":96,"partial":48,"limit":320,"edges":180,"maxError":0,"points":50}
+{"bundler":"rspack","platform":"ios","samples":8,"max":96,"partial":38,"limit":546,"edges":116,"maxError":0,"points":51}
+{"bundler":"rspack","platform":"android","samples":5,"max":96,"partial":48,"limit":311,"edges":116,"maxError":0.5,"points":52}

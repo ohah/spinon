@@ -1,0 +1,10 @@
+body { margin: 0; background: #ffffff; color: #172a48; }
+p { margin: 0; font-size: 16px; line-height: 40px; height: 40px; }
+button { display: block; width: 320px; height: 64px; padding: 0; margin: 0; border: 0;
+  color: #ffffff; background: #203e93; font-size: 18px; }
+.progress { width: var(--progress); height: 12px; background: #ef9826; }
+.list { width: 320px; height: 320px; overflow: auto; }
+.first { background: #087367; }
+.last { background: #9f367c; }
+.inside { height: 288px; background: #ecf2fa; }
+.outside { height: 484px; background: #f0faf1; }
