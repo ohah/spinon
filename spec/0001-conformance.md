@@ -28,6 +28,7 @@ React, Vue, Svelte는 서로 다른 작성 문법과 상태 관리 방식을 가
 ## 구현 전 비교 모델
 
 X16의 [프레임워크 출석 기록 비교](../plan/x16-frameworks.md)는 Vue와 Svelte로 같은 앱을 빌드해 기존 HTML 입력과 OS 관찰값을 대조한다.
+X07 [하위 컴포넌트 비교](../plan/x07-nested.md)는 실제 모듈의 오류 좌표와 화면 표시, 실패 전 입력과 복구 뒤 장면을 구분해 검증한다.
 X07은 [Vue·Svelte 개발 입력](../plan/x07-frameworks.md)으로 CSS 교체와 컴포넌트 전체 재시작, 컴파일 오류 복구를 비교한다.
 X03은 [Rspack용 프레임워크 비교](../plan/x03-frameworks.md)에서 같은 입력과 판정으로 Vite 결과를 대조한다.
 J18은 [세 프레임워크의 의존성 대조](../plan/j18-frameworks.md)로 SC-HTML-001의 여섯 환경씩 총 18개 비개발 빌드와 다섯 실행 단계를 확인한다.

@@ -10,9 +10,10 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { mobileInput } from './record-host.mjs';
 
-const [path,android,ios,socket,bundler='vite'] = process.argv.slice(2);
+const [path,android,ios,socket,bundler='vite',option] = process.argv.slice(2);
 assert.ok(['vite','rspack'].includes(bundler));
-assert.ok(path && socket);
+const nested=option==='--nested';
+assert.ok((nested || !option) && path && socket);
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
 const root = resolve(path);
@@ -27,9 +28,23 @@ async function check(framework,platform,id) {
   const project = join(root,name);
   const {entry} = run('create',project,'--framework',framework);
   const flags = ['--project',project,'--platform',platform,...(web ? [] : ['--device',id])];
-  const file = join(project,entry);
+  const source=nested ? 'card/Panel.'+framework : entry;
+  const file = join(project,source);
   const css = join(project,'App.css');
-  const original = read(file);
+  const module=nested ? 'card/label.js' : entry;
+  let original=read(join(project,entry));
+  const valid="// one\n// two\nexport const label = '출석 기록';";
+  if (nested) {
+    const component=path=>(framework==='vue'?'<script setup>':'<script>')+
+      '\nimport Panel from "'+path+'.'+framework+'"\n</script>\n'+
+      (framework==='vue'?'<template><Panel /></template>':'<Panel />');
+    for (const dir of ['card','other']) mkdirSync(join(project,dir));
+    writeFileSync(join(project,entry),component('./other/Panel'));
+    writeFileSync(join(project,'other/Panel.'+framework),component('../card/Panel'));
+    writeFileSync(join(project,module),valid);
+    original=original.replace('./icon.png','../icon.png').replace('\n',"\nimport './label.js';\n");
+    writeFileSync(file,original);
+  }
   const events = [];
   const child = spawn(process.execPath,[cli,'dev',...flags,'--bundler',bundler,'--json'],{stdio:['ignore','pipe','pipe']});
   const exit = once(child,'exit');
@@ -37,8 +52,8 @@ async function check(framework,platform,id) {
   createInterface({input:child.stdout}).on('line',line=>{
     const data=JSON.parse(line).data;
     if (!data) return;
-    const {type,generation,code,file,line:row,bundler:compiler} = data;
-    events.push({type,generation,code,file,row,compiler,...(type==='ready' && {app:data.app,url:data.url,session:data.session})});
+    const {type,generation,code,file,line:row,column,bundler:compiler} = data;
+    events.push({type,generation,code,file,row,column,compiler,...(type==='ready' && {app:data.app,url:data.url,session:data.session})});
   });
   async function until(label,fn,timeout=20000) {
     const end=Date.now()+timeout;
@@ -67,6 +82,23 @@ async function check(framework,platform,id) {
       opened=true;
       agent('open',url);
     } else await wait('submitted',1);
+    async function notice(stage,expected) {
+      const alert=await until(stage,()=>{
+        let text;
+        if (web) text=JSON.parse(agent('eval',"document.querySelector('[data-spinon-diagnostic]')?.textContent || ''"));
+        else if(platform==='android') text=host.observe().find(r=>r.label?.includes(expected))?.label;
+        else {
+          const rows=JSON.parse(execFileSync(process.env.IDB||'idb',['--companion',socket,'ui','describe-all'],
+            {env:{PATH,HOME,USER,TMPDIR},timeout:15000,encoding:'utf8',stdio:'pipe'}));
+          if (!rows.some(r=>r.role==='AXApplication' && r.AXLabel==='스피논')) return;
+          text=rows.find(r=>r.AXLabel?.includes(expected))?.AXLabel;
+        }
+        if (text?.includes(expected)) return text;
+      },35000);
+      assert.doesNotMatch(alert,/PRIVATE|card\/|other\//);
+      if (!web) host.capture(project+'-'+stage+'.png');
+      return alert;
+    }
     async function observe(stage,generation,title,typed) {
       await wait('document-frame',generation);
       const screen=await until(stage,()=>{
@@ -79,7 +111,7 @@ async function check(framework,platform,id) {
             page:performance.timeOrigin
           })`));
           if (data.title!==title || data.value!==(typed?'73':'') ||
-              (stage==='error' ? !data.alert?.includes(entry) : data.alert)) return;
+              (stage==='error' ? !data.alert?.includes(module.split('/').at(-1)) : data.alert)) return;
           return data;
         }
         const rows=host.observe(title);
@@ -119,11 +151,17 @@ async function check(framework,platform,id) {
     writeFileSync(css,read(css).replace('#244fca','#057a42'));
     await wait(web?'style-available':'style-update',2);
     await observe('style',2,oldTitle,true);
-    writeFileSync(file,original+'<div>');
+    if (nested) writeFileSync(join(project,module),"// one\n// two\nexport const label = ;");
+    else writeFileSync(file,original+'<div>');
     const fault=await wait('build-error',2);
-    assert.equal(fault.file,entry);
+    assert.equal(fault.file,module);
     assert.equal(fault.code,'BUILD');
-    await observe('error',2,oldTitle,true);
+    const screen=await observe('error',2,oldTitle,true);
+    if (nested) {
+      assert.deepEqual([fault.row,fault.column],[3,22]);
+      screen.alert=await notice('build','label.js:3:22');
+      writeFileSync(join(project,module),valid);
+    }
     writeFileSync(file,original.replace(oldTitle,newTitle));
     await wait('reloaded',3);
     if (!web) await wait('submitted',3);
@@ -133,10 +171,14 @@ async function check(framework,platform,id) {
       assert.equal(step.input,first.input);
     }
     assert.notEqual(fixed.instance,first.instance);
-    writeFileSync(file,original.replace('\n',"\nthrow new Error('test');\n"));
+    writeFileSync(file,original.replace('\n',"\nthrow new Error('PRIVATE');\n"));
     const runtime=await wait('runtime-error',4);
-    assert.equal(runtime.file,entry);
+    assert.equal(runtime.file,source);
     assert.equal(runtime.row,2);
+    if (nested) {
+      assert.ok(runtime.column>=1);
+      runtime.alert=await notice('runtime','Panel.'+framework+':2:'+runtime.column);
+    }
     writeFileSync(file,original);
     await wait('reloaded',5);
     if (!web) await wait('submitted',5);
@@ -150,7 +192,7 @@ async function check(framework,platform,id) {
   }
   const {sessions}=run('sessions','--project',project,'--platform',platform);
   assert.deepEqual(sessions,[]);
-  const summary=events.filter(e=>e.type!=='document-frame').map(({type,generation,code,file,row})=>({type,generation,code,file,row}));
+  const summary=events.filter(e=>e.type!=='document-frame').map(({type,generation,code,file,row,column,alert})=>({type,generation,code,file,row,column,alert}));
   writeFileSync(project+'.json',JSON.stringify({framework,platform,bundler,events:summary,steps},null,2)+'\n',{flag:'wx'});
   console.log(name,'7단계 확인');
 }

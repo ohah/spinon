@@ -76,14 +76,19 @@ function recordedInputs(framework,matrix,compiler) {
   const inputs = framework
     ? ['75f2ecbce8c0da9b0da92be1e05d235e7cfdaecec4054bb6e37e18bd280853a4','d72b0c664']
     : ['7c0dfaaf0c4eafe2a042bb4b4109d791c88cf22acc8d200f3573054645dc7b32','582c5a0ee'];
-  if (framework && compiler==='rspack' && digest(matrix)==='fd922f0ccd2dc31e5089f72116c25ef086634b4c126aecf3fd6815cb0ab9eea1') {
-    const file=new URL('../../../spec/internal/evidence/x16-tools-2026-12-28/55c212034-rspack.mjs.txt',import.meta.url);
-    hashes['../../src/rspack.mjs']=digest(readFileSync(file));
-    return hashes;
-  }
-  if (digest(matrix)!==inputs[0]) return hashes;
   const base = new URL('../../../spec/internal/evidence/x16-tools-2026-12-28/',import.meta.url);
   const archived = key=>digest(readFileSync(new URL(key+'.mjs.txt',base)));
+  const id=digest(matrix);
+  const rspack=compiler==='rspack' && [
+    'fd922f0ccd2dc31e5089f72116c25ef086634b4c126aecf3fd6815cb0ab9eea1',
+    '91382653c2f1d6a9b87624da9e9f0f31dd2674a55aa799f961631a4519fa3946',
+  ].includes(id);
+  if (framework && (rspack || (compiler==='vite' && id==='aba03f0946727ded6cf0f7e47765ab19f3735e1fe199acda09c86b8c48bb82fb'))) {
+    if (rspack) hashes['../../src/rspack.mjs']=archived('55c212034-rspack');
+    hashes['../../src/frameworks.mjs']=archived('b85e6c684-frameworks');
+    return hashes;
+  }
+  if (id!==inputs[0]) return hashes;
   hashes['../../scripts/check-record.mjs']=archived(inputs[1]+'-check-record');
   hashes['../../scripts/record-host.mjs']=archived('582c5a0ee-record-host');
   if (framework) hashes['../../src/frameworks.mjs']=archived('d72b0c664-frameworks');

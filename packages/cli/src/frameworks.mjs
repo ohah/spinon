@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { join, relative } from 'node:path';
+import { join, relative, isAbsolute } from 'node:path';
 import { build } from 'vite';
 import { appShell, nameFor } from './bundle.mjs';
 import { hostBoundary } from './boundary.mjs';
@@ -39,6 +39,11 @@ async function component(source,filename,framework,mobile,dev,boundary) {
   return {code:result.content,map:result.map};
 }
 
+function localName(name) {
+  return name && name.length<=240 && !/[\\:\p{C}]/u.test(name) &&
+    !name.split('/').some(p=>!p || p==='.' || p==='..') ? name : null;
+}
+
 // 생성한 진입점과 컴파일러가 참조하는 런타임은 CLI에서 고정한 한 인스턴스로 통일한다.
 export async function compileFramework(directory,platform,mode,framework,bundler='vite') {
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러를 확인하세요.');
@@ -66,11 +71,19 @@ export async function compileFramework(directory,platform,mode,framework,bundler
     load(id) { if (id==='\0spinon:entry.mjs') return js; },
     async transform(source,id) {
       if (!id.endsWith('.'+framework)) return;
+      const name=relative(directory,id);
       try {
-        return await component(source,relative(directory,id),framework,mobile,mode==='development',boundary);
+        const result=await component(source,name,framework,mobile,mode==='development',boundary);
+        // Svelte는 원본 맵에 파일명만 기록한다. Rspack은 프로젝트 기준 경로를 받는다.
+        if (bundler==='rspack' && framework==='svelte' && name.includes('/') && result.map?.sources?.length===1) {
+          result.map.sources[0]=name;
+        }
+        return result;
       } catch (error) {
-        problem = {file:relative(directory,id),line:error.start?.line ?? error.loc?.start?.line ?? null,
-          reason:String(error.message).split('\n')[0].slice(0,180)};
+        const location=boundary.syntax.get(name) ?? error.loc?.start ??
+          (error.start && {line:error.start.line,column:error.start.column+1});
+        problem = {file:localName(name),line:location?.line ?? null,column:location?.column ?? null,
+          reason:String(error.message).replaceAll(directory+'/','').split('\n')[0].slice(0,180)};
         throw error;
       }
     },
@@ -101,8 +114,19 @@ export async function compileFramework(directory,platform,mode,framework,bundler
   } catch (error) {
     if (boundary.failure) throw boundary.failure;
     if (!problem && error instanceof Diagnostic) throw error;
+    if (!problem) {
+      const info=error.errors?.[0] ?? error;
+      const path=info.loc?.file ?? info.id;
+      const name=typeof path==='string' && localName(isAbsolute(path) ? relative(directory,path) : path);
+      if (name) {
+        const loc=boundary.syntax.get(name) ?? (info.loc?.file===path ? {
+          line:info.loc.line,column:Number.isInteger(info.loc.column) ? info.loc.column+1 : null,
+        } : null);
+        problem={file:name,line:loc?.line ?? null,column:loc?.column ?? null};
+      }
+    }
     throw new Diagnostic('BUILD','컴포넌트와 import 경로를 확인하세요.',problem ??
-      {file,reason:String(error.message).replaceAll(directory+'/','').split('\n')[0].slice(0,180)});
+      {file:null,reason:String(error.message).replaceAll(directory+'/','').split('\n')[0].slice(0,180)});
   }
   const modules = chunk.moduleIds.map(id=>nameFor(id,directory));
   demand(modules.includes(file) && !modules.some(id=>id.includes('react-reconciler/')) &&

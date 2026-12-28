@@ -42,6 +42,7 @@ node packages/cli/src/main.mjs dev --project ./people --bundler rspack --platfor
 - [빌드 구현](../../packages/cli/src/frameworks.mjs)은 App.vue에서 기본 JavaScript script setup과 template을 함께 사용한다. App.svelte는 마크업과 스크립트를 클라이언트용으로 컴파일한다. 스타일은 두 경우 모두 별도 App.css를 사용한다. 웹은 각 프레임워크의 DOM 런타임, 모바일은 공통 문서 명령과 기존 비개발 GPU 앱을 사용한다. 앱 시작 시 빈 main#app에 한 번 마운트한다.
 - build는 production JS와 원본 소스맵 및 HTML을 기록한다. 모바일은 대상별 앱도 생성한다. analyze는 개발 번들과 CSS·PNG 집계를 만든다. 브라우저 전용 전역과 Node 내장 모듈의 진단 위치는 컴포넌트 스크립트의 원래 줄을 사용한다. 템플릿 내부 표현식 전체를 분석하지 않는다.
 - dev는 웹과 전용 Android AVD·iOS Simulator에서 실행한다. JS와 원본 맵이 같고 App.css만 바뀌면 [스타일 교체](../internal/0114-style-reload.md)를 시도한다. 컴포넌트의 코드 변경이나 교체 실패 시 앱을 다시 시작하므로 입력과 상태가 초기화된다. 구문 오류는 이전 빌드를 유지한다. 실행 오류는 세션 로그와 원본 맵으로 조사한다. [세 플랫폼에서 실행과 복구를 확인했다](../internal/evidence/x07-frameworks-2026-12-28/README.md).
+- [하위 모듈 오류](../internal/evidence/x07-nested-2026-12-28/README.md)의 CLI 이벤트는 프로젝트 기준 상대 경로와 1부터 센 행·열을 사용한다. 예제에서는 card/label.js와 card/Panel.vue 또는 card/Panel.svelte를 구분한다. 오류 화면은 검증한 마지막 파일명과 확인한 위치만 표시한다. Vue 템플릿의 구문 오류 위치는 컴파일러가 보고한 표현식 시작점일 수 있다. 생성된 템플릿 코드의 모든 실행 위치를 원본으로 되돌리지는 못한다.
 - 세 명령 모두 --bundler rspack으로 전환할 수 있다. [컴포넌트 로더](../../packages/cli/src/rspack-component.cjs)는 Rspack의 입력에 같은 컴파일러를 사용한다. 파일 변경은 Vite로 감지한다. [세 플랫폼의 개발·비개발 실행](../internal/evidence/x03-frameworks-2026-12-28/README.md)을 대조했다.
 - 잘못된 framework 인자나 번들러, dev --pick 또는 graph는 USAGE, 설정과 파일 불일치 및 기존 출력은 PROJECT, 잘못된 템플릿·내장 모듈·별도 스타일은 BUILD다. 기존 React 프로젝트는 설정 변경 없이 사용한다.
 

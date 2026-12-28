@@ -9,7 +9,7 @@ import { Diagnostic, demand } from './common.mjs';
 import { devCompiler } from './refresh.mjs';
 import { compileFramework } from './frameworks.mjs';
 import { compile } from './bundle.mjs';
-import { nativeBuild, preview } from './native.mjs';
+import { nativeBuild, preview, issueFile } from './native.mjs';
 import { observeBuild, observeRuntime, runtimeReporter } from './runtime.mjs';
 import { publish } from './session.mjs';
 import { treeReceiver, observeDocument, pickDocument } from './web-tree.mjs';
@@ -57,7 +57,9 @@ async function webPreview(session, bundle, port, reporter, pick) {
     }
     if (req.method !== 'GET') return send('',undefined,405);
     if (req.url === '/status/'+token) {
-      return send(JSON.stringify({generation:session.generation,error:fault ?? reporter().failure}),'application/json');
+      const issue=fault ?? reporter().failure;
+      const error=issue && {...issue,file:issueFile(issue.code,issue.file)};
+      return send(JSON.stringify({generation:session.generation,error}),'application/json');
     }
     if (req.url === '/style/'+token) {
       if (typeof current.css !== 'string') return send('',undefined,404);
@@ -149,8 +151,7 @@ async function webPreview(session, bundle, port, reporter, pick) {
     },
     diagnostic(error) {
       const {file,line,column} = error.details;
-      const safe = typeof file === 'string' && file.length <= 240 && !/[\\/:\p{Cc}]/u.test(file);
-      fault = {code:error.code,file:error.code === 'PROJECT' ? 'App.css' : safe ? file : null,line,column};
+      fault = {code:error.code,file,line,column};
     },
     stop() { server.close(); server.closeAllConnections(); },
   };

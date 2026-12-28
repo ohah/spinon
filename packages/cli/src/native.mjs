@@ -82,16 +82,20 @@ export function documentPreview(shell, code) {
 }
 
 // 원본 파일 이름과 확인된 위치만 보낸다. 예외 메시지와 절대 경로는 사용하지 않는다.
+export function issueFile(code,file) {
+  if (code==='PROJECT') return 'App.css';
+  if (typeof file!=='string' || file.length>240 || /[\\:\p{C}]/u.test(file) ||
+      file.split('/').some(part=>!part || part==='.' || part==='..')) return null;
+  const name=file.split('/').at(-1);
+  return /^[\p{L}\p{M}\p{N}._ -]{1,64}\.(?:[cm]?[jt]sx?|vue|svelte)$/u.test(name) ? name : null;
+}
+
 export function issueText(issue) {
   if (!issue) return '';
   const {code} = issue;
   const {file,line,column} = issue.details ?? issue;
   const title = code === 'PROJECT' ? '스타일 오류' : code === 'RUNTIME' ? '실행 오류' : '빌드 오류';
-  const valid = typeof file === 'string' && !file.startsWith('/') && !file.split('/').includes('..') &&
-    !/[\\:\p{C}]/u.test(file);
-  const source = code === 'PROJECT' ? 'App.css' : valid ? file.split('/').at(-1) : null;
-  const name = source && /^[\p{L}\p{M}\p{N}._ -]{1,64}\.(?:[cm]?[jt]sx?|vue|svelte)$/u.test(source) ? source :
-    code === 'PROJECT' ? 'App.css' : '';
+  const name=issueFile(code,file);
   const position = [line,column].every(n=>Number.isSafeInteger(n) && n>=1 && n<=99999999);
   const location = name && position ? name+':'+line+':'+column : name;
   return title+(location ? '  ·  '+location : '')+'\n수정한 파일을 저장하면 다시 시도합니다.';
