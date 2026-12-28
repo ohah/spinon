@@ -37,28 +37,41 @@ function consume(state) {
 function addBody(proto, check) {
   const methods = {
     get body() {return bodyStream(check(this));},
-    get bodyUsed() {return check(this).used;},
-    async text() {return new Decoder().decode(consume(check(this)));},
-    async json() {return parseJson(new Decoder().decode(consume(check(this))));},
-    async bytes() {return consume(check(this));},
+    get bodyUsed() {return bodyUsed(check(this));},
+    async text() {
+      const state = check(this);
+      return new Decoder().decode(state.producer ? await collectBody(state) : consume(state));
+    },
+    async json() {
+      const state = check(this);
+      return parseJson(new Decoder().decode(state.producer ? await collectBody(state) : consume(state)));
+    },
+    async bytes() {
+      const state = check(this);
+      return state.producer ? collectBody(state) : consume(state);
+    },
     async blob() {
       const state = check(this);
       const type = fields(state.headers).map.get('content-type')?.join(', ') ?? '';
-      return makeBlob(consume(state),mime(type));
+      return makeBlob(state.producer ? await collectBody(state) : consume(state),mime(type));
     },
     async formData() {
       const state = check(this);
       const type = fields(state.headers).map.get('content-type')?.[0] ?? '';
       const essence = type.split(';')[0].trim().toLowerCase();
-      if (essence === 'multipart/form-data') return readMultipart(state,type);
-      const bytes = consume(state);
+      const boundary = essence === 'multipart/form-data' ? multipartBoundary(type) : null;
+      const bytes = state.producer ? await collectBody(state) : consume(state);
+      if (boundary) return readMultipart(bytes,boundary);
       if (essence !== 'application/x-www-form-urlencoded') fail();
       const formData = new FormData();
       const query = new Query('?' + new Decoder('utf-8',{ignoreBOM:true}).decode(bytes));
       for (const [name,value] of query) formData.append(name,value);
       return formData;
     },
-    async arrayBuffer() {return consume(check(this)).buffer;}
+    async arrayBuffer() {
+      const state = check(this);
+      return (state.producer ? await collectBody(state) : consume(state)).buffer;
+    }
   };
   Object.defineProperties(proto,Object.getOwnPropertyDescriptors(methods));
 }
@@ -73,6 +86,11 @@ function copyHeaders(source) {
 function cloneState(state) {
   checkAvailable(state);
   const headers = copyHeaders(state.headers);
+  if (state.producer) {
+    const [left,right] = splitBody(state.stream);
+    state.stream = left;
+    return {...state,headers,stream:right};
+  }
   const bytes = state.bytes?.slice() ?? null;
   if (state.stream) {
     takeBody(state);
@@ -140,16 +158,21 @@ function immutable(type, status, location) {
 }
 class Response {
   constructor(body = null, init = undefined) {
-    const data = extract(body);
+    const producer = streams.has(body);
+    const data = producer ? {bytes:null,type:null} : extract(body);
     const opts = options(init);
     const code = opts.status, description = opts.statusText;
     const status = code === undefined ? 200 : unsignedShort(code);
     const statusText = description === undefined ? '' : byteString(description);
     if (status < 200 || status > 599) throw new RangeError('응답 상태 범위 초과');
     if (/[^\t\x20-\x7e\x80-\xff]/.test(statusText)) fail();
-    if (data.bytes !== null && [204,205,304].includes(status)) fail();
+    if ((producer || data.bytes !== null) && [204,205,304].includes(status)) fail();
     const headers = fill(new Headers(),opts.headers,'response');
-    const state = {type:'default',status,statusText,headers};
+    const state = {type:'default',status,statusText,headers,producer};
+    if (producer) {
+      state.stream = body;
+      checkAvailable(state);
+    }
     installBody(state,data);
     responses.set(this,state);
   }

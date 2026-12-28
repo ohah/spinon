@@ -1,10 +1,12 @@
 R"SPINONJS(
 // 바이너리 본문은 디코딩하지 않는다. CRLF와 경계 및 끝 표식까지 맞을 때만 분리한다.
-function readMultipart(state,contentType) {
+function multipartBoundary(contentType) {
   const param = /;\s*boundary\s*=\s*(?:"([^"]*)"|([^;\s]+))/i.exec(contentType);
   const boundary = param?.[1] ?? param?.[2];
   if (!boundary || boundary.length > 70 || /[^\x20-\x7e]/.test(boundary)) fail();
-  const bytes = consume(state);
+  return boundary;
+}
+function readMultipart(bytes,boundary) {
   const first = encode.encode('--'+boundary), delimiter = encode.encode('\r\n--'+boundary);
   const crlf = [13,10], last = [45,45], separator = [13,10,13,10];
   const decode = new Decoder('utf-8',{ignoreBOM:true});

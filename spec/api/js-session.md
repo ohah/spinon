@@ -88,6 +88,31 @@ requestAnimationFrame(first => {
 
 [HTTP 폼과 바이트 검사](../internal/evidence/j07-byob-2026-12-28/README.md)는 [전송을 켠 앱](network.md)의 1 MiB 이내 데이터를 사용했다. [앱 전환 검사](../internal/evidence/j07-streams-2026-12-27/README.md)에서 복귀 시 파일 바이트와 읽기 상태를 확인했다. 네트워크 스트리밍과 생산자 스트림을 요청 본문으로 전달하는 동작은 지원 범위 밖이다.
 
+## 응답에 스트림 전달
+
+**0.1.0-draft** · Vue 3.5.48 내부 문서 앱 · [세션의 한도와 수명](../internal/0128-response-stream.md) · [두 번들러와 세 환경](../internal/evidence/j07-response-2026-12-28/README.md)
+
+```js
+async function readMessage() {
+  const encoder = new TextEncoder()
+  const source = new ReadableStream({
+    start(c) {
+      c.enqueue(encoder.encode("안녕"))
+      queueMicrotask(() => {
+        c.enqueue(encoder.encode("하세요"))
+        c.close()
+      })
+    }
+  })
+  const reply = new Response(source)
+  const copy = reply.clone()
+  return await Promise.all([reply.text(), copy.text()])
+}
+// 두 결과 모두 안녕하세요
+```
+
+body.getReader()로 다음 조각을 기다리거나 text(), json(), bytes(), arrayBuffer(), blob(), formData()로 한 번에 읽는다. 일괄 읽기와 복제에는 고정 버퍼의 Uint8Array를 사용한다. 잠금 중이거나 이미 읽은 스트림은 TypeError다. 모바일 일괄 읽기와 복제 대기의 각 한도는 1 MiB와 4,096조각이다. 초과하면 RangeError다. 한쪽 복제본만 취소해도 나머지를 읽을 수 있다. 생산자의 실패를 모바일은 원본 사유로 전달한다. Chrome 159는 일괄 읽기 실패를 TypeError로 전달했다.
+
 ## 난수
 
 `crypto.getRandomValues(view)`는 정수형 뷰의 해당 범위에만 쓰고 같은 객체를 반환한다. 부동소수점 배열과 DataView는 TypeMismatchError, 65,536바이트 초과는 QuotaExceededError다. `crypto.randomUUID()`는 버전 4 UUID 문자열을 반환한다. 웹은 브라우저의 보안 컨텍스트 정책을 따른다.

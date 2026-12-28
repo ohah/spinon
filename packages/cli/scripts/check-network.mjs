@@ -23,7 +23,7 @@ const reverse=(...args)=>execFileSync(adb,['-s',android,'reverse',...args],{enco
 const save=(key,value)=>writeFileSync(join(root,key+'.json'),JSON.stringify(value,null,2)+'\n');
 run('create',app,'--framework','vue');
 const config=JSON.parse(readFileSync(join(app,'spinon.json')));
-const logic=['byob-input.js','network-input.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
+const logic=['byob-input.js','response-input.js','network-input.js'].map(file=>readFileSync(new URL(file,import.meta.url),'utf8')).join('\n');
 let requests=[], forbidden=0, aborted=0;
 const server=createServer(async(req,res)=>{
   const body=[];
@@ -91,7 +91,7 @@ ${logic}
     <p>{{ status }}</p>
     <p>{{ details }}</p>
     <button :disabled="status!=='대기 중'" @click="run">시작</button>
-    <button v-if="mobile" :disabled="status!=='완료 48'" @click="resume">보류</button>
+    <button v-if="mobile" :disabled="status!=='완료 76'" @click="resume">보류</button>
   </div>
 </template>`);
     run('build','--bundler',bundler,'--platform',platform,'--project',app,'--out',out);
@@ -126,7 +126,7 @@ ${logic}
       const {x,y,width,height}=initial.button.frame;
       host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
       const result=await snapshot('result');
-      assert.equal(result.status,web?'완료 41':'완료 48');
+      assert.equal(result.status,web?'완료 67':'완료 76');
       assert.equal(result.button.enabled,false);
       const expected=web?'HEAD ReadableStream 204 ReadableStream':'HEAD null 204 null';
       assert.ok(result.rows.some(row=>row.label===expected));

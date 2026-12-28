@@ -59,6 +59,7 @@ function pullIfNeeded(state) {
   }, error=>complete(state,true,error));
 }
 function disturb(state) {
+  state.disturbed = true;
   if (state.disturb) {
     state.disturb();
     state.disturb = null;
@@ -128,6 +129,7 @@ class ReadableStreamDefaultReader {
     const read = pendingRead();
     if (state.queue.length) {
       const value = state.queue.shift();
+      if (state.queuedBytes !== undefined) state.queuedBytes -= value.byteLength;
       if (state.closing && !state.queue.length) complete(state,false);
       read.resolve({value,done:false});
     } else state.pending.push(read);
@@ -239,8 +241,11 @@ function bodyStream(state) {
   if (!state.stream && state.bytes !== null) state.stream = bytesStream(state.bytes,state);
   return state.stream ?? null;
 }
+function bodyUsed(state) {
+  return state.used || !!(state.stream && streamState(state.stream).disturbed);
+}
 function checkAvailable(state) {
-  if (state.used || (state.stream && streamState(state.stream).reader)) fail();
+  if (bodyUsed(state) || (state.stream && streamState(state.stream).reader)) fail();
 }
 function takeBody(state) {
   const stream = bodyStream(state);

@@ -1,0 +1,8 @@
+- main
+  - paragraph
+    - StaticText "출석 기록"
+  - paragraph
+    - StaticText "대기 중"
+  - paragraph
+    - StaticText "검사 전"
+  - button "시작" [ref=e1]

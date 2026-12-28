@@ -1,0 +1,9 @@
+{
+  "arrayBuffer": "TypeError",
+  "blob": "TypeError",
+  "bytes": "TypeError",
+  "clone": 1,
+  "json": "TypeError",
+  "read": "same",
+  "text": "TypeError"
+}
