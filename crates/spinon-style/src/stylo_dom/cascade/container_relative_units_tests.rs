@@ -333,7 +333,7 @@ fn query_box_applies_limits_before_border_and_padding() {
 }
 
 #[test]
-fn query_box_auto_width_uses_only_the_direct_registered_parent() {
+fn query_box_auto_width_uses_only_the_immediate_containing_block() {
     use super::ComputedCssDimension::LengthPx;
     let (view, id) = nested();
     for (extra, expected) in [
@@ -350,8 +350,8 @@ fn query_box_auto_width_uses_only_the_direct_registered_parent() {
         assert_eq!(actual.width, LengthPx(expected), "{extra}");
     }
     for extra in [
-        "#outer{container-type:normal} #inner{width:50%}",
-        "#outer{container-type:inline-size} #inner{container-type:size;height:50%}",
+        "#outer{container-type:normal;width:auto} #inner{width:50%}",
+        "#outer{container-type:inline-size;height:auto} #inner{container-type:size;height:50%}",
         "#inner{position:absolute;width:auto}",
         "#inner{position:absolute;width:50%}",
         "#inner{position:fixed;max-width:50%}",
@@ -360,6 +360,66 @@ fn query_box_auto_width_uses_only_the_direct_registered_parent() {
     ] {
         assert!(
             layout(&view, id, &format!("{NESTED} {extra}")).is_err(),
+            "{extra}"
+        );
+    }
+}
+
+#[test]
+fn ordinary_blocks_provide_percentage_bases_without_becoming_query_containers() {
+    use super::ComputedCssDimension::LengthPx;
+    let (view, id) = nested();
+    for (gap, height, w, h) in [
+        (8, 160, 152., 80.),
+        (28, 128, 124., 60.),
+        (8, 160, 152., 80.),
+    ] {
+        let css = format!(
+            "div{{display:block;box-sizing:content-box}} #root{{width:272px}}
+            #outer{{width:auto; margin:0 {gap}px; padding:8px; height:{height}px}}
+            #inner{{container:tile / size; box-sizing:border-box; width:80%; height:75%; padding:5%; border:8px solid red}}
+            @container (width > 1px) {{#inner{{padding:0}}}}
+            #target{{width:100cqw;height:100cqh}}"
+        );
+        let d = layout(&view, id, &css).unwrap();
+        assert_eq!((d.width, d.height), (LengthPx(w), LengthPx(h)));
+    }
+    for (kind, expected) in [("normal", 640.), ("inline-size", 640.), ("size", 160.)] {
+        let css = format!(
+            "{NESTED} #outer{{container-type:{kind}}} #inner{{width:50%;height:50%}}
+             #target{{width:100cqw;height:100cqh}}"
+        );
+        let d = layout(&view, id, &css).unwrap();
+        assert_eq!((d.width, d.height), (LengthPx(120.), LengthPx(expected)));
+        let d = layout(&view, id, &format!("{css} #inner{{container-type:size}}")).unwrap();
+        assert_eq!(d.height, LengthPx(80.));
+    }
+}
+
+#[test]
+fn only_the_full_document_starts_with_the_viewport_as_its_containing_block() {
+    use super::ComputedCssDimension::LengthPx;
+    let (snapshot, root) = view(None);
+    let tree = StyloDocumentView::new_root_html_shared(snapshot.clone(), root).unwrap();
+    let fragment = StyloDocumentView::new_html_fragment_child_shared(snapshot, root).unwrap();
+    for width in ["auto", "50%"] {
+        let css = format!("div{{display:block;container-type:size;width:{width};height:25%}}");
+        layout(&tree, root.id(), &css).unwrap();
+        assert!(layout(&fragment, root.id(), &css).is_err());
+    }
+    let (view, id) = nested();
+    let css = format!(
+        "{NESTED} #root{{width:360px}} #outer{{container-type:normal}} #inner{{width:50%}} #target{{width:100cqw}}"
+    );
+    assert_eq!(layout(&view, id, &css).unwrap().width, LengthPx(120.));
+    for extra in [
+        "#outer{height:auto} #inner{container-type:size;height:50%}",
+        "#outer{display:flex}",
+        "#outer{display:grid}",
+        "#outer{position:absolute;width:50%}",
+    ] {
+        assert!(
+            layout(&view, id, &format!("{css} {extra}")).is_err(),
             "{extra}"
         );
     }

@@ -3,7 +3,6 @@
 use app_units::Au;
 use euclid::default::Size2D;
 use style::{
-    dom::TElement,
     properties::{ComputedValues, longhands::box_sizing::computed_value::T as BoxSizing},
     servo_arc::Arc,
     values::computed::{ContainerType, Display},
@@ -134,39 +133,48 @@ impl<'a> Containers<'a> {
         output: &ComputedElementStyle,
         style: &Arc<ComputedValues>,
         parent: Option<&ComputedValues>,
-    ) -> Result<(), CssCascadeError> {
+        containing_block: QuerySize,
+    ) -> Result<QuerySize, CssCascadeError> {
         let kind = style.clone_container_type();
-        if kind == ContainerType::NORMAL || style.clone_display().is_none() {
-            return Ok(());
-        }
         let invalid = || CssCascadeError::UnsupportedComputedProperty {
             node: output.node_id,
             property: "container-type",
             value: "기준 상자는 가로 쓰기의 일반 블록이며 조회 축의 내용 크기가 확정되어야 합니다"
                 .into(),
         };
-        if !(kind == ContainerType::SIZE || kind == ContainerType::INLINE_SIZE)
-            || style.writing_mode.is_vertical()
+        if style.writing_mode.is_vertical()
             || style.clone_display() != Display::Block
             || parent.is_some_and(|p| p.clone_display() != Display::Block)
             || element.is_html_image()
+            || style.get_box().clone_float().is_floating()
         {
-            return Err(invalid());
+            return if kind == ContainerType::NORMAL {
+                Ok(QuerySize::default())
+            } else {
+                Err(invalid())
+            };
         }
         // 절대·고정 위치의 포함 블록은 DOM 부모의 내용 영역과 다를 수 있다.
-        let parent_size = match output.layout_position {
+        let basis = match output.layout_position {
             ComputedCssPosition::Absolute | ComputedCssPosition::Fixed => QuerySize::default(),
-            _ => element
-                .traversal_parent()
-                .map(|p| p.data().query_size.get())
-                .unwrap_or_default(),
+            _ => containing_block,
         };
         let border_box = style.clone_box_sizing() == BoxSizing::BorderBox;
-        let width = content_size(output, parent_size, border_box, true).ok_or_else(invalid)?;
+        // 비율의 기준은 바로 위 블록이다. Stylo가 조회하는 조상과 구별한다.
+        let size = QuerySize::new(
+            content_size(output, basis, border_box, true),
+            content_size(output, basis, border_box, false),
+        );
+        if kind == ContainerType::NORMAL {
+            return Ok(size);
+        }
+        let width = size.width.ok_or_else(invalid)?;
         let height = if kind == ContainerType::SIZE {
-            Some(content_size(output, parent_size, border_box, false).ok_or_else(invalid)?)
-        } else {
+            Some(size.height.ok_or_else(invalid)?)
+        } else if kind == ContainerType::INLINE_SIZE {
             None
+        } else {
+            return Err(invalid());
         };
         let data = element.data();
         if data.data_present.get() {
@@ -176,7 +184,7 @@ impl<'a> Containers<'a> {
         data.style_data.borrow_mut().styles.primary = Some(style.clone());
         data.query_size.set(Size2D::new(Some(width), height));
         data.data_present.set(true);
-        Ok(())
+        Ok(size)
     }
 }
 

@@ -14,7 +14,7 @@ const [dir,android,ios,socket,bundler,kind]=process.argv.slice(2);
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','children','clone','inputs','inline','computed','containers','containerbox','margins'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','children','clone','inputs','inline','computed','containers','containerbox','containerflow','margins'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);

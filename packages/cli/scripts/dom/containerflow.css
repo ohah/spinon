@@ -1,0 +1,15 @@
+body { margin: 0; }
+.page { display: block; width: 272px; padding: 16px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: block; margin: 0 8px; width: auto; height: 160px; padding: 8px; background-color: #eef2ff; }
+#box.next { margin: 0 28px; height: 128px; }
+#inner { display: block; container: tile / size; box-sizing: border-box; width: 80%; height: 75%;
+  margin: 0 5%; padding: 5%; border: 8px solid #22344a; background-color: #bbe6cc; }
+#one { display: block; width: 100cqw; height: 25cqh; background-color: #a15228; }
+#two { width: 50cqi; height: 25cqb; background-color: #d19a39; }
+#three { width: 16px; height: 8px; background-color: #226f46; }
+#four { width: 35px; height: 12px; background-color: #5167bf; }
+@container (width > 1px) { #inner { padding: 0; } }
+@container tile (min-width: 150px) { #four { width: 72px; } }
+@container (height: 80px) { #three { background-color: #762f6a; } }
