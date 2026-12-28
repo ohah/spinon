@@ -2,6 +2,8 @@
 
 **인터페이스 버전:** `0.1.0` · **상태:** 내부 시제품 구현 · **공개 API 안정성:** 보장 안 함 · **상태 대장:** S03.2, J10 일부
 
+이 문서는 S03.2 시점의 기록이다. 이후 [노드 수명](0021-s03-dom-node-lifecycle.md)과 [J11 자식 컬렉션·ID 검색](0137-dom-collections.md)에서 보존 방식과 노출 범위가 바뀌었다.
+
 ## 목적과 비교 기준
 
 S03.1의 `spinon.__internal.commitDocumentBatch`는 Rust `HostDocument` 변경 경계만 검증했다. 이 슬라이스는 V8 전역 `document`의 작은 DOM 유사 표면을 해당 문서에 연결한다. 공개 DOM 완성, 웹 API 전체 호환, CSS 표시, 프레임워크 renderer 완료를 뜻하지 않는다.

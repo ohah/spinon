@@ -202,6 +202,25 @@ R"SPINONJS(
       return parent !== null && nodeType(parent) === 1 ? parent : null;
     }
 
+    get childNodes() {
+      return collection(this, false);
+    }
+
+    get lastChild() {
+      return childAt(this, read(query.childCount, nodeId(this)).value - 1);
+    }
+
+    get previousSibling() {
+      return sibling(this, false, false);
+    }
+
+    get isConnected() {
+      for (let node = this; node !== null; node = readParent(node)) {
+        if (node === document) return true;
+      }
+      return false;
+    }
+
     get firstChild() {
       const child = read(query.childAt, nodeId(this), 0);
       return child.exists ? wrap(child.value) : null;
@@ -391,6 +410,12 @@ R"SPINONJS(
       super(key, 0);
     }
 
+    getElementById(name) {
+      if (this !== document) throw new TypeError("document 객체가 필요합니다");
+      requireArguments(arguments.length, 1, "getElementById");
+      return findId(toDOMString(name));
+    }
+
     get documentElement() {
       const candidate = this.firstChild;
       return candidate !== null && candidate.nodeType === 1
@@ -461,6 +486,9 @@ R"SPINONJS(
     }
   }
 
+)SPINONJS"
+#include "spinon_dom_collections.inc"
+R"SPINONJS(
   const document = new Document(constructionKey);
   Object.defineProperty(globalThis, "DOMException", {
     configurable: true,

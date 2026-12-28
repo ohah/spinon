@@ -2,11 +2,20 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
-test("예제 번들이 HostDocument 커밋·rollback·getter 재진입·이벤트를 확인한다", () => {
-  const source = readFileSync("app.js", "utf8");
-  const facadeSource = readFileSync("../../native/v8/src/spinon_dom_facade.inc", "utf8")
+// C++가 이어 붙인 것과 같은 순서로 내부 JS 조각을 읽는다.
+function readFacade() {
+  const source = (name: string) => readFileSync("../../native/v8/src/" + name, "utf8")
     .replace(/^R"SPINONJS\(/, "")
     .replace(/\)SPINONJS"\s*$/, "");
+  return source("spinon_dom_facade.inc").replace(
+    /\)SPINONJS"\n#include "(spinon_dom_[a-z_]+\.inc)"\nR"SPINONJS\(/g,
+    (_, file) => source(file),
+  );
+}
+
+test("예제 번들이 HostDocument 커밋·rollback·getter 재진입·이벤트를 확인한다", () => {
+  const source = readFileSync("app.js", "utf8");
+  const facadeSource = readFacade();
   const batches: Array<unknown[]> = [];
   const texts: string[] = [];
   const createdNodes: Array<[number, string]> = [];
@@ -368,9 +377,7 @@ test("예제 번들이 HostDocument 커밋·rollback·getter 재진입·이벤�
 });
 
 test("DOM façade가 노드 ID 한도 오류를 QuotaExceededError로 전달한다", () => {
-  const facadeSource = readFileSync("../../native/v8/src/spinon_dom_facade.inc", "utf8")
-    .replace(/^R"SPINONJS\(/, "")
-    .replace(/\)SPINONJS"\s*$/, "");
+  const facadeSource = readFacade();
   const host = {
     __internal: {
       getNodeWrapper() {
@@ -405,4 +412,47 @@ test("DOM façade가 노드 ID 한도 오류를 QuotaExceededError로 전달한�
 
   expect(caught).toBeInstanceOf(context.DOMException);
   expect((caught as Error & { name: string }).name).toBe("QuotaExceededError");
+});
+
+test("ID 검색은 반환할 요소만 등록하고 잘못된 인덱스는 호스트로 넘기지 않는다", () => {
+  const wrappers = new Map<number, object>();
+  const children: number[][] = [[1], [2, 4], [3], [], []];
+  const host = {
+    __internal: {
+      getNodeWrapper: (id: number) => wrappers.get(id),
+      registerNodeWrapper(id: number, node: object) {
+        wrappers.set(id, node);
+        return true;
+      },
+      unregisterNodeWrapper: (id: number) => wrappers.delete(id),
+      readDocument(kind: number, id: number, index: number, name: string) {
+        if (kind === 1) return { value: 1, text: "DIV" };
+        if (kind === 3) return { value: children[id].length };
+        if (kind === 4) {
+          if (index < 0 || index > 0x7fffffff) throw Error("범위 밖 조회");
+          const value = children[id][index];
+          return { exists: value !== undefined, value };
+        }
+        if (kind === 7 && name === "id") {
+          const exists = id === 3 || id === 4;
+          return { exists, text: exists ? "같음" : "" };
+        }
+        throw Error("예상하지 않은 호스트 호출");
+      },
+    },
+  };
+  const context = { spinon: host } as { spinon: typeof host; document: Document };
+  runInNewContext(readFacade(), context);
+  const doc = context.document;
+  expect(doc.getElementById("없음")).toBeNull();
+  expect(doc.childNodes.item(-1)).toBeNull();
+  expect(doc.childNodes[2147483648]).toBeUndefined();
+  expect(wrappers.size).toBe(0);
+  const found = doc.getElementById("같음");
+  expect([...wrappers.keys()]).toEqual([3]);
+  expect(found).toBe(wrappers.get(3));
+  expect(doc.getElementById("같음")).toBe(found);
+  children[1].reverse();
+  expect(doc.getElementById("같음")).toBe(wrappers.get(4));
+  expect([...wrappers.keys()]).toEqual([3, 4]);
 });

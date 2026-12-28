@@ -336,3 +336,5 @@ S10·U09 [안전 영역과 반응형 카운터](../plan/s11-document-rotation.md
 S11·U08 [이전 접근성 동작](../plan/s11-accessibility-lifetime.md)은 타이머로 교체한 노드의 이전·현재 iOS 접근성 객체를 각각 호출해 반환값과 새 버튼·링크의 JS 누계를 확인한다.
 
 S06·S10 [같은 카운터의 단일 번들과 CSS](../plan/s10-css-counter.md)는 실제 개발 세션에서 Chrome DOM의 계산값과 모바일 제출 장면, 제한된 동기 문서 조회와 비활성 입력을 대조한다.
+
+J11 [문서의 자식 컬렉션과 검색](../plan/j11-dom-collections.md)은 혼합 자식 순서와 목록의 실시간 변경·객체 정체성·검색·오류를 Chrome과 두 모바일 앱에서 비교한다.

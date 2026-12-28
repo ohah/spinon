@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {digest} from '../src/graph-files.mjs';
+
+const [dir,kind]=process.argv.slice(2);
+const counts={collections:28};
+assert.ok(dir&&Object.hasOwn(counts,kind));
+const fixture=file=>readFileSync(new URL('./dom/'+file,import.meta.url),'utf8');
+const source=fixture(kind+'.js');
+let baseline;
+for(const bundler of ['vite','rspack']){
+  const load=file=>readFileSync(join(dir,bundler,file));
+  const json=file=>JSON.parse(load(file+'.json'));
+  const reference=json('chrome');
+  assert.match(reference.browser,/HeadlessChrome\/159\./);
+  assert.equal(reference.checks.length,counts[kind]);
+  assert.equal(new Set(reference.checks.map(row=>row[0])).size,counts[kind]);
+  if(baseline) assert.deepEqual(reference,baseline);
+  baseline=reference;
+  const input=fixture('compare.jsx').replace('// CHECKS',()=>source)
+    .replace('/* ORACLE */[]',()=>JSON.stringify(reference.checks));
+  for(const platform of ['web','android','ios']){
+    const build=json(platform+'-build');
+    assert.equal(build.bundler,bundler);
+    assert.equal(build.source,digest(source));
+    assert.equal(build.input,digest(input));
+    assert.equal(build.device.version,{web:reference.browser,android:'17',ios:'iOS 26.2'}[platform]);
+    assert.deepEqual(build.files.map(f=>f.name).sort(),['app.js','app.js.map',platform==='web'?'index.html':'shell.html']);
+    for(const file of build.files){
+      assert.match(file.sha256,/^[a-f0-9]{64}$/);
+      assert.ok(Number.isSafeInteger(file.bytes)&&file.bytes>0);
+    }
+    for(const n of [0,1,2]){
+      const name=platform+'-'+(n?'run'+n:'initial');
+      const rows=json(name);
+      const message=n?'일치 '+counts[kind]+' · '+n+'회':'대기';
+      assert.equal(rows.filter(r=>r.label===message).length,1);
+      assert.ok(!rows.some(r=>r.label?.includes('실패')));
+      const buttons=rows.filter(r=>r.tag==='button'||r.role?.endsWith('Button'));
+      assert.equal(buttons.length,1);
+      assert.equal(buttons[0].label,'검사');
+      assert.ok(buttons[0].enabled&&buttons[0].frame.width>0&&buttons[0].frame.height>0);
+      assert.equal(load(name+'.png').subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+    }
+  }
+}
+console.log(kind,counts[kind],'항목, 앱 6개, 화면 18개');
