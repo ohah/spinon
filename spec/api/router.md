@@ -64,8 +64,30 @@ const router = createMemoryRouter({ routes, links: { notFound: "/missing" } })
 - 링크 시작은 첫 위치를 교체한다. 실행 중에는 현재 href와 같으면 키를 유지하고 다른 주소면 추가한다. 표면이 없을 때는 마지막 유효 입력 한 개를 다음 배치에서 전달한다. Android는 VIEW 인텐트, iOS는 시작 옵션과 앱 열기 콜백을 받는다. 시스템이 같은 주소를 거듭 전달해도 연속한 동일 주소가 쌓이지 않는다.
 - 사용자 정의 스킴의 발신자와 소유자는 검증하지 않는다. 앱은 들어온 경로에 인증·권한 검사를 따로 적용한다. 민감한 내용을 URL에 넣지 않는다. 이 계약은 React 19.2.8 문서 앱의 두 번들러로 검사했다. 공개 도메인 연결·타사 라우터와 기기 간 복원은 확인하지 않았다.
 
+## 화면 제목
+
+2026-12-28 · 0.1.0-draft · [화면 이동 예제](../../packages/cli/examples/history/App.jsx) · [상태별 동작 근거](../internal/evidence/u10-title-2026-12-28/README.md)
+
+모바일 문서 앱이 현재 화면의 제목 문단에 id로 spinon-screen-title을 지정한다. 웹은 같은 문구로 문서 제목을 설정하고 접근성 역할을 선언한다.
+
+```jsx
+const web = typeof window !== "undefined"
+useLayoutEffect(() => {
+  if (web) window.document.title = title
+}, [title, web])
+return <p id="spinon-screen-title" {...(web ? {role:"heading","aria-level":1} : {})}>{title}</p>
+```
+
+| 실행 환경 | 표면과 수명 |
+| --- | --- |
+| Chrome 159 | 예제 앱의 현재 위치를 구독해 document.title과 단계 1 제목을 갱신한다. |
+| Android 문서 앱 | [제목 요소와 화면 영역 이름](https://developer.android.com/reference/android/view/View)을 갱신한다. 이전 문단을 재사용해도 지정이 사라지면 역할을 제거한다. |
+| iOS 문서 앱 | 현재 제목에 [제목 특성](https://developer.apple.com/documentation/uikit/uiaccessibilitytraits/header)을 지정하고 뷰 컨트롤러 제목을 갱신한다. 활성 화면에서 제목이 바뀌고 해당 요소가 보이면 [화면 변경 알림](https://developer.apple.com/documentation/uikit/uiaccessibility/notification/screenchanged)을 요청한다. |
+
+모바일의 [화면 컨트롤](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)은 레이아웃 상자가 있는 문단 중 하나만 지정돼 있고 접근성 이름이 공백이 아니면 해당 항목에 screenTitle을 true로 보낸다. 이름은 aria-label 또는 문단 내용이다. 지정이 없거나 중복·공백이면 제목을 해제한다. 화면에서 벗어난 컨트롤은 OS 탐색에서 제외한다. [C 인터페이스](../../crates/spinon-ffi/include/spinon_ffi.h)의 반환 버퍼는 기존과 같이 렌더 큐에서 읽고 한 번 반납한다. 기존 앱에서 이 id를 다른 의미로 사용했다면 이름을 바꾼다. 앱의 소리 출력이나 포커스 위치를 보장하지 않는다.
+
 ## 복원과 제한
 
-방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·화면 제목과 접근성 포커스는 앱이 별도로 관리한다. 외부 앱 열기, 동적 경로 패턴과 타사 라우터 연동은 제공하지 않는다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.
+방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·접근성 포커스는 앱이 별도로 관리한다. 외부 앱 열기, 동적 경로 패턴과 타사 라우터 연동은 제공하지 않는다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.
 
 [세 플랫폼의 동작 근거](../internal/evidence/u10-location-history-2026-12-28/README.md) · 2026-12-28 첫 계약, 이전 절차 없음.

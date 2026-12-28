@@ -305,6 +305,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             if (!ready) {
                 for (View view : elements.values()) frame.removeView(view);
                 elements.clear();
+                frame.setAccessibilityPaneTitle(null);
                 backNode = 0;
                 updateBackCallback();
             }
@@ -441,11 +442,14 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         int width = holder.getSurfaceFrame().width();
         int height = holder.getSurfaceFrame().height();
         int previous = View.NO_ID;
+        String title = null;
         long target = 0, sequence = 0;
         for (int i=0; i<controls.length(); i++) {
             JSONObject c = controls.getJSONObject(i);
             long node = c.getLong("id");
             String kind = c.getString("kind");
+            boolean heading = c.optBoolean("screenTitle");
+            if (heading) title = c.getString("label");
             double x = c.getDouble("x"), y = c.getDouble("y");
             int left = (int)Math.round(x), top = (int)Math.round(y);
             int right = (int)Math.round(x + c.getDouble("width"));
@@ -471,6 +475,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 elements.put(node,view);
                 frame.addView(view);
             }
+            view.setAccessibilityHeading(heading);
             view.setAccessibilityTraversalAfter(previous);
             previous = view.getId();
             view.setEnabled(!c.getBoolean("disabled"));
@@ -497,6 +502,9 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             frame.removeView(entry.getValue());
             return true;
         });
+        if (!TextUtils.equals(title, frame.getAccessibilityPaneTitle())) {
+            frame.setAccessibilityPaneTitle(title);
+        }
         backNode = target;
         backSequence = sequence;
         updateBackCallback();

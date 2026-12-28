@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: observation=유효 heading=1 paneTitle=1 미지정 heading=0 paneTitle=0 중복 heading=0 paneTitle=0 공백 heading=0 paneTitle=0 복구 heading=1 paneTitle=1
+INSTRUMENTATION_CODE: 0

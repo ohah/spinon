@@ -1,0 +1,82 @@
+{
+  "bundler": "rspack",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 587471,
+      "sha256": "eba6f6c88757285a26815a92ccac04a3fcaa00f64ce4cfc543ffe8f6f3371fc5"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 706779,
+      "sha256": "4978138df5b2e06ddf0c39db5ed911101ba926908ffb0a30974c91095e0f716a"
+    },
+    {
+      "name": "index.html",
+      "bytes": 555,
+      "sha256": "05d47a5a434c71381fd325bf34d8f96ac798e5489fec2c5679a2328c84e9b5d7"
+    }
+  ],
+  "results": [
+    {
+      "name": "initial",
+      "heading": "처음 목록",
+      "path": "/feed?q=1&q=2#list",
+      "state": {
+        "__spinon_visit_v1": {
+          "depth": 0,
+          "href": "/feed?q=1&q=2#list",
+          "key": "my6t8oaj-3-cm4iq84hjte",
+          "owner": "my6t8oaj-2-l3o5vlh5m1r"
+        }
+      },
+      "title": "처음 목록",
+      "tree": "- main [ref=e1] clickable [onclick]\n  - heading \"처음 목록\" [level=1, ref=e2]\n  - button \"상세 열기\" [ref=e3]\n"
+    },
+    {
+      "name": "pushed",
+      "heading": "상세 42",
+      "path": "/feed/42?tab=comments",
+      "state": {
+        "__spinon_visit_v1": {
+          "depth": 1,
+          "href": "/feed/42?tab=comments",
+          "key": "my6t8olo-4-1zkgbs8meko",
+          "owner": "my6t8oaj-2-l3o5vlh5m1r"
+        }
+      },
+      "title": "상세 42",
+      "tree": "- main [ref=e1] clickable [onclick]\n  - heading \"상세 42\" [level=1, ref=e2]\n  - button \"상세 교체\" [ref=e3]\n  - button \"목록으로\" [ref=e4]\n"
+    },
+    {
+      "name": "replaced",
+      "heading": "상세 43",
+      "path": "/feed/43?tab=next",
+      "state": {
+        "__spinon_visit_v1": {
+          "depth": 1,
+          "href": "/feed/43?tab=next",
+          "key": "my6t8ou0-5-24utz9snsrd",
+          "owner": "my6t8oaj-2-l3o5vlh5m1r"
+        }
+      },
+      "title": "상세 43",
+      "tree": "- main [ref=e1] clickable [onclick]\n  - heading \"상세 43\" [level=1, ref=e2]\n  - button \"목록으로\" [ref=e3]\n"
+    },
+    {
+      "name": "returned",
+      "heading": "처음 목록",
+      "path": "/feed?q=1&q=2#list",
+      "state": {
+        "__spinon_visit_v1": {
+          "depth": 0,
+          "href": "/feed?q=1&q=2#list",
+          "key": "my6t8oaj-3-cm4iq84hjte",
+          "owner": "my6t8oaj-2-l3o5vlh5m1r"
+        }
+      },
+      "title": "처음 목록",
+      "tree": "- main [ref=e1] clickable [onclick]\n  - heading \"처음 목록\" [level=1, ref=e2]\n  - button \"상세 열기\" [ref=e3]\n"
+    }
+  ]
+}

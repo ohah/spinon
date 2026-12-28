@@ -385,7 +385,8 @@ int32_t spinon_runtime_gpu_host_refresh_document(SpinonRuntimeGpuHost *host,
 /* 문서 앱에서 draw 전에 뷰포트를 동기화한다. 갱신된 장면만 draw한다. */
 int32_t spinon_runtime_gpu_host_sync_viewport(SpinonRuntimeGpuHost *host,
     uint64_t timeout_ms, char *output, size_t output_capacity);
-/* 렌더 큐에서 직전 draw의 컨트롤 JSON을 읽습니다. 성공 시 반환한 문자열은
+/* 렌더 큐에서 직전 draw의 컨트롤 JSON을 읽습니다. 화면 제목 문단을 한 개만
+   지정하고 이름이 비지 않으면 screenTitle이 true입니다. 성공 시 반환한 문자열은
    spinon_runtime_gpu_controls_free에 한 번 넘깁니다. 오류 시 NULL입니다. */
 char *spinon_runtime_gpu_host_controls(SpinonRuntimeGpuHost *host);
 #if defined(SPINON_CLI_PREVIEW) && SPINON_CLI_PREVIEW

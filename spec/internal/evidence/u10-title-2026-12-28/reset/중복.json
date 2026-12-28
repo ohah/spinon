@@ -1,0 +1,57 @@
+[
+  {
+    "role": "AXApplication",
+    "label": "스피논",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    },
+    "enabled": true
+  },
+  {
+    "role": "AXStaticText",
+    "label": "중복",
+    "frame": {
+      "y": 90,
+      "x": 28,
+      "width": 346,
+      "height": 42
+    },
+    "enabled": true
+  },
+  {
+    "role": "AXStaticText",
+    "label": "화면 제목",
+    "frame": {
+      "y": 152,
+      "x": 28,
+      "width": 346,
+      "height": 42
+    },
+    "enabled": true
+  },
+  {
+    "role": "AXStaticText",
+    "label": "추가 제목",
+    "frame": {
+      "y": 214,
+      "x": 28,
+      "width": 346,
+      "height": 42
+    },
+    "enabled": true
+  },
+  {
+    "role": "AXButton",
+    "label": "다음",
+    "frame": {
+      "y": 276,
+      "x": 28,
+      "width": 264,
+      "height": 52
+    },
+    "enabled": true
+  }
+]

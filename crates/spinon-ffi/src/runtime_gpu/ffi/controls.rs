@@ -17,6 +17,7 @@ fn controls(
 ) -> Vec<serde_json::Value> {
     let mut out = Vec::new();
     let mut targets = Vec::new();
+    let mut titles = Vec::new();
     let scale = scene
         .page_scale_transform()
         .map_or(1., |m| m.physical_scale());
@@ -85,6 +86,9 @@ fn controls(
             .or_else(|| attr("placeholder"))
             .or_else(|| doc.text_content(handle).map(|t| t.to_string_lossy()))
             .unwrap_or_default();
+        if kind == "p" && attr("id").as_deref() == Some("spinon-screen-title") {
+            titles.push((!label.trim().is_empty()).then_some(out.len()));
+        }
         if label.is_empty() && kind != "input" {
             continue;
         }
@@ -97,6 +101,10 @@ fn controls(
         out.push(json!({"id": node.get(), "kind":kind, "label":label, "disabled":attr("disabled").is_some(),
             "value":attr("value").unwrap_or_default(), "placeholder":attr("placeholder").unwrap_or_default(),
             "x":x, "y":y, "width":w, "height":h}));
+    }
+    // 제목이 없거나 여럿이면 시스템에 잘못된 한 항목을 고르지 않는다.
+    if let [Some(index)] = titles.as_slice() {
+        out[*index]["screenTitle"] = json!(true);
     }
     if let [index] = targets.as_slice() {
         out[*index]["backSequence"] = json!(sequence);

@@ -10,13 +10,15 @@ import android.view.accessibility.AccessibilityNodeInfo;
 // 검사 패키지와 출석 기록 앱은 프로세스를 공유하지 않는다.
 public final class Inspector extends Instrumentation {
     private String target;
-    private boolean lists;
+    private boolean lists, titles, resetTitles;
     private final StringBuilder trace = new StringBuilder();
 
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
         target = arguments.getString("target");
         lists = "true".equals(arguments.getString("lists"));
+        titles = "title".equals(arguments.getString("lists"));
+        resetTitles = "reset".equals(arguments.getString("lists"));
         start();
     }
 
@@ -78,8 +80,60 @@ public final class Inspector extends Instrumentation {
         trace.append("ListView[1×1] row=0 ");
     }
 
+    private int heads,panes;
+    private void titleTree(AccessibilityNodeInfo node, String label) {
+        if (node==null || !target.equals(node.getPackageName())) return;
+        if (node.isHeading()) {
+            require(label.contentEquals(node.getContentDescription()), "제목 갱신 누락");
+            heads++;
+        }
+        if (node.getPaneTitle()!=null) {
+            require(label.contentEquals(node.getPaneTitle()),"화면 이름 갱신 누락");
+            panes++;
+        }
+        for (int i=0;i<node.getChildCount();i++) titleTree(node.getChild(i),label);
+    }
+
+    private void title(String label,String button) {
+        title(label,label,button);
+    }
+
+    private void title(String stage,String label,String button) {
+        int expected = label==null ? 0 : 1;
+        for (int i=0;i<50;i++) {
+            AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+            if (find(root,stage)!=null) {
+                heads=panes=0;
+                titleTree(root,label==null ? "" : label);
+                if (heads==expected && panes==expected) {
+                    trace.append(stage).append(" heading=").append(heads).append(" paneTitle=").append(panes).append(" ");
+                    if (button!=null) {
+                        AccessibilityNodeInfo action=find(root,button);
+                        require(action!=null && action.performAction(AccessibilityNodeInfo.ACTION_CLICK),"제목 화면 이동");
+                    }
+                    return;
+                }
+            }
+            SystemClock.sleep(120);
+        }
+        throw new AssertionError(label+" heading="+heads+" paneTitle="+panes);
+    }
+
     private void check() {
         require(target.matches("dev\\.spinon\\.preview\\.p[0-9a-f]{16}"),"앱 식별자");
+        if (resetTitles) {
+            title("유효","화면 제목","다음");
+            for (String stage : new String[]{"미지정","중복","공백"}) title(stage,null,"다음");
+            title("복구","다음 제목",null);
+            return;
+        }
+        if (titles) {
+            title("처음 목록","상세 열기");
+            title("상세 42","상세 교체");
+            title("상세 43","목록으로");
+            title("처음 목록",null);
+            return;
+        }
         await("기록 없음");
         if (lists) checkList(false);
         Bundle text = new Bundle();

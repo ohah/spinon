@@ -14,7 +14,7 @@ const {platform,renderer,mode:build,bundler,files} = JSON.parse(load('report.jso
 assert.equal(platform,'ios');
 assert.equal(renderer,'document');
 assert.equal(build,'production');
-assert.ok(['history','before','unmarked','disabled','duplicate','scroll'].includes(mode));
+assert.ok(['history','before','unmarked','disabled','duplicate','scroll','titles'].includes(mode));
 const app = mobile(platform,dir,pkg,id,socket);
 const {PATH,HOME,USER,TMPDIR,IDB} = process.env;
 const ui = (...args)=>execFileSync(IDB||'idb',['--companion',socket,'ui',...args],
@@ -28,13 +28,14 @@ async function frame(stage,heading,action) {
   let nodes;
   for (let i=0;i<8;i++) {
     nodes=JSON.parse(ui('describe-all')).map(({role,AXLabel:label,frame,enabled})=>({role,label,frame,enabled}));
-    if (nodes.some(n=>n.role==='AXStaticText')) break;
+    if (nodes.some(n=>n.label===heading && ['AXStaticText','AXHeading'].includes(n.role))) break;
     await sleep(300);
   }
   assert.ok(nodes.some(n=>n.role==='AXApplication' && n.label==='스피논'));
   save(stage,nodes);
   app.capture(join(out,stage+'.png'));
-  assert.equal(nodes.filter(n=>n.label===heading && n.role==='AXStaticText').length,1,stage+' '+heading);
+  assert.equal(nodes.filter(n=>n.label===heading && ['AXStaticText','AXHeading'].includes(n.role)).length,1,stage+' '+heading);
+  if (mode==='titles') assert.deepEqual(nodes.filter(n=>n.role==='AXHeading').map(n=>n.label),[heading]);
   steps.push([stage,heading,action||null]);
   if (Array.isArray(action)) ui('swipe',...action.map(String),'--duration','0.34','--delta','12');
   else if (action) {
@@ -58,7 +59,7 @@ try {
     await frame('scrolled','상세 끝',[2,162,2,726]);
     await frame('top','상세 43',long);
   } else await frame('short','상세 43',long);
-  if (mode==='history' || mode==='scroll') {
+  if (mode==='history' || mode==='scroll' || mode==='titles') {
     await frame('returned','처음 목록','상세 열기');
     await frame('again','상세 42','목록으로');
     await frame('button','처음 목록');

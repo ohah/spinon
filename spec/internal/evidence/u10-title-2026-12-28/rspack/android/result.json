@@ -1,0 +1,62 @@
+{
+  "mode": "history",
+  "bundler": "rspack",
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.p16738a71f72e1abc"
+  },
+  "pid": "1582",
+  "steps": [
+    [
+      "initial",
+      "처음 목록"
+    ],
+    [
+      "pushed",
+      "상세 42"
+    ],
+    [
+      "replaced",
+      "상세 43"
+    ],
+    [
+      "returned",
+      "처음 목록"
+    ],
+    [
+      "again",
+      "상세 42"
+    ],
+    [
+      "button",
+      "처음 목록"
+    ]
+  ],
+  "foreground": false,
+  "native": "2b99bb2676bd0f806ddcf7fe1c343167d1855d9b75388fa6f1e018f0442306ad",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 467025,
+      "sha256": "5e0d7246b040cc5133ed04ee957ab0307df336de1c919a4d11d40ed44d0d91a4"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 559490,
+      "sha256": "dfce6fac649217b286e31a641bce51698aafdf196e3d4c527f7c6d10ec12995d"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 523,
+      "sha256": "6538deba5efde5a7b5fcd96a78cff74ca4f21c45ebcce166b92fcb0e62c1c2f5"
+    }
+  ]
+}

@@ -61,6 +61,7 @@
   NSTimer *_styleTimer;
   UILabel *_notice;
 #endif
+  NSString *_screenTitle;
   NSMutableDictionary<NSNumber *,UITextField *> *_fields;
 }
 
@@ -267,6 +268,8 @@
 }
 
 - (void)syncControls:(NSArray *)controls {
+  NSString *title = nil;
+  UIAccessibilityElement *heading = nil;
   NSMutableArray *items = [NSMutableArray array];
   for (id old in self.accessibilityElements) {
     if ([old isKindOfClass:SpinonList.class]) [old removeFromSuperview];
@@ -276,6 +279,8 @@
   for (NSDictionary *control in controls) {
     NSNumber *node = control[@"id"];
     NSString *kind = control[@"kind"];
+    BOOL isTitle = [control[@"screenTitle"] boolValue];
+    if (isTitle) title = control[@"label"];
     CGRect frame = CGRectMake([control[@"x"] doubleValue] / _scale, [control[@"y"] doubleValue] / _scale,
                               [control[@"width"] doubleValue] / _scale, [control[@"height"] doubleValue] / _scale);
     BOOL enabled = ![control[@"disabled"] boolValue];
@@ -339,6 +344,10 @@
       BOOL button = [kind isEqualToString:@"button"];
       item.accessibilityTraits = button ? UIAccessibilityTraitButton : link ? UIAccessibilityTraitLink :
           [kind isEqualToString:@"img"] ? UIAccessibilityTraitImage : UIAccessibilityTraitStaticText;
+      if (isTitle) {
+        item.accessibilityTraits |= UIAccessibilityTraitHeader;
+        heading = item;
+      }
       if (!enabled) item.accessibilityTraits |= UIAccessibilityTraitNotEnabled;
       if (enabled && button && control[@"backSequence"]) {
         _backNode = node.unsignedLongLongValue;
@@ -372,6 +381,13 @@
   }
 #endif
   self.accessibilityElements = items;
+  if (_screenTitle != title && ![_screenTitle isEqualToString:title]) {
+    _screenTitle = [title copy];
+    self.window.rootViewController.title = title;
+    if (heading && self.window && UIApplication.sharedApplication.applicationState == UIApplicationStateActive) {
+      UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, heading);
+    }
+  }
 }
 
 - (void)edited:(UITextField *)field {

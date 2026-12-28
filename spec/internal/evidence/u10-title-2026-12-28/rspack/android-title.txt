@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: observation=처음 목록 heading=1 paneTitle=1 상세 42 heading=1 paneTitle=1 상세 43 heading=1 paneTitle=1 처음 목록 heading=1 paneTitle=1
+INSTRUMENTATION_CODE: 0

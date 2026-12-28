@@ -4,7 +4,7 @@ set -eu
 serial=$1
 build=$2
 out=$3
-case ${4:-} in "") lists=false;; --lists) lists=true;; *) exit 2;; esac
+case ${4:-} in "") lists=false;; --lists) lists=true;; --titles) lists=title;; --title-reset) lists=reset;; *) exit 2;; esac
 case "$serial" in emulator-*) ;; *) exit 2;; esac
 sdk=${ANDROID_SDK_ROOT:-"$HOME/Library/Android/sdk"}
 bt="$sdk/build-tools/36.0.0"
