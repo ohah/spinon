@@ -48,8 +48,8 @@ R"SPINONJS(
         const data = state(this, true);
         const value = options?.box;
         const box = value === undefined ? "content-box" : toDOMString(value);
-        if (box === "device-pixel-content-box") fail("NotSupportedError", "기기 픽셀 크기는 지원하지 않습니다");
-        if (box !== "content-box" && box !== "border-box") throw new TypeError("알 수 없는 상자 종류입니다");
+        if (box !== "content-box" && box !== "border-box" && box !== "device-pixel-content-box")
+          throw new TypeError("알 수 없는 상자 종류입니다");
         watch(data, target, box);
       }
       unobserve(target) { remove(state(this, true), arguments); }
@@ -66,13 +66,19 @@ R"SPINONJS(
     function size(rect) {
       return Object.freeze([new ResizeObserverSize(constructionKey, rect.width, rect.height)]);
     }
+    // Chrome의 단일 상자는 테두리 시작점을 기준으로 내용 길이의 두 끝을 맞춘다.
+    function deviceSize(content, border, scale = 1) {
+      const pixels = (origin, length) => Math.round((origin + length) * scale) - Math.round(origin * scale);
+      return {width:pixels(border.x, content.width), height:pixels(border.y, content.height)};
+    }
     class ResizeObserverEntry {
-      constructor(key, target, content, border) {
+      constructor(key, target, content, border, device) {
         if (key !== constructionKey) throw new TypeError("직접 생성할 수 없습니다");
         this.target = target;
         this.contentRect = content;
         this.contentBoxSize = size(content);
         this.borderBoxSize = size(border);
+        this.devicePixelContentBoxSize = size(device);
         Object.freeze(this);
       }
     }
@@ -196,11 +202,13 @@ R"SPINONJS(
       if (data.resize) {
         if (!hidden && !value.content) return;
         const content = hidden ? new DOMRectReadOnly() : new DOMRectReadOnly(...value.content);
-        const box = record.box === "border-box" ? border : content;
+        const device = deviceSize(content, border, value.scale);
+        const box = record.box === "border-box" ? border :
+          record.box === "device-pixel-content-box" ? device : content;
         if (record.width === box.width && record.height === box.height) return;
         record.width = box.width;
         record.height = box.height;
-        return new ResizeObserverEntry(constructionKey, target, content, border);
+        return new ResizeObserverEntry(constructionKey, target, content, border, device);
       }
       if (value.clipped) return;
       const viewport = rootRect(data.margins, value.viewport, value.scale);

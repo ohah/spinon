@@ -29,9 +29,9 @@ function stop() {
 
 ## 값과 범위
 
-- 가로쓰기의 단일 블록에 대해 content-box가 기본이고 border-box도 선택할 수 있다. 선택한 크기가 바뀔 때 contentRect, contentBoxSize, borderBoxSize를 함께 제공한다. contentRect의 원점은 왼쪽·위 패딩이다. 테두리의 기기 픽셀 정렬과 내부 정밀도에 따라 브라우저와 소수부가 다를 수 있다.
+- 가로쓰기의 단일 블록에 대해 content-box가 기본이고 border-box와 device-pixel-content-box도 선택할 수 있다. 선택한 크기가 바뀔 때 contentRect, contentBoxSize, borderBoxSize, devicePixelContentBoxSize를 함께 제공한다. contentRect의 원점은 왼쪽·위 패딩이다. 테두리의 기기 픽셀 정렬과 내부 정밀도에 따라 브라우저와 소수부가 다를 수 있다.
 - 교차 영역은 여백을 적용한 뷰포트, 사각형 잘림 영역과 테두리 상자의 교집합이다. 임계값은 기본 0이고 오름차순으로 정렬한다. 최초, 임계 구간 변경, 교차 여부 변경 시 알린다. 경계만 맞닿으면 교차하되 양의 면적을 가진 상자의 교차 비율은 0이다. time은 해당 프레임 시각이다. 표시하지 않는 요소와 분리된 요소는 교차하지 않는다.
-- 잘못된 대상·콜백·상자 이름과 유한하지 않은 임계값은 TypeError, 0~1을 벗어난 값은 RangeError다. 장치 픽셀 크기, 지정 루트, 0 이외의 스크롤 여백·가시성 추적·지연은 NotSupportedError로 거부한다. 관찰자와 대상의 쌍 512개, 관찰자별 임계값 256개, 대기 교차 항목 1,024개를 넘기면 QuotaExceededError다. 작업 예약이 실패하면 해당 묶음의 마지막 전송값을 바꾸지 않는다.
+- 잘못된 대상·콜백·상자 이름과 유한하지 않은 임계값은 TypeError, 0~1을 벗어난 값은 RangeError다. 지정 루트, 0 이외의 스크롤 여백·가시성 추적·지연은 NotSupportedError로 거부한다. 관찰자와 대상의 쌍 512개, 관찰자별 임계값 256개, 대기 교차 항목 1,024개를 넘기면 QuotaExceededError다. 작업 예약이 실패하면 해당 묶음의 마지막 전송값을 바꾸지 않는다.
 - 변환·다단·여러 조각, 둥근 잘림, 세로쓰기와 가시 픽셀은 범위 밖이다. 지원하는 사각형이 없거나 둥근 잘림이 감지된 교차 대상에는 알림을 생략할 수 있다. 실기기와 장시간 작업량은 확인하지 않았다.
 
 ## 중첩 창의 교차
@@ -68,3 +68,19 @@ near.disconnect()
 - 부호와 지수가 있는 px 또는 %를 받는다. 단위 없는 0, 지원하지 않는 단위, 잘못된 개수와 계산식은 SyntaxError다. Symbol 변환은 TypeError다. 모바일은 수치의 절댓값이 1,000,000을 넘으면 NotSupportedError로 제한한다. CSS 이스케이프 단위, 아주 작거나 큰 수의 직렬화와 모든 반올림 경계는 미검증이다.
 - Chrome 159의 기본 루트에 맞춰 px는 아래쪽 정수로 내림한다. 백분율은 좌우에 너비, 상하에 높이를 쓰며 해당 축의 물리 픽셀 기준으로 계산한 뒤 소수부를 버리고 CSS px로 바꾼다. 매번 최신 제출 장면의 뷰포트와 배율을 사용한다. 음수로 영역을 줄이면 각 길이의 하한은 0이다.
 - rootBounds에 여백이 반영된다. 그 영역과 조상 창의 교집합으로 intersectionRect를 구한다. 여백을 늘려도 중첩 스크롤 창에서 가린 부분은 나오지 않는다. 같은 요소를 여러 관찰자가 서로 다른 여백으로 읽을 수 있다. 이 계산은 boundingClientRect와 크기 관찰자의 값에 영향을 주지 않는다.
+
+## 내용 영역의 기기 픽셀
+
+2026-12-29 · 0.1.0-draft · [계획](../../plan/j12-device-pixels.md) · [배율별 비교](evidence/j12-device-pixels-2026-12-29/README.md)
+
+```js
+const observer = new ResizeObserver(([entry]) => {
+  const size = entry.devicePixelContentBoxSize[0]
+  console.log(size.inlineSize, size.blockSize)
+})
+observer.observe(document.getElementById('sample'), {box: 'device-pixel-content-box'})
+```
+
+- 가로쓰기 단일 상자에서 inlineSize는 기기 픽셀 너비, blockSize는 기기 픽셀 높이다. devicePixelContentBoxSize는 변경할 수 없는 목록이며 한 항목을 담는다. contentRect와 contentBoxSize, borderBoxSize는 여전히 CSS px다.
+- Chrome 159에서 관찰한 규칙을 쓴다. 각 축에서 상자의 테두리 시작 좌표에 내용 길이를 더한 점과 시작 좌표를 각각 배율에 맞춰 가장 가까운 픽셀로 반올림하고 둘의 차이를 구한다. 같은 내용 길이여도 배율이나 상자의 위치가 달라지면 한 픽셀 차이가 날 수 있다. 변환을 적용한 여러 조각과 반올림 경계의 모든 브라우저 조합은 미검증이다.
+- 관찰자마다 대상에 지정한 상자의 크기를 기준으로 변경을 판단한다. 이미 보고한 값이 같으면 알림을 생략한다. 관찰 종류를 바꾸면 다음 장면에서 새 기준으로 알린다. 인식하지 못하는 이름은 TypeError로 거부하고 이미 등록한 관찰 종류는 유지한다.

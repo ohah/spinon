@@ -664,7 +664,7 @@ test("한 장면을 모두 읽을 때까지 대기하며 늦은 제출을 계속
   b.observe(first);
   b.observe(second);
   a.observe(first, {box:"border-box"});
-  expect(() => b.observe(first, {box:"device-pixel-content-box"})).toThrow();
+  expect(() => b.observe(first, {box:"pixel" as ResizeObserverBoxOptions})).toThrow();
   expect(() => b.observe({} as Element)).toThrow();
   signals.length = 0;
   values[1].stamp = "2";
@@ -860,4 +860,42 @@ test("계산 스타일의 번호와 순회는 현재 장면에서 사용할 수 
   expect(style.length).toBe(expected.length-4);
   expect(style.margin).toBe("");
   expect(style.item(2)).toBe("overflow-x");
+});
+
+test("내용 기기 픽셀 알림은 테두리 원점을 맞추고 선택한 크기가 바뀔 때만 보낸다", () => {
+  const {context, first, values, frame} = observerSession();
+  const css: number[] = [], physical: number[] = [], border: number[] = [];
+  const make = (out: number[]) => new context.ResizeObserver(([entry]) => {
+    out.push(entry.devicePixelContentBoxSize[0].inlineSize);
+  });
+  const a=make(css), b=make(physical), c=make(border);
+  a.observe(first);
+  b.observe(first, {box:"device-pixel-content-box"});
+  c.observe(first, {box:"border-box"});
+  expect(() => b.observe(first, {box:"unknown" as ResizeObserverBoxOptions})).toThrow();
+  const value = values[0];
+  Object.assign(value, {scale:2.625, rect:[0,0,32,49], content:[3,1,10,31]});
+  frame(1);
+  frame(2);
+  value.rect[0] = 2;
+  frame(3);
+  frame(4);
+  expect(css).toEqual([26]);
+  expect(border).toEqual([26]);
+  expect(physical).toEqual([26,27]);
+  Object.assign(value,{scale:3});
+  frame(5);
+  expect(physical).toEqual([26,27,30]);
+  b.observe(first,{box:"content-box"});
+  frame(6);
+  expect(physical).toEqual([26,27,30,30]);
+  value.stamp = "분리";
+  frame(7);
+  frame(8);
+  expect(physical).toEqual([26,27,30,30,0]);
+  value.stamp = "2";
+  frame(9);
+  expect(css).toEqual([26,0,30]);
+  expect(border).toEqual([26,0,30]);
+  expect(physical).toEqual([26,27,30,30,0,30]);
 });

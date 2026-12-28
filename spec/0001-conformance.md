@@ -37,6 +37,8 @@ D06 [저장소 회귀 검사](../plan/d06-host-regression.md)는 자동 실행�
 
 X16 [일괄 편집과 상자 크기 조건 비교](../plan/x16-dom-containers.md)는 Chrome 입력 14종을 두 번들러의 앱 84개에서 비교한다.
 
+J12 [내용 영역의 기기 픽셀 수](../plan/j12-device-pixels.md)는 CSS 크기와 모서리별 반올림, 관찰 기준별 변경 횟수를 Chrome과 비교한다.
+
 C29 [계산 스타일 이름과 번호](../plan/c29-computed-indices.md)는 Chrome의 longhand 열거 순서와 번호별 조회·오류를 비교한다.
 
 C21·C06.6b [일반 블록을 거친 크기 계산](../plan/c21-block-ancestors.md)은 비율 기준과 컨테이너 단위의 조회 대상을 구별해 Chrome과 비교한다.

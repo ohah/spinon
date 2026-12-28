@@ -1,0 +1,7 @@
+body { margin: 0; }
+.page { display: block; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: block; box-sizing: content-box; margin-left: 0; width: 10px; height: 31px;
+  border: 8px solid #22344a; padding: 1px 3px; background-color: #bbe6cc; }
+#box.next { margin-left: 2px; }

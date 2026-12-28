@@ -14,7 +14,7 @@ const [dir,android,ios,socket,bundler,kind]=process.argv.slice(2);
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','children','clone','inputs','inline','computed','indices','containers','containerbox','containerflow','margins'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','children','clone','inputs','inline','computed','indices','pixels','containers','containerbox','containerflow','margins'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
@@ -26,8 +26,8 @@ const save=(name,data)=>writeFileSync(join(root,name+'.json'),JSON.stringify(dat
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const inline=kind==='inline';
 const computed=kind==='computed'||kind==='indices';
-const layout=nested||kind==='layout'||inline||computed;
-const css=readFileSync(new URL(nested?'./dom/'+kind+'.css':computed?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
+const layout=nested||kind==='pixels'||kind==='layout'||inline||computed;
+const css=readFileSync(new URL(nested||kind==='pixels'?'./dom/'+kind+'.css':computed?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
 function collect(scale) {
   // 한 배율의 종료 처리가 다음 Chrome의 제어 소켓을 지우지 않게 세션 이름을 분리한다.
   const session='dom-'+randomUUID();

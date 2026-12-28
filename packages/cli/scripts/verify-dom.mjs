@@ -5,13 +5,13 @@ import {join} from 'node:path';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,kind]=process.argv.slice(2);
-const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,children:34,clone:31,inputs:37,inline:27,computed:27,indices:27,containers:18,containerbox:18,containerflow:18,margins:42};
+const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,children:34,clone:31,inputs:37,inline:27,computed:27,indices:27,pixels:21,containers:18,containerbox:18,containerflow:18,margins:42};
 assert.ok(dir&&Object.hasOwn(counts,kind));
 const fixture=file=>readFileSync(new URL('./dom/'+file,import.meta.url),'utf8');
 const nested=isContainerInput(kind)||kind==='margins';
 const source=fixture((isContainerInput(kind)?'containers':kind)+'.js');
 const computed=kind==='computed'||kind==='indices';
-const layout=nested||kind==='layout'||kind==='inline'||computed;
+const layout=nested||kind==='pixels'||kind==='layout'||kind==='inline'||computed;
 const scales={web:1,android:2.625,ios:3};
 const baseline={};
 for(const bundler of ['vite','rspack']){
@@ -40,7 +40,7 @@ for(const bundler of ['vite','rspack']){
     assert.equal(build.bundler,bundler);
     assert.equal(build.source,digest(source));
     assert.equal(build.input,digest(input));
-    if(layout) assert.equal(build.css,digest(fixture(nested?kind+'.css':computed?'computed.css':'layout.css')));
+    if(layout) assert.equal(build.css,digest(fixture(nested||kind==='pixels'?kind+'.css':computed?'computed.css':'layout.css')));
     assert.equal(build.device.version,{web:reference.browser,android:'17',ios:'iOS 26.2'}[platform]);
     assert.deepEqual(build.files.map(f=>f.name).sort(),['app.js','app.js.map',platform==='web'?'index.html':'shell.html']);
     for(const file of build.files){
