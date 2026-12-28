@@ -1,0 +1,19 @@
+    Finished `test` profile [unoptimized] target(s) in 4.23s
+running 5 tests
+test partial_layout_tests::partial_layout_remeasures_images_and_keeps_clean_siblings ... ok
+test partial_layout_tests::partial_layout_updates_dirty_paths_and_translates_reused_children ... ok
+test partial_layout_tests::partial_layout_drops_failures_and_changes_of_context ... ok
+matched 512, reused 403 layouts and 188 frames
+test partial_layout_tests::partial_layout_matches_fresh_runs_for_changing_constraints ... ok
+test partial_layout_tests::partial_layout_limits_are_fallbacks_not_document_limits ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 453 filtered out; finished in 0.57s
+running 2 tests
+worker stats PartialLayoutStats { reused_layouts: 0, reused_frames: 0 }
+test session::ua_cascade::partial_layout_tests::partial_layout_drops_a_computation_superseded_before_publication ... ok
+worker stats PartialLayoutStats { reused_layouts: 2, reused_frames: 2 }
+worker stats PartialLayoutStats { reused_layouts: 1, reused_frames: 1 }
+worker stats PartialLayoutStats { reused_layouts: 1, reused_frames: 0 }
+worker stats PartialLayoutStats { reused_layouts: 0, reused_frames: 0 }
+worker stats PartialLayoutStats { reused_layouts: 0, reused_frames: 0 }
+test session::ua_cascade::partial_layout_tests::partial_layout_matches_fresh_worker_and_repaints_the_same_geometry ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 764 filtered out; finished in 0.74s

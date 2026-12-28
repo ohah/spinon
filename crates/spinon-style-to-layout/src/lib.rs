@@ -138,8 +138,8 @@ pub use projection::compute_runtime_style_layout_with_root_html_grid_text_profil
 pub use projection::compute_runtime_style_layout_with_text_paragraphs;
 pub use projection::compute_runtime_style_layout_with_text_profiles;
 pub use projection::{
-    RootHtmlLayoutResources, compute_root_html_layout_with_resources, overflow_applies_to_viewport,
-    sticky_distances,
+    RootHtmlLayoutResources, compute_root_html_layout_with_cache,
+    compute_root_html_layout_with_resources, overflow_applies_to_viewport, sticky_distances,
 };
 pub use projection::{
     StyleLayoutOutput, compute_flex_alignment_layers_style_layout,

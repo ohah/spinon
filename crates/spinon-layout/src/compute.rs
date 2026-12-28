@@ -69,11 +69,40 @@ impl TaffyLayoutEngine {
         )
     }
 
+    /// 직전 기본 HTML 배치에서 검증할 수 있는 정적 Flex 가지를 가져옵니다.
+    pub fn compute_root_html_partial(
+        &self,
+        input: &LayoutInput,
+        images: Option<&LayoutIntrinsicSizeSnapshot>,
+        text_layout_engine: &TextLayoutEngine,
+        cache: &mut crate::PartialLayout,
+    ) -> Result<LayoutOutput, LayoutError> {
+        let mut previous = std::mem::take(cache);
+        let output = self.compute_with_cache(
+            input,
+            IntrinsicInputs::RootHtml(images),
+            Some(text_layout_engine),
+            Some(&mut previous),
+        )?;
+        *cache = previous;
+        Ok(output)
+    }
+
     fn compute_with_measurements(
         &self,
         input: &LayoutInput,
         intrinsic: IntrinsicInputs<'_>,
         text_layout_engine: Option<&TextLayoutEngine>,
+    ) -> Result<LayoutOutput, LayoutError> {
+        self.compute_with_cache(input, intrinsic, text_layout_engine, None)
+    }
+
+    fn compute_with_cache(
+        &self,
+        input: &LayoutInput,
+        intrinsic: IntrinsicInputs<'_>,
+        text_layout_engine: Option<&TextLayoutEngine>,
+        mut cache: Option<&mut crate::PartialLayout>,
     ) -> Result<LayoutOutput, LayoutError> {
         let snapshot = intrinsic.snapshot();
         let index = super::validate(input, intrinsic)?;
@@ -88,6 +117,7 @@ impl TaffyLayoutEngine {
                 intrinsic,
                 true,
                 text_layout_engine,
+                None,
             )?;
             Some(collect_frames(input, &index, &flow_tree, &BTreeMap::new())?.frames)
         } else {
@@ -100,6 +130,7 @@ impl TaffyLayoutEngine {
             intrinsic,
             false,
             text_layout_engine,
+            cache.as_deref_mut().map(std::mem::take),
         )?;
         let raw_output = collect_frames(input, &index, &visual_tree, &BTreeMap::new())?;
         let adjustments = flow_frames
@@ -138,6 +169,9 @@ impl TaffyLayoutEngine {
         output.grid_item_intrinsic_inputs =
             visual_tree.collect_grid_item_intrinsic_inputs(output.revision)?;
         output.grid_track_sizing_traces = visual_tree.take_grid_track_sizing_traces()?;
+        if let Some(cache) = cache {
+            *cache = visual_tree.finish_partial(input, &index, &output);
+        }
         Ok(output)
     }
 }
@@ -468,12 +502,16 @@ fn compute_tree(
     intrinsic: IntrinsicInputs<'_>,
     flow_only: bool,
     text_layout_engine: Option<&TextLayoutEngine>,
+    cache: Option<crate::PartialLayout>,
 ) -> Result<CalcLayoutTree, LayoutError> {
     let mut tree = if flow_only {
         CalcLayoutTree::new_flow_only(input, index, postorder, intrinsic, text_layout_engine)?
     } else {
         CalcLayoutTree::new(input, index, postorder, intrinsic, text_layout_engine)?
     };
+    if let Some(previous) = cache {
+        tree.prepare_partial(input, index, postorder, previous);
+    }
     let compute_result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         tree.compute_layout(
             tree.root_engine_id(input.root),
@@ -629,6 +667,15 @@ fn collect_frames(
         }
         if let Some(area) = tree.grid_area(external_id) {
             grid_areas.insert(external_id, area);
+        }
+        if tree.restore_frames(
+            engine_id,
+            frame,
+            &mut frames,
+            &mut used_box_edges,
+            &mut flex_paint_order,
+        ) {
+            continue;
         }
         let hoisted = tree.positioned_descendants(external_id);
         pending.extend(hoisted.map(|child| (child, frame.x, frame.y, Some(external_id))));

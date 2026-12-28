@@ -941,12 +941,13 @@ where
         ));
     }
     let mut output = if let Some(text_input) = &root_html_default_render_input {
-        spinon_style_to_layout::compute_root_html_layout_with_resources(
+        spinon_style_to_layout::compute_root_html_layout_with_cache(
             &request.snapshot,
             root,
             styles.clone(),
             request.viewport,
             text_input.resources().map_err(layout_failure_from_error)?,
+            Some(&mut resources.partial_layout),
         )
     } else {
         #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]

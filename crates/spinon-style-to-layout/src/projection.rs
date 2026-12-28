@@ -534,6 +534,20 @@ pub fn compute_root_html_layout_with_resources(
     viewport: CssViewport,
     resources: RootHtmlLayoutResources<'_>,
 ) -> Result<StyleLayoutOutput, StyleLayoutError> {
+    compute_root_html_layout_with_cache(snapshot, root, computed_styles, viewport, resources, None)
+}
+
+/// 기본 HTML 작업자의 최근 부분 배치를 선택적으로 사용합니다.
+pub fn compute_root_html_layout_with_cache(
+    snapshot: &HostDocumentSnapshot,
+    root: HostNodeHandle,
+    computed_styles: ComputedStyleSnapshot,
+    viewport: CssViewport,
+    resources: RootHtmlLayoutResources<'_>,
+    cache: Option<&mut spinon_layout::PartialLayout>,
+) -> Result<StyleLayoutOutput, StyleLayoutError> {
+    let mut cache = cache;
+    let mut previous = cache.as_deref_mut().map(std::mem::take);
     if computed_styles.profile != ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 {
         return Err(StyleLayoutError::UnsupportedProfile {
             profile: format!("{:?}", computed_styles.profile),
@@ -542,7 +556,7 @@ pub fn compute_root_html_layout_with_resources(
     if computed_styles.viewport != viewport {
         return Err(StyleLayoutError::SnapshotMismatch { field: "viewport" });
     }
-    compute_layout_from_styles_with_text_and_grid_options(
+    let output = compute_layout_from_styles_with_text_and_grid_options(
         snapshot,
         root,
         computed_styles,
@@ -554,6 +568,7 @@ pub fn compute_root_html_layout_with_resources(
             resources.text_engine,
         )),
         StyleLayoutProjectionOptions {
+            partial: previous.as_mut(),
             line_struts: Some(resources.line_struts),
             boxed_inlines: Some(resources.boxed_inlines),
             reject_cascade_diagnostics: true,
@@ -568,7 +583,11 @@ pub fn compute_root_html_layout_with_resources(
             content_box_ratio_node: None,
             aspect_ratio_minmax_node: None,
         },
-    )
+    )?;
+    if let (Some(cache), Some(previous)) = (cache, previous) {
+        *cache = previous;
+    }
+    Ok(output)
 }
 
 /// C11.4 fixture에서 direct-leaf text를 Ahem 기반 Grid intrinsic sizing에 연결합니다.
@@ -645,6 +664,7 @@ pub fn compute_runtime_block_flex_grid_template_area_fit_content_cap_style_layou
         None,
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
+            partial: None,
             line_struts: None,
             boxed_inlines: None,
             reject_cascade_diagnostics: true,
@@ -813,6 +833,7 @@ pub fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_overflow_a
         Some(intrinsic_sizes),
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
+            partial: None,
             line_struts: None,
             boxed_inlines: None,
             reject_cascade_diagnostics: true,
@@ -867,6 +888,7 @@ fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_text_paragraph
         None,
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
+            partial: None,
             line_struts: None,
             boxed_inlines: None,
             reject_cascade_diagnostics: true,
@@ -1062,6 +1084,7 @@ pub fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_text_and_i
         Some(intrinsic_sizes),
         Some((paragraph_styles, &inline_run_styles, text_engine)),
         StyleLayoutProjectionOptions {
+            partial: None,
             line_struts: None,
             boxed_inlines: None,
             reject_cascade_diagnostics: true,
@@ -1166,6 +1189,7 @@ fn compute_runtime_block_flex_grid_track_sizing_style_layout_with_anonymous_text
             projection_input.text_engine,
         )),
         StyleLayoutProjectionOptions {
+            partial: None,
             line_struts: None,
             boxed_inlines: None,
             reject_cascade_diagnostics: true,
@@ -1241,6 +1265,7 @@ pub fn compute_runtime_style_layout_with_intrinsic_size_snapshot_for_c11_4_two_a
         Some(intrinsic_sizes),
         None,
         StyleLayoutProjectionOptions {
+            partial: None,
             line_struts: None,
             boxed_inlines: None,
             reject_cascade_diagnostics: true,
@@ -1366,6 +1391,7 @@ fn compute_layout_from_styles_with_grid_options(
         intrinsic_sizes,
         None,
         StyleLayoutProjectionOptions {
+            partial: None,
             line_struts: None,
             boxed_inlines: None,
             reject_cascade_diagnostics,
@@ -1400,6 +1426,7 @@ fn compute_layout_from_styles_with_text(
         intrinsic_sizes,
         text_profile,
         StyleLayoutProjectionOptions {
+            partial: None,
             line_struts: None,
             boxed_inlines: None,
             reject_cascade_diagnostics,
@@ -1442,8 +1469,8 @@ fn reserve_line(style: &mut LayoutStyle, height: f32) {
     style.min_height = LayoutDimension::Fixed(own.max(height + edges));
 }
 
-#[derive(Clone, Copy)]
 struct StyleLayoutProjectionOptions<'a> {
+    partial: Option<&'a mut spinon_layout::PartialLayout>,
     line_struts: Option<&'a BTreeMap<NodeId, f32>>,
     boxed_inlines: Option<&'a BTreeSet<NodeId>>,
     reject_cascade_diagnostics: bool,
@@ -1578,7 +1605,7 @@ fn compute_layout_from_styles_with_text_and_grid_options(
         snapshot,
         root,
         &computed_styles,
-        options,
+        &options,
         intrinsic_sizes.as_ref(),
     )?;
     #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
@@ -1828,7 +1855,16 @@ fn compute_layout_from_styles_with_text_and_grid_options(
             if computed_styles.profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
                 && (images.is_some() || options.allow_root_html_default_grid_text_items) =>
         {
-            TaffyLayoutEngine.compute_root_html(&input, images.as_ref(), text_engine)?
+            if let Some(cache) = options.partial {
+                TaffyLayoutEngine.compute_root_html_partial(
+                    &input,
+                    images.as_ref(),
+                    text_engine,
+                    cache,
+                )?
+            } else {
+                TaffyLayoutEngine.compute_root_html(&input, images.as_ref(), text_engine)?
+            }
         }
         (Some((_, _, text_engine)), Some(intrinsic_sizes)) => TaffyLayoutEngine
             .compute_with_intrinsic_size_snapshot_and_text_layout_engine(

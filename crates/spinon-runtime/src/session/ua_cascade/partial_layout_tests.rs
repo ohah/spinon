@@ -1,0 +1,157 @@
+use super::*;
+use crate::host::{DocumentBatchOperation, HostDocumentBridge};
+use spinon_layout::PartialLayoutStats;
+
+const HTML: &str = r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body { margin:0 }
+.row { display:flex; width:320px; height:160px }
+.row > div { display:flex; width:100px; height:80px }
+.row > div > div { width:30px; height:40px; background-color:red }
+</style></head><body><div class="row"><div><div></div></div><div><div></div></div></div><p>abc</p></body></html>"#;
+
+fn worker(
+    cold: bool,
+) -> (
+    RuntimeUaCascadeCoordinator,
+    mpsc::Receiver<PartialLayoutStats>,
+) {
+    let (send, receive) = mpsc::channel();
+    let worker = RuntimeUaCascadeCoordinator::start_worker(move |request, resources| {
+        if cold {
+            resources.partial_layout = Default::default();
+        }
+        let result = compute_request_for_root_html_default_render(request, resources)?;
+        send.send(resources.partial_layout.stats()).unwrap();
+        Ok(result)
+    })
+    .unwrap();
+    (worker, receive)
+}
+
+fn divs(doc: &HostDocumentBridge) -> Vec<i32> {
+    let snapshot = doc.snapshot();
+    (1..=doc.node_count() as i32)
+        .filter(|&id| {
+            let kind = snapshot.node(doc.handle(id).unwrap()).unwrap().kind();
+            matches!(kind, spinon_core::HostNodeKind::Element(e) if e.local_name()=="div")
+        })
+        .collect()
+}
+
+fn change(doc: &mut HostDocumentBridge, node: i32, style: &str) {
+    doc.commit(&[DocumentBatchOperation::SetAttribute {
+        node,
+        name: "style".into(),
+        value: style.encode_utf16().collect(),
+    }])
+    .unwrap();
+}
+
+fn publish(
+    worker: &RuntimeUaCascadeCoordinator,
+    doc: &HostDocumentBridge,
+    width: f32,
+) -> Arc<RuntimeLayoutCompleted> {
+    let handle = worker.handle();
+    handle
+        .set_environment(width, 480., 1., CssMediaEnvironment::MOBILE)
+        .unwrap();
+    handle
+        .register_document_snapshot(Arc::new(doc.snapshot()))
+        .unwrap();
+    let result = handle.wait_for_layout_snapshot(Duration::from_secs(8));
+    assert!(result.error.is_none(), "{:?}", result.error);
+    let completed = result.completed.unwrap();
+    assert!(!completed.cache_hit);
+    assert_eq!(
+        completed.key.document_revision,
+        doc.snapshot().document_revision().get()
+    );
+    completed
+}
+
+#[test]
+fn partial_layout_matches_fresh_worker_and_repaints_the_same_geometry() {
+    let mut doc = HostDocumentBridge::new_with_root_html(HTML).unwrap();
+    let ids = divs(&doc);
+    assert_eq!(ids.len(), 5);
+    let (warm, seen) = worker(false);
+    let (cold, control) = worker(true);
+    let compare = |doc: &HostDocumentBridge| {
+        let layout = publish(&warm, doc, 320.);
+        let fresh = publish(&cold, doc, 320.);
+        let stats = seen.recv().unwrap();
+        assert_eq!(control.recv().unwrap(), PartialLayoutStats::default());
+        assert_eq!(layout.key, fresh.key);
+        assert_eq!(layout.frames, fresh.frames);
+        assert_eq!(layout.used_box_edges, fresh.used_box_edges);
+        assert_eq!(layout.render_snapshot, fresh.render_snapshot);
+        eprintln!("worker stats {stats:?}");
+        (layout, stats)
+    };
+    let (before, first) = compare(&doc);
+    assert_eq!(first, PartialLayoutStats::default());
+    change(&mut doc, ids[4], "background-color:blue");
+    let (paint, stats) = compare(&doc);
+    assert_eq!(stats.reused_frames, 2);
+    assert_eq!(before.frames, paint.frames);
+    assert_ne!(
+        before.render_snapshot.as_ref().unwrap().boxes(),
+        paint.render_snapshot.as_ref().unwrap().boxes()
+    );
+    change(&mut doc, ids[4], "width:50px");
+    let (_, stats) = compare(&doc);
+    assert_eq!(stats.reused_frames, 1);
+    change(&mut doc, ids[1], "width:146px");
+    let (moved, stats) = compare(&doc);
+    assert_eq!(stats.reused_frames, 0);
+    assert!(stats.reused_layouts > 0);
+    let right = doc.handle(ids[4]).unwrap().id().get();
+    let x = |l: &RuntimeLayoutCompleted| l.frames.iter().find(|f| f.node_id == right).unwrap().x;
+    assert_eq!((x(&before), x(&moved)), (100., 146.));
+    change(&mut doc, ids[1], "position:relative;left:10px");
+    assert_eq!(compare(&doc).1, PartialLayoutStats::default());
+    change(&mut doc, ids[1], "width:100px");
+    assert_eq!(compare(&doc).1, PartialLayoutStats::default());
+}
+
+#[test]
+fn partial_layout_drops_a_computation_superseded_before_publication() {
+    let mut doc = HostDocumentBridge::new_with_root_html(HTML).unwrap();
+    let ids = divs(&doc);
+    let (notify, started) = mpsc::channel();
+    let (resume, wait) = mpsc::channel();
+    let first = std::cell::Cell::new(true);
+    let worker = RuntimeUaCascadeCoordinator::start_worker(move |request, resources| {
+        let result = compute_request_for_root_html_default_render(request, resources)?;
+        notify.send(resources.partial_layout.stats()).unwrap();
+        if first.replace(false) {
+            wait.recv_timeout(Duration::from_secs(8)).unwrap();
+        }
+        Ok(result)
+    })
+    .unwrap();
+    let handle = worker.handle();
+    handle
+        .set_environment(320., 480., 1., CssMediaEnvironment::MOBILE)
+        .unwrap();
+    handle
+        .register_document_snapshot(Arc::new(doc.snapshot()))
+        .unwrap();
+    let next = || started.recv_timeout(Duration::from_secs(8)).unwrap();
+    assert_eq!(next(), PartialLayoutStats::default());
+    change(&mut doc, ids[2], "width:42px");
+    handle
+        .register_document_snapshot(Arc::new(doc.snapshot()))
+        .unwrap();
+    resume.send(()).unwrap();
+    assert_eq!(next(), PartialLayoutStats::default());
+    let ready = handle.wait_for_layout_snapshot(Duration::from_secs(8));
+    assert_eq!(
+        ready.completed.unwrap().key.document_revision,
+        doc.snapshot().document_revision().get()
+    );
+    change(&mut doc, ids[2], "width:48px");
+    publish(&worker, &doc, 320.);
+    assert_eq!(next().reused_frames, 1);
+}

@@ -14,6 +14,8 @@ mod grid_text_stretch_tests;
 mod host_document;
 mod intrinsic_measurement;
 mod intrinsic_size;
+#[cfg(test)]
+mod partial_layout_tests;
 mod percentage_basis;
 mod positioning;
 mod revision;
@@ -38,6 +40,7 @@ use spinon_core::NodeId;
 /// 현재 재귀형 Taffy 경로에서 허용하는 최대 입력 트리 깊이입니다. 루트 깊이는 1입니다.
 pub const MAX_LAYOUT_TREE_DEPTH: usize = 1_024;
 
+pub use calc_tree::partial::{PartialLayout, PartialLayoutStats};
 pub use css_math::{LayoutCalcId, LayoutCssMath, LayoutCssMathProperty, LayoutCssMathValue};
 pub use error::LayoutError;
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]

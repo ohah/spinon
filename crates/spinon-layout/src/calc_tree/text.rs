@@ -520,6 +520,7 @@ mod tests {
         )
         .unwrap();
         let tree = CalcLayoutTree {
+            partial: None,
             grid_lines: Default::default(),
             baseline_paths: Vec::new(),
             nodes: vec![Node::new(

@@ -43,6 +43,7 @@ mod inline_relative;
 mod intrinsic_measurements;
 #[path = "calc_tree/out_of_flow.rs"]
 mod out_of_flow;
+pub(crate) mod partial;
 #[path = "calc_tree/replaced_sizing.rs"]
 mod replaced_sizing;
 #[path = "calc_tree/text.rs"]
@@ -147,6 +148,7 @@ impl Node {
 /// 이 tree는 동일한 Taffy Flex·Block 알고리즘을 사용하면서 owned expression만 해석합니다.
 pub(super) struct CalcLayoutTree {
     nodes: Vec<Node>,
+    partial: Option<Box<partial::Pass>>,
     grid_lines: grid_baseline::GridLines,
     pub(super) baseline_paths: Vec<bool>,
     pub(super) engine_ids: BTreeMap<SpinonNodeId, TaffyNodeId>,
@@ -519,6 +521,7 @@ impl CalcLayoutTree {
         };
         let mut tree = Self {
             nodes,
+            partial: None,
             grid_lines: grid_baseline::GridLines::default(),
             baseline_paths: Vec::new(),
             engine_ids,
@@ -1288,7 +1291,10 @@ impl CacheTree for CalcLayoutTree {
         node_id: TaffyNodeId,
         input: &TaffyLayoutInput,
     ) -> Option<TaffyLayoutOutput> {
-        self.node_mut(node_id).cache.get(input)
+        self.node_mut(node_id)
+            .cache
+            .get(input)
+            .or_else(|| self.reuse_layout(node_id, input))
     }
 
     fn cache_store(
@@ -1297,10 +1303,12 @@ impl CacheTree for CalcLayoutTree {
         input: &TaffyLayoutInput,
         layout_output: TaffyLayoutOutput,
     ) {
+        self.record_layout(node_id, input, &layout_output);
         self.node_mut(node_id).cache.store(input, layout_output);
     }
 
     fn cache_clear(&mut self, node_id: TaffyNodeId) {
+        self.clear_partial_node(node_id);
         self.node_mut(node_id).cache.clear();
     }
 }

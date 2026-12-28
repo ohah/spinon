@@ -77,7 +77,7 @@ HTML의 namespace 없는 `style` 속성만 달라지면 그 element를 변경 ro
 | revision gap·cache 기준 불일치·worker panic | 전체 cascade fallback 또는 worker 실패 | 실패/오래된 계산은 cache에 남기지 않음 |
 | viewport/media/profile/generation 변경 | 전체 cascade | 새 환경에서 계산 성공 후 교체 |
 
-Taffy와 renderer scene은 `Unchanged`와 `Subtrees`에서도 전체 트리를 다시 순회한다. layout·paint dirty region, GPU 부분 제출, CSS selector invalidation map은 이 계약에 포함되지 않는다.
+이 프로파일의 Taffy와 renderer scene은 `Unchanged`와 `Subtrees`에서도 전체 트리를 다시 순회한다. 기본 HTML의 정적 Flex는 [별도의 부분 배치 조건](0149-partial-layout.md)을 사용한다. layout·paint dirty region, GPU 부분 제출, CSS selector invalidation map은 이 계약에 포함되지 않는다.
 
 분류기는 이전·현재 snapshot을 비교하며 재사용 계획과 새 직렬화 출력도 전체 연결 요소 수에 비례해 확인·복사한다. 따라서 이 구현이 줄이는 것은 주로 Stylo cascade 호출 수다. 이 단계만으로 subtree 크기에 비례하는 전체 처리 시간이나 프레임 성능을 약속하지 않는다.
 
