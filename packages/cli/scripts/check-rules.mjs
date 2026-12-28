@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import { execFileSync,spawn,spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdirSync,writeFileSync } from 'node:fs';
+import { join,resolve } from 'node:path';
+import { createInterface } from 'node:readline';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { mobileInput } from './record-host.mjs';
+
+const [output,android,ios,socket,bundler='vite']=process.argv.slice(2);
+assert.match(android,/^emulator-\d+$/);
+assert.match(ios,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
+assert.ok(output && socket && process.env.SPINON_SIM_DEVICE_SET && ['vite','rspack'].includes(bundler));
+const root=resolve(output);
+mkdirSync(root,{mode:0o700});
+const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
+const server=fileURLToPath(new URL('../src/mcp.mjs',import.meta.url));
+const app=join(root,'project');
+mkdirSync(app);
+writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
+writeFileSync(join(app,'App.jsx'),[
+  'export default function App(){',
+  '  return <div className="panel">',
+  '    <p className="lead">선택 도구</p>',
+  '    <p id="target" className="title">조사 대상</p>',
+  '  </div>',
+  '}',
+].join('\n'));
+const before=[
+  'body { margin: 0; }',
+  '.panel { padding: 28px; }',
+  'p { margin: 0; line-height: 48px; }',
+  '.panel .title { color: #335577; }',
+  'div.panel > p.title { color: #442266; }',
+  '.lead + .title { color: #224455; }',
+  '.lead ~ p.title:last-child { color: #663311; }',
+  'div > p[id=target]:nth-child(2) { color: #112266; }',
+  ':is(#missing, .title) { color: #006699; }',
+  ':where(#target) { color: #999999; }',
+  'p:not(.lead) { color: #0088aa !important; }',
+  '#missing > p.title { color: #aabbcc; }',
+  'div.panel > .title { font-size: 28px; }',
+  '.lead ~ .title { font-size: 25px; }',
+  'div.panel .title { font-size: 30px; }',
+].join('\n')+'\n';
+const after=before.replace(' !important','');
+writeFileSync(join(root,'before.css'),before);
+writeFileSync(join(root,'after.css'),after);
+const {PATH,HOME,USER,TMPDIR}=process.env;
+const options={env:{PATH,HOME,USER,TMPDIR},timeout:20000,encoding:'utf8',stdio:'pipe'};
+const script=join(app,'App.css');
+const save=(name,value)=>writeFileSync(join(root,name+'.json'),JSON.stringify(value,null,2)+'\n');
+
+for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
+  const web=platform==='web';
+  const flags=['--project',app,'--platform',platform,...(web?[]:['--device',id])];
+  writeFileSync(script,before);
+  const log=[];
+  const child=spawn(process.execPath,[cli,'dev',...flags,'--pick','--bundler',bundler,'--json'],{stdio:['ignore','pipe','pipe']});
+  const exit=once(child,'exit');
+  child.stderr.resume();
+  createInterface({input:child.stdout}).on('line',line=>{
+    const data=JSON.parse(line).data;
+    if(data) log.push(data);
+  });
+  const browser='spinon-rules-'+randomUUID();
+  const agent=(...args)=>execFileSync(process.env.AGENT_BROWSER_BIN||'agent-browser',['--session',browser,...args],options);
+  const client=new Client({name:'spinon-declarations',version:'0.1.0'});
+  let open=false;
+  async function until(label,fn,timeout=30000){
+    const end=Date.now()+timeout;
+    do {
+      const value=fn();
+      if (value) return value;
+      if (child.exitCode!==null) break;
+      await sleep(260);
+    } while (Date.now()<end);
+    assert.fail(platform+' '+label+' '+log.slice(-6).map(item=>item.type).join(','));
+  }
+  try {
+    const {url,app:appId,session}=await until('ready',()=>log.find(e=>e.type==='ready'),900000);
+    const host=web?null:mobileInput(platform,appId,id,socket);
+    if (web) {
+      open=true;
+      agent('open',url);
+      agent('wait','#target');
+    }
+    const inspect=(kind,...extra)=>{
+      const result=spawnSync(process.execPath,[cli,'inspect',kind,...flags,'--session',session,...extra,'--json'],options);
+      const data=JSON.parse(result.stdout||result.stderr);
+      if (!data.ok) assert.equal(data.error.code,'STALE');
+      return data;
+    };
+    await client.connect(new StdioClientTransport({command:process.execPath,args:[server,app],env:options.env}));
+    const call=async revision=>{
+      const result=await client.callTool({name:'inspect_selected',arguments:{session,revision:String(revision)}});
+      assert.deepEqual(result.structuredContent,JSON.parse(result.content[0].text));
+      return result.structuredContent;
+    };
+    let previous;
+    for (const generation of [1,2]) {
+      const name=platform+'-'+generation;
+      if (generation===2) writeFileSync(script,after);
+      await until('scene',()=>{
+        const data=inspect('tree').data;
+        return data?.generation===generation && !data.selected;
+      });
+      if (previous) {
+        assert.equal(inspect('selected','--revision',String(previous)).error.code,'STALE');
+        assert.equal((await call(previous)).error.code,'STALE');
+      }
+      if (web) agent('click','#target');
+      else {
+        const {frame}=await until('label',()=>host.observe('조사 대상').find(r=>r.label==='조사 대상'));
+        const {x,y,width,height}=frame;
+        host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
+      }
+      const data=await until('pick',()=>inspect('selected').data);
+      const mcp=await call(data.revision);
+      const [node]=data.nodes;
+      const oracle=web?JSON.parse(agent('eval',`(()=>{
+        const e=document.querySelector('#target'),style=getComputedStyle(e);
+        return {matched:Array.from(document.styleSheets[0].cssRules,(r,i)=>e.matches(r.selectorText)?i+1:0).filter(Boolean),
+          color:style.color,fontSize:style.fontSize};
+      })()`)):null;
+      save(name,{platform,bundler,generation,node,mcp:mcp.data?.nodes[0],oracle,stale:!!previous});
+      if (web) agent('screenshot',join(root,name+'.png'));
+      else host.capture(join(root,name+'.png'));
+      assert.deepEqual(mcp.data,data);
+      assert.equal(data.generation,generation);
+      assert.deepEqual(node.location,{file:'App.jsx',line:4,column:5});
+      assert.equal(node.computed.fontSize,30);
+      const first=generation===1;
+      const color=first?[0,136,170,255]:[0,102,153,255];
+      assert.deepEqual(node.computed.color.map(x=>Math.round(x*255)),color);
+      if (web) assert.deepEqual(oracle,{matched:[3,4,5,6,7,8,9,10,11,13,14,15],
+        color:'rgb('+color.slice(0,3).join(', ')+')',fontSize:'30px'});
+      assert.deepEqual(node.declarations?.map(r=>[r.line,r.reason??r.status]),[
+        ...[4,5,6,7,8,9,10,11].map(n=>[n,n===(first?11:9)?'winner':first?'importance':'specificity']),
+        [12,'unmatched'],[13,'order'],[14,'specificity'],[15,'winner'],
+      ]);
+      assert.doesNotMatch(JSON.stringify(node),/target|missing|\.title|#0088aa|ruleMatch/);
+      previous=data.revision;
+      console.log(platform,generation,node.declarations.length);
+    }
+  } finally {
+    if (child.exitCode===null && !child.signalCode) child.kill('SIGINT');
+    if (open) agent('close');
+    await client.close();
+    await exit;
+  }
+}

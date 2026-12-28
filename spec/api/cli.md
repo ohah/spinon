@@ -158,6 +158,8 @@ node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bun
 
 선택한 요소의 [declarations](../internal/0117-source-locations.md#선택한-요소의-css-선언)가 있으면 App.css의 행과 열에서 선언을 찾을 수 있다. 예를 들어 `{"file":"App.css","line":4,"column":10,"property":"color","important":false,"status":"overridden","reason":"order"}`는 같은 중요도·명시도에서 나중에 쓴 선언이 이겼다는 뜻이다.
 
+[여러 조건을 조합한 선택자](../internal/0117-source-locations.md#복합-선택자의-명시도)에서도 적용 결과를 볼 수 있다. [선택·교체 예제](../internal/evidence/x19-complex-2026-12-28/README.md)는 중요도를 제거한 뒤 같은 문단을 다시 선택한다.
+
 실행 중인 dev와 같은 계정에서 sessions의 session과 revision을 읽는다. tree로 확인한 node 번호를 같은 revision과 함께 사용한다.
 
 ```sh

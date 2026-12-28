@@ -53,3 +53,30 @@ test('기기에서 읽은 규칙 번호를 검증하고 CSS 교체와 일반 세
     assert.equal(inspect().nodes[1].declarations,undefined);
   }
 });
+
+test('조합·결합자·속성·구조 조건과 함수형 의사 클래스의 명시도를 분리한다',()=>{
+  const result=(first,last)=>resolve(first+'{font-size:18px}'+last+'{font-size:24px}',2,3);
+  for (const [first,last] of [
+    ['p + p ~ div > p','[data-row="x"]'],['main .row','p:first-child:last-child'],
+    ['div.title','.panel>.title'],['.panel>p.title','#page'],
+    ['#page', 'div:is(.panel,#absent)'],['.title',':not(#different, .foo)'],
+    [':where(#app) .title','p.title'],['div *','div > p'],
+    ['.a'.repeat(127),'#root'],['.a:not(.b)',':is(#app, .row):where(#app)'],
+  ]) {
+    assert.deepEqual(result(first,last)?.map(x=>x.reason??x.status),['specificity','winner'],first);
+  }
+  for (const [first,last] of [['p.a','span[name]'],
+    ['div > p:first-child','div p:nth-child(1)'],['.a','.c, .d'],
+    ['#app',':is(.x,:not(#not))'],[':where(#app) *','*']]) {
+    assert.equal(result(first,last)?.[0].reason,'order',first);
+  }
+});
+
+test('어느 항목이 일치했는지 모르는 목록과 문법 범위·깊이 밖의 입력은 생략한다',()=>{
+  for (const selector of ['.a,#b', '.a, p.title', 'a:where(#x), #b', 'a>','p>.a>.b+~b',
+    'p>.x,','p,,a','p::before','[a~=b]',':has(> .b)',':nth-child(2n)',':hover','p .1invalid',
+    'a:where()', 'a:where(,p)', ':where(:not(:is(:where(:is(p)))))', '.a'.repeat(129),
+    '.a\u00a0.b','.a/**/.b','|p','a:b(1)', 'p#',':is(*,.a#)','.a > + p']) {
+    assert.equal(resolve(selector+'{font-size:24px}',1,1),undefined,selector);
+  }
+});

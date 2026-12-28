@@ -1,0 +1,15 @@
+body { margin: 0; }
+.panel { padding: 28px; }
+p { margin: 0; line-height: 48px; }
+.panel .title { color: #335577; }
+div.panel > p.title { color: #442266; }
+.lead + .title { color: #224455; }
+.lead ~ p.title:last-child { color: #663311; }
+div > p[id=target]:nth-child(2) { color: #112266; }
+:is(#missing, .title) { color: #006699; }
+:where(#target) { color: #999999; }
+p:not(.lead) { color: #0088aa; }
+#missing > p.title { color: #aabbcc; }
+div.panel > .title { font-size: 28px; }
+.lead ~ .title { font-size: 25px; }
+div.panel .title { font-size: 30px; }

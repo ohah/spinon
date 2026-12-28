@@ -1,12 +1,69 @@
 import postcss from 'postcss';
 
-// 선언의 원문·선택자는 개발 서버에만 둔다. 같은 우선순위의 단순 선택자 목록만 받는다.
+// 실제 일치는 브라우저와 Stylo가 결정한다. 이쪽은 지원하는 문법에서만
+// 명시도를 구한다. 토큰 한도를 128개로 두므로 세 자리 사이의 올림이 없다.
 function specificity(selector) {
-  if (selector === '*') return 0;
-  if (/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(selector)) return 1;
-  if (/^\.[a-zA-Z_][a-zA-Z0-9_-]*$/.test(selector)) return 2;
-  if (/^#[a-zA-Z_][a-zA-Z0-9_-]*$/.test(selector)) return 3;
-  return -1;
+  if (!selector || selector.length>4096 || /[^\t\n\r\f -~]/.test(selector)) return null;
+  let index=0,tokens=0;
+  const take=re=>{
+    re.lastIndex=index;
+    const result=re.exec(selector);
+    if (!result) return null;
+    index=re.lastIndex;
+    return result[0];
+  };
+  const space=()=>take(/[ \t\n\r\f]+/y);
+  function compound(depth) {
+    const type=take(/(?:[a-zA-Z][a-zA-Z0-9_-]*|\*)/y);
+    const start=index;
+    let weight=0;
+    if (type) {
+      tokens++;
+      if (type!=='*') weight=1;
+    }
+    while (tokens<=128) {
+      if (take(/#[a-zA-Z_][a-zA-Z0-9_-]*/y)) weight+=65536;
+      else if (take(/\.[a-zA-Z_][a-zA-Z0-9_-]*/y) ||
+        take(/\[[a-zA-Z_][a-zA-Z0-9_-]*(?:=(?:"[a-zA-Z0-9_-]*"|'[a-zA-Z0-9_-]*'|[a-zA-Z_][a-zA-Z0-9_-]*))?\]/y) ||
+        take(/:(?:(?:first|last|only)-child|nth-child\([1-9][0-9]{0,5}\)|disabled|enabled|empty|root)(?![a-zA-Z0-9_-])/y)) {
+        weight+=256;
+      } else {
+        const fn=take(/:(?:where|is|not)\(/y);
+        if (!fn) break;
+        const inner=list(depth+1);
+        if (inner===null || !take(/\)/y)) return null;
+        if (fn!==':where(') weight+=inner;
+      }
+      tokens++;
+    }
+    return tokens>128 || (!type && start===index) ? null : weight;
+  }
+  function complex(depth) {
+    space();
+    let sum=0;
+    for (;;) {
+      const weight=compound(depth);
+      if (weight===null) return null;
+      sum+=weight;
+      const gap=space();
+      if (index===selector.length || ',)'.includes(selector[index])) return sum;
+      if (take(/[>+~]/y)) space();
+      else if (!gap) return null;
+    }
+  }
+  function list(depth) {
+    if (depth>4) return null;
+    let max=null;
+    do {
+      const value=complex(depth);
+      // 최상위 목록은 어느 항목이 맞았는지 비트 하나로 구분할 수 없다.
+      if (value===null || (!depth && max!==null && value!==max)) return null;
+      max=Math.max(max??0,value);
+    } while (take(/,/y));
+    return max;
+  }
+  const result=list(0);
+  return index===selector.length ? result : null;
 }
 
 const properties = new Map([
@@ -30,8 +87,8 @@ export function ruleTable(css) {
     const blocked = new Set();
     for (const [index,rule] of rules.entries()) {
       if (rule.type!=='rule') return null;
-      const weights = rule.selectors.map(specificity);
-      if (!weights.length || weights.some(w=>w<0 || w!==weights[0])) return null;
+      const weight=specificity(rule.raws.selector?.raw ?? rule.selector);
+      if (weight===null) return null;
       for (const decl of rule.nodes) {
         if (decl.type==='comment') continue;
         if (decl.type!=='decl') return null;
@@ -41,7 +98,7 @@ export function ruleTable(css) {
         if (!properties.has(property)) continue;
         if (!properties.get(property)[0].test(decl.value)) blocked.add(property);
         const {line,column} = decl.source.start;
-        entries.push({index,weight:weights[0],property,value:decl.value,important:!!decl.important,line,column});
+        entries.push({index,weight,property,value:decl.value,important:!!decl.important,line,column});
         if (entries.length>128) return null;
       }
     }
