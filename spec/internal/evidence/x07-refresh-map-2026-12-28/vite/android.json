@@ -1,0 +1,156 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "steps": [
+    {
+      "name": "initial",
+      "generation": 1,
+      "instance": "11081",
+      "text": "A 0",
+      "button": 14,
+      "revision": 1
+    },
+    {
+      "name": "tap",
+      "generation": 1,
+      "instance": "11081",
+      "text": "A 1",
+      "button": 14,
+      "revision": 2
+    },
+    {
+      "name": "first",
+      "generation": 2,
+      "instance": "11081",
+      "text": "A→B A 수락 1",
+      "button": 14,
+      "revision": 3
+    },
+    {
+      "name": "style",
+      "generation": 3,
+      "instance": "11081",
+      "text": "A→B A 수락 1",
+      "button": 14,
+      "revision": 4
+    },
+    {
+      "name": "second",
+      "generation": 4,
+      "instance": "11081",
+      "text": "B→C B 수락 1",
+      "button": 14,
+      "revision": 5
+    },
+    {
+      "name": "reset",
+      "generation": 5,
+      "instance": "11790",
+      "text": "D 0",
+      "button": 14,
+      "revision": 6
+    },
+    {
+      "name": "recovery",
+      "generation": 6,
+      "instance": "11790",
+      "text": "D→E D 수락 0",
+      "button": 14,
+      "revision": 7
+    }
+  ],
+  "events": [
+    {
+      "type": "built",
+      "generation": 1
+    },
+    {
+      "type": "ready",
+      "generation": 1
+    },
+    {
+      "type": "submitted",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "reloaded",
+      "generation": 2
+    },
+    {
+      "type": "refresh-accepted",
+      "generation": 2
+    },
+    {
+      "type": "submitted",
+      "generation": 2
+    },
+    {
+      "type": "pending",
+      "generation": 2
+    },
+    {
+      "type": "reloaded",
+      "generation": 3
+    },
+    {
+      "type": "style-update",
+      "generation": 3
+    },
+    {
+      "type": "submitted",
+      "generation": 3
+    },
+    {
+      "type": "pending",
+      "generation": 3
+    },
+    {
+      "type": "reloaded",
+      "generation": 4
+    },
+    {
+      "type": "refresh-accepted",
+      "generation": 4
+    },
+    {
+      "type": "submitted",
+      "generation": 4
+    },
+    {
+      "type": "pending",
+      "generation": 4
+    },
+    {
+      "type": "reloaded",
+      "generation": 5
+    },
+    {
+      "type": "refresh-fallback",
+      "generation": 5
+    },
+    {
+      "type": "submitted",
+      "generation": 5
+    },
+    {
+      "type": "pending",
+      "generation": 5
+    },
+    {
+      "type": "reloaded",
+      "generation": 6
+    },
+    {
+      "type": "refresh-accepted",
+      "generation": 6
+    },
+    {
+      "type": "submitted",
+      "generation": 6
+    }
+  ]
+}

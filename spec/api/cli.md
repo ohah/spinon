@@ -157,6 +157,8 @@ node packages/cli/src/main.mjs dev --project packages/cli/scripts/inspector --pl
 
 ## 문서 앱의 React Fast Refresh
 
+개발용 모듈 목록과 소스맵에서 교체 도우미는 `spinon/refresh/runtime.mjs`, `spinon/refresh/react.cjs`, `spinon/refresh/jsx.cjs`로 식별한다. 앱 파일의 경로는 프로젝트 기준으로 유지한다. Rspack은 교체 대상으로 확인한 앱의 .js 모듈을 ESM으로 처리한다. 이전 개발 기록과의 비교에서는 모듈 이름과 소스맵 해시가 달라질 수 있다. [경로 및 갱신 검사](../internal/evidence/x07-refresh-map-2026-12-28/README.md)
+
 2026-12-28 개발 경로에 추가했다. 예제 프로젝트를 새 디렉터리에 복사하고 실행한다.
 
 ```sh

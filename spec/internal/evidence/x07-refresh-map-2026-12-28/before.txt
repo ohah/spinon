@@ -1,0 +1,226 @@
+✖ vite web에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (209.112875ms)
+✖ vite android에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (119.476083ms)
+✖ vite ios에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (115.063417ms)
+✖ rspack web에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (84.821542ms)
+✖ rspack android에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (46.544708ms)
+✖ rspack ios에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (45.0655ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 718.456875
+
+✖ failing tests:
+
+test at packages/cli/test/refresh-map.test.mjs:14:3
+✖ vite web에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (209.112875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+        bytes: 915654,
+        name: 'app.js',
+        sha256: '69315957e32fc1c2beeb1508317074f0a3aefbaf67641ef7244ae5a20e99ca42'
+      },
+      {
+  +     bytes: 18015,
+  -     bytes: 17941,
+        name: 'app.js.map',
+  +     sha256: '6d3477044b46e577422dc21e611f8026f1f9276637e5e377cee05c5472940bf2'
+  -     sha256: '858a5d6d876fa85300287561d89ad13dbcc56a536f9c96160c5bbdd0bcdc6034'
+      },
+      {
+        bytes: 517,
+        name: 'index.html',
+        sha256: '60f80db0c7b15bed9d6c3115db2cb13d4fead8975cc4d2a5e524da41f10e3192'
+
+      at TestContext.<anonymous> (packages/cli/test/refresh-map.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { name: 'app.js', bytes: 915654, sha256: '69315957e32fc1c2beeb1508317074f0a3aefbaf67641ef7244ae5a20e99ca42' }, { name: 'app.js.map', bytes: 18015, sha256: '6d3477044b46e577422dc21e611f8026f1f9276637e5e377cee05c5472940bf2' }, { name: 'index.html', bytes: 517, sha256: '60f80db0c7b15bed9d6c3115db2cb13d4fead8975cc4d2a5e524da41f10e3192' } ],
+    expected: [ { name: 'app.js', bytes: 915654, sha256: '69315957e32fc1c2beeb1508317074f0a3aefbaf67641ef7244ae5a20e99ca42' }, { name: 'app.js.map', bytes: 17941, sha256: '858a5d6d876fa85300287561d89ad13dbcc56a536f9c96160c5bbdd0bcdc6034' }, { name: 'index.html', bytes: 517, sha256: '60f80db0c7b15bed9d6c3115db2cb13d4fead8975cc4d2a5e524da41f10e3192' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at packages/cli/test/refresh-map.test.mjs:14:3
+✖ vite android에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (119.476083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+        bytes: 673011,
+        name: 'app.js',
+        sha256: 'cc3b8bc0a2b97833ae9d7a5b2efd771f440dc8e104063895aa05a349b56c4ac7'
+      },
+      {
+  +     bytes: 13502,
+  -     bytes: 13428,
+        name: 'app.js.map',
+  +     sha256: '3a4e77e3803ba5238b451b9d6af3597db28cff5f816ec7d7c341e2dee6bd0fef'
+  -     sha256: 'd438285728654bcbf8aa273f4632a03666be703cde37d20efe10bb00016209e4'
+      },
+      {
+        bytes: 485,
+        name: 'shell.html',
+        sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c'
+
+      at TestContext.<anonymous> (packages/cli/test/refresh-map.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { name: 'app.js', bytes: 673011, sha256: 'cc3b8bc0a2b97833ae9d7a5b2efd771f440dc8e104063895aa05a349b56c4ac7' }, { name: 'app.js.map', bytes: 13502, sha256: '3a4e77e3803ba5238b451b9d6af3597db28cff5f816ec7d7c341e2dee6bd0fef' }, { name: 'shell.html', bytes: 485, sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c' } ],
+    expected: [ { name: 'app.js', bytes: 673011, sha256: 'cc3b8bc0a2b97833ae9d7a5b2efd771f440dc8e104063895aa05a349b56c4ac7' }, { name: 'app.js.map', bytes: 13428, sha256: 'd438285728654bcbf8aa273f4632a03666be703cde37d20efe10bb00016209e4' }, { name: 'shell.html', bytes: 485, sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at packages/cli/test/refresh-map.test.mjs:14:3
+✖ vite ios에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (115.063417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+        bytes: 673011,
+        name: 'app.js',
+        sha256: 'cc3b8bc0a2b97833ae9d7a5b2efd771f440dc8e104063895aa05a349b56c4ac7'
+      },
+      {
+  +     bytes: 13502,
+  -     bytes: 13428,
+        name: 'app.js.map',
+  +     sha256: '3a4e77e3803ba5238b451b9d6af3597db28cff5f816ec7d7c341e2dee6bd0fef'
+  -     sha256: 'd438285728654bcbf8aa273f4632a03666be703cde37d20efe10bb00016209e4'
+      },
+      {
+        bytes: 485,
+        name: 'shell.html',
+        sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c'
+
+      at TestContext.<anonymous> (packages/cli/test/refresh-map.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { name: 'app.js', bytes: 673011, sha256: 'cc3b8bc0a2b97833ae9d7a5b2efd771f440dc8e104063895aa05a349b56c4ac7' }, { name: 'app.js.map', bytes: 13502, sha256: '3a4e77e3803ba5238b451b9d6af3597db28cff5f816ec7d7c341e2dee6bd0fef' }, { name: 'shell.html', bytes: 485, sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c' } ],
+    expected: [ { name: 'app.js', bytes: 673011, sha256: 'cc3b8bc0a2b97833ae9d7a5b2efd771f440dc8e104063895aa05a349b56c4ac7' }, { name: 'app.js.map', bytes: 13428, sha256: 'd438285728654bcbf8aa273f4632a03666be703cde37d20efe10bb00016209e4' }, { name: 'shell.html', bytes: 485, sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at packages/cli/test/refresh-map.test.mjs:14:3
+✖ rspack web에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (84.821542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+  +     bytes: 1182914,
+  -     bytes: 1182926,
+        name: 'app.js',
+  +     sha256: '848dd87041db587f2d31c41841130dcc3ee75011eab9e1b83f78ec9aae58f2d8'
+  -     sha256: '1c75b46217169555b6ffc86635c0d1ad9fd6c473456fab18b624a115a2e2e29d'
+      },
+      {
+  +     bytes: 35230,
+  -     bytes: 35156,
+        name: 'app.js.map',
+  +     sha256: 'e7d7cd36ea29e8d14d74fe97a5f4c4bcbdf4a3430050a0e006c058632df090a9'
+  -     sha256: 'e195c36a15fd533b41c55e80fc1c281e526a7be42885360d8d7752c0d66c53bc'
+      },
+      {
+        bytes: 517,
+        name: 'index.html',
+        sha256: '60f80db0c7b15bed9d6c3115db2cb13d4fead8975cc4d2a5e524da41f10e3192'
+
+      at TestContext.<anonymous> (packages/cli/test/refresh-map.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { name: 'app.js', bytes: 1182914, sha256: '848dd87041db587f2d31c41841130dcc3ee75011eab9e1b83f78ec9aae58f2d8' }, { name: 'app.js.map', bytes: 35230, sha256: 'e7d7cd36ea29e8d14d74fe97a5f4c4bcbdf4a3430050a0e006c058632df090a9' }, { name: 'index.html', bytes: 517, sha256: '60f80db0c7b15bed9d6c3115db2cb13d4fead8975cc4d2a5e524da41f10e3192' } ],
+    expected: [ { name: 'app.js', bytes: 1182926, sha256: '1c75b46217169555b6ffc86635c0d1ad9fd6c473456fab18b624a115a2e2e29d' }, { name: 'app.js.map', bytes: 35156, sha256: 'e195c36a15fd533b41c55e80fc1c281e526a7be42885360d8d7752c0d66c53bc' }, { name: 'index.html', bytes: 517, sha256: '60f80db0c7b15bed9d6c3115db2cb13d4fead8975cc4d2a5e524da41f10e3192' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at packages/cli/test/refresh-map.test.mjs:14:3
+✖ rspack android에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (46.544708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+  +     bytes: 864300,
+  -     bytes: 864312,
+        name: 'app.js',
+  +     sha256: 'd73a0be58bcd7eee1ec5987c8a7408ddbe798db2ba00883a340e2ea48ac3f5b3'
+  -     sha256: '76c3cb8df2bec5dfa677c97b242d6a5ade0684c9374007531548caaf0b13c103'
+      },
+      {
+  +     bytes: 26845,
+  -     bytes: 26771,
+        name: 'app.js.map',
+  +     sha256: 'c5938ecd74f0ffda81c6bbfe02b8bf4733518b2e0e2991a4d4801afdb8ef73c1'
+  -     sha256: '7b30d370d7343556622b2366c283c3e773dd1c95b111c088dcf6acccbc5d83ed'
+      },
+      {
+        bytes: 485,
+        name: 'shell.html',
+        sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c'
+
+      at TestContext.<anonymous> (packages/cli/test/refresh-map.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { name: 'app.js', bytes: 864300, sha256: 'd73a0be58bcd7eee1ec5987c8a7408ddbe798db2ba00883a340e2ea48ac3f5b3' }, { name: 'app.js.map', bytes: 26845, sha256: 'c5938ecd74f0ffda81c6bbfe02b8bf4733518b2e0e2991a4d4801afdb8ef73c1' }, { name: 'shell.html', bytes: 485, sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c' } ],
+    expected: [ { name: 'app.js', bytes: 864312, sha256: '76c3cb8df2bec5dfa677c97b242d6a5ade0684c9374007531548caaf0b13c103' }, { name: 'app.js.map', bytes: 26771, sha256: '7b30d370d7343556622b2366c283c3e773dd1c95b111c088dcf6acccbc5d83ed' }, { name: 'shell.html', bytes: 485, sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at packages/cli/test/refresh-map.test.mjs:14:3
+✖ rspack ios에서 프로젝트 위치를 바꿔도 교체 도우미 경로가 같다 (45.0655ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+  +     bytes: 864300,
+  -     bytes: 864312,
+        name: 'app.js',
+  +     sha256: 'd73a0be58bcd7eee1ec5987c8a7408ddbe798db2ba00883a340e2ea48ac3f5b3'
+  -     sha256: '76c3cb8df2bec5dfa677c97b242d6a5ade0684c9374007531548caaf0b13c103'
+      },
+      {
+  +     bytes: 26845,
+  -     bytes: 26771,
+        name: 'app.js.map',
+  +     sha256: 'c5938ecd74f0ffda81c6bbfe02b8bf4733518b2e0e2991a4d4801afdb8ef73c1'
+  -     sha256: '7b30d370d7343556622b2366c283c3e773dd1c95b111c088dcf6acccbc5d83ed'
+      },
+      {
+        bytes: 485,
+        name: 'shell.html',
+        sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c'
+
+      at TestContext.<anonymous> (packages/cli/test/refresh-map.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { name: 'app.js', bytes: 864300, sha256: 'd73a0be58bcd7eee1ec5987c8a7408ddbe798db2ba00883a340e2ea48ac3f5b3' }, { name: 'app.js.map', bytes: 26845, sha256: 'c5938ecd74f0ffda81c6bbfe02b8bf4733518b2e0e2991a4d4801afdb8ef73c1' }, { name: 'shell.html', bytes: 485, sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c' } ],
+    expected: [ { name: 'app.js', bytes: 864312, sha256: '76c3cb8df2bec5dfa677c97b242d6a5ade0684c9374007531548caaf0b13c103' }, { name: 'app.js.map', bytes: 26771, sha256: '7b30d370d7343556622b2366c283c3e773dd1c95b111c088dcf6acccbc5d83ed' }, { name: 'shell.html', bytes: 485, sha256: '725ef30cd2565ebce5c706ae0224462a0ac2c1d2c61498aa829a492d284f9e4c' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

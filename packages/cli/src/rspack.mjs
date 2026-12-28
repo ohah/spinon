@@ -82,6 +82,8 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
     plugins,infrastructureLogging:{level:'error'},
     resolve:{alias,extensions:['.js','.jsx','.ts','.tsx','.mjs','.json']},
     module:{rules:[
+      // 교체 대상은 ESM으로 검증됐다. 상위 package.json 유무로 .js의 모듈 종류와 정렬이 바뀌지 않게 한다.
+      ...(part?.key ? [{test:path=>path.endsWith('.js') && part.sources.has(path),type:'javascript/esm'}] : []),
       ...(!component ? [{test:tanStackModule,enforce:'pre',loader}] : []),
       ...(component?.framework==='vue' && component.mobile ? [
         {test:/\/vue-router\/dist\/devtools-[\w-]+\.mjs$/,enforce:'pre',loader},

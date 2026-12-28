@@ -16,6 +16,9 @@ const touch = require.resolve('@spinon/platform/touch');
 const extension = require.resolve('@spinon/platform/native');
 const rendererCore = createRequire(documentHost).resolve('@spinon/renderer');
 const adapters = new Map([
+  [runtime,'spinon/refresh/runtime.mjs'],
+  [shared.react,'spinon/refresh/react.cjs'],
+  [shared['react/jsx-runtime'],'spinon/refresh/jsx.cjs'],
   [virtualList,'spinon/virtual-list.mjs'],
   [documentHost,'spinon/document.mjs'],
   [extension,'spinon/native.mjs'],
