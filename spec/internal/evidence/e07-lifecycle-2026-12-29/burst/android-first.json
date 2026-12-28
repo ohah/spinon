@@ -1,0 +1,387 @@
+{
+  "platform": "android",
+  "kind": "probe",
+  "steps": [
+    {
+      "stage": "initial",
+      "screens": [
+        {
+          "phase": "portrait",
+          "labels": [
+            "회전 시험",
+            "세션 f9cab27e",
+            "활성 0",
+            "여백 48.762 0 24 0",
+            "입력 0 0 0"
+          ],
+          "width": 1080,
+          "height": 2400,
+          "button": 126,
+          "x": 540,
+          "y": 727
+        }
+      ],
+      "scene": {
+        "pid": "21789",
+        "generation": 1,
+        "revision": 1,
+        "frame": 1,
+        "viewport": [
+          411.4285583496094,
+          841.5237426757812
+        ],
+        "scale": 2.625,
+        "node": 20,
+        "bounds": [
+          63,
+          535.5,
+          953.9999389648438,
+          126
+        ]
+      },
+      "memory": {
+        "rssKiB": 204720,
+        "pssKiB": 79194,
+        "nativeKiB": 30338,
+        "threads": 29
+      },
+      "ms": 2681
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "phase": "wide",
+          "labels": [
+            "회전 시험",
+            "세션 f9cab27e",
+            "활성 0",
+            "여백 24 0 24 48.762",
+            "입력 0 0 0"
+          ],
+          "width": 2400,
+          "height": 1080,
+          "button": 147,
+          "x": 1264,
+          "y": 672.5
+        },
+        {
+          "phase": "pressed",
+          "labels": [
+            "회전 시험",
+            "세션 f9cab27e",
+            "활성 0",
+            "여백 24 0 24 48.762",
+            "입력 64 64 64"
+          ],
+          "width": 2400,
+          "height": 1080,
+          "button": 147,
+          "x": 1264,
+          "y": 672.5
+        },
+        {
+          "phase": "active",
+          "labels": [
+            "회전 시험",
+            "세션 f9cab27e",
+            "활성 1",
+            "여백 24 0 24 48.762",
+            "입력 64 64 64"
+          ],
+          "width": 2400,
+          "height": 1080,
+          "button": 147,
+          "x": 1264,
+          "y": 672.5
+        },
+        {
+          "phase": "portrait",
+          "labels": [
+            "회전 시험",
+            "세션 f9cab27e",
+            "활성 1",
+            "여백 48.762 0 24 0",
+            "입력 64 64 64"
+          ],
+          "width": 1080,
+          "height": 2400,
+          "button": 126,
+          "x": 540,
+          "y": 727
+        }
+      ],
+      "scene": {
+        "pid": "21789",
+        "generation": 1,
+        "revision": 28,
+        "frame": 113,
+        "viewport": [
+          411.4285583496094,
+          841.5237426757812
+        ],
+        "scale": 2.625,
+        "node": 20,
+        "bounds": [
+          63,
+          535.5,
+          953.9999389648438,
+          126
+        ]
+      },
+      "memory": {
+        "rssKiB": 212976,
+        "pssKiB": 85489,
+        "nativeKiB": 31083,
+        "threads": 29
+      },
+      "ms": 23501
+    },
+    {
+      "stage": "build-error",
+      "screens": [
+        {
+          "phase": "portrait",
+          "labels": [
+            "회전 시험",
+            "세션 f9cab27e",
+            "활성 1",
+            "여백 48.762 0 24 0",
+            "입력 64 64 64",
+            "빌드 오류  ·  App.jsx:36:6\n수정한 파일을 저장하면 다시 시도합니다."
+          ],
+          "width": 1080,
+          "height": 2400,
+          "button": 126,
+          "x": 540,
+          "y": 727
+        }
+      ],
+      "scene": {
+        "pid": "21789",
+        "generation": 1,
+        "revision": 28,
+        "frame": 113,
+        "viewport": [
+          411.4285583496094,
+          841.5237426757812
+        ],
+        "scale": 2.625,
+        "node": 20,
+        "bounds": [
+          63,
+          535.5,
+          953.9999389648438,
+          126
+        ]
+      },
+      "memory": {
+        "rssKiB": 217456,
+        "pssKiB": 86352,
+        "nativeKiB": 31670,
+        "threads": 29
+      },
+      "ms": 26857
+    },
+    {
+      "stage": "fixed",
+      "screens": [
+        {
+          "phase": "portrait",
+          "labels": [
+            "회전 시험",
+            "세션 c7bd456a",
+            "활성 0",
+            "여백 48.762 0 24 0",
+            "입력 0 0 0"
+          ],
+          "width": 1080,
+          "height": 2400,
+          "button": 126,
+          "x": 540,
+          "y": 727
+        }
+      ],
+      "scene": {
+        "pid": "23327",
+        "generation": 2,
+        "revision": 29,
+        "frame": 1,
+        "viewport": [
+          411.4285583496094,
+          841.5237426757812
+        ],
+        "scale": 2.625,
+        "node": 20,
+        "bounds": [
+          63,
+          535.5,
+          953.9999389648438,
+          126
+        ]
+      },
+      "memory": {
+        "rssKiB": 204992,
+        "pssKiB": 79352,
+        "nativeKiB": 30335,
+        "threads": 28
+      },
+      "ms": 31312
+    },
+    {
+      "stage": "reloaded",
+      "screens": [
+        {
+          "phase": "portrait",
+          "labels": [
+            "회전 시험",
+            "세션 2338bccb",
+            "활성 0",
+            "여백 48.762 0 24 0",
+            "입력 0 0 0"
+          ],
+          "width": 1080,
+          "height": 2400,
+          "button": 126,
+          "x": 540,
+          "y": 727
+        }
+      ],
+      "scene": {
+        "pid": "23607",
+        "generation": 4,
+        "revision": 30,
+        "frame": 1,
+        "viewport": [
+          411.4285583496094,
+          841.5237426757812
+        ],
+        "scale": 2.625,
+        "node": 20,
+        "bounds": [
+          63,
+          535.5,
+          953.9999389648438,
+          126
+        ]
+      },
+      "memory": {
+        "rssKiB": 204992,
+        "pssKiB": 79482,
+        "nativeKiB": 30230,
+        "threads": 29
+      },
+      "ms": 37049
+    },
+    {
+      "stage": "tap",
+      "screens": [
+        {
+          "phase": "recovered",
+          "labels": [
+            "회전 시험",
+            "세션 2338bccb",
+            "활성 0",
+            "여백 48.762 0 24 0",
+            "입력 1 1 1"
+          ],
+          "width": 1080,
+          "height": 2400,
+          "button": 126,
+          "x": 540,
+          "y": 727
+        }
+      ],
+      "scene": {
+        "pid": "23607",
+        "generation": 4,
+        "revision": 31,
+        "frame": 3,
+        "viewport": [
+          411.4285583496094,
+          841.5237426757812
+        ],
+        "scale": 2.625,
+        "node": 20,
+        "bounds": [
+          63,
+          535.5,
+          953.9999389648438,
+          126
+        ]
+      },
+      "memory": {
+        "rssKiB": 206448,
+        "pssKiB": 79501,
+        "nativeKiB": 30425,
+        "threads": 30
+      },
+      "ms": 42186
+    }
+  ],
+  "scans": [],
+  "events": [
+    {
+      "type": "built",
+      "generation": 1
+    },
+    {
+      "type": "ready",
+      "generation": 1
+    },
+    {
+      "type": "submitted",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "build-error",
+      "generation": 1,
+      "code": "BUILD",
+      "file": "App.jsx",
+      "row": 36
+    },
+    {
+      "type": "diagnostic",
+      "code": "BUILD",
+      "file": "App.jsx",
+      "row": 36
+    },
+    {
+      "type": "reloaded",
+      "generation": 2
+    },
+    {
+      "type": "submitted",
+      "generation": 2
+    },
+    {
+      "type": "reloaded",
+      "generation": 3
+    },
+    {
+      "type": "runtime-error",
+      "generation": 3,
+      "code": "RUNTIME",
+      "file": "App.jsx",
+      "row": 2
+    },
+    {
+      "type": "reloaded",
+      "generation": 4
+    },
+    {
+      "type": "submitted",
+      "generation": 4
+    }
+  ],
+  "restored": true,
+  "exit": 0
+}

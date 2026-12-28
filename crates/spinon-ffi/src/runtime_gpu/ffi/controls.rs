@@ -240,16 +240,19 @@ impl RuntimeGpuHost {
         self.wait_and_publish(sequence, remaining, WaitAndPublishOptions::default())
     }
 
-    fn controls_json(&self) -> Option<CString> {
+    fn controls_json(&self, revision: u64) -> Option<CString> {
         let (seq, scene) = self.presentation.lock_current();
         let scene = scene
             .as_ref()
             .filter(|s| s.presented && s.sequence == seq)?;
         let doc = self.session.document_for_scene(scene.snapshot.key())?;
         let data = serde_json::to_string(&controls(&doc, &scene.snapshot, seq)).ok()?;
-        (self.presentation_sequence() == seq)
-            .then(|| CString::new(data).ok())
-            .flatten()
+        if self.presentation_sequence() != seq {
+            return None;
+        }
+        let json = CString::new(data).ok()?;
+        lock(&self.taps).remember(revision, seq, doc, scene.snapshot.clone());
+        Some(json)
     }
 
     fn edit_text(
@@ -280,8 +283,51 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_controls(
     host: *mut SpinonRuntimeGpuHost,
 ) -> *mut c_char {
     raw_host(host)
-        .and_then(RuntimeGpuHost::controls_json)
+        .and_then(|host| host.controls_json(0))
         .map_or(ptr::null_mut(), CString::into_raw)
+}
+
+/// 일반 터치 대조용 순번과 함께 컨트롤을 읽습니다.
+///
+/// # Safety
+/// 유효한 호스트의 렌더 큐에서 순서대로 호출합니다. 반환한 문자열은 controls_free로 반납합니다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_runtime_gpu_host_touch_controls(
+    host: *mut SpinonRuntimeGpuHost,
+    revision: u64,
+) -> *mut c_char {
+    raw_host(host)
+        .and_then(|h| h.controls_json(revision))
+        .map_or(ptr::null_mut(), CString::into_raw)
+}
+
+/// 전달된 두 결과 사이에서 해당 지점이 같은 일반 버튼을 계속 가리켰으면 1입니다.
+///
+/// # Safety
+/// 호스트의 렌더 큐에서 호출하고 같은 큐에서 판정 직후 한 번만 탭을 보냅니다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_runtime_gpu_host_same_button(
+    host: *mut SpinonRuntimeGpuHost,
+    from: u64,
+    to: u64,
+    x: f32,
+    y: f32,
+) -> i32 {
+    let Some(host) = raw_host(host) else { return 0 };
+    let (seq, scene) = host.presentation.lock_current();
+    let Some(scene) = scene.as_ref().filter(|s| s.presented && s.sequence == seq) else {
+        return 0;
+    };
+    let point = [x, y];
+    let same = lock(&host.taps).matches(from, to, seq, point);
+    let matches = same
+        || host
+            .session
+            .document_for_scene(scene.snapshot.key())
+            .is_some_and(|doc| {
+                lock(&host.taps).still_matches([from, to], seq, point, doc, scene.snapshot.clone())
+            });
+    i32::from(matches && host.presentation_sequence() == seq)
 }
 
 #[unsafe(no_mangle)]

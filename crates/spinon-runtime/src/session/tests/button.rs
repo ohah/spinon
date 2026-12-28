@@ -286,9 +286,12 @@ fn presented_activation_is_distinct_from_numeric_dispatch_and_rejects_stale_inpu
         OK
     );
     assert_eq!(eval(&session, "button:error").status, OK);
-    assert_ne!(session.dispatch_presented(key, id).status, OK);
+    // JS에서 실패한 호출을 미전달로 분류하면 터치가 두 번 실행된다.
+    let failed = session.try_dispatch_presented(key, id).unwrap();
+    assert_ne!(failed.status, OK);
     assert_eq!(session.dispatch_presented(key, id).status, OK);
     assert_eq!(eval(&session, "button:remove").status, OK);
+    assert!(session.try_dispatch_presented(key, id).is_err());
     assert_ne!(session.dispatch_presented(key, id).status, OK);
     let operations = read(&session, |r| r.operation_order.lock().unwrap().clone());
     assert_eq!(operations, ["dispatch:47", "activate:47", "activate:47"]);

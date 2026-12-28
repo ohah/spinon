@@ -1,0 +1,1410 @@
+{
+  "platform": "ios",
+  "kind": "full",
+  "steps": [
+    {
+      "stage": "initial",
+      "screens": [
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 0",
+            "여백 62 0 34 0",
+            "입력 0 0 0"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 1,
+        "frame": 2,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 239632,
+        "threads": 24
+      },
+      "ms": 4528
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 0",
+            "여백 0 62 20 62",
+            "입력 0 0 0"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 0",
+            "여백 0 62 20 62",
+            "입력 4 4 4"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 1",
+            "여백 0 62 20 62",
+            "입력 4 4 4"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 1",
+            "여백 62 0 34 0",
+            "입력 4 4 4"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 9,
+        "frame": 15,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 254000,
+        "threads": 24
+      },
+      "ms": 29986
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 1",
+            "여백 0 62 20 62",
+            "입력 4 4 4"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 1",
+            "여백 0 62 20 62",
+            "입력 8 8 8"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 2",
+            "여백 0 62 20 62",
+            "입력 8 8 8"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 2",
+            "여백 62 0 34 0",
+            "입력 8 8 8"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 15,
+        "frame": 28,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 239376,
+        "threads": 23
+      },
+      "ms": 49389
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 2",
+            "여백 0 62 20 62",
+            "입력 8 8 8"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 2",
+            "여백 0 62 20 62",
+            "입력 12 12 12"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 3",
+            "여백 0 62 20 62",
+            "입력 12 12 12"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 3",
+            "여백 62 0 34 0",
+            "입력 12 12 12"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 21,
+        "frame": 41,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 214384,
+        "threads": 23
+      },
+      "ms": 69696
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 3",
+            "여백 0 62 20 62",
+            "입력 12 12 12"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 3",
+            "여백 0 62 20 62",
+            "입력 16 16 16"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 4",
+            "여백 0 62 20 62",
+            "입력 16 16 16"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 4",
+            "여백 62 0 34 0",
+            "입력 16 16 16"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 27,
+        "frame": 54,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 216528,
+        "threads": 23
+      },
+      "ms": 89277
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 4",
+            "여백 0 62 20 62",
+            "입력 16 16 16"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 4",
+            "여백 0 62 20 62",
+            "입력 20 20 20"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 5",
+            "여백 0 62 20 62",
+            "입력 20 20 20"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 5",
+            "여백 62 0 34 0",
+            "입력 20 20 20"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 34,
+        "frame": 67,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 218352,
+        "threads": 22
+      },
+      "ms": 109161
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 5",
+            "여백 0 62 20 62",
+            "입력 20 20 20"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 5",
+            "여백 0 62 20 62",
+            "입력 24 24 24"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 6",
+            "여백 0 62 20 62",
+            "입력 24 24 24"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 6",
+            "여백 62 0 34 0",
+            "입력 24 24 24"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 40,
+        "frame": 80,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 215280,
+        "threads": 22
+      },
+      "ms": 128972
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 6",
+            "여백 0 62 20 62",
+            "입력 24 24 24"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 6",
+            "여백 0 62 20 62",
+            "입력 28 28 28"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 7",
+            "여백 0 62 20 62",
+            "입력 28 28 28"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 7",
+            "여백 62 0 34 0",
+            "입력 28 28 28"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 46,
+        "frame": 93,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 218896,
+        "threads": 23
+      },
+      "ms": 149223
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 7",
+            "여백 0 62 20 62",
+            "입력 28 28 28"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 7",
+            "여백 0 62 20 62",
+            "입력 32 32 32"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 8",
+            "여백 0 62 20 62",
+            "입력 32 32 32"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 8",
+            "여백 62 0 34 0",
+            "입력 32 32 32"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 52,
+        "frame": 106,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 220096,
+        "threads": 23
+      },
+      "ms": 168789
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 8",
+            "여백 0 62 20 62",
+            "입력 32 32 32"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 8",
+            "여백 0 62 20 62",
+            "입력 36 36 36"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 9",
+            "여백 0 62 20 62",
+            "입력 36 36 36"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 9",
+            "여백 62 0 34 0",
+            "입력 36 36 36"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 58,
+        "frame": 120,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 176016,
+        "threads": 23
+      },
+      "ms": 189614
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 9",
+            "여백 0 62 20 62",
+            "입력 36 36 36"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 9",
+            "여백 0 62 20 62",
+            "입력 40 40 40"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 10",
+            "여백 0 62 20 62",
+            "입력 40 40 40"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 10",
+            "여백 62 0 34 0",
+            "입력 40 40 40"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 64,
+        "frame": 133,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 178144,
+        "threads": 23
+      },
+      "ms": 209818
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 10",
+            "여백 0 62 20 62",
+            "입력 40 40 40"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 10",
+            "여백 0 62 20 62",
+            "입력 44 44 44"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 11",
+            "여백 0 62 20 62",
+            "입력 44 44 44"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 11",
+            "여백 62 0 34 0",
+            "입력 44 44 44"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 70,
+        "frame": 146,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 178144,
+        "threads": 23
+      },
+      "ms": 229862
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 11",
+            "여백 0 62 20 62",
+            "입력 44 44 44"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 11",
+            "여백 0 62 20 62",
+            "입력 48 48 48"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 12",
+            "여백 0 62 20 62",
+            "입력 48 48 48"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 12",
+            "여백 62 0 34 0",
+            "입력 48 48 48"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 76,
+        "frame": 158,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 153200,
+        "threads": 23
+      },
+      "ms": 251415
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 12",
+            "여백 0 62 20 62",
+            "입력 48 48 48"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 12",
+            "여백 0 62 20 62",
+            "입력 52 52 52"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 13",
+            "여백 0 62 20 62",
+            "입력 52 52 52"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 13",
+            "여백 62 0 34 0",
+            "입력 52 52 52"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 82,
+        "frame": 171,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 104368,
+        "threads": 23
+      },
+      "ms": 278361
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 13",
+            "여백 0 62 20 62",
+            "입력 52 52 52"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 13",
+            "여백 0 62 20 62",
+            "입력 56 56 56"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 14",
+            "여백 0 62 20 62",
+            "입력 56 56 56"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 14",
+            "여백 62 0 34 0",
+            "입력 56 56 56"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ],
+      "scene": {
+        "pid": "37095",
+        "generation": 1,
+        "revision": 87,
+        "frame": 184,
+        "viewport": [
+          402,
+          778
+        ],
+        "scale": 3,
+        "node": 20,
+        "bounds": [
+          72,
+          612,
+          1062,
+          144
+        ]
+      },
+      "memory": {
+        "rssKiB": 103216,
+        "threads": 23
+      },
+      "ms": 294951
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 14",
+            "여백 0 62 20 62",
+            "입력 56 56 56"
+          ],
+          "phase": "wide",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 14",
+            "여백 0 62 20 62",
+            "입력 59 59 59"
+          ],
+          "phase": "pressed",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 56,
+          "height": 402,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 15",
+            "여백 0 62 20 62",
+            "입력 59 59 59"
+          ],
+          "phase": "active",
+          "width": 874,
+          "x": 437,
+          "y": 232
+        },
+        {
+          "button": 48,
+          "height": 874,
+          "labels": [
+            "회전 시험",
+            "세션 6e5ea05b",
+            "활성 15",
+            "여백 62 0 34 0",
+            "입력 59 59 59"
+          ],
+          "phase": "portrait",
+          "width": 402,
+          "x": 201,
+          "y": 290
+        }
+      ]
+    }
+  ],
+  "scans": [
+    {
+      "stage": "initial",
+      "status": 255,
+      "leaks": null,
+      "bytes": null
+    }
+  ],
+  "events": [
+    {
+      "type": "built",
+      "generation": 1
+    },
+    {
+      "type": "ready",
+      "generation": 1
+    },
+    {
+      "type": "submitted",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    }
+  ],
+  "restored": true,
+  "exit": 0
+}

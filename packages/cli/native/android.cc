@@ -149,8 +149,9 @@ Java_dev_spinon_counter_SpinonActivity_external(JNIEnv *env, jclass, jlong ptr, 
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_dev_spinon_counter_SpinonActivity_tap(JNIEnv *, jclass, jlong ptr, jfloat x, jfloat y) {
-  return app(ptr)->result(app(ptr)->tap(x, y));
+Java_dev_spinon_counter_SpinonActivity_tap(JNIEnv *, jclass, jlong ptr, jfloat x, jfloat y,
+                                           jlong from, jlong to, jboolean touch) {
+  return app(ptr)->result(app(ptr)->tap(x, y, from, to, touch));
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -191,9 +192,15 @@ Java_dev_spinon_counter_SpinonActivity_refreshDocument(JNIEnv *, jclass, jlong p
   return state;
 }
 
+extern "C" JNIEXPORT jboolean JNICALL
+Java_dev_spinon_counter_SpinonActivity_sameButton(JNIEnv *, jclass, jlong ptr, jlong from,
+                                                  jlong to, jfloat x, jfloat y) {
+  return app(ptr)->sameButton(from, to, x, y);
+}
+
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_dev_spinon_counter_SpinonActivity_controls(JNIEnv *env, jclass, jlong ptr) {
-  const auto json = app(ptr)->controls();
+Java_dev_spinon_counter_SpinonActivity_controls(JNIEnv *env, jclass, jlong ptr, jlong revision) {
+  const auto json = app(ptr)->controls(revision);
   if (json.empty() || json.size() > INT32_MAX) return nullptr;
   auto bytes = env->NewByteArray(static_cast<jsize>(json.size()));
   if (bytes) env->SetByteArrayRegion(bytes, 0, static_cast<jsize>(json.size()),

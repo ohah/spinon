@@ -1,0 +1,7 @@
+--------- beginning of main
+12-29 01:27:38.354 20904 20946 E SpinonE07c: tap -1
+12-29 01:27:38.354 20904 20946 E SpinonE07c: 입력 대상과 현재 문서가 일치하지 않습니다 enqueue_total_us=1 response_wait_us=442 submit_total_us=443 response_report_append_us=1
+12-29 01:27:38.354 20904 20946 I SpinonE07c: no-controls false 5
+12-29 01:27:41.271 20904 20946 E SpinonE07c: tap -1
+12-29 01:27:41.271 20904 20946 E SpinonE07c: 입력 대상과 현재 문서가 일치하지 않습니다 enqueue_total_us=1 response_wait_us=256 submit_total_us=258 response_report_append_us=1
+12-29 01:27:41.271 20904 20946 I SpinonE07c: no-controls false 41

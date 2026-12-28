@@ -408,6 +408,11 @@ int32_t spinon_runtime_gpu_host_sync_viewport(SpinonRuntimeGpuHost *host,
    지정하고 이름이 비지 않으면 screenTitle이 true입니다. 성공 시 반환한 문자열은
    spinon_runtime_gpu_controls_free에 한 번 넘깁니다. 오류 시 NULL입니다. */
 char *spinon_runtime_gpu_host_controls(SpinonRuntimeGpuHost *host);
+/* 렌더 큐의 일반 탭 전용입니다. 순번은 호스트별 1부터 증가합니다.
+   반납 규칙은 controls와 같습니다. 연속된 표시 결과의 같은 버튼만 1입니다. */
+char *spinon_runtime_gpu_host_touch_controls(SpinonRuntimeGpuHost *host, uint64_t revision);
+int32_t spinon_runtime_gpu_host_same_button(SpinonRuntimeGpuHost *host,
+    uint64_t from, uint64_t to, float x_px, float y_px);
 /* 렌더 큐에서만 호출합니다. 직전 제출 화면의 물리 좌표에서 외부 링크 후보를 읽습니다.
    내부 이동·대상 없음·오래된 장면은 NULL, 잘못된 표현은 빈 문자열입니다.
    NULL이 아닌 반환값은 controls_free로 한 번 해제합니다. 허용 여부는 호스트가 판정합니다. */
@@ -434,7 +439,8 @@ int32_t spinon_runtime_gpu_host_system_back(SpinonRuntimeGpuHost *host,
 int32_t spinon_runtime_gpu_host_edit_text(SpinonRuntimeGpuHost *host,
     uint64_t node, const uint16_t *text, size_t length, uint64_t timeout_ms,
     char *output, size_t output_capacity);
-/* draw와 같은 큐에서 표시한 장면의 물리 픽셀을 전달합니다. 성공 뒤 다시 draw합니다. */
+/* draw와 같은 큐에서 표시한 장면의 물리 픽셀을 전달합니다. 성공 뒤 다시 draw합니다.
+   -13은 JS 호출 전 대상 거절입니다. 나머지 실패에는 탭을 재전송하지 않습니다. */
 int32_t spinon_runtime_gpu_host_tap(
     SpinonRuntimeGpuHost *host, float x_px, float y_px,
     uint64_t layout_timeout_millis, char *output, size_t output_capacity);

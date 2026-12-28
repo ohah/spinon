@@ -76,6 +76,8 @@ const ERR_QUEUE_FULL: i32 = -5;
 const ERR_CLOSED: i32 = -6;
 const ERR_WORKER: i32 = -7;
 const ERR_CANCELLED: i32 = -8;
+// 대상 확인에서 JS 호출 전에 끝난 경우만 소유 스레드가 돌려주는 내부 값이다.
+const TARGET_REJECTED: i32 = -13;
 
 struct RuntimeControl {
     document_wakeup: Option<Arc<dyn Fn() + Send + Sync>>,
@@ -712,10 +714,28 @@ impl RuntimeSession {
         key: spinon_render::RuntimeRenderKey,
         node: spinon_core::NodeId,
     ) -> OperationResponse {
-        self.dispatch_target(
+        self.try_dispatch_presented(key, node)
+            .unwrap_or_else(|report| OperationResponse {
+                status: ERR_ARGUMENT,
+                report,
+            })
+    }
+
+    /// 소유 스레드가 대상 확인 중 JS를 부르지 않고 거절한 경우에만 Err를 돌려줍니다.
+    /// Ok에도 JS 예외와 큐 오류가 포함될 수 있으며 이때는 다시 전달하지 않습니다.
+    pub fn try_dispatch_presented(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+    ) -> Result<OperationResponse, String> {
+        let response = self.dispatch_target(
             DispatchTarget::Presented(key, node),
             TaskPriority::UserBlocking,
-        )
+        );
+        if response.status == TARGET_REJECTED {
+            return Err(response.report);
+        }
+        Ok(response)
     }
 
     /// 앱 문서 셸의 스타일만 교체합니다.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
-import {join,resolve} from 'node:path';
+import {basename,dirname,join,resolve} from 'node:path';
 import {digest} from '../../src/graph-files.mjs';
 
 const [path,mode,base,chrome]=process.argv.slice(2);
@@ -8,7 +8,16 @@ const dir=resolve(path);
 const inputs=['App.jsx','App.css','spinon.json','mobile.mjs','Inspector.java','android.sh','Touch.swift','ios.sh',
   'web.mjs','../android-link/check.sh','../android-link/AndroidManifest.xml','../rotation/project.yml',
   '../../native/SpinonActivity.java','../../native/ios.mm'];
+// 교체 방지 첫 관찰은 그때의 네이티브 소스 두 개를 고정해서 대조한다.
+// 이후 관찰은 양쪽 호스트와 공통 입력 판정 경로까지 현재 코드로 검증한다.
+const previous=mode==='--verify'&&basename(dirname(dir))==='s08-touch-2026-12-28';
+if(!previous)inputs.push('../../native/android.cc','../../native/app.h',
+  '../../../../crates/spinon-ffi/src/runtime_gpu/tap_history.rs');
 const source=Object.fromEntries(inputs.map(file=>[file,digest(readFileSync(new URL(file,import.meta.url)))]));
+if(previous)Object.assign(source,{
+  '../../native/SpinonActivity.java':'b5807c0f0cd0a6485be7d1f6665bd8c3b6094a924396d6c2c05c5fc9bdd9d99b',
+  '../../native/ios.mm':'648ac0d72f3034a59eadaff76d4772e15f2501263e724284449c87080fd95fcb',
+});
 const read=name=>readFileSync(join(dir,name));
 const json=name=>JSON.parse(read(name));
 const png=name=>assert.equal(read(name+'.png').subarray(0,8).toString('hex'),'89504e470d0a1a0a');

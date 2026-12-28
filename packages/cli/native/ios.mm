@@ -55,7 +55,12 @@
 #endif
   BOOL _ready;
   NSUInteger _epoch;
-  // 타이머로 화면이 바뀔 때는 입력 epoch가 같아도 이전 탭과 접근성 동작을 폐기한다.
+  // 직전 탭의 결과를 넘기는 동안 시작한 단일 터치도 시작 장면을 보존한다.
+  NSUInteger _pressing;
+  NSUInteger _waitingEpoch;
+  uint64_t _waitingRevision;
+  CGPoint _waitingPoint;
+  CFTimeInterval _waitingUntil;
   std::atomic<uint64_t> _controlRevision;
   BOOL _lastDrawSucceeded;
   NSUInteger _down;
@@ -240,6 +245,8 @@
   });
   _dragging = NO;
   _down = 0;
+  _pressing = 0;
+  _waitingEpoch = 0;
   _backStart = 0;
   [self stopCoast];
 }
@@ -351,16 +358,24 @@
 #ifndef SPINON_CLI_PREVIEW
   NSLog(@"SpinonDocument %@ %s", ok ? @"표시" : @"실패", _app->report);
 #endif
-  std::string json = ok ? _app->controls() : "";
+  std::string json = ok ? _app->controls(revision) : "";
   NSArray *controls = json.empty() ? nil : [NSJSONSerialization JSONObjectWithData:
       [NSData dataWithBytes:json.data() length:json.size()] options:0 error:nil];
   dispatch_async(dispatch_get_main_queue(), ^{
     if (self->_epoch != epoch) return;
+    self->_pressing = 0;
     self->_shownRevision = revision;
     self->_ready = controls != nil;
     [self syncControls:controls revision:revision];
     if (!more || !self->_ready) [self stopCoast];
     else self->_coast.paused = NO;
+    BOOL pending = self->_waitingEpoch == epoch && epoch != 0;
+    self->_waitingEpoch = 0;
+    if (pending && self->_ready && more && !self->_down && !self->_dragging && self.window &&
+        CACurrentMediaTime() <= self->_waitingUntil && self->_waitingRevision != revision &&
+        UIApplication.sharedApplication.applicationState == UIApplicationStateActive) {
+      [self press:self->_waitingPoint revision:self->_waitingRevision touch:YES];
+    }
   });
 }
 
@@ -459,7 +474,7 @@
           if (!view || !view.window || !view->_ready || epoch != view->_epoch ||
               revision != view->_controlRevision.load() ||
               UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return NO;
-          [view press:CGPointMake(CGRectGetMidX(visible),CGRectGetMidY(visible)) revision:revision];
+          [view press:CGPointMake(CGRectGetMidX(visible),CGRectGetMidY(visible)) revision:revision touch:NO];
           return YES;
         };
       }
@@ -702,7 +717,8 @@
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
   _interrupted = _coast != nil;
   [self stopCoast];
-  _down = _ready && !_interrupted && event.allTouches.count == 1 ? _epoch : 0;
+  BOOL accept = _ready || (_pressing != 0 && _pressing == _epoch);
+  _down = accept && !_interrupted && event.allTouches.count == 1 ? _epoch : 0;
   _downRevision = _shownRevision;
   _downPoint = [touches.anyObject locationInView:self];
   [super touchesBegan:touches withEvent:event];
@@ -716,10 +732,20 @@
 - (void)tap:(UITapGestureRecognizer *)gesture {
   NSUInteger down = _down;
   _down = 0;
-  if (!_ready || !down || down != _epoch || gesture.state != UIGestureRecognizerStateEnded ||
-      !_downRevision || _downRevision != _shownRevision || !self.window ||
+  if (!down || down != _epoch || gesture.state != UIGestureRecognizerStateEnded ||
+      !_downRevision || !self.window ||
       UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
-  [self press:_downPoint revision:_downRevision];
+  if (!_ready) {
+    // 직전 탭 처리 중에 끝난 한 건만 보관하고 같은 입력 세대에서만 꺼낸다.
+    if (_pressing == down && _waitingEpoch != down) {
+      _waitingEpoch = down;
+      _waitingRevision = _downRevision;
+      _waitingPoint = _downPoint;
+      _waitingUntil = CACurrentMediaTime() + 0.5;
+    }
+    return;
+  }
+  [self press:_downPoint revision:_downRevision touch:YES];
 }
 
 #ifdef SPINON_EXTERNAL_LINKS
@@ -859,33 +885,36 @@
 }
 #endif
 
-- (void)press:(CGPoint)p revision:(uint64_t)revision {
+- (void)press:(CGPoint)p revision:(uint64_t)revision touch:(BOOL)touch {
   [self stopCoast];
   [self endEditing:YES];
   CGFloat scale = _scale;
   _ready = NO;
   NSUInteger epoch = ++_epoch;
+  _pressing = touch ? epoch : 0;
   dispatch_async(_render, ^{
-    // 대기 중 새 결과가 왔다면 방금 증가한 epoch로 최신 컨트롤만 다시 전달한다.
-    if (!revision || revision != self->_controlRevision.load()) {
+    // 이전 접근성 동작은 거절하고 단일 터치만 같은 버튼이 유지됐는지 확인한다.
+    uint64_t current = self->_controlRevision.load();
+    if (!revision || (revision != current &&
+        !(touch && self->_app->sameButton(revision, current, p.x * scale, p.y * scale)))) {
       [self finish:epoch success:self->_lastDrawSucceeded more:NO];
       return;
     }
 #if defined(SPINON_CAMERA) || defined(SPINON_HAPTIC) || defined(SPINON_FILE_PICKER)
-    int action = self->_app->actionAt(p.x * scale, p.y * scale);
+    int action = revision == current ? self->_app->actionAt(p.x * scale, p.y * scale) : 0;
     if (action) {
       dispatch_async(dispatch_get_main_queue(), ^{ [self performAction:action epoch:epoch]; });
       return;
     }
 #endif
 #ifdef SPINON_EXTERNAL_LINKS
-    if (const char *link = self->_app->external(p.x * scale, p.y * scale)) {
+    if (const char *link = revision == current ? self->_app->external(p.x * scale, p.y * scale) : nullptr) {
       NSString *url = [NSString stringWithUTF8String:link];
       dispatch_async(dispatch_get_main_queue(), ^{ [self confirmExternal:url epoch:epoch]; });
       return;
     }
 #endif
-    [self finish:epoch success:self->_app->tap(p.x * scale, p.y * scale)];
+    [self finish:epoch success:self->_app->tap(p.x * scale, p.y * scale, revision, current, touch)];
   });
 }
 @end

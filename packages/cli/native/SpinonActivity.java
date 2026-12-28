@@ -56,9 +56,10 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native boolean replyFile(long ptr, int code, String name, String data);
     private static native boolean replyAction(long ptr, int kind, int status);
     private static native String external(long ptr, float x, float y);
-    private static native boolean tap(long ptr, float x, float y);
+    private static native boolean tap(long ptr, float x, float y, long from, long to, boolean touch);
     private static native void destroy(long ptr);
-    private static native byte[] controls(long ptr);
+    private static native byte[] controls(long ptr, long revision);
+    private static native boolean sameButton(long ptr, long from, long to, float x, float y);
     private static native boolean edit(long ptr, long node, String text);
     private static native boolean systemBack(long ptr, long sequence, long node);
     private static native boolean drag(long ptr, float x, float y, int dx, int dy, boolean start);
@@ -83,7 +84,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     // 렌더 큐에서만 갱신한다. 입력은 메인 큐에서 실제로 인수한 결과의 순번을 사용한다.
     private long controlRevision;
     private boolean lastDrawSucceeded;
-    private long shownRevision, downRevision;
+    private long shownRevision, downRevision, pressing;
+    private Runnable waitingTap;
     private boolean ready, tracking, dragging, syncing;
     private FrameLayout frame;
     private final HashMap<Long,View> elements = new HashMap<>();
@@ -134,7 +136,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 y = e.getY();
                 interrupted = coasting;
                 stopCoast();
-                tracking = e.getPointerCount() == 1 && (ready || interrupted);
+                tracking = e.getPointerCount() == 1 &&
+                        (ready || interrupted || (pressing != 0 && pressing == epoch));
                 downRevision = shownRevision;
                 if (velocity != null) velocity.recycle();
                 velocity = tracking ? VelocityTracker.obtain() : null;
@@ -153,6 +156,12 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             if (dragging || Math.hypot(px - x, py - y) > slop) {
                 int dx = Math.round(x - px), dy = Math.round(y - py);
                 if (dx != 0 || dy != 0) {
+                    if (!dragging && !ready && !interrupted) {
+                        tracking = false;
+                        velocity.recycle();
+                        velocity = null;
+                        return true;
+                    }
                     boolean start = !dragging;
                     float fromX = x, fromY = y;
                     dragging = true;
@@ -164,7 +173,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 }
             } else if (!interrupted && e.getActionMasked() == MotionEvent.ACTION_UP) {
                 // 손을 뗄 때 경계를 넘었더라도 시작점에서 다른 버튼으로 옮겨 가지 않는다.
-                press(x, y, downRevision);
+                press(x, y, downRevision, true);
             }
             if (e.getActionMasked() == MotionEvent.ACTION_UP) {
                 tracking = false;
@@ -223,6 +232,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private long invalidateFrame() {
         stopCoast();
         ready = tracking = false;
+        waitingTap = null;
         return ++epoch;
     }
 
@@ -312,26 +322,40 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         else goBack();
     }
 
-    private void press(float px, float py, long revision) {
-        if (!ready || !resumed || revision == 0 || revision != shownRevision) return;
+    private void press(float px, float py, long revision, boolean touch) {
+        if (!resumed || revision == 0 || (!touch && revision != shownRevision)) return;
+        if (!ready) {
+            // 앞 탭의 응답 중에 시작과 종료가 다 도착한 한 건만 잠시 보관한다.
+            if (touch && epoch == pressing && pressing != 0 && waitingTap == null) {
+                long before = epoch;
+                long end = SystemClock.uptimeMillis() + 500;
+                waitingTap = () -> {
+                    if (before == epoch && !tracking && revision != shownRevision &&
+                            SystemClock.uptimeMillis() <= end) press(px, py, revision, true);
+                };
+            }
+            return;
+        }
         if (getCurrentFocus() instanceof EditText) {
             frame.requestFocus();
             getSystemService(InputMethodManager.class).hideSoftInputFromWindow(frame.getWindowToken(), 0);
         }
         long token = invalidateFrame();
+        pressing = touch ? token : 0;
         render.post(() -> {
-            // 메인 큐가 보지 못한 갱신이 먼저 끝나면 새 epoch로 결과만 다시 보낸다.
-            if (revision != controlRevision) {
+            // 접근성 동작은 이전 순번으로 수락하지 않는다. 일반 탭만 실제 대상을 다시 확인한다.
+            if (revision != controlRevision &&
+                    !(touch && sameButton(host, revision, controlRevision, px, py))) {
                 complete(token, lastDrawSucceeded, false);
                 return;
             }
-            int action = actionAt(host, px, py);
+            int action = revision == controlRevision ? actionAt(host, px, py) : 0;
             if (action != 0) {
                 main.post(() -> performAction(token, action));
                 return;
             }
-            String link = external(host, px, py);
-            if (link == null) complete(token, tap(host, px, py));
+            String link = revision == controlRevision ? external(host, px, py) : null;
+            if (link == null) complete(token, tap(host, px, py, revision, controlRevision, touch));
             else main.post(() -> confirmExternal(token, link));
         });
     }
@@ -505,9 +529,10 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private void complete(long token, boolean ok, boolean more) {
         long revision = ++controlRevision;
         lastDrawSucceeded = ok;
-        byte[] data = ok ? controls(host) : null;
+        byte[] data = ok ? controls(host, revision) : null;
         runOnUiThread(() -> {
             if (epoch != token) return;
+            pressing = 0;
             shownRevision = revision;
             ready = data != null;
             if (ready) {
@@ -516,6 +541,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 catch (JSONException error) { ready = false; }
                 finally { syncing = false; }
             }
+            Runnable nextTap = waitingTap;
+            waitingTap = null;
             if (!ready || !more) stopCoast();
             else if (coasting) frame.postOnAnimation(nextFrame);
             if (!ready) {
@@ -524,7 +551,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 frame.setAccessibilityPaneTitle(null);
                 backNode = 0;
                 updateBackCallback();
-            }
+            } else if (nextTap != null && more) nextTap.run();
         });
     }
 
@@ -647,7 +674,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         if (button || view instanceof Link) view.setOnClickListener(v -> {
             if (v.isEnabled() && v.getParent() == frame) {
                 press(v.getX() - frame.getPaddingLeft() + v.getWidth()/2f,
-                      v.getY() - frame.getPaddingTop() + v.getHeight()/2f, shownRevision);
+                      v.getY() - frame.getPaddingTop() + v.getHeight()/2f, shownRevision, false);
             }
         });
         return view;
@@ -817,6 +844,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     }
 
     @Override protected void onPause() {
+        pressing = 0;
+        waitingTap = null;
         resumed = false;
         updateFrames();
         sendPlatform();

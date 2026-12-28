@@ -407,7 +407,7 @@ pub(super) fn actor_loop(
                             result => {
                                 let (status, report) = if result.is_err() {
                                     (
-                                        super::ERR_ARGUMENT,
+                                        super::TARGET_REJECTED,
                                         "입력 대상과 현재 문서가 일치하지 않습니다",
                                     )
                                 } else {

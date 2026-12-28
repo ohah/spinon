@@ -309,7 +309,7 @@ struct AppHost {
 #endif
   }
 
-  bool tap(float x, float y) {
+  bool tap(float x, float y, uint64_t from, uint64_t to, bool touch) {
 #ifdef SPINON_CLI_PREVIEW
     if (kPick && mounted) {
       char *tree = spinon_runtime_gpu_host_inspect_at(host, x, y);
@@ -318,14 +318,30 @@ struct AppHost {
       return true;
     }
 #endif
-    return mounted && !spinon_runtime_gpu_host_tap(host, x, y, timeout, report, sizeof(report)) && draw();
+    if (!mounted) return false;
+    auto send = [&] { return spinon_runtime_gpu_host_tap(host, x, y, timeout, report, sizeof(report)); };
+    int status = send();
+    if (status != -13) return !status && draw();
+    // V8이 JS 호출 전에 대상 불일치를 확정한 경우만 새로 그린다.
+    // 접근성 동작과 바뀐 버튼은 다시 활성화하지 않는다.
+    if (refreshDocument() != 1) return false;
+    if (!touch || !sameButton(from, to, x, y)) return true;
+    status = send();
+    return status == -13 ? refreshDocument() == 1 : !status && draw();
   }
 
-  std::string controls() {
-    char *json = spinon_runtime_gpu_host_controls(host);
+  bool sameButton(uint64_t from, uint64_t to, float x, float y) {
+#ifdef SPINON_CLI_PREVIEW
+    if (kPick) return false;
+#endif
+    return mounted && spinon_runtime_gpu_host_same_button(host, from, to, x, y) == 1;
+  }
+
+  std::string controls(uint64_t revision) {
+    char *json = spinon_runtime_gpu_host_touch_controls(host, revision);
     // 표시 직후 문서가 바뀌면 이전 장면에서는 컨트롤을 읽을 수 없다.
     // 정상 빈 배열은 그대로 전달한다. 새 문서를 표시한 경우에만 한 번 더 읽는다.
-    if (!json && refreshDocument() == 1) json = spinon_runtime_gpu_host_controls(host);
+    if (!json && refreshDocument() == 1) json = spinon_runtime_gpu_host_touch_controls(host, revision);
     if (!json) return {};
     std::string result(json);
     spinon_runtime_gpu_controls_free(json);

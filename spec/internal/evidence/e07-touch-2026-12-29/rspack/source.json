@@ -1,0 +1,19 @@
+{
+  "App.jsx": "70deb944a0606f74a0f378e956467c8dd299034fbb63a97e0d9642f878587f9f",
+  "App.css": "153fc8584e3a45c648cc49a0911701fcdcff044925f4ca2bd5dd6c9a8c5ebe3e",
+  "spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+  "mobile.mjs": "6be5db4c41932bcdcb9a09e255a2522db3d28fb96c7be034b257684671d565c2",
+  "Inspector.java": "b032db27475985a26ae22680b6077751d185f4ae46e0bb7506e1f6d041de5e0b",
+  "android.sh": "daeb241e5e5fe58d08b52c25a4ac3944733ff5b020d4de80afcf10e92d054bd3",
+  "Touch.swift": "c791a2b3a5126a7b752b639684ec408c90339da8e74a4ddc1e9c2b3dc63e4b9e",
+  "ios.sh": "c35d8e8357e1f06142e16ca76ec8bea6f7983a2017a927770f88fa5f8fb4fb4d",
+  "web.mjs": "7e66b7e98a00de3c043a51a8c0d16e58a22424f9c31555ce85e4c676f96e0437",
+  "../android-link/check.sh": "2346d52710888a5923a112e6599e7b15741ee543889a71dcdd30c2ae63430a5f",
+  "../android-link/AndroidManifest.xml": "d790aff6f0f9677c6d801182ec54b83f75f2addc4a2548dfee8c36556fa8546c",
+  "../rotation/project.yml": "c1a90a7078b89e60e9a7fceb5359484931bc7c55edadeaf983f196ef62ac89fe",
+  "../../native/SpinonActivity.java": "a25419d9845994f2d2b51318be6166cd68ed9143cd6188d410cd75023ff05fe2",
+  "../../native/ios.mm": "3ff3aba4d3394ed53001e9a3f52e6ce5d341e66ad0b8c9d5c02edfa36fe9c6df",
+  "../../native/android.cc": "180a8ce1d48e8f55c755c45b2d4f504bfc6c7c61e84dd934a0cc31fe9e1f9fdf",
+  "../../native/app.h": "163d47bc4ac96a0a416de8b7eb6975674831206f8dc6172897ea004304066f02",
+  "../../../../crates/spinon-ffi/src/runtime_gpu/tap_history.rs": "376d51a6fbe9f29d6f8bcb325dbab015d228e8e414bcf8440d451585217bf28b"
+}

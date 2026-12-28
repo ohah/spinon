@@ -17,6 +17,7 @@ use std::time::Duration;
 mod presentation;
 mod renderer;
 mod surface_frames;
+mod tap_history;
 use presentation::PresentationScenes;
 
 #[cfg(feature = "c04-runtime-gpu-fixture-test")]
@@ -48,6 +49,7 @@ const ERR_ARGUMENT: i32 = -1;
 const ERR_TIMEOUT: i32 = -10;
 const ERR_LAYOUT: i32 = -11;
 const ERR_STALE: i32 = -12;
+const ERR_TAP_NOT_SENT: i32 = -13;
 #[cfg(feature = "c13-1-overflow-clip-fixture-test")]
 const C13_CHROME_HIT_TEST_ORACLE: &str = include_str!(
     "../../../spec/internal/evidence/c13-1-overflow-clip-android-avd-2026-10-14/chrome155-runtime-observation.json"
@@ -131,6 +133,7 @@ struct RuntimeGpuHost {
     #[cfg(feature = "ota-preview")]
     ota: Mutex<Option<ffi::ota_preview::Pending>>,
     presentation: Arc<PresentationScenes>,
+    taps: Mutex<tap_history::TapHistory>,
     renderer: Mutex<Option<RuntimeRenderer>>,
     surface_frames: Mutex<surface_frames::SurfaceFrames>,
     root_html_canvas_color: Mutex<Option<[u8; 4]>>,
@@ -272,7 +275,10 @@ impl RuntimeGpuHost {
             .take_tap(point)
             .map_err(|e| (ERR_STALE, e.to_owned()))?;
         let report = if let Some(node) = node {
-            let response = self.session.dispatch_presented(key, node);
+            let response = self
+                .session
+                .try_dispatch_presented(key, node)
+                .map_err(|report| (ERR_TAP_NOT_SENT, report))?;
             if response.status != 0 {
                 return Err((response.status, response.report));
             }
@@ -371,6 +377,7 @@ impl RuntimeGpuHost {
             #[cfg(feature = "ota-preview")]
             ota: Mutex::new(None),
             presentation,
+            taps: Mutex::default(),
             renderer: Mutex::new(None),
             surface_frames: Mutex::default(),
             root_html_canvas_color: Mutex::new(None),
