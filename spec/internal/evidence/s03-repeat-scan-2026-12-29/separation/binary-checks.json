@@ -1,0 +1,226 @@
+[
+  {
+    "platform": "android",
+    "name": "probe",
+    "sha256": "a8149b2792a9dfdbce7f710761df962b87e3f6ab86d632dec912eb06cca761fc",
+    "bytes": 114052328,
+    "strings": {
+      "requestLifecycleCollectionForTesting": true,
+      "cycles=24 connected=24 peer=24": true,
+      "--listeners": true,
+      "rejectCollectionAllocationForTesting": true,
+      "--collection-allocation": true,
+      "S03 collection allocation target was accepted": true,
+      "scan_ns %lld %lld %lld": true,
+      "--scan-cost": true,
+      "--scan-repeat": true,
+      "verified iterations=1024 hits=1024": true
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": true,
+      "CheckListeners": true,
+      "RejectCollectionAllocationForTesting": true,
+      "CollectionClock": true,
+      "CheckScanCosts": true,
+      "CheckScanRepeat": true
+    },
+    "symbolTable": "regular",
+    "tableBytes": 14149348
+  },
+  {
+    "platform": "android",
+    "name": "base",
+    "sha256": "28c28caf703394062c1c7287303a836ce587112129fa4c05504bf6614c4ef75f",
+    "bytes": 114033904,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false,
+      "rejectCollectionAllocationForTesting": false,
+      "--collection-allocation": false,
+      "S03 collection allocation target was accepted": false,
+      "scan_ns %lld %lld %lld": false,
+      "--scan-cost": false,
+      "--scan-repeat": false,
+      "verified iterations=1024 hits=1024": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false,
+      "RejectCollectionAllocationForTesting": false,
+      "CollectionClock": false,
+      "CheckScanCosts": false,
+      "CheckScanRepeat": false
+    },
+    "symbolTable": "regular",
+    "tableBytes": 14147701
+  },
+  {
+    "platform": "android",
+    "name": "vite",
+    "sha256": "419e459725c864ee9bca52264e48fcc1d8793ba7de1cbf553ea54e5126fed79c",
+    "bytes": 39416984,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false,
+      "rejectCollectionAllocationForTesting": false,
+      "--collection-allocation": false,
+      "S03 collection allocation target was accepted": false,
+      "scan_ns %lld %lld %lld": false,
+      "--scan-cost": false,
+      "--scan-repeat": false,
+      "verified iterations=1024 hits=1024": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false,
+      "RejectCollectionAllocationForTesting": false,
+      "CollectionClock": false,
+      "CheckScanCosts": false,
+      "CheckScanRepeat": false
+    },
+    "symbolTable": "dynamic",
+    "tableBytes": 9290
+  },
+  {
+    "platform": "android",
+    "name": "rspack",
+    "sha256": "2e35d4bf7ba6c510813cb9141ea8530fdb3fac9dcb9206a0f274afef3f5def27",
+    "bytes": 39498904,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false,
+      "rejectCollectionAllocationForTesting": false,
+      "--collection-allocation": false,
+      "S03 collection allocation target was accepted": false,
+      "scan_ns %lld %lld %lld": false,
+      "--scan-cost": false,
+      "--scan-repeat": false,
+      "verified iterations=1024 hits=1024": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false,
+      "RejectCollectionAllocationForTesting": false,
+      "CollectionClock": false,
+      "CheckScanCosts": false,
+      "CheckScanRepeat": false
+    },
+    "symbolTable": "dynamic",
+    "tableBytes": 9290
+  },
+  {
+    "platform": "ios",
+    "name": "probe",
+    "sha256": "e97969e95f39a1e93669440540501f690aca4f214461c0ddb9e4eee261e8e7fa",
+    "bytes": 50977288,
+    "strings": {
+      "requestLifecycleCollectionForTesting": true,
+      "cycles=24 connected=24 peer=24": true,
+      "--listeners": true,
+      "rejectCollectionAllocationForTesting": true,
+      "--collection-allocation": true,
+      "S03 collection allocation target was accepted": true,
+      "scan_ns %lld %lld %lld": true,
+      "--scan-cost": true,
+      "--scan-repeat": true,
+      "verified iterations=1024 hits=1024": true
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": true,
+      "CheckListeners": true,
+      "RejectCollectionAllocationForTesting": true,
+      "CollectionClock": true,
+      "CheckScanCosts": true,
+      "CheckScanRepeat": true
+    },
+    "symbolTable": "regular",
+    "tableBytes": 13449716
+  },
+  {
+    "platform": "ios",
+    "name": "base",
+    "sha256": "e9520ff16a45557e31df64379ed5c6c6622ef075c6101b23d9cffcb0a252e7a5",
+    "bytes": 50959288,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false,
+      "rejectCollectionAllocationForTesting": false,
+      "--collection-allocation": false,
+      "S03 collection allocation target was accepted": false,
+      "scan_ns %lld %lld %lld": false,
+      "--scan-cost": false,
+      "--scan-repeat": false,
+      "verified iterations=1024 hits=1024": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false,
+      "RejectCollectionAllocationForTesting": false,
+      "CollectionClock": false,
+      "CheckScanCosts": false,
+      "CheckScanRepeat": false
+    },
+    "symbolTable": "regular",
+    "tableBytes": 13448438
+  },
+  {
+    "platform": "ios",
+    "name": "vite",
+    "sha256": "bf53f5f01c56e7fc3a9ddd454434701dedbb253a5092049c73d23be97d274c7d",
+    "bytes": 58484320,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false,
+      "rejectCollectionAllocationForTesting": false,
+      "--collection-allocation": false,
+      "S03 collection allocation target was accepted": false,
+      "scan_ns %lld %lld %lld": false,
+      "--scan-cost": false,
+      "--scan-repeat": false,
+      "verified iterations=1024 hits=1024": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false,
+      "RejectCollectionAllocationForTesting": false,
+      "CollectionClock": false,
+      "CheckScanCosts": false,
+      "CheckScanRepeat": false
+    },
+    "symbolTable": "regular",
+    "tableBytes": 16277845
+  },
+  {
+    "platform": "ios",
+    "name": "rspack",
+    "sha256": "7669c68e1ca61361d197574799a22e700663a3c918e8bb62690b0712f7218679",
+    "bytes": 58549984,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false,
+      "rejectCollectionAllocationForTesting": false,
+      "--collection-allocation": false,
+      "S03 collection allocation target was accepted": false,
+      "scan_ns %lld %lld %lld": false,
+      "--scan-cost": false,
+      "--scan-repeat": false,
+      "verified iterations=1024 hits=1024": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false,
+      "RejectCollectionAllocationForTesting": false,
+      "CollectionClock": false,
+      "CheckScanCosts": false,
+      "CheckScanRepeat": false
+    },
+    "symbolTable": "regular",
+    "tableBytes": 16277845
+  }
+]

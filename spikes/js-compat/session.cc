@@ -1,5 +1,8 @@
 #include "spinon_ffi.h"
 #include "lifecycle/frame-source.h"
+#if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
+#include "../../native/v8/src/fixtures/collection_timing.h"
+#endif
 
 #include <arpa/inet.h>
 #include <sys/socket.h>
@@ -64,6 +67,7 @@ void Wait(const Session &session, const std::string &condition) {
 #if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
 #include "listener-checks.inc"
 #include "collection-checks.inc"
+#include "scan-checks.inc"
 #endif
 #include "diagnostics-checks.inc"
 #include "timer-lifecycle-checks.inc"
@@ -75,6 +79,8 @@ void Wait(const Session &session, const std::string &condition) {
 
 int main(int argc, char **argv) {
 #if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
+  if (argc == 2 && std::strcmp(argv[1], "--scan-cost") == 0) return CheckScanCosts();
+  if (argc == 2 && std::strcmp(argv[1], "--scan-repeat") == 0) return CheckScanRepeat();
   if (argc == 2 && std::strcmp(argv[1], "--listeners") == 0) return CheckListeners();
   if (argc == 2 && std::strcmp(argv[1], "--collection-allocation") == 0) return CheckCollectionAllocation();
 #endif

@@ -77,6 +77,7 @@ pub(crate) struct HostDocumentBridge {
     string_units: usize,
     next_external_id: Option<i32>,
     reserved_external_ids: BTreeSet<i32>,
+    verified_scan: Option<collection::VerifiedScan>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -132,6 +133,7 @@ impl HostDocumentBridge {
             string_units: 0,
             next_external_id: Some(1),
             reserved_external_ids: BTreeSet::new(),
+            verified_scan: None,
         })
     }
 
@@ -261,6 +263,8 @@ impl HostDocumentBridge {
         owner: OwnerId,
         operations: &[DocumentBatchOperation],
     ) -> Result<SpinonDocumentReceipt, String> {
+        // 변경이 실패하거나 겉보기에는 같은 결과여도 검증 전 상태를 다시 쓰지 않는다.
+        self.verified_scan = None;
         self.validate_batch(operations)?;
         let mut stage = DocumentStage {
             handles: self.handles.clone(),

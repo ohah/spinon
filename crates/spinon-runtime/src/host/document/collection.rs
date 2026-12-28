@@ -1,8 +1,13 @@
 use super::{HostDocumentBridge, NodeStringUsage};
-use spinon_core::HostNodeHandle;
+use spinon_core::{
+    DocumentGeneration, DocumentRevision, HostNodeHandle, OwnerId, RenderTreeRevision,
+};
 use std::ffi::{c_char, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::slice;
+
+#[cfg(test)]
+mod repeat_tests;
 
 const CALLBACK_OK: i32 = 0;
 const CALLBACK_BUFFER_TOO_SMALL: i32 = 1;
@@ -21,7 +26,48 @@ pub(crate) type DocumentCollectCallback = unsafe extern "C" fn(
     usize,
 ) -> i32;
 
+// 직전에 전체 검사를 통과해 삭제 대상이 없었던 문서 하나에만 유효하다.
+// Rust가 실제로 검증한 ID를 소유한다. JS 객체나 외부 root를 보존하지 않는다.
+#[derive(Debug, Eq, PartialEq)]
+struct ScanState {
+    generation: DocumentGeneration,
+    owner: OwnerId,
+    renderer: OwnerId,
+    document: DocumentRevision,
+    render: RenderTreeRevision,
+    nodes: usize,
+    units: usize,
+}
+
+#[derive(Debug)]
+pub(super) struct VerifiedScan {
+    state: ScanState,
+    ids: Vec<i32>,
+}
+
 impl HostDocumentBridge {
+    fn scan_state(&self) -> ScanState {
+        ScanState {
+            generation: self.document.generation(),
+            owner: self.owner,
+            renderer: self.renderer,
+            document: self.document.document_revision(),
+            render: self.document.render_tree_revision(),
+            nodes: self.document.node_count(),
+            units: self.string_units,
+        }
+    }
+
+    fn unchanged_roots(&self, ids: &[i32]) -> bool {
+        self.verified_scan.as_ref().is_some_and(|previous| {
+            self.handles.len() == previous.state.nodes
+                && self.external_ids.len() == previous.state.nodes
+                && self.string_usage.len() == previous.state.nodes
+                && self.scan_state() == previous.state
+                && previous.ids == ids
+        })
+    }
+
     #[cfg(test)]
     pub(super) fn collect_unreachable(
         &mut self,
@@ -34,6 +80,7 @@ impl HostDocumentBridge {
         &mut self,
         roots: &[HostNodeHandle],
     ) -> Result<Vec<i32>, String> {
+        self.verified_scan = None;
         self.validate_collection_indexes()?;
 
         let plan = self
@@ -185,6 +232,13 @@ unsafe fn collect_document(
     } else {
         unsafe { slice::from_raw_parts(roots, root_count) }
     };
+    // 출력 용량과 포인터는 재사용하더라도 항상 위에서 검사한다. V8은 매번 살아
+    // 있는 핸들을 모두 읽는다. 그중 한 개라도 바뀌면 전체 도달성을 다시 계산한다.
+    if bridge.unchanged_roots(root_ids) {
+        unsafe { *reclaimed_count = 0 };
+        return Ok(());
+    }
+    bridge.verified_scan = None;
     let mut sorted_root_ids = Vec::new();
     sorted_root_ids.try_reserve_exact(root_count).map_err(|_| {
         (
@@ -221,6 +275,14 @@ unsafe fn collect_document(
     let reclaimed = bridge
         .collect_unreachable_with_ids(&root_handles)
         .map_err(|error| (CALLBACK_REJECTED, error))?;
+    // V8의 순서로 들어온 경우에만 입력을 남긴다. 회수는 revision을 올리지 않으므로
+    // 실제 삭제를 마친 뒤에는 다음 전체 검사를 거치기 전까지 재사용하지 않는다.
+    if reclaimed.is_empty() && sorted_root_ids == root_ids {
+        bridge.verified_scan = Some(VerifiedScan {
+            state: bridge.scan_state(),
+            ids: sorted_root_ids,
+        });
+    }
     // callback 앞에서 buffer >= 현재 node_count를 확인했고, 이 호출만 bridge를
     // 변경하므로 collector 결과는 항상 검증한 buffer 안에 들어옵니다.
     unsafe {

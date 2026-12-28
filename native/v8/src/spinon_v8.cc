@@ -86,6 +86,7 @@ struct SpinonModuleRecord {
 
 #if defined(SPINON_ENABLE_S03_DOM_GC_FIXTURE) && SPINON_ENABLE_S03_DOM_GC_FIXTURE
 #include "fixtures/collection_allocator.h"
+#include "fixtures/collection_timing.h"
 #endif
 
 struct SpinonV8Runtime {
@@ -824,6 +825,7 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
     runtime->request_collection_for_testing = false;
     runtime->isolate->LowMemoryNotification();
   }
+  spinon_fixture::CollectionClock scan_clock;
 #endif
   using Clock = std::chrono::steady_clock;
   const auto scan_started = Clock::now();

@@ -5,7 +5,8 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 
-const allocation=process.argv.at(-1)==='--allocation';
+const scan=process.argv.at(-1)==='--scan';
+const allocation=scan||process.argv.at(-1)==='--allocation';
 const [dir,clean,probe,vite,rspack,avd,ios]=process.argv.slice(2,allocation?-1:undefined);
 assert.ok(dir);
 const output=resolve(dir);
@@ -16,6 +17,10 @@ const symbols=['RequestLifecycleCollectionForTesting','CheckListeners'];
 if(allocation){
   strings.push('rejectCollectionAllocationForTesting','--collection-allocation','S03 collection allocation target was accepted');
   symbols.push('RejectCollectionAllocationForTesting');
+}
+if(scan){
+  strings.push('scan_ns %lld %lld %lld','--scan-cost','--scan-repeat','verified iterations=1024 hits=1024');
+  symbols.push('CollectionClock','CheckScanCosts','CheckScanRepeat');
 }
 const call=(cmd,...args)=>execFileSync(cmd,args,{timeout:60000,maxBuffer:64*1024*1024});
 const save=(name,body)=>writeFileSync(join(output,name),body,{flag:'wx'});

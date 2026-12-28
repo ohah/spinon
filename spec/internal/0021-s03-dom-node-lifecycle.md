@@ -8,7 +8,7 @@
 
 ## 목적과 범위
 
-이 문서는 Rust HostDocument와 V8 JavaScript heap 사이의 노드 생존, wrapper 정체성, 약한 handle 검사, 자원 계측과 세션 종료 계약을 고정한다. S03.2의 고정 노드 수 quota는 동적 저장소와 ID 범위 검사로 대체한다. Rust 회수 callback과 V8 weak wrapper scan을 연결했고 Android·iOS 실제 V8 기본·반복 fixture에서 고정 입력을 검증했다. Rust HostDocument·FFI collector와 실제 V8 wrapper registry는 각각 16,385개 규모의 create/scan/sweep·동적 output buffer 확장을 검증했다. 단일 시뮬레이터 scan 관측은 성능 보장이나 전체 최대 비용 특성화가 아니며, 동적 buffer 할당 실패 주입, listener·external root lease, raw C ABI 포인터 동시 해제는 여전히 미검증 또는 금지 경계다. 이 내부 경로는 공개 DOM 지원 완료를 뜻하지 않는다.
+이 문서는 Rust HostDocument와 V8 JavaScript heap 사이의 노드 생존, wrapper 정체성, 약한 handle 검사, 자원 계측과 세션 종료 계약을 고정한다. S03.2의 고정 노드 수 quota는 동적 저장소와 ID 범위 검사로 대체한다. Rust 회수 callback과 V8 weak wrapper scan을 연결했고 Android·iOS 실제 V8 기본·반복 fixture에서 고정 입력을 검증했다. Rust HostDocument·FFI collector와 실제 V8 wrapper registry는 각각 16,385개 규모의 create/scan/sweep·동적 output buffer 확장을 검증했다. 단일 시뮬레이터 scan 관측은 성능 보장이나 전체 최대 비용 특성화가 아니며, 기기 전체 메모리 고갈, external root lease, raw C ABI 포인터 동시 해제는 여전히 미검증 또는 금지 경계다. 이 내부 경로는 공개 DOM 지원 완료를 뜻하지 않는다.
 
 S03.3 구현은 Rust가 노드 저장소와 mark-and-sweep을 소유하고, V8 C++ adapter가 자동 reset되는 약한 wrapper handle을 안전 지점에서 검사하는 경계를 따른다. V8 unified heap, 별도 Rust GC, 앱에 노출되는 JSI 유사 API는 이 범위에서 사용하지 않는다.
 
@@ -44,7 +44,7 @@ HostDocument의 BTreeMap 보유 자체는 root가 아니다. 노드 관계, wrap
 - V8이 약한 handle을 자동 reset한 뒤에도 Rust 노드가 다른 root로 살아 있다면 다음 조회는 새 JS wrapper 객체를 만들 수 있다. wrapper 객체 identity는 달라지지만 façade ID는 노드와 `HostNodeHandle`의 매핑이므로 기존 ID를 유지한다. 이전에 도달 불가능했던 객체와 새 객체의 identity 비교는 보장 대상이 아니다.
 - JS façade ID는 1부터 발급하며 한 세션에서 다른 노드에 재사용하지 않는다. 노드가 살아 있는 동안 wrapper가 GC되어도 ID↔handle 매핑은 유지한다. 노드 sweep commit 때 해당 매핑을 제거하고 high-water mark는 유지한다. `QUERY_NEXT_ID`는 high-water mark를 올리며 번호를 예약한다. 예약된 뒤 노드 생성이 실패해도 번호는 gap으로 건너뛴다. 대기 ID 예약은 256개까지 허용하고 한도에서 `QuotaExceededError`로 거부한다. 내부 batch가 아직 발급하지 않은 ID를 직접 지정하면 현재 high-water mark 이상만 허용하고, 그 ID 다음으로 high-water mark를 올린다. i32::MAX 다음 신규 노드 생성은 명시적 ID 공간 소진 오류로 닫힌다.
 - Rust NodeId도 한 DocumentGeneration 안에서 재사용하지 않는다. 회수된 HostNodeHandle 조회는 stale handle 오류로 실패 폐쇄하고, 다른 generation의 handle은 외부 ID로 다시 매핑하지 않는다.
-- wrapper registry key는 JS façade ID이며, isolate에서 관찰한 각 ID당 weak handle을 하나 둔다. Rust callback은 모든 root ID를 현재 문서의 `HostNodeHandle`로 해석하고 stale·unknown·중복 ID를 거부한다. 만료된 wrapper를 다시 만들 때는 빈 weak handle slot을 새 객체로 교체한다. 노드 ID는 재사용하지 않으므로 별도 weak registration token과 오래된 callback 방지가 필요 없다.
+- wrapper registry key는 JS façade ID이며, isolate에서 관찰한 각 ID당 weak handle을 하나 둔다. Rust callback의 전체 계산은 모든 root ID를 현재 문서의 `HostNodeHandle`로 해석하고 stale·unknown·중복 ID를 거부한다. 만료된 wrapper를 다시 만들 때는 빈 weak handle slot을 새 객체로 교체한다. 노드 ID는 재사용하지 않으므로 별도 weak registration token과 오래된 callback 방지가 필요 없다.
 - stale JS ID는 InvalidStateError, JS ID 공간 소진과 저장 quota 초과는 QuotaExceededError로 façade에 전달한다. 내부 오류는 진단에서 각각 구분한다.
 
 새 노드와 그 JS wrapper의 생성은 외부에서 원자적으로 보여야 한다. façade는 비재사용 JS ID를 예약하고 아직 반환하지 않은 wrapper와 약한 `Global` registry entry를 먼저 준비한다. 이어 Rust 변경 callback이 `HostNodeHandle`을 stage하고 문서 batch를 commit한다. 두 단계가 성공한 뒤에야 façade가 wrapper를 호출자에게 반환한다. registry entry 준비나 Rust commit이 실패하면 façade가 staged wrapper entry를 owner에서 제거하고, 공개 문서·revision·handle mapping은 바꾸지 않는다. 실패에 앞서 예약된 JS ID와 NodeId는 gap으로 남긴다. C++ map entry의 allocation은 Rust commit보다 앞서 완료하므로 map 삽입 실패가 문서 commit 뒤에 발생하지 않는다.
@@ -53,9 +53,15 @@ HostDocument의 BTreeMap 보유 자체는 root가 아니다. 노드 관계, wrap
 
 - V8 weak wrapper registry는 isolate별 C++ runtime이 소유한다. JS의 강한 Map으로 wrapper를 보관하지 않는다. wrapper에서 ID를 찾는 WeakMap은 사용할 수 있으나, 그것을 node-to-wrapper canonical cache로 간주하지 않는다.
 - wrapper `Global<Object>`에는 callback 인자가 없는 `SetWeak()`를 사용한다. V8은 GC가 객체를 도달 불가로 판정하면 해당 phantom handle을 자동으로 reset한다. callback 인자형 `SetWeak()`은 최선 노력 방식이며 호출 시점이나 호출 자체가 보장되지 않는다. callback을 쓰면 첫 단계에서 해당 handle을 `Reset()`해야 하고, 그 뒤에는 V8 API를 호출할 수 없다. 따라서 callback을 Rust 노드 회수의 필수 신호로 사용하지 않는다. 아래는 저장소가 고정한 V8 revision `7b50b62cb18f28617959e8452e2cd18195b38bcf`의 원본이다. [`PersistentBase::SetWeak()` 계약](https://chromium.googlesource.com/v8/v8.git/+/7b50b62cb18f28617959e8452e2cd18195b38bcf/include/v8-persistent-handle.h) · [약한 handle 자동 reset 구현](https://chromium.googlesource.com/v8/v8.git/+/7b50b62cb18f28617959e8452e2cd18195b38bcf/src/handles/global-handles.cc) · [`IsEmpty()` 계약](https://chromium.googlesource.com/v8/v8.git/+/7b50b62cb18f28617959e8452e2cd18195b38bcf/include/v8-handle-base.h)
-- 가장 바깥 JS 작업과 microtask checkpoint가 끝난 owner 안전 지점마다 C++가 전체 weak registry를 선형 검사한다. `Global::IsEmpty()`인 wrapper ID만 root snapshot에서 제외하고 live wrapper의 façade ID를 Rust에 넘긴다. Rust는 각 ID를 현재 문서의 `HostNodeHandle`로 확인한 뒤 HostRoot와 함께 도달성을 계산한다. 이 root snapshot을 Rust 계획·commit이 끝날 때까지 고정하며 중간에 JS/V8을 재진입하거나 wrapper를 바꾸지 않는다. empty wrapper의 ID↔handle 매핑은 노드가 다른 root로 살아 있는 동안 보존하고, 노드가 실제 sweep될 때 함께 제거한다. Registry와 root snapshot에는 고정 노드 개수 상한을 두지 않고 필요량에 따라 확장한다. 외부 root ID 결과 buffer가 작으면 Rust가 필요 크기를 반환하고 C++가 buffer를 확장해 재호출한다. 실제 V8 simulator fixture에서 16,394개 live wrapper를 한 번씩 scan했으며 측정값은 [대량 registry 근거](evidence/s03-dynamic-wrapper-registry-2026-10-05.md)에 둔다. 이 단일 표본은 최대 비용이나 프레임 영향을 설명하지 않으므로 비용 특성화는 남는다.
+- 가장 바깥 JS 작업과 microtask checkpoint가 끝난 owner 안전 지점마다 C++가 전체 weak registry를 선형 검사한다. `Global::IsEmpty()`인 wrapper ID만 root snapshot에서 제외하고 live wrapper의 façade ID를 Rust에 넘긴다. 처음이거나 아래 재사용 조건이 맞지 않으면 Rust는 각 ID를 현재 문서의 `HostNodeHandle`로 확인한 뒤 HostRoot와 함께 도달성을 계산한다. 이 root snapshot을 Rust 계획·commit이 끝날 때까지 고정하며 중간에 JS/V8을 재진입하거나 wrapper를 바꾸지 않는다. empty wrapper의 ID↔handle 매핑은 노드가 다른 root로 살아 있는 동안 보존하고, 노드가 실제 sweep될 때 함께 제거한다. Registry와 root snapshot에는 고정 노드 개수 상한을 두지 않고 필요량에 따라 확장한다. 외부 root ID 결과 buffer가 작으면 Rust가 필요 크기를 반환하고 C++가 buffer를 확장해 재호출한다. 실제 V8 simulator fixture에서 16,394개 live wrapper를 한 번씩 scan했으며 측정값은 [대량 registry 근거](evidence/s03-dynamic-wrapper-registry-2026-10-05.md)에 둔다. 이 단일 표본은 최대 비용이나 프레임 영향을 설명하지 않으므로 비용 특성화는 남는다.
 - 안전 지점 밖에서 Rust sweep을 실행하지 않는다. 중첩 실행 중 재진입한 회수 요청은 pending 표시만 남기며 재귀 실행하지 않는다. Rust가 전체 mark set·삭제 목록·revision 결과를 준비해 commit 성공을 반환한 뒤에만 C++가 빈 weak registry slot을 제거한다. 실패하면 Rust 상태와 C++ registry 항목을 보존하고 다음 안전 지점에 재시도한다.
 - V8 GC 시점 자체는 통제하지 않는다. 객체가 JS에서 도달 불가해도 GC가 아직 실행되지 않았으면 weak handle은 비어 있지 않을 수 있고, 그 노드는 보수적으로 유지된다. quota 오류 뒤에 GC나 자동 재시도를 강제하지 않는다.
+
+### 같은 문서와 같은 참조 목록
+
+- [회수 콜백](../../crates/spinon-runtime/src/host/document/collection.rs)은 직전 전체 검사에서 삭제 대상이 없고 ID가 오름차순인 경우에만 결과 하나를 보관한다. C++은 매 안전 지점마다 전체 핸들을 읽는다. 새 목록이 저장한 ID와 순서까지 일치하고 같은 문서 세대, 두 소유자, 문서와 표시 변경 번호, 노드 수, 문자열 계수, 대응표 크기가 유지되면 Rust는 삭제 0건을 반환한다. 출력 공간·포인터 검사는 생략하지 않는다.
+- 예를 들어 같은 분리 트리에 속한 [2, 3]을 다시 검사하면 이전 판정을 쓸 수 있다. [2], [3, 2]나 빈 목록으로 바뀌면 전체 계산으로 돌아간다. [2, 2]와 없는 ID는 거부한다. 모든 문서 변경 시도 전에 이전 기록을 지운다. 회수는 변경 번호를 올리지 않으므로 실제 삭제 후에는 다음 전체 계산 전까지 쓸 결과가 없다. 별도의 외부 참조 등록·해제 경로를 연결할 때도 이 기록을 무효화해야 한다.
+- 보관하는 것은 소유한 정수 목록이다. JS 객체를 붙잡지 않는다. 16,385개에서 ID 데이터는 65,540바이트이고 C++의 두 버퍼와 별도다. [계획](../../plan/s03-repeat-scan.md)과 [측정 원본](evidence/s03-repeat-scan-2026-12-29/README.md)에 반복·실제 삭제 구간과 두 모바일에서의 차이를 기록한다.
 
 ### 동적 registry와 검사 실패
 
@@ -141,9 +147,9 @@ HostDocument의 BTreeMap 보유 자체는 root가 아니다. 노드 관계, wrap
 - Android·iOS 시뮬레이터의 고정 실제 V8 실행에서 기본 root·wrapper fixture와 별도 closure·반복 fixture를 확인했다. 각 실행 evidence가 뒷받침하는 입력·환경 범위만 검증 결과로 취급한다.
 - 실제 V8 Android·iOS 시뮬레이터에서 무한 평가 중 대기 eval 세 건을 접수하고 별도 제어 thread에서 종료했다. 활성 평가는 `-8`, 대기 명령과 종료 후 eval/dispatch는 `-6`으로 닫혔고, runtime pointer 해제·worker join·반복 종료를 확인했다([S03.3 종료 경합 기록](evidence/s03-shutdown-2026-10-05.md)). unwind 테스트에서는 작업자 panic 뒤 대기 호출을 `-7`로 거부하고 stale runtime pointer를 지우는 동작도 확인한다. 이 경우 panic 난 owner의 V8 자원을 다른 thread에서 해제하지 않아 누수가 남을 수 있다. raw C ABI 포인터 `free`와 진행 중 FFI call의 동시 실행은 기존 계약으로 금지하며 실제 시뮬레이터 probe에서 실행하지 않는다. probe timeout은 실패를 보고하고 취소를 다시 요청하지만 OS thread를 강제 종료하지 않는다. 비동기 native host 작업·Promise·강제 프로세스 종료도 범위 밖이다.
 - 16,394개 live wrapper에서 한 번씩 scan 시간과 vector payload capacity를 관측했다. 기기·입력별 비용 곡선과 프레임 영향, V8 heap 및 RSS 계정은 별도 검증이 필요하다.
-- 작은 고정 반복 입력에서 node·UTF-16 string unit·live weak wrapper 수가 기준선으로 복귀하는 것은 확인했다. 합의한 quota 경계의 압력 동작, 장기 반복, 실제 byte·RSS와 회수 재시도 비용은 미검증이다.
+- 작은 고정 반복 입력에서 node·UTF-16 string unit·live weak wrapper 수가 기준선으로 복귀하는 것은 확인했다. 이후 두 가상 기기에서 리스너와 형제를 포함한 생성·분리·회수도 각 1,024회 반복했다. 합의한 quota 경계의 압력 동작, 자연 GC의 장시간 추이, 실제 byte·RSS와 회수 재시도 비용은 미검증이다.
 - 현재 native callback strong root의 단일 closure 수명을 확인했다. DOM listener·external root lease·임의 closure graph의 root 관계와 V8 heap snapshot retaining path는 별도로 검증한다.
-- 두 C++ 회수 벡터의 할당 거절과 재시도는 확인했다. listener/external root lease, 장기 반복·실기기 검증 전에는 S03.3, J10 또는 공개 DOM 지원을 완료로 표시하지 않는다.
+- 두 C++ 회수 벡터의 할당 거절과 재시도는 확인했다. 외부 참조 수명과 자연 GC의 장기 반복·실기기 검증 전에는 S03.3, J10 또는 공개 DOM 지원을 완료로 표시하지 않는다.
 
 ## 참고 경계
 

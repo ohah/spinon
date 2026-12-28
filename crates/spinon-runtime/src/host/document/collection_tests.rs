@@ -341,7 +341,7 @@ fn exhausted_facade_id_space_stays_closed_after_collection() {
     );
 }
 
-fn call_collection_callback(
+pub(super) fn call_collection_callback(
     bridge: &mut HostDocumentBridge,
     roots: &[i32],
     output: &mut [i32],
