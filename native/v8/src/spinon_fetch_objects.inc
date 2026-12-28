@@ -15,9 +15,9 @@ function extract(value) {
   if (forms.has(value)) return multipart(form(value));
   if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return {bytes:copyBuffer(value),type:null};
   if (value instanceof Query)
-    return {bytes:encode.encode(Query.prototype.toString.call(value)),
+    return {bytes:bodyText(Query.prototype.toString.call(value)),
             type:'application/x-www-form-urlencoded;charset=UTF-8'};
-  return {bytes:encode.encode(string(value)),type:'text/plain;charset=UTF-8'};
+  return {bytes:bodyText(string(value)),type:'text/plain;charset=UTF-8'};
 }
 function installBody(state, body) {
   state.bytes = body.bytes;
@@ -64,8 +64,16 @@ function addBody(proto, check) {
       if (boundary) return readMultipart(bytes,boundary);
       if (essence !== 'application/x-www-form-urlencoded') fail();
       const formData = new FormData();
+      let count=0,first=true;
+      for(const byte of bytes) {
+        if (byte===38) first=true;
+        else if (first) {
+          bodyCapacity(++count,maxBodyParts);
+          first=false;
+        }
+      }
       const query = new Query('?' + new Decoder('utf-8',{ignoreBOM:true}).decode(bytes));
-      for (const [name,value] of query) formData.append(name,value);
+      for (const [name,value] of query) putField(form(formData),name,value);
       return formData;
     },
     async arrayBuffer() {
@@ -222,7 +230,7 @@ class Response {
   static json(value, init = undefined) {
     const body = writeJson(value);
     if (body === undefined) fail();
-    const result = new Response(encode.encode(body),init);
+    const result = new Response(bodyText(body),init);
     const headers = response(result).headers;
     if (!fields(headers).map.has('content-type')) insert(headers,'content-type','application/json',false);
     return result;

@@ -1,0 +1,362 @@
+{
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "출석 기록",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "복귀 성공",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 122,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "HEAD null 204 null",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 154,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "시작",
+      "value": null,
+      "enabled": false,
+      "role": "AXButton",
+      "frame": {
+        "y": 186,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "보류",
+      "value": null,
+      "enabled": false,
+      "role": "AXButton",
+      "frame": {
+        "y": 250,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/hello",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "HEAD",
+      "path": "/head",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "POST",
+      "path": "/post",
+      "body": "00017fff",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/missing",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/empty",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/redirect",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "POST",
+      "path": "/broken",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/wait",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/oversize",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/batch",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/batch",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/batch",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/batch",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/batch",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/batch",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/batch",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/batch",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/end",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "POST",
+      "path": "/form",
+      "body": "2d2d2d2d2d2d7370696e6f6e2d32656333313663302d376535322d346632632d613666382d6335653463353465353830640d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d22746167220d0a0d0aed9598eb82980d0a2d2d2d2d2d2d7370696e6f6e2d32656333313663302d376535322d346632632d613666382d6335653463353465353830640d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d22746167220d0a0d0aeb91980d0a2d2d2d2d2d2d7370696e6f6e2d32656333313663302d376535322d346632632d613666382d6335653463353465353830640d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2275706c6f6164223b2066696c656e616d653d22ed858cec8aa4ed8ab82e62696e220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a00017fff0d0a2d2d2d2d2d2d7370696e6f6e2d32656333313663302d376535322d346632632d613666382d6335653463353465353830642d2d0d0a",
+      "cookie": false,
+      "auth": false,
+      "form": {
+        "values": [
+          "하나",
+          "둘"
+        ],
+        "name": "테스트.bin",
+        "type": "application/octet-stream",
+        "bytes": "00017fff"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/blob",
+      "body": "00017fff",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/first/fixed",
+      "body": "",
+      "cookie": false,
+      "auth": false,
+      "releasedBy": "/ack/fixed",
+      "closed": true
+    },
+    {
+      "method": "GET",
+      "path": "/ack/fixed",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/first/chunked",
+      "body": "",
+      "cookie": false,
+      "auth": false,
+      "releasedBy": "/ack/chunked",
+      "closed": true
+    },
+    {
+      "method": "GET",
+      "path": "/ack/chunked",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/first/abort",
+      "body": "",
+      "cookie": false,
+      "auth": false,
+      "closed": true
+    },
+    {
+      "method": "GET",
+      "path": "/first/cancel",
+      "body": "",
+      "cookie": false,
+      "auth": false,
+      "closed": true
+    },
+    {
+      "method": "GET",
+      "path": "/first/broken",
+      "body": "",
+      "cookie": false,
+      "auth": false,
+      "releasedBy": "/ack/broken",
+      "closed": true
+    },
+    {
+      "method": "GET",
+      "path": "/ack/broken",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/unknown-size",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/resume",
+      "body": "",
+      "cookie": false,
+      "auth": false
+    }
+  ],
+  "forbidden": 0,
+  "aborted": 1,
+  "uploads": [
+    {
+      "name": "ok",
+      "method": "POST",
+      "encoding": "chunked",
+      "credential": false,
+      "bytes": "414243444546",
+      "ack": true,
+      "ended": true,
+      "closed": true
+    },
+    {
+      "name": "abort",
+      "method": "POST",
+      "encoding": "chunked",
+      "credential": false,
+      "bytes": "4142",
+      "ack": true,
+      "ended": false,
+      "error": "ECONNRESET",
+      "closed": true
+    },
+    {
+      "name": "early",
+      "method": "POST",
+      "encoding": "chunked",
+      "credential": false,
+      "bytes": "4142",
+      "ack": false,
+      "ended": false,
+      "connectionClosed": true
+    },
+    {
+      "name": "overflow",
+      "method": "POST",
+      "encoding": "chunked",
+      "credential": false,
+      "bytes": "4142",
+      "ack": true,
+      "ended": false,
+      "error": "ECONNRESET",
+      "closed": true
+    },
+    {
+      "name": "invalid",
+      "method": "POST",
+      "encoding": "chunked",
+      "credential": false,
+      "bytes": "4142",
+      "ack": true,
+      "ended": false,
+      "error": "ECONNRESET",
+      "closed": true
+    }
+  ]
+}

@@ -69,6 +69,14 @@ requestAnimationFrame(first => {
 
 ## 바이너리와 읽기 스트림
 
+**모바일 메모리 본문 한도** · 0.1.0-draft · [검증 자료](../internal/evidence/j07-budget-2026-12-28/README.md)
+
+- 모바일의 메모리 Blob, File과 고정된 Request·Response 본문은 한 개에 8 MiB까지 받는다. Blob과 File에 전달하는 반복열은 빈 조각까지 4,096개다. 문자열은 잘못된 서로게이트 치환과 endings 옵션 적용 후 UTF-8 바이트로 센다. 예를 들어 `new Blob([new Uint8Array(8388604), "🍀"])`은 정확히 한도에 맞는다. 여기에 한 바이트를 더 넣으면 RangeError다.
+- FormData는 최대 4,096항목이다. 이름과 문자열 값은 UTF-8 크기로, 파일은 내용과 이름, MIME의 합으로 센다. 같은 파일을 두 번 넣으면 두 번 센다. 합계 한도는 8 MiB다. set은 같은 이름의 나머지 항목을 제거할 때의 크기로 판단한다. append와 set이 한도 때문에 실패하면 기존 항목은 유지한다. multipart 직렬화 결과도 헤더, 줄바꿈, 이스케이프와 경계를 포함해 8 MiB 이하여야 한다.
+- 생성과 변경은 한도를 넘으면 RangeError로 중단한다. formData()에서 항목이 넘치면 읽기를 시작했으므로 본문은 사용 상태이고 Promise를 거절한다. 웹은 브라우저의 한도를 따른다. [모바일 HTTP](network.md)는 직렬화한 본문 기준 1 MiB이며 생산자 스트림 한도와 취소는 [별도 규칙](#응답에-스트림-전달)을 따른다.
+- 전체 프로세스 메모리에는 원본과 복제본, 일시적인 버퍼, JS 문자열과 객체 비용이 더해진다. 이 한도만으로 세션 전체 메모리를 제한하지 않는다. 파일 이름을 넣어도 디스크 경로나 권한을 열지 않는다.
+
+
 - `new Blob(parts = [], {type, endings}?)`은 문자열·고정 버퍼·뷰·Blob을 복사한다. `new File(parts, name, {type, lastModified}?)`은 메모리 데이터에 이름과 기본값이 현재 시각인 수정 시각을 붙인다. 디스크 접근 권한을 열지 않는다.
 - `new FormData()`의 append와 set은 문자열 또는 Blob과 선택적 파일명을 받는다. get, getAll, has, delete, forEach와 반복자를 제공한다. [폼 비교](../internal/evidence/j07-binary-2026-12-27/README.md)에서 URL 인코딩과 [제한된 multipart 범위](../internal/0097-binary-bodies.md)를 확인했다.
 - `new ReadableStream({start, pull, cancel}?, {highWaterMark}?)`은 기본 청크 수 1을 사용한다. `stream.getReader()`가 잠금을 얻고 `reader.read()`는 값과 완료 여부를 Promise로 돌려준다. releaseLock은 대기 중인 읽기를 TypeError로 거절한다. cancel은 공급자에게 취소 사유를 전달한다. [기본 독자](../internal/0098-readable-streams.md)는 사용자 크기 함수와 파이프를 지원하지 않는다.

@@ -54,7 +54,7 @@ function readMultipart(bytes,boundary) {
     const data = bytes.subarray(start,stop);
     const value = filename === undefined ? decode.decode(data)
       : new File([data],filename,{type:type ?? 'application/octet-stream'});
-    form(result).list.push([name,value]);
+    putField(form(result),name,value);
     position = stop + delimiter.length;
   }
   position += last.length;
