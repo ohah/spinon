@@ -341,7 +341,7 @@ struct AppHost {
   bool drag(float x, float y, int dx, int dy, bool start) {
     if (!mounted) return false;
     if (start && spinon_runtime_gpu_host_scroll_target_at(host, x, y, dx, dy, &scroll)) return false;
-    return !spinon_runtime_gpu_host_scroll_by(host, scroll.target, dx, dy, &scroll) && draw();
+    return !spinon_runtime_gpu_host_scroll_by(host, scroll.target, dx, dy, &scroll) && draw(true);
   }
 
   // 한 번에 한 프레임을 요청한다. -1은 실패, 0은 정지, 1은 다음 프레임이다.
@@ -377,14 +377,18 @@ struct AppHost {
   }
 #endif
 
-  bool draw() {
+  bool draw(bool fromScroll = false) {
 #ifdef SPINON_CLI_PREVIEW
     const auto start = std::chrono::steady_clock::now();
 #endif
     SpinonSurfaceFrame frame{};
     bool ok = !spinon_runtime_gpu_host_sync_viewport(host, timeout, report, sizeof(report));
     if (ok) {
-      const int result = spinon_runtime_gpu_host_reserve_surface_frame(host, &frame);
+      const int result = fromScroll
+          ? spinon_runtime_gpu_host_reserve_scroll_frame(host, &frame)
+          : spinon_runtime_gpu_host_reserve_surface_frame(host, &frame);
+      // 제출을 유지하면 새 프레임 번호, 검사 결과, OTA 표시 신호를 만들지 않는다.
+      if (fromScroll && result == 1) return true;
       if (result) std::snprintf(report, sizeof(report), "화면 제출 예약 실패 %d", result);
       ok = !result && !spinon_runtime_gpu_host_draw_reserved(host, frame, report, sizeof(report));
     }

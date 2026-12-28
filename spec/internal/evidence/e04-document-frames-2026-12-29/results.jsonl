@@ -1,0 +1,12 @@
+{"mode":"before","bundler":"vite","platform":"web","positions":[0,0,0,0,420,420,0,0,0],"frames":[0,0,0,1,1,0,1,0,1]}
+{"mode":"before","bundler":"vite","platform":"ios","positions":[0,0,0,0,846,846,0,0,0],"frames":[0,25,25,1,17,17,25,25,1]}
+{"mode":"before","bundler":"vite","platform":"android","positions":[0,0,0,0,574,573,0,0,0],"frames":[0,39,36,1,33,36,32,34,1]}
+{"mode":"after","bundler":"vite","platform":"web","positions":[0,0,0,0,420,420,0,0,0],"frames":[0,0,0,1,1,0,1,0,1]}
+{"mode":"after","bundler":"vite","platform":"ios","positions":[0,0,0,0,846,846,0,0,0],"frames":[0,0,0,1,15,0,14,0,1]}
+{"mode":"after","bundler":"vite","platform":"android","positions":[0,0,0,0,574,574,0,0,0],"frames":[0,0,2,1,24,2,15,0,1]}
+{"mode":"after","bundler":"rspack","platform":"web","positions":[0,0,0,0,420,420,0,0,0],"frames":[0,0,0,1,1,0,1,0,1]}
+{"mode":"after","bundler":"rspack","platform":"ios","positions":[0,0,0,0,846,846,0,0,0],"frames":[0,0,0,1,15,0,14,0,1]}
+{"mode":"after","bundler":"rspack","platform":"android","positions":[0,0,0,0,574,574,0,0,0],"frames":[0,2,0,1,26,0,17,2,1]}
+{"mode":"trace","bundler":"vite","platform":"android","positions":[0,0,0,0,574,574,0,0,0],"frames":[0,2,0,1,27,0,19,0,1],"input":[{"moves":43,"submitted":2,"skipped":41,"end":0},{"moves":43,"submitted":0,"skipped":43,"end":0},{"moves":40,"submitted":27,"skipped":13,"end":574},{"moves":42,"submitted":0,"skipped":42,"end":574},{"moves":42,"submitted":19,"skipped":23,"end":0},{"moves":42,"submitted":0,"skipped":42,"end":0}]}
+{"mode":"step","bundler":"vite","platform":"android","positions":[0,0,0,0,574,574,0,0,0],"frames":[0,0,0,1,1,0,1,0,1]}
+{"mode":"step","bundler":"rspack","platform":"android","positions":[0,0,0,0,574,574,0,0,0],"frames":[0,0,0,1,1,0,1,0,1]}

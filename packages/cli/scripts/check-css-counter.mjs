@@ -13,6 +13,7 @@ import {devCompiler} from '../src/refresh.mjs';
 import {digest} from '../src/graph-files.mjs';
 import {mobileInput} from './record-host.mjs';
 import {observeUtilities} from './utilities/observe.mjs';
+import {observeFrames} from './frames/observe.mjs';
 import {observeType} from './type/observe.mjs';
 import {observeList} from './measured/observe.mjs';
 import {observeLayout} from './grid/observe.mjs';
@@ -20,9 +21,9 @@ import {observeOrder,stale} from './async/observe.mjs';
 import {simctl} from '../src/common.mjs';
 
 const [dir,bundler,platform,id,socket,kind,generated]=process.argv.slice(2);
-const grid=kind==='grid',measured=kind==='measured',type=kind==='type';
+const grid=kind==='grid',measured=kind==='measured',type=kind==='type',frames=kind==='frames';
 const flex=kind==='flex',cascade=kind==='cascade',layout=grid||flex||cascade;
-const utilities=kind==='utilities',custom=type||measured;
+const utilities=kind==='utilities',custom=frames||type||measured;
 assert.ok(!kind||kind==='async'||layout||utilities||custom);
 const order=kind==='async';
 const framework=cascade?generated:undefined;
@@ -95,8 +96,8 @@ try {
   }
   save('build',{platform,bundler,framework,modules,files,css:digest(css),entry:digest(readFileSync(join(project,entry))),
     ...(web&&{browser:js('navigator.userAgent')})});
-  const selector=type?'#app p,#app button':measured?'#app button,#app p':layout||utilities?'#app .page,#app .page *':'#app .card,#app .card *,#app .page *';
-  const observe=()=>web?js("Array.from(document.querySelectorAll('"+selector+"'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe(type?'글자 검사':measured?/^곡 \d+$/:cascade?'변수 검사':utilities?'스타일 검사':order?'순서 검사':grid?'격자 검사':flex?'배치 검사':'내 카운터');
+  const selector=type||frames?'#app p,#app button':measured?'#app button,#app p':layout||utilities?'#app .page,#app .page *':'#app .card,#app .card *,#app .page *';
+  const observe=()=>web?js("Array.from(document.querySelectorAll('"+selector+"'),el=>{const c=getComputedStyle(el);return {tag:el.localName,label:el.textContent,enabled:!el.disabled,frame:el.getBoundingClientRect().toJSON(),fontSize:c.fontSize,color:c.color,display:c.display,background:c.backgroundColor}})"):host.observe(frames?/^(화면 검사|마지막 줄)$/:type?'글자 검사':measured?/^곡 \d+$/:cascade?'변수 검사':utilities?'스타일 검사':order?'순서 검사':grid?'격자 검사':flex?'배치 검사':'내 카운터');
   await until('문서',()=>events.some(e=>e.type==='document-frame'),60000);
   const inspect=()=>JSON.parse(execFileSync(process.execPath,[cli,'inspect','tree',...flags,'--session',session,'--json'])).data;
   let button;
@@ -111,7 +112,7 @@ try {
       flex?css.replace('flex; width: 320px','flex; width: 290px'):
       cascade?css.replace('var(--delta, 1rem)','var(--delta, 1.5rem)'):
       css.replace('padding: 20px','padding: 40px'));
-    const run=type?observeType:measured?observeList:utilities?observeUtilities:layout?observeLayout:observeOrder;
+    const run=frames?observeFrames:type?observeType:measured?observeList:utilities?observeUtilities:layout?observeLayout:observeOrder;
     await run({session,events,kind,framework,web,host,agent,observe,inspect,until,save,capture,changeStyle});
     if(order&&process.env.SPINON_ASYNC_MCP==='1'){
       const test=fileURLToPath(new URL('../test/mcp.test.mjs',import.meta.url));

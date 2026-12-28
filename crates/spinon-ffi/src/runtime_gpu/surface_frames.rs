@@ -25,6 +25,8 @@ pub(super) struct SurfaceFrames {
     retired_through: Option<u64>,
     attached: Option<RuntimeSurfaceGeneration>,
     pending: Option<Reservation>,
+    // 이 표면에서 마지막으로 제출에 성공한 장면만 재사용할 수 있다.
+    submitted: Option<u64>,
 }
 
 impl SurfaceFrames {
@@ -43,6 +45,7 @@ impl SurfaceFrames {
     pub(super) fn detach(&mut self) {
         self.attached = None;
         self.pending = None;
+        self.submitted = None;
     }
 
     // 마지막 장면을 보관해도 다음 표면에 그대로 예약하지 않는다.
@@ -104,12 +107,40 @@ impl SurfaceFrames {
             ));
         }
         self.pending = None;
+        // 실제 그리기가 실패한 경우에는 직전 성공을 재사용하지 않는다.
+        self.submitted = None;
         Ok(())
+    }
+
+    pub(super) fn submitted(&mut self, sequence: u64) {
+        if self.attached.is_some() {
+            self.submitted = Some(sequence);
+        }
+    }
+
+    fn reserve_next(
+        &mut self,
+        scene: &super::presentation::PublishedRuntimeScene,
+        scroll: bool,
+        ids: &AtomicU64,
+    ) -> Result<Option<SpinonSurfaceFrame>, i32> {
+        // 이동으로 같은 순번의 스냅샷이 바뀌어도 presented는 해제된다.
+        if scroll
+            && scene.presented
+            && self.submitted == Some(scene.sequence)
+            && self.pending.is_none()
+        {
+            return Ok(None);
+        }
+        self.reserve(scene.sequence, &scene.snapshot, ids).map(Some)
     }
 }
 
 impl RuntimeGpuHost {
-    pub(super) fn reserve_surface_frame(&self) -> Result<SpinonSurfaceFrame, i32> {
+    pub(super) fn reserve_surface_frame(
+        &self,
+        scroll: bool,
+    ) -> Result<Option<SpinonSurfaceFrame>, i32> {
         let (sequence, current) = self.presentation.lock_current();
         let mut frames = lock(&self.surface_frames);
         if frames.attached.is_none() {
@@ -122,7 +153,7 @@ impl RuntimeGpuHost {
         if self.presentation_sequence() != sequence {
             return Err(ERR_STALE);
         }
-        frames.reserve(sequence, &scene.snapshot, &FRAME_ID)
+        frames.reserve_next(scene, scroll, &FRAME_ID)
     }
 }
 
@@ -244,6 +275,60 @@ mod tests {
             ERR_STALE
         );
         frames.admit(Some(fresh), 3, Some(&scene)).unwrap();
+    }
+
+    #[test]
+    fn scrolling_only_reuses_successfully_submitted_frames_on_the_same_surface() {
+        let pages = PresentationScenes::new();
+        let sequence = pages.invalidate().unwrap();
+        assert!(pages.publish(sequence, page_scene([301., 200.], [true; 2])));
+        let ids = AtomicU64::new(0);
+        let mut frames = SurfaceFrames::default();
+        frames.attach().unwrap();
+        let reserve = |frames: &mut SurfaceFrames, scroll| {
+            let (_, scene) = pages.lock_current();
+            frames.reserve_next(scene.as_ref().unwrap(), scroll, &ids)
+        };
+        let draw = |frames: &mut SurfaceFrames, frame, success| {
+            let (sequence, mut current) = pages.lock_current();
+            let scene = current.as_mut().unwrap();
+            frames.admit(Some(frame), sequence, Some(&scene.snapshot))?;
+            if success {
+                scene.presented = true;
+                frames.submitted(sequence);
+            }
+            Ok::<_, (i32, String)>(())
+        };
+        let first = reserve(&mut frames, true).unwrap().unwrap();
+        draw(&mut frames, first, true).unwrap();
+        for _ in 0..100 {
+            assert_eq!(pages.scroll_by(0, [0, -17]).unwrap().y, 0);
+            assert_eq!(reserve(&mut frames, true), Ok(None));
+        }
+        assert_eq!(ids.load(Ordering::Relaxed), 1);
+        assert_eq!(pages.scroll_by(0, [0, 1]).unwrap().y, 1);
+        let moved = reserve(&mut frames, true).unwrap().unwrap();
+        draw(&mut frames, moved, true).unwrap();
+        assert_eq!(reserve(&mut frames, true), Ok(None));
+        let explicit = reserve(&mut frames, false).unwrap().unwrap();
+        let pending = reserve(&mut frames, true).unwrap().unwrap();
+        assert_eq!(draw(&mut frames, explicit, true).unwrap_err().0, ERR_STALE);
+        // 위의 늦은 제출이 새 예약을 없애지 않는다. 실제 제출이 실패하면 재시도한다.
+        draw(&mut frames, pending, false).unwrap();
+        let retry = reserve(&mut frames, true).unwrap().unwrap();
+        draw(&mut frames, retry, true).unwrap();
+        frames.detach();
+        assert_eq!(reserve(&mut frames, true), Err(ERR_LAYOUT));
+        frames.attach().unwrap();
+        let fresh = reserve(&mut frames, true).unwrap().unwrap();
+        assert_ne!(fresh.surface_generation, retry.surface_generation);
+        draw(&mut frames, fresh, true).unwrap();
+        // 동기화가 같은 위치에서 새 문서를 발행해도 제출한다.
+        let sequence = pages.invalidate().unwrap();
+        assert!(pages.publish(sequence, page_scene([301., 200.], [true; 2])));
+        let next = reserve(&mut frames, true).unwrap().unwrap();
+        draw(&mut frames, next, true).unwrap();
+        assert_eq!(reserve(&mut frames, true), Ok(None));
     }
 
     #[test]

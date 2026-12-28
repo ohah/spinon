@@ -2,11 +2,18 @@ import assert from 'node:assert/strict';
 import {setTimeout as sleep} from 'node:timers/promises';
 
 export async function observeList({web,host,agent,events,observe,inspect,save,capture,until}) {
+  const step=!web&&!host.device&&process.env.SPINON_LIST_STEP==='1';
   let target;
   for(let stage=0;stage<7;stage++){
     if(stage===3||stage===6){
       if(web)agent('eval',stage===3?'window.scrollTo(0,438)':'window.scrollTo(0,0)');
-      else host.swipe(stage===3);
+      else if(step){
+        const [from,to]=stage===3?['1700','850']:['620','1990'];
+        for(const [kind,y] of [['DOWN',from],['MOVE',to],['UP',to]]){
+          host.android('input','motionevent',kind,'800',y);
+          await sleep(220);
+        }
+      }else host.swipe(stage===3);
       await sleep(1400);
     }else if(stage){
       const {x,y,width,height}=target.frame;
@@ -34,7 +41,9 @@ export async function observeList({web,host,agent,events,observe,inspect,save,ca
           rows.some(r=>r.label==='선택 '+target?.label.slice(2))===expanded;
       },12000);
     }finally{
-      save(name,{rows,scene:scene&&{...scene,id:undefined,session:undefined}});
+      const submitted=step?events.filter(e=>e.type==='document-frame').map(({revision,frame,count,sceneKey})=>
+        ({revision,frame,count,sceneKey})):undefined;
+      save(name,{rows,submitted,scene:scene&&{...scene,id:undefined,session:undefined}});
       capture(name);
     }
     const buttons=rows.filter(r=>/^곡 \d+$/.test(r.label));

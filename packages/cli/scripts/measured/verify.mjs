@@ -40,9 +40,21 @@ function verify(bundler,platform) {
   if(web)assert.match(build.browser,/HeadlessChrome\/159\./);
   let previous,priorIds,measured=0,geometry=0,axError=0,pixels=0,colorError=0,boxes=0;
   const steps=[];
+  const stepped=json(relative,'stage-0.json').submitted!==undefined;
+  if(stepped)assert.equal(platform,'android');
   for(let stage=0;stage<7;stage++) {
     const name='stage-'+stage;
-    const {scene,rows}=json(relative,name+'.json');
+    const {scene,rows,submitted}=json(relative,name+'.json');
+    assert.equal(submitted!==undefined,stepped);
+    if(stepped){
+      const last=submitted.at(-1);
+      assert.equal(last.revision,scene.revision);
+      assert.equal(last.frame,scene.frame);
+      assert.equal(last.count,scene.nodes.length);
+      assert.deepEqual(last.sceneKey,scene.sceneKey);
+      if(stage>=3&&stage<=5)assert.equal(scene.scroll[1],850);
+      if(stage===3)assert.equal(scene.frame-previous.frame,2);
+    }
     const png=decodeRgbaPng(readFileSync(join(root,relative,name+'.png')));
     const context=[bundler,platform,name].join(' ');
     const {viewport:[width,height],scroll:[x,y],nodes}=scene;
@@ -62,11 +74,23 @@ function verify(bundler,platform) {
       if(!web)assert.ok(scene.sceneKey.sequence>previous.sceneKey.sequence);
       if(![3,6].includes(stage))assert.deepEqual(scene.scroll,previous.scroll);
     }
-    const selected=stage===1?2:stage===4?(web?8:apple?6:7):-1;
+    const selected=stage===1?2:stage===4?(web?8:apple?6:stepped?5:7):-1;
     const top=y/scale;
     const mounted=expectedRows(top,height,selected);
     // 첫 화면과 연속한 짧은 이동에서는 첫 행부터 마지막으로 본 행까지 모두 측정한다.
     assert.ok(mounted[0].i<=measured);
+    if(stepped&&stage===3){
+      // 한 번에 이동할 때는 먼저 기존 측정치와 미방문 행의 추정치로 범위를 정한다.
+      assert.equal(measured,13);
+      let index=0,y=0;
+      while(y<top+height){
+        y+=index<measured?(index%2?96:72):80;
+        index++;
+      }
+      measured=index+2;
+      assert.equal(measured,17);
+      assert.equal(mounted.at(-1).i+1,16);
+    }
     measured=Math.max(measured,mounted.at(-1).i+1);
     let total=(10000-measured)*80;
     for(let i=0;i<measured;i++)total+=(i%2?96:72)+(selected===i?48:0);
@@ -151,6 +175,20 @@ if(selected&&selected!=='--records-only'){
   for(const b of bundlers)for(const p of platforms){
     if(!selected)execFileSync(process.execPath,[fileURLToPath(import.meta.url),root,b,p],{stdio:'inherit'});
     results.push(verify(b,p));
+  }
+  if(json('vite','android','stage-0.json').submitted){
+    // CLI가 사이의 제출을 읽지 못할 때 별도 호스트에서 모든 제출의 버튼 수를 센다.
+    const trace=readFileSync(join(root,'trace','rows.txt'),'utf8').trim().split('\n');
+    const counts=[13,13,12,12,13,16,15,15,15,13];
+    assert.deepEqual(trace,counts.map((count,i)=>'rows '+count+' y '+(i>=5&&i<9?850:0)));
+    for(let stage=0;stage<7;stage++){
+      const {scene}=json('trace','stage-'+stage+'.json');
+      const control=json('vite','android','stage-'+stage+'.json').scene;
+      assert.equal(scene.frame,control.frame);
+      assert.deepEqual(scene.scroll,control.scroll);
+      assert.equal(scene.nodes.filter(n=>n.tag==='button').length,counts[scene.frame-1]);
+      assert.deepEqual(scene.nodes.map(n=>n.bounds),control.nodes.map(n=>n.bounds));
+    }
   }
   console.log(JSON.stringify(results,null,2));
 }

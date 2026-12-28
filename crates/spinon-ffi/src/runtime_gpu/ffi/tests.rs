@@ -55,3 +55,23 @@ fn document_wakeup_rejects_missing_host() {
         );
     }
 }
+
+#[test]
+fn rejected_scroll_reservation_does_not_leave_an_old_frame() {
+    use super::surface::spinon_runtime_gpu_host_reserve_scroll_frame as reserve;
+    use crate::runtime_gpu::surface_frames::SpinonSurfaceFrame;
+    use std::ptr::null_mut;
+    let mut frame = SpinonSurfaceFrame {
+        surface_generation: 8,
+        frame_id: 33,
+    };
+    assert_eq!(
+        unsafe { reserve(null_mut(), null_mut()) },
+        super::ERR_ARGUMENT
+    );
+    assert_eq!(
+        unsafe { reserve(null_mut(), &mut frame) },
+        super::ERR_ARGUMENT
+    );
+    assert_eq!(frame, SpinonSurfaceFrame::default());
+}

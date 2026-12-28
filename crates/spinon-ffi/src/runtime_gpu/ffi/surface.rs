@@ -279,6 +279,27 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_reserve_surface_frame(
     host: *mut SpinonRuntimeGpuHost,
     frame: *mut SpinonSurfaceFrame,
 ) -> i32 {
+    unsafe { reserve(host, frame, false) }
+}
+
+/// 이미 제출한 장면에서 움직이지 않은 스크롤은 1, 새 예약은 0, 오류는 음수다.
+///
+/// # Safety
+/// 유효한 host의 렌더 큐에서 화면 범위 동기화 뒤 호출한다. frame은 호출 중 쓰기 가능한
+/// 구조체 한 개를 가리킨다. 0을 반환한 경우에만 예약 번호를 사용할 수 있다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_runtime_gpu_host_reserve_scroll_frame(
+    host: *mut SpinonRuntimeGpuHost,
+    frame: *mut SpinonSurfaceFrame,
+) -> i32 {
+    unsafe { reserve(host, frame, true) }
+}
+
+unsafe fn reserve(
+    host: *mut SpinonRuntimeGpuHost,
+    frame: *mut SpinonSurfaceFrame,
+    scroll: bool,
+) -> i32 {
     let Some(frame) = (unsafe { frame.as_mut() }) else {
         return ERR_ARGUMENT;
     };
@@ -286,8 +307,9 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_reserve_surface_frame(
     let Some(host) = raw_host(host) else {
         return ERR_ARGUMENT;
     };
-    match host.reserve_surface_frame() {
-        Ok(next) => {
+    match host.reserve_surface_frame(scroll) {
+        Ok(None) => 1,
+        Ok(Some(next)) => {
             *frame = next;
             0
         }

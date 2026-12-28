@@ -340,3 +340,59 @@ fn scene_paint_order_can_interleave_box_and_glyph_commands() {
         RuntimePaintCommand::DrawText { index: 0 }
     ));
 }
+
+// 스크롤로 위치만 바뀌면 새로 구성한 장면도 같은 글자 텍스처를 공유한다.
+// 바이트가 달라졌거나 표면의 렌더러를 다시 만들었을 때는 공유하면 안 된다.
+#[cfg(target_os = "macos")]
+#[test]
+fn scrolling_reuses_textures_and_vertex_capacity_until_content_or_surface_changes() {
+    use super::RuntimeGlyphRenderer;
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::METAL,
+        ..wgpu::InstanceDescriptor::new_without_display_handle()
+    });
+    let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
+    let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
+    let renderer = || RuntimeGlyphRenderer::new(&device, wgpu::TextureFormat::Rgba8Unorm).unwrap();
+    let prepare = |renderer: &mut RuntimeGlyphRenderer, x, pixel| {
+        let node = NodeId::new(1).unwrap();
+        let base = RuntimeRenderSnapshot::new(
+            key(),
+            CssSize::new(8.0, 4.0).unwrap(),
+            vec![RuntimeRenderBox::new(
+                node,
+                CssRect::new(0., 0., 8., 4.).unwrap(),
+                RuntimePaint::None,
+                0,
+            )],
+        )
+        .unwrap();
+        let glyph = RuntimeGlyphBitmap::new(2, 2, x, 0, 0, 0, [255, 128, 0, pixel].into()).unwrap();
+        let run = text_for(vec![glyph], CssClip::unconstrained(), base.key());
+        let scene = base
+            .with_texts_and_paint_commands(
+                vec![run],
+                vec![
+                    RuntimePaintCommand::DrawBox { index: 0 },
+                    RuntimePaintCommand::DrawText { index: 0 },
+                ],
+            )
+            .unwrap();
+        let prepared = renderer
+            .prepare(&device, &queue, Some(&scene), 8, 4)
+            .unwrap();
+        assert_eq!(prepared.batch_draw_count(), 1);
+        prepared.atlases[0].clone().unwrap()
+    };
+    let mut first = renderer();
+    let atlas = prepare(&mut first, 0, 127);
+    let buffer = first.vertex_buffer.clone();
+    for x in [1, 2, 3, 4, 5, 6, 0] {
+        assert!(Arc::ptr_eq(&atlas, &prepare(&mut first, x, 127)));
+        assert_eq!(buffer, first.vertex_buffer);
+        assert_eq!(first.cache_bytes, 4);
+    }
+    assert!(!Arc::ptr_eq(&atlas, &prepare(&mut first, 0, 128)));
+    assert_eq!(first.cache_bytes, 8);
+    assert!(!Arc::ptr_eq(&atlas, &prepare(&mut renderer(), 0, 127)));
+}

@@ -1062,6 +1062,10 @@ typedef struct SpinonSurfaceFrame {
 } SpinonSurfaceFrame;
 int32_t spinon_runtime_gpu_host_reserve_surface_frame(
     SpinonRuntimeGpuHost *host, SpinonSurfaceFrame *frame);
+/* 화면 범위를 동기화한 드래그 전용이다. 0이면 새 예약, 1이면 같은 표면의 제출 유지,
+   음수이면 오류다. 0일 때만 frame을 draw_reserved에 넘긴다. */
+int32_t spinon_runtime_gpu_host_reserve_scroll_frame(
+    SpinonRuntimeGpuHost *host, SpinonSurfaceFrame *frame);
 int32_t spinon_runtime_gpu_host_draw_reserved(
     SpinonRuntimeGpuHost *host, SpinonSurfaceFrame frame, char *output, size_t capacity);
 int32_t spinon_runtime_gpu_host_draw(SpinonRuntimeGpuHost *host,

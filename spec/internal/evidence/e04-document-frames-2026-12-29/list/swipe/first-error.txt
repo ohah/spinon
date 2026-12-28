@@ -1,0 +1,1 @@
+AssertionError [ERR_ASSERTION]: vite android stage-3 1 main 3 800064 800056

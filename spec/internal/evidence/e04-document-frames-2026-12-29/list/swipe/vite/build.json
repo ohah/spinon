@@ -1,0 +1,41 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "modules": [
+    "rolldown/runtime.js",
+    "vendor/react/cjs/react.development.js",
+    "vendor/react/index.js",
+    "spinon/virtual-list.mjs",
+    "vendor/react/cjs/react-jsx-runtime.development.js",
+    "vendor/react/jsx-runtime.js",
+    "App.jsx",
+    "vendor/scheduler/cjs/scheduler.development.js",
+    "vendor/scheduler/index.js",
+    "vendor/react-reconciler/cjs/react-reconciler.development.js",
+    "vendor/react-reconciler/index.js",
+    "vendor/react-reconciler/cjs/react-reconciler-constants.development.js",
+    "vendor/react-reconciler/constants.js",
+    "spinon/renderer.mjs",
+    "spinon/host",
+    "spinon/entry.jsx"
+  ],
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 665319,
+      "sha256": "91c569776292ff2e25f03b45b47a4709ff0a09281d78a9a5989224e8bb70a8d9"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 1174885,
+      "sha256": "2a1d237ea98c2782bce4a93b27892f9b40775a83e0b05b2d1da4034761a060ee"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 620,
+      "sha256": "515c14e5c3b594f09a0eea54b60a8782bbdf9c509f536e8335d2ec9fa2f30c87"
+    }
+  ],
+  "css": "7d8267e19c072093bb414aac9c05ca23582d3ed311e40afb0ce1de1b7e275a83",
+  "entry": "a59da27933d6361a52259522a69758fd99807ac435e1b31207eab714215d5691"
+}

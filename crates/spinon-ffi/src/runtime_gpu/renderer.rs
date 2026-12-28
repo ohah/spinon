@@ -591,6 +591,7 @@ impl RuntimeGpuHost {
         if let Some(current) = scene.as_mut() {
             current.presented = current.sequence == sequence;
             if current.presented {
+                lock(&self.surface_frames).submitted(sequence);
                 drop(scene);
                 self.session.notify_layout_submitted();
             }
