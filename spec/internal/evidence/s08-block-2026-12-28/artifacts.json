@@ -1,0 +1,60 @@
+{
+  "default": {
+    "aarch64-apple-ios-sim": {
+      "symbols": [],
+      "markers": [],
+      "sha256": "c9a6c83bf985e0a82c8a2df79316e0066c7ca468f2d47e075f70b54ce61f4fa1"
+    },
+    "aarch64-linux-android": {
+      "symbols": [],
+      "markers": [],
+      "sha256": "52fbeeb1ff5b37684420504a96679316c34c440e9b975dec9449a01c9a794cb4"
+    }
+  },
+  "product": {
+    "aarch64-apple-ios-sim": {
+      "symbols": [
+        "spinon_runtime_gpu_host_new"
+      ],
+      "markers": [],
+      "sha256": "d56cf6fbbdbef1011e550a98b463f525ab3945a7f86993c8d3ab64708a1f860f"
+    },
+    "aarch64-linux-android": {
+      "symbols": [
+        "spinon_runtime_gpu_host_new"
+      ],
+      "markers": [],
+      "sha256": "d523bbdb2f418acf7f7dc44d892876ed3f3f5a90735eba34801f5de9f5cf5b1a"
+    }
+  },
+  "fixture": {
+    "aarch64-apple-ios-sim": {
+      "symbols": [
+        "spinon_runtime_gpu_host_new",
+        "spinon_runtime_gpu_host_new_block_paint_fixture",
+        "spinon_runtime_gpu_host_s08_new",
+        "spinon_runtime_gpu_host_s08_observe"
+      ],
+      "markers": [
+        "S08_BLOCK_OBSERVATION",
+        "const hero = appendBlock"
+      ],
+      "sha256": "70ec723b8175fb52237e1c98b9694663e18231f8828b6410ca8bb0f3238386e5"
+    },
+    "aarch64-linux-android": {
+      "symbols": [
+        "spinon_runtime_gpu_host_new",
+        "spinon_runtime_gpu_host_new_block_paint_fixture",
+        "spinon_runtime_gpu_host_s08_new",
+        "spinon_runtime_gpu_host_s08_observe"
+      ],
+      "markers": [
+        "S08_BLOCK_OBSERVATION",
+        "const hero = appendBlock"
+      ],
+      "sha256": "2b0d1ba31ba633ab860ad6c1a0cc12e5786c7e23c9e8b3ecde5608ef739afbc9"
+    }
+  },
+  "ios": "d1dabd2661635e43295d636f8eca21831c3eb02f1ea6d2cc7fd50219e81cec37",
+  "android": "f8f7264b797d00b0b7ff503c9639b0200409e5feba82885b3ce1124d689cdcc1"
+}

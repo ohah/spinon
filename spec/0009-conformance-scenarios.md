@@ -1,6 +1,6 @@
 # 0009 · 적합성 시나리오 카탈로그
 
-**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 중 5개와 추가 조합 1개 실행
+**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 중 6개와 추가 조합 1개 실행
 
 이 문서는 첫 적합성 작업의 입력·oracle·관찰값·판정 경계를 제안한다. `제안`은 구현·지원·통과를 뜻하지 않는다. 각 시나리오의 실행 결과는 웹·Android·iOS별로 따로 기록하며, 현재 공개 지원 완료 API는 [API 목록](api/index.md)과 같이 0개다.
 
@@ -55,7 +55,7 @@
 - **입력:** viewport `320×240` CSS px, DPR 1과 2. reference에 고정된 root `280px`, 중첩 block, `display:none` subtree와 정적 배경색을 유지한다. HTML·inventory·reference SHA-256은 JSON manifest 값을 사용한다.
 - **기대:** computed value는 exact match, 각 node의 `x/y/width/height` 오차는 필드별 최대 `0.5 CSS px`, 평균으로 가리지 않는다. root/hero/hero-child/first/second/last frame은 reference에 고정된 geometry와 일치하고 `hidden` 및 descendant frame은 모두 0이며 scene에서 제외된다. paint positive samples는 고정 fixture의 각 불투명 box 내부 `(10.5,5.5)`, `(10.5,20.5)`, `(10.5,40.5)`, `(10.5,60.5)`, uncovered root `(150.5,60.5)`, `(10.5,75.5)` CSS 좌표를 사용하고, 각각 `rgb(96,165,250)`, `rgb(51,102,255)`, `rgb(225,29,72)`, `rgb(249,115,22)`, `rgb(16,24,39)`, `rgb(34,197,94)`를 기대한다.
 - **negative control:** hidden subtree의 red/green background가 frame·scene·sample에 나타나면 실패다. stale layout input, 누락/중복 node, DPR 혼용도 실패다. capture는 compositor/scanout 이전 표면만을 증명한다.
-- **플랫폼 상태:** 웹 Chrome reference는 고정 입력의 oracle이며 새 시나리오 실행은 미실행 · Android 미실행 · iOS 미실행. 기존 C08 evidence는 이 catalog의 통과로 합산하지 않는다. cross-platform color management와 app capture scale은 실행 전 기록한다.
+- **플랫폼 상태:** 고정 Chrome 154 기준과 [두 배율의 새 실행](internal/evidence/s08-block-2026-12-28/README.md)을 대조했다. Chrome 159는 일치했다. Android 17 ARM64 AVD와 iOS 26.2 Simulator는 각각 기본 글꼴 7곳의 문자열 불일치로 엄격 비교에 실패했다. 세 환경의 배치와 불투명 표본은 [사전 기준](../plan/s08-block.md)에 맞았다. [기존 C08](internal/0046-c08-block-paint.md)의 기본 글꼴 진단과 구별한다.
 
 ### SC-INPUT-001 · 단일 tap과 취소된 pan
 

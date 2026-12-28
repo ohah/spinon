@@ -49,5 +49,7 @@ mod c18_3;
 mod c18_4;
 #[cfg(feature = "c19-2-box-paint-opacity-fixture-test")]
 mod c19_2;
+#[cfg(feature = "s08-block-fixture-test")]
+mod s08;
 #[cfg(feature = "c04-runtime-gpu-test-hooks")]
 mod surface;

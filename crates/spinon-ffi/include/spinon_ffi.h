@@ -439,6 +439,12 @@ SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_with_root_html(
 /* C05.2 검증 fixture 전용 `@property` CSS profile로 V8 GPU host를 생성합니다. */
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_registered_properties_fixture(
     char *output, size_t output_capacity);
+#if defined(SPINON_ENABLE_S08_BLOCK_FIXTURE_TEST) && SPINON_ENABLE_S08_BLOCK_FIXTURE_TEST
+/* S08 전용. 현재 제출 장면과 같은 환경 번호의 배치만 돌려준다. 오래된 입력은 -12다. */
+SpinonRuntimeGpuHost *spinon_runtime_gpu_host_s08_new(char *output, size_t capacity);
+int32_t spinon_runtime_gpu_host_s08_observe(SpinonRuntimeGpuHost *host,
+    uint64_t environment, char *output, size_t capacity);
+#endif
 /* C08 Block·기본 페인트 검증 전용 CSS runtime host를 생성합니다. */
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_block_paint_fixture(
     char *output, size_t output_capacity);

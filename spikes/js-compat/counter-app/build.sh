@@ -11,7 +11,12 @@ mode="${3:-counter}"
 src="$PWD"
 name=Counter
 define=SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST
-if [[ "$mode" = document ]]; then
+if [[ "$mode" = s08 ]]; then
+  [[ "${SPINON_ENABLE_S08_BLOCK_FIXTURE_TEST:-0}" = 1 && "${SPINON_CLI_PLATFORM:-both}" != both ]]
+  src="$root/tools/css-reference/s08"
+  name=Spinon
+  define=SPINON_ENABLE_S08_BLOCK_FIXTURE_TEST
+elif [[ "$mode" = document ]]; then
   [[ "${SPINON_CLI_PLATFORM:-both}" != both ]]
   src="$root/packages/cli/native"
   name=Spinon
@@ -33,10 +38,14 @@ if [[ "$platform" = both ]]; then
 else
   [[ "$SPINON_CLI_ID" =~ ^dev\.spinon\.preview\.p[0-9a-f]{16}$ ]]
   mkdir "$out/scripts"
-  cp "$SPINON_CLI_RENDERER" "$out/scripts/renderer.inc"
+  if [[ "$mode" != s08 ]]; then cp "$SPINON_CLI_RENDERER" "$out/scripts/renderer.inc"; fi
 fi
 common=(-D"$define"=1 -I"$out/scripts" -std=c++20 -O2 -fPIC -I"$v8/include" -I"$root/native/v8/include"
   -I"$root/crates/spinon-ffi/include" "$root/native/v8/src/spinon_v8.cc")
+if [[ "$mode" = s08 ]]; then
+  common+=(-DSPINON_ENABLE_C04_RUNTIME_GPU=1 -DSPINON_ENABLE_C04_RUNTIME_GPU_FIXTURE_TEST=1
+    -DSPINON_ENABLE_C124_METAL_SURFACE_READBACK_FIXTURE_TEST=1)
+fi
 if [[ -n "${SPINON_CLI_EXTENSION:-}" ]]; then
   [[ "$mode" = document && "$platform" != both && "${SPINON_CLI_OTA:-0}" != 1 ]]
   cp "$SPINON_CLI_EXTENSION" "$out/scripts/extension.cpp"
@@ -83,7 +92,7 @@ if [[ "$platform" != android ]]; then
     plutil -insert NSCameraUsageDescription -string "$camera" "$app/Info.plist"
     common+=(-framework AVFoundation)
   fi
-  if [[ "$mode" = document ]]; then
+  if [[ "$mode" = document || "$mode" = s08 ]]; then
     if [[ -n "$scheme" ]]; then
       plutil -insert CFBundleURLTypes -json "[{\"CFBundleURLName\":\"$SPINON_CLI_ID\",\"CFBundleURLSchemes\":[\"$scheme\"]}]" "$app/Info.plist"
     fi

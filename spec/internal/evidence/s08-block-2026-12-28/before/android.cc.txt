@@ -1,0 +1,21 @@
+#include <android/native_window_jni.h>
+#include <memory>
+#include "block.h"
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_dev_spinon_counter_SpinonActivity_draw(JNIEnv *env, jclass, jobject surface, jint scale) {
+  if (scale != 1 && scale != 2) return nullptr;
+  ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
+  if (!window) return nullptr;
+  auto app = std::make_unique<Block>();
+  if (app->record("host", app->host ? 0 : -1)) {
+    auto status = spinon_runtime_gpu_host_create_android(
+      app->host, window, 320 * scale, 240 * scale, 0, app->buf, sizeof(app->buf));
+    if (app->record("attach", status ? 0 : -1)) {
+      if (app->render(scale)) app->trace += "ok\n";
+      app->record("detach", spinon_runtime_gpu_host_destroy_renderer(app->host, app->buf, sizeof(app->buf)));
+    }
+  }
+  ANativeWindow_release(window);
+  return env->NewStringUTF(app->trace.c_str());
+}
