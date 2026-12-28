@@ -1,0 +1,45 @@
+{
+  "platform": "ios",
+  "bundler": "rspack",
+  "modules": [
+    "spinon/entry.jsx",
+    "vendor/react-reconciler/cjs/react-reconciler-constants.development.js",
+    "vendor/react-reconciler/cjs/react-reconciler.development.js",
+    "vendor/react-reconciler/constants.js",
+    "vendor/react-reconciler/index.js",
+    "vendor/react-refresh/cjs/react-refresh-runtime.development.js",
+    "vendor/react-refresh/runtime.js",
+    "vendor/react/cjs/react-jsx-runtime.development.js",
+    "vendor/react/cjs/react.development.js",
+    "vendor/react/index.js",
+    "vendor/react/jsx-runtime.js",
+    "vendor/scheduler/cjs/scheduler.development.js",
+    "vendor/scheduler/index.js",
+    "spinon/refresh/runtime.mjs",
+    "spinon/document.mjs",
+    "spinon/renderer.mjs",
+    "spinon/entry.jsx",
+    "App.jsx",
+    "spinon/refresh/jsx.cjs",
+    "spinon/refresh/react.cjs"
+  ],
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 866813,
+      "sha256": "563afae95b4ac46f676f2b217f8b59ff797d99e3d3256e2ce0b7c4c2978f5e9f"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 26687,
+      "sha256": "1fa2f44848ab422def014c5f5c1b2b2bdfb1a928e53e74eee432e1f56c16fc22"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 1623,
+      "sha256": "a50830e3cd84d90df47f444255fb2dc5f9eca3c239fdd9dca9b6febf53d2a667"
+    }
+  ],
+  "css": "a4ec269fc4d08f994dc8e8491345338da240b2363a7082b5a6c391d9c9093556",
+  "entry": "c70d91f464263d627222a0ec9299b695c1b807293cc20ae1a534b9bac09585a6"
+}

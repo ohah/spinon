@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {setTimeout as sleep} from 'node:timers/promises';
 
-export async function observeGrid({events,web,host,agent,observe,inspect,until,save,capture,changeStyle}) {
+export async function observeLayout({events,flex,web,host,agent,observe,inspect,until,save,capture,changeStyle}) {
   let button,previous;
+  const labels=flex?['방향 바꾸기','원래 방향']:['두 칸으로','한 칸으로'];
   for(let stage=0;stage<5;stage++) {
     if(stage===2) {
       changeStyle();
@@ -18,7 +19,7 @@ export async function observeGrid({events,web,host,agent,observe,inspect,until,s
       } else host.tap(...pos);
     }
     const name='stage-'+stage;
-    const expected=[0,3].includes(stage)?'두 칸으로':'한 칸으로';
+    const expected=labels[[0,3].includes(stage)?0:1];
     let rows,scene,lines;
     try {
       await sleep(500);
@@ -28,7 +29,7 @@ export async function observeGrid({events,web,host,agent,observe,inspect,until,s
         button=rows.find(n=>web?n.tag==='button':n.role?.endsWith('Button'));
         return button?.label===expected && scene && (!previous || scene.revision>previous.revision);
       },30000);
-      if(web) lines=Number(agent('eval',"(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('.label'));return new Set(Array.from(r.getClientRects(),v=>v.y)).size})()"));
+      if(web&&!flex) lines=Number(agent('eval',"(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('.label'));return new Set(Array.from(r.getClientRects(),v=>v.y)).size})()"));
     } finally {
       save(name,{rows,lines,scene:scene&&{...scene,id:undefined,session:undefined}});
       capture(name);

@@ -1,0 +1,47 @@
+{
+  "platform": "ios",
+  "bundler": "vite",
+  "modules": [
+    "rolldown/runtime.js",
+    "vendor/react-refresh/cjs/react-refresh-runtime.development.js",
+    "vendor/react-refresh/runtime.js",
+    "vendor/react/cjs/react.development.js",
+    "vendor/react/index.js",
+    "vendor/react/cjs/react-jsx-runtime.development.js",
+    "vendor/react/jsx-runtime.js",
+    "spinon/refresh/runtime.mjs",
+    "vendor/scheduler/cjs/scheduler.development.js",
+    "vendor/scheduler/index.js",
+    "vendor/react-reconciler/cjs/react-reconciler.development.js",
+    "vendor/react-reconciler/index.js",
+    "vendor/react-reconciler/cjs/react-reconciler-constants.development.js",
+    "vendor/react-reconciler/constants.js",
+    "spinon/renderer.mjs",
+    "spinon/host",
+    "spinon/entry.jsx",
+    "rolldown/runtime.js",
+    "spinon/refresh/react.cjs",
+    "spinon/refresh/jsx.cjs",
+    "App.jsx",
+    "spinon/entry.jsx"
+  ],
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 674199,
+      "sha256": "e9f2d688efcf58489fd46f95ea160094cd6875850fc85b6723c8dcbc0e990c3a"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 14051,
+      "sha256": "90194e48157023af68cfa37e3e539c8dba4c806546be075e61aa217b720a981b"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 1623,
+      "sha256": "a50830e3cd84d90df47f444255fb2dc5f9eca3c239fdd9dca9b6febf53d2a667"
+    }
+  ],
+  "css": "a4ec269fc4d08f994dc8e8491345338da240b2363a7082b5a6c391d9c9093556",
+  "entry": "c70d91f464263d627222a0ec9299b695c1b807293cc20ae1a534b9bac09585a6"
+}

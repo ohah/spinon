@@ -1,0 +1,31 @@
+body { margin: 0; background: #f1f5f9; color: #132846; }
+.page { width: 320px; padding-top: 48px; }
+.title { margin: 0; height: 48px; font-size: 20px; line-height: 40px; }
+.stack { display: flex; width: 320px; flex-direction: column; gap: 12px; }
+.grow { display: flex; height: 40px; gap: 8px; align-items: center; }
+.navy { flex: 1 1 40px; height: 24px; background: #183d5d; }
+.teal { flex: 2 1 40px; align-self: stretch; background: #359992; }
+.orange { flex: 0 0 37px; height: 32px; align-self: flex-end; background: #fb7d59; }
+.shrink { display: flex; height: 32px; gap: 8px; }
+.blue { flex: 0 1 96px; min-width: 82px; background: #286acc; }
+.violet { flex: 0 1 192px; background: #6553bf; }
+.pink { flex: 0 2 96px; background: #f08cb9; }
+.wrap {
+  display: flex; height: 116px; gap: 6px 8px;
+  flex-wrap: wrap; align-content: space-between;
+}
+.wrap > div { width: 98px; height: 32px; }
+.mint { background: #2ba585; }
+.sky { background: #65b9de; }
+.purple { background: #9b78ca; }
+.yellow { background: #ffd683; }
+.red { background: #e75456; }
+.flipped { flex-direction: column-reverse; }
+.flipped .grow, .flipped .shrink { flex-direction: row-reverse; }
+.flipped .orange { order: -1; }
+.flipped .wrap { flex-wrap: wrap-reverse; }
+button {
+  display: block; width: 160px; height: 48px; box-sizing: border-box;
+  margin: 16px 0 0; padding: 0; border: 0; border-radius: 6px;
+  background: #2343a9; color: white; font-size: 16px;
+}
