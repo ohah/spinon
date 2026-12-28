@@ -358,3 +358,18 @@ node packages/cli/src/main.mjs graph --embed --project font-demo --platform andr
 ```
 
 웹 폴더를 HTTP로 제공하면 app.css와 face.ttf를 읽는다. 모바일은 시작할 때 내장 글꼴을 등록한다. 네 글자가 합쳐진 띠의 폭은 약 80 CSS px다. 테스트 글꼴은 검증용이며 일반 앱에는 배포 가능한 파일을 준비한다. 프로젝트 바로 아래 1 MiB 이하 TTF 한 개만 지정하고 실제 계열명을 그대로 사용한다. 지원 범위를 벗어난 선언, 심볼릭 링크, 읽기 실패와 이름 불일치는 BUILD(6)다. 모바일에서 등록 실패 시 앱을 시작하지 않는다. [형식과 수명](../internal/0132-graph-fonts.md) · [분석](analysis.md#웹-청크와-별도-글꼴) · [동작 근거](../internal/evidence/x01-font-2026-12-28/README.md)
+
+## 위치 지정 선언 검사
+
+0.1.0-draft · 비공개 개발 명령 · [위치 검사 구현](../../packages/cli/src/check-css.mjs) · [SC-DIAG-001 실행 결과](../internal/evidence/s08-css-diagnostic-2026-12-28/README.md)
+
+```sh
+node packages/cli/src/main.mjs check-css --file App.css --platform android --json
+node packages/cli/src/main.mjs check-css --file unsupported-sticky.css --platform ios --profile RuntimeBlockPositioningV1 --json
+```
+
+check-css는 원본 스타일 규칙 또는 선언 목록 한 파일을 읽는다. 플랫폼을 지정한다. 웹은 browser, Android와 iOS는 RuntimeRootHtmlTextPaintV1을 기본으로 쓴다. 모바일은 RuntimeBlockPositioningV1을 명시할 수도 있다. 이 선택은 검사 대상에만 적용된다. 파일은 UTF-8 일반 파일 1 MiB 이하로 제한하고 파일 자체가 심볼릭 링크이면 거부한다.
+
+검사 범위는 position에 직접 쓴 static, relative, absolute, fixed, sticky다. RuntimeBlockPositioningV1에서 sticky는 CSS_POSITION_UNSUPPORTED로 보고한다. 조건에 따라 달라지는 값이나 다른 키워드는 CSS_POSITION_UNKNOWN이다. 원본에 쓰인 선언을 모두 확인하므로 실제로 일치하지 않는 규칙과 뒤에서 덮어쓴 값도 보고한다. 다른 속성의 의미, 선택자 일치, 최종 계산값, sticky가 움직일 수 있는 조상 조건과 화면은 판단하지 않는다.
+
+성공 시 종료 0이며 data에 platform, profile, file, sourceSha256, declarations, positions, diagnostics를 담는다. 오류 시 종료 6과 BUILD를 반환하며 같은 항목을 error.details에 둔다. 진단은 id, severity 값 error, 파일명, 1부터 센 line과 column, message를 포함한다. 열은 UTF-16 단위다. 미지원 위치 값은 property와 value도 담는다. 구문 오류는 CSS_SYNTAX, [검사 가능한 선택자](../../packages/cli/src/css-rules.mjs) 범위 밖은 CSS_SELECTOR, 중첩·at-rule과 두 입력 형식 혼용은 CSS_STRUCTURE, 속성 이름의 이스케이프 등은 CSS_PROPERTY다. 256개를 넘으면 truncated가 참이고 첫 256개만 보낸다. 잘못된 대상은 USAGE, 읽을 수 없는 파일은 PROJECT다.

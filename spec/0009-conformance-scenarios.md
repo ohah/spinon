@@ -1,6 +1,6 @@
 # 0009 · 적합성 시나리오 카탈로그
 
-**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 중 1개와 추가 조합 1개 실행
+**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 최초 7개 중 2개와 추가 조합 1개 실행
 
 이 문서는 첫 적합성 작업의 입력·oracle·관찰값·판정 경계를 제안한다. `제안`은 구현·지원·통과를 뜻하지 않는다. 각 시나리오의 실행 결과는 웹·Android·iOS별로 따로 기록하며, 현재 공개 지원 완료 API는 [API 목록](api/index.md)과 같이 0개다.
 
@@ -79,7 +79,7 @@
 - **입력:** 고정 소스 파일 `unsupported-sticky.css`, 1행 1열의 `position: sticky; top: 0;`을 넣고 해당 profile이 아직 이 값을 지원하지 않는 앱을 빌드한다. 같은 input에는 지원되는 block declaration positive control을 둔다.
 - **기대:** sticky 선언을 `static`으로 조용히 대체하지 않고 원본 file·line·column, property/value와 원인을 식별하는 build/development diagnostic을 낸다. 양성 대조는 정상 처리된다.
 - **negative control:** 잘못된 selector, 선언 순서 변경, duplicate diagnostic은 위치를 잃거나 성공으로 바뀌면 실패다. baseline fixture hash가 바뀌면 결과는 무효다.
-- **플랫폼 상태:** 웹 미실행 · Android 미실행 · iOS 미실행. 정확한 diagnostic ID·severity·JSON/CLI 형식과 target profile은 미정이므로 machine-readable 비교는 차단된다.
+- **플랫폼 상태:** 웹·Android·iOS 대상의 비공개 개발 진단 통과. [사전 기준](../plan/s08-css-diagnostic.md)과 [원본 결과](internal/evidence/s08-css-diagnostic-2026-12-28/README.md)를 연결한다. [check-css](api/cli.md#위치-지정-선언-검사)의 RuntimeBlockPositioningV1에서는 CSS_POSITION_UNSUPPORTED 오류가 발생한다. 브라우저와 RuntimeRootHtmlTextPaintV1에서 같은 선언은 허용한다. 네이티브 앱 실행과 공개 진단 체계는 범위 밖이다.
 
 ### SC-LIFE-001 · surface 재생성과 stale frame 차단
 

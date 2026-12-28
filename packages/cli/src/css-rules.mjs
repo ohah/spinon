@@ -2,7 +2,7 @@ import postcss from 'postcss';
 
 // 실제 일치는 브라우저와 Stylo가 결정한다. 이쪽은 지원하는 문법에서만
 // 명시도를 구한다. 토큰 한도를 128개로 두므로 세 자리 사이의 올림이 없다.
-function specificity(selector) {
+export function specificity(selector) {
   if (!selector || selector.length>4096 || /[^\t\n\r\f -~]/.test(selector)) return null;
   let index=0,tokens=0;
   const take=re=>{

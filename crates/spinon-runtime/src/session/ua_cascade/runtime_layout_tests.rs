@@ -467,3 +467,36 @@ fn dom_layout_requires_the_same_document_and_environment() {
     assert!(read(revision).is_none());
     coordinator.shutdown().unwrap();
 }
+
+#[test]
+fn block_positioning_diagnostic_distinguishes_sticky_from_relative() {
+    for (css, unsupported) in [
+        ("position: sticky; top: 0;\ndisplay: block;\n", true),
+        ("display: block;\nposition: relative; top: 0;\n", false),
+    ] {
+        let (snapshot, _, children) = make_layout_snapshot(
+            "display:block;width:300px;height:140px",
+            &[css],
+            false,
+            None,
+        );
+        let request = WorkRequest {
+            key: key_for(&snapshot, EnvironmentRevision::INITIAL),
+            snapshot,
+            viewport: CssViewport::C04_FIXTURE,
+            previous_snapshot: None,
+            force_full: true,
+            invalidation: None,
+            previous_styles: None,
+        };
+        let result = compute_request_for_block_positioning(&request).unwrap();
+        if unsupported {
+            let rejection = result.layout.unwrap_err();
+            assert_eq!(rejection.code, "unsupported_computed_value");
+            assert_eq!(rejection.node_id, Some(children[0].id().get()));
+            assert_eq!(rejection.property.as_deref(), Some("position"));
+        } else {
+            assert!(result.layout.is_ok());
+        }
+    }
+}

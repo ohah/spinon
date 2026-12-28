@@ -1,0 +1,823 @@
+{
+  "scenario": "SC-DIAG-001",
+  "version": "0.1.0-draft",
+  "node": "24.20.0",
+  "fixtures": "30a7ddfa23c0ebe45f9ecf302a600e943b6c3fa1b918f19056ad4cc539df64ef",
+  "browser": {
+    "styles": [
+      [
+        "sticky",
+        "0px",
+        "block"
+      ],
+      [
+        "relative",
+        "0px",
+        "block"
+      ]
+    ],
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+  },
+  "rows": [
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "web",
+          "profile": "browser",
+          "file": "reordered.css",
+          "sourceSha256": "f8823b17fa03b4cb84cb9ab63a440d2c9a8ef073162931b4d1f85b7256b2946e",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "web",
+          "profile": "browser",
+          "file": "repeated.css",
+          "sourceSha256": "cc4fb78d7f30ed64f260c06f36e7ce4a0c01a31c4e020bac5c8174e01ef1be7f",
+          "declarations": 3,
+          "positions": 2,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "web",
+            "profile": "browser",
+            "file": "selector.css",
+            "sourceSha256": "d1533887f39490ee0bc564ab6926af83daa971ffef7f1dd9d1909d49a97644ec",
+            "declarations": 2,
+            "positions": 1,
+            "diagnostics": [
+              {
+                "id": "CSS_SELECTOR",
+                "severity": "error",
+                "file": "selector.css",
+                "line": 1,
+                "column": 1,
+                "message": "잘못된 선택자이거나 검사 가능한 선택자 범위를 벗어납니다."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "web",
+          "profile": "browser",
+          "file": "supported.css",
+          "sourceSha256": "c5da4060107f9108b136b22f2968fcd2a9fbb424fddd5c31028291db4c7213b4",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "web",
+            "profile": "browser",
+            "file": "syntax.css",
+            "sourceSha256": "753acbca306c540a1798b3d1a6ba0b33050711b6a779d47360b24195c5ddabae",
+            "declarations": 0,
+            "positions": 0,
+            "diagnostics": [
+              {
+                "id": "CSS_SYNTAX",
+                "severity": "error",
+                "file": "syntax.css",
+                "line": 1,
+                "column": 1,
+                "message": "스타일 규칙이나 선언의 구문을 확인하세요."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "web",
+          "profile": "browser",
+          "file": "unsupported-sticky.css",
+          "sourceSha256": "f8e24ae695c0452ccf243f66deb8fd7d56df4d6fc75969b15664a3aecf8fd545",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "android",
+            "profile": "RuntimeBlockPositioningV1",
+            "file": "reordered.css",
+            "sourceSha256": "f8823b17fa03b4cb84cb9ab63a440d2c9a8ef073162931b4d1f85b7256b2946e",
+            "declarations": 3,
+            "positions": 1,
+            "diagnostics": [
+              {
+                "id": "CSS_POSITION_UNSUPPORTED",
+                "severity": "error",
+                "file": "reordered.css",
+                "line": 2,
+                "column": 3,
+                "message": "이 블록 배치 프로필은 스크롤에 따른 sticky 위치를 계산하지 않습니다.",
+                "property": "position",
+                "value": "sticky"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "android",
+            "profile": "RuntimeBlockPositioningV1",
+            "file": "repeated.css",
+            "sourceSha256": "cc4fb78d7f30ed64f260c06f36e7ce4a0c01a31c4e020bac5c8174e01ef1be7f",
+            "declarations": 3,
+            "positions": 2,
+            "diagnostics": [
+              {
+                "id": "CSS_POSITION_UNSUPPORTED",
+                "severity": "error",
+                "file": "repeated.css",
+                "line": 1,
+                "column": 9,
+                "message": "이 블록 배치 프로필은 스크롤에 따른 sticky 위치를 계산하지 않습니다.",
+                "property": "position",
+                "value": "sticky"
+              },
+              {
+                "id": "CSS_POSITION_UNSUPPORTED",
+                "severity": "error",
+                "file": "repeated.css",
+                "line": 2,
+                "column": 9,
+                "message": "이 블록 배치 프로필은 스크롤에 따른 sticky 위치를 계산하지 않습니다.",
+                "property": "position",
+                "value": "sticky"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "android",
+            "profile": "RuntimeBlockPositioningV1",
+            "file": "selector.css",
+            "sourceSha256": "d1533887f39490ee0bc564ab6926af83daa971ffef7f1dd9d1909d49a97644ec",
+            "declarations": 2,
+            "positions": 1,
+            "diagnostics": [
+              {
+                "id": "CSS_SELECTOR",
+                "severity": "error",
+                "file": "selector.css",
+                "line": 1,
+                "column": 1,
+                "message": "잘못된 선택자이거나 검사 가능한 선택자 범위를 벗어납니다."
+              },
+              {
+                "id": "CSS_POSITION_UNSUPPORTED",
+                "severity": "error",
+                "file": "selector.css",
+                "line": 1,
+                "column": 25,
+                "message": "이 블록 배치 프로필은 스크롤에 따른 sticky 위치를 계산하지 않습니다.",
+                "property": "position",
+                "value": "sticky"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "android",
+          "profile": "RuntimeBlockPositioningV1",
+          "file": "supported.css",
+          "sourceSha256": "c5da4060107f9108b136b22f2968fcd2a9fbb424fddd5c31028291db4c7213b4",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "android",
+            "profile": "RuntimeBlockPositioningV1",
+            "file": "syntax.css",
+            "sourceSha256": "753acbca306c540a1798b3d1a6ba0b33050711b6a779d47360b24195c5ddabae",
+            "declarations": 0,
+            "positions": 0,
+            "diagnostics": [
+              {
+                "id": "CSS_SYNTAX",
+                "severity": "error",
+                "file": "syntax.css",
+                "line": 1,
+                "column": 1,
+                "message": "스타일 규칙이나 선언의 구문을 확인하세요."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "android",
+            "profile": "RuntimeBlockPositioningV1",
+            "file": "unsupported-sticky.css",
+            "sourceSha256": "f8e24ae695c0452ccf243f66deb8fd7d56df4d6fc75969b15664a3aecf8fd545",
+            "declarations": 3,
+            "positions": 1,
+            "diagnostics": [
+              {
+                "id": "CSS_POSITION_UNSUPPORTED",
+                "severity": "error",
+                "file": "unsupported-sticky.css",
+                "line": 1,
+                "column": 1,
+                "message": "이 블록 배치 프로필은 스크롤에 따른 sticky 위치를 계산하지 않습니다.",
+                "property": "position",
+                "value": "sticky"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "ios",
+            "profile": "RuntimeBlockPositioningV1",
+            "file": "reordered.css",
+            "sourceSha256": "f8823b17fa03b4cb84cb9ab63a440d2c9a8ef073162931b4d1f85b7256b2946e",
+            "declarations": 3,
+            "positions": 1,
+            "diagnostics": [
+              {
+                "id": "CSS_POSITION_UNSUPPORTED",
+                "severity": "error",
+                "file": "reordered.css",
+                "line": 2,
+                "column": 3,
+                "message": "이 블록 배치 프로필은 스크롤에 따른 sticky 위치를 계산하지 않습니다.",
+                "property": "position",
+                "value": "sticky"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "ios",
+            "profile": "RuntimeBlockPositioningV1",
+            "file": "repeated.css",
+            "sourceSha256": "cc4fb78d7f30ed64f260c06f36e7ce4a0c01a31c4e020bac5c8174e01ef1be7f",
+            "declarations": 3,
+            "positions": 2,
+            "diagnostics": [
+              {
+                "id": "CSS_POSITION_UNSUPPORTED",
+                "severity": "error",
+                "file": "repeated.css",
+                "line": 1,
+                "column": 9,
+                "message": "이 블록 배치 프로필은 스크롤에 따른 sticky 위치를 계산하지 않습니다.",
+                "property": "position",
+                "value": "sticky"
+              },
+              {
+                "id": "CSS_POSITION_UNSUPPORTED",
+                "severity": "error",
+                "file": "repeated.css",
+                "line": 2,
+                "column": 9,
+                "message": "이 블록 배치 프로필은 스크롤에 따른 sticky 위치를 계산하지 않습니다.",
+                "property": "position",
+                "value": "sticky"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "ios",
+            "profile": "RuntimeBlockPositioningV1",
+            "file": "selector.css",
+            "sourceSha256": "d1533887f39490ee0bc564ab6926af83daa971ffef7f1dd9d1909d49a97644ec",
+            "declarations": 2,
+            "positions": 1,
+            "diagnostics": [
+              {
+                "id": "CSS_SELECTOR",
+                "severity": "error",
+                "file": "selector.css",
+                "line": 1,
+                "column": 1,
+                "message": "잘못된 선택자이거나 검사 가능한 선택자 범위를 벗어납니다."
+              },
+              {
+                "id": "CSS_POSITION_UNSUPPORTED",
+                "severity": "error",
+                "file": "selector.css",
+                "line": 1,
+                "column": 25,
+                "message": "이 블록 배치 프로필은 스크롤에 따른 sticky 위치를 계산하지 않습니다.",
+                "property": "position",
+                "value": "sticky"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "ios",
+          "profile": "RuntimeBlockPositioningV1",
+          "file": "supported.css",
+          "sourceSha256": "c5da4060107f9108b136b22f2968fcd2a9fbb424fddd5c31028291db4c7213b4",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "ios",
+            "profile": "RuntimeBlockPositioningV1",
+            "file": "syntax.css",
+            "sourceSha256": "753acbca306c540a1798b3d1a6ba0b33050711b6a779d47360b24195c5ddabae",
+            "declarations": 0,
+            "positions": 0,
+            "diagnostics": [
+              {
+                "id": "CSS_SYNTAX",
+                "severity": "error",
+                "file": "syntax.css",
+                "line": 1,
+                "column": 1,
+                "message": "스타일 규칙이나 선언의 구문을 확인하세요."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "ios",
+            "profile": "RuntimeBlockPositioningV1",
+            "file": "unsupported-sticky.css",
+            "sourceSha256": "f8e24ae695c0452ccf243f66deb8fd7d56df4d6fc75969b15664a3aecf8fd545",
+            "declarations": 3,
+            "positions": 1,
+            "diagnostics": [
+              {
+                "id": "CSS_POSITION_UNSUPPORTED",
+                "severity": "error",
+                "file": "unsupported-sticky.css",
+                "line": 1,
+                "column": 1,
+                "message": "이 블록 배치 프로필은 스크롤에 따른 sticky 위치를 계산하지 않습니다.",
+                "property": "position",
+                "value": "sticky"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "android",
+          "profile": "RuntimeRootHtmlTextPaintV1",
+          "file": "reordered.css",
+          "sourceSha256": "f8823b17fa03b4cb84cb9ab63a440d2c9a8ef073162931b4d1f85b7256b2946e",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "android",
+          "profile": "RuntimeRootHtmlTextPaintV1",
+          "file": "repeated.css",
+          "sourceSha256": "cc4fb78d7f30ed64f260c06f36e7ce4a0c01a31c4e020bac5c8174e01ef1be7f",
+          "declarations": 3,
+          "positions": 2,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "android",
+            "profile": "RuntimeRootHtmlTextPaintV1",
+            "file": "selector.css",
+            "sourceSha256": "d1533887f39490ee0bc564ab6926af83daa971ffef7f1dd9d1909d49a97644ec",
+            "declarations": 2,
+            "positions": 1,
+            "diagnostics": [
+              {
+                "id": "CSS_SELECTOR",
+                "severity": "error",
+                "file": "selector.css",
+                "line": 1,
+                "column": 1,
+                "message": "잘못된 선택자이거나 검사 가능한 선택자 범위를 벗어납니다."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "android",
+          "profile": "RuntimeRootHtmlTextPaintV1",
+          "file": "supported.css",
+          "sourceSha256": "c5da4060107f9108b136b22f2968fcd2a9fbb424fddd5c31028291db4c7213b4",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "android",
+            "profile": "RuntimeRootHtmlTextPaintV1",
+            "file": "syntax.css",
+            "sourceSha256": "753acbca306c540a1798b3d1a6ba0b33050711b6a779d47360b24195c5ddabae",
+            "declarations": 0,
+            "positions": 0,
+            "diagnostics": [
+              {
+                "id": "CSS_SYNTAX",
+                "severity": "error",
+                "file": "syntax.css",
+                "line": 1,
+                "column": 1,
+                "message": "스타일 규칙이나 선언의 구문을 확인하세요."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "android",
+          "profile": "RuntimeRootHtmlTextPaintV1",
+          "file": "unsupported-sticky.css",
+          "sourceSha256": "f8e24ae695c0452ccf243f66deb8fd7d56df4d6fc75969b15664a3aecf8fd545",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "ios",
+          "profile": "RuntimeRootHtmlTextPaintV1",
+          "file": "reordered.css",
+          "sourceSha256": "f8823b17fa03b4cb84cb9ab63a440d2c9a8ef073162931b4d1f85b7256b2946e",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "ios",
+          "profile": "RuntimeRootHtmlTextPaintV1",
+          "file": "repeated.css",
+          "sourceSha256": "cc4fb78d7f30ed64f260c06f36e7ce4a0c01a31c4e020bac5c8174e01ef1be7f",
+          "declarations": 3,
+          "positions": 2,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "ios",
+            "profile": "RuntimeRootHtmlTextPaintV1",
+            "file": "selector.css",
+            "sourceSha256": "d1533887f39490ee0bc564ab6926af83daa971ffef7f1dd9d1909d49a97644ec",
+            "declarations": 2,
+            "positions": 1,
+            "diagnostics": [
+              {
+                "id": "CSS_SELECTOR",
+                "severity": "error",
+                "file": "selector.css",
+                "line": 1,
+                "column": 1,
+                "message": "잘못된 선택자이거나 검사 가능한 선택자 범위를 벗어납니다."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "ios",
+          "profile": "RuntimeRootHtmlTextPaintV1",
+          "file": "supported.css",
+          "sourceSha256": "c5da4060107f9108b136b22f2968fcd2a9fbb424fddd5c31028291db4c7213b4",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    },
+    {
+      "exit": 6,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": false,
+        "error": {
+          "code": "BUILD",
+          "message": "CSS 검사에서 오류를 발견했습니다.",
+          "details": {
+            "platform": "ios",
+            "profile": "RuntimeRootHtmlTextPaintV1",
+            "file": "syntax.css",
+            "sourceSha256": "753acbca306c540a1798b3d1a6ba0b33050711b6a779d47360b24195c5ddabae",
+            "declarations": 0,
+            "positions": 0,
+            "diagnostics": [
+              {
+                "id": "CSS_SYNTAX",
+                "severity": "error",
+                "file": "syntax.css",
+                "line": 1,
+                "column": 1,
+                "message": "스타일 규칙이나 선언의 구문을 확인하세요."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "exit": 0,
+      "response": {
+        "schemaVersion": 1,
+        "version": "0.1.0",
+        "command": "check-css",
+        "ok": true,
+        "data": {
+          "platform": "ios",
+          "profile": "RuntimeRootHtmlTextPaintV1",
+          "file": "unsupported-sticky.css",
+          "sourceSha256": "f8e24ae695c0452ccf243f66deb8fd7d56df4d6fc75969b15664a3aecf8fd545",
+          "declarations": 3,
+          "positions": 1,
+          "diagnostics": []
+        }
+      }
+    }
+  ]
+}
