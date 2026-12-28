@@ -1,0 +1,38 @@
+{
+  "spec/internal/evidence/s08-ui-2026-12-28": {
+    "files": 54,
+    "sha256": "2c9e8cee316ff3b49ac2af2fc52e23d1d15a2960094a0f6c3c32e5527c03ecfb"
+  },
+  "spec/internal/evidence/s08-block-2026-12-28": {
+    "files": 22,
+    "sha256": "425cd5fd8c3369aaf7bc2b0564cb35b02f3fda5c90ac561fafa0f5e99246f09e"
+  },
+  "spec/internal/evidence/s08-touch-2026-12-28": {
+    "files": 56,
+    "sha256": "fe244f88fd6773d3c11bbcd964809d91b3969fde2b7f146859873632e72f9630"
+  },
+  "spec/internal/evidence/s08-web-touch-2026-12-28": {
+    "files": 47,
+    "sha256": "a1e279f868b72fea789559f8f8d6c5d7184a3ab876341ed988d6763c45f0389b"
+  },
+  "spec/internal/evidence/s08-async-2026-12-28": {
+    "files": 130,
+    "sha256": "a1b2d4e063c72f875d5e86918856e1ef8ad2599b23916b78f78cbed7b0360a5e"
+  },
+  "spec/internal/evidence/s08-css-diagnostic-2026-12-28": {
+    "files": 3,
+    "sha256": "9b2e1039d8037b8572ac2c5426f0a2d04df1c38d83ac56453f348162a827b8fc"
+  },
+  "spec/internal/evidence/s08-surface-2026-12-28": {
+    "files": 99,
+    "sha256": "a684e6ebb2ebeb15f794958f113a1738f1f73afc5e7d368abccd250cc4438369"
+  },
+  "spec/internal/evidence/s08-button-name-2026-12-28": {
+    "files": 52,
+    "sha256": "80168f3a915f2e6bc4e14f999c8392dd3504c03ba0882ad1b5b94a3df5ed426e"
+  },
+  "spec/internal/evidence/x16-html-matrix-2026-12-28": {
+    "files": 79,
+    "sha256": "db3741955440bb32524236640b43f935f503886b521e2358c93ed26718416057"
+  }
+}

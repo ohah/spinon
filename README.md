@@ -12,6 +12,8 @@ Spinon은 웹과 유사한 개발 경험으로 모바일 앱을 만드는 멀티
 
 [출석 기록 예제의 아홉 요소](spec/api/html-observations.md)는 `node packages/cli/scripts/check-html.mjs "$OUT" "$SERIAL" "$UDID" "$SOCKET"`으로 세 플랫폼에서 Vite와 Rspack 빌드를 검사합니다. [전용 가상 기기 설정과 저장된 결과 재검사](spec/internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)를 참고하세요.
 
+[초기 적합성 시나리오](spec/0009-conformance-scenarios.md#보관-기록-재검사)는 `bun run test:conformance`로 기존 결과를 재검사합니다. `--strict`를 붙이면 명세 차이와 판정 차단도 종료 코드에 반영합니다. 두 명령 모두 가상 기기를 시작하지 않습니다.
+
 웹 문서: [스피논 API 문서](https://ohah.github.io/spinon/). `spec/` Markdown을 Rspress로 정적 생성하며, 명세·구현 상태와 API 목록을 웹에서 검색할 수 있습니다. 작업 중 미리보기는 [Tailscale 문서 페이지](https://macstudio.tailed42f2.ts.net/spinon/docs/)입니다.
 
 문서 생성기의 `@rspress/core`는 `2.0.22`에 고정합니다. 스피논의 첫 공식 릴리스 전에는 RSPress를 업데이트하지 않습니다.

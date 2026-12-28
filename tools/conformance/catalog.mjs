@@ -1,0 +1,58 @@
+// 각 비교기의 인자는 고정한다. 입력 경로는 보관된 결과만 가리키며 수집 모드로 넘어가지 않는다.
+import {createHash} from 'node:crypto';
+import {lstatSync,readFileSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+
+const cli='packages/cli/scripts/';
+const css='tools/css-reference/s08/';
+const bundlers=['vite','rspack'];
+const both=(script,dir)=>bundlers.map(b=>[cli+script,dir+'/'+b,'--verify']);
+const proof=name=>'spec/internal/evidence/'+name+'-2026-12-28';
+const make=(kind,results,scope,inputs,commands)=>{
+  const paths=inputs.map(proof);
+  const [web,android,ios]=results;
+  return {id:'SC-'+kind+'-001',results:{web,android,ios},scope,paths,commands:commands(...paths)};
+};
+
+export const catalog=[
+  make('UI',['pass','pass','pass'],'빈 문서와 혼합 자식 순서',['s08-ui'],d=>[
+    [cli+'check-mixed.mjs',d+'/empty','--verify'],[cli+'verify-dom.mjs',d,'mixed']]),
+  make('CSS',['pass','fail','fail'],'블록 9개의 엄격 비교에서 모바일 기본 글꼴 이름이 다름',['s08-block'],d=>[
+    [css+'verify.mjs',d]]),
+  make('INPUT',['fail','partial','partial'],'기본 웹에서 교체 중 클릭 발생, 보호 모듈은 별도 검사. 모바일의 입력별 프레임 추적은 미검증',
+    ['s08-touch','s08-web-touch'],(d,guard)=>[
+      ...both('gesture/check.mjs',d),[cli+'guard/check.mjs',guard,'--verify'],[cli+'guard/mobile.mjs',guard,'--verify']]),
+  make('ASYNC',['blocked','blocked','blocked'],'동기 조회와 콜백 순서를 확인했으며 공개 완료 신호 계약은 미정',
+    ['s08-async'],d=>[[cli+'async/verify.mjs',d]]),
+  make('DIAG',['pass','pass','pass'],'플랫폼을 지정한 개발용 CSS 진단 명령',['s08-css-diagnostic'],d=>[
+    [cli+'check-css-diagnostics.mjs',d,'--verify']]),
+  make('LIFE',['na','blocked','blocked'],'표면 재생성 뒤 이전 프레임을 거부했으며 영구 손실 시 정책은 미정',
+    ['s08-surface'],d=>[[css+'lifecycle/verify.mjs',d],[cli+'rotation/verify.mjs',d+'/rotation']]),
+  make('A11Y',['pass','partial','pass'],'버튼 이름과 단일 활성화. Android 전환 직후 최초 조회에 혼합 상태 관찰',
+    ['s08-button-name'],d=>both('button-name/check.mjs',d)),
+  make('HTML',['pass','pass','pass'],'아홉 요소의 출석 기록 앱에서 저장과 초기화 5단계',
+    ['x16-html-matrix'],d=>[[cli+'check-html.mjs',d,'--verify']]),
+];
+
+// 경로와 크기를 JSON 배열로 경계 짓는다. 설명 문서의 편집은 원본 변경으로 세지 않는다.
+export function fingerprint(folder){
+  const hash=createHash('sha256');
+  let files=0;
+  function visit(prefix){
+    const path=join(folder,prefix);
+    const stat=lstatSync(path);
+    if(stat.isDirectory()){
+      for(const name of readdirSync(path).sort())visit(prefix?prefix+'/'+name:name);
+    }else if(!stat.isFile()){
+      throw new Error('기록 폴더의 일반 파일만 읽을 수 있습니다.');
+    }else if(!prefix.endsWith('.md')){
+      const bytes=readFileSync(path);
+      hash.update(JSON.stringify([prefix,bytes.length]));
+      hash.update(bytes);
+      files++;
+    }
+  }
+  visit('');
+  if(!files)throw new Error('보관 기록이 없습니다.');
+  return {files,sha256:hash.digest('hex')};
+}

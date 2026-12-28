@@ -37,6 +37,32 @@
 - positive control·negative control, 취소·stale·재생성 조건과 pass/fail 규칙
 - 플랫폼별 결과 상태, 원본 로그·이미지·hash, 실행하지 않은 경계와 차이 해석
 
+## 보관 기록 재검사
+
+2026-12-28 · S08, X16 · `0.1.0-draft`. [계획](../plan/s08-catalog.md) · [검사기 목록](../tools/conformance/catalog.mjs) · [원본 및 실행 결과](internal/evidence/s08-catalog-2026-12-28/README.md)
+
+잠금 파일의 의존성과 근거 폴더가 있는 전체 체크아웃에서 실행한다. 새 기기 입력을 수행하려면 각 시나리오가 가리키는 수집 명령을 사용한다. 다음 명령은 기록을 읽고 기존 비교기를 다시 실행한다. 비교기에 따라 JS를 다시 번들한다.
+
+```sh
+bun run test:conformance
+bun run test:conformance --strict --json
+node --test tools/conformance/check.test.mjs
+```
+
+[명령](../tools/conformance/check.mjs)은 카탈로그 ID 순서와 [고정 파일 목록의 해시](../tools/conformance/records.json)를 확인한다. `--json`에서는 stdout의 객체 하나에 버전과 mode, strict, reproduced, conformant, counts, rows를 쓴다. rows의 paths는 원본 폴더다. 재검사 성공 행에는 파일 수 files, 비교기 수 checks와 각 플랫폼의 results, 해당 범위 scope가 들어간다. 플랫폼 결과는 고정한 기록의 명세 판정이다. 새 기기나 다른 버전에 대한 판정으로 사용하지 않는다.
+
+| 값 | 판정 범위 |
+|---|---|
+| pass | 이 입력에서 확인한 범위가 일치한다. |
+| fail | 고정 조건에 차이가 있다. |
+| partial | 일부 검사만 확인했거나 추가 관찰에서 문제가 있었다. |
+| blocked | 미정 계약이 있어 최종 판정이 차단됐다. |
+| na | 이 플랫폼에는 해당하지 않는다. |
+
+- 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
+- 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/s08-catalog-2026-12-28/strict.json)의 종료 코드는 2다.
+
 ## 첫 시나리오 제안
 
 아래 일곱 시나리오는 모두 초안이다. 실행한 입력과 기기 범위는 시나리오별 플랫폼 상태에 적는다. 연결한 기존 브라우저·시뮬레이터 기록은 입력과 oracle의 출처일 뿐 이 통합 시나리오의 통과 근거가 아니다.
