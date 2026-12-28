@@ -49,7 +49,7 @@ bun run test:conformance --strict --json
 node --test tools/conformance/check.test.mjs
 ```
 
-[명령](../tools/conformance/check.mjs)은 카탈로그 ID 순서와 [고정 파일 목록의 해시](../tools/conformance/records.json)를 확인한다. `--json`에서는 stdout의 객체 하나에 버전과 mode, strict, reproduced, conformant, counts, rows를 쓴다. rows의 paths는 원본 폴더다. 재검사 성공 행에는 파일 수 files, 비교기 수 checks와 각 플랫폼의 results, 해당 범위 scope가 들어간다. 플랫폼 결과는 고정한 기록의 명세 판정이다. 새 기기나 다른 버전에 대한 판정으로 사용하지 않는다. 비동기 순서는 [최초 기록](internal/evidence/s08-async-2026-12-28/README.md), [사용자 속성 변경](internal/evidence/u02-async-2026-12-28/README.md), [문단 방향 추가](internal/evidence/u04-async-2026-12-29/README.md)의 동작을 각각 재검사하고, 마지막 실행의 번들은 현재 소스와 다시 대조한다.
+[명령](../tools/conformance/check.mjs)은 카탈로그 ID 순서와 [고정 파일 목록의 해시](../tools/conformance/records.json)를 확인한다. `--json`에서는 stdout의 객체 하나에 버전과 mode, strict, reproduced, conformant, counts, rows를 쓴다. rows의 paths는 원본 폴더다. 재검사 성공 행에는 파일 수 files, 비교기 수 checks와 각 플랫폼의 results, 해당 범위 scope가 들어간다. 플랫폼 결과는 고정한 기록의 명세 판정이다. 새 기기나 다른 버전에 대한 판정으로 사용하지 않는다. 비동기 순서는 [최초 기록](internal/evidence/s08-async-2026-12-28/README.md), [사용자 속성 변경](internal/evidence/u02-async-2026-12-28/README.md), [문단 방향 추가](internal/evidence/u04-async-2026-12-29/README.md), [로컬 안내문 추가](internal/evidence/d01-async-2026-12-29/README.md)의 동작을 각각 재검사하고, 마지막 실행의 번들은 현재 소스와 다시 대조한다.
 
 | 값 | 판정 범위 |
 |---|---|

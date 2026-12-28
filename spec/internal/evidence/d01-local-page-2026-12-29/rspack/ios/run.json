@@ -1,0 +1,315 @@
+{
+  "platform": "ios",
+  "bundler": "rspack",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 460541,
+      "sha256": "f4f2c12bb5be3b8d1f835dbc38611c047d56b25543883abb27adc28cb3ea1986"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 548756,
+      "sha256": "1df80e059d35aad3c38210a35340db9411f0de9602c366fdfc97d5e6463d56bc"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 500,
+      "sha256": "409b0a6cf5a449d054c7e500eec5302fd02ea7b2b98fbaa9f098b6a7b9d8115c"
+    }
+  ],
+  "steps": [
+    {
+      "name": "first",
+      "input": null,
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "열람 0",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 82,
+            "x": 20,
+            "width": 362,
+            "height": 48
+          }
+        },
+        {
+          "label": "책갈피 한 줄로 읽는 여행 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 130,
+            "x": 20,
+            "width": 362,
+            "height": 144
+          }
+        },
+        {
+          "label": "다음",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 274,
+            "x": 20,
+            "width": 362,
+            "height": 52
+          }
+        }
+      ],
+      "pid": "16800",
+      "png": "065495e0808e72b828bd78365038cea6a8c90c90ebc4cedfe4a3b53eb9b13956"
+    },
+    {
+      "name": "change",
+      "input": [
+        201,
+        300
+      ],
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "열람 1",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 82,
+            "x": 20,
+            "width": 362,
+            "height": 48
+          }
+        },
+        {
+          "label": "수정 안내 <b>표지</b> & 두 번째",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 130,
+            "x": 20,
+            "width": 362,
+            "height": 144
+          }
+        },
+        {
+          "label": "다음",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 274,
+            "x": 20,
+            "width": 362,
+            "height": 52
+          }
+        }
+      ],
+      "pid": "16800",
+      "png": "e529013df3584aeb31a2bd491854e9c667ad5a4a3e8846ff08180fc07d86fc20"
+    },
+    {
+      "name": "resume",
+      "input": "resume",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "열람 1",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 82,
+            "x": 20,
+            "width": 362,
+            "height": 48
+          }
+        },
+        {
+          "label": "수정 안내 <b>표지</b> & 두 번째",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 130,
+            "x": 20,
+            "width": 362,
+            "height": 144
+          }
+        },
+        {
+          "label": "다음",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 274,
+            "x": 20,
+            "width": 362,
+            "height": 52
+          }
+        }
+      ],
+      "pid": "16800",
+      "png": "e529013df3584aeb31a2bd491854e9c667ad5a4a3e8846ff08180fc07d86fc20"
+    },
+    {
+      "name": "remove",
+      "input": [
+        201,
+        300
+      ],
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "열람 2",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 82,
+            "x": 20,
+            "width": 362,
+            "height": 48
+          }
+        },
+        {
+          "label": "다음",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 130,
+            "x": 20,
+            "width": 362,
+            "height": 52
+          }
+        }
+      ],
+      "pid": "16800",
+      "png": "cecacd8c0193210f82493e1f7151b9319cc2c94f99cfed2f4514abfb73cc2805"
+    },
+    {
+      "name": "restore",
+      "input": [
+        201,
+        156
+      ],
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "열람 3",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 82,
+            "x": 20,
+            "width": 362,
+            "height": 48
+          }
+        },
+        {
+          "label": "책갈피 한 줄로 읽는 여행 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 130,
+            "x": 20,
+            "width": 362,
+            "height": 144
+          }
+        },
+        {
+          "label": "다음",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 274,
+            "x": 20,
+            "width": 362,
+            "height": 52
+          }
+        }
+      ],
+      "pid": "16800",
+      "png": "79c5e5827a5195572843028ec9722897c00e056a5b4883595703da4ee85ef115"
+    }
+  ],
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pff0720f996d74cf2"
+  },
+  "binary": "b8749f6e4fc75a19a2603208cb50d4ffd538319e70d7c46166e52b7458f61b69",
+  "inactive": true,
+  "complete": true
+}

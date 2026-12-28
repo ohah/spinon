@@ -1,0 +1,39 @@
+{
+  "platform": "android",
+  "bundler": "rspack",
+  "modules": [
+    "spinon/entry.jsx",
+    "App.jsx",
+    "vendor/react-reconciler/cjs/react-reconciler-constants.development.js",
+    "vendor/react-reconciler/cjs/react-reconciler.development.js",
+    "vendor/react-reconciler/constants.js",
+    "vendor/react-reconciler/index.js",
+    "vendor/react/cjs/react-jsx-runtime.development.js",
+    "vendor/react/cjs/react.development.js",
+    "vendor/react/index.js",
+    "vendor/react/jsx-runtime.js",
+    "vendor/scheduler/cjs/scheduler.development.js",
+    "vendor/scheduler/index.js",
+    "spinon/document.mjs",
+    "spinon/renderer.mjs"
+  ],
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 848674,
+      "sha256": "c760ad2f76ce728ecf2b15e049547f24b42ffe366d466da82e8e522815e96880"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 998799,
+      "sha256": "52774fdda44a244a9ace3d61e31fd844d39ee4fa022278020fda7363ff1522d6"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 378,
+      "sha256": "2da82d726630f1b527a0ac1bb72dec4df9be6d60d9a60cf2bae8a7e70f212148"
+    }
+  ],
+  "css": "751a5dc8973c372032713462f49ab452e6623bc71231d5d4bd9fbf9d29f33c9f",
+  "entry": "570c9057be8e629f61c01d1e7c7a67c0cf76329c2c1d2739405877258e1ce6ea"
+}

@@ -1,0 +1,280 @@
+{
+  "platform": "web",
+  "bundler": "rspack",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 578584,
+      "sha256": "69dc1ce09d776c7683ab307562ce2d3df6a375fcb5a2ce52a6b044ba8984e3c9"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 692406,
+      "sha256": "eb3dab6ce5ce85ce2eaf14d77a7dc1a0e902e20a7c6508290839d52a5be63fca"
+    },
+    {
+      "name": "index.html",
+      "bytes": 532,
+      "sha256": "fa84bb8018018a490f897d80a3b7362a7fe0421b97f2489b722843f9e0bfff3c"
+    }
+  ],
+  "steps": [
+    {
+      "name": "first",
+      "input": null,
+      "rows": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 284,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "열람 0다음",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 48,
+            "width": 1240,
+            "x": 20,
+            "y": 20
+          },
+          "label": "열람 0",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 144,
+            "width": 1240,
+            "x": 20,
+            "y": 68
+          },
+          "label": "",
+          "parent": "div",
+          "tag": "iframe"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 1240,
+            "x": 20,
+            "y": 212
+          },
+          "label": "다음",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "raw": [
+        {
+          "html": "<!doctype html><html lang=\"ko\"><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><style>body{margin:12px;background:#e0f2fe;color:#102030;font:16px/24px sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}h1{font:bold 20px/28px sans-serif;margin:0 0 8px}</style><h1>책갈피</h1>한 줄로 읽는 여행 기록</html>",
+          "sandbox": "",
+          "src": null,
+          "title": "책갈피"
+        }
+      ],
+      "png": "0363d38be885a80573a89b9239af99d472b182414feee7acba1b5b469d6ad3b3"
+    },
+    {
+      "name": "change",
+      "input": [
+        640,
+        238
+      ],
+      "rows": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 284,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "열람 1다음",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 48,
+            "width": 1240,
+            "x": 20,
+            "y": 20
+          },
+          "label": "열람 1",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 144,
+            "width": 1240,
+            "x": 20,
+            "y": 68
+          },
+          "label": "",
+          "parent": "div",
+          "tag": "iframe"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 1240,
+            "x": 20,
+            "y": 212
+          },
+          "label": "다음",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "raw": [
+        {
+          "html": "<!doctype html><html lang=\"ko\"><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><style>body{margin:12px;background:#e0f2fe;color:#102030;font:16px/24px sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}h1{font:bold 20px/28px sans-serif;margin:0 0 8px}</style><h1>수정 안내</h1>&lt;b&gt;표지&lt;/b&gt; &amp; 두 번째</html>",
+          "sandbox": "",
+          "src": null,
+          "title": "수정 안내"
+        }
+      ],
+      "png": "69b48a17ca64d25daddcd6792e2973a23fd5c283c2f1e19c2f33997d84aec8c6"
+    },
+    {
+      "name": "remove",
+      "input": [
+        640,
+        238
+      ],
+      "rows": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 140,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "열람 2다음",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 48,
+            "width": 1240,
+            "x": 20,
+            "y": 20
+          },
+          "label": "열람 2",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 1240,
+            "x": 20,
+            "y": 68
+          },
+          "label": "다음",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "raw": [],
+      "png": "18a32e34e887f558e99eba860da2173222271e429d11b6dfd539a2fc58c6ddc0"
+    },
+    {
+      "name": "restore",
+      "input": [
+        640,
+        94
+      ],
+      "rows": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 284,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "열람 3다음",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 48,
+            "width": 1240,
+            "x": 20,
+            "y": 20
+          },
+          "label": "열람 3",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 144,
+            "width": 1240,
+            "x": 20,
+            "y": 68
+          },
+          "label": "",
+          "parent": "div",
+          "tag": "iframe"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 1240,
+            "x": 20,
+            "y": 212
+          },
+          "label": "다음",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "raw": [
+        {
+          "html": "<!doctype html><html lang=\"ko\"><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><style>body{margin:12px;background:#e0f2fe;color:#102030;font:16px/24px sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}h1{font:bold 20px/28px sans-serif;margin:0 0 8px}</style><h1>책갈피</h1>한 줄로 읽는 여행 기록</html>",
+          "sandbox": "",
+          "src": null,
+          "title": "책갈피"
+        }
+      ],
+      "png": "4cde441ca4199d74d89a96662a62047872f6821a5c2927d12f2427efc10b8e5b"
+    }
+  ],
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "complete": true
+}

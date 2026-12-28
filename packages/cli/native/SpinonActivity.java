@@ -576,7 +576,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 stopCoast();
             } else if (coasting) frame.postOnAnimation(nextFrame);
             if (!ready) {
-                for (View view : elements.values()) frame.removeView(view);
+                for (View view : elements.values()) removeElement(view);
                 elements.clear();
                 frame.setAccessibilityPaneTitle(null);
                 backNode = 0;
@@ -710,6 +710,25 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         return view;
     }
 
+    private void removeElement(View view) {
+        frame.removeView(view);
+        if (view instanceof SpinonLocalPage page) page.dispose();
+    }
+
+    private void pagesActive(boolean visible) {
+        for (View view : elements.values()) {
+            if (view instanceof SpinonLocalPage page) page.active(visible);
+        }
+    }
+
+    private void removePages() {
+        elements.entrySet().removeIf(entry -> {
+            if (!(entry.getValue() instanceof SpinonLocalPage page)) return false;
+            removeElement(page);
+            return true;
+        });
+    }
+
     private void sync(JSONArray controls) throws JSONException {
         HashSet<Long> live = new HashSet<>();
         int width = holder.getSurfaceFrame().width();
@@ -727,6 +746,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             int left = (int)Math.round(x), top = (int)Math.round(y);
             int right = (int)Math.round(x + c.getDouble("width"));
             int bottom = (int)Math.round(y + c.getDouble("height"));
+            boolean local = kind.equals("local-page");
+            if (local && (left < 0 || top < 0 || right > width || bottom > height)) continue;
             if (!kind.equals("input")) {
                 // 시스템 여백이나 화면 밖 여유 행을 접근성 동작 영역에 넣지 않는다.
                 left = Math.max(0, left);
@@ -742,8 +763,12 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             }
             live.add(node);
             View view = elements.get(node);
+            if (view != null && local != (view instanceof SpinonLocalPage)) {
+                removeElement(view);
+                view = null;
+            }
             if (view == null) {
-                view = kind.equals("input") ? field(node) : semantic(kind);
+                view = local ? new SpinonLocalPage(this) : kind.equals("input") ? field(node) : semantic(kind);
                 view.setId(View.generateViewId());
                 elements.put(node,view);
                 frame.addView(view);
@@ -752,7 +777,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             view.setAccessibilityTraversalAfter(previous);
             previous = view.getId();
             view.setEnabled(!c.getBoolean("disabled"));
-            if (view instanceof Link link) link.label(c.getString("label"));
+            if (view instanceof SpinonLocalPage page) page.update(c.getString("html"), c.getString("label"), resumed);
+            else if (view instanceof Link link) link.label(c.getString("label"));
             else view.setContentDescription(c.getString("label"));
             if (view instanceof Rows list) list.update(c.getJSONArray("items"),left,top,right,bottom);
             if (view instanceof EditText editor) {
@@ -772,7 +798,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         }
         elements.entrySet().removeIf(entry -> {
             if (live.contains(entry.getKey())) return false;
-            frame.removeView(entry.getValue());
+            removeElement(entry.getValue());
             return true;
         });
         if (!TextUtils.equals(title, frame.getAccessibilityPaneTitle())) {
@@ -802,6 +828,10 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
 
     @Override public void surfaceDestroyed(SurfaceHolder holder) {
         surfaceAttached = false;
+        // SurfaceView가 창 표시 변경을 전달하는 중에는 같은 부모의 자식을 지우지 않는다.
+        main.post(() -> {
+            if (!surfaceAttached && !isDestroyed()) removePages();
+        });
         updateFrames();
         backNode = 0;
         updateBackCallback();
@@ -863,6 +893,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        pagesActive(true);
         updateFrames();
         render.post(() -> pauseTimers(host, false));
         sendPlatform();
@@ -877,6 +908,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         pressing = 0;
         waitingTaps.clear();
         resumed = false;
+        pagesActive(false);
         updateFrames();
         sendPlatform();
         render.post(() -> pauseTimers(host, true));
@@ -896,6 +928,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         if (holder.getSurface().isValid()) surfaceDestroyed(holder);
         render.post(() -> destroy(host));
         thread.quitSafely();
+        removePages();
         super.onDestroy();
     }
 }

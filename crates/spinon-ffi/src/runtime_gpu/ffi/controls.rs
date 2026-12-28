@@ -1,6 +1,7 @@
 mod back;
 mod link;
 mod list;
+mod local_page;
 
 use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
 use crate::runtime_gpu::{ERR_STALE, RuntimeGpuHost, WaitAndPublishOptions, lock};
@@ -52,6 +53,7 @@ pub(super) fn controls(
     let mut out = Vec::new();
     let mut targets = Vec::new();
     let mut titles = Vec::new();
+    let mut page_present = false;
     let scale = scene
         .page_scale_transform()
         .map_or(1., |m| m.physical_scale());
@@ -93,6 +95,15 @@ pub(super) fn controls(
             continue;
         };
         let kind = element.local_name();
+        if kind == "div"
+            && !page_present
+            && doc.first_child(handle).is_none()
+            && let Some(page) = local_page::control(element, handle.id(), &frame)
+        {
+            out.push(page);
+            page_present = true;
+            continue;
+        }
         if kind == "ul"
             && let Some(list) = list::control(doc, handle, &|node| frame(node, true))
         {

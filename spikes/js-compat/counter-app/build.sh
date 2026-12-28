@@ -96,6 +96,9 @@ fi
 if [[ "$platform" != android ]]; then
   cp Info.plist "$app"
   if [[ "${SPINON_CLI_FILE:-0}" = 1 ]]; then common+=(-framework UniformTypeIdentifiers); fi
+  if [[ "$mode" = document ]]; then
+    common+=(-DSPINON_LOCAL_PAGE=1 -framework WebKit)
+  fi
   if [[ -n "$camera" ]]; then
     plutil -insert NSCameraUsageDescription -string "$camera" "$app/Info.plist"
     common+=(-framework AVFoundation)
@@ -137,7 +140,7 @@ lib="$obj/buildtools/third_party"
 bt="$sdk/build-tools/36.0.0"
 jar="$sdk/platforms/android-36/android.jar"
 sources=("$src/${name}Activity.java")
-if [[ "$mode" = document ]]; then sources+=("$src/SpinonEmoji.java"); fi
+if [[ "$mode" = document ]]; then sources+=("$src/SpinonEmoji.java" "$src/SpinonLocalPage.java"); fi
 javac --release 17 -classpath "$jar" -d "$out/classes" "${sources[@]}"
 "$bt/d8" --lib "$jar" --min-api 30 --output "$out" "$out"/classes/dev/spinon/counter/*.class
 manifest=AndroidManifest.xml

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createElement as h, useState, Fragment } from 'react';
 import { createDocumentRoot } from '../src/document.mjs';
+import { LocalWebView } from '../src/local-web-view.mjs';
 
 function fixture() {
   let id = 0;
@@ -378,4 +379,52 @@ test('문단의 방향을 바꾸고 해제할 때 같은 노드를 사용한다'
   change(null);
   assert.deepEqual(batches[2],[{type:'removeAttribute',node:initial.node,name:'dir'}]);
   await root.unmount();
+});
+
+test('로컬 안내문은 별도 자식 없이 문자열과 높이만 한 번에 반영한다', () => {
+  const { root, batches } = fixture();
+  const page = text => h('div', null, h(LocalWebView, { title: '제목', text }));
+  root.render(page('<b>내용</b>'));
+  assert.equal(batches.length, 1);
+  const first = batches[0].filter(op => op.type === 'setAttribute');
+  assert.equal(first.length, 2);
+  const data = first.find(op => op.name === 'data-spinon-local-page');
+  assert.equal(first.find(op => op.name === 'style').value, 'height:144px');
+  assert.deepEqual(JSON.parse(data.value), ['제목', '<b>내용</b>']);
+  assert.equal(batches[0].some(op => op.type === 'createText'), false);
+  root.render(page('두 번째'));
+  assert.deepEqual(batches[1], [{ ...data, value: JSON.stringify(['제목','두 번째']) }]);
+  root.render(h('div'));
+  assert.ok(batches[2].some(op => op.type === 'remove' && op.node === data.node));
+});
+
+test('로컬 안내문의 경계, 중복, 외부 입력과 임의 속성은 발행 전에 판별한다', () => {
+  const valid = { title: '🌐'.repeat(48), text: '가'.repeat(4096) };
+  for (const height of [96,1024]) assert.equal(LocalWebView({ ...valid, height }).type, 'div');
+  for (const extra of [
+    { title: valid.title+'x' }, { text: valid.text+'x' }, { title: null }, { text: 23 },
+    { title: ' ' }, { text: ' ' }, { title: '\udfff' }, { text: '\0' }, { text: 'a\r' },
+    { height: 95 }, { height: 1025 }, { height: 100.5 }, { height: Infinity },
+    { html: 'a' }, { src: 'https://example.invalid' }, { children: 'a' }, { onClick() {} },
+  ]) assert.throws(() => LocalWebView({ ...valid, ...extra }));
+  const { root, batches } = fixture();
+  assert.throws(() => root.render(h('div', null, h(LocalWebView, valid), h(LocalWebView, valid))), /하나만/);
+  assert.equal(batches.length, 0);
+});
+
+test('웹의 빈 sandbox와 텍스트 문맥에서 태그와 문자 참조를 구별한다', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  try {
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
+    const el = LocalWebView({ title: '</h1><script>', text: '&lt;<img src=x>' });
+    assert.equal(el.type, 'iframe');
+    assert.equal(el.props.sandbox, '');
+    assert.equal(el.props.src, undefined);
+    assert.match(el.props.srcDoc, /default-src 'none'/);
+    assert.doesNotMatch(el.props.srcDoc, /<script|<img/);
+    assert.ok(el.props.srcDoc.includes('&lt;/h1&gt;&lt;script&gt;</h1>&amp;lt;&lt;img src=x&gt;'));
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'window', original);
+    else delete globalThis.window;
+  }
 });

@@ -4,7 +4,7 @@ import { rspack } from '@rspack/core';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { demand, Diagnostic, host, documentHost, virtualList } from './common.mjs';
+import { demand, Diagnostic, host, documentHost, virtualList, localWebView } from './common.mjs';
 
 const require = createRequire(import.meta.url);
 const loader = fileURLToPath(new URL('./rspack-source.cjs',import.meta.url));
@@ -59,6 +59,7 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
     plugins.push(new rspack.DefinePlugin({__VUE_OPTIONS_API__:true,
       __VUE_PROD_DEVTOOLS__:false,__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:false}));
   }
+  if (renderer === 'document') alias['@spinon/react/local-web-view$'] = localWebView;
   if (renderer === 'document') alias['@spinon/react/virtual-list$'] = virtualList;
   alias['@spinon/platform/native$'] = require.resolve('@spinon/platform/native');
   alias['@spinon/platform$'] = require.resolve('@spinon/platform');

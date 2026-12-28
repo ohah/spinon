@@ -1,0 +1,24 @@
+--------- beginning of crash
+E/AndroidRuntime( 4953): FATAL EXCEPTION: main
+E/AndroidRuntime( 4953): Process: dev.spinon.preview.pe0953aac8f8a4ef6, PID: 4953
+E/AndroidRuntime( 4953): java.lang.NullPointerException: Attempt to invoke virtual method 'void android.view.View.dispatchWindowVisibilityChanged(int)' on a null object reference
+E/AndroidRuntime( 4953): 	at android.view.ViewGroup.dispatchWindowVisibilityChanged(ViewGroup.java:1643)
+E/AndroidRuntime( 4953): 	at android.view.ViewGroup.dispatchWindowVisibilityChanged(ViewGroup.java:1643)
+E/AndroidRuntime( 4953): 	at android.view.ViewGroup.dispatchWindowVisibilityChanged(ViewGroup.java:1643)
+E/AndroidRuntime( 4953): 	at android.view.ViewGroup.dispatchWindowVisibilityChanged(ViewGroup.java:1643)
+E/AndroidRuntime( 4953): 	at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:4125)
+E/AndroidRuntime( 4953): 	at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:3386)
+E/AndroidRuntime( 4953): 	at android.view.ViewRootImpl$TraversalCallback.onVsync(ViewRootImpl.java:11522)
+E/AndroidRuntime( 4953): 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1845)
+E/AndroidRuntime( 4953): 	at android.view.Choreographer.doCallbacks(Choreographer.java:1387)
+E/AndroidRuntime( 4953): 	at android.view.Choreographer.doFrame(Choreographer.java:1244)
+E/AndroidRuntime( 4953): 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1821)
+E/AndroidRuntime( 4953): 	at android.os.Handler.handleCallback(Handler.java:1082)
+E/AndroidRuntime( 4953): 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+E/AndroidRuntime( 4953): 	at android.os.Handler.dispatchMessage(Handler.java:126)
+E/AndroidRuntime( 4953): 	at android.os.Looper.loopOnce(Looper.java:295)
+E/AndroidRuntime( 4953): 	at android.os.Looper.loop(Looper.java:398)
+E/AndroidRuntime( 4953): 	at android.app.ActivityThread.main(ActivityThread.java:9569)
+E/AndroidRuntime( 4953): 	at java.lang.reflect.Method.invoke(Native Method)
+E/AndroidRuntime( 4953): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+E/AndroidRuntime( 4953): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:918)

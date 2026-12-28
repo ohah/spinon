@@ -12,6 +12,9 @@
 #include <algorithm>
 #include "app.h"
 #include <vector>
+#ifdef SPINON_LOCAL_PAGE
+#include "local_page.h"
+#endif
 
 @interface SpinonAction : UIAccessibilityElement
 @property(copy, nonatomic) BOOL (^press)(void);
@@ -91,6 +94,10 @@
 #endif
   NSString *_screenTitle;
   NSMutableDictionary<NSNumber *,UITextField *> *_fields;
+#ifdef SPINON_LOCAL_PAGE
+  SpinonLocalPage *_localPage;
+  NSNumber *_pageNode;
+#endif
 }
 
 + (Class)layerClass { return CAMetalLayer.class; }
@@ -219,6 +226,9 @@
 
 - (void)resume:(NSNotification *)notification {
   if (!self.window) return;
+#ifdef SPINON_LOCAL_PAGE
+  _localPage.hidden = NO;
+#endif
   [self updateFrames:_size.width > 0];
   dispatch_async(_render, ^{
     if (self->_app) self->_app->pauseTimers(false);
@@ -236,6 +246,9 @@
 }
 
 - (void)resign:(NSNotification *)notification {
+#ifdef SPINON_LOCAL_PAGE
+  _localPage.hidden = YES;
+#endif
 #ifdef SPINON_PLATFORM_EVENTS
   [self sendPlatform:NO];
 #endif
@@ -287,8 +300,20 @@
 }
 #endif
 
+#ifdef SPINON_LOCAL_PAGE
+- (void)removeLocalPage {
+  [_localPage dispose];
+  [_localPage removeFromSuperview];
+  _localPage = nil;
+  _pageNode = nil;
+}
+#endif
+
 - (void)willMoveToWindow:(UIWindow *)window {
   if (!window) {
+#ifdef SPINON_LOCAL_PAGE
+    [self removeLocalPage];
+#endif
 #ifdef SPINON_CAMERA
     _cameraResult = 0;
     _cameraPending = NO;
@@ -388,6 +413,9 @@
     if ([old isKindOfClass:SpinonAction.class]) [(SpinonAction *)old setPress:nil];
   }
   NSMutableSet *removed = [NSMutableSet setWithArray:_fields.allKeys];
+#ifdef SPINON_LOCAL_PAGE
+  BOOL hasPage = NO;
+#endif
   _backNode = 0;
   for (NSDictionary *control in controls) {
     NSNumber *node = control[@"id"];
@@ -397,6 +425,23 @@
     CGRect frame = CGRectMake([control[@"x"] doubleValue] / _scale, [control[@"y"] doubleValue] / _scale,
                               [control[@"width"] doubleValue] / _scale, [control[@"height"] doubleValue] / _scale);
     BOOL enabled = ![control[@"disabled"] boolValue];
+#ifdef SPINON_LOCAL_PAGE
+    if ([kind isEqualToString:@"local-page"]) {
+      if (!self.window || !CGRectContainsRect(CGRectInset(self.bounds, -0.01, -0.01), frame)) continue;
+      if (![_pageNode isEqual:node]) {
+        [self removeLocalPage];
+        _pageNode = node;
+        _localPage = [[SpinonLocalPage alloc] initWithFrame:frame];
+        [self addSubview:_localPage];
+      }
+      _localPage.frame = frame;
+      _localPage.hidden = UIApplication.sharedApplication.applicationState != UIApplicationStateActive;
+      [_localPage display:control[@"html"] label:control[@"label"]];
+      [items addObject:_localPage];
+      hasPage = YES;
+      continue;
+    }
+#endif
     if ([kind isEqualToString:@"input"]) {
       UITextField *field = _fields[node];
       if (!field) {
@@ -485,6 +530,9 @@
   if (kPick) _backNode = 0;
 #endif
   _back.enabled = _backNode != 0;
+#ifdef SPINON_LOCAL_PAGE
+  if (!hasPage && _localPage) [self removeLocalPage];
+#endif
   for (NSNumber *node in removed) {
     [_fields[node] removeFromSuperview];
     [_fields removeObjectForKey:node];

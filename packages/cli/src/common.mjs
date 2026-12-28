@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 export const version = '0.1.0';
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
 export const host = join(root, 'spikes/js-compat/counter-app');
+export const localWebView = join(root,'packages/react/src/local-web-view.mjs');
 export const virtualList = join(root,'packages/react/src/virtual-list.mjs');
 export const documentHost = join(root,'packages/react/src/document.mjs');
 export const sdk = process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || join(homedir(), 'Library/Android/sdk');

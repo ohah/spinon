@@ -1,0 +1,555 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 382535,
+      "sha256": "be49587280c3a238b138e6635ef4ef8385315483ec6f47cd4749e0a426fc92a5"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 653276,
+      "sha256": "20c8d338f65375f6a76782a7b56937fcff64bee8de22515e3c7870791034d483"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 500,
+      "sha256": "409b0a6cf5a449d054c7e500eec5302fd02ea7b2b98fbaa9f098b6a7b9d8115c"
+    }
+  ],
+  "steps": [
+    {
+      "name": "first",
+      "input": null,
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "열람 0",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 181,
+            "width": 974,
+            "height": 126
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "책갈피 한 줄로 읽는 여행 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 307,
+            "width": 974,
+            "height": 378
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "다음",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 685,
+            "width": 974,
+            "height": 136
+          }
+        }
+      ],
+      "pid": "8391",
+      "png": "9fab0abb0623a41314149eea4844182bb80b51c182d6fc891fda862711b96984"
+    },
+    {
+      "name": "change",
+      "input": [
+        540,
+        753
+      ],
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "열람 1",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 181,
+            "width": 974,
+            "height": 126
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "수정 안내 <b>표지</b> & 두 번째",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 307,
+            "width": 974,
+            "height": 378
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "다음",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 685,
+            "width": 974,
+            "height": 136
+          }
+        }
+      ],
+      "pid": "8391",
+      "png": "1a65162449a9a37432ccb8a41a092f8a0726b23597c5e1af656de285a5dff768"
+    },
+    {
+      "name": "resume",
+      "input": "resume",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "열람 1",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 181,
+            "width": 974,
+            "height": 126
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "수정 안내 <b>표지</b> & 두 번째",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 307,
+            "width": 974,
+            "height": 378
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "다음",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 685,
+            "width": 974,
+            "height": 136
+          }
+        }
+      ],
+      "pid": "8391",
+      "png": "1a65162449a9a37432ccb8a41a092f8a0726b23597c5e1af656de285a5dff768"
+    },
+    {
+      "name": "remove",
+      "input": [
+        540,
+        753
+      ],
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "열람 2",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 181,
+            "width": 974,
+            "height": 126
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "다음",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 307,
+            "width": 974,
+            "height": 136
+          }
+        }
+      ],
+      "pid": "8391",
+      "png": "367375ebd029d1f7d4d33eb91b947cd8cc811bf9348309afced5f147cec05010"
+    },
+    {
+      "name": "restore",
+      "input": [
+        540,
+        375
+      ],
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "열람 3",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 181,
+            "width": 974,
+            "height": 126
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "책갈피 한 줄로 읽는 여행 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 307,
+            "width": 974,
+            "height": 378
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "다음",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 53,
+            "y": 685,
+            "width": 974,
+            "height": 136
+          }
+        }
+      ],
+      "pid": "8391",
+      "png": "c6e4ed56b527d866b426c4db69e717863ed7a90c289ccac2b986a9f24a3f6597"
+    }
+  ],
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.p404e7b698c040080"
+  },
+  "binary": "faf35636d77d5c92f2e7fc36d5d622de5a1837f2c0c7dc24b32a2c70a486a50f",
+  "inactive": true,
+  "complete": true
+}

@@ -7,7 +7,7 @@ import { leaf } from './refresh/hot.mjs';
 import { graphStyle } from './graph-font.mjs';
 import { pngModules } from './graph-png.mjs';
 import { hostBoundary } from './boundary.mjs';
-import { Diagnostic, demand, host, documentHost, virtualList } from './common.mjs';
+import { Diagnostic, demand, host, documentHost, virtualList, localWebView } from './common.mjs';
 
 const require = createRequire(import.meta.url);
 const router = require.resolve('@spinon/router');
@@ -20,6 +20,7 @@ const adapters = new Map([
   [runtime,'spinon/refresh/runtime.mjs'],
   [shared.react,'spinon/refresh/react.cjs'],
   [shared['react/jsx-runtime'],'spinon/refresh/jsx.cjs'],
+  [localWebView,'spinon/local-web-view.mjs'],
   [virtualList,'spinon/virtual-list.mjs'],
   [documentHost,'spinon/document.mjs'],
   [extension,'spinon/native.mjs'],
@@ -80,6 +81,7 @@ export function spinonPlugin(directory, mobile, renderer, part) {
       if (id === join(directory,'.spinon-entry.jsx')) return '\0spinon:entry.jsx';
       if (id === 'spinon:host') return '\0' + id;
       if (id === 'spinon:app') return join(directory,'App.jsx');
+      if (id === '@spinon/react/local-web-view' && renderer === 'document') return localWebView;
       if (id === '@spinon/react/virtual-list' && renderer === 'document') return virtualList;
       if (id === '@spinon/platform/native') return extension;
       if (id === '@spinon/platform/png') return remotePng;

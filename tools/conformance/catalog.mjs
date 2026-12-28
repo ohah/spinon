@@ -24,7 +24,7 @@ export const catalog=[
     ['s08-touch','s08-web-touch','e07-touch-2026-12-29','e07-burst-touch-2026-12-29'],(d,guard,first,latest)=>[
       ...both('gesture/check.mjs',d),...both('gesture/check.mjs',first),...both('gesture/check.mjs',latest),[cli+'guard/check.mjs',guard,'--verify'],[cli+'guard/mobile.mjs',guard,'--verify']]),
   make('ASYNC',['blocked','blocked','blocked'],'동기 조회와 콜백 순서를 확인했으며 공개 완료 신호 계약은 미정',
-    ['s08-async','u02-async','u04-async-2026-12-29'],(...runs)=>runs.map((dir,i)=>
+    ['s08-async','u02-async','u04-async-2026-12-29','d01-async-2026-12-29'],(...runs)=>runs.map((dir,i)=>
       [cli+'async/verify.mjs',dir,...(i===runs.length-1?[]:['--records-only'])])),
   make('DIAG',['pass','pass','pass'],'플랫폼을 지정한 개발용 CSS 진단 명령',['s08-css-diagnostic'],d=>[
     [cli+'check-css-diagnostics.mjs',d,'--verify']]),

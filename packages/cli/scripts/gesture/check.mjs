@@ -18,8 +18,19 @@ if(previous)Object.assign(source,{
   '../../native/SpinonActivity.java':'b5807c0f0cd0a6485be7d1f6665bd8c3b6094a924396d6c2c05c5fc9bdd9d99b',
   '../../native/ios.mm':'648ac0d72f3034a59eadaff76d4772e15f2501263e724284449c87080fd95fcb',
 });
-if(mode==='--verify'&&basename(dirname(dir))==='e07-touch-2026-12-29')
-  source['../../native/SpinonActivity.java']='a25419d9845994f2d2b51318be6166cd68ed9143cd6188d410cd75023ff05fe2';
+// WebView를 넣기 전에 얻은 두 관찰은 당시의 호스트를 그대로 대조한다.
+const archive=mode==='--verify'?basename(dirname(dir)):'';
+const burst=archive==='e07-burst-touch-2026-12-29';
+if(burst||archive==='e07-touch-2026-12-29'){
+  source['../../native/SpinonActivity.java']=burst
+    ?'e43713bcb33c38e664e4705e7d7b24951be9d67247cc155ab03fe45c50c49a36'
+    :'a25419d9845994f2d2b51318be6166cd68ed9143cd6188d410cd75023ff05fe2';
+  source['../../native/ios.mm']='3ff3aba4d3394ed53001e9a3f52e6ce5d341e66ad0b8c9d5c02edfa36fe9c6df';
+}else if(!previous){
+  for(const name of ['../../native/SpinonLocalPage.java','../../native/local_page.h']){
+    source[name]=digest(readFileSync(new URL(name,import.meta.url)));
+  }
+}
 const read=name=>readFileSync(join(dir,name));
 const json=name=>JSON.parse(read(name));
 const png=name=>assert.equal(read(name+'.png').subarray(0,8).toString('hex'),'89504e470d0a1a0a');

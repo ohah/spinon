@@ -67,6 +67,13 @@ export function attributes(type, props, sourceAttribute) {
       attrs.set(key, value);
       continue;
     }
+    if (type === 'div' && key === 'data-spinon-local-page') {
+      if (typeof value !== 'string' || value.length > 16384 || props.children != null) {
+        throw new TypeError('LocalWebView는 자식이 없는 전용 영역을 사용합니다');
+      }
+      attrs.set(key, value);
+      continue;
+    }
     if (type === 'div' && key === 'onViewportChange') {
       if (value != null) {
         if (typeof value !== 'function') throw new TypeError('onViewportChange는 함수여야 합니다');
@@ -132,6 +139,7 @@ function prepare(container, previous, allocate, project) {
   const next = new Map();
   const handlers = new Map();
   const ops = [];
+  let localPages = 0;
   function visit(instance) {
     const old = previous.get(instance);
     const { type, text, attrs, click, change, viewport, children } =
@@ -144,6 +152,9 @@ function prepare(container, previous, allocate, project) {
       return;
     }
     if (!old && instance !== container) ops.push({ type: 'createElement', id, name: type, namespace: html });
+    if (attrs.has('data-spinon-local-page') && ++localPages > 1) {
+      throw new TypeError('한 화면에 LocalWebView 하나만 사용할 수 있습니다');
+    }
     for (const name of old?.attrs.keys() ?? []) {
       if (!attrs.has(name)) ops.push({ type: 'removeAttribute', node: id, name });
     }

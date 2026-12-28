@@ -29,6 +29,8 @@
 
 [내부 React 문서 어댑터](internal/0102-react-document.md)에서 아홉 태그의 구조·일부 속성·키 이동을 [Chrome과 모바일 세션에서 비교했다](internal/evidence/r01-react-document-2026-12-28/README.md). [SC-HTML-001](internal/evidence/x16-html-matrix-2026-12-28/README.md)에서 입력·저장·초기화 결과를 [요소별로 정리했다](api/html-observations.md). 화면 배치, 기본 동작과 접근성의 제품 판정은 남아 있다.
 
+[D01 로컬 안내문](internal/0155-local-web-view.md)은 앱이 명시적으로 사용하는 별도 플랫폼 컴포넌트의 내부 실험이다. 첫 릴리스의 HTML 요소 범위와 iframe 매핑은 유지한다.
+
 ## HTML 요소 인벤토리와 매핑 후보
 
 ### 기준과 판정 의미
