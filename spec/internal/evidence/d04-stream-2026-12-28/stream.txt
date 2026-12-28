@@ -1,0 +1,120 @@
+react={"tool":"vite","platform":"ios","id":"local:3360a2c8-8785-4d3f-ab58-9e314d92afad","chunks":2}
+platform=ios attempt=1 document=A
+stream=cut bytes=64 read=32 status=-5
+stream=forged bytes=99066 read=634 status=-8
+stream=B bytes=99066 read=99066 status=0
+react=B->B+ lazy=ok
+platform=ios attempt=2 document=B
+stream=C bytes=1170 read=1170 status=0
+react=B->B+ lazy=ok
+platform=ios attempt=4 document=B
+stream=C bytes=1170 read=1170 status=-6
+stream=D bytes=1158 read=1158 status=0
+react=B->B+ lazy=ok
+platform=ios attempt=6 document=B
+stream=E bytes=1150 read=1150 status=0
+platform=ios attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=ios attempt=8 document=B
+platform=ios attempt=9 document=A
+stream=F bytes=1152 read=1152 status=0
+platform=ios attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+platform=ios attempt=11 document=F
+online=ok reports=4 retried=1 remaining=0
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:3360a2c8-8785-4d3f-ab58-9e314d92afad","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:3360a2c8-8785-4d3f-ab58-9e314d92afad","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:3360a2c8-8785-4d3f-ab58-9e314d92afad","highWater":8},{"attempt":8,"snapshotId":"local:3360a2c8-8785-4d3f-ab58-9e314d92afad","reason":"unhealthy","fallback":"A","highWater":8}]
+stream=F bytes=1152 read=0 status=-5
+platform=ios attempt=1 document=A
+damaged=protected builtin-only=ok
+requests=["cut","forged","B","C","C","D","E","F","F"]
+react={"tool":"vite","platform":"android","id":"local:c84db87d-0d73-468a-a69e-b07ec0958e63","chunks":2}
+platform=android attempt=1 document=A
+stream=cut bytes=64 read=32 status=-5
+stream=forged bytes=99074 read=634 status=-8
+stream=B bytes=99074 read=99074 status=0
+react=B->B+ lazy=ok
+platform=android attempt=2 document=B
+stream=C bytes=1178 read=1178 status=0
+react=B->B+ lazy=ok
+platform=android attempt=4 document=B
+stream=C bytes=1178 read=1178 status=-6
+stream=D bytes=1166 read=1166 status=0
+react=B->B+ lazy=ok
+platform=android attempt=6 document=B
+stream=E bytes=1158 read=1158 status=0
+platform=android attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=android attempt=8 document=B
+platform=android attempt=9 document=A
+stream=F bytes=1160 read=1160 status=0
+platform=android attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+platform=android attempt=11 document=F
+online=ok reports=4 retried=1 remaining=0
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:c84db87d-0d73-468a-a69e-b07ec0958e63","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:c84db87d-0d73-468a-a69e-b07ec0958e63","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:c84db87d-0d73-468a-a69e-b07ec0958e63","highWater":8},{"attempt":8,"snapshotId":"local:c84db87d-0d73-468a-a69e-b07ec0958e63","reason":"unhealthy","fallback":"A","highWater":8}]
+stream=F bytes=1160 read=0 status=-5
+platform=android attempt=1 document=A
+damaged=protected builtin-only=ok
+requests=["cut","forged","B","C","C","D","E","F","F"]
+react={"tool":"rspack","platform":"ios","id":"local:b5d6af8c-9dcc-4da7-be11-09305c8d2922","chunks":3}
+platform=ios attempt=1 document=A
+stream=cut bytes=64 read=32 status=-5
+stream=forged bytes=114192 read=634 status=-8
+stream=B bytes=114192 read=114192 status=0
+react=B->B+ lazy=ok
+platform=ios attempt=2 document=B
+stream=C bytes=1170 read=1170 status=0
+react=B->B+ lazy=ok
+platform=ios attempt=4 document=B
+stream=C bytes=1170 read=1170 status=-6
+stream=D bytes=1158 read=1158 status=0
+react=B->B+ lazy=ok
+platform=ios attempt=6 document=B
+stream=E bytes=1150 read=1150 status=0
+platform=ios attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=ios attempt=8 document=B
+platform=ios attempt=9 document=A
+stream=F bytes=1152 read=1152 status=0
+platform=ios attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+platform=ios attempt=11 document=F
+online=ok reports=4 retried=1 remaining=0
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:b5d6af8c-9dcc-4da7-be11-09305c8d2922","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:b5d6af8c-9dcc-4da7-be11-09305c8d2922","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:b5d6af8c-9dcc-4da7-be11-09305c8d2922","highWater":8},{"attempt":8,"snapshotId":"local:b5d6af8c-9dcc-4da7-be11-09305c8d2922","reason":"unhealthy","fallback":"A","highWater":8}]
+stream=F bytes=1152 read=0 status=-5
+platform=ios attempt=1 document=A
+damaged=protected builtin-only=ok
+requests=["cut","forged","B","C","C","D","E","F","F"]
+react={"tool":"rspack","platform":"android","id":"local:99e9a345-416e-48c9-8b34-469a1708cf23","chunks":3}
+platform=android attempt=1 document=A
+stream=cut bytes=64 read=32 status=-5
+stream=forged bytes=114200 read=634 status=-8
+stream=B bytes=114200 read=114200 status=0
+react=B->B+ lazy=ok
+platform=android attempt=2 document=B
+stream=C bytes=1178 read=1178 status=0
+react=B->B+ lazy=ok
+platform=android attempt=4 document=B
+stream=C bytes=1178 read=1178 status=-6
+stream=D bytes=1166 read=1166 status=0
+react=B->B+ lazy=ok
+platform=android attempt=6 document=B
+stream=E bytes=1158 read=1158 status=0
+platform=android attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=android attempt=8 document=B
+platform=android attempt=9 document=A
+stream=F bytes=1160 read=1160 status=0
+platform=android attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+platform=android attempt=11 document=F
+online=ok reports=4 retried=1 remaining=0
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:99e9a345-416e-48c9-8b34-469a1708cf23","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:99e9a345-416e-48c9-8b34-469a1708cf23","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:99e9a345-416e-48c9-8b34-469a1708cf23","highWater":8},{"attempt":8,"snapshotId":"local:99e9a345-416e-48c9-8b34-469a1708cf23","reason":"unhealthy","fallback":"A","highWater":8}]
+stream=F bytes=1160 read=0 status=-5
+platform=android attempt=1 document=A
+damaged=protected builtin-only=ok
+requests=["cut","forged","B","C","C","D","E","F","F"]

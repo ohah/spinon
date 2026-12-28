@@ -240,6 +240,7 @@ Runtime GPU 픽스처 모듈·제품 빌드 경계: [작업 계획](../../plan/r
 | [0113 · 개발 문서 트리 조사](0113-document-inspect.md) | CLI와 MCP의 장면·노드 조회 및 오류 | X13 [세 플랫폼 실행](evidence/x13-document-tree-2026-12-28/README.md) |
 | [0112 · 높이가 다른 긴 문서 목록](0112-document-list.md) | 행 범위와 재사용, 관성 이동과 중단 | U07·U08 [세 플랫폼 대조](evidence/u07-document-list-2026-12-28/README.md) |
 | [0111 · 모바일 문서 개발 실행](0111-mobile-document-preview.md) | 셸과 JS 교체, 개발 앱의 제출·예외 | X07·X11 [두 기기 실행](evidence/x11-mobile-document-2026-12-28/README.md) |
+| [0118 · OTA 변경 객체 전송](0118-ota-stream.md) | 서명된 두 그래프와 변경 객체의 압축·검증·복구 | D03·D04 [모바일 전송 결과](evidence/d04-stream-2026-12-28/README.md) |
 | [0110 · 로컬 OTA 발행과 수신](0110-local-publisher.md) | 채널별 기준·서명 검사와 객체 재사용 | D02·D03·D04 [발행과 설치 대조](evidence/d03-local-publisher-2026-12-28/README.md) |
 | [0109 · 문서 앱의 편집과 스크롤](0109-document-controls.md) | 한 줄 입력과 접근성, 로컬 이미지·검색·상세와 회전 | U05~U09·U11 [웹·모바일 기록](evidence/u06-document-controls-2026-12-28/README.md) |
 | [0108 · React 문서의 GPU 표시](0108-react-gpu.md) | 앱 문서 소유권과 그리기 순서에 따른 탭 | S05·S06·S07 [웹·모바일 화면](evidence/s05-react-gpu-2026-12-28/README.md) |

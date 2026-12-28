@@ -74,6 +74,20 @@ impl Loader {
         body: &[u8],
         mut open: impl FnMut(&str) -> io::Result<R>,
     ) -> Result<&Snapshot, Error> {
+        self.load_bytes(body, |hex, size| {
+            let mut bytes = Vec::new();
+            open(hex)?.take(size + 1).read_to_end(&mut bytes)?;
+            Ok(bytes)
+        })
+    }
+
+    /// 형식을 검증한 뒤 매니페스트 차례로 해시와 원본 길이를 전달한다.
+    /// 반환된 바이트는 재사용한 경우에도 길이와 해시를 다시 확인한다.
+    pub fn load_bytes(
+        &mut self,
+        body: &[u8],
+        mut read: impl FnMut(&str, u64) -> io::Result<Vec<u8>>,
+    ) -> Result<&Snapshot, Error> {
         if body.len() > MAX_MANIFEST {
             return Err(Error::Limit);
         }
@@ -88,12 +102,7 @@ impl Loader {
         }
         for content in &candidate.manifest.objects {
             let hex = &content.id["sha256:".len()..];
-            let mut bytes = Vec::new();
-            let reader = open(hex).map_err(|e| Error::Read(e.kind()))?;
-            reader
-                .take(content.size_bytes + 1)
-                .read_to_end(&mut bytes)
-                .map_err(|e| Error::Read(e.kind()))?;
+            let bytes = read(hex, content.size_bytes).map_err(|e| Error::Read(e.kind()))?;
             if bytes.len() as u64 != content.size_bytes || !matches_digest(&bytes, hex) {
                 return Err(Error::Integrity);
             }
@@ -180,8 +189,14 @@ impl Loader {
 impl Snapshot {
     /// 객체 ID와 검증 당시의 바이트를 함께 빌린다.
     pub fn objects(&self) -> impl Iterator<Item = (&str, &[u8])> {
-        self.bytes
+        self.manifest
+            .objects
             .iter()
-            .map(|(id, data)| (id.as_str(), data.as_slice()))
+            .map(|object| (object.id.as_str(), self.bytes[&object.id].as_slice()))
+    }
+
+    /// 기준 그래프의 검증된 객체를 다음 후보에 복사 없이 넘긴다.
+    pub fn into_objects(self) -> HashMap<String, Vec<u8>> {
+        self.bytes
     }
 }

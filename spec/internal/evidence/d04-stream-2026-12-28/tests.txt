@@ -1,0 +1,34 @@
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test stream::excessive_compression_uses_raw_and_corrupt_base_cannot_be_reused ... ok
+test stream::expiration_during_commit_and_slow_reads_are_atomic ... ok
+test stream::invalid_frames_never_change_the_activation_record ... ok
+test stream::mixed_delta_reuses_the_verified_base_and_rolls_back_after_reopen ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ℹ {"platform":"android","bundler":"vite","chunks":3,"affectedScope":"app","baseSnapshotId":"local:cfddb62b-3e9a-4d9f-9b7d-643e20c4b7d7","reusedObjects":1,"sequence":1,"snapshotId":"local:56227191-0832-4a77-98a9-5056a136e3de","writtenObjects":2,"transfer":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:56227191-0832-4a77-98a9-5056a136e3de","wireBytes":99285}}
+ℹ {"platform":"ios","bundler":"vite","chunks":3,"affectedScope":"app","baseSnapshotId":"local:08d4933e-c313-431d-9606-8482b391eeb3","reusedObjects":1,"sequence":1,"snapshotId":"local:1316631f-6564-40b5-acc9-058d8fe0efa9","writtenObjects":2,"transfer":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:1316631f-6564-40b5-acc9-058d8fe0efa9","wireBytes":99277}}
+ℹ {"platform":"android","bundler":"rspack","chunks":4,"affectedScope":"app","baseSnapshotId":"local:603fe561-8613-496b-a770-de537c653a88","reusedObjects":3,"sequence":1,"snapshotId":"local:c412b5cd-817d-4972-844c-7fb13ea76135","writtenObjects":1,"transfer":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:c412b5cd-817d-4972-844c-7fb13ea76135","wireBytes":2448}}
+ℹ {"platform":"ios","bundler":"rspack","chunks":4,"affectedScope":"app","baseSnapshotId":"local:9af9a78c-1f01-40ab-83c0-9bcf4bfda825","reusedObjects":3,"sequence":1,"snapshotId":"local:b27dd8d6-7a86-4652-bf7c-ae1fa870e424","writtenObjects":1,"transfer":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:b27dd8d6-7a86-4652-bf7c-ae1fa870e424","wireBytes":2440}}
+ℹ tests 110
+ℹ pass 110
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+NODE_ENV=production
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.179584

@@ -1,0 +1,80 @@
+react={"tool":"vite","platform":"ios","id":"local:7f6e4f21-8d41-423f-af7b-bc2de45ff748","chunks":2}
+platform=ios attempt=1 document=A
+react=B->B+ lazy=ok
+platform=ios attempt=2 document=B
+react=B->B+ lazy=ok
+platform=ios attempt=4 document=B
+react=B->B+ lazy=ok
+platform=ios attempt=6 document=B
+platform=ios attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=ios attempt=8 document=B
+platform=ios attempt=9 document=A
+platform=ios attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+platform=ios attempt=11 document=F
+online=ok reports=4 retried=1 remaining=0
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:7f6e4f21-8d41-423f-af7b-bc2de45ff748","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:7f6e4f21-8d41-423f-af7b-bc2de45ff748","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:7f6e4f21-8d41-423f-af7b-bc2de45ff748","highWater":8},{"attempt":8,"snapshotId":"local:7f6e4f21-8d41-423f-af7b-bc2de45ff748","reason":"unhealthy","fallback":"A","highWater":8}]
+platform=ios attempt=1 document=A
+damaged=protected builtin-only=ok
+react={"tool":"vite","platform":"android","id":"local:b742edfb-8159-45af-b718-fe09c61c8bcb","chunks":2}
+platform=android attempt=1 document=A
+react=B->B+ lazy=ok
+platform=android attempt=2 document=B
+react=B->B+ lazy=ok
+platform=android attempt=4 document=B
+react=B->B+ lazy=ok
+platform=android attempt=6 document=B
+platform=android attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=android attempt=8 document=B
+platform=android attempt=9 document=A
+platform=android attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+platform=android attempt=11 document=F
+online=ok reports=4 retried=1 remaining=0
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:b742edfb-8159-45af-b718-fe09c61c8bcb","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:b742edfb-8159-45af-b718-fe09c61c8bcb","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:b742edfb-8159-45af-b718-fe09c61c8bcb","highWater":8},{"attempt":8,"snapshotId":"local:b742edfb-8159-45af-b718-fe09c61c8bcb","reason":"unhealthy","fallback":"A","highWater":8}]
+platform=android attempt=1 document=A
+damaged=protected builtin-only=ok
+react={"tool":"rspack","platform":"ios","id":"local:6593b517-4d9d-4736-bac1-f17701121734","chunks":3}
+platform=ios attempt=1 document=A
+react=B->B+ lazy=ok
+platform=ios attempt=2 document=B
+react=B->B+ lazy=ok
+platform=ios attempt=4 document=B
+react=B->B+ lazy=ok
+platform=ios attempt=6 document=B
+platform=ios attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=ios attempt=8 document=B
+platform=ios attempt=9 document=A
+platform=ios attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+platform=ios attempt=11 document=F
+online=ok reports=4 retried=1 remaining=0
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:6593b517-4d9d-4736-bac1-f17701121734","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:6593b517-4d9d-4736-bac1-f17701121734","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:6593b517-4d9d-4736-bac1-f17701121734","highWater":8},{"attempt":8,"snapshotId":"local:6593b517-4d9d-4736-bac1-f17701121734","reason":"unhealthy","fallback":"A","highWater":8}]
+platform=ios attempt=1 document=A
+damaged=protected builtin-only=ok
+react={"tool":"rspack","platform":"android","id":"local:f1056bd3-df29-4006-a982-b342be77ebc5","chunks":3}
+platform=android attempt=1 document=A
+react=B->B+ lazy=ok
+platform=android attempt=2 document=B
+react=B->B+ lazy=ok
+platform=android attempt=4 document=B
+react=B->B+ lazy=ok
+platform=android attempt=6 document=B
+platform=android attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=android attempt=8 document=B
+platform=android attempt=9 document=A
+platform=android attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+platform=android attempt=11 document=F
+online=ok reports=4 retried=1 remaining=0
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:f1056bd3-df29-4006-a982-b342be77ebc5","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:f1056bd3-df29-4006-a982-b342be77ebc5","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:f1056bd3-df29-4006-a982-b342be77ebc5","highWater":8},{"attempt":8,"snapshotId":"local:f1056bd3-df29-4006-a982-b342be77ebc5","reason":"unhealthy","fallback":"A","highWater":8}]
+platform=android attempt=1 document=A
+damaged=protected builtin-only=ok

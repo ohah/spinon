@@ -343,3 +343,7 @@ fn interrupted_object_copy_does_not_advance_the_activation_pointer() {
 #[cfg(feature = "local-publisher")]
 #[path = "recovery/publisher.rs"]
 mod publisher;
+
+#[cfg(feature = "local-publisher")]
+#[path = "recovery/stream.rs"]
+mod stream;

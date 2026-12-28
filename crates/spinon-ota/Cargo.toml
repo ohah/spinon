@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+flate2 = "=1.1.10"
 spinon-graph = { path = "../spinon-graph" }
 ring = "=0.17.14"
 serde = { version = "=1.0.229", features = ["derive"] }

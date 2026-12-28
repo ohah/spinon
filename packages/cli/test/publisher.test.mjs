@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
 import { generateKeyPairSync } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +25,103 @@ test('개발용 발행 명령은 서명된 기준과 목적 경로를 생략할 
   }
 });
 
+function download(status, ...args) {
+  return new Promise((resolve,reject)=>{
+    execFile(process.execPath,[cli,'pull-url',...args,'--json'],{timeout:200000},(error,stdout,stderr)=>{
+      try {
+        assert.equal(error?.code ?? 0,status,stderr || stdout);
+        const packet=JSON.parse(stdout);
+        assert.equal(packet.ok,status===0);
+        resolve(packet.data ?? packet.error);
+      } catch (failure) { reject(failure); }
+    });
+  });
+}
+
+test('네트워크를 열기 전에 주소와 수신 제한 및 중복 옵션을 검사한다',()=>{
+  const base=['pull-url','--config','target','--base','base','--out','new','--url'];
+  for (const url of ['file:///no','http://example.org/x','https://user:pass@example.org','ftp://example.org','https://example.org/#wrong']) {
+    assert.equal(invoke(2,...base,url).code,'USAGE');
+  }
+  for (const ms of ['0','-1','1.5','300001','NaN']) {
+    assert.equal(invoke(2,...base,'https://example.org/','--timeout-ms',ms).code,'USAGE');
+  }
+  assert.equal(invoke(2,'pack-local','--graph','new').code,'USAGE');
+  assert.equal(invoke(2,...base,'https://example.org/','--url','https://example.org/').code,'USAGE');
+});
+
+async function checkTransfer(root,base,config,directory,manifest,reused,negative) {
+  const archive = join(root,'delta.spu');
+  const args=['--config',config,'--base',base];
+  const pack=['pack-local',...args,'--graph',directory,'--out',archive];
+  const report=invoke(0,...pack);
+  const raw=readFileSync(archive);
+  assert.equal(report.snapshotId,manifest.snapshotId);
+  assert.equal(report.wireBytes,raw.length);
+  assert.equal(report.fetchedObjects,manifest.objects.length-reused);
+  assert.equal(report.reusedObjects,reused);
+  assert.equal(invoke(3,...pack).code,'PROJECT');
+  assert.deepEqual(readFileSync(archive),raw);
+  const calls=[];
+  const server=createServer((req,res)=>{
+    calls.push(req.url);
+    assert.equal(req.headers['accept-encoding'],'identity');
+    switch(req.url) {
+      case '/stall': res.write(raw.subarray(0,12)); return;
+      case '/headers': return;
+      case '/move': res.writeHead(302,{location:'/file'}); break;
+      case '/range': res.writeHead(206); break;
+      case '/compression': res.writeHead(200,{'content-encoding':'gzip'}); break;
+      case '/size': res.writeHead(200,{'content-length':String(264*1024*1024+1)}); break;
+      case '/bad': {
+        const wrong=Buffer.from(raw);
+        wrong[12]^=1;
+        return res.end(wrong);
+      }
+      case '/cut': return res.end(raw.subarray(0,raw.length-1));
+      case '/tail': return res.end(Buffer.concat([raw,Buffer.of(1)]));
+      case '/broken':
+        res.writeHead(200,{'content-length':String(raw.length+1),connection:'close'});
+        return res.end(raw);
+      case '/file':
+        for(let i=0;i<raw.length;i+=317) res.write(raw.subarray(i,i+317));
+        break;
+      default: res.writeHead(404);
+    }
+    res.end();
+  });
+  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+  const url='http://127.0.0.1:'+server.address().port;
+  const out=join(root,'received');
+  try {
+    const pull=(status,path,...extra)=>download(status,...args,'--url',url+path,'--out',out,...extra);
+    if (negative) {
+      for (const path of ['/move','/range','/compression','/bad','/size','/cut','/tail','/broken','/absent','/stall','/headers']) {
+        const slow=path==='/headers' || path==='/stall';
+        const error=await pull(3,path,...(slow ? ['--timeout-ms','350']:[]));
+        assert.equal(error.code,'PROJECT');
+        if (slow) assert.equal(error.details.reason,'Timeout');
+        if (path==='/bad') assert.equal(error.details.reason,'Signature');
+        if (path==='/size') assert.equal(error.details.reason,'Size');
+        assert.equal(existsSync(out),false);
+        assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
+      }
+      assert.ok(!calls.includes('/file'));
+    }
+    assert.deepEqual(await pull(0,'/file'),report);
+    assert.equal((await pull(3,'/file')).code,'PROJECT');
+    for (const path of ['manifest.json','release.json','release.sig',
+      ...manifest.objects.map(obj=>join('objects',obj.id.slice(7)))]) {
+      assert.deepEqual(readFileSync(join(out,path)),readFileSync(join(directory,path)));
+    }
+    assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
+    return report;
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve=>server.close(resolve));
+  }
+}
+
 for (const bundler of ['vite','rspack']) {
   for (const platform of ['android','ios']) {
     test(bundler+' '+platform+' 그래프의 발행, 재발행 거절과 수신 원본 검증',async t=>{
@@ -37,7 +135,8 @@ for (const bundler of ['vite','rspack']) {
       const {privateKey,publicKey} = generateKeyPairSync('ed25519');
       const scope = {channel:'stable',keyId:'dev',dataVersion:'db-1'};
       invoke(0,'create',app);
-      writeFileSync(join(app,'App.jsx'),"export default () => <button onClick={()=>import('./detail.js')}>메뉴</button>;");
+      writeFileSync(join(app,'stable.js'),"export const label = 'unchanged-menu';");
+      writeFileSync(join(app,'App.jsx'),"export default () => <button onClick={()=>Promise.all([import('./detail.js'),import('./stable.js')])}>메뉴</button>;");
       const build = (dir,n)=>{
         writeFileSync(join(app,'detail.js'),'export const item = '+n+';');
         return invoke(0,'graph','--project',app,'--platform',platform,'--app-id',applicationId,
@@ -65,6 +164,9 @@ for (const bundler of ['vite','rspack']) {
       assert.deepEqual(pulled,{updated:true,snapshotId:next.snapshotId,
         reusedObjects:reused,fetchedObjects:manifest.objects.length - reused});
       assert.equal(saved.reusedObjects,reused);
+      assert.ok(reused>0 && reused<manifest.objects.length);
+      assert.ok(manifest.objects.some(obj=>known.has(obj.id) &&
+        readFileSync(join(directory,'objects',obj.id.slice(7))).includes('unchanged-menu')));
       for (const path of ['manifest.json','release.json','release.sig',
         ...manifest.objects.map(obj => join('objects',obj.id.slice(7)))]) {
         assert.deepEqual(readFileSync(join(out,path)),readFileSync(join(directory,path)));
@@ -75,7 +177,8 @@ for (const bundler of ['vite','rspack']) {
       assert.deepEqual(invoke(0,'pull-local','--config',config,'--store',store,'--base',out,'--out',empty),
         {updated:false,snapshotId:null});
       assert.equal(existsSync(empty),false);
-      t.diagnostic(JSON.stringify({platform,bundler,chunks:next.chunks,...saved,fetchedObjects:pulled.fetchedObjects}));
+      const transfer=await checkTransfer(root,base,config,directory,manifest,reused,bundler==='vite' && platform==='android');
+      t.diagnostic(JSON.stringify({platform,bundler,chunks:next.chunks,...saved,transfer}));
     });
   }
 }

@@ -267,3 +267,50 @@ pub unsafe extern "C" fn spinon_ota_close(ota: *mut SpinonOta) {
 pub unsafe extern "C" fn spinon_ota_builtin_only(ota: *const SpinonOta) -> i32 {
     unsafe { ota.as_ref() }.map_or(-1, |ota| i32::from(ota.recovery.builtin_only()))
 }
+
+type ReadPart = unsafe extern "C" fn(*mut c_void, *mut u8, usize) -> i32;
+
+struct Body {
+    callback: ReadPart,
+    user: *mut c_void,
+}
+
+impl std::io::Read for Body {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        if buf.is_empty() {
+            return Ok(0);
+        }
+        let capacity = buf.len().min(64 * 1024);
+        // 호출자는 install_stream이 반환할 때까지 사용자 문맥과 함수를 보존한다.
+        let n = unsafe { (self.callback)(self.user, buf.as_mut_ptr(), capacity) };
+        if n < 0 || n as usize > capacity {
+            return Err(std::io::ErrorKind::InvalidData.into());
+        }
+        Ok(n as usize)
+    }
+}
+
+/// # Safety
+/// 단독 핸들과 읽기 콜백·문맥을 반환할 때까지 유지한다. 재진입하거나 출력 포인터를
+/// 보관하지 않는다. 콜백은 용량 이하만 쓰고 자체 대기 제한을 두며 EOF에서 0을 반환한다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_ota_install_stream(
+    ota: *mut SpinonOta,
+    read: Option<ReadPart>,
+    user: *mut c_void,
+    timeout_ms: u32,
+) -> i32 {
+    status((|| {
+        let ota = unsafe { ota.as_mut() }.ok_or(Error::Format)?;
+        let body = Body {
+            callback: read.ok_or(Error::Format)?,
+            user,
+        };
+        ota.recovery.install_stream(
+            std::io::BufReader::new(body),
+            Duration::from_millis(u64::from(timeout_ms)),
+            now,
+        )?;
+        Ok(0)
+    })())
+}

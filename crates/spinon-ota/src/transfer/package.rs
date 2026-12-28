@@ -1,0 +1,95 @@
+//! 로컬 발행용 인코더와 디렉터리 추출기. 개인 키는 사용하지 않는다.
+use super::{MAGIC, MAX_RATIO, MAX_WIRE, Summary, deadline, receive, time_left};
+use crate::{Config, Error, Result, publisher, storage};
+use flate2::{Compression, write::GzEncoder};
+use std::io::{Read, Write};
+use std::path::Path;
+use std::time::Duration;
+
+fn field(writer: &mut impl Write, data: &[u8]) -> Result<()> {
+    let len = u32::try_from(data.len()).map_err(|_| Error::Format)?;
+    writer.write_all(&len.to_be_bytes())?;
+    writer.write_all(data)?;
+    Ok(())
+}
+
+/// 이미 서명한 기준과 후보를 다시 검증하고 누락된 객체만 순서대로 쓴다.
+pub fn pack(
+    config: &Config,
+    candidate: &Path,
+    mut writer: impl Write,
+    now: u64,
+) -> Result<Summary> {
+    let signed = storage::signed(candidate)?;
+    let release = signed.verify(config)?;
+    if now >= release.rollback_expires_at {
+        return Err(Error::Expired);
+    }
+    let (_, base) = storage::load(&config.builtin, &config.host, Some(&release.base_sha256))?;
+    let (manifest, graph) = storage::load(candidate, &config.host, Some(&release.graph_sha256))?;
+    if graph.id() != release.snapshot_id
+        || base.id() == graph.id()
+        || base.entry(&config.feature).is_none()
+        || graph.entry(&config.feature).is_none()
+    {
+        return Err(Error::Incompatible);
+    }
+    let cached = base.into_objects();
+    writer.write_all(MAGIC)?;
+    field(&mut writer, signed.body.as_bytes())?;
+    writer.write_all(&signed.signature)?;
+    field(&mut writer, &manifest)?;
+    let mut summary = Summary::new(&release);
+    summary.wire_bytes = (4 + 4 + signed.body.len() + 64 + 4 + manifest.len()) as u64;
+    for (id, data) in graph.objects() {
+        if cached.contains_key(id) {
+            summary.reused_objects += 1;
+            continue;
+        }
+        let mut encoder = GzEncoder::new(Vec::new(), Compression::fast());
+        encoder.write_all(data)?;
+        let compressed = encoder.finish()?;
+        let gzip = compressed.len() < data.len()
+            && data.len() as u64 <= compressed.len() as u64 * MAX_RATIO;
+        let payload = if gzip { compressed.as_slice() } else { data };
+        summary.wire_bytes += 5 + payload.len() as u64;
+        if summary.wire_bytes > MAX_WIRE {
+            return Err(Error::Format);
+        }
+        writer.write_all(&[u8::from(gzip)])?;
+        field(&mut writer, payload)?;
+        summary.gzip_objects += usize::from(gzip);
+        summary.fetched_objects += 1;
+        summary.fetched_bytes += data.len() as u64;
+    }
+    writer.flush()?;
+    Ok(summary)
+}
+
+/// 검증된 목표 스냅샷을 새 디렉터리로 추출한다. 설치와 활성화는 하지 않는다.
+pub fn unpack(
+    config: &Config,
+    reader: impl Read,
+    out: &Path,
+    timeout: Duration,
+    mut now: impl FnMut() -> Result<u64>,
+) -> Result<Summary> {
+    let end = deadline(timeout)?;
+    let received = receive(config, reader, end, |release| {
+        if now()? >= release.rollback_expires_at {
+            return Err(Error::Expired);
+        }
+        Ok(storage::load(&config.builtin, &config.host, Some(&release.base_sha256))?.1)
+    })?;
+    if now()? >= received.release.rollback_expires_at {
+        return Err(Error::Expired);
+    }
+    time_left(end)?;
+    publisher::write_graph(
+        out,
+        &received.snapshot,
+        &received.manifest,
+        &received.signed,
+    )?;
+    Ok(received.summary)
+}

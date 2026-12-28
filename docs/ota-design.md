@@ -1,6 +1,6 @@
 # 스피논 청크 기반 OTA 설계 초안
 
-**상태:** 목표·계약 초안. 개발용 [로컬 발행·수신](../spec/internal/0110-local-publisher.md)과 [앱의 오프라인 시작 복구](../spec/api/ota-recovery.md)를 구현했다. 운영 서버와 원격 전송은 남아 있다.
+**상태:** 목표·계약 초안. 개발용 [로컬 발행·수신](../spec/internal/0110-local-publisher.md)과 [앱의 오프라인 시작 복구](../spec/api/ota-recovery.md)를 구현했다. [변경 객체 전송](../spec/internal/0118-ota-stream.md)을 개발용 로컬 HTTP에서 비교했다. 운영 서버와 앱별 전송 정책은 남아 있다.
 
 ## 목표
 

@@ -215,3 +215,16 @@ node packages/cli/src/main.mjs pull-local --store ./registry --config ./target.j
 - 발행은 현재 기준과 서명·실제 파일이 일치해야 한다. 성공 응답에는 baseSnapshotId, snapshotId, sequence, writtenObjects, reusedObjects, affectedScope가 있다. 잠금 경합 시 다시 조회한다. 기준이 달라졌다면 새 기준과 후보를 준비해야 한다.
 - 수신은 새 폴더에 [설치기](ota-recovery.md)가 읽는 다음 버전 하나를 쓴다. updated가 true이면 snapshotId와 기준에서 재사용한 reusedObjects, 저장소에서 읽은 fetchedObjects를 반환한다. 최신이면 updated는 false, snapshotId는 null이고 폴더를 만들지 않는다. 자동 설치하지 않는다.
 - 필수 옵션 누락은 USAGE(2), 설정·서명·파일 오류는 PROJECT(3), Rust 도구 실행 실패는 TOOLCHAIN(4), 기준·순번·잠금·만료 오류는 STALE(8)이다. [저장소 제약](../internal/0110-local-publisher.md)과 [실행 결과](../internal/evidence/d03-local-publisher-2026-12-28/README.md)를 참조한다.
+
+## OTA 변경 파일 전송
+
+**개발 명령** `0.1.0-draft` · [전송 규칙](../internal/0118-ota-stream.md) · [재현 결과](../internal/evidence/d04-stream-2026-12-28/README.md)
+
+```sh
+node packages/cli/src/main.mjs pack-local --config ./target.json --base ./builtin --graph ./candidate --out ./next.spu --json
+node packages/cli/src/main.mjs pull-url --config ./target.json --base ./builtin --url "$UPDATE_URL" --out ./received --timeout-ms 30000 --json
+```
+
+- pack-local은 기존 [서명](ota-recovery.md#개발용-서명-예제)과 기준을 확인한 뒤 변경된 객체를 새 파일에 묶는다. 채널 발행과 서버 업로드는 별도다.
+- pull-url은 환경 변수 UPDATE_URL에 지정한 묶음 한 개를 받아 기준의 객체와 합친다. 신뢰 설정과 기준은 로컬에서 지정한다. 인증 정보·조각이 없는 HTTPS와 시험용 127.0.0.1 또는 [::1]의 HTTP만 받는다. HTTP 200과 원본 전송만 허용한다. 부분 응답·리디렉션·HTTP 수준 압축은 거부한다. 제한 시간은 기본 30,000밀리초이며 1~300,000 사이 정수다. Rust 도구 빌드 시간은 별도다. 전송과 검증이 끝나면 새 폴더에 설치 원본을 공개한다. 기존 경로를 덮어쓰지 않으며 자동 활성화하지 않는다.
+- 응답에는 snapshotId, 전송 바이트 수 wireBytes, 수신 객체 수 fetchedObjects, 재사용 수 reusedObjects, gzipObjects와 수신 객체의 원본 크기 합 fetchedBytes가 있다. 주소·옵션은 USAGE(2), 전송·파일·검증 실패는 PROJECT(3), 도구 빌드는 TOOLCHAIN(4), 만료는 STALE(8)로 구분한다.

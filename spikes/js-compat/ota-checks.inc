@@ -23,7 +23,7 @@ int32_t DeliverReport(void *user, const uint8_t *data, size_t size) {
   return ok;
 }
 
-int CheckOta(const std::string &dir, const std::string &stage, int port) {
+int CheckOta(const std::string &dir, const std::string &stage, int port, bool stream = false) {
 #if defined(__ANDROID__)
   const char *platform = "android", *arch = "arm64-v8a";
 #else
@@ -39,7 +39,7 @@ int CheckOta(const std::string &dir, const std::string &stage, int port) {
   auto *ota=handle.get();
   Check(ota != nullptr, "복구 저장소 열기");
   auto install = [&](std::string name,int expected) {
-    const int value=spinon_ota_install(ota,(dir+"/"+name).c_str());
+    const int value=stream ? DownloadOta(ota,name,port) : spinon_ota_install(ota,(dir+"/"+name).c_str());
     if (value!=expected) std::fprintf(stderr,"install=%s status=%d\n",name.c_str(),value);
     Check(value==expected,"업데이트 설치");
   };
@@ -79,7 +79,7 @@ int CheckOta(const std::string &dir, const std::string &stage, int port) {
   };
   if (stage=="damaged") {
     Check(spinon_ota_builtin_only(ota)==1,"내장 버전만 허용");
-    Check(spinon_ota_install(ota,(dir+"/F").c_str())==-5,"순번 없이 설치 금지");
+    install("F",-5);
     ready(start("A"));
     std::puts("damaged=protected builtin-only=ok");
     return 0;
@@ -87,6 +87,12 @@ int CheckOta(const std::string &dir, const std::string &stage, int port) {
   Check(spinon_ota_builtin_only(ota)==0,"복구 기록 검증");
   if (stage=="prepare") {
     ready(start("A"));
+    if (stream) {
+      auto invalid = [](void *, uint8_t *, size_t n) -> int32_t { return static_cast<int32_t>(n)+1; };
+      Check(spinon_ota_install_stream(ota, nullptr, nullptr, 10000)==-1, "읽기 함수 필요");
+      Check(spinon_ota_install_stream(ota, invalid, nullptr, 10000)==-5, "잘못된 읽기 길이");
+      install("cut",-5);
+    }
     install("forged",-8);
     install("B",0);
     ready(start("B"));

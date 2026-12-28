@@ -11,6 +11,10 @@ import { signLocalUpdate } from '../../packages/cli/src/ota-release.mjs';
 import { digest,writeLocalGraph } from '../../packages/cli/src/graph-files.mjs';
 
 const [bin,devices,simulator,emulator]=process.argv.slice(2);
+const streamed=process.argv[6]==='--stream';
+assert.ok(process.argv.length===6 || (process.argv.length===7 && streamed));
+const command=streamed ? '--ota-stream' : '--ota';
+const bundles=new Map(), requests=[];
 assert.ok(bin && devices && simulator && /^emulator-[0-9]+$/.test(emulator));
 const run=async(cmd,...args)=>{
   try {
@@ -43,6 +47,11 @@ export default function App(){
   const {privateKey,publicKey}=generateKeyPairSync('ed25519');
   const key=Buffer.from(publicKey.export({format:'jwk'}).x,'base64url');
   await writeFile(join(root,'key.hex'),key.toString('hex'));
+  const config=join(root,'config.json');
+  if (streamed) await writeFile(config,JSON.stringify({
+    applicationId:'net.example.app',platform,architecture,runtimeId:'runtime:test',feature:'main',
+    keyId:'dev',channel:'stable',dataVersion:'db-1',publicKey:[...key],
+  }));
   const versions=['A','B','C','D','E','F'];
   for(const [i,id] of versions.entries()){
     const directory=join(root,id);
@@ -64,6 +73,24 @@ export default function App(){
     const base=join(root,id==='B'||id==='F'?'A':'B');
     await signLocalUpdate({directory,base,privateKey,keyId:'dev',channel:'stable',dataVersion:'db-1',
       sequence:i*2-1,rollbackExpiresAt:Math.floor(Date.now()/1000)+3600});
+    if (streamed) {
+      const file=join(root,id+'.spu');
+      const {data}=JSON.parse(await run(process.execPath,cli,'pack-local','--config',config,'--base',base,
+        '--graph',directory,'--out',file,'--json'));
+      const bytes=await readFile(file);
+      assert.equal(data.wireBytes,bytes.length);
+      bundles.set(id,bytes);
+      await rm(file);
+    }
+  }
+  if (streamed) {
+    const forged=Buffer.from(bundles.get('B'));
+    forged[8+forged.readUInt32BE(4)]^=1;
+    bundles.set('forged',forged);
+    bundles.set('cut',forged.subarray(0,32));
+    for (const id of versions.slice(1)) await rm(join(root,id),{recursive:true});
+    await rm(config);
+    return built.snapshotId;
   }
   await cp(join(root,'B'),join(root,'forged'),{recursive:true});
   await writeFile(join(root,'forged','release.sig'),Buffer.alloc(64));
@@ -74,6 +101,14 @@ const root=await mkdtemp(join(tmpdir(),'spinon-ota-'));
 const remote='/data/local/tmp/spinon-ota-'+randomUUID();
 const events=[];
 const server=createServer(async(req,res)=>{
+  if(streamed && req.method==='GET' && req.url.startsWith('/bundle/')) {
+    const id=req.url.slice('/bundle/'.length);
+    const data=bundles.get(id);
+    if(!data) return res.writeHead(404).end();
+    requests.push(id);
+    res.writeHead(200,{'Content-Length':id==='cut'?64:data.length,Connection:'close'});
+    return res.end(data);
+  }
   if(req.url!=='/failures' || req.method!=='POST') return res.writeHead(404).end();
   const parts=[];
   for await(const part of req) parts.push(part);
@@ -86,6 +121,8 @@ try {
   const port=String(server.address().port);
   for (const tool of ['vite','rspack']) for (const [platform,architecture] of [['ios','arm64'],['android','arm64-v8a']]) {
     events.length=0;
+    requests.length=0;
+    bundles.clear();
     const local=await mkdtemp(join(root,platform));
     const good=await prepare(local,platform,architecture,tool);
     const android=platform==='android';
@@ -101,15 +138,15 @@ try {
     const deviceData=remote+'/'+tool;
     if (android) await adb('push',local,deviceData);
     for (const stage of ['prepare','restart','online']){
-      if (stage==='restart') {
+      if (!streamed && stage==='restart') {
         for (const id of ['B','C','D','E','forged']) {
           if (android) await adb('shell','rm','-r',deviceData+'/'+id);
           else await rm(join(local,id),{recursive:true});
         }
       }
       const output=android
-        ? await adb('shell',remote+'/runner','--ota',deviceData,stage,reverse)
-        : await run('xcrun','simctl','--set',devices,'spawn',simulator,join(bin,'ios-session'),'--ota',local,stage,port);
+        ? await adb('shell',remote+'/runner',command,deviceData,stage,reverse)
+        : await run('xcrun','simctl','--set',devices,'spawn',simulator,join(bin,'ios-session'),command,local,stage,port);
       console.log(output);
       if(stage!=='online') {
         assert.equal(events.length,0);
@@ -126,11 +163,15 @@ try {
     if (android) await adb('shell','printf '+broken+' > '+deviceData+file);
     else await writeFile(local+file,broken);
     const damaged=android ?
-      await adb('shell',remote+'/runner','--ota',deviceData,'damaged',reverse) :
-      await run('xcrun','simctl','--set',devices,'spawn',simulator,join(bin,'ios-session'),'--ota',local,'damaged',port);
+      await adb('shell',remote+'/runner',command,deviceData,'damaged',reverse) :
+      await run('xcrun','simctl','--set',devices,'spawn',simulator,join(bin,'ios-session'),command,local,'damaged',port);
     assert.match(damaged,/damaged=protected builtin-only=ok/);
     assert.equal(android ? await adb('shell','cat',deviceData+file) : await readFile(local+file,'utf8'),broken);
     console.log(damaged);
+    if (streamed) {
+      assert.deepEqual(requests,['cut','forged','B','C','C','D','E','F','F']);
+      console.log('requests='+JSON.stringify(requests));
+    }
   }
 } finally {
   server.close();

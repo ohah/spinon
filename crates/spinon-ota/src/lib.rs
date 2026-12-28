@@ -3,8 +3,9 @@
 pub mod publisher;
 mod release;
 mod storage;
+pub mod transfer;
 
-use release::{Signed, digest};
+use release::{Release, Signed, digest};
 use serde::{Deserialize, Serialize};
 use spinon_graph::{Host, Snapshot};
 use std::collections::VecDeque;
@@ -224,14 +225,30 @@ impl Recovery {
 
     /// 승인과 이전 버전의 연결을 먼저 확인하고, 저장된 바이트까지 읽은 뒤에만 시험 실행을 예약한다.
     pub fn install(&mut self, directory: &Path, now: u64) -> Result<()> {
+        self.installable()?;
+        let signed = storage::signed(directory)?;
+        let release = signed.verify(&self.config)?;
+        self.check_candidate(&release, now)?;
+        if let Some(active) = &self.state.active {
+            self.store.snapshot(&self.config, active)?;
+        }
+        let (body, snapshot) =
+            storage::load(directory, &self.config.host, Some(&release.graph_sha256))?;
+        self.activate(signed, &release, &body, snapshot, || Ok(now))
+    }
+
+    fn installable(&self) -> Result<()> {
         if self.builtin_only {
             return Err(Error::State);
         }
         if self.running.is_some() || self.state.starting || self.state.trial {
             return Err(Error::Busy);
         }
-        let signed = storage::signed(directory)?;
-        let release = signed.verify(&self.config)?;
+        Ok(())
+    }
+
+    fn check_candidate(&self, release: &Release, now: u64) -> Result<()> {
+        self.installable()?;
         if release.sequence <= self.state.high_water
             || self.state.blocked.contains(&release.snapshot_id)
         {
@@ -249,7 +266,6 @@ impl Recovery {
                 if previous.snapshot_id == release.snapshot_id {
                     return Err(Error::Replay);
                 }
-                self.store.snapshot(&self.config, active)?;
                 previous.graph_sha256
             }
             None => self.builtin_hash.clone(),
@@ -257,14 +273,25 @@ impl Recovery {
         if release.base_sha256 != base || release.snapshot_id == self.builtin_id {
             return Err(Error::Incompatible);
         }
-        let (body, snapshot) =
-            storage::load(directory, &self.config.host, Some(&release.graph_sha256))?;
+        Ok(())
+    }
+
+    fn activate(
+        &mut self,
+        signed: Signed,
+        release: &Release,
+        body: &[u8],
+        snapshot: Snapshot,
+        mut clock: impl FnMut() -> Result<u64>,
+    ) -> Result<()> {
+        self.check_candidate(release, clock()?)?;
         if snapshot.id() != release.snapshot_id || snapshot.entry(&self.config.feature).is_none() {
             return Err(Error::Incompatible);
         }
-        self.store.persist(&snapshot, &body)?;
+        self.store.persist(&snapshot, body)?;
         drop(snapshot);
         self.store.snapshot(&self.config, &signed)?;
+        self.check_candidate(release, clock()?)?;
         let mut next = self.state.clone();
         next.previous = next.active.replace(signed);
         next.trial = true;

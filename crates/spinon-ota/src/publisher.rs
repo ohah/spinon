@@ -250,6 +250,20 @@ pub fn pull(config: &Config, out: &Path, now: u64) -> Result<Option<Pulled>> {
     if graph.id() != release.snapshot_id || graph.entry(&config.feature).is_none() {
         return Err(Error::Incompatible);
     }
+    write_graph(out, graph, &manifest, signed)?;
+    Ok(Some(Pulled {
+        snapshot_id: release.snapshot_id.clone(),
+        fetched_objects: graph.object_count() - reused,
+        reused_objects: reused,
+    }))
+}
+
+pub(crate) fn write_graph(
+    out: &Path,
+    graph: &spinon_graph::Snapshot,
+    manifest: &[u8],
+    signed: &Signed,
+) -> Result<()> {
     fs::create_dir(out)?;
     let objects = out.join("objects");
     fs::create_dir(&objects)?;
@@ -257,14 +271,10 @@ pub fn pull(config: &Config, out: &Path, now: u64) -> Result<Option<Pulled>> {
         output(&objects.join(&id[7..]), data)?;
     }
     File::open(&objects)?.sync_all()?;
-    output(&out.join("manifest.json"), &manifest)?;
+    output(&out.join("manifest.json"), manifest)?;
     output(&out.join("release.sig"), &signed.signature)?;
     // 설치기가 먼저 읽는 파일을 마지막에 기록한다.
     output(&out.join("release.json"), signed.body.as_bytes())?;
     File::open(out)?.sync_all()?;
-    Ok(Some(Pulled {
-        snapshot_id: release.snapshot_id.clone(),
-        fetched_objects: graph.object_count() - reused,
-        reused_objects: reused,
-    }))
+    Ok(())
 }

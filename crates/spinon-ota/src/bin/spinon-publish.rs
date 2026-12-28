@@ -2,7 +2,7 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 use spinon_graph::Host;
-use spinon_ota::{Config, Error, Result, publisher};
+use spinon_ota::{Config, Error, Result, publisher, transfer};
 use std::env;
 use std::fs::File;
 use std::io::Read;
@@ -22,6 +22,13 @@ struct Target {
     data_version: String,
     key_id: String,
     public_key: [u8; 32],
+}
+
+fn clock() -> Result<u64> {
+    SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map(|t| t.as_secs())
+        .map_err(|_| Error::State)
 }
 
 fn run() -> Result<Value> {
@@ -54,11 +61,34 @@ fn run() -> Result<Value> {
         public_key: target.public_key,
         timeout: Duration::from_secs(10),
     };
-    let now = SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .map_err(|_| Error::State)?
-        .as_secs();
+    let now = clock()?;
     match command.to_str() {
+        Some("pack-local") => {
+            let mut file = File::create_new(path)?;
+            let result =
+                transfer::pack(&config, Path::new(store), &mut file, now).and_then(|report| {
+                    file.sync_all()?;
+                    Ok(report)
+                });
+            if result.is_err() {
+                drop(file);
+                let _ = std::fs::remove_file(path);
+            }
+            Ok(json!(result?))
+        }
+        Some("unpack-stdin") => {
+            let millis = store
+                .to_str()
+                .and_then(|s| s.parse::<u64>().ok())
+                .ok_or(Error::Format)?;
+            Ok(json!(transfer::unpack(
+                &config,
+                std::io::stdin().lock(),
+                Path::new(path),
+                Duration::from_millis(millis),
+                clock,
+            )?))
+        }
         Some("publish-local") => Ok(json!(publisher::publish(&config, Path::new(path), now)?)),
         Some("pull-local") => {
             let result = publisher::pull(&config, Path::new(path), now)?;
