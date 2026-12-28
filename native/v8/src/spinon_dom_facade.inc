@@ -350,6 +350,15 @@ R"SPINONJS(
       setAttributeValue(this, "id", value);
     }
 
+    get classList() {
+      requireNodeType(this, 1, "Element");
+      return classListFor(this);
+    }
+
+    set classList(value) {
+      setAttributeValue(this, "class", value);
+    }
+
     get className() {
       return getAttributeValue(this, "class") || "";
     }
@@ -488,6 +497,7 @@ R"SPINONJS(
 
 )SPINONJS"
 #include "spinon_dom_collections.inc"
+#include "spinon_dom_tokens.inc"
 R"SPINONJS(
   const document = new Document(constructionKey);
   Object.defineProperty(globalThis, "DOMException", {

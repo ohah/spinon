@@ -8,8 +8,8 @@ function readFacade() {
     .replace(/^R"SPINONJS\(/, "")
     .replace(/\)SPINONJS"\s*$/, "");
   return source("spinon_dom_facade.inc").replace(
-    /\)SPINONJS"\n#include "(spinon_dom_[a-z_]+\.inc)"\nR"SPINONJS\(/g,
-    (_, file) => source(file),
+    /\)SPINONJS"\n((?:#include "spinon_dom_[a-z_]+\.inc"\n)+)R"SPINONJS\(/g,
+    (_, includes: string) => Array.from(includes.matchAll(/"([^"]+)"/g), m => source(m[1])).join("\n"),
   );
 }
 
@@ -455,4 +455,43 @@ test("ID 검색은 반환할 요소만 등록하고 잘못된 인덱스는 호�
   children[1].reverse();
   expect(doc.getElementById("같음")).toBe(wrappers.get(4));
   expect([...wrappers.keys()]).toEqual([3, 4]);
+});
+
+test("classList가 검증·커밋 실패 후 부분 변경을 남기지 않고 호스트 값을 다시 읽는다", () => {
+  let value = " 먼저  뒤 ";
+  let attempts = 0;
+  const host = {
+    __internal: {
+      getNodeWrapper() { return undefined; },
+      registerNodeWrapper() { return true; },
+      unregisterNodeWrapper() { return true; },
+      readDocument(kind: number, id: number, index: number, name: string) {
+        if (kind === 4 && id === 0 && index === 0) return { exists: true, value: 1 };
+        if (kind === 1 && id === 1) return { value: 1, text: "DIV" };
+        if (kind === 7 && id === 1 && name === "class") return { exists: true, text: value };
+        throw Error("예상하지 않은 조회");
+      },
+      commitDocumentBatch(operations: Array<{ value: string }>) {
+        attempts++;
+        expect(operations).toHaveLength(1);
+        if (attempts === 1) throw Object.assign(Error("호스트 한도"), { name: "QuotaExceededError" });
+        value = operations[0].value;
+      },
+    },
+  };
+  const context = { spinon: host } as { spinon: typeof host; document: Document };
+  runInNewContext(readFacade(), context);
+  const element = context.document.documentElement;
+  const tokens = element.classList;
+  expect(() => tokens.remove("먼저", "공 백")).toThrow();
+  expect(attempts).toBe(0);
+  expect(() => tokens.add("다음", "마지막")).toThrow("호스트 한도");
+  expect(attempts).toBe(1);
+  expect(tokens.value).toBe(" 먼저  뒤 ");
+  expect([...tokens]).toEqual(["먼저", "뒤"]);
+  value = "외부  변경";
+  expect(tokens).toBe(element.classList);
+  expect(tokens.toggle("새것", true)).toBe(true);
+  expect(attempts).toBe(2);
+  expect(value).toBe("외부 변경 새것");
 });

@@ -51,7 +51,7 @@ Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계�
 | 항목 | 현재 제안 경계 |
 | --- | --- |
 | `childNodes`, `children`, `NodeList`, `HTMLCollection` | [비공개 라이브 컬렉션](internal/0137-dom-collections.md)에서 순번·이름·반복을 지원한다. 정적 목록은 미정 |
-| `classList` | 토큰 규칙, `toggle()` 인자·반환값을 정한 뒤 추가 검토 |
+| `classList` | [비공개 DOMTokenList](internal/0138-class-list.md)에서 원문과 토큰, 변경·반복을 동기화한다 |
 | `getElementById()`, `querySelector(All)` | [앱 문서의 ID 검색](internal/0137-dom-collections.md)을 제공한다. 선택자 문법·검색 범위·결과 컬렉션은 미정 |
 | `addEventListener()` 등 DOM 이벤트 | 전파·캡처·취소·기본 동작·포인터와 접근성 입력을 [이벤트 계약](0002-ui-tree-events.md)에서 정하기 전까지 미정 |
 | `getBoundingClientRect()`, `getComputedStyle()` | 레이아웃 동기화, 캐시된 값, 읽기 비용과 값의 유효 시점을 정하기 전까지 미정 |

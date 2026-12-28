@@ -338,3 +338,5 @@ S11·U08 [이전 접근성 동작](../plan/s11-accessibility-lifetime.md)은 타
 S06·S10 [같은 카운터의 단일 번들과 CSS](../plan/s10-css-counter.md)는 실제 개발 세션에서 Chrome DOM의 계산값과 모바일 제출 장면, 제한된 동기 문서 조회와 비활성 입력을 대조한다.
 
 J11 [문서의 자식 컬렉션과 검색](../plan/j11-dom-collections.md)은 혼합 자식 순서와 목록의 실시간 변경·객체 정체성·검색·오류를 Chrome과 두 모바일 앱에서 비교한다.
+
+J11 [class 속성과 토큰 목록](../plan/j11-class-list.md)은 원문과 토큰, 동기화, 순서·변환·오류 뒤 상태를 비교한다.
