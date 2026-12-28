@@ -1,6 +1,6 @@
 import { parseDocumentTree } from './tree.mjs';
 import { join, resolve } from 'node:path';
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, copyFileSync, cpSync, existsSync, lstatSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, copyFileSync, cpSync, existsSync, lstatSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createHash, randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -214,13 +214,19 @@ export function preview(device, directory, packageInfo) {
     demand(/^\d+$/.test(pid),'RUNTIME','앱 프로세스가 시작되지 않았습니다.');
   }
   return {
-    install() {
+    install(initial) {
       const found = ios ? sim('listapps').includes(id) : shell('pm','list','packages',id);
       demand(!found,'DEVICE','같은 식별자의 앱이 있습니다. 기존 앱을 유지합니다.');
       if (ios) sim('install',join(directory,app));
       else demand(android('install',join(directory,app)).includes('Success'),'DEVICE','개발 APK 설치 실패');
       installed = true;
       if (ios) docs = join(sim('get_app_container',id,'data'),'Documents');
+      if (initial) {
+        // 앱이 한 번도 실행되지 않았으면 아직 전용 폴더가 없을 수 있다.
+        if (ios) mkdirSync(docs,{recursive:true,mode:0o700});
+        else inside('mkdir -p files');
+        write('document.bin',documentPreview(initial.shell,initial.code));
+      }
       launch();
     },
     diagnostic(issue) {

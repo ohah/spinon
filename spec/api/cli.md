@@ -112,6 +112,8 @@ node packages/cli/src/main.mjs dev --project packages/cli/examples/feed --platfo
 
 ## 문서 앱의 모바일 개발
 
+[개발용 미리보기 앱](preview.md)은 preview-host, preview-serve, preview 명령으로 사전 빌드한 호스트에서 개발 URL을 연다. 개발 PC의 CLI가 번들을 전달한다. 전체 리로드와 오류 화면을 지원한다.
+
 ```sh
 node packages/cli/src/main.mjs dev --project packages/cli/examples/form --platform android --json
 node packages/cli/src/main.mjs dev --project packages/cli/examples/form --platform ios --bundler rspack --json
