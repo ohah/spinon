@@ -1,0 +1,11 @@
+{
+  "tree": "- main [ref=e1] clickable [onclick]\n  - paragraph\n    - StaticText \"링크 검사\"\n  - paragraph\n    - StaticText \"앱 안에서 이동\"\n  - link \"내부 이동\" [ref=e2]\n  - link \"미등록 주소\" [ref=e3]\n  - link \"등록 주소\" [ref=e4]\n",
+  "url": "http://127.0.0.1:51264/open/web?item=42#one",
+  "arrived": "- heading \"외부 화면 42\" [level=1, ref=e1]\n",
+  "received": [
+    {
+      "url": "/open/web?item=42",
+      "method": "GET"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "bundler": "rspack",
+  "allowed": "http://127.0.0.1:51011/open/web?item=42#one",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 577062,
+      "sha256": "b6b6fb9385aae6ddd08d610659690b0ffe1e8d7a9e118ce2d85ea4f40ac0f1dd"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 690048,
+      "sha256": "997ff041a5c7b1a9f16953a175ff1ebfbe44a9860eb3e60740d8a224db9391b3"
+    },
+    {
+      "name": "index.html",
+      "bytes": 378,
+      "sha256": "481a3c7ae3db9f0697a6a701c009d37b126af9357dc043579df082dc672f1bbf"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "rows": [
+    {
+      "label": "스피논",
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      },
+      "enabled": true
+    },
+    {
+      "label": "링크 검사",
+      "role": "AXStaticText",
+      "frame": {
+        "y": 86,
+        "x": 24,
+        "width": 354,
+        "height": 40
+      },
+      "enabled": true
+    },
+    {
+      "label": "준비",
+      "role": "AXStaticText",
+      "frame": {
+        "y": 146,
+        "x": 24,
+        "width": 354,
+        "height": 40
+      },
+      "enabled": true
+    },
+    {
+      "label": "내부 이동",
+      "role": "AXLink",
+      "frame": {
+        "y": 206,
+        "x": 24,
+        "width": 354,
+        "height": 40
+      },
+      "enabled": true
+    },
+    {
+      "label": "미등록 주소",
+      "role": "AXLink",
+      "frame": {
+        "y": 266,
+        "x": 24,
+        "width": 354,
+        "height": 40
+      },
+      "enabled": true
+    },
+    {
+      "label": "등록 주소",
+      "role": "AXLink",
+      "frame": {
+        "y": 326,
+        "x": 24,
+        "width": 354,
+        "height": 40
+      },
+      "enabled": true
+    }
+  ],
+  "received": [],
+  "observations": [
+    {
+      "ms": 755,
+      "count": 1
+    },
+    {
+      "ms": 1157,
+      "count": 1
+    },
+    {
+      "ms": 1547,
+      "count": 1
+    },
+    {
+      "ms": 1942,
+      "count": 1
+    },
+    {
+      "ms": 2364,
+      "count": 6
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "bundler": "rspack",
+  "allowed": "http://127.0.0.1:51011/open/android?item=42#one",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 456624,
+      "sha256": "cac1a99c199b76c2e8019a0bb845f79691cf30d4dc7739dc890c10cda7124e29"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 542818,
+      "sha256": "2cecf362805c3de5966c6afa0495a76c74e20c4490c4997116f10d4f4361b917"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 346,
+      "sha256": "f2957474a76d2f9424a79c8f00f0c08d6622f1ab6a8941fa5cab82ca1562b978"
+    }
+  ]
+}

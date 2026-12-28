@@ -89,6 +89,12 @@ Java_dev_spinon_counter_SpinonActivity_attach(JNIEnv *env, jclass, jlong ptr, jo
   return a->result(a->layout(width, height, scale, dark));
 }
 
+extern "C" JNIEXPORT jstring JNICALL
+Java_dev_spinon_counter_SpinonActivity_external(JNIEnv *env, jclass, jlong ptr, jfloat x, jfloat y) {
+  const char *url = app(ptr)->external(x, y);
+  return url ? env->NewStringUTF(url) : nullptr;
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_dev_spinon_counter_SpinonActivity_tap(JNIEnv *, jclass, jlong ptr, jfloat x, jfloat y) {
   return app(ptr)->result(app(ptr)->tap(x, y));

@@ -42,6 +42,9 @@ if [[ -n "$scheme" ]]; then
   [[ "$mode" = document && "$platform" != both && "$scheme" =~ ^spinon-[a-z][a-z0-9-]{0,39}$ ]]
   common+=(-DSPINON_LINKS=1)
 fi
+if [[ "${SPINON_CLI_EXTERNAL:-0}" = 1 && "$mode" = document && "$platform" != both ]]; then
+  common+=(-DSPINON_EXTERNAL_LINKS=1)
+fi
 if [[ "${SPINON_CLI_EMBED:-0}" = 1 && "$mode" = document && "$platform" != both ]]; then
   common+=(-DSPINON_EMBEDDED_GRAPH=1)
 fi

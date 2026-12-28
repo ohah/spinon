@@ -1,0 +1,10 @@
+[
+  {
+    "url": "/open/web?item=42",
+    "method": "GET"
+  },
+  {
+    "url": "/open/ios?item=42",
+    "method": "GET"
+  }
+]

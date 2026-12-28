@@ -66,3 +66,19 @@ test('수신 스킴은 문서 앱이 명시한 경우에만 빌드에 제공한�
     assert.throws(()=>config({renderer,linkScheme:value}),{code:'PROJECT'});
   }
 });
+
+test('외부 링크의 쿼리와 해시는 정확한 등록값으로 보존하고 설정하지 않으면 비활성화한다',t=>{
+  const {config}=sample(t);
+  const renderer='document',one='https://example.org/a?q=1#top';
+  const externalLinks=[one,'http://127.0.0.1:1234/test','https://example.org/a?q=2#top'];
+  assert.equal(config({renderer}).external,undefined);
+  assert.deepEqual(config({renderer,externalLinks}).external,externalLinks);
+  assert.throws(()=>config({externalLinks}),{code:'PROJECT'});
+  for(const value of [null,{},[],one,[one,one],Array.from({length:33},(_,i)=>one+i),
+    ...['http://example.org/link','https://user@host/','https://e.com','file:///x','javascript:go()',
+      'https://a:443/','https://a/a/../b','https://a/%00','https://a/%Q','https://a/한','https://a/?q="',
+      'http://127.0.0.1:0/','http://localhost:3000/','http://127.0.0.1/','//evil','/local',
+      'https://a/'+'a'.repeat(2040),1,{}].map(v=>[v])]){
+    assert.throws(()=>config({renderer,externalLinks:value}),{code:'PROJECT'});
+  }
+});

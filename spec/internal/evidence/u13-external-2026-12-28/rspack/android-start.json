@@ -1,0 +1,131 @@
+{
+  "rows": [
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.LinearLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.view.SurfaceView",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 136,
+        "width": 1080,
+        "height": 2201
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "링크 검사",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 199,
+        "width": 954,
+        "height": 105
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "준비",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 357,
+        "width": 954,
+        "height": 105
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "내부 이동",
+      "value": "내부 이동",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 514,
+        "width": 954,
+        "height": 105
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "미등록 주소",
+      "value": "미등록 주소",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 672,
+        "width": 954,
+        "height": 105
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "등록 주소",
+      "value": "등록 주소",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 829,
+        "width": 954,
+        "height": 105
+      }
+    }
+  ],
+  "received": [],
+  "observations": [
+    {
+      "ms": 2591,
+      "count": 10
+    }
+  ]
+}

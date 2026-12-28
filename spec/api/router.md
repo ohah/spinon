@@ -86,8 +86,29 @@ return <p id="spinon-screen-title" {...(web ? {role:"heading","aria-level":1} : 
 
 모바일의 [화면 컨트롤](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)은 레이아웃 상자가 있는 문단 중 하나만 지정돼 있고 접근성 이름이 공백이 아니면 해당 항목에 screenTitle을 true로 보낸다. 이름은 aria-label 또는 문단 내용이다. 지정이 없거나 중복·공백이면 제목을 해제한다. 화면에서 벗어난 컨트롤은 OS 탐색에서 제외한다. [C 인터페이스](../../crates/spinon-ffi/include/spinon_ffi.h)의 반환 버퍼는 기존과 같이 렌더 큐에서 읽고 한 번 반납한다. 기존 앱에서 이 id를 다른 의미로 사용했다면 이름을 바꾼다. 앱의 소리 출력이나 포커스 위치를 보장하지 않는다.
 
+## 외부 링크
+
+2026-12-28 · 0.1.0-draft · [빌드 설정](cli.md#외부-주소-열기) · [입력 예제](../../packages/cli/scripts/external-input.jsx) · [세 환경의 결과](../internal/evidence/u13-external-2026-12-28/README.md)
+
+```json
+{
+  "schemaVersion": 1, "renderer": "document", "entry": "App.jsx",
+  "externalLinks": ["https://example.org/help?topic=feed#top"]
+}
+```
+
+```jsx
+<a href="https://example.org/help?topic=feed#top">피드 도움말</a>
+```
+
+- 등록 주소는 2,048바이트 이하, 공백 없는 ASCII 문자열로 정규화된 HTTPS URL이다. 사용자 정보, 잘못된 퍼센트 표기와 제어 문자는 거절한다. 로컬 시험에서는 명시적 포트가 있는 http://127.0.0.1도 허용한다. 정규화한 URL에서 생략되는 기본 포트와 0은 사용할 수 없다.
+- 웹에서는 브라우저의 기본 링크 정책을 사용한다. 모바일 문서 앱에서 externalLinks가 있으면 링크를 탭한 장면의 href와 등록 주소를 문자열 전체로 대조한다. 경로·쿼리·해시까지 같아야 한다. 확인창의 취소는 현재 화면을 유지한다. 목록에 없는 주소는 거절 안내를 표시한다. 이 두 경우와 열기 모두 외부 링크의 앱 클릭 처리기를 중복 호출하지 않는다. 해시·검색 조건 또는 단일 슬래시로 시작하는 내부 주소는 앱의 처리기를 사용한다.
+- 열기를 선택하면 Android는 [브라우저로 처리할 수 있는 인텐트](https://developer.android.com/training/basics/intents/sending), iOS는 [UIApplication 열기](https://developer.apple.com/documentation/uikit/uiapplication/open(_:options:completionhandler:))를 사용한다. 처리 가능한 앱이 없을 때는 오류 안내를 요청한다. 브라우저 설정과 운영체제의 앱 선택, 목적지의 다른 주소로 이동은 앱이 제어하지 않는다. URL에 비밀이나 자격 증명을 넣지 않는다.
+- [렌더 큐의 조회](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/link.rs)는 실제 제출한 장면과 같은 문서의 연결된 요소부터 링크 조상까지 확인한다. [C 인터페이스](../../crates/spinon-ffi/include/spinon_ffi.h)의 link_at은 물리 픽셀 좌표 두 개를 받는다. 대상이 없거나 장면이 바뀌면 null이다. 잘못된 값에는 빈 문자열을 반환할 수 있다. 반환한 문자열은 controls_free로 한 번 반납한다. 네이티브 호스트는 빌드에 포함한 값만 열기에 사용한다.
+- 기존 앱이 외부 주소 클릭 처리기로 화면을 변경했다면 externalLinks를 켜기 전에 그 동작을 별도 버튼으로 옮긴다. 현재 확인한 범위는 React 19.2.8 문서 앱, Vite와 Rspack, Chrome 및 두 모바일 가상 장치다.
+
 ## 복원과 제한
 
-방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·접근성 포커스는 앱이 별도로 관리한다. 외부 앱 열기, 동적 경로 패턴과 타사 라우터 연동은 제공하지 않는다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.
+방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·접근성 포커스는 앱이 별도로 관리한다. 동적 경로 패턴과 타사 라우터 연동은 제공하지 않는다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.
 
 [세 플랫폼의 동작 근거](../internal/evidence/u10-location-history-2026-12-28/README.md) · 2026-12-28 첫 계약, 이전 절차 없음.

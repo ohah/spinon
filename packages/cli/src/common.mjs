@@ -55,6 +55,23 @@ export function networkOrigin(value) {
   return value;
 }
 
+export function externalLinks(values) {
+  if (values===undefined) return;
+  demand(Array.isArray(values) && values.length>0 && values.length<=32 &&
+    new Set(values).size===values.length,'PROJECT','externalLinks에는 서로 다른 주소를 1~32개 지정하세요.');
+  for (const value of values) {
+    let url;
+    if (typeof value==='string' && value.length<=2048 && /^[\x21-\x7e]+$/.test(value) &&
+        !/[\\"]|%(?![\da-f]{2})|%(?:0[\da-f]|1[\da-f]|7f)/i.test(value)) {
+      try {url=new URL(value);} catch {}
+    }
+    demand(url && !url.username && !url.password && url.href===value &&
+      (url.protocol==='https:' || (url.protocol==='http:' && url.hostname==='127.0.0.1' && url.port && url.port!=='0')),
+      'PROJECT','externalLinks에는 정규화한 HTTPS 주소 또는 시험용 127.0.0.1 HTTP 주소와 포트를 입력하세요.');
+  }
+  return values;
+}
+
 export const validLinkScheme=value=>typeof value==='string' && /^spinon-[a-z][a-z0-9-]{0,39}$/.test(value);
 export const validStorageId=id=>typeof id==='string' && /^[a-z][a-z0-9_-]{0,63}$/.test(id);
 
@@ -67,11 +84,13 @@ export function projectInfo(path) {
     const config = JSON.parse(readFileSync(path,'utf8'));
     const origin = networkOrigin(config?.networkOrigin);
     const {storageId,linkScheme}=config ?? {};
+    const external=externalLinks(config?.externalLinks);
+    if (external) demand(config.renderer==='document','PROJECT','externalLinks는 문서 앱의 설정입니다.');
     if (linkScheme!==undefined) demand(config.renderer==='document' && validLinkScheme(linkScheme),
       'PROJECT','linkScheme은 문서 앱에서 spinon- 다음에 소문자로 시작하는 1~40자의 소문자·숫자·하이픈을 사용하세요.');
     if (storageId!==undefined) demand(config.renderer==='document' && validStorageId(storageId),
       'PROJECT','storageId는 문서 앱에서 영문 소문자로 시작하는 64자 이내의 소문자·숫자·밑줄·하이픈으로 지정하세요.');
-    const capabilities={...(linkScheme ? {linkScheme} : {}),...(origin ? {origin} : {}),...(storageId ? {storageId} : {})};
+    const capabilities={...(external ? {external} : {}),...(linkScheme ? {linkScheme} : {}),...(origin ? {origin} : {}),...(storageId ? {storageId} : {})};
     if (origin && config.renderer !== 'document') throw new Diagnostic('PROJECT','networkOrigin은 문서 앱에서만 지원합니다.');
     if (config?.framework !== undefined) {
       const {framework,entry} = config;

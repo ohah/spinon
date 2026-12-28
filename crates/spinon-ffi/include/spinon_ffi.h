@@ -389,6 +389,10 @@ int32_t spinon_runtime_gpu_host_sync_viewport(SpinonRuntimeGpuHost *host,
    지정하고 이름이 비지 않으면 screenTitle이 true입니다. 성공 시 반환한 문자열은
    spinon_runtime_gpu_controls_free에 한 번 넘깁니다. 오류 시 NULL입니다. */
 char *spinon_runtime_gpu_host_controls(SpinonRuntimeGpuHost *host);
+/* 렌더 큐에서만 호출합니다. 직전 제출 화면의 물리 좌표에서 외부 링크 후보를 읽습니다.
+   내부 이동·대상 없음·오래된 장면은 NULL, 잘못된 표현은 빈 문자열입니다.
+   NULL이 아닌 반환값은 controls_free로 한 번 해제합니다. 허용 여부는 호스트가 판정합니다. */
+char *spinon_runtime_gpu_host_link_at(SpinonRuntimeGpuHost *host, float x_px, float y_px);
 #if defined(SPINON_CLI_PREVIEW) && SPINON_CLI_PREVIEW
 /* cli-document-inspect 전용. 반납에는 아래의 controls_free를 한 번 사용합니다. */
 char *spinon_runtime_gpu_host_inspect(SpinonRuntimeGpuHost *host);

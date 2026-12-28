@@ -165,6 +165,27 @@ struct AppHost {
     return draw();
   }
 
+  // OS에는 앱에서 받은 주소 대신 빌드 때 고정한 문자열만 전달한다.
+  // nullptr는 기존 클릭 처리, 빈 문자열은 거절을 뜻한다.
+  const char *external(float x, float y) {
+#ifdef SPINON_EXTERNAL_LINKS
+#ifdef SPINON_CLI_PREVIEW
+    if (kPick) return nullptr;
+#endif
+    if (!mounted) return nullptr;
+    char *href = spinon_runtime_gpu_host_link_at(host, x, y);
+    if (!href) return nullptr;
+    std::string selected(href);
+    spinon_runtime_gpu_controls_free(href);
+    for (const char *url : kExternalLinks) {
+      if (selected == url) return url;
+    }
+    return "";
+#else
+    return nullptr;
+#endif
+  }
+
   bool tap(float x, float y) {
 #ifdef SPINON_CLI_PREVIEW
     if (kPick && mounted) {

@@ -1,0 +1,3 @@
+{
+  "initial": "- main [ref=e1] clickable [onclick]\n  - paragraph\n    - StaticText \"링크 검사\"\n  - paragraph\n    - StaticText \"준비\"\n  - link \"내부 이동\" [ref=e2]\n  - link \"미등록 주소\" [ref=e3]\n  - link \"등록 주소\" [ref=e4]\n"
+}

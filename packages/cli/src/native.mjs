@@ -5,18 +5,21 @@ import { tmpdir } from 'node:os';
 import { createHash, randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8, networkOrigin,validStorageId,validLinkScheme } from './common.mjs';
+import { demand, Diagnostic, root, run, adb, simctl, ndk, host, targets, v8, networkOrigin,validStorageId,validLinkScheme,externalLinks } from './common.mjs';
 
-export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme) {
+export function nativeBuild(platform, code, directory, dev, shell, pick=false, origin, graphTarget, storageId, linkScheme, external) {
   const network = networkOrigin(origin);
   demand(!network || shell !== undefined, 'PROJECT','전송 호스트에는 문서가 필요합니다.');
   const document = shell !== undefined;
   const target = resolve(process.env.CARGO_TARGET_DIR || join(root,'target'));
   const id = 'dev.spinon.preview.p' + randomBytes(8).toString('hex');
+  const allowed=externalLinks(external);
+  demand(!allowed || document,'PROJECT','외부 링크에는 문서 앱이 필요합니다.');
   if (linkScheme!==undefined) demand(document && validLinkScheme(linkScheme),'PROJECT','수신 스킴을 확인하세요.');
   if (storageId!==undefined) demand(document && validStorageId(storageId),'PROJECT','설정 저장소 ID를 확인하세요.');
   const env = {...process.env, SPINON_V8_DIR:v8, SPINON_ENABLE_S05_COUNTER_APP_FIXTURE_TEST:document ? '0' : '1',
     SPINON_CLI_PREVIEW:dev ? '1' : '0', SPINON_CLI_PLATFORM:platform, SPINON_CLI_ID:id,
+    SPINON_CLI_EXTERNAL:allowed ? '1' : '0',
     SPINON_CLI_SCHEME:linkScheme ?? '',
     SPINON_CLI_SETTINGS:storageId ? '1' : '0',
     SPINON_CLI_NETWORK:network ? '1' : '0',
@@ -40,7 +43,10 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
     env.SPINON_CLI_RENDERER = join(work,'renderer.inc');
     const literal = (name,value) => 'static constexpr char '+name+'[] = R"'+token+'('+value+')'+token+'";\n';
     if (document) demand(!shell.includes(')' + token + '"') && !shell.includes('\0'),'BUILD','앱 문서 문자열을 확인하세요.');
-    writeFileSync(env.SPINON_CLI_RENDERER, literal('kRenderer',code) + (linkScheme ? literal('kLinkScheme',linkScheme) : '') + (storageId ? literal('kStorageId',storageId) : '') + (graphTarget ? literal('kGraphTarget',graphTarget) : '') + (network ? literal('kNetworkOrigin',network) : '') + (document ? literal('kShell',shell) : '') +
+    const destinations = allowed
+      ? 'static constexpr const char *kExternalLinks[] = {'+allowed.map(v=>JSON.stringify(v)).join(',')+'};\n'
+      : '';
+    writeFileSync(env.SPINON_CLI_RENDERER, destinations + literal('kRenderer',code) + (linkScheme ? literal('kLinkScheme',linkScheme) : '') + (storageId ? literal('kStorageId',storageId) : '') + (graphTarget ? literal('kGraphTarget',graphTarget) : '') + (network ? literal('kNetworkOrigin',network) : '') + (document ? literal('kShell',shell) : '') +
       (document && dev ? 'static constexpr bool kPick = '+(pick === true)+';\n' : ''));
     const commands = [
       ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-preview' : 'c04-runtime-gpu') + (network ? ',network-host' : '') + (storageId ? ',settings-host' : '') + (graphTarget ? ',embedded-graph' : '') : 's05-counter-app-fixture-test']],

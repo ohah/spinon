@@ -49,6 +49,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native void framePulse(long ptr, long epoch, long stamp, long ageUs);
     private static native boolean attach(long ptr, Surface surface, int width, int height, float scale, boolean dark);
     private static native void detach(long ptr);
+    private static native String external(long ptr, float x, float y);
     private static native boolean tap(long ptr, float x, float y);
     private static native void destroy(long ptr);
     private static native byte[] controls(long ptr);
@@ -282,7 +283,34 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             getSystemService(InputMethodManager.class).hideSoftInputFromWindow(frame.getWindowToken(), 0);
         }
         long token = invalidateFrame();
-        render.post(() -> complete(token, tap(host, px, py)));
+        render.post(() -> {
+            String link = external(host, px, py);
+            if (link == null) complete(token, tap(host, px, py));
+            else main.post(() -> confirmExternal(token, link));
+        });
+    }
+
+    private void confirmExternal(long token, String link) {
+        if (epoch != token || isDestroyed()) return;
+        ready = true;
+        if (!resumed || isFinishing()) return;
+        var alert = new android.app.AlertDialog.Builder(this);
+        if (link.isEmpty()) {
+            alert.setTitle("허용하지 않은 링크").setPositiveButton("닫기", null);
+        } else {
+            alert.setTitle("외부 앱에서 열기").setMessage(link).setNegativeButton("취소", null);
+            alert.setPositiveButton("열기", (dialog, which) -> {
+                if (epoch != token || !resumed || isFinishing() || isDestroyed()) return;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(link))
+                        .addCategory(Intent.CATEGORY_BROWSABLE));
+                } catch (android.content.ActivityNotFoundException | SecurityException failure) {
+                    new android.app.AlertDialog.Builder(this).setTitle("링크를 열 수 없습니다")
+                        .setPositiveButton("닫기", null).show();
+                }
+            });
+        }
+        alert.show();
     }
 
     private void complete(long token, boolean ok) {

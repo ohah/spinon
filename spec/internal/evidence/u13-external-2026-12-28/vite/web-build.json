@@ -1,0 +1,21 @@
+{
+  "bundler": "vite",
+  "allowed": "http://127.0.0.1:51264/open/web?item=42#one",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 497349,
+      "sha256": "b79d7c7ed38bd4eac5a531b3cfabd8ede03219e0a605e4896352bf6635303b80"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 851081,
+      "sha256": "a375619a15eec9378081d0305a4db82c43cc98fe1f4f48d30c96d0b4f837af4f"
+    },
+    {
+      "name": "index.html",
+      "bytes": 378,
+      "sha256": "481a3c7ae3db9f0697a6a701c009d37b126af9357dc043579df082dc672f1bbf"
+    }
+  ]
+}

@@ -601,6 +601,37 @@
   [self press:[gesture locationInView:self]];
 }
 
+#ifdef SPINON_EXTERNAL_LINKS
+- (void)confirmExternal:(NSString *)link epoch:(NSUInteger)epoch {
+  if (_epoch != epoch) return;
+  _ready = YES;
+  UIViewController *root = self.window.rootViewController;
+  if (!root || root.presentedViewController ||
+      UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+  BOOL allowed = link.length > 0;
+  NSString *title = !link ? @"링크를 열 수 없습니다" : allowed ? @"외부 앱에서 열기" : @"허용하지 않은 링크";
+  UIAlertController *dialog = [UIAlertController alertControllerWithTitle:title
+      message:allowed ? link : nil preferredStyle:UIAlertControllerStyleAlert];
+  [dialog addAction:[UIAlertAction actionWithTitle:allowed ? @"취소" : @"닫기"
+      style:UIAlertActionStyleCancel handler:nil]];
+  if (allowed) {
+    __weak SpinonView *weak = self;
+    [dialog addAction:[UIAlertAction actionWithTitle:@"열기" style:UIAlertActionStyleDefault
+        handler:^(UIAlertAction *action) {
+      SpinonView *view = weak;
+      if (!view || view->_epoch != epoch || !view.window ||
+          UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+      NSURL *url = [NSURL URLWithString:link];
+      if (!url) return;
+      [UIApplication.sharedApplication openURL:url options:@{} completionHandler:^(BOOL success) {
+        if (!success) [weak confirmExternal:nil epoch:epoch];
+      }];
+    }]];
+  }
+  [root presentViewController:dialog animated:YES completion:nil];
+}
+#endif
+
 - (void)press:(CGPoint)p {
   [self stopCoast];
   [self endEditing:YES];
@@ -608,6 +639,13 @@
   _ready = NO;
   NSUInteger epoch = ++_epoch;
   dispatch_async(_render, ^{
+#ifdef SPINON_EXTERNAL_LINKS
+    if (const char *link = self->_app->external(p.x * scale, p.y * scale)) {
+      NSString *url = [NSString stringWithUTF8String:link];
+      dispatch_async(dispatch_get_main_queue(), ^{ [self confirmExternal:url epoch:epoch]; });
+      return;
+    }
+#endif
     [self finish:epoch success:self->_app->tap(p.x * scale, p.y * scale)];
   });
 }

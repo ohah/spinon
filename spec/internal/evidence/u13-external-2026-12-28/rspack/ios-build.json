@@ -1,0 +1,21 @@
+{
+  "bundler": "rspack",
+  "allowed": "http://127.0.0.1:51011/open/ios?item=42#one",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 456616,
+      "sha256": "1addd182c7e1af03fb6387820154315fa2172816eb8516b9379a568b539c688f"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 542810,
+      "sha256": "c79c6a019dac8f4f93a08ba0813c447f9e102d8f828e9413028b7c8a12efd2af"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 346,
+      "sha256": "f2957474a76d2f9424a79c8f00f0c08d6622f1ab6a8941fa5cab82ca1562b978"
+    }
+  ]
+}

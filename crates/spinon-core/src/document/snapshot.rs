@@ -30,6 +30,13 @@ impl HostDocument {
 }
 
 impl HostDocumentSnapshot {
+    /// 같은 렌더 장면의 요소 번호를 이 문서에 연결된 핸들로 변환합니다.
+    /// 호출자는 먼저 장면과 문서의 세대와 변경 번호가 일치하는지 검사해야 합니다.
+    pub fn connected_handle(&self, node: NodeId) -> Option<HostNodeHandle> {
+        let handle = self.handle(node);
+        self.is_connected(handle).then_some(handle)
+    }
+
     pub const fn generation(&self) -> DocumentGeneration {
         self.generation
     }

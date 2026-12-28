@@ -1,0 +1,10 @@
+{
+  "browser": true,
+  "firstRun": false,
+  "received": [
+    {
+      "url": "/open/ios?item=42",
+      "method": "GET"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 mod back;
+mod link;
 mod list;
 
 use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
@@ -220,7 +221,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_controls(
 /// 컨트롤 문자열을 반환합니다.
 ///
 /// # Safety
-/// null 또는 controls가 반환했고 아직 해제하지 않은 원본 포인터만 받습니다.
+/// null 또는 controls나 link_at이 반환했고 아직 해제하지 않은 원본 포인터만 받습니다.
 pub unsafe extern "C" fn spinon_runtime_gpu_controls_free(data: *mut c_char) {
     if !data.is_null() {
         drop(unsafe { CString::from_raw(data) });

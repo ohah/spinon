@@ -16,6 +16,10 @@
 
 **0.1.0-draft** · `spinon.json`의 renderer가 document일 때 선택 설정 `"linkScheme": "spinon-feed"`로 [앱 링크 수신](router.md#앱-링크-받기)을 등록한다. spinon- 뒤에 영문 소문자로 시작하는 1~40자의 소문자·숫자·하이픈을 허용한다. 다른 값과 카운터 앱은 PROJECT 오류다. 등록을 바꾸거나 해제한 뒤는 앱을 다시 빌드한다. 기본 설정은 등록하지 않는다. 웹 산출물에는 OS 스킴을 등록하지 않는다. 설치된 두 앱이 같은 스킴을 쓰면 어느 앱이 열릴지 보장하지 않는다.
 
+## 외부 주소 열기
+
+**0.1.0-draft** · 문서 앱에서만 `spinon.json`의 externalLinks로 [외부 주소 열기](router.md#외부-링크)를 활성화한다. 값을 지정하지 않으면 모바일이 OS로 주소를 넘기지 않는다. 서로 다른 주소 1~32개를 등록한다. 하나라도 잘못된 값이면 PROJECT 오류로 거절한다. 주소는 기존 64 KiB 프로젝트 설정 안에 포함해야 한다. 변경 뒤 앱을 다시 빌드한다. 네트워크 요청용 networkOrigin과 별개다.
+
 ## 모바일 문서 앱의 네트워크
 
 `spinon.json`의 `renderer`가 `document`라면 `networkOrigin`으로 HTTPS 출처 한 개를 지정할 수 있다. 예를 들어 `"networkOrigin": "https://api.example.org"`를 설정한 뒤 build 또는 dev를 다시 실행한다. 설정을 생략하면 모바일 앱에 fetch를 설치하지 않는다. 잘못된 형식은 프로젝트 오류 3으로 거절한다. [허용되는 주소와 전송 한도](network.md)를 참고한다.

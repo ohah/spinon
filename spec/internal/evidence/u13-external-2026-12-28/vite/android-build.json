@@ -1,0 +1,21 @@
+{
+  "bundler": "vite",
+  "allowed": "http://127.0.0.1:51264/open/android?item=42#one",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 379489,
+      "sha256": "f2c243b621daee7545d9bd1ae61360da096c3f7b832d61428471c33e140f565f"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 647928,
+      "sha256": "3d119501706473d3d6b13bdbfbefcc3f874780b11ff6b0a5ab54b0183b890140"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 346,
+      "sha256": "f2957474a76d2f9424a79c8f00f0c08d6622f1ab6a8941fa5cab82ca1562b978"
+    }
+  ]
+}

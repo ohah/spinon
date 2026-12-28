@@ -1,0 +1,21 @@
+{
+  "bundler": "vite",
+  "allowed": "http://127.0.0.1:51264/open/ios?item=42#one",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 379481,
+      "sha256": "5da1e4f49d3d5c41653e58413eda569120d1631e2bf2e8e6a62befc62ef97207"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 647920,
+      "sha256": "715ca17c5a1aeae6030e53a61bd1b69ba4332805557410017df3f0d6b3721aca"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 346,
+      "sha256": "f2957474a76d2f9424a79c8f00f0c08d6622f1ab6a8941fa5cab82ca1562b978"
+    }
+  ]
+}

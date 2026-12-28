@@ -1,0 +1,66 @@
+{
+  "rows": [
+    {
+      "label": "스피논",
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      },
+      "enabled": true
+    },
+    {
+      "label": "외부 앱에서 열기",
+      "role": "AXStaticText",
+      "frame": {
+        "y": 387,
+        "x": 71,
+        "width": 260,
+        "height": 20.333333333333314
+      },
+      "enabled": true
+    },
+    {
+      "label": "http://127.0.0.1:51264/open/ios?item=42#one",
+      "role": "AXStaticText",
+      "frame": {
+        "y": 414.6666666666667,
+        "x": 71,
+        "width": 260,
+        "height": 38
+      },
+      "enabled": true
+    },
+    {
+      "label": "취소",
+      "role": "AXButton",
+      "frame": {
+        "y": 473,
+        "x": 57,
+        "width": 140,
+        "height": 48
+      },
+      "enabled": true
+    },
+    {
+      "label": "열기",
+      "role": "AXButton",
+      "frame": {
+        "y": 473,
+        "x": 205,
+        "width": 140,
+        "height": 48
+      },
+      "enabled": true
+    }
+  ],
+  "received": [],
+  "observations": [
+    {
+      "ms": 750,
+      "count": 5
+    }
+  ]
+}

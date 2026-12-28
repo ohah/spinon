@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "label": "스피논",
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      },
+      "enabled": true
+    }
+  ],
+  "received": []
+}
