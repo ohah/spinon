@@ -1,4 +1,4 @@
-R"SPINONJS((function(schedule, installErrors, isPromise) {
+R"SPINONJS((function(schedule, installErrors, isPromise, installNodes) {
   'use strict';
   const listeners = new WeakMap(), signals = new WeakMap(), controllers = new WeakMap();
   const events = new WeakMap(), token = {};
@@ -7,7 +7,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise) {
   const fail = () => { throw new TypeError('잘못된 인수 또는 수신자입니다'); };
   const signalOf = s => signals.get(s) || fail();
   const eventOf = e => events.get(e) || fail();
-  const listOf = target => listeners.get(target) || fail();
+  const listOf = target => listeners.get(target) || nodes?.list(target) || fail();
   const text = value => typeof value === 'symbol' ? fail() : String(value);
   const object = x => x !== null && (typeof x === 'object' || typeof x === 'function');
   function exception(name, code) {
@@ -17,13 +17,13 @@ R"SPINONJS((function(schedule, installErrors, isPromise) {
     return e;
   }
 
-  // 노드 트리 없이 단일 대상에서 실행되는 이벤트를 다룬다.
+  // 경로와 단계는 전송하는 동안만 보관한다. 취소 상태는 다음 전송에도 남는다.
   class Event {
     constructor(type, init = undefined) {
       if (!arguments.length || (init != null && !object(init))) fail();
       events.set(this, {
         type:text(type), bubbles:!!init?.bubbles, cancelable:!!init?.cancelable,
-        composed:!!init?.composed, target:null, current:null, trusted:false,
+        composed:!!init?.composed, target:null, current:null, trusted:false, phase:0, path:null,
         stopped:false, immediate:false, cancelled:false, passive:false,
         time:now()
       });
@@ -37,8 +37,8 @@ R"SPINONJS((function(schedule, installErrors, isPromise) {
     get defaultPrevented() { return eventOf(this).cancelled; }
     get target() { return eventOf(this).target; }
     get currentTarget() { return eventOf(this).current; }
-    get eventPhase() { return eventOf(this).current ? 2 : 0; }
-    composedPath() { const x = eventOf(this); return x.current ? [x.current] : []; }
+    get eventPhase() { return eventOf(this).phase; }
+    composedPath() { return eventOf(this).path?.slice() ?? []; }
     preventDefault() {
       const x = eventOf(this);
       if (x.cancelable && !x.passive) x.cancelled = true;
@@ -59,7 +59,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise) {
   }
   function retain(target) {
     const state = signals.get(target);
-    if (!state) return;
+    if (!state) { nodes?.update(target); return; }
     const keep = listOf(target).length || state.removals.size;
     for (const link of state.links) link.keep = keep ? target : null;
   }
@@ -78,26 +78,49 @@ R"SPINONJS((function(schedule, installErrors, isPromise) {
     }
     retain(target);
   }
+  function invoke(current, e, state, phase, capture) {
+    if (state.stopped) return;
+    state.phase = phase;
+    state.current = current;
+    // 각 대상과 단계에서 목록을 복사하되 도중에 제거한 항목은 건너뛴다.
+    for (const row of listOf(current).slice()) {
+      if (state.immediate) break;
+      if (row.removed || row.type !== state.type) continue;
+      if (capture !== null && !!row.capture !== capture) continue;
+      if (row.once) remove(current, row);
+      state.passive = row.passive;
+      try {
+        if (typeof row.fn === 'function') apply(row.fn, current, [e]);
+        else apply(row.fn.handleEvent, row.fn, [e]);
+      } catch (err) {
+        report(err);
+      } finally {
+        state.passive = false;
+      }
+    }
+  }
   function dispatch(target, e, trusted) {
-    const state = eventOf(e), list = listOf(target);
-    if (state.current) throw new Exception('이미 전송 중입니다', 'InvalidStateError');
+    const state = eventOf(e);
+    listOf(target);
+    if (state.path) throw new Exception('이미 전송 중입니다', 'InvalidStateError');
+    const path = nodes?.path(target);
     state.trusted = trusted;
-    state.target = state.current = target;
+    state.target = target;
+    state.path = path || [target];
     try {
-      for (const row of list.slice()) {
-        if (state.immediate) break;
-        if (row.removed || row.type !== state.type) continue;
-        if (row.once) remove(target, row);
-        state.passive = row.passive;
-        try {
-          if (typeof row.fn === 'function') apply(row.fn, target, [e]);
-          else apply(row.fn.handleEvent, row.fn, [e]);
-        } catch (err) {
-          report(err);
+      if (path) {
+        for (let i = path.length - 1; i >= 0 && !state.stopped; i--) {
+          invoke(path[i], e, state, i === 0 ? 2 : 1, true);
         }
+        for (let i = 0; i < path.length && !state.stopped && (!i || state.bubbles); i++) {
+          invoke(path[i], e, state, i === 0 ? 2 : 3, false);
+        }
+      } else {
+        invoke(target, e, state, 2, null);
       }
     } finally {
-      state.current = null;
+      state.phase = 0;
+      state.path = state.current = null;
       state.passive = state.immediate = state.stopped = false;
     }
     return !state.cancelled;
@@ -265,5 +288,9 @@ R"SPINONJS((function(schedule, installErrors, isPromise) {
     Object.defineProperty(proto,Symbol.toStringTag,{value:ctor.name, configurable:true});
     Object.defineProperty(globalThis,ctor.name,{value:ctor, writable:true, configurable:true});
   }
+  for (const [value, name] of ['NONE','CAPTURING_PHASE','AT_TARGET','BUBBLING_PHASE'].entries()) {
+    for (const obj of [Event, Event.prototype]) Object.defineProperty(obj, name, {value, enumerable:true});
+  }
+  const nodes = installNodes?.(EventTarget, listeners);
   return installErrors(listeners, dispatch, remove, isPromise);
 }))SPINONJS"

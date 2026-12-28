@@ -1,0 +1,36 @@
+# 0143 · 문서 노드의 JS 이벤트와 리스너 수명
+
+2026-12-28 · 0.1.0-draft · J12 일부 · [계획](../../plan/j12-dom-events.md) · [앱과 세션 실행 기록](evidence/j12-dom-events-2026-12-28/README.md) · [수명 계약](0021-s03-dom-node-lifecycle.md)
+
+웹은 브라우저의 [DOM 이벤트](https://dom.spec.whatwg.org/#concept-event-dispatch)를 사용한다. 모바일은 작업을 활성화한 V8 문서 세션에서 Node, Document, Element, Text에 [EventTarget](../../native/v8/src/spinon_abort_facade.inc)을 연결한다. 내부 생산자만 사용하는 오류·취소 알림과 JS의 dispatchEvent 호출을 구분한다.
+
+```js
+const pane = document.createElement('div')
+const row = document.createTextNode('항목')
+pane.appendChild(row)
+const scope = new AbortController()
+pane.addEventListener('choose', e => e.preventDefault(), {
+  capture: true, signal: scope.signal
+})
+const choose = () => row.dispatchEvent(new Event('choose', {
+  bubbles: true, cancelable: true
+}))
+console.log(choose())
+scope.abort()
+console.log(choose())
+```
+
+첫 호출은 false, 리스너를 제거한 뒤에는 true다. DOM 변경 없이 JS가 동기 전송하며 isTrusted는 false다. 실제 버튼을 누른 것처럼 기본 동작을 실행하지 않는다.
+
+## 전송 순서
+
+- 시작할 때 현재 트리에서 경로를 정한다. 문서에 연결한 대상은 globalThis와 document를 거쳐 내려오고 분리된 트리는 그 트리의 최상위에서 시작한다. 캡처 단계 1, 대상 단계 2에서 캡처·비캡처 순서, bubbles가 참이면 버블 단계 3을 거친다. 전송 중 이동은 다음 전송부터 반영한다. composedPath는 대상부터 담은 사본을 돌려준다.
+- 대상·단계마다 리스너 목록을 복사한다. 복사 뒤 제거한 항목도 건너뛴다. 이름·함수 또는 객체·capture가 같으면 중복 등록하지 않는다. once는 호출 전에 해제하고 signal 취소는 해당 항목을 제거한다. 함수의 this는 현재 대상, handleEvent의 this는 등록한 객체다.
+- stopPropagation은 현재 단계의 남은 같은 대상 리스너까지 실행하고 stopImmediatePropagation은 그 자리에서 멈춘다. 취소할 수 있는 이벤트만 preventDefault로 취소한다. passive 안에서는 취소되지 않는다. 전송이 끝나면 currentTarget은 null, 단계는 0, 경로는 빈 배열이다. target과 취소 상태는 남는다.
+- 같은 Event를 전송 중 다시 보내면 InvalidStateError다. 잘못된 수신자·이벤트와 인수가 빠진 호출은 TypeError다. 리스너 예외는 기존 단일 대상처럼 콘솔에 보고하고 다음 항목을 실행한다. 브라우저의 전역 오류 보고 전체, shadow tree, 신뢰된 입력, 키보드·접근성, 기본 동작, 관찰자는 이 계약에 포함하지 않는다.
+
+## 참조와 회수
+
+[초기화](../../native/v8/src/spinon_tasks.inc) 시 앱에 설치 함수를 공개하지 않고 기존 이벤트 저장소와 [노드](../../native/v8/src/spinon_dom_events.inc)를 연결한다. 리스너 테이블은 JS WeakMap이다. 연결한 대상은 문서로부터 유지한다. 분리된 트리에 리스너가 있으면 트리 구성원 각각을 약한 키로 묶어 한 구성원으로부터 리스너 대상에 도달할 수 있게 한다. 어느 구성원에도 도달할 수 없으면 대상과 자신의 콜백 순환도 회수 대상이 된다. C++ 노드별 강한 핸들을 만들지 않는다.
+
+숫자 ID 목록은 정리 표식만 보유한다. 등록·해제와 문서 또는 렌더러의 성공한 변경 뒤 관계를 갱신한다. 거부된 변경은 기존 연결을 보존한다. 리스너가 있는 경우 대상별 조상 탐색과 분리된 해당 트리별 순회 및 객체 생성 비용이 든다. 큰 트리의 처리 시간, 외부 C 루트로만 살아 있는 트리, 장기 체류와 일반 실행의 GC 시점은 검증하지 않았다. [세션 검사](../../spikes/js-compat/listener-checks.inc)는 별도 빌드의 강제 회수에서만 기준선 복귀를 판정한다.

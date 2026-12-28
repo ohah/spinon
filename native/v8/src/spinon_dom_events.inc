@@ -1,0 +1,86 @@
+R"SPINONJS(
+  // 앱에는 설치 함수를 노출하지 않는다. 작업 세션에서 EventTarget을 만든 뒤 한 번만 연결한다.
+  function installNodeEvents(EventTarget, listeners) {
+    Object.setPrototypeOf(Node.prototype, EventTarget.prototype);
+    Object.setPrototypeOf(Node, EventTarget);
+
+    // 연결된 리스너는 문서가 소유한다. 분리된 트리는 구성원 하나라도 JS에서 도달할 때만
+    // 구성원끼리 참조한다. 숫자 키와 정리 표식은 wrapper와 콜백을 잡지 않는다.
+    const ids = new Map();
+    let owners = new WeakMap();
+    const release = new FinalizationRegistry(({id, ticket}) => {
+      if (ids.get(id) === ticket) ids.delete(id);
+    });
+    function refresh() {
+      const next = new WeakMap();
+      const connected = new Set();
+      next.set(document, connected);
+      for (const id of ids.keys()) {
+        const target = getNodeWrapper(id);
+        if (!target) {
+          ids.delete(id);
+          continue;
+        }
+        if (next.has(target)) continue;
+        let root = target;
+        for (let parent; (parent = readParent(root));) root = parent;
+        if (root === document) {
+          connected.add(target);
+          continue;
+        }
+        const group = new Set([root]);
+        for (const member of group) {
+          next.set(member, group);
+          const count = read(query.childCount, nodeId(member)).value;
+          for (let index = 0; index < count; index++) group.add(childAt(member, index));
+        }
+      }
+      owners = next;
+    }
+
+    // 렌더러와 DOM이 같은 트리를 사용한다. 거부된 변경에서는 관계를 유지한다.
+    function observe(commitBatch) {
+      return function (...args) {
+        const receipt = commitBatch(...args);
+        if (ids.size && receipt.changed) refresh();
+        return receipt;
+      };
+    }
+    internal.commitDocumentBatch = observe(internal.commitDocumentBatch);
+    const claim = internal.claimRenderer;
+    internal.claimRenderer = (...args) => observe(claim(...args));
+
+    return {
+      list(target) {
+        if (!nodeIds.has(target)) return null;
+        const rows = [];
+        listeners.set(target, rows);
+        return rows;
+      },
+      update(target) {
+        const id = nodeIds.get(target);
+        if (!id) return;
+        const ticket = ids.get(id);
+        if (listeners.get(target).length) {
+          if (ticket) return;
+          const key = {};
+          ids.set(id, key);
+          release.register(target, {id, ticket:key}, key);
+          if (owners.has(target)) return;
+        } else {
+          if (!ticket) return;
+          release.unregister(ticket);
+          ids.delete(id);
+        }
+        refresh();
+      },
+      path(target) {
+        if (!nodeIds.has(target)) return null;
+        const path = [target];
+        for (let node = target; (node = readParent(node));) path.push(node);
+        if (path[path.length - 1] === document) path.push(globalThis);
+        return path;
+      },
+    };
+  }
+)SPINONJS"

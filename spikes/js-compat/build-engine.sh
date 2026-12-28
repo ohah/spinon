@@ -15,6 +15,9 @@ if [[ "${2:-}" = --body-pool ]]; then
   sources=(-std=c++20 -O2 -fPIC -I"$v8/include" "$root/spikes/js-compat/body-pool.cc")
 elif [[ -n "${2:-}" ]]; then
   suffix=session
+  if [[ "${3:-}" = --listener-gc ]]; then
+    sources+=(-DSPINON_ENABLE_S03_DOM_GC_FIXTURE=1)
+  fi
   sources+=(-I"$root/crates/spinon-ffi/include" "$root/spikes/js-compat/session.cc")
   ios_extra+=("$2/aarch64-apple-ios-sim/release/libspinon_ffi.a")
   android_extra+=("$2/aarch64-linux-android/release/libspinon_ffi.a")

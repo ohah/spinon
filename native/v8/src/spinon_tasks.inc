@@ -86,11 +86,11 @@ void ClearTimer(const v8::FunctionCallbackInfo<v8::Value> &args) {
 
 bool InstallAbortSignals(v8::Isolate *iso, v8::Local<v8::Context> context) {
   constexpr char kSource[] =
-      "(function(schedule,isPromise) {return ("
+      "(function(schedule,isPromise,installNodes) {return ("
 #include "spinon_abort_facade.inc"
       ")(schedule,"
 #include "spinon_error_events.inc"
-      ",isPromise);})";
+      ",isPromise,installNodes);})";
   v8::TryCatch caught(iso);
   v8::Local<v8::Script> script;
   v8::Local<v8::Value> setup;
@@ -104,11 +104,13 @@ bool InstallAbortSignals(v8::Isolate *iso, v8::Local<v8::Context> context) {
     args.GetReturnValue().Set(args[0]->IsPromise());
   };
   if (!v8::Function::New(context, check).ToLocal(&is_promise)) return false;
-  v8::Local<v8::Value> args[] = {schedule, is_promise};
-  v8::Local<v8::Value> notify;
-  if (!setup.As<v8::Function>()->Call(context, context->Global(), 2, args).ToLocal(&notify) ||
-      !notify->IsFunction()) return false;
   auto *runtime = static_cast<SpinonV8Runtime *>(iso->GetData(0));
+  if (runtime->install_dom_events.IsEmpty()) return false;
+  v8::Local<v8::Value> args[] = {schedule, is_promise, runtime->install_dom_events.Get(iso)};
+  v8::Local<v8::Value> notify;
+  if (!setup.As<v8::Function>()->Call(context, context->Global(), 3, args).ToLocal(&notify) ||
+      !notify->IsFunction()) return false;
+  runtime->install_dom_events.Reset();
   runtime->diagnostics.notify.Reset(iso, notify.As<v8::Function>());
   return true;
 }

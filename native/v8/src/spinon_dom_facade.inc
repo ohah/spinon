@@ -17,6 +17,7 @@ R"SPINONJS(
   const exceptionValues = new WeakMap();
   const constructionKey = {};
   const internal = spinon.__internal;
+  const readDocument = internal.readDocument;
   const getNodeWrapper = internal.getNodeWrapper;
   const registerNodeWrapper = internal.registerNodeWrapper;
   const unregisterNodeWrapper = internal.unregisterNodeWrapper;
@@ -86,7 +87,7 @@ R"SPINONJS(
 
   function read(kind, nodeId, index = 0, name = "") {
     try {
-      return spinon.__internal.readDocument(kind, nodeId, index, name);
+      return readDocument(kind, nodeId, index, name);
     } catch (error) {
       if (error instanceof DOMException) throw error;
       const message = error && error.message ? error.message : String(error);
@@ -540,6 +541,7 @@ R"SPINONJS(
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_selectors.inc"
 #include "spinon_dom_layout.inc"
+#include "spinon_dom_events.inc"
 R"SPINONJS(
   const document = new Document(constructionKey);
   Object.defineProperty(globalThis, "DOMException", {
@@ -569,5 +571,6 @@ R"SPINONJS(
     writable: true,
   });
   nodeIds.set(document, 0);
+  return installNodeEvents;
 })();
 )SPINONJS"

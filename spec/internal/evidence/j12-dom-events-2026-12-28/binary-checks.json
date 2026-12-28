@@ -1,0 +1,122 @@
+[
+  {
+    "platform": "android",
+    "name": "probe",
+    "sha256": "35a53c9c82f437b961801bca9f11888ed6aaa1cb5a73c07d6b299272461c568b",
+    "bytes": 118113512,
+    "strings": {
+      "requestLifecycleCollectionForTesting": true,
+      "cycles=24 connected=24 peer=24": true,
+      "--listeners": true
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": true,
+      "CheckListeners": true
+    }
+  },
+  {
+    "platform": "android",
+    "name": "base",
+    "sha256": "f05c39ec0659f1d1cb963ca8df16f01c0cd85366d530e9069226301c548ad19e",
+    "bytes": 118096040,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false
+    }
+  },
+  {
+    "platform": "android",
+    "name": "vite",
+    "sha256": "fbfc5e2e3845e3a2aa8676e2765e624b7fef5bd903688b26f026e097c7a4c058",
+    "bytes": 39302296,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false
+    }
+  },
+  {
+    "platform": "android",
+    "name": "rspack",
+    "sha256": "f19d6618e5db2c4d141c957442177705932db1a6fe4c55deeb697b4b6db7b9af",
+    "bytes": 39384216,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false
+    }
+  },
+  {
+    "platform": "ios",
+    "name": "probe",
+    "sha256": "5b75f5df374cb1a68c65bb35d3950fb703b9059ecdaecc7dc931c30a8937d7ca",
+    "bytes": 57083240,
+    "strings": {
+      "requestLifecycleCollectionForTesting": true,
+      "cycles=24 connected=24 peer=24": true,
+      "--listeners": true
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": true,
+      "CheckListeners": true
+    }
+  },
+  {
+    "platform": "ios",
+    "name": "base",
+    "sha256": "5a592d461d9e104b93d4700d846bf3572122f891bb6f4ae583740b5037f54245",
+    "bytes": 57082856,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false
+    }
+  },
+  {
+    "platform": "ios",
+    "name": "vite",
+    "sha256": "451be11a616b284d1f255c409f380556b8484668ff04357b00e3973f2554553e",
+    "bytes": 58333808,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false
+    }
+  },
+  {
+    "platform": "ios",
+    "name": "rspack",
+    "sha256": "ca9194233409eafa33251ebd7156dd0b2910bcdccf0a6bf3bfc986da2ffa209c",
+    "bytes": 58415888,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false
+    }
+  }
+]

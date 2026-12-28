@@ -113,6 +113,7 @@ struct SpinonV8Runtime {
   v8::ArrayBuffer::Allocator *allocator = nullptr;
   v8::Global<v8::Context> context;
   v8::Global<v8::Function> event_handler;
+  v8::Global<v8::Function> install_dom_events;
   SpinonNodeCallback node_callback = nullptr;
   SpinonTextCallback text_callback = nullptr;
   SpinonDocumentCommitCallback document_commit_callback = nullptr;
@@ -1000,11 +1001,13 @@ extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
     v8::Context::Scope context_scope(context);
     auto source = v8::String::NewFromUtf8(runtime->isolate, kDomFacadeSource);
     v8::Local<v8::Script> script;
+    v8::Local<v8::Value> install;
     if (source.IsEmpty() ||
         !v8::Script::Compile(context, source.ToLocalChecked()).ToLocal(&script) ||
-        script->Run(context).IsEmpty()) {
+        !script->Run(context).ToLocal(&install) || !install->IsFunction()) {
       facade_initialized = false;
     } else {
+      runtime->install_dom_events.Reset(runtime->isolate, install.As<v8::Function>());
       facade_initialized = true;
     }
   }
@@ -1228,6 +1231,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     runtime->decoders.clear();
     runtime->node_wrappers.clear();
     runtime->event_handler.Reset();
+    runtime->install_dom_events.Reset();
     runtime->modules.clear();
     runtime->context.Reset();
   }

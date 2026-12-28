@@ -53,7 +53,7 @@ Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계�
 | `childNodes`, `children`, `NodeList`, `HTMLCollection` | [비공개 라이브 컬렉션](internal/0137-dom-collections.md)에서 순번·이름·반복을 지원한다. 선택자 검색은 [정적 목록](internal/0140-selectors.md)을 반환한다. |
 | `classList` | [비공개 DOMTokenList](internal/0138-class-list.md)에서 원문과 토큰, 변경·반복을 동기화한다 |
 | `getElementById()`, `querySelector(All)` | [앱 문서의 ID 검색](internal/0137-dom-collections.md)을 제공한다. [비공개 Stylo 검색](internal/0140-selectors.md)은 querySelector, querySelectorAll, matches, closest를 제공한다. |
-| `addEventListener()` 등 DOM 이벤트 | 전파·캡처·취소·기본 동작·포인터와 접근성 입력을 [이벤트 계약](0002-ui-tree-events.md)에서 정하기 전까지 미정 |
+| `addEventListener()` 등 DOM 이벤트 | [JS가 보낸 Event의 전파·캡처·취소](internal/0143-dom-events.md)를 확인했다. 기본 동작·포인터와 접근성 입력은 [이벤트 계약](0002-ui-tree-events.md)에서 별도로 다룬다. |
 | `getBoundingClientRect()`, `getComputedStyle()` | [제출 장면과 같은 문서의 단일 상자 및 계산 속성 7개](internal/0142-layout-read.md)를 비공개 문서 앱에서 동기 조회한다. 갱신 중에는 InvalidStateError로 거부한다. |
 | `innerHTML`, `outerHTML`, `DOMParser` | HTML 문자열 파싱과 보안 계약이 없으므로 첫 단계에서 제외 제안 |
 | `document.body`, `document.documentElement`, 전체 `window` | 브라우저 페이지 모델을 제공하지 않으므로 첫 단계에서 제외 제안 |

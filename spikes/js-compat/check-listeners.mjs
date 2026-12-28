@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+
+const [dir,clean,probe,vite,rspack,avd,ios]=process.argv.slice(2);
+assert.ok(dir);
+const output=resolve(dir);
+const platforms=['android','ios'];
+const names=['probe','base','vite','rspack'];
+const strings=['requestLifecycleCollectionForTesting','cycles=24 connected=24 peer=24','--listeners'];
+const symbols=['RequestLifecycleCollectionForTesting','CheckListeners'];
+const call=(cmd,...args)=>execFileSync(cmd,args,{timeout:60000,maxBuffer:64*1024*1024});
+const save=(name,body)=>writeFileSync(join(output,name),body,{flag:'wx'});
+
+function inspect(arch,platform,name,path){
+  const binary=readFileSync(path);
+  const table=call(arch,path);
+  const found=(keys,bytes)=>Object.fromEntries(keys.map(k=>[k,bytes.includes(k)]));
+  return {platform,name,sha256:createHash('sha256').update(binary).digest('hex'),bytes:binary.length,
+    strings:found(strings,binary),symbols:found(symbols,table)};
+}
+if(clean) {
+  const {LLVM_NM,SPINON_SIM_DEVICE_SET}=process.env;
+  assert.ok(LLVM_NM&&SPINON_SIM_DEVICE_SET&&probe&&vite&&rspack);
+  assert.match(avd,/^emulator-\d+$/);
+  assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
+  const temp=mkdtempSync(join(tmpdir(),'spinon-listeners-'));
+  const rows=[];
+  try {
+    for(const platform of platforms){
+      const file=platform+'-session';
+      for(const [name,root] of Object.entries({probe,base:clean,vite,rspack})){
+        let path=join(root,file);
+        if(name==='vite'||name==='rspack'){
+          if(platform==='ios') path=join(root,'ios/Spinon.app/Spinon');
+          else {
+            path=join(temp,name+'.so');
+            writeFileSync(path,call('unzip','-p',join(root,'android/Spinon.apk'),'lib/arm64-v8a/libcounter.so'));
+          }
+        }
+        rows.push(inspect(LLVM_NM,platform,name,path));
+      }
+    }
+    save('binary-checks.json',JSON.stringify(rows,null,2)+'\n');
+    const adb=(...args)=>call('adb','-s',avd,...args);
+    const remote=adb('shell','mktemp -d /data/local/tmp/spinon-listener.XXXXXXXX').toString().trim();
+    assert.match(remote,/^\/data\/local\/tmp\/spinon-listener\.[a-zA-Z0-9]{8}$/);
+    const app=remote+'/android-session';
+    try {
+      adb('push',join(probe,'android-session'),app);
+      adb('shell','chmod','700',app);
+      save('android-gc.log',adb('shell',app,'--listeners'));
+    } finally {
+      adb('shell','rm','-f',app);
+      adb('shell','rmdir',remote);
+    }
+    save('ios-gc.log',call('xcrun','simctl','--set',SPINON_SIM_DEVICE_SET,'spawn',ios,resolve(probe,'ios-session'),'--listeners'));
+  } finally { rmSync(temp,{recursive:true,force:true}); }
+}
+
+const read=file=>readFileSync(join(output,file),'utf8');
+const rows=JSON.parse(read('binary-checks.json'));
+assert.equal(rows.length,8);
+for(const platform of platforms){
+  const lines=read(platform+'-gc.log').trim().split(/\r?\n/);
+  assert.equal(lines.length,2);
+  assert.match(lines[0],/^control_after_pressure=(present|gone)$/);
+  assert.equal(lines[1],'cycles=24 connected=24 peer=24 renderer=1 rejected=1 nodes=0 units=0 live=0 deferred=0 poisoned=0');
+  for(const name of names){
+    const row=rows.find(r=>r.name===name&&r.platform===platform);
+    assert.ok(Number.isSafeInteger(row.bytes)&&row.bytes>0);
+    assert.match(row.sha256,/^[a-f0-9]{64}$/);
+    for(const key of strings) assert.equal(row.strings[key],name==='probe');
+    for(const key of symbols) assert.equal(row.symbols[key],name==='probe');
+  }
+}
+console.log('리스너 수명 48회와 렌더러 2회, 바이너리 8개 검사');
