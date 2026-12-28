@@ -51,8 +51,9 @@ if (mode==='--rebuild') {
     for (const compiler of react?['both']:['vite','rspack']) {
       const group=join(root,react?'react':compiler);
       const dir=react?group:join(group,framework);
-      const matrix=read(join(group,'matrix.json'));
-      const summary=verifyMatrix(dir,react?undefined:framework,undefined,react?'vite':compiler);
+      const saved=readFileSync(join(group,'matrix.json'));
+      const matrix=JSON.parse(saved);
+      const summary=verifyMatrix(dir,react?undefined:framework,saved,react?'vite':compiler);
       assert.deepEqual(summary,react?matrix:matrix[framework==='vue'?0:1]);
       if (!react) assert.equal(matrix.length,2);
       for (const {platform,bundler,report} of summary.results) {

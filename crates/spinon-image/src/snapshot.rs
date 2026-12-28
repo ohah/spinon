@@ -6,7 +6,7 @@ use spinon_layout::{LayoutIntrinsicSize, LayoutIntrinsicSizeSnapshot, LayoutSour
 use crate::{DecodedImage, ImageDecodeError, ImageResourceCompletion, ImageResourceOutcome};
 
 mod inline_png;
-pub use inline_png::InlinePngCache;
+pub use inline_png::{GraphPngSources, InlinePngCache};
 
 fn source_revision(document: &HostDocumentSnapshot) -> LayoutSourceRevision {
     LayoutSourceRevision::HostDocument {

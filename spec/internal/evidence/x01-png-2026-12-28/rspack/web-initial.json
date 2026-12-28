@@ -1,0 +1,85 @@
+{
+  "bundler": "rspack",
+  "platform": "web",
+  "chunks": 3,
+  "fetched": [
+    "/app.js",
+    "/0.js"
+  ],
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 220,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "출석 기록초기 0열기",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 44,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "출석 기록",
+      "parent": "div",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 44,
+        "width": 44,
+        "x": 28,
+        "y": 28
+      },
+      "image": 192,
+      "label": "스피논",
+      "parent": "div",
+      "tag": "img"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 96.8125,
+        "x": 84,
+        "y": 34
+      },
+      "label": "출석 기록",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 96
+      },
+      "label": "초기 0",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 128
+      },
+      "label": "열기",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ]
+}

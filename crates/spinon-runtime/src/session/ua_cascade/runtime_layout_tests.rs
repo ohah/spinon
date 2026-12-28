@@ -330,6 +330,7 @@ fn text_inside_element_fails_layout_without_discarding_computed_style() {
 #[test]
 fn stale_completion_cannot_replace_a_newer_requested_key() {
     let shared = Shared {
+        graph_png: Arc::default(),
         state: Mutex::new(State::new()),
         wake: Condvar::new(),
         #[cfg(feature = "c12-4-worker-stack-residency-test")]

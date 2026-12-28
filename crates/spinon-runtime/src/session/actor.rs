@@ -293,6 +293,9 @@ pub(super) fn actor_loop(
                 let started_at = Instant::now();
                 let v8_result = unsafe { source.evaluate(runtime) };
                 let v8_call_us = started_at.elapsed().as_micros();
+                if v8_result == 0 {
+                    source.publish_images(&ua_cascade);
+                }
                 let snapshot_submission =
                     publish_document_change(&callbacks, &ua_cascade, document_revision_before);
                 let collection_error = v8_collection_error(runtime);

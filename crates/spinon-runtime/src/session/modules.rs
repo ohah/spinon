@@ -3,6 +3,9 @@ use crate::v8::{SpinonV8Runtime, spinon_v8_runtime_eval};
 use spinon_graph::Snapshot;
 use std::collections::HashMap;
 use std::ffi::CString;
+use std::sync::Arc;
+
+const IMAGE_PREFIX: &str = "spinon:///images/";
 
 pub(super) enum Input {
     Script(CString),
@@ -78,6 +81,13 @@ impl RuntimeSession {
         if graph.chunk_ids().count() > 1024 || graph.imports().count() > 16384 {
             return invalid("모듈 개수 한도 초과");
         }
+        for (id, kind, mime, _) in graph.resources() {
+            if let Some(key) = id.strip_prefix(IMAGE_PREFIX)
+                && !valid_png(key, kind, mime, graph.resource(id))
+            {
+                return invalid("그래프 PNG 주소, 형식 또는 크기 오류");
+            }
+        }
         let mut total = 0usize;
         for id in graph.chunk_ids() {
             let Some(bytes) = graph.javascript(id) else {
@@ -103,6 +113,34 @@ impl RuntimeSession {
 }
 
 impl Input {
+    pub(super) fn publish_images(self, worker: &super::ua_cascade::RuntimeUaCascadeHandle) {
+        let Self::Modules(graph, _) = self else {
+            return;
+        };
+        let images: Vec<_> = graph
+            .resources()
+            .filter(|(id, ..)| id.starts_with(IMAGE_PREFIX))
+            .map(|(id, _, _, object)| (id.to_owned(), object.to_owned()))
+            .collect();
+        if images.is_empty() {
+            return;
+        }
+        let mut bytes = graph.into_objects();
+        let mut shared = HashMap::new();
+        let mut sources = spinon_image::GraphPngSources::new();
+        for (id, object) in images {
+            let data = shared.entry(object.clone()).or_insert_with(|| {
+                Arc::new(
+                    bytes
+                        .remove(&object)
+                        .expect("그래프의 모든 객체는 실행 전에 확인했다"),
+                )
+            });
+            sources.insert(id, Arc::clone(data));
+        }
+        worker.install_graph_png(sources);
+    }
+
     // 포인터는 세션 소유 스레드에서 만들고 동기 호출이 끝날 때까지 유효하다.
     pub(super) unsafe fn evaluate(&self, runtime: *mut SpinonV8Runtime) -> i32 {
         let (snapshot, entry) = match self {
@@ -142,5 +180,45 @@ impl Input {
             entry,
         };
         unsafe { spinon_v8_runtime_eval_graph(runtime, &graph) }
+    }
+}
+
+fn valid_png(key: &str, kind: &str, mime: &str, data: Option<&[u8]>) -> bool {
+    let hash = key.strip_suffix(".png").unwrap_or_default();
+    kind == "image"
+        && mime == "image/png"
+        && hash.len() == 64
+        && hash
+            .bytes()
+            .all(|v| v.is_ascii_digit() || (b'a'..=b'f').contains(&v))
+        && data.is_some_and(|bytes| {
+            bytes.len() <= 1_048_576 && bytes.starts_with(b"\x89PNG\r\n\x1a\n")
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn graph_png_requires_exact_name_type_and_bounded_signature() {
+        let key = format!("{}.png", "a3".repeat(32));
+        let png = b"\x89PNG\r\n\x1a\n".as_slice();
+        assert!(valid_png(&key, "image", "image/png", Some(png)));
+        for other in [
+            key.to_uppercase(),
+            format!("{key}?1"),
+            "a.png".into(),
+            format!("../{key}"),
+        ] {
+            assert!(!valid_png(&other, "image", "image/png", Some(png)));
+        }
+        assert!(!valid_png(&key, "image", "image/jpeg", Some(png)));
+        assert!(!valid_png(&key, "font", "image/png", Some(png)));
+        assert!(!valid_png(&key, "image", "image/png", None));
+        assert!(!valid_png(&key, "image", "image/png", Some(&png[..7])));
+        let mut oversized = png.to_vec();
+        oversized.resize(1_048_577, 0);
+        assert!(!valid_png(&key, "image", "image/png", Some(&oversized)));
     }
 }

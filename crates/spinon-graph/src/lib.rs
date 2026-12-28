@@ -195,6 +195,18 @@ impl Snapshot {
             .map(|object| (object.id.as_str(), self.bytes[&object.id].as_slice()))
     }
 
+    /// 자원 ID, 종류, MIME과 객체 ID를 같은 스냅샷에서 조회한다.
+    pub fn resources(&self) -> impl Iterator<Item = (&str, &str, &str, &str)> {
+        self.manifest.resources.iter().map(|resource| {
+            (
+                resource.id.as_str(),
+                resource.kind.as_str(),
+                resource.media_type.as_str(),
+                resource.object_id.as_str(),
+            )
+        })
+    }
+
     /// 기준 그래프의 검증된 객체를 다음 후보에 복사 없이 넘긴다.
     pub fn into_objects(self) -> HashMap<String, Vec<u8>> {
         self.bytes

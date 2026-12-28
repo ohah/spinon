@@ -1,5 +1,5 @@
 use spinon_core::{EnvironmentRevision, HostDocumentSnapshot, StyleRevision};
-use spinon_image::InlinePngCache;
+use spinon_image::{GraphPngSources, InlinePngCache};
 use spinon_style::{CascadeDiagnostic, ComputedStyleSnapshot, CssMediaEnvironment, CssViewport};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, mpsc};
@@ -216,6 +216,7 @@ impl State {
 }
 
 struct Shared {
+    graph_png: Arc<std::sync::OnceLock<GraphPngSources>>,
     state: Mutex<State>,
     wake: Condvar,
     #[cfg(feature = "c12-4-worker-stack-residency-test")]
@@ -343,6 +344,7 @@ impl RuntimeUaCascadeCoordinator {
     ) -> Result<Self, String> {
         let startup_started = Instant::now();
         let shared = Arc::new(Shared {
+            graph_png: Arc::default(),
             state: Mutex::new(State::new()),
             wake: Condvar::new(),
             #[cfg(feature = "c12-4-worker-stack-residency-test")]
@@ -403,6 +405,11 @@ impl RuntimeUaCascadeHandle {
             .clone()
             .ok_or_else(|| "CSS worker stack 정보가 아직 준비되지 않았습니다".to_owned())??;
         worker_stack_probe::sample_json(&bounds)
+    }
+
+    pub(super) fn install_graph_png(&self, images: GraphPngSources) {
+        // V8은 한 세션에서 한 그래프만 승인한다. 다음 제출은 이 원본을 바꾸지 못한다.
+        let _ = self.shared.graph_png.set(images);
     }
 
     pub(super) fn register_document_snapshot(
@@ -635,7 +642,7 @@ fn worker_loop(
     }
     let _ = ready.send(());
     // 세션별 작업 스레드가 픽셀을 소유한다. 문서 잠금은 디코드 중에 잡지 않는다.
-    let mut images = InlinePngCache::default();
+    let mut images = InlinePngCache::with_graph(Arc::clone(&shared.graph_png));
     let mut cache: Option<RuntimeCalculationCacheEntry> = None;
     let mut style_cache: Option<RuntimeStyleCacheEntry> = None;
     loop {

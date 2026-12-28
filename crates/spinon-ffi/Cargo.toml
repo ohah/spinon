@@ -8,7 +8,7 @@ publish = false
 crate-type = ["staticlib", "rlib"]
 
 [features]
-embedded-graph = ["c04-runtime-gpu", "dep:sha2"]
+embedded-graph = ["c04-runtime-gpu", "dep:sha2", "dep:base64", "dep:serde"]
 network-host = ["c04-runtime-gpu", "spinon-runtime/network-host"]
 s05-counter-app-fixture-test = ["dep:spinon-core", "spinon-runtime/s05-button-input-fixture-test"]
 r10-experiment = ["dep:spinon-style-layout-spike"]
@@ -132,6 +132,8 @@ c15-3-wgpu-glyph-paint-fixture-test = [
 ]
 
 [dependencies]
+base64 = { version = "=0.22.1", optional = true }
+serde = { version = "=1.0.229", features = ["derive"], optional = true }
 spinon-graph = { path = "../spinon-graph" }
 spinon-ota = { path = "../spinon-ota" }
 spinon-style = { path = "../spinon-style" }

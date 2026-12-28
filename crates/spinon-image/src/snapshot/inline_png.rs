@@ -1,5 +1,5 @@
 use std::collections::{BTreeMap, HashMap};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use spinon_core::{
     DocumentGeneration, HostDocumentSnapshot, HostNodeHandle, IntrinsicSizeRevision, NodeId,
@@ -9,17 +9,29 @@ use super::{ImageResourceSnapshot, ImageSnapshotError, next_snapshot_budget, sou
 use crate::request::{MAX_SRC_CODE_UNITS, document_src};
 use crate::{DecodedImage, PngDecoder};
 
+/// 세션에서 한 번만 고정한다. 같은 객체의 여러 주소는 원본을 공유한다.
+pub type GraphPngSources = HashMap<String, Arc<Vec<u8>>>;
+
 /// 한 문서 세대에서 직전 계산에 쓰인 PNG만 보관한다.
 /// 노드, 문서, 배치 결과와 요청 완료는 보관하지 않는다.
 #[derive(Default)]
 pub struct InlinePngCache {
+    sources: Arc<OnceLock<GraphPngSources>>,
     generation: Option<DocumentGeneration>,
     images: HashMap<Vec<u16>, Arc<DecodedImage>>,
 }
 
 impl InlinePngCache {
+    pub fn with_graph(sources: Arc<OnceLock<GraphPngSources>>) -> Self {
+        Self {
+            sources,
+            ..Self::default()
+        }
+    }
+
     pub fn clear(&mut self) {
-        *self = Self::default();
+        self.images.clear();
+        self.generation = None;
     }
 
     /// 현재 문서의 각 요소를 다시 검사하고, 정확히 같은 주소의 픽셀만 공유한다.
@@ -29,7 +41,23 @@ impl InlinePngCache {
         revision: IntrinsicSizeRevision,
         elements: impl IntoIterator<Item = HostNodeHandle>,
     ) -> Result<ImageResourceSnapshot, ImageSnapshotError> {
-        self.load(document, revision, elements, decode)
+        let sources = Arc::clone(&self.sources);
+        self.load(document, revision, elements, |src, id| {
+            if src.first() == Some(&u16::from(b's')) {
+                let key =
+                    String::from_utf16(src).map_err(|_| ImageSnapshotError::InvalidRequest(id))?;
+                if key.starts_with("spinon:///images/") {
+                    let bytes = sources
+                        .get()
+                        .and_then(|entries| entries.get(&key))
+                        .ok_or(ImageSnapshotError::UnsupportedSource(id))?;
+                    return PngDecoder
+                        .decode(bytes)
+                        .map_err(|_| ImageSnapshotError::InvalidPng(id));
+                }
+            }
+            decode(src, id)
+        })
     }
 
     fn load(
@@ -40,8 +68,8 @@ impl InlinePngCache {
         mut decode_png: impl FnMut(&[u16], NodeId) -> Result<DecodedImage, ImageSnapshotError>,
     ) -> Result<ImageResourceSnapshot, ImageSnapshotError> {
         // 실패하면 이전 원본과 이번 계산의 중간 결과를 모두 놓는다.
-        let mut previous = std::mem::take(self);
-        if previous.generation != Some(document.generation()) {
+        let mut previous = std::mem::take(&mut self.images);
+        if self.generation.take() != Some(document.generation()) {
             previous.clear();
         }
         let mut unique: HashMap<&[u16], Arc<DecodedImage>> = HashMap::new();
@@ -62,7 +90,7 @@ impl InlinePngCache {
             let image = match unique.entry(src) {
                 std::collections::hash_map::Entry::Occupied(slot) => Arc::clone(slot.get()),
                 std::collections::hash_map::Entry::Vacant(slot) => {
-                    let (key, image) = match previous.images.remove_entry(src) {
+                    let (key, image) = match previous.remove_entry(src) {
                         Some((key, found)) => (Some(key), found),
                         None => (None, Arc::new(decode_png(src, id)?)),
                     };

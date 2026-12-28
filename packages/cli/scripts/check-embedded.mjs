@@ -53,6 +53,21 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     const manifest=JSON.parse(load('manifest.json'));
     const files=new Map(manifest.objects.map(({id})=>[id,load('objects/'+id.slice(7))]));
     const {payload,target}=embeddedSource({manifest,files});
+    const png=readFileSync(join(project,'icon.png'));
+    const images=manifest.resources.filter(r=>r.kind==='image');
+    const url='spinon:///images/'+digest('icon.png')+'.png';
+    assert.deepEqual(images,[{id:url,kind:'image',mediaType:'image/png',objectId:'sha256:'+digest(png)}]);
+    assert.deepEqual(files.get(images[0].objectId),png);
+    assert.deepEqual(JSON.parse(load('analysis.json')).totals.image,{count:1,bytes:png.length});
+    let refs=0;
+    for (const chunk of manifest.chunks) {
+      const code=files.get(manifest.resources.find(r=>r.id===chunk.javascriptResourceId).objectId).toString();
+      assert.ok(!code.includes(png.toString('base64')));
+      assert.deepEqual(chunk.resourceIds,code.includes(url)?[url]:[]);
+      refs+=chunk.resourceIds.length;
+    }
+    assert.ok(refs);
+    check.image={url,sha256:digest(png),bytes:png.length,refs};
     const binary=platform==='ios'?load('Spinon.app/Spinon'):execFileSync('unzip',
       ['-p',join(out,'Spinon.apk'),'lib/arm64-v8a/libcounter.so'],{maxBuffer:192*1024*1024});
     assert.ok(binary.includes(Buffer.from(payload)) && binary.includes(Buffer.from(target)));

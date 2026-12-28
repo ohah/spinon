@@ -3,13 +3,14 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
+import { prefix } from './graph-png.mjs';
 import { compile } from './bundle.mjs';
 import { saveGraphAnalysis } from './analysis.mjs';
 import { Diagnostic, demand } from './common.mjs';
 import { digest, writeLocalGraph } from './graph-files.mjs';
 
 // 진입점과 모든 청크를 같은 디렉터리에 출력한다. 번들러가 남긴 지정자를 그대로 기록한다.
-function dependencies(file, code, names) {
+function dependencies(file, code, names, images, assets) {
   let ast;
   try { ast = parse(code,{sourceType:'module',createImportExpressions:true}); }
   catch { throw new Diagnostic('BUILD','최종 파일을 ESM으로 읽을 수 없습니다.',{file}); }
@@ -28,20 +29,26 @@ function dependencies(file, code, names) {
   }
   babel.default(ast,{
     ImportDeclaration:add,ExportAllDeclaration:add,ExportNamedDeclaration:add,ImportExpression:add,
+    StringLiteral({node}) {
+      if (!images || !node.value.startsWith(prefix)) return;
+      if (!images.has(node.value)) reject(node);
+      assets.add(node.value);
+    },
     AwaitExpression(path) { if (!path.getFunctionParent()) reject(path.node); },
     ForOfStatement(path) { if (path.node.await && !path.getFunctionParent()) reject(path.node); },
   });
   return Array.from(edges.values());
 }
 
-export function snapshot(files,platform,applicationId,runtimeId) {
+export function snapshot(files,platform,applicationId,runtimeId,images) {
   demand(['ios','android'].includes(platform),'BUILD','모바일 대상이 필요합니다.');
   const keys = Object.keys(files);
   const names = new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)).sort());
   demand(names.has('app.js') && names.size<=1024 && keys.length===names.size*2 &&
     Array.from(names).every(k=>typeof files[k]==='string' && typeof files[k+'.map']==='string'),
-    'BUILD','진입점 app.js와 JS별 소스맵이 필요합니다. 별도 에셋은 아직 지원하지 않습니다.');
+    'BUILD','진입점 app.js와 JS별 소스맵이 필요합니다. 그래프 밖의 파일은 허용하지 않습니다.');
   const objects = new Map(), resources = [], chunks = [];
+  const used=new Set();
   let bytes = 0, imports = 0;
   for (const id of names) {
     let map;
@@ -54,11 +61,19 @@ export function snapshot(files,platform,applicationId,runtimeId) {
     const objectId = 'sha256:'+digest(data);
     objects.set(objectId,data);
     resources.push({id,kind:'javascript',mediaType:'text/javascript',objectId});
-    const refs = dependencies(id,files[id],names);
+    const assets=new Set();
+    const refs = dependencies(id,files[id],names,images,assets);
+    for (const url of assets) used.add(url);
     imports += refs.length;
     demand(imports<=16384,'BUILD','모듈 참조 개수 한도를 넘었습니다.');
     chunks.push({id,kind:'dynamic',moduleFormat:'esm',javascriptResourceId:id,
-      dependencies:refs,resourceIds:[]});
+      dependencies:refs,resourceIds:Array.from(assets).sort()});
+  }
+  for (const id of Array.from(used).sort()) {
+    const data=images.get(id);
+    const objectId='sha256:'+digest(data);
+    objects.set(objectId,data);
+    resources.push({id,kind:'image',mediaType:'image/png',objectId});
   }
   const byId = new Map(chunks.map(c=>[c.id,c]));
   const seen = new Set(['app.js']);
@@ -83,9 +98,13 @@ export function snapshot(files,platform,applicationId,runtimeId) {
 export function embeddedSource(graph) {
   const manifest = JSON.stringify(graph.manifest);
   const target = JSON.stringify([graph.manifest.applicationId,graph.manifest.runtimeId,digest(manifest)]);
+  const binary=new Set(graph.manifest.resources.filter(r=>r.kind==='image').map(r=>r.objectId));
+  demand(graph.files.size<=1024,'BUILD','내장 그래프 객체 한도를 넘었습니다.');
   const objects = Array.from(graph.files,([id,bytes])=>{
+    demand('sha256:'+digest(bytes)===id,'BUILD','내장 객체의 해시가 다릅니다.');
+    if (binary.has(id)) return [id.slice(7),[bytes.toString('base64')]];
     const source = bytes.toString('utf8');
-    demand(Buffer.from(source).equals(bytes) && 'sha256:'+digest(bytes)===id,'BUILD','내장 JS 파일이 올바르지 않습니다.');
+    demand(Buffer.from(source).equals(bytes),'BUILD','내장 JS 파일이 올바르지 않습니다.');
     return [id.slice(7),source];
   });
   const payload = JSON.stringify([manifest,objects]);
@@ -95,8 +114,8 @@ export function embeddedSource(graph) {
 
 export async function buildGraph(directory,out,platform,bundler,applicationId,runtimeId,embedded) {
   const start = performance.now();
-  const {files,shell,...report} = await compile(directory,platform,'production',bundler,true,embedded ? 'document' : undefined);
-  const graph = snapshot(files,platform,applicationId,runtimeId);
+  const {files,shell,images,...report} = await compile(directory,platform,'production',bundler,true,embedded ? 'document' : undefined);
+  const graph = snapshot(files,platform,applicationId,runtimeId,images);
   const {graphSchemaVersion,snapshotId,target,chunks} = graph.manifest;
   const maps = chunks.map(({id})=>[id,files[id+'.map']]);
   const packaged = embedded && embeddedSource(graph);

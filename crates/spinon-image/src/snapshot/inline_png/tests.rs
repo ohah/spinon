@@ -189,3 +189,40 @@ fn sharing_cannot_bypass_per_element_snapshot_budgets() {
     );
     assert!(cache.images.is_empty());
 }
+
+#[test]
+fn same_url_is_bound_to_one_graph_after_clear_or_failure() {
+    let key = format!("spinon:///images/{}.png", "1".repeat(64));
+    let (mut doc, nodes) = fixture(2, &key);
+    let sources = Arc::new(OnceLock::new());
+    let mut first = InlinePngCache::with_graph(Arc::clone(&sources));
+    let load = |cache: &mut InlinePngCache, doc: &HostDocument| {
+        cache.snapshot(&doc.snapshot(), REV, nodes.iter().copied())
+    };
+    assert!(matches!(
+        load(&mut first, &doc),
+        Err(ImageSnapshotError::UnsupportedSource(_))
+    ));
+    let bind = |bytes: &[u8]| GraphPngSources::from([(key.clone(), Arc::new(bytes.to_vec()))]);
+    sources.set(bind(PNG)).unwrap();
+    let images = load(&mut first, &doc).unwrap();
+    let original = &images.images()[&nodes[0].id()];
+    assert!(Arc::ptr_eq(original, &images.images()[&nodes[1].id()]));
+    assert!(sources.set(bind(OTHER)).is_err());
+    let mut second = InlinePngCache::with_graph(Arc::new(OnceLock::from(bind(OTHER))));
+    let alternate = load(&mut second, &doc).unwrap();
+    assert_ne!(alternate.images()[&nodes[0].id()], *original);
+    first.clear();
+    set_image_src(&mut doc, nodes[1], &format!("{key}#x"));
+    assert!(load(&mut first, &doc).is_err());
+    set_image_src(&mut doc, nodes[1], &key);
+    assert_eq!(
+        load(&mut first, &doc).unwrap().images()[&nodes[0].id()],
+        *original
+    );
+    let mut bad = InlinePngCache::with_graph(Arc::new(OnceLock::from(bind(&[0, 1]))));
+    assert!(matches!(
+        load(&mut bad, &doc),
+        Err(ImageSnapshotError::InvalidPng(_))
+    ));
+}

@@ -29,6 +29,7 @@ export class SpinonRspackPlugin {
     });
     compiler.hooks.thisCompilation.tap(name,compilation=>{
       rspack.NormalModule.getCompilationHooks(compilation).loader.tap(name,context=>{
+        if (this.png) context.spinonPng = this.png.load;
         context.spinonInspect = this.boundary.plugin.transform;
         if (this.component) context.spinonComponent = this.component.transform;
       });
@@ -44,9 +45,10 @@ export class SpinonRspackPlugin {
   }
 }
 
-export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=false,renderer,part,component}) {
+export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=false,renderer,part,component,png}) {
   const entry = join(directory,'.spinon-entry.jsx');
   const plugin = new SpinonRspackPlugin(entry,source.replaceAll('spinon:', 'spinon-'),boundary,component);
+  plugin.png=png;
   const alias = {'spinon-app':join(directory,'App.jsx'),'spinon-host':renderer === 'document' ? documentHost : join(host,'../button-host.mjs')};
   const plugins = [plugin];
   if (component) {
@@ -77,7 +79,8 @@ export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=
     module:{rules:[
       ...(component ? [{test:component.framework==='vue' ? /\.vue$/ : /\.svelte$/,
         type:'javascript/auto',loader:fileURLToPath(new URL('./rspack-component.cjs',import.meta.url))}] : []),
-      ...(renderer === 'document' ? [{test:/\.png$/i,type:'asset/inline'}] : []),
+      ...(png ? [{test:/\.png$/i,type:'javascript/auto',loader:fileURLToPath(new URL('./rspack-png.cjs',import.meta.url))}]
+        : renderer === 'document' ? [{test:/\.png$/i,type:'asset/inline'}] : []),
       {test:/\.[cm]?[jt]sx?$/,exclude:/node_modules/,enforce:'pre',loader},
       {test:/\.[cm]?jsx?$/,exclude:/node_modules/,use:[swc({syntax:'ecmascript',jsx:true})]},
       {test:/\.[cm]?tsx?$/,exclude:/node_modules/,use:[swc({syntax:'typescript',tsx:true})]},

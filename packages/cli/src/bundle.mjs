@@ -3,6 +3,7 @@ import { lstatSync, readFileSync, mkdirSync, realpathSync, writeFileSync } from 
 import { join, relative, isAbsolute, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { bootstrap, shared, runtime } from './refresh.mjs';
+import { pngModules } from './graph-png.mjs';
 import { hostBoundary } from './boundary.mjs';
 import { Diagnostic, demand, host, documentHost, virtualList } from './common.mjs';
 
@@ -105,6 +106,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
     };
   }
   const plugin = spinonPlugin(directory,mobile,renderer,part);
+  const png=graph && mobile && renderer==='document' ? pngModules(directory) : undefined;
   // 모듈 진입점은 별도의 호스트 스크립트가 없어도 첫 렌더링을 시작한다.
   const virtual = '\0spinon:entry.jsx';
   const entrySource = part?.host ? bootstrap(mobile) : part?.key
@@ -114,12 +116,13 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   try {
     if (bundler==='rspack') {
       const {rspackBuild} = await import('./rspack.mjs');
-      chunk = await rspackBuild({directory,mode,source:entrySource,boundary,nameFor,graph,renderer,part});
+      chunk = await rspackBuild({directory,mode,source:entrySource,boundary,nameFor,graph,renderer,part,png});
     } else {
       const {build} = await import('vite');
       const result = await build({
         root:directory, configFile:false, envFile:false, publicDir:false, logLevel:'silent', mode,
-        plugins:[boundary.plugin,{...plugin,load:id=>id===virtual ? entrySource : plugin.load(id)}],
+        plugins:[boundary.plugin,{...plugin,load:id=>id===virtual ? entrySource :
+          png && /\.png(?:[?#]|$)/i.test(id) ? png.load(id) : plugin.load(id)}],
         oxc:{jsx:{runtime:'automatic'}},
         define:{'process.env.NODE_ENV':JSON.stringify(mode)},
         build:{
@@ -165,7 +168,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   demand((part?.host || modules.includes('App.jsx')) && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
     modules.some(id => id.includes('react-dom/')) !== mobile &&
     modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
-  if (graph) return {files:chunk.files,bundler,platform,...(renderer ? {shell} : {}),...boundary.result()};
+  if (graph) return {files:chunk.files,bundler,platform,...(png ? {images:png.files}:{}),...(renderer ? {shell} : {}),...boundary.result()};
   if (part?.host) return {code:chunk.code, modules};
   if (part?.key && checked.size !== part.sources.size) return { refresh: null };
   let code = chunk.code;

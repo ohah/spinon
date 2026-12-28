@@ -1,0 +1,7 @@
+- main [ref=e1] clickable [onclick]
+  - image "스피논"
+  - paragraph
+    - StaticText "출석 기록"
+  - paragraph
+    - StaticText "기록 1"
+  - button "열기" [ref=e2]

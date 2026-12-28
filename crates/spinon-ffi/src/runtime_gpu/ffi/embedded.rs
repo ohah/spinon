@@ -1,4 +1,5 @@
 use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
+use base64::{Engine, engine::general_purpose::STANDARD};
 use sha2::{Digest, Sha256};
 use spinon_graph::{Host, Loader, Snapshot};
 use spinon_runtime::TaskPriority;
@@ -19,6 +20,13 @@ fn hex_digest(text: &str) -> String {
     hex
 }
 
+#[derive(serde::Deserialize)]
+#[serde(untagged)]
+enum Content {
+    Source(String),
+    Binary([String; 1]),
+}
+
 fn decode(target: &[u8], payload: &[u8], platform: &str) -> Result<Snapshot, &'static str> {
     let (application_id, runtime_id, digest): (String, String, String) =
         serde_json::from_slice(target).map_err(|_| "앱의 그래프 대상 오류")?;
@@ -33,15 +41,21 @@ fn decode(target: &[u8], payload: &[u8], platform: &str) -> Result<Snapshot, &'s
         platform: platform.to_owned(),
         architecture: architecture.to_owned(),
     });
-    // 파일 경로를 받지 않는다. JSON 안의 문자열을 원래의 UTF-8 바이트로 되돌린다.
-    let (manifest, objects): (String, Vec<(String, String)>) =
+    // 파일 경로를 받지 않는다. 텍스트는 UTF-8로, 한 항목 배열은 원본 바이너리로 되돌린다.
+    let (manifest, objects): (String, Vec<(String, Content)>) =
         serde_json::from_slice(payload).map_err(|_| "내장 그래프 형식 오류")?;
     if objects.len() > 1024 || digest != hex_digest(&manifest) {
         return Err("내장 매니페스트 불일치 또는 객체 수 초과");
     }
     let mut store = HashMap::new();
-    for (id, text) in objects {
-        if store.insert(id, text.into_bytes()).is_some() {
+    for (id, item) in objects {
+        let bytes = match item {
+            Content::Source(text) => text.into_bytes(),
+            Content::Binary([text]) => STANDARD
+                .decode(text)
+                .map_err(|_| "내장 객체의 Base64 오류")?,
+        };
+        if store.insert(id, bytes).is_some() {
             return Err("내장 객체 중복");
         }
     }
@@ -141,6 +155,9 @@ mod tests {
         assert!(load(&target("example", "old"), &payload, "ios").is_err());
         for bad in [
             json!([manifest, []]),
+            json!([manifest, [[hex, ["*"]]]]),
+            json!([manifest, [[hex, ["YQ==", "Yg=="]]]]),
+            json!([manifest, [[hex, [STANDARD.encode([0xff, 0x01])]]]]),
             json!([manifest, [[hex, text], [hex, text]]]),
             json!([manifest, [[hex, text], ["unknown", "extra"]]]),
             json!([manifest, [[hex, "export const label = '변경'"]]]),

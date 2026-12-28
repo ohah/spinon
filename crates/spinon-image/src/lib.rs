@@ -13,6 +13,6 @@ pub use decode::{
 };
 pub use request::{ImageRequest, ImageRequestError, ImageResourceCompletion, ImageResourceOutcome};
 pub use snapshot::{
-    ImageResourceRejection, ImageResourceRejectionReason, ImageResourceSnapshot,
+    GraphPngSources, ImageResourceRejection, ImageResourceRejectionReason, ImageResourceSnapshot,
     ImageSnapshotError, InlinePngCache,
 };
