@@ -140,7 +140,8 @@ for (const framework of ['vue','svelte']) {
     call(3,'create',dir,'--framework',framework);
     const build=['build','--project',dir,'--out',out];
     call(2,...build,'--bundler','rspack');
-    call(2,'dev','--project',dir);
+    call(2,'dev','--project',dir,'--pick');
+    call(2,'dev','--project',dir,'--bundler','rspack');
     call(2,'graph','--project',dir,'--platform','ios','--out',out,'--app-id','org.test','--runtime-id','v1');
     assert.equal(existsSync(out),false);
     assert.equal(call(0,...build).framework,framework);

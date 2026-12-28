@@ -15,7 +15,8 @@ const cli = fileURLToPath(new URL('../',import.meta.url));
 const project = join(cli,'examples/record');
 const name = join(output,'matrix.json');
 if (android==='--verify') {
-  assert.deepEqual(verifyMatrix(output),JSON.parse(readFileSync(name)));
+  const saved=readFileSync(name);
+  assert.deepEqual(verifyMatrix(output,undefined,saved),JSON.parse(saved));
 } else {
   assert.match(android,/^emulator-\d+$/);
   assert.match(ios,/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);

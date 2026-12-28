@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Diagnostic, demand } from './common.mjs';
 import { devCompiler } from './refresh.mjs';
+import { compileFramework } from './frameworks.mjs';
 import { compile } from './bundle.mjs';
 import { nativeBuild, preview } from './native.mjs';
 import { observeBuild, observeRuntime, runtimeReporter } from './runtime.mjs';
@@ -173,11 +174,14 @@ export async function dev(directory, device, options, emit) {
     vite.watcher.on('all',(event,file)=>{
       const documentAsset = options.renderer === 'document' &&
         (file === join(directory,'App.css') || extname(file).toLowerCase() === '.png');
-      if (['change','add','unlink'].includes(event) && (documentAsset || /^\.[cm]?[jt]sx?$/.test(extname(file)))) {
+      const component = options.framework && extname(file) === '.'+options.framework;
+      if (['change','add','unlink'].includes(event) && (documentAsset || component || /^\.[cm]?[jt]sx?$/.test(extname(file)))) {
         changed = Date.now();
       }
     });
-    const build = devCompiler(compile,directory,device.platform,options.bundler,options.renderer);
+    const build = options.framework
+      ? () => compileFramework(directory,device.platform,'development',options.framework)
+      : devCompiler(compile,directory,device.platform,options.bundler,options.renderer);
     const initial = await build();
     const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick) : null;
     if (ctrl.signal.aborted) return;

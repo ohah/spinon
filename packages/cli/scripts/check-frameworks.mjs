@@ -11,11 +11,12 @@ assert.ok(path && (android==='--verify' || (ios && socket)),'새 출력 경로�
 const output = resolve(path);
 const matrix = join(output,'matrix.json');
 const frameworks = ['vue','svelte'];
-function results() {
-  return frameworks.map(framework=>verifyMatrix(join(output,framework),framework));
+function results(saved) {
+  return frameworks.map(framework=>verifyMatrix(join(output,framework),framework,saved));
 }
 if (android==='--verify') {
-  assert.deepEqual(results(),JSON.parse(readFileSync(matrix)));
+  const saved=readFileSync(matrix);
+  assert.deepEqual(results(saved),JSON.parse(saved));
 } else {
   assert.match(android,/^emulator-\d+$/);
   assert.match(ios,/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);

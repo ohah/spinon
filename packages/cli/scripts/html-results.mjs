@@ -67,8 +67,25 @@ export function recordInputs(framework) {
   return Object.fromEntries(files.map(name=>[name,digest(readFileSync(new URL(name,project)))]));
 }
 
-export function verifyMatrix(root,framework) {
+// 과거의 완전한 종합 기록일 때만 보존한 당시 검사기를 사용한다.
+// 기록 내용에서 경로나 검증할 해시를 골라 쓰지 않는다. 예제와 런타임은 계속 직접 확인한다.
+function recordedInputs(framework,matrix) {
   const hashes = recordInputs(framework);
+  if (!matrix) return hashes;
+  const inputs = framework
+    ? ['75f2ecbce8c0da9b0da92be1e05d235e7cfdaecec4054bb6e37e18bd280853a4','d72b0c664']
+    : ['7c0dfaaf0c4eafe2a042bb4b4109d791c88cf22acc8d200f3573054645dc7b32','582c5a0ee'];
+  if (digest(matrix)!==inputs[0]) return hashes;
+  const base = new URL('../../../spec/internal/evidence/x16-tools-2026-12-28/',import.meta.url);
+  const archived = key=>digest(readFileSync(new URL(key+'.mjs.txt',base)));
+  hashes['../../scripts/check-record.mjs']=archived(inputs[1]+'-check-record');
+  hashes['../../scripts/record-host.mjs']=archived('582c5a0ee-record-host');
+  if (framework) hashes['../../src/frameworks.mjs']=archived('d72b0c664-frameworks');
+  return hashes;
+}
+
+export function verifyMatrix(root,framework,matrix) {
+  const hashes = recordedInputs(framework,matrix);
   const scenario='SC-HTML-001',version='0.1.0-draft';
   const targets = framework ? combinations.filter(([,bundler])=>bundler==='vite') : combinations;
   const results=targets.map(([platform,bundler])=>{

@@ -73,7 +73,7 @@ export function issueText(issue) {
   const valid = typeof file === 'string' && !file.startsWith('/') && !file.split('/').includes('..') &&
     !/[\\:\p{C}]/u.test(file);
   const source = code === 'PROJECT' ? 'App.css' : valid ? file.split('/').at(-1) : null;
-  const name = source && /^[\p{L}\p{M}\p{N}._ -]{1,64}\.[cm]?[jt]sx?$/u.test(source) ? source :
+  const name = source && /^[\p{L}\p{M}\p{N}._ -]{1,64}\.(?:[cm]?[jt]sx?|vue|svelte)$/u.test(source) ? source :
     code === 'PROJECT' ? 'App.css' : '';
   const position = [line,column].every(n=>Number.isSafeInteger(n) && n>=1 && n<=99999999);
   const location = name && position ? name+':'+line+':'+column : name;

@@ -96,6 +96,9 @@ test('모바일 오류 화면에는 종류와 검증한 원본 파일 위치만 
     assert.equal(issueText({...error,file}).split('\n')[0],'실행 오류');
   }
   assert.equal(issueText({code:'BUILD',details:{file:'App.jsx',line:0,column:7}}).split('\n')[0],'빌드 오류  ·  App.jsx');
+  for (const file of ['App.vue','App.svelte']) {
+    assert.equal(issueText({code:'BUILD',details:{file,line:4,column:1}}).split('\n')[0],'빌드 오류  ·  '+file+':4:1');
+  }
   assert.doesNotMatch(issueText(error),/PRIVATE|src/);
 });
 

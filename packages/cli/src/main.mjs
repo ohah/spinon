@@ -115,8 +115,11 @@ export default function App() {
   if (command === 'build' || analyze || graph) demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
   const {directory:dir,renderer,framework} = projectInfo(o.project);
-  if (framework) demand((command==='build' || analyze) && (!o.bundler || o.bundler==='vite'),
-    'USAGE','Vue와 Svelte 문서 프로젝트는 Vite의 build와 analyze를 지원합니다.');
+  if (framework) {
+    demand((command==='build' || command==='dev' || analyze) && (!o.bundler || o.bundler==='vite') && !o.pick,
+      'USAGE','Vue와 Svelte는 Vite의 build, analyze와 dev를 지원합니다. --pick은 사용할 수 없습니다.');
+    o.framework = framework;
+  }
   if (command === 'dev') o.renderer ??= renderer;
   demand(!o.pick || o.renderer === 'document','USAGE','--pick은 문서 앱 개발에서만 사용할 수 있습니다.');
   if (renderer && graph) throw new Diagnostic('USAGE','문서 앱은 build, analyze와 dev에서 사용할 수 있습니다.');

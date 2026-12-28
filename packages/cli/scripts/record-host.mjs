@@ -81,20 +81,14 @@ export function mobile(platform,dir,pkg,id,socket) {
   assert.equal(pkg.dev,false);
   assert.equal(pkg.app,ios ? 'Spinon.app' : 'Spinon.apk');
   const app = preview(target,dir,pkg);
-  const apple = (...args)=>run(process.env.IDB||'idb',['--companion',socket,...args]);
-  const android = (...args)=>run(adb,['-s',id,'shell',...args]).trim();
-  function tap(x,y) {
-    if (ios) apple('ui','tap',x,y);
-    else android('input','tap',x,y);
-  }
+
+  const host = mobileInput(platform,pkg.id,id,socket);
+  const {android} = host;
   return {
     start() {
       let info;
       if (ios) {
-        assert.ok(socket);
-        const device = JSON.parse(apple('describe','--json'));
-        assert.equal(device.udid,id);
-        assert.equal(device.target_type,'simulator');
+        const device = host.device;
         const {width_points,height_points,density} = device.screen_dimensions;
         const locale = run('xcrun',[...simctl,'spawn',id,'defaults','read','NSGlobalDomain','AppleLocale']).trim();
         const dark = run('xcrun',[...simctl,'ui',id,'appearance']).trim()==='dark';
@@ -111,11 +105,34 @@ export function mobile(platform,dir,pkg,id,socket) {
       app.install();
       return {...info,app:pkg.id};
     },
-    observe() {
+    ...host,
+    close() { app.stop(); },
+  };
+}
+
+// 개발 세션은 CLI에서 설치·종료하므로 해당 기기의 관찰과 입력만 공유한다.
+export function mobileInput(platform,appId,id,socket) {
+  const ios = platform==='ios';
+  const apple = (...args)=>run(process.env.IDB||'idb',['--companion',socket,...args]);
+  const android = (...args)=>run(adb,['-s',id,'shell',...args]).trim();
+  function tap(x,y) {
+    if (ios) apple('ui','tap',x,y);
+    else android('input','tap',x,y);
+  }
+  let device;
+  if (ios) {
+    assert.ok(socket);
+    device = JSON.parse(apple('describe','--json'));
+    assert.equal(device.udid,id);
+    assert.equal(device.target_type,'simulator');
+  }
+  return {
+    device,android,
+    observe(title='출석 기록') {
       if (ios) {
         const rows = JSON.parse(apple('ui','describe-all'));
         if (!rows.some(x=>x.role==='AXApplication' && x.AXLabel==='스피논') ||
-            !rows.some(x=>x.AXLabel==='출석 기록')) return [];
+            !rows.some(x=>x.AXLabel===title)) return [];
         const summary = ({AXLabel:label,AXValue:value,enabled,role,frame})=>({label,value,enabled,role,frame});
         return rows.filter(x=>['AXApplication','AXImage','AXStaticText','AXButton','AXLink','AXTextField','AXGroup'].includes(x.role))
           .map(row=>{
@@ -130,7 +147,7 @@ export function mobile(platform,dir,pkg,id,socket) {
             return item;
           });
       }
-      return JSON.parse(run('python3',['-I','-S','-c',extract,pkg.id],
+      return JSON.parse(run('python3',['-I','-S','-c',extract,appId],
         run(adb,['-s',id,'exec-out','uiautomator','dump','/dev/tty'])));
     },
     capture(file) {
@@ -148,6 +165,5 @@ export function mobile(platform,dir,pkg,id,socket) {
       }
     },
     tap,
-    close() { app.stop(); },
   };
 }
