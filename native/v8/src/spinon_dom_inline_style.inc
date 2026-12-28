@@ -40,14 +40,19 @@ R"SPINONJS(
   }
   function propertyNamesOf(style) {
     const element = ownerOfStyle(style);
-    return inlineStyles.get(element) === style ? inlineData(element).names : [];
+    return inlineStyles.get(element) === style ? inlineData(element).names : computedNamesFor(element);
   }
   function inlineStyleFor(element) {
     requireNodeType(element, 1, "Element");
     let style = inlineStyles.get(element);
     if (style) return style;
-    const names = () => inlineData(element).names;
-    style = new Proxy(Object.create(CSSStyleDeclaration.prototype), {
+    style = declarationFor(element);
+    inlineStyles.set(element, style);
+    return style;
+  }
+  function declarationFor(element) {
+    const names = () => propertyNamesOf(style);
+    const style = new Proxy(Object.create(CSSStyleDeclaration.prototype), {
       get(target, key, receiver) {
         if (inlineIndex(key)) return names()[Number(key)];
         return Reflect.get(target, key, receiver);
@@ -60,7 +65,8 @@ R"SPINONJS(
         return inlineIndex(key) || Reflect.set(target, key, value, receiver);
       },
       defineProperty(target, key, descriptor) {
-        return !inlineIndex(key) && Reflect.defineProperty(target, key, descriptor);
+        if (inlineIndex(key)) return !("get" in descriptor || "set" in descriptor) && descriptor.configurable !== false;
+        return Reflect.defineProperty(target, key, descriptor);
       },
       deleteProperty(target, key) {
         if (inlineIndex(key)) return Number(key) >= names().length;
@@ -76,7 +82,6 @@ R"SPINONJS(
       },
       preventExtensions() { return false; },
     });
-    inlineStyles.set(element, style);
     styleOwner.set(style, element);
     return style;
   }

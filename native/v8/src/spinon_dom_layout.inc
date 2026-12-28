@@ -73,6 +73,17 @@ R"SPINONJS(
     });
   }
   const knownProperties = new Set(propertyNames.values());
+  // 기준 브라우저의 번호 목록에는 축약형이 없다. 지원하는 개별 속성만 정렬한다.
+  const computedNames = [...knownProperties].filter(name =>
+    name !== "overflow" && boxEdges.get(name)?.[1] !== -1).sort();
+  function computedNamesFor(element) {
+    const data = layoutFor(element);
+    return computedNames.filter(name => {
+      const side = boxEdges.get(name);
+      const key = side ? side[0] : name;
+      return Object.hasOwn(data, key) && data[key] != null;
+    });
+  }
   function ownerOfStyle(style) {
     const owner = styleOwner.get(style);
     if (!owner) throw new TypeError("CSSStyleDeclaration 객체가 필요합니다");
@@ -88,7 +99,7 @@ R"SPINONJS(
     // 사방과 두 축의 축약은 같은 장면을 한 번 읽은 값만 쓴다.
     if (boxEdges.has(name)) {
       const [key, index] = boxEdges.get(name);
-      if (!Object.hasOwn(data, key)) return "";
+      if (!Object.hasOwn(data, key) || data[key] == null) return "";
       const values = data[key].map(resolvedPixels);
       if (index !== -1) return values[index];
       const [t, r, b, l] = values;
@@ -148,6 +159,9 @@ R"SPINONJS(
       return writeStyle(editableStyle(this), 3, toDOMString(name));
     }
   }
+  Object.defineProperty(CSSStyleDeclaration.prototype, Symbol.iterator, {
+    configurable: true, writable: true, value: Array.prototype.values,
+  });
   function defineDeclarationProperty(property, name) {
     Object.defineProperty(CSSStyleDeclaration.prototype, property, {
       configurable: true, enumerable: true,
@@ -163,9 +177,7 @@ R"SPINONJS(
     if (pseudo != null && toDOMString(pseudo) !== "") {
       fail("NotSupportedError", "가상 요소의 계산 스타일은 지원하지 않습니다");
     }
-    const style = Object.create(CSSStyleDeclaration.prototype);
-    styleOwner.set(style, element);
-    return style;
+    return declarationFor(element);
   }
   for (const ctor of [DOMRect, DOMRectReadOnly, CSSStyleDeclaration, getComputedStyle]) {
     Object.defineProperty(globalThis, ctor.name, {configurable: true, writable: true, value: ctor});

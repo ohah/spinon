@@ -35,10 +35,27 @@ console.log(style.marginLeft, style.getPropertyValue('border-top-width'), style.
 
 - HTML 문서 앱에서 margin, padding, borderWidth와 각 네 방향, backgroundColor, opacity, visibility, overflow, overflowX, overflowY를 추가로 읽는다. 물리 방향은 위·오른쪽·아래·왼쪽 순서다. 예를 들어 borderLeftWidth는 border-left-width다. 축약 속성 하나는 한 번의 장면 조회에서 같은 값을 줄여 표현한다.
 - 배치에서 얻은 사방의 값은 상자가 있을 때만 제공한다. CSS 길이 문자열은 여섯 유효 숫자로 표시한다. 테두리는 기기 배율에 맞춰진 실제 두께이며 getBoundingClientRect의 숫자는 그대로다. 색은 원본 계산값의 sRGB로 변환한다. 완전히 투명한 배경도 RGB를 보존한다. opacity는 요소 자체의 값이다.
-- 계산값에 쓰거나 setProperty 또는 removeProperty를 호출하면 NoModificationAllowedError다. 연결하지 않은 요소, 해당 값을 계산하지 않는 프로필은 빈 문자열을 돌려준다. 속성 열거·전체 cssText와 CSSStyleSheet 변경은 제공하지 않는다. 자동 여백, 백분율과 모든 색 문법, 임의 정밀도의 브라우저별 문자열 일치는 확인하지 않았다.
+- 계산값에 쓰거나 setProperty 또는 removeProperty를 호출하면 NoModificationAllowedError다. 연결하지 않은 요소, 해당 값을 계산하지 않는 프로필은 빈 문자열을 돌려준다. 전체 cssText와 CSSStyleSheet 변경은 제공하지 않는다. 자동 여백, 백분율과 모든 색 문법, 임의 정밀도의 브라우저별 문자열 일치는 확인하지 않았다.
 
 ## 소유와 비용
 
 [표면 호스트](../../crates/spinon-ffi/src/runtime_gpu/presentation.rs)가 약한 참조로 등록한 함수는 제출이 끝났고 현재 순번이 맞을 때만 장면 참조를 복사한다. 물리 패널에 표시된 시각까지 확인하지 않는다. [런타임](../../crates/spinon-runtime/src/session/ua_cascade/dom_layout.rs)은 문서 세대·문서와 렌더 트리 변경 번호, 최신 요청과 두 작업의 완료 키, 장면 키를 대조한다. 스크롤은 제출 장면의 현재 값을 사용한다. 장면 잠금과 스타일 잠금을 겹치지 않고 각각 즉시 시도한다. 잠금을 풀고 나서 속성과 상자를 찾는다. 화면 제출이나 스타일 재계산을 강제하지 않는다.
 
 조회 1회마다 [문서 연결](../../crates/spinon-runtime/src/host/document/query.rs)을 조상 방향으로 따라가고 스타일·장면 상자를 선형으로 찾는다. 0 크기에 한해 배치 프레임도 찾는다. 기존 여백·테두리와 패딩 표를 완료 배치 수명 동안 노드 수에 비례해 보관한다. JS는 사각형의 숫자나 스타일 대상 객체를 보관한다. C++에서 종류 10의 문자열 버퍼는 UTF-16 2,048단위다. 크기와 복사를 따로 조회하지 않고 한 번만 읽는다. 원본 CSS와 임의의 속성 문자열은 넘기지 않는다. 프레임마다 긴 목록의 모든 속성을 읽는 비용은 측정하지 않았다.
+
+## 이름과 번호 조회
+
+2026-12-29 · 0.1.0-draft · [계획](../../plan/c29-computed-indices.md) · [Chrome과 여섯 앱](evidence/c29-computed-indices-2026-12-29/README.md)
+
+```js
+const style = getComputedStyle(document.getElementById('box'))
+for (const name of style) {
+  console.log(name, style.getPropertyValue(name))
+}
+console.log(style.length, style[0], style.item(0))
+```
+
+- 웹은 브라우저의 전체 목록을 쓴다. 모바일은 현재 제출 장면에서 값을 제공하는 개별 속성을 이름순으로 열거한다. 위 예제의 단일 블록에서 display, position, box-sizing, width, height, font-size, color, background-color, opacity, visibility, overflow-x, overflow-y 및 네 방향의 margin·padding·border 폭 12개로 총 24개다. 축약형 margin, padding, border-width, overflow는 이름으로 직접 읽는다. 사용자 지정 속성은 열거하지 않는다.
+- length와 0부터 시작하는 번호, item, for…of, Array.from을 쓸 수 있다. 없는 번호에서 item은 빈 문자열, 번호 접근은 undefined다. 번호는 열거 가능하고 쓸 수 없다. 쓰기를 시도해도 이름과 값은 바뀌지 않는다. item의 인수 생략과 Symbol 및 잘못된 수신자는 TypeError다.
+- [인라인 선언](0153-inline-style.md)은 선언 순서와 수정 권한을 유지한다. 같은 요소라도 getComputedStyle을 다시 호출하면 다른 객체를 얻는다. 두 종류의 반복자는 다음 번호를 읽을 때 현재 목록을 사용한다. 분리된 요소의 계산 목록은 비어 있다. 아직 제출 전인 장면에는 InvalidStateError가 발생할 수 있다.
+- 모바일에서 지원 목록의 길이와 각 번호를 읽을 때마다 현재 장면을 조회한다. 전체 열거는 한 시점의 복사본이 아니다. 긴 목록에서의 순회 비용과 모든 브라우저의 확장 속성·객체 봉인 동작은 미검증이다.

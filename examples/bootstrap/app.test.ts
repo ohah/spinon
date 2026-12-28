@@ -818,3 +818,46 @@ test("뷰포트 밖의 조상 창은 여백과 별개이며 축마다 백분율�
   expect(small.rootBounds!.x).toBeCloseTo(-16/2.625, 7);
   expect(small.rootBounds!.y).toBeCloseTo(-4/2.625, 7);
 });
+
+test("계산 스타일의 번호와 순회는 현재 장면에서 사용할 수 있는 개별 속성만 보여 준다", () => {
+  const {context, first, values} = observerSession();
+  const style = context.getComputedStyle(first);
+  const box = values[0];
+  Object.assign(box, {display:"block",height:20,width:30,position:"static",margin:[0,1,2,3],
+    "overflow-x":"hidden","overflow-y":"hidden",opacity:null});
+  const expected = ["display","height","margin-bottom","margin-left","margin-right","margin-top",
+    "overflow-x","overflow-y","position","width"];
+  expect(style.length).toBe(expected.length);
+  expect(Array.from(style)).toEqual(expected);
+  expect(Object.keys(style)).toEqual(expected.map((_,i) => String(i)));
+  expect(style.margin).toBe("0px 1px 2px 3px");
+  expect(style.overflow).toBe("hidden");
+  expect(style[2]).toBe("margin-bottom");
+  expect(Object.getOwnPropertyDescriptor(style, "2")).toEqual({
+    value:"margin-bottom",writable:false,configurable:true,enumerable:true,
+  });
+  expect(Reflect.set(style,"2","a")).toBe(true);
+  expect(Reflect.defineProperty(style,"2",{value:"a"})).toBe(true);
+  expect(Reflect.deleteProperty(style,"2")).toBe(false);
+  expect(style[2]).toBe("margin-bottom");
+  expect(Reflect.has(style,"01")).toBe(false);
+  expect(Reflect.has(style,String(style.length))).toBe(false);
+  expect(style.item(-1)).toBe("");
+  expect(style.item(2**32)).toBe("display");
+  const iterator = style[Symbol.iterator]();
+  expect(iterator.next().value).toBe("display");
+  box.stamp = "대기";
+  expect(() => style.length).toThrow(expect.objectContaining({name:"InvalidStateError"}));
+  expect(() => style[0]).toThrow(expect.objectContaining({name:"InvalidStateError"}));
+  box.stamp = "분리";
+  expect(iterator.next().done).toBe(true);
+  expect(style.length).toBe(0);
+  expect(style.item(0)).toBe("");
+  expect(style[0]).toBeUndefined();
+  expect(Object.keys(style)).toEqual([]);
+  box.stamp = "2";
+  Object.assign(box,{margin:null});
+  expect(style.length).toBe(expected.length-4);
+  expect(style.margin).toBe("");
+  expect(style.item(2)).toBe("overflow-x");
+});
