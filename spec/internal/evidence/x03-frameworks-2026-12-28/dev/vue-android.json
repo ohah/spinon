@@ -1,0 +1,221 @@
+{
+  "framework": "vue",
+  "platform": "android",
+  "bundler": "rspack",
+  "events": [
+    {
+      "type": "built",
+      "generation": 1
+    },
+    {
+      "type": "ready",
+      "generation": 1
+    },
+    {
+      "type": "submitted",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "reloaded",
+      "generation": 2
+    },
+    {
+      "type": "style-update",
+      "generation": 2
+    },
+    {
+      "type": "submitted",
+      "generation": 2
+    },
+    {
+      "type": "build-error",
+      "generation": 2,
+      "code": "BUILD",
+      "file": "App.vue",
+      "row": 26
+    },
+    {
+      "type": "diagnostic",
+      "code": "BUILD",
+      "file": "App.vue",
+      "row": 26
+    },
+    {
+      "type": "reloaded",
+      "generation": 3
+    },
+    {
+      "type": "submitted",
+      "generation": 3
+    },
+    {
+      "type": "reloaded",
+      "generation": 4
+    },
+    {
+      "type": "console",
+      "generation": 4,
+      "file": null,
+      "row": null
+    },
+    {
+      "type": "runtime-error",
+      "generation": 4,
+      "code": "RUNTIME",
+      "file": "App.vue",
+      "row": 2
+    },
+    {
+      "type": "reloaded",
+      "generation": 5
+    },
+    {
+      "type": "submitted",
+      "generation": 5
+    }
+  ],
+  "steps": [
+    {
+      "stage": "initial",
+      "generation": 1,
+      "instance": "12650",
+      "revision": 1,
+      "input": 14,
+      "background": [
+        0.8392156958580017,
+        0.8784313797950745,
+        0.9450980424880981,
+        1
+      ],
+      "source": "gpu-submit",
+      "title": "출석 기록",
+      "status": "기록 없음",
+      "value": "번호",
+      "frame": {
+        "x": 74,
+        "y": 388,
+        "width": 693,
+        "height": 137
+      }
+    },
+    {
+      "stage": "typed",
+      "generation": 1,
+      "instance": "12650",
+      "revision": 2,
+      "input": 14,
+      "background": [
+        0.1411764770746231,
+        0.30980393290519714,
+        0.7921568751335144,
+        1
+      ],
+      "source": "gpu-submit",
+      "title": "출석 기록",
+      "status": "입력 73",
+      "value": "73",
+      "frame": {
+        "x": 74,
+        "y": 388,
+        "width": 693,
+        "height": 137
+      }
+    },
+    {
+      "stage": "style",
+      "generation": 2,
+      "instance": "12650",
+      "revision": 3,
+      "input": 14,
+      "background": [
+        0.019607843831181526,
+        0.47843137383461,
+        0.25882354378700256,
+        1
+      ],
+      "source": "gpu-submit",
+      "title": "출석 기록",
+      "status": "입력 73",
+      "value": "73",
+      "frame": {
+        "x": 74,
+        "y": 388,
+        "width": 693,
+        "height": 137
+      }
+    },
+    {
+      "stage": "error",
+      "generation": 2,
+      "instance": "12650",
+      "revision": 3,
+      "input": 14,
+      "background": [
+        0.019607843831181526,
+        0.47843137383461,
+        0.25882354378700256,
+        1
+      ],
+      "source": "gpu-submit",
+      "title": "출석 기록",
+      "status": "입력 73",
+      "value": "73",
+      "frame": {
+        "x": 74,
+        "y": 388,
+        "width": 693,
+        "height": 137
+      }
+    },
+    {
+      "stage": "fixed",
+      "generation": 3,
+      "instance": "13183",
+      "revision": 4,
+      "input": 14,
+      "background": [
+        0.8392156958580017,
+        0.8784313797950745,
+        0.9450980424880981,
+        1
+      ],
+      "source": "gpu-submit",
+      "title": "수정 완료",
+      "status": "기록 없음",
+      "value": "번호",
+      "frame": {
+        "x": 74,
+        "y": 388,
+        "width": 693,
+        "height": 137
+      }
+    },
+    {
+      "stage": "recovery",
+      "generation": 5,
+      "instance": "13424",
+      "revision": 5,
+      "input": 14,
+      "background": [
+        0.8392156958580017,
+        0.8784313797950745,
+        0.9450980424880981,
+        1
+      ],
+      "source": "gpu-submit",
+      "title": "출석 기록",
+      "status": "기록 없음",
+      "value": "번호",
+      "frame": {
+        "x": 74,
+        "y": 388,
+        "width": 693,
+        "height": 137
+      }
+    }
+  ]
+}

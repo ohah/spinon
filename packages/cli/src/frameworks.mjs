@@ -40,7 +40,8 @@ async function component(source,filename,framework,mobile,dev,boundary) {
 }
 
 // 생성한 진입점과 컴파일러가 참조하는 런타임은 CLI에서 고정한 한 인스턴스로 통일한다.
-export async function compileFramework(directory,platform,mode,framework) {
+export async function compileFramework(directory,platform,mode,framework,bundler='vite') {
+  demand(['vite','rspack'].includes(bundler),'USAGE','번들러를 확인하세요.');
   demand(['vue','svelte'].includes(framework),'USAGE','프레임워크 이름을 확인하세요.');
   const mobile = platform !== 'web';
   const {shell,css} = appShell(directory);
@@ -75,25 +76,31 @@ export async function compileFramework(directory,platform,mode,framework) {
     },
   };
   try {
-    const result = await build({
-      root:directory,configFile:false,envFile:false,publicDir:false,mode,logLevel:'silent',
-      plugins:[plugin,boundary.plugin],
-      define:{'process.env.NODE_ENV':JSON.stringify(mode),__VUE_OPTIONS_API__:true,
-        __VUE_PROD_DEVTOOLS__:false,__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:false},
-      build:{write:false,minify:false,target:'es2022',sourcemap:'hidden',
-        lib:{entry,name:'Spinon',formats:['iife'],fileName:()=>'app.js'},
-        rolldownOptions:{experimental:{attachDebugInfo:'none'},
-          output:{sourcemapPathTransform:source=>nameFor(source,directory)}}},
-    });
-    const output = result[0].output;
-    const chunks = output.filter(item=>item.type==='chunk');
-    [chunk] = chunks;
-    demand(chunks.length===1 && chunk.isEntry && !chunk.imports.length && !chunk.dynamicImports.length &&
-      chunk.map && !output.some(item=>item.type==='asset' && !item.fileName.endsWith('.map')),
-      'BUILD','하나의 JS와 소스맵, App.css만 지원합니다.');
+    if (bundler==='rspack') {
+      const {rspackBuild} = await import('./rspack.mjs');
+      chunk = await rspackBuild({directory,mode,source:js,boundary,nameFor,renderer:'document',
+        component:{framework,mobile,transform:plugin.transform}});
+    } else {
+      const result = await build({
+        root:directory,configFile:false,envFile:false,publicDir:false,mode,logLevel:'silent',
+        plugins:[plugin,boundary.plugin],
+        define:{'process.env.NODE_ENV':JSON.stringify(mode),__VUE_OPTIONS_API__:true,
+          __VUE_PROD_DEVTOOLS__:false,__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:false},
+        build:{write:false,minify:false,target:'es2022',sourcemap:'hidden',
+          lib:{entry,name:'Spinon',formats:['iife'],fileName:()=>'app.js'},
+          rolldownOptions:{experimental:{attachDebugInfo:'none'},
+            output:{sourcemapPathTransform:source=>nameFor(source,directory)}}},
+      });
+      const output = result[0].output;
+      const chunks = output.filter(item=>item.type==='chunk');
+      [chunk] = chunks;
+      demand(chunks.length===1 && chunk.isEntry && !chunk.imports.length && !chunk.dynamicImports.length &&
+        chunk.map && !output.some(item=>item.type==='asset' && !item.fileName.endsWith('.map')),
+        'BUILD','하나의 JS와 소스맵, App.css만 지원합니다.');
+    }
   } catch (error) {
-    if (error instanceof Diagnostic) throw error;
     if (boundary.failure) throw boundary.failure;
+    if (!problem && error instanceof Diagnostic) throw error;
     throw new Diagnostic('BUILD','컴포넌트와 import 경로를 확인하세요.',problem ??
       {file,reason:String(error.message).replaceAll(directory+'/','').split('\n')[0].slice(0,180)});
   }
@@ -105,6 +112,6 @@ export async function compileFramework(directory,platform,mode,framework) {
   const html=shell.replace('</body></html>','<script src="./app.js"></script></body></html>');
   const files = [['app.js',code],['app.js.map',map],mobile?['shell.html',shell]:['index.html',html]]
     .map(([name,data])=>({name,bytes:Buffer.byteLength(data),sha256:createHash('sha256').update(data).digest('hex')}));
-  return {code,map,html,shell,css,report:{schemaVersion:1,platform,mode,framework,bundler:'vite',renderer:'document',
+  return {code,map,html,shell,css,report:{schemaVersion:1,platform,mode,framework,bundler,renderer:'document',
     files,modules,...boundary.result(),finishedAt:new Date().toISOString(),buildMs:Math.round(performance.now()-start)}};
 }

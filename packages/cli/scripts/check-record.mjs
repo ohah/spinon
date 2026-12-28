@@ -32,9 +32,8 @@ mkdirSync(out,{mode:0o700});
 const write = (file,data) => writeFileSync(join(out,file),JSON.stringify(data,null,2)+'\n',{flag:'wx'});
 const frames = [];
 const {framework} = report;
-const hashes = recordInputs(framework);
+const hashes = recordInputs(framework,bundler);
 if (framework) {
-  assert.equal(bundler,'vite');
   const map = JSON.parse(load('app.js.map'));
   const entry = 'App.'+framework;
   assert.equal(digest(map.sourcesContent[map.sources.indexOf(entry)]),hashes[entry]);

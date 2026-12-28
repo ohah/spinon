@@ -11,8 +11,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 const cli = fileURLToPath(new URL('../src/main.mjs',import.meta.url));
-for (const framework of ['vue','svelte']) {
-  test(framework+' 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작',async t=>{
+for (const bundler of ['vite','rspack']) for (const framework of ['vue','svelte']) {
+  test(bundler+' '+framework+' 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작',async t=>{
     const root = mkdtempSync(join(tmpdir(),'spinon-framework-'));
     t.after(()=>rmSync(root,{force:true,recursive:true}));
     const project = join(root,'app');
@@ -20,7 +20,7 @@ for (const framework of ['vue','svelte']) {
     const file = 'App.'+framework;
     const entry = join(project,file);
     const source = readFileSync(entry,'utf8');
-    const child = spawn(process.execPath,[cli,'dev','--project',project,'--json'],
+    const child = spawn(process.execPath,[cli,'dev','--project',project,'--bundler',bundler,'--json'],
       {stdio:['ignore','pipe','inherit']});
     const exit = once(child,'exit');
     t.after(async ()=>{
@@ -38,6 +38,7 @@ for (const framework of ['vue','svelte']) {
       }
       assert.fail(JSON.stringify({type,generation,events}));
     }
+    assert.equal((await wait('built',1)).bundler,bundler);
     const {url} = await wait('ready',1);
     const get = async path=>(await fetch(url+path)).text();
     const token = (await get('')).match(/\/frame\/([a-f0-9]{32})\//)[1];
@@ -63,7 +64,7 @@ for (const framework of ['vue','svelte']) {
     await wait('reloaded',4);
     const {compileFramework} = await import('../src/frameworks.mjs');
     for (const platform of ['web','android']) {
-      const {code,map}=await compileFramework(project,platform,'development',framework);
+      const {code,map}=await compileFramework(project,platform,'development',framework,bundler);
       const lines=code.split('\n');
       const index=lines.findIndex(text=>/throw new Error\(['"]test['"]\)/.test(text));
       assert.ok(index>=0);

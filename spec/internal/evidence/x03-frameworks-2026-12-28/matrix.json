@@ -1,0 +1,85 @@
+[
+  {
+    "scenario": "SC-HTML-001",
+    "version": "0.1.0-draft",
+    "hashes": {
+      "App.vue": "f51a53f7e2e6ddbfcfe01b28ac3c22037ae2346c0d1135392185c26f76d1af78",
+      "App.css": "fc0e22586b259c2d89ff2e084d8d2c6048123d82c2d6762d35a0b9c07cede076",
+      "../../../../assets/spinon-icon-192.png": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+      "../../scripts/check-record.mjs": "d865b17c3a8c9f248a1a15c2e356230162e53192f28ddec1ceb5fb05b69c70c9",
+      "../../scripts/record-host.mjs": "c66ce2879f5ef50d1a9a0f8fe70f3dec190e90d18f031a3b9e9703af402ef777",
+      "../../src/frameworks.mjs": "882affa00ca5042d309b6a49a479b6e10d1ad4db241bc5550e879cfcf7e9a776",
+      "../../../renderer/src/document.mjs": "8f0a517fa504d456c2e37525cc86028c1b252f5e2f7eeb5a850cd1bd10cdf84b",
+      "../../../vue/src/document.mjs": "3fb7461551bb4eb68ffc7cb06c0b710f4dc092037f09f0cd22926f109c7d6051",
+      "../../src/rspack.mjs": "15a5bc846e196a3880346b797176f8188d174d8f9455dd7275f49828fd778829",
+      "../../src/rspack-component.cjs": "a8bc7357cfe644ca6fba1a97d6923fa536bdc56b05ac415be929acb3096682b8"
+    },
+    "results": [
+      {
+        "platform": "web",
+        "bundler": "rspack",
+        "report": "8bf5834c3bbc89d7343c343b3d5fe0f94f86d496a5eb6ea219ccb9cf6a2590ef",
+        "snapshots": [
+          "de6ebbcbab0c8310a5466f53035e11a1662014a3b923d6d11c8d790df8cf5315",
+          "84266ac097f9360c0961cc068673983a943de429f21fd07d4a2838cdc104ee85",
+          "4ee942a51029cc9fea5c0699d0aaa7a4386dc991d569f121719b13ae6405a028",
+          "4ee942a51029cc9fea5c0699d0aaa7a4386dc991d569f121719b13ae6405a028",
+          "de6ebbcbab0c8310a5466f53035e11a1662014a3b923d6d11c8d790df8cf5315"
+        ]
+      },
+      {
+        "platform": "android",
+        "bundler": "rspack",
+        "report": "ff3bf8edc52becdb05816e25595676b93ebdbd6780fcfc90430ec6e1a8a5eca7"
+      },
+      {
+        "platform": "ios",
+        "bundler": "rspack",
+        "report": "6eb7c450348ee751ebedbfc71142df20b7884041127ef6a8277bc62ec768592d"
+      }
+    ],
+    "framework": "vue"
+  },
+  {
+    "scenario": "SC-HTML-001",
+    "version": "0.1.0-draft",
+    "hashes": {
+      "App.svelte": "f110ce98ca4ad806043bf0972e28ea08bbb0da0923577b12bae0d12d80635720",
+      "App.css": "fc0e22586b259c2d89ff2e084d8d2c6048123d82c2d6762d35a0b9c07cede076",
+      "../../../../assets/spinon-icon-192.png": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+      "../../scripts/check-record.mjs": "d865b17c3a8c9f248a1a15c2e356230162e53192f28ddec1ceb5fb05b69c70c9",
+      "../../scripts/record-host.mjs": "c66ce2879f5ef50d1a9a0f8fe70f3dec190e90d18f031a3b9e9703af402ef777",
+      "../../src/frameworks.mjs": "882affa00ca5042d309b6a49a479b6e10d1ad4db241bc5550e879cfcf7e9a776",
+      "../../../renderer/src/document.mjs": "8f0a517fa504d456c2e37525cc86028c1b252f5e2f7eeb5a850cd1bd10cdf84b",
+      "../../../svelte/src/document.mjs": "ffdaa269c5784724d54c353f3345dc8cd1fe76d0c1e784c68bf7b103b71042f6",
+      "../../../svelte/src/renderer.mjs": "bfb2274fa0b6d9230585c9cb61fcdbb19d114af2f6f1a1d6f736a1ea77a27aaf",
+      "../../src/rspack.mjs": "15a5bc846e196a3880346b797176f8188d174d8f9455dd7275f49828fd778829",
+      "../../src/rspack-component.cjs": "a8bc7357cfe644ca6fba1a97d6923fa536bdc56b05ac415be929acb3096682b8"
+    },
+    "results": [
+      {
+        "platform": "web",
+        "bundler": "rspack",
+        "report": "5e3daa42ab13c1500da7f909f38e7c32aafef555286148e0de6b7c3999ee93f1",
+        "snapshots": [
+          "de6ebbcbab0c8310a5466f53035e11a1662014a3b923d6d11c8d790df8cf5315",
+          "84266ac097f9360c0961cc068673983a943de429f21fd07d4a2838cdc104ee85",
+          "4ee942a51029cc9fea5c0699d0aaa7a4386dc991d569f121719b13ae6405a028",
+          "4ee942a51029cc9fea5c0699d0aaa7a4386dc991d569f121719b13ae6405a028",
+          "de6ebbcbab0c8310a5466f53035e11a1662014a3b923d6d11c8d790df8cf5315"
+        ]
+      },
+      {
+        "platform": "android",
+        "bundler": "rspack",
+        "report": "e385c443825df718b0211c45855b29b1730b67065d9d2a386b8ec3ab8caf5a52"
+      },
+      {
+        "platform": "ios",
+        "bundler": "rspack",
+        "report": "c812cc7e7a2045d79153dfa908167e55b2e3e438393dd7dd064d4645aca79c6a"
+      }
+    ],
+    "framework": "svelte"
+  }
+]

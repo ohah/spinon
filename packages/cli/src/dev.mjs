@@ -180,7 +180,7 @@ export async function dev(directory, device, options, emit) {
       }
     });
     const build = options.framework
-      ? () => compileFramework(directory,device.platform,'development',options.framework)
+      ? () => compileFramework(directory,device.platform,'development',options.framework,options.bundler)
       : devCompiler(compile,directory,device.platform,options.bundler,options.renderer);
     const initial = await build();
     const pkg = mobile ? nativeBuild(device.platform,initial.code,work,true,initial.shell,options.pick) : null;

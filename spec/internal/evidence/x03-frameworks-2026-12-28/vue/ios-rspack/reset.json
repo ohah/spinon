@@ -1,0 +1,86 @@
+[
+  {
+    "label": "스피논",
+    "value": null,
+    "enabled": true,
+    "role": "AXApplication",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    }
+  },
+  {
+    "label": "스피논",
+    "value": null,
+    "enabled": true,
+    "role": "AXImage",
+    "frame": {
+      "y": 90,
+      "x": 28,
+      "width": 44,
+      "height": 44
+    }
+  },
+  {
+    "label": "출석 기록",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 96,
+      "x": 84,
+      "width": 96.46354166666669,
+      "height": 32
+    }
+  },
+  {
+    "label": "번호",
+    "value": "번호",
+    "enabled": true,
+    "role": "AXTextField",
+    "frame": {
+      "y": 158,
+      "x": 28,
+      "width": 264,
+      "height": 52
+    }
+  },
+  {
+    "label": "저장",
+    "value": null,
+    "enabled": false,
+    "role": "AXButton",
+    "frame": {
+      "y": 222,
+      "x": 28,
+      "width": 264,
+      "height": 52
+    }
+  },
+  {
+    "label": "기록 없음",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 286,
+      "x": 28,
+      "width": 346,
+      "height": 32
+    }
+  },
+  {
+    "label": "다시 쓰기",
+    "value": null,
+    "enabled": true,
+    "role": "AXLink",
+    "frame": {
+      "y": 330,
+      "x": 28,
+      "width": 346,
+      "height": 42
+    }
+  }
+]

@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { SourceMap } from 'node:module';
 import { compile } from '../src/bundle.mjs';
 import { select } from '../src/common.mjs';
@@ -131,52 +131,62 @@ test('지원하지 않는 프레임워크로 프로젝트 폴더를 남기지 �
   assert.equal(existsSync(dir),false);
 });
 
-for (const framework of ['vue','svelte']) {
-  test(framework+' 프로젝트를 저장소 밖에서 생성하고 원본·CSS·PNG와 대상별 모듈을 확인한다',async t=>{
+for (const bundler of ['vite','rspack']) for (const framework of ['vue','svelte']) {
+  test(bundler+' '+framework+' 프로젝트를 저장소 밖에서 생성하고 원본·CSS·PNG와 대상별 모듈을 확인한다',async t=>{
     const {compileFramework} = await import('../src/frameworks.mjs');
     const parent=work(t), dir=join(parent,'참가 기록'), out=join(parent,'외부 출력');
     const entry='App.'+framework;
     assert.equal(call(0,'create',dir,'--framework',framework).entry,entry);
     call(3,'create',dir,'--framework',framework);
-    const build=['build','--project',dir,'--out',out];
-    call(2,...build,'--bundler','rspack');
+    const build=['build','--project',dir,'--out',out,'--bundler',bundler];
     call(2,'dev','--project',dir,'--pick');
-    call(2,'dev','--project',dir,'--bundler','rspack');
+    call(2,'dev','--project',dir,'--bundler','rspack','--pick');
     call(2,'graph','--project',dir,'--platform','ios','--out',out,'--app-id','org.test','--runtime-id','v1');
     assert.equal(existsSync(out),false);
     assert.equal(call(0,...build).framework,framework);
     call(3,...build);
     const report=JSON.parse(readFileSync(join(out,'report.json')));
     assert.equal(report.framework,framework);
+    assert.equal(report.bundler,bundler);
     assert.equal(report.execution,'browser');
     assert.ok(!report.modules.includes('spinon/renderer.mjs'));
     const source = readFileSync(join(dir,entry),'utf8');
-    const info = await compileFramework(dir,'android','production',framework);
+    const info = await compileFramework(dir,'android','production',framework,bundler);
     const map = JSON.parse(info.map);
     assert.equal(map.sourcesContent[map.sources.indexOf(entry)],source);
     assert.ok(map.sources.includes('spinon/renderer.mjs'));
     assert.ok(map.sources.includes('spinon/'+framework+'/document.mjs'));
     assert.ok(!map.sources.some(file=>file.startsWith('/') || file.includes('spinon-case-') || file.includes('../')));
     assert.ok(!info.report.modules.some(file=>file.includes('react-reconciler/') || file.includes('@vue/runtime-dom/')));
-    const analysis = call(0,'analyze','--project',dir,'--out',join(parent,'분석'),'--platform','ios');
+    const analysis = call(0,'analyze','--project',dir,'--out',join(parent,'분석'),'--platform','ios','--bundler',bundler);
+    assert.equal(analysis.bundler,bundler);
     assert.equal(analysis.embedded.totals.image.count,1);
     assert.equal(analysis.embedded.totals.stylesheet.count,1);
     const config=join(dir,'spinon.json');
     writeFileSync(config,JSON.stringify({schemaVersion:1,framework,renderer:'document',entry:'App.jsx'}));
     call(3,...build.slice(0,3),'--out',join(parent,'다른 경로'));
   });
-  test(framework+' 컴포넌트 진단은 원래 스크립트 줄을 사용하고 잘못된 입력은 거절한다',async t=>{
+  test(bundler+' '+framework+' 컴포넌트 진단은 원래 스크립트 줄을 사용하고 잘못된 입력은 거절한다',async t=>{
     const {compileFramework} = await import('../src/frameworks.mjs');
     const dir=join(work(t),'앱'), entry='App.'+framework;
     call(0,'create',dir,'--framework',framework);
     const path=join(dir,entry), original=readFileSync(path,'utf8');
     const withScript=text=>writeFileSync(path,original.replace('\n','\n'+text+'\n'));
-    const compile=()=>compileFramework(dir,'ios','production',framework);
+    const compile=()=>compileFramework(dir,'ios','production',framework,bundler);
     withScript('console.log(window);');
     const {report}=await compile();
     assert.ok(report.diagnostics.some(item=>item.api==='window' && item.line===2 && item.file===entry));
     withScript("import fs from 'node:fs';");
     await assert.rejects(compile(),error=>error.code==='BUILD' && error.details.kind==='node-module' && error.details.line===2);
+    const local=join(dir,'node_modules','magic-string');
+    mkdirSync(local,{recursive:true});
+    writeFileSync(join(local,'package.json'),JSON.stringify({name:'magic-string',main:'index.js'}));
+    writeFileSync(join(local,'index.js'),"export default 'spinon-project-local-value';");
+    withScript("import local from 'magic-string'; console.log(local);");
+    assert.ok((await compile()).code.includes('spinon-project-local-value'));
+    writeFileSync(join(dir,'part.js'),'export default 42');
+    withScript("void import('./part.js');");
+    await assert.rejects(compile(),error=>error.code==='BUILD');
     writeFileSync(path,original+'<style>button {display:none}</style>');
     await assert.rejects(compile(),error=>error.code==='BUILD' && error.details.file===entry);
     writeFileSync(path,'<script>');

@@ -10,7 +10,8 @@ const loader = fileURLToPath(new URL('./rspack-source.cjs',import.meta.url));
 const name = 'SpinonSingleBundle';
 
 export class SpinonRspackPlugin {
-  constructor(entry,source,boundary) {
+  constructor(entry,source,boundary,component) {
+    this.component = component;
     this.entry = entry;
     this.source = source;
     this.boundary = boundary;
@@ -18,9 +19,18 @@ export class SpinonRspackPlugin {
   apply(compiler) {
     const virtual = new rspack.experiments.VirtualModulesPlugin({[this.entry]:this.source});
     virtual.apply(compiler);
+    if (this.component) compiler.hooks.normalModuleFactory.tap(name,factory=>{
+      // 컴파일러가 쓰는 패키지만 고정한다. 앱의 다른 의존성은 앱 폴더에서 찾는다.
+      factory.hooks.beforeResolve.tap(name,request=>{
+        if (/^(?:vue|@vue\/runtime-(?:core|dom)|@spinon\/(?:vue|svelte|router)|svelte)(?:\/|$)/.test(request.request)) {
+          request.context=dirname(import.meta.filename);
+        }
+      });
+    });
     compiler.hooks.thisCompilation.tap(name,compilation=>{
       rspack.NormalModule.getCompilationHooks(compilation).loader.tap(name,context=>{
         context.spinonInspect = this.boundary.plugin.transform;
+        if (this.component) context.spinonComponent = this.component.transform;
       });
       compilation.hooks.processAssets.tap({
         name,stage:rspack.Compilation.PROCESS_ASSETS_STAGE_REPORT,
@@ -34,10 +44,17 @@ export class SpinonRspackPlugin {
   }
 }
 
-export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=false,renderer,part}) {
+export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=false,renderer,part,component}) {
   const entry = join(directory,'.spinon-entry.jsx');
-  const plugin = new SpinonRspackPlugin(entry,source.replaceAll('spinon:', 'spinon-'),boundary);
+  const plugin = new SpinonRspackPlugin(entry,source.replaceAll('spinon:', 'spinon-'),boundary,component);
   const alias = {'spinon-app':join(directory,'App.jsx'),'spinon-host':renderer === 'document' ? documentHost : join(host,'../button-host.mjs')};
+  const plugins = [plugin];
+  if (component) {
+    alias['spinon-app'] = join(directory,'App.'+component.framework);
+    alias['vue$'] = component.mobile ? '@vue/runtime-core' : '@vue/runtime-dom';
+    plugins.push(new rspack.DefinePlugin({__VUE_OPTIONS_API__:true,
+      __VUE_PROD_DEVTOOLS__:false,__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:false}));
+  }
   if (renderer === 'document') alias['@spinon/react/virtual-list$'] = virtualList;
   alias['@spinon/router$'] = require.resolve('@spinon/router');
   for (const pkg of ['react','react-dom','react-reconciler','scheduler']) alias[pkg] = dirname(require.resolve(pkg));
@@ -55,9 +72,11 @@ export async function rspackBuild({directory,mode,source,boundary,nameFor,graph=
   });
   const compiler = rspack({
     context:directory, entry:graph ? {app:entry} : entry, mode, target:['web','es2022'], cache:false,devtool:'hidden-source-map',
-    plugins:[plugin],infrastructureLogging:{level:'error'},
+    plugins,infrastructureLogging:{level:'error'},
     resolve:{alias,extensions:['.js','.jsx','.ts','.tsx','.mjs','.json']},
     module:{rules:[
+      ...(component ? [{test:component.framework==='vue' ? /\.vue$/ : /\.svelte$/,
+        type:'javascript/auto',loader:fileURLToPath(new URL('./rspack-component.cjs',import.meta.url))}] : []),
       ...(renderer === 'document' ? [{test:/\.png$/i,type:'asset/inline'}] : []),
       {test:/\.[cm]?[jt]sx?$/,exclude:/node_modules/,enforce:'pre',loader},
       {test:/\.[cm]?jsx?$/,exclude:/node_modules/,use:[swc({syntax:'ecmascript',jsx:true})]},

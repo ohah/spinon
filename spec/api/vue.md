@@ -31,4 +31,4 @@ root.mount({
 
 ## 범위와 이력
 
-[브라우저와 두 가상 기기 비교](../internal/evidence/x04-vue-2026-12-28/README.md)는 Vite 8.3.1로 [템플릿](../../packages/vue/fixture/view.html)을 미리 컴파일했다. Chrome은 분리된 버튼 객체에 직접 click()을 호출해도 함수를 실행한다. 스피논은 [제거한 노드의 입력 정책](../0002-ui-tree-events.md#이벤트)을 따른다. [CLI의 Vue 프로젝트](cli.md#vue와-svelte-프로젝트)에서 script setup과 template으로 만든 [GPU 앱 입력](../internal/evidence/x16-frameworks-2026-12-28/README.md)을 확인했다. SFC 전체, 실기기 입력과 Rspack용 Vue는 미검증이다. 기존 공개 버전과 이전 절차는 없다.
+[브라우저와 두 가상 기기 비교](../internal/evidence/x04-vue-2026-12-28/README.md)는 Vite 8.3.1로 [템플릿](../../packages/vue/fixture/view.html)을 미리 컴파일했다. Chrome은 분리된 버튼 객체에 직접 click()을 호출해도 함수를 실행한다. 스피논은 [제거한 노드의 입력 정책](../0002-ui-tree-events.md#이벤트)을 따른다. [CLI의 Vue 프로젝트](cli.md#vue와-svelte-프로젝트)에서 script setup과 template으로 만든 [GPU 앱 입력](../internal/evidence/x16-frameworks-2026-12-28/README.md)을 확인했다. [Rspack 2.2.7 실행](../internal/evidence/x03-frameworks-2026-12-28/README.md)도 같은 입력을 사용했다. SFC 전체와 실기기 입력은 미검증이다. 기존 공개 버전과 이전 절차는 없다.

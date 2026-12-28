@@ -10,7 +10,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { mobileInput } from './record-host.mjs';
 
-const [path,android,ios,socket] = process.argv.slice(2);
+const [path,android,ios,socket,bundler='vite'] = process.argv.slice(2);
+assert.ok(['vite','rspack'].includes(bundler));
 assert.ok(path && socket);
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
@@ -30,14 +31,14 @@ async function check(framework,platform,id) {
   const css = join(project,'App.css');
   const original = read(file);
   const events = [];
-  const child = spawn(process.execPath,[cli,'dev',...flags,'--json'],{stdio:['ignore','pipe','pipe']});
+  const child = spawn(process.execPath,[cli,'dev',...flags,'--bundler',bundler,'--json'],{stdio:['ignore','pipe','pipe']});
   const exit = once(child,'exit');
   child.stderr.resume();
   createInterface({input:child.stdout}).on('line',line=>{
     const data=JSON.parse(line).data;
     if (!data) return;
-    const {type,generation,code,file,line:row} = data;
-    events.push({type,generation,code,file,row,...(type==='ready' && {app:data.app,url:data.url,session:data.session})});
+    const {type,generation,code,file,line:row,bundler:compiler} = data;
+    events.push({type,generation,code,file,row,compiler,...(type==='ready' && {app:data.app,url:data.url,session:data.session})});
   });
   async function until(label,fn,timeout=20000) {
     const end=Date.now()+timeout;
@@ -60,6 +61,7 @@ async function check(framework,platform,id) {
   const oldTitle='출석 기록',newTitle='수정 완료';
   try {
     const {app,url,session}=await wait('ready',1);
+    assert.equal((await wait('built',1)).compiler,bundler);
     const host=web ? null : mobileInput(platform,app,id,socket);
     if (web) {
       opened=true;
@@ -149,7 +151,7 @@ async function check(framework,platform,id) {
   const {sessions}=run('sessions','--project',project,'--platform',platform);
   assert.deepEqual(sessions,[]);
   const summary=events.filter(e=>e.type!=='document-frame').map(({type,generation,code,file,row})=>({type,generation,code,file,row}));
-  writeFileSync(project+'.json',JSON.stringify({framework,platform,events:summary,steps},null,2)+'\n',{flag:'wx'});
+  writeFileSync(project+'.json',JSON.stringify({framework,platform,bundler,events:summary,steps},null,2)+'\n',{flag:'wx'});
   console.log(name,'7단계 확인');
 }
 

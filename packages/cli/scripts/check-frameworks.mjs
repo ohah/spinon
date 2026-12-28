@@ -6,13 +6,15 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { verifyMatrix } from './html-results.mjs';
 
-const [path,android,ios,socket] = process.argv.slice(2);
+const [path,android,ios,socket,requested] = process.argv.slice(2);
+const bundler = (android==='--verify' ? ios : requested) ?? 'vite';
+assert.ok(['vite','rspack'].includes(bundler));
 assert.ok(path && (android==='--verify' || (ios && socket)),'새 출력 경로와 전용 AVD·Simulator·idb 소켓 또는 결과 경로와 --verify를 지정하세요.');
 const output = resolve(path);
 const matrix = join(output,'matrix.json');
 const frameworks = ['vue','svelte'];
 function results(saved) {
-  return frameworks.map(framework=>verifyMatrix(join(output,framework),framework,saved));
+  return frameworks.map(framework=>verifyMatrix(join(output,framework),framework,saved,bundler));
 }
 if (android==='--verify') {
   const saved=readFileSync(matrix);
@@ -33,13 +35,13 @@ if (android==='--verify') {
     assert.equal(created.data.framework,framework);
     for (const [platform,id] of [['web','local'],['android',android],['ios',ios]]) {
       const out = project+'-'+platform;
-      const result = JSON.parse(run(cli,'build','--project',project,'--out',out,'--platform',platform,'--json'));
+      const result = JSON.parse(run(cli,'build','--project',project,'--bundler',bundler,'--out',out,'--platform',platform,'--json'));
       assert.equal(result.data.framework,framework);
-      assert.equal(result.data.bundler,'vite');
+      assert.equal(result.data.bundler,bundler);
       const script = fileURLToPath(new URL('./check-record.mjs',import.meta.url));
-      console.log(framework,run(script,out,join(dir,platform+'-vite'),id,socket).toString().trim());
+      console.log(framework,run(script,out,join(dir,platform+'-'+bundler),id,socket).toString().trim());
     }
   }
   writeFileSync(matrix,JSON.stringify(results(),null,2)+'\n',{flag:'wx'});
 }
-console.log('SC-HTML-001 · Vue와 Svelte의 출석 기록 30단계 확인');
+console.log(bundler,'SC-HTML-001 · Vue와 Svelte의 출석 기록 30단계 확인');

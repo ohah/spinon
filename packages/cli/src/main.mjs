@@ -116,8 +116,8 @@ export default function App() {
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
   const {directory:dir,renderer,framework} = projectInfo(o.project);
   if (framework) {
-    demand((command==='build' || command==='dev' || analyze) && (!o.bundler || o.bundler==='vite') && !o.pick,
-      'USAGE','Vue와 Svelte는 Vite의 build, analyze와 dev를 지원합니다. --pick은 사용할 수 없습니다.');
+    demand((command==='build' || command==='dev' || analyze) && !o.pick,
+      'USAGE','Vue와 Svelte는 build, analyze와 dev를 지원합니다. --pick은 사용할 수 없습니다.');
     o.framework = framework;
   }
   if (command === 'dev') o.renderer ??= renderer;
@@ -140,7 +140,7 @@ export default function App() {
   const start = performance.now();
   const mode = analyze ? 'development' : 'production';
   const bundle = framework
-    ? await (await import('./frameworks.mjs')).compileFramework(dir,platform,mode,framework)
+    ? await (await import('./frameworks.mjs')).compileFramework(dir,platform,mode,framework,o.bundler)
     : await compile(dir,platform,mode,o.bundler,false,o.renderer ?? renderer);
   const built = performance.now();
   try { writeBundle(out,bundle); }

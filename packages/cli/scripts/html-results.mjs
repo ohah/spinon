@@ -58,19 +58,20 @@ export function verifyObservation(platform,tree,[stage,status,code,enabled,saved
   if (!saved) assert.ok(!tree.some(n=>n.label==='참가자 73'));
 }
 
-export function recordInputs(framework) {
+export function recordInputs(framework,bundler) {
   if (framework !== undefined) assert.ok(['svelte','vue'].includes(framework));
   const files = framework ? ['App.'+framework, 'App.css', ...inputs.slice(3),
     '../../src/frameworks.mjs','../../../renderer/src/document.mjs',
     '../../../'+framework+'/src/document.mjs',
     ...(framework==='svelte'?['../../../svelte/src/renderer.mjs']:[])] : inputs;
+  if (framework && bundler==='rspack') files.push('../../src/rspack.mjs','../../src/rspack-component.cjs');
   return Object.fromEntries(files.map(name=>[name,digest(readFileSync(new URL(name,project)))]));
 }
 
 // 과거의 완전한 종합 기록일 때만 보존한 당시 검사기를 사용한다.
 // 기록 내용에서 경로나 검증할 해시를 골라 쓰지 않는다. 예제와 런타임은 계속 직접 확인한다.
-function recordedInputs(framework,matrix) {
-  const hashes = recordInputs(framework);
+function recordedInputs(framework,matrix,compiler) {
+  const hashes = recordInputs(framework,compiler);
   if (!matrix) return hashes;
   const inputs = framework
     ? ['75f2ecbce8c0da9b0da92be1e05d235e7cfdaecec4054bb6e37e18bd280853a4','d72b0c664']
@@ -84,10 +85,11 @@ function recordedInputs(framework,matrix) {
   return hashes;
 }
 
-export function verifyMatrix(root,framework,matrix) {
-  const hashes = recordedInputs(framework,matrix);
+export function verifyMatrix(root,framework,matrix,compiler='vite') {
+  assert.ok(['vite','rspack'].includes(compiler));
+  const hashes = recordedInputs(framework,matrix,compiler);
   const scenario='SC-HTML-001',version='0.1.0-draft';
-  const targets = framework ? combinations.filter(([,bundler])=>bundler==='vite') : combinations;
+  const targets = framework ? combinations.filter(([,bundler])=>bundler===compiler) : combinations;
   const results=targets.map(([platform,bundler])=>{
     const dir=join(root,platform+'-'+bundler);
     const read=name=>readFileSync(join(dir,name));

@@ -1,0 +1,174 @@
+{
+  "framework": "svelte",
+  "platform": "web",
+  "bundler": "rspack",
+  "events": [
+    {
+      "type": "built",
+      "generation": 1
+    },
+    {
+      "type": "ready",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "reloaded",
+      "generation": 2
+    },
+    {
+      "type": "style-available",
+      "generation": 2
+    },
+    {
+      "type": "build-error",
+      "generation": 2,
+      "code": "BUILD",
+      "file": "App.svelte",
+      "row": 22
+    },
+    {
+      "type": "diagnostic",
+      "code": "BUILD",
+      "file": "App.svelte",
+      "row": 22
+    },
+    {
+      "type": "reloaded",
+      "generation": 3
+    },
+    {
+      "type": "reloaded",
+      "generation": 4
+    },
+    {
+      "type": "pending",
+      "generation": 4
+    },
+    {
+      "type": "runtime-error",
+      "generation": 4,
+      "code": "RUNTIME",
+      "file": "App.svelte",
+      "row": 2
+    },
+    {
+      "type": "reloaded",
+      "generation": 5
+    }
+  ],
+  "steps": [
+    {
+      "stage": "initial",
+      "generation": 1,
+      "instance": 1798425021547.6,
+      "revision": 3,
+      "input": 9,
+      "background": [
+        0.8392156862745098,
+        0.8784313725490196,
+        0.9450980392156862,
+        1
+      ],
+      "source": "dom",
+      "page": 1798425021547.6,
+      "status": "기록 없음",
+      "title": "출석 기록",
+      "value": ""
+    },
+    {
+      "stage": "typed",
+      "generation": 1,
+      "instance": 1798425021547.6,
+      "revision": 4,
+      "input": 9,
+      "background": [
+        0.1411764705882353,
+        0.30980392156862746,
+        0.792156862745098,
+        1
+      ],
+      "source": "dom",
+      "page": 1798425021547.6,
+      "status": "입력 73",
+      "title": "출석 기록",
+      "value": "73"
+    },
+    {
+      "stage": "style",
+      "generation": 2,
+      "instance": 1798425021547.6,
+      "revision": 6,
+      "input": 9,
+      "background": [
+        0.0196078431372549,
+        0.47843137254901963,
+        0.25882352941176473,
+        1
+      ],
+      "source": "dom",
+      "page": 1798425021547.6,
+      "status": "입력 73",
+      "title": "출석 기록",
+      "value": "73"
+    },
+    {
+      "stage": "error",
+      "generation": 2,
+      "instance": 1798425021547.6,
+      "revision": 6,
+      "input": 9,
+      "background": [
+        0.0196078431372549,
+        0.47843137254901963,
+        0.25882352941176473,
+        1
+      ],
+      "source": "dom",
+      "alert": "빌드 오류 · App.svelte:22 · 수정 후 저장하면 다시 로드합니다.",
+      "page": 1798425021547.6,
+      "status": "입력 73",
+      "title": "출석 기록",
+      "value": "73"
+    },
+    {
+      "stage": "fixed",
+      "generation": 3,
+      "instance": 1798425023310.5,
+      "revision": 9,
+      "input": 9,
+      "background": [
+        0.8392156862745098,
+        0.8784313725490196,
+        0.9450980392156862,
+        1
+      ],
+      "source": "dom",
+      "page": 1798425023310.5,
+      "status": "기록 없음",
+      "title": "수정 완료",
+      "value": ""
+    },
+    {
+      "stage": "recovery",
+      "generation": 5,
+      "instance": 1798425024379.4,
+      "revision": 12,
+      "input": 9,
+      "background": [
+        0.8392156862745098,
+        0.8784313725490196,
+        0.9450980392156862,
+        1
+      ],
+      "source": "dom",
+      "page": 1798425024379.4,
+      "status": "기록 없음",
+      "title": "출석 기록",
+      "value": ""
+    }
+  ]
+}

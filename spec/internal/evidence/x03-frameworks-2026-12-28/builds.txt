@@ -1,0 +1,7 @@
+vue web rspack initial → typed → saved → repeated → reset
+vue android rspack initial → typed → saved → repeated → reset
+vue ios rspack initial → typed → saved → repeated → reset
+svelte web rspack initial → typed → saved → repeated → reset
+svelte android rspack initial → typed → saved → repeated → reset
+svelte ios rspack initial → typed → saved → repeated → reset
+rspack SC-HTML-001 · Vue와 Svelte의 출석 기록 30단계 확인
