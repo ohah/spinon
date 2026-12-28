@@ -174,6 +174,10 @@ mod tests {
             data: Vec::new(),
         });
         assert!(matches!(scheduler.receive(Some(due)), Some(ReadyTask::Settings(r)) if r.id==3));
+        let stats: serde_json::Value =
+            serde_json::from_str(&scheduler.try_report().unwrap()).unwrap();
+        assert_eq!(stats["selected"]["settings"], 1);
+        assert_eq!(stats["depth"], serde_json::json!([0, 0, 0]));
         assert!(matches!(
             scheduler.receive(Some(due)),
             Some(ReadyTask::Timer)

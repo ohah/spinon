@@ -215,6 +215,11 @@ fn a_blocked_isolate_accepts_exactly_the_remaining_capacity_and_closes_pending_c
         session.try_dispatch_button(click(&mut reg)).unwrap_err(),
         Admission::QueueFull
     );
+    let snapshot: serde_json::Value =
+        serde_json::from_str(&session.try_scheduler_report().unwrap()).unwrap();
+    assert_eq!(snapshot["depth"], serde_json::json!([QUEUE_CAPACITY, 0, 0]));
+    assert_eq!(snapshot["commands"]["button"]["accepted"], QUEUE_CAPACITY);
+    assert_eq!(snapshot["commands"]["button"]["full"], 1);
     assert!(
         replies
             .iter()
@@ -295,4 +300,25 @@ fn presented_activation_is_distinct_from_numeric_dispatch_and_rejects_stale_inpu
     assert_ne!(session.dispatch_presented(key, id).status, OK);
     let operations = read(&session, |r| r.operation_order.lock().unwrap().clone());
     assert_eq!(operations, ["dispatch:47", "activate:47", "activate:47"]);
+    // 오래된 노드까지 간 요청과 큐 앞에서 거절한 입력을 혼동하지 않는다.
+    assert_ne!(session.dispatch_text(key, id, vec![1]).status, OK);
+    assert_ne!(
+        session.dispatch_text(key, id, vec![1; 1_048_577]).status,
+        OK
+    );
+    assert_ne!(session.dispatch_viewport(0., 0.).status, OK);
+    assert_eq!(session.dispatch_viewport(0., 100.).status, OK);
+    session.shutdown().unwrap();
+    let stats: serde_json::Value =
+        serde_json::from_str(&session.try_scheduler_report().unwrap()).unwrap();
+    for (name, n) in [
+        ("presented", 4),
+        ("text", 1),
+        ("viewport", 1),
+        ("external", 1),
+    ] {
+        assert_eq!(stats["commands"][name]["accepted"], n);
+        assert_eq!(stats["commands"][name]["removed"], n);
+        assert_eq!(stats["commands"][name]["failed"], 0);
+    }
 }

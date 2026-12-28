@@ -17,13 +17,43 @@ struct Result {
   char report[4096] = {};
 };
 
-static int run(bool weighted) {
+// 포화 관측은 JS 명령을 추가하지 않는다. 잠금 경합만 별도 시도한다.
+static int inspect(SpinonRuntimeSession *session, char *output, size_t capacity) {
+  auto until = Clock::now()+1s;
+  for (;;) {
+    int result = spinon_runtime_session_try_scheduler_report(session, output, capacity);
+    if (result != -5 || Clock::now()>=until) return result;
+    if (!output || !capacity || output[0] != 0) return -9;
+    std::this_thread::yield();
+  }
+}
+
+static bool sample(SpinonRuntimeSession *session, const char *phase, bool checkBuffer=false) {
+  char buffer[4096] = {};
+  if (inspect(session,buffer,sizeof(buffer)) != 0 || !std::memchr(buffer,0,sizeof(buffer))) return false;
+  if (checkBuffer) {
+    size_t length = std::strlen(buffer);
+    if (!length || length+2 > sizeof(buffer)) return false;
+    char probe[4096] = {'x'};
+    if (inspect(nullptr,probe,1) != -1 || probe[0] != 0) return false;
+    if (inspect(session,nullptr,1) != -1 || inspect(session,probe,0) != -1) return false;
+    std::memset(probe,'x',sizeof(probe));
+    if (inspect(session,probe,length) != -3 || probe[0]!=0 || probe[length]!='x') return false;
+    if (inspect(session,probe,length+1)!=0 || probe[length]!=0 ||
+        probe[length+1]!='x' || std::memcmp(buffer,probe,length)!=0) return false;
+  }
+  std::printf("stats %s %s\n",phase,buffer);
+  return true;
+}
+
+static int run(bool weighted, bool measure) {
   char startup[4096] = {};
   auto create = weighted ? spinon_runtime_session_new_with_weighted_animation_frames
                          : spinon_runtime_session_new_with_animation_frames;
   auto session = create(startup, sizeof(startup));
   if (!session) return 2;
   std::printf("start %s\n", startup);
+  bool valid = !measure || sample(session,"start",true);
   Result blocker;
   std::atomic<bool> completed = false;
   // 요청을 채우는 동안 소유 스레드를 잡아 둔다. 실패 시에도 영구 대기를 피한다.
@@ -51,6 +81,7 @@ static int run(bool weighted) {
   while (!finished && !completed && Clock::now()<limit) std::this_thread::sleep_for(1ms);
   int early = finished;
   bool ended = completed;
+  if (measure && !sample(session,"full")) valid=false;
   int cancel = spinon_runtime_session_cancel(session);
   worker.join();
   for (auto &caller : callers) caller.join();
@@ -65,11 +96,14 @@ static int run(bool weighted) {
     "if(n!==64)throw Error('count');spinon.createNode(++n,'after')",
     after.report,sizeof(after.report));
   std::printf("after result=%d %s\n",after.status,after.report);
+  if (measure && !sample(session,"after")) valid=false;
   spinon_runtime_session_free(session);
+  if (!valid) return 4;
   return (early!=1 || ended || cancel!=0 || blocker.status!=-8 || after.status!=0) ? 3 : 0;
 }
 
 int main(int argc, char **argv) {
-  if (argc != 2 || (std::strcmp(argv[1],"strict") && std::strcmp(argv[1],"weighted"))) return 1;
-  return run(!std::strcmp(argv[1],"weighted"));
+  if (argc < 2 || argc > 3 || (argc == 3 && std::strcmp(argv[2],"--sources"))) return 1;
+  if (std::strcmp(argv[1],"strict") && std::strcmp(argv[1],"weighted")) return 1;
+  return run(!std::strcmp(argv[1],"weighted"),argc==3);
 }

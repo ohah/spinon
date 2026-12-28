@@ -11,6 +11,7 @@ pub(super) struct SchedulerState {
     pub(super) stopped: bool,
     timers_paused: bool,
     cycle: Option<usize>,
+    pressure: sources::Pressure,
     pub(super) frames: Option<FrameSource>,
     #[cfg(feature = "network-host")]
     pub(super) network: super::network::Queue,
@@ -19,6 +20,7 @@ pub(super) struct SchedulerState {
 }
 
 mod select;
+mod sources;
 
 pub(super) enum ReadyTask {
     Command(QueuedCommand),
@@ -60,6 +62,7 @@ impl TaskScheduler {
                 stopped: false,
                 timers_paused: false,
                 cycle: None,
+                pressure: Default::default(),
                 frames: None,
                 #[cfg(feature = "network-host")]
                 network: Default::default(),
@@ -154,12 +157,14 @@ impl TaskScheduler {
         if state.stopped {
             return Err(EnqueueError::Stopped);
         }
+        let source = command.source();
         if state.queue.len() >= QUEUE_CAPACITY {
+            state.pressure.full(source);
             return Err(EnqueueError::Full);
         }
 
         state.queue.push(
-            priority,
+            source.priority(priority),
             QueuedCommand {
                 command,
                 // 큐 잠금과 용량 검사를 통과한 뒤, 삽입 직전에 기록해 잠금 대기를 제외합니다.
@@ -169,6 +174,7 @@ impl TaskScheduler {
                 scheduler_lock_wait_us,
             },
         );
+        state.pressure.accepted(source, state.queue.len());
         self.available.notify_one();
         Ok(())
     }
@@ -195,6 +201,7 @@ impl TaskScheduler {
             let deadline = deadline.filter(|_| !state.timers_paused);
             let now = Instant::now();
             if let Some(task) = state.select(deadline, now) {
+                state.pressure.selected(&task);
                 return Some(task);
             }
             if state.stopped {
@@ -229,6 +236,7 @@ impl TaskScheduler {
     pub(super) fn reject_pending(&self, status: i32, report: &str) {
         let mut state = lock(&self.state);
         while let Some(command) = state.queue.pop_next() {
+            state.pressure.failed(&command.command);
             let (sequence, trace_cookie, operation, caller_thread_id, reply) = match command.command
             {
                 Command::Button(button) => {

@@ -72,6 +72,11 @@ impl<T> PriorityQueue<T> {
         None
     }
 
+    /// 입력, 일반, 배경 순서로 현재 대기 중인 작업 수를 복사합니다.
+    pub fn depths(&self) -> [usize; 3] {
+        self.queues.each_ref().map(VecDeque::len)
+    }
+
     pub const fn len(&self) -> usize {
         self.len
     }

@@ -407,6 +407,9 @@ fn weighted_network_replies_wait_for_resume_then_share_the_timer_slot() {
     ));
     scheduler.set_timers_paused(false);
     assert!(matches!(scheduler.receive(Some(due)), Some(ReadyTask::Network(reply)) if reply.id==3));
+    let stats: serde_json::Value = serde_json::from_str(&scheduler.try_report().unwrap()).unwrap();
+    assert_eq!(stats["selected"]["network"], 1);
+    assert_eq!(stats["depth"], serde_json::json!([0, 0, 0]));
     assert!(matches!(
         scheduler.receive(Some(due)),
         Some(ReadyTask::Timer)

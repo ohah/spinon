@@ -1,5 +1,6 @@
 mod modules;
 mod ota;
+mod scheduler;
 #[cfg(feature = "ota-preview")]
 pub(crate) use ota::{now, watched};
 use spinon_runtime::{

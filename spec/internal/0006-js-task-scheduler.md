@@ -54,6 +54,24 @@ Chromium의 현행 `TaskQueue` 문서는 우선순위가 낮은 큐에 일반적
 - **제어 경로:** 취소와 종료를 진행시키는 경로. UI 메인 스레드와 JS 일반 작업 큐에 막히지 않아야 하지만 허용된 V8 호출은 제한한다.
 - **마이크로태스크:** Promise reaction과 `queueMicrotask`를 포함하는 실행 순서. 우선순위별 일반 작업 큐와 섞는 시점은 별도 이벤트 루프 계약으로 정한다.
 
+## 명령 출처와 포화 조회
+
+2026-12-29 · 0.1.0-draft · [계획](../../plan/e05-task-sources.md) · [작업 출처](../../crates/spinon-runtime/src/session/scheduler/sources.rs) · [호출자와 실행 순서 대조](evidence/e05-sources-2026-12-29/README.md)
+
+모바일 문서의 JS 작업자에서 세 등급을 선택하는 내부 계약이다. 화면에서 승인된 버튼(button)과 장면의 활성화(presented), 텍스트 입력(text), 현재 구간 변경(viewport)은 입력 등급이다. 개발 스타일 교체(style)와 내부 문서 확인(snapshot)은 일반 등급이다. 스크립트(script)·모듈(modules)·외부 이벤트(external)는 지정한 등급을 따른다. 외부 숫자 이벤트와 화면의 확인된 대상은 별개다. 화면 읽기와 프레임 그리기는 각자의 실행 경로를 유지한다. 한 작업 도중 실행한 마이크로태스크는 따로 세지 않는다.
+
+```c
+char report[4096];
+int32_t result = spinon_runtime_session_try_scheduler_report(session, report, sizeof(report));
+if (result == 0) puts(report);
+```
+
+Rust의 RuntimeSession::try_scheduler_report()와 [내부 C 함수](../../crates/spinon-ffi/src/runtime_session/scheduler.rs)는 JS를 부르지 않고 큐 잠금을 한 번 시도한다. 잠금이 없으면 고정 크기 계수를 복사한 뒤 잠금을 풀고 UTF-8 JSON을 만든다. 잠금 경합은 None 또는 -5다. C에서 널 세션·널 버퍼·길이 0은 -1, 끝 NUL을 포함한 용량 부족은 -3이다. 쓰기 가능한 버퍼가 있으면 실패 시 첫 바이트는 0이다. 세션 해제와 겹치지 않는다. 웹은 브라우저의 실행 경로를 사용한다.
+
+- version은 0.1.0-draft, capacity는 64, peak는 최대 명령 대기 수, depth는 입력·일반·배경 순서의 현재 명령 대기 수, stopped는 정지 여부다. 실행을 시작한 명령은 대기 수에 없다.
+- commands의 각 출처에 수락 accepted, 용량 초과 full, 선택기로 꺼낸 removed, 작업자 실패 때 대기열에서 회수한 failed가 있다. removed에는 취소되거나 JS 오류가 난 작업, 종료 중 꺼내어 거부하는 작업도 포함된다. full에는 큐 잠금을 얻기 전에 거부한 요청과 잘못된 인수, 정지 후 제출은 포함하지 않는다. 누적 계수는 u64 최댓값에서 멈춘다.
+- selected의 timer, frame, settings, network는 일반 등급에서 실제 선택한 횟수다. 병합된 이전 프레임과 대기 중에 취소한 응답은 세지 않는다. 이 네 종류는 명령 용량과 독립적이다. 이 보고에는 요청 본문·주소·식별자가 없다. UI와 모듈의 별도 대기열은 합산하지 않는다.
+
 ## 작업 출처 매핑 후보
 
 아래 표는 FFI 어댑터가 런타임에 전달하는 현재 실험 매핑과 미정인 제품 매핑을 구분한다. 공개 동작 약속은 아니다.
@@ -74,7 +92,7 @@ Chromium의 현행 `TaskQueue` 문서는 우선순위가 낮은 큐에 일반적
 
 1. **공개 JS API와 프레임워크 연결:** `scheduler.postTask()`·`scheduler.yield()`·`TaskController`/`TaskSignal`을 제공할지, 기존 `MessageChannel`·타이머 기반 연결만 둘지, 앱 내부 모듈 API로 한정할지. [R12에서 조사한 버전](evidence/r12-js-compat-2026-12-27/README.md)의 버튼은 [실제 타이머로 실행](evidence/j02-runtime-timers-2026-12-27/README.md)했다. 지원 버전과 공개 API는 미정이다.
 2. **제품 기본값과 우선순위 변경:** R06 FFI 어댑터의 기본값은 `dispatch=user-blocking`, `eval=user-visible`이다. 제품의 기본값, 동적 priority 변경, 일반 기아 방지 도입 여부는 미정이다. 실제 유한 유입과 분석 모델은 현재 strict-priority의 기아 가능성을 보여 주지만 허용 대기시간이나 공정성 보장 기준을 결정하지 않는다.
-3. **작업 출처 매핑:** 터치·키 입력, 접근성 활성화, 프레임워크 렌더, 네트워크 완료, 타이머, 네이티브 모듈 응답을 어떤 등급과 task source로 넣을지.
+3. **작업 출처 매핑:** [내부 명령 출처](#명령-출처와-포화-조회) 밖의 포인터 이동·키와 접근성 입력 세분화, 프레임워크 렌더와 네이티브 모듈 응답의 공개 기본 등급은 미정이다.
 4. **실행기 구조:** Isolate마다 전용 OS 스레드를 둘지, 여러 Isolate를 고정된 worker 스레드에 배치할지. 풀을 쓰면 Isolate를 한 worker에 고정해도 되는지, head-of-line blocking·공정성·메모리·종료 격리를 어떻게 측정할지.
 5. **큐와 역압력:** 현재 R06 내부 구현은 세 우선순위가 공유하는 대기 용량 64개를 사용한다. 실제 V8 probe에서 65번째 제출은 blocker 실행 중 `-5`로 반환되고, 64개 수락 작업은 취소 후 모두 완료되며 drain 뒤 새 eval을 받는 것을 확인했다. 이는 현행 내부 경계의 관찰값이다. 등급별 예약 슬롯, 플랫폼 adapter와의 단일 접수 경계, 공개 포화 오류와 거부·병합·폐기 정책은 미정이며 여러 단계 큐의 총량도 미측정이다.
 6. **입력 이벤트 병합:** `pointermove`·스크롤을 어느 프레임까지 합칠지, 최신 좌표·timestamp를 어떻게 보존할지, `down`·`up`·`cancel`·키보드·접근성 이벤트의 순서와 누락 금지 조건.

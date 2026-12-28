@@ -187,6 +187,12 @@ SpinonRuntimeSession *spinon_runtime_session_new_with_animation_frames(
    프레임과 출력 버퍼 및 세션 수명은 위 생성 함수와 같습니다. */
 SpinonRuntimeSession *spinon_runtime_session_new_with_weighted_animation_frames(
     char *output, size_t output_capacity);
+/* 내부 진단용 명령 출처별 계수와 현재 대기 수를 UTF-8 JSON으로 복사합니다.
+   성공 0, NULL 또는 길이 0은 -1, 용량 부족 -3, 잠금 경합 -5입니다.
+   output_capacity는 끝 NUL을 포함합니다. 세션 해제와 겹치면 안 됩니다. */
+int32_t spinon_runtime_session_try_scheduler_report(SpinonRuntimeSession *session,
+                                                     char *output,
+                                                     size_t output_capacity);
 int32_t spinon_runtime_session_set_frame_epoch(SpinonRuntimeSession *session,
                                                 uint64_t epoch);
 int32_t spinon_runtime_session_try_submit_frame(SpinonRuntimeSession *session,

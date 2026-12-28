@@ -1,0 +1,202 @@
+[
+  {
+    "file": "ios-strict-1.txt",
+    "first": 59,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "ios-strict-2.txt",
+    "first": 59,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "ios-strict-3.txt",
+    "first": 59,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "ios-strict-4.txt",
+    "first": 59,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "ios-strict-5.txt",
+    "first": 59,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "ios-weighted-1.txt",
+    "first": 13,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "ios-weighted-2.txt",
+    "first": 13,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "ios-weighted-3.txt",
+    "first": 13,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "ios-weighted-4.txt",
+    "first": 13,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "ios-weighted-5.txt",
+    "first": 13,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "android-strict-1.txt",
+    "first": 59,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "android-strict-2.txt",
+    "first": 59,
+    "rejected": 59,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "android-strict-3.txt",
+    "first": 59,
+    "rejected": 63,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "android-strict-4.txt",
+    "first": 59,
+    "rejected": 63,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "android-strict-5.txt",
+    "first": 58,
+    "rejected": 47,
+    "depth": [
+      42,
+      15,
+      7
+    ]
+  },
+  {
+    "file": "android-weighted-1.txt",
+    "first": 13,
+    "rejected": 48,
+    "depth": [
+      42,
+      15,
+      7
+    ]
+  },
+  {
+    "file": "android-weighted-2.txt",
+    "first": 13,
+    "rejected": 61,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "android-weighted-3.txt",
+    "first": 13,
+    "rejected": 62,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "android-weighted-4.txt",
+    "first": 13,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  },
+  {
+    "file": "android-weighted-5.txt",
+    "first": 13,
+    "rejected": 64,
+    "depth": [
+      42,
+      16,
+      6
+    ]
+  }
+]

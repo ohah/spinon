@@ -248,4 +248,11 @@ fn weighted_frames_keep_only_the_last_pulse_and_get_a_visible_slot() {
             >= 900_000
     );
     assert_eq!(log[1], "dispatch:17");
+    drop(log);
+    drop(control);
+    session.shutdown().unwrap();
+    let stats: serde_json::Value =
+        serde_json::from_str(&session.scheduler.try_report().unwrap()).unwrap();
+    assert_eq!(stats["selected"]["frame"], 1);
+    assert_eq!(stats["commands"]["external"]["removed"], 1);
 }
