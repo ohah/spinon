@@ -104,6 +104,10 @@ node packages/cli/src/main.mjs build --project packages/cli/examples/list --plat
 node packages/cli/src/main.mjs build --project packages/cli/examples/list --platform ios --bundler rspack --out /tmp/list-ios
 ```
 
+## macOS에서 파일 감지
+
+0.1.0-draft · dev와 preview-serve는 macOS에서 Vite의 파일 상태 확인을 기본으로 사용한다. 프로젝트 입력과 디렉터리를 기본 250ms 간격으로 확인하며 이 시간에 빌드·기기 전송이 끝난다는 보장은 없다. 다른 플랫폼과 CHOKIDAR_USEPOLLING을 지정한 실행은 기존 Vite 설정을 사용한다. [변경 감지와 종료](../internal/0141-macos-watch.md)에서 검사 대상과 비용을 설명한다.
+
 ## 문서 앱의 웹 개발
 
 ```sh

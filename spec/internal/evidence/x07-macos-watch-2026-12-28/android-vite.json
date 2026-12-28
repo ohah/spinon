@@ -1,0 +1,169 @@
+{
+  "hostInfo": {
+    "target": {
+      "schemaVersion": 1,
+      "platform": "android",
+      "architecture": "arm64-v8a",
+      "renderer": "document",
+      "engine": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+      "runtimeId": "preview:0.1.0:0d5b4e35cbb6fd82ed724e3714c322a04eacac8592607ed42b21e667effc73be",
+      "hostAbi": 1,
+      "nativeApi": 1
+    },
+    "id": "dev.spinon.preview.p06a027cefeaca82c",
+    "app": "Spinon.apk",
+    "sha256": "5820776b1001f9fcb98b5a3215949d552640226c3b146b2f82c557744de28311"
+  },
+  "bundler": "vite",
+  "results": [
+    {
+      "stage": "initial",
+      "button": {
+        "role": "android.widget.Button",
+        "label": "설치 0",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 262,
+          "width": 651,
+          "height": 147
+        }
+      },
+      "png": "158ab31c43fb53af9f015fe2dbb97f208a9582cd4d8b52b6d45c54a6d053c4e4"
+    },
+    {
+      "stage": "tap",
+      "button": {
+        "role": "android.widget.Button",
+        "label": "설치 1",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 262,
+          "width": 651,
+          "height": 147
+        }
+      },
+      "png": "2c2030026b3d7892bc23bc5346428e12a21b92ba0e99520cbf2414b0ab592ab0"
+    },
+    {
+      "stage": "reload",
+      "button": {
+        "role": "android.widget.Button",
+        "label": "교체 0",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 262,
+          "width": 651,
+          "height": 147
+        }
+      },
+      "png": "5f36ae338ef5232e5d7c16546a638bec2d73f0c598d62d4b88206e7ad25369d8"
+    },
+    {
+      "stage": "build",
+      "label": "빌드 오류\n수정한 파일을 저장하면 다시 시도합니다.",
+      "png": "8b9646ebc5e175c765949f3e4789f181ffbea77acb319eb69c0a7976bbb38123"
+    },
+    {
+      "stage": "fixed",
+      "button": {
+        "role": "android.widget.Button",
+        "label": "복구 0",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 262,
+          "width": 651,
+          "height": 147
+        }
+      },
+      "png": "39d704b8907ae64c86bfe4c0950b761d3b8cd934f4d551e60b65557b444b7c04"
+    },
+    {
+      "stage": "run",
+      "label": "실행 오류\n수정한 파일을 저장하면 다시 시도합니다.",
+      "png": "bac4bb395160ef9fe98ae398e2e436b99d51cf265bccd29efa8f8220b47eea14"
+    },
+    {
+      "stage": "finish",
+      "button": {
+        "role": "android.widget.Button",
+        "label": "완료 0",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 262,
+          "width": 651,
+          "height": 147
+        }
+      },
+      "png": "201a9d7a2e0b49eb6cd331737eb83b49f6c0a454dffabcf887ea33dc6c48db72"
+    }
+  ],
+  "events": [
+    {
+      "event": "loading",
+      "generation": 1,
+      "id": "dev.spinon.preview.p06a027cefeaca82c"
+    },
+    {
+      "event": "submitted",
+      "generation": 1,
+      "id": "dev.spinon.preview.p06a027cefeaca82c"
+    },
+    {
+      "event": "loading",
+      "generation": 2,
+      "id": "dev.spinon.preview.p06a027cefeaca82c"
+    },
+    {
+      "event": "submitted",
+      "generation": 2,
+      "id": "dev.spinon.preview.p06a027cefeaca82c"
+    },
+    {
+      "event": "error",
+      "generation": 3,
+      "code": "BUILD"
+    },
+    {
+      "event": "loading",
+      "generation": 4,
+      "id": "dev.spinon.preview.p06a027cefeaca82c"
+    },
+    {
+      "event": "submitted",
+      "generation": 4,
+      "id": "dev.spinon.preview.p06a027cefeaca82c"
+    },
+    {
+      "event": "loading",
+      "generation": 5,
+      "id": "dev.spinon.preview.p06a027cefeaca82c"
+    },
+    {
+      "event": "error",
+      "generation": 5,
+      "code": "RUNTIME"
+    },
+    {
+      "event": "loading",
+      "generation": 6,
+      "id": "dev.spinon.preview.p06a027cefeaca82c"
+    },
+    {
+      "event": "submitted",
+      "generation": 6,
+      "id": "dev.spinon.preview.p06a027cefeaca82c"
+    }
+  ],
+  "uninstalled": true,
+  "closed": true
+}

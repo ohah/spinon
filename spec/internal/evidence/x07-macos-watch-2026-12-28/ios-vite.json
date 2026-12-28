@@ -1,0 +1,169 @@
+{
+  "hostInfo": {
+    "target": {
+      "schemaVersion": 1,
+      "platform": "ios",
+      "architecture": "arm64",
+      "renderer": "document",
+      "engine": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+      "runtimeId": "preview:0.1.0:0d5b4e35cbb6fd82ed724e3714c322a04eacac8592607ed42b21e667effc73be",
+      "hostAbi": 1,
+      "nativeApi": 1
+    },
+    "id": "dev.spinon.preview.p07b02ef51accd3c5",
+    "app": "Spinon.app",
+    "sha256": "72222c5bbfa7c99fd5f5f0a7eb1275bbc522ec61e0c0b30793a231f96368ec4b"
+  },
+  "bundler": "vite",
+  "results": [
+    {
+      "stage": "initial",
+      "button": {
+        "label": "설치 0",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 110,
+          "x": 0,
+          "width": 248,
+          "height": 56
+        }
+      },
+      "png": "b150a6a3b1b1bd42687e2d094a725d8c8b40bedecef22a6e6ac2db845f70a0aa"
+    },
+    {
+      "stage": "tap",
+      "button": {
+        "label": "설치 1",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 110,
+          "x": 0,
+          "width": 248,
+          "height": 56
+        }
+      },
+      "png": "3e6ad0cbe9a0f9fb4ff6ada1a2ffed939298473c856edf42bd1dced83b332514"
+    },
+    {
+      "stage": "reload",
+      "button": {
+        "label": "교체 0",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 110,
+          "x": 0,
+          "width": 248,
+          "height": 56
+        }
+      },
+      "png": "3cdfc08e0e3d75bb36b42ea7fbdefb1e327ed5c6065504b55ef74db1da76b182"
+    },
+    {
+      "stage": "build",
+      "label": "빌드 오류 수정한 파일을 저장하면 다시 시도합니다.",
+      "png": "785f3bfc1e57b77f0fea2d56a32e90656553bfb6feb2b42883915bae13276624"
+    },
+    {
+      "stage": "fixed",
+      "button": {
+        "label": "복구 0",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 110,
+          "x": 0,
+          "width": 248,
+          "height": 56
+        }
+      },
+      "png": "92496e580b1c4a844fd47b07e02769ca71e40563f6cffe94ae4eebcba05eb35c"
+    },
+    {
+      "stage": "run",
+      "label": "실행 오류 수정한 파일을 저장하면 다시 시도합니다.",
+      "png": "f439d850cf9103b20e4c9d760695e3b1355353a135727b549547af58cad85bbb"
+    },
+    {
+      "stage": "finish",
+      "button": {
+        "label": "완료 0",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 110,
+          "x": 0,
+          "width": 248,
+          "height": 56
+        }
+      },
+      "png": "23808833da5d52e48279876f0bfac3fb2d219ccaff3afdf67bdace15fc6ee8ad"
+    }
+  ],
+  "events": [
+    {
+      "event": "loading",
+      "generation": 1,
+      "id": "dev.spinon.preview.p07b02ef51accd3c5"
+    },
+    {
+      "event": "submitted",
+      "generation": 1,
+      "id": "dev.spinon.preview.p07b02ef51accd3c5"
+    },
+    {
+      "event": "loading",
+      "generation": 2,
+      "id": "dev.spinon.preview.p07b02ef51accd3c5"
+    },
+    {
+      "event": "submitted",
+      "generation": 2,
+      "id": "dev.spinon.preview.p07b02ef51accd3c5"
+    },
+    {
+      "event": "error",
+      "generation": 3,
+      "code": "BUILD"
+    },
+    {
+      "event": "loading",
+      "generation": 4,
+      "id": "dev.spinon.preview.p07b02ef51accd3c5"
+    },
+    {
+      "event": "submitted",
+      "generation": 4,
+      "id": "dev.spinon.preview.p07b02ef51accd3c5"
+    },
+    {
+      "event": "loading",
+      "generation": 5,
+      "id": "dev.spinon.preview.p07b02ef51accd3c5"
+    },
+    {
+      "event": "error",
+      "generation": 5,
+      "code": "RUNTIME"
+    },
+    {
+      "event": "loading",
+      "generation": 6,
+      "id": "dev.spinon.preview.p07b02ef51accd3c5"
+    },
+    {
+      "event": "submitted",
+      "generation": 6,
+      "id": "dev.spinon.preview.p07b02ef51accd3c5"
+    }
+  ],
+  "uninstalled": true,
+  "closed": true
+}

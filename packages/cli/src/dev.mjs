@@ -8,6 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Diagnostic, demand } from './common.mjs';
 import { developmentChunks,chunkPage,serveChunk } from './dev-chunks.mjs';
 import { devCompiler } from './refresh.mjs';
+import { watchProject } from './watch-project.mjs';
 import { compileFramework } from './frameworks.mjs';
 import { compile } from './bundle.mjs';
 import { nativeBuild, preview, issueFile } from './native.mjs';
@@ -163,7 +164,6 @@ async function webPreview(session, bundle, port, reporter, pick) {
 }
 
 export async function dev(directory, device, options, emit) {
-  const {createServer} = await import('vite');
   const mobile = device.platform !== 'web';
   const ctrl = new AbortController();
   const stop = () => ctrl.abort();
@@ -172,20 +172,14 @@ export async function dev(directory, device, options, emit) {
   const work = mkdtempSync(join(tmpdir(),'spinon-dev-'));
   let vite, session, app;
   try {
-    // 변경 감시만 Vite에 맡긴다. 프로젝트 파일 전체를 HTTP로 노출하지 않는다.
-    vite = await createServer({root:directory, configFile:false, envFile:false, publicDir:false,
-      cacheDir:join(work,'cache'), logLevel:'silent', server:{middlewareMode:true, hmr:false, ws:false},
-      optimizeDeps:{noDiscovery:true,include:[]}});
     let changed = 0;
-    vite.watcher.on('all',(event,file)=>{
+    vite = await watchProject(directory,work,file=>{
       const documentAsset = options.renderer === 'document' &&
         (file === join(directory,'App.css') || extname(file).toLowerCase() === '.png' ||
          (options.chunks && ['.ttf','.css'].includes(extname(file).toLowerCase())));
       const component = options.framework && extname(file) === '.'+options.framework;
-      if (['change','add','unlink'].includes(event) && (documentAsset || component || /^\.[cm]?[jt]sx?$/.test(extname(file)))) {
-        changed = Date.now();
-      }
-    });
+      return documentAsset || component || /^\.[cm]?[jt]sx?$/.test(extname(file));
+    },()=>{changed = Date.now();});
     const compileApp = options.framework
       ? () => compileFramework(directory,device.platform,'development',options.framework,options.bundler)
       : devCompiler(compile,directory,device.platform,options.bundler,options.renderer);

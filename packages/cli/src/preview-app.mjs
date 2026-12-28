@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { watchProject } from './watch-project.mjs';
 import { once } from 'node:events';
 import { mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync } from 'node:fs';
 import { createServer,get } from 'node:http';
@@ -95,18 +96,14 @@ async function serve(target,options,signal,emit) {
   };
   const directory=read();
   const {compile}=await import('./bundle.mjs');
-  const {createServer}=await import('vite');
   const work=mkdtempSync(join(tmpdir(),'spinon-preview-'));
   let watcher,current,generation=0;
   const {server,path}=listen(()=>current);
   try {
-    watcher=await createServer({root:directory,configFile:false,envFile:false,publicDir:false,
-      cacheDir:join(work,'cache'),logLevel:'silent',server:{middlewareMode:true,hmr:false,ws:false},
-      optimizeDeps:{noDiscovery:true,include:[]}});
     let changed=0;
-    watcher.watcher.on('all',(event,file)=>{
-      if (['change','add','unlink'].includes(event) && /(?:\.[cm]?[jt]sx?|\.png|\/App\.css|\/spinon\.json)$/i.test(file)) changed=Date.now();
-    });
+    watcher=await watchProject(directory,work,
+      file=>/(?:\.[cm]?[jt]sx?|\.png|\/App\.css|\/spinon\.json)$/i.test(file),
+      ()=>{changed=Date.now();});
     async function update() {
       changed=0;
       try {

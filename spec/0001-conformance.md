@@ -344,3 +344,5 @@ J11 [class 속성과 토큰 목록](../plan/j11-class-list.md)은 원문과 토�
 J10 [textContent 대입](../plan/j10-text-content.md)은 자식의 원자적 교체, nullable 문자열, 입력 변환 재진입과 모바일 묶음·예약 한도를 검증한다.
 
 J11 [Stylo를 통한 앱 문서 검색](../plan/j11-selectors.md)은 조회 루트·선택자·결과 순서·정적 목록·오류를 Chrome과 두 모바일에서 대조한다.
+
+X07 [macOS 개발 입력 감지](../plan/x07-macos-watch.md)는 파일 알림 지연 추적과 알림 차단 아래 CSS·PNG·JS 재빌드와 실패 복구를 검사한다.

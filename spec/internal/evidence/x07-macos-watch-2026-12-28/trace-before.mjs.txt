@@ -1,0 +1,19 @@
+import {registerHooks} from 'node:module';
+import {appendFileSync} from 'node:fs';
+const record=(...fields)=>appendFileSync(process.env.H+'/trace-reload.ndjson',JSON.stringify([Date.now(),process.pid,...fields])+'\n');
+globalThis.__spinonTraceReload=record;
+registerHooks({load(url,context,nextLoad){
+  const original=nextLoad(url,context);
+  if(!url.endsWith('/packages/cli/src/dev.mjs')&&!url.endsWith('/packages/cli/test/document-dev.test.mjs'))return original;
+  let s=original.source.toString();
+  if(url.endsWith('/dev.mjs')){
+    s=s.replace('let changed = 0;', "globalThis.__spinonTraceReload('server',options.bundler);let changed = 0;")
+    .replace('changed = Date.now();',"globalThis.__spinonTraceReload('signal',event,file.split('/').at(-1));changed = Date.now();")
+    .replace('const next = await build();',"globalThis.__spinonTraceReload('begin');const next = await build();globalThis.__spinonTraceReload('end');")
+    .replace('const invalidStyle =',"globalThis.__spinonTraceReload('failed',e.code);const invalidStyle =");
+  }else{
+    s=s.replace('for (let i=0;i<250;i++) {',"for (let i=0;i<1000;i++) {if(!i||i===250)globalThis.__spinonTraceReload('wait',type,generation,i);")
+    .replace('line=>events.push(JSON.parse(line))',"line=>{const msg=JSON.parse(line);events.push(msg);globalThis.__spinonTraceReload('got',msg.data?.type,msg.data?.generation);}");
+  }
+  return {...original,source:s};
+}});

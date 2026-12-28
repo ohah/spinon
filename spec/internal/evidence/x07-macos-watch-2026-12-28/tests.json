@@ -1,0 +1,472 @@
+[
+  {
+    "run": "sel-alljs",
+    "counts": {
+      "tests": 230,
+      "pass": 229,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "failures": [
+      {
+        "expected": [
+          "reloaded",
+          4
+        ],
+        "got": [
+          [
+            "built",
+            1,
+            null
+          ],
+          [
+            "ready",
+            1,
+            null
+          ],
+          [
+            "document-frame",
+            1,
+            null
+          ],
+          [
+            "pending",
+            1,
+            null
+          ],
+          [
+            "build-error",
+            1,
+            "PROJECT"
+          ],
+          [
+            "diagnostic",
+            null,
+            "PROJECT"
+          ],
+          [
+            "reloaded",
+            2,
+            null
+          ],
+          [
+            "style-available",
+            2,
+            null
+          ],
+          [
+            "reloaded",
+            3,
+            null
+          ],
+          [
+            "build-error",
+            3,
+            "BUILD"
+          ],
+          [
+            "diagnostic",
+            null,
+            "BUILD"
+          ]
+        ]
+      }
+    ],
+    "cases": [
+      "✔ vite 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (21089.465292ms)",
+      "✖ rspack 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (24027.468792ms)",
+      "✔ vite vue 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (12482.285084ms)",
+      "✔ vite svelte 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (10910.13725ms)",
+      "✔ rspack vue 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (25778.945334ms)",
+      "✔ rspack svelte 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (13053.3925ms)"
+    ]
+  },
+  {
+    "run": "sel-dev-1",
+    "counts": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "cases": [
+      "✔ vite 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (12193.092917ms)",
+      "✔ rspack 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (3830.059375ms)"
+    ]
+  },
+  {
+    "run": "sel-dev-2",
+    "counts": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "cases": [
+      "✔ vite 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (6899.315333ms)",
+      "✔ rspack 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (6518.628584ms)"
+    ]
+  },
+  {
+    "run": "sel-dev-3",
+    "counts": {
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "failures": [
+      {
+        "expected": [
+          "reloaded",
+          3
+        ],
+        "got": [
+          [
+            "built",
+            1,
+            null
+          ],
+          [
+            "ready",
+            1,
+            null
+          ],
+          [
+            "document-frame",
+            1,
+            null
+          ],
+          [
+            "pending",
+            1,
+            null
+          ],
+          [
+            "build-error",
+            1,
+            "PROJECT"
+          ],
+          [
+            "diagnostic",
+            null,
+            "PROJECT"
+          ],
+          [
+            "reloaded",
+            2,
+            null
+          ],
+          [
+            "style-available",
+            2,
+            null
+          ]
+        ]
+      },
+      {
+        "expected": [
+          "build-error",
+          1
+        ],
+        "got": [
+          [
+            "built",
+            1,
+            null
+          ],
+          [
+            "ready",
+            1,
+            null
+          ],
+          [
+            "document-frame",
+            1,
+            null
+          ],
+          [
+            "pending",
+            1,
+            null
+          ]
+        ]
+      }
+    ],
+    "cases": [
+      "✖ vite 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (11777.558917ms)",
+      "✖ rspack 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (10871.877667ms)"
+    ]
+  },
+  {
+    "run": "sel-low-alljs",
+    "counts": {
+      "tests": 230,
+      "pass": 228,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "failures": [
+      {
+        "expected": [
+          "build-error",
+          1
+        ],
+        "got": [
+          [
+            "built",
+            1,
+            null
+          ],
+          [
+            "ready",
+            1,
+            null
+          ],
+          [
+            "document-frame",
+            1,
+            null
+          ],
+          [
+            "pending",
+            1,
+            null
+          ]
+        ]
+      },
+      {
+        "expected": [
+          "reloaded",
+          5
+        ],
+        "got": [
+          [
+            "built",
+            1,
+            null
+          ],
+          [
+            "ready",
+            1,
+            null
+          ],
+          [
+            "document-frame",
+            1,
+            null
+          ],
+          [
+            "pending",
+            1,
+            null
+          ],
+          [
+            "build-error",
+            1,
+            "PROJECT"
+          ],
+          [
+            "diagnostic",
+            null,
+            "PROJECT"
+          ],
+          [
+            "reloaded",
+            2,
+            null
+          ],
+          [
+            "style-available",
+            2,
+            null
+          ],
+          [
+            "reloaded",
+            3,
+            null
+          ],
+          [
+            "build-error",
+            3,
+            "BUILD"
+          ],
+          [
+            "diagnostic",
+            null,
+            "BUILD"
+          ],
+          [
+            "reloaded",
+            4,
+            null
+          ],
+          [
+            "build-error",
+            4,
+            "BUILD"
+          ],
+          [
+            "diagnostic",
+            null,
+            "BUILD"
+          ]
+        ]
+      }
+    ],
+    "cases": [
+      "✖ vite 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (10722.678208ms)",
+      "✖ rspack 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (33577.841334ms)",
+      "✔ vite vue 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (19242.922417ms)",
+      "✔ vite svelte 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (26349.762958ms)",
+      "✔ rspack vue 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (41031.75775ms)",
+      "✔ rspack svelte 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (59423.116667ms)"
+    ]
+  },
+  {
+    "run": "watch-silent-before",
+    "counts": {
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "failures": [
+      {
+        "expected": [
+          "build-error",
+          1
+        ],
+        "got": [
+          [
+            "built",
+            1,
+            null
+          ],
+          [
+            "ready",
+            1,
+            null
+          ],
+          [
+            "document-frame",
+            1,
+            null
+          ],
+          [
+            "pending",
+            1,
+            null
+          ]
+        ]
+      },
+      {
+        "expected": [
+          "build-error",
+          1
+        ],
+        "got": [
+          [
+            "built",
+            1,
+            null
+          ],
+          [
+            "ready",
+            1,
+            null
+          ],
+          [
+            "document-frame",
+            1,
+            null
+          ],
+          [
+            "pending",
+            1,
+            null
+          ]
+        ]
+      }
+    ],
+    "cases": [
+      "✖ vite 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (10871.8895ms)",
+      "✖ rspack 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (11004.691167ms)"
+    ]
+  },
+  {
+    "run": "watch-silent-after",
+    "counts": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "cases": [
+      "✔ vite 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (2877.997583ms)",
+      "✔ rspack 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (2795.047ms)",
+      "✔ vite vue 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (1725.016375ms)",
+      "✔ vite svelte 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (2480.63525ms)",
+      "✔ rspack vue 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (1929.89375ms)",
+      "✔ rspack svelte 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (2188.299ms)"
+    ]
+  },
+  {
+    "run": "watch-unit1",
+    "counts": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "cases": [
+      "✔ macOS 프로젝트 입력만 폴링하고 명시한 감시 설정을 보존한다 (1.724459ms)",
+      "✔ 하위 입력의 생성과 같은 길이 변경, 삭제와 복원을 감지하고 닫은 뒤 멈춘다 (1736.055958ms)"
+    ]
+  },
+  {
+    "run": "watch-final-alljs",
+    "counts": {
+      "tests": 232,
+      "pass": 232,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "cases": [
+      "✔ vite 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (3417.934333ms)",
+      "✔ rspack 문서 개발 서버가 정상 세대를 유지하고 스타일·이미지·JS 변경 후 복구한다 (2621.940292ms)",
+      "✔ vite vue 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (3091.223333ms)",
+      "✔ vite svelte 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (3365.848125ms)",
+      "✔ rspack vue 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (2058.785875ms)",
+      "✔ rspack svelte 개발 서버의 스타일 교체, 구문 오류 격리와 전체 재시작 (1986.558125ms)",
+      "✔ macOS 프로젝트 입력만 폴링하고 명시한 감시 설정을 보존한다 (0.412417ms)",
+      "✔ 하위 입력의 생성과 같은 길이 변경, 삭제와 복원을 감지하고 닫은 뒤 멈춘다 (1733.439667ms)"
+    ]
+  },
+  {
+    "run": "watch-final-prod",
+    "counts": {
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "cases": []
+  }
+]
