@@ -102,5 +102,13 @@
   "spec/internal/evidence/d01-async-2026-12-29": {
     "files": 114,
     "sha256": "f497eb62bada60f8c0498153825f71e358617b1093c13d27e513ad765586220b"
+  },
+  "spec/internal/evidence/j10-children-2026-12-29": {
+    "files": 52,
+    "sha256": "580169c0a1d168662fb2984f8324b5c3440b4c3116a0a11e4c4b7eee346909a1"
+  },
+  "spec/internal/evidence/c21-size-2026-12-29": {
+    "files": 48,
+    "sha256": "8372f062061e70ac07d37ee40ed2c6a200721d6f7b6b3d6b1a74ee76b4ff23eb"
   }
 }

@@ -35,6 +35,8 @@ X16 [DOM 구조 복제와 CSSOM 묶음](../plan/x16-dom-style.md)은 12개 입�
 
 D06 [저장소 회귀 검사](../plan/d06-host-regression.md)는 자동 실행과 보관한 모바일 증거, 실제 기기에서의 검증을 구분한다.
 
+X16 [일괄 편집과 상자 크기 조건 비교](../plan/x16-dom-containers.md)는 Chrome 입력 14종을 두 번들러의 앱 84개에서 비교한다.
+
 C21·C06.6b [상자의 크기를 기준으로 한 조건과 길이](../plan/c21-container-size.md)는 크기가 확정된 조상과 이름, 축별 단위 및 변경 후 재계산을 Chrome과 대조한다.
 
 J10 [문자열과 노드의 일괄 편집](../plan/j10-child-methods.md)은 기준 형제와 중복 이동, 인수 변환, 한도와 실패 뒤 원자성을 대조한다.
