@@ -23,7 +23,7 @@ fixed caller-owned PNG bytes ─ decode ─ ImageResourceCompletion
 
 `RuntimeImageResourceKey`는 문서 generation, document revision, render-tree revision 및 intrinsic-size revision을 함께 묶는다. `RuntimeRenderImage`는 NodeId, 이 key, 양의 natural width/height와 caller-owned RGBA8를 보존한다. 생성 시 checked `width × height × 4`가 실제 byte 길이와 같은지 검사한다. `RuntimeRenderSnapshot::with_images`는 중복 NodeId, 현재 render key와 다른 source key, snapshot에 없는 node 및 layout frame과 다른 natural size를 거부한다. image node의 칠해지는 border side가 있으면 draw 순서에서 image가 border를 덮을 수 있으므로 `UnsupportedImageBorder`로 연결을 거부한다. 이미지가 없는 snapshot의 동작은 기존 경로와 같다.
 
-이미지 frame이 붙은 snapshot은 다른 document revision으로 재발행하지 않는다. 바뀐 document에는 새 image request, decode completion과 resource snapshot이 필요하다. GPU cache는 renderer/device 인스턴스 안에 있으며 source key, NodeId, size와 RGBA hash로 항목을 식별한다. renderer를 교체하면 이전 device의 GPU image를 재사용하지 않는다.
+이미지 frame이 붙은 snapshot은 다른 document revision으로 재발행하지 않는다. 바뀐 document에는 새 image request, decode completion과 resource snapshot이 필요하다. GPU cache는 renderer/device 인스턴스 안에 있으며 source key, NodeId, size와 RGBA hash로 항목을 식별한다. renderer를 교체하면 이전 device의 GPU image를 재사용하지 않는다. [E02](0150-gpu-sharing.md)에서는 이 노드별 참조와 별도로 같은 문서 세대·크기·픽셀 해시·샘플링의 불변 GPU 리소스를 공유한다.
 
 ## Paint profile
 

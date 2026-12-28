@@ -1,0 +1,134 @@
+{
+  "rows": [
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.LinearLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.view.SurfaceView",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 128,
+        "width": 1080,
+        "height": 2209
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "원격 그림",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 128,
+        "width": 1080,
+        "height": 126
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "교체",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 254,
+        "width": 1080,
+        "height": 126
+      }
+    },
+    {
+      "role": "android.widget.ImageView",
+      "label": "표지",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 53,
+        "y": 422,
+        "width": 189,
+        "height": 126
+      }
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "다음",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 53,
+        "y": 716,
+        "width": 577,
+        "height": 168
+      }
+    }
+  ],
+  "requests": [
+    {
+      "path": "/a.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/slow.png",
+      "method": "GET",
+      "authorized": false
+    },
+    {
+      "path": "/b.png",
+      "method": "GET",
+      "authorized": false
+    }
+  ],
+  "finished": [
+    "/a.png",
+    "/b.png",
+    "/slow.png"
+  ]
+}

@@ -1,4 +1,6 @@
-use spinon_render::RuntimeRenderText;
+use std::collections::HashMap;
+
+use spinon_render::{RuntimeGlyphBitmap, RuntimeRenderText};
 
 use super::MAX_GLYPH_ATLAS_BYTES;
 
@@ -18,19 +20,51 @@ pub(super) struct MaskAtlasData {
     pub(super) rgba: bool,
 }
 
-pub(super) fn build_mask_atlas(
-    text: &RuntimeRenderText,
-    max_dimension: u32,
-) -> Result<Option<MaskAtlasData>, String> {
-    let glyphs = text.glyphs();
-    // 그러데이션만 있는 문단도 그릴 차례를 정할 자리가 필요하다.
-    let has_rects = !text.rects().is_empty() || !text.backgrounds().is_empty();
-    if glyphs.is_empty() && !has_rects {
-        return Ok(None);
+struct Packing {
+    width: u32,
+    height: u32,
+    placements: Vec<(u32, u32)>,
+}
+
+impl Packing {
+    fn area(&self) -> u64 {
+        u64::from(self.width) * u64::from(self.height)
     }
+}
+
+// 원점과 기준선은 그리기 명령에 남긴다. 모양, 채널, 실제 픽셀이 모두 같은 경우만 합친다.
+fn original_indices(glyphs: &[RuntimeGlyphBitmap]) -> Option<Vec<usize>> {
+    if glyphs.len() < 2 {
+        return None;
+    }
+    let mut by_pixels = HashMap::new();
+    let mut indices = Vec::new();
+    by_pixels.try_reserve(glyphs.len()).ok()?;
+    indices.try_reserve_exact(glyphs.len()).ok()?;
+    for (i, glyph) in glyphs.iter().enumerate() {
+        let key = (
+            glyph.width_px(),
+            glyph.height_px(),
+            glyph.is_rgba(),
+            glyph.pixels(),
+        );
+        indices.push(*by_pixels.entry(key).or_insert(i));
+    }
+    (by_pixels.len() != glyphs.len()).then_some(indices)
+}
+
+fn pack(
+    glyphs: &[RuntimeGlyphBitmap],
+    max_dimension: u32,
+    has_rects: bool,
+    originals: &[usize],
+) -> Result<Packing, String> {
     let mut total_area = u64::from(has_rects);
     let mut max_width = 1_u32;
-    for glyph in glyphs {
+    for (i, glyph) in glyphs.iter().enumerate() {
+        if originals.get(i).is_some_and(|index| *index != i) {
+            continue;
+        }
         let pixel_count = u64::from(glyph.width_px())
             .checked_mul(u64::from(glyph.height_px()))
             .ok_or_else(|| "WGPU glyph atlas area 계산이 넘쳤습니다".to_owned())?;
@@ -52,11 +86,16 @@ pub(super) fn build_mask_atlas(
     placements
         .try_reserve_exact(glyphs.len())
         .map_err(|_| "WGPU glyph atlas 배치 목록을 할당하지 못했습니다".to_owned())?;
-    let solid = has_rects.then_some((0, 0));
     let mut cursor_x = u32::from(has_rects);
     let mut cursor_y = 0_u32;
     let mut row_height = u32::from(has_rects);
-    for glyph in glyphs {
+    for (i, glyph) in glyphs.iter().enumerate() {
+        if let Some(&index) = originals.get(i)
+            && index != i
+        {
+            placements.push(placements[index]);
+            continue;
+        }
         if cursor_x
             .checked_add(glyph.width_px())
             .is_none_or(|right| right > atlas_width)
@@ -81,6 +120,44 @@ pub(super) fn build_mask_atlas(
         .checked_add(row_height)
         .filter(|height| *height > 0)
         .ok_or_else(|| "WGPU glyph atlas 높이가 유효하지 않습니다".to_owned())?;
+    Ok(Packing {
+        width: atlas_width,
+        height: atlas_height,
+        placements,
+    })
+}
+
+pub(super) fn build_mask_atlas(
+    text: &RuntimeRenderText,
+    max_dimension: u32,
+) -> Result<Option<MaskAtlasData>, String> {
+    let glyphs = text.glyphs();
+    // 그러데이션만 있는 문단도 그릴 차례를 정할 자리가 필요하다.
+    let has_rects = !text.rects().is_empty() || !text.backgrounds().is_empty();
+    if glyphs.is_empty() && !has_rects {
+        return Ok(None);
+    }
+    // 중복을 빼서 폭을 줄이면 오히려 행의 높이가 커질 수 있다. 실제 픽셀은 더 작은 쪽만 만든다.
+    let full = pack(glyphs, max_dimension, has_rects, &[]);
+    let mut originals = original_indices(glyphs).unwrap_or_default();
+    let compact = (!originals.is_empty())
+        .then(|| pack(glyphs, max_dimension, has_rects, &originals).ok())
+        .flatten();
+    let packed = match compact {
+        Some(candidate) if candidate.area() <= full.as_ref().map_or(u64::MAX, Packing::area) => {
+            candidate
+        }
+        _ => {
+            originals.clear();
+            full?
+        }
+    };
+    let Packing {
+        width: atlas_width,
+        height: atlas_height,
+        placements,
+    } = packed;
+    let solid = has_rects.then_some((0, 0));
     let rgba = glyphs.iter().any(|glyph| glyph.is_rgba());
     let channels = if rgba { 4 } else { 1 };
     let byte_len = u64::from(atlas_width)
@@ -97,7 +174,10 @@ pub(super) fn build_mask_atlas(
     if has_rects {
         pixels[..channels].fill(u8::MAX);
     }
-    for (glyph, (x, y)) in glyphs.iter().zip(&placements) {
+    for (i, (glyph, (x, y))) in glyphs.iter().zip(&placements).enumerate() {
+        if originals.get(i).is_some_and(|index| *index != i) {
+            continue;
+        }
         let glyph_width = usize::try_from(glyph.width_px())
             .map_err(|_| "runtime glyph 폭이 host 크기로 변환되지 않습니다".to_owned())?;
         let atlas_width = usize::try_from(atlas_width)

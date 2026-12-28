@@ -1,0 +1,16 @@
+test readback::tests::color_glyphs::repeated_textures_preserve_every_clipped_glyph_over_adjacent_images ... ok
+test renderer::glyphs::tests::repeated_glyphs_distinguish_shape_mask_and_color_bytes ... ok
+test renderer::glyphs::tests::repeated_glyphs_fit_where_distinct_rows_exceed_the_limit ... ok
+test renderer::glyphs::tests::repeated_glyphs_keep_the_original_packing_when_compaction_would_cost_more ... ok
+repeated: 64 glyphs, 4 bytes
+test renderer::glyphs::tests::repeated_glyphs_share_pixels_but_keep_placements ... ok
+repeated: 18 images, 1 textures
+repeated: 18 images, 1 textures
+repeated: 18 images, 1 textures
+repeated: 18 images, 3 textures
+repeated: 18 images, 1 textures
+repeated: 18 images, 1 textures
+repeated: 18 images, 1 textures
+repeated: 18 images, 1 textures
+test renderer::images::tests::repeated_images_share_upload_but_keep_commands_and_resource_lifetimes ... ok
+test result: ok. 87 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s

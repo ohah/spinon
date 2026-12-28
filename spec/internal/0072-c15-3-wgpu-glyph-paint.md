@@ -12,7 +12,7 @@
 
 - 앱 fixture는 고정 C19.2 runtime box scene에 등록된 Noto Sans KR font bytes와 `C15 glyph paint coverage 한글 overflow sample` 문장을 연결한다. system font fallback에 의존하지 않는다.
 - fixture 환경은 360×240 CSS px, DPR 1, 고정 x/y origin과 sRGB foreground color를 사용한다. text glyph가 owner box 밖에서 그려지는 것을 막도록 snapshot에 반열린 CSS x clip을 전달한다.
-- glyph bitmap은 한 byte-per-pixel alpha coverage다. atlas는 glyph dimensions·pixel bytes를 구별하는 cache key를 사용하며, draw shader가 coverage와 text alpha를 곱해 foreground를 background 위에 합성한다.
+- glyph bitmap은 한 byte-per-pixel alpha coverage다. atlas는 glyph dimensions·pixel bytes를 구별하는 cache key를 사용하며, draw shader가 coverage와 text alpha를 곱해 foreground를 background 위에 합성한다. [E02](0150-gpu-sharing.md)는 같은 문단 안에서 위치만 다른 동일한 마스크의 픽셀 영역을 공유한다.
 - 각 glyph의 physical placement, CSS origin, baseline, DPR, source revision, owner `NodeId`, paint order와 clip을 runtime snapshot이 소유한다. 범위를 넘는 bitmap·glyph 수·invalid geometry·stale source·없는 owner·scroll owner/ancestor는 snapshot 생성 중 거부한다. 한 owner에 글자가 여러 개 있을 수 있으며 각각 `DrawText`가 한 번씩 필요하다.
 - 글자의 원점은 표면의 픽셀 모서리에 맞춘다. 원점이 픽셀 사이에 있으면 픽셀 중심이 원점보다 앞서지 않는 첫 픽셀에서 시작하고, 반 픽셀은 앞쪽 픽셀로 맞춘다. 미리 그린 글자의 배율과 표면의 배율이 0.01% 넘게 다르면 원점을 그대로 쓴다.
 - 기준선은 가장 가까운 픽셀에 맞추고 반 픽셀은 아래로 맞춘다. 가로는 픽셀 사이의 자리까지 살려서 그린다. 문단이 픽셀 사이에 있으면 원점을 맞추면서 생긴 차이를 글자의 자리에 더한다. [화면 비교](evidence/line-positions/README.md)

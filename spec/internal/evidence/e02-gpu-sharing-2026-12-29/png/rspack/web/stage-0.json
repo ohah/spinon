@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 288,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "원격 그림준비다음",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "원격 그림",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 1280,
+        "x": 0,
+        "y": 48
+      },
+      "label": "준비",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 128,
+        "width": 1280,
+        "x": 0,
+        "y": 96
+      },
+      "label": "",
+      "parent": "div",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 64,
+        "width": 220,
+        "x": 20,
+        "y": 224
+      },
+      "label": "다음",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "requests": [],
+  "finished": []
+}

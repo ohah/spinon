@@ -1,4 +1,4 @@
-use std::{collections::HashMap, num::NonZeroU64, ops::Range};
+use std::{collections::HashMap, num::NonZeroU64, ops::Range, sync::Arc};
 
 use sha2::{Digest, Sha256};
 use spinon_render::{
@@ -34,6 +34,29 @@ impl ImageCacheKey {
     }
 }
 
+// 장면의 노드와 변경 번호는 ImageCacheKey에 유지한다. 검증을 마친 뒤 같은 렌더러와
+// 문서 세대 안에서 바이트와 샘플링이 같은 GPU 리소스만 공유한다.
+#[derive(Eq, Hash, PartialEq)]
+struct TextureKey {
+    generation: u64,
+    width: u32,
+    height: u32,
+    rgba_sha256: [u8; 32],
+    sampling: RuntimeImageSampling,
+}
+
+impl ImageCacheKey {
+    fn texture(&self) -> TextureKey {
+        TextureKey {
+            generation: self.source.generation().get(),
+            width: self.width,
+            height: self.height,
+            rgba_sha256: self.rgba_sha256,
+            sampling: self.sampling,
+        }
+    }
+}
+
 struct GpuImage {
     _texture: wgpu::Texture,
     _view: wgpu::TextureView,
@@ -61,7 +84,7 @@ pub(crate) struct RuntimeImageRenderer {
     vertex_buffer: wgpu::Buffer,
     vertex_capacity: u64,
     vertex_count: u32,
-    cache: HashMap<ImageCacheKey, GpuImage>,
+    cache: HashMap<ImageCacheKey, Arc<GpuImage>>,
 }
 
 impl RuntimeImageRenderer {
@@ -224,6 +247,19 @@ impl RuntimeImageRenderer {
         let mut keys = Vec::new();
         keys.try_reserve_exact(scene.images().len())
             .map_err(|_| "WGPU image cache key 목록을 할당하지 못했습니다".to_owned())?;
+        // 준비가 끝나기 전에는 직전 장면을 교체하지 않는다. 실패한 장면의 일부만 남지 않는다.
+        let mut available = HashMap::new();
+        available
+            .try_reserve(self.cache.len() + scene.images().len())
+            .map_err(|_| "WGPU 이미지 공유 목록을 할당하지 못했습니다".to_owned())?;
+        for (key, image) in &self.cache {
+            available
+                .entry(key.texture())
+                .or_insert_with(|| Arc::clone(image));
+        }
+        let mut next = HashMap::new();
+        next.try_reserve(scene.images().len())
+            .map_err(|_| "WGPU 이미지 참조 목록을 할당하지 못했습니다".to_owned())?;
         for image in scene.images() {
             if !image.source().matches(scene.key()) {
                 return Err(format!(
@@ -238,14 +274,18 @@ impl RuntimeImageRenderer {
                 ));
             }
             let key = ImageCacheKey::new(image);
-            if !self.cache.contains_key(&key) {
-                let gpu_image = self.create_image(device, queue, image)?;
-                self.cache.insert(key.clone(), gpu_image);
-            }
+            let resource = match available.entry(key.texture()) {
+                std::collections::hash_map::Entry::Occupied(entry) => Arc::clone(entry.get()),
+                std::collections::hash_map::Entry::Vacant(entry) => {
+                    let gpu = Arc::new(self.create_image(device, queue, image)?);
+                    Arc::clone(entry.insert(gpu))
+                }
+            };
+            next.insert(key.clone(), resource);
             keys.push(key);
         }
-        self.cache.retain(|key, _| keys.contains(key));
         self.upload_vertices(device, queue, &geometry.vertices)?;
+        self.cache = next;
         Ok(PreparedImages { geometry, keys })
     }
 

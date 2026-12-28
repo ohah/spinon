@@ -299,7 +299,8 @@ fn atlas_rejects_a_glyph_wider_than_the_device_texture_limit() {
 
 #[test]
 fn atlas_rejects_packed_rows_that_exceed_device_texture_height() {
-    let glyphs = (0..3).map(|_| bitmap(4, 8, &[255; 32])).collect();
+    // 세 개가 모두 같으면 지금은 한 자리만 차지한다. 높이 초과는 각각 다른 마스크로 검사한다.
+    let glyphs = (0..3).map(|i| bitmap(4, 8, &[255 - i; 32])).collect();
     let text = text(glyphs, CssClip::unconstrained());
     let error = match build_mask_atlas(&text, 15) {
         Err(error) => error,
@@ -395,4 +396,84 @@ fn scrolling_reuses_textures_and_vertex_capacity_until_content_or_surface_change
     assert!(!Arc::ptr_eq(&atlas, &prepare(&mut first, 0, 128)));
     assert_eq!(first.cache_bytes, 8);
     assert!(!Arc::ptr_eq(&atlas, &prepare(&mut renderer(), 0, 127)));
+}
+
+#[test]
+fn repeated_glyphs_share_pixels_but_keep_placements() {
+    let repeated = text(
+        (0..64)
+            .map(|x| RuntimeGlyphBitmap::new(2, 2, x, 0, 0, 0, [0, 64, 128, 255].into()).unwrap())
+            .collect(),
+        CssClip::unconstrained(),
+    );
+    let atlas = build_mask_atlas(&repeated, 64).unwrap().unwrap();
+    eprintln!("repeated: 64 glyphs, {} bytes", atlas.pixels.len());
+    assert_eq!(atlas.pixels.len(), 4);
+    assert_eq!(atlas.placements, [(0, 0); 64]);
+    assert_eq!(atlas.pixels, [0, 64, 128, 255]);
+    let small = build_mask_atlas(&repeated, 2).unwrap().unwrap();
+    assert_eq!(small.pixels, atlas.pixels);
+    assert!(build_mask_atlas(&repeated, 1).is_err());
+}
+
+#[test]
+fn repeated_glyphs_fit_where_distinct_rows_exceed_the_limit() {
+    let glyphs = (0..3).map(|_| bitmap(4, 8, &[255; 32])).collect();
+    let run = text(glyphs, CssClip::unconstrained());
+    let atlas = build_mask_atlas(&run, 15).unwrap().unwrap();
+    assert_eq!(atlas.height, 8);
+    assert_eq!(atlas.placements, [(0, 0); 3]);
+}
+
+#[test]
+fn repeated_glyphs_keep_the_original_packing_when_compaction_would_cost_more() {
+    // 원래 5×4가 4×6으로 바뀌는 경우다. 한도 5에서는 높이도 넘는다.
+    let run = text(
+        vec![
+            bitmap(1, 2, &[1; 2]),
+            bitmap(4, 2, &[2; 8]),
+            bitmap(1, 2, &[1; 2]),
+            bitmap(3, 2, &[3; 6]),
+        ],
+        CssClip::unconstrained(),
+    );
+    for limit in [5, 16] {
+        let atlas = build_mask_atlas(&run, limit).unwrap().unwrap();
+        assert_eq!((atlas.width, atlas.height), (5, 4));
+        assert_eq!(atlas.placements, [(0, 0), (1, 0), (0, 2), (1, 2)]);
+        assert_eq!(atlas.pixels.len(), 20);
+    }
+}
+
+#[test]
+fn repeated_glyphs_distinguish_shape_mask_and_color_bytes() {
+    let pixels = [12, 34, 56, 78];
+    let color = || RuntimeGlyphBitmap::rgba([1, 1], [0, 0], [0, 0], pixels.into()).unwrap();
+    let run = text(
+        vec![
+            bitmap(2, 2, &pixels),
+            bitmap(1, 4, &pixels),
+            color(),
+            color(),
+            bitmap(2, 2, &[12, 34, 56, 79]),
+            bitmap(2, 2, &pixels),
+        ],
+        CssClip::unconstrained(),
+    );
+    let atlas = build_mask_atlas(&run, 32).unwrap().unwrap();
+    assert!(atlas.rgba);
+    let [a, b, c, d, e, f] = atlas.placements[..] else {
+        panic!("글자 6개가 필요합니다")
+    };
+    assert_eq!((a, c), (f, d));
+    let mut distinct = vec![a, b, c, e];
+    distinct.sort();
+    distinct.dedup();
+    assert_eq!(distinct.len(), 4);
+    let first = |(x, y)| {
+        let start = ((y * atlas.width + x) * 4u32) as usize;
+        &atlas.pixels[start..start + 4]
+    };
+    assert_eq!(first(c), pixels);
+    assert_eq!(first(a), [255, 255, 255, 12]);
 }
